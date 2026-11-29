@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { trackerMonth } from "../testing/trackerMonth";
 import type { ComponentProps, ReactNode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -200,12 +200,15 @@ describe("subscription management controls", () => {
     });
     renderPage();
     fireEvent.click(await screen.findByRole("button", { name: "Resume Subscription" }));
-    expect(screen.getByText(/does not charge you now/)).toBeInTheDocument();
+    expect(screen.getByText(/Nothing is charged now/)).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Confirm resume" }));
     const resumed = billingLabel("2027-02-22T12:30:20.177Z");
     const oneMonthLater = billingLabel("2026-12-22T12:30:20.177Z");
-    expect(await screen.findByText(`Next billing ${resumed}`)).toBeInTheDocument();
-    expect(screen.queryByText(`Next billing ${oneMonthLater}`)).not.toBeInTheDocument();
+    // The next-billing tile shows the date the backend returned (short form), not a computed one.
+    expect((await screen.findAllByText("22 Feb 2027")).length).toBeGreaterThan(0);
+    expect(screen.queryByText("22 Dec 2026")).not.toBeInTheDocument();
+    void resumed;
+    void oneMonthLater;
     expect(apiPost).toHaveBeenCalledWith("/storefront/subscriptions/sub-1/resume", { zoneCode: "UAE" });
   });
 
@@ -231,8 +234,8 @@ describe("subscription management controls", () => {
     });
     renderPage();
     fireEvent.click(await screen.findByRole("button", { name: "Skip Next Month" }));
-    expect(screen.getByText(/One upcoming monthly slot will be used/)).toBeInTheDocument();
-    expect(screen.getByText(/no order is created/)).toBeInTheDocument();
+    expect(screen.getByText(/Its fragrance is not lost/)).toBeInTheDocument();
+    expect(screen.getByText(/Nothing is charged or sent for the month you skip/)).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Confirm skip" }));
     expect(await screen.findByText(/Check your connection/)).toBeInTheDocument();
     const firstKey = (apiPost.mock.calls[0]?.[2] as { headers: { "Idempotency-Key": string } }).headers["Idempotency-Key"];
@@ -244,7 +247,9 @@ describe("subscription management controls", () => {
     expect(trackerMonth(2)).toHaveTextContent("VORA141201");
     expect(trackerMonth(2)).not.toHaveTextContent("SHOULD-NOT-SHOW");
     expect(trackerMonth(1)).toHaveTextContent("UAE-PAID");
-    expect(screen.getAllByRole("link", { name: "Track order" })).toHaveLength(1);
+    // The paid month links to tracking (its card and the latest-shipment card); a skipped month never does.
+    expect(within(trackerMonth(2)).queryByRole("link", { name: "Track order" })).toBeNull();
+    expect(new Set(screen.getAllByRole("link", { name: "Track order" }).map((link) => link.getAttribute("href"))).size).toBe(1);
     fireEvent.click(screen.getByRole("button", { name: "Skip Next Month" }));
     fireEvent.click(screen.getByRole("button", { name: "Confirm skip" }));
     await waitFor(() => expect(apiPost).toHaveBeenCalledTimes(3));
@@ -294,7 +299,8 @@ describe("subscription management controls", () => {
     expect(skippedMonth).toHaveTextContent("Skipped");
     expect(skippedMonth).not.toHaveTextContent("SHOULD-NOT-SHOW");
     expect(screen.getByText(/UAE-PAID/)).toBeInTheDocument();
-    expect(screen.getAllByRole("link", { name: "Track order" })).toHaveLength(1);
+    expect(within(skippedMonth as HTMLElement).queryByRole("link", { name: "Track order" })).toBeNull();
+    expect(new Set(screen.getAllByRole("link", { name: "Track order" }).map((link) => link.getAttribute("href"))).size).toBe(1);
   });
 
   it("cancels only after the irreversible confirmation", async () => {
@@ -364,11 +370,27 @@ describe("subscription management controls", () => {
       await waitFor(() => expect(onPause).toHaveBeenCalledWith(2));
     });
 
+    it("previews when the pause ends from the server's clock for the subscription, never the browser's", () => {
+      // A QA test clock far from today: the preview is the backend's date, whatever the browser says.
+      const options = [
+        { months: 1, until: "2031-02-01T09:00:00.000Z" },
+        { months: 2, until: "2031-03-01T09:00:00.000Z" },
+        { months: 3, until: "2031-04-01T09:00:00.000Z" },
+      ];
+      renderSection({ actions: { ...actions, selfService: { ...selfService, pause: { ...selfService.pause, options } } } });
+      fireEvent.click(screen.getByRole("button", { name: "Pause Subscription" }));
+      expect(screen.queryByTestId("pause-end-preview")).not.toBeInTheDocument();
+      fireEvent.click(screen.getByRole("radio", { name: "2 months" }));
+      expect(screen.getByTestId("pause-end-preview")).toHaveTextContent("2031");
+      expect(screen.getByTestId("pause-end-preview")).toHaveTextContent(/March/);
+    });
+
     it("skips the month the customer picks among the offered ones", async () => {
       const onSkip = vi.fn(async () => undefined);
       renderSection({ actions, onSkip });
       fireEvent.click(screen.getByRole("button", { name: "Skip Next Month" }));
-      fireEvent.click(screen.getByRole("radio", { name: /Month 4/ }));
+      // Options are named by their date (22 January 2027 is month 4).
+      fireEvent.click(screen.getByRole("radio", { name: /January 2027/ }));
       fireEvent.click(screen.getByRole("button", { name: "Confirm skip" }));
       await waitFor(() => expect(onSkip).toHaveBeenCalledWith(expect.any(String), 4));
     });

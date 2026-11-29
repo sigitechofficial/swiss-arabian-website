@@ -8,7 +8,6 @@ import { formatOrderDate } from "@/features/orders/utils/orderStatus";
 import {
   checkoutCta,
   checkoutCtaGhost,
-  checkoutLink,
   ocActions,
   ocBadge,
   ocBadgeMark,
@@ -84,7 +83,7 @@ export function SubscriptionCheckoutSuccess({
         />
       </h1>
       <p className={ocHeroIntro}>
-        {t("subs.success.intro")}
+        {t("subs.success.nextSteps")}
       </p>
       <dl className={ocMeta}>
         <div>
@@ -95,25 +94,20 @@ export function SubscriptionCheckoutSuccess({
           <dt>{t("subs.detail.monthlyTotal")}</dt>
           <dd dir="ltr">{currencyCode} {monthlyTotal}</dd>
         </div>
-        <div>
-          <dt>{t("subs.success.firstPayment")}</dt>
-          <dd>{t("subs.text.paid")}</dd>
-        </div>
+        {/* U10: four equal items (the shared grid has four columns), so no row is left half empty. */}
         <div>
           <dt>{t("subs.success.firstOrder")}</dt>
           <dd className={order.trackHref ? ocMetaNumber : undefined}>
-            {order.trackHref ? <span dir="ltr">{order.orderLabel}</span> : order.orderLabel}
+            {order.trackHref ? <bdi>{order.orderLabel}</bdi> : order.orderLabel}
+            {order.fulfillmentLabel ? <span className="mt-1 block text-[13px] font-normal">{order.fulfillmentLabel}</span> : null}
           </dd>
         </div>
-        {order.fulfillmentLabel ? (
-          <div>
-            <dt>{t("subs.success.orderStatus")}</dt>
-            <dd>{order.fulfillmentLabel}</dd>
-          </div>
-        ) : null}
         <div>
-          <dt>{t("subs.success.nextBilling")}</dt>
-          <dd>{billingLabel}</dd>
+          <dt>{t("subs.success.nextPayment")}</dt>
+          <dd>
+            {billingLabel}
+            {nextBillingAt ? <span className="mt-1 block text-[13px] font-normal" dir="ltr">{currencyCode} {monthlyTotal}</span> : null}
+          </dd>
         </div>
       </dl>
       <div className={ocActions}>
@@ -127,9 +121,6 @@ export function SubscriptionCheckoutSuccess({
           </LocaleLink>
         ) : null}
       </div>
-      <LocaleLink className={`${checkoutLink} mt-4`} href="/account/subscription">
-        {t("subs.detail.all")}
-      </LocaleLink>
     </section>
   );
 }

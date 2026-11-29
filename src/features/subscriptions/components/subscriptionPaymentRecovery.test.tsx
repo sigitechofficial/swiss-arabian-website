@@ -57,6 +57,7 @@ function agreement(overrides: Partial<SubscriptionDetail> = {}): SubscriptionDet
     id: "sub-1",
     planId: "plan",
     planCode: "MONTHLY_65",
+    planName: "Scent Club Monthly",
     planVersionId: "ver",
     versionNumber: 1,
     amount: "60.00",
@@ -154,7 +155,7 @@ describe("subscription payment recovery", () => {
     cleanup();
     current = agreement({ paymentRecovery: recovery({ status: "NONE", retryEligible: false, cycleNumber: null }) });
     renderPage();
-    await screen.findByText("MONTHLY_65");
+    await screen.findByRole("heading", { name: "Scent Club Monthly" });
     expect(screen.queryByRole("heading", { name: "Payment recovery" })).not.toBeInTheDocument();
   });
 
@@ -224,7 +225,8 @@ describe("subscription payment recovery", () => {
     renderPage();
     expect(await screen.findByText("Payment received — Order confirmation in progress.")).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Retry Payment" })).not.toBeInTheDocument();
-    expect(trackerMonth(2)).toHaveTextContent("Paid");
+    // The paid month shows its order; the payment word is no longer glued to the fragrance name.
+    expect(trackerMonth(2)).not.toHaveTextContent("Payment failed");
     expect(trackerMonth(2)).toHaveTextContent("Order pending");
     expect(trackerMonth(2).textContent).not.toMatch(/UAE-/);
   });
@@ -299,7 +301,8 @@ describe("subscription payment recovery", () => {
     expect(trackerMonth(2)).toHaveTextContent("Payment failed");
     await confirmRetry();
     await waitFor(() => expect(trackerMonth(2)).toHaveTextContent("UAE-ORDER-2"));
-    expect(trackerMonth(2)).toHaveTextContent("Paid");
+    // Recovered: the order shows and the failure is gone (the payment word is no longer glued to the name).
+    expect(trackerMonth(2)).not.toHaveTextContent("Payment failed");
     expect(trackerMonth(1)).toHaveTextContent("UAE-PAID");
     expect(trackerMonth(3)).toHaveTextContent("Skipped");
     expect(screen.queryByRole("heading", { name: "Payment recovery" })).not.toBeInTheDocument();

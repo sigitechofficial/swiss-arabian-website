@@ -2,7 +2,8 @@
 
 import { getUserFacingErrorMessage } from "@/lib/api/userFacingErrors";
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname } from "next/navigation";
+import { useLocaleRouter } from "@/lib/i18n/useLocaleRouter";
 import { Elements, PaymentElement, useElements, useStripe } from "@stripe/react-stripe-js";
 import { getStripe } from "@/lib/stripe/getStripe";
 
@@ -131,10 +132,64 @@ function draftFor(planCode: string): { mode: "SURPRISE" | "QUEUE"; selected: str
   return readDraft(sessionStorage.getItem(`sa-sub-draft:${planCode}`) ?? "");
 }
 
+/** URLs in legal text become links; everything else stays plain text. */
+function LinkedText({ text }: { text: string }) {
+  const parts = text.split(/(https?:\/\/[^\s<>"')]+[^\s<>"').,;:])/g);
+  return (
+    <>
+      {parts.map((part, index) =>
+        /^https?:\/\//.test(part) ? (
+          <a key={index} href={part} target="_blank" rel="noreferrer" className="break-all underline">
+            {part}
+          </a>
+        ) : (
+          <span key={index}>{part}</span>
+        ),
+      )}
+    </>
+  );
+}
+
+/**
+ * U6: one legal document as a titled item: a short agree line with the checkbox, and the full
+ * wording one tap away (not a wall of text in the checkbox label).
+ */
+function ConsentItem({
+  title,
+  agreeLabel,
+  text,
+  checked,
+  onChange,
+}: {
+  title: string;
+  agreeLabel: string;
+  text: string;
+  checked: boolean;
+  onChange: (value: boolean) => void;
+}) {
+  const t = useShopCopy();
+  return (
+    <div className="flex flex-col gap-2 rounded-[14px] border border-[#E6DCCB] bg-white p-4">
+      <strong className="text-[14px] font-semibold text-[#2B1D17]">{title}</strong>
+      <label className="flex items-start gap-3 text-[14px] text-[#2B1D17]">
+        <input type="checkbox" className="mt-1" checked={checked} onChange={(event) => onChange(event.target.checked)} />
+        <span>{agreeLabel}</span>
+      </label>
+      <details className="text-[13px] text-[#5A463C]">
+        <summary className="cursor-pointer font-medium text-[#8E4636]">{t("subs.checkout.readFullText")}</summary>
+        <p className="m-0 mt-2 whitespace-pre-line"><LinkedText text={text} /></p>
+      </details>
+    </div>
+  );
+}
+
 function PayForm({
   onConfirmed,
+  countryCode,
 }: {
   onConfirmed: () => Promise<void>;
+  /** F18: the market's country as the card's default billing country (not the browser's). */
+  countryCode?: string | null;
 }) {
   const t = useShopCopy();
   const stripe = useStripe();
@@ -163,7 +218,7 @@ function PayForm({
 
   return (
     <div className={`${stripePayForm} mt-4 flex flex-col`}>
-      <PaymentElement />
+      <PaymentElement options={countryCode ? { defaultValues: { billingDetails: { address: { country: countryCode } } } } : undefined} />
       {error ? <p className={checkoutError} role="alert">{error}</p> : null}
       <button type="button" className={`${checkoutCta} ${stripePayCta}`} disabled={!stripe || !elements || busy} onClick={() => void confirm()}>
         <span>{busy ? t("subs.checkout.processing") : t("subs.checkout.payToday")}</span>
@@ -197,7 +252,8 @@ type Failure = { error: unknown; fallback: string };
 
 function SubscriptionCheckout({ planCode, context }: { planCode: string; context: SubscriptionSignupContext }) {
   const t = useShopCopy();
-  const router = useRouter();
+  // Keeps the page language on every navigation (/ar/subscriptions → /ar/subscriptions/CODE).
+  const router = useLocaleRouter();
   const pathname = usePathname();
   const authed = useAuthStore((state) => state.isAuthenticated);
   const user = useAuthStore((state) => state.user);
@@ -498,6 +554,13 @@ function SubscriptionCheckout({ planCode, context }: { planCode: string; context
   if (profileEmail && !filledEmail) {
     setFilledEmail(true);
     setEmail((prev) => prev || profileEmail);
+    // F17: the profile's name and mobile, unless a saved address already filled them.
+    const profileName = user?.fullName?.trim() || [user?.firstName, user?.lastName].filter(Boolean).join(" ");
+    setShipping((prev) => ({
+      ...prev,
+      fullName: prev.fullName || profileName || "",
+      phone: prev.phone || user?.phoneE164 || "",
+    }));
   }
 
   async function afterStripe() {
@@ -516,6 +579,12 @@ function SubscriptionCheckout({ planCode, context }: { planCode: string; context
   const payTodayRaw = checkout?.monthlyTotal ?? plan?.monthlyTotal ?? plan?.amount ?? "";
   const payTodayNumber = Number(payTodayRaw);
   const summaryTotal = payTodayRaw !== "" && Number.isFinite(payTodayNumber) ? formatMoney(payTodayNumber, currencyCode) : "";
+  // U7: what still stops "Continue to payment", said next to the button instead of a silent grey button.
+  const continueBlockers = [
+    deliveryQuery.isSuccess && !selectedMethod ? t("subs.checkout.needShipping") : null,
+    activeConsent && !accepted ? t("subs.checkout.needAgreement") : null,
+    activeMandate && !mandateAccepted ? t("subs.checkout.needMandate") : null,
+  ].filter((line): line is string => Boolean(line));
   const signupsClosed = [plans.error, consent.error, deliveryQuery.error, failure?.error].some(isSubscriptionFeatureDisabled);
 
   if (signupsClosed) {
@@ -664,7 +733,7 @@ function SubscriptionCheckout({ planCode, context }: { planCode: string; context
                   {checkout?.testMode ? <p role="note">{t("subs.checkout.testMode")}</p> : null}
                   {checkout?.clientSecret && stripePromise ? (
                     <Elements stripe={stripePromise} options={{ clientSecret: checkout.clientSecret }}>
-                      <PayForm onConfirmed={afterStripe} />
+                      <PayForm onConfirmed={afterStripe} countryCode={countryCode} />
                     </Elements>
                   ) : null}
                   {activeDisclosure ? (
@@ -674,20 +743,22 @@ function SubscriptionCheckout({ planCode, context }: { planCode: string; context
                     </section>
                   ) : null}
                   {activeConsent ? (
-                    <label className={fldCheck}>
-                      <input type="checkbox" checked={accepted} onChange={(event) => setAccepted(event.target.checked)} />
-                      <span className="whitespace-pre-line">{activeConsent.text}</span>
-                    </label>
+                    <ConsentItem
+                      title={t("subs.checkout.agreementTitle")}
+                      agreeLabel={t("subs.checkout.agreementAgree")}
+                      text={activeConsent.text}
+                      checked={accepted}
+                      onChange={setAccepted}
+                    />
                   ) : null}
                   {activeMandate ? (
-                    <label className={fldCheck}>
-                      <input
-                        type="checkbox"
-                        checked={mandateAccepted}
-                        onChange={(event) => setMandateAccepted(event.target.checked)}
-                      />
-                      <span className="whitespace-pre-line">{activeMandate.text}</span>
-                    </label>
+                    <ConsentItem
+                      title={t("subs.checkout.mandateTitle")}
+                      agreeLabel={t("subs.checkout.mandateAgree", { amount: summaryTotal })}
+                      text={activeMandate.text}
+                      checked={mandateAccepted}
+                      onChange={setMandateAccepted}
+                    />
                   ) : mandate.isSuccess ? (
                     <p className={checkoutError} role="alert">{t("subs.checkout.mandateUnavailable")}</p>
                   ) : null}
@@ -711,6 +782,11 @@ function SubscriptionCheckout({ planCode, context }: { planCode: string; context
                     <span>{busy ? t("subs.checkout.starting") : t("subs.checkout.continue")}</span>
                     <b aria-hidden="true">↗</b>
                   </button>
+                ) : null}
+                {!checkout?.clientSecret && !busy && continueBlockers.length > 0 ? (
+                  <ul className="m-0 flex list-disc flex-col gap-1 ps-5 text-[13px] text-[#8E4636]" role="status" aria-label={t("subs.checkout.stillNeeded")}>
+                    {continueBlockers.map((line) => <li key={line}>{line}</li>)}
+                  </ul>
                 ) : null}
                 <p className={checkoutLegal}>{t("subs.checkout.legal")}</p>
               </form>

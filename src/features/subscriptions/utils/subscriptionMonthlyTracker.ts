@@ -1,5 +1,6 @@
 import type {
   SubscriptionDetail,
+  SubscriptionUpcomingMonth,
   SubscriptionQueueItem,
   SubscriptionSelectionMode,
 } from "../types/subscription.types";
@@ -14,7 +15,8 @@ export type TrackerPaymentStatus =
   | "FAILED"
   | "ACTION_REQUIRED"
   | "RECONCILIATION_REQUIRED"
-  | "SKIPPED";
+  | "SKIPPED"
+  | "PAUSED";
 
 export type TrackerDeliveryStatus =
   | "NOT_CREATED"
@@ -62,6 +64,7 @@ export const TRACKER_PAYMENT_LABEL: Record<TrackerPaymentStatus, MessageKey> = {
   ACTION_REQUIRED: "subs.text.actionRequired",
   RECONCILIATION_REQUIRED: "subs.text.needsReview",
   SKIPPED: "subs.text.skipped",
+  PAUSED: "subs.text.pausedMonth",
 };
 
 /** Message keys for each month's delivery state. */
@@ -246,18 +249,119 @@ export function buildSubscriptionMonths(input: {
   });
 }
 
+/** The calendar month of a date ("February"), in the market's time zone. */
+export function monthNameOf(iso: string, locale: string = DEFAULT_LOCALE, timeZone = "UTC"): string {
+  return new Intl.DateTimeFormat(intlLocale(locale), { month: "long", timeZone }).format(new Date(iso));
+}
+
+function catalogueItem(
+  queue: SubscriptionQueueItem[],
+  schedule: SubscriptionDetail["surpriseSchedule"],
+  ref: { variantId?: string | null; sku?: string | null },
+): { name: string | null; imageUrl: string | null } | null {
+  const match = (item: { variantId?: string | null; sku?: string | null }) =>
+    (ref.variantId && item.variantId === ref.variantId) || (!!ref.sku && item.sku === ref.sku);
+  const found = [...(schedule?.months ?? []), ...queue].find(match);
+  return found ? { name: found.name?.trim() || null, imageUrl: found.imageUrl?.trim() || null } : null;
+}
+
+/**
+ * D15: recorded months (paid, in progress, skipped) followed by the boxes the backend says are
+ * still to come, each labelled by its own date. Nothing is predicted here: the fragrance of a
+ * coming box is the one the renewal engine will choose, so a skipped or paused month never shows
+ * a fragrance that will in fact go in the next box.
+ */
+export function buildMonthsFromUpcoming(input: {
+  queue: SubscriptionQueueItem[];
+  surpriseSchedule?: SubscriptionDetail["surpriseSchedule"];
+  cycles: Array<SubscriptionCycleSnapshot & { periodStart?: string | null; variantId?: string | null }>;
+  upcoming: SubscriptionUpcomingMonth[];
+  registeredAt?: string | null;
+  locale?: string;
+  timeZone?: string;
+}): SubscriptionMonthRow[] {
+  const locale = input.locale ?? DEFAULT_LOCALE;
+  const tz = input.timeZone ?? "UTC";
+  const ahead = new Set(input.upcoming.flatMap((row) => (row.cycleNumber == null ? [] : [row.cycleNumber])));
+  // A skip recorded for a billing day the backend now lists (e.g. one a pause covers) is shown
+  // once, from the upcoming list.
+  const DAY_MS = 24 * 60 * 60 * 1000;
+  const listedDays = input.upcoming.map((row) => new Date(row.date).getTime());
+  const listed = (cycle: { status: string; periodStart?: string | null }) =>
+    cycle.status.toUpperCase() === "SKIPPED" &&
+    !!cycle.periodStart &&
+    listedDays.some((day) => Math.abs(day - new Date(cycle.periodStart as string).getTime()) < DAY_MS);
+  const recorded = [...input.cycles]
+    .filter((cycle) => !ahead.has(cycle.cycleNumber) && !listed(cycle))
+    .sort((a, b) => a.cycleNumber - b.cycleNumber)
+    .map((cycle) => {
+      const payment = paymentFromCycle(cycle.status);
+      const skipped = payment === "SKIPPED";
+      const item = catalogueItem(input.queue, input.surpriseSchedule, cycle);
+      const orderId = skipped ? null : cycle.orderId?.trim() || null;
+      const trackingUrl = cycle.trackingUrl?.trim() || null;
+      return {
+        label: cycle.periodStart
+          ? monthNameOf(cycle.periodStart, locale, tz)
+          : subscriptionMonthName(input.registeredAt, cycle.cycleNumber, locale),
+        fragrance: skipped ? null : item?.name || cycle.sku?.trim() || null,
+        imageUrl: skipped ? null : item?.imageUrl ?? null,
+        billingDate: null,
+        payment,
+        orderNumber: skipped ? null : cycle.orderNumber?.trim() || null,
+        orderId,
+        delivery: deliveryFromCycle(cycle),
+        trackHref: skipped || !orderId ? null : subscriptionOrderTrackHref({ orderId }),
+        shipmentStatus: skipped ? null : cycle.shipmentStatus?.trim() || null,
+        trackingNumber: skipped ? null : cycle.trackingNumber?.trim() || null,
+        trackingUrl: skipped || !trackingUrl || !/^https?:\/\//i.test(trackingUrl) ? null : trackingUrl,
+      };
+    });
+  const coming = input.upcoming.map((row) => {
+    const item = row.fragrance ? catalogueItem(input.queue, input.surpriseSchedule, row.fragrance) : null;
+    return {
+      label: monthNameOf(row.date, locale, tz),
+      fragrance: row.fragrance ? item?.name || row.fragrance.name || row.fragrance.sku : null,
+      imageUrl: item?.imageUrl ?? null,
+      billingDate: row.status === "UPCOMING" ? row.date : null,
+      payment: (row.status === "UPCOMING" ? "UPCOMING" : row.status) as TrackerPaymentStatus,
+      orderNumber: null,
+      orderId: null,
+      delivery: "NOT_CREATED" as TrackerDeliveryStatus,
+      trackHref: null,
+      shipmentStatus: null,
+      trackingNumber: null,
+      trackingUrl: null,
+    };
+  });
+  return [...recorded, ...coming].map((row, index) => ({ month: index + 1, ...row }));
+}
+
 export function monthsFromAgreement(
   detail: Pick<
     SubscriptionDetail,
-    "selectionMode" | "status" | "billingEnabled" | "nextBillingAt" | "registeredAt" | "queue" | "surpriseSchedule" | "billingCycles"
+    "selectionMode" | "status" | "billingEnabled" | "nextBillingAt" | "nextChargeAt" | "registeredAt" | "queue" | "surpriseSchedule" | "billingCycles" | "upcomingMonths"
   >,
   locale: string = DEFAULT_LOCALE,
+  timeZone?: string,
 ): SubscriptionMonthRow[] {
+  if (detail.upcomingMonths) {
+    return buildMonthsFromUpcoming({
+      queue: queueRows(detail.queue),
+      surpriseSchedule: detail.surpriseSchedule,
+      cycles: detail.billingCycles ?? [],
+      upcoming: detail.upcomingMonths,
+      registeredAt: detail.registeredAt,
+      locale,
+      timeZone,
+    });
+  }
   return buildSubscriptionMonths({
     mode: detail.selectionMode,
     status: detail.status,
     billingEnabled: detail.billingEnabled,
-    nextBillingAt: detail.nextBillingAt,
+    // The next charge (after the pause, while paused), not the stored billing day.
+    nextBillingAt: detail.nextChargeAt !== undefined ? detail.nextChargeAt : detail.nextBillingAt,
     registeredAt: detail.registeredAt,
     queue: queueRows(detail.queue),
     surpriseSchedule: detail.surpriseSchedule,

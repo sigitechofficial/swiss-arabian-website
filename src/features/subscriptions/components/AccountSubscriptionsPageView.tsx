@@ -12,11 +12,12 @@ import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import { AccountPageShell } from "@/features/account/components/AccountPageShell";
 import { accountContainer } from "@/features/account/constants/accountLayout";
 
-import { listMySubscriptions } from "../api/subscription.api";
+import { listMySubscriptionsView } from "../api/subscription.api";
 import { subscriptionKeys } from "../api/subscription.keys";
 import { useSubscriptionSettings } from "../hooks/useSubscriptionContext";
 import { SubscriptionErrorNotice, SubscriptionMarketUnavailable } from "./SubscriptionStates";
-import { audienceLabel, statusLabel, subscriptionPriceLines } from "../utils/subscriptionRules";
+import { SubscriptionTestClockBanner } from "./SubscriptionTestClockBanner";
+import { audienceLabel, modeLabel, statusLabel, subscriptionPriceLines } from "../utils/subscriptionRules";
 import type { SubscriptionSummary } from "../types/subscription.types";
 import { MediaImage } from "@/components/ui/MediaImage";
 import { useMarketTimeZone } from "@/lib/storefront/MarketTimeZoneProvider";
@@ -52,8 +53,9 @@ function billingNote(item: SubscriptionSummary, t: Translator, locale: string, t
   if (item.status === "PENDING_ACTIVATION") return t("subs.note.pending");
   if (item.status === "PAUSED") return t("subs.note.paused");
   if (item.status === "CANCELLED") return t("subs.note.cancelled");
-  if (item.nextBillingAt) {
-    const date = formatMarketDate(item.nextBillingAt, locale === "en" ? "en-GB" : intlLocale(locale), timeZone, {
+  const nextCharge = item.nextChargeAt ?? (item.status === "ACTIVE" ? item.nextBillingAt : null);
+  if (nextCharge) {
+    const date = formatMarketDate(nextCharge, locale === "en" ? "en-GB" : intlLocale(locale), timeZone, {
       day: "numeric",
       month: "short",
       year: "numeric",
@@ -72,11 +74,11 @@ export function AccountSubscriptionsPageView() {
   const settings = useSubscriptionSettings();
   const zoneCode = settings.status === "ready" ? settings.market.zoneCode : "";
   const signupsOpen = settings.status === "ready" && settings.settings.enabled;
-  const list = useApiQuery(subscriptionKeys.mine(zoneCode), () => listMySubscriptions(zoneCode), {
+  const list = useApiQuery(subscriptionKeys.mineView(zoneCode), () => listMySubscriptionsView(zoneCode), {
     enabled: Boolean(zoneCode),
   });
   const [filter, setFilter] = useState<ListFilter>("all");
-  const items = list.data ?? [];
+  const items = list.data?.items ?? [];
   const active = items.filter((item) => item.status === "ACTIVE");
   const pending = items.filter((item) => item.status === "PENDING_ACTIVATION");
   const visible = filter === "active" ? active : filter === "pending" ? pending : items;
@@ -104,6 +106,7 @@ export function AccountSubscriptionsPageView() {
           ) : null}
         </div>
 
+        <SubscriptionTestClockBanner testClock={list.data?.testClock} />
         {settings.status === "unavailable" ? <SubscriptionMarketUnavailable /> : null}
         {settings.status === "error" ? (
           <SubscriptionErrorNotice error={settings.error} fallback={t("subs.gate.failed")} onRetry={settings.retry} />
@@ -118,7 +121,9 @@ export function AccountSubscriptionsPageView() {
             <section aria-label={t("subs.overview")} className="grid grid-cols-[repeat(auto-fit,minmax(220px,1fr))] gap-4">
               <Overview label={t("subs.ov.active")} value={t("subs.ov.activeCount", { count: active.length })} hint={t("subs.ov.activeHint")} />
               <Overview label={t("subs.ov.monthly")} value={monthly ?? "—"} hint={t("subs.ov.monthlyHint")} />
-              <Overview label={t("subs.ov.waiting")} value={t("subs.ov.pendingCount", { count: pending.length })} hint={t("subs.ov.waitingHint")} />
+              {pending.length > 0 ? (
+                <Overview label={t("subs.ov.waiting")} value={t("subs.ov.pendingCount", { count: pending.length })} hint={t("subs.ov.waitingHint")} />
+              ) : null}
             </section>
             <div role="tablist" aria-label={t("subs.filter")} className="flex flex-wrap gap-2">
               <FilterTab label={t("payments.filter.all")} count={items.length} on={filter === "all"} onPick={() => setFilter("all")} />
@@ -155,17 +160,16 @@ export function AccountSubscriptionsPageView() {
                       </div>
                       <div className="flex flex-1 flex-col gap-3.5 px-[22px] py-5">
                         <div className="flex flex-col gap-0.5">
-                          <span className="text-xs font-medium tracking-[0.08em] text-[#6E5A50]">{t("subs.agreement")}</span>
-                          <span className="text-lg font-semibold tracking-[0.04em] break-all">{item.planCode}</span>
+                          <span className="text-xs font-medium tracking-[0.08em] text-[#6E5A50]">{item.audience ? `${audienceLabel(item.audience, t)} · ` : ""}{modeLabel(item.selectionMode, t)}</span>
+                          <span className="text-lg font-semibold">{item.planName?.trim() || t("subs.detail.title")}</span>
                         </div>
                         <div className="flex items-baseline gap-1.5">
                           <span className="text-[1.75rem] font-semibold">{price.available ? money(item.currencyCode, price.totalAmount) : "—"}</span>
                           <span className="text-sm text-[#6E5A50]">{t("subs.perMonth")}</span>
                         </div>
                         <dl className="m-0 flex flex-col gap-2 rounded-xl bg-[#F8F4EC] p-3.5 text-sm">
-                          <div className="flex justify-between gap-3"><dt className="text-[#6E5A50]">{t("subs.fragrance")}</dt><dd className="m-0 font-medium">{item.currencyCode} {item.amount}</dd></div>
+                          <div className="flex justify-between gap-3"><dt className="text-[#6E5A50]">{t("subs.planPrice")}</dt><dd className="m-0 font-medium">{item.currencyCode} {item.amount}</dd></div>
                           <div className="flex justify-between gap-3"><dt className="text-[#6E5A50]">{t("orders.shipping")}</dt><dd className={`m-0 font-medium ${item.shippingMode === "EXTRA_FIXED" ? "text-[#2B1D17]" : "text-[#1F5B30]"}`}>{item.shippingMode === "EXTRA_FIXED" ? formatMoney(item.shippingAmount ?? "", item.currencyCode) : t("subs.included")}</dd></div>
-                          <div className="flex justify-between gap-3"><dt className="text-[#6E5A50]">{t("subs.picksFrom")}</dt><dd className="m-0 font-medium">{item.audience ? audienceLabel(item.audience, t) : t("subs.thisPlan")}</dd></div>
                         </dl>
                         <p className={`m-0 text-[13px] ${pendingCard ? "text-[#7A4B0B]" : "text-[#5A463C]"}`}>{billingNote(item, t, locale, timeZone)}</p>
                         <LocaleLink href={`/account/subscription/${item.id}`} className={`mt-auto inline-flex h-11 items-center justify-center rounded-full px-4 text-sm font-semibold no-underline ${pendingCard ? "border border-[#C9B49C] bg-white text-[#2B1D17]" : "bg-[#8E4636] text-white"}`}>

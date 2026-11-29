@@ -48,8 +48,12 @@ export type SubscriptionSummary = {
   status: SubscriptionStatus;
   billingEnabled: boolean;
   nextBillingAt: string | null;
+  /** The next charge to show: while paused, the first billing day after the pause (null when open-ended). */
+  nextChargeAt?: string | null;
   registeredAt: string;
   planStatus: string;
+  /** The plan name the customer subscribed to (its version). */
+  planName?: string | null;
   imageUrl?: string | null;
 };
 
@@ -145,7 +149,11 @@ export type SubscriptionManagementActions = {
 
 /** N5: the customer's own actions and their limits; an action that is off shows "contact us". */
 export type SubscriptionSelfService = {
-  pause: { allowed: boolean; maxMonths: number };
+  /**
+   * `options`: when each pause length would end, worked out by the backend on the subscription's
+   * own clock (a test clock's time in QA). The website never uses the browser's clock for these.
+   */
+  pause: { allowed: boolean; maxMonths: number; options?: { months: number; until: string }[] };
   /** The months that can be skipped now, with the date each would have been charged. */
   skip: { allowed: boolean; months: { cycleNumber: number; chargeAt: string }[] };
   /** Day offsets the next charge may move by now (both 0 when it cannot move). */
@@ -214,6 +222,14 @@ export type SubscriptionEvent = {
   createdAt: string;
 };
 
+/** D15: a box still to come, as the renewal engine will meet it (backend `upcomingMonths`). */
+export type SubscriptionUpcomingMonth = {
+  status: "UPCOMING" | "SKIPPED" | "PAUSED";
+  cycleNumber: number | null;
+  date: string;
+  fragrance: { variantId: string; productId: string; sku: string; name: string | null } | null;
+};
+
 export type SubscriptionDetail = SubscriptionSummary & {
   billable: boolean;
   queue: SubscriptionQueueItem[] | SubscriptionQueueView;
@@ -222,6 +238,8 @@ export type SubscriptionDetail = SubscriptionSummary & {
   surpriseSchedule?: SurpriseScheduleSnapshot | null;
   provisionalPreview?: ProvisionalPreview | null;
   billingCycles?: SubscriptionBillingCycleView[];
+  /** D15: the coming boxes (dates, fragrance, paused or skipped), from the backend. */
+  upcomingMonths?: SubscriptionUpcomingMonth[];
   pausedAt?: string | null;
   pauseReason?: string | null;
   /** N5: when a customer pause ends by itself (null = open-ended). */
@@ -233,6 +251,25 @@ export type SubscriptionDetail = SubscriptionSummary & {
   renewal?: SubscriptionRenewal | null;
   actions: SubscriptionManagementActions;
   events?: SubscriptionEvent[];
+  /** "Now" for this subscription on the server (its test clock in QA): date rules use this. */
+  clockNow?: string | null;
+  /** QA test clocks only (never in production): the clock this subscription runs on. */
+  testClock?: SubscriptionTestClock | null;
+};
+
+/** A QA test clock: every date shown for the subscription is on this clock, not real time. */
+export type SubscriptionTestClock = {
+  id: string;
+  name: string;
+  /** The clock's time (ISO). */
+  at: string;
+};
+
+/** `GET /storefront/subscriptions/me` with the customer's clock. */
+export type MySubscriptionsView = {
+  items: SubscriptionSummary[];
+  clockNow?: string | null;
+  testClock?: SubscriptionTestClock | null;
 };
 
 /** `GET /storefront/subscription-settings`: the effective settings of the market this address serves. */

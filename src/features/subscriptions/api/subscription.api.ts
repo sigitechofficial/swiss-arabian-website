@@ -13,6 +13,7 @@ import type {
   SubscriptionDetail,
   SubscriptionQueueView,
   SubscriptionSummary,
+  MySubscriptionsView,
 } from "../types/subscription.types";
 
 /**
@@ -110,10 +111,17 @@ export async function registerSubscription(
 }
 
 export async function listMySubscriptions(zoneCode: string): Promise<SubscriptionSummary[]> {
-  const data = await apiGet<{ items: SubscriptionSummary[] }>(
-    `/storefront/subscriptions/me?${zoneQuery(zoneCode)}`,
-  );
-  return itemsOf(data);
+  return (await listMySubscriptionsView(zoneCode)).items;
+}
+
+/** The list with the customer's clock time and, in QA, the test clock they are on. */
+export async function listMySubscriptionsView(zoneCode: string): Promise<MySubscriptionsView> {
+  const data = await apiGet<MySubscriptionsView>(`/storefront/subscriptions/me?${zoneQuery(zoneCode)}`);
+  return {
+    items: itemsOf(data),
+    clockNow: data?.clockNow ?? null,
+    testClock: data?.testClock ?? null,
+  };
 }
 
 export async function getMySubscription(id: string, zoneCode: string): Promise<SubscriptionDetail> {

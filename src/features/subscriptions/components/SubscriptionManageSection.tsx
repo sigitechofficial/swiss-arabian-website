@@ -113,6 +113,9 @@ export function SubscriptionManageSection({
       : [];
   const canMove = Boolean(onMoveDate) && actions?.canSkip && moveChoices.length > 0;
   const offerPause = Boolean(actions?.canPause && self?.pause.allowed);
+  // When the chosen pause would end: the backend works it out on the subscription's own clock
+  // (a test clock in QA), so the browser's clock never decides a subscription date.
+  const pauseEndPreview = longDate(self?.pause.options?.find((option) => option.months === pauseMonths)?.until ?? null);
 
   function ask(action: PendingAction) {
     setPending(action);
@@ -199,6 +202,11 @@ export function SubscriptionManageSection({
                     </label>
                   ))}
                 </div>
+                {pauseEndPreview ? (
+                  <p className="m-0 mt-2 text-[0.85rem] font-semibold" data-testid="pause-end-preview">
+                    {t("subs.manage.resumesOn", { date: pauseEndPreview })}
+                  </p>
+                ) : null}
                 <p className="m-0 mt-2 text-[0.85rem] text-[#6E5A50]">{t("subs.manage.pauseAutoResume")}</p>
               </fieldset>
             ) : null}
@@ -238,7 +246,7 @@ export function SubscriptionManageSection({
                         checked={skipCycle === month.cycleNumber}
                         onChange={() => setSkipCycle(month.cycleNumber)}
                       />
-                      {t("subs.manage.skipMonthOption", { month: month.cycleNumber, date: longDate(month.chargeAt) ?? "" })}
+                      {t("subs.manage.skipDateOption", { date: longDate(month.chargeAt) ?? "" })}
                     </label>
                   ))}
                 </div>

@@ -25,6 +25,7 @@ import { SubscriptionErrorNotice, SubscriptionMarketUnavailable } from "./Subscr
 import { SubscriptionManageSection } from "./SubscriptionManageSection";
 import { SubscriptionPaymentMethodSection } from "./SubscriptionPaymentMethodSection";
 import { SubscriptionPaymentRecoverySection } from "./SubscriptionPaymentRecoverySection";
+import { SubscriptionTestClockBanner } from "./SubscriptionTestClockBanner";
 import {
   cancelSubscription,
   changeSelectionMode,
@@ -224,14 +225,21 @@ function SubscriptionDetailPage({ id, zoneCode, brandCode }: { id: string; zoneC
     }
   }
 
-  const months = detail.data ? monthsFromAgreement(detail.data, locale) : [];
+  const months = detail.data ? monthsFromAgreement(detail.data, locale, timeZone) : [];
   const currentMonth = [...months].reverse().find((row) => row.orderId) ?? months.find((row) => row.payment === "PROCESSING") ?? months[0];
   const price = detail.data ? subscriptionPriceLines(detail.data, t) : null;
-  const completed = months.filter((row) => row.payment === "PAID" || row.payment === "SKIPPED").length;
+  const completed = months.filter((row) => row.payment === "PAID").length;
+  // Paused billing days are not plan months.
+  const planMonths = months.filter((row) => row.payment !== "PAUSED").length;
+  const nextBox = months.find((row) => row.payment === "UPCOMING" && row.billingDate) ?? null;
   const dateTag = locale === "en" ? "en-GB" : intlLocale(locale);
   const longTag = locale === "en" ? "en-AE" : intlLocale(locale);
   const shortDate = (iso: string) => formatMarketDate(iso, dateTag, timeZone, { day: "numeric", month: "short", year: "numeric" });
   const renewal = detail.data ? renewalNotice(detail.data.renewal, t, shortDate) : null;
+  // While paused the stored billing day is not a charge date: show the first charge after the pause.
+  const nextCharge = detail.data
+    ? (detail.data.nextChargeAt ?? (detail.data.status === "ACTIVE" ? detail.data.nextBillingAt : null))
+    : null;
 
   return (
     <AccountPageShell>
@@ -246,24 +254,25 @@ function SubscriptionDetailPage({ id, zoneCode, brandCode }: { id: string; zoneC
               <LocaleLink href="/account/subscription" className="inline-flex min-h-8 items-center self-start text-sm font-semibold text-[#8E4636] no-underline">
                 {t("subs.detail.all")}
               </LocaleLink>
+              <SubscriptionTestClockBanner testClock={detail.data.testClock} />
               <div className="flex flex-wrap items-end justify-between gap-4">
                 <div className="flex flex-col gap-2">
                   <div className="flex flex-wrap items-center gap-3">
                     <h1 className="m-0 text-[2rem] font-semibold tracking-[-0.01em]">
-                      {detail.data.audience === "WOMEN"
-                        ? t("subs.detail.titleWomen")
-                        : detail.data.audience === "MEN"
-                          ? t("subs.detail.titleMen")
-                          : t("subs.detail.title")}
+                      {detail.data.planName?.trim() ||
+                        (detail.data.audience === "WOMEN"
+                          ? t("subs.detail.titleWomen")
+                          : detail.data.audience === "MEN"
+                            ? t("subs.detail.titleMen")
+                            : t("subs.detail.title"))}
                     </h1>
-                    <span className="inline-flex items-center gap-1.5 rounded-full bg-[#E3F1E6] px-3 py-1 text-[13px] font-medium text-[#1F5B30]">
-                      <span className="size-2 rounded-full bg-[#2E7D45]" />
+                    <span className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[13px] font-medium ${detail.data.status === "ACTIVE" ? "bg-[#E3F1E6] text-[#1F5B30]" : "bg-[#F3EEE6] text-[#5A463C]"}`}>
+                      <span className={`size-2 rounded-full ${detail.data.status === "ACTIVE" ? "bg-[#2E7D45]" : "bg-[#8E4636]"}`} />
                       {statusLabel(detail.data.status, t)}
                     </span>
                   </div>
                   <p className="m-0 text-[15px] text-[#6E5A50]">
-                    {t("subs.detail.planAgreement")}{" "}
-                    <strong className="font-semibold tracking-[0.04em] text-[#2B1D17]">{detail.data.planCode}</strong> · {modeLabel(detail.data.selectionMode, t)}
+                    {detail.data.audience ? `${audienceLabel(detail.data.audience, t)} · ` : ""}{modeLabel(detail.data.selectionMode, t)}
                   </p>
                 </div>
               </div>
@@ -283,15 +292,17 @@ function SubscriptionDetailPage({ id, zoneCode, brandCode }: { id: string; zoneC
               <Summary
                 label={t("subs.detail.nextBillingCaps")}
                 value={
-                  detail.data.nextBillingAt
-                    ? formatMarketDate(detail.data.nextBillingAt, dateTag, timeZone, { day: "numeric", month: "short", year: "numeric" })
+                  nextCharge
+                    ? formatMarketDate(nextCharge, dateTag, timeZone, { day: "numeric", month: "short", year: "numeric" })
                     : t("subs.detail.notScheduled")
                 }
                 hint={
-                  detail.data.nextBillingAt
-                    ? t("subs.note.next", {
-                        date: formatMarketDate(detail.data.nextBillingAt, longTag, timeZone, { year: "numeric", month: "long", day: "numeric" }),
-                      })
+                  nextCharge
+                    ? detail.data.status === "PAUSED"
+                      ? t("subs.note.resumesCharge", {
+                          date: formatMarketDate(nextCharge, longTag, timeZone, { year: "numeric", month: "long", day: "numeric" }),
+                        })
+                      : t("subs.note.chargeAmount", { amount: price?.available ? formatMoney(price.totalAmount, detail.data.currencyCode) : "" })
                     : detail.data.status === "PENDING_ACTIVATION"
                       ? t("subs.detail.noPayment")
                       : t("subs.detail.nextSaved")
@@ -299,12 +310,12 @@ function SubscriptionDetailPage({ id, zoneCode, brandCode }: { id: string; zoneC
               />
               <Summary
                 label={t("subs.detail.progressCaps")}
-                value={t("subs.detail.progress", { done: completed, total: months.length })}
+                value={t("subs.detail.progress", { done: completed, total: planMonths })}
                 hint={t("subs.detail.progressHint")}
               />
               <Summary
-                label={t("subs.detail.queueCaps")}
-                value={detail.data.audience ? audienceLabel(detail.data.audience, t) : t("subs.detail.savedPicks")}
+                label={t("subs.detail.choiceCaps")}
+                value={modeLabel(detail.data.selectionMode, t)}
                 hint={audienceLabel(detail.data.audience, t)}
               />
             </section>
@@ -327,14 +338,14 @@ function SubscriptionDetailPage({ id, zoneCode, brandCode }: { id: string; zoneC
             ) : null}
             <div className="flex flex-wrap items-start gap-6">
               <div className="flex min-w-0 flex-[999_1_600px] flex-col gap-6">
-                {currentMonth ? <MonthHero month={currentMonth} /> : null}
+                {currentMonth ? <MonthHero month={currentMonth} next={nextBox} /> : null}
                 <SubscriptionMonthlyTracker detail={detail.data} />
               </div>
               <aside className="flex min-w-0 flex-[1_1_320px] flex-col gap-5">
                 <section className="flex flex-col gap-3.5 rounded-[20px] border border-[#E6DCCB] bg-white p-[22px]">
                   <h2 className="m-0 text-lg font-semibold">{t("subs.detail.billing")}</h2>
                   <dl className="m-0 flex flex-col gap-2.5 text-sm">
-                    <div className="flex justify-between"><dt className="text-[#6E5A50]">{t("subs.fragrance")}</dt><dd className="m-0 font-semibold">{detail.data.currencyCode} {detail.data.amount}</dd></div>
+                    <div className="flex justify-between"><dt className="text-[#6E5A50]">{t("subs.planPrice")}</dt><dd className="m-0 font-semibold">{detail.data.currencyCode} {detail.data.amount}</dd></div>
                     <div className="flex justify-between"><dt className="text-[#6E5A50]">{t("orders.shipping")}</dt><dd className="m-0 font-semibold">{detail.data.shippingMode === "EXTRA_FIXED" ? formatMoney(detail.data.shippingAmount ?? "", detail.data.currencyCode) : t("subs.included")}</dd></div>
                     <div className="h-px bg-[#EDE4D6]" />
                     <div className="flex justify-between text-base"><dt className="font-semibold">{t("subs.detail.monthlyTotal")}</dt><dd className="m-0 font-semibold">{price?.available ? formatMoney(price.totalAmount, detail.data.currencyCode) : "—"}</dd></div>
@@ -349,9 +360,9 @@ function SubscriptionDetailPage({ id, zoneCode, brandCode }: { id: string; zoneC
                       consent={activeConsent ? { version: activeConsent.version, text: activeConsent.text, textHash: activeConsent.textHash } : null}
                       returnPath={localizeHref(pathname, pathname)}
                       nextChargeLabel={
-                        detail.data.nextBillingAt
+                        nextCharge
                           ? t("subs.detail.nextCharge", {
-                              date: formatMarketDate(detail.data.nextBillingAt, dateTag, timeZone, { day: "numeric", month: "short", year: "numeric" }),
+                              date: formatMarketDate(nextCharge, dateTag, timeZone, { day: "numeric", month: "short", year: "numeric" }),
                             })
                           : null
                       }
@@ -360,9 +371,19 @@ function SubscriptionDetailPage({ id, zoneCode, brandCode }: { id: string; zoneC
                   ) : null}
                 </section>
                 {address ? (
-                  <p className="m-0 text-sm break-words text-[#6E5A50]">
-                    {[address.address1, address.city, address.country].filter(Boolean).join(", ")}
-                  </p>
+                  // U28: where the boxes go, as its own card (name, full address, mobile).
+                  <section className="flex flex-col gap-2 rounded-[20px] border border-[#E6DCCB] bg-white p-[22px]">
+                    <h2 className="m-0 text-lg font-semibold">{t("subs.detail.deliveryAddress")}</h2>
+                    <address className="m-0 text-sm not-italic leading-relaxed break-words text-[#2B1D17]">
+                      {address.fullName || [address.firstName, address.lastName].filter(Boolean).join(" ") ? (
+                        <span className="block font-semibold">{address.fullName || [address.firstName, address.lastName].filter(Boolean).join(" ")}</span>
+                      ) : null}
+                      <span className="block">{[address.address1, address.address2].filter(Boolean).join(", ")}</span>
+                      <span className="block">{[address.city, address.province, address.postalCode].filter(Boolean).join(", ")}</span>
+                      {address.country ? <span className="block">{address.country}</span> : null}
+                      {address.phoneE164 ? <bdi className="mt-1 block text-[#6E5A50]">{address.phoneE164}</bdi> : null}
+                    </address>
+                  </section>
                 ) : null}
                 {detail.data.paymentRecovery && detail.data.paymentRecovery.status !== "NONE" ? (
                   <SubscriptionPaymentRecoverySection
@@ -518,7 +539,7 @@ function SubscriptionDetailPage({ id, zoneCode, brandCode }: { id: string; zoneC
   );
 }
 
-function MonthHero({ month }: { month: SubscriptionMonthRow }) {
+function MonthHero({ month, next }: { month: SubscriptionMonthRow; next?: SubscriptionMonthRow | null }) {
   const t = useShopCopy();
   const locale = useShopLocale();
   const timeZone = useMarketTimeZone();
@@ -563,10 +584,36 @@ function MonthHero({ month }: { month: SubscriptionMonthRow }) {
             </li>
           ))}
         </ol>
-        {month.orderId ? (
-          <LocaleLink href={`/account/orders/${month.orderId}`} className="inline-flex h-11 w-fit items-center rounded-full border border-[#C9B49C] bg-white px-5 text-sm font-semibold text-[#2B1D17] no-underline">
-            {t("subs.detail.viewOrder")}
-          </LocaleLink>
+        {month.trackingNumber ? (
+          <p className="m-0 text-[13px] text-[#5A463C]">
+            {t("subs.detail.trackingNumber")} <bdi className="font-semibold break-all">{month.trackingNumber}</bdi>
+          </p>
+        ) : null}
+        <div className="flex flex-wrap gap-2">
+          {month.trackingUrl || month.trackHref ? (
+            month.trackingUrl ? (
+              <a href={month.trackingUrl} target="_blank" rel="noreferrer" className="inline-flex h-11 w-fit items-center rounded-full bg-[#8E4636] px-5 text-sm font-semibold text-white no-underline">
+                {t("track.trackOrder")}
+              </a>
+            ) : (
+              <LocaleLink href={month.trackHref as string} className="inline-flex h-11 w-fit items-center rounded-full bg-[#8E4636] px-5 text-sm font-semibold text-white no-underline">
+                {t("track.trackOrder")}
+              </LocaleLink>
+            )
+          ) : null}
+          {month.orderId ? (
+            <LocaleLink href={`/account/orders/${month.orderId}`} className="inline-flex h-11 w-fit items-center rounded-full border border-[#C9B49C] bg-white px-5 text-sm font-semibold text-[#2B1D17] no-underline">
+              {t("subs.detail.viewOrder")}
+            </LocaleLink>
+          ) : null}
+        </div>
+        {next && next !== month && next.billingDate ? (
+          <p className="m-0 border-t border-[#F0E8DC] pt-3 text-[13px] text-[#5A463C]">
+            {t("subs.detail.nextBox", {
+              date: formatMarketDate(next.billingDate, locale === "en" ? "en-GB" : intlLocale(locale), timeZone, { day: "numeric", month: "short", year: "numeric" }),
+              fragrance: next.fragrance ?? t("subs.detail.noFragrance"),
+            })}
+          </p>
         ) : null}
       </div>
     </section>

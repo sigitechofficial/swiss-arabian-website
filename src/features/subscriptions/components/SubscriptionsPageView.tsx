@@ -1,12 +1,12 @@
 "use client";
 
 import { useEffect, useId, useMemo, useRef, useState, useSyncExternalStore } from "react";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname } from "next/navigation";
+import { useLocaleRouter } from "@/lib/i18n/useLocaleRouter";
 
 import { PageLoading } from "@/components/ui/PageLoading";
 import { LandingHero } from "@/features/home/components/landing/LandingHero";
 import { useApiQuery } from "@/lib/api/queryHooks";
-import { LocaleLink } from "@/lib/i18n/LocaleLink";
 import { localizeHref } from "@/lib/i18n/localePath";
 import type { MessageKey, Translator } from "@/lib/i18n/messages";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
@@ -118,7 +118,8 @@ function SubscriptionsPage({
   context: SubscriptionSignupContext;
 }) {
   const t = useShopCopy();
-  const router = useRouter();
+  // Keeps the page language on every navigation (/ar/subscriptions → /ar/subscriptions/CODE).
+  const router = useLocaleRouter();
   const modeIdPrefix = useId();
   const pathname = usePathname() || "/";
   const zoneCode = context.market.zoneCode;
@@ -475,11 +476,16 @@ function SubscriptionsPage({
                 <span className="text-[length:var(--fs-eyebrow)] font-semibold tracking-[var(--tracking-wide)] text-[var(--gold,#b98a4b)] uppercase">{t("subs.club.monthlyPlan")}</span>
                 <span className="rounded-full border border-white/20 px-3 py-1.5 text-[length:var(--fs-eyebrow)]">{genderLabel}</span>
               </div>
-              <div className="flex items-baseline gap-2 whitespace-nowrap">
+              {/* "/ month" wraps under the price when the card is narrow (it overflowed in Arabic). */}
+              <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
                 <span className="font-[family-name:var(--font-display)] text-[length:var(--fs-h1)] leading-none whitespace-nowrap">{activePrice?.available ? formatMoney(activePrice.totalAmount, active.currencyCode) : "—"}</span>
                 <span className="text-[length:var(--fs-body)] whitespace-nowrap text-[var(--sand,#ece0c9)]">{t("subs.perMonth")}</span>
               </div>
               <p className="m-0 text-[length:var(--fs-body)] text-[var(--sand,#ece0c9)]">{active.name}</p>
+              {/* F11: the plan's own description (in the shopper's language, F6). */}
+              {active.description ? (
+                <p className="m-0 text-[length:var(--fs-eyebrow)] leading-relaxed whitespace-pre-line text-[var(--sand,#ece0c9)]/80">{active.description}</p>
+              ) : null}
               <p className="m-0 text-[length:var(--fs-body)] text-[var(--sand,#ece0c9)]">
                 {activePrice?.available ? `${activePrice.subscription}. ${activePrice.shipping}.` : activePrice?.message}
               </p>
@@ -489,12 +495,14 @@ function SubscriptionsPage({
                 ))}
               </ul>
               {lockedPlanCode && !agreementId && bootstrapped && !authed ? (
-                <LocaleLink
+                // Saves the audience and mode chosen here before sign-in, so they reach checkout.
+                <button
+                  type="button"
+                  onClick={continueWithPlan}
                   className="mt-2 flex min-h-14 items-center justify-center rounded-full bg-[var(--gold,#b98a4b)] text-[length:var(--fs-body-lg)] font-semibold text-[var(--ink,#241f1b)]"
-                  href={`/login?returnTo=${encodeURIComponent(localizeHref(subscriptionCheckoutPath(active.planCode), pathname))}`}
                 >
                   {t("subs.club.signIn")}
-                </LocaleLink>
+                </button>
               ) : null}
               {error ? (
                 <p className="m-0 text-[0.85rem] text-[var(--sand,#ece0c9)]" role="alert">{error}</p>

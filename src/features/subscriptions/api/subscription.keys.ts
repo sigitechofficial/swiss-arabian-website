@@ -8,6 +8,8 @@ export const subscriptionKeys = {
   consent: (zoneCode: string, brandCode = "", kind = "REGISTRATION", planCode = "") =>
     ["subscriptions", "consent", brandCode, zoneCode, kind, planCode] as const,
   mine: (zoneCode: string) => ["subscriptions", "mine", zoneCode] as const,
+  /** The list with the customer's clock (under `mine`, so invalidating `mine` refreshes it too). */
+  mineView: (zoneCode: string) => ["subscriptions", "mine", zoneCode, "view"] as const,
   detail: (id: string, zoneCode: string) => ["subscriptions", "detail", id, zoneCode] as const,
   queue: (id: string, zoneCode: string) => ["subscriptions", "queue", id, zoneCode] as const,
   instruments: (zoneCode: string) => ["subscriptions", "instruments", zoneCode] as const,

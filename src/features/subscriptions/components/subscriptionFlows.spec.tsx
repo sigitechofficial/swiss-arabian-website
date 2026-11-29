@@ -16,6 +16,8 @@ import {
 } from "../testing/subscriptionMarket";
 
 const listMySubscriptions = vi.hoisted(() => vi.fn());
+/** QA test clock the list answer carries (null = real time, as in production). */
+const listTestClock = vi.hoisted(() => ({ value: null as null | { id: string; name: string; at: string } }));
 const listPlanProducts = vi.hoisted(() => vi.fn());
 const getMySubscription = vi.hoisted(() => vi.fn());
 const getSubscriptionQueue = vi.hoisted(() => vi.fn());
@@ -41,6 +43,11 @@ vi.mock("next/link", () => ({
 
 vi.mock("../api/subscription.api", () => ({
   listMySubscriptions: (...args: unknown[]) => listMySubscriptions(...args),
+  listMySubscriptionsView: async (...args: unknown[]) => ({
+    items: await listMySubscriptions(...args),
+    clockNow: listTestClock.value?.at ?? null,
+    testClock: listTestClock.value,
+  }),
   listPlanProducts: (...args: unknown[]) => listPlanProducts(...args),
   getMySubscription: (...args: unknown[]) => getMySubscription(...args),
   getSubscriptionQueue: (...args: unknown[]) => getSubscriptionQueue(...args),
@@ -63,6 +70,7 @@ function renderWith(node: ReactNode) {
 const shared = {
   planId: "plan",
   planCode: "MONTHLY_65",
+  planName: "Scent Club Monthly",
   planVersionId: "ver",
   versionNumber: 1,
   amount: "65.00",
@@ -119,16 +127,32 @@ describe("account subscriptions", () => {
     renderWith(<AccountSubscriptionsPageView />);
     expect(await screen.findByText("Pending activation")).toBeInTheDocument();
     expect(screen.getByText("Cancelled")).toBeInTheDocument();
-    expect(screen.getAllByText("MONTHLY_65")).toHaveLength(2);
+    // Cards show the plan name, never the internal code.
+    expect(screen.getAllByText("Scent Club Monthly")).toHaveLength(2);
+    expect(screen.queryByText("MONTHLY_65")).not.toBeInTheDocument();
     expect(listMySubscriptions).toHaveBeenCalledWith("UAE");
     expect(screen.getByRole("link", { name: "New subscription" })).toBeInTheDocument();
+  });
+
+  it("shows the test clock banner only when the subscription runs on a QA test clock", async () => {
+    listMySubscriptions.mockResolvedValue([{ ...shared, id: "one", selectionMode: "QUEUE", status: "ACTIVE" }]);
+    listTestClock.value = { id: "clock-1", name: "TC2 pause", at: "2027-03-01T09:00:00.000Z" };
+    renderWith(<AccountSubscriptionsPageView />);
+    const banner = await screen.findByTestId("subscription-test-clock-banner");
+    expect(banner).toHaveTextContent("TC2 pause");
+    expect(banner).toHaveTextContent("2027");
+    listTestClock.value = null;
+    cleanup();
+    renderWith(<AccountSubscriptionsPageView />);
+    expect(await screen.findByText("Scent Club Monthly")).toBeInTheDocument();
+    expect(screen.queryByTestId("subscription-test-clock-banner")).not.toBeInTheDocument();
   });
 
   it("keeps an existing subscriber's list but offers no new sign-up when the market switched sign-ups off", async () => {
     getSubscriptionSettings.mockResolvedValue(testSubscriptionSettings({ enabled: false }));
     listMySubscriptions.mockResolvedValue([{ ...shared, id: "one", selectionMode: "QUEUE", status: "ACTIVE" }]);
     renderWith(<AccountSubscriptionsPageView />);
-    expect(await screen.findByText("MONTHLY_65")).toBeInTheDocument();
+    expect(await screen.findByText("Scent Club Monthly")).toBeInTheDocument();
     expect(screen.queryByRole("link", { name: "New subscription" })).not.toBeInTheDocument();
   });
 
@@ -194,7 +218,7 @@ describe("account subscriptions", () => {
     fireEvent.click(ups[1]!);
     fireEvent.click(screen.getByRole("button", { name: "Save queue" }));
     await waitFor(() => expect(replaceSubscriptionQueue).toHaveBeenCalledWith("sub-1", "UAE", ["a", "c", "b"]));
-    fireEvent.click(screen.getByRole("button", { name: "Switch to Surprise Me" }));
+    fireEvent.click(screen.getByRole("button", { name: "Switch to Surprise me" }));
     await waitFor(() => expect(changeSelectionMode).toHaveBeenCalledWith("sub-1", "UAE", "SURPRISE"));
   });
 
@@ -284,6 +308,6 @@ describe("account subscriptions", () => {
     expect(await screen.findByText("No audience is saved on this agreement.")).toBeInTheDocument();
     expect(screen.queryByText("Hidden pool rose")).not.toBeInTheDocument();
     expect(screen.queryByText("POOL")).not.toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: "Switch to Surprise Me" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Switch to Surprise me" })).not.toBeInTheDocument();
   });
 });

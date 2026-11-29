@@ -1982,6 +1982,7 @@
   "subs.manage.resumeName": "Reprendre l’abonnement",
   "subs.manage.cancel": "Annuler l’abonnement",
   "subs.manage.cancelName": "Annuler l’abonnement",
+  "subs.testClock.banner": "Horloge de test « {name} » : sur cette horloge, il est {date}. Les dates de cette page suivent l’horloge de test, pas aujourd’hui.",
   "subs.manage.resumesOn": "Il reprend automatiquement le {date}.",
   "subs.manage.pauseHowLong": "Pour combien de temps ?",
   "subs.manage.pauseMonths": {
