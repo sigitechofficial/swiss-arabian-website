@@ -3,7 +3,7 @@
 import { LocaleLink } from "@/lib/i18n/LocaleLink";
 import { formErrorText } from "@/lib/i18n/formErrors";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
-import { maskEmail, useLoginFlow } from "../hooks/useAuthForms";
+import { maskEmail, useAuthHref, useLoginFlow } from "../hooks/useAuthForms";
 import { AuthShell } from "./AuthShell";
 import {
   AuthDivider,
@@ -202,13 +202,14 @@ export function LoginPageView() {
 
 function AuthFooterLinks() {
   const t = useShopCopy();
+  const registerHref = useAuthHref("/register");
   return (
     <>
       <p className="mt-6 text-center text-[13px] font-normal text-sa-secondary">
         {t("auth.newTo")}{" "}
         <LocaleLink
           className="font-medium text-terra hover:text-[var(--sa-action-primary-hover)]"
-          href="/register"
+          href={registerHref}
         >
           {t("auth.createAccount")}
         </LocaleLink>

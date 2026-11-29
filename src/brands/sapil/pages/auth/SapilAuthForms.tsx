@@ -8,6 +8,7 @@ import {
   useResetPasswordForm,
   useVerifyForm,
   maskEmail,
+  useAuthHref,
 } from "@/features/auth/hooks/useAuthForms";
 import { getBrand } from "@/lib/brand";
 import { Button, Checkbox, Field } from "../../ui";
@@ -45,6 +46,7 @@ const linkButton = cx(buttonClass("link"), "!text-[14px] self-center");
 /** `/login`: password sign-in, or a one-time code by email. */
 export function SapilLoginForm() {
   const t = useSapilCopy();
+  const registerHref = useAuthHref("/register");
   const messages = useAuthMessages();
   const flow = useLoginFlow(messages.feedback);
   const { step } = flow;
@@ -124,7 +126,7 @@ export function SapilLoginForm() {
       footer={
         <>
           {t("account.loginNew")}{" "}
-          <SapilLink href="/register" className={cx(buttonClass("link"), "!text-[14px]")}>
+          <SapilLink href={registerHref} className={cx(buttonClass("link"), "!text-[14px]")}>
             {t("account.loginCreate")}
           </SapilLink>
         </>
@@ -173,6 +175,7 @@ export function SapilLoginForm() {
 /** `/register`: create an account in the selected market (a code to the email and to the mobile). */
 export function SapilRegisterForm() {
   const t = useSapilCopy();
+  const loginHref = useAuthHref("/login");
   const messages = useAuthMessages();
   const register = useRegisterForm(messages.feedback);
   const { form, submit, step } = register;
@@ -262,7 +265,7 @@ export function SapilRegisterForm() {
       footer={
         <>
           {t("account.registerHave")}{" "}
-          <SapilLink href="/login" className={cx(buttonClass("link"), "!text-[14px]")}>
+          <SapilLink href={loginHref} className={cx(buttonClass("link"), "!text-[14px]")}>
             {t("account.registerSignIn")}
           </SapilLink>
         </>

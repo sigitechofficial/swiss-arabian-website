@@ -4,7 +4,7 @@ import { LocaleLink } from "@/lib/i18n/LocaleLink";
 import { formErrorText } from "@/lib/i18n/formErrors";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import { Controller } from "react-hook-form";
-import { useRegisterForm } from "../hooks/useAuthForms";
+import { useAuthHref, useRegisterForm } from "../hooks/useAuthForms";
 import { AuthShell } from "./AuthShell";
 import { AuthCheckbox } from "./AuthCheckbox";
 import { AuthOtpField } from "./AuthOtpField";
@@ -15,6 +15,7 @@ const linkButtonClass = "font-medium text-terra disabled:opacity-60";
 
 /** Sign-up: the details, then the code sent to the email and the code sent to the mobile. */
 export function RegisterPageView() {
+  const loginHref = useAuthHref("/login");
   const register = useRegisterForm();
   const { form, oauthEnabled, submit, step } = register;
   const t = useShopCopy();
@@ -156,7 +157,7 @@ export function RegisterPageView() {
         </div>
         <p className="mt-6 text-center text-[13px] font-normal text-sa-secondary">
           {t("auth.register.already")}{" "}
-          <LocaleLink className="font-medium text-terra hover:text-[var(--sa-action-primary-hover)]" href="/login">
+          <LocaleLink className="font-medium text-terra hover:text-[var(--sa-action-primary-hover)]" href={loginHref}>
             {t("auth.signIn")}
           </LocaleLink>
         </p>

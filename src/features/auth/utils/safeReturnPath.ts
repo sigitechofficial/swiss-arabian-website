@@ -4,6 +4,16 @@
  * as another host, so they (and anything with a scheme or control characters)
  * fall back to `fallback`.
  */
+/**
+ * A link to another auth page (sign in <-> create account) that keeps the shopper's destination,
+ * so someone who left checkout to sign in lands back there whichever form they finish.
+ */
+export function authHrefKeepingReturn(path: string, rawReturnTo: string | null | undefined): string {
+  if (!rawReturnTo) return path;
+  const safe = safeReturnPath(rawReturnTo, "");
+  return safe ? `${path}?returnTo=${encodeURIComponent(safe)}` : path;
+}
+
 export function safeReturnPath(raw: string | null | undefined, fallback = "/account"): string {
   const value = (raw ?? "").trim();
   if (!value.startsWith("/")) return fallback;

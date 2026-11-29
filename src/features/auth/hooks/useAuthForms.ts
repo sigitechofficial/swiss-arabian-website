@@ -55,7 +55,7 @@ import {
 } from "../types/auth";
 import { markNewAccount } from "../utils/newAccountGreeting";
 import { clearResetIdentifier, readResetIdentifier, storeResetIdentifier } from "../utils/resetIdentifier";
-import { safeReturnPath } from "../utils/safeReturnPath";
+import { authHrefKeepingReturn, safeReturnPath } from "../utils/safeReturnPath";
 
 /**
  * Auth form logic shared by every brand. Each hook reports what happened as a
@@ -104,6 +104,12 @@ function useFeedback(feedback: AuthFeedback = {}) {
     },
     error: (error: unknown) => (feedback.onError ? feedback.onError(error) : toastApiError(error)),
   };
+}
+
+/** The other auth page's link (`/register` or `/login`), keeping `?returnTo=`. */
+export function useAuthHref(path: "/login" | "/register"): string {
+  const searchParams = useSearchParams();
+  return authHrefKeepingReturn(path, searchParams.get("returnTo"));
 }
 
 /** `?returnTo=` when it is a path on this site, else the account page. */
