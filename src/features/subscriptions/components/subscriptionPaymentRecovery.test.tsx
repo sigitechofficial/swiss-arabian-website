@@ -6,7 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { ApiClientError } from "@/lib/api/apiError";
 import { englishTranslator } from "@/lib/i18n/messages";
-import { useUiStore } from "@/stores/useUiStore";
+import { confirmTestMarket, noActions, resetTestMarket, testSubscriptionSettings } from "../testing/subscriptionMarket";
 import { AccountSubscriptionDetailPageView } from "./AccountSubscriptionDetailPageView";
 import { PAYMENT_RETRY_UNCONFIRMED } from "../utils/subscriptionManagement";
 import { buildSubscriptionMonths } from "../utils/subscriptionMonthlyTracker";
@@ -19,6 +19,12 @@ vi.mock("@/lib/api/apiClient", () => ({
   apiGet: (...args: unknown[]) => apiGet(...args),
   apiPost: (...args: unknown[]) => apiPost(...args),
   apiPut: vi.fn(),
+}));
+
+const getStripe = vi.hoisted(() => vi.fn());
+
+vi.mock("@/lib/stripe/getStripe", () => ({
+  getStripe: (...args: unknown[]) => getStripe(...args),
 }));
 
 vi.mock("next/navigation", () => ({
@@ -40,7 +46,8 @@ function recovery(overrides: Partial<SubscriptionPaymentRecovery> = {}): Subscri
     status: "FAILED",
     retryEligible: true,
     customerActionRequired: false,
-    message: "The renewal payment did not complete. This month has not moved forward.",
+    retriesRemaining: null,
+    nextAutomaticRetryAt: null,
     ...overrides,
   };
 }
@@ -77,10 +84,22 @@ function agreement(overrides: Partial<SubscriptionDetail> = {}): SubscriptionDet
       { cycleNumber: 2, status: "FAILED", sku: "VORA141201" },
       { cycleNumber: 3, status: "SKIPPED", sku: "VORA141201" },
     ],
-    actions: { canPause: true, canResume: false, canSkip: true, canCancel: true, canReplacePaymentMethod: false },
     paymentRecovery: recovery(),
     ...overrides,
+    // Retry is offered as the backend decides it (eligible failed or action-required cycle).
+    actions: {
+      ...noActions(),
+      canPause: true,
+      canSkip: true,
+      canCancel: true,
+      canRetryPayment: retryOffered(overrides.paymentRecovery === undefined ? recovery() : overrides.paymentRecovery),
+      ...(overrides.actions ?? {}),
+    },
   };
+}
+
+function retryOffered(value: SubscriptionPaymentRecovery | null | undefined): boolean {
+  return Boolean(value?.retryEligible && (value.status === "FAILED" || value.status === "ACTION_REQUIRED"));
 }
 
 let current = agreement();
@@ -107,20 +126,22 @@ describe("subscription payment recovery", () => {
     apiGet.mockImplementation((path: string) => {
       if (String(path).includes("addresses")) return Promise.resolve([]);
       if (String(path).includes("consent")) return Promise.resolve({ available: false });
+      if (String(path).includes("subscription-settings")) return Promise.resolve(testSubscriptionSettings());
       return Promise.resolve(current);
     });
-    useUiStore.getState().selectMarket("UAE", { zoneCode: "UAE", currencyCode: "AED" });
+    getStripe.mockReset();
+    confirmTestMarket();
   });
 
   afterEach(() => {
     cleanup();
-    useUiStore.getState().selectMarket(null, null);
+    resetTestMarket();
   });
 
   it("shows Retry Payment when the failed cycle is eligible", async () => {
     renderPage();
     expect(await screen.findByRole("heading", { name: "Payment recovery" })).toBeInTheDocument();
-    expect(screen.getByText("The renewal payment did not complete. This month has not moved forward.")).toBeInTheDocument();
+    expect(screen.getByText("This month’s payment didn’t go through. This month hasn’t moved forward.")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Retry Payment" })).toBeEnabled();
     expect(trackerMonth(2)).toBeInTheDocument();
   });
@@ -131,18 +152,17 @@ describe("subscription payment recovery", () => {
     expect(await screen.findByRole("heading", { name: "Payment recovery" })).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Retry Payment" })).not.toBeInTheDocument();
     cleanup();
-    current = agreement({ paymentRecovery: recovery({ status: "NONE", retryEligible: false, message: null, cycleNumber: null }) });
+    current = agreement({ paymentRecovery: recovery({ status: "NONE", retryEligible: false, cycleNumber: null }) });
     renderPage();
     await screen.findByText("MONTHLY_65");
     expect(screen.queryByRole("heading", { name: "Payment recovery" })).not.toBeInTheDocument();
   });
 
-  it("shows the action-required message without an authentication link", async () => {
+  it("words action-required and offers bank authentication only from canAuthenticatePayment", async () => {
     current = agreement({
       paymentRecovery: recovery({
         status: "ACTION_REQUIRED",
         customerActionRequired: true,
-        message: "The bank needs to confirm this card, or replace the card and retry. Nothing new has been charged.",
       }),
       billingCycles: [
         { cycleNumber: 1, status: "PAID", sku: "VPEA107501", orderId: "order-1", orderNumber: "UAE-PAID" },
@@ -150,10 +170,9 @@ describe("subscription payment recovery", () => {
       ],
     });
     renderPage();
-    expect(await screen.findByText(/Nothing new has been charged/)).toBeInTheDocument();
+    expect(await screen.findByText("Your bank needs you to confirm this month’s payment.")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Retry Payment" })).toBeInTheDocument();
-    expect(screen.queryByText(/authentication was completed/i)).not.toBeInTheDocument();
-    expect(document.body.innerHTML).not.toMatch(/stripe\.com|authenticate/i);
+    expect(screen.queryByRole("button", { name: "Confirm with your bank" })).not.toBeInTheDocument();
   });
 
   it("blocks retry while a payment is processing or still being verified", async () => {
@@ -161,7 +180,6 @@ describe("subscription payment recovery", () => {
       paymentRecovery: recovery({
         status: "PROCESSING",
         retryEligible: false,
-        message: "A renewal payment is still being confirmed. It has not been marked failed.",
       }),
       billingCycles: [
         { cycleNumber: 1, status: "PAID", sku: "VPEA107501", orderId: "order-1", orderNumber: "UAE-PAID" },
@@ -179,7 +197,6 @@ describe("subscription payment recovery", () => {
       paymentRecovery: recovery({
         status: "RECONCILIATION_REQUIRED",
         retryEligible: false,
-        message: "A renewal payment is still being confirmed. It has not been marked failed.",
       }),
       billingCycles: [
         { cycleNumber: 1, status: "PAID", sku: "VPEA107501", orderId: "order-1", orderNumber: "UAE-PAID" },
@@ -198,7 +215,6 @@ describe("subscription payment recovery", () => {
       paymentRecovery: recovery({
         status: "ORDER_RECOVERY",
         retryEligible: false,
-        message: "This month is paid. The order is still being recovered. The card is not charged again.",
       }),
       billingCycles: [
         { cycleNumber: 1, status: "PAID", sku: "VPEA107501", orderId: "order-1", orderNumber: "UAE-PAID" },
@@ -267,7 +283,7 @@ describe("subscription payment recovery", () => {
 
   it("updates the monthly tracker from the returned subscription detail", async () => {
     const updated = agreement({
-      paymentRecovery: recovery({ status: "NONE", retryEligible: false, message: null, cycleNumber: null }),
+      paymentRecovery: recovery({ status: "NONE", retryEligible: false, cycleNumber: null }),
       billingCycles: [
         { cycleNumber: 1, status: "PAID", sku: "VPEA107501", orderId: "order-1", orderNumber: "UAE-PAID" },
         { cycleNumber: 2, status: "PAID", sku: "VORA141201", orderId: "order-2", orderNumber: "UAE-ORDER-2" },
@@ -300,7 +316,7 @@ describe("subscription payment recovery", () => {
   it("follows the backend card-replacement permission", async () => {
     current = agreement({
       paymentMethod: { brand: "visa", last4: "4242", expiryMonth: 12, expiryYear: 2030, status: "ACTIVE" },
-      actions: { canPause: true, canResume: false, canSkip: false, canCancel: true, canReplacePaymentMethod: true },
+      actions: { ...noActions(), canPause: true, canCancel: true, canReplacePaymentMethod: true, canRetryPayment: true },
     });
     renderPage();
     expect(await screen.findByRole("button", { name: "Change Payment Method" })).toBeInTheDocument();
@@ -313,14 +329,106 @@ describe("subscription payment recovery", () => {
       paymentRecovery: recovery({
         status: "PROCESSING",
         retryEligible: false,
-        message: "A renewal payment is still being confirmed. It has not been marked failed.",
       }),
-      actions: { canPause: false, canResume: false, canSkip: false, canCancel: true, canReplacePaymentMethod: false },
+      actions: { ...noActions(), canCancel: true },
     });
     renderPage();
     expect(await screen.findByText("Payment processing.")).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Change Payment Method" })).not.toBeInTheDocument();
     expect(screen.queryByText("Change Payment Method is available below before you retry.")).not.toBeInTheDocument();
     expect(apiPost).not.toHaveBeenCalled();
+  });
+
+  it("words a scheduled automatic retry with its date and the retries left", async () => {
+    current = agreement({
+      paymentRecovery: recovery({
+        status: "RETRY_SCHEDULED",
+        retryEligible: false,
+        retriesRemaining: 2,
+        nextAutomaticRetryAt: "2026-12-03T08:00:00.000Z",
+      }),
+    });
+    renderPage();
+    expect(await screen.findByText(/We’ll try this payment again on/)).toBeInTheDocument();
+    expect(screen.getByText("2 automatic retries left.")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Retry Payment" })).not.toBeInTheDocument();
+    expect(screen.queryByText(/RETRY_SCHEDULED/)).not.toBeInTheDocument();
+  });
+
+  it("authenticates a renewal with the bank using the returned key, then shows the backend's view", async () => {
+    current = agreement({
+      paymentRecovery: recovery({ status: "ACTION_REQUIRED", customerActionRequired: true }),
+      actions: { ...noActions(), canAuthenticatePayment: true },
+    });
+    const settled = agreement({ paymentRecovery: recovery({ status: "NONE", retryEligible: false, cycleNumber: null }) });
+    const handleNextAction = vi.fn().mockResolvedValue({ paymentIntent: { status: "succeeded" } });
+    getStripe.mockResolvedValue({ handleNextAction });
+    apiPost.mockImplementation(async (path: string) => {
+      if (path.endsWith("/payment/authentication")) {
+        return { cycleNumber: 2, providerCode: "stripe", publishableKey: "pk_live_market", clientSecret: "pi_2_secret_x" };
+      }
+      if (path.endsWith("/payment/authentication/complete")) {
+        current = settled;
+        return settled;
+      }
+      throw new Error(`unexpected ${path}`);
+    });
+    renderPage();
+    fireEvent.click(await screen.findByRole("button", { name: "Confirm with your bank" }));
+    await waitFor(() => expect(screen.queryByRole("heading", { name: "Payment recovery" })).not.toBeInTheDocument());
+    expect(apiPost).toHaveBeenNthCalledWith(1, "/storefront/subscriptions/sub-1/payment/authentication", { zoneCode: "UAE" });
+    // The live key is used as given: no test-key filter.
+    expect(getStripe).toHaveBeenCalledWith("pk_live_market");
+    expect(handleNextAction).toHaveBeenCalledWith({ clientSecret: "pi_2_secret_x" });
+    expect(apiPost).toHaveBeenNthCalledWith(2, "/storefront/subscriptions/sub-1/payment/authentication/complete", { zoneCode: "UAE" });
+  });
+
+  it("still asks the backend when the shopper closes the bank window, and says the bank did not confirm", async () => {
+    current = agreement({
+      paymentRecovery: recovery({ status: "ACTION_REQUIRED", customerActionRequired: true }),
+      actions: { ...noActions(), canAuthenticatePayment: true },
+    });
+    getStripe.mockResolvedValue({
+      handleNextAction: vi.fn().mockResolvedValue({ error: { message: "Authentication was cancelled." } }),
+    });
+    apiPost.mockImplementation(async (path: string) =>
+      path.endsWith("/complete")
+        ? current
+        : { cycleNumber: 2, providerCode: "stripe", publishableKey: "pk_test_market", clientSecret: "pi_2_secret_x" },
+    );
+    renderPage();
+    fireEvent.click(await screen.findByRole("button", { name: "Confirm with your bank" }));
+    expect(await screen.findByText("The bank didn’t confirm the payment. The status above is up to date.")).toBeInTheDocument();
+    expect(screen.getByText("Authentication was cancelled.")).toBeInTheDocument();
+    expect(apiPost).toHaveBeenCalledTimes(2);
+  });
+
+  it("shows payment-method-not-available for a provider without a card form here", async () => {
+    current = agreement({
+      paymentRecovery: recovery({ status: "ACTION_REQUIRED", customerActionRequired: true }),
+      actions: { ...noActions(), canAuthenticatePayment: true },
+    });
+    apiPost.mockResolvedValue({ cycleNumber: 2, providerCode: "paymob", publishableKey: "pk", clientSecret: "secret" });
+    renderPage();
+    fireEvent.click(await screen.findByRole("button", { name: "Confirm with your bank" }));
+    expect(
+      await screen.findByText("This payment method isn’t available on this site yet. Nothing was charged. Please contact us to continue."),
+    ).toBeInTheDocument();
+    expect(getStripe).not.toHaveBeenCalled();
+    expect(apiPost).toHaveBeenCalledTimes(1);
+  });
+
+  it("shows the server's sentence when authentication is refused", async () => {
+    current = agreement({
+      paymentRecovery: recovery({ status: "ACTION_REQUIRED", customerActionRequired: true }),
+      actions: { ...noActions(), canAuthenticatePayment: true },
+    });
+    apiPost.mockRejectedValue(
+      new ApiClientError(409, { code: "SUB_PAYMENT_AUTHENTICATION_NOT_NEEDED", message: "تم تأكيد هذه الدفعة بالفعل." }),
+    );
+    renderPage();
+    fireEvent.click(await screen.findByRole("button", { name: "Confirm with your bank" }));
+    expect(await screen.findByText("تم تأكيد هذه الدفعة بالفعل.")).toBeInTheDocument();
+    expect(getStripe).not.toHaveBeenCalled();
   });
 });

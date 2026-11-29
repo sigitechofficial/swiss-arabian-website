@@ -1,0 +1,207 @@
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import type { ReactNode } from "react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
+import { ApiClientError } from "@/lib/api/apiError";
+import { useAuthStore } from "@/stores/useAuthStore";
+import { SubscriptionCheckoutPageView } from "./SubscriptionCheckoutPageView";
+import { confirmTestMarket, resetTestMarket, testSubscriptionSettings } from "../testing/subscriptionMarket";
+
+const api = vi.hoisted(() => ({
+  getSubscriptionSettings: vi.fn(),
+  listSubscriptionPlans: vi.fn(),
+  getSubscriptionConsent: vi.fn(),
+  getMySubscription: vi.fn(),
+  listSubscriptionDeliveryMethods: vi.fn(),
+  readSubscriptionCheckout: vi.fn(),
+  beginSubscriptionCheckout: vi.fn(),
+  registerSubscription: vi.fn(),
+}));
+const router = vi.hoisted(() => ({ push: vi.fn(), replace: vi.fn() }));
+const getStripe = vi.hoisted(() => vi.fn());
+
+vi.mock("../api/subscription.api", () => api);
+vi.mock("@/lib/stripe/getStripe", () => ({ getStripe: (...args: unknown[]) => getStripe(...args) }));
+vi.mock("@stripe/react-stripe-js", () => ({
+  Elements: ({ children }: { children: ReactNode }) => <div data-testid="stripe-elements">{children}</div>,
+  PaymentElement: () => <div>Card form</div>,
+  useStripe: () => null,
+  useElements: () => null,
+}));
+vi.mock("@/features/account/api/customerAccount.service", () => ({
+  listCustomerAddresses: vi.fn(async () => [
+    { id: "addr-1", address1: "1 Rose Street", city: "Dubai", firstName: "A", lastName: "B", fullName: "A B", phoneE164: "+971500000000", province: "Dubai", postalCode: "" },
+  ]),
+  createCustomerAddress: vi.fn(),
+}));
+vi.mock("@/providers/MarketProvider", () => ({
+  useMarket: () => ({ catalogContext: { zoneCode: "KWT", countryCode: "AE", currencyCode: "KWD" } }),
+}));
+vi.mock("next/navigation", () => ({
+  usePathname: () => "/subscriptions/MONTHLY_65/checkout",
+  useRouter: () => router,
+}));
+vi.mock("next/link", () => ({
+  default: ({ children, href }: { children: ReactNode; href: string }) => <a href={href}>{children}</a>,
+}));
+
+const plan = {
+  planCode: "MONTHLY_65",
+  name: "Monthly",
+  description: null,
+  amount: "65.000",
+  shippingMode: "INCLUDED",
+  shippingAmount: "0.000",
+  monthlyTotal: "65.000",
+  currencyCode: "KWD",
+  intervalUnit: "MONTH",
+  intervalCount: 1,
+  versionNumber: 1,
+  publishedAt: "2026-10-19T00:00:00.000Z",
+};
+
+const view = {
+  subscriptionId: "sub-1",
+  cycleReference: "sub:sub-1:cycle:1",
+  chargeMode: "CUSTOMER_PRESENT",
+  status: "PENDING_ACTIVATION",
+  currencyCode: "KWD",
+  amount: "65.000",
+  shippingAmount: "0.000",
+  monthlyTotal: "65.000",
+  publishableKey: "pk_live_kwt",
+  providerCode: "stripe",
+  testMode: false,
+  clientSecret: null as string | null,
+  paymentState: "NOT_STARTED",
+};
+
+const pending = {
+  id: "sub-1",
+  planCode: "MONTHLY_65",
+  status: "PENDING_ACTIVATION",
+  customerAddressId: "addr-1",
+  actions: {},
+};
+
+function renderPage() {
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  return render(
+    <QueryClientProvider client={client}>
+      <SubscriptionCheckoutPageView planCode="MONTHLY_65" />
+    </QueryClientProvider>,
+  );
+}
+
+describe("subscription checkout", () => {
+  beforeEach(() => {
+    Object.values(api).forEach((fn) => fn.mockReset());
+    router.push.mockReset();
+    router.replace.mockReset();
+    getStripe.mockReset();
+    getStripe.mockResolvedValue({});
+    api.getSubscriptionSettings.mockResolvedValue(testSubscriptionSettings({ programName: "Club Kuwait" }));
+    api.listSubscriptionPlans.mockResolvedValue([plan]);
+    api.getSubscriptionConsent.mockImplementation(async (_zone: string, kind = "REGISTRATION") =>
+      kind === "CARD_MANDATE"
+        ? { available: true, version: "card-v1", text: "Card authorisation text.", textHash: "m".repeat(64), publishedAt: null }
+        : kind === "DISCLOSURE"
+          ? { available: false, version: null, text: null, textHash: null, publishedAt: null }
+          : { available: true, version: "v1", text: "Agreement text.", textHash: "r".repeat(64), publishedAt: null },
+    );
+    api.listSubscriptionDeliveryMethods.mockResolvedValue([
+      { zoneDeliveryMethodId: "zdm-1", deliveryMethodId: "dm-1", partnerCode: "p", methodCode: "standard", name: "Standard", estimatedFee: null },
+    ]);
+    confirmTestMarket("KWT");
+    useAuthStore.setState({ isAuthenticated: true, bootstrapped: true, user: { id: "c", email: "a@b.c" } } as never);
+  });
+
+  afterEach(() => {
+    cleanup();
+    sessionStorage.clear();
+    window.history.replaceState(null, "", "/");
+    useAuthStore.getState().reset();
+    resetTestMarket();
+  });
+
+  it("does not open when the market's subscription setting is off", async () => {
+    api.getSubscriptionSettings.mockResolvedValue(testSubscriptionSettings({ enabled: false, programName: "Club Kuwait" }));
+    renderPage();
+    expect(await screen.findByText("Club Kuwait isn’t available in this market")).toBeInTheDocument();
+    expect(api.listSubscriptionPlans).not.toHaveBeenCalled();
+    expect(api.registerSubscription).not.toHaveBeenCalled();
+  });
+
+  it("names the programme from the settings and uses the market's country, never a default", async () => {
+    renderPage();
+    expect((await screen.findAllByText("Club Kuwait")).length).toBeGreaterThan(0);
+    await waitFor(() => expect(api.listSubscriptionDeliveryMethods).toHaveBeenCalledWith("KWT", "AE"));
+    expect(screen.queryByText(/AED/)).not.toBeInTheDocument();
+  });
+
+  it("shows a delivery-method failure as an error with retry, not as 'no methods'", async () => {
+    api.listSubscriptionDeliveryMethods.mockRejectedValue(new ApiClientError(503, { code: "SHOP_UNREACHABLE" }));
+    renderPage();
+    expect(await screen.findByRole("button", { name: "Try again" })).toBeInTheDocument();
+  });
+
+  it("resumes ?agreement= by reading only: no payment is opened before the shopper ticks the agreement", async () => {
+    window.history.replaceState(null, "", "/subscriptions/MONTHLY_65/checkout?agreement=sub-1");
+    api.getMySubscription.mockResolvedValue(pending);
+    api.readSubscriptionCheckout.mockResolvedValue(view);
+    api.beginSubscriptionCheckout.mockResolvedValue({ ...view, clientSecret: "pi_1_secret_x" });
+    renderPage();
+    await waitFor(() => expect(api.readSubscriptionCheckout).toHaveBeenCalledWith("sub-1", "KWT"));
+    expect(api.beginSubscriptionCheckout).not.toHaveBeenCalled();
+    const submit = await screen.findByRole("button", { name: /Continue/ });
+    expect(submit).toBeDisabled();
+    for (const box of screen.getAllByRole("checkbox")) fireEvent.click(box);
+    await waitFor(() => expect(submit).toBeEnabled());
+    fireEvent.click(submit);
+    await waitFor(() =>
+      expect(api.beginSubscriptionCheckout).toHaveBeenCalledWith(
+        "sub-1",
+        expect.objectContaining({ zoneCode: "KWT", consentTextVersion: "card-v1", recurringUseAccepted: true }),
+      ),
+    );
+    // The live key is used as the backend gives it.
+    await waitFor(() => expect(getStripe).toHaveBeenCalledWith("pk_live_kwt"));
+    expect(api.registerSubscription).not.toHaveBeenCalled();
+  });
+
+  it("shows payment-method-not-available for a provider without a card form here", async () => {
+    window.history.replaceState(null, "", "/subscriptions/MONTHLY_65/checkout?agreement=sub-1");
+    api.getMySubscription.mockResolvedValue(pending);
+    api.readSubscriptionCheckout.mockResolvedValue({ ...view, providerCode: "paymob", clientSecret: "secret" });
+    renderPage();
+    expect(
+      await screen.findByText("This payment method isn’t available on this site yet. Nothing was charged. Please contact us to continue."),
+    ).toBeInTheDocument();
+    expect(screen.queryByTestId("stripe-elements")).not.toBeInTheDocument();
+    expect(getStripe).not.toHaveBeenCalled();
+  });
+
+  it("continues the existing unpaid sign-up when register answers SUB_PENDING_SIGNUP_EXISTS", async () => {
+    sessionStorage.setItem("sa-sub-draft:MONTHLY_65", JSON.stringify({ mode: "SURPRISE", selected: [], audience: "MEN" }));
+    api.registerSubscription.mockRejectedValue(
+      new ApiClientError(409, { code: "SUB_PENDING_SIGNUP_EXISTS", message: "You already started this." }, undefined, {
+        subscriptionId: "sub-9",
+        planCode: "MONTHLY_65",
+      }),
+    );
+    api.getMySubscription.mockResolvedValue({ ...pending, id: "sub-9" });
+    api.readSubscriptionCheckout.mockResolvedValue({ ...view, subscriptionId: "sub-9" });
+    api.beginSubscriptionCheckout.mockResolvedValue({ ...view, subscriptionId: "sub-9", clientSecret: "pi_9_secret" });
+    renderPage();
+    fireEvent.change(await screen.findByLabelText("Delivery address"), { target: { value: "addr-1" } });
+    for (const box of screen.getAllByRole("checkbox")) fireEvent.click(box);
+    const submit = screen.getByRole("button", { name: /Continue/ });
+    await waitFor(() => expect(submit).toBeEnabled());
+    fireEvent.click(submit);
+    await waitFor(() => expect(router.replace).toHaveBeenCalledWith("/subscriptions/MONTHLY_65/checkout?agreement=sub-9"));
+    await waitFor(() => expect(api.beginSubscriptionCheckout).toHaveBeenCalledWith("sub-9", expect.anything()));
+    expect(sessionStorage.getItem("sa-sub-agreement:MONTHLY_65")).toBe("sub-9");
+    expect(screen.queryByText("You already started this.")).not.toBeInTheDocument();
+  });
+});

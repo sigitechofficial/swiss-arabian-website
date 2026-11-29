@@ -1,56 +1,70 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const apiGet = vi.hoisted(() => vi.fn());
-const apiPost = vi.hoisted(() => vi.fn());
+const apiDelete = vi.hoisted(() => vi.fn());
 
 vi.mock("@/lib/api/apiClient", () => ({
   apiGet: (...args: unknown[]) => apiGet(...args),
-  apiPost: (...args: unknown[]) => apiPost(...args),
+  apiDelete: (...args: unknown[]) => apiDelete(...args),
 }));
 
-import { createSetupSession, listPaymentInstruments } from "../api/paymentInstrument.api";
+import { listPaymentInstruments, removePaymentInstrument } from "../api/paymentInstrument.api";
 import {
   buildSetupSessionBody,
   classifySetupConfirmation,
-  instrumentActivation,
-  selectTestPublishableKey,
-  setupReturnPhase,
+  publishableKeyOf,
+  websiteSupportsProvider,
 } from "./cardSetup";
 
 describe("saved-card setup", () => {
   beforeEach(() => {
     apiGet.mockReset();
-    apiPost.mockReset();
+    apiDelete.mockReset();
   });
 
-  it("sends the existing setup-session contract and reads instruments back", async () => {
+  it("builds the card setup body only with the recurring-use consent", () => {
     const body = buildSetupSessionBody({
       zoneCode: "UAE",
       consentTextVersion: "s6b4-e765649c",
+      consentTextHash: "h".repeat(64),
       recurringUseAccepted: true,
     });
     expect(body).toEqual({
       zoneCode: "UAE",
       recurringUseAccepted: true,
       consentTextVersion: "s6b4-e765649c",
+      consentTextHash: "h".repeat(64),
     });
+    expect(buildSetupSessionBody({ ...body!, consentTextHash: " " })).toBeNull();
     expect(buildSetupSessionBody({ ...body!, recurringUseAccepted: false })).toBeNull();
+  });
 
-    apiPost.mockResolvedValue({ instrumentId: "inst-1", status: "PENDING_SETUP" });
-    await createSetupSession(body!);
-    expect(apiPost).toHaveBeenCalledWith("/storefront/payment-instruments/setup-session", body);
-    expect(JSON.stringify(apiPost.mock.calls)).not.toMatch(/first-payment/);
-
+  it("reads and removes saved cards for the market", async () => {
     apiGet.mockResolvedValue({ items: [{ id: "inst-1", status: "ACTIVE" }] });
     await expect(listPaymentInstruments("UAE")).resolves.toEqual([{ id: "inst-1", status: "ACTIVE" }]);
     expect(apiGet).toHaveBeenCalledWith("/storefront/payment-instruments?zoneCode=UAE");
+
+    apiGet.mockResolvedValue({});
+    await expect(listPaymentInstruments("UAE")).rejects.toMatchObject({ code: "UNEXPECTED_RESPONSE" });
+
+    apiDelete.mockResolvedValue({});
+    await removePaymentInstrument("inst-1", "UAE");
+    expect(apiDelete).toHaveBeenCalledWith("/storefront/payment-instruments/inst-1?zoneCode=UAE");
   });
 
-  it("accepts only a test publishable key", () => {
-    expect(selectTestPublishableKey("pk_test_uae")).toBe("pk_test_uae");
-    expect(selectTestPublishableKey("pk_live_uae")).toBeNull();
-    expect(selectTestPublishableKey("")).toBeNull();
-    expect(selectTestPublishableKey(null)).toBeNull();
+  it("uses the backend's publishable key as given, test or live", () => {
+    expect(publishableKeyOf("pk_test_uae")).toBe("pk_test_uae");
+    expect(publishableKeyOf("pk_live_uae")).toBe("pk_live_uae");
+    expect(publishableKeyOf("  ")).toBeNull();
+    expect(publishableKeyOf(null)).toBeNull();
+  });
+
+  it("knows which providers have a card form on this website", () => {
+    expect(websiteSupportsProvider("stripe")).toBe(true);
+    expect(websiteSupportsProvider("STRIPE")).toBe(true);
+    expect(websiteSupportsProvider("paymob")).toBe(false);
+    expect(websiteSupportsProvider("")).toBe(false);
+    expect(websiteSupportsProvider(null)).toBe(false);
   });
 
   it("classifies confirmation, authentication, and webhook-pending results", () => {
@@ -62,12 +76,5 @@ describe("saved-card setup", () => {
     expect(classifySetupConfirmation({ setupIntent: { status: "requires_action" } })).toBe("authentication_required");
     expect(classifySetupConfirmation({ setupIntent: { status: "processing" } })).toBe("processing");
     expect(classifySetupConfirmation({ setupIntent: { status: "succeeded" } })).toBe("webhook_pending");
-    expect(setupReturnPhase("?setup_intent=seti_1&redirect_status=succeeded")).toBe("webhook_pending");
-  });
-
-  it("treats ACTIVE as webhook-confirmed and leaves every other status pending", () => {
-    expect(instrumentActivation([{ id: "inst-1", status: "PENDING_SETUP" }], "inst-1")).toBe("PENDING");
-    expect(instrumentActivation([{ id: "inst-1", status: "ACTIVE" }], "inst-1")).toBe("ACTIVE");
-    expect(instrumentActivation([{ id: "other", status: "ACTIVE" }], "inst-1")).toBe("PENDING");
   });
 });

@@ -37,7 +37,7 @@ const current = {
   status: "ACTIVE",
 };
 
-const consent = { version: "s6b4-e765649c", text: "Published recurring card agreement." };
+const consent = { version: "s6b4-e765649c", text: "Published recurring card agreement.", textHash: "h".repeat(64) };
 
 function renderCard(overrides: Partial<ComponentProps<typeof SubscriptionPaymentMethodSection>> = {}) {
   const onSaved = vi.fn(async () => undefined);
@@ -67,7 +67,7 @@ describe("subscription payment method replacement", () => {
   beforeEach(() => {
     apiPost.mockReset();
     confirmSetup.mockReset();
-    apiPost.mockResolvedValue({ instrumentId: "inst-new", clientSecret: "seti_new_secret_abc", publishableKey: "pk_test_uae" });
+    apiPost.mockResolvedValue({ instrumentId: "inst-new", clientSecret: "seti_new_secret_abc", publishableKey: "pk_test_uae", providerCode: "stripe" });
     confirmSetup.mockResolvedValue({ setupIntent: { status: "succeeded" } });
   });
 
@@ -86,6 +86,7 @@ describe("subscription payment method replacement", () => {
       zoneCode: "UAE",
       recurringUseAccepted: true,
       consentTextVersion: "s6b4-e765649c",
+      consentTextHash: "h".repeat(64),
     });
     fireEvent.click(screen.getByRole("button", { name: "Save replacement card" }));
     await waitFor(() => expect(onSaved).toHaveBeenCalledTimes(1));
@@ -106,7 +107,7 @@ describe("subscription payment method replacement", () => {
       if (String(path).endsWith("/confirm")) {
         throw new ApiClientError(422, { code: "SUB_PAYMENT_METHOD_UNVERIFIED", message: "The card setup was not verified." });
       }
-      return { instrumentId: "inst-new", clientSecret: "seti_new_secret_abc", publishableKey: "pk_test_uae" };
+      return { instrumentId: "inst-new", clientSecret: "seti_new_secret_abc", publishableKey: "pk_test_uae", providerCode: "stripe" };
     });
     const { onSaved } = renderCard();
     await openReplacement();
@@ -122,7 +123,7 @@ describe("subscription payment method replacement", () => {
           message: "A renewal charge is already in progress for this subscription.",
         });
       }
-      return { instrumentId: "inst-new", clientSecret: "seti_new_secret_abc", publishableKey: "pk_test_uae" };
+      return { instrumentId: "inst-new", clientSecret: "seti_new_secret_abc", publishableKey: "pk_test_uae", providerCode: "stripe" };
     });
     fireEvent.click(screen.getByRole("button", { name: "Save replacement card" }));
     expect(await screen.findByRole("alert")).toHaveTextContent("A renewal charge is already in progress");
@@ -183,12 +184,14 @@ describe("subscription payment method replacement", () => {
       zoneCode: "UAE",
       recurringUseAccepted: true,
       consentTextVersion: "s6b4-e765649c",
+      consentTextHash: "h".repeat(64),
     });
     await confirmSubscriptionPaymentMethod("sub-b", { zoneCode: "UAE", instrumentId: "inst-b" });
     expect(apiPost).toHaveBeenNthCalledWith(1, "/storefront/subscriptions/sub-b/payment-method/setup", {
       zoneCode: "UAE",
       recurringUseAccepted: true,
       consentTextVersion: "s6b4-e765649c",
+      consentTextHash: "h".repeat(64),
     });
     expect(apiPost).toHaveBeenNthCalledWith(2, "/storefront/subscriptions/sub-b/payment-method/confirm", {
       zoneCode: "UAE",

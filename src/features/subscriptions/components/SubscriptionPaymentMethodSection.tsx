@@ -11,14 +11,20 @@ import {
   startSubscriptionPaymentMethod,
 } from "../api/subscription.api";
 import type { SubscriptionPaymentMethod } from "../types/subscription.types";
-import { buildSetupSessionBody, CARD_SETUP_COPY, classifySetupConfirmation, selectTestPublishableKey } from "../utils/cardSetup";
+import {
+  buildSetupSessionBody,
+  CARD_SETUP_COPY,
+  classifySetupConfirmation,
+  publishableKeyOf,
+  websiteSupportsProvider,
+} from "../utils/cardSetup";
 import {
   maskedCardLast4,
   paymentMethodErrorMessage,
   paymentMethodStatusLabel,
 } from "../utils/subscriptionManagement";
 
-type Consent = { version: string; text: string };
+type Consent = { version: string; text: string; textHash: string };
 
 type Session = {
   instrumentId: string;
@@ -125,6 +131,7 @@ export function SubscriptionPaymentMethodSection({
     const body = buildSetupSessionBody({
       zoneCode,
       consentTextVersion: consent.version,
+      consentTextHash: consent.textHash,
       recurringUseAccepted: accepted,
     });
     if (!body || busy) return;
@@ -132,7 +139,12 @@ export function SubscriptionPaymentMethodSection({
     setMessage(null);
     try {
       const created = await startSubscriptionPaymentMethod(subscriptionId, body);
-      const publishableKey = selectTestPublishableKey(created.publishableKey);
+      // The market's provider and key, as the backend returned them.
+      const publishableKey = publishableKeyOf(created.publishableKey);
+      if (!websiteSupportsProvider(created.providerCode)) {
+        setMessage(t("subs.payment.providerUnavailable"));
+        return;
+      }
       if (!created.instrumentId || !created.clientSecret || !publishableKey) {
         setMessage(t(CARD_SETUP_COPY.unavailable));
         return;

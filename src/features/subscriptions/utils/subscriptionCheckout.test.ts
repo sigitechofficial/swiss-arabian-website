@@ -11,8 +11,8 @@ import {
   shouldBeginSubscriptionCheckout,
   subscriptionCheckoutResultCopy,
   subscriptionCheckoutSucceeded,
-  subscriptionCheckoutTestKey,
   subscriptionDeliveryChoices,
+  subscriptionCheckoutPath,
   subscriptionPayToday,
 } from "./subscriptionCheckout";
 
@@ -33,6 +33,8 @@ const view = {
   shippingAmount: "10.00",
   monthlyTotal: "75.00",
   publishableKey: "pk_test_swiss",
+  providerCode: "stripe",
+  testMode: true,
   clientSecret: null,
   paymentState: "NOT_STARTED" as const,
 };
@@ -47,6 +49,12 @@ describe("subscription checkout", () => {
     expect(subscriptionPayToday({ ...view, shippingAmount: "0.00", monthlyTotal: "65.00" }).shipping).toBe("Included");
   });
 
+  it("continues an unpaid sign-up through the checkout's agreement address", () => {
+    expect(subscriptionCheckoutPath("MONTHLY 65")).toBe("/subscriptions/MONTHLY%2065/checkout");
+    expect(subscriptionCheckoutPath("MONTHLY_65", "sub 1")).toBe("/subscriptions/MONTHLY_65/checkout?agreement=sub%201");
+    expect(subscriptionCheckoutPath("MONTHLY_65", " ")).toBe("/subscriptions/MONTHLY_65/checkout");
+  });
+
   it("locks an existing agreement address and leaves a new checkout open", () => {
     expect(lockedCheckoutAddress("addr-1")).toEqual({ locked: true, addressId: "addr-1" });
     expect(lockedCheckoutAddress(null)).toEqual({ locked: false, addressId: null });
@@ -56,6 +64,7 @@ describe("subscription checkout", () => {
     const body = beginCheckoutBody({
       zoneCode: "UAE",
       consentTextVersion: "s6b4-e765649c",
+      consentTextHash: "h".repeat(64),
       recurringUseAccepted: true,
       deliveryMethodCode: "standard",
     });
@@ -63,17 +72,16 @@ describe("subscription checkout", () => {
       zoneCode: "UAE",
       recurringUseAccepted: true,
       consentTextVersion: "s6b4-e765649c",
+      consentTextHash: "h".repeat(64),
       deliveryMethodCode: "standard",
     });
     expect(body).not.toHaveProperty("amount");
-    expect(beginCheckoutBody({ zoneCode: "UAE", consentTextVersion: "v", recurringUseAccepted: false, deliveryMethodCode: "standard" })).toBeNull();
-    expect(beginCheckoutBody({ zoneCode: "UAE", consentTextVersion: "v", recurringUseAccepted: true, deliveryMethodCode: " " })).toBeNull();
+    expect(beginCheckoutBody({ zoneCode: "UAE", consentTextVersion: "v", consentTextHash: "h".repeat(64), recurringUseAccepted: false, deliveryMethodCode: "standard" })).toBeNull();
+    expect(beginCheckoutBody({ zoneCode: "UAE", consentTextVersion: "v", consentTextHash: "h".repeat(64), recurringUseAccepted: true, deliveryMethodCode: " " })).toBeNull();
     expect(shouldBeginSubscriptionCheckout({ alreadyPosted: false, view: null })).toBe(false);
     expect(shouldBeginSubscriptionCheckout({ alreadyPosted: false, view })).toBe(true);
     expect(shouldBeginSubscriptionCheckout({ alreadyPosted: true, view })).toBe(false);
     expect(shouldBeginSubscriptionCheckout({ alreadyPosted: false, view: { ...view, clientSecret: "pi_1_secret_a" } })).toBe(false);
-    expect(subscriptionCheckoutTestKey("pk_test_swiss")).toBe("pk_test_swiss");
-    expect(subscriptionCheckoutTestKey("pk_live_swiss")).toBeNull();
 
     vi.mocked(apiPost).mockResolvedValue({ ...view, clientSecret: "pi_1_secret_a" });
     vi.mocked(apiGet).mockResolvedValue({ ...view, paymentState: "SUCCESS", status: "ACTIVE", clientSecret: "pi_1_secret_a" });
@@ -118,6 +126,8 @@ describe("subscription checkout", () => {
     const page = readFileSync(resolve("src/features/subscriptions/components/SubscriptionsPageView.tsx"), "utf8");
     expect(source).not.toContain("useCheckout");
     expect(source).not.toContain("startFirstPayment");
+    expect(source).not.toContain("first-payment");
+    expect(source).not.toContain("pk_test_");
     expect(source).not.toContain("setup-session");
     expect(source).toContain("CheckoutShippingMethod");
     expect(source).not.toContain("features/checkout/components/CheckoutPageView");

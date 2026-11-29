@@ -4,28 +4,42 @@ import { useRef, useState } from "react";
 
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import { accountPanel, accountPanelBody, accountPrimaryCta, orderNotice, orderNoticeTone } from "@/styles/accountChrome";
-import type { SubscriptionPaymentRecovery } from "../types/subscription.types";
-import { paymentRetryError, recoveryRetryVisible, recoveryStatusLine } from "../utils/subscriptionManagement";
+import type { SubscriptionManagementActions, SubscriptionPaymentRecovery } from "../types/subscription.types";
+import { paymentRetryError } from "../utils/subscriptionManagement";
+import { recoveryStatusLines, type DateWording } from "../utils/subscriptionWording";
+import type { RenewalAuthenticationResult } from "../utils/renewalAuthentication";
+import { SubscriptionErrorNotice } from "./SubscriptionStates";
 
 type Props = {
   recovery: SubscriptionPaymentRecovery;
-  canReplace: boolean;
+  actions: Pick<SubscriptionManagementActions, "canRetryPayment" | "canAuthenticatePayment" | "canReplacePaymentMethod">;
+  formatDate: DateWording;
   onRetry: () => Promise<void>;
   onRefresh: () => Promise<void>;
+  /** Runs the bank authentication and stores the returned subscription view. */
+  onAuthenticate: () => Promise<RenewalAuthenticationResult>;
 };
 
-export function SubscriptionPaymentRecoverySection({ recovery, canReplace, onRetry, onRefresh }: Props) {
+/**
+ * A renewal payment that needs the shopper: its status in words, and only the
+ * controls the backend allows (`actions`): authenticate with the bank, retry,
+ * or change the card (in the billing panel).
+ */
+export function SubscriptionPaymentRecoverySection({ recovery, actions, formatDate, onRetry, onRefresh, onAuthenticate }: Props) {
   const t = useShopCopy();
   const [confirming, setConfirming] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [authFailure, setAuthFailure] = useState<unknown>(null);
+  const [authNotes, setAuthNotes] = useState<string[]>([]);
   const submitting = useRef(false);
-  const retryVisible = recoveryRetryVisible(recovery);
-  const statusLine = recoveryStatusLine(recovery.status, t);
-  const offerCardChange = canReplace && (recovery.status === "FAILED" || recovery.status === "ACTION_REQUIRED");
+  const retryVisible = actions.canRetryPayment;
+  const statusLines = recoveryStatusLines(recovery, t, formatDate);
+  const attention = recovery.status === "FAILED" || recovery.status === "ACTION_REQUIRED";
+  const offerCardChange = actions.canReplacePaymentMethod && attention;
 
   async function confirm() {
-    if (!recoveryRetryVisible(recovery) || submitting.current) return;
+    if (!retryVisible || submitting.current) return;
     submitting.current = true;
     setBusy(true);
     setError(null);
@@ -47,6 +61,31 @@ export function SubscriptionPaymentRecoverySection({ recovery, canReplace, onRet
     }
   }
 
+  async function authenticate() {
+    if (submitting.current) return;
+    submitting.current = true;
+    setBusy(true);
+    setAuthFailure(null);
+    setAuthNotes([]);
+    try {
+      const result = await onAuthenticate();
+      if (result.kind === "provider_unavailable") {
+        setAuthNotes([t("subs.payment.providerUnavailable")]);
+      } else if (result.bankMessage) {
+        // The bank refused or the shopper closed its window; the view above is the backend's reading.
+        // Stripe words the bank's answer in the page's language (Stripe.js locale).
+        setAuthNotes([t("subs.auth.notConfirmed"), result.bankMessage]);
+      } else {
+        setAuthNotes([t("subs.auth.done")]);
+      }
+    } catch (err) {
+      setAuthFailure(err);
+    } finally {
+      submitting.current = false;
+      setBusy(false);
+    }
+  }
+
   return (
     <section className={accountPanel} aria-labelledby="payment-recovery">
       <div className={`${accountPanelBody} flex flex-col gap-3`}>
@@ -56,15 +95,38 @@ export function SubscriptionPaymentRecoverySection({ recovery, canReplace, onRet
         {recovery.cycleNumber != null ? (
           <p className="m-0 text-[0.9rem]">{t("subs.club.monthN", { month: recovery.cycleNumber })}</p>
         ) : null}
-        {statusLine ? <p className="m-0 text-[0.9rem]">{statusLine}</p> : null}
-        {recovery.message ? (
+        {statusLines.map((line) => (
           <p
-            className={`${orderNotice} ${recovery.status === "FAILED" || recovery.status === "ACTION_REQUIRED" ? orderNoticeTone.error : orderNoticeTone.info}`}
+            key={line}
+            className={`${orderNotice} ${attention ? orderNoticeTone.error : orderNoticeTone.info}`}
             role="status"
           >
-            {recovery.message}
+            {line}
           </p>
+        ))}
+        {actions.canAuthenticatePayment ? (
+          <div className="flex flex-col gap-2">
+            <p className="m-0 text-[0.9rem]">{t("subs.auth.hint")}</p>
+            <button
+              type="button"
+              className={`${accountPrimaryCta} w-fit max-[599px]:w-full disabled:opacity-60`}
+              disabled={busy}
+              onClick={() => void authenticate()}
+            >
+              {busy ? t("subs.auth.working") : t("subs.auth.button")}
+            </button>
+          </div>
         ) : null}
+        {authNotes.length ? (
+          <div role="status">
+            {authNotes.map((note) => (
+              <p key={note} className="m-0 text-[0.9rem]">
+                {note}
+              </p>
+            ))}
+          </div>
+        ) : null}
+        {authFailure ? <SubscriptionErrorNotice error={authFailure} fallback={t("subs.auth.failed")} /> : null}
         {offerCardChange ? (
           <p className="m-0 text-[0.9rem]">{t("subs.recovery.changeCardHint")}</p>
         ) : null}

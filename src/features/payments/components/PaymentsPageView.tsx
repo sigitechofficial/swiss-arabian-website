@@ -13,6 +13,8 @@ import { accountContainer } from "@/features/account/constants/accountLayout";
 import { formatMoney } from "@/lib/format/money";
 import { formatOrderDate } from "@/features/orders/utils/orderStatus";
 import { useMarketTimeZone } from "@/lib/storefront/MarketTimeZoneProvider";
+import { brandFeatureEnabled } from "@/lib/brand/features";
+import { SavedCardsSection } from "@/features/subscriptions/components/SavedCardsSection";
 
 
 const FILTERS: { value: PaymentFilter; label: MessageKey }[] = [
@@ -156,9 +158,9 @@ function PaymentHistory() {
 }
 
 /**
- * Payments. The storefront has no saved-card (vault) API yet — the reference
- * only renders mock cards — so this shows no invented cards, just how paying
- * works today plus the shopper's real payment history from their orders.
+ * Payments: the cards saved for subscriptions (with removal), how paying
+ * works, and the shopper's real payment history from their orders. No
+ * invented cards.
  */
 export function PaymentsPageView() {
   const t = useShopCopy();
@@ -169,6 +171,8 @@ export function PaymentsPageView() {
       <section className={`${accountContainer} pt-2`}>
         <h2 className="text-[17px] font-bold text-sa-primary lg:text-[19px]">{t("account.paymentMethods")}</h2>
         <p className="mt-1 text-[13px] text-sa-secondary">{t("payments.methodsText")}</p>
+        {/* Cards saved for subscriptions (only builds that carry the subscription storefront). */}
+        {brandFeatureEnabled("subscriptions") ? <SavedCardsSection /> : null}
 
         <div className="mt-5 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
           <div className="flex flex-col rounded-lg border border-dashed border-sa-border bg-surface p-6">

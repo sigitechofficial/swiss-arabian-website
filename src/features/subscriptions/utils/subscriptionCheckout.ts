@@ -1,23 +1,32 @@
 import { englishTranslator, type Translator } from "@/lib/i18n/messages";
 import type { BeginSubscriptionCheckoutBody, SubscriptionCheckoutView } from "../api/subscription.api";
-import { selectTestPublishableKey } from "./cardSetup";
 import { formatMoney } from "@/lib/format/money";
 
-export function subscriptionCheckoutPath(planCode: string): string {
-  return `/subscriptions/${encodeURIComponent(planCode)}/checkout`;
+/**
+ * The plan's checkout. With `agreementId` it continues that unpaid sign-up
+ * (`?agreement=`): the account page's "continue checkout" and a register
+ * answered `SUB_PENDING_SIGNUP_EXISTS` both land here.
+ */
+export function subscriptionCheckoutPath(planCode: string, agreementId?: string | null): string {
+  const path = `/subscriptions/${encodeURIComponent(planCode)}/checkout`;
+  const id = agreementId?.trim();
+  return id ? `${path}?agreement=${encodeURIComponent(id)}` : path;
 }
 
 export function beginCheckoutBody(input: {
   zoneCode: string;
   consentTextVersion: string;
+  /** Hash of the card authorisation exactly as shown. */
+  consentTextHash: string;
   recurringUseAccepted: boolean;
   deliveryMethodCode: string;
 }): BeginSubscriptionCheckoutBody | null {
   const zoneCode = input.zoneCode.trim();
   const consentTextVersion = input.consentTextVersion.trim();
+  const consentTextHash = input.consentTextHash.trim();
   const deliveryMethodCode = input.deliveryMethodCode.trim();
-  if (input.recurringUseAccepted !== true || !zoneCode || !consentTextVersion || !deliveryMethodCode) return null;
-  return { zoneCode, recurringUseAccepted: true, consentTextVersion, deliveryMethodCode };
+  if (input.recurringUseAccepted !== true || !zoneCode || !consentTextVersion || !consentTextHash || !deliveryMethodCode) return null;
+  return { zoneCode, recurringUseAccepted: true, consentTextVersion, consentTextHash, deliveryMethodCode };
 }
 
 export function subscriptionDeliveryChoices<T extends { estimatedFee: string | null }>(
@@ -73,10 +82,6 @@ export function lockedCheckoutAddress(agreementAddressId: string | null | undefi
 } {
   const addressId = agreementAddressId?.trim() || null;
   return addressId ? { locked: true, addressId } : { locked: false, addressId: null };
-}
-
-export function subscriptionCheckoutTestKey(publishableKey: string | null | undefined): string | null {
-  return selectTestPublishableKey(publishableKey);
 }
 
 export function subscriptionCheckoutResultCopy(
