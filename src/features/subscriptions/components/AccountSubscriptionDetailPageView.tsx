@@ -12,15 +12,15 @@ import { intlLocale } from "@/lib/i18n/locales";
 import { useShopLocale } from "@/lib/i18n/ShopLocaleProvider";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import { localizeHref } from "@/lib/i18n/localePath";
-import { useUiStore } from "@/stores/useUiStore";
+import { getStripe } from "@/lib/stripe/getStripe";
 import { listCustomerAddresses } from "@/features/account/api/customerAccount.service";
 import { customerAccountKeys } from "@/features/account/api/customerAccount.keys";
 import { AccountPageShell } from "@/features/account/components/AccountPageShell";
 import { accountContainer } from "@/features/account/constants/accountLayout";
-import { accountPanel, accountPanelBody } from "@/styles/accountChrome";
+import { accountPanel, accountPanelBody, accountPrimaryCta, orderNotice, orderNoticeTone } from "@/styles/accountChrome";
 import { monthsFromAgreement, TRACKER_DELIVERY_LABEL, TRACKER_PAYMENT_LABEL, type SubscriptionMonthRow } from "../utils/subscriptionMonthlyTracker";
-import { SubscriptionCardSetup } from "./SubscriptionCardSetup";
 import { SubscriptionMonthlyTracker } from "./SubscriptionMonthlyTracker";
+import { SubscriptionErrorNotice, SubscriptionMarketUnavailable } from "./SubscriptionStates";
 
 import { SubscriptionManageSection } from "./SubscriptionManageSection";
 import { SubscriptionPaymentMethodSection } from "./SubscriptionPaymentMethodSection";
@@ -28,17 +28,25 @@ import { SubscriptionPaymentRecoverySection } from "./SubscriptionPaymentRecover
 import {
   cancelSubscription,
   changeSelectionMode,
+  completeRenewalAuthentication,
   getMySubscription,
   getSubscriptionConsent,
+  getSubscriptionQueue,
   listPlanProducts,
+  moveSubscriptionChargeDate,
   pauseSubscription,
   replaceSubscriptionQueue,
   resumeSubscription,
   retrySubscriptionPayment,
   skipSubscriptionMonth,
+  startRenewalAuthentication,
 } from "../api/subscription.api";
 import { subscriptionKeys } from "../api/subscription.keys";
-import type { SubscriptionSelectionMode } from "../types/subscription.types";
+import { useSubscriptionMarket, useSubscriptionSettings } from "../hooks/useSubscriptionContext";
+import type { SubscriptionDetail, SubscriptionSelectionMode } from "../types/subscription.types";
+import { authenticateRenewalPayment } from "../utils/renewalAuthentication";
+import { subscriptionCheckoutPath } from "../utils/subscriptionCheckout";
+import { lockedCycle } from "../utils/subscriptionErrors";
 import { managementErrorMessage, showSubscriptionManagement } from "../utils/subscriptionManagement";
 import {
   activeRegistrationConsent,
@@ -46,12 +54,14 @@ import {
   isSubscriptionAudience,
   modeLabel,
   moveVariant,
-  QUEUE_CLIENT_LIMIT,
+  queueRowLocked,
   queueRows,
+  removeVariant,
   selectVariant,
   statusLabel,
   subscriptionPriceLines,
 } from "../utils/subscriptionRules";
+import { renewalNotice, subscriptionEventLabel } from "../utils/subscriptionWording";
 import { MediaImage } from "@/components/ui/MediaImage";
 import { useMarketTimeZone } from "@/lib/storefront/MarketTimeZoneProvider";
 import { formatMarketDate } from "@/lib/format/marketDate";
@@ -59,62 +69,108 @@ import { formatMoney } from "@/lib/format/money";
 
 type Props = { id: string };
 
+/**
+ * One subscription in the account. Available to an existing subscriber
+ * whatever the market's sign-up setting; every control shows from its
+ * `actions` flag only. Calls name the market of this address.
+ */
 export function AccountSubscriptionDetailPageView({ id }: Props) {
+  const market = useSubscriptionMarket();
+  const t = useShopCopy();
+  if (market.status === "ready") return <SubscriptionDetailPage id={id} zoneCode={market.market.zoneCode} brandCode={market.market.brandCode ?? ""} />;
+  return (
+    <AccountPageShell>
+      <div className={`${accountContainer} flex flex-col gap-6 pt-7 pb-16 text-[#2B1D17] sm:pt-8`}>
+        {market.status === "pending" ? <PageLoading label={t("subs.detail.loading")} /> : <SubscriptionMarketUnavailable />}
+      </div>
+    </AccountPageShell>
+  );
+}
+
+function SubscriptionDetailPage({ id, zoneCode, brandCode }: { id: string; zoneCode: string; brandCode: string }) {
   const timeZone = useMarketTimeZone();
   const queryClient = useQueryClient();
   const t = useShopCopy();
   const locale = useShopLocale();
   const pathname = usePathname() || "/";
-  const zoneCode = useUiStore((s) => s.catalogContext?.zoneCode || s.selectedMarketId || "");
-  const brandCode = useUiStore((s) => s.catalogContext?.brandCode || "");
-  const detail = useApiQuery(
-    subscriptionKeys.detail(id, zoneCode),
-    () => getMySubscription(id, zoneCode),
-    { enabled: Boolean(zoneCode && id) },
-  );
+  const settings = useSubscriptionSettings();
+  const queueLimit = settings.status === "ready" ? settings.settings.queueLimit : null;
+  const detail = useApiQuery(subscriptionKeys.detail(id, zoneCode), () => getMySubscription(id, zoneCode), {
+    enabled: Boolean(id),
+  });
+  const actions = detail.data?.actions;
   const consent = useApiQuery(
-    subscriptionKeys.consent(zoneCode, brandCode),
-    () => getSubscriptionConsent(zoneCode),
-    { enabled: Boolean(zoneCode && (detail.data?.status === "PENDING_ACTIVATION" || detail.data?.actions?.canReplacePaymentMethod === true)) },
+    subscriptionKeys.consent(zoneCode, brandCode, "CARD_MANDATE", detail.data?.planCode ?? ""),
+    // Replacing the card is accepted under the card authorisation, not the registration terms (7a),
+    // filled for this agreement's plan.
+    () => getSubscriptionConsent(zoneCode, "CARD_MANDATE", detail.data?.planCode ?? null),
+    { enabled: actions?.canReplacePaymentMethod === true },
   );
   const activeConsent = consent.isSuccess ? activeRegistrationConsent(consent.data) : null;
+  // The market's cancellation wording (decision 7), shown in the cancel step when published.
+  const cancellation = useApiQuery(
+    subscriptionKeys.consent(zoneCode, brandCode, "CANCELLATION", detail.data?.planCode ?? ""),
+    () => getSubscriptionConsent(zoneCode, "CANCELLATION", detail.data?.planCode ?? null),
+    { enabled: actions?.canCancel === true },
+  );
+  const cancellationNotice = cancellation.isSuccess ? activeRegistrationConsent(cancellation.data) : null;
   const savedAudience = isSubscriptionAudience(detail.data?.audience) ? detail.data.audience : undefined;
   const products = useApiQuery(
     subscriptionKeys.products(detail.data?.planCode ?? "", zoneCode, savedAudience ?? ""),
     () => listPlanProducts(detail.data!.planCode, zoneCode, savedAudience),
-    { enabled: Boolean(zoneCode && detail.data?.planCode && detail.data.status === "PENDING_ACTIVATION") },
+    { enabled: Boolean(detail.data?.planCode && actions?.canEditQueue && detail.data.selectionMode !== "SURPRISE") },
   );
+  // The editable queue and how far it is locked (charged, paid or skipped months).
+  const queue = useApiQuery(subscriptionKeys.queue(id, zoneCode), () => getSubscriptionQueue(id, zoneCode), {
+    enabled: actions?.canEditQueue === true,
+  });
   const addresses = useApiQuery(customerAccountKeys.addresses(), listCustomerAddresses);
   const [draft, setDraft] = useState<string[] | null>(null);
-  const [confirmCancel, setConfirmCancel] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [failure, setFailure] = useState<{ err: unknown; fallback: string } | null>(null);
   const [busy, setBusy] = useState(false);
 
-  const savedIds = queueRows(detail.data?.queue).map((row) => row.variantId);
+  const lockedThrough = queue.data?.lockedThroughCycle ?? 0;
+  const savedIds = queueRows(queue.data ?? detail.data?.queue).map((row) => row.variantId);
   const selected = draft ?? savedIds;
   const allowed = new Set((products.data ?? []).map((item) => item.variantId));
   savedIds.forEach((variantId) => allowed.add(variantId));
   const address = addresses.data?.find((item) => item.id === detail.data?.customerAddressId);
-  const open = detail.data?.status === "PENDING_ACTIVATION";
 
   async function refresh() {
     await queryClient.invalidateQueries({ queryKey: subscriptionKeys.detail(id, zoneCode) });
+    await queryClient.invalidateQueries({ queryKey: subscriptionKeys.queue(id, zoneCode) });
     await queryClient.invalidateQueries({ queryKey: subscriptionKeys.mine(zoneCode) });
   }
 
+  function showError(err: unknown, fallback: string) {
+    setError(null);
+    setFailure({ err, fallback });
+  }
+
   async function saveQueue() {
-    if (detail.data?.selectionMode === "QUEUE" && selected.length > QUEUE_CLIENT_LIMIT) {
-      setError(t("subs.detail.queueLimit"));
+    if (queueLimit == null) return;
+    if (detail.data?.selectionMode === "QUEUE" && selected.length > queueLimit) {
+      setError(t("subs.detail.queueLimit", { limit: queueLimit }));
       return;
     }
     setBusy(true);
     setError(null);
+    setFailure(null);
     try {
       await replaceSubscriptionQueue(id, zoneCode, selected);
       setDraft(null);
       await refresh();
     } catch (err) {
-      setError(getUserFacingErrorMessage(err, t("subs.detail.queueFailed")));
+      const month = lockedCycle(err);
+      if (month != null) {
+        // A month was charged meanwhile: show what is locked now.
+        setDraft(null);
+        setError(t("subs.detail.cycleLocked", { month }));
+        await refresh();
+      } else {
+        showError(err, t("subs.detail.queueFailed"));
+      }
     } finally {
       setBusy(false);
     }
@@ -123,15 +179,35 @@ export function AccountSubscriptionDetailPageView({ id }: Props) {
   async function switchMode(mode: SubscriptionSelectionMode) {
     setBusy(true);
     setError(null);
+    setFailure(null);
     try {
       await changeSelectionMode(id, zoneCode, mode);
       setDraft(null);
       await refresh();
     } catch (err) {
-      setError(getUserFacingErrorMessage(err, t("subs.detail.modeFailed")));
+      const month = lockedCycle(err);
+      if (month != null) {
+        setError(t("subs.detail.cycleLocked", { month }));
+        await refresh();
+      } else {
+        showError(err, t("subs.detail.modeFailed"));
+      }
     } finally {
       setBusy(false);
     }
+  }
+
+  async function authenticateRenewal() {
+    const result = await authenticateRenewalPayment({
+      start: () => startRenewalAuthentication(id, zoneCode),
+      complete: () => completeRenewalAuthentication(id, zoneCode),
+      loadStripe: (publishableKey) => getStripe(publishableKey),
+    });
+    if (result.kind === "completed") {
+      queryClient.setQueryData<SubscriptionDetail>(subscriptionKeys.detail(id, zoneCode), result.detail);
+      await queryClient.invalidateQueries({ queryKey: subscriptionKeys.mine(zoneCode) });
+    }
+    return result;
   }
 
   async function runManagement(action: () => Promise<unknown>) {
@@ -148,33 +224,22 @@ export function AccountSubscriptionDetailPageView({ id }: Props) {
     }
   }
 
-  async function cancel() {
-    setBusy(true);
-    setError(null);
-    try {
-      await cancelSubscription(id, zoneCode);
-      if (detail.data?.planCode) sessionStorage.removeItem(`sa-sub-agreement:${detail.data.planCode}`);
-      setConfirmCancel(false);
-      await refresh();
-    } catch (err) {
-      setError(getUserFacingErrorMessage(err, t("subs.detail.cancelFailed")));
-    } finally {
-      setBusy(false);
-    }
-  }
-
   const months = detail.data ? monthsFromAgreement(detail.data, locale) : [];
   const currentMonth = [...months].reverse().find((row) => row.orderId) ?? months.find((row) => row.payment === "PROCESSING") ?? months[0];
   const price = detail.data ? subscriptionPriceLines(detail.data, t) : null;
   const completed = months.filter((row) => row.payment === "PAID" || row.payment === "SKIPPED").length;
   const dateTag = locale === "en" ? "en-GB" : intlLocale(locale);
   const longTag = locale === "en" ? "en-AE" : intlLocale(locale);
+  const shortDate = (iso: string) => formatMarketDate(iso, dateTag, timeZone, { day: "numeric", month: "short", year: "numeric" });
+  const renewal = detail.data ? renewalNotice(detail.data.renewal, t, shortDate) : null;
 
   return (
     <AccountPageShell>
       <div className={`${accountContainer} flex flex-col gap-6 pt-7 pb-16 text-[#2B1D17] sm:pt-8`}>
         {detail.isLoading ? <PageLoading label={t("subs.detail.loading")} /> : null}
-        {detail.isError ? <p role="alert">{getUserFacingErrorMessage(detail.error)}</p> : null}
+        {detail.isError ? (
+          <SubscriptionErrorNotice error={detail.error} fallback={t("subs.detail.loadFailed")} onRetry={() => void detail.refetch()} />
+        ) : null}
         {detail.data ? (
           <>
             <div className="flex flex-col gap-3.5">
@@ -234,7 +299,7 @@ export function AccountSubscriptionDetailPageView({ id }: Props) {
               />
               <Summary
                 label={t("subs.detail.progressCaps")}
-                value={t("subs.detail.progress", { done: completed, total: months.length || 12 })}
+                value={t("subs.detail.progress", { done: completed, total: months.length })}
                 hint={t("subs.detail.progressHint")}
               />
               <Summary
@@ -243,6 +308,23 @@ export function AccountSubscriptionDetailPageView({ id }: Props) {
                 hint={audienceLabel(detail.data.audience, t)}
               />
             </section>
+            {actions?.canContinueCheckout ? (
+              <section className={`${orderNotice} ${orderNoticeTone.info} flex flex-col gap-3`} aria-labelledby="continue-checkout">
+                <h2 id="continue-checkout" className="m-0 text-base font-semibold">{t("subs.detail.continueTitle")}</h2>
+                <p className="m-0 text-sm">{t("subs.detail.continueText")}</p>
+                <LocaleLink
+                  href={subscriptionCheckoutPath(detail.data.planCode, detail.data.id)}
+                  className={`${accountPrimaryCta} w-fit no-underline max-[599px]:w-full`}
+                >
+                  {t("subs.detail.continueCheckout")}
+                </LocaleLink>
+              </section>
+            ) : null}
+            {renewal ? (
+              <p className={`${orderNotice} ${renewal.tone === "warning" ? orderNoticeTone.error : orderNoticeTone.info}`} role="status">
+                {renewal.text}
+              </p>
+            ) : null}
             <div className="flex flex-wrap items-start gap-6">
               <div className="flex min-w-0 flex-[999_1_600px] flex-col gap-6">
                 {currentMonth ? <MonthHero month={currentMonth} /> : null}
@@ -257,14 +339,14 @@ export function AccountSubscriptionDetailPageView({ id }: Props) {
                     <div className="h-px bg-[#EDE4D6]" />
                     <div className="flex justify-between text-base"><dt className="font-semibold">{t("subs.detail.monthlyTotal")}</dt><dd className="m-0 font-semibold">{price?.available ? formatMoney(price.totalAmount, detail.data.currencyCode) : "—"}</dd></div>
                   </dl>
-                  {detail.data.paymentMethod || detail.data.actions?.canReplacePaymentMethod ? (
+                  {detail.data.paymentMethod || detail.data.actions.canReplacePaymentMethod ? (
                     <SubscriptionPaymentMethodSection
                       embedded
                       subscriptionId={id}
                       zoneCode={zoneCode}
                       paymentMethod={detail.data.paymentMethod}
-                      canReplace={detail.data.actions?.canReplacePaymentMethod === true}
-                      consent={activeConsent ? { version: activeConsent.version, text: activeConsent.text } : null}
+                      canReplace={detail.data.actions.canReplacePaymentMethod}
+                      consent={activeConsent ? { version: activeConsent.version, text: activeConsent.text, textHash: activeConsent.textHash } : null}
                       returnPath={localizeHref(pathname, pathname)}
                       nextChargeLabel={
                         detail.data.nextBillingAt
@@ -285,7 +367,9 @@ export function AccountSubscriptionDetailPageView({ id }: Props) {
                 {detail.data.paymentRecovery && detail.data.paymentRecovery.status !== "NONE" ? (
                   <SubscriptionPaymentRecoverySection
                     recovery={detail.data.paymentRecovery}
-                    canReplace={detail.data.actions?.canReplacePaymentMethod === true}
+                    actions={detail.data.actions}
+                    formatDate={shortDate}
+                    onAuthenticate={authenticateRenewal}
                     onRetry={async () => {
                       const next = await retrySubscriptionPayment(id, zoneCode);
                       queryClient.setQueryData(subscriptionKeys.detail(id, zoneCode), next);
@@ -300,90 +384,123 @@ export function AccountSubscriptionDetailPageView({ id }: Props) {
                     actions={detail.data.actions}
                     status={detail.data.status}
                     pausedAt={detail.data.pausedAt}
+                    pauseUntil={detail.data.pauseUntil}
+                    nextBillingAt={detail.data.nextBillingAt}
                     renewalChargePending={detail.data.renewalChargePending}
+                    cancellationNotice={cancellationNotice}
                     busy={busy}
-                    onPause={() => runManagement(() => pauseSubscription(id, zoneCode))}
+                    onPause={(months) => runManagement(() => pauseSubscription(id, zoneCode, months ? { months } : {}))}
                     onResume={() => runManagement(() => resumeSubscription(id, zoneCode))}
-                    onSkip={(idempotencyKey) => runManagement(() => skipSubscriptionMonth(id, zoneCode, idempotencyKey))}
-                    onCancel={() => runManagement(async () => {
-                      await cancelSubscription(id, zoneCode);
+                    onSkip={(idempotencyKey, cycleNumber) =>
+                      runManagement(() => skipSubscriptionMonth(id, zoneCode, idempotencyKey, cycleNumber ?? undefined))
+                    }
+                    onMoveDate={(days) => runManagement(() => moveSubscriptionChargeDate(id, zoneCode, days))}
+                    onCancel={(answer) => runManagement(async () => {
+                      await cancelSubscription(id, zoneCode, answer);
                       if (detail.data?.planCode) sessionStorage.removeItem(`sa-sub-agreement:${detail.data.planCode}`);
                     })}
                   />
                 ) : null}
                 {detail.data.events && detail.data.events.length > 0 ? (
-                  <ul className="m-0 list-none p-0 text-[13px] text-[#6E5A50]">
-                    {detail.data.events.map((event) => (
-                      <li key={event.id}>{event.eventType}{event.reason ? ` — ${event.reason}` : ""}</li>
-                    ))}
-                  </ul>
+                  <section aria-labelledby="subscription-history" className="flex flex-col gap-2">
+                    <h2 id="subscription-history" className="m-0 text-sm font-semibold">{t("subs.event.title")}</h2>
+                    <ul className="m-0 flex list-none flex-col gap-2 p-0 text-[13px] text-[#6E5A50]">
+                      {detail.data.events.map((event) => (
+                        <li key={event.id} className="flex flex-col">
+                          <span>
+                            <span className="font-semibold text-[#2B1D17]">{subscriptionEventLabel(event.eventType, t)}</span>
+                            {" · "}
+                            <time dateTime={event.createdAt}>{shortDate(event.createdAt)}</time>
+                          </span>
+                          {/* Free text the actor typed, shown as written. */}
+                          {event.reason ? <span className="break-words">{event.reason}</span> : null}
+                        </li>
+                      ))}
+                    </ul>
+                  </section>
                 ) : null}
               </aside>
             </div>
           </>
         ) : null}
 
-        {open && activeConsent ? (
-          <SubscriptionCardSetup
-            zoneCode={zoneCode}
-            consentVersion={activeConsent.version}
-            consentText={activeConsent.text}
-            returnPath={localizeHref(pathname, pathname)}
-          />
-        ) : null}
-
-        {open && detail.data && detail.data.selectionMode !== "SURPRISE" ? (
+        {detail.data && actions?.canEditQueue && detail.data.selectionMode !== "SURPRISE" ? (
           <div className={accountPanel}>
             <div className={`${accountPanelBody} flex flex-col gap-3`}>
               <h2 className="m-0 text-[1rem] font-semibold">{t("subs.detail.editQueue")}</h2>
-              {(products.data ?? []).map((item) => (
-                <button
-                  key={item.variantId}
-                  type="button"
-                  className="h-11 text-left break-words underline"
-                  onClick={() => {
-                    try {
-                      setDraft(selectVariant(detail.data!.selectionMode, selected, item.variantId, allowed));
-                    } catch (err) {
-                      setError(getUserFacingErrorMessage(err, t("subs.detail.cannotAdd")));
-                    }
-                  }}
-                >
-                  {t("subs.detail.add", { name: item.name })}
-                </button>
-              ))}
-              <ol className="list-decimal ps-5">
-                {selected.map((variantId, index) => (
-                  <li key={variantId} className="mt-2 break-words">
-                    {products.data?.find((item) => item.variantId === variantId)?.name ??
-                      queueRows(detail.data?.queue).find((row) => row.variantId === variantId)?.sku ??
-                      variantId}
-                    <button type="button" className="ms-2 h-11 underline" onClick={() => setDraft(moveVariant(selected, index, -1))}>
-                      {t("subs.detail.up")}
-                    </button>
-                    <button type="button" className="ms-2 h-11 underline" onClick={() => setDraft(moveVariant(selected, index, 1))}>
-                      {t("subs.detail.down")}
-                    </button>
+              {lockedThrough > 0 ? (
+                <p className="m-0 text-sm text-[#6E5A50]">{t("subs.detail.lockedThrough", { month: lockedThrough })}</p>
+              ) : null}
+              {queue.isError ? (
+                <SubscriptionErrorNotice error={queue.error} fallback={t("subs.detail.queueLoadFailed")} onRetry={() => void queue.refetch()} />
+              ) : null}
+              {products.isError ? (
+                <SubscriptionErrorNotice error={products.error} fallback={t("subs.club.fragrancesFailed")} onRetry={() => void products.refetch()} />
+              ) : null}
+              {settings.status === "error" ? (
+                <SubscriptionErrorNotice error={settings.error} fallback={t("subs.gate.failed")} onRetry={settings.retry} />
+              ) : null}
+              {queueLimit != null
+                ? (products.data ?? []).map((item) => (
                     <button
+                      key={item.variantId}
                       type="button"
-                      className="ms-2 h-11 underline"
-                      onClick={() => setDraft(selected.filter((value) => value !== variantId))}
+                      className="h-11 text-start break-words underline"
+                      onClick={() => {
+                        try {
+                          setDraft(selectVariant(detail.data!.selectionMode, selected, item.variantId, allowed, queueLimit));
+                        } catch (err) {
+                          setError(getUserFacingErrorMessage(err, t("subs.detail.cannotAdd")));
+                        }
+                      }}
                     >
-                      {t("account.remove")}
+                      {t("subs.detail.add", { name: item.name })}
                     </button>
-                  </li>
-                ))}
+                  ))
+                : null}
+              <ol className="list-decimal ps-5">
+                {selected.map((variantId, index) => {
+                  const locked = queueRowLocked(index, lockedThrough);
+                  return (
+                    <li key={variantId} className="mt-2 break-words">
+                      {products.data?.find((item) => item.variantId === variantId)?.name ??
+                        queueRows(queue.data ?? detail.data?.queue).find((row) => row.variantId === variantId)?.name ??
+                        queueRows(queue.data ?? detail.data?.queue).find((row) => row.variantId === variantId)?.sku ??
+                        variantId}
+                      {locked ? (
+                        <span className="ms-2 text-sm text-[#6E5A50]">{t("subs.detail.locked")}</span>
+                      ) : (
+                        <>
+                          <button
+                            type="button"
+                            className="ms-2 h-11 underline disabled:opacity-50"
+                            disabled={queueRowLocked(index - 1, lockedThrough) || index === 0}
+                            onClick={() => setDraft(moveVariant(selected, index, -1, lockedThrough))}
+                          >
+                            {t("subs.detail.up")}
+                          </button>
+                          <button type="button" className="ms-2 h-11 underline" onClick={() => setDraft(moveVariant(selected, index, 1, lockedThrough))}>
+                            {t("subs.detail.down")}
+                          </button>
+                          <button type="button" className="ms-2 h-11 underline" onClick={() => setDraft(removeVariant(selected, variantId, lockedThrough))}>
+                            {t("account.remove")}
+                          </button>
+                        </>
+                      )}
+                    </li>
+                  );
+                })}
               </ol>
-              <button type="button" className="h-11 w-fit underline" disabled={busy} onClick={() => void saveQueue()}>
+              <button type="button" className="h-11 w-fit underline" disabled={busy || queueLimit == null || draft == null} onClick={() => void saveQueue()}>
                 {t("subs.detail.saveQueue")}
               </button>
             </div>
           </div>
         ) : null}
 
-        {open && detail.data ? (
+        {detail.data && actions?.canChangeMode ? (
           <div className="flex flex-wrap gap-2">
-            {(["REPLENISHMENT", "QUEUE", "SURPRISE"] as const)
+            {(["QUEUE", "SURPRISE"] as const)
               .filter((mode) => mode !== detail.data?.selectionMode)
               .filter((mode) => mode !== "SURPRISE" || isSubscriptionAudience(detail.data?.audience))
               .map((mode) => (
@@ -395,24 +512,7 @@ export function AccountSubscriptionDetailPageView({ id }: Props) {
         ) : null}
 
         {error ? <p role="alert">{error}</p> : null}
-
-        {open && !detail.data?.actions ? (
-          confirmCancel ? (
-            <div>
-              <p>{t("subs.detail.cancelConfirm")}</p>
-              <button type="button" className="mt-2 h-11 underline" disabled={busy} onClick={() => void cancel()}>
-                {t("subs.detail.confirmCancel")}
-              </button>
-              <button type="button" className="ms-3 h-11 underline" onClick={() => setConfirmCancel(false)}>
-                {t("subs.detail.keep")}
-              </button>
-            </div>
-          ) : (
-            <button type="button" className="h-11 w-fit underline" onClick={() => setConfirmCancel(true)}>
-              {t("subs.detail.cancel")}
-            </button>
-          )
-        ) : null}
+        {failure ? <SubscriptionErrorNotice error={failure.err} fallback={failure.fallback} /> : null}
       </div>
     </AccountPageShell>
   );

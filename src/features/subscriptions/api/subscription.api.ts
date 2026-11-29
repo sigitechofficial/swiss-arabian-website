@@ -1,19 +1,54 @@
 import { apiGet, apiPost, apiPut } from "@/lib/api/apiClient";
+import { ApiClientError, CLIENT_ERROR_CODES } from "@/lib/api/apiError";
 import type { DeliveryMethodOption } from "@/features/checkout/types/checkout";
 
 import type {
   PlanProduct,
   PublicSubscriptionConsent,
+  SubscriptionConsentKind,
   PublicSubscriptionPlan,
   RegisterSubscriptionBody,
+  StorefrontSubscriptionSettings,
   SubscriptionAudience,
   SubscriptionDetail,
   SubscriptionQueueView,
   SubscriptionSummary,
 } from "../types/subscription.types";
 
+/**
+ * Every subscription call names the market of the address the website runs on
+ * (`useSubscriptionMarket`). The backend refuses another market with
+ * `STOREFRONT_MARKET_MISMATCH`; nothing here substitutes a market.
+ */
 function zoneQuery(zoneCode: string): string {
   return `zoneCode=${encodeURIComponent(zoneCode)}`;
+}
+
+/** A list answer without its `items` array is not the API contract: fail, never show "none". */
+function itemsOf<T>(data: { items?: T[] } | null | undefined): T[] {
+  if (!data || !Array.isArray(data.items)) {
+    throw new ApiClientError(200, { code: CLIENT_ERROR_CODES.unexpectedResponse });
+  }
+  return data.items;
+}
+
+/**
+ * The market's effective subscription settings. `languageCode` asks for the
+ * programme name in the page's language (the backend falls back to the
+ * market's default language, then English).
+ */
+export async function getSubscriptionSettings(
+  zoneCode: string,
+  languageCode: string,
+): Promise<StorefrontSubscriptionSettings> {
+  const params = new URLSearchParams({ zoneCode, languageCode });
+  const data = await apiGet<StorefrontSubscriptionSettings>(`/storefront/subscription-settings?${params.toString()}`, {
+    skipAuth: true,
+  });
+  if (!data || typeof data.enabled !== "boolean") {
+    throw new ApiClientError(200, { code: CLIENT_ERROR_CODES.unexpectedResponse });
+  }
+  return data;
 }
 
 export async function listSubscriptionPlans(zoneCode: string): Promise<PublicSubscriptionPlan[]> {
@@ -21,7 +56,7 @@ export async function listSubscriptionPlans(zoneCode: string): Promise<PublicSub
     `/storefront/subscription-plans?${zoneQuery(zoneCode)}`,
     { skipAuth: true },
   );
-  return data.items ?? [];
+  return itemsOf(data);
 }
 
 export async function getSubscriptionPlan(
@@ -44,12 +79,23 @@ export async function listPlanProducts(
     `/storefront/subscription-plans/${encodeURIComponent(planCode)}/products?${zoneQuery(zoneCode)}${audienceQuery}`,
     { skipAuth: true },
   );
-  return data.items ?? [];
+  return itemsOf(data);
 }
 
-export async function getSubscriptionConsent(zoneCode: string): Promise<PublicSubscriptionConsent> {
+/**
+ * The market's published consent of one kind: REGISTRATION (the subscription agreement, at
+ * sign-up) or CARD_MANDATE (the authorisation to charge the saved card, at the payment step and
+ * when the card is replaced). Each is its own versioned document (decision 7a).
+ */
+export async function getSubscriptionConsent(
+  zoneCode: string,
+  kind: SubscriptionConsentKind = "REGISTRATION",
+  /** The plan being signed up for: texts may name its name and price (filled by the server). */
+  planCode?: string | null,
+): Promise<PublicSubscriptionConsent> {
+  const plan = planCode?.trim() ? `&planCode=${encodeURIComponent(planCode.trim())}` : "";
   return apiGet<PublicSubscriptionConsent>(
-    `/storefront/subscription-consent?${zoneQuery(zoneCode)}`,
+    `/storefront/subscription-consent?${zoneQuery(zoneCode)}&kind=${kind}${plan}`,
     { skipAuth: true },
   );
 }
@@ -67,7 +113,7 @@ export async function listMySubscriptions(zoneCode: string): Promise<Subscriptio
   const data = await apiGet<{ items: SubscriptionSummary[] }>(
     `/storefront/subscriptions/me?${zoneQuery(zoneCode)}`,
   );
-  return data.items ?? [];
+  return itemsOf(data);
 }
 
 export async function getMySubscription(id: string, zoneCode: string): Promise<SubscriptionDetail> {
@@ -107,60 +153,6 @@ export async function changeSelectionMode(
   );
 }
 
-export type FirstPaymentOutcome =
-  | "NOT_STARTED"
-  | "PROCESSING"
-  | "REQUIRES_CUSTOMER_ACTION"
-  | "FAILED"
-  | "RECONCILIATION_REQUIRED"
-  | "SUCCESS";
-
-export type FirstPaymentSnapshot = {
-  subscriptionId: string;
-  status: string;
-  billingEnabled: boolean;
-  nextBillingAt: string | null;
-  currencyCode: string;
-  amount: string;
-  shippingMode: string;
-  shippingAmount: string;
-  monthlyTotal: string;
-  paymentInstrumentId: string | null;
-  cycle: {
-    cycleNumber: number;
-    cycleReference: string | null;
-    status: string;
-    totalAmount: string | null;
-    paymentTransactionId: string | null;
-    outcome: FirstPaymentOutcome;
-  };
-  clientSecret: string | null;
-};
-
-export type FirstPaymentBody = {
-  zoneCode: string;
-  paymentInstrumentId: string;
-};
-
-export async function startFirstPayment(
-  id: string,
-  body: FirstPaymentBody,
-): Promise<FirstPaymentSnapshot> {
-  return apiPost<FirstPaymentSnapshot>(
-    `/storefront/subscriptions/${encodeURIComponent(id)}/first-payment`,
-    body,
-  );
-}
-
-export async function readFirstPayment(
-  id: string,
-  zoneCode: string,
-): Promise<FirstPaymentSnapshot> {
-  return apiGet<FirstPaymentSnapshot>(
-    `/storefront/subscriptions/${encodeURIComponent(id)}/first-payment?zoneCode=${encodeURIComponent(zoneCode)}`,
-  );
-}
-
 export type SubscriptionCheckoutState =
   | "NOT_STARTED"
   | "PROCESSING"
@@ -179,7 +171,12 @@ export type SubscriptionCheckoutView = {
   amount: string;
   shippingAmount: string;
   monthlyTotal: string;
+  /** The market payment account's key, whatever its mode. Used as given (never filtered by prefix). */
   publishableKey: string | null;
+  /** The provider of the market's subscription payment account. */
+  providerCode: string;
+  /** The account's mode, shown to the shopper as a test-payment notice. */
+  testMode: boolean;
   clientSecret: string | null;
   paymentState: SubscriptionCheckoutState;
   orderId?: string | null;
@@ -193,17 +190,23 @@ export type BeginSubscriptionCheckoutBody = {
   zoneCode: string;
   recurringUseAccepted: true;
   consentTextVersion: string;
+  /** Hash of the card authorisation exactly as shown. */
+  consentTextHash: string;
   deliveryMethodCode: string;
 };
 
 export async function listSubscriptionDeliveryMethods(
   zoneCode: string,
-  countryCode?: string,
+  countryCode: string,
 ): Promise<DeliveryMethodOption[]> {
-  const params = new URLSearchParams({ zoneCode });
-  if (countryCode) params.set("countryCode", countryCode);
-  return apiGet<DeliveryMethodOption[]>(`/storefront/subscriptions/delivery-methods?${params.toString()}`);
+  const params = new URLSearchParams({ zoneCode, countryCode });
+  const data = await apiGet<DeliveryMethodOption[]>(`/storefront/subscriptions/delivery-methods?${params.toString()}`);
+  if (!Array.isArray(data)) {
+    throw new ApiClientError(200, { code: CLIENT_ERROR_CODES.unexpectedResponse });
+  }
+  return data;
 }
+
 export async function beginSubscriptionCheckout(
   id: string,
   body: BeginSubscriptionCheckoutBody,
@@ -219,19 +222,24 @@ export async function readSubscriptionCheckout(
   zoneCode: string,
 ): Promise<SubscriptionCheckoutView> {
   return apiGet<SubscriptionCheckoutView>(
-    `/storefront/subscriptions/${encodeURIComponent(id)}/checkout?zoneCode=${encodeURIComponent(zoneCode)}`,
+    `/storefront/subscriptions/${encodeURIComponent(id)}/checkout?${zoneQuery(zoneCode)}`,
   );
 }
 
 export async function pauseSubscription(
   id: string,
   zoneCode: string,
-  reason?: string,
+  options: { reason?: string; months?: number } = {},
 ): Promise<SubscriptionDetail> {
   return apiPost<SubscriptionDetail>(
     `/storefront/subscriptions/${encodeURIComponent(id)}/pause`,
-    { zoneCode, reason },
+    { zoneCode, ...(options.reason ? { reason: options.reason } : {}), ...(options.months ? { months: options.months } : {}) },
   );
+}
+
+/** N5: moves the next charge to another day within the market's limit (later months follow). */
+export async function moveSubscriptionChargeDate(id: string, zoneCode: string, days: number): Promise<SubscriptionDetail> {
+  return apiPost<SubscriptionDetail>(`/storefront/subscriptions/${encodeURIComponent(id)}/move-date`, { zoneCode, days });
 }
 
 export async function resumeSubscription(id: string, zoneCode: string): Promise<SubscriptionDetail> {
@@ -245,10 +253,11 @@ export async function skipSubscriptionMonth(
   id: string,
   zoneCode: string,
   idempotencyKey: string,
+  cycleNumber?: number,
 ): Promise<SubscriptionDetail> {
   return apiPost<SubscriptionDetail>(
     `/storefront/subscriptions/${encodeURIComponent(id)}/skip`,
-    { zoneCode },
+    { zoneCode, ...(cycleNumber ? { cycleNumber } : {}) },
     { headers: { "Idempotency-Key": idempotencyKey } },
   );
 }
@@ -263,18 +272,20 @@ export async function confirmSubscriptionPaymentMethod(
   );
 }
 
-export async function startSubscriptionPaymentMethod(
-  id: string,
-  body: { zoneCode: string; recurringUseAccepted: true; consentTextVersion: string },
-): Promise<{
+export type SubscriptionPaymentMethodSetup = {
   subscriptionId: string;
   instrumentId: string;
   status: string;
   providerCode: string;
   clientSecret: string;
   publishableKey: string | null;
-}> {
-  return apiPost(
+};
+
+export async function startSubscriptionPaymentMethod(
+  id: string,
+  body: { zoneCode: string; recurringUseAccepted: true; consentTextVersion: string; consentTextHash: string },
+): Promise<SubscriptionPaymentMethodSetup> {
+  return apiPost<SubscriptionPaymentMethodSetup>(
     `/storefront/subscriptions/${encodeURIComponent(id)}/payment-method/setup`,
     body,
   );
@@ -287,13 +298,43 @@ export async function retrySubscriptionPayment(id: string, zoneCode: string): Pr
   );
 }
 
+/** A renewal payment the bank wants the shopper to authenticate (3-D Secure). */
+export type RenewalAuthenticationSession = {
+  cycleNumber: number;
+  providerCode: string;
+  publishableKey: string;
+  clientSecret: string;
+};
+
+export async function startRenewalAuthentication(
+  id: string,
+  zoneCode: string,
+): Promise<RenewalAuthenticationSession> {
+  return apiPost<RenewalAuthenticationSession>(
+    `/storefront/subscriptions/${encodeURIComponent(id)}/payment/authentication`,
+    { zoneCode },
+  );
+}
+
+/** The backend reconciles the payment with the provider; the browser's result is never trusted. */
+export async function completeRenewalAuthentication(id: string, zoneCode: string): Promise<SubscriptionDetail> {
+  return apiPost<SubscriptionDetail>(
+    `/storefront/subscriptions/${encodeURIComponent(id)}/payment/authentication/complete`,
+    { zoneCode },
+  );
+}
+
 export async function cancelSubscription(
   id: string,
   zoneCode: string,
-  reason?: string,
+  options: { reasonCode?: string | null; reason?: string | null } = {},
 ): Promise<SubscriptionDetail> {
   return apiPost<SubscriptionDetail>(
     `/storefront/subscriptions/${encodeURIComponent(id)}/cancel`,
-    { zoneCode, reason },
+    {
+      zoneCode,
+      ...(options.reasonCode ? { reasonCode: options.reasonCode } : {}),
+      ...(options.reason?.trim() ? { reason: options.reason.trim() } : {}),
+    },
   );
 }

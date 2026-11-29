@@ -2,12 +2,7 @@ import { getUserFacingErrorMessage, knownErrorMessage } from "@/lib/api/userFaci
 import { ApiClientError } from "@/lib/api/apiError";
 import type { MessageKey, Translator } from "@/lib/i18n/messages";
 import { pageTranslator } from "@/lib/i18n/pageTranslator";
-import type {
-  PaymentRecoveryStatus,
-  SubscriptionDetail,
-  SubscriptionPaymentMethod,
-  SubscriptionPaymentRecovery,
-} from "../types/subscription.types";
+import type { SubscriptionDetail, SubscriptionPaymentMethod } from "../types/subscription.types";
 
 export function maskedCardLast4(last4: string | null | undefined): string | null {
   const digits = (last4 ?? "").replace(/\D/g, "");
@@ -55,18 +50,6 @@ export function managementErrorMessage(err: unknown, t: Translator = pageTransla
 /** Message key: a retry whose outcome the shop could not confirm. */
 export const PAYMENT_RETRY_UNCONFIRMED: MessageKey = "subs.recovery.unconfirmed";
 
-export function recoveryRetryVisible(recovery: SubscriptionPaymentRecovery | null | undefined): boolean {
-  if (!recovery?.retryEligible) return false;
-  return recovery.status === "FAILED" || recovery.status === "ACTION_REQUIRED";
-}
-
-export function recoveryStatusLine(status: PaymentRecoveryStatus, t: Translator = pageTranslator()): string | null {
-  if (status === "PROCESSING") return t("subs.recovery.processing");
-  if (status === "RECONCILIATION_REQUIRED") return t("subs.recovery.verifying");
-  if (status === "ORDER_RECOVERY") return t("subs.recovery.orderInProgress");
-  return null;
-}
-
 /** The fallback for a retry the server refused without its own sentence, by status. */
 function retryFallback(status: number): MessageKey {
   if (status === 401) return "subs.manage.sessionExpired";
@@ -95,9 +78,9 @@ export function showSubscriptionManagement(
   return Boolean(
     detail.renewalChargePending ||
       detail.status === "PAUSED" ||
-      actions?.canPause ||
-      actions?.canResume ||
-      actions?.canSkip ||
-      actions?.canCancel,
+      actions.canPause ||
+      actions.canResume ||
+      actions.canSkip ||
+      actions.canCancel,
   );
 }

@@ -1,4 +1,5 @@
-export type SubscriptionSelectionMode = "REPLENISHMENT" | "QUEUE" | "SURPRISE";
+/** REPLENISHMENT was removed 2026-11-29 (not offered). */
+export type SubscriptionSelectionMode = "QUEUE" | "SURPRISE";
 
 export type SubscriptionAudience = "MEN" | "WOMEN";
 
@@ -68,6 +69,8 @@ export type SubscriptionQueueView = {
   provisional: boolean;
   allocated: boolean;
   items: SubscriptionQueueItem[];
+  /** Queue positions up to and including this month are charged, paid or skipped and cannot change. */
+  lockedThroughCycle: number;
 };
 
 export type ProvisionalPreview = {
@@ -121,13 +124,44 @@ export type SubscriptionBillingCycleView = {
   trackingUrl?: string | null;
 };
 
+/** What the shopper may do now. The website shows each control from its flag only. */
 export type SubscriptionManagementActions = {
   canPause: boolean;
   canResume: boolean;
   canSkip: boolean;
   canCancel: boolean;
-  canReplacePaymentMethod?: boolean;
+  canReplacePaymentMethod: boolean;
+  canEditQueue: boolean;
+  canChangeMode: boolean;
+  canRetryPayment: boolean;
+  canAuthenticatePayment: boolean;
+  canContinueCheckout: boolean;
+  /**
+   * N5: what the customer may do themselves in this market (subscription settings). Absent from an
+   * older backend: pause and skip then work as before (next month, open-ended pause).
+   */
+  selfService?: SubscriptionSelfService | null;
 };
+
+/** N5: the customer's own actions and their limits; an action that is off shows "contact us". */
+export type SubscriptionSelfService = {
+  pause: { allowed: boolean; maxMonths: number };
+  /** The months that can be skipped now, with the date each would have been charged. */
+  skip: { allowed: boolean; months: { cycleNumber: number; chargeAt: string }[] };
+  /** Day offsets the next charge may move by now (both 0 when it cannot move). */
+  moveDate: { allowed: boolean; minDays: number; maxDays: number };
+};
+
+/** N3: why the customer cancels (optional; the shopper may also write their own words). */
+export const SUBSCRIPTION_CANCEL_REASONS = [
+  "TOO_EXPENSIVE",
+  "TOO_MANY",
+  "NOT_USING",
+  "DID_NOT_LIKE_SCENTS",
+  "MOVING",
+  "OTHER",
+] as const;
+export type SubscriptionCancelReason = (typeof SUBSCRIPTION_CANCEL_REASONS)[number];
 
 export type SubscriptionPaymentMethod = {
   brand: string | null;
@@ -143,14 +177,41 @@ export type PaymentRecoveryStatus =
   | "ACTION_REQUIRED"
   | "PROCESSING"
   | "RECONCILIATION_REQUIRED"
-  | "ORDER_RECOVERY";
+  | "ORDER_RECOVERY"
+  | "RETRY_SCHEDULED";
 
+/** Codes only: the website words each status itself (no server prose). */
 export type SubscriptionPaymentRecovery = {
   cycleNumber: number | null;
   status: PaymentRecoveryStatus;
   retryEligible: boolean;
   customerActionRequired: boolean;
-  message: string | null;
+  retriesRemaining: number | null;
+  nextAutomaticRetryAt: string | null;
+};
+
+export type RenewalHeldReason =
+  | "CARD_UNUSABLE"
+  | "PRICE_SNAPSHOT_INVALID"
+  | "NO_ELIGIBLE_FRAGRANCE"
+  | "PAYMENT_ACTION_REQUIRED"
+  | "RETRIES_EXHAUSTED"
+  | "PAYMENT_PROVIDER_UNAVAILABLE";
+
+export type SubscriptionRenewal = {
+  state: "SCHEDULED" | "RETRYING" | "HELD" | "NONE";
+  heldReason: string | null;
+  nextAttemptAt: string | null;
+};
+
+export type SubscriptionEvent = {
+  id: string;
+  eventType: string;
+  fromStatus: string | null;
+  toStatus: string | null;
+  /** Free text the actor typed: shown as text, never looked up as a key. */
+  reason: string | null;
+  createdAt: string;
 };
 
 export type SubscriptionDetail = SubscriptionSummary & {
@@ -163,25 +224,49 @@ export type SubscriptionDetail = SubscriptionSummary & {
   billingCycles?: SubscriptionBillingCycleView[];
   pausedAt?: string | null;
   pauseReason?: string | null;
+  /** N5: when a customer pause ends by itself (null = open-ended). */
+  pauseUntil?: string | null;
   resumedAt?: string | null;
   renewalChargePending?: boolean;
   paymentMethod?: SubscriptionPaymentMethod | null;
   paymentRecovery?: SubscriptionPaymentRecovery | null;
-  actions?: SubscriptionManagementActions;
-  events?: Array<{
-    id: string;
-    eventType: string;
-    fromStatus: string | null;
-    toStatus: string | null;
-    reason: string | null;
-    createdAt: string;
-  }>;
+  renewal?: SubscriptionRenewal | null;
+  actions: SubscriptionManagementActions;
+  events?: SubscriptionEvent[];
 };
+
+/** `GET /storefront/subscription-settings`: the effective settings of the market this address serves. */
+export type StorefrontSubscriptionSettings = {
+  /** New sign-ups (plans, consent, register, checkout). Existing subscribers keep managing when off. */
+  enabled: boolean;
+  /** The programme name in the request language, or null: the neutral "Subscription" wording. */
+  programName: string | null;
+  termMonths: number;
+  queueLimit: number;
+};
+
+/**
+ * REGISTRATION and CARD_MANDATE are accepted (ticked). The rest are notices (decision 7): legal
+ * wording shown or sent, never accepted; nothing shows when the market has not published one.
+ */
+export type SubscriptionConsentKind =
+  | "REGISTRATION"
+  | "CARD_MANDATE"
+  | "DISCLOSURE"
+  | "RENEWAL_REMINDER"
+  | "TERM_RENEWAL"
+  | "CANCELLATION";
 
 export type PublicSubscriptionConsent = {
   available: boolean;
   version: string | null;
   text: string | null;
+  /** Language of `text` (the shopper's language when the document has it, else English). */
+  textLanguage?: string | null;
+  /** sha256 of `text` exactly as filled for this market: sent back when the shopper accepts it. */
+  textHash?: string | null;
+  /** BRAND: the brand's text; MARKET: the market's own. */
+  source?: "BRAND" | "MARKET" | null;
   publishedAt: string | null;
 };
 
@@ -193,4 +278,9 @@ export type RegisterSubscriptionBody = {
   variantIds?: string[];
   customerAddressId: string;
   consentTextVersion: string;
+  /** Hash of the agreement exactly as shown (`textHash`). */
+  consentTextHash: string;
+  /** The key-terms disclosure version shown before sign-up; omitted when the market has none. */
+  disclosureVersion?: string;
+  disclosureTextHash?: string;
 };

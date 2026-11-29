@@ -9,12 +9,13 @@ import { intlLocale } from "@/lib/i18n/locales";
 import type { Translator } from "@/lib/i18n/messages";
 import { useShopLocale } from "@/lib/i18n/ShopLocaleProvider";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
-import { useUiStore } from "@/stores/useUiStore";
 import { AccountPageShell } from "@/features/account/components/AccountPageShell";
 import { accountContainer } from "@/features/account/constants/accountLayout";
 
 import { listMySubscriptions } from "../api/subscription.api";
 import { subscriptionKeys } from "../api/subscription.keys";
+import { useSubscriptionSettings } from "../hooks/useSubscriptionContext";
+import { SubscriptionErrorNotice, SubscriptionMarketUnavailable } from "./SubscriptionStates";
 import { audienceLabel, statusLabel, subscriptionPriceLines } from "../utils/subscriptionRules";
 import type { SubscriptionSummary } from "../types/subscription.types";
 import { MediaImage } from "@/components/ui/MediaImage";
@@ -66,7 +67,11 @@ export function AccountSubscriptionsPageView() {
   const t = useShopCopy();
   const locale = useShopLocale();
   const timeZone = useMarketTimeZone();
-  const zoneCode = useUiStore((s) => s.catalogContext?.zoneCode || s.selectedMarketId || "");
+  // The address's market; the list is always available to existing subscribers.
+  // New sign-up links show only while the market sells subscriptions.
+  const settings = useSubscriptionSettings();
+  const zoneCode = settings.status === "ready" ? settings.market.zoneCode : "";
+  const signupsOpen = settings.status === "ready" && settings.settings.enabled;
   const list = useApiQuery(subscriptionKeys.mine(zoneCode), () => listMySubscriptions(zoneCode), {
     enabled: Boolean(zoneCode),
   });
@@ -92,14 +97,21 @@ export function AccountSubscriptionsPageView() {
             <h1 className="m-0 text-[2rem] font-semibold tracking-[-0.01em]">{t("subs.title")}</h1>
             <p className="m-0 text-[15px] font-normal text-[#6E5A50]">{t("subs.intro")}</p>
           </div>
-          <LocaleLink href="/subscriptions" className="inline-flex h-11 items-center gap-2 rounded-full bg-[#8E4636] px-5 text-sm font-semibold text-white no-underline">
-            {t("subs.new")}
-          </LocaleLink>
+          {signupsOpen ? (
+            <LocaleLink href="/subscriptions" className="inline-flex h-11 items-center gap-2 rounded-full bg-[#8E4636] px-5 text-sm font-semibold text-white no-underline">
+              {t("subs.new")}
+            </LocaleLink>
+          ) : null}
         </div>
 
-        {!zoneCode ? <p>{t("subs.selectMarket")}</p> : null}
-        {list.isLoading ? <PageLoading label={t("subs.loading")} /> : null}
-        {list.isError ? <p role="alert">{t("subs.loadFailed")}</p> : null}
+        {settings.status === "unavailable" ? <SubscriptionMarketUnavailable /> : null}
+        {settings.status === "error" ? (
+          <SubscriptionErrorNotice error={settings.error} fallback={t("subs.gate.failed")} onRetry={settings.retry} />
+        ) : null}
+        {settings.status === "pending" || list.isLoading ? <PageLoading label={t("subs.loading")} /> : null}
+        {list.isError ? (
+          <SubscriptionErrorNotice error={list.error} fallback={t("subs.loadFailed")} onRetry={() => void list.refetch()} />
+        ) : null}
 
         {list.isSuccess ? (
           <>
@@ -115,8 +127,13 @@ export function AccountSubscriptionsPageView() {
             </div>
             {visible.length === 0 ? (
               <p>
-                {t("subs.empty")}{" "}
-                <LocaleLink href="/subscriptions" className="font-semibold text-[#8E4636]">{t("subs.browse")}</LocaleLink>
+                {t("subs.empty")}
+                {signupsOpen ? (
+                  <>
+                    {" "}
+                    <LocaleLink href="/subscriptions" className="font-semibold text-[#8E4636]">{t("subs.browse")}</LocaleLink>
+                  </>
+                ) : null}
               </p>
             ) : (
               <ul className="m-0 grid list-none grid-cols-[repeat(auto-fill,minmax(340px,1fr))] gap-5 p-0">
@@ -158,13 +175,15 @@ export function AccountSubscriptionsPageView() {
                     </li>
                   );
                 })}
-                <li className="flex min-h-[300px] rounded-[20px] border-2 border-dashed border-[#D9CBB6]">
-                  <LocaleLink href="/subscriptions" className="flex flex-1 flex-col items-center justify-center gap-3 p-6 text-center text-[#2B1D17] no-underline">
-                    <span className="flex size-14 items-center justify-center rounded-full bg-[#F1E6D6] text-2xl font-medium text-[#8E4636]">+</span>
-                    <strong className="text-[17px] font-semibold">{t("subs.another")}</strong>
-                    <span className="max-w-[240px] text-sm text-[#6E5A50]">{t("subs.anotherText")}</span>
-                  </LocaleLink>
-                </li>
+                {signupsOpen ? (
+                  <li className="flex min-h-[300px] rounded-[20px] border-2 border-dashed border-[#D9CBB6]">
+                    <LocaleLink href="/subscriptions" className="flex flex-1 flex-col items-center justify-center gap-3 p-6 text-center text-[#2B1D17] no-underline">
+                      <span className="flex size-14 items-center justify-center rounded-full bg-[#F1E6D6] text-2xl font-medium text-[#8E4636]">+</span>
+                      <strong className="text-[17px] font-semibold">{t("subs.another")}</strong>
+                      <span className="max-w-[240px] text-sm text-[#6E5A50]">{t("subs.anotherText")}</span>
+                    </LocaleLink>
+                  </li>
+                ) : null}
               </ul>
             )}
           </>

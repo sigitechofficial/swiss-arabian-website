@@ -6,7 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { ApiClientError } from "@/lib/api/apiError";
 import { englishTranslator } from "@/lib/i18n/messages";
-import { useUiStore } from "@/stores/useUiStore";
+import { confirmTestMarket, resetTestMarket, testSubscriptionSettings } from "../testing/subscriptionMarket";
 import { AccountSubscriptionDetailPageView } from "./AccountSubscriptionDetailPageView";
 import { RENEWAL_CHARGE_PENDING_WARNING, SubscriptionManageSection } from "./SubscriptionManageSection";
 import { SubscriptionMonthlyTracker } from "./SubscriptionMonthlyTracker";
@@ -40,6 +40,12 @@ const none: SubscriptionManagementActions = {
   canResume: false,
   canSkip: false,
   canCancel: false,
+  canReplacePaymentMethod: false,
+  canEditQueue: false,
+  canChangeMode: false,
+  canRetryPayment: false,
+  canAuthenticatePayment: false,
+  canContinueCheckout: false,
 };
 
 function agreement(overrides: Partial<SubscriptionDetail> = {}): SubscriptionDetail {
@@ -123,14 +129,15 @@ describe("subscription management controls", () => {
     apiPost.mockReset();
     apiGet.mockImplementation((path: string) => {
       if (path.includes("addresses")) return Promise.resolve([]);
+      if (path.includes("subscription-settings")) return Promise.resolve(testSubscriptionSettings());
       return Promise.resolve(current);
     });
-    useUiStore.getState().selectMarket("UAE", { zoneCode: "UAE", currencyCode: "AED" });
+    confirmTestMarket();
   });
 
   afterEach(() => {
     cleanup();
-    useUiStore.getState().selectMarket(null, null);
+    resetTestMarket();
   });
 
   it("shows only the actions the backend permits", () => {
@@ -301,6 +308,9 @@ describe("subscription management controls", () => {
     });
     renderPage();
     fireEvent.click(await screen.findByRole("button", { name: "Cancel Subscription" }));
+    // N3: the optional reason comes first; without self-service facts there is no pause offer.
+    expect(screen.getByText("Why are you cancelling? (optional)")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Continue" }));
     expect(screen.getByText(/stops future eligible renewals/)).toBeInTheDocument();
     expect(screen.getByText(/does not refund or cancel/)).toBeInTheDocument();
     expect(screen.getByText(/cannot be undone/)).toBeInTheDocument();
@@ -325,5 +335,97 @@ describe("subscription management controls", () => {
     expect(await screen.findByRole("alert")).toHaveTextContent("A renewal charge is already in progress.");
     expect(screen.getByText("Active")).toBeInTheDocument();
     expect(screen.queryByText(/^Paused /)).not.toBeInTheDocument();
+  });
+
+  describe("customer self-service (N5) and the cancel flow (N3)", () => {
+    const selfService = {
+      pause: { allowed: true, maxMonths: 3 },
+      skip: {
+        allowed: true,
+        months: [
+          { cycleNumber: 2, chargeAt: "2026-11-22T12:30:20.177Z" },
+          { cycleNumber: 3, chargeAt: "2026-12-22T12:30:20.177Z" },
+          { cycleNumber: 4, chargeAt: "2027-01-22T12:30:20.177Z" },
+        ],
+      },
+      moveDate: { allowed: true, minDays: -2, maxDays: 3 },
+    };
+    const actions = { ...none, canPause: true, canSkip: true, canCancel: true, selfService };
+
+    it("pauses for the chosen number of months and says it resumes by itself", async () => {
+      const onPause = vi.fn(async () => undefined);
+      renderSection({ actions, onPause });
+      fireEvent.click(screen.getByRole("button", { name: "Pause Subscription" }));
+      expect(screen.getByText(/resumes by itself at the end/)).toBeInTheDocument();
+      expect(screen.getByRole("button", { name: "Confirm pause" })).toBeDisabled();
+      expect(screen.getAllByRole("radio")).toHaveLength(3);
+      fireEvent.click(screen.getByRole("radio", { name: "2 months" }));
+      fireEvent.click(screen.getByRole("button", { name: "Confirm pause" }));
+      await waitFor(() => expect(onPause).toHaveBeenCalledWith(2));
+    });
+
+    it("skips the month the customer picks among the offered ones", async () => {
+      const onSkip = vi.fn(async () => undefined);
+      renderSection({ actions, onSkip });
+      fireEvent.click(screen.getByRole("button", { name: "Skip Next Month" }));
+      fireEvent.click(screen.getByRole("radio", { name: /Month 4/ }));
+      fireEvent.click(screen.getByRole("button", { name: "Confirm skip" }));
+      await waitFor(() => expect(onSkip).toHaveBeenCalledWith(expect.any(String), 4));
+    });
+
+    it("moves the payment date only to the offered days", async () => {
+      const onMoveDate = vi.fn(async () => undefined);
+      renderSection({ actions, onMoveDate, nextBillingAt: "2026-11-22T12:30:20.177Z" });
+      fireEvent.click(screen.getByRole("button", { name: "Change Payment Date" }));
+      const select = screen.getByRole("combobox", { name: "New payment date" });
+      // -2, -1, +1, +2, +3 and the placeholder (no "same day" choice).
+      expect(screen.getAllByRole("option")).toHaveLength(6);
+      fireEvent.change(select, { target: { value: "3" } });
+      fireEvent.click(screen.getByRole("button", { name: "Confirm new date" }));
+      await waitFor(() => expect(onMoveDate).toHaveBeenCalledWith(3));
+    });
+
+    it("shows contact us for actions the market keeps for its team; cancel stays open", () => {
+      renderSection({
+        actions: {
+          ...actions,
+          selfService: {
+            pause: { allowed: false, maxMonths: 3 },
+            skip: { allowed: false, months: [] },
+            moveDate: { allowed: false, minDays: 0, maxDays: 0 },
+          },
+        },
+        onMoveDate: async () => undefined,
+        nextBillingAt: "2026-11-22T12:30:20.177Z",
+      });
+      expect(screen.queryByRole("button", { name: "Pause Subscription" })).not.toBeInTheDocument();
+      expect(screen.queryByRole("button", { name: "Skip Next Month" })).not.toBeInTheDocument();
+      expect(screen.queryByRole("button", { name: "Change Payment Date" })).not.toBeInTheDocument();
+      expect(screen.getAllByRole("link", { name: "Contact us to change this" })).toHaveLength(3);
+      expect(screen.getByRole("button", { name: "Cancel Subscription" })).toBeEnabled();
+    });
+
+    it("asks why, offers one pause instead, then cancels with the reason", async () => {
+      const onCancel = vi.fn(async () => undefined);
+      renderSection({ actions, onCancel });
+      fireEvent.click(screen.getByRole("button", { name: "Cancel Subscription" }));
+      fireEvent.click(screen.getByRole("radio", { name: "It costs too much" }));
+      fireEvent.change(screen.getByRole("textbox"), { target: { value: "  budget  " } });
+      fireEvent.click(screen.getByRole("button", { name: "Continue" }));
+      expect(screen.getByText("Would a break suit you better?")).toBeInTheDocument();
+      fireEvent.click(screen.getByRole("button", { name: "Continue to cancel" }));
+      fireEvent.click(screen.getByRole("button", { name: "Confirm cancellation" }));
+      await waitFor(() => expect(onCancel).toHaveBeenCalledWith({ reasonCode: "TOO_EXPENSIVE", reason: "budget" }));
+    });
+
+    it("the pause offer leads to the pause step instead of cancelling", () => {
+      const onCancel = vi.fn(async () => undefined);
+      renderSection({ actions, onCancel });
+      fireEvent.click(screen.getByRole("button", { name: "Cancel Subscription" }));
+      fireEvent.click(screen.getByRole("button", { name: "Continue" }));
+      fireEvent.click(screen.getByRole("button", { name: "Pause instead" }));
+      expect(screen.getByRole("button", { name: "Confirm pause" })).toBeInTheDocument();
+      expect(onCancel).not.toHaveBeenCalled();
+    });
   });
 });
