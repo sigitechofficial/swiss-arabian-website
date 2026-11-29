@@ -22,6 +22,7 @@ import type { MessageKey } from "@/lib/i18n/messages";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import { stripLocalePrefix } from "@/lib/i18n/localePath";
 import { useEmployeeBenefitsAccount } from "@/features/employeeBenefits/hooks/useEmployeeBenefitsAccount";
+import { useSubscriptionAccountLinkVisible } from "@/features/subscriptions/hooks/useSubscriptionContext";
 import { accountTabNav } from "@/lib/navigation/storeNavigation";
 import { brandLinkEnabled } from "@/lib/brand/features";
 import { accountTab, accountTabs, accountTabsList } from "@/styles/accountChrome";
@@ -63,10 +64,13 @@ export function AccountTabNav() {
   const pathname = stripLocalePrefix(usePathname() || "/");
   const listRef = useRef<HTMLDivElement>(null);
   const { isEmployee } = useEmployeeBenefitsAccount();
+  // Shown while the market sells subscriptions, and to anyone who already has one.
+  const subscriptionsLinked = useSubscriptionAccountLinkVisible();
   const tabs = accountTabNav.filter(
     (item) =>
       brandLinkEnabled(item.href) &&
-      (item.href !== "/account/employee-benefits" || isEmployee),
+      (item.href !== "/account/employee-benefits" || isEmployee) &&
+      (item.href !== "/account/subscription" || subscriptionsLinked),
   );
 
   // Scroll only far enough to reveal the current section. Centering it clips the first tab.

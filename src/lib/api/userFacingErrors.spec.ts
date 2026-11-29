@@ -58,11 +58,37 @@ describe("getUserFacingErrorMessage", () => {
   });
 
   it("words a rule the browser checked itself (KeyedError) in the page's language", () => {
-    const error = new KeyedError("subs.detail.queueLimit");
-    expect(error.message).toBe(englishTranslator("subs.detail.queueLimit"));
-    expect(getUserFacingErrorMessage(error, "fallback", arabic)).toBe(arabic("subs.detail.queueLimit"));
+    const error = new KeyedError("subs.detail.queueLimit", { limit: 12 });
+    expect(error.message).toBe(englishTranslator("subs.detail.queueLimit", { limit: 12 }));
+    expect(getUserFacingErrorMessage(error, "fallback", arabic)).toBe(arabic("subs.detail.queueLimit", { limit: 12 }));
     setPageTranslator(arabic);
-    expect(knownErrorMessage(error)).toBe(arabic("subs.detail.queueLimit"));
+    expect(knownErrorMessage(error)).toBe(arabic("subs.detail.queueLimit", { limit: 12 }));
     setPageTranslator(englishTranslator);
+  });
+
+  it("shows the server's sentence for subscription (SUB_*) codes, in the language the backend worded it", () => {
+    // The backend words every SUB_* code per x-storefront-language; the shop shows it as given.
+    const disabled = new ApiClientError(404, {
+      code: "SUB_FEATURE_DISABLED",
+      message: "الاشتراكات غير متاحة في هذا السوق.",
+    });
+    expect(getUserFacingErrorMessage(disabled, "fallback", arabic)).toBe("الاشتراكات غير متاحة في هذا السوق.");
+    const locked = new ApiClientError(
+      409,
+      { code: "SUB_CYCLE_LOCKED", message: "This month is already charged and can’t change." },
+      "req-1",
+      { cycleNumber: 2 },
+    );
+    expect(getUserFacingErrorMessage(locked, "fallback")).toBe("This month is already charged and can’t change.");
+  });
+
+  it("never shows developer text for a subscription failure without the API envelope", () => {
+    // A proxy page or a stack trace is not the shopper sentence: the caller's words, else generic.
+    expect(
+      getUserFacingErrorMessage(new ApiClientError(500, "Error: SUB_X at SubscriptionService.charge (svc.ts:12)"), "We couldn’t save your queue."),
+    ).toBe("We couldn’t save your queue.");
+    expect(getUserFacingErrorMessage(new ApiClientError(409, { code: "SUB_CYCLE_LOCKED" }), undefined, arabic)).toBe(
+      ar["error.generic"],
+    );
   });
 });

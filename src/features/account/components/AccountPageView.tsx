@@ -43,6 +43,7 @@ import { accountContainer } from "../constants/accountLayout";
 import { useEmployeeBenefitsAccount } from "@/features/employeeBenefits/hooks/useEmployeeBenefitsAccount";
 import { accountQuickLinks, accountSupportLinks } from "../data/accountDashboardContent";
 import { brandLinkEnabled } from "@/lib/brand/features";
+import { useSubscriptionAccountLinkVisible } from "@/features/subscriptions/hooks/useSubscriptionContext";
 import { useShopLocale } from "@/lib/i18n/ShopLocaleProvider";
 import { useMarketTimeZone } from "@/lib/storefront/MarketTimeZoneProvider";
 import { countryLabel, regionLabel } from "../utils/addressDisplay";
@@ -137,10 +138,13 @@ function RecentOrderPanel({ recentQuery }: { recentQuery: Dashboard["recentQuery
 function ShortcutsPanel() {
   const t = useShopCopy();
   const { isEmployee } = useEmployeeBenefitsAccount();
+  // Shown while the market sells subscriptions, and to anyone who already has one.
+  const subscriptionsLinked = useSubscriptionAccountLinkVisible();
   const links = accountQuickLinks.filter(
     (item) =>
       brandLinkEnabled(item.href) &&
-      (item.href !== "/account/employee-benefits" || isEmployee),
+      (item.href !== "/account/employee-benefits" || isEmployee) &&
+      (item.href !== "/account/subscription" || subscriptionsLinked),
   );
   return (
     <section className={accountPanel} aria-labelledby="account-shortcuts">

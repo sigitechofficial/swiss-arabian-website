@@ -4,12 +4,13 @@ import type { ReactNode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { useAuthStore } from "@/stores/useAuthStore";
-import { useUiStore } from "@/stores/useUiStore";
+import { confirmTestMarket, resetTestMarket, testSubscriptionSettings } from "../testing/subscriptionMarket";
 import { SubscriptionsPageView } from "./SubscriptionsPageView";
 
 const listSubscriptionPlans = vi.hoisted(() => vi.fn());
 const listPlanProducts = vi.hoisted(() => vi.fn());
 const getMySubscription = vi.hoisted(() => vi.fn());
+const getSubscriptionSettings = vi.hoisted(() => vi.fn());
 const routerPush = vi.hoisted(() => vi.fn());
 
 vi.mock("next/navigation", () => ({
@@ -25,10 +26,7 @@ vi.mock("../api/subscription.api", () => ({
   listSubscriptionPlans: (...args: unknown[]) => listSubscriptionPlans(...args),
   listPlanProducts: (...args: unknown[]) => listPlanProducts(...args),
   getMySubscription: (...args: unknown[]) => getMySubscription(...args),
-}));
-
-vi.mock("./SubscriptionCardSetup", () => ({
-  SubscriptionCardSetup: () => <div>Card payment</div>,
+  getSubscriptionSettings: (...args: unknown[]) => getSubscriptionSettings(...args),
 }));
 
 function renderPage(lockedPlanCode?: string) {
@@ -47,6 +45,8 @@ describe("subscription landing", () => {
     listPlanProducts.mockResolvedValue([]);
     listSubscriptionPlans.mockReset();
     getMySubscription.mockReset();
+    getSubscriptionSettings.mockReset();
+    getSubscriptionSettings.mockResolvedValue(testSubscriptionSettings());
   });
 
   afterEach(() => {
@@ -54,11 +54,11 @@ describe("subscription landing", () => {
     sessionStorage.clear();
     useAuthStore.getState().reset();
     useAuthStore.getState().setBootstrapped(false);
-    useUiStore.getState().selectMarket(null, null);
+    resetTestMarket();
   });
 
   it("renders every published plan fee from the API", async () => {
-    useUiStore.getState().selectMarket("UAE", { zoneCode: "UAE", currencyCode: "AED" });
+    confirmTestMarket();
     listSubscriptionPlans.mockResolvedValue([
       {
         planCode: "A",
@@ -118,7 +118,7 @@ describe("subscription landing", () => {
   });
 
   it("loads Men and Women pools and removes a pick the new audience does not include", async () => {
-    useUiStore.getState().selectMarket("UAE", { zoneCode: "UAE", currencyCode: "AED" });
+    confirmTestMarket();
     listSubscriptionPlans.mockResolvedValue([
       {
         planCode: "A",
@@ -155,7 +155,7 @@ describe("subscription landing", () => {
   });
 
   it("restores a saved audience on the landing page", async () => {
-    useUiStore.getState().selectMarket("UAE", { zoneCode: "UAE", currencyCode: "AED" });
+    confirmTestMarket();
     sessionStorage.setItem(
       "sa-sub-draft:A",
       JSON.stringify({ mode: "SURPRISE", selected: [], audience: "WOMEN" }),
@@ -181,7 +181,7 @@ describe("subscription landing", () => {
   });
 
   it("opens one plan on the new design and does not offer another plan", async () => {
-    useUiStore.getState().selectMarket("UAE", { zoneCode: "UAE", currencyCode: "AED", brandCode: "SWISS_ARABIAN" });
+    confirmTestMarket();
     listSubscriptionPlans.mockResolvedValue([
       {
         planCode: "A",
@@ -219,7 +219,7 @@ describe("subscription landing", () => {
       bootstrapped: true,
       user: { id: "c", email: "a@b.c" },
     });
-    useUiStore.getState().selectMarket("UAE", { zoneCode: "UAE", currencyCode: "AED" });
+    confirmTestMarket();
     sessionStorage.setItem(
       "sa-sub-draft:A",
       JSON.stringify({ mode: "SURPRISE", selected: [], audience: "WOMEN" }),
@@ -252,7 +252,7 @@ describe("subscription landing", () => {
       bootstrapped: true,
       user: { id: "c", email: "a@b.c" },
     });
-    useUiStore.getState().selectMarket("UAE", { zoneCode: "UAE", currencyCode: "AED" });
+    confirmTestMarket();
     sessionStorage.setItem("sa-sub-agreement:A", "old-agreement");
     getMySubscription.mockResolvedValue({ id: "old-agreement", status: "CANCELLED", planCode: "A" });
     listSubscriptionPlans.mockResolvedValue([
@@ -281,9 +281,45 @@ describe("subscription landing", () => {
   });
 
   it("shows an empty state when the market has no plans", async () => {
-    useUiStore.getState().selectMarket("UAE", { zoneCode: "UAE" });
+    confirmTestMarket();
     listSubscriptionPlans.mockResolvedValue([]);
     renderPage();
     expect(await screen.findByText(/No subscription plans are published/)).toBeInTheDocument();
+  });
+
+  it("shows the not-offered state and loads no plans when the market switched sign-ups off", async () => {
+    confirmTestMarket();
+    getSubscriptionSettings.mockResolvedValue(testSubscriptionSettings({ enabled: false, programName: null }));
+    renderPage();
+    expect(await screen.findByText("Subscription isn’t available in this market")).toBeInTheDocument();
+    expect(listSubscriptionPlans).not.toHaveBeenCalled();
+  });
+
+  it("names the programme from the settings and keeps the queue at the market's limit", async () => {
+    confirmTestMarket();
+    getSubscriptionSettings.mockResolvedValue(testSubscriptionSettings({ programName: "نادي العطور", queueLimit: 6 }));
+    listSubscriptionPlans.mockResolvedValue([
+      {
+        planCode: "A",
+        name: "One",
+        description: null,
+        amount: "65.00",
+        currencyCode: "AED",
+        intervalUnit: "MONTH",
+        intervalCount: 1,
+        versionNumber: 1,
+        publishedAt: "2026-10-19T00:00:00.000Z",
+      },
+    ]);
+    renderPage();
+    expect(await screen.findByText("نادي العطور · Monthly subscription")).toBeInTheDocument();
+    expect(screen.getByText("Build a queue of up to 6 fragrances, one for each month. Or leave it to our perfumers to surprise you.")).toBeInTheDocument();
+  });
+
+  it("waits for the address's market before asking for settings or plans", async () => {
+    renderPage();
+    expect(await screen.findByRole("status")).toBeInTheDocument();
+    expect(getSubscriptionSettings).not.toHaveBeenCalled();
+    expect(listSubscriptionPlans).not.toHaveBeenCalled();
   });
 });

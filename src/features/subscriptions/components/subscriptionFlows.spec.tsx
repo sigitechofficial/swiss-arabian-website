@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -8,21 +8,26 @@ import { useAuthStore } from "@/stores/useAuthStore";
 import { useUiStore } from "@/stores/useUiStore";
 import { AccountSubscriptionDetailPageView } from "./AccountSubscriptionDetailPageView";
 import { AccountSubscriptionsPageView } from "./AccountSubscriptionsPageView";
-import { PlanSelectionPageView } from "./PlanSelectionPageView";
+import {
+  confirmTestMarket,
+  noActions,
+  resetTestMarket,
+  testSubscriptionSettings,
+} from "../testing/subscriptionMarket";
 
 const listMySubscriptions = vi.hoisted(() => vi.fn());
-const getSubscriptionPlan = vi.hoisted(() => vi.fn());
 const listPlanProducts = vi.hoisted(() => vi.fn());
 const getMySubscription = vi.hoisted(() => vi.fn());
+const getSubscriptionQueue = vi.hoisted(() => vi.fn());
 const replaceSubscriptionQueue = vi.hoisted(() => vi.fn());
 const changeSelectionMode = vi.hoisted(() => vi.fn());
 const cancelSubscription = vi.hoisted(() => vi.fn());
-const registerSubscription = vi.hoisted(() => vi.fn());
 const getSubscriptionConsent = vi.hoisted(() => vi.fn());
+const getSubscriptionSettings = vi.hoisted(() => vi.fn());
 const listCustomerAddresses = vi.hoisted(() => vi.fn());
 
 vi.mock("next/navigation", () => ({
-  usePathname: () => "/subscriptions/MONTHLY_65",
+  usePathname: () => "/account/subscription/sub-1",
   useRouter: () => ({ push: vi.fn(), replace: vi.fn() }),
 }));
 
@@ -36,14 +41,14 @@ vi.mock("next/link", () => ({
 
 vi.mock("../api/subscription.api", () => ({
   listMySubscriptions: (...args: unknown[]) => listMySubscriptions(...args),
-  getSubscriptionPlan: (...args: unknown[]) => getSubscriptionPlan(...args),
   listPlanProducts: (...args: unknown[]) => listPlanProducts(...args),
   getMySubscription: (...args: unknown[]) => getMySubscription(...args),
+  getSubscriptionQueue: (...args: unknown[]) => getSubscriptionQueue(...args),
   replaceSubscriptionQueue: (...args: unknown[]) => replaceSubscriptionQueue(...args),
   changeSelectionMode: (...args: unknown[]) => changeSelectionMode(...args),
   cancelSubscription: (...args: unknown[]) => cancelSubscription(...args),
-  registerSubscription: (...args: unknown[]) => registerSubscription(...args),
   getSubscriptionConsent: (...args: unknown[]) => getSubscriptionConsent(...args),
+  getSubscriptionSettings: (...args: unknown[]) => getSubscriptionSettings(...args),
 }));
 
 vi.mock("@/features/account/api/customerAccount.service", () => ({
@@ -52,82 +57,61 @@ vi.mock("@/features/account/api/customerAccount.service", () => ({
 
 function renderWith(node: ReactNode) {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
-  return {
-    client,
-    ...render(<QueryClientProvider client={client}>{node}</QueryClientProvider>),
-  };
+  return render(<QueryClientProvider client={client}>{node}</QueryClientProvider>);
 }
 
-const publishedPlan = {
+const shared = {
+  planId: "plan",
   planCode: "MONTHLY_65",
-  name: "Monthly",
-  description: null,
+  planVersionId: "ver",
+  versionNumber: 1,
   amount: "65.00",
   currencyCode: "AED",
   intervalUnit: "MONTH",
   intervalCount: 1,
-  versionNumber: 1,
-  publishedAt: "2026-10-19T00:00:00.000Z",
+  billingEnabled: false,
+  nextBillingAt: null,
+  registeredAt: "2026-10-19T00:00:00.000Z",
+  planStatus: "PUBLISHED",
 };
 
-const unavailableConsent = {
-  available: false,
-  version: null,
-  text: null,
-  publishedAt: null,
-};
-
-function signIn() {
-  useAuthStore.setState({
-    isAuthenticated: true,
-    bootstrapped: true,
-    user: { id: "c", email: "a@b.c" },
-  });
+function agreement(overrides: Record<string, unknown> = {}) {
+  return {
+    ...shared,
+    id: "sub-1",
+    selectionMode: "QUEUE",
+    status: "ACTIVE",
+    audience: "MEN",
+    billable: true,
+    queue: [
+      { variantId: "a", sku: "A", position: 1, quantity: 1 },
+      { variantId: "b", sku: "B", position: 2, quantity: 1 },
+      { variantId: "c", sku: "C", position: 3, quantity: 1 },
+    ],
+    consent: null,
+    provisionalPreview: null,
+    actions: noActions(),
+    ...overrides,
+  };
 }
 
-function renderPlan() {
-  getSubscriptionPlan.mockResolvedValue(publishedPlan);
-  listPlanProducts.mockResolvedValue([]);
-  return renderWith(<PlanSelectionPageView planCode="MONTHLY_65" />);
-}
-
-async function chooseAudience(label: "Men" | "Women") {
-  const callsBefore = listPlanProducts.mock.calls.length;
-  fireEvent.click(await screen.findByRole("button", { name: label }));
-  await waitFor(() => expect(listPlanProducts.mock.calls.length).toBeGreaterThan(callsBefore));
-  await waitFor(() => expect(screen.queryByText("Loading this plan…")).not.toBeInTheDocument());
-}
-
-describe("account subscriptions and registration gate", () => {
+describe("account subscriptions", () => {
   beforeEach(() => {
-    getSubscriptionConsent.mockResolvedValue(unavailableConsent);
+    getSubscriptionConsent.mockResolvedValue({ available: false, version: null, text: null, publishedAt: null });
+    getSubscriptionSettings.mockResolvedValue(testSubscriptionSettings());
     listCustomerAddresses.mockResolvedValue([]);
-    registerSubscription.mockReset();
+    confirmTestMarket();
   });
 
   afterEach(() => {
     cleanup();
+    vi.clearAllMocks();
     sessionStorage.clear();
     useAuthStore.getState().reset();
-    useUiStore.getState().selectMarket(null, null);
+    resetTestMarket();
   });
 
   it("lists two agreements on the same plan as separate cards", async () => {
-    useUiStore.getState().selectMarket("UAE", { zoneCode: "UAE", currencyCode: "AED" });
-    const shared = {
-      planId: "plan",
-      planCode: "MONTHLY_65",
-      planVersionId: "ver",
-      versionNumber: 1,
-      amount: "65.00",
-      currencyCode: "AED",
-      intervalUnit: "MONTH",
-      intervalCount: 1,
-      billingEnabled: false,
-      nextBillingAt: null,
-      registeredAt: "2026-10-19T00:00:00.000Z",
-      planStatus: "PUBLISHED",
-    };
     listMySubscriptions.mockResolvedValue([
       { ...shared, id: "one", selectionMode: "QUEUE", status: "PENDING_ACTIVATION" },
       { ...shared, id: "two", selectionMode: "SURPRISE", status: "CANCELLED" },
@@ -136,372 +120,170 @@ describe("account subscriptions and registration gate", () => {
     expect(await screen.findByText("Pending activation")).toBeInTheDocument();
     expect(screen.getByText("Cancelled")).toBeInTheDocument();
     expect(screen.getAllByText("MONTHLY_65")).toHaveLength(2);
-    expect(screen.queryByText(/payment successful/i)).not.toBeInTheDocument();
-    expect(screen.queryByText(/next charge/i)).not.toBeInTheDocument();
+    expect(listMySubscriptions).toHaveBeenCalledWith("UAE");
+    expect(screen.getByRole("link", { name: "New subscription" })).toBeInTheDocument();
   });
 
-  it("sends an unauthenticated customer to login", async () => {
-    useUiStore.getState().selectMarket("UAE", { zoneCode: "UAE" });
-    useAuthStore.setState({ isAuthenticated: false, bootstrapped: true, user: null });
-    getSubscriptionPlan.mockResolvedValue(publishedPlan);
-    listPlanProducts.mockResolvedValue([
-      { variantId: "v-high", productId: "p", sku: "HIGH", name: "Costly rose" },
-    ]);
-    renderWith(<PlanSelectionPageView planCode="MONTHLY_65" />);
-    fireEvent.click(await screen.findByRole("button", { name: "Men" }));
-    expect(await screen.findByText("Costly rose")).toBeInTheDocument();
-    expect(listPlanProducts).toHaveBeenCalledWith("MONTHLY_65", "UAE", "MEN");
-    const link = screen.getByRole("link", { name: "Sign in to register" });
-    expect(link).toHaveAttribute("href", "/login?returnTo=%2Fsubscriptions%2FMONTHLY_65");
-    expect(screen.queryByText(/1449/)).not.toBeInTheDocument();
+  it("keeps an existing subscriber's list but offers no new sign-up when the market switched sign-ups off", async () => {
+    getSubscriptionSettings.mockResolvedValue(testSubscriptionSettings({ enabled: false }));
+    listMySubscriptions.mockResolvedValue([{ ...shared, id: "one", selectionMode: "QUEUE", status: "ACTIVE" }]);
+    renderWith(<AccountSubscriptionsPageView />);
+    expect(await screen.findByText("MONTHLY_65")).toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: "New subscription" })).not.toBeInTheDocument();
   });
 
-  it("blocks registration when no active consent is published", async () => {
-    useUiStore.getState().selectMarket("UAE", { zoneCode: "UAE", brandCode: "SWISS_ARABIAN" });
-    signIn();
-    renderPlan();
-    expect(await screen.findByText(/approved agreement is published/)).toBeInTheDocument();
-    expect(screen.queryByRole("checkbox")).not.toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Save registration" })).toBeDisabled();
-    expect(registerSubscription).not.toHaveBeenCalled();
+  it("waits for the address's market and never calls with a market saved on an earlier visit", async () => {
+    useUiStore.getState().selectMarket("KWT", { zoneCode: "KWT", countryCode: "KW", currencyCode: "KWD" });
+    listMySubscriptions.mockResolvedValue([]);
+    renderWith(<AccountSubscriptionsPageView />);
+    await waitFor(() => expect(screen.getByRole("status")).toBeInTheDocument());
+    expect(listMySubscriptions).not.toHaveBeenCalled();
+    expect(getSubscriptionSettings).not.toHaveBeenCalled();
   });
 
-  it("shows the exact published wording and submits that version", async () => {
-    useUiStore.getState().selectMarket("UAE", { zoneCode: "UAE", brandCode: "SWISS_ARABIAN" });
-    signIn();
-    listCustomerAddresses.mockResolvedValue([
-      { id: "addr-1", address1: "1 Rose Street", city: "Dubai", country: "AE" },
-    ]);
-    getSubscriptionConsent.mockResolvedValue({
-      available: true,
-      version: "market-live-1",
-      text: "Exact published wording for Swiss Arabian UAE.",
-      publishedAt: "2026-10-20T09:00:00.000Z",
-    });
-    registerSubscription.mockResolvedValue({
-      id: "sub-new",
-      amount: "65.00",
-      currencyCode: "AED",
-      selectionMode: "SURPRISE",
-      status: "PENDING_ACTIVATION",
-      billingEnabled: false,
-      nextBillingAt: null,
-    });
-    renderPlan();
-    expect(await screen.findByText("Exact published wording for Swiss Arabian UAE.")).toBeInTheDocument();
-    await chooseAudience("Men");
-    fireEvent.click(screen.getByRole("button", { name: "Surprise Me" }));
-    const save = screen.getByRole("button", { name: "Save registration" });
-    expect(save).toBeDisabled();
-    fireEvent.click(screen.getByRole("checkbox"));
-    expect(save).toBeDisabled();
-    fireEvent.change(screen.getByLabelText("Delivery address"), { target: { value: "addr-1" } });
-    expect(save).toBeEnabled();
-    fireEvent.click(save);
-    await waitFor(() => expect(registerSubscription).toHaveBeenCalledTimes(1));
-    expect(registerSubscription).toHaveBeenCalledWith(
-      expect.objectContaining({
-        zoneCode: "UAE",
-        planCode: "MONTHLY_65",
-        mode: "SURPRISE",
-        audience: "MEN",
-        customerAddressId: "addr-1",
-        consentTextVersion: "market-live-1",
-      }),
-      expect.any(String),
+  it("shows a reload action when the market list offers no market here", async () => {
+    useUiStore.getState().failMarketResolution();
+    renderWith(<AccountSubscriptionDetailPageView id="sub-1" />);
+    expect(await screen.findByText("We couldn’t confirm this site’s market")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Reload page" })).toBeInTheDocument();
+    expect(getMySubscription).not.toHaveBeenCalled();
+  });
+
+  it("answers a market mismatch with its own state and a reload action", async () => {
+    getMySubscription.mockRejectedValue(
+      new ApiClientError(
+        409,
+        { code: "STOREFRONT_MARKET_MISMATCH", message: "Wrong market." },
+        undefined,
+        { requestedZoneCode: "UAE", servedZoneCode: "KSA" },
+      ),
     );
-    expect(registerSubscription.mock.calls[0]?.[0]).not.toHaveProperty("variantIds");
-    expect(registerSubscription.mock.calls[0]?.[0]).not.toHaveProperty("scheduleVersionId");
-    expect(await screen.findByText("Status: Pending activation.")).toBeInTheDocument();
-    expect(screen.getByText("No payment has been collected.")).toBeInTheDocument();
-    expect(screen.getByText("No order has been created.")).toBeInTheDocument();
-    expect(screen.queryByText(/payment successful/i)).not.toBeInTheDocument();
+    renderWith(<AccountSubscriptionDetailPageView id="sub-1" />);
+    expect(await screen.findByText("This page was opened for another market")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Reload page" })).toBeInTheDocument();
+    expect(screen.queryByText("Wrong market.")).not.toBeInTheDocument();
   });
 
-  it("keeps registration closed when the consent request fails", async () => {
-    useUiStore.getState().selectMarket("UAE", { zoneCode: "UAE", brandCode: "SWISS_ARABIAN" });
-    signIn();
-    getSubscriptionConsent.mockRejectedValue(new Error("network"));
-    renderPlan();
-    expect(await screen.findByText(/could not be loaded/)).toBeInTheDocument();
-    expect(screen.queryByRole("checkbox")).not.toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Save registration" })).toBeDisabled();
-    expect(registerSubscription).not.toHaveBeenCalled();
-  });
-
-  it("does not treat draft or inactive wording as approval", async () => {
-    useUiStore.getState().selectMarket("UAE", { zoneCode: "UAE", brandCode: "SWISS_ARABIAN" });
-    signIn();
-    getSubscriptionConsent.mockResolvedValue({
-      available: false,
-      version: "draft-hidden",
-      text: "Draft wording that must not be shown.",
-      publishedAt: null,
-    });
-    renderPlan();
-    expect(await screen.findByText(/approved agreement is published/)).toBeInTheDocument();
-    expect(screen.queryByText("Draft wording that must not be shown.")).not.toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Save registration" })).toBeDisabled();
-    expect(registerSubscription).not.toHaveBeenCalled();
-  });
-
-  it("refreshes a replaced agreement and requires a new acceptance", async () => {
-    useUiStore.getState().selectMarket("UAE", { zoneCode: "UAE", brandCode: "SWISS_ARABIAN" });
-    signIn();
-    listCustomerAddresses.mockResolvedValue([
-      { id: "addr-1", address1: "1 Rose Street", city: "Dubai", country: "AE" },
-    ]);
-    getSubscriptionConsent
-      .mockResolvedValueOnce({
-        available: true,
-        version: "market-live-1",
-        text: "First published wording.",
-        publishedAt: "2026-10-20T09:00:00.000Z",
-      })
-      .mockResolvedValue({
-        available: true,
-        version: "market-live-2",
-        text: "Replacement published wording.",
-        publishedAt: "2026-10-20T10:00:00.000Z",
-      });
-    registerSubscription.mockRejectedValue(
-      new ApiClientError(422, { code: "SUB_CONSENT_STALE", message: "That consent version is no longer active" }),
-    );
-    renderPlan();
-    expect(await screen.findByText("First published wording.")).toBeInTheDocument();
-    await chooseAudience("Women");
-    fireEvent.click(screen.getByRole("button", { name: "Surprise Me" }));
-    fireEvent.change(screen.getByLabelText("Delivery address"), { target: { value: "addr-1" } });
-    fireEvent.click(screen.getByRole("checkbox"));
-    fireEvent.click(screen.getByRole("button", { name: "Save registration" }));
-    expect(await screen.findByText("Replacement published wording.")).toBeInTheDocument();
-    expect(screen.queryByText("First published wording.")).not.toBeInTheDocument();
-    expect(screen.getByRole("checkbox")).not.toBeChecked();
-    expect(screen.getByRole("button", { name: "Save registration" })).toBeDisabled();
-    expect(registerSubscription).toHaveBeenCalledTimes(1);
-    expect(registerSubscription).toHaveBeenCalledWith(
-      expect.objectContaining({ consentTextVersion: "market-live-1", audience: "WOMEN", mode: "SURPRISE" }),
-      expect.any(String),
-    );
-  });
-
-  it("does not reuse acceptance after the market changes", async () => {
-    useUiStore.getState().selectMarket("UAE", {
-      zoneCode: "UAE",
-      brandCode: "SWISS_ARABIAN",
-    });
-    signIn();
-    listCustomerAddresses.mockResolvedValue([
-      { id: "addr-1", address1: "1 Rose Street", city: "Dubai", country: "AE" },
-    ]);
-    getSubscriptionConsent.mockImplementation(async (zone: string) => {
-      const brand = useUiStore.getState().catalogContext?.brandCode;
-      if (brand === "SAPIL") {
-        return {
-          available: true,
-          version: "sapil-live-1",
-          text: "SAPIL published wording.",
-          publishedAt: "2026-10-20T09:00:00.000Z",
-        };
-      }
-      return {
-        available: true,
-        version: zone === "UAE" ? "uae-live-1" : "other-live-1",
-        text: zone === "UAE" ? "Swiss Arabian UAE wording." : "Other market wording.",
-        publishedAt: "2026-10-20T09:00:00.000Z",
-      };
-    });
-    const view = renderPlan();
-    expect(await screen.findByText("Swiss Arabian UAE wording.")).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("checkbox"));
-    expect(screen.getByRole("checkbox")).toBeChecked();
-    await act(async () => {
-      useUiStore.getState().selectMarket("UAE", { zoneCode: "UAE", brandCode: "SAPIL" });
-    });
-    view.rerender(
-      <QueryClientProvider client={view.client}>
-        <PlanSelectionPageView planCode="MONTHLY_65" />
-      </QueryClientProvider>,
-    );
-    expect(await screen.findByText("SAPIL published wording.")).toBeInTheDocument();
-    expect(screen.queryByText("Swiss Arabian UAE wording.")).not.toBeInTheDocument();
-    expect(screen.getByRole("checkbox")).not.toBeChecked();
-    expect(registerSubscription).not.toHaveBeenCalled();
-  });
-
-  it("reuses the idempotency key when the same registration is retried", async () => {
-    useUiStore.getState().selectMarket("UAE", { zoneCode: "UAE", brandCode: "SWISS_ARABIAN" });
-    signIn();
-    listCustomerAddresses.mockResolvedValue([
-      { id: "addr-1", address1: "1 Rose Street", city: "Dubai", country: "AE" },
-    ]);
-    getSubscriptionConsent.mockResolvedValue({
-      available: true,
-      version: "market-live-1",
-      text: "Exact published wording.",
-      publishedAt: "2026-10-20T09:00:00.000Z",
-    });
-    registerSubscription
-      .mockRejectedValueOnce(new Error("network"))
-      .mockResolvedValueOnce({
-        id: "sub-new",
-        amount: "65.00",
-        currencyCode: "AED",
-        selectionMode: "SURPRISE",
-        status: "PENDING_ACTIVATION",
-        billingEnabled: false,
-        nextBillingAt: null,
-      });
-    renderPlan();
-    expect(await screen.findByText("Exact published wording.")).toBeInTheDocument();
-    await chooseAudience("Men");
-    fireEvent.click(screen.getByRole("button", { name: "Surprise Me" }));
-    fireEvent.change(screen.getByLabelText("Delivery address"), { target: { value: "addr-1" } });
-    fireEvent.click(screen.getByRole("checkbox"));
-    fireEvent.click(screen.getByRole("button", { name: "Save registration" }));
-    // A failed request reads as the shop's sentence, never the raw error text.
-    expect(
-      await screen.findByText("We couldn’t reach the shop. Check your connection and try again."),
-    ).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: "Save registration" }));
-    await waitFor(() => expect(registerSubscription).toHaveBeenCalledTimes(2));
-    const firstKey = registerSubscription.mock.calls[0]?.[1];
-    const secondKey = registerSubscription.mock.calls[1]?.[1];
-    expect(firstKey).toBe(secondKey);
-    expect(await screen.findByText("Status: Pending activation.")).toBeInTheDocument();
-  });
-
-  it("saves a reordered queue and asks before cancelling", async () => {
-    useUiStore.getState().selectMarket("UAE", { zoneCode: "UAE" });
-    getMySubscription.mockResolvedValue({
-      id: "sub-1",
-      planId: "plan",
-      planCode: "MONTHLY_65",
-      planVersionId: "ver",
-      versionNumber: 1,
-      amount: "65.00",
-      currencyCode: "AED",
-      intervalUnit: "MONTH",
-      intervalCount: 1,
+  it("edits the queue of an active subscription from canEditQueue and keeps locked months in place", async () => {
+    getMySubscription.mockResolvedValue(agreement({ actions: { ...noActions(), canEditQueue: true, canChangeMode: true } }));
+    getSubscriptionQueue.mockResolvedValue({
       selectionMode: "QUEUE",
-      status: "PENDING_ACTIVATION",
-      billingEnabled: false,
-      nextBillingAt: null,
-      registeredAt: "2026-10-19T00:00:00.000Z",
-      planStatus: "PUBLISHED",
-      audience: "MEN",
-      billable: false,
-      queue: [
-        { variantId: "b", sku: "B", position: 1, quantity: 1 },
-        { variantId: "a", sku: "A", position: 2, quantity: 1 },
+      provisional: false,
+      allocated: true,
+      lockedThroughCycle: 1,
+      items: [
+        { variantId: "a", sku: "A", position: 1, quantity: 1 },
+        { variantId: "b", sku: "B", position: 2, quantity: 1 },
+        { variantId: "c", sku: "C", position: 3, quantity: 1 },
       ],
-      consent: null,
-      provisionalPreview: null,
     });
     listPlanProducts.mockResolvedValue([
       { variantId: "a", productId: "p", sku: "A", name: "Alpha" },
       { variantId: "b", productId: "p", sku: "B", name: "Beta" },
+      { variantId: "c", productId: "p", sku: "C", name: "Gamma" },
     ]);
-    replaceSubscriptionQueue.mockResolvedValue({ selectionMode: "QUEUE", provisional: true, allocated: false, items: [] });
+    replaceSubscriptionQueue.mockResolvedValue({ selectionMode: "QUEUE", provisional: false, allocated: true, items: [], lockedThroughCycle: 1 });
     changeSelectionMode.mockResolvedValue({});
-    cancelSubscription.mockResolvedValue({});
     renderWith(<AccountSubscriptionDetailPageView id="sub-1" />);
-    expect(await screen.findByText("Pending activation")).toBeInTheDocument();
-    fireEvent.click(screen.getAllByRole("button", { name: "Up" })[1]!);
+    expect(await screen.findByText("Months 1 to 1 are charged, paid or skipped and stay as they are.")).toBeInTheDocument();
+    expect(screen.getByText("Locked")).toBeInTheDocument();
+    // Month 1 has no controls; month 2 cannot move up into it.
+    const ups = screen.getAllByRole("button", { name: "Up" });
+    expect(ups).toHaveLength(2);
+    expect(ups[0]).toBeDisabled();
+    fireEvent.click(ups[1]!);
     fireEvent.click(screen.getByRole("button", { name: "Save queue" }));
-    await waitFor(() => expect(replaceSubscriptionQueue).toHaveBeenCalledWith("sub-1", "UAE", ["a", "b"]));
+    await waitFor(() => expect(replaceSubscriptionQueue).toHaveBeenCalledWith("sub-1", "UAE", ["a", "c", "b"]));
     fireEvent.click(screen.getByRole("button", { name: "Switch to Surprise Me" }));
     await waitFor(() => expect(changeSelectionMode).toHaveBeenCalledWith("sub-1", "UAE", "SURPRISE"));
-    fireEvent.click(screen.getByRole("button", { name: "Cancel agreement" }));
-    fireEvent.click(screen.getByRole("button", { name: "Confirm cancellation" }));
-    await waitFor(() => expect(cancelSubscription).toHaveBeenCalledWith("sub-1", "UAE"));
-    expect(screen.queryByText(/next charge/i)).not.toBeInTheDocument();
   });
 
-  it("restores the audience saved before login", async () => {
-    useUiStore.getState().selectMarket("UAE", { zoneCode: "UAE" });
-    sessionStorage.setItem(
-      "sa-sub-draft:MONTHLY_65",
-      JSON.stringify({ mode: "QUEUE", selected: ["v-high"], audience: "WOMEN" }),
-    );
-    getSubscriptionPlan.mockResolvedValue(publishedPlan);
-    listPlanProducts.mockResolvedValue([
-      { variantId: "v-high", productId: "p", sku: "HIGH", name: "Costly rose" },
-    ]);
-    renderWith(<PlanSelectionPageView planCode="MONTHLY_65" />);
-    expect(await screen.findByRole("button", { name: "Women" })).toHaveAttribute("aria-pressed", "true");
-    await waitFor(() => expect(listPlanProducts).toHaveBeenCalledWith("MONTHLY_65", "UAE", "WOMEN"));
-    expect(screen.getAllByText("Costly rose").length).toBeGreaterThan(0);
-  });
-
-  it("blocks surprise registration when no schedule is published", async () => {
-    useUiStore.getState().selectMarket("UAE", { zoneCode: "UAE", brandCode: "SWISS_ARABIAN" });
-    signIn();
-    listCustomerAddresses.mockResolvedValue([
-      { id: "addr-1", address1: "1 Rose Street", city: "Dubai", country: "AE" },
-    ]);
-    getSubscriptionConsent.mockResolvedValue({
-      available: true,
-      version: "market-live-1",
-      text: "Exact published wording.",
-      publishedAt: "2026-10-20T09:00:00.000Z",
+  it("explains SUB_CYCLE_LOCKED and reloads the queue", async () => {
+    getMySubscription.mockResolvedValue(agreement({ actions: { ...noActions(), canEditQueue: true } }));
+    getSubscriptionQueue.mockResolvedValue({
+      selectionMode: "QUEUE",
+      provisional: false,
+      allocated: true,
+      lockedThroughCycle: 0,
+      items: [
+        { variantId: "a", sku: "A", position: 1, quantity: 1 },
+        { variantId: "b", sku: "B", position: 2, quantity: 1 },
+      ],
     });
-    registerSubscription.mockRejectedValue(
-      new ApiClientError(422, {
-        code: "SUB_SCHEDULE_UNAVAILABLE",
-        message: "No published Surprise schedule is available for this audience.",
+    listPlanProducts.mockResolvedValue([]);
+    replaceSubscriptionQueue.mockRejectedValue(
+      new ApiClientError(409, { code: "SUB_CYCLE_LOCKED", message: "Locked." }, undefined, { cycleNumber: 2 }),
+    );
+    renderWith(<AccountSubscriptionDetailPageView id="sub-1" />);
+    fireEvent.click((await screen.findAllByRole("button", { name: "Down" }))[0]!);
+    fireEvent.click(screen.getByRole("button", { name: "Save queue" }));
+    expect(
+      await screen.findByText("Month 2 is already being charged or paid, so it can’t change. Your queue has been refreshed."),
+    ).toBeInTheDocument();
+    await waitFor(() => expect(getSubscriptionQueue.mock.calls.length).toBeGreaterThan(1));
+  });
+
+  it("hides the queue and mode editors without their flags", async () => {
+    getMySubscription.mockResolvedValue(agreement());
+    renderWith(<AccountSubscriptionDetailPageView id="sub-1" />);
+    expect(await screen.findByText("Active")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Save queue" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /Switch to/ })).not.toBeInTheDocument();
+    expect(getSubscriptionQueue).not.toHaveBeenCalled();
+  });
+
+  it("links a pending agreement to its checkout instead of a card form", async () => {
+    getMySubscription.mockResolvedValue(
+      agreement({ status: "PENDING_ACTIVATION", actions: { ...noActions(), canContinueCheckout: true, canCancel: true } }),
+    );
+    renderWith(<AccountSubscriptionDetailPageView id="sub-1" />);
+    const link = await screen.findByRole("link", { name: "Continue checkout" });
+    expect(link).toHaveAttribute("href", "/subscriptions/MONTHLY_65/checkout?agreement=sub-1");
+    expect(screen.queryByRole("button", { name: "Save card" })).not.toBeInTheDocument();
+  });
+
+  it("words events, never showing the raw type, and shows the actor's reason as text", async () => {
+    getMySubscription.mockResolvedValue(
+      agreement({
+        events: [
+          { id: "e1", eventType: "RENEWAL_HELD", fromStatus: null, toStatus: null, reason: "Card expired", createdAt: "2026-11-01T10:00:00.000Z" },
+          { id: "e2", eventType: "SOMETHING_NEW", fromStatus: null, toStatus: null, reason: null, createdAt: "2026-11-02T10:00:00.000Z" },
+        ],
+        renewal: { state: "HELD", heldReason: "CARD_UNUSABLE", nextAttemptAt: null },
       }),
     );
-    renderPlan();
-    expect(await screen.findByText("Exact published wording.")).toBeInTheDocument();
-    await chooseAudience("Women");
-    fireEvent.click(screen.getByRole("button", { name: "Surprise Me" }));
-    fireEvent.change(screen.getByLabelText("Delivery address"), { target: { value: "addr-1" } });
-    fireEvent.click(screen.getByRole("checkbox"));
-    fireEvent.click(screen.getByRole("button", { name: "Save registration" }));
-    expect(await screen.findByText(/No published Surprise schedule is available/)).toBeInTheDocument();
-    expect(registerSubscription.mock.calls[0]?.[0]).toEqual(
-      expect.objectContaining({ mode: "SURPRISE", audience: "WOMEN" }),
-    );
-    expect(registerSubscription.mock.calls[0]?.[0]).not.toHaveProperty("variantIds");
-    expect(listPlanProducts).not.toHaveBeenCalledWith("MONTHLY_65", "UAE", undefined);
+    renderWith(<AccountSubscriptionDetailPageView id="sub-1" />);
+    expect(await screen.findByText("Renewal on hold")).toBeInTheDocument();
+    expect(screen.getByText("Card expired")).toBeInTheDocument();
+    expect(screen.getByText("Subscription updated")).toBeInTheDocument();
+    expect(
+      screen.getByText("Your renewal is on hold: the saved card can’t be used. Please change your payment card."),
+    ).toBeInTheDocument();
+    expect(screen.queryByText(/RENEWAL_HELD|SOMETHING_NEW|CARD_UNUSABLE/)).not.toBeInTheDocument();
   });
 
   it("renders a legacy agreement without an audience or pinned schedule", async () => {
-    useUiStore.getState().selectMarket("UAE", { zoneCode: "UAE" });
-    getMySubscription.mockResolvedValue({
-      id: "legacy",
-      planId: "plan",
-      planCode: "MONTHLY_65",
-      planVersionId: "ver",
-      versionNumber: 1,
-      amount: "65.00",
-      currencyCode: "AED",
-      intervalUnit: "MONTH",
-      intervalCount: 1,
-      selectionMode: "SURPRISE",
-      audience: null,
-      status: "PENDING_ACTIVATION",
-      billingEnabled: false,
-      nextBillingAt: null,
-      registeredAt: "2026-10-19T00:00:00.000Z",
-      planStatus: "PUBLISHED",
-      billable: false,
-      queue: [],
-      consent: null,
-      surpriseSchedule: null,
-      provisionalPreview: {
-        provisional: true,
-        allocated: false,
-        source: "PROVISIONAL_POOL",
-        variant: { variantId: "pool", productId: "p", sku: "POOL", name: "Hidden pool rose" },
-      },
-    });
+    getMySubscription.mockResolvedValue(
+      agreement({
+        id: "legacy",
+        selectionMode: "SURPRISE",
+        audience: null,
+        status: "PENDING_ACTIVATION",
+        billable: false,
+        queue: [],
+        surpriseSchedule: null,
+        provisionalPreview: {
+          provisional: true,
+          allocated: false,
+          source: "PROVISIONAL_POOL",
+          variant: { variantId: "pool", productId: "p", sku: "POOL", name: "Hidden pool rose" },
+        },
+      }),
+    );
     renderWith(<AccountSubscriptionDetailPageView id="legacy" />);
     expect(await screen.findByText("No audience is saved on this agreement.")).toBeInTheDocument();
     expect(screen.queryByText("Hidden pool rose")).not.toBeInTheDocument();
     expect(screen.queryByText("POOL")).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Switch to Surprise Me" })).not.toBeInTheDocument();
-    expect(screen.queryByText(/shipment is on the way/i)).not.toBeInTheDocument();
   });
 });

@@ -173,7 +173,16 @@ export const brandConfigSchema = z.object({
     blog: z.boolean(),
     /** `/account/rewards`, `/account/membership` */
     loyalty: z.boolean(),
-    /** `/subscriptions/**`, `/account/subscription/**` */
+    /**
+     * `/subscriptions/**`, `/account/subscription/**`: whether this brand's build
+     * carries a subscription storefront at all (a code-level kill switch, not the
+     * business switch). Whether a market sells subscriptions is the admin's
+     * per-brand/market setting, read at runtime from
+     * `GET /storefront/subscription-settings` (`enabled`, see
+     * `features/subscriptions/hooks/useSubscriptionContext.ts`). Keep it false
+     * for a brand that has no subscription screens of its own, so an admin
+     * switch can never show another brand's subscription UI there.
+     */
     subscriptions: z.boolean(),
     /** `/gift-box` */
     giftBox: z.boolean(),

@@ -36,6 +36,7 @@ describe("subscription api", () => {
       audience: "MEN" as const,
       customerAddressId: "addr",
       consentTextVersion: "from-legal",
+      consentTextHash: "h".repeat(64),
     };
     await registerSubscription(body, "key-1");
     await registerSubscription(body, "key-1");
@@ -74,7 +75,7 @@ describe("subscription api", () => {
       text: "Exact published wording.",
       publishedAt: "2026-10-20T09:00:00.000Z",
     });
-    expect(apiGet).toHaveBeenCalledWith("/storefront/subscription-consent?zoneCode=UAE", {
+    expect(apiGet).toHaveBeenCalledWith("/storefront/subscription-consent?zoneCode=UAE&kind=REGISTRATION", {
       skipAuth: true,
     });
   });

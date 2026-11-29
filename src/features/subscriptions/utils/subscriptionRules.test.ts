@@ -118,7 +118,9 @@ describe("subscription rules", () => {
       variantIds: ["v-cheap"],
       customerAddressId: "addr",
       consentTextVersion: "from-legal",
+      consentTextHash: "h".repeat(64),
       allowedVariantIds: ["v-cheap", "v-high"],
+      queueLimit: 12,
     });
     expect(body).not.toHaveProperty("amount");
     expect(body).not.toHaveProperty("shippingAmount");
@@ -137,23 +139,17 @@ describe("subscription rules", () => {
     expect(searchPlanProducts(products, "above").map((row) => row.sku)).toEqual(["HIGH"]);
   });
 
-  it("replenishment keeps one variant", () => {
-    const allowed = new Set(products.map((row) => row.variantId));
-    const first = selectVariant("REPLENISHMENT", [], "v-high", allowed);
-    expect(selectVariant("REPLENISHMENT", first, "v-cheap", allowed)).toEqual(["v-cheap"]);
-  });
-
   it("queue preserves order and ignores a duplicate", () => {
     const allowed = new Set(["a", "b", "c"]);
-    let selected = selectVariant("QUEUE", [], "b", allowed);
-    selected = selectVariant("QUEUE", selected, "a", allowed);
-    selected = selectVariant("QUEUE", selected, "b", allowed);
+    let selected = selectVariant("QUEUE", [], "b", allowed, 12);
+    selected = selectVariant("QUEUE", selected, "a", allowed, 12);
+    selected = selectVariant("QUEUE", selected, "b", allowed, 12);
     expect(selected).toEqual(["b", "a"]);
     expect(moveVariant(selected, 1, -1)).toEqual(["a", "b"]);
   });
 
   it("rejects a variant that is not approved", () => {
-    expect(() => selectVariant("QUEUE", [], "missing", new Set(["a"]))).toThrow(/not on this plan/);
+    expect(() => selectVariant("QUEUE", [], "missing", new Set(["a"]), 12)).toThrow(/not on this plan/);
   });
 
   it("builds a surprise registration without variant ids", () => {
@@ -165,7 +161,9 @@ describe("subscription rules", () => {
       variantIds: [],
       customerAddressId: "addr",
       consentTextVersion: "from-legal",
+      consentTextHash: "h".repeat(64),
       allowedVariantIds: ["v-high"],
+      queueLimit: 12,
     });
     expect(body.variantIds).toBeUndefined();
     expect("scheduleVersionId" in body).toBe(false);
@@ -180,10 +178,12 @@ describe("subscription rules", () => {
       audience: "MEN" as const,
       customerAddressId: "addr",
       consentTextVersion: "from-legal",
+      consentTextHash: "h".repeat(64),
       allowedVariantIds: ["v-high", "v-cheap"],
+      queueLimit: 12,
     };
     expect(
-      buildRegisterBody({ ...shared, mode: "REPLENISHMENT", variantIds: ["v-high"] }).audience,
+      buildRegisterBody({ ...shared, mode: "QUEUE", variantIds: ["v-high"] }).audience,
     ).toBe("MEN");
     const queue = buildRegisterBody({ ...shared, mode: "QUEUE", variantIds: ["v-cheap", "v-high"] });
     expect(queue.audience).toBe("MEN");
@@ -193,14 +193,15 @@ describe("subscription rules", () => {
     );
   });
 
-  it("keeps the storefront queue at 12", () => {
-    const allowed = new Set(Array.from({ length: 13 }, (_, index) => `v${index}`));
+  it("keeps the queue at the market's limit", () => {
+    const allowed = new Set(Array.from({ length: 21 }, (_, index) => `v${index}`));
     let selected: string[] = [];
-    for (let index = 0; index < 12; index += 1) {
-      selected = selectVariant("QUEUE", selected, `v${index}`, allowed);
+    for (let index = 0; index < 20; index += 1) {
+      selected = selectVariant("QUEUE", selected, `v${index}`, allowed, 20);
     }
-    expect(selected).toHaveLength(12);
-    expect(() => selectVariant("QUEUE", selected, "v12", allowed)).toThrow(/12 fragrances/);
+    expect(selected).toHaveLength(20);
+    expect(() => selectVariant("QUEUE", selected, "v20", allowed, 20)).toThrow(/20 fragrances/);
+    expect(() => selectVariant("QUEUE", selected.slice(0, 6), "v20", allowed, 6)).toThrow(/6 fragrances/);
     expect(() =>
       buildRegisterBody({
         zoneCode: "UAE",
@@ -210,9 +211,11 @@ describe("subscription rules", () => {
         variantIds: [...allowed],
         customerAddressId: "addr",
         consentTextVersion: "from-legal",
+        consentTextHash: "h".repeat(64),
         allowedVariantIds: [...allowed],
+        queueLimit: 20,
       }),
-    ).toThrow(/12 fragrances/);
+    ).toThrow(/20 fragrances/);
   });
 
   it("removes picks that are not eligible for the new audience", () => {
@@ -226,12 +229,14 @@ describe("subscription rules", () => {
     const body = buildRegisterBody({
       zoneCode: "UAE",
       planCode: "MONTHLY_65",
-      mode: "REPLENISHMENT",
+      mode: "QUEUE",
       audience: "MEN",
       variantIds: ["v-high"],
       customerAddressId: "addr",
       consentTextVersion: "from-legal",
+      consentTextHash: "h".repeat(64),
       allowedVariantIds: ["v-high"],
+      queueLimit: 12,
     });
     const fingerprint = registrationFingerprint(body);
     const first = registrationIdempotencyKey(fingerprint, store);
@@ -260,11 +265,16 @@ describe("subscription rules", () => {
       available: true,
       version: "market-live-1",
       text: "Exact published wording.",
+      textHash: "h".repeat(64),
       publishedAt: "2026-10-20T09:00:00.000Z",
     };
+    // Without the hash of the exact wording, a document cannot be accepted.
+    expect(activeRegistrationConsent({ ...published, textHash: null })).toBeNull();
     expect(activeRegistrationConsent(published)).toEqual({
       version: "market-live-1",
       text: "Exact published wording.",
+      textHash: "h".repeat(64),
+      textLanguage: null,
       publishedAt: "2026-10-20T09:00:00.000Z",
     });
     expect(
@@ -289,7 +299,7 @@ describe("subscription rules", () => {
     const allowed = new Set(["a"]);
     let caught: unknown;
     try {
-      selectVariant("QUEUE", [], "missing", allowed);
+      selectVariant("QUEUE", [], "missing", allowed, 12);
     } catch (error) {
       caught = error;
     }
@@ -306,12 +316,13 @@ describe("subscription rules", () => {
       variantIds: [],
       customerAddressId: "addr",
       consentTextVersion: "v1",
+      consentTextHash: "h".repeat(64),
       allowedVariantIds: [],
+      queueLimit: 12,
     };
     for (const [input, key] of [
       [{ ...body, audience: "ANY" as never }, "subs.rule.chooseAudience"],
       [{ ...body, audience: "MEN" as const }, "subs.rule.addOne"],
-      [{ ...body, audience: "MEN" as const, mode: "REPLENISHMENT" as const }, "subs.rule.chooseOne"],
     ] as const) {
       expect(() => buildRegisterBody(input)).toThrow(expect.objectContaining({ messageKey: key }));
     }

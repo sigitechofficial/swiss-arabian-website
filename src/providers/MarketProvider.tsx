@@ -124,6 +124,8 @@ export function MarketProvider({ children }: { children: ReactNode }) {
   }, [router]);
   const catalogContext = useUiStore((s) => s.catalogContext);
   const selectMarket = useUiStore((s) => s.selectMarket);
+  const confirmMarket = useUiStore((s) => s.confirmMarket);
+  const failMarketResolution = useUiStore((s) => s.failMarketResolution);
   const setCartFromApi = useCartStore((s) => s.setCartFromApi);
   const setCartId = useCartStore((s) => s.setCartId);
   const clearPromotions = useCartStore((s) => s.clearPromotions);
@@ -265,6 +267,8 @@ export function MarketProvider({ children }: { children: ReactNode }) {
     }
 
     if (!shoppable.length) {
+      // The brand's list offers no market on this address.
+      failMarketResolution();
       return;
     }
 
@@ -307,17 +311,19 @@ export function MarketProvider({ children }: { children: ReactNode }) {
       if (serverMarket && serverMarket !== pick.zoneCode) redrawForMarket();
     };
     if (
+      current.catalogContext &&
       current.selectedMarketId === pick.zoneCode &&
-      current.catalogContext?.zoneCode === nextCtx.zoneCode &&
-      current.catalogContext?.currencyCode === nextCtx.currencyCode &&
-      current.catalogContext?.salesChannelCode === nextCtx.salesChannelCode &&
-      current.catalogContext?.legalEntityCode === nextCtx.legalEntityCode
+      current.catalogContext.zoneCode === nextCtx.zoneCode &&
+      current.catalogContext.currencyCode === nextCtx.currencyCode &&
+      current.catalogContext.salesChannelCode === nextCtx.salesChannelCode &&
+      current.catalogContext.legalEntityCode === nextCtx.legalEntityCode
     ) {
       if (
-        current.catalogContext?.languageCode !== pathLanguage &&
-        current.catalogContext
+        current.catalogContext.languageCode !== pathLanguage ||
+        current.marketResolution !== "confirmed"
       ) {
-        selectMarket(pick.zoneCode, {
+        // The saved market is the address's market: confirmed from the list.
+        confirmMarket(pick.zoneCode, {
           ...current.catalogContext,
           languageCode: pathLanguage,
         });
@@ -331,7 +337,7 @@ export function MarketProvider({ children }: { children: ReactNode }) {
     const previous = current.selectedMarketId
       ? shoppable.find((market) => market.zoneCode === current.selectedMarketId)
       : undefined;
-    selectMarket(pick.zoneCode, nextCtx);
+    confirmMarket(pick.zoneCode, nextCtx);
     if (current.selectedMarketId && current.selectedMarketId !== pick.zoneCode) {
       refreshMarketScopedData({
         marketName: previous?.name?.trim() || current.selectedMarketId,
@@ -347,7 +353,14 @@ export function MarketProvider({ children }: { children: ReactNode }) {
     refreshMarketScopedData,
     shoppable,
     selectMarket,
+    confirmMarket,
+    failMarketResolution,
   ]);
+
+  // Without the market list the address's market cannot be confirmed.
+  useEffect(() => {
+    if (hydrated && marketsQuery.isError) failMarketResolution();
+  }, [hydrated, marketsQuery.isError, failMarketResolution]);
 
   // The server sets lang and dir on a full load only. Moving between an Arabic page
   // and an English-only one (sign in, checkout) is a client navigation, so follow it here.
@@ -381,12 +394,13 @@ export function MarketProvider({ children }: { children: ReactNode }) {
         window.location.assign(elsewhere);
         return;
       }
-      const next = {
-        ...(market
-          ? contextFromMarket(market, pathLanguage)
-          : { ...fallbackCatalogContext(id), languageCode: pathLanguage }),
-      };
-      selectMarket(id, next);
+      // A market this address serves (from the list) is confirmed; anything
+      // else stays unconfirmed until the list says otherwise.
+      if (market) {
+        confirmMarket(id, contextFromMarket(market, pathLanguage));
+      } else {
+        selectMarket(id, { ...fallbackCatalogContext(id), languageCode: pathLanguage });
+      }
       writeZoneCookie(id);
       // On the shared address the choice is kept on the brand's domain too: the
       // root domain reads it first (a market link may have left another there).
@@ -411,6 +425,7 @@ export function MarketProvider({ children }: { children: ReactNode }) {
       redrawForMarket,
       refreshMarketScopedData,
       selectMarket,
+      confirmMarket,
       shoppable,
     ],
   );

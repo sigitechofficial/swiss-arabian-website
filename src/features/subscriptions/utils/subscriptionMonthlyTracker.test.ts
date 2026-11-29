@@ -80,16 +80,7 @@ describe("subscription monthly tracker", () => {
     expect(months.filter((row) => row.payment === "PAID")).toHaveLength(0);
   });
 
-  it("repeats replenishment, follows the queue, and uses only the pinned surprise months", () => {
-    const replenishment = buildSubscriptionMonths({
-      mode: "REPLENISHMENT",
-      status: "PENDING_ACTIVATION",
-      billingEnabled: false,
-      nextBillingAt: null,
-      queue: [queue[0]!],
-    });
-    expect(replenishment.every((row) => row.fragrance === "First" && row.payment === "UPCOMING")).toBe(true);
-
+  it("follows the queue and uses only the pinned surprise months", () => {
     const surprise = buildSubscriptionMonths({
       mode: "SURPRISE",
       status: "ACTIVE",

@@ -11,7 +11,6 @@ import { localizeHref } from "@/lib/i18n/localePath";
 import type { MessageKey, Translator } from "@/lib/i18n/messages";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import { useAuthStore } from "@/stores/useAuthStore";
-import { useUiStore } from "@/stores/useUiStore";
 
 import { getMySubscription, listPlanProducts, listSubscriptionPlans } from "../api/subscription.api";
 import { subscriptionKeys } from "../api/subscription.keys";
@@ -22,19 +21,19 @@ import {
   subscriptionPriceLines,
 } from "../utils/subscriptionRules";
 import { subscriptionCheckoutPath } from "../utils/subscriptionCheckout";
+import { isSubscriptionFeatureDisabled } from "../utils/subscriptionErrors";
 import { formatMoney } from "@/lib/format/money";
+import {
+  SubscriptionErrorNotice,
+  SubscriptionSignupGate,
+  SubscriptionsNotOffered,
+  type SubscriptionSignupContext,
+} from "./SubscriptionStates";
 
-const QUEUE_LIMIT = 12;
 const SECTION_SCROLL = "scroll-mt-[calc(var(--site-header-h,9.25rem)+1rem)]";
 const STICKY_TOP = "top-[calc(var(--site-header-h,9.25rem)+1rem)]";
 const PANEL_MAX = "max-h-[calc(100vh-var(--site-header-h,9.25rem)-2rem)]";
 const TINTS = ["#8c4435", "#6d3428", "#b98a4b", "#5b5148", "#a75a49", "#2c241d"];
-
-function useZoneCode(): string {
-  const zoneCode = useUiStore((state) => state.catalogContext?.zoneCode);
-  const marketId = useUiStore((state) => state.selectedMarketId);
-  return zoneCode || marketId || "";
-}
 
 function feeText(plan: PublicSubscriptionPlan, t: Translator): string {
   const price = subscriptionPriceLines(plan, t);
@@ -92,12 +91,39 @@ function Check() {
   );
 }
 
+/**
+ * The plans page (and one plan's page with `lockedPlanCode`). Rendered only
+ * while the address's market sells subscriptions (admin setting); its market,
+ * queue limit and programme name come from that market's settings.
+ */
 export function SubscriptionsPageView({ lockedPlanCode }: { lockedPlanCode?: string } = {}) {
+  return (
+    <SubscriptionSignupGate
+      wrap={(node) => (
+        <div className="bg-[var(--cream,#faf6ee)] text-[var(--ink,#241f1b)]">
+          <div className="mx-auto max-w-[900px] px-6 py-24">{node}</div>
+        </div>
+      )}
+    >
+      {(context) => <SubscriptionsPage lockedPlanCode={lockedPlanCode} context={context} />}
+    </SubscriptionSignupGate>
+  );
+}
+
+function SubscriptionsPage({
+  lockedPlanCode,
+  context,
+}: {
+  lockedPlanCode?: string;
+  context: SubscriptionSignupContext;
+}) {
   const t = useShopCopy();
   const router = useRouter();
   const modeIdPrefix = useId();
   const pathname = usePathname() || "/";
-  const zoneCode = useZoneCode();
+  const zoneCode = context.market.zoneCode;
+  const QUEUE_LIMIT = context.settings.queueLimit;
+  const programName = context.programName;
   const authed = useAuthStore((state) => state.isAuthenticated);
   const bootstrapped = useAuthStore((state) => state.bootstrapped);
   const [pickedCode] = useState<string | null>(lockedPlanCode ?? null);
@@ -251,7 +277,7 @@ export function SubscriptionsPageView({ lockedPlanCode }: { lockedPlanCode?: str
       router.push(`/subscriptions/${encodeURIComponent(active.planCode)}`);
       return;
     }
-    const checkoutPath = subscriptionCheckoutPath(active.planCode);
+    const checkoutPath = subscriptionCheckoutPath(active.planCode, agreementId || null);
     if (!authed) {
       router.push(`/login?returnTo=${encodeURIComponent(localizeHref(checkoutPath, pathname))}`);
       return;
@@ -265,7 +291,7 @@ export function SubscriptionsPageView({ lockedPlanCode }: { lockedPlanCode?: str
   }
 
   const genderLabel = gender === "men" ? t("subs.club.forHim") : t("subs.club.forHer");
-  const modeLine = mode === "choose" ? t("subs.club.modeQueue") : t("subs.club.modeSurprise");
+  const modeLine = mode === "choose" ? t("subs.club.modeQueue", { limit: QUEUE_LIMIT }) : t("subs.club.modeSurprise");
   const remaining = QUEUE_LIMIT - shownQueue.length;
   const queueFull = shownQueue.length >= QUEUE_LIMIT;
   const continueLabel = queueFull
@@ -274,12 +300,23 @@ export function SubscriptionsPageView({ lockedPlanCode }: { lockedPlanCode?: str
   const ring = 2 * Math.PI * 30;
   const dash = `${((ring * shownQueue.length) / QUEUE_LIMIT).toFixed(1)} ${ring.toFixed(1)}`;
 
+  if (plans.isError && isSubscriptionFeatureDisabled(plans.error)) {
+    // The market's setting was switched off after the page loaded.
+    return (
+      <div className="bg-[var(--cream,#faf6ee)] text-[var(--ink,#241f1b)]">
+        <div className="mx-auto max-w-[900px] px-6 py-24">
+          <SubscriptionsNotOffered programName={programName} />
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="bg-[var(--cream,#faf6ee)] text-[var(--ink,#241f1b)]">
       <LandingHero
-        eyebrow={t("subs.club.eyebrow")}
+        eyebrow={t("subs.club.eyebrow", { program: programName })}
         title={t("subs.club.title")}
-        lead={t("subs.club.lead")}
+        lead={t("subs.club.lead", { limit: QUEUE_LIMIT })}
         desktopImage="/assets/storefront/banner-shaghaf-powder.jpg"
         primaryCta={{ href: "#plans", label: active ? t("subs.club.startFor", { price }) : t("subs.club.seePlans") }}
         secondaryCta={{ href: "#how", label: t("subs.club.howItWorks") }}
@@ -314,7 +351,7 @@ export function SubscriptionsPageView({ lockedPlanCode }: { lockedPlanCode?: str
         </div>
         <ol className="m-0 grid list-none gap-10 p-0 md:grid-cols-3">
           {[
-            ["01", t("subs.club.step1Title"), t("subs.club.step1Body")],
+            ["01", t("subs.club.step1Title"), t("subs.club.step1Body", { limit: QUEUE_LIMIT })],
             ["02", t("subs.club.step2Title"), t("subs.club.step2Body")],
             ["03", t("subs.club.step3Title"), t("subs.club.step3Body")],
           ].map(([number, title, body]) => (
@@ -335,10 +372,13 @@ export function SubscriptionsPageView({ lockedPlanCode }: { lockedPlanCode?: str
               <h2 id="plans-h" className="m-0 font-[family-name:var(--font-display)] text-[length:var(--fs-h2)] leading-[1.1] font-medium">{t("subs.club.setupTitle")}</h2>
             </div>
 
-            {!zoneCode ? <p className="text-[length:var(--fs-body)]">{t("subs.club.selectMarket")}</p> : null}
             {plans.isLoading ? <PageLoading label={t("subs.club.loadingPlans")} /> : null}
             {plans.isError ? (
-              <p className="text-[length:var(--fs-body)]" role="alert">{t("subs.club.plansFailed")}</p>
+              <SubscriptionErrorNotice
+                error={plans.error}
+                fallback={t("subs.club.plansFailed")}
+                onRetry={() => void plans.refetch()}
+              />
             ) : null}
             {plans.isSuccess && published.length === 0 ? (
               <p className="text-[length:var(--fs-body)]">{t("subs.club.noPlans")}</p>
@@ -406,7 +446,7 @@ export function SubscriptionsPageView({ lockedPlanCode }: { lockedPlanCode?: str
                     ["choose", "subs.club.chooseTitle", "subs.club.chooseText"],
                   ] as const satisfies readonly (readonly [string, MessageKey, MessageKey])[]
                 ).map(([value, titleKey, descriptionKey]) => {
-                  const title = t(titleKey);
+                  const title = t(titleKey, { limit: QUEUE_LIMIT });
                   const description = t(descriptionKey);
                   const selected = mode === value;
                   return (
@@ -472,7 +512,7 @@ export function SubscriptionsPageView({ lockedPlanCode }: { lockedPlanCode?: str
                   disabled={!activePrice?.available}
                   className="mt-2 flex min-h-14 items-center justify-center rounded-full bg-[var(--gold,#b98a4b)] text-[length:var(--fs-body-lg)] font-semibold whitespace-nowrap text-[var(--ink,#241f1b)] disabled:opacity-50"
                 >
-                  {agreementId ? t("subs.club.continueCheckout") : mode === "choose" && shownQueue.length === 0 ? t("subs.club.chooseYour12") : t("subs.club.subscribeNow")}
+                  {agreementId ? t("subs.club.continueCheckout") : mode === "choose" && shownQueue.length === 0 ? t("subs.club.chooseYour12", { limit: QUEUE_LIMIT }) : t("subs.club.subscribeNow")}
                 </button>
               ) : null}
               <p className="m-0 text-center text-[0.82rem] text-[var(--sand,#ece0c9)]">{t("subs.club.shipNote")}</p>
@@ -486,7 +526,7 @@ export function SubscriptionsPageView({ lockedPlanCode }: { lockedPlanCode?: str
           <div className="mb-9 flex flex-wrap items-end justify-between gap-6">
             <div className="flex flex-col gap-3">
               <p className="text-[length:var(--fs-eyebrow)] font-semibold tracking-[var(--tracking-wide)] text-[var(--copper,#8c4435)] uppercase">{t("subs.club.queueEyebrow")}</p>
-              <h2 id="pick-h" className="m-0 font-[family-name:var(--font-display)] text-[length:var(--fs-h2)] leading-[1.1] font-medium">{t("subs.club.queueTitle")}</h2>
+              <h2 id="pick-h" className="m-0 font-[family-name:var(--font-display)] text-[length:var(--fs-h2)] leading-[1.1] font-medium">{t("subs.club.queueTitle", { limit: QUEUE_LIMIT })}</h2>
               <p className="m-0 text-[length:var(--fs-body)] text-[var(--ink-2,#5b5148)]">{t("subs.club.queueLead")}</p>
             </div>
             <label className="flex min-h-[52px] min-w-[260px] flex-1 basis-[380px] items-center gap-2.5 rounded-full border border-[var(--line,#d9ccb4)] bg-white px-5">
@@ -507,7 +547,13 @@ export function SubscriptionsPageView({ lockedPlanCode }: { lockedPlanCode?: str
                 {products.isSuccess ? t("subs.club.fragranceCount", { count: visible.length }) : t("subs.club.fragrancesForPlan")}
               </p>
               {products.isLoading ? <PageLoading label={t("subs.club.loadingFragrances")} /> : null}
-              {products.isError ? <p role="alert">{t("subs.club.fragrancesFailed")}</p> : null}
+              {products.isError ? (
+                <SubscriptionErrorNotice
+                  error={products.error}
+                  fallback={t("subs.club.fragrancesFailed")}
+                  onRetry={() => void products.refetch()}
+                />
+              ) : null}
               {products.isSuccess && visible.length === 0 ? (
                 <div className="rounded-[20px] border border-dashed border-[var(--line,#d9ccb4)] px-6 py-12 text-center text-[length:var(--fs-body)] text-[var(--ink-2,#5b5148)]">
                   {search.trim() ? t("subs.club.noMatch") : t("subs.club.noneForAudience")}
@@ -659,7 +705,7 @@ export function SubscriptionsPageView({ lockedPlanCode }: { lockedPlanCode?: str
             {gender === "men" ? t("subs.club.perfumersPickMen") : t("subs.club.perfumersPickWomen")}
           </p>
           <button type="button" className="text-[length:var(--fs-body)] font-semibold text-[var(--copper,#8c4435)] underline" onClick={() => pickMode("choose")}>
-            {t("subs.club.pickOwnInstead")}
+            {t("subs.club.pickOwnInstead", { limit: QUEUE_LIMIT })}
           </button>
         </section>
       ) : null}

@@ -160,9 +160,6 @@ function plannedMonth(
   schedule: SubscriptionDetail["surpriseSchedule"],
   month: number,
 ): { fragrance: string | null; imageUrl: string | null } {
-  if (mode === "REPLENISHMENT") {
-    return { fragrance: fragranceName(queue[0]), imageUrl: queue[0]?.imageUrl?.trim() || null };
-  }
   if (mode === "QUEUE") {
     const item = queue.find((row) => row.position === month);
     return { fragrance: fragranceName(item), imageUrl: item?.imageUrl?.trim() || null };

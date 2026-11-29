@@ -1,6 +1,6 @@
 import { formatMoney, isDecimalAmount, parseMoney } from "@/lib/format/money";
 import { KeyedError } from "@/lib/i18n/keyedError";
-import { englishTranslator, type MessageKey, type Translator } from "@/lib/i18n/messages";
+import { englishTranslator, type MessageKey, type MessageValues, type Translator } from "@/lib/i18n/messages";
 import type {
   PlanProduct,
   PublicSubscriptionConsent,
@@ -17,9 +17,6 @@ export const CONSENT_REFRESH_CODES = new Set([
   "SUB_CONSENT_VERSION_INVALID",
 ]);
 
-/** Storefront queue length. The API still accepts 20; that gap is not raised here. */
-export const QUEUE_CLIENT_LIMIT = 12;
-
 /** Message key: no published Surprise schedule for the chosen audience. */
 export const SCHEDULE_UNAVAILABLE_MESSAGE: MessageKey = "subs.schedule.unavailable";
 
@@ -28,8 +25,8 @@ export const SCHEDULE_UNAVAILABLE_MESSAGE: MessageKey = "subs.schedule.unavailab
  * size, audience…). Shown through the translator like any other failure.
  */
 export class SubscriptionRuleError extends KeyedError {
-  constructor(messageKey: MessageKey) {
-    super(messageKey);
+  constructor(messageKey: MessageKey, values?: MessageValues) {
+    super(messageKey, values);
     this.name = "SubscriptionRuleError";
   }
 }
@@ -62,11 +59,19 @@ export function audienceChangeNotice(removed: number, t: Translator = englishTra
 /** Only an explicit published agreement can be shown or submitted. */
 export function activeRegistrationConsent(
   value: PublicSubscriptionConsent | null | undefined,
-): { version: string; text: string; publishedAt: string | null } | null {
+): { version: string; text: string; textHash: string; textLanguage: string | null; publishedAt: string | null } | null {
   if (!value || value.available !== true) return null;
   if (typeof value.version !== "string" || value.version.trim() === "") return null;
   if (typeof value.text !== "string" || value.text.trim() === "") return null;
-  return { version: value.version, text: value.text, publishedAt: value.publishedAt };
+  // The hash binds the acceptance to this exact wording; a document without one cannot be accepted.
+  if (typeof value.textHash !== "string" || value.textHash.trim() === "") return null;
+  return {
+    version: value.version,
+    text: value.text,
+    textHash: value.textHash,
+    textLanguage: value.textLanguage ?? null,
+    publishedAt: value.publishedAt,
+  };
 }
 
 export function planFeeLabel(
@@ -162,31 +167,56 @@ export function searchPlanProducts(items: PlanProduct[], query: string): PlanPro
   );
 }
 
+/**
+ * Add a fragrance to a selection. `queueLimit` is the market's setting
+ * (`/storefront/subscription-settings`), the same number the backend enforces.
+ */
 export function selectVariant(
   mode: SubscriptionSelectionMode,
   selected: string[],
   variantId: string,
   allowed: ReadonlySet<string>,
+  queueLimit: number,
 ): string[] {
   if (!allowed.has(variantId)) {
     throw new SubscriptionRuleError("subs.rule.notOnPlan");
   }
   if (mode === "SURPRISE") return [];
-  if (mode === "REPLENISHMENT") return [variantId];
   if (selected.includes(variantId)) return selected;
-  if (selected.length >= QUEUE_CLIENT_LIMIT) {
-    throw new SubscriptionRuleError("subs.detail.queueLimit");
+  if (selected.length >= queueLimit) {
+    throw new SubscriptionRuleError("subs.detail.queueLimit", { limit: queueLimit });
   }
   return [...selected, variantId];
 }
 
-export function removeVariant(selected: string[], variantId: string): string[] {
-  return selected.filter((id) => id !== variantId);
+/** Remove a queue row; a locked row stays. */
+export function removeVariant(selected: string[], variantId: string, lockedThroughCycle = 0): string[] {
+  const index = selected.indexOf(variantId);
+  if (index < 0 || queueRowLocked(index, lockedThroughCycle)) return selected;
+  return selected.filter((_, position) => position !== index);
 }
 
-export function moveVariant(selected: string[], index: number, direction: -1 | 1): string[] {
+/**
+ * Whether a queue row (0-based index; queue position = index + 1) is locked:
+ * its month is charged, paid or skipped (`lockedThroughCycle` from
+ * `GET :id/queue`), so it can no longer move or be removed.
+ */
+export function queueRowLocked(index: number, lockedThroughCycle: number): boolean {
+  return index + 1 <= lockedThroughCycle;
+}
+
+/** Move a queue row one place; locked rows never move and nothing moves into them. */
+export function moveVariant(
+  selected: string[],
+  index: number,
+  direction: -1 | 1,
+  lockedThroughCycle = 0,
+): string[] {
   const next = index + direction;
   if (index < 0 || index >= selected.length || next < 0 || next >= selected.length) {
+    return selected;
+  }
+  if (queueRowLocked(index, lockedThroughCycle) || queueRowLocked(next, lockedThroughCycle)) {
     return selected;
   }
   const copy = [...selected];
@@ -203,7 +233,13 @@ export function buildRegisterBody(input: {
   variantIds: string[];
   customerAddressId: string;
   consentTextVersion: string;
+  consentTextHash: string;
+  /** The key-terms disclosure shown (decision 7); null when the market publishes none. */
+  disclosureVersion?: string | null;
+  disclosureTextHash?: string | null;
   allowedVariantIds: readonly string[];
+  /** The market's queue limit (settings `queueLimit`). */
+  queueLimit: number;
 }): RegisterSubscriptionBody {
   if (!isSubscriptionAudience(input.audience)) {
     throw new SubscriptionRuleError("subs.rule.chooseAudience");
@@ -213,14 +249,11 @@ export function buildRegisterBody(input: {
   if (input.mode !== "SURPRISE" && ordered.some((id) => !allowed.has(id))) {
     throw new SubscriptionRuleError("subs.rule.notOnPlan");
   }
-  if (input.mode === "REPLENISHMENT" && ordered.length !== 1) {
-    throw new SubscriptionRuleError("subs.rule.chooseOne");
-  }
   if (input.mode === "QUEUE" && ordered.length < 1) {
     throw new SubscriptionRuleError("subs.rule.addOne");
   }
-  if (input.mode === "QUEUE" && ordered.length > QUEUE_CLIENT_LIMIT) {
-    throw new SubscriptionRuleError("subs.detail.queueLimit");
+  if (input.mode === "QUEUE" && ordered.length > input.queueLimit) {
+    throw new SubscriptionRuleError("subs.detail.queueLimit", { limit: input.queueLimit });
   }
   if (input.mode === "SURPRISE" && ordered.length > 0) {
     throw new SubscriptionRuleError("subs.rule.surpriseNoList");
@@ -232,7 +265,12 @@ export function buildRegisterBody(input: {
     audience: input.audience,
     customerAddressId: input.customerAddressId,
     consentTextVersion: input.consentTextVersion,
+    consentTextHash: input.consentTextHash,
   };
+  if (input.disclosureVersion) {
+    body.disclosureVersion = input.disclosureVersion;
+    if (input.disclosureTextHash) body.disclosureTextHash = input.disclosureTextHash;
+  }
   if (input.mode !== "SURPRISE") body.variantIds = ordered;
   return body;
 }
@@ -246,6 +284,9 @@ export function registrationFingerprint(body: RegisterSubscriptionBody): string 
     variantIds: body.variantIds ?? [],
     customerAddressId: body.customerAddressId,
     consentTextVersion: body.consentTextVersion,
+    consentTextHash: body.consentTextHash,
+    disclosureVersion: body.disclosureVersion ?? null,
+    disclosureTextHash: body.disclosureTextHash ?? null,
   });
 }
 
@@ -283,7 +324,6 @@ export function statusLabel(status: string, t: Translator = englishTranslator): 
 }
 
 export function modeLabel(mode: SubscriptionSelectionMode, t: Translator = englishTranslator): string {
-  if (mode === "REPLENISHMENT") return t("subs.mode.replenishment");
   if (mode === "QUEUE") return t("subs.mode.queue");
   return t("subs.mode.surprise");
 }

@@ -4,17 +4,24 @@ import { LandingPlans } from "@/features/home/components/landing/LandingPlans";
 import { toLandingPlanCards } from "@/features/cms/components/sections/CmsSubscriptionPlans";
 import { subscriptionKeys } from "@/features/subscriptions/api/subscription.keys";
 import { listSubscriptionPlans } from "@/features/subscriptions/api/subscription.api";
+import { useSubscriptionSettings } from "@/features/subscriptions/hooks/useSubscriptionContext";
 import { useApiQuery } from "@/lib/api/queryHooks";
-import { useUiStore } from "@/stores/useUiStore";
+import { brandFeatureEnabled } from "@/lib/brand/features";
+import { useShopCopy } from "@/lib/i18n/useShopCopy";
 
+/**
+ * Live plans on the built-in home page: only when this build carries the
+ * subscription storefront and the market's subscription setting is on.
+ */
 export function HomeLivePlans() {
-  const zoneCode = useUiStore((state) => state.catalogContext?.zoneCode || state.selectedMarketId || "");
+  const t = useShopCopy();
+  const shipped = brandFeatureEnabled("subscriptions");
+  const settings = useSubscriptionSettings({ enabled: shipped });
+  const open = shipped && settings.status === "ready" && settings.settings.enabled;
+  const zoneCode = settings.status === "ready" ? settings.market.zoneCode : "";
   const plans = useApiQuery(subscriptionKeys.plans(zoneCode), () => listSubscriptionPlans(zoneCode), {
-    enabled: Boolean(zoneCode),
+    enabled: open,
   });
-  if (plans.isSuccess && plans.data.length > 0) {
-    return <LandingPlans plans={toLandingPlanCards(plans.data)} editorialPricingOnly={false} />;
-  }
-  if (plans.isPending || !zoneCode) return null;
-  return <LandingPlans />;
+  if (!open || !plans.isSuccess || plans.data.length === 0) return null;
+  return <LandingPlans plans={toLandingPlanCards(plans.data, t)} editorialPricingOnly={false} />;
 }

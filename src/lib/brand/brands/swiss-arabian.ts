@@ -61,6 +61,8 @@ export const swissArabian = defineBrand({
     storeLocator: true,
     blog: true,
     loyalty: true,
+    // The build carries the subscription storefront; whether a market sells
+    // subscriptions is the admin setting (`/storefront/subscription-settings`).
     subscriptions: true,
     giftBox: true,
     employeeBenefits: true,

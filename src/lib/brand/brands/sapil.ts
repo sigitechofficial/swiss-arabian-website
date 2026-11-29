@@ -53,6 +53,8 @@ export const sapil = defineBrand({
     storeLocator: false,
     blog: true,
     loyalty: false,
+    // No Sapil subscription screens exist (the shared views are Swiss Arabian's):
+    // the build carries none, whatever the admin's subscription setting says.
     subscriptions: false,
     giftBox: false,
     employeeBenefits: false,

@@ -1,11 +1,16 @@
 export const subscriptionKeys = {
+  settings: (zoneCode: string, language: string) => ["subscriptions", "settings", zoneCode, language] as const,
   plans: (zoneCode: string) => ["subscriptions", "plans", zoneCode] as const,
   plan: (planCode: string, zoneCode: string) =>
     ["subscriptions", "plan", planCode, zoneCode] as const,
   products: (planCode: string, zoneCode: string, audience = "") =>
     ["subscriptions", "products", planCode, zoneCode, audience] as const,
-  consent: (zoneCode: string, brandCode = "") =>
-    ["subscriptions", "consent", brandCode, zoneCode] as const,
+  consent: (zoneCode: string, brandCode = "", kind = "REGISTRATION", planCode = "") =>
+    ["subscriptions", "consent", brandCode, zoneCode, kind, planCode] as const,
   mine: (zoneCode: string) => ["subscriptions", "mine", zoneCode] as const,
   detail: (id: string, zoneCode: string) => ["subscriptions", "detail", id, zoneCode] as const,
+  queue: (id: string, zoneCode: string) => ["subscriptions", "queue", id, zoneCode] as const,
+  instruments: (zoneCode: string) => ["subscriptions", "instruments", zoneCode] as const,
+  deliveryMethods: (zoneCode: string, countryCode: string) =>
+    ["subscriptions", "delivery-methods", zoneCode, countryCode] as const,
 };
