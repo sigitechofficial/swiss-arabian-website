@@ -248,6 +248,8 @@ export function buildRegisterBody(input: {
   /** The key-terms disclosure shown (decision 7); null when the market publishes none. */
   disclosureVersion?: string | null;
   disclosureTextHash?: string | null;
+  /** D53: the plan version whose price the shopper is looking at. */
+  planVersionNumber?: number | null;
   allowedVariantIds: readonly string[];
   /** The market's queue limit (settings `queueLimit`). */
   queueLimit: number;
@@ -282,6 +284,7 @@ export function buildRegisterBody(input: {
     body.disclosureVersion = input.disclosureVersion;
     if (input.disclosureTextHash) body.disclosureTextHash = input.disclosureTextHash;
   }
+  if (input.planVersionNumber != null) body.planVersionNumber = input.planVersionNumber;
   if (input.mode !== "SURPRISE") body.variantIds = ordered;
   return body;
 }
@@ -298,6 +301,7 @@ export function registrationFingerprint(body: RegisterSubscriptionBody): string 
     consentTextHash: body.consentTextHash,
     disclosureVersion: body.disclosureVersion ?? null,
     disclosureTextHash: body.disclosureTextHash ?? null,
+    planVersionNumber: body.planVersionNumber ?? null,
   });
 }
 

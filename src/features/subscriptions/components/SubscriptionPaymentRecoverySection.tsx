@@ -1,5 +1,7 @@
 "use client";
 
+import { toastFailure } from "@/components/ui/Toaster";
+import { ApiClientError } from "@/lib/api/apiError";
 import { useRef, useState } from "react";
 
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
@@ -18,6 +20,10 @@ type Props = {
   onRefresh: () => Promise<void>;
   /** Runs the bank authentication and stores the returned subscription view. */
   onAuthenticate: () => Promise<RenewalAuthenticationResult>;
+  /** The month this payment is for, as the customer reads it ("January"). */
+  monthLabel?: string | null;
+  /** The amount of that payment ("AED 249.00"). */
+  amountLabel?: string | null;
 };
 
 /**
@@ -25,7 +31,7 @@ type Props = {
  * controls the backend allows (`actions`): authenticate with the bank, retry,
  * or change the card (in the billing panel).
  */
-export function SubscriptionPaymentRecoverySection({ recovery, actions, formatDate, onRetry, onRefresh, onAuthenticate }: Props) {
+export function SubscriptionPaymentRecoverySection({ recovery, actions, formatDate, onRetry, onRefresh, onAuthenticate, monthLabel = null, amountLabel = null }: Props) {
   const t = useShopCopy();
   const [confirming, setConfirming] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -49,6 +55,7 @@ export function SubscriptionPaymentRecoverySection({ recovery, actions, formatDa
     } catch (err) {
       const parsed = paymentRetryError(err, t);
       setError(parsed.message);
+      toastFailure(parsed.message, { inline: true });
       try {
         await onRefresh();
       } catch {
@@ -79,7 +86,18 @@ export function SubscriptionPaymentRecoverySection({ recovery, actions, formatDa
         setAuthNotes([t("subs.auth.done")]);
       }
     } catch (err) {
-      setAuthFailure(err);
+      if (err instanceof ApiClientError && err.code === "SUB_PAYMENT_AUTHENTICATION_NOT_NEEDED") {
+        // The payment was settled meanwhile (paid or failed): show the page as it is now instead of
+        // asking the customer to refresh it.
+        try {
+          await onRefresh();
+        } catch {
+          // The note below still says what happened; the next load shows the state.
+        }
+        setAuthNotes([t("subs.auth.alreadySettled")]);
+      } else {
+        setAuthFailure(err);
+      }
     } finally {
       submitting.current = false;
       setBusy(false);
@@ -90,12 +108,14 @@ export function SubscriptionPaymentRecoverySection({ recovery, actions, formatDa
     <section className={accountPanel} aria-labelledby="payment-recovery">
       <div className={`${accountPanelBody} flex flex-col gap-3`}>
         <h2 id="payment-recovery" className="m-0 text-[1rem] font-semibold">
-          {t("subs.recovery.title")}
+          {/* U118: the customer's month ("January payment"), not "Payment recovery · Month 3". */}
+          {monthLabel ? t("subs.recovery.titleMonth", { month: monthLabel }) : t("subs.recovery.title")}
         </h2>
-        {recovery.cycleNumber != null ? (
+        {!monthLabel && recovery.cycleNumber != null ? (
           <p className="m-0 text-[0.9rem]">{t("subs.club.monthN", { month: recovery.cycleNumber })}</p>
         ) : null}
-        {statusLines.map((line) => (
+        {/* While the bank's approval is offered, one plain line below says it all (no second notice). */}
+        {(actions.canAuthenticatePayment ? [] : statusLines).map((line) => (
           <p
             key={line}
             className={`${orderNotice} ${attention ? orderNoticeTone.error : orderNoticeTone.info}`}
@@ -106,7 +126,11 @@ export function SubscriptionPaymentRecoverySection({ recovery, actions, formatDa
         ))}
         {actions.canAuthenticatePayment ? (
           <div className="flex flex-col gap-2">
-            <p className="m-0 text-[0.9rem]">{t("subs.auth.hint")}</p>
+            <p className="m-0 text-[0.9rem]">
+              {amountLabel && monthLabel
+                ? t("subs.auth.hintAmount", { amount: amountLabel, month: monthLabel })
+                : t("subs.auth.hint")}
+            </p>
             <button
               type="button"
               className={`${accountPrimaryCta} w-fit max-[599px]:w-full disabled:opacity-60`}

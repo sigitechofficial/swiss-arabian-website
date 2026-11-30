@@ -7,6 +7,11 @@ import { SubscriptionDeliveryAddressSection } from "./SubscriptionDeliveryAddres
 const apiGet = vi.hoisted(() => vi.fn());
 const apiPut = vi.hoisted(() => vi.fn());
 
+const toastSuccess = vi.hoisted(() => vi.fn());
+vi.mock("@/components/ui/Toaster", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/components/ui/Toaster")>()),
+  toastSuccess,
+}));
 vi.mock("@/lib/api/apiClient", () => ({
   apiGet: (...args: unknown[]) => apiGet(...args),
   apiPost: vi.fn(),
@@ -85,7 +90,8 @@ describe("subscription delivery address", () => {
       }),
     );
     expect(onChanged).toHaveBeenCalled();
-    expect(await screen.findByRole("status")).toHaveTextContent("your upcoming boxes will go to this address");
+    // U115: a success toast says it's done; the card shows the new address.
+    await waitFor(() => expect(toastSuccess).toHaveBeenCalledWith(expect.stringContaining("your upcoming boxes will go to this address")));
   });
 
   it("points to the address book when there is no other address to choose", async () => {

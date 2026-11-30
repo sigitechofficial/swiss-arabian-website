@@ -28,7 +28,9 @@ export type RenewalAuthenticationResult =
 export async function authenticateRenewalPayment(input: {
   start: () => Promise<RenewalAuthenticationSession>;
   complete: () => Promise<SubscriptionDetail>;
-  loadStripe: (publishableKey: string) => Promise<Pick<Stripe, "handleNextAction"> | null>;
+  loadStripe: (publishableKey: string) => Promise<Pick<Stripe, "handleNextAction" | "confirmPayment"> | null>;
+  /** Where Stripe may send the shopper back after a bank page that needs a redirect. */
+  returnUrl?: string;
 }): Promise<RenewalAuthenticationResult> {
   const session = await input.start();
   if (!websiteSupportsProvider(session.providerCode)) return { kind: "provider_unavailable" };
@@ -39,7 +41,19 @@ export async function authenticateRenewalPayment(input: {
   if (!stripe) throw new KeyedError("subs.auth.stripeUnavailable");
   let bankMessage: string | null = null;
   try {
-    const result = await stripe.handleNextAction({ clientSecret });
+    const paymentMethod = session.paymentMethodId?.trim();
+    // F58: an off-session charge the bank wanted to check is confirmed again with the saved card
+    // (Stripe shows the bank's step); a payment already waiting on an action has it handled.
+    const result = paymentMethod
+      ? await stripe.confirmPayment({
+          clientSecret,
+          confirmParams: {
+            payment_method: paymentMethod,
+            return_url: input.returnUrl ?? window.location.href,
+          },
+          redirect: "if_required",
+        })
+      : await stripe.handleNextAction({ clientSecret });
     if (result.error) bankMessage = result.error.message?.trim() || null;
   } catch {
     // Stripe throws when the payment no longer needs an action (it was settled

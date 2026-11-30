@@ -129,6 +129,10 @@ export type SubscriptionBillingCycleView = {
   currencyCode?: string;
   variantId?: string | null;
   sku?: string | null;
+  /** The name of what this month held (the catalogue's; U127: also a fragrance from the wider pool). */
+  name?: string | null;
+  /** The photo of what this month held (from the backend; a fallback may not be in the year). */
+  imageUrl?: string | null;
   /** The free gift this paid box carried (null: none). Upcoming months never carry one. */
   gift?: { sku: string; name: string; reason?: string | null } | null;
   orderId?: string | null;
@@ -241,7 +245,8 @@ export type SubscriptionUpcomingMonth = {
   status: "UPCOMING" | "SKIPPED" | "PAUSED";
   cycleNumber: number | null;
   date: string;
-  fragrance: { variantId: string; productId: string; sku: string; name: string | null } | null;
+  /** The box's own photo from the backend (pool picks included). */
+  fragrance: { variantId: string; productId: string; sku: string; name: string | null; imageUrl?: string | null } | null;
 };
 
 export type SubscriptionDetail = SubscriptionSummary & {
@@ -254,6 +259,11 @@ export type SubscriptionDetail = SubscriptionSummary & {
   billingCycles?: SubscriptionBillingCycleView[];
   /** D15: the coming boxes (dates, fragrance, paused or skipped), from the backend. */
   upcomingMonths?: SubscriptionUpcomingMonth[];
+  /**
+   * F74: the agreement year the account shows (year 2 = months 13–24): the year of the next box,
+   * or of the last month recorded when none is to come.
+   */
+  planYear?: { number: number; firstCycle: number; lastCycle: number };
   pausedAt?: string | null;
   pauseReason?: string | null;
   /** N5: when a customer pause ends by itself (null = open-ended). */
@@ -300,6 +310,16 @@ export type StorefrontSubscriptionSettings = {
  * REGISTRATION and CARD_MANDATE are accepted (ticked). The rest are notices (decision 7): legal
  * wording shown or sent, never accepted; nothing shows when the market has not published one.
  */
+/** GET …/payment-method/agreement: the text a replacement card is authorised under. */
+export type PaymentMethodAgreement = {
+  source: "ACCEPTED" | "IN_FORCE";
+  version: string;
+  text: string;
+  textLanguage: string;
+  textHash: string;
+  acceptedAt: string | null;
+};
+
 export type SubscriptionConsentKind =
   | "REGISTRATION"
   | "CARD_MANDATE"
@@ -334,6 +354,8 @@ export type RegisterSubscriptionBody = {
   /** The key-terms disclosure version shown before sign-up; omitted when the market has none. */
   disclosureVersion?: string;
   disclosureTextHash?: string;
+  /** D53: the plan version whose price was shown; a newer one is refused (SUB_PLAN_PRICE_CHANGED). */
+  planVersionNumber?: number;
 };
 
 /** A saved address the subscription can deliver to (the customer's, in the market's country). */

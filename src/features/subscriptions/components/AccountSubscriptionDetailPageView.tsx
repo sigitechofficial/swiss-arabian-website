@@ -1,7 +1,8 @@
 "use client";
 
-import { getUserFacingErrorMessage } from "@/lib/api/userFacingErrors";
-import { useState } from "react";
+import type { MessageKey } from "@/lib/i18n/messages";
+import { toastSuccess, useFailureToast } from "@/components/ui/Toaster";
+import { useState, type ReactNode } from "react";
 import { usePathname } from "next/navigation";
 import { useQueryClient } from "@tanstack/react-query";
 
@@ -17,8 +18,10 @@ import { listCustomerAddresses } from "@/features/account/api/customerAccount.se
 import { customerAccountKeys } from "@/features/account/api/customerAccount.keys";
 import { AccountPageShell } from "@/features/account/components/AccountPageShell";
 import { accountContainer } from "@/features/account/constants/accountLayout";
-import { accountPanel, accountPanelBody, accountPrimaryCta, orderNotice, orderNoticeTone } from "@/styles/accountChrome";
-import { monthsFromAgreement, TRACKER_DELIVERY_LABEL, TRACKER_PAYMENT_LABEL, type SubscriptionMonthRow } from "../utils/subscriptionMonthlyTracker";
+import { accountPrimaryCta, orderNotice, orderNoticeTone } from "@/styles/accountChrome";
+import { monthNameOf, monthsFromAgreement, TRACKER_DELIVERY_LABEL, TRACKER_PAYMENT_LABEL, type SubscriptionMonthRow } from "../utils/subscriptionMonthlyTracker";
+import { FragranceChoiceSheet } from "./FragranceChoiceSheet";
+import { FragrancePicksSheet } from "./FragrancePicksSheet";
 import { SubscriptionMonthlyTracker } from "./SubscriptionMonthlyTracker";
 import { SubscriptionErrorNotice, SubscriptionMarketUnavailable } from "./SubscriptionStates";
 
@@ -30,15 +33,13 @@ import { SubscriptionPaymentRecoverySection } from "./SubscriptionPaymentRecover
 import { SubscriptionTestClockBanner } from "./SubscriptionTestClockBanner";
 import {
   cancelSubscription,
-  changeSelectionMode,
   completeRenewalAuthentication,
   getMySubscription,
+  getPaymentMethodAgreement,
   getSubscriptionConsent,
   getSubscriptionQueue,
-  listPlanProducts,
   moveSubscriptionChargeDate,
   pauseSubscription,
-  replaceSubscriptionQueue,
   resumeSubscription,
   retrySubscriptionPayment,
   skipSubscriptionMonth,
@@ -46,21 +47,16 @@ import {
 } from "../api/subscription.api";
 import { subscriptionKeys } from "../api/subscription.keys";
 import { useSubscriptionMarket, useSubscriptionSettings } from "../hooks/useSubscriptionContext";
-import type { SubscriptionDetail, SubscriptionSelectionMode } from "../types/subscription.types";
+import type { SubscriptionDetail } from "../types/subscription.types";
 import { authenticateRenewalPayment } from "../utils/renewalAuthentication";
 import { subscriptionCheckoutPath } from "../utils/subscriptionCheckout";
-import { lockedCycle } from "../utils/subscriptionErrors";
 import { managementErrorMessage, showSubscriptionManagement } from "../utils/subscriptionManagement";
 import {
   activeRegistrationConsent,
   audienceLabel,
   isSubscriptionAudience,
   modeLabel,
-  moveVariant,
-  queueRowLocked,
   queueRows,
-  removeVariant,
-  selectVariant,
   statusLabel,
   subscriptionPriceLines,
 } from "../utils/subscriptionRules";
@@ -102,14 +98,13 @@ function SubscriptionDetailPage({ id, zoneCode, brandCode }: { id: string; zoneC
     enabled: Boolean(id),
   });
   const actions = detail.data?.actions;
-  const consent = useApiQuery(
-    subscriptionKeys.consent(zoneCode, brandCode, "CARD_MANDATE", detail.data?.planCode ?? ""),
-    // Replacing the card is accepted under the card authorisation, not the registration terms (7a),
-    // filled for this agreement's plan.
-    () => getSubscriptionConsent(zoneCode, "CARD_MANDATE", detail.data?.planCode ?? null),
+  // A new card is authorised under the customer's own subscription agreement (its card
+  // authorisation section covers a replacement card), exactly as they accepted it.
+  const cardAgreement = useApiQuery(
+    subscriptionKeys.cardAgreement(id, zoneCode),
+    () => getPaymentMethodAgreement(id, zoneCode),
     { enabled: actions?.canReplacePaymentMethod === true },
   );
-  const activeConsent = consent.isSuccess ? activeRegistrationConsent(consent.data) : null;
   // The market's cancellation wording (decision 7), shown in the cancel step when published.
   const cancellation = useApiQuery(
     subscriptionKeys.consent(zoneCode, brandCode, "CANCELLATION", detail.data?.planCode ?? ""),
@@ -117,87 +112,33 @@ function SubscriptionDetailPage({ id, zoneCode, brandCode }: { id: string; zoneC
     { enabled: actions?.canCancel === true },
   );
   const cancellationNotice = cancellation.isSuccess ? activeRegistrationConsent(cancellation.data) : null;
-  const savedAudience = isSubscriptionAudience(detail.data?.audience) ? detail.data.audience : undefined;
-  const products = useApiQuery(
-    subscriptionKeys.products(detail.data?.planCode ?? "", zoneCode, savedAudience ?? ""),
-    () => listPlanProducts(detail.data!.planCode, zoneCode, savedAudience),
-    { enabled: Boolean(detail.data?.planCode && actions?.canEditQueue && detail.data.selectionMode !== "SURPRISE") },
-  );
   // The editable queue and how far it is locked (charged, paid or skipped months).
   const queue = useApiQuery(subscriptionKeys.queue(id, zoneCode), () => getSubscriptionQueue(id, zoneCode), {
     enabled: actions?.canEditQueue === true,
   });
   const addresses = useApiQuery(customerAccountKeys.addresses(), listCustomerAddresses);
-  const [draft, setDraft] = useState<string[] | null>(null);
+  const [choiceOpen, setChoiceOpen] = useState(false);
+  const [picksOpen, setPicksOpen] = useState(false);
+  // The renewal waits for the customer's bank check: nothing is charged or sent until they confirm.
+  const awaitingBankCheck = detail.data?.renewal?.heldReason === "PAYMENT_ACTION_REQUIRED";
+  // The month the open payment is for, in the market's time zone ("January").
+  const recoveryCycle = detail.data?.billingCycles?.find(
+    (cycle) => cycle.cycleNumber === detail.data?.paymentRecovery?.cycleNumber,
+  );
+  const recoveryMonth = recoveryCycle?.periodStart ? monthNameOf(recoveryCycle.periodStart, locale, timeZone) : null;
   const [error, setError] = useState<string | null>(null);
-  const [failure, setFailure] = useState<{ err: unknown; fallback: string } | null>(null);
+  // U115: a failed action is also a toast (the line on the page stays).
+  useFailureToast(error, { inline: true });
   const [busy, setBusy] = useState(false);
 
   const lockedThrough = queue.data?.lockedThroughCycle ?? 0;
-  const savedIds = queueRows(queue.data ?? detail.data?.queue).map((row) => row.variantId);
-  const selected = draft ?? savedIds;
-  const allowed = new Set((products.data ?? []).map((item) => item.variantId));
-  savedIds.forEach((variantId) => allowed.add(variantId));
+  const savedQueue = queueRows(queue.data ?? detail.data?.queue);
   const address = addresses.data?.find((item) => item.id === detail.data?.customerAddressId);
 
   async function refresh() {
     await queryClient.invalidateQueries({ queryKey: subscriptionKeys.detail(id, zoneCode) });
     await queryClient.invalidateQueries({ queryKey: subscriptionKeys.queue(id, zoneCode) });
     await queryClient.invalidateQueries({ queryKey: subscriptionKeys.mine(zoneCode) });
-  }
-
-  function showError(err: unknown, fallback: string) {
-    setError(null);
-    setFailure({ err, fallback });
-  }
-
-  async function saveQueue() {
-    if (queueLimit == null) return;
-    if (detail.data?.selectionMode === "QUEUE" && selected.length > queueLimit) {
-      setError(t("subs.detail.queueLimit", { limit: queueLimit }));
-      return;
-    }
-    setBusy(true);
-    setError(null);
-    setFailure(null);
-    try {
-      await replaceSubscriptionQueue(id, zoneCode, selected);
-      setDraft(null);
-      await refresh();
-    } catch (err) {
-      const month = lockedCycle(err);
-      if (month != null) {
-        // A month was charged meanwhile: show what is locked now.
-        setDraft(null);
-        setError(t("subs.detail.cycleLocked", { month }));
-        await refresh();
-      } else {
-        showError(err, t("subs.detail.queueFailed"));
-      }
-    } finally {
-      setBusy(false);
-    }
-  }
-
-  async function switchMode(mode: SubscriptionSelectionMode) {
-    setBusy(true);
-    setError(null);
-    setFailure(null);
-    try {
-      await changeSelectionMode(id, zoneCode, mode);
-      setDraft(null);
-      await refresh();
-    } catch (err) {
-      const month = lockedCycle(err);
-      if (month != null) {
-        setError(t("subs.detail.cycleLocked", { month }));
-        await refresh();
-      } else {
-        showError(err, t("subs.detail.modeFailed"));
-      }
-    } finally {
-      setBusy(false);
-    }
   }
 
   async function authenticateRenewal() {
@@ -213,12 +154,14 @@ function SubscriptionDetailPage({ id, zoneCode, brandCode }: { id: string; zoneC
     return result;
   }
 
-  async function runManagement(action: () => Promise<unknown>) {
+  /** U115: a self-service action; on success a toast says what happened (the page also changes). */
+  async function runManagement(action: () => Promise<unknown>, success: MessageKey) {
     setBusy(true);
     setError(null);
     try {
       await action();
       await refresh();
+      toastSuccess(t(success));
     } catch (err) {
       setError(managementErrorMessage(err, t));
       throw err;
@@ -228,11 +171,26 @@ function SubscriptionDetailPage({ id, zoneCode, brandCode }: { id: string; zoneC
   }
 
   const months = detail.data ? monthsFromAgreement(detail.data, locale, timeZone) : [];
-  const currentMonth = [...months].reverse().find((row) => row.orderId) ?? months.find((row) => row.payment === "PROCESSING") ?? months[0];
+  // U132: the months a new Pick my own list fills, from the next box to the end of the year, and
+  // the fragrances months that can't change already used (their month's name).
+  const lockedCycles = (detail.data?.billingCycles ?? []).filter((cycle) => cycle.status !== "PENDING");
+  const choiceMonths = months.filter((row) => row.payment === "UPCOMING").map((row) => row.label);
+  const sentFragrances = lockedCycles.flatMap((cycle) =>
+    cycle.variantId && cycle.periodStart ? [{ variantId: cycle.variantId, month: monthNameOf(cycle.periodStart, locale, timeZone) }] : [],
+  );
+  // U137: the plan months in list order (month N is list position N; paused billing days aren't months).
+  const planRows = months.filter((row) => row.payment !== "PAUSED");
+  const positionMonths = planRows.map((row) => row.label);
+  const lockedLabels = planRows.slice(0, lockedThrough).map((row) => t(TRACKER_PAYMENT_LABEL[row.payment]));
+  // Picks for the months left: list positions after the locked ones, out of the months still to come.
+  const ownPicks = Math.max(0, savedQueue.length - lockedThrough);
+  // U137: the shipment card only while a box is on its way (ordered, not yet delivered); the plan
+  // below keeps every month's status and Track order.
+  const onItsWay = [...months].reverse().find((row) => row.orderId && row.delivery !== "DELIVERED") ?? null;
   const price = detail.data ? subscriptionPriceLines(detail.data, t) : null;
   const completed = months.filter((row) => row.payment === "PAID").length;
   // Paused billing days are not plan months.
-  const planMonths = months.filter((row) => row.payment !== "PAUSED").length;
+  const planMonths = planRows.length;
   const nextBox = months.find((row) => row.payment === "UPCOMING" && row.billingDate) ?? null;
   const dateTag = locale === "en" ? "en-GB" : intlLocale(locale);
   const longTag = locale === "en" ? "en-AE" : intlLocale(locale);
@@ -279,45 +237,38 @@ function SubscriptionDetailPage({ id, zoneCode, brandCode }: { id: string; zoneC
                 </div>
               </div>
             </div>
-            <section aria-label={t("subs.detail.summary")} className="grid grid-cols-[repeat(auto-fit,minmax(230px,1fr))] gap-4">
-              <Summary
-                label={t("subs.detail.monthlyTotalCaps")}
-                value={price?.available ? formatMoney(price.totalAmount, detail.data.currencyCode) : "—"}
-                hint={t("subs.detail.totalHint", {
-                  fragrance: formatMoney(detail.data.amount, detail.data.currencyCode),
-                  shipping:
-                    detail.data.shippingMode === "EXTRA_FIXED"
-                      ? t("subs.detail.shippingAmount", { amount: formatMoney(detail.data.shippingAmount ?? "", detail.data.currencyCode) })
-                      : t("subs.detail.shippingIncluded"),
-                })}
-              />
+            <section aria-label={t("subs.detail.summary")} className="grid grid-cols-[repeat(auto-fit,minmax(200px,1fr))] gap-4">
               {detail.data.status === "CANCELLED" ? (
-                // A cancelled plan has no next billing at all: say when it ended and that nothing more is charged.
+                // A cancelled plan has no next box at all: say when it ended and that nothing more is charged.
                 <Summary
                   label={t("subs.detail.cancelledOnCaps")}
                   value={detail.data.cancelledAt ? shortDate(detail.data.cancelledAt) : t("subs.status.cancelled")}
                   hint={t("subs.detail.noFurtherPayments")}
                 />
               ) : (
-              <Summary
-                label={t("subs.detail.nextBillingCaps")}
-                value={
-                  nextCharge
-                    ? formatMarketDate(nextCharge, dateTag, timeZone, { day: "numeric", month: "short", year: "numeric" })
-                    : t("subs.detail.notScheduled")
-                }
-                hint={
-                  nextCharge
-                    ? detail.data.status === "PAUSED"
-                      ? t("subs.note.resumesCharge", {
-                          date: formatMarketDate(nextCharge, longTag, timeZone, { year: "numeric", month: "long", day: "numeric" }),
-                        })
-                      : t("subs.note.chargeAmount", { amount: price?.available ? formatMoney(price.totalAmount, detail.data.currencyCode) : "" })
-                    : detail.data.status === "PENDING_ACTIVATION"
-                      ? t("subs.detail.noPayment")
-                      : t("subs.detail.nextSaved")
-                }
-              />
+                // U137: one tile for the next box: when, which fragrance, and what is charged then.
+                <Summary
+                  label={t("subs.detail.nextBoxCaps")}
+                  value={nextCharge ? shortDate(nextCharge) : t("subs.detail.notScheduled")}
+                  hint={
+                    nextCharge
+                      ? detail.data.status === "PAUSED"
+                        ? t("subs.note.resumesCharge", {
+                            date: formatMarketDate(nextCharge, longTag, timeZone, { year: "numeric", month: "long", day: "numeric" }),
+                          })
+                        : awaitingBankCheck
+                          ? t("subs.note.awaitingBankCheck")
+                          : nextBox?.fragrance
+                            ? t("subs.detail.nextBoxHint", {
+                                fragrance: nextBox.fragrance,
+                                amount: price?.available ? formatMoney(price.totalAmount, detail.data.currencyCode) : "",
+                              })
+                            : t("subs.note.chargeAmount", { amount: price?.available ? formatMoney(price.totalAmount, detail.data.currencyCode) : "" })
+                      : detail.data.status === "PENDING_ACTIVATION"
+                        ? t("subs.detail.noPayment")
+                        : t("subs.detail.nextSaved")
+                  }
+                />
               )}
               <Summary
                 label={t("subs.detail.progressCaps")}
@@ -327,12 +278,58 @@ function SubscriptionDetailPage({ id, zoneCode, brandCode }: { id: string; zoneC
                     ? t("subs.detail.monthsPaid", { count: completed })
                     : t("subs.detail.progress", { done: completed, total: planMonths })
                 }
-                hint={detail.data.status === "CANCELLED" ? t("subs.detail.endedOnCancel") : t("subs.detail.progressHint")}
+                hint={
+                  detail.data.status === "CANCELLED"
+                    ? t("subs.detail.endedOnCancel")
+                    : (detail.data.planYear?.number ?? 1) > 1
+                      ? // F74: a renewed plan counts the months of its current year.
+                        t("subs.detail.progressHintYear", { year: detail.data.planYear!.number })
+                      : t("subs.detail.progressHint")
+                }
               />
+              {/* U137: the header already names the way (Pick my own · Men); the tile says where the
+                  choice stands and holds the two changes. */}
               <Summary
                 label={t("subs.detail.choiceCaps")}
-                value={modeLabel(detail.data.selectionMode, t)}
-                hint={audienceLabel(detail.data.audience, t)}
+                value={
+                  detail.data.selectionMode === "QUEUE"
+                    ? t("subs.detail.picksValue", { chosen: ownPicks, total: Math.max(0, planMonths - lockedThrough) })
+                    : t("subs.detail.surpriseValue")
+                }
+                hint={
+                  detail.data.selectionMode === "QUEUE"
+                    ? t("subs.detail.picksHint")
+                    : isSubscriptionAudience(detail.data.audience)
+                      ? t("subs.detail.surpriseHint")
+                      : // An older agreement saved without an audience: no Surprise year can be pinned to it.
+                        audienceLabel(null, t)
+                }
+                action={
+                  actions?.canEditQueue || actions?.canChangeMode ? (
+                    <span className="flex flex-col items-start gap-1.5">
+                      {actions?.canEditQueue && detail.data.selectionMode === "QUEUE" && queue.isSuccess ? (
+                        // Once the list and its locked months are loaded (they decide what can move).
+                        <button
+                          type="button"
+                          className="cursor-pointer border-0 bg-transparent p-0 text-[13px] font-semibold text-[#8E4636] underline underline-offset-2"
+                          onClick={() => setPicksOpen(true)}
+                        >
+                          {t("subs.picks.title")}
+                        </button>
+                      ) : null}
+                      {actions?.canChangeMode ? (
+                        // U132: one clear entry point that explains the change before making it.
+                        <button
+                          type="button"
+                          className="cursor-pointer border-0 bg-transparent p-0 text-[13px] font-semibold text-[#8E4636] underline underline-offset-2"
+                          onClick={() => setChoiceOpen(true)}
+                        >
+                          {t("subs.choice.change")}
+                        </button>
+                      ) : null}
+                    </span>
+                  ) : null
+                }
               />
             </section>
             {actions?.canContinueCheckout ? (
@@ -354,7 +351,7 @@ function SubscriptionDetailPage({ id, zoneCode, brandCode }: { id: string; zoneC
             ) : null}
             <div className="flex flex-wrap items-start gap-6">
               <div className="flex min-w-0 flex-[999_1_600px] flex-col gap-6">
-                {currentMonth ? <MonthHero month={currentMonth} next={nextBox} /> : null}
+                {onItsWay ? <MonthHero month={onItsWay} /> : null}
                 <SubscriptionMonthlyTracker detail={detail.data} />
               </div>
               <aside className="flex min-w-0 flex-[1_1_320px] flex-col gap-5">
@@ -373,15 +370,8 @@ function SubscriptionDetailPage({ id, zoneCode, brandCode }: { id: string; zoneC
                       zoneCode={zoneCode}
                       paymentMethod={detail.data.paymentMethod}
                       canReplace={detail.data.actions.canReplacePaymentMethod}
-                      consent={activeConsent ? { version: activeConsent.version, text: activeConsent.text, textHash: activeConsent.textHash } : null}
+                      agreement={cardAgreement.data ?? null}
                       returnPath={localizeHref(pathname, pathname)}
-                      nextChargeLabel={
-                        nextCharge
-                          ? t("subs.detail.nextCharge", {
-                              date: formatMarketDate(nextCharge, dateTag, timeZone, { day: "numeric", month: "short", year: "numeric" }),
-                            })
-                          : null
-                      }
                       onSaved={refresh}
                     />
                   ) : null}
@@ -414,6 +404,8 @@ function SubscriptionDetailPage({ id, zoneCode, brandCode }: { id: string; zoneC
                   <SubscriptionPaymentRecoverySection
                     recovery={detail.data.paymentRecovery}
                     actions={detail.data.actions}
+                    monthLabel={recoveryMonth}
+                    amountLabel={price?.available ? formatMoney(price.totalAmount, detail.data.currencyCode) : null}
                     formatDate={shortDate}
                     onAuthenticate={authenticateRenewal}
                     onRetry={async () => {
@@ -436,16 +428,16 @@ function SubscriptionDetailPage({ id, zoneCode, brandCode }: { id: string; zoneC
                     renewalChargePending={detail.data.renewalChargePending}
                     cancellationNotice={cancellationNotice}
                     busy={busy}
-                    onPause={(months) => runManagement(() => pauseSubscription(id, zoneCode, months ? { months } : {}))}
-                    onResume={() => runManagement(() => resumeSubscription(id, zoneCode))}
+                    onPause={(months) => runManagement(() => pauseSubscription(id, zoneCode, months ? { months } : {}), "subs.toast.paused")}
+                    onResume={() => runManagement(() => resumeSubscription(id, zoneCode), "subs.toast.resumed")}
                     onSkip={(idempotencyKey, cycleNumber) =>
-                      runManagement(() => skipSubscriptionMonth(id, zoneCode, idempotencyKey, cycleNumber ?? undefined))
+                      runManagement(() => skipSubscriptionMonth(id, zoneCode, idempotencyKey, cycleNumber ?? undefined), "subs.toast.skipped")
                     }
-                    onMoveDate={(days) => runManagement(() => moveSubscriptionChargeDate(id, zoneCode, days))}
+                    onMoveDate={(days) => runManagement(() => moveSubscriptionChargeDate(id, zoneCode, days), "subs.toast.dateMoved")}
                     onCancel={(answer) => runManagement(async () => {
                       await cancelSubscription(id, zoneCode, answer);
                       if (detail.data?.planCode) sessionStorage.removeItem(`sa-sub-agreement:${detail.data.planCode}`);
-                    })}
+                    }, "subs.toast.cancelled")}
                   />
                 ) : null}
                 {detail.data.events && detail.data.events.length > 0 ? (
@@ -471,101 +463,48 @@ function SubscriptionDetailPage({ id, zoneCode, brandCode }: { id: string; zoneC
           </>
         ) : null}
 
-        {detail.data && actions?.canEditQueue && detail.data.selectionMode !== "SURPRISE" ? (
-          <div className={accountPanel}>
-            <div className={`${accountPanelBody} flex flex-col gap-3`}>
-              <h2 className="m-0 text-[1rem] font-semibold">{t("subs.detail.editQueue")}</h2>
-              {lockedThrough > 0 ? (
-                <p className="m-0 text-sm text-[#6E5A50]">{t("subs.detail.lockedThrough", { month: lockedThrough })}</p>
-              ) : null}
-              {queue.isError ? (
-                <SubscriptionErrorNotice error={queue.error} fallback={t("subs.detail.queueLoadFailed")} onRetry={() => void queue.refetch()} />
-              ) : null}
-              {products.isError ? (
-                <SubscriptionErrorNotice error={products.error} fallback={t("subs.club.fragrancesFailed")} onRetry={() => void products.refetch()} />
-              ) : null}
-              {settings.status === "error" ? (
-                <SubscriptionErrorNotice error={settings.error} fallback={t("subs.gate.failed")} onRetry={settings.retry} />
-              ) : null}
-              {queueLimit != null
-                ? (products.data ?? []).map((item) => (
-                    <button
-                      key={item.variantId}
-                      type="button"
-                      className="h-11 text-start break-words underline"
-                      onClick={() => {
-                        try {
-                          setDraft(selectVariant(detail.data!.selectionMode, selected, item.variantId, allowed, queueLimit));
-                        } catch (err) {
-                          setError(getUserFacingErrorMessage(err, t("subs.detail.cannotAdd")));
-                        }
-                      }}
-                    >
-                      {t("subs.detail.add", { name: item.name })}
-                    </button>
-                  ))
-                : null}
-              <ol className="list-decimal ps-5">
-                {selected.map((variantId, index) => {
-                  const locked = queueRowLocked(index, lockedThrough);
-                  return (
-                    <li key={variantId} className="mt-2 break-words">
-                      {products.data?.find((item) => item.variantId === variantId)?.name ??
-                        queueRows(queue.data ?? detail.data?.queue).find((row) => row.variantId === variantId)?.name ??
-                        queueRows(queue.data ?? detail.data?.queue).find((row) => row.variantId === variantId)?.sku ??
-                        variantId}
-                      {locked ? (
-                        <span className="ms-2 text-sm text-[#6E5A50]">{t("subs.detail.locked")}</span>
-                      ) : (
-                        <>
-                          <button
-                            type="button"
-                            className="ms-2 h-11 underline disabled:opacity-50"
-                            disabled={queueRowLocked(index - 1, lockedThrough) || index === 0}
-                            onClick={() => setDraft(moveVariant(selected, index, -1, lockedThrough))}
-                          >
-                            {t("subs.detail.up")}
-                          </button>
-                          <button type="button" className="ms-2 h-11 underline" onClick={() => setDraft(moveVariant(selected, index, 1, lockedThrough))}>
-                            {t("subs.detail.down")}
-                          </button>
-                          <button type="button" className="ms-2 h-11 underline" onClick={() => setDraft(removeVariant(selected, variantId, lockedThrough))}>
-                            {t("account.remove")}
-                          </button>
-                        </>
-                      )}
-                    </li>
-                  );
-                })}
-              </ol>
-              <button type="button" className="h-11 w-fit underline" disabled={busy || queueLimit == null || draft == null} onClick={() => void saveQueue()}>
-                {t("subs.detail.saveQueue")}
-              </button>
-            </div>
-          </div>
+        {detail.data && actions?.canEditQueue && detail.data.selectionMode === "QUEUE" ? (
+          <FragrancePicksSheet
+            open={picksOpen}
+            onClose={() => setPicksOpen(false)}
+            subscriptionId={id}
+            zoneCode={zoneCode}
+            planCode={detail.data.planCode}
+            audience={isSubscriptionAudience(detail.data.audience) ? detail.data.audience : null}
+            queueLimit={queueLimit}
+            lockedThrough={lockedThrough}
+            saved={savedQueue}
+            positionMonths={positionMonths}
+            lockedLabels={lockedLabels}
+            onSaved={refresh}
+          />
         ) : null}
 
         {detail.data && actions?.canChangeMode ? (
-          <div className="flex flex-wrap gap-2">
-            {(["QUEUE", "SURPRISE"] as const)
-              .filter((mode) => mode !== detail.data?.selectionMode)
-              .filter((mode) => mode !== "SURPRISE" || isSubscriptionAudience(detail.data?.audience))
-              .map((mode) => (
-                <button key={mode} type="button" className="h-11 rounded-full border px-4" disabled={busy} onClick={() => void switchMode(mode)}>
-                  {t("subs.detail.switchTo", { mode: modeLabel(mode, t) })}
-                </button>
-              ))}
-          </div>
+          <FragranceChoiceSheet
+            open={choiceOpen}
+            onClose={() => setChoiceOpen(false)}
+            subscriptionId={id}
+            zoneCode={zoneCode}
+            planCode={detail.data.planCode}
+            current={detail.data.selectionMode}
+            audience={isSubscriptionAudience(detail.data.audience) ? detail.data.audience : null}
+            queueLimit={queueLimit}
+            nextBoxDate={nextCharge ? formatMarketDate(nextCharge, dateTag, timeZone, { day: "numeric", month: "long", year: "numeric" }) : null}
+            pickMonths={choiceMonths}
+            sent={sentFragrances}
+            onSaved={refresh}
+          />
         ) : null}
 
         {error ? <p role="alert">{error}</p> : null}
-        {failure ? <SubscriptionErrorNotice error={failure.err} fallback={failure.fallback} /> : null}
       </div>
     </AccountPageShell>
   );
 }
 
-function MonthHero({ month, next }: { month: SubscriptionMonthRow; next?: SubscriptionMonthRow | null }) {
+/** U137: the box on its way: its fragrance, order, steps and tracking. */
+function MonthHero({ month }: { month: SubscriptionMonthRow }) {
   const t = useShopCopy();
   const locale = useShopLocale();
   const timeZone = useMarketTimeZone();
@@ -588,12 +527,13 @@ function MonthHero({ month, next }: { month: SubscriptionMonthRow; next?: Subscr
   return (
     <section className="flex flex-wrap gap-6 rounded-[20px] border border-[#E6DCCB] bg-white p-6">
       {/* The product photo sits on white (its own background), framed by a hairline, not a beige panel. */}
-      <div className="relative flex h-60 w-[220px] items-center justify-center overflow-hidden rounded-2xl border border-[#EFE6D8] bg-white">
+      <div className="relative flex h-60 w-[220px] max-[599px]:w-full items-center justify-center overflow-hidden rounded-2xl border border-[#EFE6D8] bg-white">
         <span className="absolute top-3 start-3 rounded-full border border-[#E6DCCB] bg-white px-2.5 py-1 text-[11px] font-semibold tracking-[0.04em] text-[#2B1D17]">{month.label}</span>
         {month.imageUrl ? <MediaImage src={month.imageUrl} alt="" width={480} height={480} className="h-full w-full object-contain p-6" /> : <BottleMark large />}
       </div>
-      <div className="flex min-w-0 flex-1 flex-col gap-3">
-        <span className="text-xs font-medium tracking-[0.08em] text-[#6E5A50]">{month.orderId ? t("subs.detail.latestShipment") : t("subs.detail.nextFragrance")}{when ? ` · ${when}` : ""}</span>
+      {/* Text beside the photo when there is room, below it on phones (never squeezed beside it). */}
+      <div className="flex min-w-0 flex-[1_1_260px] flex-col gap-3">
+        <span className="text-xs font-medium tracking-[0.08em] text-[#6E5A50]">{t("subs.detail.onItsWay")}{when ? ` · ${when}` : ""}</span>
         <h2 className="m-0 text-[1.7rem] font-semibold">{month.fragrance ?? t("subs.detail.noFragrance")}</h2>
         {/* U100: the steps below already say paid / processing / shipped / delivered; a chip is only
             for what they can't (a failed or skipped payment, an order under review), plus the order number. */}
@@ -656,14 +596,6 @@ function MonthHero({ month, next }: { month: SubscriptionMonthRow; next?: Subscr
             </LocaleLink>
           ) : null}
         </div>
-        {next && next !== month && next.billingDate ? (
-          <p className="m-0 border-t border-[#F0E8DC] pt-3 text-[13px] text-[#5A463C]">
-            {t("subs.detail.nextBox", {
-              date: formatMarketDate(next.billingDate, locale === "en" ? "en-GB" : intlLocale(locale), timeZone, { day: "numeric", month: "short", year: "numeric" }),
-              fragrance: next.fragrance ?? t("subs.detail.noFragrance"),
-            })}
-          </p>
-        ) : null}
       </div>
     </section>
   );
@@ -690,12 +622,13 @@ function BottleMark({ large = false }: { large?: boolean }) {
   );
 }
 
-function Summary({ label, value, hint }: { label: string; value: string; hint: string }) {
+function Summary({ label, value, hint, action }: { label: string; value: string; hint: string; action?: ReactNode }) {
   return (
     <article className="flex min-h-[118px] flex-col gap-1.5 rounded-[18px] border border-[#E6DCCB] bg-white px-[18px] py-4">
       <span className="text-[11px] font-bold tracking-[0.08em] text-[#6E5A50]">{label}</span>
       <strong className="text-[22px] font-semibold tracking-[-0.01em]">{value}</strong>
       <span className="text-[13px] text-[#6E5A50]">{hint}</span>
+      {action ? <span className="mt-auto pt-1">{action}</span> : null}
     </article>
   );
 }

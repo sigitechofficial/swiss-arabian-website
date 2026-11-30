@@ -1,11 +1,15 @@
 "use client";
 
 import { getUserFacingErrorMessage } from "@/lib/api/userFacingErrors";
-import { useEffect, useId, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { usePathname } from "next/navigation";
 import { useLocaleRouter } from "@/lib/i18n/useLocaleRouter";
 import { Elements, PaymentElement, useElements, useStripe } from "@stripe/react-stripe-js";
 import { getStripe } from "@/lib/stripe/getStripe";
+import { intlLocale } from "@/lib/i18n/locales";
+import { useMarketTimeZone } from "@/lib/storefront/MarketTimeZoneProvider";
+import { useShopLocale } from "@/lib/i18n/ShopLocaleProvider";
+import { toastFailure } from "@/components/ui/Toaster";
 
 import { listCustomerAddresses, createCustomerAddress } from "@/features/account/api/customerAccount.service";
 import type { StorefrontCustomerAddressView } from "@/features/account/types/customerAccount";
@@ -18,7 +22,7 @@ import { ApiClientError } from "@/lib/api/apiError";
 import { useApiQuery } from "@/lib/api/queryHooks";
 import { LocaleLink } from "@/lib/i18n/LocaleLink";
 import { linkSlots, TextWithLinks } from "@/lib/i18n/TextWithLinks";
-import { SideSheet } from "@/components/ui/SideSheet";
+import { ConsentItem } from "./SubscriptionConsentItem";
 import { getBrand } from "@/lib/brand";
 import { localizeHref } from "@/lib/i18n/localePath";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
@@ -52,8 +56,9 @@ import {
   colineName,
   colinePrice,
   colineTop,
-  fldFull,
-  fldSelect,
+  fldSelectLabel,
+  fldSelectRoot,
+  fldSelectTrigger,
   payOpt,
   payOptActive,
   payOptNote,
@@ -61,9 +66,14 @@ import {
   payOptions,
   stripePayCta,
   stripePayForm,
+  checkoutSuccessLayout,
 } from "@/styles/checkoutChrome";
 import { checkoutCrumbsList, collectionHeadFlush, crumbs, pageTitle } from "@/styles/shopChrome";
 import { pageContainer } from "@/styles/siteChrome";
+import { Select } from "@/components/ui/select/Select";
+
+/** The saved-address choice that means "type a new address". */
+const NEW_ADDRESS = "__new__";
 
 import {
   beginSubscriptionCheckout,
@@ -77,12 +87,14 @@ import {
 } from "../api/subscription.api";
 import { subscriptionKeys } from "../api/subscription.keys";
 import { publishableKeyOf, websiteSupportsProvider } from "../utils/cardSetup";
-import { disclosureOutdated, isSubscriptionFeatureDisabled, pendingSignup } from "../utils/subscriptionErrors";
+import { cardFailureNotice } from "../utils/cardFailure";
+import { disclosureOutdated, isSubscriptionFeatureDisabled, openSignupLimit, pendingSignup, planPriceChanged } from "../utils/subscriptionErrors";
 import {
   activeRegistrationConsent,
   buildRegisterBody,
   registrationFingerprint,
   registrationIdempotencyKey,
+  replaceRegistrationIdempotencyKey,
 } from "../utils/subscriptionRules";
 import { SubscriptionCheckoutSuccess } from "./SubscriptionCheckoutSuccess";
 import { SubscriptionMonthlyTracker } from "./SubscriptionMonthlyTracker";
@@ -134,115 +146,6 @@ function draftFor(planCode: string): { mode: "SURPRISE" | "QUEUE"; selected: str
   return readDraft(sessionStorage.getItem(`sa-sub-draft:${planCode}`) ?? "");
 }
 
-/** URLs in legal text become links; everything else stays plain text. */
-function LinkedText({ text }: { text: string }) {
-  const parts = text.split(/(https?:\/\/[^\s<>"')]+[^\s<>"').,;:])/g);
-  return (
-    <>
-      {parts.map((part, index) =>
-        /^https?:\/\//.test(part) ? (
-          <a key={index} href={part} target="_blank" rel="noreferrer" className="break-all underline">
-            {part}
-          </a>
-        ) : (
-          <span key={index}>{part}</span>
-        ),
-      )}
-    </>
-  );
-}
-
-/**
- * U6/U74: one legal document as one agree line. The document's name inside the sentence is the
- * link that opens its full wording in a sheet (as Terms and Privacy links do), so the checkbox
- * reads as one plain sentence and the long text is one tap away. The sentence is one message
- * with a {doc} placeholder (TextWithLinks), so each language keeps its own word order.
- */
-function ConsentItem({
-  title,
-  agreeText,
-  docLabel,
-  text,
-  textLanguage,
-  checked,
-  onChange,
-}: {
-  /** The document's title, the sheet's heading. */
-  title: string;
-  /** The agree sentence made with linkSlots(["doc"]). */
-  agreeText: string;
-  docLabel: string;
-  text: string;
-  textLanguage?: string | null;
-  checked: boolean;
-  onChange: (value: boolean) => void;
-}) {
-  const t = useShopCopy();
-  const [open, setOpen] = useState(false);
-  const headingId = useId();
-  const sentenceId = useId();
-  return (
-    <>
-      <label className="flex items-start gap-3 text-[14px] leading-[1.5] text-[#2B1D17]">
-        <input
-          type="checkbox"
-          className="mt-[3px] size-4 shrink-0 accent-[#8E4636]"
-          // U54: named by its sentence (a label holding a button is not named reliably).
-          aria-labelledby={sentenceId}
-          checked={checked}
-          onChange={(event) => onChange(event.target.checked)}
-        />
-        <span id={sentenceId} className="min-w-0">
-          <TextWithLinks
-            text={agreeText}
-            links={{
-              doc: (
-                <button
-                  type="button"
-                  className="cursor-pointer border-0 bg-transparent p-0 font-medium text-[#8E4636] underline underline-offset-2"
-                  title={t("subs.checkout.readFullText")}
-                  onClick={(event) => {
-                    // The link opens the document; it does not tick the box.
-                    event.preventDefault();
-                    setOpen(true);
-                  }}
-                >
-                  {docLabel}
-                </button>
-              ),
-            }}
-          />
-        </span>
-      </label>
-      <SideSheet open={open} onClose={() => setOpen(false)} labelledBy={headingId}>
-        <div className="flex h-full w-[min(100vw,480px)] flex-col bg-white">
-          <div className="flex items-center justify-between gap-3 border-b border-[#E6DCCB] px-5 py-4">
-            <h2 id={headingId} className="m-0 text-[16px] font-semibold text-[#2B1D17]">
-              {title}
-            </h2>
-            <button
-              type="button"
-              className="cursor-pointer rounded-full border border-[#E6DCCB] bg-white px-3 py-1 text-[13px] text-[#2B1D17]"
-              onClick={() => setOpen(false)}
-            >
-              {t("subs.checkout.closeDocument")}
-            </button>
-          </div>
-          <div
-            className="min-h-0 flex-1 overflow-y-auto px-5 py-4 text-[14px] leading-[1.6] text-[#5A463C]"
-            lang={textLanguage ?? undefined}
-            dir="auto"
-          >
-            <p className="m-0 whitespace-pre-line break-words">
-              <LinkedText text={text} />
-            </p>
-          </div>
-        </div>
-      </SideSheet>
-    </>
-  );
-}
-
 function PayForm({
   onConfirmed,
   countryCode,
@@ -266,13 +169,20 @@ function PayForm({
     try {
       const result = await stripe.confirmPayment({ elements, redirect: "if_required" });
       if (result.error) {
-        // Stripe words its own errors in the page language (Elements locale).
-        setError(result.error.message ?? t("subs.checkout.paymentNotConfirmed"));
+        // Our own words in a toast; a line by the button too unless Stripe's card field
+        // already shows the reason (declines), so it is never said twice (U95, U110).
+        const notice = cardFailureNotice(result.error, "payment");
+        if (notice) {
+          toastFailure(t(notice.message), { inline: notice.inline });
+          if (notice.inline) setError(t(notice.message));
+        }
         return;
       }
       await onConfirmed();
     } catch (err) {
-      setError(getUserFacingErrorMessage(err, t("subs.checkout.paymentNotConfirmed"), t));
+      const message = getUserFacingErrorMessage(err, t("subs.checkout.paymentNotConfirmed"), t);
+      toastFailure(message, { inline: true });
+      setError(message);
     } finally {
       setBusy(false);
     }
@@ -316,6 +226,33 @@ export function SubscriptionCheckoutPageView({ planCode }: { planCode: string })
 
 type Failure = { error: unknown; fallback: string };
 
+/**
+ * U119: the shopper has an unpaid sign-up for another plan that can't be replaced right now (its
+ * payment went through or is in flight): which plan, until when, and a way to finish it.
+ */
+function OpenSignupNotice({ open }: { open: NonNullable<ReturnType<typeof openSignupLimit>> }) {
+  const t = useShopCopy();
+  const locale = useShopLocale();
+  const timeZone = useMarketTimeZone();
+  const plan = open.planName ?? open.planCode;
+  const until = open.expiresAt
+    ? new Intl.DateTimeFormat(intlLocale(locale), { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit", timeZone }).format(new Date(open.expiresAt))
+    : null;
+  return (
+    <div className={`${checkoutError} flex flex-col gap-2`} role="alert">
+      <p className="m-0">
+        {until ? t("subs.checkout.openSignupUntil", { plan, until }) : t("subs.checkout.openSignup", { plan })}
+      </p>
+      <LocaleLink
+        href={`/subscriptions/${encodeURIComponent(open.planCode)}/checkout?agreement=${encodeURIComponent(open.subscriptionId)}`}
+        className="w-fit font-semibold underline underline-offset-2"
+      >
+        {t("subs.checkout.finishOpenSignup", { plan })}
+      </LocaleLink>
+    </div>
+  );
+}
+
 function SubscriptionCheckout({ planCode, context }: { planCode: string; context: SubscriptionSignupContext }) {
   const t = useShopCopy();
   // The brand's own Terms and Privacy pages (Sapil's differ from Swiss Arabian's).
@@ -336,18 +273,15 @@ function SubscriptionCheckout({ planCode, context }: { planCode: string; context
   const consent = useApiQuery(subscriptionKeys.consent(zoneCode, "", "REGISTRATION", planCode), () =>
     getSubscriptionConsent(zoneCode, "REGISTRATION", planCode),
   );
-  const mandate = useApiQuery(subscriptionKeys.consent(zoneCode, "", "CARD_MANDATE", planCode), () =>
-    getSubscriptionConsent(zoneCode, "CARD_MANDATE", planCode),
-  );
   // Key terms shown before sign-up (decision 7): the market's published DISCLOSURE notice, if any.
   const disclosure = useApiQuery(subscriptionKeys.consent(zoneCode, "", "DISCLOSURE", planCode), () =>
     getSubscriptionConsent(zoneCode, "DISCLOSURE", planCode),
   );
   const addresses = useApiQuery(["subscription-checkout", "addresses"], listCustomerAddresses, { enabled: authed });
   const plan = (plans.data ?? []).find((item) => item.planCode === planCode) ?? null;
+  // The subscription agreement holds the card authorisation (2026-11-30): one document, one tick,
+  // sent at sign-up and again at the payment step, where it is recorded with the card.
   const activeConsent = activeRegistrationConsent(consent.data);
-  // The card authorisation is its own published document (decision 7a), accepted with its own tick.
-  const activeMandate = activeRegistrationConsent(mandate.data);
   const activeDisclosure = activeRegistrationConsent(disclosure.data);
   // The unpaid sign-up to continue: the address's `?agreement=` (account page,
   // SUB_PENDING_SIGNUP_EXISTS), else the one this tab started.
@@ -394,7 +328,6 @@ function SubscriptionCheckout({ planCode, context }: { planCode: string; context
   const [preselectedSaved, setPreselectedSaved] = useState(false);
   const [email, setEmail] = useState("");
   const [accepted, setAccepted] = useState(false);
-  const [mandateAccepted, setMandateAccepted] = useState(false);
   const [selectedDeliveryId, setSelectedDeliveryId] = useState<string | null>(null);
   const [checkout, setCheckout] = useState<SubscriptionCheckoutView | null>(null);
   const [failure, setFailure] = useState<Failure | null>(null);
@@ -444,8 +377,8 @@ function SubscriptionCheckout({ planCode, context }: { planCode: string; context
       ) {
         const body = beginCheckoutBody({
           zoneCode,
-          consentTextVersion: activeMandate?.version ?? "",
-          consentTextHash: activeMandate?.textHash ?? "",
+          consentTextVersion: activeConsent?.version ?? "",
+          consentTextHash: activeConsent?.textHash ?? "",
           recurringUseAccepted: true,
           deliveryMethodCode: selectedMethod?.methodCode ?? "",
         });
@@ -480,12 +413,12 @@ function SubscriptionCheckout({ planCode, context }: { planCode: string; context
     sessionStorage.setItem(`sa-sub-agreement:${planCode}`, pending.subscriptionId);
     setDroppedStoredId(false);
     setCreatedAgreementId(pending.subscriptionId);
-    router.replace(subscriptionCheckoutPath(planCode, pending.subscriptionId));
+    router.replace(subscriptionCheckoutPath(planCode, pending.subscriptionId), { scroll: false });
     return true;
   }
 
   async function registerAndPay() {
-    if (!plan || !activeConsent || !activeMandate || !disclosure.isSuccess || busy || !accepted || !mandateAccepted) return;
+    if (!plan || !activeConsent || !disclosure.isSuccess || busy || !accepted) return;
     if (!authed) {
       router.push(`/login?returnTo=${encodeURIComponent(localizeHref(subscriptionCheckoutPath(planCode, agreementId || null), pathname))}`);
       return;
@@ -542,14 +475,26 @@ function SubscriptionCheckout({ planCode, context }: { planCode: string; context
           consentTextHash: activeConsent.textHash,
           disclosureVersion: activeDisclosure?.version ?? null,
           disclosureTextHash: activeDisclosure?.textHash ?? null,
+          planVersionNumber: plan?.versionNumber ?? null,
           allowedVariantIds: variantIds,
           queueLimit: settings.queueLimit,
         });
         try {
-          const created = await registerSubscription(body, registrationIdempotencyKey(registrationFingerprint(body), sessionStorage));
+          const fingerprint = registrationFingerprint(body);
+          let created = await registerSubscription(body, registrationIdempotencyKey(fingerprint, sessionStorage));
+          // F62: the key is kept for this tab so a double submit can't make two sign-ups, and a
+          // replay returns that earlier sign-up as it is now. One that is no longer open (it
+          // expired, was replaced or cancelled, or was paid) is not the sign-up being asked for:
+          // a new key starts it.
+          if (created.status !== "PENDING_ACTIVATION") {
+            created = await registerSubscription(body, replaceRegistrationIdempotencyKey(fingerprint, sessionStorage));
+          }
           id = created.id;
           sessionStorage.setItem(`sa-sub-agreement:${planCode}`, id);
           setCreatedAgreementId(id);
+          // Opened from a link to an earlier sign-up that has closed: the address now names this
+          // one, so a refresh continues it instead of the closed one.
+          if (linkedAgreementId && linkedAgreementId !== id) router.replace(subscriptionCheckoutPath(planCode, id), { scroll: false });
         } catch (err) {
           // An unpaid sign-up for this plan already exists: continue that one.
           const pending = pendingSignup(err);
@@ -560,7 +505,17 @@ function SubscriptionCheckout({ planCode, context }: { planCode: string; context
       await refreshPayment(id, true);
     } catch (err) {
       if (disclosureOutdated(err)) void disclosure.refetch();
+      // D53: the price changed since the page loaded: show the new one before they try again.
+      if (planPriceChanged(err)) void plans.refetch();
       setFailure({ error: err, fallback: t("subs.checkout.startFailed") });
+      const open = openSignupLimit(err);
+      // U115: a failed action is also a toast; the line (with the link to the open sign-up) stays.
+      toastFailure(
+        open
+          ? t("subs.checkout.openSignup", { plan: open.planName ?? open.planCode })
+          : getUserFacingErrorMessage(err, t("subs.checkout.startFailed"), t),
+        { inline: true },
+      );
     } finally {
       setBusy(false);
     }
@@ -676,7 +631,6 @@ function SubscriptionCheckout({ planCode, context }: { planCode: string; context
   const continueBlockers = [
     deliveryQuery.isSuccess && !selectedMethod ? t("subs.checkout.needShipping") : null,
     activeConsent && !accepted ? t("subs.checkout.needAgreement") : null,
-    activeMandate && !mandateAccepted ? t("subs.checkout.needMandate") : null,
   ].filter((line): line is string => Boolean(line));
   const signupsClosed = [plans.error, consent.error, deliveryQuery.error, failure?.error].some(isSubscriptionFeatureDisabled);
 
@@ -711,7 +665,7 @@ function SubscriptionCheckout({ planCode, context }: { planCode: string; context
             </ol>
           </header>
           {checkout && subscriptionCheckoutSucceeded(checkout) ? (
-            <div className="flex flex-col gap-6">
+            <div className={checkoutSuccessLayout}>
               <SubscriptionCheckoutSuccess
                 planName={plan?.name ?? planCode}
                 currencyCode={checkout.currencyCode}
@@ -762,35 +716,33 @@ function SubscriptionCheckout({ planCode, context }: { planCode: string; context
                       setShipping((prev) => ({ ...prev, [field]: event.target.value }));
                     },
                   })}
+                  onRegion={(emirate) => { setSelectedAddressId(""); setShipping((prev) => ({ ...prev, emirate })); }}
                   onPhone={(phone) => { setSelectedAddressId(""); setShipping((prev) => ({ ...prev, phone })); }}
                   onAddress1={(address1) => { setSelectedAddressId(""); setShipping((prev) => ({ ...prev, address1 })); }}
                   onPlace={applyPlace}
                   countryCode={countryCode}
                   regionSet={regionSet}
                   beforeFields={savedRows.length > 0 && !addressLock.locked ? (
-                    <label className={fldFull}>
-                      <span>{t("subs.checkout.savedAddress")}</span>
-                      <div className={fldSelect}>
-                        <select
-                          aria-label={t("account.deliveryAddress")}
-                          value={selectedAddressId}
-                          onChange={(event) => {
-                            const id = event.target.value;
-                            setSelectedAddressId(id);
-                            const address = savedRows.find((item) => item.id === id);
-                            setShipping(address ? addressFields(address) : EMPTY_ADDRESS);
-                          }}
-                        >
-                          <option value="">{t("subs.checkout.newAddress")}</option>
-                          {savedRows.map((address) => (
-                            <option key={address.id} value={address.id}>
-                              {[address.address1, address.city].filter(Boolean).join(", ")}
-                            </option>
-                          ))}
-                        </select>
-                        <b aria-hidden="true">▾</b>
-                      </div>
-                    </label>
+                    <Select
+                      label={t("subs.checkout.savedAddress")}
+                      value={selectedAddressId || NEW_ADDRESS}
+                      options={[
+                        ...savedRows.map((address) => ({
+                          value: address.id,
+                          label: [address.address1, address.city].filter(Boolean).join(", "),
+                        })),
+                        { value: NEW_ADDRESS, label: t("subs.checkout.newAddress") },
+                      ]}
+                      onChange={(id) => {
+                        const chosen = id === NEW_ADDRESS ? "" : id;
+                        setSelectedAddressId(chosen);
+                        const address = savedRows.find((item) => item.id === chosen);
+                        setShipping(address ? addressFields(address) : EMPTY_ADDRESS);
+                      }}
+                      className={`${fldSelectRoot} col-span-full`}
+                      labelClassName={fldSelectLabel}
+                      triggerClassName={fldSelectTrigger}
+                    />
                   ) : null}
                 />
                 {deliveryQuery.isError ? (
@@ -830,31 +782,24 @@ function SubscriptionCheckout({ planCode, context }: { planCode: string; context
                       <p className="whitespace-pre-line">{activeDisclosure.text}</p>
                     </section>
                   ) : null}
-                  {/* U74: the agreements before the card form, each one sentence with its document as the link. */}
+                  {/* U74: the agreement before the card form, one sentence with the document as the link. It
+                      holds the card authorisation, so one tick covers both (2026-11-30). */}
                   <div className="flex flex-col gap-3 rounded-[14px] border border-[#E6DCCB] bg-white p-4">
                     {activeConsent ? (
                       <ConsentItem
                         title={t("subs.checkout.agreementTitle")}
-                        agreeText={t("subs.checkout.agreementAgree", linkSlots(["doc"]))}
+                        agreeText={t("subs.checkout.agreementAgreeCharges", { amount: summaryTotal, ...linkSlots(["doc"]) })}
                         docLabel={t("subs.checkout.agreementDoc")}
                         text={activeConsent.text}
                         textLanguage={activeConsent.textLanguage}
                         checked={accepted}
                         onChange={setAccepted}
+                        // U123: once the payment step is open the tick is recorded with the card;
+                        // an unticked box above a live card form read as "not agreed yet".
+                        locked={Boolean(checkout?.clientSecret)}
                       />
-                    ) : null}
-                    {activeMandate ? (
-                      <ConsentItem
-                        title={t("subs.checkout.mandateTitle")}
-                        agreeText={t("subs.checkout.mandateAgree", { amount: summaryTotal, ...linkSlots(["doc"]) })}
-                        docLabel={t("subs.checkout.mandateDoc")}
-                        text={activeMandate.text}
-                        textLanguage={activeMandate.textLanguage}
-                        checked={mandateAccepted}
-                        onChange={setMandateAccepted}
-                      />
-                    ) : mandate.isSuccess ? (
-                      <p className={checkoutError} role="alert">{t("subs.checkout.mandateUnavailable")}</p>
+                    ) : consent.isSuccess ? (
+                      <p className={checkoutError} role="alert">{t("subs.plan.consentMissing")}</p>
                     ) : null}
                     <p className="m-0 text-[12.5px] leading-[1.5] text-[#5A463C]">
                       <TextWithLinks
@@ -889,13 +834,14 @@ function SubscriptionCheckout({ planCode, context }: { planCode: string; context
                 {disclosure.isError ? (
                   <SubscriptionErrorNotice error={disclosure.error} fallback={t("subs.checkout.consentFailed")} onRetry={() => void disclosure.refetch()} />
                 ) : null}
-                {mandate.isError ? (
-                  <SubscriptionErrorNotice error={mandate.error} fallback={t("subs.checkout.consentFailed")} onRetry={() => void mandate.refetch()} />
+                {failure && openSignupLimit(failure.error) ? (
+                  <OpenSignupNotice open={openSignupLimit(failure.error)!} />
+                ) : failure ? (
+                  <SubscriptionErrorNotice error={failure.error} fallback={failure.fallback} />
                 ) : null}
-                {failure ? <SubscriptionErrorNotice error={failure.error} fallback={failure.fallback} /> : null}
                 {checkout ? <p role="status">{subscriptionCheckoutResultCopy(checkout, t)}</p> : null}
                 {!checkout?.clientSecret ? (
-                  <button type="submit" className={checkoutCta} disabled={busy || !selectedMethod || !accepted || !mandateAccepted || !activeMandate || !disclosure.isSuccess || !providerSupported}>
+                  <button type="submit" className={checkoutCta} disabled={busy || !selectedMethod || !accepted || !activeConsent || !disclosure.isSuccess || !providerSupported}>
                     <span>{busy ? t("subs.checkout.starting") : t("subs.checkout.continue")}</span>
                     <b aria-hidden="true">↗</b>
                   </button>
