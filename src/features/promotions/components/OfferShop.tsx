@@ -1,5 +1,6 @@
 "use client";
 
+import { useFailureToast } from "@/components/ui/Toaster";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import { LocaleLink } from "@/lib/i18n/LocaleLink";
 import { formatMoney } from "@/lib/format/money";
@@ -10,6 +11,8 @@ import { offerProductPrice as productPrice, useOfferShop } from "../hooks/useOff
 export function OfferShop({ code }: { code: string }) {
   const t = useShopCopy();
   const offer = useOfferShop(code);
+  // U115: a failed "add to bag" is also a toast (the line on the page stays). Before the early returns.
+  useFailureToast(offer.status === "ready" && offer.addFailed ? offer.shop?.copy.add : null, { inline: true });
   if (offer.status === "loading") return <p>Loading.</p>;
   if (offer.status === "error") return <p>We could not load this page.</p>;
   if (offer.status === "missing" || !offer.shop) return <p>This is not available in your market.</p>;

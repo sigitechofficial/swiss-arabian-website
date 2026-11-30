@@ -7,7 +7,8 @@ import { regionLabel, regionSetLabels } from "@/features/account/utils/addressDi
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import { PlacesAddressInput } from "@/lib/google/PlacesAddressInput";
 import type { ParsedStreetAddress } from "@/lib/google/parseGooglePlace";
-import { cbox, cboxGrid, cboxHead, fld, fldFull, fldHint, fldSelect } from "@/styles/checkoutChrome";
+import {cbox, cboxGrid, cboxHead, fld, fldFull, fldHint, fldSelectLabel, fldSelectRoot, fldSelectTrigger} from "@/styles/checkoutChrome";
+import { Select } from "@/components/ui/select/Select";
 import type { AddressFields } from "../../utils/addressSnapshot";
 
 type FieldBind = {
@@ -20,6 +21,8 @@ type CheckoutDeliveryProps = {
   onEmail: (value: string) => void;
   shipping: AddressFields;
   bind: (field: keyof AddressFields) => FieldBind;
+  /** The region (emirate) chosen in the dropdown. */
+  onRegion: (value: string) => void;
   onPhone: (phone: string) => void;
   onAddress1: (value: string) => void;
   onPlace: (parsed: ParsedStreetAddress) => void;
@@ -33,6 +36,7 @@ export function CheckoutDelivery({
   onEmail,
   shipping,
   bind,
+  onRegion,
   onPhone,
   onAddress1,
   onPlace,
@@ -115,20 +119,19 @@ export function CheckoutDelivery({
           <span>{t("address.city")}</span>
           <input type="text" name="delCity" aria-label={t("address.city")} required autoComplete="address-level2" {...bind("city")} />
         </label>
-        <label className={fld}>
-          <span>{region?.label ?? t("address.kind.region")}</span>
-          <div className={fldSelect}>
-            <select name="delEmirate" required autoComplete="address-level1" {...bind("emirate")}>
-              <option value="">{region?.placeholder ?? t("address.kind.regionSelect")}</option>
-              {(regionSet?.regions ?? []).map((name) => (
-                <option key={name} value={name}>
-                  {regionLabel(countryCode, name, t)}
-                </option>
-              ))}
-            </select>
-            <b aria-hidden="true">▾</b>
-          </div>
-        </label>
+        <Select
+          label={region?.label ?? t("address.kind.region")}
+          placeholder={region?.placeholder ?? t("address.kind.regionSelect")}
+          name="delEmirate"
+          required
+          autoComplete="address-level1"
+          value={bind("emirate").value}
+          options={(regionSet?.regions ?? []).map((name) => ({ value: name, label: regionLabel(countryCode, name, t) }))}
+          onChange={onRegion}
+          className={fldSelectRoot}
+          labelClassName={fldSelectLabel}
+          triggerClassName={fldSelectTrigger}
+        />
         <label className={fldFull}>
           <span>
             {t("checkout.form.postal")} <span className={fldHint}>{t("checkout.form.optional")}</span>

@@ -1,12 +1,11 @@
 "use client";
 
-import { useEffect, useId, useRef, useState } from "react";
+import { Select } from "@/components/ui/select/Select";
 import { MediaImage } from "@/components/ui/MediaImage";
 import { flagImageSrc } from "@/features/markets/utils/flagForMarket";
 import { useLanguageSwitch } from "@/hooks/useLanguageSwitch";
 import { useMarket } from "@/providers/MarketProvider";
 import { useSapilCopy } from "../../i18n/SapilCopy";
-import { ChevronDownIcon } from "../shared/icons";
 
 type Flagged = { flag?: string; countryCode?: string };
 
@@ -38,13 +37,10 @@ const TRIGGER = `${TRIGGER_BASE} gap-[8px] h-[40px] ps-[12px] pe-[10px] border-s
 /** For the mint top bar: shorter, smaller type, a light white wash that reads on mint. */
 const TRIGGER_COMPACT = `${TRIGGER_BASE} gap-[6px] h-[30px] ps-[10px] pe-[8px] border-transparent bg-sapil-white/55 hover:bg-sapil-white/80 aria-expanded:bg-sapil-white text-[13px] font-[600] [&_svg]:w-[14px] [&_svg]:h-[14px]`;
 
-const OPTION =
-  "flex w-full items-center gap-[10px] min-h-[44px] px-[12px] rounded-[12px] text-start text-[14px] font-[500] text-sapil-ink [transition:background_.18s] hover:bg-sapil-paper aria-selected:bg-sapil-paper aria-selected:font-[700]";
-
 /**
- * One header dropdown in Sapil's chip look (no v9 design; Swiss Arabian's top-bar
- * "Ship to" and language menus): the chip shows the current choice, the card lists
- * the others. Escape or a click outside closes it and focus returns to the chip.
+ * One header dropdown in Sapil's chip look (Swiss Arabian's top-bar "Ship to" and language menus), on
+ * the site's shared dropdown (U113): keyboard and screen readers as every dropdown, the phone sheet
+ * on small screens. The chip shows the current choice.
  */
 export function SapilHeaderPicker({
   label,
@@ -63,75 +59,28 @@ export function SapilHeaderPicker({
   /** The top bar's smaller chip. */
   compact?: boolean;
 }) {
-  const listId = useId();
-  const rootRef = useRef<HTMLDivElement>(null);
-  const triggerRef = useRef<HTMLButtonElement>(null);
-  const [open, setOpen] = useState(false);
-
-  useEffect(() => {
-    if (!open) return;
-    const onDoc = (e: MouseEvent) => {
-      if (!rootRef.current?.contains(e.target as Node)) setOpen(false);
-    };
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key !== "Escape") return;
-      setOpen(false);
-      triggerRef.current?.focus();
-    };
-    document.addEventListener("mousedown", onDoc);
-    window.addEventListener("keydown", onKey);
-    return () => {
-      document.removeEventListener("mousedown", onDoc);
-      window.removeEventListener("keydown", onKey);
-    };
-  }, [open]);
-
   const selected = options.find((o) => o.id === value) ?? options[0];
   if (!selected) return null;
-
   return (
-    <div ref={rootRef} className="relative">
-      <button
-        ref={triggerRef}
-        type="button"
-        aria-label={`${label}: ${selected.label}`}
-        aria-haspopup="listbox"
-        aria-expanded={open}
-        aria-controls={listId}
-        lang={selected.lang}
-        onClick={() => setOpen((v) => !v)}
-        className={compact ? TRIGGER_COMPACT : TRIGGER}
-      >
-        {withFlags ? <Flag flag={selected.flag} countryCode={selected.countryCode} /> : null}
-        <span>{selected.label}</span>
-        <ChevronDownIcon />
-      </button>
-      {open ? (
-        <div className="absolute top-[calc(100%+8px)] end-0 z-[45] w-[240px] text-start bg-sapil-white rounded-[20px] p-[10px] shadow-[0_2px_4px_rgba(60,45,30,.06),0_30px_60px_-24px_rgba(60,45,30,.35)]">
-          <p className="text-[12px] font-[700] tracking-[.1em] uppercase text-sapil-muted mt-[6px] mb-[6px] ms-[12px]">{label}</p>
-          <ul id={listId} role="listbox" aria-label={label} className="m-0 p-0 list-none">
-            {options.map((o) => (
-              <li key={o.id} role="presentation">
-                <button
-                  type="button"
-                  role="option"
-                  lang={o.lang}
-                  aria-selected={o.id === selected.id}
-                  onClick={() => {
-                    setOpen(false);
-                    if (o.id !== selected.id) onChange(o.id);
-                  }}
-                  className={OPTION}
-                >
-                  {withFlags ? <Flag flag={o.flag} countryCode={o.countryCode} /> : null}
-                  {o.label}
-                </button>
-              </li>
-            ))}
-          </ul>
-        </div>
-      ) : null}
-    </div>
+    <Select
+      label={label}
+      labelHidden
+      value={selected.id}
+      options={options.map((o) => ({
+        value: o.id,
+        label: o.label,
+        lang: o.lang,
+        leading: withFlags ? <Flag flag={o.flag} countryCode={o.countryCode} /> : undefined,
+      }))}
+      onChange={onChange}
+      triggerClassName={`${compact ? TRIGGER_COMPACT : TRIGGER} cursor-pointer`}
+      renderLabel={() => (
+        <span className="inline-flex items-center gap-[8px]" lang={selected.lang}>
+          {withFlags ? <Flag flag={selected.flag} countryCode={selected.countryCode} /> : null}
+          <span>{selected.label}</span>
+        </span>
+      )}
+    />
   );
 }
 

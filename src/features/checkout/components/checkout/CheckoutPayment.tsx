@@ -1,5 +1,6 @@
 "use client";
 
+import { useFailureToast } from "@/components/ui/Toaster";
 import {
   checkoutCta,
   checkoutError,
@@ -78,6 +79,8 @@ export function CheckoutPayment({
   tamaraPrecheck = { state: "idle" },
 }: CheckoutPaymentProps) {
   const t = useShopCopy();
+  // U115: a failed action is also a toast (the line on the page stays).
+  useFailureToast(errorMsg, { inline: true });
   const { covered, groups, activeKey, activeRow, selectedOpensHere, formReady, hideSubmit, pick, payNow } =
     usePaymentOptions({
       methods,

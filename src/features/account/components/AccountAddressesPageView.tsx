@@ -8,13 +8,15 @@ import { PhoneNumberField } from "@/components/ui/PhoneNumberField";
 import { getUserFacingErrorMessage } from "@/lib/api/userFacingErrors";
 import { formErrorText } from "@/lib/i18n/formErrors";
 import { useShopLocale } from "@/lib/i18n/ShopLocaleProvider";
+import { Combobox } from "@/components/ui/select/Combobox";
+import { Select } from "@/components/ui/select/Select";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
 
 import {
   accountBtnGhost,
   accountBtnPrimary,
   accountInputClass,
-  accountSelectClass,
+  accountSelectTrigger,
 } from "../constants/accountForm";
 import { accountContainer } from "../constants/accountLayout";
 import { useCustomerAddresses } from "../hooks/useCustomerAddresses";
@@ -198,40 +200,57 @@ function AddressForm({
             <input className={accountInputClass} autoComplete="address-line2" {...register("address2")} />
           </Field>
         </div>
-        <Field label={t("address.country")} error={errors.countryCode?.message}>
-          <select
-            className={accountSelectClass}
-            autoComplete="country"
-            {...register("countryCode", {
-              onChange: (e) => {
-                const next = e.target.value;
-                setCountryCode(next);
-                const nextSet = regionsForCountry(next);
-                const current = getValues("province") ?? "";
-                const stillValid = nextSet?.regions.some(
-                  (region) => region.toLowerCase() === current.trim().toLowerCase(),
-                );
-                if (!stillValid) setValue("province", "");
-              },
-            })}
-          >
-            {ADDRESS_COUNTRIES.map((c) => (
-              <option key={c.code} value={c.code}>
-                {countryLabel(c.code, locale, c.name)}
-              </option>
-            ))}
-          </select>
+        <Field label={t("address.country")} error={errors.countryCode?.message} group>
+          <Controller
+            control={control}
+            name="countryCode"
+            render={({ field }) => (
+              <Combobox
+                label={t("address.country")}
+                labelHidden
+                name={field.name}
+                autoComplete="country"
+                value={field.value ?? ""}
+                invalid={Boolean(errors.countryCode)}
+                options={ADDRESS_COUNTRIES.map((c) => ({
+                  value: c.code,
+                  label: countryLabel(c.code, locale, c.name),
+                  keywords: [c.name, c.code],
+                }))}
+                onChange={(next) => {
+                  field.onChange(next);
+                  setCountryCode(next);
+                  const nextSet = regionsForCountry(next);
+                  const current = getValues("province") ?? "";
+                  const stillValid = nextSet?.regions.some(
+                    (region) => region.toLowerCase() === current.trim().toLowerCase(),
+                  );
+                  if (!stillValid) setValue("province", "");
+                }}
+                triggerClassName={accountSelectTrigger}
+              />
+            )}
+          />
         </Field>
-        <Field label={regionText?.label ?? t("address.kind.region")}>
+        <Field label={regionText?.label ?? t("address.kind.region")} group={Boolean(regionSet)}>
           {regionSet ? (
-            <select className={accountSelectClass} autoComplete="address-level1" {...register("province")}>
-              <option value="">{regionText?.placeholder}</option>
-              {regionSet.regions.map((region) => (
-                <option key={region} value={region}>
-                  {regionLabel(countryCode, region, t)}
-                </option>
-              ))}
-            </select>
+            <Controller
+              control={control}
+              name="province"
+              render={({ field }) => (
+                <Select
+                  label={regionText?.label ?? t("address.kind.region")}
+                  labelHidden
+                  name={field.name}
+                  autoComplete="address-level1"
+                  placeholder={regionText?.placeholder}
+                  value={field.value ?? ""}
+                  options={regionSet.regions.map((region) => ({ value: region, label: regionLabel(countryCode, region, t) }))}
+                  onChange={field.onChange}
+                  triggerClassName={accountSelectTrigger}
+                />
+              )}
+            />
           ) : (
             <input className={accountInputClass} autoComplete="address-level1" {...register("province")} />
           )}

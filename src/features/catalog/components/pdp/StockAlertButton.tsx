@@ -1,5 +1,6 @@
 "use client";
 
+import { useFailureToast } from "@/components/ui/Toaster";
 import { type MouseEvent, useState } from "react";
 import { createPortal } from "react-dom";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
@@ -16,6 +17,8 @@ export function StockAlertButton({ product, appearance = "pdp" }: StockAlertButt
   const t = useShopCopy();
   const [open, setOpen] = useState(false);
   const { email, setEmail, busy, done, error, submit } = useStockAlert(product);
+  // U115: a failed action is also a toast (the line on the page stays).
+  useFailureToast(error, { inline: true });
 
   return (
     <>

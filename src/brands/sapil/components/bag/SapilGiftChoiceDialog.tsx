@@ -1,5 +1,6 @@
 "use client";
 
+import { useFailureToast } from "@/components/ui/Toaster";
 import type { GiftChoiceModalProps } from "@/features/promotions/components/GiftChoiceModal";
 import { useGiftChoiceDialog, type GiftChoiceError } from "@/features/promotions/hooks/useGiftChoiceDialog";
 import { useSapilCopy, type SapilTranslator } from "../../i18n/SapilCopy";
@@ -28,6 +29,8 @@ function errorText(t: SapilTranslator, error: GiftChoiceError): string {
 export function SapilGiftChoiceDialog({ award, celebrate, onClose }: GiftChoiceModalProps) {
   const t = useSapilCopy();
   const dialog = useGiftChoiceDialog(award, onClose);
+  // U115: a failed action is also a toast (the line on the page stays).
+  useFailureToast(dialog.error ? errorText(t, dialog.error) : null, { inline: true });
   return (
     <Dialog open onClose={onClose} label={t("bag.giftKicker")} closeLabel={t("bag.giftLater")}>
       <div className={cx("p-[32px] max-600:p-[20px]", celebrate && "motion-safe:animate-sapil-pop")}>

@@ -381,6 +381,7 @@ function AddressForm({
   });
   const country = useWatch({ control: form.control, name: "countryCode" });
   const phone = useWatch({ control: form.control, name: "phone" });
+  const province = useWatch({ control: form.control, name: "province" });
   const regions = regionsForCountry(country)?.regions ?? [];
   const errors = form.formState.errors;
   return (
@@ -389,21 +390,27 @@ function AddressForm({
         <FieldGrid>
           <Field id="ad-first" autoComplete="given-name" label={t("account.profileFirstName")} {...form.register("firstName")} />
           <Field id="ad-last" autoComplete="family-name" label={t("account.profileLastName")} {...form.register("lastName")} />
-          <SelectField id="ad-country" label={t("account.addressesCountry")} {...form.register("countryCode")}>
-            {ADDRESS_COUNTRIES.map((c) => (
-              <option key={c.code} value={c.code}>
-                {countryLabel(c.code, locale, c.name)}
-              </option>
-            ))}
-          </SelectField>
-          <SelectField id="ad-region" label={t("account.addressesRegion")} optional={t("account.optional")} {...form.register("province")}>
-            <option value="">—</option>
-            {regions.map((region) => (
-              <option key={region} value={region}>
-                {regionLabel(country, region, shopT)}
-              </option>
-            ))}
-          </SelectField>
+          <SelectField
+            id="ad-country"
+            searchable
+            label={t("account.addressesCountry")}
+            name="countryCode"
+            autoComplete="country"
+            value={country ?? ""}
+            onChange={(next) => form.setValue("countryCode", next, { shouldDirty: true })}
+            options={ADDRESS_COUNTRIES.map((c) => ({ value: c.code, label: countryLabel(c.code, locale, c.name), keywords: [c.name, c.code] }))}
+          />
+          <SelectField
+            id="ad-region"
+            label={t("account.addressesRegion")}
+            optional={t("account.optional")}
+            name="province"
+            autoComplete="address-level1"
+            placeholder="—"
+            value={province ?? ""}
+            onChange={(next) => form.setValue("province", next, { shouldDirty: true })}
+            options={regions.map((region) => ({ value: region, label: regionLabel(country, region, shopT) }))}
+          />
           <Field
             id="ad-street"
             wide

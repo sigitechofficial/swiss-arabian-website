@@ -12,7 +12,24 @@ export type StorefrontCatalogFacets = {
   fragranceFamily: StorefrontFacetOption[];
   /** Products under each market price-edit tier (all filters except price); empty on older APIs. */
   priceTiers?: { maxPrice: number; count: number }[];
+  /** Each group's "All" count (every filter except that group's own); absent on older APIs. */
+  allCounts?: { concentration: number; houseCollection: number; featuredNote: number; fragranceFamily: number };
 };
+
+function parseAllCounts(raw: unknown): StorefrontCatalogFacets["allCounts"] {
+  if (!raw || typeof raw !== "object") return undefined;
+  const row = raw as Record<string, unknown>;
+  const read = (key: string) => {
+    const value = row[key];
+    return typeof value === "number" && Number.isFinite(value) ? value : null;
+  };
+  const concentration = read("concentration");
+  const houseCollection = read("houseCollection");
+  const featuredNote = read("featuredNote");
+  const fragranceFamily = read("fragranceFamily");
+  if (concentration == null || houseCollection == null || featuredNote == null || fragranceFamily == null) return undefined;
+  return { concentration, houseCollection, featuredNote, fragranceFamily };
+}
 
 function parsePriceTiers(raw: unknown): { maxPrice: number; count: number }[] {
   if (!Array.isArray(raw)) return [];
@@ -99,6 +116,7 @@ export function parseCatalogFacets(raw: unknown): StorefrontCatalogFacets | null
     featuredNote: parseOptions(row.featuredNote),
     fragranceFamily: parseOptions(row.fragranceFamily),
     priceTiers: parsePriceTiers(row.priceTiers),
+    allCounts: parseAllCounts(row.allCounts),
   };
 }
 

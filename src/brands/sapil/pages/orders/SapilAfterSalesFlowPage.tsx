@@ -1,5 +1,6 @@
 "use client";
 
+import { useFailureToast } from "@/components/ui/Toaster";
 import { useEffect, useRef, type ReactNode } from "react";
 import type { ReturnOrderTarget } from "@/features/afterSales/hooks/useAfterSales";
 import {
@@ -74,6 +75,8 @@ function FlowScreen({ target, initialKind }: { target: ReturnOrderTarget; initia
   const sapil = useSapilCopy();
   const locale = useShopLocale();
   const flow = useAfterSalesFlow({ target, locale, initialKind });
+  // U115: a failed action is also a toast (the line on the page stays).
+  useFailureToast(flow.submitError, { inline: true });
   const headingRef = useRef<HTMLHeadingElement>(null);
   const firstRender = useRef(true);
 

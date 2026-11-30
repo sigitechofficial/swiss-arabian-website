@@ -16,7 +16,7 @@ export function CatalogPageView({
   initialListing?: ProductListResult | null;
   initialZoneCode?: string | null;
 }) {
-  const { products, facets, pagination, serverFiltered, loading, hasNextPage, isFetchingNextPage, fetchNextPage, loadFailed, retry } = useCatalogPlp(
+  const { products, facets, pagination, serverFiltered, loading, updating, hasNextPage, isFetchingNextPage, fetchNextPage, loadFailed, retry } = useCatalogPlp(
     { kind: "products" },
     listingQuery,
     initialListing,
@@ -31,6 +31,7 @@ export function CatalogPageView({
       pagination={pagination}
       serverFiltered={serverFiltered}
       loading={loading}
+      updating={updating}
       hasNextPage={hasNextPage}
       isFetchingNextPage={isFetchingNextPage}
       onLoadMore={fetchNextPage}

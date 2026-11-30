@@ -1,5 +1,6 @@
 "use client";
 
+import { useFailureToast } from "@/components/ui/Toaster";
 import type { ReactNode } from "react";
 import { CheckoutElementsProvider, PaymentElement } from "@stripe/react-stripe-js/checkout";
 import { stripeSessionPayable } from "@/lib/stripe/sessionPayable";
@@ -184,6 +185,8 @@ function SapilStripeForm({ orderId, order }: { orderId: string; order: OrderResp
     phone: typeof order?.metadata?.customerPhone === "string" ? order.metadata.customerPhone : null,
     country: shipping?.countryCode,
   });
+  // U115: a failed action is also a toast (the line on the page stays).
+  useFailureToast(pay.error ? stripeErrorText(t, pay.error) : null, { inline: true });
   const payable = pay.checkoutState.type === "success" ? stripeSessionPayable(pay.checkoutState.checkout) : null;
   const money = useSapilMoney();
   const busy = pay.phase === "confirming";
@@ -282,6 +285,9 @@ export function SapilPaymobPaymentForm() {
     elementId: PAYMOB_ELEMENT_ID,
     customStyle: SAPIL_PAYMOB_STYLE,
   });
+  // U115: a failed action is also a toast (the line on the page stays).
+  useFailureToast(card.error ? paymobErrorText(t, card.error) : null, { inline: true });
+  useFailureToast(threeDs.challengeErrorCode ? sapilThreeDsErrorText(t, threeDs.challengeErrorCode) : null, { inline: true });
 
   let body: ReactNode;
   if (!session.hydrated || session.alreadyPaid) {

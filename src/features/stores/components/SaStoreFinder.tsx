@@ -1,5 +1,6 @@
 "use client";
 
+import { Select } from "@/components/ui/select/Select";
 import { useEffect, useMemo, type FormEvent } from "react";
 import { brandDisplayName } from "@/lib/brand";
 import { LocaleLink } from "@/lib/i18n/LocaleLink";
@@ -129,7 +130,9 @@ export function SaStoreFinder({
   };
   const geoMessage =
     f.geo === "denied" ? t("stores.locationDenied") : f.geo === "unavailable" ? t("stores.locationUnavailable") : null;
-  const select = "border border-sa-input bg-page px-3 py-2.5 text-[13px] text-sa-primary dark:bg-surface";
+  const select =
+    "inline-flex min-h-10 cursor-pointer items-center justify-between gap-2 border border-sa-input bg-page px-3 text-[13px] text-sa-primary outline-none focus-visible:border-terra aria-expanded:border-terra dark:bg-surface";
+  const selectRoot = "flex items-center gap-2 text-[12px] text-sa-muted";
 
   return (
     <div>
@@ -171,37 +174,29 @@ export function SaStoreFinder({
 
       <div role="group" aria-label={t("stores.filters")} className="mt-4 flex flex-wrap items-center gap-3">
         {!fixedArea && areas && areas.length > 1 ? (
-          <label className="flex items-center gap-2 text-[12px] text-sa-muted">
-            {t("stores.filterArea")}
-            {/* An emirate opens its own page (own address, text and schema), SEO audit p22. */}
-            <select
-              value=""
-              onChange={(e) => {
-                if (e.target.value) router.push(storeAreaPath(e.target.value));
-              }}
-              className={select}
-            >
-              <option value="">{t("stores.allAreas")}</option>
-              {areas.map((a) => (
-                <option key={a.slug} value={a.slug}>
-                  {a.name} ({a.storeCount})
-                </option>
-              ))}
-            </select>
-          </label>
+          // An emirate opens its own page (own address, text and schema), SEO audit p22.
+          <Select
+            label={t("stores.filterArea")}
+            value=""
+            placeholder={t("stores.allAreas")}
+            options={areas.map((a) => ({ value: a.slug, label: `${a.name} (${a.storeCount})` }))}
+            onChange={(slug) => router.push(storeAreaPath(slug))}
+            className={selectRoot}
+            triggerClassName={select}
+          />
         ) : null}
         {f.types.length > 1 ? (
-          <label className="flex items-center gap-2 text-[12px] text-sa-muted">
-            {t("stores.filterType")}
-            <select value={f.type} onChange={(e) => f.setType(e.target.value as typeof f.type)} className={select}>
-              <option value="">{t("stores.allTypes")}</option>
-              {f.types.map((type) => (
-                <option key={type} value={type}>
-                  {t(`stores.type.${type}`)}
-                </option>
-              ))}
-            </select>
-          </label>
+          <Select
+            label={t("stores.filterType")}
+            value={f.type}
+            options={[
+              { value: "", label: t("stores.allTypes") },
+              ...f.types.map((type) => ({ value: type, label: t(`stores.type.${type}`) })),
+            ]}
+            onChange={(next) => f.setType(next as typeof f.type)}
+            className={selectRoot}
+            triggerClassName={select}
+          />
         ) : null}
         <label className="flex cursor-pointer items-center gap-2 text-[13px] text-sa-primary">
           <input type="checkbox" checked={f.openNow} onChange={(e) => f.setOpenNow(e.target.checked)} className="size-4 accent-terra" />

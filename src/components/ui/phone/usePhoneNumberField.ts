@@ -122,9 +122,6 @@ export function usePhoneNumberField({ value, onChange }: { value: string; onChan
     setLastMarketCountry(marketCountry);
     if (!value) setCountry(marketCountry);
   }
-  const [open, setOpen] = useState(false);
-  const [query, setQuery] = useState("");
-  const rootRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
 
   const activeCountry = (parsed?.country as CountryCode | undefined) ?? country;
@@ -149,15 +146,6 @@ export function usePhoneNumberField({ value, onChange }: { value: string; onChan
     ];
   }, [locale]);
 
-  const filtered = useMemo(() => {
-    const q = query.trim().toLowerCase();
-    if (!q) return countries;
-    const digits = q.replace(/\D/g, "");
-    return countries.filter(
-      (c) => c.name.toLowerCase().includes(q) || c.code.toLowerCase().includes(q) || (digits && c.dial.startsWith(digits)),
-    );
-  }, [countries, query]);
-
   // A prefilled number with the dial code doubled (`+971971…`) is repaired once.
   useEffect(() => {
     if (!value || isValidPhoneNumber(value)) return;
@@ -171,39 +159,6 @@ export function usePhoneNumberField({ value, onChange }: { value: string; onChan
     inputRef.current?.setCustomValidity(value && !isValidPhoneNumber(value) ? t("phone.invalid") : "");
   }, [value, t]);
 
-  // Closing the list always forgets the search, so it reopens on every country.
-  function close() {
-    setOpen(false);
-    setQuery("");
-  }
-
-  // The list closes on a click outside, on focus moving out of it (Tab), or Escape.
-  useEffect(() => {
-    if (!open) return;
-    const close = () => {
-      setOpen(false);
-      setQuery("");
-    };
-    const outside = (event: Event) => !rootRef.current?.contains(event.target as Node);
-    const onPointer = (event: MouseEvent) => {
-      if (outside(event)) close();
-    };
-    const onFocus = (event: FocusEvent) => {
-      if (outside(event)) close();
-    };
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape") close();
-    };
-    document.addEventListener("mousedown", onPointer);
-    document.addEventListener("focusin", onFocus);
-    document.addEventListener("keydown", onKey);
-    return () => {
-      document.removeEventListener("mousedown", onPointer);
-      document.removeEventListener("focusin", onFocus);
-      document.removeEventListener("keydown", onKey);
-    };
-  }, [open]);
-
   return {
     country: activeCountry,
     countryLabel: countryName(activeCountry, locale),
@@ -212,22 +167,13 @@ export function usePhoneNumberField({ value, onChange }: { value: string; onChan
     dial,
     national,
     maxNationalDigits,
-    countries: filtered,
-    query,
-    setQuery,
-    open,
-    /** Open or close the country list. */
-    toggle() {
-      if (open) close();
-      else setOpen(true);
-    },
-    rootRef,
+    /** Every country, the Gulf markets first (the picker searches them). */
+    countries,
     inputRef,
     /** Choose a country from the list (keeps the typed number). */
     pick(nextCountry: CountryCode) {
       setCountry(nextCountry);
       onChange(toE164(nextCountry, national));
-      close();
     },
     /** The number box changed: digits only, never more than E.164 allows. */
     type(raw: string) {

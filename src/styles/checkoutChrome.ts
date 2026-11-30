@@ -19,6 +19,9 @@ export const checkoutSummaryChevron =
 export const checkoutLayout =
   "grid grid-cols-[minmax(0,1.4fr)_minmax(280px,420px)] items-start gap-[clamp(28px,4vw,48px)] pt-0 pb-[clamp(3rem,6vw,5rem)] max-[860px]:flex max-[860px]:flex-col max-[860px]:items-stretch max-[860px]:gap-0";
 
+/** After payment the success view replaces the form: same bottom gap above the footer. */
+export const checkoutSuccessLayout = "flex flex-col gap-6 pb-[clamp(3rem,6vw,5rem)]";
+
 export const checkoutForm =
   "flex flex-col gap-5 max-[860px]:order-3 max-[860px]:w-full";
 
@@ -46,6 +49,13 @@ export const fld =
   "flex flex-col gap-1.5 text-[0.8125rem] font-normal text-[var(--ink,#241f1b)] [&>span]:text-[0.62rem] [&>span]:font-normal [&>span]:tracking-[0.04em] [&>span]:text-[var(--ink-2,#5b5148)] [&>span]:uppercase [&_input]:min-h-[46px] [&_input]:rounded-lg [&_input:not([type=checkbox])]:border-0 [&_input:not([type=checkbox])]:shadow-[inset_0_0_0_0.5px_#8a8a8a] [&_input:not([type=checkbox])]:bg-transparent [&_input]:px-3.5 [&_input]:text-[0.875rem] [&_input]:font-normal [&_input]:text-[var(--ink,#241f1b)] [&_input]:[font-family:inherit] [&_input]:outline-none focus:[&_input:not([type=checkbox])]:shadow-[inset_0_0_0_0.5px_#8a8a8a] focus:[&_input]:outline-none focus-visible:[&_input]:outline-none [&_select]:min-h-[46px] [&_select]:rounded-lg [&_select]:border-0 [&_select]:shadow-[inset_0_0_0_0.5px_#8a8a8a] [&_select]:bg-transparent [&_select]:px-3.5 [&_select]:text-[0.875rem] [&_select]:font-normal [&_select]:text-[var(--ink,#241f1b)] [&_select]:[font-family:inherit] [&_select]:outline-none focus:[&_select]:outline-none [&_textarea]:min-h-[46px] [&_textarea]:rounded-lg [&_textarea]:border-0 [&_textarea]:shadow-[inset_0_0_0_0.5px_#8a8a8a] [&_textarea]:bg-transparent [&_textarea]:px-3.5 [&_textarea]:text-[0.875rem] [&_textarea]:font-normal [&_textarea]:text-[var(--ink,#241f1b)] [&_textarea]:[font-family:inherit] [&_textarea]:outline-none focus:[&_textarea]:outline-none [&_input[aria-invalid=true]]:shadow-[inset_0_0_0_0.5px_#b42318] [&_select[aria-invalid=true]]:shadow-[inset_0_0_0_0.5px_#b42318] [&_input[type=checkbox]]:size-[18px] [&_input[type=checkbox]]:min-h-[18px] [&_input[type=checkbox]]:p-0 [&_input[type=checkbox]]:accent-copper max-[767px]:[&_input]:text-[16px] max-[767px]:[&_select]:text-[16px] max-[767px]:[&_textarea]:text-[16px]";
 
 export const fldFull = `${fld} col-span-full`;
+
+/** A dropdown in a checkout form (shared Select / Combobox): the label as `fld`'s, the button as its inputs. */
+export const fldSelectRoot = "flex flex-col gap-1.5";
+export const fldSelectLabel =
+  "text-[0.62rem] font-normal tracking-[0.04em] text-[var(--ink-2,#5b5148)] uppercase";
+export const fldSelectTrigger =
+  "flex min-h-[46px] w-full cursor-pointer items-center justify-between gap-2 rounded-lg border-0 bg-transparent px-3.5 text-start text-[0.875rem] font-normal text-[var(--ink,#241f1b)] shadow-[inset_0_0_0_0.5px_#8a8a8a] outline-none [font-family:inherit] focus-visible:shadow-[inset_0_0_0_1px_var(--copper,#8c4435)] aria-expanded:shadow-[inset_0_0_0_1px_var(--copper,#8c4435)] aria-invalid:shadow-[inset_0_0_0_0.5px_#b42318] max-[767px]:text-[16px]";
 
 export const fldCheck =
   `${fld} flex-row items-center gap-2.5 font-medium [&>span]:text-[0.875rem]! [&>span]:tracking-normal! [&>span]:text-[var(--ink,#241f1b)]! [&>span]:normal-case!`;

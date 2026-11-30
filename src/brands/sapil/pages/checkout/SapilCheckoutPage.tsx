@@ -1,5 +1,6 @@
 "use client";
 
+import { useFailureToast } from "@/components/ui/Toaster";
 import { useMemo, useState, type FormEvent, type ReactNode } from "react";
 import { SapilPromoProgress } from "../../components/bag/SapilPromoProgress";
 import { SapilAppliedOffers } from "../../components/bag/SapilAppliedOffers";
@@ -134,6 +135,8 @@ export function SapilCheckoutPage() {
   const marketDelivery = useMarketDelivery();
   const cartLoyalty = useCartStore((s) => s.loyaltyRedemption);
   const { checkout, session, currency } = f;
+  // U115: a failed action is also a toast (the line on the page stays).
+  useFailureToast(checkout.errorMsg, { inline: true });
   const gifts = useGiftAwards(f.promoSnapshot, currency);
 
   const [errors, setErrors] = useState<AddressErrors>({});

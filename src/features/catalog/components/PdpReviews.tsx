@@ -1,5 +1,6 @@
 "use client";
 
+import { Select } from "@/components/ui/select/Select";
 import { intlLocale } from "@/lib/i18n/locales";
 import { useEffect, useEffectEvent, useState } from "react";
 import { createPortal } from "react-dom";
@@ -230,16 +231,14 @@ export function PdpReviews({
                   </button>
                 ) : null}
               </div>
-              <label className={c.rvSort}>
-                {t.sort}
-                <select value={sort} onChange={(e) => applyFilters({ sort: e.target.value as ReviewSort })}>
-                  {SORTS.map((s) => (
-                    <option key={s} value={s}>
-                      {t.sorts[s]}
-                    </option>
-                  ))}
-                </select>
-              </label>
+              <Select
+                label={t.sort}
+                value={sort}
+                options={SORTS.map((value) => ({ value, label: t.sorts[value] }))}
+                onChange={(next) => applyFilters({ sort: next })}
+                className={c.rvSort}
+                triggerClassName={c.rvSortTrigger}
+              />
             </div>
 
             {visible.map((review) => {

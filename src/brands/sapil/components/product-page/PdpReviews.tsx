@@ -1,5 +1,6 @@
 "use client";
 
+import { Select } from "@/components/ui/select/Select";
 import { useState } from "react";
 import { usePdpReviewList } from "@/features/catalog/hooks/usePdpReviewList";
 import { useReviewActions } from "@/features/catalog/hooks/useReviewActions";
@@ -152,20 +153,14 @@ export function PdpReviews({
                     </button>
                   ) : null}
                 </div>
-                <label className="inline-flex items-center gap-[8px] text-[14px] text-sapil-ink-2">
-                  {rc.sort}
-                  <select
-                    value={sort}
-                    onChange={(event) => applyFilters({ sort: event.target.value as ReviewSort })}
-                    className="h-[36px] rounded-full border border-sapil-line bg-sapil-white px-[12px] text-[14px] font-[600] text-sapil-ink"
-                  >
-                    {SORTS.map((value) => (
-                      <option key={value} value={value}>
-                        {rc.sorts[value]}
-                      </option>
-                    ))}
-                  </select>
-                </label>
+                <Select
+                  label={rc.sort}
+                  value={sort}
+                  options={SORTS.map((value) => ({ value, label: rc.sorts[value] }))}
+                  onChange={(next) => applyFilters({ sort: next })}
+                  className="inline-flex items-center gap-[8px] text-[14px] text-sapil-ink-2"
+                  triggerClassName="inline-flex h-[36px] cursor-pointer items-center gap-2 rounded-full border border-sapil-line bg-sapil-white px-[12px] text-[14px] font-[600] text-sapil-ink focus-visible:outline-none aria-expanded:border-sapil-ink"
+                />
               </div>
               <div className="grid grid-cols-2 gap-[20px] max-900:grid-cols-1 max-900:gap-[14px]" aria-busy={list.loading}>
                 {list.visible.map((review, i) => {

@@ -2,15 +2,8 @@
 
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import type { SortOption } from "../../constants/catalogProducts";
-import {
-  catalogCount,
-  catalogSort,
-  catalogSortLabel,
-  catalogSortSelect,
-  catalogSortSelectStyle,
-  filtersButton,
-  toolbar,
-} from "../../catalogChrome";
+import { catalogCount, filtersButton, toolbar } from "../../catalogChrome";
+import { CatalogSortMenu, type SortMenuOption } from "./CatalogSortMenu";
 
 type CatalogToolbarProps = {
   filtersOpen: boolean;
@@ -32,6 +25,19 @@ export function CatalogToolbar({
   serverFiltered,
 }: CatalogToolbarProps) {
   const t = useShopCopy();
+  const sortOptions: SortMenuOption<SortOption>[] = [
+    { value: "featured", label: t("catalog.sort.featured") },
+    { value: "newest", label: t("search.sortOption.newest") },
+    { value: "price-asc", label: t("catalog.sort.priceAsc") },
+    { value: "price-desc", label: t("catalog.sort.priceDesc") },
+    // Only listings sorted in the browser can sort by rating or sales.
+    ...(serverFiltered
+      ? []
+      : [
+          { value: "rating" as const, label: t("catalog.sort.rating") },
+          { value: "bestselling" as const, label: t("catalog.sort.bestSelling") },
+        ]),
+  ];
   return (
     <div className={toolbar}>
       <button type="button" className={filtersButton} aria-expanded={filtersOpen} onClick={onToggleFilters}>
@@ -40,26 +46,7 @@ export function CatalogToolbar({
       <p className={catalogCount} aria-live="polite">
         {t("search.showing", { shown, total })}
       </p>
-      <label className={catalogSort}>
-        <span className={catalogSortLabel}>{t("catalog.toolbar.sortBy")}</span>
-        <select
-          className={catalogSortSelect}
-          style={catalogSortSelectStyle}
-          value={sort}
-          onChange={(event) => onSort(event.target.value as SortOption)}
-        >
-          <option value="featured">{t("catalog.sort.featured")}</option>
-          <option value="newest">{t("search.sortOption.newest")}</option>
-          <option value="price-asc">{t("catalog.sort.priceAsc")}</option>
-          <option value="price-desc">{t("catalog.sort.priceDesc")}</option>
-          {serverFiltered ? null : (
-            <>
-              <option value="rating">{t("catalog.sort.rating")}</option>
-              <option value="bestselling">{t("catalog.sort.bestSelling")}</option>
-            </>
-          )}
-        </select>
-      </label>
+      <CatalogSortMenu label={t("catalog.toolbar.sortBy")} value={sort} options={sortOptions} onChange={onSort} />
     </div>
   );
 }

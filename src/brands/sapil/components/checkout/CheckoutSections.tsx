@@ -199,17 +199,12 @@ function RegionSelect({
       label={regionLabel}
       autoComplete={autoComplete}
       value={value}
-      onChange={(event) => onChange(event.target.value)}
+      onChange={onChange}
       error={error}
       required
-    >
-      <option value="">{regionPlaceholder}</option>
-      {regions.map((region) => (
-        <option key={region} value={region}>
-          {regionName(countryCode, region, shopT)}
-        </option>
-      ))}
-    </SelectField>
+      placeholder={regionPlaceholder}
+      options={regions.map((region) => ({ value: region, label: regionName(countryCode, region, shopT) }))}
+    />
   );
 }
 
@@ -415,17 +410,12 @@ export function QuestionsSection({
                 optional={optional}
                 help={help}
                 value={value}
-                onChange={(event) => onAnswer(question.key, event.target.value)}
+                onChange={(next) => onAnswer(question.key, next)}
                 error={error}
                 required={question.required}
-              >
-                <option value="">{t("checkout.questionChoose")}</option>
-                {(question.options ?? []).map((option) => (
-                  <option key={option.value} value={option.value}>
-                    {option.label}
-                  </option>
-                ))}
-              </SelectField>
+                placeholder={t("checkout.questionChoose")}
+                options={question.options ?? []}
+              />
             );
           }
           return (

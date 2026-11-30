@@ -22,6 +22,7 @@ import { CatalogFilters } from "./catalog/CatalogFilters";
 import { CatalogGrid } from "./catalog/CatalogGrid";
 import { CatalogHero } from "./catalog/CatalogHero";
 import { CatalogToolbar } from "./catalog/CatalogToolbar";
+import { CatalogActiveFilters, type ActiveFilterChip } from "./catalog/CatalogActiveFilters";
 import { useListingNavigation } from "../hooks/useListingNavigation";
 import {
   catalogListingHasActiveFilters,
@@ -80,6 +81,7 @@ export function ProductCatalogView({
   products: productsProp,
   banner,
   loading = false,
+  updating = false,
   listingQuery,
   facets = null,
   pagination = null,
@@ -102,6 +104,8 @@ export function ProductCatalogView({
   banner?: CatalogBanner | null;
   /** Live products are still loading — keep the hero, hold the grid. */
   loading?: boolean;
+  /** A new filter's results are loading; the previous ones stay on screen meanwhile. */
+  updating?: boolean;
   listingQuery?: CatalogListingQuery;
   facets?: StorefrontCatalogFacets | null;
   pagination?: CatalogPaginationMeta | null;
@@ -208,7 +212,7 @@ export function ProductCatalogView({
     );
   }
 
-  const { push: pushListing, patch: patchListing } = listingNavigation;
+  const { push: pushListing, patch: patchListing, clearFilters } = listingNavigation;
 
   const setConcentration = (value: "all" | Concentration | string) => {
     if (urlDriven) {
@@ -346,6 +350,54 @@ export function ProductCatalogView({
   const showFragranceFamily =
     fragranceFamilyOptions.length > 0 || fragranceFamily !== "all";
 
+  // U111: what the listing is filtered by, as removable chips above the grid.
+  const optionLabel = (options: StorefrontFacetOption[], code: string) =>
+    options.find((option) => option.code === code)?.label ?? code;
+  const resetPriceSlider = () => {
+    window.clearTimeout(pricePushTimer.current);
+    setPriceMin(PRICE_FLOOR);
+    setPriceMax(PRICE_CEIL);
+  };
+  const activeChips: ActiveFilterChip[] =
+    urlDriven && listingQuery
+      ? [
+          fragranceFamily !== "all"
+            ? { key: "fragranceFamily", label: optionLabel(fragranceFamilyOptions, fragranceFamily) }
+            : null,
+          concentration !== "all"
+            ? { key: "concentration", label: optionLabel(concentrationOptions, concentration) }
+            : null,
+          collection !== "all"
+            ? { key: "houseCollection", label: optionLabel(collectionOptions, collection) }
+            : null,
+          note !== "all" ? { key: "featuredNote", label: optionLabel(noteOptions, note) } : null,
+          listingQuery.minPrice || listingQuery.maxPrice
+            ? {
+                key: "price",
+                label: copy("catalog.filters.priceChip", {
+                  currency,
+                  min: listingQuery.minPrice ?? String(PRICE_FLOOR),
+                  max: listingQuery.maxPrice ?? String(PRICE_CEIL),
+                }),
+              }
+            : null,
+        ].filter((chip): chip is ActiveFilterChip => chip !== null)
+      : [];
+  const removeFilter = (key: string) => {
+    if (key === "fragranceFamily") setFragranceFamily("all");
+    else if (key === "concentration") setConcentration("all");
+    else if (key === "houseCollection") setCollection("all");
+    else if (key === "featuredNote") setNote("all");
+    else if (key === "price") {
+      resetPriceSlider();
+      patchListing({ minPrice: undefined, maxPrice: undefined });
+    }
+  };
+  const clearAllFilters = () => {
+    resetPriceSlider();
+    clearFilters();
+  };
+
   const hasActiveFilters = listingQuery
     ? catalogListingHasActiveFilters(listingQuery) ||
       priceMin > PRICE_FLOOR ||
@@ -374,6 +426,24 @@ export function ProductCatalogView({
       body.style.overflow = prevBodyOverflow;
     };
   }, [filtersOpen]);
+
+  // F54: a filter change from further down the page brings the top of the results into view
+  // (the shopper stayed where they were, often at the footer once the list got shorter).
+  const resultsRef = useRef<HTMLDivElement>(null);
+  const filterKey = listingQuery
+    ? JSON.stringify({ ...listingQuery, page: undefined })
+    : "";
+  const previousFilterKey = useRef(filterKey);
+  useEffect(() => {
+    if (previousFilterKey.current === filterKey) return;
+    previousFilterKey.current = filterKey;
+    const top = resultsRef.current?.getBoundingClientRect().top;
+    // The site header is fixed (its height changes with the announcement bar): measured now.
+    const headerBottom = document.querySelector("header")?.getBoundingClientRect().bottom ?? 0;
+    if (top == null || top >= headerBottom) return;
+    const reduce = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+    window.scrollTo({ top: window.scrollY + top - headerBottom - 16, behavior: reduce ? "auto" : "smooth" });
+  }, [filterKey]);
 
   const span = PRICE_CEIL - PRICE_FLOOR || 1;
   const fillLeft = ((priceMin - PRICE_FLOOR) / span) * 100;
@@ -437,6 +507,12 @@ export function ProductCatalogView({
               onPriceMax={onPriceMax}
               showPrice={showPrice}
               allCount={allCount}
+              allCounts={{
+                concentration: facets?.allCounts?.concentration ?? allCount,
+                houseCollection: facets?.allCounts?.houseCollection ?? allCount,
+                featuredNote: facets?.allCounts?.featuredNote ?? allCount,
+                fragranceFamily: facets?.allCounts?.fragranceFamily ?? allCount,
+              }}
               serverFiltered={serverFiltered}
               showConcentration={showConcentration}
               concentration={concentration}
@@ -456,7 +532,11 @@ export function ProductCatalogView({
               onFragranceFamily={setFragranceFamily}
               onApply={applyFilters}
             />
-            <div className={catalogMain}>
+            <div
+              ref={resultsRef}
+              className={catalogMain}
+              aria-busy={updating || undefined}
+            >
               <CatalogToolbar
                 filtersOpen={filtersOpen}
                 onToggleFilters={() => setFiltersOpen((open) => !open)}
@@ -466,12 +546,20 @@ export function ProductCatalogView({
                 onSort={setSort}
                 serverFiltered={serverFiltered}
               />
+              <CatalogActiveFilters chips={activeChips} onRemove={removeFilter} onClearAll={clearAllFilters} />
+              {updating ? (
+                <p className="m-0 mb-3 text-[0.85rem] text-[var(--ink-2,#6b5f53)]" role="status">
+                  {copy("catalog.filters.updating")}
+                </p>
+              ) : null}
+              <div className={updating ? "pointer-events-none opacity-50 transition-opacity" : "transition-opacity"}>
               <CatalogGrid
                 products={filtered}
                 collectionSlug={slug}
                 campaignTiles={campaignTiles}
                 discovery={discovery.data}
               />
+              </div>
               {serverFiltered && onLoadMore ? (
                 <CatalogInfiniteSentinel
                   nextHref={

@@ -26,16 +26,13 @@ import { useNewLaunchesPreview } from "../hooks/useNewLaunchesPreview";
 import { rememberSearchQuery } from "../utils/recentSearches";
 import {
   catalogCount,
-  catalogSort,
-  catalogSortLabel,
-  catalogSortSelect,
-  catalogSortSelectStyle,
   emptyCta,
   emptyEyebrow,
   emptyText,
   emptyTitle,
   toolbar,
 } from "@/features/catalog/catalogChrome";
+import { CatalogSortMenu } from "@/features/catalog/components/catalog/CatalogSortMenu";
 import { crumbs, crumbsList, searchProductGrid } from "@/styles/shopChrome";
 import { productsBand } from "@/styles/landingChrome";
 import { pageContainer } from "@/styles/siteChrome";
@@ -160,31 +157,14 @@ export function SearchPageView({
                 ? t("search.searchingCatalog")
                 : t("search.showing", { shown: numbers.format(products.length), total: numbers.format(total) })}
             </p>
-            <label className={catalogSort}>
-              <span className={catalogSortLabel}>{t("search.sort")}</span>
-              <select
-                className={catalogSortSelect}
-                style={catalogSortSelectStyle}
-                value={sort}
-                onChange={(event) => {
-                  router.push(
-                    localizeHref(
-                      searchHref({
-                        q: trimmed,
-                        sort: event.target.value as CatalogSearchSort,
-                      }),
-                      pathname,
-                    ),
-                  );
-                }}
-              >
-                {SEARCH_SORT_OPTIONS.map((option) => (
-                  <option key={option.value} value={option.value}>
-                    {t(option.label)}
-                  </option>
-                ))}
-              </select>
-            </label>
+            <CatalogSortMenu
+              label={t("search.sort")}
+              value={sort}
+              options={SEARCH_SORT_OPTIONS.map((option) => ({ value: option.value, label: t(option.label) }))}
+              onChange={(next) => {
+                router.push(localizeHref(searchHref({ q: trimmed, sort: next }), pathname));
+              }}
+            />
           </div>
         ) : null}
 

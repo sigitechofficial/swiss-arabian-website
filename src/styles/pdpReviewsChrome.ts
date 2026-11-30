@@ -27,8 +27,11 @@ export const rvChips = "flex flex-wrap gap-2";
 export const rvChip =
   "cursor-pointer rounded-full border border-[var(--line,#d9ccb4)] bg-transparent px-3.5 py-[7px] text-[0.68rem] tracking-[0.03em] whitespace-nowrap text-[var(--ink,#241f1b)] hover:border-[var(--ink,#241f1b)]";
 export const rvChipOn = "border-[var(--ink,#241f1b)]! bg-[var(--ink,#241f1b)]! text-white!";
-export const rvSort =
-  "flex items-center gap-2 text-[0.68rem] whitespace-nowrap text-[var(--ink-2,#5b5148)] [&_select]:cursor-pointer [&_select]:rounded-full [&_select]:border [&_select]:border-[var(--line,#d9ccb4)] [&_select]:bg-[#fffdf8] [&_select]:px-3 [&_select]:py-1.5 [&_select]:text-[0.7rem] [&_select]:text-[var(--ink,#241f1b)] [&_select]:[font-family:inherit]";
+export const rvSort = "flex items-center gap-2 text-[0.68rem] whitespace-nowrap text-[var(--ink-2,#5b5148)]";
+
+/** The review sort's button (shared Select): the small pill it had as a select. */
+export const rvSortTrigger =
+  "inline-flex cursor-pointer items-center gap-2 rounded-full border border-[var(--line,#d9ccb4)] bg-[#fffdf8] px-3 py-1.5 text-[0.7rem] text-[var(--ink,#241f1b)] [font-family:inherit] focus-visible:border-copper focus-visible:outline-none aria-expanded:border-copper";
 
 export const rvCard =
   "flex min-w-0 flex-col gap-2 rounded-lg bg-[#f3f0ea] px-[18px] pt-[18px] pb-3.5";

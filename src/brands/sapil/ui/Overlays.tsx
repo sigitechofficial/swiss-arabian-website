@@ -150,6 +150,10 @@ export type ToastProps = {
   message: ReactNode;
   /** e.g. { label: "View bag", onClick } (`.toast-act`) */
   action?: { label: string; onClick: () => void };
+  /** "error": the sale-red pill (a failed action). */
+  tone?: "success" | "error" | "info" | "warning";
+  /** The live region; none when a line on the page already says it. */
+  role?: "status" | "alert";
 };
 
 /**
@@ -157,12 +161,13 @@ export type ToastProps = {
  * bottom so it never covers the sticky buy bar or the bag button). Long messages
  * wrap. Always mounted so the status region is announced.
  */
-export function Toast({ open, message, action }: ToastProps) {
+export function Toast({ open, message, action, tone = "info", role = "status" }: ToastProps) {
   return (
     <div
-      role="status"
+      role={role}
       className={cx(
-        "fixed left-1/2 top-[80px] w-max max-w-[calc(100vw-32px)] text-center bg-sapil-ink text-sapil-white py-[12px] px-[20px] rounded-[24px] text-[14px] font-[500] z-[80] [transition:all_.3s_var(--sapil-ease)] pointer-events-none",
+        "fixed left-1/2 top-[80px] w-max max-w-[calc(100vw-32px)] text-center text-sapil-white py-[12px] px-[20px] rounded-[24px] text-[14px] font-[500] z-[80] [transition:all_.3s_var(--sapil-ease)] pointer-events-none",
+        tone === "error" ? "bg-sapil-sale" : "bg-sapil-ink",
         open ? "opacity-100 [transform:translate(-50%,0)]" : "opacity-0 [transform:translate(-50%,-24px)]",
       )}
     >

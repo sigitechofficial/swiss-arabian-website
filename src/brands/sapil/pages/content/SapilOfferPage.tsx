@@ -1,5 +1,6 @@
 "use client";
 
+import { useFailureToast } from "@/components/ui/Toaster";
 import { MediaImage } from "@/components/ui/MediaImage";
 import { resolveCatalogImageUrl } from "@/features/catalog/utils/resolveCatalogImageUrl";
 import { moneyNumber, useOfferShop } from "@/features/promotions/hooks/useOfferShop";
@@ -33,6 +34,8 @@ export function SapilOfferPage({ code }: { code: string }) {
   const t = useSapilCopy();
   const money = useSapilMoney();
   const offer = useOfferShop(code);
+  // U115: a failed action is also a toast (the line on the page stays).
+  useFailureToast(offer.status === "ready" && offer.addFailed ? t("offers.addFailed") : null, { inline: true });
 
   if (offer.status === "loading") return <OfferSkeleton label={t("offers.loading")} />;
   if (offer.status === "error") {
