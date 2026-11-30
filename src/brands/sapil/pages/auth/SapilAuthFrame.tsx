@@ -19,7 +19,7 @@ export async function SapilAuthFrame({ children }: { children: ReactNode }) {
   const brand = getBrand();
   const homeLabel = t("account.authHomeLink");
   return (
-    <SapilRoot className="flex min-h-dvh bg-sapil-white text-sapil-ink">
+    <SapilRoot data-sapil-auth="" className="flex min-h-dvh bg-sapil-white text-sapil-ink">
       <SapilCopyProvider messages={messages}>
         <SapilAuthSlides logoSrc={brand.logo.src} homeLabel={homeLabel} />
         <main
