@@ -196,6 +196,9 @@ function SubscriptionDetailPage({ id, zoneCode, brandCode }: { id: string; zoneC
   const longTag = locale === "en" ? "en-AE" : intlLocale(locale);
   const shortDate = (iso: string) => formatMarketDate(iso, dateTag, timeZone, { day: "numeric", month: "short", year: "numeric" });
   const renewal = detail.data ? renewalNotice(detail.data.renewal, t, shortDate) : null;
+  // F79: a renewal on hold (not the bank check, which has its own wording) or being retried.
+  const heldRenewal = detail.data?.renewal?.state === "HELD" && !awaitingBankCheck;
+  const retryAt = detail.data?.renewal?.state === "RETRYING" ? (detail.data.renewal.nextAttemptAt ?? null) : null;
   // While paused the stored billing day is not a charge date: show the first charge after the pause.
   const nextCharge = detail.data
     ? (detail.data.nextChargeAt ?? (detail.data.status === "ACTIVE" ? detail.data.nextBillingAt : null))
@@ -249,9 +252,22 @@ function SubscriptionDetailPage({ id, zoneCode, brandCode }: { id: string; zoneC
                 // U137: one tile for the next box: when, which fragrance, and what is charged then.
                 <Summary
                   label={t("subs.detail.nextBoxCaps")}
-                  value={nextCharge ? shortDate(nextCharge) : t("subs.detail.notScheduled")}
+                  value={
+                    heldRenewal
+                      ? t("subs.detail.onHold")
+                      : retryAt
+                        ? shortDate(retryAt)
+                        : nextCharge
+                          ? shortDate(nextCharge)
+                          : t("subs.detail.notScheduled")
+                  }
                   hint={
-                    nextCharge
+                    // F79: a renewal on hold or being retried is not "charged on" a date gone by.
+                    heldRenewal
+                      ? t("subs.detail.onHoldHint")
+                      : retryAt
+                        ? t("subs.detail.retryHint")
+                        : nextCharge
                       ? detail.data.status === "PAUSED"
                         ? t("subs.note.resumesCharge", {
                             date: formatMarketDate(nextCharge, longTag, timeZone, { year: "numeric", month: "long", day: "numeric" }),
@@ -344,7 +360,8 @@ function SubscriptionDetailPage({ id, zoneCode, brandCode }: { id: string; zoneC
                 </LocaleLink>
               </section>
             ) : null}
-            {renewal ? (
+            {/* The retry date is in the Next box tile; a hold still says why here, with its action. */}
+            {renewal && !retryAt ? (
               <p className={`${orderNotice} ${renewal.tone === "warning" ? orderNoticeTone.error : orderNoticeTone.info}`} role="status">
                 {renewal.text}
               </p>

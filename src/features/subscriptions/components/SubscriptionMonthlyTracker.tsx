@@ -104,7 +104,17 @@ export function SubscriptionMonthlyTracker({
               className={`flex min-w-0 flex-col gap-2.5 rounded-[14px] bg-white p-2.5 ${border}`}
             >
               <div className={`flex aspect-square items-center justify-center overflow-hidden rounded-[10px] ${chosen ? "bg-white" : "border-2 border-dashed border-[#D9CBB6] bg-[#FBF8F2] text-[13px] font-semibold text-[#6E5A50]"}`}>
-                {chosen ? (row.imageUrl ? <MediaImage src={row.imageUrl} alt="" width={200} height={200} className="h-full w-full object-contain p-2" /> : <FragranceMark />) : idle ? t(row.payment === "PAUSED" ? "subs.text.pausedMonth" : "subs.text.skipped") : t("subs.tracker.notChosen")}
+                {chosen ? (
+                  row.imageUrl ? <MediaImage src={row.imageUrl} alt="" width={200} height={200} className="h-full w-full object-contain p-2" /> : <FragranceMark />
+                ) : idle ? (
+                  // The chip below names it (Skipped / Paused): the box shows a quiet mark, not the word twice.
+                  <svg viewBox="0 0 24 24" className="size-8 text-[#B9A890]" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" aria-hidden="true">
+                    <circle cx="12" cy="12" r="8.5" />
+                    <path d="M6 18 18 6" />
+                  </svg>
+                ) : (
+                  t("subs.tracker.notChosen")
+                )}
               </div>
               <div className="flex flex-col gap-1 px-0.5">
                 <strong className="text-[15px] font-bold text-[#2B1D17]">{row.label}</strong>
