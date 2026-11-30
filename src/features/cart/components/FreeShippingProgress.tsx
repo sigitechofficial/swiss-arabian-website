@@ -95,7 +95,8 @@ function ConfettiBurst({ burstId }: { burstId: number }) {
 
 type FreeShippingProgressProps = {
   subtotal: number;
-  currency?: string;
+  /** The bag's currency; null when not known (amounts are then shown without one). */
+  currency: string | null;
 };
 
 /**
@@ -103,7 +104,7 @@ type FreeShippingProgressProps = {
  */
 export function FreeShippingProgress({
   subtotal,
-  currency = "AED",
+  currency,
 }: FreeShippingProgressProps) {
   const reduce = useReducedMotion();
   const [burstId, setBurstId] = useState(0);

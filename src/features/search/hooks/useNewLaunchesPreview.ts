@@ -3,6 +3,7 @@
 import { useMemo } from "react";
 import { keepPreviousData } from "@tanstack/react-query";
 import { useApiQuery } from "@/lib/api/queryHooks";
+import { firstCurrencyCode } from "@/lib/format/money";
 import type { ProductSummary } from "@/features/catalog/types/product";
 import { merchKeys } from "@/features/merchandising/api/merch.keys";
 import { fetchMerchCollectionRail } from "@/features/merchandising/api/merch.service";
@@ -27,7 +28,7 @@ export function useNewLaunchesPreview(enabled = true, limit = SEARCH_NEW_IN_LIMI
 
   return useMemo(() => {
     const fallbackCurrency =
-      query.data?.context.currencyCode?.trim() || currencyCode || "AED";
+      firstCurrencyCode(query.data?.context.currencyCode, currencyCode);
     return (query.data?.products ?? [])
       .map((card) => merchCardToSummary(card, fallbackCurrency))
       .filter((item): item is ProductSummary => Boolean(item?.slug))

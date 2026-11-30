@@ -1,6 +1,7 @@
 "use client";
 
 import { toast } from "@/components/ui/Toaster";
+import { firstCurrencyCode } from "@/lib/format/money";
 import { pageTranslator } from "@/lib/i18n/pageTranslator";
 import { useCartStore } from "@/stores/useCartStore";
 import { useUiStore } from "@/stores/useUiStore";
@@ -15,7 +16,8 @@ export type AddToCartInput = {
   title?: string;
   imageUrl?: string | null;
   price?: number | null;
-  currency?: string;
+  /** The price's currency (the product's, as the catalogue sent it); null when it is not known. */
+  currency: string | null;
   sizeLabel?: string;
 };
 
@@ -34,6 +36,12 @@ export function useAddToCart() {
      */
     addToCart: async (opts: AddToCartInput) => {
       const quantity = opts.quantity ?? 1;
+      // The product's own currency, else the selected market's. Never a default currency: with
+      // neither, the bag waits for the server's line (which names its currency) instead.
+      const currency = firstCurrencyCode(
+        opts.currency,
+        useUiStore.getState().catalogContext?.currencyCode,
+      );
 
       if (opts.sku || opts.variantId) {
         addItemOptimistic({
@@ -45,20 +53,25 @@ export function useAddToCart() {
             title: opts.title ?? "",
             imageUrl: opts.imageUrl ?? undefined,
             unitPrice: opts.price ?? 0,
-            currency: opts.currency ?? "AED",
+            currency,
             sizeLabel: opts.sizeLabel,
           },
         });
       } else if (opts.slug && opts.title) {
         // No live backend variant for this product yet — kept client-side
         // only (persisted, shown in the drawer/bag page), never synced.
+        // Without a currency its price cannot be shown, so it is not added.
+        if (!currency) {
+          toast(pageTranslator()("error.productNotPurchasable"), "error");
+          return;
+        }
         addLocalLine({
           variantId: opts.slug,
           slug: opts.slug,
           title: opts.title,
           imageUrl: opts.imageUrl ?? undefined,
           unitPrice: opts.price ?? 0,
-          currency: opts.currency ?? "AED",
+          currency,
           quantity,
           sizeLabel: opts.sizeLabel ?? "Extrait de Parfum · 50 ml",
         });

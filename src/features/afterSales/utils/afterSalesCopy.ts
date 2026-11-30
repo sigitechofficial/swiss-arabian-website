@@ -1,4 +1,4 @@
-import { formatMoney } from "@/lib/format/money";
+import { formatMoney, readCurrencyCode } from "@/lib/format/money";
 import { intlLocale } from "@/lib/i18n/locales";
 import {
   englishTranslator,
@@ -38,7 +38,8 @@ export function afterSalesCopyValues(
   if (raw.days != null) values.count = Number(raw.days);
   if (raw.minutes != null) values.count = Number(raw.minutes);
   if (raw.amount != null) {
-    values.money = formatMoney(Number(raw.amount), String(raw.currencyCode || "AED"));
+    // The server's own currency for the amount; without one the amount is shown alone.
+    values.money = formatMoney(Number(raw.amount), readCurrencyCode(raw.currencyCode));
   }
   if (raw.percent != null) values.percent = String(raw.percent);
   if (raw.points != null) values.points = String(raw.points);

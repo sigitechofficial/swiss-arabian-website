@@ -3,7 +3,7 @@ import { resolveCatalogImageUrl } from "@/features/catalog/utils/resolveCatalogI
 import { stripHtml } from "@/features/catalog/utils/catalogHtml";
 import type { CmsProductCard } from "../types/cmsHome.types";
 import { parseMoney } from "@/lib/format/money";
-import { readSellingPrice } from "@/features/catalog/utils/priceSummary";
+import { readSellingMoney } from "@/features/catalog/utils/priceSummary";
 
 function galleryUrls(raw: CmsProductCard): string[] {
   const fromGallery = (raw.images ?? [])
@@ -27,8 +27,8 @@ function galleryUrls(raw: CmsProductCard): string[] {
 export function mapCmsProduct(raw: CmsProductCard): ProductSummary | null {
   if (!raw?.productId || !raw.slug?.trim()) return null;
 
-  const currency = raw.priceSummary?.currencyCode?.trim() || "AED";
-  const price = readSellingPrice(raw.priceSummary);
+  // The card's own currency (CMS cards are resolved per market); none: no price.
+  const { price, currency } = readSellingMoney(raw.priceSummary);
   const availableQty = parseMoney(raw.inventorySummary?.availableQty);
   const inStock =
     raw.inventorySummary?.hasAvailableInventory === true ||

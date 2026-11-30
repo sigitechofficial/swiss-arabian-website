@@ -224,7 +224,7 @@ export function deliveryEta(method: DeliveryMethodOption, t: Translator = pageTr
  */
 export function deliveryFeeLabel(
   method: DeliveryMethodOption,
-  currency: string,
+  currency: string | null,
   t: Translator = pageTranslator(),
 ): string {
   if (method.estimatedFee == null || method.estimatedFee.trim() === "") return "";

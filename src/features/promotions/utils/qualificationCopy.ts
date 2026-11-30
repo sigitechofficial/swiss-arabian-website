@@ -18,7 +18,7 @@ function safeBackendMessage(message: string | null | undefined, reason: string):
   return text;
 }
 
-function spendToUnlock(amount: string, currency: string, label: string, t: Translator): string {
+function spendToUnlock(amount: string, currency: string | null, label: string, t: Translator): string {
   return t("promotions.qualify.spendToUnlock", { amount: formatMoney(Number(amount), currency), offer: label });
 }
 
@@ -28,7 +28,7 @@ function spendToUnlock(amount: string, currency: string, label: string, t: Trans
  */
 export function offerQualificationMessage(
   offer: PromotionOffer,
-  currency = "AED",
+  currency: string | null,
   options?: { shippingApplied?: boolean },
   t: Translator = pageTranslator(),
 ): string | null {

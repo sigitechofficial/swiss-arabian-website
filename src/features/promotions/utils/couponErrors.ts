@@ -17,7 +17,7 @@ export function couponErrorContext(error: unknown): Record<string, unknown> {
 }
 
 /** The code needs a bigger bag: the shop says by how much (the server's facts). */
-function spendMoreMessage(error: ApiClientError, currency: string, t: Translator): string | null {
+function spendMoreMessage(error: ApiClientError, currency: string | null, t: Translator): string | null {
   if (error.code !== "COUPON_NOT_APPLICABLE_MIN_ORDER") return null;
   const ctx = couponErrorContext(error);
   const amount = [ctx.remainingAmount, ctx.minOrderAmount]
@@ -29,7 +29,7 @@ function spendMoreMessage(error: ApiClientError, currency: string, t: Translator
 /** A refused offer code, as the shopper reads it. */
 export function couponErrorMessage(
   error: unknown,
-  currency = "AED",
+  currency: string | null,
   t: Translator = pageTranslator(),
 ): string {
   if (error instanceof ApiClientError) {

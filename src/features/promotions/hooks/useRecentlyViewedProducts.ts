@@ -5,14 +5,16 @@ import { useQuery } from "@tanstack/react-query";
 import type { CatalogProduct } from "@/features/catalog/constants/catalogProducts";
 import { toCatalogProduct } from "@/features/catalog/utils/toCatalogProduct";
 import { useHydrated } from "@/hooks/useHydrated";
+import { readCurrencyCode } from "@/lib/format/money";
 import { useUiStore } from "@/stores/useUiStore";
 import { fetchEmptyBag } from "../api/promotions.service";
 import type { EmptyBagProduct } from "../types/emptyBag";
 import { readViewed } from "../utils/emptyBagMemory";
 
-function asCatalog(product: EmptyBagProduct, currency: string): CatalogProduct | null {
+/** `currency`: the market's, which the amounts are in; null when not known (no price shown). */
+function asCatalog(product: EmptyBagProduct, currency: string | null): CatalogProduct | null {
   if (!product.productId || !product.slug) return null;
-  const amount = product.amount != null ? Number(product.amount) : NaN;
+  const amount = currency && product.amount != null ? Number(product.amount) : NaN;
   return toCatalogProduct({
     id: product.productId,
     slug: product.slug,
@@ -36,7 +38,8 @@ function asCatalog(product: EmptyBagProduct, currency: string): CatalogProduct |
  */
 export function useRecentlyViewedProducts(excludeProductId: string, limit = 4) {
   const zoneCode = useUiStore((state) => state.catalogContext?.zoneCode) ?? "";
-  const currency = useUiStore((state) => state.catalogContext?.currencyCode) || "AED";
+  // The amounts are in the selected market's currency (the API sends no code per product).
+  const currency = readCurrencyCode(useUiStore((state) => state.catalogContext?.currencyCode));
   const hydrated = useHydrated();
   const ids = useMemo(
     () => (hydrated ? readViewed().filter((id) => id && id !== excludeProductId) : []),

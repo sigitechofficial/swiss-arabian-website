@@ -24,12 +24,13 @@ import {
 
 export function GiftWithPurchase({
   snapshot,
-  currency = "AED",
+  currency,
   selectable = true,
   surface = "page",
 }: {
   snapshot?: PromotionSnapshotV1 | null;
-  currency?: string;
+  /** The bag's currency; null when not known. */
+  currency: string | null;
   /** Checkout shows the awarded gift. Choice and change stay on the bag. */
   selectable?: boolean;
   /** The bag drawer gets compact gift rows. */

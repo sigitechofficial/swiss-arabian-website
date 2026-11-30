@@ -1,3 +1,5 @@
+import { readCurrencyCode } from "@/lib/format/money";
+
 export type StorefrontFacetOption = {
   code: string;
   label: string;
@@ -5,7 +7,8 @@ export type StorefrontFacetOption = {
 };
 
 export type StorefrontCatalogFacets = {
-  price: { min: string; max: string; currencyCode: string } | null;
+  /** `currencyCode` null: the API named no currency for the range (callers use the market's). */
+  price: { min: string; max: string; currencyCode: string | null } | null;
   concentration: StorefrontFacetOption[];
   houseCollection: StorefrontFacetOption[];
   featuredNote: StorefrontFacetOption[];
@@ -72,10 +75,7 @@ function parsePriceRange(
   const min = row.min == null ? "" : String(row.min).trim();
   const max = row.max == null ? "" : String(row.max).trim();
   if (!min || !max) return null;
-  const currencyCode =
-    typeof row.currencyCode === "string" && row.currencyCode.trim()
-      ? row.currencyCode.trim()
-      : "AED";
+  const currencyCode = readCurrencyCode(row.currencyCode);
   return { min, max, currencyCode };
 }
 

@@ -7,6 +7,8 @@ import { useCatalogPlp } from "@/features/catalog/hooks/useCatalogPlp";
 import { useListingNavigation } from "@/features/catalog/hooks/useListingNavigation";
 import type { CatalogListingQuery, CatalogListingSort } from "@/features/catalog/types/catalogFacets";
 import { useMarketMerchSettings } from "@/features/markets/hooks/useMarketMerchSettings";
+import { useMarketCurrency } from "@/features/markets/hooks/useMarketCurrency";
+import { firstCurrencyCode } from "@/lib/format/money";
 import { useShopLocale } from "@/lib/i18n/ShopLocaleProvider";
 import { useSapilCopy } from "../../i18n/SapilCopy";
 import { formatSapilPrice } from "../shared/money";
@@ -61,8 +63,13 @@ export function useSapilListing({
   const plp = useCatalogPlp(source, query, initialListing, initialZoneCode);
   const nav = useListingNavigation(query, keep);
 
-  const currency =
-    plp.facets?.price?.currencyCode || plp.products?.find((p) => p.currency)?.currency || "AED";
+  const marketCurrency = useMarketCurrency();
+  // The listing's own currency (price range, else its products), else the selected market's.
+  const currency = firstCurrencyCode(
+    plp.facets?.price?.currencyCode,
+    plp.products?.find((p) => p.currency)?.currency,
+    marketCurrency,
+  );
   const money = useCallback((n: number) => formatSapilPrice(n, currency, locale), [currency, locale]);
 
   const bands = useMemo(
@@ -102,6 +109,8 @@ export function useSapilListing({
     toolbar,
     total,
     fromPrice: Number.isFinite(fromPrice) ? fromPrice : null,
+    /** The listing's currency (ISO 4217), else the market's; null when neither is known. */
+    currency,
     money,
     priceEditTiers,
     nextHref,

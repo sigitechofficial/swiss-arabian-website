@@ -61,30 +61,30 @@ describe("qualification copy", () => {
   });
 
   it("uses safe copy for quantity and required-product misses", () => {
-    expect(offerQualificationMessage({ rejected: { reason: "MIN_ORDER_QUANTITY" } })).toBe(
+    expect(offerQualificationMessage({ rejected: { reason: "MIN_ORDER_QUANTITY" } }, "AED")).toBe(
       "Add more items to unlock this offer.",
     );
-    expect(offerQualificationMessage({ rejected: { reason: "MIN_ELIGIBLE_QUANTITY" } })).toBe(
+    expect(offerQualificationMessage({ rejected: { reason: "MIN_ELIGIBLE_QUANTITY" } }, "AED")).toBe(
       "Add more eligible items to unlock this offer.",
     );
-    expect(offerQualificationMessage({ rejected: { reason: "REQUIRED_PRODUCT_MISSING" } })).toBe(
+    expect(offerQualificationMessage({ rejected: { reason: "REQUIRED_PRODUCT_MISSING" } }, "AED")).toBe(
       "Add the required item to use this offer.",
     );
   });
 
   it("uses customer-safe copy for Loyalty eligibility misses", () => {
-    expect(offerQualificationMessage({ rejected: { reason: "LOYALTY_TIER_REQUIRED" } })).toBe(
+    expect(offerQualificationMessage({ rejected: { reason: "LOYALTY_TIER_REQUIRED" } }, "AED")).toBe(
       "This offer isn’t available with your current Rewards status.",
     );
-    expect(offerQualificationMessage({ rejected: { reason: "LOYALTY_TIER_MISMATCH" } })).toBe(
+    expect(offerQualificationMessage({ rejected: { reason: "LOYALTY_TIER_MISMATCH" } }, "AED")).toBe(
       "This offer isn’t available with your current Rewards status.",
     );
     expect(
       offerQualificationMessage({
         rejected: { reason: "LOYALTY_MEMBER_REQUIRED", message: "Join Rewards to use this offer." },
-      }),
+      }, "AED"),
     ).toBe("Join Rewards to use this offer.");
-    expect(offerQualificationMessage({ rejected: { reason: "LOYALTY_TIER_REQUIRED" } })).not.toMatch(
+    expect(offerQualificationMessage({ rejected: { reason: "LOYALTY_TIER_REQUIRED" } }, "AED")).not.toMatch(
       /Gold|Silver|requiredTier/,
     );
   });
@@ -94,12 +94,12 @@ describe("qualification copy", () => {
       offerQualificationMessage({
         selected: true,
         qualification: { status: "PENDING", pendingReason: "PAYMENT_METHOD_REQUIRED" },
-      }),
+      }, "AED"),
     ).toBe("Select an eligible payment method at checkout to use this offer.");
     expect(
       offerQualificationMessage({
         qualification: { status: "PENDING", pendingReason: "SHIPPING_METHOD_REQUIRED" },
-      }),
+      }, "AED"),
     ).toBe("Select an eligible delivery method at checkout to use this offer.");
   });
 
@@ -118,7 +118,7 @@ describe("qualification copy", () => {
     const message = offerQualificationMessage({
       title: "Free shipping",
       qualification: { status: "PENDING", pendingReason: "SHIPPING_METHOD_REQUIRED" },
-    });
+    }, "AED");
     expect(message).not.toMatch(/unlocked/i);
     expect(message).not.toMatch(/applied/i);
   });

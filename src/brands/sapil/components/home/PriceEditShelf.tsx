@@ -3,6 +3,7 @@
 import { useMemo } from "react";
 import { MediaImage } from "@/components/ui/MediaImage";
 import type { ProductSummary } from "@/features/catalog/types/product";
+import { hasProductPrice } from "@/features/catalog/utils/productPrice";
 import { useCatalogPlp } from "@/features/catalog/hooks/useCatalogPlp";
 import { useMarketSettings } from "@/features/markets/hooks/useMarketSettings";
 import { useSapilCopy } from "../../i18n/SapilCopy";
@@ -38,9 +39,9 @@ export function priceBands(prices: number[], ceiling: number): PriceBand[] {
 }
 
 /** Five bottles for the shelf, one per price where possible (v9 `shelfPicks`). */
-export function shelfPicks(products: ProductSummary[]): ProductSummary[] {
+export function shelfPicks<T extends ProductSummary>(products: T[]): T[] {
   const withImage = products.filter((p) => p.imageUrl && p.price != null);
-  const picks: ProductSummary[] = [];
+  const picks: T[] = [];
   for (const p of withImage) {
     if (picks.length >= 5) break;
     if (!picks.some((x) => x.price === p.price)) picks.push(p);
@@ -67,7 +68,7 @@ export function PriceEditShelf({ copy }: { copy?: PriceEditCopy } = {}) {
   const currency = settings.currencyCode;
   const listing = useCatalogPlp({ kind: "products" }, { page: 1, maxPrice: tier != null ? String(tier) : undefined, sort: "price_desc" });
   const products = useMemo(
-    () => (tier == null ? [] : (listing.products ?? []).filter((p) => p.price != null && p.price <= tier)),
+    () => (tier == null ? [] : (listing.products ?? []).filter(hasProductPrice).filter((p) => p.price <= tier)),
     [listing.products, tier],
   );
   if (tier == null || !currency || !products.length) return null;
@@ -163,7 +164,7 @@ export function PriceEditShelf({ copy }: { copy?: PriceEditCopy } = {}) {
               <SapilLink
                 key={p.id}
                 href={`/products/${p.slug}`}
-                aria-label={t("home.shelfItem", { name: p.title, price: price(p.price as number, p.currency) })}
+                aria-label={t("home.shelfItem", { name: p.title, price: price(p.price, p.currency) })}
                 className={cx(
                   "group/sb relative z-[1] flex-[1_1_0] min-w-0 block",
                   SHELF_HEIGHTS[i],

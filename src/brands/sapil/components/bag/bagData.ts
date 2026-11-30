@@ -89,7 +89,8 @@ export function toFreeDelivery(input: {
   unlocked: boolean;
   progress: number;
   remaining: number;
-  currency: string;
+  /** The bag's (or market's) currency; null when not known. */
+  currency: string | null;
   money: SapilMoney;
 }): SapilFreeDelivery | null {
   const { empty, threshold, unlocked, progress, remaining, currency, money } = input;
