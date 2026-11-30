@@ -129,10 +129,16 @@ async function request<T>(
     try {
       json = JSON.parse(text) as ApiEnvelope<T>;
     } catch {
+      // The API always answers in JSON. A server error that isn't JSON comes from what stands in
+      // front of it (the site's proxy, a gateway) when the API can't be reached: say so (U107),
+      // not "something went wrong".
       throw new ApiClientError(res.status, {
-        code: CLIENT_ERROR_CODES.unexpectedResponse,
+        code: res.status >= 500 ? CLIENT_ERROR_CODES.unreachable : CLIENT_ERROR_CODES.unexpectedResponse,
       });
     }
+  } else if (res.status >= 502 && res.status <= 504) {
+    // An empty gateway error: the API didn't answer.
+    throw new ApiClientError(res.status, { code: CLIENT_ERROR_CODES.unreachable });
   }
 
   const errorCode =

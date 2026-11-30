@@ -3,11 +3,12 @@ import { ApiClientError } from "@/lib/api/apiError";
 import type { MessageKey, Translator } from "@/lib/i18n/messages";
 import { pageTranslator } from "@/lib/i18n/pageTranslator";
 import type { SubscriptionDetail, SubscriptionPaymentMethod } from "../types/subscription.types";
+import { cardSchemeName, maskedCardDigits } from "@/lib/format/cardScheme";
+
+export { cardSchemeName };
 
 export function maskedCardLast4(last4: string | null | undefined): string | null {
-  const digits = (last4 ?? "").replace(/\D/g, "");
-  if (digits.length !== 4) return null;
-  return `•••• ${digits}`;
+  return maskedCardDigits(last4);
 }
 
 const CARD_STATUS: Record<string, MessageKey> = {
@@ -28,7 +29,7 @@ export function paymentMethodSummary(
 ): string | null {
   if (!card) return null;
   const last4 = maskedCardLast4(card.last4);
-  const brand = card.brand?.trim() || t("subs.card.card");
+  const brand = cardSchemeName(card.brand) ?? t("subs.card.card");
   const expiry = card.expiryMonth && card.expiryYear ? `${card.expiryMonth}/${card.expiryYear}` : null;
   return [brand, last4, expiry ? t("subs.card.expires", { expiry }) : null, paymentMethodStatusLabel(card.status, t)]
     .filter(Boolean)

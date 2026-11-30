@@ -23,6 +23,7 @@ import { MediaImage } from "@/components/ui/MediaImage";
 import { useMarketTimeZone } from "@/lib/storefront/MarketTimeZoneProvider";
 import { formatMarketDate } from "@/lib/format/marketDate";
 import { formatMoney } from "@/lib/format/money";
+import { subscriptionStatusTone } from "../utils/subscriptionStatusTone";
 
 type ListFilter = "all" | "active" | "pending";
 
@@ -52,7 +53,16 @@ function money(currency: string, amount: string) {
 function billingNote(item: SubscriptionSummary, t: Translator, locale: string, timeZone: string) {
   if (item.status === "PENDING_ACTIVATION") return t("subs.note.pending");
   if (item.status === "PAUSED") return t("subs.note.paused");
-  if (item.status === "CANCELLED") return t("subs.note.cancelled");
+  if (item.status === "CANCELLED") {
+    // U106: when it ended, and that nothing more is charged.
+    if (!item.cancelledAt) return t("subs.detail.noFurtherPayments");
+    const date = formatMarketDate(item.cancelledAt, locale === "en" ? "en-GB" : intlLocale(locale), timeZone, {
+      day: "numeric",
+      month: "short",
+      year: "numeric",
+    });
+    return t("subs.note.cancelledOn", { date });
+  }
   const nextCharge = item.nextChargeAt ?? (item.status === "ACTIVE" ? item.nextBillingAt : null);
   if (nextCharge) {
     const date = formatMarketDate(nextCharge, locale === "en" ? "en-GB" : intlLocale(locale), timeZone, {
@@ -145,16 +155,17 @@ export function AccountSubscriptionsPageView() {
                 {visible.map((item) => {
                   const price = subscriptionPriceLines(item, t);
                   const pendingCard = item.status === "PENDING_ACTIVATION";
+                  const closed = item.status === "CANCELLED";
                   return (
                     <li key={item.id} className="flex flex-col overflow-hidden rounded-[20px] border border-[#E6DCCB] bg-white">
-                      <div className={`relative flex h-[170px] items-center justify-center overflow-hidden ${pendingCard ? "bg-[#F3EEE6]" : "bg-[#F1E6D6]"}`}>
+                      <div className={`relative flex h-[170px] items-center justify-center overflow-hidden ${item.imageUrl ? "border-b border-[#EFE6D8] bg-white" : pendingCard ? "bg-[#F3EEE6]" : "bg-[#F1E6D6]"}`}>
                         {item.imageUrl ? (
                           <MediaImage src={item.imageUrl} alt="" width={360} height={360} className="h-full w-full object-contain p-6" />
                         ) : (
                           <FragrancePair muted={pendingCard} />
                         )}
-                        <span className={`absolute top-3.5 start-3.5 inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1 text-xs font-semibold ${pendingCard ? "text-[#7A4B0B]" : item.status === "ACTIVE" ? "text-[#1F5B30]" : "text-[#5A463C]"}`}>
-                          <span className={`size-2 rounded-full ${pendingCard ? "bg-[#C98A1E]" : item.status === "ACTIVE" ? "bg-[#2E7D45]" : "bg-[#8E4636]"}`} />
+                        <span className={`absolute top-3.5 start-3.5 inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1 text-xs font-semibold ${subscriptionStatusTone(pendingCard ? "PENDING_ACTIVATION" : item.status).text}`}>
+                          <span className={`size-2 rounded-full ${subscriptionStatusTone(pendingCard ? "PENDING_ACTIVATION" : item.status).dot}`} />
                           {statusLabel(item.status, t)}
                         </span>
                       </div>
@@ -163,16 +174,19 @@ export function AccountSubscriptionsPageView() {
                           <span className="text-xs font-medium tracking-[0.08em] text-[#6E5A50]">{item.audience ? `${audienceLabel(item.audience, t)} · ` : ""}{modeLabel(item.selectionMode, t)}</span>
                           <span className="text-lg font-semibold">{item.planName?.trim() || t("subs.detail.title")}</span>
                         </div>
-                        <div className="flex items-baseline gap-1.5">
-                          <span className="text-[1.75rem] font-semibold">{price.available ? money(item.currencyCode, price.totalAmount) : "—"}</span>
+                        {/* U106: a cancelled plan charges nothing: its old price is muted and not broken down. */}
+                        <div className={`flex items-baseline gap-1.5 ${closed ? "text-[#8A7768]" : ""}`}>
+                          <span className={closed ? "text-lg font-medium" : "text-[1.75rem] font-semibold"}>{price.available ? money(item.currencyCode, price.totalAmount) : "—"}</span>
                           <span className="text-sm text-[#6E5A50]">{t("subs.perMonth")}</span>
                         </div>
+                        {closed ? null : (
                         <dl className="m-0 flex flex-col gap-2 rounded-xl bg-[#F8F4EC] p-3.5 text-sm">
                           <div className="flex justify-between gap-3"><dt className="text-[#6E5A50]">{t("subs.planPrice")}</dt><dd className="m-0 font-medium">{item.currencyCode} {item.amount}</dd></div>
                           <div className="flex justify-between gap-3"><dt className="text-[#6E5A50]">{t("orders.shipping")}</dt><dd className={`m-0 font-medium ${item.shippingMode === "EXTRA_FIXED" ? "text-[#2B1D17]" : "text-[#1F5B30]"}`}>{item.shippingMode === "EXTRA_FIXED" ? formatMoney(item.shippingAmount ?? "", item.currencyCode) : t("subs.included")}</dd></div>
                         </dl>
+                        )}
                         <p className={`m-0 text-[13px] ${pendingCard ? "text-[#7A4B0B]" : "text-[#5A463C]"}`}>{billingNote(item, t, locale, timeZone)}</p>
-                        <LocaleLink href={`/account/subscription/${item.id}`} className={`mt-auto inline-flex h-11 items-center justify-center rounded-full px-4 text-sm font-semibold no-underline ${pendingCard ? "border border-[#C9B49C] bg-white text-[#2B1D17]" : "bg-[#8E4636] text-white"}`}>
+                        <LocaleLink href={`/account/subscription/${item.id}`} className={`mt-auto inline-flex h-11 items-center justify-center rounded-full px-4 text-sm font-semibold no-underline ${pendingCard || closed ? "border border-[#C9B49C] bg-white text-[#2B1D17]" : "bg-[#8E4636] text-white"}`}>
                           {t("subs.viewAgreement")}
                         </LocaleLink>
                       </div>

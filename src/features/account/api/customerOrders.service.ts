@@ -169,7 +169,13 @@ export interface CustomerOrderDetailResponse {
     promotionSnapshot?: OrderLinePromotionSnapshot | null;
     /** Legacy location of refund records; current backends send top-level `refunds`. */
     refunds?: unknown;
-    selectedPaymentMethod: { providerCode: string | null; methodCode: string | null; displayName?: string | null } | null;
+    selectedPaymentMethod: {
+      providerCode: string | null;
+      methodCode: string | null;
+      displayName?: string | null;
+      /** The saved card that paid (scheme code, last four digits), when one did. */
+      card?: { brand: string | null; last4: string | null } | null;
+    } | null;
     selectedDeliveryMethod: { partnerCode: string | null; methodCode: string | null } | null;
     timeline: { eventType: string; title: string | null; occurredAt: string }[];
     shipments: ShipmentDetail[];

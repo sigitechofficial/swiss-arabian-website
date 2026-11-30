@@ -190,11 +190,14 @@ function SubscriptionsPage({
   );
   const storedGender = genderFromDraft(storedDraft);
   const restored = lockedPlanCode ? draftChoices(storedDraft) : { mode: "surprise" as const, selected: [] as string[] };
-  const mode = modeChoice ?? restored.mode;
   const queue = queueChoice ?? restored.selected;
   const gender =
     genderChoice && choicePlan === activePlanCode ? genderChoice : (storedGender ?? "men");
   const audience: SubscriptionAudience = gender === "men" ? "MEN" : "WOMEN";
+  // Surprise is offered only for audiences with a published year (the server refuses the others
+  // at sign-up): otherwise the shopper picks their own.
+  const surpriseOffered = active ? active.surpriseAudiences.includes(audience) : true;
+  const mode = surpriseOffered ? (modeChoice ?? restored.mode) : "choose";
   // Release a stored agreement the server no longer has pending (decided
   // during render; the flag keeps the decision once the query is disabled).
   const agreementFinished =
@@ -474,18 +477,20 @@ function SubscriptionsPage({
                   ] as const satisfies readonly (readonly [string, MessageKey, MessageKey])[]
                 ).map(([value, titleKey, descriptionKey]) => {
                   const title = t(titleKey, { limit: QUEUE_LIMIT });
-                  const description = t(descriptionKey);
+                  const unavailable = value === "surprise" && !surpriseOffered;
+                  const description = unavailable ? t("subs.club.surpriseNotOffered") : t(descriptionKey);
                   const selected = mode === value;
                   return (
                     <button
                       key={value}
                       type="button"
                       aria-pressed={selected}
+                      disabled={unavailable}
                       // Name is the short title; the explanation is a description.
                       aria-labelledby={`${modeIdPrefix}-${value}-title`}
                       aria-describedby={`${modeIdPrefix}-${value}-description`}
                       onClick={() => pickMode(value as "choose" | "surprise")}
-                      className={`flex min-h-24 flex-col gap-1.5 rounded-2xl px-5 py-4 text-start ${selected ? "border-2 border-[var(--ink,#241f1b)] bg-white" : "border-2 border-[var(--line,#d9ccb4)] bg-[var(--cream,#faf6ee)]"}`}
+                      className={`flex min-h-24 flex-col gap-1.5 rounded-2xl px-5 py-4 text-start disabled:cursor-not-allowed disabled:opacity-60 ${selected ? "border-2 border-[var(--ink,#241f1b)] bg-white" : "border-2 border-[var(--line,#d9ccb4)] bg-[var(--cream,#faf6ee)]"}`}
                     >
                       <span id={`${modeIdPrefix}-${value}-title`} className="text-[length:var(--fs-body-lg)] font-semibold">{title}</span>
                       <span id={`${modeIdPrefix}-${value}-description`} className="text-[0.82rem] leading-normal text-[var(--ink-2,#5b5148)]">{description}</span>

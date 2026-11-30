@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { clearTokens, getAccessToken, getRefreshToken, setTokens } from "@/lib/auth/token";
-import { apiGet } from "./apiClient";
+import { apiGet, apiPost } from "./apiClient";
+import { CLIENT_ERROR_CODES } from "./apiError";
 import { getVisitorId, setTrackingConsent } from "@/lib/analytics/tracker";
 
 describe("api client storefront host", () => {
@@ -80,6 +81,28 @@ describe("api client session refresh", () => {
     await expect(apiGet("/storefront/customer/me")).rejects.toMatchObject({ status: 503 });
     expect(getAccessToken()).toBe("old");
     expect(getRefreshToken()).toBe("refresh");
+  });
+});
+
+describe("api client: the API can't be reached (U107)", () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.restoreAllMocks();
+  });
+
+  it.each([
+    ["the site's proxy answers with its HTML error page", () => new Response("<html>Internal Server Error</html>", { status: 500 })],
+    ["a gateway answers with nothing", () => new Response(null, { status: 502 })],
+  ])("%s: reported as the shop unreachable, not a generic error", async (_label, answer) => {
+    vi.stubGlobal("fetch", vi.fn(async () => answer()));
+    await expect(apiPost("/storefront/auth/login", { identifier: "a@b.test", password: "x" })).rejects.toMatchObject({
+      code: CLIENT_ERROR_CODES.unreachable,
+    });
+  });
+
+  it("a non-JSON answer that isn't a server error stays an unexpected response", async () => {
+    vi.stubGlobal("fetch", vi.fn(async () => new Response("<html>Not here</html>", { status: 404 })));
+    await expect(apiGet("/storefront/site")).rejects.toMatchObject({ code: CLIENT_ERROR_CODES.unexpectedResponse });
   });
 });
 

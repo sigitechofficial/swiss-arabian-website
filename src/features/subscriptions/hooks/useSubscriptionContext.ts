@@ -128,5 +128,8 @@ export function useSubscriptionAccountLinkVisible(): boolean {
   });
   if (!shipped) return false;
   if (open) return true;
+  // U108: a failed settings request (the shop briefly unreachable) must not hide the way to a
+  // customer's subscriptions until the next reload; the page itself explains an unavailable market.
+  if (settings.status === "error") return authed;
   return Boolean(mine.data && mine.data.length > 0);
 }

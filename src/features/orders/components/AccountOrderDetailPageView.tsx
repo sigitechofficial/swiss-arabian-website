@@ -1,5 +1,7 @@
 "use client";
 
+import { cardSchemeName, maskedCardDigits } from "@/lib/format/cardScheme";
+import { countryLabel } from "@/features/account/utils/addressDisplay";
 import { LocaleLink } from "@/lib/i18n/LocaleLink";
 import type { Translator } from "@/lib/i18n/messages";
 import { useShopLocale } from "@/lib/i18n/ShopLocaleProvider";
@@ -108,13 +110,17 @@ function AddressBlock({
   label: string;
   address: { fullName: string | null; address1: string | null; city: string | null; countryCode: string | null };
 }) {
+  const locale = useShopLocale();
   return (
     <div className={orderDetailBlock}>
       <p className={orderFactLabel}>{label}</p>
       <address className={orderDetailText}>
         {address.fullName ? <b>{address.fullName}</b> : null}
         {address.address1 ? <span className="block">{address.address1}</span> : null}
-        <span className="block">{[address.city, address.countryCode].filter(Boolean).join(", ")}</span>
+        {/* The country by name in the page language ("United Arab Emirates"), not its code ("AE"). */}
+        <span className="block">
+          {[address.city, address.countryCode ? countryLabel(address.countryCode, locale) : null].filter(Boolean).join(", ")}
+        </span>
       </address>
     </div>
   );
@@ -563,7 +569,8 @@ export function AccountOrderDetailPageView({ orderId }: { orderId: string }) {
                 <div>
                   <dt className={orderFactLabel}>{t("orders.payment")}</dt>
                   <dd className={`${orderDetailText} font-medium text-[var(--ink,#241f1b)]!`}>
-                    {orderPaymentLabel(order.selectedPaymentMethod, t, locale)}
+                    {/* The card that paid when the order knows it (subscription boxes), else the method's name. */}
+                    {orderCardLabel(order.selectedPaymentMethod?.card, t) ?? orderPaymentLabel(order.selectedPaymentMethod, t, locale)}
                   </dd>
                 </div>
               </dl>
@@ -602,4 +609,14 @@ export function AccountOrderDetailPageView({ orderId }: { orderId: string }) {
       </div>
     </AccountPageShell>
   );
+}
+
+/** "Visa •••• 4242" for the saved card that paid; null when the order doesn't know one. */
+function orderCardLabel(
+  card: { brand: string | null; last4: string | null } | null | undefined,
+  t: (key: "subs.card.card") => string,
+): string | null {
+  const digits = maskedCardDigits(card?.last4);
+  if (!card || !digits) return null;
+  return `${cardSchemeName(card.brand) ?? t("subs.card.card")} ${digits}`;
 }

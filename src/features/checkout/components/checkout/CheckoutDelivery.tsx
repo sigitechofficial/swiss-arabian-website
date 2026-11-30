@@ -72,18 +72,20 @@ export function CheckoutDelivery({
             {...bind("fullName")}
           />
         </label>
-        <label className={fldFull}>
+        {/* Not a <label>: it would name the country button, not the number (U109). */}
+        <div className={fldFull}>
           <span>{t("checkout.form.phone")}</span>
           <PhoneNumberField
             variant="checkout"
             renderLabel={false}
+            label={t("checkout.form.phone")}
             id="delPhone"
             name="delPhone"
             required
             value={shipping.phone}
             onChange={onPhone}
           />
-        </label>
+        </div>
         <label className={fldFull}>
           <span>{t("checkout.form.address1")}</span>
           <PlacesAddressInput

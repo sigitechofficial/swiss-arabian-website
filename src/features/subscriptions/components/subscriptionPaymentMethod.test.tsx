@@ -73,7 +73,9 @@ describe("subscription payment method replacement", () => {
 
   it("shows the masked card and hides replacement when the backend does not allow it", () => {
     renderCard({ canReplace: false });
-    expect(screen.getByText(/visa · •••• 4242 · Expires 12\/2030 · Active/)).toBeInTheDocument();
+    // The scheme by its own name and the masked number, then expiry and state (one line, the name isolated for RTL).
+    expect(screen.getByText("Visa · •••• 4242")).toBeInTheDocument();
+    expect(screen.getByText("Visa · •••• 4242").closest("p")).toHaveTextContent("Visa · •••• 4242 · Expires 12/2030 · Active");
     expect(screen.queryByRole("button", { name: "Change Payment Method" })).not.toBeInTheDocument();
     expect(screen.queryByText("4242424242424242")).not.toBeInTheDocument();
     expect(screen.queryByText(/pm_|inst-/)).not.toBeInTheDocument();

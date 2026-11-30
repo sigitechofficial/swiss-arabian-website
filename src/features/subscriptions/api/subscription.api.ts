@@ -10,6 +10,7 @@ import type {
   RegisterSubscriptionBody,
   StorefrontSubscriptionSettings,
   SubscriptionAudience,
+  SubscriptionDeliveryAddresses,
   SubscriptionDetail,
   SubscriptionQueueView,
   SubscriptionSummary,
@@ -243,6 +244,18 @@ export async function pauseSubscription(
     `/storefront/subscriptions/${encodeURIComponent(id)}/pause`,
     { zoneCode, ...(options.reason ? { reason: options.reason } : {}), ...(options.months ? { months: options.months } : {}) },
   );
+}
+
+/** The customer's saved addresses this subscription can deliver to (the market's country). */
+export async function listSubscriptionAddresses(id: string, zoneCode: string): Promise<SubscriptionDeliveryAddresses> {
+  return apiGet<SubscriptionDeliveryAddresses>(
+    `/storefront/subscriptions/${encodeURIComponent(id)}/addresses?${zoneQuery(zoneCode)}`,
+  );
+}
+
+/** Sends later boxes to another of those addresses (a box already ordered keeps its address). */
+export async function changeSubscriptionAddress(id: string, zoneCode: string, customerAddressId: string): Promise<SubscriptionDetail> {
+  return apiPut<SubscriptionDetail>(`/storefront/subscriptions/${encodeURIComponent(id)}/address`, { zoneCode, customerAddressId });
 }
 
 /** N5: moves the next charge to another day within the market's limit (later months follow). */

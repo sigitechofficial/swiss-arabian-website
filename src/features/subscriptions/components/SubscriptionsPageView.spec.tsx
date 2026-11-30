@@ -70,6 +70,7 @@ describe("subscription landing", () => {
         intervalCount: 1,
         versionNumber: 1,
         publishedAt: "2026-10-19T00:00:00.000Z",
+        surpriseAudiences: ["MEN", "WOMEN"],
       },
       {
         planCode: "B",
@@ -81,6 +82,7 @@ describe("subscription landing", () => {
         intervalCount: 1,
         versionNumber: 1,
         publishedAt: "2026-10-19T00:00:00.000Z",
+        surpriseAudiences: ["MEN", "WOMEN"],
       },
       {
         planCode: "C",
@@ -92,6 +94,7 @@ describe("subscription landing", () => {
         intervalCount: 1,
         versionNumber: 1,
         publishedAt: "2026-10-19T00:00:00.000Z",
+        surpriseAudiences: ["MEN", "WOMEN"],
       },
       {
         planCode: "D",
@@ -103,6 +106,7 @@ describe("subscription landing", () => {
         intervalCount: 1,
         versionNumber: 1,
         publishedAt: "2026-10-19T00:00:00.000Z",
+        surpriseAudiences: ["MEN", "WOMEN"],
       },
     ]);
     renderPage();
@@ -131,6 +135,7 @@ describe("subscription landing", () => {
         intervalCount: 1,
         versionNumber: 1,
         publishedAt: "2026-10-19T00:00:00.000Z",
+        surpriseAudiences: ["MEN", "WOMEN"],
       },
     ]);
     listPlanProducts.mockImplementation(async (_plan: string, zone: string, audience: string) => {
@@ -155,6 +160,44 @@ describe("subscription landing", () => {
     expect(listPlanProducts).toHaveBeenCalledWith("A", "UAE", "WOMEN");
   });
 
+  it("offers Surprise only for an audience with a published year (sign-up refuses the others)", async () => {
+    confirmTestMarket();
+    listSubscriptionPlans.mockResolvedValue([
+      {
+        planCode: "A",
+        name: "One",
+        description: null,
+        amount: "65.00",
+        currencyCode: "AED",
+        intervalUnit: "MONTH",
+        intervalCount: 1,
+        versionNumber: 1,
+        publishedAt: "2026-10-19T00:00:00.000Z",
+        // Only a Men year is published.
+        surpriseAudiences: ["MEN"],
+      },
+    ]);
+    listPlanProducts.mockResolvedValue([{ variantId: "uni", productId: "p", sku: "UNI", name: "Amber" }]);
+    renderPage();
+    // Wait for the plan itself (the mode buttons render before the plans load).
+    await screen.findAllByText("One");
+    const surprise = screen.getByRole("button", { name: "Surprise me" });
+    expect(surprise).toBeEnabled();
+    expect(surprise).toHaveAttribute("aria-pressed", "true");
+
+    fireEvent.click(screen.getByRole("button", { name: "Women" }));
+    await waitFor(() => expect(screen.getByRole("button", { name: "Surprise me" })).toBeDisabled());
+    expect(screen.getByRole("button", { name: "Surprise me" })).toHaveAccessibleDescription(
+      "Not offered for this choice on this plan yet. Pick your own instead.",
+    );
+    // The page moves to picking: the shopper never reaches a sign-up the server refuses.
+    expect(screen.getByRole("button", { name: "Pick my own 12" })).toHaveAttribute("aria-pressed", "true");
+    expect(await screen.findByText("Amber")).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: "Men" }));
+    await waitFor(() => expect(screen.getByRole("button", { name: "Surprise me" })).toBeEnabled());
+  });
+
   it("restores a saved audience on the landing page", async () => {
     confirmTestMarket();
     sessionStorage.setItem(
@@ -172,6 +215,7 @@ describe("subscription landing", () => {
         intervalCount: 1,
         versionNumber: 1,
         publishedAt: "2026-10-19T00:00:00.000Z",
+        surpriseAudiences: ["MEN", "WOMEN"],
       },
     ]);
     listPlanProducts.mockResolvedValue([]);
@@ -194,6 +238,7 @@ describe("subscription landing", () => {
         intervalCount: 1,
         versionNumber: 1,
         publishedAt: "2026-10-19T00:00:00.000Z",
+        surpriseAudiences: ["MEN", "WOMEN"],
       },
       {
         planCode: "B",
@@ -205,6 +250,7 @@ describe("subscription landing", () => {
         intervalCount: 1,
         versionNumber: 1,
         publishedAt: "2026-10-19T00:00:00.000Z",
+        surpriseAudiences: ["MEN", "WOMEN"],
       },
     ]);
     renderPage("A");
@@ -239,6 +285,7 @@ describe("subscription landing", () => {
         intervalCount: 1,
         versionNumber: 1,
         publishedAt: "2026-10-19T00:00:00.000Z",
+        surpriseAudiences: ["MEN", "WOMEN"],
       },
     ]);
     renderPage("A");
@@ -267,6 +314,7 @@ describe("subscription landing", () => {
         intervalCount: 1,
         versionNumber: 1,
         publishedAt: "2026-10-19T00:00:00.000Z",
+        surpriseAudiences: ["MEN", "WOMEN"],
       },
     ]);
     listPlanProducts.mockResolvedValue([
@@ -310,6 +358,7 @@ describe("subscription landing", () => {
         intervalCount: 1,
         versionNumber: 1,
         publishedAt: "2026-10-19T00:00:00.000Z",
+        surpriseAudiences: ["MEN", "WOMEN"],
       },
     ]);
     renderPage();

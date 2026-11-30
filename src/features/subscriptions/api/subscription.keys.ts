@@ -12,6 +12,8 @@ export const subscriptionKeys = {
   mineView: (zoneCode: string) => ["subscriptions", "mine", zoneCode, "view"] as const,
   detail: (id: string, zoneCode: string) => ["subscriptions", "detail", id, zoneCode] as const,
   queue: (id: string, zoneCode: string) => ["subscriptions", "queue", id, zoneCode] as const,
+  /** The saved addresses this subscription can deliver to (the market's country). */
+  addresses: (id: string, zoneCode: string) => ["subscriptions", "addresses", id, zoneCode] as const,
   instruments: (zoneCode: string) => ["subscriptions", "instruments", zoneCode] as const,
   deliveryMethods: (zoneCode: string, countryCode: string) =>
     ["subscriptions", "delivery-methods", zoneCode, countryCode] as const,

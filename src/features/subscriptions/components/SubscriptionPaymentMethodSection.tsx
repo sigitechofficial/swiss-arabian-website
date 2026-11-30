@@ -20,6 +20,7 @@ import {
   websiteSupportsProvider,
 } from "../utils/cardSetup";
 import {
+  cardSchemeName,
   maskedCardLast4,
   paymentMethodErrorMessage,
   paymentMethodStatusLabel,
@@ -189,14 +190,21 @@ export function SubscriptionPaymentMethodSection({
     }
   }
 
+  const cardName = `${cardSchemeName(paymentMethod?.brand) ?? t("subs.card.card")}${last4 ? ` · ${last4}` : ""}`;
+  // Expiry and state, without the card's name (U103: the embedded block names it in its title).
+  const cardDetail = paymentMethod
+    ? [
+        paymentMethod.expiryMonth && paymentMethod.expiryYear
+          ? t("subs.card.expires", { expiry: `${paymentMethod.expiryMonth}/${paymentMethod.expiryYear}` })
+          : null,
+        paymentMethodStatusLabel(paymentMethod.status, t),
+      ]
+        .filter(Boolean)
+        .join(" · ")
+    : "";
   const cardSummary = paymentMethod ? (
     <p className="m-0 text-[0.9rem]">
-      {paymentMethod.brand?.trim() || t("subs.card.card")}
-      {last4 ? ` · ${last4}` : ""}
-      {paymentMethod.expiryMonth && paymentMethod.expiryYear
-        ? ` · ${t("subs.card.expires", { expiry: `${paymentMethod.expiryMonth}/${paymentMethod.expiryYear}` })}`
-        : ""}
-      {` · ${paymentMethodStatusLabel(paymentMethod.status, t)}`}
+      <bdi>{cardName}</bdi> · {cardDetail}
     </p>
   ) : (
     <p className="m-0 text-[0.9rem]">{t("subs.card.none")}</p>
@@ -269,10 +277,16 @@ export function SubscriptionPaymentMethodSection({
     return (
       <div className="flex flex-col gap-3">
         <div className="flex items-center gap-3 rounded-xl bg-[#F8F4EC] px-3.5 py-3">
-          <span className="flex size-9 items-center justify-center rounded-lg bg-white text-[#8E4636]" aria-hidden="true">▭</span>
+          {/* U104: a drawn card, not a "▭" character. */}
+          <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-white text-[#8E4636]" aria-hidden="true">
+            <svg viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round">
+              <rect x="3" y="6" width="18" height="12" rx="2" />
+              <path d="M3 10h18M7 14.5h3" />
+            </svg>
+          </span>
           <div className="min-w-0 flex-1">
-            <div className="text-sm font-semibold">{paymentMethod?.brand?.trim() || t("subs.card.card")}{last4 ? ` · ${last4}` : ""}</div>
-            {nextChargeLabel ? <div className="text-xs text-[#6E5A50]">{nextChargeLabel}</div> : cardSummary}
+            <div className="text-sm font-semibold"><bdi>{cardName}</bdi></div>
+            {paymentMethod ? <div className="text-xs text-[#6E5A50]">{nextChargeLabel ?? cardDetail}</div> : cardSummary}
           </div>
           {changeButton}
         </div>
