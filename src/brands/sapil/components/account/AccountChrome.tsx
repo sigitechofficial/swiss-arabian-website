@@ -1,9 +1,23 @@
 "use client";
 
-import type { ReactNode } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
+import {
+  ChevronRight,
+  CreditCard,
+  Heart,
+  LayoutGrid,
+  LogOut,
+  MapPin,
+  Package,
+  RotateCcw,
+  ShieldCheck,
+  Star,
+  UserRound,
+  type LucideIcon,
+} from "lucide-react";
 import { usePathname } from "next/navigation";
 import { getBrand } from "@/lib/brand";
-import { Breadcrumbs, Eyebrow, Serif, Wrap } from "../../ui";
+import { Breadcrumbs, Wrap } from "../../ui";
 import { cx } from "../../ui/shared";
 import { useSapilCopy, type SapilTranslator } from "../../i18n/SapilCopy";
 import type { SapilCopyKey } from "../../i18n/catalog";
@@ -75,7 +89,25 @@ export function StatusPill({ status, label, tone }: { status?: string; label: st
   );
 }
 
-/** Account page heading: breadcrumbs, eyebrow, serif title with an accent, section chips. */
+/** Icon per account section (the same icon on its tab and on its overview tile). */
+export const SAPIL_ACCOUNT_ICONS: Record<string, LucideIcon> = {
+  "/account": LayoutGrid,
+  "/account/orders": Package,
+  "/account/profile": UserRound,
+  "/account/addresses": MapPin,
+  "/account/wishlist": Heart,
+  "/account/reviews": Star,
+  "/account/returns": RotateCcw,
+  "/account/payments": CreditCard,
+  "/account/security": ShieldCheck,
+};
+
+/**
+ * Account page frame, laid out like Swiss Arabian's account area: a row of section tabs
+ * (icon + label, the current one filled navy), then breadcrumbs, a small eyebrow, the title
+ * and the page actions. The whole area sits on a sand band that ends in a hairline, so it
+ * stands apart from the footer (which sits on the page's paper colour).
+ */
 export function AccountPage({
   title,
   accent,
@@ -94,14 +126,12 @@ export function AccountPage({
   children: ReactNode;
 }) {
   const t = useSapilCopy();
-  const pathname = usePathname() || "";
-  const path = pathname.replace(/^\/[a-z]{2}(?:-[a-z]{2})?(?=\/account)/, "");
-  // The account area sits on a sand band that ends in a hairline, so it stands apart from the
-  // footer (which has no background of its own and sits on the page's paper colour).
   return (
     <div data-sapil-account className="flex-1 bg-sapil-sand border-b border-sapil-line-2">
-      <Wrap className="pt-[28px] pb-[88px] max-900:pt-[20px] max-900:pb-[56px]">
-        <Breadcrumbs label={t("content.breadcrumb")}
+      {nav ? <AccountTabs /> : null}
+      <Wrap className="pt-[20px] pb-[64px] max-900:pb-[48px]">
+        <Breadcrumbs
+          label={t("content.breadcrumb")}
           items={[
             { label: t("account.home"), href: "/" },
             ...(crumb === t("account.account") ? [] : [{ label: t("account.account"), href: "/account" }]),
@@ -109,53 +139,136 @@ export function AccountPage({
           ]}
           LinkComponent={SapilLink}
         />
-        <header className="flex items-end justify-between gap-[16px] flex-wrap mt-[18px] mb-[20px]">
+        <header className="flex flex-wrap items-end justify-between gap-x-[24px] gap-y-[16px] pt-[16px] pb-[28px]">
           <div className="min-w-0">
-            <Eyebrow>{t("account.dashEyebrow")}</Eyebrow>
-            <h1 className="font-sapil-display text-[clamp(34px,4vw,52px)] leading-[1.02] mt-[10px]">
+            <p className="mb-[10px] text-[11px] font-[600] uppercase tracking-[.18em] text-sapil-accent">
+              {t("account.dashEyebrow")}
+            </p>
+            <h1 className="font-sapil-display text-[clamp(1.45rem,2.2vw,1.85rem)] leading-[1.08] tracking-[-0.015em]">
               {title}
-              {accent ? (
-                <>
-                  {" "}
-                  <Serif>{accent}</Serif>
-                </>
-              ) : null}
+              {accent ? <> {accent}</> : null}
             </h1>
-            {lede ? <p className="mt-[10px] text-sapil-ink-2 max-w-[62ch]">{lede}</p> : null}
+            {lede ? <p className="mt-[12px] max-w-[54ch] text-[13px] leading-[1.6] text-sapil-ink-2">{lede}</p> : null}
           </div>
           {actions}
         </header>
-        {nav ? (
-          <nav aria-label={t("account.navLabel")} className="flex gap-[8px] overflow-x-auto pb-[6px] mb-[24px] [scrollbar-width:none]">
-            <ChipLink href="/account" current={path === "/account"}>
-              {t("account.navOverview")}
-            </ChipLink>
-            {SAPIL_ACCOUNT_NAV.map((item) => (
-              <ChipLink key={item.href} href={item.href} current={path === item.href || path.startsWith(`${item.href}/`)}>
-                {t(item.label)}
-              </ChipLink>
-            ))}
-          </nav>
-        ) : null}
         {children}
       </Wrap>
     </div>
   );
 }
 
-/** The v9 `.chip` look as a navigation link (current section in navy). */
-export function ChipLink({ href, current, children }: { href: string; current?: boolean; children: ReactNode }) {
+/** Section tabs: one row that scrolls sideways (no scrollbar) when it does not fit. */
+function AccountTabs() {
+  const t = useSapilCopy();
+  const pathname = usePathname() || "";
+  const path = pathname.replace(/^\/[a-z]{2}(?:-[a-z]{2})?(?=\/account)/, "");
+  const listRef = useRef<HTMLDivElement>(null);
+  const tabs: Array<{ href: string; label: SapilCopyKey }> = [
+    { href: "/account", label: "account.navOverview" },
+    ...SAPIL_ACCOUNT_NAV,
+  ];
+
+  // Scroll only far enough to show the current section (centring it clips the first tab).
+  useEffect(() => {
+    const list = listRef.current;
+    const current = list?.querySelector<HTMLElement>('[aria-current="page"]');
+    if (!list || !current || list.scrollWidth <= list.clientWidth) {
+      if (list) list.scrollLeft = 0;
+      return;
+    }
+    const row = list.getBoundingClientRect();
+    const tab = current.getBoundingClientRect();
+    if (tab.left < row.left) list.scrollLeft -= row.left - tab.left;
+    else if (tab.right > row.right) list.scrollLeft += tab.right - row.right;
+  }, [path]);
+
   return (
-    <SapilLink
-      href={href}
-      aria-current={current ? "page" : undefined}
+    <nav aria-label={t("account.navLabel")} className="border-b border-sapil-line-2">
+      <Wrap>
+        <div
+          ref={listRef}
+          className="flex items-center gap-[2px] overflow-x-auto py-[10px] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+        >
+          {tabs.map((item) => {
+            const current =
+              item.href === "/account" ? path === "/account" : path === item.href || path.startsWith(`${item.href}/`);
+            const Icon = SAPIL_ACCOUNT_ICONS[item.href];
+            return (
+              <SapilLink
+                key={item.href}
+                href={item.href}
+                aria-current={current ? "page" : undefined}
+                className={cx(
+                  "inline-flex h-[36px] shrink-0 items-center gap-[6px] rounded-full px-[11px] text-[12px] whitespace-nowrap [transition:background-color_.2s,color_.2s]",
+                  current
+                    ? "bg-sapil-accent px-[14px] font-[600] text-sapil-white shadow-[0_4px_12px_rgba(22,48,92,.22)]"
+                    : "text-sapil-ink-2 hover:bg-[rgba(22,48,92,.08)] hover:text-sapil-ink [&_svg]:text-sapil-accent",
+                )}
+              >
+                {Icon ? <Icon size={14} strokeWidth={1.8} aria-hidden="true" className="shrink-0" /> : null}
+                {t(item.label)}
+              </SapilLink>
+            );
+          })}
+        </div>
+      </Wrap>
+    </nav>
+  );
+}
+
+/** Account panel (Swiss Arabian's layout): white, hairline border, a small-caps title bar with an optional link. */
+export function AccountPanel({
+  title,
+  id,
+  link,
+  children,
+  className,
+}: {
+  title: ReactNode;
+  id: string;
+  link?: { href: string; label: ReactNode };
+  children: ReactNode;
+  className?: string;
+}) {
+  return (
+    <section
+      aria-labelledby={id}
       className={cx(
-        "shrink-0 h-[40px] px-[16px] rounded-full border text-[14px] font-[500] inline-flex items-center gap-[8px] whitespace-nowrap [transition:all_.18s_var(--sapil-ease)]",
-        current ? "bg-sapil-accent border-sapil-accent text-sapil-white" : "border-sapil-line-2 bg-sapil-card hover:border-sapil-ink",
+        "min-w-0 overflow-hidden rounded-[16px] border border-sapil-line bg-sapil-white shadow-[0_8px_28px_rgba(0,0,0,.04)]",
+        className,
       )}
     >
+      <header className="flex items-center justify-between gap-[16px] border-b border-sapil-line px-[24px] py-[16px] max-600:px-[20px]">
+        <h2 id={id} className="font-sapil-sans text-[12px] font-[600] uppercase leading-[normal] tracking-[.1em] text-sapil-ink">
+          {title}
+        </h2>
+        {link ? (
+          <SapilLink
+            href={link.href}
+            className="inline-flex shrink-0 items-center gap-[4px] text-[12.5px] font-[500] text-sapil-accent hover:underline"
+          >
+            {link.label}
+            <ChevronRight size={14} aria-hidden="true" className="rtl:rotate-180" />
+          </SapilLink>
+        ) : null}
+      </header>
       {children}
-    </SapilLink>
+    </section>
+  );
+}
+
+/** Outlined "Sign out" with its icon, as on Swiss Arabian's account page. */
+export function SignOutButton({ onClick, children }: { onClick: () => void; children: ReactNode }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className="inline-flex h-[40px] items-center justify-center gap-[8px] rounded-full border border-[rgba(30,27,24,.22)] bg-transparent px-[20px] text-[12.5px] font-[600] text-sapil-ink [transition:border-color_.2s] hover:border-sapil-ink"
+    >
+      <LogOut size={15} strokeWidth={1.8} aria-hidden="true" className="rtl:rotate-180" />
+      {children}
+    </button>
   );
 }
 
