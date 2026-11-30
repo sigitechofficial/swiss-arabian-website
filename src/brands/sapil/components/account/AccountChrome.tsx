@@ -96,46 +96,50 @@ export function AccountPage({
   const t = useSapilCopy();
   const pathname = usePathname() || "";
   const path = pathname.replace(/^\/[a-z]{2}(?:-[a-z]{2})?(?=\/account)/, "");
+  // The account area sits on a sand band that ends in a hairline, so it stands apart from the
+  // footer (which has no background of its own and sits on the page's paper colour).
   return (
-    <Wrap className="pt-[28px] pb-[88px] max-900:pt-[20px] max-900:pb-[56px]">
-      <Breadcrumbs label={t("content.breadcrumb")}
-        items={[
-          { label: t("account.home"), href: "/" },
-          ...(crumb === t("account.account") ? [] : [{ label: t("account.account"), href: "/account" }]),
-          { label: crumb },
-        ]}
-        LinkComponent={SapilLink}
-      />
-      <header className="flex items-end justify-between gap-[16px] flex-wrap mt-[18px] mb-[20px]">
-        <div className="min-w-0">
-          <Eyebrow>{t("account.dashEyebrow")}</Eyebrow>
-          <h1 className="font-sapil-display text-[clamp(34px,4vw,52px)] leading-[1.02] mt-[10px]">
-            {title}
-            {accent ? (
-              <>
-                {" "}
-                <Serif>{accent}</Serif>
-              </>
-            ) : null}
-          </h1>
-          {lede ? <p className="mt-[10px] text-sapil-ink-2 max-w-[62ch]">{lede}</p> : null}
-        </div>
-        {actions}
-      </header>
-      {nav ? (
-        <nav aria-label={t("account.navLabel")} className="flex gap-[8px] overflow-x-auto pb-[6px] mb-[24px] [scrollbar-width:none]">
-          <ChipLink href="/account" current={path === "/account"}>
-            {t("account.navOverview")}
-          </ChipLink>
-          {SAPIL_ACCOUNT_NAV.map((item) => (
-            <ChipLink key={item.href} href={item.href} current={path === item.href || path.startsWith(`${item.href}/`)}>
-              {t(item.label)}
+    <div data-sapil-account className="flex-1 bg-sapil-sand border-b border-sapil-line-2">
+      <Wrap className="pt-[28px] pb-[88px] max-900:pt-[20px] max-900:pb-[56px]">
+        <Breadcrumbs label={t("content.breadcrumb")}
+          items={[
+            { label: t("account.home"), href: "/" },
+            ...(crumb === t("account.account") ? [] : [{ label: t("account.account"), href: "/account" }]),
+            { label: crumb },
+          ]}
+          LinkComponent={SapilLink}
+        />
+        <header className="flex items-end justify-between gap-[16px] flex-wrap mt-[18px] mb-[20px]">
+          <div className="min-w-0">
+            <Eyebrow>{t("account.dashEyebrow")}</Eyebrow>
+            <h1 className="font-sapil-display text-[clamp(34px,4vw,52px)] leading-[1.02] mt-[10px]">
+              {title}
+              {accent ? (
+                <>
+                  {" "}
+                  <Serif>{accent}</Serif>
+                </>
+              ) : null}
+            </h1>
+            {lede ? <p className="mt-[10px] text-sapil-ink-2 max-w-[62ch]">{lede}</p> : null}
+          </div>
+          {actions}
+        </header>
+        {nav ? (
+          <nav aria-label={t("account.navLabel")} className="flex gap-[8px] overflow-x-auto pb-[6px] mb-[24px] [scrollbar-width:none]">
+            <ChipLink href="/account" current={path === "/account"}>
+              {t("account.navOverview")}
             </ChipLink>
-          ))}
-        </nav>
-      ) : null}
-      {children}
-    </Wrap>
+            {SAPIL_ACCOUNT_NAV.map((item) => (
+              <ChipLink key={item.href} href={item.href} current={path === item.href || path.startsWith(`${item.href}/`)}>
+                {t(item.label)}
+              </ChipLink>
+            ))}
+          </nav>
+        ) : null}
+        {children}
+      </Wrap>
+    </div>
   );
 }
 
