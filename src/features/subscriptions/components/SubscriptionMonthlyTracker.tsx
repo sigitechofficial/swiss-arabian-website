@@ -54,7 +54,6 @@ export function SubscriptionMonthlyTracker({
   );
   const list = (rows: SubscriptionMonthRow[]) => rows.map((row) => row.label).join(t("subs.registered.listSeparator"));
 
-  const ordered = months.filter((row) => row.payment === "PAID" || row.payment === "SKIPPED" || row.orderNumber).length;
   const delivered = months.filter((row) => row.delivery === "DELIVERED");
   const notDelivered = months.filter((row) => Boolean(row.orderNumber) && row.delivery !== "DELIVERED" && row.delivery !== "SHIPPED");
 
@@ -111,6 +110,11 @@ export function SubscriptionMonthlyTracker({
                   </span>
                   {row.payment === "FAILED" || row.payment === "ACTION_REQUIRED" ? <span className="shrink-0 font-semibold">{t(TRACKER_PAYMENT_LABEL[row.payment])}</span> : null}
                 </span>
+                {row.gift ? (
+                  <span className="min-w-0 truncate text-xs text-[#5A463C]" dir="auto" title={row.gift}>
+                    {t("subs.tracker.freeGift", { name: row.gift })}
+                  </span>
+                ) : null}
                 {idle ? null : (
                   <span className="text-xs text-[#6E5A50]">
                     <bdi className="block truncate" title={row.orderNumber ?? undefined}>

@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useRef, useState } from "react";
+import { useOptionalMarket } from "@/providers/MarketProvider";
 import { Elements, PaymentElement, useElements, useStripe } from "@stripe/react-stripe-js";
 import { getStripe } from "@/lib/stripe/getStripe";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
@@ -45,13 +46,11 @@ type Props = {
 };
 
 function ReplacementCardForm({
-  session,
   returnPath,
   busy,
   onConfirm,
   onMessage,
 }: {
-  session: Session;
   returnPath: string;
   busy: boolean;
   onConfirm: () => Promise<void>;
@@ -60,17 +59,22 @@ function ReplacementCardForm({
   const t = useShopCopy();
   const stripe = useStripe();
   const elements = useElements();
+  // U89: the card's country starts as the market's (Stripe would guess it from the visitor's network).
+  const countryCode = useOptionalMarket()?.catalogContext?.countryCode?.trim().toUpperCase() || null;
   const submitting = useRef(false);
   const [saving, setSaving] = useState(false);
+  // U90: Stripe's form takes a few seconds to appear; say so instead of an empty space.
+  const [formReady, setFormReady] = useState(false);
 
   async function confirm() {
     if (!stripe || !elements || submitting.current || busy) return;
     submitting.current = true;
     setSaving(true);
     try {
+      // Elements was created with this setup's client secret, so it is not passed again: Stripe
+      // refuses both together (an IntegrationError, which read as "check your connection").
       const result = await stripe.confirmSetup({
         elements,
-        clientSecret: session.clientSecret,
         redirect: "if_required",
         confirmParams: { return_url: `${window.location.origin}${returnPath}` },
       });
@@ -90,7 +94,11 @@ function ReplacementCardForm({
 
   return (
     <div className="mt-4 flex flex-col gap-3">
-      <PaymentElement />
+      {formReady ? null : <p className="m-0 text-[0.9rem] text-[#6E5A50]" role="status">{t("subs.card.formLoading")}</p>}
+      <PaymentElement
+        options={countryCode ? { defaultValues: { billingDetails: { address: { country: countryCode } } } } : undefined}
+        onReady={() => setFormReady(true)}
+      />
       <button
         type="button"
         className={`${accountPrimaryCta} max-[599px]:w-full disabled:opacity-60`}
@@ -208,7 +216,8 @@ export function SubscriptionPaymentMethodSection({
     <>
       {open && !session ? (
         <div className="flex flex-col gap-3">
-          {consent ? <p className="m-0 text-[0.9rem]">{consent.text}</p> : (
+          {/* U88: the mandate names a link (the account page): long words wrap inside the panel. */}
+          {consent ? <p dir="auto" className="m-0 whitespace-pre-line text-[0.9rem] [overflow-wrap:anywhere]">{consent.text}</p> : (
             <p className="m-0 text-[0.9rem]" role="status">
               {t("subs.card.consentMissing")}
             </p>
@@ -241,7 +250,6 @@ export function SubscriptionPaymentMethodSection({
       {session && stripePromise ? (
         <Elements stripe={stripePromise} options={{ clientSecret: session.clientSecret }}>
           <ReplacementCardForm
-            session={session}
             returnPath={returnPath}
             busy={busy}
             onMessage={setMessage}

@@ -30,6 +30,8 @@ export type SubscriptionCycleSnapshot = {
   cycleNumber: number;
   status: string;
   sku?: string | null;
+  /** The free gift the box carried (decided when it was charged). */
+  gift?: { sku: string; name: string } | null;
   orderId?: string | null;
   orderNumber?: string | null;
   orderStatus?: string | null;
@@ -43,6 +45,8 @@ export type SubscriptionMonthRow = {
   month: number;
   label: string;
   fragrance: string | null;
+  /** The free gift's name, on a paid box that carried one; never promised for upcoming months. */
+  gift: string | null;
   imageUrl: string | null;
   billingDate: string | null;
   payment: TrackerPaymentStatus;
@@ -235,6 +239,7 @@ export function buildSubscriptionMonths(input: {
       month,
       label: subscriptionMonthName(input.registeredAt, month, input.locale),
       fragrance: planned.fragrance || cycle?.sku?.trim() || null,
+      gift: skipped ? null : cycleGiftName(cycle),
       imageUrl: planned.imageUrl,
       billingDate: !skipped && payment !== "PAID" && month === nextOpenMonth ? input.nextBillingAt : null,
       payment,
@@ -247,6 +252,10 @@ export function buildSubscriptionMonths(input: {
       trackingUrl: skipped || !trackingUrl || !/^https?:\/\//i.test(trackingUrl) ? null : trackingUrl,
     };
   });
+}
+
+function cycleGiftName(cycle: SubscriptionCycleSnapshot | undefined): string | null {
+  return cycle?.gift?.name?.trim() || cycle?.gift?.sku?.trim() || null;
 }
 
 /** The calendar month of a date ("February"), in the market's time zone. */
@@ -305,6 +314,7 @@ export function buildMonthsFromUpcoming(input: {
           ? monthNameOf(cycle.periodStart, locale, tz)
           : subscriptionMonthName(input.registeredAt, cycle.cycleNumber, locale),
         fragrance: skipped ? null : item?.name || cycle.sku?.trim() || null,
+        gift: skipped ? null : cycleGiftName(cycle),
         imageUrl: skipped ? null : item?.imageUrl ?? null,
         billingDate: null,
         payment,
@@ -322,6 +332,8 @@ export function buildMonthsFromUpcoming(input: {
     return {
       label: monthNameOf(row.date, locale, tz),
       fragrance: row.fragrance ? item?.name || row.fragrance.name || row.fragrance.sku : null,
+      // The gift is chosen when the box is charged: nothing is promised for a coming month.
+      gift: null,
       imageUrl: item?.imageUrl ?? null,
       billingDate: row.status === "UPCOMING" ? row.date : null,
       payment: (row.status === "UPCOMING" ? "UPCOMING" : row.status) as TrackerPaymentStatus,

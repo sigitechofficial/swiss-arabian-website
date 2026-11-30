@@ -226,13 +226,28 @@ export const ocBadgeMark =
 export const ocMeta =
   "mb-7 grid w-full grid-cols-[minmax(max-content,1.6fr)_repeat(3,minmax(0,1fr))] rounded-[var(--radius-lg,4px)] border border-[var(--line,#d9ccb4)] bg-white text-left max-[640px]:grid-cols-1 [&_dt]:m-0 [&_dt]:mb-1.5 [&_dt]:text-[0.6rem] [&_dt]:font-medium [&_dt]:tracking-[0.1em] [&_dt]:text-[var(--ink-2,#5b5148)] [&_dt]:uppercase [&_dd]:m-0 [&_dd]:text-[0.85rem] [&_dd]:font-medium [&_dd]:break-words [&_dd[dir=ltr]]:whitespace-nowrap [&_dd]:text-[var(--ink,#241f1b)] [&>div]:min-w-0 [&>div]:border-s [&>div]:border-[var(--line,#d9ccb4)] [&>div]:px-5 [&>div]:py-4 [&>div:first-child]:border-s-0 max-[640px]:[&_dt]:mb-0 max-[640px]:[&_dd]:text-right max-[640px]:[&>div]:flex max-[640px]:[&>div]:min-w-0 max-[640px]:[&>div]:flex-wrap max-[640px]:[&>div]:items-center max-[640px]:[&>div]:justify-between max-[640px]:[&>div]:gap-x-3 max-[640px]:[&>div]:gap-y-1.5 max-[640px]:[&>div]:border-s-0 max-[640px]:[&>div]:border-t max-[640px]:[&>div]:px-4 max-[640px]:[&>div]:py-3 max-[640px]:[&>div:first-child]:border-t-0";
 
+/**
+ * The subscription success summary (plan, monthly total, first order, next payment): the same
+ * card as ocMeta, with the first-order column as wide as its order number (an identifier is never
+ * broken across lines, U75) and the plan name allowed to wrap instead.
+ */
+export const ocMetaSubscription = ocMeta.replace(
+  "grid-cols-[minmax(max-content,1.6fr)_repeat(3,minmax(0,1fr))]",
+  "grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)_minmax(max-content,1.2fr)_minmax(0,1.1fr)]",
+);
+
+/** A value over a second line (an order number over its status): stacked, the number kept whole. */
+export const ocMetaStacked = "flex flex-col items-start gap-1 [&_bdi]:whitespace-nowrap";
+
 export const ocMetaNumber = "flex items-center gap-2 [&_span]:tracking-[0.02em] [&_span]:whitespace-nowrap";
 
 export const ocCopy =
   "cursor-pointer rounded-full border border-[var(--line,#d9ccb4)] bg-transparent px-2 py-0.5 text-[0.6rem]! tracking-[0.06em] text-[var(--ink-2,#5b5148)]! uppercase [font:inherit]! hover:border-copper hover:text-copper!";
 
+// A column is at least 200px only when the row is that wide (min(100%,…)): on a phone the
+// buttons stack instead of pushing the page wider than the screen (U75).
 export const ocActions =
-  "grid w-full max-w-[540px] grid-cols-[repeat(auto-fit,minmax(200px,1fr))] gap-3";
+  "grid w-full max-w-[540px] grid-cols-[repeat(auto-fit,minmax(min(100%,200px),1fr))] gap-3";
 
 export const ocBody =
   "mx-auto grid max-w-[1040px] grid-cols-[minmax(0,1.55fr)_minmax(280px,1fr)] items-start gap-5 px-0 pb-20 max-[860px]:grid-cols-1";

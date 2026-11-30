@@ -1,7 +1,7 @@
 "use client";
 
 import { getUserFacingErrorMessage } from "@/lib/api/userFacingErrors";
-import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { useEffect, useId, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { usePathname } from "next/navigation";
 import { useLocaleRouter } from "@/lib/i18n/useLocaleRouter";
 import { Elements, PaymentElement, useElements, useStripe } from "@stripe/react-stripe-js";
@@ -17,6 +17,9 @@ import { formatMoney } from "@/lib/format/money";
 import { ApiClientError } from "@/lib/api/apiError";
 import { useApiQuery } from "@/lib/api/queryHooks";
 import { LocaleLink } from "@/lib/i18n/LocaleLink";
+import { linkSlots, TextWithLinks } from "@/lib/i18n/TextWithLinks";
+import { SideSheet } from "@/components/ui/SideSheet";
+import { getBrand } from "@/lib/brand";
 import { localizeHref } from "@/lib/i18n/localePath";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import { GooglePlacesProvider } from "@/lib/google/GooglePlacesProvider";
@@ -49,7 +52,6 @@ import {
   colineName,
   colinePrice,
   colineTop,
-  fldCheck,
   fldFull,
   fldSelect,
   payOpt,
@@ -151,35 +153,93 @@ function LinkedText({ text }: { text: string }) {
 }
 
 /**
- * U6: one legal document as a titled item: a short agree line with the checkbox, and the full
- * wording one tap away (not a wall of text in the checkbox label).
+ * U6/U74: one legal document as one agree line. The document's name inside the sentence is the
+ * link that opens its full wording in a sheet (as Terms and Privacy links do), so the checkbox
+ * reads as one plain sentence and the long text is one tap away. The sentence is one message
+ * with a {doc} placeholder (TextWithLinks), so each language keeps its own word order.
  */
 function ConsentItem({
   title,
-  agreeLabel,
+  agreeText,
+  docLabel,
   text,
+  textLanguage,
   checked,
   onChange,
 }: {
+  /** The document's title, the sheet's heading. */
   title: string;
-  agreeLabel: string;
+  /** The agree sentence made with linkSlots(["doc"]). */
+  agreeText: string;
+  docLabel: string;
   text: string;
+  textLanguage?: string | null;
   checked: boolean;
   onChange: (value: boolean) => void;
 }) {
   const t = useShopCopy();
+  const [open, setOpen] = useState(false);
+  const headingId = useId();
+  const sentenceId = useId();
   return (
-    <div className="flex flex-col gap-2 rounded-[14px] border border-[#E6DCCB] bg-white p-4">
-      <strong className="text-[14px] font-semibold text-[#2B1D17]">{title}</strong>
-      <label className="flex items-start gap-3 text-[14px] text-[#2B1D17]">
-        <input type="checkbox" className="mt-1" checked={checked} onChange={(event) => onChange(event.target.checked)} />
-        <span>{agreeLabel}</span>
+    <>
+      <label className="flex items-start gap-3 text-[14px] leading-[1.5] text-[#2B1D17]">
+        <input
+          type="checkbox"
+          className="mt-[3px] size-4 shrink-0 accent-[#8E4636]"
+          // U54: named by its sentence (a label holding a button is not named reliably).
+          aria-labelledby={sentenceId}
+          checked={checked}
+          onChange={(event) => onChange(event.target.checked)}
+        />
+        <span id={sentenceId} className="min-w-0">
+          <TextWithLinks
+            text={agreeText}
+            links={{
+              doc: (
+                <button
+                  type="button"
+                  className="cursor-pointer border-0 bg-transparent p-0 font-medium text-[#8E4636] underline underline-offset-2"
+                  title={t("subs.checkout.readFullText")}
+                  onClick={(event) => {
+                    // The link opens the document; it does not tick the box.
+                    event.preventDefault();
+                    setOpen(true);
+                  }}
+                >
+                  {docLabel}
+                </button>
+              ),
+            }}
+          />
+        </span>
       </label>
-      <details className="text-[13px] text-[#5A463C]">
-        <summary className="cursor-pointer font-medium text-[#8E4636]">{t("subs.checkout.readFullText")}</summary>
-        <p className="m-0 mt-2 whitespace-pre-line"><LinkedText text={text} /></p>
-      </details>
-    </div>
+      <SideSheet open={open} onClose={() => setOpen(false)} labelledBy={headingId}>
+        <div className="flex h-full w-[min(100vw,480px)] flex-col bg-white">
+          <div className="flex items-center justify-between gap-3 border-b border-[#E6DCCB] px-5 py-4">
+            <h2 id={headingId} className="m-0 text-[16px] font-semibold text-[#2B1D17]">
+              {title}
+            </h2>
+            <button
+              type="button"
+              className="cursor-pointer rounded-full border border-[#E6DCCB] bg-white px-3 py-1 text-[13px] text-[#2B1D17]"
+              onClick={() => setOpen(false)}
+            >
+              {t("subs.checkout.closeDocument")}
+            </button>
+          </div>
+          <div
+            className="min-h-0 flex-1 overflow-y-auto px-5 py-4 text-[14px] leading-[1.6] text-[#5A463C]"
+            lang={textLanguage ?? undefined}
+            dir="auto"
+          >
+            <p className="m-0 whitespace-pre-line break-words">
+              <LinkedText text={text} />
+            </p>
+          </div>
+        </div>
+      </SideSheet>
+    </>
   );
 }
 
@@ -196,6 +256,8 @@ function PayForm({
   const elements = useElements();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  // U90: Stripe's form takes a few seconds to appear; say so instead of an empty space.
+  const [formReady, setFormReady] = useState(false);
 
   async function confirm() {
     if (!stripe || !elements || busy) return;
@@ -218,7 +280,11 @@ function PayForm({
 
   return (
     <div className={`${stripePayForm} mt-4 flex flex-col`}>
-      <PaymentElement options={countryCode ? { defaultValues: { billingDetails: { address: { country: countryCode } } } } : undefined} />
+      {formReady ? null : <p className="m-0 text-[0.9rem] text-[#6E5A50]" role="status">{t("subs.card.formLoading")}</p>}
+      <PaymentElement
+        options={countryCode ? { defaultValues: { billingDetails: { address: { country: countryCode } } } } : undefined}
+        onReady={() => setFormReady(true)}
+      />
       {error ? <p className={checkoutError} role="alert">{error}</p> : null}
       <button type="button" className={`${checkoutCta} ${stripePayCta}`} disabled={!stripe || !elements || busy} onClick={() => void confirm()}>
         <span>{busy ? t("subs.checkout.processing") : t("subs.checkout.payToday")}</span>
@@ -252,6 +318,8 @@ type Failure = { error: unknown; fallback: string };
 
 function SubscriptionCheckout({ planCode, context }: { planCode: string; context: SubscriptionSignupContext }) {
   const t = useShopCopy();
+  // The brand's own Terms and Privacy pages (Sapil's differ from Swiss Arabian's).
+  const brandLegal = getBrand().legal;
   // Keeps the page language on every navigation (/ar/subscriptions → /ar/subscriptions/CODE).
   const router = useLocaleRouter();
   const pathname = usePathname();
@@ -297,6 +365,17 @@ function SubscriptionCheckout({ planCode, context }: { planCode: string; context
   const [droppedStoredId, setDroppedStoredId] = useState(false);
   const resumableId = linkedAgreementId || storedAgreementId;
   const agreementId = createdAgreementId || (droppedStoredId ? "" : resumableId);
+  // U77: the checkout carries the choices made on the plan's page (Surprise me or the list). Opened
+  // directly with none, and no sign-up to continue, it sends the shopper there to choose first,
+  // instead of failing later with "Add at least one fragrance".
+  const hasDraft = useSyncExternalStore(
+    () => () => {},
+    () => Boolean(sessionStorage.getItem(`sa-sub-draft:${planCode}`)),
+    () => true,
+  );
+  useEffect(() => {
+    if (!hasDraft && !agreementId) router.replace(`/subscriptions/${encodeURIComponent(planCode)}`);
+  }, [hasDraft, agreementId, planCode, router]);
   const savedAgreement = useApiQuery(
     subscriptionKeys.detail(agreementId, zoneCode),
     () => getMySubscription(agreementId, zoneCode),
@@ -311,6 +390,8 @@ function SubscriptionCheckout({ planCode, context }: { planCode: string; context
   const addressLock = lockedCheckoutAddress(savedAgreement.data?.customerAddressId);
   const [selectedAddressId, setSelectedAddressId] = useState("");
   const [shipping, setShipping] = useState<AddressFields>(EMPTY_ADDRESS);
+  // U76: a customer with saved addresses starts on their default one, not on "Add a new address".
+  const [preselectedSaved, setPreselectedSaved] = useState(false);
   const [email, setEmail] = useState("");
   const [accepted, setAccepted] = useState(false);
   const [mandateAccepted, setMandateAccepted] = useState(false);
@@ -551,6 +632,18 @@ function SubscriptionCheckout({ planCode, context }: { planCode: string; context
     setFilledLock(lockedAddress.id);
     setShipping(addressFields(lockedAddress));
   }
+  if (
+    !preselectedSaved &&
+    !addressLock.locked &&
+    savedRows.length > 0 &&
+    selectedAddressId === "" &&
+    !shipping.address1.trim()
+  ) {
+    const pick = savedRows.find((address) => address.isDefaultShipping) ?? savedRows[0];
+    setPreselectedSaved(true);
+    setSelectedAddressId(pick.id);
+    setShipping(addressFields(pick));
+  }
   if (profileEmail && !filledEmail) {
     setFilledEmail(true);
     setEmail((prev) => prev || profileEmail);
@@ -731,36 +824,60 @@ function SubscriptionCheckout({ planCode, context }: { planCode: string; context
                     <p className={checkoutError} role="alert">{t("subs.payment.providerUnavailable")}</p>
                   ) : null}
                   {checkout?.testMode ? <p role="note">{t("subs.checkout.testMode")}</p> : null}
-                  {checkout?.clientSecret && stripePromise ? (
-                    <Elements stripe={stripePromise} options={{ clientSecret: checkout.clientSecret }}>
-                      <PayForm onConfirmed={afterStripe} countryCode={countryCode} />
-                    </Elements>
-                  ) : null}
                   {activeDisclosure ? (
                     <section aria-labelledby="subscription-key-terms" lang={activeDisclosure.textLanguage ?? undefined}>
                       <h3 id="subscription-key-terms">{t("subs.checkout.keyTerms")}</h3>
                       <p className="whitespace-pre-line">{activeDisclosure.text}</p>
                     </section>
                   ) : null}
-                  {activeConsent ? (
-                    <ConsentItem
-                      title={t("subs.checkout.agreementTitle")}
-                      agreeLabel={t("subs.checkout.agreementAgree")}
-                      text={activeConsent.text}
-                      checked={accepted}
-                      onChange={setAccepted}
-                    />
-                  ) : null}
-                  {activeMandate ? (
-                    <ConsentItem
-                      title={t("subs.checkout.mandateTitle")}
-                      agreeLabel={t("subs.checkout.mandateAgree", { amount: summaryTotal })}
-                      text={activeMandate.text}
-                      checked={mandateAccepted}
-                      onChange={setMandateAccepted}
-                    />
-                  ) : mandate.isSuccess ? (
-                    <p className={checkoutError} role="alert">{t("subs.checkout.mandateUnavailable")}</p>
+                  {/* U74: the agreements before the card form, each one sentence with its document as the link. */}
+                  <div className="flex flex-col gap-3 rounded-[14px] border border-[#E6DCCB] bg-white p-4">
+                    {activeConsent ? (
+                      <ConsentItem
+                        title={t("subs.checkout.agreementTitle")}
+                        agreeText={t("subs.checkout.agreementAgree", linkSlots(["doc"]))}
+                        docLabel={t("subs.checkout.agreementDoc")}
+                        text={activeConsent.text}
+                        textLanguage={activeConsent.textLanguage}
+                        checked={accepted}
+                        onChange={setAccepted}
+                      />
+                    ) : null}
+                    {activeMandate ? (
+                      <ConsentItem
+                        title={t("subs.checkout.mandateTitle")}
+                        agreeText={t("subs.checkout.mandateAgree", { amount: summaryTotal, ...linkSlots(["doc"]) })}
+                        docLabel={t("subs.checkout.mandateDoc")}
+                        text={activeMandate.text}
+                        textLanguage={activeMandate.textLanguage}
+                        checked={mandateAccepted}
+                        onChange={setMandateAccepted}
+                      />
+                    ) : mandate.isSuccess ? (
+                      <p className={checkoutError} role="alert">{t("subs.checkout.mandateUnavailable")}</p>
+                    ) : null}
+                    <p className="m-0 text-[12.5px] leading-[1.5] text-[#5A463C]">
+                      <TextWithLinks
+                        text={t("subs.checkout.termsAgree", linkSlots(["terms", "privacy"]))}
+                        links={{
+                          terms: (
+                            <LocaleLink href={brandLegal.terms} target="_blank" className="font-medium text-[#8E4636] underline underline-offset-2">
+                              {t("checkout.legalTerms")}
+                            </LocaleLink>
+                          ),
+                          privacy: (
+                            <LocaleLink href={brandLegal.privacy} target="_blank" className="font-medium text-[#8E4636] underline underline-offset-2">
+                              {t("checkout.legalPrivacy")}
+                            </LocaleLink>
+                          ),
+                        }}
+                      />
+                    </p>
+                  </div>
+                  {checkout?.clientSecret && stripePromise ? (
+                    <Elements stripe={stripePromise} options={{ clientSecret: checkout.clientSecret }}>
+                      <PayForm onConfirmed={afterStripe} countryCode={countryCode} />
+                    </Elements>
                   ) : null}
                 </section>
                 {plans.isError ? (

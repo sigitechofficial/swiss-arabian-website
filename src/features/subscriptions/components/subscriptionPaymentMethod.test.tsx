@@ -90,10 +90,9 @@ describe("subscription payment method replacement", () => {
     });
     fireEvent.click(screen.getByRole("button", { name: "Save replacement card" }));
     await waitFor(() => expect(onSaved).toHaveBeenCalledTimes(1));
-    expect(confirmSetup).toHaveBeenCalledWith(expect.objectContaining({
-      clientSecret: "seti_new_secret_abc",
-      redirect: "if_required",
-    }));
+    expect(confirmSetup).toHaveBeenCalledWith(expect.objectContaining({ redirect: "if_required" }));
+    // Elements already holds the setup's client secret: Stripe refuses it passed again.
+    expect(confirmSetup.mock.calls[0][0]).not.toHaveProperty("clientSecret");
     expect(apiPost).toHaveBeenLastCalledWith("/storefront/subscriptions/sub-a/payment-method/confirm", {
       zoneCode: "UAE",
       instrumentId: "inst-new",

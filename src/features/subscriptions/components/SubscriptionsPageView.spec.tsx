@@ -106,8 +106,9 @@ describe("subscription landing", () => {
       },
     ]);
     renderPage();
-    expect(await screen.findByText(/Total AED 65\.00\/month/)).toBeInTheDocument();
-    expect(screen.getByText(/Total AED 220\.00\/month/)).toBeInTheDocument();
+    // U73: each plan card states its monthly total once ("AED 65.00 / month").
+    expect(await screen.findByText("AED 65.00 / month")).toBeInTheDocument();
+    expect(screen.getByText("AED 220.00 / month")).toBeInTheDocument();
     expect(screen.getAllByText(/Shipping included/).length).toBeGreaterThan(0);
     expect(screen.getByRole("button", { name: "Subscribe now" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /One/ })).toBeInTheDocument();

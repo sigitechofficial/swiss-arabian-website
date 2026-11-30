@@ -20,6 +20,12 @@ export type PublicSubscriptionPlan = {
   versionNumber: number;
   publishedAt: string;
   imageUrl?: string | null;
+  /** What each box holds, in the plan's words (null: the plan says nothing about it). */
+  boxContents?: string | null;
+  /** The plan's highlights, one per item, in the page language. */
+  highlights?: string[];
+  /** What this market's customers may do themselves (subscription settings). */
+  selfService?: { pause: boolean; skip: boolean; moveDate: boolean; cancel: boolean };
 };
 
 export type PlanProduct = {
@@ -119,6 +125,8 @@ export type SubscriptionBillingCycleView = {
   currencyCode?: string;
   variantId?: string | null;
   sku?: string | null;
+  /** The free gift this paid box carried (null: none). Upcoming months never carry one. */
+  gift?: { sku: string; name: string; reason?: string | null } | null;
   orderId?: string | null;
   orderNumber?: string | null;
   orderStatus?: string | null;

@@ -5,6 +5,7 @@ import { formErrorText } from "@/lib/i18n/formErrors";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import { maskEmail, useAuthHref, useLoginFlow } from "../hooks/useAuthForms";
 import { AuthShell } from "./AuthShell";
+import { AuthTermsNotice } from "./AuthTermsNotice";
 import {
   AuthDivider,
   AuthField,
@@ -37,6 +38,8 @@ export function LoginPageView() {
     switchToPassword,
   } = useLoginFlow();
   const t = useShopCopy();
+  // A password reset still ends on the page the shopper signed in from (?returnTo=).
+  const forgotHref = useAuthHref("/forgot-password");
 
   const heading =
     step.kind === "email-code-confirm"
@@ -99,7 +102,7 @@ export function LoginPageView() {
             </label>
             <LocaleLink
               className="shrink-0 text-[12.5px] font-normal text-sa-primary underline underline-offset-2 hover:text-terra"
-              href="/forgot-password"
+              href={forgotHref}
             >
               {t("auth.forgotLink")}
             </LocaleLink>
@@ -214,9 +217,7 @@ function AuthFooterLinks() {
           {t("auth.createAccount")}
         </LocaleLink>
       </p>
-      <p className="mt-4 text-center text-[11px] font-normal leading-relaxed text-sa-muted">
-        {t("auth.terms")}
-      </p>
+      <AuthTermsNotice />
     </>
   );
 }

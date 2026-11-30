@@ -3,7 +3,7 @@
 import { LocaleLink } from "@/lib/i18n/LocaleLink";
 import { formErrorText } from "@/lib/i18n/formErrors";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
-import { useVerifyForm } from "../hooks/useAuthForms";
+import { useAuthHref, useVerifyForm } from "../hooks/useAuthForms";
 import { AuthShell } from "./AuthShell";
 import { AuthSubmitButton } from "./AuthFormControls";
 import { AuthOtpField } from "./AuthOtpField";
@@ -11,12 +11,14 @@ import { AuthOtpField } from "./AuthOtpField";
 export function VerifyPageView() {
   const { enabled, email, form, codeValue, setCode, submit, resending, onResend } = useVerifyForm();
   const t = useShopCopy();
+  // Back to sign in, still on the way to the page the shopper came from (?returnTo=).
+  const loginHref = useAuthHref("/login");
 
   if (!enabled) {
     return (
       <AuthShell heading={t("auth.verify.disabledHeading")} subtitle={t("auth.verify.disabled")}>
         <p className="text-center text-[12.5px] font-normal text-sa-secondary">
-          <LocaleLink className="font-medium text-terra" href="/login">
+          <LocaleLink className="font-medium text-terra" href={loginHref}>
             {t("auth.backToSignIn")}
           </LocaleLink>
         </p>

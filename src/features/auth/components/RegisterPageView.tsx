@@ -6,6 +6,7 @@ import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import { Controller } from "react-hook-form";
 import { useAuthHref, useRegisterForm } from "../hooks/useAuthForms";
 import { AuthShell } from "./AuthShell";
+import { AuthTermsNotice } from "./AuthTermsNotice";
 import { AuthCheckbox } from "./AuthCheckbox";
 import { AuthOtpField } from "./AuthOtpField";
 import { PhoneNumberField } from "@/components/ui/PhoneNumberField";
@@ -161,9 +162,7 @@ export function RegisterPageView() {
             {t("auth.signIn")}
           </LocaleLink>
         </p>
-        <p className="mt-4 text-center text-[11px] font-normal leading-relaxed text-sa-muted">
-          {t("auth.terms")}
-        </p>
+        <AuthTermsNotice />
       </form>
     </AuthShell>
   );

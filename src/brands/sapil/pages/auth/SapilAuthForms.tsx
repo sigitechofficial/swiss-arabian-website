@@ -47,6 +47,7 @@ const linkButton = cx(buttonClass("link"), "!text-[14px] self-center");
 export function SapilLoginForm() {
   const t = useSapilCopy();
   const registerHref = useAuthHref("/register");
+  const forgotHref = useAuthHref("/forgot-password");
   const messages = useAuthMessages();
   const flow = useLoginFlow(messages.feedback);
   const { step } = flow;
@@ -154,7 +155,7 @@ export function SapilLoginForm() {
           <Checkbox className="!mt-0" {...flow.form.register("remember")}>
             {t("account.loginRemember")}
           </Checkbox>
-          <SapilLink href="/forgot-password" className={cx(buttonClass("link"), "!text-[14px]")}>
+          <SapilLink href={forgotHref} className={cx(buttonClass("link"), "!text-[14px]")}>
             {t("account.loginForgot")}
           </SapilLink>
         </div>
@@ -326,10 +327,11 @@ export function SapilRegisterForm() {
 /** `/verify`: the emailed code confirms the email (and signs in) or finishes a code sign-in. */
 export function SapilVerifyForm() {
   const t = useSapilCopy();
+  const loginHref = useAuthHref("/login");
   const messages = useAuthMessages();
   const verify = useVerifyForm(messages.feedback);
   const back = (
-    <SapilLink href="/login" className={cx(buttonClass("link"), "!text-[14px]")}>
+    <SapilLink href={loginHref} className={cx(buttonClass("link"), "!text-[14px]")}>
       {t("account.backToSignIn")}
     </SapilLink>
   );
@@ -372,6 +374,7 @@ export function SapilVerifyForm() {
 /** `/forgot-password`: request a reset code. */
 export function SapilForgotPasswordForm() {
   const t = useSapilCopy();
+  const loginHref = useAuthHref("/login");
   const messages = useAuthMessages();
   const { form, submit } = useForgotPasswordForm(messages.feedback);
   const error = form.formState.errors.identifier;
@@ -382,7 +385,7 @@ export function SapilForgotPasswordForm() {
       accent={t("account.forgotAccent")}
       lede={t("account.forgotLede")}
       footer={
-        <SapilLink href="/login" className={cx(buttonClass("link"), "!text-[14px]")}>
+        <SapilLink href={loginHref} className={cx(buttonClass("link"), "!text-[14px]")}>
           {t("account.backToSignIn")}
         </SapilLink>
       }
@@ -408,6 +411,7 @@ export function SapilForgotPasswordForm() {
 /** `/reset-password`: the emailed code and a new password. */
 export function SapilResetPasswordForm() {
   const t = useSapilCopy();
+  const loginHref = useAuthHref("/login");
   const messages = useAuthMessages();
   const reset = useResetPasswordForm(messages.feedback);
   const errors = reset.form.formState.errors;
@@ -418,7 +422,7 @@ export function SapilResetPasswordForm() {
       accent={t("account.resetAccent")}
       lede={t("account.resetLede")}
       footer={
-        <SapilLink href="/login" className={cx(buttonClass("link"), "!text-[14px]")}>
+        <SapilLink href={loginHref} className={cx(buttonClass("link"), "!text-[14px]")}>
           {t("account.backToSignIn")}
         </SapilLink>
       }
