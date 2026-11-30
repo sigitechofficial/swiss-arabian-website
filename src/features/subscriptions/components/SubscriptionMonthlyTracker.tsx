@@ -26,10 +26,16 @@ function monthStatusChip(row: SubscriptionMonthRow, t: Translator): { label: str
   return { label: t("subs.text.upcoming"), className: "bg-[#FBF8F2] text-[#6E5A50]" };
 }
 
-function orderLine(row: SubscriptionMonthRow, t: Translator): string {
+/**
+ * The month's order line: its number once ordered, "being created" while it's on the way, a note
+ * when it's paid without one yet. Nothing for months still to come: they can't have an order, and
+ * their "Upcoming" chip and date already say so.
+ */
+function orderLine(row: SubscriptionMonthRow, t: Translator): string | null {
   if (row.orderNumber) return row.orderNumber;
+  if (row.delivery === "ORDER_PENDING") return t(TRACKER_DELIVERY_LABEL.ORDER_PENDING);
   if (row.payment === "PAID") return t("subs.tracker.noReference");
-  return t(TRACKER_DELIVERY_LABEL.NOT_CREATED);
+  return null;
 }
 
 export function SubscriptionMonthlyTracker({
@@ -54,7 +60,6 @@ export function SubscriptionMonthlyTracker({
   );
   const list = (rows: SubscriptionMonthRow[]) => rows.map((row) => row.label).join(t("subs.registered.listSeparator"));
 
-  const ordered = months.filter((row) => row.payment === "PAID" || row.payment === "SKIPPED" || row.orderNumber).length;
   const delivered = months.filter((row) => row.delivery === "DELIVERED");
   const notDelivered = months.filter((row) => Boolean(row.orderNumber) && row.delivery !== "DELIVERED" && row.delivery !== "SHIPPED");
 
@@ -64,7 +69,9 @@ export function SubscriptionMonthlyTracker({
         <div className="flex flex-col gap-1">
           <h2 id="subscription-months" className="m-0 text-[22px] font-bold text-[#2B1D17]">{t("subs.tracker.title")}</h2>
           <span className="text-sm text-[#6E5A50]">
-            {t("subs.tracker.paidOfTotal", { paid: months.filter((row) => row.payment === "PAID").length, total: months.filter((row) => row.payment !== "PAUSED").length })}
+            {detail.status === "CANCELLED"
+              ? t("subs.detail.monthsPaid", { count: months.filter((row) => row.payment === "PAID").length })
+              : t("subs.tracker.paidOfTotal", { paid: months.filter((row) => row.payment === "PAID").length, total: months.filter((row) => row.payment !== "PAUSED").length })}
           </span>
           <span className="text-sm font-medium text-[#2B1D17]">
             {delivered.length ? t("subs.tracker.deliveredList", { months: list(delivered) }) : t("subs.tracker.noneDelivered")}
@@ -98,7 +105,7 @@ export function SubscriptionMonthlyTracker({
               key={row.month}
               className={`flex min-w-0 flex-col gap-2.5 rounded-[14px] bg-white p-2.5 ${border}`}
             >
-              <div className={`flex aspect-square items-center justify-center overflow-hidden rounded-[10px] ${chosen ? "bg-[#F1E6D6]" : "border-2 border-dashed border-[#D9CBB6] bg-[#FBF8F2] text-[13px] font-semibold text-[#6E5A50]"}`}>
+              <div className={`flex aspect-square items-center justify-center overflow-hidden rounded-[10px] ${chosen ? "bg-white" : "border-2 border-dashed border-[#D9CBB6] bg-[#FBF8F2] text-[13px] font-semibold text-[#6E5A50]"}`}>
                 {chosen ? (row.imageUrl ? <MediaImage src={row.imageUrl} alt="" width={200} height={200} className="h-full w-full object-contain p-2" /> : <FragranceMark />) : idle ? t(row.payment === "PAUSED" ? "subs.text.pausedMonth" : "subs.text.skipped") : t("subs.tracker.notChosen")}
               </div>
               <div className="flex flex-col gap-1 px-0.5">
@@ -111,10 +118,15 @@ export function SubscriptionMonthlyTracker({
                   </span>
                   {row.payment === "FAILED" || row.payment === "ACTION_REQUIRED" ? <span className="shrink-0 font-semibold">{t(TRACKER_PAYMENT_LABEL[row.payment])}</span> : null}
                 </span>
-                {idle ? null : (
+                {row.gift ? (
+                  <span className="min-w-0 truncate text-xs text-[#5A463C]" dir="auto" title={row.gift}>
+                    {t("subs.tracker.freeGift", { name: row.gift })}
+                  </span>
+                ) : null}
+                {idle || !orderLine(row, t) ? null : (
                   <span className="text-xs text-[#6E5A50]">
                     <bdi className="block truncate" title={row.orderNumber ?? undefined}>
-                      {row.orderNumber ? row.orderNumber : row.delivery === "ORDER_PENDING" ? t(TRACKER_DELIVERY_LABEL.ORDER_PENDING) : orderLine(row, t)}
+                      {orderLine(row, t)}
                     </bdi>
                     {row.trackHref && row.orderId ? (
                       <LocaleLink href={row.trackHref} className="mt-1 inline-block font-semibold text-[#8E4636]">

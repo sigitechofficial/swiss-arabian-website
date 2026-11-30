@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Controller, useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { PageLoading } from "@/components/ui/PageLoading";
@@ -18,6 +18,10 @@ import {
 } from "../constants/accountForm";
 import { accountContainer } from "../constants/accountLayout";
 import { useCustomerAddresses } from "../hooks/useCustomerAddresses";
+import { customerAccountKeys } from "../api/customerAccount.keys";
+import { listCustomerPhones } from "../api/customerAccount.service";
+import { useApiQuery } from "@/lib/api/queryHooks";
+import { useAuthStore } from "@/stores/useAuthStore";
 import {
   ADDRESS_COUNTRIES,
   addressBookSchema,
@@ -41,20 +45,24 @@ function Field({
   label,
   error,
   children,
+  group = false,
 }: {
   label: string;
   error?: string;
   children: React.ReactNode;
+  /** A field made of several controls (phone: country + number) names them itself, not by a wrapping label. */
+  group?: boolean;
 }) {
   const t = useShopCopy();
+  const Wrapper = group ? "div" : "label";
   return (
-    <label className="block">
+    <Wrapper className="block">
       <span className="mb-1.5 block text-[11px] font-semibold uppercase tracking-[0.08em] text-sa-muted">
         {label}
       </span>
       {children}
       {error ? <span className="mt-1 block text-[11px] text-red-600">{formErrorText(t, error)}</span> : null}
-    </label>
+    </Wrapper>
   );
 }
 
@@ -63,12 +71,15 @@ const toDto = addressFormToDto;
 function AddressForm({
   initial,
   isFirst,
+  accountPhone,
   submitting,
   onCancel,
   onSubmit,
 }: {
   initial?: StorefrontCustomerAddressView;
   isFirst: boolean;
+  /** A new address starts with the account's main phone (the customer can change or clear it). */
+  accountPhone?: string | null;
   submitting: boolean;
   onCancel: () => void;
   onSubmit: (dto: CreateCustomerAddressDto) => Promise<void>;
@@ -81,7 +92,7 @@ function AddressForm({
     city: initial?.city ?? "",
     province: initial?.province ?? "",
     countryCode: initial?.countryCode || "AE",
-    phone: initial?.phoneE164 ?? "",
+    phone: initial ? (initial.phoneE164 ?? "") : (accountPhone ?? ""),
     // A first address becomes the default so checkout can prefill it.
     isDefaultShipping: initial?.isDefaultShipping ?? isFirst,
     isDefaultBilling: initial?.isDefaultBilling ?? isFirst,
@@ -93,6 +104,7 @@ function AddressForm({
     handleSubmit,
     setValue,
     getValues,
+    getFieldState,
     formState: { errors },
   } = useForm<AddressBookFormValues>({
     resolver: zodResolver(addressBookSchema),
@@ -104,6 +116,14 @@ function AddressForm({
   const regionSet = regionsForCountry(countryCode);
   const regionText = regionSet ? regionSetLabels(regionSet, t) : null;
   const address1 = useWatch({ control, name: "address1" });
+  // The account's phone may load after the form opened: fill it in only while the field is
+  // still empty and untouched, never over what the customer typed.
+  const phoneValue = useWatch({ control, name: "phone" });
+  useEffect(() => {
+    if (initial || !accountPhone || phoneValue) return;
+    if (getFieldState("phone").isDirty) return;
+    setValue("phone", accountPhone);
+  }, [initial, accountPhone, phoneValue, getFieldState, setValue]);
 
   return (
     <GooglePlacesProvider>
@@ -219,7 +239,7 @@ function AddressForm({
         <Field label={t("address.city")} error={errors.city?.message}>
           <input className={accountInputClass} autoComplete="address-level2" {...register("city")} />
         </Field>
-        <Field label={t("address.phoneOptional")} error={errors.phone?.message}>
+        <Field label={t("address.phoneOptional")} error={errors.phone?.message} group>
           <Controller
             name="phone"
             control={control}
@@ -227,6 +247,7 @@ function AddressForm({
               <PhoneNumberField
                 variant="account"
                 renderLabel={false}
+                label={t("address.phoneOptional")}
                 id="address-phone"
                 value={field.value ?? ""}
                 onChange={field.onChange}
@@ -367,6 +388,10 @@ function AddressCard({
 export function AccountAddressesPageView() {
   const t = useShopCopy();
   const { list, create, update, remove, setDefault } = useCustomerAddresses();
+  // The account's main phone (else the signed-in profile's), offered on a new address.
+  const phones = useApiQuery(customerAccountKeys.phones(), listCustomerPhones);
+  const profilePhone = useAuthStore((state) => state.user?.phoneE164 ?? null);
+  const accountPhone = phones.data?.find((phone) => phone.isPrimary)?.phoneE164 ?? profilePhone;
   const [mode, setMode] = useState<"idle" | "create" | string>("idle");
 
   const addresses = list.data ?? [];
@@ -441,6 +466,7 @@ export function AccountAddressesPageView() {
                 {mode === "create" ? (
                   <AddressForm
                     isFirst={addresses.length === 0}
+                    accountPhone={accountPhone}
                     submitting={create.isPending}
                     onCancel={() => setMode("idle")}
                     onSubmit={async (dto) => {

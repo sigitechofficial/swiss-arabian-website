@@ -106,8 +106,8 @@ function useFeedback(feedback: AuthFeedback = {}) {
   };
 }
 
-/** The other auth page's link (`/register` or `/login`), keeping `?returnTo=`. */
-export function useAuthHref(path: "/login" | "/register"): string {
+/** Another auth page's link (sign in, register, forgot password), keeping `?returnTo=`. */
+export function useAuthHref(path: "/login" | "/register" | "/forgot-password"): string {
   const searchParams = useSearchParams();
   return authHrefKeepingReturn(path, searchParams.get("returnTo"));
 }
@@ -546,6 +546,7 @@ export function useVerifyForm(feedback?: AuthFeedback) {
 /** Ask for a reset code; the reset page opens with the identifier filled in. */
 export function useForgotPasswordForm(feedback?: AuthFeedback) {
   const router = useLocaleRouter();
+  const searchParams = useSearchParams();
   const say = useFeedback(feedback);
   const form = useForm<ForgotPasswordFormValues>({
     resolver: zodResolver(forgotPasswordSchema),
@@ -558,7 +559,8 @@ export function useForgotPasswordForm(feedback?: AuthFeedback) {
       say.notice("resetCodeSent");
       // Kept out of the address (history, analytics, referrers): the reset page reads it from this tab.
       storeResetIdentifier(values.identifier);
-      router.push("/reset-password");
+      // Still on the way to the page the shopper signed in from (?returnTo=).
+      router.push(authHrefKeepingReturn("/reset-password", searchParams.get("returnTo")));
     } catch (error) {
       say.error(error);
     }
@@ -570,6 +572,7 @@ export function useForgotPasswordForm(feedback?: AuthFeedback) {
 /** Set a new password with the emailed reset code, then sign in again. */
 export function useResetPasswordForm(feedback?: AuthFeedback) {
   const router = useLocaleRouter();
+  const searchParams = useSearchParams();
   const say = useFeedback(feedback);
   const form = useForm<ResetPasswordFormValues>({
     resolver: zodResolver(resetPasswordSchema),
@@ -592,7 +595,7 @@ export function useResetPasswordForm(feedback?: AuthFeedback) {
       });
       clearResetIdentifier();
       say.notice("passwordUpdated");
-      router.push("/login");
+      router.push(authHrefKeepingReturn("/login", searchParams.get("returnTo")));
     } catch (error) {
       say.error(error);
     }

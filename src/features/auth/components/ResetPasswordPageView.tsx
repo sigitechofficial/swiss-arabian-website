@@ -3,7 +3,7 @@
 import { LocaleLink } from "@/lib/i18n/LocaleLink";
 import { formErrorText } from "@/lib/i18n/formErrors";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
-import { useResetPasswordForm } from "../hooks/useAuthForms";
+import { useAuthHref, useResetPasswordForm } from "../hooks/useAuthForms";
 import { AuthShell } from "./AuthShell";
 import { AuthField, AuthPasswordField, AuthSubmitButton } from "./AuthFormControls";
 import { AuthOtpField } from "./AuthOtpField";
@@ -11,6 +11,8 @@ import { AuthOtpField } from "./AuthOtpField";
 export function ResetPasswordPageView() {
   const { form, codeValue, setCode, submit } = useResetPasswordForm();
   const t = useShopCopy();
+  // Back to sign in, still on the way to the page the shopper came from (?returnTo=).
+  const loginHref = useAuthHref("/login");
 
   return (
     <AuthShell heading={t("auth.reset.heading")} subtitle={t("auth.reset.subtitle")}>
@@ -44,7 +46,7 @@ export function ResetPasswordPageView() {
           </AuthSubmitButton>
         </div>
         <p className="text-center text-[12.5px] font-normal text-sa-secondary">
-          <LocaleLink className="font-medium text-[var(--sa-action-primary)]" href="/login">
+          <LocaleLink className="font-medium text-[var(--sa-action-primary)]" href={loginHref}>
             {t("auth.backToSignIn")}
           </LocaleLink>
         </p>

@@ -20,6 +20,14 @@ export type PublicSubscriptionPlan = {
   versionNumber: number;
   publishedAt: string;
   imageUrl?: string | null;
+  /** What each box holds, in the plan's words (null: the plan says nothing about it). */
+  boxContents?: string | null;
+  /** The plan's highlights, one per item, in the page language. */
+  highlights?: string[];
+  /** What this market's customers may do themselves (subscription settings). */
+  selfService?: { pause: boolean; skip: boolean; moveDate: boolean; cancel: boolean };
+  /** Audiences with a published Surprise year on this plan: Surprise is offered only for these (sign-up refuses the others). */
+  surpriseAudiences: SubscriptionAudience[];
 };
 
 export type PlanProduct = {
@@ -50,6 +58,8 @@ export type SubscriptionSummary = {
   nextBillingAt: string | null;
   /** The next charge to show: while paused, the first billing day after the pause (null when open-ended). */
   nextChargeAt?: string | null;
+  /** When it was cancelled or expired (null while open). */
+  cancelledAt?: string | null;
   registeredAt: string;
   planStatus: string;
   /** The plan name the customer subscribed to (its version). */
@@ -119,6 +129,8 @@ export type SubscriptionBillingCycleView = {
   currencyCode?: string;
   variantId?: string | null;
   sku?: string | null;
+  /** The free gift this paid box carried (null: none). Upcoming months never carry one. */
+  gift?: { sku: string; name: string; reason?: string | null } | null;
   orderId?: string | null;
   orderNumber?: string | null;
   orderStatus?: string | null;
@@ -134,6 +146,8 @@ export type SubscriptionManagementActions = {
   canResume: boolean;
   canSkip: boolean;
   canCancel: boolean;
+  /** Send later boxes to another saved address (absent from an older backend: not offered). */
+  canChangeAddress?: boolean;
   canReplacePaymentMethod: boolean;
   canEditQueue: boolean;
   canChangeMode: boolean;
@@ -320,4 +334,22 @@ export type RegisterSubscriptionBody = {
   /** The key-terms disclosure version shown before sign-up; omitted when the market has none. */
   disclosureVersion?: string;
   disclosureTextHash?: string;
+};
+
+/** A saved address the subscription can deliver to (the customer's, in the market's country). */
+export type SubscriptionDeliveryAddress = {
+  id: string;
+  fullName: string | null;
+  line1: string;
+  line2: string | null;
+  city: string | null;
+  province: string | null;
+  countryCode: string | null;
+  phone: string | null;
+  isDefault: boolean;
+};
+
+export type SubscriptionDeliveryAddresses = {
+  currentAddressId: string | null;
+  items: SubscriptionDeliveryAddress[];
 };

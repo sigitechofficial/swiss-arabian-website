@@ -93,6 +93,10 @@ export type SubscriptionPriceLines =
       shipping: string;
       total: string;
       totalAmount: string;
+      /** The monthly total as one line ("AED 199.00 / month"): show the amount once, never split. */
+      perMonth: string;
+      /** What the total holds for delivery: "Shipping included" or "Includes AED 15.00 shipping". */
+      shippingNote: string;
     }
   | { available: false; message: string };
 
@@ -137,6 +141,11 @@ export function subscriptionPriceLines(
           : t("subs.price.shippingIncluded"),
       total: t("subs.price.total", { amount: formatMoney(serverTotal, currency) }),
       totalAmount: serverTotal,
+      perMonth: t("subs.price.perMonth", { amount: formatMoney(serverTotal, currency) }),
+      shippingNote:
+        mode === "EXTRA_FIXED"
+          ? t("subs.price.includesShipping", { amount: formatMoney(shippingAmount, currency) })
+          : t("subs.price.shippingIncluded"),
     };
   }
   if (includedZero) {
@@ -146,6 +155,8 @@ export function subscriptionPriceLines(
       shipping: t("subs.price.shippingIncluded"),
       total: t("subs.price.total", { amount: formatMoney(amount, currency) }),
       totalAmount: amount,
+      perMonth: t("subs.price.perMonth", { amount: formatMoney(amount, currency) }),
+      shippingNote: t("subs.price.shippingIncluded"),
     };
   }
   return unavailable;

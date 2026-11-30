@@ -24,6 +24,8 @@ import { SubscriptionErrorNotice, SubscriptionMarketUnavailable } from "./Subscr
 
 import { SubscriptionManageSection } from "./SubscriptionManageSection";
 import { SubscriptionPaymentMethodSection } from "./SubscriptionPaymentMethodSection";
+import { SubscriptionDeliveryAddressSection } from "./SubscriptionDeliveryAddressSection";
+import { subscriptionStatusTone } from "../utils/subscriptionStatusTone";
 import { SubscriptionPaymentRecoverySection } from "./SubscriptionPaymentRecoverySection";
 import { SubscriptionTestClockBanner } from "./SubscriptionTestClockBanner";
 import {
@@ -266,8 +268,8 @@ function SubscriptionDetailPage({ id, zoneCode, brandCode }: { id: string; zoneC
                             ? t("subs.detail.titleMen")
                             : t("subs.detail.title"))}
                     </h1>
-                    <span className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[13px] font-medium ${detail.data.status === "ACTIVE" ? "bg-[#E3F1E6] text-[#1F5B30]" : "bg-[#F3EEE6] text-[#5A463C]"}`}>
-                      <span className={`size-2 rounded-full ${detail.data.status === "ACTIVE" ? "bg-[#2E7D45]" : "bg-[#8E4636]"}`} />
+                    <span className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[13px] font-medium ${subscriptionStatusTone(detail.data.status).chip} ${subscriptionStatusTone(detail.data.status).text}`}>
+                      <span className={`size-2 rounded-full ${subscriptionStatusTone(detail.data.status).dot}`} />
                       {statusLabel(detail.data.status, t)}
                     </span>
                   </div>
@@ -289,6 +291,14 @@ function SubscriptionDetailPage({ id, zoneCode, brandCode }: { id: string; zoneC
                       : t("subs.detail.shippingIncluded"),
                 })}
               />
+              {detail.data.status === "CANCELLED" ? (
+                // A cancelled plan has no next billing at all: say when it ended and that nothing more is charged.
+                <Summary
+                  label={t("subs.detail.cancelledOnCaps")}
+                  value={detail.data.cancelledAt ? shortDate(detail.data.cancelledAt) : t("subs.status.cancelled")}
+                  hint={t("subs.detail.noFurtherPayments")}
+                />
+              ) : (
               <Summary
                 label={t("subs.detail.nextBillingCaps")}
                 value={
@@ -308,10 +318,16 @@ function SubscriptionDetailPage({ id, zoneCode, brandCode }: { id: string; zoneC
                       : t("subs.detail.nextSaved")
                 }
               />
+              )}
               <Summary
                 label={t("subs.detail.progressCaps")}
-                value={t("subs.detail.progress", { done: completed, total: planMonths })}
-                hint={t("subs.detail.progressHint")}
+                value={
+                  // U97: a cancelled plan has no remaining months to count against ("1 of 1").
+                  detail.data.status === "CANCELLED"
+                    ? t("subs.detail.monthsPaid", { count: completed })
+                    : t("subs.detail.progress", { done: completed, total: planMonths })
+                }
+                hint={detail.data.status === "CANCELLED" ? t("subs.detail.endedOnCancel") : t("subs.detail.progressHint")}
               />
               <Summary
                 label={t("subs.detail.choiceCaps")}
@@ -370,21 +386,30 @@ function SubscriptionDetailPage({ id, zoneCode, brandCode }: { id: string; zoneC
                     />
                   ) : null}
                 </section>
-                {address ? (
-                  // U28: where the boxes go, as its own card (name, full address, mobile).
-                  <section className="flex flex-col gap-2 rounded-[20px] border border-[#E6DCCB] bg-white p-[22px]">
-                    <h2 className="m-0 text-lg font-semibold">{t("subs.detail.deliveryAddress")}</h2>
-                    <address className="m-0 text-sm not-italic leading-relaxed break-words text-[#2B1D17]">
-                      {address.fullName || [address.firstName, address.lastName].filter(Boolean).join(" ") ? (
-                        <span className="block font-semibold">{address.fullName || [address.firstName, address.lastName].filter(Boolean).join(" ")}</span>
-                      ) : null}
-                      <span className="block">{[address.address1, address.address2].filter(Boolean).join(", ")}</span>
-                      <span className="block">{[address.city, address.province, address.postalCode].filter(Boolean).join(", ")}</span>
-                      {address.country ? <span className="block">{address.country}</span> : null}
-                      {address.phoneE164 ? <bdi className="mt-1 block text-[#6E5A50]">{address.phoneE164}</bdi> : null}
-                    </address>
-                  </section>
-                ) : null}
+                {/* U28: where the boxes go (name, full address, mobile); while the plan runs the
+                    customer can send later boxes to another saved address in the market's country. */}
+                <SubscriptionDeliveryAddressSection
+                  subscriptionId={id}
+                  zoneCode={zoneCode}
+                  canChange={detail.data.actions?.canChangeAddress === true}
+                  nextBoxDate={nextBox?.billingDate ? shortDate(nextBox.billingDate) : null}
+                  onChanged={refresh}
+                  current={
+                    address ? (
+                      <address className="m-0 text-sm not-italic leading-relaxed break-words text-[#2B1D17]">
+                        {address.fullName || [address.firstName, address.lastName].filter(Boolean).join(" ") ? (
+                          <span className="block font-semibold">{address.fullName || [address.firstName, address.lastName].filter(Boolean).join(" ")}</span>
+                        ) : null}
+                        <span className="block">{[address.address1, address.address2].filter(Boolean).join(", ")}</span>
+                        <span className="block">{[address.city, address.province, address.postalCode].filter(Boolean).join(", ")}</span>
+                        {address.country ? <span className="block">{address.country}</span> : null}
+                        {address.phoneE164 ? <bdi className="mt-1 block text-[#6E5A50]">{address.phoneE164}</bdi> : null}
+                      </address>
+                    ) : (
+                      <p className="m-0 text-sm text-[#5A463C]">{t("subs.address.none")}</p>
+                    )
+                  }
+                />
                 {detail.data.paymentRecovery && detail.data.paymentRecovery.status !== "NONE" ? (
                   <SubscriptionPaymentRecoverySection
                     recovery={detail.data.paymentRecovery}
@@ -407,6 +432,7 @@ function SubscriptionDetailPage({ id, zoneCode, brandCode }: { id: string; zoneC
                     pausedAt={detail.data.pausedAt}
                     pauseUntil={detail.data.pauseUntil}
                     nextBillingAt={detail.data.nextBillingAt}
+                    nextChargeAt={nextCharge}
                     renewalChargePending={detail.data.renewalChargePending}
                     cancellationNotice={cancellationNotice}
                     busy={busy}
@@ -561,28 +587,51 @@ function MonthHero({ month, next }: { month: SubscriptionMonthRow; next?: Subscr
     : null;
   return (
     <section className="flex flex-wrap gap-6 rounded-[20px] border border-[#E6DCCB] bg-white p-6">
-      <div className="relative flex h-60 w-[220px] items-center justify-center overflow-hidden rounded-2xl bg-[#F1E6D6]">
-        <span className="absolute top-3 start-3 rounded-full bg-white px-2.5 py-1 text-[11px] font-semibold tracking-[0.04em] text-[#2B1D17]">{month.label}</span>
-        {month.imageUrl ? <MediaImage src={month.imageUrl} alt="" width={480} height={480} className="h-full w-full object-contain p-8" /> : <BottleMark large />}
+      {/* The product photo sits on white (its own background), framed by a hairline, not a beige panel. */}
+      <div className="relative flex h-60 w-[220px] items-center justify-center overflow-hidden rounded-2xl border border-[#EFE6D8] bg-white">
+        <span className="absolute top-3 start-3 rounded-full border border-[#E6DCCB] bg-white px-2.5 py-1 text-[11px] font-semibold tracking-[0.04em] text-[#2B1D17]">{month.label}</span>
+        {month.imageUrl ? <MediaImage src={month.imageUrl} alt="" width={480} height={480} className="h-full w-full object-contain p-6" /> : <BottleMark large />}
       </div>
       <div className="flex min-w-0 flex-1 flex-col gap-3">
         <span className="text-xs font-medium tracking-[0.08em] text-[#6E5A50]">{month.orderId ? t("subs.detail.latestShipment") : t("subs.detail.nextFragrance")}{when ? ` · ${when}` : ""}</span>
         <h2 className="m-0 text-[1.7rem] font-semibold">{month.fragrance ?? t("subs.detail.noFragrance")}</h2>
+        {/* U100: the steps below already say paid / processing / shipped / delivered; a chip is only
+            for what they can't (a failed or skipped payment, an order under review), plus the order number. */}
         <div className="flex flex-wrap gap-2">
-          <span className="rounded-full bg-[#E3F1E6] px-3 py-1 text-[13px] font-medium text-[#1F5B30]">{t(TRACKER_PAYMENT_LABEL[month.payment])}</span>
-          {month.delivery !== "NOT_CREATED" ? (
+          {EXCEPTION_PAYMENTS.has(month.payment) ? (
+            <span className="rounded-full bg-[#FBE9E4] px-3 py-1 text-[13px] font-medium text-[#8E2F1F]">{t(TRACKER_PAYMENT_LABEL[month.payment])}</span>
+          ) : null}
+          {month.delivery === "MANUAL_REVIEW" ? (
             <span className="rounded-full bg-[#F6E7D4] px-3 py-1 text-[13px] font-medium text-[#7A4B0B]">{t(TRACKER_DELIVERY_LABEL[month.delivery])}</span>
           ) : null}
-          {month.orderNumber ? <span className="rounded-full bg-[#F3EEE6] px-3 py-1 text-[13px] font-medium text-[#5A463C]">{t("account.orderLabel")} {month.orderNumber}</span> : null}
+          {month.orderNumber ? (
+            <span className="rounded-full bg-[#F3EEE6] px-3 py-1 text-[13px] font-medium text-[#5A463C]">
+              {t("account.orderLabel")} <bdi>{month.orderNumber}</bdi>
+            </span>
+          ) : null}
         </div>
-        <ol className="m-0 flex list-none items-center gap-2 p-0 text-[13px]">
-          {steps.map((step, index) => (
-            <li key={step.label} className="flex items-center gap-2">
-              <span className={`flex size-5 items-center justify-center rounded-full border text-[11px] ${step.on ? "border-[#8E4636] bg-[#8E4636] text-white" : "border-[#D9CBB6] text-[#B9A68F]"}`}>{step.on ? "✓" : ""}</span>
-              <span className={step.on ? "font-medium text-[#8E4636]" : "text-[#6E5A50]"}>{step.label}</span>
-              {index < steps.length - 1 ? <span className="h-px w-6 bg-[#E6DCCB]" /> : null}
-            </li>
-          ))}
+        {/* U99/U101: four equal columns that always fit the card (no line running off the edge), a
+            drawn check mark, and the current step marked for screen readers. Logical sides for RTL. */}
+        <ol className="m-0 grid max-w-[460px] list-none grid-cols-4 p-0 text-[12px]">
+          {steps.map((step, index) => {
+            const current = step.on && !steps[index + 1]?.on;
+            return (
+              <li key={step.label} aria-current={current ? "step" : undefined} className="relative flex min-w-0 flex-col items-center gap-1.5 text-center">
+                {/* From this circle's edge to the next one's (each label sits centred under its circle). */}
+                {index < steps.length - 1 ? (
+                  <span aria-hidden="true" className={`absolute top-2.5 start-[calc(50%+14px)] end-[calc(-50%+14px)] h-px ${steps[index + 1]!.on ? "bg-[#8E4636]" : "bg-[#E6DCCB]"}`} />
+                ) : null}
+                <span aria-hidden="true" className={`flex size-5 items-center justify-center rounded-full border ${step.on ? "border-[#8E4636] bg-[#8E4636] text-white" : "border-[#D9CBB6] bg-white"}`}>
+                  {step.on ? (
+                    <svg viewBox="0 0 12 12" className="size-3" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                      <path d="M2.5 6.2 5 8.5l4.5-5" />
+                    </svg>
+                  ) : null}
+                </span>
+                <span className={`max-w-full px-0.5 leading-tight [overflow-wrap:normal] ${step.on ? "font-medium text-[#8E4636]" : "text-[#6E5A50]"}`}>{step.label}</span>
+              </li>
+            );
+          })}
         </ol>
         {month.trackingNumber ? (
           <p className="m-0 text-[13px] text-[#5A463C]">
@@ -619,6 +668,15 @@ function MonthHero({ month, next }: { month: SubscriptionMonthRow; next?: Subscr
     </section>
   );
 }
+
+/** Payment states the four delivery steps can't show; they get their own chip. */
+const EXCEPTION_PAYMENTS = new Set<keyof typeof TRACKER_PAYMENT_LABEL>([
+  "FAILED",
+  "ACTION_REQUIRED",
+  "RECONCILIATION_REQUIRED",
+  "SKIPPED",
+  "PAUSED",
+]);
 
 function BottleMark({ large = false }: { large?: boolean }) {
   const size = large ? 120 : 28;

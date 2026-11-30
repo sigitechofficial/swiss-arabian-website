@@ -55,3 +55,33 @@ describe("buildMonthsFromUpcoming (D15)", () => {
     ]);
   });
 });
+
+describe("free gift with each box", () => {
+  it("shows the gift on a paid month only, never on a coming month", () => {
+    const months = buildMonthsFromUpcoming({
+      queue: [],
+      surpriseSchedule: schedule,
+      cycles: [
+        {
+          cycleNumber: 1,
+          status: "PAID",
+          periodStart: "2026-11-29T15:30:00.000Z",
+          variantId: "v-abyad",
+          sku: "ABRA040101",
+          orderId: "o1",
+          orderNumber: "URD1-1",
+          gift: { sku: "TEST-OUD-2ML", name: "Oud Tester 2 ml" },
+        },
+      ],
+      upcoming: [
+        { status: "UPCOMING", cycleNumber: 2, date: "2026-12-29T15:30:00.000Z", fragrance: { variantId: "v-amaani", productId: "p2", sku: "AMAA107301", name: null } },
+      ],
+      locale: "en",
+      timeZone: "Asia/Dubai",
+    });
+    expect(months.map((m) => [m.label, m.gift])).toEqual([
+      ["November", "Oud Tester 2 ml"],
+      ["December", null],
+    ]);
+  });
+});

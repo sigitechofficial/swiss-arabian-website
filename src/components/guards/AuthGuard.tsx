@@ -4,6 +4,7 @@ import { useEffect, type ReactNode } from "react";
 import { usePathname } from "next/navigation";
 import { useLocaleRouter } from "@/lib/i18n/useLocaleRouter";
 import { PageLoading } from "@/components/ui";
+import { signInHref } from "@/features/auth/utils/signInHref";
 import { useAuthStore } from "@/stores/useAuthStore";
 
 export function AuthGuard({
@@ -30,8 +31,7 @@ export function AuthGuard({
       // Back to exactly where they were going: the page, its query and the
       // section (e.g. /account/profile#communication-preferences from an email).
       const here = pathname ? `${pathname}${window.location.search}${window.location.hash}` : "";
-      const returnTo = here ? `?returnTo=${encodeURIComponent(here)}` : "";
-      router.replace(`/login${returnTo}`);
+      router.replace(signInHref(here));
     }
   }, [bootstrapped, isAuthenticated, requireAuth, router, pathname]);
 

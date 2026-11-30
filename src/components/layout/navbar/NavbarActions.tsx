@@ -1,5 +1,6 @@
 "use client";
 
+import { useSignInLink } from "@/features/auth/hooks/useSignInLink";
 import { LocaleLink } from "@/lib/i18n/LocaleLink";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import { bagCount, iconBtn, navActions, navUtils, navUtilsSearch, visuallyHidden } from "@/styles/siteChrome";
@@ -14,12 +15,14 @@ export function NavbarActions({
   hideSearch?: boolean;
 }) {
   const t = useShopCopy();
+  // Signed out: sign in and come back to this page (a subscription plan, a product…).
+  const signIn = useSignInLink();
   return (
     <div className={navActions} data-nav-actions>
       <LocaleLink
         className={iconBtn}
         data-icon-btn
-        href={chrome.isAuthenticated ? "/account" : "/login"}
+        {...(chrome.isAuthenticated ? { href: "/account" } : signIn)}
         aria-label={t("nav.account")}
       >
         <AccountIcon />

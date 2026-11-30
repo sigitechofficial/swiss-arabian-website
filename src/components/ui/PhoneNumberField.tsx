@@ -35,8 +35,13 @@ const VARIANTS: Record<PhoneVariant, { trigger: string; input: string; wrapInput
 
 type PhoneNumberFieldProps = {
   id?: string;
+  /** The field's name. Shown above it, or (renderLabel off) still read out on the number box. */
   label?: string;
-  /** Off when the surrounding form already renders its own label. */
+  /**
+   * Off when the surrounding form shows its own label text. That text must not be a wrapping
+   * `<label>`: a label names its first control, which here is the country button, so the number
+   * box would have no name (U109). Pass `label` instead; it names the number box.
+   */
   renderLabel?: boolean;
   hint?: string;
   error?: string;
@@ -89,6 +94,7 @@ export function PhoneNumberField({
       autoComplete={autoComplete}
       className={styles.input}
       placeholder={phone.example}
+      aria-label={renderLabel ? undefined : fieldLabel}
       value={national}
       maxLength={maxNationalDigits}
       pattern="[0-9]*"

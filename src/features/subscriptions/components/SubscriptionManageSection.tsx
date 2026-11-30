@@ -56,6 +56,8 @@ type Props = {
   pauseUntil?: string | null;
   /** The next charge, the base of the move-date choices. */
   nextBillingAt?: string | null;
+  /** The next payment the customer would see (after a pause: the first one after it); named in the cancel step. */
+  nextChargeAt?: string | null;
   renewalChargePending?: boolean;
   busy: boolean;
   onPause: (months: number | null) => Promise<void>;
@@ -73,6 +75,7 @@ export function SubscriptionManageSection({
   pausedAt,
   pauseUntil,
   nextBillingAt,
+  nextChargeAt,
   renewalChargePending,
   busy,
   onPause,
@@ -339,7 +342,12 @@ export function SubscriptionManageSection({
 
         {pending === "cancel" ? (
           <div>
-            <p className="m-0 text-[0.9rem]">{t("subs.manage.cancelConfirmText")}</p>
+            {/* U96: plain words, and the payment that won't be taken, by date. */}
+            <p className="m-0 text-[0.9rem]">
+              {longDate(nextChargeAt)
+                ? t("subs.manage.cancelConfirmDated", { date: longDate(nextChargeAt) ?? "" })
+                : t("subs.manage.cancelConfirmText")}
+            </p>
             {cancellationNotice ? (
               <p className="m-0 mt-2 whitespace-pre-line text-[0.9rem]" lang={cancellationNotice.textLanguage ?? undefined}>
                 {cancellationNotice.text}

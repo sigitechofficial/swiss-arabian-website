@@ -308,6 +308,7 @@ describe("subscription management controls", () => {
       current = agreement({
         status: "CANCELLED",
         billingEnabled: false,
+        cancelledAt: "2026-11-30T08:00:00.000Z",
         actions: none,
       });
       return current;
@@ -317,12 +318,17 @@ describe("subscription management controls", () => {
     // N3: the optional reason comes first; without self-service facts there is no pause offer.
     expect(screen.getByText("Why are you cancelling? (optional)")).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Continue" }));
-    expect(screen.getByText(/stops future eligible renewals/)).toBeInTheDocument();
-    expect(screen.getByText(/does not refund or cancel/)).toBeInTheDocument();
-    expect(screen.getByText(/cannot be undone/)).toBeInTheDocument();
+    // U96: plain words, naming the payment that won't be taken, what still arrives, and that it's final.
+    expect(screen.getByText(/Your payment on .*2026 won't be taken, and no later ones\./)).toBeInTheDocument();
+    expect(screen.getByText(/Boxes you've already paid for still arrive\./)).toBeInTheDocument();
+    expect(screen.getByText(/You can't undo this/)).toBeInTheDocument();
     expect(apiPost).not.toHaveBeenCalled();
     fireEvent.click(screen.getByRole("button", { name: "Confirm cancellation" }));
     expect(await screen.findByText("Cancelled")).toBeInTheDocument();
+    // The tile says when it ended and that nothing more is charged (not "Not scheduled").
+    expect(screen.getByText("CANCELLED ON")).toBeInTheDocument();
+    expect(screen.getByText("No further payments are taken.")).toBeInTheDocument();
+    expect(screen.queryByText("Not scheduled")).not.toBeInTheDocument();
     expect(apiPost).toHaveBeenCalledWith(
       "/storefront/subscriptions/sub-1/cancel",
       { zoneCode: "UAE", reason: undefined },

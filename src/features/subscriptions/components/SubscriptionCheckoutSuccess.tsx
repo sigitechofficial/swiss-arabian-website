@@ -15,8 +15,8 @@ import {
   ocBadgeSuccess,
   ocHero,
   ocHeroIntro,
-  ocMeta,
-  ocMetaNumber,
+  ocMetaStacked,
+  ocMetaSubscription,
 } from "@/styles/checkoutChrome";
 import { ocEm, ocEyebrow, ocTitle } from "@/styles/shopChrome";
 import { subscriptionCheckoutOrderPresentation } from "../utils/subscriptionMonthlyTracker";
@@ -85,7 +85,7 @@ export function SubscriptionCheckoutSuccess({
       <p className={ocHeroIntro}>
         {t("subs.success.nextSteps")}
       </p>
-      <dl className={ocMeta}>
+      <dl className={ocMetaSubscription}>
         <div>
           <dt>{t("subs.success.plan")}</dt>
           <dd>{planName}</dd>
@@ -97,9 +97,9 @@ export function SubscriptionCheckoutSuccess({
         {/* U10: four equal items (the shared grid has four columns), so no row is left half empty. */}
         <div>
           <dt>{t("subs.success.firstOrder")}</dt>
-          <dd className={order.trackHref ? ocMetaNumber : undefined}>
-            {order.trackHref ? <bdi>{order.orderLabel}</bdi> : order.orderLabel}
-            {order.fulfillmentLabel ? <span className="mt-1 block text-[13px] font-normal">{order.fulfillmentLabel}</span> : null}
+          <dd className={ocMetaStacked}>
+            {order.trackHref ? <bdi dir="ltr">{order.orderLabel}</bdi> : order.orderLabel}
+            {order.fulfillmentLabel ? <span className="text-[13px] font-normal">{order.fulfillmentLabel}</span> : null}
           </dd>
         </div>
         <div>

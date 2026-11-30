@@ -35,10 +35,31 @@ const STICKY_TOP = "top-[calc(var(--site-header-h,9.25rem)+1rem)]";
 const PANEL_MAX = "max-h-[calc(100vh-var(--site-header-h,9.25rem)-2rem)]";
 const TINTS = ["#8c4435", "#6d3428", "#b98a4b", "#5b5148", "#a75a49", "#2c241d"];
 
-function feeText(plan: PublicSubscriptionPlan, t: Translator): string {
+function PlanCardPrice({ plan, t }: { plan: PublicSubscriptionPlan; t: Translator }) {
   const price = subscriptionPriceLines(plan, t);
-  if (!price.available) return price.message;
-  return `${price.subscription}. ${price.shipping}. ${price.total}.`;
+  if (!price.available) {
+    return <span className="text-[length:var(--fs-body)] text-[var(--ink-2,#5b5148)]">{price.message}</span>;
+  }
+  return (
+    <>
+      <span className="text-[length:var(--fs-body)] font-medium whitespace-nowrap text-[var(--ink,#241f1b)]">{price.perMonth}</span>
+      {plan.boxContents ? <span dir="auto" className="text-[length:var(--fs-body)] text-[var(--ink-2,#5b5148)]">{plan.boxContents}</span> : null}
+      <span className="text-[length:var(--fs-small)] text-[var(--ink-2,#5b5148)]">{price.shippingNote}</span>
+    </>
+  );
+}
+
+/**
+ * What customers of this market may do themselves, as one sentence (subscription settings).
+ * Cancelling is always possible; pause and skip only where the market allows them.
+ */
+function selfServiceLine(plan: PublicSubscriptionPlan, t: Translator): string {
+  const pause = plan.selfService?.pause === true;
+  const skip = plan.selfService?.skip === true;
+  if (pause && skip) return t("subs.club.selfPauseSkip");
+  if (pause) return t("subs.club.selfPause");
+  if (skip) return t("subs.club.selfSkip");
+  return t("subs.club.selfCancel");
 }
 
 function tintFor(name: string): string {
@@ -169,11 +190,14 @@ function SubscriptionsPage({
   );
   const storedGender = genderFromDraft(storedDraft);
   const restored = lockedPlanCode ? draftChoices(storedDraft) : { mode: "surprise" as const, selected: [] as string[] };
-  const mode = modeChoice ?? restored.mode;
   const queue = queueChoice ?? restored.selected;
   const gender =
     genderChoice && choicePlan === activePlanCode ? genderChoice : (storedGender ?? "men");
   const audience: SubscriptionAudience = gender === "men" ? "MEN" : "WOMEN";
+  // Surprise is offered only for audiences with a published year (the server refuses the others
+  // at sign-up): otherwise the shopper picks their own.
+  const surpriseOffered = active ? active.surpriseAudiences.includes(audience) : true;
+  const mode = surpriseOffered ? (modeChoice ?? restored.mode) : "choose";
   // Release a stored agreement the server no longer has pending (decided
   // during render; the flag keeps the decision once the query is disabled).
   const agreementFinished =
@@ -292,7 +316,11 @@ function SubscriptionsPage({
   }
 
   const genderLabel = gender === "men" ? t("subs.club.forHim") : t("subs.club.forHer");
-  const modeLine = mode === "choose" ? t("subs.club.modeQueue", { limit: QUEUE_LIMIT }) : t("subs.club.modeSurprise");
+  // Only what this plan and this market really give: the plan's own box line and highlights
+  // (admin), then what customers may do themselves here (settings). No fixed promises.
+  const summaryLines = active
+    ? [...(active.boxContents ? [active.boxContents] : []), ...(active.highlights ?? []), selfServiceLine(active, t)]
+    : [];
   const remaining = QUEUE_LIMIT - shownQueue.length;
   const queueFull = shownQueue.length >= QUEUE_LIMIT;
   const continueLabel = queueFull
@@ -401,10 +429,11 @@ function SubscriptionsPage({
                         type="button"
                         aria-pressed={selected}
                         onClick={() => selectPlan(plan.planCode)}
-                        className={`flex min-h-24 flex-col gap-1.5 rounded-2xl px-5 py-4 text-left ${selected ? "border-2 border-[var(--ink,#241f1b)] bg-white" : "border-2 border-[var(--line,#d9ccb4)] bg-[var(--cream,#faf6ee)]"}`}
+                        className={`flex min-h-24 flex-col gap-1.5 rounded-2xl px-5 py-4 text-start ${selected ? "border-2 border-[var(--ink,#241f1b)] bg-white" : "border-2 border-[var(--line,#d9ccb4)] bg-[var(--cream,#faf6ee)]"}`}
                       >
-                        <span className="text-[length:var(--fs-body-lg)] font-semibold">{plan.name}</span>
-                        <p className="m-0 text-[length:var(--fs-body)] text-[var(--ink-2,#5b5148)]">{feeText(plan, t)}</p>
+                        <span dir="auto" className="text-[length:var(--fs-body-lg)] font-semibold">{plan.name}</span>
+                        {/* U73: the monthly total once (never split across lines), then what it holds for delivery. */}
+                        <PlanCardPrice plan={plan} t={t} />
                       </button>
                     );
                   })}
@@ -448,18 +477,20 @@ function SubscriptionsPage({
                   ] as const satisfies readonly (readonly [string, MessageKey, MessageKey])[]
                 ).map(([value, titleKey, descriptionKey]) => {
                   const title = t(titleKey, { limit: QUEUE_LIMIT });
-                  const description = t(descriptionKey);
+                  const unavailable = value === "surprise" && !surpriseOffered;
+                  const description = unavailable ? t("subs.club.surpriseNotOffered") : t(descriptionKey);
                   const selected = mode === value;
                   return (
                     <button
                       key={value}
                       type="button"
                       aria-pressed={selected}
+                      disabled={unavailable}
                       // Name is the short title; the explanation is a description.
                       aria-labelledby={`${modeIdPrefix}-${value}-title`}
                       aria-describedby={`${modeIdPrefix}-${value}-description`}
                       onClick={() => pickMode(value as "choose" | "surprise")}
-                      className={`flex min-h-24 flex-col gap-1.5 rounded-2xl px-5 py-4 text-left ${selected ? "border-2 border-[var(--ink,#241f1b)] bg-white" : "border-2 border-[var(--line,#d9ccb4)] bg-[var(--cream,#faf6ee)]"}`}
+                      className={`flex min-h-24 flex-col gap-1.5 rounded-2xl px-5 py-4 text-start disabled:cursor-not-allowed disabled:opacity-60 ${selected ? "border-2 border-[var(--ink,#241f1b)] bg-white" : "border-2 border-[var(--line,#d9ccb4)] bg-[var(--cream,#faf6ee)]"}`}
                     >
                       <span id={`${modeIdPrefix}-${value}-title`} className="text-[length:var(--fs-body-lg)] font-semibold">{title}</span>
                       <span id={`${modeIdPrefix}-${value}-description`} className="text-[0.82rem] leading-normal text-[var(--ink-2,#5b5148)]">{description}</span>
@@ -474,24 +505,24 @@ function SubscriptionsPage({
             <div className="flex min-w-0 flex-1 basis-[360px] flex-col gap-5 rounded-3xl bg-[var(--ink,#241f1b)] px-9 py-10 text-[var(--cream,#faf6ee)]">
               <div className="flex items-center justify-between gap-3">
                 <span className="text-[length:var(--fs-eyebrow)] font-semibold tracking-[var(--tracking-wide)] text-[var(--gold,#b98a4b)] uppercase">{t("subs.club.monthlyPlan")}</span>
-                <span className="rounded-full border border-white/20 px-3 py-1.5 text-[length:var(--fs-eyebrow)]">{genderLabel}</span>
+                <span className="rounded-full border border-white/20 px-3 py-1.5 text-[length:var(--fs-small)]">{genderLabel}</span>
               </div>
               {/* "/ month" wraps under the price when the card is narrow (it overflowed in Arabic). */}
               <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
                 <span className="font-[family-name:var(--font-display)] text-[length:var(--fs-h1)] leading-none whitespace-nowrap">{activePrice?.available ? formatMoney(activePrice.totalAmount, active.currencyCode) : "—"}</span>
                 <span className="text-[length:var(--fs-body)] whitespace-nowrap text-[var(--sand,#ece0c9)]">{t("subs.perMonth")}</span>
               </div>
-              <p className="m-0 text-[length:var(--fs-body)] text-[var(--sand,#ece0c9)]">{active.name}</p>
+              <p dir="auto" className="m-0 text-[length:var(--fs-body)] text-[var(--sand,#ece0c9)]">{active.name}</p>
               {/* F11: the plan's own description (in the shopper's language, F6). */}
               {active.description ? (
-                <p className="m-0 text-[length:var(--fs-eyebrow)] leading-relaxed whitespace-pre-line text-[var(--sand,#ece0c9)]/80">{active.description}</p>
+                <p dir="auto" className="m-0 text-[length:var(--fs-small)] leading-relaxed whitespace-pre-line text-[var(--sand,#ece0c9)]/80">{active.description}</p>
               ) : null}
               <p className="m-0 text-[length:var(--fs-body)] text-[var(--sand,#ece0c9)]">
-                {activePrice?.available ? `${activePrice.subscription}. ${activePrice.shipping}.` : activePrice?.message}
+                {activePrice?.available ? activePrice.shippingNote : activePrice?.message}
               </p>
               <ul className="m-0 flex list-none flex-col gap-3 p-0 text-[length:var(--fs-body)] text-[var(--sand,#ece0c9)]">
-                {[t("subs.club.featureAtomizer"), modeLine, t("subs.club.featureCourier"), t("subs.club.featureFlexible")].map((line) => (
-                  <li key={line} className="flex items-start gap-3"><Check />{line}</li>
+                {summaryLines.map((line) => (
+                  <li key={line} className="flex items-start gap-3"><Check /><span dir="auto">{line}</span></li>
                 ))}
               </ul>
               {lockedPlanCode && !agreementId && bootstrapped && !authed ? (
