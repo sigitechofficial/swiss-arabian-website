@@ -74,4 +74,18 @@ describe("productCardModel", () => {
     expect(toSapilCardModel({ ...berry, price: null }, t, "en").price).toBe("Unavailable");
     expect(toSapilCardModel({ ...berry, title: "Nancy Pink Gift Set" }, t, "en").shape).toBe("gift");
   });
+
+  it("shows a Kuwait card in KWD with its three decimals", () => {
+    const model = toSapilCardModel({ ...berry, price: 10.12, compareAtPrice: 14.5, currency: "KWD" }, t, "en");
+    expect(model.price).toBe("KWD 10.120");
+    expect(model.was).toBe("KWD 14.500");
+    expect(model.unavailable).toBe(false);
+  });
+
+  it("shows no price when the currency is not known, never AED", () => {
+    const model = toSapilCardModel({ ...berry, currency: null }, t, "en");
+    expect(model.price).toBe("Unavailable");
+    expect(model.was).toBeUndefined();
+    expect(model.unavailable).toBe(true);
+  });
 });

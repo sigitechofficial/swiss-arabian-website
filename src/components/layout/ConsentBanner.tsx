@@ -2,12 +2,14 @@
 
 import { useCallback, useEffect, useId, useState, useSyncExternalStore } from "react";
 import {
+  CONSENT_CATEGORIES,
   consentBannerNeeded,
   consentCategoriesInUse,
   getConsent,
   setConsent,
   subscribeConsent,
   subscribeConsentOpen,
+  unansweredCategories,
   type ConsentChoices,
 } from "@/lib/consent/consent";
 import { clearTrackingQueue } from "@/lib/analytics/tracker";
@@ -26,6 +28,9 @@ import { useSiteIntegrations } from "@/lib/site/SiteIntegrationsProvider";
  * marketing = Insider and personalised popups. Turning a category off after it ran reloads the page,
  * because scripts that already loaded cannot be unloaded.
  *
+ * A shopper who answered before a category was switched on for their market (for example Insider
+ * added later) is asked again; their earlier answers stay as they were until they change them.
+ *
  * The server snapshot is "decided", so the server-rendered page and the first client render match;
  * the real answer is read from this browser right after.
  */
@@ -33,7 +38,14 @@ export function ConsentBanner() {
   // What this address loads (switchboard, ADR-005 phase E) decides which categories are asked.
   const integrations = useSiteIntegrations();
   const needed = consentBannerNeeded(integrations);
-  const undecidedSnapshot = useCallback(() => needed && getConsent() === null, [needed]);
+  const { analytics: analyticsUsed, marketing: marketingUsed } = consentCategoriesInUse(integrations);
+  const undecidedSnapshot = useCallback(
+    () =>
+      needed &&
+      (getConsent() === null ||
+        unansweredCategories({ analytics: analyticsUsed, marketing: marketingUsed }).length > 0),
+    [needed, analyticsUsed, marketingUsed],
+  );
   const copy = useShopCopy();
   // Each brand's own privacy page and accent colour (one deployment per brand).
   const brand = getBrandConfig();
@@ -65,9 +77,11 @@ export function ConsentBanner() {
   if (!undecided && !reopened) return null;
 
   const used = consentCategoriesInUse(integrations);
+  // Everything shown in this banner counts as asked, so it is not asked again.
+  const shown = CONSENT_CATEGORIES.filter((category) => used[category]);
 
   const save = (choices: ConsentChoices) => {
-    const revoked = setConsent(choices);
+    const revoked = setConsent(choices, shown);
     if (!choices.analytics) clearTrackingQueue();
     setReopened(false);
     setManaging(false);
@@ -105,7 +119,9 @@ export function ConsentBanner() {
               <button
                 type="button"
                 onClick={() => {
-                  setDraft({ analytics: false, marketing: false });
+                  // A shopper asked again keeps what they chose before; a new category starts off.
+                  const current = getConsent();
+                  setDraft({ analytics: current?.analytics ?? false, marketing: current?.marketing ?? false });
                   setManaging(true);
                 }}
                 className={`${buttonBase} underline underline-offset-4 [grid-column:span_2/span_2] [order:9] sm:[order:0]`}

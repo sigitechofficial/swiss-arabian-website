@@ -4,6 +4,8 @@ import { useMemo, useRef } from "react";
 import { useProductDetailPage } from "@/features/catalog/hooks/useProductDetailPage";
 import type { ProductDetail } from "@/features/catalog/types/product";
 import { useMarketMerchSettings } from "@/features/markets/hooks/useMarketMerchSettings";
+import { useMarketCurrency } from "@/features/markets/hooks/useMarketCurrency";
+import { firstCurrencyCode } from "@/lib/format/money";
 import { useShopLocale } from "@/lib/i18n/ShopLocaleProvider";
 import { useSapilCopy } from "../../i18n/SapilCopy";
 import { Breadcrumbs, Button, Wrap } from "../../ui";
@@ -47,7 +49,8 @@ export function SapilProductPage({
   const page = useProductDetailPage({ product: serverDetail, serverZoneCode, slug: routeSlug });
   const { product, detail } = page;
   const addRowRef = useRef<HTMLDivElement>(null);
-  const currency = product?.currency || "AED";
+  const marketCurrency = useMarketCurrency();
+  const currency = firstCurrencyCode(product?.currency, marketCurrency);
   const money = useMemo(() => (n: number) => formatSapilPrice(n, currency, locale), [currency, locale]);
 
   const rail = useMemo(() => {

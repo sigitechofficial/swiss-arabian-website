@@ -26,7 +26,7 @@ import { loyaltyRedemptionErrorMessage } from "../utils/redemptionErrors";
 function availableCopy(
   quote: LoyaltyRedemptionView,
   worth: number | null,
-  currency: string,
+  currency: string | null,
   t: Translator,
 ) {
   const points = t("loyalty.redeem.points", { count: quote.availablePoints, points: formatPoints(quote.availablePoints) });

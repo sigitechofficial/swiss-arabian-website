@@ -20,6 +20,7 @@ import {
 } from "@/styles/pdpChrome";
 import type { CartLine } from "@/stores/useCartStore";
 import type { CatalogProduct } from "../../constants/catalogProducts";
+import { hasProductPrice } from "../../utils/productPrice";
 import { noteDotColor } from "../../constants/productDetailContent";
 import type { StorefrontPdpMetafields } from "../../types/pdpMetafields";
 import type { StorefrontReviewSummary } from "../../types/pdpReviews";
@@ -115,9 +116,9 @@ export function PdpBuyBox({
       ) : null}
 
       <p className="m-0 text-[1.75rem] font-semibold tracking-[-0.01em] text-[#2a201a]">
-        {product.price == null ? t("cart.unavailable.UNAVAILABLE") : formatMoney(product.price, product.currency)}
+        {hasProductPrice(product) ? formatMoney(product.price, product.currency) : t("cart.unavailable.UNAVAILABLE")}
       </p>
-      {product.price != null && product.price > 0 ? (
+      {hasProductPrice(product) && product.price > 0 ? (
         <PdpInstalments price={product.price} currency={product.currency} />
       ) : null}
 

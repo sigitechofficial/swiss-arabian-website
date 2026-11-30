@@ -237,7 +237,7 @@ describe("BXGY fixed amount presentation", () => {
 
   it("leaves gift with purchase at zero", () => {
     render(
-      <GiftWithPurchase
+      <GiftWithPurchase currency="AED"
         snapshot={quote({
           gifts: [
             {

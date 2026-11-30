@@ -380,10 +380,11 @@ export function SapilCheckoutPage() {
         </p>
       );
     }
-    if (row.tabby !== undefined && !row.disabled && payable > 0) {
+    // The instalment cards quote the amount in its currency: without a known one they stay hidden.
+    if (row.tabby !== undefined && !row.disabled && currency && payable > 0) {
       return <SapilTabbyCard config={row.tabby || null} total={payable} currency={currency} lang={f.payLang} />;
     }
-    if (row.tamara !== undefined && !row.disabled && payable > 0) {
+    if (row.tamara !== undefined && !row.disabled && currency && payable > 0) {
       return <SapilTamaraCard publicKey={row.tamara || tamaraSiteKey} total={payable} currency={currency} lang={f.payLang} />;
     }
     return undefined;

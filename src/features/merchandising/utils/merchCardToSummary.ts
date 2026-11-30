@@ -1,23 +1,25 @@
 import { resolveCatalogImageUrl } from "@/features/catalog/utils/resolveCatalogImageUrl";
 import type { ProductSummary } from "@/features/catalog/types/product";
 import type { StorefrontProductCard } from "../types/merch";
-import { readSellingPrice } from "@/features/catalog/utils/priceSummary";
+import { readSellingMoney } from "@/features/catalog/utils/priceSummary";
 
+/**
+ * `marketCurrency`: the rail response's market currency (else the selected market's), for a card
+ * whose price summary names none. No currency, no price (see `readSellingMoney`).
+ */
 export function merchCardToSummary(
   card: StorefrontProductCard,
-  currencyFallback: string,
+  marketCurrency: string | null | undefined,
 ): ProductSummary | null {
   const slug = card.slug?.trim();
   if (!slug) return null;
 
   const summary = card.priceSummary ?? {};
-  const price = readSellingPrice(
+  const { price, currency } = readSellingMoney(
     summary,
+    marketCurrency,
     summary.price ?? summary.amount ?? summary.unitPrice,
   );
-  const currency =
-    (typeof summary.currencyCode === "string" && summary.currencyCode.trim()) ||
-    currencyFallback;
 
   const gallery = (card.images ?? [])
     .slice()

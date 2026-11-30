@@ -79,7 +79,7 @@ export function PhoneNumberField({
   const fieldLabel = label ?? t("phone.label");
   const styles = VARIANTS[variant];
   const phone = usePhoneNumberField({ value, onChange });
-  const { inputRef, national, maxNationalDigits } = phone;
+  const { inputRef, national } = phone;
 
   const numberInput = (
     <input
@@ -94,8 +94,6 @@ export function PhoneNumberField({
       placeholder={phone.example}
       aria-label={renderLabel ? undefined : fieldLabel}
       value={national}
-      maxLength={maxNationalDigits}
-      pattern="[0-9]*"
       onBlur={onBlur}
       onChange={(event) => phone.type(event.target.value)}
     />

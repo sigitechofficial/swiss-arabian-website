@@ -14,8 +14,9 @@ import type { MarketingChannel } from "../types/customerAccount";
 export const COMMUNICATION_PREFERENCES_ID = "communication-preferences";
 
 /**
- * The account's marketing switches, every brand: one per channel the platform
- * sends marketing on (from the backend, so a new channel appears by itself).
+ * The account's marketing switches, every brand: one per channel the shopper
+ * manages (asked at sign-up, such as SMS, or sent on by the platform), from the
+ * backend, so a new channel appears by itself.
  * Each switch saves at once; what it shows is what the sender will do.
  */
 export function useCommunicationPreferences() {

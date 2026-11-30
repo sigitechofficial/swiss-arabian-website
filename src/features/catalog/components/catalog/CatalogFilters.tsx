@@ -27,7 +27,8 @@ import { CatalogFilterChoices } from "./CatalogFilterChoices";
 type CatalogFiltersProps = {
   open: boolean;
   onClose: () => void;
-  currency: string;
+  /** The listing's currency code; null when not known (the bounds are shown without one). */
+  currency: string | null;
   priceFloor: number;
   priceCeil: number;
   priceMin: number;
@@ -121,7 +122,9 @@ export function CatalogFilters({
               {priceCeil <= priceFloor ? (
                 // Every product here has the same price: nothing to slide (was a one-handle "AED 40 / AED 40").
                 <p className="m-0 text-[0.85rem] text-[var(--ink-2,#6b5f53)]">
-                  {copy("catalog.filters.onePrice", { currency, price: priceFloor.toFixed(0) })}
+                  {currency
+                    ? copy("catalog.filters.onePrice", { currency, price: priceFloor.toFixed(0) })
+                    : copy("catalog.filters.onePriceNoCurrency", { price: priceFloor.toFixed(0) })}
                 </p>
               ) : (
               <div className={priceRange}>

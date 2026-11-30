@@ -6,19 +6,11 @@ import {
 import { toCatalogProduct } from "@/features/catalog/utils/toCatalogProduct";
 import { resolveCatalogImageUrl } from "@/features/catalog/utils/resolveCatalogImageUrl";
 import type { StorefrontWishlistProductSummaryView } from "../types/wishlist";
-import { readSellingPrice } from "@/features/catalog/utils/priceSummary";
+import { readSellingMoney, type SellingMoney } from "@/features/catalog/utils/priceSummary";
 
-export function wishlistPrice(product: StorefrontWishlistProductSummaryView): {
-  price: number | null;
-  currency: string;
-} {
-  const summary = product.priceSummary;
-  const currency =
-    (typeof summary?.currencyCode === "string" && summary.currencyCode.trim()) ||
-    product.currency?.trim() ||
-    "AED";
-  const price = readSellingPrice(summary);
-  return { price, currency };
+/** The saved product's price in its market currency (the summary's, else the item's); none without one. */
+export function wishlistPrice(product: StorefrontWishlistProductSummaryView): SellingMoney {
+  return readSellingMoney(product.priceSummary, product.currency);
 }
 
 /**

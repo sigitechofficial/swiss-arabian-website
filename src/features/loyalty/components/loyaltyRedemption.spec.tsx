@@ -494,7 +494,7 @@ describe("checkout reservation and payable", () => {
 
   it("does not start a fake payment when the server payable is zero", () => {
     render(
-      <CheckoutPayment
+      <CheckoutPayment currency="AED"
         methods={[
           {
             zonePaymentMethodId: "zp-1",

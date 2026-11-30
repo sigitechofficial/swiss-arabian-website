@@ -1356,7 +1356,6 @@
   "auth.register.subtitle": "انضم إلى سويس أرابيان لإتمام الشراء أسرع وحفظ عطورك المفضلة.",
   "auth.fullName": "الاسم الكامل",
   "auth.fullNamePlaceholder": "عائشة النعيمي",
-  "auth.register.phoneHint": "اختر دولتك، ثم أدخل الرقم بدون رمز الدولة.",
   "auth.register.creating": "جارٍ الإنشاء…",
   "auth.register.create": "إنشاء الحساب",
   "auth.register.already": "لديك حساب بالفعل؟",

@@ -1,4 +1,5 @@
 import { hasConsent } from "@/lib/consent/consent";
+import { readInsiderPageContext } from "@/lib/insiderPageContext";
 import { trackCartItemAdded, trackCartItemRemoved } from "@/lib/analytics/siteEvents";
 
 declare global {
@@ -40,8 +41,11 @@ let flushedPath: string | undefined;
 
 const INSIDER_UUID_KEY = "sa_insider_uuid";
 const INSIDER_USER_KEY = "sa_insider_user";
-const INSIDER_LANGUAGE = "en_US";
-const INSIDER_CURRENCY = "AED";
+
+/** The page's language for Insider (`ar_AE`, `en_KW`…), from the layout; empty when unknown. */
+function pageLanguage(): string {
+  return readInsiderPageContext()?.language ?? "";
+}
 
 /** Insider's tag is on for this page (the server rendered its boot script). */
 function envAllows(): boolean {
@@ -429,9 +433,10 @@ function productQueueValue(
 function userQueueValue(user?: InsiderIdentifyUser | null): Record<string, unknown> {
   const value: Record<string, unknown> = {
     uuid: user?.uuid || getOrCreateInsiderUuid(),
-    language: INSIDER_LANGUAGE,
     gdpr_optin: true,
   };
+  const language = pageLanguage();
+  if (language) value.language = language;
   const email = user?.email?.trim();
   if (email) value.email = email;
   const phone = user?.phone?.trim();
@@ -474,7 +479,7 @@ export function syncInsiderCart(cart: InsiderCartSnapshot): void {
 
 /**
  * User + currency + language. Must land in InsiderQueue *before* page type + init.
- * Language is both a user attribute and a `type: "language"` row (`en_US`).
+ * Language is both a user attribute and a `type: "language"` row (the page's, e.g. `ar_AE`).
  * `type: "cart"` is the cart page type, not basket context — only the cart route sends it.
  */
 export function pushInsiderUserContext(input?: {
@@ -486,22 +491,22 @@ export function pushInsiderUserContext(input?: {
 }): void {
   runWhenReady(() => {
     const cart = input?.cart ?? { total: 0, items: [] };
+    // The market's currency, never a default from another market: left out when unknown.
     const currency =
       input?.currency?.trim() ||
       cart.items.find((item) => item.currency)?.currency ||
-      INSIDER_CURRENCY;
+      readInsiderPageContext()?.currency ||
+      null;
     const userValue = input?.user
       ? userQueueValue(input.user)
       : (readStoredInsiderUserValue() ?? userQueueValue(null));
+    // The language of this page, not the one stored when the shopper was last identified.
+    const language = pageLanguage();
+    if (language) userValue.language = language;
     if (input?.user) persistInsiderUserValue(userValue);
     queue().push({ type: "user", value: userValue });
-    queue().push({ type: "currency", value: currency });
-    queue().push({
-      type: "language",
-      value:
-        (typeof userValue.language === "string" && userValue.language) ||
-        INSIDER_LANGUAGE,
-    });
+    if (currency) queue().push({ type: "currency", value: currency });
+    if (language) queue().push({ type: "language", value: language });
     if (input?.skipCart !== true) {
       queue().push({
         type: "cart",

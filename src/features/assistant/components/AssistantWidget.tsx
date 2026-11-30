@@ -33,7 +33,7 @@ import type {
   AssistantFlowView,
   AssistantHistory,
 } from "../types";
-import { readSellingPrice } from "@/features/catalog/utils/priceSummary";
+import { readSellingMoney } from "@/features/catalog/utils/priceSummary";
 
 type Props = {
   zoneCode: string;
@@ -134,9 +134,11 @@ function ProductCard({
   const copy = useShopCopy();
   const [state, setState] = useState<"idle" | "adding" | "added">("idle");
   const image = resolveCatalogImageUrl(card.image);
-  const price = readSellingPrice(card.priceSummary) ?? Number.NaN;
+  // No price without its currency: such a card shows no price and cannot be added.
+  const selling = readSellingMoney(card.priceSummary);
+  const price = selling.price ?? Number.NaN;
   const compareAt = Number(card.priceSummary?.compareAtPrice);
-  const currency = card.priceSummary?.currencyCode?.trim() || "AED";
+  const currency = selling.currency;
   const showPrice = Number.isFinite(price);
   const onSale = showPrice && Number.isFinite(compareAt) && compareAt > price;
   const percentOff = onSale ? Math.round((1 - price / compareAt) * 100) : 0;

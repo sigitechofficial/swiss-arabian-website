@@ -1,7 +1,8 @@
 import type { ProductSummary } from "@/features/catalog/types/product";
 
-/** Hand-picked bottles for the bundle panel, and the fallback when a homepage
- *  collection strip has nothing to show. Mirrors the cutouts in `megaProducts.ts`.
+/** Hand-picked bottles: their facets, eyebrow text and cutout images fill in
+ *  live catalogue cards by slug (`CATALOG_PRODUCTS`). They carry no price: a price
+ *  is always the market's, from the catalogue, in the market's currency.
  *
  *  Every product's `imageUrls[1]` is its ingredients hover shot. The best-sellers
  *  and trending strips only use that hover while they are showing this fallback. */
@@ -11,8 +12,8 @@ export const STATIC_PRODUCTS: ProductSummary[] = [
     slug: "rose-01",
     title: "Rose 01",
     subtitle: "Rose · Musk · Amber",
-    price: 149,
-    currency: "AED",
+    price: null,
+    currency: null,
     imageUrl: "/assets/products/rose-01-cutout.png",
     imageUrls: [
       "/assets/products/rose-01-cutout.png",
@@ -24,8 +25,8 @@ export const STATIC_PRODUCTS: ProductSummary[] = [
     slug: "shaghaf-oud-ahmar",
     title: "Shaghaf Oud Ahmar",
     subtitle: "Amber · Oud · Spice",
-    price: 240,
-    currency: "AED",
+    price: null,
+    currency: null,
     imageUrl: "/assets/products/shaghaf-oud-ahmar-cutout.png",
     imageUrls: [
       "/assets/products/shaghaf-oud-ahmar-cutout.png",
@@ -37,8 +38,8 @@ export const STATIC_PRODUCTS: ProductSummary[] = [
     slug: "vanilla-01",
     title: "Vanilla 01",
     subtitle: "Vanilla · Amber · Musk",
-    price: 149,
-    currency: "AED",
+    price: null,
+    currency: null,
     imageUrl: "/assets/products/vanilla-01-cutout.png",
     imageUrls: [
       "/assets/products/vanilla-01-cutout.png",
@@ -50,8 +51,8 @@ export const STATIC_PRODUCTS: ProductSummary[] = [
     slug: "incense-01",
     title: "Incense 01",
     subtitle: "Oud · Amber · Musk",
-    price: 230,
-    currency: "AED",
+    price: null,
+    currency: null,
     imageUrl: "/assets/products/incense-01-cutout.png",
     imageUrls: [
       "/assets/products/incense-01-cutout.png",
@@ -63,8 +64,8 @@ export const STATIC_PRODUCTS: ProductSummary[] = [
     slug: "shaghaf-nectar-blush",
     title: "Shaghaf Nectar Blush",
     subtitle: "Nectar · Rose · Musk",
-    price: 240,
-    currency: "AED",
+    price: null,
+    currency: null,
     imageUrl: "/assets/products/shaghaf-nectar-blush-cutout.png",
     imageUrls: [
       "/assets/products/shaghaf-nectar-blush-cutout.png",
@@ -76,8 +77,8 @@ export const STATIC_PRODUCTS: ProductSummary[] = [
     slug: "patchouli-01",
     title: "Patchouli 01",
     subtitle: "Patchouli · Wood · Amber",
-    price: 149,
-    currency: "AED",
+    price: null,
+    currency: null,
     imageUrl: "/assets/products/patchouli-01-cutout.png",
     imageUrls: [
       "/assets/products/patchouli-01-cutout.png",
@@ -89,8 +90,8 @@ export const STATIC_PRODUCTS: ProductSummary[] = [
     slug: "shaghaf-oud-aswad",
     title: "Shaghaf Oud Aswad",
     subtitle: "Oud · Leather · Spice",
-    price: 260,
-    currency: "AED",
+    price: null,
+    currency: null,
     imageUrl: "/assets/products/shaghaf-oud-aswad-cutout.png",
     imageUrls: [
       "/assets/products/shaghaf-oud-aswad-cutout.png",
@@ -102,8 +103,8 @@ export const STATIC_PRODUCTS: ProductSummary[] = [
     slug: "tobacco-01",
     title: "Tobacco 01",
     subtitle: "Tobacco · Wood · Vanilla",
-    price: 149,
-    currency: "AED",
+    price: null,
+    currency: null,
     imageUrl: "/assets/products/tobacco-01-cutout.png",
     imageUrls: [
       "/assets/products/tobacco-01-cutout.png",
@@ -115,8 +116,8 @@ export const STATIC_PRODUCTS: ProductSummary[] = [
     slug: "shaghaf-oud-tonka",
     title: "Shaghaf Oud Tonka",
     subtitle: "Oud · Tonka Bean · Musk",
-    price: 240,
-    currency: "AED",
+    price: null,
+    currency: null,
     imageUrl: "/assets/products/shaghaf-oud-tonka-cutout.png",
     imageUrls: [
       "/assets/products/shaghaf-oud-tonka-cutout.png",
@@ -128,8 +129,8 @@ export const STATIC_PRODUCTS: ProductSummary[] = [
     slug: "shaghaf-oud-azraq",
     title: "Shaghaf Oud Azraq",
     subtitle: "Oud · Saffron · Musk",
-    price: 240,
-    currency: "AED",
+    price: null,
+    currency: null,
     imageUrl: "/assets/products/shaghaf-oud-azraq-cutout.png",
     imageUrls: [
       "/assets/products/shaghaf-oud-azraq-cutout.png",
@@ -141,8 +142,8 @@ export const STATIC_PRODUCTS: ProductSummary[] = [
     slug: "shaghaf-oud-elixir",
     title: "Shaghaf Oud Elixir",
     subtitle: "Saffron · Rose · Oud",
-    price: 260,
-    currency: "AED",
+    price: null,
+    currency: null,
     imageUrl: "/assets/products/shaghaf-oud-elixir-cutout.png",
     imageUrls: [
       "/assets/products/shaghaf-oud-elixir-cutout.png",

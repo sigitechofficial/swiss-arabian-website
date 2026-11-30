@@ -452,7 +452,12 @@ export function etaText(method: DeliveryMethodOption, t: SapilTranslator): strin
 }
 
 /** A missing fee means "not priced yet" (backend guide: free / TBD), so no price is shown; only an explicit 0 is "Free". */
-export function feeText(method: DeliveryMethodOption, currency: string, money: SapilMoney, t: SapilTranslator): string | undefined {
+export function feeText(
+  method: DeliveryMethodOption,
+  currency: string | null,
+  money: SapilMoney,
+  t: SapilTranslator,
+): string | undefined {
   if (method.estimatedFee == null || method.estimatedFee.trim() === "") return undefined;
   const fee = Number(method.estimatedFee);
   if (!Number.isFinite(fee)) return undefined;

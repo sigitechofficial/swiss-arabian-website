@@ -1,5 +1,6 @@
 "use client";
 
+import { firstCurrencyCode } from "@/lib/format/money";
 import { useCartStore } from "@/stores/useCartStore";
 import { freeShippingProgress } from "../utils/freeShippingBar";
 import { useApplicablePromotions } from "./useApplicablePromotions";
@@ -11,7 +12,8 @@ export function useFreeShippingBar() {
   const subtotal = useCartStore((s) => s.subtotal());
   const { data } = useApplicablePromotions();
   const snapshot = data?.promotions ?? promotions;
-  const currency = snapshot?.context?.currencyCode ?? totals?.currency ?? "AED";
+  // The quote's market currency, else the bag's; null until one of them names it.
+  const currency = firstCurrencyCode(snapshot?.context?.currencyCode, totals?.currency);
   const quotePending = syncing && totals == null;
   const progressState = freeShippingProgress({
     subtotal,

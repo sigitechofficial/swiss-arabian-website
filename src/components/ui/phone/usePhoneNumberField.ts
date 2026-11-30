@@ -64,6 +64,22 @@ function stripDialCode(raw: string, country: CountryCode): string {
   return new AsYouType(country).input(national);
 }
 
+/**
+ * The country of a number typed in international form (digits after `+`/`00`), as far as the
+ * digits tell: "971…" → AE, "9665…" → SA. A dial code shared by several countries uses its main
+ * one (+1 → US) until more digits decide. Undefined while no dial code is recognised.
+ */
+export function internationalCountry(digits: string): CountryCode | undefined {
+  if (!digits) return undefined;
+  const typed = new AsYouType();
+  typed.input(`+${digits}`);
+  const callingCode = typed.getCallingCode();
+  const mainForCode = callingCode
+    ? (metadata.country_calling_codes as Record<string, string[]>)[callingCode]?.[0]
+    : undefined;
+  return asCountry(typed.getCountry()) ?? asCountry(mainForCode) ?? undefined;
+}
+
 /** A stored number for reading ("+971501234567" → "+971 50 123 4567"); kept as it is when it doesn't parse. */
 export function formatPhoneNumber(e164: string | null | undefined): string {
   const value = (e164 ?? "").trim();
@@ -84,13 +100,8 @@ export function exampleNationalNumber(country: CountryCode): string {
  * uses `fallback` (the market's country).
  */
 export function exampleForNumber(e164: string, fallback: string | null | undefined): string {
-  const typed = new AsYouType();
-  typed.input(e164.trim());
-  const callingCode = typed.getCallingCode();
-  const mainForCode = callingCode
-    ? (metadata.country_calling_codes as Record<string, string[]>)[callingCode]?.[0]
-    : undefined;
-  const country = asCountry(typed.getCountry()) ?? asCountry(mainForCode) ?? asCountry(fallback) ?? FALLBACK_COUNTRY;
+  const country =
+    internationalCountry(e164.replace(/\D/g, "")) ?? asCountry(fallback) ?? FALLBACK_COUNTRY;
   return exampleNationalNumber(country);
 }
 
@@ -127,8 +138,6 @@ export function usePhoneNumberField({ value, onChange }: { value: string; onChan
   const activeCountry = (parsed?.country as CountryCode | undefined) ?? country;
   const national = parsed ? parsed.nationalNumber.toString() : stripDialCode(value, activeCountry);
   const dial = getCountryCallingCode(activeCountry);
-  // E.164 allows 15 digits in total, dial code included.
-  const maxNationalDigits = 15 - dial.length;
 
   const countries = useMemo(() => {
     const all = getCountries();
@@ -166,7 +175,6 @@ export function usePhoneNumberField({ value, onChange }: { value: string; onChan
     example: exampleNationalNumber(activeCountry),
     dial,
     national,
-    maxNationalDigits,
     /** Every country, the Gulf markets first (the picker searches them). */
     countries,
     inputRef,
@@ -175,11 +183,26 @@ export function usePhoneNumberField({ value, onChange }: { value: string; onChan
       setCountry(nextCountry);
       onChange(toE164(nextCountry, national));
     },
-    /** The number box changed: digits only, never more than E.164 allows. */
+    /**
+     * The number box changed. Shoppers type or paste a number however they know it (and the
+     * browser's autofill gives the full international form), so all of these are read:
+     * `+971 50 123 4567`, `00971501234567`, `971501234567`, `0501234567`, `50 123 4567`.
+     * A number given with `+` or `00` chooses its own country; digits only, never more than
+     * E.164 allows (15).
+     */
     type(raw: string) {
-      const digits = raw.replace(/\D/g, "").slice(0, maxNationalDigits);
+      const international = /^\s*(\+|00)/.test(raw);
+      const digits = raw.replace(/\D/g, "");
+      if (international) {
+        const full = (raw.trim().startsWith("+") ? digits : digits.replace(/^00/, "")).slice(0, 15);
+        const next = internationalCountry(full) ?? activeCountry;
+        const nextDial = getCountryCallingCode(next);
+        setCountry(next);
+        onChange(toE164(next, full.startsWith(nextDial) ? full.slice(nextDial.length) : full));
+        return;
+      }
       setCountry(activeCountry);
-      onChange(toE164(activeCountry, digits));
+      onChange(toE164(activeCountry, digits.slice(0, 15)));
     },
   };
 }

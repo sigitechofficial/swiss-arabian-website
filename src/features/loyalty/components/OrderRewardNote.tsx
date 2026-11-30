@@ -73,7 +73,7 @@ export function OrderRewardNote({
               className="loyalty-order-reward__note text-[13px] text-sa-secondary"
               dir="ltr"
             >
-              {formatMoney(redemption.amount, redemption.currencyCode ?? "AED")}
+              {formatMoney(redemption.amount, redemption.currencyCode)}
             </p>
           ) : null}
           {redemption.returnedPoints != null ? (
@@ -90,10 +90,7 @@ export function OrderRewardNote({
                   className="loyalty-order-reward__note text-[13px] text-sa-secondary"
                   dir="ltr"
                 >
-                  {formatMoney(
-                    redemption.returnedAmount,
-                    redemption.currencyCode ?? "AED",
-                  )}
+                  {formatMoney(redemption.returnedAmount, redemption.currencyCode)}
                 </p>
               ) : null}
             </>

@@ -140,7 +140,7 @@ export function SapilBagDrawer() {
       pointsNote={pointsNote}
       notice={<SapilPaymentConfirming className="mt-[14px]" />}
       payLater={
-        bag.quotePending || bag.allUnavailable || bag.amountDue == null ? undefined : (
+        bag.quotePending || bag.allUnavailable || bag.amountDue == null || !bag.currency ? undefined : (
           <TabbyPromoSnippet amount={bag.amountDue} currency={bag.currency} source="cart" />
         )
       }
