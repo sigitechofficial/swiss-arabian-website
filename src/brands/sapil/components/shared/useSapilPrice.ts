@@ -7,5 +7,8 @@ import { formatSapilPrice } from "./money";
 /** `price(63, "AED")` → "AED 63" (en) / Intl in other languages. */
 export function useSapilPrice() {
   const locale = useShopLocale();
-  return useCallback((amount: number, currency: string) => formatSapilPrice(amount, currency, locale), [locale]);
+  return useCallback(
+    (amount: number, currency: string | null | undefined) => formatSapilPrice(amount, currency, locale),
+    [locale],
+  );
 }

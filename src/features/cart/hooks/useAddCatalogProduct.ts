@@ -53,7 +53,7 @@ export function useAddCatalogProduct() {
       title: product.title || opts.title,
       imageUrl: product.imageUrl ?? opts.imageUrl,
       price,
-      currency: product.currency || "AED",
+      currency: product.currency,
       quantity: 1,
     });
     return true;

@@ -31,7 +31,7 @@ export function toProductCardModel(
     image: images[0] ?? product.imageUrl ?? null,
     images,
     slug: product.slug,
-    currency: product.currency || "AED",
+    currency: product.currency,
     variantId: product.variantId,
     sku: product.sku,
   };

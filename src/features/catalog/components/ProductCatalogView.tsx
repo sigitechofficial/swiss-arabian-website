@@ -3,6 +3,8 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { PageLoading } from "@/components/ui/PageLoading";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
+import { firstCurrencyCode } from "@/lib/format/money";
+import { useMarketCurrency } from "@/features/markets/hooks/useMarketCurrency";
 import { usePromotionDiscovery } from "@/features/promotions/hooks/usePromotionDiscovery";
 import { pageContainer, visuallyHidden } from "@/styles/siteChrome";
 import { gridBand } from "@/styles/shopChrome";
@@ -164,8 +166,13 @@ export function ProductCatalogView({
     return priceBounds(products);
   }, [facetPrice, products]);
 
-  const currency =
-    facetPrice?.currencyCode || products.find((p) => p.currency)?.currency || "AED";
+  const marketCurrency = useMarketCurrency();
+  // The listing's own currency (price range, else its products), else the selected market's.
+  const currency = firstCurrencyCode(
+    facetPrice?.currencyCode,
+    products.find((p) => p.currency)?.currency,
+    marketCurrency,
+  );
 
   const [localConcentration, setLocalConcentration] = useState<"all" | Concentration>("all");
   const [localCollection, setLocalCollection] = useState<string>(

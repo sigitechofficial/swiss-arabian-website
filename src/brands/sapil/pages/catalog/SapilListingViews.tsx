@@ -18,6 +18,8 @@ import type { ProductSummary } from "@/features/catalog/types/product";
 import { stripHtml } from "@/features/catalog/utils/catalogHtml";
 import { metafieldMediaUrl } from "@/features/catalog/utils/collectionMetafields";
 import { useMarketMerchSettings } from "@/features/markets/hooks/useMarketMerchSettings";
+import { useMarketCurrency } from "@/features/markets/hooks/useMarketCurrency";
+import { firstCurrencyCode } from "@/lib/format/money";
 import { useCollectionSummaries } from "@/features/merchandising/hooks/useCollectionSummaries";
 import { useShopLocale } from "@/lib/i18n/ShopLocaleProvider";
 import { rememberBrowsedCollection } from "@/features/merchandising/utils/browsedCollection";
@@ -141,20 +143,23 @@ function useKeepExploring({
   const locale = useShopLocale();
   const { collections } = useCollectionSummaries();
   const { priceEditTiers } = useMarketMerchSettings();
+  const marketCurrency = useMarketCurrency();
   return useMemo(() => {
     const cards: CollectionCardItem[] = (collections ?? [])
       .filter((c) => c.slug !== excludeSlug && c.productCount > 0)
       .slice(0, 12)
       .map((c) => {
         const from = c.summary?.minPrice != null ? Number(c.summary.minPrice) : NaN;
+        // A "from" price only in a known currency (the collection's, else the market's).
+        const fromCurrency = firstCurrencyCode(c.summary?.currencyCode, marketCurrency);
         return {
           key: c.slug,
           href: `/collections/${c.slug}`,
           name: c.name,
           line: firstSentence(c.description) || undefined,
           countLabel: t("catalog.collectionCount", { count: c.productCount }),
-          fromLabel: Number.isFinite(from)
-            ? t("catalog.fromPrice", { price: formatSapilPrice(from, c.summary?.currencyCode || "AED", locale) })
+          fromLabel: Number.isFinite(from) && fromCurrency
+            ? t("catalog.fromPrice", { price: formatSapilPrice(from, fromCurrency, locale) })
             : undefined,
           color: pastelFor(c.slug),
           images: (c.summary?.images ?? []).map((img) => img.url),
@@ -162,17 +167,18 @@ function useKeepExploring({
       });
     const imgs = imagesOf(products, 6);
     const tier = priceEditTiers[1] ?? priceEditTiers[0];
+    const tierCurrency = firstCurrencyCode(products?.find((p) => p.currency)?.currency, marketCurrency);
     const tiles: PromoTileItem[] = promos
       ? [
-          ...(tier
-            ? [{ key: "under", href: `/products?under=${tier}`, title: t("catalog.promoUnder", { price: formatSapilPrice(tier, products?.[0]?.currency || "AED", locale) }), sub: t("catalog.promoUnderSub"), color: "butter", image: imgs[0] }]
+          ...(tier && tierCurrency
+            ? [{ key: "under", href: `/products?under=${tier}`, title: t("catalog.promoUnder", { price: formatSapilPrice(tier, tierCurrency, locale) }), sub: t("catalog.promoUnderSub"), color: "butter", image: imgs[0] }]
             : []),
           { key: "new", href: "/products?sort=newest", title: t("catalog.promoNew"), sub: t("catalog.promoNewSub"), color: "lilac", image: imgs[1] },
           { key: "all", href: "/products", title: t("catalog.promoAll"), sub: t("catalog.promoAllSub"), color: "mint", image: imgs[2] },
         ]
       : [];
     return { collections: cards, promos: tiles };
-  }, [collections, excludeSlug, locale, priceEditTiers, products, promos, t]);
+  }, [collections, excludeSlug, locale, marketCurrency, priceEditTiers, products, promos, t]);
 }
 
 /* ------------------------------------------------------------------ shop */
@@ -265,7 +271,7 @@ function PriceEditView({
 }) {
   const t = useSapilCopy();
   const { delivery } = useMarketMerchSettings();
-  const currency = listing.products?.find((p) => p.currency)?.currency ?? "AED";
+  const currency = listing.currency;
   const ceilingLabel = listing.money(ceiling);
   const freeOver = delivery?.freeDeliveryThreshold ? Number(delivery.freeDeliveryThreshold) : NaN;
   const priceFacet = listing.toolbar.facets.find((f) => f.key === "price");

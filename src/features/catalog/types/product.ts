@@ -9,7 +9,11 @@ export type ProductSummary = {
   title: string;
   subtitle?: string;
   price: number | null;
-  currency: string;
+  /**
+   * The ISO 4217 code of `price` (the market's currency). Null only when the API sent no currency
+   * for the product or its market; `price` is then null too (see `readSellingMoney`).
+   */
+  currency: string | null;
   imageUrl?: string | null;
   imageUrls?: string[];
   sku?: string;

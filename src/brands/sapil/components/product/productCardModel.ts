@@ -1,6 +1,7 @@
 import type { ShopLocale } from "@/lib/i18n/locales";
 import type { ProductSummary } from "@/features/catalog/types/product";
 import { SAPIL_PASTELS, type SapilPastel } from "../../ui/shared";
+import { productPrice } from "@/features/catalog/utils/productPrice";
 import { formatSapilPrice } from "../shared/money";
 import type { SapilTranslator } from "../../i18n/SapilCopy";
 
@@ -92,19 +93,20 @@ export type SapilCardModel = {
 
 /** Shared product summary → the design-system `ProductCard`'s values. */
 export function toSapilCardModel(product: ProductSummary, t: SapilTranslator, locale: ShopLocale): SapilCardModel {
-  const currency = product.currency || "AED";
+  // No price, or no known currency: the card reads "unavailable", never a price in a guessed currency.
+  const money = productPrice(product);
   const off = discountPercent(product);
   return {
     name: product.title,
     href: `/products/${product.slug}`,
     image: product.imageUrl ?? product.imageUrls?.[0] ?? null,
     tile: productTile(product),
-    price: product.price == null ? t("product.unavailable") : formatSapilPrice(product.price, currency, locale),
-    was: off && product.compareAtPrice != null ? formatSapilPrice(product.compareAtPrice, currency, locale) : undefined,
+    price: money == null ? t("product.unavailable") : formatSapilPrice(money.amount, money.currency, locale),
+    was: off && money && product.compareAtPrice != null ? formatSapilPrice(product.compareAtPrice, money.currency, locale) : undefined,
     discountPercent: off,
     tags: productTags(product, t),
     shape: productShape(product),
     outOfStock: isOutOfStock(product),
-    unavailable: product.price == null,
+    unavailable: money == null,
   };
 }

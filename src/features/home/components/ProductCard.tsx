@@ -6,6 +6,8 @@ import { useEffect, useRef, useState } from "react";
 import { useAddCatalogProduct } from "@/features/cart/hooks/useAddCatalogProduct";
 import { useAddToCart } from "@/features/cart/hooks/useAddToCart";
 import { formatMoney } from "@/lib/format/money";
+import { useShopCopy } from "@/lib/i18n/useShopCopy";
+import { productPrice } from "@/features/catalog/utils/productPrice";
 import { isProductUuid } from "@/features/wishlist/utils/productId";
 import { WishlistHeartButton } from "@/features/wishlist/components/WishlistHeartButton";
 import type { HomeProductBadge } from "@/features/home/types/home";
@@ -20,7 +22,8 @@ export type ProductCardModel = {
   images?: string[];
   slug: string;
   badge?: HomeProductBadge;
-  currency?: string;
+  /** The price's currency; missing or null when not known (the card then shows no price). */
+  currency?: string | null;
   variantId?: string;
   sku?: string;
 };
@@ -46,8 +49,9 @@ export function ProductCard({
   const [failed, setFailed] = useState<Record<number, boolean>>({});
   const [active, setActive] = useState(0);
   const [adding, setAdding] = useState(false);
-  const currency = product.currency ?? "USD";
-  const canAdd = !addDisabled && product.price != null && product.price >= 0;
+  const t = useShopCopy();
+  const money = productPrice(product);
+  const canAdd = !addDisabled && money != null && money.amount >= 0;
   const href = `/products/${product.slug}`;
   const compact = density === "compact";
 
@@ -217,11 +221,11 @@ export function ProductCard({
           <p
             className={`font-sans font-bold tabular-nums ${
               compact ? "mt-1 text-[13px]" : "mt-2 text-base"
-            } ${product.price == null ? "text-sa-muted" : "text-sa-primary"}`}
+            } ${money == null ? "text-sa-muted" : "text-sa-primary"}`}
           >
-            {product.price == null
-              ? "Unavailable"
-              : formatMoney(product.price, currency)}
+            {money == null
+              ? t("cart.unavailable.UNAVAILABLE")
+              : formatMoney(money.amount, money.currency)}
           </p>
         </div>
       </LocaleLink>
@@ -231,7 +235,7 @@ export function ProductCard({
           type="button"
           disabled={!canAdd || adding}
           onClick={() => {
-            if (!canAdd || product.price == null || adding) return;
+            if (!canAdd || money == null || adding) return;
             const imageUrl = gallery[safeIndex] ?? product.image ?? undefined;
             if (product.variantId || product.sku) {
               void addToCart({
@@ -240,8 +244,8 @@ export function ProductCard({
                 slug: product.slug,
                 title: product.name,
                 imageUrl,
-                price: product.price,
-                currency,
+                price: money.amount,
+                currency: money.currency,
                 quantity: 1,
               });
               return;
@@ -251,7 +255,7 @@ export function ProductCard({
               slug: product.slug,
               title: product.name,
               imageUrl,
-              price: product.price,
+              price: money.amount,
               family: product.family,
             }).finally(() => setAdding(false));
           }}

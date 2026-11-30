@@ -498,7 +498,8 @@ function ReasonStep({ flow }: { flow: AfterSalesFlow }) {
 function ReplacementStep({ flow }: { flow: AfterSalesFlow }) {
   const t = useShopCopy();
   if (flow.replacementOptionsLoading) return <Busy label={t("afterSales.flow.loading")} />;
-  const currency = flow.currencyCode ?? "AED";
+  // The order's currency from the options or estimate; null until they name it (amounts then show without one).
+  const currency = flow.currencyCode;
   const price = (option: ExchangeOption) => unitDifferenceText(option, t, (amount) => formatMoney(Number(amount), currency));
   return (
     <div className="flex flex-col gap-6">

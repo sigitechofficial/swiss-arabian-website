@@ -41,7 +41,8 @@ type CheckoutPaymentProps = {
   canSubmit: boolean;
   ctaLabel: string;
   amountPayable?: number | null;
-  currency?: string;
+  /** The amount's currency; null when not known (the instalment cards then stay hidden). */
+  currency: string | null;
   inlinePayment?: InlinePaymentSession | null;
   onPayNow?: () => void;
   shopperEmail?: string;
@@ -67,7 +68,7 @@ export function CheckoutPayment({
   canSubmit,
   ctaLabel,
   amountPayable,
-  currency = "AED",
+  currency,
   inlinePayment = null,
   onPayNow = () => undefined,
   shopperEmail,
@@ -169,7 +170,7 @@ export function CheckoutPayment({
                               )}
                             </div>
                           ) : null}
-                          {on && row.tabby !== undefined && !row.disabled && amountPayable != null && amountPayable > 0 ? (
+                          {on && row.tabby !== undefined && !row.disabled && currency && amountPayable != null && amountPayable > 0 ? (
                             <div className="px-4 pb-4 ps-12">
                               <TabbyCheckoutCard
                                 config={row.tabby || null}
@@ -179,7 +180,7 @@ export function CheckoutPayment({
                               />
                             </div>
                           ) : null}
-                          {on && row.tamara !== undefined && !row.disabled && amountPayable != null && amountPayable > 0 ? (
+                          {on && row.tamara !== undefined && !row.disabled && currency && amountPayable != null && amountPayable > 0 ? (
                             <div className="px-4 pb-4 ps-12">
                               <TamaraCheckoutCard
                                 publicKey={row.tamara || tamaraSiteKey}

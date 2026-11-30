@@ -2,6 +2,7 @@
 
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
+import { readCurrencyCode } from "@/lib/format/money";
 import type { ApiCart, CartPendingPayment, CartValidation } from "@/features/cart/types/cart";
 import {
   readEmployeeCheckout,
@@ -213,7 +214,8 @@ export const useCartStore = create<CartState>()(
               imageUrl:
                 local?.imageUrl ?? item.image ?? item.images?.[0]?.url ?? undefined,
               unitPrice: priced ? unitPrice : 0,
-              currency: item.currencyCode ?? cart.currency ?? "AED",
+              // The line's currency, else the cart's (the API names one for every cart).
+              currency: readCurrencyCode(item.currencyCode) ?? cart.currency,
               quantity,
               maxQuantity: Number.isFinite(available) && available > 0 ? available : undefined,
               sizeLabel: item.variantName ?? local?.sizeLabel,
@@ -251,7 +253,7 @@ export const useCartStore = create<CartState>()(
               const parsed = Number(raw);
               return Number.isFinite(parsed) ? parsed : null;
             })(),
-            currency: cart.currency ?? "AED",
+            currency: cart.currency,
             itemCount: cart.itemCount ?? lines.length,
             totalQty:
               parseInt(cart.totalQuantity ?? "0", 10) ||

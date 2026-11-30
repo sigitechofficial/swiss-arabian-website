@@ -3,6 +3,7 @@
 import { useMemo } from "react";
 import { useQueries } from "@tanstack/react-query";
 import { catalogKeys, fetchCatalogSearch } from "@/features/catalog/api/catalog.service";
+import { productPrice } from "@/features/catalog/utils/productPrice";
 import { useUiStore } from "@/stores/useUiStore";
 
 export type GiftCatalogHit = {
@@ -10,7 +11,8 @@ export type GiftCatalogHit = {
   imageUrl: string | null;
   sku: string | null;
   price: number | null;
-  currency: string;
+  /** The catalog price's currency; null when not known (`price` is then null too). */
+  currency: string | null;
 };
 
 /** Exact SKU, then the last token of a source id such as shopify:…:803. */
@@ -33,13 +35,13 @@ export function matchGiftProduct(
       : undefined;
   const product = exact ?? byTail;
   if (!product?.title?.trim()) return null;
-  const price = typeof product.price === "number" && Number.isFinite(product.price) ? product.price : null;
+  const money = productPrice({ price: product.price ?? null, currency: product.currency ?? null });
   return {
     title: product.title.trim(),
     imageUrl: product.imageUrl ?? product.imageUrls?.[0] ?? null,
     sku: product.sku ?? null,
-    price,
-    currency: product.currency?.trim() || "AED",
+    price: money?.amount ?? null,
+    currency: money?.currency ?? null,
   };
 }
 

@@ -87,10 +87,13 @@ export function moneyNumber(value: string | null | undefined): number | null {
   return Number.isFinite(amount) ? amount : null;
 }
 
-/** A product's price in the market currency (the API's amount), else its price text. */
-export function offerProductPrice(product: OfferShopProduct, currency: string) {
+/**
+ * A product's price in the market currency (the API's amount), else the API's own price text —
+ * also when the market's currency is not known, so the amount is never written in a guessed one.
+ */
+export function offerProductPrice(product: OfferShopProduct, currency: string | null) {
   const amount = moneyNumber(product.amount);
-  return amount == null ? product.price : formatMoney(amount, currency);
+  return amount == null || !currency ? product.price : formatMoney(amount, currency);
 }
 
 function storageKey(market: string, code: string) {

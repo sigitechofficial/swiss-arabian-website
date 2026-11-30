@@ -27,7 +27,8 @@ import { CatalogFilterChoices } from "./CatalogFilterChoices";
 type CatalogFiltersProps = {
   open: boolean;
   onClose: () => void;
-  currency: string;
+  /** The listing's currency code; null when not known (the bounds are shown without one). */
+  currency: string | null;
   priceFloor: number;
   priceCeil: number;
   priceMin: number;

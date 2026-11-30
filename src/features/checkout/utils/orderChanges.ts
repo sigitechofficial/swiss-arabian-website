@@ -1,3 +1,4 @@
+import { firstCurrencyCode } from "@/lib/format/money";
 import type {
   CheckoutItemSummary,
   CheckoutSessionResponse,
@@ -21,7 +22,8 @@ export type OrderChanges = {
   total: { from: number; to: number };
   /** Amount left to pay after gift cards and points; null when not shown. */
   amountPayable: { from: number; to: number } | null;
-  currency: string;
+  /** The quote's currency; null when neither quote names one. */
+  currency: string | null;
   /** Nothing in the bag can be ordered right now. */
   nothingOrderable: boolean;
 };
@@ -97,7 +99,7 @@ export function describeOrderChanges(
       payableFrom != null && payableTo != null && money(payableTo) !== totalTo
         ? { from: money(payableFrom), to: money(payableTo) }
         : null,
-    currency: after?.currency || before.currency || "AED",
+    currency: firstCurrencyCode(after?.currency, before.currency),
     nothingOrderable: after == null || now.size === 0,
   };
 }

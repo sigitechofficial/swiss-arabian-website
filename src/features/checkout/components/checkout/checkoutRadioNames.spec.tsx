@@ -33,7 +33,7 @@ describe("checkout radio accessible names", () => {
 
   it("names payment options by display name, not zonePaymentMethodId", () => {
     render(
-      <CheckoutPayment
+      <CheckoutPayment currency="AED"
         methods={[
           {
             zonePaymentMethodId: "9a8e1f0c-3b2d-4e5f-8a7b-6c5d4e3f2a1b",

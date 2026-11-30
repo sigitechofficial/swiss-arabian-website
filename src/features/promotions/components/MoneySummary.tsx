@@ -28,7 +28,7 @@ export function MoneySummary({
   surface,
 }: {
   className: string;
-  currency: string;
+  currency: string | null;
   subtotal: number;
   discount: number;
   /** Omit the row when delivery is not part of this total. */
