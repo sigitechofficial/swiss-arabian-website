@@ -8,8 +8,11 @@ import {
   useResetPasswordForm,
   useVerifyForm,
   maskEmail,
+  phoneEnding,
   useAuthHref,
 } from "@/features/auth/hooks/useAuthForms";
+import { AuthMethodTabs, type AuthMethodTabsLook } from "@/features/auth/components/AuthMethodTabs";
+import type { AuthMethod } from "@/features/auth/schemas/auth.schema";
 import { getBrand } from "@/lib/brand";
 import { Button, Checkbox, Field } from "../../ui";
 import { buttonClass } from "../../ui/Button";
@@ -43,6 +46,27 @@ function Terms() {
 
 const linkButton = cx(buttonClass("link"), "!text-[14px] self-center");
 
+/** Sapil's Email / Phone switch: a paper track, the chosen option a card chip. */
+const METHOD_TABS_LOOK: AuthMethodTabsLook = {
+  group: "grid w-full grid-cols-2 gap-[4px] rounded-full border border-sapil-line-2 bg-sapil-paper p-[4px]",
+  option:
+    "h-[40px] cursor-pointer rounded-full text-[14px] [transition:all_.18s_var(--sapil-ease)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-sapil-accent disabled:cursor-default disabled:opacity-60",
+  selected: "bg-sapil-card font-[600] text-sapil-ink shadow-[0_1px_2px_rgba(22,48,92,0.12)]",
+  unselected: "font-[500] text-sapil-ink-2 hover:text-sapil-ink",
+};
+
+function MethodTabs({ value, onChange }: { value: AuthMethod; onChange: (method: AuthMethod) => void }) {
+  const t = useSapilCopy();
+  return (
+    <AuthMethodTabs
+      value={value}
+      onChange={onChange}
+      look={METHOD_TABS_LOOK}
+      labels={{ email: t("account.authEmail"), phone: t("account.addressesPhone"), group: t("account.authEmailOrPhone") }}
+    />
+  );
+}
+
 /** `/login`: password sign-in, or a one-time code by email. */
 export function SapilLoginForm() {
   const t = useSapilCopy();
@@ -53,21 +77,44 @@ export function SapilLoginForm() {
   const { step } = flow;
   const errors = flow.form.formState.errors;
 
-  if (step.kind === "email-code-request") {
+  if (step.kind === "code-request") {
+    const codeErrors = flow.codeRequestForm.formState.errors;
     return (
       <FormCard eyebrow={t("account.loginEyebrow")} title={t("account.loginCodeTitle")} accent={t("account.loginCodeAccent")} lede={t("account.loginCodeLede")}>
         {messages.message ? <FormMessage tone={messages.message.tone}>{messages.message.text}</FormMessage> : null}
         <form onSubmit={flow.submitCodeRequest} noValidate className="flex flex-col gap-[14px]">
-          <Field
-            id="code-email"
-            autoComplete="username"
-            label={t("account.authEmailOrPhone")}
-            placeholder={t("account.authEmailOrPhonePlaceholder")}
-            {...flow.emailForm.register("email")}
-            error={flow.emailForm.formState.errors.email ? t("account.authErrEmailOrPhone") : undefined}
-          />
-          <Button type="submit" className="w-full mt-[6px]" disabled={flow.emailForm.formState.isSubmitting}>
-            {flow.emailForm.formState.isSubmitting ? t("account.loginCodeSending") : t("account.loginCodeSend")}
+          <MethodTabs value={flow.method} onChange={flow.setMethod} />
+          {flow.method === "email" ? (
+            <Field
+              key="code-email"
+              id="code-identifier"
+              type="email"
+              inputMode="email"
+              autoComplete="username"
+              label={t("account.authEmail")}
+              placeholder={t("account.authEmailPlaceholder")}
+              {...flow.codeRequestForm.register("identifier")}
+              error={codeErrors.identifier ? t("account.authErrEmail") : undefined}
+            />
+          ) : (
+            <Controller
+              key="code-phone"
+              name="identifier"
+              control={flow.codeRequestForm.control}
+              render={({ field }) => (
+                <SapilPhoneField
+                  id="code-identifier"
+                  autoComplete="username"
+                  label={t("account.authMobile")}
+                  value={field.value}
+                  onChange={field.onChange}
+                  error={codeErrors.identifier ? t("account.authErrMobile") : undefined}
+                />
+              )}
+            />
+          )}
+          <Button type="submit" className="w-full mt-[6px]" disabled={flow.codeRequestForm.formState.isSubmitting}>
+            {flow.codeRequestForm.formState.isSubmitting ? t("account.loginCodeSending") : t("account.loginCodeSend")}
           </Button>
           <button type="button" className={linkButton} onClick={() => flow.switchToPassword()}>
             {t("account.loginPasswordInstead")}
@@ -77,13 +124,17 @@ export function SapilLoginForm() {
     );
   }
 
-  if (step.kind === "email-code-confirm") {
+  if (step.kind === "code-confirm") {
     return (
       <FormCard
         eyebrow={t("account.loginEyebrow")}
         title={t("account.loginConfirmTitle")}
         accent={t("account.loginConfirmAccent")}
-        lede={t("account.loginConfirmLede", { email: maskEmail(step.email) })}
+        lede={
+          step.method === "email"
+            ? t("account.loginConfirmLede", { email: maskEmail(step.identifier) })
+            : t("account.loginConfirmLedePhone", { digits: phoneEnding(step.identifier) })
+        }
       >
         {messages.message ? <FormMessage tone={messages.message.tone}>{messages.message.text}</FormMessage> : null}
         <form onSubmit={flow.submitCode} noValidate className="flex flex-col gap-[14px]">
@@ -110,7 +161,11 @@ export function SapilLoginForm() {
               </button>
             )}
           </p>
-          <button type="button" className={linkButton} onClick={() => flow.switchToPassword(step.email)}>
+          <button
+            type="button"
+            className={linkButton}
+            onClick={() => flow.switchToPassword({ method: step.method, identifier: step.identifier })}
+          >
             {t("account.loginBackToPassword")}
           </button>
         </form>
@@ -135,14 +190,36 @@ export function SapilLoginForm() {
     >
       {messages.message ? <FormMessage tone={messages.message.tone}>{messages.message.text}</FormMessage> : null}
       <form onSubmit={flow.submitPassword} noValidate className="flex flex-col gap-[14px]">
-        <Field
-          id="identifier"
-          autoComplete="username"
-          label={t("account.authEmailOrPhone")}
-          placeholder={t("account.authEmailOrPhonePlaceholder", { dial: flow.marketDialCode })}
-          {...flow.form.register("identifier")}
-          error={errors.identifier ? t("account.authErrIdentifier") : undefined}
-        />
+        <MethodTabs value={flow.method} onChange={flow.setMethod} />
+        {flow.method === "email" ? (
+          <Field
+            key="identifier-email"
+            id="identifier"
+            type="email"
+            inputMode="email"
+            autoComplete="username"
+            label={t("account.authEmail")}
+            placeholder={t("account.authEmailPlaceholder")}
+            {...flow.form.register("identifier")}
+            error={errors.identifier ? t("account.authErrEmail") : undefined}
+          />
+        ) : (
+          <Controller
+            key="identifier-phone"
+            name="identifier"
+            control={flow.form.control}
+            render={({ field }) => (
+              <SapilPhoneField
+                id="identifier"
+                autoComplete="username"
+                label={t("account.authMobile")}
+                value={field.value}
+                onChange={field.onChange}
+                error={errors.identifier ? t("account.authErrMobile") : undefined}
+              />
+            )}
+          />
+        )}
         <PasswordField
           id="password"
           autoComplete="current-password"
@@ -163,7 +240,7 @@ export function SapilLoginForm() {
           {flow.form.formState.isSubmitting ? t("account.loginSubmitting") : t("account.loginSubmit")}
         </Button>
         {flow.codeSignInEnabled ? (
-          <button type="button" className={linkButton} onClick={flow.switchToEmailCode}>
+          <button type="button" className={linkButton} onClick={flow.switchToCode}>
             {t("account.loginCodeInstead")}
           </button>
         ) : null}
@@ -173,7 +250,7 @@ export function SapilLoginForm() {
   );
 }
 
-/** `/register`: create an account in the selected market (a code to the email and to the mobile). */
+/** `/register`: create an account in the selected market with the email or the mobile (a code to it). */
 export function SapilRegisterForm() {
   const t = useSapilCopy();
   const loginHref = useAuthHref("/login");
@@ -181,20 +258,38 @@ export function SapilRegisterForm() {
   const register = useRegisterForm(messages.feedback);
   const { form, submit, step } = register;
   const errors = form.formState.errors;
+  const offersWanted = form.watch("marketingConsent") && form.watch("smsConsent");
 
   if (step.kind === "codes") {
     const { pending } = step;
     const codeErrors = register.codesForm.formState.errors;
     const busy = register.codesForm.formState.isSubmitting;
+    // Only the contacts given at sign-up have a code (the website sends the selected tab's).
+    const hasEmail = pending.email !== null;
+    const hasPhone = pending.phoneHint !== null;
+    const accent =
+      hasEmail && hasPhone
+        ? t("account.registerCodesAccent")
+        : hasEmail
+          ? t("account.registerCodesAccentEmail")
+          : t("account.registerCodesAccentPhone");
+    const lede =
+      hasEmail && hasPhone
+        ? t(pending.existingAccount ? "account.registerAccountFoundLede" : "account.registerCodesLede", {
+            email: pending.email ?? "",
+            digits: pending.phoneHint ?? "",
+          })
+        : hasEmail
+          ? t(pending.existingAccount ? "account.registerAccountFoundLedeEmail" : "account.registerCodesLedeEmail", {
+              email: pending.email ?? "",
+            })
+          : t("account.registerCodesLedePhone", { digits: pending.phoneHint ?? "" });
     return (
       <FormCard
         eyebrow={t("account.registerEyebrow")}
         title={t("account.registerCodesTitle")}
-        accent={t("account.registerCodesAccent")}
-        lede={t(pending.existingAccount ? "account.registerAccountFoundLede" : "account.registerCodesLede", {
-          email: pending.email,
-          digits: pending.phoneHint,
-        })}
+        accent={accent}
+        lede={lede}
         footer={
           <button type="button" className={linkButton} onClick={register.startOver}>
             {t("account.registerStartOver")}
@@ -203,7 +298,7 @@ export function SapilRegisterForm() {
       >
         {messages.message ? <FormMessage tone={messages.message.tone}>{messages.message.text}</FormMessage> : null}
         <form onSubmit={register.submitCodes} noValidate className="flex flex-col gap-[14px]">
-          {pending.emailConfirmed ? (
+          {!hasEmail ? null : pending.emailConfirmed ? (
             <p className="text-[14px] text-sapil-ink-2">{t("account.registerEmailConfirmed")}</p>
           ) : (
             <CodeField
@@ -215,11 +310,12 @@ export function SapilRegisterForm() {
               error={codeErrors.emailCode ? t("account.authErrCode") : undefined}
             />
           )}
-          {pending.phoneConfirmed ? (
+          {!hasPhone ? null : pending.phoneConfirmed ? (
             <p className="text-[14px] text-sapil-ink-2">{t("account.registerPhoneConfirmed")}</p>
           ) : (
             <CodeField
               id="signup-phone-code"
+              autoFocus={!hasEmail}
               label={t("account.registerPhoneCode")}
               value={register.phoneCode}
               onChange={(event) => register.setPhoneCode(event.target.value.replace(/\D/g, "").slice(0, 6))}
@@ -235,12 +331,12 @@ export function SapilRegisterForm() {
             </p>
           ) : (
             <div className="flex flex-col items-center gap-1">
-              {!pending.emailConfirmed ? (
+              {hasEmail && !pending.emailConfirmed ? (
                 <button type="button" className={linkButton} onClick={() => void register.resend("EMAIL")}>
                   {t("account.registerResendEmail")}
                 </button>
               ) : null}
-              {!pending.phoneConfirmed ? (
+              {hasPhone && !pending.phoneConfirmed ? (
                 <>
                   <button type="button" className={linkButton} onClick={() => void register.resend("PHONE", "SMS")}>
                     {t("account.registerResendSms")}
@@ -274,37 +370,55 @@ export function SapilRegisterForm() {
     >
       {messages.message ? <FormMessage tone={messages.message.tone}>{messages.message.text}</FormMessage> : null}
       <form onSubmit={submit} noValidate className="flex flex-col gap-[14px]">
-        <Field
-          id="fullName"
-          autoComplete="name"
-          label={t("account.authFullName")}
-          placeholder={t("account.authFullNamePlaceholder")}
-          {...form.register("fullName")}
-          error={errors.fullName ? t("account.authErrFullName") : undefined}
-        />
-        <Field
-          id="email"
-          type="email"
-          autoComplete="email"
-          label={t("account.authEmail")}
-          placeholder={t("account.authEmailPlaceholder")}
-          {...form.register("email")}
-          error={errors.email ? t("account.authErrEmail") : undefined}
-        />
-        <Controller
-          name="phone"
-          control={form.control}
-          render={({ field }) => (
-            <SapilPhoneField
-              id="mobile"
-              autoComplete="tel-national"
-              label={t("account.authMobile")}
-              value={field.value ?? ""}
-              onChange={field.onChange}
-              error={errors.phone ? t("account.authErrMobile") : undefined}
-            />
-          )}
-        />
+        {/* Sign up with the email OR the mobile: only that one gets a code. The other can be
+            added and verified later from the account. */}
+        <MethodTabs value={register.method} onChange={register.setMethod} />
+        <div className="grid grid-cols-1 gap-[14px] sm:grid-cols-2">
+          <Field
+            id="firstName"
+            autoComplete="given-name"
+            label={t("account.profileFirstName")}
+            placeholder={t("account.authFirstNamePlaceholder")}
+            {...form.register("firstName")}
+            error={errors.firstName ? t("account.authErrFirstName") : undefined}
+          />
+          <Field
+            id="lastName"
+            autoComplete="family-name"
+            label={t("account.profileLastName")}
+            placeholder={t("account.authLastNamePlaceholder")}
+            {...form.register("lastName")}
+          />
+        </div>
+        {register.method === "email" ? (
+          <Field
+            key="signup-email"
+            id="email"
+            type="email"
+            inputMode="email"
+            autoComplete="email"
+            label={t("account.authEmail")}
+            placeholder={t("account.authEmailPlaceholder")}
+            {...form.register("email")}
+            error={errors.email ? t("account.authErrEmail") : undefined}
+          />
+        ) : (
+          <Controller
+            key="signup-phone"
+            name="phone"
+            control={form.control}
+            render={({ field }) => (
+              <SapilPhoneField
+                id="mobile"
+                autoComplete="tel-national"
+                label={t("account.authMobile")}
+                value={field.value ?? ""}
+                onChange={field.onChange}
+                error={errors.phone ? t("account.authErrMobile") : undefined}
+              />
+            )}
+          />
+        )}
         <PasswordField
           id="password"
           autoComplete="new-password"
@@ -313,8 +427,17 @@ export function SapilRegisterForm() {
           {...form.register("password")}
           error={errors.password ? t("account.authErrNewPassword") : undefined}
         />
-        <Checkbox {...form.register("marketingConsent")}>{t("account.registerMarketingConsent")}</Checkbox>
-        <Checkbox {...form.register("smsConsent")}>{t("account.registerSmsConsent")}</Checkbox>
+        {/* One box for offers by email and SMS: ticking it agrees to both channels (still stored
+            and sent to Insider per channel, so either can be switched off later in the account). */}
+        <Checkbox
+          checked={offersWanted}
+          onChange={(event) => {
+            form.setValue("marketingConsent", event.target.checked);
+            form.setValue("smsConsent", event.target.checked);
+          }}
+        >
+          {t("account.registerOffersConsent")}
+        </Checkbox>
         <Button type="submit" className="w-full mt-[6px]" disabled={form.formState.isSubmitting}>
           {form.formState.isSubmitting ? t("account.registerSubmitting") : t("account.registerSubmit")}
         </Button>

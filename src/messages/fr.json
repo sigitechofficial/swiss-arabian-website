@@ -1310,7 +1310,6 @@
   "auth.register.subtitle": "Rejoignez Swiss Arabian pour payer plus rapidement et enregistrer vos favoris.",
   "auth.fullName": "Nom complet",
   "auth.fullNamePlaceholder": "Aisha Al Nuaimi",
-  "auth.register.phoneHint": "Choisissez votre pays, puis saisissez le numéro sans l’indicatif.",
   "auth.register.creating": "Création…",
   "auth.register.create": "Créer le compte",
   "auth.register.already": "Déjà inscrit(e) ?",

@@ -12,7 +12,14 @@ import { useUiStore } from "@/stores/useUiStore";
  * landed on a "verification is switched off" page with no way forward.
  */
 const nav = vi.hoisted(() => ({ push: vi.fn(), params: new URLSearchParams() }));
-const api = vi.hoisted(() => ({ registerCustomer: vi.fn(), confirmSignup: vi.fn(), resendSignupCode: vi.fn() }));
+const api = vi.hoisted(() => ({
+  registerCustomer: vi.fn(),
+  confirmSignup: vi.fn(),
+  resendSignupCode: vi.fn(),
+  loginCustomer: vi.fn(),
+  requestEmailLoginCode: vi.fn(),
+  requestPhoneLoginCode: vi.fn(),
+}));
 
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ push: nav.push, replace: vi.fn(), prefetch: vi.fn(), back: vi.fn(), forward: vi.fn(), refresh: vi.fn() }),
@@ -26,6 +33,9 @@ vi.mock("../api/auth.service", async (importOriginal) => ({
   registerCustomer: api.registerCustomer,
   confirmSignup: api.confirmSignup,
   resendSignupCode: api.resendSignupCode,
+  loginCustomer: api.loginCustomer,
+  requestEmailLoginCode: api.requestEmailLoginCode,
+  requestPhoneLoginCode: api.requestPhoneLoginCode,
 }));
 vi.mock("../lib/applyAuthSession", () => ({ applyAuthResult: vi.fn() }));
 vi.mock("@/lib/auth/sessionCache", () => ({ refreshCustomerScopedCaches: vi.fn() }));
@@ -61,15 +71,23 @@ beforeEach(() => {
   api.registerCustomer.mockReset().mockResolvedValue(pending());
   api.confirmSignup.mockReset();
   api.resendSignupCode.mockReset();
+  api.loginCustomer.mockReset().mockResolvedValue({ token: { accessToken: "t" }, customer: { id: "c-1" } });
+  api.requestEmailLoginCode.mockReset().mockResolvedValue(undefined);
+  api.requestPhoneLoginCode.mockReset().mockResolvedValue(undefined);
   useUiStore.setState({ catalogContext: { zoneCode: "URD1" } as never, selectedMarketId: "URD1" } as never);
 });
 
-async function startSignup(consents = { marketingConsent: true, smsConsent: false }) {
+async function startSignup(
+  consents = { marketingConsent: true, smsConsent: false },
+  method: "email" | "phone" = "email",
+) {
   const { result } = renderHook(() => useRegisterForm(feedback), { wrapper: withVerification(true) });
+  act(() => result.current.setMethod(method));
   act(() => {
-    result.current.form.setValue("fullName", "QA Shopper");
-    result.current.form.setValue("email", "a@example.test");
-    result.current.form.setValue("phone", "+971501234567");
+    result.current.form.setValue("firstName", "QA");
+    result.current.form.setValue("lastName", "Shopper");
+    if (method === "email") result.current.form.setValue("email", "a@example.test");
+    else result.current.form.setValue("phone", "+971501234567");
     result.current.form.setValue("password", "Long-enough-1");
     result.current.form.setValue("marketingConsent", consents.marketingConsent);
     result.current.form.setValue("smsConsent", consents.smsConsent);
@@ -80,20 +98,54 @@ async function startSignup(consents = { marketingConsent: true, smsConsent: fals
   return result;
 }
 
-describe("sign-up: a code to the email and to the mobile before any account (identity by proof)", () => {
-  it("sends the consents and moves to the two-code step; nothing signs in yet", async () => {
+describe("sign-up: a code to the chosen contact before any account (identity by proof)", () => {
+  it("Email tab: sends the email only, with first and last name and the consents; nothing signs in yet", async () => {
     const result = await startSignup();
-    expect(api.registerCustomer).toHaveBeenCalledWith(
-      expect.objectContaining({
-        email: "a@example.test",
-        phone: "+971501234567",
-        marketingConsent: true,
-        smsConsent: false,
-      }),
-    );
+    const payload = api.registerCustomer.mock.calls[0][0] as Record<string, unknown>;
+    expect(payload).toMatchObject({
+      email: "a@example.test",
+      firstName: "QA",
+      lastName: "Shopper",
+      marketingConsent: true,
+      smsConsent: false,
+    });
+    expect(payload.phone).toBeUndefined();
     expect(result.current.step.kind).toBe("codes");
     expect(feedback.onNotice).toHaveBeenCalledWith("signupCodesSent");
     expect(nav.push).not.toHaveBeenCalled();
+  });
+
+  it("Phone tab: sends the mobile only (E.164, code by SMS)", async () => {
+    api.registerCustomer.mockResolvedValue(pending({ email: null, emailConfirmed: true }));
+    await startSignup(undefined, "phone");
+    const payload = api.registerCustomer.mock.calls[0][0] as Record<string, unknown>;
+    expect(payload).toMatchObject({ phone: "+971501234567", phoneChannel: "SMS" });
+    expect(payload.email).toBeUndefined();
+  });
+
+  it("a mobile-only sign-up needs the mobile code only", async () => {
+    api.registerCustomer.mockResolvedValue(pending({ email: null, emailConfirmed: true }));
+    const result = await startSignup(undefined, "phone");
+    api.confirmSignup.mockResolvedValue({
+      status: "AUTHENTICATED",
+      token: { accessToken: "t" },
+      customer: { id: "c-1" },
+      claimedExistingAccount: false,
+    });
+    act(() => result.current.setPhoneCode("222222"));
+    await act(async () => {
+      await result.current.submitCodes();
+    });
+    expect(api.confirmSignup).toHaveBeenCalledWith({ signupId: "s-1", phoneCode: "222222" });
+    expect(feedback.onNotice).toHaveBeenCalledWith("signedUp");
+  });
+
+  it("switching tab clears the other tab's value", async () => {
+    const { result } = renderHook(() => useRegisterForm(feedback), { wrapper: withVerification(true) });
+    act(() => result.current.form.setValue("email", "a@example.test"));
+    act(() => result.current.setMethod("phone"));
+    expect(result.current.form.getValues("email")).toBe("");
+    expect(result.current.method).toBe("phone");
   });
 
   it("an email we already hold says 'we found your account'", async () => {
@@ -139,6 +191,44 @@ describe("sign-up: a code to the email and to the mobile before any account (ide
     });
     expect(feedback.onNotice).toHaveBeenCalledWith("signedUp");
     expect(nav.push).toHaveBeenCalled();
+  });
+
+  it("sign-in, Phone tab: signs in with the mobile in E.164", async () => {
+    const { result } = renderHook(() => useLoginFlow(feedback), { wrapper: withVerification(true) });
+    act(() => result.current.setMethod("phone"));
+    act(() => {
+      result.current.form.setValue("identifier", "+971501234567");
+      result.current.form.setValue("password", "Long-enough-1");
+    });
+    await act(async () => {
+      await result.current.submitPassword();
+    });
+    expect(api.loginCustomer).toHaveBeenCalledWith({ identifier: "+971501234567", password: "Long-enough-1" });
+  });
+
+  it("sign-in, Email tab: refuses a phone number typed as the email", async () => {
+    const { result } = renderHook(() => useLoginFlow(feedback), { wrapper: withVerification(true) });
+    act(() => {
+      result.current.form.setValue("identifier", "0501234567");
+      result.current.form.setValue("password", "Long-enough-1");
+    });
+    await act(async () => {
+      await result.current.submitPassword();
+    });
+    expect(api.loginCustomer).not.toHaveBeenCalled();
+  });
+
+  it("code sign-in follows the tab: a mobile code on the Phone tab", async () => {
+    const { result } = renderHook(() => useLoginFlow(feedback), { wrapper: withVerification(true) });
+    act(() => result.current.setMethod("phone"));
+    act(() => result.current.switchToCode());
+    act(() => result.current.codeRequestForm.setValue("identifier", "+971501234567"));
+    await act(async () => {
+      await result.current.submitCodeRequest();
+    });
+    expect(api.requestPhoneLoginCode).toHaveBeenCalledWith("+971501234567");
+    expect(api.requestEmailLoginCode).not.toHaveBeenCalled();
+    expect(result.current.step).toEqual({ kind: "code-confirm", method: "phone", identifier: "+971501234567" });
   });
 
   it("offers code sign-in from the backend setting", () => {

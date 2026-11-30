@@ -104,7 +104,6 @@ export function SapilPhoneField({
           autoComplete={autoComplete}
           placeholder={phone.example}
           value={phone.national}
-          maxLength={phone.maxNationalDigits}
           aria-invalid={error ? true : undefined}
           aria-describedby={error ? errorId : undefined}
           onChange={(event) => phone.type(event.target.value)}
