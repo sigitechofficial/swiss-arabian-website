@@ -1234,7 +1234,7 @@
   "employee.copy.employeeName": "اسم الموظف",
   "employee.copy.designation": "المسمى الوظيفي",
   "employee.copy.legalEntity": "الكيان القانوني",
-  "employee.copy.notSpendable": "لا يمكن إنفاق هذه المبالغ عبر الإنترنت بعد.",
+  "employee.copy.notSpendable": "هذه أرقام D365. المشتريات التي تتم عبر الموقع لا تظهر فيها إلى أن يسجلها D365.",
   "employee.copy.support": "إن كنت تعتقد أن هذا خطأ، فتواصل مع الموارد البشرية أو دعم المتاجر عبر الإجراء المعتمد.",
   "employee.copy.rewardsSeparate": "مكافآت العملاء",
   "employee.copy.waitingMarket": "بانتظار السوق الحالي…",

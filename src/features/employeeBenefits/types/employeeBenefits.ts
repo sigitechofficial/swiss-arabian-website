@@ -235,7 +235,7 @@ export const EMPLOYEE_BENEFITS_COPY = {
   employeeName: "Employee name",
   designation: "Designation",
   legalEntity: "Legal entity",
-  notSpendable: "These figures cannot be spent online yet.",
+  notSpendable: "These are the D365 figures. Purchases made on the website are not included until D365 records them.",
   support: "If you believe this is a mistake, contact HR or store support through the approved process.",
   rewardsSeparate: "Customer Rewards",
   waitingMarket: "Waiting for the current market…",

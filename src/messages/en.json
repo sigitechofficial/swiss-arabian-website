@@ -1195,7 +1195,7 @@
   "employee.copy.employeeName": "Employee name",
   "employee.copy.designation": "Designation",
   "employee.copy.legalEntity": "Legal entity",
-  "employee.copy.notSpendable": "These figures cannot be spent online yet.",
+  "employee.copy.notSpendable": "These are the D365 figures. Purchases made on the website are not included until D365 records them.",
   "employee.copy.support": "If you believe this is a mistake, contact HR or store support through the approved process.",
   "employee.copy.rewardsSeparate": "Customer Rewards",
   "employee.copy.waitingMarket": "Waiting for the current market…",
