@@ -62,7 +62,8 @@ export function InsiderScripts() {
     const merchandise =
       totals?.subtotal ??
       lines.reduce((sum, line) => sum + line.unitPrice * line.quantity, 0);
-    const shipping = quotedCartShipping(merchandise, totals?.shipping);
+    // The delivery fee the server quoted for this bag; none quoted yet = none sent (never a guess).
+    const shipping = quotedCartShipping(totals?.shipping);
     const snapshot = cartSnapshotFromLines(
       lines,
       quotedCartTotal({
