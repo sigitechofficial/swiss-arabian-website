@@ -835,7 +835,10 @@ export function AssistantWidget({
         aria-expanded={open}
         aria-controls={open ? panelId : undefined}
         data-assistant-launcher
-        className={`fixed bottom-3 end-4 z-[205] flex size-14 cursor-pointer items-center justify-center rounded-full text-white shadow-[0_10px_28px_-8px_rgba(0,0,0,0.4)] transition hover:scale-105 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black/50 ${accent}`}
+        // Phones and tablets: about 12% of the screen height up from the bottom, clear of sticky bars
+        // (the product page's "Add to bag" bar) and of the phone's home indicator. Laptops and wider
+        // have no bottom bar, so it sits near the corner.
+        className={`fixed bottom-[max(12svh,calc(env(safe-area-inset-bottom,0px)+1rem))] min-[1024px]:bottom-6 end-4 z-[205] flex size-14 cursor-pointer items-center justify-center rounded-full text-white shadow-[0_10px_28px_-8px_rgba(0,0,0,0.4)] transition hover:scale-105 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black/50 ${accent}`}
       >
         <svg width="26" height="26" viewBox="0 0 24 24" fill="none" aria-hidden="true">
           <path
