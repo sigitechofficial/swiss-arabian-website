@@ -343,6 +343,13 @@ export function CartPageView() {
 
               <aside className={cartSummary} aria-label={copy("orders.summary")}>
                 <h2 className={cartSummaryTitle}>{copy("orders.summary")}</h2>
+                <StaffDiscountSummary
+                  checkout={employeeCheckout}
+                  currency={currency}
+                  itemNames={Object.fromEntries(
+                    orderedLines.flatMap((line) => (line.cartItemId ? [[line.cartItemId, line.title]] : [])),
+                  )}
+                />
                 {quotePending ? (
                   <p className={cartHint} role="status">
                     {copy("cart.page.updatingOffers")}
@@ -353,10 +360,6 @@ export function CartPageView() {
                 <CouponForm />
                 {quotePending ? null : <LoyaltyRedemptionEditor />}
                 <GiftCardForm />
-                <StaffDiscountSummary
-                  checkout={employeeCheckout}
-                  currency={currency}
-                />
                 {quotePending ? null : (
                   <MoneySummary
                     className={cartTotals}
