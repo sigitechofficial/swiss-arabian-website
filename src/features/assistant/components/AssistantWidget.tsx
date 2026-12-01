@@ -265,6 +265,21 @@ export function AssistantWidget({
   const panelId = useId();
   const [open, setOpen] = useState(false);
   const launcherRef = useRef<HTMLButtonElement>(null);
+  // The launcher opens full ("Ask our AI Advisor") for a few seconds, then shrinks to a round button so
+  // it covers less of the page; it grows again on hover. Until the shopper has opened the chat once,
+  // it pulses gently every 45 seconds.
+  const [launcherWide, setLauncherWide] = useState(true);
+  const [pulseKey, setPulseKey] = useState(0);
+  const [everOpened, setEverOpened] = useState(false);
+  useEffect(() => {
+    const shrink = window.setTimeout(() => setLauncherWide(false), 6000);
+    return () => window.clearTimeout(shrink);
+  }, []);
+  useEffect(() => {
+    if (everOpened) return;
+    const pulse = window.setInterval(() => setPulseKey((k) => k + 1), 45000);
+    return () => window.clearInterval(pulse);
+  }, [everOpened]);
   // A pop-up rule's "chat with us" button asks the widget to open.
   useEffect(() => {
     const onOpen = () => setOpen(true);
@@ -279,7 +294,10 @@ export function AssistantWidget({
   const openRef = useRef(false);
   useEffect(() => {
     openRef.current = open;
-    if (open) setUnread(0);
+    if (open) {
+      setUnread(0);
+      setEverOpened(true);
+    }
   }, [open]);
   const bagCount = useCartStore((s) => s.itemCount());
   const [draft, setDraft] = useState("");
@@ -1072,19 +1090,26 @@ export function AssistantWidget({
         aria-expanded={open}
         aria-controls={open ? panelId : undefined}
         data-assistant-launcher
+        key={`launcher-${everOpened ? "still" : pulseKey}`}
         ref={launcherRef}
+        onMouseEnter={() => setLauncherWide(true)}
+        onMouseLeave={() => setLauncherWide(false)}
+        onFocus={() => setLauncherWide(true)}
+        onBlur={() => setLauncherWide(false)}
         // Above any bar pinned to the bottom (the product page's Add to bag bar).
         style={{ bottom: ABOVE_BOTTOM_BAR("0.75rem") }}
         // On a phone the open panel fills the screen and has its own close button: the launcher would
         // only cover the panel's footer (the Customer care link), so it is hidden while open.
         // Kayali-style pill: says what it is ("Ask our Concierge"); a round button on a phone.
-        className={`${open ? "max-sm:hidden " : ""}sa-assistant-launcher fixed end-4 z-[205] flex h-12 cursor-pointer items-center gap-2 rounded-full bg-sa-primary ps-3.5 pe-4 text-white shadow-[0_14px_34px_-8px_rgba(0,0,0,0.55),0_0_0_1px_rgba(255,255,255,0.12)] transition hover:-translate-y-0.5 hover:shadow-[0_18px_40px_-8px_rgba(0,0,0,0.5),0_0_0_1px_rgba(0,0,0,0.08)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black/50 max-sm:size-14 max-sm:justify-center max-sm:p-0`}
+        className={`${open ? "max-sm:hidden " : ""}${everOpened ? "" : "sa-assistant-launcher "}fixed end-4 z-[205] flex h-12 min-w-12 cursor-pointer items-center justify-center gap-2 overflow-hidden rounded-full bg-sa-primary text-white transition-[padding,width] duration-300 ${launcherWide || open ? "ps-3.5 pe-4" : "px-0 w-12"} shadow-[0_14px_34px_-8px_rgba(0,0,0,0.55),0_0_0_1px_rgba(255,255,255,0.12)] transition hover:-translate-y-0.5 hover:shadow-[0_18px_40px_-8px_rgba(0,0,0,0.5),0_0_0_1px_rgba(0,0,0,0.08)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black/50 max-sm:size-14 max-sm:justify-center max-sm:p-0`}
       >
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true" className="text-[#e8c48f]">
           <path d="M12 2.5c.5 4.6 2.4 6.5 7 7-4.6.5-6.5 2.4-7 7-.5-4.6-2.4-6.5-7-7 4.6-.5 6.5-2.4 7-7Z" fill="currentColor" />
           <path d="M18.5 15c.2 1.8.9 2.5 2.7 2.7-1.8.2-2.5.9-2.7 2.7-.2-1.8-.9-2.5-2.7-2.7 1.8-.2 2.5-.9 2.7-2.7Z" fill="currentColor" opacity="0.7" />
         </svg>
-        <span className="text-[13px] font-semibold tracking-wide max-sm:sr-only">
+        <span
+          className={`whitespace-nowrap text-[13px] font-semibold tracking-wide max-sm:sr-only ${launcherWide || open ? "" : "sr-only"}`}
+        >
           {open ? copy("assistant.close") : copy("assistant.launcherLabel")}
         </span>
         {unread > 0 && !open ? (
