@@ -100,6 +100,23 @@ describe("assistant actions", () => {
     expect(await screen.findByRole("button", { name: "Added" })).toBeDisabled;
   });
 
+  it("adding several cards in a row keeps one bag note, about the latest product", async () => {
+    const second = { ...card, productId: "p2", slug: "mint-and-wood", name: "Mint And Wood" };
+    const send = vi.fn().mockResolvedValue(reply({ text: "Try these.", cards: [card, second] }));
+    const { addToBag, user } = setup({ send });
+    await openChat(user);
+    await type(user, "oil");
+    await screen.findByText("Mint And Wood");
+    const [first, next] = screen.getAllByRole("button", { name: "Add" });
+    await user.click(first);
+    await screen.findByText("Added Oud Malaki to your bag.");
+    await user.click(next);
+    await screen.findByText("Added Mint And Wood to your bag.");
+    expect(addToBag).toHaveBeenCalledTimes(2);
+    expect(screen.queryByText("Added Oud Malaki to your bag.")).toBeNull();
+    expect(screen.getAllByRole("link", { name: "View bag" })).toHaveLength(1);
+  });
+
   it("adds to the bag only after the shopper confirms", async () => {
     const send = vi
       .fn()
@@ -139,7 +156,7 @@ describe("assistant actions", () => {
         expect.objectContaining({ slug: "oud-malaki", price: 250 }),
       ),
     );
-    await screen.findByText("Done. I've added it to your bag.");
+    await screen.findByText("Added Oud Malaki to your bag.");
     expect(
       screen.queryByRole("button", { name: "Yes, add to bag" }),
     ).toBeNull();

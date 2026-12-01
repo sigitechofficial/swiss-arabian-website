@@ -632,13 +632,24 @@ html:has([data-navbar][data-topbar-hidden="true"]) .bundle-dock {
 }
 
 /* Shopping assistant: a hairline scrollbar that only shows while the shopper is in the chat, no arrows. */
+/* Chrome and Edge ignore every ::-webkit-scrollbar rule below as soon as scrollbar-width or
+   scrollbar-color is set, and then draw their own thin bar, with arrow buttons on Windows. So the
+   standard properties are given only to browsers without ::-webkit-scrollbar (Firefox, whose thin
+   bar has no arrows); the others get the 4px hairline without buttons. scrollbar-color is inherited
+   (the page sets one on html), so it is reset here, or Chrome would still use its own bar. */
 .sa-assistant-scroll {
-  scrollbar-width: thin;
-  scrollbar-color: transparent transparent;
+  scrollbar-width: auto;
+  scrollbar-color: auto;
 }
-.sa-assistant-scroll:hover,
-.sa-assistant-scroll:focus-within {
-  scrollbar-color: rgba(0, 0, 0, 0.18) transparent;
+@supports not selector(::-webkit-scrollbar) {
+  .sa-assistant-scroll {
+    scrollbar-width: thin;
+    scrollbar-color: transparent transparent;
+  }
+  .sa-assistant-scroll:hover,
+  .sa-assistant-scroll:focus-within {
+    scrollbar-color: rgba(0, 0, 0, 0.18) transparent;
+  }
 }
 .sa-assistant-scroll::-webkit-scrollbar {
   width: 4px;

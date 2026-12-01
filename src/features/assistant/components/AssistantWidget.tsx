@@ -464,6 +464,20 @@ export function AssistantWidget({
   const say = (text: string, isError = false, bagLinks = false) =>
     setBubbles((current) => [...current, { id: nextId(), role: "assistant", text, isError, bagLinks }]);
 
+  /**
+   * Says what was added, with the way on to the bag and checkout. Adding several products in a row
+   * keeps one note at the end (about the latest one), never a stack of the same note and buttons.
+   */
+  const sayAdded = (name: string | undefined, added: boolean) => {
+    if (!added) return say(copy("assistant.addFailed"), true);
+    const text = name ? copy("assistant.addedNamed", { name: displayProductName(name) }) : copy("assistant.added");
+    setBubbles((current) => {
+      const last = current[current.length - 1];
+      const kept = last?.bagLinks ? current.slice(0, -1) : current;
+      return [...kept, { id: nextId(), role: "assistant", text, bagLinks: true }];
+    });
+  };
+
   const flowScope = { zoneCode, locale, ...(!signedIn && guestProof ? { code: guestProof.code } : {}) };
 
   /** Runs one flow request: the server answers with what to draw next. A failure can be retried. */
@@ -534,7 +548,7 @@ export function AssistantWidget({
       imageUrl: card?.image ?? undefined,
       price: Number.isFinite(price) && price > 0 ? price : undefined,
     });
-    say(copy(added ? "assistant.added" : "assistant.addFailed"), !added, added);
+    sayAdded(action.name ?? card?.name, added);
   };
 
   /** The shopper tapped "Add" on a card: the shop's normal cart adds it, in this browser. */
@@ -548,7 +562,7 @@ export function AssistantWidget({
       price: Number.isFinite(price) && price > 0 ? price : undefined,
     });
     // The chat says so too, with the way on to the bag and checkout (the header bag can be hidden by the panel).
-    say(copy(added ? "assistant.added" : "assistant.addFailed"), !added, added);
+    sayAdded(card.name, added);
     return added;
   };
 

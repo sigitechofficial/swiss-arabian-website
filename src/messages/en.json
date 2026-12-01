@@ -2907,6 +2907,7 @@
   "assistant.bag.total": "Total",
   "assistant.guestNote": "Sign in to keep your chat history with your account.",
   "assistant.added": "Done. I've added it to your bag.",
+  "assistant.addedNamed": "Added {name} to your bag.",
   "assistant.addFailed": "I couldn't add it to your bag. Please try from the product page.",
   "assistant.addDeclined": "No problem, I haven't added anything.",
   "assistant.handoff.intro": "Customer care will get this chat so you don't have to repeat yourself.",
