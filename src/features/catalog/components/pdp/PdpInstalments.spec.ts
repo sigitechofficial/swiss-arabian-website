@@ -27,11 +27,12 @@ describe("pay in four", () => {
 });
 
 describe("tamara widget on the product page", () => {
-  it("is used only when Tamara is live, has a key and covers the currency", () => {
-    expect(usesTamaraWidget("AED", true, "pk")).toBe(true);
-    expect(usesTamaraWidget("sar", true, "pk")).toBe(true);
-    expect(usesTamaraWidget("AED", false, "pk")).toBe(false);
-    expect(usesTamaraWidget("AED", true, "")).toBe(false);
-    expect(usesTamaraWidget("KWD", true, "pk")).toBe(false);
+  it("is used when the market offers Tamara (live, with a key) and its country is known", () => {
+    expect(usesTamaraWidget("AE", true, "pk")).toBe(true);
+    // Any market the backend enables Tamara for, not a fixed currency list.
+    expect(usesTamaraWidget("KW", true, "pk")).toBe(true);
+    expect(usesTamaraWidget("AE", false, "pk")).toBe(false);
+    expect(usesTamaraWidget("AE", true, "")).toBe(false);
+    expect(usesTamaraWidget(null, true, "pk")).toBe(false);
   });
 });

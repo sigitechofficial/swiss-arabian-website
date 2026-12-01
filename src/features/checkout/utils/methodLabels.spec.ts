@@ -5,7 +5,6 @@ import {
   orderDeliveryLabel,
   orderPaymentLabel,
   paymentStepKinds,
-  upcomingPaymentMethods,
 } from "./methodLabels";
 import type { DeliveryMethodOption, PaymentMethodOption } from "../types/checkout";
 
@@ -143,10 +142,6 @@ describe("payment methods are told apart by type and codes, never by name", () =
     expect(paymentStepKinds([m("paymob", "wallet", "Cash-free wallet", "WALLET")])).toEqual([]);
   });
 
-  it("knows the market already offers cash on delivery whatever its name", () => {
-    const rows = upcomingPaymentMethods("AE", [m("cod", "cash_on_delivery", "الدفع عند الاستلام", "CASH_ON_DELIVERY")]);
-    expect(rows.find((row) => row.id === "cash-on-delivery")).toBeUndefined();
-  });
 });
 
 describe("deliveryOptionTitles", () => {

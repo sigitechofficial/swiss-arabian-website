@@ -25,7 +25,6 @@ import { listCustomerPhones } from "../api/customerAccount.service";
 import { useApiQuery } from "@/lib/api/queryHooks";
 import { useAuthStore } from "@/stores/useAuthStore";
 import {
-  ADDRESS_COUNTRIES,
   addressBookSchema,
   addressFormToDto,
   type AddressBookFormValues,
@@ -33,12 +32,14 @@ import {
 import { GooglePlacesProvider } from "@/lib/google/GooglePlacesProvider";
 import { PlacesAddressInput } from "@/lib/google/PlacesAddressInput";
 import type { ParsedStreetAddress } from "@/lib/google/parseGooglePlace";
-import { matchCountryRegion, normalizeCountryCode, regionsForCountry } from "../data/regionsByCountry";
+import { matchCountryRegion, normalizeCountryCode, regionChoices, regionSetFor } from "../utils/addressRegions";
+import { useRegionSet } from "../hooks/useRegionSet";
 import type {
   CreateCustomerAddressDto,
   StorefrontCustomerAddressView,
 } from "../types/customerAccount";
 import { countryLabel, regionLabel, regionSetLabels } from "../utils/addressDisplay";
+import { useAddressCountries } from "../hooks/useAddressCountries";
 import { AccountPageShell } from "./AccountPageShell";
 import { AccountPageTitle } from "./AccountPageTitle";
 import { formatPhoneNumber } from "@/components/ui/phone/usePhoneNumberField";
@@ -86,6 +87,7 @@ function AddressForm({
   onCancel: () => void;
   onSubmit: (dto: CreateCustomerAddressDto) => Promise<void>;
 }) {
+  const addressCountries = useAddressCountries(initial?.countryCode);
   const defaults: AddressBookFormValues = {
     firstName: initial?.firstName ?? "",
     lastName: initial?.lastName ?? "",
@@ -93,7 +95,8 @@ function AddressForm({
     address2: initial?.address2 ?? "",
     city: initial?.city ?? "",
     province: initial?.province ?? "",
-    countryCode: initial?.countryCode || "AE",
+    // A new address starts on the selected market's country (none while unknown: the field asks).
+    countryCode: initial?.countryCode || addressCountries.marketCountry,
     phone: initial ? (initial.phoneE164 ?? "") : (accountPhone ?? ""),
     // A first address becomes the default so checkout can prefill it.
     isDefaultShipping: initial?.isDefaultShipping ?? isFirst,
@@ -105,7 +108,6 @@ function AddressForm({
     control,
     handleSubmit,
     setValue,
-    getValues,
     getFieldState,
     formState: { errors },
   } = useForm<AddressBookFormValues>({
@@ -115,7 +117,8 @@ function AddressForm({
   const t = useShopCopy();
   const locale = useShopLocale();
   const [countryCode, setCountryCode] = useState(defaults.countryCode);
-  const regionSet = regionsForCountry(countryCode);
+  // The country's regions from the backend (admin Settings → Address regions).
+  const regionSet = useRegionSet(countryCode);
   const regionText = regionSet ? regionSetLabels(regionSet, t) : null;
   const address1 = useWatch({ control, name: "address1" });
   // The account's phone may load after the form opened: fill it in only while the field is
@@ -174,7 +177,7 @@ function AddressForm({
                   });
                 }
                 const googleCountry = normalizeCountryCode(parsed.countryCode);
-                const nextCountry = ADDRESS_COUNTRIES.some(
+                const nextCountry = addressCountries.options.some(
                   (item) => item.code === googleCountry,
                 )
                   ? googleCountry
@@ -183,8 +186,9 @@ function AddressForm({
                   setCountryCode(nextCountry);
                   setValue("countryCode", nextCountry, { shouldDirty: true });
                 }
+                // Only the loaded country's list can match; another country's region stays as typed.
                 const region = matchCountryRegion(
-                  nextCountry,
+                  regionSetFor(regionSet, nextCountry),
                   parsed.province,
                   parsed.city,
                 );
@@ -212,20 +216,16 @@ function AddressForm({
                 autoComplete="country"
                 value={field.value ?? ""}
                 invalid={Boolean(errors.countryCode)}
-                options={ADDRESS_COUNTRIES.map((c) => ({
+                options={addressCountries.options.map((c) => ({
                   value: c.code,
-                  label: countryLabel(c.code, locale, c.name),
-                  keywords: [c.name, c.code],
+                  label: c.name,
+                  keywords: [c.code],
                 }))}
                 onChange={(next) => {
                   field.onChange(next);
+                  // A region belongs to its country: a new country starts with none chosen.
+                  if (next !== countryCode) setValue("province", "");
                   setCountryCode(next);
-                  const nextSet = regionsForCountry(next);
-                  const current = getValues("province") ?? "";
-                  const stillValid = nextSet?.regions.some(
-                    (region) => region.toLowerCase() === current.trim().toLowerCase(),
-                  );
-                  if (!stillValid) setValue("province", "");
                 }}
                 triggerClassName={accountSelectTrigger}
               />
@@ -245,7 +245,10 @@ function AddressForm({
                   autoComplete="address-level1"
                   placeholder={regionText?.placeholder}
                   value={field.value ?? ""}
-                  options={regionSet.regions.map((region) => ({ value: region, label: regionLabel(countryCode, region, t) }))}
+                  options={regionChoices(regionSet, field.value).map((region) => ({
+                    value: region,
+                    label: regionLabel(countryCode, region, t),
+                  }))}
                   onChange={field.onChange}
                   triggerClassName={accountSelectTrigger}
                 />

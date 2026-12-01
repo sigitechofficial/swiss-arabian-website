@@ -4,6 +4,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { OrderTrackingSummary, OrderTrackingTimeline } from "@/features/tracking/api/orderTracking.service";
 import { loadSapilMessages } from "../../i18n/load";
 import { SapilCopyProvider } from "../../i18n/SapilCopy";
+import { MarketTimeZoneProvider } from "@/lib/storefront/MarketTimeZoneProvider";
 
 const state = vi.hoisted(() => ({
   path: "/track/SP-1",
@@ -95,9 +96,12 @@ async function renderIn(locale: "en" | "ar") {
   const queries = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   return render(
     <QueryClientProvider client={queries}>
-      <SapilCopyProvider messages={messages}>
-        <SapilGuestTrackingPage orderNumber="SP-1" />
-      </SapilCopyProvider>
+      {/* The page's market clock, as the root layout sets it (the UAE market's saved time zone). */}
+      <MarketTimeZoneProvider timeZone="Asia/Dubai">
+        <SapilCopyProvider messages={messages}>
+          <SapilGuestTrackingPage orderNumber="SP-1" />
+        </SapilCopyProvider>
+      </MarketTimeZoneProvider>
     </QueryClientProvider>,
   );
 }

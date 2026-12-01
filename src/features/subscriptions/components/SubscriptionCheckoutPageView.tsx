@@ -13,7 +13,8 @@ import { toastFailure } from "@/components/ui/Toaster";
 
 import { listCustomerAddresses, createCustomerAddress } from "@/features/account/api/customerAccount.service";
 import type { StorefrontCustomerAddressView } from "@/features/account/types/customerAccount";
-import { matchCountryRegion, regionsForCountry } from "@/features/account/data/regionsByCountry";
+import { matchCountryRegion, regionSetFor } from "@/features/account/utils/addressRegions";
+import { useRegionSet } from "@/features/account/hooks/useRegionSet";
 import { CheckoutDelivery } from "@/features/checkout/components/checkout/CheckoutDelivery";
 import { CheckoutShippingMethod } from "@/features/checkout/components/checkout/CheckoutShippingMethod";
 import type { AddressFields } from "@/features/checkout/utils/addressSnapshot";
@@ -266,7 +267,8 @@ function SubscriptionCheckout({ planCode, context }: { planCode: string; context
   const zoneCode = market.zoneCode;
   const checkoutZoneId = market.zoneId;
   const countryCode = market.countryCode;
-  const regionSet = regionsForCountry(countryCode);
+  // The market country's regions from the backend (admin Settings → Address regions).
+  const regionSet = useRegionSet(countryCode);
   const plans = useApiQuery(subscriptionKeys.plans(zoneCode), () => listSubscriptionPlans(zoneCode));
   // Legal texts are filled by the server for this market and plan (their keys name the plan's name
   // and price); the hash of each text as shown goes back with the acceptance.
@@ -563,19 +565,19 @@ function SubscriptionCheckout({ planCode, context }: { planCode: string; context
       address1: address.address1,
       address2: address.address2 || "",
       city: address.city || "",
-      emirate: matchCountryRegion(countryCode, address.province, address.city) || address.province || "",
+      emirate: matchCountryRegion(regionSet, address.province, address.city) || address.province || "",
       postalCode: address.postalCode || "",
     };
   }
 
   function applyPlace(parsed: ParsedStreetAddress) {
-    const country = parsed.countryCode || countryCode;
+    const set = regionSetFor(regionSet, parsed.countryCode || countryCode);
     setShipping((prev) => ({
       ...prev,
       address1: parsed.address1 || prev.address1,
       address2: parsed.address2 || prev.address2,
       city: parsed.city || prev.city,
-      emirate: matchCountryRegion(country, parsed.province, parsed.city) || parsed.province || prev.emirate,
+      emirate: matchCountryRegion(set, parsed.province, parsed.city) || parsed.province || prev.emirate,
       postalCode: parsed.postalCode || prev.postalCode,
     }));
   }

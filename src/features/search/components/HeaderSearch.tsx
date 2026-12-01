@@ -18,7 +18,6 @@ import {
 } from "@/features/catalog/api/catalog.service";
 import { formatMoney } from "@/lib/format/money";
 import { hasProductPrice } from "@/features/catalog/utils/productPrice";
-import { DEFAULT_ZONE_CODE } from "@/lib/storefront/context";
 import { useMarket } from "@/providers/MarketProvider";
 import { SEARCH_MIN_QUERY_LENGTH } from "../constants";
 import { searchHref } from "../utils/searchUrl";
@@ -31,7 +30,8 @@ function HeaderSearchField() {
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const { marketId } = useMarket();
-  const zoneCode = marketId || DEFAULT_ZONE_CODE;
+  // The selected market's catalogue only; suggestions wait until the market is known.
+  const zoneCode = marketId?.trim() ?? "";
   const rootRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const onSearchPage = pathname === "/search";
@@ -68,7 +68,7 @@ function HeaderSearchField() {
         limit: TYPEAHEAD_LIMIT,
         onlySellable: true,
       }),
-    enabled: showPanel,
+    enabled: showPanel && Boolean(zoneCode),
   });
 
   const hits = data?.products ?? [];

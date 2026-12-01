@@ -3,7 +3,6 @@
 import { useInfiniteQuery } from "@tanstack/react-query";
 import { retryTransientFailures } from "@/lib/api/queryRetry";
 import { useApiQuery } from "@/lib/api/queryHooks";
-import { DEFAULT_ZONE_CODE } from "@/lib/storefront/context";
 import { useMarket } from "@/providers/MarketProvider";
 import { reviewsKeys } from "../api/reviews.keys";
 import {
@@ -19,9 +18,10 @@ import type { ReviewSort } from "../types/reviews";
 /** Up to two retries, for transient failures only: a 4xx (not found, forbidden) is final. */
 const retryTransientTwice = retryTransientFailures(2);
 
-export function useReviewZoneCode() {
+/** The selected market's zone code; empty until the market is known (the queries wait for it). */
+export function useReviewZoneCode(): string {
   const { marketId } = useMarket();
-  return marketId?.trim() || DEFAULT_ZONE_CODE;
+  return marketId?.trim() ?? "";
 }
 
 export function useProductReviewSummary(
@@ -32,7 +32,7 @@ export function useProductReviewSummary(
   return useApiQuery(
     reviewsKeys.summary(productKey, zoneCode),
     () => fetchReviewSummary(productKey, zoneCode),
-    { enabled: enabled && Boolean(productKey), retry: retryTransientTwice },
+    { enabled: enabled && Boolean(productKey) && Boolean(zoneCode), retry: retryTransientTwice },
   );
 }
 
@@ -56,7 +56,7 @@ export function useProductReviewFeed(
       const next = (lastPage.offset ?? 0) + lastPage.items.length;
       return next < lastPage.total ? next : undefined;
     },
-    enabled: enabled && Boolean(productKey),
+    enabled: enabled && Boolean(productKey) && Boolean(zoneCode),
     retry: retryTransientTwice,
   });
 }

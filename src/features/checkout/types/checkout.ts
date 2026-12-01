@@ -203,7 +203,8 @@ export interface CheckoutAddressSnapshot {
   city: string;
   province?: string;
   postalCode?: string;
-  countryCode: string;
+  /** The market's country; left out when not known (the session keeps its own market's). */
+  countryCode?: string;
   phone?: string;
   email?: string;
 }

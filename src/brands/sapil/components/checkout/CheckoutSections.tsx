@@ -2,6 +2,7 @@
 
 import { useId, type ReactNode } from "react";
 import { regionLabel as regionName } from "@/features/account/utils/addressDisplay";
+import { regionChoices, type CountryRegionSet } from "@/features/account/utils/addressRegions";
 import type { CheckoutAnswers, CheckoutQuestion, DeliveryMethodOption } from "@/features/checkout/types/checkout";
 import type { PaymentStepKind } from "@/features/checkout/utils/methodLabels";
 import { usesHostedRedirect } from "@/features/checkout/utils/methodLabels";
@@ -192,6 +193,23 @@ function RegionSelect({
   autoComplete: string;
 }) {
   const shopT = useShopTranslator();
+  const t = useSapilCopy();
+  // A country without a region list (admin Settings → Address regions) takes the region as
+  // optional text, so its addresses can always be completed.
+  if (regions.length === 0) {
+    return (
+      <Field
+        id={id}
+        name={name}
+        label={regionLabel}
+        optional={t("checkout.optional")}
+        autoComplete={autoComplete}
+        value={value}
+        onChange={(event) => onChange(event.target.value)}
+        error={error}
+      />
+    );
+  }
   return (
     <SelectField
       id={id}
@@ -203,7 +221,10 @@ function RegionSelect({
       error={error}
       required
       placeholder={regionPlaceholder}
-      options={regions.map((region) => ({ value: region, label: regionName(countryCode, region, shopT) }))}
+      options={regionChoices({ regions } as CountryRegionSet, value).map((region) => ({
+        value: region,
+        label: regionName(countryCode, region, shopT),
+      }))}
     />
   );
 }

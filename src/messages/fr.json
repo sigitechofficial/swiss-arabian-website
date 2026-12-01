@@ -2187,10 +2187,6 @@
   "checkout.method.telrNote": "Telr · paiement sécurisé hébergé",
   "checkout.method.tamaraNote": "Payez en 4 fois, sans intérêts",
   "checkout.method.redirectNote": "Finalisé sur la page sécurisée du prestataire",
-  "checkout.method.knetNote": "Cartes de débit koweïtiennes",
-  "checkout.method.omannetNote": "Cartes de débit omanaises",
-  "checkout.method.napsNote": "Cartes de débit qatariennes",
-  "checkout.method.codNote": "Payez à la réception de votre commande",
   "checkout.method.cardVia": "Carte · {provider}",
   "checkout.delivery.etaRange": "Livraison sous {min} à {max} jours ouvrés",
   "checkout.delivery.etaDays": {
@@ -2202,7 +2198,6 @@
   "checkout.pay.card": "Carte de crédit ou de débit",
   "checkout.pay.other": "Autre",
   "checkout.pay.checkingEligibility": "Vérification de l’éligibilité…",
-  "checkout.pay.more": "Autres moyens de paiement",
   "checkout.pay.comingSoon": "Bientôt disponible",
   "checkout.pay.withStripe": "Payer avec Stripe",
   "checkout.pay.stripeBrands": "Visa, Mastercard et American Express acceptées",

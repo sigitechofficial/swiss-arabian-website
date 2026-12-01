@@ -44,15 +44,16 @@ export function useStripeWalletPayment({
       if (contact.phone) {
         await ignoreIfAlreadyOnSession(() => checkout.updatePhoneNumber(contact.phone));
       }
-      if (contact.billingAddress.name) {
-        await ignoreIfAlreadyOnSession(() => checkout.updateBillingAddress(contact.billingAddress));
+      const billingAddress = contact.billingAddress;
+      if (billingAddress?.name) {
+        await ignoreIfAlreadyOnSession(() => checkout.updateBillingAddress(billingAddress));
       }
       const confirmResult = await checkout.confirm({
         redirect: "if_required",
         expressCheckoutConfirmEvent: event,
         ...confirmEmail(checkout, contact.email),
         ...(contact.phone ? { phoneNumber: contact.phone } : {}),
-        billingAddress: contact.billingAddress,
+        ...(billingAddress ? { billingAddress } : {}),
       });
       if (confirmResult.type === "error") {
         setError(stripeConfirmError(confirmResult.error));

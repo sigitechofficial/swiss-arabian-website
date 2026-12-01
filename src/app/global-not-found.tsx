@@ -11,7 +11,7 @@ import { NotFoundView, StorefrontShell } from "@brand-ui/client";
 import { AppProviders } from "./providers";
 import { resolveStorefrontHost } from "@/lib/api/storefrontHost";
 import { loadSiteIntegrations } from "@/lib/site/siteIntegrations";
-import { DEFAULT_MARKET_TIME_ZONE } from "@/lib/storefront/marketTimeZone";
+import { NO_MARKET_TIME_ZONE } from "@/lib/storefront/marketTimeZone";
 import "./globals.css";
 
 /**
@@ -68,8 +68,8 @@ export default async function GlobalNotFound() {
           messages={messages}
           localeConfig={localeConfig}
           integrations={integrations}
-          // No market on a 404: the home market's zone (the page shows no dates).
-          marketTimeZone={DEFAULT_MARKET_TIME_ZONE}
+          // No market on a 404 (the page shows no dates): the neutral clock, not another market's.
+          marketTimeZone={NO_MARKET_TIME_ZONE}
         >
           <StorefrontShell>
             <NotFoundView />

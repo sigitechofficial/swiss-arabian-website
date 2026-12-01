@@ -17,7 +17,6 @@ import type { TamaraPrecheck } from "./useTamaraPrecheck";
  */
 export function usePaymentOptions(input: {
   methods: PaymentMethodOption[];
-  countryCode?: string | null;
   selectedId: string | null;
   submitting: boolean;
   amountPayable?: number | null;
@@ -30,7 +29,6 @@ export function usePaymentOptions(input: {
 }) {
   const {
     methods,
-    countryCode,
     selectedId,
     submitting,
     amountPayable,
@@ -45,7 +43,7 @@ export function usePaymentOptions(input: {
   const opening = useRef(false);
   const [optionKey, setOptionKey] = useState<string | null>(null);
   const t = useShopCopy();
-  const groups = paymentGroups(methods, countryCode, tabbyPrescore, tabbyLang, tamaraPrecheck, t);
+  const groups = paymentGroups(methods, tabbyPrescore, tabbyLang, tamaraPrecheck, t);
   const rows = groups.flatMap((group) => group.rows);
   const selected = methods.find((method) => method.zonePaymentMethodId === selectedId) ?? null;
   const fallbackKey = selected ? defaultRowKey(selected) : null;
