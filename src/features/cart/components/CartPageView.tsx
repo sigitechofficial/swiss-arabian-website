@@ -376,10 +376,11 @@ export function CartPageView() {
                     giftCards={giftCards}
                   />
                 )}
-                {quotePending ? null : (
+                {/* Instalment quotes need the amount's currency: hidden until it is known. */}
+                {quotePending || !currency ? null : (
                   <CartTabbyPromo amount={amountPayable ?? total} currency={currency} />
                 )}
-                {quotePending ? null : (
+                {quotePending || !currency ? null : (
                   <CartTamaraPromo amount={amountPayable ?? total} currency={currency} />
                 )}
                 {quotePending ? null : (

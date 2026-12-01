@@ -64,6 +64,22 @@ function stripDialCode(raw: string, country: CountryCode): string {
   return new AsYouType(country).input(national);
 }
 
+/**
+ * The country of a number typed in international form (digits after `+`/`00`), as far as the
+ * digits tell: "971…" → AE, "9665…" → SA. A dial code shared by several countries uses its main
+ * one (+1 → US) until more digits decide. Undefined while no dial code is recognised.
+ */
+export function internationalCountry(digits: string): CountryCode | undefined {
+  if (!digits) return undefined;
+  const typed = new AsYouType();
+  typed.input(`+${digits}`);
+  const callingCode = typed.getCallingCode();
+  const mainForCode = callingCode
+    ? (metadata.country_calling_codes as Record<string, string[]>)[callingCode]?.[0]
+    : undefined;
+  return asCountry(typed.getCountry()) ?? asCountry(mainForCode) ?? undefined;
+}
+
 /** A stored number for reading ("+971501234567" → "+971 50 123 4567"); kept as it is when it doesn't parse. */
 export function formatPhoneNumber(e164: string | null | undefined): string {
   const value = (e164 ?? "").trim();
@@ -84,13 +100,8 @@ export function exampleNationalNumber(country: CountryCode): string {
  * uses `fallback` (the market's country).
  */
 export function exampleForNumber(e164: string, fallback: string | null | undefined): string {
-  const typed = new AsYouType();
-  typed.input(e164.trim());
-  const callingCode = typed.getCallingCode();
-  const mainForCode = callingCode
-    ? (metadata.country_calling_codes as Record<string, string[]>)[callingCode]?.[0]
-    : undefined;
-  const country = asCountry(typed.getCountry()) ?? asCountry(mainForCode) ?? asCountry(fallback) ?? FALLBACK_COUNTRY;
+  const country =
+    internationalCountry(e164.replace(/\D/g, "")) ?? asCountry(fallback) ?? FALLBACK_COUNTRY;
   return exampleNationalNumber(country);
 }
 
@@ -122,16 +133,11 @@ export function usePhoneNumberField({ value, onChange }: { value: string; onChan
     setLastMarketCountry(marketCountry);
     if (!value) setCountry(marketCountry);
   }
-  const [open, setOpen] = useState(false);
-  const [query, setQuery] = useState("");
-  const rootRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
 
   const activeCountry = (parsed?.country as CountryCode | undefined) ?? country;
   const national = parsed ? parsed.nationalNumber.toString() : stripDialCode(value, activeCountry);
   const dial = getCountryCallingCode(activeCountry);
-  // E.164 allows 15 digits in total, dial code included.
-  const maxNationalDigits = 15 - dial.length;
 
   const countries = useMemo(() => {
     const all = getCountries();
@@ -149,15 +155,6 @@ export function usePhoneNumberField({ value, onChange }: { value: string; onChan
     ];
   }, [locale]);
 
-  const filtered = useMemo(() => {
-    const q = query.trim().toLowerCase();
-    if (!q) return countries;
-    const digits = q.replace(/\D/g, "");
-    return countries.filter(
-      (c) => c.name.toLowerCase().includes(q) || c.code.toLowerCase().includes(q) || (digits && c.dial.startsWith(digits)),
-    );
-  }, [countries, query]);
-
   // A prefilled number with the dial code doubled (`+971971…`) is repaired once.
   useEffect(() => {
     if (!value || isValidPhoneNumber(value)) return;
@@ -171,39 +168,6 @@ export function usePhoneNumberField({ value, onChange }: { value: string; onChan
     inputRef.current?.setCustomValidity(value && !isValidPhoneNumber(value) ? t("phone.invalid") : "");
   }, [value, t]);
 
-  // Closing the list always forgets the search, so it reopens on every country.
-  function close() {
-    setOpen(false);
-    setQuery("");
-  }
-
-  // The list closes on a click outside, on focus moving out of it (Tab), or Escape.
-  useEffect(() => {
-    if (!open) return;
-    const close = () => {
-      setOpen(false);
-      setQuery("");
-    };
-    const outside = (event: Event) => !rootRef.current?.contains(event.target as Node);
-    const onPointer = (event: MouseEvent) => {
-      if (outside(event)) close();
-    };
-    const onFocus = (event: FocusEvent) => {
-      if (outside(event)) close();
-    };
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape") close();
-    };
-    document.addEventListener("mousedown", onPointer);
-    document.addEventListener("focusin", onFocus);
-    document.addEventListener("keydown", onKey);
-    return () => {
-      document.removeEventListener("mousedown", onPointer);
-      document.removeEventListener("focusin", onFocus);
-      document.removeEventListener("keydown", onKey);
-    };
-  }, [open]);
-
   return {
     country: activeCountry,
     countryLabel: countryName(activeCountry, locale),
@@ -211,29 +175,34 @@ export function usePhoneNumberField({ value, onChange }: { value: string; onChan
     example: exampleNationalNumber(activeCountry),
     dial,
     national,
-    maxNationalDigits,
-    countries: filtered,
-    query,
-    setQuery,
-    open,
-    /** Open or close the country list. */
-    toggle() {
-      if (open) close();
-      else setOpen(true);
-    },
-    rootRef,
+    /** Every country, the Gulf markets first (the picker searches them). */
+    countries,
     inputRef,
     /** Choose a country from the list (keeps the typed number). */
     pick(nextCountry: CountryCode) {
       setCountry(nextCountry);
       onChange(toE164(nextCountry, national));
-      close();
     },
-    /** The number box changed: digits only, never more than E.164 allows. */
+    /**
+     * The number box changed. Shoppers type or paste a number however they know it (and the
+     * browser's autofill gives the full international form), so all of these are read:
+     * `+971 50 123 4567`, `00971501234567`, `971501234567`, `0501234567`, `50 123 4567`.
+     * A number given with `+` or `00` chooses its own country; digits only, never more than
+     * E.164 allows (15).
+     */
     type(raw: string) {
-      const digits = raw.replace(/\D/g, "").slice(0, maxNationalDigits);
+      const international = /^\s*(\+|00)/.test(raw);
+      const digits = raw.replace(/\D/g, "");
+      if (international) {
+        const full = (raw.trim().startsWith("+") ? digits : digits.replace(/^00/, "")).slice(0, 15);
+        const next = internationalCountry(full) ?? activeCountry;
+        const nextDial = getCountryCallingCode(next);
+        setCountry(next);
+        onChange(toE164(next, full.startsWith(nextDial) ? full.slice(nextDial.length) : full));
+        return;
+      }
       setCountry(activeCountry);
-      onChange(toE164(activeCountry, digits));
+      onChange(toE164(activeCountry, digits.slice(0, 15)));
     },
   };
 }

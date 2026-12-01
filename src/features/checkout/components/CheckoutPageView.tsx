@@ -170,6 +170,7 @@ export function CheckoutPageView() {
                     onEmail={setEmail}
                     shipping={shipping}
                     bind={bindShipping}
+                    onRegion={(emirate) => setShipping((prev) => ({ ...prev, emirate }))}
                     onPhone={(phone) =>
                       setShipping((prev) => ({ ...prev, phone }))
                     }
@@ -212,6 +213,7 @@ export function CheckoutPageView() {
                     onBillingSame={setBillingSame}
                     billing={billing}
                     bind={bindBilling}
+                    onRegion={(emirate) => setBilling((prev) => ({ ...prev, emirate }))}
                     onAddress1={(value) =>
                       setBilling((prev) => ({ ...prev, address1: value }))
                     }

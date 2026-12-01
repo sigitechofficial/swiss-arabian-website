@@ -1,5 +1,6 @@
 "use client";
 
+import { useFailureToast } from "@/components/ui/Toaster";
 import { useExchangeMoney, type ExchangeGuestProof } from "../hooks/useExchangeMoney";
 import type { ExchangeMoneyView } from "../types/afterSales";
 
@@ -18,6 +19,8 @@ export function ExchangeMoneyPanel({
   guest?: ExchangeGuestProof;
 }) {
   const view = useExchangeMoney({ exchangeRequestId, money, guest });
+  // U115: a failed action is also a toast (the line on the page stays).
+  useFailureToast(view?.error, { inline: true });
   if (!view) return null;
 
   return (

@@ -93,7 +93,58 @@ describe("ConsentBanner", () => {
   });
 
   it("does not show once a choice exists", () => {
-    setConsent({ analytics: false, marketing: false });
+    setConsent({ analytics: false, marketing: false }, ["analytics", "marketing"]);
+    render(<ConsentBanner />);
+    expect(screen.queryByRole("region")).toBeNull();
+  });
+
+  it("Reject all is remembered for every category it showed", async () => {
+    const user = userEvent.setup();
+    const { unmount } = render(<ConsentBanner />);
+    await user.click(screen.getByRole("button", { name: "Reject all" }));
+    unmount();
+    render(<ConsentBanner />);
+    expect(screen.queryByRole("region")).toBeNull();
+  });
+
+  it("asks again when marketing is switched on after the shopper chose, keeping analytics", async () => {
+    // The shopper answers while only analytics runs here: "Accept all" covers analytics only.
+    insiderEnabled = false;
+    const user = userEvent.setup();
+    const first = render(<ConsentBanner />);
+    await user.click(screen.getByRole("button", { name: "Accept all" }));
+    expect(getConsent()).toEqual({ analytics: true, marketing: false });
+    first.unmount();
+
+    // Insider is then switched on for the market: they were never asked about marketing.
+    insiderEnabled = true;
+    render(<ConsentBanner />);
+    expect(screen.getByRole("region")).toBeTruthy();
+    expect(getConsent()).toEqual({ analytics: true, marketing: false });
+    await user.click(screen.getByRole("button", { name: "Manage choices" }));
+    expect((screen.getByRole("switch", { name: "Analytics" }) as HTMLInputElement).checked).toBe(true);
+    expect((screen.getByRole("switch", { name: "Marketing" }) as HTMLInputElement).checked).toBe(false);
+    await user.click(screen.getByRole("button", { name: "Accept all" }));
+    expect(getConsent()).toEqual({ analytics: true, marketing: true });
+    expect(screen.queryByRole("region")).toBeNull();
+  });
+
+  it("asks once more about refusals in an answer saved before the asked list existed", () => {
+    window.localStorage.setItem(
+      "sa_cookie_consent",
+      JSON.stringify({ analytics: true, marketing: false, version: 1, decidedAt: "2026-11-30T20:00:29.793Z" }),
+    );
+    render(<ConsentBanner />);
+    expect(screen.getByRole("region")).toBeTruthy();
+    // Nothing allowed before is taken away while the shopper decides.
+    expect(getConsent()).toEqual({ analytics: true, marketing: false });
+  });
+
+  it("does not ask again when an older answer allowed everything", () => {
+    window.localStorage.setItem(
+      "sa_cookie_consent",
+      JSON.stringify({ analytics: true, marketing: true, version: 1, decidedAt: "2026-11-30T20:00:29.793Z" }),
+    );
     render(<ConsentBanner />);
     expect(screen.queryByRole("region")).toBeNull();
   });
@@ -112,7 +163,7 @@ describe("ConsentBanner", () => {
   });
 
   it("the footer's Cookie settings reopens the choices with the saved answer", async () => {
-    setConsent({ analytics: true, marketing: false });
+    setConsent({ analytics: true, marketing: false }, ["analytics", "marketing"]);
     const user = userEvent.setup();
     render(
       <>

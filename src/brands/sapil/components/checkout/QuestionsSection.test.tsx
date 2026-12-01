@@ -45,11 +45,15 @@ describe("Sapil QuestionsSection", () => {
     await renderIn("en", <QuestionsSection questions={QUESTIONS} answers={{ nationality: "AE" }} onAnswer={vi.fn()} errors={{}} />);
 
     expect(screen.getByRole("heading", { name: "A few more details" })).toBeTruthy();
-    const select = screen.getByRole("combobox", { name: "Nationality" }) as HTMLSelectElement;
+    // The site's dropdown (U113) in Sapil's field: the field's label names it (its id), required, the answer shown.
+    const select = screen.getByRole("combobox", { name: "Nationality" });
     expect(select.id).toBe(questionFieldId("nationality"));
-    expect(select.required).toBe(true);
-    expect(select.value).toBe("AE");
-    expect(select.options[0]?.text).toBe("Choose an option");
+    expect(select).toHaveAttribute("aria-required", "true");
+    expect(select).toHaveTextContent("Emirati");
+    const native = select.parentElement?.querySelector("select") as HTMLSelectElement;
+    expect(native.required).toBe(true);
+    expect(native.value).toBe("AE");
+    expect(native.options[0]?.text).toBe("Choose an option");
     expect(document.getElementById(select.getAttribute("aria-describedby") ?? "")?.textContent).toBe(
       "As on your passport.",
     );
@@ -85,7 +89,8 @@ describe("Sapil QuestionsSection", () => {
   it("reports answers by question key", async () => {
     const onAnswer = vi.fn();
     await renderIn("en", <QuestionsSection questions={QUESTIONS} answers={{}} onAnswer={onAnswer} errors={{}} />);
-    fireEvent.change(screen.getByRole("combobox", { name: "Nationality" }), { target: { value: "IN" } });
+    fireEvent.click(screen.getByRole("combobox", { name: "Nationality" }));
+    fireEvent.click(screen.getByRole("option", { name: "Indian" }));
     fireEvent.change(screen.getByLabelText(/Birthday/), { target: { value: "1990-04-02" } });
     fireEvent.change(screen.getByRole("textbox", { name: /Nickname/ }), { target: { value: "Sam" } });
     fireEvent.click(screen.getByRole("checkbox", { name: "I agree" }));

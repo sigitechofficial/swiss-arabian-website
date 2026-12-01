@@ -66,7 +66,7 @@ export type OrderCancelError = "closed" | "notFound" | "failed" | { message: str
  */
 const CANCEL_REFUSALS: Record<
   string,
-  "closed" | "orders.cancel.disabled" | "orders.cancel.preparing" | "orders.cancel.partialDisabled" | "orders.cancel.notPaid"
+  "closed" | "orders.cancel.disabled" | "orders.cancel.preparing" | "orders.cancel.partialDisabled" | "orders.cancel.notPaid" | "orders.subBox.help"
 > = {
   ORDER_PARTIAL_CANCEL_DISABLED: "orders.cancel.partialDisabled",
   ORDER_PARTIAL_CANCEL_NOT_PAID: "orders.cancel.notPaid",
@@ -77,6 +77,8 @@ const CANCEL_REFUSALS: Record<
   CUSTOMER_CANCELLATION_WINDOW_NOT_STARTED: "closed",
   CUSTOMER_CANCELLATION_ALREADY_CANCELLED: "closed",
   CUSTOMER_CANCELLATION_NOT_ELIGIBLE: "closed",
+  // D50: a box is managed from the subscription (the order page says how).
+  CUSTOMER_CANCELLATION_SUBSCRIPTION_BOX: "orders.subBox.help",
   ORDER_CANCELLATION_DURING_WINDOW_NOT_ALLOWED: "closed",
   BUSINESS_RULE_FAILED: "closed",
 };

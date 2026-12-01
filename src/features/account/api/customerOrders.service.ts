@@ -1,3 +1,4 @@
+import type { OrderSubscriptionLink } from "@/features/orders/utils/subscriptionBox";
 import { apiGet, apiPost } from "@/lib/api/apiClient";
 import { resolveStorefrontContext } from "@/lib/storefront/context";
 import type { OrderLinePromotionSnapshot } from "@/features/orders/utils/historicalLineDiscount";
@@ -34,6 +35,8 @@ export interface OrderSummaryApi {
     trackingNumber: string | null;
     trackingUrl: string | null;
   } | null;
+  /** D51: the subscription this order is a box of (absent or null for shop orders). */
+  subscription?: OrderSubscriptionLink | null;
 }
 
 export interface PaginatedOrdersResponse {
@@ -181,6 +184,8 @@ export interface CustomerOrderDetailResponse {
     shipments: ShipmentDetail[];
   };
   cancellationWindow: CancellationWindow | null;
+  /** D51: the subscription this order is a box of (absent or null for shop orders). */
+  subscription?: OrderSubscriptionLink | null;
   /** The order's refunds, newest first. Older backends omit this. */
   refunds?: CustomerRefundApi[];
 }

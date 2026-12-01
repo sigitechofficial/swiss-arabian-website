@@ -35,6 +35,16 @@ describe("parseCatalogFacets", () => {
     expect(facets?.fragranceFamily).toEqual([]);
   });
 
+  it("keeps the price range's own currency and never invents one", () => {
+    expect(parseCatalogFacets({ price: { min: "2.5", max: "40", currencyCode: "kwd" } })?.price).toEqual({
+      min: "2.5",
+      max: "40",
+      currencyCode: "KWD",
+    });
+    // No currency on the range: null (the listing then uses the market's), not AED.
+    expect(parseCatalogFacets({ price: { min: "20", max: "300" } })?.price?.currencyCode).toBeNull();
+  });
+
   it("reads the market price-edit tier counts and drops bad rows", () => {
     const facets = parseCatalogFacets({
       price: null,

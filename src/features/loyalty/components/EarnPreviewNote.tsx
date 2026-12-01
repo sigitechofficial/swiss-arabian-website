@@ -29,7 +29,7 @@ export function EarnPreviewNote({
   const points = formatPoints(preview.estimatedPoints);
   const basis =
     showBasis && preview.eligibleAmount != null && preview.eligibleAmount > 0
-      ? formatMoney(preview.eligibleAmount, preview.currencyCode ?? "AED")
+      ? formatMoney(preview.eligibleAmount, preview.currencyCode)
       : null;
 
   if (variant === "inline") {

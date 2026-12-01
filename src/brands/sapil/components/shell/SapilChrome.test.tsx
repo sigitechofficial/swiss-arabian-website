@@ -167,10 +167,10 @@ describe("SapilChrome", () => {
     const { container } = render(<SapilChrome>page</SapilChrome>);
     const bar = container.querySelector("[data-sapil-topbar]") as HTMLElement;
     expect(within(bar).getByRole("link", { name: "New: The Scent Society" })).toBeInTheDocument();
-    expect(within(bar).getByRole("button", { name: "Ship to: Sapil UAE" })).toBeInTheDocument();
-    expect(within(bar).getByRole("button", { name: "Language: English" })).toBeInTheDocument();
+    expect(within(bar).getByRole("combobox", { name: "Ship to" })).toBeInTheDocument();
+    expect(within(bar).getByRole("combobox", { name: "Language" })).toBeInTheDocument();
     const header = container.querySelector("[data-sapil-header]") as HTMLElement;
-    expect(within(header).queryByRole("button", { name: /Ship to|Language/ })).toBeNull();
+    expect(within(header).queryByRole("combobox", { name: /Ship to|Language/ })).toBeNull();
     expect(header.querySelector("[data-sapil-market-menu]")).toBeNull();
   });
 
@@ -180,8 +180,8 @@ describe("SapilChrome", () => {
     const bar = container.querySelector("[data-sapil-topbar]") as HTMLElement;
     expect(bar).not.toBeNull();
     expect(bar.querySelector("[data-sapil-topbar-message]")?.textContent).toBe("");
-    expect(within(bar).getByRole("button", { name: "Ship to: Sapil UAE" })).toBeInTheDocument();
-    expect(within(bar).getByRole("button", { name: "Language: English" })).toBeInTheDocument();
+    expect(within(bar).getByRole("combobox", { name: "Ship to" })).toBeInTheDocument();
+    expect(within(bar).getByRole("combobox", { name: "Language" })).toBeInTheDocument();
     // Phones too: the bar never hides, and with no message it shows the dropdowns.
     expect(bar.className).not.toMatch(/max-760:hidden/);
     const tools = bar.querySelector("[data-sapil-topbar-tools]") as HTMLElement;

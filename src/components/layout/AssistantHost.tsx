@@ -4,7 +4,8 @@ import { useLocaleConfig } from "@/lib/i18n/ShopLocaleProvider";
 import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import { fetchAssistantEnabled } from "@/features/assistant/api/assistant.service";
-import { AssistantWidget } from "@/features/assistant/components/AssistantWidget";
+import { AssistantWidget, type AssistantBrowseTile } from "@/features/assistant/components/AssistantWidget";
+import { chromeNavLinks, useNavigation } from "@/features/navigation";
 import { getAccessToken } from "@/lib/auth/token";
 import { localeFromPathname } from "@/lib/i18n/localePath";
 import { useAuthStore } from "@/stores/useAuthStore";
@@ -28,6 +29,13 @@ export function AssistantHost() {
   const localeConfig = useLocaleConfig();
   const zoneCode = useUiStore((state) => state.catalogContext?.zoneCode) ?? "";
   const [enabled, setEnabled] = useState(false);
+  // The shop's own categories with their photos (the home page's "Shop by categories", from the
+  // market's menu): the welcome shows them as tiles. Nothing extra to set up in the admin.
+  const { chromeItems } = useNavigation(zoneCode || undefined);
+  const browse: AssistantBrowseTile[] = chromeNavLinks(chromeItems)
+    .filter((door): door is typeof door & { image: string } => Boolean(door.image))
+    .slice(0, 4)
+    .map((door) => ({ label: door.label, image: door.image, href: door.href }));
 
   // Whose chat this is. When the customer signs out, signs in, or another tab does either, the window is
   // started again from nothing: the earlier messages, an open request and the loaded history belong to the
@@ -65,6 +73,7 @@ export function AssistantHost() {
       key={`${customerKey}:${otherTab}`}
       zoneCode={zoneCode}
       locale={localeFromPathname(pathname, localeConfig)}
+      browse={browse.length >= 2 ? browse : undefined}
     />
   );
 }

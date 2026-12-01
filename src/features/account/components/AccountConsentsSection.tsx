@@ -14,8 +14,8 @@ export const MARKETING_CHANNEL_LABEL: Record<MarketingChannel, MessageKey> = {
 };
 
 /**
- * Swiss Arabian's communication preferences: one switch per channel we send
- * offers on. Each switch saves at once and shows what will really happen
+ * Swiss Arabian's communication preferences: one switch per channel the shopper
+ * manages (the backend's list). Each switch saves at once and shows what will really happen
  * (shared useCommunicationPreferences).
  */
 export function AccountConsentsSection() {

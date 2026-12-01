@@ -15,6 +15,7 @@ import type {
   SubscriptionQueueView,
   SubscriptionSummary,
   MySubscriptionsView,
+  PaymentMethodAgreement,
 } from "../types/subscription.types";
 
 /**
@@ -155,10 +156,12 @@ export async function changeSelectionMode(
   id: string,
   zoneCode: string,
   mode: RegisterSubscriptionBody["mode"],
+  /** Pick my own: the fragrances in month order, saved with the switch (U132). */
+  variantIds?: string[],
 ): Promise<SubscriptionDetail> {
   return apiPut<SubscriptionDetail>(
     `/storefront/subscriptions/${encodeURIComponent(id)}/selection-mode`,
-    { zoneCode, mode },
+    variantIds ? { zoneCode, mode, variantIds } : { zoneCode, mode },
   );
 }
 
@@ -302,6 +305,17 @@ export type SubscriptionPaymentMethodSetup = {
   publishableKey: string | null;
 };
 
+/**
+ * The agreement a replacement card is authorised under: the customer's own accepted agreement
+ * (ACCEPTED), else the one in force for their plan (IN_FORCE). Its version and hash go back with
+ * the setup.
+ */
+export async function getPaymentMethodAgreement(id: string, zoneCode: string): Promise<PaymentMethodAgreement> {
+  return apiGet<PaymentMethodAgreement>(
+    `/storefront/subscriptions/${encodeURIComponent(id)}/payment-method/agreement?${zoneQuery(zoneCode)}`,
+  );
+}
+
 export async function startSubscriptionPaymentMethod(
   id: string,
   body: { zoneCode: string; recurringUseAccepted: true; consentTextVersion: string; consentTextHash: string },
@@ -325,6 +339,11 @@ export type RenewalAuthenticationSession = {
   providerCode: string;
   publishableKey: string;
   clientSecret: string;
+  /**
+   * F58: set when the payment is confirmed again with the saved card (Stripe's off-session
+   * `authentication_required`); the bank's check shows during that confirmation.
+   */
+  paymentMethodId?: string | null;
 };
 
 export async function startRenewalAuthentication(

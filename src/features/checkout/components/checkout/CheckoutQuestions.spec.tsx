@@ -30,16 +30,20 @@ describe("CheckoutQuestions", () => {
     render(<CheckoutQuestions questions={QUESTIONS} answers={{ nationality: "IN" }} onAnswer={vi.fn()} />);
 
     expect(screen.getByRole("heading", { name: "A few more details" })).toBeTruthy();
-    const select = screen.getByRole("combobox", { name: /Nationality/ }) as HTMLSelectElement;
-    expect(select.required).toBe(true);
-    expect(select.value).toBe("IN");
-    expect([...select.options].map((o) => [o.value, o.text])).toEqual([
-      ["", "Choose an option"],
-      ["AE", "Emirati"],
-      ["IN", "Indian"],
-    ]);
+    // The site's dropdown (U113): named by the question, required, showing the answer.
+    const select = screen.getByRole("combobox", { name: "Nationality" });
+    expect(select).toHaveAttribute("aria-required", "true");
+    expect(select).toHaveTextContent("Indian");
     const help = document.getElementById(select.getAttribute("aria-describedby") ?? "");
     expect(help?.textContent).toBe("As on your passport.");
+    fireEvent.click(select);
+    expect(screen.getAllByRole("option").map((o) => o.textContent)).toEqual(["Emirati", "Indian"]);
+    expect(screen.getByRole("option", { name: "Indian" })).toHaveAttribute("aria-selected", "true");
+    // The form post and the browser's validation still read a native field.
+    const native = document.querySelector<HTMLSelectElement>('select[name="question-nationality"]');
+    expect(native?.required).toBe(true);
+    expect(native?.value).toBe("IN");
+    fireEvent.keyDown(screen.getByRole("listbox"), { key: "Escape" });
 
     const birthday = screen.getByLabelText(/Birthday/) as HTMLInputElement;
     expect(birthday.type).toBe("date");
@@ -61,7 +65,7 @@ describe("CheckoutQuestions", () => {
     render(<CheckoutQuestions questions={QUESTIONS} answers={{}} onAnswer={vi.fn()} />);
     expect(screen.getByLabelText(/Birthday/).closest("label")?.textContent).toContain("(optional)");
     expect(screen.getByLabelText(/Nickname/).closest("label")?.textContent).toContain("(optional)");
-    expect(screen.getByRole("combobox", { name: /Nationality/ }).closest("label")?.textContent).not.toContain(
+    expect(screen.getByRole("combobox", { name: "Nationality" }).closest("div.col-span-full")?.textContent).not.toContain(
       "(optional)",
     );
     expect(screen.getByRole("checkbox").closest("label")?.textContent).not.toContain("(optional)");
@@ -71,7 +75,8 @@ describe("CheckoutQuestions", () => {
     const onAnswer = vi.fn();
     render(<CheckoutQuestions questions={QUESTIONS} answers={{}} onAnswer={onAnswer} />);
 
-    fireEvent.change(screen.getByRole("combobox", { name: /Nationality/ }), { target: { value: "AE" } });
+    fireEvent.click(screen.getByRole("combobox", { name: "Nationality" }));
+    fireEvent.click(screen.getByRole("option", { name: "Emirati" }));
     fireEvent.change(screen.getByLabelText(/Birthday/), { target: { value: "1990-04-02" } });
     fireEvent.change(screen.getByRole("textbox", { name: /Nickname/ }), { target: { value: "Sam" } });
     fireEvent.click(screen.getByRole("checkbox", { name: /This is a gift/ }));

@@ -36,13 +36,18 @@ beforeEach(() => {
 describe("SapilMarketMenu", () => {
   it("shows two dropdowns: the market and the language", () => {
     render(<SapilMarketMenu />);
-    expect(screen.getByRole("button", { name: "Ship to: UAE" })).toHaveAttribute("aria-expanded", "false");
-    expect(screen.getByRole("button", { name: "Language: English" })).toHaveAttribute("aria-expanded", "false");
+    // The site's dropdown (U113): a combobox named by what it picks, showing the current choice.
+    const market = screen.getByRole("combobox", { name: "Ship to" });
+    expect(market).toHaveAttribute("aria-expanded", "false");
+    expect(market).toHaveTextContent("UAE");
+    const language = screen.getByRole("combobox", { name: "Language" });
+    expect(language).toHaveAttribute("aria-expanded", "false");
+    expect(language).toHaveTextContent("English");
   });
 
   it("the market dropdown lists the markets and switches", () => {
     render(<SapilMarketMenu />);
-    fireEvent.click(screen.getByRole("button", { name: "Ship to: UAE" }));
+    fireEvent.click(screen.getByRole("combobox", { name: "Ship to" }));
     const list = screen.getByRole("listbox", { name: "Ship to" });
     expect(within(list).getByRole("option", { name: "UAE" })).toHaveAttribute("aria-selected", "true");
     fireEvent.click(within(list).getByRole("option", { name: "KSA" }));
@@ -52,23 +57,23 @@ describe("SapilMarketMenu", () => {
 
   it("choosing the current market changes nothing", () => {
     render(<SapilMarketMenu />);
-    fireEvent.click(screen.getByRole("button", { name: "Ship to: UAE" }));
+    fireEvent.click(screen.getByRole("combobox", { name: "Ship to" }));
     fireEvent.click(screen.getByRole("option", { name: "UAE" }));
     expect(state.market.setMarketId).not.toHaveBeenCalled();
   });
 
   it("the language dropdown switches the language", () => {
     render(<SapilMarketMenu />);
-    fireEvent.click(screen.getByRole("button", { name: "Language: English" }));
+    fireEvent.click(screen.getByRole("combobox", { name: "Language" }));
     fireEvent.click(screen.getByRole("option", { name: "العربية" }));
     expect(state.setLanguageId).toHaveBeenCalledWith("ar");
   });
 
   it("closes on Escape and returns focus to the chip", () => {
     render(<SapilMarketMenu />);
-    const trigger = screen.getByRole("button", { name: "Ship to: UAE" });
+    const trigger = screen.getByRole("combobox", { name: "Ship to" });
     fireEvent.click(trigger);
-    fireEvent.keyDown(window, { key: "Escape" });
+    fireEvent.keyDown(screen.getByRole("listbox", { name: "Ship to" }), { key: "Escape" });
     expect(trigger).toHaveAttribute("aria-expanded", "false");
     expect(trigger).toHaveFocus();
   });
@@ -76,15 +81,15 @@ describe("SapilMarketMenu", () => {
   it("one market still shows its dropdown (as on Swiss Arabian)", () => {
     state.market.regionOptions = [ALL_REGIONS[0]];
     render(<SapilMarketMenu />);
-    fireEvent.click(screen.getByRole("button", { name: "Ship to: UAE" }));
+    fireEvent.click(screen.getByRole("combobox", { name: "Ship to" }));
     expect(within(screen.getByRole("listbox", { name: "Ship to" })).getAllByRole("option")).toHaveLength(1);
   });
 
   it("only one dropdown opens at a time when the other is clicked", () => {
     render(<SapilMarketMenu />);
-    fireEvent.click(screen.getByRole("button", { name: "Ship to: UAE" }));
-    fireEvent.mouseDown(screen.getByRole("button", { name: "Language: English" }));
-    fireEvent.click(screen.getByRole("button", { name: "Language: English" }));
+    fireEvent.click(screen.getByRole("combobox", { name: "Ship to" }));
+    fireEvent.pointerDown(screen.getByRole("combobox", { name: "Language" }));
+    fireEvent.click(screen.getByRole("combobox", { name: "Language" }));
     expect(screen.queryByRole("listbox", { name: "Ship to" })).toBeNull();
     expect(screen.getByRole("listbox", { name: "Language" })).toBeInTheDocument();
   });

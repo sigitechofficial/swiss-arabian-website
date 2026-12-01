@@ -1,5 +1,6 @@
 "use client";
 
+import { useFailureToast } from "@/components/ui/Toaster";
 import { useState, type FormEvent } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { accountBtnPrimary, accountInputClass } from "@/features/account/constants/accountForm";
@@ -43,6 +44,8 @@ export function AcceptInvitationForm() {
 
   const apiMessage = accept.error instanceof ApiClientError ? accept.error.message : undefined;
   const error = fieldError ?? (accept.isError ? acceptInvitationMessage(apiMessage) : null);
+  // U115: a failed action is also a toast (the line on the page stays).
+  useFailureToast(accept.isError ? acceptInvitationMessage(apiMessage) : null, { inline: true });
 
   return (
     <form onSubmit={onSubmit} className="mt-6 border-t border-sa-border pt-6" noValidate>

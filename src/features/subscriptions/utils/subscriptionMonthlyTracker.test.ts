@@ -138,6 +138,23 @@ describe("subscription monthly tracker", () => {
     expect(paid[0]?.delivery).toBe("PROCESSING");
   });
 
+  it("names a charged month by what it held, also a fragrance from the wider pool (U127)", () => {
+    const months = buildSubscriptionMonths({
+      mode: "QUEUE",
+      status: "ACTIVE",
+      billingEnabled: true,
+      nextBillingAt: null,
+      queue,
+      cycles: [
+        { cycleNumber: 1, status: "PAID", sku: "MOUD104403", name: "MANGO OUD" },
+        { cycleNumber: 2, status: "PAID", sku: "NO-NAME" },
+      ],
+    });
+    expect(months[0]?.fragrance).toBe("MANGO OUD");
+    // Without a name from the backend the planned name still beats the bare code.
+    expect(months[1]?.fragrance).toBe("Second");
+  });
+
   it("uses the saved cycle fragrance and only links a confirmed order", () => {
     const months = buildSubscriptionMonths({
       mode: "QUEUE",

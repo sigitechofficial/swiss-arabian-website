@@ -122,10 +122,13 @@ export function getTrackingConsent(): TrackingConsent {
 /** Sets only the analytics choice, keeping marketing as it was. Denying also clears anything not yet sent. */
 export function setTrackingConsent(value: "granted" | "denied"): void {
   if (typeof window === "undefined") return;
-  setConsent({
-    analytics: value === "granted",
-    marketing: getConsent()?.marketing === true,
-  });
+  setConsent(
+    {
+      analytics: value === "granted",
+      marketing: getConsent()?.marketing === true,
+    },
+    ["analytics"],
+  );
   if (value === "denied") queue = [];
 }
 

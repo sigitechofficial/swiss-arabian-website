@@ -1,4 +1,4 @@
-import { parseMoney } from "@/lib/format/money";
+import { firstCurrencyCode, parseMoney, readCurrencyCode } from "@/lib/format/money";
 
 /**
  * A product's `priceSummary` as the storefront API sends it on every card, product page,
@@ -24,6 +24,29 @@ export function readSellingPrice(summary: ApiPriceSummaryLike, priceValue?: unkn
 
 /** The summary's currency code ("KWD"), or null when it has none. */
 export function readPriceCurrency(summary: ApiPriceSummaryLike): string | null {
-  const code = summary?.currencyCode;
-  return typeof code === "string" && code.trim() ? code.trim().toUpperCase() : null;
+  return readCurrencyCode(summary?.currencyCode);
+}
+
+/** A selling price with its currency. `price` is null whenever `currency` is. */
+export type SellingMoney = { price: number | null; currency: string | null };
+
+/**
+ * The selling price and its currency, read once where product data enters the website.
+ *
+ * The currency is the summary's own, else the market the response (or request) was for —
+ * `marketCurrency` is the API's `context.currencyCode`, or the selected market's. The storefront
+ * API sends a currency with every price in a resolved market, so this is the whole rule:
+ * a price whose currency is not known is not shown or sold (null), never shown in a default
+ * currency (AED in Kuwait would be a wrong price).
+ */
+export function readSellingMoney(
+  summary: ApiPriceSummaryLike,
+  marketCurrency?: string | null,
+  priceValue?: unknown,
+): SellingMoney {
+  const currency = firstCurrencyCode(summary?.currencyCode, marketCurrency);
+  return {
+    price: currency ? readSellingPrice(summary, priceValue) : null,
+    currency,
+  };
 }

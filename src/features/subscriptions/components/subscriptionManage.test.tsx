@@ -364,6 +364,20 @@ describe("subscription management controls", () => {
     };
     const actions = { ...none, canPause: true, canSkip: true, canCancel: true, selfService };
 
+    it("opens the cancel step from the email's #cancel link, and only when cancelling is offered (F66)", () => {
+      Element.prototype.scrollIntoView = () => undefined;
+      window.history.replaceState(null, "", "/account/subscription/sub-1#cancel");
+      try {
+        renderSection({ actions });
+        expect(screen.getByText("Why are you cancelling? (optional)")).toBeInTheDocument();
+        cleanup();
+        renderSection({ actions: { ...actions, canCancel: false } });
+        expect(screen.queryByText("Why are you cancelling? (optional)")).not.toBeInTheDocument();
+      } finally {
+        window.history.replaceState(null, "", "/");
+      }
+    });
+
     it("pauses for the chosen number of months and says it resumes by itself", async () => {
       const onPause = vi.fn(async () => undefined);
       renderSection({ actions, onPause });
@@ -405,10 +419,11 @@ describe("subscription management controls", () => {
       const onMoveDate = vi.fn(async () => undefined);
       renderSection({ actions, onMoveDate, nextBillingAt: "2026-11-22T12:30:20.177Z" });
       fireEvent.click(screen.getByRole("button", { name: "Change Payment Date" }));
-      const select = screen.getByRole("combobox", { name: "New payment date" });
-      // -2, -1, +1, +2, +3 and the placeholder (no "same day" choice).
-      expect(screen.getAllByRole("option")).toHaveLength(6);
-      fireEvent.change(select, { target: { value: "3" } });
+      fireEvent.click(screen.getByRole("combobox", { name: "New payment date" }));
+      // -2, -1, +1, +2, +3 (no "same day" choice).
+      const days = screen.getAllByRole("option");
+      expect(days).toHaveLength(5);
+      fireEvent.click(days[4]!);
       fireEvent.click(screen.getByRole("button", { name: "Confirm new date" }));
       await waitFor(() => expect(onMoveDate).toHaveBeenCalledWith(3));
     });

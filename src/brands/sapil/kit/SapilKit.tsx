@@ -242,10 +242,7 @@ export function SapilKit({ only }: { only?: string }) {
           <Fieldset legend="Delivery address" className="mt-[20px] max-w-[779px]">
             <FieldGrid>
               <Field wide label="Full name" placeholder="First and last name" error="Enter the name for the delivery." />
-              <SelectField label="Emirate" defaultValue="">
-                <option value="">Choose an emirate</option>
-                <option>Dubai</option>
-              </SelectField>
+              <KitSelect />
               <Field label="Apartment or villa" optional="(optional)" placeholder="e.g. Apt 1204" />
             </FieldGrid>
           </Fieldset>
@@ -367,4 +364,18 @@ export function SapilKit({ only }: { only?: string }) {
 
 function cx2(only: string | undefined, cls: string) {
   return only ? cls : `${cls} max-w-[731px]`;
+}
+
+/** The kit's sample dropdown (demo page only). */
+function KitSelect() {
+  const [emirate, setEmirate] = useState("");
+  return (
+    <SelectField
+      label="Emirate"
+      placeholder="Choose an emirate"
+      value={emirate}
+      onChange={setEmirate}
+      options={[{ value: "Dubai", label: "Dubai" }]}
+    />
+  );
 }

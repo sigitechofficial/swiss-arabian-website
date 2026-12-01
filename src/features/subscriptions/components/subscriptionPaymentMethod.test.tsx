@@ -37,7 +37,14 @@ const current = {
   status: "ACTIVE",
 };
 
-const consent = { version: "s6b4-e765649c", text: "Published recurring card agreement.", textHash: "h".repeat(64) };
+const agreement = {
+  source: "ACCEPTED" as const,
+  version: "s6b4-e765649c",
+  text: "Subscription agreement. 3. Card authorisation. If you replace your card, this applies to the new card.",
+  textLanguage: "en",
+  textHash: "h".repeat(64),
+  acceptedAt: "2026-11-01T00:00:00.000Z",
+};
 
 function renderCard(overrides: Partial<ComponentProps<typeof SubscriptionPaymentMethodSection>> = {}) {
   const onSaved = vi.fn(async () => undefined);
@@ -47,7 +54,7 @@ function renderCard(overrides: Partial<ComponentProps<typeof SubscriptionPayment
       zoneCode="UAE"
       paymentMethod={current}
       canReplace
-      consent={consent}
+      agreement={agreement}
       returnPath="/account/subscription/sub-a"
       onSaved={onSaved}
       {...overrides}
@@ -58,7 +65,8 @@ function renderCard(overrides: Partial<ComponentProps<typeof SubscriptionPayment
 
 async function openReplacement() {
   fireEvent.click(screen.getByRole("button", { name: "Change Payment Method" }));
-  fireEvent.click(screen.getByRole("checkbox"));
+  // One line: charge the new card under the customer's own agreement.
+  fireEvent.click(screen.getByRole("checkbox", { name: /^Charge this subscription to the new card, as set out in my subscription agreement/ }));
   fireEvent.click(screen.getByRole("button", { name: "Continue to card" }));
   expect(await screen.findByText("Card element")).toBeInTheDocument();
 }
@@ -69,6 +77,17 @@ describe("subscription payment method replacement", () => {
     confirmSetup.mockReset();
     apiPost.mockResolvedValue({ instrumentId: "inst-new", clientSecret: "seti_new_secret_abc", publishableKey: "pk_test_uae", providerCode: "stripe" });
     confirmSetup.mockResolvedValue({ setupIntent: { status: "succeeded" } });
+  });
+
+  it("opens the card change from the email's #payment-method link (F66)", () => {
+    Element.prototype.scrollIntoView = () => undefined;
+    window.history.replaceState(null, "", "/account/subscription/sub-a#payment-method");
+    try {
+      renderCard();
+      expect(screen.getByRole("checkbox", { name: /^Charge this subscription to the new card/ })).toBeInTheDocument();
+    } finally {
+      window.history.replaceState(null, "", "/");
+    }
   });
 
   it("shows the masked card and hides replacement when the backend does not allow it", () => {
@@ -136,10 +155,20 @@ describe("subscription payment method replacement", () => {
     const { onSaved } = renderCard();
     await openReplacement();
     fireEvent.click(screen.getByRole("button", { name: "Save replacement card" }));
-    expect(await screen.findByRole("alert")).toHaveTextContent(/bank needs to confirm/i);
+    expect(await screen.findByRole("alert")).toHaveTextContent(/bank couldn't confirm this card, so it wasn't saved/i);
     expect(apiPost).toHaveBeenCalledTimes(1);
     expect(onSaved).not.toHaveBeenCalled();
     expect(screen.getByText(/•••• 4242/)).toBeInTheDocument();
+  });
+
+  it("a declined card adds no second line under Stripe's own field message (U95/U110)", async () => {
+    confirmSetup.mockResolvedValue({ error: { type: "card_error", code: "card_declined", decline_code: "generic_decline", message: "Your card was declined." } });
+    const { onSaved } = renderCard();
+    await openReplacement();
+    fireEvent.click(screen.getByRole("button", { name: "Save replacement card" }));
+    await waitFor(() => expect(confirmSetup).toHaveBeenCalled());
+    expect(screen.queryByRole("alert")).toBeNull();
+    expect(onSaved).not.toHaveBeenCalled();
   });
 
   it("updates only the subscription whose card form was submitted", async () => {
@@ -152,7 +181,7 @@ describe("subscription payment method replacement", () => {
           zoneCode="UAE"
           paymentMethod={current}
           canReplace
-          consent={consent}
+          agreement={agreement}
           returnPath="/account/subscription/sub-a"
           onSaved={savedA}
         />
@@ -161,7 +190,7 @@ describe("subscription payment method replacement", () => {
           zoneCode="UAE"
           paymentMethod={{ ...current, last4: "1111" }}
           canReplace
-          consent={consent}
+          agreement={agreement}
           returnPath="/account/subscription/sub-b"
           onSaved={savedB}
         />

@@ -12,6 +12,8 @@ vi.mock("@/stores/useUiStore", () => ({
   useUiStore: (select: (s: unknown) => unknown) => select({ catalogContext: { zoneCode: "UAE" } }),
 }));
 vi.mock("@/features/assistant/api/assistant.service", () => ({ fetchAssistantEnabled: async () => true }));
+// The shop's menu (for the welcome's category tiles) is loaded by the site's data layer, not here.
+vi.mock("@/features/navigation", () => ({ useNavigation: () => ({ chromeItems: [] }), chromeNavLinks: () => [] }));
 
 let token: string | null = "t1";
 vi.mock("@/lib/auth/token", () => ({ getAccessToken: () => token }));

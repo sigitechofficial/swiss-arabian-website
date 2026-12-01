@@ -87,9 +87,13 @@ export function useCatalogPlp(
   const retry = useCallback(() => {
     void refetch();
   }, [refetch]);
+  const showingPrevious = query.isPlaceholderData;
   const fetchNextPage = useCallback(() => {
+    // While the previous filter's results stand in, "more" would page the new filter with the
+    // old paging (a page-2 request for a 3-product family): wait for the new first page.
+    if (showingPrevious) return;
     void fetchNextQueryPage();
-  }, [fetchNextQueryPage]);
+  }, [fetchNextQueryPage, showingPrevious]);
 
   return {
     products,
@@ -100,11 +104,13 @@ export function useCatalogPlp(
     // browser), so the HTML search engines read has the product grid.
     loading: !query.data && (!market || (query.isPending && !query.isError)),
     isFetching: query.isFetching,
+    // The previous results are on screen while the new filter's first page loads.
+    updating: showingPrevious && query.isFetching,
     // The store couldn't be reached (e.g. the API is restarting) and there is
     // nothing to show: an error with a retry, never "this collection is empty".
     loadFailed: query.isError && !query.data,
     retry,
-    hasNextPage: Boolean(query.hasNextPage),
+    hasNextPage: !showingPrevious && Boolean(query.hasNextPage),
     isFetchingNextPage: query.isFetchingNextPage,
     fetchNextPage,
   };

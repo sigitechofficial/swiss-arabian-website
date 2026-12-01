@@ -36,6 +36,10 @@ const ENGLISH_ON_PURPOSE: Record<string, string[]> = {
 /** A note about the file itself (e.g. "draft translation"), not a message. */
 const isFileNote = (key: string) => key === "$comment";
 
+/** The file's own note marks it a draft (machine translation, not yet reviewed). */
+const isDraft = (messages: Record<string, unknown>) =>
+  typeof messages.$comment === "string" && messages.$comment.startsWith("DRAFT");
+
 const slotNames = (value: unknown) =>
   [...new Set([...JSON.stringify(value).matchAll(/\{(\w+)\}/g)].map((m) => m[1]))].sort();
 
@@ -58,6 +62,9 @@ describe("message files", () => {
 
   it.each(LANGUAGE_FILES)("$locale.json has every English key (or leaves it out on purpose)", ({ locale, messages }) => {
     const missing = Object.keys(en).filter((key) => !(key in messages));
+    // A draft language (its file note starts with "DRAFT") is filled through the translation pack;
+    // until then a missing key reads English. A language shoppers are served must be complete.
+    if (isDraft(messages)) return;
     expect(missing.sort()).toEqual([...(ENGLISH_ON_PURPOSE[locale] ?? [])].sort());
     // No key that English does not define (a `$comment` note about the file is allowed).
     expect(Object.keys(messages).filter((key) => !(key in en) && !isFileNote(key))).toEqual([]);

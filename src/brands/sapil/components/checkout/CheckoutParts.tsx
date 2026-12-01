@@ -219,17 +219,15 @@ export function AddressFieldset({
           label={regionLabel}
           autoComplete="address-level1"
           value={value.emirate}
-          onChange={(event) => onChange("emirate", event.target.value)}
+          onChange={(next) => onChange("emirate", next)}
           error={errors.emirate}
           required
-        >
-          <option value="">{regionPlaceholder}</option>
-          {regions.map((region) => (
-            <option key={region} value={region}>
-              {countryCode ? regionName(countryCode, region, shopT) : region}
-            </option>
-          ))}
-        </SelectField>
+          placeholder={regionPlaceholder}
+          options={regions.map((region) => ({
+            value: region,
+            label: countryCode ? regionName(countryCode, region, shopT) : region,
+          }))}
+        />
         <Field
           id={`${idPrefix}-area`}
           autoComplete="address-level2"

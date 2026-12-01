@@ -1,5 +1,6 @@
 "use client";
 
+import { useFailureToast } from "@/components/ui/Toaster";
 import { useMemo } from "react";
 import {
   CheckoutElementsProvider,
@@ -72,6 +73,8 @@ function Status({ children }: { children: string }) {
 function SapilStripeInlineCard({ orderId, contact, payLabel }: { orderId: string; contact: Contact; payLabel: string }) {
   const t = useSapilCopy();
   const pay = useStripeCardPayment({ orderId, ...contact, onNeedOrder: submitCheckoutForm });
+  // U115: a failed action is also a toast (the line on the page stays).
+  useFailureToast(pay.error ? sapilStripeErrorText(t, pay.error, { inline: true }) : null, { inline: true });
 
   if (pay.phase === "polling") {
     return (
@@ -133,6 +136,8 @@ function SapilStripeInlineWallet({
 }) {
   const t = useSapilCopy();
   const { error, pay } = useStripeWalletPayment({ orderId, ...contact, onNeedOrder: submitCheckoutForm });
+  // U115: a failed action is also a toast (the line on the page stays).
+  useFailureToast(error ? sapilStripeErrorText(t, error, { inline: true }) : null, { inline: true });
   const apple = wallet === "apple_pay";
   return (
     <div className="flex flex-col gap-[12px]">
@@ -166,6 +171,8 @@ function SapilStripeInlineWallet({
 function SapilPaymobInline({ session }: { session: InlinePaymentSession }) {
   const t = useSapilCopy();
   const threeDs = usePaymobThreeDsModal(session.orderId, { Modal: SapilThreeDsModal });
+  // U115: a failed action is also a toast (the line on the page stays).
+  useFailureToast(threeDs.challengeErrorCode ? sapilThreeDsErrorText(t, threeDs.challengeErrorCode) : null, { inline: true });
   const { failed } = useInlinePaymobCard({
     orderId: session.orderId,
     clientSecret: session.clientSecret,

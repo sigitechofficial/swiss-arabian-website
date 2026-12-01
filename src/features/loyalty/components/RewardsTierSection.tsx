@@ -200,7 +200,7 @@ function TierProgress({
   currency,
 }: {
   tier: LoyaltyTierView;
-  currency: string;
+  currency: string | null;
 }) {
   const t = useShopCopy();
   if (!tier.next) {

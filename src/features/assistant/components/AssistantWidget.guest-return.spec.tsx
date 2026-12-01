@@ -31,7 +31,24 @@ const notFound: AssistantFlowView = {
   refusal: { code: "GUEST_ORDER_NOT_FOUND" },
 };
 
-function setup(start: AssistantReturnFlowApi["start"], send: () => Promise<AssistantChatResponse> = vi.fn()) {
+/** A guest asks to return an order: the reply offers the button that opens the order check. */
+const askedToReturn: AssistantChatResponse = {
+  conversationId: null,
+  lang: "en",
+  reply: {
+    intent: "RETURN_ELIGIBILITY",
+    text: "Sure. Check your order first.",
+    cards: [],
+    quickReplies: [],
+    handoff: false,
+    actions: [{ type: "GUEST_RETURN", label: "Start a return or exchange" }],
+  },
+} as AssistantChatResponse;
+
+function setup(
+  start: AssistantReturnFlowApi["start"],
+  send: () => Promise<AssistantChatResponse> = vi.fn(async () => askedToReturn),
+) {
   const flow: AssistantReturnFlowApi = {
     start,
     active: vi.fn(async () => null),
@@ -57,7 +74,10 @@ function setup(start: AssistantReturnFlowApi["start"], send: () => Promise<Assis
 
 async function openForm(user: ReturnType<typeof userEvent.setup>) {
   await user.click(screen.getByRole("button", { name: /chat with our shopping assistant/i }));
-  await user.click(await screen.findByRole("button", { name: "Return or exchange an order" }));
+  // There is no standing link: the guest asks, and the reply's button opens the order check.
+  await user.type(await screen.findByLabelText("Your message"), "I want to return my order");
+  await user.click(screen.getByRole("button", { name: "Send" }));
+  await user.click(await screen.findByRole("button", { name: "Start a return or exchange" }));
 }
 
 describe("a guest's return in the chat", () => {

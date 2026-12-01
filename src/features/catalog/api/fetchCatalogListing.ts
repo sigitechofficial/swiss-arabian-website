@@ -9,11 +9,6 @@ import {
 import type { StorefrontContextInput } from "@/lib/storefront/context";
 import type { CatalogListingFilters } from "../types/catalogFacets";
 
-const LEGACY_LISTING_LIMIT = 100;
-
-/** Session cache: unknown facet params 400 on today's API. */
-let listingHasFacets: boolean | null = null;
-
 export type CatalogListingSource =
   | { kind: "products" }
   | { kind: "collection"; slug: string; fallbackToProducts?: boolean }
@@ -34,20 +29,15 @@ function requestListing(
   return fetchCategoryProducts(source.slug, zoneCode, options, market);
 }
 
-function hasServerFacetParams(filters: CatalogListingFilters): boolean {
-  return Boolean(
-    filters.minPrice ||
-      filters.maxPrice ||
-      filters.concentration ||
-      filters.houseCollection ||
-      filters.featuredNote ||
-      filters.fragranceFamily,
-  );
-}
-
 /**
- * Prefer server facets + `limit=24`. Until `data.facets` exists, pull the
- * legacy cap page and do not send the new facet query params (they 400).
+ * One page of a listing with the shopper's filters, sort and page, exactly as asked.
+ *
+ * F53: this used to probe the API for facets and remember the answer in a module-level flag. One
+ * failed request (the backend restarting, a network blip) set the flag to "no facets" for the whole
+ * website server process, and from then on every listing dropped every filter and sort for every
+ * shopper ("Rose (1)" selected, 26 products shown) until the website restarted. The API has served
+ * facets for a long time, so there is nothing to probe: a failed request is reported as a failure
+ * (the listing shows its error with Retry), never answered with an unfiltered list.
  */
 export async function fetchCatalogListing(
   source: CatalogListingSource,
@@ -55,82 +45,16 @@ export async function fetchCatalogListing(
   filters: CatalogListingFilters,
   market?: StorefrontContextInput | null,
 ): Promise<ProductListResult> {
-  const page = Math.max(1, filters.page ?? 1);
-  const sort = filters.sort;
-
-  if (listingHasFacets === false) {
-    return requestListing(
-      source,
-      zoneCode,
-      {
-        page: 1,
-        limit: LEGACY_LISTING_LIMIT,
-      },
-      market,
-    );
-  }
-
-  if (listingHasFacets === true) {
-    return requestListing(
-      source,
-      zoneCode,
-      {
-        ...filters,
-        page,
-        limit: CATALOG_PAGE_SIZE,
-      },
-      market,
-    );
-  }
-
-  const pageQuery: CatalogListingFilters = {
-    page,
-    limit: CATALOG_PAGE_SIZE,
-    ...(sort ? { sort } : {}),
-  };
-
-  try {
-    const probed = await requestListing(source, zoneCode, pageQuery, market);
-    listingHasFacets = Boolean(probed.facets);
-
-    if (!probed.facets) {
-      return requestListing(
-        source,
-        zoneCode,
-        {
-          page: 1,
-          limit: LEGACY_LISTING_LIMIT,
-        },
-        market,
-      );
-    }
-
-    if (hasServerFacetParams(filters)) {
-      return requestListing(
-        source,
-        zoneCode,
-        {
-          ...filters,
-          page,
-          limit: CATALOG_PAGE_SIZE,
-        },
-        market,
-      );
-    }
-
-    return probed;
-  } catch {
-    listingHasFacets = false;
-    return requestListing(
-      source,
-      zoneCode,
-      {
-        page: 1,
-        limit: LEGACY_LISTING_LIMIT,
-      },
-      market,
-    );
-  }
+  return requestListing(
+    source,
+    zoneCode,
+    {
+      ...filters,
+      page: Math.max(1, filters.page ?? 1),
+      limit: CATALOG_PAGE_SIZE,
+    },
+    market,
+  );
 }
 
 export function catalogListingQueryKey(

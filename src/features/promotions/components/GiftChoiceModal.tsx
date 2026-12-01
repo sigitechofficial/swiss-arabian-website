@@ -1,5 +1,6 @@
 "use client";
 
+import { useFailureToast } from "@/components/ui/Toaster";
 import { useEffect, useId } from "react";
 import { createPortal } from "react-dom";
 import { useGiftChoiceDialog } from "../hooks/useGiftChoiceDialog";
@@ -33,6 +34,8 @@ export function GiftChoiceModal({ award, celebrate, onClose }: GiftChoiceModalPr
   const titleId = useId();
   const dialog = useGiftChoiceDialog(award, onClose);
   const error = dialog.error ? giftErrorMessage(dialog.error.code, dialog.error.message, t) : null;
+  // U115: a failed action is also a toast (the line on the page stays).
+  useFailureToast(error, { inline: true });
   // Portal target (document.body) exists only after hydration.
   const mounted = useHydrated();
 

@@ -30,6 +30,8 @@ describe("Insider page-view queues", () => {
   beforeEach(() => {
     // The root layout marks Insider on when the address's market has its tag (ADR-005 phase E).
     window.__SA_INSIDER_ON__ = true;
+    // An English page of the UAE market, as the root layout writes it.
+    window.__SA_INSIDER_CONTEXT__ = { language: "en_AE", currency: "AED" };
     window.InsiderQueue = [];
     window.Insider = { initialized: true };
     resetInsiderRouteFlushForTests();
@@ -262,13 +264,39 @@ describe("Insider page-view queues", () => {
     expect(types.filter((type) => type === "init")).toHaveLength(1);
     expect(
       (window.InsiderQueue ?? []).find((row) => row.type === "language")?.value,
-    ).toBe("en_US");
+    ).toBe("en_AE");
     const user = (window.InsiderQueue ?? []).find((row) => row.type === "user");
-    expect((user?.value as { language?: string }).language).toBe("en_US");
+    expect((user?.value as { language?: string }).language).toBe("en_AE");
     expect((user?.value as { custom?: unknown }).custom).toBeUndefined();
     expect(
       (window.InsiderQueue ?? []).find((row) => row.type === "currency")?.value,
     ).toBe("AED");
+  });
+
+  it("tells Insider the page's language and the market's currency (Arabic page in Kuwait)", () => {
+    window.__SA_INSIDER_CONTEXT__ = { language: "ar_KW", currency: "KWD" };
+    // Identified earlier on an English page: the stored language must not win.
+    localStorage.setItem(
+      "sa_insider_user",
+      JSON.stringify({ uuid: "cust-1", email: "a@b.com", language: "en_AE", gdpr_optin: true }),
+    );
+    pushInsiderUserContext({ skipCart: true, cart: { total: 0, items: [] } });
+    insiderHomePage();
+    const rows = window.InsiderQueue ?? [];
+    expect(rows.find((row) => row.type === "language")?.value).toBe("ar_KW");
+    expect(rows.find((row) => row.type === "currency")?.value).toBe("KWD");
+    const user = rows.find((row) => row.type === "user");
+    expect((user?.value as { language?: string }).language).toBe("ar_KW");
+    expect((user?.value as { email?: string }).email).toBe("a@b.com");
+  });
+
+  it("leaves language and currency out rather than guessing when the page has no market", () => {
+    window.__SA_INSIDER_CONTEXT__ = undefined;
+    pushInsiderUserContext({ skipCart: true, cart: { total: 0, items: [] } });
+    insiderHomePage();
+    const rows = window.InsiderQueue ?? [];
+    expect(rows.map((row) => row.type)).toEqual(["user", "home", "init"]);
+    expect((rows[0]?.value as { language?: string }).language).toBeUndefined();
   });
 
   it("pushes cart once on the cart page, before a single init", () => {
@@ -412,17 +440,18 @@ describe("cart shipping", () => {
     setConsent({ analytics: false, marketing: true });
   });
 
-  it("adds AED 25 when the server quote is free, and keeps a real fee", () => {
-    expect(quotedCartShipping(390, 0)).toBe(25);
+  it("sends the server's delivery fee and never assumes one", () => {
+    expect(quotedCartShipping(0)).toBe(0);
+    expect(quotedCartShipping(null)).toBe(0);
     expect(
       quotedCartTotal({
         merchandise: 390,
         quotedTotal: 390,
         quotedShipping: 0,
-        shipping: quotedCartShipping(390, 0),
+        shipping: quotedCartShipping(0),
       }),
-    ).toBe(415);
-    expect(quotedCartShipping(390, 40)).toBe(40);
+    ).toBe(390);
+    expect(quotedCartShipping(40)).toBe(40);
     expect(
       quotedCartTotal({
         merchandise: 390,
@@ -431,7 +460,6 @@ describe("cart shipping", () => {
         shipping: 40,
       }),
     ).toBe(430);
-    expect(quotedCartShipping(0, 0)).toBe(0);
   });
 
   it("updates the queued cart after shipping is added", () => {

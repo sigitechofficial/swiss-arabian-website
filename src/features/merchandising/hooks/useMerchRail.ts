@@ -3,6 +3,7 @@
 import { useMemo } from "react";
 import { keepPreviousData } from "@tanstack/react-query";
 import { useApiQuery } from "@/lib/api/queryHooks";
+import { firstCurrencyCode } from "@/lib/format/money";
 import { toCatalogProduct } from "@/features/catalog/utils/toCatalogProduct";
 import type { CatalogProduct } from "@/features/catalog/constants/catalogProducts";
 import { useCartStore } from "@/stores/useCartStore";
@@ -46,7 +47,7 @@ export function useMerchRail(
     }
 
     const fallbackCurrency =
-      query.data?.context.currencyCode?.trim() || currencyCode || "AED";
+      firstCurrencyCode(query.data?.context.currencyCode, currencyCode);
 
     return (query.data?.products ?? [])
       .filter((card) => isRailCardShown(card, excludeIds, excludeSkus))

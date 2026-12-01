@@ -17,6 +17,7 @@ import {
   fetchCatalogSearch,
 } from "@/features/catalog/api/catalog.service";
 import { formatMoney } from "@/lib/format/money";
+import { hasProductPrice } from "@/features/catalog/utils/productPrice";
 import { DEFAULT_ZONE_CODE } from "@/lib/storefront/context";
 import { useMarket } from "@/providers/MarketProvider";
 import { SEARCH_MIN_QUERY_LENGTH } from "../constants";
@@ -166,9 +167,9 @@ function HeaderSearchField() {
                       <span className="block truncate text-[12px] font-semibold uppercase tracking-[0.04em] text-sa-primary">
                         {product.title}
                       </span>
-                      {product.price != null ? (
+                      {hasProductPrice(product) ? (
                         <span className="mt-0.5 block text-[12px] text-sa-muted">
-                          {formatMoney(product.price, product.currency || "AED")}
+                          {formatMoney(product.price, product.currency)}
                         </span>
                       ) : null}
                     </span>

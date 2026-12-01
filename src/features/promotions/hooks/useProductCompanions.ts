@@ -12,7 +12,7 @@ import { useUiStore } from "@/stores/useUiStore";
 import { fetchProductCompanions, previewProductCompanions } from "../api/promotions.service";
 import type { CompanionProduct } from "../types/companions";
 import { trackPromotion } from "../utils/promotionAnalytics";
-import { roundMoney } from "@/lib/format/money";
+import { readCurrencyCode, roundMoney } from "@/lib/format/money";
 
 export function companionAmount(value: string | null | undefined): number | null {
   if (!value) return null;
@@ -25,14 +25,17 @@ export function companionRef(product: CompanionProduct) {
   return { id: product.productId, sku: product.sku, slug: product.slug };
 }
 
-/** A companion as a shared catalog product (for a brand's product card). */
-export function companionCard(product: CompanionProduct, currency: string): CatalogProduct | null {
+/**
+ * A companion as a shared catalog product (for a brand's product card). Its amount is in the
+ * market's currency (`currency`); without a known one the card shows no price.
+ */
+export function companionCard(product: CompanionProduct, currency: string | null): CatalogProduct | null {
   if (!product.slug) return null;
   return toCatalogProduct({
     id: product.productId,
     slug: product.slug,
     title: product.title,
-    price: companionAmount(product.amount) ?? companionAmount(product.price),
+    price: currency ? (companionAmount(product.amount) ?? companionAmount(product.price)) : null,
     currency,
     imageUrl: product.image,
     imageUrls: product.image ? [product.image] : [],
@@ -81,7 +84,8 @@ export function useProductCompanions({
   const cartId = useCartStore((state) => state.cartId);
   const setCartFromApi = useCartStore((state) => state.setCartFromApi);
   const setCartOpen = useUiStore((state) => state.setCartOpen);
-  const currency = useUiStore((state) => state.catalogContext?.currencyCode) || "AED";
+  // Companion amounts are in the selected market's currency (the API sends no code per product).
+  const currency = readCurrencyCode(useUiStore((state) => state.catalogContext?.currencyCode));
   const [selected, setSelected] = useState<string[]>([]);
   const [seededFor, setSeededFor] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);

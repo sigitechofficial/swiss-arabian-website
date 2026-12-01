@@ -51,6 +51,26 @@ export function normalizeCurrency(currency: string | null | undefined): string {
   return (currency ?? "").trim().toUpperCase();
 }
 
+/**
+ * A currency code as data sends it, read strictly: "kwd " → "KWD"; null when it is missing or is
+ * not a three-letter ISO 4217 code. There is no default currency: a market's prices are in its own
+ * currency, so an unknown one stays unknown (null) and is never replaced with another market's.
+ */
+export function readCurrencyCode(value: unknown): string | null {
+  if (typeof value !== "string") return null;
+  const code = normalizeCurrency(value);
+  return /^[A-Z]{3}$/.test(code) ? code : null;
+}
+
+/** The first readable currency code among `values`, in order of trust; null when none is. */
+export function firstCurrencyCode(...values: unknown[]): string | null {
+  for (const value of values) {
+    const code = readCurrencyCode(value);
+    if (code) return code;
+  }
+  return null;
+}
+
 function reportInvalidCurrency(code: string): void {
   if (reportedCodes.has(code)) return;
   reportedCodes.add(code);

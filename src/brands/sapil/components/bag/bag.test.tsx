@@ -7,7 +7,8 @@ import { SapilBagDrawerView } from "./SapilBagDrawerView";
 
 vi.mock("next/navigation", () => ({ usePathname: () => "/" }));
 
-const money = (amount: number | null | undefined, currency: string) => formatSapilPrice(amount ?? 0, currency, "en");
+const money = (amount: number | null | undefined, currency: string | null | undefined) =>
+  formatSapilPrice(amount ?? 0, currency, "en");
 
 describe("free delivery", () => {
   it("measures the bag against the market threshold", () => {

@@ -2,7 +2,8 @@
 
 import { useId } from "react";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
-import { cbox, cboxGrid, cboxHead, fldCheck, fldFull, fldHint, fldSelect } from "@/styles/checkoutChrome";
+import { Select } from "@/components/ui/select/Select";
+import { cbox, cboxGrid, cboxHead, fldCheck, fldFull, fldHint, fldSelectLabel, fldSelectTrigger } from "@/styles/checkoutChrome";
 import type { CheckoutAnswers, CheckoutQuestion } from "../../types/checkout";
 import { TEXT_ANSWER_MAX } from "../../utils/checkoutQuestions";
 
@@ -91,27 +92,26 @@ function QuestionField({
 
   if (question.type === "SELECT") {
     return (
-      <label className={fldFull}>
-        {label}
-        <div className={fldSelect}>
-          <select
-            name={name}
-            required={question.required}
-            aria-describedby={describedBy}
-            value={value}
-            onChange={(event) => onChange(event.target.value)}
-          >
-            <option value="">{t("checkout.questions.choose")}</option>
-            {(question.options ?? []).map((option) => (
-              <option key={option.value} value={option.value}>
-                {option.label}
-              </option>
-            ))}
-          </select>
-          <b aria-hidden="true">▾</b>
-        </div>
+      <div className="col-span-full flex flex-col gap-1.5">
+        {/* The visible label keeps the "Optional" note; the dropdown is named by the question. */}
+        <span className={fldSelectLabel} aria-hidden="true">
+          {question.label}
+          {question.required ? null : <> <span className={fldHint}>{t("checkout.form.optional")}</span></>}
+        </span>
+        <Select
+          label={question.label}
+          labelHidden
+          name={name}
+          required={question.required}
+          describedBy={describedBy}
+          placeholder={t("checkout.questions.choose")}
+          value={value}
+          options={question.options ?? []}
+          onChange={onChange}
+          triggerClassName={fldSelectTrigger}
+        />
         {help}
-      </label>
+      </div>
     );
   }
 

@@ -106,7 +106,7 @@ describe("renewal bank authentication", () => {
       },
       loadStripe: async (key) => {
         order.push(`stripe:${key}`);
-        return { handleNextAction };
+        return { handleNextAction, confirmPayment: vi.fn() as never };
       },
       complete: async () => {
         order.push("complete");
@@ -118,11 +118,32 @@ describe("renewal bank authentication", () => {
     expect(result).toEqual({ kind: "completed", detail, bankMessage: null });
   });
 
+  it("F58: a payment the bank wanted to check off-session is confirmed again with the saved card", async () => {
+    const handleNextAction = vi.fn();
+    const confirmPayment = vi.fn(async () => ({}) as never);
+    const result = await authenticateRenewalPayment({
+      start: async () => ({ ...session, paymentMethodId: "pm_3184" }),
+      loadStripe: async () => ({ handleNextAction: handleNextAction as never, confirmPayment }),
+      complete: async () => detail,
+      returnUrl: "http://sa.localhost:3004/account/subscription/sub-1",
+    });
+    expect(confirmPayment).toHaveBeenCalledWith({
+      clientSecret: "pi_secret",
+      confirmParams: { payment_method: "pm_3184", return_url: "http://sa.localhost:3004/account/subscription/sub-1" },
+      redirect: "if_required",
+    });
+    expect(handleNextAction).not.toHaveBeenCalled();
+    expect(result).toEqual({ kind: "completed", detail, bankMessage: null });
+  });
+
   it("completes even when the bank refuses or Stripe throws, and passes the bank's words on", async () => {
     const complete = vi.fn(async () => detail);
     const refused = await authenticateRenewalPayment({
       start: async () => session,
-      loadStripe: async () => ({ handleNextAction: async () => ({ error: { message: " Declined by bank. " } }) as never }),
+      loadStripe: async () => ({
+        handleNextAction: async () => ({ error: { message: " Declined by bank. " } }) as never,
+        confirmPayment: vi.fn() as never,
+      }),
       complete,
     });
     expect(refused).toEqual({ kind: "completed", detail, bankMessage: "Declined by bank." });
@@ -132,6 +153,7 @@ describe("renewal bank authentication", () => {
         handleNextAction: async () => {
           throw new Error("PaymentIntent is not in requires_action");
         },
+        confirmPayment: vi.fn() as never,
       }),
       complete,
     });

@@ -199,17 +199,12 @@ function RegionSelect({
       label={regionLabel}
       autoComplete={autoComplete}
       value={value}
-      onChange={(event) => onChange(event.target.value)}
+      onChange={onChange}
       error={error}
       required
-    >
-      <option value="">{regionPlaceholder}</option>
-      {regions.map((region) => (
-        <option key={region} value={region}>
-          {regionName(countryCode, region, shopT)}
-        </option>
-      ))}
-    </SelectField>
+      placeholder={regionPlaceholder}
+      options={regions.map((region) => ({ value: region, label: regionName(countryCode, region, shopT) }))}
+    />
   );
 }
 
@@ -415,17 +410,12 @@ export function QuestionsSection({
                 optional={optional}
                 help={help}
                 value={value}
-                onChange={(event) => onAnswer(question.key, event.target.value)}
+                onChange={(next) => onAnswer(question.key, next)}
                 error={error}
                 required={question.required}
-              >
-                <option value="">{t("checkout.questionChoose")}</option>
-                {(question.options ?? []).map((option) => (
-                  <option key={option.value} value={option.value}>
-                    {option.label}
-                  </option>
-                ))}
-              </SelectField>
+                placeholder={t("checkout.questionChoose")}
+                options={question.options ?? []}
+              />
             );
           }
           return (
@@ -462,7 +452,12 @@ export function etaText(method: DeliveryMethodOption, t: SapilTranslator): strin
 }
 
 /** A missing fee means "not priced yet" (backend guide: free / TBD), so no price is shown; only an explicit 0 is "Free". */
-export function feeText(method: DeliveryMethodOption, currency: string, money: SapilMoney, t: SapilTranslator): string | undefined {
+export function feeText(
+  method: DeliveryMethodOption,
+  currency: string | null,
+  money: SapilMoney,
+  t: SapilTranslator,
+): string | undefined {
   if (method.estimatedFee == null || method.estimatedFee.trim() === "") return undefined;
   const fee = Number(method.estimatedFee);
   if (!Number.isFinite(fee)) return undefined;

@@ -1,10 +1,8 @@
 "use client";
 import { useShopLocale } from "@/lib/i18n/ShopLocaleProvider";
 
-import { usePathname } from "next/navigation";
 import { TamaraWidget } from "@/features/checkout/components/TamaraWidget";
 import { tamaraCountry, tamaraFallbackText, tamaraLang } from "@/features/checkout/utils/tamara";
-import { localeFromPathname } from "@/lib/i18n/localePath";
 import { useSiteIntegrations } from "@/lib/site/SiteIntegrationsProvider";
 import { pdpPayMarkTamara } from "@/styles/pdpChrome";
 

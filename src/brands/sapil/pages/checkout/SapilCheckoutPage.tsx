@@ -1,5 +1,6 @@
 "use client";
 
+import { useFailureToast } from "@/components/ui/Toaster";
 import { useMemo, useState, type FormEvent, type ReactNode } from "react";
 import { SapilPromoProgress } from "../../components/bag/SapilPromoProgress";
 import { SapilAppliedOffers } from "../../components/bag/SapilAppliedOffers";
@@ -134,6 +135,8 @@ export function SapilCheckoutPage() {
   const marketDelivery = useMarketDelivery();
   const cartLoyalty = useCartStore((s) => s.loyaltyRedemption);
   const { checkout, session, currency } = f;
+  // U115: a failed action is also a toast (the line on the page stays).
+  useFailureToast(checkout.errorMsg, { inline: true });
   const gifts = useGiftAwards(f.promoSnapshot, currency);
 
   const [errors, setErrors] = useState<AddressErrors>({});
@@ -377,10 +380,11 @@ export function SapilCheckoutPage() {
         </p>
       );
     }
-    if (row.tabby !== undefined && !row.disabled && payable > 0) {
+    // The instalment cards quote the amount in its currency: without a known one they stay hidden.
+    if (row.tabby !== undefined && !row.disabled && currency && payable > 0) {
       return <SapilTabbyCard config={row.tabby || null} total={payable} currency={currency} lang={f.payLang} />;
     }
-    if (row.tamara !== undefined && !row.disabled && payable > 0) {
+    if (row.tamara !== undefined && !row.disabled && currency && payable > 0) {
       return <SapilTamaraCard publicKey={row.tamara || tamaraSiteKey} total={payable} currency={currency} lang={f.payLang} />;
     }
     return undefined;

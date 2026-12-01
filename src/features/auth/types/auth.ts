@@ -42,13 +42,15 @@ export type EmailLoginCodeConfirmPayload = {
 export type PhoneCodeChannel = "SMS" | "WHATSAPP";
 
 /**
- * Sign-up: nothing is created until the code sent to the email AND the code sent
- * to the mobile are entered (`register/confirm`).
+ * Sign-up with an email or a mobile (at least one; the website sends the selected
+ * tab's): nothing is created until the code sent to each one is entered
+ * (`register/confirm`).
  */
 export type RegisterPayload = {
   zoneCode: string;
-  email: string;
-  phone: string;
+  email?: string;
+  /** E.164. */
+  phone?: string;
   phoneChannel?: PhoneCodeChannel;
   password: string;
   firstName?: string;
@@ -62,11 +64,14 @@ export type RegisterPayload = {
 export type SignupPending = {
   status: "VERIFICATION_REQUIRED";
   signupId: string;
-  email: string;
-  /** Last two digits of the mobile, for "we sent a code to …12". */
-  phoneHint: string;
-  phoneChannel: PhoneCodeChannel;
+  /** The email given; null when signing up with a mobile only (no email code). */
+  email: string | null;
+  /** Last two digits of the mobile, for "we sent a code to …12"; null without a mobile. */
+  phoneHint: string | null;
+  phoneChannel: PhoneCodeChannel | null;
+  /** True once its code was entered, and when there is no email to confirm. */
   emailConfirmed: boolean;
+  /** True once its code was entered, and when there is no mobile to confirm. */
   phoneConfirmed: boolean;
   /** The email belongs to a record we already have: "we found your account". */
   existingAccount: boolean;

@@ -1,7 +1,10 @@
 /** Tailwind stand-ins for home, catalog, and trending product cards. */
 
+// U112: product photos are shown whole on every tile (catalogue photos are square on white; the
+// tile is 4:5). Before, the main photo used object-cover and the hover photo was drawn 126% wide,
+// so wide shots (a box beside the bottle) lost their sides.
 const ingredients =
-  "before:pointer-events-none before:absolute before:top-0 before:left-0 before:z-[4] before:aspect-[4/5] before:w-full before:origin-center before:scale-100 before:rounded-[4px] before:bg-center before:bg-no-repeat before:opacity-0 before:transition-[opacity,transform] before:duration-[0.6s] before:ease-[ease] before:will-change-[opacity,transform] before:content-[''] before:[background-image:var(--ingredients-bg)] before:[background-size:126%_auto] motion-reduce:before:transition-none [@media(hover:hover)_and_(pointer:fine)]:hover:before:scale-[1.02] [@media(hover:hover)_and_(pointer:fine)]:hover:before:opacity-100";
+  "before:pointer-events-none before:absolute before:top-0 before:left-0 before:z-[4] before:aspect-[4/5] before:w-full before:origin-center before:scale-100 before:rounded-[4px] before:bg-center before:bg-no-repeat before:opacity-0 before:transition-[opacity,transform] before:duration-[0.6s] before:ease-[ease] before:will-change-[opacity,transform] before:content-[''] before:[background-image:var(--ingredients-bg)] before:bg-white before:[background-size:contain] motion-reduce:before:transition-none [@media(hover:hover)_and_(pointer:fine)]:hover:before:opacity-100";
 
 export const productCard = `group relative overflow-hidden ${ingredients}`;
 
@@ -12,7 +15,7 @@ export const stripCard = `${productCard} flex-[0_0_clamp(190px,20vw,260px)] snap
 export const trendCard = `group relative flex flex-[0_0_clamp(190px,20vw,260px)] snap-start flex-col overflow-hidden motion-reduce:transform-none! ${ingredients}`;
 
 const mediaFrame =
-  "relative mb-4 aspect-[4/5] overflow-hidden rounded-[4px] bg-[linear-gradient(180deg,#ffffff_0%,#f1e7d4_100%)] shadow-[0_6px_20px_rgba(60,40,25,0.06)]";
+  "relative mb-4 aspect-[4/5] overflow-hidden rounded-[4px] bg-white shadow-[0_6px_20px_rgba(60,40,25,0.06)]";
 
 export const cardMedia = `${mediaFrame} p-0`;
 
@@ -28,13 +31,13 @@ export const cardMediaLink = "block h-full w-full";
 export const cardMediaLinkSwap = "relative block h-full w-full overflow-hidden";
 
 export const cardImg =
-  "h-full w-full object-cover p-0 mix-blend-normal transition-transform duration-[0.6s] ease-[var(--ease,ease)]";
+  "h-full w-full object-contain p-0 mix-blend-normal transition-transform duration-[0.6s] ease-[var(--ease,ease)]";
 
 export const cardImgSwap =
-  "relative z-[1] h-full w-full object-cover p-0 mix-blend-normal transition-opacity duration-[0.6s] ease-[ease] will-change-[opacity] motion-reduce:transition-none [@media(hover:hover)_and_(pointer:fine)]:group-hover:opacity-0";
+  "relative z-[1] h-full w-full object-contain bg-white p-0 mix-blend-normal transition-opacity duration-[0.6s] ease-[ease] will-change-[opacity] motion-reduce:transition-none [@media(hover:hover)_and_(pointer:fine)]:group-hover:opacity-0";
 
 export const trendImg =
-  "h-full w-full object-cover p-0 mix-blend-normal transition-transform duration-500 ease-[var(--ease,ease)] group-hover:scale-110 group-focus-within:scale-110";
+  "h-full w-full object-contain p-0 mix-blend-normal transition-transform duration-500 ease-[var(--ease,ease)] group-hover:scale-110 group-focus-within:scale-110";
 
 export const trendImgSwap = cardImgSwap;
 

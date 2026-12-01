@@ -12,8 +12,15 @@ import type { SiteIntegrations } from "@/lib/site/siteIntegrations.types";
  * The choice is stored as JSON under `sa_cookie_consent` with a version, so the banner can ask
  * again when the categories change. The older single answer (`sa_tracking_consent`, measurement
  * only) is not carried over: it never covered marketing, so those shoppers are asked once more.
+ *
+ * The record also keeps which categories the shopper was asked about (`asked`). A market only
+ * offers the categories it uses, so a shopper who answered while only analytics was on was never
+ * asked about marketing: when Insider or on-site messages are switched on later, that shopper is
+ * asked again (see `unansweredCategories`), instead of being held to a "no" they never gave.
  */
 export type ConsentCategory = "analytics" | "marketing";
+
+export const CONSENT_CATEGORIES: readonly ConsentCategory[] = ["analytics", "marketing"];
 
 export interface ConsentChoices {
   analytics: boolean;
@@ -23,6 +30,8 @@ export interface ConsentChoices {
 interface StoredConsent extends ConsentChoices {
   version: number;
   decidedAt: string;
+  /** The categories the banner offered when the shopper chose (missing in records saved before it). */
+  asked?: ConsentCategory[];
 }
 
 export const CONSENT_STORAGE_KEY = "sa_cookie_consent";
@@ -41,6 +50,7 @@ const CATEGORY_STORAGE: Record<ConsentCategory, { local: string[]; session: stri
 
 let cachedRaw: string | null | undefined;
 let cachedValue: ConsentChoices | null = null;
+let cachedAsked: readonly ConsentCategory[] = [];
 
 function readRaw(): string | null {
   if (typeof window === "undefined") return null;
@@ -58,6 +68,7 @@ export function getConsent(): ConsentChoices | null {
   if (raw === cachedRaw) return cachedValue;
   cachedRaw = raw;
   cachedValue = null;
+  cachedAsked = [];
   if (raw) {
     try {
       const parsed = JSON.parse(raw) as Partial<StoredConsent>;
@@ -66,12 +77,41 @@ export function getConsent(): ConsentChoices | null {
           analytics: parsed.analytics === true,
           marketing: parsed.marketing === true,
         };
+        cachedAsked = readAsked(parsed, cachedValue);
       }
     } catch {
       // unreadable: ask again
     }
   }
   return cachedValue;
+}
+
+/**
+ * The categories a stored answer covers. A record saved before `asked` existed only proves the
+ * categories it allowed were offered (a "no" may mean the category was not shown at all), so its
+ * refusals are asked again once; nothing it allowed is taken away.
+ */
+function readAsked(parsed: Partial<StoredConsent>, choices: ConsentChoices): ConsentCategory[] {
+  if (Array.isArray(parsed.asked)) {
+    return CONSENT_CATEGORIES.filter((category) => parsed.asked!.includes(category));
+  }
+  return CONSENT_CATEGORIES.filter((category) => choices[category]);
+}
+
+/** The categories the stored answer covers (empty when the shopper has not chosen). */
+export function getAskedCategories(): readonly ConsentCategory[] {
+  getConsent();
+  return cachedAsked;
+}
+
+/**
+ * Categories this address uses that the shopper's stored answer does not cover: switched on after
+ * they chose. Empty when nothing is stored (the whole banner is asked then) or all are answered.
+ */
+export function unansweredCategories(used: Record<ConsentCategory, boolean>): ConsentCategory[] {
+  if (getConsent() === null) return [];
+  const asked = getAskedCategories();
+  return CONSENT_CATEGORIES.filter((category) => used[category] && !asked.includes(category));
 }
 
 /**
@@ -109,7 +149,7 @@ export function hasConsent(category: ConsentCategory): boolean {
   return getEffectiveConsent()?.[category] === true;
 }
 
-/** True once the shopper has answered the current banner. */
+/** True once the shopper has answered the banner (see `unansweredCategories` for later additions). */
 export function hasDecided(): boolean {
   return getConsent() !== null;
 }
@@ -126,17 +166,22 @@ function removeStorage(category: ConsentCategory): void {
 
 /**
  * Saves the choices and tells the page. Refused categories have their stored identifiers removed.
+ * `asked` is what the shopper was shown when choosing; it is added to what earlier answers covered.
  * Returns true when a category that was on is now off: scripts already loaded for it (Insider,
  * Google tags) cannot be unloaded, so the caller reloads the page.
  */
-export function setConsent(choices: ConsentChoices): boolean {
+export function setConsent(choices: ConsentChoices, asked: readonly ConsentCategory[] = []): boolean {
   if (typeof window === "undefined") return false;
   const before = getConsent();
+  const covered = new Set<ConsentCategory>([...getAskedCategories(), ...asked]);
+  // A category switched on by the shopper was, by definition, offered to them.
+  for (const category of CONSENT_CATEGORIES) if (choices[category]) covered.add(category);
   const stored: StoredConsent = {
     analytics: choices.analytics,
     marketing: choices.marketing,
     version: CONSENT_VERSION,
     decidedAt: new Date().toISOString(),
+    asked: CONSENT_CATEGORIES.filter((category) => covered.has(category)),
   };
   try {
     window.localStorage.setItem(CONSENT_STORAGE_KEY, JSON.stringify(stored));
@@ -145,6 +190,7 @@ export function setConsent(choices: ConsentChoices): boolean {
     // storage blocked: the choice holds for this page only
     cachedRaw = JSON.stringify(stored);
     cachedValue = { analytics: choices.analytics, marketing: choices.marketing };
+    cachedAsked = stored.asked ?? [];
   }
   if (!choices.analytics) removeStorage("analytics");
   if (!choices.marketing) removeStorage("marketing");
@@ -226,5 +272,6 @@ export function consentBannerNeeded(integrations: ConsentIntegrations & { consen
 export function resetConsentCacheForTests(): void {
   cachedRaw = undefined;
   cachedValue = null;
+  cachedAsked = [];
   marketConsentRequired = true;
 }

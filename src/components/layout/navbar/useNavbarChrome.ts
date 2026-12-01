@@ -33,7 +33,6 @@ export function useNavbarChrome() {
     setMobileOpen(false);
     setMobileGroup(null);
   }
-  const [openUtil, setOpenUtil] = useState<"region" | "lang" | null>(null);
   const { marketId, setMarketId, regionOptions, languageOptions } = useMarket();
   const regionId = marketId || regionOptions[0]?.id || "";
   const headerRef = useRef<HTMLElement>(null);
@@ -168,8 +167,6 @@ export function useNavbarChrome() {
       setMobileOpen,
       mobileGroup,
       setMobileGroup,
-      openUtil,
-      setOpenUtil,
       languageId,
       languageOptions,
       setLanguageId,
