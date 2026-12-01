@@ -10,7 +10,7 @@ async function revokeOnServer(
   path: "/storefront/auth/logout" | "/storefront/auth/logout-all",
 ): Promise<void> {
   const accessToken = getAccessToken();
-  endSession();
+  endSession({ signedOut: true });
   if (!accessToken) return;
   try {
     await apiPost(path, undefined, {

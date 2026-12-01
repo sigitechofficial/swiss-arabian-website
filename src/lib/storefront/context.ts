@@ -3,11 +3,6 @@ import { fallbackLocaleConfig } from "@/lib/i18n/locales";
 import { localeFromPathname } from "@/lib/i18n/localePath";
 import { useUiStore } from "@/stores/useUiStore";
 
-/** Default storefront market context for browse/commerce calls. */
-export const DEFAULT_ZONE_CODE = "UAE";
-export const DEFAULT_LANGUAGE_CODE = "en";
-export const DEFAULT_CURRENCY_CODE = "AED";
-
 /** The shopper's resolved market. An empty value is not replaced with UAE. */
 export function toAuthZoneCode(zoneCode?: string | null): string {
   return zoneCode?.trim().toUpperCase() || "";

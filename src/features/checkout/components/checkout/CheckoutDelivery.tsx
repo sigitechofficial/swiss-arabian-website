@@ -2,12 +2,13 @@
 
 import type { ChangeEvent, ReactNode } from "react";
 import { PhoneNumberField } from "@/components/ui/PhoneNumberField";
-import type { CountryRegionSet } from "@/features/account/data/regionsByCountry";
+import { regionChoices, type CountryRegionSet } from "@/features/account/utils/addressRegions";
 import { regionLabel, regionSetLabels } from "@/features/account/utils/addressDisplay";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import { PlacesAddressInput } from "@/lib/google/PlacesAddressInput";
 import type { ParsedStreetAddress } from "@/lib/google/parseGooglePlace";
-import { cbox, cboxGrid, cboxHead, fld, fldFull, fldHint, fldSelect } from "@/styles/checkoutChrome";
+import {cbox, cboxGrid, cboxHead, fld, fldFull, fldHint, fldSelectLabel, fldSelectRoot, fldSelectTrigger} from "@/styles/checkoutChrome";
+import { Select } from "@/components/ui/select/Select";
 import type { AddressFields } from "../../utils/addressSnapshot";
 
 type FieldBind = {
@@ -20,12 +21,21 @@ type CheckoutDeliveryProps = {
   onEmail: (value: string) => void;
   shipping: AddressFields;
   bind: (field: keyof AddressFields) => FieldBind;
+  /** The region (emirate) chosen in the dropdown. */
+  onRegion: (value: string) => void;
   onPhone: (phone: string) => void;
   onAddress1: (value: string) => void;
   onPlace: (parsed: ParsedStreetAddress) => void;
   countryCode: string;
   regionSet: CountryRegionSet | null;
   beforeFields?: ReactNode;
+  /** A saved-address picker: shown right after the email, where the address starts. */
+  addressPicker?: ReactNode;
+  /**
+   * The chosen saved address, shown instead of the name, phone and address fields (they would
+   * only repeat it). Absent: the fields, for a new address.
+   */
+  savedAddress?: ReactNode;
 };
 
 export function CheckoutDelivery({
@@ -33,12 +43,15 @@ export function CheckoutDelivery({
   onEmail,
   shipping,
   bind,
+  onRegion,
   onPhone,
   onAddress1,
   onPlace,
   countryCode,
   regionSet,
   beforeFields,
+  addressPicker,
+  savedAddress,
 }: CheckoutDeliveryProps) {
   const t = useShopCopy();
   const region = regionSet ? regionSetLabels(regionSet, t) : null;
@@ -61,6 +74,9 @@ export function CheckoutDelivery({
             onChange={(event) => onEmail(event.target.value)}
           />
         </label>
+        {addressPicker}
+        {savedAddress ?? (
+        <>
         <label className={fldFull}>
           <span>{t("auth.fullName")}</span>
           <input
@@ -72,18 +88,20 @@ export function CheckoutDelivery({
             {...bind("fullName")}
           />
         </label>
-        <label className={fldFull}>
+        {/* Not a <label>: it would name the country button, not the number (U109). */}
+        <div className={fldFull}>
           <span>{t("checkout.form.phone")}</span>
           <PhoneNumberField
             variant="checkout"
             renderLabel={false}
+            label={t("checkout.form.phone")}
             id="delPhone"
             name="delPhone"
             required
             value={shipping.phone}
             onChange={onPhone}
           />
-        </label>
+        </div>
         <label className={fldFull}>
           <span>{t("checkout.form.address1")}</span>
           <PlacesAddressInput
@@ -113,20 +131,33 @@ export function CheckoutDelivery({
           <span>{t("address.city")}</span>
           <input type="text" name="delCity" aria-label={t("address.city")} required autoComplete="address-level2" {...bind("city")} />
         </label>
-        <label className={fld}>
-          <span>{region?.label ?? t("address.kind.region")}</span>
-          <div className={fldSelect}>
-            <select name="delEmirate" required autoComplete="address-level1" {...bind("emirate")}>
-              <option value="">{region?.placeholder ?? t("address.kind.regionSelect")}</option>
-              {(regionSet?.regions ?? []).map((name) => (
-                <option key={name} value={name}>
-                  {regionLabel(countryCode, name, t)}
-                </option>
-              ))}
-            </select>
-            <b aria-hidden="true">▾</b>
-          </div>
-        </label>
+        {/* The country's regions (admin Settings → Address regions); a country without a list takes the
+            region as optional text, so its addresses can always be completed. */}
+        {regionSet ? (
+          <Select
+            label={region?.label ?? t("address.kind.region")}
+            placeholder={region?.placeholder ?? t("address.kind.regionSelect")}
+            name="delEmirate"
+            required
+            autoComplete="address-level1"
+            value={bind("emirate").value}
+            options={regionChoices(regionSet, bind("emirate").value).map((name) => ({
+              value: name,
+              label: regionLabel(countryCode, name, t),
+            }))}
+            onChange={onRegion}
+            className={fldSelectRoot}
+            labelClassName={fldSelectLabel}
+            triggerClassName={fldSelectTrigger}
+          />
+        ) : (
+          <label className={fld}>
+            <span>
+              {t("address.kind.region")} <span className={fldHint}>{t("checkout.form.optional")}</span>
+            </span>
+            <input type="text" name="delEmirate" autoComplete="address-level1" {...bind("emirate")} />
+          </label>
+        )}
         <label className={fldFull}>
           <span>
             {t("checkout.form.postal")} <span className={fldHint}>{t("checkout.form.optional")}</span>
@@ -140,6 +171,8 @@ export function CheckoutDelivery({
             {...bind("postalCode")}
           />
         </label>
+        </>
+        )}
       </div>
     </section>
   );

@@ -3,13 +3,15 @@
 import { LocaleLink } from "@/lib/i18n/LocaleLink";
 import { formErrorText } from "@/lib/i18n/formErrors";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
-import { useForgotPasswordForm } from "../hooks/useAuthForms";
+import { useAuthHref, useForgotPasswordForm } from "../hooks/useAuthForms";
 import { AuthShell } from "./AuthShell";
 import { AuthField, AuthSubmitButton } from "./AuthFormControls";
 
 export function ForgotPasswordPageView() {
   const { form, submit } = useForgotPasswordForm();
   const t = useShopCopy();
+  // Back to sign in, still on the way to the page the shopper came from (?returnTo=).
+  const loginHref = useAuthHref("/login");
 
   return (
     <AuthShell heading={t("auth.forgot.heading")} subtitle={t("auth.forgot.subtitle")}>
@@ -26,7 +28,7 @@ export function ForgotPasswordPageView() {
           {form.formState.isSubmitting ? t("auth.sending") : t("auth.forgot.send")}
         </AuthSubmitButton>
         <p className="text-center text-[12.5px] font-normal text-sa-secondary">
-          <LocaleLink className="font-medium text-[var(--sa-action-primary)]" href="/login">
+          <LocaleLink className="font-medium text-[var(--sa-action-primary)]" href={loginHref}>
             {t("auth.backToSignIn")}
           </LocaleLink>
         </p>

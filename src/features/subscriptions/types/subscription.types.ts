@@ -20,6 +20,14 @@ export type PublicSubscriptionPlan = {
   versionNumber: number;
   publishedAt: string;
   imageUrl?: string | null;
+  /** What each box holds, in the plan's words (null: the plan says nothing about it). */
+  boxContents?: string | null;
+  /** The plan's highlights, one per item, in the page language. */
+  highlights?: string[];
+  /** What this market's customers may do themselves (subscription settings). */
+  selfService?: { pause: boolean; skip: boolean; moveDate: boolean; cancel: boolean };
+  /** Audiences with a published Surprise year on this plan: Surprise is offered only for these (sign-up refuses the others). */
+  surpriseAudiences: SubscriptionAudience[];
 };
 
 export type PlanProduct = {
@@ -28,6 +36,10 @@ export type PlanProduct = {
   sku: string;
   name: string;
   imageUrl?: string | null;
+  /** The catalogue's fragrance families (P1 picker filter). */
+  families?: Array<{ code: string; name: string }>;
+  /** When the product joined the catalogue (the picker's "Newest"). */
+  addedAt?: string | null;
 };
 
 export type SubscriptionSummary = {
@@ -50,11 +62,40 @@ export type SubscriptionSummary = {
   nextBillingAt: string | null;
   /** The next charge to show: while paused, the first billing day after the pause (null when open-ended). */
   nextChargeAt?: string | null;
+  /** When it was cancelled or expired (null while open). */
+  cancelledAt?: string | null;
   registeredAt: string;
   planStatus: string;
   /** The plan name the customer subscribed to (its version). */
   planName?: string | null;
   imageUrl?: string | null;
+  /** The subscription discount code given at sign-up (2026-12-01); null when none. */
+  discount?: SubscriptionDiscountTerms | null;
+  /** The next payment: its amount (after any discount still running) and which box it pays. */
+  nextCharge?: { amount: string; discountAmount: string; boxNumber: number } | null;
+};
+
+/** A subscription discount code's terms: off the plan price of the first `boxCount` boxes. */
+export type SubscriptionDiscountTerms = {
+  code: string;
+  discountType: "PERCENTAGE" | "FIXED_AMOUNT";
+  discountValue: string;
+  maxDiscountAmount?: string | null;
+  boxCount: number;
+  /** Discounted boxes still to be paid. */
+  boxesLeft: number;
+};
+
+/** What a subscription discount code gives on a plan (nothing is reserved until sign-up). */
+export type SubscriptionDiscountPreview = {
+  code: string;
+  discountType: "PERCENTAGE" | "FIXED_AMOUNT";
+  discountValue: string;
+  boxCount: number;
+  currencyCode: string;
+  /** Taken off each discounted box's plan price. */
+  boxDiscount: string;
+  discountedPlanAmount: string;
 };
 
 export type SubscriptionQueueItem = {
@@ -119,6 +160,12 @@ export type SubscriptionBillingCycleView = {
   currencyCode?: string;
   variantId?: string | null;
   sku?: string | null;
+  /** The name of what this month held (the catalogue's; U127: also a fragrance from the wider pool). */
+  name?: string | null;
+  /** The photo of what this month held (from the backend; a fallback may not be in the year). */
+  imageUrl?: string | null;
+  /** The free gift this paid box carried (null: none). Upcoming months never carry one. */
+  gift?: { sku: string; name: string; reason?: string | null } | null;
   orderId?: string | null;
   orderNumber?: string | null;
   orderStatus?: string | null;
@@ -134,6 +181,8 @@ export type SubscriptionManagementActions = {
   canResume: boolean;
   canSkip: boolean;
   canCancel: boolean;
+  /** Send later boxes to another saved address (absent from an older backend: not offered). */
+  canChangeAddress?: boolean;
   canReplacePaymentMethod: boolean;
   canEditQueue: boolean;
   canChangeMode: boolean;
@@ -204,7 +253,9 @@ export type RenewalHeldReason =
   | "NO_ELIGIBLE_FRAGRANCE"
   | "PAYMENT_ACTION_REQUIRED"
   | "RETRIES_EXHAUSTED"
-  | "PAYMENT_PROVIDER_UNAVAILABLE";
+  | "PAYMENT_PROVIDER_UNAVAILABLE"
+  /** D49: month 1 paid without a reusable card. */
+  | "NO_SAVED_CARD";
 
 export type SubscriptionRenewal = {
   state: "SCHEDULED" | "RETRYING" | "HELD" | "NONE";
@@ -227,7 +278,8 @@ export type SubscriptionUpcomingMonth = {
   status: "UPCOMING" | "SKIPPED" | "PAUSED";
   cycleNumber: number | null;
   date: string;
-  fragrance: { variantId: string; productId: string; sku: string; name: string | null } | null;
+  /** The box's own photo from the backend (pool picks included). */
+  fragrance: { variantId: string; productId: string; sku: string; name: string | null; imageUrl?: string | null } | null;
 };
 
 export type SubscriptionDetail = SubscriptionSummary & {
@@ -240,6 +292,11 @@ export type SubscriptionDetail = SubscriptionSummary & {
   billingCycles?: SubscriptionBillingCycleView[];
   /** D15: the coming boxes (dates, fragrance, paused or skipped), from the backend. */
   upcomingMonths?: SubscriptionUpcomingMonth[];
+  /**
+   * F74: the agreement year the account shows (year 2 = months 13–24): the year of the next box,
+   * or of the last month recorded when none is to come.
+   */
+  planYear?: { number: number; firstCycle: number; lastCycle: number };
   pausedAt?: string | null;
   pauseReason?: string | null;
   /** N5: when a customer pause ends by itself (null = open-ended). */
@@ -286,6 +343,16 @@ export type StorefrontSubscriptionSettings = {
  * REGISTRATION and CARD_MANDATE are accepted (ticked). The rest are notices (decision 7): legal
  * wording shown or sent, never accepted; nothing shows when the market has not published one.
  */
+/** GET …/payment-method/agreement: the text a replacement card is authorised under. */
+export type PaymentMethodAgreement = {
+  source: "ACCEPTED" | "IN_FORCE";
+  version: string;
+  text: string;
+  textLanguage: string;
+  textHash: string;
+  acceptedAt: string | null;
+};
+
 export type SubscriptionConsentKind =
   | "REGISTRATION"
   | "CARD_MANDATE"
@@ -320,4 +387,26 @@ export type RegisterSubscriptionBody = {
   /** The key-terms disclosure version shown before sign-up; omitted when the market has none. */
   disclosureVersion?: string;
   disclosureTextHash?: string;
+  /** D53: the plan version whose price was shown; a newer one is refused (SUB_PLAN_PRICE_CHANGED). */
+  planVersionNumber?: number;
+  /** A subscription discount code (2026-12-01); refused with SUB_DISCOUNT_* when it can't be used. */
+  discountCode?: string;
+};
+
+/** A saved address the subscription can deliver to (the customer's, in the market's country). */
+export type SubscriptionDeliveryAddress = {
+  id: string;
+  fullName: string | null;
+  line1: string;
+  line2: string | null;
+  city: string | null;
+  province: string | null;
+  countryCode: string | null;
+  phone: string | null;
+  isDefault: boolean;
+};
+
+export type SubscriptionDeliveryAddresses = {
+  currentAddressId: string | null;
+  items: SubscriptionDeliveryAddress[];
 };

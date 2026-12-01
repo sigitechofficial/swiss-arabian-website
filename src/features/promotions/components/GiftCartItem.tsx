@@ -1,6 +1,6 @@
 import type { GiftCatalogHit } from "../hooks/useGiftCatalog";
 import type { PromotionGiftLine } from "../types/promotions";
-import { formatMoney } from "@/lib/format/money";
+import { firstCurrencyCode, formatMoney } from "@/lib/format/money";
 import { englishTranslator, type Translator } from "@/lib/i18n/messages";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import {
@@ -57,21 +57,23 @@ export function giftCardSku(
 export function GiftCartItem({
   line,
   product,
-  currency = "AED",
+  currency,
   variant = "checkout",
 }: {
   line: PromotionGiftLine;
   product?: GiftCatalogHit | null;
-  currency?: string;
+  /** The bag's currency, for a gift whose catalog entry names none; null when not known. */
+  currency: string | null;
   /** Checkout summary uses the bag-drawer row; cart page uses full `cline`; the bag drawer a compact row. */
   variant?: "checkout" | "cart" | "drawer";
 }) {
   const t = useShopCopy();
   const title = giftCardTitle(line, product, t);
   const imageUrl = product?.imageUrl || line.imageUrl;
-  const money = product?.currency?.trim() || currency;
+  const money = firstCurrencyCode(product?.currency, currency);
+  // The struck-out catalog value needs its currency; without one it is left out.
   const list =
-    product?.price != null && product.price > 0
+    money && product?.price != null && product.price > 0
       ? product.price * line.quantity
       : null;
 
@@ -153,7 +155,7 @@ function GiftPrice({
   className,
 }: {
   list: number | null;
-  currency: string;
+  currency: string | null;
   className: string;
 }) {
   const t = useShopCopy();

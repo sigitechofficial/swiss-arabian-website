@@ -448,7 +448,7 @@ export function CartSideSheet() {
               </strong>
             </div>
             {/* Tabby's official snippet for the bag total (Tabby QA); only where checkout offers Tabby. */}
-            {quotePending || allUnavailable || amountDue == null ? null : (
+            {quotePending || allUnavailable || amountDue == null || !currency ? null : (
               <CartTabbyPromo amount={amountDue} currency={currency} className="mb-3" />
             )}
             {quotePending ? null : <LoyaltyDrawerNote />}

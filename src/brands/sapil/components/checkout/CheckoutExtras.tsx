@@ -2,6 +2,7 @@
 
 import { useState, type FormEvent } from "react";
 import type { CatalogProduct } from "@/features/catalog/constants/catalogProducts";
+import { hasProductPrice } from "@/features/catalog/utils/productPrice";
 import type { CheckoutSessionResponse } from "@/features/checkout/types/checkout";
 import { formatPoints, type LoyaltyEarnPreviewView } from "@/features/loyalty/types/loyalty";
 import { useGiftCardMutations } from "@/features/promotions/hooks/useGiftCardMutations";
@@ -50,7 +51,9 @@ export function MissThisRow({
               </span>
               <span className="min-w-0 flex-1">
                 <span className="block text-[14px] font-[600] leading-[1.3] line-clamp-2">{product.title}</span>
-                <span className="block text-[13px] text-sapil-ink-2 tabular-nums">{money(product.price ?? 0, product.currency)}</span>
+                {hasProductPrice(product) ? (
+                  <span className="block text-[13px] text-sapil-ink-2 tabular-nums">{money(product.price, product.currency)}</span>
+                ) : null}
               </span>
               <button
                 type="button"
@@ -99,7 +102,7 @@ export function GiftCardBox({
   onCheckoutSession,
 }: {
   cards: ReturnType<typeof visibleGiftCards>;
-  currency: string;
+  currency: string | null;
   checkoutSessionId?: string | null;
   onCheckoutSession?: (session: CheckoutSessionResponse) => void | Promise<void>;
 }) {

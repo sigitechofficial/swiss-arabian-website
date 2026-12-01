@@ -11,7 +11,7 @@ describe("coupon error copy", () => {
       message: "Choose an eligible payment method at checkout to use this code.",
       context: { reason: "PAYMENT_METHOD_REQUIRED" },
     });
-    expect(couponErrorMessage(error)).toBe("Choose an eligible payment method at checkout to use this code.");
+    expect(couponErrorMessage(error, "AED")).toBe("Choose an eligible payment method at checkout to use this code.");
   });
 
   it("says how much more to spend on a minimum-order code", () => {
@@ -20,7 +20,7 @@ describe("coupon error copy", () => {
       message: "Add more to your bag to use this code.",
       context: { reason: "MIN_ORDER", remainingAmount: "75.00", minOrderAmount: "300.00" },
     });
-    expect(couponErrorMessage(error)).toBe("Spend AED 75.00 to use this code.");
+    expect(couponErrorMessage(error, "AED")).toBe("Spend AED 75.00 to use this code.");
     expect(couponErrorMessage(error, "SAR", createTranslator("ar", ar))).toBe("أنفق SAR 75.00 لاستخدام هذا الرمز.");
   });
 
@@ -29,13 +29,13 @@ describe("coupon error copy", () => {
       code: "COUPON_NOT_APPLICABLE_MIN_ORDER",
       message: "Add more to your bag to use this code.",
     });
-    expect(couponErrorMessage(error)).toBe("Add more to your bag to use this code.");
+    expect(couponErrorMessage(error, "AED")).toBe("Add more to your bag to use this code.");
   });
 
   it("never shows raw text: no server sentence or not an API error → the shop's fallback", () => {
-    expect(couponErrorMessage(new ApiClientError(502, "<html>Bad gateway</html>"))).toBe(
+    expect(couponErrorMessage(new ApiClientError(502, "<html>Bad gateway</html>"), "AED")).toBe(
       "We couldn’t apply that code. Please try again.",
     );
-    expect(couponErrorMessage(new Error("nope"))).toBe("We couldn’t apply that code. Please try again.");
+    expect(couponErrorMessage(new Error("nope"), "AED")).toBe("We couldn’t apply that code. Please try again.");
   });
 });

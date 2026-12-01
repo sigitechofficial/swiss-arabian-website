@@ -4,6 +4,7 @@ import { useEffect, useId, useState, type CSSProperties } from "react";
 import { MediaImage } from "@/components/ui/MediaImage";
 import { useAddToCart } from "@/features/cart";
 import { useCatalogPlp } from "@/features/catalog/hooks/useCatalogPlp";
+import { hasProductPrice } from "@/features/catalog/utils/productPrice";
 import { parseMoney } from "@/lib/format/money";
 import { useSapilCopy } from "../../i18n/SapilCopy";
 import { Button, EYEBROW, cx, tintValue } from "../../ui";
@@ -225,7 +226,7 @@ export function HeroGallery({ hero }: { hero: HeroGalleryData }) {
                         <small className="block text-[10px] font-[600] tracking-[.2em] uppercase text-sapil-muted">{t("home.heroNowShowing")}</small>
                         <b className="block font-sapil-serif font-[400] text-[24px] leading-[1.1] mt-[4px] whitespace-nowrap overflow-hidden text-ellipsis">{p.title}</b>
                       </div>
-                      {p.price != null ? (
+                      {hasProductPrice(p) ? (
                         <span className="tabular-nums font-[600] text-[17px] whitespace-nowrap">{price(p.price, p.currency)}</span>
                       ) : null}
                       {p.isSellable !== false && p.price != null ? (

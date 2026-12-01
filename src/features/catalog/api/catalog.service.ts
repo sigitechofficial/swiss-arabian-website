@@ -26,7 +26,7 @@ import { parseShippingPromise } from "../utils/pdpShipping";
 import { sanitizeCatalogHtml, stripHtml } from "../utils/catalogHtml";
 import { resolveCatalogImageUrl } from "../utils/resolveCatalogImageUrl";
 import { parseMoney } from "@/lib/format/money";
-import { readSellingPrice } from "@/features/catalog/utils/priceSummary";
+import { readSellingMoney } from "@/features/catalog/utils/priceSummary";
 
 export const CATALOG_PAGE_SIZE = 24;
 
@@ -212,10 +212,15 @@ type ApiProductDetailData = {
   blockReasons?: string[] | null;
   shippingPromise?: unknown;
   reviews?: unknown;
+  context?: ApiResponseMarket | null;
 };
+
+/** The market a catalogue response was answered for (`context` on every storefront catalogue response). */
+type ApiResponseMarket = { currencyCode?: string | null };
 
 type ApiProductListData = {
   products: ApiCatalogProduct[];
+  context?: ApiResponseMarket | null;
   pagination?: {
     page: number;
     limit: number;
@@ -261,10 +266,13 @@ function mapGalleryUrls(
   return [...new Set(ordered)];
 }
 
-function mapProduct(raw: ApiCatalogProduct): ProductDetail {
-  const currency = raw.priceSummary?.currencyCode?.trim() || "AED";
+/**
+ * `marketCurrency`: the response's market currency, for a product whose price summary has none.
+ * A price is never shown in a currency the API did not name (see `readSellingMoney`).
+ */
+function mapProduct(raw: ApiCatalogProduct, marketCurrency?: string | null): ProductDetail {
   // Same price rule as the backend's cart and checkout: no valid flag, no price.
-  const price = readSellingPrice(raw.priceSummary);
+  const { price, currency } = readSellingMoney(raw.priceSummary, marketCurrency);
   const availableQty = parseMoney(raw.inventorySummary?.availableQty);
   const sellabilityStatus = raw.sellabilityStatus ?? undefined;
   const inStock =
@@ -353,9 +361,8 @@ function mapProductDetail(raw: ApiProductDetailData): ProductDetail | null {
   const variant = pickDefaultVariant(raw.variants);
   const priceSummary = variant?.priceSummary ?? raw.priceSummary;
   const inventorySummary = variant?.inventorySummary ?? raw.inventorySummary;
-  const currency = priceSummary?.currencyCode?.trim() || "AED";
   // Same price rule as the backend's cart and checkout: no valid flag, no price.
-  const price = readSellingPrice(priceSummary);
+  const { price, currency } = readSellingMoney(priceSummary, raw.context?.currencyCode);
   const availableQty = parseMoney(inventorySummary?.availableQty);
   const isSellableRoot = raw.isSellable ?? variant?.isSellable;
   const sellabilityStatus = variant?.sellabilityStatus ?? undefined;
@@ -455,7 +462,7 @@ function mapProductList(
   page: number,
   limit: number,
 ): ProductListResult {
-  const products = (data.products ?? []).map(mapProduct);
+  const products = (data.products ?? []).map((raw) => mapProduct(raw, data.context?.currencyCode));
   return {
     products,
     pagination: normalizePagination(data.pagination, page, limit, products.length),
@@ -638,7 +645,7 @@ export async function fetchProductBySlugOutcome(
         p.sku?.toLowerCase() === wanted ||
         p.productId === slug,
     );
-    if (hit) return { product: mapProduct(hit), missing: false };
+    if (hit) return { product: mapProduct(hit, bySearch.context?.currencyCode), missing: false };
     return { product: null, missing: detailMissing };
   } catch (error) {
     if (isCatalogUnavailable(error)) throw error;

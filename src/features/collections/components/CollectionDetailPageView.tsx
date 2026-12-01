@@ -37,7 +37,7 @@ export function CollectionDetailPageView({
     fetchWhenMissing: false,
   });
 
-  const { products, facets, pagination, serverFiltered, loading, hasNextPage, isFetchingNextPage, fetchNextPage, loadFailed, retry } = useCatalogPlp(
+  const { products, facets, pagination, serverFiltered, loading, updating, hasNextPage, isFetchingNextPage, fetchNextPage, loadFailed, retry } = useCatalogPlp(
     {
       kind: "collection",
       slug,
@@ -96,6 +96,7 @@ export function CollectionDetailPageView({
       pagination={pagination}
       serverFiltered={serverFiltered}
       loading={loading}
+      updating={updating}
       hasNextPage={hasNextPage}
       isFetchingNextPage={isFetchingNextPage}
       onLoadMore={fetchNextPage}

@@ -77,6 +77,8 @@ type MarketContextValue = {
   contentLanguage: string | null;
   /** Language picker: the selected market's languages, else every configured one. */
   languageOptions: LanguageOption[];
+  /** The selected market's saved time zone (admin Market → Basics); null until known or when none is saved. */
+  timeZone: string | null;
 };
 
 const MarketContext = createContext<MarketContextValue | null>(null);
@@ -445,6 +447,11 @@ export function MarketProvider({ children }: { children: ReactNode }) {
     return marketLanguageOptions(selected?.languages, pathLanguage, localeConfig);
   }, [marketId, pathLanguage, shoppable, localeConfig]);
 
+  const timeZone = useMemo(
+    () => shoppable.find((market) => market.zoneCode === marketId)?.timeZone ?? null,
+    [marketId, shoppable],
+  );
+
   const value = useMemo(
     () => ({
       marketId,
@@ -453,8 +460,9 @@ export function MarketProvider({ children }: { children: ReactNode }) {
       regionOptions,
       contentLanguage,
       languageOptions,
+      timeZone,
     }),
-    [catalogContext, contentLanguage, languageOptions, marketId, regionOptions, setMarketId],
+    [catalogContext, contentLanguage, languageOptions, marketId, regionOptions, setMarketId, timeZone],
   );
 
   return (

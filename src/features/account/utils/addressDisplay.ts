@@ -1,33 +1,34 @@
 import { intlLocale } from "@/lib/i18n/locales";
 import type { MessageKey, Translator } from "@/lib/i18n/messages";
-import type { CountryRegionSet } from "../data/regionsByCountry";
-import { countryNameForCode } from "../schemas/addressBook.schema";
+import type { CountryRegionSet } from "./addressRegions";
 
 /**
  * Address wording in the page's language. Saved values stay as the API keeps
  * them (English region names, ISO country codes); only what is shown changes.
- * English reads exactly as before.
+ * A country's name comes from `Intl` in any page language; the saved name, else
+ * the code, when the runtime has none.
  */
 export function countryLabel(code: string | null | undefined, locale: string, saved?: string | null): string {
-  const english = saved || countryNameForCode(code ?? "");
-  if (locale === "en" || !code) return english;
+  const fallback = saved || code || "";
+  if (!code) return fallback;
   try {
-    return new Intl.DisplayNames([intlLocale(locale)], { type: "region" }).of(code.toUpperCase()) ?? english;
+    return new Intl.DisplayNames([intlLocale(locale)], { type: "region" }).of(code.toUpperCase()) ?? fallback;
   } catch {
-    return english;
+    return fallback;
   }
 }
 
+/** What the country calls its regions (the backend's kind), worded in the page's language. */
 const REGION_KIND: Record<string, { label: MessageKey; placeholder: MessageKey }> = {
-  Emirate: { label: "address.kind.emirate", placeholder: "address.kind.emirateSelect" },
-  Region: { label: "address.kind.region", placeholder: "address.kind.regionSelect" },
-  Municipality: { label: "address.kind.municipality", placeholder: "address.kind.municipalitySelect" },
-  Governorate: { label: "address.kind.governorate", placeholder: "address.kind.governorateSelect" },
+  EMIRATE: { label: "address.kind.emirate", placeholder: "address.kind.emirateSelect" },
+  REGION: { label: "address.kind.region", placeholder: "address.kind.regionSelect" },
+  MUNICIPALITY: { label: "address.kind.municipality", placeholder: "address.kind.municipalitySelect" },
+  GOVERNORATE: { label: "address.kind.governorate", placeholder: "address.kind.governorateSelect" },
 };
 
 export function regionSetLabels(set: CountryRegionSet, t: Translator): { label: string; placeholder: string } {
-  const kind = REGION_KIND[set.label];
-  return kind ? { label: t(kind.label), placeholder: t(kind.placeholder) } : { label: set.label, placeholder: set.placeholder };
+  const kind = REGION_KIND[set.kind.toUpperCase()] ?? REGION_KIND.REGION;
+  return { label: t(kind.label), placeholder: t(kind.placeholder) };
 }
 
 /** A region's name (`address.region.<country>.<English name>`), or the saved name. */

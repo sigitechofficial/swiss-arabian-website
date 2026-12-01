@@ -6,11 +6,12 @@ import { formatMoney } from "@/lib/format/money";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import { WishlistHeartButton } from "@/features/wishlist/components/WishlistHeartButton";
 import { StockAlertButton } from "./StockAlertButton";
-import { buySlot, pdpAdd, pdpBuy, pdpBuyDocked, pdpQty, pdpQtyBtn, pdpQtyValue, pdpStatus, pdpWish } from "@/styles/pdpChrome";
+import { buySlot, pdpAdd, pdpBuy, pdpBuyDocked, pdpBuyInline, pdpQty, pdpQtyBtn, pdpQtyValue, pdpStatus, pdpWish } from "@/styles/pdpChrome";
 import type { CartLine } from "@/stores/useCartStore";
 import type { CatalogProduct } from "../../constants/catalogProducts";
 import { useResetOnChange } from "@/hooks/useResetOnChange";
 import { useProductPurchase } from "../../hooks/useProductPurchase";
+import { setPinnedBottomBarHeight } from "@/lib/layout/bottomBar";
 
 type PdpBuyBarProps = {
   product: CatalogProduct;
@@ -76,6 +77,12 @@ export function PdpBuyBar({ product, cartLine, onQuantityChange }: PdpBuyBarProp
     };
   }, [product.slug]);
 
+  // While pinned, tell floating buttons (the assistant launcher) to sit above this bar.
+  useEffect(() => {
+    setPinnedBottomBarHeight(buyDocked ? (buyBarHeight ?? 72) : 0);
+    return () => setPinnedBottomBarHeight(0);
+  }, [buyDocked, buyBarHeight]);
+
   return (
     <>
       <div
@@ -83,7 +90,7 @@ export function PdpBuyBar({ product, cartLine, onQuantityChange }: PdpBuyBarProp
         className={buySlot}
         style={buyDocked && buyBarHeight ? { minHeight: buyBarHeight } : undefined}
       >
-        <div ref={buyBarRef} className={`${pdpBuy}${buyDocked ? ` ${pdpBuyDocked}` : ""}`}>
+        <div ref={buyBarRef} className={`${pdpBuy} ${buyDocked ? pdpBuyDocked : pdpBuyInline}`}>
           {needsAlert && product.price == null ? (
             <p className={`${pdpStatus} flex items-center`}>Unavailable</p>
           ) : needsAlert ? null : (

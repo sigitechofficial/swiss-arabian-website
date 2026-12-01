@@ -33,16 +33,13 @@ export function cartLineToInsiderItem(
   };
 }
 
-/** Flat delivery used when the server cart still quotes shipping at 0. */
-export const CART_FLAT_SHIPPING = 25;
-
-export function quotedCartShipping(
-  merchandise: number,
-  quotedShipping?: number | null,
-): number {
+/**
+ * The delivery fee the server quoted for the bag, or 0 while none is quoted. Delivery fees are set
+ * per market and method in the admin, so no fee is ever assumed here.
+ */
+export function quotedCartShipping(quotedShipping?: number | null): number {
   const quoted = Number(quotedShipping ?? 0);
-  if (Number.isFinite(quoted) && quoted > 0) return quoted;
-  return merchandise > 0 ? CART_FLAT_SHIPPING : 0;
+  return Number.isFinite(quoted) && quoted > 0 ? quoted : 0;
 }
 
 /** Grand total. Adds flat shipping when the quoted total did not include a fee. */

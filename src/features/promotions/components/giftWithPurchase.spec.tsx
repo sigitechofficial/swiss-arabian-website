@@ -201,7 +201,7 @@ describe("gift with purchase", () => {
     useCartStore.setState({ promotions: promo, cartId: "cart-1" });
     render(
       <>
-        <GiftWithPurchase snapshot={promo} />
+        <GiftWithPurchase currency="AED" snapshot={promo} />
         <GiftChoiceHost />
       </>,
     );
@@ -287,7 +287,7 @@ describe("gift with purchase", () => {
         },
       ],
     });
-    render(<GiftWithPurchase snapshot={promo} selectable={false} />);
+    render(<GiftWithPurchase currency="AED" snapshot={promo} selectable={false} />);
     expect(
       screen.getByRole("heading", { name: "Arabian Oud Sample" }),
     ).toBeInTheDocument();
@@ -298,7 +298,7 @@ describe("gift with purchase", () => {
 
   it("shows a removed gift instead of adding it", () => {
     render(
-      <GiftWithPurchase
+      <GiftWithPurchase currency="AED"
         snapshot={snapshot({
           gifts: [
             {

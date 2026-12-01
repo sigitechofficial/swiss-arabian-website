@@ -58,7 +58,7 @@ function setup(send: ReturnType<typeof vi.fn>) {
 
 const openChat = async (user: ReturnType<typeof userEvent.setup>) => {
   await user.click(screen.getByRole("button", { name: /chat with our shopping assistant/i }));
-  await screen.findByRole("dialog", { name: "Fragrance Concierge" });
+  await screen.findByRole("dialog", { name: "Swiss Arabian AI Advisor" });
 };
 
 describe("AssistantWidget: the customer's own orders and requests", () => {
@@ -69,7 +69,7 @@ describe("AssistantWidget: the customer's own orders and requests", () => {
     await user.type(await screen.findByLabelText("Your message"), "Can I return my order?");
     await user.click(screen.getByRole("button", { name: "Send" }));
 
-    const panel = screen.getByRole("dialog", { name: "Fragrance Concierge" });
+    const panel = screen.getByRole("dialog", { name: "Swiss Arabian AI Advisor" });
     expect(await within(panel).findByText("Here is what I can see for your latest order:")).toBeInTheDocument();
     const cards = within(panel).getByRole("region", { name: "Your recent orders" });
     expect(within(cards).getByText(NUMBER)).toBeInTheDocument();
@@ -82,7 +82,8 @@ describe("AssistantWidget: the customer's own orders and requests", () => {
       "/return-terms",
     ]);
     // The shopper's message carried the text only: no order, no customer.
-    expect(send).toHaveBeenCalledWith({ message: "Can I return my order?", zoneCode: "UAE", locale: "en" });
+    // Only the text, market and language; onDraft is a local callback, never sent.
+    expect(send).toHaveBeenCalledWith({ message: "Can I return my order?", zoneCode: "UAE", locale: "en", onDraft: expect.any(Function) });
   });
 
   it("draws the requests as cards, and the follow-up button asks the question again as typed text", async () => {

@@ -30,6 +30,12 @@ export type SubscriptionCycleSnapshot = {
   cycleNumber: number;
   status: string;
   sku?: string | null;
+  /** The name of what the box held (the catalogue's), from the backend (U127). */
+  name?: string | null;
+  /** The photo of what the box held, from the backend. */
+  imageUrl?: string | null;
+  /** The free gift the box carried (decided when it was charged). */
+  gift?: { sku: string; name: string } | null;
   orderId?: string | null;
   orderNumber?: string | null;
   orderStatus?: string | null;
@@ -43,6 +49,8 @@ export type SubscriptionMonthRow = {
   month: number;
   label: string;
   fragrance: string | null;
+  /** The free gift's name, on a paid box that carried one; never promised for upcoming months. */
+  gift: string | null;
   imageUrl: string | null;
   billingDate: string | null;
   payment: TrackerPaymentStatus;
@@ -138,14 +146,22 @@ export function subscriptionCheckoutShowsPaymentForm(view: {
   return !(view.paymentState === "SUCCESS" && view.status === "ACTIVE");
 }
 
-/** The calendar month a shipment falls in ("March"), named in the page's language. */
+/**
+ * The calendar month a shipment falls in ("March"), named in the page's language. The month is the
+ * one in the market's time zone (F69: a box paid at 1 am on 1 April in Dubai is April, not the
+ * 31 March of UTC).
+ */
 export function subscriptionMonthName(
   registeredAt: string | null | undefined,
   shipment: number,
   locale: string = DEFAULT_LOCALE,
+  timeZone = "UTC",
 ): string {
   const start = registeredAt ? new Date(registeredAt) : null;
-  const base = start && !Number.isNaN(start.getTime()) ? start.getUTCMonth() : 0;
+  const base =
+    start && !Number.isNaN(start.getTime())
+      ? Number(new Intl.DateTimeFormat("en-US", { month: "numeric", timeZone }).format(start)) - 1
+      : 0;
   const index = (base + Math.max(1, shipment) - 1) % 12;
   return new Intl.DateTimeFormat(intlLocale(locale), { month: "long", timeZone: "UTC" }).format(
     new Date(Date.UTC(2000, index, 1)),
@@ -182,8 +198,10 @@ function deliveryFromCycle(cycle: SubscriptionCycleSnapshot | undefined): Tracke
   const orderNumber = cycle?.orderNumber?.trim() || "";
   if (!orderId && !orderNumber) {
     if (cycle?.status?.toUpperCase() === "SKIPPED") return "NOT_CREATED";
+    // An order is on its way only once the month is paid; an unpaid month (bank check, failed
+    // payment) has none coming yet.
     const payment = paymentFromCycle(cycle?.status);
-    return cycle && payment !== "UPCOMING" ? "ORDER_PENDING" : "NOT_CREATED";
+    return cycle && payment === "PAID" ? "ORDER_PENDING" : "NOT_CREATED";
   }
   const order = cycle?.orderStatus?.toUpperCase() ?? "";
   const fulfillment = cycle?.fulfillmentStatus?.toUpperCase() ?? "";
@@ -214,6 +232,8 @@ export function buildSubscriptionMonths(input: {
   cycles?: SubscriptionCycleSnapshot[];
   /** The page's locale, for month names. */
   locale?: string;
+  /** The market's time zone: month names on its calendar (F69). */
+  timeZone?: string;
 }): SubscriptionMonthRow[] {
   const cycles = new Map((input.cycles ?? []).map((cycle) => [cycle.cycleNumber, cycle]));
   let nextOpenMonth = 0;
@@ -233,8 +253,10 @@ export function buildSubscriptionMonths(input: {
     const planned = plannedMonth(input.mode, input.queue, input.surpriseSchedule, month);
     return {
       month,
-      label: subscriptionMonthName(input.registeredAt, month, input.locale),
-      fragrance: planned.fragrance || cycle?.sku?.trim() || null,
+      label: subscriptionMonthName(input.registeredAt, month, input.locale, input.timeZone),
+      // U127: a charged month names what it held; a month still to come, what is planned.
+      fragrance: cycle?.name?.trim() || planned.fragrance || cycle?.sku?.trim() || null,
+      gift: skipped ? null : cycleGiftName(cycle),
       imageUrl: planned.imageUrl,
       billingDate: !skipped && payment !== "PAID" && month === nextOpenMonth ? input.nextBillingAt : null,
       payment,
@@ -247,6 +269,10 @@ export function buildSubscriptionMonths(input: {
       trackingUrl: skipped || !trackingUrl || !/^https?:\/\//i.test(trackingUrl) ? null : trackingUrl,
     };
   });
+}
+
+function cycleGiftName(cycle: SubscriptionCycleSnapshot | undefined): string | null {
+  return cycle?.gift?.name?.trim() || cycle?.gift?.sku?.trim() || null;
 }
 
 /** The calendar month of a date ("February"), in the market's time zone. */
@@ -278,10 +304,15 @@ export function buildMonthsFromUpcoming(input: {
   upcoming: SubscriptionUpcomingMonth[];
   registeredAt?: string | null;
   locale?: string;
-  timeZone?: string;
+  /** The market's time zone: months are named on its calendar (required, never UTC by default). */
+  timeZone: string;
+  /** F74: only this agreement year's months are shown (year 2 = months 13–24). */
+  planYear?: { firstCycle: number; lastCycle: number } | null;
 }): SubscriptionMonthRow[] {
   const locale = input.locale ?? DEFAULT_LOCALE;
-  const tz = input.timeZone ?? "UTC";
+  const tz = input.timeZone;
+  const inYear = (cycleNumber: number) =>
+    !input.planYear || (cycleNumber >= input.planYear.firstCycle && cycleNumber <= input.planYear.lastCycle);
   const ahead = new Set(input.upcoming.flatMap((row) => (row.cycleNumber == null ? [] : [row.cycleNumber])));
   // A skip recorded for a billing day the backend now lists (e.g. one a pause covers) is shown
   // once, from the upcoming list.
@@ -292,7 +323,7 @@ export function buildMonthsFromUpcoming(input: {
     !!cycle.periodStart &&
     listedDays.some((day) => Math.abs(day - new Date(cycle.periodStart as string).getTime()) < DAY_MS);
   const recorded = [...input.cycles]
-    .filter((cycle) => !ahead.has(cycle.cycleNumber) && !listed(cycle))
+    .filter((cycle) => inYear(cycle.cycleNumber) && !ahead.has(cycle.cycleNumber) && !listed(cycle))
     .sort((a, b) => a.cycleNumber - b.cycleNumber)
     .map((cycle) => {
       const payment = paymentFromCycle(cycle.status);
@@ -303,9 +334,10 @@ export function buildMonthsFromUpcoming(input: {
       return {
         label: cycle.periodStart
           ? monthNameOf(cycle.periodStart, locale, tz)
-          : subscriptionMonthName(input.registeredAt, cycle.cycleNumber, locale),
-        fragrance: skipped ? null : item?.name || cycle.sku?.trim() || null,
-        imageUrl: skipped ? null : item?.imageUrl ?? null,
+          : subscriptionMonthName(input.registeredAt, cycle.cycleNumber, locale, tz),
+        fragrance: skipped ? null : cycle.name?.trim() || item?.name || cycle.sku?.trim() || null,
+        gift: skipped ? null : cycleGiftName(cycle),
+        imageUrl: skipped ? null : cycle.imageUrl?.trim() || item?.imageUrl || null,
         billingDate: null,
         payment,
         orderNumber: skipped ? null : cycle.orderNumber?.trim() || null,
@@ -322,7 +354,10 @@ export function buildMonthsFromUpcoming(input: {
     return {
       label: monthNameOf(row.date, locale, tz),
       fragrance: row.fragrance ? item?.name || row.fragrance.name || row.fragrance.sku : null,
-      imageUrl: item?.imageUrl ?? null,
+      // The gift is chosen when the box is charged: nothing is promised for a coming month.
+      gift: null,
+      // The backend sends each coming box's own photo (the planner may take it from the pool).
+      imageUrl: row.fragrance?.imageUrl?.trim() || item?.imageUrl || null,
       billingDate: row.status === "UPCOMING" ? row.date : null,
       payment: (row.status === "UPCOMING" ? "UPCOMING" : row.status) as TrackerPaymentStatus,
       orderNumber: null,
@@ -340,10 +375,11 @@ export function buildMonthsFromUpcoming(input: {
 export function monthsFromAgreement(
   detail: Pick<
     SubscriptionDetail,
-    "selectionMode" | "status" | "billingEnabled" | "nextBillingAt" | "nextChargeAt" | "registeredAt" | "queue" | "surpriseSchedule" | "billingCycles" | "upcomingMonths"
+    "selectionMode" | "status" | "billingEnabled" | "nextBillingAt" | "nextChargeAt" | "registeredAt" | "queue" | "surpriseSchedule" | "billingCycles" | "upcomingMonths" | "planYear"
   >,
-  locale: string = DEFAULT_LOCALE,
-  timeZone?: string,
+  locale: string,
+  /** The market's time zone (F69: required, so a caller can't fall back to UTC month names). */
+  timeZone: string,
 ): SubscriptionMonthRow[] {
   if (detail.upcomingMonths) {
     return buildMonthsFromUpcoming({
@@ -354,6 +390,7 @@ export function monthsFromAgreement(
       registeredAt: detail.registeredAt,
       locale,
       timeZone,
+      planYear: detail.planYear ?? null,
     });
   }
   return buildSubscriptionMonths({
@@ -367,5 +404,6 @@ export function monthsFromAgreement(
     surpriseSchedule: detail.surpriseSchedule,
     cycles: detail.billingCycles,
     locale,
+    timeZone,
   });
 }

@@ -26,10 +26,16 @@ function monthStatusChip(row: SubscriptionMonthRow, t: Translator): { label: str
   return { label: t("subs.text.upcoming"), className: "bg-[#FBF8F2] text-[#6E5A50]" };
 }
 
-function orderLine(row: SubscriptionMonthRow, t: Translator): string {
+/**
+ * The month's order line: its number once ordered, "being created" while it's on the way, a note
+ * when it's paid without one yet. Nothing for months still to come: they can't have an order, and
+ * their "Upcoming" chip and date already say so.
+ */
+function orderLine(row: SubscriptionMonthRow, t: Translator): string | null {
   if (row.orderNumber) return row.orderNumber;
+  if (row.delivery === "ORDER_PENDING") return t(TRACKER_DELIVERY_LABEL.ORDER_PENDING);
   if (row.payment === "PAID") return t("subs.tracker.noReference");
-  return t(TRACKER_DELIVERY_LABEL.NOT_CREATED);
+  return null;
 }
 
 export function SubscriptionMonthlyTracker({
@@ -38,7 +44,7 @@ export function SubscriptionMonthlyTracker({
 }: {
   detail: Pick<
     SubscriptionDetail,
-    "selectionMode" | "status" | "billingEnabled" | "nextBillingAt" | "registeredAt" | "queue" | "surpriseSchedule" | "billingCycles"
+    "selectionMode" | "status" | "billingEnabled" | "nextBillingAt" | "registeredAt" | "queue" | "surpriseSchedule" | "billingCycles" | "upcomingMonths" | "planYear"
   >;
   cycles?: SubscriptionCycleSnapshot[];
 }) {
@@ -51,31 +57,30 @@ export function SubscriptionMonthlyTracker({
       billingCycles: cycles ?? detail.billingCycles,
     },
     locale,
+    timeZone,
   );
-  const list = (rows: SubscriptionMonthRow[]) => rows.map((row) => row.label).join(t("subs.registered.listSeparator"));
-
-  const ordered = months.filter((row) => row.payment === "PAID" || row.payment === "SKIPPED" || row.orderNumber).length;
-  const delivered = months.filter((row) => row.delivery === "DELIVERED");
-  const notDelivered = months.filter((row) => Boolean(row.orderNumber) && row.delivery !== "DELIVERED" && row.delivery !== "SHIPPED");
+  // U137: one line for where the year stands (each month's chip says the rest); paid months are
+  // counted in the plan-progress tile, so they aren't repeated here.
+  const delivered = months.filter((row) => row.delivery === "DELIVERED").length;
+  const onTheWay = months.filter(
+    (row) => (row.payment === "PAID" || row.payment === "PROCESSING") && row.delivery !== "DELIVERED",
+  ).length;
+  const skipped = months.filter((row) => row.payment === "SKIPPED").length;
+  const toCome = detail.status === "CANCELLED" ? 0 : months.filter((row) => row.payment === "UPCOMING").length;
+  const summary = [
+    delivered ? t("subs.tracker.countDelivered", { count: delivered }) : null,
+    onTheWay ? t("subs.tracker.countOnTheWay", { count: onTheWay }) : null,
+    skipped ? t("subs.tracker.countSkipped", { count: skipped }) : null,
+    toCome ? t("subs.tracker.countToCome", { count: toCome }) : null,
+  ].filter((part): part is string => Boolean(part));
 
   return (
     <section className="flex flex-col gap-5 rounded-[20px] border border-[#E6DCCB] bg-white p-6" aria-labelledby="subscription-months">
-      <div className="flex flex-wrap items-baseline justify-between gap-3">
-        <div className="flex flex-col gap-1">
-          <h2 id="subscription-months" className="m-0 text-[22px] font-bold text-[#2B1D17]">{t("subs.tracker.title")}</h2>
-          <span className="text-sm text-[#6E5A50]">
-            {t("subs.tracker.paidOfTotal", { paid: months.filter((row) => row.payment === "PAID").length, total: months.filter((row) => row.payment !== "PAUSED").length })}
-          </span>
-          <span className="text-sm font-medium text-[#2B1D17]">
-            {delivered.length ? t("subs.tracker.deliveredList", { months: list(delivered) }) : t("subs.tracker.noneDelivered")}
-            {notDelivered.length ? ` · ${t("subs.tracker.notDeliveredList", { months: list(notDelivered) })}` : ""}
-          </span>
-        </div>
-        <div className="flex flex-wrap gap-3.5 text-[13px] text-[#5A463C]">
-          <span className="inline-flex items-center gap-1.5"><span className="size-2.5 rounded-full bg-[#2E7D45]" />{t("subs.text.delivered")}</span>
-          <span className="inline-flex items-center gap-1.5"><span className="size-2.5 rounded-full bg-[#C9842A]" />{t("subs.tracker.notDelivered")}</span>
-          <span className="inline-flex items-center gap-1.5"><span className="size-2.5 rounded-full border-2 border-dashed border-[#B9A68F]" />{t("subs.text.upcoming")}</span>
-        </div>
+      <div className="flex flex-col gap-1">
+        <h2 id="subscription-months" className="m-0 text-[22px] font-bold text-[#2B1D17]">{(detail.planYear?.number ?? 1) > 1 ? t("subs.tracker.titleYear", { year: detail.planYear!.number }) : t("subs.tracker.title")}</h2>
+        {summary.length ? (
+          <span className="text-sm font-medium text-[#5A463C]">{summary.join(t("subs.tracker.partSeparator"))}</span>
+        ) : null}
       </div>
       <ol className="m-0 grid list-none grid-cols-2 gap-3.5 p-0 sm:grid-cols-4">
         {months.map((row) => {
@@ -98,8 +103,18 @@ export function SubscriptionMonthlyTracker({
               key={row.month}
               className={`flex min-w-0 flex-col gap-2.5 rounded-[14px] bg-white p-2.5 ${border}`}
             >
-              <div className={`flex aspect-square items-center justify-center overflow-hidden rounded-[10px] ${chosen ? "bg-[#F1E6D6]" : "border-2 border-dashed border-[#D9CBB6] bg-[#FBF8F2] text-[13px] font-semibold text-[#6E5A50]"}`}>
-                {chosen ? (row.imageUrl ? <MediaImage src={row.imageUrl} alt="" width={200} height={200} className="h-full w-full object-contain p-2" /> : <FragranceMark />) : idle ? t(row.payment === "PAUSED" ? "subs.text.pausedMonth" : "subs.text.skipped") : t("subs.tracker.notChosen")}
+              <div className={`flex aspect-square items-center justify-center overflow-hidden rounded-[10px] ${chosen ? "bg-white" : "border-2 border-dashed border-[#D9CBB6] bg-[#FBF8F2] text-[13px] font-semibold text-[#6E5A50]"}`}>
+                {chosen ? (
+                  row.imageUrl ? <MediaImage src={row.imageUrl} alt="" width={200} height={200} className="h-full w-full object-contain p-2" /> : <FragranceMark />
+                ) : idle ? (
+                  // The chip below names it (Skipped / Paused): the box shows a quiet mark, not the word twice.
+                  <svg viewBox="0 0 24 24" className="size-8 text-[#B9A890]" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" aria-hidden="true">
+                    <circle cx="12" cy="12" r="8.5" />
+                    <path d="M6 18 18 6" />
+                  </svg>
+                ) : (
+                  t("subs.tracker.notChosen")
+                )}
               </div>
               <div className="flex flex-col gap-1 px-0.5">
                 <strong className="text-[15px] font-bold text-[#2B1D17]">{row.label}</strong>
@@ -109,12 +124,16 @@ export function SubscriptionMonthlyTracker({
                   <span dir="auto" className={idle ? "min-w-0" : "min-w-0 truncate"} title={row.fragrance ?? undefined}>
                     {row.fragrance ?? (idle ? t("subs.tracker.nothingSent") : t("subs.tracker.notPlanned"))}
                   </span>
-                  {row.payment === "FAILED" || row.payment === "ACTION_REQUIRED" ? <span className="shrink-0 font-semibold">{t(TRACKER_PAYMENT_LABEL[row.payment])}</span> : null}
                 </span>
-                {idle ? null : (
+                {row.gift ? (
+                  <span className="min-w-0 truncate text-xs text-[#5A463C]" dir="auto" title={row.gift}>
+                    {t("subs.tracker.freeGift", { name: row.gift })}
+                  </span>
+                ) : null}
+                {idle || !orderLine(row, t) ? null : (
                   <span className="text-xs text-[#6E5A50]">
                     <bdi className="block truncate" title={row.orderNumber ?? undefined}>
-                      {row.orderNumber ? row.orderNumber : row.delivery === "ORDER_PENDING" ? t(TRACKER_DELIVERY_LABEL.ORDER_PENDING) : orderLine(row, t)}
+                      {orderLine(row, t)}
                     </bdi>
                     {row.trackHref && row.orderId ? (
                       <LocaleLink href={row.trackHref} className="mt-1 inline-block font-semibold text-[#8E4636]">

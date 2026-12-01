@@ -19,6 +19,9 @@ export const checkoutSummaryChevron =
 export const checkoutLayout =
   "grid grid-cols-[minmax(0,1.4fr)_minmax(280px,420px)] items-start gap-[clamp(28px,4vw,48px)] pt-0 pb-[clamp(3rem,6vw,5rem)] max-[860px]:flex max-[860px]:flex-col max-[860px]:items-stretch max-[860px]:gap-0";
 
+/** After payment the success view replaces the form: same bottom gap above the footer. */
+export const checkoutSuccessLayout = "flex flex-col gap-6 pb-[clamp(3rem,6vw,5rem)]";
+
 export const checkoutForm =
   "flex flex-col gap-5 max-[860px]:order-3 max-[860px]:w-full";
 
@@ -46,6 +49,13 @@ export const fld =
   "flex flex-col gap-1.5 text-[0.8125rem] font-normal text-[var(--ink,#241f1b)] [&>span]:text-[0.62rem] [&>span]:font-normal [&>span]:tracking-[0.04em] [&>span]:text-[var(--ink-2,#5b5148)] [&>span]:uppercase [&_input]:min-h-[46px] [&_input]:rounded-lg [&_input:not([type=checkbox])]:border-0 [&_input:not([type=checkbox])]:shadow-[inset_0_0_0_0.5px_#8a8a8a] [&_input:not([type=checkbox])]:bg-transparent [&_input]:px-3.5 [&_input]:text-[0.875rem] [&_input]:font-normal [&_input]:text-[var(--ink,#241f1b)] [&_input]:[font-family:inherit] [&_input]:outline-none focus:[&_input:not([type=checkbox])]:shadow-[inset_0_0_0_0.5px_#8a8a8a] focus:[&_input]:outline-none focus-visible:[&_input]:outline-none [&_select]:min-h-[46px] [&_select]:rounded-lg [&_select]:border-0 [&_select]:shadow-[inset_0_0_0_0.5px_#8a8a8a] [&_select]:bg-transparent [&_select]:px-3.5 [&_select]:text-[0.875rem] [&_select]:font-normal [&_select]:text-[var(--ink,#241f1b)] [&_select]:[font-family:inherit] [&_select]:outline-none focus:[&_select]:outline-none [&_textarea]:min-h-[46px] [&_textarea]:rounded-lg [&_textarea]:border-0 [&_textarea]:shadow-[inset_0_0_0_0.5px_#8a8a8a] [&_textarea]:bg-transparent [&_textarea]:px-3.5 [&_textarea]:text-[0.875rem] [&_textarea]:font-normal [&_textarea]:text-[var(--ink,#241f1b)] [&_textarea]:[font-family:inherit] [&_textarea]:outline-none focus:[&_textarea]:outline-none [&_input[aria-invalid=true]]:shadow-[inset_0_0_0_0.5px_#b42318] [&_select[aria-invalid=true]]:shadow-[inset_0_0_0_0.5px_#b42318] [&_input[type=checkbox]]:size-[18px] [&_input[type=checkbox]]:min-h-[18px] [&_input[type=checkbox]]:p-0 [&_input[type=checkbox]]:accent-copper max-[767px]:[&_input]:text-[16px] max-[767px]:[&_select]:text-[16px] max-[767px]:[&_textarea]:text-[16px]";
 
 export const fldFull = `${fld} col-span-full`;
+
+/** A dropdown in a checkout form (shared Select / Combobox): the label as `fld`'s, the button as its inputs. */
+export const fldSelectRoot = "flex flex-col gap-1.5";
+export const fldSelectLabel =
+  "text-[0.62rem] font-normal tracking-[0.04em] text-[var(--ink-2,#5b5148)] uppercase";
+export const fldSelectTrigger =
+  "flex min-h-[46px] w-full cursor-pointer items-center justify-between gap-2 rounded-lg border-0 bg-transparent px-3.5 text-start text-[0.875rem] font-normal text-[var(--ink,#241f1b)] shadow-[inset_0_0_0_0.5px_#8a8a8a] outline-none [font-family:inherit] focus-visible:shadow-[inset_0_0_0_1px_var(--copper,#8c4435)] aria-expanded:shadow-[inset_0_0_0_1px_var(--copper,#8c4435)] aria-invalid:shadow-[inset_0_0_0_0.5px_#b42318] max-[767px]:text-[16px]";
 
 export const fldCheck =
   `${fld} flex-row items-center gap-2.5 font-medium [&>span]:text-[0.875rem]! [&>span]:tracking-normal! [&>span]:text-[var(--ink,#241f1b)]! [&>span]:normal-case!`;
@@ -226,13 +236,28 @@ export const ocBadgeMark =
 export const ocMeta =
   "mb-7 grid w-full grid-cols-[minmax(max-content,1.6fr)_repeat(3,minmax(0,1fr))] rounded-[var(--radius-lg,4px)] border border-[var(--line,#d9ccb4)] bg-white text-left max-[640px]:grid-cols-1 [&_dt]:m-0 [&_dt]:mb-1.5 [&_dt]:text-[0.6rem] [&_dt]:font-medium [&_dt]:tracking-[0.1em] [&_dt]:text-[var(--ink-2,#5b5148)] [&_dt]:uppercase [&_dd]:m-0 [&_dd]:text-[0.85rem] [&_dd]:font-medium [&_dd]:break-words [&_dd[dir=ltr]]:whitespace-nowrap [&_dd]:text-[var(--ink,#241f1b)] [&>div]:min-w-0 [&>div]:border-s [&>div]:border-[var(--line,#d9ccb4)] [&>div]:px-5 [&>div]:py-4 [&>div:first-child]:border-s-0 max-[640px]:[&_dt]:mb-0 max-[640px]:[&_dd]:text-right max-[640px]:[&>div]:flex max-[640px]:[&>div]:min-w-0 max-[640px]:[&>div]:flex-wrap max-[640px]:[&>div]:items-center max-[640px]:[&>div]:justify-between max-[640px]:[&>div]:gap-x-3 max-[640px]:[&>div]:gap-y-1.5 max-[640px]:[&>div]:border-s-0 max-[640px]:[&>div]:border-t max-[640px]:[&>div]:px-4 max-[640px]:[&>div]:py-3 max-[640px]:[&>div:first-child]:border-t-0";
 
+/**
+ * The subscription success summary (plan, monthly total, first order, next payment): the same
+ * card as ocMeta, with the first-order column as wide as its order number (an identifier is never
+ * broken across lines, U75) and the plan name allowed to wrap instead.
+ */
+export const ocMetaSubscription = ocMeta.replace(
+  "grid-cols-[minmax(max-content,1.6fr)_repeat(3,minmax(0,1fr))]",
+  "grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)_minmax(max-content,1.2fr)_minmax(0,1.1fr)]",
+);
+
+/** A value over a second line (an order number over its status): stacked, the number kept whole. */
+export const ocMetaStacked = "flex flex-col items-start gap-1 [&_bdi]:whitespace-nowrap";
+
 export const ocMetaNumber = "flex items-center gap-2 [&_span]:tracking-[0.02em] [&_span]:whitespace-nowrap";
 
 export const ocCopy =
   "cursor-pointer rounded-full border border-[var(--line,#d9ccb4)] bg-transparent px-2 py-0.5 text-[0.6rem]! tracking-[0.06em] text-[var(--ink-2,#5b5148)]! uppercase [font:inherit]! hover:border-copper hover:text-copper!";
 
+// A column is at least 200px only when the row is that wide (min(100%,…)): on a phone the
+// buttons stack instead of pushing the page wider than the screen (U75).
 export const ocActions =
-  "grid w-full max-w-[540px] grid-cols-[repeat(auto-fit,minmax(200px,1fr))] gap-3";
+  "grid w-full max-w-[540px] grid-cols-[repeat(auto-fit,minmax(min(100%,200px),1fr))] gap-3";
 
 export const ocBody =
   "mx-auto grid max-w-[1040px] grid-cols-[minmax(0,1.55fr)_minmax(280px,1fr)] items-start gap-5 px-0 pb-20 max-[860px]:grid-cols-1";

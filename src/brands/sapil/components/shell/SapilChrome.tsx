@@ -7,6 +7,7 @@ import { useAnnouncementBar, useCmsGlobalRegion, useFooterContent } from "@/feat
 import { useMarketSettings } from "@/features/markets/hooks/useMarketSettings";
 import { useStorefrontMarkets } from "@/features/markets/hooks/useStorefrontMarkets";
 import { useNavigation } from "@/features/navigation";
+import { signInHref } from "@/features/auth/utils/signInHref";
 import { GiftChoiceHost } from "@/features/promotions/components/GiftChoiceHost";
 import { SapilGiftChoiceDialog } from "../bag/SapilGiftChoiceDialog";
 import { useHydrated } from "@/hooks/useHydrated";
@@ -83,7 +84,8 @@ export function SapilChrome({ children, beforeFooter }: { children: ReactNode; b
   const chips = useMemo(() => shopByChips(shopByNav, headerNav), [shopByNav, headerNav]);
   const columns = useMemo(() => footerColumnsFromNav(footerItems), [footerItems]);
   const sale = priceEditChip(settings.priceEditTiers, settings.currencyCode, (amount) => t("shell.underPrice", { amount }), price);
-  const accountHref = isAuthenticated ? "/account" : "/login";
+  // Signed out: sign in and come back to this page (signInHref).
+  const accountHref = isAuthenticated ? "/account" : signInHref(pathname);
   const closeMenu = useCallback(() => setMenuOpen(false), []);
   const openSearch = useCallback(() => setSearchOpen(true), [setSearchOpen]);
 

@@ -59,15 +59,6 @@ export const topbarFlagImg =
 
 export const topbarFlagOnTrigger = "shadow-[0_0_0_1px_rgba(255,255,255,0.28)]";
 
-export const topbarCaret =
-  "size-2 shrink-0 opacity-75 transition-transform duration-200 ease-linear group-data-[open]/menu:rotate-180";
-
-export const topbarMenuPanel =
-  "absolute inset-e-0 top-[calc(100%+4px)] z-20 m-0 min-w-[8.5rem] list-none bg-[#faf6ee] px-0 py-[0.3rem] shadow-[0_10px_28px_rgba(36,31,27,0.14)] border border-[#d9ccb4]";
-
-export const topbarMenuOption =
-  "flex w-full cursor-pointer items-center gap-[0.4rem] border-0 bg-transparent px-[0.7rem] py-[0.4rem] text-start text-[0.6rem]! font-normal! tracking-[0.08em] text-[#241f1b]! uppercase [font:inherit]! hover:bg-[#f3ebda] hover:text-copper! aria-selected:bg-[#f3ebda] aria-selected:text-copper!";
-
 export const navShell =
   "flex min-h-14 items-center justify-between gap-6 py-2 transition-[padding,min-height,gap] duration-[0.45s] ease-[cubic-bezier(0.22,1,0.36,1)] max-[1200px]:grid max-[1200px]:min-h-14 max-[1200px]:grid-cols-[auto_minmax(0,1fr)_auto] max-[1200px]:items-center max-[1200px]:overflow-visible max-[1200px]:py-[0.6rem]";
 

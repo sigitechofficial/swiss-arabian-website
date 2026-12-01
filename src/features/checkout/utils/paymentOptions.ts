@@ -4,7 +4,7 @@ import { providerTextIn } from "./providerText";
 import type { TabbyPrescore } from "../hooks/useTabbyPrescore";
 import type { TamaraPrecheck } from "../hooks/useTamaraPrecheck";
 import type { PaymentMethodOption } from "../types/checkout";
-import { isStripePaymentMethod, paymentMethodNote, upcomingPaymentMethods } from "./methodLabels";
+import { isStripePaymentMethod, paymentMethodNote } from "./methodLabels";
 import { isTabbyPaymentMethod, tabbySnippetConfig, type TabbyLang, TABBY_METHOD_TITLE } from "./tabby";
 import { isTamaraPaymentMethod, tamaraPublicKeyFrom } from "./tamara";
 
@@ -20,7 +20,7 @@ export type PayMark = "visa" | "mc" | "amex";
  */
 export type PayRow = {
   key: string;
-  kind: "apple_pay" | "google_pay" | "card" | "method" | "upcoming";
+  kind: "apple_pay" | "google_pay" | "card" | "method";
   title: string;
   sub?: string;
   marks?: PayMark[];
@@ -46,18 +46,20 @@ export type PayRow = {
   tamaraMessage?: string;
 };
 
-export type PayGroup = { id: "stripe" | "paymob" | "other" | "more"; title: string | null; rows: PayRow[] };
+export type PayGroup = { id: "stripe" | "paymob" | "other"; title: string | null; rows: PayRow[] };
 
+/**
+ * Checkout's payment rows: only the methods switched on for the market in the admin
+ * (Market → Payments), in the order the backend sends them. Nothing is advertised that the
+ * market does not offer, and no country decides the order.
+ */
 export function paymentGroups(
   methods: PaymentMethodOption[],
-  countryCode: string | null | undefined,
   tabbyPrescore: TabbyPrescore,
   tabbyLang: TabbyLang,
   tamaraPrecheck: TamaraPrecheck = { state: "idle" },
   t: Translator = pageTranslator(),
 ): PayGroup[] {
-  const country = (countryCode || "AE").toUpperCase();
-  const stripeFirst = !["SA", "EG", "PK"].includes(country);
   const stripe = methods.find((method) => isStripePaymentMethod(method));
   const paymob = methods.find((method) => method.providerCode?.toLowerCase() === "paymob");
   const used = new Set([stripe?.zonePaymentMethodId, paymob?.zonePaymentMethodId].filter(Boolean));
@@ -122,7 +124,12 @@ export function paymentGroups(
       }
     : null;
 
-  for (const group of stripeFirst ? [stripeGroup, paymobGroup] : [paymobGroup, stripeGroup]) {
+  // The two card providers in the market's own order (the order its methods are listed in).
+  const providerGroups = [
+    { group: stripeGroup, at: stripe ? methods.indexOf(stripe) : -1 },
+    { group: paymobGroup, at: paymob ? methods.indexOf(paymob) : -1 },
+  ].sort((a, b) => a.at - b.at);
+  for (const { group } of providerGroups) {
     if (group) groups.push(group);
   }
 
@@ -168,25 +175,6 @@ export function paymentGroups(
         }
         return row;
       }),
-    });
-  }
-
-  const more = (methods.length ? upcomingPaymentMethods(countryCode, methods, t) : []).filter(
-    (method) =>
-      method.selectsProvider !== "stripe" && method.id !== "paymob-apple-pay" && method.id !== "paymob-google-pay",
-  );
-  if (more.length) {
-    groups.push({
-      id: "more",
-      title: t("checkout.pay.more"),
-      rows: more.map((method) => ({
-        key: method.id,
-        kind: "upcoming",
-        title: method.title,
-        sub: method.note,
-        badge: t("checkout.pay.comingSoon"),
-        disabled: true,
-      })),
     });
   }
 

@@ -1,5 +1,6 @@
 "use client";
 
+import { useFailureToast } from "@/components/ui/Toaster";
 import { LocaleLink } from "@/lib/i18n/LocaleLink";
 import { useSearchParams } from "next/navigation";
 import { useHydrated } from "@/hooks/useHydrated";
@@ -40,6 +41,8 @@ export function PaymentCancelView() {
       : retryError.kind === "rejected"
         ? retryError.message
         : retryError.message || copy("checkout.err.retryPayment");
+  // U115: a failed action is also a toast (the line on the page stays).
+  useFailureToast(error, { inline: true });
 
   if (hydrated && !orderId) {
     return (

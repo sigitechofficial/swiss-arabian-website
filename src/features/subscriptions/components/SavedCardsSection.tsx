@@ -1,5 +1,7 @@
 "use client";
 
+import { toastFailure } from "@/components/ui/Toaster";
+import { getUserFacingErrorMessage } from "@/lib/api/userFacingErrors";
 import { useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 
@@ -12,7 +14,7 @@ import { listPaymentInstruments, removePaymentInstrument, type PaymentInstrument
 import { subscriptionKeys } from "../api/subscription.keys";
 import { useSubscriptionMarket } from "../hooks/useSubscriptionContext";
 import { instrumentInUse } from "../utils/subscriptionErrors";
-import { maskedCardLast4 } from "../utils/subscriptionManagement";
+import { cardSchemeName, maskedCardLast4 } from "../utils/subscriptionManagement";
 import { SubscriptionErrorNotice } from "./SubscriptionStates";
 
 type RemovalFailure =
@@ -48,6 +50,13 @@ function SavedCards({ zoneCode }: { zoneCode: string }) {
       await queryClient.invalidateQueries({ queryKey: subscriptionKeys.instruments(zoneCode) });
     } catch (error) {
       const subscriptionIds = instrumentInUse(error);
+      // U115: a toast too; the line under the card (with links to the subscriptions) stays.
+      toastFailure(
+        subscriptionIds
+          ? t("payments.savedCards.inUse")
+          : getUserFacingErrorMessage(error, t("payments.savedCards.removeFailed"), t),
+        { inline: true },
+      );
       setFailure(
         subscriptionIds
           ? { kind: "in_use", instrumentId: card.id, subscriptionIds }
@@ -85,7 +94,7 @@ function SavedCards({ zoneCode }: { zoneCode: string }) {
             <li key={card.id} className="flex flex-col gap-2 rounded-lg border border-sa-border bg-surface p-4">
               <div className="flex items-center justify-between gap-3">
                 <span className="text-[14px] font-semibold text-sa-primary">
-                  {card.cardBrand?.trim() || t("subs.card.card")}
+                  {cardSchemeName(card.cardBrand) ?? t("subs.card.card")}
                   {last4 ? <bdi className="ms-2">{last4}</bdi> : null}
                 </span>
                 <button

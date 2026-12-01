@@ -13,7 +13,7 @@ import {
   type StaffQuoteLineView,
 } from "../types/employeeCheckout";
 
-function money(value: string | null, currency: string): string {
+function money(value: string | null, currency: string | null): string {
   if (!value) return "—";
   const amount = Number(value);
   if (!Number.isFinite(amount)) return value;
@@ -38,7 +38,7 @@ function lineCarriesDiscount(status: StaffLineStatus | null): boolean {
   return status === "APPLIED" || status === "NOT_APPLIED" || status === "BLOCKED_BY_PROMOTION";
 }
 
-function LineRow({ line, currency }: { line: StaffQuoteLineView; currency: string }) {
+function LineRow({ line, currency }: { line: StaffQuoteLineView; currency: string | null }) {
   const t = useShopCopy();
   const name = line.sku ?? t("employee.summary.item");
   const rate = lineCarriesDiscount(line.status) ? rateSuffix(line.percent) : "";
@@ -98,7 +98,7 @@ export function StaffDiscountSummary({
   surface = "cart",
 }: {
   checkout: EmployeeCheckoutView | null;
-  currency: string;
+  currency: string | null;
   /** Personnel numbers are never shown. Kept so older call sites still type-check. */
   showReference?: boolean;
   surface?: "cart" | "checkout" | "order";
@@ -115,7 +115,7 @@ function StaffDiscountDetails({
   t,
 }: {
   checkout: EmployeeCheckoutView;
-  currency: string;
+  currency: string | null;
   surface: "cart" | "checkout" | "order";
   t: Translator;
 }) {
@@ -168,7 +168,7 @@ function StaffDiscountDetails({
           {stageLabel}
         </p>
       ) : null}
-      {holdLabel ? (
+      {holdLabel && holdLabel !== stageLabel ? (
         <p className="mt-2 text-[13px] text-sa-secondary" role="status">
           {holdLabel}
         </p>

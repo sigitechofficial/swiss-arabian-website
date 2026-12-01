@@ -15,8 +15,8 @@ import {
   ocBadgeSuccess,
   ocHero,
   ocHeroIntro,
-  ocMeta,
-  ocMetaNumber,
+  ocMetaStacked,
+  ocMetaSubscription,
 } from "@/styles/checkoutChrome";
 import { ocEm, ocEyebrow, ocTitle } from "@/styles/shopChrome";
 import { subscriptionCheckoutOrderPresentation } from "../utils/subscriptionMonthlyTracker";
@@ -26,6 +26,8 @@ type Props = {
   planName: string;
   currencyCode: string;
   monthlyTotal: string;
+  /** What the next payment charges (a discount code's boxes cost less); the monthly total when unknown. */
+  nextChargeAmount?: string | null;
   nextBillingAt: string | null;
   subscriptionId: string;
   orderState?: "CONFIRMED" | "PENDING" | "NONE" | null;
@@ -40,6 +42,7 @@ export function SubscriptionCheckoutSuccess({
   planName,
   currencyCode,
   monthlyTotal,
+  nextChargeAmount,
   nextBillingAt,
   subscriptionId,
   orderState,
@@ -85,7 +88,7 @@ export function SubscriptionCheckoutSuccess({
       <p className={ocHeroIntro}>
         {t("subs.success.nextSteps")}
       </p>
-      <dl className={ocMeta}>
+      <dl className={ocMetaSubscription}>
         <div>
           <dt>{t("subs.success.plan")}</dt>
           <dd>{planName}</dd>
@@ -97,16 +100,16 @@ export function SubscriptionCheckoutSuccess({
         {/* U10: four equal items (the shared grid has four columns), so no row is left half empty. */}
         <div>
           <dt>{t("subs.success.firstOrder")}</dt>
-          <dd className={order.trackHref ? ocMetaNumber : undefined}>
-            {order.trackHref ? <bdi>{order.orderLabel}</bdi> : order.orderLabel}
-            {order.fulfillmentLabel ? <span className="mt-1 block text-[13px] font-normal">{order.fulfillmentLabel}</span> : null}
+          <dd className={ocMetaStacked}>
+            {order.trackHref ? <bdi dir="ltr">{order.orderLabel}</bdi> : order.orderLabel}
+            {order.fulfillmentLabel ? <span className="text-[13px] font-normal">{order.fulfillmentLabel}</span> : null}
           </dd>
         </div>
         <div>
           <dt>{t("subs.success.nextPayment")}</dt>
           <dd>
             {billingLabel}
-            {nextBillingAt ? <span className="mt-1 block text-[13px] font-normal" dir="ltr">{currencyCode} {monthlyTotal}</span> : null}
+            {nextBillingAt ? <span className="mt-1 block text-[13px] font-normal" dir="ltr">{currencyCode} {nextChargeAmount || monthlyTotal}</span> : null}
           </dd>
         </div>
       </dl>

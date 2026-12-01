@@ -14,7 +14,8 @@ export function SapilLink({ href, ...rest }: SapilLinkProps) {
   return <LocaleLink href={href} {...rest} />;
 }
 
-export type SapilMoney = (amount: number | null | undefined, currency: string) => string;
+/** A price in the page's language. `currency` null: not known, so the amount is shown without one (never in a default currency). */
+export type SapilMoney = (amount: number | null | undefined, currency: string | null | undefined) => string;
 
 /**
  * Prices in the page's language, with the currency's own decimals (see
@@ -36,8 +37,8 @@ export function useSapilMoney(): SapilMoney {
 export function useSapilMoneyParts() {
   const locale = useShopLocale();
   return useCallback(
-    (amount: number, currency: string): MoneyParts =>
-      formatSapilPriceParts(amount, currency, locale) ?? { currency, amount: "" },
+    (amount: number, currency: string | null | undefined): MoneyParts =>
+      formatSapilPriceParts(amount, currency, locale) ?? { currency: currency ?? "", amount: "" },
     [locale],
   );
 }

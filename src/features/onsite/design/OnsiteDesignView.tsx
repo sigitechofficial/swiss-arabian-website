@@ -312,7 +312,6 @@ function LeadForm({ block, ctx }: { block: Extract<ResolvedBlock, { type: "form"
               type="tel"
               autoComplete="tel"
               value={phone}
-              placeholder="+971"
               onChange={(event) => setPhone(event.target.value)}
               style={{ ...fieldStyle, marginTop: 6, fontWeight: 400 }}
               dir="ltr"

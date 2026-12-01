@@ -1,6 +1,8 @@
 "use client";
 
+import { Select } from "@/components/ui/select/Select";
 import { useRef, useState } from "react";
+import { useEmailLinkAnchor } from "../hooks/useEmailLinkAnchor";
 
 import { accountPrimaryCta, orderCancelConfirm, orderNotice, orderNoticeTone } from "@/styles/accountChrome";
 import {
@@ -56,6 +58,8 @@ type Props = {
   pauseUntil?: string | null;
   /** The next charge, the base of the move-date choices. */
   nextBillingAt?: string | null;
+  /** The next payment the customer would see (after a pause: the first one after it); named in the cancel step. */
+  nextChargeAt?: string | null;
   renewalChargePending?: boolean;
   busy: boolean;
   onPause: (months: number | null) => Promise<void>;
@@ -73,6 +77,7 @@ export function SubscriptionManageSection({
   pausedAt,
   pauseUntil,
   nextBillingAt,
+  nextChargeAt,
   renewalChargePending,
   busy,
   onPause,
@@ -165,8 +170,20 @@ export function SubscriptionManageSection({
     </button>
   );
 
+  // F61/F66: the emails' "Skip this month" (#skip) and "Cancel your subscription" (#cancel) open
+  // that step here and bring it into view, when it is offered.
+  const sectionRef = useRef<HTMLElement>(null);
+  const canOpenSkip = Boolean(actions?.canSkip && !skipOff && skipMonths.length > 0);
+  useEmailLinkAnchor("skip", canOpenSkip, () => ask("skip"), sectionRef);
+  useEmailLinkAnchor("cancel", Boolean(actions?.canCancel), () => ask("cancelReason"), sectionRef);
+
   return (
-    <section className="flex flex-col gap-3.5 rounded-[20px] border border-[#E6DCCB] bg-white p-[22px]" aria-labelledby="manage-subscription">
+    <section
+      id="skip"
+      ref={sectionRef}
+      className="flex scroll-mt-28 flex-col gap-3.5 rounded-[20px] border border-[#E6DCCB] bg-white p-[22px]"
+      aria-labelledby="manage-subscription"
+    >
       <div className="flex flex-col gap-3">
         <h2 id="manage-subscription" className="m-0 text-lg font-semibold">
           {t("subs.manage.title")}
@@ -262,21 +279,20 @@ export function SubscriptionManageSection({
 
         {pending === "move" && onMoveDate ? (
           <div>
-            <label className="flex flex-col gap-2 text-[0.9rem]">
-              <span className="font-semibold">{t("subs.manage.moveDateWhich")}</span>
-              <select
-                className="h-11 rounded-xl border border-[#E6DCCB] bg-white px-3"
-                value={moveDays ?? ""}
-                onChange={(event) => setMoveDays(event.target.value === "" ? null : Number(event.target.value))}
-              >
-                <option value="">{t("subs.manage.moveDatePlaceholder")}</option>
-                {moveChoices.map((days) => (
-                  <option key={days} value={days}>
-                    {movedDate(days)}
-                  </option>
-                ))}
-              </select>
-            </label>
+            <Select
+              label={t("subs.manage.moveDateWhich")}
+              placeholder={t("subs.manage.moveDatePlaceholder")}
+              value={moveDays == null ? "" : String(moveDays)}
+              options={moveChoices.flatMap((days) => {
+                const label = movedDate(days);
+                // Only days with a real date (none while the next charge date is unknown).
+                return label ? [{ value: String(days), label }] : [];
+              })}
+              onChange={(next) => setMoveDays(Number(next))}
+              className="flex flex-col gap-2 text-[0.9rem]"
+              labelClassName="font-semibold"
+              triggerClassName="flex h-11 w-full cursor-pointer items-center justify-between gap-2 rounded-xl border border-[#E6DCCB] bg-white px-3 text-start outline-none focus-visible:border-[#8E4636] aria-expanded:border-[#8E4636]"
+            />
             <p className="m-0 mt-2 text-[0.9rem]">{t("subs.manage.moveDateConfirmText")}</p>
             <button
               type="button"
@@ -339,7 +355,12 @@ export function SubscriptionManageSection({
 
         {pending === "cancel" ? (
           <div>
-            <p className="m-0 text-[0.9rem]">{t("subs.manage.cancelConfirmText")}</p>
+            {/* U96: plain words, and the payment that won't be taken, by date. */}
+            <p className="m-0 text-[0.9rem]">
+              {longDate(nextChargeAt)
+                ? t("subs.manage.cancelConfirmDated", { date: longDate(nextChargeAt) ?? "" })
+                : t("subs.manage.cancelConfirmText")}
+            </p>
             {cancellationNotice ? (
               <p className="m-0 mt-2 whitespace-pre-line text-[0.9rem]" lang={cancellationNotice.textLanguage ?? undefined}>
                 {cancellationNotice.text}

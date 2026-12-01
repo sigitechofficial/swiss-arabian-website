@@ -85,8 +85,8 @@ export function PriceEditHero({
   /** sticker ("100+ ships free"; market free-delivery threshold) */
   sticker?: { top: ReactNode; bottom: ReactNode } | null;
   shelf: ShelfBottle[];
-  /** small text on the price tags ("AED") */
-  currencyLabel: string;
+  /** small text on the price tags (the currency code, "KWD"); null when not known (left off) */
+  currencyLabel: string | null;
   LinkComponent: SapilLinkComponent;
 }) {
   return (

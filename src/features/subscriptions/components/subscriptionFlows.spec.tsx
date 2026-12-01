@@ -1,5 +1,6 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { Toaster } from "@/components/ui/Toaster";
+import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -64,7 +65,12 @@ vi.mock("@/features/account/api/customerAccount.service", () => ({
 
 function renderWith(node: ReactNode) {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
-  return render(<QueryClientProvider client={client}>{node}</QueryClientProvider>);
+  return render(
+    <QueryClientProvider client={client}>
+      {node}
+      <Toaster />
+    </QueryClientProvider>,
+  );
 }
 
 const shared = {
@@ -188,7 +194,7 @@ describe("account subscriptions", () => {
     expect(screen.queryByText("Wrong market.")).not.toBeInTheDocument();
   });
 
-  it("edits the queue of an active subscription from canEditQueue and keeps locked months in place", async () => {
+  it("changes the picks in a sheet, month by month, keeping paid months in place (U137)", async () => {
     getMySubscription.mockResolvedValue(agreement({ actions: { ...noActions(), canEditQueue: true, canChangeMode: true } }));
     getSubscriptionQueue.mockResolvedValue({
       selectionMode: "QUEUE",
@@ -209,17 +215,54 @@ describe("account subscriptions", () => {
     replaceSubscriptionQueue.mockResolvedValue({ selectionMode: "QUEUE", provisional: false, allocated: true, items: [], lockedThroughCycle: 1 });
     changeSelectionMode.mockResolvedValue({});
     renderWith(<AccountSubscriptionDetailPageView id="sub-1" />);
-    expect(await screen.findByText("Months 1 to 1 are charged, paid or skipped and stay as they are.")).toBeInTheDocument();
-    expect(screen.getByText("Locked")).toBeInTheDocument();
-    // Month 1 has no controls; month 2 cannot move up into it.
-    const ups = screen.getAllByRole("button", { name: "Up" });
-    expect(ups).toHaveLength(2);
-    expect(ups[0]).toBeDisabled();
-    fireEvent.click(ups[1]!);
-    fireEvent.click(screen.getByRole("button", { name: "Save queue" }));
+    // The tile says where the choice stands; no inline editor or "queue" wording on the page.
+    expect(await screen.findByText(/^2 of \d+ months chosen$/)).toBeInTheDocument();
+    expect(screen.queryByText(/queue/i)).not.toBeInTheDocument();
+    fireEvent.click(await screen.findByRole("button", { name: "Change your picks" }));
+    const sheet = within(await screen.findByRole("dialog"));
+    // Month 1 is paid: shown with its month, no controls; the picks name their months.
+    expect(sheet.queryByRole("button", { name: /Move Alpha/ })).not.toBeInTheDocument();
+    expect(await sheet.findByRole("button", { name: "Move Beta to an earlier month" })).toBeDisabled();
+    expect(sheet.getByRole("button", { name: "Move Gamma to a later month" })).toBeDisabled();
+    // Nothing to save until something changes.
+    expect(sheet.queryByRole("button", { name: "Save your picks" })).not.toBeInTheDocument();
+    fireEvent.click(sheet.getByRole("button", { name: "Move Gamma to an earlier month" }));
+    fireEvent.click(sheet.getByRole("button", { name: "Save your picks" }));
     await waitFor(() => expect(replaceSubscriptionQueue).toHaveBeenCalledWith("sub-1", "UAE", ["a", "c", "b"]));
+    expect(await screen.findByText("Your picks are saved.")).toBeInTheDocument();
+    // U132: one entry point that explains the change, then confirms it.
+    fireEvent.click(screen.getByRole("button", { name: "Change how fragrances are chosen" }));
+    fireEvent.click(screen.getByRole("radio", { name: /^Surprise me/ }));
+    expect(screen.getByText(/^The change starts with your (box on|next box)/)).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Switch to Surprise me" }));
-    await waitFor(() => expect(changeSelectionMode).toHaveBeenCalledWith("sub-1", "UAE", "SURPRISE"));
+    await waitFor(() => expect(changeSelectionMode).toHaveBeenCalledWith("sub-1", "UAE", "SURPRISE", undefined));
+  });
+
+  it("switches Surprise me to Pick my own with the fragrances chosen in the same step (U132)", async () => {
+    getMySubscription.mockResolvedValue(
+      agreement({ selectionMode: "SURPRISE", queue: [], actions: { ...noActions(), canChangeMode: true } }),
+    );
+    listPlanProducts.mockResolvedValue([
+      { variantId: "a", productId: "p", sku: "A", name: "Alpha" },
+      { variantId: "b", productId: "p", sku: "B", name: "Beta" },
+    ]);
+    changeSelectionMode.mockResolvedValue({});
+    renderWith(<AccountSubscriptionDetailPageView id="sub-1" />);
+    fireEvent.click(await screen.findByRole("button", { name: "Change how fragrances are chosen" }));
+    fireEvent.click(screen.getByRole("radio", { name: /^Pick my own/ }));
+    const switchButton = screen.getByRole("button", { name: "Switch to Pick my own" });
+    // Nothing chosen yet: the switch waits, and says why.
+    expect(switchButton).toBeDisabled();
+    expect(screen.getByText("Choose at least one fragrance to switch.")).toBeInTheDocument();
+    // Each button names its fragrance; picks are labelled by the box month they go to.
+    fireEvent.click(await screen.findByRole("button", { name: "Add Beta" }));
+    fireEvent.click(screen.getByRole("button", { name: "Add Alpha" }));
+    expect(screen.getByText(/^2 of \d+ chosen$/)).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /^Remove Beta from your \w+ box$/ })).toBeInTheDocument();
+    await waitFor(() => expect(switchButton).toBeEnabled());
+    fireEvent.click(switchButton);
+    // The list goes with the switch, in the order chosen.
+    await waitFor(() => expect(changeSelectionMode).toHaveBeenCalledWith("sub-1", "UAE", "QUEUE", ["b", "a"]));
   });
 
   it("explains SUB_CYCLE_LOCKED and reloads the queue", async () => {
@@ -239,11 +282,10 @@ describe("account subscriptions", () => {
       new ApiClientError(409, { code: "SUB_CYCLE_LOCKED", message: "Locked." }, undefined, { cycleNumber: 2 }),
     );
     renderWith(<AccountSubscriptionDetailPageView id="sub-1" />);
-    fireEvent.click((await screen.findAllByRole("button", { name: "Down" }))[0]!);
-    fireEvent.click(screen.getByRole("button", { name: "Save queue" }));
-    expect(
-      await screen.findByText("Month 2 is already being charged or paid, so it can’t change. Your queue has been refreshed."),
-    ).toBeInTheDocument();
+    fireEvent.click(await screen.findByRole("button", { name: "Change your picks" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Move A to a later month" }));
+    fireEvent.click(screen.getByRole("button", { name: "Save your picks" }));
+    expect(await screen.findByText(/^Month 2 is already being charged or paid, so it can’t change\./)).toBeInTheDocument();
     await waitFor(() => expect(getSubscriptionQueue.mock.calls.length).toBeGreaterThan(1));
   });
 
@@ -251,7 +293,7 @@ describe("account subscriptions", () => {
     getMySubscription.mockResolvedValue(agreement());
     renderWith(<AccountSubscriptionDetailPageView id="sub-1" />);
     expect(await screen.findByText("Active")).toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: "Save queue" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Change your picks" })).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: /Switch to/ })).not.toBeInTheDocument();
     expect(getSubscriptionQueue).not.toHaveBeenCalled();
   });
@@ -308,6 +350,6 @@ describe("account subscriptions", () => {
     expect(await screen.findByText("No audience is saved on this agreement.")).toBeInTheDocument();
     expect(screen.queryByText("Hidden pool rose")).not.toBeInTheDocument();
     expect(screen.queryByText("POOL")).not.toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: "Switch to Surprise me" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Change how fragrances are chosen" })).not.toBeInTheDocument();
   });
 });

@@ -78,7 +78,7 @@ export function OnsiteMessageHost() {
     return () => {
       cancelled = true;
     };
-  }, [pathname, zoneCode]);
+  }, [pathname, zoneCode, localeConfig]);
 
   useEffect(() => {
     if (!onsiteOn || !marketing || previewTokenFromUrl()) return;
@@ -126,7 +126,7 @@ export function OnsiteMessageHost() {
       showing.current = false;
       setMessage(null);
     };
-  }, [pathname, zoneCode, marketing, onsiteOn]);
+  }, [pathname, zoneCode, marketing, onsiteOn, localeConfig]);
 
   const report = useCallback((type: "CLICKED" | "DISMISSED", ruleId: string) => {
     if (previewTokenFromUrl()) return;

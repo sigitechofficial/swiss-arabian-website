@@ -1,5 +1,5 @@
 import type { ShopableVideoSlide, ShopableVideoView } from "../types/merch";
-import { readSellingPrice } from "@/features/catalog/utils/priceSummary";
+import { readSellingMoney, type SellingMoney } from "@/features/catalog/utils/priceSummary";
 
 function isHttpsVideoUrl(url: string | null | undefined): boolean {
   const trimmed = url?.trim() ?? "";
@@ -18,10 +18,7 @@ export function playableShopableSlides(
     .sort((a, b) => (a.sortOrder ?? 0) - (b.sortOrder ?? 0));
 }
 
-export function parseShopablePrice(
-  slide: Pick<ShopableVideoSlide, "priceSummary">,
-): { price: number | null; currency: string } {
-  const summary = slide.priceSummary;
-  const currency = summary?.currencyCode?.trim() || "AED";
-  return { price: readSellingPrice(summary), currency };
+/** The slide product's price and currency; no price when the summary names no currency. */
+export function parseShopablePrice(slide: Pick<ShopableVideoSlide, "priceSummary">): SellingMoney {
+  return readSellingMoney(slide.priceSummary);
 }

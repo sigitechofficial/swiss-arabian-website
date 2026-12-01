@@ -217,7 +217,7 @@ describe("effective market quote", () => {
     useCartStore.setState({ promotions: snap, cartId: "cart-1" });
     render(
       <>
-        <GiftWithPurchase snapshot={snap} />
+        <GiftWithPurchase currency="AED" snapshot={snap} />
         <GiftChoiceHost />
       </>,
     );
@@ -229,7 +229,7 @@ describe("effective market quote", () => {
 
   it("shows a removed gift from the new quote instead of the previous selection", () => {
     render(
-      <GiftWithPurchase
+      <GiftWithPurchase currency="AED"
         snapshot={quote({
           gifts: [
             {

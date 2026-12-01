@@ -1,5 +1,6 @@
 "use client";
 
+import { firstCurrencyCode } from "@/lib/format/money";
 import type { Translator } from "@/lib/i18n/messages";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import { useCartStore } from "@/stores/useCartStore";
@@ -24,7 +25,8 @@ export type GiftAwardView =
         imageUrl: string | null;
         /** Catalog value of the gift (struck through); the shopper pays nothing. */
         listPrice: number | null;
-        currency: string;
+        /** Null when neither the gift nor the bag names a currency (`listPrice` is then null). */
+        currency: string | null;
       }>;
       /** Customer-choice gift that can be swapped (opens the gift chooser). */
       change: (() => void) | null;
@@ -34,7 +36,7 @@ function viewOf(
   award: PromotionGiftAward,
   index: number,
   catalog: Map<string, GiftCatalogHit>,
-  currency: string,
+  currency: string | null,
   t: Translator,
 ): GiftAwardView {
   const key = `${award.promotionCode ?? "gift"}-${index}`;
@@ -47,7 +49,7 @@ function viewOf(
     key,
     gifts: award.giftItems.map((line) => {
       const product = catalog.get(line.sku);
-      const money = product?.currency?.trim() || currency;
+      const money = firstCurrencyCode(product?.currency, currency);
       return {
         key: `${line.tierId ?? "gift"}-${line.sku}`,
         line,
@@ -55,7 +57,7 @@ function viewOf(
         title: giftCardTitle(line, product, t),
         sku: giftCardSku(line, product),
         imageUrl: product?.imageUrl || line.imageUrl || null,
-        listPrice: product?.price != null && product.price > 0 ? product.price * line.quantity : null,
+        listPrice: money && product?.price != null && product.price > 0 ? product.price * line.quantity : null,
         currency: money,
       };
     }),
@@ -67,7 +69,8 @@ function viewOf(
  * Free gifts (gift with purchase) in the bag or a checkout quote: notices,
  * "choose your gift" prompts and awarded gift lines with their catalog data.
  */
-export function useGiftAwards(snapshot?: PromotionSnapshotV1 | null, currency = "AED") {
+/** `currency`: the bag's (or quote's) currency; null when not known — never a default one. */
+export function useGiftAwards(snapshot: PromotionSnapshotV1 | null | undefined, currency: string | null) {
   const t = useShopCopy();
   const fromStore = useCartStore((s) => s.promotions);
   const data = snapshot ?? fromStore;

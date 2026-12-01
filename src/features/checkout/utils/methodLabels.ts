@@ -138,70 +138,6 @@ export function paymentMethodNote(method: PaymentMethodOption, t: Translator = p
   return "";
 }
 
-export interface UpcomingPaymentMethod {
-  id: string;
-  title: string;
-  note: string;
-  /** This row pays through a provider that is already enabled. */
-  selectsProvider?: "stripe";
-}
-
-/** Methods shoppers expect that are not a live zone method yet. */
-export function upcomingPaymentMethods(
-  countryCode: string | null | undefined,
-  methods: PaymentMethodOption[],
-  t: Translator = pageTranslator(),
-): UpcomingPaymentMethod[] {
-  const country = (countryCode || "AE").toUpperCase();
-  const paymob = methods.some((method) => method.providerCode?.toLowerCase() === "paymob");
-  const stripe = methods.some((method) => isStripePaymentMethod(method));
-  const rows: UpcomingPaymentMethod[] = [];
-
-  if (paymob && (country === "AE" || country === "SA" || country === "OM")) {
-    rows.push({ id: "paymob-apple-pay", title: "Apple Pay", note: "Paymob" });
-  }
-  if (stripe) {
-    rows.push({
-      id: "stripe-apple-pay",
-      title: "Apple Pay",
-      note: "Stripe",
-      selectsProvider: "stripe",
-    });
-  }
-  if (paymob && (country === "AE" || country === "SA")) {
-    rows.push({ id: "paymob-google-pay", title: "Google Pay", note: "Paymob" });
-  }
-  if (stripe) {
-    rows.push({
-      id: "stripe-google-pay",
-      title: "Google Pay",
-      note: "Stripe",
-      selectsProvider: "stripe",
-    });
-  }
-  if (paymob && country === "SA") {
-    rows.push({ id: "mada", title: "mada", note: "Paymob" });
-    rows.push({ id: "stc-pay", title: "STC Pay", note: "Paymob" });
-  }
-  // No "coming soon" Tabby or Tamara rows: both are direct integrations, listed
-  // only where the market's checkout offers them (and not for a bag the provider
-  // declined), never advertised elsewhere (Tabby QA, Nov 2026).
-  if (country === "KW") {
-    rows.push({ id: "knet", title: "KNET", note: t("checkout.method.knetNote") });
-  }
-  if (country === "OM") {
-    rows.push({ id: "omannet", title: "OmanNet", note: t("checkout.method.omannetNote") });
-  }
-  if (country === "QA") {
-    rows.push({ id: "naps", title: "NAPS", note: t("checkout.method.napsNote") });
-  }
-  const hasCash = methods.some((method) => isCashPaymentMethod(method));
-  if (!hasCash && (country === "AE" || country === "SA" || country === "KW" || country === "OM" || country === "QA")) {
-    rows.push({ id: "cash-on-delivery", title: t("payments.cod"), note: t("checkout.method.codNote") });
-  }
-  return rows;
-}
-
 // ─── Delivery ───────────────────────────────────────────────────────────────
 
 export function deliveryEta(method: DeliveryMethodOption, t: Translator = pageTranslator()): string {
@@ -224,7 +160,7 @@ export function deliveryEta(method: DeliveryMethodOption, t: Translator = pageTr
  */
 export function deliveryFeeLabel(
   method: DeliveryMethodOption,
-  currency: string,
+  currency: string | null,
   t: Translator = pageTranslator(),
 ): string {
   if (method.estimatedFee == null || method.estimatedFee.trim() === "") return "";

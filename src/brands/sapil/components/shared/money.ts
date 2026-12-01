@@ -15,12 +15,19 @@ export function sapilMoneyOptions(locale: string): MoneyFormatOptions {
   };
 }
 
-/** Sapil price text for the page's language (see `sapilMoneyOptions`); empty for a missing amount. */
-export function formatSapilPrice(amount: number | string, currency: string, locale: string): string {
+/**
+ * Sapil price text for the page's language (see `sapilMoneyOptions`); empty for a missing amount.
+ * Without a currency the number is shown alone, as `formatMoney` does — never in a default currency.
+ */
+export function formatSapilPrice(amount: number | string, currency: string | null | undefined, locale: string): string {
   return formatMoney(amount, currency, sapilMoneyOptions(locale));
 }
 
 /** Sapil price split for the grand-total row (`<small>AED</small> 105`); null for a missing amount. */
-export function formatSapilPriceParts(amount: number | string, currency: string, locale: string): MoneyParts | null {
+export function formatSapilPriceParts(
+  amount: number | string,
+  currency: string | null | undefined,
+  locale: string,
+): MoneyParts | null {
   return formatMoneyParts(amount, currency, sapilMoneyOptions(locale));
 }

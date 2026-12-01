@@ -1,5 +1,6 @@
 "use client";
 
+import { useFailureToast } from "@/components/ui/Toaster";
 import { useState } from "react";
 import { useCustomerExchangeDetail, useCustomerReturnDetail } from "@/features/afterSales/hooks/useAfterSales";
 import { useExchangeMoney, type ExchangeGuestProof } from "@/features/afterSales/hooks/useExchangeMoney";
@@ -30,6 +31,8 @@ function SapilExchangeMoney({
   guest?: ExchangeGuestProof;
 }) {
   const view = useExchangeMoney({ exchangeRequestId, money, guest });
+  // U115: a failed action is also a toast (the line on the page stays).
+  useFailureToast(view?.error, { inline: true });
   if (!view) return null;
   return (
     <div data-sapil="exchange-money" data-action={view.action} className="mt-[14px] rounded-[16px] bg-sapil-paper p-[14px] text-[14px]">

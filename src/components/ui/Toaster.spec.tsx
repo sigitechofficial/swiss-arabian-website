@@ -1,6 +1,6 @@
 import { act, fireEvent, render, renderHook, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
-import { Toaster, toast, useToastFeed } from "./Toaster";
+import { Toaster, toast, toastFailure, toastSuccess, useFailureToast, useToastFeed } from "./Toaster";
 
 describe("toast hosts", () => {
   it("the default Toaster shows toasts when no brand host is mounted", () => {
@@ -36,6 +36,52 @@ describe("toast hosts", () => {
     const onClick = vi.fn();
     act(() => toast("Added to your bag", "success", { label: "View bag", onClick }));
     expect(result.current.action?.label).toBe("View bag");
+    unmount();
+  });
+});
+
+describe("U115: the toast rule for what a shopper just did", () => {
+  it("a failure with a line on the page shows but doesn't announce twice; alone it is an alert", () => {
+    render(<Toaster />);
+    act(() => toastFailure("Your card was declined.", { inline: true }));
+    const quiet = screen.getByText("Your card was declined.").parentElement!;
+    expect(quiet).not.toHaveAttribute("role");
+    act(() => toastFailure("We couldn't save it.", { inline: false }));
+    expect(screen.getByText("We couldn't save it.").parentElement).toHaveAttribute("role", "alert");
+    act(() => toastSuccess("Saved."));
+    expect(screen.getByText("Saved.").parentElement).toHaveAttribute("role", "status");
+  });
+
+  it("error toasts stay 6 seconds, others 4", () => {
+    vi.useFakeTimers();
+    try {
+      render(<Toaster />);
+      act(() => toastFailure("Declined.", { inline: false }));
+      act(() => vi.advanceTimersByTime(4500));
+      expect(screen.getByText("Declined.")).toBeInTheDocument();
+      act(() => vi.advanceTimersByTime(2000));
+      expect(screen.queryByText("Declined.")).toBeNull();
+      act(() => toastSuccess("Saved."));
+      act(() => vi.advanceTimersByTime(4100));
+      expect(screen.queryByText("Saved.")).toBeNull();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("useFailureToast toasts each new failure once, and again after the form clears it", () => {
+    const { result, unmount } = renderHook(() => useToastFeed());
+    const { rerender } = renderHook(({ message }: { message: string | null }) => useFailureToast(message, { inline: true }), {
+      initialProps: { message: null as string | null },
+    });
+    rerender({ message: "Declined." });
+    expect(result.current).toMatchObject({ open: true, message: "Declined.", tone: "error", announce: false });
+    act(() => result.current.dismiss());
+    rerender({ message: "Declined." });
+    expect(result.current.open).toBe(false);
+    rerender({ message: null });
+    rerender({ message: "Declined." });
+    expect(result.current.open).toBe(true);
     unmount();
   });
 });

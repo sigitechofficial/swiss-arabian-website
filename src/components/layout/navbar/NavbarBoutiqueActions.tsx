@@ -1,5 +1,6 @@
 "use client";
 
+import { useSignInLink } from "@/features/auth/hooks/useSignInLink";
 import { LocaleLink } from "@/lib/i18n/LocaleLink";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import { bagCount, bagCountOnTool, navActions, navActionsBoutique, navTool, navToolIcon, navToolLabel, navToolSep } from "@/styles/siteChrome";
@@ -8,11 +9,13 @@ import type { NavbarChrome } from "./useNavbarChrome";
 
 export function NavbarBoutiqueActions({ chrome }: { chrome: NavbarChrome }) {
   const t = useShopCopy();
+  // Signed out: sign in and come back to this page (a subscription plan, a product…).
+  const signIn = useSignInLink();
   return (
     <div className={`${navActions} ${navActionsBoutique}`} data-nav-actions>
       <LocaleLink
         className={navTool}
-        href={chrome.isAuthenticated ? "/account" : "/login"}
+        {...(chrome.isAuthenticated ? { href: "/account" } : signIn)}
         aria-label={t("nav.account")}
       >
         <AccountIcon />

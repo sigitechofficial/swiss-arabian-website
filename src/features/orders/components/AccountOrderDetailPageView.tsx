@@ -1,5 +1,9 @@
 "use client";
 
+import { subscriptionBoxLine, subscriptionHref } from "../utils/subscriptionBox";
+import { useFailureToast, useSuccessToast } from "@/components/ui/Toaster";
+import { cardSchemeName, maskedCardDigits } from "@/lib/format/cardScheme";
+import { countryLabel } from "@/features/account/utils/addressDisplay";
 import { LocaleLink } from "@/lib/i18n/LocaleLink";
 import type { Translator } from "@/lib/i18n/messages";
 import { useShopLocale } from "@/lib/i18n/ShopLocaleProvider";
@@ -108,13 +112,17 @@ function AddressBlock({
   label: string;
   address: { fullName: string | null; address1: string | null; city: string | null; countryCode: string | null };
 }) {
+  const locale = useShopLocale();
   return (
     <div className={orderDetailBlock}>
       <p className={orderFactLabel}>{label}</p>
       <address className={orderDetailText}>
         {address.fullName ? <b>{address.fullName}</b> : null}
         {address.address1 ? <span className="block">{address.address1}</span> : null}
-        <span className="block">{[address.city, address.countryCode].filter(Boolean).join(", ")}</span>
+        {/* The country by name in the page language ("United Arab Emirates"), not its code ("AE"). */}
+        <span className="block">
+          {[address.city, address.countryCode ? countryLabel(address.countryCode, locale) : null].filter(Boolean).join(", ")}
+        </span>
       </address>
     </div>
   );
@@ -331,6 +339,9 @@ export function AccountOrderDetailPageView({ orderId }: { orderId: string }) {
     : cancelFailure
       ? { tone: "error", text: cancelErrorText(cancelFailure, t) }
       : null;
+  // U115: the outcome of "Cancel order" is also a toast (the line above the order stays).
+  useSuccessToast(feedback?.tone === "success" ? feedback.text : null);
+  useFailureToast(feedback?.tone === "error" ? feedback.text : null, { inline: true });
 
   if (detailQuery.isPending) {
     return (
@@ -424,6 +435,32 @@ export function AccountOrderDetailPageView({ orderId }: { orderId: string }) {
             <AfterSalesStart state={afterSales} />
           )}
         </header>
+
+        {data.subscription ? (
+          // D50/D51: a subscription box says which subscription and month it is, and how boxes are
+          // changed (from the subscription; customer care stops a box). It is never cancelled here.
+          <section
+            aria-labelledby="order-subscription-box"
+            className="mb-[clamp(20px,3vw,28px)] flex flex-col gap-2 rounded-lg border border-[#E6DCCB] bg-[#FBF7F1] px-5 py-4"
+          >
+            <span className="inline-flex w-fit items-center gap-1.5 rounded-full bg-[#8E4636] px-2.5 py-1 text-[12px] font-semibold leading-none text-white">
+              <svg viewBox="0 0 16 16" className="size-3.5" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
+                <path d="M2.5 8a5.5 5.5 0 0 1 9.4-3.9M13.5 8a5.5 5.5 0 0 1-9.4 3.9M12 1.8v2.6H9.4M4 14.2v-2.6h2.6" />
+              </svg>
+              {t("orders.subBox.chip")}
+            </span>
+            <h2 id="order-subscription-box" className="m-0 text-[15px] font-semibold text-sa-primary">
+              {subscriptionBoxLine(data.subscription, t, locale)}
+            </h2>
+            {/* Once it has shipped, there is no box to stop: only the coming months can change. */}
+            <p className="m-0 text-[13px] leading-relaxed text-sa-secondary">
+              {t(order.shipments.length > 0 || order.status === "DELIVERED" ? "orders.subBox.helpShipped" : "orders.subBox.help")}
+            </p>
+            <LocaleLink href={subscriptionHref(data.subscription)} className="w-fit text-[13px] font-semibold text-terra underline underline-offset-2">
+              {t("orders.subBox.manage")}
+            </LocaleLink>
+          </section>
+        ) : null}
 
         {feedback || (showCancel && cancellationWindow) || needsSupport ? (
           <div className="mb-[clamp(20px,3vw,28px)] flex flex-col gap-3">
@@ -563,7 +600,8 @@ export function AccountOrderDetailPageView({ orderId }: { orderId: string }) {
                 <div>
                   <dt className={orderFactLabel}>{t("orders.payment")}</dt>
                   <dd className={`${orderDetailText} font-medium text-[var(--ink,#241f1b)]!`}>
-                    {orderPaymentLabel(order.selectedPaymentMethod, t, locale)}
+                    {/* The card that paid when the order knows it (subscription boxes), else the method's name. */}
+                    {orderCardLabel(order.selectedPaymentMethod?.card, t) ?? orderPaymentLabel(order.selectedPaymentMethod, t, locale)}
                   </dd>
                 </div>
               </dl>
@@ -602,4 +640,14 @@ export function AccountOrderDetailPageView({ orderId }: { orderId: string }) {
       </div>
     </AccountPageShell>
   );
+}
+
+/** "Visa •••• 4242" for the saved card that paid; null when the order doesn't know one. */
+function orderCardLabel(
+  card: { brand: string | null; last4: string | null } | null | undefined,
+  t: (key: "subs.card.card") => string,
+): string | null {
+  const digits = maskedCardDigits(card?.last4);
+  if (!card || !digits) return null;
+  return `${cardSchemeName(card.brand) ?? t("subs.card.card")} ${digits}`;
 }

@@ -1,5 +1,33 @@
 import { describe, expect, it } from "vitest";
-import { readPriceCurrency, readSellingPrice } from "./priceSummary";
+import { readPriceCurrency, readSellingMoney, readSellingPrice } from "./priceSummary";
+
+describe("readSellingMoney — the price in its market's currency", () => {
+  it("keeps the summary's own currency (Kuwait reads KWD)", () => {
+    expect(readSellingMoney({ price: "10.120", currencyCode: "kwd", hasValidPrice: true }, "AED")).toEqual({
+      price: 10.12,
+      currency: "KWD",
+    });
+  });
+
+  it("uses the market's currency when the summary names none (Qatar)", () => {
+    expect(readSellingMoney({ price: "95", hasValidPrice: true }, "QAR")).toEqual({ price: 95, currency: "QAR" });
+  });
+
+  it("has no price when no currency is known, never one in AED", () => {
+    expect(readSellingMoney({ price: "95", hasValidPrice: true })).toEqual({ price: null, currency: null });
+    expect(readSellingMoney({ price: "95", currencyCode: "", hasValidPrice: true }, "  ")).toEqual({
+      price: null,
+      currency: null,
+    });
+  });
+
+  it("still follows the selling-price rule with a known currency", () => {
+    expect(readSellingMoney({ price: "95", currencyCode: "QAR", hasValidPrice: false })).toEqual({
+      price: null,
+      currency: "QAR",
+    });
+  });
+});
 
 describe("readSellingPrice — the backend's price rule (A26)", () => {
   it("shows the price only when the market says it is valid", () => {

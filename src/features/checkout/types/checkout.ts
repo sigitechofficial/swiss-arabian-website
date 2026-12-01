@@ -203,7 +203,8 @@ export interface CheckoutAddressSnapshot {
   city: string;
   province?: string;
   postalCode?: string;
-  countryCode: string;
+  /** The market's country; left out when not known (the session keeps its own market's). */
+  countryCode?: string;
   phone?: string;
   email?: string;
 }
@@ -296,7 +297,13 @@ export interface OrderResponse {
   addresses: OrderAddressSummary[];
   totals: OrderTotals;
   currency: string;
-  selectedPaymentMethod: OrderMethodSummary & { providerCode: string | null } | null;
+  selectedPaymentMethod:
+    | (OrderMethodSummary & {
+        providerCode: string | null;
+        /** The saved card that paid (scheme code, last four digits), when one did. */
+        card?: { brand: string | null; last4: string | null } | null;
+      })
+    | null;
   selectedDeliveryMethod: OrderMethodSummary & { partnerCode: string | null } | null;
   timeline: OrderTimelineEvent[];
   /** Frozen header snapshot when the order was placed. Not used to recompute totals. */

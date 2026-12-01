@@ -3,8 +3,13 @@
 import { LocaleLink } from "@/lib/i18n/LocaleLink";
 import { formErrorText } from "@/lib/i18n/formErrors";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
-import { maskEmail, useAuthHref, useLoginFlow } from "../hooks/useAuthForms";
+import { Controller } from "react-hook-form";
+import { PhoneNumberField } from "@/components/ui/PhoneNumberField";
+import { maskEmail, phoneEnding, useAuthHref, useLoginFlow } from "../hooks/useAuthForms";
+import { AuthMethodTabs } from "./AuthMethodTabs";
 import { AuthShell } from "./AuthShell";
+import { AuthTermsNotice } from "./AuthTermsNotice";
+import { AUTH_CHECKBOX_BOX_CLASS } from "./AuthCheckbox";
 import {
   AuthDivider,
   AuthField,
@@ -20,11 +25,12 @@ const linkButtonClass =
 export function LoginPageView() {
   const {
     step,
-    marketDialCode,
+    method,
+    setMethod,
     oauthEnabled,
     codeSignInEnabled,
     form,
-    emailForm,
+    codeRequestForm,
     codeForm,
     codeValue,
     setCode,
@@ -33,22 +39,26 @@ export function LoginPageView() {
     submitCodeRequest,
     submitCode,
     onResend,
-    switchToEmailCode,
+    switchToCode,
     switchToPassword,
   } = useLoginFlow();
   const t = useShopCopy();
+  // A password reset still ends on the page the shopper signed in from (?returnTo=).
+  const forgotHref = useAuthHref("/forgot-password");
 
   const heading =
-    step.kind === "email-code-confirm"
+    step.kind === "code-confirm"
       ? t("auth.login.codeHeading")
-      : step.kind === "email-code-request"
+      : step.kind === "code-request"
         ? t("auth.login.requestHeading")
         : t("account.welcomeBack");
 
   const subtitle =
-    step.kind === "email-code-confirm"
-      ? t("auth.login.codeSubtitle", { email: maskEmail(step.email) })
-      : step.kind === "email-code-request"
+    step.kind === "code-confirm"
+      ? step.method === "email"
+        ? t("auth.login.codeSubtitle", { email: maskEmail(step.identifier) })
+        : t("auth.codeSentToMobile", { digits: phoneEnding(step.identifier) })
+      : step.kind === "code-request"
         ? t("auth.login.requestSubtitle")
         : t("auth.login.subtitle");
 
@@ -67,14 +77,36 @@ export function LoginPageView() {
             </>
           ) : null}
           <div className="flex w-full flex-col gap-4">
-            <AuthField
-              id="identifier"
-              label={t("auth.emailOrPhone")}
-              placeholder={t("auth.identifierPlaceholder", { dial: marketDialCode })}
-              autoComplete="username"
-              {...form.register("identifier")}
-              error={formErrorText(t, form.formState.errors.identifier?.message)}
-            />
+            <AuthMethodTabs value={method} onChange={setMethod} />
+            {method === "email" ? (
+              <AuthField
+                key="identifier-email"
+                id="identifier"
+                label={t("email")}
+                type="email"
+                inputMode="email"
+                placeholder={t("auth.emailPlaceholder")}
+                autoComplete="username"
+                {...form.register("identifier")}
+                error={formErrorText(t, form.formState.errors.identifier?.message)}
+              />
+            ) : (
+              <Controller
+                key="identifier-phone"
+                name="identifier"
+                control={form.control}
+                render={({ field }) => (
+                  <PhoneNumberField
+                    id="identifier"
+                    value={field.value}
+                    onChange={field.onChange}
+                    onBlur={field.onBlur}
+                    autoComplete="username"
+                    error={formErrorText(t, form.formState.errors.identifier?.message)}
+                  />
+                )}
+              />
+            )}
             <AuthPasswordField
               id="password"
               label={t("account.password")}
@@ -92,14 +124,14 @@ export function LoginPageView() {
               <input
                 id="remember"
                 type="checkbox"
-                className="size-[16px] shrink-0 cursor-pointer appearance-none rounded border border-sa-input bg-surface bg-center bg-no-repeat checked:border-terra checked:bg-terra checked:bg-[length:12px_12px] checked:bg-[url('data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2016%2016%27%20fill=%27none%27%3E%3Cpath%20d=%27M3.5%208.5L6.5%2011.5L12.5%204.5%27%20stroke=%27%23fff%27%20stroke-width=%271.8%27%20stroke-linecap=%27round%27%20stroke-linejoin=%27round%27/%3E%3C/svg%3E')] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-terra"
+                className={`size-[16px] ${AUTH_CHECKBOX_BOX_CLASS}`}
                 {...form.register("remember")}
               />
               <span>{t("auth.remember")}</span>
             </label>
             <LocaleLink
               className="shrink-0 text-[12.5px] font-normal text-sa-primary underline underline-offset-2 hover:text-terra"
-              href="/forgot-password"
+              href={forgotHref}
             >
               {t("auth.forgotLink")}
             </LocaleLink>
@@ -113,7 +145,7 @@ export function LoginPageView() {
             <button
               type="button"
               className={linkButtonClass}
-              onClick={switchToEmailCode}
+              onClick={switchToCode}
             >
               {t("auth.login.codeInstead")}
             </button>
@@ -122,23 +154,47 @@ export function LoginPageView() {
         </form>
       ) : null}
 
-      {step.kind === "email-code-request" ? (
+      {step.kind === "code-request" ? (
         <form
           className="flex w-full flex-col"
           noValidate
           onSubmit={submitCodeRequest}
         >
-          <AuthField
-            id="code-email"
-            label={t("auth.login.emailOrPhone")}
-            placeholder={t("auth.login.emailOrPhonePlaceholder")}
-            autoComplete="username"
-            {...emailForm.register("email")}
-            error={formErrorText(t, emailForm.formState.errors.email?.message)}
-          />
+          <div className="flex w-full flex-col gap-4">
+            <AuthMethodTabs value={method} onChange={setMethod} />
+            {method === "email" ? (
+              <AuthField
+                key="code-email"
+                id="code-identifier"
+                label={t("email")}
+                type="email"
+                inputMode="email"
+                placeholder={t("auth.emailPlaceholder")}
+                autoComplete="username"
+                {...codeRequestForm.register("identifier")}
+                error={formErrorText(t, codeRequestForm.formState.errors.identifier?.message)}
+              />
+            ) : (
+              <Controller
+                key="code-phone"
+                name="identifier"
+                control={codeRequestForm.control}
+                render={({ field }) => (
+                  <PhoneNumberField
+                    id="code-identifier"
+                    value={field.value}
+                    onChange={field.onChange}
+                    onBlur={field.onBlur}
+                    autoComplete="username"
+                    error={formErrorText(t, codeRequestForm.formState.errors.identifier?.message)}
+                  />
+                )}
+              />
+            )}
+          </div>
           <div className="pt-5">
-            <AuthSubmitButton disabled={emailForm.formState.isSubmitting}>
-              {emailForm.formState.isSubmitting
+            <AuthSubmitButton disabled={codeRequestForm.formState.isSubmitting}>
+              {codeRequestForm.formState.isSubmitting
                 ? t("auth.sending")
                 : t("auth.login.emailCode")}
             </AuthSubmitButton>
@@ -154,7 +210,7 @@ export function LoginPageView() {
         </form>
       ) : null}
 
-      {step.kind === "email-code-confirm" ? (
+      {step.kind === "code-confirm" ? (
         <form
           className="flex w-full flex-col gap-5"
           noValidate
@@ -190,7 +246,7 @@ export function LoginPageView() {
           <button
             type="button"
             className="cursor-pointer text-center text-[12.5px] font-normal text-sa-primary underline underline-offset-2 hover:text-terra"
-            onClick={() => switchToPassword(step.email)}
+            onClick={() => switchToPassword({ method: step.method, identifier: step.identifier })}
           >
             {t("auth.login.backToPassword")}
           </button>
@@ -214,9 +270,7 @@ function AuthFooterLinks() {
           {t("auth.createAccount")}
         </LocaleLink>
       </p>
-      <p className="mt-4 text-center text-[11px] font-normal leading-relaxed text-sa-muted">
-        {t("auth.terms")}
-      </p>
+      <AuthTermsNotice />
     </>
   );
 }

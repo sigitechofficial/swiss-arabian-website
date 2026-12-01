@@ -93,6 +93,10 @@ export type SubscriptionPriceLines =
       shipping: string;
       total: string;
       totalAmount: string;
+      /** The monthly total as one line ("AED 199.00 / month"): show the amount once, never split. */
+      perMonth: string;
+      /** What the total holds for delivery: "Shipping included" or "Includes AED 15.00 shipping". */
+      shippingNote: string;
     }
   | { available: false; message: string };
 
@@ -137,6 +141,11 @@ export function subscriptionPriceLines(
           : t("subs.price.shippingIncluded"),
       total: t("subs.price.total", { amount: formatMoney(serverTotal, currency) }),
       totalAmount: serverTotal,
+      perMonth: t("subs.price.perMonth", { amount: formatMoney(serverTotal, currency) }),
+      shippingNote:
+        mode === "EXTRA_FIXED"
+          ? t("subs.price.includesShipping", { amount: formatMoney(shippingAmount, currency) })
+          : t("subs.price.shippingIncluded"),
     };
   }
   if (includedZero) {
@@ -146,6 +155,8 @@ export function subscriptionPriceLines(
       shipping: t("subs.price.shippingIncluded"),
       total: t("subs.price.total", { amount: formatMoney(amount, currency) }),
       totalAmount: amount,
+      perMonth: t("subs.price.perMonth", { amount: formatMoney(amount, currency) }),
+      shippingNote: t("subs.price.shippingIncluded"),
     };
   }
   return unavailable;
@@ -237,9 +248,13 @@ export function buildRegisterBody(input: {
   /** The key-terms disclosure shown (decision 7); null when the market publishes none. */
   disclosureVersion?: string | null;
   disclosureTextHash?: string | null;
+  /** D53: the plan version whose price the shopper is looking at. */
+  planVersionNumber?: number | null;
   allowedVariantIds: readonly string[];
   /** The market's queue limit (settings `queueLimit`). */
   queueLimit: number;
+  /** A subscription discount code the shopper applied (2026-12-01). */
+  discountCode?: string | null;
 }): RegisterSubscriptionBody {
   if (!isSubscriptionAudience(input.audience)) {
     throw new SubscriptionRuleError("subs.rule.chooseAudience");
@@ -271,6 +286,9 @@ export function buildRegisterBody(input: {
     body.disclosureVersion = input.disclosureVersion;
     if (input.disclosureTextHash) body.disclosureTextHash = input.disclosureTextHash;
   }
+  if (input.planVersionNumber != null) body.planVersionNumber = input.planVersionNumber;
+  const discountCode = input.discountCode?.trim();
+  if (discountCode) body.discountCode = discountCode;
   if (input.mode !== "SURPRISE") body.variantIds = ordered;
   return body;
 }
@@ -287,6 +305,9 @@ export function registrationFingerprint(body: RegisterSubscriptionBody): string 
     consentTextHash: body.consentTextHash,
     disclosureVersion: body.disclosureVersion ?? null,
     disclosureTextHash: body.disclosureTextHash ?? null,
+    planVersionNumber: body.planVersionNumber ?? null,
+    // Another code is another sign-up request: it gets its own idempotency key.
+    discountCode: body.discountCode ?? null,
   });
 }
 

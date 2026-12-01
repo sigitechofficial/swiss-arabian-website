@@ -6,7 +6,6 @@ import { useLocaleRouter } from "@/lib/i18n/useLocaleRouter";
 import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { getCountryCallingCode, type CountryCode } from "libphonenumber-js";
 import { toast } from "@/components/ui/Toaster";
 import { toastApiError } from "@/lib/api/toastApiError";
 import { refreshCustomerScopedCaches } from "@/lib/auth/sessionCache";
@@ -14,7 +13,6 @@ import { useSiteIntegrations } from "@/lib/site/SiteIntegrationsProvider";
 import type { MessageKey } from "@/lib/i18n/messages";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import { resolveStorefrontContext, toAuthZoneCode } from "@/lib/storefront/context";
-import { useMarket } from "@/providers/MarketProvider";
 import { useUiStore } from "@/stores/useUiStore";
 import {
   confirmEmailLoginCode,
@@ -30,14 +28,15 @@ import {
   resendOtp,
   resendSignupCode,
   resetPassword,
-  splitFullName,
-  toE164Phone,
   toLoginIdentifier,
 } from "../api/auth.service";
 import { applyAuthResult } from "../lib/applyAuthSession";
 import {
   forgotPasswordSchema,
+  codeRequestSchema,
   loginSchema,
+  type AuthMethod,
+  type CodeRequestFormValues,
   registerSchema,
   resetPasswordSchema,
   type ForgotPasswordFormValues,
@@ -106,8 +105,8 @@ function useFeedback(feedback: AuthFeedback = {}) {
   };
 }
 
-/** The other auth page's link (`/register` or `/login`), keeping `?returnTo=`. */
-export function useAuthHref(path: "/login" | "/register"): string {
+/** Another auth page's link (sign in, register, forgot password), keeping `?returnTo=`. */
+export function useAuthHref(path: "/login" | "/register" | "/forgot-password"): string {
   const searchParams = useSearchParams();
   return authHrefKeepingReturn(path, searchParams.get("returnTo"));
 }
@@ -120,28 +119,6 @@ function useReturnTo(fallbackWhenMissing = "/account") {
 
 /** Seconds before "Resend code" becomes available again. */
 export const RESEND_SECONDS = 30;
-
-/** Code sign-in: an email, or a mobile number the customer verified. */
-const emailOnlySchema = z.object({
-  email: z
-    .string()
-    .trim()
-    .min(1, "Enter your email or mobile number")
-    .refine(
-      (value) =>
-        value.includes("@")
-          ? z.string().email().safeParse(value).success
-          : value.replace(/\D/g, "").length >= 7,
-      "Enter a valid email or mobile number",
-    ),
-});
-
-/** Email codes go to the inbox; anything else is a mobile number in E.164. */
-function codeIdentifier(value: string): { kind: "email" | "phone"; value: string } {
-  const trimmed = value.trim();
-  return trimmed.includes("@") ? { kind: "email", value: trimmed } : { kind: "phone", value: toE164Phone(trimmed) };
-}
-type EmailOnlyValues = z.infer<typeof emailOnlySchema>;
 
 const codeSchema = z.object({
   code: z
@@ -159,20 +136,19 @@ export function maskEmail(email: string): string {
   return `${visible}${"•".repeat(Math.max(local.length - 2, 1))}@${domain}`;
 }
 
+/** `+971501234567` → `67`: the last digits only, for "your mobile ending in 67". */
+export function phoneEnding(e164: string): string {
+  return e164.replace(/\D/g, "").slice(-2);
+}
+
+/**
+ * Sign-in steps. The code steps carry where the code went: an email, or a mobile in
+ * E.164, as the Email / Phone tab said when it was requested.
+ */
 export type LoginStep =
   | { kind: "password" }
-  | { kind: "email-code-request" }
-  | { kind: "email-code-confirm"; email: string };
-
-/** The selected market's dial code (+974 in Qatar), for the phone hint. */
-export function useMarketDialCode(): string {
-  const marketCountry = useMarket().catalogContext?.countryCode?.toUpperCase() || "AE";
-  try {
-    return getCountryCallingCode(marketCountry as CountryCode);
-  } catch {
-    return "971";
-  }
-}
+  | { kind: "code-request" }
+  | { kind: "code-confirm"; method: AuthMethod; identifier: string };
 
 /**
  * Sign in: password, or a one-time code by email (request → enter code →
@@ -185,19 +161,20 @@ export function useLoginFlow(feedback?: AuthFeedback) {
   const signInOn = Boolean(siteSignIn.google || siteSignIn.apple);
   const router = useLocaleRouter();
   const say = useFeedback(feedback);
-  const marketDialCode = useMarketDialCode();
   const searchParams = useSearchParams();
   const returnTo = safeReturnPath(searchParams.get("returnTo"));
   const [step, setStep] = useState<LoginStep>({ kind: "password" });
   const [resendSeconds, setResendSeconds] = useState(0);
 
+  // Email / Phone tabs: one choice for the password form and the one-time code form.
+  const [method, setMethodState] = useState<AuthMethod>("email");
   const form = useForm<LoginFormValues>({
     resolver: zodResolver(loginSchema),
-    defaultValues: { identifier: "", password: "", remember: false },
+    defaultValues: { method: "email", identifier: "", password: "", remember: false },
   });
-  const emailForm = useForm<EmailOnlyValues>({
-    resolver: zodResolver(emailOnlySchema),
-    defaultValues: { email: "" },
+  const codeRequestForm = useForm<CodeRequestFormValues>({
+    resolver: zodResolver(codeRequestSchema),
+    defaultValues: { method: "email", identifier: "" },
   });
   const codeForm = useForm<CodeValues>({
     resolver: zodResolver(codeSchema),
@@ -215,10 +192,22 @@ export function useLoginFlow(feedback?: AuthFeedback) {
     router.push(returnTo);
   }
 
+  /**
+   * Switch the tab. The other tab's value never carries over (an email is not a phone):
+   * the field starts empty and its error goes.
+   */
+  function setMethod(next: AuthMethod) {
+    if (next === method) return;
+    setMethodState(next);
+    form.reset({ ...form.getValues(), method: next, identifier: "" });
+    codeRequestForm.reset({ method: next, identifier: "" });
+  }
+
   async function onSubmit(values: LoginFormValues) {
     try {
       const result = await loginCustomer({
-        identifier: toLoginIdentifier(values.identifier),
+        // The phone tab already gives E.164; an email is sent as typed.
+        identifier: values.method === "phone" ? values.identifier : toLoginIdentifier(values.identifier),
         password: values.password,
       });
       if (isEmailVerificationRequired(result)) {
@@ -238,29 +227,31 @@ export function useLoginFlow(feedback?: AuthFeedback) {
     }
   }
 
-  /** Carry whatever email was already typed into the code flow, and back again. */
-  function switchToEmailCode() {
-    const typed = form.getValues("identifier").trim();
-    if (typed.includes("@")) emailForm.setValue("email", typed);
+  /** The code form on the same tab, with whatever was already typed there. */
+  function switchToCode() {
+    codeRequestForm.reset({ method, identifier: form.getValues("identifier").trim() });
     codeForm.reset({ code: "" });
-    setStep({ kind: "email-code-request" });
+    setStep({ kind: "code-request" });
   }
 
-  function switchToPassword(email?: string) {
-    if (email) form.setValue("identifier", email);
+  /** Back to the password form, on the tab the code was for, with that email or mobile. */
+  function switchToPassword(target?: { method: AuthMethod; identifier: string }) {
+    if (target) {
+      setMethodState(target.method);
+      form.reset({ ...form.getValues(), method: target.method, identifier: target.identifier });
+    }
     codeForm.reset({ code: "" });
     setStep({ kind: "password" });
   }
 
-  async function onRequestCode(values: EmailOnlyValues) {
-    const target = codeIdentifier(values.email);
-    const email = target.value;
+  async function onRequestCode(values: CodeRequestFormValues) {
+    const identifier = values.identifier.trim();
     try {
-      if (target.kind === "email") await requestEmailLoginCode(email);
-      else await requestPhoneLoginCode(email);
+      if (values.method === "email") await requestEmailLoginCode(identifier);
+      else await requestPhoneLoginCode(identifier);
       codeForm.reset({ code: "" });
       setResendSeconds(RESEND_SECONDS);
-      setStep({ kind: "email-code-confirm", email });
+      setStep({ kind: "code-confirm", method: values.method, identifier });
       // Deliberately vague — never reveal whether an account exists.
       say.notice("codeSent");
     } catch (error) {
@@ -269,13 +260,13 @@ export function useLoginFlow(feedback?: AuthFeedback) {
   }
 
   async function onConfirmCode(values: CodeValues) {
-    if (step.kind !== "email-code-confirm") return;
+    if (step.kind !== "code-confirm") return;
     try {
       const code = values.code.trim();
       const result =
-        codeIdentifier(step.email).kind === "email"
-          ? await confirmEmailLoginCode({ email: step.email, code })
-          : await confirmPhoneLoginCode({ phone: step.email, code });
+        step.method === "email"
+          ? await confirmEmailLoginCode({ email: step.identifier, code })
+          : await confirmPhoneLoginCode({ phone: step.identifier, code });
       applyAuthResult(result);
       say.notice("signedIn");
       finishLogin();
@@ -285,10 +276,10 @@ export function useLoginFlow(feedback?: AuthFeedback) {
   }
 
   async function onResend() {
-    if (step.kind !== "email-code-confirm" || resendSeconds > 0) return;
+    if (step.kind !== "code-confirm" || resendSeconds > 0) return;
     try {
-      if (codeIdentifier(step.email).kind === "email") await resendOtp(step.email, "LOGIN");
-      else await requestPhoneLoginCode(step.email);
+      if (step.method === "email") await resendOtp(step.identifier, "LOGIN");
+      else await requestPhoneLoginCode(step.identifier);
       setResendSeconds(RESEND_SECONDS);
       say.notice("codeResent");
     } catch (error) {
@@ -298,21 +289,23 @@ export function useLoginFlow(feedback?: AuthFeedback) {
 
   return {
     step,
-    marketDialCode,
+    /** The selected Email / Phone tab. */
+    method,
+    setMethod,
     oauthEnabled: signInOn,
     // The backend's setting (site integrations), not a build flag.
     codeSignInEnabled: site.accountVerification,
     form,
-    emailForm,
+    codeRequestForm,
     codeForm,
     codeValue,
     setCode: (code: string) => codeForm.setValue("code", code, { shouldValidate: true, shouldDirty: true }),
     resendSeconds,
     submitPassword: form.handleSubmit(onSubmit),
-    submitCodeRequest: emailForm.handleSubmit(onRequestCode),
+    submitCodeRequest: codeRequestForm.handleSubmit(onRequestCode),
     submitCode: codeForm.handleSubmit(onConfirmCode),
     onResend,
-    switchToEmailCode,
+    switchToCode,
     switchToPassword,
   };
 }
@@ -322,10 +315,12 @@ export type SignupStep = { kind: "details" } | { kind: "codes"; pending: SignupP
 const SIX_DIGITS = /^\d{6}$/;
 
 /**
- * Create an account in the selected market. Nothing exists until the code sent
- * to the email AND the code sent to the mobile are entered (the backend enforces
- * it). When the email belongs to a record we already have (an earlier store
- * account, a guest order), the same codes claim it: "we found your account".
+ * Create an account in the selected market, with the email OR the mobile (the
+ * Email / Phone tabs). Only that contact is sent, and nothing exists until its
+ * code is entered (the backend enforces it). When the email belongs to a record
+ * we already have (an earlier store account, a guest order), the code claims it:
+ * "we found your account"; a proven mobile adopts imported records holding it.
+ * The other contact can be added and verified later from the account.
  */
 export function useRegisterForm(feedback?: AuthFeedback) {
   // Social sign-in is offered where it is on for this website's market (ADR-005 phase G).
@@ -340,7 +335,9 @@ export function useRegisterForm(feedback?: AuthFeedback) {
   const form = useForm<RegisterFormValues>({
     resolver: zodResolver(registerSchema),
     defaultValues: {
-      fullName: "",
+      method: "email",
+      firstName: "",
+      lastName: "",
       email: "",
       phone: "",
       password: "",
@@ -353,6 +350,7 @@ export function useRegisterForm(feedback?: AuthFeedback) {
   });
   const emailCode = useWatch({ control: codesForm.control, name: "emailCode" });
   const phoneCode = useWatch({ control: codesForm.control, name: "phoneCode" });
+  const method = useWatch({ control: form.control, name: "method" });
 
   useEffect(() => {
     if (resendSeconds <= 0) return;
@@ -362,7 +360,8 @@ export function useRegisterForm(feedback?: AuthFeedback) {
 
   async function onSubmit(values: RegisterFormValues) {
     try {
-      const { firstName, lastName } = splitFullName(values.fullName);
+      const firstName = values.firstName.trim();
+      const lastName = values.lastName.trim() || undefined;
       const saved = useUiStore.getState();
       const zoneCode = toAuthZoneCode(saved.catalogContext?.zoneCode || saved.selectedMarketId);
       if (!zoneCode) {
@@ -373,10 +372,11 @@ export function useRegisterForm(feedback?: AuthFeedback) {
       const pending = await registerCustomer({
         zoneCode: context.zoneCode || zoneCode,
         salesChannelCode: context.salesChannelCode || undefined,
-        email: values.email,
-        // Already E.164 from the phone field.
-        phone: values.phone,
-        phoneChannel: "SMS",
+        // Only the contact of the selected tab: it alone gets a code.
+        ...(values.method === "email"
+          ? { email: values.email.trim() }
+          : // Already E.164 from the phone field.
+            { phone: values.phone, phoneChannel: "SMS" as const }),
         password: values.password,
         firstName,
         lastName,
@@ -415,7 +415,7 @@ export function useRegisterForm(feedback?: AuthFeedback) {
       });
       if (isSignupCompleted(result)) {
         // The first dashboard visit says "Welcome", not "Welcome back" (a new account).
-        if (!result.claimedExistingAccount) markNewAccount(pending.email);
+        if (!result.claimedExistingAccount) markNewAccount(result.customer.id);
         applyAuthResult({ token: result.token, customer: result.customer });
         refreshCustomerScopedCaches();
         say.notice("signedUp");
@@ -446,6 +446,15 @@ export function useRegisterForm(feedback?: AuthFeedback) {
 
   return {
     form,
+    /** The selected Email / Phone tab. */
+    method,
+    /** Switch the tab; the other tab's value never carries over. */
+    setMethod: (next: AuthMethod) => {
+      if (next === method) return;
+      form.setValue("method", next);
+      form.setValue(next === "email" ? "phone" : "email", "");
+      form.clearErrors(["email", "phone"]);
+    },
     oauthEnabled: signInOn,
     submit: form.handleSubmit(onSubmit),
     step,
@@ -546,6 +555,7 @@ export function useVerifyForm(feedback?: AuthFeedback) {
 /** Ask for a reset code; the reset page opens with the identifier filled in. */
 export function useForgotPasswordForm(feedback?: AuthFeedback) {
   const router = useLocaleRouter();
+  const searchParams = useSearchParams();
   const say = useFeedback(feedback);
   const form = useForm<ForgotPasswordFormValues>({
     resolver: zodResolver(forgotPasswordSchema),
@@ -558,7 +568,8 @@ export function useForgotPasswordForm(feedback?: AuthFeedback) {
       say.notice("resetCodeSent");
       // Kept out of the address (history, analytics, referrers): the reset page reads it from this tab.
       storeResetIdentifier(values.identifier);
-      router.push("/reset-password");
+      // Still on the way to the page the shopper signed in from (?returnTo=).
+      router.push(authHrefKeepingReturn("/reset-password", searchParams.get("returnTo")));
     } catch (error) {
       say.error(error);
     }
@@ -570,6 +581,7 @@ export function useForgotPasswordForm(feedback?: AuthFeedback) {
 /** Set a new password with the emailed reset code, then sign in again. */
 export function useResetPasswordForm(feedback?: AuthFeedback) {
   const router = useLocaleRouter();
+  const searchParams = useSearchParams();
   const say = useFeedback(feedback);
   const form = useForm<ResetPasswordFormValues>({
     resolver: zodResolver(resetPasswordSchema),
@@ -592,7 +604,7 @@ export function useResetPasswordForm(feedback?: AuthFeedback) {
       });
       clearResetIdentifier();
       say.notice("passwordUpdated");
-      router.push("/login");
+      router.push(authHrefKeepingReturn("/login", searchParams.get("returnTo")));
     } catch (error) {
       say.error(error);
     }

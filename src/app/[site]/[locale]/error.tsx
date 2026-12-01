@@ -6,10 +6,15 @@ import { CrashFallback, StorefrontShell } from "@brand-ui/client";
 
 export default function Error({
   error,
-  reset,
+  retry,
 }: {
   error: Error & { digest?: string };
-  reset: () => void;
+  /**
+   * Re-fetches and re-renders the page. F55: "Try again" used `reset()`, which only re-renders
+   * what already failed (Next's docs: without re-fetching), so after a server-side failure such as
+   * the shop API being unreachable the button did nothing.
+   */
+  retry: () => void;
 }) {
   useEffect(() => {
     reportClientError(error, { boundary: "route", digest: error.digest });
@@ -17,7 +22,7 @@ export default function Error({
 
   return (
     <StorefrontShell>
-      <CrashFallback onRetry={reset} />
+      <CrashFallback onRetry={retry} />
     </StorefrontShell>
   );
 }

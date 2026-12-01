@@ -66,13 +66,23 @@ export function subscriptionPayToday(
     monthlyTotal: string;
   },
   t: Translator = englishTranslator,
-): { subscription: string; shipping: string; payToday: string } {
+  /** A subscription discount code's amount off this box (2026-12-01). */
+  discountAmount?: string | null,
+): { subscription: string; shipping: string; discount: string | null; payToday: string; monthly: string } {
   const currency = view.currencyCode.trim().toUpperCase();
   const shippingAmount = Number(view.shippingAmount);
+  const discount = Number(discountAmount ?? 0);
+  const hasDiscount = Number.isFinite(discount) && discount > 0;
+  const monthly = Number(view.monthlyTotal);
   return {
     subscription: formatMoney(view.amount, currency),
     shipping: Number.isFinite(shippingAmount) && shippingAmount > 0 ? formatMoney(view.shippingAmount, currency) : t("subs.included"),
-    payToday: formatMoney(view.monthlyTotal, currency),
+    discount: hasDiscount ? `−${formatMoney(discount, currency)}` : null,
+    // Minor units are at most 3 decimals: rounding to them keeps the subtraction exact.
+    payToday: hasDiscount
+      ? formatMoney(Math.round((monthly - discount) * 1000) / 1000, currency)
+      : formatMoney(view.monthlyTotal, currency),
+    monthly: formatMoney(view.monthlyTotal, currency),
   };
 }
 

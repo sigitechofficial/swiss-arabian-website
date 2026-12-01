@@ -20,7 +20,8 @@ describe("replyBlocks", () => {
 
   it("turns consecutive list lines into one list, numbered or not", () => {
     expect(replyBlocks("Steps:\n- a\n- b\n\n1. x\n2) y")).toEqual([
-      { kind: "p", lines: ["Steps:"] },
+      // A line that introduces what follows is drawn as a bold lead-in.
+      { kind: "lead", text: "Steps:" },
       { kind: "list", ordered: false, items: ["a", "b"] },
       { kind: "list", ordered: true, items: ["x", "y"] },
     ]);

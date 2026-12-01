@@ -1,14 +1,15 @@
 /**
  * Remembers, for this browser tab, which account was just created so the
  * dashboard can say "Welcome" instead of "Welcome back" on that first visit.
- * Keyed by email so signing in as someone else in the same tab is not affected.
+ * Keyed by the customer id (an account may have no email: signed up by mobile),
+ * so signing in as someone else in the same tab is not affected.
  */
 import { englishTranslator, type Translator } from "@/lib/i18n/messages";
 
 const KEY = "sa-new-account";
 
-export function markNewAccount(email: string) {
-  const value = email.trim().toLowerCase();
+export function markNewAccount(customerId: string) {
+  const value = customerId.trim();
   if (!value || typeof window === "undefined") return;
   try {
     sessionStorage.setItem(KEY, value);
@@ -17,8 +18,8 @@ export function markNewAccount(email: string) {
   }
 }
 
-export function isNewAccount(email: string | null | undefined): boolean {
-  const value = email?.trim().toLowerCase();
+export function isNewAccount(customerId: string | null | undefined): boolean {
+  const value = customerId?.trim();
   if (!value || typeof window === "undefined") return false;
   try {
     return sessionStorage.getItem(KEY) === value;

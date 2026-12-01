@@ -1,8 +1,14 @@
 "use client";
 
+import { ConsentItem } from "./SubscriptionConsentItem";
+import { linkSlots } from "@/lib/i18n/TextWithLinks";
+import type { PaymentMethodAgreement } from "../types/subscription.types";
+import { useEmailLinkAnchor } from "../hooks/useEmailLinkAnchor";
 import { useMemo, useRef, useState } from "react";
+import { useOptionalMarket } from "@/providers/MarketProvider";
 import { Elements, PaymentElement, useElements, useStripe } from "@stripe/react-stripe-js";
 import { getStripe } from "@/lib/stripe/getStripe";
+import { toastFailure, toastSuccess } from "@/components/ui/Toaster";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
 
 import { accountPanel, accountPanelBody, accountPrimaryCta } from "@/styles/accountChrome";
@@ -18,13 +24,14 @@ import {
   publishableKeyOf,
   websiteSupportsProvider,
 } from "../utils/cardSetup";
+import { cardFailureNotice } from "../utils/cardFailure";
 import {
+  cardSchemeName,
   maskedCardLast4,
   paymentMethodErrorMessage,
   paymentMethodStatusLabel,
 } from "../utils/subscriptionManagement";
 
-type Consent = { version: string; text: string; textHash: string };
 
 type Session = {
   instrumentId: string;
@@ -37,7 +44,8 @@ type Props = {
   zoneCode: string;
   paymentMethod?: SubscriptionPaymentMethod | null;
   canReplace: boolean;
-  consent: Consent | null;
+  /** The agreement the new card is authorised under (the customer's own). */
+  agreement: PaymentMethodAgreement | null;
   returnPath: string;
   onSaved: () => Promise<void>;
   embedded?: boolean;
@@ -45,35 +53,51 @@ type Props = {
 };
 
 function ReplacementCardForm({
-  session,
   returnPath,
   busy,
+  firstCard,
   onConfirm,
   onMessage,
 }: {
-  session: Session;
   returnPath: string;
   busy: boolean;
+  /** No card yet (D49): saving adds one, it replaces nothing. */
+  firstCard: boolean;
   onConfirm: () => Promise<void>;
   onMessage: (message: string) => void;
 }) {
   const t = useShopCopy();
   const stripe = useStripe();
   const elements = useElements();
+  // U89: the card's country starts as the market's (Stripe would guess it from the visitor's network).
+  const countryCode = useOptionalMarket()?.catalogContext?.countryCode?.trim().toUpperCase() || null;
   const submitting = useRef(false);
   const [saving, setSaving] = useState(false);
+  // U90: Stripe's form takes a few seconds to appear; say so instead of an empty space.
+  const [formReady, setFormReady] = useState(false);
 
   async function confirm() {
     if (!stripe || !elements || submitting.current || busy) return;
     submitting.current = true;
     setSaving(true);
     try {
+      // Elements was created with this setup's client secret, so it is not passed again: Stripe
+      // refuses both together (an IntegrationError, which read as "check your connection").
       const result = await stripe.confirmSetup({
         elements,
-        clientSecret: session.clientSecret,
         redirect: "if_required",
         confirmParams: { return_url: `${window.location.origin}${returnPath}` },
       });
+      if (result.error) {
+        // Same rule as the checkout: our words in a toast, a line here only when the card
+        // field doesn't already show the reason (U110).
+        const notice = cardFailureNotice(result.error, "cardSave");
+        if (notice) {
+          toastFailure(t(notice.message), { inline: notice.inline });
+          if (notice.inline) onMessage(t(notice.message));
+        }
+        return;
+      }
       const phase = classifySetupConfirmation(result);
       if (phase !== "webhook_pending") {
         onMessage(t(CARD_SETUP_COPY[phase]));
@@ -81,7 +105,9 @@ function ReplacementCardForm({
       }
       await onConfirm();
     } catch (err) {
-      onMessage(paymentMethodErrorMessage(err, t));
+      const message = paymentMethodErrorMessage(err, t);
+      toastFailure(message, { inline: true });
+      onMessage(message);
     } finally {
       submitting.current = false;
       setSaving(false);
@@ -90,14 +116,18 @@ function ReplacementCardForm({
 
   return (
     <div className="mt-4 flex flex-col gap-3">
-      <PaymentElement />
+      {formReady ? null : <p className="m-0 text-[0.9rem] text-[#6E5A50]" role="status">{t("subs.card.formLoading")}</p>}
+      <PaymentElement
+        options={countryCode ? { defaultValues: { billingDetails: { address: { country: countryCode } } } } : undefined}
+        onReady={() => setFormReady(true)}
+      />
       <button
         type="button"
         className={`${accountPrimaryCta} max-[599px]:w-full disabled:opacity-60`}
         disabled={!stripe || !elements || saving || busy}
         onClick={() => void confirm()}
       >
-        {saving ? t("subs.card.saving") : t("subs.card.saveReplacement")}
+        {saving ? t("subs.card.saving") : firstCard ? t("subs.card.saveFirst") : t("subs.card.saveReplacement")}
       </button>
     </div>
   );
@@ -108,7 +138,7 @@ export function SubscriptionPaymentMethodSection({
   zoneCode,
   paymentMethod,
   canReplace,
-  consent,
+  agreement,
   returnPath,
   onSaved,
   embedded = false,
@@ -116,6 +146,9 @@ export function SubscriptionPaymentMethodSection({
 }: Props) {
   const t = useShopCopy();
   const [open, setOpen] = useState(false);
+  // F66: the emails' "Update your card" (#payment-method) opens the card change here, in view.
+  const anchorRef = useRef<HTMLDivElement>(null);
+  useEmailLinkAnchor("payment-method", canReplace, () => setOpen(true), anchorRef);
   const [accepted, setAccepted] = useState(false);
   const [busy, setBusy] = useState(false);
   const [session, setSession] = useState<Session | null>(null);
@@ -127,11 +160,11 @@ export function SubscriptionPaymentMethodSection({
   );
 
   async function start() {
-    if (!consent) return;
+    if (!agreement) return;
     const body = buildSetupSessionBody({
       zoneCode,
-      consentTextVersion: consent.version,
-      consentTextHash: consent.textHash,
+      consentTextVersion: agreement.version,
+      consentTextHash: agreement.textHash,
       recurringUseAccepted: accepted,
     });
     if (!body || busy) return;
@@ -174,6 +207,7 @@ export function SubscriptionPaymentMethodSection({
       setSession(null);
       setOpen(false);
       setAccepted(false);
+      toastSuccess(t("subs.toast.cardReplaced"));
     } catch (err) {
       setMessage(paymentMethodErrorMessage(err, t));
     } finally {
@@ -181,14 +215,21 @@ export function SubscriptionPaymentMethodSection({
     }
   }
 
+  const cardName = `${cardSchemeName(paymentMethod?.brand) ?? t("subs.card.card")}${last4 ? ` · ${last4}` : ""}`;
+  // Expiry and state, without the card's name (U103: the embedded block names it in its title).
+  const cardDetail = paymentMethod
+    ? [
+        paymentMethod.expiryMonth && paymentMethod.expiryYear
+          ? t("subs.card.expires", { expiry: `${paymentMethod.expiryMonth}/${paymentMethod.expiryYear}` })
+          : null,
+        paymentMethodStatusLabel(paymentMethod.status, t),
+      ]
+        .filter(Boolean)
+        .join(" · ")
+    : "";
   const cardSummary = paymentMethod ? (
     <p className="m-0 text-[0.9rem]">
-      {paymentMethod.brand?.trim() || t("subs.card.card")}
-      {last4 ? ` · ${last4}` : ""}
-      {paymentMethod.expiryMonth && paymentMethod.expiryYear
-        ? ` · ${t("subs.card.expires", { expiry: `${paymentMethod.expiryMonth}/${paymentMethod.expiryYear}` })}`
-        : ""}
-      {` · ${paymentMethodStatusLabel(paymentMethod.status, t)}`}
+      <bdi>{cardName}</bdi> · {cardDetail}
     </p>
   ) : (
     <p className="m-0 text-[0.9rem]">{t("subs.card.none")}</p>
@@ -196,11 +237,12 @@ export function SubscriptionPaymentMethodSection({
   const changeButton = canReplace && !open && !session ? (
     <button
       type="button"
-      aria-label={t("subs.card.change")}
+      aria-label={paymentMethod ? t("subs.card.change") : t("subs.card.add")}
       className={embedded ? "text-sm font-semibold text-[#8E4636]" : `${accountPrimaryCta} w-fit max-[599px]:w-full`}
       onClick={() => setOpen(true)}
     >
-      {embedded ? t("subs.card.changeShort") : t("subs.card.change")}
+      {/* D49: no card yet: add one (not "change"). */}
+      {paymentMethod ? (embedded ? t("subs.card.changeShort") : t("subs.card.change")) : t("subs.card.add")}
     </button>
   ) : null;
 
@@ -208,32 +250,33 @@ export function SubscriptionPaymentMethodSection({
     <>
       {open && !session ? (
         <div className="flex flex-col gap-3">
-          {consent ? <p className="m-0 text-[0.9rem]">{consent.text}</p> : (
+          {/* 2026-11-30: one line; the customer's own agreement (with its card authorisation) is its link. */}
+          {agreement ? (
+            <ConsentItem
+              title={t("subs.checkout.agreementTitle")}
+              agreeText={t("subs.card.acceptAgreement", linkSlots(["doc"]))}
+              docLabel={t("subs.card.agreementDoc")}
+              text={agreement.text}
+              textLanguage={agreement.textLanguage}
+              checked={accepted}
+              onChange={setAccepted}
+            />
+          ) : (
             <p className="m-0 text-[0.9rem]" role="status">
-              {t("subs.card.consentMissing")}
+              {t("subs.card.agreementMissing")}
             </p>
           )}
-          <label className="flex items-start gap-2 text-[0.9rem]">
-            <input
-              type="checkbox"
-              className="mt-1"
-              checked={accepted}
-              onChange={(event) => setAccepted(event.target.checked)}
-              disabled={!consent || busy}
-            />
-            <span>{t("subs.card.accept")}</span>
-          </label>
           <div className="flex flex-wrap gap-2">
             <button
               type="button"
               className={`${accountPrimaryCta} max-[599px]:w-full disabled:opacity-60`}
-              disabled={!accepted || !consent || busy}
+              disabled={!accepted || !agreement || busy}
               onClick={() => void start()}
             >
               {busy ? t("subs.cardSetup.starting") : t("subs.cardSetup.continue")}
             </button>
             <button type="button" className="h-11 underline" disabled={busy} onClick={() => setOpen(false)}>
-              {t("subs.card.keep")}
+              {paymentMethod ? t("subs.card.keep") : t("subs.card.notNow")}
             </button>
           </div>
         </div>
@@ -241,9 +284,9 @@ export function SubscriptionPaymentMethodSection({
       {session && stripePromise ? (
         <Elements stripe={stripePromise} options={{ clientSecret: session.clientSecret }}>
           <ReplacementCardForm
-            session={session}
             returnPath={returnPath}
             busy={busy}
+            firstCard={!paymentMethod}
             onMessage={setMessage}
             onConfirm={confirmReplacement}
           />
@@ -259,12 +302,18 @@ export function SubscriptionPaymentMethodSection({
 
   if (embedded) {
     return (
-      <div className="flex flex-col gap-3">
+      <div id="payment-method" ref={anchorRef} className="flex scroll-mt-28 flex-col gap-3">
         <div className="flex items-center gap-3 rounded-xl bg-[#F8F4EC] px-3.5 py-3">
-          <span className="flex size-9 items-center justify-center rounded-lg bg-white text-[#8E4636]" aria-hidden="true">▭</span>
+          {/* U104: a drawn card, not a "▭" character. */}
+          <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-white text-[#8E4636]" aria-hidden="true">
+            <svg viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round">
+              <rect x="3" y="6" width="18" height="12" rx="2" />
+              <path d="M3 10h18M7 14.5h3" />
+            </svg>
+          </span>
           <div className="min-w-0 flex-1">
-            <div className="text-sm font-semibold">{paymentMethod?.brand?.trim() || t("subs.card.card")}{last4 ? ` · ${last4}` : ""}</div>
-            {nextChargeLabel ? <div className="text-xs text-[#6E5A50]">{nextChargeLabel}</div> : cardSummary}
+            <div className="text-sm font-semibold"><bdi>{cardName}</bdi></div>
+            {paymentMethod ? <div className="text-xs text-[#6E5A50]">{nextChargeLabel ?? cardDetail}</div> : cardSummary}
           </div>
           {changeButton}
         </div>
@@ -275,7 +324,7 @@ export function SubscriptionPaymentMethodSection({
 
   return (
     <section className={accountPanel} aria-labelledby="subscription-payment-method">
-      <div className={`${accountPanelBody} flex flex-col gap-3`}>
+      <div id="payment-method" ref={anchorRef} className={`${accountPanelBody} flex scroll-mt-28 flex-col gap-3`}>
         <h2 id="subscription-payment-method" className="m-0 text-[1rem] font-semibold">
           {t("subs.card.title")}
         </h2>

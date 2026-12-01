@@ -69,7 +69,8 @@ describe("saved cards", () => {
       await screen.findByText("This card pays for a subscription. Change the card on the subscription first, then remove it here."),
     ).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Open the subscription" })).toHaveAttribute("href", "/account/subscription/sub-7");
-    expect(screen.getByText("visa")).toBeInTheDocument();
+    // The card scheme by its own name, not the provider code ("visa").
+    expect(screen.getByText("Visa")).toBeInTheDocument();
   });
 
   it("shows a load failure with retry instead of 'no cards'", async () => {

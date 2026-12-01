@@ -104,14 +104,18 @@ export function useProductDetailPage({ product: serverDetail, serverZoneCode = n
       productId: product.id,
       variantId: product.variantId,
       sku: product.sku || product.variantId || product.id,
-      currencyCode: product.currency || "AED",
+      // The product's market currency; left out (null) when the API named none.
+      currencyCode: product.currency,
     });
+    // Insider's product needs its currency: a product without one is not reported in a guessed
+    // currency (AED in Kuwait would mis-state the market's revenue).
+    if (!product.currency) return;
     ensureInsiderProductPage({
       id: product.variantId || product.id,
       sku: product.sku || product.variantId || product.id,
       name: product.title,
       price: product.price ?? 0,
-      currency: product.currency || "AED",
+      currency: product.currency,
       imageUrl: product.imageUrl ?? product.imageUrls?.[0] ?? null,
       category,
       brand: apiProduct?.brandName ?? null,

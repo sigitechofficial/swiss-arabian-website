@@ -1,5 +1,6 @@
 "use client";
 
+import { useFailureToast } from "@/components/ui/Toaster";
 import { ExpressCheckoutElement, PaymentElement } from "@stripe/react-stripe-js/checkout";
 import { LoaderMark } from "@/components/ui/PageLoading";
 import {
@@ -54,6 +55,8 @@ export function StripeCardPaymentForm({
   const pay = useStripeCardPayment({ orderId, email, name, phone, country, onNeedOrder });
   const { checkoutState, ready, loadFailed, phase } = pay;
   const errorMsg = pay.error ? stripePayErrorText(pay.error, t) : null;
+  // U115: a failed action is also a toast (the line on the page stays).
+  useFailureToast(errorMsg, { inline: true });
   const cancelLink = localizeHref(cancelHref, usePathname() || "/");
 
   return (
@@ -166,6 +169,8 @@ export function StripeWalletPaymentForm({
   const t = useShopCopy();
   const { error, pay } = useStripeWalletPayment({ orderId, email, name, phone, country, onNeedOrder });
   const errorMsg = error ? stripePayErrorText(error, t) : null;
+  // U115: a failed action is also a toast (the line on the page stays).
+  useFailureToast(errorMsg, { inline: true });
   const apple = wallet === "apple_pay";
 
   return (

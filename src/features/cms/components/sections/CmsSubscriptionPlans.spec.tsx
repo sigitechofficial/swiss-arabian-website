@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { createTranslator, englishTranslator } from "@/lib/i18n/messages";
 import ar from "@/messages/ar.json";
+import type { SubscriptionAudience } from "@/features/subscriptions/types/subscription.types";
 import {
   confirmTestMarket,
   resetTestMarket,
@@ -40,6 +41,7 @@ const plan = {
   intervalCount: 1,
   versionNumber: 1,
   publishedAt: "2026-10-19T00:00:00.000Z",
+  surpriseAudiences: ["MEN", "WOMEN"] as SubscriptionAudience[],
 };
 
 function renderSection(data = {}) {

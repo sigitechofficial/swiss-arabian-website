@@ -6,6 +6,7 @@ import { motion, type Variants } from "framer-motion";
 import { catalogKeys, fetchCollectionProducts } from "@/features/catalog/api/catalog.service";
 import { imagesSettled, useLoadedImages } from "@/features/catalog/hooks/useLoadedImages";
 import { stripHtml } from "@/features/catalog/utils/catalogHtml";
+import { hasProductPrice } from "@/features/catalog/utils/productPrice";
 import type { ChromeMega } from "@/features/home/constants/chromeNav";
 import type { MegaProduct } from "@/features/home/constants/megaProducts";
 import { cardEyebrow } from "@/features/home/utils/cardEyebrow";
@@ -44,7 +45,7 @@ function ProductTile({ product }: { product: MegaProduct }) {
       </span>
       <span className={megaProdName}>{product.name}</span>
       {product.notes ? <span className={megaProdMeta}>{product.notes}</span> : null}
-      {product.price != null ? (
+      {hasProductPrice(product) ? (
         <span className={megaProdPrice}>{formatMoney(product.price, product.currency)}</span>
       ) : null}
     </LocaleLink>
@@ -103,7 +104,7 @@ export function MegaShowcase({
       id: p.id,
       name: p.title,
       slug: p.slug,
-      price: p.price ?? 0,
+      price: p.price,
       currency: p.currency,
       image: p.imageUrl as string,
       notes: p.subtitle ? cardEyebrow(stripHtml(p.subtitle)) : undefined,

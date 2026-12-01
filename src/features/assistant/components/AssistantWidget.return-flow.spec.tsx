@@ -155,7 +155,7 @@ function setup(api: Partial<AssistantReturnFlowApi> = {}) {
 
 const open = async (user: ReturnType<typeof userEvent.setup>) => {
   await user.click(screen.getByRole("button", { name: /chat with our shopping assistant/i }));
-  await screen.findByRole("dialog", { name: "Fragrance Concierge" });
+  await screen.findByRole("dialog", { name: "Swiss Arabian AI Advisor" });
 };
 
 const startFromChat = async (user: ReturnType<typeof userEvent.setup>) => {
