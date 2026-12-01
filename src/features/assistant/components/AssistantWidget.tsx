@@ -34,6 +34,7 @@ import type {
   AssistantHistory,
 } from "../types";
 import { readSellingMoney } from "@/features/catalog/utils/priceSummary";
+import { ABOVE_BOTTOM_BAR } from "@/lib/layout/bottomBar";
 
 type Props = {
   zoneCode: string;
@@ -55,7 +56,12 @@ const TYPING_MIN_MS = 450;
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 /** Our own policy and page paths: the only paths a button may open. */
-const OWN_PAGE = /^\/(?:(?:policies|pages)\/[a-z0-9][a-z0-9-]*|track)$/i;
+/**
+ * Shop pages a reply's button may open: published policies and pages, order tracking, and the
+ * shopper's own sign-in help and account pages. Anything else from the backend is not shown.
+ */
+const OWN_PAGE =
+  /^\/(?:(?:policies|pages)\/[a-z0-9][a-z0-9-]*|track|forgot-password|account(?:\/(?:profile|orders|addresses|security))?)$/i;
 const isOwnPagePath = (path: string) => OWN_PAGE.test(path);
 
 type HandoffValues = { name: string; email: string; phone: string; note: string };
@@ -237,6 +243,7 @@ export function AssistantWidget({
   const [retentionDays, setRetentionDays] = useState<number | null>(null);
   const panelId = useId();
   const [open, setOpen] = useState(false);
+  const launcherRef = useRef<HTMLButtonElement>(null);
   // A pop-up rule's "chat with us" button asks the widget to open.
   useEffect(() => {
     const onOpen = () => setOpen(true);
@@ -311,6 +318,20 @@ export function AssistantWidget({
       ]);
     }
   };
+
+  // When the panel closes (close button, Escape, launcher), focus goes back to the launcher, so a
+  // keyboard or screen-reader user continues where they started.
+  const wasOpen = useRef(false);
+  useEffect(() => {
+    if (open) {
+      wasOpen.current = true;
+      return;
+    }
+    if (wasOpen.current) {
+      wasOpen.current = false;
+      launcherRef.current?.focus();
+    }
+  }, [open]);
 
   useEffect(() => {
     if (!open) return;
@@ -534,7 +555,7 @@ export function AssistantWidget({
           aria-label={copy("assistant.title")}
           data-assistant-panel
           // Above the fixed site header (z-200), below on-site pop-ups (z-210/220).
-          className="fixed inset-x-0 bottom-0 z-[205] flex h-[88dvh] flex-col overflow-hidden rounded-t-2xl border border-black/10 bg-white text-sa-primary shadow-[0_24px_64px_-16px_rgba(0,0,0,0.3)] sm:inset-x-auto sm:bottom-[4.75rem] sm:end-4 sm:h-[min(calc(100dvh-6.5rem),46rem)] sm:w-[25rem] sm:rounded-2xl sa-assistant-pop sa-assistant-font"
+          className="fixed inset-x-0 bottom-0 z-[205] flex h-[88dvh] flex-col overflow-hidden rounded-t-2xl border border-black/10 bg-white text-sa-primary shadow-[0_24px_64px_-16px_rgba(0,0,0,0.3)] sm:inset-x-auto sm:bottom-[calc(4.75rem+var(--sa-bottom-bar,0px))] sm:end-4 sm:h-[min(calc(100dvh-6.5rem),46rem)] sm:w-[25rem] sm:rounded-2xl sa-assistant-pop sa-assistant-font"
         >
           <header className={`flex items-center gap-3 px-4 py-3.5 text-white ${accent}`}>
             <AssistantAvatar size={40} accent="bg-white/25" online ring />
@@ -835,7 +856,12 @@ export function AssistantWidget({
         aria-expanded={open}
         aria-controls={open ? panelId : undefined}
         data-assistant-launcher
-        className={`fixed bottom-3 end-4 z-[205] flex size-14 cursor-pointer items-center justify-center rounded-full text-white shadow-[0_10px_28px_-8px_rgba(0,0,0,0.4)] transition hover:scale-105 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black/50 ${accent}`}
+        ref={launcherRef}
+        // Above any bar pinned to the bottom (the product page's Add to bag bar).
+        style={{ bottom: ABOVE_BOTTOM_BAR("0.75rem") }}
+        // On a phone the open panel fills the screen and has its own close button: the launcher would
+        // only cover the panel's footer (the Customer care link), so it is hidden while open.
+        className={`${open ? "max-sm:hidden " : ""}fixed end-4 z-[205] flex size-14 cursor-pointer items-center justify-center rounded-full text-white shadow-[0_10px_28px_-8px_rgba(0,0,0,0.4)] transition hover:scale-105 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black/50 ${accent}`}
       >
         <svg width="26" height="26" viewBox="0 0 24 24" fill="none" aria-hidden="true">
           <path

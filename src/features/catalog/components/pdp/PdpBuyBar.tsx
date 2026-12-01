@@ -11,6 +11,7 @@ import type { CartLine } from "@/stores/useCartStore";
 import type { CatalogProduct } from "../../constants/catalogProducts";
 import { useResetOnChange } from "@/hooks/useResetOnChange";
 import { useProductPurchase } from "../../hooks/useProductPurchase";
+import { setPinnedBottomBarHeight } from "@/lib/layout/bottomBar";
 
 type PdpBuyBarProps = {
   product: CatalogProduct;
@@ -75,6 +76,12 @@ export function PdpBuyBar({ product, cartLine, onQuantityChange }: PdpBuyBarProp
       resize.disconnect();
     };
   }, [product.slug]);
+
+  // While pinned, tell floating buttons (the assistant launcher) to sit above this bar.
+  useEffect(() => {
+    setPinnedBottomBarHeight(buyDocked ? (buyBarHeight ?? 72) : 0);
+    return () => setPinnedBottomBarHeight(0);
+  }, [buyDocked, buyBarHeight]);
 
   return (
     <>
