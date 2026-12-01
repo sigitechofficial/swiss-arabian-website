@@ -988,10 +988,13 @@ export function AssistantWidget({
     inputRef.current?.focus();
   };
 
-  /** The bag icon in the header: the shopper's bag, drawn in the chat. */
+  /**
+   * The bag icon in the header: the shopper's bag, drawn in the chat. The bag is live (it follows the cart), so
+   * it is shown once: tapping again brings that one down to the latest message instead of adding another.
+   */
   const showBag = () =>
     setBubbles((current) => [
-      ...current,
+      ...current.filter((b) => !b.actions?.some((a) => a.type === "SHOW_BAG")),
       { id: nextId(), role: "assistant", text: copy("assistant.bag.title"), actions: [{ type: "SHOW_BAG" }] },
     ]);
 
