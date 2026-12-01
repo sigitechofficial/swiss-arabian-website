@@ -2,10 +2,8 @@
 import { useShopLocale } from "@/lib/i18n/ShopLocaleProvider";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { usePathname } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
 import { useMarketCurrency } from "@/features/markets/hooks/useMarketCurrency";
-import { localeFromPathname } from "@/lib/i18n/localePath";
 import { useResetOnChange } from "@/hooks/useResetOnChange";
 import { apiGet, apiPost } from "@/lib/api/apiClient";
 import { addCartItems, storefrontCartQuery } from "@/features/cart/api/cart.service";
