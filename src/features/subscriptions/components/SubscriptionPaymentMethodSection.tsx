@@ -55,11 +55,14 @@ type Props = {
 function ReplacementCardForm({
   returnPath,
   busy,
+  firstCard,
   onConfirm,
   onMessage,
 }: {
   returnPath: string;
   busy: boolean;
+  /** No card yet (D49): saving adds one, it replaces nothing. */
+  firstCard: boolean;
   onConfirm: () => Promise<void>;
   onMessage: (message: string) => void;
 }) {
@@ -124,7 +127,7 @@ function ReplacementCardForm({
         disabled={!stripe || !elements || saving || busy}
         onClick={() => void confirm()}
       >
-        {saving ? t("subs.card.saving") : t("subs.card.saveReplacement")}
+        {saving ? t("subs.card.saving") : firstCard ? t("subs.card.saveFirst") : t("subs.card.saveReplacement")}
       </button>
     </div>
   );
@@ -234,11 +237,12 @@ export function SubscriptionPaymentMethodSection({
   const changeButton = canReplace && !open && !session ? (
     <button
       type="button"
-      aria-label={t("subs.card.change")}
+      aria-label={paymentMethod ? t("subs.card.change") : t("subs.card.add")}
       className={embedded ? "text-sm font-semibold text-[#8E4636]" : `${accountPrimaryCta} w-fit max-[599px]:w-full`}
       onClick={() => setOpen(true)}
     >
-      {embedded ? t("subs.card.changeShort") : t("subs.card.change")}
+      {/* D49: no card yet: add one (not "change"). */}
+      {paymentMethod ? (embedded ? t("subs.card.changeShort") : t("subs.card.change")) : t("subs.card.add")}
     </button>
   ) : null;
 
@@ -272,7 +276,7 @@ export function SubscriptionPaymentMethodSection({
               {busy ? t("subs.cardSetup.starting") : t("subs.cardSetup.continue")}
             </button>
             <button type="button" className="h-11 underline" disabled={busy} onClick={() => setOpen(false)}>
-              {t("subs.card.keep")}
+              {paymentMethod ? t("subs.card.keep") : t("subs.card.notNow")}
             </button>
           </div>
         </div>
@@ -282,6 +286,7 @@ export function SubscriptionPaymentMethodSection({
           <ReplacementCardForm
             returnPath={returnPath}
             busy={busy}
+            firstCard={!paymentMethod}
             onMessage={setMessage}
             onConfirm={confirmReplacement}
           />

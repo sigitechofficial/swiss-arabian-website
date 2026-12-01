@@ -12,6 +12,7 @@ import type {
   SubscriptionAudience,
   SubscriptionDeliveryAddresses,
   SubscriptionDetail,
+  SubscriptionDiscountPreview,
   SubscriptionQueueView,
   SubscriptionSummary,
   MySubscriptionsView,
@@ -112,6 +113,15 @@ export async function registerSubscription(
   });
 }
 
+/** What a subscription discount code gives on this plan; SUB_DISCOUNT_* when it can't be used. */
+export async function previewSubscriptionDiscount(body: {
+  zoneCode: string;
+  planCode: string;
+  code: string;
+}): Promise<SubscriptionDiscountPreview> {
+  return apiPost<SubscriptionDiscountPreview>("/storefront/subscriptions/discount/preview", body);
+}
+
 export async function listMySubscriptions(zoneCode: string): Promise<SubscriptionSummary[]> {
   return (await listMySubscriptionsView(zoneCode)).items;
 }
@@ -183,6 +193,8 @@ export type SubscriptionCheckoutView = {
   amount: string;
   shippingAmount: string;
   monthlyTotal: string;
+  /** The discount code's amount off the first box (null until the first month is claimed). */
+  discountAmount?: string | null;
   /** The market payment account's key, whatever its mode. Used as given (never filtered by prefix). */
   publishableKey: string | null;
   /** The provider of the market's subscription payment account. */

@@ -1,5 +1,7 @@
 "use client";
 
+import { filterPlanProducts, type PlanProductFilter } from "../utils/planProductFilters";
+import { PlanProductFilters } from "./PlanProductFilters";
 import { useEffect, useId, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { usePathname } from "next/navigation";
 import { useLocaleRouter } from "@/lib/i18n/useLocaleRouter";
@@ -217,12 +219,12 @@ function SubscriptionsPage({
     { enabled: Boolean(zoneCode && active && mode === "choose") },
   );
 
-  const visible = useMemo(() => {
-    const needle = search.trim().toLowerCase();
-    const rows = products.data ?? [];
-    if (!needle) return rows;
-    return rows.filter((item) => `${item.name} ${item.sku}`.toLowerCase().includes(needle));
-  }, [products.data, search]);
+  // P1: the plan's list narrowed by the search box, a family and the sort; picks are kept.
+  const [pickerFilter, setPickerFilter] = useState<Omit<PlanProductFilter, "search">>({ family: "", sort: "featured" });
+  const visible = useMemo(
+    () => filterPlanProducts(products.data ?? [], { ...pickerFilter, search }),
+    [products.data, search, pickerFilter],
+  );
 
   const retained = products.isSuccess && products.data
     ? retainAudienceSelections(queue, products.data.map((item) => item.variantId))
@@ -582,9 +584,20 @@ function SubscriptionsPage({
 
           <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_260px]">
             <div className="flex min-w-0 flex-col gap-5">
-              <p className="m-0 text-[length:var(--fs-body)] text-[var(--ink-2,#5b5148)]">
-                {products.isSuccess ? t("subs.club.fragranceCount", { count: visible.length }) : t("subs.club.fragrancesForPlan")}
-              </p>
+              {products.isSuccess ? (
+                <PlanProductFilters
+                  rows={products.data ?? []}
+                  shown={visible.length}
+                  value={{ ...pickerFilter, search }}
+                  onChange={(next) => {
+                    setSearch(next.search);
+                    setPickerFilter({ family: next.family, sort: next.sort });
+                  }}
+                  showSearch={false}
+                />
+              ) : (
+                <p className="m-0 text-[length:var(--fs-body)] text-[var(--ink-2,#5b5148)]">{t("subs.club.fragrancesForPlan")}</p>
+              )}
               {products.isLoading ? <PageLoading label={t("subs.club.loadingFragrances")} /> : null}
               {products.isError ? (
                 <SubscriptionErrorNotice
@@ -595,7 +608,7 @@ function SubscriptionsPage({
               ) : null}
               {products.isSuccess && visible.length === 0 ? (
                 <div className="rounded-[20px] border border-dashed border-[var(--line,#d9ccb4)] px-6 py-12 text-center text-[length:var(--fs-body)] text-[var(--ink-2,#5b5148)]">
-                  {search.trim() ? t("subs.club.noMatch") : t("subs.club.noneForAudience")}
+                  {search.trim() || pickerFilter.family ? t("subs.club.noMatch") : t("subs.club.noneForAudience")}
                 </div>
               ) : null}
               <div className="grid grid-cols-[repeat(auto-fill,minmax(210px,1fr))] gap-5">

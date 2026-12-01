@@ -1,6 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { EMPTY_PLAN_PRODUCT_FILTER, filterPlanProducts, type PlanProductFilter } from "../utils/planProductFilters";
+import { PlanProductFilters } from "./PlanProductFilters";
+import { useMemo, useState } from "react";
 import { toastFailure, toastSuccess } from "@/components/ui/Toaster";
 import { useApiQuery } from "@/lib/api/queryHooks";
 import { getUserFacingErrorMessage } from "@/lib/api/userFacingErrors";
@@ -68,6 +70,12 @@ function PicksBody({
   const products = useApiQuery(
     subscriptionKeys.products(planCode, zoneCode, audience ?? ""),
     () => listPlanProducts(planCode, zoneCode, audience ?? undefined),
+  );
+  // P1: search, family and sort; picks stay whatever the list shows.
+  const [pickerFilter, setPickerFilter] = useState<PlanProductFilter>(EMPTY_PLAN_PRODUCT_FILTER);
+  const shownProducts = useMemo(
+    () => filterPlanProducts(products.data ?? [], pickerFilter),
+    [products.data, pickerFilter],
   );
   // One fragrance per month left this year, and never more than the market's list allows.
   const max = Math.max(0, Math.min(queueLimit ?? 0, positionMonths.length) - lockedThrough);
@@ -207,8 +215,11 @@ function PicksBody({
         {products.isError ? (
           <p className="m-0 text-[13.5px] text-[#8E4636]" role="alert">{t("subs.club.fragrancesFailed")}</p>
         ) : null}
+        {products.isSuccess ? (
+          <PlanProductFilters rows={products.data ?? []} shown={shownProducts.length} value={pickerFilter} onChange={setPickerFilter} />
+        ) : null}
         <ul className="m-0 flex list-none flex-col gap-2 p-0">
-          {(products.data ?? []).map((item) => {
+          {shownProducts.map((item) => {
             const position = picks.indexOf(item.variantId);
             const picked = position >= 0;
             const full = !picked && picks.length >= max;
