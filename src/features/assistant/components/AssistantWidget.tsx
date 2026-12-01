@@ -1101,12 +1101,21 @@ export function AssistantWidget({
         // On a phone the open panel fills the screen and has its own close button: the launcher would
         // only cover the panel's footer (the Customer care link), so it is hidden while open.
         // Kayali-style pill: says what it is ("Ask our Concierge"); a round button on a phone.
-        className={`${open ? "max-sm:hidden " : ""}${everOpened ? "" : "sa-assistant-launcher "}group fixed end-4 z-[205] flex h-12 cursor-pointer items-center overflow-hidden rounded-full bg-sa-primary px-[14px] text-white transition-[box-shadow,transform] duration-300 ease-out shadow-[0_14px_34px_-8px_rgba(0,0,0,0.55),0_0_0_1px_rgba(255,255,255,0.12)] transition hover:-translate-y-0.5 hover:shadow-[0_18px_40px_-8px_rgba(0,0,0,0.5),0_0_0_1px_rgba(0,0,0,0.08)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black/50 max-sm:size-14 max-sm:justify-center max-sm:p-0`}
+        className={`${open ? "max-sm:hidden " : ""}${everOpened ? "" : "sa-assistant-launcher "}group fixed end-4 z-[205] flex h-12 cursor-pointer items-center rounded-full bg-sa-primary px-[14px] text-white transition-[box-shadow,transform] duration-300 ease-out shadow-[0_14px_34px_-8px_rgba(0,0,0,0.55),0_0_0_1px_rgba(255,255,255,0.12)] transition hover:-translate-y-0.5 hover:shadow-[0_18px_40px_-8px_rgba(0,0,0,0.5),0_0_0_1px_rgba(0,0,0,0.08)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black/50 max-sm:size-14 max-sm:justify-center max-sm:p-0`}
       >
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true" className="shrink-0 text-[#e8c48f] transition-transform duration-500 group-hover:rotate-12">
           <path d="M12 2.5c.5 4.6 2.4 6.5 7 7-4.6.5-6.5 2.4-7 7-.5-4.6-2.4-6.5-7-7 4.6-.5 6.5-2.4 7-7Z" fill="currentColor" />
           <path d="M18.5 15c.2 1.8.9 2.5 2.7 2.7-1.8.2-2.5.9-2.7 2.7-.2-1.8-.9-2.5-2.7-2.7 1.8-.2 2.5-.9 2.7-2.7Z" fill="currentColor" opacity="0.7" />
         </svg>
+        {/* Available now: the same green dot as the panel header, on the button's bottom corner (the
+            unread count has the top corner). */}
+        {open ? null : (
+          <span
+            aria-hidden="true"
+            data-launcher-online
+            className="absolute bottom-0 end-0.5 size-3 rounded-full bg-emerald-500 ring-2 ring-white max-sm:bottom-0.5 max-sm:end-1"
+          />
+        )}
         <span
           className={`overflow-hidden whitespace-nowrap text-[13px] font-semibold tracking-wide transition-[max-width,opacity,margin] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] max-sm:hidden ${
             launcherWide || open ? "ms-2 me-1 max-w-[14rem] opacity-100" : "ms-0 me-0 max-w-0 opacity-0"
