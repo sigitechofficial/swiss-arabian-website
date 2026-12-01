@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useId, useRef, useState, type FormEvent } from "react";
 import { getBrandConfig } from "@/lib/brand";
 import { useAuthStore } from "@/stores/useAuthStore";
+import { useCartStore } from "@/stores/useCartStore";
 import { ApiClientError } from "@/lib/api/apiError";
 import { resolveCatalogImageUrl } from "@/features/catalog/utils/resolveCatalogImageUrl";
 import { formatMoney } from "@/lib/format/money";
@@ -271,6 +272,16 @@ export function AssistantWidget({
     return () => window.removeEventListener("sa:assistant-open", onOpen);
   }, []);
   const [busy, setBusy] = useState(false);
+  // Each question gets a number; "Stop" moves it on, so a late answer to a stopped question is dropped.
+  const requestNo = useRef(0);
+  // Replies that arrived while the window was closed: shown as a badge on the launcher.
+  const [unread, setUnread] = useState(0);
+  const openRef = useRef(false);
+  useEffect(() => {
+    openRef.current = open;
+    if (open) setUnread(0);
+  }, [open]);
+  const bagCount = useCartStore((s) => s.itemCount());
   const [draft, setDraft] = useState("");
   const [bubbles, setBubbles] = useState<AssistantBubble[]>([]);
   // A signed-in customer's chat is saved; a guest's is saved too, under a chat key kept in this browser.
@@ -288,6 +299,9 @@ export function AssistantWidget({
   const [unseenReply, setUnseenReply] = useState(false);
   const [confirmingClear, setConfirmingClear] = useState(false);
   const accent = getBrandConfig().themeKey === "sapil" ? "bg-sapil-accent" : "bg-terra";
+  // "Swiss Arabian Concierge" / "Sapil Concierge": the house's own name, in the page language when it has one.
+  const brandNames = getBrandConfig().name as Record<string, string | undefined>;
+  const title = copy("assistant.titleBrand", { brand: brandNames[locale.split("-")[0]] ?? brandNames.en ?? "" });
 
   const nextId = () => `m${(idCounter.current += 1)}`;
   const pageProductSlug = productSlugFrom(usePathname());
@@ -574,6 +588,7 @@ export function AssistantWidget({
         { id: nextId(), role: "user", text },
       ]);
       setBusy(true);
+      const mine = (requestNo.current += 1);
       try {
         const [result] = await Promise.all([
           send({
@@ -586,6 +601,8 @@ export function AssistantWidget({
           // The dots stay for a moment even when the answer is quick, so the page does not flash.
           new Promise((resolve) => setTimeout(resolve, TYPING_MIN_MS)),
         ]);
+        if (mine !== requestNo.current) return;
+        if (!openRef.current) setUnread((n) => n + 1);
         setBubbles((current) => [
           ...current,
           {
@@ -600,6 +617,7 @@ export function AssistantWidget({
           },
         ]);
       } catch (error) {
+        if (mine !== requestNo.current) return;
         const tooMany = error instanceof ApiClientError && error.status === 429;
         setBubbles((current) => [
           ...current,
@@ -611,13 +629,30 @@ export function AssistantWidget({
           },
         ]);
       } finally {
-        setBusy(false);
-        inputRef.current?.focus();
+        if (mine === requestNo.current) {
+          setBusy(false);
+          inputRef.current?.focus();
+        }
       }
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps -- recentProductIds only reads `bubbles`
     [busy, copy, locale, send, zoneCode, bubbles],
   );
+
+  /** "Stop": the answer on its way is dropped and the shopper can ask again at once. */
+  const stopAnswer = () => {
+    requestNo.current += 1;
+    setBusy(false);
+    say(copy("assistant.stopped"));
+    inputRef.current?.focus();
+  };
+
+  /** The bag icon in the header: the shopper's bag, drawn in the chat. */
+  const showBag = () =>
+    setBubbles((current) => [
+      ...current,
+      { id: nextId(), role: "assistant", text: copy("assistant.bag.title"), actions: [{ type: "SHOW_BAG" }] },
+    ]);
 
   const onSubmit = (event: FormEvent) => {
     event.preventDefault();
@@ -630,7 +665,7 @@ export function AssistantWidget({
         <section
           id={panelId}
           role="dialog"
-          aria-label={copy("assistant.title")}
+          aria-label={title}
           data-assistant-panel
           // Above the fixed site header (z-200), below on-site pop-ups (z-210/220).
           className="fixed inset-x-0 bottom-0 z-[205] flex h-[88dvh] flex-col overflow-hidden rounded-t-[1.25rem] border border-black/[0.08] bg-cream text-sa-primary shadow-[0_30px_80px_-20px_rgba(40,20,10,0.35)] sm:inset-x-auto sm:bottom-[calc(4.75rem+var(--sa-bottom-bar,0px))] sm:end-4 sm:h-[min(calc(100dvh-11rem),46rem)] sm:w-[26rem] sm:rounded-[1.25rem] sa-assistant-pop sa-assistant-font"
@@ -640,10 +675,28 @@ export function AssistantWidget({
             <span className={`absolute inset-x-0 top-0 h-[3px] ${accent}`} aria-hidden="true" />
             <AssistantAvatar size={38} accent={accent} online />
             <div className="min-w-0 flex-1">
-              <h2 className="m-0 truncate text-[14.5px] font-semibold leading-tight tracking-[0.01em]">{copy("assistant.title")}</h2>
+              <h2 className="m-0 truncate text-[13.5px] font-semibold leading-tight">{title}</h2>
               <p className="m-0 mt-0.5 truncate text-[11.5px] leading-tight text-sa-primary/55">{copy("assistant.status")}</p>
             </div>
             <div className="flex shrink-0 items-center gap-1">
+              {/* The bag, one tap away inside the chat (Kayali-style), with how many items are in it. */}
+              <button
+                type="button"
+                onClick={showBag}
+                aria-label={copy("assistant.bag.open", { count: String(bagCount) })}
+                title={copy("assistant.bag.open", { count: String(bagCount) })}
+                data-assistant-bag-button
+                className="relative flex size-8 cursor-pointer items-center justify-center rounded-full text-sa-primary/70 transition hover:bg-black/[0.05] hover:text-sa-primary"
+              >
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <path d="M5.5 8.5h13l-.9 10.2a1.5 1.5 0 0 1-1.5 1.3H7.9a1.5 1.5 0 0 1-1.5-1.3L5.5 8.5Z M9 10.5V7.5a3 3 0 0 1 6 0v3" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
+                {bagCount > 0 ? (
+                  <span className="absolute -end-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-terra px-1 text-[9.5px] font-bold text-white">
+                    {bagCount > 9 ? "9+" : bagCount}
+                  </span>
+                ) : null}
+              </button>
               {bubbles.some((bubble) => bubble.role === "user") ? (
                 <button
                   type="button"
@@ -913,8 +966,13 @@ export function AssistantWidget({
                 ) : (
                   <AssistantAvatar size={26} accent={accent} />
                 )}
-                <div className="inline-flex items-center gap-2 rounded-full bg-white px-3.5 py-2.5 ring-1 ring-black/[0.06]">
+                <div className="inline-flex items-center gap-2.5 rounded-full bg-white py-2 pe-2 ps-3.5 ring-1 ring-black/[0.06]">
                   <span className="sr-only">{copy("assistant.typing")}</span>
+                  {busy ? (
+                    <span className="whitespace-nowrap text-[12px] text-sa-primary/65" aria-hidden="true">
+                      {copy("assistant.working")}
+                    </span>
+                  ) : null}
                   <span className="inline-flex gap-1" aria-hidden="true">
                     {[0, 150, 300].map((delay) => (
                       <i
@@ -924,6 +982,16 @@ export function AssistantWidget({
                       />
                     ))}
                   </span>
+                  {busy ? (
+                    <button
+                      type="button"
+                      onClick={stopAnswer}
+                      data-assistant-stop
+                      className="cursor-pointer rounded-full border border-black/15 px-2.5 py-0.5 text-[11px] font-semibold text-sa-primary/80 transition hover:border-black/35 hover:text-sa-primary"
+                    >
+                      {copy("assistant.stop")}
+                    </button>
+                  ) : null}
                 </div>
               </div>
             ) : null}
@@ -1009,17 +1077,24 @@ export function AssistantWidget({
         style={{ bottom: ABOVE_BOTTOM_BAR("0.75rem") }}
         // On a phone the open panel fills the screen and has its own close button: the launcher would
         // only cover the panel's footer (the Customer care link), so it is hidden while open.
-        className={`${open ? "max-sm:hidden " : ""}fixed end-4 z-[205] flex size-14 cursor-pointer items-center justify-center rounded-full text-white shadow-[0_10px_28px_-8px_rgba(0,0,0,0.4)] transition hover:scale-105 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black/50 ${accent}`}
+        // Kayali-style pill: says what it is ("Ask our Concierge"); a round button on a phone.
+        className={`${open ? "max-sm:hidden " : ""}sa-assistant-launcher fixed end-4 z-[205] flex h-12 cursor-pointer items-center gap-2 rounded-full bg-sa-primary ps-3.5 pe-4 text-white shadow-[0_14px_34px_-8px_rgba(0,0,0,0.55),0_0_0_1px_rgba(255,255,255,0.12)] transition hover:-translate-y-0.5 hover:shadow-[0_18px_40px_-8px_rgba(0,0,0,0.5),0_0_0_1px_rgba(0,0,0,0.08)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black/50 max-sm:size-14 max-sm:justify-center max-sm:p-0`}
       >
-        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-          <path
-            d="M4 5h16a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H9l-4 3v-3H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1Z"
-            stroke="currentColor"
-            strokeWidth="1.6"
-            strokeLinejoin="round"
-          />
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true" className="text-[#e8c48f]">
+          <path d="M12 2.5c.5 4.6 2.4 6.5 7 7-4.6.5-6.5 2.4-7 7-.5-4.6-2.4-6.5-7-7 4.6-.5 6.5-2.4 7-7Z" fill="currentColor" />
+          <path d="M18.5 15c.2 1.8.9 2.5 2.7 2.7-1.8.2-2.5.9-2.7 2.7-.2-1.8-.9-2.5-2.7-2.7 1.8-.2 2.5-.9 2.7-2.7Z" fill="currentColor" opacity="0.7" />
         </svg>
-        <span className="absolute end-0.5 top-0.5 size-3 rounded-full bg-emerald-400 ring-2 ring-white" aria-hidden="true" />
+        <span className="text-[13px] font-semibold tracking-wide max-sm:sr-only">
+          {open ? copy("assistant.close") : copy("assistant.launcherLabel")}
+        </span>
+        {unread > 0 && !open ? (
+          <span
+            className="absolute -end-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-white px-1.5 text-[11px] font-bold text-terra ring-2 ring-terra"
+            aria-label={copy("assistant.unread", { count: String(unread) })}
+          >
+            {unread}
+          </span>
+        ) : null}
       </button>
     </>
   );

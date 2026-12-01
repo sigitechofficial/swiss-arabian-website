@@ -36,7 +36,7 @@ function setup(send = vi.fn(async () => answer)) {
 
 const open = async (user: ReturnType<typeof userEvent.setup>) => {
   await user.click(screen.getByRole("button", { name: /chat with our shopping assistant/i }));
-  return screen.findByRole("dialog", { name: "Fragrance Concierge" });
+  return screen.findByRole("dialog", { name: "Swiss Arabian AI Advisor" });
 };
 
 describe("AssistantWidget: how it looks", () => {
@@ -44,7 +44,7 @@ describe("AssistantWidget: how it looks", () => {
     const { user } = setup();
     const panel = await open(user);
     expect(within(panel).getByText("Online")).toBeInTheDocument();
-    expect(within(panel).getByText(/AI concierge\. It can make mistakes/)).toBeInTheDocument();
+    expect(within(panel).getByText(/AI advisor\. It can make mistakes/)).toBeInTheDocument();
     // A face for the assistant (never a person's photo), with the online dot, in the header.
     expect(panel.querySelector("header [data-assistant-avatar]")).not.toBeNull();
     expect(panel.querySelector("header [data-assistant-online]")).not.toBeNull();

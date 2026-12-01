@@ -609,6 +609,28 @@ html:has([data-navbar][data-topbar-hidden="true"]) .bundle-dock {
   letter-spacing: 0;
 }
 
+/* Shopping assistant launcher: a soft ring pulses three times after the page loads, so it is noticed
+   on dark and light pages alike, then stays still. */
+@keyframes sa-assistant-pulse {
+  0% {
+    box-shadow: 0 0 0 0 rgba(180, 110, 87, 0.55), 0 14px 34px -8px rgba(0, 0, 0, 0.45);
+  }
+  70% {
+    box-shadow: 0 0 0 14px rgba(180, 110, 87, 0), 0 14px 34px -8px rgba(0, 0, 0, 0.45);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(180, 110, 87, 0), 0 14px 34px -8px rgba(0, 0, 0, 0.45);
+  }
+}
+.sa-assistant-launcher {
+  animation: sa-assistant-pulse 1.8s ease-out 1.2s 3;
+}
+@media (prefers-reduced-motion: reduce) {
+  .sa-assistant-launcher {
+    animation: none;
+  }
+}
+
 /* Shopping assistant: a hairline scrollbar that only shows while the shopper is in the chat, no arrows. */
 .sa-assistant-scroll {
   scrollbar-width: thin;

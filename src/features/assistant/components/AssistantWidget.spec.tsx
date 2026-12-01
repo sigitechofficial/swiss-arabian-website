@@ -63,7 +63,7 @@ describe("AssistantWidget", () => {
     const { user } = setup();
     expect(screen.queryByRole("dialog")).toBeNull();
     await open(user);
-    const panel = screen.getByRole("dialog", { name: "Fragrance Concierge" });
+    const panel = screen.getByRole("dialog", { name: "Swiss Arabian AI Advisor" });
     expect(await within(panel).findByText(/I can help you find a fragrance/i)).toBeInTheDocument();
     expect(within(panel).getByRole("button", { name: "Suggest me something" })).toBeInTheDocument();
     expect(within(panel).getByRole("button", { name: "Track my order" })).toBeInTheDocument();
