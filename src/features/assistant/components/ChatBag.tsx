@@ -1,6 +1,7 @@
 "use client";
 
 import { useBag } from "@/features/cart/hooks/useBag";
+import { showsDistinctSize } from "@/features/cart/utils/showsDistinctSize";
 import { resolveCatalogImageUrl } from "@/features/catalog/utils/resolveCatalogImageUrl";
 import { formatMoney } from "@/lib/format/money";
 import { LocaleLink } from "@/lib/i18n/LocaleLink";
@@ -29,21 +30,29 @@ export function ChatBag({ accent }: { accent: string }) {
         {orderedLines.map((line) => {
           const image = resolveCatalogImageUrl(line.imageUrl ?? null);
           return (
-            <li key={line.variantId} className="flex items-center gap-2">
+            <li key={line.variantId} className="flex items-start gap-2">
               {image ? (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img src={image} alt="" className="size-10 shrink-0 rounded-md bg-black/5 object-contain" />
               ) : null}
               <div className="min-w-0 flex-1">
-                <p dir="auto" className="m-0 truncate font-medium">
+                <p dir="auto" className="m-0 line-clamp-2 font-medium leading-snug">
                   {displayProductName(line.title)}
                 </p>
                 <p className="m-0 opacity-70">
-                  {line.sizeLabel ? `${line.sizeLabel} · ` : ""}
+                  {/* The bag drawer's rule: no size that is a placeholder or repeats the product name. */}
+                  {showsDistinctSize(line.title, line.sizeLabel) ? (
+                    <>
+                      <bdi>{line.sizeLabel}</bdi>
+                      {" · "}
+                    </>
+                  ) : null}
                   {formatMoney(line.unitPrice * line.quantity, line.currency || currency)}
                 </p>
               </div>
-              <div className="flex shrink-0 items-center gap-1">
+              {/* Quantity on top, Remove under it: the name keeps the row's width. */}
+              <div className="flex shrink-0 flex-col items-end gap-1">
+                <div className="flex items-center gap-1">
                 <button
                   type="button"
                   aria-label={copy("assistant.bag.less", { name: line.title })}
@@ -65,11 +74,12 @@ export function ChatBag({ accent }: { accent: string }) {
                 >
                   +
                 </button>
+                </div>
                 <button
                   type="button"
                   aria-label={copy("assistant.bag.remove", { name: line.title })}
                   onClick={() => removeLine(line)}
-                  className="ms-1 cursor-pointer rounded-md px-1.5 py-0.5 underline underline-offset-2 opacity-70 hover:opacity-100"
+                  className="cursor-pointer rounded-md px-1 py-0.5 underline underline-offset-2 opacity-70 hover:opacity-100"
                 >
                   {copy("assistant.bag.removeShort")}
                 </button>
