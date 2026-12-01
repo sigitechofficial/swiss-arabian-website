@@ -1196,7 +1196,7 @@
   "employee.copy.employeeName": "Nom du salarié",
   "employee.copy.designation": "Fonction",
   "employee.copy.legalEntity": "Entité juridique",
-  "employee.copy.notSpendable": "Ces montants ne peuvent pas encore être utilisés en ligne.",
+  "employee.copy.notSpendable": "Ces chiffres proviennent de D365. Les achats faits sur le site n'y figurent qu'une fois enregistrés par D365.",
   "employee.copy.support": "Si vous pensez qu’il s’agit d’une erreur, contactez les RH ou le support boutique via la procédure prévue.",
   "employee.copy.rewardsSeparate": "Récompenses clients",
   "employee.copy.waitingMarket": "En attente du marché actuel…",
