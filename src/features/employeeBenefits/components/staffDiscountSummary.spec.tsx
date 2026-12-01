@@ -62,6 +62,7 @@ const appliedView = readEmployeeCheckout({
   affiliationName: "Staff Discount 50%",
   pricingApplied: true,
   financialPosting: "DISABLED",
+  platformPurchase: "ALLOWED_D365_POSTING_PENDING",
   accounting: { stage: "PROVISIONAL_HOLD" },
   lines: [
     {
@@ -136,51 +137,127 @@ const noDiscountView = readEmployeeCheckout({
 });
 
 describe("staff discount summary", () => {
-  it("shows a quote without applied allowance consumption or a second percentage", () => {
+  it("shows each discounted item with the old and the new price, and says it is only a preview", () => {
     render(<StaffDiscountSummary checkout={quotedView} currency="AED" />);
     expect(screen.getByText("Staff Discount 50%")).toBeInTheDocument();
-    expect(screen.getByText("Staff Discount preview only")).toBeInTheDocument();
-    expect(screen.getByText("Quoted Staff Discount")).toBeInTheDocument();
-    expect(screen.getByText("Quoted Staff Discount 50.00%")).toBeInTheDocument();
-    expect(screen.getByText("Applied Staff Discount")).toBeInTheDocument();
-    expect(screen.getByText("AED 0.00")).toBeInTheDocument();
+    expect(screen.getByText("Preview only. This is not the amount you pay, and it is not deducted in D365.")).toBeInTheDocument();
+    expect(screen.getByText("Staff 50% off")).toBeInTheDocument();
+    expect(screen.getByText("AED 200.00")).toBeInTheDocument();
     expect(screen.getByText(/No staff agreement/i)).toBeInTheDocument();
-    expect(screen.queryByText("Estimated consumption for this purchase")).not.toBeInTheDocument();
-    expect(screen.queryByText("Projected remaining. Not yet deducted in D365")).not.toBeInTheDocument();
+    expect(screen.getByText("Staff Discount (preview)")).toBeInTheDocument();
     expect(screen.queryByText(/E02783/)).not.toBeInTheDocument();
-    expect(screen.getByText("Amount limit")).toBeInTheDocument();
-    expect(screen.getByText("AED 5000.00")).toBeInTheDocument();
   });
 
-  it("shows gift card and loyalty once and keeps included VAT", () => {
-    render(<StaffDiscountSummary checkout={quotedView} currency="AED" surface="checkout" />);
-    expect(screen.getByText("Gift card payment")).toBeInTheDocument();
-    expect(screen.getAllByText("AED 40.00")).toHaveLength(1);
-    expect(screen.getByText("Loyalty redemption")).toBeInTheDocument();
-    expect(screen.getAllByText("AED 20.00")).toHaveLength(1);
-    expect(screen.getByText("AED 140.00")).toBeInTheDocument();
-    expect(screen.getByText("Included in these prices")).toBeInTheDocument();
-  });
-
-  it("shows D365 balances, website projection, and hold status only when the discount is applied", () => {
+  it("does not show the D365 balance, the projection or the allowance notes in the basket", () => {
     render(<StaffDiscountSummary checkout={appliedView} currency="AED" surface="checkout" />);
+    expect(screen.queryByText("D365 balance")).not.toBeInTheDocument();
+    expect(screen.queryByText("Website projection")).not.toBeInTheDocument();
+    expect(screen.queryByText("Amount limit")).not.toBeInTheDocument();
+    expect(screen.queryByText("Balance remaining (authoritative)")).not.toBeInTheDocument();
+    expect(screen.queryByText("Estimated consumption for this purchase")).not.toBeInTheDocument();
+    expect(screen.queryByText(/is not a payment method/)).not.toBeInTheDocument();
+    expect(screen.queryByText("Website allowance temporarily reserved")).not.toBeInTheDocument();
+  });
+
+  it("keeps the allowance hold wording for the order record", () => {
+    render(<StaffDiscountSummary checkout={appliedView} currency="AED" surface="order" />);
     expect(screen.getAllByText("Website allowance temporarily reserved").length).toBeGreaterThan(0);
-    expect(screen.getByText("D365 balance")).toBeInTheDocument();
-    expect(screen.getByText("Website projection")).toBeInTheDocument();
-    expect(screen.getByText("Estimated consumption for this purchase")).toBeInTheDocument();
-    expect(screen.getByText("Balance remaining (authoritative)")).toBeInTheDocument();
-    expect(screen.getByText("Projected remaining. Not yet deducted in D365")).toBeInTheDocument();
-    expect(screen.getByText("AED 4.76")).toBeInTheDocument();
-    expect(screen.getAllByText("Gift card payment")).toHaveLength(1);
-    expect(screen.getAllByText("Amount still to pay before this preview")).toHaveLength(1);
+  });
+
+  it("says the discount is included once it is applied, not that it is a preview", () => {
+    render(<StaffDiscountSummary checkout={appliedView} currency="AED" surface="checkout" />);
+    expect(screen.getByText("Staff Discount 50%")).toBeInTheDocument();
+    expect(screen.getByText("Your staff discount is included in the total.")).toBeInTheDocument();
+    expect(screen.queryByText(/Preview only/)).not.toBeInTheDocument();
+    expect(screen.getByText("Staff Discount")).toBeInTheDocument();
+    expect(screen.getByText("Staff 50% off")).toBeInTheDocument();
     expect(screen.queryByText("AED 100.00%")).not.toBeInTheDocument();
   });
 
-  it("does not invent a discount or allowance consumption for an authorized employee without one", () => {
+  it("explains in words that a promotion wins, not a status code", () => {
+    const blocked = readEmployeeCheckout({
+      authorized: true,
+      eligible: true,
+      affiliationName: "Staff Discount 50%",
+      pricingApplied: false,
+      financialPosting: "DISABLED",
+      stacking: "CONFLICT_NOT_STACKED",
+      lines: [
+        {
+          sku: "PROMO1",
+          status: "BLOCKED_BY_PROMOTION",
+          percent: "50.00",
+          originalUnitPrice: "110.00",
+          staffDiscountAmount: "0.00",
+          finalLineTotal: "110.00",
+        },
+      ],
+      breakdown: {
+        originalMerchandiseSubtotal: "110.00",
+        staffDiscount: "0.00",
+        quotedStaffDiscount: "0.00",
+        promotionDiscount: "33.00",
+        merchandiseAfterDiscounts: "77.00",
+        includedVat: "0.00",
+        amountPayable: "77.00",
+      },
+    });
+    render(<StaffDiscountSummary checkout={blocked} currency="AED" />);
+    expect(
+      screen.getByText("Promotions take priority. The staff discount is added only to items without a promotion."),
+    ).toBeInTheDocument();
+    expect(screen.getByText("A promotion applies to this item, so the staff discount is not added.")).toBeInTheDocument();
+    expect(screen.queryByText(/CONFLICT_NOT_STACKED/)).not.toBeInTheDocument();
+    expect(screen.getByText("Other promotions")).toBeInTheDocument();
+  });
+
+  it("says the allowance does not cover the purchase when it is short", () => {
+    const short = readEmployeeCheckout({
+      authorized: true,
+      eligible: true,
+      affiliationName: "Staff Discount 50%",
+      pricingApplied: false,
+      financialPosting: "DISABLED",
+      stacking: "NO_CONFLICT",
+      lines: [
+        {
+          sku: "ELIGIBLE",
+          status: "NOT_APPLIED",
+          percent: "50.00",
+          originalUnitPrice: "90.00",
+          staffDiscountAmount: "45.00",
+          finalLineTotal: "45.00",
+        },
+      ],
+      breakdown: {
+        originalMerchandiseSubtotal: "90.00",
+        staffDiscount: "0.00",
+        quotedStaffDiscount: "45.00",
+        merchandiseAfterDiscounts: "90.00",
+        includedVat: "4.50",
+        amountPayable: "94.50",
+      },
+      allowance: {
+        d365AmountLimit: "1000",
+        d365AmountUsed: "1159",
+        d365BalanceRemaining: "-159",
+        thisPurchaseConsumption: "0.00",
+        projectedRemaining: "-159.00",
+        fits: false,
+        websiteHold: "NONE",
+      },
+    });
+    render(<StaffDiscountSummary checkout={short} currency="AED" />);
+    expect(
+      screen.getByText("Your staff allowance does not cover this purchase, so the discount is not added."),
+    ).toBeInTheDocument();
+    expect(screen.queryByText("AED 1000.00")).not.toBeInTheDocument();
+  });
+
+  it("does not invent a discount for an authorized employee without one", () => {
     render(<StaffDiscountSummary checkout={noDiscountView} currency="AED" surface="checkout" />);
     expect(screen.getByText("Staff discount is not available on this order.")).toBeInTheDocument();
-    expect(screen.queryByText("Quoted Staff Discount")).not.toBeInTheDocument();
-    expect(screen.queryByText("Estimated consumption for this purchase")).not.toBeInTheDocument();
+    expect(screen.queryByText("Staff Discount (preview)")).not.toBeInTheDocument();
     expect(screen.queryByText("Amount limit")).not.toBeInTheDocument();
     expect(screen.queryByText("AED 100.00")).not.toBeInTheDocument();
   });
@@ -241,8 +318,8 @@ describe("staff discount summary", () => {
       },
     });
     render(<StaffDiscountSummary checkout={mixed} currency="AED" />);
-    expect(screen.getByText("Quoted Staff Discount 50.00%")).toBeInTheDocument();
-    expect(screen.getByText("Quoted Staff Discount 30.00%")).toBeInTheDocument();
+    expect(screen.getByText("Staff 50% off")).toBeInTheDocument();
+    expect(screen.getByText("Staff 30% off")).toBeInTheDocument();
     expect(screen.queryByText("Staff 50.00%")).not.toBeInTheDocument();
   });
 

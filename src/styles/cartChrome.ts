@@ -307,10 +307,14 @@ export const couponHint = "mt-2 mb-0 text-[0.75rem] text-[var(--ink-2)]";
 export const couponCheck =
   "mt-2 inline-block cursor-pointer border-0 bg-transparent p-0 text-[0.75rem] text-[var(--ink)] underline [font:inherit]! disabled:cursor-wait disabled:opacity-55";
 
-export const promoAppliedList = "m-0 mb-3 list-none p-0";
+export const promoAppliedList =
+  "m-0 mb-3 list-none rounded-lg border border-[rgb(33_33_33/0.1)] px-4 py-3";
+
+export const promoAppliedHeading =
+  "pb-1 text-[11px] font-bold uppercase tracking-[0.12em] text-[var(--ink-muted,rgb(33_33_33/0.55))]";
 
 export const promoAppliedRow =
-  "flex justify-between gap-2.5 py-1 text-[0.82rem] text-[var(--ink)] [&>span:last-child]:shrink-0 [&>span:last-child]:whitespace-nowrap";
+  "flex items-baseline justify-between gap-3 border-t border-[rgb(33_33_33/0.08)] py-2 text-[0.85rem] text-[var(--ink)] first-of-type:border-t-0 [&>span:last-child]:shrink-0 [&>span:last-child]:whitespace-nowrap [&>span:last-child]:font-semibold";
 
 export const promoGifts = "mt-1 mb-2 flex flex-col gap-3";
 

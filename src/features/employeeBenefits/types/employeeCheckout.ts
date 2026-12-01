@@ -9,12 +9,17 @@ export type StaffLineStatus = "APPLIED" | "NOT_APPLIED" | "INELIGIBLE" | "BLOCKE
 
 export type StaffQuoteLineView = {
   sku: string | null;
+  /** The basket line this quote line belongs to (cart item id). */
+  ref: string | null;
   status: StaffLineStatus | null;
   /** Line-level Backend percent. Never copied onto the affiliation. */
   percent: string | null;
   originalUnitPrice: string | null;
   staffDiscountAmount: string | null;
   finalLineTotal: string | null;
+  /** Whole line before discounts, and what its promotion took off. Absent on older orders. */
+  originalLineTotal: string | null;
+  promotionAmount: string | null;
 };
 
 export type WebsiteHoldStatus = "HELD" | "RELEASED" | "NONE";
@@ -220,13 +225,16 @@ function readLine(raw: unknown): StaffQuoteLineView | null {
   const row = asRecord(raw);
   if (!row) return null;
   const sku = text(row.sku);
+  const ref = text(row.ref);
   const status = readLineStatus(row.status);
   const percent = text(row.percent);
   const originalUnitPrice = money(row.originalUnitPrice);
   const staffDiscountAmount = money(row.staffDiscountAmount);
   const finalLineTotal = money(row.finalLineTotal);
+  const originalLineTotal = money(row.originalLineTotal);
+  const promotionAmount = money(row.promotionAmount);
   if (!sku && !status && !percent && !originalUnitPrice && !staffDiscountAmount && !finalLineTotal) return null;
-  return { sku, status, percent, originalUnitPrice, staffDiscountAmount, finalLineTotal };
+  return { sku, ref, status, percent, originalUnitPrice, staffDiscountAmount, finalLineTotal, originalLineTotal, promotionAmount };
 }
 
 function readAllowance(raw: unknown): StaffAllowanceView | null {

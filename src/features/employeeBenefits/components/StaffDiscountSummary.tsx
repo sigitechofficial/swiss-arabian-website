@@ -38,14 +38,34 @@ function lineCarriesDiscount(status: StaffLineStatus | null): boolean {
   return status === "APPLIED" || status === "NOT_APPLIED" || status === "BLOCKED_BY_PROMOTION";
 }
 
-function LineRow({ line, currency }: { line: StaffQuoteLineView; currency: string }) {
+/** "50.00" or "50.00%" → "50". */
+function percentText(rate: string | null | undefined): string {
+  if (!rate) return "";
+  const value = Number(rate.replace("%", ""));
+  return Number.isFinite(value) && value > 0 ? String(value) : "";
+}
+
+function LineRow({
+  line,
+  currency,
+  itemNames,
+}: {
+  line: StaffQuoteLineView;
+  currency: string;
+  itemNames?: Readonly<Record<string, string>>;
+}) {
   const t = useShopCopy();
-  const name = line.sku ?? t("employee.summary.item");
-  const rate = lineCarriesDiscount(line.status) ? rateSuffix(line.percent) : "";
-  if (line.status === "INELIGIBLE" || !lineCarriesDiscount(line.status)) {
+  // Show the same product name as the basket line; the SKU is only a fallback.
+  const name = (line.ref ? itemNames?.[line.ref] : undefined) ?? line.sku ?? t("employee.summary.item");
+  const nameNode = (
+    <p className="text-[13px] font-medium text-sa-primary">
+      <bdi>{name}</bdi>
+    </p>
+  );
+  if (!lineCarriesDiscount(line.status)) {
     return (
       <li className="border-t border-sa-border py-3 first:border-t-0">
-        <p className="text-[13px] font-medium text-sa-primary">{name}</p>
+        {nameNode}
         <p className="mt-1 text-[12px] text-sa-secondary">
           {t("employee.summary.noAgreement", { price: money(line.originalUnitPrice, currency) })}
         </p>
@@ -55,31 +75,56 @@ function LineRow({ line, currency }: { line: StaffQuoteLineView; currency: strin
   if (line.status === "BLOCKED_BY_PROMOTION") {
     return (
       <li className="border-t border-sa-border py-3 first:border-t-0">
-        <p className="text-[13px] font-medium text-sa-primary">{name}</p>
-        <p className="mt-1 text-[12px] text-sa-secondary">
-          {t("employee.summary.promotionBlocks", { price: money(line.originalUnitPrice, currency), rate })}
-        </p>
+        {nameNode}
+        <p className="mt-1 text-[12px] text-sa-secondary">{t("employee.summary.lineBlocked")}</p>
       </li>
     );
   }
-  const applied = line.status === "APPLIED";
+  const rate = percentText(line.percent);
+  const afterPromotion =
+    line.originalLineTotal && isPositiveServerMoney(line.promotionAmount)
+      ? String(Number(line.originalLineTotal) - Number(line.promotionAmount))
+      : null;
+  if (line.originalLineTotal) {
+    return (
+      <li className="border-t border-sa-border py-3 first:border-t-0">
+        {nameNode}
+        {rate ? (
+          <p className="mt-1 text-[11px] font-bold uppercase tracking-[0.08em] text-sa-primary">
+            {t("employee.summary.rateTag", { rate })}
+          </p>
+        ) : null}
+        <dl className="mt-2 grid gap-1 text-[13px] text-sa-secondary">
+          <Row label={t("employee.summary.stepOriginal")} value={money(line.originalLineTotal, currency)} />
+          {afterPromotion ? (
+            <Row label={t("employee.summary.stepPromotion")} value={money(afterPromotion, currency)} />
+          ) : null}
+          <div className="flex justify-between gap-3 font-semibold text-sa-primary">
+            <dt>{t("employee.summary.stepStaff")}</dt>
+            <dd dir="ltr">{money(line.finalLineTotal, currency)}</dd>
+          </div>
+        </dl>
+      </li>
+    );
+  }
   return (
-    <li className="border-t border-sa-border py-3 first:border-t-0">
-      <p className="text-[13px] font-medium text-sa-primary">{name}</p>
-      <dl className="mt-2 grid gap-1 text-[12px] text-sa-secondary">
-        <div className="flex justify-between gap-3">
-          <dt>{t("employee.summary.originalPrice")}</dt>
-          <dd dir="ltr">{money(line.originalUnitPrice, currency)}</dd>
-        </div>
-        <div className="flex justify-between gap-3">
-          <dt>{applied ? t("employee.summary.lineDiscount", { rate }) : t("employee.summary.lineQuoted", { rate })}</dt>
-          <dd dir="ltr">{money(line.staffDiscountAmount, currency)}</dd>
-        </div>
-        <div className="flex justify-between gap-3">
-          <dt>{applied ? t("employee.summary.priceAfter") : t("employee.summary.previewPriceAfter")}</dt>
-          <dd dir="ltr">{money(line.finalLineTotal, currency)}</dd>
-        </div>
-      </dl>
+    <li className="flex items-start justify-between gap-4 border-t border-sa-border py-3 first:border-t-0">
+      <div className="min-w-0">
+        {nameNode}
+        {rate ? (
+          <p className="mt-1 text-[11px] font-bold uppercase tracking-[0.08em] text-sa-primary">
+            {t("employee.summary.rateTag", { rate })}
+          </p>
+        ) : null}
+      </div>
+      <div className="shrink-0 text-end">
+        <p className="text-[12px] text-sa-muted line-through" dir="ltr">
+          {money(line.originalUnitPrice, currency)}
+        </p>
+        <p className="text-[14px] font-semibold text-sa-primary" dir="ltr">
+          {money(line.finalLineTotal, currency)}
+        </p>
+      </div>
     </li>
   );
 }
@@ -96,31 +141,37 @@ export function StaffDiscountSummary({
   checkout,
   currency,
   surface = "cart",
+  itemNames,
 }: {
   checkout: EmployeeCheckoutView | null;
   currency: string;
   /** Personnel numbers are never shown. Kept so older call sites still type-check. */
   showReference?: boolean;
   surface?: "cart" | "checkout" | "order";
+  /** Basket line id → product name, so a line reads like it does in the basket. */
+  itemNames?: Readonly<Record<string, string>>;
 }) {
   const t = useShopCopy();
   if (!checkout?.authorized) return null;
-  return <StaffDiscountDetails checkout={checkout} currency={currency} surface={surface} t={t} />;
+  return <StaffDiscountDetails checkout={checkout} currency={currency} surface={surface} itemNames={itemNames} t={t} />;
 }
 
 function StaffDiscountDetails({
   checkout,
   currency,
   surface,
+  itemNames,
   t,
 }: {
   checkout: EmployeeCheckoutView;
   currency: string;
   surface: "cart" | "checkout" | "order";
+  itemNames?: Readonly<Record<string, string>>;
   t: Translator;
 }) {
-  const holdLabel = websiteHoldLabel(checkout.allowance?.websiteHold, t);
-  const stageLabel = staffAccountingStageLabel(checkout.accountingStage, t);
+  // Allowance bookkeeping (hold / stage) is for the order record only; the basket stays about the price.
+  const holdLabel = surface === "order" ? websiteHoldLabel(checkout.allowance?.websiteHold, t) : null;
+  const stageLabel = surface === "order" ? staffAccountingStageLabel(checkout.accountingStage, t) : null;
   const pricingUnavailable =
     checkout.retailMirror === "UNAVAILABLE" || checkout.allowanceLedger === "UNAVAILABLE";
   const unavailableCopy =
@@ -130,13 +181,19 @@ function StaffDiscountDetails({
         ? t("employee.summary.unavailableLedger")
         : t("employee.summary.unavailableRetail");
 
+  const header = (
+    <>
+      <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-sa-muted">{t("employee.summary.title")}</p>
+      {checkout.affiliationName ? (
+        <p className="mt-1 text-[15px] font-semibold text-sa-primary">{checkout.affiliationName}</p>
+      ) : null}
+    </>
+  );
+
   if (!hasApplicableDiscount(checkout)) {
     return (
       <section className="rounded-lg border border-sa-border px-4 py-4" aria-label={t("employee.summary.title")}>
-        <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-sa-muted">{t("employee.summary.title")}</p>
-        {checkout.affiliationName ? (
-          <p className="mt-2 text-[14px] font-semibold text-sa-primary">{checkout.affiliationName}</p>
-        ) : null}
+        {header}
         <p className="mt-3 text-[13px] text-sa-primary">
           {pricingUnavailable ? unavailableCopy : t("employee.summary.notAvailable")}
         </p>
@@ -149,20 +206,33 @@ function StaffDiscountDetails({
     );
   }
 
-  const payable = staffPricingIsPayable(checkout);
-  const allowance = checkout.allowance;
+  // The discount is in the total when pricing was applied and the website may take the order
+  // (D365 posting can still be pending; that is not the shopper's concern).
+  const inTotal =
+    checkout.pricingApplied &&
+    (staffPricingIsPayable(checkout) || checkout.platformPurchase === "ALLOWED_D365_POSTING_PENDING");
   const breakdown = checkout.breakdown;
-  const showConsumption = checkout.pricingApplied && isPositiveServerMoney(allowance?.thisPurchaseConsumption);
-  const vatIsIncluded = breakdown.includedVat === "0" || breakdown.includedVat === "0.00";
-  const appliedIsZero = !isPositiveServerMoney(breakdown.staffDiscount);
-  const showQuoted = isPositiveServerMoney(breakdown.quotedStaffDiscount) && (!checkout.pricingApplied || appliedIsZero);
+  const promotionWins = checkout.stacking === "CONFLICT_NOT_STACKED";
+  const allowanceShort = checkout.allowance?.fits === false;
+  const discountValue = isPositiveServerMoney(breakdown.staffDiscount)
+    ? breakdown.staffDiscount
+    : breakdown.quotedStaffDiscount;
+
+  // One short sentence says where things stand.
+  let note: string;
+  if (pricingUnavailable) note = unavailableCopy;
+  else if (inTotal && promotionWins) note = t("employee.summary.appliedWithPromotion");
+  else if (inTotal) note = t("employee.summary.appliedNote");
+  else if (promotionWins) note = t("employee.summary.promotionPriority");
+  else if (allowanceShort) note = t("employee.summary.allowanceShort");
+  else note = t("employee.summary.previewOnly");
 
   return (
     <section className="rounded-lg border border-sa-border px-4 py-4" aria-label={t("employee.summary.title")}>
-      <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-sa-muted">{t("employee.summary.title")}</p>
-      {checkout.affiliationName ? (
-        <p className="mt-2 text-[14px] font-semibold text-sa-primary">{checkout.affiliationName}</p>
-      ) : null}
+      {header}
+      <p className="mt-3 text-[13px] leading-relaxed text-sa-secondary" role="status">
+        {note}
+      </p>
       {stageLabel ? (
         <p className="mt-2 text-[13px] text-sa-secondary" role="status">
           {stageLabel}
@@ -173,113 +243,24 @@ function StaffDiscountDetails({
           {holdLabel}
         </p>
       ) : null}
-      {payable ? null : (
-        <p className="mt-3 text-[13px] leading-relaxed text-sa-secondary" role="status">
-          {pricingUnavailable
-            ? unavailableCopy
-            : t("employee.summary.previewOnly")}
-        </p>
-      )}
-      {checkout.stacking && checkout.stacking !== "NONE" && checkout.stacking !== "NO_CONFLICT" ? (
-        <p className="mt-2 text-[13px] text-sa-secondary">{t("employee.summary.promotionStatus", { status: checkout.stacking })}</p>
-      ) : null}
       {checkout.lines.length > 0 ? (
         <ul className="mt-3">
           {checkout.lines.map((line, index) => (
-            <LineRow key={`${line.sku ?? "line"}-${index}`} line={line} currency={currency} />
+            <LineRow key={`${line.sku ?? "line"}-${index}`} line={line} currency={currency} itemNames={itemNames} />
           ))}
         </ul>
       ) : null}
-      <dl className="mt-4 grid gap-1 text-[12px] text-sa-secondary">
-        {breakdown.originalMerchandiseSubtotal ? (
-          <Row label={t("employee.summary.originalSubtotal")} value={money(breakdown.originalMerchandiseSubtotal, currency)} />
-        ) : null}
-        {showQuoted ? (
-          <Row label={t("employee.summary.quoted")} value={money(breakdown.quotedStaffDiscount, currency)} />
-        ) : null}
-        {breakdown.staffDiscount != null && (checkout.pricingApplied || showQuoted) ? (
+      <dl className="mt-3 grid gap-1 border-t border-sa-border pt-3 text-[13px] text-sa-secondary">
+        {isPositiveServerMoney(discountValue) ? (
           <Row
-            label={payable ? t("employee.summary.discount") : appliedIsZero ? t("employee.summary.applied") : t("employee.summary.discountPreview")}
-            value={money(breakdown.staffDiscount, currency)}
+            label={inTotal ? t("employee.summary.discount") : t("employee.summary.discountPreview")}
+            value={money(discountValue, currency)}
           />
         ) : null}
         {isPositiveServerMoney(breakdown.promotionDiscount) ? (
           <Row label={t("employee.summary.otherPromotions")} value={money(breakdown.promotionDiscount, currency)} />
         ) : null}
-        {breakdown.merchandiseAfterDiscounts ? (
-          <Row label={t("employee.summary.afterDiscounts")} value={money(breakdown.merchandiseAfterDiscounts, currency)} />
-        ) : null}
-        {isPositiveServerMoney(breakdown.shipping) ? (
-          <Row label={t("orders.shipping")} value={money(breakdown.shipping, currency)} />
-        ) : null}
-        {vatIsIncluded ? (
-          <Row label={t("employee.summary.includedVat")} value={t("employee.summary.vatInPrices")} />
-        ) : breakdown.includedVat ? (
-          <Row label={t("employee.summary.includedVat")} value={money(breakdown.includedVat, currency)} />
-        ) : null}
-        {breakdown.commerceTotal ? (
-          <Row label={t("employee.summary.commerceTotal")} value={money(breakdown.commerceTotal, currency)} />
-        ) : null}
-        {surface !== "cart" && isPositiveServerMoney(breakdown.giftCardApplied) ? (
-          <Row label={t("employee.summary.giftCard")} value={money(breakdown.giftCardApplied, currency)} />
-        ) : null}
-        {surface !== "cart" && isPositiveServerMoney(breakdown.loyaltyApplied) ? (
-          <Row label={t("employee.summary.loyalty")} value={money(breakdown.loyaltyApplied, currency)} />
-        ) : null}
-        {surface !== "cart" && breakdown.amountPayable ? (
-          <Row
-            label={payable ? t("employee.summary.toPay") : t("employee.summary.toPayPreview")}
-            value={money(breakdown.amountPayable, currency)}
-          />
-        ) : null}
       </dl>
-      {allowance && (allowance.amountLimit || allowance.amountUsed || allowance.balanceRemaining || showConsumption) ? (
-        <dl className="mt-4 grid gap-1 text-[12px] text-sa-secondary">
-          <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-sa-muted">{t("employee.summary.d365Balance")}</p>
-          <div className="flex justify-between gap-3">
-            <dt>{t("employee.copy.limit")}</dt>
-            <dd dir="ltr">{money(allowance.amountLimit, currency)}</dd>
-          </div>
-          <div className="flex justify-between gap-3">
-            <dt>{t("employee.copy.used")}</dt>
-            <dd dir="ltr">{money(allowance.amountUsed, currency)}</dd>
-          </div>
-          <div className="flex justify-between gap-3">
-            <dt>
-              {allowance.d365BalancesAreAuthoritative === true
-                ? t("employee.summary.balanceAuthoritative")
-                : t("employee.copy.remaining")}
-            </dt>
-            <dd dir="ltr">{money(allowance.balanceRemaining, currency)}</dd>
-          </div>
-          {showConsumption ? (
-            <>
-              <p className="mt-3 text-[11px] font-bold uppercase tracking-[0.12em] text-sa-muted">{t("employee.summary.projection")}</p>
-              {isPositiveServerMoney(allowance.otherProvisionalHolds) ? (
-                <Row label={t("employee.summary.otherHolds")} value={money(allowance.otherProvisionalHolds, currency)} />
-              ) : null}
-              <Row
-                label={t("employee.summary.consumption")}
-                value={money(allowance.thisPurchaseConsumption, currency)}
-              />
-              <Row
-                label={
-                  allowance.projectedIsAuthoritative === true
-                    ? t("employee.summary.projected")
-                    : t("employee.copy.projectedRemaining")
-                }
-                value={money(allowance.projectedRemaining, currency)}
-              />
-            </>
-          ) : null}
-        </dl>
-      ) : null}
-      {allowance?.fits === false && checkout.pricingApplied ? (
-        <p className="mt-2 text-[13px] text-sa-primary">{t("employee.summary.notCovered")}</p>
-      ) : null}
-      <p className="mt-3 text-[12px] leading-relaxed text-sa-secondary">
-        {t("employee.summary.separate")}
-      </p>
     </section>
   );
 }

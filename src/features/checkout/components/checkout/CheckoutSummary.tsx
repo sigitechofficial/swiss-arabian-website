@@ -165,6 +165,14 @@ export function CheckoutSummary({
           {t("checkout.summary.leftOut", { count: leftOutCount })}
         </p>
       ) : null}
+      <StaffDiscountSummary
+        checkout={employeeCheckout}
+        currency={currency}
+        surface="checkout"
+        itemNames={Object.fromEntries(
+          orderableLines.flatMap((line) => (line.cartItemId ? [[line.cartItemId, line.title]] : [])),
+        )}
+      />
       <AppliedCampaigns snapshot={promoSnapshot} hideGifts />
       <CouponForm />
       <LoyaltyCheckoutReservation quoteOverride={loyaltyQuote} />
@@ -174,7 +182,6 @@ export function CheckoutSummary({
         checkoutSessionId={session?.checkoutSessionId}
         onCheckoutSession={onCheckoutSession}
       />
-      <StaffDiscountSummary checkout={employeeCheckout} currency={currency} surface="checkout" />
       {staffDiscountPaymentBlocked(employeeCheckout) ? (
         <p className={`${checkoutNote} ${checkoutSummaryNote}`} role="status">
           {t("checkout.summary.staffBlocked")}

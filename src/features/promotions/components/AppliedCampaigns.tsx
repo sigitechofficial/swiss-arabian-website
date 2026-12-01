@@ -6,7 +6,7 @@ import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import { useCartStore } from "@/stores/useCartStore";
 import type { PromotionSnapshotV1 } from "../types/promotions";
 import { appliedOfferRows } from "../utils/appliedOffers";
-import { promoAppliedList, promoAppliedRow } from "@/styles/cartChrome";
+import { promoAppliedHeading, promoAppliedList, promoAppliedRow } from "@/styles/cartChrome";
 
 /** Swiss Arabian's applied offers list (rows: appliedOfferRows, shared with every brand). */
 export function AppliedCampaigns({
@@ -27,6 +27,9 @@ export function AppliedCampaigns({
 
   return (
     <ul className={promoAppliedList} aria-label={t("promotions.applied.list")}>
+      <li className={promoAppliedHeading} aria-hidden="true">
+        {t("promotions.applied.list")}
+      </li>
       {rows.map((row) => (
         <li className={promoAppliedRow} key={row.key}>
           <span>{row.label}</span>
