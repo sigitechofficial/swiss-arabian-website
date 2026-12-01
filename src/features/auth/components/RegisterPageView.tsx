@@ -9,7 +9,6 @@ import { AuthShell } from "./AuthShell";
 import { AuthTermsNotice } from "./AuthTermsNotice";
 import { AuthCheckbox } from "./AuthCheckbox";
 import { AuthOtpField } from "./AuthOtpField";
-import { AuthMethodTabs } from "./AuthMethodTabs";
 import { PhoneNumberField } from "@/components/ui/PhoneNumberField";
 import { AuthDivider, AuthField, AuthPasswordField, AuthSocialButtons, AuthSubmitButton } from "./AuthFormControls";
 
@@ -27,7 +26,7 @@ export function RegisterPageView() {
     const { pending } = step;
     const errors = register.codesForm.formState.errors;
     const busy = register.codesForm.formState.isSubmitting;
-    // Only the contacts given at sign-up have a code (the website sends the selected tab's).
+    // Each contact given at sign-up has its own code (both are sent; one may already be confirmed).
     const hasEmail = pending.email !== null;
     const hasPhone = pending.phoneHint !== null;
     const heading =
@@ -122,9 +121,8 @@ export function RegisterPageView() {
           </>
         ) : null}
         <div className="flex w-full flex-col gap-4">
-          {/* Sign up with the email OR the mobile: only that one gets a code. The other can be
-              added and verified later from the account. */}
-          <AuthMethodTabs value={register.method} onChange={register.setMethod} />
+          {/* Sign up with the email AND the mobile: each gets a code, and the account exists
+              only once both codes are entered. */}
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <AuthField
               id="firstName"
@@ -143,34 +141,29 @@ export function RegisterPageView() {
               error={formErrorText(t, form.formState.errors.lastName?.message)}
             />
           </div>
-          {register.method === "email" ? (
-            <AuthField
-              key="signup-email"
-              id="email"
-              label={t("email")}
-              type="email"
-              inputMode="email"
-              placeholder="you@example.com"
-              autoComplete="email"
-              {...form.register("email")}
-              error={formErrorText(t, form.formState.errors.email?.message)}
-            />
-          ) : (
-            <Controller
-              key="signup-phone"
-              name="phone"
-              control={form.control}
-              render={({ field }) => (
-                <PhoneNumberField
-                  id="mobile"
-                  value={field.value ?? ""}
-                  onChange={field.onChange}
-                  onBlur={field.onBlur}
-                  error={formErrorText(t, form.formState.errors.phone?.message)}
-                />
-              )}
-            />
-          )}
+          <AuthField
+            id="email"
+            label={t("email")}
+            type="email"
+            inputMode="email"
+            placeholder="you@example.com"
+            autoComplete="email"
+            {...form.register("email")}
+            error={formErrorText(t, form.formState.errors.email?.message)}
+          />
+          <Controller
+            name="phone"
+            control={form.control}
+            render={({ field }) => (
+              <PhoneNumberField
+                id="mobile"
+                value={field.value ?? ""}
+                onChange={field.onChange}
+                onBlur={field.onBlur}
+                error={formErrorText(t, form.formState.errors.phone?.message)}
+              />
+            )}
+          />
           <AuthPasswordField
             id="password"
             label={t("account.password")}

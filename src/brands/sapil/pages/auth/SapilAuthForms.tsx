@@ -264,7 +264,7 @@ export function SapilRegisterForm() {
     const { pending } = step;
     const codeErrors = register.codesForm.formState.errors;
     const busy = register.codesForm.formState.isSubmitting;
-    // Only the contacts given at sign-up have a code (the website sends the selected tab's).
+    // Each contact given at sign-up has its own code (both are sent; one may already be confirmed).
     const hasEmail = pending.email !== null;
     const hasPhone = pending.phoneHint !== null;
     const accent =
@@ -370,9 +370,8 @@ export function SapilRegisterForm() {
     >
       {messages.message ? <FormMessage tone={messages.message.tone}>{messages.message.text}</FormMessage> : null}
       <form onSubmit={submit} noValidate className="flex flex-col gap-[14px]">
-        {/* Sign up with the email OR the mobile: only that one gets a code. The other can be
-            added and verified later from the account. */}
-        <MethodTabs value={register.method} onChange={register.setMethod} />
+        {/* Sign up with the email AND the mobile: each gets a code, and the account exists
+            only once both codes are entered. */}
         <div className="grid grid-cols-1 gap-[14px] sm:grid-cols-2">
           <Field
             id="firstName"
@@ -390,35 +389,30 @@ export function SapilRegisterForm() {
             {...form.register("lastName")}
           />
         </div>
-        {register.method === "email" ? (
-          <Field
-            key="signup-email"
-            id="email"
-            type="email"
-            inputMode="email"
-            autoComplete="email"
-            label={t("account.authEmail")}
-            placeholder={t("account.authEmailPlaceholder")}
-            {...form.register("email")}
-            error={errors.email ? t("account.authErrEmail") : undefined}
-          />
-        ) : (
-          <Controller
-            key="signup-phone"
-            name="phone"
-            control={form.control}
-            render={({ field }) => (
-              <SapilPhoneField
-                id="mobile"
-                autoComplete="tel-national"
-                label={t("account.authMobile")}
-                value={field.value ?? ""}
-                onChange={field.onChange}
-                error={errors.phone ? t("account.authErrMobile") : undefined}
-              />
-            )}
-          />
-        )}
+        <Field
+          id="email"
+          type="email"
+          inputMode="email"
+          autoComplete="email"
+          label={t("account.authEmail")}
+          placeholder={t("account.authEmailPlaceholder")}
+          {...form.register("email")}
+          error={errors.email ? t("account.authErrEmail") : undefined}
+        />
+        <Controller
+          name="phone"
+          control={form.control}
+          render={({ field }) => (
+            <SapilPhoneField
+              id="mobile"
+              autoComplete="tel-national"
+              label={t("account.authMobile")}
+              value={field.value ?? ""}
+              onChange={field.onChange}
+              error={errors.phone ? t("account.authErrMobile") : undefined}
+            />
+          )}
+        />
         <PasswordField
           id="password"
           autoComplete="new-password"

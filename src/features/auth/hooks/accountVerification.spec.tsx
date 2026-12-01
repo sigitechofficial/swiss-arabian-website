@@ -79,15 +79,14 @@ beforeEach(() => {
 
 async function startSignup(
   consents = { marketingConsent: true, smsConsent: false },
-  method: "email" | "phone" = "email",
+  contacts: { email?: string; phone?: string } = { email: "a@example.test", phone: "+971501234567" },
 ) {
   const { result } = renderHook(() => useRegisterForm(feedback), { wrapper: withVerification(true) });
-  act(() => result.current.setMethod(method));
   act(() => {
     result.current.form.setValue("firstName", "QA");
     result.current.form.setValue("lastName", "Shopper");
-    if (method === "email") result.current.form.setValue("email", "a@example.test");
-    else result.current.form.setValue("phone", "+971501234567");
+    result.current.form.setValue("email", contacts.email ?? "");
+    result.current.form.setValue("phone", contacts.phone ?? "");
     result.current.form.setValue("password", "Long-enough-1");
     result.current.form.setValue("marketingConsent", consents.marketingConsent);
     result.current.form.setValue("smsConsent", consents.smsConsent);
@@ -98,34 +97,39 @@ async function startSignup(
   return result;
 }
 
-describe("sign-up: a code to the chosen contact before any account (identity by proof)", () => {
-  it("Email tab: sends the email only, with first and last name and the consents; nothing signs in yet", async () => {
+describe("sign-up: a code to the email and the mobile before any account (identity by proof)", () => {
+  it("sends the email and the mobile (E.164, code by SMS) with the names and consents; nothing signs in yet", async () => {
     const result = await startSignup();
     const payload = api.registerCustomer.mock.calls[0][0] as Record<string, unknown>;
     expect(payload).toMatchObject({
       email: "a@example.test",
+      phone: "+971501234567",
+      phoneChannel: "SMS",
       firstName: "QA",
       lastName: "Shopper",
       marketingConsent: true,
       smsConsent: false,
     });
-    expect(payload.phone).toBeUndefined();
     expect(result.current.step.kind).toBe("codes");
     expect(feedback.onNotice).toHaveBeenCalledWith("signupCodesSent");
     expect(nav.push).not.toHaveBeenCalled();
   });
 
-  it("Phone tab: sends the mobile only (E.164, code by SMS)", async () => {
-    api.registerCustomer.mockResolvedValue(pending({ email: null, emailConfirmed: true }));
-    await startSignup(undefined, "phone");
-    const payload = api.registerCustomer.mock.calls[0][0] as Record<string, unknown>;
-    expect(payload).toMatchObject({ phone: "+971501234567", phoneChannel: "SMS" });
-    expect(payload.email).toBeUndefined();
+  it("refuses without a mobile: the backend needs both, so nothing is sent", async () => {
+    const result = await startSignup(undefined, { email: "a@example.test" });
+    expect(api.registerCustomer).not.toHaveBeenCalled();
+    expect(result.current.form.getFieldState("phone").error?.message).toBe("Mobile number is required");
   });
 
-  it("a mobile-only sign-up needs the mobile code only", async () => {
-    api.registerCustomer.mockResolvedValue(pending({ email: null, emailConfirmed: true }));
-    const result = await startSignup(undefined, "phone");
+  it("refuses without an email: the backend needs both, so nothing is sent", async () => {
+    const result = await startSignup(undefined, { phone: "+971501234567" });
+    expect(api.registerCustomer).not.toHaveBeenCalled();
+    expect(result.current.form.getFieldState("email").error?.message).toBe("Enter your email");
+  });
+
+  it("with the email already confirmed, only the mobile code is needed", async () => {
+    api.registerCustomer.mockResolvedValue(pending({ emailConfirmed: true }));
+    const result = await startSignup();
     api.confirmSignup.mockResolvedValue({
       status: "AUTHENTICATED",
       token: { accessToken: "t" },
@@ -138,14 +142,6 @@ describe("sign-up: a code to the chosen contact before any account (identity by 
     });
     expect(api.confirmSignup).toHaveBeenCalledWith({ signupId: "s-1", phoneCode: "222222" });
     expect(feedback.onNotice).toHaveBeenCalledWith("signedUp");
-  });
-
-  it("switching tab clears the other tab's value", async () => {
-    const { result } = renderHook(() => useRegisterForm(feedback), { wrapper: withVerification(true) });
-    act(() => result.current.form.setValue("email", "a@example.test"));
-    act(() => result.current.setMethod("phone"));
-    expect(result.current.form.getValues("email")).toBe("");
-    expect(result.current.method).toBe("phone");
   });
 
   it("an email we already hold says 'we found your account'", async () => {

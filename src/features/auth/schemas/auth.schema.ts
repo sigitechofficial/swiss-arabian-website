@@ -57,12 +57,11 @@ export const codeRequestSchema = z
   );
 
 /**
- * Sign-up with the email OR the mobile (the selected tab); only that contact is sent and
- * proven by its code. The other one can be added and verified later from the account.
+ * Sign-up with the email AND the mobile: the backend sends a code to each and creates the
+ * account only once both are proven (identity by proof). Sign-in keeps the Email / Phone tabs.
  */
 export const registerSchema = z
   .object({
-    method: z.enum(AUTH_METHODS),
     firstName: z.string().trim().min(1, "First name is required"),
     /** Optional: some customers have one name only. */
     lastName: z.string().trim(),
@@ -73,15 +72,12 @@ export const registerSchema = z
     marketingConsent: z.boolean(),
     smsConsent: z.boolean(),
   })
-  .superRefine((values, ctx) =>
-    checkContact(
-      values.method,
-      values.method === "email" ? values.email : values.phone,
-      ctx,
-      values.method === "email" ? "email" : "phone",
-      { emailMissing: "Enter your email", phoneMissing: "Mobile number is required" },
-    ),
-  );
+  .superRefine((values, ctx) => {
+    // Both are required by the backend (POST /storefront/auth/register): each gets a code.
+    const messages = { emailMissing: "Enter your email", phoneMissing: "Mobile number is required" };
+    checkContact("email", values.email, ctx, "email", messages);
+    checkContact("phone", values.phone, ctx, "phone", messages);
+  });
 
 /** The sign-up codes (each optional once its own code was confirmed, or when not asked). */
 export const signupCodesSchema = z.object({
