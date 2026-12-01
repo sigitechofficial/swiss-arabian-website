@@ -33,9 +33,6 @@ export const TAMARA_CANCELLED_MESSAGE: TamaraMessage = {
   ar: "لقد ألغيت الدفع عبر تمارا. فضلاً حاول مجددًا أو اختر طريقة دفع أخرى.",
 };
 
-/** Countries / currencies Tamara serves for this storefront. */
-const TAMARA_COUNTRY_BY_CURRENCY: Record<string, "AE" | "SA"> = { AED: "AE", SAR: "SA" };
-
 /** Languages Tamara's widget and wording come in; any other page language uses English. */
 const TAMARA_LANGUAGES: readonly TamaraLang[] = ["en", "ar"];
 
@@ -44,9 +41,14 @@ export function tamaraLang(locale: string | null | undefined): TamaraLang {
   return TAMARA_LANGUAGES.find((lang) => lang === base) ?? "en";
 }
 
-/** `AE` / `SA` for a currency Tamara covers here, otherwise `null`. */
-export function tamaraCountry(currency: string | null | undefined): "AE" | "SA" | null {
-  return TAMARA_COUNTRY_BY_CURRENCY[(currency ?? "").trim().toUpperCase()] ?? null;
+/**
+ * The country Tamara's widget is shown for: the market's own (ISO 3166 alpha-2), or null when it
+ * is not known. Whether a market offers Tamara at all is the backend's answer (its Tamara account,
+ * sent as `paymentPromos.tamara` and as a checkout method), never a list of currencies here.
+ */
+export function tamaraCountry(countryCode: string | null | undefined): string | null {
+  const code = (countryCode ?? "").trim().toUpperCase();
+  return /^[A-Z]{2}$/.test(code) ? code : null;
 }
 
 export function isTamaraPaymentMethod(

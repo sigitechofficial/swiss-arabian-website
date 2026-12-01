@@ -2,6 +2,7 @@ import { render } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import type { OrderTrackingSummary, OrderTrackingTimeline } from "../api/orderTracking.service";
 import { OrderTrackingPanel } from "./OrderTrackingPanel";
+import { MarketTimeZoneProvider } from "@/lib/storefront/MarketTimeZoneProvider";
 
 const delivered: OrderTrackingSummary = {
   orderId: "o-1",
@@ -53,7 +54,12 @@ const timeline = {
 
 describe("OrderTrackingPanel (Swiss Arabian)", () => {
   it("never shows an estimate for a delivered order, nor raw codes", () => {
-    const { container } = render(<OrderTrackingPanel summary={delivered} timeline={timeline} />);
+    // The page's market clock, as the root layout sets it (the UAE market's saved time zone).
+    const { container } = render(
+      <MarketTimeZoneProvider timeZone="Asia/Dubai">
+        <OrderTrackingPanel summary={delivered} timeline={timeline} />
+      </MarketTimeZoneProvider>,
+    );
     const text = container.textContent ?? "";
     expect(text).not.toContain("Estimated delivery");
     expect(text).not.toContain("Arriving by");

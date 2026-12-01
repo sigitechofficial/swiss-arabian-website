@@ -46,8 +46,6 @@ export function NavbarTopbar({
                   label={copy("shipTo")}
                   value={chrome.regionId}
                   options={regionOptions}
-                  open={chrome.openUtil === "region"}
-                  onOpenChange={(open) => chrome.setOpenUtil(open ? "region" : null)}
                   onChange={chrome.setMarketId}
                 />
                 <span className={topbarSep} aria-hidden="true" />
@@ -57,8 +55,6 @@ export function NavbarTopbar({
               label={copy("language")}
               value={chrome.languageId}
               options={languageOptions}
-              open={chrome.openUtil === "lang"}
-              onOpenChange={(open) => chrome.setOpenUtil(open ? "lang" : null)}
               onChange={chrome.setLanguageId}
             />
           </div>

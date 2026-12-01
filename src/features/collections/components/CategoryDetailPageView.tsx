@@ -32,7 +32,7 @@ export function CategoryDetailPageView({
     fetch: (market) => fetchCategoryBySlug(slug, market.zoneCode, market),
     fetchWhenMissing: false,
   });
-  const { products, facets, pagination, serverFiltered, loading, hasNextPage, isFetchingNextPage, fetchNextPage, loadFailed, retry } = useCatalogPlp(
+  const { products, facets, pagination, serverFiltered, loading, updating, hasNextPage, isFetchingNextPage, fetchNextPage, loadFailed, retry } = useCatalogPlp(
     { kind: "category", slug },
     listingQuery,
     initialListing,
@@ -58,6 +58,7 @@ export function CategoryDetailPageView({
       pagination={pagination}
       serverFiltered={serverFiltered}
       loading={loading}
+      updating={updating}
       hasNextPage={hasNextPage}
       isFetchingNextPage={isFetchingNextPage}
       onLoadMore={fetchNextPage}

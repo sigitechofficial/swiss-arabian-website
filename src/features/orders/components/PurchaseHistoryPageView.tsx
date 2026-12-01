@@ -1,5 +1,6 @@
 "use client";
 
+import { subscriptionBoxLine, subscriptionHref } from "../utils/subscriptionBox";
 import { LocaleLink } from "@/lib/i18n/LocaleLink";
 import { useShopLocale } from "@/lib/i18n/ShopLocaleProvider";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
@@ -54,6 +55,24 @@ function OrderRow({ order }: { order: OrderSummaryApi }) {
 
       <div className="flex flex-wrap items-start gap-4 px-5 py-5 sm:px-6">
         <div className="min-w-0 flex-1">
+          {order.subscription ? (
+            // D51: a subscription box says so, with its plan and month.
+            // A solid chip that reads at a glance; the plan line on its own row, so it wraps on phones.
+            <div className="mb-2 flex flex-col items-start gap-1">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-[#8E4636] px-2.5 py-1 text-[12px] font-semibold leading-none text-white">
+                <svg viewBox="0 0 16 16" className="size-3.5" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
+                  <path d="M2.5 8a5.5 5.5 0 0 1 9.4-3.9M13.5 8a5.5 5.5 0 0 1-9.4 3.9M12 1.8v2.6H9.4M4 14.2v-2.6h2.6" />
+                </svg>
+                {t("orders.subBox.chip")}
+              </span>
+              <LocaleLink
+                href={subscriptionHref(order.subscription)}
+                className="text-[14px] font-semibold text-sa-primary underline-offset-2 hover:text-terra hover:underline"
+              >
+                {subscriptionBoxLine(order.subscription, t, locale)}
+              </LocaleLink>
+            </div>
+          ) : null}
           <p className="text-[12px] text-sa-muted">
             {t("account.itemCount", { count: order.itemCount })}
             {shipmentNote ? <> &nbsp;·&nbsp; {shipmentNote}</> : null}

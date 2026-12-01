@@ -1,5 +1,6 @@
 "use client";
 
+import { toastFailure, toastSuccess } from "@/components/ui/Toaster";
 import { useId, useState, type ReactNode } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useApiQuery } from "@/lib/api/queryHooks";
@@ -36,7 +37,6 @@ export function SubscriptionDeliveryAddressSection({ subscriptionId, zoneCode, c
   const [choice, setChoice] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [saved, setSaved] = useState(false);
   const addresses = useApiQuery(
     subscriptionKeys.addresses(subscriptionId, zoneCode),
     () => listSubscriptionAddresses(subscriptionId, zoneCode),
@@ -56,9 +56,11 @@ export function SubscriptionDeliveryAddressSection({ subscriptionId, zoneCode, c
       await onChanged();
       setOpen(false);
       setChoice(null);
-      setSaved(true);
+      toastSuccess(t("subs.address.saved"));
     } catch (err) {
-      setError(managementErrorMessage(err, t));
+      const message = managementErrorMessage(err, t);
+      setError(message);
+      toastFailure(message, { inline: true });
     } finally {
       setBusy(false);
     }
@@ -76,7 +78,6 @@ export function SubscriptionDeliveryAddressSection({ subscriptionId, zoneCode, c
             className="min-h-11 text-sm font-semibold text-[#8E4636] underline"
             onClick={() => {
               setOpen(true);
-              setSaved(false);
               setError(null);
             }}
           >
@@ -85,11 +86,6 @@ export function SubscriptionDeliveryAddressSection({ subscriptionId, zoneCode, c
         ) : null}
       </div>
       {current}
-      {saved ? (
-        <p role="status" className="m-0 rounded-xl bg-[#E3F1E6] px-3 py-2 text-[13px] text-[#1F5B30]">
-          {t("subs.address.saved")}
-        </p>
-      ) : null}
       {canChange && !open ? <p className="m-0 text-xs leading-relaxed text-[#6E5A50]">{t("subs.address.editHint")}</p> : null}
 
       {open ? (

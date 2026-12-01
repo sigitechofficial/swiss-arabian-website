@@ -26,9 +26,10 @@ export function buildAddressSnapshot(
     fullName: fields.fullName.trim(),
     address1: fields.address1.trim(),
     city: fields.city.trim(),
-    countryCode: extra.countryCode || "AE",
     phone: toE164Phone(fields.phone),
   };
+  // The market's country; without one the checkout session keeps its own market's (no default).
+  if (extra.countryCode) snapshot.countryCode = extra.countryCode;
   // Only a postcode the shopper gave is stored: the UAE has none, and a stand-in
   // value would show on order pages and travel to carriers and D365. Payment
   // providers that need one get their own default at their boundary.

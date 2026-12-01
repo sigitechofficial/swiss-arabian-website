@@ -34,7 +34,7 @@ export function useAccountDashboard(options: { onLogoutError?: (error: unknown) 
   const pathname = usePathname() || "/";
   const firstName = user?.firstName?.trim() || user?.fullName?.trim().split(/\s+/)[0] || "";
   // Read after hydration so the server and first client render agree.
-  const isNew = useSyncExternalStore(noopSubscribe, () => isNewAccount(user?.email), () => false);
+  const isNew = useSyncExternalStore(noopSubscribe, () => isNewAccount(user?.id), () => false);
 
   // Latest real order — shares the "customer-orders" key prefix, so placing an
   // order or cancelling one refreshes this panel too.
@@ -52,7 +52,7 @@ export function useAccountDashboard(options: { onLogoutError?: (error: unknown) 
     } catch (error) {
       (options.onLogoutError ?? toastApiError)(error);
     } finally {
-      endSession();
+      endSession({ signedOut: true });
       router.push(localizeHref("/", pathname));
     }
   }

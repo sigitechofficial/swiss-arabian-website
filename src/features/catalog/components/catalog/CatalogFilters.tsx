@@ -27,7 +27,8 @@ import { CatalogFilterChoices } from "./CatalogFilterChoices";
 type CatalogFiltersProps = {
   open: boolean;
   onClose: () => void;
-  currency: string;
+  /** The listing's currency code; null when not known (the bounds are shown without one). */
+  currency: string | null;
   priceFloor: number;
   priceCeil: number;
   priceMin: number;
@@ -38,6 +39,8 @@ type CatalogFiltersProps = {
   onPriceMax: (value: number) => void;
   showPrice: boolean;
   allCount: number;
+  /** Each group's "All" count: the listing once that group is cleared (other filters kept). */
+  allCounts: { concentration: number; houseCollection: number; featuredNote: number; fragranceFamily: number };
   serverFiltered: boolean;
   showConcentration: boolean;
   concentration: string;
@@ -72,6 +75,7 @@ export function CatalogFilters({
   onPriceMax,
   showPrice,
   allCount,
+  allCounts,
   serverFiltered,
   showConcentration,
   concentration,
@@ -115,6 +119,14 @@ export function CatalogFilters({
           {showPrice ? (
             <div className={filtersGroup} role="group" aria-label={copy("catalog.filters.price")}>
               <p className={filtersLabel}>{copy("catalog.filters.price")}</p>
+              {priceCeil <= priceFloor ? (
+                // Every product here has the same price: nothing to slide (was a one-handle "AED 40 / AED 40").
+                <p className="m-0 text-[0.85rem] text-[var(--ink-2,#6b5f53)]">
+                  {currency
+                    ? copy("catalog.filters.onePrice", { currency, price: priceFloor.toFixed(0) })
+                    : copy("catalog.filters.onePriceNoCurrency", { price: priceFloor.toFixed(0) })}
+                </p>
+              ) : (
               <div className={priceRange}>
                 <div className={priceValues}>
                   <span>
@@ -152,6 +164,7 @@ export function CatalogFilters({
                   />
                 </div>
               </div>
+              )}
             </div>
           ) : null}
 
@@ -159,7 +172,7 @@ export function CatalogFilters({
             <CatalogFilterChoices
               label={copy("catalog.filters.concentration")}
               allLabel={`${copy("catalog.filters.all")} `}
-              allSuffix={<span className={railFilterCount}>({allCount})</span>}
+              allSuffix={<span className={railFilterCount}>({serverFiltered ? allCounts.concentration : allCount})</span>}
               value={concentration}
               options={concentrationOptions}
               onChange={onConcentration}
@@ -170,7 +183,7 @@ export function CatalogFilters({
             <CatalogFilterChoices
               label={copy("catalog.filters.collection")}
               allLabel={copy("catalog.filters.allCollections")}
-              allSuffix={serverFiltered ? <span className={railFilterCount}> ({allCount})</span> : null}
+              allSuffix={serverFiltered ? <span className={railFilterCount}> ({allCounts.houseCollection})</span> : null}
               value={collection}
               options={collectionOptions}
               onChange={onCollection}
@@ -181,7 +194,7 @@ export function CatalogFilters({
             <CatalogFilterChoices
               label={copy("catalog.filters.note")}
               allLabel={copy("catalog.filters.allNotes")}
-              allSuffix={serverFiltered ? <span className={railFilterCount}> ({allCount})</span> : null}
+              allSuffix={serverFiltered ? <span className={railFilterCount}> ({allCounts.featuredNote})</span> : null}
               value={note}
               options={noteOptions}
               onChange={onNote}
@@ -192,7 +205,7 @@ export function CatalogFilters({
             <CatalogFilterChoices
               label={copy("product.fragranceFamily")}
               allLabel={copy("catalog.filters.allFamilies")}
-              allSuffix={serverFiltered ? <span className={railFilterCount}> ({allCount})</span> : null}
+              allSuffix={serverFiltered ? <span className={railFilterCount}> ({allCounts.fragranceFamily})</span> : null}
               value={fragranceFamily}
               options={fragranceFamilyOptions}
               onChange={onFragranceFamily}

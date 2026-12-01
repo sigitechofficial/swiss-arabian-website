@@ -7,26 +7,23 @@ import {
   type ReactNode,
 } from "react";
 
+/** The page's locale. The currency is the market's (`useMarketCurrency`), not a page setting. */
 type LocaleContextValue = {
   locale: string;
-  currency: string;
 };
 
 const LocaleContext = createContext<LocaleContextValue>({
   locale: "en",
-  currency: "AED",
 });
 
 export function LocaleProvider({
   children,
   locale = "en",
-  currency = "AED",
 }: {
   children: ReactNode;
   locale?: string;
-  currency?: string;
 }) {
-  const value = useMemo(() => ({ locale, currency }), [locale, currency]);
+  const value = useMemo(() => ({ locale }), [locale]);
   return (
     <LocaleContext.Provider value={value}>{children}</LocaleContext.Provider>
   );

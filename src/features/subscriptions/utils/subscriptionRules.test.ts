@@ -127,6 +127,26 @@ describe("subscription rules", () => {
     expect(body).not.toHaveProperty("monthlyTotal");
   });
 
+  it("sends an applied subscription discount code, and a new code is a new request (J9)", () => {
+    const input = {
+      zoneCode: "UAE",
+      planCode: "MONTHLY_65",
+      mode: "SURPRISE" as const,
+      audience: "MEN" as const,
+      variantIds: [],
+      customerAddressId: "addr",
+      consentTextVersion: "from-legal",
+      consentTextHash: "h".repeat(64),
+      allowedVariantIds: [],
+      queueLimit: 12,
+    };
+    const without = buildRegisterBody(input);
+    const withCode = buildRegisterBody({ ...input, discountCode: " WELCOME20 " });
+    expect(without).not.toHaveProperty("discountCode");
+    expect(withCode.discountCode).toBe("WELCOME20");
+    expect(registrationFingerprint(withCode)).not.toBe(registrationFingerprint(without));
+  });
+
   it("keeps variants above the plan fee", () => {
     const rows = selectableProducts([
       { ...products[0], retailPrice: 40 },

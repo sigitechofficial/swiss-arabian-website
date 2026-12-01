@@ -9,10 +9,11 @@ import {
   type InputHTMLAttributes,
   type ReactNode,
   type Ref,
-  type SelectHTMLAttributes,
   type TextareaHTMLAttributes,
 } from "react";
 import { cx } from "./shared";
+import { Select, type SelectOption } from "@/components/ui/select/Select";
+import { Combobox } from "@/components/ui/select/Combobox";
 
 /** v9 `.co fieldset` + `legend`: white rounded form card. */
 export function Fieldset({
@@ -91,7 +92,7 @@ function Shell({
 }: FieldShell & { id: string; errorId: string; children: ReactNode }) {
   return (
     <div className={cx("flex flex-col gap-[6px] text-[14px] font-[500]", wide && "col-span-full", className)}>
-      <label htmlFor={id}>
+      <label id={`${id}-label`} htmlFor={id}>
         {label}
         {optional && (
           <>
@@ -188,32 +189,58 @@ export function TextAreaField({ label, optional, error, help, wide, className, i
   );
 }
 
-export type SelectFieldProps = FieldShell &
-  Omit<SelectHTMLAttributes<HTMLSelectElement>, "className"> & { children: ReactNode };
+export type SelectFieldProps = FieldShell & {
+  /** The field's name as text (the phone sheet's title); defaults to `label` when it is text. */
+  title?: string;
+  id?: string;
+  name?: string;
+  value: string;
+  onChange: (value: string) => void;
+  options: SelectOption[];
+  /** Shown while nothing is chosen. */
+  placeholder?: string;
+  required?: boolean;
+  autoComplete?: string;
+  disabled?: boolean;
+  /** A long list (countries): a search box above it. */
+  searchable?: boolean;
+};
 
-// chevron as an inline style: a data-URL inside a class name would also reach the host
-// app's Tailwind build (it scans this folder) and break its CSS url() resolution.
-const SELECT_ARROW = "appearance-none bg-no-repeat bg-[position:right_14px_center] rtl:bg-[position:left_14px_center] bg-[length:18px] pe-[40px]";
-const SELECT_ARROW_IMAGE =
-  "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231e1b18' stroke-width='1.6'%3E%3Cpath d='m7 10 5 5 5-5'/%3E%3C/svg%3E\")";
-
-/** v9 `.fld select`: same shell as Field, custom chevron. */
-export function SelectField({ label, optional, error, help, wide, className, id, children, ...select }: SelectFieldProps) {
+/** v9 `.fld select`: Sapil's field shell around the site's shared dropdown (U113), in Sapil's control look. */
+export function SelectField({
+  label,
+  title,
+  optional,
+  error,
+  help,
+  wide,
+  className,
+  id,
+  searchable = false,
+  ...select
+}: SelectFieldProps) {
   const auto = useId();
   const fid = id ?? auto;
   const errorId = `${fid}-err`;
+  const shared = {
+    label: title ?? (typeof label === "string" ? label : ""),
+    externalLabelId: `${fid}-label`,
+    buttonId: fid,
+    invalid: Boolean(error),
+    describedBy: fieldDescribedBy(fid, help, error, undefined),
+    triggerClassName: cx(
+      CONTROL,
+      "flex cursor-pointer items-center justify-between gap-2 rounded-[14px] text-start aria-expanded:border-sapil-accent",
+      error ? "border-sapil-sale" : "border-sapil-line-2",
+    ),
+  };
   return (
     <Shell id={fid} errorId={errorId} label={label} optional={optional} error={error} help={help} wide={wide} className={className}>
-      <select
-        {...select}
-        id={fid}
-        aria-invalid={error ? true : undefined}
-        aria-describedby={fieldDescribedBy(fid, help, error, select["aria-describedby"])}
-        style={{ backgroundImage: SELECT_ARROW_IMAGE, ...select.style }}
-        className={cx(CONTROL, "rounded-[14px]", SELECT_ARROW, error ? "border-sapil-sale" : "border-sapil-line-2")}
-      >
-        {children}
-      </select>
+      {searchable ? (
+        <Combobox {...select} {...shared} />
+      ) : (
+        <Select {...select} {...shared} />
+      )}
     </Shell>
   );
 }

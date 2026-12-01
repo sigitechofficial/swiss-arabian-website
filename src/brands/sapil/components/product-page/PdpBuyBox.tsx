@@ -2,6 +2,7 @@
 
 import { useState, type Ref } from "react";
 import type { CatalogProduct } from "@/features/catalog/constants/catalogProducts";
+import { hasProductPrice } from "@/features/catalog/utils/productPrice";
 import { useProductPurchase, PURCHASE_MAX_QUANTITY } from "@/features/catalog/hooks/useProductPurchase";
 import type { ProductCollectionRef } from "@/features/catalog/types/product";
 import type { StorefrontPdpMetafields } from "@/features/catalog/types/pdpMetafields";
@@ -197,8 +198,8 @@ export function PdpBuyBox({
 
       {/* The product's campaigns (bundles, free delivery, codes), as on Swiss Arabian. */}
       <PdpOffers product={product} quantity={purchase.displayQty} money={money} />
-      {product.price != null && product.price > 0 && !purchase.needsAlert ? (
-        <PdpInstalments price={product.price} currency={product.currency || "AED"} money={money} />
+      {hasProductPrice(product) && product.price > 0 && !purchase.needsAlert ? (
+        <PdpInstalments price={product.price} currency={product.currency} money={money} />
       ) : null}
 
       {rows.length ? (

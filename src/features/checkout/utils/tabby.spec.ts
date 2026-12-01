@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { paymentMethodNote, upcomingPaymentMethods, usesHostedRedirect } from "./methodLabels";
+import { paymentMethodNote, usesHostedRedirect } from "./methodLabels";
+import { paymentGroups } from "./paymentOptions";
 import {
   canPrescoreTabby,
   isTabbyPaymentMethod,
@@ -89,15 +90,12 @@ describe("tabby helpers", () => {
     expect(tabbyLang(null)).toBe("en");
   });
 
-  it("never lists a 'coming soon' Tabby row: Tabby shows only where it is offered (Tabby QA)", () => {
+  it("lists Tabby only where the market offers it (Tabby QA): nothing is advertised", () => {
+    const keys = (methods: PaymentMethodOption[]) =>
+      paymentGroups(methods, { state: "idle" }, "en").flatMap((group) => group.rows.map((row) => row.key));
     // A market without Tabby, or a bag Tabby declined (its method is filtered out).
-    const without = upcomingPaymentMethods("AE", [paymob]).map((row) => row.id);
-    expect(without).not.toContain("tabby");
-    expect(without).not.toContain("tamara");
-    const live = upcomingPaymentMethods("AE", [paymob, tabbyMethod]).map((row) => row.id);
-    expect(live).not.toContain("tabby");
-    // Tamara is a real method of its own, never a Paymob "coming soon" row.
-    expect(live).not.toContain("tamara");
+    expect(keys([paymob])).not.toContain(tabbyMethod.zonePaymentMethodId);
+    expect(keys([paymob, tabbyMethod])).toContain(tabbyMethod.zonePaymentMethodId);
   });
 });
 

@@ -31,7 +31,7 @@ export function useMarketDelivery(): {
 }
 
 /** Progress towards a free-delivery threshold for a bag subtotal (progress 0–1). */
-export function freeDeliveryProgress(threshold: number | null, subtotal: number, currency: string) {
+export function freeDeliveryProgress(threshold: number | null, subtotal: number, currency: string | null) {
   if (threshold == null || !(threshold > 0)) return null;
   return {
     threshold,

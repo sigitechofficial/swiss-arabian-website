@@ -158,8 +158,8 @@ describe("FE-L6 server-driven loyalty promotion eligibility", () => {
       message: "This offer isn’t available for your Rewards level.",
       context: { reason: "LOYALTY_TIER_MISMATCH" },
     });
-    expect(couponErrorMessage(silver)).toBe("This offer isn’t available for your Rewards level.");
-    expect(couponErrorMessage(silver)).not.toMatch(/Gold|Silver|required tier/i);
+    expect(couponErrorMessage(silver, "AED")).toBe("This offer isn’t available for your Rewards level.");
+    expect(couponErrorMessage(silver, "AED")).not.toMatch(/Gold|Silver|required tier/i);
   });
 
   it("keys discovery and applicable quotes by market and customer so stale Gold results cannot leak", () => {
@@ -262,7 +262,7 @@ describe("FE-L6 server-driven loyalty promotion eligibility", () => {
     expect(amountPayableFrom(parsed.promotions)).toBe(225);
     expect(Number(parsed.promotions.totals.discountTotal)).toBe(25);
     expect(amountPayableFrom(parsed.promotions)).not.toBe(999);
-    expect(offerQualificationMessage(parsed.offers[0]!)).toBe(
+    expect(offerQualificationMessage(parsed.offers[0]!, "AED")).toBe(
       "This offer isn’t available with your current Rewards status.",
     );
   });

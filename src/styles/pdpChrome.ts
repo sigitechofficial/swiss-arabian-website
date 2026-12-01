@@ -11,17 +11,29 @@ export const pdpSplit =
 export const pdpStage =
   "flex min-w-0 flex-row items-stretch justify-center gap-3 overflow-clip [--bottle-h:min(62svh,500px)] max-[767px]:[--bottle-h:min(52svh,420px)] min-[1024px]:sticky min-[1024px]:top-[var(--site-header-h,9.25rem)] min-[1024px]:self-start";
 
+/**
+ * The main image's column: exactly as wide as the square image (the stage width less the
+ * thumbnails and the gap, capped at --bottle-h), so the thumbnails sit right beside the image and
+ * the pair is centred together instead of the image floating in a wider column.
+ */
 export const pdpProduct =
-  "relative flex w-full min-w-0 items-center justify-center [--bottle-h:inherit]";
+  "relative flex w-[min(calc(100%-4.25rem),var(--bottle-h))] min-w-0 flex-none items-center justify-center [--bottle-h:inherit]";
 
+/**
+ * The main image box is square, as the catalogue's product images are (bottle shots and the
+ * lifestyle / banner images alike), filling its column (see pdpProduct), so it never grows
+ * taller than --bottle-h allows. A box of another shape cropped every photo (the sides on phones,
+ * the top and bottom on tablets and laptops).
+ */
 export const pdpFrame =
-  "relative z-[1] h-[var(--bottle-h)] w-full overflow-hidden rounded-[4px] border-[0.5px] border-[var(--line,#d9ccb4)]";
+  "relative z-[1] aspect-square w-full overflow-hidden rounded-[4px] border-[0.5px] border-[var(--line,#d9ccb4)]";
 
 export const pdpStockChip =
   "pointer-events-none absolute top-3 left-3 z-[3] rounded-full bg-[#716960] px-3 py-1.5 text-[0.68rem] font-semibold tracking-[0.12em] text-white uppercase";
 
+/** The whole photo, never cut: an image that is not square is fitted inside the box. */
 export const pdpBottle =
-  `absolute inset-0 h-full w-full object-cover filter-[drop-shadow(0_20px_40px_rgb(70_45_25/0.28))] ${play}animate-pdp-bottle ${play}opacity-0 motion-reduce:transform-none motion-reduce:animate-none! motion-reduce:opacity-100! motion-reduce:filter-[drop-shadow(0_20px_40px_rgb(70_45_25/0.28))]!`;
+  `absolute inset-0 h-full w-full object-contain filter-[drop-shadow(0_20px_40px_rgb(70_45_25/0.28))] ${play}animate-pdp-bottle ${play}opacity-0 motion-reduce:transform-none motion-reduce:animate-none! motion-reduce:opacity-100! motion-reduce:filter-[drop-shadow(0_20px_40px_rgb(70_45_25/0.28))]!`;
 
 export const pdpGlow =
   `pointer-events-none absolute top-1/2 left-1/2 z-0 mt-[calc(var(--bottle-h)*-0.75)] ml-[calc(var(--bottle-h)*-0.75)] aspect-square w-[calc(var(--bottle-h)*1.5)] rounded-full bg-[radial-gradient(circle,rgba(255,248,235,0.55)_0%,rgba(235,222,198,0.22)_40%,rgba(235,222,198,0)_70%)] blur-[26px] ${play}animate-pdp-glow ${play}opacity-0 motion-reduce:animate-none! motion-reduce:opacity-100! motion-reduce:transform-none`;
@@ -47,8 +59,13 @@ export const puffCore =
 export const puffVeil =
   `${puff} top-[55%] w-[calc(var(--bottle-h)*1.25)] mt-[calc(var(--bottle-h)*-0.625)] ml-[calc(var(--bottle-h)*-0.625)] blur-[28px] ${play}animate-pdp-puff-veil`;
 
+/**
+ * The thumbnails beside the main image: exactly as tall as the (square) image, scrolling inside
+ * it. `contain: size` keeps the list's own length from stretching the row, so the row is the
+ * image's height and the column stretches to it.
+ */
 export const thumbsCol =
-  "z-[3] flex w-14 max-h-[var(--bottle-h,min(62svh,500px))] flex-none flex-col items-center";
+  "z-[3] flex w-14 flex-none flex-col items-center self-stretch [contain:size]";
 
 export const thumbs =
   "flex min-h-0 w-full flex-1 flex-col flex-nowrap items-center gap-[0.45rem] overflow-x-hidden overflow-y-auto [scrollbar-width:none] [-ms-overflow-style:none] [mask-image:linear-gradient(to_bottom,#000_0%,#000_calc(100%-52px),transparent_100%)] [&::-webkit-scrollbar]:hidden";
@@ -92,8 +109,16 @@ export const pdpStatus = "m-0 min-h-5 text-[0.8125rem] text-copper";
 
 export const buySlot = "max-[767px]:block";
 
+/**
+ * The buy row. On phones it runs edge to edge with the page gutter inside it: in the page by
+ * bleeding over the gutter (pdpBuyInline), docked at the bottom by spanning the screen
+ * (pdpBuyDocked). Never both: the bleed margin on the fixed bar shifted it a gutter to the left
+ * (stepper on the left edge, heart 2 gutters from the right).
+ */
 export const pdpBuy =
-  "m-0 flex flex-wrap gap-3 max-[767px]:z-40 max-[767px]:-mx-[var(--chrome-edge,1rem)] max-[767px]:flex-nowrap max-[767px]:gap-2 max-[767px]:border-t max-[767px]:border-[var(--line,#d9ccb4)] max-[767px]:bg-[var(--cream,#faf6ee)] max-[767px]:px-[var(--chrome-edge,1rem)] max-[767px]:pt-[0.625rem] max-[767px]:pb-[calc(0.625rem+env(safe-area-inset-bottom,0px))]";
+  "m-0 flex flex-wrap gap-3 max-[767px]:z-40 max-[767px]:flex-nowrap max-[767px]:gap-2 max-[767px]:border-t max-[767px]:border-[var(--line,#d9ccb4)] max-[767px]:bg-[var(--cream,#faf6ee)] max-[767px]:px-[var(--chrome-edge,1rem)] max-[767px]:pt-[0.625rem] max-[767px]:pb-[calc(0.625rem+env(safe-area-inset-bottom,0px))]";
+
+export const pdpBuyInline = "max-[767px]:-mx-[var(--chrome-edge,1rem)]";
 
 export const pdpBuyDocked =
   "max-[767px]:fixed max-[767px]:inset-x-0 max-[767px]:bottom-0 max-[767px]:m-0 max-[767px]:box-border max-[767px]:w-full";

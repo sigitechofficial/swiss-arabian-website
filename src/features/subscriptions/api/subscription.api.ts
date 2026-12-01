@@ -12,9 +12,11 @@ import type {
   SubscriptionAudience,
   SubscriptionDeliveryAddresses,
   SubscriptionDetail,
+  SubscriptionDiscountPreview,
   SubscriptionQueueView,
   SubscriptionSummary,
   MySubscriptionsView,
+  PaymentMethodAgreement,
 } from "../types/subscription.types";
 
 /**
@@ -111,6 +113,15 @@ export async function registerSubscription(
   });
 }
 
+/** What a subscription discount code gives on this plan; SUB_DISCOUNT_* when it can't be used. */
+export async function previewSubscriptionDiscount(body: {
+  zoneCode: string;
+  planCode: string;
+  code: string;
+}): Promise<SubscriptionDiscountPreview> {
+  return apiPost<SubscriptionDiscountPreview>("/storefront/subscriptions/discount/preview", body);
+}
+
 export async function listMySubscriptions(zoneCode: string): Promise<SubscriptionSummary[]> {
   return (await listMySubscriptionsView(zoneCode)).items;
 }
@@ -155,10 +166,12 @@ export async function changeSelectionMode(
   id: string,
   zoneCode: string,
   mode: RegisterSubscriptionBody["mode"],
+  /** Pick my own: the fragrances in month order, saved with the switch (U132). */
+  variantIds?: string[],
 ): Promise<SubscriptionDetail> {
   return apiPut<SubscriptionDetail>(
     `/storefront/subscriptions/${encodeURIComponent(id)}/selection-mode`,
-    { zoneCode, mode },
+    variantIds ? { zoneCode, mode, variantIds } : { zoneCode, mode },
   );
 }
 
@@ -180,6 +193,8 @@ export type SubscriptionCheckoutView = {
   amount: string;
   shippingAmount: string;
   monthlyTotal: string;
+  /** The discount code's amount off the first box (null until the first month is claimed). */
+  discountAmount?: string | null;
   /** The market payment account's key, whatever its mode. Used as given (never filtered by prefix). */
   publishableKey: string | null;
   /** The provider of the market's subscription payment account. */
@@ -302,6 +317,17 @@ export type SubscriptionPaymentMethodSetup = {
   publishableKey: string | null;
 };
 
+/**
+ * The agreement a replacement card is authorised under: the customer's own accepted agreement
+ * (ACCEPTED), else the one in force for their plan (IN_FORCE). Its version and hash go back with
+ * the setup.
+ */
+export async function getPaymentMethodAgreement(id: string, zoneCode: string): Promise<PaymentMethodAgreement> {
+  return apiGet<PaymentMethodAgreement>(
+    `/storefront/subscriptions/${encodeURIComponent(id)}/payment-method/agreement?${zoneQuery(zoneCode)}`,
+  );
+}
+
 export async function startSubscriptionPaymentMethod(
   id: string,
   body: { zoneCode: string; recurringUseAccepted: true; consentTextVersion: string; consentTextHash: string },
@@ -325,6 +351,11 @@ export type RenewalAuthenticationSession = {
   providerCode: string;
   publishableKey: string;
   clientSecret: string;
+  /**
+   * F58: set when the payment is confirmed again with the saved card (Stripe's off-session
+   * `authentication_required`); the bank's check shows during that confirmation.
+   */
+  paymentMethodId?: string | null;
 };
 
 export async function startRenewalAuthentication(

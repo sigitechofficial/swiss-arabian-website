@@ -13,6 +13,20 @@ export type AssistantCard = {
     currencyCode?: string | null;
     hasValidPrice?: boolean;
   } | null;
+  /** False: shown by the shop but cannot be ordered now. The card offers "Notify me" instead of Add. */
+  available?: boolean;
+  /** The sizes to choose from when adding (each its own product). Absent: one size. First = this card. */
+  sizes?: AssistantCardSize[];
+};
+
+/** One size of a product on a card. */
+export type AssistantCardSize = {
+  productId: string;
+  slug: string;
+  /** As the shop writes it ("CPO - 25ML"). */
+  label: string;
+  priceSummary: AssistantCard["priceSummary"];
+  available?: boolean;
 };
 
 /**
@@ -32,7 +46,9 @@ export type AssistantAction =
   /** A guest asked to return or exchange: opens the order check (order number and email code). */
   | { type: "GUEST_RETURN"; label: string }
   /** A button to one of the shop's own pages (the full policy). The path is checked again before it is drawn. */
-  | { type: "OPEN_PAGE"; label: string; path: string };
+  | { type: "OPEN_PAGE"; label: string; path: string }
+  /** Show the shopper's bag in the chat, from this browser's cart. */
+  | { type: "SHOW_BAG" };
 
 /** Whether a return (or an exchange) can be asked for one order, and if not, why. */
 export type AssistantAfterSalesOption = {
@@ -108,7 +124,8 @@ export type AssistantChatResponse = {
 export type AssistantHistory = {
   signedIn: boolean;
   conversationId: string | null;
-  messages: Array<{ role: "user" | "assistant"; text: string; at: string }>;
+  /** `cards`: the products shown with an earlier answer, re-read by the server (today's price). */
+  messages: Array<{ role: "user" | "assistant"; text: string; at: string; cards?: AssistantCard[] }>;
   /** Whether this chat is saved (a customer's, or a guest's under their chat key). */
   saved?: boolean;
   /** How many days a guest's chat is kept (the admin sets it). */
@@ -131,6 +148,14 @@ export type AssistantBubble = {
   actionsDone?: boolean;
   /** Shown in an error colour, for failures the shopper can retry. */
   isError?: boolean;
+  /** Something was just added to the bag: show "View bag" and "Checkout" under this bubble. */
+  bagLinks?: boolean;
+  /** This product cannot be ordered now: the bubble holds the "email me when it's available" form. */
+  stockAlertFor?: AssistantCard;
+  /** The products are shown; the final wording of the text is still on its way. */
+  drafting?: boolean;
+  /** Asks a signed-in customer once whether the chat may remember their taste. */
+  memoryAsk?: boolean;
 };
 
 /** Where a return the customer works through in the chat stands. The server holds it; this is what to draw. */

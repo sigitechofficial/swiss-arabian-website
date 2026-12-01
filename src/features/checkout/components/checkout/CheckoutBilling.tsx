@@ -1,12 +1,13 @@
 "use client";
 
 import type { ChangeEvent } from "react";
-import type { CountryRegionSet } from "@/features/account/data/regionsByCountry";
+import { regionChoices, type CountryRegionSet } from "@/features/account/utils/addressRegions";
 import { regionLabel, regionSetLabels } from "@/features/account/utils/addressDisplay";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import { PlacesAddressInput } from "@/lib/google/PlacesAddressInput";
 import type { ParsedStreetAddress } from "@/lib/google/parseGooglePlace";
-import { cbox, cboxBody, cboxGrid, cboxHead, fld, fldCheck, fldFull, fldHint, fldSelect } from "@/styles/checkoutChrome";
+import {cbox, cboxBody, cboxGrid, cboxHead, fld, fldCheck, fldFull, fldHint, fldSelectLabel, fldSelectRoot, fldSelectTrigger} from "@/styles/checkoutChrome";
+import { Select } from "@/components/ui/select/Select";
 import type { AddressFields } from "../../utils/addressSnapshot";
 
 type FieldBind = {
@@ -19,6 +20,8 @@ type CheckoutBillingProps = {
   onBillingSame: (same: boolean) => void;
   billing: AddressFields;
   bind: (field: keyof AddressFields) => FieldBind;
+  /** The region (emirate) chosen in the dropdown. */
+  onRegion: (value: string) => void;
   onAddress1: (value: string) => void;
   onPlace: (parsed: ParsedStreetAddress) => void;
   countryCode: string;
@@ -30,6 +33,7 @@ export function CheckoutBilling({
   onBillingSame,
   billing,
   bind,
+  onRegion,
   onAddress1,
   onPlace,
   countryCode,
@@ -82,20 +86,31 @@ export function CheckoutBilling({
               <span>{t("address.city")}</span>
               <input type="text" name="billCity" required autoComplete="billing address-level2" {...bind("city")} />
             </label>
-            <label className={fld}>
-              <span>{region?.label ?? t("address.kind.region")}</span>
-              <div className={fldSelect}>
-                <select name="billEmirate" required autoComplete="billing address-level1" {...bind("emirate")}>
-                  <option value="">{region?.placeholder ?? t("address.kind.regionSelect")}</option>
-                  {(regionSet?.regions ?? []).map((name) => (
-                    <option key={name} value={name}>
-                      {regionLabel(countryCode, name, t)}
-                    </option>
-                  ))}
-                </select>
-                <b aria-hidden="true">▾</b>
-              </div>
-            </label>
+            {regionSet ? (
+              <Select
+                label={region?.label ?? t("address.kind.region")}
+                placeholder={region?.placeholder ?? t("address.kind.regionSelect")}
+                name="billEmirate"
+                required
+                autoComplete="billing address-level1"
+                value={bind("emirate").value}
+                options={regionChoices(regionSet, bind("emirate").value).map((name) => ({
+                  value: name,
+                  label: regionLabel(countryCode, name, t),
+                }))}
+                onChange={onRegion}
+                className={fldSelectRoot}
+                labelClassName={fldSelectLabel}
+                triggerClassName={fldSelectTrigger}
+              />
+            ) : (
+              <label className={fld}>
+                <span>
+                  {t("address.kind.region")} <span className={fldHint}>{t("checkout.form.optional")}</span>
+                </span>
+                <input type="text" name="billEmirate" autoComplete="billing address-level1" {...bind("emirate")} />
+              </label>
+            )}
           </div>
         ) : null}
       </div>

@@ -1,5 +1,6 @@
 "use client";
 
+import { useFailureToast } from "@/components/ui/Toaster";
 import { LocaleLink } from "@/lib/i18n/LocaleLink";
 import type { MessageKey } from "@/lib/i18n/messages";
 import { linkSlots, TextWithLinks } from "@/lib/i18n/TextWithLinks";
@@ -107,6 +108,9 @@ export function PaymobPaymentFormView() {
   });
   const { sdkFailed, phase, needsRetry } = card;
   const errorMsg = card.error ? t(ERROR_TEXT[card.error]) : null;
+  // U115: a failed action is also a toast (the line on the page stays).
+  useFailureToast(errorMsg, { inline: true });
+  useFailureToast(threeDs.challengeError, { inline: true });
 
   if (!hydrated || alreadyPaid) {
     return (

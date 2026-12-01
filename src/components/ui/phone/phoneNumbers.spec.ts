@@ -1,5 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { exampleForNumber, exampleNationalNumber, formatPhoneNumber, isValidMobile, toE164 } from "./usePhoneNumberField";
+import {
+  exampleForNumber,
+  exampleNationalNumber,
+  formatPhoneNumber,
+  isValidMobile,
+  marketCountries,
+  toE164,
+} from "./usePhoneNumberField";
 
 describe("phone number helpers", () => {
   it("builds E.164 from the picker country, dropping a repeated dial code or trunk zero", () => {
@@ -27,6 +34,13 @@ describe("phone number helpers", () => {
     expect(exampleForNumber("+1555", "AE")).toBe(exampleNationalNumber("US"));
     // Nothing typed yet: the market's country.
     expect(exampleForNumber("", "KW")).toBe(exampleNationalNumber("KW"));
-    expect(exampleForNumber("", null)).toBe(exampleNationalNumber("AE"));
+    // Neither the number nor the market names a country: no example, never the UAE's.
+    expect(exampleForNumber("", null)).toBe("");
+  });
+
+  it("lists the brand's own market countries first, once each, in the backend's order", () => {
+    expect(
+      marketCountries([{ countryCode: "kw" }, { countryCode: "QA" }, { countryCode: "KW" }, { countryCode: null }, { countryCode: "ZZ" }]),
+    ).toEqual(["KW", "QA"]);
   });
 });

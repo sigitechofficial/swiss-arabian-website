@@ -13,7 +13,7 @@ import {
   type StaffQuoteLineView,
 } from "../types/employeeCheckout";
 
-function money(value: string | null, currency: string): string {
+function money(value: string | null, currency: string | null): string {
   if (!value) return "—";
   const amount = Number(value);
   if (!Number.isFinite(amount)) return value;
@@ -51,7 +51,7 @@ function LineRow({
   itemNames,
 }: {
   line: StaffQuoteLineView;
-  currency: string;
+  currency: string | null;
   itemNames?: Readonly<Record<string, string>>;
 }) {
   const t = useShopCopy();
@@ -144,7 +144,7 @@ export function StaffDiscountSummary({
   itemNames,
 }: {
   checkout: EmployeeCheckoutView | null;
-  currency: string;
+  currency: string | null;
   /** Personnel numbers are never shown. Kept so older call sites still type-check. */
   showReference?: boolean;
   surface?: "cart" | "checkout" | "order";
@@ -164,7 +164,7 @@ function StaffDiscountDetails({
   t,
 }: {
   checkout: EmployeeCheckoutView;
-  currency: string;
+  currency: string | null;
   surface: "cart" | "checkout" | "order";
   itemNames?: Readonly<Record<string, string>>;
   t: Translator;

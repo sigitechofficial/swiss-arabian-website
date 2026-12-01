@@ -111,8 +111,8 @@ const SCOPE = [
   "features/home/components/landing/LandingPlans.tsx",
   "features/home/components/NewsletterSection.tsx",
   "features/cms/components/CmsHomePageView.tsx",
-  "features/faq/components/FaqHelp.tsx",
-  "features/faq/components/FaqCabinet.tsx",
+  "features/faq/components/FaqPageView.tsx",
+  "features/site-pages/components/OurStoryFallbackView.tsx",
 ];
 
 /** Brand and payment scheme names: written the same in every language. */

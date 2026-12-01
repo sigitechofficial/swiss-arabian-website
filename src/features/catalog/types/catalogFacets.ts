@@ -1,3 +1,5 @@
+import { readCurrencyCode } from "@/lib/format/money";
+
 export type StorefrontFacetOption = {
   code: string;
   label: string;
@@ -5,14 +7,32 @@ export type StorefrontFacetOption = {
 };
 
 export type StorefrontCatalogFacets = {
-  price: { min: string; max: string; currencyCode: string } | null;
+  /** `currencyCode` null: the API named no currency for the range (callers use the market's). */
+  price: { min: string; max: string; currencyCode: string | null } | null;
   concentration: StorefrontFacetOption[];
   houseCollection: StorefrontFacetOption[];
   featuredNote: StorefrontFacetOption[];
   fragranceFamily: StorefrontFacetOption[];
   /** Products under each market price-edit tier (all filters except price); empty on older APIs. */
   priceTiers?: { maxPrice: number; count: number }[];
+  /** Each group's "All" count (every filter except that group's own); absent on older APIs. */
+  allCounts?: { concentration: number; houseCollection: number; featuredNote: number; fragranceFamily: number };
 };
+
+function parseAllCounts(raw: unknown): StorefrontCatalogFacets["allCounts"] {
+  if (!raw || typeof raw !== "object") return undefined;
+  const row = raw as Record<string, unknown>;
+  const read = (key: string) => {
+    const value = row[key];
+    return typeof value === "number" && Number.isFinite(value) ? value : null;
+  };
+  const concentration = read("concentration");
+  const houseCollection = read("houseCollection");
+  const featuredNote = read("featuredNote");
+  const fragranceFamily = read("fragranceFamily");
+  if (concentration == null || houseCollection == null || featuredNote == null || fragranceFamily == null) return undefined;
+  return { concentration, houseCollection, featuredNote, fragranceFamily };
+}
 
 function parsePriceTiers(raw: unknown): { maxPrice: number; count: number }[] {
   if (!Array.isArray(raw)) return [];
@@ -72,10 +92,7 @@ function parsePriceRange(
   const min = row.min == null ? "" : String(row.min).trim();
   const max = row.max == null ? "" : String(row.max).trim();
   if (!min || !max) return null;
-  const currencyCode =
-    typeof row.currencyCode === "string" && row.currencyCode.trim()
-      ? row.currencyCode.trim()
-      : "AED";
+  const currencyCode = readCurrencyCode(row.currencyCode);
   return { min, max, currencyCode };
 }
 
@@ -99,6 +116,7 @@ export function parseCatalogFacets(raw: unknown): StorefrontCatalogFacets | null
     featuredNote: parseOptions(row.featuredNote),
     fragranceFamily: parseOptions(row.fragranceFamily),
     priceTiers: parsePriceTiers(row.priceTiers),
+    allCounts: parseAllCounts(row.allCounts),
   };
 }
 

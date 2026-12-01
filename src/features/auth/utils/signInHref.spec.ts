@@ -16,8 +16,14 @@ describe("signInHref: sign in and come back to the page", () => {
     expect(signInHref("/~KWT/ar/subscriptions")).toBe(`/login?returnTo=${encodeURIComponent("/~KWT/ar/subscriptions")}`);
   });
 
-  it("has nowhere to return from the home page or the sign-in pages themselves", () => {
-    for (const page of ["/", "/ar", "/login", "/ar/login", "/register", "/verify", "/forgot-password", "/reset-password"]) {
+  it("returns to the home page it was opened from, in its language and market", () => {
+    expect(signInHref("/")).toBe(`/login?returnTo=${encodeURIComponent("/")}`);
+    expect(signInHref("/ar")).toBe(`/login?returnTo=${encodeURIComponent("/ar")}`);
+    expect(signInHref("/~KWT/ar")).toBe(`/login?returnTo=${encodeURIComponent("/~KWT/ar")}`);
+  });
+
+  it("has nowhere to return from the sign-in pages themselves", () => {
+    for (const page of ["/login", "/ar/login", "/register", "/verify", "/forgot-password", "/reset-password"]) {
       expect(signInHref(page)).toBe("/login");
     }
     expect(signInHref(null)).toBe("/login");

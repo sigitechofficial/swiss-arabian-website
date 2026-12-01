@@ -1,6 +1,6 @@
 "use client";
 
-import { useToastFeed } from "@/components/ui/Toaster";
+import { toastRole, useToastFeed } from "@/components/ui/Toaster";
 import { Toast } from "../../ui";
 
 /** v9 `.toast` for every shared `toast()` call (the default Toaster hides while this is mounted). */
@@ -11,6 +11,8 @@ export function SapilToastHost() {
     <Toast
       open={feed.open}
       message={feed.message}
+      tone={feed.tone}
+      role={toastRole(feed)}
       action={
         action
           ? {

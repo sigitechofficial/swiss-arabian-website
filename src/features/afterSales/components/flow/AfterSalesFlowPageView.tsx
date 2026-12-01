@@ -1,5 +1,6 @@
 "use client";
 
+import { useFailureToast } from "@/components/ui/Toaster";
 import { Check, Minus, Plus } from "lucide-react";
 import { useEffect, useRef, type ReactNode } from "react";
 import { PageLoading } from "@/components/ui/PageLoading";
@@ -101,6 +102,8 @@ function FlowScreen({ target, initialKind }: { target: ReturnOrderTarget; initia
   const t = useShopCopy();
   const locale = useShopLocale();
   const flow = useAfterSalesFlow({ target, locale, initialKind });
+  // U115: a failed action is also a toast (the line on the page stays).
+  useFailureToast(flow.submitError, { inline: true });
   const headingRef = useRef<HTMLHeadingElement>(null);
   const firstRender = useRef(true);
 
@@ -498,7 +501,8 @@ function ReasonStep({ flow }: { flow: AfterSalesFlow }) {
 function ReplacementStep({ flow }: { flow: AfterSalesFlow }) {
   const t = useShopCopy();
   if (flow.replacementOptionsLoading) return <Busy label={t("afterSales.flow.loading")} />;
-  const currency = flow.currencyCode ?? "AED";
+  // The order's currency from the options or estimate; null until they name it (amounts then show without one).
+  const currency = flow.currencyCode;
   const price = (option: ExchangeOption) => unitDifferenceText(option, t, (amount) => formatMoney(Number(amount), currency));
   return (
     <div className="flex flex-col gap-6">

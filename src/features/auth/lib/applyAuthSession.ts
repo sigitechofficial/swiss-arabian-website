@@ -14,7 +14,6 @@ function stitchInsiderSession(customer: CustomerProfileView): void {
     firstName: customer.firstName,
     lastName: customer.lastName,
     zoneCode: saved.catalogContext?.zoneCode || saved.selectedMarketId || "",
-    locale: saved.catalogContext?.languageCode || "en",
   });
 }
 

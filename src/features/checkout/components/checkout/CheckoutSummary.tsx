@@ -53,7 +53,7 @@ type CheckoutSummaryProps = {
   leftOutCount: number;
   subtotal: number;
   promoSnapshot: PromotionSnapshotV1 | null;
-  currency: string;
+  currency: string | null;
   session: CheckoutSessionResponse | null | undefined;
   onCheckoutSession: (session: CheckoutSessionResponse) => void | Promise<void>;
   discount: number;

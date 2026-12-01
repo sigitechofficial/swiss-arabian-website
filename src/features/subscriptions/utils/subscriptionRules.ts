@@ -248,9 +248,13 @@ export function buildRegisterBody(input: {
   /** The key-terms disclosure shown (decision 7); null when the market publishes none. */
   disclosureVersion?: string | null;
   disclosureTextHash?: string | null;
+  /** D53: the plan version whose price the shopper is looking at. */
+  planVersionNumber?: number | null;
   allowedVariantIds: readonly string[];
   /** The market's queue limit (settings `queueLimit`). */
   queueLimit: number;
+  /** A subscription discount code the shopper applied (2026-12-01). */
+  discountCode?: string | null;
 }): RegisterSubscriptionBody {
   if (!isSubscriptionAudience(input.audience)) {
     throw new SubscriptionRuleError("subs.rule.chooseAudience");
@@ -282,6 +286,9 @@ export function buildRegisterBody(input: {
     body.disclosureVersion = input.disclosureVersion;
     if (input.disclosureTextHash) body.disclosureTextHash = input.disclosureTextHash;
   }
+  if (input.planVersionNumber != null) body.planVersionNumber = input.planVersionNumber;
+  const discountCode = input.discountCode?.trim();
+  if (discountCode) body.discountCode = discountCode;
   if (input.mode !== "SURPRISE") body.variantIds = ordered;
   return body;
 }
@@ -298,6 +305,9 @@ export function registrationFingerprint(body: RegisterSubscriptionBody): string 
     consentTextHash: body.consentTextHash,
     disclosureVersion: body.disclosureVersion ?? null,
     disclosureTextHash: body.disclosureTextHash ?? null,
+    planVersionNumber: body.planVersionNumber ?? null,
+    // Another code is another sign-up request: it gets its own idempotency key.
+    discountCode: body.discountCode ?? null,
   });
 }
 

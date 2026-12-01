@@ -141,7 +141,7 @@ describe("subscription payment recovery", () => {
 
   it("shows Retry Payment when the failed cycle is eligible", async () => {
     renderPage();
-    expect(await screen.findByRole("heading", { name: "Payment recovery" })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "Payment needed" })).toBeInTheDocument();
     expect(screen.getByText("This month’s payment didn’t go through. This month hasn’t moved forward.")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Retry Payment" })).toBeEnabled();
     expect(trackerMonth(2)).toBeInTheDocument();
@@ -150,13 +150,13 @@ describe("subscription payment recovery", () => {
   it("hides Retry Payment when the backend says it is not eligible", async () => {
     current = agreement({ paymentRecovery: recovery({ retryEligible: false }) });
     renderPage();
-    expect(await screen.findByRole("heading", { name: "Payment recovery" })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "Payment needed" })).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Retry Payment" })).not.toBeInTheDocument();
     cleanup();
     current = agreement({ paymentRecovery: recovery({ status: "NONE", retryEligible: false, cycleNumber: null }) });
     renderPage();
     await screen.findByRole("heading", { name: "Scent Club Monthly" });
-    expect(screen.queryByRole("heading", { name: "Payment recovery" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("heading", { name: "Payment needed" })).not.toBeInTheDocument();
   });
 
   it("words action-required and offers bank authentication only from canAuthenticatePayment", async () => {
@@ -173,7 +173,7 @@ describe("subscription payment recovery", () => {
     renderPage();
     expect(await screen.findByText("Your bank needs you to confirm this month’s payment.")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Retry Payment" })).toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: "Confirm with your bank" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Complete payment" })).not.toBeInTheDocument();
   });
 
   it("blocks retry while a payment is processing or still being verified", async () => {
@@ -297,7 +297,7 @@ describe("subscription payment recovery", () => {
       return updated;
     });
     renderPage();
-    expect(await screen.findByRole("heading", { name: "Payment recovery" })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "Payment needed" })).toBeInTheDocument();
     expect(trackerMonth(2)).toHaveTextContent("Payment failed");
     await confirmRetry();
     await waitFor(() => expect(trackerMonth(2)).toHaveTextContent("UAE-ORDER-2"));
@@ -305,7 +305,7 @@ describe("subscription payment recovery", () => {
     expect(trackerMonth(2)).not.toHaveTextContent("Payment failed");
     expect(trackerMonth(1)).toHaveTextContent("UAE-PAID");
     expect(trackerMonth(3)).toHaveTextContent("Skipped");
-    expect(screen.queryByRole("heading", { name: "Payment recovery" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("heading", { name: "Payment needed" })).not.toBeInTheDocument();
     expect(buildSubscriptionMonths({
       mode: "QUEUE",
       status: "ACTIVE",
@@ -377,8 +377,8 @@ describe("subscription payment recovery", () => {
       throw new Error(`unexpected ${path}`);
     });
     renderPage();
-    fireEvent.click(await screen.findByRole("button", { name: "Confirm with your bank" }));
-    await waitFor(() => expect(screen.queryByRole("heading", { name: "Payment recovery" })).not.toBeInTheDocument());
+    fireEvent.click(await screen.findByRole("button", { name: "Complete payment" }));
+    await waitFor(() => expect(screen.queryByRole("heading", { name: "Payment needed" })).not.toBeInTheDocument());
     expect(apiPost).toHaveBeenNthCalledWith(1, "/storefront/subscriptions/sub-1/payment/authentication", { zoneCode: "UAE" });
     // The live key is used as given: no test-key filter.
     expect(getStripe).toHaveBeenCalledWith("pk_live_market");
@@ -400,7 +400,7 @@ describe("subscription payment recovery", () => {
         : { cycleNumber: 2, providerCode: "stripe", publishableKey: "pk_test_market", clientSecret: "pi_2_secret_x" },
     );
     renderPage();
-    fireEvent.click(await screen.findByRole("button", { name: "Confirm with your bank" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Complete payment" }));
     expect(await screen.findByText("The bank didn’t confirm the payment. The status above is up to date.")).toBeInTheDocument();
     expect(screen.getByText("Authentication was cancelled.")).toBeInTheDocument();
     expect(apiPost).toHaveBeenCalledTimes(2);
@@ -413,7 +413,7 @@ describe("subscription payment recovery", () => {
     });
     apiPost.mockResolvedValue({ cycleNumber: 2, providerCode: "paymob", publishableKey: "pk", clientSecret: "secret" });
     renderPage();
-    fireEvent.click(await screen.findByRole("button", { name: "Confirm with your bank" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Complete payment" }));
     expect(
       await screen.findByText("This payment method isn’t available on this site yet. Nothing was charged. Please contact us to continue."),
     ).toBeInTheDocument();
@@ -427,11 +427,25 @@ describe("subscription payment recovery", () => {
       actions: { ...noActions(), canAuthenticatePayment: true },
     });
     apiPost.mockRejectedValue(
-      new ApiClientError(409, { code: "SUB_PAYMENT_AUTHENTICATION_NOT_NEEDED", message: "تم تأكيد هذه الدفعة بالفعل." }),
+      new ApiClientError(422, { code: "SUB_SUBSCRIPTION_NOT_RECOVERABLE", message: "لا يمكن إكمال هذه الدفعة الآن." }),
     );
     renderPage();
-    fireEvent.click(await screen.findByRole("button", { name: "Confirm with your bank" }));
-    expect(await screen.findByText("تم تأكيد هذه الدفعة بالفعل.")).toBeInTheDocument();
+    fireEvent.click(await screen.findByRole("button", { name: "Complete payment" }));
+    expect(await screen.findByText("لا يمكن إكمال هذه الدفعة الآن.")).toBeInTheDocument();
     expect(getStripe).not.toHaveBeenCalled();
+  });
+
+  it("a payment settled meanwhile refreshes the page and says so (no 'please refresh')", async () => {
+    current = agreement({
+      paymentRecovery: recovery({ status: "ACTION_REQUIRED", customerActionRequired: true }),
+      actions: { ...noActions(), canAuthenticatePayment: true },
+    });
+    apiPost.mockRejectedValue(
+      new ApiClientError(422, { code: "SUB_PAYMENT_AUTHENTICATION_NOT_NEEDED", message: "This payment doesn't need to be confirmed." }),
+    );
+    renderPage();
+    fireEvent.click(await screen.findByRole("button", { name: "Complete payment" }));
+    expect(await screen.findByText(/no longer needs your bank/)).toBeInTheDocument();
+    expect(screen.queryByText("This payment doesn't need to be confirmed.")).not.toBeInTheDocument();
   });
 });

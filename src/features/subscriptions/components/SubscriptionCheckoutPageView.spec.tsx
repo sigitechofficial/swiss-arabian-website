@@ -35,8 +35,19 @@ vi.mock("@/features/account/api/customerAccount.service", () => ({
   ]),
   createCustomerAddress: vi.fn(),
 }));
+// The market country's address regions, as the backend serves them (admin Settings → Address regions).
+const regionsOff = vi.hoisted(() => ({ on: false }));
+vi.mock("@/features/account/hooks/useRegionSet", async () => {
+  const { toRegionSet } = await import("@/features/account/utils/addressRegions");
+  const uae = toRegionSet({
+    countryCode: "AE",
+    kind: "EMIRATE",
+    regions: [{ name: "Abu Dhabi" }, { name: "Dubai" }, { name: "Sharjah" }],
+  });
+  return { useRegionSet: (country?: string | null) => (regionsOff.on || country !== "AE" ? null : uae) };
+});
 vi.mock("@/providers/MarketProvider", () => ({
-  useMarket: () => ({ catalogContext: { zoneCode: "KWT", countryCode: "AE", currencyCode: "KWD" } }),
+  useMarket: () => ({ catalogContext: { zoneCode: "KWT", countryCode: "AE", currencyCode: "KWD" }, regionOptions: [] }),
 }));
 vi.mock("next/navigation", () => ({
   usePathname: () => "/subscriptions/MONTHLY_65/checkout",
@@ -106,7 +117,9 @@ describe("subscription checkout", () => {
     api.listSubscriptionPlans.mockResolvedValue([plan]);
     api.getSubscriptionConsent.mockImplementation(async (_zone: string, kind = "REGISTRATION") =>
       kind === "CARD_MANDATE"
-        ? { available: true, version: "card-v1", text: "Card authorisation text.", textHash: "m".repeat(64), publishedAt: null }
+        ? (() => {
+            throw new Error("The card authorisation is part of the agreement; it is never fetched on its own");
+          })()
         : kind === "DISCLOSURE"
           ? { available: false, version: null, text: null, textHash: null, publishedAt: null }
           : { available: true, version: "v1", text: "Agreement text.", textHash: "r".repeat(64), publishedAt: null },
@@ -157,17 +170,27 @@ describe("subscription checkout", () => {
     expect(api.beginSubscriptionCheckout).not.toHaveBeenCalled();
     const submit = await screen.findByRole("button", { name: /Continue/ });
     expect(submit).toBeDisabled();
-    for (const box of screen.getAllByRole("checkbox")) fireEvent.click(box);
+    // One tick: the agreement holds the card authorisation, with the amount in its sentence.
+    const boxes = screen.getAllByRole("checkbox");
+    expect(boxes).toHaveLength(1);
+    expect(boxes[0]).toHaveAccessibleName(/^I agree to the subscription agreement ?, including monthly charges of KWD 65.000 to this card until I cancel/);
+    fireEvent.click(boxes[0]);
     await waitFor(() => expect(submit).toBeEnabled());
     fireEvent.click(submit);
+    // The payment step records the agreement as shown (version and hash) with the card.
     await waitFor(() =>
       expect(api.beginSubscriptionCheckout).toHaveBeenCalledWith(
         "sub-1",
-        expect.objectContaining({ zoneCode: "KWT", consentTextVersion: "card-v1", recurringUseAccepted: true }),
+        expect.objectContaining({ zoneCode: "KWT", consentTextVersion: "v1", consentTextHash: "r".repeat(64), recurringUseAccepted: true }),
       ),
     );
     // The live key is used as the backend gives it.
     await waitFor(() => expect(getStripe).toHaveBeenCalledWith("pk_live_kwt"));
+    // U123: with the payment step open, the recorded tick shows as ticked and can't be undone.
+    expect(screen.getByRole("checkbox")).toBeChecked();
+    expect(screen.getByRole("checkbox")).toHaveAttribute("aria-disabled", "true");
+    fireEvent.click(screen.getByRole("checkbox"));
+    expect(screen.getByRole("checkbox")).toBeChecked();
     expect(api.registerSubscription).not.toHaveBeenCalled();
   });
 
@@ -195,14 +218,101 @@ describe("subscription checkout", () => {
     api.readSubscriptionCheckout.mockResolvedValue({ ...view, subscriptionId: "sub-9" });
     api.beginSubscriptionCheckout.mockResolvedValue({ ...view, subscriptionId: "sub-9", clientSecret: "pi_9_secret" });
     renderPage();
-    fireEvent.change(await screen.findByLabelText("Delivery address"), { target: { value: "addr-1" } });
+    fireEvent.click(await screen.findByRole("combobox", { name: "Saved address" }));
+    fireEvent.click(screen.getByRole("option", { name: "1 Rose Street, Dubai" }));
     for (const box of screen.getAllByRole("checkbox")) fireEvent.click(box);
     const submit = screen.getByRole("button", { name: /Continue/ });
     await waitFor(() => expect(submit).toBeEnabled());
     fireEvent.click(submit);
-    await waitFor(() => expect(router.replace).toHaveBeenCalledWith("/subscriptions/MONTHLY_65/checkout?agreement=sub-9"));
+    await waitFor(() => expect(router.replace).toHaveBeenCalledWith("/subscriptions/MONTHLY_65/checkout?agreement=sub-9", { scroll: false }));
     await waitFor(() => expect(api.beginSubscriptionCheckout).toHaveBeenCalledWith("sub-9", expect.anything()));
     expect(sessionStorage.getItem("sa-sub-agreement:MONTHLY_65")).toBe("sub-9");
     expect(screen.queryByText("You already started this.")).not.toBeInTheDocument();
+  });
+
+  it("can be completed in a country that has no address regions (the region is optional text)", async () => {
+    regionsOff.on = true;
+    try {
+      sessionStorage.setItem("sa-sub-draft:MONTHLY_65", JSON.stringify({ mode: "SURPRISE", selected: [], audience: "MEN" }));
+      api.registerSubscription.mockResolvedValue({ ...pending, id: "sub-free-text" });
+      api.getMySubscription.mockResolvedValue({ ...pending, id: "sub-free-text" });
+      api.readSubscriptionCheckout.mockResolvedValue({ ...view, subscriptionId: "sub-free-text" });
+      api.beginSubscriptionCheckout.mockResolvedValue({ ...view, subscriptionId: "sub-free-text", clientSecret: "pi_x" });
+      renderPage();
+      fireEvent.click(await screen.findByRole("combobox", { name: "Saved address" }));
+      fireEvent.click(screen.getByRole("option", { name: "1 Rose Street, Dubai" }));
+      for (const box of screen.getAllByRole("checkbox")) fireEvent.click(box);
+      const submit = screen.getByRole("button", { name: /Continue/ });
+      await waitFor(() => expect(submit).toBeEnabled());
+      fireEvent.click(submit);
+      await waitFor(() => expect(api.beginSubscriptionCheckout).toHaveBeenCalledWith("sub-free-text", expect.anything()));
+    } finally {
+      regionsOff.on = false;
+    }
+  });
+
+  it("sends the plan version it showed, and shows the new price when the plan's price changed meanwhile (D53)", async () => {
+    sessionStorage.setItem("sa-sub-draft:MONTHLY_65", JSON.stringify({ mode: "SURPRISE", selected: [], audience: "MEN" }));
+    api.registerSubscription.mockRejectedValue(
+      new ApiClientError(409, { code: "SUB_PLAN_PRICE_CHANGED", message: "The price of this plan has just changed. Please check the new price and try again." }),
+    );
+    renderPage();
+    fireEvent.click(await screen.findByRole("combobox", { name: "Saved address" }));
+    fireEvent.click(screen.getByRole("option", { name: "1 Rose Street, Dubai" }));
+    for (const box of screen.getAllByRole("checkbox")) fireEvent.click(box);
+    const submit = screen.getByRole("button", { name: /Continue/ });
+    await waitFor(() => expect(submit).toBeEnabled());
+    api.listSubscriptionPlans.mockResolvedValue([{ ...plan, amount: "70.000", monthlyTotal: "70.000", versionNumber: 2 }]);
+    fireEvent.click(submit);
+    await waitFor(() => expect(api.registerSubscription).toHaveBeenCalled());
+    expect(api.registerSubscription.mock.calls[0]![0]).toMatchObject({ planVersionNumber: 1 });
+    expect((await screen.findAllByText("The price of this plan has just changed. Please check the new price and try again.")).length).toBeGreaterThan(0);
+    // The plans are read again, so the page now shows the new price.
+    await waitFor(() => expect(api.listSubscriptionPlans).toHaveBeenCalledTimes(2));
+    expect(api.beginSubscriptionCheckout).not.toHaveBeenCalled();
+  });
+
+  it("starts a new sign-up when this tab's earlier one for the same choices has closed (F62)", async () => {
+    sessionStorage.setItem("sa-sub-draft:MONTHLY_65", JSON.stringify({ mode: "SURPRISE", selected: [], audience: "MEN" }));
+    // The first call replays the tab's earlier sign-up, which expired; the second (a new key) makes one.
+    api.registerSubscription
+      .mockResolvedValueOnce({ ...pending, id: "sub-old", status: "CANCELLED" })
+      .mockResolvedValueOnce({ ...pending, id: "sub-new" });
+    api.getMySubscription.mockResolvedValue({ ...pending, id: "sub-new" });
+    api.readSubscriptionCheckout.mockResolvedValue({ ...view, subscriptionId: "sub-new" });
+    api.beginSubscriptionCheckout.mockResolvedValue({ ...view, subscriptionId: "sub-new", clientSecret: "pi_new_secret" });
+    renderPage();
+    fireEvent.click(await screen.findByRole("combobox", { name: "Saved address" }));
+    fireEvent.click(screen.getByRole("option", { name: "1 Rose Street, Dubai" }));
+    for (const box of screen.getAllByRole("checkbox")) fireEvent.click(box);
+    const submit = screen.getByRole("button", { name: /Continue/ });
+    await waitFor(() => expect(submit).toBeEnabled());
+    fireEvent.click(submit);
+    await waitFor(() => expect(api.beginSubscriptionCheckout).toHaveBeenCalledWith("sub-new", expect.anything()));
+    expect(api.registerSubscription).toHaveBeenCalledTimes(2);
+    const [first, second] = api.registerSubscription.mock.calls.map((call) => call[1]);
+    expect(second).not.toBe(first);
+    expect(api.beginSubscriptionCheckout).not.toHaveBeenCalledWith("sub-old", expect.anything());
+    expect(sessionStorage.getItem("sa-sub-agreement:MONTHLY_65")).toBe("sub-new");
+  });
+
+  it("opened from a closed sign-up's link, a new sign-up takes over the address (F62)", async () => {
+    window.history.replaceState(null, "", "/subscriptions/MONTHLY_65/checkout?agreement=sub-old");
+    sessionStorage.setItem("sa-sub-draft:MONTHLY_65", JSON.stringify({ mode: "SURPRISE", selected: [], audience: "MEN" }));
+    api.getMySubscription.mockImplementation(async (id: string) =>
+      id === "sub-old" ? { ...pending, id: "sub-old", status: "CANCELLED" } : { ...pending, id: "sub-new" },
+    );
+    api.registerSubscription.mockResolvedValue({ ...pending, id: "sub-new" });
+    api.readSubscriptionCheckout.mockResolvedValue({ ...view, subscriptionId: "sub-new" });
+    api.beginSubscriptionCheckout.mockResolvedValue({ ...view, subscriptionId: "sub-new", clientSecret: "pi_new_secret" });
+    renderPage();
+    fireEvent.click(await screen.findByRole("combobox", { name: "Saved address" }));
+    fireEvent.click(screen.getByRole("option", { name: "1 Rose Street, Dubai" }));
+    for (const box of screen.getAllByRole("checkbox")) fireEvent.click(box);
+    const submit = screen.getByRole("button", { name: /Continue/ });
+    await waitFor(() => expect(submit).toBeEnabled());
+    fireEvent.click(submit);
+    await waitFor(() => expect(router.replace).toHaveBeenCalledWith("/subscriptions/MONTHLY_65/checkout?agreement=sub-new", { scroll: false }));
+    expect(api.beginSubscriptionCheckout).not.toHaveBeenCalledWith("sub-old", expect.anything());
   });
 });

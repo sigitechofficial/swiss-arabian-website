@@ -36,7 +36,7 @@ function setup(send = vi.fn(async () => answer)) {
 
 const open = async (user: ReturnType<typeof userEvent.setup>) => {
   await user.click(screen.getByRole("button", { name: /chat with our shopping assistant/i }));
-  return screen.findByRole("dialog", { name: "Fragrance Concierge" });
+  return screen.findByRole("dialog", { name: "Swiss Arabian AI Advisor" });
 };
 
 describe("AssistantWidget: how it looks", () => {
@@ -44,7 +44,7 @@ describe("AssistantWidget: how it looks", () => {
     const { user } = setup();
     const panel = await open(user);
     expect(within(panel).getByText("Online")).toBeInTheDocument();
-    expect(within(panel).getByText(/AI assistant\. It can make mistakes/)).toBeInTheDocument();
+    expect(within(panel).getByText(/AI advisor\. It can make mistakes/)).toBeInTheDocument();
     // A face for the assistant (never a person's photo), with the online dot, in the header.
     expect(panel.querySelector("header [data-assistant-avatar]")).not.toBeNull();
     expect(panel.querySelector("header [data-assistant-online]")).not.toBeNull();
@@ -59,11 +59,38 @@ describe("AssistantWidget: how it looks", () => {
     expect(send).toHaveBeenCalledWith(expect.objectContaining({ message: "Track my order" }));
   });
 
-  it("keeps customer care one tap away", async () => {
-    const { send, user } = setup();
+  it("shows the shop's categories as photo tiles; a tap asks for that category", async () => {
+    const send = vi.fn(async () => answer);
+    const history: AssistantHistory = { signedIn: false, conversationId: null, messages: [] };
+    render(
+      <AssistantWidget
+        zoneCode="UAE"
+        locale="en"
+        send={send as never}
+        loadHistory={async () => history}
+        clearHistory={async () => undefined}
+        addToBag={vi.fn(async () => true)}
+        handoff={vi.fn(async () => ({ ticketNumber: "TKT-1" }))}
+        browse={[
+          { label: "Perfume Oils", image: "https://cdn/oils.jpg", href: "/collections/perfume-oil" },
+          { label: "Men", image: "https://cdn/men.jpg", href: "/collections/men" },
+        ]}
+      />,
+    );
+    const user = userEvent.setup();
     const panel = await open(user);
-    await user.click(await within(panel).findByRole("button", { name: "Customer care" }));
-    expect(send).toHaveBeenCalledWith(expect.objectContaining({ message: "Talk to customer care" }));
+    const tiles = await within(panel).findByText("Shop by category");
+    expect(tiles.closest("[data-assistant-browse]")).not.toBeNull();
+    await user.click(within(panel).getByRole("button", { name: "Perfume Oils" }));
+    expect(send).toHaveBeenCalledWith(expect.objectContaining({ message: "Show me Perfume Oils" }));
+  });
+
+  it("has no separate customer-care button: the assistant hands over itself when a person is needed", async () => {
+    const { user } = setup();
+    const panel = await open(user);
+    await within(panel).findByText("Track my order");
+    expect(within(panel).queryByRole("button", { name: "Customer care" })).toBeNull();
+    expect(panel.querySelector("[data-assistant-disclaimer]")).not.toBeNull();
   });
 
   it("gives each assistant message a face, but not the shopper's own", async () => {

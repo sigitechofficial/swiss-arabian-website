@@ -2,6 +2,11 @@ import { render, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("next/navigation", () => ({ usePathname: () => "/cart" }));
+// The selected market's country: Tamara's widget is shown for it (no currency list).
+let marketCountry: string | null = "AE";
+vi.mock("@/providers/MarketProvider", () => ({
+  useOptionalMarket: () => ({ catalogContext: { countryCode: marketCountry } }),
+}));
 
 import { CartTamaraPromo } from "./CartTamaraPromo";
 import { TAMARA_WIDGET_SRC } from "@/features/checkout/components/TamaraWidget";
@@ -27,6 +32,7 @@ function renderPromo(amount: number, currency: string, settings: SiteIntegration
 
 describe("CartTamaraPromo", () => {
   beforeEach(() => {
+    marketCountry = "AE";
     document.head.querySelectorAll("script[data-tamara-widget]").forEach((node) => node.remove());
     delete window.tamaraWidgetConfig;
   });
@@ -41,9 +47,16 @@ describe("CartTamaraPromo", () => {
     expect(container.querySelector("[data-tamara-host]")).not.toBeNull();
   });
 
-  it("uses Saudi Arabia for a riyal total", async () => {
+  it("uses the market's own country (a Saudi market: SA)", async () => {
+    marketCountry = "SA";
     renderPromo(100, "SAR");
     await waitFor(() => expect(window.tamaraWidgetConfig?.country).toBe("SA"));
+  });
+
+  it("follows the backend for any market it offers Tamara in (Kuwait: KW), not a currency list", async () => {
+    marketCountry = "KW";
+    renderPromo(25.5, "KWD");
+    await waitFor(() => expect(window.tamaraWidgetConfig?.country).toBe("KW"));
   });
 
   it("shows plain pay-in-4 wording when no public key is set", () => {
@@ -57,9 +70,11 @@ describe("CartTamaraPromo", () => {
     expect(container.textContent).toBe("");
   });
 
-  it("is hidden for a currency Tamara does not cover", () => {
-    const { container } = renderPromo(252, "KWD");
-    expect(container.textContent).toBe("");
+  it("without a known market country, shows the plain wording and loads no widget", () => {
+    marketCountry = null;
+    const { container } = renderPromo(252, "AED");
+    expect(container.textContent).toContain("4 interest-free payments of AED 63.00");
+    expect(document.head.querySelector("script[data-tamara-widget]")).toBeNull();
   });
 
   it("is hidden for an empty total", () => {

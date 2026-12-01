@@ -11,7 +11,7 @@ type CheckoutShippingMethodProps = {
   selectedId: string | null;
   status: CheckoutStatus;
   submitting: boolean;
-  currency: string;
+  currency: string | null;
   onSelect: (id: string) => void;
 };
 

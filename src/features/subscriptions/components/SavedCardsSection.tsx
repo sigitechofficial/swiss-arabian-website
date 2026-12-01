@@ -1,5 +1,7 @@
 "use client";
 
+import { toastFailure } from "@/components/ui/Toaster";
+import { getUserFacingErrorMessage } from "@/lib/api/userFacingErrors";
 import { useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 
@@ -48,6 +50,13 @@ function SavedCards({ zoneCode }: { zoneCode: string }) {
       await queryClient.invalidateQueries({ queryKey: subscriptionKeys.instruments(zoneCode) });
     } catch (error) {
       const subscriptionIds = instrumentInUse(error);
+      // U115: a toast too; the line under the card (with links to the subscriptions) stays.
+      toastFailure(
+        subscriptionIds
+          ? t("payments.savedCards.inUse")
+          : getUserFacingErrorMessage(error, t("payments.savedCards.removeFailed"), t),
+        { inline: true },
+      );
       setFailure(
         subscriptionIds
           ? { kind: "in_use", instrumentId: card.id, subscriptionIds }
