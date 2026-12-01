@@ -16,9 +16,10 @@ export type StockAlertProduct = Pick<ProductSummary, "id" | "title" | "slug"> & 
  * brand (each draws its own button and dialog). Saves the email against the
  * product's SKU in the shopper's market (POST /storefront/catalog/stock-alerts).
  */
-export function useStockAlert(product: StockAlertProduct) {
+export function useStockAlert(product: StockAlertProduct, initialEmail = "") {
   const t = useShopCopy();
-  const [email, setEmail] = useState("");
+  // A signed-in shopper's own email can be filled in; they can change it.
+  const [email, setEmail] = useState(initialEmail);
   const [busy, setBusy] = useState(false);
   const [done, setDone] = useState(false);
   const [error, setError] = useState("");

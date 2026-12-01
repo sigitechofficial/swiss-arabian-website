@@ -46,7 +46,7 @@ export function useAddCatalogProduct() {
       return false;
     }
 
-    await addToCart({
+    const { confirmed } = await addToCart({
       sku: product.sku,
       variantId: product.variantId || product.id,
       slug: product.slug,
@@ -56,6 +56,7 @@ export function useAddCatalogProduct() {
       currency: product.currency,
       quantity: 1,
     });
-    return true;
+    // The cart's own answer, not the early line: an item it refuses (out of stock) is not added.
+    return confirmed;
   };
 }
