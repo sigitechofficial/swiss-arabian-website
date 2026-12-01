@@ -1,9 +1,5 @@
 import { apiDelete, apiGet, apiPatch, apiPost } from "@/lib/api/apiClient";
-import {
-  DEFAULT_ZONE_CODE,
-  storefrontContextQuery,
-  toAuthSalesChannelCode,
-} from "@/lib/storefront/context";
+import { storefrontContextQuery } from "@/lib/storefront/context";
 import type {
   CreateReviewDto,
   DeleteReviewResult,
@@ -20,11 +16,15 @@ import type {
 export const REVIEWS_PAGE_SIZE = 20;
 export const MY_REVIEWS_PAGE_SIZE = 20;
 
+/**
+ * The selected market's context (its zone and its own sales channel, from `/storefront/markets`).
+ * Reviews belong to a market: without one there is nothing to ask for, so this refuses instead of
+ * reading another market's reviews (the hooks wait for the market before calling).
+ */
 function reviewsContextQuery(zoneCode?: string | null): string {
-  return storefrontContextQuery({
-    zoneCode: zoneCode?.trim() || DEFAULT_ZONE_CODE,
-    salesChannelCode: toAuthSalesChannelCode(zoneCode),
-  });
+  const zone = zoneCode?.trim();
+  if (!zone) throw new Error("Reviews need the shopper's market (zone code).");
+  return storefrontContextQuery({ zoneCode: zone });
 }
 
 function productReviewsPath(productIdOrSlug: string, suffix = ""): string {

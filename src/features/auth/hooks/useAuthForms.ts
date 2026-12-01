@@ -6,7 +6,6 @@ import { useLocaleRouter } from "@/lib/i18n/useLocaleRouter";
 import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { getCountryCallingCode, type CountryCode } from "libphonenumber-js";
 import { toast } from "@/components/ui/Toaster";
 import { toastApiError } from "@/lib/api/toastApiError";
 import { refreshCustomerScopedCaches } from "@/lib/auth/sessionCache";
@@ -14,7 +13,6 @@ import { useSiteIntegrations } from "@/lib/site/SiteIntegrationsProvider";
 import type { MessageKey } from "@/lib/i18n/messages";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import { resolveStorefrontContext, toAuthZoneCode } from "@/lib/storefront/context";
-import { useMarket } from "@/providers/MarketProvider";
 import { useUiStore } from "@/stores/useUiStore";
 import {
   confirmEmailLoginCode,
@@ -152,16 +150,6 @@ export type LoginStep =
   | { kind: "code-request" }
   | { kind: "code-confirm"; method: AuthMethod; identifier: string };
 
-/** The selected market's dial code (+974 in Qatar), for the phone hint. */
-export function useMarketDialCode(): string {
-  const marketCountry = useMarket().catalogContext?.countryCode?.toUpperCase() || "AE";
-  try {
-    return getCountryCallingCode(marketCountry as CountryCode);
-  } catch {
-    return "971";
-  }
-}
-
 /**
  * Sign in: password, or a one-time code by email (request → enter code →
  * signed in) when verification is on. Unverified accounts go to /verify.
@@ -173,7 +161,6 @@ export function useLoginFlow(feedback?: AuthFeedback) {
   const signInOn = Boolean(siteSignIn.google || siteSignIn.apple);
   const router = useLocaleRouter();
   const say = useFeedback(feedback);
-  const marketDialCode = useMarketDialCode();
   const searchParams = useSearchParams();
   const returnTo = safeReturnPath(searchParams.get("returnTo"));
   const [step, setStep] = useState<LoginStep>({ kind: "password" });
@@ -305,7 +292,6 @@ export function useLoginFlow(feedback?: AuthFeedback) {
     /** The selected Email / Phone tab. */
     method,
     setMethod,
-    marketDialCode,
     oauthEnabled: signInOn,
     // The backend's setting (site integrations), not a build flag.
     codeSignInEnabled: site.accountVerification,

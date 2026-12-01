@@ -1,12 +1,3 @@
-const ZONE_TO_ISO: Record<string, string> = {
-  UAE: "AE",
-  KSA: "SA",
-  KWT: "KW",
-  QAT: "QA",
-  BHR: "BH",
-  OMN: "OM",
-};
-
 function isoToFlagEmoji(iso: string): string | undefined {
   const code = iso.trim().toUpperCase();
   if (!/^[A-Z]{2}$/.test(code)) return undefined;
@@ -16,19 +7,19 @@ function isoToFlagEmoji(iso: string): string | undefined {
   );
 }
 
+/** Flags bundled with the site (`public/flags/*.svg`); any other country's comes from flagcdn. Artwork, not market settings. */
 const LOCAL_FLAG_ISOS = new Set(["ae", "sa", "kw", "qa", "bh", "om"]);
 
+/**
+ * The market's country (ISO 3166 alpha-2) as the backend sends it. A market code (UAE, KWT) is not
+ * a country and is never read as one: a market without a valid country shows no flag.
+ */
 export function isoForMarket(input: {
   zoneCode?: string | null;
   countryCode?: string | null;
 }): string | undefined {
   const fromCountry = input.countryCode?.trim().toUpperCase();
-  if (fromCountry && /^[A-Z]{2}$/.test(fromCountry)) return fromCountry;
-
-  const zone = input.zoneCode?.trim().toUpperCase() ?? "";
-  if (ZONE_TO_ISO[zone]) return ZONE_TO_ISO[zone];
-  if (/^[A-Z]{2}$/.test(zone)) return zone;
-  return undefined;
+  return fromCountry && /^[A-Z]{2}$/.test(fromCountry) ? fromCountry : undefined;
 }
 
 export function flagImageSrc(iso: string): string {

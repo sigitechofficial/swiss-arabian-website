@@ -21,7 +21,7 @@ describe("paymentGroups", () => {
   const cod = method({ zonePaymentMethodId: "z-cod", providerCode: "cod", methodCode: "cod", displayName: "Cash on delivery" });
 
   it("splits Stripe into wallet and card rows, each tagged with its kind and method", () => {
-    const groups = paymentGroups([stripe, cod], "AE", { state: "idle" }, "en");
+    const groups = paymentGroups([stripe, cod], { state: "idle" }, "en");
     const stripeRows = groups.find((g) => g.id === "stripe")!.rows;
     expect(stripeRows.map((r) => r.kind)).toEqual(["apple_pay", "google_pay", "card"]);
     expect(stripeRows.every((r) => r.method === stripe)).toBe(true);
@@ -29,9 +29,22 @@ describe("paymentGroups", () => {
     expect(other).toEqual([expect.objectContaining({ kind: "method", key: "z-cod", method: cod })]);
   });
 
+  it("orders the card providers as the market lists its methods (admin order), not by country", () => {
+    const paymob = method({ zonePaymentMethodId: "z-paymob", providerCode: "paymob", methodCode: "card", displayName: "Card" });
+    const ids = (methods: PaymentMethodOption[]) =>
+      paymentGroups(methods, { state: "idle" }, "en").map((group) => group.id);
+    expect(ids([paymob, stripe])).toEqual(["paymob", "stripe"]);
+    expect(ids([stripe, paymob, cod])).toEqual(["stripe", "paymob", "other"]);
+  });
+
+  it("lists nothing the market does not offer (no 'coming soon' rows)", () => {
+    const rows = paymentGroups([cod], { state: "idle" }, "en").flatMap((group) => group.rows);
+    expect(rows.map((row) => row.key)).toEqual(["z-cod"]);
+  });
+
   it("disables Tabby when pre-scoring rejects the shopper", () => {
     const tabby = method({ zonePaymentMethodId: "z-tabby", providerCode: "tabby", methodCode: "tabby_installments", displayName: "Tabby" });
-    const rows = paymentGroups([tabby], "AE", { state: "rejected", message: { en: "No", ar: "لا" } }, "ar").flatMap((g) => g.rows);
+    const rows = paymentGroups([tabby], { state: "rejected", message: { en: "No", ar: "لا" } }, "ar").flatMap((g) => g.rows);
     const row = rows.find((r) => r.key === "z-tabby")!;
     expect(row.disabled).toBe(true);
     expect(row.tabbyState).toBe("rejected");
@@ -41,7 +54,7 @@ describe("paymentGroups", () => {
   it("names Tabby with Tabby's approved wording, no plan caption (Tabby QA)", () => {
     const tabby = method({ zonePaymentMethodId: "z-tabby", providerCode: "tabby", methodCode: "tabby_installments", displayName: "Tabby" });
     const row = (lang: "en" | "ar") =>
-      paymentGroups([tabby], "AE", { state: "idle" }, lang).flatMap((g) => g.rows).find((r) => r.key === "z-tabby")!;
+      paymentGroups([tabby], { state: "idle" }, lang).flatMap((g) => g.rows).find((r) => r.key === "z-tabby")!;
     expect(row("en").title).toBe("Pay later with Tabby");
     expect(row("ar").title).toBe("ادفع لاحقًا مع تابي");
     expect(row("en").sub).toBeUndefined();

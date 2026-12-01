@@ -1,7 +1,7 @@
 "use client";
 
 import type { ChangeEvent } from "react";
-import type { CountryRegionSet } from "@/features/account/data/regionsByCountry";
+import { regionChoices, type CountryRegionSet } from "@/features/account/utils/addressRegions";
 import { regionLabel, regionSetLabels } from "@/features/account/utils/addressDisplay";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import { PlacesAddressInput } from "@/lib/google/PlacesAddressInput";
@@ -86,19 +86,31 @@ export function CheckoutBilling({
               <span>{t("address.city")}</span>
               <input type="text" name="billCity" required autoComplete="billing address-level2" {...bind("city")} />
             </label>
-            <Select
-              label={region?.label ?? t("address.kind.region")}
-              placeholder={region?.placeholder ?? t("address.kind.regionSelect")}
-              name="billEmirate"
-              required
-              autoComplete="billing address-level1"
-              value={bind("emirate").value}
-              options={(regionSet?.regions ?? []).map((name) => ({ value: name, label: regionLabel(countryCode, name, t) }))}
-              onChange={onRegion}
-              className={fldSelectRoot}
-              labelClassName={fldSelectLabel}
-              triggerClassName={fldSelectTrigger}
-            />
+            {regionSet ? (
+              <Select
+                label={region?.label ?? t("address.kind.region")}
+                placeholder={region?.placeholder ?? t("address.kind.regionSelect")}
+                name="billEmirate"
+                required
+                autoComplete="billing address-level1"
+                value={bind("emirate").value}
+                options={regionChoices(regionSet, bind("emirate").value).map((name) => ({
+                  value: name,
+                  label: regionLabel(countryCode, name, t),
+                }))}
+                onChange={onRegion}
+                className={fldSelectRoot}
+                labelClassName={fldSelectLabel}
+                triggerClassName={fldSelectTrigger}
+              />
+            ) : (
+              <label className={fld}>
+                <span>
+                  {t("address.kind.region")} <span className={fldHint}>{t("checkout.form.optional")}</span>
+                </span>
+                <input type="text" name="billEmirate" autoComplete="billing address-level1" {...bind("emirate")} />
+              </label>
+            )}
           </div>
         ) : null}
       </div>

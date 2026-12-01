@@ -9,7 +9,6 @@ import {
   quotedCartTotal,
 } from "@/features/cart/utils/insiderCartItem";
 import { useSiteIntegrations } from "@/lib/site/SiteIntegrationsProvider";
-import { DEFAULT_LANGUAGE_CODE } from "@/lib/storefront/context";
 import { useConsentFor } from "@/lib/consent/useConsent";
 import {
   activateInsiderAfterConsent,
@@ -86,7 +85,6 @@ export function InsiderScripts() {
             phone: authUser.phoneE164,
             firstName: authUser.firstName,
             lastName: authUser.lastName,
-            locale: DEFAULT_LANGUAGE_CODE,
           }
         : null,
       cart: snapshot,

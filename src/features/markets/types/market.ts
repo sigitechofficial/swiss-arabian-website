@@ -51,6 +51,11 @@ export type StorefrontMarket = {
   currencies: StorefrontMarketCurrency[];
   languages: StorefrontMarketLanguage[];
   catalogContext: StorefrontMarketCatalogContext;
+  /**
+   * The market's IANA time zone as saved in the admin (Market → Basics); dates are shown in it.
+   * Null when none is saved; older backends omit it. Never guessed from the country.
+   */
+  timeZone?: string | null;
   /** Price-edit tiers, e.g. [50, 99, 199]. Older backends omit it. */
   priceEditTiers?: number[] | null;
   /** Delivery promises (free-delivery threshold, standard / express, COD). Older backends omit it. */
@@ -73,6 +78,11 @@ export type StorefrontMarketDeliveryPromise = StorefrontMarketDeliveryMethod;
 
 export type StorefrontMarketDelivery = {
   currencyCode: string | null;
+  /**
+   * Countries the market delivers to (its delivery methods' lists, admin Market → Shipping); null
+   * when a method is not limited to a list. Older backends omit it.
+   */
+  countryCodes?: string[] | null;
   freeDeliveryThreshold: string | null;
   standard: StorefrontMarketDeliveryMethod | null;
   express: StorefrontMarketDeliveryMethod | null;

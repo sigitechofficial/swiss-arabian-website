@@ -85,7 +85,6 @@ export function CheckoutPayment({
   const { covered, groups, activeKey, activeRow, selectedOpensHere, formReady, hideSubmit, pick, payNow } =
     usePaymentOptions({
       methods,
-      countryCode,
       selectedId,
       submitting,
       amountPayable,

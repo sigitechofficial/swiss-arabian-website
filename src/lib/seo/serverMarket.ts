@@ -109,5 +109,7 @@ export async function resolveCatalogMarketFor(
       : "",
     /** The market's own languages (language picker, hreflang). */
     languages: chosen?.languages ?? [],
+    /** The market's saved time zone (admin Market → Basics); null when none. */
+    timeZone: chosen?.timeZone ?? null,
   };
 }

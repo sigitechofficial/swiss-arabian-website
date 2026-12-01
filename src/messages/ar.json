@@ -2404,10 +2404,6 @@
   "checkout.method.telrNote": "Telr · صفحة دفع آمنة",
   "checkout.method.tamaraNote": "قسّمها على 4 دفعات بدون فوائد",
   "checkout.method.redirectNote": "يكتمل الدفع على الصفحة الآمنة لمزوّد الخدمة",
-  "checkout.method.knetNote": "بطاقات الخصم الكويتية",
-  "checkout.method.omannetNote": "بطاقات الخصم العُمانية",
-  "checkout.method.napsNote": "بطاقات الخصم القطرية",
-  "checkout.method.codNote": "ادفع عند استلام طلبك",
   "checkout.method.cardVia": "بطاقة · {provider}",
   "checkout.delivery.etaRange": "يصل خلال {min}–{max} أيام عمل",
   "checkout.delivery.etaDays": {
@@ -2422,7 +2418,6 @@
   "checkout.pay.card": "بطاقة ائتمان أو خصم",
   "checkout.pay.other": "طرق أخرى",
   "checkout.pay.checkingEligibility": "جارٍ التحقق من الأهلية…",
-  "checkout.pay.more": "طرق دفع إضافية",
   "checkout.pay.comingSoon": "قريبًا",
   "checkout.pay.withStripe": "الدفع عبر Stripe",
   "checkout.pay.stripeBrands": "نقبل Visa وMastercard وAmerican Express",

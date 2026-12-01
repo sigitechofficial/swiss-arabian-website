@@ -35,8 +35,19 @@ vi.mock("@/features/account/api/customerAccount.service", () => ({
   ]),
   createCustomerAddress: vi.fn(),
 }));
+// The market country's address regions, as the backend serves them (admin Settings → Address regions).
+const regionsOff = vi.hoisted(() => ({ on: false }));
+vi.mock("@/features/account/hooks/useRegionSet", async () => {
+  const { toRegionSet } = await import("@/features/account/utils/addressRegions");
+  const uae = toRegionSet({
+    countryCode: "AE",
+    kind: "EMIRATE",
+    regions: [{ name: "Abu Dhabi" }, { name: "Dubai" }, { name: "Sharjah" }],
+  });
+  return { useRegionSet: (country?: string | null) => (regionsOff.on || country !== "AE" ? null : uae) };
+});
 vi.mock("@/providers/MarketProvider", () => ({
-  useMarket: () => ({ catalogContext: { zoneCode: "KWT", countryCode: "AE", currencyCode: "KWD" } }),
+  useMarket: () => ({ catalogContext: { zoneCode: "KWT", countryCode: "AE", currencyCode: "KWD" }, regionOptions: [] }),
 }));
 vi.mock("next/navigation", () => ({
   usePathname: () => "/subscriptions/MONTHLY_65/checkout",
@@ -217,6 +228,27 @@ describe("subscription checkout", () => {
     await waitFor(() => expect(api.beginSubscriptionCheckout).toHaveBeenCalledWith("sub-9", expect.anything()));
     expect(sessionStorage.getItem("sa-sub-agreement:MONTHLY_65")).toBe("sub-9");
     expect(screen.queryByText("You already started this.")).not.toBeInTheDocument();
+  });
+
+  it("can be completed in a country that has no address regions (the region is optional text)", async () => {
+    regionsOff.on = true;
+    try {
+      sessionStorage.setItem("sa-sub-draft:MONTHLY_65", JSON.stringify({ mode: "SURPRISE", selected: [], audience: "MEN" }));
+      api.registerSubscription.mockResolvedValue({ ...pending, id: "sub-free-text" });
+      api.getMySubscription.mockResolvedValue({ ...pending, id: "sub-free-text" });
+      api.readSubscriptionCheckout.mockResolvedValue({ ...view, subscriptionId: "sub-free-text" });
+      api.beginSubscriptionCheckout.mockResolvedValue({ ...view, subscriptionId: "sub-free-text", clientSecret: "pi_x" });
+      renderPage();
+      fireEvent.click(await screen.findByRole("combobox", { name: "Saved address" }));
+      fireEvent.click(screen.getByRole("option", { name: "1 Rose Street, Dubai" }));
+      for (const box of screen.getAllByRole("checkbox")) fireEvent.click(box);
+      const submit = screen.getByRole("button", { name: /Continue/ });
+      await waitFor(() => expect(submit).toBeEnabled());
+      fireEvent.click(submit);
+      await waitFor(() => expect(api.beginSubscriptionCheckout).toHaveBeenCalledWith("sub-free-text", expect.anything()));
+    } finally {
+      regionsOff.on = false;
+    }
   });
 
   it("sends the plan version it showed, and shows the new price when the plan's price changed meanwhile (D53)", async () => {

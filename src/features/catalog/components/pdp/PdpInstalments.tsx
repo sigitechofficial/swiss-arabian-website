@@ -14,6 +14,7 @@ import { giftChoiceBackdrop, giftChoiceRoot } from "@/styles/cartChrome";
 import { useInstalmentPlan, type CustomInstalmentProvider } from "../../hooks/useInstalmentPlan";
 import { TabbyPromoSnippet } from "@/features/payments/tabby/TabbyPromoSnippet";
 import { useSiteIntegrations } from "@/lib/site/SiteIntegrationsProvider";
+import { useOptionalMarket } from "@/providers/MarketProvider";
 import {
   INSTALMENT_PROVIDER_NAMES,
   instalmentProviders,
@@ -78,16 +79,16 @@ function whenLabel(months: number, t: Translator): string {
 export { payInFour } from "../../utils/instalments";
 
 /**
- * Tamara's official widget v2 replaces our Tamara button once the market's
- * checkout offers Tamara, a public key is set and the currency is one Tamara
- * covers (AED / SAR).
+ * Tamara's official widget v2 replaces our Tamara button once the market's checkout offers
+ * Tamara (the backend sends its promo only for a market with a Tamara account), a public key is
+ * set and the market's country is known.
  */
 export function usesTamaraWidget(
-  currency: string,
+  countryCode: string | null | undefined,
   live: boolean,
   publicKey: string | null | undefined,
 ): boolean {
-  return live && Boolean(publicKey) && tamaraCountry(currency) !== null;
+  return live && Boolean(publicKey) && tamaraCountry(countryCode) !== null;
 }
 
 /** Escape closes, the page behind stops scrolling, and focus starts on the close button. */
@@ -218,7 +219,8 @@ function CustomInstalments({ price, currency }: { price: number; currency: strin
   const locale = useShopLocale();
   const tamara = useSiteIntegrations().paymentPromos.tamara;
   const tamaraKey = tamara?.publicKey ?? "";
-  const tamaraWidget = usesTamaraWidget(currency, Boolean(tamara), tamaraKey);
+  const marketCountry = useOptionalMarket()?.catalogContext?.countryCode;
+  const tamaraWidget = usesTamaraWidget(marketCountry, Boolean(tamara), tamaraKey);
 
   // Only providers this market's checkout offers; no row when there are none.
   if (!plan.available) return null;

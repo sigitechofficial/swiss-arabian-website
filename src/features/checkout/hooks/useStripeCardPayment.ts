@@ -113,22 +113,25 @@ export function resolveStripeContact(explicit: StripeContact) {
   const email = explicit.email?.trim() || readCheckoutControl("email");
   const name = explicit.name?.trim() || readCheckoutControl("delName");
   const phone = toStripePhone(explicit.phone);
-  const country = (explicit.country?.trim() || "AE").toUpperCase();
+  // The order's country; unknown → no billing address (Stripe needs a country in one, and asks).
+  const country = explicit.country?.trim().toUpperCase() || "";
   const line1 = readCheckoutControl("delAddr1");
   const city = readCheckoutControl("delCity");
-  const billingAddress = {
-    name: name || undefined,
-    address: {
-      country,
-      ...(line1 ? { line1 } : {}),
-      ...(readCheckoutControl("delAddr2") ? { line2: readCheckoutControl("delAddr2") } : {}),
-      ...(city ? { city } : {}),
-      ...(readCheckoutControl("delEmirate") ? { state: readCheckoutControl("delEmirate") } : {}),
-      // Stripe needs a postcode here (the card form hides the field); markets
-      // without postcodes send its stand-in. It stays with Stripe, never on the order.
-      postal_code: readCheckoutControl("delPostal") || "00000",
-    },
-  };
+  const billingAddress = country
+    ? {
+        name: name || undefined,
+        address: {
+          country,
+          ...(line1 ? { line1 } : {}),
+          ...(readCheckoutControl("delAddr2") ? { line2: readCheckoutControl("delAddr2") } : {}),
+          ...(city ? { city } : {}),
+          ...(readCheckoutControl("delEmirate") ? { state: readCheckoutControl("delEmirate") } : {}),
+          // Stripe needs a postcode here (the card form hides the field); markets
+          // without postcodes send its stand-in. It stays with Stripe, never on the order.
+          postal_code: readCheckoutControl("delPostal") || "00000",
+        },
+      }
+    : undefined;
   return { email, name, phone, billingAddress };
 }
 
@@ -175,12 +178,15 @@ export function useStripeCardPayment({
 
     try {
       await ignoreIfAlreadyOnSession(() => checkout.updatePhoneNumber(contact.phone));
-      await ignoreIfAlreadyOnSession(() => checkout.updateBillingAddress(contact.billingAddress));
+      const billingAddress = contact.billingAddress;
+      if (billingAddress) {
+        await ignoreIfAlreadyOnSession(() => checkout.updateBillingAddress(billingAddress));
+      }
       const confirmResult = await checkout.confirm({
         redirect: "if_required",
         ...confirmEmail(checkout, contact.email),
         phoneNumber: contact.phone,
-        billingAddress: contact.billingAddress,
+        ...(billingAddress ? { billingAddress } : {}),
       });
       if (confirmResult.type === "error") {
         setError(stripeConfirmError(confirmResult.error));
