@@ -36,6 +36,10 @@ export type PlanProduct = {
   sku: string;
   name: string;
   imageUrl?: string | null;
+  /** The catalogue's fragrance families (P1 picker filter). */
+  families?: Array<{ code: string; name: string }>;
+  /** When the product joined the catalogue (the picker's "Newest"). */
+  addedAt?: string | null;
 };
 
 export type SubscriptionSummary = {
@@ -249,7 +253,9 @@ export type RenewalHeldReason =
   | "NO_ELIGIBLE_FRAGRANCE"
   | "PAYMENT_ACTION_REQUIRED"
   | "RETRIES_EXHAUSTED"
-  | "PAYMENT_PROVIDER_UNAVAILABLE";
+  | "PAYMENT_PROVIDER_UNAVAILABLE"
+  /** D49: month 1 paid without a reusable card. */
+  | "NO_SAVED_CARD";
 
 export type SubscriptionRenewal = {
   state: "SCHEDULED" | "RETRYING" | "HELD" | "NONE";

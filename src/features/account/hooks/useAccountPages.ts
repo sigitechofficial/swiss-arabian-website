@@ -52,7 +52,7 @@ export function useAccountDashboard(options: { onLogoutError?: (error: unknown) 
     } catch (error) {
       (options.onLogoutError ?? toastApiError)(error);
     } finally {
-      endSession();
+      endSession({ signedOut: true });
       router.push(localizeHref("/", pathname));
     }
   }

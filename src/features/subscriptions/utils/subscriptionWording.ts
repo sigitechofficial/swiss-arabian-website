@@ -78,6 +78,7 @@ export const RENEWAL_HELD_REASONS = [
   "PAYMENT_ACTION_REQUIRED",
   "RETRIES_EXHAUSTED",
   "PAYMENT_PROVIDER_UNAVAILABLE",
+  "NO_SAVED_CARD",
 ] as const satisfies readonly RenewalHeldReason[];
 
 const HELD_REASON_LABELS: Record<RenewalHeldReason, MessageKey> = {
@@ -87,6 +88,7 @@ const HELD_REASON_LABELS: Record<RenewalHeldReason, MessageKey> = {
   PAYMENT_ACTION_REQUIRED: "subs.renewal.held.actionRequired",
   RETRIES_EXHAUSTED: "subs.renewal.held.retriesExhausted",
   PAYMENT_PROVIDER_UNAVAILABLE: "subs.renewal.held.providerUnavailable",
+  NO_SAVED_CARD: "subs.renewal.held.noSavedCard",
 };
 
 function isHeldReason(value: string | null): value is RenewalHeldReason {

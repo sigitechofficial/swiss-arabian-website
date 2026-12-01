@@ -211,6 +211,9 @@ function SubscriptionDetailPage({ id, zoneCode, brandCode }: { id: string; zoneC
   const nextCharge = detail.data
     ? (detail.data.nextChargeAt ?? (detail.data.status === "ACTIVE" ? detail.data.nextBillingAt : null))
     : null;
+  // D49: month 1 paid without a card: the next box goes out if a card is added by its date.
+  const cardNeededBy =
+    detail.data?.renewal?.heldReason === "NO_SAVED_CARD" && nextCharge ? nextCharge : null;
 
   return (
     <AccountPageShell>
@@ -261,7 +264,9 @@ function SubscriptionDetailPage({ id, zoneCode, brandCode }: { id: string; zoneC
                 <Summary
                   label={t("subs.detail.nextBoxCaps")}
                   value={
-                    heldRenewal
+                    cardNeededBy
+                      ? shortDate(cardNeededBy)
+                      : heldRenewal
                       ? t("subs.detail.onHold")
                       : retryAt
                         ? shortDate(retryAt)
@@ -271,7 +276,9 @@ function SubscriptionDetailPage({ id, zoneCode, brandCode }: { id: string; zoneC
                   }
                   hint={
                     // F79: a renewal on hold or being retried is not "charged on" a date gone by.
-                    heldRenewal
+                    cardNeededBy
+                      ? t("subs.detail.cardNeededHint", { date: shortDate(cardNeededBy) })
+                      : heldRenewal
                       ? t("subs.detail.onHoldHint")
                       : retryAt
                         ? t("subs.detail.retryHint")
