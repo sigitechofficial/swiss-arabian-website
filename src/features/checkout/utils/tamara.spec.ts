@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { paymentMethodNote, upcomingPaymentMethods, usesHostedRedirect } from "./methodLabels";
+import { paymentMethodNote, usesHostedRedirect } from "./methodLabels";
+import { paymentGroups } from "./paymentOptions";
 import {
   canPrecheckTamara,
   isTamaraPaymentMethod,
@@ -37,9 +38,11 @@ describe("tamara helpers", () => {
     expect(paymentMethodNote(tamaraMethod)).toBe("Split in 4, interest-free");
   });
 
-  it("lists Tamara as a real method, never as a Paymob 'coming soon' row", () => {
-    expect(upcomingPaymentMethods("AE", [paymob]).map((row) => row.id)).not.toContain("tamara");
-    expect(upcomingPaymentMethods("SA", [paymob, tamaraMethod]).map((row) => row.id)).not.toContain("tamara");
+  it("lists Tamara only where the market offers it, as a real method", () => {
+    const rows = (methods: Parameters<typeof paymentGroups>[0]) =>
+      paymentGroups(methods, { state: "idle" }, "en").flatMap((group) => group.rows);
+    expect(rows([paymob]).some((row) => row.key === tamaraMethod.zonePaymentMethodId)).toBe(false);
+    expect(rows([paymob, tamaraMethod]).find((row) => row.key === tamaraMethod.zonePaymentMethodId)?.kind).toBe("method");
   });
 
   it("reads a decline from metadata.tamara", () => {
@@ -91,10 +94,11 @@ describe("tamara helpers", () => {
     expect(canPrecheckTamara("a@b.co", "+9715")).toBe(false);
   });
 
-  it("maps currency to Tamara's country and page language to Tamara language", () => {
-    expect(tamaraCountry("aed")).toBe("AE");
-    expect(tamaraCountry("SAR")).toBe("SA");
-    expect(tamaraCountry("KWD")).toBeNull();
+  it("uses the market's own country (no currency list) and the page language for Tamara", () => {
+    expect(tamaraCountry("ae")).toBe("AE");
+    expect(tamaraCountry("KW")).toBe("KW");
+    expect(tamaraCountry("")).toBeNull();
+    expect(tamaraCountry(null)).toBeNull();
     expect(tamaraLang("ar-SA")).toBe("ar");
     expect(tamaraLang(undefined)).toBe("en");
   });

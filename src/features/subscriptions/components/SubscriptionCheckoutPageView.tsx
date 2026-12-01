@@ -13,7 +13,9 @@ import { toastFailure } from "@/components/ui/Toaster";
 
 import { listCustomerAddresses, createCustomerAddress } from "@/features/account/api/customerAccount.service";
 import type { StorefrontCustomerAddressView } from "@/features/account/types/customerAccount";
-import { matchCountryRegion, regionsForCountry } from "@/features/account/data/regionsByCountry";
+import { matchCountryRegion, regionSetFor } from "@/features/account/utils/addressRegions";
+import { useRegionSet } from "@/features/account/hooks/useRegionSet";
+import { regionLabel } from "@/features/account/utils/addressDisplay";
 import { CheckoutDelivery } from "@/features/checkout/components/checkout/CheckoutDelivery";
 import { CheckoutShippingMethod } from "@/features/checkout/components/checkout/CheckoutShippingMethod";
 import type { AddressFields } from "@/features/checkout/utils/addressSnapshot";
@@ -29,10 +31,12 @@ import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import { GooglePlacesProvider } from "@/lib/google/GooglePlacesProvider";
 import type { ParsedStreetAddress } from "@/lib/google/parseGooglePlace";
 import { useAuthStore } from "@/stores/useAuthStore";
+import { useCartStore } from "@/stores/useCartStore";
+import { SubscriptionDiscountField } from "./SubscriptionDiscountField";
+import type { SubscriptionDiscountPreview } from "../types/subscription.types";
 import {
   cbox,
   cboxHead,
-  checkoutBadges,
   checkoutCta,
   checkoutError,
   checkoutForm,
@@ -81,6 +85,7 @@ import {
   getMySubscription,
   listSubscriptionDeliveryMethods,
   listSubscriptionPlans,
+  previewSubscriptionDiscount,
   readSubscriptionCheckout,
   registerSubscription,
   type SubscriptionCheckoutView,
@@ -230,6 +235,21 @@ type Failure = { error: unknown; fallback: string };
  * U119: the shopper has an unpaid sign-up for another plan that can't be replaced right now (its
  * payment went through or is in flight): which plan, until when, and a way to finish it.
  */
+/** The chosen saved address, as the box will be addressed (name, street, city and region, phone). */
+function SavedAddressSummary({ address, countryCode }: { address: AddressFields; countryCode: string }) {
+  const t = useShopCopy();
+  const region = address.emirate ? regionLabel(countryCode, address.emirate, t) : "";
+  return (
+    <div className="col-span-full rounded-lg px-3.5 py-3 text-[0.875rem] leading-[1.6] text-[var(--ink,#241f1b)] shadow-[inset_0_0_0_0.5px_#8a8a8a]" data-saved-address="">
+      <p className="m-0 font-semibold">{address.fullName}</p>
+      <p className="m-0">{[address.address1, address.address2].filter(Boolean).join(", ")}</p>
+      {/* "Dubai, Dubai": a city named like its emirate is said once. */}
+      <p className="m-0">{[address.city, region !== address.city ? region : "", address.postalCode].filter(Boolean).join(", ")}</p>
+      {address.phone ? <p className="m-0" dir="ltr">{address.phone}</p> : null}
+    </div>
+  );
+}
+
 function OpenSignupNotice({ open }: { open: NonNullable<ReturnType<typeof openSignupLimit>> }) {
   const t = useShopCopy();
   const locale = useShopLocale();
@@ -266,7 +286,8 @@ function SubscriptionCheckout({ planCode, context }: { planCode: string; context
   const zoneCode = market.zoneCode;
   const checkoutZoneId = market.zoneId;
   const countryCode = market.countryCode;
-  const regionSet = regionsForCountry(countryCode);
+  // The market country's regions from the backend (admin Settings → Address regions).
+  const regionSet = useRegionSet(countryCode);
   const plans = useApiQuery(subscriptionKeys.plans(zoneCode), () => listSubscriptionPlans(zoneCode));
   // Legal texts are filled by the server for this market and plan (their keys name the plan's name
   // and price); the hash of each text as shown goes back with the acceptance.
@@ -335,6 +356,17 @@ function SubscriptionCheckout({ planCode, context }: { planCode: string; context
   const [summaryOpen, setSummaryOpen] = useState(false);
   const [filledLock, setFilledLock] = useState<string | null>(null);
   const [filledEmail, setFilledEmail] = useState(false);
+  // J9 (2026-12-01): a subscription discount code checked before sign-up; sent with it.
+  const [discount, setDiscountState] = useState<SubscriptionDiscountPreview | null>(null);
+  // U161: an applied code is kept for this tab (per plan), so a reload does not drop it.
+  const discountKey = `sa-sub-discount:${planCode}`;
+  function setDiscount(next: SubscriptionDiscountPreview | null) {
+    setDiscountState(next);
+    if (next) sessionStorage.setItem(discountKey, next.code);
+    else sessionStorage.removeItem(discountKey);
+  }
+  // J9: the bag is not part of a subscription; its items wait for their own checkout.
+  const bagCount = useCartStore((state) => state.itemCount());
   const posted = useRef(false);
   const opening = useRef(false);
   const orderImage = plan?.imageUrl?.trim() || savedAgreement.data?.imageUrl?.trim() || null;
@@ -342,15 +374,41 @@ function SubscriptionCheckout({ planCode, context }: { planCode: string; context
   const activeDeliveryId = selectedDeliveryId ?? deliveryMethods[0]?.zoneDeliveryMethodId ?? null;
   const selectedMethod = deliveryMethods.find((method) => method.zoneDeliveryMethodId === activeDeliveryId) ?? null;
 
+  // U161: the code applied before a reload is checked again (it may have ended meanwhile).
+  useEffect(() => {
+    if (!authed || agreementId || discount) return;
+    const stored = sessionStorage.getItem(discountKey);
+    if (!stored) return;
+    let cancelled = false;
+    previewSubscriptionDiscount({ zoneCode, planCode, code: stored })
+      .then((preview) => {
+        if (!cancelled) setDiscountState(preview);
+      })
+      .catch(() => {
+        if (!cancelled) sessionStorage.removeItem(discountKey);
+      });
+    return () => {
+      cancelled = true;
+    };
+    // Once per page: a later change of code goes through the field.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [authed, agreementId]);
+  // Once the sign-up exists its code is fixed: the first box's discount is the server's (claimed
+  // month), else the code's terms; before it, the applied code's preview.
+  const signedUp = Boolean(agreementId);
+  const savedDiscount = savedAgreement.data?.discount ?? null;
+  const discountCode = signedUp ? (savedDiscount?.code ?? null) : (discount?.code ?? null);
+  const discountBoxes = signedUp ? (savedDiscount?.boxCount ?? 0) : (discount?.boxCount ?? 0);
+  const firstBoxDiscount = checkout?.discountAmount ?? (signedUp ? null : (discount?.boxDiscount ?? null));
   const amounts = checkout
-    ? subscriptionPayToday(checkout, t)
+    ? subscriptionPayToday(checkout, t, firstBoxDiscount)
     : plan
       ? subscriptionPayToday({
           currencyCode: plan.currencyCode,
           amount: plan.amount,
           shippingAmount: plan.shippingAmount ?? "0.00",
           monthlyTotal: plan.monthlyTotal ?? plan.amount,
-        }, t)
+        }, t, firstBoxDiscount)
       : null;
   // The market payment account's provider and key, used as the backend gives them.
   const providerSupported = checkout ? websiteSupportsProvider(checkout.providerCode) : true;
@@ -478,6 +536,7 @@ function SubscriptionCheckout({ planCode, context }: { planCode: string; context
           planVersionNumber: plan?.versionNumber ?? null,
           allowedVariantIds: variantIds,
           queueLimit: settings.queueLimit,
+          discountCode: discount?.code ?? null,
         });
         try {
           const fingerprint = registrationFingerprint(body);
@@ -492,6 +551,8 @@ function SubscriptionCheckout({ planCode, context }: { planCode: string; context
           id = created.id;
           sessionStorage.setItem(`sa-sub-agreement:${planCode}`, id);
           setCreatedAgreementId(id);
+          // The sign-up holds its code now.
+          sessionStorage.removeItem(discountKey);
           // Opened from a link to an earlier sign-up that has closed: the address now names this
           // one, so a refresh continues it instead of the closed one.
           if (linkedAgreementId && linkedAgreementId !== id) router.replace(subscriptionCheckoutPath(planCode, id), { scroll: false });
@@ -563,24 +624,26 @@ function SubscriptionCheckout({ planCode, context }: { planCode: string; context
       address1: address.address1,
       address2: address.address2 || "",
       city: address.city || "",
-      emirate: matchCountryRegion(countryCode, address.province, address.city) || address.province || "",
+      emirate: matchCountryRegion(regionSet, address.province, address.city) || address.province || "",
       postalCode: address.postalCode || "",
     };
   }
 
   function applyPlace(parsed: ParsedStreetAddress) {
-    const country = parsed.countryCode || countryCode;
+    const set = regionSetFor(regionSet, parsed.countryCode || countryCode);
     setShipping((prev) => ({
       ...prev,
       address1: parsed.address1 || prev.address1,
       address2: parsed.address2 || prev.address2,
       city: parsed.city || prev.city,
-      emirate: matchCountryRegion(country, parsed.province, parsed.city) || parsed.province || prev.emirate,
+      emirate: matchCountryRegion(set, parsed.province, parsed.city) || parsed.province || prev.emirate,
       postalCode: parsed.postalCode || prev.postalCode,
     }));
   }
 
   const savedRows = addresses.data ?? [];
+  // A chosen saved address is shown as it is; the fields are for a new address.
+  const selectedSaved = selectedAddressId ? savedRows.find((address) => address.id === selectedAddressId) ?? null : null;
   const lockedAddress = savedRows.find((address) => address.id === addressLock.addressId);
   const profileEmail = user?.email.includes("@") ? user.email : "";
   if (lockedAddress && filledLock !== lockedAddress.id) {
@@ -670,6 +733,7 @@ function SubscriptionCheckout({ planCode, context }: { planCode: string; context
                 planName={plan?.name ?? planCode}
                 currencyCode={checkout.currencyCode}
                 monthlyTotal={checkout.monthlyTotal}
+                nextChargeAmount={savedAgreement.data?.nextCharge?.amount ?? null}
                 nextBillingAt={savedAgreement.data?.status === "ACTIVE" ? savedAgreement.data.nextBillingAt : null}
                 subscriptionId={checkout.subscriptionId}
                 orderState={checkout.orderState}
@@ -691,7 +755,8 @@ function SubscriptionCheckout({ planCode, context }: { planCode: string; context
             >
               <span>{t("orders.summary")}</span>
               <span className={checkoutSummaryToggleTotal} dir="ltr">
-                {summaryTotal}
+                {/* Today's amount (a discount code's first box costs less), as in the summary below. */}
+                {amounts?.payToday ?? summaryTotal}
                 <i className={checkoutSummaryChevron} aria-hidden="true" />
               </span>
             </button>
@@ -722,7 +787,8 @@ function SubscriptionCheckout({ planCode, context }: { planCode: string; context
                   onPlace={applyPlace}
                   countryCode={countryCode}
                   regionSet={regionSet}
-                  beforeFields={savedRows.length > 0 && !addressLock.locked ? (
+                  savedAddress={selectedSaved ? <SavedAddressSummary address={addressFields(selectedSaved)} countryCode={countryCode} /> : undefined}
+                  addressPicker={savedRows.length > 0 && !addressLock.locked ? (
                     <Select
                       label={t("subs.checkout.savedAddress")}
                       value={selectedAddressId || NEW_ADDRESS}
@@ -788,7 +854,17 @@ function SubscriptionCheckout({ planCode, context }: { planCode: string; context
                     {activeConsent ? (
                       <ConsentItem
                         title={t("subs.checkout.agreementTitle")}
-                        agreeText={t("subs.checkout.agreementAgreeCharges", { amount: summaryTotal, ...linkSlots(["doc"]) })}
+                        agreeText={
+                          // J9: a discount code's boxes cost less; the agreement says so, then the full monthly charge.
+                          amounts?.discount && discountBoxes > 0
+                            ? t("subs.checkout.agreementAgreeChargesDiscount", {
+                                count: discountBoxes,
+                                discounted: amounts.payToday,
+                                amount: summaryTotal,
+                                ...linkSlots(["doc"]),
+                              })
+                            : t("subs.checkout.agreementAgreeCharges", { amount: summaryTotal, ...linkSlots(["doc"]) })
+                        }
                         docLabel={t("subs.checkout.agreementDoc")}
                         text={activeConsent.text}
                         textLanguage={activeConsent.textLanguage}
@@ -851,21 +927,18 @@ function SubscriptionCheckout({ planCode, context }: { planCode: string; context
                     {continueBlockers.map((line) => <li key={line}>{line}</li>)}
                   </ul>
                 ) : null}
-                <p className={checkoutLegal}>{t("subs.checkout.legal")}</p>
+                <p className={checkoutLegal}>{t(amounts?.discount ? "subs.checkout.legalDiscount" : "subs.checkout.legal")}</p>
               </form>
             </GooglePlacesProvider>
             <aside className={`${checkoutSummary} ${summaryOpen ? checkoutSummaryOpen : ""}`} id="checkout-summary" aria-label={t("orders.summary")}>
               <h2>{t("subs.checkout.yourOrder")}</h2>
               <div className={checkoutLines}>
-                <article className={coline} style={{ gridTemplateColumns: "112px minmax(0, 1fr)", alignItems: "center" }}>
-                  <div className={colineMedia} style={{ width: 112, height: 112 }}>
+                {/* The same line as a product in the shop checkout (owner, 2026-12-01). */}
+                <article className={coline}>
+                  <div className={colineMedia}>
                     {orderImage ? (
                       // eslint-disable-next-line @next/next/no-img-element
-                      <img
-                        src={orderImage}
-                        alt=""
-                        style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "contain" }}
-                      />
+                      <img src={orderImage} alt="" />
                     ) : null}
                     <b>1</b>
                   </div>
@@ -878,12 +951,31 @@ function SubscriptionCheckout({ planCode, context }: { planCode: string; context
                   </div>
                 </article>
               </div>
+              <SubscriptionDiscountField
+                zoneCode={zoneCode}
+                planCode={planCode}
+                authed={authed}
+                applied={discount}
+                signedUp={signedUp}
+                signedUpCode={savedDiscount?.code ?? null}
+                onChange={setDiscount}
+              />
               <dl className={checkoutTotals}>
                 <div><dt>{t("subs.checkout.subscription")}</dt><dd>{amounts?.subscription ?? ""}</dd></div>
+                {amounts?.discount && discountCode ? (
+                  <div><dt>{t("subs.discount.line", { code: discountCode })}</dt><dd className="whitespace-nowrap" dir="ltr">{amounts.discount}</dd></div>
+                ) : null}
                 <div><dt>{t("orders.shipping")}</dt><dd>{amounts?.shipping ?? ""}</dd></div>
                 <div className={checkoutTotalsLine}><dt>{t("subs.checkout.payToday")}</dt><dd>{amounts?.payToday ?? ""}</dd></div>
               </dl>
-              <p className={checkoutBadges}>{t("subs.checkout.badges")}</p>
+              {amounts?.discount && discountBoxes > 0 ? (
+                <p className="m-0 mb-3 mt-2 text-[13px] leading-[1.5] text-[#5A463C]" data-discount-then="">
+                  {t("subs.discount.then", { count: discountBoxes, discounted: amounts.payToday, full: amounts.monthly })}
+                </p>
+              ) : null}
+              {bagCount > 0 ? (
+                <p className="m-0 mb-3 mt-2 text-[13px] leading-[1.5] text-[#5A463C]" role="note">{t("subs.checkout.bagSaved", { count: bagCount })}</p>
+              ) : null}
             </aside>
           </div>
           )}

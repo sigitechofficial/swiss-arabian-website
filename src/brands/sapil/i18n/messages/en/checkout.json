@@ -25,6 +25,7 @@
   "emailError": "Enter an email so we can send your receipt.",
   "phone": "Mobile number",
   "phoneError": "Enter a valid mobile number, like {example}.",
+  "phoneErrorPlain": "Enter a valid mobile number with its country code.",
   "address": "Delivery address",
   "fullName": "Full name",
   "fullNamePlaceholder": "First and last name",

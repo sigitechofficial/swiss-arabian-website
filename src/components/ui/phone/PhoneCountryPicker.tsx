@@ -18,7 +18,8 @@ export function PhoneCountryPicker({
   onPick,
   triggerClassName,
 }: {
-  country: CountryCode;
+  /** The chosen country; null until the number or the market names one (no default country). */
+  country: CountryCode | null;
   countryLabel: string;
   dial: string;
   countries: { code: CountryCode; name: string; dial: string }[];
@@ -30,7 +31,7 @@ export function PhoneCountryPicker({
     <Combobox
       label={t("phone.codeAria")}
       labelHidden
-      value={country}
+      value={country ?? ""}
       options={countries.map((c) => ({
         value: c.code,
         label: c.name,
@@ -42,10 +43,10 @@ export function PhoneCountryPicker({
       searchPlaceholder={t("phone.search")}
       noMatch={t("phone.noMatch")}
       triggerClassName={triggerClassName}
-      triggerAriaLabel={t("phone.countryAria", { country: countryLabel, dial })}
+      triggerAriaLabel={country ? t("phone.countryAria", { country: countryLabel, dial }) : t("phone.codeAria")}
       renderTrigger={() => (
         <span className="flex items-center gap-2">
-          <CountryFlag country={country} />
+          {country ? <CountryFlag country={country} /> : null}
           <span dir="ltr">+{dial}</span>
         </span>
       )}

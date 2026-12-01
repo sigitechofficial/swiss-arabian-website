@@ -26,6 +26,8 @@ type Props = {
   planName: string;
   currencyCode: string;
   monthlyTotal: string;
+  /** What the next payment charges (a discount code's boxes cost less); the monthly total when unknown. */
+  nextChargeAmount?: string | null;
   nextBillingAt: string | null;
   subscriptionId: string;
   orderState?: "CONFIRMED" | "PENDING" | "NONE" | null;
@@ -40,6 +42,7 @@ export function SubscriptionCheckoutSuccess({
   planName,
   currencyCode,
   monthlyTotal,
+  nextChargeAmount,
   nextBillingAt,
   subscriptionId,
   orderState,
@@ -106,7 +109,7 @@ export function SubscriptionCheckoutSuccess({
           <dt>{t("subs.success.nextPayment")}</dt>
           <dd>
             {billingLabel}
-            {nextBillingAt ? <span className="mt-1 block text-[13px] font-normal" dir="ltr">{currencyCode} {monthlyTotal}</span> : null}
+            {nextBillingAt ? <span className="mt-1 block text-[13px] font-normal" dir="ltr">{currencyCode} {nextChargeAmount || monthlyTotal}</span> : null}
           </dd>
         </div>
       </dl>

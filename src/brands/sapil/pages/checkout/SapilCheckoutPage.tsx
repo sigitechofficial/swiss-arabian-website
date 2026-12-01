@@ -69,17 +69,24 @@ function validateAddress(
   email: string,
   address: CheckoutAddress,
   t: SapilTranslator,
-  regionKey: "emirate" | "region",
+  /** What the region is called; null when the country has no region list (the region is then optional). */
+  regionKey: "emirate" | "region" | null,
   marketCountry: string,
   withContact = true,
 ): AddressErrors {
   const errors: AddressErrors = {};
   if (withContact && !EMAIL.test(email.trim())) errors.email = t("checkout.emailError");
   if (!address.fullName.trim()) errors.fullName = t("checkout.fullNameError");
-  if (withContact && !isValidMobile(address.phone)) errors.phone = t("checkout.phoneError", { example: exampleForNumber(address.phone, marketCountry) });
+  if (withContact && !isValidMobile(address.phone)) {
+    // An example only for a known country (the typed number's, else the market's).
+    const example = exampleForNumber(address.phone, marketCountry);
+    errors.phone = example ? t("checkout.phoneError", { example }) : t("checkout.phoneErrorPlain");
+  }
   if (address.address1.trim().length < 3) errors.address1 = t("checkout.streetError");
   if (!address.city.trim()) errors.city = t("checkout.cityError");
-  if (!address.emirate) errors.emirate = regionKey === "emirate" ? t("checkout.emirateError") : t("checkout.regionError");
+  if (regionKey && !address.emirate) {
+    errors.emirate = regionKey === "emirate" ? t("checkout.emirateError") : t("checkout.regionError");
+  }
   return errors;
 }
 
@@ -143,7 +150,8 @@ export function SapilCheckoutPage() {
   const [billingErrors, setBillingErrors] = useState<AddressErrors>({});
   const [questionErrors, setQuestionErrors] = useState<QuestionErrors>({});
 
-  const regionKey = f.countryCode === "AE" ? "emirate" : "region";
+  // What the country's first-level regions are called (its region set), not a fixed country.
+  const regionKey = f.regionSet?.kind === "EMIRATE" ? "emirate" : "region";
   const region = {
     regionLabel: regionKey === "emirate" ? t("checkout.emirate") : t("checkout.region"),
     regionPlaceholder: regionKey === "emirate" ? t("checkout.emiratePlaceholder") : t("checkout.regionPlaceholder"),
@@ -154,7 +162,6 @@ export function SapilCheckoutPage() {
   const payKinds = useMemo(() => paymentStepKinds(checkout.paymentMethods), [checkout.paymentMethods]);
   const payment = usePaymentOptions({
     methods: checkout.paymentMethods,
-    countryCode: f.countryCode,
     selectedId: checkout.selectedPaymentId,
     submitting: f.submitting,
     amountPayable: f.amountPayable,
@@ -173,10 +180,11 @@ export function SapilCheckoutPage() {
 
   /** Delivery, the checkout questions and (when separate) billing; focuses the first field to fix. */
   function checkFields(): boolean {
-    const shipFound = validateAddress(f.email, f.shipping, t, regionKey, f.countryCode);
+    const requiredRegion = f.regionSet ? regionKey : null;
+    const shipFound = validateAddress(f.email, f.shipping, t, requiredRegion, f.countryCode);
     const billFound = f.billingSame
       ? {}
-      : validateAddress(f.email, { ...f.billing, phone: f.shipping.phone }, t, regionKey, f.countryCode, false);
+      : validateAddress(f.email, { ...f.billing, phone: f.shipping.phone }, t, requiredRegion, f.countryCode, false);
     setErrors(shipFound);
     setBillingErrors(billFound);
     const questionsFound = validateQuestions(f.questions, f.answers, t);
@@ -358,8 +366,8 @@ export function SapilCheckoutPage() {
     disabled: f.submitting,
   }));
 
-  // Only what this market offers: "coming soon" methods are not listed.
-  const payGroups = payment.groups.filter((group) => group.id !== "more" && group.rows.length > 0);
+  // Only what this market offers (the groups list nothing else).
+  const payGroups = payment.groups.filter((group) => group.rows.length > 0);
   const payableText = money(payable, currency);
 
   function panelFor(row: PayRow): ReactNode {
@@ -444,7 +452,7 @@ export function SapilCheckoutPage() {
                 }}
                 address={f.shipping}
                 onField={setShippingField}
-                onPlace={(parsed) => applyGooglePlace(f.setShipping, parsed, f.countryCode)}
+                onPlace={(parsed) => applyGooglePlace(f.setShipping, parsed, f.regionSet)}
                 errors={errors}
                 before={
                   f.testData ? (
@@ -470,7 +478,7 @@ export function SapilCheckoutPage() {
                 onSame={f.setBillingSame}
                 address={{ ...f.billing, phone: f.shipping.phone }}
                 onField={setBillingField}
-                onPlace={(parsed) => applyGooglePlace(f.setBilling, parsed, f.countryCode)}
+                onPlace={(parsed) => applyGooglePlace(f.setBilling, parsed, f.regionSet)}
                 errors={billingErrors}
                 {...region}
               />

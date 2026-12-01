@@ -9,11 +9,12 @@ import { useCustomerPhones } from "@/features/account/hooks/useCustomerPhones";
 import { COMMUNICATION_PREFERENCES_ID, useCommunicationPreferences } from "@/features/account/hooks/useCommunicationPreferences";
 import { useStockAlerts } from "@/features/account/hooks/useStockAlerts";
 import { useUpdateCustomerMe } from "@/features/account/hooks/useUpdateCustomerMe";
-import { regionsForCountry } from "@/features/account/data/regionsByCountry";
+import { regionChoices } from "@/features/account/utils/addressRegions";
+import { useRegionSet } from "@/features/account/hooks/useRegionSet";
+import { useAddressCountries } from "@/features/account/hooks/useAddressCountries";
 import { countryLabel, regionLabel } from "@/features/account/utils/addressDisplay";
 import { useShopLocale, useShopTranslator } from "@/lib/i18n/ShopLocaleProvider";
 import {
-  ADDRESS_COUNTRIES,
   addressBookSchema,
   addressFormToDto,
   type AddressBookFormValues,
@@ -363,7 +364,7 @@ function AddressForm({
 }) {
   const t = useSapilCopy();
   const shopT = useShopTranslator();
-  const locale = useShopLocale();
+  const addressCountries = useAddressCountries(initial?.countryCode);
   const form = useForm<AddressBookFormValues>({
     resolver: zodResolver(addressBookSchema),
     defaultValues: {
@@ -373,7 +374,8 @@ function AddressForm({
       address2: initial?.address2 ?? "",
       city: initial?.city ?? "",
       province: initial?.province ?? "",
-      countryCode: initial?.countryCode || "AE",
+      // A new address starts on the selected market's country (none while unknown: the field asks).
+      countryCode: initial?.countryCode || addressCountries.marketCountry,
       phone: initial?.phoneE164 ?? "",
       isDefaultShipping: initial?.isDefaultShipping ?? isFirst,
       isDefaultBilling: initial?.isDefaultBilling ?? isFirst,
@@ -382,7 +384,10 @@ function AddressForm({
   const country = useWatch({ control: form.control, name: "countryCode" });
   const phone = useWatch({ control: form.control, name: "phone" });
   const province = useWatch({ control: form.control, name: "province" });
-  const regions = regionsForCountry(country)?.regions ?? [];
+  // The country's regions from the backend (admin Settings → Address regions); a saved one stays listed.
+  // A country without a list takes the region as text.
+  const regionSet = useRegionSet(country);
+  const regions = regionSet ? regionChoices(regionSet, province) : null;
   const errors = form.formState.errors;
   return (
     <Card title={initial ? t("account.addressesEditTitle") : t("account.addressesNew")} headingLevel="h3">
@@ -398,19 +403,29 @@ function AddressForm({
             autoComplete="country"
             value={country ?? ""}
             onChange={(next) => form.setValue("countryCode", next, { shouldDirty: true })}
-            options={ADDRESS_COUNTRIES.map((c) => ({ value: c.code, label: countryLabel(c.code, locale, c.name), keywords: [c.name, c.code] }))}
+            options={addressCountries.options.map((c) => ({ value: c.code, label: c.name, keywords: [c.code] }))}
           />
-          <SelectField
-            id="ad-region"
-            label={t("account.addressesRegion")}
-            optional={t("account.optional")}
-            name="province"
-            autoComplete="address-level1"
-            placeholder="—"
-            value={province ?? ""}
-            onChange={(next) => form.setValue("province", next, { shouldDirty: true })}
-            options={regions.map((region) => ({ value: region, label: regionLabel(country, region, shopT) }))}
-          />
+          {regions ? (
+            <SelectField
+              id="ad-region"
+              label={t("account.addressesRegion")}
+              optional={t("account.optional")}
+              name="province"
+              autoComplete="address-level1"
+              placeholder="—"
+              value={province ?? ""}
+              onChange={(next) => form.setValue("province", next, { shouldDirty: true })}
+              options={regions.map((region) => ({ value: region, label: regionLabel(country, region, shopT) }))}
+            />
+          ) : (
+            <Field
+              id="ad-region"
+              label={t("account.addressesRegion")}
+              optional={t("account.optional")}
+              autoComplete="address-level1"
+              {...form.register("province")}
+            />
+          )}
           <Field
             id="ad-street"
             wide

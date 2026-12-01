@@ -44,9 +44,19 @@ describe("subscription checkout", () => {
     expect(subscriptionPayToday(view)).toEqual({
       subscription: "AED 65.00",
       shipping: "AED 10.00",
+      discount: null,
       payToday: "AED 75.00",
+      monthly: "AED 75.00",
     });
     expect(subscriptionPayToday({ ...view, shippingAmount: "0.00", monthlyTotal: "65.00" }).shipping).toBe("Included");
+  });
+
+  it("takes a subscription discount code off the first box only (J9)", () => {
+    const amounts = subscriptionPayToday(view, undefined, "16.25");
+    expect(amounts.discount).toBe("−AED 16.25");
+    expect(amounts.payToday).toBe("AED 58.75");
+    expect(amounts.monthly).toBe("AED 75.00");
+    expect(subscriptionPayToday(view, undefined, "0.00").discount).toBeNull();
   });
 
   it("continues an unpaid sign-up through the checkout's agreement address", () => {

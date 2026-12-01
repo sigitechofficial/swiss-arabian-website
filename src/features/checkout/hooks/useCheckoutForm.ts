@@ -27,10 +27,12 @@ import { useHydrated } from "@/hooks/useHydrated";
 import { useAuthStore } from "@/stores/useAuthStore";
 import { useCartStore } from "@/stores/useCartStore";
 import {
-  regionsForCountry,
   matchCountryRegion,
   normalizeCountryCode,
-} from "@/features/account/data/regionsByCountry";
+  regionSetFor,
+  type CountryRegionSet,
+} from "@/features/account/utils/addressRegions";
+import { useRegionSet } from "@/features/account/hooks/useRegionSet";
 import { useMarket } from "@/providers/MarketProvider";
 import {
   readEmployeeCheckout,
@@ -48,7 +50,7 @@ import { isTamaraPaymentMethod } from "../utils/tamara";
 import type { AddressFields } from "../utils/addressSnapshot";
 import { checkoutWarningMessages } from "../utils/checkoutIssues";
 import { isStripePaymentMethod } from "../utils/methodLabels";
-import { checkoutTestDataFor } from "../utils/checkoutTestData";
+import type { CheckoutTestData } from "../utils/checkoutTestData";
 import { questionSetKey, reconcileAnswers } from "../utils/checkoutQuestions";
 import type { CheckoutAnswers, CheckoutQuestion } from "../types/checkout";
 
@@ -64,19 +66,23 @@ export const EMPTY_ADDRESS: AddressFields = {
   postalCode: "",
 };
 
+/**
+ * Fills the form from a map result. Its region is matched against the market country's list (the
+ * backend's); a result in another country keeps its region as written.
+ */
 export function applyGooglePlace(
   setter: (update: (prev: AddressFields) => AddressFields) => void,
   parsed: ParsedStreetAddress,
-  countryCode: string,
+  regionSet: CountryRegionSet | null,
 ) {
-  const country = parsed.countryCode || countryCode;
+  const set = regionSetFor(regionSet, parsed.countryCode || regionSet?.countryCode);
   setter((prev) => ({
     ...prev,
     address1: parsed.address1 || prev.address1,
     address2: parsed.address2 || prev.address2,
     city: parsed.city || prev.city,
     emirate:
-      matchCountryRegion(country, parsed.province, parsed.city) ||
+      matchCountryRegion(set, parsed.province, parsed.city) ||
       parsed.province ||
       prev.emirate,
     postalCode: parsed.postalCode || prev.postalCode,
@@ -104,18 +110,30 @@ export function useCheckoutForm() {
   const resumingPayment = useResumeHeldBag();
   const dontMissRail = useMerchRail(MERCH_RAIL_SLUGS.checkoutDontMiss);
   const { catalogContext } = useMarket();
+  // The market's country (the checkout session's when the market is not loaded yet); empty while
+  // neither is known — the session then keeps its own market's country (never a default one).
   const countryCode =
     normalizeCountryCode(catalogContext?.countryCode) ||
     normalizeCountryCode(checkout.session?.context?.countryCode) ||
-    "AE";
-  const regionSet = regionsForCountry(countryCode);
+    "";
+  // The market country's regions from the backend (admin Settings → Address regions).
+  const regionSet = useRegionSet(countryCode);
   const countryKeyRef = useRef(countryCode);
-  // Test sites only: one click fills the guest form for a UAE / KSA test order.
-  const testData = checkoutTestDataFor({
-    appEnv: env.appEnv,
-    isAuthenticated,
-    countryCode,
+  // Test sites only: one click fills the guest form for a test order. The test addresses load on
+  // test sites only (their own chunk), so production pages never carry them.
+  const testSite = env.appEnv !== "production" && !isAuthenticated;
+  const testDataQuery = useQuery({
+    queryKey: ["checkout", "test-data", countryCode],
+    queryFn: async (): Promise<CheckoutTestData | null> =>
+      (await import("../utils/checkoutTestData")).checkoutTestDataFor({
+        appEnv: env.appEnv,
+        isAuthenticated,
+        countryCode,
+      }),
+    enabled: testSite,
+    staleTime: Infinity,
   });
+  const testData = testSite ? (testDataQuery.data ?? null) : null;
 
   const [email, setEmail] = useState("");
   const [shipping, setShipping] = useState<AddressFields>(EMPTY_ADDRESS);
@@ -123,14 +141,12 @@ export function useCheckoutForm() {
   const [billingSame, setBillingSame] = useState(true);
   const [summaryOpen, setSummaryOpen] = useState(false);
 
-  // Header/market country changed — drop the previous country's city/region
-  // so the emirate dropdown never keeps e.g. Doha on UAE.
+  // Header/market country changed — drop the previous country's city/region:
+  // they belong to that country (the new country's list loads from the backend).
   useEffect(() => {
     if (countryKeyRef.current === countryCode) return;
     countryKeyRef.current = countryCode;
     const resetLocation = (prev: AddressFields): AddressFields => {
-      const emirate = matchCountryRegion(countryCode, prev.emirate);
-      if (emirate) return { ...prev, emirate };
       return {
         ...prev,
         address1: "",
@@ -160,7 +176,7 @@ export function useCheckoutForm() {
   ) {
     setShipping((prev) => ({
       ...prev,
-      emirate: matchCountryRegion(countryCode, prev.emirate),
+      emirate: matchCountryRegion(regionSet, prev.emirate),
     }));
   }
   if (
@@ -170,7 +186,7 @@ export function useCheckoutForm() {
   ) {
     setBilling((prev) => ({
       ...prev,
-      emirate: matchCountryRegion(countryCode, prev.emirate),
+      emirate: matchCountryRegion(regionSet, prev.emirate),
     }));
   }
 
@@ -196,7 +212,7 @@ export function useCheckoutForm() {
       city: prev.city || defaultAddress?.city || "",
       emirate:
         prev.emirate ||
-        matchCountryRegion(countryCode, defaultAddress?.province),
+        matchCountryRegion(regionSet, defaultAddress?.province),
       postalCode: prev.postalCode || defaultAddress?.postalCode || "",
     }));
   }
@@ -475,9 +491,9 @@ export function useCheckoutForm() {
     bindShipping,
     bindBilling,
     applyPlaceToShipping: (parsed: ParsedStreetAddress) =>
-      applyGooglePlace(setShipping, parsed, countryCode),
+      applyGooglePlace(setShipping, parsed, regionSet),
     applyPlaceToBilling: (parsed: ParsedStreetAddress) =>
-      applyGooglePlace(setBilling, parsed, countryCode),
+      applyGooglePlace(setBilling, parsed, regionSet),
     handleSubmit,
   };
 }
