@@ -168,7 +168,7 @@ function StaffDiscountDetails({
           {stageLabel}
         </p>
       ) : null}
-      {holdLabel ? (
+      {holdLabel && holdLabel !== stageLabel ? (
         <p className="mt-2 text-[13px] text-sa-secondary" role="status">
           {holdLabel}
         </p>
