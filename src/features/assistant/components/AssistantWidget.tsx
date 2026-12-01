@@ -257,12 +257,13 @@ function SizeChooser({
             type="button"
             disabled={out}
             onClick={() => onPick(size)}
-            className="flex h-8 cursor-pointer items-center justify-between gap-2 rounded-full border border-sa-primary/20 bg-white px-3 text-[11.5px] font-semibold text-sa-primary transition-colors duration-200 hover:border-sa-primary hover:bg-sa-primary hover:text-white disabled:cursor-default disabled:opacity-45 disabled:hover:border-sa-primary/20 disabled:hover:bg-white disabled:hover:text-sa-primary"
+            // The size on its own line, the price under it: nothing is cut off in a narrow card.
+            className="flex min-h-9 cursor-pointer flex-col items-start justify-center rounded-xl border border-sa-primary/20 bg-white px-3 py-1.5 text-start text-sa-primary transition-colors duration-200 hover:border-sa-primary hover:bg-sa-primary hover:text-white disabled:cursor-default disabled:opacity-45 disabled:hover:border-sa-primary/20 disabled:hover:bg-white disabled:hover:text-sa-primary"
           >
-            <span dir="auto" className="truncate">
+            <span dir="auto" className="text-[11.5px] font-semibold leading-tight">
               <bdi>{size.label}</bdi>
             </span>
-            <span className="shrink-0 tabular-nums">
+            <span className="text-[11px] tabular-nums leading-tight opacity-75">
               {out ? copy("assistant.outOfStock") : money.price != null ? formatMoney(money.price, money.currency) : null}
             </span>
           </button>
