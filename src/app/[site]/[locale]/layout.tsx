@@ -214,7 +214,7 @@ export default async function RootLayout({
           messages={messages}
           localeConfig={localeConfig}
           integrations={integrations}
-          marketTimeZone={marketTimeZone(analyticsContext.country)}
+          marketTimeZone={marketTimeZone(catalogMarket.timeZone)}
         >
           {/* Inside the providers: it reads the address's Insider tag setting from them. Outside,
               it saw "tag off", so ins.js only loaded on the next page load after consent. */}

@@ -205,7 +205,8 @@ export function AccountPhonesSection() {
           onSubmit={handleSubmit(async (values) => {
             await create.unwrap({
               phone: values.phone,
-              countryCode: parsePhoneNumberFromString(values.phone)?.country ?? "AE",
+              // The number's own country (it is E.164); left out when the number does not name one.
+              countryCode: parsePhoneNumberFromString(values.phone)?.country,
               isPrimary: values.isPrimary || phones.length === 0,
             });
             reset();

@@ -1,7 +1,7 @@
 "use client";
 
 import { createContext, useContext, type ReactNode } from "react";
-import { useUiStore } from "@/stores/useUiStore";
+import { useOptionalMarket } from "@/providers/MarketProvider";
 import { marketTimeZone } from "./marketTimeZone";
 
 /**
@@ -28,10 +28,10 @@ export function MarketTimeZoneProvider({
 
 /**
  * The page's market time zone. Outside the provider (isolated tests, stand-alone widgets) it
- * falls back to the selected market's, then the home market's.
+ * is the selected market's saved one, else UTC (never another market's clock).
  */
 export function useMarketTimeZone(): string {
   const fromPage = useContext(MarketTimeZoneContext);
-  const selectedCountry = useUiStore((state) => state.catalogContext?.countryCode);
-  return fromPage ?? marketTimeZone(selectedCountry);
+  const selected = useOptionalMarket()?.timeZone;
+  return fromPage ?? marketTimeZone(selected);
 }

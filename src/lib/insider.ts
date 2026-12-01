@@ -275,7 +275,6 @@ export type InsiderIdentifyUser = {
   firstName?: string | null;
   lastName?: string | null;
   zoneCode?: string | null;
-  locale?: string | null;
 };
 
 export type InsiderProductPayload = {

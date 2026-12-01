@@ -5,7 +5,7 @@ import { fireEvent, render, screen } from "@testing-library/react";
 // The selected market's country (admin: Markets → country); UAE unless a test says otherwise.
 let marketCountry = "AE";
 vi.mock("@/providers/MarketProvider", () => ({
-  useMarket: () => ({ marketId: "M", catalogContext: { countryCode: marketCountry } }),
+  useMarket: () => ({ marketId: "M", catalogContext: { countryCode: marketCountry }, regionOptions: [] }),
 }));
 
 import { PhoneNumberField } from "./PhoneNumberField";

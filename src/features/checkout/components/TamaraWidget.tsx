@@ -3,13 +3,15 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { toDecimalString } from "@/lib/format/money";
 import { tamaraCountry, type TamaraLang } from "../utils/tamara";
+import { useOptionalMarket } from "@/providers/MarketProvider";
 
 /** Tamara's official widget v2. Configured once per page through `window.tamaraWidgetConfig`. */
 export const TAMARA_WIDGET_SRC = "https://cdn.tamara.co/widget-v2/tamara-widget.js";
 
 export type TamaraWidgetConfig = {
   lang: TamaraLang;
-  country: "AE" | "SA";
+  /** The market's country (ISO 3166 alpha-2). */
+  country: string;
   publicKey: string;
 };
 
@@ -82,7 +84,8 @@ export function TamaraWidget({
   fallback?: ReactNode;
   className?: string;
 }) {
-  const country = tamaraCountry(currency);
+  // The market's country: Tamara is offered here only when the backend sends its key for the market.
+  const country = tamaraCountry(useOptionalMarket()?.catalogContext?.countryCode);
   // Major units with the currency's decimals ("10.120" for KWD), as Tamara reads it.
   const price = toDecimalString(amount, currency);
   const key =

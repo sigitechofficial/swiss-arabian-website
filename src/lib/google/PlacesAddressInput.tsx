@@ -8,7 +8,7 @@ import {
 } from "react";
 import { useMapsLibrary } from "@vis.gl/react-google-maps";
 import { useGooglePlacesEnabled } from "./GooglePlacesProvider";
-import { normalizeCountryCode } from "@/features/account/data/regionsByCountry";
+import { normalizeCountryCode } from "@/features/account/utils/addressRegions";
 import {
   parseGooglePlace,
   type ParsedStreetAddress,
