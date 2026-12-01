@@ -115,7 +115,6 @@ function AddressForm({
     defaultValues: defaults,
   });
   const t = useShopCopy();
-  const locale = useShopLocale();
   const [countryCode, setCountryCode] = useState(defaults.countryCode);
   // The country's regions from the backend (admin Settings → Address regions).
   const regionSet = useRegionSet(countryCode);

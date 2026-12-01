@@ -364,7 +364,6 @@ function AddressForm({
 }) {
   const t = useSapilCopy();
   const shopT = useShopTranslator();
-  const locale = useShopLocale();
   const addressCountries = useAddressCountries(initial?.countryCode);
   const form = useForm<AddressBookFormValues>({
     resolver: zodResolver(addressBookSchema),
