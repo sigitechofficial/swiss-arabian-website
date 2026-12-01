@@ -104,13 +104,15 @@ function finishOne() {
     });
 }
 
+/** Queues one cart write. Resolves true when the server accepted it, false when it refused. */
 function enqueue(
   run: () => Promise<ApiCart | null>,
   rollback: () => void,
   onSynced?: () => void,
-) {
+): Promise<boolean> {
   if (inFlight === 0) useCartStore.getState().setSyncing(true);
   inFlight += 1;
+  let accepted = false;
   chain = chain.then(async () => {
     try {
       const cart = await run();
@@ -120,6 +122,7 @@ function enqueue(
         storeCartId(cart.cartId);
         onSynced?.();
       }
+      accepted = true;
     } catch (error) {
       batchFailed = true;
       rollback();
@@ -128,6 +131,7 @@ function enqueue(
       finishOne();
     }
   });
+  return chain.then(() => accepted);
 }
 
 /** What the bag shows for a line before the server answers. `currency` null: not known yet. */
@@ -140,15 +144,17 @@ type LineDisplay = Omit<
  * Add a live catalog item: shows in the bag immediately, syncs behind.
  * A line whose currency is not known is not shown early (its price would read in no or the wrong
  * currency): it appears when the server's cart, which names the currency, comes back.
+ * Returns the server's answer: true when the item is in the cart, false when the cart refused it
+ * (out of stock, not sold here...) and the early line was taken back.
  */
 export function addItemOptimistic(input: {
   sku?: string;
   variantId?: string;
   quantity: number;
   line: LineDisplay;
-}) {
+}): Promise<boolean> {
   const key = input.variantId ?? input.sku;
-  if (!key) return;
+  if (!key) return Promise.resolve(false);
   const currency = input.line.currency;
   const line = currency ? { ...input.line, currency } : null;
 
@@ -161,7 +167,7 @@ export function addItemOptimistic(input: {
     });
   }
 
-  enqueue(
+  return enqueue(
     () =>
       addCartItem({
         sku: input.sku,

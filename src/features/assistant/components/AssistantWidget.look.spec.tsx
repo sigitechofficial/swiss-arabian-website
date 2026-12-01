@@ -59,6 +59,32 @@ describe("AssistantWidget: how it looks", () => {
     expect(send).toHaveBeenCalledWith(expect.objectContaining({ message: "Track my order" }));
   });
 
+  it("shows the shop's categories as photo tiles; a tap asks for that category", async () => {
+    const send = vi.fn(async () => answer);
+    const history: AssistantHistory = { signedIn: false, conversationId: null, messages: [] };
+    render(
+      <AssistantWidget
+        zoneCode="UAE"
+        locale="en"
+        send={send as never}
+        loadHistory={async () => history}
+        clearHistory={async () => undefined}
+        addToBag={vi.fn(async () => true)}
+        handoff={vi.fn(async () => ({ ticketNumber: "TKT-1" }))}
+        browse={[
+          { label: "Perfume Oils", image: "https://cdn/oils.jpg", href: "/collections/perfume-oil" },
+          { label: "Men", image: "https://cdn/men.jpg", href: "/collections/men" },
+        ]}
+      />,
+    );
+    const user = userEvent.setup();
+    const panel = await open(user);
+    const tiles = await within(panel).findByText("Shop by category");
+    expect(tiles.closest("[data-assistant-browse]")).not.toBeNull();
+    await user.click(within(panel).getByRole("button", { name: "Perfume Oils" }));
+    expect(send).toHaveBeenCalledWith(expect.objectContaining({ message: "Show me Perfume Oils" }));
+  });
+
   it("has no separate customer-care button: the assistant hands over itself when a person is needed", async () => {
     const { user } = setup();
     const panel = await open(user);

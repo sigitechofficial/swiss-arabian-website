@@ -75,7 +75,8 @@ describe("AssistantWidget", () => {
     await screen.findByText(/I can help you find a fragrance/i);
     await user.type(screen.getByLabelText("Your message"), "What are your bestsellers?");
     await user.click(screen.getByRole("button", { name: "Send" }));
-    expect(send).toHaveBeenCalledWith({ message: "What are your bestsellers?", zoneCode: "UAE", locale: "en" });
+    // Only the text, market and language; onDraft is a local callback, never sent.
+    expect(send).toHaveBeenCalledWith({ message: "What are your bestsellers?", zoneCode: "UAE", locale: "en", onDraft: expect.any(Function) });
     expect(await screen.findByText("These are our current bestsellers.")).toBeInTheDocument();
     expect(screen.getByLabelText("Your message")).toHaveValue("");
   });

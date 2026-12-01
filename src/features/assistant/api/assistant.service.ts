@@ -1,4 +1,5 @@
-import { apiDelete, apiGet, apiPost } from "@/lib/api/apiClient";
+import { apiDelete, apiGet, apiPost, apiPostStream, apiPut } from "@/lib/api/apiClient";
+import { ApiClientError } from "@/lib/api/apiError";
 import { guestHeaders, rememberGuestId } from "./assistantGuest";
 import type { AssistantChatResponse, AssistantFlowAction, AssistantFlowView, AssistantHistory } from "../types";
 
@@ -10,6 +11,11 @@ export type AssistantSendInput = {
   recentProductIds?: string[];
   /** The product page the shopper is on, so "this one" means that product. Checked server-side. */
   pageProductSlug?: string;
+  /**
+   * Called with the products and our own wording as soon as they are ready, when the answer is then
+   * reworded; the final answer (the promise) replaces it. Not sent to the server.
+   */
+  onDraft?: (draft: AssistantChatResponse) => void;
 };
 
 export type AssistantHandoffInput = {
@@ -58,6 +64,63 @@ export async function sendAssistantMessage(input: AssistantSendInput): Promise<A
   rememberGuestId(result.guestId);
   return result;
 }
+
+/**
+ * Sends one message and reads the answer in two steps (POST chat/stream): the products first, then
+ * the final wording. Same answer, same checks as `sendAssistantMessage`.
+ */
+export async function sendAssistantMessageStreamed(input: AssistantSendInput): Promise<AssistantChatResponse> {
+  let final: AssistantChatResponse | null = null;
+  let failure: ApiClientError | null = null;
+  await apiPostStream(
+    "/storefront/assistant/chat/stream",
+    {
+      message: input.message,
+      zoneCode: input.zoneCode,
+      locale: input.locale,
+      ...(input.recentProductIds?.length ? { recentProductIds: input.recentProductIds } : {}),
+      ...(input.pageProductSlug ? { pageProductSlug: input.pageProductSlug } : {}),
+    },
+    (event, data) => {
+      if (event === "draft") input.onDraft?.(data as AssistantChatResponse);
+      else if (event === "final") final = data as AssistantChatResponse;
+      else if (event === "error") {
+        const problem = data as { statusCode?: number; code?: string; message?: string };
+        failure = new ApiClientError(problem.statusCode ?? 500, {
+          code: problem.code ?? "ASSISTANT_FAILED",
+          message: problem.message ?? "",
+        });
+      }
+    },
+    { headers: guestHeaders() },
+  );
+  if (failure) throw failure;
+  if (!final) throw new ApiClientError(502, { code: "ASSISTANT_NO_ANSWER", message: "" });
+  const result: AssistantChatResponse = final;
+  rememberGuestId(result.guestId);
+  return result;
+}
+
+export type AssistantMemoryConsent = "GIVEN" | "DECLINED" | "NOT_ASKED";
+
+/**
+ * Whether the chat may remember a signed-in customer's taste (notes, who for, budget; never their
+ * messages or orders), their answer, and "forget".
+ */
+export type AssistantMemoryApi = {
+  status: () => Promise<AssistantMemoryConsent>;
+  set: (consent: boolean) => Promise<AssistantMemoryConsent>;
+  forget: () => Promise<void>;
+};
+
+export const assistantMemoryApi: AssistantMemoryApi = {
+  status: async () => (await apiGet<{ consent: AssistantMemoryConsent }>("/storefront/assistant/memory")).consent,
+  set: async (consent) =>
+    (await apiPut<{ consent: AssistantMemoryConsent }>("/storefront/assistant/memory", { consent })).consent,
+  forget: async () => {
+    await apiDelete("/storefront/assistant/memory");
+  },
+};
 
 /** Sends the chat to customer care as a support ticket. */
 export async function sendAssistantHandoff(input: AssistantHandoffInput): Promise<{ ticketNumber: string }> {

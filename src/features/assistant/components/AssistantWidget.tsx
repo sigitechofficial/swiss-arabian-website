@@ -14,7 +14,10 @@ import {
   clearAssistantHistory,
   fetchAssistantHistory,
   sendAssistantHandoff,
-  sendAssistantMessage,
+  sendAssistantMessageStreamed,
+  assistantMemoryApi,
+  type AssistantMemoryApi,
+  type AssistantMemoryConsent,
   assistantReturnFlowApi,
   type AssistantHandoffInput,
   type AssistantReturnFlowApi,
@@ -26,6 +29,7 @@ import { ReplyText } from "./ReplyText";
 import { AssistantReturnFlow } from "./AssistantReturnFlow";
 import { GuestReturnForm, type GuestReturnValues } from "./GuestReturnForm";
 import type {
+  AssistantCardSize,
   AssistantAction,
   AssistantBubble,
   AssistantCard,
@@ -39,6 +43,7 @@ import { ABOVE_BOTTOM_BAR } from "@/lib/layout/bottomBar";
 import { usePathname } from "next/navigation";
 import { ChatBag } from "./ChatBag";
 import { displayProductName } from "./productName";
+import { ChatStockAlert } from "./ChatStockAlert";
 
 /** The product page the shopper is on ("/products/<handle>", with or without a language prefix). */
 function productSlugFrom(pathname: string | null): string | null {
@@ -58,10 +63,54 @@ type Props = {
   returnFlow?: AssistantReturnFlowApi;
   /** Adds a product to the bag through the shop's normal cart. Resolves false when it could not. */
   addToBag?: (product: { slug: string; name: string; imageUrl?: string; price?: number }) => Promise<boolean>;
+  /** The shop's categories with photos, shown as tiles under the greeting (2 to 4). */
+  browse?: AssistantBrowseTile[];
+  /** Whether the chat may remember a signed-in customer's taste. */
+  memory?: AssistantMemoryApi;
 };
 
-/** Product cards shown under a reply: a 2 x 2 grid, so "the second one" is always one the shopper can see. */
-const CARDS_SHOWN = 4;
+/** A category tile of the welcome: the shop's own menu entry and its photo. */
+export type AssistantBrowseTile = { label: string; image: string; href: string };
+
+/** The greeting's photo tiles: tapping one asks for that category in the chat. */
+function BrowseTiles({ tiles, disabled, onAsk }: { tiles: AssistantBrowseTile[]; disabled: boolean; onAsk: (label: string) => void }) {
+  const copy = useShopCopy();
+  return (
+    <div data-assistant-browse>
+      <p className="m-0 mb-1.5 px-0.5 text-[11px] font-semibold uppercase tracking-[0.08em] opacity-60">{copy("assistant.browseTitle")}</p>
+      <div className="grid grid-cols-2 gap-2">
+        {tiles.map((tile) => (
+          <button
+            key={tile.href}
+            type="button"
+            disabled={disabled}
+            onClick={() => onAsk(tile.label)}
+            className="group relative aspect-[4/3] cursor-pointer overflow-hidden rounded-xl bg-[#f3ece1] text-start focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black/40 disabled:cursor-default disabled:opacity-60"
+          >
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={tile.image}
+              alt=""
+              loading="lazy"
+              className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.06]"
+            />
+            <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/65 to-transparent px-2.5 pb-2 pt-6">
+              <span dir="auto" className="line-clamp-1 text-[12.5px] font-semibold text-white">
+                {tile.label}
+              </span>
+            </span>
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+/**
+ * Up to this many products are drawn as a 2 x 2 grid of cards. More (the shopper asked for "top 10")
+ * are drawn as a numbered list, so a long answer stays easy to read. The server decides how many.
+ */
+const GRID_MAX = 4;
 
 /** The least time the typing dots show, in milliseconds. */
 const TYPING_MIN_MS = 450;
@@ -74,7 +123,7 @@ const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
  * shopper's own sign-in help and account pages. Anything else from the backend is not shown.
  */
 const OWN_PAGE =
-  /^\/(?:(?:policies|pages)\/[a-z0-9][a-z0-9-]*|track|cart|checkout|forgot-password|account(?:\/(?:profile|orders|addresses|security))?)$/i;
+  /^\/(?:(?:policies|pages)\/[a-z0-9][a-z0-9-]*|offers\/[a-z0-9][a-z0-9_%-]*|track|cart|checkout|forgot-password|account(?:\/(?:profile|orders|addresses|security))?)$/i;
 const isOwnPagePath = (path: string) => OWN_PAGE.test(path);
 
 type HandoffValues = { name: string; email: string; phone: string; note: string };
@@ -144,15 +193,16 @@ function HandoffForm({
   );
 }
 
-function ProductCard({
-  card,
-  onAdd,
-}: {
+type ProductCardProps = {
   card: AssistantCard;
   /** Adds this product to the bag. Resolves false when it could not. Without it the card has no button. */
   onAdd?: (card: AssistantCard) => Promise<boolean>;
-}) {
-  const copy = useShopCopy();
+  /** Out of stock: asks for the back-in-stock email in the chat. */
+  onNotify?: (card: AssistantCard) => void;
+};
+
+/** What a product card and a product row both show: photo, price, sale, stock and the Add state. */
+function useProductView({ card, onAdd }: ProductCardProps) {
   const [state, setState] = useState<"idle" | "adding" | "added">("idle");
   const image = resolveCatalogImageUrl(card.image);
   // No price without its currency: such a card shows no price and cannot be added.
@@ -163,47 +213,215 @@ function ProductCard({
   const showPrice = Number.isFinite(price);
   const onSale = showPrice && Number.isFinite(compareAt) && compareAt > price;
   const percentOff = onSale ? Math.round((1 - price / compareAt) * 100) : 0;
-  const canAdd = Boolean(onAdd && card.slug && showPrice);
-
-  const add = async () => {
+  // Shown by the shop but not orderable now (out of stock): "Notify me" instead of Add.
+  const soldOut = card.available === false;
+  const canAdd = Boolean(onAdd && card.slug && showPrice && !soldOut);
+  // Several sizes (each its own product): Add asks which one first.
+  const sizes = card.sizes && card.sizes.length > 1 ? card.sizes : null;
+  const [choosing, setChoosing] = useState(false);
+  const add = async (size?: AssistantCardSize) => {
     if (!onAdd || state === "adding") return;
+    if (sizes && !size) {
+      setChoosing(true);
+      return;
+    }
+    setChoosing(false);
     setState("adding");
-    const ok = await onAdd(card);
+    const target = size ? { ...card, productId: size.productId, slug: size.slug, priceSummary: size.priceSummary } : card;
+    const ok = await onAdd(target);
     setState(ok ? "added" : "idle");
   };
+  return { state, image, price, compareAt, currency, showPrice, onSale, percentOff, soldOut, canAdd, add, sizes, choosing, setChoosing };
+}
+
+/** The sizes of a product, each with its price; one tap adds that size. */
+function SizeChooser({
+  sizes,
+  onPick,
+  onCancel,
+}: {
+  sizes: AssistantCardSize[];
+  onPick: (size: AssistantCardSize) => void;
+  onCancel: () => void;
+}) {
+  const copy = useShopCopy();
+  return (
+    <div role="group" aria-label={copy("assistant.chooseSize")} data-assistant-sizes className="sa-assistant-rise flex flex-col gap-1">
+      <span className="px-1 text-[11px] font-semibold opacity-70">{copy("assistant.chooseSize")}</span>
+      {sizes.map((size) => {
+        const money = readSellingMoney(size.priceSummary);
+        const out = size.available === false;
+        return (
+          <button
+            key={size.productId}
+            type="button"
+            disabled={out}
+            onClick={() => onPick(size)}
+            className="flex h-8 cursor-pointer items-center justify-between gap-2 rounded-full border border-sa-primary/20 bg-white px-3 text-[11.5px] font-semibold text-sa-primary transition-colors duration-200 hover:border-sa-primary hover:bg-sa-primary hover:text-white disabled:cursor-default disabled:opacity-45 disabled:hover:border-sa-primary/20 disabled:hover:bg-white disabled:hover:text-sa-primary"
+          >
+            <span dir="auto" className="truncate">
+              <bdi>{size.label}</bdi>
+            </span>
+            <span className="shrink-0 tabular-nums">
+              {out ? copy("assistant.outOfStock") : money.price != null ? formatMoney(money.price, money.currency) : null}
+            </span>
+          </button>
+        );
+      })}
+      <button type="button" onClick={onCancel} className="h-6 cursor-pointer text-[11px] opacity-60 transition-opacity hover:opacity-100">
+        {copy("assistant.cancelSize")}
+      </button>
+    </div>
+  );
+}
+
+/** A soft bottle outline where a product has no photo yet. */
+function NoPhoto({ size }: { size: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" aria-hidden="true" data-assistant-no-photo className="text-[#d9c7ae]">
+      <path d="M9.5 2.5h5v3h-5z" stroke="currentColor" strokeWidth="1.3" strokeLinejoin="round" />
+      <path d="M8 5.5h8l1.5 3V19a2.5 2.5 0 0 1-2.5 2.5H9A2.5 2.5 0 0 1 6.5 19V8.5z" stroke="currentColor" strokeWidth="1.3" strokeLinejoin="round" />
+      <path d="M9 12.5h6" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" />
+    </svg>
+  );
+}
+
+/**
+ * One product in a ranked list ("top 10"): number, small photo, name and price, and the Add (or
+ * Notify me) button. More than four products read better as a list than as a long grid.
+ */
+function ProductRow({ card, rank, onAdd, onNotify }: ProductCardProps & { rank: number }) {
+  const copy = useShopCopy();
+  const view = useProductView({ card, onAdd });
+  const inner = (
+    <>
+      <span className="w-5 shrink-0 text-center text-[12px] font-semibold tabular-nums text-terra">{rank}</span>
+      <span className="relative flex size-12 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-[#faf7f2]">
+        {view.image ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            src={view.image}
+            alt=""
+            loading="lazy"
+            className={`h-full w-full object-contain transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.08] ${view.soldOut ? "opacity-55" : ""}`}
+          />
+        ) : (
+          <NoPhoto size={22} />
+        )}
+      </span>
+      <span className="min-w-0 flex-1">
+        <span dir="auto" className="line-clamp-1 text-[12.5px] font-medium leading-tight" title={card.name}>
+          {displayProductName(card.name)}
+        </span>
+        <span className="mt-0.5 flex items-center gap-1.5 text-[12px]">
+          {view.showPrice ? (
+            <span className="font-semibold">
+              {view.onSale ? <s className="me-1 font-normal opacity-50">{formatMoney(view.compareAt, view.currency)}</s> : null}
+              {formatMoney(view.price, view.currency)}
+            </span>
+          ) : null}
+          {view.soldOut ? <span className="text-[11px] opacity-60">{copy("assistant.outOfStock")}</span> : null}
+        </span>
+      </span>
+    </>
+  );
+  const pill = "h-7 shrink-0 cursor-pointer rounded-full px-3 text-[11px] font-semibold transition-[background-color,color,border-color,opacity] duration-200 disabled:cursor-default";
+  return (
+    <li className="group rounded-xl px-1.5 py-1.5 transition-colors duration-200 hover:bg-white">
+      <div className="flex items-center gap-2">
+      {card.slug ? (
+        <LocaleLink
+          href={`/products/${card.slug}`}
+          className="flex min-w-0 flex-1 items-center gap-2 text-sa-primary no-underline"
+          aria-label={copy("assistant.viewProduct", { name: card.name })}
+        >
+          {inner}
+        </LocaleLink>
+      ) : (
+        <div className="flex min-w-0 flex-1 items-center gap-2">{inner}</div>
+      )}
+      {view.canAdd ? (
+        <button
+          type="button"
+          data-assistant-add
+          onClick={() => void view.add()}
+          disabled={view.state === "adding"}
+          className={`${pill} ${
+            view.state === "added"
+              ? "border border-emerald-700/30 bg-emerald-50 text-emerald-800"
+              : "bg-sa-primary text-white hover:opacity-90 disabled:opacity-60"
+          }`}
+        >
+          {copy(view.state === "adding" ? "assistant.adding" : view.state === "added" ? "assistant.addedShort" : "assistant.add")}
+        </button>
+      ) : view.soldOut && onNotify && card.slug ? (
+        <button
+          type="button"
+          data-assistant-notify
+          onClick={() => onNotify(card)}
+          className={`${pill} border border-sa-primary/25 bg-white text-sa-primary hover:border-sa-primary hover:bg-sa-primary hover:text-white`}
+        >
+          {copy("stockAlert.notifyMe")}
+        </button>
+      ) : null}
+      </div>
+      {view.choosing && view.sizes ? (
+        <div className="mt-1.5 ps-7">
+          <SizeChooser sizes={view.sizes} onPick={(size) => void view.add(size)} onCancel={() => view.setChoosing(false)} />
+        </div>
+      ) : null}
+    </li>
+  );
+}
+
+function ProductCard({ card, onAdd, onNotify }: ProductCardProps) {
+  const copy = useShopCopy();
+  const { state, image, price, compareAt, currency, showPrice, onSale, percentOff, soldOut, canAdd, add, sizes, choosing, setChoosing } = useProductView({
+    card,
+    onAdd,
+  });
 
   const body = (
     <>
-      {image ? (
-        <span className="relative flex aspect-square w-full items-center justify-center overflow-hidden rounded-lg">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={image} alt="" loading="lazy" className="h-full w-full object-contain transition duration-300 group-hover:scale-105" />
-          {percentOff >= 1 ? (
-            <span data-assistant-badge className="absolute start-1.5 top-1.5 rounded-full bg-terra px-1.5 py-0.5 text-[10px] font-semibold text-white">
-              {copy("assistant.percentOff", { percent: String(percentOff) })}
-            </span>
-          ) : null}
-        </span>
-      ) : null}
-      <span dir="auto" className="mt-2.5 line-clamp-2 min-h-[2.5em] text-[12.5px] font-medium leading-[1.25]" title={card.name}>
+      {/* Every card has the same photo area, so names, prices and buttons line up across the grid. */}
+      <span className="relative flex aspect-square w-full items-center justify-center overflow-hidden rounded-xl bg-[#faf7f2]">
+        {image ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            src={image}
+            alt=""
+            loading="lazy"
+            className={`h-full w-full object-contain transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.06] ${soldOut ? "opacity-55" : ""}`}
+          />
+        ) : (
+          <NoPhoto size={34} />
+        )}
+        {percentOff >= 1 && !soldOut ? (
+          <span data-assistant-badge className="absolute start-1.5 top-1.5 rounded-full bg-terra px-1.5 py-0.5 text-[10px] font-semibold text-white">
+            {copy("assistant.percentOff", { percent: String(percentOff) })}
+          </span>
+        ) : null}
+        {soldOut ? (
+          <span data-assistant-sold-out className="absolute start-1.5 top-1.5 rounded-full bg-white/95 px-1.5 py-0.5 text-[10px] font-semibold text-sa-primary shadow-sm">
+            {copy("assistant.outOfStock")}
+          </span>
+        ) : null}
+      </span>
+      <span dir="auto" className="mt-2.5 line-clamp-2 min-h-[2.5em] px-0.5 text-[12.5px] font-medium leading-[1.25]" title={card.name}>
         {displayProductName(card.name)}
       </span>
       {showPrice ? (
-        <span className="mt-1 text-[12.5px] font-semibold">
+        <span className="mt-1 px-0.5 text-[12.5px] font-semibold">
           {onSale ? <s className="me-1.5 font-normal opacity-50">{formatMoney(compareAt, currency)}</s> : null}
           {formatMoney(price, currency)}
-          {!image && percentOff >= 1 ? (
-            <span data-assistant-badge className="ms-1 text-red-700">
-              {copy("assistant.percentOff", { percent: String(percentOff) })}
-            </span>
-          ) : null}
         </span>
       ) : null}
     </>
   );
   const linkClass = "flex flex-col text-start text-sa-primary no-underline";
+  const button = "mt-auto h-8 w-full cursor-pointer rounded-full text-[11.5px] font-semibold tracking-wide transition-[background-color,color,border-color,opacity] duration-200 disabled:cursor-default";
   return (
-    <div className="group flex min-w-0 flex-col rounded-2xl border border-black/[0.07] bg-white p-2 text-start text-sa-primary shadow-[0_1px_2px_rgba(0,0,0,0.04)] transition hover:shadow-[0_6px_18px_-8px_rgba(0,0,0,0.25)]">
+    <div className="group flex h-full min-w-0 flex-col rounded-2xl border border-black/[0.07] bg-white p-2 text-start text-sa-primary shadow-[0_1px_2px_rgba(0,0,0,0.04)] transition-[transform,box-shadow,border-color] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-0.5 hover:border-black/[0.12] hover:shadow-[0_12px_24px_-12px_rgba(44,36,29,0.35)] motion-reduce:hover:translate-y-0">
       {card.slug ? (
         <LocaleLink
           href={`/products/${card.slug}`}
@@ -215,21 +433,37 @@ function ProductCard({
       ) : (
         <div className={linkClass}>{body}</div>
       )}
-      {canAdd ? (
-        <button
-          type="button"
-          data-assistant-add
-          onClick={() => void add()}
-          disabled={state === "adding"}
-          className={`mt-2 h-8 cursor-pointer rounded-full text-[11.5px] font-semibold tracking-wide transition disabled:cursor-default ${
-            state === "added"
-              ? "border border-emerald-700/30 bg-emerald-50 text-emerald-800"
-              : "bg-sa-primary text-white hover:opacity-90 disabled:opacity-60"
-          }`}
-        >
-          {copy(state === "adding" ? "assistant.adding" : state === "added" ? "assistant.addedShort" : "assistant.add")}
-        </button>
-      ) : null}
+      {/* The button sits at the bottom of the card, whatever the length of the name. */}
+      <div className="mt-2 flex flex-1 flex-col">
+        {canAdd && choosing && sizes ? (
+          <div className="mt-auto">
+            <SizeChooser sizes={sizes} onPick={(size) => void add(size)} onCancel={() => setChoosing(false)} />
+          </div>
+        ) : canAdd ? (
+          <button
+            type="button"
+            data-assistant-add
+            onClick={() => void add()}
+            disabled={state === "adding"}
+            className={`${button} ${
+              state === "added"
+                ? "border border-emerald-700/30 bg-emerald-50 text-emerald-800"
+                : "bg-sa-primary text-white hover:opacity-90 disabled:opacity-60"
+            }`}
+          >
+            {copy(state === "adding" ? "assistant.adding" : state === "added" ? "assistant.addedShort" : "assistant.add")}
+          </button>
+        ) : soldOut && onNotify && card.slug ? (
+          <button
+            type="button"
+            data-assistant-notify
+            onClick={() => onNotify(card)}
+            className={`${button} border border-sa-primary/25 bg-white text-sa-primary hover:border-sa-primary hover:bg-sa-primary hover:text-white`}
+          >
+            {copy("stockAlert.notifyMe")}
+          </button>
+        ) : null}
+      </div>
     </div>
   );
 }
@@ -242,12 +476,15 @@ function ProductCard({
 export function AssistantWidget({
   zoneCode,
   locale,
-  send = sendAssistantMessage,
+  // The products show as soon as they are found; the final wording follows in the same bubble.
+  send = sendAssistantMessageStreamed,
   loadHistory = fetchAssistantHistory,
   clearHistory = clearAssistantHistory,
   handoff = sendAssistantHandoff,
   returnFlow = assistantReturnFlowApi,
   addToBag: addToBagProp,
+  browse,
+  memory = assistantMemoryApi,
 }: Props) {
   const copy = useShopCopy();
   const firstName = useAuthStore((state) => state.user?.firstName?.trim() || null);
@@ -282,7 +519,7 @@ export function AssistantWidget({
   }, [everOpened]);
   // A pop-up rule's "chat with us" button asks the widget to open.
   useEffect(() => {
-    const onOpen = () => setOpen(true);
+    const onOpen = () => showPanel(true);
     window.addEventListener("sa:assistant-open", onOpen);
     return () => window.removeEventListener("sa:assistant-open", onOpen);
   }, []);
@@ -294,11 +531,15 @@ export function AssistantWidget({
   const openRef = useRef(false);
   useEffect(() => {
     openRef.current = open;
-    if (open) {
+  }, [open]);
+  /** Opens or closes the panel. Opening reads the unread replies and ends the launcher's pulse. */
+  function showPanel(next: boolean) {
+    setOpen(next);
+    if (next) {
       setUnread(0);
       setEverOpened(true);
     }
-  }, [open]);
+  }
   const bagCount = useCartStore((s) => s.itemCount());
   const [draft, setDraft] = useState("");
   const [bubbles, setBubbles] = useState<AssistantBubble[]>([]);
@@ -335,11 +576,35 @@ export function AssistantWidget({
       : [copy("assistant.quick.suggest"), copy("assistant.quick.bestsellers"), copy("assistant.quick.track")],
   });
 
+  // Whether a signed-in customer let the chat remember their taste. Asked once, after a product answer.
+  const memoryConsent = useRef<AssistantMemoryConsent | null>(null);
+  const [rememberOn, setRememberOn] = useState(false);
+  const [forgetToo, setForgetToo] = useState(false);
+  const answerMemory = async (bubbleId: string, consent: boolean) => {
+    setBubbles((current) => current.map((b) => (b.id === bubbleId ? { ...b, memoryAsk: false } : b)));
+    try {
+      memoryConsent.current = await memory.set(consent);
+      setRememberOn(memoryConsent.current === "GIVEN");
+      say(copy(consent ? "assistant.memory.saved" : "assistant.memory.declined"));
+    } catch {
+      say(copy("assistant.error"), true);
+    }
+  };
+
   /** First time the window opens: bring back a signed-in customer's earlier chat, else greet. */
   const loadEarlierChat = async () => {
     try {
       const history = await loadHistory(zoneCode, locale);
       setSignedIn(history.signedIn);
+      if (history.signedIn) {
+        memory
+          .status()
+          .then((consent) => {
+            memoryConsent.current = consent;
+            setRememberOn(consent === "GIVEN");
+          })
+          .catch(() => undefined);
+      }
       setRetentionDays(history.retentionDays ?? null);
       if (history.messages.length > 0) {
         setBubbles(
@@ -367,15 +632,26 @@ export function AssistantWidget({
       setLoadingHistory(true);
       void loadEarlierChat();
     }
-    setOpen(!open);
+    showPanel(!open);
   };
 
   const clearChat = async () => {
     setConfirmingClear(false);
+    const forget = forgetToo && rememberOn;
+    setForgetToo(false);
     try {
       await clearHistory(zoneCode);
+      if (forget) {
+        await memory.forget();
+        memoryConsent.current = "NOT_ASKED";
+        setRememberOn(false);
+      }
       setFlow(null);
-      setBubbles([welcomeBubble()]);
+      setBubbles(
+        forget
+          ? [welcomeBubble(), { id: nextId(), role: "assistant", text: copy("assistant.memory.forgotten") }]
+          : [welcomeBubble()],
+      );
     } catch {
       setBubbles((current) => [
         ...current,
@@ -464,12 +740,27 @@ export function AssistantWidget({
   const say = (text: string, isError = false, bagLinks = false) =>
     setBubbles((current) => [...current, { id: nextId(), role: "assistant", text, isError, bagLinks }]);
 
+  /** The back-in-stock email for a product that cannot be ordered now, as the shop's product page offers it. */
+  const offerStockAlert = (card: AssistantCard, text: string) =>
+    setBubbles((current) => {
+      // Tapped again for the same product: the form just opened is enough.
+      if (current[current.length - 1]?.stockAlertFor?.productId === card.productId) return current;
+      return [...current, { id: nextId(), role: "assistant", text, stockAlertFor: card }];
+    });
+  const notifyMe = (card: AssistantCard) =>
+    offerStockAlert(card, copy("assistant.stockAlertIntro", { name: displayProductName(card.name) }));
+
   /**
    * Says what was added, with the way on to the bag and checkout. Adding several products in a row
    * keeps one note at the end (about the latest one), never a stack of the same note and buttons.
+   * The note waits for the cart's own answer: an item it refuses is never reported as added.
    */
-  const sayAdded = (name: string | undefined, added: boolean) => {
-    if (!added) return say(copy("assistant.addFailed"), true);
+  const sayAdded = (name: string | undefined, added: boolean, card?: AssistantCard) => {
+    if (!added) {
+      // The cart refused it (out of stock, not sold here): say so, and offer the back-in-stock email.
+      if (card?.slug && name) return offerStockAlert(card, copy("assistant.addRefused", { name: displayProductName(name) }));
+      return say(copy("assistant.addFailed"), true);
+    }
     const text = name ? copy("assistant.addedNamed", { name: displayProductName(name) }) : copy("assistant.added");
     setBubbles((current) => {
       const last = current[current.length - 1];
@@ -548,7 +839,7 @@ export function AssistantWidget({
       imageUrl: card?.image ?? undefined,
       price: Number.isFinite(price) && price > 0 ? price : undefined,
     });
-    sayAdded(action.name ?? card?.name, added);
+    sayAdded(action.name ?? card?.name, added, card);
   };
 
   /** The shopper tapped "Add" on a card: the shop's normal cart adds it, in this browser. */
@@ -562,7 +853,7 @@ export function AssistantWidget({
       price: Number.isFinite(price) && price > 0 ? price : undefined,
     });
     // The chat says so too, with the way on to the bag and checkout (the header bag can be hidden by the panel).
-    sayAdded(card.name, added);
+    sayAdded(card.name, added, card);
     return added;
   };
 
@@ -596,7 +887,7 @@ export function AssistantWidget({
   const recentProductIds = (): string[] => {
     for (let i = bubbles.length - 1; i >= 0; i -= 1) {
       const cards = bubbles[i].cards;
-      if (cards && cards.length > 0) return cards.slice(0, CARDS_SHOWN).map((card) => card.productId);
+      if (cards && cards.length > 0) return cards.map((card) => card.productId);
     }
     return [];
   };
@@ -621,6 +912,27 @@ export function AssistantWidget({
       ]);
       setBusy(true);
       const mine = (requestNo.current += 1);
+      // One bubble for the answer: the products appear in it first (draft), the final wording
+      // replaces the text in place, so cards (and an Add already tapped) stay where they are.
+      const replyId = nextId();
+      const place = (response: AssistantChatResponse, drafting: boolean) => {
+        const bubble: AssistantBubble = {
+          id: replyId,
+          role: "assistant",
+          text: response.reply.text,
+          cards: response.reply.cards,
+          afterSales: response.reply.afterSales,
+          seeAllHref: response.reply.seeAllHref,
+          quickReplies: drafting ? undefined : response.reply.quickReplies,
+          actions: drafting ? undefined : response.reply.actions,
+          drafting,
+        };
+        setBubbles((current) =>
+          current.some((b) => b.id === replyId)
+            ? current.map((b) => (b.id === replyId ? bubble : b))
+            : [...current, bubble],
+        );
+      };
       try {
         const [result] = await Promise.all([
           send({
@@ -629,25 +941,21 @@ export function AssistantWidget({
             locale,
             recentProductIds: recentProductIds().length ? recentProductIds() : undefined,
             ...(pageProductSlug ? { pageProductSlug } : {}),
+            onDraft: (early) => {
+              if (mine === requestNo.current) place(early, true);
+            },
           }),
           // The dots stay for a moment even when the answer is quick, so the page does not flash.
           new Promise((resolve) => setTimeout(resolve, TYPING_MIN_MS)),
         ]);
         if (mine !== requestNo.current) return;
         if (!openRef.current) setUnread((n) => n + 1);
-        setBubbles((current) => [
-          ...current,
-          {
-            id: nextId(),
-            role: "assistant",
-            text: result.reply.text,
-            cards: result.reply.cards,
-            afterSales: result.reply.afterSales,
-            seeAllHref: result.reply.seeAllHref,
-            quickReplies: result.reply.quickReplies,
-            actions: result.reply.actions,
-          },
-        ]);
+        place(result, false);
+        // After the first product answer, a signed-in customer is asked once whether to remember their taste.
+        if (signedIn && memoryConsent.current === "NOT_ASKED" && result.reply.cards.length > 0) {
+          memoryConsent.current = "DECLINED"; // asked: not again in this visit, whatever they answer
+          setBubbles((current) => [...current, { id: nextId(), role: "assistant", text: copy("assistant.memory.ask"), memoryAsk: true }]);
+        }
       } catch (error) {
         if (mine !== requestNo.current) return;
         const tooMany = error instanceof ApiClientError && error.status === 429;
@@ -668,7 +976,7 @@ export function AssistantWidget({
       }
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps -- recentProductIds only reads `bubbles`
-    [busy, copy, locale, send, zoneCode, bubbles],
+    [busy, copy, locale, send, zoneCode, bubbles, signedIn],
   );
 
   /** "Stop": the answer on its way is dropped and the shopper can ask again at once. */
@@ -764,6 +1072,12 @@ export function AssistantWidget({
           {confirmingClear ? (
             <div role="alertdialog" aria-label={copy("assistant.clear")} data-assistant-clear-confirm className="flex flex-wrap items-center gap-2 border-b border-black/10 bg-amber-50 px-4 py-2 text-xs">
               <p className="m-0 min-w-0 flex-1">{copy("assistant.clearConfirm")}</p>
+              {rememberOn ? (
+                <label className="flex w-full cursor-pointer items-center gap-2">
+                  <input type="checkbox" checked={forgetToo} onChange={(event) => setForgetToo(event.target.checked)} />
+                  {copy("assistant.memory.forgetToo")}
+                </label>
+              ) : null}
               <button type="button" onClick={() => void clearChat()} className={`cursor-pointer rounded-full px-3 py-1 font-medium text-white ${accent}`}>
                 {copy("assistant.clearConfirmYes")}
               </button>
@@ -811,18 +1125,55 @@ export function AssistantWidget({
                         : bubble.isError
                           ? "rounded-xl border-s-2 border-red-700 bg-red-50 px-3 py-2 text-red-900"
                           : // Replies read as open text, like a note from the advisor, not as a boxed form.
-                            "pt-0.5"
+                            // While the final wording is on its way, the first text is a little faded.
+                            `pt-0.5 transition-opacity duration-300 ${bubble.drafting ? "opacity-60" : "opacity-100"}`
                     }
+                    data-drafting={bubble.drafting ? "" : undefined}
                   >
                     <ReplyText text={bubble.text} />
                   </div>
+                  {bubble.stockAlertFor ? <ChatStockAlert card={bubble.stockAlertFor} zoneCode={zoneCode} /> : null}
+                  {bubble.memoryAsk ? (
+                    <div className="flex flex-wrap gap-2" data-assistant-memory-ask>
+                      <button
+                        type="button"
+                        onClick={() => void answerMemory(bubble.id, true)}
+                        className="cursor-pointer rounded-full bg-sa-primary px-4 py-2 text-[12px] font-semibold text-white transition hover:opacity-90"
+                      >
+                        {copy("assistant.memory.yes")}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => void answerMemory(bubble.id, false)}
+                        className="cursor-pointer rounded-full border border-black/15 bg-white px-4 py-2 text-[12px] font-semibold text-sa-primary transition hover:border-black/35"
+                      >
+                        {copy("assistant.memory.no")}
+                      </button>
+                    </div>
+                  ) : null}
                   {bubble.afterSales ? (
                     <AfterSalesCards view={bubble.afterSales} accent={accent} onStart={flow || flowBusy ? undefined : startFlow} />
                   ) : null}
-                  {bubble.cards && bubble.cards.length > 0 ? (
+                  {bubble.cards && bubble.cards.length > GRID_MAX ? (
+                    <ol className="m-0 list-none divide-y divide-black/[0.06] rounded-2xl border border-black/[0.07] bg-[#fcfaf6] p-1.5" data-assistant-cards data-assistant-ranked>
+                      {bubble.cards.map((card, index) => (
+                        <ProductRow key={card.productId} card={card} rank={index + 1} onAdd={addCardToBag} onNotify={notifyMe} />
+                      ))}
+                    </ol>
+                  ) : null}
+                  {bubble.cards && bubble.cards.length > GRID_MAX && bubble.seeAllHref ? (
+                    <LocaleLink
+                      href={bubble.seeAllHref}
+                      data-assistant-see-all
+                      className="flex items-center justify-center rounded-full border border-black/15 bg-white py-2 text-center text-[12px] font-semibold text-sa-primary no-underline transition hover:border-black/35"
+                    >
+                      {copy("assistant.seeAll")}
+                    </LocaleLink>
+                  ) : null}
+                  {bubble.cards && bubble.cards.length > 0 && bubble.cards.length <= GRID_MAX ? (
                     <div className="grid grid-cols-2 gap-2" data-assistant-cards>
-                      {bubble.cards.slice(0, CARDS_SHOWN).map((card) => (
-                        <ProductCard key={card.productId} card={card} onAdd={addCardToBag} />
+                      {bubble.cards.map((card) => (
+                        <ProductCard key={card.productId} card={card} onAdd={addCardToBag} onNotify={notifyMe} />
                       ))}
                       {bubble.seeAllHref ? (
                         <LocaleLink
@@ -911,6 +1262,9 @@ export function AssistantWidget({
                         null,
                       )
                     : null}
+                  {bubble.welcome && browse && browse.length >= 2 && !pageProductSlug ? (
+                    <BrowseTiles tiles={browse} disabled={busy} onAsk={(label) => void submit(copy("assistant.browseAsk", { label }))} />
+                  ) : null}
                   {bubble.quickReplies && bubble.quickReplies.length > 0 ? (
                     bubble.welcome ? (
                       <div className="overflow-hidden rounded-2xl border border-black/[0.08] bg-white" data-assistant-suggestions>

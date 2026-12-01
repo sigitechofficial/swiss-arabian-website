@@ -82,7 +82,8 @@ describe("AssistantWidget: the customer's own orders and requests", () => {
       "/return-terms",
     ]);
     // The shopper's message carried the text only: no order, no customer.
-    expect(send).toHaveBeenCalledWith({ message: "Can I return my order?", zoneCode: "UAE", locale: "en" });
+    // Only the text, market and language; onDraft is a local callback, never sent.
+    expect(send).toHaveBeenCalledWith({ message: "Can I return my order?", zoneCode: "UAE", locale: "en", onDraft: expect.any(Function) });
   });
 
   it("draws the requests as cards, and the follow-up button asks the question again as typed text", async () => {

@@ -13,6 +13,20 @@ export type AssistantCard = {
     currencyCode?: string | null;
     hasValidPrice?: boolean;
   } | null;
+  /** False: shown by the shop but cannot be ordered now. The card offers "Notify me" instead of Add. */
+  available?: boolean;
+  /** The sizes to choose from when adding (each its own product). Absent: one size. First = this card. */
+  sizes?: AssistantCardSize[];
+};
+
+/** One size of a product on a card. */
+export type AssistantCardSize = {
+  productId: string;
+  slug: string;
+  /** As the shop writes it ("CPO - 25ML"). */
+  label: string;
+  priceSummary: AssistantCard["priceSummary"];
+  available?: boolean;
 };
 
 /**
@@ -136,6 +150,12 @@ export type AssistantBubble = {
   isError?: boolean;
   /** Something was just added to the bag: show "View bag" and "Checkout" under this bubble. */
   bagLinks?: boolean;
+  /** This product cannot be ordered now: the bubble holds the "email me when it's available" form. */
+  stockAlertFor?: AssistantCard;
+  /** The products are shown; the final wording of the text is still on its way. */
+  drafting?: boolean;
+  /** Asks a signed-in customer once whether the chat may remember their taste. */
+  memoryAsk?: boolean;
 };
 
 /** Where a return the customer works through in the chat stands. The server holds it; this is what to draw. */

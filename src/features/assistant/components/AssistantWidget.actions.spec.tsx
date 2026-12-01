@@ -97,7 +97,7 @@ describe("assistant actions", () => {
     await user.click(screen.getByRole("button", { name: "Add" }));
     await waitFor(() => expect(addToBag).toHaveBeenCalledTimes(1));
     expect(addToBag).toHaveBeenCalledWith(expect.objectContaining({ slug: "oud-malaki", price: 50 }));
-    expect(await screen.findByRole("button", { name: "Added" })).toBeDisabled;
+    expect(await screen.findByRole("button", { name: "Added" })).toBeInTheDocument();
   });
 
   it("adding several cards in a row keeps one bag note, about the latest product", async () => {

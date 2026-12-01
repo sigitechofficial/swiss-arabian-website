@@ -91,15 +91,10 @@ async function tryRefresh(): Promise<RefreshOutcome> {
   return refreshInFlight;
 }
 
-async function request<T>(
-  method: string,
-  path: string,
-  body?: unknown,
-  options: RequestOptions = {},
-  retried = false,
-): Promise<T> {
+/** The headers every call to the API carries: sign-in token, storefront host, page language. */
+async function requestHeaders(options: RequestOptions, hasBody: boolean): Promise<Headers> {
   const headers = new Headers(options.headers);
-  if (body !== undefined && !headers.has("Content-Type")) {
+  if (hasBody && !headers.has("Content-Type")) {
     headers.set("Content-Type", "application/json");
   }
 
@@ -115,6 +110,17 @@ async function request<T>(
   // The shopper's behaviour ids (only with analytics consent), so the server's observations of this
   // call join their session in the reports (tracker.behaviorIdentityHeaders).
   for (const [name, value] of Object.entries(behaviorIdentityHeaders() ?? {})) headers.set(name, value);
+  return headers;
+}
+
+async function request<T>(
+  method: string,
+  path: string,
+  body?: unknown,
+  options: RequestOptions = {},
+  retried = false,
+): Promise<T> {
+  const headers = await requestHeaders(options, body !== undefined);
 
   const res = await fetch(`${env.apiBaseUrl}${path}`, {
     method,
@@ -206,6 +212,85 @@ export function apiPut<T>(path: string, body?: unknown, options?: RequestOptions
 
 export function apiDelete<T>(path: string, options?: RequestOptions) {
   return request<T>("DELETE", path, undefined, options);
+}
+
+/**
+ * POSTs and reads an answer that streams back as server-sent events (text/event-stream), calling
+ * `onEvent` for each event in order. Same headers and session refresh as every other call. A problem
+ * found before the stream starts comes back as the normal JSON envelope and throws ApiClientError,
+ * like apiPost.
+ */
+export async function apiPostStream(
+  path: string,
+  body: unknown,
+  onEvent: (event: string, data: unknown) => void,
+  options: RequestOptions = {},
+  retried = false,
+): Promise<void> {
+  const headers = await requestHeaders(options, true);
+  headers.set("Accept", "text/event-stream");
+  const res = await fetch(`${env.apiBaseUrl}${path}`, {
+    method: "POST",
+    headers,
+    body: JSON.stringify(body),
+    signal: options.signal,
+  });
+
+  if (!(res.headers.get("content-type") ?? "").includes("text/event-stream") || !res.body) {
+    if (res.status === 401 && !options.skipAuth && !retried) {
+      const outcome = await tryRefresh();
+      if (outcome === "refreshed") return apiPostStream(path, body, onEvent, options, true);
+      if (outcome === "unreachable") throw new ApiClientError(503, { code: CLIENT_ERROR_CODES.unreachable });
+      endSession();
+      throw new ApiClientError(401, { code: CLIENT_ERROR_CODES.sessionEnded });
+    }
+    const text = await res.text();
+    let json: ApiEnvelope<unknown> | null = null;
+    try {
+      json = text ? (JSON.parse(text) as ApiEnvelope<unknown>) : null;
+    } catch {
+      json = null;
+    }
+    throw new ApiClientError(
+      res.status >= 400 ? res.status : 502,
+      json?.error ?? { code: res.status >= 500 || !json ? CLIENT_ERROR_CODES.unreachable : CLIENT_ERROR_CODES.unexpectedResponse },
+      json?.meta?.requestId,
+    );
+  }
+
+  const reader = res.body.getReader();
+  const decoder = new TextDecoder();
+  let buffer = "";
+  const dispatch = (block: string) => {
+    let event = "message";
+    const data: string[] = [];
+    for (const line of block.split("\n")) {
+      if (line.startsWith("event:")) event = line.slice(6).trim();
+      else if (line.startsWith("data:")) data.push(line.slice(5).trimStart());
+    }
+    // A comment (": keep-alive") has no data.
+    if (data.length === 0) return;
+    let parsed: unknown;
+    try {
+      parsed = JSON.parse(data.join("\n"));
+    } catch {
+      return;
+    }
+    onEvent(event, parsed);
+  };
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (value) buffer += decoder.decode(value, { stream: !done });
+    buffer = buffer.replace(/\r\n/g, "\n");
+    let end = buffer.indexOf("\n\n");
+    while (end !== -1) {
+      dispatch(buffer.slice(0, end));
+      buffer = buffer.slice(end + 2);
+      end = buffer.indexOf("\n\n");
+    }
+    if (done) break;
+  }
+  if (buffer.trim()) dispatch(buffer);
 }
 
 /** Expose refresh for session bootstrap (single-flight). */
