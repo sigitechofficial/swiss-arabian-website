@@ -29,6 +29,13 @@ type CheckoutDeliveryProps = {
   countryCode: string;
   regionSet: CountryRegionSet | null;
   beforeFields?: ReactNode;
+  /** A saved-address picker: shown right after the email, where the address starts. */
+  addressPicker?: ReactNode;
+  /**
+   * The chosen saved address, shown instead of the name, phone and address fields (they would
+   * only repeat it). Absent: the fields, for a new address.
+   */
+  savedAddress?: ReactNode;
 };
 
 export function CheckoutDelivery({
@@ -43,6 +50,8 @@ export function CheckoutDelivery({
   countryCode,
   regionSet,
   beforeFields,
+  addressPicker,
+  savedAddress,
 }: CheckoutDeliveryProps) {
   const t = useShopCopy();
   const region = regionSet ? regionSetLabels(regionSet, t) : null;
@@ -65,6 +74,9 @@ export function CheckoutDelivery({
             onChange={(event) => onEmail(event.target.value)}
           />
         </label>
+        {addressPicker}
+        {savedAddress ?? (
+        <>
         <label className={fldFull}>
           <span>{t("auth.fullName")}</span>
           <input
@@ -145,6 +157,8 @@ export function CheckoutDelivery({
             {...bind("postalCode")}
           />
         </label>
+        </>
+        )}
       </div>
     </section>
   );

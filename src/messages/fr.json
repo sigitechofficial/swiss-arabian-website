@@ -2055,7 +2055,6 @@
   "subs.checkout.yourOrder": "Votre commande",
   "subs.checkout.monthly": "Abonnement mensuel",
   "subs.checkout.subscription": "Abonnement",
-  "subs.checkout.badges": "Chiffrement SSL · Total mensuel fixe",
   "subs.success.notScheduled": "Non planifié sur cette page",
   "subs.success.eyebrow": "Paiement réussi",
   "subs.success.title": "Votre abonnement est {activated}.",

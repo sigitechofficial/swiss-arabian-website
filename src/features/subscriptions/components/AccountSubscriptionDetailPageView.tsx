@@ -188,6 +188,14 @@ function SubscriptionDetailPage({ id, zoneCode, brandCode }: { id: string; zoneC
   // below keeps every month's status and Track order.
   const onItsWay = [...months].reverse().find((row) => row.orderId && row.delivery !== "DELIVERED") ?? null;
   const price = detail.data ? subscriptionPriceLines(detail.data, t) : null;
+  // J9 (2026-12-01): the next payment as it will be charged (a discount code's boxes cost less);
+  // the monthly total when the server gives none.
+  const nextAmountLabel = detail.data?.nextCharge?.amount
+    ? formatMoney(detail.data.nextCharge.amount, detail.data.currencyCode)
+    : price?.available
+      ? formatMoney(price.totalAmount, detail.data!.currencyCode)
+      : "";
+  const discount = detail.data?.discount ?? null;
   const completed = months.filter((row) => row.payment === "PAID").length;
   // Paused billing days are not plan months.
   const planMonths = planRows.length;
@@ -277,9 +285,9 @@ function SubscriptionDetailPage({ id, zoneCode, brandCode }: { id: string; zoneC
                           : nextBox?.fragrance
                             ? t("subs.detail.nextBoxHint", {
                                 fragrance: nextBox.fragrance,
-                                amount: price?.available ? formatMoney(price.totalAmount, detail.data.currencyCode) : "",
+                                amount: nextAmountLabel,
                               })
-                            : t("subs.note.chargeAmount", { amount: price?.available ? formatMoney(price.totalAmount, detail.data.currencyCode) : "" })
+                            : t("subs.note.chargeAmount", { amount: nextAmountLabel })
                       : detail.data.status === "PENDING_ACTIVATION"
                         ? t("subs.detail.noPayment")
                         : t("subs.detail.nextSaved")
@@ -379,6 +387,26 @@ function SubscriptionDetailPage({ id, zoneCode, brandCode }: { id: string; zoneC
                     <div className="flex justify-between"><dt className="text-[#6E5A50]">{t("orders.shipping")}</dt><dd className="m-0 font-semibold">{detail.data.shippingMode === "EXTRA_FIXED" ? formatMoney(detail.data.shippingAmount ?? "", detail.data.currencyCode) : t("subs.included")}</dd></div>
                     <div className="h-px bg-[#EDE4D6]" />
                     <div className="flex justify-between text-base"><dt className="font-semibold">{t("subs.detail.monthlyTotal")}</dt><dd className="m-0 font-semibold">{price?.available ? formatMoney(price.totalAmount, detail.data.currencyCode) : "—"}</dd></div>
+                    {discount ? (
+                      <>
+                        <div className="flex justify-between gap-3" data-subscription-discount="">
+                          <dt className="text-[#6E5A50]">{t("subs.discount.line", { code: discount.code })}</dt>
+                          <dd className="m-0 text-end font-semibold">
+                            {discount.discountType === "PERCENTAGE"
+                              ? t("subs.detail.discountPercent", { value: Number(discount.discountValue) })
+                              : t("subs.detail.discountAmount", { amount: formatMoney(discount.discountValue, detail.data.currencyCode) })}
+                            <span className="block text-xs font-normal text-[#6E5A50]">
+                              {discount.boxesLeft > 0
+                                ? t("subs.detail.discountBoxesLeft", { count: discount.boxesLeft, total: discount.boxCount })
+                                : t("subs.detail.discountUsed")}
+                            </span>
+                          </dd>
+                        </div>
+                        {discount.boxesLeft > 0 && nextAmountLabel ? (
+                          <div className="flex justify-between"><dt className="text-[#6E5A50]">{t("subs.detail.nextPayment")}</dt><dd className="m-0 font-semibold">{nextAmountLabel}</dd></div>
+                        ) : null}
+                      </>
+                    ) : null}
                   </dl>
                   {detail.data.paymentMethod || detail.data.actions.canReplacePaymentMethod ? (
                     <SubscriptionPaymentMethodSection
@@ -422,7 +450,7 @@ function SubscriptionDetailPage({ id, zoneCode, brandCode }: { id: string; zoneC
                     recovery={detail.data.paymentRecovery}
                     actions={detail.data.actions}
                     monthLabel={recoveryMonth}
-                    amountLabel={price?.available ? formatMoney(price.totalAmount, detail.data.currencyCode) : null}
+                    amountLabel={nextAmountLabel || null}
                     formatDate={shortDate}
                     onAuthenticate={authenticateRenewal}
                     onRetry={async () => {
