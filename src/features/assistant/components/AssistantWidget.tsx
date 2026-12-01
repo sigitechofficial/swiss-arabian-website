@@ -35,13 +35,22 @@ import type {
 } from "../types";
 import { readSellingMoney } from "@/features/catalog/utils/priceSummary";
 import { ABOVE_BOTTOM_BAR } from "@/lib/layout/bottomBar";
+import { usePathname } from "next/navigation";
+import { ChatBag } from "./ChatBag";
+import { displayProductName } from "./productName";
+
+/** The product page the shopper is on ("/products/<handle>", with or without a language prefix). */
+function productSlugFrom(pathname: string | null): string | null {
+  const match = /\/products\/([a-z0-9][a-z0-9-]*)\/?$/i.exec(pathname ?? "");
+  return match ? match[1] : null;
+}
 
 type Props = {
   zoneCode: string;
   locale: string;
   /** Replaceable in tests. */
   send?: (input: AssistantSendInput) => Promise<AssistantChatResponse>;
-  loadHistory?: (zoneCode: string) => Promise<AssistantHistory>;
+  loadHistory?: (zoneCode: string, locale?: string) => Promise<AssistantHistory>;
   clearHistory?: (zoneCode: string) => Promise<void>;
   handoff?: (input: AssistantHandoffInput) => Promise<{ ticketNumber: string }>;
   /** The return the customer works through in the chat. Replaceable in tests. */
@@ -49,6 +58,9 @@ type Props = {
   /** Adds a product to the bag through the shop's normal cart. Resolves false when it could not. */
   addToBag?: (product: { slug: string; name: string; imageUrl?: string; price?: number }) => Promise<boolean>;
 };
+
+/** Product cards shown under a reply: a 2 x 2 grid, so "the second one" is always one the shopper can see. */
+const CARDS_SHOWN = 4;
 
 /** The least time the typing dots show, in milliseconds. */
 const TYPING_MIN_MS = 450;
@@ -61,10 +73,12 @@ const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
  * shopper's own sign-in help and account pages. Anything else from the backend is not shown.
  */
 const OWN_PAGE =
-  /^\/(?:(?:policies|pages)\/[a-z0-9][a-z0-9-]*|track|forgot-password|account(?:\/(?:profile|orders|addresses|security))?)$/i;
+  /^\/(?:(?:policies|pages)\/[a-z0-9][a-z0-9-]*|track|cart|checkout|forgot-password|account(?:\/(?:profile|orders|addresses|security))?)$/i;
 const isOwnPagePath = (path: string) => OWN_PAGE.test(path);
 
 type HandoffValues = { name: string; email: string; phone: string; note: string };
+
+
 
 /** The small form shown when the shopper asks to send the chat to customer care. */
 function HandoffForm({
@@ -160,20 +174,22 @@ function ProductCard({
   const body = (
     <>
       {image ? (
-        <span className="relative flex h-28 w-full items-center justify-center overflow-hidden rounded-lg bg-black/5">
+        <span className="relative flex aspect-square w-full items-center justify-center overflow-hidden rounded-lg">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={image} alt="" loading="lazy" className="h-full w-full object-contain" />
+          <img src={image} alt="" loading="lazy" className="h-full w-full object-contain transition duration-300 group-hover:scale-105" />
           {percentOff >= 1 ? (
-            <span data-assistant-badge className="absolute start-1 top-1 rounded-full bg-red-700 px-1.5 py-0.5 text-[10px] font-medium text-white">
+            <span data-assistant-badge className="absolute start-1.5 top-1.5 rounded-full bg-terra px-1.5 py-0.5 text-[10px] font-semibold text-white">
               {copy("assistant.percentOff", { percent: String(percentOff) })}
             </span>
           ) : null}
         </span>
       ) : null}
-      <span className="mt-2 line-clamp-2 text-xs font-medium leading-snug">{card.name}</span>
+      <span dir="auto" className="mt-2.5 line-clamp-2 min-h-[2.5em] text-[12.5px] font-medium leading-[1.25]" title={card.name}>
+        {displayProductName(card.name)}
+      </span>
       {showPrice ? (
-        <span className="mt-1 text-xs">
-          {onSale ? <s className="me-1 opacity-60">{formatMoney(compareAt, currency)}</s> : null}
+        <span className="mt-1 text-[12.5px] font-semibold">
+          {onSale ? <s className="me-1.5 font-normal opacity-50">{formatMoney(compareAt, currency)}</s> : null}
           {formatMoney(price, currency)}
           {!image && percentOff >= 1 ? (
             <span data-assistant-badge className="ms-1 text-red-700">
@@ -186,7 +202,7 @@ function ProductCard({
   );
   const linkClass = "flex flex-col text-start text-sa-primary no-underline";
   return (
-    <div className="flex w-36 shrink-0 flex-col rounded-xl border border-black/10 bg-white p-2 text-start text-sa-primary">
+    <div className="group flex min-w-0 flex-col rounded-2xl border border-black/[0.07] bg-white p-2 text-start text-sa-primary shadow-[0_1px_2px_rgba(0,0,0,0.04)] transition hover:shadow-[0_6px_18px_-8px_rgba(0,0,0,0.25)]">
       {card.slug ? (
         <LocaleLink
           href={`/products/${card.slug}`}
@@ -204,7 +220,11 @@ function ProductCard({
           data-assistant-add
           onClick={() => void add()}
           disabled={state === "adding"}
-          className="mt-2 cursor-pointer rounded-full border border-black/20 bg-white px-2 py-1 text-xs font-medium hover:bg-black/5 disabled:cursor-default disabled:opacity-60"
+          className={`mt-2 h-8 cursor-pointer rounded-full text-[11.5px] font-semibold tracking-wide transition disabled:cursor-default ${
+            state === "added"
+              ? "border border-emerald-700/30 bg-emerald-50 text-emerald-800"
+              : "bg-sa-primary text-white hover:opacity-90 disabled:opacity-60"
+          }`}
         >
           {copy(state === "adding" ? "assistant.adding" : state === "added" ? "assistant.addedShort" : "assistant.add")}
         </button>
@@ -260,32 +280,44 @@ export function AssistantWidget({
   const historyRequested = useRef(false);
   const idCounter = useRef(0);
   const listRef = useRef<HTMLDivElement>(null);
-  const inputRef = useRef<HTMLInputElement>(null);
+  const inputRef = useRef<HTMLTextAreaElement>(null);
+  // Scrolling: whether the shopper is at the end of the chat, and whether an answer arrived while
+  // they were reading higher up (then the view stays put and a "New reply" button shows).
+  const nearBottom = useRef(true);
+  const [showJump, setShowJump] = useState(false);
+  const [unseenReply, setUnseenReply] = useState(false);
+  const [confirmingClear, setConfirmingClear] = useState(false);
   const accent = getBrandConfig().themeKey === "sapil" ? "bg-sapil-accent" : "bg-terra";
 
   const nextId = () => `m${(idCounter.current += 1)}`;
+  const pageProductSlug = productSlugFrom(usePathname());
 
-  /** A greeting and three ways to start. */
+  /** A greeting and three ways to start; on a product page, three questions about that product. */
   const welcomeBubble = (): AssistantBubble => ({
     id: nextId(),
     role: "assistant",
     text: firstName ? copy("assistant.welcomeNamed", { name: firstName }) : copy("assistant.welcome"),
     welcome: true,
-    quickReplies: [
-      copy("assistant.quick.suggest"),
-      copy("assistant.quick.bestsellers"),
-      copy("assistant.quick.track"),
-    ],
+    quickReplies: pageProductSlug
+      ? [copy("assistant.quick.thisNotes"), copy("assistant.quick.thisSimilar"), copy("assistant.quick.suggest")]
+      : [copy("assistant.quick.suggest"), copy("assistant.quick.bestsellers"), copy("assistant.quick.track")],
   });
 
   /** First time the window opens: bring back a signed-in customer's earlier chat, else greet. */
   const loadEarlierChat = async () => {
     try {
-      const history = await loadHistory(zoneCode);
+      const history = await loadHistory(zoneCode, locale);
       setSignedIn(history.signedIn);
       setRetentionDays(history.retentionDays ?? null);
       if (history.messages.length > 0) {
-        setBubbles(history.messages.map((m) => ({ id: nextId(), role: m.role, text: m.text })));
+        setBubbles(
+          history.messages.map((m) => ({
+            id: nextId(),
+            role: m.role,
+            text: m.text,
+            ...(m.cards?.length ? { cards: m.cards } : {}),
+          })),
+        );
       } else {
         setBubbles([welcomeBubble()]);
       }
@@ -307,6 +339,7 @@ export function AssistantWidget({
   };
 
   const clearChat = async () => {
+    setConfirmingClear(false);
     try {
       await clearHistory(zoneCode);
       setFlow(null);
@@ -352,6 +385,13 @@ export function AssistantWidget({
     if (!list || typeof list.scrollTo !== "function") return;
     const behavior: ScrollBehavior = window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches ? "auto" : "smooth";
     const last = bubbles[bubbles.length - 1];
+    // The shopper scrolled up to read while the answer was on its way: keep their place and say
+    // that a reply is waiting, instead of pulling them away from what they are reading.
+    if (last?.role === "assistant" && !busy && !nearBottom.current) {
+      setUnseenReply(true);
+      setShowJump(true);
+      return;
+    }
     if (last?.role === "assistant" && !busy) {
       const row = list.querySelector<HTMLElement>(`[data-bubble-id="${last.id}"]`);
       if (row && row.offsetHeight > list.clientHeight - 24) {
@@ -363,11 +403,34 @@ export function AssistantWidget({
     list.scrollTo({ top: list.scrollHeight, behavior });
   }, [bubbles, busy, flow]);
 
+  /** Keeps track of where the shopper is in the chat, for the "More below" / "New reply" button. */
+  const onListScroll = () => {
+    const list = listRef.current;
+    if (!list) return;
+    const below = list.scrollHeight - list.scrollTop - list.clientHeight;
+    nearBottom.current = below < 48;
+    setShowJump(below > 120);
+    if (below < 48) setUnseenReply(false);
+  };
+
+  const jumpToEnd = () => {
+    const list = listRef.current;
+    if (!list) return;
+    // A waiting reply is read from its start; otherwise go to the end.
+    const last = bubbles[bubbles.length - 1];
+    const row = unseenReply && last ? list.querySelector<HTMLElement>(`[data-bubble-id="${last.id}"]`) : null;
+    const top = row
+      ? list.scrollTop + row.getBoundingClientRect().top - list.getBoundingClientRect().top - 12
+      : list.scrollHeight;
+    list.scrollTo({ top, behavior: "smooth" });
+    setUnseenReply(false);
+  };
+
   const finishActions = (bubbleId: string) =>
     setBubbles((current) => current.map((b) => (b.id === bubbleId ? { ...b, actionsDone: true } : b)));
 
-  const say = (text: string, isError = false) =>
-    setBubbles((current) => [...current, { id: nextId(), role: "assistant", text, isError }]);
+  const say = (text: string, isError = false, bagLinks = false) =>
+    setBubbles((current) => [...current, { id: nextId(), role: "assistant", text, isError, bagLinks }]);
 
   const flowScope = { zoneCode, locale, ...(!signedIn && guestProof ? { code: guestProof.code } : {}) };
 
@@ -439,7 +502,7 @@ export function AssistantWidget({
       imageUrl: card?.image ?? undefined,
       price: Number.isFinite(price) && price > 0 ? price : undefined,
     });
-    say(copy(added ? "assistant.added" : "assistant.addFailed"), !added);
+    say(copy(added ? "assistant.added" : "assistant.addFailed"), !added, added);
   };
 
   /** The shopper tapped "Add" on a card: the shop's normal cart adds it, in this browser. */
@@ -452,7 +515,8 @@ export function AssistantWidget({
       imageUrl: card.image ?? undefined,
       price: Number.isFinite(price) && price > 0 ? price : undefined,
     });
-    if (!added) say(copy("assistant.addFailed"), true);
+    // The chat says so too, with the way on to the bag and checkout (the header bag can be hidden by the panel).
+    say(copy(added ? "assistant.added" : "assistant.addFailed"), !added, added);
     return added;
   };
 
@@ -486,7 +550,7 @@ export function AssistantWidget({
   const recentProductIds = (): string[] => {
     for (let i = bubbles.length - 1; i >= 0; i -= 1) {
       const cards = bubbles[i].cards;
-      if (cards && cards.length > 0) return cards.slice(0, 5).map((card) => card.productId);
+      if (cards && cards.length > 0) return cards.slice(0, CARDS_SHOWN).map((card) => card.productId);
     }
     return [];
   };
@@ -496,15 +560,29 @@ export function AssistantWidget({
       const text = raw.trim();
       if (!text || busy) return;
       setDraft("");
+      nearBottom.current = true;
+      setUnseenReply(false);
       setBubbles((current) => [
-        // Buttons belong to the answer they came with; once a new message goes out they go away.
-        ...current.map((b) => (b.quickReplies ? { ...b, quickReplies: undefined } : b)),
+        // Buttons belong to the answer they came with; once a new message goes out they go away. An
+        // old "Yes, add to bag" would add a product the conversation has moved on from, so it goes too.
+        ...current.map((b) => {
+          const actions = b.actions?.filter((a) => a.type !== "ADD_TO_BAG");
+          return b.quickReplies || actions?.length !== b.actions?.length
+            ? { ...b, quickReplies: undefined, actions }
+            : b;
+        }),
         { id: nextId(), role: "user", text },
       ]);
       setBusy(true);
       try {
         const [result] = await Promise.all([
-          send({ message: text, zoneCode, locale, recentProductIds: recentProductIds().length ? recentProductIds() : undefined }),
+          send({
+            message: text,
+            zoneCode,
+            locale,
+            recentProductIds: recentProductIds().length ? recentProductIds() : undefined,
+            ...(pageProductSlug ? { pageProductSlug } : {}),
+          }),
           // The dots stay for a moment even when the answer is quick, so the page does not flash.
           new Promise((resolve) => setTimeout(resolve, TYPING_MIN_MS)),
         ]);
@@ -555,25 +633,24 @@ export function AssistantWidget({
           aria-label={copy("assistant.title")}
           data-assistant-panel
           // Above the fixed site header (z-200), below on-site pop-ups (z-210/220).
-          className="fixed inset-x-0 bottom-0 z-[205] flex h-[88dvh] flex-col overflow-hidden rounded-t-2xl border border-black/10 bg-white text-sa-primary shadow-[0_24px_64px_-16px_rgba(0,0,0,0.3)] sm:inset-x-auto sm:bottom-[calc(4.75rem+var(--sa-bottom-bar,0px))] sm:end-4 sm:h-[min(calc(100dvh-6.5rem),46rem)] sm:w-[25rem] sm:rounded-2xl sa-assistant-pop sa-assistant-font"
+          className="fixed inset-x-0 bottom-0 z-[205] flex h-[88dvh] flex-col overflow-hidden rounded-t-[1.25rem] border border-black/[0.08] bg-cream text-sa-primary shadow-[0_30px_80px_-20px_rgba(40,20,10,0.35)] sm:inset-x-auto sm:bottom-[calc(4.75rem+var(--sa-bottom-bar,0px))] sm:end-4 sm:h-[min(calc(100dvh-11rem),46rem)] sm:w-[26rem] sm:rounded-[1.25rem] sa-assistant-pop sa-assistant-font"
         >
-          <header className={`flex items-center gap-3 px-4 py-3.5 text-white ${accent}`}>
-            <AssistantAvatar size={40} accent="bg-white/25" online ring />
+          {/* A light header in the house's colours: the mark, the name, a quiet status. No heavy colour block. */}
+          <header className="relative flex items-center gap-3 border-b border-black/[0.07] bg-white px-4 py-3">
+            <span className={`absolute inset-x-0 top-0 h-[3px] ${accent}`} aria-hidden="true" />
+            <AssistantAvatar size={38} accent={accent} online />
             <div className="min-w-0 flex-1">
-              <h2 className="m-0 truncate text-[15px] font-semibold leading-tight">{copy("assistant.title")}</h2>
-              <p className="m-0 mt-0.5 flex items-center gap-1.5 truncate text-[11.5px] leading-tight text-white/85">
-                <span className="size-1.5 shrink-0 rounded-full bg-emerald-300" aria-hidden="true" />
-                <span className="truncate">{copy("assistant.status")}</span>
-              </p>
+              <h2 className="m-0 truncate text-[14.5px] font-semibold leading-tight tracking-[0.01em]">{copy("assistant.title")}</h2>
+              <p className="m-0 mt-0.5 truncate text-[11.5px] leading-tight text-sa-primary/55">{copy("assistant.status")}</p>
             </div>
             <div className="flex shrink-0 items-center gap-1">
               {bubbles.some((bubble) => bubble.role === "user") ? (
                 <button
                   type="button"
-                  onClick={() => void clearChat()}
+                  onClick={() => setConfirmingClear(true)}
                   aria-label={copy("assistant.clear")}
                   title={copy("assistant.clear")}
-                  className="flex size-8 cursor-pointer items-center justify-center rounded-md text-white/90 transition hover:bg-white/15 focus-visible:outline focus-visible:outline-2 focus-visible:outline-white"
+                  className="flex size-8 cursor-pointer items-center justify-center rounded-full text-sa-primary/60 transition hover:bg-black/[0.05] hover:text-sa-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-black/40"
                 >
                   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
                     <path
@@ -590,7 +667,7 @@ export function AssistantWidget({
                 type="button"
                 onClick={() => setOpen(false)}
                 aria-label={copy("assistant.close")}
-                className="flex size-8 cursor-pointer items-center justify-center rounded-md text-white/90 transition hover:bg-white/15 focus-visible:outline focus-visible:outline-2 focus-visible:outline-white"
+                className="flex size-8 cursor-pointer items-center justify-center rounded-full text-sa-primary/60 transition hover:bg-black/[0.05] hover:text-sa-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-black/40"
               >
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
                   <path d="M6 6l12 12M18 6 6 18" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
@@ -599,37 +676,57 @@ export function AssistantWidget({
             </div>
           </header>
 
-          {historyLoaded && !signedIn ? (
-            <p className="m-0 border-b border-black/10 bg-black/[0.03] px-4 py-2 text-[11.5px] leading-snug text-sa-primary/70" data-assistant-guest-note>
-              {retentionDays ? copy("assistant.guestNoteSaved", { days: retentionDays }) : copy("assistant.guestNote")}
-              {!flow && !guestFormOpen ? (
-                <button
-                  type="button"
-                  data-assistant-guest-return-open
-                  onClick={() => setGuestFormOpen(true)}
-                  className="ms-2 cursor-pointer font-medium underline underline-offset-2"
-                >
-                  {copy("assistant.guestReturn.open")}
-                </button>
-              ) : null}
-            </p>
+          {confirmingClear ? (
+            <div role="alertdialog" aria-label={copy("assistant.clear")} data-assistant-clear-confirm className="flex flex-wrap items-center gap-2 border-b border-black/10 bg-amber-50 px-4 py-2 text-xs">
+              <p className="m-0 min-w-0 flex-1">{copy("assistant.clearConfirm")}</p>
+              <button type="button" onClick={() => void clearChat()} className={`cursor-pointer rounded-full px-3 py-1 font-medium text-white ${accent}`}>
+                {copy("assistant.clearConfirmYes")}
+              </button>
+              <button type="button" onClick={() => setConfirmingClear(false)} className="cursor-pointer rounded-full border border-black/20 bg-white px-3 py-1 hover:bg-black/5">
+                {copy("assistant.handoff.cancel")}
+              </button>
+            </div>
           ) : null}
 
-          <div ref={listRef} className="flex-1 space-y-4 overflow-y-auto bg-[#faf8f5] px-4 py-4 text-[13px] leading-relaxed" aria-live="polite">
-            {bubbles.map((bubble) => (
+          <div ref={listRef} onScroll={onListScroll} className="sa-assistant-scroll flex-1 space-y-5 overflow-y-auto px-4 pb-5 pt-4 text-[13.5px] leading-[1.6]" aria-live="polite">
+            {/* The guest note scrolls with the chat (it used to sit on top as a banner). */}
+            {historyLoaded && !signedIn ? (
+              <p className="m-0 text-center text-[11px] leading-snug text-sa-primary/50" data-assistant-guest-note>
+                {retentionDays ? copy("assistant.guestNoteSaved", { days: retentionDays }) : copy("assistant.guestNote")}
+              </p>
+            ) : null}
+            {bubbles.map((bubble, index) => {
+              // The mark shows once at the start of each run of assistant messages, not beside every reply.
+              const firstOfGroup = bubble.role === "assistant" && bubbles[index - 1]?.role !== "assistant";
+              return (
               <div
                 key={bubble.id}
                 data-bubble-id={bubble.id}
-                className={bubble.role === "user" ? "sa-assistant-rise flex justify-end" : "sa-assistant-rise flex items-start justify-start gap-2"}
+                className={
+                  bubble.role === "user"
+                    ? "sa-assistant-rise flex justify-end"
+                    : `sa-assistant-rise flex items-start justify-start gap-2.5 ${firstOfGroup ? "" : "-mt-2"}`
+                }
               >
-                {bubble.role === "assistant" ? <AssistantAvatar size={26} accent={accent} /> : null}
-                <div className={bubble.role === "user" ? "max-w-[88%] space-y-2.5" : "min-w-0 max-w-[calc(100%-2rem)] space-y-2.5"}>
+                {bubble.role === "assistant" ? (
+                  firstOfGroup ? (
+                    <AssistantAvatar size={26} accent={accent} />
+                  ) : (
+                    <span className="w-[26px] shrink-0" aria-hidden="true" />
+                  )
+                ) : null}
+                <div className={bubble.role === "user" ? "max-w-[82%] space-y-2.5" : "min-w-0 flex-1 space-y-3"}>
                   <div
                     data-bubble={bubble.role}
+                    // Each message follows its own text: an Arabic reply reads right to left on an English page.
+                    dir="auto"
                     className={
                       bubble.role === "user"
-                        ? `rounded-2xl rounded-ee-md px-3.5 py-2.5 text-white shadow-sm ${accent}`
-                        : `rounded-2xl rounded-es-md border px-3.5 py-2.5 shadow-sm ${bubble.isError ? "border-red-200 bg-red-50 text-red-800" : "border-black/10 bg-white"}`
+                        ? "rounded-[1.15rem] rounded-ee-md bg-sa-primary px-4 py-2.5 text-white"
+                        : bubble.isError
+                          ? "rounded-xl border-s-2 border-red-700 bg-red-50 px-3 py-2 text-red-900"
+                          : // Replies read as open text, like a note from the advisor, not as a boxed form.
+                            "pt-0.5"
                     }
                   >
                     <ReplyText text={bubble.text} />
@@ -638,15 +735,15 @@ export function AssistantWidget({
                     <AfterSalesCards view={bubble.afterSales} accent={accent} onStart={flow || flowBusy ? undefined : startFlow} />
                   ) : null}
                   {bubble.cards && bubble.cards.length > 0 ? (
-                    <div className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1" data-assistant-cards>
-                      {bubble.cards.map((card) => (
+                    <div className="grid grid-cols-2 gap-2" data-assistant-cards>
+                      {bubble.cards.slice(0, CARDS_SHOWN).map((card) => (
                         <ProductCard key={card.productId} card={card} onAdd={addCardToBag} />
                       ))}
                       {bubble.seeAllHref ? (
                         <LocaleLink
                           href={bubble.seeAllHref}
                           data-assistant-see-all
-                          className="flex w-24 shrink-0 items-center justify-center rounded-xl border border-black/10 bg-white p-2 text-center text-xs font-medium text-sa-primary no-underline"
+                          className="col-span-2 flex items-center justify-center rounded-full border border-black/15 bg-white py-2 text-center text-[12px] font-semibold text-sa-primary no-underline transition hover:border-black/35"
                         >
                           {copy("assistant.seeAll")}
                         </LocaleLink>
@@ -660,14 +757,14 @@ export function AssistantWidget({
                             <button
                               type="button"
                               onClick={() => void confirmAdd(bubble, action)}
-                              className={`cursor-pointer rounded-full px-3 py-1.5 text-xs text-white ${accent}`}
+                              className="cursor-pointer rounded-full bg-sa-primary px-4 py-2 text-[12px] font-semibold text-white transition hover:opacity-90"
                             >
                               {action.confirmLabel}
                             </button>
                             <button
                               type="button"
                               onClick={() => declineAdd(bubble)}
-                              className="cursor-pointer rounded-full border border-black/20 bg-white px-3 py-1.5 text-xs hover:bg-black/5"
+                              className="cursor-pointer rounded-full border border-black/15 bg-white px-4 py-2 text-[12px] font-medium hover:border-black/35"
                             >
                               {action.cancelLabel}
                             </button>
@@ -686,8 +783,11 @@ export function AssistantWidget({
                               type="button"
                               data-assistant-handoff-button
                               onClick={() => setHandoffOpenFor(bubble.id)}
-                              className="cursor-pointer rounded-full border border-black/20 bg-white px-3 py-1.5 text-xs hover:bg-black/5"
+                              className="inline-flex w-fit cursor-pointer items-center gap-2 rounded-full border border-black/15 bg-white px-4 py-2 text-[12px] font-semibold text-sa-primary transition hover:border-black/35"
                             >
+                              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                                <path d="M4 5h16v10H9l-4 3v-3H4z" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round" />
+                              </svg>
                               {action.label}
                             </button>
                           )
@@ -712,27 +812,32 @@ export function AssistantWidget({
                               key={`page-${action.path}`}
                               href={action.path}
                               data-assistant-open-page
-                              className="block w-fit rounded-full border border-black/15 bg-white px-3.5 py-1.5 text-xs font-medium text-sa-primary no-underline transition hover:border-black/40 hover:bg-black/[0.03]"
+                              className="inline-flex w-fit items-center gap-1.5 text-[12.5px] font-semibold text-terra underline decoration-terra/30 underline-offset-4 transition hover:decoration-terra"
                             >
                               {action.label}
+                              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" aria-hidden="true" className="rtl:-scale-x-100">
+                                <path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+                              </svg>
                             </LocaleLink>
                           ) : null
+                        ) : action.type === "SHOW_BAG" ? (
+                          <ChatBag key="bag" accent={accent} />
                         ) : // An action type this website does not know (a newer server): drawn as nothing, never as a hand-off button.
                         null,
                       )
                     : null}
                   {bubble.quickReplies && bubble.quickReplies.length > 0 ? (
                     bubble.welcome ? (
-                      <div className="grid gap-2" data-assistant-suggestions>
+                      <div className="overflow-hidden rounded-2xl border border-black/[0.08] bg-white" data-assistant-suggestions>
                         {bubble.quickReplies.map((label, index) => (
                           <button
                             key={label}
                             type="button"
                             disabled={busy}
                             onClick={() => void submit(label)}
-                            className="group flex cursor-pointer items-center gap-3 rounded-xl border border-black/10 bg-white px-3 py-2.5 text-start text-[13px] font-medium text-sa-primary shadow-sm transition hover:-translate-y-px hover:border-black/30 hover:shadow focus-visible:outline focus-visible:outline-2 focus-visible:outline-black/40 disabled:opacity-50"
+                            className="group flex w-full cursor-pointer items-center gap-3 border-b border-black/[0.06] px-3.5 py-3 text-start text-[13px] font-medium text-sa-primary transition last:border-b-0 hover:bg-cream focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-black/40 disabled:opacity-50"
                           >
-                            <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-black/[0.04] text-sa-primary/80 transition group-hover:bg-black/[0.07]">
+                            <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-cream text-terra transition group-hover:bg-white">
                               <SuggestionIcon index={index} />
                             </span>
                             <span className="min-w-0 flex-1">{label}</span>
@@ -743,14 +848,14 @@ export function AssistantWidget({
                         ))}
                       </div>
                     ) : (
-                      <div className="flex flex-wrap gap-2">
+                      <div className="flex flex-wrap gap-1.5" data-assistant-chips>
                         {bubble.quickReplies.map((label) => (
                           <button
                             key={label}
                             type="button"
                             disabled={busy}
                             onClick={() => void submit(label)}
-                            className="cursor-pointer rounded-full border border-black/15 bg-white px-3 py-1.5 text-xs font-medium text-sa-primary transition hover:border-black/40 hover:bg-black/[0.03] focus-visible:outline focus-visible:outline-2 focus-visible:outline-black/40 disabled:opacity-50"
+                            className="max-w-full cursor-pointer truncate rounded-full border border-black/[0.12] bg-white px-2.5 py-1 text-[11px] font-medium text-sa-primary transition hover:border-sa-primary hover:bg-sa-primary hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-black/40 disabled:opacity-50"
                           >
                             {label}
                           </button>
@@ -758,9 +863,20 @@ export function AssistantWidget({
                       </div>
                     )
                   ) : null}
+                  {bubble.bagLinks ? (
+                    <div className="flex flex-wrap gap-2" data-assistant-bag-links>
+                      <LocaleLink href="/cart" className="rounded-full bg-sa-primary px-4 py-2 text-[12px] font-semibold text-white no-underline transition hover:opacity-90">
+                        {copy("assistant.viewBag")}
+                      </LocaleLink>
+                      <LocaleLink href="/checkout" className="rounded-full border border-black/15 bg-white px-4 py-2 text-[12px] font-semibold text-sa-primary no-underline transition hover:border-black/35">
+                        {copy("assistant.checkout")}
+                      </LocaleLink>
+                    </div>
+                  ) : null}
                 </div>
               </div>
-            ))}
+              );
+            })}
             {!signedIn && guestFormOpen && !flow ? (
               <div className="sa-assistant-rise flex items-start gap-2">
                 <AssistantAvatar size={26} accent={accent} />
@@ -791,15 +907,19 @@ export function AssistantWidget({
               </div>
             ) : null}
             {busy || loadingHistory ? (
-              <div className="flex items-start gap-2" role="status">
-                <AssistantAvatar size={26} accent={accent} />
-                <div className="inline-flex items-center gap-2 rounded-2xl rounded-es-md border border-black/10 bg-white px-3.5 py-3 shadow-sm">
+              <div className="flex items-center gap-2.5" role="status">
+                {bubbles[bubbles.length - 1]?.role === "assistant" ? (
+                  <span className="w-[26px] shrink-0" aria-hidden="true" />
+                ) : (
+                  <AssistantAvatar size={26} accent={accent} />
+                )}
+                <div className="inline-flex items-center gap-2 rounded-full bg-white px-3.5 py-2.5 ring-1 ring-black/[0.06]">
                   <span className="sr-only">{copy("assistant.typing")}</span>
                   <span className="inline-flex gap-1" aria-hidden="true">
                     {[0, 150, 300].map((delay) => (
                       <i
                         key={delay}
-                        className="size-1.5 animate-bounce rounded-full bg-current opacity-40"
+                        className="size-1.5 animate-bounce rounded-full bg-terra/70"
                         style={{ animationDelay: `${delay}ms` }}
                       />
                     ))}
@@ -809,42 +929,70 @@ export function AssistantWidget({
             ) : null}
           </div>
 
-          <form onSubmit={onSubmit} className="border-t border-black/10 bg-white px-3 py-3">
+          {showJump ? (
+            <div className="relative h-0">
+              <button
+                type="button"
+                onClick={jumpToEnd}
+                data-assistant-jump
+                className={`absolute inset-x-0 bottom-3 z-10 mx-auto flex w-fit cursor-pointer items-center gap-1.5 rounded-full px-3.5 py-1.5 text-[11.5px] font-semibold shadow-[0_6px_18px_-6px_rgba(0,0,0,0.35)] ${unseenReply ? "bg-sa-primary text-white" : "bg-white text-sa-primary ring-1 ring-black/10"}`}
+              >
+                {copy(unseenReply ? "assistant.newReply" : "assistant.moreBelow")}
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <path d="M12 5v14M6 13l6 6 6-6" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
+              </button>
+            </div>
+          ) : null}
+
+          <form onSubmit={onSubmit} className="bg-cream px-3 pb-3 pt-2">
             <div className="relative">
-              <input
+              {/* Grows with the message up to about five lines; Enter sends, Shift+Enter starts a new line. */}
+              <textarea
                 ref={inputRef}
                 value={draft}
-                onChange={(event) => setDraft(event.target.value)}
+                rows={1}
+                onChange={(event) => {
+                  setDraft(event.target.value);
+                  const el = event.target;
+                  el.style.height = "auto";
+                  el.style.height = `${Math.min(el.scrollHeight, 120)}px`;
+                  // No scrollbar (or its arrows) until the message is longer than the box can show.
+                  el.style.overflowY = el.scrollHeight > 120 ? "auto" : "hidden";
+                }}
+                onKeyDown={(event) => {
+                  if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) {
+                    event.preventDefault();
+                    void submit(draft);
+                    event.currentTarget.style.height = "";
+                  }
+                }}
                 maxLength={1000}
                 aria-label={copy("assistant.inputLabel")}
                 placeholder={copy("assistant.placeholder")}
-                className="h-11 w-full min-w-0 rounded-xl border border-black/15 bg-white ps-3.5 pe-12 text-sm outline-none transition placeholder:text-sa-primary/45 focus:border-black/40 focus:ring-2 focus:ring-black/10"
+                className="sa-assistant-scroll block max-h-[120px] min-h-12 w-full overflow-y-hidden min-w-0 resize-none rounded-3xl border border-black/[0.1] bg-white py-3 ps-4 pe-14 text-[14px] leading-6 shadow-[0_2px_10px_-6px_rgba(0,0,0,0.25)] outline-none transition placeholder:text-sa-primary/40 focus:border-black/30 focus:shadow-[0_4px_16px_-8px_rgba(0,0,0,0.3)]"
               />
               <button
                 type="submit"
                 disabled={busy || draft.trim().length === 0}
                 aria-label={copy("assistant.send")}
                 title={copy("assistant.send")}
-                className={`absolute end-1.5 top-1/2 flex size-8 -translate-y-1/2 cursor-pointer items-center justify-center rounded-lg text-white transition hover:brightness-95 disabled:cursor-default disabled:opacity-40 ${accent}`}
+                className="absolute end-2 bottom-2 flex size-8 cursor-pointer items-center justify-center rounded-full bg-sa-primary text-white transition hover:opacity-90 disabled:cursor-default disabled:bg-black/15"
               >
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true" className="rtl:-scale-x-100">
                   <path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
                 </svg>
               </button>
             </div>
-            <div className="mt-2 flex items-start justify-between gap-3 text-[10.5px] leading-snug text-sa-primary/60">
-              <p className="m-0" data-assistant-disclaimer>
-                {copy("assistant.disclaimer")}
+            {draft.length > 800 ? (
+              <p className="m-0 mt-1 text-end text-[10.5px] text-sa-primary/60" aria-live="polite" data-assistant-counter>
+                {copy("assistant.charsLeft", { count: String(1000 - draft.length) })}
               </p>
-              <button
-                type="button"
-                disabled={busy}
-                onClick={() => void submit(copy("assistant.talkToCare"))}
-                className="shrink-0 cursor-pointer rounded-md px-1.5 py-0.5 font-medium text-sa-primary/80 underline underline-offset-2 transition hover:bg-black/[0.04] hover:text-sa-primary disabled:opacity-50"
-              >
-                {copy("assistant.careShort")}
-              </button>
-            </div>
+            ) : null}
+            {/* One quiet line. No separate customer-care button: the assistant hands over itself when a person is needed. */}
+            <p className="m-0 mt-2 text-center text-[10.5px] leading-snug text-sa-primary/45" data-assistant-disclaimer>
+              {copy("assistant.disclaimerShort")}
+            </p>
           </form>
         </section>
       ) : null}

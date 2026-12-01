@@ -199,7 +199,7 @@ describe("AssistantWidget: saved chat", () => {
     await user.click(screen.getByRole("button", { name: "Close chat" }));
     await open(user);
     expect(loadHistory).toHaveBeenCalledTimes(1);
-    expect(loadHistory).toHaveBeenCalledWith("UAE");
+    expect(loadHistory).toHaveBeenCalledWith("UAE", expect.any(String));
   });
 
   it("tells a guest how long their chat is kept, and lets them clear it", async () => {
@@ -226,6 +226,8 @@ describe("AssistantWidget: saved chat", () => {
     await open(user);
     await screen.findByText("Do you have oud?");
     await user.click(screen.getByRole("button", { name: "Clear chat" }));
+    // Clearing asks first: nothing is deleted on one tap.
+    await user.click(screen.getByRole("button", { name: "Clear" }));
     expect(clearHistory).toHaveBeenCalledWith("UAE");
     expect(await screen.findByText(/I can help you find a fragrance/i)).toBeInTheDocument();
     expect(screen.queryByText("Do you have oud?")).toBeNull();
@@ -236,6 +238,8 @@ describe("AssistantWidget: saved chat", () => {
     await open(user);
     await screen.findByText("Do you have oud?");
     await user.click(screen.getByRole("button", { name: "Clear chat" }));
+    // Clearing asks first: nothing is deleted on one tap.
+    await user.click(screen.getByRole("button", { name: "Clear" }));
     expect(await screen.findByText(/something went wrong/i)).toBeInTheDocument();
     expect(screen.getByText("Do you have oud?")).toBeInTheDocument();
   });

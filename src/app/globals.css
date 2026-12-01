@@ -608,3 +608,29 @@ html:has([data-navbar][data-topbar-hidden="true"]) .bundle-dock {
   font-family: inherit;
   letter-spacing: 0;
 }
+
+/* Shopping assistant: a hairline scrollbar that only shows while the shopper is in the chat, no arrows. */
+.sa-assistant-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: transparent transparent;
+}
+.sa-assistant-scroll:hover,
+.sa-assistant-scroll:focus-within {
+  scrollbar-color: rgba(0, 0, 0, 0.18) transparent;
+}
+.sa-assistant-scroll::-webkit-scrollbar {
+  width: 4px;
+}
+.sa-assistant-scroll::-webkit-scrollbar-button {
+  display: none;
+}
+.sa-assistant-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+.sa-assistant-scroll::-webkit-scrollbar-thumb {
+  border-radius: 9999px;
+  background: transparent;
+}
+.sa-assistant-scroll:hover::-webkit-scrollbar-thumb {
+  background: rgba(0, 0, 0, 0.18);
+}

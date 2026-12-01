@@ -44,7 +44,7 @@ describe("AssistantWidget: how it looks", () => {
     const { user } = setup();
     const panel = await open(user);
     expect(within(panel).getByText("Online")).toBeInTheDocument();
-    expect(within(panel).getByText(/AI assistant\. It can make mistakes/)).toBeInTheDocument();
+    expect(within(panel).getByText(/AI concierge\. It can make mistakes/)).toBeInTheDocument();
     // A face for the assistant (never a person's photo), with the online dot, in the header.
     expect(panel.querySelector("header [data-assistant-avatar]")).not.toBeNull();
     expect(panel.querySelector("header [data-assistant-online]")).not.toBeNull();
@@ -59,11 +59,12 @@ describe("AssistantWidget: how it looks", () => {
     expect(send).toHaveBeenCalledWith(expect.objectContaining({ message: "Track my order" }));
   });
 
-  it("keeps customer care one tap away", async () => {
-    const { send, user } = setup();
+  it("has no separate customer-care button: the assistant hands over itself when a person is needed", async () => {
+    const { user } = setup();
     const panel = await open(user);
-    await user.click(await within(panel).findByRole("button", { name: "Customer care" }));
-    expect(send).toHaveBeenCalledWith(expect.objectContaining({ message: "Talk to customer care" }));
+    await within(panel).findByText("Track my order");
+    expect(within(panel).queryByRole("button", { name: "Customer care" })).toBeNull();
+    expect(panel.querySelector("[data-assistant-disclaimer]")).not.toBeNull();
   });
 
   it("gives each assistant message a face, but not the shopper's own", async () => {

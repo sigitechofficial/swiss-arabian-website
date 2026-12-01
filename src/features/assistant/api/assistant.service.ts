@@ -8,6 +8,8 @@ export type AssistantSendInput = {
   locale: string;
   /** Ids of the products shown last, so "the first one" and "it" can be understood. Checked server-side. */
   recentProductIds?: string[];
+  /** The product page the shopper is on, so "this one" means that product. Checked server-side. */
+  pageProductSlug?: string;
 };
 
 export type AssistantHandoffInput = {
@@ -49,6 +51,7 @@ export async function sendAssistantMessage(input: AssistantSendInput): Promise<A
       zoneCode: input.zoneCode,
       locale: input.locale,
       ...(input.recentProductIds?.length ? { recentProductIds: input.recentProductIds } : {}),
+      ...(input.pageProductSlug ? { pageProductSlug: input.pageProductSlug } : {}),
     },
     { headers: guestHeaders() },
   );
@@ -62,8 +65,8 @@ export async function sendAssistantHandoff(input: AssistantHandoffInput): Promis
 }
 
 /** The earlier chat of the signed-in customer, or of this browser's guest chat key. */
-export async function fetchAssistantHistory(zoneCode: string): Promise<AssistantHistory> {
-  const params = new URLSearchParams({ zoneCode });
+export async function fetchAssistantHistory(zoneCode: string, locale?: string): Promise<AssistantHistory> {
+  const params = new URLSearchParams({ zoneCode, ...(locale ? { locale } : {}) });
   return apiGet<AssistantHistory>(`/storefront/assistant/history?${params}`, { headers: guestHeaders() });
 }
 
