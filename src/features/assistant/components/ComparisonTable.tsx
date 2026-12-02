@@ -11,20 +11,18 @@ const same = (a: string | null, b: string | null) =>
 /**
  * Two products side by side (G72), drawn under their two cards so each column sits under its product: one
  * row per fact, the label above the two values. A fact both share is written once across both columns, so
- * what differs stands out. Only the catalogue's own facts; a fact neither product has is left out.
+ * what differs stands out. Only the catalogue's own facts; a fact neither product has is left out. Stock is
+ * not a row: each card above already says when its product cannot be ordered (user review 3 Dec).
  */
 export function ComparisonTable({ comparison }: { comparison: AssistantComparison }) {
   const copy = useShopCopy();
   const [a, b] = comparison.products;
-  const stock = (inStock: boolean | null) =>
-    inStock === null ? null : inStock ? copy("assistant.inStock") : copy("assistant.outOfStock");
   const rows: Row[] = [
     { label: copy("product.size"), values: [a.size, b.size] },
     { label: copy("product.topNotes"), values: [a.topNotes, b.topNotes] },
     { label: copy("product.heartNotes"), values: [a.heartNotes, b.heartNotes] },
     { label: copy("product.baseNotes"), values: [a.baseNotes, b.baseNotes] },
     { label: copy("product.fragranceFamily"), values: [a.family, b.family] },
-    { label: copy("assistant.availability"), values: [stock(a.inStock), stock(b.inStock)] },
   ];
   const shown = rows.filter((row) => row.values[0] || row.values[1]);
   if (shown.length === 0) return null;

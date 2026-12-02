@@ -723,6 +723,11 @@ export function AssistantWidget({
 
   /** The answer's bubble is on screen and its wording is still being written: its own dots show that. */
   const writing = busy && bubbles.some((b) => b.drafting);
+  // Answers of this visit whose text is fully written out: their products and buttons are shown.
+  const [writtenIds, setWrittenIds] = useState<ReadonlySet<string>>(() => new Set());
+  const markWritten = useCallback((id: string) => {
+    setWrittenIds((current) => (current.has(id) ? current : new Set(current).add(id)));
+  }, []);
 
   /** Keeps track of where the shopper is in the chat, for the "More below" / "New reply" button. */
   const onListScroll = () => {
@@ -943,6 +948,7 @@ export function AssistantWidget({
           quickReplies: drafting ? undefined : response.reply.quickReplies,
           actions: drafting ? undefined : response.reply.actions,
           drafting,
+          live: true,
         };
         setBubbles((current) =>
           current.some((b) => b.id === replyId)
@@ -1123,6 +1129,9 @@ export function AssistantWidget({
             {bubbles.map((bubble, index) => {
               // The mark shows once at the start of each run of assistant messages, not beside every reply.
               const firstOfGroup = bubble.role === "assistant" && bubbles[index - 1]?.role !== "assistant";
+              // The text first, then what goes with it: an answer of this visit shows its products,
+              // tables and buttons once its text is written out, never before it.
+              const ready = !bubble.live || writtenIds.has(bubble.id);
               return (
               <div
                 key={bubble.id}
@@ -1171,182 +1180,187 @@ export function AssistantWidget({
                       <WritingText
                         text={bubble.text}
                         writing={Boolean(bubble.drafting)}
+                        onWritten={bubble.live ? () => markWritten(bubble.id) : undefined}
                         names={bubble.cards?.flatMap((c) => [c.name, displayProductName(c.name)])}
                       />
                     ) : (
                       <ReplyText text={bubble.text} />
                     )}
                   </div>
-                  {bubble.stockAlertFor ? <ChatStockAlert card={bubble.stockAlertFor} zoneCode={zoneCode} /> : null}
-                  {bubble.memoryAsk ? (
-                    <div className="flex flex-wrap gap-2" data-assistant-memory-ask>
-                      <button
-                        type="button"
-                        onClick={() => void answerMemory(bubble.id, true)}
-                        className="cursor-pointer rounded-full bg-sa-primary px-4 py-2 text-[12px] font-semibold text-white transition hover:opacity-90"
-                      >
-                        {copy("assistant.memory.yes")}
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => void answerMemory(bubble.id, false)}
-                        className="cursor-pointer rounded-full border border-black/15 bg-white px-4 py-2 text-[12px] font-semibold text-sa-primary transition hover:border-black/35"
-                      >
-                        {copy("assistant.memory.no")}
-                      </button>
-                    </div>
-                  ) : null}
-                  {bubble.afterSales ? (
-                    <AfterSalesCards view={bubble.afterSales} accent={accent} onStart={flow || flowBusy ? undefined : startFlow} />
-                  ) : null}
-                  {bubble.cards && bubble.cards.length > GRID_MAX ? (
-                    <ol className="m-0 list-none divide-y divide-black/[0.06] rounded-2xl border border-black/[0.07] bg-[#fcfaf6] p-1.5" data-assistant-cards data-assistant-ranked>
-                      {bubble.cards.map((card, index) => (
-                        <ProductRow key={card.productId} card={card} rank={index + 1} onAdd={addCardToBag} onNotify={notifyMe} />
-                      ))}
-                    </ol>
-                  ) : null}
-                  {bubble.cards && bubble.cards.length > GRID_MAX && bubble.seeAllHref ? (
-                    <LocaleLink
-                      href={bubble.seeAllHref}
-                      data-assistant-see-all
-                      className="flex items-center justify-center rounded-full border border-black/15 bg-white py-2 text-center text-[12px] font-semibold text-sa-primary no-underline transition hover:border-black/35"
-                    >
-                      {copy("assistant.seeAll")}
-                    </LocaleLink>
-                  ) : null}
-                  {bubble.cards && bubble.cards.length > 0 && bubble.cards.length <= GRID_MAX ? (
-                    <div className="grid grid-cols-2 gap-2" data-assistant-cards>
-                      {bubble.cards.map((card) => (
-                        <ProductCard key={card.productId} card={card} onAdd={addCardToBag} onNotify={notifyMe} />
-                      ))}
-                      {bubble.seeAllHref ? (
-                        <LocaleLink
-                          href={bubble.seeAllHref}
-                          data-assistant-see-all
-                          className="col-span-2 flex items-center justify-center rounded-full border border-black/15 bg-white py-2 text-center text-[12px] font-semibold text-sa-primary no-underline transition hover:border-black/35"
+                  {ready ? (
+                    <>
+                    {bubble.stockAlertFor ? <ChatStockAlert card={bubble.stockAlertFor} zoneCode={zoneCode} /> : null}
+                    {bubble.memoryAsk ? (
+                      <div className="flex flex-wrap gap-2" data-assistant-memory-ask>
+                        <button
+                          type="button"
+                          onClick={() => void answerMemory(bubble.id, true)}
+                          className="cursor-pointer rounded-full bg-sa-primary px-4 py-2 text-[12px] font-semibold text-white transition hover:opacity-90"
                         >
-                          {copy("assistant.seeAll")}
-                        </LocaleLink>
-                      ) : null}
-                    </div>
-                  ) : null}
-                  {bubble.comparison && bubble.cards?.length === 2 ? <ComparisonTable comparison={bubble.comparison} /> : null}
-                  {bubble.actions && bubble.actions.length > 0 && !bubble.actionsDone
-                    ? bubble.actions.map((action) =>
-                        action.type === "ADD_TO_BAG" ? (
-                          <div key={`add-${action.productId}`} className="flex flex-wrap gap-2" data-assistant-confirm>
+                          {copy("assistant.memory.yes")}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => void answerMemory(bubble.id, false)}
+                          className="cursor-pointer rounded-full border border-black/15 bg-white px-4 py-2 text-[12px] font-semibold text-sa-primary transition hover:border-black/35"
+                        >
+                          {copy("assistant.memory.no")}
+                        </button>
+                      </div>
+                    ) : null}
+                    {bubble.afterSales ? (
+                      <AfterSalesCards view={bubble.afterSales} accent={accent} onStart={flow || flowBusy ? undefined : startFlow} />
+                    ) : null}
+                    {bubble.cards && bubble.cards.length > GRID_MAX ? (
+                      <ol className="m-0 list-none divide-y divide-black/[0.06] rounded-2xl border border-black/[0.07] bg-[#fcfaf6] p-1.5" data-assistant-cards data-assistant-ranked>
+                        {bubble.cards.map((card, index) => (
+                          <ProductRow key={card.productId} card={card} rank={index + 1} onAdd={addCardToBag} onNotify={notifyMe} />
+                        ))}
+                      </ol>
+                    ) : null}
+                    {bubble.cards && bubble.cards.length > GRID_MAX && bubble.seeAllHref ? (
+                      <LocaleLink
+                        href={bubble.seeAllHref}
+                        data-assistant-see-all
+                        className="flex items-center justify-center rounded-full border border-black/15 bg-white py-2 text-center text-[12px] font-semibold text-sa-primary no-underline transition hover:border-black/35"
+                      >
+                        {copy("assistant.seeAll")}
+                      </LocaleLink>
+                    ) : null}
+                    {bubble.cards && bubble.cards.length > 0 && bubble.cards.length <= GRID_MAX ? (
+                      <div className="grid grid-cols-2 gap-2" data-assistant-cards>
+                        {bubble.cards.map((card) => (
+                          <ProductCard key={card.productId} card={card} onAdd={addCardToBag} onNotify={notifyMe} />
+                        ))}
+                        {bubble.seeAllHref ? (
+                          <LocaleLink
+                            href={bubble.seeAllHref}
+                            data-assistant-see-all
+                            className="col-span-2 flex items-center justify-center rounded-full border border-black/15 bg-white py-2 text-center text-[12px] font-semibold text-sa-primary no-underline transition hover:border-black/35"
+                          >
+                            {copy("assistant.seeAll")}
+                          </LocaleLink>
+                        ) : null}
+                      </div>
+                    ) : null}
+                    {bubble.comparison && bubble.cards?.length === 2 ? <ComparisonTable comparison={bubble.comparison} /> : null}
+                    {bubble.actions && bubble.actions.length > 0 && !bubble.actionsDone
+                      ? bubble.actions.map((action) =>
+                          action.type === "ADD_TO_BAG" ? (
+                            <div key={`add-${action.productId}`} className="flex flex-wrap gap-2" data-assistant-confirm>
+                              <button
+                                type="button"
+                                onClick={() => void confirmAdd(bubble, action)}
+                                className="cursor-pointer rounded-full bg-sa-primary px-4 py-2 text-[12px] font-semibold text-white transition hover:opacity-90"
+                              >
+                                {action.confirmLabel}
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => declineAdd(bubble)}
+                                className="cursor-pointer rounded-full border border-black/15 bg-white px-4 py-2 text-[12px] font-medium hover:border-black/35"
+                              >
+                                {action.cancelLabel}
+                              </button>
+                            </div>
+                          ) : action.type === "HANDOFF" ? (
+                            handoffOpenFor === bubble.id ? (
+                              <HandoffForm
+                                key="handoff-form"
+                                signedIn={signedIn}
+                                onSend={(values) => sendHandoff(bubble, values)}
+                                onCancel={() => setHandoffOpenFor(null)}
+                              />
+                            ) : (
+                              <button
+                                key="handoff-button"
+                                type="button"
+                                data-assistant-handoff-button
+                                onClick={() => setHandoffOpenFor(bubble.id)}
+                                className="inline-flex w-fit cursor-pointer items-center gap-2 rounded-full border border-black/15 bg-white px-4 py-2 text-[12px] font-semibold text-sa-primary transition hover:border-black/35"
+                              >
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                                  <path d="M4 5h16v10H9l-4 3v-3H4z" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round" />
+                                </svg>
+                                {action.label}
+                              </button>
+                            )
+                          ) : action.type === "GUEST_RETURN" ? (
+                            // Only a guest sees it; a signed-in customer starts from their own order cards.
+                            signedIn ? null : (
+                              <button
+                                key="guest-return-button"
+                                type="button"
+                                data-assistant-guest-return-action
+                                disabled={Boolean(flow) || flowBusy}
+                                onClick={() => setGuestFormOpen(true)}
+                                className={`w-fit cursor-pointer rounded-full px-3.5 py-1.5 text-xs font-medium text-white disabled:opacity-50 ${accent}`}
+                              >
+                                {action.label}
+                              </button>
+                            )
+                          ) : action.type === "OPEN_PAGE" ? (
+                            // Only our own policy and page paths become a button, whatever the server sends.
+                            isOwnPagePath(action.path) ? (
+                              <LocaleLink
+                                key={`page-${action.path}`}
+                                href={action.path}
+                                data-assistant-open-page
+                                className="inline-flex w-fit items-center gap-1.5 text-[12.5px] font-semibold text-terra underline decoration-terra/30 underline-offset-4 transition hover:decoration-terra"
+                              >
+                                {action.label}
+                                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" aria-hidden="true" className="rtl:-scale-x-100">
+                                  <path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+                                </svg>
+                              </LocaleLink>
+                            ) : null
+                          ) : action.type === "SHOW_BAG" ? (
+                            <ChatBag key="bag" accent={accent} />
+                          ) : // An action type this website does not know (a newer server): drawn as nothing, never as a hand-off button.
+                          null,
+                        )
+                      : null}
+                    {bubble.welcome && browse && browse.length >= 2 && !pageProductSlug ? (
+                      <BrowseTiles tiles={browse} disabled={busy} onAsk={(label) => void submit(copy("assistant.browseAsk", { label }))} />
+                    ) : null}
+                    {bubble.quickReplies && bubble.quickReplies.length > 0 ? (
+                      bubble.welcome ? (
+                        <div className="overflow-hidden rounded-2xl border border-black/[0.08] bg-white" data-assistant-suggestions>
+                          {bubble.quickReplies.map((label, index) => (
                             <button
+                              key={label}
                               type="button"
-                              onClick={() => void confirmAdd(bubble, action)}
-                              className="cursor-pointer rounded-full bg-sa-primary px-4 py-2 text-[12px] font-semibold text-white transition hover:opacity-90"
+                              disabled={busy}
+                              onClick={() => void submit(label)}
+                              className="group flex w-full cursor-pointer items-center gap-3 border-b border-black/[0.06] px-3.5 py-3 text-start text-[13px] font-medium text-sa-primary transition last:border-b-0 hover:bg-cream focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-black/40 disabled:opacity-50"
                             >
-                              {action.confirmLabel}
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => declineAdd(bubble)}
-                              className="cursor-pointer rounded-full border border-black/15 bg-white px-4 py-2 text-[12px] font-medium hover:border-black/35"
-                            >
-                              {action.cancelLabel}
-                            </button>
-                          </div>
-                        ) : action.type === "HANDOFF" ? (
-                          handoffOpenFor === bubble.id ? (
-                            <HandoffForm
-                              key="handoff-form"
-                              signedIn={signedIn}
-                              onSend={(values) => sendHandoff(bubble, values)}
-                              onCancel={() => setHandoffOpenFor(null)}
-                            />
-                          ) : (
-                            <button
-                              key="handoff-button"
-                              type="button"
-                              data-assistant-handoff-button
-                              onClick={() => setHandoffOpenFor(bubble.id)}
-                              className="inline-flex w-fit cursor-pointer items-center gap-2 rounded-full border border-black/15 bg-white px-4 py-2 text-[12px] font-semibold text-sa-primary transition hover:border-black/35"
-                            >
-                              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                                <path d="M4 5h16v10H9l-4 3v-3H4z" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round" />
+                              <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-cream text-terra transition group-hover:bg-white">
+                                <SuggestionIcon index={index} />
+                              </span>
+                              <span className="min-w-0 flex-1">{label}</span>
+                              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true" className="shrink-0 opacity-40 rtl:-scale-x-100">
+                                <path d="m9 6 6 6-6 6" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
                               </svg>
-                              {action.label}
                             </button>
-                          )
-                        ) : action.type === "GUEST_RETURN" ? (
-                          // Only a guest sees it; a signed-in customer starts from their own order cards.
-                          signedIn ? null : (
+                          ))}
+                        </div>
+                      ) : (
+                        <div className="flex flex-wrap gap-1.5" data-assistant-chips>
+                          {bubble.quickReplies.map((label) => (
                             <button
-                              key="guest-return-button"
+                              key={label}
                               type="button"
-                              data-assistant-guest-return-action
-                              disabled={Boolean(flow) || flowBusy}
-                              onClick={() => setGuestFormOpen(true)}
-                              className={`w-fit cursor-pointer rounded-full px-3.5 py-1.5 text-xs font-medium text-white disabled:opacity-50 ${accent}`}
+                              disabled={busy}
+                              onClick={() => void submit(label)}
+                              className="max-w-full cursor-pointer truncate rounded-full border border-black/[0.12] bg-white px-2.5 py-1 text-[11px] font-medium text-sa-primary transition hover:border-sa-primary hover:bg-sa-primary hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-black/40 disabled:opacity-50"
                             >
-                              {action.label}
+                              {label}
                             </button>
-                          )
-                        ) : action.type === "OPEN_PAGE" ? (
-                          // Only our own policy and page paths become a button, whatever the server sends.
-                          isOwnPagePath(action.path) ? (
-                            <LocaleLink
-                              key={`page-${action.path}`}
-                              href={action.path}
-                              data-assistant-open-page
-                              className="inline-flex w-fit items-center gap-1.5 text-[12.5px] font-semibold text-terra underline decoration-terra/30 underline-offset-4 transition hover:decoration-terra"
-                            >
-                              {action.label}
-                              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" aria-hidden="true" className="rtl:-scale-x-100">
-                                <path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-                              </svg>
-                            </LocaleLink>
-                          ) : null
-                        ) : action.type === "SHOW_BAG" ? (
-                          <ChatBag key="bag" accent={accent} />
-                        ) : // An action type this website does not know (a newer server): drawn as nothing, never as a hand-off button.
-                        null,
+                          ))}
+                        </div>
                       )
-                    : null}
-                  {bubble.welcome && browse && browse.length >= 2 && !pageProductSlug ? (
-                    <BrowseTiles tiles={browse} disabled={busy} onAsk={(label) => void submit(copy("assistant.browseAsk", { label }))} />
-                  ) : null}
-                  {bubble.quickReplies && bubble.quickReplies.length > 0 ? (
-                    bubble.welcome ? (
-                      <div className="overflow-hidden rounded-2xl border border-black/[0.08] bg-white" data-assistant-suggestions>
-                        {bubble.quickReplies.map((label, index) => (
-                          <button
-                            key={label}
-                            type="button"
-                            disabled={busy}
-                            onClick={() => void submit(label)}
-                            className="group flex w-full cursor-pointer items-center gap-3 border-b border-black/[0.06] px-3.5 py-3 text-start text-[13px] font-medium text-sa-primary transition last:border-b-0 hover:bg-cream focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-black/40 disabled:opacity-50"
-                          >
-                            <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-cream text-terra transition group-hover:bg-white">
-                              <SuggestionIcon index={index} />
-                            </span>
-                            <span className="min-w-0 flex-1">{label}</span>
-                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true" className="shrink-0 opacity-40 rtl:-scale-x-100">
-                              <path d="m9 6 6 6-6 6" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-                            </svg>
-                          </button>
-                        ))}
-                      </div>
-                    ) : (
-                      <div className="flex flex-wrap gap-1.5" data-assistant-chips>
-                        {bubble.quickReplies.map((label) => (
-                          <button
-                            key={label}
-                            type="button"
-                            disabled={busy}
-                            onClick={() => void submit(label)}
-                            className="max-w-full cursor-pointer truncate rounded-full border border-black/[0.12] bg-white px-2.5 py-1 text-[11px] font-medium text-sa-primary transition hover:border-sa-primary hover:bg-sa-primary hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-black/40 disabled:opacity-50"
-                          >
-                            {label}
-                          </button>
-                        ))}
-                      </div>
-                    )
+                    ) : null}
+                    </>
                   ) : null}
                   {bubble.bagLinks ? (
                     <div className="flex flex-wrap gap-2" data-assistant-bag-links>

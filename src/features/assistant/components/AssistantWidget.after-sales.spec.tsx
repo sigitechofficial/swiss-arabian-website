@@ -71,7 +71,8 @@ describe("AssistantWidget: the customer's own orders and requests", () => {
 
     const panel = screen.getByRole("dialog", { name: "Swiss Arabian AI Advisor" });
     expect(await within(panel).findByText("Here is what I can see for your latest order:")).toBeInTheDocument();
-    const cards = within(panel).getByRole("region", { name: "Your recent orders" });
+    // The order cards follow once the text is written out.
+    const cards = await within(panel).findByRole("region", { name: "Your recent orders" });
     expect(within(cards).getByText(NUMBER)).toBeInTheDocument();
     expect(within(cards).getByText(/Return: you can ask until/)).toBeInTheDocument();
     expect(within(cards).getByText(/Exchange: you can ask until/)).toBeInTheDocument();

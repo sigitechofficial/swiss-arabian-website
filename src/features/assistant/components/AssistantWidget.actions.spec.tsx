@@ -154,7 +154,8 @@ describe("assistant actions", () => {
     expect(send.mock.calls[1][0]).toMatchObject({ recentProductIds: ["p1"] });
     expect(addToBag).not.toHaveBeenCalled();
 
-    await user.click(screen.getByRole("button", { name: "Yes, add to bag" }));
+    // The buttons follow once the question is written out.
+    await user.click(await screen.findByRole("button", { name: "Yes, add to bag" }));
     await waitFor(() =>
       expect(addToBag).toHaveBeenCalledWith(
         expect.objectContaining({ slug: "oud-malaki", price: 250 }),

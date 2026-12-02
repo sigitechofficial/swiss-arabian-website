@@ -183,8 +183,13 @@ export type AssistantBubble = {
   bagLinks?: boolean;
   /** This product cannot be ordered now: the bubble holds the "email me when it's available" form. */
   stockAlertFor?: AssistantCard;
-  /** The products are shown; the final wording of the text is still on its way. */
+  /** The answer is still on its way: its text is being written (the products are held back until it is). */
   drafting?: boolean;
+  /**
+   * Answered in this visit: its products, buttons and tables appear once its text has been written out,
+   * so the shopper reads the answer first and the products follow under it, like a person typing.
+   */
+  live?: boolean;
   /** Asks a signed-in customer once whether the chat may remember their taste. */
   memoryAsk?: boolean;
 };

@@ -57,6 +57,8 @@ async function ask(user: ReturnType<typeof userEvent.setup>) {
   const box = await screen.findByLabelText("Your message");
   await user.type(box, "oud{enter}");
   await screen.findByText("Here you are.");
+  // The products follow once the text is written out.
+  await waitFor(() => expect(document.querySelector("[data-assistant-cards]")).not.toBeNull());
 }
 
 describe("remembering a signed-in customer's taste", () => {
@@ -109,7 +111,7 @@ describe("remembering a signed-in customer's taste", () => {
 });
 
 describe("the answer as it comes (G66)", () => {
-  it("shows the products at once, writes the wording in sentence by sentence, then keeps the final answer", async () => {
+  it("writes the wording in as it comes, then shows the products under it (user review 3 Dec)", async () => {
     const history: AssistantHistory = { signedIn: false, conversationId: null, messages: [] };
     let finish: (value: AssistantChatResponse) => void = () => undefined;
     const answer = (text: string): AssistantChatResponse => ({
@@ -140,10 +142,10 @@ describe("the answer as it comes (G66)", () => {
     const user = userEvent.setup();
     await user.click(screen.getByRole("button", { name: /chat with our shopping assistant/i }));
     await user.type(await screen.findByLabelText("Your message"), "oud{enter}");
-    // The products at once, with dots where the wording will appear (our own sentence is not shown first,
-    // so nothing is swapped later), no buttons yet.
-    expect(await screen.findByText("Oud Malaki")).toBeInTheDocument();
-    expect(document.querySelector("[data-assistant-writing]")).not.toBeNull();
+    // Dots where the wording will appear (our own sentence is not shown first, so nothing is swapped
+    // later); the products wait for the text, and no buttons yet.
+    await waitFor(() => expect(document.querySelector("[data-assistant-writing]")).not.toBeNull());
+    expect(document.querySelector("[data-assistant-cards]")).toBeNull();
     expect(screen.queryByText("Here is 1 option that matches.")).toBeNull();
     expect(screen.queryByRole("button", { name: "Show more" })).toBeNull();
     // The wording is written in as it comes.
@@ -152,7 +154,11 @@ describe("the answer as it comes (G66)", () => {
     expect(document.querySelector("[data-assistant-writing]")).toBeNull();
     act(() => write("rich choice."));
     expect(await screen.findByText(answerText(/^Oud Malaki is a warm, rich choice\.$/))).toBeInTheDocument();
+    // Written, but the answer is not complete yet: the products still wait.
+    expect(document.querySelector("[data-assistant-cards]")).toBeNull();
     finish(answer("Oud Malaki is a warm, rich choice."));
+    // Complete and written out: the products appear under the text.
+    expect(await screen.findByText("Oud Malaki")).toBeInTheDocument();
     expect(await screen.findByRole("button", { name: "Show more" })).toBeInTheDocument();
     expect(screen.getByText(answerText(/^Oud Malaki is a warm, rich choice\.$/))).toBeInTheDocument();
     // Still one product card: the bubble was replaced, not added.

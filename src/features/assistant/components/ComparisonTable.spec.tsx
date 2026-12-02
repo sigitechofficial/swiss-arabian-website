@@ -53,7 +53,8 @@ describe("two products side by side (G72)", () => {
     expect(within(base).getAllByRole("cell").map((c) => c.textContent)).toEqual(["Patchouli, Amber"]);
     expect(base).not.toHaveAttribute("data-differs");
     expect(within(byLabel("Size")!).getAllByRole("cell")).toHaveLength(1);
-    expect(within(byLabel("Availability")!).getByRole("cell")).toHaveTextContent("In stock");
+    // Stock is on the cards above, not a row of the table (user review 3 Dec).
+    expect(byLabel("Availability")).toBeFalsy();
 
     // One product has heart notes, the other none: a dash, not an invented value.
     expect(within(byLabel("Heart notes")!).getAllByRole("cell").map((c) => c.textContent)).toEqual(["Nutgrass, Sea Notes", "–"]);

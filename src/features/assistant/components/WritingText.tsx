@@ -25,7 +25,18 @@ const prefersLessMotion = () =>
  * sentence at a time. Only text that has arrived is shown; when the answer is done, the rest is written out
  * the same way. Shown whole for a shopper whose device asks for less motion.
  */
-export function WritingText({ text, names, writing }: { text: string; names?: string[]; writing: boolean }) {
+export function WritingText({
+  text,
+  names,
+  writing,
+  onWritten,
+}: {
+  text: string;
+  names?: string[];
+  writing: boolean;
+  /** Called once the whole answer is on screen (the answer is complete and written out). */
+  onWritten?: () => void;
+}) {
   // Only an answer that is being written now is written out; an earlier one (a reopened chat) is shown whole.
   const [lessMotion] = useState(prefersLessMotion);
   const [shown, setShown] = useState(() => (writing && !lessMotion ? 0 : text.length));
@@ -38,6 +49,10 @@ export function WritingText({ text, names, writing }: { text: string; names?: st
     const timer = window.setTimeout(() => setShown((s) => Math.min(target, nextWordEnd(text, s, words))), STEP_MS);
     return () => window.clearTimeout(timer);
   }, [lessMotion, shown, target, text]);
+  const done = !writing && (lessMotion || shown >= target);
+  useEffect(() => {
+    if (done) onWritten?.();
+  }, [done, onWritten]);
   // The final answer can be a little shorter than what was written (trimmed): never past its end.
   return <ReplyText text={lessMotion ? text : text.slice(0, Math.min(shown, target))} names={names} />;
 }
