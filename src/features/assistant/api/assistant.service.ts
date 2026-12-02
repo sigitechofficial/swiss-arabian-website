@@ -16,6 +16,11 @@ export type AssistantSendInput = {
    * reworded; the final answer (the promise) replaces it. Not sent to the server.
    */
   onDraft?: (draft: AssistantChatResponse) => void;
+  /**
+   * Called with each checked sentence of the new wording as it is written, after the draft; append them.
+   * The final answer replaces them. Not sent to the server.
+   */
+  onText?: (sentence: string) => void;
 };
 
 export type AssistantHandoffInput = {
@@ -66,8 +71,8 @@ export async function sendAssistantMessage(input: AssistantSendInput): Promise<A
 }
 
 /**
- * Sends one message and reads the answer in two steps (POST chat/stream): the products first, then
- * the final wording. Same answer, same checks as `sendAssistantMessage`.
+ * Sends one message and reads the answer as it comes (POST chat/stream): the products first, then the
+ * wording sentence by sentence, then the final answer. Same answer, same checks as `sendAssistantMessage`.
  */
 export async function sendAssistantMessageStreamed(input: AssistantSendInput): Promise<AssistantChatResponse> {
   let final: AssistantChatResponse | null = null;
@@ -83,7 +88,10 @@ export async function sendAssistantMessageStreamed(input: AssistantSendInput): P
     },
     (event, data) => {
       if (event === "draft") input.onDraft?.(data as AssistantChatResponse);
-      else if (event === "final") final = data as AssistantChatResponse;
+      else if (event === "text") {
+        const sentence = (data as { text?: unknown }).text;
+        if (typeof sentence === "string") input.onText?.(sentence);
+      } else if (event === "final") final = data as AssistantChatResponse;
       else if (event === "error") {
         const problem = data as { statusCode?: number; code?: string; message?: string };
         failure = new ApiClientError(problem.statusCode ?? 500, {

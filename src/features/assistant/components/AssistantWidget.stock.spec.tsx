@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { render, screen, waitFor, within } from "@testing-library/react";
+import { act, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { AssistantWidget } from "./AssistantWidget";
 import type { AssistantChatResponse, AssistantHistory } from "../types";
@@ -104,8 +104,8 @@ describe("remembering a signed-in customer's taste", () => {
   });
 });
 
-describe("the answer in two steps", () => {
-  it("shows the products at once, then the final wording in the same bubble", async () => {
+describe("the answer as it comes (G66)", () => {
+  it("shows the products at once, writes the wording in sentence by sentence, then keeps the final answer", async () => {
     const history: AssistantHistory = { signedIn: false, conversationId: null, messages: [] };
     let finish: (value: AssistantChatResponse) => void = () => undefined;
     const answer = (text: string): AssistantChatResponse => ({
@@ -113,10 +113,12 @@ describe("the answer in two steps", () => {
       lang: "en",
       reply: { intent: "PRODUCT_SEARCH", text, cards: [card()], quickReplies: ["Show more"], handoff: false },
     });
+    let write: (sentence: string) => void = () => undefined;
     const send = vi.fn(
-      (input: { onDraft?: (d: AssistantChatResponse) => void }) =>
+      (input: { onDraft?: (d: AssistantChatResponse) => void; onText?: (s: string) => void }) =>
         new Promise<AssistantChatResponse>((resolve) => {
           input.onDraft?.(answer("Here is 1 option that matches."));
+          write = (sentence) => input.onText?.(sentence);
           finish = resolve;
         }),
     );
@@ -134,13 +136,21 @@ describe("the answer in two steps", () => {
     const user = userEvent.setup();
     await user.click(screen.getByRole("button", { name: /chat with our shopping assistant/i }));
     await user.type(await screen.findByLabelText("Your message"), "oud{enter}");
-    // The draft: products and our own sentence, no buttons yet.
-    expect(await screen.findByText("Here is 1 option that matches.")).toBeInTheDocument();
-    expect(screen.getByText("Oud Malaki")).toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: "Show more" })).toBeNull();
-    finish(answer("Oud Malaki is a warm, rich choice."));
-    expect(await screen.findByText("Oud Malaki is a warm, rich choice.")).toBeInTheDocument();
+    // The products at once, with dots where the wording will appear (our own sentence is not shown first,
+    // so nothing is swapped later), no buttons yet.
+    expect(await screen.findByText("Oud Malaki")).toBeInTheDocument();
+    expect(document.querySelector("[data-assistant-writing]")).not.toBeNull();
     expect(screen.queryByText("Here is 1 option that matches.")).toBeNull();
+    expect(screen.queryByRole("button", { name: "Show more" })).toBeNull();
+    // The wording is written in as it comes.
+    act(() => write("Oud Malaki is a warm, "));
+    expect(await screen.findByText(/Oud Malaki is a warm,/)).toBeInTheDocument();
+    expect(document.querySelector("[data-assistant-writing]")).toBeNull();
+    act(() => write("rich choice."));
+    expect(await screen.findByText("Oud Malaki is a warm, rich choice.")).toBeInTheDocument();
+    finish(answer("Oud Malaki is a warm, rich choice."));
+    expect(await screen.findByRole("button", { name: "Show more" })).toBeInTheDocument();
+    expect(screen.getByText("Oud Malaki is a warm, rich choice.")).toBeInTheDocument();
     // Still one product card: the bubble was replaced, not added.
     expect(screen.getAllByText("Oud Malaki")).toHaveLength(1);
     expect(screen.getByRole("button", { name: "Show more" })).toBeInTheDocument();

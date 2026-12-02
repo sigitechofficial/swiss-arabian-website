@@ -555,6 +555,11 @@ export function AssistantWidget({
   // Scrolling: whether the shopper is at the end of the chat, and whether an answer arrived while
   // they were reading higher up (then the view stays put and a "New reply" button shows).
   const nearBottom = useRef(true);
+  /** The shopper's message just sent: it moves to the top of the chat and its answer grows below it. */
+  const sentId = useRef<string | null>(null);
+  const placedId = useRef<string | null>(null);
+  /** Room under the latest exchange, so the shopper's message can sit at the top while the answer is short. */
+  const tailRef = useRef<HTMLDivElement>(null);
   const [showJump, setShowJump] = useState(false);
   const [unseenReply, setUnseenReply] = useState(false);
   const [confirmingClear, setConfirmingClear] = useState(false);
@@ -685,32 +690,38 @@ export function AssistantWidget({
     return () => document.removeEventListener("keydown", onKey);
   }, [open]);
 
-  // Keeping the view steady: a new message from the shopper scrolls down to it; a new answer scrolls to the
-  // START of the answer (so it is read from the top), or to the bottom when it is short. Smooth, unless the
-  // device asks for less motion. This also stops the jump that happened when buttons were removed and the
-  // typing dots and the answer arrived one after the other.
+  // Keeping the view steady, as in the best chat apps (G66): the shopper's message moves to the top of the
+  // chat once, and its answer (products, then the text as it is written) grows below it without moving the
+  // view; "More below" shows when it runs past the bottom. Before any message of this visit (the greeting,
+  // an earlier chat) the chat opens at its end. Smooth, unless the device asks for less motion.
   useEffect(() => {
     const list = listRef.current;
     if (!list || typeof list.scrollTo !== "function") return;
     const behavior: ScrollBehavior = window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches ? "auto" : "smooth";
-    const last = bubbles[bubbles.length - 1];
-    // The shopper scrolled up to read while the answer was on its way: keep their place and say
-    // that a reply is waiting, instead of pulling them away from what they are reading.
-    if (last?.role === "assistant" && !busy && !nearBottom.current) {
-      setUnseenReply(true);
-      setShowJump(true);
+    const sent = sentId.current;
+    const row = sent ? list.querySelector<HTMLElement>(`[data-bubble-id="${sent}"]`) : null;
+    if (!row) {
+      list.scrollTo({ top: list.scrollHeight, behavior });
       return;
     }
-    if (last?.role === "assistant" && !busy) {
-      const row = list.querySelector<HTMLElement>(`[data-bubble-id="${last.id}"]`);
-      if (row && row.offsetHeight > list.clientHeight - 24) {
-        const delta = row.getBoundingClientRect().top - list.getBoundingClientRect().top;
-        list.scrollTo({ top: Math.max(0, list.scrollTop + delta - 12), behavior });
-        return;
-      }
+    const tail = tailRef.current;
+    const listTop = list.getBoundingClientRect().top;
+    const rowTop = list.scrollTop + row.getBoundingClientRect().top - listTop;
+    const room = tail ? tail.offsetHeight : 0;
+    // Room so the message can reach the top while what is below it is shorter than the window.
+    const below = list.scrollHeight - room - rowTop;
+    if (tail) tail.style.height = `${Math.max(0, list.clientHeight - below - 12)}px`;
+    if (placedId.current !== sent) {
+      placedId.current = sent;
+      list.scrollTo({ top: Math.max(0, rowTop - 12), behavior });
+      return;
     }
-    list.scrollTo({ top: list.scrollHeight, behavior });
+    const after = list.scrollHeight - list.scrollTop - list.clientHeight;
+    setShowJump(after > 120);
   }, [bubbles, busy, flow]);
+
+  /** The answer's bubble is on screen and its wording is still being written: its own dots show that. */
+  const writing = busy && bubbles.some((b) => b.drafting);
 
   /** Keeps track of where the shopper is in the chat, for the "More below" / "New reply" button. */
   const onListScroll = () => {
@@ -900,6 +911,8 @@ export function AssistantWidget({
       setDraft("");
       nearBottom.current = true;
       setUnseenReply(false);
+      const userId = nextId();
+      sentId.current = userId;
       setBubbles((current) => [
         // Buttons belong to the answer they came with; once a new message goes out they go away. An
         // old "Yes, add to bag" would add a product the conversation has moved on from, so it goes too.
@@ -909,7 +922,7 @@ export function AssistantWidget({
             ? { ...b, quickReplies: undefined, actions }
             : b;
         }),
-        { id: nextId(), role: "user", text },
+        { id: userId, role: "user", text },
       ]);
       setBusy(true);
       const mine = (requestNo.current += 1);
@@ -920,7 +933,8 @@ export function AssistantWidget({
         const bubble: AssistantBubble = {
           id: replyId,
           role: "assistant",
-          text: response.reply.text,
+          // While the wording is written, its sentences fill the text in (onText); the final answer replaces it.
+          text: drafting ? "" : response.reply.text,
           cards: response.reply.cards,
           afterSales: response.reply.afterSales,
           seeAllHref: response.reply.seeAllHref,
@@ -944,6 +958,12 @@ export function AssistantWidget({
             ...(pageProductSlug ? { pageProductSlug } : {}),
             onDraft: (early) => {
               if (mine === requestNo.current) place(early, true);
+            },
+            onText: (sentence) => {
+              if (mine !== requestNo.current) return;
+              setBubbles((current) =>
+                current.map((b) => (b.id === replyId && b.drafting ? { ...b, text: b.text + sentence } : b)),
+              );
             },
           }),
           // The dots stay for a moment even when the answer is quick, so the page does not flash.
@@ -1129,12 +1149,24 @@ export function AssistantWidget({
                         : bubble.isError
                           ? "rounded-xl border-s-2 border-red-700 bg-red-50 px-3 py-2 text-red-900"
                           : // Replies read as open text, like a note from the advisor, not as a boxed form.
-                            // While the final wording is on its way, the first text is a little faded.
-                            `pt-0.5 transition-opacity duration-300 ${bubble.drafting ? "opacity-60" : "opacity-100"}`
+                            "pt-0.5"
                     }
                     data-drafting={bubble.drafting ? "" : undefined}
                   >
-                    <ReplyText text={bubble.text} />
+                    {bubble.drafting && !bubble.text ? (
+                      // The wording is being written: dots where its first sentence will appear.
+                      <span className="inline-flex gap-1 py-1.5" aria-hidden="true" data-assistant-writing>
+                        {[0, 150, 300].map((delay) => (
+                          <i
+                            key={delay}
+                            className="size-1.5 animate-bounce rounded-full bg-terra/70"
+                            style={{ animationDelay: `${delay}ms` }}
+                          />
+                        ))}
+                      </span>
+                    ) : (
+                      <ReplyText text={bubble.text} />
+                    )}
                   </div>
                   {bubble.stockAlertFor ? <ChatStockAlert card={bubble.stockAlertFor} zoneCode={zoneCode} /> : null}
                   {bubble.memoryAsk ? (
@@ -1358,20 +1390,22 @@ export function AssistantWidget({
                 )}
                 <div className="inline-flex items-center gap-2.5 rounded-full bg-white py-2 pe-2 ps-3.5 ring-1 ring-black/[0.06]">
                   <span className="sr-only">{copy("assistant.typing")}</span>
-                  {busy ? (
+                  {busy && !writing ? (
                     <span className="whitespace-nowrap text-[12px] text-sa-primary/65" aria-hidden="true">
                       {copy("assistant.working")}
                     </span>
                   ) : null}
-                  <span className="inline-flex gap-1" aria-hidden="true">
-                    {[0, 150, 300].map((delay) => (
-                      <i
-                        key={delay}
-                        className="size-1.5 animate-bounce rounded-full bg-terra/70"
-                        style={{ animationDelay: `${delay}ms` }}
-                      />
-                    ))}
-                  </span>
+                  {!writing ? (
+                    <span className="inline-flex gap-1" aria-hidden="true">
+                      {[0, 150, 300].map((delay) => (
+                        <i
+                          key={delay}
+                          className="size-1.5 animate-bounce rounded-full bg-terra/70"
+                          style={{ animationDelay: `${delay}ms` }}
+                        />
+                      ))}
+                    </span>
+                  ) : null}
                   {busy ? (
                     <button
                       type="button"
@@ -1385,6 +1419,7 @@ export function AssistantWidget({
                 </div>
               </div>
             ) : null}
+            <div ref={tailRef} aria-hidden="true" data-assistant-tail />
           </div>
 
           {showJump ? (
