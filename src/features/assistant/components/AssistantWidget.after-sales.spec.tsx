@@ -71,7 +71,8 @@ describe("AssistantWidget: the customer's own orders and requests", () => {
 
     const panel = screen.getByRole("dialog", { name: "Swiss Arabian AI Advisor" });
     expect(await within(panel).findByText("Here is what I can see for your latest order:")).toBeInTheDocument();
-    const cards = within(panel).getByRole("region", { name: "Your recent orders" });
+    // The order cards follow once the text is written out.
+    const cards = await within(panel).findByRole("region", { name: "Your recent orders" });
     expect(within(cards).getByText(NUMBER)).toBeInTheDocument();
     expect(within(cards).getByText(/Return: you can ask until/)).toBeInTheDocument();
     expect(within(cards).getByText(/Exchange: you can ask until/)).toBeInTheDocument();
@@ -82,8 +83,14 @@ describe("AssistantWidget: the customer's own orders and requests", () => {
       "/return-terms",
     ]);
     // The shopper's message carried the text only: no order, no customer.
-    // Only the text, market and language; onDraft is a local callback, never sent.
-    expect(send).toHaveBeenCalledWith({ message: "Can I return my order?", zoneCode: "UAE", locale: "en", onDraft: expect.any(Function) });
+    // Only the text, market and language; onDraft and onText are local callbacks, never sent.
+    expect(send).toHaveBeenCalledWith({
+      message: "Can I return my order?",
+      zoneCode: "UAE",
+      locale: "en",
+      onDraft: expect.any(Function),
+      onText: expect.any(Function),
+    });
   });
 
   it("draws the requests as cards, and the follow-up button asks the question again as typed text", async () => {

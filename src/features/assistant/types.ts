@@ -2,6 +2,8 @@ import type { ExchangeEstimate, ReturnEstimate } from "@/features/afterSales/typ
 
 /** A product the assistant suggests. Same fields the shop's own product cards use. */
 export type AssistantCard = {
+  /** The product's second photo, shown on hover as on the shop's own cards. */
+  hoverImage?: string;
   productId: string;
   slug: string | null;
   name: string;
@@ -96,10 +98,31 @@ export type AssistantAfterSalesView =
   | { kind: "ORDERS"; orders: AssistantAfterSalesOrder[] }
   | { kind: "REQUESTS"; requests: AssistantAfterSalesRequest[] };
 
+/** One product of a comparison: the catalogue's own facts (the labels are the website's). */
+export type AssistantComparedProduct = {
+  productId: string;
+  name: string;
+  price: number | null;
+  currency: string | null;
+  size: string | null;
+  inStock: boolean | null;
+  topNotes: string | null;
+  heartNotes: string | null;
+  baseNotes: string | null;
+  family: string | null;
+};
+
+/** Two products side by side, drawn under their two cards. */
+export type AssistantComparison = {
+  products: [AssistantComparedProduct, AssistantComparedProduct];
+};
+
 export type AssistantReply = {
   intent: string;
   text: string;
   cards: AssistantCard[];
+  /** Two products side by side; the text is then only the introduction. */
+  comparison?: AssistantComparison;
   /** Only for a signed-in customer: their own orders or requests. */
   afterSales?: AssistantAfterSalesView;
   quickReplies: string[];
@@ -125,7 +148,13 @@ export type AssistantHistory = {
   signedIn: boolean;
   conversationId: string | null;
   /** `cards`: the products shown with an earlier answer, re-read by the server (today's price). */
-  messages: Array<{ role: "user" | "assistant"; text: string; at: string; cards?: AssistantCard[] }>;
+  messages: Array<{
+    role: "user" | "assistant";
+    text: string;
+    at: string;
+    cards?: AssistantCard[];
+    comparison?: AssistantComparison;
+  }>;
   /** Whether this chat is saved (a customer's, or a guest's under their chat key). */
   saved?: boolean;
   /** How many days a guest's chat is kept (the admin sets it). */
@@ -140,6 +169,8 @@ export type AssistantBubble = {
   role: "user" | "assistant";
   text: string;
   cards?: AssistantCard[];
+  /** Two products side by side, under their cards. */
+  comparison?: AssistantComparison;
   afterSales?: AssistantAfterSalesView;
   seeAllHref?: string;
   quickReplies?: string[];
@@ -152,8 +183,13 @@ export type AssistantBubble = {
   bagLinks?: boolean;
   /** This product cannot be ordered now: the bubble holds the "email me when it's available" form. */
   stockAlertFor?: AssistantCard;
-  /** The products are shown; the final wording of the text is still on its way. */
+  /** The answer is still on its way: its text is being written (the products are held back until it is). */
   drafting?: boolean;
+  /**
+   * Answered in this visit: its products, buttons and tables appear once its text has been written out,
+   * so the shopper reads the answer first and the products follow under it, like a person typing.
+   */
+  live?: boolean;
   /** Asks a signed-in customer once whether the chat may remember their taste. */
   memoryAsk?: boolean;
 };
