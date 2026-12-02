@@ -30,6 +30,17 @@ const ENGLISH_ON_PURPOSE: Record<string, string[]> = {
     "pages.faq.description",
     // "{amount} to go" is shown inside a progress bar whose Arabic wording is still to be approved.
     "promo.toGo",
+    // Staff discount in the bag and checkout summary (2026-12-01): new English wording, read in English
+    // until the translation pack brings the Arabic (AGENTS.md rule 7: no hand-edited language files).
+    "employee.summary.allowanceShort",
+    "employee.summary.appliedNote",
+    "employee.summary.appliedWithPromotion",
+    "employee.summary.lineBlocked",
+    "employee.summary.promotionPriority",
+    "employee.summary.rateTag",
+    "employee.summary.stepOriginal",
+    "employee.summary.stepPromotion",
+    "employee.summary.stepStaff",
   ],
 };
 
