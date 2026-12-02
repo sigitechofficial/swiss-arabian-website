@@ -26,6 +26,7 @@ import {
 import { AfterSalesCards } from "./AfterSalesCards";
 import { AssistantAvatar, SuggestionIcon } from "./AssistantAvatar";
 import { ReplyText } from "./ReplyText";
+import { ComparisonTable } from "./ComparisonTable";
 import { AssistantReturnFlow } from "./AssistantReturnFlow";
 import { GuestReturnForm, type GuestReturnValues } from "./GuestReturnForm";
 import type {
@@ -503,21 +504,8 @@ export function AssistantWidget({
   const panelId = useId();
   const [open, setOpen] = useState(false);
   const launcherRef = useRef<HTMLButtonElement>(null);
-  // The launcher opens full ("Ask our AI Advisor") for a few seconds, then shrinks to a round button so
-  // it covers less of the page; it grows again on hover. Until the shopper has opened the chat once,
-  // it pulses gently every 45 seconds.
-  const [launcherWide, setLauncherWide] = useState(true);
-  const [pulseKey, setPulseKey] = useState(0);
-  const [everOpened, setEverOpened] = useState(false);
-  useEffect(() => {
-    const shrink = window.setTimeout(() => setLauncherWide(false), 6000);
-    return () => window.clearTimeout(shrink);
-  }, []);
-  useEffect(() => {
-    if (everOpened) return;
-    const pulse = window.setInterval(() => setPulseKey((k) => k + 1), 45000);
-    return () => window.clearInterval(pulse);
-  }, [everOpened]);
+  // The launcher always says what it is ("Ask our AI Advisor"), and while the chat is closed a soft ring
+  // glows outward from its border every 1.5 seconds (CSS, off when the device asks for less motion).
   // A pop-up rule's "chat with us" button asks the widget to open.
   useEffect(() => {
     const onOpen = () => showPanel(true);
@@ -538,7 +526,6 @@ export function AssistantWidget({
     setOpen(next);
     if (next) {
       setUnread(0);
-      setEverOpened(true);
     }
   }
   const bagCount = useCartStore((s) => s.itemCount());
@@ -619,6 +606,7 @@ export function AssistantWidget({
             role: m.role,
             text: m.text,
             ...(m.cards?.length ? { cards: m.cards } : {}),
+            ...(m.comparison ? { comparison: m.comparison } : {}),
           })),
         );
       } else {
@@ -936,6 +924,7 @@ export function AssistantWidget({
           // While the wording is written, its sentences fill the text in (onText); the final answer replaces it.
           text: drafting ? "" : response.reply.text,
           cards: response.reply.cards,
+          comparison: response.reply.comparison,
           afterSales: response.reply.afterSales,
           seeAllHref: response.reply.seeAllHref,
           quickReplies: drafting ? undefined : response.reply.quickReplies,
@@ -1222,6 +1211,7 @@ export function AssistantWidget({
                       ) : null}
                     </div>
                   ) : null}
+                  {bubble.comparison && bubble.cards?.length === 2 ? <ComparisonTable comparison={bubble.comparison} /> : null}
                   {bubble.actions && bubble.actions.length > 0 && !bubble.actionsDone
                     ? bubble.actions.map((action) =>
                         action.type === "ADD_TO_BAG" ? (
@@ -1497,20 +1487,17 @@ export function AssistantWidget({
         aria-expanded={open}
         aria-controls={open ? panelId : undefined}
         data-assistant-launcher
-        key={`launcher-${everOpened ? "still" : pulseKey}`}
         ref={launcherRef}
-        onMouseEnter={() => setLauncherWide(true)}
-        onMouseLeave={() => setLauncherWide(false)}
-        onFocus={() => setLauncherWide(true)}
-        onBlur={() => setLauncherWide(false)}
         // Above any bar pinned to the bottom (the product page's Add to bag bar).
         style={{ bottom: ABOVE_BOTTOM_BAR("0.75rem") }}
         // On a phone the open panel fills the screen and has its own close button: the launcher would
         // only cover the panel's footer (the Customer care link), so it is hidden while open.
-        // Kayali-style pill: says what it is ("Ask our Concierge"); a round button on a phone.
-        className={`${open ? "max-sm:hidden " : ""}${everOpened ? "" : "sa-assistant-launcher "}group fixed end-4 z-[205] flex h-12 cursor-pointer items-center rounded-full bg-sa-primary px-[14px] text-white transition-[box-shadow,transform] duration-300 ease-out shadow-[0_14px_34px_-8px_rgba(0,0,0,0.55),0_0_0_1px_rgba(255,255,255,0.12)] transition hover:-translate-y-0.5 hover:shadow-[0_18px_40px_-8px_rgba(0,0,0,0.5),0_0_0_1px_rgba(0,0,0,0.08)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black/50 max-sm:size-14 max-sm:justify-center max-sm:p-0`}
+        // A pill that says what it is, on a phone too.
+        className={`${open ? "max-sm:hidden " : ""}group fixed end-4 z-[205] flex h-14 cursor-pointer items-center rounded-full bg-sa-primary ps-4 pe-5 text-white transition-[box-shadow,transform] duration-300 ease-out shadow-[0_14px_34px_-8px_rgba(0,0,0,0.55),0_0_0_1px_rgba(255,255,255,0.12)] transition hover:-translate-y-0.5 hover:shadow-[0_18px_40px_-8px_rgba(0,0,0,0.5),0_0_0_1px_rgba(0,0,0,0.08)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black/50`}
       >
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true" className="shrink-0 text-[#e8c48f] transition-transform duration-500 group-hover:rotate-12">
+        {/* The glow: a ring that grows out of the pill's border and fades, every 1.5 seconds. */}
+        {open ? null : <span aria-hidden="true" data-launcher-glow className="sa-assistant-glow pointer-events-none absolute inset-0 rounded-full" />}
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true" className="shrink-0 text-[#e8c48f] transition-transform duration-500 group-hover:rotate-12">
           <path d="M12 2.5c.5 4.6 2.4 6.5 7 7-4.6.5-6.5 2.4-7 7-.5-4.6-2.4-6.5-7-7 4.6-.5 6.5-2.4 7-7Z" fill="currentColor" />
           <path d="M18.5 15c.2 1.8.9 2.5 2.7 2.7-1.8.2-2.5.9-2.7 2.7-.2-1.8-.9-2.5-2.7-2.7 1.8-.2 2.5-.9 2.7-2.7Z" fill="currentColor" opacity="0.7" />
         </svg>
@@ -1523,12 +1510,7 @@ export function AssistantWidget({
             className="absolute bottom-0 end-0.5 size-3 rounded-full bg-emerald-500 ring-2 ring-white max-sm:bottom-0.5 max-sm:end-1"
           />
         )}
-        <span
-          className={`overflow-hidden whitespace-nowrap text-[13px] font-semibold tracking-wide transition-[max-width,opacity,margin] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] max-sm:hidden ${
-            launcherWide || open ? "ms-2 me-1 max-w-[14rem] opacity-100" : "ms-0 me-0 max-w-0 opacity-0"
-          }`}
-          aria-hidden={!(launcherWide || open)}
-        >
+        <span className="ms-2.5 whitespace-nowrap text-[14px] font-semibold tracking-wide">
           {open ? copy("assistant.close") : copy("assistant.launcherLabel")}
         </span>
         {unread > 0 && !open ? (

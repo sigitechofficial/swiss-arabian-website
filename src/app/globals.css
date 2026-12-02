@@ -609,24 +609,28 @@ html:has([data-navbar][data-topbar-hidden="true"]) .bundle-dock {
   letter-spacing: 0;
 }
 
-/* Shopping assistant launcher: a soft ring pulses three times after the page loads, so it is noticed
-   on dark and light pages alike, then stays still. */
-@keyframes sa-assistant-pulse {
+/* Shopping assistant launcher: while the chat is closed, a soft ring glows outward from the pill's
+   border every 1.5 seconds, following its whole shape, so it is noticed on dark and light pages alike.
+   Still for a shopper whose device asks for less motion. */
+@keyframes sa-assistant-glow {
   0% {
-    box-shadow: 0 0 0 0 rgba(180, 110, 87, 0.55), 0 14px 34px -8px rgba(0, 0, 0, 0.45);
+    box-shadow: 0 0 0 0 rgba(232, 196, 143, 0.7);
+    opacity: 1;
   }
-  70% {
-    box-shadow: 0 0 0 14px rgba(180, 110, 87, 0), 0 14px 34px -8px rgba(0, 0, 0, 0.45);
+  80% {
+    box-shadow: 0 0 0 14px rgba(232, 196, 143, 0);
+    opacity: 1;
   }
   100% {
-    box-shadow: 0 0 0 0 rgba(180, 110, 87, 0), 0 14px 34px -8px rgba(0, 0, 0, 0.45);
+    box-shadow: 0 0 0 14px rgba(232, 196, 143, 0);
+    opacity: 0;
   }
 }
-.sa-assistant-launcher {
-  animation: sa-assistant-pulse 1.8s ease-out 1.2s 3;
+.sa-assistant-glow {
+  animation: sa-assistant-glow 1.5s ease-out infinite;
 }
 @media (prefers-reduced-motion: reduce) {
-  .sa-assistant-launcher {
+  .sa-assistant-glow {
     animation: none;
   }
 }
