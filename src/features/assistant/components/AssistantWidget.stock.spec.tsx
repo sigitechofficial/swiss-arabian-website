@@ -2,6 +2,10 @@ import { describe, expect, it, vi } from "vitest";
 import { act, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { AssistantWidget } from "./AssistantWidget";
+
+/** An answer by its whole text (product names in it are set in bold, a separate element). */
+const answerText = (pattern: RegExp) => (_: string, el: Element | null) =>
+  el?.hasAttribute("data-reply-text") === true && pattern.test(el.textContent ?? "");
 import type { AssistantChatResponse, AssistantHistory } from "../types";
 
 vi.mock("@/lib/i18n/LocaleLink", () => ({
@@ -144,15 +148,15 @@ describe("the answer as it comes (G66)", () => {
     expect(screen.queryByRole("button", { name: "Show more" })).toBeNull();
     // The wording is written in as it comes.
     act(() => write("Oud Malaki is a warm, "));
-    expect(await screen.findByText(/Oud Malaki is a warm,/)).toBeInTheDocument();
+    expect(await screen.findByText(answerText(/Oud Malaki is a warm,/))).toBeInTheDocument();
     expect(document.querySelector("[data-assistant-writing]")).toBeNull();
     act(() => write("rich choice."));
-    expect(await screen.findByText("Oud Malaki is a warm, rich choice.")).toBeInTheDocument();
+    expect(await screen.findByText(answerText(/^Oud Malaki is a warm, rich choice\.$/))).toBeInTheDocument();
     finish(answer("Oud Malaki is a warm, rich choice."));
     expect(await screen.findByRole("button", { name: "Show more" })).toBeInTheDocument();
-    expect(screen.getByText("Oud Malaki is a warm, rich choice.")).toBeInTheDocument();
+    expect(screen.getByText(answerText(/^Oud Malaki is a warm, rich choice\.$/))).toBeInTheDocument();
     // Still one product card: the bubble was replaced, not added.
-    expect(screen.getAllByText("Oud Malaki")).toHaveLength(1);
+    expect(document.querySelectorAll("[data-assistant-cards] > *")).toHaveLength(1);
     expect(screen.getByRole("button", { name: "Show more" })).toBeInTheDocument();
   });
 });

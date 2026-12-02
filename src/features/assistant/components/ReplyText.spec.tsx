@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
-import { ReplyText, replyBlocks } from "./ReplyText";
+import { ReplyText, replyBlocks, withNamesBold } from "./ReplyText";
 
 vi.mock("@/lib/i18n/LocaleLink", () => ({
   LocaleLink: ({ href, children, ...rest }: { href: string; children: React.ReactNode }) => (
@@ -55,5 +55,19 @@ describe("ReplyText", () => {
     expect(screen.getByRole("link", { name: "Read more" })).toHaveAttribute("href", "/policies/shipping");
     expect(screen.getByRole("link", { name: "https://example.com/a" })).toHaveAttribute("href", "https://example.com/a");
     expect(screen.getAllByRole("link")).toHaveLength(2);
+  });
+});
+
+describe("product names easy to spot", () => {
+  it("sets the names of the answer's cards in bold, in the answer's own wording and case", () => {
+    expect(withNamesBold("Shaghaf Oud is warm. SHAGHAF (M) is fresh.", ["SHAGHAF OUD", "SHAGHAF (M)"])).toBe(
+      "**Shaghaf Oud** is warm. **SHAGHAF (M)** is fresh.",
+    );
+  });
+
+  it("only card names, never twice, and text already bold stays as it is", () => {
+    expect(withNamesBold("Free over **AED 250**. Rose 01 is lovely.", ["Rose 01"])).toBe("Free over **AED 250**. **Rose 01** is lovely.");
+    expect(withNamesBold("Nothing named here.", ["Rose 01"])).toBe("Nothing named here.");
+    expect(withNamesBold("A name is a name.", undefined)).toBe("A name is a name.");
   });
 });

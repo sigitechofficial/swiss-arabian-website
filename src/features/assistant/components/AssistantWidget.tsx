@@ -27,6 +27,7 @@ import { AfterSalesCards } from "./AfterSalesCards";
 import { AssistantAvatar, SuggestionIcon } from "./AssistantAvatar";
 import { ReplyText } from "./ReplyText";
 import { ComparisonTable } from "./ComparisonTable";
+import { WritingText } from "./WritingText";
 import { AssistantReturnFlow } from "./AssistantReturnFlow";
 import { GuestReturnForm, type GuestReturnValues } from "./GuestReturnForm";
 import type {
@@ -206,6 +207,7 @@ type ProductCardProps = {
 function useProductView({ card, onAdd }: ProductCardProps) {
   const [state, setState] = useState<"idle" | "adding" | "added">("idle");
   const image = resolveCatalogImageUrl(card.image);
+  const hoverImage = card.hoverImage ? resolveCatalogImageUrl(card.hoverImage) : null;
   // No price without its currency: such a card shows no price and cannot be added.
   const selling = readSellingMoney(card.priceSummary);
   const price = selling.price ?? Number.NaN;
@@ -232,7 +234,7 @@ function useProductView({ card, onAdd }: ProductCardProps) {
     const ok = await onAdd(target);
     setState(ok ? "added" : "idle");
   };
-  return { state, image, price, compareAt, currency, showPrice, onSale, percentOff, soldOut, canAdd, add, sizes, choosing, setChoosing };
+  return { state, image, hoverImage, price, compareAt, currency, showPrice, onSale, percentOff, soldOut, canAdd, add, sizes, choosing, setChoosing };
 }
 
 /** The sizes of a product, each with its price; one tap adds that size. */
@@ -378,7 +380,7 @@ function ProductRow({ card, rank, onAdd, onNotify }: ProductCardProps & { rank: 
 
 function ProductCard({ card, onAdd, onNotify }: ProductCardProps) {
   const copy = useShopCopy();
-  const { state, image, price, compareAt, currency, showPrice, onSale, percentOff, soldOut, canAdd, add, sizes, choosing, setChoosing } = useProductView({
+  const { state, image, hoverImage, price, compareAt, currency, showPrice, onSale, percentOff, soldOut, canAdd, add, sizes, choosing, setChoosing } = useProductView({
     card,
     onAdd,
   });
@@ -393,11 +395,22 @@ function ProductCard({ card, onAdd, onNotify }: ProductCardProps) {
             src={image}
             alt=""
             loading="lazy"
-            className={`h-full w-full object-contain transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.06] ${soldOut ? "opacity-55" : ""}`}
+            className={`h-full w-full object-contain transition-[transform,opacity] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.06] ${soldOut ? "opacity-55" : ""} ${hoverImage && !soldOut ? "group-hover:opacity-0" : ""}`}
           />
         ) : (
           <NoPhoto size={34} />
         )}
+        {image && hoverImage && !soldOut ? (
+          // The second photo, as on the shop's own cards: it fades in over the first on hover.
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            src={hoverImage}
+            alt=""
+            loading="lazy"
+            data-assistant-hover-image
+            className="absolute inset-0 h-full w-full object-contain opacity-0 transition-opacity duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:opacity-100"
+          />
+        ) : null}
         {percentOff >= 1 && !soldOut ? (
           <span data-assistant-badge className="absolute start-1.5 top-1.5 rounded-full bg-terra px-1.5 py-0.5 text-[10px] font-semibold text-white">
             {copy("assistant.percentOff", { percent: String(percentOff) })}
@@ -1153,6 +1166,13 @@ export function AssistantWidget({
                           />
                         ))}
                       </span>
+                    ) : bubble.role === "assistant" ? (
+                      // Written out word by word as it arrives; product names of its cards in bold.
+                      <WritingText
+                        text={bubble.text}
+                        writing={Boolean(bubble.drafting)}
+                        names={bubble.cards?.flatMap((c) => [c.name, displayProductName(c.name)])}
+                      />
                     ) : (
                       <ReplyText text={bubble.text} />
                     )}

@@ -2,6 +2,10 @@ import { describe, expect, it, vi } from "vitest";
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { AssistantWidget } from "./AssistantWidget";
+
+/** An answer by its whole text (product names in it are set in bold, a separate element). */
+const answerText = (pattern: RegExp) => (_: string, el: Element | null) =>
+  el?.hasAttribute("data-reply-text") === true && pattern.test(el.textContent ?? "");
 import type { AssistantChatResponse, AssistantHistory } from "../types";
 
 vi.mock("@/lib/i18n/LocaleLink", () => ({
@@ -145,7 +149,7 @@ describe("assistant actions", () => {
     await type(user, "suggest something");
     await screen.findByText("Here are some options.");
     await type(user, "add the first one");
-    await screen.findByText(/Would you like me to add Oud Malaki/);
+    await screen.findByText(answerText(/Would you like me to add Oud Malaki/));
     // The products shown last are sent so "the first one" can be understood.
     expect(send.mock.calls[1][0]).toMatchObject({ recentProductIds: ["p1"] });
     expect(addToBag).not.toHaveBeenCalled();

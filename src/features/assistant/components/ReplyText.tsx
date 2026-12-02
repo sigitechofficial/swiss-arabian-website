@@ -165,8 +165,22 @@ export function replyBlocks(text: string): Block[] {
 }
 
 /** A reply as readable text: short paragraphs, real lists and bold where the reply asks for it. */
-export function ReplyText({ text }: { text: string }) {
-  const blocks = replyBlocks(text);
+/**
+ * The product names shown on the answer's cards, set in bold where the answer mentions them (any case, the
+ * answer's own wording kept), so the shopper spots them at a glance. Only names of the cards: nothing the
+ * answer writes can make other text bold this way.
+ */
+export function withNamesBold(text: string, names: readonly string[] | undefined): string {
+  const wanted = [...new Set((names ?? []).map((n) => n.trim()).filter((n) => n.length >= 3))].sort((a, b) => b.length - a.length);
+  if (wanted.length === 0) return text;
+  const escaped = wanted.map((n) => n.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
+  const pattern = new RegExp(`\\*\\*[^*\\n]+\\*\\*|(${escaped.join("|")})`, "gi");
+  // Text already bold stays as it is; a name elsewhere becomes bold.
+  return text.replace(pattern, (match, name: string | undefined) => (name ? `**${match}**` : match));
+}
+
+export function ReplyText({ text, names }: { text: string; names?: string[] }) {
+  const blocks = replyBlocks(withNamesBold(text, names));
   if (blocks.length === 0) return <p className="m-0" />;
   return (
     <div className="space-y-2.5 break-words [&_li::marker]:text-terra" data-reply-text>

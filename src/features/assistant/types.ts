@@ -2,6 +2,8 @@ import type { ExchangeEstimate, ReturnEstimate } from "@/features/afterSales/typ
 
 /** A product the assistant suggests. Same fields the shop's own product cards use. */
 export type AssistantCard = {
+  /** The product's second photo, shown on hover as on the shop's own cards. */
+  hoverImage?: string;
   productId: string;
   slug: string | null;
   name: string;
