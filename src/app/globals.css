@@ -608,6 +608,11 @@ html:has([data-navbar][data-topbar-hidden="true"]) .bundle-dock {
   font-family: inherit;
   letter-spacing: 0;
 }
+/* The chat's reading font (Outfit, src/features/assistant/assistantFont.ts) for the messages, the comparison
+   and the message box; the house font after it for anything Outfit has no letters for (Arabic). */
+.sa-assistant-font .sa-assistant-text {
+  font-family: var(--font-assistant), var(--font-site);
+}
 
 /* Shopping assistant launcher: while the chat is closed, a soft ring glows outward from the pill's
    border every 1.5 seconds, following its whole shape, so it is noticed on dark and light pages alike.

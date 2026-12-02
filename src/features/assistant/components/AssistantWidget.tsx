@@ -28,6 +28,7 @@ import { AssistantAvatar, SuggestionIcon } from "./AssistantAvatar";
 import { ReplyText } from "./ReplyText";
 import { ComparisonTable } from "./ComparisonTable";
 import { WritingText } from "./WritingText";
+import { assistantFont } from "../assistantFont";
 import { AssistantReturnFlow } from "./AssistantReturnFlow";
 import { GuestReturnForm, type GuestReturnValues } from "./GuestReturnForm";
 import type {
@@ -1040,7 +1041,7 @@ export function AssistantWidget({
           aria-label={title}
           data-assistant-panel
           // Above the fixed site header (z-200), below on-site pop-ups (z-210/220).
-          className="fixed inset-x-0 bottom-0 z-[205] flex h-[88dvh] flex-col overflow-hidden rounded-t-[1.25rem] border border-black/[0.08] bg-cream text-sa-primary shadow-[0_30px_80px_-20px_rgba(40,20,10,0.35)] sm:inset-x-auto sm:bottom-[calc(4.75rem+var(--sa-bottom-bar,0px))] sm:end-4 sm:h-[min(calc(100dvh-11rem),46rem)] sm:w-[26rem] sm:rounded-[1.25rem] sa-assistant-pop sa-assistant-font"
+          className={`fixed inset-x-0 bottom-0 z-[205] flex h-[88dvh] flex-col overflow-hidden rounded-t-[1.25rem] border border-black/[0.08] bg-cream text-sa-primary shadow-[0_30px_80px_-20px_rgba(40,20,10,0.35)] sm:inset-x-auto sm:bottom-[calc(4.75rem+var(--sa-bottom-bar,0px))] sm:end-4 sm:h-[min(calc(100dvh-11rem),46rem)] sm:w-[26rem] sm:rounded-[1.25rem] sa-assistant-pop sa-assistant-font ${assistantFont.variable}`}
         >
           {/* A light header in the house's colours: the mark, the name, a quiet status. No heavy colour block. */}
           <header className="relative flex items-center gap-3 border-b border-black/[0.07] bg-white px-4 py-3">
@@ -1156,11 +1157,11 @@ export function AssistantWidget({
                     dir="auto"
                     className={
                       bubble.role === "user"
-                        ? "rounded-[1.15rem] rounded-ee-md bg-sa-primary px-4 py-2.5 text-white"
+                        ? "sa-assistant-text rounded-[1.15rem] rounded-ee-md bg-sa-primary px-4 py-2.5 text-white"
                         : bubble.isError
-                          ? "rounded-xl border-s-2 border-red-700 bg-red-50 px-3 py-2 text-red-900"
+                          ? "sa-assistant-text rounded-xl border-s-2 border-red-700 bg-red-50 px-3 py-2 text-red-900"
                           : // Replies read as open text, like a note from the advisor, not as a boxed form.
-                            "pt-0.5"
+                            "sa-assistant-text pt-0.5"
                     }
                     data-drafting={bubble.drafting ? "" : undefined}
                   >
@@ -1487,7 +1488,7 @@ export function AssistantWidget({
                 maxLength={1000}
                 aria-label={copy("assistant.inputLabel")}
                 placeholder={copy("assistant.placeholder")}
-                className="sa-assistant-scroll block max-h-[120px] min-h-12 w-full overflow-y-hidden min-w-0 resize-none rounded-3xl border border-black/[0.1] bg-white py-3 ps-4 pe-14 text-[14px] leading-6 shadow-[0_2px_10px_-6px_rgba(0,0,0,0.25)] outline-none transition placeholder:text-sa-primary/40 focus:border-black/30 focus:shadow-[0_4px_16px_-8px_rgba(0,0,0,0.3)]"
+                className="sa-assistant-text sa-assistant-scroll block max-h-[120px] min-h-12 w-full overflow-y-hidden min-w-0 resize-none rounded-3xl border border-black/[0.1] bg-white py-3 ps-4 pe-14 text-[14px] leading-6 shadow-[0_2px_10px_-6px_rgba(0,0,0,0.25)] outline-none transition placeholder:text-sa-primary/40 focus:border-black/30 focus:shadow-[0_4px_16px_-8px_rgba(0,0,0,0.3)]"
               />
               <button
                 type="submit"

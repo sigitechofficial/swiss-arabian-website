@@ -23,6 +23,8 @@ export default defineConfig({
       "@brand-ui": path.resolve(__dirname, `./src/brands/${process.env.BRAND_UI_THEME || "swiss-arabian"}/brand-ui.ts`),
       // Provided by the Next compiler; tests read the default locale.
       "next/root-params": path.resolve(__dirname, "./src/test/rootParamsStub.ts"),
+      // Fonts are self-hosted by the Next compiler; tests get empty class names (see the stub).
+      "next/font/google": path.resolve(__dirname, "./src/test/nextFontGoogleStub.ts"),
     },
   },
 });
