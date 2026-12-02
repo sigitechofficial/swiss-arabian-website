@@ -29,11 +29,6 @@ function Row({ label, value }: { label: string; value: string }) {
   );
 }
 
-function rateSuffix(rate: string | null | undefined): string {
-  if (!rate || !isPositiveServerMoney(rate.includes("%") ? rate.replace("%", "") : rate)) return "";
-  return rate.includes("%") ? ` ${rate}` : ` ${rate}%`;
-}
-
 function lineCarriesDiscount(status: StaffLineStatus | null): boolean {
   return status === "APPLIED" || status === "NOT_APPLIED" || status === "BLOCKED_BY_PROMOTION";
 }
