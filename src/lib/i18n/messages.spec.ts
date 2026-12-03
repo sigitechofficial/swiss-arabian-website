@@ -41,6 +41,9 @@ const ENGLISH_ON_PURPOSE: Record<string, string[]> = {
     "employee.summary.stepOriginal",
     "employee.summary.stepPromotion",
     "employee.summary.stepStaff",
+    // Assistant comparison of two products (G72, 2026-12-02): new English wording, read in English
+    // until the translation pack brings the Arabic (AGENTS.md rule 7: no hand-edited language files).
+    "assistant.comparisonLabel",
   ],
 };
 
