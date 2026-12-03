@@ -251,10 +251,12 @@ export function PdpComposition({
                       <dd>{metafields.fragrance_family_text.trim()}</dd>
                     </div>
                   ) : null}
-                  <div className={specsRow}>
-                    <dt>{t("pdp.composition.perfumer")}</dt>
-                    <dd>{t("pdp.composition.notPublished")}</dd>
-                  </div>
+                  {metafields?.perfumer?.trim() ? (
+                    <div className={specsRow}>
+                      <dt>{t("pdp.composition.perfumer")}</dt>
+                      <dd>{metafields.perfumer.trim()}</dd>
+                    </div>
+                  ) : null}
                   <div className={specsRow}>
                     <dt>{t("pdp.composition.format")}</dt>
                     <dd>{formatLabel}</dd>

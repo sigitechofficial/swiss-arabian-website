@@ -19,6 +19,7 @@ export function pickPdpMetafields(
     "fragrance_notes",
     "size",
     "ingredient_heading",
+    "perfumer",
   ];
   for (const key of keys) {
     const value = src[key];
