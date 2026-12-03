@@ -117,12 +117,27 @@ function OrderCard({
             {copy("afterSales.flow.entry.button")}
           </LocaleLink>
         ) : null}
+        {safeTrackingUrl(order.trackingUrl) ? (
+          <a href={safeTrackingUrl(order.trackingUrl)!} target="_blank" rel="noopener noreferrer" className={quietLink}>
+            {copy("assistant.afterSales.trackShipment")}
+          </a>
+        ) : null}
         <LocaleLink href={orderPage} className={quietLink}>
           {copy("account.viewOrder")}
         </LocaleLink>
       </div>
     </li>
   );
+}
+
+/** A courier's tracking page: only an https address is linked. */
+function safeTrackingUrl(url: string | null | undefined): string | null {
+  if (!url) return null;
+  try {
+    return new URL(url).protocol === "https:" ? url : null;
+  } catch {
+    return null;
+  }
 }
 
 /** One of the customer's own return or exchange requests, with where it is now. */

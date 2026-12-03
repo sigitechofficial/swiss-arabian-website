@@ -93,6 +93,36 @@ describe("AssistantWidget: the customer's own orders and requests", () => {
     });
   });
 
+  it("links the courier's tracking page when the order has shipped (https only)", async () => {
+    const shipped = (trackingUrl: string) =>
+      reply({
+        intent: "ORDER_STATUS",
+        text: "Your latest orders:",
+        afterSales: {
+          kind: "ORDERS",
+          orders: [{ ...(ordersReply.reply.afterSales as { orders: object[] }).orders[0], trackingUrl }],
+        },
+      } as never);
+    const send = vi
+      .fn()
+      .mockResolvedValueOnce(shipped("https://track.example/TRK1"))
+      .mockResolvedValueOnce(shipped("javascript:alert(1)"));
+    const user = setup(send);
+    await openChat(user);
+    await user.type(await screen.findByLabelText("Your message"), "Where is my order?");
+    await user.click(screen.getByRole("button", { name: "Send" }));
+    const link = await screen.findByRole("link", { name: "Track with the courier" });
+    expect(link).toHaveAttribute("href", "https://track.example/TRK1");
+    expect(link).toHaveAttribute("target", "_blank");
+
+    await user.type(screen.getByLabelText("Your message"), "And now?");
+    await user.click(screen.getByRole("button", { name: "Send" }));
+    await waitFor(() => expect(send).toHaveBeenCalledTimes(2));
+    await waitFor(() => expect(screen.getAllByRole("region", { name: "Your recent orders" })).toHaveLength(2));
+    // The second answer's card has no courier link: an address that is not https is never linked.
+    expect(screen.getAllByRole("link", { name: "Track with the courier" })).toHaveLength(1);
+  });
+
   it("draws the requests as cards, and the follow-up button asks the question again as typed text", async () => {
     const send = vi
       .fn()

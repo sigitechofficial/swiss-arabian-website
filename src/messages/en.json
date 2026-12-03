@@ -2972,6 +2972,7 @@
   "assistant.handoff.done": "Done. I've sent this chat to customer care. Your ticket number is {ticket}. They will reply by email.",
   "assistant.handoff.emailNeeded": "Please enter a valid email address so customer care can reply.",
   "assistant.handoff.error": "I couldn't send it just now. Please try again or use the contact details above.",
+  "assistant.afterSales.trackShipment": "Track with the courier",
   "assistant.afterSales.orderLabel": "Order",
   "assistant.afterSales.returnOpenUntil": "Return: you can ask until {date}.",
   "assistant.afterSales.returnOpen": "Return: you can ask now.",
