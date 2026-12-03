@@ -122,11 +122,12 @@ const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 /** Our own policy and page paths: the only paths a button may open. */
 /**
- * Shop pages a reply's button may open: published policies and pages, order tracking, and the
- * shopper's own sign-in help and account pages. Anything else from the backend is not shown.
+ * Shop pages a reply's button may open: published policies and pages, the subscription plans, order
+ * tracking, and the shopper's own sign-in help and account pages. Anything else from the backend is
+ * not shown.
  */
 const OWN_PAGE =
-  /^\/(?:(?:policies|pages)\/[a-z0-9][a-z0-9-]*|offers\/[a-z0-9][a-z0-9_%-]*|track|cart|checkout|forgot-password|account(?:\/(?:profile|orders|addresses|security))?)$/i;
+  /^\/(?:(?:policies|pages)\/[a-z0-9][a-z0-9-]*|offers\/[a-z0-9][a-z0-9_%-]*|subscriptions(?:\/[a-z0-9][a-z0-9_-]*)?|track|cart|checkout|forgot-password|account(?:\/(?:profile|orders|addresses|security))?)$/i;
 const isOwnPagePath = (path: string) => OWN_PAGE.test(path);
 
 type HandoffValues = { name: string; email: string; phone: string; note: string };
