@@ -44,6 +44,9 @@ const ENGLISH_ON_PURPOSE: Record<string, string[]> = {
     // Assistant comparison of two products (G72, 2026-12-02): new English wording, read in English
     // until the translation pack brings the Arabic (AGENTS.md rule 7: no hand-edited language files).
     "assistant.comparisonLabel",
+    // Courier tracking link on the chat's order cards (G171, 2026-12-04): new English wording,
+    // read in English until the translation pack brings the Arabic (AGENTS.md rule 7).
+    "assistant.afterSales.trackShipment",
   ],
 };
 
