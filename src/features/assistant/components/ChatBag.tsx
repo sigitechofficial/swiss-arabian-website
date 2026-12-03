@@ -5,7 +5,7 @@ import { showsDistinctSize } from "@/features/cart/utils/showsDistinctSize";
 import { resolveCatalogImageUrl } from "@/features/catalog/utils/resolveCatalogImageUrl";
 import { formatMoney } from "@/lib/format/money";
 import { LocaleLink } from "@/lib/i18n/LocaleLink";
-import { useShopCopy } from "@/lib/i18n/useShopCopy";
+import { useAssistantCopy } from "@/features/assistant/assistantCopy";
 import { displayProductName } from "./productName";
 
 /**
@@ -13,7 +13,7 @@ import { displayProductName } from "./productName";
  * the same actions (the shop's own `useBag`), so a change here is a change to the real bag.
  */
 export function ChatBag({ accent }: { accent: string }) {
-  const copy = useShopCopy();
+  const copy = useAssistantCopy();
   const { orderedLines, setLineQuantity, removeLine, amountDue, currency, checkoutBlocked, syncing } = useBag();
 
   if (orderedLines.length === 0) {

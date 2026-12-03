@@ -3,7 +3,7 @@
 import { useLastDayFormat, useRequestDate } from "@/features/afterSales/hooks/useRequestDate";
 import { resolveAfterSalesActions } from "@/features/afterSales/utils/afterSalesOptions";
 import { LocaleLink } from "@/lib/i18n/LocaleLink";
-import { useShopCopy } from "@/lib/i18n/useShopCopy";
+import { useAssistantCopy } from "@/features/assistant/assistantCopy";
 import type {
   AssistantAfterSalesOrder,
   AssistantAfterSalesRequest,
@@ -39,7 +39,7 @@ function OrderCard({
   /** Starts a return or an exchange for this order in the chat. */
   onStart?: (kind: "RETURN" | "EXCHANGE", orderId: string) => void;
 }) {
-  const copy = useShopCopy();
+  const copy = useAssistantCopy();
   const shortDate = useRequestDate();
   const lastDay = useLastDayFormat();
   const { canReturn, canExchange, notes } = resolveAfterSalesActions(
@@ -127,7 +127,7 @@ function OrderCard({
 
 /** One of the customer's own return or exchange requests, with where it is now. */
 function RequestCard({ request }: { request: AssistantAfterSalesRequest }) {
-  const copy = useShopCopy();
+  const copy = useAssistantCopy();
   const shortDate = useRequestDate();
   return (
     <li className={card} data-assistant-after-sales-request>
@@ -165,7 +165,7 @@ export function AfterSalesCards({
   accent: string;
   onStart?: (kind: "RETURN" | "EXCHANGE", orderId: string) => void;
 }) {
-  const copy = useShopCopy();
+  const copy = useAssistantCopy();
   if (view.kind === "ORDERS") {
     return (
       <section aria-label={copy("assistant.afterSales.ordersLabel")} className="space-y-2" data-assistant-after-sales>

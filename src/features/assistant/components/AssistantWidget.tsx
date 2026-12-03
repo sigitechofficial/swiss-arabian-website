@@ -9,7 +9,8 @@ import { resolveCatalogImageUrl } from "@/features/catalog/utils/resolveCatalogI
 import { formatMoney } from "@/lib/format/money";
 import { useAddCatalogProduct } from "@/features/cart/hooks/useAddCatalogProduct";
 import { LocaleLink } from "@/lib/i18n/LocaleLink";
-import { useShopCopy } from "@/lib/i18n/useShopCopy";
+import { AssistantCopyProvider, chatWordingLocale, useAssistantCopy, useChatTranslator } from "@/features/assistant/assistantCopy";
+import { toLocale } from "@/lib/i18n/locales";
 import {
   clearAssistantHistory,
   fetchAssistantHistory,
@@ -77,7 +78,7 @@ export type AssistantBrowseTile = { label: string; image: string; href: string }
 
 /** The greeting's photo tiles: tapping one asks for that category in the chat. */
 function BrowseTiles({ tiles, disabled, onAsk }: { tiles: AssistantBrowseTile[]; disabled: boolean; onAsk: (label: string) => void }) {
-  const copy = useShopCopy();
+  const copy = useAssistantCopy();
   return (
     <div data-assistant-browse>
       <p className="m-0 mb-1.5 px-0.5 text-[11px] font-semibold uppercase tracking-[0.08em] opacity-60">{copy("assistant.browseTitle")}</p>
@@ -144,7 +145,7 @@ function HandoffForm({
   onSend: (values: HandoffValues) => Promise<void>;
   onCancel: () => void;
 }) {
-  const copy = useShopCopy();
+  const copy = useAssistantCopy();
   const [values, setValues] = useState<HandoffValues>({ name: "", email: "", phone: "", note: "" });
   const [problem, setProblem] = useState<string | null>(null);
   const [sending, setSending] = useState(false);
@@ -249,7 +250,7 @@ function SizeChooser({
   onPick: (size: AssistantCardSize) => void;
   onCancel: () => void;
 }) {
-  const copy = useShopCopy();
+  const copy = useAssistantCopy();
   return (
     <div role="group" aria-label={copy("assistant.chooseSize")} data-assistant-sizes className="sa-assistant-rise flex flex-col gap-1">
       <span className="px-1 text-[11px] font-semibold opacity-70">{copy("assistant.chooseSize")}</span>
@@ -297,7 +298,7 @@ function NoPhoto({ size }: { size: number }) {
  * Notify me) button. More than four products read better as a list than as a long grid.
  */
 function ProductRow({ card, rank, onAdd, onNotify }: ProductCardProps & { rank: number }) {
-  const copy = useShopCopy();
+  const copy = useAssistantCopy();
   const view = useProductView({ card, onAdd });
   const inner = (
     <>
@@ -381,7 +382,7 @@ function ProductRow({ card, rank, onAdd, onNotify }: ProductCardProps & { rank: 
 }
 
 function ProductCard({ card, onAdd, onNotify }: ProductCardProps) {
-  const copy = useShopCopy();
+  const copy = useAssistantCopy();
   const { state, image, hoverImage, price, compareAt, currency, showPrice, onSale, percentOff, soldOut, canAdd, add, sizes, choosing, setChoosing } = useProductView({
     card,
     onAdd,
@@ -503,7 +504,10 @@ export function AssistantWidget({
   browse,
   memory = assistantMemoryApi,
 }: Props) {
-  const copy = useShopCopy();
+  // The language the chat is held in: the page's until an answer says otherwise (UAE-G170).
+  const [chatLang, setChatLang] = useState<string | null>(null);
+  const pageLocale = toLocale(locale);
+  const copy = useChatTranslator(chatLang, pageLocale);
   const firstName = useAuthStore((state) => state.user?.firstName?.trim() || null);
   const addCatalogProduct = useAddCatalogProduct();
   const addToBag = addToBagProp ?? ((product) => addCatalogProduct({ ...product, title: product.name }));
@@ -566,9 +570,10 @@ export function AssistantWidget({
   const [unseenReply, setUnseenReply] = useState(false);
   const [confirmingClear, setConfirmingClear] = useState(false);
   const accent = getBrandConfig().themeKey === "sapil" ? "bg-sapil-accent" : "bg-terra";
-  // "Swiss Arabian Concierge" / "Sapil Concierge": the house's own name, in the page language when it has one.
+  // "Swiss Arabian Concierge" / "Sapil Concierge": the house's own name, in the chat's language when it has one.
   const brandNames = getBrandConfig().name as Record<string, string | undefined>;
-  const title = copy("assistant.titleBrand", { brand: brandNames[locale.split("-")[0]] ?? brandNames.en ?? "" });
+  const wordingLang = chatWordingLocale(chatLang, pageLocale).split("-")[0];
+  const title = copy("assistant.titleBrand", { brand: brandNames[wordingLang] ?? brandNames.en ?? "" });
 
   const nextId = () => `m${(idCounter.current += 1)}`;
   const pageProductSlug = productSlugFrom(usePathname());
@@ -982,6 +987,7 @@ export function AssistantWidget({
         if (mine !== requestNo.current) return;
         if (!openRef.current) setUnread((n) => n + 1);
         place(result, false);
+        if (result.lang) setChatLang(result.lang);
         // After the first product answer, a signed-in customer is asked once whether to remember their taste.
         if (signedIn && memoryConsent.current === "NOT_ASKED" && result.reply.cards.length > 0) {
           memoryConsent.current = "DECLINED"; // asked: not again in this visit, whatever they answer
@@ -1034,7 +1040,7 @@ export function AssistantWidget({
   };
 
   return (
-    <>
+    <AssistantCopyProvider translator={copy}>
       {open ? (
         <section
           id={panelId}
@@ -1558,6 +1564,6 @@ export function AssistantWidget({
           </span>
         ) : null}
       </button>
-    </>
+    </AssistantCopyProvider>
   );
 }
