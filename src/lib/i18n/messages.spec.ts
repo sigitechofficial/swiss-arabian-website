@@ -44,6 +44,18 @@ const ENGLISH_ON_PURPOSE: Record<string, string[]> = {
     // Assistant comparison of two products (G72, 2026-12-02): new English wording, read in English
     // until the translation pack brings the Arabic (AGENTS.md rule 7: no hand-edited language files).
     "assistant.comparisonLabel",
+    // Assistant offer cards (G155, 2026-12-04): new English wording, read in English
+    // until the translation pack brings the Arabic (AGENTS.md rule 7: no hand-edited language files).
+    "assistant.offers.code",
+    "assistant.offers.copied",
+    "assistant.offers.copy",
+    "assistant.offers.copyLabel",
+    "assistant.offers.ends",
+    "assistant.offers.enterCode",
+    "assistant.offers.label",
+    "assistant.offers.shop",
+    "assistant.offers.signIn",
+    "assistant.offers.signInFirst",
   ],
 };
 
