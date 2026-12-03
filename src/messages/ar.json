@@ -2426,7 +2426,7 @@
   "checkout.confirmation.loadFailedBody": "قد يكون مرتبطًا بجلسة أخرى. ستجد التفاصيل في رسالة التأكيد.",
   "checkout.confirmation.confirmed": "تم تأكيد الطلب",
   "checkout.confirmation.thanksName": "شكرًا لك، {em}.",
-  "checkout.confirmation.thanks": "شكرًا على {em}.",
+  "checkout.confirmation.thanks": "شكرًا على {em}.",
   "checkout.confirmation.notConfirmed": "لم يتم تأكيد الدفع بعد",
   "checkout.confirmation.notConfirmedIntro": "لم نستلم دفعة لهذا الطلب بعد. إذا كنت قد دفعت للتو، فقد يستغرق ظهور الدفعة هنا بضع دقائق، لذا تحقّق مرة أخرى قبل أن تدفع. وإذا لم تتم عملية الدفع، يمكنك الدفع مرة أخرى أو اختيار طريقة دفع أخرى.",
   "checkout.confirmation.thanksEm": "طلبك",

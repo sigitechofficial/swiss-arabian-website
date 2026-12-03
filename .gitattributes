@@ -1,0 +1,11 @@
+# Normalize line endings across platforms (same rule as the backend repository)
+* text=auto eol=lf
+
+# Windows scripts keep CRLF
+*.{cmd,bat,ps1} text eol=crlf
+
+# Message files are always text, even when a stray character makes them look binary
+*.json text eol=lf
+
+# Binary assets
+*.{png,jpg,jpeg,gif,ico,webp,avif,pdf,woff,woff2,eot,ttf,otf,mp4,webm} binary
