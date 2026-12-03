@@ -13,7 +13,12 @@ vi.mock("next/navigation", () => ({
 }));
 vi.mock("@/lib/api/apiClient", () => ({ apiPost: (...args: unknown[]) => apiPost(...args) }));
 
+import { act } from "@testing-library/react";
+import { useAuthStore } from "@/stores/useAuthStore";
 import { EmailLinkRedirect } from "./EmailLinkRedirect";
+
+const session = (state: { bootstrapped: boolean; isAuthenticated: boolean }) =>
+  useAuthStore.setState(state);
 
 describe("EmailLinkRedirect", () => {
   beforeEach(() => {
@@ -21,6 +26,45 @@ describe("EmailLinkRedirect", () => {
     pathname = "/r";
     replace.mockReset();
     apiPost.mockReset();
+    // Signed in unless a test says otherwise.
+    session({ bootstrapped: true, isAuthenticated: true });
+  });
+
+  describe("a bag reminder opened while signed out (live test G16: an empty guest bag)", () => {
+    it("signs the customer in first, then opens their bag", async () => {
+      session({ bootstrapped: true, isAuthenticated: false });
+      apiPost.mockResolvedValue({ ok: true, destination: "/cart" });
+      render(<EmailLinkRedirect />);
+      await waitFor(() => expect(replace).toHaveBeenCalledWith(`/login?returnTo=${encodeURIComponent("/cart")}`));
+    });
+
+    it("does the same for checkout, in the reader's market and language", async () => {
+      pathname = "/~UAE/ar/r";
+      session({ bootstrapped: true, isAuthenticated: false });
+      apiPost.mockResolvedValue({ ok: true, destination: "/checkout" });
+      render(<EmailLinkRedirect />);
+      await waitFor(() =>
+        expect(replace).toHaveBeenCalledWith(`/~UAE/ar/login?returnTo=${encodeURIComponent("/~UAE/ar/checkout")}`),
+      );
+    });
+
+    it("opens any other page directly (a product, a collection)", async () => {
+      session({ bootstrapped: true, isAuthenticated: false });
+      apiPost.mockResolvedValue({ ok: true, destination: "/products/gharam" });
+      render(<EmailLinkRedirect />);
+      await waitFor(() => expect(replace).toHaveBeenCalledWith("/products/gharam"));
+    });
+
+    it("waits until the session is known before choosing", async () => {
+      session({ bootstrapped: false, isAuthenticated: false });
+      apiPost.mockResolvedValue({ ok: true, destination: "/cart" });
+      render(<EmailLinkRedirect />);
+      await waitFor(() => expect(apiPost).toHaveBeenCalled());
+      expect(replace).not.toHaveBeenCalled();
+      act(() => session({ bootstrapped: true, isAuthenticated: true }));
+      await waitFor(() => expect(replace).toHaveBeenCalledWith("/cart"));
+      expect(replace).toHaveBeenCalledTimes(1);
+    });
   });
 
   it("records the click and forwards to the destination", async () => {

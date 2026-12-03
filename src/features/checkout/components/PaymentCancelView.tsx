@@ -6,6 +6,7 @@ import { useSearchParams } from "next/navigation";
 import { useHydrated } from "@/hooks/useHydrated";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import { storedOrderIdIf, usePaymentRetry } from "../hooks/usePaymentReturn";
+import { useReturnToCheckout } from "../hooks/useReturnToCheckout";
 import { CheckoutStateShell } from "./CheckoutStateShell";
 import { EM_SLOT, EmphasisCopy } from "./EmphasisCopy";
 import { collectionTitle, doneEm, doneTitle, stateEyebrow, stateIntro } from "@/styles/shopChrome";
@@ -34,7 +35,11 @@ export function PaymentCancelView() {
     // Sent here straight from checkout when the gateway returned no payment page.
     gatewayReason: searchParams.get("reason") === "gateway",
   });
-  const error = !retryError
+  // Pay another way: the unpaid order is released and its bag goes back to checkout.
+  const other = useReturnToCheckout(orderId, null);
+  const error = other.failed
+    ? copy("checkout.state.keptError")
+    : !retryError
     ? null
     : retryError.kind === "gateway"
       ? copy("checkout.err.gateway")
@@ -83,10 +88,18 @@ export function PaymentCancelView() {
             type="button"
             className={`${checkoutCta} ${checkoutCtaInline}`}
             onClick={() => void retry()}
-            disabled={retrying || !hydrated}
+            disabled={retrying || other.returning || !hydrated}
           >
             <span>{retrying ? copy("checkout.state.openingPayment") : copy("checkout.state.retryPayment")}</span>
             <b aria-hidden="true">↗</b>
+          </button>
+          <button
+            type="button"
+            className={checkoutLink}
+            onClick={() => void other.go(false)}
+            disabled={retrying || other.returning || !hydrated}
+          >
+            {other.returning ? copy("checkout.state.opening") : copy("checkout.state.chooseAnother")}
           </button>
           <LocaleLink className={checkoutLink} href="/">
             {copy("checkout.state.returnHome")}

@@ -210,7 +210,7 @@ export function OrderConfirmationView({ orderId }: { orderId: string }) {
             ? t("checkout.confirmation.confirmed")
             : state === "failed"
               ? t("checkout.state.unsuccessful")
-              : t("checkout.confirmation.processing")}
+              : t("checkout.confirmation.notConfirmed")}
         </p>
         <h1 className={ocTitle} id="order-heading">
           {state === "failed" ? (
@@ -237,7 +237,7 @@ export function OrderConfirmationView({ orderId }: { orderId: string }) {
           ) : state === "failed" ? (
             t("checkout.confirmation.failedIntro")
           ) : (
-            t("checkout.confirmation.processingIntro")
+            t("checkout.confirmation.notConfirmedIntro")
           )}
         </p>
 
