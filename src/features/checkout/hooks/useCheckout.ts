@@ -68,7 +68,7 @@ import {
 } from "../utils/startPayment";
 import { isTabbyPaymentMethod, tabbyLang, tabbyStartFailureMessage } from "../utils/tabby";
 import { isTamaraPaymentMethod, tamaraStartFailureMessage } from "../utils/tamara";
-import { clearDeclinedPayments, offeredPaymentMethods } from "../utils/returnToCheckout";
+import { clearDeclinedPayments, offeredPaymentMethods, returnToCheckout } from "../utils/returnToCheckout";
 import { checkoutHref } from "../utils/checkoutLocale";
 import { describeOrderChanges, type OrderChanges } from "../utils/orderChanges";
 
@@ -221,6 +221,8 @@ export function useCheckout() {
   const deliveryChoiceRef = useRef<string | null>(null);
   const paymentChoiceRef = useRef<string | null>(null);
   const placedOrderIdRef = useRef<string | null>(null);
+  /** The payment method that order was placed with (a declined card, say). */
+  const placedMethodRef = useRef<string | null>(null);
 
   const adopt = useCallback((next: CheckoutSessionResponse) => {
     storeCheckoutSessionId(next.checkoutSessionId);
@@ -469,7 +471,8 @@ export function useCheckout() {
   const submitCheckout = useCallback(
     async (values: CheckoutSubmitValues) => {
       if (!session) return;
-      const id = session.checkoutSessionId;
+      // The session the order is placed from: a new one when a held order is released below.
+      let active = session;
       const delivery = deliveryMethods.find(
         (d) => d.zoneDeliveryMethodId === (deliveryChoiceRef.current ?? selectedDeliveryId),
       );
@@ -556,6 +559,52 @@ export function useCheckout() {
         return started;
       };
 
+      if (placedOrderIdRef.current && payment && payment.zonePaymentMethodId !== placedMethodRef.current) {
+        // The order on this page was placed with another method (its card was declined) and
+        // the shopper now pays another way. That order can only be paid the way it was placed:
+        // release it, take its bag back and place the order again with the new method.
+        // Paying the old order with the new method left a card order "processing" forever.
+        const heldId = placedOrderIdRef.current;
+        setStatus("submitting");
+        setErrorMsg(null);
+        let released: Awaited<ReturnType<typeof returnToCheckout>>;
+        try {
+          released = await returnToCheckout(heldId, { provider: null });
+        } catch (e) {
+          setErrorMsg(checkoutErrorMessage(e, copy("checkout.err.retryPayment")));
+          setStatus("ready");
+          return;
+        }
+        if (released.kind === "paid") {
+          goToConfirmation(heldId);
+          return;
+        }
+        if (released.kind === "kept") {
+          setErrorMsg(copy("checkout.state.keptError"));
+          setStatus("ready");
+          return;
+        }
+        placedOrderIdRef.current = null;
+        placedMethodRef.current = null;
+        preparedRef.current = null;
+        setInlinePayment(null);
+        const reopenedCartId = useCartStore.getState().cartId;
+        if (!reopenedCartId) {
+          setErrorMsg(copy("checkout.err.start"));
+          setStatus("ready");
+          return;
+        }
+        try {
+          active = await createCheckoutFromCart({ cartId: reopenedCartId });
+          sessionSigRef.current = commerceSignature(useCartStore.getState().lines);
+          adopt(active);
+        } catch (e) {
+          setErrorMsg(checkoutErrorMessage(e, copy("checkout.err.start")));
+          setStatus("ready");
+          return;
+        }
+      }
+
       if (placedOrderIdRef.current) {
         setErrorMsg(null);
         if (usesCardForm) {
@@ -584,14 +633,15 @@ export function useCheckout() {
 
       setStatus("submitting");
       setErrorMsg(null);
+      const id = active.checkoutSessionId;
       let placedOrderId: string | null = null;
       // What the shopper is agreeing to: the amounts on screen at this click.
       // The steps below re-quote the checkout, so the backend compares its
       // fresh quote with these and stops if they differ (QA-048).
-      const shownTotals = session.totalsEstimate;
+      const shownTotals = active.totalsEstimate;
 
       try {
-        const countryCode = session.context?.countryCode;
+        const countryCode = active.context?.countryCode;
         const addressSnapshot = buildAddressSnapshot(values.shipping, {
           email: values.email,
           countryCode,
@@ -611,7 +661,7 @@ export function useCheckout() {
         // The market's checkout questions: only sent when it asks some, so a
         // market without questions makes exactly the calls it always made.
         // Only this session's questions are sent (the backend refuses others).
-        const questions = session.questions ?? [];
+        const questions = active.questions ?? [];
         if (questions.length > 0) {
           await setCheckoutAnswers(id, answersForSubmit(questions, values.answers));
         }
@@ -644,6 +694,7 @@ export function useCheckout() {
         });
         placedOrderId = order.orderId;
         placedOrderIdRef.current = order.orderId;
+        placedMethodRef.current = payment?.zonePaymentMethodId ?? null;
         storeOrderId(order.orderId);
         if (order.orderNumber) storeOrderNumber(order.orderNumber);
         const tracking = order.guestTracking;
@@ -719,7 +770,7 @@ export function useCheckout() {
           try {
             cart = await getActiveCart(cartId);
             setCartFromApi(cart);
-            next = await rebuildSession(cartId, session);
+            next = await rebuildSession(cartId, active);
             sessionSigRef.current = commerceSignature(useCartStore.getState().lines);
             adopt(next);
           } catch {

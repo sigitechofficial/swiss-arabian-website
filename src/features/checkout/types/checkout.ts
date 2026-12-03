@@ -127,8 +127,32 @@ export interface CheckoutTotalsEstimate {
   payableRounding?: string | null;
 }
 
+/** One address as the shopper typed it at checkout (as the platform keeps it). */
+export type CheckoutSavedAddressFields = {
+  fullName?: string;
+  phone?: string;
+  email?: string;
+  address1?: string;
+  address2?: string;
+  city?: string;
+  province?: string;
+  postalCode?: string;
+  countryCode?: string;
+};
+
+/** The address last given at checkout for this bag; `billing` null = bill to the delivery address. */
+export type CheckoutSavedAddress = {
+  shipping: CheckoutSavedAddressFields;
+  billing: CheckoutSavedAddressFields | null;
+};
+
 export interface CheckoutSessionResponse {
   checkoutSessionId: string;
+  /**
+   * The address last given at checkout for this bag (this session or an earlier one: a
+   * declined card, a released order, a reminder email). Filled into untouched fields.
+   */
+  savedAddress?: CheckoutSavedAddress | null;
   /** Live sessions come back as `VALID`; `COMPLETED` / `CANCELLED` / `EXPIRED` are terminal. */
   status: string;
   context: CheckoutContextSummary;
