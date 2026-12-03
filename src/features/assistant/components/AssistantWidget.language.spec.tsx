@@ -41,12 +41,12 @@ const reply = (lang: string, text: string): AssistantChatResponse => ({
 async function setup(
   send: ReturnType<typeof vi.fn>,
   locale: ShopLocale = "en",
-) {
-  const history: AssistantHistory = {
+  history: AssistantHistory = {
     signedIn: false,
     conversationId: null,
     messages: [],
-  };
+  },
+) {
   render(
     <ShopLocaleProvider locale={locale} messages={await loadMessages(locale)}>
       <AssistantWidget
@@ -130,6 +130,29 @@ describe("AssistantWidget: wording in the chat's language", () => {
     await waitFor(() =>
       expect(
         within(panel).getByText(/AI advisor\. It can make mistakes/),
+      ).toBeInTheDocument(),
+    );
+  });
+
+  it("a reopened chat shows its window in the chat's language", async () => {
+    const send = vi.fn(async () => reply("ar", "x"));
+    const user = await setup(send, "en", {
+      signedIn: false,
+      conversationId: "c1",
+      messages: [
+        { role: "user", text: "مرحبا", at: "2026-12-04T10:00:00Z" },
+        { role: "assistant", text: "أهلاً بك", at: "2026-12-04T10:00:01Z" },
+      ],
+      lang: "ar",
+    });
+    await user.click(screen.getAllByRole("button")[0]!);
+    const panel = await screen.findByRole("dialog");
+    await within(panel).findByText("أهلاً بك");
+    await waitFor(() =>
+      expect(
+        within(panel).getByText(
+          "مستشار بالذكاء الاصطناعي. قد يخطئ، لذا تحقق من التفاصيل المهمة.",
+        ),
       ).toBeInTheDocument(),
     );
   });

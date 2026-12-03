@@ -159,6 +159,8 @@ export type AssistantHistory = {
   saved?: boolean;
   /** How many days a guest's chat is kept (the admin sets it). */
   retentionDays?: number;
+  /** The language of the chat's latest answer ("en", "ar", "ur", "fr"); the window's wording follows it. */
+  lang?: string;
 };
 
 /** One bubble in the chat window. */

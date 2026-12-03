@@ -620,6 +620,8 @@ export function AssistantWidget({
       }
       setRetentionDays(history.retentionDays ?? null);
       if (history.messages.length > 0) {
+        // The window speaks the language the chat is held in (its latest answer's).
+        if (history.lang) setChatLang(history.lang);
         setBubbles(
           history.messages.map((m) => ({
             id: nextId(),
