@@ -2,6 +2,7 @@ import { formatMoney } from "@/lib/format/money";
 import type { Translator } from "@/lib/i18n/messages";
 import { pageTranslator } from "@/lib/i18n/pageTranslator";
 import type { StorefrontShippingPromise } from "../types/pdpShipping";
+import { parseOrderCutoff } from "./orderCutoff";
 
 function asInt(value: unknown): number | null {
   if (typeof value === "number" && Number.isFinite(value)) return Math.trunc(value);
@@ -40,6 +41,7 @@ export function parseShippingPromise(raw: unknown): StorefrontShippingPromise | 
     currencyCode,
     baseDeliveryFee: asText(row.baseDeliveryFee),
     freeDeliveryThreshold: asText(row.freeDeliveryThreshold),
+    orderCutoff: parseOrderCutoff(row.orderCutoff),
   };
 }
 

@@ -48,6 +48,10 @@
   "perkFreeDelivery": "Free delivery over {price}",
   "perkDeliveryDays": "Delivered in {days} working days",
   "perkCod": "Pay on delivery",
+  "cutoff": "Order within {time} for dispatch today.",
+  "cutoffHoursMinutes": "{hours} h {minutes} min",
+  "cutoffHours": "{hours} h",
+  "cutoffMinutes": "{minutes} min",
   "perkReturns": "Easy returns",
 
   "payInFour": "Pay in 4",

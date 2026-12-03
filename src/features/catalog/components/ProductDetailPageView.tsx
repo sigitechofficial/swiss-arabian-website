@@ -57,6 +57,7 @@ export function ProductDetailPageView({
     showReviewRating,
     daysLine,
     thresholdLine,
+    shippingPromise,
     liveShippingCopy,
     cartLine,
     galleryImages,
@@ -174,6 +175,7 @@ export function ProductDetailPageView({
               metafields={metafields}
               daysLine={daysLine}
               thresholdLine={thresholdLine}
+              orderCutoff={shippingPromise?.orderCutoff ?? null}
               zoneCode={zoneCode}
               cartLine={cartLine}
               scentFallback={related}

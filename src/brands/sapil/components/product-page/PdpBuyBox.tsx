@@ -19,6 +19,7 @@ import { productGender } from "../product/productCardModel";
 import { SapilLocaleLink } from "../product/SapilLocaleLink";
 import { SapilWishlistButton } from "../product/SapilWishlistButton";
 import { deliveryPerks } from "./deliveryPerks";
+import { cutoffParts, useMinutesToCutoff } from "@/features/catalog/hooks/useOrderCutoff";
 import { noteRows, noteTone } from "./notes";
 import { PdpInstalments } from "./PdpInstalments";
 import { PdpOffers } from "./PdpOffers";
@@ -107,6 +108,9 @@ export function PdpBuyBox({
   const family = metafields?.fragrance_family_text?.trim();
   const size = metafields?.size?.trim();
   const perks = deliveryPerks(shippingPromise, marketDelivery);
+  // Same-day dispatch cut-off of the market's delivery, counted live (UAE-G105).
+  const cutoffMinutes = useMinutesToCutoff(product.isSellable !== false ? shippingPromise?.orderCutoff : null);
+  const cutoff = cutoffMinutes == null ? null : cutoffParts(cutoffMinutes);
   const layerLabel = { top: t("product.top"), heart: t("product.heart"), base: t("product.base") };
   const layerHint = { top: t("product.topHint"), heart: t("product.heartHint"), base: t("product.baseHint") };
 
@@ -267,6 +271,17 @@ export function PdpBuyBox({
         </dl>
       ) : null}
 
+      {cutoff ? (
+        <p data-order-cutoff className="m-0 mt-[16px] text-[15px] font-[600] text-sapil-ink">
+          {t("product.cutoff", {
+            time: !cutoff.hours
+              ? t("product.cutoffMinutes", { minutes: String(cutoff.minutes) })
+              : !cutoff.minutes
+                ? t("product.cutoffHours", { hours: String(cutoff.hours) })
+                : t("product.cutoffHoursMinutes", { hours: String(cutoff.hours), minutes: String(cutoff.minutes) }),
+          })}
+        </p>
+      ) : null}
       {perks.length ? (
         <ul className="list-none grid grid-cols-3 gap-[10px] mt-[16px] p-0 max-900:grid-cols-1">
           {perks.map((perk) => (

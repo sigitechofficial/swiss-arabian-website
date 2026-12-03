@@ -44,6 +44,12 @@ const ENGLISH_ON_PURPOSE: Record<string, string[]> = {
     // Assistant comparison of two products (G72, 2026-12-02): new English wording, read in English
     // until the translation pack brings the Arabic (AGENTS.md rule 7: no hand-edited language files).
     "assistant.comparisonLabel",
+    // Same-day dispatch cut-off countdown (UAE-G105, 2026-12-04): new English wording, read in
+    // English until the translation pack brings the Arabic.
+    "pdp.shipping.cutoff",
+    "pdp.shipping.cutoffHoursMinutes",
+    "pdp.shipping.cutoffHours",
+    "pdp.shipping.cutoffMinutes",
   ],
 };
 
