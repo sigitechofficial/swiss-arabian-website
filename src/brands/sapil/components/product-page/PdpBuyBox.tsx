@@ -150,6 +150,12 @@ export function PdpBuyBox({
           </s>
         ) : null}
       </div>
+      {product.fewLeft && product.price != null && product.isSellable !== false ? (
+        // The market's real stock at or under its own number (UAE-G103): a fact, never a timer.
+        <p data-few-left className="m-0 mb-[12px] text-[15px] font-[600] text-sapil-sale">
+          {t("product.fewLeft", { count: product.fewLeft })}
+        </p>
+      ) : null}
       {description ? <p className="text-[17px] leading-[1.6] text-sapil-ink-2 max-w-[56ch] whitespace-pre-line">{description}</p> : null}
 
       {/* The button keeps its label on one line: below ~200px of room it moves to its own row (SE-7). */}

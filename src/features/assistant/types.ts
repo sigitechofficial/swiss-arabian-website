@@ -19,6 +19,8 @@ export type AssistantCard = {
   available?: boolean;
   /** The sizes to choose from when adding (each its own product). Absent: one size. First = this card. */
   sizes?: AssistantCardSize[];
+  /** "Only 3 left": the market's exact stock when it is low (the shop's own rule, UAE-G103). */
+  fewLeft?: number;
 };
 
 /** One size of a product on a card. */

@@ -21,6 +21,7 @@ import {
   cardNameDense,
   cardNote,
   cardOfferTag,
+  cardFewLeft,
   cardStockChip,
   cardPriceDense,
   cardTagStack,
@@ -109,6 +110,11 @@ export function CatalogProductCard({
         {promotionBadge && !waiting ? (
           <p className={cardOfferTag} aria-label={promotionLabel || promotionBadge}>
             <span>{promotionBadge}</span>
+          </p>
+        ) : null}
+        {product.fewLeft && !waiting ? (
+          <p className={cardFewLeft} data-few-left>
+            <span>{t("pdp.fewLeft", { count: product.fewLeft })}</span>
           </p>
         ) : null}
       </div>

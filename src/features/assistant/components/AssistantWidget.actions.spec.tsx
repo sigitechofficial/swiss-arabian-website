@@ -86,6 +86,15 @@ const type = async (user: ReturnType<typeof userEvent.setup>, text: string) => {
 };
 
 describe("assistant actions", () => {
+  it('a card says "Only N left" from the count of the shop (UAE-G103)', async () => {
+    const send = vi.fn().mockResolvedValue(reply({ text: "Try this.", cards: [{ ...card, fewLeft: 2 }] }));
+    const { user } = setup({ send });
+    await openChat(user);
+    await type(user, "oil");
+    await screen.findByText("Oud Malaki");
+    expect(screen.getByText("Only 2 left")).toBeInTheDocument();
+  });
+
   it("a card has its own Add button and shows how much is off", async () => {
     const sale = {
       ...card,

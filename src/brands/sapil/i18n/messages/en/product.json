@@ -13,6 +13,7 @@
   "wishlistRemove": "Remove {name} from your wishlist",
   "wishlistSignIn": "Sign in to save {name}",
   "outOfStock": "Out of stock",
+  "fewLeft": { "one": "Only {count} left", "other": "Only {count} left" },
   "unavailable": "Unavailable",
   "discount": "−{percent}%",
   "was": "was",
