@@ -47,6 +47,7 @@ import { readSellingMoney } from "@/features/catalog/utils/priceSummary";
 import { ABOVE_BOTTOM_BAR } from "@/lib/layout/bottomBar";
 import { usePathname } from "next/navigation";
 import { ChatBag } from "./ChatBag";
+import { ChatBagNext } from "./ChatBagNext";
 import { displayProductName } from "./productName";
 import { ChatStockAlert } from "./ChatStockAlert";
 
@@ -295,6 +296,25 @@ function NoPhoto({ size }: { size: number }) {
 }
 
 /**
+ * The live offer the shop shows on a product ("Buy 2 get 1"), as on the shop's own product cards. The
+ * offer's full title is its accessible name. Inside the card's link: the card opens the product.
+ */
+function OfferTag({ offer }: { offer: NonNullable<AssistantCard["offer"]> }) {
+  return (
+    <span
+      data-assistant-offer-tag
+      title={offer.title || undefined}
+      aria-label={offer.title || offer.badge}
+      className="inline-flex max-w-full items-center rounded-full bg-[#f6ece0] px-1.5 py-0.5 text-[10.5px] font-semibold text-terra"
+    >
+      <span dir="auto" className="truncate">
+        {offer.badge}
+      </span>
+    </span>
+  );
+}
+
+/**
  * One product in a ranked list ("top 10"): number, small photo, name and price, and the Add (or
  * Notify me) button. More than four products read better as a list than as a long grid.
  */
@@ -329,6 +349,7 @@ function ProductRow({ card, rank, onAdd, onNotify }: ProductCardProps & { rank: 
             </span>
           ) : null}
           {view.soldOut ? <span className="text-[11px] opacity-60">{copy("assistant.outOfStock")}</span> : null}
+          {card.offer && !view.soldOut ? <OfferTag offer={card.offer} /> : null}
         </span>
       </span>
     </>
@@ -433,6 +454,11 @@ function ProductCard({ card, onAdd, onNotify }: ProductCardProps) {
         <span className="mt-1 px-0.5 text-[12.5px] font-semibold">
           {onSale ? <s className="me-1.5 font-normal opacity-50">{formatMoney(compareAt, currency)}</s> : null}
           {formatMoney(price, currency)}
+        </span>
+      ) : null}
+      {card.offer && !soldOut ? (
+        <span className="mt-1 px-0.5">
+          <OfferTag offer={card.offer} />
         </span>
       ) : null}
     </>
@@ -1376,6 +1402,7 @@ export function AssistantWidget({
                     ) : null}
                     </>
                   ) : null}
+                  {bubble.bagLinks ? <ChatBagNext accent={accent} /> : null}
                   {bubble.bagLinks ? (
                     <div className="flex flex-wrap gap-2" data-assistant-bag-links>
                       <LocaleLink href="/cart" className="rounded-full bg-sa-primary px-4 py-2 text-[12px] font-semibold text-white no-underline transition hover:opacity-90">
