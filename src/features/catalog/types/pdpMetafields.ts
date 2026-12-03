@@ -7,6 +7,8 @@ export type StorefrontPdpMetafields = {
   fragrance_notes?: string;
   size?: string;
   ingredient_heading?: string;
+  /** Who composed the scent (admin / D365 product detail). */
+  perfumer?: string;
 };
 
 export type PdpNoteRow = {

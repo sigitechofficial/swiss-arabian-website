@@ -33,15 +33,16 @@ const metafields = pickPdpMetafields({
   fragrance_family_text: "Amber, Fresh, Woody",
   size: "50 ML",
   top_note: "Jasmine, Saffron",
+  perfumer: "Alberto Morillas",
 });
 
-function renderComposition() {
+function renderComposition(fields = metafields) {
   return render(
     <PdpComposition
       product={product}
       content={{ story: "A story.", notes: [], wear: "", shipping: "", authenticity: "" }}
-      metafields={metafields}
-      formatLabel={metafields?.size ?? ""}
+      metafields={fields}
+      formatLabel={fields?.size ?? ""}
       notesHeading="Notes"
       notesRows={[]}
       showNotes={false}
@@ -73,7 +74,7 @@ describe("PdpComposition Details", () => {
     expect(panel.hidden).toBe(false);
     expect(detailsRows()).toEqual([
       ["Family", "Amber, Fresh, Woody"],
-      ["Perfumer", "Not published"],
+      ["Perfumer", "Alberto Morillas"],
       ["Format", "50 ML"],
       ["Collection", "Signature"],
       ["Origin", "United Arab Emirates"],
@@ -89,5 +90,12 @@ describe("PdpComposition Details", () => {
     expect(panel.hidden).toBe(false);
     expect(within(panel).getByText("Amber, Fresh, Woody")).toBeInTheDocument();
     expect(detailsRows()).toHaveLength(5);
+  });
+
+  it("leaves the perfumer row out when the product has none", () => {
+    stubMatchMedia(false);
+    renderComposition(pickPdpMetafields({ fragrance_family_text: "Amber", size: "50 ML" }));
+    fireEvent.click(screen.getByRole("tab", { name: "Details" }));
+    expect(detailsRows().map(([term]) => term)).toEqual(["Family", "Format", "Collection", "Origin"]);
   });
 });
