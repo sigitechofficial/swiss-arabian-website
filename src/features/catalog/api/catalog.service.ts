@@ -22,6 +22,7 @@ import {
 import { pickPdpMetafields } from "../utils/pdpMetafields";
 import { pickPrVideo } from "../utils/pdpPrVideo";
 import { parsePdpReviews } from "../utils/pdpReviews";
+import { parseProductSets } from "../utils/pdpBundles";
 import { parseShippingPromise } from "../utils/pdpShipping";
 import { sanitizeCatalogHtml, stripHtml } from "../utils/catalogHtml";
 import { resolveCatalogImageUrl } from "../utils/resolveCatalogImageUrl";
@@ -212,6 +213,8 @@ type ApiProductDetailData = {
   blockReasons?: string[] | null;
   shippingPromise?: unknown;
   reviews?: unknown;
+  /** Pre-packed set contents and value per set variant (UAE-G81); see `parseProductSets`. */
+  bundles?: unknown;
   context?: ApiResponseMarket | null;
 };
 
@@ -423,6 +426,7 @@ function mapProductDetail(raw: ApiProductDetailData): ProductDetail | null {
     prVideo: pickPrVideo(raw),
     shippingPromise: parseShippingPromise(raw.shippingPromise),
     reviews: parsePdpReviews(raw.reviews),
+    sets: parseProductSets(raw.bundles),
   };
 }
 

@@ -44,6 +44,17 @@ const ENGLISH_ON_PURPOSE: Record<string, string[]> = {
     // Assistant comparison of two products (G72, 2026-12-02): new English wording, read in English
     // until the translation pack brings the Arabic (AGENTS.md rule 7: no hand-edited language files).
     "assistant.comparisonLabel",
+    // What a gift set holds and its saving on the product page (UAE-G81, 2026-12-04): new English wording,
+    // read in English until the translation pack brings the Arabic (AGENTS.md rule 7).
+    "pdp.set.eyebrow",
+    "pdp.set.notShown",
+    "pdp.set.quantity",
+    "pdp.set.quantityAndPrice",
+    "pdp.set.saving",
+    "pdp.set.savingPercent",
+    "pdp.set.title",
+    "pdp.set.titleEm",
+    "pdp.set.worth",
   ],
 };
 
