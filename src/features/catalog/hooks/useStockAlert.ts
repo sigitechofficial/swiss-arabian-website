@@ -4,6 +4,7 @@ import { type FormEvent, useState } from "react";
 import { apiPost } from "@/lib/api/apiClient";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import { storefrontContextQuery } from "@/lib/storefront/context";
+import { useAuthStore } from "@/stores/useAuthStore";
 import type { ProductSummary } from "../types/product";
 
 export type StockAlertProduct = Pick<ProductSummary, "id" | "title" | "slug"> & {
@@ -18,8 +19,19 @@ export type StockAlertProduct = Pick<ProductSummary, "id" | "title" | "slug"> & 
  */
 export function useStockAlert(product: StockAlertProduct, initialEmail = "") {
   const t = useShopCopy();
-  // A signed-in shopper's own email can be filled in; they can change it.
-  const [email, setEmail] = useState(initialEmail);
+  // A signed-in shopper's own email is filled in, on every brand's form; they can change it
+  // (live test G17: the product page's form was always empty).
+  const signedInEmail = useAuthStore((state) => {
+    const address = state.user?.email?.trim() ?? "";
+    return address.includes("@") ? address : "";
+  });
+  const [email, setEmail] = useState(initialEmail || signedInEmail);
+  // The profile can arrive after the form shows: fill it in then, never over what was typed.
+  const [filledFor, setFilledFor] = useState(signedInEmail);
+  if (signedInEmail && signedInEmail !== filledFor) {
+    setFilledFor(signedInEmail);
+    setEmail((current) => current || signedInEmail);
+  }
   const [busy, setBusy] = useState(false);
   const [done, setDone] = useState(false);
   const [error, setError] = useState("");
