@@ -6,6 +6,8 @@ import { usePromotionDiscovery } from "@/features/promotions/hooks/usePromotionD
 import type { OfferContext, PdpOffer } from "@/features/promotions/types/offerVoucher";
 import { bundlePercent, mapDiscoveryOffers, resolveOfferValue, voucherSubline } from "@/features/promotions/utils/offerVoucher";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
+import { useShopLocale } from "@/lib/i18n/ShopLocaleProvider";
+import { useMarketTimeZone } from "@/lib/storefront/MarketTimeZoneProvider";
 import { useSapilCopy } from "../../i18n/SapilCopy";
 import { Dialog, cx } from "../../ui";
 import { SapilLocaleLink } from "../product/SapilLocaleLink";
@@ -22,7 +24,11 @@ export function PdpOffers({ product, quantity, money }: { product: CatalogProduc
   const shop = useShopCopy();
   const query = usePromotionDiscovery(product.id ? [product.id] : []);
   const [open, setOpen] = useState(false);
-  const offers = query.data ? mapDiscoveryOffers(query.data.offers, shop) : [];
+  const locale = useShopLocale();
+  const marketZone = useMarketTimeZone();
+  const offers = query.data
+    ? mapDiscoveryOffers(query.data.offers, shop, { timeZone: query.data.timeZone ?? marketZone, locale })
+    : [];
   if (!offers.length) return null;
 
   const first = offers[0];
@@ -129,6 +135,7 @@ function OfferRow({ offer, ctx, onCopy }: { offer: PdpOffer; ctx: OfferContext; 
       <p className="text-[11px] font-[700] tracking-[.12em] uppercase text-sapil-accent">{offer.tag}</p>
       <p className="font-[600] text-[16px] leading-[1.3] mt-[2px]">{title}</p>
       {text ? <p className="text-[14px] leading-[1.5] text-sapil-ink-2 mt-[4px]">{text}</p> : null}
+      {offer.ends ? <p className="text-[13px] font-[600] text-sapil-accent mt-[4px]">{offer.ends}</p> : null}
       {progress ? (
         <div className="mt-[10px]">
           <div

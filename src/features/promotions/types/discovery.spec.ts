@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { badgeForProduct, offerLineForCard, readPromotionDiscovery } from "./discovery";
+import { badgeForProduct, offerEndDay, offerLineForCard, readPromotionDiscovery } from "./discovery";
 
 describe("product card offer line (G205)", () => {
   const discovery = readPromotionDiscovery({
@@ -81,5 +81,27 @@ describe("promotion discovery reader", () => {
       "Spend AED 500, save 15%.",
     ]);
     expect(JSON.stringify(discovery.tiles)).not.toMatch(/targetType|Customers also bought/);
+  });
+});
+describe("offer end dates (UAE-G103)", () => {
+  const raw = (endsAt: unknown, timeZone: unknown) => ({
+    timeZone,
+    offers: [{ campaignCode: "EID", publicTitle: "Eid offer", endsAt }],
+  });
+
+  it("reads the end and the market clock; a bad value is no end", () => {
+    const read = readPromotionDiscovery(raw("2026-12-07T19:59:00.000Z", "Asia/Dubai"));
+    expect(read.offers[0]?.endsAt).toBe("2026-12-07T19:59:00.000Z");
+    expect(read.timeZone).toBe("Asia/Dubai");
+    const bad = readPromotionDiscovery(raw("soon", "Mars/Olympus"));
+    expect(bad.offers[0]?.endsAt).toBeNull();
+    expect(bad.timeZone).toBeNull();
+  });
+
+  it("names the last day in the market's clock, not the browser's", () => {
+    // 21:30 UTC on 7 December is already 8 December in Dubai (UTC+4).
+    expect(offerEndDay("2026-12-07T21:30:00.000Z", "Asia/Dubai", "en")).toBe("8 December");
+    expect(offerEndDay("2026-12-07T21:30:00.000Z", "UTC", "en")).toBe("7 December");
+    expect(offerEndDay(null, "Asia/Dubai", "en")).toBeNull();
   });
 });

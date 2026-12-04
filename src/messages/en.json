@@ -114,6 +114,7 @@
   "promo.buildSet": "Build a set",
   "promo.choosePieces": "Choose your pieces",
   "promo.toGo": "{amount} to go",
+  "promo.endsOn": "Ends {date}",
   "promo.unlocked": "Offer unlocked",
   "promo.plusTwoMore": "Plus {first}, {second} and {more} more.",
   "promo.plusTwo": "Plus {first} and {second}.",

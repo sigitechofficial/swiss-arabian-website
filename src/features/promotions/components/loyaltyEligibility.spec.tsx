@@ -126,6 +126,7 @@ describe("FE-L6 promotion surfaces", () => {
           detailsAvailable: true,
           marketCode: "UAE",
           currencyCode: "AED",
+          endsAt: null,
           groups: [],
           lines: [],
           details: {
@@ -141,6 +142,7 @@ describe("FE-L6 promotion surfaces", () => {
       unlockedBenefits: [],
       nextBestAction: null,
       tiles: [],
+      timeZone: null,
       chrome: {
         viewDetails: "View details",
         close: "Close",
@@ -173,6 +175,7 @@ describe("FE-L6 promotion surfaces", () => {
       unlockedBenefits: [],
       nextBestAction: null,
       tiles: [],
+      timeZone: null,
       chrome: {
         viewDetails: "View details",
         close: "Close",

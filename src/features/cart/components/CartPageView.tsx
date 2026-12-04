@@ -355,7 +355,7 @@ export function CartPageView() {
                     {copy("cart.page.updatingOffers")}
                   </p>
                 ) : (
-                  <AppliedCampaigns hideGifts />
+                  <AppliedCampaigns hideGifts showEnds />
                 )}
                 <CouponForm />
                 {quotePending ? null : <LoyaltyRedemptionEditor />}
