@@ -3,6 +3,7 @@ import { resolveCatalogImageUrl } from "@/features/catalog/utils/resolveCatalogI
 import { stripHtml } from "@/features/catalog/utils/catalogHtml";
 import type { CmsProductCard } from "../types/cmsHome.types";
 import { parseMoney } from "@/lib/format/money";
+import { readFewLeft } from "@/features/catalog/utils/fewLeft";
 import { readSellingMoney } from "@/features/catalog/utils/priceSummary";
 
 function galleryUrls(raw: CmsProductCard): string[] {
@@ -52,6 +53,7 @@ export function mapCmsProduct(raw: CmsProductCard): ProductSummary | null {
     sellabilityStatus: raw.sellabilityStatus ?? undefined,
     inStock,
     availableQty: availableQty ?? undefined,
+    fewLeft: readFewLeft(raw.inventorySummary),
     blockReasons: raw.blockReasons,
     tags: Array.isArray(raw.tags) ? raw.tags : undefined,
   };

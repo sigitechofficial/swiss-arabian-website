@@ -2842,6 +2842,10 @@
   "pdp.buyBox.notes": "Featured notes",
   "pdp.otherBottles.title": "Bottles and sizes",
   "pdp.otherBottles.soldOut": "Out of stock",
+  "pdp.fewLeft": {
+    "one": "Only {count} left",
+    "other": "Only {count} left"
+  },
   "pdp.shipping.days": "Order today — delivered in {days} working days.",
   "pdp.shipping.freeOver": "Free shipping over {amount} · free returns within 30 days.",
   "promotions.qualify.paymentPending": "Select an eligible payment method at checkout to use this offer.",
@@ -2948,6 +2952,10 @@
   "assistant.added": "Done. I've added it to your bag.",
   "assistant.addedNamed": "Added {name} to your bag.",
   "assistant.outOfStock": "Out of stock",
+  "assistant.fewLeft": {
+    "one": "Only {count} left",
+    "other": "Only {count} left"
+  },
   "assistant.comparisonLabel": "{first} and {second} side by side",
   "assistant.browseTitle": "Shop by category",
   "assistant.memory.ask": "Shall I remember the scents you like, so next time I can suggest straight away? Only your taste (notes, who it's for, budget), never your messages. You can make me forget at any time.",

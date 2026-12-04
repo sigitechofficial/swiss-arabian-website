@@ -123,6 +123,13 @@ export function PdpBuyBox({
         <PdpInstalments price={product.price} currency={product.currency} />
       ) : null}
 
+      {product.fewLeft && hasProductPrice(product) && product.isSellable !== false ? (
+        // The market's real stock at or under its own number (UAE-G103): a fact, never a timer.
+        <p className="m-0 mt-1 text-[0.9rem] font-semibold text-copper" data-few-left>
+          {t("pdp.fewLeft", { count: product.fewLeft })}
+        </p>
+      ) : null}
+
       <EarnPreviewNote preview={earnPreview.preview} />
 
       {daysLine || thresholdLine ? (

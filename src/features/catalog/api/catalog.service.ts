@@ -26,6 +26,7 @@ import { parseShippingPromise } from "../utils/pdpShipping";
 import { sanitizeCatalogHtml, stripHtml } from "../utils/catalogHtml";
 import { resolveCatalogImageUrl } from "../utils/resolveCatalogImageUrl";
 import { parseMoney } from "@/lib/format/money";
+import { readFewLeft } from "../utils/fewLeft";
 import { readSellingMoney } from "@/features/catalog/utils/priceSummary";
 
 export const CATALOG_PAGE_SIZE = 24;
@@ -134,7 +135,10 @@ type ApiPriceSummary = {
 type ApiInventorySummary = {
   availableQty?: number | string | null;
   hasAvailableInventory?: boolean;
+  /** Set only when the market shows "Only N left" for this exact stock (UAE-G103). */
+  fewLeft?: number | null;
 };
+
 
 type ApiProductImage = {
   url?: string | null;
@@ -307,6 +311,7 @@ function mapProduct(raw: ApiCatalogProduct, marketCurrency?: string | null): Pro
     sellabilityStatus,
     inStock,
     availableQty: availableQty ?? undefined,
+    fewLeft: readFewLeft(raw.inventorySummary),
     blockReasons: raw.blockReasons ?? undefined,
     tags: Array.isArray(raw.tags) ? raw.tags : undefined,
     tileColor: tileColorKey(raw.tileColor),
@@ -413,6 +418,7 @@ function mapProductDetail(raw: ApiProductDetailData): ProductDetail | null {
     sellabilityStatus,
     inStock,
     availableQty: availableQty ?? undefined,
+    fewLeft: readFewLeft(inventorySummary),
     blockReasons: raw.blockReasons ?? variant?.blockReasons ?? undefined,
     brandName,
     collections,

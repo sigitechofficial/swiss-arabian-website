@@ -356,6 +356,11 @@ function ProductRow({ card, rank, onAdd, onNotify }: ProductCardProps & { rank: 
             </span>
           ) : null}
           {view.soldOut ? <span className="text-[11px] opacity-60">{copy("assistant.outOfStock")}</span> : null}
+          {card.fewLeft && !view.soldOut ? (
+            <span data-assistant-few-left className="text-[11px] font-semibold text-terra">
+              {copy("assistant.fewLeft", { count: card.fewLeft })}
+            </span>
+          ) : null}
         </span>
         {card.offer && !view.soldOut ? (
           <span className="mt-0.5 block">
@@ -470,6 +475,11 @@ function ProductCard({ card, onAdd, onNotify }: ProductCardProps) {
       {card.offer && !soldOut ? (
         <span className="mt-1 block px-0.5">
           <OfferLine offer={card.offer} salePercent={percentOff} />
+        </span>
+      ) : null}
+      {card.fewLeft && !soldOut ? (
+        <span data-assistant-few-left className="mt-0.5 px-0.5 text-[11px] font-semibold text-terra">
+          {copy("assistant.fewLeft", { count: card.fewLeft })}
         </span>
       ) : null}
     </>

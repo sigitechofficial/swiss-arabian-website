@@ -78,6 +78,10 @@ export const cardOfferLine =
 
 export const cardTagsNew = "[&>span]:bg-[#4c1d0d]";
 
+/** "Only 3 left" (UAE-G103): the offer tag's shape, in the copper of urgency, never a timer. */
+export const cardFewLeft =
+  "m-0 max-w-full text-[0.62rem] [&>span]:inline-block [&>span]:rounded-full [&>span]:bg-[#fffdf8] [&>span]:px-[0.75em] [&>span]:py-[0.4em] [&>span]:leading-[1.25] [&>span]:font-semibold [&>span]:text-copper [&>span]:ring-1 [&>span]:ring-copper/40";
+
 export const cardName =
   "my-1 font-[family-name:var(--font-display)] text-[1.05rem] text-[var(--ink,#241f1b)]";
 

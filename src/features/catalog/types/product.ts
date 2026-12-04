@@ -23,6 +23,8 @@ export type ProductSummary = {
   sellabilityStatus?: string;
   inStock?: boolean;
   availableQty?: number;
+  /** "Only 3 left": the market's exact stock when it is low (the backend's rule, UAE-G103). */
+  fewLeft?: number;
   blockReasons?: string[];
   /** Raw catalog tags. UI maps a shopper allowlist — see productBadges.ts. */
   tags?: string[];

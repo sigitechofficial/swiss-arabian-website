@@ -66,6 +66,10 @@ const ENGLISH_ON_PURPOSE: Record<string, string[]> = {
     // Courier tracking link on the chat's order cards (G171, 2026-12-04): new English wording,
     // read in English until the translation pack brings the Arabic (AGENTS.md rule 7).
     "assistant.afterSales.trackShipment",
+    // "Only N left" from the market's real stock (UAE-G103, 2026-12-04): new English wording, read in
+    // English until the translation pack brings the Arabic.
+    "pdp.fewLeft",
+    "assistant.fewLeft",
   ],
 };
 

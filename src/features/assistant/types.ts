@@ -24,6 +24,8 @@ export type AssistantCard = {
    * code ("Buy 3, 15% off"), only one the shopper can use. `percent`: the percentage it names.
    */
   offer?: { badge: string; percent?: number | null; title: string; path: string | null };
+  /** "Only 3 left": the market's exact stock when it is low (the shop's own rule, UAE-G103). */
+  fewLeft?: number;
 };
 
 /** One size of a product on a card. */

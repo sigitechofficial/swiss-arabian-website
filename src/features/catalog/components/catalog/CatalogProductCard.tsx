@@ -20,6 +20,7 @@ import {
   cardMediaSwap,
   cardNameDense,
   cardNote,
+  cardFewLeft,
   cardOfferLine,
   cardStockChip,
   cardPriceDense,
@@ -107,6 +108,11 @@ export function CatalogProductCard({
           </p>
         ) : null}
         <ProductCardTags slug={product.slug} tags={product.tags ?? []} collectionSlug={collectionSlug} />
+        {product.fewLeft && !waiting ? (
+          <p className={cardFewLeft} data-few-left>
+            <span>{t("pdp.fewLeft", { count: product.fewLeft })}</span>
+          </p>
+        ) : null}
       </div>
       <div className={hasIngredientsHover ? `${cardMedia} ${cardMediaSwap}` : cardMedia}>
         <LocaleLink
