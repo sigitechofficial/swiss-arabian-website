@@ -11,6 +11,11 @@ export type DiscoveryOffer = {
   benefitSummary: string;
   qualificationSummary: string;
   activationType: string;
+  /**
+   * The largest percentage off this offer gives ("40"), or null when it is not a
+   * percentage. Older servers leave it out.
+   */
+  percentOff?: string | null;
   presentationState: string;
   shopOfferAvailable: boolean;
   shopOfferPath: string | null;
@@ -121,6 +126,7 @@ function offer(value: unknown): DiscoveryOffer | null {
     benefitSummary: text(row.benefitSummary),
     qualificationSummary: text(row.qualificationSummary),
     activationType: text(row.activationType),
+    percentOff: text(row.percentOff) || null,
     presentationState: text(row.presentationState),
     shopOfferAvailable: row.shopOfferAvailable === true,
     shopOfferPath: text(row.shopOfferPath) || null,

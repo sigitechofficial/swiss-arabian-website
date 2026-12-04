@@ -127,7 +127,11 @@
   },
   "promo.upTo": "Up to",
   "promo.off": "Off",
-  "promo.offers": "Offers",
+  "promo.offerWord": {
+    "one": "Offer",
+    "other": "Offers"
+  },
+  "promo.upToPercentOff": "Up to {percent}% off",
   "promo.percentOff": "{percent}% off",
   "promo.forYou": "Offers for you",
   "promo.viewAll": "View all offers",

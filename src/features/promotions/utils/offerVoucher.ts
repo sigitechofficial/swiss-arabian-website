@@ -66,13 +66,28 @@ export function resolveOfferValue(value: OfferValue | undefined, ctx: OfferConte
   return (typeof value === "function" ? value(ctx) : value).trim();
 }
 
-export function bundlePercent(offers: PdpOffer[]): string | null {
-  const source = offers
-    .filter((offer) => offer.icon === "bundle")
-    .map((offer) => `${offer.headline ?? ""} ${offer.short ?? ""} ${typeof offer.title === "string" ? offer.title : ""}`)
-    .join(" ");
-  const match = source.match(/(\d{1,3})\s*%/);
-  return match ? match[1] : null;
+/**
+ * What the offer stamp shows (UAE-G208): the largest percentage any offer gives, read from
+ * the server's number, never from the wording. "Up to" only when it is the top of a range:
+ * more than one percentage offer, or a spend ladder. Null when no offer is a percentage:
+ * the stamp then counts the offers.
+ */
+export function offerStamp(offers: PdpOffer[]): { percent: string; upTo: boolean } | null {
+  const rated = offers.filter(
+    (offer): offer is PdpOffer & { percentOff: number } =>
+      typeof offer.percentOff === "number" && offer.percentOff > 0,
+  );
+  if (!rated.length) return null;
+  const best = rated.reduce((top, offer) => (offer.percentOff > top.percentOff ? offer : top));
+  return {
+    percent: String(Number(best.percentOff.toFixed(2))),
+    upTo: rated.length > 1 || Boolean(best.percentIsTop),
+  };
+}
+
+function percentNumber(value: string | null | undefined): number | undefined {
+  const number = Number(value ?? "");
+  return Number.isFinite(number) && number > 0 ? number : undefined;
 }
 
 export function voucherSubline(offers: PdpOffer[], t: Translator): string {
@@ -119,6 +134,8 @@ export function mapDiscoveryOffers(
       headline,
       title,
       text: detail || undefined,
+      percentOff: percentNumber(offer.percentOff),
+      percentIsTop: offer.mechanic === "TIERED_SPEND",
       progress: goal
         ? (ctx) => {
             const value = Math.min(goal, Math.max(0, ctx.subtotal));

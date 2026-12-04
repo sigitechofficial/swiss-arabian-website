@@ -114,7 +114,7 @@
   "recentlyAccent": "your mind.",
   "offersEyebrow": "Offers for you",
   "offersCount": { "one": "{count} offer", "other": "{count} offers" },
-  "offersWord": "offers",
+  "offersWord": { "one": "offer", "other": "offers" },
   "offersOff": "off",
   "offersSeeAll": "See all",
   "offersTitle": "Ways to save",

@@ -12,8 +12,8 @@ import type { CatalogProduct } from "@/features/catalog/constants/catalogProduct
 import { usePromotionDiscovery } from "../hooks/usePromotionDiscovery";
 import type { OfferContext, OfferIcon, PdpOffer } from "../types/offerVoucher";
 import {
-  bundlePercent,
   mapDiscoveryOffers,
+  offerStamp,
   resolveOfferValue,
   voucherSubline,
 } from "../utils/offerVoucher";
@@ -84,7 +84,7 @@ function OfferVoucher({
     first.headline || (typeof first.title === "string" ? first.title : "");
   const t = useShopCopy();
   const subline = voucherSubline(offers, t);
-  const percent = bundlePercent(offers);
+  const stamp = offerStamp(offers);
   const countLabel = t("promo.offerCount", { count: offers.length });
 
   return (
@@ -99,14 +99,16 @@ function OfferVoucher({
     >
       <span className="grid w-[5.25rem] shrink-0 place-items-center bg-[#8A4332] px-2 py-2 text-[#FFF8EC] max-[420px]:w-[4.25rem]">
         <span className="grid justify-items-center gap-0">
-          <span className="text-[0.56rem] font-bold tracking-[0.14em] uppercase">
-            {t("promo.upTo")}
-          </span>
+          {stamp?.upTo ? (
+            <span className="text-[0.56rem] font-bold tracking-[0.14em] uppercase">
+              {t("promo.upTo")}
+            </span>
+          ) : null}
           <span className="font-[family-name:var(--font-display)] text-[1.35rem] leading-none max-[420px]:text-[1.15rem]">
-            {percent ? `${percent}%` : offers.length}
+            {stamp ? `${stamp.percent}%` : offers.length}
           </span>
           <span className="text-[0.62rem] font-bold tracking-[0.12em] uppercase">
-            {percent ? t("promo.off") : t("promo.offers")}
+            {stamp ? t("promo.off") : t("promo.offerWord", { count: offers.length })}
           </span>
         </span>
       </span>
@@ -186,7 +188,7 @@ function OffersDialog({
     subtotal: price * quantity,
     fmt: (amount) => formatMoney(amount, product.currency),
   };
-  const percent = bundlePercent(offers);
+  const stamp = offerStamp(offers);
 
   useEffect(() => {
     const node = dialogRef.current;
@@ -267,8 +269,8 @@ function OffersDialog({
         <header className="relative bg-[#8A4332] px-5 pt-5 pb-4 text-[#FFF8EC]">
           <div className="flex items-start gap-3">
             <span className="inline-flex min-h-11 shrink-0 items-center rounded-xl bg-[#FFF8EC] px-3 font-[family-name:var(--font-display)] text-[1.05rem] leading-none text-[#8A4332]">
-              {percent
-                ? t("promo.percentOff", { percent })
+              {stamp
+                ? t(stamp.upTo ? "promo.upToPercentOff" : "promo.percentOff", { percent: stamp.percent })
                 : t("promo.offerCount", { count: offers.length })}
             </span>
             <div className="min-w-0 flex-1 pt-0.5">

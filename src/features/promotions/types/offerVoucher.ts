@@ -31,4 +31,8 @@ export type PdpOffer = {
   action?: OfferAction;
   /** "Ends 7 December": the offer's last day in the market (UAE-G103); absent = no end date. */
   ends?: string;
+  /** The largest percentage off the offer gives, from the server's number (never its wording). */
+  percentOff?: number;
+  /** The percentage is the top of a range (a spend ladder): the stamp says "up to". */
+  percentIsTop?: boolean;
 };

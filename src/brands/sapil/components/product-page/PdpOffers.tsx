@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import type { CatalogProduct } from "@/features/catalog/constants/catalogProducts";
 import { usePromotionDiscovery } from "@/features/promotions/hooks/usePromotionDiscovery";
 import type { OfferContext, PdpOffer } from "@/features/promotions/types/offerVoucher";
-import { bundlePercent, mapDiscoveryOffers, resolveOfferValue, voucherSubline } from "@/features/promotions/utils/offerVoucher";
+import { mapDiscoveryOffers, offerStamp, resolveOfferValue, voucherSubline } from "@/features/promotions/utils/offerVoucher";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import { useShopLocale } from "@/lib/i18n/ShopLocaleProvider";
 import { useMarketTimeZone } from "@/lib/storefront/MarketTimeZoneProvider";
@@ -34,7 +34,7 @@ export function PdpOffers({ product, quantity, money }: { product: CatalogProduc
   const first = offers[0];
   const headline = first.headline || (typeof first.title === "string" ? first.title : "");
   const subline = voucherSubline(offers, shop);
-  const percent = bundlePercent(offers);
+  const stamp = offerStamp(offers);
 
   return (
     <>
@@ -47,9 +47,12 @@ export function PdpOffers({ product, quantity, money }: { product: CatalogProduc
       >
         <span className="shrink-0 w-[64px] h-[64px] rounded-[16px] bg-sapil-accent text-sapil-white grid place-items-center text-center leading-[1]">
           <span>
-            <b className="block font-sapil-display font-[400] text-[24px]">{percent ? `${percent}%` : offers.length}</b>
+            {stamp?.upTo ? (
+              <small className="block text-[9px] font-[700] tracking-[.12em] uppercase mb-[2px]">{shop("promo.upTo")}</small>
+            ) : null}
+            <b className="block font-sapil-display font-[400] text-[24px]">{stamp ? `${stamp.percent}%` : offers.length}</b>
             <small className="block text-[10px] font-[700] tracking-[.12em] uppercase mt-[3px]">
-              {percent ? t("product.offersOff") : t("product.offersWord")}
+              {stamp ? t("product.offersOff") : t("product.offersWord", { count: offers.length })}
             </small>
           </span>
         </span>
