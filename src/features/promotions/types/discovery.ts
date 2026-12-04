@@ -59,10 +59,16 @@ export type PromotionDiscovery = {
   nextBestAction: { campaignCode: string; message: string; path: string | null } | null;
   tiles: DiscoveryOffer[];
   chrome: DiscoveryChrome;
+  /**
+   * The offer line under a product card's price, one per product, as the shop writes it with its
+   * condition or code ("Buy 3, 15% off", "20% off with code WINTER10"). `percent` is the
+   * percentage the line names, or null.
+   */
   productBadges: Array<{
     productId: string;
     campaignCode: string;
     badge: string;
+    percent: number | null;
     publicTitle: string;
   }>;
 };
@@ -178,6 +184,7 @@ export function readPromotionDiscovery(raw: unknown): PromotionDiscovery {
           productId,
           campaignCode: text(row.campaignCode),
           badge,
+          percent: positiveNumber(row.percent),
           publicTitle: text(row.publicTitle),
         }];
       })
@@ -220,12 +227,34 @@ export function readPromotionDiscovery(raw: unknown): PromotionDiscovery {
   };
 }
 
+/** The offer line of one product card: the shop's words, the percentage they name, the title. */
+export type ProductOfferLine = { badge: string; title: string; percent: number | null };
+
 export function badgeForProduct(
   discovery: PromotionDiscovery | null | undefined,
   productId: string | null | undefined,
-): { badge: string; title: string } | null {
+): ProductOfferLine | null {
   if (!discovery || !productId) return null;
   const row = discovery.productBadges.find((item) => item.productId === productId);
   if (!row) return null;
-  return { badge: row.badge, title: row.publicTitle };
+  return { badge: row.badge, title: row.publicTitle, percent: row.percent };
+}
+
+/**
+ * The offer line a product card shows under its price, or null. A card on a compare-at sale shows
+ * the sale's percentage on its photo; an offer line naming a different percentage is left off, so a
+ * card never shows two different percentages (the offer stays on the product page and offer pages).
+ */
+export function offerLineForCard<T extends { badge: string; percent: number | null }>(
+  offer: T | null | undefined,
+  salePercent: number,
+): T | null {
+  if (!offer?.badge.trim()) return null;
+  if (salePercent >= 1 && offer.percent != null && offer.percent !== salePercent) return null;
+  return offer;
+}
+
+function positiveNumber(value: unknown): number | null {
+  const number = typeof value === "number" ? value : typeof value === "string" ? Number(value) : NaN;
+  return Number.isFinite(number) && number > 0 ? number : null;
 }

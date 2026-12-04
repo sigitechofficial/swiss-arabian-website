@@ -9,6 +9,8 @@ import { resolveCatalogImageUrl } from "@/features/catalog/utils/resolveCatalogI
 import { formatMoney } from "@/lib/format/money";
 import { useAddCatalogProduct } from "@/features/cart/hooks/useAddCatalogProduct";
 import { LocaleLink } from "@/lib/i18n/LocaleLink";
+import { offerLineForCard } from "@/features/promotions/types/discovery";
+import { OfferLineMark } from "@/features/promotions/components/OfferLineMark";
 import { AssistantCopyProvider, chatWordingLocale, useAssistantCopy, useChatTranslator } from "@/features/assistant/assistantCopy";
 import { toLocale } from "@/lib/i18n/locales";
 import {
@@ -296,18 +298,23 @@ function NoPhoto({ size }: { size: number }) {
 }
 
 /**
- * The live offer the shop shows on a product ("Buy 2 get 1"), as on the shop's own product cards. The
- * offer's full title is its accessible name. Inside the card's link: the card opens the product.
+ * The live offer the shop shows on a product, in the shop's own words with its condition or code
+ * ("Buy 3, 15% off"), as the line under the price on the shop's own product cards: text with a tag
+ * mark, never a pill, so it does not read as a price badge. Left off when the card is on a
+ * compare-at sale and the offer names a different percentage (never two percentages on a card).
+ * Inside the card's link: the card opens the product.
  */
-function OfferTag({ offer }: { offer: NonNullable<AssistantCard["offer"]> }) {
+function OfferLine({ offer, salePercent }: { offer: NonNullable<AssistantCard["offer"]>; salePercent: number }) {
+  const line = offerLineForCard({ ...offer, percent: offer.percent ?? null }, salePercent);
+  if (!line) return null;
   return (
     <span
       data-assistant-offer-tag
       title={offer.title || undefined}
-      aria-label={offer.title || offer.badge}
-      className="inline-flex max-w-full items-center rounded-full bg-[#f6ece0] px-1.5 py-0.5 text-[10.5px] font-semibold text-terra"
+      className="flex min-w-0 items-start gap-1 text-[11px] font-medium leading-[1.3] text-terra [&>svg]:mt-[0.15em] [&>svg]:size-[0.9em] [&>svg]:shrink-0"
     >
-      <span dir="auto" className="truncate">
+      <OfferLineMark />
+      <span dir="auto" className="line-clamp-2">
         {offer.badge}
       </span>
     </span>
@@ -349,8 +356,12 @@ function ProductRow({ card, rank, onAdd, onNotify }: ProductCardProps & { rank: 
             </span>
           ) : null}
           {view.soldOut ? <span className="text-[11px] opacity-60">{copy("assistant.outOfStock")}</span> : null}
-          {card.offer && !view.soldOut ? <OfferTag offer={card.offer} /> : null}
         </span>
+        {card.offer && !view.soldOut ? (
+          <span className="mt-0.5 block">
+            <OfferLine offer={card.offer} salePercent={view.percentOff} />
+          </span>
+        ) : null}
       </span>
     </>
   );
@@ -457,8 +468,8 @@ function ProductCard({ card, onAdd, onNotify }: ProductCardProps) {
         </span>
       ) : null}
       {card.offer && !soldOut ? (
-        <span className="mt-1 px-0.5">
-          <OfferTag offer={card.offer} />
+        <span className="mt-1 block px-0.5">
+          <OfferLine offer={card.offer} salePercent={percentOff} />
         </span>
       ) : null}
     </>
