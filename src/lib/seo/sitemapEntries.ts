@@ -28,6 +28,11 @@ export function sitemapAlternates(
    * list this website's languages only.
    */
   crossMarket?: (path: string) => Record<string, string> | null,
+  /**
+   * The languages a page is published in (default first), or null for every language. A page
+   * not published in a language redirects that language's address, so it is not listed (UAE-G179).
+   */
+  servedLocales?: (path: string) => readonly string[] | null,
 ): MetadataRoute.Sitemap {
   const at = (url: string) => (origin ? absolute(origin, url) : url);
   const seen = new Set<string>();
@@ -35,10 +40,14 @@ export function sitemapAlternates(
   for (const { path, lastModified } of entries) {
     if (seen.has(path)) continue;
     seen.add(path);
-    const urls = locales.map((code) => inLanguage(path, code, defaultLocale));
+    const served = servedLocales?.(path);
+    const pageLocales = served
+      ? locales.filter((code) => code === defaultLocale || served.includes(code))
+      : locales;
+    const urls = pageLocales.map((code) => inLanguage(path, code, defaultLocale));
     const languages = crossMarket?.(path) ?? (origin
       ? {
-          ...Object.fromEntries(locales.map((code, index) => [code, at(urls[index]!)])),
+          ...Object.fromEntries(pageLocales.map((code, index) => [code, at(urls[index]!)])),
           "x-default": at(inLanguage(path, defaultLocale, defaultLocale)),
         }
       : undefined);

@@ -2,6 +2,7 @@ import { serverLocaleConfig } from "@/lib/i18n/serverLocaleConfig";
 import { cache } from "react";
 import type { Metadata } from "next";
 import { catalogMetadata } from "@/lib/seo/catalogPage";
+import { sitePageServedLanguages } from "@/lib/seo/servedLanguages";
 import { resolveRequestCatalogMarket } from "@/lib/seo/requestMarket";
 import type { ShopLocale } from "@/lib/i18n/locales";
 import { applySeoOverrides, loadPublishedPageSeo } from "@/lib/seo/pageSeo";
@@ -58,6 +59,8 @@ export async function marketFixedPageMetadata(
       path: withLocalePrefix(path, locale, localeConfig),
       title: seo?.title || page.seoTitle || page.title,
       description: seo?.description || page.seoDescription || undefined,
+      // hreflang names only the languages the market page is published in (UAE-G179).
+      servedLanguages: sitePageServedLanguages(path),
     }),
     seo,
   );
