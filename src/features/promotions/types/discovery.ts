@@ -245,6 +245,7 @@ export function readPromotionDiscovery(raw: unknown): PromotionDiscovery {
 
 /** The offer line of one product card: the shop's words, the percentage they name, the title. */
 export type ProductOfferLine = { badge: string; title: string; percent: number | null };
+
 /** An IANA time zone the browser knows, else null (dates then use the page's market zone). */
 function validTimeZone(zone: string): string | null {
   if (!zone) return null;
