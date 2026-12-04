@@ -8,6 +8,12 @@ const answerText = (pattern: RegExp) => (_: string, el: Element | null) =>
   el?.hasAttribute("data-reply-text") === true && pattern.test(el.textContent ?? "");
 import type { AssistantChatResponse, AssistantHistory } from "../types";
 
+/** The bag's offer progress, as the bag drawer reads it (the cart quote). */
+const bagProgress = vi.hoisted(() => ({ current: null as unknown }));
+vi.mock("@/features/promotions/hooks/useApplicablePromotions", () => ({
+  useApplicablePromotions: () => ({ data: bagProgress.current ? { progress: bagProgress.current } : undefined }),
+}));
+
 vi.mock("@/lib/i18n/LocaleLink", () => ({
   LocaleLink: ({ href, children, ...rest }: { href: string; children: React.ReactNode }) => (
     <a href={href} {...rest}>

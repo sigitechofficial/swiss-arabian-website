@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { AssistantWidget } from "./AssistantWidget";
@@ -7,6 +7,12 @@ import { AssistantWidget } from "./AssistantWidget";
 const answerText = (pattern: RegExp) => (_: string, el: Element | null) =>
   el?.hasAttribute("data-reply-text") === true && pattern.test(el.textContent ?? "");
 import type { AssistantChatResponse, AssistantHistory } from "../types";
+
+/** The bag's offer progress, as the bag drawer reads it (the cart quote). */
+const bagProgress = vi.hoisted(() => ({ current: null as unknown }));
+vi.mock("@/features/promotions/hooks/useApplicablePromotions", () => ({
+  useApplicablePromotions: () => ({ data: bagProgress.current ? { progress: bagProgress.current } : undefined }),
+}));
 
 vi.mock("@/lib/i18n/LocaleLink", () => ({
   LocaleLink: ({
@@ -86,6 +92,55 @@ const type = async (user: ReturnType<typeof userEvent.setup>, text: string) => {
 };
 
 describe("assistant actions", () => {
+  afterEach(() => {
+    bagProgress.current = null;
+  });
+
+  it("a card shows the live offer the shop shows on the product (UAE-G99)", async () => {
+    const offered = { ...card, offer: { badge: "Buy 2 get 1", title: "Buy any 2 oils, get a third free", path: "/offers/B2G1" } };
+    const send = vi.fn().mockResolvedValue(reply({ text: "Try this.", cards: [offered] }));
+    const { user } = setup({ send });
+    await openChat(user);
+    await type(user, "oil");
+    const tag = await screen.findByText("Buy 2 get 1");
+    const pill = tag.closest("[data-assistant-offer-tag]");
+    expect(pill).toHaveAttribute("title", "Buy any 2 oils, get a third free");
+    expect(pill).toHaveAttribute("aria-label", "Buy any 2 oils, get a third free");
+  });
+
+  it("after an add, says what the bag is one step from, in the shop's own sentence (UAE-G99)", async () => {
+    bagProgress.current = {
+      primary: { campaignCode: "SET3", mechanic: "SET_BUNDLE", message: "Add 1 more oil to save 20%" },
+      primaryProgress: 66,
+      unlockedSummary: null,
+      unlocked: [],
+      secondary: [],
+      marks: [],
+    };
+    const send = vi.fn().mockResolvedValue(reply({ text: "Try this.", cards: [card] }));
+    const { user } = setup({ send });
+    await openChat(user);
+    await type(user, "oil");
+    await screen.findByText("Oud Malaki");
+    // Before anything is added, the chat does not talk about the bag.
+    expect(screen.queryByText("Add 1 more oil to save 20%")).toBeNull();
+    await user.click(screen.getByRole("button", { name: "Add" }));
+    await screen.findByText("Added Oud Malaki to your bag.");
+    expect(screen.getByText("Add 1 more oil to save 20%")).toBeInTheDocument();
+    expect(screen.getByRole("progressbar")).toHaveAttribute("aria-valuenow", "66");
+  });
+
+  it("after an add, says nothing about offers when none is in reach", async () => {
+    const send = vi.fn().mockResolvedValue(reply({ text: "Try this.", cards: [card] }));
+    const { user } = setup({ send });
+    await openChat(user);
+    await type(user, "oil");
+    await screen.findByText("Oud Malaki");
+    await user.click(screen.getByRole("button", { name: "Add" }));
+    await screen.findByText("Added Oud Malaki to your bag.");
+    expect(document.querySelector("[data-assistant-bag-next]")).toBeNull();
+  });
+
   it("a card has its own Add button and shows how much is off", async () => {
     const sale = {
       ...card,

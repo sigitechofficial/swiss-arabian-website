@@ -19,6 +19,8 @@ export type AssistantCard = {
   available?: boolean;
   /** The sizes to choose from when adding (each its own product). Absent: one size. First = this card. */
   sizes?: AssistantCardSize[];
+  /** The live offer the shop shows on this product ("Buy 2 get 1"), only one the shopper can use. */
+  offer?: { badge: string; title: string; path: string | null };
 };
 
 /** One size of a product on a card. */
