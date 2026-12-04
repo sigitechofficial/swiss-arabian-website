@@ -2,7 +2,7 @@
 
 import type { ReactNode } from "react";
 import { LocaleLink } from "@/lib/i18n/LocaleLink";
-import { useShopCopy } from "@/lib/i18n/useShopCopy";
+import { useAssistantCopy } from "@/features/assistant/assistantCopy";
 import { splitLinks } from "../lib/linkify";
 
 /** A line that starts a list item: "- x", "• x", "* x", "1. x" or "1) x". */
@@ -11,7 +11,7 @@ const NUMBERED = /^\s*\d+[.)]\s+/;
 
 /** Links and our own paths inside a piece of plain text. Nothing but https links and our own paths becomes a link. */
 function Linked({ text }: { text: string }): ReactNode {
-  const copy = useShopCopy();
+  const copy = useAssistantCopy();
   return splitLinks(text).map((part, index) => {
     if (part.kind === "path") {
       // Named, so a shopper never reads an address like /track in a reply.

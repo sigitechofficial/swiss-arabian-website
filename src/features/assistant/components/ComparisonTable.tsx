@@ -1,6 +1,6 @@
 "use client";
 
-import { useShopCopy } from "@/lib/i18n/useShopCopy";
+import { useAssistantCopy } from "@/features/assistant/assistantCopy";
 import type { AssistantComparison } from "../types";
 
 type Row = { label: string; values: [string | null, string | null] };
@@ -15,7 +15,7 @@ const same = (a: string | null, b: string | null) =>
  * not a row: each card above already says when its product cannot be ordered (user review 3 Dec).
  */
 export function ComparisonTable({ comparison }: { comparison: AssistantComparison }) {
-  const copy = useShopCopy();
+  const copy = useAssistantCopy();
   const [a, b] = comparison.products;
   const rows: Row[] = [
     { label: copy("product.size"), values: [a.size, b.size] },
