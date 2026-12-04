@@ -1,4 +1,4 @@
-import type { DiscoveryOffer } from "../types/discovery";
+import { offerEndDay, type DiscoveryOffer } from "../types/discovery";
 import type { OfferContext, OfferIcon, OfferValue, PdpOffer } from "../types/offerVoucher";
 import type { MessageKey, Translator } from "@/lib/i18n/messages";
 
@@ -91,8 +91,14 @@ export function voucherSubline(offers: PdpOffer[], t: Translator): string {
   return t("promo.plusMore", { more });
 }
 
-export function mapDiscoveryOffers(offers: DiscoveryOffer[], t: Translator): PdpOffer[] {
+export function mapDiscoveryOffers(
+  offers: DiscoveryOffer[],
+  t: Translator,
+  /** The market clock and page language, for each offer's end date (UAE-G103); none, no end date. */
+  when?: { timeZone: string; locale: string },
+): PdpOffer[] {
   return offers.map((offer, index) => {
+    const endDay = when ? offerEndDay(offer.endsAt, when.timeZone, when.locale) : null;
     const icon = offerIcon(offer);
     const badge = offer.badge.trim();
     const title = badge || offer.publicTitle.trim();
@@ -125,6 +131,7 @@ export function mapDiscoveryOffers(offers: DiscoveryOffer[], t: Translator): Pdp
           }
         : undefined,
       action,
+      ...(endDay ? { ends: t("promo.endsOn", { date: endDay }) } : {}),
     };
   });
 }

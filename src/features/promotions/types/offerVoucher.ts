@@ -29,4 +29,6 @@ export type PdpOffer = {
   text?: OfferValue;
   progress?: (ctx: OfferContext) => OfferProgress;
   action?: OfferAction;
+  /** "Ends 7 December": the offer's last day in the market (UAE-G103); absent = no end date. */
+  ends?: string;
 };

@@ -5,6 +5,7 @@ import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import type { PromotionSnapshotV1 } from "@/features/promotions/types/promotions";
 import { appliedOfferRows } from "@/features/promotions/utils/appliedOffers";
 import { useCartStore } from "@/stores/useCartStore";
+import { useOfferEnds } from "@/features/promotions/hooks/useOfferEnds";
 import { useSapilCopy } from "../../i18n/SapilCopy";
 import { cx } from "../../ui";
 import { useSapilMoney } from "../commerce/shared";
@@ -15,14 +16,31 @@ import { useSapilMoney } from "../commerce/shared";
  * passes its snapshot and hides gifts (they are order lines there).
  */
 export function SapilAppliedOffers({
-  snapshot,
-  hideGifts = false,
-  className,
+  showEnds = false,
+  ...props
 }: {
   snapshot?: PromotionSnapshotV1 | null;
   hideGifts?: boolean;
   className?: string;
+  /** The bag: each offer that ends says when (UAE-G103). Not where the date would mean nothing. */
+  showEnds?: boolean;
 }) {
+  return showEnds ? <AppliedWithEnds {...props} /> : <AppliedList {...props} endsOf={() => null} />;
+}
+
+type ListProps = { snapshot?: PromotionSnapshotV1 | null; hideGifts?: boolean; className?: string };
+
+function AppliedWithEnds(props: ListProps) {
+  const endsOf = useOfferEnds();
+  return <AppliedList {...props} endsOf={endsOf} />;
+}
+
+function AppliedList({
+  snapshot,
+  hideGifts = false,
+  className,
+  endsOf,
+}: ListProps & { endsOf: (code: string | null) => string | null }) {
   const t = useSapilCopy();
   const shop = useShopCopy();
   const money = useSapilMoney();
@@ -39,7 +57,10 @@ export function SapilAppliedOffers({
         <li key={row.key} className="flex justify-between gap-[12px] text-[13px] leading-[1.4]">
           <span className="inline-flex items-center gap-[6px] text-sapil-ink-2 min-w-0">
             <i aria-hidden="true" className="w-[6px] h-[6px] shrink-0 rounded-full bg-sapil-ok" />
-            <span className="truncate">{row.label}</span>
+            <span className="min-w-0">
+              <span className="block truncate">{row.label}</span>
+              {endsOf(row.code) ? <span className="block text-[12px] opacity-80">{endsOf(row.code)}</span> : null}
+            </span>
           </span>
           <span className="shrink-0 font-[600] text-sapil-ok tabular-nums">
             {row.kind === "applied" ? (

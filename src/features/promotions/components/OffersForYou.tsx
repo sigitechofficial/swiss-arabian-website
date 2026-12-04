@@ -2,6 +2,7 @@
 
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import { useShopLocale } from "@/lib/i18n/ShopLocaleProvider";
+import { useMarketTimeZone } from "@/lib/storefront/MarketTimeZoneProvider";
 import { dir as textDirection, type ShopLocale } from "@/lib/i18n/locales";
 import { useEffect, useId, useRef, useState, type RefObject } from "react";
 import { createPortal } from "react-dom";
@@ -35,7 +36,10 @@ export function OffersForYou({
   const discovery = query.data;
   const t = useShopCopy();
   const locale = useShopLocale();
-  const offers = discovery ? mapDiscoveryOffers(discovery.offers, t) : [];
+  const marketZone = useMarketTimeZone();
+  const offers = discovery
+    ? mapDiscoveryOffers(discovery.offers, t, { timeZone: discovery.timeZone ?? marketZone, locale })
+    : [];
   if (!offers.length) return null;
 
   return (
@@ -402,6 +406,11 @@ function OfferRow({
           {text ? (
             <p className="m-0 mt-1 text-[0.82rem] leading-snug text-[#5F534A]">
               {text}
+            </p>
+          ) : null}
+          {offer.ends ? (
+            <p className="m-0 mt-1 text-[0.75rem] font-semibold text-[#8A4332]">
+              {offer.ends}
             </p>
           ) : null}
           {progress ? (

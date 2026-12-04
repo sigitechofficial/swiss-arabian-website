@@ -44,6 +44,9 @@ const ENGLISH_ON_PURPOSE: Record<string, string[]> = {
     // Assistant comparison of two products (G72, 2026-12-02): new English wording, read in English
     // until the translation pack brings the Arabic (AGENTS.md rule 7: no hand-edited language files).
     "assistant.comparisonLabel",
+    // Offer end date on the product page and in the bag (G103, 2026-12-04): new English wording, read in
+    // English until the translation pack brings the Arabic (AGENTS.md rule 7: no hand-edited language files).
+    "promo.endsOn",
   ],
 };
 

@@ -1,3 +1,6 @@
+import { formatMarketDate } from "@/lib/format/marketDate";
+import { intlLocale } from "@/lib/i18n/locales";
+
 export type DiscoveryOffer = {
   campaignId: string;
   campaignCode: string;
@@ -14,6 +17,8 @@ export type DiscoveryOffer = {
   detailsAvailable: boolean;
   marketCode: string;
   currencyCode: string | null;
+  /** When the offer ends in the market (ISO), from its own schedule there; null = no end date. */
+  endsAt: string | null;
   groups: Array<{ name: string; quantity: number }>;
   lines: string[];
   details: {
@@ -58,6 +63,8 @@ export type PromotionDiscovery = {
   unlockedBenefits: Array<{ campaignCode: string; message: string }>;
   nextBestAction: { campaignCode: string; message: string; path: string | null } | null;
   tiles: DiscoveryOffer[];
+  /** The market's time zone, to show `endsAt` as the shopper's local date; null = unknown. */
+  timeZone: string | null;
   chrome: DiscoveryChrome;
   productBadges: Array<{
     productId: string;
@@ -69,6 +76,12 @@ export type PromotionDiscovery = {
 
 function text(value: unknown): string {
   return typeof value === "string" ? value.trim() : "";
+}
+
+/** A valid ISO instant, else null. */
+function isoDate(value: unknown): string | null {
+  const raw = text(value);
+  return raw && !Number.isNaN(new Date(raw).getTime()) ? raw : null;
 }
 
 function offer(value: unknown): DiscoveryOffer | null {
@@ -108,6 +121,7 @@ function offer(value: unknown): DiscoveryOffer | null {
     detailsAvailable: row.detailsAvailable !== false,
     marketCode: text(row.marketCode),
     currencyCode: text(row.currencyCode) || null,
+    endsAt: isoDate(row.endsAt),
     groups,
     lines,
     details: {
@@ -134,6 +148,7 @@ export function emptyDiscovery(): PromotionDiscovery {
     unlockedBenefits: [],
     nextBestAction: null,
     tiles: [],
+    timeZone: null,
     chrome: ENGLISH_CHROME,
     productBadges: [],
   };
@@ -215,9 +230,29 @@ export function readPromotionDiscovery(raw: unknown): PromotionDiscovery {
         }
       : null,
     tiles,
+    timeZone: validTimeZone(text(data.timeZone)),
     chrome: chromeFrom(data.chrome),
     productBadges,
   };
+}
+
+/** An IANA time zone the browser knows, else null (dates then use the page's market zone). */
+function validTimeZone(zone: string): string | null {
+  if (!zone) return null;
+  try {
+    new Intl.DateTimeFormat("en", { timeZone: zone });
+    return zone;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * The day an offer ends, in the market's clock ("7 December"), for "Ends 7 December" on the
+ * product page and in the bag (UAE-G103). Null when the offer has no end date.
+ */
+export function offerEndDay(endsAt: string | null, timeZone: string, locale: string): string | null {
+  return formatMarketDate(endsAt, intlLocale(locale), timeZone, { day: "numeric", month: "long" }) || null;
 }
 
 export function badgeForProduct(
