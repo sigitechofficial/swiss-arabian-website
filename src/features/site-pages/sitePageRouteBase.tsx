@@ -5,6 +5,7 @@ import { notFound, permanentRedirect } from "next/navigation";
 import { resolveRequestCatalogMarket } from "@/lib/seo/requestMarket";
 import { applySeoOverrides, loadPublishedPageSeo } from "@/lib/seo/pageSeo";
 import { catalogMetadata } from "@/lib/seo/catalogPage";
+import { sitePageServedLanguages } from "@/lib/seo/servedLanguages";
 import { withLocalePrefix } from "@/lib/i18n/localePath";
 import { isPublishedIn, showInDefaultLanguage } from "@/lib/i18n/defaultLanguageSwitch";
 import type { ShopLocale } from "@/lib/i18n/locales";
@@ -95,6 +96,8 @@ export async function sitePageMetadata(
       title: seo?.title || page.seoTitle || page.title,
       description: seo?.description || page.seoDescription || undefined,
       image: seo?.ogImage || null,
+      // hreflang names only the languages the page is published in (UAE-G179).
+      servedLanguages: sitePageServedLanguages(page.path),
     }),
     seo,
   );
