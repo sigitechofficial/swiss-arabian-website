@@ -44,6 +44,10 @@ const ENGLISH_ON_PURPOSE: Record<string, string[]> = {
     // Assistant comparison of two products (G72, 2026-12-02): new English wording, read in English
     // until the translation pack brings the Arabic (AGENTS.md rule 7: no hand-edited language files).
     "assistant.comparisonLabel",
+    // Other bottles of the same fragrance on the product page (UAE-G168, 2026-12-04): new English
+    // wording, read in English until the translation pack brings the Arabic.
+    "pdp.otherBottles.soldOut",
+    "pdp.otherBottles.title",
   ],
 };
 

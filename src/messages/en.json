@@ -2839,6 +2839,8 @@
   "promotions.companions.eyebrow": "Often bought together",
   "promotions.companions.summary": "Summary",
   "pdp.buyBox.notes": "Featured notes",
+  "pdp.otherBottles.title": "Bottles and sizes",
+  "pdp.otherBottles.soldOut": "Out of stock",
   "pdp.shipping.days": "Order today — delivered in {days} working days.",
   "pdp.shipping.freeOver": "Free shipping over {amount} · free returns within 30 days.",
   "promotions.qualify.paymentPending": "Select an eligible payment method at checkout to use this offer.",

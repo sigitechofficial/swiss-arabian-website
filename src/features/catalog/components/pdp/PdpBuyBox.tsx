@@ -29,6 +29,7 @@ import { reviewStarsLabel } from "../../utils/pdpReviews";
 import { PdpScentFamily } from "../PdpScentFamily";
 import { PdpBuyBar } from "./PdpBuyBar";
 import { PdpInstalments } from "./PdpInstalments";
+import { PdpOtherBottles } from "./PdpOtherBottles";
 import { PdpShare } from "./PdpShare";
 import { SaInStoreAvailability } from "@/features/stores/components/SaInStoreAvailability";
 
@@ -148,6 +149,7 @@ export function PdpBuyBox({
         </ul>
       ) : null}
 
+      <PdpOtherBottles productId={product.id} zoneCode={zoneCode} />
       <PdpBuyBar product={product} cartLine={cartLine} onQuantityChange={setQuantity} />
       <SaInStoreAvailability sku={product.sku} zoneCode={zoneCode} />
       {share ? <PdpShare url={share.url} title={product.title} image={share.image} /> : null}
