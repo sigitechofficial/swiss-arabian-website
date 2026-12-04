@@ -28,6 +28,7 @@ import { useGuestOrderAfterSales } from "@/features/afterSales/hooks/useOrderAft
 import { useGuestTracking } from "../hooks/useOrderTrackingLookup";
 import { OrderTrackingPanel } from "./OrderTrackingPanel";
 import { useMarketTimeZone } from "@/lib/storefront/MarketTimeZoneProvider";
+import { orderDisplayNumber } from "@/features/orders/utils/orderDisplayNumber";
 
 /**
  * Public order tracking. Proof is the customer's own JWT when signed in, or the
@@ -84,7 +85,7 @@ export function GuestTrackingPageView({ orderNumber }: { orderNumber: string }) 
         <div className="mx-auto flex w-full max-w-3xl flex-col gap-5 pb-16">
           <header className="text-center">
             <p className={checkoutEyebrow}>{t("track.eyebrow")}</p>
-            <h1 className={pageTitle}>{summary.orderNumber}</h1>
+            <h1 className={pageTitle}>{orderDisplayNumber(summary)}</h1>
             <p className={checkoutNote}>
               {t("orders.placedOn", { date: formatOrderDate(summary.createdAt, { long: true, locale, timeZone }) })} ·{" "}
               {t("account.itemCount", { count: units })} ·{" "}

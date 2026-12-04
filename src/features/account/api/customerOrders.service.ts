@@ -23,6 +23,8 @@ export type OrderFulfillmentStatus =
 export interface OrderSummaryApi {
   orderId: string;
   orderNumber: string | null;
+  /** The number to show: the Shopify number for orders from the old store, else orderNumber (UAE-G191). */
+  displayNumber?: string | null;
   createdAt: string;
   status: OrderStatus;
   paymentStatus: OrderPaymentStatus;
@@ -134,6 +136,8 @@ export interface CustomerOrderDetailResponse {
   order: {
     orderId: string;
     orderNumber: string | null;
+    /** The number to show: the Shopify number for orders from the old store, else orderNumber (UAE-G191). */
+    displayNumber?: string | null;
     status: OrderStatus;
     paymentStatus: OrderPaymentStatus;
     fulfillmentStatus: OrderFulfillmentStatus;
