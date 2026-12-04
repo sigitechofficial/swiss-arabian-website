@@ -96,16 +96,59 @@ describe("assistant actions", () => {
     bagProgress.current = null;
   });
 
-  it("a card shows the live offer the shop shows on the product (UAE-G99)", async () => {
-    const offered = { ...card, offer: { badge: "Buy 2 get 1", title: "Buy any 2 oils, get a third free", path: "/offers/B2G1" } };
+  it("a card shows the live offer as a line under the price, in the shop's words (UAE-G99, G205)", async () => {
+    const offered = {
+      ...card,
+      offer: { badge: "Buy 3, 15% off", percent: 15, title: "Any 3 oils", path: "/offers/TRIO" },
+    };
     const send = vi.fn().mockResolvedValue(reply({ text: "Try this.", cards: [offered] }));
     const { user } = setup({ send });
     await openChat(user);
     await type(user, "oil");
-    const tag = await screen.findByText("Buy 2 get 1");
-    const pill = tag.closest("[data-assistant-offer-tag]");
-    expect(pill).toHaveAttribute("title", "Buy any 2 oils, get a third free");
-    expect(pill).toHaveAttribute("aria-label", "Buy any 2 oils, get a third free");
+    const text = await screen.findByText("Buy 3, 15% off");
+    const line = text.closest("[data-assistant-offer-tag]");
+    // A line of text, read as it is written (its condition included), never a price badge.
+    expect(line).toHaveAttribute("title", "Any 3 oils");
+    expect(line).not.toHaveAttribute("aria-label");
+    expect(line?.className).not.toMatch(/rounded-full/);
+    expect(line?.querySelector("svg")).toHaveAttribute("aria-hidden", "true");
+    // The photo badge stays for a compare-at sale only: this card has none.
+    expect(document.querySelector("[data-assistant-badge]")).toBeNull();
+  });
+
+  it("a card on a compare-at sale never shows a second, different percentage (G205)", async () => {
+    const sale = { ...card, priceSummary: { price: 200, compareAtPrice: 250, currencyCode: "AED", hasValidPrice: true } };
+    const cards = [
+      { ...sale, offer: { badge: "10% off with code WINTER10", percent: 10, title: "Winter", path: null } },
+      { ...sale, productId: "p2", slug: "musk", name: "Musk", offer: { badge: "Buy 2, get 1 free", percent: null, title: "B2G1", path: null } },
+    ];
+    const send = vi.fn().mockResolvedValue(reply({ text: "Try these.", cards }));
+    const { user } = setup({ send });
+    await openChat(user);
+    await type(user, "oil");
+    await screen.findByText("Musk");
+    expect(screen.getAllByText("20% off")).toHaveLength(2);
+    expect(screen.queryByText("10% off with code WINTER10")).toBeNull();
+    expect(screen.getByText("Buy 2, get 1 free")).toBeInTheDocument();
+  });
+
+  it("a ranked row puts the offer line under the price (G205)", async () => {
+    const cards = Array.from({ length: 6 }, (_, index) => ({
+      ...card,
+      productId: `p${index}`,
+      slug: `oil-${index}`,
+      name: `Oil ${index}`,
+      offer: index === 0 ? { badge: "Spend AED 300, free gift", percent: null, title: "Gift", path: null } : undefined,
+    }));
+    const send = vi.fn().mockResolvedValue(reply({ text: "Top six.", cards }));
+    const { user } = setup({ send });
+    await openChat(user);
+    await type(user, "top oils");
+    const text = await screen.findByText("Spend AED 300, free gift");
+    const line = text.closest("[data-assistant-offer-tag]");
+    expect(document.querySelector("[data-assistant-ranked]")).toContainElement(line as HTMLElement);
+    // Its own line: not inside the price row.
+    expect(screen.getAllByText("AED 250.00")[0].parentElement).not.toContainElement(line as HTMLElement);
   });
 
   it("after an add, says what the bag is one step from, in the shop's own sentence (UAE-G99)", async () => {

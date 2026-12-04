@@ -20,7 +20,7 @@ import {
   cardMediaSwap,
   cardNameDense,
   cardNote,
-  cardOfferTag,
+  cardOfferLine,
   cardStockChip,
   cardPriceDense,
   cardTagStack,
@@ -35,6 +35,7 @@ import { ProductCardTags } from "../ProductCardTags";
 import { StockAlertButton } from "../pdp/StockAlertButton";
 import { MediaImage } from "@/components/ui/MediaImage";
 import { optimizedImageUrl } from "@/lib/images/optimizedImageUrl";
+import { OfferLineMark } from "@/features/promotions/components/OfferLineMark";
 
 export type CardImagePriority = "high" | "eager" | "lazy";
 
@@ -106,11 +107,6 @@ export function CatalogProductCard({
           </p>
         ) : null}
         <ProductCardTags slug={product.slug} tags={product.tags ?? []} collectionSlug={collectionSlug} />
-        {promotionBadge && !waiting ? (
-          <p className={cardOfferTag} aria-label={promotionLabel || promotionBadge}>
-            <span>{promotionBadge}</span>
-          </p>
-        ) : null}
       </div>
       <div className={hasIngredientsHover ? `${cardMedia} ${cardMediaSwap}` : cardMedia}>
         <LocaleLink
@@ -149,6 +145,12 @@ export function CatalogProductCard({
         <p className={dense ? cardPriceDense : relatedPrice}>
           {product.price == null ? t("cart.unavailable.UNAVAILABLE") : formatMoney(product.price, product.currency)}
         </p>
+        {promotionBadge && !waiting ? (
+          <p className={cardOfferLine} title={promotionLabel || undefined} data-card-offer-line>
+            <OfferLineMark />
+            <span dir="auto">{promotionBadge}</span>
+          </p>
+        ) : null}
         {note ? <p className={cardNote}>{note}</p> : null}
       </div>
     </li>
