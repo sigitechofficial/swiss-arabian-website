@@ -28,6 +28,7 @@ import { AfterSalesCards } from "./AfterSalesCards";
 import { AssistantAvatar, SuggestionIcon } from "./AssistantAvatar";
 import { ReplyText } from "./ReplyText";
 import { ComparisonTable } from "./ComparisonTable";
+import { OfferCards } from "./OfferCards";
 import { WritingText } from "./WritingText";
 import { assistantFont } from "../assistantFont";
 import { AssistantReturnFlow } from "./AssistantReturnFlow";
@@ -629,6 +630,7 @@ export function AssistantWidget({
             text: m.text,
             ...(m.cards?.length ? { cards: m.cards } : {}),
             ...(m.comparison ? { comparison: m.comparison } : {}),
+            ...(m.offers?.length ? { offers: m.offers } : {}),
           })),
         );
       } else {
@@ -953,6 +955,7 @@ export function AssistantWidget({
           cards: response.reply.cards,
           comparison: response.reply.comparison,
           afterSales: response.reply.afterSales,
+          offers: response.reply.offers,
           seeAllHref: response.reply.seeAllHref,
           quickReplies: drafting ? undefined : response.reply.quickReplies,
           actions: drafting ? undefined : response.reply.actions,
@@ -1221,6 +1224,7 @@ export function AssistantWidget({
                     {bubble.afterSales ? (
                       <AfterSalesCards view={bubble.afterSales} accent={accent} onStart={flow || flowBusy ? undefined : startFlow} />
                     ) : null}
+                    {bubble.offers?.length ? <OfferCards offers={bubble.offers} accent={accent} /> : null}
                     {bubble.cards && bubble.cards.length > GRID_MAX ? (
                       <ol className="m-0 list-none divide-y divide-black/[0.06] rounded-2xl border border-black/[0.07] bg-[#fcfaf6] p-1.5" data-assistant-cards data-assistant-ranked>
                         {bubble.cards.map((card, index) => (
