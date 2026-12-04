@@ -212,6 +212,7 @@ export function ProductDetailPageView({
           productId={apiProduct.id}
           marketCode={zoneCode}
           omitGroupIds={youMayAlsoLike.length > 0 ? ["also"] : []}
+          omitCollectionSlugs={related.length && moreFromCollection ? [moreFromCollection.slug] : []}
           fallback={null}
         />
       ) : null}

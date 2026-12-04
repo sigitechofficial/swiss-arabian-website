@@ -67,11 +67,17 @@ export function useProductCompanions({
   productId,
   marketCode,
   omitGroupIds = [],
+  omitCollectionSlugs = [],
 }: {
   productId: string;
   marketCode?: string | null;
   /** Groups the page already shows (e.g. its own "you may also like"). */
   omitGroupIds?: string[];
+  /**
+   * Collections the page already shows as a rail of their own (its "More from {collection}"):
+   * a group of the same collection is left out, so one collection is never offered twice.
+   */
+  omitCollectionSlugs?: string[];
 }) {
   const t = useShopCopy();
   const query = useQuery({
@@ -145,7 +151,10 @@ export function useProductCompanions({
     };
   }, [productId, selectionKey, t]);
 
-  const groups = (data?.groups ?? []).filter((group) => !omitGroupIds.includes(group.id));
+  const shownCollections = new Set(omitCollectionSlugs.map((slug) => `/collections/${encodeURIComponent(slug)}`));
+  const groups = (data?.groups ?? []).filter(
+    (group) => !omitGroupIds.includes(group.id) && !(group.seeAllPath && shownCollections.has(group.seeAllPath)),
+  );
   const fresh = preview?.key === selectionKey ? preview : null;
 
   function toggle(sku: string) {

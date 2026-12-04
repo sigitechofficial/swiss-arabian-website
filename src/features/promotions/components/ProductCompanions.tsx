@@ -64,12 +64,15 @@ export function ProductCompanions({
   marketCode,
   fallback,
   omitGroupIds = [],
+  omitCollectionSlugs = [],
 }: {
   productId: string;
   marketCode?: string | null;
   fallback: ReactNode;
   /** Merch already renders these groups, so the companion copy is left out. */
   omitGroupIds?: string[];
+  /** See useProductCompanions. */
+  omitCollectionSlugs?: string[];
 }) {
   const t = useShopCopy();
   // Data, selection, price preview and "add selected": shared with every brand.
@@ -89,7 +92,7 @@ export function ProductCompanions({
     discount,
     ready,
     addSelected,
-  } = useProductCompanions({ productId, marketCode, omitGroupIds });
+  } = useProductCompanions({ productId, marketCode, omitGroupIds, omitCollectionSlugs });
   if (pending) return null;
   if (empty || !data) return <>{fallback}</>;
 
@@ -110,7 +113,6 @@ export function ProductCompanions({
                 </p>
                 <div data-heading id="companion-heading">{bundle.heading}</div>
               </div>
-              {message ? <p className="m-0">{message}</p> : null}
             </div>
             <div className="grid items-start gap-5 max-[900px]:grid-cols-1 min-[901px]:grid-cols-[minmax(0,1fr)_300px]">
               <ul className="m-0 grid list-none grid-cols-[repeat(auto-fill,minmax(190px,1fr))] gap-4 p-0">
