@@ -76,6 +76,26 @@ describe("SitePageRouteBase", () => {
     expect(screen.getByTestId("notice")).toHaveTextContent("v3");
   });
 
+  it("adds the market's contact details to a contact page that has no text of its own", async () => {
+    api.fetchSitePage
+      .mockResolvedValueOnce({ ...page, title: "Contact", bodyHtml: "<p> </p>", templateSuffix: "contact" })
+      .mockResolvedValueOnce({ ...page, title: "Contact information" });
+    render(await SitePageRouteBase({ kind: "PAGE", handle: "contact", View, PreviewNotice: Notice }));
+    expect(api.fetchSitePage).toHaveBeenCalledTimes(2);
+    expect(api.fetchSitePage).toHaveBeenLastCalledWith("POLICY", "contact-information", "en", "UAE");
+  });
+
+  it("does not repeat the contact details on a contact page that gives them itself (UAE-G185)", async () => {
+    api.fetchSitePage.mockResolvedValue({
+      ...page,
+      title: "GET IN TOUCH",
+      bodyHtml: "<div><p>WhatsApp us at +9718006177.</p></div>",
+      templateSuffix: "new-contact-us-page",
+    });
+    render(await SitePageRouteBase({ kind: "PAGE", handle: "contact-us", View, PreviewNotice: Notice }));
+    expect(api.fetchSitePage).toHaveBeenCalledTimes(1);
+  });
+
   it("answers not found for an unknown page", async () => {
     api.fetchSitePage.mockResolvedValue(null);
     await expect(
