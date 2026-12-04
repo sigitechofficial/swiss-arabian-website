@@ -191,6 +191,8 @@ type ApiProductDetailData = {
     brandCode?: string | null;
     brandName?: string | null;
     tileColor?: string | null;
+    /** The card's family codes (the PLP fragranceFamily filter's codes). */
+    fragranceFamilyCodes?: string[] | null;
     pdpMetafields?: Record<string, unknown> | null;
     prVideo?: { url?: string | null; name?: string | null } | null;
   };
@@ -335,12 +337,15 @@ function mapListingFacetFields(
     const code = raw.featuredNote?.trim().toLowerCase() || null;
     fields.featuredNote = code;
   }
-  if (Array.isArray(raw.fragranceFamilyCodes)) {
-    fields.fragranceFamilyCodes = raw.fragranceFamilyCodes
-      .map((code) => String(code).trim().toLowerCase())
-      .filter(Boolean);
-  }
+  const familyCodes = fragranceFamilyCodes(raw.fragranceFamilyCodes);
+  if (familyCodes) fields.fragranceFamilyCodes = familyCodes;
   return fields;
+}
+
+/** The backend's family codes as they are (never rebuilt here from the family text). */
+function fragranceFamilyCodes(raw: unknown): string[] | undefined {
+  if (!Array.isArray(raw)) return undefined;
+  return raw.map((code) => String(code).trim().toLowerCase()).filter(Boolean);
 }
 
 function pickDefaultVariant(
@@ -415,6 +420,7 @@ function mapProductDetail(raw: ApiProductDetailData): ProductDetail | null {
     brandName,
     collections,
     tileColor: tileColorKey(product.tileColor),
+    fragranceFamilyCodes: fragranceFamilyCodes(product.fragranceFamilyCodes),
     // Variants may not carry the was-price; the product-level summary does.
     compareAtPrice: compareAtPrice(
       { ...priceSummary, price: priceSummary?.price ?? null, compareAtPrice: priceSummary?.compareAtPrice ?? raw.priceSummary?.compareAtPrice },

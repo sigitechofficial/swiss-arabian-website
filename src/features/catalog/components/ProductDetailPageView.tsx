@@ -176,7 +176,7 @@ export function ProductDetailPageView({
               thresholdLine={thresholdLine}
               zoneCode={zoneCode}
               cartLine={cartLine}
-              scentFallback={related}
+              familyCode={apiProduct?.fragranceFamilyCodes?.[0] ?? null}
               share={share}
             />
           </div>

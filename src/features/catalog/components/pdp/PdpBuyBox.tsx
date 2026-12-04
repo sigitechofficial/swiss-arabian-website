@@ -43,7 +43,8 @@ type PdpBuyBoxProps = {
   thresholdLine: string | null;
   zoneCode: string;
   cartLine: CartLine | undefined;
-  scentFallback: CatalogProduct[];
+  /** The product's first family code from the backend (null: no "same family" picker). */
+  familyCode: string | null;
   /** Canonical product address and share image; no share row without it. */
   share?: { url: string; image?: string | null } | null;
 };
@@ -58,7 +59,7 @@ export function PdpBuyBox({
   thresholdLine,
   zoneCode,
   cartLine,
-  scentFallback,
+  familyCode,
   share,
 }: PdpBuyBoxProps) {
   const t = useShopCopy();
@@ -81,7 +82,6 @@ export function PdpBuyBox({
           .map((part) => part.trim())
           .filter(Boolean)
           .slice(0, 3);
-  const familyCode = family[0]?.toLowerCase().replace(/[^a-z0-9]+/g, "") || null;
 
   return (
     <div className={pdpPanel}>
@@ -151,7 +151,7 @@ export function PdpBuyBox({
       <PdpBuyBar product={product} cartLine={cartLine} onQuantityChange={setQuantity} />
       <SaInStoreAvailability sku={product.sku} zoneCode={zoneCode} />
       {share ? <PdpShare url={share.url} title={product.title} image={share.image} /> : null}
-      <PdpScentFamily current={product} familyCode={familyCode} zoneCode={zoneCode} fallback={scentFallback} />
+      <PdpScentFamily current={product} familyCode={familyCode} zoneCode={zoneCode} />
       <OffersForYou
         product={product}
         quantity={quantity}
