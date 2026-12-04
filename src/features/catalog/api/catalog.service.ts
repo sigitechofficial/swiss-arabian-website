@@ -102,6 +102,8 @@ export const catalogKeys = {
       limit,
       sort,
     ] as const,
+  scentGroup: (productId: string, zoneCode?: string | null) =>
+    [...catalogKeys.all, "scent-group", productId, zoneCode ?? "default"] as const,
   collectionProducts: (
     slug: string,
     zoneCode?: string | null,
@@ -652,6 +654,38 @@ export async function fetchProductBySlugOutcome(
     // Search refused the lookup (4xx): the detail's own 404 still stands.
     return { product: null, missing: detailMissing };
   }
+}
+
+/** One bottle of a fragrance sold in several bottles or sizes (UAE-G168). */
+export type ScentGroupBottle = ProductDetail & {
+  /** The size the product page shows ("EDP 95 ML"), when the catalogue has one. */
+  size: string | null;
+};
+
+/**
+ * Every bottle of the product's fragrance group in this market, the main
+ * (largest) bottle first, the product itself included. Empty when the product
+ * is on its own here.
+ */
+export async function fetchScentGroup(
+  productId: string,
+  zoneCode?: string | null,
+  market?: StorefrontContextInput | null,
+): Promise<ScentGroupBottle[]> {
+  const data = await apiGet<{
+    scentGroupCode: string | null;
+    items: Array<ApiCatalogProduct & { size?: string | null }>;
+    context?: ApiResponseMarket | null;
+  }>(
+    `/storefront/catalog/products/${encodeURIComponent(productId)}/scent-group?${contextQs(zoneCode, market)}`,
+    { skipAuth: true },
+  );
+  return (data.items ?? [])
+    .filter((item) => item.slug)
+    .map((item) => ({
+      ...mapProduct(item, data.context?.currencyCode),
+      size: item.size?.trim() || null,
+    }));
 }
 
 export async function fetchProductBySlug(

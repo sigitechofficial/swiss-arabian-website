@@ -59,6 +59,10 @@ const ENGLISH_ON_PURPOSE: Record<string, string[]> = {
     // Offer end date on the product page and in the bag (G103, 2026-12-04): new English wording, read in
     // English until the translation pack brings the Arabic (AGENTS.md rule 7: no hand-edited language files).
     "promo.endsOn",
+    // Other bottles of the same fragrance on the product page (UAE-G168, 2026-12-04): new English
+    // wording, read in English until the translation pack brings the Arabic.
+    "pdp.otherBottles.soldOut",
+    "pdp.otherBottles.title",
   ],
 };
 
