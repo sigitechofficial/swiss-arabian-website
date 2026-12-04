@@ -90,6 +90,18 @@ describe("useProductCompanions", () => {
     expect(api.addCartItems).toHaveBeenCalledWith([{ sku: "CUR", quantity: 1 }, { sku: "B1", quantity: 1 }], "cart-1");
   });
 
+  it("asks for the collection the shopper is browsing, so it matches the page (UAE-G183)", async () => {
+    sessionStorage.setItem("sa-browsed-collection", JSON.stringify({ slug: "womens-collection", name: "Women's Collection" }));
+    try {
+      api.fetchProductCompanions.mockResolvedValue(companions);
+      api.previewProductCompanions.mockResolvedValue({ beforeSavings: "50", promotionSaving: null, yourTotal: "50", message: null, readyToAdd: true });
+      renderHook(() => useProductCompanions({ productId: "p-browsed" }), { wrapper });
+      await waitFor(() => expect(api.fetchProductCompanions).toHaveBeenCalledWith("p-browsed", "womens-collection"));
+    } finally {
+      sessionStorage.removeItem("sa-browsed-collection");
+    }
+  });
+
   it("says so when the price can't be worked out, and keeps Add off", async () => {
     api.fetchProductCompanions.mockResolvedValue(companions);
     api.previewProductCompanions.mockRejectedValue(new Error("down"));

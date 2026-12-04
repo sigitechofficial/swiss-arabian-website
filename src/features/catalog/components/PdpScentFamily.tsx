@@ -13,12 +13,11 @@ export function PdpScentFamily({
   current,
   familyCode,
   zoneCode,
-  fallback,
 }: {
   current: CatalogProduct;
+  /** A code the backend's fragranceFamily filter knows (the product's own, from the API). */
   familyCode: string | null;
   zoneCode: string;
-  fallback: CatalogProduct[];
 }) {
   const t = useShopCopy();
   const query = useQuery({
@@ -37,7 +36,9 @@ export function PdpScentFamily({
   const fromFamily = (query.data?.products ?? [])
     .map((product) => toCatalogProduct(product))
     .filter((product) => product.slug);
-  const pool = fromFamily.length > 1 ? fromFamily : fallback;
+  // Only products of the same family: other products of a collection are not this
+  // product's scents (UAE-G183: gift sets and unrelated perfumes were listed).
+  const pool = fromFamily;
   const seen = new Set<string>();
   const items = [current, ...pool.filter((product) => product.id !== current.id)]
     .filter((product) => {

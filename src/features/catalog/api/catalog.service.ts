@@ -198,6 +198,8 @@ type ApiProductDetailData = {
     brandCode?: string | null;
     brandName?: string | null;
     tileColor?: string | null;
+    /** The card's family codes (the PLP fragranceFamily filter's codes). */
+    fragranceFamilyCodes?: string[] | null;
     pdpMetafields?: Record<string, unknown> | null;
     prVideo?: { url?: string | null; name?: string | null } | null;
   };
@@ -212,6 +214,8 @@ type ApiProductDetailData = {
     slug: string;
     isFeatured?: boolean;
   }> | null;
+  /** The product's own collection in this market, chosen by the API (UAE-G183). */
+  rangeCollection?: { slug: string; name: string } | null;
   priceSummary?: ApiPriceSummary | null;
   inventorySummary?: ApiInventorySummary | null;
   isVisible?: boolean;
@@ -345,12 +349,15 @@ function mapListingFacetFields(
     const code = raw.featuredNote?.trim().toLowerCase() || null;
     fields.featuredNote = code;
   }
-  if (Array.isArray(raw.fragranceFamilyCodes)) {
-    fields.fragranceFamilyCodes = raw.fragranceFamilyCodes
-      .map((code) => String(code).trim().toLowerCase())
-      .filter(Boolean);
-  }
+  const familyCodes = fragranceFamilyCodes(raw.fragranceFamilyCodes);
+  if (familyCodes) fields.fragranceFamilyCodes = familyCodes;
   return fields;
+}
+
+/** The backend's family codes as they are (never rebuilt here from the family text). */
+function fragranceFamilyCodes(raw: unknown): string[] | undefined {
+  if (!Array.isArray(raw)) return undefined;
+  return raw.map((code) => String(code).trim().toLowerCase()).filter(Boolean);
 }
 
 function pickDefaultVariant(
@@ -397,14 +404,21 @@ function mapProductDetail(raw: ApiProductDetailData): ProductDetail | null {
     }));
 
   const brandName = product.brandName?.trim() || undefined;
-  const featuredCollection =
-    collections.find((c) => c.isFeatured)?.name ?? collections[0]?.name;
+  // One pick of the product's own collection, the API's (breadcrumb, "More from …",
+  // companions and this subtitle agree: UAE-G183).
+  const rangeCollection =
+    raw.rangeCollection?.slug && raw.rangeCollection.name
+      ? collections.find((c) => c.slug === raw.rangeCollection!.slug) ?? {
+          name: raw.rangeCollection.name,
+          slug: raw.rangeCollection.slug,
+        }
+      : null;
 
   return {
     id: product.productId,
     slug: product.slug,
     title: product.name,
-    subtitle: brandName || featuredCollection || variant?.sku || undefined,
+    subtitle: brandName || rangeCollection?.name || variant?.sku || undefined,
     description: descriptionPlain,
     descriptionHtml: descriptionHtml || undefined,
     seoTitle: product.seoTitle?.trim() || undefined,
@@ -425,7 +439,9 @@ function mapProductDetail(raw: ApiProductDetailData): ProductDetail | null {
     blockReasons: raw.blockReasons ?? variant?.blockReasons ?? undefined,
     brandName,
     collections,
+    rangeCollection,
     tileColor: tileColorKey(product.tileColor),
+    fragranceFamilyCodes: fragranceFamilyCodes(product.fragranceFamilyCodes),
     // Variants may not carry the was-price; the product-level summary does.
     compareAtPrice: compareAtPrice(
       { ...priceSummary, price: priceSummary?.price ?? null, compareAtPrice: priceSummary?.compareAtPrice ?? raw.priceSummary?.compareAtPrice },

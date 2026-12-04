@@ -10,6 +10,7 @@ import { toCatalogProduct } from "@/features/catalog/utils/toCatalogProduct";
 import { useCartStore } from "@/stores/useCartStore";
 import { useUiStore } from "@/stores/useUiStore";
 import { fetchProductCompanions, previewProductCompanions } from "../api/promotions.service";
+import { useBrowsedCollectionSlug } from "@/features/merchandising/utils/browsedCollection";
 import type { CompanionProduct } from "../types/companions";
 import { trackPromotion } from "../utils/promotionAnalytics";
 import { readCurrencyCode, roundMoney } from "@/lib/format/money";
@@ -74,9 +75,10 @@ export function useProductCompanions({
   omitGroupIds?: string[];
 }) {
   const t = useShopCopy();
+  const browsed = useBrowsedCollectionSlug();
   const query = useQuery({
-    queryKey: ["promotion-companions", productId, marketCode ?? ""],
-    queryFn: () => fetchProductCompanions(productId),
+    queryKey: ["promotion-companions", productId, marketCode ?? "", browsed ?? ""],
+    queryFn: () => fetchProductCompanions(productId, browsed),
     enabled: Boolean(productId),
     retry: false,
   });
