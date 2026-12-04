@@ -10,6 +10,7 @@ import { useSapilCopy } from "../../i18n/SapilCopy";
 import { SapilLink, SapilSkeleton, richText, useSapilDate, useSapilMoney } from "../../components/commerce/shared";
 import { AccountPage, LoadError, StatusPill, statusText } from "../../components/account/AccountChrome";
 import { CheckoutEmptyCard } from "../../components/checkout/CheckoutParts";
+import { orderDisplayNumber } from "@/features/orders/utils/orderDisplayNumber";
 
 function OrderList({ title, orders }: { title: string; orders: OrderSummaryApi[] }) {
   const t = useSapilCopy();
@@ -20,7 +21,7 @@ function OrderList({ title, orders }: { title: string; orders: OrderSummaryApi[]
       <h2 className="font-sapil-sans font-[700] text-[24px] leading-[normal] tracking-[-.02em] mb-[14px]">{title}</h2>
       <ul className="list-none bg-sapil-white rounded-[24px] py-[6px] px-[20px]">
         {orders.map((order) => {
-          const number = order.orderNumber ?? order.orderId.slice(0, 8).toUpperCase();
+          const number = orderDisplayNumber(order) ?? order.orderId.slice(0, 8).toUpperCase();
           return (
             <li key={order.orderId} className="border-b border-sapil-line last:border-b-0">
               <div className="grid grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)_minmax(0,1fr)_auto] gap-[16px] items-center py-[14px] text-[15px] max-900:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] max-900:gap-y-[6px] max-900:gap-x-[12px]">

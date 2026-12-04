@@ -15,6 +15,7 @@ import { formatOrderDate } from "@/features/orders/utils/orderStatus";
 import { useMarketTimeZone } from "@/lib/storefront/MarketTimeZoneProvider";
 import { brandFeatureEnabled } from "@/lib/brand/features";
 import { SavedCardsSection } from "@/features/subscriptions/components/SavedCardsSection";
+import { orderDisplayNumber } from "@/features/orders/utils/orderDisplayNumber";
 
 
 const FILTERS: { value: PaymentFilter; label: MessageKey }[] = [
@@ -119,7 +120,7 @@ function PaymentHistory() {
               </span>
               <div className="order-1 min-w-0 lg:order-none">
                 <LocaleLink href={detailHref} className="font-mono text-[12.5px] font-semibold text-sa-primary hover:text-terra">
-                  {order.orderNumber ?? order.orderId.slice(0, 8).toUpperCase()}
+                  {orderDisplayNumber(order) ?? order.orderId.slice(0, 8).toUpperCase()}
                 </LocaleLink>
                 <p className="text-[12px] text-sa-secondary">
                   {t("account.itemCount", { count: order.itemCount })}

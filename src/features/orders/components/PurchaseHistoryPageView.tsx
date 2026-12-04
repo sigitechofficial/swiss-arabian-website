@@ -19,6 +19,7 @@ import {
 } from "../utils/orderStatus";
 import { useCustomerOrders } from "../hooks/useCustomerOrders";
 import { useMarketTimeZone } from "@/lib/storefront/MarketTimeZoneProvider";
+import { orderDisplayNumber } from "@/features/orders/utils/orderDisplayNumber";
 
 const ACTION_CLASS =
   "flex h-8 items-center gap-1.5 rounded border px-3 text-[11px] font-semibold transition-colors";
@@ -35,10 +36,10 @@ function OrderRow({ order }: { order: OrderSummaryApi }) {
   return (
     <article className="overflow-hidden rounded-lg border border-sa-border bg-page">
       <div className="flex flex-wrap items-center gap-x-6 gap-y-2 border-b border-sa-border bg-section-soft px-5 py-3 sm:px-6">
-        {order.orderNumber ? (
+        {orderDisplayNumber(order) ? (
           <p className="flex items-center gap-1.5">
             <span className="text-[10px] font-bold uppercase tracking-wide text-sa-muted">{t("account.orderLabel")}</span>
-            <span className="font-mono text-[12px] font-semibold text-sa-primary">{order.orderNumber}</span>
+            <span className="font-mono text-[12px] font-semibold text-sa-primary">{orderDisplayNumber(order)}</span>
           </p>
         ) : null}
         <p className="flex items-center gap-1.5 sm:ms-auto">

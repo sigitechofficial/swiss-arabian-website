@@ -60,6 +60,8 @@ export interface TrackingCancellationWindow {
 export interface OrderTrackingSummary {
   orderId: string;
   orderNumber: string;
+  /** The number to show: the Shopify number for orders from the old store, else orderNumber (UAE-G191). */
+  displayNumber?: string | null;
   status: string;
   paymentStatus: string;
   fulfillmentStatus: string;

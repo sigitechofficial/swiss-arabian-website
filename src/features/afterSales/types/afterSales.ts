@@ -48,6 +48,8 @@ export type StorefrontReturnSummaryView = {
   returnNumber: string;
   orderId: string;
   orderNumber: string | null;
+  /** The number to show: the Shopify number for orders from the old store, else orderNumber (UAE-G191). */
+  displayNumber?: string | null;
   status: string;
   reasonCode: string;
   reasonText: string | null;
@@ -77,6 +79,8 @@ export type StorefrontReturnDetailView = StorefrontReturnSummaryView & {
   order: {
     orderId: string;
     orderNumber: string | null;
+    /** The number to show: the Shopify number for orders from the old store, else orderNumber (UAE-G191). */
+    displayNumber?: string | null;
     status: string;
     fulfillmentStatus: string;
   };
@@ -145,6 +149,8 @@ export type StorefrontExchangeSummaryView = {
   exchangeNumber: string;
   orderId: string;
   orderNumber: string | null;
+  /** The number to show: the Shopify number for orders from the old store, else orderNumber (UAE-G191). */
+  displayNumber?: string | null;
   status: string;
   reasonCode: string;
   exchangeType: string;
@@ -175,6 +181,8 @@ export type StorefrontExchangeDetailView = StorefrontExchangeSummaryView & {
   order: {
     orderId: string;
     orderNumber: string | null;
+    /** The number to show: the Shopify number for orders from the old store, else orderNumber (UAE-G191). */
+    displayNumber?: string | null;
     status: string;
     fulfillmentStatus: string;
   };
@@ -222,6 +230,8 @@ export type AfterSalesOption = {
 export type AfterSalesOptions = {
   orderId: string;
   orderNumber: string | null;
+  /** The number to show: the Shopify number for orders from the old store, else orderNumber (UAE-G191). */
+  displayNumber?: string | null;
   signedIn: boolean;
   returns: AfterSalesOption;
   exchanges: AfterSalesOption;
@@ -290,6 +300,8 @@ export type ReturnEstimateLine = {
 export type ReturnEstimate = {
   orderId: string;
   orderNumber: string | null;
+  /** The number to show: the Shopify number for orders from the old store, else orderNumber (UAE-G191). */
+  displayNumber?: string | null;
   currencyCode: string;
   policyVersion: string | null;
   isEstimate: true;
@@ -357,6 +369,8 @@ export type AfterSalesEligibility = {
   kind: AfterSalesKind;
   orderId: string;
   orderNumber: string | null;
+  /** The number to show: the Shopify number for orders from the old store, else orderNumber (UAE-G191). */
+  displayNumber?: string | null;
   withinPolicyWindow: boolean;
   eligibleUntil: string | null;
   supportedResolutions: string[];
@@ -392,6 +406,8 @@ export type ExchangeOptionsLine = {
 export type ExchangeOptions = {
   orderId: string;
   orderNumber: string | null;
+  /** The number to show: the Shopify number for orders from the old store, else orderNumber (UAE-G191). */
+  displayNumber?: string | null;
   currencyCode: string;
   lines: ExchangeOptionsLine[];
 };
@@ -405,6 +421,8 @@ export type ExchangeEstimateDto = {
 export type ExchangeEstimate = {
   orderId: string;
   orderNumber: string | null;
+  /** The number to show: the Shopify number for orders from the old store, else orderNumber (UAE-G191). */
+  displayNumber?: string | null;
   currencyCode: string;
   isEstimate: true;
   reasonCode: string;

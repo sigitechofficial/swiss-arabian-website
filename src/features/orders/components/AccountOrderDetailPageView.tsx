@@ -75,6 +75,7 @@ import { useCancellationCountdown, useCustomerOrderDetail, type OrderCancelError
 import { StaffDiscountSummary } from "@/features/employeeBenefits/components/StaffDiscountSummary";
 import { readEmployeeCheckout } from "@/features/employeeBenefits/types/employeeCheckout";
 import { useMarketTimeZone } from "@/lib/storefront/MarketTimeZoneProvider";
+import { orderDisplayNumber } from "@/features/orders/utils/orderDisplayNumber";
 
 type Feedback = { tone: keyof typeof orderNoticeTone; text: string };
 
@@ -371,7 +372,7 @@ export function AccountOrderDetailPageView({ orderId }: { orderId: string }) {
   const { order, cancellationWindow } = data;
   const { label, tone } = orderStatusDisplay(order.status, t);
   const currency = order.currency;
-  const reference = order.orderNumber ?? orderId.slice(0, 8).toUpperCase();
+  const reference = orderDisplayNumber(order) ?? orderId.slice(0, 8).toUpperCase();
   const shippingAddress = order.addresses.find((a) => a.addressType === "SHIPPING");
   const billingAddress = order.addresses.find((a) => a.addressType === "BILLING");
   const trackingSummary = trackingFromHook ?? trackingSummaryFromDetail(data);
