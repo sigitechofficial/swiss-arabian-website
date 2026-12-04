@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { englishTranslator } from "@/lib/i18n/messages";
-import type { DiscoveryOffer } from "../types/discovery";
+import { readPromotionDiscovery, type DiscoveryOffer } from "../types/discovery";
 import { mapDiscoveryOffers, offerStamp } from "./offerVoucher";
 
 function offer(overrides: Partial<DiscoveryOffer>): DiscoveryOffer {
@@ -75,6 +75,20 @@ describe("offer stamp (UAE-G208)", () => {
     ).toBeNull();
     // An older server sends no percentOff.
     expect(stampOf([offer({ campaignCode: "OLD", badge: "40% off" })])).toBeNull();
+  });
+
+  it("keeps the server's percentOff when reading the discovery answer", () => {
+    const read = readPromotionDiscovery({
+      offers: [
+        { ...offer({ campaignCode: "A" }), percentOff: "40" },
+        { ...offer({ campaignCode: "B" }), percentOff: null },
+      ],
+    });
+    expect(read.offers.map((row) => row.percentOff)).toEqual(["40", null]);
+    expect(offerStamp(mapDiscoveryOffers(read.offers, englishTranslator))).toEqual({
+      percent: "40",
+      upTo: false,
+    });
   });
 
   it("words the count stamp in the singular for one offer", () => {

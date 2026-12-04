@@ -107,6 +107,7 @@ function offer(value: unknown): DiscoveryOffer | null {
     benefitSummary: text(row.benefitSummary),
     qualificationSummary: text(row.qualificationSummary),
     activationType: text(row.activationType),
+    percentOff: text(row.percentOff) || null,
     presentationState: text(row.presentationState),
     shopOfferAvailable: row.shopOfferAvailable === true,
     shopOfferPath: text(row.shopOfferPath) || null,
