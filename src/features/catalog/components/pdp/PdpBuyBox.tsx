@@ -32,6 +32,8 @@ import { PdpInstalments } from "./PdpInstalments";
 import { PdpOtherBottles } from "./PdpOtherBottles";
 import { PdpShare } from "./PdpShare";
 import { SaInStoreAvailability } from "@/features/stores/components/SaInStoreAvailability";
+import { cutoffParts, useMinutesToCutoff } from "../../hooks/useOrderCutoff";
+import type { StorefrontOrderCutoff } from "../../types/pdpShipping";
 
 type PdpBuyBoxProps = {
   product: CatalogProduct;
@@ -42,6 +44,8 @@ type PdpBuyBoxProps = {
   metafields: StorefrontPdpMetafields | null | undefined;
   daysLine: string | null;
   thresholdLine: string | null;
+  /** The market delivery's same-day dispatch cut-off (UAE-G105); null = none. */
+  orderCutoff?: StorefrontOrderCutoff | null;
   zoneCode: string;
   cartLine: CartLine | undefined;
   scentFallback: CatalogProduct[];
@@ -57,6 +61,7 @@ export function PdpBuyBox({
   metafields,
   daysLine,
   thresholdLine,
+  orderCutoff,
   zoneCode,
   cartLine,
   scentFallback,
@@ -66,6 +71,11 @@ export function PdpBuyBox({
   const [offersOpen, setOffersOpen] = useState(false);
   const [quantity, setQuantity] = useState(1);
   const offerOpenerRef = useRef<HTMLElement | null>(null);
+  // Same-day dispatch cut-off of the market's delivery, counted live (UAE-G105).
+  const cutoffMinutes = useMinutesToCutoff(
+    product.isSellable !== false ? orderCutoff : null,
+  );
+  const cutoffLine = cutoffMinutes == null ? null : orderCutoffLine(cutoffMinutes, t);
   const earnPreview = useProductEarnPreview({
     unitPrice: product.price,
     quantity: cartLine?.quantity ?? quantity,
@@ -132,8 +142,17 @@ export function PdpBuyBox({
 
       <EarnPreviewNote preview={earnPreview.preview} />
 
-      {daysLine || thresholdLine ? (
+      {daysLine || thresholdLine || cutoffLine ? (
         <ul className={pdpPromises} role="list">
+          {cutoffLine ? (
+            <li className={pdpPromise} data-order-cutoff>
+              <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
+                <circle cx="10" cy="10" r="7" />
+                <path d="M10 6v4l2.5 2" />
+              </svg>
+              <span>{cutoffLine}</span>
+            </li>
+          ) : null}
           {daysLine ? (
             <li className={pdpPromise}>
               <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
@@ -170,4 +189,15 @@ export function PdpBuyBox({
       />
     </div>
   );
+}
+
+/** "Order within 2 h 15 min for dispatch today." (UAE-G105). */
+function orderCutoffLine(minutesLeft: number, t: ReturnType<typeof useShopCopy>): string {
+  const { hours, minutes } = cutoffParts(minutesLeft);
+  const time = !hours
+    ? t("pdp.shipping.cutoffMinutes", { minutes: String(minutes) })
+    : !minutes
+      ? t("pdp.shipping.cutoffHours", { hours: String(hours) })
+      : t("pdp.shipping.cutoffHoursMinutes", { hours: String(hours), minutes: String(minutes) });
+  return t("pdp.shipping.cutoff", { time });
 }

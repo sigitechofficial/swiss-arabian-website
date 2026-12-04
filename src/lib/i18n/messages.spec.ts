@@ -70,6 +70,12 @@ const ENGLISH_ON_PURPOSE: Record<string, string[]> = {
     // English until the translation pack brings the Arabic.
     "pdp.fewLeft",
     "assistant.fewLeft",
+    // Same-day dispatch cut-off countdown (UAE-G105, 2026-12-04): new English wording, read in
+    // English until the translation pack brings the Arabic.
+    "pdp.shipping.cutoff",
+    "pdp.shipping.cutoffHoursMinutes",
+    "pdp.shipping.cutoffHours",
+    "pdp.shipping.cutoffMinutes",
   ],
 };
 

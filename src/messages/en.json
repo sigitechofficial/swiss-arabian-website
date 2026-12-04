@@ -2847,6 +2847,10 @@
     "other": "Only {count} left"
   },
   "pdp.shipping.days": "Order today — delivered in {days} working days.",
+  "pdp.shipping.cutoff": "Order within {time} for dispatch today.",
+  "pdp.shipping.cutoffHoursMinutes": "{hours} h {minutes} min",
+  "pdp.shipping.cutoffHours": "{hours} h",
+  "pdp.shipping.cutoffMinutes": "{minutes} min",
   "pdp.shipping.freeOver": "Free shipping over {amount} · free returns within 30 days.",
   "promotions.qualify.paymentPending": "Select an eligible payment method at checkout to use this offer.",
   "promotions.qualify.shippingPending": "Select an eligible delivery method at checkout to use this offer.",
