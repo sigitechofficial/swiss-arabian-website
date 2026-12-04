@@ -25,9 +25,14 @@ export async function fetchApplicablePromotions(
   return readApplicablePromotions(data);
 }
 
-export async function fetchProductCompanions(productId: string): Promise<ProductCompanions> {
+export async function fetchProductCompanions(
+  productId: string,
+  /** The collection the shopper is browsing: preferred when the product is in it (UAE-G183). */
+  collection?: string | null,
+): Promise<ProductCompanions> {
   const params = new URLSearchParams(storefrontContextQuery());
   params.set("productId", productId);
+  if (collection) params.set("collection", collection);
   const data = await apiGet<unknown>(`/storefront/promotions/companions?${params.toString()}`);
   return readProductCompanions(data);
 }

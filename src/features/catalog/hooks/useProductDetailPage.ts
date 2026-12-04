@@ -6,7 +6,7 @@ import { useQuery } from "@tanstack/react-query";
 import { trackProductViewed } from "@/lib/analytics/siteEvents";
 import { ensureInsiderProductPage } from "@/lib/insider";
 import { useMarket } from "@/providers/MarketProvider";
-import { MERCH_RAIL_SLUGS, pickMoreFromCollection, useMerchRail } from "@/features/merchandising";
+import { MERCH_RAIL_SLUGS, useMerchRail } from "@/features/merchandising";
 import { useBrowsedCollection } from "@/features/merchandising/utils/browsedCollection";
 import { rememberViewedProduct } from "@/features/promotions/utils/emptyBagMemory";
 import { useCartStore, type CartLine } from "@/stores/useCartStore";
@@ -132,10 +132,10 @@ export function useProductDetailPage({ product: serverDetail, serverZoneCode = n
   const youMayAlsoLikeRail = useMerchRail(MERCH_RAIL_SLUGS.pdpAlsoLike, product?.id ? [product.id] : []);
 
   // The collection the shopper came from (when the product is in it), else the
-  // product's own best collection.
+  // product's own collection as the API picks it: the companions make the same pick
+  // (UAE-G183), so the breadcrumb and every "More from …" name one collection.
   const browsedCollection = useBrowsedCollection(apiProduct?.collections);
-  const moreFromCollection =
-    browsedCollection ?? pickMoreFromCollection(apiProduct?.collections);
+  const moreFromCollection = browsedCollection ?? apiProduct?.rangeCollection ?? null;
   const { data: moreFromFeed } = useQuery({
     queryKey: catalogKeys.collectionProducts(moreFromCollection?.slug ?? "", zoneCode, 1, 12, true),
     queryFn: () =>

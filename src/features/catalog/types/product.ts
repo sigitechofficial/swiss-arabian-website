@@ -57,6 +57,11 @@ export type ProductDetail = ProductSummary & {
   variantId: string;
   brandName?: string;
   collections?: ProductCollectionRef[];
+  /**
+   * The product's own collection in this market (the API's single pick): the breadcrumb and
+   * "More from …" use it unless the shopper is browsing another collection it is in (UAE-G183).
+   */
+  rangeCollection?: ProductCollectionRef | null;
   pdpMetafields?: StorefrontPdpMetafields;
   prVideo?: { url: string; name: string | null };
   shippingPromise?: StorefrontShippingPromise | null;
