@@ -21,6 +21,8 @@ import { PdpComposition } from "./pdp/PdpComposition";
 import { PdpGallery } from "./pdp/PdpGallery";
 import { PdpPrVideo } from "./pdp/PdpPrVideo";
 import { PdpRelatedRail } from "./pdp/PdpRelatedRail";
+import { PdpSetContents } from "./pdp/PdpSetContents";
+import { setForVariant } from "../utils/pdpBundles";
 
 const EMPTY_CONTENT: ProductDetailContent = {
   story: "",
@@ -140,6 +142,8 @@ export function ProductDetailPageView({
     (product.concentration ? CONCENTRATION_LABELS[product.concentration] : "");
   const notesHeading = notesSectionTitle(metafields, copy("pdp.composition.tab.notes"));
   const notesRows = livePyramid;
+  // A pre-packed set: what the variant on the page contains here (UAE-G81).
+  const set = setForVariant(apiProduct?.sets, product.variantId);
 
   return (
     <div>
@@ -184,6 +188,8 @@ export function ProductDetailPageView({
           </div>
         </div>
       </section>
+
+      {set ? <PdpSetContents set={set} /> : null}
 
       <PdpComposition
         product={product}

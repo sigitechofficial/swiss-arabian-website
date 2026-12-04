@@ -2,6 +2,7 @@ import type { ProductSeoPackage } from "@/lib/seo/productSeo";
 import type { StorefrontPdpMetafields } from "./pdpMetafields";
 import type { StorefrontPdpReviews } from "./pdpReviews";
 import type { StorefrontShippingPromise } from "./pdpShipping";
+import type { ProductSet } from "./pdpBundles";
 
 export type ProductSummary = {
   id: string;
@@ -63,4 +64,6 @@ export type ProductDetail = ProductSummary & {
   prVideo?: { url: string; name: string | null };
   shippingPromise?: StorefrontShippingPromise | null;
   reviews?: StorefrontPdpReviews | null;
+  /** A pre-packed set: what each set variant contains in the market and what it is worth. */
+  sets?: ProductSet[];
 };

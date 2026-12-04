@@ -2648,6 +2648,18 @@
   "pdp.composition.tab.wear": "How to wear",
   "pdp.composition.tab.ship": "Shipping",
   "pdp.composition.tab.auth": "Authenticity",
+  "pdp.set.eyebrow": "In the set",
+  "pdp.set.title": "What is {em}",
+  "pdp.set.titleEm": "inside.",
+  "pdp.set.quantity": "Quantity {quantity}",
+  "pdp.set.quantityAndPrice": "Quantity {quantity} · {price} each",
+  "pdp.set.notShown": {
+    "one": "{count} more piece in this set is not sold here.",
+    "other": "{count} more pieces in this set are not sold here."
+  },
+  "pdp.set.worth": "Worth {total} bought separately",
+  "pdp.set.saving": "You save {saving}",
+  "pdp.set.savingPercent": "You save {saving} ({percent}%)",
   "pdp.composition.eyebrow": "The composition",
   "pdp.composition.title": "How it is {em}",
   "pdp.composition.titleEm": "built.",
