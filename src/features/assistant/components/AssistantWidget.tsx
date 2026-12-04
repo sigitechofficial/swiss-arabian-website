@@ -959,7 +959,8 @@ export function AssistantWidget({
   };
 
   const submit = useCallback(
-    async (raw: string) => {
+    /** `tapped`: the text is one of the chat's own buttons, not typed (answered faster, G84). */
+    async (raw: string, tapped = false) => {
       const text = raw.trim();
       if (!text || busy) return;
       setDraft("");
@@ -1013,6 +1014,7 @@ export function AssistantWidget({
             locale,
             recentProductIds: recentProductIds().length ? recentProductIds() : undefined,
             ...(pageProductSlug ? { pageProductSlug } : {}),
+            ...(tapped ? { tapped: true } : {}),
             onDraft: (early) => {
               if (mine === requestNo.current) place(early, true);
             },
@@ -1372,7 +1374,7 @@ export function AssistantWidget({
                         )
                       : null}
                     {bubble.welcome && browse && browse.length >= 2 && !pageProductSlug ? (
-                      <BrowseTiles tiles={browse} disabled={busy} onAsk={(label) => void submit(copy("assistant.browseAsk", { label }))} />
+                      <BrowseTiles tiles={browse} disabled={busy} onAsk={(label) => void submit(copy("assistant.browseAsk", { label }), true)} />
                     ) : null}
                     {bubble.quickReplies && bubble.quickReplies.length > 0 ? (
                       bubble.welcome ? (
@@ -1382,7 +1384,7 @@ export function AssistantWidget({
                               key={label}
                               type="button"
                               disabled={busy}
-                              onClick={() => void submit(label)}
+                              onClick={() => void submit(label, true)}
                               className="group flex w-full cursor-pointer items-center gap-3 border-b border-black/[0.06] px-3.5 py-3 text-start text-[13px] font-medium text-sa-primary transition last:border-b-0 hover:bg-cream focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-black/40 disabled:opacity-50"
                             >
                               <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-cream text-terra transition group-hover:bg-white">
@@ -1402,7 +1404,7 @@ export function AssistantWidget({
                               key={label}
                               type="button"
                               disabled={busy}
-                              onClick={() => void submit(label)}
+                              onClick={() => void submit(label, true)}
                               className="max-w-full cursor-pointer truncate rounded-full border border-black/[0.12] bg-white px-2.5 py-1 text-[11px] font-medium text-sa-primary transition hover:border-sa-primary hover:bg-sa-primary hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-black/40 disabled:opacity-50"
                             >
                               {label}
