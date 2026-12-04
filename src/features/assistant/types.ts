@@ -77,6 +77,8 @@ export type AssistantAfterSalesOrder = {
   itemCount: number;
   /** The order's state in the chat's language ("Delivered"). */
   statusLabel: string;
+  /** The courier's tracking page for the latest shipment, as the account's order list links it. */
+  trackingUrl?: string | null;
   returns: AssistantAfterSalesOption;
   exchanges: AssistantAfterSalesOption;
   /** What the customer may start from this card in the chat (what the order allows and the market has on). */

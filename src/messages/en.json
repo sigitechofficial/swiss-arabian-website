@@ -2985,6 +2985,7 @@
   "assistant.offers.signInFirst": "For signed-in customers.",
   "assistant.offers.signIn": "Sign in",
   "assistant.offers.shop": "Shop the offer",
+  "assistant.afterSales.trackShipment": "Track with the courier",
   "assistant.afterSales.orderLabel": "Order",
   "assistant.afterSales.returnOpenUntil": "Return: you can ask until {date}.",
   "assistant.afterSales.returnOpen": "Return: you can ask now.",
