@@ -2,9 +2,7 @@
 
 import { useEffect, useMemo, useState, type CSSProperties, type ReactNode } from "react";
 import { useMediaQuery } from "@/hooks/useMediaQuery";
-import { intlLocale } from "@/lib/i18n/locales";
 import type { MessageKey } from "@/lib/i18n/messages";
-import { useShopLocale } from "@/lib/i18n/ShopLocaleProvider";
 import { linkSlots, TextWithLinks } from "@/lib/i18n/TextWithLinks";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
 
@@ -53,15 +51,6 @@ const TABS = [
   { id: "ship", label: "pdp.composition.tab.ship" },
   { id: "auth", label: "pdp.composition.tab.auth" },
 ] as const satisfies readonly { id: string; label: MessageKey }[];
-
-/** The house's country of origin, named in the page's language. */
-function originName(locale: string): string {
-  try {
-    return new Intl.DisplayNames([intlLocale(locale)], { type: "region" }).of("AE") ?? "AE";
-  } catch {
-    return "AE";
-  }
-}
 
 type TabId = (typeof TABS)[number]["id"];
 
@@ -132,8 +121,15 @@ export function PdpComposition({
   resetKey,
 }: PdpCompositionProps) {
   const t = useShopCopy();
-  const locale = useShopLocale();
   const code = productCode(product);
+
+  // Details lists only the product's own facts (no house-wide "Origin", UAE-G363): empty without them.
+  const hasDetails = Boolean(
+    metafields?.fragrance_family_text?.trim() ||
+      metafields?.perfumer?.trim() ||
+      formatLabel.trim() ||
+      collectionName?.trim(),
+  );
 
   // A tab with nothing to say is not shown: no empty "How to wear" or
   // "Authenticity" panel, no story tab without a story (UAE-G216).
@@ -144,9 +140,10 @@ export function PdpComposition({
       if (tab.id === "wear") return Boolean(content.wear?.trim());
       if (tab.id === "ship") return Boolean(shippingCopy);
       if (tab.id === "auth") return Boolean(content.authenticity?.trim());
+      if (tab.id === "details") return hasDetails;
       return true;
     });
-  }, [content.story, content.wear, content.authenticity, showNotes, shippingCopy]);
+  }, [content.story, content.wear, content.authenticity, showNotes, shippingCopy, hasDetails]);
 
   // Tabs on desktop (one panel stays open) and an accordion below 767px,
   // where every item starts closed. Until the shopper picks a tab (or the
@@ -277,10 +274,6 @@ export function PdpComposition({
                       <dd>{collectionName.trim()}</dd>
                     </div>
                   ) : null}
-                  <div className={specsRow}>
-                    <dt>{t("pdp.composition.origin")}</dt>
-                    <dd>{originName(locale)}</dd>
-                  </div>
                 </dl>
               ) : null}
               {tab.id === "wear" ? <p>{content.wear}</p> : null}

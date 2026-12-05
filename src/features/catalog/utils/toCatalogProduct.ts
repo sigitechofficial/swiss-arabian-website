@@ -4,8 +4,9 @@ import type { CatalogProduct } from "../constants/catalogProducts";
 /**
  * API product → catalog card model. Every fact comes from the API: a product
  * the API sends no concentration, house collection or featured note for has
- * none (never guessed from its name), and rating / sales stay 0 (never
- * invented), so shoppers only see what the store actually holds (UAE-G219).
+ * none (never guessed from its name), so shoppers only see what the store
+ * actually holds (UAE-G219). Listing cards carry no rating or sales figure:
+ * the browser cannot sort by them (UAE-G363).
  */
 export function toCatalogProduct(product: ProductSummary): CatalogProduct {
   const concentration =
@@ -17,8 +18,6 @@ export function toCatalogProduct(product: ProductSummary): CatalogProduct {
     concentration,
     collection: product.houseCollection ?? "",
     note: product.featuredNote ?? "",
-    rating: 0,
-    sales: 0,
   };
 }
 

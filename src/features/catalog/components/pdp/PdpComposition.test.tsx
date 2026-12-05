@@ -74,7 +74,7 @@ function detailsRows() {
 describe("PdpComposition Details", () => {
   beforeEach(() => vi.unstubAllGlobals());
 
-  it("lists family, perfumer, format, collection and origin (desktop tabs)", () => {
+  it("lists family, perfumer, format and collection, and no house-wide origin (desktop tabs, UAE-G363)", () => {
     stubMatchMedia(false);
     renderComposition();
     fireEvent.click(screen.getByRole("tab", { name: "Details" }));
@@ -85,7 +85,6 @@ describe("PdpComposition Details", () => {
       ["Perfumer", "Alberto Morillas"],
       ["Format", "50 ML"],
       ["Collection", "Women's Collection"],
-      ["Origin", "United Arab Emirates"],
     ]);
   });
 
@@ -97,21 +96,21 @@ describe("PdpComposition Details", () => {
     const panel = document.querySelector("dl")!.closest("[role=tabpanel]") as HTMLElement;
     expect(panel.hidden).toBe(false);
     expect(within(panel).getByText("Amber, Fresh, Woody")).toBeInTheDocument();
-    expect(detailsRows()).toHaveLength(5);
+    expect(detailsRows()).toHaveLength(4);
   });
 
   it("leaves the perfumer row out when the product has none", () => {
     stubMatchMedia(false);
     renderComposition(pickPdpMetafields({ fragrance_family_text: "Amber", size: "50 ML" }));
     fireEvent.click(screen.getByRole("tab", { name: "Details" }));
-    expect(detailsRows().map(([term]) => term)).toEqual(["Family", "Format", "Collection", "Origin"]);
+    expect(detailsRows().map(([term]) => term)).toEqual(["Family", "Format", "Collection"]);
   });
 
-  it("shows no invented values: no format, no collection rows when unknown (UAE-G216)", () => {
+  it("shows no invented values: without facts of its own there is no Details tab (UAE-G216, G363)", () => {
     stubMatchMedia(false);
     renderComposition(pickPdpMetafields({ top_note: "Oud" }), { collectionName: null });
-    fireEvent.click(screen.getByRole("tab", { name: "Details" }));
-    expect(detailsRows().map(([term]) => term)).toEqual(["Origin"]);
+    expect(screen.queryByRole("tab", { name: "Details" })).toBeNull();
+    expect(screen.queryByText("United Arab Emirates")).toBeNull();
   });
 });
 

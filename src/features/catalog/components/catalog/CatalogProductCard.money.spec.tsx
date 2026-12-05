@@ -25,8 +25,6 @@ function product(price: number, currency: string): CatalogProduct {
     concentration: null,
     collection: "",
     note: "",
-    rating: 0,
-    sales: 0,
   } as CatalogProduct;
 }
 
