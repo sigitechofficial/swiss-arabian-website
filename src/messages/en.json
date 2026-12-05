@@ -114,6 +114,8 @@
   "promo.buildSet": "Build a set",
   "promo.choosePieces": "Choose your pieces",
   "promo.toGo": "{amount} to go",
+  "promo.toGoProductNotCounted": "{amount} to go. This product does not count toward this offer.",
+  "promo.spendGoalMet": "Spend reached. Check the offer's other conditions.",
   "promo.endsOn": "Ends {date}",
   "promo.unlocked": "Offer unlocked",
   "promo.plusTwoMore": "Plus {first}, {second} and {more} more.",

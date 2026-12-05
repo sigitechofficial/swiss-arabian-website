@@ -14,6 +14,7 @@ import {
 import { storefrontContextQuery } from "@/lib/storefront/context";
 import { readEmptyBag, type EmptyBag } from "../types/emptyBag";
 import { readOutOfStock, type OutOfStockState } from "../types/outOfStock";
+import { readOfferSpendProgress, type OfferSpendProgress } from "../types/spendProgress";
 
 export async function fetchApplicablePromotions(
   cartId: string,
@@ -23,6 +24,22 @@ export async function fetchApplicablePromotions(
     `/storefront/promotions/applicable?${params.toString()}`,
   );
   return readApplicablePromotions(data);
+}
+
+/**
+ * Spend-goal progress for the product page (UAE-G448): the shopper's own bag (when there is one)
+ * plus `quantity` of `sku`, measured by the server against each offer's spend goal.
+ */
+export async function fetchOfferSpendProgress(input: {
+  sku: string;
+  quantity: number;
+  cartId: string | null;
+}): Promise<OfferSpendProgress[]> {
+  const params = storefrontCartQuery({ cartId: input.cartId });
+  params.set("sku", input.sku);
+  params.set("quantity", String(input.quantity));
+  const data = await apiGet<unknown>(`/storefront/promotions/spend-progress?${params.toString()}`);
+  return readOfferSpendProgress(data);
 }
 
 export async function fetchProductCompanions(

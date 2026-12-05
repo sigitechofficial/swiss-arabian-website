@@ -207,7 +207,7 @@ export function PdpBuyBox({
       </p>
 
       {/* The product's campaigns (bundles, free delivery, codes), as on Swiss Arabian. */}
-      <PdpOffers product={product} quantity={purchase.displayQty} money={money} />
+      <PdpOffers product={product} quantity={purchase.displayQty} />
       {hasProductPrice(product) && product.price > 0 && !purchase.needsAlert ? (
         <PdpInstalments price={product.price} currency={product.currency} money={money} />
       ) : null}
