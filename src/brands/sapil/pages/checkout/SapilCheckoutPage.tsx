@@ -15,7 +15,7 @@ import { isAnswerMissing } from "@/features/checkout/utils/checkoutQuestions";
 import { deliveryOptionTitles, paymentStepKinds } from "@/features/checkout/utils/methodLabels";
 import type { PayRow } from "@/features/checkout/utils/paymentOptions";
 import { useSiteIntegrations } from "@/lib/site/SiteIntegrationsProvider";
-import { appliedCoupon, useFreeShippingBar } from "@/features/promotions";
+import { appliedCoupon } from "@/features/promotions";
 import { useCouponForm } from "@/features/promotions/hooks/useCouponForm";
 import { useGiftAwards } from "@/features/promotions/hooks/useGiftAwards";
 import { getBrand } from "@/lib/brand";
@@ -138,7 +138,6 @@ export function SapilCheckoutPage() {
   const f = useCheckoutForm();
   const bag = useBag();
   const coupon = useCouponForm();
-  const ship = useFreeShippingBar();
   const marketDelivery = useMarketDelivery();
   const cartLoyalty = useCartStore((s) => s.loyaltyRedemption);
   const { checkout, session, currency } = f;
@@ -351,9 +350,15 @@ export function SapilCheckoutPage() {
   }
   const grandParts = moneyParts(payable, currency);
   const trust = [t("checkout.trustSecure")];
-  const freeOver = marketDelivery.freeDeliveryThreshold ?? ship.threshold;
+  // The standard method's own line, named (UAE-G449): never the lowest threshold of all methods.
+  const freeOver = marketDelivery.standardFreeOver;
   if (freeOver) {
-    trust.push(t("checkout.trustFreeOver", { amount: money(freeOver, marketDelivery.currency ?? ship.currency) }));
+    trust.push(
+      t("checkout.trustFreeOverMethod", {
+        amount: money(freeOver.threshold, marketDelivery.currency),
+        method: freeOver.methodName,
+      }),
+    );
   }
 
   /* ——— shipping + payment data ——— */

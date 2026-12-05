@@ -216,12 +216,77 @@ export type PromotionRecommendations = {
   products: PromotionRecommendationProduct[];
 };
 
+/**
+ * Free delivery for the bag, decided by the server in one place (UAE-G449): a free-delivery offer
+ * the quote applied, or the market's standard delivery method's own "free over" amount checked on
+ * what the bag pays after discounts, the way checkout checks it. Every surface of both brands
+ * renders this block; none works out a threshold itself.
+ */
+export type BagFreeDelivery = {
+  state: "UNLOCKED" | "IN_PROGRESS" | "NONE";
+  /** What earns it: a free-delivery offer, or the delivery method's own threshold. */
+  source: "PROMOTION" | "METHOD_THRESHOLD" | null;
+  campaignCode: string | null;
+  /** The delivery method the threshold belongs to, named in the shopper's language. */
+  method: { code: string; name: string } | null;
+  currencyCode: string | null;
+  threshold: number | null;
+  spent: number | null;
+  remaining: number | null;
+};
+
 export type ApplicablePromotions = {
   promotions: PromotionSnapshotV1;
   offers: PromotionOffer[];
   progress?: PromotionProgressRail | null;
   recommendations?: PromotionRecommendations | null;
+  freeDelivery: BagFreeDelivery;
 };
+
+export const NO_FREE_DELIVERY: BagFreeDelivery = {
+  state: "NONE",
+  source: null,
+  campaignCode: null,
+  method: null,
+  currencyCode: null,
+  threshold: null,
+  spent: null,
+  remaining: null,
+};
+
+function amountOrNull(value: unknown): number | null {
+  const text = typeof value === "string" ? value.trim() : typeof value === "number" ? String(value) : "";
+  if (!text) return null;
+  const amount = Number(text);
+  return Number.isFinite(amount) ? amount : null;
+}
+
+/** The server's free-delivery block; a missing or unreadable one is "no free delivery to show". */
+export function readBagFreeDelivery(value: unknown): BagFreeDelivery {
+  const row = asRecord(value);
+  if (!row) return NO_FREE_DELIVERY;
+  const state = row.state === "UNLOCKED" || row.state === "IN_PROGRESS" ? row.state : null;
+  if (!state) return NO_FREE_DELIVERY;
+  const source = row.source === "PROMOTION" || row.source === "METHOD_THRESHOLD" ? row.source : null;
+  const method = asRecord(row.method);
+  const methodCode = asString(method?.code)?.trim();
+  const methodName = asString(method?.name)?.trim();
+  const threshold = amountOrNull(row.threshold);
+  const remaining = amountOrNull(row.remaining);
+  if (state === "IN_PROGRESS" && (threshold == null || threshold <= 0 || remaining == null)) {
+    return NO_FREE_DELIVERY;
+  }
+  return {
+    state,
+    source,
+    campaignCode: asString(row.campaignCode)?.trim() || null,
+    method: methodCode && methodName ? { code: methodCode, name: methodName } : null,
+    currencyCode: asString(row.currencyCode)?.trim().toUpperCase() || null,
+    threshold,
+    spent: amountOrNull(row.spent),
+    remaining,
+  };
+}
 
 export function isKnownPromotionKind(kind: string | null | undefined): kind is KnownPromotionKind {
   return KNOWN_PROMOTION_KINDS.includes(kind as KnownPromotionKind);
@@ -572,6 +637,7 @@ export function readApplicablePromotions(raw: unknown): ApplicablePromotions {
     offers,
     progress: readProgressRail(data.progress),
     recommendations: readRecommendations(data.recommendations),
+    freeDelivery: readBagFreeDelivery(data.freeDelivery),
   };
 }
 

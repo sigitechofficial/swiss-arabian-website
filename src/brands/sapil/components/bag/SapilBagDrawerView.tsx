@@ -35,10 +35,14 @@ export type SapilBagGiftData =
       onChange?: () => void;
     };
 
+/**
+ * The free-delivery card. `method` names the delivery method when free delivery is that method's
+ * own threshold (another method may still charge, UAE-G449); null for a free-delivery offer.
+ */
 export type SapilFreeDelivery =
-  | { state: "start"; threshold: ReactNode }
-  | { state: "progress"; remaining: ReactNode; threshold: ReactNode; percent: number }
-  | { state: "unlocked" };
+  | { state: "start"; threshold: ReactNode; method: string | null }
+  | { state: "progress"; remaining: ReactNode; threshold: ReactNode; percent: number; method: string | null }
+  | { state: "unlocked"; method: string | null };
 
 export type SapilBagDrawerViewProps = {
   open: boolean;
@@ -115,15 +119,19 @@ export function SapilBagDrawerView({
       <FreeDeliveryCard
         percent={100}
         unlocked
-        title={t("bag.shipUnlocked")}
-        detail={t("bag.shipUnlockedDetail")}
+        title={freeDelivery.method ? t("bag.shipUnlockedMethod", { method: freeDelivery.method }) : t("bag.shipUnlocked")}
+        detail={freeDelivery.method ? t("bag.shipUnlockedMethodDetail") : t("bag.shipUnlockedDetail")}
         badge={t("bag.shipFree")}
         progressLabel={t("bag.shipProgress")}
       />
     ) : freeDelivery.state === "start" ? (
       <FreeDeliveryCard
         percent={0}
-        title={t("bag.shipFreeOver", { amount: String(freeDelivery.threshold) })}
+        title={
+          freeDelivery.method
+            ? t("bag.shipFreeOverMethod", { amount: String(freeDelivery.threshold), method: freeDelivery.method })
+            : t("bag.shipFreeOver", { amount: String(freeDelivery.threshold) })
+        }
         detail={t("bag.shipStart")}
         badge="0%"
         progressLabel={t("bag.shipProgress")}
@@ -131,7 +139,11 @@ export function SapilBagDrawerView({
     ) : (
       <FreeDeliveryCard
         percent={freeDelivery.percent}
-        title={t("bag.shipAdd", { amount: String(freeDelivery.remaining) })}
+        title={
+          freeDelivery.method
+            ? t("bag.shipAddMethod", { amount: String(freeDelivery.remaining), method: freeDelivery.method })
+            : t("bag.shipAdd", { amount: String(freeDelivery.remaining) })
+        }
         detail={t("bag.shipOnOrdersOver", { amount: String(freeDelivery.threshold) })}
         progressLabel={t("bag.shipProgress")}
       />

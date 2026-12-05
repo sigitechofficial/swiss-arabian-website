@@ -67,6 +67,8 @@ export type StorefrontMarketDeliveryMethod = {
   methodCode: string;
   methodType: string | null;
   displayName: string | null;
+  /** The method's name per language (`{ en, ar, … }`), from the admin. */
+  displayNames?: Record<string, string> | null;
   fee: string | null;
   freeDeliveryThreshold: string | null;
   estimatedMinDays: number | null;

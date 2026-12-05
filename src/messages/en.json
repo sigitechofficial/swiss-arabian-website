@@ -2882,6 +2882,8 @@
   "promotions.qualify.rewardsStatus": "This offer isn’t available with your current Rewards status.",
   "promotions.qualify.spendFreeShipping": "Spend {amount} to unlock free shipping",
   "promotions.qualify.freeShippingUnlocked": "You've unlocked free shipping",
+  "promotions.qualify.spendFreeMethod": "Spend {amount} more for free {method}",
+  "promotions.qualify.freeMethodUnlocked": "You've unlocked free {method}",
   "promotions.conflict.fallback": "Another offer didn’t combine with the one already on your bag.",
   "reviewForm.already": "You already reviewed this product.",
   "reviewForm.noPurchase": "You can review products from your delivered orders.",

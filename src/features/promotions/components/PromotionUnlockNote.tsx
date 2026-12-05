@@ -23,11 +23,11 @@ export function PromotionUnlockNote({
   surface?: string;
 }) {
   const {
-    isFree,
+    freeDelivery,
+    showBar,
     unlocked,
     progress,
     remaining,
-    threshold,
     currency,
     snapshot,
     offers,
@@ -44,7 +44,6 @@ export function PromotionUnlockNote({
 
   const conflicts = promotionConflictNotes(snapshot?.rejected, t);
   const bundleNotes = setBundleNotes(offers, snapshot);
-  const showBar = threshold != null || isFree;
 
   useEffect(() => {
     const previouslyFree = wasFreeRef.current;
@@ -66,11 +65,19 @@ export function PromotionUnlockNote({
   const variant = shipVariant(surface);
   const classes = shipBarClass(variant);
 
+  // The delivery method's own threshold names the method ("free Standard delivery"): another
+  // method may still charge (UAE-G449).
+  const method = freeDelivery.source === "METHOD_THRESHOLD" ? freeDelivery.method : null;
   const barCopy = unlocked
     ? null
-    : threshold != null
-      ? t("promotions.qualify.spendFreeShipping", { amount: formatMoney(remaining, currency) })
+    : freeDelivery.state === "IN_PROGRESS"
+      ? method
+        ? t("promotions.qualify.spendFreeMethod", { amount: formatMoney(remaining, currency), method: method.name })
+        : t("promotions.qualify.spendFreeShipping", { amount: formatMoney(remaining, currency) })
       : (qualificationNotes[0] ?? null);
+  const unlockedCopy = method
+    ? t("promotions.qualify.freeMethodUnlocked", { method: method.name })
+    : t("promotions.qualify.freeShippingUnlocked");
 
   return (
     <div
@@ -91,7 +98,7 @@ export function PromotionUnlockNote({
             {unlocked ? (
               <>
                 <span className={shipWhoopCheck} aria-hidden="true" />
-                {t("promotions.qualify.freeShippingUnlocked")}
+                {unlockedCopy}
               </>
             ) : (
               barCopy
