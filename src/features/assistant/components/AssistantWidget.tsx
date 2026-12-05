@@ -1,5 +1,6 @@
 "use client";
 
+import type { AccentClass } from "./accentClass";
 import { useCallback, useEffect, useId, useRef, useState, type FormEvent } from "react";
 import { getBrandConfig } from "@/lib/brand";
 import { useAuthStore } from "@/stores/useAuthStore";
@@ -623,7 +624,7 @@ export function AssistantWidget({
   const [confirmingClear, setConfirmingClear] = useState(false);
   // The brand's accent at the page root (each brand's root-tokens.css): the widget renders outside
   // any brand subtree, so a token scoped to a brand's subtree is empty here (UAE-G247).
-  const accent = "bg-brand-accent";
+  const accent: AccentClass = "bg-brand-accent";
   // "Swiss Arabian Concierge" / "Sapil Concierge": the house's own name, in the chat's language when it has one.
   const brandNames = getBrandConfig().name as Record<string, string | undefined>;
   const wordingLang = chatWordingLocale(chatLang, pageLocale).split("-")[0];

@@ -1,5 +1,6 @@
 "use client";
 
+import type { AccentClass } from "./accentClass";
 import { useApplicablePromotions } from "@/features/promotions/hooks/useApplicablePromotions";
 import { compactProgressView } from "@/features/promotions/utils/progressView";
 
@@ -9,7 +10,7 @@ import { compactProgressView } from "@/features/promotions/utils/progressView";
  * drawer's progress rail (`compactProgressView`), so the chat never works an offer out itself. It
  * follows the bag: a later change to the bag changes the line. Nothing when no offer is in reach.
  */
-export function ChatBagNext({ accent }: { accent: string }) {
+export function ChatBagNext({ accent }: { accent: AccentClass }) {
   const { data } = useApplicablePromotions();
   const view = compactProgressView(data?.progress);
   if (view.kind === "none") return null;
@@ -30,7 +31,7 @@ export function ChatBagNext({ accent }: { accent: string }) {
           aria-valuetext={sentence}
           className="block h-1 overflow-hidden rounded-full bg-white/80"
         >
-          <span className="block h-full rounded-full" style={{ width: `${Math.round(meter)}%`, background: accent }} />
+          <span className={`block h-full rounded-full ${accent}`} style={{ width: `${Math.round(meter)}%` }} />
         </span>
       ) : null}
     </div>

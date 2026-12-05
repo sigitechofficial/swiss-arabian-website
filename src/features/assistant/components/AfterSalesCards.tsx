@@ -1,5 +1,6 @@
 "use client";
 
+import type { AccentClass } from "./accentClass";
 import { useLastDayFormat, useRequestDate } from "@/features/afterSales/hooks/useRequestDate";
 import { resolveAfterSalesActions } from "@/features/afterSales/utils/afterSalesOptions";
 import { LocaleLink } from "@/lib/i18n/LocaleLink";
@@ -35,7 +36,7 @@ function OrderCard({
   onStart,
 }: {
   order: AssistantAfterSalesOrder;
-  accent: string;
+  accent: AccentClass;
   /** Starts a return or an exchange for this order in the chat. */
   onStart?: (kind: "RETURN" | "EXCHANGE", orderId: string) => void;
 }) {
@@ -177,7 +178,7 @@ export function AfterSalesCards({
   onStart,
 }: {
   view: AssistantAfterSalesView;
-  accent: string;
+  accent: AccentClass;
   onStart?: (kind: "RETURN" | "EXCHANGE", orderId: string) => void;
 }) {
   const copy = useAssistantCopy();
