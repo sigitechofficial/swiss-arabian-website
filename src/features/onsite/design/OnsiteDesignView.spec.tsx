@@ -94,6 +94,24 @@ describe("OnsiteDesignView", () => {
   });
 });
 
+describe("OnsiteDesignView popup over the website (UAE-G373)", () => {
+  it("is a modal <dialog> on the page, with focus inside, and Escape closes it", async () => {
+    const onClose = vi.fn();
+    render(<OnsiteDesignView design={resolveDesign(design, "en")} device="desktop" frame="viewport" onClose={onClose} />);
+    const dialog = document.querySelector("dialog") as HTMLDialogElement;
+    expect(dialog).not.toBeNull();
+    expect(dialog.open).toBe(true);
+    expect(dialog.contains(document.activeElement)).toBe(true);
+    await userEvent.setup().keyboard("{Escape}");
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
+  it("stays a plain box in the admin's canvas", () => {
+    render(<OnsiteDesignView design={resolveDesign(design, "en")} device="desktop" frame="canvas" onClose={vi.fn()} />);
+    expect(document.querySelector("dialog")).toBeNull();
+  });
+});
+
 describe("countdownParts", () => {
   it("splits the time left and stops at zero", () => {
     const now = Date.parse("2026-11-18T10:00:00Z");
