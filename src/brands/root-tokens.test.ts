@@ -3,7 +3,7 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 
 /**
- * UAE-G230. The chat widget used `bg-sapil-accent`, but Sapil's tokens exist only inside its
+ * UAE-G247. The chat widget used `bg-sapil-accent`, but Sapil's tokens exist only inside its
  * `[data-brand="sapil"]` page subtree and the widget is mounted outside it (in the locale layout), so
  * on Sapil its header and buttons had no background: white on white. The shared widgets now read one
  * token, `--brand-accent`, that each brand's build sets at the page root.

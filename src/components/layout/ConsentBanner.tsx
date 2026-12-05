@@ -50,7 +50,7 @@ export function ConsentBanner() {
   // Each brand's own privacy page and accent colour (one deployment per brand).
   const brand = getBrandConfig();
   // The banner sits outside any brand subtree: the brand's accent comes from the page root
-  // (each brand's root-tokens.css, UAE-G230), never a copy of a brand's colour here.
+  // (each brand's root-tokens.css, UAE-G247), never a copy of a brand's colour here.
   const accent = "bg-brand-accent";
   // Full class names so Tailwind keeps them: the switch track in the brand colour when on.
   const switchOn = "peer-checked:bg-brand-accent";

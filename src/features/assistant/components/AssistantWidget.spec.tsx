@@ -82,7 +82,7 @@ describe("AssistantWidget", () => {
       locale: "en",
       onDraft: expect.any(Function),
       onText: expect.any(Function),
-      // Stop aborts the request (UAE-G223); local, never sent.
+      // Stop aborts the request (UAE-G240); local, never sent.
       signal: expect.any(AbortSignal),
     });
     expect(await screen.findByText("These are our current bestsellers.")).toBeInTheDocument();

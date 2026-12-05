@@ -583,7 +583,7 @@ export function AssistantWidget({
   // Each question gets a number; "Stop" moves it on, so a late answer to a stopped question is dropped.
   const requestNo = useRef(0);
   // The question on its way: "Stop" (or closing the page) aborts it, so the server stops the answer and
-  // does not save it (UAE-G223).
+  // does not save it (UAE-G240).
   const inFlight = useRef<AbortController | null>(null);
   useEffect(() => () => inFlight.current?.abort(), []);
   // Replies that arrived while the window was closed: shown as a badge on the launcher.
@@ -622,7 +622,7 @@ export function AssistantWidget({
   const [unseenReply, setUnseenReply] = useState(false);
   const [confirmingClear, setConfirmingClear] = useState(false);
   // The brand's accent at the page root (each brand's root-tokens.css): the widget renders outside
-  // any brand subtree, so a token scoped to a brand's subtree is empty here (UAE-G230).
+  // any brand subtree, so a token scoped to a brand's subtree is empty here (UAE-G247).
   const accent = "bg-brand-accent";
   // "Swiss Arabian Concierge" / "Sapil Concierge": the house's own name, in the chat's language when it has one.
   const brandNames = getBrandConfig().name as Record<string, string | undefined>;

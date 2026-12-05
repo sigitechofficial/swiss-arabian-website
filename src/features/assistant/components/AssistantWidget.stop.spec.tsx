@@ -14,7 +14,7 @@ vi.mock("@/lib/i18n/LocaleLink", () => ({
 }));
 
 /**
- * UAE-G223: "Stop" only hid the answer. The request went on, the server finished and saved the answer,
+ * UAE-G240: "Stop" only hid the answer. The request went on, the server finished and saved the answer,
  * and a draft bubble (products already shown) stayed with its typing dots. A stream that broke after
  * its draft left the same stuck bubble.
  */
@@ -82,7 +82,7 @@ async function ask(user: ReturnType<typeof userEvent.setup>) {
   await waitFor(() => expect(document.querySelector("[data-drafting]")).not.toBeNull());
 }
 
-describe("AssistantWidget: Stop and a broken stream (UAE-G223)", () => {
+describe("AssistantWidget: Stop and a broken stream (UAE-G240)", () => {
   it("Stop aborts the request and removes the unfinished answer; the shopper can ask again", async () => {
     const t = setup("hang");
     await ask(t.user);

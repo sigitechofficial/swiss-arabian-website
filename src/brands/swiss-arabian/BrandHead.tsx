@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-// Swiss Arabian's tokens at the page root, for the shared widgets (UAE-G230).
+// Swiss Arabian's tokens at the page root, for the shared widgets (UAE-G247).
 import "./root-tokens.css";
 
 /**
