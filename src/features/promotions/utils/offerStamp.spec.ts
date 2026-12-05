@@ -14,6 +14,7 @@ function offer(overrides: Partial<DiscoveryOffer>): DiscoveryOffer {
     benefitSummary: "",
     qualificationSummary: "",
     activationType: "AUTOMATIC",
+    endsAt: null,
     presentationState: "AVAILABLE",
     shopOfferAvailable: false,
     shopOfferPath: null,

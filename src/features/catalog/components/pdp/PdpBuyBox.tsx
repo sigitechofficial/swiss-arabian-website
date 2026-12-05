@@ -24,7 +24,7 @@ import { hasProductPrice } from "../../utils/productPrice";
 import { noteDotColor } from "../../constants/productDetailContent";
 import type { StorefrontPdpMetafields } from "../../types/pdpMetafields";
 import type { StorefrontReviewSummary } from "../../types/pdpReviews";
-import { familyChips, pyramidNoteChips } from "../../utils/pdpMetafields";
+import { buyBoxNoteChips } from "../../utils/pdpMetafields";
 import { reviewStarsLabel } from "../../utils/pdpReviews";
 import { PdpScentFamily } from "../PdpScentFamily";
 import { PdpBuyBar } from "./PdpBuyBar";
@@ -82,17 +82,7 @@ export function PdpBuyBox({
     quantity: cartLine?.quantity ?? quantity,
   });
 
-  const family = familyChips(metafields);
-  const pyramidNotes = pyramidNoteChips(metafields);
-  const chips = pyramidNotes.length
-    ? pyramidNotes
-    : family.length
-      ? family
-      : (product.subtitle ?? "")
-          .split("·")
-          .map((part) => part.trim())
-          .filter(Boolean)
-          .slice(0, 3);
+  const chips = buyBoxNoteChips(metafields);
 
   return (
     <div className={pdpPanel}>

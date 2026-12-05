@@ -120,6 +120,40 @@ describe("useProductCompanions", () => {
     await waitFor(() => expect(api.toast).toHaveBeenCalledWith(expect.stringMatching(/couldn.t add/i), "error"));
     expect(result.current.busy).toBe(false);
   });
+
+  it("leaves out a group for a collection the page already shows as its own rail (UAE-G209)", async () => {
+    api.fetchProductCompanions.mockResolvedValue({
+      current: product("CUR"),
+      groups: [
+        { id: "range", heading: "More from Women's Collection.", seeAllPath: "/collections/women", products: [product("W1")] },
+        { id: "pairs", heading: "Pairs well with.", seeAllPath: "/collections/pairs", products: [product("P1")] },
+      ],
+      copy: {},
+    });
+    api.previewProductCompanions.mockResolvedValue({ beforeSavings: "50", promotionSaving: null, yourTotal: "50", message: null, readyToAdd: true });
+    const { result } = renderHook(
+      () => useProductCompanions({ productId: "p1", omitCollectionSlugs: ["women"] }),
+      { wrapper },
+    );
+    await waitFor(() => expect(result.current.bundle?.id).toBe("pairs"));
+    expect(result.current.later).toEqual([]);
+    expect(result.current.pieces.map((piece) => piece.sku)).toEqual(["CUR", "P1"]);
+  });
+
+  it("falls back to the page when every group is a collection it already shows", async () => {
+    api.fetchProductCompanions.mockResolvedValue({
+      current: product("CUR"),
+      groups: [{ id: "range", heading: "More from Women's Collection.", seeAllPath: "/collections/women", products: [product("W1")] }],
+      copy: {},
+    });
+    api.previewProductCompanions.mockResolvedValue({ beforeSavings: "50", promotionSaving: null, yourTotal: "50", message: null, readyToAdd: true });
+    const { result } = renderHook(
+      () => useProductCompanions({ productId: "p1", omitCollectionSlugs: ["women"] }),
+      { wrapper },
+    );
+    await waitFor(() => expect(result.current.pending).toBe(false));
+    expect(result.current.empty).toBe(true);
+  });
 });
 
 describe("usePromotionQuickAdd", () => {
