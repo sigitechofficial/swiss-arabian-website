@@ -21,7 +21,7 @@ type RawCard = { slug: string; title: string; excerpt: string; category: string;
 
 const EMPTY: BlogListResult = { posts: [], total: 0, page: 1, pageSize: 12, totalPages: 0 };
 
-/** Published Journal posts for the market + language (no sign-in). Empty on any failure. */
+/** Published Journal posts for the market + language (no sign-in). Empty without a market. */
 export async function fetchBlogPosts(input: {
   zoneCode: string;
   languageCode: string;
@@ -35,21 +35,19 @@ export async function fetchBlogPosts(input: {
     page: String(input.page ?? 1),
     limit: String(input.limit ?? 12),
   });
-  try {
-    const data = await apiGet<{ items: RawCard[]; total: number; page: number; pageSize: number; totalPages: number }>(
-      `/storefront/blog/posts?${params.toString()}`,
-      { skipAuth: true },
-    );
-    return {
-      posts: (data.items ?? []).map((p) => ({ slug: p.slug, title: p.title, excerpt: p.excerpt, category: p.category, image: p.image })),
-      total: data.total ?? 0,
-      page: data.page ?? 1,
-      pageSize: data.pageSize ?? 12,
-      totalPages: data.totalPages ?? 0,
-    };
-  } catch {
-    return EMPTY;
-  }
+  // A failed read throws: the page errors and ISR keeps the last good copy, instead of publishing
+  // an empty Journal (or a 404 for page N) because the backend blinked (UAE-G366).
+  const data = await apiGet<{ items: RawCard[]; total: number; page: number; pageSize: number; totalPages: number }>(
+    `/storefront/blog/posts?${params.toString()}`,
+    { skipAuth: true },
+  );
+  return {
+    posts: (data.items ?? []).map((p) => ({ slug: p.slug, title: p.title, excerpt: p.excerpt, category: p.category, image: p.image })),
+    total: data.total ?? 0,
+    page: data.page ?? 1,
+    pageSize: data.pageSize ?? 12,
+    totalPages: data.totalPages ?? 0,
+  };
 }
 
 /** One published post, or null when it doesn't exist for this market + language. */

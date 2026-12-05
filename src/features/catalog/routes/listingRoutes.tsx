@@ -19,7 +19,9 @@ import {
   faqPageJsonLd,
   itemListJsonLd,
 } from "@/features/catalog/components/CatalogJsonLd";
-import { withLocalePrefix } from "@/lib/i18n/localePath";
+import { catalogAlternates, withLocalePrefix } from "@/lib/i18n/localePath";
+import type { LocaleConfig, ShopLocale } from "@/lib/i18n/locales";
+import type { ProductListResult } from "@/features/catalog/api/catalog.service";
 import { listingPageParam } from "@/lib/i18n/localeRouting";
 import { routeTranslator } from "@/lib/i18n/routeLocale";
 import {
@@ -89,14 +91,39 @@ export function routePage(value: string | undefined): number {
   return page;
 }
 
-function withPageCanonical(metadata: Metadata, path: string, page: number): Metadata {
-  // Page 2+ is its own page for search engines (self-canonical), not a copy of page 1.
-  if (page > 1) {
-    metadata.alternates = {
-      ...metadata.alternates,
-      canonical: `${path}?page=${page}`,
-    };
-  }
+/**
+ * Page 2+ of a listing must exist: past the last page it is a 404, not an empty page served as
+ * a success (soft 404). When the page cannot be read at all, the request fails (ISR keeps the last
+ * good copy) instead of publishing a page whose existence is unknown (UAE-G366).
+ */
+function requireListingPage(listing: ProductListResult | null, page: number): void {
+  if (page <= 1) return;
+  if (!listing) throw new Error(`Listing page ${page} could not be loaded`);
+  if (page > listing.pagination.totalPages) notFound();
+}
+
+/**
+ * Page 2+ is its own page for search engines: self-canonical, and its language alternates point
+ * at the same page number in each language (not at page 1). Other markets' listings have their
+ * own page counts, so page 2+ names no other market (UAE-G366).
+ */
+function withPageAlternates(
+  metadata: Metadata,
+  path: string,
+  page: number,
+  locale: ShopLocale,
+  localeConfig: LocaleConfig,
+): Metadata {
+  if (page <= 1) return metadata;
+  const own = catalogAlternates(path, locale, localeConfig);
+  const paged = (href: string) => `${href}?page=${page}`;
+  metadata.alternates = {
+    ...metadata.alternates,
+    canonical: paged(own.canonical),
+    languages: Object.fromEntries(
+      Object.entries(own.languages).map(([code, href]) => [code, paged(href)]),
+    ),
+  };
   return metadata;
 }
 
@@ -111,10 +138,8 @@ export async function productsMetadata(page: number): Promise<Metadata> {
     title: page > 1 ? t("listing.pageTitle", { title, page }) : title,
     listing: true,
   });
-  const canonical = metadata.alternates?.canonical;
-  const base =
-    typeof canonical === "string" ? canonical : withLocalePrefix("/products", locale, localeConfig);
-  return withPageCanonical(metadata, base, page);
+  if (page > 1) requireListingPage((await loadServerListing("products", "", page)).listing, page);
+  return withPageAlternates(metadata, withLocalePrefix("/products", locale, localeConfig), page, locale, localeConfig);
 }
 
 export async function ProductsListing({
@@ -126,6 +151,7 @@ export async function ProductsListing({
   view?: ListingViewPair<ProductsListingViewProps>;
 }) {
   const { listing, zoneCode } = await loadServerListing("products", "", page);
+  requireListingPage(listing, page);
   const props = { initialListing: listing, initialZoneCode: zoneCode };
   const { View, FromUrl } = view;
   return (
@@ -139,8 +165,9 @@ export async function ProductsListing({
 
 export async function collectionMetadata(slug: string, page: number): Promise<Metadata> {
   const localeConfig = await serverLocaleConfig();
-  const { locale, collection, missing } = await loadCatalogDocument("collection", slug);
+  const { locale, collection, missing, listing } = await loadCatalogDocument("collection", slug, page);
   if (missing) notFound();
+  requireListingPage(listing, page);
   const { t } = await routeTranslator();
   const handle = collection?.slug || slug;
   // SEO Management (a page for this address) wins, then the collection's own SEO fields.
@@ -165,7 +192,7 @@ export async function collectionMetadata(slug: string, page: number): Promise<Me
     // Page 2+ keeps its own canonical below.
     page > 1 && seo ? { ...seo, canonicalUrl: undefined } : seo,
   );
-  return withPageCanonical(metadata, path, page);
+  return withPageAlternates(metadata, path, page, locale, localeConfig);
 }
 
 export async function CollectionListing({
@@ -188,6 +215,7 @@ export async function CollectionListing({
   const { locale, collection, listing, zoneCode } = loaded;
   // The collection does not exist in this market: a real 404, not a crash.
   if (loaded.missing) notFound();
+  requireListingPage(listing, page);
   if (collection?.slug && collection.slug !== slug) {
     const target = withLocalePrefix(`/collections/${collection.slug}`, locale, localeConfig);
     permanentRedirect(page > 1 ? `${target}?page=${page}` : target);
@@ -249,6 +277,9 @@ export async function categoryMetadata(slug: string, page: number): Promise<Meta
   const localeConfig = await serverLocaleConfig();
   const { locale, category, missing } = await loadCatalogDocument("category", slug);
   if (missing) notFound();
+  if (page > 1) {
+    requireListingPage((await loadServerListing("category", category?.slug || slug, page)).listing, page);
+  }
   const { t } = await routeTranslator();
   const handle = category?.slug || slug;
   // SEO Management (a page for this address) wins, then the category's own SEO fields.
@@ -272,7 +303,7 @@ export async function categoryMetadata(slug: string, page: number): Promise<Meta
     // Page 2+ keeps its own canonical below.
     page > 1 && seo ? { ...seo, canonicalUrl: undefined } : seo,
   );
-  return withPageCanonical(metadata, path, page);
+  return withPageAlternates(metadata, path, page, locale, localeConfig);
 }
 
 export async function CategoryListing({
@@ -296,6 +327,7 @@ export async function CategoryListing({
   const { t } = await routeTranslator();
   const handle = category?.slug || slug;
   const { listing, zoneCode } = await loadServerListing("category", handle, page);
+  requireListingPage(listing, page);
   const path = canonicalCatalogPath(`/categories/${handle}`, locale, localeConfig);
   const name = category?.name || slug;
   const props = {
