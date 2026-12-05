@@ -1,9 +1,9 @@
 "use client";
 
+import { ModalDialog } from "@/components/ui/ModalDialog";
 import { Select } from "@/components/ui/select/Select";
 import { intlLocale } from "@/lib/i18n/locales";
-import { useEffect, useEffectEvent, useState } from "react";
-import { createPortal } from "react-dom";
+import { useId, useState } from "react";
 import { SideSheet } from "@/components/ui/SideSheet";
 import { toast } from "@/components/ui/Toaster";
 import { toastApiError } from "@/lib/api/toastApiError";
@@ -358,26 +358,17 @@ function ReadReview({
 }) {
   const t = useReviewsCopy();
   const timeZone = useMarketTimeZone();
-  const close = useEffectEvent(onClose);
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") close();
-    };
-    document.body.classList.add("overflow-hidden");
-    window.addEventListener("keydown", onKey);
-    return () => {
-      document.body.classList.remove("overflow-hidden");
-      window.removeEventListener("keydown", onKey);
-    };
-  }, []);
-  return createPortal(
+  const titleId = useId();
+  return (
+    // One modal dialog (UAE-G373): focus kept inside, page behind inert, Escape closes.
+    <ModalDialog open onClose={onClose} labelledBy={titleId}>
     <div className={c.rvDialogWrap}>
-      <button type="button" className={c.rvDialogScrim} aria-label={t.close} onClick={onClose} />
-      <div className={c.rvDialog} role="dialog" aria-modal="true" aria-labelledby="review-dialog-title">
-        <button type="button" className={c.rvDialogClose} onClick={onClose} aria-label={t.close} autoFocus>
+      <button type="button" tabIndex={-1} className={c.rvDialogScrim} aria-label={t.close} onClick={onClose} />
+      <div className={c.rvDialog}>
+        <button type="button" className={c.rvDialogClose} onClick={onClose} aria-label={t.close}>
           ×
         </button>
-        <p className={`${compositionEyebrow} m-0 mb-2.5`} id="review-dialog-title">
+        <p className={`${compositionEyebrow} m-0 mb-2.5`} id={titleId}>
           {t.reviewOf(productTitle)}
         </p>
         <div className="mb-2.5 flex items-center gap-3">
@@ -413,8 +404,8 @@ function ReadReview({
           </div>
         </div>
       </div>
-    </div>,
-    document.body,
+    </div>
+    </ModalDialog>
   );
 }
 

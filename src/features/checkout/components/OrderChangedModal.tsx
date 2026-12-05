@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useId, useRef } from "react";
+import { useId, useRef } from "react";
+import { ModalDialog } from "@/components/ui/ModalDialog";
 import { formatMoney } from "@/lib/format/money";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import type { OrderChanges } from "../utils/orderChanges";
@@ -29,15 +30,6 @@ export function OrderChangedModal({ changes, onConfirm, onReview, onBackToBag }:
   const heading = useRef<HTMLHeadingElement>(null);
   const money = (amount: number) => formatMoney(amount, changes.currency);
 
-  useEffect(() => {
-    heading.current?.focus();
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape") onReview();
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [onReview]);
-
   const lines = [
     ...changes.removed.map((item) => copy("checkout.orderChanged.removed", { name: item.name })),
     ...changes.repriced.map((item) =>
@@ -53,14 +45,13 @@ export function OrderChangedModal({ changes, onConfirm, onReview, onBackToBag }:
   const payNow = changes.amountPayable?.to ?? changes.total.to;
 
   return (
+    // Escape is "Review" (UAE-G373: one modal dialog; focus kept inside, page behind inert).
+    <ModalDialog open onClose={onReview} labelledBy={titleId} initialFocus={heading} className="z-[1400]">
     <div
-      className="fixed inset-0 z-[1400] flex items-end justify-center bg-ink/50 p-4 sm:items-center"
+      className="flex h-full items-end justify-center bg-ink/50 p-4 sm:items-center"
       data-order-changed-modal
     >
       <section
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby={titleId}
         className="max-h-[90vh] w-full max-w-md overflow-y-auto rounded-md bg-cream p-6 text-ink shadow-[0_12px_32px_rgba(44,36,29,0.25)]"
       >
         <h2 ref={heading} id={titleId} tabIndex={-1} className="m-0 text-lg font-semibold outline-none">
@@ -129,5 +120,6 @@ export function OrderChangedModal({ changes, onConfirm, onReview, onBackToBag }:
         </div>
       </section>
     </div>
+    </ModalDialog>
   );
 }

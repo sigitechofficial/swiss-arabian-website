@@ -22,4 +22,14 @@ describe("OrderChangedModal focus (UAE-G378)", () => {
     fireEvent.keyDown(document.activeElement as Element, { key: "Enter" });
     expect(onConfirm).not.toHaveBeenCalled();
   });
+
+  it("is a modal <dialog> (page behind inert, Tab kept inside) and Escape means Review (UAE-G373)", () => {
+    const onReview = vi.fn();
+    render(<OrderChangedModal changes={priceUp} onConfirm={vi.fn()} onReview={onReview} onBackToBag={vi.fn()} />);
+    const dialog = screen.getByRole("dialog") as HTMLDialogElement;
+    expect(dialog.tagName).toBe("DIALOG");
+    expect(dialog.open).toBe(true);
+    fireEvent.keyDown(document.activeElement as Element, { key: "Escape" });
+    expect(onReview).toHaveBeenCalledTimes(1);
+  });
 });

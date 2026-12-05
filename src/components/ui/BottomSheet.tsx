@@ -1,17 +1,18 @@
 "use client";
 
-import { useEffect, useEffectEvent, useId, useRef, type ReactNode, type Ref } from "react";
-import { createPortal } from "react-dom";
+import { useId, useRef, type ReactNode, type Ref } from "react";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
+import { ModalDialog } from "./ModalDialog";
 
 /**
  * The site's sheet from the bottom of a phone screen (iOS style, as the filter drawer): a cream
  * panel with rounded top corners and a grab handle, a header with the title and a round close
  * button, and its own scrolling. Used by the dropdowns on phones; the filter drawer's look.
  *
+ * On the site's modal dialog (UAE-G373): the page behind is inert and Tab stays in the sheet.
  * Escape, the backdrop and the close button close it; the page behind does not scroll while open.
- * It does not move focus itself: the content (e.g. a listbox) takes focus, and the opener gets it
- * back when it closes.
+ * Focus moves to its first control (a listbox inside may take it), and the opener gets it back
+ * when it closes.
  */
 export function BottomSheet({
   open,
@@ -28,26 +29,10 @@ export function BottomSheet({
 }) {
   const t = useShopCopy();
   const titleId = useId();
-  const onEscape = useEffectEvent(onClose);
   const startY = useRef<number | null>(null);
 
-  useEffect(() => {
-    if (!open) return;
-    document.body.classList.add("overflow-hidden");
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape") onEscape();
-    };
-    window.addEventListener("keydown", onKey);
-    return () => {
-      document.body.classList.remove("overflow-hidden");
-      window.removeEventListener("keydown", onKey);
-    };
-  }, [open]);
-
-  if (!open) return null;
-
-  return createPortal(
-    <div className="fixed inset-0 z-[1300]">
+  return (
+    <ModalDialog open={open} onClose={onClose} labelledBy={titleId} className="z-[1300]">
       <div
         className="absolute inset-0 bg-[rgba(20,10,6,0.45)] transition-opacity duration-200 starting:opacity-0 motion-reduce:transition-none"
         aria-hidden="true"
@@ -55,9 +40,6 @@ export function BottomSheet({
       />
       <div
         ref={panelRef}
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby={titleId}
         className="absolute inset-x-0 bottom-0 flex max-h-[min(85vh,640px)] flex-col overflow-hidden rounded-t-2xl border border-b-0 border-[var(--line)] bg-[var(--cream,#faf6ee)] shadow-[0_-16px_48px_rgba(10,6,3,0.28)] transition-transform duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] starting:translate-y-full motion-reduce:transition-none"
       >
         {/* Grab handle: a downward swipe on it closes the sheet. */}
@@ -95,7 +77,6 @@ export function BottomSheet({
           {children}
         </div>
       </div>
-    </div>,
-    document.body,
+    </ModalDialog>
   );
 }
