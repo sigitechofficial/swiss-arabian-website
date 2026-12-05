@@ -95,6 +95,13 @@ const ENGLISH_ON_PURPOSE: Record<string, string[]> = {
     // read in English until the translation pack brings the Arabic (AGENTS.md rule 7).
     "catalog.concentration.edp",
     "catalog.concentration.extrait",
+    // Server-decided offer progress, free delivery and markdown (UAE-G448, G449, G450, 2026-12-05):
+    // new English wording, read in English until the translation pack brings the Arabic (AGENTS.md rule 7).
+    "promo.toGoProductNotCounted",
+    "promo.spendGoalMet",
+    "promotions.qualify.spendFreeMethod",
+    "promotions.qualify.freeMethodUnlocked",
+    "catalog.markdown.wasPrice",
   ],
 };
 
