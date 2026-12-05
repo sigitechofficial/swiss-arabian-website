@@ -196,7 +196,8 @@ export default async function ProductDetailPage({
               { name: t("product.fragranceFamily"), value: notes?.fragrance_family_text },
               { name: t("product.size"), value: notes?.size },
             ],
-            rating: product?.reviews?.summary
+            // Stars in search results only where the page shows them (UAE-G459).
+            rating: product?.reviews?.summary && product.reviews.starsVisible
               ? {
                   average: product.reviews.summary.averageRating,
                   count: product.reviews.summary.reviewCount,

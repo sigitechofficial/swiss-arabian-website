@@ -73,12 +73,9 @@ export function useProductDetailPage({ product: serverDetail, serverZoneCode = n
   const shippingPromise = apiProduct?.shippingPromise ?? null;
   const pdpReviews = apiProduct?.reviews ?? null;
   const reviewSummary = pdpReviews?.summary;
-  // Stars under the name once a product has enough reviews (Admin → Reviews → Settings).
-  const showReviewRating = Boolean(
-    reviewSummary &&
-      reviewSummary.reviewCount > 0 &&
-      reviewSummary.reviewCount >= (pdpReviews?.display.minReviewsToShowStars ?? 1),
-  );
+  // Stars under the name: the server's rule (Admin → Reviews → Settings), the same one the
+  // product's structured data follows (UAE-G459).
+  const showReviewRating = Boolean(reviewSummary && pdpReviews?.starsVisible);
   const daysLine = shippingPromise ? shippingDaysLine(shippingPromise, t) : null;
   const thresholdLine = shippingPromise ? shippingThresholdLine(shippingPromise, t) : null;
   const liveShippingCopy = shippingTabCopy(shippingPromise, t);
