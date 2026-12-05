@@ -91,6 +91,10 @@ const ENGLISH_ON_PURPOSE: Record<string, string[]> = {
     "pdp.set.title",
     "pdp.set.titleEm",
     "pdp.set.worth",
+    // Concentration names (UAE-G219, 2026-12-05): were hard-coded English in code, now messages;
+    // read in English until the translation pack brings the Arabic (AGENTS.md rule 7).
+    "catalog.concentration.edp",
+    "catalog.concentration.extrait",
   ],
 };
 

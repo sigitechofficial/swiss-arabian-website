@@ -76,7 +76,7 @@ export function SearchPageView({
 
   const showDiscover = !hasQuery || tooShortQuery || (!isLoading && !isError && !products.length);
   const newest = useNewLaunchesPreview(showDiscover, 4);
-  const cards = toCatalogProducts(products, { guessFacets: false });
+  const cards = toCatalogProducts(products);
 
   useEffect(() => {
     if (trimmed.length >= SEARCH_MIN_QUERY_LENGTH) rememberSearchQuery(trimmed);
@@ -263,7 +263,7 @@ function SearchDiscover({
           </div>
           <WishlistStatusScope>
             <ul className={searchProductGrid} role="list">
-              {toCatalogProducts(newest, { guessFacets: false }).map((product) => (
+              {toCatalogProducts(newest).map((product) => (
                 <CatalogProductCard
                   key={product.id}
                   product={product}

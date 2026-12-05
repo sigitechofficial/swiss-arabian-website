@@ -12,7 +12,7 @@ import { crumbsList } from "@/styles/shopChrome";
 import { pdpHero, pdpSplit, relatedEm } from "@/styles/pdpChrome";
 import { useProductDetailPage } from "../hooks/useProductDetailPage";
 import type { ProductDetail } from "../types/product";
-import { CONCENTRATION_LABELS } from "../constants/catalogProducts";
+import { concentrationLabel } from "../constants/catalogProducts";
 import type { ProductDetailContent } from "../constants/productDetailContent";
 import { notesSectionTitle } from "../utils/pdpMetafields";
 import { PdpReviews } from "./PdpReviews";
@@ -139,7 +139,7 @@ export function ProductDetailPageView({
 
   const formatLabel =
     metafields?.size?.trim() ||
-    (product.concentration ? CONCENTRATION_LABELS[product.concentration] : "");
+    (product.concentration ? concentrationLabel(copy, product.concentration) : "");
   const notesHeading = notesSectionTitle(metafields, copy("pdp.composition.tab.notes"));
   const notesRows = livePyramid;
   // A pre-packed set: what the variant on the page contains here (UAE-G81).
@@ -196,6 +196,7 @@ export function ProductDetailPageView({
         content={content}
         metafields={metafields}
         formatLabel={formatLabel}
+        collectionName={moreFromCollection?.name ?? null}
         notesHeading={notesHeading}
         notesRows={notesRows}
         notesBlurb={metafields?.fragrance_notes?.trim()}

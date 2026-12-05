@@ -7,7 +7,6 @@ import { EarnPreviewNote } from "@/features/loyalty/components/EarnPreviewNote";
 import { LoyaltyCheckoutReservation } from "@/features/loyalty/components/LoyaltyCheckoutReservation";
 import { loyaltyLineFromQuote } from "@/features/loyalty/hooks/useLoyaltyRedemption";
 import { readLoyaltyRedemption, type LoyaltyEarnPreviewView } from "@/features/loyalty/types/loyalty";
-import { CATALOG_PRODUCTS } from "@/features/catalog/constants/catalogProducts";
 import {
   AppliedCampaigns,
   CouponForm,
@@ -42,10 +41,6 @@ import {
   colineTop,
 } from "@/styles/checkoutChrome";
 import type { CheckoutSessionResponse } from "../../types/checkout";
-
-function lineImageUrl(slug: string, fallback?: string) {
-  return CATALOG_PRODUCTS.find((product) => product.slug === slug)?.imageUrl ?? fallback;
-}
 
 type CheckoutSummaryProps = {
   open: boolean;
@@ -109,7 +104,7 @@ export function CheckoutSummary({
       <h2>{t("subs.checkout.yourOrder")}</h2>
       <div className={checkoutLines} id="checkout-lines">
         {bundleLinesFirst(orderableLines, cartPromotions, promoSnapshot).map((line) => {
-          const thumb = lineImageUrl(line.slug, line.imageUrl);
+          const thumb = line.imageUrl;
           const bundle =
             setBundleLineLabel(cartPromotions, line) ?? setBundleLineLabel(promoSnapshot, line);
           return (
