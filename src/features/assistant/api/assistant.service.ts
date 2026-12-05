@@ -27,8 +27,13 @@ export type AssistantSendInput = {
    */
   onText?: (sentence: string) => void;
   /**
-   * Aborted when the shopper presses Stop: the request is cancelled, and the server stops the answer
-   * (its AI calls) and does not save it. Not sent to the server.
+   * The sentences received so far for this answer are withdrawn (the draft stays): forget them; more
+   * sentences or the final answer follow. Not sent to the server.
+   */
+  onReset?: () => void;
+  /**
+   * Cancels the request (Stop, closing the chat). The promise then rejects with an AbortError
+   * (`isAbortError`), which is not a failure to show. Not sent to the server.
    */
   signal?: AbortSignal;
 };
@@ -75,7 +80,7 @@ export async function sendAssistantMessage(input: AssistantSendInput): Promise<A
       ...(input.pageProductSlug ? { pageProductSlug: input.pageProductSlug } : {}),
       ...(input.tapped ? { tapped: true } : {}),
     },
-    { headers: guestHeaders(), ...(input.signal ? { signal: input.signal } : {}) },
+    { headers: guestHeaders(), signal: input.signal },
   );
   rememberGuestId(result.guestId);
   return result;
@@ -84,6 +89,7 @@ export async function sendAssistantMessage(input: AssistantSendInput): Promise<A
 /**
  * Sends one message and reads the answer as it comes (POST chat/stream): the products first, then the
  * wording sentence by sentence, then the final answer. Same answer, same checks as `sendAssistantMessage`.
+ * Keep-alive comments are skipped; `reset` withdraws the sentences so far (onReset).
  */
 export async function sendAssistantMessageStreamed(input: AssistantSendInput): Promise<AssistantChatResponse> {
   let final: AssistantChatResponse | null = null;
@@ -103,7 +109,8 @@ export async function sendAssistantMessageStreamed(input: AssistantSendInput): P
       else if (event === "text") {
         const sentence = (data as { text?: unknown }).text;
         if (typeof sentence === "string") input.onText?.(sentence);
-      } else if (event === "final") final = data as AssistantChatResponse;
+      } else if (event === "reset") input.onReset?.();
+      else if (event === "final") final = data as AssistantChatResponse;
       else if (event === "error") {
         const problem = data as { statusCode?: number; code?: string; message?: string };
         failure = new ApiClientError(problem.statusCode ?? 500, {
@@ -112,7 +119,7 @@ export async function sendAssistantMessageStreamed(input: AssistantSendInput): P
         });
       }
     },
-    { headers: guestHeaders(), ...(input.signal ? { signal: input.signal } : {}) },
+    { headers: guestHeaders(), signal: input.signal },
   );
   if (failure) throw failure;
   if (!final) throw new ApiClientError(502, { code: "ASSISTANT_NO_ANSWER", message: "" });

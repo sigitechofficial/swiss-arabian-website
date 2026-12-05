@@ -56,3 +56,15 @@ export class ApiClientError extends Error {
     }
   }
 }
+
+/**
+ * The request was cancelled on purpose (its AbortSignal fired: Stop, closing the chat, leaving the
+ * page). Not a failure: nothing to show the shopper.
+ */
+export function isAbortError(error: unknown): boolean {
+  return (
+    typeof error === "object" &&
+    error !== null &&
+    (error as { name?: unknown }).name === "AbortError"
+  );
+}

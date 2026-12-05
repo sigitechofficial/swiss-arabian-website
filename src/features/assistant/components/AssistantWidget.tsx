@@ -5,7 +5,7 @@ import { useCallback, useEffect, useId, useRef, useState, type FormEvent } from 
 import { getBrandConfig } from "@/lib/brand";
 import { useAuthStore } from "@/stores/useAuthStore";
 import { useCartStore } from "@/stores/useCartStore";
-import { ApiClientError } from "@/lib/api/apiError";
+import { ApiClientError, isAbortError } from "@/lib/api/apiError";
 import { resolveCatalogImageUrl } from "@/features/catalog/utils/resolveCatalogImageUrl";
 import { formatMoney } from "@/lib/format/money";
 import { useAddCatalogProduct } from "@/features/cart/hooks/useAddCatalogProduct";
@@ -123,6 +123,18 @@ const GRID_MAX = 4;
 
 /** The least time the typing dots show, in milliseconds. */
 const TYPING_MIN_MS = 450;
+
+/** A bubble shows something besides its text: products, a comparison, after-sales or offer cards. */
+const hasContent = (bubble: AssistantBubble) =>
+  Boolean(bubble.cards?.length || bubble.comparison || bubble.afterSales || bubble.offers?.length);
+
+/**
+ * An answer that will not be finished (stopped, closed, failed): what is already shown stays as it is
+ * (written text, or the draft's products with no text yet), and a bubble with nothing to show goes, so
+ * no dots are left turning and no empty bubble stays.
+ */
+const settleDrafts = (bubbles: AssistantBubble[]): AssistantBubble[] =>
+  bubbles.flatMap((b) => (!b.drafting ? [b] : b.text || hasContent(b) ? [{ ...b, drafting: false }] : []));
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -583,10 +595,20 @@ export function AssistantWidget({
   const [busy, setBusy] = useState(false);
   // Each question gets a number; "Stop" moves it on, so a late answer to a stopped question is dropped.
   const requestNo = useRef(0);
-  // The question on its way: "Stop" (or closing the page) aborts it, so the server stops the answer and
-  // does not save it (UAE-G240).
-  const inFlight = useRef<AbortController | null>(null);
-  useEffect(() => () => inFlight.current?.abort(), []);
+  // The answer on its way: Stop, closing the chat and leaving the page cancel its request.
+  const inFlight = useRef<{ controller: AbortController | null }>({ controller: null });
+  useEffect(() => {
+    const holder = inFlight.current;
+    return () => {
+      // Leaving the page: the answer on its way is cancelled and, should it still come, dropped.
+      requestNo.current += 1;
+      holder.controller?.abort();
+    };
+  }, []);
+  // Closing the chat (close button, Escape, launcher) stops the answer on its way, like Stop.
+  useEffect(() => {
+    if (!open) inFlight.current.controller?.abort();
+  }, [open]);
   // Replies that arrived while the window was closed: shown as a badge on the launcher.
   const [unread, setUnread] = useState(0);
   const openRef = useRef(false);
@@ -998,33 +1020,57 @@ export function AssistantWidget({
       ]);
       setBusy(true);
       const mine = (requestNo.current += 1);
-      inFlight.current?.abort();
+      inFlight.current.controller?.abort();
       const controller = new AbortController();
-      inFlight.current = controller;
+      inFlight.current.controller = controller;
       // One bubble for the answer: the products appear in it first (draft), the final wording
       // replaces the text in place, so cards (and an Add already tapped) stay where they are.
       const replyId = nextId();
-      const place = (response: AssistantChatResponse, drafting: boolean) => {
-        const bubble: AssistantBubble = {
+      const show = (bubble: AssistantBubble) => {
+        // Nothing to show yet (a policy answer before its first sentence, or after a reset): no empty
+        // bubble; the "working" dots under the chat stay until there is something.
+        const empty = bubble.drafting && !bubble.text && !hasContent(bubble);
+        setBubbles((current) =>
+          empty
+            ? current.filter((b) => b.id !== replyId)
+            : current.some((b) => b.id === replyId)
+              ? current.map((b) => (b.id === replyId ? bubble : b))
+              : [...current, bubble],
+        );
+      };
+      const place = (response: AssistantChatResponse) =>
+        show({
           id: replyId,
           role: "assistant",
-          // While the wording is written, its sentences fill the text in (onText); the final answer replaces it.
-          text: drafting ? "" : response.reply.text,
+          text: response.reply.text,
           cards: response.reply.cards,
           comparison: response.reply.comparison,
           afterSales: response.reply.afterSales,
           offers: response.reply.offers,
           seeAllHref: response.reply.seeAllHref,
-          quickReplies: drafting ? undefined : response.reply.quickReplies,
-          actions: drafting ? undefined : response.reply.actions,
-          drafting,
+          quickReplies: response.reply.quickReplies,
+          actions: response.reply.actions,
+          drafting: false,
           live: true,
-        };
-        setBubbles((current) =>
-          current.some((b) => b.id === replyId)
-            ? current.map((b) => (b.id === replyId ? bubble : b))
-            : [...current, bubble],
-        );
+        });
+      // The answer so far: the draft (products; its own wording is not shown, so nothing is swapped later)
+      // and the sentences of the new wording, which fill the text in; the final answer replaces both.
+      let early: AssistantChatResponse["reply"] | null = null;
+      let written = "";
+      const redraw = () => {
+        if (mine !== requestNo.current) return;
+        show({
+          id: replyId,
+          role: "assistant",
+          text: written,
+          cards: early?.cards,
+          comparison: early?.comparison,
+          afterSales: early?.afterSales,
+          offers: early?.offers,
+          seeAllHref: early?.seeAllHref,
+          drafting: true,
+          live: true,
+        });
       };
       try {
         const [result] = await Promise.all([
@@ -1035,23 +1081,27 @@ export function AssistantWidget({
             recentProductIds: recentProductIds().length ? recentProductIds() : undefined,
             ...(pageProductSlug ? { pageProductSlug } : {}),
             ...(tapped ? { tapped: true } : {}),
-            signal: controller.signal,
-            onDraft: (early) => {
-              if (mine === requestNo.current) place(early, true);
+            onDraft: (draftAnswer) => {
+              early = draftAnswer.reply;
+              redraw();
             },
             onText: (sentence) => {
-              if (mine !== requestNo.current) return;
-              setBubbles((current) =>
-                current.map((b) => (b.id === replyId && b.drafting ? { ...b, text: b.text + sentence } : b)),
-              );
+              written += sentence;
+              redraw();
             },
+            // The sentences so far are withdrawn (the draft stays); new ones or the final answer follow.
+            onReset: () => {
+              written = "";
+              redraw();
+            },
+            signal: controller.signal,
           }),
           // The dots stay for a moment even when the answer is quick, so the page does not flash.
           new Promise((resolve) => setTimeout(resolve, TYPING_MIN_MS)),
         ]);
         if (mine !== requestNo.current) return;
         if (!openRef.current) setUnread((n) => n + 1);
-        place(result, false);
+        place(result);
         if (result.lang) setChatLang(result.lang);
         // After the first product answer, a signed-in customer is asked once whether to remember their taste.
         if (signedIn && memoryConsent.current === "NOT_ASKED" && result.reply.cards.length > 0) {
@@ -1060,10 +1110,15 @@ export function AssistantWidget({
         }
       } catch (error) {
         if (mine !== requestNo.current) return;
+        if (isAbortError(error)) {
+          // Cancelled (the chat was closed): not a failure. What was written stays, as with Stop.
+          setBubbles(settleDrafts);
+          say(copy("assistant.stopped"));
+          return;
+        }
         const tooMany = error instanceof ApiClientError && error.status === 429;
         setBubbles((current) => [
-          // A stream that broke after its draft: the unfinished answer goes, the error says what happened.
-          ...current.filter((b) => b.id !== replyId),
+          ...settleDrafts(current),
           {
             id: nextId(),
             role: "assistant",
@@ -1072,7 +1127,7 @@ export function AssistantWidget({
           },
         ]);
       } finally {
-        if (inFlight.current === controller) inFlight.current = null;
+        if (inFlight.current.controller === controller) inFlight.current.controller = null;
         if (mine === requestNo.current) {
           setBusy(false);
           inputRef.current?.focus();
@@ -1084,14 +1139,14 @@ export function AssistantWidget({
   );
 
   /**
-   * "Stop": the request is aborted (the server stops the answer and does not save it), its unfinished
-   * answer (products or sentences shown so far) is removed, and the shopper can ask again at once.
+   * "Stop": the request is aborted (the server stops the answer and does not save it); what is already
+   * shown stays and an empty draft goes (settleDrafts), and the shopper can ask again at once.
    */
   const stopAnswer = () => {
     requestNo.current += 1;
-    inFlight.current?.abort();
-    inFlight.current = null;
-    setBubbles((current) => current.filter((b) => !b.drafting));
+    inFlight.current.controller?.abort();
+    inFlight.current.controller = null;
+    setBubbles(settleDrafts);
     setBusy(false);
     say(copy("assistant.stopped"));
     inputRef.current?.focus();
