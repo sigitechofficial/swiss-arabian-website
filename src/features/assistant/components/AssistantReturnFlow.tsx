@@ -131,7 +131,7 @@ export function AssistantReturnFlow({ view, busy, problem, locale, accent, onSte
             >
               <span className="flex items-baseline justify-between gap-2">
                 <span className="font-medium">
-                  <Identifier value={order.orderNumber} />
+                  <Identifier value={order.displayNumber} />
                 </span>
                 <span className="shrink-0 opacity-70">{shortDate(order.placedAt)}</span>
               </span>

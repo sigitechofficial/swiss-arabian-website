@@ -77,7 +77,7 @@ function OrderCard({
     <li className={card} data-assistant-after-sales-order>
       <div className="flex items-baseline justify-between gap-2">
         <p className="m-0 font-medium">
-          <span>{copy("assistant.afterSales.orderLabel")}</span> <Identifier value={order.orderNumber} />
+          <span>{copy("assistant.afterSales.orderLabel")}</span> <Identifier value={order.displayNumber} />
         </p>
         <span className="shrink-0 opacity-70">{shortDate(order.placedAt)}</span>
       </div>

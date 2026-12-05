@@ -75,6 +75,8 @@ export type AssistantAfterSalesOrder = {
   /** The customer's own order id: opens their own order page. */
   orderId: string;
   orderNumber: string;
+  /** The number to show: the Shopify name ("#SA42421") for an imported order (UAE-G362). */
+  displayNumber: string;
   placedAt: string;
   itemCount: number;
   /** The order's state in the chat's language ("Delivered"). */
@@ -93,6 +95,7 @@ export type AssistantAfterSalesRequest = {
   id: string;
   /** The return or exchange number the customer sees in their email. */
   number: string;
+  /** The order's number as the customer knows it (the Shopify name for an imported order). */
   orderNumber: string | null;
   orderId: string | null;
   status: string;
@@ -236,6 +239,8 @@ export type AssistantFlowStatus = "OPEN" | "REVIEWING" | "SENDING" | "CONFIRMED"
 export type AssistantFlowOrderChoice = {
   orderId: string;
   orderNumber: string;
+  /** The number to show (the Shopify name for an imported order, UAE-G362). */
+  displayNumber: string;
   placedAt: string;
   itemCount: number;
   /** The order's state in the chat's language ("Delivered"). */
