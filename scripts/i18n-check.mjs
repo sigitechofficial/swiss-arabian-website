@@ -14,9 +14,14 @@
  * `other`, {placeholders} that differ from English.
  * Warnings: plural forms the language needs (Intl.PluralRules) but the file
  * leaves out (they read `other`). Information: keys left to English.
+ *
+ * `--base <git ref>` (CI: the branch merged into): also an error when a change
+ * drops a translation because its English text moved to a new key (a rename):
+ * the translation must move with it, not fall back to English (UAE-G360).
  * Translators normally change these files through the backend translation pack
  * (backend docs/translation/README.md).
  */
+import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -88,6 +93,79 @@ export function checkMessages(english, messages, locale) {
   }
   const missing = Object.keys(english).filter((key) => !has(messages, key));
   return { errors, warnings, missing };
+}
+
+/** A text's English wording to compare across a rename: the text, or a plural's `other`. */
+const wordingOf = (value) =>
+  (typeof value === "string" ? value : isPlural(value) && typeof value.other === "string" ? value.other : "")
+    .trim()
+    .toLowerCase();
+
+/**
+ * Translations a change dropped when it renamed their key: the key had a translation in `before`,
+ * is gone from English now, and its English wording reappears under a new key that has no
+ * translation. The translation must move to the new key (as the translation pack would keep it).
+ */
+export function translationsLostOnRename(before, after) {
+  const errors = [];
+  for (const [key, translated] of Object.entries(before.messages)) {
+    if (key === "$comment" || has(after.english, key) || !has(before.english, key)) continue;
+    if (!wordingOf(translated)) continue;
+    const wording = wordingOf(before.english[key]);
+    if (!wording) continue;
+    const renamedTo = Object.keys(after.english).filter(
+      (next) => !has(before.english, next) && wordingOf(after.english[next]) === wording && !has(after.messages, next),
+    );
+    for (const next of renamedTo) {
+      errors.push(`${next}: renamed from ${key}, whose translation was dropped; move it to ${next}`);
+    }
+  }
+  return errors;
+}
+
+/** A file's data at a git ref; null when the file did not exist there. */
+function readJsonAt(root, ref, file) {
+  const relative = path.relative(root, file).split(path.sep).join("/");
+  try {
+    return JSON.parse(
+      execFileSync("git", ["show", `${ref}:${relative}`], { cwd: root, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] }).replace(/^﻿/, ""),
+    );
+  } catch (error) {
+    if (/does not exist|exists on disk, but not in/.test(String(error.stderr ?? ""))) return null;
+    throw error;
+  }
+}
+
+/** Every language file of the website compared with `ref` for translations lost on a rename. */
+export function checkRenames(root, ref) {
+  const pairs = [];
+  const site = path.join(root, "src", "messages");
+  for (const name of readdirSync(site).filter((n) => LOCALE_FILE.test(n) && n !== "en.json")) {
+    pairs.push({ label: `src/messages/${name}`, english: path.join(site, "en.json"), messages: path.join(site, name) });
+  }
+  for (const { brand, dir } of brandMessageFolders(root)) {
+    for (const locale of readdirSync(dir).filter((n) => n !== "en" && LOCALE.test(n))) {
+      for (const name of readdirSync(path.join(dir, locale))) {
+        pairs.push({
+          label: `src/brands/${brand}/i18n/messages/${locale}/${name}`,
+          english: path.join(dir, "en", name),
+          messages: path.join(dir, locale, name),
+        });
+      }
+    }
+  }
+  const errors = [];
+  for (const pair of pairs) {
+    const beforeEnglish = readJsonAt(root, ref, pair.english);
+    const beforeMessages = readJsonAt(root, ref, pair.messages);
+    if (!beforeEnglish || !beforeMessages || !existsSync(pair.english) || !existsSync(pair.messages)) continue;
+    const lost = translationsLostOnRename(
+      { english: beforeEnglish, messages: beforeMessages },
+      { english: readJson(pair.english), messages: readJson(pair.messages) },
+    );
+    for (const error of lost) errors.push(`${pair.label}: ${error}`);
+  }
+  return errors;
 }
 
 function checked(name, locale, read) {
@@ -199,6 +277,13 @@ function main() {
   }
   for (const error of result.approvals) console.log(`  error   translation-approvals.json: ${error}`);
   failed ||= result.approvals.length > 0;
+  const baseAt = args.indexOf("--base");
+  if (baseAt >= 0 && args[baseAt + 1]) {
+    const renamed = checkRenames(root, args[baseAt + 1]);
+    console.log(`renames since ${args[baseAt + 1]}: ${renamed.length} translations dropped`);
+    for (const error of renamed) console.log(`  error   ${error}`);
+    failed ||= renamed.length > 0;
+  }
   process.exitCode = failed ? 1 : 0;
 }
 

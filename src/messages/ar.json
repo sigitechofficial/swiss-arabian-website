@@ -127,6 +127,9 @@
   },
   "promo.upTo": "حتى",
   "promo.off": "خصم",
+  "promo.offerWord": {
+    "other": "عروض"
+  },
   "promo.percentOff": "{percent}% خصم",
   "promo.forYou": "عروض لك",
   "promo.viewAll": "عرض كل العروض",

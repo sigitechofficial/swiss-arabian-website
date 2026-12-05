@@ -109,6 +109,7 @@
   "recentlyAccent": "في بالك.",
   "offersEyebrow": "عروض لك",
   "offersCount": { "one": "عرض واحد", "other": "{count} عروض" },
+  "offersWord": { "other": "عروض" },
   "offersOff": "خصم",
   "offersSeeAll": "عرض الكل",
   "offersTitle": "طرق للتوفير",
