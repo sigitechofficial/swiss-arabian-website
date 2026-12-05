@@ -23,13 +23,11 @@ export function useFreeShippingBar() {
   );
   const quotePending = syncing && totals == null;
   const unlocked = freeDelivery.state === "UNLOCKED";
+  // The server's numbers per state; nothing is worked out or filled in here.
   const threshold = freeDelivery.state === "IN_PROGRESS" ? freeDelivery.threshold : null;
-  const remaining = freeDelivery.state === "IN_PROGRESS" ? (freeDelivery.remaining ?? 0) : 0;
-  const progress = unlocked
-    ? 1
-    : threshold
-      ? Math.min(1, Math.max(0, (freeDelivery.spent ?? 0) / threshold))
-      : 0;
+  const remaining = freeDelivery.state === "IN_PROGRESS" ? freeDelivery.remaining : null;
+  /** Whole percent (0–100) from the server; null when there is no bar. */
+  const progressPercent = freeDelivery.progressPercent;
   return {
     freeDelivery,
     /** A bar is shown: free delivery is unlocked, or the bag is on its way to it. */
@@ -37,7 +35,7 @@ export function useFreeShippingBar() {
     unlocked,
     threshold,
     remaining,
-    progress,
+    progressPercent,
     currency,
     snapshot,
     offers: data?.offers ?? [],

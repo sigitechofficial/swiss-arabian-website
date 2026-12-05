@@ -20,6 +20,8 @@ describe("free delivery (UAE-G449: the bag quote decides)", () => {
     threshold: 150,
     spent: 128,
     remaining: 22,
+    // The server's whole percent; the card shows it as sent.
+    progressPercent: 85,
   };
 
   it("shows the server's progress, named after the method, without comparing anything", () => {
@@ -46,7 +48,7 @@ describe("free delivery (UAE-G449: the bag quote decides)", () => {
 
   it("unlocks only when the server says so, and names the offer or the method", () => {
     expect(
-      toFreeDelivery({ empty: false, bag: { ...NO_FREE_DELIVERY, state: "UNLOCKED", source: "PROMOTION" }, start: null, currency: "AED", money }),
+      toFreeDelivery({ empty: false, bag: { ...NO_FREE_DELIVERY, state: "UNLOCKED", source: "PROMOTION", progressPercent: 100 }, start: null, currency: "AED", money }),
     ).toEqual({ state: "unlocked", method: null });
     expect(toFreeDelivery({ empty: false, bag: NO_FREE_DELIVERY, start: null, currency: "AED", money })).toBeNull();
   });

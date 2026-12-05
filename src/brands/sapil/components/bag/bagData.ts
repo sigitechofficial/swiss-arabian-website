@@ -103,12 +103,12 @@ export function toFreeDelivery(input: {
   const method = bag.source === "METHOD_THRESHOLD" ? (bag.method?.name ?? null) : null;
   const shown = bag.currencyCode ?? currency;
   if (bag.state === "UNLOCKED") return { state: "unlocked", method };
-  if (bag.state !== "IN_PROGRESS" || bag.threshold == null || bag.remaining == null) return null;
+  if (bag.state !== "IN_PROGRESS") return null;
   return {
     state: "progress",
     remaining: money(bag.remaining, shown),
     threshold: money(bag.threshold, shown),
-    percent: Math.min(100, Math.round(((bag.spent ?? 0) / bag.threshold) * 100)),
+    percent: bag.progressPercent,
     method,
   };
 }

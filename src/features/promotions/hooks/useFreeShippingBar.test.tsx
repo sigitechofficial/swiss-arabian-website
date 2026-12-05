@@ -27,13 +27,15 @@ describe("useFreeShippingBar", () => {
           threshold: "150.00",
           spent: "128.00",
           remaining: "22.00",
+          progressPercent: 85,
         },
       }),
     };
     const { result } = renderHook(() => useFreeShippingBar());
     expect(result.current.unlocked).toBe(false);
     expect(result.current.remaining).toBe(22);
-    expect(result.current.progress).toBeCloseTo(128 / 150);
+    // The server's whole percent, drawn as sent (UAE-G449 review): never worked out here.
+    expect(result.current.progressPercent).toBe(85);
     expect(result.current.freeDelivery.method?.name).toBe("Standard delivery");
   });
 
@@ -46,10 +48,25 @@ describe("useFreeShippingBar", () => {
 
   it("is unlocked when the server says so", () => {
     api.applicable = {
-      data: readApplicablePromotions({ freeDelivery: { state: "UNLOCKED", source: "PROMOTION", campaignCode: "SHIPFREE", currencyCode: "AED" } }),
+      data: readApplicablePromotions({ freeDelivery: { state: "UNLOCKED", source: "PROMOTION", campaignCode: "SHIPFREE", currencyCode: "AED", progressPercent: 100 } }),
     };
     const { result } = renderHook(() => useFreeShippingBar());
     expect(result.current.unlocked).toBe(true);
-    expect(result.current.progress).toBe(1);
+    expect(result.current.progressPercent).toBe(100);
+  });
+
+  it("shows nothing, never a made-up bar, for a block on its way without its amounts", () => {
+    // "spent" missing used to read as "nothing spent" (0%).
+    const errors = vi.spyOn(console, "error").mockImplementation(() => undefined);
+    api.applicable = {
+      data: readApplicablePromotions({
+        freeDelivery: { state: "IN_PROGRESS", source: "METHOD_THRESHOLD", currencyCode: "AED", threshold: "150.00", remaining: "22.00" },
+      }),
+    };
+    const { result } = renderHook(() => useFreeShippingBar());
+    expect(result.current.showBar).toBe(false);
+    expect(result.current.progressPercent).toBeNull();
+    expect(errors).toHaveBeenCalled();
+    errors.mockRestore();
   });
 });

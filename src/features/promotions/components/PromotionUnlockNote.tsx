@@ -26,8 +26,7 @@ export function PromotionUnlockNote({
     freeDelivery,
     showBar,
     unlocked,
-    progress,
-    remaining,
+    progressPercent,
     currency,
     snapshot,
     offers,
@@ -72,8 +71,8 @@ export function PromotionUnlockNote({
     ? null
     : freeDelivery.state === "IN_PROGRESS"
       ? method
-        ? t("promotions.qualify.spendFreeMethod", { amount: formatMoney(remaining, currency), method: method.name })
-        : t("promotions.qualify.spendFreeShipping", { amount: formatMoney(remaining, currency) })
+        ? t("promotions.qualify.spendFreeMethod", { amount: formatMoney(freeDelivery.remaining, currency), method: method.name })
+        : t("promotions.qualify.spendFreeShipping", { amount: formatMoney(freeDelivery.remaining, currency) })
       : (qualificationNotes[0] ?? null);
   const unlockedCopy = method
     ? t("promotions.qualify.freeMethodUnlocked", { method: method.name })
@@ -86,7 +85,7 @@ export function PromotionUnlockNote({
       data-whoop={whoop ? "" : undefined}
       aria-live="polite"
     >
-      {showBar ? (
+      {showBar && progressPercent != null ? (
         <>
           <p
             className={
@@ -110,11 +109,11 @@ export function PromotionUnlockNote({
             role="progressbar"
             aria-valuemin={0}
             aria-valuemax={100}
-            aria-valuenow={Math.round(progress * 100)}
+            aria-valuenow={progressPercent}
           >
             <div
               className={shipFill[variant]}
-              style={{ width: `${Math.round(progress * 100)}%` }}
+              style={{ width: `${progressPercent}%` }}
             />
           </div>
         </>
