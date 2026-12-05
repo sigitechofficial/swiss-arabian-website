@@ -9,6 +9,7 @@ import type { CatalogListingQuery } from "@/features/catalog/types/catalogFacets
 import { metafieldMediaUrl } from "@/features/catalog/utils/collectionMetafields";
 import { useMarketDocument } from "@/features/catalog/hooks/useMarketDocument";
 import { catalogKeys, fetchCollectionBySlug } from "@/features/catalog/api/catalog.service";
+import { usePromotionPreview } from "@/features/promotions/utils/usePromotionPreview";
 
 /** Slugs the collections API doesn't carry — these read the full catalog. */
 const CATALOG_FALLBACK_SLUGS = new Set(["minis", "bundles"]);
@@ -28,13 +29,19 @@ export function CollectionDetailPageView({
   initialZoneCode?: string | null;
 }) {
   const usingFallback = CATALOG_FALLBACK_SLUGS.has(slug);
+  // Discount preview from the admin: the page copy is cached, so load the banner fresh.
+  const preview = usePromotionPreview();
   // Prerendered for the default market: another market shows its own banner and text.
   const { data: collection } = useMarketDocument({
     server: serverCollection,
     serverZoneCode: initialZoneCode,
-    queryKey: (zone) => catalogKeys.collection(slug, zone),
+    queryKey: (zone) =>
+      preview
+        ? [...catalogKeys.collection(slug, zone), "promotion-preview", preview]
+        : catalogKeys.collection(slug, zone),
     fetch: (market) => fetchCollectionBySlug(slug, market.zoneCode, market),
     fetchWhenMissing: false,
+    alwaysFetch: Boolean(preview),
   });
 
   const { products, facets, pagination, serverFiltered, loading, updating, hasNextPage, isFetchingNextPage, fetchNextPage, loadFailed, retry } = useCatalogPlp(

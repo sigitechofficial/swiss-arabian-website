@@ -1,5 +1,6 @@
 import { env } from "@/lib/config/env";
 import { endSession } from "@/lib/auth/endSession";
+import { promotionPreviewHeaders } from "@/features/promotions/utils/promotionPreview";
 import { getAccessToken, getRefreshToken, setTokens } from "@/lib/auth/token";
 import {
   isShopUnavailablePath,
@@ -110,6 +111,8 @@ async function requestHeaders(options: RequestOptions, hasBody: boolean): Promis
   // The shopper's behaviour ids (only with analytics consent), so the server's observations of this
   // call join their session in the reports (tracker.behaviorIdentityHeaders).
   for (const [name, value] of Object.entries(behaviorIdentityHeaders() ?? {})) headers.set(name, value);
+  // A discount preview from the admin (draft slides, banners, top bar): promotionPreview.ts.
+  for (const [name, value] of Object.entries(promotionPreviewHeaders())) headers.set(name, value);
   return headers;
 }
 

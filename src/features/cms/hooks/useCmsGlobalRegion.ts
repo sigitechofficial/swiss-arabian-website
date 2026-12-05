@@ -1,5 +1,6 @@
 "use client";
 
+import { usePromotionPreview } from "@/features/promotions/utils/usePromotionPreview";
 import { useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useSelectedCatalogMarket } from "@/features/markets/hooks/useSelectedCatalogMarket";
@@ -20,8 +21,12 @@ export function useCmsGlobalRegion(slug: CmsGlobalRegionSlug) {
   const market = useSelectedCatalogMarket();
   const zoneCode = market?.zoneCode ?? "";
   const languageCode = useMarket().contentLanguage ?? "";
+  // Discount preview from the admin: its top bar messages come with this key.
+  const preview = usePromotionPreview();
   return useQuery({
-    queryKey: cmsGlobalKeys.region(slug, zoneCode, languageCode),
+    queryKey: preview
+      ? [...cmsGlobalKeys.region(slug, zoneCode, languageCode), "promotion-preview", preview]
+      : cmsGlobalKeys.region(slug, zoneCode, languageCode),
     queryFn: () => fetchCmsGlobalRegion({ slug, zoneCode, languageCode }),
     enabled: Boolean(zoneCode && languageCode),
     staleTime: 60_000,
