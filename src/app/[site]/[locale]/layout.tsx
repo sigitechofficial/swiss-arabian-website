@@ -25,6 +25,8 @@ import { marketLocaleConfig, serverLocaleConfig } from "@/lib/i18n/serverLocaleC
 import { loadMessages } from "@/lib/i18n/messages";
 import { BrandHead } from "@brand-ui";
 import { AppProviders } from "@/app/providers";
+import { fetchNavigation } from "@/features/navigation/api/navigation.service";
+import { NavigationProvider } from "@/features/navigation/NavigationProvider";
 import { marketTimeZone } from "@/lib/storefront/marketTimeZone";
 import "@/lib/site/siteParam";
 import "@/app/globals.css";
@@ -170,6 +172,15 @@ export default async function RootLayout({
   // On an address that serves several markets: that of this page tree.
   const integrations = await loadSiteIntegrations(registeredHost, siteKey.marketCode);
   const { insiderTag } = integrations;
+  // The market's menus, loaded here so the header and footer links are in the server HTML
+  // (UAE-G375). A failed read fails the page like its other reads; ISR keeps the last good copy.
+  const navigation = catalogMarket.zoneCode
+    ? {
+        zoneCode: catalogMarket.zoneCode,
+        language: locale,
+        payload: await fetchNavigation(catalogMarket.zoneCode, locale),
+      }
+    : null;
   // Which website / market this page is, for the brand's one tag setup.
   const marketContext = catalogMarket.market;
   const analyticsContext = {
@@ -227,7 +238,7 @@ export default async function RootLayout({
           <OnsiteMessageHost />
           <AssistantHost />
           <ConsentBanner />
-          {children}
+          <NavigationProvider value={navigation}>{children}</NavigationProvider>
         </AppProviders>
       </body>
     </html>
