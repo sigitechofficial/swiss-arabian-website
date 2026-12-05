@@ -36,13 +36,21 @@ const metafields = pickPdpMetafields({
   perfumer: "Alberto Morillas",
 });
 
-function renderComposition(fields = metafields) {
+function renderComposition(
+  fields = metafields,
+  {
+    story = "A story.",
+    collectionName = "Women's Collection",
+    item = product,
+  }: { story?: string; collectionName?: string | null; item?: typeof product } = {},
+) {
   return render(
     <PdpComposition
-      product={product}
-      content={{ story: "A story.", notes: [], wear: "", shipping: "", authenticity: "" }}
+      product={item}
+      content={{ story, notes: [], wear: "", shipping: "", authenticity: "" }}
       metafields={fields}
       formatLabel={fields?.size ?? ""}
+      collectionName={collectionName}
       notesHeading="Notes"
       notesRows={[]}
       showNotes={false}
@@ -76,7 +84,7 @@ describe("PdpComposition Details", () => {
       ["Family", "Amber, Fresh, Woody"],
       ["Perfumer", "Alberto Morillas"],
       ["Format", "50 ML"],
-      ["Collection", "Signature"],
+      ["Collection", "Women's Collection"],
       ["Origin", "United Arab Emirates"],
     ]);
   });
@@ -97,5 +105,43 @@ describe("PdpComposition Details", () => {
     renderComposition(pickPdpMetafields({ fragrance_family_text: "Amber", size: "50 ML" }));
     fireEvent.click(screen.getByRole("tab", { name: "Details" }));
     expect(detailsRows().map(([term]) => term)).toEqual(["Family", "Format", "Collection", "Origin"]);
+  });
+
+  it("shows no invented values: no format, no collection rows when unknown (UAE-G216)", () => {
+    stubMatchMedia(false);
+    renderComposition(pickPdpMetafields({ top_note: "Oud" }), { collectionName: null });
+    fireEvent.click(screen.getByRole("tab", { name: "Details" }));
+    expect(detailsRows().map(([term]) => term)).toEqual(["Origin"]);
+  });
+});
+
+describe("PdpComposition tabs (UAE-G216)", () => {
+  beforeEach(() => vi.unstubAllGlobals());
+
+  it("leaves out tabs with nothing in them", () => {
+    stubMatchMedia(false);
+    renderComposition(metafields, { story: "" });
+    const tabs = screen.getAllByRole("tab").map((tab) => tab.textContent);
+    expect(tabs).toEqual(["Details"]);
+  });
+
+  it("keeps the story tab when there is a story", () => {
+    stubMatchMedia(false);
+    renderComposition();
+    expect(screen.getAllByRole("tab").map((tab) => tab.textContent)).toEqual(["Story", "Details"]);
+  });
+
+  it("shows the product's own SKU as its code", () => {
+    stubMatchMedia(false);
+    renderComposition();
+    expect(screen.getByText("Product code: GH-50")).toBeTruthy();
+  });
+
+  it("shows no code for a product without a SKU (never a made-up one, UAE-G219)", () => {
+    stubMatchMedia(false);
+    renderComposition(metafields, {
+      item: toCatalogProduct({ id: "p2", slug: "turbo-lighter", title: "Turbo Lighter", price: 10, currency: "AED" }),
+    });
+    expect(screen.queryByText(/Product code/)).toBeNull();
   });
 });

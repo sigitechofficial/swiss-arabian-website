@@ -16,6 +16,7 @@ import { Button, cx } from "../../ui";
 import { StatusPill } from "../account/AccountChrome";
 import { SapilLink } from "../shared/SapilLink";
 import { requestUnitCount } from "@/features/afterSales/utils/requestUnits";
+import { orderDisplayNumber } from "@/features/orders/utils/orderDisplayNumber";
 
 const CARD = "rounded-[20px] bg-sapil-white p-[20px] max-600:p-[16px]";
 const LINK = "font-[600] text-sapil-accent underline underline-offset-[3px]";
@@ -115,7 +116,7 @@ export function SapilReturnCard({ item, showOrder = true }: { item: StorefrontRe
       <CardHead
         number={item.returnNumber}
         status={item.status}
-        meta={<OrderMeta orderId={showOrder ? item.orderId : undefined} orderNumber={item.orderNumber} createdAt={item.createdAt} itemCount={requestUnitCount(item)} />}
+        meta={<OrderMeta orderId={showOrder ? item.orderId : undefined} orderNumber={orderDisplayNumber(item)} createdAt={item.createdAt} itemCount={requestUnitCount(item)} />}
       />
       <p className="mt-[10px] text-[14px]">
         {afterSalesOptionLabel("returnReason", item.reasonCode, t)} · {afterSalesOptionLabel("returnResolution", item.requestedResolution, t)}
@@ -154,7 +155,7 @@ export function SapilExchangeCard({ item, showOrder = true }: { item: Storefront
       <CardHead
         number={item.exchangeNumber}
         status={item.status}
-        meta={<OrderMeta orderId={showOrder ? item.orderId : undefined} orderNumber={item.orderNumber} createdAt={item.createdAt} itemCount={requestUnitCount(item)} />}
+        meta={<OrderMeta orderId={showOrder ? item.orderId : undefined} orderNumber={orderDisplayNumber(item)} createdAt={item.createdAt} itemCount={requestUnitCount(item)} />}
       />
       <p className="mt-[10px] text-[14px]">
         {afterSalesOptionLabel("exchangeReason", item.reasonCode, t)} · {afterSalesOptionLabel("exchangeType", item.exchangeType, t)}

@@ -12,6 +12,11 @@ export type AssistantSendInput = {
   /** The product page the shopper is on, so "this one" means that product. Checked server-side. */
   pageProductSlug?: string;
   /**
+   * The message is the label of one of the chat's own buttons (a suggestion, quick reply or category
+   * tile), not typed text: the server reads it without the AI reading step, so it answers faster.
+   */
+  tapped?: boolean;
+  /**
    * Called with the products and our own wording as soon as they are ready, when the answer is then
    * reworded; the final answer (the promise) replaces it. Not sent to the server.
    */
@@ -73,6 +78,7 @@ export async function sendAssistantMessage(input: AssistantSendInput): Promise<A
       locale: input.locale,
       ...(input.recentProductIds?.length ? { recentProductIds: input.recentProductIds } : {}),
       ...(input.pageProductSlug ? { pageProductSlug: input.pageProductSlug } : {}),
+      ...(input.tapped ? { tapped: true } : {}),
     },
     { headers: guestHeaders(), signal: input.signal },
   );
@@ -96,6 +102,7 @@ export async function sendAssistantMessageStreamed(input: AssistantSendInput): P
       locale: input.locale,
       ...(input.recentProductIds?.length ? { recentProductIds: input.recentProductIds } : {}),
       ...(input.pageProductSlug ? { pageProductSlug: input.pageProductSlug } : {}),
+      ...(input.tapped ? { tapped: true } : {}),
     },
     (event, data) => {
       if (event === "draft") input.onDraft?.(data as AssistantChatResponse);

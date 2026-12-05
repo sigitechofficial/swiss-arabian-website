@@ -52,6 +52,27 @@ describe("hreflang across market websites", () => {
     });
   });
 
+  it("names only the languages each market publishes the page in (UAE-G179)", () => {
+    // UAE has no Arabic homepage published: /ar redirects to /, so it is not named.
+    const languages = buildMarketHreflang({
+      path: "/",
+      ownZoneCode: "KSA",
+      defaultZoneCode: "URD1",
+      sites: [UAE, KSA],
+      catalogPaths: new Map(),
+      servedLanguages: new Map([
+        ["URD1", ["en"]],
+        ["KSA", null],
+      ]),
+    });
+    expect(languages).toEqual({
+      "en-AE": "https://uae.swissarabian.com",
+      "en-SA": "/",
+      "ar-SA": "/ar",
+      "x-default": "https://uae.swissarabian.com",
+    });
+  });
+
   it("does not name a market where the product is not sold (or its catalog cannot be read)", () => {
     const missing = buildMarketHreflang({
       path: "/products/ksa-only",
@@ -91,7 +112,10 @@ describe("hreflang across market websites", () => {
         { zoneCode: "QTR", countryCode: "QA", storefrontUrl: null, languages: [] },
       ],
     } as unknown as StorefrontMarketListResponse;
-    expect(marketSites(list)).toEqual([{ ...KSA, languages: ["ar", "en"] }]);
+    // Each website language with the code the market publishes content under (UAE-G179).
+    expect(marketSites(list)).toEqual([
+      { ...KSA, languages: ["ar", "en"], contentLanguages: { ar: "ar-SA", en: "en-SA" } },
+    ]);
   });
 
   it("a market the shared address serves is at its /~CODE address there; one whose own address is pending is not", () => {
@@ -103,7 +127,11 @@ describe("hreflang across market websites", () => {
       ],
     } as unknown as StorefrontMarketListResponse;
     expect(marketSites(list)).toEqual([
-      { ...KWT, languages: [...fallbackLocaleConfig().locales] },
+      {
+        ...KWT,
+        languages: [...fallbackLocaleConfig().locales],
+        contentLanguages: Object.fromEntries(fallbackLocaleConfig().locales.map((code) => [code, code])),
+      },
     ]);
     // Without a live shared address it cannot be linked.
     expect(marketSites({ ...list, sharedSiteUrl: null })).toEqual([]);

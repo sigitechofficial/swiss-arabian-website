@@ -10,6 +10,7 @@ import { toCatalogProduct } from "@/features/catalog/utils/toCatalogProduct";
 import { useCartStore } from "@/stores/useCartStore";
 import { useUiStore } from "@/stores/useUiStore";
 import { fetchProductCompanions, previewProductCompanions } from "../api/promotions.service";
+import { useBrowsedCollectionSlug } from "@/features/merchandising/utils/browsedCollection";
 import type { CompanionProduct } from "../types/companions";
 import { trackPromotion } from "../utils/promotionAnalytics";
 import { readCurrencyCode, roundMoney } from "@/lib/format/money";
@@ -67,16 +68,23 @@ export function useProductCompanions({
   productId,
   marketCode,
   omitGroupIds = [],
+  omitCollectionSlugs = [],
 }: {
   productId: string;
   marketCode?: string | null;
   /** Groups the page already shows (e.g. its own "you may also like"). */
   omitGroupIds?: string[];
+  /**
+   * Collections the page already shows as a rail of their own (its "More from {collection}"):
+   * a group of the same collection is left out, so one collection is never offered twice.
+   */
+  omitCollectionSlugs?: string[];
 }) {
   const t = useShopCopy();
+  const browsed = useBrowsedCollectionSlug();
   const query = useQuery({
-    queryKey: ["promotion-companions", productId, marketCode ?? ""],
-    queryFn: () => fetchProductCompanions(productId),
+    queryKey: ["promotion-companions", productId, marketCode ?? "", browsed ?? ""],
+    queryFn: () => fetchProductCompanions(productId, browsed),
     enabled: Boolean(productId),
     retry: false,
   });
@@ -145,7 +153,10 @@ export function useProductCompanions({
     };
   }, [productId, selectionKey, t]);
 
-  const groups = (data?.groups ?? []).filter((group) => !omitGroupIds.includes(group.id));
+  const shownCollections = new Set(omitCollectionSlugs.map((slug) => `/collections/${encodeURIComponent(slug)}`));
+  const groups = (data?.groups ?? []).filter(
+    (group) => !omitGroupIds.includes(group.id) && !(group.seeAllPath && shownCollections.has(group.seeAllPath)),
+  );
   const fresh = preview?.key === selectionKey ? preview : null;
 
   function toggle(sku: string) {

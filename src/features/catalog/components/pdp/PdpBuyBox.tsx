@@ -24,13 +24,16 @@ import { hasProductPrice } from "../../utils/productPrice";
 import { noteDotColor } from "../../constants/productDetailContent";
 import type { StorefrontPdpMetafields } from "../../types/pdpMetafields";
 import type { StorefrontReviewSummary } from "../../types/pdpReviews";
-import { familyChips, pyramidNoteChips } from "../../utils/pdpMetafields";
+import { buyBoxNoteChips } from "../../utils/pdpMetafields";
 import { reviewStarsLabel } from "../../utils/pdpReviews";
 import { PdpScentFamily } from "../PdpScentFamily";
 import { PdpBuyBar } from "./PdpBuyBar";
 import { PdpInstalments } from "./PdpInstalments";
+import { PdpOtherBottles } from "./PdpOtherBottles";
 import { PdpShare } from "./PdpShare";
 import { SaInStoreAvailability } from "@/features/stores/components/SaInStoreAvailability";
+import { cutoffParts, useMinutesToCutoff } from "../../hooks/useOrderCutoff";
+import type { StorefrontOrderCutoff } from "../../types/pdpShipping";
 
 type PdpBuyBoxProps = {
   product: CatalogProduct;
@@ -41,9 +44,12 @@ type PdpBuyBoxProps = {
   metafields: StorefrontPdpMetafields | null | undefined;
   daysLine: string | null;
   thresholdLine: string | null;
+  /** The market delivery's same-day dispatch cut-off (UAE-G105); null = none. */
+  orderCutoff?: StorefrontOrderCutoff | null;
   zoneCode: string;
   cartLine: CartLine | undefined;
-  scentFallback: CatalogProduct[];
+  /** The product's first family code from the backend (null: no "same family" picker). */
+  familyCode: string | null;
   /** Canonical product address and share image; no share row without it. */
   share?: { url: string; image?: string | null } | null;
 };
@@ -56,32 +62,27 @@ export function PdpBuyBox({
   metafields,
   daysLine,
   thresholdLine,
+  orderCutoff,
   zoneCode,
   cartLine,
-  scentFallback,
+  familyCode,
   share,
 }: PdpBuyBoxProps) {
   const t = useShopCopy();
   const [offersOpen, setOffersOpen] = useState(false);
   const [quantity, setQuantity] = useState(1);
   const offerOpenerRef = useRef<HTMLElement | null>(null);
+  // Same-day dispatch cut-off of the market's delivery, counted live (UAE-G105).
+  const cutoffMinutes = useMinutesToCutoff(
+    product.isSellable !== false ? orderCutoff : null,
+  );
+  const cutoffLine = cutoffMinutes == null ? null : orderCutoffLine(cutoffMinutes, t);
   const earnPreview = useProductEarnPreview({
     unitPrice: product.price,
     quantity: cartLine?.quantity ?? quantity,
   });
 
-  const family = familyChips(metafields);
-  const pyramidNotes = pyramidNoteChips(metafields);
-  const chips = pyramidNotes.length
-    ? pyramidNotes
-    : family.length
-      ? family
-      : (product.subtitle ?? "")
-          .split("·")
-          .map((part) => part.trim())
-          .filter(Boolean)
-          .slice(0, 3);
-  const familyCode = family[0]?.toLowerCase().replace(/[^a-z0-9]+/g, "") || null;
+  const chips = buyBoxNoteChips(metafields);
 
   return (
     <div className={pdpPanel}>
@@ -122,10 +123,26 @@ export function PdpBuyBox({
         <PdpInstalments price={product.price} currency={product.currency} />
       ) : null}
 
+      {product.fewLeft && hasProductPrice(product) && product.isSellable !== false ? (
+        // The market's real stock at or under its own number (UAE-G103): a fact, never a timer.
+        <p className="m-0 mt-1 text-[0.9rem] font-semibold text-copper" data-few-left>
+          {t("pdp.fewLeft", { count: product.fewLeft })}
+        </p>
+      ) : null}
+
       <EarnPreviewNote preview={earnPreview.preview} />
 
-      {daysLine || thresholdLine ? (
+      {daysLine || thresholdLine || cutoffLine ? (
         <ul className={pdpPromises} role="list">
+          {cutoffLine ? (
+            <li className={pdpPromise} data-order-cutoff>
+              <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
+                <circle cx="10" cy="10" r="7" />
+                <path d="M10 6v4l2.5 2" />
+              </svg>
+              <span>{cutoffLine}</span>
+            </li>
+          ) : null}
           {daysLine ? (
             <li className={pdpPromise}>
               <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
@@ -148,10 +165,11 @@ export function PdpBuyBox({
         </ul>
       ) : null}
 
+      <PdpOtherBottles productId={product.id} zoneCode={zoneCode} />
       <PdpBuyBar product={product} cartLine={cartLine} onQuantityChange={setQuantity} />
       <SaInStoreAvailability sku={product.sku} zoneCode={zoneCode} />
       {share ? <PdpShare url={share.url} title={product.title} image={share.image} /> : null}
-      <PdpScentFamily current={product} familyCode={familyCode} zoneCode={zoneCode} fallback={scentFallback} />
+      <PdpScentFamily current={product} familyCode={familyCode} zoneCode={zoneCode} />
       <OffersForYou
         product={product}
         quantity={quantity}
@@ -161,4 +179,15 @@ export function PdpBuyBox({
       />
     </div>
   );
+}
+
+/** "Order within 2 h 15 min for dispatch today." (UAE-G105). */
+function orderCutoffLine(minutesLeft: number, t: ReturnType<typeof useShopCopy>): string {
+  const { hours, minutes } = cutoffParts(minutesLeft);
+  const time = !hours
+    ? t("pdp.shipping.cutoffMinutes", { minutes: String(minutes) })
+    : !minutes
+      ? t("pdp.shipping.cutoffHours", { hours: String(hours) })
+      : t("pdp.shipping.cutoffHoursMinutes", { hours: String(hours), minutes: String(minutes) });
+  return t("pdp.shipping.cutoff", { time });
 }

@@ -262,8 +262,8 @@ export function useCheckoutForm() {
     () => (hydrated ? lines : []),
     [hydrated, lines],
   );
-  // Only API-backed lines are part of the checkout session. Local-only lines
-  // (static catalogue items with no SKU) would never reach the order.
+  // Only lines the cart API holds are part of the checkout session (a line saved
+  // before the API answered, or from an older browser copy, is left out).
   const orderableLines = useMemo(
     () => visibleLines.filter((line) => line.cartItemId),
     [visibleLines],

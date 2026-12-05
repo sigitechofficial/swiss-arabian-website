@@ -9,7 +9,10 @@ import { resolveCatalogImageUrl } from "@/features/catalog/utils/resolveCatalogI
 import { formatMoney } from "@/lib/format/money";
 import { useAddCatalogProduct } from "@/features/cart/hooks/useAddCatalogProduct";
 import { LocaleLink } from "@/lib/i18n/LocaleLink";
-import { useShopCopy } from "@/lib/i18n/useShopCopy";
+import { offerLineForCard } from "@/features/promotions/types/discovery";
+import { OfferLineMark } from "@/features/promotions/components/OfferLineMark";
+import { AssistantCopyProvider, chatWordingLocale, useAssistantCopy, useChatTranslator } from "@/features/assistant/assistantCopy";
+import { toLocale } from "@/lib/i18n/locales";
 import {
   clearAssistantHistory,
   fetchAssistantHistory,
@@ -27,6 +30,7 @@ import { AfterSalesCards } from "./AfterSalesCards";
 import { AssistantAvatar, SuggestionIcon } from "./AssistantAvatar";
 import { ReplyText } from "./ReplyText";
 import { ComparisonTable } from "./ComparisonTable";
+import { OfferCards } from "./OfferCards";
 import { WritingText } from "./WritingText";
 import { assistantFont } from "../assistantFont";
 import { AssistantReturnFlow } from "./AssistantReturnFlow";
@@ -45,6 +49,7 @@ import { readSellingMoney } from "@/features/catalog/utils/priceSummary";
 import { ABOVE_BOTTOM_BAR } from "@/lib/layout/bottomBar";
 import { usePathname } from "next/navigation";
 import { ChatBag } from "./ChatBag";
+import { ChatBagNext } from "./ChatBagNext";
 import { displayProductName } from "./productName";
 import { ChatStockAlert } from "./ChatStockAlert";
 
@@ -77,7 +82,7 @@ export type AssistantBrowseTile = { label: string; image: string; href: string }
 
 /** The greeting's photo tiles: tapping one asks for that category in the chat. */
 function BrowseTiles({ tiles, disabled, onAsk }: { tiles: AssistantBrowseTile[]; disabled: boolean; onAsk: (label: string) => void }) {
-  const copy = useShopCopy();
+  const copy = useAssistantCopy();
   return (
     <div data-assistant-browse>
       <p className="m-0 mb-1.5 px-0.5 text-[11px] font-semibold uppercase tracking-[0.08em] opacity-60">{copy("assistant.browseTitle")}</p>
@@ -118,9 +123,9 @@ const GRID_MAX = 4;
 /** The least time the typing dots show, in milliseconds. */
 const TYPING_MIN_MS = 450;
 
-/** A bubble shows something besides its text: products, a comparison or after-sales cards. */
+/** A bubble shows something besides its text: products, a comparison, after-sales or offer cards. */
 const hasContent = (bubble: AssistantBubble) =>
-  Boolean(bubble.cards?.length || bubble.comparison || bubble.afterSales);
+  Boolean(bubble.cards?.length || bubble.comparison || bubble.afterSales || bubble.offers?.length);
 
 /**
  * An answer that will not be finished (stopped, closed, failed): what is already shown stays as it is
@@ -156,7 +161,7 @@ function HandoffForm({
   onSend: (values: HandoffValues) => Promise<void>;
   onCancel: () => void;
 }) {
-  const copy = useShopCopy();
+  const copy = useAssistantCopy();
   const [values, setValues] = useState<HandoffValues>({ name: "", email: "", phone: "", note: "" });
   const [problem, setProblem] = useState<string | null>(null);
   const [sending, setSending] = useState(false);
@@ -261,7 +266,7 @@ function SizeChooser({
   onPick: (size: AssistantCardSize) => void;
   onCancel: () => void;
 }) {
-  const copy = useShopCopy();
+  const copy = useAssistantCopy();
   return (
     <div role="group" aria-label={copy("assistant.chooseSize")} data-assistant-sizes className="sa-assistant-rise flex flex-col gap-1">
       <span className="px-1 text-[11px] font-semibold opacity-70">{copy("assistant.chooseSize")}</span>
@@ -305,11 +310,35 @@ function NoPhoto({ size }: { size: number }) {
 }
 
 /**
+ * The live offer the shop shows on a product, in the shop's own words with its condition or code
+ * ("Buy 3, 15% off"), as the line under the price on the shop's own product cards: text with a tag
+ * mark, never a pill, so it does not read as a price badge. Left off when the card is on a
+ * compare-at sale and the offer names a different percentage (never two percentages on a card).
+ * Inside the card's link: the card opens the product.
+ */
+function OfferLine({ offer, salePercent }: { offer: NonNullable<AssistantCard["offer"]>; salePercent: number }) {
+  const line = offerLineForCard({ ...offer, percent: offer.percent ?? null }, salePercent);
+  if (!line) return null;
+  return (
+    <span
+      data-assistant-offer-tag
+      title={offer.title || undefined}
+      className="flex min-w-0 items-start gap-1 text-[11px] font-medium leading-[1.3] text-terra [&>svg]:mt-[0.15em] [&>svg]:size-[0.9em] [&>svg]:shrink-0"
+    >
+      <OfferLineMark />
+      <span dir="auto" className="line-clamp-2">
+        {offer.badge}
+      </span>
+    </span>
+  );
+}
+
+/**
  * One product in a ranked list ("top 10"): number, small photo, name and price, and the Add (or
  * Notify me) button. More than four products read better as a list than as a long grid.
  */
 function ProductRow({ card, rank, onAdd, onNotify }: ProductCardProps & { rank: number }) {
-  const copy = useShopCopy();
+  const copy = useAssistantCopy();
   const view = useProductView({ card, onAdd });
   const inner = (
     <>
@@ -339,7 +368,17 @@ function ProductRow({ card, rank, onAdd, onNotify }: ProductCardProps & { rank: 
             </span>
           ) : null}
           {view.soldOut ? <span className="text-[11px] opacity-60">{copy("assistant.outOfStock")}</span> : null}
+          {card.fewLeft && !view.soldOut ? (
+            <span data-assistant-few-left className="text-[11px] font-semibold text-terra">
+              {copy("assistant.fewLeft", { count: card.fewLeft })}
+            </span>
+          ) : null}
         </span>
+        {card.offer && !view.soldOut ? (
+          <span className="mt-0.5 block">
+            <OfferLine offer={card.offer} salePercent={view.percentOff} />
+          </span>
+        ) : null}
       </span>
     </>
   );
@@ -393,7 +432,7 @@ function ProductRow({ card, rank, onAdd, onNotify }: ProductCardProps & { rank: 
 }
 
 function ProductCard({ card, onAdd, onNotify }: ProductCardProps) {
-  const copy = useShopCopy();
+  const copy = useAssistantCopy();
   const { state, image, hoverImage, price, compareAt, currency, showPrice, onSale, percentOff, soldOut, canAdd, add, sizes, choosing, setChoosing } = useProductView({
     card,
     onAdd,
@@ -443,6 +482,16 @@ function ProductCard({ card, onAdd, onNotify }: ProductCardProps) {
         <span className="mt-1 px-0.5 text-[12.5px] font-semibold">
           {onSale ? <s className="me-1.5 font-normal opacity-50">{formatMoney(compareAt, currency)}</s> : null}
           {formatMoney(price, currency)}
+        </span>
+      ) : null}
+      {card.offer && !soldOut ? (
+        <span className="mt-1 block px-0.5">
+          <OfferLine offer={card.offer} salePercent={percentOff} />
+        </span>
+      ) : null}
+      {card.fewLeft && !soldOut ? (
+        <span data-assistant-few-left className="mt-0.5 px-0.5 text-[11px] font-semibold text-terra">
+          {copy("assistant.fewLeft", { count: card.fewLeft })}
         </span>
       ) : null}
     </>
@@ -515,7 +564,10 @@ export function AssistantWidget({
   browse,
   memory = assistantMemoryApi,
 }: Props) {
-  const copy = useShopCopy();
+  // The language the chat is held in: the page's until an answer says otherwise (UAE-G170).
+  const [chatLang, setChatLang] = useState<string | null>(null);
+  const pageLocale = toLocale(locale);
+  const copy = useChatTranslator(chatLang, pageLocale);
   const firstName = useAuthStore((state) => state.user?.firstName?.trim() || null);
   const addCatalogProduct = useAddCatalogProduct();
   const addToBag = addToBagProp ?? ((product) => addCatalogProduct({ ...product, title: product.name }));
@@ -592,9 +644,10 @@ export function AssistantWidget({
   const [unseenReply, setUnseenReply] = useState(false);
   const [confirmingClear, setConfirmingClear] = useState(false);
   const accent = getBrandConfig().themeKey === "sapil" ? "bg-sapil-accent" : "bg-terra";
-  // "Swiss Arabian Concierge" / "Sapil Concierge": the house's own name, in the page language when it has one.
+  // "Swiss Arabian Concierge" / "Sapil Concierge": the house's own name, in the chat's language when it has one.
   const brandNames = getBrandConfig().name as Record<string, string | undefined>;
-  const title = copy("assistant.titleBrand", { brand: brandNames[locale.split("-")[0]] ?? brandNames.en ?? "" });
+  const wordingLang = chatWordingLocale(chatLang, pageLocale).split("-")[0];
+  const title = copy("assistant.titleBrand", { brand: brandNames[wordingLang] ?? brandNames.en ?? "" });
 
   const nextId = () => `m${(idCounter.current += 1)}`;
   const pageProductSlug = productSlugFrom(usePathname());
@@ -641,6 +694,8 @@ export function AssistantWidget({
       }
       setRetentionDays(history.retentionDays ?? null);
       if (history.messages.length > 0) {
+        // The window speaks the language the chat is held in (its latest answer's).
+        if (history.lang) setChatLang(history.lang);
         setBubbles(
           history.messages.map((m) => ({
             id: nextId(),
@@ -648,6 +703,7 @@ export function AssistantWidget({
             text: m.text,
             ...(m.cards?.length ? { cards: m.cards } : {}),
             ...(m.comparison ? { comparison: m.comparison } : {}),
+            ...(m.offers?.length ? { offers: m.offers } : {}),
           })),
         );
       } else {
@@ -939,7 +995,8 @@ export function AssistantWidget({
   };
 
   const submit = useCallback(
-    async (raw: string) => {
+    /** `tapped`: the text is one of the chat's own buttons, not typed (answered faster, G84). */
+    async (raw: string, tapped = false) => {
       const text = raw.trim();
       if (!text || busy) return;
       setDraft("");
@@ -986,6 +1043,7 @@ export function AssistantWidget({
           cards: response.reply.cards,
           comparison: response.reply.comparison,
           afterSales: response.reply.afterSales,
+          offers: response.reply.offers,
           seeAllHref: response.reply.seeAllHref,
           quickReplies: response.reply.quickReplies,
           actions: response.reply.actions,
@@ -1005,6 +1063,7 @@ export function AssistantWidget({
           cards: early?.cards,
           comparison: early?.comparison,
           afterSales: early?.afterSales,
+          offers: early?.offers,
           seeAllHref: early?.seeAllHref,
           drafting: true,
           live: true,
@@ -1018,6 +1077,7 @@ export function AssistantWidget({
             locale,
             recentProductIds: recentProductIds().length ? recentProductIds() : undefined,
             ...(pageProductSlug ? { pageProductSlug } : {}),
+            ...(tapped ? { tapped: true } : {}),
             onDraft: (draftAnswer) => {
               early = draftAnswer.reply;
               redraw();
@@ -1039,6 +1099,7 @@ export function AssistantWidget({
         if (mine !== requestNo.current) return;
         if (!openRef.current) setUnread((n) => n + 1);
         place(result);
+        if (result.lang) setChatLang(result.lang);
         // After the first product answer, a signed-in customer is asked once whether to remember their taste.
         if (signedIn && memoryConsent.current === "NOT_ASKED" && result.reply.cards.length > 0) {
           memoryConsent.current = "DECLINED"; // asked: not again in this visit, whatever they answer
@@ -1101,7 +1162,7 @@ export function AssistantWidget({
   };
 
   return (
-    <>
+    <AssistantCopyProvider translator={copy}>
       {open ? (
         <section
           id={panelId}
@@ -1280,6 +1341,7 @@ export function AssistantWidget({
                     {bubble.afterSales ? (
                       <AfterSalesCards view={bubble.afterSales} accent={accent} onStart={flow || flowBusy ? undefined : startFlow} />
                     ) : null}
+                    {bubble.offers?.length ? <OfferCards offers={bubble.offers} accent={accent} /> : null}
                     {bubble.cards && bubble.cards.length > GRID_MAX ? (
                       <ol className="m-0 list-none divide-y divide-black/[0.06] rounded-2xl border border-black/[0.07] bg-[#fcfaf6] p-1.5" data-assistant-cards data-assistant-ranked>
                         {bubble.cards.map((card, index) => (
@@ -1390,7 +1452,7 @@ export function AssistantWidget({
                         )
                       : null}
                     {bubble.welcome && browse && browse.length >= 2 && !pageProductSlug ? (
-                      <BrowseTiles tiles={browse} disabled={busy} onAsk={(label) => void submit(copy("assistant.browseAsk", { label }))} />
+                      <BrowseTiles tiles={browse} disabled={busy} onAsk={(label) => void submit(copy("assistant.browseAsk", { label }), true)} />
                     ) : null}
                     {bubble.quickReplies && bubble.quickReplies.length > 0 ? (
                       bubble.welcome ? (
@@ -1400,7 +1462,7 @@ export function AssistantWidget({
                               key={label}
                               type="button"
                               disabled={busy}
-                              onClick={() => void submit(label)}
+                              onClick={() => void submit(label, true)}
                               className="group flex w-full cursor-pointer items-center gap-3 border-b border-black/[0.06] px-3.5 py-3 text-start text-[13px] font-medium text-sa-primary transition last:border-b-0 hover:bg-cream focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-black/40 disabled:opacity-50"
                             >
                               <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-cream text-terra transition group-hover:bg-white">
@@ -1420,7 +1482,7 @@ export function AssistantWidget({
                               key={label}
                               type="button"
                               disabled={busy}
-                              onClick={() => void submit(label)}
+                              onClick={() => void submit(label, true)}
                               className="max-w-full cursor-pointer truncate rounded-full border border-black/[0.12] bg-white px-2.5 py-1 text-[11px] font-medium text-sa-primary transition hover:border-sa-primary hover:bg-sa-primary hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-black/40 disabled:opacity-50"
                             >
                               {label}
@@ -1431,6 +1493,7 @@ export function AssistantWidget({
                     ) : null}
                     </>
                   ) : null}
+                  {bubble.bagLinks ? <ChatBagNext accent={accent} /> : null}
                   {bubble.bagLinks ? (
                     <div className="flex flex-wrap gap-2" data-assistant-bag-links>
                       <LocaleLink href="/cart" className="rounded-full bg-sa-primary px-4 py-2 text-[12px] font-semibold text-white no-underline transition hover:opacity-90">
@@ -1625,6 +1688,6 @@ export function AssistantWidget({
           </span>
         ) : null}
       </button>
-    </>
+    </AssistantCopyProvider>
   );
 }

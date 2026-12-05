@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import { useShopCopy } from "@/lib/i18n/useShopCopy";
+import { useAssistantCopy } from "@/features/assistant/assistantCopy";
 
 export type GuestReturnValues = { kind: "RETURN" | "EXCHANGE"; orderNumber: string; code: string };
 
@@ -19,7 +19,7 @@ export function GuestReturnForm({
   onStart: (values: GuestReturnValues) => void;
   onCancel: () => void;
 }) {
-  const copy = useShopCopy();
+  const copy = useAssistantCopy();
   const [kind, setKind] = useState<"RETURN" | "EXCHANGE">("RETURN");
   const [orderNumber, setOrderNumber] = useState("");
   const [code, setCode] = useState("");

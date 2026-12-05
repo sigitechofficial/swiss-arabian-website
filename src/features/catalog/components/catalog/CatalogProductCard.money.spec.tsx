@@ -30,6 +30,31 @@ function product(price: number, currency: string): CatalogProduct {
   } as CatalogProduct;
 }
 
+describe("the offer line on a shop product card (G205)", () => {
+  it("is a line of text under the price, read as written, not a badge on the photo", () => {
+    render(
+      <CatalogProductCard
+        product={product(250, "AED")}
+        promotionBadge="Buy 3, 15% off"
+        promotionLabel="Any 3 oils, 15% off"
+      />,
+    );
+    const line = screen.getByText("Buy 3, 15% off").closest("[data-card-offer-line]");
+    expect(line).toHaveAttribute("title", "Any 3 oils, 15% off");
+    expect(line).not.toHaveAttribute("aria-label");
+    expect(line?.querySelector("svg")).toHaveAttribute("aria-hidden", "true");
+    // After the price, in the card's text block.
+    const price = screen.getByText("AED 250.00");
+    expect(price.compareDocumentPosition(line as Element) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(price.parentElement).toContainElement(line as HTMLElement);
+  });
+
+  it("is left off a product waiting for stock", () => {
+    render(<CatalogProductCard product={{ ...product(250, "AED"), inStock: false }} promotionBadge="20% off" />);
+    expect(screen.queryByText("20% off")).toBeNull();
+  });
+});
+
 describe("prices in a three-decimal currency", () => {
   it("shows a KWD product card price with all three decimals", () => {
     render(<CatalogProductCard product={product(10.12, "KWD")} />);

@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { fetchProductBySlug } from "@/features/catalog/api/catalog.service";
 import { type StockAlertProduct, useStockAlert } from "@/features/catalog/hooks/useStockAlert";
-import { useShopCopy } from "@/lib/i18n/useShopCopy";
+import { useAssistantCopy } from "@/features/assistant/assistantCopy";
 import { useAuthStore } from "@/stores/useAuthStore";
 import type { AssistantCard } from "../types";
 import { displayProductName } from "./productName";
@@ -15,7 +15,7 @@ import { displayProductName } from "./productName";
  * Add button does.
  */
 export function ChatStockAlert({ card, zoneCode }: { card: AssistantCard; zoneCode: string }) {
-  const copy = useShopCopy();
+  const copy = useAssistantCopy();
   const [product, setProduct] = useState<StockAlertProduct | null>(null);
   const [notFound, setNotFound] = useState(false);
   const missing = !card.slug || notFound;
@@ -56,7 +56,7 @@ export function ChatStockAlert({ card, zoneCode }: { card: AssistantCard; zoneCo
 }
 
 function StockAlertForm({ product, name }: { product: StockAlertProduct | null; name?: string }) {
-  const copy = useShopCopy();
+  const copy = useAssistantCopy();
   // A signed-in customer's own email is filled in; they can change it.
   const signedInEmail = useAuthStore((state) => state.user?.email ?? "");
   const { email, setEmail, busy, done, error, submit } = useStockAlert(

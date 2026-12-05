@@ -103,7 +103,8 @@ describe("AssistantWidget", () => {
     await open(user);
     await user.click(await screen.findByRole("button", { name: "Suggest me something" }));
     await waitFor(() => expect(send).toHaveBeenCalledTimes(1));
-    expect(send.mock.calls[0][0]).toMatchObject({ message: "Suggest me something" });
+    // Marked as a tap: the server reads our own words without the AI reading step (G84).
+    expect(send.mock.calls[0][0]).toMatchObject({ message: "Suggest me something", tapped: true });
   });
 
   it("shows product cards with a price and a link to the product page", async () => {

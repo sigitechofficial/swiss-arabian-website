@@ -57,6 +57,7 @@ export type CmsProductCard = {
   inventorySummary?: {
     availableQty?: number | string | null;
     hasAvailableInventory?: boolean;
+    fewLeft?: number | null;
   } | null;
   isVisible?: boolean;
   isSellable?: boolean;

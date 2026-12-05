@@ -38,7 +38,15 @@ import {
   pageOwnMarketCode,
   resolveCatalogMarketFor,
 } from "@/lib/seo/serverMarket";
-import { buildMarketHreflang, catalogPathsFor, marketSites } from "@/lib/seo/marketAlternates";
+import {
+  buildMarketHreflang,
+  catalogPathsFor,
+  marketSites,
+  siteContentLanguage,
+  type MarketSite,
+} from "@/lib/seo/marketAlternates";
+import { servedLocaleConfig, type ServedLanguagesFor } from "@/lib/seo/servedLanguages";
+import { marketContentLanguage } from "@/features/markets/utils/marketContentLanguage";
 
 export { resolveCatalogMarketFor } from "@/lib/seo/serverMarket";
 
@@ -238,6 +246,11 @@ export type CatalogMetadataInput = {
    * search results never show a blank or random snippet.
    */
   listing?: boolean;
+  /**
+   * For a page the admin publishes per language (homepage, text pages): which languages serve
+   * it. hreflang and Open Graph then name only those (UAE-G179). Omitted: every language.
+   */
+  servedLanguages?: ServedLanguagesFor;
 };
 
 const META_DESCRIPTION_MAX = 160;
@@ -266,22 +279,36 @@ export function listingMetaDescription(t: Translator, title: string, brandName: 
 export async function catalogMetadata(
   input: CatalogMetadataInput,
 ): Promise<Metadata> {
-  const { zoneCode, market } = await resolveServerCatalogMarket(input.locale);
+  const { zoneCode, market, languages: marketLanguageRows } = await resolveServerCatalogMarket(input.locale);
   const brand = await loadBrandIdentityFor(input.locale, zoneCode);
+  const marketConfig = await serverLocaleConfig();
+  // The languages this page is published in, on this website (default always).
+  const ownServed = input.servedLanguages
+    ? await input.servedLanguages({
+        zoneCode,
+        host: null,
+        languages: marketConfig.locales,
+        contentLanguage: (code) => marketContentLanguage(marketLanguageRows, code) ?? code,
+      })
+    : null;
   const metadata = buildCatalogMetadata(input, {
     brand,
     countryCode: "countryCode" in market ? market.countryCode : null,
     t: await getTranslator(input.locale),
-    localeConfig: await serverLocaleConfig(),
+    localeConfig: servedLocaleConfig(marketConfig, ownServed),
   });
   // On a market website: hreflang across the brand's market websites.
-  const languages = await crossMarketLanguages(input.path);
+  const languages = await crossMarketLanguages(input.path, input.servedLanguages, ownServed);
   if (languages) metadata.alternates = { ...metadata.alternates, languages };
   return metadata;
 }
 
 /** hreflang across market websites for this page, or null (language-only alternates stay). */
-async function crossMarketLanguages(path: string): Promise<Record<string, string> | null> {
+async function crossMarketLanguages(
+  path: string,
+  servedLanguages?: ServedLanguagesFor,
+  ownServed?: readonly string[] | null,
+): Promise<Record<string, string> | null> {
   const list = await loadServerMarkets();
   // A market website's market, or the market of a page under `/~CODE` on the shared address.
   const ownZoneCode = await pageOwnMarketCode();
@@ -294,7 +321,34 @@ async function crossMarketLanguages(path: string): Promise<Record<string, string
     defaultZoneCode: list?.brandDefaultMarketCode ?? null,
     sites,
     catalogPaths: await catalogPathsFor(sites, ownZoneCode, path),
+    servedLanguages: servedLanguages
+      ? await servedLanguagesPerSite(sites, ownZoneCode, servedLanguages, ownServed ?? null)
+      : undefined,
   });
+}
+
+/** Each market website's languages serving the page (the own website's already known). */
+export async function servedLanguagesPerSite(
+  sites: MarketSite[],
+  ownZoneCode: string,
+  servedLanguages: ServedLanguagesFor,
+  ownServed: readonly string[] | null,
+): Promise<Map<string, readonly string[] | null>> {
+  return new Map(
+    await Promise.all(
+      sites.map(async (site) => [
+        site.zoneCode,
+        site.zoneCode === ownZoneCode
+          ? ownServed
+          : await servedLanguages({
+              zoneCode: site.zoneCode,
+              host: site.host,
+              languages: site.languages,
+              contentLanguage: (code) => siteContentLanguage(site, code),
+            }),
+      ] as const),
+    ),
+  );
 }
 
 export function buildCatalogMetadata(

@@ -1,12 +1,13 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { fetchAssistantEnabled, sendAssistantMessageStreamed } from "./assistant.service";
+import { fetchAssistantEnabled, sendAssistantMessage, sendAssistantMessageStreamed } from "./assistant.service";
 
 const apiGet = vi.hoisted(() => vi.fn());
+const apiPost = vi.hoisted(() => vi.fn());
 const apiPostStream = vi.hoisted(() => vi.fn());
 
 vi.mock("@/lib/api/apiClient", () => ({
   apiGet: (...args: unknown[]) => apiGet(...args),
-  apiPost: vi.fn(),
+  apiPost: (...args: unknown[]) => apiPost(...args),
   apiPut: vi.fn(),
   apiDelete: vi.fn(),
   apiPostStream: (...args: unknown[]) => apiPostStream(...args),
@@ -77,5 +78,23 @@ describe("fetchAssistantEnabled", () => {
     await expect(fetchAssistantEnabled("QTR")).resolves.toBe(false);
     apiGet.mockImplementation(() => Promise.reject(new Error("down")));
     await expect(fetchAssistantEnabled("QTR")).resolves.toBe(false);
+  });
+});
+
+/** G84: a tap on the chat's own button says so; typed text does not. */
+describe("sendAssistantMessage", () => {
+  beforeEach(() => {
+    apiPost.mockReset();
+    apiPost.mockResolvedValue({ conversationId: null, lang: "en", reply: {} });
+  });
+
+  it("marks a tapped button", async () => {
+    await sendAssistantMessage({ message: "Bestsellers", zoneCode: "UAE", locale: "en", tapped: true });
+    expect(apiPost.mock.calls[0][1]).toEqual({ message: "Bestsellers", zoneCode: "UAE", locale: "en", tapped: true });
+  });
+
+  it("sends typed text without the mark", async () => {
+    await sendAssistantMessage({ message: "bestsellers?", zoneCode: "UAE", locale: "en" });
+    expect(apiPost.mock.calls[0][1]).toEqual({ message: "bestsellers?", zoneCode: "UAE", locale: "en" });
   });
 });

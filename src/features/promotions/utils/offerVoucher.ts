@@ -1,4 +1,4 @@
-import type { DiscoveryOffer } from "../types/discovery";
+import { offerEndDay, type DiscoveryOffer } from "../types/discovery";
 import type { OfferContext, OfferIcon, OfferValue, PdpOffer } from "../types/offerVoucher";
 import type { MessageKey, Translator } from "@/lib/i18n/messages";
 
@@ -66,13 +66,28 @@ export function resolveOfferValue(value: OfferValue | undefined, ctx: OfferConte
   return (typeof value === "function" ? value(ctx) : value).trim();
 }
 
-export function bundlePercent(offers: PdpOffer[]): string | null {
-  const source = offers
-    .filter((offer) => offer.icon === "bundle")
-    .map((offer) => `${offer.headline ?? ""} ${offer.short ?? ""} ${typeof offer.title === "string" ? offer.title : ""}`)
-    .join(" ");
-  const match = source.match(/(\d{1,3})\s*%/);
-  return match ? match[1] : null;
+/**
+ * What the offer stamp shows (UAE-G208): the largest percentage any offer gives, read from
+ * the server's number, never from the wording. "Up to" only when it is the top of a range:
+ * more than one percentage offer, or a spend ladder. Null when no offer is a percentage:
+ * the stamp then counts the offers.
+ */
+export function offerStamp(offers: PdpOffer[]): { percent: string; upTo: boolean } | null {
+  const rated = offers.filter(
+    (offer): offer is PdpOffer & { percentOff: number } =>
+      typeof offer.percentOff === "number" && offer.percentOff > 0,
+  );
+  if (!rated.length) return null;
+  const best = rated.reduce((top, offer) => (offer.percentOff > top.percentOff ? offer : top));
+  return {
+    percent: String(Number(best.percentOff.toFixed(2))),
+    upTo: rated.length > 1 || Boolean(best.percentIsTop),
+  };
+}
+
+function percentNumber(value: string | null | undefined): number | undefined {
+  const number = Number(value ?? "");
+  return Number.isFinite(number) && number > 0 ? number : undefined;
 }
 
 export function voucherSubline(offers: PdpOffer[], t: Translator): string {
@@ -91,8 +106,14 @@ export function voucherSubline(offers: PdpOffer[], t: Translator): string {
   return t("promo.plusMore", { more });
 }
 
-export function mapDiscoveryOffers(offers: DiscoveryOffer[], t: Translator): PdpOffer[] {
+export function mapDiscoveryOffers(
+  offers: DiscoveryOffer[],
+  t: Translator,
+  /** The market clock and page language, for each offer's end date (UAE-G103); none, no end date. */
+  when?: { timeZone: string; locale: string },
+): PdpOffer[] {
   return offers.map((offer, index) => {
+    const endDay = when ? offerEndDay(offer.endsAt, when.timeZone, when.locale) : null;
     const icon = offerIcon(offer);
     const badge = offer.badge.trim();
     const title = badge || offer.publicTitle.trim();
@@ -113,6 +134,8 @@ export function mapDiscoveryOffers(offers: DiscoveryOffer[], t: Translator): Pdp
       headline,
       title,
       text: detail || undefined,
+      percentOff: percentNumber(offer.percentOff),
+      percentIsTop: offer.mechanic === "TIERED_SPEND",
       progress: goal
         ? (ctx) => {
             const value = Math.min(goal, Math.max(0, ctx.subtotal));
@@ -125,6 +148,7 @@ export function mapDiscoveryOffers(offers: DiscoveryOffer[], t: Translator): Pdp
           }
         : undefined,
       action,
+      ...(endDay ? { ends: t("promo.endsOn", { date: endDay }) } : {}),
     };
   });
 }
