@@ -188,6 +188,7 @@ export function ProductDetailPageView({
         content={content}
         metafields={metafields}
         formatLabel={formatLabel}
+        collectionName={moreFromCollection?.name ?? null}
         notesHeading={notesHeading}
         notesRows={notesRows}
         notesBlurb={metafields?.fragrance_notes?.trim()}

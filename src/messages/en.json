@@ -2660,7 +2660,6 @@
   "pdp.composition.perfumer": "Perfumer",
   "pdp.composition.format": "Format",
   "pdp.composition.collection": "Collection",
-  "pdp.composition.signature": "Signature",
   "pdp.composition.origin": "Origin",
   "pdp.composition.code": "Product code: {code}",
   "cms.preview.expired": "Preview expired",

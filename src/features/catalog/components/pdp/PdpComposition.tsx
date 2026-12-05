@@ -40,7 +40,7 @@ import {
   specs,
   specsRow,
 } from "@/styles/pdpChrome";
-import { COLLECTION_LABELS, type CatalogProduct } from "../../constants/catalogProducts";
+import type { CatalogProduct } from "../../constants/catalogProducts";
 import type { ProductDetailContent } from "../../constants/productDetailContent";
 import type { StorefrontPdpMetafields } from "../../types/pdpMetafields";
 
@@ -76,6 +76,8 @@ type PdpCompositionProps = {
   content: ProductDetailContent;
   metafields: StorefrontPdpMetafields | null | undefined;
   formatLabel: string;
+  /** The product's own collection in this market (its "More from" collection), if any. */
+  collectionName?: string | null;
   notesHeading: string;
   notesRows: CompositionNote[];
   notesBlurb?: string;
@@ -122,6 +124,7 @@ export function PdpComposition({
   content,
   metafields,
   formatLabel,
+  collectionName,
   notesHeading,
   notesRows,
   notesBlurb,
@@ -133,13 +136,18 @@ export function PdpComposition({
   const t = useShopCopy();
   const locale = useShopLocale();
 
+  // A tab with nothing to say is not shown: no empty "How to wear" or
+  // "Authenticity" panel, no story tab without a story (UAE-G216).
   const compositionTabs = useMemo(() => {
     return TABS.filter((tab) => {
+      if (tab.id === "story") return Boolean(content.story?.trim());
       if (tab.id === "notes") return showNotes;
+      if (tab.id === "wear") return Boolean(content.wear?.trim());
       if (tab.id === "ship") return Boolean(shippingCopy);
+      if (tab.id === "auth") return Boolean(content.authenticity?.trim());
       return true;
     });
-  }, [showNotes, shippingCopy]);
+  }, [content.story, content.wear, content.authenticity, showNotes, shippingCopy]);
 
   // Tabs on desktop (one panel stays open) and an accordion below 767px,
   // where every item starts closed. Until the shopper picks a tab (or the
@@ -257,14 +265,19 @@ export function PdpComposition({
                       <dd>{metafields.perfumer.trim()}</dd>
                     </div>
                   ) : null}
-                  <div className={specsRow}>
-                    <dt>{t("pdp.composition.format")}</dt>
-                    <dd>{formatLabel}</dd>
-                  </div>
-                  <div className={specsRow}>
-                    <dt>{t("pdp.composition.collection")}</dt>
-                    <dd>{COLLECTION_LABELS[product.collection] ?? t("pdp.composition.signature")}</dd>
-                  </div>
+                  {formatLabel.trim() ? (
+                    <div className={specsRow}>
+                      <dt>{t("pdp.composition.format")}</dt>
+                      <dd>{formatLabel.trim()}</dd>
+                    </div>
+                  ) : null}
+                  {/* The product's real collection; never an invented one (UAE-G216). */}
+                  {collectionName?.trim() ? (
+                    <div className={specsRow}>
+                      <dt>{t("pdp.composition.collection")}</dt>
+                      <dd>{collectionName.trim()}</dd>
+                    </div>
+                  ) : null}
                   <div className={specsRow}>
                     <dt>{t("pdp.composition.origin")}</dt>
                     <dd>{originName(locale)}</dd>
