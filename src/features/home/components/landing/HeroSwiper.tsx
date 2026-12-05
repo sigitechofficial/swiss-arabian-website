@@ -1,5 +1,6 @@
 "use client";
 
+import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { HERO_SLIDES, type HeroSlide } from "../../constants/heroSlides";
@@ -33,6 +34,7 @@ export function HeroSwiper({
   autoplayIntervalMs = DEFAULT_AUTOPLAY_MS,
   showNavigation = true,
 }: HeroSwiperProps = {}) {
+  const copy = useShopCopy();
   const [index, setIndex] = useState(0);
   const [paused, setPaused] = useState(false);
   const prefersReducedMotion = useReducedMotion();
@@ -130,7 +132,7 @@ export function HeroSwiper({
           <button
             type="button"
             className={`${heroArrow} ${heroArrowPrev}`}
-            aria-label="Previous slide"
+            aria-label={copy("landing.hero.previousSlide")}
             onClick={goPrev}
           >
             <svg
@@ -146,7 +148,7 @@ export function HeroSwiper({
           <button
             type="button"
             className={`${heroArrow} ${heroArrowNext}`}
-            aria-label="Next slide"
+            aria-label={copy("landing.hero.nextSlide")}
             onClick={goNext}
           >
             <svg

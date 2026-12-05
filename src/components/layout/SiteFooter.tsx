@@ -38,6 +38,18 @@ type FooterLink = { label: string; href: string };
 type FooterColumn = { id: string; heading: string; links: FooterLink[] };
 
 /** The market's footer menu: each heading with links becomes a column. */
+/**
+ * Accessible names of the payment marks: the schemes' own trade names, shown exactly as they are
+ * in every language (identifiers, never translated).
+ */
+const PAYMENT_MARK_NAMES = {
+  amex: "American Express",
+  applePay: "Apple Pay",
+  googlePay: "Google Pay",
+  mastercard: "Mastercard",
+  visa: "Visa",
+} as const;
+
 export function footerColumns(items: readonly NavItem[]): FooterColumn[] {
   const columns: FooterColumn[] = [];
   const loose: FooterLink[] = [];
@@ -170,12 +182,12 @@ export function SiteFooter() {
           {cms.showPaymentBadges === false ? null : (
           <ul className={footerPayments} aria-label={copy("footer.payments")}>
             <li>
-              <span className={`${payMark} ${payMarkAmex}`} role="img" aria-label="American Express">
+              <span className={`${payMark} ${payMarkAmex}`} role="img" aria-label={PAYMENT_MARK_NAMES.amex}>
                 AMEX
               </span>
             </li>
             <li>
-              <span className={`${payMark} ${payMarkApple}`} role="img" aria-label="Apple Pay">
+              <span className={`${payMark} ${payMarkApple}`} role="img" aria-label={PAYMENT_MARK_NAMES.applePay}>
                 <svg viewBox="0 0 40 16" aria-hidden="true">
                   <path
                     fill="currentColor"
@@ -188,7 +200,7 @@ export function SiteFooter() {
               </span>
             </li>
             <li>
-              <span className={`${payMark} ${payMarkGpay}`} role="img" aria-label="Google Pay">
+              <span className={`${payMark} ${payMarkGpay}`} role="img" aria-label={PAYMENT_MARK_NAMES.googlePay}>
                 <svg viewBox="0 0 48 16" aria-hidden="true">
                   <text x="0" y="12.4" fontSize="9" fontWeight="700" fontFamily="Arial, sans-serif">
                     <tspan fill="#4285F4">G</tspan>
@@ -203,7 +215,7 @@ export function SiteFooter() {
               </span>
             </li>
             <li>
-              <span className={`${payMark} ${payMarkMc}`} role="img" aria-label="Mastercard">
+              <span className={`${payMark} ${payMarkMc}`} role="img" aria-label={PAYMENT_MARK_NAMES.mastercard}>
                 <svg viewBox="0 0 32 20" aria-hidden="true">
                   <circle cx="12.5" cy="10" r="7.2" fill="#eb001b" />
                   <circle cx="19.5" cy="10" r="7.2" fill="#f79e1b" />
@@ -215,7 +227,7 @@ export function SiteFooter() {
               </span>
             </li>
             <li>
-              <span className={`${payMark} ${payMarkVisa}`} role="img" aria-label="Visa">
+              <span className={`${payMark} ${payMarkVisa}`} role="img" aria-label={PAYMENT_MARK_NAMES.visa}>
                 VISA
               </span>
             </li>

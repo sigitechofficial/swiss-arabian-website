@@ -1,5 +1,6 @@
 "use client";
 
+import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import {
   createContext,
   useCallback,
@@ -135,6 +136,7 @@ export function useToastFeed(): ToastFeed {
 }
 
 export function Toaster() {
+  const copy = useShopCopy();
   const claimed = useSyncExternalStore(subscribeHosts, brandHostClaimed, noBrandHost);
   const [state, setState] = useState<ToastState>({
     open: false,
@@ -198,7 +200,7 @@ export function Toaster() {
             <button
               type="button"
               className="cursor-pointer border-0 bg-transparent p-0 text-white/80"
-              aria-label="Dismiss"
+              aria-label={copy("ui.toast.dismiss")}
               onClick={() => setState((prev) => ({ ...prev, open: false }))}
             >
               ×

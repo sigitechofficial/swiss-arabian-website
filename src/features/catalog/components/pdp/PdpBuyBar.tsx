@@ -98,7 +98,7 @@ export function PdpBuyBar({ product, cartLine, onQuantityChange }: PdpBuyBarProp
             <button
               className={pdpQtyBtn}
               type="button"
-              aria-label="Decrease quantity"
+              aria-label={copy("cart.line.decreaseQty")}
               disabled={!purchase.canDecrease}
               onClick={purchase.decrease}
             >
@@ -106,13 +106,13 @@ export function PdpBuyBar({ product, cartLine, onQuantityChange }: PdpBuyBarProp
                 <path d="M4 10h12" />
               </svg>
             </button>
-            <span className={pdpQtyValue} aria-live="polite" aria-label="Quantity">
+            <span className={pdpQtyValue} aria-live="polite" aria-label={copy("pdp.quantity")}>
               {displayQty}
             </span>
             <button
               className={pdpQtyBtn}
               type="button"
-              aria-label="Increase quantity"
+              aria-label={copy("cart.line.increaseQty")}
               disabled={!purchase.canIncrease}
               onClick={purchase.increase}
             >

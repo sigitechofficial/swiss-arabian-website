@@ -31,6 +31,23 @@ const eslintConfig = defineConfig([
     },
   },
   {
+    // Accessible names are shopper wording: they come from the messages (`useShopCopy`), never
+    // from English written in the markup (UAE-G368). Trade names are named constants.
+    files: ["src/**/*.tsx"],
+    ignores: ["src/**/*.test.tsx", "src/**/*.spec.tsx", "src/brands/*/kit/**"],
+    rules: {
+      "no-restricted-syntax": [
+        "error",
+        {
+          selector:
+            "JSXAttribute[name.name=/^aria-(label|roledescription|valuetext|placeholder)$/] > Literal[value=/[A-Za-z]/]",
+          message:
+            "Accessible names are shopper wording: use a message (useShopCopy), not English in the markup.",
+        },
+      ],
+    },
+  },
+  {
     files: [
       "src/features/home/components/**/*.tsx",
       "src/components/layout/SiteHeader.tsx",

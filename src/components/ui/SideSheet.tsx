@@ -1,5 +1,6 @@
 "use client";
 
+import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import { useEffect, useEffectEvent, useRef, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 
@@ -20,6 +21,7 @@ export function SideSheet({
   labelledBy?: string;
   children: ReactNode;
 }) {
+  const copy = useShopCopy();
   // Latest onClose for the key listener without re-binding it each render.
   const handleEscapeClose = useEffectEvent(onClose);
   const panelRef = useRef<HTMLDivElement>(null);
@@ -49,7 +51,7 @@ export function SideSheet({
       <button
         type="button"
         className="absolute inset-0 cursor-pointer border-0 bg-[rgba(24,20,17,0.4)] backdrop-blur-[6px]"
-        aria-label="Close"
+        aria-label={copy("ui.sheet.close")}
         onClick={onClose}
       />
       <div
