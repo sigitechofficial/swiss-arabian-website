@@ -1,9 +1,10 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { renderHook, act } from "@testing-library/react";
+import { renderHook, act, waitFor } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { describe, expect, it, vi } from "vitest";
 import type { CartLine } from "@/stores/useCartStore";
 import type { ProductDetail } from "../types/product";
+import { fetchProductBySlug } from "../api/catalog.service";
 import { cartLineForProduct, useProductDetailPage } from "./useProductDetailPage";
 
 const insider = vi.hoisted(() => vi.fn());
@@ -74,5 +75,19 @@ describe("useProductDetailPage", () => {
 
     act(() => result.current.markImageFailed("a.webp"));
     expect(result.current.galleryImages).toEqual(["b.webp"]);
+  });
+});
+
+describe("the product page's price and stock are live (UAE-G452)", () => {
+  it("shows the backend's current answer for the shopper's own market over the prerendered copy", async () => {
+    vi.mocked(fetchProductBySlug).mockResolvedValueOnce({ ...detail, price: 70 } as never);
+    const { result } = renderHook(
+      () => useProductDetailPage({ product: detail, serverZoneCode: "URD1", slug: "berry-crush" }),
+      { wrapper },
+    );
+    // First paint: the prerendered copy.
+    expect(result.current.product?.price).toBe(63);
+    await waitFor(() => expect(result.current.product?.price).toBe(70));
+    expect(fetchProductBySlug).toHaveBeenCalledWith("berry-crush", "URD1", expect.objectContaining({ zoneCode: "URD1" }));
   });
 });

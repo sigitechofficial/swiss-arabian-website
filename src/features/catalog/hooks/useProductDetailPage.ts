@@ -52,9 +52,11 @@ export function useProductDetailPage({ product: serverDetail, serverZoneCode = n
   const { marketId } = useMarket();
   const zoneCode = marketId ?? "";
   // The page is prerendered for the default market: another market loads its own product.
+  // Live (UAE-G452): price, stock and "Only N left" come from the backend's current answer.
   const { data: detail, otherMarket, query: clientProduct } = useMarketDocument({
     server: serverDetail,
     serverZoneCode,
+    live: true,
     queryKey: (zone) => catalogKeys.detail(routeSlug, zone),
     fetch: (market) => fetchProductBySlug(routeSlug, market.zoneCode, market),
   });
