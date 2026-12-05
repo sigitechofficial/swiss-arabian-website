@@ -17,6 +17,8 @@ export function useMarketDocument<T>(options: {
   fetch: (market: StorefrontContextInput) => Promise<T | null>;
   /** Also load in the browser when the server had nothing (default true). */
   fetchWhenMissing?: boolean;
+  /** Always load in the browser and prefer that copy (e.g. a discount preview from the admin). */
+  alwaysFetch?: boolean;
 }) {
   const fetchWhenMissing = options.fetchWhenMissing ?? true;
   const market = useSelectedCatalogMarket();
@@ -27,9 +29,16 @@ export function useMarketDocument<T>(options: {
   const query = useQuery({
     queryKey: options.queryKey(market?.zoneCode),
     queryFn: () => options.fetch(market!),
-    enabled: Boolean(market) && (otherMarket || (fetchWhenMissing && !options.server)),
+    enabled:
+      Boolean(market) &&
+      (Boolean(options.alwaysFetch) || otherMarket || (fetchWhenMissing && !options.server)),
     retry: false,
   });
-  const data = otherMarket ? (query.data ?? null) : (options.server ?? query.data ?? null);
+  const data =
+    otherMarket
+      ? (query.data ?? null)
+      : options.alwaysFetch
+        ? (query.data ?? options.server ?? null)
+        : (options.server ?? query.data ?? null);
   return { data, otherMarket, query };
 }
