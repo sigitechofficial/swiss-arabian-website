@@ -27,7 +27,7 @@ export function BlogPostCard({ post }: BlogPostCardProps) {
       </Link>
       <div className="flex flex-1 flex-col gap-2 pt-4">
         <div className="flex min-h-0 flex-1 flex-col gap-2">
-          <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-gold">
+          <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-gold-text">
             {post.category}
           </p>
           <h2 className="font-sans text-[16px] font-semibold leading-[1.4] text-sa-primary">

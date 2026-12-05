@@ -21,7 +21,7 @@ export function BlogRelatedArticles({ items }: { items: RelatedItem[] }) {
       className="border-t border-sa-border px-4 pb-14 pt-12 sm:px-6 sm:pb-16 sm:pt-14 lg:px-10"
       aria-label={t("blog.related.label")}
     >
-      <p className="text-center text-[11px] font-bold uppercase tracking-[0.2em] text-gold">
+      <p className="text-center text-[11px] font-bold uppercase tracking-[0.2em] text-gold-text">
         {t("blog.related.title")}
       </p>
       <div className="mx-auto mt-8 grid max-w-[1200px] grid-cols-1 gap-8 sm:mt-10 sm:grid-cols-2 lg:grid-cols-3 lg:gap-7">

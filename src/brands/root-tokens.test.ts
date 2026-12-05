@@ -16,16 +16,16 @@ const BRANDS = fs
   .filter((e) => e.isDirectory())
   .map((e) => e.name);
 const rootAccent = (brand: string) =>
-  read(`brands/${brand}/root-tokens.css`).match(/:root\s*\{[^}]*--brand-accent:\s*(#[0-9a-f]{6});/i)?.[1];
+  read(`brands/${brand}/root-tokens.css`).match(/:root\s*\{[^}]*--brand-accent:\s*(#[0-9a-f]{6}|var\(--[\w-]+\));/i)?.[1];
 
 describe("brand tokens at the page root (shared widgets)", () => {
   it.each(BRANDS)("%s sets --brand-accent at :root and its BrandHead loads it", (brand) => {
-    expect(rootAccent(brand)).toMatch(/^#[0-9a-f]{6}$/i);
+    expect(rootAccent(brand)).toMatch(/^(#[0-9a-f]{6}|var\(--[\w-]+\))$/i);
     expect(read(`brands/${brand}/BrandHead.tsx`)).toContain('import "./root-tokens.css";');
   });
 
-  it("Swiss Arabian's accent is its terra", () => {
-    const terra = read("app/globals.css").match(/--color-terra:\s*(#[0-9a-f]{6});/i)?.[1];
+  it("Swiss Arabian's accent is its terra (one source: --sa-action-primary, UAE-G372)", () => {
+    const terra = read("app/globals.css").match(/--color-terra:\s*(var\(--[\w-]+\));/i)?.[1];
     expect(rootAccent("swiss-arabian")).toBe(terra);
   });
 

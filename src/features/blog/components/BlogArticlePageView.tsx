@@ -90,7 +90,7 @@ export function BlogArticlePageView({ article }: { article: BlogArticleDetail | 
               case "wear":
                 return (
                   <div key={key} className="mt-7">
-                    <p className="text-[10px] font-bold uppercase tracking-[0.22em] text-gold sm:text-[10.5px]">
+                    <p className="text-[10px] font-bold uppercase tracking-[0.22em] text-gold-text sm:text-[10.5px]">
                       {t("blog.wearItWhen")}
                     </p>
                     <p className="mt-2.5 text-[15px] leading-[1.85] text-sa-primary sm:text-[17px]">

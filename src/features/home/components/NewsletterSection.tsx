@@ -37,7 +37,7 @@ export function NewsletterSection({
     >
       <div className="mx-auto max-w-xl px-4 sm:px-6">
         {eyebrow ? (
-          <p className="text-[11px] font-semibold uppercase tracking-[0.3em] text-gold">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.3em] text-gold-text">
             {eyebrow}
           </p>
         ) : null}
