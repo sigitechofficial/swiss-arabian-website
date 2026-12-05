@@ -19,14 +19,14 @@ function Linked({ text }: { text: string }): ReactNode {
         ? copy("assistant.link.track")
         : copy("assistant.link.page");
       return (
-        <LocaleLink key={index} href={part.value} className="font-semibold text-terra underline decoration-terra/30 underline-offset-4 hover:decoration-terra">
+        <LocaleLink key={index} href={part.value} className="font-semibold text-brand-accent underline decoration-brand-accent/30 underline-offset-4 hover:decoration-brand-accent">
           {label}
         </LocaleLink>
       );
     }
     if (part.kind === "url") {
       return (
-        <a key={index} href={part.value} target="_blank" rel="noopener noreferrer" className="break-all font-semibold text-terra underline decoration-terra/30 underline-offset-4">
+        <a key={index} href={part.value} target="_blank" rel="noopener noreferrer" className="break-all font-semibold text-brand-accent underline decoration-brand-accent/30 underline-offset-4">
           {part.value}
         </a>
       );
@@ -41,7 +41,7 @@ function withEmails(text: string): ReactNode {
   if (parts.length === 1) return withIdentifiers(text);
   return parts.map((part, index) =>
     index % 2 === 1 ? (
-      <a key={index} href={`mailto:${part}`} dir="ltr" className="font-semibold text-terra underline decoration-terra/30 underline-offset-4">
+      <a key={index} href={`mailto:${part}`} dir="ltr" className="font-semibold text-brand-accent underline decoration-brand-accent/30 underline-offset-4">
         {part}
       </a>
     ) : (
@@ -183,7 +183,7 @@ export function ReplyText({ text, names }: { text: string; names?: string[] }) {
   const blocks = replyBlocks(withNamesBold(text, names));
   if (blocks.length === 0) return <p className="m-0" />;
   return (
-    <div className="space-y-2.5 break-words [&_li::marker]:text-terra" data-reply-text>
+    <div className="space-y-2.5 break-words [&_li::marker]:text-brand-accent" data-reply-text>
       {blocks.map((block, index) =>
         block.kind === "lead" ? (
           <p key={index} className="m-0 font-semibold">
@@ -256,7 +256,7 @@ function ContactCard({ rows }: { rows: ContactRow[] }) {
         const href = contactHref(row);
         const body = (
           <>
-            <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-cream text-terra">
+            <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-cream text-brand-accent">
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                 {ICONS[row.kind]}
               </svg>

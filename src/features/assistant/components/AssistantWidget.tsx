@@ -311,7 +311,7 @@ function OfferLine({ offer, salePercent }: { offer: NonNullable<AssistantCard["o
     <span
       data-assistant-offer-tag
       title={offer.title || undefined}
-      className="flex min-w-0 items-start gap-1 text-[11px] font-medium leading-[1.3] text-terra [&>svg]:mt-[0.15em] [&>svg]:size-[0.9em] [&>svg]:shrink-0"
+      className="flex min-w-0 items-start gap-1 text-[11px] font-medium leading-[1.3] text-brand-accent [&>svg]:mt-[0.15em] [&>svg]:size-[0.9em] [&>svg]:shrink-0"
     >
       <OfferLineMark />
       <span dir="auto" className="line-clamp-2">
@@ -330,7 +330,7 @@ function ProductRow({ card, rank, onAdd, onNotify }: ProductCardProps & { rank: 
   const view = useProductView({ card, onAdd });
   const inner = (
     <>
-      <span className="w-5 shrink-0 text-center text-[12px] font-semibold tabular-nums text-terra">{rank}</span>
+      <span className="w-5 shrink-0 text-center text-[12px] font-semibold tabular-nums text-brand-accent">{rank}</span>
       <span className="relative flex size-12 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-[#faf7f2]">
         {view.image ? (
           // eslint-disable-next-line @next/next/no-img-element
@@ -357,7 +357,7 @@ function ProductRow({ card, rank, onAdd, onNotify }: ProductCardProps & { rank: 
           ) : null}
           {view.soldOut ? <span className="text-[11px] opacity-60">{copy("assistant.outOfStock")}</span> : null}
           {card.fewLeft && !view.soldOut ? (
-            <span data-assistant-few-left className="text-[11px] font-semibold text-terra">
+            <span data-assistant-few-left className="text-[11px] font-semibold text-brand-accent">
               {copy("assistant.fewLeft", { count: card.fewLeft })}
             </span>
           ) : null}
@@ -453,7 +453,7 @@ function ProductCard({ card, onAdd, onNotify }: ProductCardProps) {
           />
         ) : null}
         {percentOff >= 1 && !soldOut ? (
-          <span data-assistant-badge className="absolute start-1.5 top-1.5 rounded-full bg-terra px-1.5 py-0.5 text-[10px] font-semibold text-white">
+          <span data-assistant-badge className="absolute start-1.5 top-1.5 rounded-full bg-brand-accent px-1.5 py-0.5 text-[10px] font-semibold text-white">
             {copy("assistant.percentOff", { percent: String(percentOff) })}
           </span>
         ) : null}
@@ -478,7 +478,7 @@ function ProductCard({ card, onAdd, onNotify }: ProductCardProps) {
         </span>
       ) : null}
       {card.fewLeft && !soldOut ? (
-        <span data-assistant-few-left className="mt-0.5 px-0.5 text-[11px] font-semibold text-terra">
+        <span data-assistant-few-left className="mt-0.5 px-0.5 text-[11px] font-semibold text-brand-accent">
           {copy("assistant.fewLeft", { count: card.fewLeft })}
         </span>
       ) : null}
@@ -617,7 +617,9 @@ export function AssistantWidget({
   const [showJump, setShowJump] = useState(false);
   const [unseenReply, setUnseenReply] = useState(false);
   const [confirmingClear, setConfirmingClear] = useState(false);
-  const accent = getBrandConfig().themeKey === "sapil" ? "bg-sapil-accent" : "bg-terra";
+  // The brand's accent at the page root (each brand's root-tokens.css): the widget renders outside
+  // any brand subtree, so a token scoped to a brand's subtree is empty here (UAE-G230).
+  const accent = "bg-brand-accent";
   // "Swiss Arabian Concierge" / "Sapil Concierge": the house's own name, in the chat's language when it has one.
   const brandNames = getBrandConfig().name as Record<string, string | undefined>;
   const wordingLang = chatWordingLocale(chatLang, pageLocale).split("-")[0];
@@ -1126,7 +1128,7 @@ export function AssistantWidget({
                   <path d="M5.5 8.5h13l-.9 10.2a1.5 1.5 0 0 1-1.5 1.3H7.9a1.5 1.5 0 0 1-1.5-1.3L5.5 8.5Z M9 10.5V7.5a3 3 0 0 1 6 0v3" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
                 </svg>
                 {bagCount > 0 ? (
-                  <span className="absolute -end-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-terra px-1 text-[9.5px] font-bold text-white">
+                  <span className="absolute -end-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-brand-accent px-1 text-[9.5px] font-bold text-white">
                     {bagCount > 9 ? "9+" : bagCount}
                   </span>
                 ) : null}
@@ -1232,7 +1234,7 @@ export function AssistantWidget({
                         {[0, 150, 300].map((delay) => (
                           <i
                             key={delay}
-                            className="size-1.5 animate-bounce rounded-full bg-terra/70"
+                            className="size-1.5 animate-bounce rounded-full bg-brand-accent/70"
                             style={{ animationDelay: `${delay}ms` }}
                           />
                         ))}
@@ -1369,7 +1371,7 @@ export function AssistantWidget({
                                 key={`page-${action.path}`}
                                 href={action.path}
                                 data-assistant-open-page
-                                className="inline-flex w-fit items-center gap-1.5 text-[12.5px] font-semibold text-terra underline decoration-terra/30 underline-offset-4 transition hover:decoration-terra"
+                                className="inline-flex w-fit items-center gap-1.5 text-[12.5px] font-semibold text-brand-accent underline decoration-brand-accent/30 underline-offset-4 transition hover:decoration-brand-accent"
                               >
                                 {action.label}
                                 <svg width="12" height="12" viewBox="0 0 24 24" fill="none" aria-hidden="true" className="rtl:-scale-x-100">
@@ -1397,7 +1399,7 @@ export function AssistantWidget({
                               onClick={() => void submit(label, true)}
                               className="group flex w-full cursor-pointer items-center gap-3 border-b border-black/[0.06] px-3.5 py-3 text-start text-[13px] font-medium text-sa-primary transition last:border-b-0 hover:bg-cream focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-black/40 disabled:opacity-50"
                             >
-                              <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-cream text-terra transition group-hover:bg-white">
+                              <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-cream text-brand-accent transition group-hover:bg-white">
                                 <SuggestionIcon index={index} />
                               </span>
                               <span className="min-w-0 flex-1">{label}</span>
@@ -1488,7 +1490,7 @@ export function AssistantWidget({
                       {[0, 150, 300].map((delay) => (
                         <i
                           key={delay}
-                          className="size-1.5 animate-bounce rounded-full bg-terra/70"
+                          className="size-1.5 animate-bounce rounded-full bg-brand-accent/70"
                           style={{ animationDelay: `${delay}ms` }}
                         />
                       ))}
@@ -1613,7 +1615,7 @@ export function AssistantWidget({
         </span>
         {unread > 0 && !open ? (
           <span
-            className="absolute -end-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-white px-1.5 text-[11px] font-bold text-terra ring-2 ring-terra"
+            className="absolute -end-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-white px-1.5 text-[11px] font-bold text-brand-accent ring-2 ring-brand-accent"
             aria-label={copy("assistant.unread", { count: String(unread) })}
           >
             {unread}
