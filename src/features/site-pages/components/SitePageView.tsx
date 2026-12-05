@@ -4,8 +4,9 @@ import type { ShopLocale } from "@/lib/i18n/locales";
 
 /**
  * A text page or policy. The body is the market's HTML, cleaned before it is
- * shown. A contact page also shows the market's contact details (the
- * "contact information" policy), because the old store's form is not carried over.
+ * shown. A contact page without text of its own also shows the market's contact
+ * details (the "contact information" policy), because the old store's form is not
+ * carried over.
  */
 export function SitePageView({
   page,

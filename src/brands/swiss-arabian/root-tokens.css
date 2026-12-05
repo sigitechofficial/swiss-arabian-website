@@ -1,0 +1,10 @@
+/*
+ * Swiss Arabian's tokens at the page root, for the platform's shared widgets (the shopping
+ * assistant, on-site messages, the consent banner). They render outside any brand subtree, so a
+ * brand's scoped tokens never reach them (UAE-G247: the chat was white on white on Sapil).
+ * Imported by this brand's BrandHead, so only a Swiss Arabian build carries it.
+ * --brand-accent is Swiss Arabian's terra (globals.css --color-terra; a test keeps them equal).
+ */
+:root {
+  --brand-accent: #b46e57;
+}

@@ -1,10 +1,12 @@
 import { serverLocaleConfig } from "@/lib/i18n/serverLocaleConfig";
+import { stripHtml } from "@/features/catalog/utils/catalogHtml";
 import type { ComponentType } from "react";
 import type { Metadata } from "next";
 import { notFound, permanentRedirect } from "next/navigation";
 import { resolveRequestCatalogMarket } from "@/lib/seo/requestMarket";
 import { applySeoOverrides, loadPublishedPageSeo } from "@/lib/seo/pageSeo";
 import { catalogMetadata } from "@/lib/seo/catalogPage";
+import { sitePageServedLanguages } from "@/lib/seo/servedLanguages";
 import { withLocalePrefix } from "@/lib/i18n/localePath";
 import { isPublishedIn, showInDefaultLanguage } from "@/lib/i18n/defaultLanguageSwitch";
 import type { ShopLocale } from "@/lib/i18n/locales";
@@ -95,6 +97,8 @@ export async function sitePageMetadata(
       title: seo?.title || page.seoTitle || page.title,
       description: seo?.description || page.seoDescription || undefined,
       image: seo?.ogImage || null,
+      // hreflang names only the languages the page is published in (UAE-G179).
+      servedLanguages: sitePageServedLanguages(page.path),
     }),
     seo,
   );
@@ -118,14 +122,18 @@ export async function SitePageRouteBase({
   );
   const localeConfig = await serverLocaleConfig();
   if (!page) notFound();
-  const contactDetails = page.templateSuffix?.includes("contact")
-    ? await fetchSitePage(
-        "POLICY",
-        "contact-information",
-        locale,
-        zoneCode,
-      ).catch(() => null)
-    : null;
+  // A contact page whose Shopify content was only the form (not carried over) shows the
+  // market's contact details; one with its own text already gives them (UAE-G185:
+  // shown twice before).
+  const contactDetails =
+    page.templateSuffix?.includes("contact") && !stripHtml(page.bodyHtml)
+      ? await fetchSitePage(
+          "POLICY",
+          "contact-information",
+          locale,
+          zoneCode,
+        ).catch(() => null)
+      : null;
   return (
     <>
       {preview ? <PreviewNotice preview={preview} /> : null}

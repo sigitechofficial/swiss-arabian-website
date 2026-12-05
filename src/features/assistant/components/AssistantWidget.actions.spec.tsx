@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { AssistantWidget } from "./AssistantWidget";
@@ -7,6 +7,12 @@ import { AssistantWidget } from "./AssistantWidget";
 const answerText = (pattern: RegExp) => (_: string, el: Element | null) =>
   el?.hasAttribute("data-reply-text") === true && pattern.test(el.textContent ?? "");
 import type { AssistantChatResponse, AssistantHistory } from "../types";
+
+/** The bag's offer progress, as the bag drawer reads it (the cart quote). */
+const bagProgress = vi.hoisted(() => ({ current: null as unknown }));
+vi.mock("@/features/promotions/hooks/useApplicablePromotions", () => ({
+  useApplicablePromotions: () => ({ data: bagProgress.current ? { progress: bagProgress.current } : undefined }),
+}));
 
 vi.mock("@/lib/i18n/LocaleLink", () => ({
   LocaleLink: ({
@@ -86,6 +92,107 @@ const type = async (user: ReturnType<typeof userEvent.setup>, text: string) => {
 };
 
 describe("assistant actions", () => {
+  afterEach(() => {
+    bagProgress.current = null;
+  });
+
+  it("a card shows the live offer as a line under the price, in the shop's words (UAE-G99, G205)", async () => {
+    const offered = {
+      ...card,
+      offer: { badge: "Buy 3, 15% off", percent: 15, title: "Any 3 oils", path: "/offers/TRIO" },
+    };
+    const send = vi.fn().mockResolvedValue(reply({ text: "Try this.", cards: [offered] }));
+    const { user } = setup({ send });
+    await openChat(user);
+    await type(user, "oil");
+    const text = await screen.findByText("Buy 3, 15% off");
+    const line = text.closest("[data-assistant-offer-tag]");
+    // A line of text, read as it is written (its condition included), never a price badge.
+    expect(line).toHaveAttribute("title", "Any 3 oils");
+    expect(line).not.toHaveAttribute("aria-label");
+    expect(line?.className).not.toMatch(/rounded-full/);
+    expect(line?.querySelector("svg")).toHaveAttribute("aria-hidden", "true");
+    // The photo badge stays for a compare-at sale only: this card has none.
+    expect(document.querySelector("[data-assistant-badge]")).toBeNull();
+  });
+
+  it("a card on a compare-at sale never shows a second, different percentage (G205)", async () => {
+    const sale = { ...card, priceSummary: { price: 200, compareAtPrice: 250, currencyCode: "AED", hasValidPrice: true } };
+    const cards = [
+      { ...sale, offer: { badge: "10% off with code WINTER10", percent: 10, title: "Winter", path: null } },
+      { ...sale, productId: "p2", slug: "musk", name: "Musk", offer: { badge: "Buy 2, get 1 free", percent: null, title: "B2G1", path: null } },
+    ];
+    const send = vi.fn().mockResolvedValue(reply({ text: "Try these.", cards }));
+    const { user } = setup({ send });
+    await openChat(user);
+    await type(user, "oil");
+    await screen.findByText("Musk");
+    expect(screen.getAllByText("20% off")).toHaveLength(2);
+    expect(screen.queryByText("10% off with code WINTER10")).toBeNull();
+    expect(screen.getByText("Buy 2, get 1 free")).toBeInTheDocument();
+  });
+
+  it("a ranked row puts the offer line under the price (G205)", async () => {
+    const cards = Array.from({ length: 6 }, (_, index) => ({
+      ...card,
+      productId: `p${index}`,
+      slug: `oil-${index}`,
+      name: `Oil ${index}`,
+      offer: index === 0 ? { badge: "Spend AED 300, free gift", percent: null, title: "Gift", path: null } : undefined,
+    }));
+    const send = vi.fn().mockResolvedValue(reply({ text: "Top six.", cards }));
+    const { user } = setup({ send });
+    await openChat(user);
+    await type(user, "top oils");
+    const text = await screen.findByText("Spend AED 300, free gift");
+    const line = text.closest("[data-assistant-offer-tag]");
+    expect(document.querySelector("[data-assistant-ranked]")).toContainElement(line as HTMLElement);
+    // Its own line: not inside the price row.
+    expect(screen.getAllByText("AED 250.00")[0].parentElement).not.toContainElement(line as HTMLElement);
+  });
+
+  it("after an add, says what the bag is one step from, in the shop's own sentence (UAE-G99)", async () => {
+    bagProgress.current = {
+      primary: { campaignCode: "SET3", mechanic: "SET_BUNDLE", message: "Add 1 more oil to save 20%" },
+      primaryProgress: 66,
+      unlockedSummary: null,
+      unlocked: [],
+      secondary: [],
+      marks: [],
+    };
+    const send = vi.fn().mockResolvedValue(reply({ text: "Try this.", cards: [card] }));
+    const { user } = setup({ send });
+    await openChat(user);
+    await type(user, "oil");
+    await screen.findByText("Oud Malaki");
+    // Before anything is added, the chat does not talk about the bag.
+    expect(screen.queryByText("Add 1 more oil to save 20%")).toBeNull();
+    await user.click(screen.getByRole("button", { name: "Add" }));
+    await screen.findByText("Added Oud Malaki to your bag.");
+    expect(screen.getByText("Add 1 more oil to save 20%")).toBeInTheDocument();
+    expect(screen.getByRole("progressbar")).toHaveAttribute("aria-valuenow", "66");
+  });
+
+  it("after an add, says nothing about offers when none is in reach", async () => {
+    const send = vi.fn().mockResolvedValue(reply({ text: "Try this.", cards: [card] }));
+    const { user } = setup({ send });
+    await openChat(user);
+    await type(user, "oil");
+    await screen.findByText("Oud Malaki");
+    await user.click(screen.getByRole("button", { name: "Add" }));
+    await screen.findByText("Added Oud Malaki to your bag.");
+    expect(document.querySelector("[data-assistant-bag-next]")).toBeNull();
+  });
+
+  it('a card says "Only N left" from the count of the shop (UAE-G103)', async () => {
+    const send = vi.fn().mockResolvedValue(reply({ text: "Try this.", cards: [{ ...card, fewLeft: 2 }] }));
+    const { user } = setup({ send });
+    await openChat(user);
+    await type(user, "oil");
+    await screen.findByText("Oud Malaki");
+    expect(screen.getByText("Only 2 left")).toBeInTheDocument();
+  });
+
   it("a card has its own Add button and shows how much is off", async () => {
     const sale = {
       ...card,

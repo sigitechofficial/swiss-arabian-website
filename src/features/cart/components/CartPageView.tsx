@@ -6,7 +6,7 @@ import { LocaleLink } from "@/lib/i18n/LocaleLink";
 import { Minus, Plus, ShoppingBag } from "lucide-react";
 import { MERCH_RAIL_SLUGS, useMerchRail } from "@/features/merchandising";
 import {
-  CONCENTRATION_LABELS,
+  concentrationLabel,
   type CatalogProduct,
 } from "@/features/catalog/constants/catalogProducts";
 import { StaffDiscountSummary } from "@/features/employeeBenefits/components/StaffDiscountSummary";
@@ -89,7 +89,7 @@ import { PopperBurstLayer, useBundleCelebration } from "./BundleCelebration";
 
 function sizeLabelFor(product: CatalogProduct, t: Translator) {
   const concentration = product.concentration
-    ? CONCENTRATION_LABELS[product.concentration]
+    ? concentrationLabel(t, product.concentration)
     : t("cart.line.fragrance");
   return t("cart.line.size", { concentration });
 }
@@ -355,7 +355,7 @@ export function CartPageView() {
                     {copy("cart.page.updatingOffers")}
                   </p>
                 ) : (
-                  <AppliedCampaigns hideGifts />
+                  <AppliedCampaigns hideGifts showEnds />
                 )}
                 <CouponForm />
                 {quotePending ? null : <LoyaltyRedemptionEditor />}

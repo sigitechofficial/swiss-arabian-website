@@ -25,8 +25,8 @@ vi.mock("@/features/catalog/api/catalog.service", () => ({
 }));
 vi.mock("@/features/site-pages/api/sitePages.service", () => ({
   fetchSitePages: async () => [
-    { kind: "PAGE", handle: "gift-wrapping", path: "/pages/gift-wrapping", updatedAt: "2026-11-01" },
-    { kind: "PAGE", handle: "internal-offers", path: "/pages/internal-offers", updatedAt: "2026-11-01" },
+    { kind: "PAGE", handle: "gift-wrapping", path: "/pages/gift-wrapping", locales: ["en"], updatedAt: "2026-11-01" },
+    { kind: "PAGE", handle: "internal-offers", path: "/pages/internal-offers", locales: ["en"], updatedAt: "2026-11-01" },
   ],
 }));
 vi.mock("@/features/blog/api/blogApi", () => ({

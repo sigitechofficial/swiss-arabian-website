@@ -41,6 +41,7 @@ import { SapilProductCard } from "../../components/product";
 import { FormMessage } from "../../components/account/FormCard";
 import { SapilExchangeCard, SapilReturnCard } from "../../components/afterSales/SapilAfterSalesCards";
 import { formatPhoneNumber } from "@/components/ui/phone/usePhoneNumberField";
+import { orderDisplayNumber } from "@/features/orders/utils/orderDisplayNumber";
 
 const linkBtn = cx(buttonClass("link"), "!text-[14px]");
 
@@ -95,7 +96,7 @@ export function SapilAccountPage() {
               <div className="flex items-center justify-between gap-[12px] flex-wrap mt-[8px]">
                 <div>
                   <SapilLink href={`/account/orders/${encodeURIComponent(recentOrder.orderId)}`} className="font-[700] hover:underline">
-                    <span dir="ltr">{recentOrder.orderNumber ?? recentOrder.orderId.slice(0, 8).toUpperCase()}</span>
+                    <span dir="ltr">{orderDisplayNumber(recentOrder) ?? recentOrder.orderId.slice(0, 8).toUpperCase()}</span>
                   </SapilLink>
                   <p className="text-[14px] text-sapil-ink-2">
                     {date(recentOrder.createdAt)} · {t("account.ordersItems", { count: recentOrder.itemCount })} ·{" "}
@@ -923,7 +924,7 @@ export function SapilPaymentsPage() {
             return (
               <li key={order.orderId} className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto_auto] gap-[16px] items-center py-[14px] border-b border-sapil-line last:border-b-0 text-[15px] max-900:grid-cols-[minmax(0,1fr)_auto]">
                 <SapilLink href={`/account/orders/${encodeURIComponent(order.orderId)}`} className="font-[700] hover:underline" dir="ltr">
-                  {order.orderNumber ?? order.orderId.slice(0, 8).toUpperCase()}
+                  {orderDisplayNumber(order) ?? order.orderId.slice(0, 8).toUpperCase()}
                 </SapilLink>
                 <span className="text-sapil-ink-2">{date(order.createdAt)}</span>
                 <span className={cx("font-[600] tabular-nums", kind === "refunded" && "text-sapil-sale")}>

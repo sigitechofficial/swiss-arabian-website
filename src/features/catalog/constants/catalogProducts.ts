@@ -1,14 +1,10 @@
-import { STATIC_PRODUCTS } from "@/features/home/constants/staticProducts";
+import type { Translator } from "@/lib/i18n/messages";
 import type { ProductSummary } from "../types/product";
 
-/** Static filter/sort metadata layered on top of `STATIC_PRODUCTS` for the
- *  "all products" / collection catalog page — everything here is
- *  hand-authored (no live catalog attributes exist yet), matching the
- *  `v5/products.html` design-variant reference: concentration, house
- *  collection, featured note, and a rating/sales pair used only for the
- *  "Customer Ratings" / "Best Selling" sort options. */
+/** Concentrations the store can send for a product (`edp`, `extrait`). */
 export type Concentration = "extrait" | "edp";
 
+/** A product card on a listing: the API product plus its listing facets. */
 export type CatalogProduct = ProductSummary & {
   concentration: Concentration | null;
   collection: string;
@@ -17,57 +13,13 @@ export type CatalogProduct = ProductSummary & {
   sales: number;
 };
 
-type CatalogMeta = {
-  concentration: Concentration;
-  collection: string;
-  note: string;
-  rating: number;
-  sales: number;
-};
-
-const META: Record<string, CatalogMeta> = {
-  "rose-01": { concentration: "extrait", collection: "heritage", note: "rose", rating: 4.9, sales: 1240 },
-  "shaghaf-oud-ahmar": { concentration: "edp", collection: "shaghaf", note: "oud", rating: 4.8, sales: 1180 },
-  "vanilla-01": { concentration: "extrait", collection: "heritage", note: "vanilla", rating: 4.8, sales: 1050 },
-  "incense-01": { concentration: "extrait", collection: "heritage", note: "incense", rating: 4.6, sales: 810 },
-  "shaghaf-nectar-blush": { concentration: "edp", collection: "shaghaf", note: "rose", rating: 4.3, sales: 580 },
-  "patchouli-01": { concentration: "extrait", collection: "heritage", note: "patchouli", rating: 4.7, sales: 890 },
-  "shaghaf-oud-aswad": { concentration: "edp", collection: "shaghaf", note: "oud", rating: 4.8, sales: 1100 },
-  "tobacco-01": { concentration: "extrait", collection: "heritage", note: "tobacco", rating: 4.5, sales: 720 },
-  "shaghaf-oud-tonka": { concentration: "edp", collection: "shaghaf", note: "oud", rating: 4.6, sales: 870 },
-  "shaghaf-oud-azraq": { concentration: "edp", collection: "shaghaf", note: "oud", rating: 4.7, sales: 980 },
-  "shaghaf-oud-elixir": { concentration: "edp", collection: "shaghaf", note: "oud", rating: 4.9, sales: 1310 },
-};
-
-export const CATALOG_PRODUCTS: CatalogProduct[] = STATIC_PRODUCTS.map((product) => {
-  const meta = META[product.slug] ?? {
-    concentration: "extrait" as const,
-    collection: "heritage",
-    note: "",
-    rating: 4.5,
-    sales: 500,
-  };
-  return { ...product, ...meta };
-});
-
-export const CONCENTRATION_LABELS: Record<Concentration, string> = {
-  extrait: "Extrait de Parfum",
-  edp: "Eau de Parfum",
-};
-
-export const COLLECTION_LABELS: Record<string, string> = {
-  heritage: "Heritage",
-  shaghaf: "Shaghaf",
-};
-
-export const NOTE_LABELS: Record<string, string> = {
-  oud: "Oud",
-  rose: "Rose",
-  vanilla: "Vanilla",
-  patchouli: "Patchouli",
-  tobacco: "Tobacco",
-  incense: "Incense",
-};
+/** A concentration's name in the shopper's language. */
+export function concentrationLabel(
+  t: Translator,
+  code: Concentration,
+): string {
+  return code === "edp" ? t("catalog.concentration.edp") : t("catalog.concentration.extrait");
+}
 
 export type SortOption =
   | "featured"

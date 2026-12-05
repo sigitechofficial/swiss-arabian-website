@@ -129,7 +129,7 @@ export function SapilBagDrawer() {
       // As on Swiss Arabian: picks that unlock the next reward, offers applied,
       // suggestions in an empty bag, and the return terms line.
       afterLines={<SapilQuickAdd surface="drawer" holdPosition />}
-      applied={<SapilAppliedOffers />}
+      applied={<SapilAppliedOffers showEnds />}
       emptyExtra={<SapilEmptyBagPicks surface="empty-drawer" active={open} />}
       termsNote={
         <ReturnTermsNote

@@ -49,14 +49,11 @@ export function ConsentBanner() {
   const copy = useShopCopy();
   // Each brand's own privacy page and accent colour (one deployment per brand).
   const brand = getBrandConfig();
-  const sapil = brand.themeKey === "sapil";
-  // The banner sits outside Sapil's `[data-brand="sapil"]` subtree, where Sapil's colour
-  // variables are not defined, so Sapil's accent is given with its value as a fallback.
-  const accent = sapil ? "bg-[var(--sapil-accent,#16305c)]" : "bg-terra";
+  // The banner sits outside any brand subtree: the brand's accent comes from the page root
+  // (each brand's root-tokens.css, UAE-G247), never a copy of a brand's colour here.
+  const accent = "bg-brand-accent";
   // Full class names so Tailwind keeps them: the switch track in the brand colour when on.
-  const switchOn = sapil
-    ? "peer-checked:bg-[var(--sapil-accent,#16305c)]"
-    : "peer-checked:bg-terra";
+  const switchOn = "peer-checked:bg-brand-accent";
   const undecided = useSyncExternalStore(subscribeConsent, undecidedSnapshot, () => false);
   const [reopened, setReopened] = useState(false);
   const [managing, setManaging] = useState(false);

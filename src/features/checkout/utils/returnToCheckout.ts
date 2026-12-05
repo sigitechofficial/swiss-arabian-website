@@ -87,7 +87,11 @@ export type ReturnToCheckoutResult =
  */
 export async function returnToCheckout(
   orderId: string,
-  opts: { declined?: boolean; provider?: DecliningProvider } = {},
+  /**
+   * `provider`: the hosted BNPL provider that sent the shopper back (Tabby when left
+   * out). `null`: any other payment (a declined card); no provider's offer changes.
+   */
+  opts: { declined?: boolean; provider?: DecliningProvider | null } = {},
 ): Promise<ReturnToCheckoutResult> {
   const released = await releaseOrderToCart(orderId);
   if (released.outcome === "paid") return { kind: "paid" };
@@ -101,8 +105,10 @@ export async function returnToCheckout(
   // The old checkout belonged to the cancelled order; checkout opens a new one.
   clearCheckoutSessionId();
   clearPaymentState();
-  const provider = opts.provider ?? "tabby";
-  if (opts.declined) markDeclined(provider, cartId);
-  else clearDeclined(provider);
+  if (opts.provider !== null) {
+    const provider = opts.provider ?? "tabby";
+    if (opts.declined) markDeclined(provider, cartId);
+    else clearDeclined(provider);
+  }
   return { kind: "checkout" };
 }

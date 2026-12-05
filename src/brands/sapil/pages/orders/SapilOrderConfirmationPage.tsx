@@ -81,7 +81,7 @@ export function SapilOrderConfirmationPage({ orderId }: { orderId: string }) {
       </>
     ) : state === "pending" ? (
       <>
-        {t("account.odPendingTitle")} <Serif className="serif">{t("account.odPendingAccent")}</Serif>
+        {t("account.odNotConfirmedTitle")} <Serif className="serif">{t("account.odNotConfirmedAccent")}</Serif>
       </>
     ) : (
       <>
@@ -95,7 +95,7 @@ export function SapilOrderConfirmationPage({ orderId }: { orderId: string }) {
     state === "failed"
       ? t("account.odFailedBody")
       : state === "pending"
-        ? t("account.odPendingBody")
+        ? t("account.odNotConfirmedBody")
         : details.email
           ? richText(t("account.odReceipt"), { email: <b>{details.email}</b> })
           : t("account.odReceiptNoEmail");

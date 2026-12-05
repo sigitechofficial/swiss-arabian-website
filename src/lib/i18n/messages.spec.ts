@@ -30,6 +30,10 @@ const ENGLISH_ON_PURPOSE: Record<string, string[]> = {
     "pages.faq.description",
     // "{amount} to go" is shown inside a progress bar whose Arabic wording is still to be approved.
     "promo.toGo",
+    // Offer stamp (UAE-G208, 2026-12-05): new English wording, read in English until the
+    // translation pack brings the Arabic (AGENTS.md rule 7).
+    "promo.offerWord",
+    "promo.upToPercentOff",
     // Staff discount in the bag and checkout summary (2026-12-01): new English wording, read in English
     // until the translation pack brings the Arabic (AGENTS.md rule 7: no hand-edited language files).
     "employee.summary.allowanceShort",
@@ -44,6 +48,53 @@ const ENGLISH_ON_PURPOSE: Record<string, string[]> = {
     // Assistant comparison of two products (G72, 2026-12-02): new English wording, read in English
     // until the translation pack brings the Arabic (AGENTS.md rule 7: no hand-edited language files).
     "assistant.comparisonLabel",
+    // Assistant offer cards (G155, 2026-12-04): new English wording, read in English
+    // until the translation pack brings the Arabic (AGENTS.md rule 7: no hand-edited language files).
+    "assistant.offers.code",
+    "assistant.offers.copied",
+    "assistant.offers.copy",
+    "assistant.offers.copyLabel",
+    "assistant.offers.ends",
+    "assistant.offers.enterCode",
+    "assistant.offers.label",
+    "assistant.offers.shop",
+    "assistant.offers.signIn",
+    "assistant.offers.signInFirst",
+    // Offer end date on the product page and in the bag (G103, 2026-12-04): new English wording, read in
+    // English until the translation pack brings the Arabic (AGENTS.md rule 7: no hand-edited language files).
+    "promo.endsOn",
+    // Other bottles of the same fragrance on the product page (UAE-G168, 2026-12-04): new English
+    // wording, read in English until the translation pack brings the Arabic.
+    "pdp.otherBottles.soldOut",
+    "pdp.otherBottles.title",
+    // Courier tracking link on the chat's order cards (G171, 2026-12-04): new English wording,
+    // read in English until the translation pack brings the Arabic (AGENTS.md rule 7).
+    "assistant.afterSales.trackShipment",
+    // "Only N left" from the market's real stock (UAE-G103, 2026-12-04): new English wording, read in
+    // English until the translation pack brings the Arabic.
+    "pdp.fewLeft",
+    "assistant.fewLeft",
+    // Same-day dispatch cut-off countdown (UAE-G105, 2026-12-04): new English wording, read in
+    // English until the translation pack brings the Arabic.
+    "pdp.shipping.cutoff",
+    "pdp.shipping.cutoffHoursMinutes",
+    "pdp.shipping.cutoffHours",
+    "pdp.shipping.cutoffMinutes",
+    // What a gift set holds and its saving on the product page (UAE-G81, 2026-12-04): new English wording,
+    // read in English until the translation pack brings the Arabic (AGENTS.md rule 7).
+    "pdp.set.eyebrow",
+    "pdp.set.notShown",
+    "pdp.set.quantity",
+    "pdp.set.quantityAndPrice",
+    "pdp.set.saving",
+    "pdp.set.savingPercent",
+    "pdp.set.title",
+    "pdp.set.titleEm",
+    "pdp.set.worth",
+    // Concentration names (UAE-G219, 2026-12-05): were hard-coded English in code, now messages;
+    // read in English until the translation pack brings the Arabic (AGENTS.md rule 7).
+    "catalog.concentration.edp",
+    "catalog.concentration.extrait",
   ],
 };
 

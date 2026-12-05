@@ -392,3 +392,26 @@ export const pdpShareBtn =
   "inline-flex size-9 cursor-pointer items-center justify-center rounded-full border border-[var(--line,#d9ccb4)] bg-transparent p-0 text-[#6f6152]! no-underline transition-[border-color,color] duration-[var(--dur,0.4s)] ease-[var(--ease,ease)] hover:border-copper! hover:text-copper! focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-copper [&_svg]:size-4";
 
 export const pdpShareStatus = "text-[0.75rem] text-copper";
+
+/* "What's in the set" (pre-packed set contents and value, UAE-G81). */
+export const setContents = "bg-white py-16 text-[var(--ink,#241f1b)]";
+
+export const setList = "mt-8 grid list-none gap-3 p-0 sm:grid-cols-2";
+
+export const setPiece =
+  "grid grid-cols-[4.5rem_minmax(0,1fr)] items-center gap-4 rounded-[10px] border border-[var(--line,#d9ccb4)] p-3";
+
+export const setPieceThumb =
+  "relative block size-[4.5rem] overflow-hidden rounded-[8px] bg-[var(--cream,#faf6ee)] [&_img]:size-full [&_img]:object-cover";
+
+export const setPieceName =
+  "font-[family-name:var(--font-display)] text-[1.0625rem] leading-[1.3] text-[var(--ink,#241f1b)] underline-offset-2 hover:underline";
+
+export const setPieceMeta = "mt-1 text-[0.875rem] text-[var(--ink-2,#5b5148)]";
+
+export const setValue =
+  "mt-8 flex flex-wrap items-baseline gap-x-4 gap-y-1 border-t border-[var(--line,#d9ccb4)] pt-5 text-[0.9375rem] text-[var(--ink-2,#5b5148)]";
+
+export const setSaving = "font-semibold text-copper";
+
+export const setNote = "mt-4 text-[0.875rem] text-[var(--ink-2,#5b5148)]";

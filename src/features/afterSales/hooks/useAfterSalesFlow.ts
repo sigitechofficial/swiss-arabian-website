@@ -34,6 +34,7 @@ import {
   useReturnEstimate,
   type ReturnOrderTarget,
 } from "./useAfterSales";
+import { orderDisplayNumber } from "@/features/orders/utils/orderDisplayNumber";
 
 /** What was sent, for the confirmation step. */
 export type AfterSalesFlowResult = {
@@ -255,6 +256,10 @@ export function useAfterSalesFlow({
     choicesLoading: options.isLoading,
     /** The order's number for headings (from the backend, either mode). */
     orderNumber: options.data?.orderNumber ?? (target.mode === "guest" ? target.orderNumber : null),
+    /** The number to show in headings: the Shopify number for orders from the old store (UAE-G191). */
+    displayNumber:
+      (options.data ? orderDisplayNumber(options.data) : null) ??
+      (target.mode === "guest" ? target.orderNumber : null),
     draft,
     step,
     steps,

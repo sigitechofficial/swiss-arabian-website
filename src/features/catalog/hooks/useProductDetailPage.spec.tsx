@@ -17,7 +17,6 @@ vi.mock("@/features/markets/hooks/useSelectedCatalogMarket", () => ({
 }));
 vi.mock("@/features/merchandising", () => ({
   MERCH_RAIL_SLUGS: { pdpAlsoLike: "also" },
-  pickMoreFromCollection: (list?: Array<{ slug: string; name: string }>) => list?.[0] ?? null,
   useMerchRail: () => [],
 }));
 vi.mock("@/features/merchandising/utils/browsedCollection", () => ({ useBrowsedCollection: () => null }));
@@ -41,6 +40,7 @@ const detail: ProductDetail = {
   imageUrl: "a.webp",
   imageUrls: ["a.webp", "b.webp", "a.webp"],
   collections: [{ name: "Fruity Capsules", slug: "fruity-capsules" }],
+  rangeCollection: { name: "Fruity Capsules", slug: "fruity-capsules" },
   pdpMetafields: { top_note: "Strawberry", base_note: "Musk" },
 };
 

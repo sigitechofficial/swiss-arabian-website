@@ -1,8 +1,5 @@
-/** Static per-product detail-page copy — mirrors `v5/detail.html`'s
- *  "composition" tabs (Story / Notes / Details / How to wear / Shipping /
- *  Authenticity). Hand-authored against each product's existing
- *  `CATALOG_PRODUCTS` metadata (title, subtitle, concentration, collection)
- *  since there's no live PDP content API yet. */
+/** Detail-page content shapes (Story / Notes / Details / Shipping) and the
+ *  colour dot for a note word. Content itself comes from the API. */
 
 export type NoteRow = {
   level: "Top" | "Heart" | "Base";

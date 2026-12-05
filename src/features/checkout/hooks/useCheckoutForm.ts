@@ -48,6 +48,7 @@ import { isTabbyPaymentMethod } from "../utils/tabby";
 import { useTamaraPrecheck } from "./useTamaraPrecheck";
 import { isTamaraPaymentMethod } from "../utils/tamara";
 import type { AddressFields } from "../utils/addressSnapshot";
+import { fillAddress, savedAddressFields, touchedFieldFor, type TouchedField } from "../utils/checkoutPrefill";
 import { checkoutWarningMessages } from "../utils/checkoutIssues";
 import { isStripePaymentMethod } from "../utils/methodLabels";
 import type { CheckoutTestData } from "../utils/checkoutTestData";
@@ -140,6 +141,20 @@ export function useCheckoutForm() {
   const [billing, setBilling] = useState<AddressFields>(EMPTY_ADDRESS);
   const [billingSame, setBillingSame] = useState(true);
   const [summaryOpen, setSummaryOpen] = useState(false);
+  // Fields the shopper has been in: the form never fills them (see checkoutPrefill).
+  const [touched, setTouched] = useState<ReadonlySet<TouchedField>>(() => new Set());
+  useEffect(() => {
+    const onFocus = (event: FocusEvent) => {
+      const target = event.target;
+      if (!(target instanceof HTMLElement) || !target.closest("#checkout-form")) return;
+      const field = touchedFieldFor(target.getAttribute("name"));
+      if (!field) return;
+      setTouched((prev) => (prev.has(field) ? prev : new Set(prev).add(field)));
+    };
+    document.addEventListener("focusin", onFocus);
+    return () => document.removeEventListener("focusin", onFocus);
+  }, []);
+  const shippingTouched = (field: keyof AddressFields) => touched.has(`shipping.${field}`);
 
   // Header/market country changed — drop the previous country's city/region:
   // they belong to that country (the new country's list loads from the backend).
@@ -192,7 +207,8 @@ export function useCheckoutForm() {
 
   // Prefill from the signed-in profile and default address, once per
   // combination — during render rather than in an effect, and never over
-  // anything the shopper has already typed.
+  // anything the shopper has already typed or a field they are in (the profile
+  // can arrive a few seconds after the form shows).
   const prefillKey = user ? `${user.id}:${defaultAddress?.id ?? "none"}` : null;
   const [prefilledFor, setPrefilledFor] = useState<string | null>(null);
   if (user && prefillKey && prefillKey !== prefilledFor) {
@@ -203,26 +219,51 @@ export function useCheckoutForm() {
       [defaultAddress?.firstName, defaultAddress?.lastName]
         .filter(Boolean)
         .join(" ");
-    setEmail((prev) => prev || profileEmail);
-    setShipping((prev) => ({
-      fullName: prev.fullName || savedName || user.fullName || "",
-      phone: prev.phone || defaultAddress?.phoneE164 || user.phoneE164 || "",
-      address1: prev.address1 || defaultAddress?.address1 || "",
-      address2: prev.address2 || defaultAddress?.address2 || "",
-      city: prev.city || defaultAddress?.city || "",
-      emirate:
-        prev.emirate ||
-        matchCountryRegion(regionSet, defaultAddress?.province),
-      postalCode: prev.postalCode || defaultAddress?.postalCode || "",
-    }));
+    setEmail((prev) => (prev || touched.has("email") ? prev : profileEmail));
+    setShipping((prev) =>
+      fillAddress(
+        prev,
+        {
+          fullName: savedName || user.fullName || "",
+          phone: defaultAddress?.phoneE164 || user.phoneE164 || "",
+          address1: defaultAddress?.address1 || "",
+          address2: defaultAddress?.address2 || "",
+          city: defaultAddress?.city || "",
+          emirate: matchCountryRegion(regionSet, defaultAddress?.province),
+          postalCode: defaultAddress?.postalCode || "",
+        },
+        shippingTouched,
+      ),
+    );
+  }
+
+  // The address last given at checkout for this bag (a declined card, "choose another payment
+  // method", a reminder email): filled in again, over the profile's, never where the shopper is.
+  const checkoutSession = checkout.session;
+  const savedAddress = checkoutSession?.savedAddress ?? null;
+  const savedAddressKey = savedAddress ? checkoutSession?.checkoutSessionId ?? null : null;
+  const [savedAddressFor, setSavedAddressFor] = useState<string | null>(null);
+  if (savedAddress && savedAddressKey && savedAddressKey !== savedAddressFor) {
+    setSavedAddressFor(savedAddressKey);
+    const savedEmail = savedAddress.shipping.email?.trim() ?? "";
+    if (savedEmail && !touched.has("email")) setEmail(savedEmail);
+    setShipping((prev) =>
+      fillAddress(prev, savedAddressFields(savedAddress.shipping, regionSet), shippingTouched, { replace: true }),
+    );
+    if (savedAddress.billing && !touched.has("billing")) {
+      setBillingSame(false);
+      setBilling((prev) =>
+        fillAddress(prev, savedAddressFields(savedAddress.billing, regionSet), () => false, { replace: true }),
+      );
+    }
   }
 
   const visibleLines = useMemo(
     () => (hydrated ? lines : []),
     [hydrated, lines],
   );
-  // Only API-backed lines are part of the checkout session. Local-only lines
-  // (static catalogue items with no SKU) would never reach the order.
+  // Only lines the cart API holds are part of the checkout session (a line saved
+  // before the API answered, or from an older browser copy, is left out).
   const orderableLines = useMemo(
     () => visibleLines.filter((line) => line.cartItemId),
     [visibleLines],

@@ -233,7 +233,7 @@ export function SapilCartPage() {
         <OrderSummary
           open
           lines={[]}
-          extra={<SapilAppliedOffers />}
+          extra={<SapilAppliedOffers showEnds />}
           promo={{
             value: coupon.value,
             onChange: coupon.setCode,

@@ -221,7 +221,8 @@ export function apiDelete<T>(path: string, options?: RequestOptions) {
  * POSTs and reads an answer that streams back as server-sent events (text/event-stream), calling
  * `onEvent` for each event in order. Same headers and session refresh as every other call. A problem
  * found before the stream starts comes back as the normal JSON envelope and throws ApiClientError,
- * like apiPost.
+ * like apiPost. `options.signal` cancels the request and the reading (also after a session refresh);
+ * the promise then rejects with the signal's AbortError (see `isAbortError`) and no further event is passed on.
  */
 export async function apiPostStream(
   path: string,
@@ -262,38 +263,73 @@ export async function apiPostStream(
   }
 
   const reader = res.body.getReader();
+  // Stop / closing the chat: stop reading at once, even if the body does not end by itself.
+  const signal = options.signal;
+  const onAbort = () => void reader.cancel().catch(() => undefined);
+  signal?.addEventListener("abort", onAbort, { once: true });
+  // Aborted before the listener was added (between the response and here): no event would come.
+  if (signal?.aborted) onAbort();
   const decoder = new TextDecoder();
+  // Text not yet split into lines; a CR at its very end may be the first half of a CRLF.
+  let pending = "";
   let buffer = "";
-  const dispatch = (block: string) => {
-    let event = "message";
-    const data: string[] = [];
-    for (const line of block.split("\n")) {
-      if (line.startsWith("event:")) event = line.slice(6).trim();
-      else if (line.startsWith("data:")) data.push(line.slice(5).trimStart());
+  try {
+    for (;;) {
+      const { done, value } = await reader.read();
+      signal?.throwIfAborted();
+      pending += value ? decoder.decode(value, { stream: true }) : "";
+      if (done) pending += decoder.decode();
+      const cut = !done && pending.endsWith("\r") ? pending.length - 1 : pending.length;
+      // Lines end with LF, CRLF or CR (text/event-stream).
+      buffer += pending.slice(0, cut).replace(/\r\n?/g, "\n");
+      pending = pending.slice(cut);
+      let end = buffer.indexOf("\n\n");
+      while (end !== -1) {
+        dispatchStreamEvent(buffer.slice(0, end), onEvent);
+        signal?.throwIfAborted();
+        buffer = buffer.slice(end + 2);
+        end = buffer.indexOf("\n\n");
+      }
+      if (done) break;
     }
-    // A comment (": keep-alive") has no data.
-    if (data.length === 0) return;
-    let parsed: unknown;
-    try {
-      parsed = JSON.parse(data.join("\n"));
-    } catch {
-      return;
-    }
-    onEvent(event, parsed);
-  };
-  for (;;) {
-    const { done, value } = await reader.read();
-    if (value) buffer += decoder.decode(value, { stream: !done });
-    buffer = buffer.replace(/\r\n/g, "\n");
-    let end = buffer.indexOf("\n\n");
-    while (end !== -1) {
-      dispatch(buffer.slice(0, end));
-      buffer = buffer.slice(end + 2);
-      end = buffer.indexOf("\n\n");
-    }
-    if (done) break;
+    if (buffer.trim()) dispatchStreamEvent(buffer, onEvent);
+  } catch (error) {
+    // Any failure (an abort, a reader error, an event handler throwing): release the stream so the
+    // connection is not left open behind us.
+    void reader.cancel().catch(() => undefined);
+    throw error;
+  } finally {
+    signal?.removeEventListener("abort", onAbort);
   }
-  if (buffer.trim()) dispatch(buffer);
+}
+
+/**
+ * One server-sent event block. Comment lines (": keep-alive") are skipped; a block with only comments
+ * is not an event. An event named without data (`event: reset`) comes with `{}`.
+ */
+function dispatchStreamEvent(block: string, onEvent: (event: string, data: unknown) => void) {
+  let event: string | null = null;
+  const data: string[] = [];
+  for (const line of block.split("\n")) {
+    if (!line || line.startsWith(":")) continue;
+    const colon = line.indexOf(":");
+    const field = colon === -1 ? line : line.slice(0, colon);
+    let value = colon === -1 ? "" : line.slice(colon + 1);
+    if (value.startsWith(" ")) value = value.slice(1);
+    if (field === "event") event = value.trim();
+    else if (field === "data") data.push(value);
+  }
+  if (data.length === 0) {
+    if (event) onEvent(event, {});
+    return;
+  }
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(data.join("\n"));
+  } catch {
+    return;
+  }
+  onEvent(event || "message", parsed);
 }
 
 /** Expose refresh for session bootstrap (single-flight). */

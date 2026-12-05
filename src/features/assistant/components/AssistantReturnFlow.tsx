@@ -7,7 +7,7 @@ import { unitDifferenceText } from "@/features/afterSales/utils/afterSalesFlowCo
 import { returnEstimateView } from "@/features/afterSales/utils/returnEstimateView";
 import { formatMoney } from "@/lib/format/money";
 import { LocaleLink } from "@/lib/i18n/LocaleLink";
-import { useShopCopy } from "@/lib/i18n/useShopCopy";
+import { useAssistantCopy } from "@/features/assistant/assistantCopy";
 import type {
   AssistantFlowAction,
   AssistantFlowExchangeReview,
@@ -55,7 +55,7 @@ type Props = {
  * first).
  */
 export function AssistantReturnFlow({ view, busy, problem, locale, accent, onStep, onConfirm, onCancel, onClose }: Props) {
-  const copy = useShopCopy();
+  const copy = useAssistantCopy();
   const shortDate = useRequestDate();
   const lastDay = useLastDayFormat();
   const exchange = view.kind === "EXCHANGE";
@@ -237,7 +237,7 @@ export function AssistantReturnFlow({ view, busy, problem, locale, accent, onSte
 type Row = { key: string; label: string; value: string; hint?: string; strong?: boolean };
 
 /** The exchange's money as rows, from the website's own estimate and its own labels. */
-function exchangeRows(review: AssistantFlowExchangeReview | undefined, copy: ReturnType<typeof useShopCopy>): Row[] {
+function exchangeRows(review: AssistantFlowExchangeReview | undefined, copy: ReturnType<typeof useAssistantCopy>): Row[] {
   if (!review) return [];
   const e = review.estimate;
   const money = (amount: string) => formatMoney(Number(amount), e.currencyCode);
@@ -281,7 +281,7 @@ function ItemsStep({
   stop: React.ReactNode;
   onPick: (items: Array<{ orderLineId: string; quantity: number }>) => void;
 }) {
-  const copy = useShopCopy();
+  const copy = useAssistantCopy();
   const [qty, setQty] = useState<Record<string, number>>(() =>
     Object.fromEntries(lines.map((line) => [line.orderLineId, line.selectedQty])),
   );
@@ -374,7 +374,7 @@ function ReplacementStep({
   stop: React.ReactNode;
   onPick: (replacements: Array<{ orderLineId: string; sku: string }>) => void;
 }) {
-  const copy = useShopCopy();
+  const copy = useAssistantCopy();
   const [picked, setPicked] = useState<Record<string, string | null>>(() =>
     Object.fromEntries(lines.map((line) => [line.orderLineId, line.selectedSku])),
   );
@@ -463,7 +463,7 @@ function ReasonStep({
   stop: React.ReactNode;
   onPick: (reasonCode: string, detail: string) => void;
 }) {
-  const copy = useShopCopy();
+  const copy = useAssistantCopy();
   const [reason, setReason] = useState<string | null>(initialReason);
   const [detail, setDetail] = useState(initialDetail);
   return (
@@ -549,7 +549,7 @@ function ReviewStep({
   stop: React.ReactNode;
   onConfirm: () => void;
 }) {
-  const copy = useShopCopy();
+  const copy = useAssistantCopy();
   const [understood, setUnderstood] = useState(false);
   const swapFor = (orderLineId: string) => swaps.find((s) => s.orderLineId === orderLineId)?.replacement;
   return (
@@ -651,7 +651,7 @@ function ReviewStep({
 }
 
 /** What a refusal says. The customer is never told that a person is looking at their account. */
-function refusalText(code: string, copy: ReturnType<typeof useShopCopy>, exchange: boolean): string {
+function refusalText(code: string, copy: ReturnType<typeof useAssistantCopy>, exchange: boolean): string {
   switch (code) {
     case "ASSISTANT_OFF":
     case "RETURNS_IN_CHAT_OFF":

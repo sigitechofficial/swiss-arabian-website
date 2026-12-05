@@ -28,6 +28,8 @@ function selectedTierPercent(item: PromotionApplied): string | null {
  */
 export type AppliedOfferRow = {
   key: string;
+  /** The offer's campaign code, when the server gave one. */
+  code: string | null;
   label: string;
   kind: "applied" | "saving" | "status";
   amount: number;
@@ -49,6 +51,7 @@ export function appliedOfferRows(
       const fixedBxgy = isFixedAmountBxgy(item) && quoted;
       return {
         key: `${item.kind}-${item.code ?? "row"}-${index}`,
+        code: item.code?.trim() || null,
         label: view.label,
         kind: partialShipping || fixedBxgy ? "applied" : quoted ? "saving" : "status",
         amount: view.amount ?? 0,

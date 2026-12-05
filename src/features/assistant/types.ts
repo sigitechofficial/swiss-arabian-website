@@ -19,6 +19,13 @@ export type AssistantCard = {
   available?: boolean;
   /** The sizes to choose from when adding (each its own product). Absent: one size. First = this card. */
   sizes?: AssistantCardSize[];
+  /**
+   * The live offer the shop shows on this product, in the shop's own words with its condition or
+   * code ("Buy 3, 15% off"), only one the shopper can use. `percent`: the percentage it names.
+   */
+  offer?: { badge: string; percent?: number | null; title: string; path: string | null };
+  /** "Only 3 left": the market's exact stock when it is low (the shop's own rule, UAE-G103). */
+  fewLeft?: number;
 };
 
 /** One size of a product on a card. */
@@ -72,6 +79,8 @@ export type AssistantAfterSalesOrder = {
   itemCount: number;
   /** The order's state in the chat's language ("Delivered"). */
   statusLabel: string;
+  /** The courier's tracking page for the latest shipment, as the account's order list links it. */
+  trackingUrl?: string | null;
   returns: AssistantAfterSalesOption;
   exchanges: AssistantAfterSalesOption;
   /** What the customer may start from this card in the chat (what the order allows and the market has on). */
@@ -117,10 +126,30 @@ export type AssistantComparison = {
   products: [AssistantComparedProduct, AssistantComparedProduct];
 };
 
+/** One live offer, drawn as a card under the answer: the shop's own wording of it. */
+export type AssistantOfferCard = {
+  campaignCode: string;
+  title: string;
+  benefit: string;
+  qualify: string;
+  /** A code must be entered at checkout. */
+  needsCode: boolean;
+  /** The code, only when the shop shows it to shoppers. */
+  code: string | null;
+  /** A guest must sign in to use it. */
+  signInToUse: boolean;
+  /** The offer's last day, already written in the chat's language ("7 December"). */
+  endsOn: string | null;
+  /** The offer's page on this shop. */
+  path: string | null;
+};
+
 export type AssistantReply = {
   intent: string;
   text: string;
   cards: AssistantCard[];
+  /** Live offers, drawn as cards (an offers question). */
+  offers?: AssistantOfferCard[];
   /** Two products side by side; the text is then only the introduction. */
   comparison?: AssistantComparison;
   /** Only for a signed-in customer: their own orders or requests. */
@@ -154,11 +183,15 @@ export type AssistantHistory = {
     at: string;
     cards?: AssistantCard[];
     comparison?: AssistantComparison;
+    /** The offers shown with an earlier answer, re-read by the server (only those still live). */
+    offers?: AssistantOfferCard[];
   }>;
   /** Whether this chat is saved (a customer's, or a guest's under their chat key). */
   saved?: boolean;
   /** How many days a guest's chat is kept (the admin sets it). */
   retentionDays?: number;
+  /** The language of the chat's latest answer ("en", "ar", "ur", "fr"); the window's wording follows it. */
+  lang?: string;
 };
 
 /** One bubble in the chat window. */
@@ -172,6 +205,8 @@ export type AssistantBubble = {
   /** Two products side by side, under their cards. */
   comparison?: AssistantComparison;
   afterSales?: AssistantAfterSalesView;
+  /** Live offers, as cards. */
+  offers?: AssistantOfferCard[];
   seeAllHref?: string;
   quickReplies?: string[];
   actions?: AssistantAction[];

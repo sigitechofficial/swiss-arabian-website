@@ -19,6 +19,7 @@ export function pickPdpMetafields(
     "fragrance_notes",
     "size",
     "ingredient_heading",
+    "perfumer",
   ];
   for (const key of keys) {
     const value = src[key];
@@ -84,6 +85,18 @@ export function pyramidNoteChips(
     chosen.push(name);
   }
   return chosen;
+}
+
+/**
+ * The notes chips under a product's name: a note from each pyramid layer, else its fragrance
+ * family, else none. Never the product's subtitle: that is a brand name (an imported store
+ * name such as "Swiss Arabian UAE"), a collection or a SKU, not a note (UAE-G209).
+ */
+export function buyBoxNoteChips(
+  metafields: StorefrontPdpMetafields | null | undefined,
+): string[] {
+  const pyramid = pyramidNoteChips(metafields);
+  return pyramid.length ? pyramid : familyChips(metafields);
 }
 
 /** The product's own heading for its notes, else `fallback` (the page's word for "Notes"). */

@@ -1,6 +1,5 @@
 "use client";
 
-import { getBrandConfig } from "@/lib/brand";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import { useEffect, useRef, useSyncExternalStore } from "react";
 import {
@@ -102,7 +101,7 @@ function PlainMessage({ message, onDismiss, onCta }: Props) {
       <a
         href={message.ctaUrl}
         onClick={onCta}
-        className={`inline-flex items-center justify-center rounded-full ${getBrandConfig().themeKey === "sapil" ? "bg-sapil-accent" : "bg-terra"} px-5 py-2.5 text-sm font-medium text-white no-underline transition-opacity hover:opacity-90`}
+        className={`inline-flex items-center justify-center rounded-full bg-brand-accent px-5 py-2.5 text-sm font-medium text-white no-underline transition-opacity hover:opacity-90`}
         data-onsite-cta
       >
         {message.ctaLabel}
