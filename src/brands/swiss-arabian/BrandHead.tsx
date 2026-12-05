@@ -1,4 +1,6 @@
 import type { ReactNode } from "react";
+// Swiss Arabian's tokens at the page root, for the shared widgets (UAE-G230).
+import "./root-tokens.css";
 
 /**
  * Swiss Arabian's additions to <head>: its main font weights load first (page speed).

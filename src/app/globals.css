@@ -183,6 +183,10 @@ html.dark {
   --color-surface: var(--sa-bg-surface);
   --color-inverse: var(--sa-bg-inverse);
   --color-terra: #b46e57;
+  /* The brand's accent for the platform's shared widgets (chat, on-site messages, consent
+     banner), which render outside a brand's own page subtree: --brand-accent is set at :root by
+     each brand's build (src/brands/<brand>/root-tokens.css, imported by its BrandHead). UAE-G230. */
+  --color-brand-accent: var(--brand-accent);
   --color-copper: #8c4435;
   --color-copper-deep: #6d3428;
   --color-sand: #fffdf8;

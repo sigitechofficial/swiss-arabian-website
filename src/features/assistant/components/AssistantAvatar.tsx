@@ -11,7 +11,7 @@ export function AssistantAvatar({
   online = false,
 }: {
   size?: number;
-  /** The brand colour class (bg-terra / bg-sapil-accent): used as the sparkle's colour. */
+  /** The brand colour class (bg-brand-accent): used as the sparkle's colour. */
   accent: string;
   online?: boolean;
   /** Kept for callers that still pass it. */
