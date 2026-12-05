@@ -25,6 +25,7 @@ import { useLoadedImages } from "../../hooks/useLoadedImages";
 import { hoverImageUrl } from "@/features/home/utils/stripImages";
 import { ProductCardTags } from "../ProductCardTags";
 import { MediaImage } from "@/components/ui/MediaImage";
+import { MarkdownPrice } from "../MarkdownPrice";
 
 export function PdpRelatedCard({
   product,
@@ -78,7 +79,12 @@ export function PdpRelatedCard({
       </div>
       <div>
         <p className={relatedName}>{product.title}</p>
-        <p className={relatedPrice}>{product.price == null ? t("cart.unavailable.UNAVAILABLE") : formatMoney(product.price, product.currency)}</p>
+        <p className={relatedPrice}>
+          {product.price == null ? t("cart.unavailable.UNAVAILABLE") : formatMoney(product.price, product.currency)}
+          {product.price == null ? null : (
+            <MarkdownPrice markdown={product.markdown} currency={product.currency} className="ms-[6px]" />
+          )}
+        </p>
       </div>
     </li>
   );

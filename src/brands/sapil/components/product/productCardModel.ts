@@ -14,11 +14,9 @@ export function productTile(product: Pick<ProductSummary, "tileColor">): SapilPa
   return key && (SAPIL_PASTELS as readonly string[]).includes(key) ? (key as SapilPastel) : DEFAULT_TILE;
 }
 
-/** Whole-number markdown for the "−30%" badge; 0 without a real was-price. */
-export function discountPercent(product: Pick<ProductSummary, "price" | "compareAtPrice">): number {
-  const { price, compareAtPrice: was } = product;
-  if (price == null || was == null || was <= price || was <= 0) return 0;
-  return Math.round((1 - price / was) * 100);
+/** The "−30%" badge: the server's markdown percentage (UAE-G450); 0 without a markdown. */
+export function discountPercent(product: Pick<ProductSummary, "markdown">): number {
+  return product.markdown?.percentOff ?? 0;
 }
 
 export type ProductGender = "her" | "him" | "unisex";
@@ -102,7 +100,7 @@ export function toSapilCardModel(product: ProductSummary, t: SapilTranslator, lo
     image: product.imageUrl ?? product.imageUrls?.[0] ?? null,
     tile: productTile(product),
     price: money == null ? t("product.unavailable") : formatSapilPrice(money.amount, money.currency, locale),
-    was: off && money && product.compareAtPrice != null ? formatSapilPrice(product.compareAtPrice, money.currency, locale) : undefined,
+    was: product.markdown && money ? formatSapilPrice(product.markdown.compareAtPrice, money.currency, locale) : undefined,
     discountPercent: off,
     tags: productTags(product, t),
     shape: productShape(product),

@@ -28,6 +28,7 @@ import { buyBoxNoteChips } from "../../utils/pdpMetafields";
 import { reviewStarsLabel } from "../../utils/pdpReviews";
 import { PdpScentFamily } from "../PdpScentFamily";
 import { PdpBuyBar } from "./PdpBuyBar";
+import { MarkdownPrice } from "../MarkdownPrice";
 import { PdpInstalments } from "./PdpInstalments";
 import { PdpOtherBottles } from "./PdpOtherBottles";
 import { PdpShare } from "./PdpShare";
@@ -118,6 +119,9 @@ export function PdpBuyBox({
 
       <p className="m-0 text-[1.75rem] font-semibold tracking-[-0.01em] text-[#2a201a]">
         {hasProductPrice(product) ? formatMoney(product.price, product.currency) : t("cart.unavailable.UNAVAILABLE")}
+        {hasProductPrice(product) ? (
+          <MarkdownPrice markdown={product.markdown} currency={product.currency} className="ms-[10px] text-[1rem]" />
+        ) : null}
       </p>
       {hasProductPrice(product) && product.price > 0 ? (
         <PdpInstalments price={product.price} currency={product.currency} />

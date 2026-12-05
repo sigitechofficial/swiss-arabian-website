@@ -22,6 +22,7 @@ const berry: ProductSummary = {
   title: "Berry Crush",
   price: 63,
   compareAtPrice: 90,
+  markdown: { compareAtPrice: 90, percentOff: 30 },
   currency: "AED",
   imageUrl: "https://cdn/berry.webp",
   concentration: "edp",
@@ -44,10 +45,11 @@ describe("productCardModel", () => {
     expect(productTile({})).toBe("sand");
   });
 
-  it("computes the markdown only from a real was-price", () => {
-    expect(discountPercent({ price: 63, compareAtPrice: 90 })).toBe(30);
-    expect(discountPercent({ price: 63, compareAtPrice: 50 })).toBe(0);
-    expect(discountPercent({ price: 63 })).toBe(0);
+  it("shows the server's markdown percentage, never one worked out from the prices (UAE-G450)", () => {
+    // 1 - 63/90 = 30%, 1 - 66.5/100 = 33.5%: the server says 33 (rounded down), the client used to say 34.
+    expect(discountPercent({ markdown: { compareAtPrice: 100, percentOff: 33 } })).toBe(33);
+    expect(discountPercent({ markdown: null })).toBe(0);
+    expect(discountPercent({})).toBe(0);
   });
 
   it("reads who it's for from catalog tags", () => {
@@ -76,7 +78,7 @@ describe("productCardModel", () => {
   });
 
   it("shows a Kuwait card in KWD with its three decimals", () => {
-    const model = toSapilCardModel({ ...berry, price: 10.12, compareAtPrice: 14.5, currency: "KWD" }, t, "en");
+    const model = toSapilCardModel({ ...berry, price: 10.12, compareAtPrice: 14.5, markdown: { compareAtPrice: 14.5, percentOff: 30 }, currency: "KWD" }, t, "en");
     expect(model.price).toBe("KWD 10.120");
     expect(model.was).toBe("KWD 14.500");
     expect(model.unavailable).toBe(false);

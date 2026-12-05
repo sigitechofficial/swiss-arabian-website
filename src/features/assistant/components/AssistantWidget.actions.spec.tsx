@@ -117,7 +117,7 @@ describe("assistant actions", () => {
   });
 
   it("a card on a compare-at sale never shows a second, different percentage (G205)", async () => {
-    const sale = { ...card, priceSummary: { price: 200, compareAtPrice: 250, currencyCode: "AED", hasValidPrice: true } };
+    const sale = { ...card, priceSummary: { price: 200, compareAtPrice: 250, markdown: { compareAtPrice: "250.00", percentOff: 20 }, currencyCode: "AED", hasValidPrice: true } };
     const cards = [
       { ...sale, offer: { badge: "10% off with code WINTER10", percent: 10, title: "Winter", path: null } },
       { ...sale, productId: "p2", slug: "musk", name: "Musk", offer: { badge: "Buy 2, get 1 free", percent: null, title: "B2G1", path: null } },
@@ -197,7 +197,7 @@ describe("assistant actions", () => {
     const sale = {
       ...card,
       image: "https://cdn.example.com/oud.webp",
-      priceSummary: { price: 50, compareAtPrice: 100, currencyCode: "AED", hasValidPrice: true },
+      priceSummary: { price: 50, compareAtPrice: 100, markdown: { compareAtPrice: "100.00", percentOff: 50 }, currencyCode: "AED", hasValidPrice: true },
     };
     const send = vi.fn().mockResolvedValue(reply({ text: "Try this.", cards: [sale] }));
     const { addToBag, user } = setup({ send });

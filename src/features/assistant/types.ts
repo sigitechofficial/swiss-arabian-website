@@ -12,6 +12,8 @@ export type AssistantCard = {
   priceSummary: {
     price: number | string | null;
     compareAtPrice?: number | string | null;
+    /** The server's markdown (UAE-G450): `{ compareAtPrice, percentOff }`. */
+    markdown?: unknown;
     currencyCode?: string | null;
     hasValidPrice?: boolean;
   } | null;

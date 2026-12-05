@@ -45,7 +45,7 @@ import type {
   AssistantFlowView,
   AssistantHistory,
 } from "../types";
-import { readSellingMoney } from "@/features/catalog/utils/priceSummary";
+import { readMarkdown, readSellingMoney } from "@/features/catalog/utils/priceSummary";
 import { ABOVE_BOTTOM_BAR } from "@/lib/layout/bottomBar";
 import { usePathname } from "next/navigation";
 import { ChatBag } from "./ChatBag";
@@ -230,11 +230,13 @@ function useProductView({ card, onAdd }: ProductCardProps) {
   // No price without its currency: such a card shows no price and cannot be added.
   const selling = readSellingMoney(card.priceSummary);
   const price = selling.price ?? Number.NaN;
-  const compareAt = Number(card.priceSummary?.compareAtPrice);
   const currency = selling.currency;
   const showPrice = Number.isFinite(price);
-  const onSale = showPrice && Number.isFinite(compareAt) && compareAt > price;
-  const percentOff = onSale ? Math.round((1 - price / compareAt) * 100) : 0;
+  // The server's markdown (UAE-G450): the same was-price and percentage as the product pages.
+  const markdown = showPrice ? readMarkdown(card.priceSummary) : null;
+  const compareAt = markdown?.compareAtPrice ?? Number.NaN;
+  const onSale = markdown != null;
+  const percentOff = markdown?.percentOff ?? 0;
   // Shown by the shop but not orderable now (out of stock): "Notify me" instead of Add.
   const soldOut = card.available === false;
   const canAdd = Boolean(onAdd && card.slug && showPrice && !soldOut);

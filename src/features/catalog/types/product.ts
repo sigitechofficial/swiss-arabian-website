@@ -1,3 +1,4 @@
+import type { Markdown } from "../utils/priceSummary";
 import type { ProductSeoPackage } from "@/lib/seo/productSeo";
 import type { StorefrontPdpMetafields } from "./pdpMetafields";
 import type { StorefrontPdpReviews } from "./pdpReviews";
@@ -40,7 +41,9 @@ export type ProductSummary = {
    * bottle colour. Null/absent: the brand's default tile.
    */
   tileColor?: string | null;
-  /** Full price before a markdown (struck out next to `price`), when the API sends one. */
+  /** The server's markdown: was-price and whole percentage off (UAE-G450); null = no markdown. */
+  markdown?: Markdown | null;
+  /** Full price before a markdown (struck out next to `price`): the markdown's was-price. */
   compareAtPrice?: number | null;
 };
 
