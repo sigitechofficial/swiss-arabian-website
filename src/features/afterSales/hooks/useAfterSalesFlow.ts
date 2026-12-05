@@ -22,7 +22,7 @@ import {
   type FlowStep,
 } from "../utils/afterSalesFlow";
 import { afterSalesOptionNote } from "../utils/afterSalesOptions";
-import { clearSavedFlow, readSavedFlow, saveFlow } from "../utils/flowDraftStorage";
+import { clearSavedFlow, readSavedFlow, requestKeyFor, saveFlow, type SentRequestKey } from "../utils/flowDraftStorage";
 import { useLastDayFormat } from "./useRequestDate";
 import {
   useAfterSalesEligibility,
@@ -93,10 +93,12 @@ export function useAfterSalesFlow({
   const [savedStep, setStepIndex] = useState(restored?.stepIndex ?? (initialKind ? 1 : 0));
   const [result, setResult] = useState<AfterSalesFlowResult | null>(null);
   const [submitError, setSubmitError] = useState<string | null>(null);
+  // The id the request was last sent with (survives a reload with the draft): UAE-G379.
+  const [sent, setSent] = useState<SentRequestKey | undefined>(restored?.sent);
   useEffect(() => {
     if (result || !draft.kind) return;
-    saveFlow(orderRef, { draft, stepIndex: savedStep });
-  }, [draft, orderRef, result, savedStep]);
+    saveFlow(orderRef, { draft, stepIndex: savedStep, sent });
+  }, [draft, orderRef, result, savedStep, sent]);
 
   const eligibility = useAfterSalesEligibility(target, draft.kind);
   const exchangeOptions = useExchangeOptions(target, locale, draft.kind === "exchange");
@@ -214,9 +216,13 @@ export function useAfterSalesFlow({
       return;
     }
     setSubmitError(null);
+    // One id per request the shopper confirms: sent again unchanged after a failed or lost answer.
+    const send = requestKeyFor(draft, sent);
+    setSent(send);
+    saveFlow(orderRef, { draft, stepIndex: savedStep, sent: send });
     try {
       if (draft.kind === "return") {
-        const dto = returnRequestDto(draft, lines);
+        const dto = { ...returnRequestDto(draft, lines), idempotencyKey: send.key };
         const created =
           target.mode === "customer"
             ? await mutations.createReturn.mutateAsync({ orderId: target.orderId, dto })
@@ -228,7 +234,7 @@ export function useAfterSalesFlow({
         clearSavedFlow(orderRef);
         setResult({ kind: "return", requestId: created.returnRequestId, requestNumber: created.returnNumber, status: created.status });
       } else {
-        const dto = exchangeRequestDto(draft, lines);
+        const dto = { ...exchangeRequestDto(draft, lines), idempotencyKey: send.key };
         const created =
           target.mode === "customer"
             ? await mutations.createExchange.mutateAsync({ orderId: target.orderId, dto })
@@ -248,7 +254,7 @@ export function useAfterSalesFlow({
     } catch (error) {
       setSubmitError(afterSalesErrorMessage(error, t));
     }
-  }, [draft, giftsToAdd.length, lines, mutations, orderRef, replacementOptions, submitting, t, target]);
+  }, [draft, giftsToAdd.length, lines, mutations, orderRef, replacementOptions, savedStep, sent, submitting, t, target]);
 
   return {
     /** Return / exchange, whether each is offered and until when. */

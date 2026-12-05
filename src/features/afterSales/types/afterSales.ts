@@ -102,6 +102,8 @@ export type CreateReturnItemDto = {
 
 export type CreateReturnDto = {
   items: CreateReturnItemDto[];
+  /** One id per request the shopper confirms: a repeated send returns the first request (UAE-G379). */
+  idempotencyKey?: string;
   reasonCode?: string;
   reasonText?: string;
   customerNote?: string;
@@ -206,6 +208,8 @@ export type CreateExchangeItemDto = {
 
 export type CreateExchangeDto = {
   items: CreateExchangeItemDto[];
+  /** One id per request the shopper confirms: a repeated send returns the first request (UAE-G379). */
+  idempotencyKey?: string;
   reasonCode?: string;
   reasonText?: string;
   exchangeType?: ExchangeType;

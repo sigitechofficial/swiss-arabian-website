@@ -167,7 +167,6 @@ export function CheckoutDelivery({
             name="delPostal"
             aria-label={t("checkout.form.postalOptional")}
             autoComplete="postal-code"
-            inputMode="numeric"
             {...bind("postalCode")}
           />
         </label>
