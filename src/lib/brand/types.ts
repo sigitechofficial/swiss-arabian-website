@@ -7,19 +7,6 @@ import { z } from "zod";
 export const THEME_KEYS = ["swiss-arabian", "sapil"] as const;
 export type ThemeKey = (typeof THEME_KEYS)[number];
 
-export const SOCIAL_NETWORKS = [
-  "instagram",
-  "facebook",
-  "tiktok",
-  "snapchat",
-  "youtube",
-  "x",
-  "linkedin",
-  "pinterest",
-  "whatsapp",
-] as const;
-export type SocialNetwork = (typeof SOCIAL_NETWORKS)[number];
-
 /**
  * The one setting fixed when a brand's image is built: which brand it is (its
  * design and config are compiled in). Everything that differs per environment
@@ -148,7 +135,6 @@ export const brandConfigSchema = z.object({
       z.object({ src: sitePath, sizes: z.string().min(1), type: z.string().min(1) }),
     ),
   }),
-  social: z.partialRecord(z.enum(SOCIAL_NETWORKS), z.url()),
   /** Policy pages (site paths). */
   legal: z.object({
     privacy: sitePath,

@@ -45,8 +45,9 @@ vi.mock("@/features/markets/hooks/useStorefrontMarkets", () => ({
 vi.mock("@/features/cms/hooks/useCmsGlobalRegion", () => ({
   useCmsGlobalRegion: () => ({ data: loading.region ? undefined : { sections: [] }, isError: false }),
   useAnnouncementBar: () => ({ items: announce.items, rotationIntervalMs: null, backgroundColor: null, textColor: null }),
-  useFooterContent: () => ({ newsletterHeading: null, newsletterPlaceholder: null, newsletterButtonLabel: null, copyrightText: null, showPaymentBadges: true, socialLinks: [] }),
+  useFooterContent: () => ({ newsletterHeading: null, newsletterPlaceholder: null, newsletterButtonLabel: null, copyrightText: null, showPaymentBadges: true }),
 }));
+vi.mock("@/lib/social/brandSocialLinks", () => ({ useBrandSocialLinks: () => [] }));
 vi.mock("@/hooks/useLanguageSwitch", () => ({ useLanguageSwitch: () => ({ languageId: "en", setLanguageId: vi.fn() }) }));
 vi.mock("@/hooks/useCurrentUser", () => ({ useIsAuthenticated: () => false }));
 vi.mock("@/features/search/hooks/useHeaderSearch", () => ({

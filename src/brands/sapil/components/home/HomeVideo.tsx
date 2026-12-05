@@ -1,5 +1,6 @@
 "use client";
 
+import { useBrandSocialLinks } from "@/lib/social/brandSocialLinks";
 import { useEffect, useId, useRef, useState } from "react";
 import { getBrand } from "@/lib/brand";
 import { resolveCatalogImageUrl } from "@/features/catalog/utils/resolveCatalogImageUrl";
@@ -154,7 +155,8 @@ export function HomeReels({ heading, title, subtitle }: { heading: string | null
   const videos = useRef<Array<HTMLVideoElement | null>>([]);
   const settle = useRef<number | null>(null);
   const brand = getBrand();
-  const instagram = brand.social?.instagram ?? null;
+  // The brand's Instagram from SEO Management → Brand identity (UAE-G456).
+  const instagram = useBrandSocialLinks().find((link) => link.network === "instagram")?.url ?? null;
 
   const scrollToReel = (n: number) => {
     const row = ref.current;

@@ -41,9 +41,6 @@ export const swissArabian = defineBrand({
     appleTouchIcon: "/assets/swiss-arabian-online-perfume-store.png",
     appIcons: [],
   },
-  social: {
-    instagram: "https://www.instagram.com/swissarabian/",
-  },
   legal: {
     privacy: "/pages/privacy-policy",
     terms: "/pages/terms-and-conditions",

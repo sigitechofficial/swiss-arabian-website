@@ -1,5 +1,6 @@
 "use client";
 
+import { useBrandSocialLinks } from "@/lib/social/brandSocialLinks";
 import { useCallback, useMemo, useState, type ReactNode } from "react";
 import { usePathname } from "next/navigation";
 import { SapilBagDrawer } from "@/brands/sapil/components/bag/SapilBagDrawer";
@@ -66,6 +67,7 @@ export function SapilChrome({ children, beforeFooter }: { children: ReactNode; b
   const markets = useStorefrontMarkets();
   const shopByPending = (!markets.data && !markets.isError) || isLoading;
   const footer = useFooterContent();
+  const socialLinks = useBrandSocialLinks();
   const isAuthenticated = useIsAuthenticated();
   const hydrated = useHydrated();
   const persistedCount = useCartStore((s) => s.itemCount());
@@ -148,7 +150,7 @@ export function SapilChrome({ children, beforeFooter }: { children: ReactNode; b
         newsletterButtonLabel={footer.newsletterButtonLabel}
         copyright={footer.copyrightText || t("shell.copyright", { year: new Date().getFullYear(), brand: localized(brandName, locale) })}
         legalEnd={<SapilLocaleSwitcher />}
-        socialLinks={footer.socialLinks}
+        socialLinks={socialLinks}
       />
       <SapilSearchDialog />
       <SapilToastHost />
