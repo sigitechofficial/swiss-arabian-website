@@ -5,7 +5,7 @@ import { useId, type ReactNode } from "react";
 import { CookieSettingsLink } from "@/components/layout/CookieSettingsLink";
 import { socialNetwork } from "@/lib/social/socialNetworks";
 import { toast } from "@/components/ui/Toaster";
-import { useNewsletterSignup } from "@/features/newsletter/hooks/useNewsletterSignup";
+import { NEWSLETTER_SIGNUP_AVAILABLE, useNewsletterSignup } from "@/features/newsletter/hooks/useNewsletterSignup";
 import { useSapilCopy } from "../../i18n/SapilCopy";
 import { Button, Serif, Wrap } from "../../ui";
 import { SapilLink } from "../shared/SapilLink";
@@ -61,6 +61,9 @@ export function SapilFooterView({
           <div className="max-900:col-span-full">
             <MediaImage src={logo.src} alt={logo.alt} width={logo.width} height={logo.height} className="h-[30px] w-auto" />
             {/* On every page, so not a heading tag (SEO audit p12); still one for screen readers. */}
+            {/* The newsletter is hidden until the real sign-up exists (UAE-G356, interim). */}
+            {NEWSLETTER_SIGNUP_AVAILABLE ? (
+            <>
             <p role="heading" aria-level={2} className="sapil-h text-[30px] mt-[20px] mb-[10px]">
               {newsletterHeading || (
                 <>
@@ -96,6 +99,8 @@ export function SapilFooterView({
               <p id={`${id}-err`} role="alert" className="text-[13px] text-sapil-sale mt-[8px]">
                 {t("shell.emailInvalid")}
               </p>
+            ) : null}
+            </>
             ) : null}
             {social.length ? (
               <div className="mt-[28px]">

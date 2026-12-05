@@ -4,6 +4,14 @@ import { useState, type FormEvent } from "react";
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
+/**
+ * UAE-G356 (interim, DECISIONS #12): no newsletter sign-up exists yet (no backend endpoint, no
+ * consent record, nothing reaches the market's Insider account). Every newsletter form is hidden
+ * while this is false, so no page pretends to sign a shopper up. It becomes true in the change
+ * that builds the real sign-up; the gap stays open until then.
+ */
+export const NEWSLETTER_SIGNUP_AVAILABLE = false;
+
 export function isNewsletterEmail(value: string): boolean {
   return EMAIL.test(value.trim());
 }

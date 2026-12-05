@@ -1,5 +1,6 @@
 "use client";
 
+import { NEWSLETTER_SIGNUP_AVAILABLE } from "@/features/newsletter/hooks/useNewsletterSignup";
 import { LocaleLink } from "@/lib/i18n/LocaleLink";
 import { CookieSettingsLink } from "@/components/layout/CookieSettingsLink";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
@@ -99,6 +100,8 @@ export function SiteFooter() {
   return (
     <footer className={siteFooter}>
       <div className={pageContainer}>
+        {/* The newsletter is hidden until the real sign-up exists (UAE-G356, interim). */}
+        {NEWSLETTER_SIGNUP_AVAILABLE ? (
         <form className={footerNewsletter} onSubmit={onNewsletterSubmit}>
           <p className={footerNewsletterTitle}>
             {cms.newsletterHeading?.trim() || copy("newsletter")}
@@ -121,6 +124,7 @@ export function SiteFooter() {
             </button>
           </div>
         </form>
+        ) : null}
 
         <div className={footerCols}>
           {isLoading && columns.length === 0 ? (

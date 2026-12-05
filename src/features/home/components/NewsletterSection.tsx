@@ -1,6 +1,6 @@
 "use client";
 
-import { useNewsletterSignup } from "@/features/newsletter/hooks/useNewsletterSignup";
+import { NEWSLETTER_SIGNUP_AVAILABLE, useNewsletterSignup } from "@/features/newsletter/hooks/useNewsletterSignup";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
 
 export type NewsletterSectionProps = {
@@ -12,7 +12,12 @@ export type NewsletterSectionProps = {
   successMessage?: string | null;
 };
 
-export function NewsletterSection({
+/** Hidden until the real sign-up exists (UAE-G356, interim). */
+export function NewsletterSection(props: NewsletterSectionProps = {}) {
+  return NEWSLETTER_SIGNUP_AVAILABLE ? <NewsletterSignupSection {...props} /> : null;
+}
+
+function NewsletterSignupSection({
   eyebrow: eyebrowProp,
   heading: headingProp,
   description: descriptionProp,
