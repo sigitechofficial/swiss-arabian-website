@@ -88,9 +88,14 @@ export function AnalyticsScripts({
   const analytics = consent?.analytics === true;
   const marketing = consent?.marketing === true;
 
-  // A later change (for example marketing switched on in Cookie settings) reaches loaded tags.
+  const known = consent !== null;
+
+  // A later change reaches tags already loaded, in both directions: marketing switched on in Cookie
+  // settings, and analytics or marketing withdrawn (UAE-G365). Withdrawing analytics also stops the
+  // scripts below from rendering, but GTM/GA4 already on the page keep running until reload, so they
+  // must be told "denied". Nothing is sent before the stored choice is read (`consent` null).
   useEffect(() => {
-    if (!analytics || typeof window === "undefined" || !window.dataLayer) return;
+    if (!known || typeof window === "undefined" || !window.dataLayer) return;
     // gtag commands must be pushed as an `arguments` object, not an array.
     const layer = window.dataLayer;
     const gtag = function (..._args: unknown[]) {
@@ -98,7 +103,7 @@ export function AnalyticsScripts({
       layer.push(arguments);
     };
     gtag("consent", "update", googleConsent(analytics, marketing));
-  }, [analytics, marketing]);
+  }, [known, analytics, marketing]);
 
   if (!analytics || (!gtmId && !ga4Id)) return null;
 
