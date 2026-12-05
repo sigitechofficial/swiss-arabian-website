@@ -9,7 +9,7 @@ import {
   type ComponentType,
   type RefObject,
 } from "react";
-import { pollUntilPaymentSettles } from "../api/orders.service";
+import { abandonPaymentStep, pollUntilPaymentSettles } from "../api/orders.service";
 import {
   checkoutUrlFromIframe,
   finishPaidCheckout,
@@ -34,6 +34,10 @@ export type PaymobThreeDsModalProps = {
   src: string;
   frameRef: RefObject<HTMLIFrameElement | null>;
   onFrameLoad: () => void;
+  /** The shopper leaves the bank's step (DECISIONS #9): the payment is abandoned on the server. */
+  onCancel: () => void;
+  /** True while the cancel is being sent. */
+  cancelling: boolean;
 };
 
 /**
@@ -52,6 +56,7 @@ export function usePaymobThreeDsModal(
   const [challengeErrorCode, setChallengeErrorCode] = useState<PaymobThreeDsError | null>(null);
   const finishing = useRef(false);
   const frameRef = useRef<HTMLIFrameElement | null>(null);
+  const [cancelling, setCancelling] = useState(false);
 
   useEffect(() => {
     finishing.current = false;
@@ -76,6 +81,25 @@ export function usePaymobThreeDsModal(
   function onCancel() {
     closeModal();
     setChallengeErrorCode("cancelled");
+  }
+
+  /**
+   * The shopper's Cancel (DECISIONS #9): the server abandons the open payment (closed at the
+   * provider where it can be; a late success is still recorded), then the shopper can pay again.
+   * Pressed after the bank already answered: the answer wins (finishing).
+   */
+  async function cancelByShopper() {
+    if (!orderId || finishing.current || cancelling) return;
+    setCancelling(true);
+    try {
+      await abandonPaymentStep(orderId);
+      if (!finishing.current) onCancel();
+    } catch {
+      // Not recorded: the step stays open (the bank's answer or the order status poll still ends it).
+      setChallengeErrorCode(null);
+    } finally {
+      setCancelling(false);
+    }
   }
 
   function handleFrameLocation(frame: HTMLIFrameElement | null) {
@@ -128,6 +152,8 @@ export function usePaymobThreeDsModal(
         src={challengeUrl}
         frameRef={frameRef}
         onFrameLoad={() => handleFrameLocation(frameRef.current)}
+        onCancel={() => void cancelByShopper()}
+        cancelling={cancelling}
       />
     ) : null,
   };
@@ -149,7 +175,7 @@ export function useLockPageScroll() {
  * bank's page and stays in the dialog, the checkout behind is inert. It cannot be dismissed: the
  * shared hook closes it when the bank answers (the bank page's own cancel included).
  */
-function PaymobThreeDsModal({ src, frameRef, onFrameLoad }: PaymobThreeDsModalProps) {
+function PaymobThreeDsModal({ src, frameRef, onFrameLoad, onCancel, cancelling }: PaymobThreeDsModalProps) {
   const t = useShopCopy();
 
   return (
@@ -180,6 +206,16 @@ function PaymobThreeDsModal({ src, frameRef, onFrameLoad }: PaymobThreeDsModalPr
           sandbox="allow-scripts allow-forms allow-same-origin allow-popups"
           onLoad={onFrameLoad}
         />
+        <div className="border-t border-[#eee6d8] px-5 py-3 text-center">
+          <button
+            type="button"
+            onClick={onCancel}
+            disabled={cancelling}
+            className="cursor-pointer border-0 bg-transparent p-0 text-[0.85rem] text-ink underline disabled:opacity-60"
+          >
+            {t("checkout.paymob.threeDs.cancel")}
+          </button>
+        </div>
       </div>
     </div>
     </ModalDialog>
