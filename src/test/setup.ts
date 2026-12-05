@@ -1,5 +1,13 @@
 import "@testing-library/jest-dom/vitest";
+import { configure } from "@testing-library/react";
 import { afterEach } from "vitest";
+
+/**
+ * findBy… / waitFor wait up to 5 s (Testing Library's default is 1 s). Under the full suite's load
+ * (one worker per CPU) a component's first data can take longer than 1 s to arrive, and a correct
+ * test then failed (UAE-G380). The test time limit (vitest.config.ts) stays above this.
+ */
+configure({ asyncUtilTimeout: 5_000 });
 
 /**
  * Tests run as a local website (src/lib/config/runtime.ts): an explicit
