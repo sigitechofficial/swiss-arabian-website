@@ -4,6 +4,7 @@ import { stripHtml } from "@/features/catalog/utils/catalogHtml";
 import type { CmsProductCard } from "../types/cmsHome.types";
 import { parseMoney } from "@/lib/format/money";
 import { readFewLeft } from "@/features/catalog/utils/fewLeft";
+import { readInStock } from "@/features/catalog/utils/inStock";
 import { readMarkdown, readSellingMoney } from "@/features/catalog/utils/priceSummary";
 
 function galleryUrls(raw: CmsProductCard): string[] {
@@ -31,9 +32,7 @@ export function mapCmsProduct(raw: CmsProductCard): ProductSummary | null {
   // The card's own currency (CMS cards are resolved per market); none: no price.
   const { price, currency } = readSellingMoney(raw.priceSummary);
   const availableQty = parseMoney(raw.inventorySummary?.availableQty);
-  const inStock =
-    raw.inventorySummary?.hasAvailableInventory === true ||
-    (availableQty != null && availableQty > 0);
+  const inStock = readInStock(raw.inventorySummary);
   const imageUrls = galleryUrls(raw);
   // The server's markdown (UAE-G450); only with a price to mark down.
   const markdown = price != null ? readMarkdown(raw.priceSummary) : null;

@@ -76,6 +76,26 @@ describe("useProductDetailPage", () => {
     act(() => result.current.markImageFailed("a.webp"));
     expect(result.current.galleryImages).toEqual(["b.webp"]);
   });
+
+  it("reports the server's stock count to Insider and none when the server sent none (UAE-G453)", () => {
+    insider.mockClear();
+    renderHook(
+      () => useProductDetailPage({ product: { ...detail, inStock: true }, serverZoneCode: "URD1", slug: "berry-crush" }),
+      { wrapper },
+    );
+    expect(insider.mock.calls.at(-1)?.[0]?.stock).toBeUndefined();
+    insider.mockClear();
+    renderHook(
+      () =>
+        useProductDetailPage({
+          product: { ...detail, inStock: true, availableQty: 4 },
+          serverZoneCode: "URD1",
+          slug: "berry-crush",
+        }),
+      { wrapper },
+    );
+    expect(insider.mock.calls.at(-1)?.[0]?.stock).toBe(4);
+  });
 });
 
 describe("the product page's price and stock are live (UAE-G452)", () => {

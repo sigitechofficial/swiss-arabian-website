@@ -28,6 +28,7 @@ import { sanitizeCatalogHtml, stripHtml } from "../utils/catalogHtml";
 import { resolveCatalogImageUrl } from "../utils/resolveCatalogImageUrl";
 import { parseMoney } from "@/lib/format/money";
 import { readFewLeft } from "../utils/fewLeft";
+import { readInStock } from "../utils/inStock";
 import { readMarkdown, readSellingMoney } from "@/features/catalog/utils/priceSummary";
 
 export const CATALOG_PAGE_SIZE = 24;
@@ -287,9 +288,7 @@ function mapProduct(raw: ApiCatalogProduct, marketCurrency?: string | null): Pro
   const { price, currency } = readSellingMoney(raw.priceSummary, marketCurrency);
   const availableQty = parseMoney(raw.inventorySummary?.availableQty);
   const sellabilityStatus = raw.sellabilityStatus ?? undefined;
-  const inStock =
-    raw.inventorySummary?.hasAvailableInventory === true ||
-    (availableQty != null && availableQty > 0);
+  const inStock = readInStock(raw.inventorySummary);
   const imageUrls = mapGalleryUrls(raw.images, raw.image);
   const descriptionHtml = sanitizeCatalogHtml(
     raw.description || raw.shortDescription,
@@ -382,9 +381,7 @@ function mapProductDetail(raw: ApiProductDetailData): ProductDetail | null {
   const availableQty = parseMoney(inventorySummary?.availableQty);
   const isSellableRoot = raw.isSellable ?? variant?.isSellable;
   const sellabilityStatus = variant?.sellabilityStatus ?? undefined;
-  const inStock =
-    inventorySummary?.hasAvailableInventory === true ||
-    (availableQty != null && availableQty > 0);
+  const inStock = readInStock(inventorySummary);
   const imageUrls = mapGalleryUrls(raw.media);
   const descriptionSource =
     product.description || product.shortDescription || "";
