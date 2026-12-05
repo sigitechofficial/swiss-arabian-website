@@ -23,7 +23,6 @@ export type AddToCartInput = {
 
 export function useAddToCart() {
   const setCartOpen = useUiStore((s) => s.setCartOpen);
-  const addLocalLine = useCartStore((s) => s.addLine);
   const syncing = useCartStore((s) => s.syncing);
 
   return {
@@ -60,24 +59,11 @@ export function useAddToCart() {
             sizeLabel: opts.sizeLabel,
           },
         });
-      } else if (opts.slug && opts.title) {
-        // No live backend variant for this product yet — kept client-side
-        // only (persisted, shown in the drawer/bag page), never synced.
-        // Without a currency its price cannot be shown, so it is not added.
-        if (!currency) {
-          toast(pageTranslator()("error.productNotPurchasable"), "error");
-          return { confirmed: Promise.resolve(false) };
-        }
-        addLocalLine({
-          variantId: opts.slug,
-          slug: opts.slug,
-          title: opts.title,
-          imageUrl: opts.imageUrl ?? undefined,
-          unitPrice: opts.price ?? 0,
-          currency,
-          quantity,
-          sizeLabel: opts.sizeLabel ?? "Extrait de Parfum · 50 ml",
-        });
+      } else {
+        // Only a product the store can sell (a live SKU or variant) goes in the bag: never a
+        // browser-only line that checkout would drop, never a made-up size (UAE-G219).
+        toast(pageTranslator()("error.productNotPurchasable"), "error");
+        return { confirmed: Promise.resolve(false) };
       }
 
       if (useUiStore.getState().cartOpen) return { confirmed };

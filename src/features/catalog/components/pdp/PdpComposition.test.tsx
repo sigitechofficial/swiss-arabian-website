@@ -38,11 +38,15 @@ const metafields = pickPdpMetafields({
 
 function renderComposition(
   fields = metafields,
-  { story = "A story.", collectionName = "Women's Collection" }: { story?: string; collectionName?: string | null } = {},
+  {
+    story = "A story.",
+    collectionName = "Women's Collection",
+    item = product,
+  }: { story?: string; collectionName?: string | null; item?: typeof product } = {},
 ) {
   return render(
     <PdpComposition
-      product={product}
+      product={item}
       content={{ story, notes: [], wear: "", shipping: "", authenticity: "" }}
       metafields={fields}
       formatLabel={fields?.size ?? ""}
@@ -125,5 +129,19 @@ describe("PdpComposition tabs (UAE-G216)", () => {
     stubMatchMedia(false);
     renderComposition();
     expect(screen.getAllByRole("tab").map((tab) => tab.textContent)).toEqual(["Story", "Details"]);
+  });
+
+  it("shows the product's own SKU as its code", () => {
+    stubMatchMedia(false);
+    renderComposition();
+    expect(screen.getByText("Product code: GH-50")).toBeTruthy();
+  });
+
+  it("shows no code for a product without a SKU (never a made-up one, UAE-G219)", () => {
+    stubMatchMedia(false);
+    renderComposition(metafields, {
+      item: toCatalogProduct({ id: "p2", slug: "turbo-lighter", title: "Turbo Lighter", price: 10, currency: "AED" }),
+    });
+    expect(screen.queryByText(/Product code/)).toBeNull();
   });
 });

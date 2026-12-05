@@ -1,8 +1,5 @@
 import type { ProductCardModel } from "@/features/home/components/ProductCard";
-import {
-  CATALOG_PRODUCTS,
-  type CatalogProduct,
-} from "@/features/catalog/constants/catalogProducts";
+import type { CatalogProduct } from "@/features/catalog/constants/catalogProducts";
 import { toCatalogProduct } from "@/features/catalog/utils/toCatalogProduct";
 import { resolveCatalogImageUrl } from "@/features/catalog/utils/resolveCatalogImageUrl";
 import type { StorefrontWishlistProductSummaryView } from "../types/wishlist";
@@ -16,7 +13,7 @@ export function wishlistPrice(product: StorefrontWishlistProductSummaryView): Se
 /**
  * Wishlist summary → the catalog card model, so saved items render with the
  * exact card used on the products page. The wishlist API has no subtitle, so
- * known products borrow the static catalog's eyebrow text.
+ * none is shown (never borrowed from the design-time catalog, UAE-G219).
  */
 export function toWishlistCatalogProduct(
   product: StorefrontWishlistProductSummaryView,
@@ -24,12 +21,10 @@ export function toWishlistCatalogProduct(
   if (!product.slug) return null;
   const image = resolveCatalogImageUrl(product.image);
   const { price, currency } = wishlistPrice(product);
-  const known = CATALOG_PRODUCTS.find((p) => p.slug === product.slug);
   return toCatalogProduct({
     id: product.productId,
     slug: product.slug,
     title: product.name,
-    subtitle: known?.subtitle,
     price,
     currency,
     imageUrl: image,

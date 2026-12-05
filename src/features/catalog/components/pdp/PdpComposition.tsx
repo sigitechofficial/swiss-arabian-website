@@ -87,11 +87,9 @@ type PdpCompositionProps = {
   resetKey: string;
 };
 
-function productCode(product: CatalogProduct): string {
-  if (product.sku?.trim()) return product.sku.trim();
-  const base = product.title.replace(/\s+/g, "").toUpperCase();
-  const size = product.concentration === "extrait" ? "EXT50" : "EDP100";
-  return `SA-${base}-${size}`;
+/** The product's own SKU; none when the store has none (never made up, UAE-G219). */
+function productCode(product: CatalogProduct): string | null {
+  return product.sku?.trim() || null;
 }
 
 function CompItem({
@@ -135,6 +133,7 @@ export function PdpComposition({
 }: PdpCompositionProps) {
   const t = useShopCopy();
   const locale = useShopLocale();
+  const code = productCode(product);
 
   // A tab with nothing to say is not shown: no empty "How to wear" or
   // "Authenticity" panel, no story tab without a story (UAE-G216).
@@ -291,7 +290,7 @@ export function PdpComposition({
           ))}
         </div>
 
-        <p className={pdpCode}>{t("pdp.composition.code", { code: productCode(product) })}</p>
+        {code ? <p className={pdpCode}>{t("pdp.composition.code", { code })}</p> : null}
       </div>
     </section>
   );
