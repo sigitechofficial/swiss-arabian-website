@@ -596,7 +596,16 @@ export function AssistantWidget({
   // Each question gets a number; "Stop" moves it on, so a late answer to a stopped question is dropped.
   const requestNo = useRef(0);
   // The answer on its way: Stop, closing the chat and leaving the page cancel its request.
-  const inFlight = useRef<{ controller: AbortController | null }>({ controller: null });
+  // `controller` while the request runs; `showNow` once the answer is in (the server has saved it)
+  // and only the typing dots' minimum time is left: Stop then shows it at once instead of dropping
+  // an answer the conversation already holds (UAE-G364).
+  const inFlight = useRef<{ controller: AbortController | null; showNow: (() => void) | null }>({
+    controller: null,
+    showNow: null,
+  });
+  // Set in the same tick as a question goes out, so a second send in that frame (a double tap, Enter
+  // and click) is refused; the `busy` state alone is read from the last render (UAE-G364).
+  const sending = useRef(false);
   useEffect(() => {
     const holder = inFlight.current;
     return () => {
@@ -1001,7 +1010,8 @@ export function AssistantWidget({
     /** `tapped`: the text is one of the chat's own buttons, not typed (answered faster, G84). */
     async (raw: string, tapped = false) => {
       const text = raw.trim();
-      if (!text || busy) return;
+      if (!text || busy || sending.current) return;
+      sending.current = true;
       setDraft("");
       nearBottom.current = true;
       setUnseenReply(false);
@@ -1072,9 +1082,9 @@ export function AssistantWidget({
           live: true,
         });
       };
+      const startedAt = Date.now();
       try {
-        const [result] = await Promise.all([
-          send({
+        const result = await send({
             message: text,
             zoneCode,
             locale,
@@ -1095,10 +1105,20 @@ export function AssistantWidget({
               redraw();
             },
             signal: controller.signal,
-          }),
-          // The dots stay for a moment even when the answer is quick, so the page does not flash.
-          new Promise((resolve) => setTimeout(resolve, TYPING_MIN_MS)),
-        ]);
+          });
+        if (mine !== requestNo.current) return;
+        // The answer is in and saved by the server: nothing is left to cancel.
+        if (inFlight.current.controller === controller) inFlight.current.controller = null;
+        // The dots stay for a moment even when the answer is quick, so the page does not flash; Stop
+        // in that moment shows the answer at once.
+        await new Promise<void>((resolve) => {
+          const timer = setTimeout(resolve, Math.max(0, TYPING_MIN_MS - (Date.now() - startedAt)));
+          inFlight.current.showNow = () => {
+            clearTimeout(timer);
+            resolve();
+          };
+        });
+        inFlight.current.showNow = null;
         if (mine !== requestNo.current) return;
         if (!openRef.current) setUnread((n) => n + 1);
         place(result);
@@ -1129,6 +1149,7 @@ export function AssistantWidget({
       } finally {
         if (inFlight.current.controller === controller) inFlight.current.controller = null;
         if (mine === requestNo.current) {
+          sending.current = false;
           setBusy(false);
           inputRef.current?.focus();
         }
@@ -1143,7 +1164,13 @@ export function AssistantWidget({
    * shown stays and an empty draft goes (settleDrafts), and the shopper can ask again at once.
    */
   const stopAnswer = () => {
+    if (inFlight.current.showNow) {
+      // The answer is already saved: show it now, never drop it.
+      inFlight.current.showNow();
+      return;
+    }
     requestNo.current += 1;
+    sending.current = false;
     inFlight.current.controller?.abort();
     inFlight.current.controller = null;
     setBubbles(settleDrafts);
