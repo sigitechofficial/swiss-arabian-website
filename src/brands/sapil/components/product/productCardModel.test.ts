@@ -48,8 +48,8 @@ describe("productCardModel", () => {
   it("shows the server's markdown percentage, never one worked out from the prices (UAE-G450)", () => {
     // 1 - 63/90 = 30%, 1 - 66.5/100 = 33.5%: the server says 33 (rounded down), the client used to say 34.
     expect(discountPercent({ markdown: { compareAtPrice: 100, percentOff: 33 } })).toBe(33);
-    expect(discountPercent({ markdown: null })).toBe(0);
-    expect(discountPercent({})).toBe(0);
+    expect(discountPercent({ markdown: null })).toBeNull();
+    expect(discountPercent({})).toBeNull();
   });
 
   it("reads who it's for from catalog tags", () => {

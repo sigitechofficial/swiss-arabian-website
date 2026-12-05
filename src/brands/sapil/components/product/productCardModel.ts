@@ -14,9 +14,9 @@ export function productTile(product: Pick<ProductSummary, "tileColor">): SapilPa
   return key && (SAPIL_PASTELS as readonly string[]).includes(key) ? (key as SapilPastel) : DEFAULT_TILE;
 }
 
-/** The "−30%" badge: the server's markdown percentage (UAE-G450); 0 without a markdown. */
-export function discountPercent(product: Pick<ProductSummary, "markdown">): number {
-  return product.markdown?.percentOff ?? 0;
+/** The "−30%" badge: the server's markdown percentage (UAE-G450); null: not marked down. */
+export function discountPercent(product: Pick<ProductSummary, "markdown">): number | null {
+  return product.markdown ? product.markdown.percentOff : null;
 }
 
 export type ProductGender = "her" | "him" | "unisex";
@@ -81,7 +81,8 @@ export type SapilCardModel = {
   tile: SapilPastel;
   price: string;
   was?: string;
-  discountPercent: number;
+  /** The server's markdown percentage; null: not marked down (no badge). */
+  discountPercent: number | null;
   tags: string[];
   shape: "bottle" | "gift";
   outOfStock: boolean;

@@ -18,13 +18,13 @@ describe("product card offer line (G205)", () => {
 
   it("never puts a second, different percentage on a card on sale", () => {
     const trio = badgeForProduct(discovery, "trio");
-    expect(offerLineForCard(trio, 0)).toBe(trio);
-    expect(offerLineForCard(trio, 15)).toBe(trio);
-    expect(offerLineForCard(trio, 10)).toBeNull();
+    expect(offerLineForCard(trio, null)).toBe(trio);
+    expect(offerLineForCard(trio, { percentOff: 15 })).toBe(trio);
+    expect(offerLineForCard(trio, { percentOff: 10 })).toBeNull();
     const gift = badgeForProduct(discovery, "gift");
-    expect(offerLineForCard(gift, 10)).toBe(gift);
-    expect(offerLineForCard(null, 0)).toBeNull();
-    expect(offerLineForCard({ badge: "  ", percent: null }, 0)).toBeNull();
+    expect(offerLineForCard(gift, { percentOff: 10 })).toBe(gift);
+    expect(offerLineForCard(null, null)).toBeNull();
+    expect(offerLineForCard({ badge: "  ", percent: null }, null)).toBeNull();
   });
 });
 

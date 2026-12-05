@@ -154,7 +154,7 @@ export function SapilProductCard({
         price={model.price}
         was={model.was}
         wasLabel={t("product.was")}
-        discountPercent={model.discountPercent || undefined}
+        discountPercent={model.discountPercent != null && model.discountPercent >= 1 ? model.discountPercent : undefined}
         badge={model.outOfStock ? t("product.outOfStock") : undefined}
         tags={highlightTags?.length ? highlightTags.slice(0, 2) : model.tags}
         tagsHighlighted={Boolean(highlightTags?.length)}

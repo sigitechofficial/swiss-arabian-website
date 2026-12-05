@@ -288,10 +288,11 @@ export function badgeForProduct(
  */
 export function offerLineForCard<T extends { badge: string; percent: number | null }>(
   offer: T | null | undefined,
-  salePercent: number,
+  /** The server's markdown (UAE-G450); null: the card is not marked down. */
+  markdown: { percentOff: number } | null,
 ): T | null {
   if (!offer?.badge.trim()) return null;
-  if (salePercent >= 1 && offer.percent != null && offer.percent !== salePercent) return null;
+  if (markdown && markdown.percentOff >= 1 && offer.percent != null && offer.percent !== markdown.percentOff) return null;
   return offer;
 }
 
