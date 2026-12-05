@@ -582,6 +582,10 @@ export function AssistantWidget({
   const [busy, setBusy] = useState(false);
   // Each question gets a number; "Stop" moves it on, so a late answer to a stopped question is dropped.
   const requestNo = useRef(0);
+  // The question on its way: "Stop" (or closing the page) aborts it, so the server stops the answer and
+  // does not save it (UAE-G223).
+  const inFlight = useRef<AbortController | null>(null);
+  useEffect(() => () => inFlight.current?.abort(), []);
   // Replies that arrived while the window was closed: shown as a badge on the launcher.
   const [unread, setUnread] = useState(0);
   const openRef = useRef(false);
@@ -991,6 +995,9 @@ export function AssistantWidget({
       ]);
       setBusy(true);
       const mine = (requestNo.current += 1);
+      inFlight.current?.abort();
+      const controller = new AbortController();
+      inFlight.current = controller;
       // One bubble for the answer: the products appear in it first (draft), the final wording
       // replaces the text in place, so cards (and an Add already tapped) stay where they are.
       const replyId = nextId();
@@ -1025,6 +1032,7 @@ export function AssistantWidget({
             recentProductIds: recentProductIds().length ? recentProductIds() : undefined,
             ...(pageProductSlug ? { pageProductSlug } : {}),
             ...(tapped ? { tapped: true } : {}),
+            signal: controller.signal,
             onDraft: (early) => {
               if (mine === requestNo.current) place(early, true);
             },
@@ -1051,7 +1059,8 @@ export function AssistantWidget({
         if (mine !== requestNo.current) return;
         const tooMany = error instanceof ApiClientError && error.status === 429;
         setBubbles((current) => [
-          ...current,
+          // A stream that broke after its draft: the unfinished answer goes, the error says what happened.
+          ...current.filter((b) => b.id !== replyId),
           {
             id: nextId(),
             role: "assistant",
@@ -1060,6 +1069,7 @@ export function AssistantWidget({
           },
         ]);
       } finally {
+        if (inFlight.current === controller) inFlight.current = null;
         if (mine === requestNo.current) {
           setBusy(false);
           inputRef.current?.focus();
@@ -1070,9 +1080,15 @@ export function AssistantWidget({
     [busy, copy, locale, send, zoneCode, bubbles, signedIn],
   );
 
-  /** "Stop": the answer on its way is dropped and the shopper can ask again at once. */
+  /**
+   * "Stop": the request is aborted (the server stops the answer and does not save it), its unfinished
+   * answer (products or sentences shown so far) is removed, and the shopper can ask again at once.
+   */
   const stopAnswer = () => {
     requestNo.current += 1;
+    inFlight.current?.abort();
+    inFlight.current = null;
+    setBubbles((current) => current.filter((b) => !b.drafting));
     setBusy(false);
     say(copy("assistant.stopped"));
     inputRef.current?.focus();

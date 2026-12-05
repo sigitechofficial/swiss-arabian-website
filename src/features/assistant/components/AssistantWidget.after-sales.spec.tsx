@@ -90,6 +90,8 @@ describe("AssistantWidget: the customer's own orders and requests", () => {
       locale: "en",
       onDraft: expect.any(Function),
       onText: expect.any(Function),
+      // Stop aborts the request (UAE-G223); local, never sent.
+      signal: expect.any(AbortSignal),
     });
   });
 

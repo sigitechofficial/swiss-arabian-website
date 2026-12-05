@@ -26,6 +26,11 @@ export type AssistantSendInput = {
    * The final answer replaces them. Not sent to the server.
    */
   onText?: (sentence: string) => void;
+  /**
+   * Aborted when the shopper presses Stop: the request is cancelled, and the server stops the answer
+   * (its AI calls) and does not save it. Not sent to the server.
+   */
+  signal?: AbortSignal;
 };
 
 export type AssistantHandoffInput = {
@@ -70,7 +75,7 @@ export async function sendAssistantMessage(input: AssistantSendInput): Promise<A
       ...(input.pageProductSlug ? { pageProductSlug: input.pageProductSlug } : {}),
       ...(input.tapped ? { tapped: true } : {}),
     },
-    { headers: guestHeaders() },
+    { headers: guestHeaders(), ...(input.signal ? { signal: input.signal } : {}) },
   );
   rememberGuestId(result.guestId);
   return result;
@@ -107,7 +112,7 @@ export async function sendAssistantMessageStreamed(input: AssistantSendInput): P
         });
       }
     },
-    { headers: guestHeaders() },
+    { headers: guestHeaders(), ...(input.signal ? { signal: input.signal } : {}) },
   );
   if (failure) throw failure;
   if (!final) throw new ApiClientError(502, { code: "ASSISTANT_NO_ANSWER", message: "" });
