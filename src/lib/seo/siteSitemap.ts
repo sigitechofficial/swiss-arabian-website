@@ -109,7 +109,7 @@ export async function siteSitemap(): Promise<MetadataRoute.Sitemap> {
   const entries: Array<{ path: string; lastModified?: string }> = STATIC_PATHS.map((path) => ({ path }));
   const resolved = await resolveCatalogMarketFor(DEFAULT_LOCALE);
   // The market's languages (admin: Markets → languages), its default unprefixed.
-  const localeConfig = marketLocaleConfig(resolved.languages);
+  const localeConfig = marketLocaleConfig(resolved.siteLanguages);
   // Addresses the admin publishes as noindex (SEO Management): left out wherever they come from.
   let noindex = new Set<string>();
 

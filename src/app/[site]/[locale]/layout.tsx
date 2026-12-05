@@ -163,7 +163,7 @@ export default async function RootLayout({
   // the two disagree. A 404 then (and a 404 cached with the page until it revalidates)
   // would break a language that was, or is about to be, served; the page is drawn in
   // that website language instead and the proxy redirects as soon as its copy catches up.
-  const marketConfig = marketLocaleConfig(catalogMarket.languages);
+  const marketConfig = marketLocaleConfig(catalogMarket.siteLanguages);
   const localeConfig: LocaleConfig = servesLocale(marketConfig, locale)
     ? marketConfig
     : { ...marketConfig, locales: [...marketConfig.locales, locale] };

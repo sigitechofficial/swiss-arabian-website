@@ -56,11 +56,7 @@ function siteLocaleConfig(site: MarketSite): LocaleConfig {
  * the market has none of the website's languages.
  */
 function marketLanguages(market: StorefrontMarket): string[] {
-  const codes = market.languages
-    .slice()
-    .sort((a, b) => Number(b.isDefault) - Number(a.isDefault))
-    .map((l) => l.locale || l.languageCode);
-  return [...localeConfigFromMarket(codes).locales];
+  return [...localeConfigFromMarket(market.siteLanguages).locales];
 }
 
 /**

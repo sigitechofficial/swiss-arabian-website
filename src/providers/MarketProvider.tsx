@@ -444,7 +444,7 @@ export function MarketProvider({ children }: { children: ReactNode }) {
 
   const languageOptions = useMemo(() => {
     const selected = shoppable.find((market) => market.zoneCode === marketId);
-    return marketLanguageOptions(selected?.languages, pathLanguage, localeConfig);
+    return marketLanguageOptions(selected, pathLanguage, localeConfig);
   }, [marketId, pathLanguage, shoppable, localeConfig]);
 
   const timeZone = useMemo(
