@@ -9,12 +9,30 @@ describe("qualification copy", () => {
     expect(
       offerQualificationMessage(
         {
+          discountType: "FREE_SHIPPING",
           qualification: { status: "INELIGIBLE", remainingAmount: "75.00", minOrderAmount: "300.00" },
           rejected: { reason: "MIN_ORDER", minOrderAmount: "300.00" },
         },
         currency,
       ),
     ).toBe("Spend AED 75.00 to unlock free shipping.");
+  });
+
+  it("names an untitled offer by the server's discountType, never free shipping by default", () => {
+    const untitled = {
+      qualification: { status: "INELIGIBLE" as const, remainingAmount: "75.00" },
+      rejected: { reason: "MIN_ORDER" },
+    };
+    expect(offerQualificationMessage({ ...untitled, discountType: "PERCENTAGE" }, currency)).toBe(
+      "Spend AED 75.00 to unlock this offer.",
+    );
+    // Delivery already free: a free-delivery offer has nothing left to unlock; another offer has.
+    expect(
+      offerQualificationMessage({ ...untitled, discountType: "FREE_SHIPPING" }, currency, { shippingApplied: true }),
+    ).toBeNull();
+    expect(
+      offerQualificationMessage({ ...untitled, discountType: "PERCENTAGE" }, currency, { shippingApplied: true }),
+    ).toBe("Spend AED 75.00 to unlock this offer.");
   });
 
   it("uses the offer title with a structured minimum when remaining is absent", () => {
