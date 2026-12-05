@@ -2,7 +2,7 @@
 
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { AnimatePresence, m, useReducedMotion } from "framer-motion";
 import { HERO_SLIDES, type HeroSlide } from "../../constants/heroSlides";
 import {
   heroArrow,
@@ -101,7 +101,7 @@ export function HeroSwiper({
       onBlur={() => setPaused(false)}
     >
       <AnimatePresence initial={false} mode="sync">
-        <motion.div
+        <m.div
           key={current.id}
           className={heroSlide}
           initial={{ opacity: 0 }}
@@ -124,7 +124,7 @@ export function HeroSwiper({
             // Slide 1 is the page's LCP image; the others are warm in the cache.
             fetchPriority={index === 0 ? "high" : undefined}
           />
-        </motion.div>
+        </m.div>
       </AnimatePresence>
 
       {showNavigation && slideCount > 1 ? (

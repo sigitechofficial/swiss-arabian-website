@@ -2,7 +2,7 @@
 
 import { LocaleLink } from "@/lib/i18n/LocaleLink";
 import { useEffect, useState } from "react";
-import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { AnimatePresence, m, useReducedMotion } from "framer-motion";
 
 import { useStorefrontLogo } from "@/lib/storefront/StorefrontHostProvider";
 import type { MessageKey } from "@/lib/i18n/messages";
@@ -48,7 +48,7 @@ export function AuthVisualPanel() {
       <div className="fixed inset-y-0 start-0 flex h-dvh w-1/2 flex-col justify-between overflow-hidden p-12 xl:p-14">
         <div className="absolute inset-0" aria-hidden="true">
           <AnimatePresence>
-            <motion.img
+            <m.img
               key={slide.image}
               src={slide.image}
               alt=""
@@ -77,7 +77,7 @@ export function AuthVisualPanel() {
 
         <div className="relative z-1 min-h-[11.5rem]">
           <AnimatePresence mode="wait">
-            <motion.div
+            <m.div
               key={slide.copy}
               className="flex max-w-lg flex-col gap-3.5 text-white"
               initial={{ opacity: 0, y: 10 }}
@@ -102,7 +102,7 @@ export function AuthVisualPanel() {
                   </li>
                 ))}
               </ul>
-            </motion.div>
+            </m.div>
           </AnimatePresence>
         </div>
       </div>

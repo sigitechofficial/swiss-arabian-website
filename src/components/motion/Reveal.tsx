@@ -1,7 +1,7 @@
 "use client";
 
 import {
-  motion,
+  m,
   useAnimationControls,
   useInView,
   useReducedMotion,
@@ -97,7 +97,7 @@ export function Reveal({
   }
 
   return (
-    <motion.div
+    <m.div
       ref={ref}
       className={className}
       initial={reveal.initial}
@@ -106,7 +106,7 @@ export function Reveal({
       {...rest}
     >
       {children}
-    </motion.div>
+    </m.div>
   );
 }
 
@@ -138,7 +138,7 @@ export function Stagger({
   }
 
   return (
-    <motion.div
+    <m.div
       ref={ref}
       className={className}
       variants={staggerContainerVariants}
@@ -146,7 +146,7 @@ export function Stagger({
       animate={reveal.controls}
     >
       {children}
-    </motion.div>
+    </m.div>
   );
 }
 
@@ -164,9 +164,9 @@ export function StaggerItem({
   }
 
   return (
-    <motion.div className={className} variants={staggerItemVariants}>
+    <m.div className={className} variants={staggerItemVariants}>
       {children}
-    </motion.div>
+    </m.div>
   );
 }
 
@@ -185,7 +185,7 @@ export function SoftFloat({
   }
 
   return (
-    <motion.div
+    <m.div
       className={className}
       animate={{ y: [0, -6, 0] }}
       transition={{
@@ -195,7 +195,7 @@ export function SoftFloat({
       }}
     >
       {children}
-    </motion.div>
+    </m.div>
   );
 }
 
@@ -216,7 +216,7 @@ export function InViewItem({
   }
 
   return (
-    <motion.div
+    <m.div
       ref={ref}
       className={className}
       initial={reveal.initial}
@@ -224,7 +224,7 @@ export function InViewItem({
       transition={revealTransition}
     >
       {children}
-    </motion.div>
+    </m.div>
   );
 }
 

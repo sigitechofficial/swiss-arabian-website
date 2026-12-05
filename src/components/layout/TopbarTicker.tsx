@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState, type CSSProperties } from "react";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, m } from "framer-motion";
 import { useAnnouncementBar } from "@/features/cms/hooks/useCmsGlobalRegion";
 import { topbarTicker, topbarTickerLine } from "@/styles/siteChrome";
 
@@ -67,7 +67,7 @@ export function TopbarTicker() {
   return (
     <div className={topbarTicker} aria-live="polite" style={style}>
       <AnimatePresence initial={false}>
-        <motion.p
+        <m.p
           className={topbarTickerLine}
           key={messages[index]}
           title={messages[index]}
@@ -77,7 +77,7 @@ export function TopbarTicker() {
           transition={{ duration: 0.4, ease: [0.4, 0, 0.2, 1] }}
         >
           {messages[index]}
-        </motion.p>
+        </m.p>
       </AnimatePresence>
     </div>
   );

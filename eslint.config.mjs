@@ -53,6 +53,25 @@ const eslintConfig = defineConfig([
     },
   },
   {
+    // Animations use LazyMotion's light `m` components: the full `motion` bundles every feature into
+    // the first load (UAE-G377). LazyMotion `strict` (src/app/providers.tsx) refuses it at run time.
+    files: ["src/**/*.ts", "src/**/*.tsx"],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        {
+          paths: [
+            {
+              name: "framer-motion",
+              importNames: ["motion"],
+              message: "Use `m` (LazyMotion) instead of `motion`: see src/app/providers.tsx.",
+            },
+          ],
+        },
+      ],
+    },
+  },
+  {
     files: [
       "src/features/home/components/**/*.tsx",
       "src/components/layout/SiteHeader.tsx",
