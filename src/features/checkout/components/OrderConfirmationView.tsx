@@ -1,5 +1,6 @@
 "use client";
 
+import { TaxSummaryRow } from "@/features/cart/components/TaxSummaryRow";
 import { LocaleLink } from "@/lib/i18n/LocaleLink";
 import { intlLocale } from "@/lib/i18n/locales";
 import type { MessageKey } from "@/lib/i18n/messages";
@@ -410,12 +411,7 @@ export function OrderConfirmationView({ orderId }: { orderId: string }) {
                 <dt>{t("orders.shipping")}</dt>
                 <dd dir="ltr">{shippingTotal > 0 ? formatMoney(shippingTotal, currency) : t("orders.free")}</dd>
               </div>
-              {Number(totals.tax) > 0 ? (
-                <div>
-                  <dt>{t("orders.tax")}</dt>
-                  <dd dir="ltr">{formatMoney(Number(totals.tax), currency)}</dd>
-                </div>
-              ) : null}
+              <TaxSummaryRow display={order.taxDisplay} amount={totals.tax} currency={currency} />
               <HistoricalGiftNote snapshot={order.promotionSnapshot} className={ocLineDiscount} />
               <div className={checkoutTotalsLine}>
                 <dt>{t("orders.total")}</dt>

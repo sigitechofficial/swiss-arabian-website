@@ -1,5 +1,6 @@
 import type { OrderSubscriptionLink } from "@/features/orders/utils/subscriptionBox";
 import { apiGet, apiPost } from "@/lib/api/apiClient";
+import type { StorefrontTaxDisplay } from "@/features/cart/types/cart";
 import { resolveStorefrontContext } from "@/lib/storefront/context";
 import type { OrderLinePromotionSnapshot } from "@/features/orders/utils/historicalLineDiscount";
 import type { OrderTrackingTimeline } from "@/features/tracking/api/orderTracking.service";
@@ -172,6 +173,8 @@ export interface CustomerOrderDetailResponse {
       postalCode: string | null;
     }[];
     totals: { subtotal: string; discount: string; shipping: string; tax: string; total: string };
+    /** The tax the order was priced with: label in every language, inclusive or added (UAE-G451). */
+    taxDisplay: StorefrontTaxDisplay;
     /** Frozen header snapshot when the order was placed. Not used to recompute totals. */
     promotionSnapshot?: OrderLinePromotionSnapshot | null;
     /** Legacy location of refund records; current backends send top-level `refunds`. */

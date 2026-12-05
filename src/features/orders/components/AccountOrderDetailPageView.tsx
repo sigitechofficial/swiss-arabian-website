@@ -1,5 +1,6 @@
 "use client";
 
+import { TaxSummaryRow } from "@/features/cart/components/TaxSummaryRow";
 import { subscriptionBoxLine, subscriptionHref } from "../utils/subscriptionBox";
 import { useFailureToast, useSuccessToast } from "@/components/ui/Toaster";
 import { cardSchemeName, maskedCardDigits } from "@/lib/format/cardScheme";
@@ -573,12 +574,7 @@ export function AccountOrderDetailPageView({ orderId }: { orderId: string }) {
                     {Number(order.totals.shipping) > 0 ? formatMoney(Number(order.totals.shipping), currency) : t("orders.free")}
                   </dd>
                 </div>
-                {Number(order.totals.tax) > 0 ? (
-                  <div>
-                    <dt>{t("orders.tax")}</dt>
-                    <dd>{formatMoney(Number(order.totals.tax), currency)}</dd>
-                  </div>
-                ) : null}
+                <TaxSummaryRow display={order.taxDisplay} amount={order.totals.tax} currency={currency} />
                 <HistoricalGiftNote snapshot={order.promotionSnapshot} className={orderLineMeta} />
                 <AppliedCampaigns snapshot={readPromotionSnapshot(order.promotionSnapshot)} />
                 <div className={orderTotalRow}>

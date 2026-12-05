@@ -1,5 +1,7 @@
 "use client";
 
+import { useShopLocale } from "@/lib/i18n/ShopLocaleProvider";
+import { taxSummary } from "@/features/cart/utils/taxSummary";
 import { useFailureToast } from "@/components/ui/Toaster";
 import { useMemo, useState, type FormEvent, type ReactNode } from "react";
 import { SapilPromoProgress } from "../../components/bag/SapilPromoProgress";
@@ -133,6 +135,7 @@ function focusField(id: string) {
  */
 export function SapilCheckoutPage() {
   const t = useSapilCopy();
+  const locale = useShopLocale();
   const money = useSapilMoney();
   const moneyParts = useSapilMoneyParts();
   const f = useCheckoutForm();
@@ -311,10 +314,8 @@ export function SapilCheckoutPage() {
   if (f.shipDiscount > 0) {
     rows.push({ key: "shipdisc", label: t("checkout.deliveryDiscount"), value: `−${money(f.shipDiscount, currency)}`, tone: "save" });
   }
-  const taxDisplay = session?.context?.taxDisplay;
-  const taxIncluded = taxDisplay?.pricesIncludeTax === true;
-  const taxLabel = taxDisplay?.taxLabel || "VAT";
-  if (f.tax > 0 && !taxIncluded) rows.push({ key: "tax", label: taxLabel, value: money(f.tax, currency) });
+  const tax = taxSummary(session?.context?.taxDisplay, f.tax, locale, t("account.odTax"));
+  if (tax?.kind === "ADDED") rows.push({ key: "tax", label: tax.name, value: money(tax.amount, currency) });
   const payable = f.amountPayable ?? f.total;
   // The checkout session's own quote wins over the cart's stored one.
   const sessionPointsQuote = readLoyaltyRedemption(f.promoSnapshot, session?.promotionSnapshot, session?.promotions);
@@ -583,7 +584,11 @@ export function SapilCheckoutPage() {
             }
             rows={rows}
             grand={{ label: showPayable ? t("checkout.toPay") : t("checkout.total"), ...grandParts }}
-            vatNote={f.tax > 0 && taxIncluded ? t("checkout.taxIncluded", { amount: money(f.tax, currency), label: taxLabel }) : undefined}
+            vatNote={
+              tax?.kind === "INCLUDED"
+                ? t("checkout.taxIncluded", { amount: money(tax.amount, currency), label: tax.name })
+                : undefined
+            }
             notes={
               <>
                 <EarnNote preview={f.earnPreview.preview} />

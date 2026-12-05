@@ -1,9 +1,10 @@
 import { describe, expect, it } from "vitest";
 import type { SapilTranslator } from "../../i18n/SapilCopy";
 import type { SapilMoney } from "../commerce/shared";
-import { orderTenders } from "./orderParts";
+import { orderTenders, orderTotals } from "./orderParts";
 
-const t = ((key: string) => key) as unknown as SapilTranslator;
+const t = ((key: string, values?: Record<string, unknown>) =>
+  values ? `${key} ${JSON.stringify(values)}` : key) as unknown as SapilTranslator;
 const money = ((value: number, currency: string) => `${currency} ${value.toFixed(2)}`) as SapilMoney;
 const base = { subtotal: "216", discount: "0", shipping: "0", tax: "0", total: "216" };
 
@@ -27,5 +28,24 @@ describe("orderTenders", () => {
     const out = orderTenders(t, money, { ...base, giftCardApplied: "216", amountPayable: "0" }, "AED", "Gift card");
     expect(out.charged).toBe(0);
     expect(out.rows.at(-1)?.value).toBe("AED 0.00");
+  });
+});
+
+describe("orderTotals tax (UAE-G451)", () => {
+  const labels = { en: "VAT", ar: "ضريبة القيمة المضافة" };
+
+  it("shows an inclusive market's tax as a note with the market's label, not as an added row", () => {
+    // The order's own numbers do not add up (a rounding adjustment): inclusion is read from the order's tax display.
+    const totals = { subtotal: "100", discount: "0", shipping: "0", tax: "4.76", total: "99.99" };
+    const out = orderTotals(t, money, totals, "AED", { pricesIncludeTax: true, taxLabel: "VAT", taxLabels: labels }, "ar");
+    expect(out.rows.map((row) => row.key)).not.toContain("tax");
+    expect(out.vatNote).toBe('account.odTaxIncludedLabel {"amount":"AED 4.76","label":"ضريبة القيمة المضافة"}');
+  });
+
+  it("adds an exclusive market's tax as a row named by the market", () => {
+    const totals = { subtotal: "100", discount: "0", shipping: "0", tax: "5", total: "105" };
+    const out = orderTotals(t, money, totals, "USD", { pricesIncludeTax: false, taxLabel: "Sales tax", taxLabels: { en: "Sales tax" } }, "en");
+    expect(out.rows.find((row) => row.key === "tax")).toMatchObject({ label: "Sales tax", value: "USD 5.00" });
+    expect(out.vatNote).toBeUndefined();
   });
 });

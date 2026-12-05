@@ -302,6 +302,7 @@
   "odDelivery": "Delivery",
   "odTax": "VAT",
   "odTaxIncluded": "Includes {amount} VAT",
+  "odTaxIncludedLabel": "Includes {amount} {label}",
   "odTotal": "Total",
   "odDeliveryCard": "Delivery",
   "odPaymentCard": "Payment",

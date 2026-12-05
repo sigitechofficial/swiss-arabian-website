@@ -1,5 +1,7 @@
 "use client";
 
+import { useShopLocale } from "@/lib/i18n/ShopLocaleProvider";
+import { taxSummary } from "@/features/cart/utils/taxSummary";
 import { TabbyPromoSnippet } from "@/features/payments/tabby/TabbyPromoSnippet";
 import { useBagPage } from "@/features/cart/hooks/useBagPage";
 import { cartErrorMessage } from "@/features/cart/constants/validationMessages";
@@ -24,6 +26,7 @@ import { SapilLink, SapilSkeleton, richText, useSapilMoney, useSapilMoneyParts }
 /** `/cart`: the drawer's lines on a page, with the checkout summary column (design-system page). */
 export function SapilCartPage() {
   const t = useSapilCopy();
+  const locale = useShopLocale();
   const money = useSapilMoney();
   const moneyParts = useSapilMoneyParts();
   const bag = useBagPage();
@@ -77,6 +80,14 @@ export function SapilCartPage() {
   const gifts = toBagGiftData(views, money);
 
   const totals = bag.totals;
+  const tax = totals
+    ? taxSummary(
+        { pricesIncludeTax: totals.taxIncluded, taxLabel: totals.taxLabel, taxLabels: totals.taxLabels },
+        totals.tax,
+        locale,
+        t("account.odTax"),
+      )
+    : null;
   const rows: SummaryTotalRow[] = [];
   if (!bag.quotePending) {
     rows.push({ key: "sub", label: t("bag.subtotal"), value: money(bag.subtotal, bag.currency) });
@@ -99,9 +110,7 @@ export function SapilCartPage() {
             ? t("bag.deliveryFree")
             : money(bag.shipping, bag.currency),
     });
-    if (totals && totals.tax > 0 && !totals.taxIncluded) {
-      rows.push({ key: "tax", label: totals.taxLabel ?? "VAT", value: money(totals.tax, bag.currency) });
-    }
+    if (tax?.kind === "ADDED") rows.push({ key: "tax", label: tax.name, value: money(tax.amount, bag.currency) });
   }
   const payable = bag.amountPayable ?? bag.total;
   // Points and gift cards are tenders: show the total, what they cover, then what is left to pay.
@@ -269,8 +278,8 @@ export function SapilCartPage() {
               : { label: showPayable ? t("checkout.toPay") : t("bag.total"), ...moneyParts(payable, bag.currency) }
           }
           vatNote={
-            totals && totals.tax > 0 && totals.taxIncluded
-              ? t("checkout.taxIncluded", { amount: money(totals.tax, bag.currency), label: totals.taxLabel ?? "VAT" })
+            tax?.kind === "INCLUDED"
+              ? t("checkout.taxIncluded", { amount: money(tax.amount, bag.currency), label: tax.name })
               : undefined
           }
           notes={

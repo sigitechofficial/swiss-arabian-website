@@ -59,7 +59,7 @@ export function SapilOrderDetailPage({ orderId }: { orderId: string }) {
   }
 
   const currency = order.currency;
-  const totals = orderTotals(t, money, order.totals, currency);
+  const totals = orderTotals(t, money, order.totals, currency, order.taxDisplay, locale);
   const tracking = detail.trackingSummary;
   const step = tracking ? trackingStep(tracking) : orderProgressStep(order.status);
   const delivery = deliveryHighlight(tracking ?? { status: order.status, deliveredAt: null, estimatedDeliveryAt: null });
