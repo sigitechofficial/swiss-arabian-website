@@ -71,6 +71,11 @@ async function crossMarketFor(origin: string, ownServed: Map<string, readonly st
       ),
     ),
   );
+  // Text pages (`/pages/…`) exist only on their own market website (`pathExistsIn`), so only their
+  // own published languages matter; without them every language was named (UAE-G359).
+  for (const [path, languages] of ownServed) {
+    if (!servedByPath.has(path)) servedByPath.set(path, new Map([[ownZoneCode, languages]]));
+  }
   return (path: string) => {
     const languages = buildMarketHreflang({
       path,
