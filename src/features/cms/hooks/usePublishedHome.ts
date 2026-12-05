@@ -1,5 +1,6 @@
 "use client";
 
+import { usePromotionPreview } from "@/features/promotions/utils/usePromotionPreview";
 import { useQuery } from "@tanstack/react-query";
 import { useSelectedCatalogMarket } from "@/features/markets/hooks/useSelectedCatalogMarket";
 import { useMarket } from "@/providers/MarketProvider";
@@ -53,12 +54,20 @@ export function usePublishedHome(initial?: CmsHomeInitial | null): PublishedHome
   const market = useSelectedCatalogMarket();
   const zoneCode = market?.zoneCode?.trim() || market?.countryCode?.trim() || "";
   const known = Boolean(zoneCode && languageCode);
+  // Discount preview from the admin: always the backend's answer for this preview, never the page copy.
+  const preview = usePromotionPreview();
   const enabled = cmsHomeEnabled() && known;
   const initialMatches =
-    initial && known && initial.zoneCode === zoneCode && initial.languageCode === languageCode;
+    !preview &&
+    initial &&
+    known &&
+    initial.zoneCode === zoneCode &&
+    initial.languageCode === languageCode;
 
   const query = useQuery({
-    queryKey: cmsContentKeys.home(zoneCode, languageCode),
+    queryKey: preview
+      ? [...cmsContentKeys.home(zoneCode, languageCode), "promotion-preview", preview]
+      : cmsContentKeys.home(zoneCode, languageCode),
     queryFn: () => fetchPublishedHome({ zoneCode, languageCode }),
     enabled,
     initialData: initialMatches ? initial.data : undefined,

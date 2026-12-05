@@ -56,7 +56,7 @@ export function useProductDetailPage({ product: serverDetail, serverZoneCode = n
   const { data: detail, otherMarket, query: clientProduct } = useMarketDocument({
     server: serverDetail,
     serverZoneCode,
-    live: true,
+    alwaysFetch: true,
     queryKey: (zone) => catalogKeys.detail(routeSlug, zone),
     fetch: (market) => fetchProductBySlug(routeSlug, market.zoneCode, market),
   });
