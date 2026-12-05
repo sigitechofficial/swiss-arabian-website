@@ -3207,5 +3207,10 @@
   "nav.breadcrumb": "Breadcrumb",
   "landing.reel.previous": "Previous video",
   "landing.reel.next": "Next video",
-  "blog.pagination.label": "Blog pages"
+  "blog.pagination.label": "Blog pages",
+  "cms.banner.label": "Promotion",
+  "landing.reel.play": "Play video",
+  "landing.reel.pause": "Pause video",
+  "landing.reel.mute": "Mute video",
+  "landing.reel.unmute": "Unmute video"
 }

@@ -311,7 +311,7 @@ export function LandingReel({ heading }: LandingReelProps = {}) {
                       <button
                         className={reelControl}
                         type="button"
-                        aria-label={isPlaying ? "Pause video" : "Play video"}
+                        aria-label={t(isPlaying ? "landing.reel.pause" : "landing.reel.play")}
                         onClick={() => void togglePlay(index)}
                       >
                         <svg className={isPlaying ? "hidden" : "block"} viewBox="0 0 24 24" aria-hidden="true">
@@ -324,7 +324,7 @@ export function LandingReel({ heading }: LandingReelProps = {}) {
                       <button
                         className={reelControl}
                         type="button"
-                        aria-label={isMuted ? "Unmute video" : "Mute video"}
+                        aria-label={t(isMuted ? "landing.reel.unmute" : "landing.reel.mute")}
                         onClick={() => toggleMute(index)}
                       >
                         <svg className={isMuted ? "hidden" : "block"} viewBox="0 0 24 24" aria-hidden="true">

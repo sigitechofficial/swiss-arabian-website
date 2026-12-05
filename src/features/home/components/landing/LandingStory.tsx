@@ -44,8 +44,8 @@ export function LandingStory({
       <div
         className={storyBg}
         id="storyBg"
-        role="img"
-        aria-label={imageAlt || "Swiss Arabian heritage"}
+        // Named only by the CMS's own alt text; without one the picture is decoration.
+        {...(imageAlt ? { role: "img", "aria-label": imageAlt } : { "aria-hidden": true })}
         style={{ backgroundImage: `url("${bg}")` }}
       />
       <div className={storyScrim} aria-hidden="true" />

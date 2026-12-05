@@ -1,5 +1,6 @@
 "use client";
 
+import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import Image from "next/image";
 import { useState, type InputHTMLAttributes } from "react";
 import { authAssets } from "../constants/authAssets";
@@ -18,6 +19,7 @@ export function AuthPasswordField({
   error,
   ...props
 }: AuthPasswordFieldProps) {
+  const copy = useShopCopy();
   const [visible, setVisible] = useState(false);
 
   return (
@@ -31,7 +33,7 @@ export function AuthPasswordField({
         <button
           type="button"
           className="-m-1.5 ml-1 flex size-[19px] shrink-0 cursor-pointer items-center justify-center text-sa-muted"
-          aria-label={visible ? "Hide password" : "Show password"}
+          aria-label={copy(visible ? "auth.hidePassword" : "auth.showPassword")}
           onClick={() => setVisible((v) => !v)}
         >
           <Image
