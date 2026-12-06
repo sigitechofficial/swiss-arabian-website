@@ -108,6 +108,8 @@ const ENGLISH_ON_PURPOSE: Record<string, string[]> = {
     "cart.lineLimitNote",
     "cart.issue.LINE_QUANTITY_LIMIT",
     "checkout.issue.LINE_QUANTITY_LIMIT",
+    // Order number field hint without one market's number format (UAE-G462, 2026-12-06).
+    "track.orderNumberPlaceholder",
   ],
 };
 

@@ -35,7 +35,7 @@ export type LandingReviewsProps = {
   displayLimit?: number;
 };
 
-function stars(rating = 5) {
+function stars(rating: number) {
   const n = Math.min(5, Math.max(1, Math.round(rating)));
   return "★".repeat(n);
 }
@@ -62,7 +62,8 @@ export function LandingReviews({
       ]
         .filter(Boolean)
         .join(" · "),
-      rating: item.rating ?? 5,
+      // A review without a rating shows no stars (never a made-up five).
+      rating: item.rating ?? null,
     })) ??
     // Only real reviews (CMS / review data). Never placeholder testimonials.
     [];
@@ -92,13 +93,15 @@ export function LandingReviews({
               <span className={reviewMark} aria-hidden="true">
                 ”
               </span>
-              <span
-                className={reviewStars}
-                role="img"
-                aria-label={t("landing.reviews.rated", { rating: review.rating })}
-              >
-                {stars(review.rating)}
-              </span>
+              {review.rating == null ? null : (
+                <span
+                  className={reviewStars}
+                  role="img"
+                  aria-label={t("landing.reviews.rated", { rating: review.rating })}
+                >
+                  {stars(review.rating)}
+                </span>
+              )}
               <p className={reviewBody}>{review.body}</p>
               <div className={reviewFoot}>
                 <span className={reviewName}>{review.name}</span>

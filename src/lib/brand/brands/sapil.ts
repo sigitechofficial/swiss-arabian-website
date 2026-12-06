@@ -39,7 +39,6 @@ export const sapil = defineBrand({
     shipping: "/policies/shipping-policy",
   },
   seo: {
-    defaultTitle: { en: "Sapil", ar: "سابيل" },
     // TODO(brand): Sapil's approved default description.
     defaultDescription: {
       en: "Shop Sapil perfumes online.",

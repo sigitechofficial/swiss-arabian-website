@@ -31,19 +31,6 @@ export const env = {
     return apiBaseUrl();
   },
   isDev: process.env.NODE_ENV === "development",
-  flags: {
-    mfa: readPublic(process.env.NEXT_PUBLIC_ENABLE_MFA) === "true",
-    passwordReset:
-      readPublic(process.env.NEXT_PUBLIC_ENABLE_PASSWORD_RESET, "true") ===
-      "true",
-    useDevSession:
-      readPublic(process.env.NEXT_PUBLIC_USE_DEV_SESSION) === "true" &&
-      process.env.NODE_ENV === "development",
-  },
-  masterOtp:
-    process.env.NODE_ENV === "development"
-      ? readPublic(process.env.NEXT_PUBLIC_CUSTOMER_MASTER_OTP)
-      : "",
   /**
    * Local only: `*.localhost` aliases to other brands, e.g. `sp=SAPIL@sapil.test`
    * (see lib/storefront/localStorefront.ts). Empty → built-in `sp` = Sapil.
@@ -51,19 +38,6 @@ export const env = {
   get localStorefronts(): string {
     return localStorefrontAliases();
   },
-  /**
-   * CMS Homepage integration (Phase 2C).
-   * Default enabled. Set NEXT_PUBLIC_CMS_HOME_ENABLED=false to force legacy home.
-   */
-  cmsHomeEnabled:
-    readPublic(process.env.NEXT_PUBLIC_CMS_HOME_ENABLED, "true") !== "false",
-  /**
-   * When CMS has no published Homepage, render the pre-CMS landing composition.
-   * Set NEXT_PUBLIC_CMS_HOME_LEGACY_FALLBACK=false for empty/unavailable state only.
-   */
-  cmsHomeLegacyFallback:
-    readPublic(process.env.NEXT_PUBLIC_CMS_HOME_LEGACY_FALLBACK, "true") !==
-    "false",
   /**
    * First-party behavior tracking tuning. Whether tracking and on-site messages are on is no
    * longer a build setting (NEXT_PUBLIC_TRACKING_ENABLED / NEXT_PUBLIC_ONSITE_ENABLED retired in

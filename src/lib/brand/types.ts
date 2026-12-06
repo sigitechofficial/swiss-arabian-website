@@ -144,7 +144,6 @@ export const brandConfigSchema = z.object({
   }),
   /** Fallback SEO text when the backend has none. */
   seo: z.object({
-    defaultTitle: localizedText,
     defaultDescription: localizedText,
   }),
   /**

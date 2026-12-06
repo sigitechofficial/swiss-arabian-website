@@ -1,16 +1,16 @@
 import { describe, expect, it } from "vitest";
 import {
-  DEFAULT_PRICE_EDIT_TIERS,
   readMarketDelivery,
   readMarketMerchSettings,
   readPriceEditTiers,
 } from "./marketMerchSettings";
 
 describe("readPriceEditTiers", () => {
-  it("falls back to 50/99/199 when missing or unusable", () => {
-    expect(readPriceEditTiers(undefined)).toEqual([...DEFAULT_PRICE_EDIT_TIERS]);
-    expect(readPriceEditTiers([])).toEqual([50, 99, 199]);
-    expect(readPriceEditTiers(["x", -1, 0])).toEqual([50, 99, 199]);
+  it("keeps no list of its own: none sent or none usable means no price pages (UAE-G462)", () => {
+    // The backend sends the market's list (its own default included); a second copy here drifted.
+    expect(readPriceEditTiers(undefined)).toEqual([]);
+    expect(readPriceEditTiers([])).toEqual([]);
+    expect(readPriceEditTiers(["x", -1, 0])).toEqual([]);
   });
 
   it("sorts, de-duplicates and accepts numeric strings", () => {

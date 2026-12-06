@@ -561,6 +561,7 @@
   "track.toSeeOrders": "to see your orders.",
   "track.toSeeAllOrders": "to see all your orders.",
   "track.errOrderNumber": "Enter your order number.",
+  "track.orderNumberPlaceholder": "Your order number",
   "track.errToken": "Enter the tracking token from your confirmation email.",
   "track.errIsOrderNumber": "That’s your order number — paste the tracking token from your confirmation email instead.",
   "track.lookupIntro": "Your order number and tracking token are in your order confirmation email.",

@@ -4,9 +4,6 @@
  * promises. Read defensively: older APIs send neither field.
  */
 
-/** Default price-edit ceilings when the market has none (backend default too). */
-export const DEFAULT_PRICE_EDIT_TIERS: readonly number[] = [50, 99, 199];
-
 export type MarketDeliveryPromise = {
   methodCode: string;
   methodType: string;
@@ -53,9 +50,12 @@ function int(value: unknown): number | null {
   return typeof n === "number" && Number.isFinite(n) ? Math.trunc(n) : null;
 }
 
-/** Ascending, unique, positive prices; the default list when none are usable. */
+/**
+ * Ascending, unique, positive prices, as the market sends them (the backend applies its own
+ * default, UAE-G462). None sent: no "Under X" pages.
+ */
 export function readPriceEditTiers(raw: unknown): number[] {
-  if (!Array.isArray(raw)) return [...DEFAULT_PRICE_EDIT_TIERS];
+  if (!Array.isArray(raw)) return [];
   const tiers = [
     ...new Set(
       raw
@@ -63,7 +63,7 @@ export function readPriceEditTiers(raw: unknown): number[] {
         .filter((v): v is number => typeof v === "number" && Number.isFinite(v) && v > 0),
     ),
   ].sort((a, b) => a - b);
-  return tiers.length ? tiers : [...DEFAULT_PRICE_EDIT_TIERS];
+  return tiers;
 }
 
 /** The market's per-line limit: a whole number of at least 1, else none. */
