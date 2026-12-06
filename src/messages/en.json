@@ -3209,6 +3209,5 @@
   "landing.reel.play": "Play video",
   "landing.reel.pause": "Pause video",
   "landing.reel.mute": "Mute video",
-  "landing.reel.unmute": "Unmute video",
-  "checkout.paymob.threeDs.cancel": "Cancel payment"
+  "landing.reel.unmute": "Unmute video"
 }
