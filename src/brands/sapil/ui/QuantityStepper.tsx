@@ -6,6 +6,11 @@ export type QuantityStepperProps = {
   /** product name, used in the button labels ("Increase Berry Crush") */
   itemLabel: string;
   min?: number;
+  /**
+   * The most the shopper may choose, as the server or the order says (stock, the market's
+   * per-line limit, what can be returned). Left out = no cap: the stepper never makes one up
+   * (UAE-G461).
+   */
   max?: number;
   /**
    * "default": bag/summary pill; "big": 58px product-page stepper (`.qty.big`);
@@ -27,7 +32,7 @@ export function QuantityStepper({
   onChange,
   itemLabel,
   min = 1,
-  max = 99,
+  max,
   variant = "default",
   removeAtMin = false,
   labels,
@@ -79,7 +84,7 @@ export function QuantityStepper({
       <button
         type="button"
         className={btn}
-        disabled={disabled || value >= max}
+        disabled={disabled || (max !== undefined && value >= max)}
         aria-label={labels?.increase ?? `Increase ${itemLabel}`}
         onClick={() => onChange(value + 1)}
       >
