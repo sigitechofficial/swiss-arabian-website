@@ -27,6 +27,8 @@ const ISSUE_TYPES = new Set([
   "PAYMENT_METHOD_UNAVAILABLE",
   "DELIVERY_METHOD_UNAVAILABLE",
   "MANUAL_REVIEW_REQUIRED",
+  // A bag line above the market's per-line limit (UAE-G461).
+  "LINE_QUANTITY_LIMIT",
   // Checkout questions (issueType CHECKOUT_QUESTION): worded by code, since the
   // shopper needs to know whether an answer is missing or not valid.
   "CHECKOUT_ANSWER_REQUIRED",

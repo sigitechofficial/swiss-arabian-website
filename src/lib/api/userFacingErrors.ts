@@ -21,6 +21,8 @@ const SHOP_WORDED_CODES: Record<string, ShopWording> = {
   [CLIENT_ERROR_CODES.sessionEnded]: (_, t) => t("error.sessionEnded"),
   [CLIENT_ERROR_CODES.unexpectedResponse]: (_, t) => t("error.generic"),
   CART_INSUFFICIENT_INVENTORY: (error, t) => insufficientStockMessage(error.data, t),
+  CART_LINE_QUANTITY_LIMIT: (error, t) =>
+    lineLimitMessage(error.data, t) ?? error.serverMessage ?? t("error.generic"),
 };
 
 function readCount(value: unknown): number | null {
@@ -39,6 +41,16 @@ export function insufficientStockMessage(data: unknown, t: Translator = pageTran
   return inBag
     ? t("error.stock.onlyWithBag", { count: available, inBag })
     : t("error.stock.only", { count: available });
+}
+
+/**
+ * "You can have up to 9 of this item in one order" — the line would go above the market's
+ * per-line limit (UAE-G461). Null without the number (the server's own sentence is shown then).
+ */
+export function lineLimitMessage(data: unknown, t: Translator = pageTranslator()): string | null {
+  const facts = data && typeof data === "object" ? (data as Record<string, unknown>) : {};
+  const max = readCount(facts.maxQuantity);
+  return max ? t("error.lineLimit", { count: max }) : null;
 }
 
 /** The browser could not reach the server at all (fetch rejects with a TypeError). */

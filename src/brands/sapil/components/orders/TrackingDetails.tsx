@@ -3,9 +3,9 @@
 import {
   deliveryDateFact,
   orderProgressStep,
-  stoppedOrderKind,
   trackingHistory,
   trackingStatusKey,
+  type CustomerOrderState,
   type StoppedOrderKind,
   type TrackingStatusKey,
 } from "@/features/orders/utils/orderStatus";
@@ -14,12 +14,9 @@ import { useSapilCopy, type SapilTranslator } from "../../i18n/SapilCopy";
 import type { SapilCopyKey } from "../../i18n/catalog";
 import { useSapilDate } from "../commerce/shared";
 
-/** The tracker position for a tracking summary (delivered / shipped wins over the order status). */
-export function trackingStep(summary: Pick<OrderTrackingSummary, "status" | "deliveredAt" | "shipments">): number {
-  if (summary.deliveredAt) return 4;
-  const step = orderProgressStep(summary.status);
-  if (step >= 0 && summary.shipments.length && step < 3) return 3;
-  return step;
+/** The tracker position, as the server decided it from the order and its parcels (UAE-G460). */
+export function trackingStep(summary: Pick<OrderTrackingSummary, "customerState">): number {
+  return orderProgressStep(summary.customerState);
 }
 
 const SHIP_KEY: Record<TrackingStatusKey, SapilCopyKey> = {
@@ -44,17 +41,17 @@ export function shipmentStatusText(t: SapilTranslator, status: string | null | u
 }
 
 const STOPPED_KEY: Record<StoppedOrderKind, SapilCopyKey> = {
-  cancelled: "account.stoppedCancelled",
-  refundPending: "account.stoppedRefundPending",
-  refunded: "account.stoppedRefunded",
-  review: "account.stoppedReview",
-  failed: "account.stoppedFailed",
-  other: "account.stoppedOther",
+  CANCELLED: "account.stoppedCancelled",
+  REFUND_PENDING: "account.stoppedRefundPending",
+  REFUNDED: "account.stoppedRefunded",
+  REVIEW: "account.stoppedReview",
+  FAILED: "account.stoppedFailed",
+  OTHER: "account.stoppedOther",
 };
 
-/** Why an order has no delivery progress, calmly. */
-export function stoppedText(t: SapilTranslator, status: string): string {
-  return t(STOPPED_KEY[stoppedOrderKind(status)]);
+/** Why an order has no delivery progress, calmly (the server says why, UAE-G460). */
+export function stoppedText(t: SapilTranslator, state: Pick<CustomerOrderState, "stopped">): string {
+  return t(STOPPED_KEY[state.stopped ?? "OTHER"]);
 }
 
 /** "Delivered on …" once delivered, else the estimated date; none once delivered without a date. */

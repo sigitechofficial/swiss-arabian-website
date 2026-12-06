@@ -125,7 +125,7 @@ export function SapilGuestTrackingPage({ orderNumber }: { orderNumber: string })
         }
         highlight={deliveryHighlight(summary) ?? undefined}
         steps={step >= 0 ? orderSteps(t, step) : undefined}
-        stopped={step < 0 ? stoppedText(t, summary.status) : undefined}
+        stopped={step < 0 ? stoppedText(t, summary.customerState) : undefined}
         notices={
           <>
             {guestToken ? <SapilAfterSalesStart state={afterSales} /> : null}

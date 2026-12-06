@@ -1,16 +1,16 @@
 import { describe, expect, it } from "vitest";
 import {
-  DEFAULT_PRICE_EDIT_TIERS,
   readMarketDelivery,
   readMarketMerchSettings,
   readPriceEditTiers,
 } from "./marketMerchSettings";
 
 describe("readPriceEditTiers", () => {
-  it("falls back to 50/99/199 when missing or unusable", () => {
-    expect(readPriceEditTiers(undefined)).toEqual([...DEFAULT_PRICE_EDIT_TIERS]);
-    expect(readPriceEditTiers([])).toEqual([50, 99, 199]);
-    expect(readPriceEditTiers(["x", -1, 0])).toEqual([50, 99, 199]);
+  it("keeps no list of its own: none sent or none usable means no price pages (UAE-G462)", () => {
+    // The backend sends the market's list (its own default included); a second copy here drifted.
+    expect(readPriceEditTiers(undefined)).toEqual([]);
+    expect(readPriceEditTiers([])).toEqual([]);
+    expect(readPriceEditTiers(["x", -1, 0])).toEqual([]);
   });
 
   it("sorts, de-duplicates and accepts numeric strings", () => {
@@ -40,9 +40,17 @@ describe("readMarketDelivery", () => {
 
 describe("readMarketMerchSettings", () => {
   it("reads a market row", () => {
-    expect(readMarketMerchSettings({ priceEditTiers: [30, 60] })).toEqual({
+    expect(readMarketMerchSettings({ priceEditTiers: [30, 60], maxQuantityPerLine: 9 })).toEqual({
       priceEditTiers: [30, 60],
+      maxQuantityPerLine: 9,
       delivery: null,
     });
+  });
+
+  it("reads the market's per-line limit: a whole number of at least 1, else none (UAE-G461)", () => {
+    expect(readMarketMerchSettings({ maxQuantityPerLine: 3 }).maxQuantityPerLine).toBe(3);
+    expect(readMarketMerchSettings({ maxQuantityPerLine: null }).maxQuantityPerLine).toBeNull();
+    expect(readMarketMerchSettings({ maxQuantityPerLine: 0 }).maxQuantityPerLine).toBeNull();
+    expect(readMarketMerchSettings({ maxQuantityPerLine: 2.5 }).maxQuantityPerLine).toBeNull();
   });
 });

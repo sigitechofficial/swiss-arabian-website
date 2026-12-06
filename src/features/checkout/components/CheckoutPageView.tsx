@@ -94,6 +94,8 @@ export function CheckoutPageView() {
     applyPlaceToBilling,
     handleSubmit,
   } = useCheckoutForm();
+  // What is due, from the checkout quote; null until it arrives.
+  const amountShown = amountPayable ?? total;
   const ctaLabel =
     ctaKind === "submitting"
       ? t("checkout.cta.placing")
@@ -144,7 +146,7 @@ export function CheckoutPageView() {
               >
                 <span>{t("orders.summary")}</span>
                 <span className={checkoutSummaryToggleTotal} dir="ltr">
-                  {formatMoney(amountPayable ?? total, currency)}
+                  {amountShown == null ? t("cart.drawer.updating") : formatMoney(amountShown, currency)}
                   <i className={checkoutSummaryChevron} aria-hidden="true" />
                 </span>
               </button>

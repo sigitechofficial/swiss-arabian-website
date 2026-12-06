@@ -61,7 +61,8 @@ export function SapilOrderDetailPage({ orderId }: { orderId: string }) {
   const currency = order.currency;
   const totals = orderTotals(t, money, order.totals, currency, order.taxDisplay, locale);
   const tracking = detail.trackingSummary;
-  const step = tracking ? trackingStep(tracking) : orderProgressStep(order.status);
+  // The server's tracker step: the tracking answer's, else the order's own (UAE-G460).
+  const step = tracking ? trackingStep(tracking) : orderProgressStep(order.customerState);
   const delivery = deliveryHighlight(tracking ?? { status: order.status, deliveredAt: null, estimatedDeliveryAt: null });
   const statusLabel = statusText(t, order.status);
   const total = money(Number(order.totals.total), currency);
@@ -99,7 +100,7 @@ export function SapilOrderDetailPage({ orderId }: { orderId: string }) {
           : { label: t("account.odTotalLabel"), value: total, detail: orderPaymentLabel(order.selectedPaymentMethod) }
       }
       steps={step >= 0 ? orderSteps(t, step) : undefined}
-      stopped={step < 0 ? stoppedText(t, order.status) : undefined}
+      stopped={step < 0 ? stoppedText(t, order.customerState) : undefined}
       notices={
         <>
           <SapilAfterSalesStart state={afterSales} />

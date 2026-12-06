@@ -118,7 +118,8 @@ export function useProductDetailPage({ product: serverDetail, serverZoneCode = n
       imageUrl: product.imageUrl ?? product.imageUrls?.[0] ?? null,
       category,
       brand: apiProduct?.brandName ?? null,
-      stock: product.availableQty ?? (product.inStock === false ? 0 : 1),
+      // The server's count; none sent, none reported (never a made-up 0 or 1).
+      stock: product.availableQty,
       size: product.subtitle,
       groupcode: product.id,
     });

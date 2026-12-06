@@ -140,6 +140,14 @@ const ENGLISH_ON_PURPOSE: Record<string, string[]> = {
     "promotions.qualify.spendFreeMethod",
     "promotions.qualify.freeMethodUnlocked",
     "catalog.markdown.wasPrice",
+    // Per-market limit of one item per bag line (UAE-G461, 2026-12-06): new English wording, read in
+    // English until the translation pack brings the Arabic (AGENTS.md rule 7).
+    "error.lineLimit",
+    "cart.lineLimitNote",
+    "cart.issue.LINE_QUANTITY_LIMIT",
+    "checkout.issue.LINE_QUANTITY_LIMIT",
+    // Order number field hint without one market's number format (UAE-G462, 2026-12-06).
+    "track.orderNumberPlaceholder",
   ],
 };
 

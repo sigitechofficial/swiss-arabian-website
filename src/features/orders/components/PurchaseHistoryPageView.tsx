@@ -13,7 +13,6 @@ import type { OrderSummaryApi } from "@/features/account/api/customerOrders.serv
 import { formatMoney } from "@/lib/format/money";
 import {
   formatOrderDate,
-  orderPrimaryAction,
   orderStatusDisplay,
   shipmentStatusLabel,
 } from "../utils/orderStatus";
@@ -29,7 +28,8 @@ function OrderRow({ order }: { order: OrderSummaryApi }) {
   const locale = useShopLocale();
   const timeZone = useMarketTimeZone();
   const { label, tone } = orderStatusDisplay(order.status, t);
-  const action = orderPrimaryAction(order.status, order.paymentStatus);
+  // The server's one button for the order: pay, track or view (UAE-G460).
+  const action = order.customerState.primaryAction;
   const detailHref = `/account/orders/${order.orderId}`;
   const shipmentNote = order.shipment ? shipmentStatusLabel(order.shipment.status, t) : null;
 
@@ -91,14 +91,14 @@ function OrderRow({ order }: { order: OrderSummaryApi }) {
           </div>
         </div>
         <div className="flex shrink-0 flex-col items-end gap-2">
-          {action === "pay" ? (
+          {action === "PAY" ? (
             <LocaleLink
               href={`/checkout/payment/cancel?orderId=${encodeURIComponent(order.orderId)}`}
               className={`${ACTION_CLASS} border-terra bg-terra text-white hover:bg-[#a25e48]`}
             >
               {t("orders.completePaymentArrow")}
             </LocaleLink>
-          ) : action === "track" ? (
+          ) : action === "TRACK" ? (
             <LocaleLink
               href={`${detailHref}#tracking`}
               className={`${ACTION_CLASS} border-sa-border text-sa-primary hover:border-terra hover:text-terra`}

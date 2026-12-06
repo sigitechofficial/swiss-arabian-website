@@ -134,27 +134,12 @@ function bool(value: unknown): boolean | null {
   return null;
 }
 
-function cents(value: string | null): number | null {
-  if (!value || !MONEY.test(value)) return null;
-  const negative = value.startsWith("-");
-  const unsigned = negative ? value.slice(1) : value;
-  const [whole, frac = ""] = unsigned.split(".");
-  const padded = `${frac}00`.slice(0, 2);
-  const amount = Number(whole) * 100 + Number(padded);
-  return negative ? -amount : amount;
-}
-
-/** True when `charged` is the tax-inclusive price plus another 5%. */
-export function addsFivePercentTax(priceAfter: string | null, charged: string | null): boolean {
-  const base = cents(priceAfter);
-  const next = cents(charged);
-  if (base == null || next == null || base <= 0) return false;
-  return next === base + Math.round((base * 5) / 100);
-}
-
+/**
+ * A server money string above zero, in any currency's decimals ("0.005" KWD counts; UAE-G462:
+ * a parser that kept only two decimals read it as nothing).
+ */
 export function isPositiveServerMoney(value: string | null | undefined): boolean {
-  const amount = cents(value ?? null);
-  return amount != null && amount > 0;
+  return value != null && MONEY.test(value) && Number(value) > 0;
 }
 
 function postingEnabled(value: unknown): boolean {

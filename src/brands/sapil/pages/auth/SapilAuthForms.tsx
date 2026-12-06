@@ -13,7 +13,7 @@ import {
 } from "@/features/auth/hooks/useAuthForms";
 import { AuthMethodTabs, type AuthMethodTabsLook } from "@/features/auth/components/AuthMethodTabs";
 import type { AuthMethod } from "@/features/auth/schemas/auth.schema";
-import { getBrand } from "@/lib/brand";
+import { usePolicyLinks } from "@/features/site-pages/hooks/usePolicyLinks";
 import { Button, Checkbox, Field } from "../../ui";
 import { buttonClass } from "../../ui/Button";
 import { cx } from "../../ui/shared";
@@ -25,19 +25,24 @@ import { SapilPhoneField } from "../../components/commerce/SapilPhoneField";
 
 function Terms() {
   const t = useSapilCopy();
-  const legal = getBrand().legal;
+  // The market's own policy pages (UAE-G457); a page it does not publish is named, not linked.
+  const policies = usePolicyLinks();
   return (
     <p className="mt-[18px] text-center text-[12px] text-sapil-muted">
       {richText(t("account.authTerms"), {
-        terms: (
-          <SapilLink href={legal.terms} className="underline">
+        terms: policies.TERMS ? (
+          <SapilLink href={policies.TERMS} className="underline">
             {t("account.authTermsLink")}
           </SapilLink>
+        ) : (
+          t("account.authTermsLink")
         ),
-        privacy: (
-          <SapilLink href={legal.privacy} className="underline">
+        privacy: policies.PRIVACY ? (
+          <SapilLink href={policies.PRIVACY} className="underline">
             {t("account.authPrivacyLink")}
           </SapilLink>
+        ) : (
+          t("account.authPrivacyLink")
         ),
       })}
     </p>

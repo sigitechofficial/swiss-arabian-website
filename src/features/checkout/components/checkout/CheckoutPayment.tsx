@@ -29,6 +29,7 @@ import { pdpPayMarkTamara } from "@/styles/pdpChrome";
 import { LocaleLink } from "@/lib/i18n/LocaleLink";
 import { TextWithLinks, linkSlots } from "@/lib/i18n/TextWithLinks";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
+import { usePolicyLinks } from "@/features/site-pages/hooks/usePolicyLinks";
 
 type CheckoutPaymentProps = {
   methods: PaymentMethodOption[];
@@ -245,20 +246,26 @@ export function CheckoutPayment({
 /** What the customer accepts by placing the order, with the pages it refers to. */
 function CheckoutLegal() {
   const t = useShopCopy();
+  // The market's published policies (UAE-G457), never one market's address written here.
+  const policies = usePolicyLinks();
   return (
     <p className={checkoutLegal}>
       <TextWithLinks
         text={t("checkout.legal", linkSlots(["terms", "privacy", "returns"]))}
         links={{
-          terms: (
-            <LocaleLink href="/pages/terms-and-conditions" className={checkoutLink}>
+          terms: policies.TERMS ? (
+            <LocaleLink href={policies.TERMS} className={checkoutLink}>
               {t("checkout.legalTerms")}
             </LocaleLink>
+          ) : (
+            t("checkout.legalTerms")
           ),
-          privacy: (
-            <LocaleLink href="/pages/privacy-policy" className={checkoutLink}>
+          privacy: policies.PRIVACY ? (
+            <LocaleLink href={policies.PRIVACY} className={checkoutLink}>
               {t("checkout.legalPrivacy")}
             </LocaleLink>
+          ) : (
+            t("checkout.legalPrivacy")
           ),
           returns: (
             <LocaleLink href="/return-terms" className={checkoutLink}>

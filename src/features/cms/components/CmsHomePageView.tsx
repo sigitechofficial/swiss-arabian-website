@@ -1,29 +1,15 @@
 "use client";
 
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
-import { env } from "@/lib/config/env";
 import { CmsSectionList } from "./CmsSectionList";
 import { LegacyHomeFallback } from "./LegacyHomeFallback";
-import {
-  cmsHomeEnabled,
-  usePublishedHome,
-  type CmsHomeInitial,
-} from "../hooks/usePublishedHome";
+import { usePublishedHome, type CmsHomeInitial } from "../hooks/usePublishedHome";
 
 export type { CmsHomeInitial };
-
-function legacyFallbackEnabled(): boolean {
-  // When CMS returns empty, keep the previous Homepage until markets are published.
-  return env.cmsHomeLegacyFallback !== false;
-}
 
 export function CmsHomePageView({ initial }: { initial?: CmsHomeInitial | null } = {}) {
   const t = useShopCopy();
   const home = usePublishedHome(initial);
-
-  if (!cmsHomeEnabled()) {
-    return <LegacyHomeFallback />;
-  }
 
   if (home.status === "loading") {
     return (
@@ -35,22 +21,12 @@ export function CmsHomePageView({ initial }: { initial?: CmsHomeInitial | null }
     );
   }
 
-  if (home.status === "error") {
-    if (legacyFallbackEnabled()) return <LegacyHomeFallback />;
-    return (
-      <div className="mx-auto max-w-xl px-4 py-16 text-center">
-        <h1 className="text-xl font-semibold text-[var(--ink,#241f1b)]">
-          {t("cms.home.unavailable")}
-        </h1>
-        <p className="mt-2 text-[var(--ink-2,#5b5148)]">
-          {t("cms.home.unavailableBody")}
-        </p>
-      </div>
-    );
-  }
+  // The content service could not be reached: the pre-CMS composition keeps the shop usable.
+  if (home.status === "error") return <LegacyHomeFallback />;
 
+  // The market has no published homepage: say so. Never another market's or brand's page
+  // (UAE-G462: this used to show Swiss Arabian's pre-CMS home, switched by a build setting).
   if (home.status === "empty") {
-    if (legacyFallbackEnabled()) return <LegacyHomeFallback />;
     return (
       <div className="mx-auto max-w-xl px-4 py-16 text-center">
         <h1 className="text-xl font-semibold text-[var(--ink,#241f1b)]">

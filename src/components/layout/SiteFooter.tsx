@@ -7,7 +7,7 @@ import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import { useNavigation } from "@/features/navigation";
 import type { NavItem } from "@/features/navigation/types/navigation";
 import { useMarket } from "@/providers/MarketProvider";
-import { socialNetwork } from "@/lib/social/socialNetworks";
+import { useBrandSocialLinks } from "@/lib/social/brandSocialLinks";
 import { useFooterContent } from "@/features/cms/hooks/useCmsGlobalRegion";
 import {
   footerColLinks,
@@ -142,10 +142,8 @@ export function SiteFooter() {
   const { footerItems, isLoading } = useNavigation(marketId || undefined);
   const columns = footerColumns(footerItems);
   const cms = useFooterContent();
-  const socialLinks = cms.socialLinks.flatMap((link) => {
-    const network = socialNetwork(link);
-    return network ? [{ ...link, network }] : [];
-  });
+  // The brand's profiles from SEO Management → Brand identity (UAE-G456).
+  const socialLinks = useBrandSocialLinks();
 
   return (
     <footer className={siteFooter}>
@@ -187,15 +185,15 @@ export function SiteFooter() {
               </p>
               <ul className={footerSocial} role="list">
                 {socialLinks.map((link) => (
-                  <li key={link.id}>
+                  <li key={link.network}>
                     <a
                       className={socialLink}
-                      href={link.href}
+                      href={link.url}
                       target="_blank"
                       rel="noopener noreferrer"
-                      aria-label={link.network.label}
+                      aria-label={link.label}
                     >
-                      {link.network.icon}
+                      {link.icon}
                     </a>
                   </li>
                 ))}
@@ -268,6 +266,3 @@ export function SiteFooter() {
     </footer>
   );
 }
-
-/** Kept here for existing imports; the list lives in src/lib/social. */
-export { socialNetwork };

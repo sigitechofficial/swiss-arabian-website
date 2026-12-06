@@ -21,15 +21,10 @@ COPY . .
 #
 # The brand: its config and design system are compiled in. Required.
 ARG NEXT_PUBLIC_STOREFRONT_BRAND_CODE
-# Product switches: the same in every environment of the brand.
-ARG NEXT_PUBLIC_ENABLE_MFA=false
-ARG NEXT_PUBLIC_ENABLE_PASSWORD_RESET=true
 # The build's commit: version skew protection across replicas (next.config deploymentId).
 ARG NEXT_DEPLOYMENT_ID
 
 ENV NEXT_PUBLIC_STOREFRONT_BRAND_CODE=$NEXT_PUBLIC_STOREFRONT_BRAND_CODE \
-    NEXT_PUBLIC_ENABLE_MFA=$NEXT_PUBLIC_ENABLE_MFA \
-    NEXT_PUBLIC_ENABLE_PASSWORD_RESET=$NEXT_PUBLIC_ENABLE_PASSWORD_RESET \
     NEXT_DEPLOYMENT_ID=$NEXT_DEPLOYMENT_ID \
     NEXT_TELEMETRY_DISABLED=1
 

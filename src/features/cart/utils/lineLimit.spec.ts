@@ -4,21 +4,27 @@ import {
   getUserFacingErrorMessage,
   insufficientStockMessage,
 } from "@/lib/api/userFacingErrors";
-import { atStockLimit, fullLineMessage, stockLimitNote } from "./stockLimit";
+import { atLineLimit, fullLineMessage, lineLimitNote } from "./lineLimit";
 
-describe("bag line stock limit", () => {
-  it("stops + once the line holds everything in stock", () => {
-    expect(atStockLimit({ quantity: 6, maxQuantity: 6 })).toBe(true);
-    expect(atStockLimit({ quantity: 5, maxQuantity: 6 })).toBe(false);
+describe("bag line limit", () => {
+  it("stops + once the line holds as many as it can", () => {
+    expect(atLineLimit({ quantity: 6, maxQuantity: 6 })).toBe(true);
+    expect(atLineLimit({ quantity: 5, maxQuantity: 6 })).toBe(false);
   });
 
-  it("never limits a line whose stock is unknown", () => {
-    expect(atStockLimit({ quantity: 40 })).toBe(false);
+  it("never limits a line without a known limit", () => {
+    expect(atLineLimit({ quantity: 40 })).toBe(false);
   });
 
-  it("says how many are available", () => {
-    expect(stockLimitNote(6)).toBe("Only 6 available");
-    expect(stockLimitNote(1)).toBe("Only 1 available");
+  it("says how many are available when stock is the limit", () => {
+    expect(lineLimitNote({ quantity: 6, maxQuantity: 6, limitedBy: "STOCK" })).toBe("Only 6 available");
+    expect(lineLimitNote({ quantity: 1, maxQuantity: 1, limitedBy: "STOCK" })).toBe("Only 1 available");
+  });
+
+  it("names the per-order limit when the market's limit is the one reached (UAE-G461)", () => {
+    // Plenty in stock, 9 per order: "Only 9 available" would be untrue.
+    expect(lineLimitNote({ quantity: 9, maxQuantity: 9, limitedBy: "LINE_LIMIT" })).toBe("Limit 9 per order");
+    expect(lineLimitNote({ quantity: 8, maxQuantity: 9, limitedBy: "LINE_LIMIT" })).toBeNull();
   });
 });
 
@@ -80,6 +86,29 @@ describe("refused quantity messages", () => {
 
 describe("product page when the bag already holds all the stock", () => {
   it("uses the same words as the server's refusal", () => {
-    expect(fullLineMessage(6)).toBe("You already have all 6 in your bag.");
+    expect(fullLineMessage({ maxQuantity: 6, limitedBy: "STOCK" })).toBe("You already have all 6 in your bag.");
+    expect(fullLineMessage({ maxQuantity: 9, limitedBy: "LINE_LIMIT" })).toBe(
+      "You can have up to 9 of this item in one order.",
+    );
+  });
+});
+
+describe("the market's per-line limit refused (UAE-G461)", () => {
+  it("words the server's refusal with the limit", () => {
+    const error = new ApiClientError(
+      400,
+      { code: "CART_LINE_QUANTITY_LIMIT", message: "You have reached the most of this item one order can hold." },
+      "req-1",
+      { sku: "SBTL104403", requestedQty: 10, maxQuantity: 9, inBagQty: 9 },
+    );
+    expect(getUserFacingErrorMessage(error)).toBe("You can have up to 9 of this item in one order.");
+  });
+
+  it("shows the server's own sentence when the limit is not sent", () => {
+    const error = new ApiClientError(400, {
+      code: "CART_LINE_QUANTITY_LIMIT",
+      message: "You have reached the most of this item one order can hold.",
+    });
+    expect(getUserFacingErrorMessage(error)).toBe("You have reached the most of this item one order can hold.");
   });
 });

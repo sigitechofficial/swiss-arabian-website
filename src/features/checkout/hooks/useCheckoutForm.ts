@@ -100,7 +100,6 @@ export function applyGooglePlace(
 export function useCheckoutForm() {
   const hydrated = useHydrated();
   const lines = useCartStore((s) => s.lines);
-  const cartSubtotal = useCartStore((s) => s.subtotal());
   const cartCurrency = useCartStore((s) => s.totals?.currency);
   const cartPromotions = useCartStore((s) => s.promotions);
   const user = useAuthStore((s) => s.user);
@@ -324,11 +323,13 @@ export function useCheckoutForm() {
   const estimate = session?.totalsEstimate;
   const marketCurrency = useMarketCurrency();
   const currency = session?.currency ?? cartCurrency ?? marketCurrency;
-  const subtotal = estimate ? Number(estimate.subtotal) : cartSubtotal;
+  // Amounts come from the checkout session's quote only; null until it arrives (UAE-G461). The
+  // bag's subtotal is not a total: delivery and tax are not in it.
+  const subtotal = estimate ? Number(estimate.subtotal) : null;
   const shippingFee = estimate ? Number(estimate.shipping) : 0;
   const discount = estimate ? Number(estimate.discount) : 0;
   const tax = estimate ? Number(estimate.tax) : 0;
-  const total = estimate ? Number(estimate.total) : cartSubtotal;
+  const total = estimate ? Number(estimate.total) : null;
   const promoSnapshot = checkoutQuoteSnapshot(session, cartPromotions);
   const shipDiscount = shippingDiscountAmount(promoSnapshot);
   const giftCards = visibleGiftCards(promoSnapshot, session?.giftCards);

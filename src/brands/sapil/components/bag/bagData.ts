@@ -2,7 +2,7 @@
 
 import { bundleTags } from "@/features/cart/utils/bundleTags";
 import { showsDistinctSize } from "@/features/cart/utils/showsDistinctSize";
-import { atStockLimit } from "@/features/cart/utils/stockLimit";
+import { atLineLimit } from "@/features/cart/utils/lineLimit";
 import type { GiftAwardView } from "@/features/promotions/hooks/useGiftAwards";
 import type { PromotionSnapshotV1 } from "@/features/promotions";
 import { lineMerchandiseDiscount, linePrices } from "@/features/promotions/utils/lineMerchandiseDiscount";
@@ -56,8 +56,8 @@ export function toBagLineData(input: {
       was: !unavailable && prices.sale != null ? money(prices.list, line.currency) : undefined,
       tags: bundleTags(bundleLabel(line)),
       stockNote:
-        atStockLimit(line) && line.maxQuantity != null
-          ? t("bag.stockLimit", { count: line.maxQuantity })
+        atLineLimit(line) && line.maxQuantity != null
+          ? t(line.limitedBy === "LINE_LIMIT" ? "bag.lineLimit" : "bag.stockLimit", { count: line.maxQuantity })
           : undefined,
     };
   });

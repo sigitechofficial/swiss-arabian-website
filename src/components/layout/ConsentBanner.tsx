@@ -13,7 +13,7 @@ import {
   type ConsentChoices,
 } from "@/lib/consent/consent";
 import { clearTrackingQueue } from "@/lib/analytics/tracker";
-import { getBrandConfig } from "@/lib/brand";
+import { usePolicyLinks } from "@/features/site-pages/hooks/usePolicyLinks";
 import { LocaleLink } from "@/lib/i18n/LocaleLink";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import { useSiteIntegrations } from "@/lib/site/SiteIntegrationsProvider";
@@ -47,8 +47,8 @@ export function ConsentBanner() {
     [needed, analyticsUsed, marketingUsed],
   );
   const copy = useShopCopy();
-  // Each brand's own privacy page and accent colour (one deployment per brand).
-  const brand = getBrandConfig();
+  // The market's published privacy policy (UAE-G457); none published: no "Learn more" link.
+  const privacyPath = usePolicyLinks().PRIVACY;
   // The banner sits outside any brand subtree: the brand's accent comes from the page root
   // (each brand's root-tokens.css, UAE-G247), never a copy of a brand's colour here.
   const accent = "bg-brand-accent";
@@ -105,10 +105,15 @@ export function ConsentBanner() {
             <strong id={titleId} className="font-medium">
               {copy("consentTitle")}
             </strong>{" "}
-            <span className="opacity-80">{copy("consentBody")}</span>{" "}
-            <LocaleLink href={brand.legal.privacy} className="underline">
-              {copy("consentLearnMore")}
-            </LocaleLink>
+            <span className="opacity-80">{copy("consentBody")}</span>
+            {privacyPath ? (
+              <>
+                {" "}
+                <LocaleLink href={privacyPath} className="underline">
+                  {copy("consentLearnMore")}
+                </LocaleLink>
+              </>
+            ) : null}
           </p>
           {managing ? null : (
             // Phone: Reject all and Accept all side by side at equal width, Manage choices below.

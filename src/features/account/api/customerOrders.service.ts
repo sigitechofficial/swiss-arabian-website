@@ -1,3 +1,4 @@
+import type { CustomerOrderState } from "@/features/orders/utils/orderStatus";
 import type { OrderSubscriptionLink } from "@/features/orders/utils/subscriptionBox";
 import { apiGet, apiPost } from "@/lib/api/apiClient";
 import type { StorefrontTaxDisplay } from "@/features/cart/types/cart";
@@ -30,6 +31,8 @@ export interface OrderSummaryApi {
   status: OrderStatus;
   paymentStatus: OrderPaymentStatus;
   fulfillmentStatus: OrderFulfillmentStatus;
+  /** Where the order is for its customer, as the server decides it (UAE-G460). */
+  customerState: CustomerOrderState;
   total: string;
   currency: string;
   itemCount: number;
@@ -142,6 +145,8 @@ export interface CustomerOrderDetailResponse {
     status: OrderStatus;
     paymentStatus: OrderPaymentStatus;
     fulfillmentStatus: OrderFulfillmentStatus;
+    /** Where the order is for its customer, its parcels included, as the server decides it (UAE-G460). */
+    customerState: CustomerOrderState;
     currency: string;
     createdAt: string;
     customer: { customerId: string | null; email: string | null; fullName: string | null; isGuest: boolean };

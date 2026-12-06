@@ -15,6 +15,7 @@ const ERROR_MESSAGES: Record<string, MessageKey> = {
   INSUFFICIENT_INVENTORY: "cart.issue.INSUFFICIENT_INVENTORY",
   CURRENCY_MISMATCH: "cart.issue.CURRENCY_MISMATCH",
   LEGAL_ENTITY_MISSING: "cart.issue.LEGAL_ENTITY_MISSING",
+  LINE_QUANTITY_LIMIT: "cart.issue.LINE_QUANTITY_LIMIT",
 };
 
 const WARNING_MESSAGES: Record<string, MessageKey> = {

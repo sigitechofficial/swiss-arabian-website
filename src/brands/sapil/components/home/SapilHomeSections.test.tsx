@@ -11,6 +11,10 @@ const settings = vi.hoisted(() => ({
 
 vi.mock("next/navigation", () => ({ usePathname: () => "/", useRouter: () => ({ push: vi.fn() }) }));
 vi.mock("@/features/cart", () => ({ useAddToCart: () => ({ addToCart, isPending: false }) }));
+vi.mock("@/lib/social/brandSocialLinks", () => ({
+  // The brand's profiles come from the server (UAE-G456).
+  useBrandSocialLinks: () => [{ network: "instagram", url: "https://www.instagram.com/sapilperfumes", label: "Instagram", icon: null }],
+}));
 vi.mock("@/features/wishlist/hooks/useWishlistToggle", () => ({
   useWishlistToggle: () => ({ supported: true, inWishlist: false, isAuthenticated: false, disabled: false, toggle: vi.fn() }),
 }));

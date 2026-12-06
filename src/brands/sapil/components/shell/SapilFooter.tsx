@@ -3,7 +3,7 @@
 import { MediaImage } from "@/components/ui/MediaImage";
 import { useId, type ReactNode } from "react";
 import { CookieSettingsLink } from "@/components/layout/CookieSettingsLink";
-import { socialNetwork } from "@/lib/social/socialNetworks";
+import type { BrandSocialLink } from "@/lib/social/brandSocialLinks";
 import { toast } from "@/components/ui/Toaster";
 import { NEWSLETTER_FAILURE_COPY, useNewsletterSignup } from "@/features/newsletter/hooks/useNewsletterSignup";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
@@ -23,8 +23,8 @@ export type SapilFooterViewProps = {
   copyright: string;
   /** right side of the legal row (market + language pickers) */
   legalEnd?: ReactNode;
-  /** Footer social links from the CMS (Website → Pages → Footer). Networks without an icon are left out. */
-  socialLinks?: Array<{ id: string; label: string; href: string }>;
+  /** The brand's social profiles (SEO Management → Brand identity, UAE-G456). */
+  socialLinks?: BrandSocialLink[];
 };
 
 /** v9 `footer`: newsletter, link columns from the market's footer menu, legal row. */
@@ -57,10 +57,7 @@ export function SapilFooterView({
       ? shop(NEWSLETTER_FAILURE_COPY[newsletter.failure])
       : null;
   const cols = columnsLoading && !columns.length ? [] : columns;
-  const social = socialLinks.flatMap((link) => {
-    const network = socialNetwork(link);
-    return network ? [{ ...link, network }] : [];
-  });
+  const social = socialLinks;
   return (
     <footer data-sapil-footer="" className="pt-[72px] pb-[40px]">
       <Wrap>
@@ -120,15 +117,15 @@ export function SapilFooterView({
                 </p>
                 <ul aria-labelledby={`${id}-follow`} className="list-none flex flex-wrap gap-[10px]">
                   {social.map((link) => (
-                    <li key={`${link.id}-${link.href}`}>
+                    <li key={link.network}>
                       <a
-                        href={link.href}
+                        href={link.url}
                         target="_blank"
                         rel="noopener noreferrer"
-                        aria-label={link.network.label}
+                        aria-label={link.label}
                         className="grid place-items-center w-[40px] h-[40px] rounded-full border border-sapil-line-2 text-sapil-ink hover:border-sapil-ink hover:text-sapil-accent [&_svg]:w-[18px] [&_svg]:h-[18px]"
                       >
-                        {link.network.icon}
+                        {link.icon}
                       </a>
                     </li>
                   ))}

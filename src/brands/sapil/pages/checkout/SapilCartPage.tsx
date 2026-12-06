@@ -89,7 +89,8 @@ export function SapilCartPage() {
       )
     : null;
   const rows: SummaryTotalRow[] = [];
-  if (!bag.quotePending) {
+  // Amounts only from the server quote: none while the bag waits for one (UAE-G461).
+  if (bag.subtotal != null) {
     rows.push({ key: "sub", label: t("bag.subtotal"), value: money(bag.subtotal, bag.currency) });
     if (bag.discount > 0) {
       rows.push({
@@ -114,8 +115,8 @@ export function SapilCartPage() {
   }
   const payable = bag.amountPayable ?? bag.total;
   // Points and gift cards are tenders: show the total, what they cover, then what is left to pay.
-  const showPayable = !bag.quotePending && bag.amountPayable != null && bag.amountPayable !== bag.total;
-  if (showPayable) {
+  const showPayable = bag.total != null && bag.amountPayable != null && bag.amountPayable !== bag.total;
+  if (showPayable && bag.total != null) {
     rows.push({ key: "total", label: t("checkout.total"), value: money(bag.total, bag.currency) });
     const points = loyaltyLineFromQuote(bag.loyaltyRedemption);
     if (points && points.amount > 0) {
@@ -273,7 +274,7 @@ export function SapilCartPage() {
           rewards={bag.quotePending ? null : <SapilPointsBox />}
           rows={rows}
           grand={
-            bag.quotePending
+            payable == null
               ? { label: t("bag.total"), currency: "", amount: t("bag.updating") }
               : { label: showPayable ? t("checkout.toPay") : t("bag.total"), ...moneyParts(payable, bag.currency) }
           }
@@ -285,7 +286,7 @@ export function SapilCartPage() {
           notes={
             <div className="mt-[18px] flex flex-col gap-[10px]">
               {/* Tabby's official snippet for the amount to pay (Tabby QA); only where checkout offers Tabby. */}
-              {bag.quotePending || !bag.currency ? null : <TabbyPromoSnippet amount={payable} currency={bag.currency} source="cart" />}
+              {payable == null || !bag.currency ? null : <TabbyPromoSnippet amount={payable} currency={bag.currency} source="cart" />}
               {bag.priceChanged ? (
                 <p className="text-[13px] text-sapil-ink-2" role="status">
                   {t("bag.pagePriceChanged")}
