@@ -2,6 +2,8 @@
 
 import { PREFERENCES_PATH, useEmailLinkRedirect, useUnsubscribe } from "@/features/journeys/hooks/useEmailLinks";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
+import { useNewsletterLink, type NewsletterLinkKind } from "@/features/newsletter/hooks/useNewsletterLink";
+import { newsletterLinkCopy } from "@/features/newsletter/newsletterLinkCopy";
 import { Button, cx } from "../../ui";
 import { buttonClass } from "../../ui/Button";
 import { SapilLink } from "../../components/shared/SapilLink";
@@ -60,5 +62,36 @@ export function SapilEmailLinkPage() {
     />
   ) : (
     <OrderStateCard busy title={copy("emailLinkOpening")} />
+  );
+}
+
+/** `/newsletter/confirm` and `/newsletter/unsubscribe` from the newsletter email (shared useNewsletterLink). */
+export function SapilNewsletterLinkPage({ kind }: { kind: NewsletterLinkKind }) {
+  const copy = useShopCopy();
+  const { status, act } = useNewsletterLink(kind);
+  const words = newsletterLinkCopy(kind, status);
+  return (
+    <OrderStateCard
+      title={copy(words.title)}
+      body={
+        words.result ? (
+          <span role={status === "done" ? "status" : "alert"}>{copy(words.result)}</span>
+        ) : (
+          copy(words.body)
+        )
+      }
+      actions={
+        <>
+          {words.showAction ? (
+            <Button onClick={() => void act()} disabled={status === "working"} className={cx(status === "working" && "opacity-60 cursor-wait")}>
+              {copy(words.action)}
+            </Button>
+          ) : null}
+          <SapilLink href="/" className={buttonClass("link")}>
+            {copy("unsubscribeBack")}
+          </SapilLink>
+        </>
+      }
+    />
   );
 }

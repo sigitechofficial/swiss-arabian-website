@@ -1,13 +1,12 @@
 "use client";
 
-import { NEWSLETTER_SIGNUP_AVAILABLE } from "@/features/newsletter/hooks/useNewsletterSignup";
+import { NEWSLETTER_FAILURE_COPY, useNewsletterSignup } from "@/features/newsletter/hooks/useNewsletterSignup";
 import { LocaleLink } from "@/lib/i18n/LocaleLink";
 import { CookieSettingsLink } from "@/components/layout/CookieSettingsLink";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import { useNavigation } from "@/features/navigation";
 import type { NavItem } from "@/features/navigation/types/navigation";
 import { useMarket } from "@/providers/MarketProvider";
-import type { FormEvent } from "react";
 import { socialNetwork } from "@/lib/social/socialNetworks";
 import { useFooterContent } from "@/features/cms/hooks/useCmsGlobalRegion";
 import {
@@ -82,8 +81,59 @@ function FooterAnchor({ link }: { link: FooterLink }) {
   );
 }
 
-function onNewsletterSubmit(event: FormEvent<HTMLFormElement>) {
-  event.preventDefault();
+/** The footer's newsletter sign-up (UAE-G356): the shared sign-up, with its consent line. */
+function FooterNewsletter() {
+  const copy = useShopCopy();
+  const cms = useFooterContent();
+  const consent = copy("newsletter.consent");
+  const signup = useNewsletterSignup({ source: "footer", consentText: consent });
+  const errorKey = signup.invalid
+    ? ("newsletter.invalid" as const)
+    : signup.failure
+      ? NEWSLETTER_FAILURE_COPY[signup.failure]
+      : null;
+  return (
+    <form className={footerNewsletter} onSubmit={signup.onSubmit} noValidate aria-busy={signup.busy || undefined}>
+      <p className={footerNewsletterTitle}>{cms.newsletterHeading?.trim() || copy("newsletter")}</p>
+      {signup.outcome ? (
+        <p role="status">
+          {signup.outcome === "CONFIRMATION_SENT" ? copy("newsletter.checkInbox") : copy("newsletter.thanks")}
+        </p>
+      ) : (
+        <>
+          <div className={footerNewsletterRow}>
+            <label className={visuallyHidden} htmlFor="footer-email">
+              {copy("email")}
+            </label>
+            <input
+              className={footerNewsletterInput}
+              id="footer-email"
+              name="email"
+              type="email"
+              autoComplete="email"
+              placeholder={cms.newsletterPlaceholder?.trim() || copy("email")}
+              required
+              value={signup.email}
+              onChange={(event) => signup.setEmail(event.target.value)}
+              aria-invalid={signup.invalid || undefined}
+              aria-describedby={errorKey ? "footer-email-error" : "footer-email-consent"}
+            />
+            <button className={footerNewsletterSubmit} type="submit" disabled={signup.busy}>
+              {signup.busy ? copy("newsletter.sending") : cms.newsletterButtonLabel?.trim() || copy("signUp")}
+            </button>
+          </div>
+          {errorKey ? (
+            <p id="footer-email-error" role="alert" className="text-[13px] font-semibold text-white">
+              {copy(errorKey)}
+            </p>
+          ) : null}
+          <p id="footer-email-consent" className="max-w-md text-[12px] text-white/80">
+            {consent}
+          </p>
+        </>
+      )}
+    </form>
+  );
 }
 
 export function SiteFooter() {
@@ -100,31 +150,7 @@ export function SiteFooter() {
   return (
     <footer className={siteFooter}>
       <div className={pageContainer}>
-        {/* The newsletter is hidden until the real sign-up exists (UAE-G356, interim). */}
-        {NEWSLETTER_SIGNUP_AVAILABLE ? (
-        <form className={footerNewsletter} onSubmit={onNewsletterSubmit}>
-          <p className={footerNewsletterTitle}>
-            {cms.newsletterHeading?.trim() || copy("newsletter")}
-          </p>
-          <div className={footerNewsletterRow}>
-            <label className={visuallyHidden} htmlFor="footer-email">
-              {copy("email")}
-            </label>
-            <input
-              className={footerNewsletterInput}
-              id="footer-email"
-              name="email"
-              type="email"
-              autoComplete="email"
-              placeholder={cms.newsletterPlaceholder?.trim() || copy("email")}
-              required
-            />
-            <button className={footerNewsletterSubmit} type="submit">
-              {cms.newsletterButtonLabel?.trim() || copy("signUp")}
-            </button>
-          </div>
-        </form>
-        ) : null}
+        <FooterNewsletter />
 
         <div className={footerCols}>
           {isLoading && columns.length === 0 ? (

@@ -1,41 +1,107 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
+import { apiPost } from "@/lib/api/apiClient";
+import { ApiClientError } from "@/lib/api/apiError";
+import { resolveStorefrontContext } from "@/lib/storefront/context";
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 /**
- * UAE-G356 (interim, DECISIONS #12): no newsletter sign-up exists yet (no backend endpoint, no
- * consent record, nothing reaches the market's Insider account). Every newsletter form is hidden
- * while this is false, so no page pretends to sign a shopper up. It becomes true in the change
- * that builds the real sign-up; the gap stays open until then.
+ * Version of the consent line every newsletter form shows (`newsletter.consent`). The backend
+ * keeps it, with the words as shown, on the sign-up and on the customer's email consent
+ * (DECISIONS #12, UAE-G356). Change it whenever that wording changes.
  */
-export const NEWSLETTER_SIGNUP_AVAILABLE = false;
+export const NEWSLETTER_CONSENT_VERSION = "newsletter-consent-2026-12";
 
 export function isNewsletterEmail(value: string): boolean {
   return EMAIL.test(value.trim());
 }
 
-/**
- * Newsletter form state. The consent / CRM provider (Insider or the brand's own
- * CRM account) is not connected yet: a valid address is accepted on the page
- * only, exactly as before. Connect the provider here, once, for every brand.
- */
-export function useNewsletterSignup({ onSuccess }: { onSuccess?: (email: string) => void } = {}) {
-  const [email, setEmail] = useState("");
-  const [submitted, setSubmitted] = useState(false);
-  const [invalid, setInvalid] = useState(false);
+/** What the backend answered: the market's rule, never whether the address was on the list. */
+export type NewsletterOutcome = "SUBSCRIBED" | "CONFIRMATION_SENT";
 
-  function onSubmit(event: FormEvent<HTMLFormElement>) {
+/**
+ * Why a sign-up did not go through: the confirmation email could not be sent (`unavailable`),
+ * too many tries (`tooMany`), anything else (`failed`).
+ */
+export type NewsletterFailure = "unavailable" | "tooMany" | "failed";
+
+export function newsletterFailure(error: unknown): NewsletterFailure {
+  const status = error instanceof ApiClientError ? error.status : 0;
+  if (status === 429) return "tooMany";
+  if (status === 503) return "unavailable";
+  return "failed";
+}
+
+/** The shop-copy key of each failure. */
+export const NEWSLETTER_FAILURE_COPY = {
+  unavailable: "newsletter.unavailable",
+  tooMany: "newsletter.tooMany",
+  failed: "newsletter.failed",
+} as const satisfies Record<NewsletterFailure, string>;
+
+export type NewsletterSignupOptions = {
+  /** Which form (sent as the sign-up's source): footer, home. */
+  source: string;
+  /** The consent line as shown on the form, in the page's language (kept as evidence). */
+  consentText: string;
+  onSuccess?: (outcome: NewsletterOutcome, email: string) => void;
+};
+
+/**
+ * Newsletter form state and the sign-up, shared by every brand's forms (UAE-G356): POST
+ * /storefront/newsletter/subscribe with the market, the page language and the consent line
+ * shown. `outcome` says what to tell the shopper: subscribed, or check your inbox (double
+ * opt-in markets). A failure keeps the address so the shopper can try again.
+ */
+export function useNewsletterSignup({
+  source,
+  consentText,
+  onSuccess,
+}: NewsletterSignupOptions) {
+  const [email, setEmail] = useState("");
+  const [outcome, setOutcome] = useState<NewsletterOutcome | null>(null);
+  const [invalid, setInvalid] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [failure, setFailure] = useState<NewsletterFailure | null>(null);
+
+  async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!email.trim()) return;
+    if (busy || !email.trim()) return;
     if (!isNewsletterEmail(email)) {
       setInvalid(true);
       return;
     }
     setInvalid(false);
-    setSubmitted(true);
-    onSuccess?.(email.trim());
+    setFailure(null);
+    setBusy(true);
+    const address = email.trim();
+    try {
+      const context = resolveStorefrontContext();
+      const result = await apiPost<{ outcome: NewsletterOutcome }>(
+        "/storefront/newsletter/subscribe",
+        {
+          email: address,
+          ...(context.zoneCode ? { zoneCode: context.zoneCode } : {}),
+          ...(context.languageCode ? { language: context.languageCode } : {}),
+          consentVersion: NEWSLETTER_CONSENT_VERSION,
+          consentText,
+          source,
+        },
+        { skipAuth: true },
+      );
+      const answered: NewsletterOutcome =
+        result?.outcome === "CONFIRMATION_SENT"
+          ? "CONFIRMATION_SENT"
+          : "SUBSCRIBED";
+      setOutcome(answered);
+      onSuccess?.(answered, address);
+    } catch (error) {
+      setFailure(newsletterFailure(error));
+    } finally {
+      setBusy(false);
+    }
   }
 
   return {
@@ -43,13 +109,19 @@ export function useNewsletterSignup({ onSuccess }: { onSuccess?: (email: string)
     setEmail: (value: string) => {
       setEmail(value);
       if (invalid) setInvalid(false);
+      if (failure) setFailure(null);
     },
-    submitted,
+    /** Set once the sign-up went through. */
+    outcome,
+    submitted: outcome !== null,
     invalid,
+    busy,
+    failure,
     onSubmit,
     reset: () => {
       setEmail("");
-      setSubmitted(false);
+      setOutcome(null);
+      setFailure(null);
     },
   };
 }

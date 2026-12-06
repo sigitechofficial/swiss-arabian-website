@@ -5,7 +5,8 @@ import { useId, type ReactNode } from "react";
 import { CookieSettingsLink } from "@/components/layout/CookieSettingsLink";
 import { socialNetwork } from "@/lib/social/socialNetworks";
 import { toast } from "@/components/ui/Toaster";
-import { NEWSLETTER_SIGNUP_AVAILABLE, useNewsletterSignup } from "@/features/newsletter/hooks/useNewsletterSignup";
+import { NEWSLETTER_FAILURE_COPY, useNewsletterSignup } from "@/features/newsletter/hooks/useNewsletterSignup";
+import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import { useSapilCopy } from "../../i18n/SapilCopy";
 import { Button, Serif, Wrap } from "../../ui";
 import { SapilLink } from "../shared/SapilLink";
@@ -40,12 +41,21 @@ export function SapilFooterView({
 }: SapilFooterViewProps) {
   const t = useSapilCopy();
   const id = useId();
+  const shop = useShopCopy();
+  const consent = shop("newsletter.consent");
   const newsletter = useNewsletterSignup({
-    onSuccess: () => {
-      toast(t("shell.newsThanks"), "success");
+    source: "footer",
+    consentText: consent,
+    onSuccess: (outcome) => {
+      toast(outcome === "CONFIRMATION_SENT" ? shop("newsletter.checkInbox") : t("shell.newsThanks"), "success");
       newsletter.reset();
     },
   });
+  const newsletterError = newsletter.invalid
+    ? t("shell.emailInvalid")
+    : newsletter.failure
+      ? shop(NEWSLETTER_FAILURE_COPY[newsletter.failure])
+      : null;
   const cols = columnsLoading && !columns.length ? [] : columns;
   const social = socialLinks.flatMap((link) => {
     const network = socialNetwork(link);
@@ -61,9 +71,6 @@ export function SapilFooterView({
           <div className="max-900:col-span-full">
             <MediaImage src={logo.src} alt={logo.alt} width={logo.width} height={logo.height} className="h-[30px] w-auto" />
             {/* On every page, so not a heading tag (SEO audit p12); still one for screen readers. */}
-            {/* The newsletter is hidden until the real sign-up exists (UAE-G356, interim). */}
-            {NEWSLETTER_SIGNUP_AVAILABLE ? (
-            <>
             <p role="heading" aria-level={2} className="sapil-h text-[30px] mt-[20px] mb-[10px]">
               {newsletterHeading || (
                 <>
@@ -75,6 +82,7 @@ export function SapilFooterView({
             <form
               noValidate
               onSubmit={newsletter.onSubmit}
+              aria-busy={newsletter.busy || undefined}
               className="flex gap-[8px] max-w-[420px]"
             >
               <label className="sr-only" htmlFor={`${id}-email`}>
@@ -89,19 +97,22 @@ export function SapilFooterView({
                 value={newsletter.email}
                 onChange={(e) => newsletter.setEmail(e.target.value)}
                 aria-invalid={newsletter.invalid || undefined}
-                aria-describedby={newsletter.invalid ? `${id}-err` : undefined}
+                aria-describedby={newsletterError ? `${id}-err` : `${id}-consent`}
                 placeholder={newsletterPlaceholder || t("shell.emailPlaceholder")}
                 className="flex-1 min-w-0 h-[48px] rounded-full border border-sapil-line-2 bg-sapil-card px-[20px] text-[15px] focus:outline-none focus:border-sapil-ink placeholder:text-[#757575]"
               />
-              <Button type="submit">{newsletterButtonLabel || t("shell.signUp")}</Button>
+              <Button type="submit" disabled={newsletter.busy}>
+                {newsletter.busy ? shop("newsletter.sending") : newsletterButtonLabel || t("shell.signUp")}
+              </Button>
             </form>
-            {newsletter.invalid ? (
+            {newsletterError ? (
               <p id={`${id}-err`} role="alert" className="text-[13px] text-sapil-sale mt-[8px]">
-                {t("shell.emailInvalid")}
+                {newsletterError}
               </p>
             ) : null}
-            </>
-            ) : null}
+            <p id={`${id}-consent`} className="text-[12px] text-sapil-muted mt-[8px] max-w-[420px]">
+              {consent}
+            </p>
             {social.length ? (
               <div className="mt-[28px]">
                 <p id={`${id}-follow`} className="text-[13px] font-[600] tracking-[.12em] uppercase text-sapil-muted mb-[12px]">
