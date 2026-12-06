@@ -1,5 +1,5 @@
-import { useShopCopy } from "@/lib/i18n/useShopCopy";
-import Link from "next/link";
+import { LocaleLink } from "@/lib/i18n/LocaleLink";
+import { routeTranslator } from "@/lib/i18n/routeLocale";
 
 type BlogPaginationProps = {
   page: number;
@@ -7,14 +7,14 @@ type BlogPaginationProps = {
   hrefForPage: (page: number) => string;
 };
 
-/** Figma blog pagination — numbered squares + Next → */
-export function BlogPagination({
+/** Figma blog pagination — numbered squares + Next → (server component: no browser code). */
+export async function BlogPagination({
   page,
   totalPages,
   hrefForPage,
 }: BlogPaginationProps) {
-  const copy = useShopCopy();
   if (totalPages <= 1) return null;
+  const { t: copy } = await routeTranslator();
 
   const pages = Array.from(
     { length: Math.min(totalPages, 3) },
@@ -40,28 +40,34 @@ export function BlogPagination({
             {n}
           </span>
         ) : (
-          <Link
+          <LocaleLink
             key={n}
             href={hrefForPage(n)}
             className={`${cell} cursor-pointer transition-colors hover:text-terra`}
             scroll
           >
             {n}
-          </Link>
+          </LocaleLink>
         ),
       )}
       {nextDisabled ? (
         <span className={`${cell} min-w-[77px] px-4 opacity-40`} aria-disabled>
-          Next →
+          {copy("pagination.next")}{" "}
+          <span aria-hidden className="inline-block rtl:-scale-x-100">
+            →
+          </span>
         </span>
       ) : (
-        <Link
+        <LocaleLink
           href={hrefForPage(page + 1)}
           className={`${cell} min-w-[77px] cursor-pointer px-4 transition-colors hover:text-terra`}
           scroll
         >
-          Next →
-        </Link>
+          {copy("pagination.next")}{" "}
+          <span aria-hidden className="inline-block rtl:-scale-x-100">
+            →
+          </span>
+        </LocaleLink>
       )}
     </nav>
   );
