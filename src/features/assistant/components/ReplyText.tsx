@@ -195,7 +195,7 @@ export function ReplyText({ text, names }: { text: string; names?: string[] }) {
           <dl key={index} className="m-0 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1.5 rounded-xl bg-white px-3.5 py-3 text-[12.5px] ring-1 ring-black/[0.06]" data-reply-facts>
             {block.rows.map(([label, value], i) => (
               <div key={i} className="contents">
-                <dt className="text-sa-primary/55">{label}</dt>
+                <dt className="text-brand-ink/55">{label}</dt>
                 <dd className="m-0 font-medium">
                   <Inline text={value} />
                 </dd>
@@ -262,7 +262,7 @@ function ContactCard({ rows }: { rows: ContactRow[] }) {
               </svg>
             </span>
             <span className="min-w-0 flex-1">
-              <span className="block text-[11px] text-sa-primary/55">{row.label}</span>
+              <span className="block text-[11px] text-brand-ink/55">{row.label}</span>
               <bdi dir={row.kind === "info" ? "auto" : "ltr"} className="block truncate text-[13px] font-semibold">
                 {row.value}
               </bdi>
@@ -275,7 +275,7 @@ function ContactCard({ rows }: { rows: ContactRow[] }) {
               <a
                 href={href}
                 {...(row.kind === "whatsapp" ? { target: "_blank", rel: "noopener noreferrer" } : {})}
-                className="flex items-center gap-3 px-3.5 py-2.5 text-sa-primary no-underline transition hover:bg-cream"
+                className="flex items-center gap-3 px-3.5 py-2.5 text-brand-ink no-underline transition hover:bg-cream"
               >
                 {body}
               </a>

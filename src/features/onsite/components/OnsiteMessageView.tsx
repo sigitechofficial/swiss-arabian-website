@@ -106,7 +106,7 @@ function PlainMessage({ message, onDismiss, onCta }: Props) {
         aria-label={message.title}
         data-onsite-message="BANNER"
         // Above the fixed site header (z-200) and anchored to the bottom, so it never hides the menu.
-        className="fixed inset-x-0 bottom-0 z-[210] flex items-center justify-center gap-4 bg-sa-primary px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] text-sm text-white"
+        className="fixed inset-x-0 bottom-0 z-[210] flex items-center justify-center gap-4 bg-brand-ink px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] text-sm text-white"
       >
         <p className="m-0">
           <strong className="font-medium">{message.title}</strong>
@@ -136,7 +136,7 @@ function PlainMessage({ message, onDismiss, onCta }: Props) {
     >
       <div
         data-onsite-message="POPUP"
-        className="relative w-full max-w-sm rounded-2xl bg-page p-7 text-center text-sa-primary shadow-xl"
+        className="relative w-full max-w-sm rounded-2xl bg-page p-7 text-center text-brand-ink shadow-xl"
       >
         <button
           ref={closeRef}

@@ -49,3 +49,43 @@ describe("brand tokens at the page root (shared widgets)", () => {
     expect(code).not.toMatch(/sapil-accent|bg-terra|text-terra|ring-terra|decoration-terra|#16305c|#b46e57/);
   });
 });
+
+/**
+ * UAE-G478. The same widgets wrote their text and dark buttons in Swiss Arabian's ink
+ * (`text-sa-primary`, `bg-sa-primary`, rgb(44,36,29)) on Sapil too. They now read `--brand-ink`, set at
+ * the page root by each brand's build like `--brand-accent`.
+ */
+const rootInk = (brand: string) =>
+  read(`brands/${brand}/root-tokens.css`).match(/:root\s*\{[^}]*--brand-ink:\s*(#[0-9a-f]{6}|var\(--[\w-]+\));/i)?.[1];
+
+describe("brand ink at the page root (shared widgets, UAE-G478)", () => {
+  it.each(BRANDS)("%s sets --brand-ink at :root", (brand) => {
+    expect(rootInk(brand)).toMatch(/^(#[0-9a-f]{6}|var\(--[\w-]+\))$/i);
+  });
+
+  it("Swiss Arabian's ink is its text colour (dark mode follows it)", () => {
+    expect(rootInk("swiss-arabian")).toBe("var(--sa-text-primary)");
+  });
+
+  it("Sapil's ink is its design system's ink", () => {
+    const ink = read("brands/sapil/theme.css").match(/--sapil-ink:\s*(#[0-9a-f]{6});/i)?.[1];
+    expect(rootInk("sapil")).toBe(ink);
+  });
+
+  it("the host stylesheet turns the token into Tailwind colours (text-brand-ink …)", () => {
+    expect(read("app/globals.css")).toContain("--color-brand-ink: var(--brand-ink);");
+  });
+
+  const SHARED_WIDGETS = [
+    ...fs
+      .readdirSync(path.join(src, "features/assistant/components"))
+      .filter((f) => f.endsWith(".tsx") && !/\.(test|spec)\.tsx$/.test(f))
+      .map((f) => `features/assistant/components/${f}`),
+    "features/onsite/components/OnsiteMessageView.tsx",
+    "components/layout/ConsentBanner.tsx",
+  ];
+
+  it.each(SHARED_WIDGETS)("%s uses no brand's own ink", (file) => {
+    expect(read(file)).not.toMatch(/(^|[^\w-])(bg|text|border|ring|fill|stroke|placeholder|decoration|from|to|via|outline|divide|shadow|accent|caret)-sa-primary\b|sapil-ink/);
+  });
+});

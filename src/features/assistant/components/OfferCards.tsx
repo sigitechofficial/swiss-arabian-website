@@ -39,7 +39,7 @@ function OfferCard({ offer, accent }: { offer: AssistantOfferCard; accent: Accen
       data-assistant-offer
       className="rounded-xl border border-black/10 bg-white p-3.5 text-[13px] leading-snug shadow-sm"
     >
-      <p dir="auto" className="m-0 font-semibold text-sa-primary">
+      <p dir="auto" className="m-0 font-semibold text-brand-ink">
         {offer.title}
       </p>
       {offer.benefit ? (
@@ -70,7 +70,7 @@ function OfferCard({ offer, accent }: { offer: AssistantOfferCard; accent: Accen
           <button
             type="button"
             onClick={() => void copyCode(offer.code!)}
-            className="cursor-pointer rounded-full border border-black/20 bg-white px-3 py-1 text-xs font-semibold text-sa-primary transition hover:border-black/40"
+            className="cursor-pointer rounded-full border border-black/20 bg-white px-3 py-1 text-xs font-semibold text-brand-ink transition hover:border-black/40"
             aria-label={copy("assistant.offers.copyLabel", { code: offer.code })}
           >
             {copied === "done" ? copy("assistant.offers.copied") : copy("assistant.offers.copy")}
@@ -90,7 +90,7 @@ function OfferCard({ offer, accent }: { offer: AssistantOfferCard; accent: Accen
       {offer.signInToUse ? (
         <p className="m-0 mt-1.5 text-xs text-black/60" data-assistant-offer-sign-in>
           {copy("assistant.offers.signInFirst")}{" "}
-          <LocaleLink href="/login" className="text-sa-primary underline underline-offset-2">
+          <LocaleLink href="/login" className="text-brand-ink underline underline-offset-2">
             {copy("assistant.offers.signIn")}
           </LocaleLink>
         </p>

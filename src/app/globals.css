@@ -1,8 +1,8 @@
-@import "tailwindcss";
-/* Sapil's design system is its own Tailwind entry (src/brands/sapil/theme.css,
-   which scans only that folder). Scanning it here too put ~60 KB of Sapil-only
-   utilities into every Swiss Arabian page's stylesheet. */
-@source not "../brands/sapil";
+/* The platform's styles, shared by every brand. Not a Tailwind entry itself: each brand's build
+   loads its one entry, src/brands/<brand>/styles.css (alias @brand-styles, chosen at build time like
+   @brand-ui), which imports Tailwind, then this file, then the brand's own design system. One build
+   per page, so every utility is emitted once and every variant sorts after the plain utilities
+   (UAE-G478: a second Sapil build made its plain utilities beat the shared widgets' sm:/md:). */
 
 /* Theme toggle uses html.dark — not prefers-color-scheme */
 @custom-variant dark (&:where(.dark, .dark *));
@@ -193,6 +193,8 @@ html.dark {
      banner), which render outside a brand's own page subtree: --brand-accent is set at :root by
      each brand's build (src/brands/<brand>/root-tokens.css, imported by its BrandHead). UAE-G247. */
   --color-brand-accent: var(--brand-accent);
+  /* The brand's ink (text, dark buttons) for the same widgets, set at :root the same way. UAE-G478. */
+  --color-brand-ink: var(--brand-ink);
   --color-copper: #8c4435;
   --color-copper-deep: #6d3428;
   --color-sand: #fffdf8;

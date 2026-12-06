@@ -1,4 +1,3 @@
-import "@/brands/sapil/theme.css";
 import type { ReactNode } from "react";
 import type { NavbarVariant } from "@/components/layout/navbar";
 import { routeLocale } from "@/lib/i18n/routeLocale";

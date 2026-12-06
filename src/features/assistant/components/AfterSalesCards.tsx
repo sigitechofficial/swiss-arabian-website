@@ -13,8 +13,8 @@ import type {
 
 const card = "rounded-xl border border-black/10 bg-white p-3.5 text-[13px] leading-snug shadow-sm";
 const quietLink =
-  "cursor-pointer rounded-full border border-black/20 bg-white px-3 py-1.5 text-xs text-sa-primary no-underline hover:bg-black/5";
-const textLink = "text-xs text-sa-primary underline underline-offset-2";
+  "cursor-pointer rounded-full border border-black/20 bg-white px-3 py-1.5 text-xs text-brand-ink no-underline hover:bg-black/5";
+const textLink = "text-xs text-brand-ink underline underline-offset-2";
 
 /** An identifier (order, return or exchange number): shown exactly as stored, left to right. */
 function Identifier({ value }: { value: string }) {

@@ -1,0 +1,11 @@
+/*
+ * Sapil's one Tailwind entry (alias @brand-styles in a Sapil build; the root layouts import it).
+ * Tailwind, the platform's shared styles, then Sapil's design system (theme.css: scoped tokens, the
+ * sapil-* theme, the max-* breakpoints, keyframes), all in one build that scans every source file,
+ * the shared widgets included. Every utility is therefore emitted once and every variant sorts after
+ * the plain utilities: a plain utility used in a Sapil file can no longer beat a shared widget's
+ * sm:/md: variant (UAE-G478: the chat panel stuck at the left edge on desktop).
+ */
+@import "tailwindcss";
+@import "../../app/globals.css";
+@import "./theme.css";

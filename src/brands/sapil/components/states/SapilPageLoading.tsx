@@ -1,6 +1,5 @@
 "use client";
 
-import "@/brands/sapil/theme.css";
 import { SapilRoot } from "../../ui/SapilRoot";
 import { cx } from "../../ui/shared";
 import { useHasSapilCopy, useSapilCopy } from "../../i18n/SapilCopy";

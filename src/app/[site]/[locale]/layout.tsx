@@ -29,7 +29,7 @@ import { fetchNavigation } from "@/features/navigation/api/navigation.service";
 import { NavigationProvider } from "@/features/navigation/NavigationProvider";
 import { marketTimeZone } from "@/lib/storefront/marketTimeZone";
 import "@/lib/site/siteParam";
-import "@/app/globals.css";
+import "@brand-styles";
 
 /**
  * The website address this page tree is for (`[site]`), e.g. for local brand
