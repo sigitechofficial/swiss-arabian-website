@@ -50,8 +50,8 @@ describe("served languages", () => {
 
   it("text pages: the languages the page is published in, at its fixed address too", () => {
     const pages = [
-      { kind: "PAGE", handle: "faqs", path: "/pages/faqs", locales: ["en-us"], titles: {}, updatedAt: "" },
-      { kind: "POLICY", handle: "refund-policy", path: "/policies/refund-policy", locales: ["en-us", "ar"], titles: {}, updatedAt: "" },
+      { kind: "PAGE", handle: "faqs", path: "/pages/faqs", policyType: null, locales: ["en-us"], titles: {}, updatedAt: "" },
+      { kind: "POLICY", handle: "refund-policy", path: "/policies/refund-policy", policyType: "REFUND", locales: ["en-us", "ar"], titles: {}, updatedAt: "" },
     ] satisfies SitePageListItem[];
     expect(pageLanguagesFromList(pages, "/faq", ["en", "ar"])).toEqual(["en"]);
     expect(pageLanguagesFromList(pages, "/policies/refund-policy", ["en", "ar"])).toEqual(["en", "ar"]);

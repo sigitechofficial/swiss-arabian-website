@@ -25,7 +25,7 @@ import { useApiQuery } from "@/lib/api/queryHooks";
 import { LocaleLink } from "@/lib/i18n/LocaleLink";
 import { linkSlots, TextWithLinks } from "@/lib/i18n/TextWithLinks";
 import { ConsentItem } from "./SubscriptionConsentItem";
-import { getBrand } from "@/lib/brand";
+import { usePolicyLinks } from "@/features/site-pages/hooks/usePolicyLinks";
 import { localizeHref } from "@/lib/i18n/localePath";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import { GooglePlacesProvider } from "@/lib/google/GooglePlacesProvider";
@@ -276,7 +276,8 @@ function OpenSignupNotice({ open }: { open: NonNullable<ReturnType<typeof openSi
 function SubscriptionCheckout({ planCode, context }: { planCode: string; context: SubscriptionSignupContext }) {
   const t = useShopCopy();
   // The brand's own Terms and Privacy pages (Sapil's differ from Swiss Arabian's).
-  const brandLegal = getBrand().legal;
+  // The market's published policies (UAE-G457); one it does not publish is named, not linked.
+  const policies = usePolicyLinks();
   // Keeps the page language on every navigation (/ar/subscriptions → /ar/subscriptions/CODE).
   const router = useLocaleRouter();
   const pathname = usePathname();
@@ -881,15 +882,19 @@ function SubscriptionCheckout({ planCode, context }: { planCode: string; context
                       <TextWithLinks
                         text={t("subs.checkout.termsAgree", linkSlots(["terms", "privacy"]))}
                         links={{
-                          terms: (
-                            <LocaleLink href={brandLegal.terms} target="_blank" className="font-medium text-[#8E4636] underline underline-offset-2">
+                          terms: policies.TERMS ? (
+                            <LocaleLink href={policies.TERMS} target="_blank" className="font-medium text-[#8E4636] underline underline-offset-2">
                               {t("checkout.legalTerms")}
                             </LocaleLink>
+                          ) : (
+                            t("checkout.legalTerms")
                           ),
-                          privacy: (
-                            <LocaleLink href={brandLegal.privacy} target="_blank" className="font-medium text-[#8E4636] underline underline-offset-2">
+                          privacy: policies.PRIVACY ? (
+                            <LocaleLink href={policies.PRIVACY} target="_blank" className="font-medium text-[#8E4636] underline underline-offset-2">
                               {t("checkout.legalPrivacy")}
                             </LocaleLink>
+                          ) : (
+                            t("checkout.legalPrivacy")
                           ),
                         }}
                       />

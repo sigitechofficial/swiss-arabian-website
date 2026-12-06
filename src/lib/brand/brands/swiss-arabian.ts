@@ -42,12 +42,6 @@ export const swissArabian = defineBrand({
     appleTouchIcon: "/assets/swiss-arabian-online-perfume-store.png",
     appIcons: [],
   },
-  legal: {
-    privacy: "/pages/privacy-policy",
-    terms: "/pages/terms-and-conditions",
-    refund: "/pages/refund-policy",
-    shipping: "/pages/shipping-delivery-policy",
-  },
   seo: {
     defaultDescription: {
       en: "Shop Swiss Arabian perfumes, oud, attars and gift sets online.",

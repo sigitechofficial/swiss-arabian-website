@@ -30,14 +30,6 @@ export const sapil = defineBrand({
     appleTouchIcon: "/assets/sapil-online-perfume-store.png",
     appIcons: [],
   },
-  // Sapil's policies (Pages & policies in the admin), at their own addresses:
-  // no redirect in between (the old /pages/… addresses only redirect on dev).
-  legal: {
-    privacy: "/policies/privacy-policy",
-    terms: "/policies/terms-of-service",
-    refund: "/policies/refund-policy",
-    shipping: "/policies/shipping-policy",
-  },
   seo: {
     // TODO(brand): Sapil's approved default description.
     defaultDescription: {

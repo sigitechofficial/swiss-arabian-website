@@ -135,13 +135,6 @@ export const brandConfigSchema = z.object({
       z.object({ src: sitePath, sizes: z.string().min(1), type: z.string().min(1) }),
     ),
   }),
-  /** Policy pages (site paths). */
-  legal: z.object({
-    privacy: sitePath,
-    terms: sitePath,
-    refund: sitePath,
-    shipping: sitePath,
-  }),
   /** Fallback SEO text when the backend has none. */
   seo: z.object({
     defaultDescription: localizedText,

@@ -20,7 +20,7 @@ import { useSiteIntegrations } from "@/lib/site/SiteIntegrationsProvider";
 import { appliedCoupon } from "@/features/promotions";
 import { useCouponForm } from "@/features/promotions/hooks/useCouponForm";
 import { useGiftAwards } from "@/features/promotions/hooks/useGiftAwards";
-import { getBrand } from "@/lib/brand";
+import { usePolicyLinks } from "@/features/site-pages/hooks/usePolicyLinks";
 import { GooglePlacesProvider } from "@/lib/google/GooglePlacesProvider";
 import { loyaltyLineFromQuote } from "@/features/loyalty/hooks/useLoyaltyRedemption";
 import { readLoyaltyRedemption } from "@/features/loyalty/types/loyalty";
@@ -142,6 +142,8 @@ export function SapilCheckoutPage() {
   const bag = useBag();
   const coupon = useCouponForm();
   const marketDelivery = useMarketDelivery();
+  // The market's published policies (UAE-G457); one it does not publish is named, not linked.
+  const policies = usePolicyLinks();
   const cartLoyalty = useCartStore((s) => s.loyaltyRedemption);
   const { checkout, session, currency } = f;
   // U115: a failed action is also a toast (the line on the page stays).
@@ -425,7 +427,6 @@ export function SapilCheckoutPage() {
         ? t("checkout.payWithGoogle")
         : t("checkout.payAmount", { amount: payableText });
 
-  const brand = getBrand();
 
   const couponMessage = coupon.fieldError
     ? { tone: "bad" as const, content: coupon.fieldError }
@@ -528,15 +529,19 @@ export function SapilCheckoutPage() {
               </CheckoutCta>
               <p className="text-center text-[13px] text-sapil-muted">
                 {richText(t("checkout.legal"), {
-                  terms: (
-                    <SapilLink href={brand.legal.terms} className="underline">
+                  terms: policies.TERMS ? (
+                    <SapilLink href={policies.TERMS} className="underline">
                       {t("checkout.terms")}
                     </SapilLink>
+                  ) : (
+                    t("checkout.terms")
                   ),
-                  privacy: (
-                    <SapilLink href={brand.legal.privacy} className="underline">
+                  privacy: policies.PRIVACY ? (
+                    <SapilLink href={policies.PRIVACY} className="underline">
                       {t("checkout.privacy")}
                     </SapilLink>
+                  ) : (
+                    t("checkout.privacy")
                   ),
                 })}
               </p>
