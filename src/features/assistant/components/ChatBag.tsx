@@ -96,7 +96,7 @@ export function ChatBag({ accent }: { accent: AccentClass }) {
         </p>
       ) : null}
       <div className="flex flex-wrap gap-2 pt-1">
-        <LocaleLink href="/cart" className="rounded-full border border-black/15 bg-white px-3.5 py-1.5 font-medium text-sa-primary no-underline hover:border-black/40">
+        <LocaleLink href="/cart" className="rounded-full border border-black/15 bg-white px-3.5 py-1.5 font-medium text-brand-ink no-underline hover:border-black/40">
           {copy("assistant.viewBag")}
         </LocaleLink>
         {checkoutBlocked || syncing ? null : (

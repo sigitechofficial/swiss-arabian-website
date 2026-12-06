@@ -1,6 +1,5 @@
 "use client";
 
-import "@/brands/sapil/theme.css";
 import { useEffect, useState, type ReactNode } from "react";
 import type { NavbarVariant } from "@/components/layout/navbar";
 import { useShopLocale } from "@/lib/i18n/ShopLocaleProvider";

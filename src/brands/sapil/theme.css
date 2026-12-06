@@ -2,31 +2,24 @@
  * Sapil design system: tokens, breakpoints, keyframes and scoped base styles.
  * Source of truth: the approved v9 design (assets/sapil-v9.css, :root block).
  *
- * SCOPING. This file is its own Tailwind entry, imported only by Sapil routes
- * (never by src/app/globals.css). It does three things and nothing else:
+ * SCOPING. This file is part of Sapil's one Tailwind entry (styles.css beside it, loaded by the root
+ * layouts as @brand-styles in a Sapil build). It is not an entry itself and no component imports it:
+ * a second Tailwind build on the page re-emitted the plain utilities used here in a later layer, and
+ * they beat the shared widgets' responsive variants (UAE-G478). It does three things:
  *   1. Declares the raw design tokens as custom properties on [data-brand="sapil"],
- *      so they exist only inside a Sapil subtree (Swiss Arabian's :root is untouched).
+ *      so they exist only inside a Sapil subtree (the :root is untouched; the shared widgets
+ *      outside the subtree read root-tokens.css).
  *   2. Maps them into Tailwind with `@theme inline`, every name prefixed `sapil-`
  *      (bg-sapil-paper, font-sapil-serif, shadow-sapil-lg ...). `inline` makes each
  *      utility reference the scoped var directly, so @theme emits nothing on :root.
- *   3. Generates utilities only for files in this folder (`source(none)` + `@source`),
- *      so it never re-emits Swiss Arabian's utilities, and the breakpoint variants
- *      (max-1280: ... max-480:) and sapil-* keyframes exist only in this stylesheet.
- * Preflight is NOT imported here: the host app's Tailwind (globals.css) provides it.
- * A standalone Sapil app (monorepo package) should `@import "tailwindcss/preflight.css" layer(base)`.
+ *   3. Registers the breakpoint variants (max-1280: ... max-480:) and the sapil-* keyframes.
+ * Preflight comes from the entry's Tailwind import.
  */
-/* Sapil utilities sit in their own layer after the host app's `utilities`, so they win whatever order
-   the two stylesheets load in (the host's plain `.flex` once beat Sapil's `max-1280:hidden`). */
-@layer theme, base, components, utilities, sapil-utilities;
-@import "tailwindcss/utilities.css" layer(sapil-utilities) source(none);
-@source "./";
 
 /* Breakpoints: the design is desktop-down (max-width). Registered largest first so the
    smaller query wins when both match, exactly like the source CSS cascade.
-   Each one also requires a Sapil ancestor (`:is([data-brand="sapil"] *)`, +1 attribute of
-   specificity): the host's global Tailwind build re-emits the plain utilities used here
-   (`grid-cols-4`, `grid-cols-[…]`) and its stylesheet loads after this one, so without the
-   extra specificity those base rules beat the breakpoint rules in production. */
+   Each one also requires a Sapil ancestor (`:is([data-brand="sapil"] *)`): Sapil's breakpoints
+   apply only inside a Sapil subtree, never to the shared widgets outside it. */
 @custom-variant max-1280 {
   @media (max-width: 1280px) {
     &:is([data-brand="sapil"] *) {

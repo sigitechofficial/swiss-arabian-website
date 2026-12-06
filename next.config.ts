@@ -32,12 +32,28 @@ function lanDevOrigins(): string[] {
  * Sapil build, or with SAPIL_KIT=1. A Swiss Arabian build has no such route,
  * so it ships none of the Sapil kit code.
  */
-function devRouteExtensions(phase: string): string[] {
-  const on =
+function sapilKitRoutes(phase: string): boolean {
+  return (
     phase === PHASE_DEVELOPMENT_SERVER ||
     BRAND_UI_THEME === "sapil" ||
-    process.env.SAPIL_KIT === "1";
-  return on ? ["dev.tsx"] : [];
+    process.env.SAPIL_KIT === "1"
+  );
+}
+
+function devRouteExtensions(phase: string): string[] {
+  return sapilKitRoutes(phase) ? ["dev.tsx"] : [];
+}
+
+/**
+ * The page's one Tailwind entry (`@brand-styles`, imported by the root layouts): the brand's own
+ * `src/brands/<theme>/styles.css`. One build per page, so every utility is emitted once and every
+ * variant sorts after the plain utilities (UAE-G478). Where the Sapil kit routes exist (next dev, or
+ * SAPIL_KIT=1) Sapil's entry is used: it is the platform's styles plus Sapil's design system, so a
+ * Swiss Arabian page looks the same with it and the kit is styled.
+ */
+function brandStyles(phase: string): string {
+  const theme = sapilKitRoutes(phase) ? "sapil" : BRAND_UI_THEME;
+  return `./src/brands/${theme}/styles.css`;
 }
 
 const nextConfig = (phase: string): NextConfig => ({
@@ -49,6 +65,7 @@ const nextConfig = (phase: string): NextConfig => ({
     resolveAlias: {
       "@brand-ui/client": `./src/brands/${BRAND_UI_THEME}/brand-ui.client.ts`,
       "@brand-ui": `./src/brands/${BRAND_UI_THEME}/brand-ui.ts`,
+      "@brand-styles": brandStyles(phase),
     },
   },
   // Next.js 16.3 fails to emit `.next/next-server.js.nft.json` when

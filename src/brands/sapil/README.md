@@ -6,7 +6,8 @@ Self-contained so it can move into a monorepo package: nothing here imports from
 
 ```
 src/brands/sapil/
-  theme.css      Tailwind entry: scoped tokens, @theme inline, breakpoints, keyframes, scoped base
+  styles.css     the Sapil build's one Tailwind entry (@brand-styles): Tailwind, globals.css, theme.css
+  theme.css      scoped tokens, @theme inline, breakpoints, keyframes, scoped base (imported by styles.css only)
   fonts.ts       next/font/google: Gloock, Fraunces (opsz, roman + italic), Poppins 300–700
   ui/            components (index.ts exports everything except SapilRoot)
   kit/           SapilKit, the visual reference rendered at /sapil-kit (dev only)
@@ -16,7 +17,6 @@ scripts/sapil-visual-diff.mjs   v9 HTML vs kit screenshot diff
 ## Using it on a page
 
 ```tsx
-import "@/brands/sapil/theme.css";               // once per Sapil route/layout
 import { SapilRoot } from "@/brands/sapil/ui/SapilRoot";
 import { ProductCard, SectionHead, Wrap } from "@/brands/sapil/ui";
 import Link from "next/link";
@@ -30,6 +30,7 @@ import Link from "next/link";
 ```
 
 - Everything must sit inside `<SapilRoot>`; tokens do not exist outside it.
+- Never import `theme.css` from a component: the styles come with the build's one stylesheet (`@brand-styles`), and a second Tailwind build on the page breaks the cascade (UAE-G478).
 - Components render plain `<a>` by default. Pass `LinkComponent={Link}` (or a locale-aware link) where links matter.
 - `ProductCard.image` accepts a URL (plain `<img>`) or an element (e.g. `next/image` with `fill`), so image optimisation stays the page's choice.
 - Components are presentational: state comes in via props (`open`, `value`, `pressed`, `added`…), events go out via callbacks. No fetching, no cart logic.
@@ -37,15 +38,14 @@ import Link from "next/link";
 
 ## How the tokens are scoped (Swiss Arabian unaffected)
 
-`theme.css` is a **separate Tailwind entry**, imported only by Sapil routes. `src/app/globals.css` and `src/theme/` are untouched.
+`theme.css` is part of **Sapil's one Tailwind entry**, `styles.css` (Tailwind, then `src/app/globals.css`, then `theme.css`), which the root layouts load as `@brand-styles` in a Sapil build. A Swiss Arabian build loads `src/brands/swiss-arabian/styles.css` instead, which does not scan this folder, so none of this reaches Swiss Arabian.
 
 1. Raw tokens are custom properties on `[data-brand="sapil"]` (`--sapil-paper`, `--sapil-accent`, …), so they exist only inside a Sapil subtree; `:root` is never written.
 2. `@theme inline` maps them to Tailwind names, all prefixed `sapil-` (`bg-sapil-paper`, `font-sapil-serif`, `shadow-sapil-lg`). `inline` compiles each utility straight to `var(--sapil-…)`, so `@theme` emits nothing on `:root`. The prefix also avoids Swiss Arabian's own `--color-ink`, `--color-sand`, `--color-paper`.
-3. `@import "tailwindcss/utilities.css" source(none)` + `@source "./"`: this entry only generates classes used in `src/brands/sapil/`, and the `max-*` variants and `sapil-*` keyframes exist only in this stylesheet.
-   The utilities go into their own cascade layer, `sapil-utilities`, declared after `utilities`. The host's global sheet also emits the arbitrary classes used here (it scans the repo); when Next loads it after this sheet (seen in production builds), its unprefixed copies would otherwise override the `max-*` variants (e.g. the checkout grid stayed two columns on phones).
+3. One build for the whole page: every utility is emitted once and every variant (`max-*`, `sm:`, `hover:` …) sorts after the plain utilities. Until UAE-G478 `theme.css` was a second Tailwind entry whose utilities sat in a later cascade layer (`sapil-utilities`); its plain copies of classes the shared widgets also use (`inset-x-0`) then beat their `sm:` variants, and the chat panel opened at the left edge on desktop. The `max-*` variants still require a Sapil ancestor, so they never touch the shared widgets outside the subtree.
 4. Scoped base rules (`[data-brand="sapil"]` body font, h1–h3, focus ring, reduced motion) live in `@layer base`, so utilities always win, exactly as v9's component classes beat its element rules.
 
-Swiss Arabian's navbar uses a bare `data-brand` attribute (logo wrapper) and has a rule `[data-scrolled=true] [data-brand] img`; it never sets the value `sapil`, so the scopes do not overlap, but don't nest a Sapil subtree inside the Swiss Arabian navbar. Side effects to know about: the host `globals.css` Tailwind build scans the whole repo, so arbitrary-value classes in these files (`h-[48px]`) also appear in the global stylesheet (harmless duplicates; `sapil-*` theme classes and `max-*` variants do not, because the global build doesn't know them). Never put `url(data:…)` inside a class name here: it broke the global build under webpack, so the select chevron is an inline style. Preflight is not imported (the host app provides it); a standalone Sapil app must add `@import "tailwindcss/preflight.css" layer(base);` to `theme.css`.
+Swiss Arabian's navbar uses a bare `data-brand` attribute (logo wrapper) and has a rule `[data-scrolled=true] [data-brand] img`; it never sets the value `sapil`, so the scopes do not overlap, but don't nest a Sapil subtree inside the Swiss Arabian navbar. Never put `url(data:…)` inside a class name here: it broke the global build under webpack, so the select chevron is an inline style. Preflight comes from the Tailwind import of `styles.css`.
 
 ## Tokens
 

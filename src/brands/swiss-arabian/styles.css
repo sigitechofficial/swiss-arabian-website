@@ -1,0 +1,10 @@
+/*
+ * Swiss Arabian's one Tailwind entry (alias @brand-styles in a Swiss Arabian build; the root layouts
+ * import it). One build for the whole page: every utility is emitted once, and every variant sorts
+ * after the plain utilities (UAE-G478).
+ * Sapil's folder is not scanned: its classes would only add Sapil-only utilities (~60 KB) to every
+ * Swiss Arabian page.
+ */
+@import "tailwindcss";
+@source not "../sapil";
+@import "../../app/globals.css";

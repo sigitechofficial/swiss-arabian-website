@@ -88,7 +88,7 @@ export function AssistantReturnFlow({ view, busy, problem, locale, accent, onSte
           {copy(exchange ? "assistant.exchangeFlow.doneNext" : "assistant.returnFlow.doneNext")}
         </p>
         <div className="mt-2 flex flex-wrap gap-2">
-          <LocaleLink href="/account/returns" className={`${quiet} text-sa-primary no-underline`}>
+          <LocaleLink href="/account/returns" className={`${quiet} text-brand-ink no-underline`}>
             {copy("assistant.returnFlow.viewRequests")}
           </LocaleLink>
           <button type="button" className={quiet} onClick={onClose}>

@@ -280,7 +280,7 @@ function SizeChooser({
             disabled={out}
             onClick={() => onPick(size)}
             // The size on its own line, the price under it: nothing is cut off in a narrow card.
-            className="flex min-h-9 cursor-pointer flex-col items-start justify-center rounded-xl border border-sa-primary/20 bg-white px-3 py-1.5 text-start text-sa-primary transition-colors duration-200 hover:border-sa-primary hover:bg-sa-primary hover:text-white disabled:cursor-default disabled:opacity-45 disabled:hover:border-sa-primary/20 disabled:hover:bg-white disabled:hover:text-sa-primary"
+            className="flex min-h-9 cursor-pointer flex-col items-start justify-center rounded-xl border border-brand-ink/20 bg-white px-3 py-1.5 text-start text-brand-ink transition-colors duration-200 hover:border-brand-ink hover:bg-brand-ink hover:text-white disabled:cursor-default disabled:opacity-45 disabled:hover:border-brand-ink/20 disabled:hover:bg-white disabled:hover:text-brand-ink"
           >
             <span dir="auto" className="text-[11.5px] font-semibold leading-tight">
               <bdi>{size.label}</bdi>
@@ -389,7 +389,7 @@ function ProductRow({ card, rank, onAdd, onNotify }: ProductCardProps & { rank: 
       {card.slug ? (
         <LocaleLink
           href={`/products/${card.slug}`}
-          className="flex min-w-0 flex-1 items-center gap-2 text-sa-primary no-underline"
+          className="flex min-w-0 flex-1 items-center gap-2 text-brand-ink no-underline"
           aria-label={copy("assistant.viewProduct", { name: card.name })}
         >
           {inner}
@@ -406,7 +406,7 @@ function ProductRow({ card, rank, onAdd, onNotify }: ProductCardProps & { rank: 
           className={`${pill} ${
             view.state === "added"
               ? "border border-emerald-700/30 bg-emerald-50 text-emerald-800"
-              : "bg-sa-primary text-white hover:opacity-90 disabled:opacity-60"
+              : "bg-brand-ink text-white hover:opacity-90 disabled:opacity-60"
           }`}
         >
           {copy(view.state === "adding" ? "assistant.adding" : view.state === "added" ? "assistant.addedShort" : "assistant.add")}
@@ -416,7 +416,7 @@ function ProductRow({ card, rank, onAdd, onNotify }: ProductCardProps & { rank: 
           type="button"
           data-assistant-notify
           onClick={() => onNotify(card)}
-          className={`${pill} border border-sa-primary/25 bg-white text-sa-primary hover:border-sa-primary hover:bg-sa-primary hover:text-white`}
+          className={`${pill} border border-brand-ink/25 bg-white text-brand-ink hover:border-brand-ink hover:bg-brand-ink hover:text-white`}
         >
           {copy("stockAlert.notifyMe")}
         </button>
@@ -470,7 +470,7 @@ function ProductCard({ card, onAdd, onNotify }: ProductCardProps) {
           </span>
         ) : null}
         {soldOut ? (
-          <span data-assistant-sold-out className="absolute start-1.5 top-1.5 rounded-full bg-white/95 px-1.5 py-0.5 text-[10px] font-semibold text-sa-primary shadow-sm">
+          <span data-assistant-sold-out className="absolute start-1.5 top-1.5 rounded-full bg-white/95 px-1.5 py-0.5 text-[10px] font-semibold text-brand-ink shadow-sm">
             {copy("assistant.outOfStock")}
           </span>
         ) : null}
@@ -496,10 +496,10 @@ function ProductCard({ card, onAdd, onNotify }: ProductCardProps) {
       ) : null}
     </>
   );
-  const linkClass = "flex flex-col text-start text-sa-primary no-underline";
+  const linkClass = "flex flex-col text-start text-brand-ink no-underline";
   const button = "mt-auto h-8 w-full cursor-pointer rounded-full text-[11.5px] font-semibold tracking-wide transition-[background-color,color,border-color,opacity] duration-200 disabled:cursor-default";
   return (
-    <div className="group flex h-full min-w-0 flex-col rounded-2xl border border-black/[0.07] bg-white p-2 text-start text-sa-primary shadow-[0_1px_2px_rgba(0,0,0,0.04)] transition-[transform,box-shadow,border-color] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-0.5 hover:border-black/[0.12] hover:shadow-[0_12px_24px_-12px_rgba(44,36,29,0.35)] motion-reduce:hover:translate-y-0">
+    <div className="group flex h-full min-w-0 flex-col rounded-2xl border border-black/[0.07] bg-white p-2 text-start text-brand-ink shadow-[0_1px_2px_rgba(0,0,0,0.04)] transition-[transform,box-shadow,border-color] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-0.5 hover:border-black/[0.12] hover:shadow-[0_12px_24px_-12px_rgba(44,36,29,0.35)] motion-reduce:hover:translate-y-0">
       {card.slug ? (
         <LocaleLink
           href={`/products/${card.slug}`}
@@ -526,7 +526,7 @@ function ProductCard({ card, onAdd, onNotify }: ProductCardProps) {
             className={`${button} ${
               state === "added"
                 ? "border border-emerald-700/30 bg-emerald-50 text-emerald-800"
-                : "bg-sa-primary text-white hover:opacity-90 disabled:opacity-60"
+                : "bg-brand-ink text-white hover:opacity-90 disabled:opacity-60"
             }`}
           >
             {copy(state === "adding" ? "assistant.adding" : state === "added" ? "assistant.addedShort" : "assistant.add")}
@@ -536,7 +536,7 @@ function ProductCard({ card, onAdd, onNotify }: ProductCardProps) {
             type="button"
             data-assistant-notify
             onClick={() => onNotify(card)}
-            className={`${button} border border-sa-primary/25 bg-white text-sa-primary hover:border-sa-primary hover:bg-sa-primary hover:text-white`}
+            className={`${button} border border-brand-ink/25 bg-white text-brand-ink hover:border-brand-ink hover:bg-brand-ink hover:text-white`}
           >
             {copy("stockAlert.notifyMe")}
           </button>
@@ -1202,7 +1202,7 @@ export function AssistantWidget({
           aria-label={title}
           data-assistant-panel
           // Above the fixed site header (z-200), below on-site pop-ups (z-210/220).
-          className={`fixed inset-x-0 bottom-0 z-[205] flex h-[88dvh] flex-col overflow-hidden rounded-t-[1.25rem] border border-black/[0.08] bg-cream text-sa-primary shadow-[0_30px_80px_-20px_rgba(40,20,10,0.35)] sm:inset-x-auto sm:bottom-[calc(4.75rem+var(--sa-bottom-bar,0px))] sm:end-4 sm:h-[min(calc(100dvh-11rem),46rem)] sm:w-[26rem] sm:rounded-[1.25rem] sa-assistant-pop sa-assistant-font ${assistantFont.variable}`}
+          className={`fixed inset-x-0 bottom-0 z-[205] flex h-[88dvh] flex-col overflow-hidden rounded-t-[1.25rem] border border-black/[0.08] bg-cream text-brand-ink shadow-[0_30px_80px_-20px_rgba(40,20,10,0.35)] sm:inset-x-auto sm:bottom-[calc(4.75rem+var(--sa-bottom-bar,0px))] sm:end-4 sm:h-[min(calc(100dvh-11rem),46rem)] sm:w-[26rem] sm:rounded-[1.25rem] sa-assistant-pop sa-assistant-font ${assistantFont.variable}`}
         >
           {/* A light header in the house's colours: the mark, the name, a quiet status. No heavy colour block. */}
           <header className="relative flex items-center gap-3 border-b border-black/[0.07] bg-white px-4 py-3">
@@ -1210,7 +1210,7 @@ export function AssistantWidget({
             <AssistantAvatar size={38} accent={accent} online />
             <div className="min-w-0 flex-1">
               <h2 className="m-0 truncate text-[13.5px] font-semibold leading-tight">{title}</h2>
-              <p className="m-0 mt-0.5 truncate text-[11.5px] leading-tight text-sa-primary/55">{copy("assistant.status")}</p>
+              <p className="m-0 mt-0.5 truncate text-[11.5px] leading-tight text-brand-ink/55">{copy("assistant.status")}</p>
             </div>
             <div className="flex shrink-0 items-center gap-1">
               {/* The bag, one tap away inside the chat (Kayali-style), with how many items are in it. */}
@@ -1220,7 +1220,7 @@ export function AssistantWidget({
                 aria-label={copy("assistant.bag.open", { count: String(bagCount) })}
                 title={copy("assistant.bag.open", { count: String(bagCount) })}
                 data-assistant-bag-button
-                className="relative flex size-8 cursor-pointer items-center justify-center rounded-full text-sa-primary/70 transition hover:bg-black/[0.05] hover:text-sa-primary"
+                className="relative flex size-8 cursor-pointer items-center justify-center rounded-full text-brand-ink/70 transition hover:bg-black/[0.05] hover:text-brand-ink"
               >
                 <svg width="17" height="17" viewBox="0 0 24 24" fill="none" aria-hidden="true">
                   <path d="M5.5 8.5h13l-.9 10.2a1.5 1.5 0 0 1-1.5 1.3H7.9a1.5 1.5 0 0 1-1.5-1.3L5.5 8.5Z M9 10.5V7.5a3 3 0 0 1 6 0v3" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
@@ -1237,7 +1237,7 @@ export function AssistantWidget({
                   onClick={() => setConfirmingClear(true)}
                   aria-label={copy("assistant.clear")}
                   title={copy("assistant.clear")}
-                  className="flex size-8 cursor-pointer items-center justify-center rounded-full text-sa-primary/60 transition hover:bg-black/[0.05] hover:text-sa-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-black/40"
+                  className="flex size-8 cursor-pointer items-center justify-center rounded-full text-brand-ink/60 transition hover:bg-black/[0.05] hover:text-brand-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-black/40"
                 >
                   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
                     <path
@@ -1254,7 +1254,7 @@ export function AssistantWidget({
                 type="button"
                 onClick={() => setOpen(false)}
                 aria-label={copy("assistant.close")}
-                className="flex size-8 cursor-pointer items-center justify-center rounded-full text-sa-primary/60 transition hover:bg-black/[0.05] hover:text-sa-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-black/40"
+                className="flex size-8 cursor-pointer items-center justify-center rounded-full text-brand-ink/60 transition hover:bg-black/[0.05] hover:text-brand-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-black/40"
               >
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
                   <path d="M6 6l12 12M18 6 6 18" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
@@ -1284,7 +1284,7 @@ export function AssistantWidget({
           <div ref={listRef} onScroll={onListScroll} className="sa-assistant-scroll flex-1 space-y-5 overflow-y-auto px-4 pb-5 pt-4 text-[13.5px] leading-[1.6]" aria-live="polite">
             {/* The guest note scrolls with the chat (it used to sit on top as a banner). */}
             {historyLoaded && !signedIn ? (
-              <p className="m-0 text-center text-[11px] leading-snug text-sa-primary/50" data-assistant-guest-note>
+              <p className="m-0 text-center text-[11px] leading-snug text-brand-ink/50" data-assistant-guest-note>
                 {retentionDays ? copy("assistant.guestNoteSaved", { days: retentionDays }) : copy("assistant.guestNote")}
               </p>
             ) : null}
@@ -1318,7 +1318,7 @@ export function AssistantWidget({
                     dir="auto"
                     className={
                       bubble.role === "user"
-                        ? "sa-assistant-text rounded-[1.15rem] rounded-ee-md bg-sa-primary px-4 py-2.5 text-white"
+                        ? "sa-assistant-text rounded-[1.15rem] rounded-ee-md bg-brand-ink px-4 py-2.5 text-white"
                         : bubble.isError
                           ? "sa-assistant-text rounded-xl border-s-2 border-red-700 bg-red-50 px-3 py-2 text-red-900"
                           : // Replies read as open text, like a note from the advisor, not as a boxed form.
@@ -1357,14 +1357,14 @@ export function AssistantWidget({
                         <button
                           type="button"
                           onClick={() => void answerMemory(bubble.id, true)}
-                          className="cursor-pointer rounded-full bg-sa-primary px-4 py-2 text-[12px] font-semibold text-white transition hover:opacity-90"
+                          className="cursor-pointer rounded-full bg-brand-ink px-4 py-2 text-[12px] font-semibold text-white transition hover:opacity-90"
                         >
                           {copy("assistant.memory.yes")}
                         </button>
                         <button
                           type="button"
                           onClick={() => void answerMemory(bubble.id, false)}
-                          className="cursor-pointer rounded-full border border-black/15 bg-white px-4 py-2 text-[12px] font-semibold text-sa-primary transition hover:border-black/35"
+                          className="cursor-pointer rounded-full border border-black/15 bg-white px-4 py-2 text-[12px] font-semibold text-brand-ink transition hover:border-black/35"
                         >
                           {copy("assistant.memory.no")}
                         </button>
@@ -1385,7 +1385,7 @@ export function AssistantWidget({
                       <LocaleLink
                         href={bubble.seeAllHref}
                         data-assistant-see-all
-                        className="flex items-center justify-center rounded-full border border-black/15 bg-white py-2 text-center text-[12px] font-semibold text-sa-primary no-underline transition hover:border-black/35"
+                        className="flex items-center justify-center rounded-full border border-black/15 bg-white py-2 text-center text-[12px] font-semibold text-brand-ink no-underline transition hover:border-black/35"
                       >
                         {copy("assistant.seeAll")}
                       </LocaleLink>
@@ -1399,7 +1399,7 @@ export function AssistantWidget({
                           <LocaleLink
                             href={bubble.seeAllHref}
                             data-assistant-see-all
-                            className="col-span-2 flex items-center justify-center rounded-full border border-black/15 bg-white py-2 text-center text-[12px] font-semibold text-sa-primary no-underline transition hover:border-black/35"
+                            className="col-span-2 flex items-center justify-center rounded-full border border-black/15 bg-white py-2 text-center text-[12px] font-semibold text-brand-ink no-underline transition hover:border-black/35"
                           >
                             {copy("assistant.seeAll")}
                           </LocaleLink>
@@ -1414,7 +1414,7 @@ export function AssistantWidget({
                               <button
                                 type="button"
                                 onClick={() => void confirmAdd(bubble, action)}
-                                className="cursor-pointer rounded-full bg-sa-primary px-4 py-2 text-[12px] font-semibold text-white transition hover:opacity-90"
+                                className="cursor-pointer rounded-full bg-brand-ink px-4 py-2 text-[12px] font-semibold text-white transition hover:opacity-90"
                               >
                                 {action.confirmLabel}
                               </button>
@@ -1440,7 +1440,7 @@ export function AssistantWidget({
                                 type="button"
                                 data-assistant-handoff-button
                                 onClick={() => setHandoffOpenFor(bubble.id)}
-                                className="inline-flex w-fit cursor-pointer items-center gap-2 rounded-full border border-black/15 bg-white px-4 py-2 text-[12px] font-semibold text-sa-primary transition hover:border-black/35"
+                                className="inline-flex w-fit cursor-pointer items-center gap-2 rounded-full border border-black/15 bg-white px-4 py-2 text-[12px] font-semibold text-brand-ink transition hover:border-black/35"
                               >
                                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true">
                                   <path d="M4 5h16v10H9l-4 3v-3H4z" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round" />
@@ -1495,7 +1495,7 @@ export function AssistantWidget({
                               type="button"
                               disabled={busy}
                               onClick={() => void submit(label, true)}
-                              className="group flex w-full cursor-pointer items-center gap-3 border-b border-black/[0.06] px-3.5 py-3 text-start text-[13px] font-medium text-sa-primary transition last:border-b-0 hover:bg-cream focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-black/40 disabled:opacity-50"
+                              className="group flex w-full cursor-pointer items-center gap-3 border-b border-black/[0.06] px-3.5 py-3 text-start text-[13px] font-medium text-brand-ink transition last:border-b-0 hover:bg-cream focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-black/40 disabled:opacity-50"
                             >
                               <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-cream text-brand-accent transition group-hover:bg-white">
                                 <SuggestionIcon index={index} />
@@ -1515,7 +1515,7 @@ export function AssistantWidget({
                               type="button"
                               disabled={busy}
                               onClick={() => void submit(label, true)}
-                              className="max-w-full cursor-pointer truncate rounded-full border border-black/[0.12] bg-white px-2.5 py-1 text-[11px] font-medium text-sa-primary transition hover:border-sa-primary hover:bg-sa-primary hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-black/40 disabled:opacity-50"
+                              className="max-w-full cursor-pointer truncate rounded-full border border-black/[0.12] bg-white px-2.5 py-1 text-[11px] font-medium text-brand-ink transition hover:border-brand-ink hover:bg-brand-ink hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-black/40 disabled:opacity-50"
                             >
                               {label}
                             </button>
@@ -1528,10 +1528,10 @@ export function AssistantWidget({
                   {bubble.bagLinks ? <ChatBagNext accent={accent} /> : null}
                   {bubble.bagLinks ? (
                     <div className="flex flex-wrap gap-2" data-assistant-bag-links>
-                      <LocaleLink href="/cart" className="rounded-full bg-sa-primary px-4 py-2 text-[12px] font-semibold text-white no-underline transition hover:opacity-90">
+                      <LocaleLink href="/cart" className="rounded-full bg-brand-ink px-4 py-2 text-[12px] font-semibold text-white no-underline transition hover:opacity-90">
                         {copy("assistant.viewBag")}
                       </LocaleLink>
-                      <LocaleLink href="/checkout" className="rounded-full border border-black/15 bg-white px-4 py-2 text-[12px] font-semibold text-sa-primary no-underline transition hover:border-black/35">
+                      <LocaleLink href="/checkout" className="rounded-full border border-black/15 bg-white px-4 py-2 text-[12px] font-semibold text-brand-ink no-underline transition hover:border-black/35">
                         {copy("assistant.checkout")}
                       </LocaleLink>
                     </div>
@@ -1579,7 +1579,7 @@ export function AssistantWidget({
                 <div className="inline-flex items-center gap-2.5 rounded-full bg-white py-2 pe-2 ps-3.5 ring-1 ring-black/[0.06]">
                   <span className="sr-only">{copy("assistant.typing")}</span>
                   {busy && !writing ? (
-                    <span className="whitespace-nowrap text-[12px] text-sa-primary/65" aria-hidden="true">
+                    <span className="whitespace-nowrap text-[12px] text-brand-ink/65" aria-hidden="true">
                       {copy("assistant.working")}
                     </span>
                   ) : null}
@@ -1599,7 +1599,7 @@ export function AssistantWidget({
                       type="button"
                       onClick={stopAnswer}
                       data-assistant-stop
-                      className="cursor-pointer rounded-full border border-black/15 px-2.5 py-0.5 text-[11px] font-semibold text-sa-primary/80 transition hover:border-black/35 hover:text-sa-primary"
+                      className="cursor-pointer rounded-full border border-black/15 px-2.5 py-0.5 text-[11px] font-semibold text-brand-ink/80 transition hover:border-black/35 hover:text-brand-ink"
                     >
                       {copy("assistant.stop")}
                     </button>
@@ -1616,7 +1616,7 @@ export function AssistantWidget({
                 type="button"
                 onClick={jumpToEnd}
                 data-assistant-jump
-                className={`absolute inset-x-0 bottom-3 z-10 mx-auto flex w-fit cursor-pointer items-center gap-1.5 rounded-full px-3.5 py-1.5 text-[11.5px] font-semibold shadow-[0_6px_18px_-6px_rgba(0,0,0,0.35)] ${unseenReply ? "bg-sa-primary text-white" : "bg-white text-sa-primary ring-1 ring-black/10"}`}
+                className={`absolute inset-x-0 bottom-3 z-10 mx-auto flex w-fit cursor-pointer items-center gap-1.5 rounded-full px-3.5 py-1.5 text-[11.5px] font-semibold shadow-[0_6px_18px_-6px_rgba(0,0,0,0.35)] ${unseenReply ? "bg-brand-ink text-white" : "bg-white text-brand-ink ring-1 ring-black/10"}`}
               >
                 {copy(unseenReply ? "assistant.newReply" : "assistant.moreBelow")}
                 <svg width="12" height="12" viewBox="0 0 24 24" fill="none" aria-hidden="true">
@@ -1651,14 +1651,14 @@ export function AssistantWidget({
                 maxLength={1000}
                 aria-label={copy("assistant.inputLabel")}
                 placeholder={copy("assistant.placeholder")}
-                className="sa-assistant-text sa-assistant-scroll block max-h-[120px] min-h-12 w-full overflow-y-hidden min-w-0 resize-none rounded-3xl border border-black/[0.1] bg-white py-3 ps-4 pe-14 text-[14px] leading-6 shadow-[0_2px_10px_-6px_rgba(0,0,0,0.25)] outline-none transition placeholder:text-sa-primary/40 focus:border-black/30 focus:shadow-[0_4px_16px_-8px_rgba(0,0,0,0.3)]"
+                className="sa-assistant-text sa-assistant-scroll block max-h-[120px] min-h-12 w-full overflow-y-hidden min-w-0 resize-none rounded-3xl border border-black/[0.1] bg-white py-3 ps-4 pe-14 text-[14px] leading-6 shadow-[0_2px_10px_-6px_rgba(0,0,0,0.25)] outline-none transition placeholder:text-brand-ink/40 focus:border-black/30 focus:shadow-[0_4px_16px_-8px_rgba(0,0,0,0.3)]"
               />
               <button
                 type="submit"
                 disabled={busy || draft.trim().length === 0}
                 aria-label={copy("assistant.send")}
                 title={copy("assistant.send")}
-                className="absolute end-2 bottom-2 flex size-8 cursor-pointer items-center justify-center rounded-full bg-sa-primary text-white transition hover:opacity-90 disabled:cursor-default disabled:bg-black/15"
+                className="absolute end-2 bottom-2 flex size-8 cursor-pointer items-center justify-center rounded-full bg-brand-ink text-white transition hover:opacity-90 disabled:cursor-default disabled:bg-black/15"
               >
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true" className="rtl:-scale-x-100">
                   <path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
@@ -1666,12 +1666,12 @@ export function AssistantWidget({
               </button>
             </div>
             {draft.length > 800 ? (
-              <p className="m-0 mt-1 text-end text-[10.5px] text-sa-primary/60" aria-live="polite" data-assistant-counter>
+              <p className="m-0 mt-1 text-end text-[10.5px] text-brand-ink/60" aria-live="polite" data-assistant-counter>
                 {copy("assistant.charsLeft", { count: String(1000 - draft.length) })}
               </p>
             ) : null}
             {/* One quiet line. No separate customer-care button: the assistant hands over itself when a person is needed. */}
-            <p className="m-0 mt-2 text-center text-[10.5px] leading-snug text-sa-primary/45" data-assistant-disclaimer>
+            <p className="m-0 mt-2 text-center text-[10.5px] leading-snug text-brand-ink/45" data-assistant-disclaimer>
               {copy("assistant.disclaimerShort")}
             </p>
           </form>
@@ -1691,7 +1691,7 @@ export function AssistantWidget({
         // On a phone the open panel fills the screen and has its own close button: the launcher would
         // only cover the panel's footer (the Customer care link), so it is hidden while open.
         // A pill that says what it is, on a phone too.
-        className={`${open ? "max-sm:hidden " : ""}group fixed end-4 z-[205] flex h-14 cursor-pointer items-center rounded-full bg-sa-primary ps-4 pe-5 text-white transition-[box-shadow,transform] duration-300 ease-out shadow-[0_14px_34px_-8px_rgba(0,0,0,0.55),0_0_0_1px_rgba(255,255,255,0.12)] transition hover:-translate-y-0.5 hover:shadow-[0_18px_40px_-8px_rgba(0,0,0,0.5),0_0_0_1px_rgba(0,0,0,0.08)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black/50`}
+        className={`${open ? "max-sm:hidden " : ""}group fixed end-4 z-[205] flex h-14 cursor-pointer items-center rounded-full bg-brand-ink ps-4 pe-5 text-white transition-[box-shadow,transform] duration-300 ease-out shadow-[0_14px_34px_-8px_rgba(0,0,0,0.55),0_0_0_1px_rgba(255,255,255,0.12)] transition hover:-translate-y-0.5 hover:shadow-[0_18px_40px_-8px_rgba(0,0,0,0.5),0_0_0_1px_rgba(0,0,0,0.08)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black/50`}
       >
         {/* The glow: a ring that grows out of the pill's border and fades, every 1.5 seconds. */}
         {open ? null : <span aria-hidden="true" data-launcher-glow className="sa-assistant-glow pointer-events-none absolute inset-0 rounded-full" />}

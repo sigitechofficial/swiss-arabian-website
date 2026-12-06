@@ -31,7 +31,7 @@ export function ComparisonTable({ comparison }: { comparison: AssistantCompariso
       role="table"
       aria-label={copy("assistant.comparisonLabel", { first: a.name, second: b.name })}
       data-assistant-comparison
-      className="sa-assistant-text overflow-hidden rounded-2xl border border-black/[0.07] bg-white text-[12px] text-sa-primary"
+      className="sa-assistant-text overflow-hidden rounded-2xl border border-black/[0.07] bg-white text-[12px] text-brand-ink"
     >
       {shown.map((row, index) => {
         const both = same(row.values[0], row.values[1]);

@@ -28,6 +28,8 @@ export default defineConfig({
       // Tests run against Swiss Arabian's UI unless BRAND_UI_THEME is set (see src/brands/README.md).
       "@brand-ui/client": path.resolve(__dirname, `./src/brands/${process.env.BRAND_UI_THEME || "swiss-arabian"}/brand-ui.client.ts`),
       "@brand-ui": path.resolve(__dirname, `./src/brands/${process.env.BRAND_UI_THEME || "swiss-arabian"}/brand-ui.ts`),
+      // The page's one Tailwind entry (next.config.ts); tests do not process CSS.
+      "@brand-styles": path.resolve(__dirname, `./src/brands/${process.env.BRAND_UI_THEME || "swiss-arabian"}/styles.css`),
       // Provided by the Next compiler; tests read the default locale.
       "next/root-params": path.resolve(__dirname, "./src/test/rootParamsStub.ts"),
       // Fonts are self-hosted by the Next compiler; tests get empty class names (see the stub).

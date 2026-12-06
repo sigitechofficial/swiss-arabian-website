@@ -5,7 +5,7 @@ import { sapilFontFamilies, sapilFontVariables } from "../fonts";
 /**
  * Root of every Sapil page/subtree: sets data-brand="sapil" (which scopes every token in
  * theme.css) and the next/font variables. Sapil components render correctly only inside it.
- * The route that renders it must also import "@/brands/sapil/theme.css".
+ * Its styles come with the Sapil build's one stylesheet (@brand-styles, UAE-G478).
  */
 export function SapilRoot({
   as: Tag = "div",

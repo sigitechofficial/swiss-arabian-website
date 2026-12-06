@@ -1,4 +1,3 @@
-import "@/brands/sapil/theme.css";
 import { SapilRoot } from "../../ui/SapilRoot";
 import { SapilServerCopy } from "../shell/SapilStorefrontShell";
 import { SapilShopUnavailableContent } from "./SapilErrorViews";

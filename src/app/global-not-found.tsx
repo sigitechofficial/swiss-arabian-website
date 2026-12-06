@@ -12,7 +12,7 @@ import { AppProviders } from "./providers";
 import { resolveStorefrontHost } from "@/lib/api/storefrontHost";
 import { loadSiteIntegrations } from "@/lib/site/siteIntegrations";
 import { NO_MARKET_TIME_ZONE } from "@/lib/storefront/marketTimeZone";
-import "./globals.css";
+import "@brand-styles";
 
 /**
  * Server-rendered 404 for addresses no route matches (`experimental.globalNotFound`).

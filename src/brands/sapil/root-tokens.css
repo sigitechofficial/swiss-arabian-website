@@ -5,7 +5,9 @@
  * header and buttons were white on white). Imported by Sapil's BrandHead, so only a Sapil build
  * carries it; Sapil's scoped tokens in theme.css are unchanged.
  * --brand-accent is Sapil navy (theme.css --sapil-accent; a test keeps them equal).
+ * --brand-ink is Sapil ink (theme.css --sapil-ink; a test keeps them equal; UAE-G478).
  */
 :root {
   --brand-accent: #16305c;
+  --brand-ink: #1e1b18;
 }

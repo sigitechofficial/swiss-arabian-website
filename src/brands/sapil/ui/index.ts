@@ -1,6 +1,6 @@
 /**
  * Sapil UI kit (v9 design). Presentational only: no data fetching, no cart logic.
- * Render inside <SapilRoot> (from "./SapilRoot") on a route that imports "@/brands/sapil/theme.css".
+ * Render inside <SapilRoot> (from "./SapilRoot"); the styles come with the Sapil build's stylesheet (@brand-styles).
  */
 export { Button, buttonClass, type ButtonProps, type ButtonVariant } from "./Button";
 export { IconButton, type IconButtonProps } from "./IconButton";
