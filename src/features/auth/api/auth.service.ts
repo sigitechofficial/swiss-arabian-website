@@ -6,7 +6,6 @@ import type {
   CustomerSessionView,
   EmailLoginCodeConfirmPayload,
   EmailVerificationConfirmResult,
-  IssuedCustomerToken,
   LoginPayload,
   OtpPurpose,
   PasswordLoginResult,
@@ -133,24 +132,15 @@ export async function confirmEmailLoginCode(
   );
 }
 
-export async function refreshCustomerSession(
-  refreshToken: string,
-): Promise<{ token: IssuedCustomerToken }> {
-  return apiPost<{ token: IssuedCustomerToken }>(
-    "/storefront/auth/refresh",
-    { refreshToken },
-    { skipAuth: true },
-  );
-}
-
+/** The website's server revokes the session and clears its cookie (a JSON body: see storefrontAuthForward). */
 export async function logoutCustomer(): Promise<{ success: boolean }> {
-  return apiPost<{ success: boolean }>("/storefront/auth/logout");
+  return apiPost<{ success: boolean }>("/storefront/auth/logout", {});
 }
 
 export async function logoutAllCustomerSessions(): Promise<{
   revokedCount: number;
 }> {
-  return apiPost<{ revokedCount: number }>("/storefront/auth/logout-all");
+  return apiPost<{ revokedCount: number }>("/storefront/auth/logout-all", {});
 }
 
 export async function fetchCustomerMe(): Promise<CustomerProfileView> {

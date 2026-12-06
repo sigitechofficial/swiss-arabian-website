@@ -2,13 +2,17 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("./storefrontHost", () => ({ resolveStorefrontHost: async () => "shop.test" }));
 vi.mock("@/lib/analytics/tracker", () => ({ behaviorIdentityHeaders: () => ({}) }));
-const tokens = vi.hoisted(() => ({ access: null as string | null, refresh: null as string | null }));
+const tokens = vi.hoisted(() => ({ access: null as string | null, refresh: null as string | null, generation: 0 }));
+// The refresh token is the website's httpOnly cookie (UAE-G369): `refresh` stands for that cookie.
 vi.mock("@/lib/auth/token", () => ({
   getAccessToken: () => tokens.access,
-  getRefreshToken: () => tokens.refresh,
-  setTokens: (access: string, refresh?: string) => {
+  hasStoredSession: () => Boolean(tokens.access || tokens.refresh),
+  accessTokenGeneration: () => tokens.generation,
+  legacyRefreshToken: () => null,
+  removeLegacyTokens: () => undefined,
+  setAccessToken: (access: string) => {
     tokens.access = access;
-    if (refresh) tokens.refresh = refresh;
+    tokens.generation += 1;
   },
 }));
 vi.mock("@/lib/auth/endSession", () => ({ endSession: vi.fn() }));

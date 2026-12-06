@@ -56,6 +56,14 @@ const PASS_THROUGH = /^\/(?:_next|api)(?:\/|$)/;
 const BACKEND_PATHS = /^\/(?:storefront|catalog)(?:\/|$)/;
 
 /**
+ * The backend's sign-in routes are answered by the website's own handler, which
+ * keeps the shopper's refresh token in a first-party httpOnly cookie and passes
+ * the rest on (src/lib/auth/server/storefrontAuthForward.ts, UAE-G369).
+ */
+const SIGN_IN_PATHS = /^\/storefront\/auth(?=\/|$)/;
+const SIGN_IN_HANDLER = "/api/storefront-auth";
+
+/**
  * `/<host.name>[__port]/<more>`: the shape of an address's internal tree.
  * (`/.well-known/…` does not match: a host never starts with a dot.)
  */
@@ -129,6 +137,11 @@ export async function proxy(request: NextRequest) {
     : segmentPage && BACKEND_PATHS.test(segmentPage)
       ? segmentPage
       : null;
+  if (backendPath && SIGN_IN_PATHS.test(backendPath)) {
+    const url = request.nextUrl.clone();
+    url.pathname = backendPath.replace(SIGN_IN_PATHS, SIGN_IN_HANDLER);
+    return NextResponse.rewrite(url);
+  }
   if (backendPath) {
     const backend = apiBaseUrl();
     if (!backend) {

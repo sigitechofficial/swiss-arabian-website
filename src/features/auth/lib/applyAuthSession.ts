@@ -1,5 +1,5 @@
 import { refreshCustomerScopedCaches } from "@/lib/auth/sessionCache";
-import { setTokens } from "@/lib/auth/token";
+import { setSignedIn } from "@/lib/auth/token";
 import { insiderIdentify } from "@/lib/insider";
 import { useAuthStore, type StoreUser } from "@/stores/useAuthStore";
 import { useUiStore } from "@/stores/useUiStore";
@@ -33,7 +33,8 @@ export function mapCustomerToStoreUser(
 }
 
 export function applyAuthResult(result: AuthResult): StoreUser {
-  setTokens(result.token.accessToken, result.token.refreshToken);
+  // The refresh token never reaches the page: the website keeps it in an httpOnly cookie.
+  setSignedIn(result.token.accessToken);
   const user = mapCustomerToStoreUser(result.customer);
   useAuthStore.getState().setUser(user);
   useAuthStore.getState().setBootstrapped(true);

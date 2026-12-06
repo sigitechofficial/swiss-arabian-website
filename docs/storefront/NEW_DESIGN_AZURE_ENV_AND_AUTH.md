@@ -41,16 +41,19 @@ Auth register zone is **lowercase**: `uae` + `salesChannelCode` `platform_uae`.
 
 ## 3. Tokens
 
-`localStorage`:
+No token is kept where a page script can read it (UAE-G369, DECISIONS #11):
 
-| Key | Value |
+| What | Where |
 |------|--------|
-| `sa_store_access_token` | Bearer access |
-| `sa_store_refresh_token` | Refresh |
+| Access token | Memory only (`src/lib/auth/token.ts`); shared between tabs over a BroadcastChannel |
+| Refresh token | First-party httpOnly, Secure, SameSite=Lax cookie `sa_session_<brand>`, path `/storefront/auth`, set and read only by the website's server |
+| "Signed in" marker | Readable cookie `sa_signed_in_<brand>` = `1`, same lifetime, no secret: tells the page a session can be restored |
+
+The browser calls `/storefront/auth/*` on the website's own address; `src/proxy.ts` sends those to the website's handler (`src/app/api/storefront-auth`, `src/lib/auth/server/storefrontAuthForward.ts`), which passes them on to the backend, moves `data.token.refreshToken` from each answer into the cookie, sends the cookie's token on `refresh`, and clears the cookie on `logout` / `logout-all` and on a refused refresh. Calls that use the cookie must be same-origin JSON calls.
 
 Protected calls: `Authorization: Bearer <access>`.
 
-**Refresh (single-flight):** `POST /storefront/auth/refresh` `{ "refreshToken": "..." }` — skipAuth. On 401 of a protected call: refresh once, retry; if refresh fails → `endSession()` (clear tokens + auth state).
+**Refresh (single-flight, one tab at a time via Web Locks):** `POST /storefront/auth/refresh` with body `{}` (the cookie is the token). On 401 of a protected call: refresh once, retry; if refresh fails → `endSession()` (clear the memory token, the marker, auth state). A session an older website version kept in `localStorage` (`sa_store_refresh_token`) is sent once in the body, moved into the cookie, and the old keys are deleted.
 
 Do **not** send empty `email` / `phone` keys.
 
@@ -58,8 +61,8 @@ Do **not** send empty `email` / `phone` keys.
 
 ## 4. Session bootstrap (app mount)
 
-1. No access and no refresh → guest, `bootstrapped = true`.
-2. Refresh only → `POST /storefront/auth/refresh`, then `GET /storefront/customer/me`.
+1. No access token and no "signed in" marker (nor an old `localStorage` session) → guest, `bootstrapped = true`.
+2. Marker only (every new page) → `POST /storefront/auth/refresh`, then `GET /storefront/customer/me`.
 3. Access present → `GET /storefront/customer/me`.
 4. Fail → `endSession()`, still `bootstrapped = true` (UI must not hang).
 
@@ -178,7 +181,7 @@ Keep existing design screens; replace mock submit with these APIs. No fake succe
 
 1. Add `.env.local` from `new-design.env.example` (`USE_LOCAL_API=false`).
 2. `apiClient`: envelope unwrap + Bearer + single-flight refresh.
-3. Token helpers (`sa_store_*`).
+3. Token helpers (`src/lib/auth/token.ts`: memory access token; refresh token in the website's httpOnly cookie).
 4. Register / login / logout / `me` + bootstrap provider.
 5. Smoke: register or login against Azure Dev → `me` returns customer; refresh after access drop.
 

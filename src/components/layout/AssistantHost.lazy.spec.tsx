@@ -12,7 +12,7 @@ vi.mock("@/stores/useUiStore", () => ({
 }));
 vi.mock("@/features/assistant/api/assistant.service", () => ({ fetchAssistantEnabled: async () => loaded.enabled }));
 vi.mock("@/features/navigation", () => ({ useNavigation: () => ({ chromeItems: [] }), chromeNavLinks: () => [] }));
-vi.mock("@/lib/auth/token", () => ({ getAccessToken: () => null }));
+vi.mock("@/lib/auth/token", () => ({ getAccessToken: () => null, subscribeSession: () => () => undefined }));
 vi.mock("@/features/assistant/components/AssistantWidget", () => {
   loaded.widget += 1;
   return { AssistantWidget: () => <p>chat window</p> };

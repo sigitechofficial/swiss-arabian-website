@@ -1,7 +1,14 @@
 import { env } from "@/lib/config/env";
 import { endSession } from "@/lib/auth/endSession";
 import { promotionPreviewHeaders } from "@/features/promotions/utils/promotionPreview";
-import { getAccessToken, getRefreshToken, setTokens } from "@/lib/auth/token";
+import {
+  accessTokenGeneration,
+  getAccessToken,
+  hasStoredSession,
+  legacyRefreshToken,
+  removeLegacyTokens,
+  setAccessToken,
+} from "@/lib/auth/token";
 import {
   isShopUnavailablePath,
   SHOP_UNAVAILABLE_CODES,
@@ -48,12 +55,31 @@ export function pageLanguage(): string | null {
 const PUBLIC_AUTH_PATH =
   /^\/storefront\/auth\/(login|register|refresh|verify-|forgot-password|reset-password|otp\/|oauth\/(google|apple|code))/;
 
+/**
+ * One refresh at a time across all tabs of this address (Web Locks, where the
+ * browser has them): the refresh token rotates, so two tabs refreshing with the same
+ * cookie at once could leave the browser holding the replaced one.
+ */
+async function withRefreshLock<T>(work: () => Promise<T>): Promise<T> {
+  const locks = typeof navigator !== "undefined" ? navigator.locks : undefined;
+  if (!locks?.request) return work();
+  return locks.request("sa-storefront-refresh", work) as Promise<T>;
+}
+
+/**
+ * A new access token from the website's refresh route. The refresh token is the
+ * httpOnly cookie the website's server reads (UAE-G369): the page sends none, except
+ * once to move a session an older version of the website kept in localStorage.
+ */
 async function tryRefresh(): Promise<RefreshOutcome> {
   if (refreshInFlight) return refreshInFlight;
 
-  refreshInFlight = (async (): Promise<RefreshOutcome> => {
-    const refreshToken = getRefreshToken();
-    if (!refreshToken) return "rejected";
+  const seen = accessTokenGeneration();
+  refreshInFlight = withRefreshLock(async (): Promise<RefreshOutcome> => {
+    // Another tab refreshed, signed in or signed out while this one waited: use that.
+    if (accessTokenGeneration() !== seen) return getAccessToken() ? "refreshed" : "rejected";
+    const legacy = legacyRefreshToken();
+    if (!legacy && !hasStoredSession()) return "rejected";
 
     try {
       const headers: Record<string, string> = { "Content-Type": "application/json" };
@@ -62,32 +88,29 @@ async function tryRefresh(): Promise<RefreshOutcome> {
       const res = await fetch(`${env.apiBaseUrl}/storefront/auth/refresh`, {
         method: "POST",
         headers,
-        body: JSON.stringify({ refreshToken }),
+        credentials: "same-origin",
+        body: JSON.stringify(legacy ? { refreshToken: legacy } : {}),
       });
       // 5xx and rate limits say nothing about the session.
       if (res.status >= 500 || res.status === 429) return "unreachable";
+      // Exchanged or refused: either way the old localStorage copy is done with.
+      removeLegacyTokens();
       if (!res.ok) return "rejected";
       const json = (await res.json()) as ApiEnvelope<{
-        token?: {
-          accessToken: string;
-          refreshToken?: string;
-        };
+        token?: { accessToken: string };
         accessToken?: string;
-        refreshToken?: string;
       }>;
       const access = json.data?.token?.accessToken ?? json.data?.accessToken;
-      const nextRefresh =
-        json.data?.token?.refreshToken ?? json.data?.refreshToken;
       if (!json.success || !access) return "rejected";
-      setTokens(access, nextRefresh);
+      setAccessToken(access);
       return "refreshed";
     } catch {
       // Offline, connection reset, unreadable reply.
       return "unreachable";
-    } finally {
-      refreshInFlight = null;
     }
-  })();
+  }).finally(() => {
+    refreshInFlight = null;
+  });
 
   return refreshInFlight;
 }

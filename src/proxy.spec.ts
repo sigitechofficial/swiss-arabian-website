@@ -208,6 +208,19 @@ describe("proxy: the browser's API calls go to this environment's backend (W4)",
     expect(media.headers.get("x-middleware-rewrite")).toBe("http://api.test/catalog/media/abc.jpg");
   });
 
+  it("sends the sign-in routes to the website's own handler, never straight to the backend (UAE-G369)", async () => {
+    for (const path of ["/storefront/auth/login", "/storefront/auth/refresh", "/storefront/auth/oauth/google"]) {
+      const response = await proxy(request(`${path}?a=1`));
+      const target = new URL(response.headers.get("x-middleware-rewrite") ?? "");
+      expect(target.origin).toBe("http://localhost:3041");
+      expect(target.pathname).toBe(path.replace("/storefront/auth", "/api/storefront-auth"));
+      expect(target.search).toBe("?a=1");
+    }
+    // Only that route: a look-alike still goes to the backend.
+    const other = await proxy(request("/storefront/authors"));
+    expect(other.headers.get("x-middleware-rewrite")).toBe("http://api.test/storefront/authors");
+  });
+
   it("does not forward anything else (the backend's webhooks are not on the website)", async () => {
     const response = await proxy(request("/webhooks/stripe"));
     expect(response.headers.get("x-middleware-rewrite") ?? "").not.toContain("api.test");

@@ -7,7 +7,7 @@ import { fetchAssistantEnabled } from "@/features/assistant/api/assistant.servic
 import dynamic from "next/dynamic";
 import type { AssistantBrowseTile } from "@/features/assistant/components/AssistantWidget";
 import { chromeNavLinks, useNavigation } from "@/features/navigation";
-import { getAccessToken } from "@/lib/auth/token";
+import { getAccessToken, subscribeSession } from "@/lib/auth/token";
 import { localeFromPathname } from "@/lib/i18n/localePath";
 import { useAuthStore } from "@/stores/useAuthStore";
 import { useUiStore } from "@/stores/useUiStore";
@@ -56,15 +56,14 @@ export function AssistantHost() {
   const hadToken = useRef<boolean | null>(null);
   useEffect(() => {
     hadToken.current = Boolean(getAccessToken());
-    const onStorage = () => {
+    // The session is in memory (UAE-G369): the other tabs announce sign-in and sign-out.
+    return subscribeSession(() => {
       const has = Boolean(getAccessToken());
       if (hadToken.current !== has) {
         hadToken.current = has;
         setOtherTab((n) => n + 1);
       }
-    };
-    window.addEventListener("storage", onStorage);
-    return () => window.removeEventListener("storage", onStorage);
+    });
   }, []);
 
   useEffect(() => {
