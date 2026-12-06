@@ -40,9 +40,17 @@ describe("readMarketDelivery", () => {
 
 describe("readMarketMerchSettings", () => {
   it("reads a market row", () => {
-    expect(readMarketMerchSettings({ priceEditTiers: [30, 60] })).toEqual({
+    expect(readMarketMerchSettings({ priceEditTiers: [30, 60], maxQuantityPerLine: 9 })).toEqual({
       priceEditTiers: [30, 60],
+      maxQuantityPerLine: 9,
       delivery: null,
     });
+  });
+
+  it("reads the market's per-line limit: a whole number of at least 1, else none (UAE-G461)", () => {
+    expect(readMarketMerchSettings({ maxQuantityPerLine: 3 }).maxQuantityPerLine).toBe(3);
+    expect(readMarketMerchSettings({ maxQuantityPerLine: null }).maxQuantityPerLine).toBeNull();
+    expect(readMarketMerchSettings({ maxQuantityPerLine: 0 }).maxQuantityPerLine).toBeNull();
+    expect(readMarketMerchSettings({ maxQuantityPerLine: 2.5 }).maxQuantityPerLine).toBeNull();
   });
 });

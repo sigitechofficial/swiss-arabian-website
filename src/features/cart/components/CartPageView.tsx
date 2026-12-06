@@ -61,7 +61,7 @@ import {
   drawerLineTagStrong,
 } from "@/styles/cartChrome";
 import { showsDistinctSize } from "../utils/showsDistinctSize";
-import { atStockLimit, stockLimitNote } from "../utils/stockLimit";
+import { atLineLimit, lineLimitNote } from "../utils/lineLimit";
 import type { Translator } from "@/lib/i18n/messages";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import { addItemOptimistic } from "../api/optimisticCart";
@@ -295,7 +295,7 @@ export function CartPageView() {
                                 aria-label={copy("cart.line.increase")}
                                 disabled={
                                   line.isSellable === false ||
-                                  atStockLimit(line)
+                                  atLineLimit(line)
                                 }
                                 onClick={() =>
                                   setLineQuantity(line, line.quantity + 1)
@@ -312,9 +312,9 @@ export function CartPageView() {
                               {copy("account.remove")}
                             </button>
                           </div>
-                          {atStockLimit(line) && line.maxQuantity != null ? (
+                          {lineLimitNote(line, copy) ? (
                             <p className={cartQtyLimit} role="status">
-                              {stockLimitNote(line.maxQuantity, copy)}
+                              {lineLimitNote(line, copy)}
                             </p>
                           ) : null}
                         </div>
@@ -360,7 +360,7 @@ export function CartPageView() {
                 <CouponForm />
                 {quotePending ? null : <LoyaltyRedemptionEditor />}
                 <GiftCardForm />
-                {quotePending ? null : (
+                {subtotal == null || total == null ? null : (
                   <MoneySummary
                     className={cartTotals}
                     currency={currency}
@@ -380,10 +380,10 @@ export function CartPageView() {
                   />
                 )}
                 {/* Instalment quotes need the amount's currency: hidden until it is known. */}
-                {quotePending || !currency ? null : (
+                {total == null || !currency ? null : (
                   <CartTabbyPromo amount={amountPayable ?? total} currency={currency} />
                 )}
-                {quotePending || !currency ? null : (
+                {total == null || !currency ? null : (
                   <CartTamaraPromo amount={amountPayable ?? total} currency={currency} />
                 )}
                 {quotePending ? null : (

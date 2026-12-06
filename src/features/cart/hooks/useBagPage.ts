@@ -51,7 +51,8 @@ export function useBagPage() {
   }, [mounted, cartId, validate]);
 
   const lines = mounted ? persistedLines : [];
-  const subtotal = mounted ? persistedSubtotal : 0;
+  /** The server quote's subtotal; null until a server cart priced these lines (UAE-G461). */
+  const subtotal = mounted ? persistedSubtotal : null;
   const itemCount = mounted ? persistedItemCount : 0;
 
   const blockingErrors = validation?.isValid === false ? validation.errors : [];
@@ -66,7 +67,8 @@ export function useBagPage() {
   });
 
   const applicable = useApplicablePromotions();
-  const quotePending = syncing && totals == null;
+  // No server quote for these lines (sync in flight, reload, failed sync): "updating", no amounts.
+  const quotePending = lines.length > 0 && totals == null;
   const quotedShip = Number(totals?.shipping ?? 0);
   const discount = totals?.discount ?? 0;
   const shipDiscount = shippingDiscountAmount(promotions);
@@ -89,8 +91,8 @@ export function useBagPage() {
     totals?.amountPayable != null ? String(totals.amountPayable) : null,
   ]);
   const total =
-    !mounted || quotePending
-      ? subtotal
+    subtotal == null
+      ? null
       : quotedCartTotal({
           merchandise: subtotal,
           quotedTotal: totals?.total,

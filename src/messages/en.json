@@ -1831,6 +1831,14 @@
     "one": "Only {count} available. You have {inBag} in your bag.",
     "other": "Only {count} available. You have {inBag} in your bag."
   },
+  "error.lineLimit": {
+    "one": "You can have {count} of this item in one order.",
+    "other": "You can have up to {count} of this item in one order."
+  },
+  "cart.lineLimitNote": {
+    "one": "Limit {count} per order",
+    "other": "Limit {count} per order"
+  },
   "cart.stockLimitNote": {
     "one": "Only {count} available",
     "other": "Only {count} available"
@@ -1856,6 +1864,7 @@
   "checkout.issue.MANUAL_REVIEW_REQUIRED": "Your order needs a manual review. Please contact us to complete it.",
   "checkout.issue.CHECKOUT_ANSWER_REQUIRED": "Please answer all required questions.",
   "checkout.issue.CHECKOUT_ANSWER_INVALID": "One of your answers is not valid. Please check it.",
+  "checkout.issue.LINE_QUANTITY_LIMIT": "You have more of one item than an order can hold. Please lower it in your bag.",
   "checkout.err.start": "We couldn’t start checkout. Please try again.",
   "checkout.err.options": "We couldn’t load shipping and payment options. Please refresh.",
   "checkout.err.noShipping": "No shipping options are available for this order right now.",
@@ -2520,6 +2529,7 @@
   "cart.issue.CURRENCY_MISMATCH": "Prices changed — refresh your bag",
   "cart.issue.LEGAL_ENTITY_MISSING": "Temporarily unavailable — please contact support",
   "cart.issue.PRICE_CHANGED": "Price updated",
+  "cart.issue.LINE_QUANTITY_LIMIT": "More than one order can hold: lower the quantity to continue",
   "cart.issue.fallback": "This item can’t be ordered right now",
   "cart.issue.warningFallback": "This item was updated",
   "cart.line.fragrance": "Fragrance",

@@ -36,6 +36,7 @@
   "addToBag": "Add to bag",
   "notifyMe": "Email me when it’s back",
   "fullLine": "Your bag already holds all {count} in stock.",
+  "lineLimit": "Your bag already holds {count}, the most one order can have.",
   "fragranceNotes": "Fragrance notes",
   "top": "Top",
   "heart": "Heart",

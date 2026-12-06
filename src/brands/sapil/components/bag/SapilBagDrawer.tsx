@@ -65,7 +65,8 @@ export function SapilBagDrawer() {
 
   const discount = bag.totals?.discount ?? 0;
   const shipping = bag.totals?.shipping ?? 0;
-  const subtotalNet = Math.max(0, bag.subtotal - discount);
+  // Null while the bag waits for a server quote (UAE-G461): the drawer says "updating" then.
+  const subtotalNet = bag.subtotal == null ? null : Math.max(0, bag.subtotal - discount);
   // Free delivery is the bag quote's own decision (UAE-G449); the market's standard method line
   // only invites an empty bag. Delivery reads "Free" only for a free-delivery offer: a method's
   // own threshold leaves the other methods charging, so the fee is settled at checkout.
@@ -94,8 +95,8 @@ export function SapilBagDrawer() {
         const line = byKey.get(key);
         if (line) bag.removeLine(line);
       }}
-      subtotal={bag.quotePending ? t("bag.updating") : money(subtotalNet, bag.currency)}
-      subtotalWas={!bag.quotePending && discount > 0 ? money(bag.subtotal, bag.currency) : undefined}
+      subtotal={subtotalNet == null ? t("bag.updating") : money(subtotalNet, bag.currency)}
+      subtotalWas={bag.subtotal != null && discount > 0 ? money(bag.subtotal, bag.currency) : undefined}
       delivery={
         deliveryFree
           ? t("bag.deliveryFree")
