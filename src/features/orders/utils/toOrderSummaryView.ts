@@ -3,7 +3,6 @@ import { englishTranslator, type MessageKey, type Translator } from "@/lib/i18n/
 import type { OrderSummaryView } from "../types/order";
 import {
   formatOrderDate,
-  isActiveOrder,
   orderStatusDisplay,
   shipmentStatusLabel,
 } from "./orderStatus";
@@ -51,6 +50,6 @@ export function toOrderSummaryView(
     statusTone: tone,
     // The orders list carries no product imagery; the card shows a placeholder.
     thumbnail: "",
-    isActive: isActiveOrder(order.status),
+    isActive: order.customerState.active,
   };
 }

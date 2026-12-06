@@ -14,6 +14,7 @@ const page = (
   kind,
   handle,
   path: `/${kind === "PAGE" ? "pages" : "policies"}/${handle}`,
+  policyType: null,
   locales: ["en"],
   titles: { en: handle },
   updatedAt: "2026-11-10T00:00:00.000Z",

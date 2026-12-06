@@ -19,6 +19,12 @@ vi.mock("@/lib/site/SiteIntegrationsProvider", () => ({
   }),
 }));
 
+// The market's published policy pages (UAE-G457).
+let privacyPath: string | undefined = "/pages/privacy-policy";
+vi.mock("@/features/site-pages/hooks/usePolicyLinks", () => ({
+  usePolicyLinks: () => (privacyPath ? { PRIVACY: privacyPath } : {}),
+}));
+
 import { ConsentBanner } from "./ConsentBanner";
 import { CookieSettingsLink } from "./CookieSettingsLink";
 import { getTrackingConsent } from "@/lib/analytics/tracker";
@@ -31,8 +37,21 @@ describe("ConsentBanner", () => {
     pathname = "/";
     trackingEnabled = true;
     insiderEnabled = true;
+    privacyPath = "/pages/privacy-policy";
     window.localStorage.clear();
     resetConsentCacheForTests();
+  });
+
+  it("links the market's own privacy policy, and none when the market publishes none (UAE-G457)", () => {
+    privacyPath = "/policies/privacy-policy";
+    const { unmount } = render(<ConsentBanner />);
+    expect(screen.getByRole("link", { name: "Privacy policy" }).getAttribute("href")).toContain(
+      "/policies/privacy-policy",
+    );
+    unmount();
+    privacyPath = undefined;
+    render(<ConsentBanner />);
+    expect(screen.queryByRole("link", { name: "Privacy policy" })).toBeNull();
   });
 
   it("asks when something optional is on and nobody has chosen", () => {

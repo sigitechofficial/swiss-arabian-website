@@ -1,7 +1,7 @@
 import { formatMoney } from "@/lib/format/money";
 import type { Translator } from "@/lib/i18n/messages";
 import { pageTranslator } from "@/lib/i18n/pageTranslator";
-import type { PromotionOffer } from "../types/promotions";
+import { isFreeShippingOffer, type PromotionOffer } from "../types/promotions";
 import { structuredSpendAmount, unlockThresholdAmount } from "./freeShippingThreshold";
 
 
@@ -84,10 +84,16 @@ export function offerQualificationMessage(
     const remaining =
       trimmed(offer.qualification?.remainingAmount) ?? trimmed(offer.rejected?.remainingAmount);
     const title = trimmed(offer.title) ?? trimmed(offer.label);
+    const freeShipping = isFreeShippingOffer(offer);
     if (remaining) {
-      // No title: the offer is free shipping, already unlocked when shipping is applied.
-      if (!title && options?.shippingApplied) return null;
-      return spendToUnlock(remaining, currency, title ?? t("promotions.qualify.freeShipping"), t);
+      // A free-delivery offer has nothing left to unlock once delivery is already free.
+      if (freeShipping && options?.shippingApplied) return null;
+      return spendToUnlock(
+        remaining,
+        currency,
+        title ?? t(freeShipping ? "promotions.qualify.freeShipping" : "promotions.qualify.thisOffer"),
+        t,
+      );
     }
     const threshold = unlockThresholdAmount(offer) ?? structuredSpendAmount(offer);
     if (threshold) return spendToUnlock(threshold, currency, title ?? t("promotions.qualify.thisOffer"), t);

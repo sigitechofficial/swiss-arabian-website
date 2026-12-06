@@ -6,7 +6,6 @@ export type {
   ActiveBrand,
   BrandConfig,
   LocalizedText,
-  SocialNetwork,
   ThemeKey,
 } from "./types";
 export { BRANDS, DEFAULT_BRAND_CODE, brandForCode, resolveBrand } from "./registry";

@@ -7,10 +7,14 @@ import { useProductPurchase } from "./useProductPurchase";
 const addToCart = vi.hoisted(() => vi.fn());
 const setQuantityOptimistic = vi.hoisted(() => vi.fn());
 const updateQuantity = vi.hoisted(() => vi.fn());
+const market = vi.hoisted(() => ({ maxQuantityPerLine: 9 as number | null }));
 
 vi.mock("@/features/cart", () => ({
   useAddToCart: () => ({ addToCart }),
   setQuantityOptimistic,
+}));
+vi.mock("@/features/markets/hooks/useMarketMerchSettings", () => ({
+  useMarketMerchSettings: () => ({ maxQuantityPerLine: market.maxQuantityPerLine }),
 }));
 vi.mock("@/stores/useCartStore", () => ({
   useCartStore: (select: (s: { updateQuantity: typeof updateQuantity }) => unknown) =>
@@ -33,10 +37,11 @@ beforeEach(() => {
   addToCart.mockReset();
   setQuantityOptimistic.mockReset();
   updateQuantity.mockReset();
+  market.maxQuantityPerLine = 9;
 });
 
 describe("useProductPurchase", () => {
-  it("picks 1…9 before the product is in the bag and adds that many", () => {
+  it("picks 1 up to the market's per-line limit before the product is in the bag, and adds that many", () => {
     const { result } = renderHook(() => useProductPurchase(product, undefined));
     expect(result.current.displayQty).toBe(1);
     expect(result.current.canDecrease).toBe(false);
@@ -67,8 +72,42 @@ describe("useProductPurchase", () => {
     const line: CartLine = { variantId: "v1", slug: "berry-crush", title: "Berry Crush", unitPrice: 63, currency: "AED", quantity: 2, maxQuantity: 2 };
     const { result } = renderHook(() => useProductPurchase(product, line));
     expect(result.current.canIncrease).toBe(false);
-    expect(result.current.add()).toEqual({ status: "full", maxQuantity: 2 });
+    expect(result.current.add()).toEqual({ status: "full", maxQuantity: 2, limitedBy: undefined });
     expect(addToCart).not.toHaveBeenCalled();
+  });
+
+  it("stops at the market's own limit, not a number of the website's (UAE-G461)", () => {
+    // A launch limit of 3: the picker stops at 3. The old code stopped at a fixed 9.
+    market.maxQuantityPerLine = 3;
+    const { result } = renderHook(() => useProductPurchase(product, undefined));
+    act(() => result.current.setDisplayQuantity(8));
+    expect(result.current.displayQty).toBe(3);
+    expect(result.current.canIncrease).toBe(false);
+    expect(result.current.maxQuantity).toBe(3);
+
+    // A corporate market without a limit: the picker goes past 9.
+    market.maxQuantityPerLine = null;
+    const { result: open } = renderHook(() => useProductPurchase(product, undefined));
+    act(() => open.current.setDisplayQuantity(20));
+    expect(open.current.displayQty).toBe(20);
+    expect(open.current.canIncrease).toBe(true);
+  });
+
+  it("in the bag, follows the line's own limit and says which one is full", () => {
+    const line: CartLine = {
+      variantId: "v1",
+      slug: "berry-crush",
+      title: "Berry Crush",
+      unitPrice: 63,
+      currency: "AED",
+      quantity: 9,
+      maxQuantity: 9,
+      limitedBy: "LINE_LIMIT",
+      remote: true,
+    };
+    const { result } = renderHook(() => useProductPurchase(product, line));
+    expect(result.current.canIncrease).toBe(false);
+    expect(result.current.add()).toEqual({ status: "full", maxQuantity: 9, limitedBy: "LINE_LIMIT" });
   });
 
   it("asks for a stock alert when the product can't be bought", () => {

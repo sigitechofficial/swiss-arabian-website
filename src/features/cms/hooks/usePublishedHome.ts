@@ -4,7 +4,6 @@ import { usePromotionPreview } from "@/features/promotions/utils/usePromotionPre
 import { useQuery } from "@tanstack/react-query";
 import { useSelectedCatalogMarket } from "@/features/markets/hooks/useSelectedCatalogMarket";
 import { useMarket } from "@/providers/MarketProvider";
-import { env } from "@/lib/config/env";
 import { cmsContentKeys, fetchPublishedHome } from "../api/cmsContent.service";
 import type { CmsHomeResult } from "../types/cmsHome.types";
 
@@ -14,11 +13,6 @@ export type CmsHomeInitial = {
   languageCode: string;
   data: CmsHomeResult;
 };
-
-export function cmsHomeEnabled(): boolean {
-  // Default ON — set NEXT_PUBLIC_CMS_HOME_ENABLED=false to force legacy only.
-  return env.cmsHomeEnabled !== false;
-}
 
 export type PublishedHomeState =
   /** Market or homepage still loading. */
@@ -56,7 +50,7 @@ export function usePublishedHome(initial?: CmsHomeInitial | null): PublishedHome
   const known = Boolean(zoneCode && languageCode);
   // Discount preview from the admin: always the backend's answer for this preview, never the page copy.
   const preview = usePromotionPreview();
-  const enabled = cmsHomeEnabled() && known;
+  const enabled = known;
   const initialMatches =
     !preview &&
     initial &&

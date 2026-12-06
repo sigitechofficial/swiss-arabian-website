@@ -23,6 +23,8 @@ const fetchLoyaltyWallet = vi.hoisted(() => vi.fn());
 const fetchLoyaltyTransactions = vi.hoisted(() => vi.fn());
 const fetchLoyaltyTierHistory = vi.hoisted(() => vi.fn());
 
+// The market's policy pages come from the backend (UAE-G457); not what this file checks.
+vi.mock("@/features/site-pages/hooks/usePolicyLinks", () => ({ usePolicyLinks: () => ({}) }));
 vi.mock("next/link", () => ({
   default: ({ children, href }: { children: ReactNode; href: string }) => (
     <a href={href}>{children}</a>

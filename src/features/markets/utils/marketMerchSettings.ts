@@ -4,9 +4,6 @@
  * promises. Read defensively: older APIs send neither field.
  */
 
-/** Default price-edit ceilings when the market has none (backend default too). */
-export const DEFAULT_PRICE_EDIT_TIERS: readonly number[] = [50, 99, 199];
-
 export type MarketDeliveryPromise = {
   methodCode: string;
   methodType: string;
@@ -33,6 +30,11 @@ export type MarketDelivery = {
 
 export type MarketMerchSettings = {
   priceEditTiers: number[];
+  /**
+   * Most units of one item a bag line can hold in this market (admin Market → defaults,
+   * UAE-G461); the cart refuses more. Null: the market has no per-line limit.
+   */
+  maxQuantityPerLine: number | null;
   delivery: MarketDelivery | null;
 };
 
@@ -48,9 +50,12 @@ function int(value: unknown): number | null {
   return typeof n === "number" && Number.isFinite(n) ? Math.trunc(n) : null;
 }
 
-/** Ascending, unique, positive prices; the default list when none are usable. */
+/**
+ * Ascending, unique, positive prices, as the market sends them (the backend applies its own
+ * default, UAE-G462). None sent: no "Under X" pages.
+ */
 export function readPriceEditTiers(raw: unknown): number[] {
-  if (!Array.isArray(raw)) return [...DEFAULT_PRICE_EDIT_TIERS];
+  if (!Array.isArray(raw)) return [];
   const tiers = [
     ...new Set(
       raw
@@ -58,7 +63,12 @@ export function readPriceEditTiers(raw: unknown): number[] {
         .filter((v): v is number => typeof v === "number" && Number.isFinite(v) && v > 0),
     ),
   ].sort((a, b) => a - b);
-  return tiers.length ? tiers : [...DEFAULT_PRICE_EDIT_TIERS];
+  return tiers;
+}
+
+/** The market's per-line limit: a whole number of at least 1, else none. */
+export function readMaxQuantityPerLine(raw: unknown): number | null {
+  return typeof raw === "number" && Number.isInteger(raw) && raw >= 1 ? raw : null;
 }
 
 function readPromise(raw: unknown): MarketDeliveryPromise | null {
@@ -102,6 +112,7 @@ export function readMarketMerchSettings(market: unknown): MarketMerchSettings {
   const row = (market && typeof market === "object" ? market : {}) as Record<string, unknown>;
   return {
     priceEditTiers: readPriceEditTiers(row.priceEditTiers),
+    maxQuantityPerLine: readMaxQuantityPerLine(row.maxQuantityPerLine),
     delivery: readMarketDelivery(row.delivery),
   };
 }

@@ -3,7 +3,7 @@
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
 import { readCurrencyCode } from "@/lib/format/money";
-import type { ApiCart, CartPendingPayment, CartValidation } from "@/features/cart/types/cart";
+import type { ApiCart, CartLineLimit, CartPendingPayment, CartValidation } from "@/features/cart/types/cart";
 import {
   readEmployeeCheckout,
   type EmployeeCheckoutView,
@@ -28,8 +28,13 @@ export type CartLine = {
   unitPrice: number;
   currency: string;
   quantity: number;
-  /** Most this line can hold: what was in stock at its last add or change. Unknown: no limit shown. */
+  /**
+   * Most this line can hold, from the cart answer: the lower of the stock and the market's
+   * per-line limit (UAE-G461). Unknown: no limit shown.
+   */
   maxQuantity?: number;
+  /** Which limit `maxQuantity` is, so the bag words it right. */
+  limitedBy?: CartLineLimit;
   sizeLabel?: string;
   notes?: string[];
   isSellable?: boolean;
@@ -94,7 +99,11 @@ type CartState = {
   setValidation: (v: CartValidation | null) => void;
   setCartFromApi: (cart: ApiCart) => void;
   itemCount: () => number;
-  subtotal: () => number;
+  /**
+   * The server quote's subtotal; null until a server cart has priced the bag (after a local edit,
+   * a reload or a failed sync). Never summed from the lines' stored prices (UAE-G461).
+   */
+  subtotal: () => number | null;
 };
 
 type PersistedCartState = Pick<CartState, "lines">;
@@ -116,9 +125,9 @@ export const useCartStore = create<CartState>()(
 
       setSyncing: (syncing) => set({ syncing }),
 
-      // Local edits clear the server `totals` — they're stale the moment a
-      // line changes, so counts and subtotal fall back to the lines until the
-      // next server cart lands.
+      // Local edits clear the server `totals`: they're stale the moment a
+      // line changes. Counts fall back to the lines; money waits for the next
+      // server cart (the bag says "updating" meanwhile).
       addLine: (line) =>
         set((state) => {
           const existing = state.lines.find(
@@ -202,7 +211,6 @@ export const useCartStore = create<CartState>()(
             const local = vid ? localByVariant.get(vid) : undefined;
             const unitPrice = Number(item.unitPriceEstimate ?? "0");
             const quantity = parseInt(item.quantity, 10) || 1;
-            const available = Number.parseInt(item.availableQuantity ?? "", 10);
             const priced = Number.isFinite(unitPrice) && unitPrice > 0;
 
             return {
@@ -217,7 +225,8 @@ export const useCartStore = create<CartState>()(
               // The line's currency, else the cart's (the API names one for every cart).
               currency: readCurrencyCode(item.currencyCode) ?? cart.currency,
               quantity,
-              maxQuantity: Number.isFinite(available) && available > 0 ? available : undefined,
+              maxQuantity: item.maxQuantity ?? undefined,
+              limitedBy: item.maxQuantityLimitedBy ?? undefined,
               sizeLabel: item.variantName ?? local?.sizeLabel,
               notes: local?.notes,
               isSellable: item.sellabilitySummary?.isSellable !== false && priced,
@@ -290,14 +299,7 @@ export const useCartStore = create<CartState>()(
         return lines.reduce((sum, line) => sum + line.quantity, 0);
       },
 
-      subtotal: () => {
-        const { totals, lines } = get();
-        if (totals) return totals.subtotal;
-        return lines.reduce(
-          (sum, line) => sum + line.unitPrice * line.quantity,
-          0,
-        );
-      },
+      subtotal: () => get().totals?.subtotal ?? null,
     }),
     {
       name: "sa-cart-v2",

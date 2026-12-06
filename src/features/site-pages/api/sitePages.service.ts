@@ -24,6 +24,8 @@ export type SitePageListItem = {
   kind: SitePageKind;
   handle: string;
   path: string;
+  /** Store policy type (Policies in the admin); null for a plain page. */
+  policyType: string | null;
   locales: string[];
   titles: Record<string, string>;
   updatedAt: string;
@@ -106,6 +108,33 @@ export async function fetchSitePagePreview(
       return null;
     throw error;
   }
+}
+
+/** Policy types the website links by name (OTHER is not one page). */
+export const POLICY_TYPES = ["SHIPPING", "REFUND", "EXCHANGE", "PRIVACY", "TERMS", "CONTACT"] as const;
+export type PolicyType = (typeof POLICY_TYPES)[number];
+
+/** The market's published page per policy type: a site path, or missing when it has none. */
+export type MarketPolicies = Partial<Record<PolicyType, string>>;
+
+/** Keeps the known types whose value is a site path; anything else is not a link. */
+export function readMarketPolicies(raw: unknown): MarketPolicies {
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) return {};
+  const out: MarketPolicies = {};
+  for (const type of POLICY_TYPES) {
+    const path = (raw as Record<string, unknown>)[type];
+    if (typeof path === "string" && path.startsWith("/") && !path.startsWith("//")) out[type] = path;
+  }
+  return out;
+}
+
+/** The market's policy pages, one per type (UAE-G457). */
+export async function fetchMarketPolicies(zoneCode: string): Promise<MarketPolicies> {
+  const data = await apiGet<{ policies?: unknown }>(
+    `/storefront/website/pages?zoneCode=${encodeURIComponent(zoneCode)}`,
+    { skipAuth: true },
+  );
+  return readMarketPolicies(data.policies);
 }
 
 /** Pages and policies shown in the market (sitemap). */

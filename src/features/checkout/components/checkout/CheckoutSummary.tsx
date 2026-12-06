@@ -46,7 +46,8 @@ type CheckoutSummaryProps = {
   open: boolean;
   orderableLines: CartLine[];
   leftOutCount: number;
-  subtotal: number;
+  /** Null until the checkout session's quote arrives: the amounts read "Updating…" then. */
+  subtotal: number | null;
   promoSnapshot: PromotionSnapshotV1 | null;
   currency: string | null;
   session: CheckoutSessionResponse | null | undefined;
@@ -55,7 +56,7 @@ type CheckoutSummaryProps = {
   shippingFee: number;
   shipDiscount: number;
   tax: number;
-  total: number;
+  total: number | null;
   amountPayable: number | null;
   /** Server payable rounding (≤ 0), shown before the amount due. */
   payableRounding?: number | null;
@@ -154,7 +155,7 @@ export function CheckoutSummary({
         })}
         <GiftWithPurchase snapshot={promoSnapshot} currency={currency} selectable={false} />
       </div>
-      {subtotal > 0 ? <PromotionProgressRail surface="checkout" /> : null}
+      {subtotal != null && subtotal > 0 ? <PromotionProgressRail surface="checkout" /> : null}
       {leftOutCount > 0 ? (
         <p className={`${checkoutNote} ${checkoutSummaryNote}`}>
           {t("checkout.summary.leftOut", { count: leftOutCount })}
@@ -182,6 +183,11 @@ export function CheckoutSummary({
           {t("checkout.summary.staffBlocked")}
         </p>
       ) : null}
+      {subtotal == null || total == null ? (
+        <p className={`${checkoutNote} ${checkoutSummaryNote}`} role="status">
+          {t("cart.drawer.updating")}
+        </p>
+      ) : (
       <MoneySummary
         className={checkoutTotals}
         surface="checkout"
@@ -200,6 +206,7 @@ export function CheckoutSummary({
         loyalty={loyaltyLineFromQuote(loyaltyQuote)}
         giftCards={giftCards}
       />
+      )}
       {earnPreview ? <EarnPreviewNote preview={earnPreview} variant="block" /> : null}
       {warnings.map((warning) => (
         <p className={`${checkoutNote} ${checkoutSummaryNote}`} key={warning} role="status">

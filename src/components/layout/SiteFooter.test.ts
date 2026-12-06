@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { NavItem } from "@/features/navigation/types/navigation";
-import { footerColumns, socialNetwork } from "./SiteFooter";
+import { footerColumns } from "./SiteFooter";
 
 const link = (id: string, label: string, href: string | null): NavItem => ({
   id,
@@ -38,15 +38,5 @@ describe("site footer", () => {
 
   it("no footer menu means no link columns (nothing made up)", () => {
     expect(footerColumns([])).toEqual([]);
-  });
-
-  it("recognises configured social links; unknown ones are not shown", () => {
-    expect(
-      socialNetwork({ id: "ig", label: "Instagram", href: "https://instagram.com/swissarabian" })?.label,
-    ).toBe("Instagram");
-    expect(socialNetwork({ id: "chat", label: "Chat", href: "https://wa.me/971" })?.label).toBe(
-      "WhatsApp",
-    );
-    expect(socialNetwork({ id: "x", label: "Blog", href: "https://example.com" })).toBeNull();
   });
 });

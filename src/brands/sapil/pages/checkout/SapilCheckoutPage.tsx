@@ -20,7 +20,7 @@ import { useSiteIntegrations } from "@/lib/site/SiteIntegrationsProvider";
 import { appliedCoupon } from "@/features/promotions";
 import { useCouponForm } from "@/features/promotions/hooks/useCouponForm";
 import { useGiftAwards } from "@/features/promotions/hooks/useGiftAwards";
-import { getBrand } from "@/lib/brand";
+import { usePolicyLinks } from "@/features/site-pages/hooks/usePolicyLinks";
 import { GooglePlacesProvider } from "@/lib/google/GooglePlacesProvider";
 import { loyaltyLineFromQuote } from "@/features/loyalty/hooks/useLoyaltyRedemption";
 import { readLoyaltyRedemption } from "@/features/loyalty/types/loyalty";
@@ -142,6 +142,8 @@ export function SapilCheckoutPage() {
   const bag = useBag();
   const coupon = useCouponForm();
   const marketDelivery = useMarketDelivery();
+  // The market's published policies (UAE-G457); one it does not publish is named, not linked.
+  const policies = usePolicyLinks();
   const cartLoyalty = useCartStore((s) => s.loyaltyRedemption);
   const { checkout, session, currency } = f;
   // U115: a failed action is also a toast (the line on the page stays).
@@ -300,7 +302,9 @@ export function SapilCheckoutPage() {
   );
 
   const estimate = session?.totalsEstimate;
-  const rows: SummaryTotalRow[] = [{ key: "sub", label: t("checkout.subtotal"), value: money(f.subtotal, currency) }];
+  // Amounts only from the checkout session's quote; none until it arrives (UAE-G461).
+  const rows: SummaryTotalRow[] =
+    f.subtotal == null ? [] : [{ key: "sub", label: t("checkout.subtotal"), value: money(f.subtotal, currency) }];
   if (f.discount > 0) {
     rows.push({ key: "disc", label: t("checkout.discount"), sub: applied?.code, value: `−${money(f.discount, currency)}`, tone: "save" });
   }
@@ -319,8 +323,8 @@ export function SapilCheckoutPage() {
   const payable = f.amountPayable ?? f.total;
   // The checkout session's own quote wins over the cart's stored one.
   const sessionPointsQuote = readLoyaltyRedemption(f.promoSnapshot, session?.promotionSnapshot, session?.promotions);
-  const showPayable = f.amountPayable != null && f.amountPayable !== f.total;
-  if (showPayable) {
+  const showPayable = f.total != null && f.amountPayable != null && f.amountPayable !== f.total;
+  if (showPayable && f.total != null) {
     rows.push({ key: "total", label: t("checkout.total"), value: money(f.total, currency) });
     for (const card of f.giftCards) {
       const amount = Number(card.amount);
@@ -349,7 +353,8 @@ export function SapilCheckoutPage() {
   if (showPayable && f.payableRounding != null && f.payableRounding < 0) {
     rows.push({ key: "rounding", label: t("checkout.rounding"), value: `−${money(Math.abs(f.payableRounding), currency)}` });
   }
-  const grandParts = moneyParts(payable, currency);
+  const grandParts =
+    payable == null ? { currency: "", amount: t("bag.updating") } : moneyParts(payable, currency);
   const trust = [t("checkout.trustSecure")];
   // The standard method's own line, named (UAE-G449): never the lowest threshold of all methods.
   const freeOver = marketDelivery.standardFreeOver;
@@ -374,7 +379,7 @@ export function SapilCheckoutPage() {
 
   // Only what this market offers (the groups list nothing else).
   const payGroups = payment.groups.filter((group) => group.rows.length > 0);
-  const payableText = money(payable, currency);
+  const payableText = payable == null ? t("bag.updating") : money(payable, currency);
 
   function panelFor(row: PayRow): ReactNode {
     if (row.surface) {
@@ -395,10 +400,10 @@ export function SapilCheckoutPage() {
       );
     }
     // The instalment cards quote the amount in its currency: without a known one they stay hidden.
-    if (row.tabby !== undefined && !row.disabled && currency && payable > 0) {
+    if (row.tabby !== undefined && !row.disabled && currency && payable != null && payable > 0) {
       return <SapilTabbyCard config={row.tabby || null} total={payable} currency={currency} lang={f.payLang} />;
     }
-    if (row.tamara !== undefined && !row.disabled && currency && payable > 0) {
+    if (row.tamara !== undefined && !row.disabled && currency && payable != null && payable > 0) {
       return <SapilTamaraCard publicKey={row.tamara || tamaraSiteKey} total={payable} currency={currency} lang={f.payLang} />;
     }
     return undefined;
@@ -422,7 +427,6 @@ export function SapilCheckoutPage() {
         ? t("checkout.payWithGoogle")
         : t("checkout.payAmount", { amount: payableText });
 
-  const brand = getBrand();
 
   const couponMessage = coupon.fieldError
     ? { tone: "bad" as const, content: coupon.fieldError }
@@ -525,15 +529,19 @@ export function SapilCheckoutPage() {
               </CheckoutCta>
               <p className="text-center text-[13px] text-sapil-muted">
                 {richText(t("checkout.legal"), {
-                  terms: (
-                    <SapilLink href={brand.legal.terms} className="underline">
+                  terms: policies.TERMS ? (
+                    <SapilLink href={policies.TERMS} className="underline">
                       {t("checkout.terms")}
                     </SapilLink>
+                  ) : (
+                    t("checkout.terms")
                   ),
-                  privacy: (
-                    <SapilLink href={brand.legal.privacy} className="underline">
+                  privacy: policies.PRIVACY ? (
+                    <SapilLink href={policies.PRIVACY} className="underline">
                       {t("checkout.privacy")}
                     </SapilLink>
+                  ) : (
+                    t("checkout.privacy")
                   ),
                 })}
               </p>

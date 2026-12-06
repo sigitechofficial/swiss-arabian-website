@@ -54,6 +54,8 @@ function cart(
         productName: "Oud",
         variantName: null,
         quantity: "2",
+        maxQuantity: null,
+        maxQuantityLimitedBy: null,
         unitPriceEstimate: "100.00",
         lineSubtotalEstimate: "200.00",
         currencyCode: "AED",

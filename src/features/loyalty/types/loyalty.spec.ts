@@ -212,6 +212,17 @@ describe("live backend contract", () => {
     expect(rows[0]?.detail).toBeNull();
   });
 
+  it("shows the server's signed points as sent, never re-signing by the activity's name (UAE-G460)", () => {
+    const rows = readLoyaltyTransactions({
+      items: [
+        // A reversed expiry gives points back: the server says +30, the page must not flip it.
+        { id: "e", type: "POINTS_EXPIRED", points: 30, direction: "IN" },
+        { id: "r", type: "POINTS_REDEEMED", points: -120, direction: "OUT" },
+      ],
+    });
+    expect(rows.map((row) => row.points)).toEqual([30, -120]);
+  });
+
   it("shows the order and amount on redeemed points", () => {
     const rows = readLoyaltyTransactions({
       items: [

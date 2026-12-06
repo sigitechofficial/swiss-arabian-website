@@ -2,7 +2,6 @@
 
 import type { OrderSummaryApi } from "@/features/account/api/customerOrders.service";
 import { useCustomerOrders } from "@/features/orders/hooks/useCustomerOrders";
-import { needsPayment } from "@/features/orders/utils/orderStatus";
 import { Button } from "../../ui";
 import { buttonClass } from "../../ui/Button";
 import { cx } from "../../ui/shared";
@@ -39,7 +38,7 @@ function OrderList({ title, orders }: { title: string; orders: OrderSummaryApi[]
                 </span>
                 <span className="text-end font-[600] tabular-nums">
                   {money(Number(order.total), order.currency)}
-                  {needsPayment(order.status, order.paymentStatus) ? (
+                  {order.customerState.payable ? (
                     <SapilLink
                       href={`/checkout/payment/cancel?orderId=${encodeURIComponent(order.orderId)}`}
                       className={cx(buttonClass("link"), "block ms-auto mt-[4px] !text-[13px] w-fit")}

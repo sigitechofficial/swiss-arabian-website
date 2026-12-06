@@ -1,5 +1,6 @@
 /** Checkout + orders API types — mirrors `/storefront/checkout` and `/storefront/orders`. */
 
+import type { CustomerOrderState } from "@/features/orders/utils/orderStatus";
 import type { PromotionSnapshotV1 } from "@/features/promotions/types/promotions";
 import type { OrderLinePromotionSnapshot } from "@/features/orders/utils/historicalLineDiscount";
 import type { StorefrontTaxDisplay } from "@/features/cart/types/cart";
@@ -314,6 +315,8 @@ export interface OrderResponse {
   status: string;
   paymentStatus: string;
   fulfillmentStatus: string;
+  /** Where the order is for its customer, as the server decides it (UAE-G460). */
+  customerState: CustomerOrderState;
   checkoutSessionId: string | null;
   cartId: string | null;
   customer: OrderCustomerSummary;

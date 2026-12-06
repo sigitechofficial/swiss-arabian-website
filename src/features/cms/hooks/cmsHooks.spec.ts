@@ -38,20 +38,20 @@ describe("parseFooterContent", () => {
       newsletterButtonLabel: null,
       copyrightText: null,
       showPaymentBadges: true,
-      socialLinks: [],
     });
     const parsed = parseFooterContent([
       section("FOOTER", {
         newsletterHeading: " Join ",
         copyrightText: "© Sapil",
         showPaymentBadges: false,
-        socialLinks: [{ id: "ig", label: "Instagram", href: "https://instagram.com/sapil" }, null],
+        // Not read from the footer: the brand's profiles come from Brand identity (UAE-G456).
+        socialLinks: [{ id: "ig", label: "Instagram", href: "https://instagram.com/sapil" }],
       }),
     ]);
     expect(parsed.newsletterHeading).toBe("Join");
     expect(parsed.copyrightText).toBe("© Sapil");
     expect(parsed.showPaymentBadges).toBe(false);
-    expect(parsed.socialLinks).toHaveLength(1);
+    expect(parsed).not.toHaveProperty("socialLinks");
   });
 });
 

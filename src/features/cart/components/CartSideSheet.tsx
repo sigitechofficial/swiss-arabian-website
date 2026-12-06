@@ -24,7 +24,7 @@ import { useApplicablePromotions } from "@/features/promotions/hooks/useApplicab
 import { useGiftChoiceStore } from "@/features/promotions/giftChoiceStore";
 import { useUiStore } from "@/stores/useUiStore";
 import { showsDistinctSize } from "../utils/showsDistinctSize";
-import { atStockLimit, stockLimitNote } from "../utils/stockLimit";
+import { atLineLimit, lineLimitNote } from "../utils/lineLimit";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import { useAddToCart } from "../hooks/useAddToCart";
 import { useBag } from "../hooks/useBag";
@@ -335,7 +335,7 @@ export function CartSideSheet() {
                               }
                               aria-label={copy("cart.line.increaseQty")}
                               disabled={
-                                line.isSellable === false || atStockLimit(line)
+                                line.isSellable === false || atLineLimit(line)
                               }
                             >
                               <Plus size={13} />
@@ -349,9 +349,9 @@ export function CartSideSheet() {
                             {copy("account.remove")}
                           </button>
                         </div>
-                        {atStockLimit(line) && line.maxQuantity != null ? (
+                        {lineLimitNote(line, copy) ? (
                           <p className={cartQtyLimit} role="status">
-                            {stockLimitNote(line.maxQuantity, copy)}
+                            {lineLimitNote(line, copy)}
                           </p>
                         ) : null}
                       </div>

@@ -3,7 +3,7 @@
 import { useState, type Ref } from "react";
 import type { CatalogProduct } from "@/features/catalog/constants/catalogProducts";
 import { hasProductPrice } from "@/features/catalog/utils/productPrice";
-import { useProductPurchase, PURCHASE_MAX_QUANTITY } from "@/features/catalog/hooks/useProductPurchase";
+import { useProductPurchase } from "@/features/catalog/hooks/useProductPurchase";
 import type { ProductCollectionRef } from "@/features/catalog/types/product";
 import type { StorefrontPdpMetafields } from "@/features/catalog/types/pdpMetafields";
 import type { StorefrontReviewSummary } from "@/features/catalog/types/pdpReviews";
@@ -118,7 +118,7 @@ export function PdpBuyBox({
     const result = purchase.add();
     setStatus(
       result.status === "full"
-        ? t("product.fullLine", { count: result.maxQuantity })
+        ? t(result.limitedBy === "LINE_LIMIT" ? "product.lineLimit" : "product.fullLine", { count: result.maxQuantity })
         : result.quantity > 1
           ? t("product.addedManyToBag", { count: result.quantity, name: product.title })
           : t("product.addedToBag", { name: product.title }),
@@ -184,7 +184,7 @@ export function PdpBuyBox({
               value={purchase.displayQty}
               onChange={purchase.setDisplayQuantity}
               itemLabel={product.title}
-              max={purchase.canIncrease ? PURCHASE_MAX_QUANTITY : purchase.displayQty}
+              max={purchase.canIncrease ? (purchase.maxQuantity ?? undefined) : purchase.displayQty}
             />
             <button
               type="button"

@@ -23,7 +23,7 @@ export function useMarketDocument<T>(options: {
   fetchWhenMissing?: boolean;
   /**
    * Always load the shopper's market version in the browser and prefer it over the server copy
-   * (the product page's live price and stock, a discount preview from the admin). Default false.
+   * (default false): a product page's live price and stock (UAE-G452), or an admin discount preview.
    */
   live?: boolean;
 }) {
@@ -36,7 +36,9 @@ export function useMarketDocument<T>(options: {
   const query = useQuery({
     queryKey: options.queryKey(market?.zoneCode),
     queryFn: () => options.fetch(market!),
-    enabled: Boolean(market) && (options.live === true || otherMarket || (fetchWhenMissing && !options.server)),
+    enabled:
+      Boolean(market) &&
+      (options.live === true || otherMarket || (fetchWhenMissing && !options.server)),
     retry: false,
   });
   const data = otherMarket

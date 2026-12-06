@@ -27,6 +27,7 @@
   "unavailable": "Unavailable",
   "unavailableNote": "No longer available. Remove it to check out.",
   "stockLimit": { "one": "Only {count} left in stock", "other": "Only {count} left in stock" },
+  "lineLimit": { "one": "Limit {count} per order", "other": "Limit {count} per order" },
   "subtotal": "Subtotal",
   "delivery": "Delivery",
   "deliveryFree": "Free",

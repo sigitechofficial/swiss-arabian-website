@@ -5,6 +5,7 @@ import { formatMoney } from "@/lib/format/money";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import { useFreeShippingBar } from "../hooks/useFreeShippingBar";
 import { promotionConflictNotes } from "../utils/conflictNotes";
+import { isFreeShippingOffer } from "../types/promotions";
 import { offerQualificationMessage } from "../utils/qualificationCopy";
 import { setBundleNotes } from "../utils/setBundlePresentation";
 import {
@@ -35,11 +36,17 @@ export function PromotionUnlockNote({
   const [whoop, setWhoop] = useState(false);
   const wasFreeRef = useRef<boolean | null>(null);
 
-  const qualificationNotes = offers
-    .map((offer) =>
-      offerQualificationMessage(offer, currency, { shippingApplied: unlocked }, t),
-    )
-    .filter((note): note is string => Boolean(note));
+  // Each offer's note, kept with its offer so the bar can stand in for the free-delivery ones.
+  const offerNotes = offers.flatMap((offer) => {
+    const note = offerQualificationMessage(offer, currency, { shippingApplied: unlocked }, t);
+    return note ? [{ note, freeShipping: isFreeShippingOffer(offer) }] : [];
+  });
+  const qualificationNotes = offerNotes.map((entry) => entry.note);
+  // With the bar on screen, the bar speaks for free delivery: free-delivery offers (by the
+  // server's discountType, in any language) add no second note.
+  const extraNotes = showBar
+    ? offerNotes.filter((entry) => !entry.freeShipping).map((entry) => entry.note)
+    : qualificationNotes;
 
   const conflicts = promotionConflictNotes(snapshot?.rejected, t);
   const bundleNotes = setBundleNotes(offers, snapshot);
@@ -118,10 +125,7 @@ export function PromotionUnlockNote({
           </div>
         </>
       ) : null}
-      {(showBar
-        ? qualificationNotes.filter((note) => !/free shipping/i.test(note))
-        : qualificationNotes
-      ).map((note) => (
+      {extraNotes.map((note) => (
         <p className={shipCopy[variant]} key={note}>
           {note}
         </p>

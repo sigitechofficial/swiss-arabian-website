@@ -164,6 +164,8 @@ export type PromotionOffer = {
   campaignCode?: string | null;
   title?: string | null;
   label?: string | null;
+  /** The offer's benefit, as the server's quote states it ("FREE_SHIPPING", "PERCENTAGE", ...). */
+  discountType?: KnownDiscountType | string | null;
   applied?: boolean;
   selected?: boolean;
   setBundle?: SetBundleProgress | null;
@@ -354,6 +356,11 @@ export function isFreeShippingBenefit(
 ): boolean {
   if (!item) return false;
   return item.kind === "FREE_SHIPPING" || item.discountType === "FREE_SHIPPING";
+}
+
+/** An offer whose benefit is free delivery, by the server's `discountType` (never by its words). */
+export function isFreeShippingOffer(offer: Pick<PromotionOffer, "discountType">): boolean {
+  return offer.discountType === "FREE_SHIPPING";
 }
 
 export function shippingDiscountAmount(

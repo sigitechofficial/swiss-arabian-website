@@ -12,7 +12,8 @@ import { LandingTrending } from "@/features/home/components/landing/LandingTrend
 
 /**
  * Pre-CMS hardcoded Homepage composition.
- * Used only when CMS has no published version and legacy fallback is enabled.
+ * Used only when the content service cannot be reached; a market without a published
+ * homepage shows its empty state instead.
  */
 export function LegacyHomeFallback() {
   return (

@@ -5,7 +5,11 @@ import { AppliedCampaigns } from "./AppliedCampaigns";
 import { CouponForm } from "./CouponForm";
 import { MoneySummary } from "./MoneySummary";
 import { PromotionUnlockNote } from "./PromotionUnlockNote";
-import type { PromotionOffer, PromotionSnapshotV1 } from "../types/promotions";
+import type {
+  BagFreeDelivery,
+  PromotionOffer,
+  PromotionSnapshotV1,
+} from "../types/promotions";
 
 vi.mock("next/navigation", () => ({
   usePathname: () => "/cart",
@@ -24,6 +28,7 @@ const applicable = vi.hoisted(() => ({
   data: null as {
     promotions: PromotionSnapshotV1;
     offers: PromotionOffer[];
+    freeDelivery?: BagFreeDelivery;
   } | null,
 }));
 
@@ -374,6 +379,7 @@ describe("promotion rendering", () => {
       promotions: promo,
       offers: [
         {
+          discountType: "FREE_SHIPPING",
           qualification: {
             status: "INELIGIBLE",
             remainingAmount: "75.00",
@@ -415,5 +421,67 @@ describe("promotion rendering", () => {
     expect(
       screen.queryByRole("list", { name: "Applied offers" }),
     ).not.toBeInTheDocument();
+  });
+  it("lets the bar speak for free-delivery offers by the server's discountType, not their words", () => {
+    const promo = snapshot({ applied: [] });
+    applicable.data = {
+      promotions: promo,
+      freeDelivery: {
+        state: "IN_PROGRESS",
+        source: "PROMOTION",
+        campaignCode: "SHIP-ON-US",
+        method: null,
+        currencyCode: "AED",
+        threshold: 200,
+        spent: 180,
+        remaining: 20,
+        progressPercent: 90,
+      },
+      offers: [
+        {
+          campaignCode: "SHIP-ON-US",
+          title: "Delivery on us",
+          discountType: "FREE_SHIPPING",
+          qualification: { status: "INELIGIBLE", remainingAmount: "20.00" },
+          rejected: { reason: "MIN_ORDER" },
+        },
+        {
+          campaignCode: "CLUB10",
+          title: "Free shipping club 10% off",
+          discountType: "PERCENTAGE",
+          qualification: { status: "INELIGIBLE", remainingAmount: "50.00" },
+          rejected: { reason: "MIN_ORDER" },
+        },
+      ],
+    };
+    useCartStore.setState({ promotions: promo, cartId: "cart-1" });
+    render(<PromotionUnlockNote />);
+    // The bar's own sentence covers the free-delivery offer, whatever its title says.
+    expect(
+      screen.getByText("Spend AED 20.00 to unlock free shipping"),
+    ).toBeInTheDocument();
+    expect(screen.queryByText(/Delivery on us/)).not.toBeInTheDocument();
+    // A percentage offer keeps its note even when its title mentions free shipping.
+    expect(
+      screen.getByText("Spend AED 50.00 to unlock Free shipping club 10% off."),
+    ).toBeInTheDocument();
+  });
+
+  it("names an untitled offer by its benefit: only a free-delivery offer is called free shipping", () => {
+    const promo = snapshot({ applied: [] });
+    applicable.data = {
+      promotions: promo,
+      offers: [
+        {
+          campaignCode: "UNTITLED",
+          discountType: "PERCENTAGE",
+          qualification: { status: "INELIGIBLE", remainingAmount: "40.00" },
+          rejected: { reason: "MIN_ORDER" },
+        },
+      ],
+    };
+    useCartStore.setState({ promotions: promo, cartId: "cart-1" });
+    render(<PromotionUnlockNote />);
+    expect(screen.queryByText(/free shipping/i)).not.toBeInTheDocument();
   });
 });

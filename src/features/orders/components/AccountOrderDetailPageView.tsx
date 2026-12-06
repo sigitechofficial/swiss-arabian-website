@@ -24,7 +24,7 @@ import { accountContainer } from "@/features/account/constants/accountLayout";
 import { orderDeliveryLabel, orderPaymentLabel } from "@/features/checkout/utils/methodLabels";
 import { formatMoney } from "@/lib/format/money";
 import { OrderTrackingPanel } from "@/features/tracking/components/OrderTrackingPanel";
-import { formatOrderDate, needsPayment, orderStatusDisplay } from "../utils/orderStatus";
+import { formatOrderDate, orderStatusDisplay } from "../utils/orderStatus";
 import { AppliedCampaigns } from "@/features/promotions/components/AppliedCampaigns";
 import { readPromotionSnapshot } from "@/features/promotions/types/promotions";
 import { hasOrderLoyaltySection, OrderRewardNote } from "@/features/loyalty/components/OrderRewardNote";
@@ -377,7 +377,7 @@ export function AccountOrderDetailPageView({ orderId }: { orderId: string }) {
   const shippingAddress = order.addresses.find((a) => a.addressType === "SHIPPING");
   const billingAddress = order.addresses.find((a) => a.addressType === "BILLING");
   const trackingSummary = trackingFromHook ?? trackingSummaryFromDetail(data);
-  const payable = needsPayment(order.status, order.paymentStatus);
+  const payable = order.customerState.payable;
   const needsSupport = order.status === "FAILED" || order.status === "MANUAL_REVIEW";
   const activeLines = order.lines.filter((line) => !line.cancelled);
   const itemCount = activeLines.reduce((sum, line) => sum + (Number.parseInt(line.quantity, 10) || 1), 0);
