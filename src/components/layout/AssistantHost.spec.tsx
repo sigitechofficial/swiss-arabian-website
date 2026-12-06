@@ -16,7 +16,14 @@ vi.mock("@/features/assistant/api/assistant.service", () => ({ fetchAssistantEna
 vi.mock("@/features/navigation", () => ({ useNavigation: () => ({ chromeItems: [] }), chromeNavLinks: () => [] }));
 
 let token: string | null = "t1";
-vi.mock("@/lib/auth/token", () => ({ getAccessToken: () => token }));
+const sessionListeners = new Set<() => void>();
+vi.mock("@/lib/auth/token", () => ({
+  getAccessToken: () => token,
+  subscribeSession: (listener: () => void) => {
+    sessionListeners.add(listener);
+    return () => sessionListeners.delete(listener);
+  },
+}));
 
 // A stand-in for the chat window that remembers what was typed into it, like the real one remembers its messages.
 vi.mock("@/features/assistant/components/AssistantWidget", () => ({
@@ -106,9 +113,10 @@ describe("AssistantHost: the chat belongs to whoever is signed in", () => {
     signIn("c1");
     render(<AssistantHost />);
     await typeInChat("private");
+    // The other tab's sign-out arrives on the session channel (the token is in memory, UAE-G369).
     token = null;
     act(() => {
-      window.dispatchEvent(new Event("storage"));
+      for (const listener of sessionListeners) listener();
     });
     await waitFor(() => expect(screen.getByLabelText("chat")).toHaveValue(""));
   });

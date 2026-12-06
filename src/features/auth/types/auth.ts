@@ -1,11 +1,14 @@
 /** Storefront auth types — Swagger is source of truth. */
 
+/**
+ * The session as the page gets it: the website's server takes the refresh token out of
+ * the answer and keeps it in an httpOnly cookie (UAE-G369), so there is none here.
+ */
 export type IssuedCustomerToken = {
   accessToken: string;
   tokenType: "Bearer";
   expiresIn: number;
   sessionId: string;
-  refreshToken: string;
   refreshExpiresIn: number;
 };
 

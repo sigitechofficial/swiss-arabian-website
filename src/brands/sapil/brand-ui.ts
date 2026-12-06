@@ -47,7 +47,11 @@ export { SapilReviewRequestPage as ReviewRequestPageView } from "./pages/content
 export { SapilOfferPage as OfferPageView } from "./pages/content/SapilOfferPage";
 export { SapilReturnTermsPage as ReturnTermsPageView } from "./pages/content/SapilReturnTermsPage";
 export { SapilSeoFaqSection as SeoFaqSection } from "./components/content/SapilSeoFaqSection";
-export { SapilUnsubscribePage as UnsubscribeView, SapilEmailLinkPage as EmailLinkRedirect } from "./pages/content/SapilEmailPages";
+export {
+  SapilUnsubscribePage as UnsubscribeView,
+  SapilEmailLinkPage as EmailLinkRedirect,
+  SapilNewsletterLinkPage as NewsletterLinkView,
+} from "./pages/content/SapilEmailPages";
 export {
   SapilStoreLocatorPage as StoreLocatorPageView,
   SapilStoreAreaPage as StoreAreaPageView,

@@ -50,6 +50,7 @@ export { TrackLookupView } from "@/features/tracking/components/TrackLookupView"
 export { ReturnTermsPageView } from "@/features/afterSales/components/ReturnTermsPageView";
 export { SeoFaqSection } from "@/features/seo-faq/SeoFaqSection";
 export { UnsubscribeView } from "@/features/journeys/components/UnsubscribeView";
+export { NewsletterLinkView } from "@/features/newsletter/components/NewsletterLinkView";
 export { EmailLinkRedirect } from "@/features/journeys/components/EmailLinkRedirect";
 export { AccountWishlistPageView } from "@/features/wishlist";
 export { BrandHead } from "./BrandHead";

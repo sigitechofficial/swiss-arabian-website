@@ -1,6 +1,6 @@
 "use client";
 
-import { NEWSLETTER_SIGNUP_AVAILABLE, useNewsletterSignup } from "@/features/newsletter/hooks/useNewsletterSignup";
+import { NEWSLETTER_FAILURE_COPY, useNewsletterSignup } from "@/features/newsletter/hooks/useNewsletterSignup";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
 
 export type NewsletterSectionProps = {
@@ -12,12 +12,8 @@ export type NewsletterSectionProps = {
   successMessage?: string | null;
 };
 
-/** Hidden until the real sign-up exists (UAE-G356, interim). */
-export function NewsletterSection(props: NewsletterSectionProps = {}) {
-  return NEWSLETTER_SIGNUP_AVAILABLE ? <NewsletterSignupSection {...props} /> : null;
-}
-
-function NewsletterSignupSection({
+/** The home page's newsletter sign-up (UAE-G356). */
+export function NewsletterSection({
   eyebrow: eyebrowProp,
   heading: headingProp,
   description: descriptionProp,
@@ -32,8 +28,13 @@ function NewsletterSignupSection({
   const description = descriptionProp === undefined ? t("newsletter.description") : descriptionProp;
   const buttonLabel = buttonProp === undefined ? t("newsletter.signUp") : buttonProp;
   const successMessage = successProp === undefined ? t("newsletter.thanks") : successProp;
-  // Consent/provider integration lives in the shared hook (not connected yet).
-  const { email, setEmail, submitted, onSubmit } = useNewsletterSignup();
+  const consent = t("newsletter.consent");
+  // The sign-up (market, language, consent line) lives in the shared hook.
+  const { email, setEmail, outcome, invalid, busy, failure, onSubmit } = useNewsletterSignup({
+    source: "home",
+    consentText: consent,
+  });
+  const errorKey = invalid ? ("newsletter.invalid" as const) : failure ? NEWSLETTER_FAILURE_COPY[failure] : null;
 
   return (
     <section
@@ -54,31 +55,46 @@ function NewsletterSignupSection({
             {description}
           </p>
         ) : null}
-        {submitted ? (
+        {outcome ? (
           <p className="mt-7 text-[14px] font-medium text-sa-primary" role="status">
-            {successMessage}
+            {outcome === "CONFIRMATION_SENT" ? t("newsletter.checkInbox") : successMessage}
           </p>
         ) : (
-          <form
-            className="mx-auto mt-7 flex max-w-md overflow-hidden border border-bone bg-surface"
-            onSubmit={onSubmit}
-          >
-            <input
-              type="email"
-              required
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              placeholder={placeholder || "your@email.com"}
-              aria-label={t("newsletter.email")}
-              className="min-w-0 flex-1 bg-transparent px-5 py-3 text-[14px] text-sa-primary outline-none placeholder:text-sa-muted"
-            />
-            <button
-              type="submit"
-              className="shrink-0 bg-inverse px-7 text-[13px] font-semibold text-cream transition-colors hover:opacity-90"
+          <>
+            <form
+              noValidate
+              className="mx-auto mt-7 flex max-w-md overflow-hidden border border-bone bg-surface"
+              onSubmit={onSubmit}
+              aria-busy={busy || undefined}
             >
-              {buttonLabel || t("newsletter.signUp")}
-            </button>
-          </form>
+              <input
+                type="email"
+                required
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder={placeholder || "your@email.com"}
+                aria-label={t("newsletter.email")}
+                aria-invalid={invalid || undefined}
+                aria-describedby={errorKey ? "newsletter-section-error" : "newsletter-section-consent"}
+                className="min-w-0 flex-1 bg-transparent px-5 py-3 text-[14px] text-sa-primary outline-none placeholder:text-sa-muted"
+              />
+              <button
+                type="submit"
+                disabled={busy}
+                className="shrink-0 bg-inverse px-7 text-[13px] font-semibold text-cream transition-colors hover:opacity-90 disabled:opacity-60"
+              >
+                {busy ? t("newsletter.sending") : buttonLabel || t("newsletter.signUp")}
+              </button>
+            </form>
+            {errorKey ? (
+              <p id="newsletter-section-error" role="alert" className="mt-3 text-[13px] text-red-700 dark:text-red-300">
+                {t(errorKey)}
+              </p>
+            ) : null}
+            <p id="newsletter-section-consent" className="mx-auto mt-3 max-w-md text-[12px] leading-relaxed text-sa-muted">
+              {consent}
+            </p>
+          </>
         )}
       </div>
     </section>

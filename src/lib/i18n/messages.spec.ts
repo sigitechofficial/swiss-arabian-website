@@ -26,6 +26,27 @@ const LANGUAGE_FILES = readdirSync(MESSAGE_DIR)
  */
 const ENGLISH_ON_PURPOSE: Record<string, string[]> = {
   ar: [
+    // Newsletter sign-up, consent line and email-link pages (UAE-G356, 2026-12-06): new English wording,
+    // read in English until the translation pack brings the Arabic (AGENTS.md rule 7).
+    "newsletter.consent",
+    "newsletter.checkInbox",
+    "newsletter.invalid",
+    "newsletter.failed",
+    "newsletter.unavailable",
+    "newsletter.tooMany",
+    "newsletter.sending",
+    "newsletterConfirmTitle",
+    "newsletterConfirmBody",
+    "newsletterConfirmAction",
+    "newsletterConfirmDone",
+    "newsletterConfirmExpired",
+    "newsletterConfirmFailed",
+    "newsletterUnsubscribeTitle",
+    "newsletterUnsubscribeBody",
+    "newsletterUnsubscribeAction",
+    "newsletterUnsubscribeDone",
+    "newsletterUnsubscribeFailed",
+    "newsletterLinkError",
     // The FAQ page description stays English as before the move to message files.
     "pages.faq.description",
     // "{amount} to go" is shown inside a progress bar whose Arabic wording is still to be approved.
