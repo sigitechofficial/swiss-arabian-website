@@ -1,3 +1,5 @@
+import sanitizeHtml from "sanitize-html";
+
 export function stripHtml(value: string | null | undefined): string {
   if (!value) return "";
   return value
@@ -16,21 +18,21 @@ export function stripHtml(value: string | null | undefined): string {
     .trim();
 }
 
+/**
+ * Collection, category and product description HTML (from Shopify or the admin)
+ * made safe to show inside a heading block: paragraphs, line breaks, lists and
+ * emphasis only. Parsed with an allow-list (sanitize-html), never with regular
+ * expressions: every other tag is removed (its text kept, except script/style),
+ * and no attribute survives, so no event handler, style or link can run.
+ */
 export function sanitizeCatalogHtml(
   value: string | null | undefined,
 ): string {
   if (!value?.trim()) return "";
-
-  let html = value
-    .replace(/<(script|style|iframe|object|embed|link|meta)[\s\S]*?<\/\1>/gi, "")
-    .replace(/<\/?(script|style|iframe|object|embed|link|meta)\b[^>]*>/gi, "")
-    .replace(/\son\w+\s*=\s*("[^"]*"|'[^']*'|[^\s>]+)/gi, "")
-    .replace(/\s(href|src)\s*=\s*("\s*javascript:[^"]*"|'\s*javascript:[^']*')/gi, "");
-
-  html = html.replace(
-    /<\/?(?!\/?(?:p|br|ul|ol|li|strong|em|b|i|span)\b)[a-z0-9:-]+\b[^>]*>/gi,
-    "",
-  );
-
-  return html.trim();
+  return sanitizeHtml(value, {
+    allowedTags: ["p", "br", "ul", "ol", "li", "strong", "em", "b", "i", "span"],
+    allowedAttributes: { "*": ["dir", "lang"] },
+    allowedSchemes: [],
+    disallowedTagsMode: "discard",
+  }).trim();
 }

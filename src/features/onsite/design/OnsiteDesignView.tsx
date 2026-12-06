@@ -15,6 +15,7 @@
 import {
   useEffect,
   useMemo,
+  useRef,
   useState,
   type CSSProperties,
   type FormEvent,
@@ -698,18 +699,44 @@ export function OnsiteDesignView({
     return () => window.clearTimeout(timer);
   }, [isEditing, layout.autoCloseSeconds, onClose]);
 
+  const position = frame === "viewport" ? "fixed" : "absolute";
+  const isBar = layout.type === "bar";
+  const isPopup = layout.type === "popup";
+  // A popup over the website is a native modal <dialog> (UAE-G373): the page behind is inert, Tab
+  // stays in the popup, Escape closes it, and focus comes back to where it was. In the admin's
+  // canvas (and while editing) it stays a plain box.
+  const isModal = isPopup && !isEditing && frame === "viewport";
+  const dialogRef = useRef<HTMLDialogElement>(null);
+
   useEffect(() => {
-    if (isEditing) return;
+    if (isEditing || isModal) return;
     const onKey = (event: KeyboardEvent) => {
       if (event.key === "Escape") onClose();
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [isEditing, onClose]);
+  }, [isEditing, isModal, onClose]);
 
-  const position = frame === "viewport" ? "fixed" : "absolute";
-  const isBar = layout.type === "bar";
-  const isPopup = layout.type === "popup";
+  useEffect(() => {
+    const dialog = dialogRef.current;
+    if (!isModal || !dialog) return;
+    const previous = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    if (!dialog.open) dialog.showModal();
+    (
+      dialog.querySelector<HTMLElement>("button, a[href], input, select, textarea, [tabindex]:not([tabindex='-1'])") ??
+      dialog
+    ).focus();
+    const onCancel = (event: Event) => {
+      event.preventDefault();
+      onClose();
+    };
+    dialog.addEventListener("cancel", onCancel);
+    return () => {
+      dialog.removeEventListener("cancel", onCancel);
+      if (dialog.open) dialog.close();
+      previous?.focus();
+    };
+  }, [isModal, onClose]);
   const mobile = device === "mobile";
   const media = layout.media;
   const split = media && (media.position === "left" || media.position === "right") && !mobile && !isBar;
@@ -802,9 +829,8 @@ export function OnsiteDesignView({
 
   const boxView = (
     <div
-      role={isPopup ? "dialog" : "region"}
-      aria-modal={isPopup && !isEditing ? true : undefined}
-      aria-label={words.message}
+      role={isModal ? undefined : isPopup ? "dialog" : "region"}
+      aria-label={isModal ? undefined : words.message}
       dir={design.rtl ? "rtl" : "ltr"}
       lang={design.language}
       data-onsite-box
@@ -846,10 +872,23 @@ export function OnsiteDesignView({
   return (
     <>
       <style>{KEYFRAMES}</style>
-      {isPopup ? (
+      {isModal ? (
+        <dialog ref={dialogRef} aria-label={words.message} tabIndex={-1} style={MODAL_DIALOG_STYLE}>
+          {popupBackdrop("absolute")}
+        </dialog>
+      ) : isPopup ? (
+        popupBackdrop(position)
+      ) : (
+        <div style={{ position, zIndex: Z_INDEX, ...placement }}>{boxView}</div>
+      )}
+    </>
+  );
+
+  function popupBackdrop(at: CSSProperties["position"]) {
+    return (
         <div
           style={{
-            position,
+            position: at,
             inset: 0,
             zIndex: Z_INDEX,
             display: "flex",
@@ -867,9 +906,22 @@ export function OnsiteDesignView({
             {boxView}
           </div>
         </div>
-      ) : (
-        <div style={{ position, zIndex: Z_INDEX, ...placement }}>{boxView}</div>
-      )}
-    </>
-  );
+    );
+  }
 }
+
+/** The modal popup's <dialog>: the whole screen, transparent, without the browser's own frame. */
+const MODAL_DIALOG_STYLE: CSSProperties = {
+  position: "fixed",
+  inset: 0,
+  width: "100vw",
+  height: "100dvh",
+  maxWidth: "none",
+  maxHeight: "none",
+  margin: 0,
+  padding: 0,
+  border: "none",
+  background: "transparent",
+  overflow: "hidden",
+  outline: "none",
+};

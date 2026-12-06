@@ -12,7 +12,6 @@ type CatalogToolbarProps = {
   total: number;
   sort: SortOption;
   onSort: (sort: SortOption) => void;
-  serverFiltered: boolean;
 };
 
 export function CatalogToolbar({
@@ -22,7 +21,6 @@ export function CatalogToolbar({
   total,
   sort,
   onSort,
-  serverFiltered,
 }: CatalogToolbarProps) {
   const t = useShopCopy();
   const sortOptions: SortMenuOption<SortOption>[] = [
@@ -30,13 +28,8 @@ export function CatalogToolbar({
     { value: "newest", label: t("search.sortOption.newest") },
     { value: "price-asc", label: t("catalog.sort.priceAsc") },
     { value: "price-desc", label: t("catalog.sort.priceDesc") },
-    // Only listings sorted in the browser can sort by rating or sales.
-    ...(serverFiltered
-      ? []
-      : [
-          { value: "rating" as const, label: t("catalog.sort.rating") },
-          { value: "bestselling" as const, label: t("catalog.sort.bestSelling") },
-        ]),
+    // No "rating" or "best selling" here: a listing sorted in the browser has neither figure, and a
+    // sort over values that are all 0 only pretends to sort (UAE-G363).
   ];
   return (
     <div className={toolbar}>

@@ -1,8 +1,8 @@
 "use client";
 import { useShopLocale } from "@/lib/i18n/ShopLocaleProvider";
 
-import { useEffect, useId, useRef } from "react";
-import { createPortal } from "react-dom";
+import { useId, useRef } from "react";
+import { ModalDialog } from "@/components/ui/ModalDialog";
 import { ChevronRight, X } from "lucide-react";
 import { formatMoney } from "@/lib/format/money";
 import { TamaraWidget } from "@/features/checkout/components/TamaraWidget";
@@ -92,26 +92,6 @@ export function usesTamaraWidget(
 }
 
 /** Escape closes, the page behind stops scrolling, and focus starts on the close button. */
-function useDialogChrome(onClose: () => void) {
-  const closeRef = useRef<HTMLButtonElement>(null);
-
-  useEffect(() => {
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape") onClose();
-    };
-    document.addEventListener("keydown", onKey);
-    const previous = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    closeRef.current?.focus();
-    return () => {
-      document.removeEventListener("keydown", onKey);
-      document.body.style.overflow = previous;
-    };
-  }, [onClose]);
-
-  return closeRef;
-}
-
 function PayRing({ quarters, className = pdpPayRing }: { quarters: number; className?: string }) {
   return (
     <span
@@ -141,13 +121,15 @@ function PayDialog({
   const { name, mark } = PROVIDERS[provider];
   const { live } = useLiveProviders()[provider];
   const titleId = useId();
-  const closeRef = useDialogChrome(onClose);
+  const closeRef = useRef<HTMLButtonElement>(null);
   const payments = payInFour(price, currency);
 
-  return createPortal(
+  return (
+    // One modal dialog (UAE-G373): focus kept inside, page behind inert, Escape closes.
+    <ModalDialog open onClose={onClose} labelledBy={titleId} initialFocus={closeRef}>
     <div className={giftChoiceRoot}>
-      <button type="button" className={giftChoiceBackdrop} aria-label={t("promo.close")} onClick={onClose} />
-      <section role="dialog" aria-modal="true" aria-labelledby={titleId} className={pdpPayDialog}>
+      <button type="button" tabIndex={-1} className={giftChoiceBackdrop} aria-label={t("promo.close")} onClick={onClose} />
+      <section className={pdpPayDialog}>
         <button type="button" className={pdpPayClose} aria-label={t("promo.close")} onClick={onClose} ref={closeRef}>
           <X size={18} />
         </button>
@@ -191,8 +173,8 @@ function PayDialog({
           {t("pdp.pay.gotIt")}
         </button>
       </section>
-    </div>,
-    document.body,
+    </div>
+    </ModalDialog>
   );
 }
 

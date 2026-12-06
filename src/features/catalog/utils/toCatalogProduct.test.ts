@@ -14,8 +14,8 @@ describe("toCatalogProduct (UAE-G219)", () => {
     expect(card.concentration).toBeNull();
     expect(card.collection).toBe("");
     expect(card.note).toBe("");
-    expect(card.rating).toBe(0);
-    expect(card.sales).toBe(0);
+    expect(card).not.toHaveProperty("rating");
+    expect(card).not.toHaveProperty("sales");
   });
 
   it("does not take facts from the design-time catalog for a real slug", () => {
@@ -27,7 +27,7 @@ describe("toCatalogProduct (UAE-G219)", () => {
       currency: "AED",
     });
     expect(card.concentration).toBeNull();
-    expect(card.rating).toBe(0);
+    expect(card).not.toHaveProperty("rating");
   });
 
   it("keeps what the API sends", () => {

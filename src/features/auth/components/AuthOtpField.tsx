@@ -67,8 +67,8 @@ export function AuthOtpField({
         {slots.map((digit, index) => (
           <div
             key={index}
-            className={`h-[52px] min-w-0 flex-1 overflow-hidden rounded-[10px] border bg-surface ${
-              error ? "border-[var(--sa-action-danger)]" : "border-sa-input"
+            className={`h-[52px] min-w-0 flex-1 overflow-hidden rounded-[10px] border bg-surface focus-within:ring-2 focus-within:ring-[var(--sa-border-focus)] ${
+              error ? "border-[var(--sa-action-danger)]" : "border-sa-input focus-within:border-[var(--sa-border-focus)]"
             }`}
           >
           <input
@@ -82,7 +82,8 @@ export function AuthOtpField({
             autoFocus={autoFocus && index === 0}
             maxLength={index === 0 ? LENGTH : 1}
             disabled={disabled}
-            aria-invalid={Boolean(error)}
+            aria-invalid={error ? true : undefined}
+            aria-describedby={error ? `${id}-error` : undefined}
             aria-label={t("auth.digitOf", { index: index + 1, total: LENGTH })}
             value={digit}
             className="h-full w-full appearance-none border-0 bg-transparent text-center text-[1.125rem] font-medium tracking-wide text-sa-primary shadow-none outline-none ring-0 focus:outline-none focus-visible:outline-none"
@@ -121,7 +122,11 @@ export function AuthOtpField({
           </div>
         ))}
       </div>
-      {error ? <p className="text-[11px] leading-normal text-[var(--sa-action-danger)]">{error}</p> : null}
+      {error ? (
+        <p id={`${id}-error`} role="alert" className="text-[11px] leading-normal text-[var(--sa-action-danger)]">
+          {error}
+        </p>
+      ) : null}
     </div>
   );
 }

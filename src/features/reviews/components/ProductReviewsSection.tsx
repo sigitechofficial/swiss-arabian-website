@@ -1,5 +1,6 @@
 "use client";
 
+import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { useLocaleRouter } from "@/lib/i18n/useLocaleRouter";
@@ -60,6 +61,7 @@ export function ProductReviewsSection({
   productId,
   variantId,
 }: ProductReviewsSectionProps) {
+  const copy = useShopCopy();
   const router = useLocaleRouter();
   const isAuthenticated = useIsAuthenticated();
   const bootstrapped = useAuthBootstrapped();
@@ -151,7 +153,7 @@ export function ProductReviewsSection({
     <section
       id="product-reviews"
       className="bg-page py-6 sm:py-8"
-      aria-label="Customer reviews"
+      aria-label={copy("reviews.sectionLabel")}
     >
       <div className="mx-auto max-w-[560px] px-4 text-center sm:px-6">
         <p className="font-sans text-[22px] font-medium tracking-[-0.02em] text-sa-primary sm:text-[26px]">

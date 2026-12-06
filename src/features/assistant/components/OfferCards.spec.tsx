@@ -30,7 +30,7 @@ afterEach(() => {
 
 describe("OfferCards (UAE-G155)", () => {
   it("shows what the offer gives, how to qualify and its last day", () => {
-    render(<OfferCards offers={[offer({ endsOn: "7 December" })]} accent="#123" />);
+    render(<OfferCards offers={[offer({ endsOn: "7 December" })]} accent="bg-brand-accent" />);
     const card = screen.getByRole("listitem");
     expect(card).toHaveTextContent("Eid offer");
     expect(card).toHaveTextContent("20% off perfume oils");
@@ -42,7 +42,7 @@ describe("OfferCards (UAE-G155)", () => {
   it("shows a shown code as an identifier with a Copy button that copies it", async () => {
     const writeText = vi.fn(async () => undefined);
     Object.assign(navigator, { clipboard: { writeText } });
-    render(<OfferCards offers={[offer({ needsCode: true, code: "EID20" })]} accent="#123" />);
+    render(<OfferCards offers={[offer({ needsCode: true, code: "EID20" })]} accent="bg-brand-accent" />);
     const code = screen.getByText("EID20");
     expect(code.tagName).toBe("BDI");
     expect(code).toHaveAttribute("dir", "ltr");
@@ -56,13 +56,13 @@ describe("OfferCards (UAE-G155)", () => {
   });
 
   it("says a code is needed when the shop does not show it, and never invents one", () => {
-    render(<OfferCards offers={[offer({ needsCode: true, code: null })]} accent="#123" />);
+    render(<OfferCards offers={[offer({ needsCode: true, code: null })]} accent="bg-brand-accent" />);
     expect(screen.getByRole("listitem")).toHaveTextContent("Enter the offer's code at checkout.");
     expect(screen.queryByRole("button")).toBeNull();
   });
 
   it("says when the shopper must sign in, with a sign-in link", () => {
-    render(<OfferCards offers={[offer({ signInToUse: true })]} accent="#123" />);
+    render(<OfferCards offers={[offer({ signInToUse: true })]} accent="bg-brand-accent" />);
     const card = screen.getByRole("listitem");
     expect(card).toHaveTextContent("For signed-in customers.");
     expect(within(card).getByRole("link", { name: "Sign in" })).toHaveAttribute("href", "/login");
@@ -75,7 +75,7 @@ describe("OfferCards (UAE-G155)", () => {
           offer({ campaignCode: "A", path: "/offers/EID" }),
           offer({ campaignCode: "B", title: "Other", path: "https://evil.example/offers/x" }),
         ]}
-        accent="#123"
+        accent="bg-brand-accent"
       />,
     );
     const links = screen.getAllByRole("link", { name: "Shop the offer" });
@@ -83,8 +83,15 @@ describe("OfferCards (UAE-G155)", () => {
     expect(links[0]).toHaveAttribute("href", "/offers/EID");
   });
 
+  it("paints the shop button with the brand accent class, not an inline colour (UAE-G358)", () => {
+    render(<OfferCards offers={[offer({ path: "/offers/EID" })]} accent="bg-brand-accent" />);
+    const link = screen.getByRole("link", { name: "Shop the offer" });
+    expect(link).toHaveClass("bg-brand-accent");
+    expect(link.getAttribute("style") ?? "").not.toMatch(/background/);
+  });
+
   it("draws nothing without offers", () => {
-    const { container } = render(<OfferCards offers={[]} accent="#123" />);
+    const { container } = render(<OfferCards offers={[]} accent="bg-brand-accent" />);
     expect(container).toBeEmptyDOMElement();
   });
 });

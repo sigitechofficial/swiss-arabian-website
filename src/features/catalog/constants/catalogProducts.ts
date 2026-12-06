@@ -9,8 +9,6 @@ export type CatalogProduct = ProductSummary & {
   concentration: Concentration | null;
   collection: string;
   note: string;
-  rating: number;
-  sales: number;
 };
 
 /** A concentration's name in the shopper's language. */
@@ -25,9 +23,7 @@ export type SortOption =
   | "featured"
   | "newest"
   | "price-asc"
-  | "price-desc"
-  | "rating"
-  | "bestselling";
+  | "price-desc";
 
 export function sortCatalogProducts(
   products: CatalogProduct[],
@@ -41,10 +37,6 @@ export function sortCatalogProducts(
       return sorted.sort((a, b) => (a.price ?? 0) - (b.price ?? 0));
     case "price-desc":
       return sorted.sort((a, b) => (b.price ?? 0) - (a.price ?? 0));
-    case "rating":
-      return sorted.sort((a, b) => (b.rating ?? 0) - (a.rating ?? 0));
-    case "bestselling":
-      return sorted.sort((a, b) => (b.sales ?? 0) - (a.sales ?? 0));
     case "featured":
     default:
       return sorted;

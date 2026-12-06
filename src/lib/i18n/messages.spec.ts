@@ -31,9 +31,28 @@ const ENGLISH_ON_PURPOSE: Record<string, string[]> = {
     // "{amount} to go" is shown inside a progress bar whose Arabic wording is still to be approved.
     "promo.toGo",
     // Offer stamp (UAE-G208, 2026-12-05): new English wording, read in English until the
-    // translation pack brings the Arabic (AGENTS.md rule 7).
-    "promo.offerWord",
+    // translation pack brings the Arabic (AGENTS.md rule 7). promo.offerWord kept its Arabic (UAE-G360).
     "promo.upToPercentOff",
+    // Accessible names and the empty-filter text moved out of the markup (UAE-G368, 2026-12-05):
+    // new English wording until the translation pack brings the Arabic (AGENTS.md rule 7).
+    "blog.pagination.label",
+    "catalog.filters.noMatches",
+    "cms.banner.label",
+    "landing.featureCards.label",
+    "landing.hero.nextSlide",
+    "landing.hero.previousSlide",
+    "landing.reel.mute",
+    "landing.reel.next",
+    "landing.reel.pause",
+    "landing.reel.play",
+    "landing.reel.previous",
+    "landing.reel.unmute",
+    "nav.breadcrumb",
+    "pdp.quantity",
+    "reviews.sectionLabel",
+    "ui.toast.dismiss",
+    // The 3-D Secure Cancel (DECISIONS #9, 2026-12-06): new English wording until the pack.
+    "checkout.paymob.threeDs.cancel",
     // Staff discount in the bag and checkout summary (2026-12-01): new English wording, read in English
     // until the translation pack brings the Arabic (AGENTS.md rule 7: no hand-edited language files).
     "employee.summary.allowanceShort",

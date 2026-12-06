@@ -118,6 +118,8 @@ export async function pageMetadata(input: {
   listing?: boolean;
   /** The languages serving the page, for one published per language (see `catalogMetadata`). */
   servedLanguages?: ServedLanguagesFor;
+  /** The page exists in its own language only (see `catalogMetadata`). */
+  singleLanguage?: boolean;
 }): Promise<Metadata> {
   const { locale, seo } = await loadPublishedPageSeo(input.path);
   const localeConfig = await serverLocaleConfig();
@@ -131,6 +133,7 @@ export async function pageMetadata(input: {
     image: seo?.ogImage || null,
     listing: input.listing,
     servedLanguages: input.servedLanguages,
+    singleLanguage: input.singleLanguage,
   });
   return applySeoOverrides(base, seo);
 }

@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useId, useRef } from "react";
+import { useId, useRef } from "react";
+import { ModalDialog } from "@/components/ui/ModalDialog";
 import { formatMoney } from "@/lib/format/money";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import type { OrderChanges } from "../utils/orderChanges";
@@ -24,17 +25,10 @@ type Props = {
 export function OrderChangedModal({ changes, onConfirm, onReview, onBackToBag }: Props) {
   const copy = useShopCopy();
   const titleId = useId();
-  const firstAction = useRef<HTMLButtonElement>(null);
+  // Focus starts on the title, never on "Place order": a held or repeated Enter from the
+  // checkout button must not confirm a higher total unread (UAE-G378).
+  const heading = useRef<HTMLHeadingElement>(null);
   const money = (amount: number) => formatMoney(amount, changes.currency);
-
-  useEffect(() => {
-    firstAction.current?.focus();
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape") onReview();
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [onReview]);
 
   const lines = [
     ...changes.removed.map((item) => copy("checkout.orderChanged.removed", { name: item.name })),
@@ -51,17 +45,16 @@ export function OrderChangedModal({ changes, onConfirm, onReview, onBackToBag }:
   const payNow = changes.amountPayable?.to ?? changes.total.to;
 
   return (
+    // Escape is "Review" (UAE-G373: one modal dialog; focus kept inside, page behind inert).
+    <ModalDialog open onClose={onReview} labelledBy={titleId} initialFocus={heading} className="z-[1400]">
     <div
-      className="fixed inset-0 z-[1400] flex items-end justify-center bg-ink/50 p-4 sm:items-center"
+      className="flex h-full items-end justify-center bg-ink/50 p-4 sm:items-center"
       data-order-changed-modal
     >
       <section
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby={titleId}
         className="max-h-[90vh] w-full max-w-md overflow-y-auto rounded-md bg-cream p-6 text-ink shadow-[0_12px_32px_rgba(44,36,29,0.25)]"
       >
-        <h2 id={titleId} className="m-0 text-lg font-semibold">
+        <h2 ref={heading} id={titleId} tabIndex={-1} className="m-0 text-lg font-semibold outline-none">
           {copy("checkout.orderChanged.title")}
         </h2>
         <p className="mt-2 text-sm text-ink/80">{copy("checkout.orderChanged.intro")}</p>
@@ -100,7 +93,6 @@ export function OrderChangedModal({ changes, onConfirm, onReview, onBackToBag }:
         <div className="mt-6 flex flex-col gap-3 sm:flex-row-reverse">
           {changes.nothingOrderable ? (
             <button
-              ref={firstAction}
               type="button"
               onClick={onBackToBag}
               className="cursor-pointer rounded-md border-0 bg-ink px-4 py-3 text-sm font-semibold text-white hover:bg-copper focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold"
@@ -110,8 +102,7 @@ export function OrderChangedModal({ changes, onConfirm, onReview, onBackToBag }:
           ) : (
             <>
               <button
-                ref={firstAction}
-                type="button"
+                  type="button"
                 onClick={onConfirm}
                 className="cursor-pointer rounded-md border-0 bg-ink px-4 py-3 text-sm font-semibold text-white hover:bg-copper focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold"
               >
@@ -129,5 +120,6 @@ export function OrderChangedModal({ changes, onConfirm, onReview, onBackToBag }:
         </div>
       </section>
     </div>
+    </ModalDialog>
   );
 }

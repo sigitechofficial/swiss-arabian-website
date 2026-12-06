@@ -6,6 +6,7 @@ import type { SiteInfo, SiteLookup } from "@/lib/site/siteRegistry";
 const redirects = vi.hoisted(() => ({
   host: "uae.swissarabian.com" as string | null,
   zones: [] as Array<string | null>,
+  target: null as string | null,
 }));
 
 vi.mock("@/lib/seo/storedRedirects", () => ({
@@ -15,8 +16,8 @@ vi.mock("@/lib/seo/storedRedirects", () => ({
     redirects.zones.push(zone);
     return new Map();
   },
-  matchRedirect: () => null,
-  redirectLocation: () => "/",
+  matchRedirect: () => redirects.target,
+  redirectLocation: (target: string, url: URL) => new URL(target, url),
 }));
 
 const registry = vi.hoisted(() => ({ lookup: null as unknown as SiteLookup }));
@@ -51,6 +52,7 @@ function site(over: Partial<SiteInfo> = {}): SiteLookup {
 beforeEach(() => {
   redirects.host = "uae.swissarabian.com";
   redirects.zones = [];
+  redirects.target = null;
   registry.lookup = site();
 });
 
@@ -530,6 +532,21 @@ describe("proxy: one address for all of a brand's markets (first visit by countr
     );
     const cleared = setCookies(unknown).find((c) => c.startsWith("sa-country-market="));
     expect(cleared).toMatch(/Max-Age=0|Expires=Thu, 01 Jan 1970/i);
+  });
+
+  it("sends the admin's URL redirect as temporary and private when the shopper's market decides it (UAE-G370)", async () => {
+    registry.lookup = brandSite();
+    redirects.target = "/collections/oud";
+    const response = await proxy(request("/old-page", { cookie: "sa-zone-code=KSA" }, BASE));
+    expect(response.status).toBe(307);
+    expect(response.headers.get("cache-control")).toBe("private, no-store");
+    expect(redirects.zones).toEqual(["KSA"]);
+  });
+
+  it("keeps the admin's URL redirect permanent on a market's own address (UAE-G370)", async () => {
+    redirects.target = "/collections/oud";
+    const response = await proxy(request("/old-page"));
+    expect(response.status).toBe(301);
   });
 
   it("uses the first visit's market for the admin's URL redirects", async () => {

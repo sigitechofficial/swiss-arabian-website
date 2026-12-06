@@ -1,9 +1,10 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { ModalDialog } from "@/components/ui/ModalDialog";
+import { useRef } from "react";
 import { LocaleLink } from "@/lib/i18n/LocaleLink";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
-import { AnimatePresence, motion, type Variants } from "framer-motion";
+import { AnimatePresence, m, type Variants } from "framer-motion";
 import { useHeaderSearch } from "@/features/search/hooks/useHeaderSearch";
 import { formatMoney } from "@/lib/format/money";
 import { visuallyHidden } from "@/styles/siteChrome";
@@ -63,27 +64,15 @@ export function SearchOverlay() {
   } = useHeaderSearch({ limit: OVERLAY_LIMIT });
   const inputRef = useRef<HTMLInputElement>(null);
 
-  useEffect(() => {
-    if (!open) return;
-    document.body.classList.add("overflow-hidden");
-    const frame = requestAnimationFrame(() => inputRef.current?.focus());
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setOpen(false);
-    };
-    document.addEventListener("keydown", onKeyDown);
-    return () => {
-      document.body.classList.remove("overflow-hidden");
-      document.removeEventListener("keydown", onKeyDown);
-      cancelAnimationFrame(frame);
-    };
-  }, [open, setOpen]);
-
 
   return (
     <AnimatePresence>
       {open ? (
-        <div id="ai-search" className="pointer-events-auto fixed inset-0 z-[200]" role="dialog" aria-modal="true" aria-label={t("nav.search")}>
-          <motion.div
+        // One modal dialog (UAE-G373): focus starts in the search field and stays in the overlay,
+        // the page behind is inert, Escape closes. It stays rendered while its exit animation runs.
+        <ModalDialog open onClose={() => setOpen(false)} label={t("nav.search")} initialFocus={inputRef} className="z-[200]">
+        <div id="ai-search" className="pointer-events-auto absolute inset-0">
+          <m.div
             className="absolute inset-0 bg-[rgba(24,20,17,0.45)] backdrop-blur-[3px]"
             variants={scrimVariants}
             initial="hidden"
@@ -91,7 +80,7 @@ export function SearchOverlay() {
             exit="exit"
             onClick={() => setOpen(false)}
           />
-          <motion.div
+          <m.div
             className="absolute top-[88px] left-1/2 flex w-[min(720px,calc(100%-32px))] flex-col gap-2.5 will-change-transform max-[640px]:top-16 max-[640px]:w-[calc(100%-20px)]"
             variants={dockVariants}
             initial="hidden"
@@ -199,8 +188,9 @@ export function SearchOverlay() {
                 {t("search.overlay.empty")}
               </p>
             </div>
-          </motion.div>
+          </m.div>
         </div>
+        </ModalDialog>
       ) : null}
     </AnimatePresence>
   );

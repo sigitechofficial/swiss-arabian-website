@@ -74,7 +74,7 @@ export function ErrorNote({ children }: { children: ReactNode }) {
  * (tokens and fonts apply) while it sits in the top layer. It cannot be
  * dismissed: the shared hook closes it when the bank answers.
  */
-export function SapilThreeDsModal({ src, frameRef, onFrameLoad }: PaymobThreeDsModalProps) {
+export function SapilThreeDsModal({ src, frameRef, onFrameLoad, onCancel, cancelling }: PaymobThreeDsModalProps) {
   const t = useSapilCopy();
   const ref = useRef<HTMLDialogElement>(null);
   useLockPageScroll();
@@ -114,6 +114,16 @@ export function SapilThreeDsModal({ src, frameRef, onFrameLoad }: PaymobThreeDsM
         sandbox="allow-scripts allow-forms allow-same-origin allow-popups"
         onLoad={onFrameLoad}
       />
+      <div className="px-[24px] py-[12px] border-t border-sapil-line text-center">
+        <button
+          type="button"
+          onClick={onCancel}
+          disabled={cancelling}
+          className="text-[13px] text-sapil-ink-2 underline disabled:opacity-60"
+        >
+          {t("checkout.threeDsCancel")}
+        </button>
+      </div>
     </dialog>
   );
 }

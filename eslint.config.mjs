@@ -31,6 +31,47 @@ const eslintConfig = defineConfig([
     },
   },
   {
+    // Accessible names are shopper wording: they come from the messages (`useShopCopy`), never
+    // from English written in the markup (UAE-G368). Trade names are named constants.
+    files: ["src/**/*.tsx"],
+    ignores: ["src/**/*.test.tsx", "src/**/*.spec.tsx", "src/brands/*/kit/**"],
+    rules: {
+      "no-restricted-syntax": [
+        "error",
+        ...[
+          "> Literal",
+          "> JSXExpressionContainer > Literal",
+          "> JSXExpressionContainer > ConditionalExpression > Literal",
+          "> JSXExpressionContainer > LogicalExpression > Literal",
+          "> JSXExpressionContainer > TemplateLiteral > TemplateElement",
+        ].map((path) => ({
+          selector: `JSXAttribute[name.name=/^aria-(label|roledescription|valuetext|placeholder)$/] ${path}[value=/[A-Za-z]/]`,
+          message:
+            "Accessible names are shopper wording: use a message (useShopCopy), not English in the markup.",
+        })),
+      ],
+    },
+  },
+  {
+    // Animations use LazyMotion's light `m` components: the full `motion` bundles every feature into
+    // the first load (UAE-G377). LazyMotion `strict` (src/app/providers.tsx) refuses it at run time.
+    files: ["src/**/*.ts", "src/**/*.tsx"],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        {
+          paths: [
+            {
+              name: "framer-motion",
+              importNames: ["motion"],
+              message: "Use `m` (LazyMotion) instead of `motion`: see src/app/providers.tsx.",
+            },
+          ],
+        },
+      ],
+    },
+  },
+  {
     files: [
       "src/features/home/components/**/*.tsx",
       "src/components/layout/SiteHeader.tsx",

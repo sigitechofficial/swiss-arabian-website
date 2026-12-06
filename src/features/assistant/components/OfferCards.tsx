@@ -1,5 +1,6 @@
 "use client";
 
+import type { AccentClass } from "./accentClass";
 import { useEffect, useState } from "react";
 import { LocaleLink } from "@/lib/i18n/LocaleLink";
 import { useAssistantCopy } from "@/features/assistant/assistantCopy";
@@ -13,7 +14,7 @@ const OFFER_PAGE = /^\/offers\/[a-z0-9][a-z0-9_%-]*$/i;
  * with a Copy button when the shop shows it, and a button to the offer's products. A code the shop does
  * not show is never guessed: the card then says a code is needed at checkout.
  */
-function OfferCard({ offer, accent }: { offer: AssistantOfferCard; accent: string }) {
+function OfferCard({ offer, accent }: { offer: AssistantOfferCard; accent: AccentClass }) {
   const copy = useAssistantCopy();
   const [copied, setCopied] = useState<"done" | "failed" | null>(null);
 
@@ -98,8 +99,7 @@ function OfferCard({ offer, accent }: { offer: AssistantOfferCard; accent: strin
         <LocaleLink
           href={page}
           data-assistant-offer-shop
-          className="mt-3 flex items-center justify-center rounded-full py-2 text-center text-[12px] font-semibold text-white no-underline transition hover:opacity-90"
-          style={{ backgroundColor: accent }}
+          className={`mt-3 flex items-center justify-center rounded-full py-2 text-center text-[12px] font-semibold text-white no-underline transition hover:opacity-90 ${accent}`}
         >
           {copy("assistant.offers.shop")}
         </LocaleLink>
@@ -109,7 +109,7 @@ function OfferCard({ offer, accent }: { offer: AssistantOfferCard; accent: strin
 }
 
 /** The live offers an answer is about, as cards under it. */
-export function OfferCards({ offers, accent }: { offers: AssistantOfferCard[]; accent: string }) {
+export function OfferCards({ offers, accent }: { offers: AssistantOfferCard[]; accent: AccentClass }) {
   const copy = useAssistantCopy();
   if (offers.length === 0) return null;
   return (

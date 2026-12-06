@@ -24,6 +24,7 @@ const ordersView = (chat: { return: boolean; exchange: boolean }): AssistantAfte
     {
       orderId: ORDER,
       orderNumber: NUMBER,
+      displayNumber: NUMBER,
       placedAt: "2026-11-20T10:00:00.000Z",
       itemCount: 2,
       statusLabel: "Delivered",
@@ -51,6 +52,7 @@ const estimate = (refund: string) =>
   ({
     orderId: ORDER,
     orderNumber: NUMBER,
+    displayNumber: NUMBER,
     currencyCode: "AED",
     policyVersion: null,
     isEstimate: true,
@@ -84,6 +86,7 @@ const views: Record<string, AssistantFlowView> = {
       {
         orderId: ORDER,
         orderNumber: NUMBER,
+        displayNumber: NUMBER,
         placedAt: "2026-11-20T10:00:00.000Z",
         itemCount: 2,
         statusLabel: "Delivered",
@@ -258,6 +261,7 @@ const exchangeEstimate = (direction: "EVEN" | "CUSTOMER_OWES" | "REFUND_DUE", pa
   ({
     orderId: ORDER,
     orderNumber: NUMBER,
+    displayNumber: NUMBER,
     currencyCode: "AED",
     isEstimate: true,
     reasonCode: "WRONG_VARIANT",

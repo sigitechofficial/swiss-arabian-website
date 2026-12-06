@@ -39,7 +39,7 @@ function AreaLinks({ title, areas }: { title: string; areas: Array<{ slug: strin
   if (!areas.length) return null;
   return (
     <section className="mt-16 border-t border-sa-border pt-10" aria-labelledby="store-areas-heading">
-      <h2 id="store-areas-heading" className="text-[11px] font-semibold uppercase tracking-[0.18em] text-gold">
+      <h2 id="store-areas-heading" className="text-[11px] font-semibold uppercase tracking-[0.18em] text-gold-text">
         {title}
       </h2>
       <ul className="mt-4 flex flex-wrap gap-2.5">
@@ -72,7 +72,7 @@ export function StoresPageView({ data }: { data: StoreLocatorData }) {
         <SaBreadcrumbs items={[{ label: t("home"), href: "/" }, { label: t("pages.stores.title") }]} />
         <Reveal fade>
           <header className="mt-6 max-w-[720px]">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-gold">{t("stores.eyebrow")}</p>
+            <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-gold-text">{t("stores.eyebrow")}</p>
             <h1 className="mt-3 font-sans text-[clamp(2rem,4.5vw,3rem)] font-medium tracking-[-0.02em] text-sa-primary">
               {t("stores.title", { brand })}
             </h1>
@@ -100,7 +100,7 @@ export function StoreAreaPageView({ data }: { data: StoreAreaData }) {
           items={[{ label: t("home"), href: "/" }, { label: t("pages.stores.title"), href: storesPath() }, { label: data.area.name }]}
         />
         <header className="mt-6 max-w-[720px]">
-          <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-gold">{t("stores.eyebrow")}</p>
+          <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-gold-text">{t("stores.eyebrow")}</p>
           <h1 className="mt-3 font-sans text-[clamp(2rem,4.5vw,3rem)] font-medium tracking-[-0.02em] text-sa-primary">
             {t("stores.storesIn", { area: data.area.name })}
           </h1>

@@ -297,13 +297,21 @@ export async function proxy(request: NextRequest) {
   // URL redirects from the admin (imported from Shopify or added by hand), for
   // the website's market: a market address decides it, else the market cookie.
   if (storefrontHost) {
-    const zone = segment ? pageMarketCode : site.siteMarketCode ? null : zoneCookie;
+    // The address alone decides the market (a market website or a `/~CODE` segment), or the
+    // shopper does (their market cookie or first-visit country on a shared address).
+    const marketFromShopper = !segment && !site.siteMarketCode;
+    const zone = segment ? pageMarketCode : marketFromShopper ? zoneCookie : null;
     const target = matchRedirect(await redirectsFor(storefrontHost, zone), page);
     if (target) {
       const location = redirectLocation(target, request.nextUrl);
       // A path on this address stays in the market's segment.
       if (segment && location.origin === request.nextUrl.origin) location.pathname = inSegment(location.pathname);
-      return NextResponse.redirect(location, 301);
+      if (!marketFromShopper) return NextResponse.redirect(location, 301);
+      // Another shopper's market may send the same address elsewhere: a permanent redirect would be
+      // cached by browsers and shared caches for everyone (UAE-G370). Temporary and private instead.
+      const response = NextResponse.redirect(location, 307);
+      response.headers.set("cache-control", "private, no-store");
+      return response;
     }
   }
 

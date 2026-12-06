@@ -1,5 +1,7 @@
 "use client";
 
+import type { AccentClass } from "./accentClass";
+
 /**
  * The assistant's mark: a small sparkle in the brand colour on a light disc with a fine ring, so it reads
  * as the house's concierge (never as a person, and not as a shopping-cart icon). `online` adds the status dot
@@ -12,7 +14,7 @@ export function AssistantAvatar({
 }: {
   size?: number;
   /** The brand colour class (bg-brand-accent): used as the sparkle's colour. */
-  accent: string;
+  accent: AccentClass;
   online?: boolean;
   /** Kept for callers that still pass it. */
   ring?: boolean;

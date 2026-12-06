@@ -214,24 +214,33 @@ describe("Sapil UI kit", () => {
     expect(screen.getByText("Shipping").closest("details")).toHaveAttribute("open");
   });
 
-  it("Drawer is a labelled modal dialog, inert when closed, closes on Escape", () => {
+  it("Drawer is a modal <dialog>: open only while open, focus inside, Escape closes (UAE-G373)", () => {
     const onClose = vi.fn();
     const { rerender } = render(
       <Drawer open={false} onClose={onClose} title="Your bag">
         <p>Lines</p>
       </Drawer>,
     );
-    // closed: inert (browsers drop it from the a11y tree and tab order)
-    expect(screen.getByRole("dialog", { hidden: true })).toHaveAttribute("inert");
+    const dialog = document.querySelector("dialog") as HTMLDialogElement;
+    expect(dialog).not.toBeNull();
+    expect(dialog.open).toBe(false);
     rerender(
       <Drawer open onClose={onClose} title="Your bag" count={2}>
         <p>Lines</p>
       </Drawer>,
     );
-    expect(screen.getByRole("dialog", { name: /Your bag/ })).toHaveAttribute("aria-modal", "true");
+    expect(dialog.open).toBe(true);
+    expect(screen.getByRole("dialog", { name: /Your bag/ })).toBe(dialog);
     expect(screen.getByRole("button", { name: "Close bag" })).toHaveFocus();
-    fireEvent.keyDown(window, { key: "Escape" });
+    fireEvent(dialog, new Event("cancel", { cancelable: true }));
     expect(onClose).toHaveBeenCalled();
+    rerender(
+      <Drawer open={false} onClose={onClose} title="Your bag" count={2}>
+        <p>Lines</p>
+      </Drawer>,
+    );
+    // jsdom has no transitions: it closes at once.
+    expect(dialog.open).toBe(false);
   });
 
   it("Dialog and Toast render accessible containers", () => {

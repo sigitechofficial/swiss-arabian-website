@@ -32,7 +32,7 @@ export function StarRating({
     >
       {[1, 2, 3, 4, 5].map((star) => {
         const isOn = star <= filled;
-        const className = `text-gold ${interactive ? "cursor-pointer" : ""}`;
+        const className = `text-gold-text ${interactive ? "cursor-pointer" : ""}`;
         if (!interactive) {
           return (
             <Star

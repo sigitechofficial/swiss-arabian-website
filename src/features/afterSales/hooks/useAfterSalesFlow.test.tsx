@@ -157,6 +157,41 @@ describe("useAfterSalesFlow", () => {
     expect(after.result.current.step).toBe("choose");
   });
 
+  it("sends the same request id again after a lost answer, even after a reload (UAE-G379)", async () => {
+    h.createReturn.mockRejectedValueOnce(new TypeError("Failed to fetch"));
+    const first = renderHook(() => useAfterSalesFlow({ target: customer, locale: "en" }));
+    walkToReview(first.result);
+    await act(async () => {
+      await first.result.current.submit();
+    });
+    const sentKey = (h.createReturn.mock.calls[0]?.[0] as { dto: { idempotencyKey?: string } }).dto.idempotencyKey;
+    expect(sentKey).toMatch(/^[0-9a-f-]{36}$/);
+    first.unmount();
+
+    h.createReturn.mockResolvedValue({ returnRequestId: "r1", returnNumber: "RN-1", status: "REQUESTED" });
+    const again = renderHook(() => useAfterSalesFlow({ target: customer, locale: "en" }));
+    await act(async () => {
+      await again.result.current.submit();
+    });
+    expect((h.createReturn.mock.calls[1]?.[0] as { dto: { idempotencyKey?: string } }).dto.idempotencyKey).toBe(sentKey);
+  });
+
+  it("a changed request gets a new id", async () => {
+    h.createReturn.mockRejectedValue(new TypeError("Failed to fetch"));
+    const { result } = renderHook(() => useAfterSalesFlow({ target: customer, locale: "en" }));
+    walkToReview(result);
+    await act(async () => {
+      await result.current.submit();
+    });
+    act(() => result.current.setReason("WRONG_ITEM"));
+    await act(async () => {
+      await result.current.submit();
+    });
+    const keys = h.createReturn.mock.calls.map((call) => (call[0] as { dto: { idempotencyKey?: string } }).dto.idempotencyKey);
+    expect(keys).toHaveLength(2);
+    expect(keys[0]).not.toBe(keys[1]);
+  });
+
   it("never resumes past a step that is no longer complete (the item is gone)", () => {
     const first = renderHook(() => useAfterSalesFlow({ target: customer, locale: "en" }));
     walkToReview(first.result);

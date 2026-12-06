@@ -251,6 +251,12 @@ export type CatalogMetadataInput = {
    * it. hreflang and Open Graph then name only those (UAE-G179). Omitted: every language.
    */
   servedLanguages?: ServedLanguagesFor;
+  /**
+   * The page exists in its own language only (a Journal post is written in one language): no
+   * hreflang to the market's other languages or other markets, whose addresses would 404, and no
+   * Open Graph alternate locales. The canonical stays (UAE-G371).
+   */
+  singleLanguage?: boolean;
 };
 
 const META_DESCRIPTION_MAX = 160;
@@ -297,6 +303,11 @@ export async function catalogMetadata(
     t: await getTranslator(input.locale),
     localeConfig: servedLocaleConfig(marketConfig, ownServed),
   });
+  if (input.singleLanguage) {
+    metadata.alternates = { canonical: metadata.alternates?.canonical };
+    metadata.openGraph = { ...metadata.openGraph, alternateLocale: [] };
+    return metadata;
+  }
   // On a market website: hreflang across the brand's market websites.
   const languages = await crossMarketLanguages(input.path, input.servedLanguages, ownServed);
   if (languages) metadata.alternates = { ...metadata.alternates, languages };

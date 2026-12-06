@@ -1,7 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { MotionConfig } from "framer-motion";
+import { LazyMotion, MotionConfig } from "framer-motion";
 import { AuthSessionProvider } from "@/providers/AuthSessionProvider";
 import { CartSessionProvider } from "@/providers/CartSessionProvider";
 import { LocaleProvider } from "@/providers/LocaleProvider";
@@ -17,6 +17,9 @@ import type { LocaleConfig, ShopLocale } from "@/lib/i18n/locales";
 import type { MessageDictionary } from "@/lib/i18n/messages";
 import { SiteIntegrationsProvider } from "@/lib/site/SiteIntegrationsProvider";
 import type { SiteIntegrations } from "@/lib/site/siteIntegrations.types";
+
+/** The animation features the site uses (DOM animations, exit, gestures, in view), loaded on demand. */
+const loadMotionFeatures = () => import("@/lib/motion/features").then((mod) => mod.default);
 
 export function AppProviders({
   children,
@@ -47,6 +50,8 @@ export function AppProviders({
     <MarketTimeZoneProvider timeZone={marketTimeZone}>
       <ThemeProvider>
         <MotionConfig reducedMotion="user">
+          {/* Animation features load after the page, not with it; `strict`: only the light `m` (UAE-G377). */}
+          <LazyMotion features={loadMotionFeatures} strict>
           <QueryProvider>
             <LocaleProvider locale={locale}>
               <MarketProvider>
@@ -60,6 +65,7 @@ export function AppProviders({
               </MarketProvider>
             </LocaleProvider>
           </QueryProvider>
+          </LazyMotion>
         </MotionConfig>
       </ThemeProvider>
     </MarketTimeZoneProvider>

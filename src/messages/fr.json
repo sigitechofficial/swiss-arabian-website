@@ -124,6 +124,9 @@
   },
   "promo.upTo": "Jusqu’à",
   "promo.off": "de remise",
+  "promo.offerWord": {
+    "other": "Offres"
+  },
   "promo.percentOff": "-{percent} %",
   "promo.forYou": "Offres pour vous",
   "promo.viewAll": "Voir toutes les offres",
@@ -2499,7 +2502,6 @@
   "pdp.composition.perfumer": "Parfumeur",
   "pdp.composition.format": "Format",
   "pdp.composition.collection": "Collection",
-  "pdp.composition.origin": "Origine",
   "pdp.composition.code": "Code produit : {code}",
   "cms.preview.expired": "Aperçu expiré",
   "cms.preview.expiredBody": "Cette session d’aperçu du brouillon est introuvable ou a expiré. Ouvrez à nouveau l’aperçu depuis l’administration.",
@@ -2525,8 +2527,6 @@
   "catalog.sort.featured": "Sélection",
   "catalog.sort.priceAsc": "Prix : croissant",
   "catalog.sort.priceDesc": "Prix : décroissant",
-  "catalog.sort.rating": "Avis clients",
-  "catalog.sort.bestSelling": "Meilleures ventes",
   "catalog.filters.close": "Fermer les filtres",
   "catalog.filters.price": "Prix",
   "catalog.filters.minPrice": "Prix minimum",

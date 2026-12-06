@@ -1,5 +1,6 @@
 "use client";
 
+import type { AccentClass } from "./accentClass";
 import { useBag } from "@/features/cart/hooks/useBag";
 import { showsDistinctSize } from "@/features/cart/utils/showsDistinctSize";
 import { resolveCatalogImageUrl } from "@/features/catalog/utils/resolveCatalogImageUrl";
@@ -12,7 +13,7 @@ import { displayProductName } from "./productName";
  * The shopper's bag inside the chat: the same lines, quantities and amount as the bag drawer, with
  * the same actions (the shop's own `useBag`), so a change here is a change to the real bag.
  */
-export function ChatBag({ accent }: { accent: string }) {
+export function ChatBag({ accent }: { accent: AccentClass }) {
   const copy = useAssistantCopy();
   const { orderedLines, setLineQuantity, removeLine, amountDue, currency, checkoutBlocked, syncing } = useBag();
 

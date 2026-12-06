@@ -2,7 +2,7 @@
 
 import { LocaleLink } from "@/lib/i18n/LocaleLink";
 import { useQuery } from "@tanstack/react-query";
-import { motion, type Variants } from "framer-motion";
+import { m, type Variants } from "framer-motion";
 import { catalogKeys, fetchCollectionProducts } from "@/features/catalog/api/catalog.service";
 import { imagesSettled, useLoadedImages } from "@/features/catalog/hooks/useLoadedImages";
 import { stripHtml } from "@/features/catalog/utils/catalogHtml";
@@ -120,7 +120,7 @@ export function MegaShowcase({
 
   if (waiting) {
     return (
-      <motion.div className={megaProducts} variants={itemVariants} aria-busy="true">
+      <m.div className={megaProducts} variants={itemVariants} aria-busy="true">
         {Array.from({ length: MEGA_PRODUCT_COUNT }, (_, i) => (
           <span className={megaProd} key={i} aria-hidden="true">
             <span className={megaProdMediaLoading} />
@@ -128,7 +128,7 @@ export function MegaShowcase({
             <span className={megaSkel} />
           </span>
         ))}
-      </motion.div>
+      </m.div>
     );
   }
 
@@ -138,18 +138,18 @@ export function MegaShowcase({
 
   if (products.length) {
     return (
-      <motion.div className={megaProducts} variants={itemVariants} role="list">
+      <m.div className={megaProducts} variants={itemVariants} role="list">
         {products.slice(0, MEGA_PRODUCT_COUNT).map((product) => (
           <ProductTile key={product.id} product={product} />
         ))}
-      </motion.div>
+      </m.div>
     );
   }
 
   if (!item.promo) return null;
 
   return (
-    <motion.div className={megaPromo} variants={itemVariants}>
+    <m.div className={megaPromo} variants={itemVariants}>
       <div className={item.promo.cover ? `${megaPromoMedia} ${megaPromoMediaCover}` : megaPromoMedia}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={item.promo.image} alt="" loading="lazy" />
@@ -158,6 +158,6 @@ export function MegaShowcase({
       <LocaleLink className={megaPromoCta} href={item.promo.href}>
         {item.promo.cta}
       </LocaleLink>
-    </motion.div>
+    </m.div>
   );
 }

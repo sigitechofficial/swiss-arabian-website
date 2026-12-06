@@ -22,8 +22,6 @@ function product(extra: Partial<CatalogProduct>): CatalogProduct {
     concentration: null,
     collection: "",
     note: "",
-    rating: 0,
-    sales: 0,
     ...extra,
   } as CatalogProduct;
 }

@@ -14,6 +14,13 @@ export default defineConfig({
     environment: "jsdom",
     setupFiles: ["./src/test/setup.ts"],
     globals: true,
+    // Component tests render whole widgets and pages in jsdom (the shopping assistant, checkout,
+    // subscriptions): the slowest take 2-4.5 s on their own, and the full suite runs one worker per
+    // CPU, so their wall time grows with machine load. Vitest's 5 s default then failed tests that
+    // pass alone (UAE-G380). The limit sits at about three times the slowest test alone: it still
+    // stops a test that hangs.
+    testTimeout: 15_000,
+    hookTimeout: 15_000,
   },
   resolve: {
     alias: {

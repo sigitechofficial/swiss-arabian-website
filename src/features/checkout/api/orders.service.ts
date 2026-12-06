@@ -93,6 +93,23 @@ export async function releaseOrderToCart(orderId: string): Promise<ReleaseOrderT
   );
 }
 
+export type AbandonPaymentStepResponse = {
+  orderId: string;
+  /** CLOSED_AT_PROVIDER · RECORDED (a late success still counts) · NOTHING_OPEN */
+  outcome: "CLOSED_AT_PROVIDER" | "RECORDED" | "NOTHING_OPEN";
+};
+
+/**
+ * The shopper cancelled the bank's 3-D Secure step (DECISIONS #9): the open payment is closed at
+ * the provider where it can be, else recorded. The order stays payable: they can pay again at once.
+ */
+export async function abandonPaymentStep(orderId: string): Promise<AbandonPaymentStepResponse> {
+  return apiPost<AbandonPaymentStepResponse>(
+    `/storefront/orders/${encodeURIComponent(orderId)}/payment/abandon?${buildGuestParam().toString()}`,
+    {},
+  );
+}
+
 export async function getPaymentStatus(
   orderId: string,
 ): Promise<OrderPaymentStatusResponse> {

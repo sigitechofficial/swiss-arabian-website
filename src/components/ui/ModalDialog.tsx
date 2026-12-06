@@ -1,0 +1,88 @@
+"use client";
+
+import { useEffect, useEffectEvent, useRef, type ReactNode, type RefObject } from "react";
+
+/**
+ * The site's one modal dialog (UAE-G373), on the browser's own `<dialog>.showModal()`:
+ * - the page behind is inert (no Tab, click or screen-reader reading outside the dialog);
+ * - Tab stays inside it; Escape asks to close (`onClose`), unless `dismissible` is false;
+ * - focus moves in when it opens (`initialFocus`, else its first control, else the dialog) and
+ *   goes back to what had it when it closes;
+ * - the page behind does not scroll while it is open.
+ *
+ * It fills the screen and is transparent: the caller draws its own backdrop and panel inside it,
+ * so each sheet, drawer and modal keeps its look. Rendered only while `open`.
+ */
+export function ModalDialog({
+  open,
+  onClose,
+  label,
+  labelledBy,
+  describedBy,
+  initialFocus,
+  dismissible = true,
+  className = "",
+  children,
+}: {
+  open: boolean;
+  onClose: () => void;
+  /** Accessible name, when no visible title names the dialog. */
+  label?: string;
+  /** Id of the visible title that names the dialog. */
+  labelledBy?: string;
+  describedBy?: string;
+  /** What gets focus when it opens; default: the first control inside. */
+  initialFocus?: RefObject<HTMLElement | null>;
+  /** False: Escape does not close it (a step the shopper must finish or cancel with a button). */
+  dismissible?: boolean;
+  className?: string;
+  children: ReactNode;
+}) {
+  const ref = useRef<HTMLDialogElement>(null);
+  const requestClose = useEffectEvent(() => {
+    if (dismissible) onClose();
+  });
+  const focusTarget = useEffectEvent(() => initialFocus?.current ?? null);
+
+  useEffect(() => {
+    const dialog = ref.current;
+    if (!open || !dialog) return;
+    const previous = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    if (!dialog.open) dialog.showModal();
+    document.body.classList.add("overflow-hidden");
+    const target =
+      focusTarget() ??
+      dialog.querySelector<HTMLElement>(
+        'button:not([disabled]), a[href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), iframe, [tabindex]:not([tabindex="-1"])',
+      ) ??
+      dialog;
+    target.focus();
+    const onCancel = (event: Event) => {
+      // Escape: the caller decides (it unmounts the dialog by setting `open` to false).
+      event.preventDefault();
+      requestClose();
+    };
+    dialog.addEventListener("cancel", onCancel);
+    return () => {
+      dialog.removeEventListener("cancel", onCancel);
+      if (dialog.open) dialog.close();
+      document.body.classList.remove("overflow-hidden");
+      previous?.focus();
+    };
+  }, [open]);
+
+  if (!open) return null;
+
+  return (
+    <dialog
+      ref={ref}
+      aria-label={labelledBy ? undefined : label}
+      aria-labelledby={labelledBy}
+      aria-describedby={describedBy}
+      tabIndex={-1}
+      className={`fixed inset-0 m-0 h-dvh max-h-none w-screen max-w-none overflow-hidden border-0 bg-transparent p-0 text-inherit outline-none backdrop:bg-transparent ${className}`}
+    >
+      {children}
+    </dialog>
+  );
+}

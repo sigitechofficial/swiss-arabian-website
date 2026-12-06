@@ -1,5 +1,6 @@
 "use client";
 
+import { ModalDialog } from "@/components/ui/ModalDialog";
 import {
   useEffect,
   useEffectEvent,
@@ -8,15 +9,13 @@ import {
   type ComponentType,
   type RefObject,
 } from "react";
-import { createPortal } from "react-dom";
-import { pollUntilPaymentSettles } from "../api/orders.service";
+import { abandonPaymentStep, pollUntilPaymentSettles } from "../api/orders.service";
 import {
   checkoutUrlFromIframe,
   finishPaidCheckout,
   installPaymobThreeDsCapture,
   paymobIframeReturnAction,
 } from "../utils/paymobThreeDs";
-import { useHydrated } from "@/hooks/useHydrated";
 import { englishTranslator, type Translator } from "@/lib/i18n/messages";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
 
@@ -35,6 +34,10 @@ export type PaymobThreeDsModalProps = {
   src: string;
   frameRef: RefObject<HTMLIFrameElement | null>;
   onFrameLoad: () => void;
+  /** The shopper leaves the bank's step (DECISIONS #9): the payment is abandoned on the server. */
+  onCancel: () => void;
+  /** True while the cancel is being sent. */
+  cancelling: boolean;
 };
 
 /**
@@ -53,6 +56,7 @@ export function usePaymobThreeDsModal(
   const [challengeErrorCode, setChallengeErrorCode] = useState<PaymobThreeDsError | null>(null);
   const finishing = useRef(false);
   const frameRef = useRef<HTMLIFrameElement | null>(null);
+  const [cancelling, setCancelling] = useState(false);
 
   useEffect(() => {
     finishing.current = false;
@@ -77,6 +81,25 @@ export function usePaymobThreeDsModal(
   function onCancel() {
     closeModal();
     setChallengeErrorCode("cancelled");
+  }
+
+  /**
+   * The shopper's Cancel (DECISIONS #9): the server abandons the open payment (closed at the
+   * provider where it can be; a late success is still recorded), then the shopper can pay again.
+   * Pressed after the bank already answered: the answer wins (finishing).
+   */
+  async function cancelByShopper() {
+    if (!orderId || finishing.current || cancelling) return;
+    setCancelling(true);
+    try {
+      await abandonPaymentStep(orderId);
+      if (!finishing.current) onCancel();
+    } catch {
+      // Not recorded: the step stays open (the bank's answer or the order status poll still ends it).
+      setChallengeErrorCode(null);
+    } finally {
+      setCancelling(false);
+    }
   }
 
   function handleFrameLocation(frame: HTMLIFrameElement | null) {
@@ -129,6 +152,8 @@ export function usePaymobThreeDsModal(
         src={challengeUrl}
         frameRef={frameRef}
         onFrameLoad={() => handleFrameLocation(frameRef.current)}
+        onCancel={() => void cancelByShopper()}
+        cancelling={cancelling}
       />
     ) : null,
   };
@@ -145,20 +170,25 @@ export function useLockPageScroll() {
   }, []);
 }
 
-function PaymobThreeDsModal({ src, frameRef, onFrameLoad }: PaymobThreeDsModalProps) {
-  // Portal target (document.body) exists only after hydration.
+/**
+ * Swiss Arabian's 3-D Secure overlay, on the site's modal dialog (UAE-G373): focus moves to the
+ * bank's page and stays in the dialog, the checkout behind is inert. It cannot be dismissed: the
+ * shared hook closes it when the bank answers (the bank page's own cancel included).
+ */
+function PaymobThreeDsModal({ src, frameRef, onFrameLoad, onCancel, cancelling }: PaymobThreeDsModalProps) {
   const t = useShopCopy();
-  const mounted = useHydrated();
-  useLockPageScroll();
 
-  if (!mounted) return null;
-
-  return createPortal(
-    <div className="fixed inset-0 z-[400] flex items-center justify-center bg-[#241f1b]/50 p-3 sm:p-6">
+  return (
+    <ModalDialog
+      open
+      onClose={() => undefined}
+      dismissible={false}
+      labelledBy="paymob-3ds-title"
+      initialFocus={frameRef}
+      className="z-[400]"
+    >
+    <div className="flex h-full items-center justify-center bg-[#241f1b]/50 p-3 sm:p-6">
       <div
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="paymob-3ds-title"
         className="flex h-[min(760px,92vh)] w-full max-w-[520px] flex-col overflow-hidden rounded-2xl bg-white shadow-[0_24px_80px_rgba(36,31,27,0.28)]"
       >
         <div className="border-b border-[#eee6d8] px-5 py-4 text-center">
@@ -176,8 +206,18 @@ function PaymobThreeDsModal({ src, frameRef, onFrameLoad }: PaymobThreeDsModalPr
           sandbox="allow-scripts allow-forms allow-same-origin allow-popups"
           onLoad={onFrameLoad}
         />
+        <div className="border-t border-[#eee6d8] px-5 py-3 text-center">
+          <button
+            type="button"
+            onClick={onCancel}
+            disabled={cancelling}
+            className="cursor-pointer border-0 bg-transparent p-0 text-[0.85rem] text-ink underline disabled:opacity-60"
+          >
+            {t("checkout.paymob.threeDs.cancel")}
+          </button>
+        </div>
       </div>
-    </div>,
-    document.body,
+    </div>
+    </ModalDialog>
   );
 }

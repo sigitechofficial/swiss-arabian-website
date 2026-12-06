@@ -539,7 +539,6 @@ export function ProductCatalogView({
                 total={allCount}
                 sort={sort}
                 onSort={setSort}
-                serverFiltered={serverFiltered}
               />
               <CatalogActiveFilters chips={activeChips} onRemove={removeFilter} onClearAll={clearAllFilters} />
               {updating ? (

@@ -3,7 +3,7 @@
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
 
 import { LocaleLink } from "@/lib/i18n/LocaleLink";
-import { AnimatePresence, motion, type Variants } from "framer-motion";
+import { AnimatePresence, m, type Variants } from "framer-motion";
 import { PRIMARY_NAV, type ChromeNavItem } from "@/features/home/constants/chromeNav";
 import { mega, megaCols, megaHeading, megaInner, megaList, primaryNav, primaryNavCaret, primaryNavItem, primaryNavLink, primaryNavLinkAccent, primaryNavList, visuallyHidden } from "@/styles/siteChrome";
 import { MegaShowcase } from "../MegaShowcase";
@@ -85,7 +85,7 @@ export function NavbarPrimary({
               </button>
               <AnimatePresence>
                 {isOpen ? (
-                  <motion.div
+                  <m.div
                     className={mega}
                     id={`mega-${item.id}`}
                     variants={megaPanelVariants}
@@ -101,7 +101,7 @@ export function NavbarPrimary({
                     <div className={megaInner}>
                       <div className={megaCols}>
                         {item.groups.map((group) => (
-                          <motion.div key={group.heading} variants={megaItemVariants}>
+                          <m.div key={group.heading} variants={megaItemVariants}>
                             <p className={megaHeading}>
                               {group.href ? (
                                 <LocaleLink href={group.href}>{group.heading}</LocaleLink>
@@ -117,12 +117,12 @@ export function NavbarPrimary({
                                 </li>
                               ))}
                             </ul>
-                          </motion.div>
+                          </m.div>
                         ))}
                       </div>
                       <MegaShowcase item={item} itemVariants={megaItemVariants} />
                     </div>
-                  </motion.div>
+                  </m.div>
                 ) : null}
               </AnimatePresence>
             </li>

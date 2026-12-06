@@ -151,7 +151,9 @@ describe("SapilChrome", () => {
     // the header's collection links are not used when the menu has items
     expect(within(screen.getByRole("navigation", { name: "Shop by" })).queryByRole("link", { name: "Sarab" })).toBeNull();
     // the phone menu's quick links are the same chips
-    const phone = screen.getByRole("dialog", { name: "Menu", hidden: true });
+    // The phone menu is a modal <dialog> (UAE-G373): its links are read once it is open.
+    fireEvent.click(screen.getByRole("button", { name: "Open menu" }));
+    const phone = screen.getByRole("dialog", { name: "Menu" });
     expect(within(phone).getByRole("link", { name: "Find your mood", hidden: true })).toHaveAttribute("href", "/#mood");
     expect(within(phone).getByRole("link", { name: "Under AED 99", hidden: true })).toBeInTheDocument();
   });

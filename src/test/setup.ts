@@ -1,5 +1,13 @@
 import "@testing-library/jest-dom/vitest";
+import { configure } from "@testing-library/react";
 import { afterEach } from "vitest";
+
+/**
+ * findBy… / waitFor wait up to 5 s (Testing Library's default is 1 s). Under the full suite's load
+ * (one worker per CPU) a component's first data can take longer than 1 s to arrive, and a correct
+ * test then failed (UAE-G380). The test time limit (vitest.config.ts) stays above this.
+ */
+configure({ asyncUtilTimeout: 5_000 });
 
 /**
  * Tests run as a local website (src/lib/config/runtime.ts): an explicit
@@ -50,3 +58,35 @@ afterEach(() => {
     window.sessionStorage.clear();
   }
 });
+
+/**
+ * jsdom has no `<dialog>.showModal()` / `close()`. A minimal stand-in so components on the site's
+ * ModalDialog render in tests: `open` reflects the state and `close` fires the "close" event.
+ * Inertness and the top layer are the browser's own and are not simulated.
+ */
+if (typeof HTMLDialogElement !== "undefined" && !HTMLDialogElement.prototype.showModal) {
+  HTMLDialogElement.prototype.showModal = function showModal(this: HTMLDialogElement) {
+    this.setAttribute("open", "");
+  };
+  HTMLDialogElement.prototype.show = function show(this: HTMLDialogElement) {
+    this.setAttribute("open", "");
+  };
+  HTMLDialogElement.prototype.close = function close(this: HTMLDialogElement) {
+    if (!this.hasAttribute("open")) return;
+    this.removeAttribute("open");
+    this.dispatchEvent(new Event("close"));
+  };
+  // As browsers do: Escape asks the topmost open modal dialog to close ("cancel" event).
+  document.addEventListener(
+    "keydown",
+    (event) => {
+      if (event.key !== "Escape") return;
+      const dialogs = document.querySelectorAll<HTMLDialogElement>("dialog[open]");
+      const top = dialogs[dialogs.length - 1];
+      if (!top) return;
+      const cancel = new Event("cancel", { cancelable: true });
+      if (top.dispatchEvent(cancel)) top.close();
+    },
+    true,
+  );
+}

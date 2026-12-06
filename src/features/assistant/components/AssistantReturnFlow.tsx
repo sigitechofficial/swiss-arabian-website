@@ -1,5 +1,6 @@
 "use client";
 
+import type { AccentClass } from "./accentClass";
 import { useState } from "react";
 import { useLastDayFormat, useRequestDate } from "@/features/afterSales/hooks/useRequestDate";
 import { afterSalesOptionLabel } from "@/features/afterSales/utils/eligibility";
@@ -38,7 +39,7 @@ type Props = {
   /** Something the customer can retry (a network failure), shown above the buttons. */
   problem: string | null;
   locale: string;
-  accent: string;
+  accent: AccentClass;
   onStep: (action: AssistantFlowAction) => void;
   onConfirm: (reviewToken: string) => void;
   onCancel: () => void;
@@ -130,7 +131,7 @@ export function AssistantReturnFlow({ view, busy, problem, locale, accent, onSte
             >
               <span className="flex items-baseline justify-between gap-2">
                 <span className="font-medium">
-                  <Identifier value={order.orderNumber} />
+                  <Identifier value={order.displayNumber} />
                 </span>
                 <span className="shrink-0 opacity-70">{shortDate(order.placedAt)}</span>
               </span>
@@ -276,7 +277,7 @@ function ItemsStep({
   lines: AssistantFlowLineChoice[];
   busy: boolean;
   trouble: React.ReactNode;
-  accent: string;
+  accent: AccentClass;
   back: React.ReactNode;
   stop: React.ReactNode;
   onPick: (items: Array<{ orderLineId: string; quantity: number }>) => void;
@@ -369,7 +370,7 @@ function ReplacementStep({
   lines: AssistantFlowReplacementLine[];
   busy: boolean;
   trouble: React.ReactNode;
-  accent: string;
+  accent: AccentClass;
   back: React.ReactNode;
   stop: React.ReactNode;
   onPick: (replacements: Array<{ orderLineId: string; sku: string }>) => void;
@@ -458,7 +459,7 @@ function ReasonStep({
   initialDetail: string;
   busy: boolean;
   trouble: React.ReactNode;
-  accent: string;
+  accent: AccentClass;
   back: React.ReactNode;
   stop: React.ReactNode;
   onPick: (reasonCode: string, detail: string) => void;
@@ -544,7 +545,7 @@ function ReviewStep({
   blocked: "GIFT_REQUIRED" | "OUT_OF_STOCK" | null;
   busy: boolean;
   trouble: React.ReactNode;
-  accent: string;
+  accent: AccentClass;
   back: React.ReactNode;
   stop: React.ReactNode;
   onConfirm: () => void;

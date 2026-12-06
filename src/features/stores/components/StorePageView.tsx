@@ -14,7 +14,7 @@ import { StoreMap } from "./map/StoreMap";
 import { SaStatusLine } from "./SaStoreFinder";
 import { SaBreadcrumbs } from "./StoresPageView";
 
-const H2 = "text-[11px] font-semibold uppercase tracking-[0.18em] text-gold";
+const H2 = "text-[11px] font-semibold uppercase tracking-[0.18em] text-gold-text";
 const PRIMARY = "inline-flex items-center justify-center bg-terra px-6 py-3 text-[13px] font-semibold text-white transition-colors hover:bg-[var(--sa-action-primary-hover)]";
 const SECONDARY =
   "inline-flex items-center justify-center border border-sa-primary px-6 py-3 text-[13px] font-semibold text-sa-primary transition-colors hover:border-terra hover:text-terra";
@@ -103,7 +103,7 @@ export function StorePageView({ store }: { store: StoreDetail }) {
                         <tr key={d.day} className={`border-b border-sa-border ${now && i === 0 ? "font-semibold text-sa-primary" : "text-sa-secondary"}`}>
                           <th scope="row" className="py-2.5 pe-4 text-start font-[inherit]">
                             {now && i === 0 ? t("stores.today") : dayName(d.day, intl)}
-                            {d.label ? <span className="ms-2 text-[11px] font-semibold uppercase tracking-[0.1em] text-gold">{d.label}</span> : null}
+                            {d.label ? <span className="ms-2 text-[11px] font-semibold uppercase tracking-[0.1em] text-gold-text">{d.label}</span> : null}
                           </th>
                           <td className="py-2.5 text-end tabular-nums">
                             {dayHoursText(d, t, intl)}
@@ -137,7 +137,7 @@ export function StorePageView({ store }: { store: StoreDetail }) {
               <section className="mt-10 flex flex-wrap items-center gap-x-5 gap-y-2 text-[13px]">
                 {store.googleRating != null ? (
                   <span className="text-sa-primary">
-                    <span aria-hidden className="text-gold">★ </span>
+                    <span aria-hidden className="text-gold-text">★ </span>
                     {t("stores.googleRating", { rating: store.googleRating.toFixed(1) })}
                     {store.googleReviewCount ? <span className="text-sa-muted"> · {t("stores.reviews", { count: store.googleReviewCount })}</span> : null}
                   </span>
@@ -162,7 +162,7 @@ export function StorePageView({ store }: { store: StoreDetail }) {
                   {reviews.map((r) => (
                     <li key={r.id} className="border-b border-sa-border pb-4 last:border-b-0">
                       <p className="flex flex-wrap items-baseline gap-x-2 text-[13px]">
-                        <span className="text-gold" role="img" aria-label={t("stores.reviewStars", { rating: r.rating })}>
+                        <span className="text-gold-text" role="img" aria-label={t("stores.reviewStars", { rating: r.rating })}>
                           {"★".repeat(r.rating)}
                           <span className="text-sa-border">{"★".repeat(5 - r.rating)}</span>
                         </span>

@@ -1,5 +1,6 @@
 import { serverLocaleConfig } from "@/lib/i18n/serverLocaleConfig";
 import type { Metadata } from "next";
+import { notFound } from "next/navigation";
 import { pageMetadata } from "@/lib/seo/pageSeo";
 import { routeTranslator } from "@/lib/i18n/routeLocale";
 import { withLocalePrefix } from "@/lib/i18n/localePath";
@@ -25,19 +26,20 @@ export async function blogListingMetadata(page: number): Promise<Metadata> {
   const localeConfig = await serverLocaleConfig();
   requireBrandFeature("blog");
   const { locale, t } = await routeTranslator();
+  const result = await load(page);
+  requireBlogPage(result.totalPages, page);
   const metadata = await pageMetadata({
     path: "/blog",
     title: t("pages.blog.title"),
     description: t("pages.blog.description"),
+    // Each language has its own posts and page count: page 2+ names no other language (UAE-G366).
+    singleLanguage: page > 1,
   });
   if (page > 1) {
     // Page 2+ is its own page for search engines (self-canonical), not a copy of page 1.
-    const canonical = metadata.alternates?.canonical;
-    const base = typeof canonical === "string" ? canonical : withLocalePrefix("/blog", locale, localeConfig);
-    metadata.alternates = { ...metadata.alternates, canonical: `${base}?page=${page}` };
+    metadata.alternates = { canonical: `${withLocalePrefix("/blog", locale, localeConfig)}?page=${page}` };
   }
   // Kept out of search until there is at least one live post.
-  const result = await load(page);
   return result.total > 0 ? metadata : { ...metadata, robots: { index: false, follow: true } };
 }
 
@@ -53,9 +55,15 @@ export async function blogBreadcrumbs(article?: { title: string; slug: string })
   return breadcrumbJsonLd(items);
 }
 
+/** Page 2+ past the last page is a 404, not an empty page served as a success (UAE-G366). */
+function requireBlogPage(totalPages: number, page: number): void {
+  if (page > 1 && page > totalPages) notFound();
+}
+
 export async function BlogListing({ page }: { page: number }) {
   requireBrandFeature("blog");
   const result = await load(page);
+  requireBlogPage(result.totalPages, page);
   return (
     <>
       <CatalogJsonLd data={await blogBreadcrumbs()} />

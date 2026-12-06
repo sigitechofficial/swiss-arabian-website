@@ -3,7 +3,7 @@
 import { useId } from "react";
 import { MediaImage } from "@/components/ui/MediaImage";
 import { toast } from "@/components/ui/Toaster";
-import { useNewsletterSignup } from "@/features/newsletter/hooks/useNewsletterSignup";
+import { NEWSLETTER_SIGNUP_AVAILABLE, useNewsletterSignup } from "@/features/newsletter/hooks/useNewsletterSignup";
 import { useSapilCopy } from "../../i18n/SapilCopy";
 import { Button, Eyebrow, Wrap } from "../../ui";
 import { SapilLink } from "../shared/SapilLink";
@@ -54,6 +54,11 @@ export function AboutBlock({ story }: { story: BrandStory }) {
 
 /** NEWSLETTER_SIGNUP on the home page (no v9 design: the footer's newsletter, centred). */
 export function HomeNewsletter({ newsletter }: { newsletter: Newsletter }) {
+  // Hidden until the real sign-up exists (UAE-G356, interim).
+  return NEWSLETTER_SIGNUP_AVAILABLE ? <HomeNewsletterForm newsletter={newsletter} /> : null;
+}
+
+function HomeNewsletterForm({ newsletter }: { newsletter: Newsletter }) {
   const t = useSapilCopy();
   const id = useId();
   const signup = useNewsletterSignup({

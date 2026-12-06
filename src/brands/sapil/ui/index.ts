@@ -48,6 +48,7 @@ export {
   Toast,
   FreeDeliveryCard,
   SummaryRow,
+  useSlidingModal,
   type DrawerProps,
   type DialogProps,
   type ToastProps,

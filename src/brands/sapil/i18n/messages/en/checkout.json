@@ -238,6 +238,7 @@
   "walletAppleNote": "You’ll confirm the payment with Face ID, Touch ID or your device passcode.",
   "walletGoogleNote": "You’ll pick one of the cards saved in your Google account.",
   "threeDsTitle": "Confirming your payment",
+  "threeDsCancel": "Cancel payment",
   "threeDsBody": "Your bank is checking it’s you. Please don’t close or refresh this page.",
   "threeDsFrame": "Card verification by your bank",
   "threeDsCancelled": "The card check was cancelled. You can try again with the same card.",
