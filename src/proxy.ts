@@ -20,6 +20,7 @@ import { getBrandConfig } from "@/lib/brand";
 import { apiBaseUrl } from "@/lib/config/runtime";
 import { shopifyLegacyRedirect } from "@/lib/seo/shopifyLegacyRedirects";
 import { productAddressRedirect } from "@/lib/seo/productAddress";
+import { policyAddressRedirect } from "@/lib/seo/policyAddress";
 import {
   matchRedirect,
   redirectHost,
@@ -334,6 +335,26 @@ export async function proxy(request: NextRequest) {
     const url = request.nextUrl.clone();
     url.pathname = inSegment(legacyTarget);
     return NextResponse.redirect(url, 301);
+  }
+
+  // An old Shopify policy address (/policies/privacy-policy, /return-policy …): the page this
+  // market publishes for that kind of policy, never a fixed handle (UAE-G457). None published:
+  // no redirect, the address 404s. When the shopper's cookie chose the market, another shopper
+  // may be sent elsewhere: temporary and private (UAE-G370), like the admin redirects above.
+  if (storefrontHost) {
+    const policyTarget = await policyAddressRedirect({
+      pathname: page,
+      storefrontHost,
+      zoneCode: pageMarketCode,
+    });
+    if (policyTarget) {
+      const url = request.nextUrl.clone();
+      url.pathname = inSegment(policyTarget);
+      if (segment || site.siteMarketCode) return NextResponse.redirect(url, 301);
+      const response = NextResponse.redirect(url, 307);
+      response.headers.set("cache-control", "private, no-store");
+      return response;
+    }
   }
 
   // A product reached by an old address (its SKU, a former handle): one 308 to its

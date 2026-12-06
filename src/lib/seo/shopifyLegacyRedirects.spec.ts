@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { shopifyLegacyRedirect } from "./shopifyLegacyRedirects";
+import { shopifyLegacyPolicy, shopifyLegacyRedirect } from "./shopifyLegacyRedirects";
 
 describe("shopifyLegacyRedirect", () => {
   it.each([
@@ -9,13 +9,6 @@ describe("shopifyLegacyRedirect", () => {
     ],
     ["/collections/all/products/rose-01/", "/products/rose-01"],
     ["/collections/all", "/products"],
-    ["/policies/shipping-policy", "/pages/shipping-delivery-policy"],
-    ["/policies/refund-policy", "/pages/refund-policy"],
-    ["/ar/policies/privacy-policy", "/ar/pages/privacy-policy"],
-    ["/policies/terms-of-service", "/pages/terms-and-conditions"],
-    ["/refund-policy", "/pages/refund-policy"],
-    ["/return-policy", "/pages/refund-policy"],
-    ["/privacy-policy", "/pages/privacy-policy"],
     ["/ar/collections/all/", "/ar/products"],
     ["/pages/wishlist", "/account/wishlist"],
     ["/pages/rapid-search-results", "/search"],
@@ -37,11 +30,9 @@ describe("shopifyLegacyRedirect", () => {
       "/ar/products/shaghaf-oud-75ml",
     ],
     ["/ar/account/login", "/ar/login"],
-    ["/uae/return-policy/", "/pages/refund-policy"],
     ["/uae/track-order/", "/track"],
     ["/ksa/pages/faq", "/faq"],
     ["/uae/products/rose-01", "/products/rose-01"],
-    ["/ar/uae/return-policy", "/ar/pages/refund-policy"],
   ])("%s → %s", (from, to) => {
     expect(shopifyLegacyRedirect(from)).toBe(to);
   });
@@ -52,7 +43,10 @@ describe("shopifyLegacyRedirect", () => {
     "/account/orders",
     "/account/orders/de5d6160-ef0d-4382-ad56-d31e81004aea",
     "/pages/some-campaign",
+    // Policy addresses: the market's own page decides (shopifyLegacyPolicy), never a fixed handle.
+    "/policies/privacy-policy",
     "/policies/contact-information",
+    "/return-policy",
     "/",
     "/ar",
   ])("leaves %s alone", (path) => {
@@ -62,8 +56,8 @@ describe("shopifyLegacyRedirect", () => {
 
 describe("shopifyLegacyRedirect per brand", () => {
   it("applies Swiss Arabian's own page renames only to Swiss Arabian", () => {
-    expect(shopifyLegacyRedirect("/policies/privacy-policy", "SWISS_ARABIAN")).toBe("/pages/privacy-policy");
-    expect(shopifyLegacyRedirect("/policies/privacy-policy", "SAPIL")).toBeNull();
+    expect(shopifyLegacyPolicy("/policies/privacy-policy", "SWISS_ARABIAN")).toBe("PRIVACY");
+    expect(shopifyLegacyPolicy("/policies/privacy-policy", "SAPIL")).toBeNull();
     expect(shopifyLegacyRedirect("/uae/products", "SAPIL")).toBeNull();
   });
 
@@ -72,6 +66,32 @@ describe("shopifyLegacyRedirect per brand", () => {
     expect(shopifyLegacyRedirect("/blogs/news/oud-guide", "SAPIL")).toBe("/blog/oud-guide");
     expect(shopifyLegacyRedirect("/ar/account/login", "SAPIL")).toBe("/ar/login");
   });
+});
+
+describe("shopifyLegacyPolicy (UAE-G457)", () => {
+  it.each([
+    ["/policies/shipping-policy", "SHIPPING"],
+    ["/policies/refund-policy", "REFUND"],
+    ["/ar/policies/privacy-policy", "PRIVACY"],
+    ["/policies/terms-of-service", "TERMS"],
+    ["/policies/contact-information", "CONTACT"],
+    ["/refund-policy", "REFUND"],
+    ["/return-policy", "REFUND"],
+    ["/privacy-policy", "PRIVACY"],
+    ["/uae/return-policy/", "REFUND"],
+    ["/ar/uae/return-policy", "REFUND"],
+  ])("%s is the market's %s page", (path, kind) => {
+    expect(shopifyLegacyPolicy(path, "SWISS_ARABIAN")).toBe(kind);
+    // Never also a fixed redirect.
+    expect(shopifyLegacyRedirect(path, "SWISS_ARABIAN")).toBeNull();
+  });
+
+  it.each(["/pages/privacy-policy", "/policies/unknown", "/products/rose-01", "/track-order"])(
+    "%s is not a policy address",
+    (path) => {
+      expect(shopifyLegacyPolicy(path, "SWISS_ARABIAN")).toBeNull();
+    },
+  );
 });
 
 /** SEO audit p22–23: the store locator lives at /store-locator (and /store-locator/<emirate>). */
