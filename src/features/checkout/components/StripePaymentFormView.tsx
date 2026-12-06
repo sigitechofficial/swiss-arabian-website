@@ -1,5 +1,6 @@
 "use client";
 
+import { TaxSummaryRow } from "@/features/cart/components/TaxSummaryRow";
 import { LocaleLink } from "@/lib/i18n/LocaleLink";
 import { linkSlots, TextWithLinks } from "@/lib/i18n/TextWithLinks";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
@@ -132,12 +133,7 @@ export function OrderSummary({
           <dt>{t("orders.shipping")}</dt>
           <dd dir="ltr">{shipping > 0 ? formatMoney(shipping, currency) : t("orders.free")}</dd>
         </div>
-        {Number(totals.tax) > 0 ? (
-          <div>
-            <dt>{t("orders.tax")}</dt>
-            <dd dir="ltr">{formatMoney(Number(totals.tax), currency)}</dd>
-          </div>
-        ) : null}
+        <TaxSummaryRow display={order.taxDisplay} amount={totals.tax} currency={currency} />
         <div className={checkoutTotalsLine}>
           <dt>{t("orders.total")}</dt>
           <dd dir="ltr">

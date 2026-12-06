@@ -216,12 +216,120 @@ export type PromotionRecommendations = {
   products: PromotionRecommendationProduct[];
 };
 
+/**
+ * Free delivery for the bag, decided by the server in one place (UAE-G449): a free-delivery offer
+ * the quote applied, or the market's standard delivery method's own "free over" amount checked on
+ * what the bag pays after discounts, the way checkout checks it. Every surface of both brands
+ * renders this block; none works out a threshold itself.
+ */
+type BagFreeDeliveryCommon = {
+  /** What earns it: a free-delivery offer, or the delivery method's own threshold. */
+  source: "PROMOTION" | "METHOD_THRESHOLD" | null;
+  campaignCode: string | null;
+  /** The delivery method the threshold belongs to, named in the shopper's language. */
+  method: { code: string; name: string } | null;
+  currencyCode: string | null;
+};
+
+/**
+ * The server's free-delivery decision (UAE-G449), one shape per state, as the server's contract
+ * says: on its way, every amount and the progress are set; unlocked, the progress is 100 and the
+ * amounts are set only for a method threshold (an offer has no goal to show); none, nothing is.
+ * The website renders these numbers; it never fills a missing one in.
+ */
+export type BagFreeDelivery =
+  | (BagFreeDeliveryCommon & {
+      state: "IN_PROGRESS";
+      threshold: number;
+      spent: number;
+      remaining: number;
+      /** Whole percent of the threshold reached (0–100), the server's. */
+      progressPercent: number;
+    })
+  | (BagFreeDeliveryCommon & {
+      state: "UNLOCKED";
+      threshold: number | null;
+      spent: number | null;
+      remaining: number | null;
+      progressPercent: 100;
+    })
+  | (BagFreeDeliveryCommon & {
+      state: "NONE";
+      threshold: null;
+      spent: null;
+      remaining: null;
+      progressPercent: null;
+    });
+
 export type ApplicablePromotions = {
   promotions: PromotionSnapshotV1;
   offers: PromotionOffer[];
   progress?: PromotionProgressRail | null;
   recommendations?: PromotionRecommendations | null;
+  freeDelivery: BagFreeDelivery;
 };
+
+export const NO_FREE_DELIVERY: BagFreeDelivery = {
+  state: "NONE",
+  source: null,
+  campaignCode: null,
+  method: null,
+  currencyCode: null,
+  threshold: null,
+  spent: null,
+  remaining: null,
+  progressPercent: null,
+};
+
+function amountOrNull(value: unknown): number | null {
+  const text = typeof value === "string" ? value.trim() : typeof value === "number" ? String(value) : "";
+  if (!text) return null;
+  const amount = Number(text);
+  return Number.isFinite(amount) ? amount : null;
+}
+
+/**
+ * The server's free-delivery block. NONE (or no block: an older answer) is "nothing to show".
+ * A block that breaks the server's contract (on its way without its amounts or progress) is not
+ * drawn with made-up numbers: it is reported and shown as nothing.
+ */
+export function readBagFreeDelivery(value: unknown): BagFreeDelivery {
+  const row = asRecord(value);
+  if (!row || row.state === "NONE") return NO_FREE_DELIVERY;
+  const source: BagFreeDelivery["source"] =
+    row.source === "PROMOTION" || row.source === "METHOD_THRESHOLD" ? row.source : null;
+  const method = asRecord(row.method);
+  const methodCode = asString(method?.code)?.trim();
+  const methodName = asString(method?.name)?.trim();
+  const common = {
+    source,
+    campaignCode: asString(row.campaignCode)?.trim() || null,
+    method: methodCode && methodName ? { code: methodCode, name: methodName } : null,
+    currencyCode: asString(row.currencyCode)?.trim().toUpperCase() || null,
+  };
+  const threshold = amountOrNull(row.threshold);
+  const spent = amountOrNull(row.spent);
+  const remaining = amountOrNull(row.remaining);
+  const progressPercent =
+    typeof row.progressPercent === "number" && Number.isInteger(row.progressPercent) ? row.progressPercent : null;
+  if (row.state === "UNLOCKED" && progressPercent === 100) {
+    return { ...common, state: "UNLOCKED", threshold, spent, remaining, progressPercent: 100 };
+  }
+  if (
+    row.state === "IN_PROGRESS" &&
+    threshold != null &&
+    threshold > 0 &&
+    spent != null &&
+    remaining != null &&
+    progressPercent != null &&
+    progressPercent >= 0 &&
+    progressPercent <= 100
+  ) {
+    return { ...common, state: "IN_PROGRESS", threshold, spent, remaining, progressPercent };
+  }
+  console.error("Free-delivery block outside the server's contract; not shown", row);
+  return NO_FREE_DELIVERY;
+}
 
 export function isKnownPromotionKind(kind: string | null | undefined): kind is KnownPromotionKind {
   return KNOWN_PROMOTION_KINDS.includes(kind as KnownPromotionKind);
@@ -572,6 +680,7 @@ export function readApplicablePromotions(raw: unknown): ApplicablePromotions {
     offers,
     progress: readProgressRail(data.progress),
     recommendations: readRecommendations(data.recommendations),
+    freeDelivery: readBagFreeDelivery(data.freeDelivery),
   };
 }
 

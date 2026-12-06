@@ -320,6 +320,8 @@ export interface OrderResponse {
   lines: OrderLineSummary[];
   addresses: OrderAddressSummary[];
   totals: OrderTotals;
+  /** The tax the order was priced with: label in every language, inclusive or added (UAE-G451). */
+  taxDisplay: StorefrontTaxDisplay;
   currency: string;
   selectedPaymentMethod:
     | (OrderMethodSummary & {

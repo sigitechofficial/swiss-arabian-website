@@ -2,8 +2,7 @@
 
 import { formatMoney } from "@/lib/format/money";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
-import { useShopLocale } from "@/lib/i18n/ShopLocaleProvider";
-import { nameInLanguage } from "@/lib/i18n/nameByLanguage";
+import { TaxSummaryRow } from "@/features/cart/components/TaxSummaryRow";
 import type { GiftCardTender } from "../types/promotions";
 import { cartTotalsLine } from "@/styles/cartChrome";
 import { checkoutTotalsLine } from "@/styles/checkoutChrome";
@@ -57,10 +56,6 @@ export function MoneySummary({
   surface?: "cart" | "checkout";
 }) {
   const t = useShopCopy();
-  const locale = useShopLocale();
-  // The market's label in the page's language, else the worded "VAT".
-  const taxName =
-    nameInLanguage(taxLabels, locale, taxLabel) || t("promotions.summary.vat");
   const checkout = surface
     ? surface === "checkout"
     : className.includes("checkout");
@@ -96,12 +91,7 @@ export function MoneySummary({
           <dd dir="ltr">−{formatMoney(shippingDiscount, currency)}</dd>
         </div>
       ) : null}
-      {tax > 0 ? (
-        <div>
-          <dt>{taxIncluded ? t("promotions.summary.taxIncluded", { tax: taxName }) : taxName}</dt>
-          <dd dir="ltr">{formatMoney(tax, currency)}</dd>
-        </div>
-      ) : null}
+      <TaxSummaryRow display={{ pricesIncludeTax: taxIncluded, taxLabel, taxLabels }} amount={tax} currency={currency} />
       {freeGifts.map((gift, index) => (
         <div key={`${gift.name}-${index}`}>
           <dt>{t("checkout.confirmation.freeGift")}</dt>

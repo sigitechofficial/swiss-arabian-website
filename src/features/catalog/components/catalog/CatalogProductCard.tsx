@@ -37,6 +37,7 @@ import { StockAlertButton } from "../pdp/StockAlertButton";
 import { MediaImage } from "@/components/ui/MediaImage";
 import { optimizedImageUrl } from "@/lib/images/optimizedImageUrl";
 import { OfferLineMark } from "@/features/promotions/components/OfferLineMark";
+import { MarkdownPrice } from "../MarkdownPrice";
 
 export type CardImagePriority = "high" | "eager" | "lazy";
 
@@ -150,6 +151,9 @@ export function CatalogProductCard({
         <p className={dense ? cardNameDense : relatedName}>{product.title}</p>
         <p className={dense ? cardPriceDense : relatedPrice}>
           {product.price == null ? t("cart.unavailable.UNAVAILABLE") : formatMoney(product.price, product.currency)}
+          {product.price == null ? null : (
+            <MarkdownPrice markdown={product.markdown} currency={product.currency} className="ms-[6px]" />
+          )}
         </p>
         {promotionBadge && !waiting ? (
           <p className={cardOfferLine} title={promotionLabel || undefined} data-card-offer-line>

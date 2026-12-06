@@ -3,14 +3,16 @@
 import { useEffect, useState } from "react";
 import type { CatalogProduct } from "@/features/catalog/constants/catalogProducts";
 import { usePromotionDiscovery } from "@/features/promotions/hooks/usePromotionDiscovery";
-import type { OfferContext, PdpOffer } from "@/features/promotions/types/offerVoucher";
-import { mapDiscoveryOffers, offerStamp, resolveOfferValue, voucherSubline } from "@/features/promotions/utils/offerVoucher";
+import { useOfferSpendProgress } from "@/features/promotions/hooks/useOfferSpendProgress";
+import type { PdpOffer } from "@/features/promotions/types/offerVoucher";
+import { mapDiscoveryOffers, offerStamp, voucherSubline } from "@/features/promotions/utils/offerVoucher";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import { useShopLocale } from "@/lib/i18n/ShopLocaleProvider";
 import { useMarketTimeZone } from "@/lib/storefront/MarketTimeZoneProvider";
 import { useSapilCopy } from "../../i18n/SapilCopy";
 import { Dialog, cx } from "../../ui";
 import { SapilLocaleLink } from "../product/SapilLocaleLink";
+import { formatSapilPrice } from "../shared/money";
 
 /**
  * "Offers for you" on the product page: the campaigns this product is part of
@@ -19,15 +21,22 @@ import { SapilLocaleLink } from "../product/SapilLocaleLink";
  * every offer, its progress at the current quantity, and its link or code.
  * Nothing when the product has no offer.
  */
-export function PdpOffers({ product, quantity, money }: { product: CatalogProduct; quantity: number; money: (n: number) => string }) {
+export function PdpOffers({ product, quantity }: { product: CatalogProduct; quantity: number }) {
   const t = useSapilCopy();
   const shop = useShopCopy();
   const query = usePromotionDiscovery(product.id ? [product.id] : []);
   const [open, setOpen] = useState(false);
   const locale = useShopLocale();
   const marketZone = useMarketTimeZone();
+  // The server measures each spend goal on the shopper's bag plus this product (UAE-G448).
+  const spend = useOfferSpendProgress(product.sku, Math.max(1, quantity), Boolean(query.data?.offers.length));
   const offers = query.data
-    ? mapDiscoveryOffers(query.data.offers, shop, { timeZone: query.data.timeZone ?? marketZone, locale })
+    ? mapDiscoveryOffers(
+        query.data.offers,
+        shop,
+        { timeZone: query.data.timeZone ?? marketZone, locale },
+        { progress: spend.data ?? [], fmt: (amount, currency) => formatSapilPrice(amount, currency, locale) },
+      )
     : [];
   if (!offers.length) return null;
 
@@ -66,7 +75,7 @@ export function PdpOffers({ product, quantity, money }: { product: CatalogProduc
         <span className="shrink-0 text-[13px] font-[700] text-sapil-accent whitespace-nowrap">{t("product.offersSeeAll")}</span>
       </button>
       {open ? (
-        <OffersDialog offers={offers} product={product} quantity={Math.max(1, quantity)} money={money} onClose={() => setOpen(false)} />
+        <OffersDialog offers={offers} product={product} onClose={() => setOpen(false)} />
       ) : null}
     </>
   );
@@ -75,20 +84,14 @@ export function PdpOffers({ product, quantity, money }: { product: CatalogProduc
 function OffersDialog({
   offers,
   product,
-  quantity,
-  money,
   onClose,
 }: {
   offers: PdpOffer[];
   product: CatalogProduct;
-  quantity: number;
-  money: (n: number) => string;
   onClose: () => void;
 }) {
   const t = useSapilCopy();
   const [toast, setToast] = useState("");
-  const price = product.price ?? 0;
-  const ctx: OfferContext = { qty: quantity, price, subtotal: price * quantity, fmt: money };
 
   useEffect(() => {
     if (!toast) return;
@@ -115,7 +118,7 @@ function OffersDialog({
         <p className="text-[15px] text-sapil-ink-2 mt-[6px]">{t("product.offersOn", { name: product.title })}</p>
         <ul className="list-none p-0 mt-[20px] grid gap-[10px]">
           {offers.map((offer) => (
-            <OfferRow key={offer.id} offer={offer} ctx={ctx} onCopy={(code) => void copyCode(code)} />
+            <OfferRow key={offer.id} offer={offer} onCopy={(code) => void copyCode(code)} />
           ))}
         </ul>
         <p role="status" className="text-[14px] text-sapil-ink-2 mt-[14px] empty:hidden">
@@ -126,10 +129,8 @@ function OffersDialog({
   );
 }
 
-function OfferRow({ offer, ctx, onCopy }: { offer: PdpOffer; ctx: OfferContext; onCopy: (code: string) => void }) {
-  const title = resolveOfferValue(offer.title, ctx);
-  const text = resolveOfferValue(offer.text, ctx);
-  const progress = offer.progress?.(ctx);
+function OfferRow({ offer, onCopy }: { offer: PdpOffer; onCopy: (code: string) => void }) {
+  const { title, text, progress } = offer;
   const percent = progress ? Math.round((progress.value / progress.max) * 100) : 0;
   const action =
     "mt-[10px] inline-flex items-center min-h-[38px] px-[16px] rounded-full border border-sapil-accent/40 text-sapil-accent text-[13px] font-[700] hover:bg-sapil-accent hover:text-sapil-white [transition:background_.2s,color_.2s]";

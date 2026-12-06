@@ -1,5 +1,6 @@
 "use client";
 
+import { taxSummary } from "@/features/cart/utils/taxSummary";
 import type { ReactNode } from "react";
 import { ORDER_PROGRESS_STEPS } from "@/features/orders/utils/orderStatus";
 import type { SapilTranslator } from "../../i18n/SapilCopy";
@@ -16,6 +17,8 @@ export function orderSteps(t: SapilTranslator, currentStep: number): OrderStep[]
     state: index <= currentStep ? "done" : index === currentStep + 1 ? "next" : "todo",
   }));
 }
+
+type OrderTaxDisplay = Parameters<typeof taxSummary>[0];
 
 type OrderTotals = {
   subtotal: string;
@@ -58,24 +61,33 @@ export function orderTenders(
 }
 
 /**
- * The order's frozen money, as rows. Whether the tax is already inside the
- * total is read from the order itself (subtotal − discount + delivery = total).
+ * The order's frozen money, as rows. The tax row follows the tax the order was priced with
+ * (`taxDisplay`, UAE-G451): the market's label, and a note when prices already include it.
  */
-export function orderTotals(t: SapilTranslator, money: SapilMoney, totals: OrderTotals, currency: string) {
+export function orderTotals(
+  t: SapilTranslator,
+  money: SapilMoney,
+  totals: OrderTotals,
+  currency: string,
+  taxDisplay: OrderTaxDisplay | null | undefined,
+  locale: string,
+) {
   const subtotal = Number(totals.subtotal);
   const discount = Number(totals.discount);
   const shipping = Number(totals.shipping);
-  const tax = Number(totals.tax);
   const total = Number(totals.total);
   const rows: OrderTotalRow[] = [{ key: "sub", label: t("account.odSubtotal"), value: money(subtotal, currency) }];
   if (discount > 0) rows.push({ key: "disc", label: t("account.odDiscount"), value: `−${money(discount, currency)}`, tone: "save" });
   rows.push({ key: "ship", label: t("account.odDelivery"), value: shipping > 0 ? money(shipping, currency) : t("account.odFree") });
-  const taxIncluded = tax > 0 && Math.abs(subtotal - discount + shipping - total) < 0.01;
-  if (tax > 0 && !taxIncluded) rows.push({ key: "tax", label: t("account.odTax"), value: money(tax, currency) });
+  const tax = taxSummary(taxDisplay, totals.tax, locale, t("account.odTax"));
+  if (tax?.kind === "ADDED") rows.push({ key: "tax", label: tax.name, value: money(tax.amount, currency) });
   return {
     rows,
     grandTotal: { label: t("account.odTotal"), value: money(total, currency) },
-    vatNote: taxIncluded ? t("account.odTaxIncluded", { amount: money(tax, currency) }) : undefined,
+    vatNote:
+      tax?.kind === "INCLUDED"
+        ? t("account.odTaxIncludedLabel", { amount: money(tax.amount, currency), label: tax.name })
+        : undefined,
   };
 }
 

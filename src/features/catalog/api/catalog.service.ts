@@ -28,7 +28,7 @@ import { sanitizeCatalogHtml, stripHtml } from "../utils/catalogHtml";
 import { resolveCatalogImageUrl } from "../utils/resolveCatalogImageUrl";
 import { parseMoney } from "@/lib/format/money";
 import { readFewLeft } from "../utils/fewLeft";
-import { readSellingMoney } from "@/features/catalog/utils/priceSummary";
+import { readMarkdown, readSellingMoney } from "@/features/catalog/utils/priceSummary";
 
 export const CATALOG_PAGE_SIZE = 24;
 
@@ -129,6 +129,8 @@ type ApiPriceSummary = {
   price: number | string | null;
   /** Full price before a markdown, when the market has one. */
   compareAtPrice?: number | string | null;
+  /** The markdown the server decided: was-price and whole percentage off (UAE-G450). */
+  markdown?: { compareAtPrice: string; percentOff: number } | null;
   currencyCode?: string | null;
   hasValidPrice?: boolean;
 };
@@ -243,13 +245,10 @@ type ApiProductListData = {
   facets?: unknown;
 };
 
-/** The struck-out full price, only when it is really above the selling price. */
-function compareAtPrice(
-  summary: ApiPriceSummary | null | undefined,
-  price: number | null,
-): number | null {
-  const full = parseMoney(summary?.compareAtPrice);
-  return full != null && price != null && full > price ? full : null;
+/** The server's markdown (UAE-G450) and its was-price, as the product carries them. */
+function markdownFields(summary: ApiPriceSummary | null | undefined) {
+  const markdown = readMarkdown(summary);
+  return { markdown, compareAtPrice: markdown?.compareAtPrice ?? null };
 }
 
 function tileColorKey(value: string | null | undefined): string | null {
@@ -322,7 +321,7 @@ function mapProduct(raw: ApiCatalogProduct, marketCurrency?: string | null): Pro
     blockReasons: raw.blockReasons ?? undefined,
     tags: Array.isArray(raw.tags) ? raw.tags : undefined,
     tileColor: tileColorKey(raw.tileColor),
-    compareAtPrice: compareAtPrice(raw.priceSummary, price),
+    ...markdownFields(raw.priceSummary),
     ...mapListingFacetFields(raw),
   };
 }
@@ -442,11 +441,9 @@ function mapProductDetail(raw: ApiProductDetailData): ProductDetail | null {
     rangeCollection,
     tileColor: tileColorKey(product.tileColor),
     fragranceFamilyCodes: fragranceFamilyCodes(product.fragranceFamilyCodes),
-    // Variants may not carry the was-price; the product-level summary does.
-    compareAtPrice: compareAtPrice(
-      { ...priceSummary, price: priceSummary?.price ?? null, compareAtPrice: priceSummary?.compareAtPrice ?? raw.priceSummary?.compareAtPrice },
-      price,
-    ),    pdpMetafields: pickPdpMetafields(raw.pdpMetafields ?? product.pdpMetafields),
+    // Variants may not carry the markdown; the product-level summary does.
+    ...markdownFields(readMarkdown(priceSummary) ? priceSummary : raw.priceSummary),
+    pdpMetafields: pickPdpMetafields(raw.pdpMetafields ?? product.pdpMetafields),
     prVideo: pickPrVideo(raw),
     shippingPromise: parseShippingPromise(raw.shippingPromise),
     reviews: parsePdpReviews(raw.reviews),

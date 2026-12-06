@@ -46,7 +46,7 @@ import type {
   AssistantFlowView,
   AssistantHistory,
 } from "../types";
-import { readSellingMoney } from "@/features/catalog/utils/priceSummary";
+import { readMarkdown, readSellingMoney, type Markdown } from "@/features/catalog/utils/priceSummary";
 import { ABOVE_BOTTOM_BAR } from "@/lib/layout/bottomBar";
 import { usePathname } from "next/navigation";
 import { ChatBag } from "./ChatBag";
@@ -231,11 +231,10 @@ function useProductView({ card, onAdd }: ProductCardProps) {
   // No price without its currency: such a card shows no price and cannot be added.
   const selling = readSellingMoney(card.priceSummary);
   const price = selling.price ?? Number.NaN;
-  const compareAt = Number(card.priceSummary?.compareAtPrice);
   const currency = selling.currency;
   const showPrice = Number.isFinite(price);
-  const onSale = showPrice && Number.isFinite(compareAt) && compareAt > price;
-  const percentOff = onSale ? Math.round((1 - price / compareAt) * 100) : 0;
+  // The server's markdown (UAE-G450): the same was-price and percentage as the product pages.
+  const markdown = showPrice ? readMarkdown(card.priceSummary) : null;
   // Shown by the shop but not orderable now (out of stock): "Notify me" instead of Add.
   const soldOut = card.available === false;
   const canAdd = Boolean(onAdd && card.slug && showPrice && !soldOut);
@@ -254,7 +253,7 @@ function useProductView({ card, onAdd }: ProductCardProps) {
     const ok = await onAdd(target);
     setState(ok ? "added" : "idle");
   };
-  return { state, image, hoverImage, price, compareAt, currency, showPrice, onSale, percentOff, soldOut, canAdd, add, sizes, choosing, setChoosing };
+  return { state, image, hoverImage, price, markdown, currency, showPrice, soldOut, canAdd, add, sizes, choosing, setChoosing };
 }
 
 /** The sizes of a product, each with its price; one tap adds that size. */
@@ -317,8 +316,8 @@ function NoPhoto({ size }: { size: number }) {
  * compare-at sale and the offer names a different percentage (never two percentages on a card).
  * Inside the card's link: the card opens the product.
  */
-function OfferLine({ offer, salePercent }: { offer: NonNullable<AssistantCard["offer"]>; salePercent: number }) {
-  const line = offerLineForCard({ ...offer, percent: offer.percent ?? null }, salePercent);
+function OfferLine({ offer, markdown }: { offer: NonNullable<AssistantCard["offer"]>; markdown: Markdown | null }) {
+  const line = offerLineForCard({ ...offer, percent: offer.percent ?? null }, markdown);
   if (!line) return null;
   return (
     <span
@@ -364,7 +363,7 @@ function ProductRow({ card, rank, onAdd, onNotify }: ProductCardProps & { rank: 
         <span className="mt-0.5 flex items-center gap-1.5 text-[12px]">
           {view.showPrice ? (
             <span className="font-semibold">
-              {view.onSale ? <s className="me-1 font-normal opacity-50">{formatMoney(view.compareAt, view.currency)}</s> : null}
+              {view.markdown ? <s className="me-1 font-normal opacity-50">{formatMoney(view.markdown.compareAtPrice, view.currency)}</s> : null}
               {formatMoney(view.price, view.currency)}
             </span>
           ) : null}
@@ -377,7 +376,7 @@ function ProductRow({ card, rank, onAdd, onNotify }: ProductCardProps & { rank: 
         </span>
         {card.offer && !view.soldOut ? (
           <span className="mt-0.5 block">
-            <OfferLine offer={card.offer} salePercent={view.percentOff} />
+            <OfferLine offer={card.offer} markdown={view.markdown} />
           </span>
         ) : null}
       </span>
@@ -434,7 +433,7 @@ function ProductRow({ card, rank, onAdd, onNotify }: ProductCardProps & { rank: 
 
 function ProductCard({ card, onAdd, onNotify }: ProductCardProps) {
   const copy = useAssistantCopy();
-  const { state, image, hoverImage, price, compareAt, currency, showPrice, onSale, percentOff, soldOut, canAdd, add, sizes, choosing, setChoosing } = useProductView({
+  const { state, image, hoverImage, price, markdown, currency, showPrice, soldOut, canAdd, add, sizes, choosing, setChoosing } = useProductView({
     card,
     onAdd,
   });
@@ -465,9 +464,9 @@ function ProductCard({ card, onAdd, onNotify }: ProductCardProps) {
             className="absolute inset-0 h-full w-full object-contain opacity-0 transition-opacity duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:opacity-100"
           />
         ) : null}
-        {percentOff >= 1 && !soldOut ? (
+        {markdown && markdown.percentOff >= 1 && !soldOut ? (
           <span data-assistant-badge className="absolute start-1.5 top-1.5 rounded-full bg-brand-accent px-1.5 py-0.5 text-[10px] font-semibold text-white">
-            {copy("assistant.percentOff", { percent: String(percentOff) })}
+            {copy("assistant.percentOff", { percent: String(markdown.percentOff) })}
           </span>
         ) : null}
         {soldOut ? (
@@ -481,13 +480,13 @@ function ProductCard({ card, onAdd, onNotify }: ProductCardProps) {
       </span>
       {showPrice ? (
         <span className="mt-1 px-0.5 text-[12.5px] font-semibold">
-          {onSale ? <s className="me-1.5 font-normal opacity-50">{formatMoney(compareAt, currency)}</s> : null}
+          {markdown ? <s className="me-1.5 font-normal opacity-50">{formatMoney(markdown.compareAtPrice, currency)}</s> : null}
           {formatMoney(price, currency)}
         </span>
       ) : null}
       {card.offer && !soldOut ? (
         <span className="mt-1 block px-0.5">
-          <OfferLine offer={card.offer} salePercent={percentOff} />
+          <OfferLine offer={card.offer} markdown={markdown} />
         </span>
       ) : null}
       {card.fewLeft && !soldOut ? (

@@ -61,7 +61,7 @@ export function CommerceKit({ only }: { only?: string }) {
           open
           onClose={noop}
           count={qty}
-          freeDelivery={{ state: "progress", remaining: "AED 37", threshold: "AED 100", percent: 63 }}
+          freeDelivery={{ state: "progress", remaining: "AED 37", threshold: "AED 100", percent: 63, method: null }}
           lines={[{ ...LINE, quantity: qty }]}
           onQuantityChange={(_, next) => setQty(next)}
           onRemove={noop}
@@ -78,7 +78,7 @@ export function CommerceKit({ only }: { only?: string }) {
           open
           onClose={noop}
           count={0}
-          freeDelivery={{ state: "start", threshold: "AED 100" }}
+          freeDelivery={{ state: "start", threshold: "AED 100", method: null }}
           lines={[]}
           onQuantityChange={noop}
           onRemove={noop}

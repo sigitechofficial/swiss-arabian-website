@@ -8,6 +8,10 @@ import type { StorefrontContextInput } from "@/lib/storefront/context";
  * A product / collection / category the server rendered for the storefront's
  * default market (catalog pages are prerendered). When the shopper's market is
  * another one, the browser loads that market's version instead.
+ *
+ * `live`: the prerendered copy is only the first paint. The browser always loads the shopper's
+ * market version and shows it once it arrives (UAE-G452): a product page's price, stock and
+ * "Only N left" are the backend's answer now, never a copy up to the revalidation period old.
  */
 export function useMarketDocument<T>(options: {
   server: T | null;
@@ -17,8 +21,11 @@ export function useMarketDocument<T>(options: {
   fetch: (market: StorefrontContextInput) => Promise<T | null>;
   /** Also load in the browser when the server had nothing (default true). */
   fetchWhenMissing?: boolean;
-  /** Always load in the browser and prefer that copy (e.g. a discount preview from the admin). */
-  alwaysFetch?: boolean;
+  /**
+   * Always load the shopper's market version in the browser and prefer it over the server copy
+   * (the product page's live price and stock, a discount preview from the admin). Default false.
+   */
+  live?: boolean;
 }) {
   const fetchWhenMissing = options.fetchWhenMissing ?? true;
   const market = useSelectedCatalogMarket();
@@ -29,16 +36,13 @@ export function useMarketDocument<T>(options: {
   const query = useQuery({
     queryKey: options.queryKey(market?.zoneCode),
     queryFn: () => options.fetch(market!),
-    enabled:
-      Boolean(market) &&
-      (Boolean(options.alwaysFetch) || otherMarket || (fetchWhenMissing && !options.server)),
+    enabled: Boolean(market) && (options.live === true || otherMarket || (fetchWhenMissing && !options.server)),
     retry: false,
   });
-  const data =
-    otherMarket
-      ? (query.data ?? null)
-      : options.alwaysFetch
-        ? (query.data ?? options.server ?? null)
-        : (options.server ?? query.data ?? null);
+  const data = otherMarket
+    ? (query.data ?? null)
+    : options.live === true
+      ? (query.data ?? options.server ?? null)
+      : (options.server ?? query.data ?? null);
   return { data, otherMarket, query };
 }

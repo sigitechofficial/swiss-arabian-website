@@ -10,11 +10,11 @@ import { LocaleLink } from "@/lib/i18n/LocaleLink";
 import { formatMoney } from "@/lib/format/money";
 import type { CatalogProduct } from "@/features/catalog/constants/catalogProducts";
 import { usePromotionDiscovery } from "../hooks/usePromotionDiscovery";
-import type { OfferContext, OfferIcon, PdpOffer } from "../types/offerVoucher";
+import { useOfferSpendProgress } from "../hooks/useOfferSpendProgress";
+import type { OfferIcon, PdpOffer } from "../types/offerVoucher";
 import {
   mapDiscoveryOffers,
   offerStamp,
-  resolveOfferValue,
   voucherSubline,
 } from "../utils/offerVoucher";
 import { useHydrated } from "@/hooks/useHydrated";
@@ -37,8 +37,16 @@ export function OffersForYou({
   const t = useShopCopy();
   const locale = useShopLocale();
   const marketZone = useMarketTimeZone();
+  const hasOffers = Boolean(discovery?.offers.length);
+  // The server measures each spend goal on the shopper's bag plus this product (UAE-G448).
+  const spend = useOfferSpendProgress(product.sku, Math.max(1, quantity), hasOffers);
   const offers = discovery
-    ? mapDiscoveryOffers(discovery.offers, t, { timeZone: discovery.timeZone ?? marketZone, locale })
+    ? mapDiscoveryOffers(
+        discovery.offers,
+        t,
+        { timeZone: discovery.timeZone ?? marketZone, locale },
+        { progress: spend.data ?? [], fmt: (amount, currency) => formatMoney(amount, currency) },
+      )
     : [];
   if (!offers.length) return null;
 
@@ -57,7 +65,6 @@ export function OffersForYou({
           offers={offers}
           locale={locale}
           product={product}
-          quantity={Math.max(1, quantity)}
           onClose={() => {
             onOpenChange(false);
             openerRef.current?.focus();
@@ -165,13 +172,11 @@ function OffersDialog({
   offers,
   locale,
   product,
-  quantity,
   onClose,
 }: {
   offers: PdpOffer[];
   locale: ShopLocale;
   product: CatalogProduct;
-  quantity: number;
   onClose: () => void;
 }) {
   const t = useShopCopy();
@@ -181,13 +186,6 @@ function OffersDialog({
   const [toast, setToast] = useState("");
   // Portal target (document.body) exists only after hydration.
   const mounted = useHydrated();
-  const price = product.price ?? 0;
-  const ctx: OfferContext = {
-    qty: quantity,
-    price,
-    subtotal: price * quantity,
-    fmt: (amount) => formatMoney(amount, product.currency),
-  };
   const stamp = offerStamp(offers);
 
   useEffect(() => {
@@ -318,7 +316,6 @@ function OffersDialog({
             <OfferRow
               key={offer.id}
               offer={offer}
-              ctx={ctx}
               index={index}
               onCopy={(code) => void copyCode(code)}
             />
@@ -370,18 +367,14 @@ function OfferActionArrow() {
 
 function OfferRow({
   offer,
-  ctx,
   index,
   onCopy,
 }: {
   offer: PdpOffer;
-  ctx: OfferContext;
   index: number;
   onCopy: (code: string) => void;
 }) {
-  const title = resolveOfferValue(offer.title, ctx);
-  const text = resolveOfferValue(offer.text, ctx);
-  const progress = offer.progress?.(ctx);
+  const { title, text, progress } = offer;
   const percent = progress
     ? Math.round((progress.value / progress.max) * 100)
     : 0;

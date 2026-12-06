@@ -4,7 +4,7 @@ import { stripHtml } from "@/features/catalog/utils/catalogHtml";
 import type { CmsProductCard } from "../types/cmsHome.types";
 import { parseMoney } from "@/lib/format/money";
 import { readFewLeft } from "@/features/catalog/utils/fewLeft";
-import { readSellingMoney } from "@/features/catalog/utils/priceSummary";
+import { readMarkdown, readSellingMoney } from "@/features/catalog/utils/priceSummary";
 
 function galleryUrls(raw: CmsProductCard): string[] {
   const fromGallery = (raw.images ?? [])
@@ -35,6 +35,8 @@ export function mapCmsProduct(raw: CmsProductCard): ProductSummary | null {
     raw.inventorySummary?.hasAvailableInventory === true ||
     (availableQty != null && availableQty > 0);
   const imageUrls = galleryUrls(raw);
+  // The server's markdown (UAE-G450); only with a price to mark down.
+  const markdown = price != null ? readMarkdown(raw.priceSummary) : null;
 
   return {
     id: raw.productId,
@@ -56,6 +58,8 @@ export function mapCmsProduct(raw: CmsProductCard): ProductSummary | null {
     fewLeft: readFewLeft(raw.inventorySummary),
     blockReasons: raw.blockReasons,
     tags: Array.isArray(raw.tags) ? raw.tags : undefined,
+    markdown,
+    compareAtPrice: markdown?.compareAtPrice ?? null,
   };
 }
 

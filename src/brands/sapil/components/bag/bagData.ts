@@ -10,6 +10,7 @@ import type { CartLine } from "@/stores/useCartStore";
 import type { SapilTranslator } from "../../i18n/SapilCopy";
 import { DEFAULT_TILE, type SapilMoney } from "../commerce/shared";
 import type { SapilBagGiftData, SapilBagLineData, SapilFreeDelivery } from "./SapilBagDrawerView";
+import type { BagFreeDelivery } from "@/features/promotions/types/promotions";
 
 /** Product page of a bag line (lines added before the slug is known stay unlinked). */
 export function lineHref(line: Pick<CartLine, "slug">): string {
@@ -82,25 +83,32 @@ export function toBagGiftData(views: GiftAwardView[], money: SapilMoney): SapilB
   });
 }
 
-/** Free-delivery progress from the promotions API (no card when the market has no threshold). */
+/**
+ * The free-delivery card (UAE-G449). A bag with lines shows the bag quote's own `freeDelivery`
+ * block; an empty bag shows the market's standard method line ("Free Standard delivery over …").
+ * Nothing is compared or worked out here. Null: no card.
+ */
 export function toFreeDelivery(input: {
   empty: boolean;
-  threshold: number | null;
-  unlocked: boolean;
-  progress: number;
-  remaining: number;
+  bag: BagFreeDelivery;
+  start: { threshold: number; methodName: string } | null;
   /** The bag's (or market's) currency; null when not known. */
   currency: string | null;
   money: SapilMoney;
 }): SapilFreeDelivery | null {
-  const { empty, threshold, unlocked, progress, remaining, currency, money } = input;
-  if (unlocked && !empty) return { state: "unlocked" };
-  if (threshold == null || !(threshold > 0)) return null;
-  if (empty) return { state: "start", threshold: money(threshold, currency) };
+  const { empty, bag, start, currency, money } = input;
+  if (empty) {
+    return start ? { state: "start", threshold: money(start.threshold, currency), method: start.methodName } : null;
+  }
+  const method = bag.source === "METHOD_THRESHOLD" ? (bag.method?.name ?? null) : null;
+  const shown = bag.currencyCode ?? currency;
+  if (bag.state === "UNLOCKED") return { state: "unlocked", method };
+  if (bag.state !== "IN_PROGRESS") return null;
   return {
     state: "progress",
-    remaining: money(remaining, currency),
-    threshold: money(threshold, currency),
-    percent: Math.min(100, Math.round(progress * 100)),
+    remaining: money(bag.remaining, shown),
+    threshold: money(bag.threshold, shown),
+    percent: bag.progressPercent,
+    method,
   };
 }

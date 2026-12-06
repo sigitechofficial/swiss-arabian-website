@@ -1,9 +1,10 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { renderHook, act } from "@testing-library/react";
+import { renderHook, act, waitFor } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { describe, expect, it, vi } from "vitest";
 import type { CartLine } from "@/stores/useCartStore";
 import type { ProductDetail } from "../types/product";
+import { fetchProductBySlug } from "../api/catalog.service";
 import { cartLineForProduct, useProductDetailPage } from "./useProductDetailPage";
 
 const insider = vi.hoisted(() => vi.fn());
@@ -74,5 +75,54 @@ describe("useProductDetailPage", () => {
 
     act(() => result.current.markImageFailed("a.webp"));
     expect(result.current.galleryImages).toEqual(["b.webp"]);
+  });
+});
+
+describe("the product page's price and stock are live (UAE-G452)", () => {
+  it("shows the backend's current answer for the shopper's own market over the prerendered copy", async () => {
+    vi.mocked(fetchProductBySlug).mockResolvedValueOnce({ ...detail, price: 70 } as never);
+    const { result } = renderHook(
+      () => useProductDetailPage({ product: detail, serverZoneCode: "URD1", slug: "berry-crush" }),
+      { wrapper },
+    );
+    // First paint: the prerendered copy.
+    expect(result.current.product?.price).toBe(63);
+    await waitFor(() => expect(result.current.product?.price).toBe(70));
+    expect(fetchProductBySlug).toHaveBeenCalledWith("berry-crush", "URD1", expect.objectContaining({ zoneCode: "URD1" }));
+  });
+});
+
+describe("the product's stars follow the server's one rule (UAE-G459)", () => {
+  const reviews = (starsVisible: boolean) => ({
+    summary: {
+      productId: "p1",
+      averageRating: 4.5,
+      reviewCount: 2,
+      ratingBreakdown: { "1": 0, "2": 0, "3": 0, "4": 1, "5": 1 },
+      verifiedPurchaseCount: 0,
+    },
+    items: [],
+    total: 2,
+    limit: 8,
+    offset: 0,
+    sort: "useful" as const,
+    display: { marketOnly: true, showVerifiedBadge: true, showReplies: true, minReviewsToShowStars: 1 },
+    starsVisible,
+  });
+
+  it("hides the stars when the server says the product does not show them yet", () => {
+    const { result } = renderHook(
+      () => useProductDetailPage({ product: { ...detail, reviews: reviews(false) }, serverZoneCode: "URD1", slug: "berry-crush" }),
+      { wrapper },
+    );
+    expect(result.current.showReviewRating).toBe(false);
+  });
+
+  it("shows them when the server says so", () => {
+    const { result } = renderHook(
+      () => useProductDetailPage({ product: { ...detail, reviews: reviews(true) }, serverZoneCode: "URD1", slug: "berry-crush" }),
+      { wrapper },
+    );
+    expect(result.current.showReviewRating).toBe(true);
   });
 });

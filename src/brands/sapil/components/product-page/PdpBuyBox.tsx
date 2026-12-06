@@ -147,10 +147,10 @@ export function PdpBuyBox({
         <span className="text-[34px] font-[700] tracking-[-.02em] tabular-nums">
           {product.price == null ? t("product.unavailable") : money(product.price)}
         </span>
-        {product.compareAtPrice != null && product.price != null && product.compareAtPrice > product.price ? (
+        {product.markdown && product.price != null ? (
           <s className="text-[20px] text-sapil-muted font-[500]">
             <span className="sr-only">{t("product.was")} </span>
-            {money(product.compareAtPrice)}
+            {money(product.markdown.compareAtPrice)}
           </s>
         ) : null}
       </div>
@@ -207,7 +207,7 @@ export function PdpBuyBox({
       </p>
 
       {/* The product's campaigns (bundles, free delivery, codes), as on Swiss Arabian. */}
-      <PdpOffers product={product} quantity={purchase.displayQty} money={money} />
+      <PdpOffers product={product} quantity={purchase.displayQty} />
       {hasProductPrice(product) && product.price > 0 && !purchase.needsAlert ? (
         <PdpInstalments price={product.price} currency={product.currency} money={money} />
       ) : null}

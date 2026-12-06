@@ -9,7 +9,25 @@ export type ApiPriceSummaryLike = {
   currencyCode?: unknown;
   hasValidPrice?: unknown;
   compareAtPrice?: unknown;
+  markdown?: unknown;
 } | null | undefined;
+
+/** A markdown as the server decided it (UAE-G450): the was-price and the whole percentage off. */
+export type Markdown = { compareAtPrice: number; percentOff: number };
+
+/**
+ * The server's markdown (`priceSummary.markdown`), or null. The website never compares the
+ * was-price with the price or works out a percentage: both brands and the chat show these numbers.
+ */
+export function readMarkdown(summary: ApiPriceSummaryLike): Markdown | null {
+  const raw = summary?.markdown;
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) return null;
+  const row = raw as Record<string, unknown>;
+  const compareAtPrice = parseMoney(row.compareAtPrice);
+  const percentOff = typeof row.percentOff === "number" && Number.isInteger(row.percentOff) ? row.percentOff : null;
+  if (compareAtPrice == null || compareAtPrice <= 0 || percentOff == null || percentOff < 0) return null;
+  return { compareAtPrice, percentOff };
+}
 
 /**
  * The selling price to show, or null — the same rule the backend's cart and checkout use

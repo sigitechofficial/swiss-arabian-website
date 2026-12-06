@@ -70,9 +70,10 @@ export function useBagPage() {
   const quotedShip = Number(totals?.shipping ?? 0);
   const discount = totals?.discount ?? 0;
   const shipDiscount = shippingDiscountAmount(promotions);
-  const freeDeliveryUnlocked = (applicable.data?.progress?.marks ?? []).some(
-    (mark) => mark.rewardType === "FREE_SHIPPING" && mark.state === "complete",
-  );
+  // The server's one free-delivery decision (UAE-G449). Delivery reads free only for a
+  // free-delivery offer: a method's own threshold leaves other methods charging at checkout.
+  const freeDelivery = applicable.data?.freeDelivery;
+  const freeDeliveryUnlocked = freeDelivery?.state === "UNLOCKED" && freeDelivery.source === "PROMOTION";
   const shipping =
     !mounted || quotePending
       ? null

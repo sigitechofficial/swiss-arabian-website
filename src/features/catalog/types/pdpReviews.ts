@@ -52,6 +52,11 @@ export type StorefrontPdpReviews = {
   offset: number;
   sort: ReviewSort;
   display: StorefrontReviewDisplay;
+  /**
+   * The server's one rule for showing the product's stars and rating (UAE-G459): the page and
+   * its structured data both follow it (the market's minimum number of reviews).
+   */
+  starsVisible: boolean;
 };
 
 export type StorefrontReviewPage = {

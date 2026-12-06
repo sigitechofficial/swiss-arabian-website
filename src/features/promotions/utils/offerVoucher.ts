@@ -1,5 +1,6 @@
 import { offerEndDay, type DiscoveryOffer } from "../types/discovery";
-import type { OfferContext, OfferIcon, OfferValue, PdpOffer } from "../types/offerVoucher";
+import type { OfferIcon, OfferProgress, PdpOffer } from "../types/offerVoucher";
+import type { OfferSpendProgress } from "../types/spendProgress";
 import type { MessageKey, Translator } from "@/lib/i18n/messages";
 
 /** Voucher tag per offer icon (`promo.tag.*` messages). */
@@ -53,17 +54,24 @@ export function offerIcon(offer: DiscoveryOffer): OfferIcon {
   return "tag";
 }
 
-function spendGoal(offer: DiscoveryOffer): number | null {
-  const blob = `${offer.shortMessage} ${offer.details.howToQualify} ${offer.qualificationSummary}`;
-  const match = blob.match(/AED\s*([\d,]+(?:\.\d+)?)/i);
-  if (!match) return null;
-  const amount = Number(match[1].replace(/,/g, ""));
-  return Number.isFinite(amount) && amount > 0 ? amount : null;
-}
-
-export function resolveOfferValue(value: OfferValue | undefined, ctx: OfferContext): string {
-  if (!value) return "";
-  return (typeof value === "function" ? value(ctx) : value).trim();
+/**
+ * The bar for one offer from the server's spend-goal progress (UAE-G448): "AED 110 to go",
+ * "Offer unlocked", or the goal reached while something else the offer asks for is missing.
+ */
+export function spendProgressBar(
+  progress: OfferSpendProgress,
+  t: Translator,
+  fmt: (amount: number, currencyCode: string) => string,
+): OfferProgress {
+  const label =
+    progress.state === "UNLOCKED"
+      ? t("promo.unlocked")
+      : progress.state === "SPEND_MET"
+        ? t("promo.spendGoalMet")
+        : progress.productCounts
+          ? t("promo.toGo", { amount: fmt(progress.remaining, progress.currencyCode) })
+          : t("promo.toGoProductNotCounted", { amount: fmt(progress.remaining, progress.currencyCode) });
+  return { value: progress.spent, max: progress.threshold, label };
 }
 
 /**
@@ -111,7 +119,15 @@ export function mapDiscoveryOffers(
   t: Translator,
   /** The market clock and page language, for each offer's end date (UAE-G103); none, no end date. */
   when?: { timeZone: string; locale: string },
+  /** The server's spend-goal progress per offer (UAE-G448) and the money format; none, no bars. */
+  spend?: {
+    progress: OfferSpendProgress[];
+    fmt: (amount: number, currencyCode: string) => string;
+  },
 ): PdpOffer[] {
+  const progressByCode = new Map(
+    (spend?.progress ?? []).map((row) => [row.campaignCode.toUpperCase(), row]),
+  );
   return offers.map((offer, index) => {
     const endDay = when ? offerEndDay(offer.endsAt, when.timeZone, when.locale) : null;
     const icon = offerIcon(offer);
@@ -121,7 +137,7 @@ export function mapDiscoveryOffers(
     const detail = [offer.shortMessage, offer.details.whatYouGet || offer.benefitSummary, offer.details.howToQualify || offer.qualificationSummary]
       .map((line) => line.trim())
       .find((line) => line && !sameOfferCopy(line, title) && !sameOfferCopy(line, headline));
-    const goal = spendGoal(offer);
+    const spendProgress = progressByCode.get(offer.campaignCode.toUpperCase());
     const action = offer.shopOfferAvailable && offer.shopOfferPath
       ? { label: offer.details.ctaLabel || t("promo.buildSet"), href: offer.shopOfferPath }
       : undefined;
@@ -136,17 +152,7 @@ export function mapDiscoveryOffers(
       text: detail || undefined,
       percentOff: percentNumber(offer.percentOff),
       percentIsTop: offer.mechanic === "TIERED_SPEND",
-      progress: goal
-        ? (ctx) => {
-            const value = Math.min(goal, Math.max(0, ctx.subtotal));
-            const left = Math.max(0, goal - ctx.subtotal);
-            return {
-              value,
-              max: goal,
-              label: left > 0 ? t("promo.toGo", { amount: ctx.fmt(left) }) : t("promo.unlocked"),
-            };
-          }
-        : undefined,
+      progress: spend && spendProgress ? spendProgressBar(spendProgress, t, spend.fmt) : undefined,
       action,
       ...(endDay ? { ends: t("promo.endsOn", { date: endDay }) } : {}),
     };

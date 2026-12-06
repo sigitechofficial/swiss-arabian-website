@@ -108,8 +108,9 @@ describe("hreflang across market websites", () => {
             { locale: "en-SA", languageCode: "en", displayName: null, isDefault: false },
             { locale: "ar-SA", languageCode: "ar", displayName: null, isDefault: true },
           ],
+          siteLanguages: ["ar", "en"],
         },
-        { zoneCode: "QTR", countryCode: "QA", storefrontUrl: null, languages: [] },
+        { zoneCode: "QTR", countryCode: "QA", storefrontUrl: null, languages: [], siteLanguages: [] },
       ],
     } as unknown as StorefrontMarketListResponse;
     // Each website language with the code the market publishes content under (UAE-G179).
@@ -213,24 +214,34 @@ describe("hreflang when a market website's default language is not English", () 
 });
 
 describe("market website languages follow each market (any language)", () => {
-  const market = (zoneCode: string, languages: Array<{ locale: string; isDefault: boolean }>) => ({
+  // `siteLanguages` is the backend's one ordered list (UAE-G458); the rows only name languages.
+  const market = (zoneCode: string, languages: Array<{ locale: string; isDefault: boolean }>, siteLanguages: string[]) => ({
     zoneCode,
     countryCode: "fr",
     storefrontUrl: `https://${zoneCode.toLowerCase()}.example.com`,
     languages: languages.map((l) => ({ ...l, languageCode: l.locale.split("-")[0], displayName: null })),
+    siteLanguages,
   });
 
   it("a French-default market is published in French first, not English", () => {
     const list = {
-      markets: [market("FRA", [{ locale: "en", isDefault: false }, { locale: "fr-FR", isDefault: true }])],
+      markets: [market("FRA", [{ locale: "en", isDefault: false }, { locale: "fr-FR", isDefault: true }], ["fr", "en"])],
     } as unknown as StorefrontMarketListResponse;
     expect(marketSites(list)[0]!.languages).toEqual(["fr", "en"]);
   });
 
   it("a market with none of the website's languages uses the website fallback, not a fixed English", () => {
     const list = {
-      markets: [market("DEU", [{ locale: "de", isDefault: true }])],
+      markets: [market("DEU", [{ locale: "de", isDefault: true }], ["de"])],
     } as unknown as StorefrontMarketListResponse;
     expect(marketSites(list)[0]!.languages).toEqual([...fallbackLocaleConfig().locales]);
+  });
+
+  it("follows the backend's order, never re-sorting the market's rows (UAE-G458)", () => {
+    // The rows' default flag says French; the backend's list (also the proxy's) puts English first.
+    const list = {
+      markets: [market("FRA", [{ locale: "en", isDefault: false }, { locale: "fr-FR", isDefault: true }], ["en", "fr"])],
+    } as unknown as StorefrontMarketListResponse;
+    expect(marketSites(list)[0]!.languages).toEqual(["en", "fr"]);
   });
 });

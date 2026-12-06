@@ -61,12 +61,12 @@ export function homeProduct(raw: unknown): HomeProduct | null {
   if (!r) return null;
   const product = mapCmsProduct(r as unknown as CmsProductCard);
   if (!product) return null;
-  const was = parseMoney(rec(r.priceSummary)?.compareAtPrice);
   const tileColor = pastel(r.tileColor);
-  const wasPrice = was != null && product.price != null && was > product.price ? was : null;
+  // The server's markdown, read once by mapCmsProduct (UAE-G450).
+  const wasPrice = product.markdown?.compareAtPrice ?? null;
   return {
-    // The shared SapilProductCard reads the tile and was-price from the product itself.
-    product: { ...product, tileColor: tileColor ?? product.tileColor ?? null, compareAtPrice: wasPrice ?? product.compareAtPrice ?? null },
+    // The shared SapilProductCard reads the tile and markdown from the product itself.
+    product: { ...product, tileColor: tileColor ?? product.tileColor ?? null },
     tileColor,
     wasPrice,
   };

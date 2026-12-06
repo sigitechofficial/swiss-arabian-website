@@ -16,6 +16,25 @@ export const promotionKeys = {
     ] as const,
   discovery: (zoneCode: string | null, customerId: string | null, productKey: string) =>
     [...promotionKeys.all, "discovery", zoneCode ?? "", customerId ?? "guest", productKey] as const,
+  /** Product-page spend-goal progress: the bag (and its last quote) plus the product and quantity. */
+  spendProgress: (
+    zoneCode: string | null,
+    customerId: string | null,
+    cartId: string | null,
+    cartComputedAt: string | null,
+    sku: string,
+    quantity: number,
+  ) =>
+    [
+      ...promotionKeys.all,
+      "spend-progress",
+      zoneCode ?? "",
+      customerId ?? "guest",
+      cartId ?? "",
+      cartComputedAt ?? "",
+      sku,
+      quantity,
+    ] as const,
   /** Suggestions for an empty bag, per market and language (headings are translated). */
   emptyBag: (zoneCode: string, languageCode: string) =>
     [...promotionKeys.all, "empty-bag", zoneCode, languageCode] as const,

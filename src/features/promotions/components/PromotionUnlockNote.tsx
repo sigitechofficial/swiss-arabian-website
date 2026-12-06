@@ -23,11 +23,10 @@ export function PromotionUnlockNote({
   surface?: string;
 }) {
   const {
-    isFree,
+    freeDelivery,
+    showBar,
     unlocked,
-    progress,
-    remaining,
-    threshold,
+    progressPercent,
     currency,
     snapshot,
     offers,
@@ -44,7 +43,6 @@ export function PromotionUnlockNote({
 
   const conflicts = promotionConflictNotes(snapshot?.rejected, t);
   const bundleNotes = setBundleNotes(offers, snapshot);
-  const showBar = threshold != null || isFree;
 
   useEffect(() => {
     const previouslyFree = wasFreeRef.current;
@@ -66,11 +64,19 @@ export function PromotionUnlockNote({
   const variant = shipVariant(surface);
   const classes = shipBarClass(variant);
 
+  // The delivery method's own threshold names the method ("free Standard delivery"): another
+  // method may still charge (UAE-G449).
+  const method = freeDelivery.source === "METHOD_THRESHOLD" ? freeDelivery.method : null;
   const barCopy = unlocked
     ? null
-    : threshold != null
-      ? t("promotions.qualify.spendFreeShipping", { amount: formatMoney(remaining, currency) })
+    : freeDelivery.state === "IN_PROGRESS"
+      ? method
+        ? t("promotions.qualify.spendFreeMethod", { amount: formatMoney(freeDelivery.remaining, currency), method: method.name })
+        : t("promotions.qualify.spendFreeShipping", { amount: formatMoney(freeDelivery.remaining, currency) })
       : (qualificationNotes[0] ?? null);
+  const unlockedCopy = method
+    ? t("promotions.qualify.freeMethodUnlocked", { method: method.name })
+    : t("promotions.qualify.freeShippingUnlocked");
 
   return (
     <div
@@ -79,7 +85,7 @@ export function PromotionUnlockNote({
       data-whoop={whoop ? "" : undefined}
       aria-live="polite"
     >
-      {showBar ? (
+      {showBar && progressPercent != null ? (
         <>
           <p
             className={
@@ -91,7 +97,7 @@ export function PromotionUnlockNote({
             {unlocked ? (
               <>
                 <span className={shipWhoopCheck} aria-hidden="true" />
-                {t("promotions.qualify.freeShippingUnlocked")}
+                {unlockedCopy}
               </>
             ) : (
               barCopy
@@ -103,11 +109,11 @@ export function PromotionUnlockNote({
             role="progressbar"
             aria-valuemin={0}
             aria-valuemax={100}
-            aria-valuenow={Math.round(progress * 100)}
+            aria-valuenow={progressPercent}
           >
             <div
               className={shipFill[variant]}
-              style={{ width: `${Math.round(progress * 100)}%` }}
+              style={{ width: `${progressPercent}%` }}
             />
           </div>
         </>

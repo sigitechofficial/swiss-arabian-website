@@ -41,7 +41,7 @@ export function CollectionDetailPageView({
         : catalogKeys.collection(slug, zone),
     fetch: (market) => fetchCollectionBySlug(slug, market.zoneCode, market),
     fetchWhenMissing: false,
-    alwaysFetch: Boolean(preview),
+    live: Boolean(preview),
   });
 
   const { products, facets, pagination, serverFiltered, loading, updating, hasNextPage, isFetchingNextPage, fetchNextPage, loadFailed, retry } = useCatalogPlp(

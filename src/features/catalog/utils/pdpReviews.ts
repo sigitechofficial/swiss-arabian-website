@@ -117,6 +117,7 @@ export function parsePdpReviews(raw: unknown): StorefrontPdpReviews | null {
     },
     ...page,
     sort: sort && SORTS.includes(sort) ? sort : "useful",
+    starsVisible: row.starsVisible === true,
     display: {
       marketOnly: display.marketOnly !== false,
       showVerifiedBadge: display.showVerifiedBadge !== false,

@@ -50,6 +50,11 @@ export type StorefrontMarket = {
   isCatalogReady: boolean;
   currencies: StorefrontMarketCurrency[];
   languages: StorefrontMarketLanguage[];
+  /**
+   * The market's website languages, default first: the backend's one list, the same as the site
+   * answer's `markets[].languages` (UAE-G458). Languages, alternates and the sitemap read only this.
+   */
+  siteLanguages: string[];
   catalogContext: StorefrontMarketCatalogContext;
   /**
    * The market's IANA time zone as saved in the admin (Market → Basics); dates are shown in it.
@@ -67,6 +72,8 @@ export type StorefrontMarketDeliveryMethod = {
   methodCode: string;
   methodType: string | null;
   displayName: string | null;
+  /** The method's name per language (`{ en, ar, … }`), from the admin. */
+  displayNames?: Record<string, string> | null;
   fee: string | null;
   freeDeliveryThreshold: string | null;
   estimatedMinDays: number | null;

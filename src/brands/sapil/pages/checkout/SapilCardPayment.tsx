@@ -1,5 +1,7 @@
 "use client";
 
+import { useShopLocale } from "@/lib/i18n/ShopLocaleProvider";
+import { taxSummary } from "@/features/cart/utils/taxSummary";
 import { useFailureToast } from "@/components/ui/Toaster";
 import type { ReactNode } from "react";
 import { CheckoutElementsProvider, PaymentElement } from "@stripe/react-stripe-js/checkout";
@@ -56,6 +58,7 @@ function PaidOrderSummary({ order, payable }: { order: OrderResponse | undefined
   const t = useSapilCopy();
   const money = useSapilMoney();
   const moneyParts = useSapilMoneyParts();
+  const locale = useShopLocale();
   if (!order) return null;
   const currency = order.currency;
   const lines: SummaryLine[] = order.lines.map((line) => {
@@ -77,7 +80,8 @@ function PaidOrderSummary({ order, payable }: { order: OrderResponse | undefined
   }
   const shipping = Number(totals.shipping);
   rows.push({ key: "ship", label: t("checkout.delivery"), value: shipping > 0 ? money(shipping, currency) : t("checkout.deliveryFree") });
-  if (Number(totals.tax) > 0) rows.push({ key: "tax", label: "VAT", value: money(Number(totals.tax), currency) });
+  const tax = taxSummary(order.taxDisplay, totals.tax, locale, t("account.odTax"));
+  if (tax?.kind === "ADDED") rows.push({ key: "tax", label: tax.name, value: money(tax.amount, currency) });
   const grand = moneyParts(payable?.amount ?? Number(totals.total), payable?.currency ?? currency);
   return (
     <OrderSummary
@@ -85,6 +89,11 @@ function PaidOrderSummary({ order, payable }: { order: OrderResponse | undefined
       lines={lines}
       rows={rows}
       grand={{ label: t("checkout.total"), currency: grand.currency, amount: grand.amount }}
+      vatNote={
+        tax?.kind === "INCLUDED"
+          ? t("checkout.taxIncluded", { amount: money(tax.amount, currency), label: tax.name })
+          : undefined
+      }
       trust={[]}
       LinkComponent={LineName}
     />

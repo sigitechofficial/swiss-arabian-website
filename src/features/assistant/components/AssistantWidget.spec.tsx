@@ -117,7 +117,7 @@ describe("AssistantWidget", () => {
             name: "Oud Royale",
             image: "/catalog/media/x.jpg",
             shortDescription: null,
-            priceSummary: { price: "250.00", compareAtPrice: "300", currencyCode: "AED", hasValidPrice: true },
+            priceSummary: { price: "250.00", compareAtPrice: "300", markdown: { compareAtPrice: "300.00", percentOff: 16 }, currencyCode: "AED", hasValidPrice: true },
           },
           {
             productId: "p2",

@@ -75,3 +75,22 @@ describe("prices in a three-decimal currency", () => {
     expect(screen.getByText("KWD 9.115")).toBeInTheDocument();
   });
 });
+
+describe("a markdown on a Swiss Arabian product card (G450)", () => {
+  it("shows the server's was-price struck out and its percentage off", () => {
+    render(
+      <CatalogProductCard
+        product={{ ...product(200, "AED"), markdown: { compareAtPrice: 300, percentOff: 33 } }}
+      />,
+    );
+    const was = screen.getByText("AED 300.00");
+    expect(was.closest("s")).not.toBeNull();
+    expect(screen.getByText("33% off")).toBeInTheDocument();
+  });
+
+  it("draws no markdown when the server sent none, even with a compare-at price on the product", () => {
+    render(<CatalogProductCard product={{ ...product(200, "AED"), compareAtPrice: 300, markdown: null }} />);
+    expect(screen.queryByText("AED 300.00")).toBeNull();
+    expect(document.querySelector("[data-markdown]")).toBeNull();
+  });
+});
