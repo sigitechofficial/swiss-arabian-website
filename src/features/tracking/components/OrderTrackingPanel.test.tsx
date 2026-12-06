@@ -10,6 +10,7 @@ const delivered: OrderTrackingSummary = {
   status: "DELIVERED",
   paymentStatus: "PAID",
   fulfillmentStatus: "FULFILLED",
+  customerState: { progressStep: 4, stopped: null, active: false, payable: false, primaryAction: "VIEW" },
   createdAt: "2026-11-13T07:50:00Z",
   currency: "AED",
   total: "114",
@@ -69,9 +70,25 @@ describe("OrderTrackingPanel (Swiss Arabian)", () => {
     expect(text.indexOf("12:00")).toBeLessThan(text.indexOf("11:55"));
   });
 
+  it("follows the server's tracker, not a status table of its own (UAE-G460)", () => {
+    // A partly shipped order is on its way: the server says step 3. The old table had no
+    // PARTIALLY_SHIPPED and showed it as stopped.
+    const { container } = render(
+      <OrderTrackingPanel
+        summary={{
+          ...delivered,
+          status: "PARTIALLY_SHIPPED",
+          customerState: { progressStep: 3, stopped: null, active: true, payable: false, primaryAction: "TRACK" },
+        }}
+        timeline={null}
+      />,
+    );
+    expect(container.querySelector('[aria-current="step"]')?.textContent).toMatch(/Shipped/);
+  });
+
   it("uses calm wording for an order under review", () => {
     const { container } = render(
-      <OrderTrackingPanel summary={{ ...delivered, status: "MANUAL_REVIEW", shipments: [] }} timeline={null} />,
+      <OrderTrackingPanel summary={{ ...delivered, status: "MANUAL_REVIEW", customerState: { progressStep: null, stopped: "REVIEW", active: false, payable: false, primaryAction: "VIEW" }, shipments: [] }} timeline={null} />,
     );
     expect(container.textContent).toContain("We’re checking a detail on your order. We’ll update you soon.");
   });

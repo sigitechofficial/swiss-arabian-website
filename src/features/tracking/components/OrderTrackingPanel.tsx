@@ -131,7 +131,7 @@ export function OrderTrackingPanel({
   const t = useShopCopy();
   const locale = useShopLocale();
   const timeZone = useMarketTimeZone();
-  const step = orderProgressStep(summary.status);
+  const step = orderProgressStep(summary.customerState);
   const eventsByShipment = new Map<string, TrackingEvent[]>(
     (timeline?.shipments ?? []).map((s) => [s.shipmentId, s.events]),
   );
@@ -173,7 +173,7 @@ export function OrderTrackingPanel({
             </div>
           </>
         ) : (
-          <p className={`${orderFactNote} mt-0!`}>{stoppedOrderMessage(summary.status, t)}</p>
+          <p className={`${orderFactNote} mt-0!`}>{stoppedOrderMessage(summary.customerState, t)}</p>
         )}
       </TrackingCard>
 
