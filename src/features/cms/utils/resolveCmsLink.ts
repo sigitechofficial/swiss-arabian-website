@@ -33,6 +33,14 @@ function sanitizeExternalUrl(url: string): string | null {
 }
 
 /**
+ * A path typed in the admin (e.g. a tile's "/collections/for-him"): kept only when it stays on
+ * this website, like an INTERNAL_PATH link (UAE-G538).
+ */
+export function resolveSitePath(path: string | null | undefined): string | null {
+  return path ? sanitizeInternalPath(path) : null;
+}
+
+/**
  * Resolve a typed CMS link to a storefront href.
  * Returns null for NONE / missing / unsafe destinations.
  */
