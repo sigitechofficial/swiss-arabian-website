@@ -82,7 +82,7 @@ export function SapilAuthSlides({ logoSrc, homeLabel }: { logoSrc: string; homeL
           <AnimatePresence mode="wait">
             <m.div
               key={slide.copy}
-              className="flex max-w-[32rem] flex-col gap-3.5 text-[#fff]"
+              className="flex max-w-[32rem] flex-col gap-3.5 text-sapil-white"
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -8 }}
@@ -95,7 +95,7 @@ export function SapilAuthSlides({ logoSrc, homeLabel }: { logoSrc: string; homeL
               <p className="text-[17px] leading-[1.625] text-[rgba(255,255,255,.88)] max-1280:text-[16px]">{t(key("Body"))}</p>
               <ul className="mt-1 flex flex-wrap gap-2">
                 {BADGES.map((badge) => (
-                  <li key={badge} className="rounded-full border border-[rgba(255,255,255,.28)] bg-[rgba(255,255,255,.14)] px-3 py-2 text-[12px] text-[#fff]">
+                  <li key={badge} className="rounded-full border border-[rgba(255,255,255,.28)] bg-[rgba(255,255,255,.14)] px-3 py-2 text-[12px] text-sapil-white">
                     {t(`account.${badge}` as SapilCopyKey)}
                   </li>
                 ))}
