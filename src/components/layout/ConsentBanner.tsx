@@ -95,7 +95,7 @@ export function ConsentBanner() {
       aria-labelledby={titleId}
       data-consent-banner
       // Above the on-site banner (z-210) and popup backdrop (z-220): this choice comes first.
-      className="fixed inset-x-0 bottom-0 z-[230] max-h-[85dvh] overflow-y-auto border-t border-black/10 bg-page px-4 pt-4 pb-[max(1rem,env(safe-area-inset-bottom))] text-sm text-brand-ink shadow-[0_-4px_16px_rgba(0,0,0,0.08)]"
+      className="fixed inset-x-0 bottom-0 z-[230] max-h-[85dvh] overflow-y-auto border-t border-black/10 bg-brand-surface px-4 pt-4 pb-[max(1rem,env(safe-area-inset-bottom))] text-sm text-brand-ink shadow-[0_-4px_16px_rgba(0,0,0,0.08)]"
     >
       <div className="mx-auto flex max-w-6xl flex-col gap-3">
         {/* Layout switches use arbitrary properties: Sapil's stylesheet re-emits plain utilities

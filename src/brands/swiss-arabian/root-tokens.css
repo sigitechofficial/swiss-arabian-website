@@ -5,8 +5,10 @@
  * Imported by this brand's BrandHead, so only a Swiss Arabian build carries it.
  * --brand-accent is Swiss Arabian's terra: globals.css --sa-action-primary, its one source (UAE-G372).
  * --brand-ink is its text colour, --sa-text-primary (follows dark mode; UAE-G478).
+ * --brand-surface is its page background, --sa-bg-page (what the shared widgets used before).
  */
 :root {
   --brand-accent: var(--sa-action-primary);
   --brand-ink: var(--sa-text-primary);
+  --brand-surface: var(--sa-bg-page);
 }
