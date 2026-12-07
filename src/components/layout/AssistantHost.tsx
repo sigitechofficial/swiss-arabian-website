@@ -1,7 +1,7 @@
 "use client";
 import { useLocaleConfig } from "@/lib/i18n/ShopLocaleProvider";
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import { fetchAssistantEnabled } from "@/features/assistant/api/assistant.service";
 import dynamic from "next/dynamic";
@@ -11,16 +11,23 @@ import { getAccessToken, subscribeSession } from "@/lib/auth/token";
 import { localeFromPathname } from "@/lib/i18n/localePath";
 import { useAuthStore } from "@/stores/useAuthStore";
 import { useUiStore } from "@/stores/useUiStore";
+import { AssistantLauncher } from "@/features/assistant/components/AssistantLauncher";
+import { ASSISTANT_OPEN_EVENT } from "@/features/onsite/types";
 
 /**
- * The chat window's code (about 6,000 lines with its cards and flows) loads only once the backend
- * says the assistant is on for this market and the page shows it: pages and markets without the
- * assistant never download it (UAE-G377).
+ * The chat window's code (about 6,000 lines with its cards and flows) loads only when the shopper
+ * opens the chat (UAE-G377): pages show the small launcher (`AssistantLauncher`), and pointing at
+ * it or focusing it starts the download a moment early. Pages and markets without the assistant
+ * download neither.
  */
-const AssistantWidget = dynamic(
-  () => import("@/features/assistant/components/AssistantWidget").then((mod) => mod.AssistantWidget),
-  { ssr: false },
-);
+function loadWidget() {
+  return import("@/features/assistant/components/AssistantWidget").then((mod) => mod.AssistantWidget);
+}
+const AssistantWidget = dynamic(() => loadWidget(), {
+  ssr: false,
+  // Pressed, code on its way: the same launcher, marked busy.
+  loading: () => <AssistantLauncher onOpen={() => undefined} busy />,
+});
 
 /**
  * Pages where a chat window would get in the way: paying, and the sign-in, sign-up, one-time-code and
@@ -66,6 +73,28 @@ export function AssistantHost() {
     });
   }, []);
 
+  // The shopper asked for the chat (the launcher, or a pop-up's "chat with us"): from then on the
+  // window is on the page. It opens by itself the first time only: after a sign-in or sign-out it
+  // starts again closed.
+  const [wanted, setWanted] = useState(false);
+  const [openOnStart, setOpenOnStart] = useState(false);
+  const want = useCallback(() => {
+    setWanted(true);
+    setOpenOnStart(true);
+  }, []);
+  const started = useCallback(() => setOpenOnStart(false), []);
+  // Pointer over or focus on the launcher: start downloading the window's code now.
+  const [intent, setIntent] = useState(false);
+  const prefetch = useCallback(() => setIntent(true), []);
+  useEffect(() => {
+    if (intent) void loadWidget();
+  }, [intent]);
+  useEffect(() => {
+    if (wanted) return;
+    window.addEventListener(ASSISTANT_OPEN_EVENT, want);
+    return () => window.removeEventListener(ASSISTANT_OPEN_EVENT, want);
+  }, [wanted, want]);
+
   useEffect(() => {
     if (!zoneCode) return;
     let cancelled = false;
@@ -78,12 +107,15 @@ export function AssistantHost() {
   }, [zoneCode]);
 
   if (!enabled || !zoneCode || HIDDEN_ON.test(pathname)) return null;
+  if (!wanted) return <AssistantLauncher onOpen={want} onIntent={prefetch} />;
   return (
     <AssistantWidget
       key={`${customerKey}:${otherTab}`}
       zoneCode={zoneCode}
       locale={localeFromPathname(pathname, localeConfig)}
       browse={browse.length >= 2 ? browse : undefined}
+      openOnStart={openOnStart}
+      onStarted={started}
     />
   );
 }

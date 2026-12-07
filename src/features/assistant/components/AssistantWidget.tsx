@@ -47,12 +47,12 @@ import type {
   AssistantHistory,
 } from "../types";
 import { readMarkdown, readSellingMoney, type Markdown } from "@/features/catalog/utils/priceSummary";
-import { ABOVE_BOTTOM_BAR } from "@/lib/layout/bottomBar";
 import { usePathname } from "next/navigation";
 import { ChatBag } from "./ChatBag";
 import { ChatBagNext } from "./ChatBagNext";
 import { displayProductName } from "./productName";
 import { ChatStockAlert } from "./ChatStockAlert";
+import { AssistantLauncherButton } from "./AssistantLauncher";
 
 /** The product page the shopper is on ("/products/<handle>", with or without a language prefix). */
 function productSlugFrom(pathname: string | null): string | null {
@@ -76,6 +76,13 @@ type Props = {
   browse?: AssistantBrowseTile[];
   /** Whether the chat may remember a signed-in customer's taste. */
   memory?: AssistantMemoryApi;
+  /**
+   * Open the chat as soon as it is on screen: the shopper pressed the light launcher (or a pop-up's
+   * "chat with us") and this code was loaded for that (UAE-G377).
+   */
+  openOnStart?: boolean;
+  /** Called once the chat opened by `openOnStart`. */
+  onStarted?: () => void;
 };
 
 /** A category tile of the welcome: the shop's own menu entry and its photo. */
@@ -563,6 +570,8 @@ export function AssistantWidget({
   addToBag: addToBagProp,
   browse,
   memory = assistantMemoryApi,
+  openOnStart = false,
+  onStarted,
 }: Props) {
   // The language the chat is held in: the page's until an answer says otherwise (UAE-G170).
   const [chatLang, setChatLang] = useState<string | null>(null);
@@ -728,14 +737,28 @@ export function AssistantWidget({
     }
   };
 
-  const toggle = () => {
-    if (!open && !historyRequested.current) {
+  /** Opens the panel; the first time, brings back the earlier chat (or greets). */
+  const openPanel = () => {
+    if (!historyRequested.current) {
       historyRequested.current = true;
       setLoadingHistory(true);
       void loadEarlierChat();
     }
-    showPanel(!open);
+    showPanel(true);
   };
+
+  const toggle = () => {
+    if (open) showPanel(false);
+    else openPanel();
+  };
+
+  // Loaded because the shopper asked for the chat: open it now, once (UAE-G377).
+  useEffect(() => {
+    if (!openOnStart) return;
+    openPanel();
+    onStarted?.();
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- on the first render only
+  }, []);
 
   const clearChat = async () => {
     setConfirmingClear(false);
@@ -1678,48 +1701,15 @@ export function AssistantWidget({
         </section>
       ) : null}
 
-      <button
-        type="button"
+      <AssistantLauncherButton
+        open={open}
+        label={open ? copy("assistant.close") : copy("assistant.launcherLabel")}
+        ariaLabel={copy("assistant.open")}
         onClick={toggle}
-        aria-label={copy("assistant.open")}
-        aria-expanded={open}
-        aria-controls={open ? panelId : undefined}
-        data-assistant-launcher
+        unread={{ count: unread, label: copy("assistant.unread", { count: String(unread) }) }}
+        panelId={panelId}
         ref={launcherRef}
-        // Above any bar pinned to the bottom (the product page's Add to bag bar).
-        style={{ bottom: ABOVE_BOTTOM_BAR("0.75rem") }}
-        // On a phone the open panel fills the screen and has its own close button: the launcher would
-        // only cover the panel's footer (the Customer care link), so it is hidden while open.
-        // A pill that says what it is, on a phone too.
-        className={`${open ? "max-sm:hidden " : ""}group fixed end-4 z-[205] flex h-14 cursor-pointer items-center rounded-full bg-brand-ink ps-4 pe-5 text-white transition-[box-shadow,transform] duration-300 ease-out shadow-[0_14px_34px_-8px_rgba(0,0,0,0.55),0_0_0_1px_rgba(255,255,255,0.12)] transition hover:-translate-y-0.5 hover:shadow-[0_18px_40px_-8px_rgba(0,0,0,0.5),0_0_0_1px_rgba(0,0,0,0.08)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black/50`}
-      >
-        {/* The glow: a ring that grows out of the pill's border and fades, every 1.5 seconds. */}
-        {open ? null : <span aria-hidden="true" data-launcher-glow className="sa-assistant-glow pointer-events-none absolute inset-0 rounded-full" />}
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true" className="shrink-0 text-[#e8c48f] transition-transform duration-500 group-hover:rotate-12">
-          <path d="M12 2.5c.5 4.6 2.4 6.5 7 7-4.6.5-6.5 2.4-7 7-.5-4.6-2.4-6.5-7-7 4.6-.5 6.5-2.4 7-7Z" fill="currentColor" />
-          <path d="M18.5 15c.2 1.8.9 2.5 2.7 2.7-1.8.2-2.5.9-2.7 2.7-.2-1.8-.9-2.5-2.7-2.7 1.8-.2 2.5-.9 2.7-2.7Z" fill="currentColor" opacity="0.7" />
-        </svg>
-        {/* Available now: the same green dot as the panel header, on the button's bottom corner (the
-            unread count has the top corner). */}
-        {open ? null : (
-          <span
-            aria-hidden="true"
-            data-launcher-online
-            className="absolute bottom-0 end-0.5 size-3 rounded-full bg-emerald-500 ring-2 ring-white max-sm:bottom-0.5 max-sm:end-1"
-          />
-        )}
-        <span className="ms-2.5 whitespace-nowrap text-[14px] font-semibold tracking-wide">
-          {open ? copy("assistant.close") : copy("assistant.launcherLabel")}
-        </span>
-        {unread > 0 && !open ? (
-          <span
-            className="absolute -end-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-white px-1.5 text-[11px] font-bold text-brand-accent ring-2 ring-brand-accent"
-            aria-label={copy("assistant.unread", { count: String(unread) })}
-          >
-            {unread}
-          </span>
-        ) : null}
-      </button>
+      />
     </AssistantCopyProvider>
   );
 }
