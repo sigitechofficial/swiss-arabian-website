@@ -3,8 +3,8 @@ import path from "node:path";
 
 /**
  * Raw colour literals (`#b46e57`, `#fff`, `#16305c80`) written into TypeScript instead of a brand
- * token (UAE-G455). Each brand's colours live in its token stylesheet (`app/globals.css`,
- * `brands/<brand>/theme.css`, `brands/<brand>/root-tokens.css`); a hex in a component is a copy
+ * token (UAE-G455). Each brand's colours live in its token stylesheets
+ * (`brands/<brand>/theme.css`, `brands/<brand>/root-tokens.css`); a hex in a component is a copy
  * that drifts when the brand changes.
  */
 const HEX = /(?<![\w&#/-])#(?:[0-9a-f]{8}|[0-9a-f]{6}|[0-9a-f]{3})(?![\w-])/gi;
