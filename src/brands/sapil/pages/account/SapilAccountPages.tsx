@@ -39,6 +39,7 @@ import {
   AccountPage,
   AccountPanel,
   Card,
+  EmptyStatePanel,
   HelpLinksPanel,
   LoadError,
   SAPIL_ACCOUNT_ICONS,
@@ -51,6 +52,7 @@ import {
 import {
   ChevronRight,
   CircleHelp,
+  Heart,
   MessageCircle,
   Package,
   RotateCcw,
@@ -737,7 +739,8 @@ export function SapilAccountWishlistPage() {
     <AccountPage
       crumb={t("account.wishlistTitle")}
       title={t("account.wishlistTitle")}
-      lede={wishlist.total > 0 ? t("account.wishlistCount", { count: wishlist.total }) : t("account.wishlistEmpty")}
+      // Empty: the empty state below says it once (no repeated line under the title).
+      lede={wishlist.total > 0 ? t("account.wishlistCount", { count: wishlist.total }) : undefined}
       actions={
         wishlist.total > 0 ? (
           wishlist.confirmClear ? (
@@ -763,12 +766,16 @@ export function SapilAccountWishlistPage() {
       ) : wishlist.isError ? (
         <LoadError onRetry={() => void wishlist.refetch()} />
       ) : wishlist.cards.length === 0 ? (
-        <Card className="text-center">
-          <p className="text-sapil-ink-2 mb-[16px]">{t("account.wishlistEmpty")}</p>
-          <Button href="/products" LinkComponent={SapilLink}>
-            {t("account.dashShop")}
-          </Button>
-        </Card>
+        <EmptyStatePanel
+          icon={Heart}
+          title={t("account.wishlistEmptyTitle")}
+          body={t("account.wishlistEmpty")}
+          action={
+            <Button href="/products" LinkComponent={SapilLink}>
+              {t("account.dashShop")}
+            </Button>
+          }
+        />
       ) : (
         <>
           <ul className="list-none grid grid-cols-4 gap-x-[24px] gap-y-[40px] max-1100:grid-cols-3 max-760:grid-cols-2" aria-busy={wishlist.isFetching}>

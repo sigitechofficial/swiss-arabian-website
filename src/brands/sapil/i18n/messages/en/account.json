@@ -208,6 +208,7 @@
     "one": "{count} saved fragrance",
     "other": "{count} saved fragrances"
   },
+  "wishlistEmptyTitle": "Nothing saved yet.",
   "wishlistEmpty": "Save fragrances from the shop to find them here later.",
   "wishlistClear": "Clear wishlist",
   "wishlistClearConfirm": "Remove every fragrance from your wishlist?",

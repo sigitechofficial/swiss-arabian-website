@@ -19,7 +19,7 @@ import { SapilEmptyBagPicks, SapilQuickAdd } from "../../components/bag/SapilBag
 import { SapilPaymentConfirming } from "../../components/bag/SapilPaymentConfirming";
 import { ReturnTermsNote } from "@/features/afterSales/components/ReturnTermsNote";
 import { OrderSummary, type SummaryTotalRow } from "../../components/checkout/CheckoutParts";
-import { HelpLinksPanel, type HelpLink } from "../../components/account/AccountChrome";
+import { EmptyStatePanel, HelpLinksPanel, type HelpLink } from "../../components/account/AccountChrome";
 import { CircleHelp, MessageCircle, ShoppingBag, Truck } from "lucide-react";
 import { SapilPointsBox } from "../../components/checkout/SapilPointsBox";
 import { loyaltyLineFromQuote } from "@/features/loyalty/hooks/useLoyaltyRedemption";
@@ -69,18 +69,17 @@ export function SapilCartPage() {
           <p className="pt-[16px] pb-[20px] text-[11px] font-[600] uppercase tracking-[.18em] text-sapil-accent">{t("bag.pageCrumbBag")}</p>
           <div className="grid grid-cols-[minmax(0,1fr)_minmax(280px,340px)] items-start gap-[clamp(20px,3vw,32px)] max-900:grid-cols-[minmax(0,1fr)]">
             <div className="flex min-w-0 flex-col gap-[clamp(20px,3vw,28px)]">
-              <section className="flex flex-col items-center rounded-[16px] border border-sapil-line bg-sapil-white px-[24px] py-[40px] text-center shadow-[0_8px_28px_rgba(0,0,0,.04)] max-600:py-[32px]">
-                <span className="grid size-[64px] place-items-center rounded-full bg-sapil-accent-soft text-sapil-accent" aria-hidden="true">
-                  <ShoppingBag size={28} strokeWidth={1.6} />
-                </span>
-                <h1 className="mt-[16px] font-sapil-display text-[clamp(1.45rem,2.2vw,1.85rem)] leading-[1.08] tracking-[-0.015em]">
-                  {t("bag.emptyTitle")}
-                </h1>
-                <p className="mt-[10px] max-w-[42ch] text-[14px] leading-[1.6] text-sapil-ink-2">{t("bag.emptyBody")}</p>
-                <Button href="/products" LinkComponent={SapilLink} className="mt-[20px]">
-                  {t("bag.emptyCta")}
-                </Button>
-              </section>
+              <EmptyStatePanel
+                as="h1"
+                icon={ShoppingBag}
+                title={t("bag.emptyTitle")}
+                body={t("bag.emptyBody")}
+                action={
+                  <Button href="/products" LinkComponent={SapilLink}>
+                    {t("bag.emptyCta")}
+                  </Button>
+                }
+              />
               {/* Suggestions to start again, as on Swiss Arabian's empty bag. */}
               <SapilEmptyBagPicks surface="empty-cart" layout="panels" />
             </div>

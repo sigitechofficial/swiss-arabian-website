@@ -257,6 +257,36 @@ export function AccountPanel({
   );
 }
 
+/**
+ * An empty state in the account pages' look: a white panel with an icon in a soft circle, a
+ * short title, one line and the action. Shared by the empty bag and the empty wishlist.
+ * `as="h1"` when it is the page's only heading (the empty bag has no other title).
+ */
+export function EmptyStatePanel({
+  icon: Icon,
+  title,
+  body,
+  action,
+  as: Heading = "h2",
+}: {
+  icon: LucideIcon;
+  title: ReactNode;
+  body: ReactNode;
+  action: ReactNode;
+  as?: "h1" | "h2";
+}) {
+  return (
+    <section className="flex flex-col items-center rounded-[16px] border border-sapil-line bg-sapil-white px-[24px] py-[40px] text-center shadow-[0_8px_28px_rgba(0,0,0,.04)] max-600:py-[32px]">
+      <span className="grid size-[64px] place-items-center rounded-full bg-sapil-accent-soft text-sapil-accent" aria-hidden="true">
+        <Icon size={28} strokeWidth={1.6} />
+      </span>
+      <Heading className="mt-[16px] font-sapil-display text-[clamp(1.45rem,2.2vw,1.85rem)] leading-[1.08] tracking-[-0.015em]">{title}</Heading>
+      <p className="mt-[10px] max-w-[42ch] text-[14px] leading-[1.6] text-sapil-ink-2">{body}</p>
+      <div className="mt-[20px]">{action}</div>
+    </section>
+  );
+}
+
 /** One link of a help panel: where it goes, its wording key and its icon. */
 export type HelpLink = { href: string; label: SapilCopyKey; icon: LucideIcon };
 
