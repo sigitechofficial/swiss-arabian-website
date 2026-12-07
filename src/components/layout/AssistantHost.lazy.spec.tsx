@@ -22,7 +22,7 @@ vi.mock("@/stores/useUiStore", () => ({
 vi.mock("@/features/assistant/api/assistant.service", () => ({ fetchAssistantEnabled: async () => loaded.enabled }));
 vi.mock("@/features/navigation", () => ({ useNavigation: () => ({ chromeItems: [] }), chromeNavLinks: () => [] }));
 vi.mock("@/lib/auth/token", () => ({ getAccessToken: () => null, subscribeSession: () => () => undefined }));
-const widgetModule = () => {
+const widgetModule = vi.hoisted(() => () => {
   loaded.widget += 1;
   return {
     AssistantWidget: (props: Record<string, unknown>) => {
@@ -30,8 +30,8 @@ const widgetModule = () => {
       return <p>chat window</p>;
     },
   };
-};
-vi.mock("@/features/assistant/components/AssistantWidget", widgetModule);
+});
+vi.mock("@/features/assistant/components/AssistantWidget", () => widgetModule());
 
 const settle = () => new Promise((resolve) => setTimeout(resolve, 50));
 
@@ -39,7 +39,7 @@ const settle = () => new Promise((resolve) => setTimeout(resolve, 50));
 async function freshHost() {
   vi.resetModules();
   // A new stand-in each time, so its loading is counted again.
-  vi.doMock("@/features/assistant/components/AssistantWidget", widgetModule);
+  vi.doMock("@/features/assistant/components/AssistantWidget", () => widgetModule());
   loaded.widget = 0;
   loaded.props = [];
   return (await import("./AssistantHost")).AssistantHost;
