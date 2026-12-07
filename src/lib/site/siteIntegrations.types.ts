@@ -62,6 +62,17 @@ export const SITE_INTEGRATIONS_OFF: SiteIntegrations = {
   consentRequired: true,
 };
 
+/**
+ * Cache tag of an address's catalogue pages (home, listings, collections, categories, product
+ * pages): every server-side read of the API while rendering them carries it, so the backend's
+ * catalogue refresh (a price, stock or visibility change: UAE-G452) rebuilds them on the next
+ * visit instead of after the 5-minute revalidate period. The port is dropped: the backend names
+ * addresses without one.
+ */
+export function sitePagesTag(storefrontHost: string): string {
+  return `site-pages:${storefrontHost.trim().toLowerCase().replace(/:\d+$/, "")}`;
+}
+
 /** Cache tag of an address's settings; the backend's refresh call names the address. */
 export function siteIntegrationsTag(storefrontHost: string): string {
   return `site-integrations:${storefrontHost.toLowerCase()}`;

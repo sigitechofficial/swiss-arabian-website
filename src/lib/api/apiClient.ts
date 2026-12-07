@@ -16,6 +16,7 @@ import {
 } from "@/lib/storefront/brand";
 import { ApiClientError, CLIENT_ERROR_CODES, type ApiErrorBody } from "./apiError";
 import { resolveStorefrontHost } from "./storefrontHost";
+import { sitePagesTag } from "@/lib/site/siteIntegrations.types";
 import { behaviorIdentityHeaders } from "@/lib/analytics/tracker";
 
 type ApiEnvelope<T> = {
@@ -139,6 +140,17 @@ async function requestHeaders(options: RequestOptions, hasBody: boolean): Promis
   return headers;
 }
 
+/**
+ * A read made while the server renders a page carries the address's pages tag (UAE-G452): the
+ * page's cached copy is then expired by the backend's catalogue refresh after a price, stock or
+ * visibility change. Tags only: how long the read is kept is unchanged.
+ */
+function serverPageTags(method: string, headers: Headers): { next?: { tags: string[] } } {
+  if (typeof window !== "undefined" || method !== "GET") return {};
+  const host = headers.get("x-storefront-host");
+  return host ? { next: { tags: [sitePagesTag(host)] } } : {};
+}
+
 async function request<T>(
   method: string,
   path: string,
@@ -153,6 +165,7 @@ async function request<T>(
     headers,
     body: body === undefined ? undefined : JSON.stringify(body),
     signal: options.signal,
+    ...serverPageTags(method, headers),
   });
 
   let json: ApiEnvelope<T> | null = null;
