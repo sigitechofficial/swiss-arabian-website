@@ -54,6 +54,9 @@ const ENGLISH_ON_PURPOSE: string[] = [
   "account.odStatusTitle",
   "account.odTaxIncludedLabel",
   "account.trackNumberPlaceholder",
+  // Cancel on the 3-D Secure overlay (UAE-G373 / G483, R4-C): new English wording, waits for the
+  // translation pack.
+  "checkout.threeDsCancel",
   // Free-shipping progress named after the shipping method, and the per-line quantity limit
   // (UAE-G461): new English wording, waits for the translation pack.
   "bag.shipFreeOverMethod",
