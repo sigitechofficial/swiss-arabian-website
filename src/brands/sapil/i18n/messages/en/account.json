@@ -404,6 +404,8 @@
   "trackNotInAccount": "This order isn’t in your account. If it was placed as a guest, use its tracking token.",
   "trackPlaced": "Placed {date} · {items} · {total}",
   "trackFullOrder": "View full order",
+  "trackFormTitle": "Order details",
+  "trackSignInShort": "Sign in to see your orders",
   "statusDRAFT": "Draft",
   "statusPAYMENT_PENDING": "Awaiting payment",
   "statusPAYMENT_AUTHORIZED": "Authorised",
