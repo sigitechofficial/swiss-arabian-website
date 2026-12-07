@@ -54,6 +54,27 @@ const ENGLISH_ON_PURPOSE: string[] = [
   "account.odStatusTitle",
   "account.odTaxIncludedLabel",
   "account.trackNumberPlaceholder",
+  // Sign-in photo slideshow (captions and badges), the account dashboard's help links, the order
+  // tracking form and the empty wishlist (Sapil UI fixes, Dec 2026): new English wording, waits for
+  // the translation pack.
+  "account.authBadgeGenuine",
+  "account.authBadgeSecure",
+  "account.authBadgeTrack",
+  "account.authSlide1Kicker",
+  "account.authSlide1Heading",
+  "account.authSlide1Body",
+  "account.authSlide2Kicker",
+  "account.authSlide2Heading",
+  "account.authSlide2Body",
+  "account.authSlide3Kicker",
+  "account.authSlide3Heading",
+  "account.authSlide3Body",
+  "account.dashFaq",
+  "account.dashReturns",
+  "account.dashViewOrder",
+  "account.trackFormTitle",
+  "account.trackSignInShort",
+  "account.wishlistEmptyTitle",
   // Cancel on the 3-D Secure overlay (UAE-G373 / G483, R4-C): new English wording, waits for the
   // translation pack.
   "checkout.threeDsCancel",
