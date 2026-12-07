@@ -1,16 +1,15 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { ChevronRight, CircleHelp, MessageCircle, Package, type LucideIcon } from "lucide-react";
+import { CircleHelp, MessageCircle, Package } from "lucide-react";
 import { useGuestOrderAfterSales } from "@/features/afterSales/hooks/useOrderAfterSales";
 import { useGuestTracking, useTrackLookup } from "@/features/tracking/hooks/useOrderTrackingLookup";
 import { SapilAfterSalesRequests, SapilAfterSalesStart } from "../../components/afterSales/SapilAfterSales";
 import { Breadcrumbs, Button, Field, Wrap } from "../../ui";
 import { buttonClass } from "../../ui/Button";
 import { useSapilCopy } from "../../i18n/SapilCopy";
-import type { SapilCopyKey } from "../../i18n/catalog";
 import { SapilLink, richText, useSapilDate, useSapilMoney } from "../../components/commerce/shared";
-import { AccountPanel, StatusPill, statusText } from "../../components/account/AccountChrome";
+import { AccountPanel, HelpLinksPanel, StatusPill, statusText, type HelpLink } from "../../components/account/AccountChrome";
 import { FormMessage } from "../../components/account/FormCard";
 import { OrderStateCard, SapilOrderView } from "../../components/orders/SapilOrderView";
 import { orderSteps } from "../../components/orders/orderParts";
@@ -36,7 +35,7 @@ function TrackFrame({
   children: ReactNode;
 }) {
   const t = useSapilCopy();
-  const help: Array<{ href: string; label: SapilCopyKey; icon: LucideIcon }> = [
+  const help: HelpLink[] = [
     signedIn
       ? { href: "/account/orders", label: "account.ordersTitle", icon: Package }
       : { href: signInHref, label: "account.trackSignInShort", icon: Package },
@@ -62,25 +61,7 @@ function TrackFrame({
           <AccountPanel id="track-form" title={t("account.trackFormTitle")}>
             <div className="px-[24px] py-[20px] max-600:px-[20px]">{children}</div>
           </AccountPanel>
-          <AccountPanel id="track-help" title={t("account.dashHelp")}>
-            <ul className="list-none [&_li+li]:border-t [&_li+li]:border-sapil-line">
-              {help.map(({ href, label, icon: Icon }) => (
-                <li key={label}>
-                  <SapilLink
-                    href={href}
-                    className="flex items-center gap-[12px] px-[24px] py-[14px] text-[13px] font-[500] [transition:background-color_.2s] hover:bg-sapil-paper max-600:px-[20px]"
-                  >
-                    <Icon size={17} strokeWidth={1.6} aria-hidden="true" className="shrink-0 text-sapil-accent" />
-                    {t(label)}
-                    <ChevronRight size={15} aria-hidden="true" className="ms-auto shrink-0 text-[rgba(30,27,24,.3)] rtl:rotate-180" />
-                  </SapilLink>
-                </li>
-              ))}
-            </ul>
-            <p className="border-t border-sapil-line bg-sapil-paper px-[24px] py-[16px] text-[12px] leading-[1.6] text-sapil-ink-2 max-600:px-[20px]">
-              {t("account.dashHelpBody")}
-            </p>
-          </AccountPanel>
+          <HelpLinksPanel id="track-help" links={help} />
         </div>
       </Wrap>
     </div>

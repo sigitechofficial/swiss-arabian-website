@@ -39,12 +39,14 @@ import {
   AccountPage,
   AccountPanel,
   Card,
+  HelpLinksPanel,
   LoadError,
   SAPIL_ACCOUNT_ICONS,
   SAPIL_ACCOUNT_NAV,
   SignOutButton,
   StatusPill,
   statusText,
+  type HelpLink,
 } from "../../components/account/AccountChrome";
 import {
   ChevronRight,
@@ -54,7 +56,6 @@ import {
   RotateCcw,
   ShoppingBag,
   Truck,
-  type LucideIcon,
 } from "lucide-react";
 import { PasswordField } from "../../components/account/AuthFields";
 import { SapilProductCard } from "../../components/product";
@@ -89,7 +90,7 @@ function useAddressPlaceNames() {
 }
 
 /** Help links on the overview (Swiss Arabian's "Need help?" list, Sapil's pages). */
-const HELP_LINKS: Array<{ href: string; label: SapilCopyKey; icon: LucideIcon }> = [
+const HELP_LINKS: HelpLink[] = [
   { href: "/track", label: "account.dashTrack", icon: Truck },
   { href: "/account/returns", label: "account.dashReturns", icon: RotateCcw },
   { href: "/faq", label: "account.dashFaq", icon: CircleHelp },
@@ -242,25 +243,7 @@ export function SapilAccountPage() {
             </div>
           </AccountPanel>
 
-          <AccountPanel id="acc-help" title={t("account.dashHelp")}>
-            <ul className="list-none [&_li+li]:border-t [&_li+li]:border-sapil-line">
-              {HELP_LINKS.map(({ href, label, icon: Icon }) => (
-                <li key={href}>
-                  <SapilLink
-                    href={href}
-                    className="flex items-center gap-[12px] px-[24px] py-[14px] text-[13px] font-[500] [transition:background-color_.2s] hover:bg-sapil-paper max-600:px-[20px]"
-                  >
-                    <Icon size={17} strokeWidth={1.6} aria-hidden="true" className="shrink-0 text-sapil-accent" />
-                    {t(label)}
-                    <ChevronRight size={15} aria-hidden="true" className="ms-auto shrink-0 text-[rgba(30,27,24,.3)] rtl:rotate-180" />
-                  </SapilLink>
-                </li>
-              ))}
-            </ul>
-            <p className="border-t border-sapil-line bg-sapil-paper px-[24px] py-[16px] text-[12px] leading-[1.6] text-sapil-ink-2 max-600:px-[20px]">
-              {t("account.dashHelpBody")}
-            </p>
-          </AccountPanel>
+          <HelpLinksPanel id="acc-help" links={HELP_LINKS} />
         </aside>
       </div>
     </AccountPage>

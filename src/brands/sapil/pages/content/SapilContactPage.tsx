@@ -1,17 +1,15 @@
 "use client";
 
-import { ChevronRight, CircleHelp, RotateCcw, Truck, type LucideIcon } from "lucide-react";
+import { CircleHelp, RotateCcw, Truck } from "lucide-react";
 import { useSapilCopy } from "../../i18n/SapilCopy";
-import type { SapilCopyKey } from "../../i18n/catalog";
 import { Wrap, cx } from "../../ui";
-import { AccountPanel } from "../../components/account/AccountChrome";
+import { AccountPanel, HelpLinksPanel, type HelpLink } from "../../components/account/AccountChrome";
 import { SapilContentCrumbs } from "../../components/content/SapilContentCrumbs";
 import { SAPIL_PROSE } from "../../components/content/prose";
-import { SapilLink } from "../../components/shared/SapilLink";
 import type { ContactBlocks } from "../../components/content/contactBlocks";
 
 /** Other help, as on the account and tracking pages (this page is the contact one). */
-const HELP_LINKS: Array<{ href: string; label: SapilCopyKey; icon: LucideIcon }> = [
+const HELP_LINKS: HelpLink[] = [
   { href: "/track", label: "account.dashTrack", icon: Truck },
   { href: "/faq", label: "account.dashFaq", icon: CircleHelp },
   { href: "/account/returns", label: "account.dashReturns", icon: RotateCcw },
@@ -64,22 +62,7 @@ export function SapilContactPage({ title, content }: { title: string; content: C
               </AccountPanel>
             ))}
           </div>
-          <AccountPanel id="contact-help" title={t("account.dashHelp")}>
-            <ul className="list-none [&_li+li]:border-t [&_li+li]:border-sapil-line">
-              {HELP_LINKS.map(({ href, label, icon: Icon }) => (
-                <li key={href}>
-                  <SapilLink
-                    href={href}
-                    className="flex items-center gap-[12px] px-[24px] py-[14px] text-[13px] font-[500] [transition:background-color_.2s] hover:bg-sapil-paper max-600:px-[20px]"
-                  >
-                    <Icon size={17} strokeWidth={1.6} aria-hidden="true" className="shrink-0 text-sapil-accent" />
-                    {t(label)}
-                    <ChevronRight size={15} aria-hidden="true" className="ms-auto shrink-0 text-[rgba(30,27,24,.3)] rtl:rotate-180" />
-                  </SapilLink>
-                </li>
-              ))}
-            </ul>
-          </AccountPanel>
+          <HelpLinksPanel id="contact-help" links={HELP_LINKS} note={false} />
         </div>
       </Wrap>
     </div>

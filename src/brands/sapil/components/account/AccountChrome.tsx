@@ -257,6 +257,40 @@ export function AccountPanel({
   );
 }
 
+/** One link of a help panel: where it goes, its wording key and its icon. */
+export type HelpLink = { href: string; label: SapilCopyKey; icon: LucideIcon };
+
+/**
+ * "Need a hand?": a panel of help links with icons and arrows, and the help note below. Shared by
+ * the account overview, order tracking, the contact page and the empty bag, so it looks the same.
+ */
+export function HelpLinksPanel({ id, links, note = true }: { id: string; links: HelpLink[]; note?: boolean }) {
+  const t = useSapilCopy();
+  return (
+    <AccountPanel id={id} title={t("account.dashHelp")}>
+      <ul className="list-none [&_li+li]:border-t [&_li+li]:border-sapil-line">
+        {links.map(({ href, label, icon: Icon }) => (
+          <li key={`${href}-${label}`}>
+            <SapilLink
+              href={href}
+              className="flex items-center gap-[12px] px-[24px] py-[14px] text-[13px] font-[500] [transition:background-color_.2s] hover:bg-sapil-paper max-600:px-[20px]"
+            >
+              <Icon size={17} strokeWidth={1.6} aria-hidden="true" className="shrink-0 text-sapil-accent" />
+              {t(label)}
+              <ChevronRight size={15} aria-hidden="true" className="ms-auto shrink-0 text-[rgba(30,27,24,.3)] rtl:rotate-180" />
+            </SapilLink>
+          </li>
+        ))}
+      </ul>
+      {note ? (
+        <p className="border-t border-sapil-line bg-sapil-paper px-[24px] py-[16px] text-[12px] leading-[1.6] text-sapil-ink-2 max-600:px-[20px]">
+          {t("account.dashHelpBody")}
+        </p>
+      ) : null}
+    </AccountPanel>
+  );
+}
+
 /** Outlined "Sign out" with its icon, as on Swiss Arabian's account page. */
 export function SignOutButton({ onClick, children }: { onClick: () => void; children: ReactNode }) {
   return (
