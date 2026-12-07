@@ -72,6 +72,8 @@ const ENGLISH_ON_PURPOSE: Record<string, string[]> = {
     "pdp.quantity",
     "reviews.sectionLabel",
     "ui.toast.dismiss",
+    // The 3-D Secure Cancel (DECISIONS #9, 2026-12-06): new English wording until the pack.
+    "checkout.paymob.threeDs.cancel",
     // Staff discount in the bag and checkout summary (2026-12-01): new English wording, read in English
     // until the translation pack brings the Arabic (AGENTS.md rule 7: no hand-edited language files).
     "employee.summary.allowanceShort",

@@ -1,14 +1,20 @@
-import { act, render, screen, waitFor } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const state = vi.hoisted(() => ({
   capture: null as null | ((url: string) => void),
   settle: { success: false, status: "DECLINED" },
+  settleNever: false,
+  abandoned: [] as string[],
 }));
 
 vi.mock("@/hooks/useHydrated", () => ({ useHydrated: () => true }));
 vi.mock("../api/orders.service", () => ({
-  pollUntilPaymentSettles: vi.fn(async () => state.settle),
+  pollUntilPaymentSettles: vi.fn(() => (state.settleNever ? new Promise(() => undefined) : Promise.resolve(state.settle))),
+  abandonPaymentStep: vi.fn(async (orderId: string) => {
+    state.abandoned.push(orderId);
+    return { orderId, outcome: "RECORDED" };
+  }),
 }));
 vi.mock("../utils/paymobThreeDs", async (importOriginal) => ({
   ...(await importOriginal<typeof import("../utils/paymobThreeDs")>()),
@@ -43,6 +49,8 @@ function Harness({ custom = false }: { custom?: boolean }) {
 beforeEach(() => {
   state.capture = null;
   state.settle = { success: false, status: "DECLINED" };
+  state.settleNever = false;
+  state.abandoned = [];
 });
 
 describe("usePaymobThreeDsModal", () => {
@@ -62,6 +70,16 @@ describe("usePaymobThreeDsModal", () => {
     expect(screen.getByTestId("brand-modal").textContent).toBe("https://acs.example.test/3ds");
     expect(screen.queryByText(/Confirming your payment/)).toBeNull();
     await waitFor(() => expect(screen.getByTestId("code").textContent).toBe("unconfirmed"));
+  });
+
+  it("lets the shopper cancel the bank's step: the payment is abandoned on the server, then they can pay again (DECISIONS #9)", async () => {
+    state.settleNever = true;
+    render(<Harness />);
+    act(() => state.capture?.("https://acs.example.test/3ds"));
+    fireEvent.click(screen.getByRole("button", { name: "Cancel payment" }));
+    await waitFor(() => expect(screen.getByTestId("code").textContent).toBe("cancelled"));
+    expect(state.abandoned).toEqual(["order-1"]);
+    expect(screen.queryByRole("dialog")).toBeNull();
   });
 
   it("keeps Swiss Arabian's sentences", () => {
