@@ -100,6 +100,7 @@ const SCOPE = [
   "features/blog/components/BlogPageView.tsx",
   "features/blog/components/BlogShareLinks.tsx",
   "features/blog/components/BlogPagination.tsx",
+  "features/blog/components/BlogPostCard.tsx",
   "features/promotions/components/PromotionOffers.tsx",
   "features/promotions/components/ProductCompanions.tsx",
   "features/promotions/components/PromotionUnlockNote.tsx",
