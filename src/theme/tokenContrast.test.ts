@@ -5,14 +5,17 @@ import { describe, expect, it } from "vitest";
 /**
  * UAE-G372: the Swiss Arabian colour tokens meet WCAG AA. Normal text needs 4.5:1 against every
  * background token it is drawn on; large text (24px, or 18.66px bold) needs 3:1. The values are read
- * from globals.css itself (light `:root` and `html.dark`), so changing a token re-runs the check.
+ * from the brand's palette itself (`brands/swiss-arabian/theme.css`: light `:root` and `html.dark`;
+ * UAE-G455), so changing a token re-runs the check.
  */
 
-const css = fs.readFileSync(path.join(__dirname, "../app/globals.css"), "utf8");
+const css = fs.readFileSync(path.join(__dirname, "../brands/swiss-arabian/theme.css"), "utf8");
+/** The platform's shared styles: Tailwind's colour names and the focus ring read the palette. */
+const host = fs.readFileSync(path.join(__dirname, "../app/globals.css"), "utf8");
 
 function block(selector: RegExp): Record<string, string> {
   const match = css.match(selector);
-  if (!match) throw new Error(`no ${selector} block in globals.css`);
+  if (!match) throw new Error(`no ${selector} block in theme.css`);
   const vars: Record<string, string> = {};
   for (const [, name, value] of match[1].matchAll(/(--[\w-]+):\s*([^;]+);/g)) vars[name] = value.trim();
   return vars;
@@ -65,13 +68,13 @@ describe("colour tokens meet WCAG AA (UAE-G372)", () => {
   }
 
   it("terra has one source: Tailwind's terra, the focus ring and the brand accent all read it", () => {
-    expect(css).toContain("--color-terra: var(--sa-action-primary);");
-    expect(light["--sa-border-focus"]).toBe("var(--sa-action-primary)");
+    expect(host).toContain("--color-terra: var(--sa-action-primary);");
+    expect(host).toMatch(/:root\s*\{[^}]*--sa-border-focus:\s*var\(--sa-action-primary\);/);
     const brand = fs.readFileSync(path.join(__dirname, "../brands/swiss-arabian/root-tokens.css"), "utf8");
     expect(brand).toMatch(/--brand-accent:\s*var\(--sa-action-primary\);/);
   });
 
   it("small gold text uses the gold text token, never the decorative gold", () => {
-    expect(css).toContain("--color-gold-text: var(--sa-text-gold);");
+    expect(host).toContain("--color-gold-text: var(--sa-text-gold);");
   });
 });
