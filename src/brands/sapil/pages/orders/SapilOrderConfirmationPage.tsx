@@ -67,7 +67,7 @@ export function SapilOrderConfirmationPage({ orderId }: { orderId: string }) {
   const total = money(Number(order.totals.total), currency);
   const number = order.orderNumber ?? order.orderId.slice(0, 8).toUpperCase();
   const tone: OrderTone = state === "success" ? "ok" : state === "failed" ? "failed" : "pending";
-  const totals = orderTotals(t, money, order.totals, currency);
+  const totals = orderTotals(t, money, order.totals, currency, order.taxDisplay, locale);
   const deliveryLabel = orderDeliveryLabel(order.selectedDeliveryMethod);
   const paymentLabel = orderPaymentLabel(order.selectedPaymentMethod);
   const tenders = orderTenders(t, money, order.totals, currency, paymentLabel);
@@ -81,7 +81,7 @@ export function SapilOrderConfirmationPage({ orderId }: { orderId: string }) {
       </>
     ) : state === "pending" ? (
       <>
-        {t("account.odPendingTitle")} <Serif className="serif">{t("account.odPendingAccent")}</Serif>
+        {t("account.odNotConfirmedTitle")} <Serif className="serif">{t("account.odNotConfirmedAccent")}</Serif>
       </>
     ) : (
       <>
@@ -95,7 +95,7 @@ export function SapilOrderConfirmationPage({ orderId }: { orderId: string }) {
     state === "failed"
       ? t("account.odFailedBody")
       : state === "pending"
-        ? t("account.odPendingBody")
+        ? t("account.odNotConfirmedBody")
         : details.email
           ? richText(t("account.odReceipt"), { email: <b>{details.email}</b> })
           : t("account.odReceiptNoEmail");

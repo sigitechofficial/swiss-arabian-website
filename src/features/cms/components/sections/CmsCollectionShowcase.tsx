@@ -2,7 +2,7 @@
 
 import { LandingCollections } from "@/features/home/components/landing/LandingCollections";
 import type { CmsLink } from "../../types/cmsHome.types";
-import { resolveCmsLink, type CmsLinkContext } from "../../utils/resolveCmsLink";
+import { resolveCmsLink, resolveSitePath, type CmsLinkContext } from "../../utils/resolveCmsLink";
 
 export type CmsCollectionShowcaseData = {
   heading?: string | null;
@@ -23,6 +23,17 @@ export type CmsCollectionShowcaseData = {
   }>;
 };
 
+type CollectionTile = NonNullable<CmsCollectionShowcaseData["tiles"]>[number];
+
+/**
+ * Where a tile leads (UAE-G538): the path typed in the admin, only when it stays on this website
+ * (it went out unchecked before, and a bad one hid the typed link); else its typed link; else
+ * the collections list.
+ */
+export function collectionTileHref(tile: CollectionTile, linkContext?: CmsLinkContext): string {
+  return resolveSitePath(tile.href) || resolveCmsLink(tile.link, linkContext) || "/collections";
+}
+
 type Props = {
   data: CmsCollectionShowcaseData;
   linkContext?: CmsLinkContext;
@@ -41,8 +52,7 @@ export function CmsCollectionShowcase({ data, linkContext }: Props) {
   const items = (data.tiles ?? [])
     .filter((tile) => tile.title?.trim())
     .map((tile, index) => {
-      const fromLink = resolveCmsLink(tile.link, linkContext);
-      const href = tile.href?.trim() || fromLink || "/collections";
+      const href = collectionTileHref(tile, linkContext);
       const image =
         tile.desktopImage?.trim() ||
         tile.mobileImage?.trim() ||

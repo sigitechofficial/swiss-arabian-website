@@ -37,7 +37,8 @@ describe("OnsiteMessageView popup", () => {
     const { container } = render(<OnsiteMessageView message={popup} onDismiss={onDismiss} onCta={vi.fn()} />);
     await user.click(screen.getByRole("button", { name: "Close" }));
     await user.keyboard("{Escape}");
-    await user.click(container.firstElementChild as HTMLElement);
+    // The backdrop inside the modal <dialog> (UAE-G373).
+    await user.click(container.querySelector("dialog")?.firstElementChild as HTMLElement);
     expect(onDismiss).toHaveBeenCalledTimes(3);
   });
 

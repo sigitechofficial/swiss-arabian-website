@@ -33,6 +33,7 @@ export type StorefrontProductCard = {
 
 export type StorefrontMerchandisingDetailView = {
   context: StorefrontHomepageContextView;
+  /** Null for a product rail this market has not set up (an empty rail, not "not found"). */
   item: {
     id: string;
     code: string;
@@ -43,7 +44,7 @@ export type StorefrontMerchandisingDetailView = {
     productCount: number | null;
     image: string | null;
     imageAlt: string | null;
-  };
+  } | null;
   products: StorefrontProductCard[];
 };
 

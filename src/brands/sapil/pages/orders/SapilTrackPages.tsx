@@ -13,6 +13,7 @@ import { OrderStateCard, SapilOrderView } from "../../components/orders/SapilOrd
 import { orderSteps } from "../../components/orders/orderParts";
 import { trackingUnitCount } from "@/features/orders/utils/orderStatus";
 import { TrackingDetails, stoppedText, trackingStep, useDeliveryHighlight } from "../../components/orders/TrackingDetails";
+import { orderDisplayNumber } from "@/features/orders/utils/orderDisplayNumber";
 
 /** `/track`: find an order by number + tracking token (design-system form card). */
 export function SapilTrackLookupPage() {
@@ -102,12 +103,12 @@ export function SapilGuestTrackingPage({ orderNumber }: { orderNumber: string })
     const status = statusText(t, summary.status);
     return (
       <SapilOrderView
-        crumbs={[{ label: t("account.home"), href: "/" }, { label: t("account.trackEyebrow"), href: "/track" }, { label: summary.orderNumber }]}
+        crumbs={[{ label: t("account.home"), href: "/" }, { label: t("account.trackEyebrow"), href: "/track" }, { label: orderDisplayNumber(summary) ?? summary.orderNumber }]}
         tone={summary.status === "CANCELLED" || summary.status === "FAILED" ? "failed" : step >= 4 ? "ok" : "info"}
         eyebrow={t("account.trackEyebrow")}
         headline={
           <span dir="ltr" className="order-ref">
-            {summary.orderNumber}
+            {orderDisplayNumber(summary)}
           </span>
         }
         intro={
@@ -124,7 +125,7 @@ export function SapilGuestTrackingPage({ orderNumber }: { orderNumber: string })
         }
         highlight={deliveryHighlight(summary) ?? undefined}
         steps={step >= 0 ? orderSteps(t, step) : undefined}
-        stopped={step < 0 ? stoppedText(t, summary.status) : undefined}
+        stopped={step < 0 ? stoppedText(t, summary.customerState) : undefined}
         notices={
           <>
             {guestToken ? <SapilAfterSalesStart state={afterSales} /> : null}

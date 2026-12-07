@@ -24,6 +24,7 @@ const windowClosed = (code: string) => ({
 const order = (over: Partial<AssistantAfterSalesOrder> = {}): AssistantAfterSalesOrder => ({
   orderId: "11111111-1111-4111-8111-111111111111",
   orderNumber: NUMBER,
+  displayNumber: NUMBER,
   placedAt: "2026-11-03T10:00:00.000Z",
   itemCount: 2,
   statusLabel: "Delivered",
@@ -48,6 +49,17 @@ const request = (over: Partial<AssistantAfterSalesRequest> = {}): AssistantAfter
 const hrefs = (root: HTMLElement) => within(root).getAllByRole("link").map((link) => link.getAttribute("href"));
 
 describe("AfterSalesCards: orders", () => {
+  it("shows an imported order by the Shopify name the customer knows (UAE-G362)", () => {
+    render(
+      <AfterSalesCards
+        view={{ kind: "ORDERS", orders: [order({ orderNumber: "UAE-IMPORTED-1", displayNumber: "#SA42421" })] }}
+        accent="bg-terra"
+      />,
+    );
+    expect(screen.getByText("#SA42421").tagName).toBe("BDI");
+    expect(screen.queryByText("UAE-IMPORTED-1")).toBeNull();
+  });
+
   it("shows the order number as an identifier, its date, state and item count", () => {
     const { container } = render(<AfterSalesCards view={{ kind: "ORDERS", orders: [order()] }} accent="bg-terra" />);
     const number = screen.getByText(NUMBER);
@@ -146,7 +158,7 @@ describe("AfterSalesCards: orders", () => {
       <AfterSalesCards
         view={{
           kind: "ORDERS",
-          orders: [order(), order({ orderId: "22222222-2222-4222-8222-222222222222", orderNumber: "UAE-OTHER-1111" })],
+          orders: [order(), order({ orderId: "22222222-2222-4222-8222-222222222222", orderNumber: "UAE-OTHER-1111", displayNumber: "UAE-OTHER-1111" })],
         }}
         accent="bg-terra"
       />,

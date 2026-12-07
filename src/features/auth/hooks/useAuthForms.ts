@@ -335,7 +335,6 @@ export function useRegisterForm(feedback?: AuthFeedback) {
   const form = useForm<RegisterFormValues>({
     resolver: zodResolver(registerSchema),
     defaultValues: {
-      method: "email",
       firstName: "",
       lastName: "",
       email: "",
@@ -350,7 +349,6 @@ export function useRegisterForm(feedback?: AuthFeedback) {
   });
   const emailCode = useWatch({ control: codesForm.control, name: "emailCode" });
   const phoneCode = useWatch({ control: codesForm.control, name: "phoneCode" });
-  const method = useWatch({ control: form.control, name: "method" });
 
   useEffect(() => {
     if (resendSeconds <= 0) return;
@@ -372,11 +370,10 @@ export function useRegisterForm(feedback?: AuthFeedback) {
       const pending = await registerCustomer({
         zoneCode: context.zoneCode || zoneCode,
         salesChannelCode: context.salesChannelCode || undefined,
-        // Only the contact of the selected tab: it alone gets a code.
-        ...(values.method === "email"
-          ? { email: values.email.trim() }
-          : // Already E.164 from the phone field.
-            { phone: values.phone, phoneChannel: "SMS" as const }),
+        // Both contacts: the backend sends a code to each (the mobile is E.164 from its field).
+        email: values.email.trim(),
+        phone: values.phone,
+        phoneChannel: "SMS" as const,
         password: values.password,
         firstName,
         lastName,
@@ -446,15 +443,6 @@ export function useRegisterForm(feedback?: AuthFeedback) {
 
   return {
     form,
-    /** The selected Email / Phone tab. */
-    method,
-    /** Switch the tab; the other tab's value never carries over. */
-    setMethod: (next: AuthMethod) => {
-      if (next === method) return;
-      form.setValue("method", next);
-      form.setValue(next === "email" ? "phone" : "email", "");
-      form.clearErrors(["email", "phone"]);
-    },
     oauthEnabled: signInOn,
     submit: form.handleSubmit(onSubmit),
     step,

@@ -1,0 +1,36 @@
+"use client";
+
+import { useShopCopy } from "@/lib/i18n/useShopCopy";
+import { formatMoney } from "@/lib/format/money";
+import type { Markdown } from "../utils/priceSummary";
+
+/**
+ * A product's markdown next to its price (UAE-G450): the was-price struck out and the whole
+ * percentage off, both as the server sent them (`priceSummary.markdown`). Nothing is drawn when
+ * the server sent no markdown; the website never compares prices or works out a percentage.
+ */
+export function MarkdownPrice({
+  markdown,
+  currency,
+  className,
+}: {
+  markdown: Markdown | null | undefined;
+  currency: string | null | undefined;
+  className?: string;
+}) {
+  const t = useShopCopy();
+  if (!markdown || !currency) return null;
+  return (
+    <span className={`inline-flex items-baseline gap-[6px] ${className ?? ""}`} data-markdown>
+      <s className="font-medium text-[rgb(33_33_33/0.45)]" dir="ltr">
+        <span className="sr-only">{t("catalog.markdown.wasPrice")} </span>
+        {formatMoney(markdown.compareAtPrice, currency)}
+      </s>
+      {markdown.percentOff > 0 ? (
+        <span className="font-semibold text-[var(--copper,#8c4435)]">
+          {t("promo.percentOff", { percent: markdown.percentOff })}
+        </span>
+      ) : null}
+    </span>
+  );
+}

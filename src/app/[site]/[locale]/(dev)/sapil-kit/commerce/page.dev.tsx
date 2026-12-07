@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import "@/brands/sapil/theme.css";
 import { SapilRoot } from "@/brands/sapil/ui/SapilRoot";
 import { CommerceKit } from "@/brands/sapil/kit/CommerceKit";
 

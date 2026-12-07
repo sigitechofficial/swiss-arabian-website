@@ -135,6 +135,7 @@
   "leftOut": { "one": "1 item in your bag can’t be ordered online and won’t be included.", "other": "{count} items in your bag can’t be ordered online and won’t be included." },
   "trustSecure": "Secure checkout",
   "trustFreeOver": "Free delivery over {amount}",
+  "trustFreeOverMethod": "Free {method} over {amount}",
   "emptyTitle": "Your bag is empty.",
   "emptyBody": "Add a bottle or two, then come back here to check out.",
   "emptyCta": "Shop all fragrances",

@@ -6,6 +6,8 @@ import { storefrontLogo } from "@/lib/storefront/brand";
 import { loadPublishedPageSeo, pageJsonLd, pageMetadata } from "@/lib/seo/pageSeo";
 import { withLocalePrefix } from "@/lib/i18n/localePath";
 import { showInDefaultLanguage } from "@/lib/i18n/defaultLanguageSwitch";
+import { isHomePublished } from "@/features/cms/api/cmsContent.service";
+import { homeServedLanguages } from "@/lib/seo/servedLanguages";
 import {
   loadRequestBrandIdentity,
   loadServerHome,
@@ -34,6 +36,8 @@ export async function generateMetadata(): Promise<Metadata> {
     path: "/",
     title: homeTitle(t, brand.name),
     description: brand.description ?? undefined,
+    // hreflang names only the languages with a published homepage (UAE-G179).
+    servedLanguages: homeServedLanguages,
   });
 }
 
@@ -54,7 +58,7 @@ export default async function HomePage() {
   ]);
   // No homepage published in this language (the market's other language may have one): the
   // home in the market's default language. A failed request (null) is not "unpublished".
-  if (initialHome && !(initialHome.data.page && initialHome.data.sections.length > 0)) {
+  if (initialHome && !isHomePublished(initialHome.data)) {
     showInDefaultLanguage("/", locale, localeConfig);
   }
   // Questions shown on the page, and the same questions as FAQPage schema (SEO audit p19).

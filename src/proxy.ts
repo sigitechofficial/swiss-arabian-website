@@ -56,6 +56,14 @@ const PASS_THROUGH = /^\/(?:_next|api)(?:\/|$)/;
 const BACKEND_PATHS = /^\/(?:storefront|catalog)(?:\/|$)/;
 
 /**
+ * The backend's sign-in routes are answered by the website's own handler, which
+ * keeps the shopper's refresh token in a first-party httpOnly cookie and passes
+ * the rest on (src/lib/auth/server/storefrontAuthForward.ts, UAE-G369).
+ */
+const SIGN_IN_PATHS = /^\/storefront\/auth(?=\/|$)/;
+const SIGN_IN_HANDLER = "/api/storefront-auth";
+
+/**
  * `/<host.name>[__port]/<more>`: the shape of an address's internal tree.
  * (`/.well-known/…` does not match: a host never starts with a dot.)
  */
@@ -129,6 +137,11 @@ export async function proxy(request: NextRequest) {
     : segmentPage && BACKEND_PATHS.test(segmentPage)
       ? segmentPage
       : null;
+  if (backendPath && SIGN_IN_PATHS.test(backendPath)) {
+    const url = request.nextUrl.clone();
+    url.pathname = backendPath.replace(SIGN_IN_PATHS, SIGN_IN_HANDLER);
+    return NextResponse.rewrite(url);
+  }
   if (backendPath) {
     const backend = apiBaseUrl();
     if (!backend) {
@@ -297,13 +310,21 @@ export async function proxy(request: NextRequest) {
   // URL redirects from the admin (imported from Shopify or added by hand), for
   // the website's market: a market address decides it, else the market cookie.
   if (storefrontHost) {
-    const zone = segment ? pageMarketCode : site.siteMarketCode ? null : zoneCookie;
+    // The address alone decides the market (a market website or a `/~CODE` segment), or the
+    // shopper does (their market cookie or first-visit country on a shared address).
+    const marketFromShopper = !segment && !site.siteMarketCode;
+    const zone = segment ? pageMarketCode : marketFromShopper ? zoneCookie : null;
     const target = matchRedirect(await redirectsFor(storefrontHost, zone), page);
     if (target) {
       const location = redirectLocation(target, request.nextUrl);
       // A path on this address stays in the market's segment.
       if (segment && location.origin === request.nextUrl.origin) location.pathname = inSegment(location.pathname);
-      return NextResponse.redirect(location, 301);
+      if (!marketFromShopper) return NextResponse.redirect(location, 301);
+      // Another shopper's market may send the same address elsewhere: a permanent redirect would be
+      // cached by browsers and shared caches for everyone (UAE-G370). Temporary and private instead.
+      const response = NextResponse.redirect(location, 307);
+      response.headers.set("cache-control", "private, no-store");
+      return response;
     }
   }
 

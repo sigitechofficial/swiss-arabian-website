@@ -90,6 +90,18 @@ describe("useProductCompanions", () => {
     expect(api.addCartItems).toHaveBeenCalledWith([{ sku: "CUR", quantity: 1 }, { sku: "B1", quantity: 1 }], "cart-1");
   });
 
+  it("asks for the collection the shopper is browsing, so it matches the page (UAE-G183)", async () => {
+    sessionStorage.setItem("sa-browsed-collection", JSON.stringify({ slug: "womens-collection", name: "Women's Collection" }));
+    try {
+      api.fetchProductCompanions.mockResolvedValue(companions);
+      api.previewProductCompanions.mockResolvedValue({ beforeSavings: "50", promotionSaving: null, yourTotal: "50", message: null, readyToAdd: true });
+      renderHook(() => useProductCompanions({ productId: "p-browsed" }), { wrapper });
+      await waitFor(() => expect(api.fetchProductCompanions).toHaveBeenCalledWith("p-browsed", "womens-collection"));
+    } finally {
+      sessionStorage.removeItem("sa-browsed-collection");
+    }
+  });
+
   it("says so when the price can't be worked out, and keeps Add off", async () => {
     api.fetchProductCompanions.mockResolvedValue(companions);
     api.previewProductCompanions.mockRejectedValue(new Error("down"));
@@ -107,6 +119,40 @@ describe("useProductCompanions", () => {
     act(() => result.current.addSelected());
     await waitFor(() => expect(api.toast).toHaveBeenCalledWith(expect.stringMatching(/couldn.t add/i), "error"));
     expect(result.current.busy).toBe(false);
+  });
+
+  it("leaves out a group for a collection the page already shows as its own rail (UAE-G209)", async () => {
+    api.fetchProductCompanions.mockResolvedValue({
+      current: product("CUR"),
+      groups: [
+        { id: "range", heading: "More from Women's Collection.", seeAllPath: "/collections/women", products: [product("W1")] },
+        { id: "pairs", heading: "Pairs well with.", seeAllPath: "/collections/pairs", products: [product("P1")] },
+      ],
+      copy: {},
+    });
+    api.previewProductCompanions.mockResolvedValue({ beforeSavings: "50", promotionSaving: null, yourTotal: "50", message: null, readyToAdd: true });
+    const { result } = renderHook(
+      () => useProductCompanions({ productId: "p1", omitCollectionSlugs: ["women"] }),
+      { wrapper },
+    );
+    await waitFor(() => expect(result.current.bundle?.id).toBe("pairs"));
+    expect(result.current.later).toEqual([]);
+    expect(result.current.pieces.map((piece) => piece.sku)).toEqual(["CUR", "P1"]);
+  });
+
+  it("falls back to the page when every group is a collection it already shows", async () => {
+    api.fetchProductCompanions.mockResolvedValue({
+      current: product("CUR"),
+      groups: [{ id: "range", heading: "More from Women's Collection.", seeAllPath: "/collections/women", products: [product("W1")] }],
+      copy: {},
+    });
+    api.previewProductCompanions.mockResolvedValue({ beforeSavings: "50", promotionSaving: null, yourTotal: "50", message: null, readyToAdd: true });
+    const { result } = renderHook(
+      () => useProductCompanions({ productId: "p1", omitCollectionSlugs: ["women"] }),
+      { wrapper },
+    );
+    await waitFor(() => expect(result.current.pending).toBe(false));
+    expect(result.current.empty).toBe(true);
   });
 });
 

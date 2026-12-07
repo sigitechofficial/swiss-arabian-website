@@ -50,6 +50,15 @@ export function pickBrowsedCollection(
   return collections?.find((c) => c.slug === browsed.slug) ?? null;
 }
 
+/**
+ * The slug of the collection the shopper is browsing (client only; none on the server). The
+ * companions send it so they pick the same collection as the page (UAE-G183).
+ */
+export function useBrowsedCollectionSlug(): string | null {
+  const raw = useSyncExternalStore(noSubscription, readRaw, () => null);
+  return useMemo(() => parseBrowsedCollection(raw)?.slug ?? null, [raw]);
+}
+
 export function useBrowsedCollection(collections?: ProductCollectionRef[] | null) {
   // Client-only value (server render: none), read without effects.
   const raw = useSyncExternalStore(noSubscription, readRaw, () => null);

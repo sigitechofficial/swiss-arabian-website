@@ -12,6 +12,9 @@ vi.mock("@/lib/i18n/LocaleLink", () => ({
   ),
 }));
 
+// The bag card reads the cart and promotions; here only how many times it is drawn matters.
+vi.mock("./ChatBag", () => ({ ChatBag: () => <div data-chat-bag /> }));
+
 const answer: AssistantChatResponse = {
   conversationId: null,
   lang: "en",
@@ -48,6 +51,15 @@ describe("AssistantWidget: how it looks", () => {
     // A face for the assistant (never a person's photo), with the online dot, in the header.
     expect(panel.querySelector("header [data-assistant-avatar]")).not.toBeNull();
     expect(panel.querySelector("header [data-assistant-online]")).not.toBeNull();
+  });
+
+  it("shows the bag once however many times the bag icon is tapped", async () => {
+    const { user } = setup();
+    const panel = await open(user);
+    const bagButton = panel.querySelector("[data-assistant-bag-button]") as HTMLElement;
+    for (let i = 0; i < 9; i += 1) await user.click(bagButton);
+    expect(within(panel).getAllByText("Your bag")).toHaveLength(1);
+    expect(panel.querySelectorAll("[data-chat-bag]")).toHaveLength(1);
   });
 
   it("greets with the suggestions as tiles the shopper can tap", async () => {

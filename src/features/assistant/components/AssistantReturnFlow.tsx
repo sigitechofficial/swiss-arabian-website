@@ -1,5 +1,6 @@
 "use client";
 
+import type { AccentClass } from "./accentClass";
 import { useState } from "react";
 import { useLastDayFormat, useRequestDate } from "@/features/afterSales/hooks/useRequestDate";
 import { afterSalesOptionLabel } from "@/features/afterSales/utils/eligibility";
@@ -7,7 +8,7 @@ import { unitDifferenceText } from "@/features/afterSales/utils/afterSalesFlowCo
 import { returnEstimateView } from "@/features/afterSales/utils/returnEstimateView";
 import { formatMoney } from "@/lib/format/money";
 import { LocaleLink } from "@/lib/i18n/LocaleLink";
-import { useShopCopy } from "@/lib/i18n/useShopCopy";
+import { useAssistantCopy } from "@/features/assistant/assistantCopy";
 import type {
   AssistantFlowAction,
   AssistantFlowExchangeReview,
@@ -38,7 +39,7 @@ type Props = {
   /** Something the customer can retry (a network failure), shown above the buttons. */
   problem: string | null;
   locale: string;
-  accent: string;
+  accent: AccentClass;
   onStep: (action: AssistantFlowAction) => void;
   onConfirm: (reviewToken: string) => void;
   onCancel: () => void;
@@ -55,7 +56,7 @@ type Props = {
  * first).
  */
 export function AssistantReturnFlow({ view, busy, problem, locale, accent, onStep, onConfirm, onCancel, onClose }: Props) {
-  const copy = useShopCopy();
+  const copy = useAssistantCopy();
   const shortDate = useRequestDate();
   const lastDay = useLastDayFormat();
   const exchange = view.kind === "EXCHANGE";
@@ -87,7 +88,7 @@ export function AssistantReturnFlow({ view, busy, problem, locale, accent, onSte
           {copy(exchange ? "assistant.exchangeFlow.doneNext" : "assistant.returnFlow.doneNext")}
         </p>
         <div className="mt-2 flex flex-wrap gap-2">
-          <LocaleLink href="/account/returns" className={`${quiet} text-sa-primary no-underline`}>
+          <LocaleLink href="/account/returns" className={`${quiet} text-brand-ink no-underline`}>
             {copy("assistant.returnFlow.viewRequests")}
           </LocaleLink>
           <button type="button" className={quiet} onClick={onClose}>
@@ -130,7 +131,7 @@ export function AssistantReturnFlow({ view, busy, problem, locale, accent, onSte
             >
               <span className="flex items-baseline justify-between gap-2">
                 <span className="font-medium">
-                  <Identifier value={order.orderNumber} />
+                  <Identifier value={order.displayNumber} />
                 </span>
                 <span className="shrink-0 opacity-70">{shortDate(order.placedAt)}</span>
               </span>
@@ -237,7 +238,7 @@ export function AssistantReturnFlow({ view, busy, problem, locale, accent, onSte
 type Row = { key: string; label: string; value: string; hint?: string; strong?: boolean };
 
 /** The exchange's money as rows, from the website's own estimate and its own labels. */
-function exchangeRows(review: AssistantFlowExchangeReview | undefined, copy: ReturnType<typeof useShopCopy>): Row[] {
+function exchangeRows(review: AssistantFlowExchangeReview | undefined, copy: ReturnType<typeof useAssistantCopy>): Row[] {
   if (!review) return [];
   const e = review.estimate;
   const money = (amount: string) => formatMoney(Number(amount), e.currencyCode);
@@ -276,12 +277,12 @@ function ItemsStep({
   lines: AssistantFlowLineChoice[];
   busy: boolean;
   trouble: React.ReactNode;
-  accent: string;
+  accent: AccentClass;
   back: React.ReactNode;
   stop: React.ReactNode;
   onPick: (items: Array<{ orderLineId: string; quantity: number }>) => void;
 }) {
-  const copy = useShopCopy();
+  const copy = useAssistantCopy();
   const [qty, setQty] = useState<Record<string, number>>(() =>
     Object.fromEntries(lines.map((line) => [line.orderLineId, line.selectedQty])),
   );
@@ -369,12 +370,12 @@ function ReplacementStep({
   lines: AssistantFlowReplacementLine[];
   busy: boolean;
   trouble: React.ReactNode;
-  accent: string;
+  accent: AccentClass;
   back: React.ReactNode;
   stop: React.ReactNode;
   onPick: (replacements: Array<{ orderLineId: string; sku: string }>) => void;
 }) {
-  const copy = useShopCopy();
+  const copy = useAssistantCopy();
   const [picked, setPicked] = useState<Record<string, string | null>>(() =>
     Object.fromEntries(lines.map((line) => [line.orderLineId, line.selectedSku])),
   );
@@ -458,12 +459,12 @@ function ReasonStep({
   initialDetail: string;
   busy: boolean;
   trouble: React.ReactNode;
-  accent: string;
+  accent: AccentClass;
   back: React.ReactNode;
   stop: React.ReactNode;
   onPick: (reasonCode: string, detail: string) => void;
 }) {
-  const copy = useShopCopy();
+  const copy = useAssistantCopy();
   const [reason, setReason] = useState<string | null>(initialReason);
   const [detail, setDetail] = useState(initialDetail);
   return (
@@ -544,12 +545,12 @@ function ReviewStep({
   blocked: "GIFT_REQUIRED" | "OUT_OF_STOCK" | null;
   busy: boolean;
   trouble: React.ReactNode;
-  accent: string;
+  accent: AccentClass;
   back: React.ReactNode;
   stop: React.ReactNode;
   onConfirm: () => void;
 }) {
-  const copy = useShopCopy();
+  const copy = useAssistantCopy();
   const [understood, setUnderstood] = useState(false);
   const swapFor = (orderLineId: string) => swaps.find((s) => s.orderLineId === orderLineId)?.replacement;
   return (
@@ -651,7 +652,7 @@ function ReviewStep({
 }
 
 /** What a refusal says. The customer is never told that a person is looking at their account. */
-function refusalText(code: string, copy: ReturnType<typeof useShopCopy>, exchange: boolean): string {
+function refusalText(code: string, copy: ReturnType<typeof useAssistantCopy>, exchange: boolean): string {
   switch (code) {
     case "ASSISTANT_OFF":
     case "RETURNS_IN_CHAT_OFF":

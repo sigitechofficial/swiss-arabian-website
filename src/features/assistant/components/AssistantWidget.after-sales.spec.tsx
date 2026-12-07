@@ -30,6 +30,7 @@ const ordersReply = reply({
       {
         orderId: "11111111-1111-4111-8111-111111111111",
         orderNumber: NUMBER,
+        displayNumber: NUMBER,
         placedAt: "2026-11-03T10:00:00.000Z",
         itemCount: 2,
         statusLabel: "Delivered",
@@ -71,7 +72,8 @@ describe("AssistantWidget: the customer's own orders and requests", () => {
 
     const panel = screen.getByRole("dialog", { name: "Swiss Arabian AI Advisor" });
     expect(await within(panel).findByText("Here is what I can see for your latest order:")).toBeInTheDocument();
-    const cards = within(panel).getByRole("region", { name: "Your recent orders" });
+    // The order cards follow once the text is written out.
+    const cards = await within(panel).findByRole("region", { name: "Your recent orders" });
     expect(within(cards).getByText(NUMBER)).toBeInTheDocument();
     expect(within(cards).getByText(/Return: you can ask until/)).toBeInTheDocument();
     expect(within(cards).getByText(/Exchange: you can ask until/)).toBeInTheDocument();
@@ -82,8 +84,46 @@ describe("AssistantWidget: the customer's own orders and requests", () => {
       "/return-terms",
     ]);
     // The shopper's message carried the text only: no order, no customer.
-    // Only the text, market and language; onDraft is a local callback, never sent.
-    expect(send).toHaveBeenCalledWith({ message: "Can I return my order?", zoneCode: "UAE", locale: "en", onDraft: expect.any(Function) });
+    // Only the text, market and language; onDraft, onText, onReset and the signal are local, never sent.
+    expect(send).toHaveBeenCalledWith({
+      message: "Can I return my order?",
+      zoneCode: "UAE",
+      locale: "en",
+      onDraft: expect.any(Function),
+      onText: expect.any(Function),
+      onReset: expect.any(Function),
+      signal: expect.any(AbortSignal),
+    });
+  });
+
+  it("links the courier's tracking page when the order has shipped (https only)", async () => {
+    const shipped = (trackingUrl: string) =>
+      reply({
+        intent: "ORDER_STATUS",
+        text: "Your latest orders:",
+        afterSales: {
+          kind: "ORDERS",
+          orders: [{ ...(ordersReply.reply.afterSales as { orders: object[] }).orders[0], trackingUrl }],
+        },
+      } as never);
+    const send = vi
+      .fn()
+      .mockResolvedValueOnce(shipped("https://track.example/TRK1"))
+      .mockResolvedValueOnce(shipped("javascript:alert(1)"));
+    const user = setup(send);
+    await openChat(user);
+    await user.type(await screen.findByLabelText("Your message"), "Where is my order?");
+    await user.click(screen.getByRole("button", { name: "Send" }));
+    const link = await screen.findByRole("link", { name: "Track with the courier" });
+    expect(link).toHaveAttribute("href", "https://track.example/TRK1");
+    expect(link).toHaveAttribute("target", "_blank");
+
+    await user.type(screen.getByLabelText("Your message"), "And now?");
+    await user.click(screen.getByRole("button", { name: "Send" }));
+    await waitFor(() => expect(send).toHaveBeenCalledTimes(2));
+    await waitFor(() => expect(screen.getAllByRole("region", { name: "Your recent orders" })).toHaveLength(2));
+    // The second answer's card has no courier link: an address that is not https is never linked.
+    expect(screen.getAllByRole("link", { name: "Track with the courier" })).toHaveLength(1);
   });
 
   it("draws the requests as cards, and the follow-up button asks the question again as typed text", async () => {

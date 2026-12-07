@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { fullLineMessage } from "@/features/cart/utils/stockLimit";
+import { fullLineMessage } from "@/features/cart/utils/lineLimit";
 import { formatMoney } from "@/lib/format/money";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import { WishlistHeartButton } from "@/features/wishlist/components/WishlistHeartButton";
@@ -98,7 +98,7 @@ export function PdpBuyBar({ product, cartLine, onQuantityChange }: PdpBuyBarProp
             <button
               className={pdpQtyBtn}
               type="button"
-              aria-label="Decrease quantity"
+              aria-label={copy("cart.line.decreaseQty")}
               disabled={!purchase.canDecrease}
               onClick={purchase.decrease}
             >
@@ -106,13 +106,13 @@ export function PdpBuyBar({ product, cartLine, onQuantityChange }: PdpBuyBarProp
                 <path d="M4 10h12" />
               </svg>
             </button>
-            <span className={pdpQtyValue} aria-live="polite" aria-label="Quantity">
+            <span className={pdpQtyValue} aria-live="polite" aria-label={copy("pdp.quantity")}>
               {displayQty}
             </span>
             <button
               className={pdpQtyBtn}
               type="button"
-              aria-label="Increase quantity"
+              aria-label={copy("cart.line.increaseQty")}
               disabled={!purchase.canIncrease}
               onClick={purchase.increase}
             >
@@ -133,7 +133,7 @@ export function PdpBuyBar({ product, cartLine, onQuantityChange }: PdpBuyBarProp
                 const result = purchase.add();
                 setStatus(
                   result.status === "full"
-                    ? fullLineMessage(result.maxQuantity, copy)
+                    ? fullLineMessage(result, copy)
                     : `Added ${product.title} to your bag.`,
                 );
               }}

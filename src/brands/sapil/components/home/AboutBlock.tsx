@@ -3,7 +3,8 @@
 import { useId } from "react";
 import { MediaImage } from "@/components/ui/MediaImage";
 import { toast } from "@/components/ui/Toaster";
-import { useNewsletterSignup } from "@/features/newsletter/hooks/useNewsletterSignup";
+import { NEWSLETTER_FAILURE_COPY, useNewsletterSignup } from "@/features/newsletter/hooks/useNewsletterSignup";
+import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import { useSapilCopy } from "../../i18n/SapilCopy";
 import { Button, Eyebrow, Wrap } from "../../ui";
 import { SapilLink } from "../shared/SapilLink";
@@ -55,13 +56,27 @@ export function AboutBlock({ story }: { story: BrandStory }) {
 /** NEWSLETTER_SIGNUP on the home page (no v9 design: the footer's newsletter, centred). */
 export function HomeNewsletter({ newsletter }: { newsletter: Newsletter }) {
   const t = useSapilCopy();
+  const shop = useShopCopy();
   const id = useId();
+  const consent = shop("newsletter.consent");
   const signup = useNewsletterSignup({
-    onSuccess: () => {
-      toast(newsletter.successMessage ?? t("home.newsletterThanks"), "success");
+    source: "home",
+    consentText: consent,
+    onSuccess: (outcome) => {
+      toast(
+        outcome === "CONFIRMATION_SENT"
+          ? shop("newsletter.checkInbox")
+          : (newsletter.successMessage ?? t("home.newsletterThanks")),
+        "success",
+      );
       signup.reset();
     },
   });
+  const error = signup.invalid
+    ? t("home.newsletterInvalid")
+    : signup.failure
+      ? shop(NEWSLETTER_FAILURE_COPY[signup.failure])
+      : null;
   return (
     <HomeSection labelledBy={`${id}-h`}>
       <Wrap className="text-center max-w-[640px]">
@@ -70,7 +85,7 @@ export function HomeNewsletter({ newsletter }: { newsletter: Newsletter }) {
           {newsletter.heading}
         </p>
         {newsletter.description ? <p className="text-sapil-ink-2 text-[17px] mb-[24px]">{newsletter.description}</p> : null}
-        <form noValidate onSubmit={signup.onSubmit} className="flex gap-[8px] max-w-[420px] mx-auto">
+        <form noValidate onSubmit={signup.onSubmit} aria-busy={signup.busy || undefined} className="flex gap-[8px] max-w-[420px] mx-auto">
           <label className="sr-only" htmlFor={`${id}-email`}>
             {t("home.newsletterEmail")}
           </label>
@@ -82,17 +97,22 @@ export function HomeNewsletter({ newsletter }: { newsletter: Newsletter }) {
             value={signup.email}
             onChange={(e) => signup.setEmail(e.target.value)}
             aria-invalid={signup.invalid || undefined}
-            aria-describedby={signup.invalid ? `${id}-err` : undefined}
+            aria-describedby={error ? `${id}-err` : `${id}-consent`}
             placeholder={newsletter.placeholder ?? t("home.newsletterPlaceholder")}
             className="flex-1 min-w-0 h-[48px] rounded-full border border-sapil-line-2 bg-sapil-card px-[20px] text-[15px] focus:outline-none focus:border-sapil-ink placeholder:text-[#757575]"
           />
-          <Button type="submit">{newsletter.buttonLabel ?? t("home.newsletterButton")}</Button>
+          <Button type="submit" disabled={signup.busy}>
+            {signup.busy ? shop("newsletter.sending") : (newsletter.buttonLabel ?? t("home.newsletterButton"))}
+          </Button>
         </form>
-        {signup.invalid ? (
+        {error ? (
           <p id={`${id}-err`} role="alert" className="text-[13px] text-sapil-sale mt-[8px]">
-            {t("home.newsletterInvalid")}
+            {error}
           </p>
         ) : null}
+        <p id={`${id}-consent`} className="text-[12px] text-sapil-muted mt-[8px]">
+          {consent}
+        </p>
       </Wrap>
     </HomeSection>
   );

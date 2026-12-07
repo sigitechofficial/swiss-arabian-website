@@ -1,16 +1,14 @@
 import { cache } from "react";
 import { resolveCatalogMarketFor } from "@/lib/seo/serverMarket";
-import type { StorefrontMarketLanguage } from "@/features/markets/types/market";
 import { DEFAULT_LOCALE, localeConfigFromMarket, type LocaleConfig } from "./locales";
 
-/** A market's languages (as the market list gives them) → its website languages, default first. */
-export function marketLocaleConfig(
-  languages: readonly StorefrontMarketLanguage[] | null | undefined,
-): LocaleConfig {
-  const ordered = [...(languages ?? [])].sort(
-    (a, b) => Number(Boolean(b.isDefault)) - Number(Boolean(a.isDefault)),
-  );
-  return localeConfigFromMarket(ordered.map((l) => l.locale || l.languageCode));
+/**
+ * A market's website languages (the backend's `siteLanguages`, default first) → its website
+ * language config. The order and codes are the backend's (UAE-G458); the website only keeps the
+ * languages it has.
+ */
+export function marketLocaleConfig(siteLanguages: readonly string[] | null | undefined): LocaleConfig {
+  return localeConfigFromMarket(siteLanguages);
 }
 
 /**
@@ -20,5 +18,5 @@ export function marketLocaleConfig(
  */
 export const serverLocaleConfig = cache(async (): Promise<LocaleConfig> => {
   const resolved = await resolveCatalogMarketFor(DEFAULT_LOCALE);
-  return marketLocaleConfig(resolved.languages);
+  return marketLocaleConfig(resolved.siteLanguages);
 });

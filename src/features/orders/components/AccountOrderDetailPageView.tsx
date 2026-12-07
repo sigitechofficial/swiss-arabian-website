@@ -1,5 +1,6 @@
 "use client";
 
+import { TaxSummaryRow } from "@/features/cart/components/TaxSummaryRow";
 import { subscriptionBoxLine, subscriptionHref } from "../utils/subscriptionBox";
 import { useFailureToast, useSuccessToast } from "@/components/ui/Toaster";
 import { cardSchemeName, maskedCardDigits } from "@/lib/format/cardScheme";
@@ -23,7 +24,7 @@ import { accountContainer } from "@/features/account/constants/accountLayout";
 import { orderDeliveryLabel, orderPaymentLabel } from "@/features/checkout/utils/methodLabels";
 import { formatMoney } from "@/lib/format/money";
 import { OrderTrackingPanel } from "@/features/tracking/components/OrderTrackingPanel";
-import { formatOrderDate, needsPayment, orderStatusDisplay } from "../utils/orderStatus";
+import { formatOrderDate, orderStatusDisplay } from "../utils/orderStatus";
 import { AppliedCampaigns } from "@/features/promotions/components/AppliedCampaigns";
 import { readPromotionSnapshot } from "@/features/promotions/types/promotions";
 import { hasOrderLoyaltySection, OrderRewardNote } from "@/features/loyalty/components/OrderRewardNote";
@@ -75,6 +76,7 @@ import { useCancellationCountdown, useCustomerOrderDetail, type OrderCancelError
 import { StaffDiscountSummary } from "@/features/employeeBenefits/components/StaffDiscountSummary";
 import { readEmployeeCheckout } from "@/features/employeeBenefits/types/employeeCheckout";
 import { useMarketTimeZone } from "@/lib/storefront/MarketTimeZoneProvider";
+import { orderDisplayNumber } from "@/features/orders/utils/orderDisplayNumber";
 
 type Feedback = { tone: keyof typeof orderNoticeTone; text: string };
 
@@ -371,11 +373,11 @@ export function AccountOrderDetailPageView({ orderId }: { orderId: string }) {
   const { order, cancellationWindow } = data;
   const { label, tone } = orderStatusDisplay(order.status, t);
   const currency = order.currency;
-  const reference = order.orderNumber ?? orderId.slice(0, 8).toUpperCase();
+  const reference = orderDisplayNumber(order) ?? orderId.slice(0, 8).toUpperCase();
   const shippingAddress = order.addresses.find((a) => a.addressType === "SHIPPING");
   const billingAddress = order.addresses.find((a) => a.addressType === "BILLING");
   const trackingSummary = trackingFromHook ?? trackingSummaryFromDetail(data);
-  const payable = needsPayment(order.status, order.paymentStatus);
+  const payable = order.customerState.payable;
   const needsSupport = order.status === "FAILED" || order.status === "MANUAL_REVIEW";
   const activeLines = order.lines.filter((line) => !line.cancelled);
   const itemCount = activeLines.reduce((sum, line) => sum + (Number.parseInt(line.quantity, 10) || 1), 0);
@@ -572,12 +574,7 @@ export function AccountOrderDetailPageView({ orderId }: { orderId: string }) {
                     {Number(order.totals.shipping) > 0 ? formatMoney(Number(order.totals.shipping), currency) : t("orders.free")}
                   </dd>
                 </div>
-                {Number(order.totals.tax) > 0 ? (
-                  <div>
-                    <dt>{t("orders.tax")}</dt>
-                    <dd>{formatMoney(Number(order.totals.tax), currency)}</dd>
-                  </div>
-                ) : null}
+                <TaxSummaryRow display={order.taxDisplay} amount={order.totals.tax} currency={currency} />
                 <HistoricalGiftNote snapshot={order.promotionSnapshot} className={orderLineMeta} />
                 <AppliedCampaigns snapshot={readPromotionSnapshot(order.promotionSnapshot)} />
                 <div className={orderTotalRow}>

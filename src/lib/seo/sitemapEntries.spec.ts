@@ -35,6 +35,19 @@ describe("sitemap entries", () => {
     });
   });
 
+  it("leaves out a language a page is not published in: its address redirects (UAE-G179)", () => {
+    const out = sitemapAlternates(
+      [{ path: "/" }, { path: "/products/oud" }],
+      ORIGIN,
+      ["en", "ar"],
+      "en",
+      undefined,
+      (path) => (path === "/" ? ["en"] : null),
+    );
+    expect(out.map((entry) => entry.url)).toEqual([ORIGIN, `${ORIGIN}/products/oud`, `${ORIGIN}/ar/products/oud`]);
+    expect(out[0]?.alternates?.languages).toEqual({ en: ORIGIN, "x-default": ORIGIN });
+  });
+
   it("follows the configured languages (a third language needs no code)", () => {
     const out = sitemapAlternates([{ path: "/faq" }], ORIGIN, ["en", "ar", "fr"], "en");
     expect(out.map((entry) => entry.url)).toEqual([

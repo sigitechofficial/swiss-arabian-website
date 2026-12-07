@@ -75,8 +75,16 @@ describe("AssistantWidget", () => {
     await screen.findByText(/I can help you find a fragrance/i);
     await user.type(screen.getByLabelText("Your message"), "What are your bestsellers?");
     await user.click(screen.getByRole("button", { name: "Send" }));
-    // Only the text, market and language; onDraft is a local callback, never sent.
-    expect(send).toHaveBeenCalledWith({ message: "What are your bestsellers?", zoneCode: "UAE", locale: "en", onDraft: expect.any(Function) });
+    // Only the text, market and language; onDraft, onText, onReset and the signal are local, never sent.
+    expect(send).toHaveBeenCalledWith({
+      message: "What are your bestsellers?",
+      zoneCode: "UAE",
+      locale: "en",
+      onDraft: expect.any(Function),
+      onText: expect.any(Function),
+      onReset: expect.any(Function),
+      signal: expect.any(AbortSignal),
+    });
     expect(await screen.findByText("These are our current bestsellers.")).toBeInTheDocument();
     expect(screen.getByLabelText("Your message")).toHaveValue("");
   });
@@ -95,7 +103,8 @@ describe("AssistantWidget", () => {
     await open(user);
     await user.click(await screen.findByRole("button", { name: "Suggest me something" }));
     await waitFor(() => expect(send).toHaveBeenCalledTimes(1));
-    expect(send.mock.calls[0][0]).toMatchObject({ message: "Suggest me something" });
+    // Marked as a tap: the server reads our own words without the AI reading step (G84).
+    expect(send.mock.calls[0][0]).toMatchObject({ message: "Suggest me something", tapped: true });
   });
 
   it("shows product cards with a price and a link to the product page", async () => {
@@ -108,7 +117,7 @@ describe("AssistantWidget", () => {
             name: "Oud Royale",
             image: "/catalog/media/x.jpg",
             shortDescription: null,
-            priceSummary: { price: "250.00", compareAtPrice: "300", currencyCode: "AED", hasValidPrice: true },
+            priceSummary: { price: "250.00", compareAtPrice: "300", markdown: { compareAtPrice: "300.00", percentOff: 16 }, currencyCode: "AED", hasValidPrice: true },
           },
           {
             productId: "p2",

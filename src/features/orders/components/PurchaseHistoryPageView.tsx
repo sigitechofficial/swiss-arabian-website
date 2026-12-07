@@ -13,12 +13,12 @@ import type { OrderSummaryApi } from "@/features/account/api/customerOrders.serv
 import { formatMoney } from "@/lib/format/money";
 import {
   formatOrderDate,
-  orderPrimaryAction,
   orderStatusDisplay,
   shipmentStatusLabel,
 } from "../utils/orderStatus";
 import { useCustomerOrders } from "../hooks/useCustomerOrders";
 import { useMarketTimeZone } from "@/lib/storefront/MarketTimeZoneProvider";
+import { orderDisplayNumber } from "@/features/orders/utils/orderDisplayNumber";
 
 const ACTION_CLASS =
   "flex h-8 items-center gap-1.5 rounded border px-3 text-[11px] font-semibold transition-colors";
@@ -28,17 +28,18 @@ function OrderRow({ order }: { order: OrderSummaryApi }) {
   const locale = useShopLocale();
   const timeZone = useMarketTimeZone();
   const { label, tone } = orderStatusDisplay(order.status, t);
-  const action = orderPrimaryAction(order.status, order.paymentStatus);
+  // The server's one button for the order: pay, track or view (UAE-G460).
+  const action = order.customerState.primaryAction;
   const detailHref = `/account/orders/${order.orderId}`;
   const shipmentNote = order.shipment ? shipmentStatusLabel(order.shipment.status, t) : null;
 
   return (
     <article className="overflow-hidden rounded-lg border border-sa-border bg-page">
       <div className="flex flex-wrap items-center gap-x-6 gap-y-2 border-b border-sa-border bg-section-soft px-5 py-3 sm:px-6">
-        {order.orderNumber ? (
+        {orderDisplayNumber(order) ? (
           <p className="flex items-center gap-1.5">
             <span className="text-[10px] font-bold uppercase tracking-wide text-sa-muted">{t("account.orderLabel")}</span>
-            <span className="font-mono text-[12px] font-semibold text-sa-primary">{order.orderNumber}</span>
+            <span className="font-mono text-[12px] font-semibold text-sa-primary">{orderDisplayNumber(order)}</span>
           </p>
         ) : null}
         <p className="flex items-center gap-1.5 sm:ms-auto">
@@ -90,14 +91,14 @@ function OrderRow({ order }: { order: OrderSummaryApi }) {
           </div>
         </div>
         <div className="flex shrink-0 flex-col items-end gap-2">
-          {action === "pay" ? (
+          {action === "PAY" ? (
             <LocaleLink
               href={`/checkout/payment/cancel?orderId=${encodeURIComponent(order.orderId)}`}
               className={`${ACTION_CLASS} border-terra bg-terra text-white hover:bg-[#a25e48]`}
             >
               {t("orders.completePaymentArrow")}
             </LocaleLink>
-          ) : action === "track" ? (
+          ) : action === "TRACK" ? (
             <LocaleLink
               href={`${detailHref}#tracking`}
               className={`${ACTION_CLASS} border-sa-border text-sa-primary hover:border-terra hover:text-terra`}

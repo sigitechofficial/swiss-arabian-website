@@ -3,13 +3,12 @@
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import {
   useEffect,
-  useEffectEvent,
   useId,
   useRef,
   useState,
   type ReactNode,
 } from "react";
-import { createPortal } from "react-dom";
+import { ModalDialog } from "@/components/ui/ModalDialog";
 import { LocaleLink } from "@/lib/i18n/LocaleLink";
 import { usePromotionDiscovery } from "../hooks/usePromotionDiscovery";
 import type {
@@ -19,64 +18,17 @@ import type {
 } from "../types/discovery";
 import { badgeForProduct } from "../types/discovery";
 import { trackPromotion } from "../utils/promotionAnalytics";
-import { useHydrated } from "@/hooks/useHydrated";
 
-function Overlay({ children }: { children: ReactNode }) {
-  // Portal target (document.body) exists only after hydration.
-  const ready = useHydrated();
-  if (!ready) return null;
-  return createPortal(children, document.body);
-}
-
-function useDialog(active: boolean, onClose: () => void) {
-  const ref = useRef<HTMLDivElement>(null);
-  // Latest onClose without re-binding listeners when the parent re-renders.
-  const handleClose = useEffectEvent(onClose);
-  useEffect(() => {
-    if (!active) return;
-    let frame = 0;
-    let removeKeys = () => {};
-    const bind = () => {
-      const root = ref.current;
-      if (!root) {
-        frame = requestAnimationFrame(bind);
-        return;
-      }
-      const focusable = () => [
-        ...root.querySelectorAll<HTMLElement>(
-          'a[href], button:not([disabled]), input, select, textarea, [tabindex]:not([tabindex="-1"])',
-        ),
-      ];
-      focusable()[0]?.focus();
-      const onKey = (event: KeyboardEvent) => {
-        if (event.key === "Escape") {
-          event.preventDefault();
-          handleClose();
-          return;
-        }
-        if (event.key !== "Tab") return;
-        const items = focusable();
-        if (!items.length) return;
-        const first = items[0];
-        const last = items[items.length - 1];
-        if (event.shiftKey && document.activeElement === first) {
-          event.preventDefault();
-          last.focus();
-        } else if (!event.shiftKey && document.activeElement === last) {
-          event.preventDefault();
-          first.focus();
-        }
-      };
-      window.addEventListener("keydown", onKey);
-      removeKeys = () => window.removeEventListener("keydown", onKey);
-    };
-    bind();
-    return () => {
-      cancelAnimationFrame(frame);
-      removeKeys();
-    };
-  }, [active]);
-  return ref;
+/**
+ * The offers' overlays on the site's modal dialog (UAE-G373): focus kept inside, the page behind
+ * inert, Escape closes (the topmost one first: details over the hub).
+ */
+function Overlay({ children, onClose, labelledBy }: { children: ReactNode; onClose: () => void; labelledBy: string }) {
+  return (
+    <ModalDialog open onClose={onClose} labelledBy={labelledBy}>
+      {children}
+    </ModalDialog>
+  );
 }
 
 function OfferBody({
@@ -153,22 +105,19 @@ function OfferBody({
 function Details({
   offer,
   chrome,
+  titleId,
   onClose,
 }: {
   offer: DiscoveryOffer;
   chrome: DiscoveryChrome;
+  /** Id of its heading (names the overlay it is shown in). */
+  titleId: string;
   onClose: () => void;
 }) {
   const t = useShopCopy();
-  const titleId = useId();
-  const ref = useDialog(true, onClose);
   return (
     <div
-      ref={ref}
       className="fixed z-[281] flex flex-col gap-4 overflow-auto bg-sand p-5 pb-7 text-shop-ink max-[720px]:inset-x-0 max-[720px]:bottom-0 max-[720px]:max-h-[85vh] max-[720px]:rounded-t-2xl min-[721px]:inset-y-0 min-[721px]:right-0 min-[721px]:w-[min(420px,100%)] [&_h3]:m-0 [&_h3]:font-medium"
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby={titleId}
     >
       <button
         className="cursor-pointer self-end border-0 bg-transparent font-[inherit] text-inherit"
@@ -224,6 +173,7 @@ export function PromotionOfferHub({
   const [details, setDetails] = useState<DiscoveryOffer | null>(null);
   const [showAll, setShowAll] = useState(false);
   const titleId = useId();
+  const detailsTitleId = useId();
   const seen = useRef(false);
   const closeHub = () => {
     setDetails(null);
@@ -234,7 +184,6 @@ export function PromotionOfferHub({
     ? discovery.secondaryOffers
     : discovery.secondaryOffers.slice(0, 3);
   const hiddenOffers = discovery.secondaryOffers.length - secondary.length;
-  const hubRef = useDialog(open && !details, closeHub);
 
   useEffect(() => {
     if (seen.current || !discovery.offers.length) return;
@@ -263,19 +212,16 @@ export function PromotionOfferHub({
         {discovery.entryLabel}
       </button>
       {open ? (
-        <Overlay>
+        <Overlay onClose={closeHub} labelledBy={titleId}>
           <button
             className="fixed inset-0 z-[280] border-0 bg-[rgba(20,16,12,0.45)]"
             type="button"
+            tabIndex={-1}
             aria-label={t("promo.close")}
             onClick={() => setOpen(false)}
           />
           <div
-            ref={hubRef}
             className="fixed z-[281] flex flex-col gap-4 overflow-auto bg-sand p-5 pb-7 text-shop-ink max-[720px]:inset-x-0 max-[720px]:bottom-0 max-[720px]:max-h-[85vh] max-[720px]:rounded-t-2xl min-[721px]:inset-y-0 min-[721px]:right-0 min-[721px]:w-[min(420px,100%)]"
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby={titleId}
           >
             <button
               className="cursor-pointer self-end border-0 bg-transparent font-[inherit] text-inherit"
@@ -338,16 +284,18 @@ export function PromotionOfferHub({
         </Overlay>
       ) : null}
       {details ? (
-        <Overlay>
+        <Overlay onClose={() => setDetails(null)} labelledBy={detailsTitleId}>
           <button
             className="fixed inset-0 z-[280] border-0 bg-[rgba(20,16,12,0.45)]"
             type="button"
+            tabIndex={-1}
             aria-label={t("promo.closeDetails")}
             onClick={() => setDetails(null)}
           />
           <Details
             offer={details}
             chrome={discovery.chrome}
+            titleId={detailsTitleId}
             onClose={() => setDetails(null)}
           />
         </Overlay>
@@ -581,15 +529,8 @@ export function PdpOffersPanel({
     setActiveCode(null);
     setOpen(false);
   };
-  const dialogRef = useDialog(open, close);
   const discovery = query.data;
   const offers = discovery?.offers ?? [];
-
-  useEffect(() => {
-    if (!open) return;
-    document.body.classList.add("overflow-hidden");
-    return () => document.body.classList.remove("overflow-hidden");
-  }, [open]);
 
   if (!discovery || offers.length === 0) return null;
   const title = t("promo.benefitsTitle");
@@ -618,20 +559,17 @@ export function PdpOffersPanel({
         </span>
       </button>
       {open ? (
-        <Overlay>
+        <Overlay onClose={close} labelledBy={titleId}>
           <button
             className="fixed inset-0 z-[1400] cursor-pointer border-0 bg-[rgba(24,20,17,0.46)] backdrop-blur-[6px]"
             type="button"
+            tabIndex={-1}
             aria-label={t("promo.close")}
             onClick={close}
           />
           <div className="pointer-events-none fixed inset-0 z-[1401] grid place-items-center p-4 sm:p-6">
             <div
-              ref={dialogRef}
               id="pdp-offers-dialog"
-              role="dialog"
-              aria-modal="true"
-              aria-labelledby={titleId}
               className="pointer-events-auto flex max-h-[min(84vh,720px)] w-[min(720px,100%)] flex-col overflow-hidden rounded-[22px] bg-[#faf6ee] text-[#1a1512] shadow-[0_28px_70px_rgba(24,20,17,0.28)]"
             >
               <div className="flex items-start justify-between gap-4 px-5 pt-5 pb-4 sm:px-6">

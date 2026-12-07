@@ -39,7 +39,7 @@ export function SaInStoreAvailability({ sku, zoneCode }: { sku?: string | null; 
 
   return (
     <section aria-labelledby="pdp-in-store" className="mt-6 border-t border-sa-border pt-5">
-      <h2 id="pdp-in-store" className="text-[11px] font-semibold uppercase tracking-[0.18em] text-gold">
+      <h2 id="pdp-in-store" className="text-[11px] font-semibold uppercase tracking-[0.18em] text-gold-text">
         {t("stores.inStoreTitle")}
       </h2>
       {list.length ? (

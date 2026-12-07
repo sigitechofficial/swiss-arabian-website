@@ -19,6 +19,7 @@ import { ExchangeMoneyPanel } from "./ExchangeMoneyPanel";
 import { afterSalesOptionLabel, afterSalesStatusLabel } from "../utils/eligibility";
 import { useRequestDate } from "../hooks/useRequestDate";
 import { requestUnitCount } from "../utils/requestUnits";
+import { orderDisplayNumber } from "@/features/orders/utils/orderDisplayNumber";
 
 function statusTone(status: string): AccountStatusTone {
   switch (status?.toUpperCase()) {
@@ -54,12 +55,12 @@ export function ReturnRequestCard({
             {item.returnNumber}
           </p>
           <p className="mt-1 text-[13px] text-sa-muted">
-            {item.orderNumber ? (
+            {orderDisplayNumber(item) ? (
               <LocaleLink
                 href={`/account/orders/${item.orderId}`}
                 className="font-medium text-terra hover:underline"
               >
-                {item.orderNumber}
+                {orderDisplayNumber(item)}
               </LocaleLink>
             ) : (
               t("account.orderLabel")
@@ -138,12 +139,12 @@ export function ExchangeRequestCard({
             {item.exchangeNumber}
           </p>
           <p className="mt-1 text-[13px] text-sa-muted">
-            {item.orderNumber ? (
+            {orderDisplayNumber(item) ? (
               <LocaleLink
                 href={`/account/orders/${item.orderId}`}
                 className="font-medium text-terra hover:underline"
               >
-                {item.orderNumber}
+                {orderDisplayNumber(item)}
               </LocaleLink>
             ) : (
               t("account.orderLabel")

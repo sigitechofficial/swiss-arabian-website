@@ -3,7 +3,7 @@
 import { MediaImage } from "@/components/ui/MediaImage";
 import { useEffect, useId, useRef, type MouseEvent } from "react";
 import { useSapilCopy } from "../../i18n/SapilCopy";
-import { IconButton, cx } from "../../ui";
+import { IconButton, cx, useSlidingModal } from "../../ui";
 import { SapilLink } from "../shared/SapilLink";
 import { ChevronDownIcon, CloseIcon } from "../shared/icons";
 import type { SapilLogo } from "./SapilHeader";
@@ -34,18 +34,16 @@ export function SapilPhoneMenu({ open, onClose, logo, menu, quickLinks, accountH
       return;
     }
     opener.current = document.activeElement as HTMLElement | null;
-    closeRef.current?.focus();
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [open, onClose]);
+  }, [open]);
+  // A modal <dialog> while open (UAE-G373): page behind inert, Tab kept in the menu, Escape closes.
+  const { dialogProps, panelRef } = useSlidingModal(open, onClose, closeRef);
 
   const closeOnLink = (e: MouseEvent) => {
     if ((e.target as HTMLElement).closest("a")) onClose();
   };
 
   return (
-    <>
+    <dialog {...dialogProps} aria-labelledby={titleId}>
       <div
         aria-hidden="true"
         onClick={onClose}
@@ -55,9 +53,7 @@ export function SapilPhoneMenu({ open, onClose, logo, menu, quickLinks, accountH
         )}
       />
       <nav
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby={titleId}
+        ref={panelRef}
         inert={!open}
         onClick={closeOnLink}
         className={cx(
@@ -146,6 +142,6 @@ export function SapilPhoneMenu({ open, onClose, logo, menu, quickLinks, accountH
         </div>
         <SapilLocaleSwitcher className="mt-[24px]" />
       </nav>
-    </>
+    </dialog>
   );
 }

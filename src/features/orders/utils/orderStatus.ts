@@ -46,39 +46,20 @@ export function orderStatusDisplay(status: string, t: Translator = englishTransl
   return known ? { label: t(known.key), tone: known.tone } : { label: titleCase(status), tone: "muted" };
 }
 
-const ACTIVE_STATUSES = new Set([
-  "PAYMENT_PENDING",
-  "PAYMENT_AUTHORIZED",
-  "PAID",
-  "CANCELLATION_WINDOW",
-  "READY_FOR_FULFILLMENT",
-  "FULFILLMENT_QUEUED",
-  "SHIPMENT_CREATED",
-  "IN_TRANSIT",
-]);
+/**
+ * Where an order is for its customer, as the server decides it for every surface (UAE-G460):
+ * the tracker step (null once it left the delivery path, `stopped` says why), whether it is still
+ * under way, whether it waits for payment, and its card's one button. No status table here.
+ */
+export type StoppedOrderKind = "CANCELLED" | "REFUND_PENDING" | "REFUNDED" | "REVIEW" | "FAILED" | "OTHER";
 
-export function isActiveOrder(status: string): boolean {
-  return ACTIVE_STATUSES.has(status);
-}
-
-/** Placed but not paid — offer to complete payment. */
-export function needsPayment(status: string, paymentStatus?: string | null): boolean {
-  const pay = paymentStatus?.toUpperCase();
-  const settled = pay === "PAID" || pay === "AUTHORIZED" || pay === "PARTIALLY_REFUNDED" || pay === "REFUNDED";
-  return status === "PAYMENT_PENDING" && !settled;
-}
-
-export type OrderPrimaryAction = "pay" | "track" | "view";
-
-/** Guide's status → button map: Pay Now while unpaid, Track Order once shipped. */
-export function orderPrimaryAction(
-  status: string,
-  paymentStatus?: string | null,
-): OrderPrimaryAction {
-  if (needsPayment(status, paymentStatus)) return "pay";
-  if (status === "SHIPMENT_CREATED" || status === "IN_TRANSIT") return "track";
-  return "view";
-}
+export type CustomerOrderState = {
+  progressStep: 0 | 1 | 2 | 3 | 4 | null;
+  stopped: StoppedOrderKind | null;
+  active: boolean;
+  payable: boolean;
+  primaryAction: "PAY" | "TRACK" | "VIEW";
+};
 
 // ─── Delivery progress ───────────────────────────────────────────────────────
 
@@ -99,56 +80,27 @@ export const ORDER_PROGRESS_STEP_KEYS: readonly MessageKey[] = [
   "orders.step.delivered",
 ];
 
-const PROGRESS_STEP: Record<string, number> = {
-  DRAFT: 0,
-  PAYMENT_PENDING: 0,
-  PAYMENT_AUTHORIZED: 1,
-  PAID: 1,
-  CANCELLATION_WINDOW: 1,
-  READY_FOR_FULFILLMENT: 1,
-  FULFILLMENT_QUEUED: 2,
-  SHIPMENT_CREATED: 3,
-  IN_TRANSIT: 3,
-  DELIVERED: 4,
-};
-
-/** `-1` once an order has left the delivery path (cancelled, refunded, review…). */
-export function orderProgressStep(status: string): number {
-  return PROGRESS_STEP[status] ?? -1;
-}
-
-/** Why an order left the delivery path, as a kind each brand words in its own language. */
-export type StoppedOrderKind = "cancelled" | "refundPending" | "refunded" | "review" | "failed" | "other";
-
-export function stoppedOrderKind(status: string): StoppedOrderKind {
-  switch (status) {
-    case "CANCELLED":
-      return "cancelled";
-    case "REFUND_PENDING":
-      return "refundPending";
-    case "REFUNDED":
-      return "refunded";
-    case "MANUAL_REVIEW":
-      return "review";
-    case "FAILED":
-      return "failed";
-    default:
-      return "other";
-  }
+/** The tracker step, or -1 once the order has left the delivery path. */
+export function orderProgressStep(state: Pick<CustomerOrderState, "progressStep">): number {
+  return state.progressStep ?? -1;
 }
 
 // Calm wording: a review is usually a routine check, not a problem with the order.
 const STOPPED_MESSAGE: Record<StoppedOrderKind, MessageKey> = {
-  cancelled: "orders.stopped.cancelled",
-  refundPending: "orders.stopped.refundPending",
-  refunded: "orders.stopped.refunded",
-  review: "orders.stopped.review",
-  failed: "orders.stopped.failed",
-  other: "orders.stopped.other",
+  CANCELLED: "orders.stopped.cancelled",
+  REFUND_PENDING: "orders.stopped.refundPending",
+  REFUNDED: "orders.stopped.refunded",
+  REVIEW: "orders.stopped.review",
+  FAILED: "orders.stopped.failed",
+  OTHER: "orders.stopped.other",
 };
 
-export function stoppedOrderMessage(status: string, t: Translator = englishTranslator): string {
-  return t(STOPPED_MESSAGE[stoppedOrderKind(status)]);
+/** Why the order has no delivery progress, in the page's words. */
+export function stoppedOrderMessage(
+  state: Pick<CustomerOrderState, "stopped">,
+  t: Translator = englishTranslator,
+): string {
+  return t(STOPPED_MESSAGE[state.stopped ?? "OTHER"]);
 }
 
 /**

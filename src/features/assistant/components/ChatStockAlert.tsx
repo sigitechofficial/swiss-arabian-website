@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { fetchProductBySlug } from "@/features/catalog/api/catalog.service";
 import { type StockAlertProduct, useStockAlert } from "@/features/catalog/hooks/useStockAlert";
-import { useShopCopy } from "@/lib/i18n/useShopCopy";
+import { useAssistantCopy } from "@/features/assistant/assistantCopy";
 import { useAuthStore } from "@/stores/useAuthStore";
 import type { AssistantCard } from "../types";
 import { displayProductName } from "./productName";
@@ -15,7 +15,7 @@ import { displayProductName } from "./productName";
  * Add button does.
  */
 export function ChatStockAlert({ card, zoneCode }: { card: AssistantCard; zoneCode: string }) {
-  const copy = useShopCopy();
+  const copy = useAssistantCopy();
   const [product, setProduct] = useState<StockAlertProduct | null>(null);
   const [notFound, setNotFound] = useState(false);
   const missing = !card.slug || notFound;
@@ -56,7 +56,7 @@ export function ChatStockAlert({ card, zoneCode }: { card: AssistantCard; zoneCo
 }
 
 function StockAlertForm({ product, name }: { product: StockAlertProduct | null; name?: string }) {
-  const copy = useShopCopy();
+  const copy = useAssistantCopy();
   // A signed-in customer's own email is filled in; they can change it.
   const signedInEmail = useAuthStore((state) => state.user?.email ?? "");
   const { email, setEmail, busy, done, error, submit } = useStockAlert(
@@ -94,12 +94,12 @@ function StockAlertForm({ product, name }: { product: StockAlertProduct | null; 
           value={email}
           maxLength={254}
           onChange={(event) => setEmail(event.target.value)}
-          className="h-9 min-w-0 flex-1 rounded-full border border-black/15 bg-white px-3.5 text-[13px] outline-none transition focus:border-sa-primary"
+          className="h-9 min-w-0 flex-1 rounded-full border border-black/15 bg-white px-3.5 text-[13px] outline-none transition focus:border-brand-ink"
         />
         <button
           type="submit"
           disabled={busy || !product}
-          className="h-9 shrink-0 cursor-pointer rounded-full bg-sa-primary px-3.5 text-[12px] font-semibold text-white transition hover:opacity-90 disabled:cursor-default disabled:opacity-60"
+          className="h-9 shrink-0 cursor-pointer rounded-full bg-brand-ink px-3.5 text-[12px] font-semibold text-white transition hover:opacity-90 disabled:cursor-default disabled:opacity-60"
         >
           {busy ? copy("stockAlert.saving") : copy("stockAlert.notifyMe")}
         </button>

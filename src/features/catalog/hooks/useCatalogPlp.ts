@@ -80,8 +80,8 @@ export function useCatalogPlp(
       seen.add(product.id);
       return true;
     });
-    return toCatalogProducts(merged, { guessFacets: !serverFiltered });
-  }, [query.data?.pages, query.isError, serverFiltered]);
+    return toCatalogProducts(merged);
+  }, [query.data?.pages, query.isError]);
 
   const { fetchNextPage: fetchNextQueryPage, refetch } = query;
   const retry = useCallback(() => {

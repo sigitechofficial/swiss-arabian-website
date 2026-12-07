@@ -63,10 +63,34 @@ describe("useBag", () => {
     expect(result.current.allUnavailable).toBe(true);
   });
 
-  it("falls back to the subtotal for the amount due without a server quote", () => {
+  it("shows no amount due without a server quote, never one summed from stored prices (UAE-G461)", () => {
+    // After a reload or a failed sync the lines still carry yesterday's prices (2 × 50 + 50):
+    // that is not what is due (no discounts, delivery or tax), so the bag says "updating".
     const { result } = renderHook(() => useBag(), { wrapper });
-    expect(result.current.amountDue).toBe(150);
+    expect(result.current.quotePending).toBe(true);
+    expect(result.current.amountDue).toBeNull();
+    expect(result.current.subtotal).toBeNull();
     expect(result.current.currency).toBe("AED");
+  });
+
+  it("shows the server quote's amount due once it has one", () => {
+    useCartStore.setState({
+      totals: {
+        subtotal: 150,
+        total: 140,
+        discount: 10,
+        shipping: 0,
+        tax: 0,
+        amountPayable: 140,
+        currency: "AED",
+        itemCount: 2,
+        totalQty: 3,
+      },
+    });
+    const { result } = renderHook(() => useBag(), { wrapper });
+    expect(result.current.quotePending).toBe(false);
+    expect(result.current.amountDue).toBe(140);
+    expect(result.current.subtotal).toBe(150);
   });
 });
 

@@ -25,10 +25,33 @@ function product(price: number, currency: string): CatalogProduct {
     concentration: null,
     collection: "",
     note: "",
-    rating: 0,
-    sales: 0,
   } as CatalogProduct;
 }
+
+describe("the offer line on a shop product card (G205)", () => {
+  it("is a line of text under the price, read as written, not a badge on the photo", () => {
+    render(
+      <CatalogProductCard
+        product={product(250, "AED")}
+        promotionBadge="Buy 3, 15% off"
+        promotionLabel="Any 3 oils, 15% off"
+      />,
+    );
+    const line = screen.getByText("Buy 3, 15% off").closest("[data-card-offer-line]");
+    expect(line).toHaveAttribute("title", "Any 3 oils, 15% off");
+    expect(line).not.toHaveAttribute("aria-label");
+    expect(line?.querySelector("svg")).toHaveAttribute("aria-hidden", "true");
+    // After the price, in the card's text block.
+    const price = screen.getByText("AED 250.00");
+    expect(price.compareDocumentPosition(line as Element) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(price.parentElement).toContainElement(line as HTMLElement);
+  });
+
+  it("is left off a product waiting for stock", () => {
+    render(<CatalogProductCard product={{ ...product(250, "AED"), inStock: false }} promotionBadge="20% off" />);
+    expect(screen.queryByText("20% off")).toBeNull();
+  });
+});
 
 describe("prices in a three-decimal currency", () => {
   it("shows a KWD product card price with all three decimals", () => {
@@ -50,5 +73,24 @@ describe("prices in a three-decimal currency", () => {
     rerender(<PromoLinePrice snapshot={snapshot} line={line} className="" />);
     expect(screen.getByText("KWD 10.120")).toBeInTheDocument();
     expect(screen.getByText("KWD 9.115")).toBeInTheDocument();
+  });
+});
+
+describe("a markdown on a Swiss Arabian product card (G450)", () => {
+  it("shows the server's was-price struck out and its percentage off", () => {
+    render(
+      <CatalogProductCard
+        product={{ ...product(200, "AED"), markdown: { compareAtPrice: 300, percentOff: 33 } }}
+      />,
+    );
+    const was = screen.getByText("AED 300.00");
+    expect(was.closest("s")).not.toBeNull();
+    expect(screen.getByText("33% off")).toBeInTheDocument();
+  });
+
+  it("draws no markdown when the server sent none, even with a compare-at price on the product", () => {
+    render(<CatalogProductCard product={{ ...product(200, "AED"), compareAtPrice: 300, markdown: null }} />);
+    expect(screen.queryByText("AED 300.00")).toBeNull();
+    expect(document.querySelector("[data-markdown]")).toBeNull();
   });
 });

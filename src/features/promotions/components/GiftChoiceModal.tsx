@@ -1,8 +1,8 @@
 "use client";
 
 import { useFailureToast } from "@/components/ui/Toaster";
-import { useEffect, useId } from "react";
-import { createPortal } from "react-dom";
+import { useId } from "react";
+import { ModalDialog } from "@/components/ui/ModalDialog";
 import { useGiftChoiceDialog } from "../hooks/useGiftChoiceDialog";
 import type { PromotionGiftAward } from "../types/promotions";
 import { giftErrorMessage } from "../utils/giftWithPurchase";
@@ -20,7 +20,6 @@ import {
   giftChoiceReveal,
   giftChoiceRoot,
 } from "@/styles/cartChrome";
-import { useHydrated } from "@/hooks/useHydrated";
 
 export type GiftChoiceModalProps = {
   award: PromotionGiftAward;
@@ -36,36 +35,18 @@ export function GiftChoiceModal({ award, celebrate, onClose }: GiftChoiceModalPr
   const error = dialog.error ? giftErrorMessage(dialog.error.code, dialog.error.message, t) : null;
   // U115: a failed action is also a toast (the line on the page stays).
   useFailureToast(error, { inline: true });
-  // Portal target (document.body) exists only after hydration.
-  const mounted = useHydrated();
-
-  useEffect(() => {
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape") onClose();
-    };
-    document.addEventListener("keydown", onKey);
-    const previous = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    return () => {
-      document.removeEventListener("keydown", onKey);
-      document.body.style.overflow = previous;
-    };
-  }, [onClose]);
-
-  if (!mounted) return null;
-
-  return createPortal(
+  return (
+    // One modal dialog (UAE-G373): focus kept inside, page behind inert, Escape closes.
+    <ModalDialog open onClose={onClose} labelledBy={titleId}>
     <div className={giftChoiceRoot}>
       <button
         type="button"
+        tabIndex={-1}
         className={giftChoiceBackdrop}
         aria-label={t("promotions.gift.close")}
         onClick={onClose}
       />
       <div
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby={titleId}
         className={`${giftChoiceDialog} ${celebrate ? giftChoiceReveal : ""}`}
       >
         <p className={giftChoiceKicker}>{t("checkout.confirmation.freeGift")}</p>
@@ -113,7 +94,7 @@ export function GiftChoiceModal({ award, celebrate, onClose }: GiftChoiceModalPr
           {t("promotions.gift.notNow")}
         </button>
       </div>
-    </div>,
-    document.body,
+    </div>
+    </ModalDialog>
   );
 }

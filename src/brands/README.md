@@ -6,6 +6,7 @@ The storefront runs several brands (Swiss Arabian, Sapil, more later) from one c
 |---|---|---|
 | Settings: name, hosts, logo, IDs, feature flags | `src/lib/brand/brands/<brand>.ts` (see `src/lib/brand/README.md`) | yes |
 | Design system: tokens, fonts, components | `src/brands/<theme>/` (Sapil: `theme.css`, `fonts.ts`, `ui/`) | yes |
+| The page's one Tailwind entry (`@brand-styles`) | `src/brands/<theme>/styles.css` | yes |
 | Page components for every route | `src/brands/<theme>/brand-ui.ts` (+ `brand-ui.client.ts`) | yes |
 | Routes, data loading, SEO metadata | `src/app/[site]/[locale]/**` | shared |
 | API calls, hooks, stores | `src/features/*/api`, `src/features/*/hooks`, `src/stores` | shared |
@@ -75,7 +76,7 @@ When a switch is off:
 
 1. **Settings:** add `src/lib/brand/brands/<brand>.ts` and register it in `src/lib/brand/registry.ts`, with a new `themeKey`, or an existing one to reuse a design system.
 2. **New design system:**
-   1. Add `src/brands/<theme>/` with `theme.css` (tokens scoped to `[data-brand="<theme>"]`, prefixed Tailwind names), `fonts.ts` and `ui/`.
+   1. Add `src/brands/<theme>/` with `theme.css` (tokens scoped to `[data-brand="<theme>"]`, prefixed Tailwind names), `fonts.ts` and `ui/`, and `styles.css`: `@import "tailwindcss";`, `@import "../../app/globals.css";`, `@import "./theme.css";`. That is the build's one Tailwind entry (`@brand-styles`, next.config.ts); never import a theme from a component and never add a cascade layer of your own (UAE-G478, `src/brands/styles-entry.test.ts`).
    2. Add `brand-ui.ts` and `brand-ui.client.ts` starting with `export * from "../swiss-arabian/…"`.
    3. Add a line to `contract.check.ts`.
    4. Add the theme key to `THEME_KEYS` in `src/lib/brand/types.ts`.

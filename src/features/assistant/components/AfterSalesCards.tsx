@@ -1,9 +1,10 @@
 "use client";
 
+import type { AccentClass } from "./accentClass";
 import { useLastDayFormat, useRequestDate } from "@/features/afterSales/hooks/useRequestDate";
 import { resolveAfterSalesActions } from "@/features/afterSales/utils/afterSalesOptions";
 import { LocaleLink } from "@/lib/i18n/LocaleLink";
-import { useShopCopy } from "@/lib/i18n/useShopCopy";
+import { useAssistantCopy } from "@/features/assistant/assistantCopy";
 import type {
   AssistantAfterSalesOrder,
   AssistantAfterSalesRequest,
@@ -12,8 +13,8 @@ import type {
 
 const card = "rounded-xl border border-black/10 bg-white p-3.5 text-[13px] leading-snug shadow-sm";
 const quietLink =
-  "cursor-pointer rounded-full border border-black/20 bg-white px-3 py-1.5 text-xs text-sa-primary no-underline hover:bg-black/5";
-const textLink = "text-xs text-sa-primary underline underline-offset-2";
+  "cursor-pointer rounded-full border border-black/20 bg-white px-3 py-1.5 text-xs text-brand-ink no-underline hover:bg-black/5";
+const textLink = "text-xs text-brand-ink underline underline-offset-2";
 
 /** An identifier (order, return or exchange number): shown exactly as stored, left to right. */
 function Identifier({ value }: { value: string }) {
@@ -35,11 +36,11 @@ function OrderCard({
   onStart,
 }: {
   order: AssistantAfterSalesOrder;
-  accent: string;
+  accent: AccentClass;
   /** Starts a return or an exchange for this order in the chat. */
   onStart?: (kind: "RETURN" | "EXCHANGE", orderId: string) => void;
 }) {
-  const copy = useShopCopy();
+  const copy = useAssistantCopy();
   const shortDate = useRequestDate();
   const lastDay = useLastDayFormat();
   const { canReturn, canExchange, notes } = resolveAfterSalesActions(
@@ -76,7 +77,7 @@ function OrderCard({
     <li className={card} data-assistant-after-sales-order>
       <div className="flex items-baseline justify-between gap-2">
         <p className="m-0 font-medium">
-          <span>{copy("assistant.afterSales.orderLabel")}</span> <Identifier value={order.orderNumber} />
+          <span>{copy("assistant.afterSales.orderLabel")}</span> <Identifier value={order.displayNumber} />
         </p>
         <span className="shrink-0 opacity-70">{shortDate(order.placedAt)}</span>
       </div>
@@ -117,6 +118,11 @@ function OrderCard({
             {copy("afterSales.flow.entry.button")}
           </LocaleLink>
         ) : null}
+        {safeTrackingUrl(order.trackingUrl) ? (
+          <a href={safeTrackingUrl(order.trackingUrl)!} target="_blank" rel="noopener noreferrer" className={quietLink}>
+            {copy("assistant.afterSales.trackShipment")}
+          </a>
+        ) : null}
         <LocaleLink href={orderPage} className={quietLink}>
           {copy("account.viewOrder")}
         </LocaleLink>
@@ -125,9 +131,19 @@ function OrderCard({
   );
 }
 
+/** A courier's tracking page: only an https address is linked. */
+function safeTrackingUrl(url: string | null | undefined): string | null {
+  if (!url) return null;
+  try {
+    return new URL(url).protocol === "https:" ? url : null;
+  } catch {
+    return null;
+  }
+}
+
 /** One of the customer's own return or exchange requests, with where it is now. */
 function RequestCard({ request }: { request: AssistantAfterSalesRequest }) {
-  const copy = useShopCopy();
+  const copy = useAssistantCopy();
   const shortDate = useRequestDate();
   return (
     <li className={card} data-assistant-after-sales-request>
@@ -162,10 +178,10 @@ export function AfterSalesCards({
   onStart,
 }: {
   view: AssistantAfterSalesView;
-  accent: string;
+  accent: AccentClass;
   onStart?: (kind: "RETURN" | "EXCHANGE", orderId: string) => void;
 }) {
-  const copy = useShopCopy();
+  const copy = useAssistantCopy();
   if (view.kind === "ORDERS") {
     return (
       <section aria-label={copy("assistant.afterSales.ordersLabel")} className="space-y-2" data-assistant-after-sales>

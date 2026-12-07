@@ -1,7 +1,13 @@
 "use client";
 
 import { useEffect, useRef, type ReactNode } from "react";
-import { getAccessToken, getRefreshToken, clearTokens } from "@/lib/auth/token";
+import {
+  clearTokens,
+  getAccessToken,
+  hasStoredSession,
+  legacyRefreshToken,
+  subscribeSession,
+} from "@/lib/auth/token";
 import { refreshAccessToken } from "@/lib/api/apiClient";
 import { ApiClientError } from "@/lib/api/apiError";
 import { fetchCustomerMe } from "@/features/auth/api/auth.service";
@@ -19,9 +25,10 @@ function sessionRefused(error: unknown): boolean {
 }
 
 /**
- * Session bootstrap on app mount:
- *   1. no access + no refresh → guest
- *   2. refresh only          → refresh, then `me`
+ * Session bootstrap on app mount (the access token is in memory only, so a new page
+ * has none; the refresh token is the website's httpOnly cookie, UAE-G369):
+ *   1. no session cookie (and no session from an older website version) → guest
+ *   2. otherwise             → refresh (the cookie), then `me`
  *   3. access present        → `me`
  *   4. the server refuses the session → drop it (guest)
  *   5. the server can't be reached    → try again a few times; if it still
@@ -51,7 +58,7 @@ export function AuthSessionProvider({ children }: { children: ReactNode }) {
     async function confirmSession(): Promise<boolean> {
       for (let attempt = 0; ; attempt += 1) {
         try {
-          if (!getAccessToken() && getRefreshToken()) {
+          if (!getAccessToken()) {
             const outcome = await refreshAccessToken();
             if (outcome === "rejected") {
               dropSession();
@@ -62,7 +69,7 @@ export function AuthSessionProvider({ children }: { children: ReactNode }) {
           applyCustomerProfile(await fetchCustomerMe());
           return true;
         } catch (error) {
-          if (sessionRefused(error) || (!getAccessToken() && !getRefreshToken())) {
+          if (sessionRefused(error) || !hasStoredSession()) {
             dropSession();
             return false;
           }
@@ -80,7 +87,7 @@ export function AuthSessionProvider({ children }: { children: ReactNode }) {
     async function bootstrap() {
       const { setUser, setBootstrapped } = useAuthStore.getState();
 
-      if (!getAccessToken() && !getRefreshToken()) {
+      if (!hasStoredSession() && !legacyRefreshToken()) {
         setUser(null);
         setBootstrapped(true);
         return;
@@ -95,6 +102,24 @@ export function AuthSessionProvider({ children }: { children: ReactNode }) {
 
     void bootstrap();
   }, []);
+
+  // Another tab signed in or out: this one follows (the token came with the news).
+  useEffect(
+    () =>
+      subscribeSession((event) => {
+        const auth = useAuthStore.getState();
+        if (event.type === "signed-out") {
+          if (auth.user) auth.reset();
+          return;
+        }
+        if (event.type === "signed-in" && !auth.user) {
+          void fetchCustomerMe()
+            .then((customer) => applyCustomerProfile(customer))
+            .catch(() => undefined);
+        }
+      }),
+    [],
+  );
 
   return children;
 }

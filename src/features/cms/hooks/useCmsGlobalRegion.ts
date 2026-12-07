@@ -1,5 +1,6 @@
 "use client";
 
+import { usePromotionPreview } from "@/features/promotions/utils/usePromotionPreview";
 import { useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useSelectedCatalogMarket } from "@/features/markets/hooks/useSelectedCatalogMarket";
@@ -20,8 +21,12 @@ export function useCmsGlobalRegion(slug: CmsGlobalRegionSlug) {
   const market = useSelectedCatalogMarket();
   const zoneCode = market?.zoneCode ?? "";
   const languageCode = useMarket().contentLanguage ?? "";
+  // Discount preview from the admin: its top bar messages come with this key.
+  const preview = usePromotionPreview();
   return useQuery({
-    queryKey: cmsGlobalKeys.region(slug, zoneCode, languageCode),
+    queryKey: preview
+      ? [...cmsGlobalKeys.region(slug, zoneCode, languageCode), "promotion-preview", preview]
+      : cmsGlobalKeys.region(slug, zoneCode, languageCode),
     queryFn: () => fetchCmsGlobalRegion({ slug, zoneCode, languageCode }),
     enabled: Boolean(zoneCode && languageCode),
     staleTime: 60_000,
@@ -72,30 +77,28 @@ export function useAnnouncementBar(): AnnouncementBarContent {
   return useMemo(() => parseAnnouncementBar(data?.sections ?? []), [data]);
 }
 
-export type FooterSocialLink = { id: string; label: string; href: string };
-
 export type FooterContent = {
   newsletterHeading: string | null;
   newsletterPlaceholder: string | null;
   newsletterButtonLabel: string | null;
   copyrightText: string | null;
   showPaymentBadges: boolean;
-  socialLinks: FooterSocialLink[];
 };
 
 const text = (value: unknown) => (typeof value === "string" && value.trim() ? value.trim() : null);
 
-/** The market's footer region (newsletter wording, copyright, social links). */
+/**
+ * The market's footer region (newsletter wording, copyright). Social links are the brand's
+ * profiles from Brand identity (useBrandSocialLinks, UAE-G456), not a footer setting.
+ */
 export function parseFooterContent(sections: CmsSection[]): FooterContent {
   const data = (firstSectionOfType(sections, "FOOTER")?.data ?? {}) as Record<string, unknown>;
-  const social = Array.isArray(data.socialLinks) ? (data.socialLinks as FooterSocialLink[]) : [];
   return {
     newsletterHeading: text(data.newsletterHeading),
     newsletterPlaceholder: text(data.newsletterPlaceholder),
     newsletterButtonLabel: text(data.newsletterButtonLabel),
     copyrightText: text(data.copyrightText),
     showPaymentBadges: data.showPaymentBadges !== false,
-    socialLinks: social.filter((link) => Boolean(link && typeof link === "object")),
   };
 }
 

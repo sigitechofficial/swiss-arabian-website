@@ -1,3 +1,4 @@
+import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import { pageContainer } from "@/styles/siteChrome";
 import {
   featureCard,
@@ -21,6 +22,7 @@ export type LandingFeatureCardsProps = {
 };
 
 export function LandingFeatureCards({ items }: LandingFeatureCardsProps = {}) {
+  const copy = useShopCopy();
   const cards =
     items?.map((item) => ({
       id: item.id,
@@ -34,7 +36,7 @@ export function LandingFeatureCards({ items }: LandingFeatureCardsProps = {}) {
   if (!cards.length) return null;
 
   return (
-    <section className={featureCards} aria-label="Why Swiss Arabian">
+    <section className={featureCards} aria-label={copy("landing.featureCards.label")}>
       <div className={pageContainer}>
         <div className={featureCardsList}>
           {cards.map((card) => (

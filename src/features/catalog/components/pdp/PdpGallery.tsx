@@ -37,6 +37,13 @@ type PdpGalleryProps = {
   onImageError: (src: string) => void;
 };
 
+/**
+ * The hero bottle's drawn width (pdpChrome: `--bottle-h`, at most 420px on phones and 500px
+ * above, and never wider than the screen less the thumbnail column), so the browser picks a
+ * matching file from the srcset instead of the 1000px one (UAE-G367).
+ */
+export const PDP_HERO_SIZES = "(max-width: 488px) calc(100vw - 4.25rem), (max-width: 767px) 420px, 500px";
+
 /** Alt text per gallery image: the product name, numbered when there are several. */
 export function galleryImageAlt(title: string, index: number, count: number): string {
   const name = title.trim();
@@ -113,7 +120,9 @@ export function PdpGallery({ images, title, resetKey, outOfStock = false, onImag
               alt={galleryImageAlt(title, activeImage, images.length)}
               width={1000}
               height={1000}
+              sizes={PDP_HERO_SIZES}
               loading="eager"
+              fetchPriority={activeImage === 0 ? "high" : undefined}
               onError={() => onImageError(heroSrc)}
             />
           ) : (

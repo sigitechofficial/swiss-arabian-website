@@ -13,7 +13,7 @@ import {
   type ConsentChoices,
 } from "@/lib/consent/consent";
 import { clearTrackingQueue } from "@/lib/analytics/tracker";
-import { getBrandConfig } from "@/lib/brand";
+import { usePolicyLinks } from "@/features/site-pages/hooks/usePolicyLinks";
 import { LocaleLink } from "@/lib/i18n/LocaleLink";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import { useSiteIntegrations } from "@/lib/site/SiteIntegrationsProvider";
@@ -47,16 +47,13 @@ export function ConsentBanner() {
     [needed, analyticsUsed, marketingUsed],
   );
   const copy = useShopCopy();
-  // Each brand's own privacy page and accent colour (one deployment per brand).
-  const brand = getBrandConfig();
-  const sapil = brand.themeKey === "sapil";
-  // The banner sits outside Sapil's `[data-brand="sapil"]` subtree, where Sapil's colour
-  // variables are not defined, so Sapil's accent is given with its value as a fallback.
-  const accent = sapil ? "bg-[var(--sapil-accent,#16305c)]" : "bg-terra";
+  // The market's published privacy policy (UAE-G457); none published: no "Learn more" link.
+  const privacyPath = usePolicyLinks().PRIVACY;
+  // The banner sits outside any brand subtree: the brand's accent comes from the page root
+  // (each brand's root-tokens.css, UAE-G247), never a copy of a brand's colour here.
+  const accent = "bg-brand-accent";
   // Full class names so Tailwind keeps them: the switch track in the brand colour when on.
-  const switchOn = sapil
-    ? "peer-checked:bg-[var(--sapil-accent,#16305c)]"
-    : "peer-checked:bg-terra";
+  const switchOn = "peer-checked:bg-brand-accent";
   const undecided = useSyncExternalStore(subscribeConsent, undecidedSnapshot, () => false);
   const [reopened, setReopened] = useState(false);
   const [managing, setManaging] = useState(false);
@@ -98,7 +95,7 @@ export function ConsentBanner() {
       aria-labelledby={titleId}
       data-consent-banner
       // Above the on-site banner (z-210) and popup backdrop (z-220): this choice comes first.
-      className="fixed inset-x-0 bottom-0 z-[230] max-h-[85dvh] overflow-y-auto border-t border-black/10 bg-page px-4 pt-4 pb-[max(1rem,env(safe-area-inset-bottom))] text-sm text-sa-primary shadow-[0_-4px_16px_rgba(0,0,0,0.08)]"
+      className="fixed inset-x-0 bottom-0 z-[230] max-h-[85dvh] overflow-y-auto border-t border-black/10 bg-page px-4 pt-4 pb-[max(1rem,env(safe-area-inset-bottom))] text-sm text-brand-ink shadow-[0_-4px_16px_rgba(0,0,0,0.08)]"
     >
       <div className="mx-auto flex max-w-6xl flex-col gap-3">
         {/* Layout switches use arbitrary properties: Sapil's stylesheet re-emits plain utilities
@@ -108,10 +105,15 @@ export function ConsentBanner() {
             <strong id={titleId} className="font-medium">
               {copy("consentTitle")}
             </strong>{" "}
-            <span className="opacity-80">{copy("consentBody")}</span>{" "}
-            <LocaleLink href={brand.legal.privacy} className="underline">
-              {copy("consentLearnMore")}
-            </LocaleLink>
+            <span className="opacity-80">{copy("consentBody")}</span>
+            {privacyPath ? (
+              <>
+                {" "}
+                <LocaleLink href={privacyPath} className="underline">
+                  {copy("consentLearnMore")}
+                </LocaleLink>
+              </>
+            ) : null}
           </p>
           {managing ? null : (
             // Phone: Reject all and Accept all side by side at equal width, Manage choices below.

@@ -16,7 +16,6 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { usePathname } from "next/navigation";
-import { getBrand } from "@/lib/brand";
 import { Breadcrumbs, Wrap } from "../../ui";
 import { cx } from "../../ui/shared";
 import { useSapilCopy, type SapilTranslator } from "../../i18n/SapilCopy";
@@ -318,9 +317,4 @@ export function LoadError({ onRetry, message }: { onRetry?: () => void; message?
       ) : null}
     </div>
   );
-}
-
-/** Brand legal links for auth and checkout copy. */
-export function legalLinks() {
-  return getBrand().legal;
 }

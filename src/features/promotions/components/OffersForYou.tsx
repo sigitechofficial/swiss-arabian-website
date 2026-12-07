@@ -2,6 +2,7 @@
 
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import { useShopLocale } from "@/lib/i18n/ShopLocaleProvider";
+import { useMarketTimeZone } from "@/lib/storefront/MarketTimeZoneProvider";
 import { dir as textDirection, type ShopLocale } from "@/lib/i18n/locales";
 import { useEffect, useId, useRef, useState, type RefObject } from "react";
 import { createPortal } from "react-dom";
@@ -9,11 +10,11 @@ import { LocaleLink } from "@/lib/i18n/LocaleLink";
 import { formatMoney } from "@/lib/format/money";
 import type { CatalogProduct } from "@/features/catalog/constants/catalogProducts";
 import { usePromotionDiscovery } from "../hooks/usePromotionDiscovery";
-import type { OfferContext, OfferIcon, PdpOffer } from "../types/offerVoucher";
+import { useOfferSpendProgress } from "../hooks/useOfferSpendProgress";
+import type { OfferIcon, PdpOffer } from "../types/offerVoucher";
 import {
-  bundlePercent,
   mapDiscoveryOffers,
-  resolveOfferValue,
+  offerStamp,
   voucherSubline,
 } from "../utils/offerVoucher";
 import { useHydrated } from "@/hooks/useHydrated";
@@ -35,7 +36,18 @@ export function OffersForYou({
   const discovery = query.data;
   const t = useShopCopy();
   const locale = useShopLocale();
-  const offers = discovery ? mapDiscoveryOffers(discovery.offers, t) : [];
+  const marketZone = useMarketTimeZone();
+  const hasOffers = Boolean(discovery?.offers.length);
+  // The server measures each spend goal on the shopper's bag plus this product (UAE-G448).
+  const spend = useOfferSpendProgress(product.sku, Math.max(1, quantity), hasOffers);
+  const offers = discovery
+    ? mapDiscoveryOffers(
+        discovery.offers,
+        t,
+        { timeZone: discovery.timeZone ?? marketZone, locale },
+        { progress: spend.data ?? [], fmt: (amount, currency) => formatMoney(amount, currency) },
+      )
+    : [];
   if (!offers.length) return null;
 
   return (
@@ -53,7 +65,6 @@ export function OffersForYou({
           offers={offers}
           locale={locale}
           product={product}
-          quantity={Math.max(1, quantity)}
           onClose={() => {
             onOpenChange(false);
             openerRef.current?.focus();
@@ -80,7 +91,7 @@ function OfferVoucher({
     first.headline || (typeof first.title === "string" ? first.title : "");
   const t = useShopCopy();
   const subline = voucherSubline(offers, t);
-  const percent = bundlePercent(offers);
+  const stamp = offerStamp(offers);
   const countLabel = t("promo.offerCount", { count: offers.length });
 
   return (
@@ -95,14 +106,16 @@ function OfferVoucher({
     >
       <span className="grid w-[5.25rem] shrink-0 place-items-center bg-[#8A4332] px-2 py-2 text-[#FFF8EC] max-[420px]:w-[4.25rem]">
         <span className="grid justify-items-center gap-0">
-          <span className="text-[0.56rem] font-bold tracking-[0.14em] uppercase">
-            {t("promo.upTo")}
-          </span>
+          {stamp?.upTo ? (
+            <span className="text-[0.56rem] font-bold tracking-[0.14em] uppercase">
+              {t("promo.upTo")}
+            </span>
+          ) : null}
           <span className="font-[family-name:var(--font-display)] text-[1.35rem] leading-none max-[420px]:text-[1.15rem]">
-            {percent ? `${percent}%` : offers.length}
+            {stamp ? `${stamp.percent}%` : offers.length}
           </span>
           <span className="text-[0.62rem] font-bold tracking-[0.12em] uppercase">
-            {percent ? t("promo.off") : t("promo.offers")}
+            {stamp ? t("promo.off") : t("promo.offerWord", { count: offers.length })}
           </span>
         </span>
       </span>
@@ -159,13 +172,11 @@ function OffersDialog({
   offers,
   locale,
   product,
-  quantity,
   onClose,
 }: {
   offers: PdpOffer[];
   locale: ShopLocale;
   product: CatalogProduct;
-  quantity: number;
   onClose: () => void;
 }) {
   const t = useShopCopy();
@@ -175,14 +186,7 @@ function OffersDialog({
   const [toast, setToast] = useState("");
   // Portal target (document.body) exists only after hydration.
   const mounted = useHydrated();
-  const price = product.price ?? 0;
-  const ctx: OfferContext = {
-    qty: quantity,
-    price,
-    subtotal: price * quantity,
-    fmt: (amount) => formatMoney(amount, product.currency),
-  };
-  const percent = bundlePercent(offers);
+  const stamp = offerStamp(offers);
 
   useEffect(() => {
     const node = dialogRef.current;
@@ -263,8 +267,8 @@ function OffersDialog({
         <header className="relative bg-[#8A4332] px-5 pt-5 pb-4 text-[#FFF8EC]">
           <div className="flex items-start gap-3">
             <span className="inline-flex min-h-11 shrink-0 items-center rounded-xl bg-[#FFF8EC] px-3 font-[family-name:var(--font-display)] text-[1.05rem] leading-none text-[#8A4332]">
-              {percent
-                ? t("promo.percentOff", { percent })
+              {stamp
+                ? t(stamp.upTo ? "promo.upToPercentOff" : "promo.percentOff", { percent: stamp.percent })
                 : t("promo.offerCount", { count: offers.length })}
             </span>
             <div className="min-w-0 flex-1 pt-0.5">
@@ -312,7 +316,6 @@ function OffersDialog({
             <OfferRow
               key={offer.id}
               offer={offer}
-              ctx={ctx}
               index={index}
               onCopy={(code) => void copyCode(code)}
             />
@@ -364,18 +367,14 @@ function OfferActionArrow() {
 
 function OfferRow({
   offer,
-  ctx,
   index,
   onCopy,
 }: {
   offer: PdpOffer;
-  ctx: OfferContext;
   index: number;
   onCopy: (code: string) => void;
 }) {
-  const title = resolveOfferValue(offer.title, ctx);
-  const text = resolveOfferValue(offer.text, ctx);
-  const progress = offer.progress?.(ctx);
+  const { title, text, progress } = offer;
   const percent = progress
     ? Math.round((progress.value / progress.max) * 100)
     : 0;
@@ -402,6 +401,11 @@ function OfferRow({
           {text ? (
             <p className="m-0 mt-1 text-[0.82rem] leading-snug text-[#5F534A]">
               {text}
+            </p>
+          ) : null}
+          {offer.ends ? (
+            <p className="m-0 mt-1 text-[0.75rem] font-semibold text-[#8A4332]">
+              {offer.ends}
             </p>
           ) : null}
           {progress ? (

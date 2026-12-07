@@ -4,12 +4,23 @@ import { useLocaleConfig } from "@/lib/i18n/ShopLocaleProvider";
 import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import { fetchAssistantEnabled } from "@/features/assistant/api/assistant.service";
-import { AssistantWidget, type AssistantBrowseTile } from "@/features/assistant/components/AssistantWidget";
+import dynamic from "next/dynamic";
+import type { AssistantBrowseTile } from "@/features/assistant/components/AssistantWidget";
 import { chromeNavLinks, useNavigation } from "@/features/navigation";
-import { getAccessToken } from "@/lib/auth/token";
+import { getAccessToken, subscribeSession } from "@/lib/auth/token";
 import { localeFromPathname } from "@/lib/i18n/localePath";
 import { useAuthStore } from "@/stores/useAuthStore";
 import { useUiStore } from "@/stores/useUiStore";
+
+/**
+ * The chat window's code (about 6,000 lines with its cards and flows) loads only once the backend
+ * says the assistant is on for this market and the page shows it: pages and markets without the
+ * assistant never download it (UAE-G377).
+ */
+const AssistantWidget = dynamic(
+  () => import("@/features/assistant/components/AssistantWidget").then((mod) => mod.AssistantWidget),
+  { ssr: false },
+);
 
 /**
  * Pages where a chat window would get in the way: paying, and the sign-in, sign-up, one-time-code and
@@ -45,15 +56,14 @@ export function AssistantHost() {
   const hadToken = useRef<boolean | null>(null);
   useEffect(() => {
     hadToken.current = Boolean(getAccessToken());
-    const onStorage = () => {
+    // The session is in memory (UAE-G369): the other tabs announce sign-in and sign-out.
+    return subscribeSession(() => {
       const has = Boolean(getAccessToken());
       if (hadToken.current !== has) {
         hadToken.current = has;
         setOtherTab((n) => n + 1);
       }
-    };
-    window.addEventListener("storage", onStorage);
-    return () => window.removeEventListener("storage", onStorage);
+    });
   }, []);
 
   useEffect(() => {

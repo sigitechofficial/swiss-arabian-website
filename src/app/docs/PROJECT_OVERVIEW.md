@@ -87,7 +87,6 @@ src/
 ├── providers/               # Query, MUI, Theme, Emotion, Locale, Market
 ├── stores/                  # Zustand: auth, UI, cart
 ├── test/
-├── theme/                   # designTokens + MUI theme
 └── types/
 ```
 

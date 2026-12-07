@@ -1,8 +1,8 @@
 "use client";
 
-import { getBrandConfig } from "@/lib/brand";
+import { ModalDialog } from "@/components/ui/ModalDialog";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
-import { useEffect, useRef, useSyncExternalStore } from "react";
+import { useRef, useSyncExternalStore } from "react";
 import {
   OnsiteDesignView,
   type OnsiteDesignWords,
@@ -87,22 +87,12 @@ function PlainMessage({ message, onDismiss, onCta }: Props) {
   const closeRef = useRef<HTMLButtonElement>(null);
   const isPopup = message.slot === "POPUP";
 
-  useEffect(() => {
-    if (!isPopup) return;
-    closeRef.current?.focus();
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape") onDismiss();
-    };
-    document.addEventListener("keydown", onKey);
-    return () => document.removeEventListener("keydown", onKey);
-  }, [isPopup, onDismiss]);
-
   const cta =
     message.ctaLabel && message.ctaUrl ? (
       <a
         href={message.ctaUrl}
         onClick={onCta}
-        className={`inline-flex items-center justify-center rounded-full ${getBrandConfig().themeKey === "sapil" ? "bg-sapil-accent" : "bg-terra"} px-5 py-2.5 text-sm font-medium text-white no-underline transition-opacity hover:opacity-90`}
+        className={`inline-flex items-center justify-center rounded-full bg-brand-accent px-5 py-2.5 text-sm font-medium text-white no-underline transition-opacity hover:opacity-90`}
         data-onsite-cta
       >
         {message.ctaLabel}
@@ -116,7 +106,7 @@ function PlainMessage({ message, onDismiss, onCta }: Props) {
         aria-label={message.title}
         data-onsite-message="BANNER"
         // Above the fixed site header (z-200) and anchored to the bottom, so it never hides the menu.
-        className="fixed inset-x-0 bottom-0 z-[210] flex items-center justify-center gap-4 bg-sa-primary px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] text-sm text-white"
+        className="fixed inset-x-0 bottom-0 z-[210] flex items-center justify-center gap-4 bg-brand-ink px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] text-sm text-white"
       >
         <p className="m-0">
           <strong className="font-medium">{message.title}</strong>
@@ -135,19 +125,18 @@ function PlainMessage({ message, onDismiss, onCta }: Props) {
   }
 
   return (
+    // One modal dialog (UAE-G373): focus on Close and kept inside, page behind inert, Escape dismisses.
+    // Above the fixed site header (z-200) so the backdrop covers the whole page.
+    <ModalDialog open onClose={onDismiss} labelledBy="onsite-title" initialFocus={closeRef} className="z-[220]">
     <div
-      // Above the fixed site header (z-200) so the backdrop covers the whole page.
-      className="fixed inset-0 z-[220] flex items-center justify-center bg-black/45 p-4"
+      className="flex h-full items-center justify-center bg-black/45 p-4"
       onClick={(event) => {
         if (event.target === event.currentTarget) onDismiss();
       }}
     >
       <div
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="onsite-title"
         data-onsite-message="POPUP"
-        className="relative w-full max-w-sm rounded-2xl bg-page p-7 text-center text-sa-primary shadow-xl"
+        className="relative w-full max-w-sm rounded-2xl bg-page p-7 text-center text-brand-ink shadow-xl"
       >
         <button
           ref={closeRef}
@@ -165,5 +154,6 @@ function PlainMessage({ message, onDismiss, onCta }: Props) {
         {cta}
       </div>
     </div>
+    </ModalDialog>
   );
 }

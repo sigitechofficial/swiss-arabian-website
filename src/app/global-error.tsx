@@ -3,7 +3,7 @@
 import { useEffect } from "react";
 import { CrashFallback } from "@/components/ui/CrashFallback";
 import { reportClientError } from "@/lib/observability/reportClientError";
-import "./globals.css";
+import "@brand-styles";
 
 export default function GlobalError({
   error,

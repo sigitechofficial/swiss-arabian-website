@@ -6,7 +6,7 @@ import { useCartStore } from "@/stores/useCartStore";
 import { useUiStore } from "@/stores/useUiStore";
 import { createOrResolveCart, getActiveCart } from "@/features/cart/api/cart.service";
 import { ApiClientError } from "@/lib/api/apiError";
-import { getAccessToken, getRefreshToken } from "@/lib/auth/token";
+import { hasStoredSession } from "@/lib/auth/token";
 import {
   getStoredCartId,
   readGuestToken,
@@ -14,11 +14,6 @@ import {
   clearCartId,
   clearGuestToken,
 } from "@/features/cart/utils/guestToken";
-
-/** A signed-in session is stored on this device (confirmed or not). */
-function hasStoredSession(): boolean {
-  return Boolean(getAccessToken() || getRefreshToken());
-}
 
 export function CartSessionProvider({ children }: { children: ReactNode }) {
   const bootstrapped = useAuthStore((s) => s.bootstrapped);

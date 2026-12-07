@@ -41,7 +41,7 @@ export function orderConfirmationDetails(order: OrderResponse, state: OrderPayme
   const billingAddress = order.addresses?.find((a) => a.addressType === "BILLING");
   const firstName = (order.customer?.fullName ?? shippingAddress?.fullName ?? "").trim().split(/\s+/)[0];
   const isGuest = Boolean(order.customer?.isGuest);
-  const rawStep = orderProgressStep(order.status);
+  const rawStep = orderProgressStep(order.customerState);
   // A just-paid order can still read PAYMENT_PENDING for a moment — never show it behind "Confirmed".
   const currentStep = state === "success" ? Math.max(rawStep, 1) : rawStep;
   return {

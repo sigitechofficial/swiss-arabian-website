@@ -1,3 +1,4 @@
+import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import { PromotionCampaignTile } from "@/features/promotions/components/PromotionOffers";
 import { WishlistStatusScope } from "@/features/wishlist/components/WishlistStatusScope";
 import { catalogOfferTile, productGrid } from "@/styles/shopChrome";
@@ -25,8 +26,9 @@ type CatalogGridProps = {
 };
 
 export function CatalogGrid({ products, collectionSlug, campaignTiles, discovery }: CatalogGridProps) {
+  const copy = useShopCopy();
   if (products.length === 0) {
-    return <p className={gridEmpty}>No products match these filters.</p>;
+    return <p className={gridEmpty}>{copy("catalog.filters.noMatches")}</p>;
   }
 
   return (

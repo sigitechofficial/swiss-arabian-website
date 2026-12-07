@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { env } from "@/lib/config/env";
-import { setTokens, clearTokens } from "@/lib/auth/token";
+import { setSignedIn, clearTokens } from "@/lib/auth/token";
 import { useUiStore } from "@/stores/useUiStore";
 import { requestOmnichannelRefresh } from "./loyalty.service";
 
@@ -18,7 +18,7 @@ describe("omnichannel refresh authenticated client", () => {
         salesChannelCode: "platform_sa_uae",
       },
     });
-    setTokens("test-access-token");
+    setSignedIn("test-access-token");
     vi.stubGlobal(
       "fetch",
       vi.fn(async (input: string, init?: RequestInit) => {

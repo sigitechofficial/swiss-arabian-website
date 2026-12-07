@@ -10,9 +10,6 @@ import { pageContainer, visuallyHidden } from "@/styles/siteChrome";
 import { gridBand } from "@/styles/shopChrome";
 import { catalogLayout, catalogMain } from "../catalogChrome";
 import {
-  COLLECTION_LABELS,
-  CONCENTRATION_LABELS,
-  NOTE_LABELS,
   sortCatalogProducts,
   type CatalogProduct,
   type Concentration,
@@ -99,8 +96,8 @@ export function ProductCatalogView({
   onRetry?: () => void;
   slug?: string;
   /**
-   * Live catalog products. Omitted → the static catalog (unchanged). An empty
-   * array is a real "this collection has no products" and shows the empty state.
+   * Live catalog products. An empty array is a real "this collection has no
+   * products" and shows the empty state.
    */
   products?: CatalogProduct[];
   banner?: CatalogBanner | null;
@@ -317,34 +314,19 @@ export function ProductCatalogView({
     ? (pagination?.total ?? products.length)
     : products.length;
 
-  const countFor = (predicate: (p: CatalogProduct) => boolean) =>
-    products.filter(predicate).length;
-
+  // Filter choices (and their names) come from the store's own facets only; a listing
+  // without facets offers none, rather than a fixed design-time list (UAE-G219).
   const concentrationOptions: StorefrontFacetOption[] = serverFiltered
     ? (facets?.concentration ?? [])
-    : (Object.keys(CONCENTRATION_LABELS) as Concentration[]).map((code) => ({
-        code,
-        label: CONCENTRATION_LABELS[code],
-        count: countFor((p) => p.concentration === code),
-      }));
+    : [];
 
   const collectionOptions: StorefrontFacetOption[] = serverFiltered
     ? (facets?.houseCollection ?? [])
-    : Object.keys(COLLECTION_LABELS).map((code) => ({
-        code,
-        label: COLLECTION_LABELS[code] ?? code,
-        count: countFor((p) => p.collection === code),
-      }));
+    : [];
 
   const noteOptions: StorefrontFacetOption[] = serverFiltered
     ? (facets?.featuredNote ?? [])
-    : Object.keys(NOTE_LABELS)
-        .filter((key) => products.some((p) => p.note === key))
-        .map((code) => ({
-          code,
-          label: NOTE_LABELS[code] ?? code,
-          count: countFor((p) => p.note === code),
-        }));
+    : [];
 
   const fragranceFamilyOptions: StorefrontFacetOption[] = serverFiltered
     ? (facets?.fragranceFamily ?? [])
@@ -557,7 +539,6 @@ export function ProductCatalogView({
                 total={allCount}
                 sort={sort}
                 onSort={setSort}
-                serverFiltered={serverFiltered}
               />
               <CatalogActiveFilters chips={activeChips} onRemove={removeFilter} onClearAll={clearAllFilters} />
               {updating ? (

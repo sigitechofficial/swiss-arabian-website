@@ -97,7 +97,7 @@ export function CatalogHero({ meta, heroAlt }: { meta: CatalogHeroMeta; heroAlt:
   return (
     <section className={collectionHead} aria-labelledby="collection-heading">
       <div className={pageContainer}>
-        <nav className={crumbs} aria-label="Breadcrumb">
+        <nav className={crumbs} aria-label={copy("nav.breadcrumb")}>
           <ol className={crumbsList} role="list">
             <li>
               <LocaleLink href="/">{copy("home")}</LocaleLink>

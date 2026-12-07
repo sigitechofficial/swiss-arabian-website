@@ -52,6 +52,9 @@ export type ApiCartImage = {
   mediaType: string;
 };
 
+/** What stops a bag line growing (UAE-G461). */
+export type CartLineLimit = "STOCK" | "LINE_LIMIT";
+
 export type ApiCartItem = {
   cartItemId: string;
   productId: string | null;
@@ -62,8 +65,13 @@ export type ApiCartItem = {
   image?: string | null;
   images?: ApiCartImage[];
   quantity: string;
-  /** Units in stock as of the line's last add or change; older backends omit it. */
-  availableQuantity?: string | null;
+  /**
+   * Most units the line can hold: the lower of the stock and the market's per-line limit
+   * (UAE-G461). Null: no known limit.
+   */
+  maxQuantity: number | null;
+  /** Which limit `maxQuantity` is: STOCK ("Only 4 available") or LINE_LIMIT ("Up to 9 per order"). */
+  maxQuantityLimitedBy: CartLineLimit | null;
   unitPriceEstimate: string | null;
   lineSubtotalEstimate: string | null;
   currencyCode: string | null;

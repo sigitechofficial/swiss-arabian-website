@@ -1,5 +1,6 @@
-import type { DiscoveryOffer } from "../types/discovery";
-import type { OfferContext, OfferIcon, OfferValue, PdpOffer } from "../types/offerVoucher";
+import { offerEndDay, type DiscoveryOffer } from "../types/discovery";
+import type { OfferIcon, OfferProgress, PdpOffer } from "../types/offerVoucher";
+import type { OfferSpendProgress } from "../types/spendProgress";
 import type { MessageKey, Translator } from "@/lib/i18n/messages";
 
 /** Voucher tag per offer icon (`promo.tag.*` messages). */
@@ -53,26 +54,48 @@ export function offerIcon(offer: DiscoveryOffer): OfferIcon {
   return "tag";
 }
 
-function spendGoal(offer: DiscoveryOffer): number | null {
-  const blob = `${offer.shortMessage} ${offer.details.howToQualify} ${offer.qualificationSummary}`;
-  const match = blob.match(/AED\s*([\d,]+(?:\.\d+)?)/i);
-  if (!match) return null;
-  const amount = Number(match[1].replace(/,/g, ""));
-  return Number.isFinite(amount) && amount > 0 ? amount : null;
+/**
+ * The bar for one offer from the server's spend-goal progress (UAE-G448): "AED 110 to go",
+ * "Offer unlocked", or the goal reached while something else the offer asks for is missing.
+ */
+export function spendProgressBar(
+  progress: OfferSpendProgress,
+  t: Translator,
+  fmt: (amount: number, currencyCode: string) => string,
+): OfferProgress {
+  const label =
+    progress.state === "UNLOCKED"
+      ? t("promo.unlocked")
+      : progress.state === "SPEND_MET"
+        ? t("promo.spendGoalMet")
+        : progress.productCounts
+          ? t("promo.toGo", { amount: fmt(progress.remaining, progress.currencyCode) })
+          : t("promo.toGoProductNotCounted", { amount: fmt(progress.remaining, progress.currencyCode) });
+  return { value: progress.spent, max: progress.threshold, label };
 }
 
-export function resolveOfferValue(value: OfferValue | undefined, ctx: OfferContext): string {
-  if (!value) return "";
-  return (typeof value === "function" ? value(ctx) : value).trim();
+/**
+ * What the offer stamp shows (UAE-G208): the largest percentage any offer gives, read from
+ * the server's number, never from the wording. "Up to" only when it is the top of a range:
+ * more than one percentage offer, or a spend ladder. Null when no offer is a percentage:
+ * the stamp then counts the offers.
+ */
+export function offerStamp(offers: PdpOffer[]): { percent: string; upTo: boolean } | null {
+  const rated = offers.filter(
+    (offer): offer is PdpOffer & { percentOff: number } =>
+      typeof offer.percentOff === "number" && offer.percentOff > 0,
+  );
+  if (!rated.length) return null;
+  const best = rated.reduce((top, offer) => (offer.percentOff > top.percentOff ? offer : top));
+  return {
+    percent: String(Number(best.percentOff.toFixed(2))),
+    upTo: rated.length > 1 || Boolean(best.percentIsTop),
+  };
 }
 
-export function bundlePercent(offers: PdpOffer[]): string | null {
-  const source = offers
-    .filter((offer) => offer.icon === "bundle")
-    .map((offer) => `${offer.headline ?? ""} ${offer.short ?? ""} ${typeof offer.title === "string" ? offer.title : ""}`)
-    .join(" ");
-  const match = source.match(/(\d{1,3})\s*%/);
-  return match ? match[1] : null;
+function percentNumber(value: string | null | undefined): number | undefined {
+  const number = Number(value ?? "");
+  return Number.isFinite(number) && number > 0 ? number : undefined;
 }
 
 export function voucherSubline(offers: PdpOffer[], t: Translator): string {
@@ -91,8 +114,22 @@ export function voucherSubline(offers: PdpOffer[], t: Translator): string {
   return t("promo.plusMore", { more });
 }
 
-export function mapDiscoveryOffers(offers: DiscoveryOffer[], t: Translator): PdpOffer[] {
+export function mapDiscoveryOffers(
+  offers: DiscoveryOffer[],
+  t: Translator,
+  /** The market clock and page language, for each offer's end date (UAE-G103); none, no end date. */
+  when?: { timeZone: string; locale: string },
+  /** The server's spend-goal progress per offer (UAE-G448) and the money format; none, no bars. */
+  spend?: {
+    progress: OfferSpendProgress[];
+    fmt: (amount: number, currencyCode: string) => string;
+  },
+): PdpOffer[] {
+  const progressByCode = new Map(
+    (spend?.progress ?? []).map((row) => [row.campaignCode.toUpperCase(), row]),
+  );
   return offers.map((offer, index) => {
+    const endDay = when ? offerEndDay(offer.endsAt, when.timeZone, when.locale) : null;
     const icon = offerIcon(offer);
     const badge = offer.badge.trim();
     const title = badge || offer.publicTitle.trim();
@@ -100,7 +137,7 @@ export function mapDiscoveryOffers(offers: DiscoveryOffer[], t: Translator): Pdp
     const detail = [offer.shortMessage, offer.details.whatYouGet || offer.benefitSummary, offer.details.howToQualify || offer.qualificationSummary]
       .map((line) => line.trim())
       .find((line) => line && !sameOfferCopy(line, title) && !sameOfferCopy(line, headline));
-    const goal = spendGoal(offer);
+    const spendProgress = progressByCode.get(offer.campaignCode.toUpperCase());
     const action = offer.shopOfferAvailable && offer.shopOfferPath
       ? { label: offer.details.ctaLabel || t("promo.buildSet"), href: offer.shopOfferPath }
       : undefined;
@@ -113,18 +150,11 @@ export function mapDiscoveryOffers(offers: DiscoveryOffer[], t: Translator): Pdp
       headline,
       title,
       text: detail || undefined,
-      progress: goal
-        ? (ctx) => {
-            const value = Math.min(goal, Math.max(0, ctx.subtotal));
-            const left = Math.max(0, goal - ctx.subtotal);
-            return {
-              value,
-              max: goal,
-              label: left > 0 ? t("promo.toGo", { amount: ctx.fmt(left) }) : t("promo.unlocked"),
-            };
-          }
-        : undefined,
+      percentOff: percentNumber(offer.percentOff),
+      percentIsTop: offer.mechanic === "TIERED_SPEND",
+      progress: spend && spendProgress ? spendProgressBar(spendProgress, t, spend.fmt) : undefined,
       action,
+      ...(endDay ? { ends: t("promo.endsOn", { date: endDay }) } : {}),
     };
   });
 }

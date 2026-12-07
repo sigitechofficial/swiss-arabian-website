@@ -1,5 +1,6 @@
 "use client";
 
+import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import { getImageProps } from "next/image";
 import { isOptimizableImageSrc } from "@/lib/images/remoteImagePatterns";
 import { pageContainer } from "@/styles/siteChrome";
@@ -34,6 +35,7 @@ function bannerSource(src: string): { src: string; srcSet?: string } {
 }
 
 export function CmsImageBanner({ data, linkContext }: Props) {
+  const copy = useShopCopy();
   const desktop = data.desktopImage?.trim();
   if (!desktop) return null;
   const mobile = data.mobileImage?.trim() || desktop;
@@ -57,7 +59,7 @@ export function CmsImageBanner({ data, linkContext }: Props) {
   );
 
   return (
-    <section className="bg-[var(--cream,#faf6ee)]" aria-label={alt || "Promotional banner"}>
+    <section className="bg-[var(--cream,#faf6ee)]" aria-label={alt || copy("cms.banner.label")}>
       <div className={pageContainer}>
         {href ? (
           <CmsCtaLink href={href} className="block overflow-hidden rounded-lg">

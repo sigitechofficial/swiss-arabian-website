@@ -1,3 +1,6 @@
+import { formatMarketDate } from "@/lib/format/marketDate";
+import { intlLocale } from "@/lib/i18n/locales";
+
 export type DiscoveryOffer = {
   campaignId: string;
   campaignCode: string;
@@ -8,12 +11,19 @@ export type DiscoveryOffer = {
   benefitSummary: string;
   qualificationSummary: string;
   activationType: string;
+  /**
+   * The largest percentage off this offer gives ("40"), or null when it is not a
+   * percentage. Older servers leave it out.
+   */
+  percentOff?: string | null;
   presentationState: string;
   shopOfferAvailable: boolean;
   shopOfferPath: string | null;
   detailsAvailable: boolean;
   marketCode: string;
   currencyCode: string | null;
+  /** When the offer ends in the market (ISO), from its own schedule there; null = no end date. */
+  endsAt: string | null;
   groups: Array<{ name: string; quantity: number }>;
   lines: string[];
   details: {
@@ -58,17 +68,31 @@ export type PromotionDiscovery = {
   unlockedBenefits: Array<{ campaignCode: string; message: string }>;
   nextBestAction: { campaignCode: string; message: string; path: string | null } | null;
   tiles: DiscoveryOffer[];
+  /** The market's time zone, to show `endsAt` as the shopper's local date; null = unknown. */
+  timeZone: string | null;
   chrome: DiscoveryChrome;
+  /**
+   * The offer line under a product card's price, one per product, as the shop writes it with its
+   * condition or code ("Buy 3, 15% off", "20% off with code WINTER10"). `percent` is the
+   * percentage the line names, or null.
+   */
   productBadges: Array<{
     productId: string;
     campaignCode: string;
     badge: string;
+    percent: number | null;
     publicTitle: string;
   }>;
 };
 
 function text(value: unknown): string {
   return typeof value === "string" ? value.trim() : "";
+}
+
+/** A valid ISO instant, else null. */
+function isoDate(value: unknown): string | null {
+  const raw = text(value);
+  return raw && !Number.isNaN(new Date(raw).getTime()) ? raw : null;
 }
 
 function offer(value: unknown): DiscoveryOffer | null {
@@ -102,12 +126,14 @@ function offer(value: unknown): DiscoveryOffer | null {
     benefitSummary: text(row.benefitSummary),
     qualificationSummary: text(row.qualificationSummary),
     activationType: text(row.activationType),
+    percentOff: text(row.percentOff) || null,
     presentationState: text(row.presentationState),
     shopOfferAvailable: row.shopOfferAvailable === true,
     shopOfferPath: text(row.shopOfferPath) || null,
     detailsAvailable: row.detailsAvailable !== false,
     marketCode: text(row.marketCode),
     currencyCode: text(row.currencyCode) || null,
+    endsAt: isoDate(row.endsAt),
     groups,
     lines,
     details: {
@@ -134,6 +160,7 @@ export function emptyDiscovery(): PromotionDiscovery {
     unlockedBenefits: [],
     nextBestAction: null,
     tiles: [],
+    timeZone: null,
     chrome: ENGLISH_CHROME,
     productBadges: [],
   };
@@ -178,6 +205,7 @@ export function readPromotionDiscovery(raw: unknown): PromotionDiscovery {
           productId,
           campaignCode: text(row.campaignCode),
           badge,
+          percent: positiveNumber(row.percent),
           publicTitle: text(row.publicTitle),
         }];
       })
@@ -215,17 +243,60 @@ export function readPromotionDiscovery(raw: unknown): PromotionDiscovery {
         }
       : null,
     tiles,
+    timeZone: validTimeZone(text(data.timeZone)),
     chrome: chromeFrom(data.chrome),
     productBadges,
   };
 }
 
+/** The offer line of one product card: the shop's words, the percentage they name, the title. */
+export type ProductOfferLine = { badge: string; title: string; percent: number | null };
+
+/** An IANA time zone the browser knows, else null (dates then use the page's market zone). */
+function validTimeZone(zone: string): string | null {
+  if (!zone) return null;
+  try {
+    new Intl.DateTimeFormat("en", { timeZone: zone });
+    return zone;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * The day an offer ends, in the market's clock ("7 December"), for "Ends 7 December" on the
+ * product page and in the bag (UAE-G103). Null when the offer has no end date.
+ */
+export function offerEndDay(endsAt: string | null, timeZone: string, locale: string): string | null {
+  return formatMarketDate(endsAt, intlLocale(locale), timeZone, { day: "numeric", month: "long" }) || null;
+}
+
 export function badgeForProduct(
   discovery: PromotionDiscovery | null | undefined,
   productId: string | null | undefined,
-): { badge: string; title: string } | null {
+): ProductOfferLine | null {
   if (!discovery || !productId) return null;
   const row = discovery.productBadges.find((item) => item.productId === productId);
   if (!row) return null;
-  return { badge: row.badge, title: row.publicTitle };
+  return { badge: row.badge, title: row.publicTitle, percent: row.percent };
+}
+
+/**
+ * The offer line a product card shows under its price, or null. A card on a compare-at sale shows
+ * the sale's percentage on its photo; an offer line naming a different percentage is left off, so a
+ * card never shows two different percentages (the offer stays on the product page and offer pages).
+ */
+export function offerLineForCard<T extends { badge: string; percent: number | null }>(
+  offer: T | null | undefined,
+  /** The server's markdown (UAE-G450); null: the card is not marked down. */
+  markdown: { percentOff: number } | null,
+): T | null {
+  if (!offer?.badge.trim()) return null;
+  if (markdown && markdown.percentOff >= 1 && offer.percent != null && offer.percent !== markdown.percentOff) return null;
+  return offer;
+}
+
+function positiveNumber(value: unknown): number | null {
+  const number = typeof value === "number" ? value : typeof value === "string" ? Number(value) : NaN;
+  return Number.isFinite(number) && number > 0 ? number : null;
 }

@@ -17,7 +17,7 @@ function asRecord(value: unknown): Record<string, unknown> | null {
     : null;
 }
 
-function unwrapHome(raw: unknown): CmsHomeResult {
+export function unwrapHome(raw: unknown): CmsHomeResult {
   const rec = asRecord(raw);
   const data = rec && "page" in rec ? rec : asRecord(rec?.data) ?? {};
   const page = asRecord(data.page) as CmsHomeResult["page"];
@@ -25,6 +25,14 @@ function unwrapHome(raw: unknown): CmsHomeResult {
     ? (data.sections as CmsSection[])
     : [];
   return { page: page ?? null, sections };
+}
+
+/**
+ * Whether a homepage is published in the language asked for (a page with sections). An address
+ * whose language has none shows the market's default language instead (UAE-G179).
+ */
+export function isHomePublished(home: CmsHomeResult): boolean {
+  return Boolean(home.page) && home.sections.length > 0;
 }
 
 /** Published homepage — never sends a preview token. */

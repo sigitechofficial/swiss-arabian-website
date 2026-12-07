@@ -1,7 +1,9 @@
+import type { Markdown } from "../utils/priceSummary";
 import type { ProductSeoPackage } from "@/lib/seo/productSeo";
 import type { StorefrontPdpMetafields } from "./pdpMetafields";
 import type { StorefrontPdpReviews } from "./pdpReviews";
 import type { StorefrontShippingPromise } from "./pdpShipping";
+import type { ProductSet } from "./pdpBundles";
 
 export type ProductSummary = {
   id: string;
@@ -23,6 +25,8 @@ export type ProductSummary = {
   sellabilityStatus?: string;
   inStock?: boolean;
   availableQty?: number;
+  /** "Only 3 left": the market's exact stock when it is low (the backend's rule, UAE-G103). */
+  fewLeft?: number;
   blockReasons?: string[];
   /** Raw catalog tags. UI maps a shopper allowlist — see productBadges.ts. */
   tags?: string[];
@@ -37,7 +41,9 @@ export type ProductSummary = {
    * bottle colour. Null/absent: the brand's default tile.
    */
   tileColor?: string | null;
-  /** Full price before a markdown (struck out next to `price`), when the API sends one. */
+  /** The server's markdown: was-price and whole percentage off (UAE-G450); null = no markdown. */
+  markdown?: Markdown | null;
+  /** Full price before a markdown (struck out next to `price`): the markdown's was-price. */
   compareAtPrice?: number | null;
 };
 
@@ -57,8 +63,15 @@ export type ProductDetail = ProductSummary & {
   variantId: string;
   brandName?: string;
   collections?: ProductCollectionRef[];
+  /**
+   * The product's own collection in this market (the API's single pick): the breadcrumb and
+   * "More from …" use it unless the shopper is browsing another collection it is in (UAE-G183).
+   */
+  rangeCollection?: ProductCollectionRef | null;
   pdpMetafields?: StorefrontPdpMetafields;
   prVideo?: { url: string; name: string | null };
   shippingPromise?: StorefrontShippingPromise | null;
   reviews?: StorefrontPdpReviews | null;
+  /** A pre-packed set: what each set variant contains in the market and what it is worth. */
+  sets?: ProductSet[];
 };

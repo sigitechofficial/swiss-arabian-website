@@ -1,6 +1,6 @@
 "use client";
 
-import { forwardRef, useState, type ButtonHTMLAttributes, type InputHTMLAttributes } from "react";
+import { forwardRef, useId, useState, type ButtonHTMLAttributes, type InputHTMLAttributes } from "react";
 import { toast } from "@/components/ui/Toaster";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import { useSiteIntegrations } from "@/lib/site/SiteIntegrationsProvider";
@@ -11,31 +11,54 @@ type AuthFieldProps = InputHTMLAttributes<HTMLInputElement> & {
   hint?: string;
 };
 
+/**
+ * The bordered box around an auth input: a visible ring while the input has focus (the input itself
+ * draws no outline) and the error colour when the field is invalid (UAE-G374).
+ */
+function fieldBox(error: string | undefined): string {
+  return `rounded-[10px] border bg-surface focus-within:ring-2 focus-within:ring-[var(--sa-border-focus)] ${
+    error ? "border-[var(--sa-action-danger)]" : "border-sa-input focus-within:border-[var(--sa-border-focus)]"
+  }`;
+}
+
+/** Ids of the hint and error lines an input is described by (screen readers read them with it). */
+function describedBy(base: string, hint: unknown, error: string | undefined): string | undefined {
+  const ids = [hint ? `${base}-hint` : null, error ? `${base}-error` : null].filter(Boolean);
+  return ids.length ? ids.join(" ") : undefined;
+}
+
 /** Text input styled to match the reference auth pages' `sa-input` fields —
  *  label above, pill-cornered bordered box, optional hint/error line below. */
 export const AuthField = forwardRef<HTMLInputElement, AuthFieldProps>(function AuthField(
   { label, error, hint, id, className, ...props },
   ref,
 ) {
+  const messageId = useId();
   return (
     <div className="flex w-full flex-col gap-1">
       <label htmlFor={id} className="text-[12px] font-normal leading-normal text-sa-secondary">
         {label}
       </label>
-      <div
-        className={`rounded-[10px] border bg-surface ${
-          error ? "border-[var(--sa-action-danger)]" : "border-sa-input"
-        }`}
-      >
+      <div className={fieldBox(error)}>
         <input
           ref={ref}
           id={id}
+          aria-invalid={error ? true : undefined}
+          aria-describedby={describedBy(messageId, hint, error)}
           className={`block w-full appearance-none border-0 bg-transparent px-4 py-2.5 text-sm font-normal text-sa-primary shadow-none outline-none ring-0 placeholder:text-sa-muted focus:outline-none focus:ring-0 focus-visible:outline-none sm:text-[12.5px] ${className ?? ""}`}
           {...props}
         />
       </div>
-      {hint ? <p className="text-[11px] leading-normal text-sa-secondary">{hint}</p> : null}
-      {error ? <p className="text-[11px] leading-normal text-[var(--sa-action-danger)]">{error}</p> : null}
+      {hint ? (
+        <p id={`${messageId}-hint`} className="text-[11px] leading-normal text-sa-secondary">
+          {hint}
+        </p>
+      ) : null}
+      {error ? (
+        <p id={`${messageId}-error`} role="alert" className="text-[11px] leading-normal text-[var(--sa-action-danger)]">
+          {error}
+        </p>
+      ) : null}
     </div>
   );
 });
@@ -48,21 +71,20 @@ export const AuthPasswordField = forwardRef<HTMLInputElement, AuthFieldProps>(fu
 ) {
   const [visible, setVisible] = useState(false);
   const t = useShopCopy();
+  const messageId = useId();
 
   return (
     <div className="flex w-full flex-col gap-1">
       <label htmlFor={id} className="text-[12px] font-normal leading-normal text-sa-secondary">
         {label}
       </label>
-      <div
-        className={`flex items-center rounded-[10px] border bg-surface ${
-          error ? "border-[var(--sa-action-danger)]" : "border-sa-input"
-        }`}
-      >
+      <div className={`flex items-center ${fieldBox(error)}`}>
         <input
           ref={ref}
           id={id}
           type={visible ? "text" : "password"}
+          aria-invalid={error ? true : undefined}
+          aria-describedby={describedBy(messageId, null, error)}
           className={`min-w-0 flex-1 appearance-none border-0 bg-transparent py-2.5 ps-4 pe-2 text-sm font-normal text-sa-primary shadow-none outline-none ring-0 placeholder:text-sa-muted focus:outline-none focus:ring-0 focus-visible:outline-none sm:text-[12.5px] ${className ?? ""}`}
           {...props}
         />
@@ -76,7 +98,11 @@ export const AuthPasswordField = forwardRef<HTMLInputElement, AuthFieldProps>(fu
           <img src="/assets/auth/eye-outline.svg" alt="" width={18} height={18} className="block size-[18px]" />
         </button>
       </div>
-      {error ? <p className="text-[11px] leading-normal text-[var(--sa-action-danger)]">{error}</p> : null}
+      {error ? (
+        <p id={`${messageId}-error`} role="alert" className="text-[11px] leading-normal text-[var(--sa-action-danger)]">
+          {error}
+        </p>
+      ) : null}
     </div>
   );
 });

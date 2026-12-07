@@ -4,7 +4,7 @@ import {
   type LocaleConfig,
   type ShopLocale,
 } from "@/lib/i18n/locales";
-import type { StorefrontMarketLanguage } from "../types/market";
+import type { StorefrontMarket } from "../types/market";
 
 export type LanguageOption = { id: ShopLocale; label: string; lang: ShopLocale };
 
@@ -26,18 +26,17 @@ export function configuredLanguageOptions(config: LocaleConfig): LanguageOption[
  * is always listed; with no usable market languages, the page market's languages.
  */
 export function marketLanguageOptions(
-  languages: readonly StorefrontMarketLanguage[] | null | undefined,
+  market: Pick<StorefrontMarket, "siteLanguages" | "languages"> | null | undefined,
   current: ShopLocale | null | undefined,
   config: LocaleConfig,
 ): LanguageOption[] {
   const out: LanguageOption[] = [];
-  const ordered = [...(languages ?? [])].sort(
-    (a, b) => Number(Boolean(b.isDefault)) - Number(Boolean(a.isDefault)),
-  );
-  for (const language of ordered) {
-    const code = matchLocale(language.locale || language.languageCode);
+  // The backend's one ordered list (UAE-G458); the market's rows only lend a display name.
+  for (const raw of market?.siteLanguages ?? []) {
+    const code = matchLocale(raw);
     if (!code || out.some((entry) => entry.id === code)) continue;
-    out.push(option(code, language.displayName));
+    const named = market?.languages.find((language) => matchLocale(language.languageCode || language.locale) === code);
+    out.push(option(code, named?.displayName));
   }
   if (!out.length) return configuredLanguageOptions(config);
   if (current && !out.some((entry) => entry.id === current)) out.push(option(current));

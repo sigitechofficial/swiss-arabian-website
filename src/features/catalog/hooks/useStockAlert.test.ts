@@ -5,6 +5,7 @@ const apiPost = vi.hoisted(() => vi.fn());
 vi.mock("@/lib/api/apiClient", () => ({ apiPost }));
 vi.mock("@/lib/storefront/context", () => ({ storefrontContextQuery: () => "zone=AE" }));
 
+import { useAuthStore } from "@/stores/useAuthStore";
 import { useStockAlert } from "./useStockAlert";
 
 const product = { id: "p1", title: "Royale Oud", slug: "royale-oud", sku: "RO-100", variantId: "v1" };
@@ -12,6 +13,38 @@ const product = { id: "p1", title: "Royale Oud", slug: "royale-oud", sku: "RO-10
 describe("useStockAlert", () => {
   beforeEach(() => {
     apiPost.mockReset();
+    useAuthStore.setState({ user: null, isAuthenticated: false });
+  });
+
+  describe("signed-in shopper's email (live test G17)", () => {
+    const signIn = (email: string) =>
+      useAuthStore.setState({ user: { id: "c1", email } as never, isAuthenticated: true });
+
+    it("fills in the signed-in shopper's email", () => {
+      signIn("sara@example.com");
+      const { result } = renderHook(() => useStockAlert(product));
+      expect(result.current.email).toBe("sara@example.com");
+    });
+
+    it("fills it in when the profile arrives after the form shows", () => {
+      const { result } = renderHook(() => useStockAlert(product));
+      expect(result.current.email).toBe("");
+      act(() => signIn("sara@example.com"));
+      expect(result.current.email).toBe("sara@example.com");
+    });
+
+    it("never writes over an email the shopper already typed", () => {
+      const { result } = renderHook(() => useStockAlert(product));
+      act(() => result.current.setEmail("gift@example.com"));
+      act(() => signIn("sara@example.com"));
+      expect(result.current.email).toBe("gift@example.com");
+    });
+
+    it("leaves a signed-out shopper's field empty, and ignores an account without a real email", () => {
+      expect(renderHook(() => useStockAlert(product)).result.current.email).toBe("");
+      signIn("971501234567");
+      expect(renderHook(() => useStockAlert(product)).result.current.email).toBe("");
+    });
   });
 
   it("saves the email against the product in the shopper's market", async () => {

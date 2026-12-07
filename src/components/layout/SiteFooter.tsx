@@ -1,13 +1,13 @@
 "use client";
 
+import { NEWSLETTER_FAILURE_COPY, useNewsletterSignup } from "@/features/newsletter/hooks/useNewsletterSignup";
 import { LocaleLink } from "@/lib/i18n/LocaleLink";
 import { CookieSettingsLink } from "@/components/layout/CookieSettingsLink";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import { useNavigation } from "@/features/navigation";
 import type { NavItem } from "@/features/navigation/types/navigation";
 import { useMarket } from "@/providers/MarketProvider";
-import type { FormEvent } from "react";
-import { socialNetwork } from "@/lib/social/socialNetworks";
+import { useBrandSocialLinks } from "@/lib/social/brandSocialLinks";
 import { useFooterContent } from "@/features/cms/hooks/useCmsGlobalRegion";
 import {
   footerColLinks,
@@ -38,6 +38,18 @@ type FooterLink = { label: string; href: string };
 type FooterColumn = { id: string; heading: string; links: FooterLink[] };
 
 /** The market's footer menu: each heading with links becomes a column. */
+/**
+ * Accessible names of the payment marks: the schemes' own trade names, shown exactly as they are
+ * in every language (identifiers, never translated).
+ */
+const PAYMENT_MARK_NAMES = {
+  amex: "American Express",
+  applePay: "Apple Pay",
+  googlePay: "Google Pay",
+  mastercard: "Mastercard",
+  visa: "Visa",
+} as const;
+
 export function footerColumns(items: readonly NavItem[]): FooterColumn[] {
   const columns: FooterColumn[] = [];
   const loose: FooterLink[] = [];
@@ -69,28 +81,26 @@ function FooterAnchor({ link }: { link: FooterLink }) {
   );
 }
 
-function onNewsletterSubmit(event: FormEvent<HTMLFormElement>) {
-  event.preventDefault();
-}
-
-export function SiteFooter() {
+/** The footer's newsletter sign-up (UAE-G356): the shared sign-up, with its consent line. */
+function FooterNewsletter() {
   const copy = useShopCopy();
-  const { marketId } = useMarket();
-  const { footerItems, isLoading } = useNavigation(marketId || undefined);
-  const columns = footerColumns(footerItems);
   const cms = useFooterContent();
-  const socialLinks = cms.socialLinks.flatMap((link) => {
-    const network = socialNetwork(link);
-    return network ? [{ ...link, network }] : [];
-  });
-
+  const consent = copy("newsletter.consent");
+  const signup = useNewsletterSignup({ source: "footer", consentText: consent });
+  const errorKey = signup.invalid
+    ? ("newsletter.invalid" as const)
+    : signup.failure
+      ? NEWSLETTER_FAILURE_COPY[signup.failure]
+      : null;
   return (
-    <footer className={siteFooter}>
-      <div className={pageContainer}>
-        <form className={footerNewsletter} onSubmit={onNewsletterSubmit}>
-          <p className={footerNewsletterTitle}>
-            {cms.newsletterHeading?.trim() || copy("newsletter")}
-          </p>
+    <form className={footerNewsletter} onSubmit={signup.onSubmit} noValidate aria-busy={signup.busy || undefined}>
+      <p className={footerNewsletterTitle}>{cms.newsletterHeading?.trim() || copy("newsletter")}</p>
+      {signup.outcome ? (
+        <p role="status">
+          {signup.outcome === "CONFIRMATION_SENT" ? copy("newsletter.checkInbox") : copy("newsletter.thanks")}
+        </p>
+      ) : (
+        <>
           <div className={footerNewsletterRow}>
             <label className={visuallyHidden} htmlFor="footer-email">
               {copy("email")}
@@ -103,12 +113,42 @@ export function SiteFooter() {
               autoComplete="email"
               placeholder={cms.newsletterPlaceholder?.trim() || copy("email")}
               required
+              value={signup.email}
+              onChange={(event) => signup.setEmail(event.target.value)}
+              aria-invalid={signup.invalid || undefined}
+              aria-describedby={errorKey ? "footer-email-error" : "footer-email-consent"}
             />
-            <button className={footerNewsletterSubmit} type="submit">
-              {cms.newsletterButtonLabel?.trim() || copy("signUp")}
+            <button className={footerNewsletterSubmit} type="submit" disabled={signup.busy}>
+              {signup.busy ? copy("newsletter.sending") : cms.newsletterButtonLabel?.trim() || copy("signUp")}
             </button>
           </div>
-        </form>
+          {errorKey ? (
+            <p id="footer-email-error" role="alert" className="text-[13px] font-semibold text-white">
+              {copy(errorKey)}
+            </p>
+          ) : null}
+          <p id="footer-email-consent" className="max-w-md text-[12px] text-white/80">
+            {consent}
+          </p>
+        </>
+      )}
+    </form>
+  );
+}
+
+export function SiteFooter() {
+  const copy = useShopCopy();
+  const { marketId } = useMarket();
+  const { footerItems, isLoading } = useNavigation(marketId || undefined);
+  const columns = footerColumns(footerItems);
+  const cms = useFooterContent();
+  // The brand's profiles from SEO Management → Brand identity (UAE-G456).
+  const socialLinks = useBrandSocialLinks();
+
+  return (
+    <footer className={siteFooter}>
+      <div className={pageContainer}>
+        <FooterNewsletter />
 
         <div className={footerCols}>
           {isLoading && columns.length === 0 ? (
@@ -145,15 +185,15 @@ export function SiteFooter() {
               </p>
               <ul className={footerSocial} role="list">
                 {socialLinks.map((link) => (
-                  <li key={link.id}>
+                  <li key={link.network}>
                     <a
                       className={socialLink}
-                      href={link.href}
+                      href={link.url}
                       target="_blank"
                       rel="noopener noreferrer"
-                      aria-label={link.network.label}
+                      aria-label={link.label}
                     >
-                      {link.network.icon}
+                      {link.icon}
                     </a>
                   </li>
                 ))}
@@ -170,12 +210,12 @@ export function SiteFooter() {
           {cms.showPaymentBadges === false ? null : (
           <ul className={footerPayments} aria-label={copy("footer.payments")}>
             <li>
-              <span className={`${payMark} ${payMarkAmex}`} role="img" aria-label="American Express">
+              <span className={`${payMark} ${payMarkAmex}`} role="img" aria-label={PAYMENT_MARK_NAMES.amex}>
                 AMEX
               </span>
             </li>
             <li>
-              <span className={`${payMark} ${payMarkApple}`} role="img" aria-label="Apple Pay">
+              <span className={`${payMark} ${payMarkApple}`} role="img" aria-label={PAYMENT_MARK_NAMES.applePay}>
                 <svg viewBox="0 0 40 16" aria-hidden="true">
                   <path
                     fill="currentColor"
@@ -188,7 +228,7 @@ export function SiteFooter() {
               </span>
             </li>
             <li>
-              <span className={`${payMark} ${payMarkGpay}`} role="img" aria-label="Google Pay">
+              <span className={`${payMark} ${payMarkGpay}`} role="img" aria-label={PAYMENT_MARK_NAMES.googlePay}>
                 <svg viewBox="0 0 48 16" aria-hidden="true">
                   <text x="0" y="12.4" fontSize="9" fontWeight="700" fontFamily="Arial, sans-serif">
                     <tspan fill="#4285F4">G</tspan>
@@ -203,7 +243,7 @@ export function SiteFooter() {
               </span>
             </li>
             <li>
-              <span className={`${payMark} ${payMarkMc}`} role="img" aria-label="Mastercard">
+              <span className={`${payMark} ${payMarkMc}`} role="img" aria-label={PAYMENT_MARK_NAMES.mastercard}>
                 <svg viewBox="0 0 32 20" aria-hidden="true">
                   <circle cx="12.5" cy="10" r="7.2" fill="#eb001b" />
                   <circle cx="19.5" cy="10" r="7.2" fill="#f79e1b" />
@@ -215,7 +255,7 @@ export function SiteFooter() {
               </span>
             </li>
             <li>
-              <span className={`${payMark} ${payMarkVisa}`} role="img" aria-label="Visa">
+              <span className={`${payMark} ${payMarkVisa}`} role="img" aria-label={PAYMENT_MARK_NAMES.visa}>
                 VISA
               </span>
             </li>
@@ -226,6 +266,3 @@ export function SiteFooter() {
     </footer>
   );
 }
-
-/** Kept here for existing imports; the list lives in src/lib/social. */
-export { socialNetwork };

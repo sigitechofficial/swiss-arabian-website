@@ -1,0 +1,87 @@
+import { describe, expect, it } from "vitest";
+import { readPromotionDiscovery } from "../types/discovery";
+import { mapDiscoveryOffers } from "./offerVoucher";
+
+const t = ((key: string, values?: Record<string, unknown>) =>
+  values?.date ? `${key}:${String(values.date)}` : key) as Parameters<typeof mapDiscoveryOffers>[1];
+
+const offer = (endsAt: string | null) =>
+  readPromotionDiscovery({
+    offers: [{ campaignId: "c1", campaignCode: "EID-25", mechanic: "PERCENT", publicTitle: "Eid 25% off", endsAt }],
+  }).offers;
+
+describe("offer end date on the offer cards (UAE-G103)", () => {
+  it("says the last day in the market's clock and page language", () => {
+    const [card] = mapDiscoveryOffers(offer("2026-12-07T21:30:00.000Z"), t, { timeZone: "Asia/Dubai", locale: "en" });
+    expect(card.ends).toBe("promo.endsOn:8 December");
+  });
+
+  it("leaves it out for an offer with no end date, or when no clock is given", () => {
+    expect(mapDiscoveryOffers(offer(null), t, { timeZone: "Asia/Dubai", locale: "en" })[0].ends).toBeUndefined();
+    expect(mapDiscoveryOffers(offer("2026-12-07T21:30:00.000Z"), t)[0].ends).toBeUndefined();
+  });
+});
+
+describe("spend-goal bar from the server's numbers (UAE-G448)", () => {
+  const tr = ((key: string, values?: Record<string, unknown>) =>
+    values?.amount ? `${key}:${String(values.amount)}` : key) as Parameters<typeof mapDiscoveryOffers>[1];
+  const fmt = (amount: number, currency: string) => `${currency} ${amount.toFixed(2)}`;
+  const arabicSarOffer = readPromotionDiscovery({
+    offers: [
+      {
+        campaignId: "c1",
+        campaignCode: "GIFT-300",
+        mechanic: "GWP",
+        publicTitle: "هدية مجانية",
+        shortMessage: "أنفق 300 ر.س. واحصل على هدية",
+      },
+    ],
+  }).offers;
+
+  it("draws the bar for a SAR offer worded in Arabic, measured on the bag", () => {
+    const [card] = mapDiscoveryOffers(arabicSarOffer, tr, undefined, {
+      progress: [
+        {
+          campaignCode: "GIFT-300",
+          state: "IN_PROGRESS",
+          currencyCode: "SAR",
+          threshold: 300,
+          spent: 250,
+          remaining: 50,
+          productCounts: true,
+        },
+      ],
+      fmt,
+    });
+    expect(card.progress).toEqual({ value: 250, max: 300, label: "promo.toGo:SAR 50.00" });
+  });
+
+  it("never reads a goal from the wording when the server sent none", () => {
+    const aed = readPromotionDiscovery({
+      offers: [
+        { campaignId: "c2", campaignCode: "SPEND", mechanic: "GWP", publicTitle: "Spend AED 300, get a gift", shortMessage: "Spend AED 300" },
+      ],
+    }).offers;
+    expect(mapDiscoveryOffers(aed, tr, undefined, { progress: [], fmt })[0].progress).toBeUndefined();
+  });
+
+  it("does not call a reached goal unlocked when another condition is missing", () => {
+    const [card] = mapDiscoveryOffers(arabicSarOffer, tr, undefined, {
+      progress: [
+        { campaignCode: "GIFT-300", state: "SPEND_MET", currencyCode: "SAR", threshold: 300, spent: 300, remaining: 0, productCounts: true },
+      ],
+      fmt,
+    });
+    expect(card.progress?.label).toBe("promo.spendGoalMet");
+  });
+
+  it("says when the product on the page does not count toward the goal", () => {
+    const [card] = mapDiscoveryOffers(arabicSarOffer, tr, undefined, {
+      progress: [
+        { campaignCode: "GIFT-300", state: "IN_PROGRESS", currencyCode: "SAR", threshold: 300, spent: 0, remaining: 300, productCounts: false },
+      ],
+      fmt,
+    });
+    expect(card.progress?.label).toBe("promo.toGoProductNotCounted:SAR 300.00");
+  });
+});

@@ -1,19 +1,20 @@
 "use client";
 
+import type { AccentClass } from "./accentClass";
 import { useBag } from "@/features/cart/hooks/useBag";
 import { showsDistinctSize } from "@/features/cart/utils/showsDistinctSize";
 import { resolveCatalogImageUrl } from "@/features/catalog/utils/resolveCatalogImageUrl";
 import { formatMoney } from "@/lib/format/money";
 import { LocaleLink } from "@/lib/i18n/LocaleLink";
-import { useShopCopy } from "@/lib/i18n/useShopCopy";
+import { useAssistantCopy } from "@/features/assistant/assistantCopy";
 import { displayProductName } from "./productName";
 
 /**
  * The shopper's bag inside the chat: the same lines, quantities and amount as the bag drawer, with
  * the same actions (the shop's own `useBag`), so a change here is a change to the real bag.
  */
-export function ChatBag({ accent }: { accent: string }) {
-  const copy = useShopCopy();
+export function ChatBag({ accent }: { accent: AccentClass }) {
+  const copy = useAssistantCopy();
   const { orderedLines, setLineQuantity, removeLine, amountDue, currency, checkoutBlocked, syncing } = useBag();
 
   if (orderedLines.length === 0) {
@@ -95,7 +96,7 @@ export function ChatBag({ accent }: { accent: string }) {
         </p>
       ) : null}
       <div className="flex flex-wrap gap-2 pt-1">
-        <LocaleLink href="/cart" className="rounded-full border border-black/15 bg-white px-3.5 py-1.5 font-medium text-sa-primary no-underline hover:border-black/40">
+        <LocaleLink href="/cart" className="rounded-full border border-black/15 bg-white px-3.5 py-1.5 font-medium text-brand-ink no-underline hover:border-black/40">
           {copy("assistant.viewBag")}
         </LocaleLink>
         {checkoutBlocked || syncing ? null : (

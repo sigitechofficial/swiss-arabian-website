@@ -25,9 +25,12 @@ import { marketLocaleConfig, serverLocaleConfig } from "@/lib/i18n/serverLocaleC
 import { loadMessages } from "@/lib/i18n/messages";
 import { BrandHead } from "@brand-ui";
 import { AppProviders } from "@/app/providers";
+import { fetchNavigation } from "@/features/navigation/api/navigation.service";
+import { NavigationProvider } from "@/features/navigation/NavigationProvider";
 import { marketTimeZone } from "@/lib/storefront/marketTimeZone";
+import { sessionCookieNamesForHost } from "@/lib/auth/sessionCookies";
 import "@/lib/site/siteParam";
-import "@/app/globals.css";
+import "@brand-styles";
 
 /**
  * The website address this page tree is for (`[site]`), e.g. for local brand
@@ -93,15 +96,18 @@ const themeInitScript = `(function(){try{var t=localStorage.getItem('sa-color-mo
  * Partner Web SDK: user → currency → language, then the real page type, then one init.
  * type:cart is the cart page type, so it is pushed only on /cart — once.
  */
-const insiderQueueBootScriptTemplate = `(function(){try{window.__SA_INSIDER_ON__=true;var CTX=window.__SA_INSIDER_CONTEXT__||{language:"",currency:null};window.InsiderQueue=window.InsiderQueue||[];if(!window.InsiderQueue.__saLogged){var rawPush=window.InsiderQueue.push.bind(window.InsiderQueue);window.InsiderQueue.push=function(){for(var i=0;i<arguments.length;i++){var row=arguments[i]||{};console.log("[Insider]",row.type,row.value!==undefined?row.value:"");}return rawPush.apply(window.InsiderQueue,arguments);};window.InsiderQueue.__saLogged=true;}function uuid(){var id=null;try{id=localStorage.getItem("sa_insider_uuid");}catch(e){}if(id)return id;id=(window.crypto&&window.crypto.randomUUID)?window.crypto.randomUUID():("anon-"+Date.now());try{localStorage.setItem("sa_insider_uuid",id);}catch(e){}return id;}function cart(){var items=[],total=0,currency=CTX.currency;try{var raw=localStorage.getItem("sa-cart-v2");if(raw){var parsed=JSON.parse(raw);var lines=(parsed&&parsed.state&&parsed.state.lines)||[];for(var i=0;i<lines.length;i++){var L=lines[i]||{};var q=Number(L.quantity);if(!isFinite(q)||q<1)q=1;var price=Number(L.unitPrice);if(!isFinite(price))price=0;total+=price*q;if(L.currency)currency=String(L.currency);var item={id:L.variantId||L.sku||String(i),name:L.title||"",taxonomy:L.category?[L.category]:["Shop"],unit_price:price,unit_sale_price:price,quantity:q,url:(location.origin||"")+"/products/"+encodeURIComponent(L.slug||""),product_image_url:L.imageUrl||"",stock:L.isSellable===false?0:1,color:""};if(L.sizeLabel)item.size=L.sizeLabel;if(L.productId||L.variantId)item.groupcode=L.productId||L.variantId;items.push(item);}}}catch(e){}return{total:total,items:items,currency:currency};}function ctx(skipCart){var c=cart();var items=c.items;var tot=c.total;var ship=0;var u={uuid:uuid(),gdpr_optin:true};try{var ur=localStorage.getItem("sa_insider_user");if(ur){var parsed=JSON.parse(ur);if(parsed&&typeof parsed==="object"&&parsed.uuid){if(typeof parsed.gdpr_optin!=="boolean")parsed.gdpr_optin=true;u=parsed;}}}catch(e){}if(CTX.language)u.language=CTX.language;window.InsiderQueue.push({type:"user",value:u});if(c.currency)window.InsiderQueue.push({type:"currency",value:c.currency});if(CTX.language)window.InsiderQueue.push({type:"language",value:CTX.language});if(!skipCart)window.InsiderQueue.push({type:"cart",value:{total:tot+ship,shipping_cost:ship,items:items}});window.__SA_INSIDER_HEAD_CONTEXT__=true;}var p=location.pathname||"/";var s=p.split("/").filter(Boolean);if(s[0]&&s[0].charAt(0)==="~")s.shift();if(__SA_LOCALE_PREFIXES__.indexOf(s[0])>=0)s.shift();function hasTok(){try{return !!(localStorage.getItem("sa_store_access_token")||localStorage.getItem("sa_store_refresh_token"));}catch(e){return false;}}function identified(){try{var ur=localStorage.getItem("sa_insider_user");if(!ur)return false;var parsed=JSON.parse(ur);return !!(parsed&&parsed.uuid&&(parsed.email||parsed.phone_number));}catch(e){return false;}}function endPage(){if(hasTok()&&!identified()){window.__SA_INSIDER_WAIT_AUTH__=true;return;}window.InsiderQueue.push({type:"init"});window.__SA_INSIDER_HEAD_PATH__=p;}var pdp=s.length===2&&s[0]==="products";var listing=s[0]==="search"||s[0]==="collections"||(s[0]==="products"&&s.length===1);ctx(!(s.length===1&&s[0]==="cart"));if(pdp){if(hasTok())window.__SA_INSIDER_WAIT_AUTH__=true;window.InsiderQueue.push({type:"init"});window.__SA_INSIDER_HEAD_PATH__=p;return;}if(p.indexOf("/order-confirmation")>=0||p.indexOf("/checkout/payment/success")>=0){window.InsiderQueue.push({type:"other",value:{name:"Order confirmation"}});endPage();return;}if(s.length===1&&s[0]==="cart"){endPage();return;}var t="other";if(p==="/"||p==="")t="home";else if(s[0]==="products"||s[0]==="search"||s[0]==="collections")t="category";if(t==="home")window.InsiderQueue.push({type:"home"});else if(t==="category"){var crumb=["Shop"];if(s[0]==="search")crumb=["Search"];else if(s[0]==="collections")crumb=s[1]?["Collections",decodeURIComponent(s[1])]:["Collections"];window.InsiderQueue.push({type:"category",value:{breadcrumb:crumb}});}else{var n=s[0]||"Page";if(n==="checkout")n="Checkout";window.InsiderQueue.push({type:"other",value:{name:n}});}endPage();}catch(e){}})();`;
+const insiderQueueBootScriptTemplate = `(function(){try{window.__SA_INSIDER_ON__=true;var CTX=window.__SA_INSIDER_CONTEXT__||{language:"",currency:null};window.InsiderQueue=window.InsiderQueue||[];if(!window.InsiderQueue.__saLogged){var rawPush=window.InsiderQueue.push.bind(window.InsiderQueue);window.InsiderQueue.push=function(){for(var i=0;i<arguments.length;i++){var row=arguments[i]||{};console.log("[Insider]",row.type,row.value!==undefined?row.value:"");}return rawPush.apply(window.InsiderQueue,arguments);};window.InsiderQueue.__saLogged=true;}function uuid(){var id=null;try{id=localStorage.getItem("sa_insider_uuid");}catch(e){}if(id)return id;id=(window.crypto&&window.crypto.randomUUID)?window.crypto.randomUUID():("anon-"+Date.now());try{localStorage.setItem("sa_insider_uuid",id);}catch(e){}return id;}function cart(){var items=[],total=0,currency=CTX.currency;try{var raw=localStorage.getItem("sa-cart-v2");if(raw){var parsed=JSON.parse(raw);var lines=(parsed&&parsed.state&&parsed.state.lines)||[];for(var i=0;i<lines.length;i++){var L=lines[i]||{};var q=Number(L.quantity);if(!isFinite(q)||q<1)q=1;var price=Number(L.unitPrice);if(!isFinite(price))price=0;total+=price*q;if(L.currency)currency=String(L.currency);var item={id:L.variantId||L.sku||String(i),name:L.title||"",taxonomy:L.category?[L.category]:["Shop"],unit_price:price,unit_sale_price:price,quantity:q,url:(location.origin||"")+"/products/"+encodeURIComponent(L.slug||""),product_image_url:L.imageUrl||"",stock:L.isSellable===false?0:1,color:""};if(L.sizeLabel)item.size=L.sizeLabel;if(L.productId||L.variantId)item.groupcode=L.productId||L.variantId;items.push(item);}}}catch(e){}return{total:total,items:items,currency:currency};}function ctx(skipCart){var c=cart();var items=c.items;var tot=c.total;var ship=0;var u={uuid:uuid(),gdpr_optin:true};try{var ur=localStorage.getItem("sa_insider_user");if(ur){var parsed=JSON.parse(ur);if(parsed&&typeof parsed==="object"&&parsed.uuid){if(typeof parsed.gdpr_optin!=="boolean")parsed.gdpr_optin=true;u=parsed;}}}catch(e){}if(CTX.language)u.language=CTX.language;window.InsiderQueue.push({type:"user",value:u});if(c.currency)window.InsiderQueue.push({type:"currency",value:c.currency});if(CTX.language)window.InsiderQueue.push({type:"language",value:CTX.language});if(!skipCart)window.InsiderQueue.push({type:"cart",value:{total:tot+ship,shipping_cost:ship,items:items}});window.__SA_INSIDER_HEAD_CONTEXT__=true;}var p=location.pathname||"/";var s=p.split("/").filter(Boolean);if(s[0]&&s[0].charAt(0)==="~")s.shift();if(__SA_LOCALE_PREFIXES__.indexOf(s[0])>=0)s.shift();function hasTok(){try{return document.cookie.split(";").some(function(c){return c.trim()===__SA_SIGNED_IN_COOKIE__+"=1";});}catch(e){return false;}}function identified(){try{var ur=localStorage.getItem("sa_insider_user");if(!ur)return false;var parsed=JSON.parse(ur);return !!(parsed&&parsed.uuid&&(parsed.email||parsed.phone_number));}catch(e){return false;}}function endPage(){if(hasTok()&&!identified()){window.__SA_INSIDER_WAIT_AUTH__=true;return;}window.InsiderQueue.push({type:"init"});window.__SA_INSIDER_HEAD_PATH__=p;}var pdp=s.length===2&&s[0]==="products";var listing=s[0]==="search"||s[0]==="collections"||(s[0]==="products"&&s.length===1);ctx(!(s.length===1&&s[0]==="cart"));if(pdp){if(hasTok())window.__SA_INSIDER_WAIT_AUTH__=true;window.InsiderQueue.push({type:"init"});window.__SA_INSIDER_HEAD_PATH__=p;return;}if(p.indexOf("/order-confirmation")>=0||p.indexOf("/checkout/payment/success")>=0){window.InsiderQueue.push({type:"other",value:{name:"Order confirmation"}});endPage();return;}if(s.length===1&&s[0]==="cart"){endPage();return;}var t="other";if(p==="/"||p==="")t="home";else if(s[0]==="products"||s[0]==="search"||s[0]==="collections")t="category";if(t==="home")window.InsiderQueue.push({type:"home"});else if(t==="category"){var crumb=["Shop"];if(s[0]==="search")crumb=["Search"];else if(s[0]==="collections")crumb=s[1]?["Collections",decodeURIComponent(s[1])]:["Collections"];window.InsiderQueue.push({type:"category",value:{breadcrumb:crumb}});}else{var n=s[0]||"Page";if(n==="checkout")n="Checkout";window.InsiderQueue.push({type:"other",value:{name:n}});}endPage();}catch(e){}})();`;
 
 /**
  * The boot script for a market: its language prefixes in addresses (`/ar/...`,
- * every language but its default) are stripped before reading the page type.
+ * every language but its default) are stripped before reading the page type. A
+ * signed-in shopper is known by the readable companion of the httpOnly session cookie
+ * (src/lib/auth/sessionCookies.ts): the tokens are never readable by a script (UAE-G369).
  */
-function insiderQueueBootBody(localeConfig: LocaleConfig): string {
+function insiderQueueBootBody(localeConfig: LocaleConfig, signedInCookie: string): string {
   return (
     insiderQueueBootScriptTemplate
+      .replace("__SA_SIGNED_IN_COOKIE__", JSON.stringify(signedInCookie))
       .replace(
         "__SA_LOCALE_PREFIXES__",
         JSON.stringify(localeConfig.locales.filter((code) => code !== localeConfig.defaultLocale)),
@@ -127,10 +133,11 @@ function insiderHeadScript(
   scriptSrc: string,
   localeConfig: LocaleConfig,
   context: InsiderPageContext,
+  signedInCookie: string,
 ): string {
   // The page's language and market currency (no personal data), read by the boot body and by
   // `@/lib/insider`; written before anything is queued.
-  return `(function(){window.__SA_INSIDER_ON__=true;window.__SA_INSIDER_CONTEXT__=${serializeForScript(context)};window.__saInsiderBoot=function(){if(window.__saInsiderBooted)return;window.__saInsiderBooted=true;try{var js=document.createElement("script");js.async=true;js.src=${JSON.stringify(scriptSrc)};document.head.appendChild(js);}catch(e){}${insiderQueueBootBody(localeConfig)}};try{var c=JSON.parse(localStorage.getItem(${JSON.stringify(CONSENT_STORAGE_KEY)})||"null");if(c&&c.version===${CONSENT_VERSION}&&c.marketing===true)window.__saInsiderBoot();}catch(e){}})();`;
+  return `(function(){window.__SA_INSIDER_ON__=true;window.__SA_INSIDER_CONTEXT__=${serializeForScript(context)};window.__saInsiderBoot=function(){if(window.__saInsiderBooted)return;window.__saInsiderBooted=true;try{var js=document.createElement("script");js.async=true;js.src=${JSON.stringify(scriptSrc)};document.head.appendChild(js);}catch(e){}${insiderQueueBootBody(localeConfig, signedInCookie)}};try{var c=JSON.parse(localStorage.getItem(${JSON.stringify(CONSENT_STORAGE_KEY)})||"null");if(c&&c.version===${CONSENT_VERSION}&&c.marketing===true)window.__saInsiderBoot();}catch(e){}})();`;
 }
 
 export default async function RootLayout({
@@ -163,13 +170,22 @@ export default async function RootLayout({
   // the two disagree. A 404 then (and a 404 cached with the page until it revalidates)
   // would break a language that was, or is about to be, served; the page is drawn in
   // that website language instead and the proxy redirects as soon as its copy catches up.
-  const marketConfig = marketLocaleConfig(catalogMarket.languages);
+  const marketConfig = marketLocaleConfig(catalogMarket.siteLanguages);
   const localeConfig: LocaleConfig = servesLocale(marketConfig, locale)
     ? marketConfig
     : { ...marketConfig, locales: [...marketConfig.locales, locale] };
   // On an address that serves several markets: that of this page tree.
   const integrations = await loadSiteIntegrations(registeredHost, siteKey.marketCode);
   const { insiderTag } = integrations;
+  // The market's menus, loaded here so the header and footer links are in the server HTML
+  // (UAE-G375). A failed read fails the page like its other reads; ISR keeps the last good copy.
+  const navigation = catalogMarket.zoneCode
+    ? {
+        zoneCode: catalogMarket.zoneCode,
+        language: locale,
+        payload: await fetchNavigation(catalogMarket.zoneCode, locale),
+      }
+    : null;
   // Which website / market this page is, for the brand's one tag setup.
   const marketContext = catalogMarket.market;
   const analyticsContext = {
@@ -202,6 +218,7 @@ export default async function RootLayout({
                 countryCode: analyticsContext.country,
                 currency: analyticsContext.currency,
               }),
+              sessionCookieNamesForHost(storefrontHost).signedIn,
             )}
           />
         ) : null}
@@ -227,7 +244,7 @@ export default async function RootLayout({
           <OnsiteMessageHost />
           <AssistantHost />
           <ConsentBanner />
-          {children}
+          <NavigationProvider value={navigation}>{children}</NavigationProvider>
         </AppProviders>
       </body>
     </html>

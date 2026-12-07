@@ -1,3 +1,4 @@
+import type { CustomerOrderState } from "@/features/orders/utils/orderStatus";
 import type { CancellationBlockedCode } from "@/features/account/api/customerOrders.service";
 import { apiGet } from "@/lib/api/apiClient";
 import { storefrontContextQuery } from "@/lib/storefront/context";
@@ -60,9 +61,13 @@ export interface TrackingCancellationWindow {
 export interface OrderTrackingSummary {
   orderId: string;
   orderNumber: string;
+  /** The number to show: the Shopify number for orders from the old store, else orderNumber (UAE-G191). */
+  displayNumber?: string | null;
   status: string;
   paymentStatus: string;
   fulfillmentStatus: string;
+  /** Where the order is for its customer, as the server decides it (UAE-G460). */
+  customerState: CustomerOrderState;
   createdAt: string;
   currency: string;
   total: string;

@@ -1,5 +1,6 @@
 "use client";
 
+import { ModalDialog } from "@/components/ui/ModalDialog";
 import {
   useEffect,
   useEffectEvent,
@@ -8,7 +9,6 @@ import {
   type ComponentType,
   type RefObject,
 } from "react";
-import { createPortal } from "react-dom";
 import { pollUntilPaymentSettles } from "../api/orders.service";
 import {
   checkoutUrlFromIframe,
@@ -16,7 +16,6 @@ import {
   installPaymobThreeDsCapture,
   paymobIframeReturnAction,
 } from "../utils/paymobThreeDs";
-import { useHydrated } from "@/hooks/useHydrated";
 import { englishTranslator, type Translator } from "@/lib/i18n/messages";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
 
@@ -145,20 +144,25 @@ export function useLockPageScroll() {
   }, []);
 }
 
+/**
+ * Swiss Arabian's 3-D Secure overlay, on the site's modal dialog (UAE-G373): focus moves to the
+ * bank's page and stays in the dialog, the checkout behind is inert. It cannot be dismissed: the
+ * shared hook closes it when the bank answers (the bank page's own cancel included).
+ */
 function PaymobThreeDsModal({ src, frameRef, onFrameLoad }: PaymobThreeDsModalProps) {
-  // Portal target (document.body) exists only after hydration.
   const t = useShopCopy();
-  const mounted = useHydrated();
-  useLockPageScroll();
 
-  if (!mounted) return null;
-
-  return createPortal(
-    <div className="fixed inset-0 z-[400] flex items-center justify-center bg-[#241f1b]/50 p-3 sm:p-6">
+  return (
+    <ModalDialog
+      open
+      onClose={() => undefined}
+      dismissible={false}
+      labelledBy="paymob-3ds-title"
+      initialFocus={frameRef}
+      className="z-[400]"
+    >
+    <div className="flex h-full items-center justify-center bg-[#241f1b]/50 p-3 sm:p-6">
       <div
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="paymob-3ds-title"
         className="flex h-[min(760px,92vh)] w-full max-w-[520px] flex-col overflow-hidden rounded-2xl bg-white shadow-[0_24px_80px_rgba(36,31,27,0.28)]"
       >
         <div className="border-b border-[#eee6d8] px-5 py-4 text-center">
@@ -177,7 +181,7 @@ function PaymobThreeDsModal({ src, frameRef, onFrameLoad }: PaymobThreeDsModalPr
           onLoad={onFrameLoad}
         />
       </div>
-    </div>,
-    document.body,
+    </div>
+    </ModalDialog>
   );
 }

@@ -8,6 +8,7 @@ import {
 } from "@/lib/i18n/locales";
 import type { StorefrontMarket, StorefrontMarketListResponse } from "@/features/markets/types/market";
 import { marketPagePath } from "@/lib/site/marketLink";
+import { marketContentLanguage } from "@/features/markets/utils/marketContentLanguage";
 
 /**
  * hreflang between a brand's markets: the same page on `uae.swissarabian.com`
@@ -34,7 +35,14 @@ export type MarketSite = {
   basePath: string;
   /** Website languages the market publishes, default first (its default has no prefix). */
   languages: string[];
+  /** The code the market publishes content under for each website language ("ar" → "ar-ae"). */
+  contentLanguages?: Record<string, string>;
 };
+
+/** The content code a market site publishes a website language under (else the language itself). */
+export function siteContentLanguage(site: MarketSite, locale: string): string {
+  return site.contentLanguages?.[locale] ?? locale;
+}
 
 /** A market website's own languages and default (they differ per market). */
 function siteLocaleConfig(site: MarketSite): LocaleConfig {
@@ -48,11 +56,7 @@ function siteLocaleConfig(site: MarketSite): LocaleConfig {
  * the market has none of the website's languages.
  */
 function marketLanguages(market: StorefrontMarket): string[] {
-  const codes = market.languages
-    .slice()
-    .sort((a, b) => Number(b.isDefault) - Number(a.isDefault))
-    .map((l) => l.locale || l.languageCode);
-  return [...localeConfigFromMarket(codes).locales];
+  return [...localeConfigFromMarket(market.siteLanguages).locales];
 }
 
 /**
@@ -68,13 +72,17 @@ export function marketSites(list: StorefrontMarketListResponse | null): MarketSi
     if (!address) continue;
     try {
       const url = new URL(address);
+      const languages = marketLanguages(market);
       sites.push({
         zoneCode: market.zoneCode,
         countryCode: market.countryCode.toUpperCase(),
         origin: url.origin,
         host: url.host,
         basePath: onShared ? marketPagePath(market.zoneCode, "/") : "",
-        languages: marketLanguages(market),
+        languages,
+        contentLanguages: Object.fromEntries(
+          languages.map((code) => [code, marketContentLanguage(market.languages, code) ?? code]),
+        ),
       });
     } catch {
       // A malformed address is skipped (never linked).
@@ -140,6 +148,12 @@ export function buildMarketHreflang(input: {
   sites: MarketSite[];
   /** Catalog paths per market website (zone code → paths); missing = unreadable. */
   catalogPaths: Map<string, Set<string> | null>;
+  /**
+   * The languages each market website serves this page in (zone code → languages); missing or
+   * null = every language. A language whose page is not published switches to the default
+   * language, so it is not named (UAE-G179).
+   */
+  servedLanguages?: Map<string, readonly string[] | null>;
 }): Record<string, string> | null {
   const bare = stripLocalePrefix(input.path) || "/";
   const own = input.sites.find((site) => site.zoneCode === input.ownZoneCode);
@@ -148,7 +162,9 @@ export function buildMarketHreflang(input: {
   for (const site of input.sites) {
     const isOwn = site.zoneCode === own.zoneCode;
     if (!isOwn && !pathExistsIn(bare, input.catalogPaths.get(site.zoneCode) ?? null)) continue;
+    const served = input.servedLanguages?.get(site.zoneCode);
     for (const code of site.languages) {
+      if (served && code !== site.languages[0] && !served.includes(code)) continue;
       const localized = withLocalePrefix(bare, code, siteLocaleConfig(site));
       // Own addresses stay relative: metadataBase carries the market's base.
       languages[`${code}-${site.countryCode}`] = isOwn ? localized : siteUrl(site, localized);

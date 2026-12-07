@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import { checkMessages, checkWebsite } from "../../../scripts/i18n-check.mjs";
+import { checkMessages, checkWebsite, translationsLostOnRename } from "../../../scripts/i18n-check.mjs";
 
 /** `npm run i18n:check`: every message file against English (keys, slots, plurals). */
 describe("i18n:check", () => {
@@ -93,5 +93,36 @@ describe("i18n:check", () => {
         "site:demo:shell:gone (approval by Example Pay): no such text",
       ]);
     });
+  });
+});
+
+/** UAE-G360: a renamed key keeps its translation; it never silently falls back to English. */
+describe("i18n:check --base (translations lost on a rename)", () => {
+  const before = {
+    english: { "promo.offers": "Offers", "promo.off": "Off" },
+    messages: { "promo.offers": "عروض", "promo.off": "خصم" },
+  };
+
+  it("fails when a key's English moved to a new key and its translation was dropped", () => {
+    const after = {
+      english: { "promo.offerWord": { one: "Offer", other: "Offers" }, "promo.off": "Off" },
+      messages: { "promo.off": "خصم" },
+    };
+    expect(translationsLostOnRename(before, after)).toEqual([
+      "promo.offerWord: renamed from promo.offers, whose translation was dropped; move it to promo.offerWord",
+    ]);
+  });
+
+  it("passes when the translation moved with the key", () => {
+    const after = {
+      english: { "promo.offerWord": { one: "Offer", other: "Offers" }, "promo.off": "Off" },
+      messages: { "promo.offerWord": { other: "عروض" }, "promo.off": "خصم" },
+    };
+    expect(translationsLostOnRename(before, after)).toEqual([]);
+  });
+
+  it("passes when a key is simply removed (no new key with its wording)", () => {
+    const after = { english: { "promo.off": "Off" }, messages: { "promo.off": "خصم" } };
+    expect(translationsLostOnRename(before, after)).toEqual([]);
   });
 });

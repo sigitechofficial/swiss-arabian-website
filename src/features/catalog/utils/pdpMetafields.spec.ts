@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  buyBoxNoteChips,
   familyChips,
   notesSectionTitle,
   pickPdpMetafields,
@@ -66,5 +67,17 @@ describe("pdpMetafields", () => {
     expect(notesSectionTitle({}, "المكونات العطرية")).toBe("المكونات العطرية");
     expect(notesSectionTitle(null, "Notes")).toBe("Notes");
     expect(notesSectionTitle({ ingredient_heading: "Accords" }, "Notes")).toBe("Accords");
+  });
+
+  it("takes the buy box chips from the notes, else the family, else none (UAE-G209)", () => {
+    expect(buyBoxNoteChips({ top_note: "Lemon", middle_note: "Iris", base_note: "Musk" })).toEqual([
+      "Lemon",
+      "Iris",
+      "Musk",
+    ]);
+    expect(buyBoxNoteChips({ fragrance_family_text: "Woody, Amber" })).toEqual(["Woody", "Amber"]);
+    // No notes and no family: no chips (never the brand or store name).
+    expect(buyBoxNoteChips({})).toEqual([]);
+    expect(buyBoxNoteChips(null)).toEqual([]);
   });
 });

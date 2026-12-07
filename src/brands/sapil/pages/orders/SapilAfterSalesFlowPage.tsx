@@ -91,7 +91,7 @@ function FlowScreen({ target, initialKind }: { target: ReturnOrderTarget; initia
   }, [flow.step, flow.result]);
 
   const back = orderHref(target);
-  const reference = flow.orderNumber;
+  const reference = flow.displayNumber ?? flow.orderNumber;
   const crumbs =
     target.mode === "customer"
       ? [

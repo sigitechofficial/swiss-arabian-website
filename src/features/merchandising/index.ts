@@ -3,4 +3,3 @@ export { fetchMerchCollectionRail, fetchShopableVideo, fetchFragranceNotes } fro
 export { useMerchRail } from "./hooks/useMerchRail";
 export { useShopableVideo } from "./hooks/useShopableVideo";
 export { useFragranceNotes } from "./hooks/useFragranceNotes";
-export { pickMoreFromCollection } from "./utils/pickMoreFromCollection";

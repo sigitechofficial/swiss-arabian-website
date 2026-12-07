@@ -1,5 +1,4 @@
 import type { ReactNode } from "react";
-import "@/brands/sapil/theme.css";
 import { getBrand, localized } from "@/lib/brand";
 import { LocaleLink } from "@/lib/i18n/LocaleLink";
 import { SapilRoot } from "../../ui/SapilRoot";

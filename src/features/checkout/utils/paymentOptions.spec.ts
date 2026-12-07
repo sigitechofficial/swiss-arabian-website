@@ -80,6 +80,7 @@ describe("order confirmation", () => {
       orderId: "o-1",
       orderNumber: "SP-1",
       status: "PAYMENT_PENDING",
+      customerState: { progressStep: 0, stopped: null, active: true, payable: true, primaryAction: "PAY" },
       customer: { customerId: null, email: "a@b.c", fullName: "Mariam Al Falasi", isGuest: true },
       addresses: [],
       lines: [{ quantity: "2" }, { quantity: "1" }],

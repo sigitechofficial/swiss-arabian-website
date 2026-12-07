@@ -1,8 +1,8 @@
-@import "tailwindcss";
-/* Sapil's design system is its own Tailwind entry (src/brands/sapil/theme.css,
-   which scans only that folder). Scanning it here too put ~60 KB of Sapil-only
-   utilities into every Swiss Arabian page's stylesheet. */
-@source not "../brands/sapil";
+/* The platform's styles, shared by every brand. Not a Tailwind entry itself: each brand's build
+   loads its one entry, src/brands/<brand>/styles.css (alias @brand-styles, chosen at build time like
+   @brand-ui), which imports Tailwind, then this file, then the brand's own design system. One build
+   per page, so every utility is emitted once and every variant sorts after the plain utilities
+   (UAE-G478: a second Sapil build made its plain utilities beat the shared widgets' sm:/md:). */
 
 /* Theme toggle uses html.dark — not prefers-color-scheme */
 @custom-variant dark (&:where(.dark, .dark *));
@@ -89,15 +89,20 @@
   --sa-bg-muted: #f6f0e6;
   --sa-bg-inverse: #2c241d;
   --sa-text-primary: #2c241d;
-  --sa-text-secondary: #857565;
-  --sa-text-muted: #857565;
+  /* Text colours meet WCAG AA (4.5:1) on every light background token (UAE-G372; tokenContrast.test). */
+  --sa-text-secondary: #7a6b5d;
+  --sa-text-muted: #7a6b5d;
   --sa-text-inverse: #fbf7f0;
-  --sa-text-link: #b46e57;
+  /* Terra as text (links): darker than the terra of buttons, so it reads on cream. */
+  --sa-text-link: #9a5e4b;
+  /* Gold for small text (eyebrows, stars); --color-gold stays for decoration and large text. */
+  --sa-text-gold: #8a682f;
   --sa-border-default: #dfd3bf;
   --sa-border-input: #dfd3bf;
   --sa-border-strong: #d4cec4;
-  --sa-border-focus: #b46e57;
-  --sa-action-primary: #b46e57;
+  --sa-border-focus: var(--sa-action-primary);
+  /* Terra: white text on it meets AA (4.5:1). The one source for terra (--color-terra, --brand-accent). */
+  --sa-action-primary: #a76651;
   --sa-action-primary-hover: #a25e48;
   --sa-accent-gold: #cda766;
   --sa-action-danger: #c0392b;
@@ -158,14 +163,15 @@ html.dark {
   --sa-bg-ash: #2a221c;
   --sa-text-primary: #f6f0e6;
   --sa-text-secondary: #b8a896;
-  --sa-text-muted: #857565;
+  --sa-text-muted: #9c9083;
   --sa-text-inverse: #2c241d;
   --sa-text-link: #cda766;
+  --sa-text-gold: #cda766;
   --sa-border-default: #453a30;
   --sa-border-input: #4f4237;
   --sa-border-strong: #4a433c;
-  --sa-border-focus: #b46e57;
-  --sa-action-primary: #b46e57;
+  --sa-border-focus: var(--sa-action-primary);
+  --sa-action-primary: #a76651;
   --sa-action-primary-hover: #a25e48;
   --sa-accent-gold: #cda766;
   --sa-scrollbar-thumb: color-mix(in srgb, var(--sa-text-secondary) 40%, transparent);
@@ -182,7 +188,13 @@ html.dark {
   --color-section-soft: var(--sa-bg-section-soft);
   --color-surface: var(--sa-bg-surface);
   --color-inverse: var(--sa-bg-inverse);
-  --color-terra: #b46e57;
+  --color-terra: var(--sa-action-primary);
+  /* The brand's accent for the platform's shared widgets (chat, on-site messages, consent
+     banner), which render outside a brand's own page subtree: --brand-accent is set at :root by
+     each brand's build (src/brands/<brand>/root-tokens.css, imported by its BrandHead). UAE-G247. */
+  --color-brand-accent: var(--brand-accent);
+  /* The brand's ink (text, dark buttons) for the same widgets, set at :root the same way. UAE-G478. */
+  --color-brand-ink: var(--brand-ink);
   --color-copper: #8c4435;
   --color-copper-deep: #6d3428;
   --color-sand: #fffdf8;
@@ -194,6 +206,7 @@ html.dark {
   --color-bone: #dfd3bf;
   --color-gold: #b5883e;
   --color-gold-light: #cda766;
+  --color-gold-text: var(--sa-text-gold);
   --color-ash: var(--sa-bg-ash);
   --color-sa-primary: var(--sa-text-primary);
   --color-sa-secondary: var(--sa-text-secondary);
@@ -525,7 +538,7 @@ html:has([data-navbar][data-topbar-hidden="true"]) .bundle-dock {
   color: #2c241d;
 }
 .pac-matched {
-  color: #b46e57;
+  color: var(--sa-text-link);
 }
 
 /* Text pages and policies (/pages/…, /policies/…): HTML from the admin or Shopify. */
@@ -608,25 +621,34 @@ html:has([data-navbar][data-topbar-hidden="true"]) .bundle-dock {
   font-family: inherit;
   letter-spacing: 0;
 }
+/* The chat's reading font (Outfit, src/features/assistant/assistantFont.ts) for the messages, the comparison
+   and the message box; the house font after it for anything Outfit has no letters for (Arabic). */
+.sa-assistant-font .sa-assistant-text {
+  font-family: var(--font-assistant), var(--font-site);
+}
 
-/* Shopping assistant launcher: a soft ring pulses three times after the page loads, so it is noticed
-   on dark and light pages alike, then stays still. */
-@keyframes sa-assistant-pulse {
+/* Shopping assistant launcher: while the chat is closed, a soft ring glows outward from the pill's
+   border every 1.5 seconds, following its whole shape, so it is noticed on dark and light pages alike.
+   Still for a shopper whose device asks for less motion. */
+@keyframes sa-assistant-glow {
   0% {
-    box-shadow: 0 0 0 0 rgba(180, 110, 87, 0.55), 0 14px 34px -8px rgba(0, 0, 0, 0.45);
+    box-shadow: 0 0 0 0 rgba(232, 196, 143, 0.7);
+    opacity: 1;
   }
-  70% {
-    box-shadow: 0 0 0 14px rgba(180, 110, 87, 0), 0 14px 34px -8px rgba(0, 0, 0, 0.45);
+  80% {
+    box-shadow: 0 0 0 14px rgba(232, 196, 143, 0);
+    opacity: 1;
   }
   100% {
-    box-shadow: 0 0 0 0 rgba(180, 110, 87, 0), 0 14px 34px -8px rgba(0, 0, 0, 0.45);
+    box-shadow: 0 0 0 14px rgba(232, 196, 143, 0);
+    opacity: 0;
   }
 }
-.sa-assistant-launcher {
-  animation: sa-assistant-pulse 1.8s ease-out 1.2s 3;
+.sa-assistant-glow {
+  animation: sa-assistant-glow 1.5s ease-out infinite;
 }
 @media (prefers-reduced-motion: reduce) {
-  .sa-assistant-launcher {
+  .sa-assistant-glow {
     animation: none;
   }
 }

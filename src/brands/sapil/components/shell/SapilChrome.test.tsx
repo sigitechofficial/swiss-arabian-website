@@ -45,8 +45,9 @@ vi.mock("@/features/markets/hooks/useStorefrontMarkets", () => ({
 vi.mock("@/features/cms/hooks/useCmsGlobalRegion", () => ({
   useCmsGlobalRegion: () => ({ data: loading.region ? undefined : { sections: [] }, isError: false }),
   useAnnouncementBar: () => ({ items: announce.items, rotationIntervalMs: null, backgroundColor: null, textColor: null }),
-  useFooterContent: () => ({ newsletterHeading: null, newsletterPlaceholder: null, newsletterButtonLabel: null, copyrightText: null, showPaymentBadges: true, socialLinks: [] }),
+  useFooterContent: () => ({ newsletterHeading: null, newsletterPlaceholder: null, newsletterButtonLabel: null, copyrightText: null, showPaymentBadges: true }),
 }));
+vi.mock("@/lib/social/brandSocialLinks", () => ({ useBrandSocialLinks: () => [] }));
 vi.mock("@/hooks/useLanguageSwitch", () => ({ useLanguageSwitch: () => ({ languageId: "en", setLanguageId: vi.fn() }) }));
 vi.mock("@/hooks/useCurrentUser", () => ({ useIsAuthenticated: () => false }));
 vi.mock("@/features/search/hooks/useHeaderSearch", () => ({
@@ -151,7 +152,9 @@ describe("SapilChrome", () => {
     // the header's collection links are not used when the menu has items
     expect(within(screen.getByRole("navigation", { name: "Shop by" })).queryByRole("link", { name: "Sarab" })).toBeNull();
     // the phone menu's quick links are the same chips
-    const phone = screen.getByRole("dialog", { name: "Menu", hidden: true });
+    // The phone menu is a modal <dialog> (UAE-G373): its links are read once it is open.
+    fireEvent.click(screen.getByRole("button", { name: "Open menu" }));
+    const phone = screen.getByRole("dialog", { name: "Menu" });
     expect(within(phone).getByRole("link", { name: "Find your mood", hidden: true })).toHaveAttribute("href", "/#mood");
     expect(within(phone).getByRole("link", { name: "Under AED 99", hidden: true })).toBeInTheDocument();
   });

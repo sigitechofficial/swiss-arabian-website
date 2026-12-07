@@ -5,6 +5,7 @@ import { useUiStore } from "@/stores/useUiStore";
 import type { MobileNavItem, MobileNavLink } from "@/features/home/constants/homeAssets";
 import type { ChromeNavItem } from "@/features/home/constants/chromeNav";
 import { fetchNavigation } from "../api/navigation.service";
+import { useServerNavigation } from "../NavigationProvider";
 import { apiNavToChromeNav } from "../utils/toChromeNav";
 import { withDirectNavHrefs } from "../utils/directNavHrefs";
 import { withoutDisabledSections } from "../utils/brandSections";
@@ -79,16 +80,22 @@ export function shopByNavFrom(data: Pick<NavigationPayload, "shopBy"> | null | u
 }
 
 export function useNavigation(zoneCode?: string | null): UseNavigationReturn {
-  const zone = zoneCode?.trim() ?? "";
+  // The server layout's menus (UAE-G375). Until the browser knows the shopper's market (the first
+  // render, and the server HTML), the page's own market is the server's: the page tree is per market.
+  const server = useServerNavigation();
+  const zone = zoneCode?.trim() || server?.zoneCode || "";
   const salesChannelCode = useUiStore((s) =>
     s.catalogContext?.zoneCode === zone ? s.catalogContext.salesChannelCode : "",
   );
   // The menu is translated, so a language change is a different menu.
   const language = useShopLocale();
+  // The server layout's menus for this market and language: in the first HTML.
+  const fromServer = server && server.zoneCode === zone && server.language === language ? server.payload : undefined;
   const zoneQuery = useQuery({
     queryKey: ["storefront", "navigation", zone, salesChannelCode ?? "", language],
     queryFn: () => fetchNavigation(zone),
     enabled: Boolean(zone),
+    initialData: fromServer,
     placeholderData: (previous, previousQuery) => {
       const key = previousQuery?.queryKey ?? [];
       if (!zone || !key.includes(zone)) return undefined;

@@ -12,7 +12,7 @@ import { crumbsList } from "@/styles/shopChrome";
 import { pdpHero, pdpSplit, relatedEm } from "@/styles/pdpChrome";
 import { useProductDetailPage } from "../hooks/useProductDetailPage";
 import type { ProductDetail } from "../types/product";
-import { CONCENTRATION_LABELS } from "../constants/catalogProducts";
+import { concentrationLabel } from "../constants/catalogProducts";
 import type { ProductDetailContent } from "../constants/productDetailContent";
 import { notesSectionTitle } from "../utils/pdpMetafields";
 import { PdpReviews } from "./PdpReviews";
@@ -21,6 +21,8 @@ import { PdpComposition } from "./pdp/PdpComposition";
 import { PdpGallery } from "./pdp/PdpGallery";
 import { PdpPrVideo } from "./pdp/PdpPrVideo";
 import { PdpRelatedRail } from "./pdp/PdpRelatedRail";
+import { PdpSetContents } from "./pdp/PdpSetContents";
+import { setForVariant } from "../utils/pdpBundles";
 
 const EMPTY_CONTENT: ProductDetailContent = {
   story: "",
@@ -57,6 +59,7 @@ export function ProductDetailPageView({
     showReviewRating,
     daysLine,
     thresholdLine,
+    shippingPromise,
     liveShippingCopy,
     cartLine,
     galleryImages,
@@ -136,9 +139,11 @@ export function ProductDetailPageView({
 
   const formatLabel =
     metafields?.size?.trim() ||
-    (product.concentration ? CONCENTRATION_LABELS[product.concentration] : "");
+    (product.concentration ? concentrationLabel(copy, product.concentration) : "");
   const notesHeading = notesSectionTitle(metafields, copy("pdp.composition.tab.notes"));
   const notesRows = livePyramid;
+  // A pre-packed set: what the variant on the page contains here (UAE-G81).
+  const set = setForVariant(apiProduct?.sets, product.variantId);
 
   return (
     <div>
@@ -174,20 +179,24 @@ export function ProductDetailPageView({
               metafields={metafields}
               daysLine={daysLine}
               thresholdLine={thresholdLine}
+              orderCutoff={shippingPromise?.orderCutoff ?? null}
               zoneCode={zoneCode}
               cartLine={cartLine}
-              scentFallback={related}
+              familyCode={apiProduct?.fragranceFamilyCodes?.[0] ?? null}
               share={share}
             />
           </div>
         </div>
       </section>
 
+      {set ? <PdpSetContents set={set} /> : null}
+
       <PdpComposition
         product={product}
         content={content}
         metafields={metafields}
         formatLabel={formatLabel}
+        collectionName={moreFromCollection?.name ?? null}
         notesHeading={notesHeading}
         notesRows={notesRows}
         notesBlurb={metafields?.fragrance_notes?.trim()}
@@ -212,6 +221,7 @@ export function ProductDetailPageView({
           productId={apiProduct.id}
           marketCode={zoneCode}
           omitGroupIds={youMayAlsoLike.length > 0 ? ["also"] : []}
+          omitCollectionSlugs={related.length && moreFromCollection ? [moreFromCollection.slug] : []}
           fallback={null}
         />
       ) : null}

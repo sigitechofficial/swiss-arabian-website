@@ -31,7 +31,9 @@ export function useBag() {
   const removeLocalLine = useCartStore((s) => s.removeLine);
   const offers = useApplicablePromotions().data?.offers ?? [];
 
-  const quotePending = syncing && totals == null;
+  // No server quote for these lines yet (a sync in flight, a reload, or a sync that failed): the
+  // bag shows "updating", never an amount summed from stored line prices (UAE-G461).
+  const quotePending = lines.length > 0 && totals == null;
   const marketCurrency = useSelectedCatalogMarket()?.currencyCode;
   const currency = cartCurrency({
     totalsCurrency: totals?.currency,
@@ -45,9 +47,9 @@ export function useBag() {
   const allUnavailable = lines.length > 0 && lines.every((line) => line.isSellable === false);
   const amountDue = quotePending
     ? null
-    : (amountPayableFrom(promotions, [
+    : amountPayableFrom(promotions, [
         totals?.amountPayable != null ? String(totals.amountPayable) : null,
-      ]) ?? subtotal);
+      ]);
 
   const setLineQuantity = useCallback(
     (line: CartLine, quantity: number) => {

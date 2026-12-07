@@ -1,6 +1,6 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
-import { freeDeliveryProgress } from "@/features/markets/hooks/useMarketDelivery";
+import { NO_FREE_DELIVERY, type BagFreeDelivery } from "@/features/promotions/types/promotions";
 import { formatSapilPrice } from "../shared/money";
 import { toFreeDelivery } from "./bagData";
 import { SapilBagDrawerView } from "./SapilBagDrawerView";
@@ -10,19 +10,53 @@ vi.mock("next/navigation", () => ({ usePathname: () => "/" }));
 const money = (amount: number | null | undefined, currency: string | null | undefined) =>
   formatSapilPrice(amount ?? 0, currency, "en");
 
-describe("free delivery", () => {
-  it("measures the bag against the market threshold", () => {
-    expect(freeDeliveryProgress(100, 63, "AED")).toEqual({ threshold: 100, progress: 0.63, remaining: 37, reached: false });
-    expect(freeDeliveryProgress(100, 120, "AED")?.reached).toBe(true);
-    expect(freeDeliveryProgress(null, 63, "AED")).toBeNull();
+describe("free delivery (UAE-G449: the bag quote decides)", () => {
+  const methodProgress: BagFreeDelivery = {
+    state: "IN_PROGRESS",
+    source: "METHOD_THRESHOLD",
+    campaignCode: null,
+    method: { code: "standard", name: "Standard delivery" },
+    currencyCode: "AED",
+    threshold: 150,
+    spent: 128,
+    remaining: 22,
+    // The server's whole percent; the card shows it as sent.
+    progressPercent: 85,
+  };
+
+  it("shows the server's progress, named after the method, without comparing anything", () => {
+    expect(toFreeDelivery({ empty: false, bag: methodProgress, start: null, currency: "AED", money })).toEqual({
+      state: "progress",
+      remaining: "AED 22",
+      threshold: "AED 150",
+      percent: 85,
+      method: "Standard delivery",
+    });
   });
 
-  it("maps progress to the v9 card states", () => {
-    const base = { threshold: 100, unlocked: false, progress: 0.63, remaining: 37, currency: "AED", money };
-    expect(toFreeDelivery({ ...base, empty: true })).toEqual({ state: "start", threshold: "AED 100" });
-    expect(toFreeDelivery({ ...base, empty: false })).toEqual({ state: "progress", remaining: "AED 37", threshold: "AED 100", percent: 63 });
-    expect(toFreeDelivery({ ...base, empty: false, unlocked: true })).toEqual({ state: "unlocked" });
-    expect(toFreeDelivery({ ...base, threshold: null, empty: false })).toBeNull();
+  it("never calls delivery free from the market line when the quote says otherwise", () => {
+    // The bag pays 128 after its coupon; the raw subtotal 160 is over the market's 150.
+    const card = toFreeDelivery({
+      empty: false,
+      bag: methodProgress,
+      start: { threshold: 150, methodName: "Standard delivery" },
+      currency: "AED",
+      money,
+    });
+    expect(card?.state).toBe("progress");
+  });
+
+  it("unlocks only when the server says so, and names the offer or the method", () => {
+    expect(
+      toFreeDelivery({ empty: false, bag: { ...NO_FREE_DELIVERY, state: "UNLOCKED", source: "PROMOTION", progressPercent: 100 }, start: null, currency: "AED", money }),
+    ).toEqual({ state: "unlocked", method: null });
+    expect(toFreeDelivery({ empty: false, bag: NO_FREE_DELIVERY, start: null, currency: "AED", money })).toBeNull();
+  });
+
+  it("invites an empty bag with the market's standard method line", () => {
+    expect(
+      toFreeDelivery({ empty: true, bag: NO_FREE_DELIVERY, start: { threshold: 100, methodName: "Standard delivery" }, currency: "AED", money }),
+    ).toEqual({ state: "start", threshold: "AED 100", method: "Standard delivery" });
   });
 });
 
@@ -30,7 +64,7 @@ describe("SapilBagDrawerView", () => {
   const props = {
     open: true,
     onClose: vi.fn(),
-    freeDelivery: { state: "progress" as const, remaining: "AED 37", threshold: "AED 100", percent: 63 },
+    freeDelivery: { state: "progress" as const, remaining: "AED 37", threshold: "AED 100", percent: 63, method: null },
     onQuantityChange: vi.fn(),
     onRemove: vi.fn(),
     subtotal: "AED 63",
@@ -41,7 +75,7 @@ describe("SapilBagDrawerView", () => {
   };
 
   it("shows the empty bag with a way to the shop", () => {
-    render(<SapilBagDrawerView {...props} count={0} lines={[]} freeDelivery={{ state: "start", threshold: "AED 100" }} />);
+    render(<SapilBagDrawerView {...props} count={0} lines={[]} freeDelivery={{ state: "start", threshold: "AED 100", method: null }} />);
     expect(screen.getByRole("dialog", { name: "Your bag" })).toBeTruthy();
     expect(screen.getByText("Your bag is empty.")).toBeTruthy();
     expect(screen.getByRole("link", { name: "Shop all perfume" }).getAttribute("href")).toBe("/products");

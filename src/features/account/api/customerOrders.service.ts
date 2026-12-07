@@ -1,5 +1,7 @@
+import type { CustomerOrderState } from "@/features/orders/utils/orderStatus";
 import type { OrderSubscriptionLink } from "@/features/orders/utils/subscriptionBox";
 import { apiGet, apiPost } from "@/lib/api/apiClient";
+import type { StorefrontTaxDisplay } from "@/features/cart/types/cart";
 import { resolveStorefrontContext } from "@/lib/storefront/context";
 import type { OrderLinePromotionSnapshot } from "@/features/orders/utils/historicalLineDiscount";
 import type { OrderTrackingTimeline } from "@/features/tracking/api/orderTracking.service";
@@ -23,10 +25,14 @@ export type OrderFulfillmentStatus =
 export interface OrderSummaryApi {
   orderId: string;
   orderNumber: string | null;
+  /** The number to show: the Shopify number for orders from the old store, else orderNumber (UAE-G191). */
+  displayNumber?: string | null;
   createdAt: string;
   status: OrderStatus;
   paymentStatus: OrderPaymentStatus;
   fulfillmentStatus: OrderFulfillmentStatus;
+  /** Where the order is for its customer, as the server decides it (UAE-G460). */
+  customerState: CustomerOrderState;
   total: string;
   currency: string;
   itemCount: number;
@@ -134,9 +140,13 @@ export interface CustomerOrderDetailResponse {
   order: {
     orderId: string;
     orderNumber: string | null;
+    /** The number to show: the Shopify number for orders from the old store, else orderNumber (UAE-G191). */
+    displayNumber?: string | null;
     status: OrderStatus;
     paymentStatus: OrderPaymentStatus;
     fulfillmentStatus: OrderFulfillmentStatus;
+    /** Where the order is for its customer, its parcels included, as the server decides it (UAE-G460). */
+    customerState: CustomerOrderState;
     currency: string;
     createdAt: string;
     customer: { customerId: string | null; email: string | null; fullName: string | null; isGuest: boolean };
@@ -168,6 +178,8 @@ export interface CustomerOrderDetailResponse {
       postalCode: string | null;
     }[];
     totals: { subtotal: string; discount: string; shipping: string; tax: string; total: string };
+    /** The tax the order was priced with: label in every language, inclusive or added (UAE-G451). */
+    taxDisplay: StorefrontTaxDisplay;
     /** Frozen header snapshot when the order was placed. Not used to recompute totals. */
     promotionSnapshot?: OrderLinePromotionSnapshot | null;
     /** Legacy location of refund records; current backends send top-level `refunds`. */

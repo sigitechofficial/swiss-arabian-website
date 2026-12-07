@@ -2,30 +2,40 @@
 
 import { firstCurrencyCode } from "@/lib/format/money";
 import { useCartStore } from "@/stores/useCartStore";
-import { freeShippingProgress } from "../utils/freeShippingBar";
+import { NO_FREE_DELIVERY } from "../types/promotions";
 import { useApplicablePromotions } from "./useApplicablePromotions";
 
+/**
+ * The bag's free-delivery bar, as the server decided it (UAE-G449): the `freeDelivery` block of the
+ * bag's promotion quote. The website draws it; it never works out a threshold or compares amounts.
+ */
 export function useFreeShippingBar() {
   const promotions = useCartStore((s) => s.promotions);
   const totals = useCartStore((s) => s.totals);
   const syncing = useCartStore((s) => s.syncing);
-  const subtotal = useCartStore((s) => s.subtotal());
   const { data } = useApplicablePromotions();
   const snapshot = data?.promotions ?? promotions;
-  // The quote's market currency, else the bag's; null until one of them names it.
-  const currency = firstCurrencyCode(snapshot?.context?.currencyCode, totals?.currency);
+  const freeDelivery = data?.freeDelivery ?? NO_FREE_DELIVERY;
+  const currency = firstCurrencyCode(
+    freeDelivery.currencyCode,
+    snapshot?.context?.currencyCode,
+    totals?.currency,
+  );
   const quotePending = syncing && totals == null;
-  const progressState = freeShippingProgress({
-    subtotal,
-    offers: data?.offers,
-    snapshot,
-  });
-  const unlocked =
-    progressState.isFree ||
-    (progressState.threshold != null && progressState.remaining <= 0);
+  const unlocked = freeDelivery.state === "UNLOCKED";
+  // The server's numbers per state; nothing is worked out or filled in here.
+  const threshold = freeDelivery.state === "IN_PROGRESS" ? freeDelivery.threshold : null;
+  const remaining = freeDelivery.state === "IN_PROGRESS" ? freeDelivery.remaining : null;
+  /** Whole percent (0–100) from the server; null when there is no bar. */
+  const progressPercent = freeDelivery.progressPercent;
   return {
-    ...progressState,
+    freeDelivery,
+    /** A bar is shown: free delivery is unlocked, or the bag is on its way to it. */
+    showBar: freeDelivery.state !== "NONE",
     unlocked,
+    threshold,
+    remaining,
+    progressPercent,
     currency,
     snapshot,
     offers: data?.offers ?? [],

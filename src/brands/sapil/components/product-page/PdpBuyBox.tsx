@@ -3,7 +3,7 @@
 import { useState, type Ref } from "react";
 import type { CatalogProduct } from "@/features/catalog/constants/catalogProducts";
 import { hasProductPrice } from "@/features/catalog/utils/productPrice";
-import { useProductPurchase, PURCHASE_MAX_QUANTITY } from "@/features/catalog/hooks/useProductPurchase";
+import { useProductPurchase } from "@/features/catalog/hooks/useProductPurchase";
 import type { ProductCollectionRef } from "@/features/catalog/types/product";
 import type { StorefrontPdpMetafields } from "@/features/catalog/types/pdpMetafields";
 import type { StorefrontReviewSummary } from "@/features/catalog/types/pdpReviews";
@@ -19,6 +19,7 @@ import { productGender } from "../product/productCardModel";
 import { SapilLocaleLink } from "../product/SapilLocaleLink";
 import { SapilWishlistButton } from "../product/SapilWishlistButton";
 import { deliveryPerks } from "./deliveryPerks";
+import { cutoffParts, useMinutesToCutoff } from "@/features/catalog/hooks/useOrderCutoff";
 import { noteRows, noteTone } from "./notes";
 import { PdpInstalments } from "./PdpInstalments";
 import { PdpOffers } from "./PdpOffers";
@@ -107,6 +108,9 @@ export function PdpBuyBox({
   const family = metafields?.fragrance_family_text?.trim();
   const size = metafields?.size?.trim();
   const perks = deliveryPerks(shippingPromise, marketDelivery);
+  // Same-day dispatch cut-off of the market's delivery, counted live (UAE-G105).
+  const cutoffMinutes = useMinutesToCutoff(product.isSellable !== false ? shippingPromise?.orderCutoff : null);
+  const cutoff = cutoffMinutes == null ? null : cutoffParts(cutoffMinutes);
   const layerLabel = { top: t("product.top"), heart: t("product.heart"), base: t("product.base") };
   const layerHint = { top: t("product.topHint"), heart: t("product.heartHint"), base: t("product.baseHint") };
 
@@ -114,7 +118,7 @@ export function PdpBuyBox({
     const result = purchase.add();
     setStatus(
       result.status === "full"
-        ? t("product.fullLine", { count: result.maxQuantity })
+        ? t(result.limitedBy === "LINE_LIMIT" ? "product.lineLimit" : "product.fullLine", { count: result.maxQuantity })
         : result.quantity > 1
           ? t("product.addedManyToBag", { count: result.quantity, name: product.title })
           : t("product.addedToBag", { name: product.title }),
@@ -143,13 +147,19 @@ export function PdpBuyBox({
         <span className="text-[34px] font-[700] tracking-[-.02em] tabular-nums">
           {product.price == null ? t("product.unavailable") : money(product.price)}
         </span>
-        {product.compareAtPrice != null && product.price != null && product.compareAtPrice > product.price ? (
+        {product.markdown && product.price != null ? (
           <s className="text-[20px] text-sapil-muted font-[500]">
             <span className="sr-only">{t("product.was")} </span>
-            {money(product.compareAtPrice)}
+            {money(product.markdown.compareAtPrice)}
           </s>
         ) : null}
       </div>
+      {product.fewLeft && product.price != null && product.isSellable !== false ? (
+        // The market's real stock at or under its own number (UAE-G103): a fact, never a timer.
+        <p data-few-left className="m-0 mb-[12px] text-[15px] font-[600] text-sapil-sale">
+          {t("product.fewLeft", { count: product.fewLeft })}
+        </p>
+      ) : null}
       {description ? <p className="text-[17px] leading-[1.6] text-sapil-ink-2 max-w-[56ch] whitespace-pre-line">{description}</p> : null}
 
       {/* The button keeps its label on one line: below ~200px of room it moves to its own row (SE-7). */}
@@ -174,7 +184,7 @@ export function PdpBuyBox({
               value={purchase.displayQty}
               onChange={purchase.setDisplayQuantity}
               itemLabel={product.title}
-              max={purchase.canIncrease ? PURCHASE_MAX_QUANTITY : purchase.displayQty}
+              max={purchase.canIncrease ? (purchase.maxQuantity ?? undefined) : purchase.displayQty}
             />
             <button
               type="button"
@@ -197,7 +207,7 @@ export function PdpBuyBox({
       </p>
 
       {/* The product's campaigns (bundles, free delivery, codes), as on Swiss Arabian. */}
-      <PdpOffers product={product} quantity={purchase.displayQty} money={money} />
+      <PdpOffers product={product} quantity={purchase.displayQty} />
       {hasProductPrice(product) && product.price > 0 && !purchase.needsAlert ? (
         <PdpInstalments price={product.price} currency={product.currency} money={money} />
       ) : null}
@@ -267,6 +277,17 @@ export function PdpBuyBox({
         </dl>
       ) : null}
 
+      {cutoff ? (
+        <p data-order-cutoff className="m-0 mt-[16px] text-[15px] font-[600] text-sapil-ink">
+          {t("product.cutoff", {
+            time: !cutoff.hours
+              ? t("product.cutoffMinutes", { minutes: String(cutoff.minutes) })
+              : !cutoff.minutes
+                ? t("product.cutoffHours", { hours: String(cutoff.hours) })
+                : t("product.cutoffHoursMinutes", { hours: String(cutoff.hours), minutes: String(cutoff.minutes) }),
+          })}
+        </p>
+      ) : null}
       {perks.length ? (
         <ul className="list-none grid grid-cols-3 gap-[10px] mt-[16px] p-0 max-900:grid-cols-1">
           {perks.map((perk) => (

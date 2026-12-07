@@ -21,6 +21,15 @@ import { fixedPathForPage } from "@/features/site-pages/utils/pickMarketPage";
 import { fetchBlogSlugs } from "@/features/blog/api/blogApi";
 import { fetchStoreSlugs } from "@/features/stores/api/storesApi";
 import { brandFeatureEnabled } from "@/lib/brand/features";
+import { servedLanguagesPerSite } from "@/lib/seo/catalogPage";
+import {
+  homeServedLanguages,
+  pageLanguagesFromList,
+  sitePageServedLanguages,
+  type ServedLanguagesFor,
+} from "@/lib/seo/servedLanguages";
+import { marketContentLanguage } from "@/features/markets/utils/marketContentLanguage";
+import type { SitePageListItem } from "@/features/site-pages/api/sitePages.service";
 
 /** Public pages that are not catalog entities (search is noindex, so not listed). */
 // Placeholder pages (our story, stores) join when their CMS content exists.
@@ -36,7 +45,7 @@ function absolute(origin: string, path: string) {
  * where the page exists), or null when this sitemap is no market's (a root
  * domain) or the brand has no other market.
  */
-async function crossMarketFor(origin: string) {
+async function crossMarketFor(origin: string, ownServed: Map<string, readonly string[] | null>) {
   const list = await loadServerMarkets();
   const ownZoneCode = await pageOwnMarketCode();
   const sites = marketSites(list ?? null);
@@ -48,6 +57,25 @@ async function crossMarketFor(origin: string) {
         .map(async (site) => [site.zoneCode, await catalogPathsOf(site)] as const),
     ),
   );
+  // Pages every market has whose text is published per language: each market's languages
+  // that serve them (a language without its page redirects, so it is not named: UAE-G179).
+  const perLanguage: Array<[string, ServedLanguagesFor]> = [
+    ["/", homeServedLanguages],
+    ["/faq", sitePageServedLanguages("/faq")],
+  ];
+  const servedByPath = new Map(
+    await Promise.all(
+      perLanguage.map(
+        async ([path, rule]) =>
+          [path, await servedLanguagesPerSite(sites, ownZoneCode, rule, ownServed.get(path) ?? null)] as const,
+      ),
+    ),
+  );
+  // Text pages (`/pages/…`) exist only on their own market website (`pathExistsIn`), so only their
+  // own published languages matter; without them every language was named (UAE-G359).
+  for (const [path, languages] of ownServed) {
+    if (!servedByPath.has(path)) servedByPath.set(path, new Map([[ownZoneCode, languages]]));
+  }
   return (path: string) => {
     const languages = buildMarketHreflang({
       path,
@@ -55,6 +83,7 @@ async function crossMarketFor(origin: string) {
       defaultZoneCode: list?.brandDefaultMarketCode ?? null,
       sites,
       catalogPaths,
+      servedLanguages: servedByPath.get(path),
     });
     if (!languages) return null;
     // Own website's addresses come back relative: the sitemap needs absolute ones.
@@ -85,39 +114,32 @@ export async function siteSitemap(): Promise<MetadataRoute.Sitemap> {
   const entries: Array<{ path: string; lastModified?: string }> = STATIC_PATHS.map((path) => ({ path }));
   const resolved = await resolveCatalogMarketFor(DEFAULT_LOCALE);
   // The market's languages (admin: Markets → languages), its default unprefixed.
-  const localeConfig = marketLocaleConfig(resolved.languages);
-  // Addresses the admin publishes as noindex (SEO Management): left out wherever they come from.
-  let noindex = new Set<string>();
-
-  try {
-    const catalog = await fetchCatalogSitemap(resolved.zoneCode, resolved.market);
-    noindex = new Set(catalog.noindexPaths);
-    for (const entry of catalog.entries) {
-      if (entry.noindex || !entry.path) continue;
-      // An address that redirects (e.g. Shopify's /collections/all → /products) is not listed.
-      if (shopifyLegacyRedirect(entry.path)) continue;
-      entries.push({ path: entry.path, lastModified: entry.updatedAt ?? undefined });
-    }
-  } catch {
-    // The market cannot be read: still publish the fixed pages.
+  const localeConfig = marketLocaleConfig(resolved.siteLanguages);
+  // Addresses the admin publishes as noindex (SEO Management) are left out wherever they come from.
+  // Every read below must succeed: a failed read throws, so the route answers with an error and
+  // the last complete sitemap stays cached. A partial sitemap was cached for an hour and told
+  // search engines the missing pages were gone (UAE-G370).
+  const catalog = await fetchCatalogSitemap(resolved.zoneCode, resolved.market);
+  const noindex = new Set(catalog.noindexPaths);
+  for (const entry of catalog.entries) {
+    if (entry.noindex || !entry.path) continue;
+    // An address that redirects (e.g. Shopify's /collections/all → /products) is not listed.
+    if (shopifyLegacyRedirect(entry.path)) continue;
+    entries.push({ path: entry.path, lastModified: entry.updatedAt ?? undefined });
   }
 
-  try {
-    const pages = await fetchSitePages(resolved.zoneCode);
-    for (const page of pages) {
-      // Addresses that redirect to a platform page (e.g. /pages/faqs → /faq) are not listed.
-      if (shopifyLegacyRedirect(page.path)) continue;
-      // The market's FAQ / story / store page is listed at its fixed address instead.
-      const fixedPath = page.kind === "PAGE" ? fixedPathForPage(pages, page.handle) : null;
-      entries.push({ path: fixedPath ?? page.path, lastModified: page.updatedAt });
-    }
-  } catch {
-    // Pages cannot be read: the rest of the sitemap still publishes.
+  const sitePages: SitePageListItem[] = await fetchSitePages(resolved.zoneCode);
+  for (const page of sitePages) {
+    // Addresses that redirect to a platform page (e.g. /pages/faqs → /faq) are not listed.
+    if (shopifyLegacyRedirect(page.path)) continue;
+    // The market's FAQ / story / store page is listed at its fixed address instead.
+    const fixedPath = page.kind === "PAGE" ? fixedPathForPage(sitePages, page.handle) : null;
+    entries.push({ path: fixedPath ?? page.path, lastModified: page.updatedAt });
   }
 
   // Store locator: the list, each area page and each store page (every language),
   // only for brands that have it and once stores are on the website.
-  if (brandFeatureEnabled("storeLocator")) try {
+  if (brandFeatureEnabled("storeLocator")) {
     const stores = await fetchStoreSlugs({ zoneCode: resolved.zoneCode });
     if (stores.stores.length) {
       const latest = stores.stores.reduce((a, s) => (s.updatedAt > a ? s.updatedAt : a), "");
@@ -128,13 +150,11 @@ export async function siteSitemap(): Promise<MetadataRoute.Sitemap> {
       for (const area of stores.areas) entries.push({ path: `/store-locator/${area.slug}`, lastModified: area.updatedAt });
       for (const store of stores.stores) entries.push({ path: `/store-locator/${store.areaSlug}/${store.slug}`, lastModified: store.updatedAt });
     }
-  } catch {
-    // Stores cannot be read: the rest of the sitemap still publishes.
   }
 
   // Journal posts exist in one language each: list them only at that language's address.
   const blogEntries: MetadataRoute.Sitemap = [];
-  if (brandFeatureEnabled("blog")) try {
+  if (brandFeatureEnabled("blog")) {
     for (const language of localeConfig.locales) {
       const posts = await fetchBlogSlugs({ zoneCode: resolved.zoneCode, languageCode: language });
       for (const post of posts) {
@@ -144,14 +164,37 @@ export async function siteSitemap(): Promise<MetadataRoute.Sitemap> {
       }
     }
     if (blogEntries.length) entries.push({ path: "/blog" });
-  } catch {
-    // The Journal cannot be read: the rest of the sitemap still publishes.
   }
 
-  const crossMarket = await crossMarketFor(origin);
+  // The languages each page is published in: the homepage's, and each text page's from the
+  // market's page list (the store locator replaces its CMS page and is in every language).
+  const served = new Map<string, readonly string[] | null>();
+  served.set(
+    "/",
+    await homeServedLanguages({
+      zoneCode: resolved.zoneCode,
+      host: null,
+      languages: localeConfig.locales,
+      contentLanguage: (code) => marketContentLanguage(resolved.languages, code) ?? code,
+    }),
+  );
+  for (const entry of entries) {
+    if (entry.path === "/" || served.has(entry.path) || entry.path.startsWith("/store-locator")) continue;
+    const languages = pageLanguagesFromList(sitePages, entry.path, localeConfig.locales);
+    if (languages) served.set(entry.path, languages);
+  }
+
+  const crossMarket = await crossMarketFor(origin, served);
   const listed = entries.filter((entry) => !noindex.has(entry.path));
   return [
-    ...sitemapAlternates(listed, origin, localeConfig.locales, localeConfig.defaultLocale, crossMarket),
+    ...sitemapAlternates(
+      listed,
+      origin,
+      localeConfig.locales,
+      localeConfig.defaultLocale,
+      crossMarket,
+      (path) => served.get(path) ?? null,
+    ),
     ...blogEntries,
   ];
 }

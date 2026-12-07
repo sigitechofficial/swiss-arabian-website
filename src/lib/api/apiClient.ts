@@ -1,6 +1,14 @@
 import { env } from "@/lib/config/env";
 import { endSession } from "@/lib/auth/endSession";
-import { getAccessToken, getRefreshToken, setTokens } from "@/lib/auth/token";
+import { promotionPreviewHeaders } from "@/features/promotions/utils/promotionPreview";
+import {
+  accessTokenGeneration,
+  getAccessToken,
+  hasStoredSession,
+  legacyRefreshToken,
+  removeLegacyTokens,
+  setAccessToken,
+} from "@/lib/auth/token";
 import {
   isShopUnavailablePath,
   SHOP_UNAVAILABLE_CODES,
@@ -47,12 +55,31 @@ export function pageLanguage(): string | null {
 const PUBLIC_AUTH_PATH =
   /^\/storefront\/auth\/(login|register|refresh|verify-|forgot-password|reset-password|otp\/|oauth\/(google|apple|code))/;
 
+/**
+ * One refresh at a time across all tabs of this address (Web Locks, where the
+ * browser has them): the refresh token rotates, so two tabs refreshing with the same
+ * cookie at once could leave the browser holding the replaced one.
+ */
+async function withRefreshLock<T>(work: () => Promise<T>): Promise<T> {
+  const locks = typeof navigator !== "undefined" ? navigator.locks : undefined;
+  if (!locks?.request) return work();
+  return locks.request("sa-storefront-refresh", work) as Promise<T>;
+}
+
+/**
+ * A new access token from the website's refresh route. The refresh token is the
+ * httpOnly cookie the website's server reads (UAE-G369): the page sends none, except
+ * once to move a session an older version of the website kept in localStorage.
+ */
 async function tryRefresh(): Promise<RefreshOutcome> {
   if (refreshInFlight) return refreshInFlight;
 
-  refreshInFlight = (async (): Promise<RefreshOutcome> => {
-    const refreshToken = getRefreshToken();
-    if (!refreshToken) return "rejected";
+  const seen = accessTokenGeneration();
+  refreshInFlight = withRefreshLock(async (): Promise<RefreshOutcome> => {
+    // Another tab refreshed, signed in or signed out while this one waited: use that.
+    if (accessTokenGeneration() !== seen) return getAccessToken() ? "refreshed" : "rejected";
+    const legacy = legacyRefreshToken();
+    if (!legacy && !hasStoredSession()) return "rejected";
 
     try {
       const headers: Record<string, string> = { "Content-Type": "application/json" };
@@ -61,32 +88,29 @@ async function tryRefresh(): Promise<RefreshOutcome> {
       const res = await fetch(`${env.apiBaseUrl}/storefront/auth/refresh`, {
         method: "POST",
         headers,
-        body: JSON.stringify({ refreshToken }),
+        credentials: "same-origin",
+        body: JSON.stringify(legacy ? { refreshToken: legacy } : {}),
       });
       // 5xx and rate limits say nothing about the session.
       if (res.status >= 500 || res.status === 429) return "unreachable";
+      // Exchanged or refused: either way the old localStorage copy is done with.
+      removeLegacyTokens();
       if (!res.ok) return "rejected";
       const json = (await res.json()) as ApiEnvelope<{
-        token?: {
-          accessToken: string;
-          refreshToken?: string;
-        };
+        token?: { accessToken: string };
         accessToken?: string;
-        refreshToken?: string;
       }>;
       const access = json.data?.token?.accessToken ?? json.data?.accessToken;
-      const nextRefresh =
-        json.data?.token?.refreshToken ?? json.data?.refreshToken;
       if (!json.success || !access) return "rejected";
-      setTokens(access, nextRefresh);
+      setAccessToken(access);
       return "refreshed";
     } catch {
       // Offline, connection reset, unreadable reply.
       return "unreachable";
-    } finally {
-      refreshInFlight = null;
     }
-  })();
+  }).finally(() => {
+    refreshInFlight = null;
+  });
 
   return refreshInFlight;
 }
@@ -110,6 +134,8 @@ async function requestHeaders(options: RequestOptions, hasBody: boolean): Promis
   // The shopper's behaviour ids (only with analytics consent), so the server's observations of this
   // call join their session in the reports (tracker.behaviorIdentityHeaders).
   for (const [name, value] of Object.entries(behaviorIdentityHeaders() ?? {})) headers.set(name, value);
+  // A discount preview from the admin (draft slides, banners, top bar): promotionPreview.ts.
+  for (const [name, value] of Object.entries(promotionPreviewHeaders())) headers.set(name, value);
   return headers;
 }
 
@@ -218,7 +244,8 @@ export function apiDelete<T>(path: string, options?: RequestOptions) {
  * POSTs and reads an answer that streams back as server-sent events (text/event-stream), calling
  * `onEvent` for each event in order. Same headers and session refresh as every other call. A problem
  * found before the stream starts comes back as the normal JSON envelope and throws ApiClientError,
- * like apiPost.
+ * like apiPost. `options.signal` cancels the request and the reading (also after a session refresh);
+ * the promise then rejects with the signal's AbortError (see `isAbortError`) and no further event is passed on.
  */
 export async function apiPostStream(
   path: string,
@@ -259,38 +286,73 @@ export async function apiPostStream(
   }
 
   const reader = res.body.getReader();
+  // Stop / closing the chat: stop reading at once, even if the body does not end by itself.
+  const signal = options.signal;
+  const onAbort = () => void reader.cancel().catch(() => undefined);
+  signal?.addEventListener("abort", onAbort, { once: true });
+  // Aborted before the listener was added (between the response and here): no event would come.
+  if (signal?.aborted) onAbort();
   const decoder = new TextDecoder();
+  // Text not yet split into lines; a CR at its very end may be the first half of a CRLF.
+  let pending = "";
   let buffer = "";
-  const dispatch = (block: string) => {
-    let event = "message";
-    const data: string[] = [];
-    for (const line of block.split("\n")) {
-      if (line.startsWith("event:")) event = line.slice(6).trim();
-      else if (line.startsWith("data:")) data.push(line.slice(5).trimStart());
+  try {
+    for (;;) {
+      const { done, value } = await reader.read();
+      signal?.throwIfAborted();
+      pending += value ? decoder.decode(value, { stream: true }) : "";
+      if (done) pending += decoder.decode();
+      const cut = !done && pending.endsWith("\r") ? pending.length - 1 : pending.length;
+      // Lines end with LF, CRLF or CR (text/event-stream).
+      buffer += pending.slice(0, cut).replace(/\r\n?/g, "\n");
+      pending = pending.slice(cut);
+      let end = buffer.indexOf("\n\n");
+      while (end !== -1) {
+        dispatchStreamEvent(buffer.slice(0, end), onEvent);
+        signal?.throwIfAborted();
+        buffer = buffer.slice(end + 2);
+        end = buffer.indexOf("\n\n");
+      }
+      if (done) break;
     }
-    // A comment (": keep-alive") has no data.
-    if (data.length === 0) return;
-    let parsed: unknown;
-    try {
-      parsed = JSON.parse(data.join("\n"));
-    } catch {
-      return;
-    }
-    onEvent(event, parsed);
-  };
-  for (;;) {
-    const { done, value } = await reader.read();
-    if (value) buffer += decoder.decode(value, { stream: !done });
-    buffer = buffer.replace(/\r\n/g, "\n");
-    let end = buffer.indexOf("\n\n");
-    while (end !== -1) {
-      dispatch(buffer.slice(0, end));
-      buffer = buffer.slice(end + 2);
-      end = buffer.indexOf("\n\n");
-    }
-    if (done) break;
+    if (buffer.trim()) dispatchStreamEvent(buffer, onEvent);
+  } catch (error) {
+    // Any failure (an abort, a reader error, an event handler throwing): release the stream so the
+    // connection is not left open behind us.
+    void reader.cancel().catch(() => undefined);
+    throw error;
+  } finally {
+    signal?.removeEventListener("abort", onAbort);
   }
-  if (buffer.trim()) dispatch(buffer);
+}
+
+/**
+ * One server-sent event block. Comment lines (": keep-alive") are skipped; a block with only comments
+ * is not an event. An event named without data (`event: reset`) comes with `{}`.
+ */
+function dispatchStreamEvent(block: string, onEvent: (event: string, data: unknown) => void) {
+  let event: string | null = null;
+  const data: string[] = [];
+  for (const line of block.split("\n")) {
+    if (!line || line.startsWith(":")) continue;
+    const colon = line.indexOf(":");
+    const field = colon === -1 ? line : line.slice(0, colon);
+    let value = colon === -1 ? "" : line.slice(colon + 1);
+    if (value.startsWith(" ")) value = value.slice(1);
+    if (field === "event") event = value.trim();
+    else if (field === "data") data.push(value);
+  }
+  if (data.length === 0) {
+    if (event) onEvent(event, {});
+    return;
+  }
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(data.join("\n"));
+  } catch {
+    return;
+  }
+  onEvent(event || "message", parsed);
 }
 
 /** Expose refresh for session bootstrap (single-flight). */

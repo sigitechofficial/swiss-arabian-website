@@ -40,6 +40,9 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          # The branch merged into, for the rename check below.
+          fetch-depth: 0
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -48,6 +51,9 @@ jobs:
       # Every language file, brand storefronts included: keys, placeholders,
       # plural forms (docs: src/messages + docs/translation in the backend).
       - run: npm run i18n:check
+      # A pull request that renames a key must move its translations with it (UAE-G360).
+      - if: github.event_name == 'pull_request'
+        run: npm run i18n:check -- --base "origin/${{ github.base_ref }}"
 
   typecheck:
     name: Typecheck

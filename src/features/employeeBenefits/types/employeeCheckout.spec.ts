@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
-  addsFivePercentTax,
+  isPositiveServerMoney,
   readEmployeeCheckout,
   staffAccountingStageLabel,
   staffDiscountPaymentBlocked,
@@ -266,8 +266,13 @@ describe("staffPurchase public contract", () => {
     expect(JSON.stringify(historical)).not.toContain("E02783");
   });
 
-  it("does not add a second 5% on top of a tax-inclusive price", () => {
-    expect(addsFivePercentTax("100.00", "100.00")).toBe(false);
-    expect(addsFivePercentTax("100.00", "105.00")).toBe(true);
+  it("reads server money in the currency's own decimals (UAE-G462)", () => {
+    // 5 fils (KWD, three decimals): the old two-decimal parser read it as nothing.
+    expect(isPositiveServerMoney("0.005")).toBe(true);
+    expect(isPositiveServerMoney("12.50")).toBe(true);
+    expect(isPositiveServerMoney("0.000")).toBe(false);
+    expect(isPositiveServerMoney("-1.00")).toBe(false);
+    expect(isPositiveServerMoney("abc")).toBe(false);
+    expect(isPositiveServerMoney(null)).toBe(false);
   });
 });

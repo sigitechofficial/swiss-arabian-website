@@ -52,7 +52,7 @@ export function TrackLookupView() {
                 name="orderNumber"
                 autoComplete="off"
                 spellCheck={false}
-                placeholder="UAE-XXXXXXXX-XXXXXX"
+                placeholder={t("track.orderNumberPlaceholder")}
                 value={orderNumber}
                 onChange={(e) => setOrderNumber(e.target.value)}
               />

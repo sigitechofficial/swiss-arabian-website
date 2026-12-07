@@ -17,7 +17,6 @@ import { knownErrorMessage } from "@/lib/api/userFacingErrors";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import { cancelItemsOutcome, cancelOutcome } from "../utils/orderAftercare";
 import { readCustomerRefunds, toOrderRefundView } from "../utils/orderRefunds";
-import { isActiveOrder, needsPayment } from "../utils/orderStatus";
 import { trackingSummaryFromDetail } from "../utils/trackingFallback";
 
 export const ORDERS_PAGE_SIZE = 20;
@@ -47,8 +46,9 @@ export function useCustomerOrders(pageSize = ORDERS_PAGE_SIZE) {
     isError: query.isError,
     refetch: () => void query.refetch(),
     orders,
-    active: orders.filter((o) => isActiveOrder(o.status)),
-    past: orders.filter((o) => !isActiveOrder(o.status)),
+    // Under way or not, as the server decides it (UAE-G460).
+    active: orders.filter((o) => o.customerState.active),
+    past: orders.filter((o) => !o.customerState.active),
     total,
     totalPages,
     currentPage,
@@ -188,7 +188,7 @@ export function useCustomerOrderDetail(orderId: string) {
     billingAddress: order?.addresses.find((a) => a.addressType === "BILLING"),
     trackingSummary: trackingQuery.data ?? (data ? trackingSummaryFromDetail(data) : null),
     timeline: timelineQuery.data,
-    payable: order ? needsPayment(order.status, order.paymentStatus) : false,
+    payable: order ? order.customerState.payable : false,
     cancellationWindow,
     fetchedAt: detailQuery.dataUpdatedAt,
     showCancel:

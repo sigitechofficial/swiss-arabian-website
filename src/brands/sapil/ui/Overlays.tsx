@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useRef, type ReactNode } from "react";
+import { useEffect, useEffectEvent, useId, useRef, type ReactNode, type RefObject, type SyntheticEvent } from "react";
 import { CloseIcon, cx } from "./shared";
 import { IconButton } from "./IconButton";
 
@@ -39,20 +39,70 @@ export type DrawerProps = {
  * close button, Escape and the scrim close it, focus returns to the opener, and it is inert
  * while closed.
  */
+/**
+ * A panel that slides in and out on a native modal `<dialog>` (UAE-G373): while open the page
+ * behind is inert and Tab stays in the panel; Escape asks to close. The dialog stays mounted so the
+ * panel can slide out: it closes once the slide has finished (at once without motion), and stays
+ * open if reopened meanwhile. `focusOnOpen` gets focus when it opens.
+ */
+export function useSlidingModal(
+  open: boolean,
+  onClose: () => void,
+  focusOnOpen: RefObject<HTMLElement | null>,
+) {
+  const dialogRef = useRef<HTMLDialogElement>(null);
+  const panelRef = useRef<HTMLElement>(null);
+  const focusTarget = useEffectEvent(() => focusOnOpen.current);
+  useEffect(() => {
+    const dialog = dialogRef.current;
+    const panel = panelRef.current;
+    if (!dialog || !panel) return;
+    if (open) {
+      if (!dialog.open) dialog.showModal();
+      focusTarget()?.focus();
+      return;
+    }
+    if (!dialog.open) return;
+    const slides = Number.parseFloat(getComputedStyle(panel).transitionDuration || "0") > 0;
+    if (!slides) {
+      dialog.close();
+      return;
+    }
+    const finish = (event: TransitionEvent) => {
+      // Reopened before the slide ended: stay open.
+      if (event.target === panel && dialog.open && dialog.dataset.open === undefined) dialog.close();
+    };
+    panel.addEventListener("transitionend", finish);
+    return () => panel.removeEventListener("transitionend", finish);
+  }, [open]);
+  return {
+    panelRef,
+    dialogProps: {
+      ref: dialogRef,
+      "data-open": open ? "" : undefined,
+      onCancel: (event: SyntheticEvent<HTMLDialogElement>) => {
+        event.preventDefault();
+        onClose();
+      },
+      className:
+        "fixed inset-0 m-0 h-dvh max-h-none w-screen max-w-none overflow-hidden border-0 bg-transparent p-0 text-inherit backdrop:bg-transparent",
+    },
+  };
+}
+
+/**
+ * The side drawer on a native modal `<dialog>` (UAE-G373): while open the page behind is inert and
+ * Tab stays in the drawer; Escape closes it. It stays mounted so it can slide out: the dialog
+ * closes once the slide has finished (at once without motion).
+ */
 export function Drawer({ open, onClose, title, count, countLabel, closeLabel = "Close bag", ship, footer, children }: DrawerProps) {
   const titleId = useId();
   const closeRef = useRef<HTMLButtonElement>(null);
   useReturnFocus(open);
-  useEffect(() => {
-    if (!open) return;
-    closeRef.current?.focus();
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [open, onClose]);
+  const { dialogProps, panelRef } = useSlidingModal(open, onClose, closeRef);
 
   return (
-    <>
+    <dialog {...dialogProps} aria-labelledby={titleId}>
       <div
         aria-hidden="true"
         onClick={onClose}
@@ -62,9 +112,7 @@ export function Drawer({ open, onClose, title, count, countLabel, closeLabel = "
         )}
       />
       <aside
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby={titleId}
+        ref={panelRef}
         inert={!open}
         className={cx(
           "fixed top-0 end-0 bottom-0 w-[min(440px,100%)] bg-sapil-paper z-[61] [transition:transform_.35s_var(--sapil-ease)] flex flex-col shadow-sapil-lg",
@@ -92,7 +140,7 @@ export function Drawer({ open, onClose, title, count, countLabel, closeLabel = "
         <div className="flex-1 overflow-y-auto py-[8px] px-[24px]">{children}</div>
         {footer && <div className="pt-[12px] px-[24px] pb-[14px] border-t border-sapil-line bg-sapil-card">{footer}</div>}
       </aside>
-    </>
+    </dialog>
   );
 }
 

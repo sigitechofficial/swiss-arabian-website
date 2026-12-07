@@ -107,7 +107,7 @@ describe("trackingUnitCount", () => {
 
 describe("stopped order wording", () => {
   it("is calm for an order under review", () => {
-    expect(stoppedOrderMessage("MANUAL_REVIEW")).toBe("We’re checking a detail on your order. We’ll update you soon.");
+    expect(stoppedOrderMessage({ stopped: "REVIEW" })).toBe("We’re checking a detail on your order. We’ll update you soon.");
   });
 });
 

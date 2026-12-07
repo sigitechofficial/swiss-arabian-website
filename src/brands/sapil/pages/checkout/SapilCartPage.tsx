@@ -1,5 +1,7 @@
 "use client";
 
+import { useShopLocale } from "@/lib/i18n/ShopLocaleProvider";
+import { taxSummary } from "@/features/cart/utils/taxSummary";
 import { TabbyPromoSnippet } from "@/features/payments/tabby/TabbyPromoSnippet";
 import { useBagPage } from "@/features/cart/hooks/useBagPage";
 import { cartErrorMessage } from "@/features/cart/constants/validationMessages";
@@ -24,6 +26,7 @@ import { SapilLink, SapilSkeleton, richText, useSapilMoney, useSapilMoneyParts }
 /** `/cart`: the drawer's lines on a page, with the checkout summary column (design-system page). */
 export function SapilCartPage() {
   const t = useSapilCopy();
+  const locale = useShopLocale();
   const money = useSapilMoney();
   const moneyParts = useSapilMoneyParts();
   const bag = useBagPage();
@@ -77,8 +80,17 @@ export function SapilCartPage() {
   const gifts = toBagGiftData(views, money);
 
   const totals = bag.totals;
+  const tax = totals
+    ? taxSummary(
+        { pricesIncludeTax: totals.taxIncluded, taxLabel: totals.taxLabel, taxLabels: totals.taxLabels },
+        totals.tax,
+        locale,
+        t("account.odTax"),
+      )
+    : null;
   const rows: SummaryTotalRow[] = [];
-  if (!bag.quotePending) {
+  // Amounts only from the server quote: none while the bag waits for one (UAE-G461).
+  if (bag.subtotal != null) {
     rows.push({ key: "sub", label: t("bag.subtotal"), value: money(bag.subtotal, bag.currency) });
     if (bag.discount > 0) {
       rows.push({
@@ -99,14 +111,12 @@ export function SapilCartPage() {
             ? t("bag.deliveryFree")
             : money(bag.shipping, bag.currency),
     });
-    if (totals && totals.tax > 0 && !totals.taxIncluded) {
-      rows.push({ key: "tax", label: totals.taxLabel ?? "VAT", value: money(totals.tax, bag.currency) });
-    }
+    if (tax?.kind === "ADDED") rows.push({ key: "tax", label: tax.name, value: money(tax.amount, bag.currency) });
   }
   const payable = bag.amountPayable ?? bag.total;
   // Points and gift cards are tenders: show the total, what they cover, then what is left to pay.
-  const showPayable = !bag.quotePending && bag.amountPayable != null && bag.amountPayable !== bag.total;
-  if (showPayable) {
+  const showPayable = bag.total != null && bag.amountPayable != null && bag.amountPayable !== bag.total;
+  if (showPayable && bag.total != null) {
     rows.push({ key: "total", label: t("checkout.total"), value: money(bag.total, bag.currency) });
     const points = loyaltyLineFromQuote(bag.loyaltyRedemption);
     if (points && points.amount > 0) {
@@ -233,7 +243,7 @@ export function SapilCartPage() {
         <OrderSummary
           open
           lines={[]}
-          extra={<SapilAppliedOffers />}
+          extra={<SapilAppliedOffers showEnds />}
           promo={{
             value: coupon.value,
             onChange: coupon.setCode,
@@ -264,19 +274,19 @@ export function SapilCartPage() {
           rewards={bag.quotePending ? null : <SapilPointsBox />}
           rows={rows}
           grand={
-            bag.quotePending
+            payable == null
               ? { label: t("bag.total"), currency: "", amount: t("bag.updating") }
               : { label: showPayable ? t("checkout.toPay") : t("bag.total"), ...moneyParts(payable, bag.currency) }
           }
           vatNote={
-            totals && totals.tax > 0 && totals.taxIncluded
-              ? t("checkout.taxIncluded", { amount: money(totals.tax, bag.currency), label: totals.taxLabel ?? "VAT" })
+            tax?.kind === "INCLUDED"
+              ? t("checkout.taxIncluded", { amount: money(tax.amount, bag.currency), label: tax.name })
               : undefined
           }
           notes={
             <div className="mt-[18px] flex flex-col gap-[10px]">
               {/* Tabby's official snippet for the amount to pay (Tabby QA); only where checkout offers Tabby. */}
-              {bag.quotePending || !bag.currency ? null : <TabbyPromoSnippet amount={payable} currency={bag.currency} source="cart" />}
+              {payable == null || !bag.currency ? null : <TabbyPromoSnippet amount={payable} currency={bag.currency} source="cart" />}
               {bag.priceChanged ? (
                 <p className="text-[13px] text-sapil-ink-2" role="status">
                   {t("bag.pagePriceChanged")}

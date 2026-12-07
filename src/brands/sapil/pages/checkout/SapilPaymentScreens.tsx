@@ -166,7 +166,11 @@ export function SapilPaymentCancel() {
     storedOrderId: storedOrderIdIf(hydrated),
     gatewayReason: searchParams.get("reason") === "gateway",
   });
-  const errorText = !error
+  // Pay another way: the unpaid order is released and its bag goes back to checkout.
+  const other = useReturnToCheckout(orderId, null);
+  const errorText = other.failed
+    ? t("checkout.payKeptError")
+    : !error
     ? null
     : error.kind === "gateway"
       ? t("checkout.payGatewayError")
@@ -193,9 +197,13 @@ export function SapilPaymentCancel() {
           primary={{
             label: t(retrying ? "checkout.payRetrying" : "checkout.payRetry"),
             onClick: () => void retry(),
-            disabled: retrying || !hydrated,
+            disabled: retrying || other.returning || !hydrated,
           }}
-          secondary={{ label: t("checkout.payHome"), href: "/" }}
+          secondary={{
+            label: t(other.returning ? "checkout.payReturning" : "checkout.payOtherMethod"),
+            onClick: () => void other.go(false),
+            disabled: retrying || other.returning || !hydrated,
+          }}
         />
       )}
     </SapilCheckoutStateShell>

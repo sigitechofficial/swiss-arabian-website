@@ -14,6 +14,7 @@ import {
 import { storefrontContextQuery } from "@/lib/storefront/context";
 import { readEmptyBag, type EmptyBag } from "../types/emptyBag";
 import { readOutOfStock, type OutOfStockState } from "../types/outOfStock";
+import { readOfferSpendProgress, type OfferSpendProgress } from "../types/spendProgress";
 
 export async function fetchApplicablePromotions(
   cartId: string,
@@ -25,9 +26,30 @@ export async function fetchApplicablePromotions(
   return readApplicablePromotions(data);
 }
 
-export async function fetchProductCompanions(productId: string): Promise<ProductCompanions> {
+/**
+ * Spend-goal progress for the product page (UAE-G448): the shopper's own bag (when there is one)
+ * plus `quantity` of `sku`, measured by the server against each offer's spend goal.
+ */
+export async function fetchOfferSpendProgress(input: {
+  sku: string;
+  quantity: number;
+  cartId: string | null;
+}): Promise<OfferSpendProgress[]> {
+  const params = storefrontCartQuery({ cartId: input.cartId });
+  params.set("sku", input.sku);
+  params.set("quantity", String(input.quantity));
+  const data = await apiGet<unknown>(`/storefront/promotions/spend-progress?${params.toString()}`);
+  return readOfferSpendProgress(data);
+}
+
+export async function fetchProductCompanions(
+  productId: string,
+  /** The collection the shopper is browsing: preferred when the product is in it (UAE-G183). */
+  collection?: string | null,
+): Promise<ProductCompanions> {
   const params = new URLSearchParams(storefrontContextQuery());
   params.set("productId", productId);
+  if (collection) params.set("collection", collection);
   const data = await apiGet<unknown>(`/storefront/promotions/companions?${params.toString()}`);
   return readProductCompanions(data);
 }

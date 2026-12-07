@@ -3,7 +3,7 @@
 import { TabbyPromoSnippet } from "@/features/payments/tabby/TabbyPromoSnippet";
 import { useCallback } from "react";
 import { useBag } from "@/features/cart/hooks/useBag";
-import { freeDeliveryProgress, useMarketDelivery } from "@/features/markets/hooks/useMarketDelivery";
+import { useMarketDelivery } from "@/features/markets/hooks/useMarketDelivery";
 import { useFreeShippingBar } from "@/features/promotions";
 import { useApplicablePromotions } from "@/features/promotions/hooks/useApplicablePromotions";
 import { useGiftAwards } from "@/features/promotions/hooks/useGiftAwards";
@@ -65,40 +65,26 @@ export function SapilBagDrawer() {
 
   const discount = bag.totals?.discount ?? 0;
   const shipping = bag.totals?.shipping ?? 0;
-  const subtotalNet = Math.max(0, bag.subtotal - discount);
-  // Free delivery: the market's threshold (GET /storefront/markets → delivery), else a
-  // free-shipping promotion's. Checkout's delivery methods stay the authority on the fee.
+  // Null while the bag waits for a server quote (UAE-G461): the drawer says "updating" then.
+  const subtotalNet = bag.subtotal == null ? null : Math.max(0, bag.subtotal - discount);
+  // Free delivery is the bag quote's own decision (UAE-G449); the market's standard method line
+  // only invites an empty bag. Delivery reads "Free" only for a free-delivery offer: a method's
+  // own threshold leaves the other methods charging, so the fee is settled at checkout.
   const market = useMarketDelivery();
-  const freeCurrency = market.currency ?? bag.currency;
-  const marketFree = freeDeliveryProgress(market.freeDeliveryThreshold, subtotalNet, freeCurrency);
-  const unlocked = ship.unlocked || Boolean(marketFree?.reached);
+  const deliveryFree = ship.unlocked && ship.freeDelivery.source === "PROMOTION";
 
   return (
     <SapilBagDrawerView
       open={open}
       onClose={close}
       count={hydrated ? bag.itemCount : 0}
-      freeDelivery={toFreeDelivery(
-        marketFree
-          ? {
-              empty: lines.length === 0,
-              threshold: marketFree.threshold,
-              unlocked,
-              progress: marketFree.progress,
-              remaining: marketFree.remaining,
-              currency: freeCurrency,
-              money,
-            }
-          : {
-              empty: lines.length === 0,
-              threshold: ship.threshold,
-              unlocked: ship.unlocked,
-              progress: ship.progress,
-              remaining: ship.remaining,
-              currency: ship.currency,
-              money,
-            },
-      )}
+      freeDelivery={toFreeDelivery({
+        empty: lines.length === 0,
+        bag: ship.freeDelivery,
+        start: market.standardFreeOver,
+        currency: ship.currency ?? market.currency ?? bag.currency,
+        money,
+      })}
       lines={lineData}
       gifts={lines.length ? toBagGiftData(giftViews, money) : []}
       onQuantityChange={(key, quantity) => {
@@ -109,10 +95,10 @@ export function SapilBagDrawer() {
         const line = byKey.get(key);
         if (line) bag.removeLine(line);
       }}
-      subtotal={bag.quotePending ? t("bag.updating") : money(subtotalNet, bag.currency)}
-      subtotalWas={!bag.quotePending && discount > 0 ? money(bag.subtotal, bag.currency) : undefined}
+      subtotal={subtotalNet == null ? t("bag.updating") : money(subtotalNet, bag.currency)}
+      subtotalWas={bag.subtotal != null && discount > 0 ? money(bag.subtotal, bag.currency) : undefined}
       delivery={
-        unlocked
+        deliveryFree
           ? t("bag.deliveryFree")
           : shipping > 0
             ? money(shipping, bag.currency)
@@ -129,7 +115,7 @@ export function SapilBagDrawer() {
       // As on Swiss Arabian: picks that unlock the next reward, offers applied,
       // suggestions in an empty bag, and the return terms line.
       afterLines={<SapilQuickAdd surface="drawer" holdPosition />}
-      applied={<SapilAppliedOffers />}
+      applied={<SapilAppliedOffers showEnds />}
       emptyExtra={<SapilEmptyBagPicks surface="empty-drawer" active={open} />}
       termsNote={
         <ReturnTermsNote

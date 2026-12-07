@@ -2,7 +2,7 @@
 
 import type { ReactNode } from "react";
 import { LocaleLink } from "@/lib/i18n/LocaleLink";
-import { useShopCopy } from "@/lib/i18n/useShopCopy";
+import { useAssistantCopy } from "@/features/assistant/assistantCopy";
 import { splitLinks } from "../lib/linkify";
 
 /** A line that starts a list item: "- x", "• x", "* x", "1. x" or "1) x". */
@@ -11,7 +11,7 @@ const NUMBERED = /^\s*\d+[.)]\s+/;
 
 /** Links and our own paths inside a piece of plain text. Nothing but https links and our own paths becomes a link. */
 function Linked({ text }: { text: string }): ReactNode {
-  const copy = useShopCopy();
+  const copy = useAssistantCopy();
   return splitLinks(text).map((part, index) => {
     if (part.kind === "path") {
       // Named, so a shopper never reads an address like /track in a reply.
@@ -19,14 +19,14 @@ function Linked({ text }: { text: string }): ReactNode {
         ? copy("assistant.link.track")
         : copy("assistant.link.page");
       return (
-        <LocaleLink key={index} href={part.value} className="font-semibold text-terra underline decoration-terra/30 underline-offset-4 hover:decoration-terra">
+        <LocaleLink key={index} href={part.value} className="font-semibold text-brand-accent underline decoration-brand-accent/30 underline-offset-4 hover:decoration-brand-accent">
           {label}
         </LocaleLink>
       );
     }
     if (part.kind === "url") {
       return (
-        <a key={index} href={part.value} target="_blank" rel="noopener noreferrer" className="break-all font-semibold text-terra underline decoration-terra/30 underline-offset-4">
+        <a key={index} href={part.value} target="_blank" rel="noopener noreferrer" className="break-all font-semibold text-brand-accent underline decoration-brand-accent/30 underline-offset-4">
           {part.value}
         </a>
       );
@@ -41,7 +41,7 @@ function withEmails(text: string): ReactNode {
   if (parts.length === 1) return withIdentifiers(text);
   return parts.map((part, index) =>
     index % 2 === 1 ? (
-      <a key={index} href={`mailto:${part}`} dir="ltr" className="font-semibold text-terra underline decoration-terra/30 underline-offset-4">
+      <a key={index} href={`mailto:${part}`} dir="ltr" className="font-semibold text-brand-accent underline decoration-brand-accent/30 underline-offset-4">
         {part}
       </a>
     ) : (
@@ -165,11 +165,25 @@ export function replyBlocks(text: string): Block[] {
 }
 
 /** A reply as readable text: short paragraphs, real lists and bold where the reply asks for it. */
-export function ReplyText({ text }: { text: string }) {
-  const blocks = replyBlocks(text);
+/**
+ * The product names shown on the answer's cards, set in bold where the answer mentions them (any case, the
+ * answer's own wording kept), so the shopper spots them at a glance. Only names of the cards: nothing the
+ * answer writes can make other text bold this way.
+ */
+export function withNamesBold(text: string, names: readonly string[] | undefined): string {
+  const wanted = [...new Set((names ?? []).map((n) => n.trim()).filter((n) => n.length >= 3))].sort((a, b) => b.length - a.length);
+  if (wanted.length === 0) return text;
+  const escaped = wanted.map((n) => n.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
+  const pattern = new RegExp(`\\*\\*[^*\\n]+\\*\\*|(${escaped.join("|")})`, "gi");
+  // Text already bold stays as it is; a name elsewhere becomes bold.
+  return text.replace(pattern, (match, name: string | undefined) => (name ? `**${match}**` : match));
+}
+
+export function ReplyText({ text, names }: { text: string; names?: string[] }) {
+  const blocks = replyBlocks(withNamesBold(text, names));
   if (blocks.length === 0) return <p className="m-0" />;
   return (
-    <div className="space-y-2.5 break-words [&_li::marker]:text-terra" data-reply-text>
+    <div className="space-y-2.5 break-words [&_li::marker]:text-brand-accent" data-reply-text>
       {blocks.map((block, index) =>
         block.kind === "lead" ? (
           <p key={index} className="m-0 font-semibold">
@@ -181,7 +195,7 @@ export function ReplyText({ text }: { text: string }) {
           <dl key={index} className="m-0 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1.5 rounded-xl bg-white px-3.5 py-3 text-[12.5px] ring-1 ring-black/[0.06]" data-reply-facts>
             {block.rows.map(([label, value], i) => (
               <div key={i} className="contents">
-                <dt className="text-sa-primary/55">{label}</dt>
+                <dt className="text-brand-ink/55">{label}</dt>
                 <dd className="m-0 font-medium">
                   <Inline text={value} />
                 </dd>
@@ -242,13 +256,13 @@ function ContactCard({ rows }: { rows: ContactRow[] }) {
         const href = contactHref(row);
         const body = (
           <>
-            <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-cream text-terra">
+            <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-cream text-brand-accent">
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                 {ICONS[row.kind]}
               </svg>
             </span>
             <span className="min-w-0 flex-1">
-              <span className="block text-[11px] text-sa-primary/55">{row.label}</span>
+              <span className="block text-[11px] text-brand-ink/55">{row.label}</span>
               <bdi dir={row.kind === "info" ? "auto" : "ltr"} className="block truncate text-[13px] font-semibold">
                 {row.value}
               </bdi>
@@ -261,7 +275,7 @@ function ContactCard({ rows }: { rows: ContactRow[] }) {
               <a
                 href={href}
                 {...(row.kind === "whatsapp" ? { target: "_blank", rel: "noopener noreferrer" } : {})}
-                className="flex items-center gap-3 px-3.5 py-2.5 text-sa-primary no-underline transition hover:bg-cream"
+                className="flex items-center gap-3 px-3.5 py-2.5 text-brand-ink no-underline transition hover:bg-cream"
               >
                 {body}
               </a>

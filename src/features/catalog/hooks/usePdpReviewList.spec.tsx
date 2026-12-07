@@ -32,6 +32,7 @@ const payload = {
   offset: 0,
   sort: "useful",
   display: { marketOnly: true, showVerifiedBadge: true, showReplies: true, minReviewsToShowStars: 1 },
+  starsVisible: true,
 } as StorefrontPdpReviews;
 
 describe("usePdpReviewList", () => {

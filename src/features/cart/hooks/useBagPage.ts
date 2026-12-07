@@ -51,7 +51,8 @@ export function useBagPage() {
   }, [mounted, cartId, validate]);
 
   const lines = mounted ? persistedLines : [];
-  const subtotal = mounted ? persistedSubtotal : 0;
+  /** The server quote's subtotal; null until a server cart priced these lines (UAE-G461). */
+  const subtotal = mounted ? persistedSubtotal : null;
   const itemCount = mounted ? persistedItemCount : 0;
 
   const blockingErrors = validation?.isValid === false ? validation.errors : [];
@@ -66,13 +67,15 @@ export function useBagPage() {
   });
 
   const applicable = useApplicablePromotions();
-  const quotePending = syncing && totals == null;
+  // No server quote for these lines (sync in flight, reload, failed sync): "updating", no amounts.
+  const quotePending = lines.length > 0 && totals == null;
   const quotedShip = Number(totals?.shipping ?? 0);
   const discount = totals?.discount ?? 0;
   const shipDiscount = shippingDiscountAmount(promotions);
-  const freeDeliveryUnlocked = (applicable.data?.progress?.marks ?? []).some(
-    (mark) => mark.rewardType === "FREE_SHIPPING" && mark.state === "complete",
-  );
+  // The server's one free-delivery decision (UAE-G449). Delivery reads free only for a
+  // free-delivery offer: a method's own threshold leaves other methods charging at checkout.
+  const freeDelivery = applicable.data?.freeDelivery;
+  const freeDeliveryUnlocked = freeDelivery?.state === "UNLOCKED" && freeDelivery.source === "PROMOTION";
   const shipping =
     !mounted || quotePending
       ? null
@@ -88,8 +91,8 @@ export function useBagPage() {
     totals?.amountPayable != null ? String(totals.amountPayable) : null,
   ]);
   const total =
-    !mounted || quotePending
-      ? subtotal
+    subtotal == null
+      ? null
       : quotedCartTotal({
           merchandise: subtotal,
           quotedTotal: totals?.total,

@@ -1,13 +1,23 @@
 import type { ReactNode } from "react";
 
 /**
- * Social networks the website footers draw an icon for (both brands). A footer
- * social link (Website → Pages → Footer) is matched by its id, label or address.
+ * The brand's social networks, as the backend names them (SEO Management → Brand identity,
+ * UAE-G456): the network comes from the server, never from a link's words or address.
  */
-export const SOCIAL_NETWORKS: Record<
-  string,
-  { label: string; icon: ReactNode }
-> = {
+export const BRAND_SOCIAL_NETWORKS = [
+  "instagram",
+  "facebook",
+  "tiktok",
+  "youtube",
+  "pinterest",
+  "linkedin",
+  "x",
+  "snapchat",
+] as const;
+export type BrandSocialNetwork = (typeof BRAND_SOCIAL_NETWORKS)[number];
+
+/** The icon and accessible name each network's footer link has (both brands). */
+export const SOCIAL_NETWORKS: Record<BrandSocialNetwork, { label: string; icon: ReactNode }> = {
   facebook: {
     label: "Facebook",
     icon: (
@@ -33,14 +43,6 @@ export const SOCIAL_NETWORKS: Record<
       </svg>
     ),
   },
-  whatsapp: {
-    label: "WhatsApp",
-    icon: (
-      <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-        <path d="M19.1 4.9A9.9 9.9 0 0 0 3.3 17.2L2 22l4.9-1.3A9.9 9.9 0 0 0 19.1 4.9zm-7.1 15.2a8.2 8.2 0 0 1-4.2-1.1l-.3-.2-2.9.8.8-2.8-.2-.3A8.2 8.2 0 1 1 12 20.1zm4.5-6.1c-.2-.1-1.4-.7-1.6-.8-.2-.1-.4-.1-.5.1-.2.2-.6.8-.7.9-.1.2-.3.2-.5.1-.2-.1-1-.4-1.9-1.2-.7-.6-1.2-1.4-1.3-1.6-.1-.2 0-.4.1-.5l.4-.5c.1-.1.1-.3.2-.4 0-.1 0-.3 0-.4 0-.1-.5-1.3-.7-1.8-.2-.5-.4-.4-.5-.4h-.4c-.2 0-.4.1-.6.3-.2.2-.8.8-.8 1.9s.8 2.2.9 2.3c.1.2 1.6 2.5 3.9 3.4 1.5.6 2 .7 2.7.6.4-.1 1.4-.6 1.6-1.1.2-.5.2-1 .1-1.1-.1 0-.3-.1-.5-.2z" />
-      </svg>
-    ),
-  },
   tiktok: {
     label: "TikTok",
     icon: (
@@ -57,7 +59,7 @@ export const SOCIAL_NETWORKS: Record<
       </svg>
     ),
   },
-  twitter: {
+  x: {
     label: "X",
     icon: (
       <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
@@ -82,29 +84,3 @@ export const SOCIAL_NETWORKS: Record<
     ),
   },
 };
-
-/** The address's host without "www." ("" when it isn't a full address). */
-function hostOf(href: string): string {
-  try {
-    return new URL(href).hostname.toLowerCase().replace(/^www\./, "");
-  } catch {
-    return "";
-  }
-}
-
-/** Which network a configured social link is (by id, label or address). */
-export function socialNetwork(link: {
-  id: string;
-  label: string;
-  href: string;
-}) {
-  const text = `${link.id} ${link.label} ${link.href}`.toLowerCase();
-  if (text.includes("wa.me")) return SOCIAL_NETWORKS.whatsapp;
-  if (text.includes("youtu")) return SOCIAL_NETWORKS.youtube;
-  if (hostOf(link.href) === "x.com" || text.includes("twitter"))
-    return SOCIAL_NETWORKS.twitter;
-  return (
-    Object.entries(SOCIAL_NETWORKS).find(([key]) => text.includes(key))?.[1] ??
-    null
-  );
-}

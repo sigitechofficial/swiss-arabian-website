@@ -24,6 +24,7 @@ const ordersView = (chat: { return: boolean; exchange: boolean }): AssistantAfte
     {
       orderId: ORDER,
       orderNumber: NUMBER,
+      displayNumber: NUMBER,
       placedAt: "2026-11-20T10:00:00.000Z",
       itemCount: 2,
       statusLabel: "Delivered",
@@ -51,6 +52,7 @@ const estimate = (refund: string) =>
   ({
     orderId: ORDER,
     orderNumber: NUMBER,
+    displayNumber: NUMBER,
     currencyCode: "AED",
     policyVersion: null,
     isEstimate: true,
@@ -84,6 +86,7 @@ const views: Record<string, AssistantFlowView> = {
       {
         orderId: ORDER,
         orderNumber: NUMBER,
+        displayNumber: NUMBER,
         placedAt: "2026-11-20T10:00:00.000Z",
         itemCount: 2,
         statusLabel: "Delivered",
@@ -258,6 +261,7 @@ const exchangeEstimate = (direction: "EVEN" | "CUSTOMER_OWES" | "REFUND_DUE", pa
   ({
     orderId: ORDER,
     orderNumber: NUMBER,
+    displayNumber: NUMBER,
     currencyCode: "AED",
     isEstimate: true,
     reasonCode: "WRONG_VARIANT",
@@ -566,7 +570,13 @@ describe("AssistantWidget: the policy button", () => {
     expect(screen.queryByText("/pages/exchange-and-return-policy")).not.toBeInTheDocument();
   });
 
-  it.each(["https://evil.example/x", "javascript:alert(1)", "/account/orders/abc", "//evil.example"])(
+  it.each(["/subscriptions", "/subscriptions/monthly", "/pages/faqs"])("opens our own page %s", async (path) => {
+    await run(path);
+    const link = await screen.findByRole("link", { name: "Read the full policy" });
+    expect(link).toHaveAttribute("href", path);
+  });
+
+  it.each(["https://evil.example/x", "javascript:alert(1)", "/account/orders/abc", "//evil.example", "/subscriptions/../admin"])(
     "draws no button for %s",
     async (path) => {
       await run(path);

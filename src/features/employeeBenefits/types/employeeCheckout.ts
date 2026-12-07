@@ -9,12 +9,17 @@ export type StaffLineStatus = "APPLIED" | "NOT_APPLIED" | "INELIGIBLE" | "BLOCKE
 
 export type StaffQuoteLineView = {
   sku: string | null;
+  /** The basket line this quote line belongs to (cart item id). */
+  ref: string | null;
   status: StaffLineStatus | null;
   /** Line-level Backend percent. Never copied onto the affiliation. */
   percent: string | null;
   originalUnitPrice: string | null;
   staffDiscountAmount: string | null;
   finalLineTotal: string | null;
+  /** Whole line before discounts, and what its promotion took off. Absent on older orders. */
+  originalLineTotal: string | null;
+  promotionAmount: string | null;
 };
 
 export type WebsiteHoldStatus = "HELD" | "RELEASED" | "NONE";
@@ -129,27 +134,12 @@ function bool(value: unknown): boolean | null {
   return null;
 }
 
-function cents(value: string | null): number | null {
-  if (!value || !MONEY.test(value)) return null;
-  const negative = value.startsWith("-");
-  const unsigned = negative ? value.slice(1) : value;
-  const [whole, frac = ""] = unsigned.split(".");
-  const padded = `${frac}00`.slice(0, 2);
-  const amount = Number(whole) * 100 + Number(padded);
-  return negative ? -amount : amount;
-}
-
-/** True when `charged` is the tax-inclusive price plus another 5%. */
-export function addsFivePercentTax(priceAfter: string | null, charged: string | null): boolean {
-  const base = cents(priceAfter);
-  const next = cents(charged);
-  if (base == null || next == null || base <= 0) return false;
-  return next === base + Math.round((base * 5) / 100);
-}
-
+/**
+ * A server money string above zero, in any currency's decimals ("0.005" KWD counts; UAE-G462:
+ * a parser that kept only two decimals read it as nothing).
+ */
 export function isPositiveServerMoney(value: string | null | undefined): boolean {
-  const amount = cents(value ?? null);
-  return amount != null && amount > 0;
+  return value != null && MONEY.test(value) && Number(value) > 0;
 }
 
 function postingEnabled(value: unknown): boolean {
@@ -220,13 +210,16 @@ function readLine(raw: unknown): StaffQuoteLineView | null {
   const row = asRecord(raw);
   if (!row) return null;
   const sku = text(row.sku);
+  const ref = text(row.ref);
   const status = readLineStatus(row.status);
   const percent = text(row.percent);
   const originalUnitPrice = money(row.originalUnitPrice);
   const staffDiscountAmount = money(row.staffDiscountAmount);
   const finalLineTotal = money(row.finalLineTotal);
+  const originalLineTotal = money(row.originalLineTotal);
+  const promotionAmount = money(row.promotionAmount);
   if (!sku && !status && !percent && !originalUnitPrice && !staffDiscountAmount && !finalLineTotal) return null;
-  return { sku, status, percent, originalUnitPrice, staffDiscountAmount, finalLineTotal };
+  return { sku, ref, status, percent, originalUnitPrice, staffDiscountAmount, finalLineTotal, originalLineTotal, promotionAmount };
 }
 
 function readAllowance(raw: unknown): StaffAllowanceView | null {

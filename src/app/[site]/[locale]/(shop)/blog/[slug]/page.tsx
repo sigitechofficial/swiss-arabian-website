@@ -29,6 +29,8 @@ export async function generateMetadata({
     path: `/blog/${article.slug}`,
     title: article.seoTitle || article.heroTitle,
     description: article.seoDescription || article.heroSubtitle,
+    // A post is written in one language: its other-language addresses do not exist (UAE-G371).
+    singleLanguage: true,
   });
 }
 

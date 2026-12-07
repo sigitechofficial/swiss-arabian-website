@@ -1,3 +1,4 @@
+import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import Link from "next/link";
 
 type BlogPaginationProps = {
@@ -12,6 +13,7 @@ export function BlogPagination({
   totalPages,
   hrefForPage,
 }: BlogPaginationProps) {
+  const copy = useShopCopy();
   if (totalPages <= 1) return null;
 
   const pages = Array.from(
@@ -26,7 +28,7 @@ export function BlogPagination({
   return (
     <nav
       className="flex items-center justify-center gap-0 pt-2"
-      aria-label="Blog pages"
+      aria-label={copy("blog.pagination.label")}
     >
       {pages.map((n) =>
         n === page ? (

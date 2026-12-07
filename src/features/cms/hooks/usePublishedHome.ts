@@ -1,9 +1,9 @@
 "use client";
 
+import { usePromotionPreview } from "@/features/promotions/utils/usePromotionPreview";
 import { useQuery } from "@tanstack/react-query";
 import { useSelectedCatalogMarket } from "@/features/markets/hooks/useSelectedCatalogMarket";
 import { useMarket } from "@/providers/MarketProvider";
-import { env } from "@/lib/config/env";
 import { cmsContentKeys, fetchPublishedHome } from "../api/cmsContent.service";
 import type { CmsHomeResult } from "../types/cmsHome.types";
 
@@ -13,11 +13,6 @@ export type CmsHomeInitial = {
   languageCode: string;
   data: CmsHomeResult;
 };
-
-export function cmsHomeEnabled(): boolean {
-  // Default ON — set NEXT_PUBLIC_CMS_HOME_ENABLED=false to force legacy only.
-  return env.cmsHomeEnabled !== false;
-}
 
 export type PublishedHomeState =
   /** Market or homepage still loading. */
@@ -53,12 +48,20 @@ export function usePublishedHome(initial?: CmsHomeInitial | null): PublishedHome
   const market = useSelectedCatalogMarket();
   const zoneCode = market?.zoneCode?.trim() || market?.countryCode?.trim() || "";
   const known = Boolean(zoneCode && languageCode);
-  const enabled = cmsHomeEnabled() && known;
+  // Discount preview from the admin: always the backend's answer for this preview, never the page copy.
+  const preview = usePromotionPreview();
+  const enabled = known;
   const initialMatches =
-    initial && known && initial.zoneCode === zoneCode && initial.languageCode === languageCode;
+    !preview &&
+    initial &&
+    known &&
+    initial.zoneCode === zoneCode &&
+    initial.languageCode === languageCode;
 
   const query = useQuery({
-    queryKey: cmsContentKeys.home(zoneCode, languageCode),
+    queryKey: preview
+      ? [...cmsContentKeys.home(zoneCode, languageCode), "promotion-preview", preview]
+      : cmsContentKeys.home(zoneCode, languageCode),
     queryFn: () => fetchPublishedHome({ zoneCode, languageCode }),
     enabled,
     initialData: initialMatches ? initial.data : undefined,

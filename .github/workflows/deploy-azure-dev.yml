@@ -84,13 +84,10 @@ jobs:
 
       - name: Build Docker image
         run: |
-          # No environment in the image (deployment plan W4): only the brand,
-          # product switches and the commit. Environment settings are set on the
-          # container below.
+          # No environment in the image (deployment plan W4): only the brand and
+          # the commit. Environment settings are set on the container below.
           docker build \
             --build-arg "NEXT_PUBLIC_STOREFRONT_BRAND_CODE=${{ matrix.brand }}" \
-            --build-arg NEXT_PUBLIC_ENABLE_MFA=false \
-            --build-arg NEXT_PUBLIC_ENABLE_PASSWORD_RESET=true \
             --build-arg "NEXT_DEPLOYMENT_ID=${{ github.sha }}" \
             -t "${{ steps.vars.outputs.image }}" \
             .

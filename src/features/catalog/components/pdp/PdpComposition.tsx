@@ -2,9 +2,7 @@
 
 import { useEffect, useMemo, useState, type CSSProperties, type ReactNode } from "react";
 import { useMediaQuery } from "@/hooks/useMediaQuery";
-import { intlLocale } from "@/lib/i18n/locales";
 import type { MessageKey } from "@/lib/i18n/messages";
-import { useShopLocale } from "@/lib/i18n/ShopLocaleProvider";
 import { linkSlots, TextWithLinks } from "@/lib/i18n/TextWithLinks";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
 
@@ -40,7 +38,7 @@ import {
   specs,
   specsRow,
 } from "@/styles/pdpChrome";
-import { COLLECTION_LABELS, type CatalogProduct } from "../../constants/catalogProducts";
+import type { CatalogProduct } from "../../constants/catalogProducts";
 import type { ProductDetailContent } from "../../constants/productDetailContent";
 import type { StorefrontPdpMetafields } from "../../types/pdpMetafields";
 
@@ -53,15 +51,6 @@ const TABS = [
   { id: "ship", label: "pdp.composition.tab.ship" },
   { id: "auth", label: "pdp.composition.tab.auth" },
 ] as const satisfies readonly { id: string; label: MessageKey }[];
-
-/** The house's country of origin, named in the page's language. */
-function originName(locale: string): string {
-  try {
-    return new Intl.DisplayNames([intlLocale(locale)], { type: "region" }).of("AE") ?? "AE";
-  } catch {
-    return "AE";
-  }
-}
 
 type TabId = (typeof TABS)[number]["id"];
 
@@ -76,6 +65,8 @@ type PdpCompositionProps = {
   content: ProductDetailContent;
   metafields: StorefrontPdpMetafields | null | undefined;
   formatLabel: string;
+  /** The product's own collection in this market (its "More from" collection), if any. */
+  collectionName?: string | null;
   notesHeading: string;
   notesRows: CompositionNote[];
   notesBlurb?: string;
@@ -85,11 +76,9 @@ type PdpCompositionProps = {
   resetKey: string;
 };
 
-function productCode(product: CatalogProduct): string {
-  if (product.sku?.trim()) return product.sku.trim();
-  const base = product.title.replace(/\s+/g, "").toUpperCase();
-  const size = product.concentration === "extrait" ? "EXT50" : "EDP100";
-  return `SA-${base}-${size}`;
+/** The product's own SKU; none when the store has none (never made up, UAE-G219). */
+function productCode(product: CatalogProduct): string | null {
+  return product.sku?.trim() || null;
 }
 
 function CompItem({
@@ -122,6 +111,7 @@ export function PdpComposition({
   content,
   metafields,
   formatLabel,
+  collectionName,
   notesHeading,
   notesRows,
   notesBlurb,
@@ -131,15 +121,29 @@ export function PdpComposition({
   resetKey,
 }: PdpCompositionProps) {
   const t = useShopCopy();
-  const locale = useShopLocale();
+  const code = productCode(product);
 
+  // Details lists only the product's own facts (no house-wide "Origin", UAE-G363): empty without them.
+  const hasDetails = Boolean(
+    metafields?.fragrance_family_text?.trim() ||
+      metafields?.perfumer?.trim() ||
+      formatLabel.trim() ||
+      collectionName?.trim(),
+  );
+
+  // A tab with nothing to say is not shown: no empty "How to wear" or
+  // "Authenticity" panel, no story tab without a story (UAE-G216).
   const compositionTabs = useMemo(() => {
     return TABS.filter((tab) => {
+      if (tab.id === "story") return Boolean(content.story?.trim());
       if (tab.id === "notes") return showNotes;
+      if (tab.id === "wear") return Boolean(content.wear?.trim());
       if (tab.id === "ship") return Boolean(shippingCopy);
+      if (tab.id === "auth") return Boolean(content.authenticity?.trim());
+      if (tab.id === "details") return hasDetails;
       return true;
     });
-  }, [showNotes, shippingCopy]);
+  }, [content.story, content.wear, content.authenticity, showNotes, shippingCopy, hasDetails]);
 
   // Tabs on desktop (one panel stays open) and an accordion below 767px,
   // where every item starts closed. Until the shopper picks a tab (or the
@@ -251,22 +255,25 @@ export function PdpComposition({
                       <dd>{metafields.fragrance_family_text.trim()}</dd>
                     </div>
                   ) : null}
-                  <div className={specsRow}>
-                    <dt>{t("pdp.composition.perfumer")}</dt>
-                    <dd>{t("pdp.composition.notPublished")}</dd>
-                  </div>
-                  <div className={specsRow}>
-                    <dt>{t("pdp.composition.format")}</dt>
-                    <dd>{formatLabel}</dd>
-                  </div>
-                  <div className={specsRow}>
-                    <dt>{t("pdp.composition.collection")}</dt>
-                    <dd>{COLLECTION_LABELS[product.collection] ?? t("pdp.composition.signature")}</dd>
-                  </div>
-                  <div className={specsRow}>
-                    <dt>{t("pdp.composition.origin")}</dt>
-                    <dd>{originName(locale)}</dd>
-                  </div>
+                  {metafields?.perfumer?.trim() ? (
+                    <div className={specsRow}>
+                      <dt>{t("pdp.composition.perfumer")}</dt>
+                      <dd>{metafields.perfumer.trim()}</dd>
+                    </div>
+                  ) : null}
+                  {formatLabel.trim() ? (
+                    <div className={specsRow}>
+                      <dt>{t("pdp.composition.format")}</dt>
+                      <dd>{formatLabel.trim()}</dd>
+                    </div>
+                  ) : null}
+                  {/* The product's real collection; never an invented one (UAE-G216). */}
+                  {collectionName?.trim() ? (
+                    <div className={specsRow}>
+                      <dt>{t("pdp.composition.collection")}</dt>
+                      <dd>{collectionName.trim()}</dd>
+                    </div>
+                  ) : null}
                 </dl>
               ) : null}
               {tab.id === "wear" ? <p>{content.wear}</p> : null}
@@ -276,7 +283,7 @@ export function PdpComposition({
           ))}
         </div>
 
-        <p className={pdpCode}>{t("pdp.composition.code", { code: productCode(product) })}</p>
+        {code ? <p className={pdpCode}>{t("pdp.composition.code", { code })}</p> : null}
       </div>
     </section>
   );

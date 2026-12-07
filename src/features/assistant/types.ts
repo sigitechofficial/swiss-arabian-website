@@ -2,6 +2,8 @@ import type { ExchangeEstimate, ReturnEstimate } from "@/features/afterSales/typ
 
 /** A product the assistant suggests. Same fields the shop's own product cards use. */
 export type AssistantCard = {
+  /** The product's second photo, shown on hover as on the shop's own cards. */
+  hoverImage?: string;
   productId: string;
   slug: string | null;
   name: string;
@@ -10,6 +12,8 @@ export type AssistantCard = {
   priceSummary: {
     price: number | string | null;
     compareAtPrice?: number | string | null;
+    /** The server's markdown (UAE-G450): `{ compareAtPrice, percentOff }`. */
+    markdown?: unknown;
     currencyCode?: string | null;
     hasValidPrice?: boolean;
   } | null;
@@ -17,6 +21,13 @@ export type AssistantCard = {
   available?: boolean;
   /** The sizes to choose from when adding (each its own product). Absent: one size. First = this card. */
   sizes?: AssistantCardSize[];
+  /**
+   * The live offer the shop shows on this product, in the shop's own words with its condition or
+   * code ("Buy 3, 15% off"), only one the shopper can use. `percent`: the percentage it names.
+   */
+  offer?: { badge: string; percent?: number | null; title: string; path: string | null };
+  /** "Only 3 left": the market's exact stock when it is low (the shop's own rule, UAE-G103). */
+  fewLeft?: number;
 };
 
 /** One size of a product on a card. */
@@ -66,10 +77,14 @@ export type AssistantAfterSalesOrder = {
   /** The customer's own order id: opens their own order page. */
   orderId: string;
   orderNumber: string;
+  /** The number to show: the Shopify name ("#SA42421") for an imported order (UAE-G362). */
+  displayNumber: string;
   placedAt: string;
   itemCount: number;
   /** The order's state in the chat's language ("Delivered"). */
   statusLabel: string;
+  /** The courier's tracking page for the latest shipment, as the account's order list links it. */
+  trackingUrl?: string | null;
   returns: AssistantAfterSalesOption;
   exchanges: AssistantAfterSalesOption;
   /** What the customer may start from this card in the chat (what the order allows and the market has on). */
@@ -82,6 +97,7 @@ export type AssistantAfterSalesRequest = {
   id: string;
   /** The return or exchange number the customer sees in their email. */
   number: string;
+  /** The order's number as the customer knows it (the Shopify name for an imported order). */
   orderNumber: string | null;
   orderId: string | null;
   status: string;
@@ -96,10 +112,51 @@ export type AssistantAfterSalesView =
   | { kind: "ORDERS"; orders: AssistantAfterSalesOrder[] }
   | { kind: "REQUESTS"; requests: AssistantAfterSalesRequest[] };
 
+/** One product of a comparison: the catalogue's own facts (the labels are the website's). */
+export type AssistantComparedProduct = {
+  productId: string;
+  name: string;
+  price: number | null;
+  currency: string | null;
+  size: string | null;
+  inStock: boolean | null;
+  topNotes: string | null;
+  heartNotes: string | null;
+  baseNotes: string | null;
+  family: string | null;
+};
+
+/** Two products side by side, drawn under their two cards. */
+export type AssistantComparison = {
+  products: [AssistantComparedProduct, AssistantComparedProduct];
+};
+
+/** One live offer, drawn as a card under the answer: the shop's own wording of it. */
+export type AssistantOfferCard = {
+  campaignCode: string;
+  title: string;
+  benefit: string;
+  qualify: string;
+  /** A code must be entered at checkout. */
+  needsCode: boolean;
+  /** The code, only when the shop shows it to shoppers. */
+  code: string | null;
+  /** A guest must sign in to use it. */
+  signInToUse: boolean;
+  /** The offer's last day, already written in the chat's language ("7 December"). */
+  endsOn: string | null;
+  /** The offer's page on this shop. */
+  path: string | null;
+};
+
 export type AssistantReply = {
   intent: string;
   text: string;
   cards: AssistantCard[];
+  /** Live offers, drawn as cards (an offers question). */
+  offers?: AssistantOfferCard[];
+  /** Two products side by side; the text is then only the introduction. */
+  comparison?: AssistantComparison;
   /** Only for a signed-in customer: their own orders or requests. */
   afterSales?: AssistantAfterSalesView;
   quickReplies: string[];
@@ -125,11 +182,21 @@ export type AssistantHistory = {
   signedIn: boolean;
   conversationId: string | null;
   /** `cards`: the products shown with an earlier answer, re-read by the server (today's price). */
-  messages: Array<{ role: "user" | "assistant"; text: string; at: string; cards?: AssistantCard[] }>;
+  messages: Array<{
+    role: "user" | "assistant";
+    text: string;
+    at: string;
+    cards?: AssistantCard[];
+    comparison?: AssistantComparison;
+    /** The offers shown with an earlier answer, re-read by the server (only those still live). */
+    offers?: AssistantOfferCard[];
+  }>;
   /** Whether this chat is saved (a customer's, or a guest's under their chat key). */
   saved?: boolean;
   /** How many days a guest's chat is kept (the admin sets it). */
   retentionDays?: number;
+  /** The language of the chat's latest answer ("en", "ar", "ur", "fr"); the window's wording follows it. */
+  lang?: string;
 };
 
 /** One bubble in the chat window. */
@@ -140,7 +207,11 @@ export type AssistantBubble = {
   role: "user" | "assistant";
   text: string;
   cards?: AssistantCard[];
+  /** Two products side by side, under their cards. */
+  comparison?: AssistantComparison;
   afterSales?: AssistantAfterSalesView;
+  /** Live offers, as cards. */
+  offers?: AssistantOfferCard[];
   seeAllHref?: string;
   quickReplies?: string[];
   actions?: AssistantAction[];
@@ -152,8 +223,13 @@ export type AssistantBubble = {
   bagLinks?: boolean;
   /** This product cannot be ordered now: the bubble holds the "email me when it's available" form. */
   stockAlertFor?: AssistantCard;
-  /** The products are shown; the final wording of the text is still on its way. */
+  /** The answer is still on its way: its text is being written (the products are held back until it is). */
   drafting?: boolean;
+  /**
+   * Answered in this visit: its products, buttons and tables appear once its text has been written out,
+   * so the shopper reads the answer first and the products follow under it, like a person typing.
+   */
+  live?: boolean;
   /** Asks a signed-in customer once whether the chat may remember their taste. */
   memoryAsk?: boolean;
 };
@@ -165,6 +241,8 @@ export type AssistantFlowStatus = "OPEN" | "REVIEWING" | "SENDING" | "CONFIRMED"
 export type AssistantFlowOrderChoice = {
   orderId: string;
   orderNumber: string;
+  /** The number to show (the Shopify name for an imported order, UAE-G362). */
+  displayNumber: string;
   placedAt: string;
   itemCount: number;
   /** The order's state in the chat's language ("Delivered"). */
