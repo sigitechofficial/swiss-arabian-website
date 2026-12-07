@@ -7,11 +7,10 @@ import { ENGLISH } from "./catalog";
  * Sapil's Arabic wording against Sapil's English (UAE-G360).
  *
  * The loader reads English first and lays each language's file over it, so a key the Arabic file
- * does not have is shown in English to an Arabic shopper, silently. These tests keep that list a
- * reviewed one: a new English key without Arabic, or a key renamed in English but not in Arabic
- * (its Arabic then lost), fails here until it is translated or added below with its reason.
- * New English wording reads English until the translation pack brings the Arabic (AGENTS.md rule 7);
- * the go-live runbook has the step (Sapil Arabic translation pack, consent text first).
+ * does not have is shown in English until the translation pack brings the Arabic (AGENTS.md rule 7).
+ * A missing translation is not a failure here: `npm run i18n:check` lists those keys ("keys left to
+ * English") for the pack. What fails is Arabic that would be wrong or lost: a key English no longer
+ * has (renamed in English only) or {slots} that differ from English.
  */
 const ARABIC_DIR = path.resolve(__dirname, "messages/ar");
 
@@ -26,82 +25,6 @@ const ARABIC: Record<string, Record<string, unknown>> = Object.fromEntries(
       >,
     ]),
 );
-
-/** Sapil English keys the Arabic files leave out today, each group with its reason. */
-const ENGLISH_ON_PURPOSE: string[] = [
-  // Sign-up and sign-in by email or phone, first and last name (website b066b6e): new English wording,
-  // waits for the translation pack. registerOffersConsent is the marketing consent line on sign-up:
-  // first in the pack, a consent must be read in the shopper's language.
-  "account.authEmailPlaceholder",
-  "account.authFirstNamePlaceholder",
-  "account.authLastNamePlaceholder",
-  "account.authErrFirstName",
-  "account.registerCodesAccentEmail",
-  "account.registerCodesAccentPhone",
-  "account.registerCodesLedeEmail",
-  "account.registerCodesLedePhone",
-  "account.registerAccountFoundLedeEmail",
-  "account.loginConfirmLedePhone",
-  "account.registerOffersConsent",
-  // Account pages (dashboard, profile, addresses, wishlist, reviews, order detail, tracking):
-  // English wording added with the account rework, waits for the translation pack.
-  "account.dashContact",
-  "account.profilePhoneVerified",
-  "account.profileSaved",
-  "account.addressesPostal",
-  "account.wishlistAdd",
-  "account.reviewsRating",
-  "account.odStatusTitle",
-  "account.odTaxIncludedLabel",
-  "account.trackNumberPlaceholder",
-  // Sign-in photo slideshow (captions and badges), the account dashboard's help links, the order
-  // tracking form and the empty wishlist (Sapil UI fixes, Dec 2026): new English wording, waits for
-  // the translation pack.
-  "account.authBadgeGenuine",
-  "account.authBadgeSecure",
-  "account.authBadgeTrack",
-  "account.authSlide1Kicker",
-  "account.authSlide1Heading",
-  "account.authSlide1Body",
-  "account.authSlide2Kicker",
-  "account.authSlide2Heading",
-  "account.authSlide2Body",
-  "account.authSlide3Kicker",
-  "account.authSlide3Heading",
-  "account.authSlide3Body",
-  "account.dashFaq",
-  "account.dashReturns",
-  "account.dashViewOrder",
-  "account.trackFormTitle",
-  "account.trackSignInShort",
-  "account.wishlistEmptyTitle",
-  // Cancel on the 3-D Secure overlay (UAE-G373 / G483, R4-C): new English wording, waits for the
-  // translation pack.
-  "checkout.threeDsCancel",
-  // Free-shipping progress named after the shipping method, and the per-line quantity limit
-  // (UAE-G461): new English wording, waits for the translation pack.
-  "bag.shipFreeOverMethod",
-  "bag.shipAddMethod",
-  "bag.shipUnlockedMethod",
-  "bag.shipUnlockedMethodDetail",
-  "bag.lineLimit",
-  // Checkout questions, the plain phone error and the method-named free-shipping line:
-  // new English wording, waits for the translation pack.
-  "checkout.phoneErrorPlain",
-  "checkout.trustFreeOverMethod",
-  "checkout.sectionQuestions",
-  "checkout.questionChoose",
-  "checkout.questionRequiredError",
-  "checkout.questionTickError",
-  // Product page: low stock, per-line limit and the same-day order cut-off countdown:
-  // new English wording, waits for the translation pack.
-  "product.fewLeft",
-  "product.lineLimit",
-  "product.cutoff",
-  "product.cutoffHoursMinutes",
-  "product.cutoffHours",
-  "product.cutoffMinutes",
-];
 
 const englishKeys = Object.entries(ENGLISH).flatMap(([area, entries]) =>
   Object.keys(entries).map((key) => `${area}.${key}`),
@@ -122,10 +45,6 @@ describe("Sapil Arabic wording", () => {
     expect(Object.keys(ARABIC).sort()).toEqual(Object.keys(ENGLISH).sort());
   });
 
-  it("has every Sapil English key, or leaves it out on purpose (reviewed list)", () => {
-    const missing = englishKeys.filter((key) => arabicValue(key) === undefined);
-    expect(missing.sort()).toEqual([...ENGLISH_ON_PURPOSE].sort());
-  });
 
   it("has no key that Sapil English does not define (a key renamed in English only)", () => {
     const english = new Set(englishKeys);

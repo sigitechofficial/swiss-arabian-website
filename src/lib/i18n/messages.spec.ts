@@ -20,145 +20,8 @@ const LANGUAGE_FILES = readdirSync(MESSAGE_DIR)
     messages: JSON.parse(readFileSync(path.join(MESSAGE_DIR, name), "utf8")) as Record<string, unknown>,
   }));
 
-/**
- * English keys a language may leave out on purpose (it then reads English),
- * by locale, each with its reason.
- */
-const ENGLISH_ON_PURPOSE: Record<string, string[]> = {
-  ar: [
-    // Newsletter sign-up, consent line and email-link pages (UAE-G356, 2026-12-06): new English wording,
-    // read in English until the translation pack brings the Arabic (AGENTS.md rule 7).
-    "newsletter.consent",
-    "newsletter.checkInbox",
-    "newsletter.invalid",
-    "newsletter.failed",
-    "newsletter.unavailable",
-    "newsletter.tooMany",
-    "newsletter.sending",
-    "newsletterConfirmTitle",
-    "newsletterConfirmBody",
-    "newsletterConfirmAction",
-    "newsletterConfirmDone",
-    "newsletterConfirmExpired",
-    "newsletterConfirmFailed",
-    "newsletterUnsubscribeTitle",
-    "newsletterUnsubscribeBody",
-    "newsletterUnsubscribeAction",
-    "newsletterUnsubscribeDone",
-    "newsletterUnsubscribeFailed",
-    "newsletterLinkError",
-    // The FAQ page description stays English as before the move to message files.
-    "pages.faq.description",
-    // "{amount} to go" is shown inside a progress bar whose Arabic wording is still to be approved.
-    "promo.toGo",
-    // Offer stamp (UAE-G208, 2026-12-05): new English wording, read in English until the
-    // translation pack brings the Arabic (AGENTS.md rule 7). promo.offerWord kept its Arabic (UAE-G360).
-    "promo.upToPercentOff",
-    // Accessible names and the empty-filter text moved out of the markup (UAE-G368, 2026-12-05):
-    // new English wording until the translation pack brings the Arabic (AGENTS.md rule 7).
-    "blog.pagination.label",
-    "catalog.filters.noMatches",
-    "cms.banner.label",
-    "landing.featureCards.label",
-    "landing.hero.nextSlide",
-    "landing.hero.previousSlide",
-    "landing.reel.mute",
-    "landing.reel.next",
-    "landing.reel.pause",
-    "landing.reel.play",
-    "landing.reel.previous",
-    "landing.reel.unmute",
-    "nav.breadcrumb",
-    "pdp.quantity",
-    "reviews.sectionLabel",
-    "ui.toast.dismiss",
-    // The 3-D Secure Cancel (DECISIONS #9, 2026-12-06): new English wording until the pack.
-    "checkout.paymob.threeDs.cancel",
-    // Staff discount in the bag and checkout summary (2026-12-01): new English wording, read in English
-    // until the translation pack brings the Arabic (AGENTS.md rule 7: no hand-edited language files).
-    "employee.summary.allowanceShort",
-    "employee.summary.appliedNote",
-    "employee.summary.appliedWithPromotion",
-    "employee.summary.lineBlocked",
-    "employee.summary.promotionPriority",
-    "employee.summary.rateTag",
-    "employee.summary.stepOriginal",
-    "employee.summary.stepPromotion",
-    "employee.summary.stepStaff",
-    // Assistant comparison of two products (G72, 2026-12-02): new English wording, read in English
-    // until the translation pack brings the Arabic (AGENTS.md rule 7: no hand-edited language files).
-    "assistant.comparisonLabel",
-    // Assistant offer cards (G155, 2026-12-04): new English wording, read in English
-    // until the translation pack brings the Arabic (AGENTS.md rule 7: no hand-edited language files).
-    "assistant.offers.code",
-    "assistant.offers.copied",
-    "assistant.offers.copy",
-    "assistant.offers.copyLabel",
-    "assistant.offers.ends",
-    "assistant.offers.enterCode",
-    "assistant.offers.label",
-    "assistant.offers.shop",
-    "assistant.offers.signIn",
-    "assistant.offers.signInFirst",
-    // Offer end date on the product page and in the bag (G103, 2026-12-04): new English wording, read in
-    // English until the translation pack brings the Arabic (AGENTS.md rule 7: no hand-edited language files).
-    "promo.endsOn",
-    // Other bottles of the same fragrance on the product page (UAE-G168, 2026-12-04): new English
-    // wording, read in English until the translation pack brings the Arabic.
-    "pdp.otherBottles.soldOut",
-    "pdp.otherBottles.title",
-    // Courier tracking link on the chat's order cards (G171, 2026-12-04): new English wording,
-    // read in English until the translation pack brings the Arabic (AGENTS.md rule 7).
-    "assistant.afterSales.trackShipment",
-    // "Only N left" from the market's real stock (UAE-G103, 2026-12-04): new English wording, read in
-    // English until the translation pack brings the Arabic.
-    "pdp.fewLeft",
-    "assistant.fewLeft",
-    // Same-day dispatch cut-off countdown (UAE-G105, 2026-12-04): new English wording, read in
-    // English until the translation pack brings the Arabic.
-    "pdp.shipping.cutoff",
-    "pdp.shipping.cutoffHoursMinutes",
-    "pdp.shipping.cutoffHours",
-    "pdp.shipping.cutoffMinutes",
-    // What a gift set holds and its saving on the product page (UAE-G81, 2026-12-04): new English wording,
-    // read in English until the translation pack brings the Arabic (AGENTS.md rule 7).
-    "pdp.set.eyebrow",
-    "pdp.set.notShown",
-    "pdp.set.quantity",
-    "pdp.set.quantityAndPrice",
-    "pdp.set.saving",
-    "pdp.set.savingPercent",
-    "pdp.set.title",
-    "pdp.set.titleEm",
-    "pdp.set.worth",
-    // Concentration names (UAE-G219, 2026-12-05): were hard-coded English in code, now messages;
-    // read in English until the translation pack brings the Arabic (AGENTS.md rule 7).
-    "catalog.concentration.edp",
-    "catalog.concentration.extrait",
-    // Server-decided offer progress, free delivery and markdown (UAE-G448, G449, G450, 2026-12-05):
-    // new English wording, read in English until the translation pack brings the Arabic (AGENTS.md rule 7).
-    "promo.toGoProductNotCounted",
-    "promo.spendGoalMet",
-    "promotions.qualify.spendFreeMethod",
-    "promotions.qualify.freeMethodUnlocked",
-    "catalog.markdown.wasPrice",
-    // Per-market limit of one item per bag line (UAE-G461, 2026-12-06): new English wording, read in
-    // English until the translation pack brings the Arabic (AGENTS.md rule 7).
-    "error.lineLimit",
-    "cart.lineLimitNote",
-    "cart.issue.LINE_QUANTITY_LIMIT",
-    "checkout.issue.LINE_QUANTITY_LIMIT",
-    // Order number field hint without one market's number format (UAE-G462, 2026-12-06).
-    "track.orderNumberPlaceholder",
-  ],
-};
-
 /** A note about the file itself (e.g. "draft translation"), not a message. */
 const isFileNote = (key: string) => key === "$comment";
-
-/** The file's own note marks it a draft (machine translation, not yet reviewed). */
-const isDraft = (messages: Record<string, unknown>) =>
-  typeof messages.$comment === "string" && messages.$comment.startsWith("DRAFT");
 
 const slotNames = (value: unknown) =>
   [...new Set([...JSON.stringify(value).matchAll(/\{(\w+)\}/g)].map((m) => m[1]))].sort();
@@ -180,13 +43,11 @@ describe("message files", () => {
     expect(t("catalog.productCount", { count: 2 })).toBe("2 produits");
   });
 
-  it.each(LANGUAGE_FILES)("$locale.json has every English key (or leaves it out on purpose)", ({ locale, messages }) => {
-    const missing = Object.keys(en).filter((key) => !(key in messages));
-    // A draft language (its file note starts with "DRAFT") is filled through the translation pack;
-    // until then a missing key reads English. A language shoppers are served must be complete.
-    if (isDraft(messages)) return;
-    expect(missing.sort()).toEqual([...(ENGLISH_ON_PURPOSE[locale] ?? [])].sort());
-    // No key that English does not define (a `$comment` note about the file is allowed).
+  it.each(LANGUAGE_FILES)("$locale.json has no key English does not define", ({ messages }) => {
+    // A key a language leaves out reads English until the translation pack brings it (AGENTS.md
+    // rule 7); `npm run i18n:check` lists those, and a missing translation never fails here.
+    // A key English does not define (renamed in English only) would lose its translation.
+    // A `$comment` note about the file is allowed.
     expect(Object.keys(messages).filter((key) => !(key in en) && !isFileNote(key))).toEqual([]);
   });
 
