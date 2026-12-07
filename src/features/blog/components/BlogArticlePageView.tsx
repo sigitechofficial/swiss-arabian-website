@@ -1,33 +1,24 @@
-"use client";
-
-import { useSyncExternalStore } from "react";
 import { LocaleLink } from "@/lib/i18n/LocaleLink";
-import { useShopCopy } from "@/lib/i18n/useShopCopy";
+import { routeTranslator } from "@/lib/i18n/routeLocale";
 import { NewsletterSection } from "@/features/home/components/NewsletterSection";
 import { CatalogEmptyState } from "@/features/catalog/components/CatalogEmptyState";
 import type { BlogArticleDetail } from "../data/blogContent";
 import { BlogArticleHero } from "./BlogArticleHero";
 import { BlogNoteTable } from "./BlogNoteTable";
 import { BlogRelatedArticles } from "./BlogRelatedArticles";
+import { BlogShareLinks } from "./BlogShareLinks";
 
-const noSubscribe = () => () => {};
-
-const SHARE = [
-  { label: "Facebook", href: "https://www.facebook.com/sharer/sharer.php" },
-  { label: "Instagram", href: "https://www.instagram.com/swissarabian/" },
-  { label: "WhatsApp", href: "https://wa.me/?text=" },
-] as const;
-
-/** Figma 915:7094 — Blog Article detail */
-export function BlogArticlePageView({ article }: { article: BlogArticleDetail | null }) {
-  const t = useShopCopy();
-  const sharePath = article ? `/blog/${article.slug}` : "/blog";
-  // Full address in the browser; the path while rendering on the server (no mismatch).
-  const shareUrl = useSyncExternalStore(
-    noSubscribe,
-    () => window.location.href,
-    () => sharePath,
-  );
+/**
+ * Figma 915:7094 — Blog Article detail. A server component (UAE-G377): the article is static text,
+ * so none of it is sent to the browser as code; only the share links (BlogShareLinks) and the
+ * newsletter form run there.
+ */
+export async function BlogArticlePageView({
+  article,
+}: {
+  article: BlogArticleDetail | null;
+}) {
+  const { t } = await routeTranslator();
 
   if (!article) {
     return (
@@ -37,8 +28,6 @@ export function BlogArticlePageView({ article }: { article: BlogArticleDetail | 
       />
     );
   }
-
-
 
   return (
     <div className="bg-page">
@@ -136,26 +125,10 @@ export function BlogArticlePageView({ article }: { article: BlogArticleDetail | 
               </span>
             ))}
           </div>
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-[13px]">
-            <span className="font-semibold text-sa-primary">{t("blog.share")}</span>
-            {SHARE.map((item) => (
-              <a
-                key={item.label}
-                href={
-                  item.label === "WhatsApp"
-                    ? `${item.href}${encodeURIComponent(shareUrl)}`
-                    : item.label === "Facebook"
-                      ? `${item.href}?u=${encodeURIComponent(shareUrl)}`
-                      : item.href
-                }
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-sa-muted transition-colors hover:text-terra"
-              >
-                {item.label}
-              </a>
-            ))}
-          </div>
+          <BlogShareLinks
+            sharePath={`/blog/${article.slug}`}
+            label={t("blog.share")}
+          />
         </div>
 
         <div className="mt-10">

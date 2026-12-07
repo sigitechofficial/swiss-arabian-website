@@ -98,6 +98,8 @@ const SCOPE = [
   "features/blog/components/BlogArticlePageView.tsx",
   "features/blog/components/BlogRelatedArticles.tsx",
   "features/blog/components/BlogPageView.tsx",
+  "features/blog/components/BlogShareLinks.tsx",
+  "features/blog/components/BlogPagination.tsx",
   "features/promotions/components/PromotionOffers.tsx",
   "features/promotions/components/ProductCompanions.tsx",
   "features/promotions/components/PromotionUnlockNote.tsx",
@@ -176,8 +178,10 @@ const ALLOWED: Record<string, string[]> = {
   "features/catalog/constants/productBadges.ts": ["best seller", "best sellers", "new launch", "new launches"],
   // The catalog's placeholder text, matched to hide it (not shown).
   "features/catalog/hooks/useProductDetailPage.ts": ["Product details will appear"],
-  // Social network names and typographic quotes.
-  "features/blog/components/BlogArticlePageView.tsx": ["Facebook", "Instagram", "&ldquo;", "&rdquo;"],
+  // Typographic quotes.
+  "features/blog/components/BlogArticlePageView.tsx": ["&ldquo;", "&rdquo;"],
+  // Social network names.
+  "features/blog/components/BlogShareLinks.tsx": ["Facebook", "Instagram"],
   // Inline CSS / class values the scan reads as words.
   "features/catalog/components/pdp/PdpInstalments.tsx": [
     "conic-gradient(var(--copper, #8c4435) {} deg, rgb(140 68 53 / 0.14) 0)",

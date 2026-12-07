@@ -1,8 +1,6 @@
-"use client";
-
 import Image from "next/image";
 import { LocaleLink } from "@/lib/i18n/LocaleLink";
-import { useShopCopy } from "@/lib/i18n/useShopCopy";
+import { routeTranslator } from "@/lib/i18n/routeLocale";
 
 type RelatedItem = {
   slug: string;
@@ -11,10 +9,10 @@ type RelatedItem = {
   image: string;
 };
 
-/** Figma related grid — You may also like */
-export function BlogRelatedArticles({ items }: { items: RelatedItem[] }) {
-  const t = useShopCopy();
+/** Figma related grid — You may also like (server component). */
+export async function BlogRelatedArticles({ items }: { items: RelatedItem[] }) {
   if (!items.length) return null;
+  const { t } = await routeTranslator();
 
   return (
     <section

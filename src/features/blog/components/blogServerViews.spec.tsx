@@ -1,0 +1,158 @@
+import { readFileSync } from "node:fs";
+import path from "node:path";
+import { cloneElement, isValidElement } from "react";
+import { describe, expect, it, vi } from "vitest";
+import { render, screen } from "@testing-library/react";
+
+/**
+ * The Journal's static views are server components (UAE-G377): their text is rendered on the
+ * server with the route's translator, and only the small interactive parts (share links,
+ * newsletter form, motion wrappers, localised links) ship code to the browser.
+ */
+vi.mock("next/navigation", () => ({ usePathname: () => "/ar/blog" }));
+vi.mock("next/image", () => ({ default: () => null }));
+vi.mock("@/lib/i18n/routeLocale", () => ({
+  routeTranslator: async () => ({
+    locale: "ar",
+    brandName: "Brand",
+    t: (key: string, values?: Record<string, unknown>) =>
+      values ? `[${key} ${JSON.stringify(values)}]` : `[${key}]`,
+  }),
+}));
+vi.mock("@/features/home/components/NewsletterSection", () => ({
+  NewsletterSection: () => <aside>newsletter</aside>,
+}));
+vi.mock("@/components/motion", () => ({
+  Reveal: ({ children }: { children: React.ReactNode }) => <>{children}</>,
+  InViewItem: ({ children }: { children: React.ReactNode }) => <>{children}</>,
+}));
+
+import { BlogPageView } from "./BlogPageView";
+import { BlogPagination } from "./BlogPagination";
+import { BlogRelatedArticles } from "./BlogRelatedArticles";
+import { BlogArticlePageView } from "./BlogArticlePageView";
+import type { BlogArticleDetail, BlogPost } from "../data/blogContent";
+
+const post: BlogPost = {
+  slug: "oud-notes",
+  title: "Oud notes",
+  excerpt: "About oud",
+  image: "/img.jpg",
+  category: "Guides",
+} as BlogPost;
+
+/** Resolves async (server) components in a tree, as the server does before sending it. */
+async function resolveServer(node: React.ReactNode): Promise<React.ReactNode> {
+  if (Array.isArray(node)) return Promise.all(node.map(resolveServer));
+  if (!isValidElement(node)) return node;
+  const { type, props } = node as React.ReactElement<{
+    children?: React.ReactNode;
+  }>;
+  if (typeof type === "function" && type.constructor.name === "AsyncFunction") {
+    return resolveServer(
+      await (type as (p: unknown) => Promise<React.ReactNode>)(props),
+    );
+  }
+  if (props.children === undefined) return node;
+  return cloneElement(
+    node as React.ReactElement<{ children?: React.ReactNode }>,
+    undefined,
+    await resolveServer(props.children),
+  );
+}
+
+async function renderServer(node: Promise<React.ReactNode>) {
+  return render(<>{await resolveServer(await node)}</>);
+}
+
+describe("Journal views are server components (UAE-G377)", () => {
+  const SERVER_VIEWS = [
+    "BlogPageView",
+    "BlogArticlePageView",
+    "BlogRelatedArticles",
+    "BlogPagination",
+  ];
+
+  it.each(SERVER_VIEWS)("%s has no client directive", (name) => {
+    const source = readFileSync(path.join(__dirname, `${name}.tsx`), "utf8");
+    expect(source.trimStart().startsWith('"use client"')).toBe(false);
+  });
+
+  it("the listing renders its wording on the server, in the route's language", async () => {
+    await renderServer(
+      BlogPageView({ posts: [post], page: 1, totalPages: 1, total: 1 }),
+    );
+    expect(
+      screen.getByRole("heading", { level: 2, name: "[blog.all.title]" }),
+    ).toBeTruthy();
+    expect(screen.getByText('[blog.all.count {"count":1}]')).toBeTruthy();
+    // The post links keep the page's language (they used to drop /ar).
+    const links = screen
+      .getAllByRole("link")
+      .map((a) => a.getAttribute("href"));
+    expect(links).toContain("/ar/blog/oud-notes");
+    expect(links).not.toContain("/blog/oud-notes");
+  });
+
+  it("pagination: translated, and every link keeps the page's language", async () => {
+    await renderServer(
+      BlogPagination({
+        page: 1,
+        totalPages: 3,
+        hrefForPage: (p) => (p <= 1 ? "/blog" : `/blog?page=${p}`),
+      }),
+    );
+    expect(
+      screen.getByRole("navigation", { name: "[blog.pagination.label]" }),
+    ).toBeTruthy();
+    const hrefs = screen
+      .getAllByRole("link")
+      .map((a) => a.getAttribute("href"));
+    expect(hrefs).toEqual([
+      "/ar/blog?page=2",
+      "/ar/blog?page=3",
+      "/ar/blog?page=2",
+    ]);
+    expect(screen.getAllByRole("link").at(-1)?.textContent).toContain(
+      "[pagination.next]",
+    );
+  });
+
+  it("related articles: nothing for no items, translated title and localised links otherwise", async () => {
+    expect(await BlogRelatedArticles({ items: [] })).toBeNull();
+    await renderServer(
+      BlogRelatedArticles({
+        items: [{ slug: "a", title: "A", excerpt: "x", image: "/a.jpg" }],
+      }),
+    );
+    expect(screen.getByText("[blog.related.title]")).toBeTruthy();
+    expect(screen.getByRole("link").getAttribute("href")).toBe("/ar/blog/a");
+  });
+
+  it("the article renders on the server; only the share links read the browser address", async () => {
+    const article = {
+      slug: "oud-notes",
+      heroImage: "/h.jpg",
+      heroEyebrow: "Guide",
+      heroTitle: "Oud notes",
+      heroSubtitle: "Sub",
+      body: [{ type: "p", text: "First paragraph" }],
+      tags: ["oud"],
+      related: [],
+    } as unknown as BlogArticleDetail;
+    await renderServer(BlogArticlePageView({ article }));
+    expect(screen.getByText("First paragraph")).toBeTruthy();
+    expect(screen.getByText("[blog.share]")).toBeTruthy();
+    const whatsapp =
+      screen.getByRole("link", { name: "WhatsApp" }).getAttribute("href") ?? "";
+    expect(decodeURIComponent(whatsapp)).toContain(window.location.href);
+    expect(
+      screen.getByRole("link", { name: "[blog.back]" }).getAttribute("href"),
+    ).toBe("/ar/blog");
+  });
+
+  it("a missing article shows the translated not-found state", async () => {
+    await renderServer(BlogArticlePageView({ article: null }));
+    expect(screen.getByText("[blog.notFound.title]")).toBeTruthy();
+  });
+});

@@ -1,15 +1,17 @@
-"use client";
-
 import { Reveal, InViewItem } from "@/components/motion";
-import { useShopCopy } from "@/lib/i18n/useShopCopy";
+import { routeTranslator } from "@/lib/i18n/routeLocale";
 import { NewsletterSection } from "@/features/home/components/NewsletterSection";
 import type { BlogPost } from "../data/blogContent";
 import { BlogHero } from "./BlogHero";
 import { BlogPagination } from "./BlogPagination";
 import { BlogPostCard } from "./BlogPostCard";
 
-/** Figma 796:6987 — Blog listing desktop / tablet / mobile */
-export function BlogPageView({
+/**
+ * Figma 796:6987 — Blog listing desktop / tablet / mobile. A server component (UAE-G377): the
+ * listing is static text, so it sends no component code to the browser; the motion wrappers and the
+ * newsletter form are the only client parts.
+ */
+export async function BlogPageView({
   posts,
   page,
   totalPages,
@@ -20,7 +22,7 @@ export function BlogPageView({
   totalPages: number;
   total: number;
 }) {
-  const t = useShopCopy();
+  const { t } = await routeTranslator();
   const safePage = Math.max(1, Math.min(page, Math.max(totalPages, 1)));
 
   const hrefForPage = (p: number) => (p <= 1 ? "/blog" : `/blog?page=${p}`);
