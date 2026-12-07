@@ -42,6 +42,27 @@ let flushedPath: string | undefined;
 const INSIDER_UUID_KEY = "sa_insider_uuid";
 const INSIDER_USER_KEY = "sa_insider_user";
 
+/**
+ * Insider was started on this page with the shopper's marketing consent (ins.js loaded or being
+ * loaded), and the visitor id it was given. Kept in memory because the cookie banner removes the
+ * stored id the moment marketing is refused, before Insider can be told (UAE-G597).
+ */
+let startedForVisitor: { uuid: string | null } | null = null;
+
+function rememberVisitor(uuid?: string | null): void {
+  if (!startedForVisitor) return;
+  if (uuid) {
+    startedForVisitor.uuid = uuid;
+    return;
+  }
+  try {
+    const stored = localStorage.getItem(INSIDER_UUID_KEY);
+    if (stored) startedForVisitor.uuid = stored;
+  } catch {
+    // storage blocked: Insider keeps its own visitor cookie
+  }
+}
+
 /** The page's language for Insider (`ar_AE`, `en_KW`…), from the layout; empty when unknown. */
 function pageLanguage(): string {
   return readInsiderPageContext()?.language ?? "";
@@ -141,10 +162,14 @@ export function getOrCreateInsiderUuid(): string {
   if (!envAllows()) return "anon";
   try {
     const existing = localStorage.getItem(INSIDER_UUID_KEY);
-    if (existing) return existing;
+    if (existing) {
+      rememberVisitor(existing);
+      return existing;
+    }
     const created =
       window.crypto?.randomUUID?.() ?? `anon-${Date.now().toString(16)}`;
     localStorage.setItem(INSIDER_UUID_KEY, created);
+    rememberVisitor(created);
     return created;
   } catch {
     return `anon-${Date.now().toString(16)}`;
@@ -157,6 +182,7 @@ function persistInsiderUserValue(value: Record<string, unknown>): void {
     localStorage.setItem(INSIDER_USER_KEY, JSON.stringify(value));
     if (typeof value.uuid === "string" && value.uuid) {
       localStorage.setItem(INSIDER_UUID_KEY, value.uuid);
+      rememberVisitor(value.uuid);
     }
   } catch {
     // ignore
@@ -209,7 +235,43 @@ export function activateInsiderAfterConsent(): void {
 /** After ins.js loads, replay identify/track calls that fired first. */
 export function startInsiderSdk(): void {
   if (typeof window === "undefined" || !envAllows()) return;
+  startedForVisitor = startedForVisitor ?? { uuid: null };
+  rememberVisitor();
   waitUntilInitialized(flushInsiderQueue);
+}
+
+/**
+ * The shopper withdrew marketing consent on a page where Insider already ran (UAE-G597).
+ * ins.js cannot be unloaded, so Insider is told with its documented opt-out: a `user` row with
+ * `gdpr_optin: false`, then `init` (Insider sends the user data of the last `user` row on `init`).
+ * With it Insider shows no campaign and sends no message to this visitor. Our own calls stop at
+ * once (queued ones are dropped), and the next consent starts a fresh route flush.
+ *
+ * Runs at the moment of the choice (the consent change event), before the cookie banner reloads
+ * the page; another open tab gets it from the storage event. Nothing is sent when Insider never
+ * started on this page.
+ */
+export function withdrawInsiderConsent(): void {
+  if (typeof window === "undefined") return;
+  pending.length = 0;
+  sdkReady = false;
+  flushedPath = undefined;
+  const started = startedForVisitor;
+  startedForVisitor = null;
+  if (!started || window.__SA_INSIDER_ON__ !== true) return;
+  const value: Record<string, unknown> = { gdpr_optin: false };
+  if (started.uuid) value.uuid = started.uuid;
+  // Straight onto the live queue: the consent check in `queue()` would drop it now.
+  window.InsiderQueue = window.InsiderQueue || [];
+  window.InsiderQueue.push({ type: "user", value });
+  window.InsiderQueue.push({ type: "init" });
+}
+
+/** For tests: forget that Insider started on this page. */
+export function resetInsiderConsentStateForTests(): void {
+  startedForVisitor = null;
+  pending.length = 0;
+  sdkReady = false;
 }
 
 function waitUntilInitialized(done: () => void): void {

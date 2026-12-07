@@ -10,6 +10,7 @@ import {
 } from "@/features/cart/utils/insiderCartItem";
 import { useSiteIntegrations } from "@/lib/site/SiteIntegrationsProvider";
 import { useConsentFor } from "@/lib/consent/useConsent";
+import { hasConsent, subscribeConsent } from "@/lib/consent/consent";
 import {
   activateInsiderAfterConsent,
   beginInsiderRouteFlush,
@@ -21,6 +22,7 @@ import {
   pushInsiderUserContext,
   startInsiderSdk,
   syncInsiderCart,
+  withdrawInsiderConsent,
 } from "@/lib/insider";
 import { useAuthStore } from "@/stores/useAuthStore";
 import { useCartStore } from "@/stores/useCartStore";
@@ -43,6 +45,16 @@ export function InsiderScripts() {
   const tagOn = Boolean(useSiteIntegrations().insiderTag);
   const marketing = useConsentFor("marketing");
   const insiderOn = tagOn && marketing;
+
+  // Marketing withdrawn after Insider ran here (UAE-G597): tell Insider at the moment of the choice,
+  // not after a re-render, because the cookie banner reloads the page straight after saving it.
+  // Another open tab hears it through the storage event.
+  useEffect(() => {
+    if (!tagOn) return;
+    return subscribeConsent(() => {
+      if (!hasConsent("marketing")) withdrawInsiderConsent();
+    });
+  }, [tagOn]);
 
   useEffect(() => {
     if (!insiderOn) return;

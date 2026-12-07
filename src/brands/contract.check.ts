@@ -8,7 +8,16 @@ import type * as SapilUi from "./sapil/brand-ui";
 import type * as SwissArabianClientUi from "./swiss-arabian/brand-ui.client";
 import type * as SapilClientUi from "./sapil/brand-ui.client";
 
-type Contract = typeof SwissArabianUi;
+/**
+ * Routes render the contract's components; whether a brand renders a page on the server (an async
+ * server component) or in the browser is the brand's own choice (UAE-G377), so the contract holds
+ * the names and the props, not the return type.
+ */
+type ComponentsOf<T> = {
+  [K in keyof T]: T[K] extends (...args: infer A) => unknown ? (...args: A) => unknown : T[K];
+};
+
+type Contract = ComponentsOf<typeof SwissArabianUi>;
 type Implements<T extends Contract> = T;
 
 type ClientContract = typeof SwissArabianClientUi;

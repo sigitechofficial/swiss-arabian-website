@@ -4,6 +4,7 @@ import {
   internalLocalePath,
 } from "@/lib/i18n/localePath";
 import { getBrandConfig } from "@/lib/brand";
+import type { PolicyType } from "@/features/site-pages/api/sitePages.service";
 
 /**
  * Permanent (301) redirects for Shopify's standard URL shapes, so links and
@@ -79,27 +80,34 @@ const MARKET_FOLDER = /^\/(uae|ae|ksa|sa|qatar|qa)(\/.*)?$/i;
 
 /**
  * Shopify's built-in policies (/policies/…) are a second, English-only copy with
- * different text. The pages the store's footer links to are the real policies
- * (English + Arabic, per market), so the built-in addresses go there. Contact
- * information stays: the contact page shows it.
+ * different text. The market's own policy page of the same kind is the real one
+ * (English + Arabic). Which page that is, is the market's choice (one published
+ * page per kind, UAE-G457), so these name the KIND only; the proxy sends the
+ * address to the market's page (`policyAddressRedirect`), or lets it 404 when the
+ * market publishes none.
  */
-const POLICY_REDIRECTS: Record<string, string> = {
-  "shipping-policy": "/pages/shipping-delivery-policy",
-  "refund-policy": "/pages/refund-policy",
-  "privacy-policy": "/pages/privacy-policy",
-  "terms-of-service": "/pages/terms-and-conditions",
+const POLICY_KINDS: Record<string, PolicyType> = {
+  "shipping-policy": "SHIPPING",
+  "refund-policy": "REFUND",
+  "privacy-policy": "PRIVACY",
+  "terms-of-service": "TERMS",
+  "contact-information": "CONTACT",
 };
 
 /** Short Shopify paths (no "/pages/") seen in imported content and links. */
 const SHORT_PAGE_REDIRECTS: Record<string, string> = {
-  "return-policy": "/pages/refund-policy",
-  "returns": "/pages/refund-policy",
-  "refund-policy": "/pages/refund-policy",
-  "privacy-policy": "/pages/privacy-policy",
-  "shipping-policy": "/pages/shipping-delivery-policy",
-  "terms-and-conditions": "/pages/terms-and-conditions",
   "track-order": "/track",
   "track-your-order": "/track",
+};
+
+/** Short Shopify policy paths: the market's page of that kind, like `/policies/…`. */
+const SHORT_POLICY_KINDS: Record<string, PolicyType> = {
+  "return-policy": "REFUND",
+  returns: "REFUND",
+  "refund-policy": "REFUND",
+  "privacy-policy": "PRIVACY",
+  "shipping-policy": "SHIPPING",
+  "terms-and-conditions": "TERMS",
 };
 
 /**
@@ -108,19 +116,27 @@ const SHORT_PAGE_REDIRECTS: Record<string, string> = {
  */
 type StoreRedirects = {
   pages: Record<string, string>;
-  policies: Record<string, string>;
+  policies: Record<string, PolicyType>;
   shortPages: Record<string, string>;
+  shortPolicies: Record<string, PolicyType>;
   marketFolder: RegExp | null;
 };
 
-const NO_STORE_REDIRECTS: StoreRedirects = { pages: {}, policies: {}, shortPages: {}, marketFolder: null };
+const NO_STORE_REDIRECTS: StoreRedirects = {
+  pages: {},
+  policies: {},
+  shortPages: {},
+  shortPolicies: {},
+  marketFolder: null,
+};
 
 /** Store-specific tables per brand. A brand not listed only gets the standard shapes. */
 const STORE_REDIRECTS: Record<string, StoreRedirects> = {
   SWISS_ARABIAN: {
     pages: PAGE_REDIRECTS,
-    policies: POLICY_REDIRECTS,
+    policies: POLICY_KINDS,
     shortPages: SHORT_PAGE_REDIRECTS,
+    shortPolicies: SHORT_POLICY_KINDS,
     marketFolder: MARKET_FOLDER,
   },
 };
@@ -129,56 +145,84 @@ function storeRedirectsFor(brandCode: string): StoreRedirects {
   return STORE_REDIRECTS[brandCode.toUpperCase()] ?? NO_STORE_REDIRECTS;
 }
 
-function rewriteBare(path: string, store: StoreRedirects): string | null {
+/** Where an old address goes: a fixed path, the market's policy page of a kind, or nowhere. */
+type LegacyTarget = { path: string } | { policy: PolicyType } | null;
+
+function rewriteBare(path: string, store: StoreRedirects): LegacyTarget {
   // The store locator itself lives at /store-locator (SEO audit p22–23); the
   // Shopify page /pages/store-locator redirects there (PAGE_REDIRECTS).
   const folder = store.marketFolder?.exec(path);
   if (folder) {
     const rest = folder[2] && folder[2] !== "/" ? folder[2] : "/";
-    return rewriteBare(rest, store) ?? rest.replace(/(.)\/$/, "$1");
+    return rewriteBare(rest, store) ?? { path: rest.replace(/(.)\/$/, "$1") };
   }
   const short = /^\/([^/]+)\/?$/.exec(path);
-  if (short && store.shortPages[short[1].toLowerCase()]) {
-    return store.shortPages[short[1].toLowerCase()];
+  if (short) {
+    const handle = short[1].toLowerCase();
+    if (store.shortPages[handle]) return { path: store.shortPages[handle] };
+    if (store.shortPolicies[handle]) return { policy: store.shortPolicies[handle] };
   }
 
   // Shopify's built-in "all products" collection.
-  if (/^\/collections\/all\/?$/.test(path)) return "/products";
+  if (/^\/collections\/all\/?$/.test(path)) return { path: "/products" };
 
   // /collections/{collection}/products/{product} → canonical product URL.
   const nested = /^\/collections\/[^/]+\/products\/([^/]+)\/?$/.exec(path);
-  if (nested) return `/products/${nested[1]}`;
+  if (nested) return { path: `/products/${nested[1]}` };
 
   for (const [pattern, target] of ACCOUNT_REDIRECTS) {
-    if (pattern.test(path)) return target;
+    if (pattern.test(path)) return { path: target };
   }
 
   const policy = /^\/policies\/([^/]+)\/?$/.exec(path);
-  if (policy) return store.policies[policy[1].toLowerCase()] ?? null;
+  if (policy) {
+    const kind = store.policies[policy[1].toLowerCase()];
+    return kind ? { policy: kind } : null;
+  }
 
   const page = /^\/pages\/([^/]+)\/?$/.exec(path);
   if (page) {
     const target = store.pages[page[1].toLowerCase()];
-    return target ?? null;
+    return target ? { path: target } : null;
   }
 
   // /blogs/{blog}/{article} → /blog/{article}; /blogs/{blog} → /blog.
   const article = /^\/blogs\/[^/]+\/([^/]+)\/?$/.exec(path);
-  if (article) return `/blog/${article[1]}`;
-  if (/^\/blogs\/[^/]+\/?$/.test(path)) return "/blog";
+  if (article) return { path: `/blog/${article[1]}` };
+  if (/^\/blogs\/[^/]+\/?$/.test(path)) return { path: "/blog" };
 
   return null;
 }
 
-/** Target path for an old Shopify URL, or null when no redirect applies. */
+function legacyTargetOf(pathname: string, brandCode: string): { prefix: string | null; bare: string; target: LegacyTarget } {
+  const prefix = localePrefixOf(pathname);
+  const bare = prefix ? stripLocalePrefix(pathname) : pathname;
+  return { prefix, bare, target: rewriteBare(bare, storeRedirectsFor(brandCode)) };
+}
+
+/**
+ * Target path for an old Shopify URL, or null when no fixed redirect applies. Old policy
+ * addresses are not answered here: their target is the market's own page (see
+ * `shopifyLegacyPolicy`).
+ */
 export function shopifyLegacyRedirect(
   pathname: string,
   brandCode: string = getBrandConfig().code,
 ): string | null {
-  const prefix = localePrefixOf(pathname);
-  const bare = prefix ? stripLocalePrefix(pathname) : pathname;
-  const target = rewriteBare(bare, storeRedirectsFor(brandCode));
-  if (!target || target === bare) return null;
-  if (!prefix) return target;
-  return internalLocalePath(target, prefix);
+  const { prefix, bare, target } = legacyTargetOf(pathname, brandCode);
+  if (!target || !("path" in target) || target.path === bare) return null;
+  if (!prefix) return target.path;
+  return internalLocalePath(target.path, prefix);
+}
+
+/**
+ * The policy kind an old Shopify policy address stands for (`/policies/privacy-policy`,
+ * `/return-policy`, `/uae/return-policy` …), or null when it is not one (UAE-G457).
+ */
+export function shopifyLegacyPolicy(
+  pathname: string,
+  brandCode: string = getBrandConfig().code,
+): PolicyType | null {
+  const { target } = legacyTargetOf(pathname, brandCode);
+  return target && "policy" in target ? target.policy : null;
 }
