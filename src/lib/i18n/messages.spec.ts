@@ -150,6 +150,9 @@ const ENGLISH_ON_PURPOSE: Record<string, string[]> = {
     "checkout.issue.LINE_QUANTITY_LIMIT",
     // Order number field hint without one market's number format (UAE-G462, 2026-12-06).
     "track.orderNumberPlaceholder",
+    // Wheel prize code that works once the email is confirmed (UAE-G313, 2026-12-07): new English
+    // wording, read in English until the translation pack brings the Arabic (AGENTS.md rule 7).
+    "onsite.words.confirmEmailToUse",
   ],
 };
 

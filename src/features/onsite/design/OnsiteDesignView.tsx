@@ -54,6 +54,8 @@ export type OnsiteDesignWords = {
   seconds: string;
   close: string;
   message: string;
+  /** Under a prize code that works only once the email is confirmed (UAE-G313). */
+  confirmEmailToUse: string;
 };
 
 export const ONSITE_DESIGN_WORDS: OnsiteDesignWords = {
@@ -69,13 +71,20 @@ export const ONSITE_DESIGN_WORDS: OnsiteDesignWords = {
   seconds: "s",
   close: "Close",
   message: "Message",
+  confirmEmailToUse: "Confirm your email with the link we just sent you. Your code works once it is confirmed.",
 };
 
 /** What the email form sends. `interests` are the indexes of the ticked choices. */
 export type OnsiteLeadPayload = { email: string; phone: string; interests: number[]; consent: boolean };
 
-/** What the platform answers: for a wheel, the slice it landed on and its code (empty = no prize). */
-export type OnsiteLeadResult = { prize: { index: number; label: string; code: string } | null };
+/**
+ * What the platform answers: for a wheel, the slice it landed on and the winner's own code (empty =
+ * no prize). `confirmEmailToUse`: the market confirms sign-ups, so the code works once the email is
+ * confirmed (UAE-G313).
+ */
+export type OnsiteLeadResult = {
+  prize: { index: number; label: string; code: string; confirmEmailToUse?: boolean } | null;
+};
 
 export type OnsiteDesignViewProps = {
   design: ResolvedDesign;
@@ -97,7 +106,7 @@ export type OnsiteDesignViewProps = {
 type DrawContext = {
   editing: boolean;
   /** Thank-you page: the prize won (or a sample while editing). */
-  prize: { label: string; code: string } | null;
+  prize: { label: string; code: string; confirmEmailToUse?: boolean } | null;
   /** Main page: the slice the wheel must stop on, once the platform has drawn it. */
   spinTo: number | null;
   submit: (payload: OnsiteLeadPayload) => Promise<void>;
@@ -190,10 +199,12 @@ function Coupon({
   block,
   editing,
   prize,
+  words,
 }: {
   block: Extract<ResolvedBlock, { type: "coupon" }>;
   editing: boolean;
   prize: DrawContext["prize"];
+  words: OnsiteDesignWords;
 }) {
   const [copied, setCopied] = useState(false);
   // A prize coupon shows the code just won; while editing, the sample code stands in.
@@ -209,39 +220,48 @@ function Coupon({
     );
   };
   if (!code) return null;
+  // The winner's code is a draft until the email is confirmed: say so under it (UAE-G313).
+  const confirmFirst = block.source === "prize" && !editing && Boolean(prize?.confirmEmailToUse);
   return (
-    <div
-      style={{
-        display: "flex",
-        alignItems: "center",
-        justifyContent: "space-between",
-        gap: 8,
-        border: `1.5px dashed ${block.color}`,
-        background: block.background,
-        color: block.color,
-        borderRadius: 10,
-        padding: "8px 8px 8px 14px",
-      }}
-    >
-      <span dir="ltr" style={{ fontWeight: 700, letterSpacing: "0.08em", fontSize: 16 }}>
-        {code}
-      </span>
-      <button
-        type="button"
-        onClick={copy}
+    <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
+      <div
         style={{
-          border: "none",
-          cursor: "pointer",
-          borderRadius: 8,
-          padding: "7px 12px",
-          background: block.color,
-          color: block.background,
-          fontSize: 13,
-          fontWeight: 600,
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "space-between",
+          gap: 8,
+          border: `1.5px dashed ${block.color}`,
+          background: block.background,
+          color: block.color,
+          borderRadius: 10,
+          padding: "8px 8px 8px 14px",
         }}
       >
-        {copied ? block.copiedLabel : block.copyLabel}
-      </button>
+        <span dir="ltr" style={{ fontWeight: 700, letterSpacing: "0.08em", fontSize: 16 }}>
+          {code}
+        </span>
+        <button
+          type="button"
+          onClick={copy}
+          style={{
+            border: "none",
+            cursor: "pointer",
+            borderRadius: 8,
+            padding: "7px 12px",
+            background: block.color,
+            color: block.background,
+            fontSize: 13,
+            fontWeight: 600,
+          }}
+        >
+          {copied ? block.copiedLabel : block.copyLabel}
+        </button>
+      </div>
+      {confirmFirst ? (
+        <p data-onsite-confirm-email style={{ margin: 0, fontSize: 12.5, lineHeight: 1.4, opacity: 0.85 }}>
+          {words.confirmEmailToUse}
+        </p>
+      ) : null}
     </div>
   );
 }
@@ -560,7 +580,7 @@ function BlockView({
     case "countdown":
       return <Countdown block={block} words={ctx.words} />;
     case "coupon":
-      return <Coupon block={block} editing={editing} prize={ctx.prize} />;
+      return <Coupon block={block} editing={editing} prize={ctx.prize} words={ctx.words} />;
     case "form":
       return <LeadForm block={block} ctx={ctx} />;
     case "wheel":

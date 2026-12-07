@@ -200,6 +200,7 @@ const ALLOWED: Record<string, string[]> = {
     "Time left",
     "Close",
     "Message",
+    "Confirm your email with the link we just sent you. Your code works once it is confirmed.",
     "var(--font-heading, var(--font-serif, Georgia, 'Times New Roman', serif))",
     "@keyframes sa-onsite-fade { from { opacity: 0 } to { opacity: 1 } } @keyframes sa-onsite-zoom { from { opacity: 0; transform: scale(.92) } to { opacity: 1; transform: scale(1) } } @keyframes sa-onsite-slide-up { from { opacity: 0; transform: translateY(24px) } to { opacity: 1; transform: translateY(0) } } @keyframes sa-onsite-slide-down { from { opacity: 0; transform: translateY(-24px) } to { opacity: 1; transform: translateY(0) } } @media (prefers-reduced-motion: reduce) { [data-onsite-box] { animation: none !important } }",
     "12px solid transparent",

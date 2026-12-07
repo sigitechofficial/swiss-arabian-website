@@ -51,6 +51,7 @@ function DesignedMessage({ message, onDismiss, onCta, onLead }: Props) {
     seconds: t("onsite.words.seconds"),
     close: t("promo.close"),
     message: t("onsite.words.message"),
+    confirmEmailToUse: t("onsite.words.confirmEmailToUse"),
   };
   return (
     <OnsiteDesignView
