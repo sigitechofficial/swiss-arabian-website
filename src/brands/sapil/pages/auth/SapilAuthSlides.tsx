@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { AnimatePresence, m, useReducedMotion } from "framer-motion";
 import { LocaleLink } from "@/lib/i18n/LocaleLink";
 import { useSapilCopy } from "../../i18n/SapilCopy";
 import type { SapilCopyKey } from "../../i18n/catalog";
@@ -50,7 +50,7 @@ export function SapilAuthSlides({ logoSrc, homeLabel }: { logoSrc: string; homeL
       <div className="fixed inset-y-0 start-0 flex h-dvh w-1/2 flex-col justify-between overflow-hidden p-14 max-1280:p-12">
         <div className="absolute inset-0 bg-sapil-ink" aria-hidden="true">
           <AnimatePresence>
-            <motion.img
+            <m.img
               key={slide.image}
               src={slide.image}
               alt=""
@@ -80,7 +80,7 @@ export function SapilAuthSlides({ logoSrc, homeLabel }: { logoSrc: string; homeL
 
         <div className="relative z-1 min-h-[11.5rem]">
           <AnimatePresence mode="wait">
-            <motion.div
+            <m.div
               key={slide.copy}
               className="flex max-w-[32rem] flex-col gap-3.5 text-[#fff]"
               initial={{ opacity: 0, y: 10 }}
@@ -100,7 +100,7 @@ export function SapilAuthSlides({ logoSrc, homeLabel }: { logoSrc: string; homeL
                   </li>
                 ))}
               </ul>
-            </motion.div>
+            </m.div>
           </AnimatePresence>
         </div>
       </div>
