@@ -58,6 +58,9 @@ const ENGLISH_ON_PURPOSE: Record<string, string[]> = {
     // new English wording until the translation pack brings the Arabic (AGENTS.md rule 7).
     "blog.pagination.label",
     "catalog.filters.noMatches",
+    // Journal card link moved out of the markup (UAE-G606, 2026-12-07): English until the
+    // translation pack brings the Arabic (AGENTS.md rule 7).
+    "blog.readArticle",
     "cms.banner.label",
     "landing.featureCards.label",
     "landing.hero.nextSlide",
