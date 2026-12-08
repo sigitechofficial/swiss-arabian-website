@@ -254,6 +254,7 @@
   "sectionBilling": "Billing information",
   "sectionQuestions": "A few more details",
   "questionChoose": "Choose an option",
+  "questionChooseCountry": "Choose a country",
   "questionRequiredError": "Answer this question to continue.",
   "questionTickError": "Tick this box to continue.",
   "streetSearchPlaceholder": "Start typing your street address",

@@ -95,4 +95,34 @@ describe("CheckoutQuestions", () => {
     fireEvent.click(screen.getByRole("checkbox", { name: /This is a gift/ }));
     expect(onAnswer).toHaveBeenCalledWith("gift", "false");
   });
+
+  it("asks a country question with the searchable country list and answers with the code (UAE-G657)", () => {
+    const onAnswer = vi.fn();
+    const country: CheckoutQuestion = {
+      key: "nationality",
+      type: "COUNTRY",
+      label: "Nationality",
+      help: null,
+      required: true,
+      options: [
+        { value: "AE", label: "United Arab Emirates" },
+        { value: "IN", label: "India" },
+        { value: "PK", label: "Pakistan" },
+      ],
+    };
+    render(<CheckoutQuestions questions={[country]} answers={{}} onAnswer={onAnswer} />);
+    const trigger = screen.getByRole("combobox", { name: /Nationality/ });
+    expect(trigger).toHaveTextContent("Choose a country");
+    fireEvent.click(trigger);
+    const search = screen.getByRole("combobox", { name: "Search" });
+    fireEvent.change(search, { target: { value: "pak" } });
+    expect(screen.getAllByRole("option").map((o) => o.textContent)).toEqual(["Pakistan"]);
+    // The code finds a country too.
+    fireEvent.change(search, { target: { value: "AE" } });
+    expect(screen.getAllByRole("option").map((o) => o.textContent)).toEqual(["United Arab Emirates"]);
+    fireEvent.keyDown(search, { key: "Enter" });
+    expect(onAnswer).toHaveBeenCalledWith("nationality", "AE");
+    const native = document.querySelector<HTMLSelectElement>('select[name="question-nationality"]');
+    expect(native?.required).toBe(true);
+  });
 });
