@@ -23,7 +23,7 @@
   "features/account/components/AccountStatus.tsx": 10,
   "features/afterSales/components/flow/AfterSalesFlowPageView.tsx": 38,
   "features/afterSales/components/OrderAfterSalesPanels.tsx": 3,
-  "features/assistant/components/AssistantWidget.tsx": 6,
+  "features/assistant/components/AssistantWidget.tsx": 5,
   "features/assistant/components/ChatBagNext.tsx": 1,
   "features/assistant/components/ComparisonTable.tsx": 1,
   "features/assistant/components/OfferCards.tsx": 1,

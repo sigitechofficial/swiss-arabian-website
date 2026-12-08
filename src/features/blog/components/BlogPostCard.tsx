@@ -1,5 +1,6 @@
 import Image from "next/image";
 import { LocaleLink } from "@/lib/i18n/LocaleLink";
+import { routeTranslator } from "@/lib/i18n/routeLocale";
 
 import type { BlogPost } from "../data/blogContent";
 
@@ -7,9 +8,10 @@ type BlogPostCardProps = {
   post: BlogPost;
 };
 
-/** Figma Post Card — thumbnail, category, title, excerpt, Read Article */
-export function BlogPostCard({ post }: BlogPostCardProps) {
+/** Figma Post Card — thumbnail, category, title, excerpt, "Read article" (server component). */
+export async function BlogPostCard({ post }: BlogPostCardProps) {
   const href = `/blog/${post.slug}`;
+  const { t: copy } = await routeTranslator();
 
   return (
     <article className="flex h-full flex-col">
@@ -46,7 +48,7 @@ export function BlogPostCard({ post }: BlogPostCardProps) {
           href={href}
           className="mt-auto inline-flex text-[11px] font-bold uppercase tracking-[0.12em] text-terra transition-colors hover:opacity-80"
         >
-          Read Article →
+          {copy("blog.readArticle")} <span aria-hidden="true">→</span>
         </LocaleLink>
       </div>
     </article>

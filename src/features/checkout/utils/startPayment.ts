@@ -11,6 +11,7 @@ import {
 } from "./checkoutSession";
 import { tabbyRejectionFrom, type TabbyMessage } from "./tabby";
 import { isTamaraCheckoutUrl, tamaraRejectionFrom } from "./tamara";
+import { isAmwalCheckoutUrl } from "./amwal";
 
 export type PaymentStartResult =
   | { kind: "redirect" }
@@ -84,7 +85,7 @@ export async function startPayment(
   method: {
     zonePaymentMethodId?: string | null;
     paymentMethodId?: string | null;
-    /** Used to pick Telr / Tabby / Tamara return URLs before initiate responds. */
+    /** Used to pick Telr / Tabby / Tamara / Amwal return URLs before initiate responds. */
     providerCode?: string | null;
   } = {},
   options: { inline?: boolean; prepared?: PreparedInlinePayment | null } = {},
@@ -98,6 +99,7 @@ export async function startPayment(
   const isTelrHint = hintProvider.includes("telr");
   const isTabbyHint = hintProvider.includes("tabby");
   const isTamaraHint = hintProvider.includes("tamara");
+  const isAmwalHint = hintProvider.includes("amwal");
   // BE Telr contract: `/payments/telr/return` (not order-confirmation).
   // BE Tabby contract: `/payments/tabby/return` for success and cancel — the
   // backend adds `result=success|cancel` and builds the failure URL itself.
@@ -111,20 +113,27 @@ export async function startPayment(
   // the same way.
   const tabbyReturn = `${origin}/payments/tabby/return?lang=${encodeURIComponent(locale)}`;
   const tamaraReturn = `${origin}/payments/tamara/return?lang=${encodeURIComponent(locale)}`;
+  // BE Amwal contract: one `/payments/amwal/return` for paid and closed (Amwal
+  // gives no result); the backend adds `orderId`, the attempt ids and `zone`.
+  const amwalReturn = `${origin}/payments/amwal/return?lang=${encodeURIComponent(locale)}`;
   const returnUrl = isTelrHint
     ? `${origin}/payments/telr/return`
     : isTabbyHint
       ? tabbyReturn
       : isTamaraHint
         ? tamaraReturn
-        : `${origin}${checkoutHref(`/order-confirmation/${encodeURIComponent(orderId)}`)}`;
+        : isAmwalHint
+          ? amwalReturn
+          : `${origin}${checkoutHref(`/order-confirmation/${encodeURIComponent(orderId)}`)}`;
   const cancelUrl = isTelrHint
     ? `${origin}/payments/telr/return?result=cancelled`
     : isTabbyHint
       ? tabbyReturn
       : isTamaraHint
         ? tamaraReturn
-        : `${origin}${checkoutHref("/checkout/payment/cancel")}`;
+        : isAmwalHint
+          ? amwalReturn
+          : `${origin}${checkoutHref("/checkout/payment/cancel")}`;
 
   let payment: Awaited<ReturnType<typeof initiatePayment>>;
   try {
@@ -179,6 +188,7 @@ export async function startPayment(
     const rejection = tamaraRejectionFrom(payment.metadata as Record<string, unknown> | null | undefined);
     if (rejection) throw new PaymentRejectedError("tamara", rejection);
   }
+  const isAmwal = provider.includes("amwal") || isAmwalHint;
   if (provider.includes("smoke")) {
     window.location.replace(checkoutHref(`/order-confirmation/${orderId}`));
     return { kind: "confirmation" };
@@ -229,7 +239,8 @@ export async function startPayment(
     (isPaymob && Boolean(payment.redirectUrl)) ||
     (isTelr && Boolean(payment.redirectUrl)) ||
     (isTabby && Boolean(payment.redirectUrl)) ||
-    (isTamara && Boolean(payment.redirectUrl));
+    (isTamara && Boolean(payment.redirectUrl)) ||
+    (isAmwal && Boolean(payment.redirectUrl));
 
   if (wantsRedirect) {
     if (!payment.redirectUrl) {
@@ -241,6 +252,10 @@ export async function startPayment(
       // Tamara's hosted checkout only ever lives on *.tamara.co.
       throw new PaymentGatewayError(payment.warnings ?? []);
     }
+    if (isAmwal && !isAmwalCheckoutUrl(payment.redirectUrl)) {
+      // Amwal's hosted payment link only ever lives on *.amwal.tech.
+      throw new PaymentGatewayError(payment.warnings ?? []);
+    }
     // Hosted gateway on another origin — a hard navigation, not a client route.
     // The order id is already in storage for the return trip. If the shopper
     // comes back without paying (browser Back, a closed tab, another device),
@@ -250,7 +265,7 @@ export async function startPayment(
     return { kind: "redirect" };
   }
 
-  if (isPaymob || isTelr || isTabby || isTamara) {
+  if (isPaymob || isTelr || isTabby || isTamara || isAmwal) {
     throw new PaymentGatewayError(payment.warnings ?? []);
   }
 

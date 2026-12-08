@@ -1,11 +1,20 @@
-import { render, screen, waitFor } from "@testing-library/react";
+import { act, render, screen, waitFor } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
+import { ASSISTANT_OPEN_EVENT } from "@/features/onsite/types";
 
-/** UAE-G377: the chat window's code is downloaded only where the assistant is on. */
-const loaded = vi.hoisted(() => ({ widget: 0, enabled: false }));
+/**
+ * UAE-G377: the chat window's code (about 6,000 lines) was downloaded on every page of a market with
+ * the assistant on, opened or not. Now a page has only the launcher; the window's code loads when
+ * the shopper opens the chat (or points at the launcher, a moment early), and opens at once.
+ */
+const loaded = vi.hoisted(() => ({ widget: 0, enabled: false, props: [] as Array<Record<string, unknown>> }));
 
 vi.mock("next/navigation", () => ({ usePathname: () => "/" }));
-vi.mock("@/lib/i18n/ShopLocaleProvider", () => ({ useLocaleConfig: () => ({}) }));
+vi.mock("@/lib/i18n/ShopLocaleProvider", () => ({
+  useLocaleConfig: () => ({}),
+  useShopTranslator: () => (key: string) => key,
+}));
 vi.mock("@/lib/i18n/localePath", () => ({ localeFromPathname: () => "en" }));
 vi.mock("@/stores/useUiStore", () => ({
   useUiStore: (select: (s: unknown) => unknown) => select({ catalogContext: { zoneCode: "UAE" } }),
@@ -13,26 +22,74 @@ vi.mock("@/stores/useUiStore", () => ({
 vi.mock("@/features/assistant/api/assistant.service", () => ({ fetchAssistantEnabled: async () => loaded.enabled }));
 vi.mock("@/features/navigation", () => ({ useNavigation: () => ({ chromeItems: [] }), chromeNavLinks: () => [] }));
 vi.mock("@/lib/auth/token", () => ({ getAccessToken: () => null, subscribeSession: () => () => undefined }));
-vi.mock("@/features/assistant/components/AssistantWidget", () => {
+const widgetModule = vi.hoisted(() => () => {
   loaded.widget += 1;
-  return { AssistantWidget: () => <p>chat window</p> };
+  return {
+    AssistantWidget: (props: Record<string, unknown>) => {
+      loaded.props.push(props);
+      return <p>chat window</p>;
+    },
+  };
 });
+vi.mock("@/features/assistant/components/AssistantWidget", () => widgetModule());
 
-import { AssistantHost } from "./AssistantHost";
+const settle = () => new Promise((resolve) => setTimeout(resolve, 50));
+
+/** A fresh copy of the host, so each case starts with the window's code not yet loaded. */
+async function freshHost() {
+  vi.resetModules();
+  // A new stand-in each time, so its loading is counted again.
+  vi.doMock("@/features/assistant/components/AssistantWidget", () => widgetModule());
+  loaded.widget = 0;
+  loaded.props = [];
+  return (await import("./AssistantHost")).AssistantHost;
+}
 
 describe("AssistantHost loads the chat window on demand (UAE-G377)", () => {
   it("does not load the window's code where the assistant is off", async () => {
     loaded.enabled = false;
-    render(<AssistantHost />);
-    await new Promise((resolve) => setTimeout(resolve, 50));
+    const Host = await freshHost();
+    render(<Host />);
+    await settle();
     expect(loaded.widget).toBe(0);
-    expect(screen.queryByText("chat window")).toBeNull();
+    expect(screen.queryByRole("button", { name: "assistant.open" })).toBeNull();
   });
 
-  it("loads and shows it where the assistant is on", async () => {
+  it("where the assistant is on, a page shows the launcher only; opening it loads the window, open", async () => {
     loaded.enabled = true;
-    render(<AssistantHost />);
+    const Host = await freshHost();
+    render(<Host />);
+    const launcher = await screen.findByRole("button", { name: "assistant.open" });
+    expect(launcher).toHaveTextContent("assistant.launcherLabel");
+    await settle();
+    expect(loaded.widget).toBe(0);
+    expect(screen.queryByText("chat window")).toBeNull();
+
+    await userEvent.click(launcher);
     expect(await screen.findByText("chat window")).toBeInTheDocument();
+    expect(loaded.widget).toBe(1);
+    expect(loaded.props.at(-1)).toMatchObject({ openOnStart: true });
+  });
+
+  it("a pop-up's 'chat with us' loads the window and opens it", async () => {
+    loaded.enabled = true;
+    const Host = await freshHost();
+    render(<Host />);
+    await screen.findAllByRole("button", { name: "assistant.open" });
+    act(() => {
+      window.dispatchEvent(new CustomEvent(ASSISTANT_OPEN_EVENT));
+    });
+    expect(await screen.findByText("chat window")).toBeInTheDocument();
+    expect(loaded.props.at(-1)).toMatchObject({ openOnStart: true });
+  });
+
+  it("pointing at the launcher starts the download before the click", async () => {
+    loaded.enabled = true;
+    const Host = await freshHost();
+    render(<Host />);
+    const [launcher] = await screen.findAllByRole("button", { name: "assistant.open" });
+    await userEvent.hover(launcher);
     await waitFor(() => expect(loaded.widget).toBe(1));
+    expect(screen.queryByText("chat window")).toBeNull();
   });
 });

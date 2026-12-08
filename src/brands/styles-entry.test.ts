@@ -100,4 +100,17 @@ describe("one Tailwind build per brand (UAE-G478)", () => {
     },
     60_000,
   );
+
+  it.each(BRANDS)(
+    "%s's build carries Swiss Arabian's palette from its token file, light and dark (UAE-G455)",
+    async (brand) => {
+      const css = await build(brand);
+      expect(css).toMatch(/--sa-action-primary:\s*#a76651/);
+      expect(css).toMatch(/html\.dark\s*\{[^}]*--sa-bg-page:\s*#1b1512/);
+      expect(css).toMatch(/--sa-celebrate-green:\s*#2f7d4a/);
+      // The palette's fixed Tailwind colours still make their utilities (bg-cream …).
+      expect(css).toMatch(/\.bg-cream\s*\{[^}]*#fbf7f0/);
+    },
+    60_000,
+  );
 });
