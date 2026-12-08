@@ -111,6 +111,18 @@ export function runtimeConfigScript(config: BrowserRuntimeConfig = browserRuntim
 }
 
 /**
+ * The same settings, set by the app's providers when the head script did not run. A page that
+ * Next.js draws in the browser (a `notFound()` inside a page: the layout arrives as data) gets
+ * the script as an element React inserts, and browsers do not run those. Locally that left the
+ * browser without its shop host, so the page asked the API for no shop and showed another
+ * brand's menus. The script still runs first on every normally drawn page; this never replaces it.
+ */
+export function ensureBrowserRuntimeConfig(config: BrowserRuntimeConfig | undefined): void {
+  if (!config || !isBrowser() || window.__SITE_RUNTIME__) return;
+  window.__SITE_RUNTIME__ = config;
+}
+
+/**
  * Refuses to start a server whose environment settings are missing or wrong
  * (instrumentation.ts). Skipped while building: a build has no environment.
  */

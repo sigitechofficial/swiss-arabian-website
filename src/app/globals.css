@@ -127,6 +127,8 @@
   --color-brand-accent: var(--brand-accent);
   /* The brand's ink (text, dark buttons) for the same widgets, set at :root the same way. UAE-G478. */
   --color-brand-ink: var(--brand-ink);
+  /* The brand's page surface (backgrounds) for the same widgets, set at :root the same way. */
+  --color-brand-surface: var(--brand-surface);
   --color-gold-text: var(--sa-text-gold);
   --color-ash: var(--sa-bg-ash);
   --color-sa-primary: var(--sa-text-primary);
@@ -379,7 +381,9 @@ html:has([data-navbar][data-topbar-hidden="true"]) .bundle-dock {
      typeface. Other scripts the site font lacks fall back per letter to the system font. */
   html:is(:lang(ar), :lang(fa), :lang(ur), :lang(ps), :lang(sd), :lang(ug), :lang(ckb))
     :is(body, button, input, textarea) {
-    font-family: "GE SS", sans-serif;
+    /* The brand's Arabic-script typeface: Swiss Arabian's "GE SS" unless the brand sets its own
+       (Sapil: its sans, src/brands/sapil/BrandHead.tsx), for what renders outside its subtree. */
+    font-family: var(--brand-font-arabic, "GE SS"), sans-serif;
   }
 
   /* Letters join in right-to-left scripts: no added spacing. */

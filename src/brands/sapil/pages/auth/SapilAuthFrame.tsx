@@ -4,32 +4,44 @@ import { LocaleLink } from "@/lib/i18n/LocaleLink";
 import { SapilRoot } from "../../ui/SapilRoot";
 import { SapilCopyProvider } from "../../i18n/SapilCopy";
 import { sapilTranslator } from "../../i18n/server";
+import { FormCardOpenLayout } from "../../components/account/FormCard";
+import { SapilAuthSlides } from "./SapilAuthSlides";
 
 /**
  * The auth routes render without the storefront shell, so Sapil's sign-in
- * pages bring their own frame: Sapil root (tokens, fonts), Sapil wording for
- * the page's language, the logo back home, and the form card on paper.
+ * pages bring their own frame, laid out like Swiss Arabian's: a Sapil photo
+ * slideshow on the start half (desktop), and the logo, heading and form
+ * centred on the other half. Phones show just the form.
  */
 export async function SapilAuthFrame({ children }: { children: ReactNode }) {
   const { locale, messages, t } = await sapilTranslator();
   const brand = getBrand();
+  const homeLabel = t("account.authHomeLink");
   return (
-    <SapilRoot className="min-h-screen bg-sapil-paper text-sapil-ink flex flex-col">
+    <SapilRoot data-sapil-auth="" className="flex min-h-dvh bg-sapil-white text-sapil-ink">
       <SapilCopyProvider messages={messages}>
-        <header className="py-[22px] flex justify-center border-b border-sapil-line bg-sapil-white">
-          <LocaleLink href="/" aria-label={t("account.authHomeLink")}>
-            {/* eslint-disable-next-line @next/next/no-img-element -- small brand logo from /public */}
-            <img
-              src={brand.logo.src}
-              alt={localized(brand.logo.alt, locale)}
-              width={brand.logo.width}
-              height={brand.logo.height}
-              className="h-[34px] w-auto"
-            />
-          </LocaleLink>
-        </header>
-        <main id="main" className="flex-1 px-sapil-gut">
-          {children}
+        <SapilAuthSlides logoSrc={brand.logo.src} homeLabel={homeLabel} />
+        <main
+          id="main"
+          className="flex min-h-dvh w-1/2 flex-col items-center justify-center overflow-y-auto px-20 py-12 max-1280:px-14 max-900:w-full max-900:px-12 max-600:px-5 max-600:py-10"
+        >
+          <div className="w-full max-w-[28rem] max-600:max-w-[26rem]">
+            <div className="flex justify-center">
+              <LocaleLink href="/" aria-label={homeLabel} className="block">
+                {/* eslint-disable-next-line @next/next/no-img-element -- small brand logo from /public */}
+                <img
+                  src={brand.logo.src}
+                  alt={localized(brand.logo.alt, locale)}
+                  width={brand.logo.width}
+                  height={brand.logo.height}
+                  className="h-12 w-auto"
+                />
+              </LocaleLink>
+            </div>
+            <div className="mt-9">
+              <FormCardOpenLayout>{children}</FormCardOpenLayout>
+            </div>
+          </div>
         </main>
       </SapilCopyProvider>
     </SapilRoot>

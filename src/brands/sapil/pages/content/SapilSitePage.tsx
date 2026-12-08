@@ -10,6 +10,8 @@ import {
 } from "../../components/content/htmlSections";
 import { SAPIL_PROSE } from "../../components/content/prose";
 import { SapilContentCrumbs } from "../../components/content/SapilContentCrumbs";
+import { contactBlocks, isContactPage, linkContactDetails } from "../../components/content/contactBlocks";
+import { SapilContactPage } from "./SapilContactPage";
 
 /**
  * Sapil's `SitePageView`: a text page or policy (the market's cleaned HTML) in the
@@ -29,6 +31,14 @@ export function SapilSitePage({
   // The page title below is the page's one H1; a first heading that repeats it is dropped.
   const body = dropRepeatedTitle(sanitizePageHtml(page.bodyHtml, { demoteH1: true }), page.title);
   const contact = contactDetails ? sanitizePageHtml(contactDetails.bodyHtml, { demoteH1: true }) : "";
+  // A contact page (by its template or its address): its text as cards, emails and phones as links.
+  if (page.kind === "PAGE" && isContactPage(page)) {
+    const content = contactBlocks(linkContactDetails(body));
+    if (contact) {
+      content.blocks.push({ title: contactDetailsLabel, icon: null, html: linkContactDetails(contact) });
+    }
+    if (content.blocks.length) return <SapilContactPage title={page.title} content={content} />;
+  }
   const split = splitHtmlSections(body);
   const folded = isQuestionList(split);
   return (

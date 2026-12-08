@@ -7,6 +7,7 @@ import { usePromotionQuickAdd } from "@/features/promotions/hooks/usePromotionQu
 import { useSapilCopy } from "../../i18n/SapilCopy";
 import { cx } from "../../ui";
 import { SapilLink } from "../commerce/shared";
+import { AccountPanel } from "../account/AccountChrome";
 
 type Pick = { sku: string; title: string; image: string | null; price: string | null; slug: string | null };
 
@@ -90,26 +91,124 @@ export function SapilQuickAdd({ surface, holdPosition = false, className }: { su
 }
 
 /**
+ * The bag page's suggestions: one titled panel per group (account-panel look) with a grid of
+ * product tiles, picture first, instead of the drawer's narrow rail.
+ */
+function PicksPanel({
+  id,
+  heading,
+  picks,
+  addLabel,
+  busy,
+  onAdd,
+  onOpen,
+}: {
+  id: string;
+  heading: string;
+  picks: Pick[];
+  addLabel: string;
+  busy: string | null;
+  onAdd: (pick: Pick) => void;
+  onOpen?: () => void;
+}) {
+  const t = useSapilCopy();
+  return (
+    <AccountPanel id={id} title={heading}>
+      {/* Each product its own card: a short list (one recently viewed bottle) leaves white space, not grey cells. */}
+      <ul
+        data-sapil="bag-picks"
+        className="list-none grid grid-cols-4 gap-[12px] p-[16px] max-1100:grid-cols-3 max-760:grid-cols-2 max-600:p-[12px]"
+      >
+        {picks.map((pick) => (
+          <li key={pick.sku} className="flex flex-col gap-[10px] rounded-[14px] border border-sapil-line p-[12px]">
+            <span className="relative block aspect-square w-full rounded-[14px] bg-sapil-tile overflow-hidden">
+              {pick.image ? (
+                <MediaImage
+                  src={pick.image}
+                  alt={t("product.imageAlt", { name: pick.title })}
+                  fill
+                  sizes="(max-width: 760px) 45vw, 200px"
+                  className="object-contain p-[10px]"
+                />
+              ) : null}
+            </span>
+            <span className="flex min-w-0 flex-1 items-end gap-[8px]">
+              <span className="min-w-0 flex-1">
+                {pick.slug ? (
+                  <SapilLink
+                    href={`/products/${pick.slug}`}
+                    onClick={onOpen}
+                    className="block text-[14px] leading-[1.25] font-[500] line-clamp-2 hover:text-sapil-accent"
+                  >
+                    {pick.title}
+                  </SapilLink>
+                ) : (
+                  <span className="block text-[14px] leading-[1.25] font-[500] line-clamp-2">{pick.title}</span>
+                )}
+                {pick.price ? <span className="mt-[2px] block text-[13px] font-[600] text-sapil-accent tabular-nums">{pick.price}</span> : null}
+              </span>
+              <button
+                type="button"
+                disabled={busy === pick.sku}
+                aria-label={`${addLabel || t("bag.add")} ${pick.title}`}
+                onClick={() => onAdd(pick)}
+                className="shrink-0 w-[34px] h-[34px] rounded-full grid place-items-center border border-sapil-ink text-sapil-ink hover:bg-sapil-ink hover:text-sapil-white disabled:opacity-50 disabled:cursor-wait [transition:background_.2s,color_.2s]"
+              >
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">
+                  <path d="M12 5v14M5 12h14" />
+                </svg>
+              </button>
+            </span>
+          </li>
+        ))}
+      </ul>
+    </AccountPanel>
+  );
+}
+
+/**
  * Suggestions in an empty bag (shared `useEmptyBagRecovery`, as on Swiss Arabian).
  * `active: false` holds the request: the bag drawer stays mounted on every page
- * (for its slide-in), so it asks only once it is opened.
+ * (for its slide-in), so it asks only once it is opened. `layout="panels"` is the bag
+ * page's version (a titled panel and product grid per group); the drawer keeps its rails.
  */
-export function SapilEmptyBagPicks({ surface, active = true }: { surface: string; active?: boolean }) {
+export function SapilEmptyBagPicks({
+  surface,
+  active = true,
+  layout = "rails",
+}: {
+  surface: string;
+  active?: boolean;
+  layout?: "rails" | "panels";
+}) {
   const e = useEmptyBagRecovery(surface, { enabled: active });
   if (!e.groups.length) return null;
   return (
     <>
-      {e.groups.map((group) => (
-        <PicksRail
-          key={group.id || group.heading}
-          heading={railHeading(group.heading)}
-          picks={group.products}
-          addLabel={e.addLabel}
-          busy={e.busy}
-          onAdd={(pick) => e.add(group, pick as (typeof group.products)[number])}
-          onOpen={() => e.trackClick(group)}
-        />
-      ))}
+      {e.groups.map((group, i) =>
+        layout === "panels" ? (
+          <PicksPanel
+            key={group.id || group.heading}
+            id={`bag-picks-${i}`}
+            heading={railHeading(group.heading)}
+            picks={group.products}
+            addLabel={e.addLabel}
+            busy={e.busy}
+            onAdd={(pick) => e.add(group, pick as (typeof group.products)[number])}
+            onOpen={() => e.trackClick(group)}
+          />
+        ) : (
+          <PicksRail
+            key={group.id || group.heading}
+            heading={railHeading(group.heading)}
+            picks={group.products}
+            addLabel={e.addLabel}
+            busy={e.busy}
+            onAdd={(pick) => e.add(group, pick as (typeof group.products)[number])}
+            onOpen={() => e.trackClick(group)}
+          />
+        ),
+      )}
     </>
   );
 }

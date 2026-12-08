@@ -1,11 +1,39 @@
 "use client";
 
 import { MediaImage } from "@/components/ui/MediaImage";
+import { getBrand } from "@/lib/brand";
 import { useSapilCopy } from "../../i18n/SapilCopy";
-import { cx } from "../../ui";
+import { SAPIL_PASTELS, cx, tintValue, type SapilPastel } from "../../ui";
 import { SapilLink } from "../shared/SapilLink";
 
 export type SapilPostCardData = { slug: string; title: string; category?: string | null; excerpt?: string | null; image?: string | null };
+
+/**
+ * The cover colour of a post without a picture: one of the nine v9 pastels, picked from its
+ * address so the same post always gets the same colour (and neighbours usually differ).
+ */
+export function postCoverPastel(slug: string): SapilPastel {
+  let hash = 0;
+  for (const ch of slug) hash = (hash * 31 + ch.charCodeAt(0)) >>> 0;
+  return SAPIL_PASTELS[hash % SAPIL_PASTELS.length];
+}
+
+/** A post without a picture: a pastel cover with the Sapil logo, instead of an empty block. */
+function PostCover({ slug }: { slug: string }) {
+  const logo = getBrand().logo;
+  return (
+    <span aria-hidden="true" className="absolute inset-0 grid place-items-center" style={{ background: tintValue(postCoverPastel(slug)) }}>
+      {/* eslint-disable-next-line @next/next/no-img-element -- small brand logo from /public */}
+      <img
+        src={logo.src}
+        alt=""
+        width={logo.width}
+        height={logo.height}
+        className="h-auto w-[34%] max-w-[180px] opacity-55 mix-blend-multiply [transition:transform_.6s_var(--sapil-ease)] group-hover/post:[transform:scale(1.04)]"
+      />
+    </span>
+  );
+}
 
 /** v9 `.post` (and `.post.big` for the featured one). */
 export function SapilBlogPostCard({ post, big, eager }: { post: SapilPostCardData; big?: boolean; eager?: boolean }) {
@@ -29,7 +57,9 @@ export function SapilBlogPostCard({ post, big, eager }: { post: SapilPostCardDat
             loading={eager ? "eager" : "lazy"}
             className="object-cover [transition:transform_.6s_var(--sapil-ease)] group-hover/post:[transform:scale(1.04)]"
           />
-        ) : null}
+        ) : (
+          <PostCover slug={post.slug} />
+        )}
       </span>
       <span className={cx("flex flex-col gap-[10px]", big ? "justify-center p-[40px] max-900:p-[22px]" : "pt-[20px] px-[22px] pb-[24px] flex-1")}>
         {post.category ? (

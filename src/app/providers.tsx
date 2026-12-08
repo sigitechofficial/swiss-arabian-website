@@ -17,6 +17,7 @@ import type { LocaleConfig, ShopLocale } from "@/lib/i18n/locales";
 import type { MessageDictionary } from "@/lib/i18n/messages";
 import { SiteIntegrationsProvider } from "@/lib/site/SiteIntegrationsProvider";
 import type { SiteIntegrations } from "@/lib/site/siteIntegrations.types";
+import { ensureBrowserRuntimeConfig, type BrowserRuntimeConfig } from "@/lib/config/runtime";
 
 /** The animation features the site uses (DOM animations, exit, gestures, in view), loaded on demand. */
 const loadMotionFeatures = () => import("@/lib/motion/features").then((mod) => mod.default);
@@ -29,8 +30,14 @@ export function AppProviders({
   localeConfig,
   integrations,
   marketTimeZone,
+  runtimeConfig,
 }: {
   children: ReactNode;
+  /**
+   * This environment's browser settings (the same as the head script's). Set before the
+   * children render, for pages drawn in the browser where that script never ran.
+   */
+  runtimeConfig?: BrowserRuntimeConfig;
   /** Address the page was requested on (local brand aliases in development, e.g. sp.localhost). */
   storefrontHost: string | null;
   /** The `[locale]` route segment and its UI messages. */
@@ -43,6 +50,8 @@ export function AppProviders({
   /** The page market's time zone, decided by the server: dates read the same on both renders. */
   marketTimeZone: string;
 }) {
+  // During render, not in an effect: the children's first API calls read it.
+  ensureBrowserRuntimeConfig(runtimeConfig);
   return (
     <SiteIntegrationsProvider value={integrations}>
     <ShopLocaleProvider locale={locale} messages={messages} localeConfig={localeConfig}>
