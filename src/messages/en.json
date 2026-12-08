@@ -2706,6 +2706,7 @@
   "onsite.words.minutes": "m",
   "onsite.words.seconds": "s",
   "onsite.words.message": "Message",
+  "onsite.words.confirmEmailToUse": "Confirm your email with the link we just sent you. Your code works once it is confirmed.",
   "catalog.badge.new": "New",
   "catalog.badge.bestSeller": "Best Seller",
   "catalog.markdown.wasPrice": "Was",

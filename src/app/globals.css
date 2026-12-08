@@ -129,6 +129,8 @@
   --color-brand-ink: var(--brand-ink);
   /* The brand's page surface (backgrounds) for the same widgets, set at :root the same way. */
   --color-brand-surface: var(--brand-surface);
+  /* The chat launcher's spark icon on its dark pill, set per brand at :root (root-tokens.css). UAE-G377. */
+  --color-brand-spark: var(--brand-spark);
   --color-gold-text: var(--sa-text-gold);
   --color-ash: var(--sa-bg-ash);
   --color-sa-primary: var(--sa-text-primary);

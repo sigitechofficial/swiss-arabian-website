@@ -5,6 +5,7 @@
  * header and buttons were white on white). Imported by Sapil's BrandHead, so only a Sapil build
  * carries it; Sapil's scoped tokens in theme.css are unchanged.
  * --brand-accent is Sapil navy (theme.css --sapil-accent; a test keeps them equal).
+ * --brand-spark is the chat launcher's spark icon on its dark pill (UAE-G377).
  * --brand-ink is Sapil ink (theme.css --sapil-ink; a test keeps them equal; UAE-G478).
  * --brand-surface is Sapil paper (theme.css --sapil-paper; a test keeps them equal).
  */
@@ -12,4 +13,5 @@
   --brand-accent: #16305c;
   --brand-ink: #1e1b18;
   --brand-surface: #f7f3ee;
+  --brand-spark: #e8c48f;
 }

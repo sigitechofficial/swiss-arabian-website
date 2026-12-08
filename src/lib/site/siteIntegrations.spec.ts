@@ -149,6 +149,7 @@ describe("Refresh call from the backend (POST /api/site-config/revalidate)", () 
     expect(checkSiteRefresh(signed())).toEqual({
       ok: true,
       hosts: ["uae.swissarabian.com", "ksa.swissarabian.com"],
+      scope: "integrations",
     });
   });
 

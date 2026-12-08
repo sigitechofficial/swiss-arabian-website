@@ -6,7 +6,10 @@ import { useAuthStore } from "@/stores/useAuthStore";
 
 let pathname = "/";
 vi.mock("next/navigation", () => ({ usePathname: () => pathname }));
-vi.mock("@/lib/i18n/ShopLocaleProvider", () => ({ useLocaleConfig: () => ({}) }));
+vi.mock("@/lib/i18n/ShopLocaleProvider", () => ({
+  useLocaleConfig: () => ({}),
+  useShopTranslator: () => (key: string) => key,
+}));
 vi.mock("@/lib/i18n/localePath", () => ({ localeFromPathname: () => "en" }));
 vi.mock("@/stores/useUiStore", () => ({
   useUiStore: (select: (s: unknown) => unknown) => select({ catalogContext: { zoneCode: "UAE" } }),
@@ -68,6 +71,7 @@ describe("AssistantHost: the chat belongs to whoever is signed in", () => {
     // Give the "is it switched on" lookup time to answer: the chat still must not appear.
     await new Promise((resolve) => setTimeout(resolve, 50));
     expect(screen.queryByLabelText("chat")).toBeNull();
+    expect(screen.queryByRole("button", { name: "assistant.open" })).toBeNull();
   });
 
   it.each(["/", "/en", "/account", "/en/account/orders", "/pages/exchange-and-return-policy", "/en/products/oud"])(
@@ -75,11 +79,16 @@ describe("AssistantHost: the chat belongs to whoever is signed in", () => {
     async (path) => {
       pathname = path;
       render(<AssistantHost />);
+      await openChat();
       expect(await screen.findByLabelText("chat")).toBeInTheDocument();
     },
   );
 
+  /** The page shows the launcher; the chat window is there once the shopper opens it (UAE-G377). */
+  const openChat = async () => userEvent.click(await screen.findByRole("button", { name: "assistant.open" }));
+
   const typeInChat = async (text: string) => {
+    await openChat();
     const input = await screen.findByLabelText("chat");
     await userEvent.type(input, text);
     expect(input).toHaveValue(text);

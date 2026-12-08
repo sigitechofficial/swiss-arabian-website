@@ -1,7 +1,7 @@
 import { revalidateTag } from "next/cache";
 import { NextResponse } from "next/server";
 import { checkSiteRefresh } from "@/lib/site/siteRefreshSignature";
-import { siteIntegrationsTag } from "@/lib/site/siteIntegrations.types";
+import { siteIntegrationsTag, sitePagesTag } from "@/lib/site/siteIntegrations.types";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -12,6 +12,10 @@ export const runtime = "nodejs";
  * settings changed, signed with SITE_REVALIDATE_SECRET (ADR-005 phase E). Each
  * address's cached settings expire now, so its pages render with the new ones on
  * the next visit (an Insider tag or promo switched off disappears at once).
+ *
+ * With `scope: "catalog"` (a price, stock or visibility change: UAE-G452) the
+ * address's catalogue pages expire instead (`sitePagesTag`): the next visit
+ * renders them with the backend's current data.
  *
  * Expiry is per server instance's cache: with several instances and no shared
  * cache, the others catch up within 5 minutes (SITE_INTEGRATIONS_REVALIDATE_SECONDS).
@@ -31,7 +35,8 @@ export async function POST(request: Request) {
       { status: check.status, headers: { "cache-control": "no-store" } },
     );
   }
-  for (const host of check.hosts) revalidateTag(siteIntegrationsTag(host), { expire: 0 });
+  const tagOf = check.scope === "catalog" ? sitePagesTag : siteIntegrationsTag;
+  for (const host of check.hosts) revalidateTag(tagOf(host), { expire: 0 });
   return NextResponse.json(
     { revalidated: check.hosts.length },
     { headers: { "cache-control": "no-store" } },
