@@ -70,9 +70,8 @@ export {
 // --- bag, checkout, orders, tracking ---
 export { SapilCartPage as CartPageView } from "./pages/checkout/SapilCartPage";
 export { SapilCheckoutPage as CheckoutPageView } from "./pages/checkout/SapilCheckoutPage";
-// Amwal return: the shared screen (Sapil has no Amwal account yet; needs a Sapil-styled screen before it does).
-export { AmwalReturnView } from "@/features/checkout/components/AmwalReturnView";
 export {
+  SapilAmwalReturn as AmwalReturnView,
   SapilCheckoutSpinner as CheckoutSpinnerState,
   SapilCheckoutStateShell as CheckoutStateShell,
   SapilPaymentCancel as PaymentCancelView,

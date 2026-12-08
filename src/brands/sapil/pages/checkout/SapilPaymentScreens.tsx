@@ -327,6 +327,68 @@ export function SapilTamaraReturn() {
   return <SapilCheckoutStateShell>{body}</SapilCheckoutStateShell>;
 }
 
+/**
+ * Amwal hosted payment link return (`/payments/amwal/return`). Amwal sends the shopper here
+ * after paying and after closing its page, with no result hint, so only the platform's payment
+ * status counts. A declined card leaves the link payable (the order stays pending), so
+ * "still confirming" offers both the order status and the way back to checkout.
+ */
+export function SapilAmwalReturn() {
+  const t = useSapilCopy();
+  const searchParams = useSearchParams();
+  const hydrated = useHydrated();
+  // The link names the order (the backend adds it); the order last placed here is a fallback.
+  const orderId = hydrated ? pickOrderId(searchParams.getAll("orderId"), storedOrderIdIf(true)) : null;
+  const settlement = useSettlePayment(orderId);
+  // Back to checkout with the bag; Amwal stays on offer (a closed page is not a refusal).
+  const back = useReturnToCheckout(orderId, null);
+  const home = { label: t("checkout.payHome"), href: "/" };
+  const keptError = back.failed ? t("checkout.payKeptError") : null;
+
+  let body: ReactNode;
+  if (!hydrated || (orderId && !settlement)) {
+    body = <SapilCheckoutSpinner eyebrow={t("checkout.payPendingEyebrow")} title={t("checkout.payAmwalConfirming")} body={t("checkout.payDontClose")} />;
+  } else if (settlement?.kind === "paid") {
+    body = <SapilCheckoutSpinner eyebrow={t("checkout.payment")} title={t("checkout.payConfirmed")} body={t("checkout.payConfirmedBody")} />;
+  } else if (!orderId) {
+    body = <PaymentPanel eyebrow={t("checkout.payNoOrderEyebrow")} title={t("checkout.payNoOrderTitle")} body={t("checkout.payNoOrderBody")} primary={home} />;
+  } else if (settlement?.kind === "failed") {
+    body = (
+      <PaymentPanel
+        alert
+        eyebrow={t("checkout.payFailedEyebrow")}
+        title={t("checkout.payFailedTitle")}
+        accent={t("checkout.payFailedAccent")}
+        body={t("checkout.payAmwalNotPaidBody")}
+        error={keptError}
+        primary={{
+          label: back.returning ? t("checkout.payReturning") : t("checkout.payOtherMethod"),
+          onClick: () => void back.go(false),
+          disabled: back.returning,
+        }}
+        secondary={home}
+      />
+    );
+  } else {
+    body = (
+      <PaymentPanel
+        eyebrow={t("checkout.payPendingEyebrow")}
+        title={t("checkout.payPendingTitle")}
+        accent={t("checkout.payPendingAccent")}
+        body={t("checkout.payAmwalUnconfirmedBody")}
+        error={keptError}
+        primary={{ label: t("checkout.payOrderStatus"), href: `/order-confirmation/${orderId}?verify=1` }}
+        secondary={{
+          label: back.returning ? t("checkout.payReturning") : t("checkout.payBackToCheckout"),
+          onClick: () => void back.go(false),
+          disabled: back.returning,
+        }}
+      />
+    );
+  }
+  return <SapilCheckoutStateShell>{body}</SapilCheckoutStateShell>;
+}
+
 /** Telr hosted-page return. `result=` is only a hint: the platform decides. */
 export function SapilTelrReturn() {
   const t = useSapilCopy();
