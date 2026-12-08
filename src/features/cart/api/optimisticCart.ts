@@ -105,14 +105,30 @@ function finishOne() {
 }
 
 /** Queues one cart write. Resolves true when the server accepted it, false when it refused. */
+/**
+ * How an add ended (UAE-G248): ADDED; REFUSED when the cart answered that it cannot take the item (out
+ * of stock, not sold in this market: a 4xx answer about the request); FAILED when it could not be asked
+ * or could not answer (no connection, a server error, signed out, too many requests): trying again
+ * later may work, and the item is not said to be unavailable.
+ */
+export type CartAddOutcome = "ADDED" | "REFUSED" | "FAILED";
+
+/** REFUSED or FAILED from an error of the cart API (see `CartAddOutcome`). */
+export function cartAddOutcomeOf(error: unknown): Exclude<CartAddOutcome, "ADDED"> {
+  const status = (error as { status?: unknown } | null)?.status;
+  if (typeof status !== "number") return "FAILED";
+  if (status >= 500 || status === 401 || status === 403 || status === 408 || status === 429) return "FAILED";
+  return status >= 400 ? "REFUSED" : "FAILED";
+}
+
 function enqueue(
   run: () => Promise<ApiCart | null>,
   rollback: () => void,
   onSynced?: () => void,
-): Promise<boolean> {
+): Promise<CartAddOutcome> {
   if (inFlight === 0) useCartStore.getState().setSyncing(true);
   inFlight += 1;
-  let accepted = false;
+  let outcome: CartAddOutcome = "FAILED";
   chain = chain.then(async () => {
     try {
       const cart = await run();
@@ -122,16 +138,17 @@ function enqueue(
         storeCartId(cart.cartId);
         onSynced?.();
       }
-      accepted = true;
+      outcome = "ADDED";
     } catch (error) {
       batchFailed = true;
+      outcome = cartAddOutcomeOf(error);
       rollback();
       toastApiError(error);
     } finally {
       finishOne();
     }
   });
-  return chain.then(() => accepted);
+  return chain.then(() => outcome);
 }
 
 /** What the bag shows for a line before the server answers. `currency` null: not known yet. */
@@ -144,8 +161,8 @@ type LineDisplay = Omit<
  * Add a live catalog item: shows in the bag immediately, syncs behind.
  * A line whose currency is not known is not shown early (its price would read in no or the wrong
  * currency): it appears when the server's cart, which names the currency, comes back.
- * Returns the server's answer: true when the item is in the cart, false when the cart refused it
- * (out of stock, not sold here...) and the early line was taken back.
+ * Returns the server's answer: true when the item is in the cart, false when it is not (the early
+ * line was taken back). `addItemOptimisticOutcome` says why not.
  */
 export function addItemOptimistic(input: {
   sku?: string;
@@ -153,8 +170,18 @@ export function addItemOptimistic(input: {
   quantity: number;
   line: LineDisplay;
 }): Promise<boolean> {
+  return addItemOptimisticOutcome(input).then((outcome) => outcome === "ADDED");
+}
+
+/** As `addItemOptimistic`, with how the add ended: refused by the cart, or failed (UAE-G248). */
+export function addItemOptimisticOutcome(input: {
+  sku?: string;
+  variantId?: string;
+  quantity: number;
+  line: LineDisplay;
+}): Promise<CartAddOutcome> {
   const key = input.variantId ?? input.sku;
-  if (!key) return Promise.resolve(false);
+  if (!key) return Promise.resolve("REFUSED");
   const currency = input.line.currency;
   const line = currency ? { ...input.line, currency } : null;
 
