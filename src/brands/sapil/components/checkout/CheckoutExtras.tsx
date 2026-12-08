@@ -15,27 +15,43 @@ import { cx } from "../../ui/shared";
 import { useSapilCopy, type SapilTranslator } from "../../i18n/SapilCopy";
 import type { SapilCopyKey } from "../../i18n/catalog";
 import { useSapilMoney } from "../commerce/shared";
+import { RailControls, useRail } from "../home/useRail";
 
 /* ——— "Don't miss this": add-ons above the form (Swiss `MissThisSwiper`) ——— */
 
-export function MissThisRow({
-  products,
-  canAdd,
-  onAdd,
-}: {
+/**
+ * One row of add-ons that scrolls sideways when they do not fit. Like every Sapil rail it shows no
+ * scrollbar: touch screens swipe, and the previous / next arrows (shown only while some add-ons are
+ * out of view) reach the rest with a mouse or keyboard.
+ */
+type MissThisProps = {
   products: CatalogProduct[];
   canAdd: (product: CatalogProduct) => boolean;
   onAdd: (product: CatalogProduct) => void;
-}) {
+};
+
+export function MissThisRow(props: MissThisProps) {
+  // The add-ons arrive after the page: the rail mounts with them, so it measures the real row.
+  return props.products.length ? <MissThisRail {...props} /> : null;
+}
+
+function MissThisRail({ products, canAdd, onAdd }: MissThisProps) {
   const t = useSapilCopy();
   const money = useSapilMoney();
-  if (!products.length) return null;
+  const { railRef, ...rail } = useRail<HTMLUListElement>(12);
+  const overflows = !(rail.atStart && rail.atEnd);
   return (
     <section aria-labelledby="checkout-miss-heading" className="bg-sapil-white rounded-[24px] p-[20px] max-900:rounded-[20px] max-900:p-[16px]">
-      <h2 id="checkout-miss-heading" className="font-sapil-sans font-[700] text-[17px] tracking-[-.01em] mb-[12px]">
-        {t("checkout.missThis")}
-      </h2>
-      <ul className="list-none flex gap-[12px] overflow-x-auto pb-[4px] snap-x">
+      <div className="flex items-center justify-between gap-[12px] mb-[12px]">
+        <h2 id="checkout-miss-heading" className="font-sapil-sans font-[700] text-[17px] tracking-[-.01em]">
+          {t("checkout.missThis")}
+        </h2>
+        {overflows ? <RailControls atStart={rail.atStart} atEnd={rail.atEnd} prev={rail.prev} next={rail.next} /> : null}
+      </div>
+      <ul
+        ref={railRef}
+        className="list-none flex gap-[12px] overflow-x-auto pb-[4px] snap-x [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+      >
         {products.map((product) => {
           const addable = canAdd(product);
           return (
