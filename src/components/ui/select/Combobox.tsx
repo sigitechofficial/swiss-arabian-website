@@ -19,6 +19,9 @@ import {
   type SelectVariant,
 } from "./selectStyles";
 
+/** Secondary text (headings, hints, the trailing note): the theme's ink-2, with a fallback where a brand has none. */
+const MUTED_TEXT = "text-[var(--ink-2,#6b5f53)]";
+
 export type ComboboxOption<T extends string = string> = {
   value: T;
   label: string;
@@ -232,7 +235,7 @@ export function Combobox<T extends string = string>({
         return (
           <Fragment key={item.value}>
             {heading ? (
-              <li role="presentation" className="px-3 pb-1 pt-2 text-[0.75rem] font-semibold text-[var(--ink-2,#6b5f53)]">
+              <li role="presentation" className={`px-3 pb-1 pt-2 text-[0.75rem] font-semibold ${MUTED_TEXT}`}>
                 {heading}
               </li>
             ) : null}
@@ -248,14 +251,14 @@ export function Combobox<T extends string = string>({
             >
               {item.leading}
               <span className="min-w-0 flex-1 truncate">{item.label}</span>
-              {item.trailing ? <span className="shrink-0 text-[var(--ink-2,#6b5f53)]">{item.trailing}</span> : null}
+              {item.trailing ? <span className={`shrink-0 ${MUTED_TEXT}`}>{item.trailing}</span> : null}
               {selected ? <SelectCheck /> : null}
             </li>
           </Fragment>
         );
       })}
       {shown.length === 0 ? (
-        <li role="presentation" className="px-3 py-3 text-[0.875rem] text-[var(--ink-2,#6b5f53)]">
+        <li role="presentation" className={`px-3 py-3 text-[0.875rem] ${MUTED_TEXT}`}>
           {noMatch ?? t("ui.select.noMatch")}
         </li>
       ) : null}
@@ -295,7 +298,7 @@ export function Combobox<T extends string = string>({
         {renderTrigger ? (
           renderTrigger(current)
         ) : (
-          <span className={`flex min-w-0 items-center gap-2 truncate ${current ? "" : "text-[var(--ink-2,#6b5f53)]"}`}>
+          <span className={`flex min-w-0 items-center gap-2 truncate ${current ? "" : MUTED_TEXT}`}>
             {current?.leading}
             <span className="truncate">{current ? current.label : (placeholder ?? "")}</span>
           </span>
