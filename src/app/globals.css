@@ -206,6 +206,8 @@ html.dark {
   --color-bone: #dfd3bf;
   --color-gold: #b5883e;
   --color-gold-light: #cda766;
+  /* The chat launcher's spark icon on its dark pill. UAE-G377. */
+  --color-gold-spark: #e8c48f;
   --color-gold-text: var(--sa-text-gold);
   --color-ash: var(--sa-bg-ash);
   --color-sa-primary: var(--sa-text-primary);
