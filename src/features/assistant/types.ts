@@ -28,6 +28,11 @@ export type AssistantCard = {
   offer?: { badge: string; percent?: number | null; title: string; path: string | null };
   /** "Only 3 left": the market's exact stock when it is low (the shop's own rule, UAE-G103). */
   fewLeft?: number;
+  /**
+   * Why this product fits the request, from the facts it matched ("Oud, as you asked · Within your
+   * AED 400.00"), in the chat's language (UAE-G70). Absent when nothing matched.
+   */
+  fit?: string;
 };
 
 /** One size of a product on a card. */
