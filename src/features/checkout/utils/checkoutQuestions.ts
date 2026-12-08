@@ -1,4 +1,5 @@
-import type { CheckoutAnswers, CheckoutQuestion } from "../types/checkout";
+import type { ComboboxOption } from "@/components/ui/select/Combobox";
+import type { CheckoutAnswers, CheckoutQuestion, CheckoutQuestionOption } from "../types/checkout";
 
 /** Longest one-line (TEXT) answer the backend stores. */
 export const TEXT_ANSWER_MAX = 200;
@@ -49,4 +50,22 @@ export function isAnswerMissing(question: CheckoutQuestion, value: string | null
   if (!question.required) return false;
   const answer = (value ?? "").trim();
   return question.type === "CHECKBOX" ? answer !== "true" : answer === "";
+}
+
+/**
+ * A country question's options for the searchable dropdown (UAE-G671), the same in every brand:
+ * the backend's search words (code, nationality words, short forms, other scripts) find each
+ * country, and the suggested countries come first under their own heading.
+ */
+export function countryQuestionOptions(
+  options: readonly CheckoutQuestionOption[],
+  groups: { suggested: string; all: string },
+): ComboboxOption[] {
+  const anyPinned = options.some((option) => option.pinned);
+  return options.map((option) => ({
+    value: option.value,
+    label: option.label,
+    keywords: [option.value, ...(option.keywords ?? [])],
+    ...(anyPinned ? { group: option.pinned ? groups.suggested : groups.all } : {}),
+  }));
 }

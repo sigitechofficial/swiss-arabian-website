@@ -1,10 +1,11 @@
 "use client";
 
-import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
+import { Fragment, useEffect, useId, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import { BottomSheet } from "../BottomSheet";
 import { SelectCheck, SelectChevron } from "./Select";
 import { SHEET_QUERY, useMediaQuery } from "./useMediaQuery";
+import { rankComboboxOptions } from "./comboboxSearch";
 import {
   dropdownList,
   dropdownPanel,
@@ -28,6 +29,11 @@ export type ComboboxOption<T extends string = string> = {
   leading?: ReactNode;
   /** Shown after the label, muted (e.g. "+971"). */
   trailing?: ReactNode;
+  /**
+   * The heading of the group the option opens or continues (e.g. "Suggested"). Shown above the
+   * group while nothing is typed; a search lists the options by how well they match.
+   */
+  group?: string;
 };
 
 /** Every word typed must start a word of the label or keywords, in any order, ignoring case and accents. */
@@ -117,7 +123,9 @@ export function Combobox<T extends string = string>({
   const [query, setQuery] = useState("");
   const [active, setActive] = useState(0);
   const current = options.find((item) => item.value === value) ?? null;
-  const shown = useMemo(() => options.filter((item) => comboboxMatches(item, query)), [options, query]);
+  // Best matches first (UAE-G671): a whole word or code, then starts, then contains, then a
+  // close spelling when nothing else matches. No search: the list's own order.
+  const shown = useMemo(() => rankComboboxOptions(options, query).map((found) => found.option), [options, query]);
 
   const openMenu = () => {
     if (disabled) return;
@@ -161,7 +169,10 @@ export function Combobox<T extends string = string>({
     const first = shownFor(next);
     setActive(first >= 0 ? first : 0);
   };
-  const shownFor = (text: string) => options.findIndex((item) => !item.disabled && comboboxMatches(item, text));
+  const shownFor = (text: string) => {
+    const first = rankComboboxOptions(options, text).find((found) => !found.option.disabled);
+    return first ? options.indexOf(first.option) : -1;
+  };
 
   const onInputKey = (event: KeyboardEvent<HTMLInputElement>) => {
     const visible = shown.map((item) => options.indexOf(item)).filter((index) => !options[index]?.disabled);
@@ -214,26 +225,33 @@ export function Combobox<T extends string = string>({
 
   const list = (
     <ul ref={listRef} id={listId} role="listbox" aria-labelledby={labelId} className="m-0 list-none p-0">
-      {shown.map((item) => {
+      {shown.map((item, position) => {
         const index = options.indexOf(item);
         const selected = item.value === value;
+        const heading = !query.trim() && item.group && item.group !== shown[position - 1]?.group ? item.group : null;
         return (
-          <li
-            key={item.value}
-            id={`${id}-option-${index}`}
-            role="option"
-            aria-selected={selected}
-            aria-disabled={item.disabled || undefined}
-            className={`${optionBase} justify-start ${sheet ? optionSheet : ""} ${index === active ? optionActive : ""} ${selected ? optionSelected : ""}`}
-            onPointerEnter={() => setActive(index)}
-            onPointerDown={(event) => event.preventDefault()}
-            onClick={() => choose(item)}
-          >
-            {item.leading}
-            <span className="min-w-0 flex-1 truncate">{item.label}</span>
-            {item.trailing ? <span className="shrink-0 text-[var(--ink-2,#6b5f53)]">{item.trailing}</span> : null}
-            {selected ? <SelectCheck /> : null}
-          </li>
+          <Fragment key={item.value}>
+            {heading ? (
+              <li role="presentation" className="px-3 pb-1 pt-2 text-[0.75rem] font-semibold text-[var(--ink-2,#6b5f53)]">
+                {heading}
+              </li>
+            ) : null}
+            <li
+              id={`${id}-option-${index}`}
+              role="option"
+              aria-selected={selected}
+              aria-disabled={item.disabled || undefined}
+              className={`${optionBase} justify-start ${sheet ? optionSheet : ""} ${index === active ? optionActive : ""} ${selected ? optionSelected : ""}`}
+              onPointerEnter={() => setActive(index)}
+              onPointerDown={(event) => event.preventDefault()}
+              onClick={() => choose(item)}
+            >
+              {item.leading}
+              <span className="min-w-0 flex-1 truncate">{item.label}</span>
+              {item.trailing ? <span className="shrink-0 text-[var(--ink-2,#6b5f53)]">{item.trailing}</span> : null}
+              {selected ? <SelectCheck /> : null}
+            </li>
+          </Fragment>
         );
       })}
       {shown.length === 0 ? (
