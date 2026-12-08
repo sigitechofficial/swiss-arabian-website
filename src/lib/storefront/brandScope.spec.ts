@@ -1,13 +1,20 @@
 import { describe, expect, it } from "vitest";
-import { storefrontContextQuery, toAuthSalesChannelCode } from "@/lib/storefront/context";
+import { storefrontContextQuery, toAuthZoneCode } from "@/lib/storefront/context";
 import { useUiStore } from "@/stores/useUiStore";
 import { readPromotionSnapshot } from "@/features/promotions/types/promotions";
 import { storefrontHostFromHeaderValues } from "@/lib/api/storefrontHost";
 
+describe("toAuthZoneCode (UAE-G612)", () => {
+  it("keeps the market code as the backend sent it, without surrounding spaces", () => {
+    expect(toAuthZoneCode(" UAE ")).toBe("UAE");
+    expect(toAuthZoneCode("uae")).toBe("uae");
+    expect(toAuthZoneCode(null)).toBe("");
+  });
+});
+
 describe("brand scoped storefront context", () => {
   it("sends the selected market channel unchanged and does not invent one", () => {
     useUiStore.setState({ catalogContext: null, selectedMarketId: null });
-    expect(toAuthSalesChannelCode("MKT")).toBe("platform_sa_mkt");
     const bare = storefrontContextQuery({ zoneCode: "MKT" });
     expect(bare).toContain("zoneCode=MKT");
     expect(bare).not.toContain("salesChannelCode=");
