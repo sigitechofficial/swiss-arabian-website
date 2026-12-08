@@ -11,6 +11,8 @@ export type StoreUser = {
   phoneE164?: string;
   zoneId?: string;
   isEmailVerified?: boolean;
+  /** YYYY-MM-DD; null when none is on file, undefined when the server did not say. */
+  dateOfBirth?: string | null;
 };
 
 type AuthState = {

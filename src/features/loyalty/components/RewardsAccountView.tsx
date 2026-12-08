@@ -6,6 +6,8 @@ import { accountContainer } from "@/features/account/constants/accountLayout";
 import { AccountBreadcrumb } from "@/features/account/components/AccountBreadcrumb";
 import { AccountPageShell } from "@/features/account/components/AccountPageShell";
 import { formatMoney } from "@/lib/format/money";
+import { LocaleLink } from "@/lib/i18n/LocaleLink";
+import { DATE_OF_BIRTH_ID } from "@/features/account/components/AccountDateOfBirthRow";
 import { useLoyaltyAccount } from "../hooks/useLoyaltyAccount";
 import { useOmnichannelRefresh } from "../hooks/useOmnichannelRefresh";
 import {
@@ -26,6 +28,34 @@ import {
   RewardsTierHistory,
   RewardsTierSection,
 } from "./RewardsTierSection";
+
+/**
+ * UAE-G659: the market's birthday bonus with its real points, shown only while the market pays
+ * it; asks for the date of birth when none is on file.
+ */
+function BirthdayBonusNote({ wallet }: { wallet: LoyaltyWalletView }) {
+  const t = useShopCopy();
+  const bonus = wallet.birthdayBonus;
+  if (!bonus) return null;
+  return (
+    <div className="mt-4 min-w-0 rounded-lg border border-sa-border px-4 py-3" data-testid="rewards-birthday-bonus">
+      <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-sa-muted">
+        {t("loyalty.birthdayBonus")}
+      </p>
+      <p className="mt-1 text-[14px] text-sa-primary">
+        {t("loyalty.birthdayBonusText", { points: formatPoints(bonus.points) })}
+      </p>
+      {bonus.dateOfBirthOnFile ? null : (
+        <LocaleLink
+          href={`/account/profile#${DATE_OF_BIRTH_ID}`}
+          className="mt-2 inline-block text-[12px] font-semibold text-terra hover:underline"
+        >
+          {t("loyalty.birthdayBonusAddDate")}
+        </LocaleLink>
+      )}
+    </div>
+  );
+}
 
 function RewardsSummary({ wallet }: { wallet: LoyaltyWalletView }) {
   const marketCurrency = useMarketCurrency();
@@ -50,6 +80,7 @@ function RewardsSummary({ wallet }: { wallet: LoyaltyWalletView }) {
         <p className="mt-4 max-w-[420px] text-[13px] leading-relaxed text-sa-secondary">
           {t("loyalty.startEarning")}
         </p>
+        <BirthdayBonusNote wallet={wallet} />
       </section>
     );
   }
@@ -108,6 +139,7 @@ function RewardsSummary({ wallet }: { wallet: LoyaltyWalletView }) {
           </p>
         </div>
       ) : null}
+      <BirthdayBonusNote wallet={wallet} />
     </section>
   );
 }
