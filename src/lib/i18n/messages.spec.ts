@@ -26,6 +26,13 @@ const LANGUAGE_FILES = readdirSync(MESSAGE_DIR)
  */
 const ENGLISH_ON_PURPOSE: Record<string, string[]> = {
   ar: [
+    // Amwal return page and payment note (2026-12-08): new English wording, read in English
+    // until the translation pack brings the Arabic (AGENTS.md rule 7).
+    "pages.title.amwalConfirming",
+    "checkout.amwal.confirming",
+    "checkout.amwal.notPaidBody",
+    "checkout.amwal.unconfirmedBody",
+    "checkout.method.amwalNote",
     // Newsletter sign-up, consent line and email-link pages (UAE-G356, 2026-12-06): new English wording,
     // read in English until the translation pack brings the Arabic (AGENTS.md rule 7).
     "newsletter.consent",
