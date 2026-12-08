@@ -48,7 +48,16 @@ export function PromotionUnlockNote({
     ? offerNotes.filter((entry) => !entry.freeShipping).map((entry) => entry.note)
     : qualificationNotes;
 
-  const conflicts = promotionConflictNotes(snapshot?.rejected, t);
+  // Offers by code, so a conflict note names an automatic offer, not its internal code.
+  const offerNames = new Map(
+    offers.flatMap((offer) => {
+      const name = offer.title?.trim() || offer.label?.trim();
+      return name
+        ? [offer.code, offer.campaignCode].flatMap((code) => (code?.trim() ? [[code.trim().toUpperCase(), name] as const] : []))
+        : [];
+    }),
+  );
+  const conflicts = promotionConflictNotes(snapshot?.rejected, t, currency, offerNames);
   const bundleNotes = setBundleNotes(offers, snapshot);
 
   useEffect(() => {

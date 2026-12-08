@@ -8,6 +8,7 @@ import { pageContainer } from "@/styles/siteChrome";
 import { related as relatedSection, relatedAll, relatedGrid, relatedHead, relatedTitle } from "@/styles/pdpChrome";
 import type { CatalogProduct } from "../../constants/catalogProducts";
 import { PdpRelatedCard } from "./PdpRelatedCard";
+import { useCardOffers } from "@/features/promotions/hooks/useCardOffers";
 
 type PdpRelatedRailProps = {
   id: string;
@@ -28,6 +29,7 @@ export function PdpRelatedRail({
   surface,
 }: PdpRelatedRailProps) {
   const t = useShopCopy();
+  const cardOffer = useCardOffers(products.map((item) => item.id));
   if (!products.length) return null;
 
   return (
@@ -43,7 +45,7 @@ export function PdpRelatedRail({
         </div>
         <ul className={relatedGrid} role="list">
           {products.map((item) => (
-            <PdpRelatedCard key={item.id} product={item} collectionSlug={collectionSlug} />
+            <PdpRelatedCard key={item.id} product={item} collectionSlug={collectionSlug} {...cardOffer(item.id)} />
           ))}
         </ul>
       </div>

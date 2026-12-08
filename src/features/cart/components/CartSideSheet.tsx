@@ -21,6 +21,9 @@ import { EarnPreviewNote } from "@/features/loyalty/components/EarnPreviewNote";
 import { LoyaltyDrawerNote } from "@/features/loyalty/components/LoyaltyDrawerNote";
 import { useEarnPreview } from "@/features/loyalty/hooks/useEarnPreview";
 import { useApplicablePromotions } from "@/features/promotions/hooks/useApplicablePromotions";
+import { useCardOffers } from "@/features/promotions/hooks/useCardOffers";
+import { OnSaleNote } from "@/features/promotions/components/OnSaleNote";
+import { PromoPrice, promoPriceBelow } from "@/features/catalog/components/MarkdownPrice";
 import { useGiftChoiceStore } from "@/features/promotions/giftChoiceStore";
 import { useUiStore } from "@/stores/useUiStore";
 import { showsDistinctSize } from "../utils/showsDistinctSize";
@@ -207,6 +210,8 @@ export function CartSideSheet() {
   const recs = useMerchRail(MERCH_RAIL_SLUGS.cartLayer, [], { enabled: open }).slice(0, 6);
   const applicable = useApplicablePromotions().data;
   const promotionRecs = applicable?.recommendations?.products ?? [];
+  // Gap 37: suggestions show the promo price like product cards (ids only once the rail loaded).
+  const cardOffer = useCardOffers(recs.map((product) => product.id));
 
   return (
     <SideSheet
@@ -374,6 +379,7 @@ export function CartSideSheet() {
                 {recs.map((product, recIndex) => {
                   const canAdd = Boolean(product.variantId || product.sku);
                   const pressed = addedRecs.has(product.id);
+                  const offerPrice = promoPriceBelow(product.price, cardOffer(product.id).promoPrice);
                   return (
                     <article
                       className={cartRec}
@@ -390,7 +396,13 @@ export function CartSideSheet() {
                       <div className={cartRecCopy}>
                         <p className={cartRecName}>{product.title}</p>
                         <p className={cartRecPrice}>
-                          {product.price == null ? copy("cart.unavailable.UNAVAILABLE") : formatMoney(product.price, product.currency)}
+                          {product.price == null ? (
+                            copy("cart.unavailable.UNAVAILABLE")
+                          ) : offerPrice != null ? (
+                            <PromoPrice price={product.price} promoPrice={offerPrice} markdown={product.markdown} currency={product.currency} className="ms-[6px]" />
+                          ) : (
+                            formatMoney(product.price, product.currency)
+                          )}
                         </p>
                         <p className={cartRecSize}>{copy("cart.drawer.recSize")}</p>
                       </div>
@@ -437,6 +449,7 @@ export function CartSideSheet() {
         {lines.length > 0 ? (
           <footer className={drawerFoot}>
             <PromotionProgressRail surface="drawer" inset={false} />
+            <OnSaleNote />
             <div className={drawerTotalRow}>
               <span>{copy("orders.total")}</span>
               <strong>

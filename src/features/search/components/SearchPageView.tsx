@@ -16,6 +16,7 @@ import { CatalogInfiniteSentinel } from "@/features/catalog/components/CatalogIn
 import { toCatalogProducts } from "@/features/catalog/utils/toCatalogProduct";
 import type { CatalogSearchSort } from "@/features/catalog/api/catalog.service";
 import { WishlistStatusScope } from "@/features/wishlist/components/WishlistStatusScope";
+import { useCardOffers } from "@/features/promotions/hooks/useCardOffers";
 import {
   SEARCH_IDLE_SHORTCUTS,
   SEARCH_MIN_QUERY_LENGTH,
@@ -77,6 +78,8 @@ export function SearchPageView({
   const showDiscover = !hasQuery || tooShortQuery || (!isLoading && !isError && !products.length);
   const newest = useNewLaunchesPreview(showDiscover, 4);
   const cards = toCatalogProducts(products);
+  // Gap 37: the same offer line and promo price as the collection grid.
+  const cardOffer = useCardOffers(cards.map((product) => product.id));
 
   useEffect(() => {
     if (trimmed.length >= SEARCH_MIN_QUERY_LENGTH) rememberSearchQuery(trimmed);
@@ -200,6 +203,7 @@ export function SearchPageView({
                     key={product.id}
                     product={product}
                     hideAdd={product.isSellable === false}
+                    {...cardOffer(product.id)}
                   />
                 ))}
               </ul>
@@ -229,6 +233,8 @@ function SearchDiscover({
   newest: ReturnType<typeof useNewLaunchesPreview>;
 }) {
   const t = useShopCopy();
+  const newestCards = toCatalogProducts(newest);
+  const cardOffer = useCardOffers(newestCards.map((product) => product.id));
   return (
     <div>
       <div className="mx-auto flex max-w-[460px] flex-col items-center px-4 pt-8 pb-6 text-center">
@@ -263,11 +269,12 @@ function SearchDiscover({
           </div>
           <WishlistStatusScope>
             <ul className={searchProductGrid} role="list">
-              {toCatalogProducts(newest).map((product) => (
+              {newestCards.map((product) => (
                 <CatalogProductCard
                   key={product.id}
                   product={product}
                   hideAdd={product.isSellable === false}
+                  {...cardOffer(product.id)}
                 />
               ))}
             </ul>

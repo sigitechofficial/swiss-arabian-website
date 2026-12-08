@@ -2,7 +2,7 @@ import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import { PromotionCampaignTile } from "@/features/promotions/components/PromotionOffers";
 import { WishlistStatusScope } from "@/features/wishlist/components/WishlistStatusScope";
 import { catalogOfferTile, productGrid } from "@/styles/shopChrome";
-import { badgeForProduct, type DiscoveryOffer, type PromotionDiscovery } from "@/features/promotions/types/discovery";
+import { cardOfferFor, type DiscoveryOffer, type PromotionDiscovery } from "@/features/promotions/types/discovery";
 import type { CatalogProduct } from "../../constants/catalogProducts";
 import { gridEmpty } from "../../catalogChrome";
 import { CatalogProductCard, type CardImagePriority } from "./CatalogProductCard";
@@ -35,14 +35,13 @@ export function CatalogGrid({ products, collectionSlug, campaignTiles, discovery
     <WishlistStatusScope>
       <ul className={productGrid} role="list">
         {products.flatMap((product, index) => {
-          const badge = badgeForProduct(discovery, product.id);
+          const offer = cardOfferFor(discovery, product.id);
           const card = (
             <CatalogProductCard
               key={product.id}
               product={product}
               collectionSlug={collectionSlug}
-              promotionBadge={badge?.badge}
-              promotionLabel={badge?.title}
+              {...offer}
               imagePriority={cardImagePriority(index)}
             />
           );

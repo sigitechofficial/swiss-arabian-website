@@ -46,6 +46,19 @@ export function appliedOfferRows(
     .filter((item) => item.kind !== "COUPON" && !(hideGifts && isGiftApplied(item)))
     .map((item, index) => {
       const view = appliedPromotionView(item, data, t);
+      // A gift with purchase the quote lists (gap 80): named, with no amount, since its price
+      // is not taken off the total.
+      if (isGiftApplied(item)) {
+        return {
+          key: `${item.kind}-${item.code ?? "gift"}-${index}`,
+          code: item.code?.trim() || null,
+          label: view.label,
+          kind: "status" as const,
+          amount: 0,
+          tierPercent: null,
+          status: t("promotions.applied.freeGift"),
+        };
+      }
       const quoted = view.amount != null && view.amount > 0;
       const partialShipping = item.level === "SHIPPING" && !isFreeShippingBenefit(item) && quoted;
       const fixedBxgy = isFixedAmountBxgy(item) && quoted;

@@ -3,6 +3,8 @@
 import { formatMoney } from "@/lib/format/money";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import type { CatalogProduct } from "@/features/catalog/constants/catalogProducts";
+import { PromoPrice, promoPriceBelow } from "@/features/catalog/components/MarkdownPrice";
+import { useCardOffers } from "@/features/promotions/hooks/useCardOffers";
 import {
   checkoutAddon,
   checkoutAddonAdd,
@@ -22,6 +24,7 @@ export function CheckoutAddonRow({
   onAdd,
   compact = false,
   disabled = false,
+  promoPrice,
 }: {
   product: CatalogProduct;
   adding: boolean;
@@ -29,8 +32,11 @@ export function CheckoutAddonRow({
   compact?: boolean;
   /** Shown but not addable (e.g. static items with no live SKU yet). */
   disabled?: boolean;
+  /** Contract C5 (gap 37): the price after an automatic discount with no condition. */
+  promoPrice?: number | null;
 }) {
   const t = useShopCopy();
+  const offerPrice = promoPriceBelow(product.price, promoPrice);
   const unavailableLabel = t("cart.addon.unavailable", { name: product.title });
   return (
     <article
@@ -50,7 +56,11 @@ export function CheckoutAddonRow({
       <div>
         <p className={checkoutAddonName}>{product.title}</p>
         <p className={checkoutAddonPrice}>
-          {formatMoney(product.price ?? 0, product.currency)}
+          {offerPrice != null && product.price != null ? (
+            <PromoPrice price={product.price} promoPrice={offerPrice} markdown={product.markdown} currency={product.currency} className="ms-[6px]" />
+          ) : (
+            formatMoney(product.price ?? 0, product.currency)
+          )}
         </p>
       </div>
       <button
@@ -86,6 +96,7 @@ export function MissThisSwiper({
   canAdd?: (product: CatalogProduct) => boolean;
 }) {
   const t = useShopCopy();
+  const cardOffer = useCardOffers(products.map((product) => product.id));
   return (
     <div className={checkoutMiss} aria-labelledby="checkout-miss-heading">
       <div className={checkoutMissHead}>
@@ -101,6 +112,7 @@ export function MissThisSwiper({
             adding={addingSlug === product.slug}
             onAdd={onAdd}
             disabled={canAdd ? !canAdd(product) : false}
+            promoPrice={cardOffer(product.id).promoPrice}
             compact
           />
         ))}

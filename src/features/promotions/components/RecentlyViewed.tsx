@@ -4,10 +4,12 @@ import { CatalogProductCard } from "@/features/catalog/components/catalog/Catalo
 import { related, relatedGrid, relatedHead, relatedTitle } from "@/styles/pdpChrome";
 import { pageContainer } from "@/styles/siteChrome";
 import { useRecentlyViewedProducts } from "../hooks/useRecentlyViewedProducts";
+import { useCardOffers } from "../hooks/useCardOffers";
 
 /** Swiss Arabian's "Recently viewed" row on the product page (data: useRecentlyViewedProducts). */
 export function RecentlyViewed({ excludeProductId }: { excludeProductId: string }) {
   const { products, heading } = useRecentlyViewedProducts(excludeProductId);
+  const cardOffer = useCardOffers(products.map((product) => product.id));
   if (products.length === 0) return null;
 
   return (
@@ -20,7 +22,7 @@ export function RecentlyViewed({ excludeProductId }: { excludeProductId: string 
         </div>
         <ul className={relatedGrid} role="list">
           {products.map((product) => (
-            <CatalogProductCard key={product.id} product={product} dense={false} />
+            <CatalogProductCard key={product.id} product={product} dense={false} {...cardOffer(product.id)} />
           ))}
         </ul>
       </div>
