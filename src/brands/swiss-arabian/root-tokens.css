@@ -4,9 +4,11 @@
  * brand's scoped tokens never reach them (UAE-G247: the chat was white on white on Sapil).
  * Imported by this brand's BrandHead, so only a Swiss Arabian build carries it.
  * --brand-accent is Swiss Arabian's terra: globals.css --sa-action-primary, its one source (UAE-G372).
+ * --brand-spark is the chat launcher's spark icon on its dark pill (UAE-G377).
  * --brand-ink is its text colour, --sa-text-primary (follows dark mode; UAE-G478).
  */
 :root {
   --brand-accent: var(--sa-action-primary);
   --brand-ink: var(--sa-text-primary);
+  --brand-spark: #e8c48f;
 }
