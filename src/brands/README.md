@@ -5,7 +5,7 @@ The storefront runs several brands (Swiss Arabian, Sapil, more later) from one c
 | Piece | Where | Per brand? |
 |---|---|---|
 | Settings: name, hosts, logo, IDs, feature flags | `src/lib/brand/brands/<brand>.ts` (see `src/lib/brand/README.md`) | yes |
-| Design system: tokens, fonts, components | `src/brands/<theme>/` (Sapil: `theme.css`, `fonts.ts`, `ui/`) | yes |
+| Design system: tokens, fonts, components | `src/brands/<theme>/` (Sapil: `theme.css`, `fonts.ts`, `ui/`; Swiss Arabian: `theme.css`, its palette) | yes |
 | The page's one Tailwind entry (`@brand-styles`) | `src/brands/<theme>/styles.css` | yes |
 | Page components for every route | `src/brands/<theme>/brand-ui.ts` (+ `brand-ui.client.ts`) | yes |
 | Routes, data loading, SEO metadata | `src/app/[site]/[locale]/**` | shared |

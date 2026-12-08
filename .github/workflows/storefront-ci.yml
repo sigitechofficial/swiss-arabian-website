@@ -14,9 +14,12 @@ on:
       - main
       - develop
       - infra/azure-dev-deployment
+  # The Azure deploy calls this workflow on the commit it deploys (UAE-G385).
+  workflow_call:
 
 concurrency:
-  group: storefront-ci-${{ github.ref }}
+  # The workflow name keeps a deploy's own CI run apart from the push run on the same ref.
+  group: storefront-ci-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
 permissions:

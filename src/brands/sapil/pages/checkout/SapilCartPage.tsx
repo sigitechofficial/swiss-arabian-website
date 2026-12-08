@@ -18,10 +18,23 @@ import { SapilAppliedOffers } from "../../components/bag/SapilAppliedOffers";
 import { SapilEmptyBagPicks, SapilQuickAdd } from "../../components/bag/SapilBagPicks";
 import { SapilPaymentConfirming } from "../../components/bag/SapilPaymentConfirming";
 import { ReturnTermsNote } from "@/features/afterSales/components/ReturnTermsNote";
-import { CheckoutEmptyCard, OrderSummary, type SummaryTotalRow } from "../../components/checkout/CheckoutParts";
+import { OrderSummary, type SummaryTotalRow } from "../../components/checkout/CheckoutParts";
+import { EmptyStatePanel, HelpLinksPanel, type HelpLink } from "../../components/account/AccountChrome";
+import { CircleHelp, MessageCircle, ShoppingBag, Truck } from "lucide-react";
 import { SapilPointsBox } from "../../components/checkout/SapilPointsBox";
 import { loyaltyLineFromQuote } from "@/features/loyalty/hooks/useLoyaltyRedemption";
 import { SapilLink, SapilSkeleton, richText, useSapilMoney, useSapilMoneyParts } from "../../components/commerce/shared";
+
+/** Help beside an empty bag (the same panel as the account, tracking and contact pages). */
+const BAG_HELP: HelpLink[] = [
+  { href: "/track", label: "account.dashTrack", icon: Truck },
+  { href: "/faq", label: "account.dashFaq", icon: CircleHelp },
+  { href: "/pages/contact", label: "account.dashContact", icon: MessageCircle },
+];
+
+function BagHelpPanel() {
+  return <HelpLinksPanel id="bag-help" links={BAG_HELP} />;
+}
 
 /** `/cart`: the drawer's lines on a page, with the checkout summary column (design-system page). */
 export function SapilCartPage() {
@@ -47,25 +60,33 @@ export function SapilCartPage() {
   }
 
   if (bag.isEmpty) {
+    // In the account pages' layout: a sand band above the footer, the empty state and the
+    // suggestions as panels, the other help beside them.
     return (
-      <Wrap className="w-full pt-[32px] pb-[88px] max-900:pb-[56px] min-h-[70vh]">
-        <Breadcrumbs label={t("content.breadcrumb")} items={crumbs} LinkComponent={SapilLink} />
-        <div className="mt-[24px]">
-          <CheckoutEmptyCard
-            title={t("bag.emptyTitle")}
-            body={t("bag.emptyBody")}
-            actions={
-              <Button href="/products" LinkComponent={SapilLink}>
-                {t("bag.emptyCta")}
-              </Button>
-            }
-          />
-          {/* Suggestions to start again, as on Swiss Arabian's empty bag. */}
-          <div className="mt-[32px]">
-            <SapilEmptyBagPicks surface="empty-cart" />
+      <div className="flex-1 bg-sapil-sand border-b border-sapil-line-2">
+        <Wrap className="w-full pt-[20px] pb-[64px] max-900:pb-[48px]">
+          <Breadcrumbs label={t("content.breadcrumb")} items={crumbs} LinkComponent={SapilLink} />
+          <p className="pt-[16px] pb-[20px] text-[11px] font-[600] uppercase tracking-[.18em] text-sapil-accent">{t("bag.pageCrumbBag")}</p>
+          <div className="grid grid-cols-[minmax(0,1fr)_minmax(280px,340px)] items-start gap-[clamp(20px,3vw,32px)] max-900:grid-cols-[minmax(0,1fr)]">
+            <div className="flex min-w-0 flex-col gap-[clamp(20px,3vw,28px)]">
+              <EmptyStatePanel
+                as="h1"
+                icon={ShoppingBag}
+                title={t("bag.emptyTitle")}
+                body={t("bag.emptyBody")}
+                action={
+                  <Button href="/products" LinkComponent={SapilLink}>
+                    {t("bag.emptyCta")}
+                  </Button>
+                }
+              />
+              {/* Suggestions to start again, as on Swiss Arabian's empty bag. */}
+              <SapilEmptyBagPicks surface="empty-cart" layout="panels" />
+            </div>
+            <BagHelpPanel />
           </div>
-        </div>
-      </Wrap>
+        </Wrap>
+      </div>
     );
   }
 

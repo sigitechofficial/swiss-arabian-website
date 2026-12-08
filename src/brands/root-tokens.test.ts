@@ -89,3 +89,42 @@ describe("brand ink at the page root (shared widgets, UAE-G478)", () => {
     expect(read(file)).not.toMatch(/(^|[^\w-])(bg|text|border|ring|fill|stroke|placeholder|decoration|from|to|via|outline|divide|shadow|accent|caret)-sa-primary\b|sapil-ink/);
   });
 });
+
+/**
+ * The consent banner's background and the type of everything outside a brand's subtree were
+ * Swiss Arabian's on Sapil too (its cream; Benton Sans, "GE SS" for Arabic script). The surface is
+ * `--brand-surface` at the root like the ink; Sapil's BrandHead sets its sans for both scripts.
+ */
+const rootSurface = (brand: string) =>
+  read(`brands/${brand}/root-tokens.css`).match(/:root\s*\{[^}]*--brand-surface:\s*(#[0-9a-f]{6}|var\(--[\w-]+\));/i)?.[1];
+
+describe("brand surface and type at the page root (shared widgets)", () => {
+  it.each(BRANDS)("%s sets --brand-surface at :root", (brand) => {
+    expect(rootSurface(brand)).toMatch(/^(#[0-9a-f]{6}|var\(--[\w-]+\))$/i);
+  });
+
+  it("Swiss Arabian's surface is its page background (unchanged for its widgets)", () => {
+    expect(rootSurface("swiss-arabian")).toBe("var(--sa-bg-page)");
+  });
+
+  it("Sapil's surface is its design system's paper", () => {
+    const paper = read("brands/sapil/theme.css").match(/--sapil-paper:\s*(#[0-9a-f]{6});/i)?.[1];
+    expect(rootSurface("sapil")).toBe(paper);
+  });
+
+  it("the host stylesheet turns the token into a Tailwind colour, and the banner uses it", () => {
+    expect(read("app/globals.css")).toContain("--color-brand-surface: var(--brand-surface);");
+    expect(read("components/layout/ConsentBanner.tsx")).toContain("bg-brand-surface");
+    expect(read("components/layout/ConsentBanner.tsx")).not.toMatch(/(^|[^\w-])bg-page\b/);
+  });
+
+  it("the Arabic-script typeface is the brand's, Swiss Arabian's \"GE SS\" by default", () => {
+    expect(read("app/globals.css")).toContain('font-family: var(--brand-font-arabic, "GE SS"), sans-serif;');
+  });
+
+  it("Sapil's head sets its sans as the page font for both scripts", () => {
+    const head = read("brands/sapil/BrandHead.tsx");
+    expect(head).toContain("--font-site:${SAPIL_SANS}");
+    expect(head).toContain("--brand-font-arabic:${SAPIL_SANS}");
+  });
+});

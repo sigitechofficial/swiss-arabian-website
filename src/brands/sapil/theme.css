@@ -253,6 +253,11 @@
     background: var(--sapil-paper, #f7f3ee);
     overflow-x: hidden;
   }
+  /* Sign-in pages: the form half is white, so the page behind it is white too. Otherwise
+     the paper colour shows as a band when the page bounces past its end while scrolling. */
+  :is(html, body):has([data-sapil-auth]) {
+    background: var(--sapil-white, #fff);
+  }
   [data-brand="sapil"] {
     background: var(--sapil-paper);
     color: var(--sapil-ink);

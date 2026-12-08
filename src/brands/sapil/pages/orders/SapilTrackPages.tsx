@@ -1,81 +1,110 @@
 "use client";
 
+import type { ReactNode } from "react";
+import { CircleHelp, MessageCircle, Package } from "lucide-react";
 import { useGuestOrderAfterSales } from "@/features/afterSales/hooks/useOrderAfterSales";
 import { useGuestTracking, useTrackLookup } from "@/features/tracking/hooks/useOrderTrackingLookup";
 import { SapilAfterSalesRequests, SapilAfterSalesStart } from "../../components/afterSales/SapilAfterSales";
-import { Button, Field, Wrap } from "../../ui";
+import { Breadcrumbs, Button, Field, Wrap } from "../../ui";
 import { buttonClass } from "../../ui/Button";
 import { useSapilCopy } from "../../i18n/SapilCopy";
 import { SapilLink, richText, useSapilDate, useSapilMoney } from "../../components/commerce/shared";
-import { StatusPill, statusText } from "../../components/account/AccountChrome";
-import { FormCard, FormMessage } from "../../components/account/FormCard";
+import { AccountPanel, HelpLinksPanel, StatusPill, statusText, type HelpLink } from "../../components/account/AccountChrome";
+import { FormMessage } from "../../components/account/FormCard";
 import { OrderStateCard, SapilOrderView } from "../../components/orders/SapilOrderView";
 import { orderSteps } from "../../components/orders/orderParts";
 import { trackingUnitCount } from "@/features/orders/utils/orderStatus";
 import { TrackingDetails, stoppedText, trackingStep, useDeliveryHighlight } from "../../components/orders/TrackingDetails";
 import { orderDisplayNumber } from "@/features/orders/utils/orderDisplayNumber";
 
-/** `/track`: find an order by number + tracking token (design-system form card). */
+/**
+ * The tracking pages' frame, in the account pages' layout: a sand band that ends in a hairline (so
+ * it stands apart from the footer), breadcrumbs, a small eyebrow and title, then the form panel and
+ * a help panel beside it (below it on phones).
+ */
+function TrackFrame({
+  lede,
+  signedIn,
+  signInHref,
+  children,
+}: {
+  lede: ReactNode;
+  signedIn: boolean;
+  /** Where "Sign in" returns to. */
+  signInHref: string;
+  children: ReactNode;
+}) {
+  const t = useSapilCopy();
+  const help: HelpLink[] = [
+    signedIn
+      ? { href: "/account/orders", label: "account.ordersTitle", icon: Package }
+      : { href: signInHref, label: "account.trackSignInShort", icon: Package },
+    { href: "/faq", label: "account.dashFaq", icon: CircleHelp },
+    { href: "/pages/contact", label: "account.dashContact", icon: MessageCircle },
+  ];
+  return (
+    <div className="flex-1 bg-sapil-sand border-b border-sapil-line-2">
+      <Wrap className="pt-[20px] pb-[64px] max-900:pb-[48px]">
+        <Breadcrumbs
+          label={t("content.breadcrumb")}
+          items={[{ label: t("account.home"), href: "/" }, { label: t("account.trackEyebrow") }]}
+          LinkComponent={SapilLink}
+        />
+        <header className="pt-[16px] pb-[28px]">
+          <p className="mb-[10px] text-[11px] font-[600] uppercase tracking-[.18em] text-sapil-accent">{t("account.trackEyebrow")}</p>
+          <h1 className="font-sapil-display text-[clamp(1.45rem,2.2vw,1.85rem)] leading-[1.08] tracking-[-0.015em]">
+            {t("account.trackTitle")} {t("account.trackAccent")}
+          </h1>
+          <p className="mt-[12px] max-w-[54ch] text-[13px] leading-[1.6] text-sapil-ink-2">{lede}</p>
+        </header>
+        <div className="grid grid-cols-[minmax(0,1fr)_minmax(280px,340px)] items-start gap-[clamp(20px,3vw,32px)] max-900:grid-cols-[minmax(0,1fr)]">
+          <AccountPanel id="track-form" title={t("account.trackFormTitle")}>
+            <div className="px-[24px] py-[20px] max-600:px-[20px]">{children}</div>
+          </AccountPanel>
+          <HelpLinksPanel id="track-help" links={help} />
+        </div>
+      </Wrap>
+    </div>
+  );
+}
+
+/** `/track`: find an order by number + tracking token. */
 export function SapilTrackLookupPage() {
   const t = useSapilCopy();
   const { isAuthenticated, orderNumber, setOrderNumber, token, setToken, error, submit } = useTrackLookup();
   return (
-    <Wrap>
-      <FormCard
-        eyebrow={t("account.trackEyebrow")}
-        title={t("account.trackTitle")}
-        accent={t("account.trackAccent")}
-        lede={t("account.trackLede")}
-        footer={
-          isAuthenticated
-            ? richText(t("account.trackSignedIn"), {
-                link: (
-                  <SapilLink href="/account/orders" className="underline">
-                    {t("account.ordersTitle")}
-                  </SapilLink>
-                ),
-              })
-            : richText(t("account.trackSignIn"), {
-                link: (
-                  <SapilLink href="/login?returnTo=%2Faccount%2Forders" className="underline">
-                    {t("account.trackSignInLink")}
-                  </SapilLink>
-                ),
-              })
-        }
-      >
-        <form onSubmit={submit} noValidate className="flex flex-col gap-[14px]">
-          <Field
-            id="track-number"
-            name="orderNumber"
-            label={t("account.trackNumber")}
-            placeholder={t("account.trackNumberPlaceholder")}
-            autoComplete="off"
-            spellCheck={false}
-            dir="ltr"
-            value={orderNumber}
-            onChange={(event) => setOrderNumber(event.target.value)}
-            error={error === "orderNumber" ? t("account.trackErrNumber") : undefined}
-          />
-          <Field
-            id="track-token"
-            name="token"
-            label={t("account.trackToken")}
-            optional={isAuthenticated ? t("account.trackTokenHint") : undefined}
-            placeholder={t("account.trackTokenPlaceholder")}
-            autoComplete="off"
-            spellCheck={false}
-            dir="ltr"
-            value={token}
-            onChange={(event) => setToken(event.target.value)}
-            error={error === "token" ? t("account.trackErrToken") : undefined}
-          />
-          <Button type="submit" className="w-full mt-[6px]">
-            {t("account.trackSubmit")}
-          </Button>
-        </form>
-      </FormCard>
-    </Wrap>
+    <TrackFrame lede={t("account.trackLede")} signedIn={isAuthenticated} signInHref="/login?returnTo=%2Faccount%2Forders">
+      <form onSubmit={submit} noValidate className="flex flex-col gap-[14px]">
+        <Field
+          id="track-number"
+          name="orderNumber"
+          label={t("account.trackNumber")}
+          placeholder={t("account.trackNumberPlaceholder")}
+          autoComplete="off"
+          spellCheck={false}
+          dir="ltr"
+          value={orderNumber}
+          onChange={(event) => setOrderNumber(event.target.value)}
+          error={error === "orderNumber" ? t("account.trackErrNumber") : undefined}
+        />
+        <Field
+          id="track-token"
+          name="token"
+          label={t("account.trackToken")}
+          optional={isAuthenticated ? t("account.trackTokenHint") : undefined}
+          placeholder={t("account.trackTokenPlaceholder")}
+          autoComplete="off"
+          spellCheck={false}
+          dir="ltr"
+          value={token}
+          onChange={(event) => setToken(event.target.value)}
+          error={error === "token" ? t("account.trackErrToken") : undefined}
+        />
+        <Button type="submit" className="w-full mt-[6px]">
+          {t("account.trackSubmit")}
+        </Button>
+      </form>
+    </TrackFrame>
   );
 }
 
@@ -172,49 +201,29 @@ export function SapilGuestTrackingPage({ orderNumber }: { orderNumber: string })
           : null;
 
   return (
-    <Wrap>
-      <FormCard
-        eyebrow={t("account.trackEyebrow")}
-        title={t("account.trackTitle")}
-        accent={t("account.trackAccent")}
-        lede={richText(t("account.trackTokenFor"), { number: <b dir="ltr">{orderNumber}</b> })}
-        footer={
-          tracking.isAuthenticated
-            ? richText(t("account.trackSignedIn"), {
-                link: (
-                  <SapilLink href="/account/orders" className="underline">
-                    {t("account.ordersTitle")}
-                  </SapilLink>
-                ),
-              })
-            : richText(t("account.trackSignIn"), {
-                link: (
-                  <SapilLink href={`/login?returnTo=${encodeURIComponent(tracking.pathname)}`} className="underline">
-                    {t("account.trackSignInLink")}
-                  </SapilLink>
-                ),
-              })
-        }
-      >
-        {tracking.notInAccount && !tracking.token ? <FormMessage tone="ok">{t("account.trackNotInAccount")}</FormMessage> : null}
-        <form onSubmit={tracking.lookup} noValidate className="flex flex-col gap-[14px]">
-          <Field
-            id="track-token"
-            name="token"
-            label={t("account.trackToken")}
-            placeholder={t("account.trackTokenPlaceholder")}
-            autoComplete="off"
-            spellCheck={false}
-            dir="ltr"
-            value={tracking.tokenInput}
-            onChange={(event) => tracking.setTokenInput(event.target.value)}
-            error={error ?? undefined}
-          />
-          <Button type="submit" className="w-full mt-[6px]">
-            {t("account.trackSubmit")}
-          </Button>
-        </form>
-      </FormCard>
-    </Wrap>
+    <TrackFrame
+      lede={richText(t("account.trackTokenFor"), { number: <b dir="ltr">{orderNumber}</b> })}
+      signedIn={tracking.isAuthenticated}
+      signInHref={`/login?returnTo=${encodeURIComponent(tracking.pathname)}`}
+    >
+      {tracking.notInAccount && !tracking.token ? <FormMessage tone="ok">{t("account.trackNotInAccount")}</FormMessage> : null}
+      <form onSubmit={tracking.lookup} noValidate className="flex flex-col gap-[14px]">
+        <Field
+          id="track-token"
+          name="token"
+          label={t("account.trackToken")}
+          placeholder={t("account.trackTokenPlaceholder")}
+          autoComplete="off"
+          spellCheck={false}
+          dir="ltr"
+          value={tracking.tokenInput}
+          onChange={(event) => tracking.setTokenInput(event.target.value)}
+          error={error ?? undefined}
+        />
+        <Button type="submit" className="w-full mt-[6px]">
+          {t("account.trackSubmit")}
+        </Button>
+      </form>
+    </TrackFrame>
   );
 }

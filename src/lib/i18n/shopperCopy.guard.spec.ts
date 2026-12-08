@@ -99,6 +99,9 @@ const SCOPE = [
   "features/blog/components/BlogArticlePageView.tsx",
   "features/blog/components/BlogRelatedArticles.tsx",
   "features/blog/components/BlogPageView.tsx",
+  "features/blog/components/BlogShareLinks.tsx",
+  "features/blog/components/BlogPagination.tsx",
+  "features/blog/components/BlogPostCard.tsx",
   "features/promotions/components/PromotionOffers.tsx",
   "features/promotions/components/ProductCompanions.tsx",
   "features/promotions/components/PromotionUnlockNote.tsx",
@@ -177,8 +180,10 @@ const ALLOWED: Record<string, string[]> = {
   "features/catalog/constants/productBadges.ts": ["best seller", "best sellers", "new launch", "new launches"],
   // The catalog's placeholder text, matched to hide it (not shown).
   "features/catalog/hooks/useProductDetailPage.ts": ["Product details will appear"],
-  // Social network names and typographic quotes.
-  "features/blog/components/BlogArticlePageView.tsx": ["Facebook", "Instagram", "&ldquo;", "&rdquo;"],
+  // Typographic quotes.
+  "features/blog/components/BlogArticlePageView.tsx": ["&ldquo;", "&rdquo;"],
+  // Social network names.
+  "features/blog/components/BlogShareLinks.tsx": ["Facebook", "Instagram"],
   // Inline CSS / class values the scan reads as words.
   "features/catalog/components/pdp/PdpInstalments.tsx": [
     "conic-gradient(var(--copper, #8c4435) {} deg, rgb(140 68 53 / 0.14) 0)",
@@ -197,6 +202,7 @@ const ALLOWED: Record<string, string[]> = {
     "Time left",
     "Close",
     "Message",
+    "Confirm your email with the link we just sent you. Your code works once it is confirmed.",
     "var(--font-heading, var(--font-serif, Georgia, 'Times New Roman', serif))",
     "@keyframes sa-onsite-fade { from { opacity: 0 } to { opacity: 1 } } @keyframes sa-onsite-zoom { from { opacity: 0; transform: scale(.92) } to { opacity: 1; transform: scale(1) } } @keyframes sa-onsite-slide-up { from { opacity: 0; transform: translateY(24px) } to { opacity: 1; transform: translateY(0) } } @keyframes sa-onsite-slide-down { from { opacity: 0; transform: translateY(-24px) } to { opacity: 1; transform: translateY(0) } } @media (prefers-reduced-motion: reduce) { [data-onsite-box] { animation: none !important } }",
     "12px solid transparent",

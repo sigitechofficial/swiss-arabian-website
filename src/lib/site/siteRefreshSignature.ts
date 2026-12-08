@@ -6,8 +6,16 @@ const MIN_SECRET_LENGTH = 32;
 const HOST = /^[a-z0-9.-]+\.[a-z]{2,}$/;
 const MAX_HOSTS = 500;
 
+/**
+ * What a refresh call expires: an address's integration settings (the call without a scope,
+ * as the backend has always sent it), or the pages built from the catalogue: prices, stock,
+ * visibility (UAE-G452).
+ */
+export type SiteRefreshScope = "integrations" | "catalog";
+const SCOPES: readonly SiteRefreshScope[] = ["integrations", "catalog"];
+
 export type SiteRefreshCheck =
-  | { ok: true; hosts: string[] }
+  | { ok: true; hosts: string[]; scope: SiteRefreshScope }
   | { ok: false; status: 400 | 401 | 503; message: string };
 
 /** `v1=<hex HMAC-SHA256 of "<timestamp>.<body>">`, as the backend signs it. */
@@ -42,10 +50,15 @@ export function checkSiteRefresh(input: {
     return { ok: false, status: 401, message: "Bad signature" };
   }
   let hosts: unknown;
+  let scope: unknown;
   try {
-    hosts = (JSON.parse(input.body) as { hosts?: unknown }).hosts;
+    ({ hosts, scope } = JSON.parse(input.body) as { hosts?: unknown; scope?: unknown });
   } catch {
     return { ok: false, status: 400, message: "Body is not JSON" };
+  }
+  scope ??= "integrations";
+  if (!SCOPES.includes(scope as SiteRefreshScope)) {
+    return { ok: false, status: 400, message: "Unknown refresh scope" };
   }
   if (!Array.isArray(hosts) || hosts.length === 0 || hosts.length > MAX_HOSTS) {
     return { ok: false, status: 400, message: "Name the addresses to refresh" };
@@ -54,5 +67,5 @@ export function checkSiteRefresh(input: {
   if (clean.some((h) => !HOST.test(h) || h.length > 253)) {
     return { ok: false, status: 400, message: "Not a website address" };
   }
-  return { ok: true, hosts: clean };
+  return { ok: true, hosts: clean, scope: scope as SiteRefreshScope };
 }

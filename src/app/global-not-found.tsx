@@ -9,8 +9,14 @@ import { getTranslator, loadMessages } from "@/lib/i18n/messages";
 import { BrandHead } from "@brand-ui";
 import { NotFoundView, StorefrontShell } from "@brand-ui/client";
 import { AppProviders } from "./providers";
+import { ServerInlineScript } from "@/components/layout/ServerInlineScript";
 import { resolveStorefrontHost } from "@/lib/api/storefrontHost";
+import { browserRuntimeConfig, runtimeConfigScript } from "@/lib/config/runtime";
+import { resolveCatalogMarketFor } from "@/lib/seo/serverMarket";
+import { currentSiteHost } from "@/lib/site/currentSite";
 import { loadSiteIntegrations } from "@/lib/site/siteIntegrations";
+import { fetchNavigation } from "@/features/navigation/api/navigation.service";
+import { NavigationProvider } from "@/features/navigation/NavigationProvider";
 import { NO_MARKET_TIME_ZONE } from "@/lib/storefront/marketTimeZone";
 import "@brand-styles";
 
@@ -50,30 +56,48 @@ export default async function GlobalNotFound() {
   const localeConfig = localeConfigFromMarket(
     (requestHeaders.get(SHOP_LOCALES_HEADER) ?? "").split(","),
   );
-  const [messages, integrations] = await Promise.all([
+  const [messages, registeredHost, siteHost, catalogMarket] = await Promise.all([
     loadMessages(locale),
-    // The address's analytics still count a missing page (ADR-005 phase E).
-    resolveStorefrontHost().then(loadSiteIntegrations),
+    resolveStorefrontHost(),
+    currentSiteHost(),
+    resolveCatalogMarketFor(locale),
   ]);
+  // The address's analytics still count a missing page (ADR-005 phase E).
+  const integrations = await loadSiteIntegrations(registeredHost);
+  // The address's own menus, as on every other page (the layout loads them the same way). Without
+  // them the header and footer asked the API with no shop host and showed another brand's menus,
+  // markets and links. A failed read still draws the 404: the shell then loads them itself.
+  const navigation = catalogMarket.zoneCode
+    ? await fetchNavigation(catalogMarket.zoneCode, locale)
+        .then((payload) => ({ zoneCode: catalogMarket.zoneCode, language: locale, payload }))
+        .catch(() => null)
+    : null;
   return (
     <html lang={locale} dir={dir(locale)} className="h-full antialiased" suppressHydrationWarning>
       <head>
+        {/* This environment's settings for the browser (src/lib/config/runtime.ts), as in the layout:
+            locally they say which shop the address is, so the browser's API calls name it. */}
+        <ServerInlineScript html={runtimeConfigScript()} />
         <BrandHead />
       </head>
       <body className="flex min-h-dvh flex-col">
         <AnalyticsScripts ids={integrations.analytics} />
         <AppProviders
-          storefrontHost={null}
+          // The shop this address is (null only when the address is not a known shop).
+          storefrontHost={siteHost ?? registeredHost}
           locale={locale}
           messages={messages}
           localeConfig={localeConfig}
           integrations={integrations}
-          // No market on a 404 (the page shows no dates): the neutral clock, not another market's.
+          // The page shows no dates: the neutral clock, not another market's.
           marketTimeZone={NO_MARKET_TIME_ZONE}
+          runtimeConfig={browserRuntimeConfig()}
         >
-          <StorefrontShell>
-            <NotFoundView />
-          </StorefrontShell>
+          <NavigationProvider value={navigation}>
+            <StorefrontShell>
+              <NotFoundView />
+            </StorefrontShell>
+          </NavigationProvider>
         </AppProviders>
       </body>
     </html>

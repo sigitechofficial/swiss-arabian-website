@@ -648,3 +648,34 @@ describe("proxy: brand feature switches", () => {
     }
   });
 });
+
+describe("proxy: old Shopify policy addresses go to the market's own policy page (UAE-G457)", () => {
+  beforeEach(async () => {
+    (await import("@/lib/seo/policyAddress")).clearPolicyAddressCache();
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () =>
+        new Response(JSON.stringify({ data: { items: [], policies: { PRIVACY: "/pages/privacy-notice" } } }), {
+          status: 200,
+        }),
+      ),
+    );
+  });
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it("sends /policies/privacy-policy to the page the market publishes, whatever its handle", async () => {
+    const response = await proxy(request("/policies/privacy-policy"));
+    expect(response.status).toBe(301);
+    expect(response.headers.get("location")).toBe("http://localhost:3041/pages/privacy-notice");
+  });
+
+  it("lets the address 404 when the market publishes no page of that kind (no guessed handle)", async () => {
+    const response = await proxy(request("/policies/terms-of-service"));
+    expect(response.headers.get("location")).toBeNull();
+    expect(response.headers.get("x-middleware-rewrite")).toBe(
+      `http://localhost:3041/${SITE}/en/policies/terms-of-service`,
+    );
+  });
+});

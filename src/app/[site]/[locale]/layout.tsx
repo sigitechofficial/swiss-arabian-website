@@ -19,7 +19,7 @@ import { currentSiteHost } from "@/lib/site/currentSite";
 import { loadSiteIntegrations } from "@/lib/site/siteIntegrations";
 import { resolveStorefrontHost } from "@/lib/api/storefrontHost";
 import { parseSiteKey } from "@/lib/site/siteKey";
-import { runtimeConfigScript, seoIndexingEnabled } from "@/lib/config/runtime";
+import { browserRuntimeConfig, runtimeConfigScript, seoIndexingEnabled } from "@/lib/config/runtime";
 import { dir, isLocale, servesLocale, type LocaleConfig } from "@/lib/i18n/locales";
 import { marketLocaleConfig, serverLocaleConfig } from "@/lib/i18n/serverLocaleConfig";
 import { loadMessages } from "@/lib/i18n/messages";
@@ -232,6 +232,7 @@ export default async function RootLayout({
           localeConfig={localeConfig}
           integrations={integrations}
           marketTimeZone={marketTimeZone(catalogMarket.timeZone)}
+          runtimeConfig={browserRuntimeConfig()}
         >
           {/* Inside the providers: it reads the address's Insider tag setting from them. Outside,
               it saw "tag off", so ins.js only loaded on the next page load after consent. */}

@@ -1,0 +1,99 @@
+/*
+ * Swiss Arabian's palette: its light and dark colour tokens and the fixed Tailwind colours built on
+ * them (UAE-G455: one token file per brand; app/globals.css holds no colour of its own). Imported by
+ * the brand's one Tailwind entry (styles.css) after the platform's shared styles. Sapil's entry
+ * imports it too: the shared widgets and the Swiss Arabian views Sapil reuses still read these
+ * tokens (see brands/sapil/styles.css).
+ * Text colours meet WCAG AA on every background token (UAE-G372; theme/tokenContrast.test.ts reads
+ * this file).
+ */
+:root {
+  --copper: #8c4435;
+  --copper-deep: #6d3428;
+  --copper-soft: #a75a49;
+  --beige: #e8d8bb;
+  --cream: #faf6ee;
+  --cream-2: #f3ebda;
+  --sand: #ece0c9;
+  --ink: #241f1b;
+  --ink-2: #5b5148;
+  --line: #d9ccb4;
+  --gold: #b98a4b;
+  --white: #ffffff;
+  --sa-bg-page: #faf6ee;
+  --sa-bg-section-soft: #fbf7f0;
+  --sa-bg-surface: #ffffff;
+  --sa-bg-default: #ffffff;
+  --sa-bg-paper: #ffffff;
+  --sa-bg-muted: #f6f0e6;
+  --sa-bg-inverse: #2c241d;
+  --sa-text-primary: #2c241d;
+  /* Text colours meet WCAG AA (4.5:1) on every light background token (UAE-G372; tokenContrast.test). */
+  --sa-text-secondary: #7a6b5d;
+  --sa-text-muted: #7a6b5d;
+  --sa-text-inverse: #fbf7f0;
+  /* Terra as text (links): darker than the terra of buttons, so it reads on cream. */
+  --sa-text-link: #9a5e4b;
+  /* Gold for small text (eyebrows, stars); --color-gold stays for decoration and large text. */
+  --sa-text-gold: #8a682f;
+  --sa-border-default: #dfd3bf;
+  --sa-border-input: #dfd3bf;
+  --sa-border-strong: #d4cec4;
+  /* Terra: white text on it meets AA (4.5:1). The one source for terra (--color-terra, --brand-accent). */
+  --sa-action-primary: #a76651;
+  --sa-action-primary-hover: #a25e48;
+  --sa-accent-gold: #cda766;
+  --sa-action-danger: #c0392b;
+  --sa-action-success: #2e7d4f;
+  --sa-action-warning: #b5883e;
+  --sa-bg-ash: #f5f5f5;
+  /* The free-shipping celebration (ship-whoop-msg in app/globals.css): gold, then green. */
+  --sa-celebrate-gold: #c9a227;
+  --sa-celebrate-green: #2f7d4a;
+  /* Google Places suggestions are drawn by Google on white, in dark mode too. */
+  --sa-places-hover: #fbf7f0;
+  --sa-places-text: #2c241d;
+}
+
+html.dark {
+  --sa-bg-page: #1b1512;
+  --sa-bg-section-soft: #241d18;
+  --sa-bg-surface: #332a22;
+  --sa-bg-default: #1b1512;
+  --sa-bg-paper: #332a22;
+  --sa-bg-muted: #2a221c;
+  --sa-bg-inverse: #241d18;
+  --sa-bg-ash: #2a221c;
+  --sa-text-primary: #f6f0e6;
+  --sa-text-secondary: #b8a896;
+  --sa-text-muted: #9c9083;
+  --sa-text-inverse: #2c241d;
+  --sa-text-link: #cda766;
+  --sa-text-gold: #cda766;
+  --sa-border-default: #453a30;
+  --sa-border-input: #4f4237;
+  --sa-border-strong: #4a433c;
+  --sa-border-focus: var(--sa-action-primary);
+  --sa-action-primary: #a76651;
+  --sa-action-primary-hover: #a25e48;
+  --sa-accent-gold: #cda766;
+  --sa-scrollbar-thumb: color-mix(in srgb, var(--sa-text-secondary) 40%, transparent);
+  --sa-scrollbar-thumb-hover: var(--sa-action-primary);
+  --sa-scrollbar-thumb-active: #cda766;
+  --background: var(--sa-bg-page);
+  --foreground: var(--sa-text-primary);
+}
+
+@theme inline {
+  --color-copper: #8c4435;
+  --color-copper-deep: #6d3428;
+  --color-sand: #fffdf8;
+  --color-warm: #f6f1e8;
+  --color-shop-ink: #1c1612;
+  --color-ink: #2c241d;
+  --color-cream: #fbf7f0;
+  --color-paper: #f6f0e6;
+  --color-bone: #dfd3bf;
+  --color-gold: #b5883e;
+  --color-gold-light: #cda766;
+}

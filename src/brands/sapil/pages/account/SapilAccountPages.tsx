@@ -35,7 +35,30 @@ import { useSapilCopy, type SapilTranslator } from "../../i18n/SapilCopy";
 import type { SapilCopyKey } from "../../i18n/catalog";
 import { SapilLink, SapilSkeleton, richText, useSapilDate, useSapilMoney } from "../../components/commerce/shared";
 import { SapilPhoneField, isValidMobile } from "../../components/commerce/SapilPhoneField";
-import { AccountPage, Card, LoadError, SAPIL_ACCOUNT_NAV, StatusPill, statusText } from "../../components/account/AccountChrome";
+import {
+  AccountPage,
+  AccountPanel,
+  Card,
+  EmptyStatePanel,
+  HelpLinksPanel,
+  LoadError,
+  SAPIL_ACCOUNT_ICONS,
+  SAPIL_ACCOUNT_NAV,
+  SignOutButton,
+  StatusPill,
+  statusText,
+  type HelpLink,
+} from "../../components/account/AccountChrome";
+import {
+  ChevronRight,
+  CircleHelp,
+  Heart,
+  MessageCircle,
+  Package,
+  RotateCcw,
+  ShoppingBag,
+  Truck,
+} from "lucide-react";
 import { PasswordField } from "../../components/account/AuthFields";
 import { SapilProductCard } from "../../components/product";
 import { FormMessage } from "../../components/account/FormCard";
@@ -68,6 +91,21 @@ function useAddressPlaceNames() {
   };
 }
 
+/** Help links on the overview (Swiss Arabian's "Need help?" list, Sapil's pages). */
+const HELP_LINKS: HelpLink[] = [
+  { href: "/track", label: "account.dashTrack", icon: Truck },
+  { href: "/account/returns", label: "account.dashReturns", icon: RotateCcw },
+  { href: "/faq", label: "account.dashFaq", icon: CircleHelp },
+  { href: "/pages/contact", label: "account.dashContact", icon: MessageCircle },
+];
+
+const outlineCta =
+  "inline-flex h-[40px] shrink-0 items-center justify-center rounded-full border border-[rgba(30,27,24,.22)] px-[20px] text-[12.5px] font-[600] text-sapil-ink [transition:border-color_.2s] hover:border-sapil-ink";
+
+/**
+ * `/account`: laid out like Swiss Arabian's account dashboard. Main column: the latest order
+ * and the section tiles; side column: the delivery address and help links.
+ */
 export function SapilAccountPage() {
   const t = useSapilCopy();
   const place = useAddressPlaceNames();
@@ -76,89 +114,138 @@ export function SapilAccountPage() {
   const { firstName, isNew, recentQuery, recentOrder, addresses, logout } = useAccountDashboard();
   const saved = Array.isArray(addresses.data) ? addresses.data : [];
   const primary = saved.find((a) => a.isDefaultShipping) ?? saved[0];
+  const primaryName = primary ? primary.fullName || [primary.firstName, primary.lastName].filter(Boolean).join(" ") : "";
+  const primaryLines = primary
+    ? [
+        [primary.address1, primary.address2].filter(Boolean).join(", "),
+        [primary.city, place.region(primary.countryCode, primary.province)].filter(Boolean).join(", "),
+        place.country(primary.countryCode, primary.country),
+      ].filter(Boolean)
+    : [];
+  const orderHref = recentOrder ? `/account/orders/${encodeURIComponent(recentOrder.orderId)}` : "/account/orders";
+
   return (
     <AccountPage
       crumb={t("account.account")}
       title={firstName ? (isNew ? t("account.dashWelcome") : t("account.dashWelcomeBack")) : t("account.dashWelcomeNoName")}
       accent={firstName ? `${firstName}.` : undefined}
-      actions={
-        <Button variant="line" onClick={() => void logout()}>
-          {t("account.signOut")}
-        </Button>
-      }
+      actions={<SignOutButton onClick={() => void logout()}>{t("account.signOut")}</SignOutButton>}
     >
-      <div className="grid grid-cols-[minmax(0,7fr)_minmax(0,5fr)] gap-[20px] items-start max-900:grid-cols-[minmax(0,1fr)]">
-        <div className="flex flex-col gap-[20px]">
-          <Card title={t("account.dashRecent")} id="acc-recent">
+      <div className="grid grid-cols-[minmax(0,1fr)_minmax(280px,340px)] items-start gap-[clamp(20px,3vw,32px)] max-900:grid-cols-[minmax(0,1fr)]">
+        <div className="flex min-w-0 flex-col gap-[clamp(20px,3vw,28px)]">
+          <AccountPanel
+            id="acc-recent"
+            title={t("account.dashRecent")}
+            link={recentOrder ? { href: "/account/orders", label: t("account.dashAllOrders") } : undefined}
+          >
             {recentQuery.isPending ? (
-              <SapilSkeleton className="h-[60px]" />
+              <div className="flex items-center gap-[20px] px-[24px] py-[20px] max-600:px-[20px]" aria-busy="true">
+                <SapilSkeleton className="size-[56px] shrink-0 !rounded-[12px]" />
+                <SapilSkeleton className="h-[40px] flex-1" />
+              </div>
             ) : recentOrder ? (
-              <div className="flex items-center justify-between gap-[12px] flex-wrap mt-[8px]">
-                <div>
-                  <SapilLink href={`/account/orders/${encodeURIComponent(recentOrder.orderId)}`} className="font-[700] hover:underline">
+              <div className="flex flex-wrap items-center gap-x-[20px] gap-y-[16px] px-[24px] py-[20px] max-600:px-[20px]">
+                <span className="grid size-[56px] shrink-0 place-items-center rounded-[12px] bg-sapil-accent-soft text-sapil-accent" aria-hidden="true">
+                  <Package size={22} strokeWidth={1.6} />
+                </span>
+                <div className="min-w-0 flex-1 basis-[240px]">
+                  <p className="text-[14.5px] font-[600] leading-[1.35]">
                     <span dir="ltr">{orderDisplayNumber(recentOrder) ?? recentOrder.orderId.slice(0, 8).toUpperCase()}</span>
-                  </SapilLink>
-                  <p className="text-[14px] text-sapil-ink-2">
-                    {date(recentOrder.createdAt)} · {t("account.ordersItems", { count: recentOrder.itemCount })} ·{" "}
-                    {money(Number(recentOrder.total), recentOrder.currency)}
+                  </p>
+                  <p className="mt-[4px] flex flex-wrap items-center gap-x-[8px] gap-y-[4px] text-[12px] text-sapil-ink-2">
+                    <span>{date(recentOrder.createdAt)}</span>
+                    <i aria-hidden="true" className="not-italic text-sapil-line-2">·</i>
+                    <span>{t("account.ordersItems", { count: recentOrder.itemCount })}</span>
+                    <i aria-hidden="true" className="not-italic text-sapil-line-2">·</i>
+                    <span>{money(Number(recentOrder.total), recentOrder.currency)}</span>
+                  </p>
+                  <p className="mt-[10px]">
+                    <StatusPill status={recentOrder.status} label={statusText(t, recentOrder.status)} />
                   </p>
                 </div>
-                <StatusPill status={recentOrder.status} label={statusText(t, recentOrder.status)} />
+                <SapilLink href={orderHref} className={outlineCta}>
+                  {t("account.dashViewOrder")}
+                </SapilLink>
+              </div>
+            ) : recentQuery.isError ? (
+              // A failed request is not an empty history: never tell the customer they have no orders.
+              <div className="flex flex-wrap items-center gap-x-[20px] gap-y-[16px] px-[24px] py-[20px] max-600:px-[20px]" role="alert">
+                <span className="grid size-[56px] shrink-0 place-items-center rounded-[12px] bg-sapil-accent-soft text-sapil-accent" aria-hidden="true">
+                  <Package size={22} strokeWidth={1.6} />
+                </span>
+                <p className="min-w-0 flex-1 basis-[240px] text-[14px] text-sapil-ink-2">{t("account.loadFailed")}</p>
+                <SapilLink href="/account/orders" className={outlineCta}>
+                  {t("account.dashAllOrders")}
+                </SapilLink>
               </div>
             ) : (
-              <p className="text-sapil-ink-2 mt-[8px]">
-                {t("account.dashRecentNone")}{" "}
-                <SapilLink href="/products" className={linkBtn}>
+              <div className="flex flex-col items-center px-[24px] py-[36px] text-center">
+                <span className="grid size-[56px] place-items-center rounded-full bg-sapil-accent-soft text-sapil-accent" aria-hidden="true">
+                  <ShoppingBag size={24} strokeWidth={1.6} />
+                </span>
+                <p className="mt-[14px] max-w-[34ch] text-[14px] text-sapil-ink-2">{t("account.dashRecentNone")}</p>
+                <Button href="/products" LinkComponent={SapilLink} className="mt-[16px] !h-[44px] !px-[22px] !text-[14px]">
                   {t("account.dashShop")}
-                </SapilLink>
-              </p>
+                </Button>
+              </div>
             )}
-            <SapilLink href="/account/orders" className={cx(linkBtn, "inline-block mt-[14px]")}>
-              {t("account.dashAllOrders")}
-            </SapilLink>
-          </Card>
-          <Card title={t("account.dashShortcuts")} id="acc-tiles">
-            <ul className="list-none grid grid-cols-2 gap-[10px] mt-[10px] max-600:grid-cols-[minmax(0,1fr)]">
-              {SAPIL_ACCOUNT_NAV.map((item) => (
-                <li key={item.href}>
-                  <SapilLink
-                    href={item.href}
-                    className="block rounded-[16px] border border-sapil-line-2 py-[14px] px-[16px] hover:border-sapil-ink [transition:border-color_.18s]"
-                  >
-                    <b className="block text-[15px] font-[600]">{t(item.label)}</b>
-                    <small className="block text-[13px] text-sapil-muted">{t(item.tile)}</small>
-                  </SapilLink>
-                </li>
-              ))}
+          </AccountPanel>
+
+          <AccountPanel id="acc-tiles" title={t("account.dashShortcuts")}>
+            <ul className="grid list-none grid-cols-4 gap-px bg-sapil-line max-1280:grid-cols-2 max-480:grid-cols-[minmax(0,1fr)]">
+              {SAPIL_ACCOUNT_NAV.map((item) => {
+                const Icon = SAPIL_ACCOUNT_ICONS[item.href];
+                return (
+                  <li key={item.href} className="flex">
+                    <SapilLink
+                      href={item.href}
+                      className="group/tile relative flex w-full flex-col gap-[12px] bg-sapil-white p-[24px] text-start [transition:background-color_.2s] hover:bg-sapil-paper max-600:p-[20px] max-480:flex-row max-480:items-center max-480:gap-[16px] max-480:py-[16px] max-480:pe-[48px]"
+                    >
+                      <span className="grid size-[40px] shrink-0 place-items-center rounded-full bg-sapil-accent-soft text-sapil-accent" aria-hidden="true">
+                        {Icon ? <Icon size={18} strokeWidth={1.6} /> : null}
+                      </span>
+                      <span className="block min-w-0 pe-[16px] max-480:pe-0">
+                        <span className="block text-[14px] font-[600]">{t(item.label)}</span>
+                        <span className="mt-[4px] block text-[12px] leading-[1.55] text-sapil-ink-2">{t(item.tile)}</span>
+                      </span>
+                      <ChevronRight
+                        size={16}
+                        aria-hidden="true"
+                        className="absolute end-[20px] top-[24px] text-[rgba(30,27,24,.3)] [transition:color_.2s,translate_.2s] group-hover/tile:translate-x-[2px] group-hover/tile:text-sapil-accent rtl:rotate-180 rtl:group-hover/tile:-translate-x-[2px] max-480:top-1/2 max-480:-translate-y-1/2"
+                      />
+                    </SapilLink>
+                  </li>
+                );
+              })}
             </ul>
-          </Card>
+          </AccountPanel>
         </div>
-        <aside className="flex flex-col gap-[20px]">
-          <Card title={t("account.dashAddress")} headingLevel="h3" id="acc-address">
-            {primary ? (
-              <p className="text-[15px] leading-[1.55]">
-                <b>{primary.fullName || [primary.firstName, primary.lastName].filter(Boolean).join(" ")}</b>
-                <br />
-                {[primary.address1, primary.address2].filter(Boolean).join(", ")}
-                <br />
-                {[primary.city, place.region(primary.countryCode, primary.province)].filter(Boolean).join(", ")}
-              </p>
-            ) : (
-              <p className="text-sapil-ink-2 text-[15px]">{t("account.dashAddressNone")}</p>
-            )}
-            <SapilLink href="/account/addresses" className={cx(linkBtn, "inline-block mt-[12px]")}>
-              {primary ? t("account.dashManage") : t("account.dashAdd")}
-            </SapilLink>
-          </Card>
-          <div className="rounded-[24px] py-[24px] px-[26px] bg-sapil-p-sky">
-            <h3 className="font-sapil-sans font-[600] text-[13px] leading-[normal] tracking-[.1em] uppercase text-sapil-muted mb-[10px]">
-              {t("account.dashHelp")}
-            </h3>
-            <p className="text-[15px]">{t("account.dashHelpBody")}</p>
-            <Button href="/track" LinkComponent={SapilLink} className="mt-[14px] !h-[44px] !px-[18px] !text-[14px]">
-              {t("account.dashTrack")}
-            </Button>
-          </div>
+
+        <aside className="flex min-w-0 flex-col gap-[clamp(20px,3vw,28px)]">
+          <AccountPanel
+            id="acc-address"
+            title={t("account.dashAddress")}
+            link={{ href: "/account/addresses", label: primary ? t("account.dashManage") : t("account.dashAdd") }}
+          >
+            <div className="px-[24px] py-[20px] max-600:px-[20px]">
+              {primary ? (
+                <>
+                  {primaryName ? <p className="text-[14px] font-[600]">{primaryName}</p> : null}
+                  <p className="mt-[6px] text-[13px] leading-[1.6] text-sapil-ink-2">
+                    {primaryLines.map((line) => (
+                      <span className="block" key={line}>
+                        {line}
+                      </span>
+                    ))}
+                  </p>
+                </>
+              ) : (
+                <p className="text-[13px] leading-[1.6] text-sapil-ink-2">{t("account.dashAddressNone")}</p>
+              )}
+            </div>
+          </AccountPanel>
+
+          <HelpLinksPanel id="acc-help" links={HELP_LINKS} />
         </aside>
       </div>
     </AccountPage>
@@ -652,7 +739,8 @@ export function SapilAccountWishlistPage() {
     <AccountPage
       crumb={t("account.wishlistTitle")}
       title={t("account.wishlistTitle")}
-      lede={wishlist.total > 0 ? t("account.wishlistCount", { count: wishlist.total }) : t("account.wishlistEmpty")}
+      // Empty: the empty state below says it once (no repeated line under the title).
+      lede={wishlist.total > 0 ? t("account.wishlistCount", { count: wishlist.total }) : undefined}
       actions={
         wishlist.total > 0 ? (
           wishlist.confirmClear ? (
@@ -678,12 +766,16 @@ export function SapilAccountWishlistPage() {
       ) : wishlist.isError ? (
         <LoadError onRetry={() => void wishlist.refetch()} />
       ) : wishlist.cards.length === 0 ? (
-        <Card className="text-center">
-          <p className="text-sapil-ink-2 mb-[16px]">{t("account.wishlistEmpty")}</p>
-          <Button href="/products" LinkComponent={SapilLink}>
-            {t("account.dashShop")}
-          </Button>
-        </Card>
+        <EmptyStatePanel
+          icon={Heart}
+          title={t("account.wishlistEmptyTitle")}
+          body={t("account.wishlistEmpty")}
+          action={
+            <Button href="/products" LinkComponent={SapilLink}>
+              {t("account.dashShop")}
+            </Button>
+          }
+        />
       ) : (
         <>
           <ul className="list-none grid grid-cols-4 gap-x-[24px] gap-y-[40px] max-1100:grid-cols-3 max-760:grid-cols-2" aria-busy={wishlist.isFetching}>

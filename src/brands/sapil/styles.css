@@ -8,4 +8,7 @@
  */
 @import "tailwindcss";
 @import "../../app/globals.css";
+/* Swiss Arabian's palette: the shared widgets and the Swiss Arabian views Sapil reuses still read its
+   --sa-* tokens and fixed colours, as they did when the palette sat in globals.css (UAE-G455). */
+@import "../swiss-arabian/theme.css";
 @import "./theme.css";
