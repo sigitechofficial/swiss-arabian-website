@@ -90,8 +90,11 @@ export interface CheckoutValidationIssue {
   fieldPath: string | null;
 }
 
-/** How a checkout question is answered (one line of text, a date `YYYY-MM-DD`, one option, or a tick). */
-export type CheckoutQuestionType = "SELECT" | "TEXT" | "DATE" | "CHECKBOX";
+/**
+ * How a checkout question is answered: one line of text, a date `YYYY-MM-DD`, one option, a tick,
+ * or a country from the full list (the answer is its ISO code, e.g. "IN").
+ */
+export type CheckoutQuestionType = "SELECT" | "TEXT" | "DATE" | "CHECKBOX" | "COUNTRY";
 
 export interface CheckoutQuestionOption {
   /** Stored answer. */
@@ -110,7 +113,7 @@ export interface CheckoutQuestion {
   /** Optional hint, in the shopper's language. */
   help: string | null;
   required: boolean;
-  /** SELECT only, in display order. */
+  /** SELECT and COUNTRY, in display order (COUNTRY: every country, named in the shopper's language). */
   options?: CheckoutQuestionOption[];
 }
 

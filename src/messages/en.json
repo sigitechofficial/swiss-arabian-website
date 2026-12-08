@@ -2405,6 +2405,7 @@
   "checkout.form.billingTitle": "Billing information",
   "checkout.questions.title": "A few more details",
   "checkout.questions.choose": "Choose an option",
+  "checkout.questions.chooseCountry": "Choose a country",
   "checkout.form.billingSame": "Same as delivery address",
   "checkout.form.billingName": "Billing name",
   "checkout.form.billingAddress1": "Billing address line 1",

@@ -3,6 +3,7 @@
 import { useId } from "react";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import { Select } from "@/components/ui/select/Select";
+import { Combobox } from "@/components/ui/select/Combobox";
 import { cbox, cboxGrid, cboxHead, fldCheck, fldFull, fldHint, fldSelectLabel, fldSelectTrigger } from "@/styles/checkoutChrome";
 import type { CheckoutAnswers, CheckoutQuestion } from "../../types/checkout";
 import { TEXT_ANSWER_MAX } from "../../utils/checkoutQuestions";
@@ -90,7 +91,8 @@ function QuestionField({
     </span>
   );
 
-  if (question.type === "SELECT") {
+  if (question.type === "SELECT" || question.type === "COUNTRY") {
+    const options = question.options ?? [];
     return (
       <div className="col-span-full flex flex-col gap-1.5">
         {/* The visible label keeps the "Optional" note; the dropdown is named by the question. */}
@@ -98,18 +100,34 @@ function QuestionField({
           {question.label}
           {question.required ? null : <> <span className={fldHint}>{t("checkout.form.optional")}</span></>}
         </span>
-        <Select
-          label={question.label}
-          labelHidden
-          name={name}
-          required={question.required}
-          describedBy={describedBy}
-          placeholder={t("checkout.questions.choose")}
-          value={value}
-          options={question.options ?? []}
-          onChange={onChange}
-          triggerClassName={fldSelectTrigger}
-        />
+        {question.type === "COUNTRY" ? (
+          // About 250 countries: the dropdown with a search box; the code finds one too ("AE").
+          <Combobox
+            label={question.label}
+            labelHidden
+            name={name}
+            required={question.required}
+            describedBy={describedBy}
+            placeholder={t("checkout.questions.chooseCountry")}
+            value={value}
+            options={options.map((option) => ({ ...option, keywords: [option.value] }))}
+            onChange={onChange}
+            triggerClassName={fldSelectTrigger}
+          />
+        ) : (
+          <Select
+            label={question.label}
+            labelHidden
+            name={name}
+            required={question.required}
+            describedBy={describedBy}
+            placeholder={t("checkout.questions.choose")}
+            value={value}
+            options={options}
+            onChange={onChange}
+            triggerClassName={fldSelectTrigger}
+          />
+        )}
         {help}
       </div>
     );

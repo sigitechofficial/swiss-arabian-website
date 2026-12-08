@@ -420,7 +420,8 @@ export function QuestionsSection({
               </div>
             );
           }
-          if (question.type === "SELECT") {
+          if (question.type === "SELECT" || question.type === "COUNTRY") {
+            const country = question.type === "COUNTRY";
             return (
               <SelectField
                 key={question.key}
@@ -434,8 +435,9 @@ export function QuestionsSection({
                 onChange={(next) => onAnswer(question.key, next)}
                 error={error}
                 required={question.required}
-                placeholder={t("checkout.questionChoose")}
+                placeholder={country ? t("checkout.questionChooseCountry") : t("checkout.questionChoose")}
                 options={question.options ?? []}
+                searchable={country}
               />
             );
           }

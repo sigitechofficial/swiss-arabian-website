@@ -109,4 +109,28 @@ describe("Sapil QuestionsSection", () => {
     expect(screen.getByRole("combobox", { name: "Nationality" })).toBeTruthy();
     expect(screen.getByRole("heading").textContent).toBe(ar["checkout.sectionQuestions"] ?? "A few more details");
   });
+
+  it("asks a country question with the searchable country list (UAE-G657)", async () => {
+    const onAnswer = vi.fn();
+    const country: CheckoutQuestion = {
+      key: "nationality",
+      type: "COUNTRY",
+      label: "Nationality",
+      help: null,
+      required: true,
+      options: [
+        { value: "IN", label: "India" },
+        { value: "PK", label: "Pakistan" },
+      ],
+    };
+    await renderIn("en", <QuestionsSection questions={[country]} answers={{}} onAnswer={onAnswer} errors={{}} />);
+    const trigger = screen.getByRole("combobox", { name: "Nationality" });
+    expect(trigger).toHaveTextContent("Choose a country");
+    fireEvent.click(trigger);
+    const search = screen.getAllByRole("combobox").find((el) => el.tagName === "INPUT");
+    fireEvent.change(search!, { target: { value: "ind" } });
+    expect(screen.getAllByRole("option").map((o) => o.textContent)).toEqual(["India"]);
+    fireEvent.keyDown(search!, { key: "Enter" });
+    expect(onAnswer).toHaveBeenCalledWith("nationality", "IN");
+  });
 });
