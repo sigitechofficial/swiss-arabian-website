@@ -10,6 +10,7 @@ import { useHomeCollectionProducts } from "../../hooks/useHomeCollectionProducts
 import { HomeStripSkeleton } from "./HomeStripSkeleton";
 import { formatMoney } from "@/lib/format/money";
 import { AddToBagButton } from "./AddToBagButton";
+import { StockAlertButton } from "@/features/catalog/components/pdp/StockAlertButton";
 import { MediaImage } from "@/components/ui/MediaImage";
 import { hoverImageUrl, STRIP_IMAGE_SIZES } from "../../utils/stripImages";
 import {
@@ -174,11 +175,15 @@ export function LandingTrending({
                     box's exact geometry here keeps the button visually
                     anchored the same way while its z-index competes
                     directly against `::before` and wins. */}
-                {product.inStock !== false ? (
-                  <div className={cardAddSlot}>
+                {/* Not buyable now (no price, not sold here, out of stock): "Notify me", as on the
+                    collection cards; before, the card showed nothing at all (C110). */}
+                <div className={cardAddSlot}>
+                  {product.price == null || product.isSellable === false || product.inStock === false ? (
+                    <StockAlertButton product={product} appearance="card" />
+                  ) : (
                     <AddToBagButton product={product} variant="trend" />
-                  </div>
-                ) : null}
+                  )}
+                </div>
                 <div className={trendBody}>
                   <p className={cardName}>{product.title}</p>
                   <p className={cardPrice}>
