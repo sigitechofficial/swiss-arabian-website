@@ -7,7 +7,7 @@ import { HomeLivePlans } from "@/features/home/components/landing/HomeLivePlans"
 import { LandingProductsBand } from "@/features/home/components/landing/LandingProductsBand";
 import { LandingReel } from "@/features/home/components/landing/LandingReel";
 import { LandingReviews } from "@/features/home/components/landing/LandingReviews";
-import { LandingStory } from "@/features/home/components/landing/LandingStory";
+import { LandingStoryHouse } from "@/features/home/components/landing/LandingStory";
 import { LandingTrending } from "@/features/home/components/landing/LandingTrending";
 
 /**
@@ -27,7 +27,7 @@ export function LegacyHomeFallback() {
       <LandingBundles />
       <LandingReel />
       <LandingReviews />
-      <LandingStory />
+      <LandingStoryHouse />
       <HomeLivePlans />
     </div>
   );

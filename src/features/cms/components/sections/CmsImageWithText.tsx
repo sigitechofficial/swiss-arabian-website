@@ -33,13 +33,13 @@ export function CmsImageWithText({ data, linkContext }: Props) {
 
   return (
     <LandingStory
-      eyebrow={data.eyebrow?.trim() || undefined}
+      eyebrow={data.eyebrow?.trim() || null}
       heading={heading}
-      body={data.body?.trim() || undefined}
+      body={data.body?.trim() || null}
       imageUrl={image}
       imageAlt={data.altText?.trim() || heading}
       ctaHref={href}
-      ctaLabel={data.ctaLabel?.trim() || "Read more"}
+      ctaLabel={data.ctaLabel?.trim() || null}
     />
   );
 }
