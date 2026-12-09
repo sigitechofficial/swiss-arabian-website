@@ -19,6 +19,8 @@ import {
   puffD,
   puffE,
   puffVeil,
+  galleryDot,
+  galleryDots,
   thumb,
   thumbActive,
   thumbImg,
@@ -39,22 +41,35 @@ type PdpGalleryProps = {
 
 /**
  * The hero bottle's drawn width (pdpChrome: `--bottle-h`, at most 420px on phones and 500px
- * above, and never wider than the screen less the thumbnail column), so the browser picks a
+ * above; phones have no thumbnail column, so up to the full screen width), so the browser picks a
  * matching file from the srcset instead of the 1000px one (UAE-G367).
  */
-export const PDP_HERO_SIZES = "(max-width: 488px) calc(100vw - 4.25rem), (max-width: 767px) 420px, 500px";
+export const PDP_HERO_SIZES = "(max-width: 767px) min(100vw, 420px), 500px";
 
 /** Alt text per gallery image: the product name, numbered when there are several. */
-export function galleryImageAlt(title: string, index: number, count: number): string {
+export function galleryImageAlt(
+  title: string,
+  index: number,
+  count: number,
+): string {
   const name = title.trim();
   return count > 1 ? `${name} – image ${index + 1} of ${count}` : name;
 }
 
-export function PdpGallery({ images, title, resetKey, outOfStock = false, onImageError }: PdpGalleryProps) {
+export function PdpGallery({
+  images,
+  title,
+  resetKey,
+  outOfStock = false,
+  onImageError,
+}: PdpGalleryProps) {
   const t = useShopCopy();
   const [activeImage, setActiveImage] = useState(0);
   const thumbsRef = useRef<HTMLDivElement>(null);
   const heroSrc = images[activeImage] ?? images[0] ?? null;
+  const swipeStart = useRef<number | null>(null);
+  const step = (by: number) =>
+    setActiveImage((current) => (current + by + images.length) % images.length);
 
   useResetOnChange(resetKey, () => setActiveImage(0));
 
@@ -62,14 +77,23 @@ export function PdpGallery({ images, title, resetKey, outOfStock = false, onImag
     const thumb = thumbsRef.current?.querySelector<HTMLElement>(
       `[data-thumb-index="${activeImage}"]`,
     );
-    thumb?.scrollIntoView({ block: "nearest", inline: "nearest", behavior: "smooth" });
+    thumb?.scrollIntoView({
+      block: "nearest",
+      inline: "nearest",
+      behavior: "smooth",
+    });
   }, [activeImage]);
 
   return (
     <div className={pdpStage}>
       {images.length > 1 ? (
         <div className={thumbsCol}>
-          <div ref={thumbsRef} className={thumbs} role="tablist" aria-label={t("pdp.gallery.images")}>
+          <div
+            ref={thumbsRef}
+            className={thumbs}
+            role="tablist"
+            aria-label={t("pdp.gallery.images")}
+          >
             {images.map((src, index) => (
               <button
                 key={src}
@@ -94,7 +118,9 @@ export function PdpGallery({ images, title, resetKey, outOfStock = false, onImag
             type="button"
             className={thumbsNext}
             aria-label={t("pdp.gallery.next")}
-            onClick={() => setActiveImage((current) => (current + 1) % images.length)}
+            onClick={() =>
+              setActiveImage((current) => (current + 1) % images.length)
+            }
           >
             <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
               <path
@@ -109,7 +135,28 @@ export function PdpGallery({ images, title, resetKey, outOfStock = false, onImag
         </div>
       ) : null}
 
-      <div className={pdpProduct}>
+      <div
+        className={pdpProduct}
+        // Phones: swipe to the next or previous picture (the reading direction decides which).
+        onTouchStart={(event) => {
+          swipeStart.current = event.touches[0]?.clientX ?? null;
+        }}
+        onTouchEnd={(event) => {
+          const start = swipeStart.current;
+          swipeStart.current = null;
+          const end = event.changedTouches[0]?.clientX;
+          if (
+            start == null ||
+            end == null ||
+            images.length < 2 ||
+            Math.abs(end - start) < 40
+          )
+            return;
+          const forward = end < start;
+          const rtl = getComputedStyle(event.currentTarget).direction === "rtl";
+          step(forward !== rtl ? 1 : -1);
+        }}
+      >
         <div className={pdpGlow} aria-hidden="true" />
         <div className={pdpFrame}>
           {heroSrc ? (
@@ -129,7 +176,11 @@ export function PdpGallery({ images, title, resetKey, outOfStock = false, onImag
             <span className={bottle} aria-hidden="true" />
           )}
         </div>
-        {outOfStock ? <span className={pdpStockChip}>{t("cart.unavailable.OUT_OF_STOCK")}</span> : null}
+        {outOfStock ? (
+          <span className={pdpStockChip}>
+            {t("cart.unavailable.OUT_OF_STOCK")}
+          </span>
+        ) : null}
         <div className={pdpFloor} aria-hidden="true" />
         <div className={pdpMist} aria-hidden="true">
           <span className={puffA} />
@@ -141,6 +192,25 @@ export function PdpGallery({ images, title, resetKey, outOfStock = false, onImag
           <span className={puffVeil} />
         </div>
       </div>
+      {images.length > 1 ? (
+        <div
+          className={galleryDots}
+          role="tablist"
+          aria-label={t("pdp.gallery.images")}
+        >
+          {images.map((src, index) => (
+            <button
+              key={src}
+              type="button"
+              role="tab"
+              className={galleryDot}
+              aria-selected={index === activeImage}
+              aria-label={galleryImageAlt(title, index, images.length)}
+              onClick={() => setActiveImage(index)}
+            />
+          ))}
+        </div>
+      ) : null}
     </div>
   );
 }

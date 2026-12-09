@@ -132,14 +132,14 @@ function OfferVoucher({
         </span>
         <span
           id={titleId}
-          className="line-clamp-1 font-[family-name:var(--font-display)] text-[0.95rem] leading-tight text-[#211B17]"
+          className="line-clamp-2 font-[family-name:var(--font-display)] text-[0.95rem] leading-tight text-[#211B17]"
         >
           {headline}
         </span>
         {subline ? (
           <span
             id={subId}
-            className="line-clamp-1 text-[0.75rem] leading-snug text-[#5F534A]"
+            className="line-clamp-2 text-[0.75rem] leading-snug text-[#5F534A]"
           >
             {subline}
           </span>

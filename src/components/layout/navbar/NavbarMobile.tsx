@@ -2,9 +2,20 @@
 
 import { Fragment } from "react";
 import { LocaleLink } from "@/lib/i18n/LocaleLink";
-import { PRIMARY_NAV, type ChromeNavItem } from "@/features/home/constants/chromeNav";
-import { mobileNav, mobileNavLink, mobileNavList, mobileNavSub, mobileNavSubLabel } from "@/styles/siteChrome";
+import {
+  PRIMARY_NAV,
+  type ChromeNavItem,
+} from "@/features/home/constants/chromeNav";
+import {
+  mobileNav,
+  mobileNavLink,
+  mobileNavList,
+  mobileNavSub,
+  mobileNavSubLabel,
+} from "@/styles/siteChrome";
+import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import { CaretIcon } from "./NavbarIcons";
+import { NavbarMobileFooter } from "./NavbarMobileFooter";
 import type { NavbarChrome } from "./useNavbarChrome";
 
 export function NavbarMobile({
@@ -14,6 +25,7 @@ export function NavbarMobile({
   chrome: NavbarChrome;
   items?: readonly ChromeNavItem[];
 }) {
+  const t = useShopCopy();
   return (
     <div className={mobileNav} id="mobile-nav" hidden={!chrome.mobileOpen}>
       <ul className={mobileNavList} role="list">
@@ -52,15 +64,21 @@ export function NavbarMobile({
                 hidden={!expanded}
               >
                 <li>
-                  <LocaleLink href={item.href} onClick={() => chrome.setMobileOpen(false)}>
-                    All {item.label.toLowerCase()}
+                  <LocaleLink
+                    href={item.href}
+                    onClick={() => chrome.setMobileOpen(false)}
+                  >
+                    {t("nav.allOf", { label: item.label })}
                   </LocaleLink>
                 </li>
                 {item.groups.map((group) => (
                   <Fragment key={group.heading}>
                     <li className={mobileNavSubLabel}>
                       {group.href ? (
-                        <LocaleLink href={group.href} onClick={() => chrome.setMobileOpen(false)}>
+                        <LocaleLink
+                          href={group.href}
+                          onClick={() => chrome.setMobileOpen(false)}
+                        >
                           {group.heading}
                         </LocaleLink>
                       ) : (
@@ -70,7 +88,10 @@ export function NavbarMobile({
                     {group.links.map((link, index) => (
                       // CMS links may have no label in a language: the position keeps keys unique.
                       <li key={`${index}:${link.label}`}>
-                        <LocaleLink href={link.href} onClick={() => chrome.setMobileOpen(false)}>
+                        <LocaleLink
+                          href={link.href}
+                          onClick={() => chrome.setMobileOpen(false)}
+                        >
                           {link.label}
                         </LocaleLink>
                       </li>
@@ -82,6 +103,7 @@ export function NavbarMobile({
           );
         })}
       </ul>
+      <NavbarMobileFooter chrome={chrome} />
     </div>
   );
 }
