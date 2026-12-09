@@ -160,10 +160,17 @@ export const cartPageHead = "mt-3 mb-6 flex flex-wrap items-baseline gap-x-3 gap
 export const cartPageCount = "text-[0.82rem] text-[var(--ink-2,#5b5148)]";
 
 export const cartLayout =
-  "grid grid-cols-[minmax(0,1fr)_minmax(300px,360px)] items-start gap-[clamp(20px,3vw,32px)] pb-[clamp(2.5rem,5vw,4rem)] max-[860px]:grid-cols-1 [body[data-gift-reveal]_&]:animate-cart-whoop-flash motion-reduce:[body[data-gift-reveal]_&]:animate-none";
+  "grid grid-cols-[minmax(0,1fr)_minmax(300px,360px)] min-[861px]:grid-rows-[auto_1fr] items-start gap-[clamp(20px,3vw,32px)] pb-[clamp(2.5rem,5vw,4rem)] max-[860px]:grid-cols-1 [body[data-gift-reveal]_&]:animate-cart-whoop-flash motion-reduce:[body[data-gift-reveal]_&]:animate-none";
 
 /** min-w-0 so the sideways product rails scroll instead of widening the page. */
-export const cartItemsCol = "relative flex min-w-0 flex-col gap-6";
+export const cartItemsCol = "relative flex min-w-0 flex-col gap-6 min-[861px]:col-start-1 min-[861px]:row-start-1";
+
+/** The bag page's summary place: right column, beside both the bag and the suggestions (C52). */
+export const cartSummaryPlace = "min-[861px]:col-start-2 min-[861px]:row-span-2 min-[861px]:row-start-1";
+
+/** Suggestions (Bestsellers, quick-add offers): under the bag on desktop, after the summary on phones (C52). */
+export const cartExtrasCol =
+  "flex min-w-0 flex-col gap-6 empty:hidden max-[860px]:order-last min-[861px]:col-start-1 min-[861px]:row-start-2";
 
 /** Bag lines in one card — same row rhythm as the drawer and checkout summary. */
 export const cartLinesCard =
@@ -254,6 +261,9 @@ export const cartCtaDisabled = "pointer-events-none opacity-45";
 export const cartCtaInline = "mx-auto max-w-[320px]";
 
 export const cartCtaGlyph = "shrink-0 text-[0.95em] leading-none font-normal";
+
+/** Tabby, Tamara and points notes after the two summary buttons, spaced from them and each other (C108). */
+export const cartLateNotes = "flex flex-col gap-3 empty:hidden [&:not(:empty)]:mb-4";
 
 export const cartContinue =
   "mb-4 box-border inline-flex min-h-11 w-full items-center justify-center self-stretch rounded-full border border-[var(--line)] bg-transparent px-4 py-0 font-sans! text-[0.8125rem]! leading-[1.2]! font-semibold! tracking-[0.02em] text-[var(--ink)]! no-underline hover:border-[var(--copper)] hover:text-[var(--copper)]!";

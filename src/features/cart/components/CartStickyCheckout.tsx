@@ -67,11 +67,12 @@ export function CartStickyCheckout({
       </p>
       <button
         type="button"
-        className={`${cartCta} mt-0! mb-0! flex-1`}
+        className={`${cartCta} mt-0! mb-0! min-w-0 flex-1`}
         onClick={onCheckout}
         disabled={disabled}
       >
-        <span>{label}</span>
+        {/* Never clipped on both sides: a long label ends in "…" (C52). */}
+        <span className="min-w-0 truncate">{label}</span>
         <span className={cartCtaGlyph} aria-hidden="true">
           ↗
         </span>

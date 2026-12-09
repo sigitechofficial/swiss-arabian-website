@@ -2585,6 +2585,7 @@
   "cart.page.updating": "Updating bag…",
   "cart.page.checking": "Checking availability…",
   "cart.page.checkout": "Proceed to checkout",
+  "cart.page.checkoutShort": "Checkout",
   "cart.page.ssl": "SSL Secured",
   "cart.empty.title": "Your bag is empty",
   "cart.empty.body": "Explore our fragrances, or pick up where you left off below.",
