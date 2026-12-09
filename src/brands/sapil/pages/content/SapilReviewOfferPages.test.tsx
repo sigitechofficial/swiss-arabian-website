@@ -119,6 +119,7 @@ describe("SapilOfferPage", () => {
     ready: false,
     subtotal: null,
     savings: null,
+    savingRows: [],
     total: null,
   };
 

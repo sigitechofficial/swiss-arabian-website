@@ -29,7 +29,7 @@ export function OfferShop({ code }: { code: string }) {
     activeId,
     ready,
     subtotal,
-    savings,
+    savingRows,
     total,
     preview,
   } = offer;
@@ -143,13 +143,22 @@ export function OfferShop({ code }: { code: string }) {
                   <span>{t("bundle.initialPrice")}</span>
                   <span dir="ltr">{formatMoney(subtotal, currency)}</span>
                 </div>
-                {savings != null && savings > 0 ? (
-                  <div className="mt-2 flex items-baseline justify-between gap-3 text-[0.82rem] font-medium text-copper">
-                    <span>
-                      {shop.offer.badge || shop.copy.saving || "Discount"}
-                    </span>
-                    <span dir="ltr">−{formatMoney(savings, currency)}</span>
-                  </div>
+                {savingRows.length > 0 ? (
+                  savingRows.map((row) => (
+                    <div
+                      key={row.kind}
+                      className="mt-2 flex items-baseline justify-between gap-3 text-[0.82rem] font-medium text-copper"
+                    >
+                      <span>
+                        {row.kind === "offer"
+                          ? shop.offer.badge || shop.copy.saving || t("bundle.saving")
+                          : shop.copy.otherSavings || t("bundle.otherSavings")}
+                      </span>
+                      <span dir="ltr">
+                        −{row.amount != null ? formatMoney(row.amount, currency) : row.text}
+                      </span>
+                    </div>
+                  ))
                 ) : (
                   <p className="m-0 mt-2 text-[0.8rem] leading-snug text-[#6f675f]">
                     {progress}

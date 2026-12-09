@@ -24,7 +24,7 @@ vi.mock("@/stores/useCartStore", () => ({
   useCartStore: (pick: (s: unknown) => unknown) => pick({ setCartFromApi: vi.fn(), cartId: "c1" }),
 }));
 
-import { useOfferShop } from "./useOfferShop";
+import { offerSavingRows, useOfferShop } from "./useOfferShop";
 
 const product = (sku: string, inStock = true) => ({
   productId: sku,
@@ -136,5 +136,44 @@ describe("useOfferShop", () => {
       await result.current.addSelected();
     });
     expect(result.current.addFailed).toBe(true);
+  });
+});
+
+describe("offerSavingRows", () => {
+  const preview = {
+    beforeSavings: "AED 901.00",
+    yourTotal: "AED 630.70",
+    message: "",
+    readyToAdd: true,
+    unavailable: [],
+  };
+
+  it("shows one row for the offer when no other offer applies", () => {
+    expect(
+      offerSavingRows({ ...preview, offerSaving: "AED 180.20", totalSavings: "AED 180.20", otherSavings: null }, 180.2),
+    ).toEqual([{ kind: "offer", amount: 180.2, text: "AED 180.20" }]);
+  });
+
+  it("splits this offer's saving from other offers, never labelling the sum with the offer", () => {
+    expect(
+      offerSavingRows(
+        { ...preview, offerSaving: "AED 180.20", otherSavings: "AED 90.10", totalSavings: "AED 270.30" },
+        270.3,
+      ),
+    ).toEqual([
+      { kind: "offer", amount: null, text: "AED 180.20" },
+      { kind: "other", amount: null, text: "AED 90.10" },
+    ]);
+  });
+
+  it("leaves out this offer's row while it saves nothing yet", () => {
+    expect(
+      offerSavingRows({ ...preview, offerSaving: "AED 0.00", otherSavings: "AED 79.00", totalSavings: "AED 79.00" }, 79),
+    ).toEqual([{ kind: "other", amount: null, text: "AED 79.00" }]);
+  });
+
+  it("has no rows without a saving", () => {
+    expect(offerSavingRows(null, null)).toEqual([]);
+    expect(offerSavingRows({ ...preview, offerSaving: "AED 0.00" }, 0)).toEqual([]);
   });
 });
