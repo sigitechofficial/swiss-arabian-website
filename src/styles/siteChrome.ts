@@ -137,7 +137,7 @@ export const primaryNavLinkAccent = "text-copper";
 export const primaryNavItem = "group/nav flex items-center";
 
 export const primaryNavCaret =
-  "inline-flex w-[18px] cursor-pointer items-center justify-center self-stretch border-0 bg-transparent text-copper transition-opacity duration-300 hover:opacity-60 [&_svg]:size-3 [&_svg]:transition-transform [&_svg]:duration-300 group-data-[open]/nav:[&_svg]:rotate-180";
+  "inline-flex w-[18px] pointer-coarse:w-9 cursor-pointer items-center justify-center self-stretch border-0 bg-transparent text-copper transition-opacity duration-300 hover:opacity-60 [&_svg]:size-3 [&_svg]:transition-transform [&_svg]:duration-300 group-data-[open]/nav:[&_svg]:rotate-180";
 
 export const mega =
   "absolute inset-x-0 top-full z-[300] origin-top border-b border-[#e2d6c0] bg-[#faf6ee] shadow-[0_24px_48px_-12px_rgba(36,26,21,0.18),0_4px_16px_rgba(36,26,21,0.06)] will-change-[transform,opacity] before:absolute before:inset-x-0 before:top-0 before:h-0.5 before:bg-[linear-gradient(90deg,transparent,#8c4435_25%,#b97a5f_50%,#8c4435_75%,transparent)] before:opacity-70 before:content-['']";
@@ -153,14 +153,19 @@ export const megaHeading =
 export const megaList =
   "m-0 list-none p-0 [&_a]:flex [&_a]:items-center [&_a]:gap-[0.4rem] [&_a]:py-[0.42rem] [&_a]:text-[0.92rem] [&_a]:whitespace-nowrap [&_a]:text-[#5b5148] [&_a]:no-underline [&_a]:transition-[color,transform] [&_a]:duration-200 [&_a]:hover:translate-x-[3px] [&_a]:hover:text-copper";
 
+/**
+ * One tile size in every menu (C62): tiles keep a fixed width, and a menu whose link columns leave
+ * less room shows fewer tiles (one row, never a half-filled second row) instead of shrinking them.
+ * 9.5rem tiles, 1.25rem gaps: 2 tiles need 20.25rem, 3 need 31rem, 4 need 41.75rem.
+ */
 export const megaProducts =
-  "grid w-full grid-cols-4 items-stretch gap-6 self-stretch max-[1100px]:grid-cols-2";
+  "@container grid w-full grid-cols-[repeat(auto-fill,9.5rem)] content-start items-start justify-end gap-x-5 self-stretch @max-[31rem]:[&>*:nth-child(3)]:hidden @max-[41.75rem]:[&>*:nth-child(4)]:hidden [&>*:nth-child(n+5)]:hidden";
 
 export const megaProd =
   "group/prod flex min-w-0 flex-col text-inherit no-underline";
 
 export const megaProdMedia =
-  "mb-3 flex aspect-[4/5] items-center justify-center overflow-hidden rounded-[4px] bg-[#f3ebe0] p-[14%] [&_img]:size-full [&_img]:object-cover [&_img]:object-center [&_img]:transition-transform [&_img]:duration-[350ms] [&_img]:ease-linear group-hover/prod:[&_img]:-translate-y-1";
+  "mb-3 flex aspect-[4/5] items-center justify-center overflow-hidden rounded-[4px] bg-white [&_img]:size-full [&_img]:object-contain [&_img]:object-center [&_img]:transition-transform [&_img]:duration-[350ms] [&_img]:ease-linear group-hover/prod:[&_img]:-translate-y-1";
 
 export const megaProdName =
   "text-[0.9rem] font-semibold tracking-[0.01em] text-[#241f1b] transition-colors duration-200 group-hover/prod:text-copper";
@@ -231,7 +236,7 @@ export const navSearchDropQueries =
   "m-0 list-none p-0 [&_li+li]:border-t [&_li+li]:border-[#f0e8da] [&_a]:flex [&_a]:w-full [&_a]:items-center [&_a]:justify-between [&_a]:gap-3 [&_a]:bg-transparent [&_a]:py-[0.55rem] [&_a]:text-start [&_a]:text-[0.75rem] [&_a]:text-[#241f1b] [&_a]:no-underline [&_button]:flex [&_button]:w-full [&_button]:cursor-pointer [&_button]:items-center [&_button]:justify-between [&_button]:gap-3 [&_button]:border-0 [&_button]:bg-transparent [&_button]:py-[0.55rem] [&_button]:text-start [&_button]:text-[0.75rem]! [&_button]:text-[#241f1b]! [&_button]:[font:inherit]! [&_a]:hover:text-copper [&_button]:hover:text-copper!";
 
 export const navSearchDropThumb =
-  "block size-11 overflow-hidden rounded-md bg-[#f3ebe0] [&_img]:block [&_img]:size-full [&_img]:object-cover";
+  "block size-11 overflow-hidden rounded-md bg-white [&_img]:block [&_img]:size-full [&_img]:object-contain";
 
 export const navSearchDropName = "line-clamp-2 leading-[1.35]";
 
@@ -245,7 +250,7 @@ export const navSearchDropNewHead =
   "flex items-baseline justify-between gap-4 [&_a]:text-[0.58rem] [&_a]:font-semibold [&_a]:tracking-[0.1em] [&_a]:text-copper [&_a]:underline [&_a]:underline-offset-[3px] [&_a]:uppercase";
 
 export const navSearchDropCards =
-  "m-0 mt-3 grid list-none grid-cols-4 gap-[0.65rem] p-0 [&_a]:flex [&_a]:flex-col [&_a]:gap-[0.45rem] [&_a]:text-[#241f1b] [&_a]:no-underline [&_img]:block [&_img]:aspect-[4/5] [&_img]:w-full [&_img]:bg-[#f6efe3] [&_img]:object-contain [&_span]:text-[0.65rem] [&_span]:leading-[1.3]";
+  "m-0 mt-3 grid list-none grid-cols-4 gap-[0.65rem] p-0 [&_a]:flex [&_a]:flex-col [&_a]:gap-[0.45rem] [&_a]:text-[#241f1b] [&_a]:no-underline [&_img]:block [&_img]:aspect-[4/5] [&_img]:w-full [&_img]:bg-white [&_img]:object-contain [&_span]:text-[0.65rem] [&_span]:leading-[1.3]";
 
 export const siteFooter =
   "border-t border-[rgb(165_134_79/0.3)] bg-copper px-0 pt-[clamp(2.75rem,6vw,4.5rem)] pb-9 font-[family-name:var(--font-sans)] text-[0.9375rem] leading-[1.5] text-white/88 max-[1023px]:pt-9 max-[1023px]:pb-7 max-[767px]:pt-8 max-[767px]:pb-6 [&_a]:text-white/82 [&_a]:no-underline [&_a]:hover:text-white [&_h1]:m-0 [&_h2]:m-0 [&_h3]:m-0 [&_p]:m-0 [&_h1]:text-[length:inherit] [&_h2]:text-[length:inherit] [&_h2]:leading-[1.15] [&_h2]:font-[inherit]";
