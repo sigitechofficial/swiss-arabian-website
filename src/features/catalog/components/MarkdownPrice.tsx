@@ -34,3 +34,41 @@ export function MarkdownPrice({
     </span>
   );
 }
+
+/**
+ * Contract C5 (gap 37): the price after an automatic product discount with no condition, as the
+ * server sent it (`promoPrice`), when it is below the price shown. Null otherwise.
+ */
+export function promoPriceBelow(price: number | null | undefined, promoPrice: number | null | undefined): number | null {
+  if (price == null || promoPrice == null) return null;
+  return Number.isFinite(promoPrice) && promoPrice > 0 && promoPrice < price ? promoPrice : null;
+}
+
+/**
+ * The offer price, then the price before it struck out (the compare-at price when the product
+ * is also marked down). No percentage: the server sends none for this price.
+ */
+export function PromoPrice({
+  price,
+  promoPrice,
+  markdown,
+  currency,
+  className,
+}: {
+  price: number;
+  promoPrice: number;
+  markdown: Markdown | null | undefined;
+  currency: string | null | undefined;
+  className?: string;
+}) {
+  const t = useShopCopy();
+  return (
+    <>
+      <span data-promo-price>{formatMoney(promoPrice, currency)}</span>
+      <s className={`font-medium text-[rgb(33_33_33/0.45)] ${className ?? ""}`} dir="ltr">
+        <span className="sr-only">{t("catalog.markdown.wasPrice")} </span>
+        {formatMoney(markdown?.compareAtPrice ?? price, currency)}
+      </s>
+    </>
+  );
+}

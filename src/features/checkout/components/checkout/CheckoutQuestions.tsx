@@ -6,7 +6,7 @@ import { Select } from "@/components/ui/select/Select";
 import { Combobox } from "@/components/ui/select/Combobox";
 import { cbox, cboxGrid, cboxHead, fldCheck, fldFull, fldHint, fldSelectLabel, fldSelectTrigger } from "@/styles/checkoutChrome";
 import type { CheckoutAnswers, CheckoutQuestion } from "../../types/checkout";
-import { TEXT_ANSWER_MAX } from "../../utils/checkoutQuestions";
+import { TEXT_ANSWER_MAX, countryQuestionOptions } from "../../utils/checkoutQuestions";
 
 type CheckoutQuestionsProps = {
   questions: readonly CheckoutQuestion[];
@@ -101,7 +101,8 @@ function QuestionField({
           {question.required ? null : <> <span className={fldHint}>{t("checkout.form.optional")}</span></>}
         </span>
         {question.type === "COUNTRY" ? (
-          // About 250 countries: the dropdown with a search box; the code finds one too ("AE").
+          // About 240 countries: the dropdown with a search box. The code, nationality words and
+          // short forms find one too ("AE", "Emirati", "UAE"); suggested countries come first.
           <Combobox
             label={question.label}
             labelHidden
@@ -110,7 +111,10 @@ function QuestionField({
             describedBy={describedBy}
             placeholder={t("checkout.questions.chooseCountry")}
             value={value}
-            options={options.map((option) => ({ ...option, keywords: [option.value] }))}
+            options={countryQuestionOptions(options, {
+              suggested: t("checkout.questions.suggestedCountries"),
+              all: t("checkout.questions.allCountries"),
+            })}
             onChange={onChange}
             triggerClassName={fldSelectTrigger}
           />

@@ -71,6 +71,7 @@ export {
 export { SapilCartPage as CartPageView } from "./pages/checkout/SapilCartPage";
 export { SapilCheckoutPage as CheckoutPageView } from "./pages/checkout/SapilCheckoutPage";
 export {
+  SapilAmwalReturn as AmwalReturnView,
   SapilCheckoutSpinner as CheckoutSpinnerState,
   SapilCheckoutStateShell as CheckoutStateShell,
   SapilPaymentCancel as PaymentCancelView,

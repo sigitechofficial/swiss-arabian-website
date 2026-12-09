@@ -12,6 +12,7 @@ import { CatalogProductCard } from "@/features/catalog/components/catalog/Catalo
 import { CatalogPagination } from "@/features/catalog/components/CatalogPagination";
 import { getUserFacingErrorMessage } from "@/lib/api/userFacingErrors";
 import { useAccountWishlist } from "../hooks/useAccountWishlist";
+import { useCardOffers } from "@/features/promotions/hooks/useCardOffers";
 import { WishlistHeartButton } from "./WishlistHeartButton";
 import { wishlistBand, wishlistGrid } from "@/styles/shopChrome";
 
@@ -23,6 +24,8 @@ export function AccountWishlistPageView({ title }: AccountWishlistPageViewProps)
   const { data, items, isLoading, isError, error, refetch, isFetching, page, total, totalPages, cards, confirmClear, setConfirmClear, clear } =
     useAccountWishlist();
   const t = useShopCopy();
+  // Gap 37: saved items show the same offer line and promo price as the collection grid.
+  const cardOffer = useCardOffers((items ?? []).map((item) => item.productId));
   // The same view serves both addresses; the title is translated, so read the path.
   const pathname = stripLocalePrefix(usePathname() || "/");
   const listPath = pathname.startsWith("/account/saved") ? "/account/saved" : "/account/wishlist";
@@ -139,6 +142,7 @@ export function AccountWishlistPageView({ title }: AccountWishlistPageViewProps)
                         action={heart}
                         hideAdd={unavailable}
                         note={unavailable ? t("wishlist.currentlyUnavailable") : undefined}
+                        {...cardOffer(item.productId)}
                       />
                     );
                   })}

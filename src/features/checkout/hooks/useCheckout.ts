@@ -177,7 +177,7 @@ export function checkoutScopeKey(
   cartId: string | null | undefined,
 ): string | null {
   if (!cartId) return null;
-  return `${(zoneCode ?? "").trim().toUpperCase()}|${cartId}`;
+  return `${(zoneCode ?? "").trim()}|${cartId}`;
 }
 
 export function useCheckout() {

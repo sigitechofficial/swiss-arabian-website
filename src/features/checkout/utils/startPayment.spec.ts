@@ -128,6 +128,46 @@ describe("startPayment", () => {
     expect(result.kind).toBe("redirect");
   });
 
+  it("redirects Amwal with /payments/amwal/return for both return and cancel", async () => {
+    vi.mocked(initiatePayment).mockResolvedValue({
+      providerCode: "amwal",
+      paymentAction: "REDIRECT_REQUIRED",
+      redirectUrl: "https://pay.sa.amwal.tech/payment-link/0601db47",
+      warnings: [],
+    } as never);
+
+    const result = await startPayment(
+      "order-amwal",
+      vi.fn(),
+      { providerCode: "amwal", zonePaymentMethodId: "zpm-amwal" },
+    );
+
+    expect(initiatePayment).toHaveBeenCalledWith(
+      "order-amwal",
+      expect.objectContaining({
+        returnUrl: "http://localhost:3004/payments/amwal/return?lang=en",
+        cancelUrl: "http://localhost:3004/payments/amwal/return?lang=en",
+        zonePaymentMethodId: "zpm-amwal",
+      }),
+    );
+    expect(window.location.assign).toHaveBeenCalledWith("https://pay.sa.amwal.tech/payment-link/0601db47");
+    expect(result.kind).toBe("redirect");
+  });
+
+  it("refuses an Amwal redirect that is not on amwal.tech", async () => {
+    vi.mocked(initiatePayment).mockResolvedValue({
+      providerCode: "amwal",
+      paymentAction: "REDIRECT_REQUIRED",
+      redirectUrl: "https://amwal.tech.evil.example/pay",
+      warnings: [],
+    } as never);
+
+    await expect(startPayment("order-amwal", vi.fn(), { providerCode: "amwal" })).rejects.toBeInstanceOf(
+      PaymentGatewayError,
+    );
+    expect(window.location.assign).not.toHaveBeenCalled();
+  });
+
   it("Arabic checkout: Tabby return links and the order carry ar (Tabby QA)", async () => {
     vi.stubGlobal("location", {
       assign: vi.fn(),

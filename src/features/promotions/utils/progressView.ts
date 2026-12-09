@@ -33,10 +33,16 @@ export function compactProgressView(progress: PromotionProgressRail | null | und
   ) {
     return { kind: "none" };
   }
-  const note = progress.unlockedSummary || progress.unlocked.find((line) => line.mechanic !== "GWP")?.message || null;
+  // Contract C3/C8: an item-count step left in the secondary lines ("Add 1 more item to get 20%
+  // off", the next quantity tier) is the shopper's next action, so it is the note when the primary
+  // line is something else, and it keeps a "saved" banner from hiding it.
+  const quantityNudge =
+    progress.primary?.mechanic === "QUANTITY" ? null : (progress.secondary.find((line) => line.mechanic === "QUANTITY")?.message ?? null);
+  const note =
+    progress.unlockedSummary || progress.unlocked.find((line) => line.mechanic !== "GWP")?.message || quantityNudge || null;
   const headline = progress.primary?.message ?? note;
   if (!headline && !progress.marks.length) return { kind: "none" };
-  const stillOpen = progress.marks.some((mark) => mark.state !== "complete");
+  const stillOpen = progress.marks.some((mark) => mark.state !== "complete") || quantityNudge != null;
   const saved = headline != null && /saved\s+\d+\s*%|وفرت\s+\d+/i.test(headline) && !/add\s+\d|أضف/i.test(headline) && !stillOpen;
   if (saved && headline) return { kind: "saved", headline };
   // "Choose a delivery method" has no amount to measure.

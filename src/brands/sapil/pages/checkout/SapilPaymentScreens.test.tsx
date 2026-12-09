@@ -10,6 +10,7 @@ const state = vi.hoisted(() => ({
   path: "/checkout/payment/cancel",
   stored: null as string | null,
   settlement: null as null | { kind: string; status?: string },
+  settledFor: undefined as string | null | undefined,
 }));
 
 vi.mock("next/navigation", () => ({
@@ -25,14 +26,17 @@ vi.mock("@/hooks/useHydrated", () => ({ useHydrated: () => true }));
 vi.mock("@/features/checkout/hooks/usePaymentReturn", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/features/checkout/hooks/usePaymentReturn")>()),
   storedOrderIdIf: () => state.stored,
-  useSettlePayment: () => state.settlement,
+  useSettlePayment: (orderId: string | null) => {
+    state.settledFor = orderId;
+    return state.settlement;
+  },
 }));
 vi.mock("@/features/checkout/utils/checkoutSession", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/features/checkout/utils/checkoutSession")>()),
   getStoredOrderNumber: () => "SP-1001",
 }));
 
-import { SapilPaymentCancel, SapilPaymentSuccess, SapilTabbyReturn, SapilTamaraReturn } from "./SapilPaymentScreens";
+import { SapilAmwalReturn, SapilPaymentCancel, SapilPaymentSuccess, SapilTabbyReturn, SapilTamaraReturn } from "./SapilPaymentScreens";
 
 async function renderIn(locale: "en" | "ar", ui: React.ReactNode) {
   state.path = locale === "ar" ? "/ar/checkout/payment/cancel" : "/checkout/payment/cancel";
@@ -143,5 +147,47 @@ describe("Sapil payment screens", () => {
     fireEvent.click(screen.getByRole("button", { name: "Choose another payment method" }));
     await waitFor(() => expect(screen.getByText(/still being processed/)).toBeTruthy());
     expect(calls).toEqual([["order-1", { declined: true, provider: "tamara" }]]);
+  });
+
+  it("amwal: the order named in the link is checked, never Amwal's own id", async () => {
+    state.params = new URLSearchParams("orderId=11111111-1111-4111-8111-111111111111&transaction_id=amwal-tx");
+    state.stored = "order-older";
+    state.settlement = { kind: "paid" };
+    await renderIn("en", <SapilAmwalReturn />);
+    expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Payment confirmed…");
+    expect(state.settledFor).toBe("11111111-1111-4111-8111-111111111111");
+  });
+
+  it("amwal not paid: Sapil wording, back to checkout with Amwal still offered", async () => {
+    state.stored = "order-1";
+    state.settlement = { kind: "failed", status: "FAILED" };
+    const pushed: string[] = [];
+    state.push = (href) => pushed.push(href);
+    const calls: Array<[string, { declined?: boolean; provider?: string }]> = [];
+    state.returnToCheckout = async (orderId, opts) => {
+      calls.push([orderId, opts]);
+      return { kind: "checkout" };
+    };
+    await renderIn("en", <SapilAmwalReturn />);
+    expect(screen.getByText(/saved but not paid/)).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Choose another payment method" }));
+    await waitFor(() => expect(pushed).toEqual(["/checkout"]));
+    expect(calls).toHaveLength(1);
+    expect(calls[0]![0]).toBe("order-1");
+    expect(calls[0]![1].declined).toBe(false);
+  });
+
+  it("amwal still confirming: order status first, checkout as the way back", async () => {
+    state.stored = "order-1";
+    state.settlement = { kind: "timeout" };
+    await renderIn("en", <SapilAmwalReturn />);
+    expect(screen.getByText(/If you closed the payment page/)).toBeTruthy();
+    expect(screen.getByRole("link", { name: "Check order status" }).getAttribute("href")).toContain("/order-confirmation/order-1?verify=1");
+    expect(screen.getByRole("button", { name: "Back to checkout" })).toBeTruthy();
+  });
+
+  it("amwal without an order: says it could not find one", async () => {
+    await renderIn("en", <SapilAmwalReturn />);
+    expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("We couldn’t find your order.");
   });
 });

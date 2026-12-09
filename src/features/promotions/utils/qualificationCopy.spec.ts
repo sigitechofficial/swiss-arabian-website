@@ -78,6 +78,27 @@ describe("qualification copy", () => {
     ).toBe("Spend AED 50.00 to unlock this offer.");
   });
 
+  it("counts the missing items when the server sends them (contract C3)", () => {
+    expect(
+      offerQualificationMessage(
+        {
+          rejected: { reason: "MIN_ELIGIBLE_QUANTITY" },
+          qualification: { remainingQuantity: 2, benefitLabel: "15% off" },
+        },
+        "AED",
+      ),
+    ).toBe("Add 2 more items to get 15% off.");
+    expect(
+      offerQualificationMessage(
+        {
+          rejected: { reason: "MIN_ORDER_QUANTITY" },
+          qualification: { remainingQuantity: 1, benefitLabel: "a free EDGE" },
+        },
+        "AED",
+      ),
+    ).toBe("Add 1 more item to get a free EDGE.");
+  });
+
   it("uses safe copy for quantity and required-product misses", () => {
     expect(offerQualificationMessage({ rejected: { reason: "MIN_ORDER_QUANTITY" } }, "AED")).toBe(
       "Add more items to unlock this offer.",

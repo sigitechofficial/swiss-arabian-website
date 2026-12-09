@@ -54,12 +54,14 @@ export function offerQualificationMessage(
     return t("promotions.qualify.moreEligible");
   }
 
-  if (reason === "MIN_ORDER_QUANTITY") {
-    return t("promotions.qualify.moreItems");
-  }
-
-  if (reason === "MIN_ELIGIBLE_QUANTITY") {
-    return t("promotions.qualify.moreEligible");
+  if (reason === "MIN_ORDER_QUANTITY" || reason === "MIN_ELIGIBLE_QUANTITY") {
+    // "Add 2 more items to get 15% off." when the server counts the items (gaps 3, 31).
+    const remaining = Number(offer.qualification?.remainingQuantity);
+    const benefit = trimmed(offer.qualification?.benefitLabel);
+    if (Number.isInteger(remaining) && remaining > 0 && benefit) {
+      return t("promotions.qualify.addItemsFor", { count: remaining, benefit });
+    }
+    return t(reason === "MIN_ORDER_QUANTITY" ? "promotions.qualify.moreItems" : "promotions.qualify.moreEligible");
   }
 
   if (reason === "REQUIRED_PRODUCT_MISSING") {

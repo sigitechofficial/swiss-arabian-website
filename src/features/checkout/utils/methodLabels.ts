@@ -5,6 +5,7 @@ import { nameInLanguage } from "@/lib/i18n/nameByLanguage";
 import type { DeliveryMethodOption, OrderMethodSummary, PaymentMethodOption } from "../types/checkout";
 import { isTabbyPaymentMethod } from "./tabby";
 import { isTamaraPaymentMethod } from "./tamara";
+import { isAmwalPaymentMethod } from "./amwal";
 
 function titleCase(value: string): string {
   return value
@@ -72,7 +73,7 @@ export function usesInlineCardForm(
   return isStripePaymentMethod(method) || method.providerCode?.toLowerCase() === "paymob";
 }
 
-/** Hosted redirect gateways (Telr HPP, Tabby, Tamara, and any method flagged `requiresRedirect`). */
+/** Hosted redirect gateways (Telr HPP, Tabby, Tamara, Amwal, and any method flagged `requiresRedirect`). */
 export function usesHostedRedirect(
   method: Pick<PaymentMethodOption, "providerCode" | "methodCode" | "requiresRedirect">,
 ): boolean {
@@ -81,7 +82,8 @@ export function usesHostedRedirect(
     Boolean(method.requiresRedirect) ||
     isTelrPaymentMethod(method) ||
     isTabbyPaymentMethod(method) ||
-    isTamaraPaymentMethod(method)
+    isTamaraPaymentMethod(method) ||
+    isAmwalPaymentMethod(method)
   );
 }
 
@@ -131,6 +133,9 @@ export function paymentMethodNote(method: PaymentMethodOption, t: Translator = p
   }
   if (isTamaraPaymentMethod(method)) {
     return t("checkout.method.tamaraNote");
+  }
+  if (isAmwalPaymentMethod(method)) {
+    return t("checkout.method.amwalNote");
   }
   if (method.requiresRedirect) {
     return t("checkout.method.redirectNote");

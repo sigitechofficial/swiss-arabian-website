@@ -33,6 +33,7 @@ const SCOPE = [
   "features/checkout/components/TelrReturnView.tsx",
   "features/checkout/components/PaymentSuccessView.tsx",
   "features/checkout/components/TamaraReturnView.tsx",
+  "features/checkout/components/AmwalReturnView.tsx",
   "features/checkout/components/TabbyReturnView.tsx",
   "features/checkout/components/CheckoutPageView.tsx",
   "features/checkout/components/StripePaymentFormView.tsx",

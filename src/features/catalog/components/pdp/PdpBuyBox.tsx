@@ -6,6 +6,8 @@ import { formatMoney } from "@/lib/format/money";
 import { EarnPreviewNote } from "@/features/loyalty/components/EarnPreviewNote";
 import { useProductEarnPreview } from "@/features/loyalty/hooks/useEarnPreview";
 import { OffersForYou } from "@/features/promotions/components/OffersForYou";
+import { usePromotionDiscovery } from "@/features/promotions/hooks/usePromotionDiscovery";
+import { promoPriceForProduct } from "@/features/promotions/types/discovery";
 import { stars } from "@/styles/landingChrome";
 import {
   pdpChip,
@@ -28,7 +30,7 @@ import { buyBoxNoteChips } from "../../utils/pdpMetafields";
 import { reviewStarsLabel } from "../../utils/pdpReviews";
 import { PdpScentFamily } from "../PdpScentFamily";
 import { PdpBuyBar } from "./PdpBuyBar";
-import { MarkdownPrice } from "../MarkdownPrice";
+import { MarkdownPrice, PromoPrice, promoPriceBelow } from "../MarkdownPrice";
 import { PdpInstalments } from "./PdpInstalments";
 import { PdpOtherBottles } from "./PdpOtherBottles";
 import { PdpShare } from "./PdpShare";
@@ -84,6 +86,8 @@ export function PdpBuyBox({
   });
 
   const chips = buyBoxNoteChips(metafields);
+  const discovery = usePromotionDiscovery(product.id ? [product.id] : []).data;
+  const offerPrice = promoPriceBelow(product.price, promoPriceForProduct(discovery, product.id));
 
   return (
     <div className={pdpPanel}>
@@ -118,10 +122,23 @@ export function PdpBuyBox({
       ) : null}
 
       <p className="m-0 text-[1.75rem] font-semibold tracking-[-0.01em] text-[#2a201a]">
-        {hasProductPrice(product) ? formatMoney(product.price, product.currency) : t("cart.unavailable.UNAVAILABLE")}
-        {hasProductPrice(product) ? (
-          <MarkdownPrice markdown={product.markdown} currency={product.currency} className="ms-[10px] text-[1rem]" />
-        ) : null}
+        {!hasProductPrice(product) ? (
+          t("cart.unavailable.UNAVAILABLE")
+        ) : offerPrice != null ? (
+          // Contract C5 (gap 37): an automatic product discount with no condition, before the bag.
+          <PromoPrice
+            price={product.price}
+            promoPrice={offerPrice}
+            markdown={product.markdown}
+            currency={product.currency}
+            className="ms-[10px] text-[1rem]"
+          />
+        ) : (
+          <>
+            {formatMoney(product.price, product.currency)}
+            <MarkdownPrice markdown={product.markdown} currency={product.currency} className="ms-[10px] text-[1rem]" />
+          </>
+        )}
       </p>
       {hasProductPrice(product) && product.price > 0 ? (
         <PdpInstalments price={product.price} currency={product.currency} />
@@ -174,13 +191,16 @@ export function PdpBuyBox({
       <SaInStoreAvailability sku={product.sku} zoneCode={zoneCode} />
       {share ? <PdpShare url={share.url} title={product.title} image={share.image} /> : null}
       <PdpScentFamily current={product} familyCode={familyCode} zoneCode={zoneCode} />
-      <OffersForYou
-        product={product}
-        quantity={quantity}
-        open={offersOpen}
-        onOpenChange={setOffersOpen}
-        openerRef={offerOpenerRef}
-      />
+      {/* No offers on a product that can't be bought right now (gap 32). */}
+      {hasProductPrice(product) && product.isSellable !== false && product.inStock !== false ? (
+        <OffersForYou
+          product={product}
+          quantity={quantity}
+          open={offersOpen}
+          onOpenChange={setOffersOpen}
+          openerRef={offerOpenerRef}
+        />
+      ) : null}
     </div>
   );
 }

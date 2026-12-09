@@ -29,6 +29,7 @@ export function mapCustomerToStoreUser(
     phoneE164: customer.phoneE164 ?? undefined,
     zoneId: customer.zoneId ?? undefined,
     isEmailVerified: customer.isEmailVerified,
+    ...(customer.dateOfBirth !== undefined ? { dateOfBirth: customer.dateOfBirth } : {}),
   };
 }
 

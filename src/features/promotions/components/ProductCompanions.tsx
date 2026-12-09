@@ -9,6 +9,7 @@ import { pageContainer } from "@/styles/siteChrome";
 import { CatalogProductCard } from "@/features/catalog/components/catalog/CatalogProductCard";
 import { MoneySummary } from "./MoneySummary";
 import { companionCard, companionRef, useProductCompanions } from "../hooks/useProductCompanions";
+import { useCardOffers } from "../hooks/useCardOffers";
 import {
   cartCta,
   cartCtaDisabled,
@@ -93,6 +94,8 @@ export function ProductCompanions({
     ready,
     addSelected,
   } = useProductCompanions({ productId, marketCode, omitGroupIds, omitCollectionSlugs });
+  // Gap 37: related rows show the same offer line and promo price as the collection grid.
+  const cardOffer = useCardOffers((later ?? []).flatMap((group) => group.products.map((product) => product.productId)));
   if (pending) return null;
   if (empty || !data) return <>{fallback}</>;
 
@@ -240,6 +243,7 @@ export function ProductCompanions({
                     product={card}
                     dense={false}
                     hideAdd={!product.inStock}
+                    {...cardOffer(product.productId)}
                   />
                 );
               })}
