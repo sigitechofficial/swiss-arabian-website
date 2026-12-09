@@ -1,6 +1,7 @@
 "use client";
 
 import { formatMoney } from "@/lib/format/money";
+import { LocaleLink } from "@/lib/i18n/LocaleLink";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import { useCouponForm } from "../hooks/useCouponForm";
 import {
@@ -27,6 +28,7 @@ export function CouponForm() {
     setCode,
     code,
     fieldError,
+    signIn,
     applying,
     removing,
     busy,
@@ -85,6 +87,14 @@ export function CouponForm() {
       {fieldError ? (
         <p className={couponError} role="alert">
           {fieldError}
+        </p>
+      ) : null}
+      {signIn ? (
+        <p className="mt-2 text-[0.85rem]" role="status" data-coupon-sign-in="">
+          {t("promotions.coupon.signInToUse", { code: signIn.code })}{" "}
+          <LocaleLink href={signIn.href} className="font-semibold underline">
+            {t("promotions.coupon.signInLink")}
+          </LocaleLink>
         </p>
       ) : null}
     </div>

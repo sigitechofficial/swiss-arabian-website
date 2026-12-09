@@ -51,6 +51,7 @@
   "loginTitle": "Welcome",
   "loginAccent": "back.",
   "loginLede": "Sign in to check out faster and see your orders.",
+  "promoWaitingForSignIn": "Sign in or create an account, and we’ll apply {code} to your bag.",
   "loginRemember": "Remember me",
   "loginForgot": "Forgot password?",
   "loginSubmit": "Sign in",

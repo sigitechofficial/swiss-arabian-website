@@ -276,7 +276,19 @@ export function SapilCartPage() {
               : coupon.applied?.code
                 ? t("checkout.promoReplace")
                 : t("checkout.promoApply"),
-            message: coupon.fieldError
+            message: coupon.signIn
+              ? {
+                  tone: "info",
+                  content: (
+                    <>
+                      {richText(t("checkout.promoSignInToUse"), { code: <b>{coupon.signIn.code}</b> })}{" "}
+                      <SapilLink href={coupon.signIn.href} className={cx(buttonClass("link"), "!text-[13px]")}>
+                        {t("checkout.promoSignInLink")}
+                      </SapilLink>
+                    </>
+                  ),
+                }
+              : coupon.fieldError
               ? { tone: "bad", content: coupon.fieldError }
               : coupon.applied?.code
                 ? {
