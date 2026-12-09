@@ -751,7 +751,7 @@ export function PromotionCardBadge({
 }) {
   const query = usePromotionDiscovery(productId ? [productId] : []);
   const badge = badgeForProduct(query.data, productId);
-  if (!badge) return null;
+  if (!badge?.badge) return null;
   return (
     <p className="mb-1.5 text-xs tracking-[0.04em] uppercase">{badge.badge}</p>
   );

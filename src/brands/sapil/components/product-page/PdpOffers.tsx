@@ -5,7 +5,7 @@ import type { CatalogProduct } from "@/features/catalog/constants/catalogProduct
 import { usePromotionDiscovery } from "@/features/promotions/hooks/usePromotionDiscovery";
 import { useOfferSpendProgress } from "@/features/promotions/hooks/useOfferSpendProgress";
 import type { PdpOffer } from "@/features/promotions/types/offerVoucher";
-import { mapDiscoveryOffers, offerStamp, voucherSubline } from "@/features/promotions/utils/offerVoucher";
+import { mapDiscoveryOffers, offerStamp, offersLedByProduct, voucherSubline } from "@/features/promotions/utils/offerVoucher";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import { useShopLocale } from "@/lib/i18n/ShopLocaleProvider";
 import { useMarketTimeZone } from "@/lib/storefront/MarketTimeZoneProvider";
@@ -32,7 +32,7 @@ export function PdpOffers({ product, quantity }: { product: CatalogProduct; quan
   const spend = useOfferSpendProgress(product.sku, Math.max(1, quantity), Boolean(query.data?.offers.length));
   const offers = query.data
     ? mapDiscoveryOffers(
-        query.data.offers,
+        offersLedByProduct(query.data.offers, query.data.productBadges, product.id),
         shop,
         { timeZone: query.data.timeZone ?? marketZone, locale },
         { progress: spend.data ?? [], fmt: (amount, currency) => formatSapilPrice(amount, currency, locale) },

@@ -15,6 +15,7 @@ import type { OfferIcon, PdpOffer } from "../types/offerVoucher";
 import {
   mapDiscoveryOffers,
   offerStamp,
+  offersLedByProduct,
   voucherSubline,
 } from "../utils/offerVoucher";
 import { useHydrated } from "@/hooks/useHydrated";
@@ -42,7 +43,7 @@ export function OffersForYou({
   const spend = useOfferSpendProgress(product.sku, Math.max(1, quantity), hasOffers);
   const offers = discovery
     ? mapDiscoveryOffers(
-        discovery.offers,
+        offersLedByProduct(discovery.offers, discovery.productBadges, product.id),
         t,
         { timeZone: discovery.timeZone ?? marketZone, locale },
         { progress: spend.data ?? [], fmt: (amount, currency) => formatMoney(amount, currency) },

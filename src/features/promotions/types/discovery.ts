@@ -82,6 +82,21 @@ export type PromotionDiscovery = {
     badge: string;
     percent: number | null;
     publicTitle: string;
+    /**
+     * Contract C5 (optional): the price after the best automatic product discount with no
+     * condition (decimal, market currency); null when there is none. Older servers leave it out.
+     */
+    promoPrice?: number | null;
+  }>;
+  /**
+   * Contract C5 final: one row per requested product. `promoPrice` is the price after the best
+   * automatic product discount with no condition, or null. Older servers leave the list out.
+   */
+  productPromoPrices?: Array<{
+    productId: string;
+    price: number | null;
+    promoPrice: number | null;
+    campaignCode: string | null;
   }>;
 };
 
@@ -163,6 +178,7 @@ export function emptyDiscovery(): PromotionDiscovery {
     timeZone: null,
     chrome: ENGLISH_CHROME,
     productBadges: [],
+    productPromoPrices: [],
   };
 }
 
@@ -200,13 +216,29 @@ export function readPromotionDiscovery(raw: unknown): PromotionDiscovery {
         const row = item as Record<string, unknown>;
         const productId = text(row.productId);
         const badge = text(row.badge);
-        if (!productId || !badge) return [];
+        const promoPrice = positiveNumber(row.promoPrice);
+        if (!productId || (!badge && promoPrice == null)) return [];
         return [{
           productId,
           campaignCode: text(row.campaignCode),
           badge,
           percent: positiveNumber(row.percent),
           publicTitle: text(row.publicTitle),
+          promoPrice,
+        }];
+      })
+    : [];
+  const productPromoPrices = Array.isArray(data.productPromoPrices)
+    ? data.productPromoPrices.flatMap((item) => {
+        if (!item || typeof item !== "object") return [];
+        const row = item as Record<string, unknown>;
+        const productId = text(row.productId);
+        if (!productId) return [];
+        return [{
+          productId,
+          price: positiveNumber(row.price),
+          promoPrice: positiveNumber(row.promoPrice),
+          campaignCode: text(row.campaignCode) || null,
         }];
       })
     : [];
@@ -246,11 +278,18 @@ export function readPromotionDiscovery(raw: unknown): PromotionDiscovery {
     timeZone: validTimeZone(text(data.timeZone)),
     chrome: chromeFrom(data.chrome),
     productBadges,
+    productPromoPrices,
   };
 }
 
 /** The offer line of one product card: the shop's words, the percentage they name, the title. */
-export type ProductOfferLine = { badge: string; title: string; percent: number | null };
+export type ProductOfferLine = {
+  badge: string;
+  title: string;
+  percent: number | null;
+  /** Contract C5: the price after an unconditional automatic discount, or null. */
+  promoPrice: number | null;
+};
 
 /** An IANA time zone the browser knows, else null (dates then use the page's market zone). */
 function validTimeZone(zone: string): string | null {
@@ -278,7 +317,41 @@ export function badgeForProduct(
   if (!discovery || !productId) return null;
   const row = discovery.productBadges.find((item) => item.productId === productId);
   if (!row) return null;
-  return { badge: row.badge, title: row.publicTitle, percent: row.percent };
+  return { badge: row.badge, title: row.publicTitle, percent: row.percent, promoPrice: promoPriceForProduct(discovery, productId) };
+}
+
+/**
+ * Contract C5 (gap 37): a product's price after an automatic discount with no condition, from
+ * `productPromoPrices`, else from its `productBadges` row. Null when the server sent none.
+ */
+export function promoPriceForProduct(
+  discovery: PromotionDiscovery | null | undefined,
+  productId: string | null | undefined,
+): number | null {
+  if (!discovery || !productId) return null;
+  const priced = (discovery.productPromoPrices ?? []).find((item) => item.productId === productId);
+  if (priced) return priced.promoPrice;
+  return discovery.productBadges.find((item) => item.productId === productId)?.promoPrice ?? null;
+}
+
+/** What a product card shows from discovery: its offer line (with the offer's name) and promo price. */
+export type CardOffer = {
+  promotionBadge: string | null;
+  promotionLabel: string | null;
+  promoPrice: number | null;
+};
+
+/** A card's offer facts; empty badge rows (a promo price only) give no offer line. */
+export function cardOfferFor(
+  discovery: PromotionDiscovery | null | undefined,
+  productId: string | null | undefined,
+): CardOffer {
+  const line = badgeForProduct(discovery, productId);
+  return {
+    promotionBadge: line?.badge || null,
+    promotionLabel: line?.title || null,
+    promoPrice: promoPriceForProduct(discovery, productId),
+  };
 }
 
 /**

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { badgeForProduct, offerEndDay, offerLineForCard, readPromotionDiscovery } from "./discovery";
+import { badgeForProduct, cardOfferFor, offerEndDay, offerLineForCard, promoPriceForProduct, readPromotionDiscovery } from "./discovery";
 
 describe("product card offer line (G205)", () => {
   const discovery = readPromotionDiscovery({
@@ -11,7 +11,12 @@ describe("product card offer line (G205)", () => {
   });
 
   it("reads the line, its percentage and title", () => {
-    expect(badgeForProduct(discovery, "trio")).toEqual({ badge: "Buy 3, 15% off", title: "Any 3 oils", percent: 15 });
+    expect(badgeForProduct(discovery, "trio")).toEqual({
+      badge: "Buy 3, 15% off",
+      title: "Any 3 oils",
+      percent: 15,
+      promoPrice: null,
+    });
     expect(badgeForProduct(discovery, "gift")?.percent).toBeNull();
     expect(badgeForProduct(discovery, "odd")?.percent).toBeNull();
   });
@@ -103,5 +108,50 @@ describe("offer end dates (UAE-G103)", () => {
     expect(offerEndDay("2026-12-07T21:30:00.000Z", "Asia/Dubai", "en")).toBe("8 December");
     expect(offerEndDay("2026-12-07T21:30:00.000Z", "UTC", "en")).toBe("7 December");
     expect(offerEndDay(null, "Asia/Dubai", "en")).toBeNull();
+  });
+});
+
+describe("promo price on cards and the product page (C5 final)", () => {
+  const discovery = readPromotionDiscovery({
+    productBadges: [
+      { productId: "dukhoon", campaignCode: "SALE30", badge: "30% off", percent: 30, publicTitle: "Sale", promoPrice: "80.50" },
+      { productId: "plain", campaignCode: "SALE30", badge: "", percent: null, publicTitle: "Sale", promoPrice: "70.00" },
+    ],
+    productPromoPrices: [
+      { productId: "dukhoon", price: "115.00", promoPrice: "80.50", campaignId: "c1", campaignCode: "SALE30" },
+      { productId: "wajd", price: "325.00", promoPrice: null, campaignId: null, campaignCode: null },
+    ],
+  });
+
+  it("reads the promo price per product, null when the server says none", () => {
+    expect(promoPriceForProduct(discovery, "dukhoon")).toBe(80.5);
+    expect(promoPriceForProduct(discovery, "wajd")).toBeNull();
+    expect(promoPriceForProduct(discovery, "plain")).toBe(70);
+    expect(promoPriceForProduct(discovery, "missing")).toBeNull();
+  });
+
+  it("an empty badge with a promo price gives no card line", () => {
+    const plain = badgeForProduct(discovery, "plain");
+    expect(plain?.badge).toBe("");
+    expect(plain?.promoPrice).toBe(70);
+    expect(offerLineForCard(plain, null)).toBeNull();
+  });
+
+  it("card offer facts for any card list (search, related rows, bag suggestions; gap 37)", () => {
+    expect(cardOfferFor(discovery, "dukhoon")).toEqual({ promotionBadge: "30% off", promotionLabel: "Sale", promoPrice: 80.5 });
+    expect(cardOfferFor(discovery, "plain")).toEqual({ promotionBadge: null, promotionLabel: "Sale", promoPrice: 70 });
+    expect(cardOfferFor(discovery, "wajd")).toEqual({ promotionBadge: null, promotionLabel: null, promoPrice: null });
+    expect(cardOfferFor(null, "dukhoon")).toEqual({ promotionBadge: null, promotionLabel: null, promoPrice: null });
+  });
+
+  it("C8: a tier badge is shown as the server wrote it", () => {
+    const tiers = readPromotionDiscovery({
+      productBadges: [{ productId: "p", campaignCode: "TIERS", badge: "Buy 3, 15% off · Buy 4, 20% off", percent: 20, publicTitle: "Tiers" }],
+    });
+    expect(cardOfferFor(tiers, "p").promotionBadge).toBe("Buy 3, 15% off · Buy 4, 20% off");
+  });
+
+  it("older servers send no promo prices", () => {
+    expect(readPromotionDiscovery({}).productPromoPrices).toEqual([]);
   });
 });

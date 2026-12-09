@@ -11,6 +11,7 @@ import { useAuthStore } from "@/stores/useAuthStore";
 import { useCartStore } from "@/stores/useCartStore";
 import { appliedCoupon, appliedPromotionView, isFixedAmountBxgy } from "../types/promotions";
 import { couponErrorMessage } from "../utils/couponErrors";
+import { betterOfferMessage } from "../utils/conflictNotes";
 import { couponLoginHref, peekPendingCoupon, takePendingCoupon } from "../utils/pendingCoupon";
 
 /**
@@ -27,11 +28,63 @@ export function useCouponForm() {
   const totals = useCartStore((s) => s.totals);
   const marketCurrency = useMarketCurrency();
   const currency = promotions?.context?.currencyCode ?? totals?.currency ?? marketCurrency;
+  const syncing = useCartStore((s) => s.syncing);
+  // What is in the bag: a refused code may work, or an applied one stop working, when it changes.
+  const bagKey = useCartStore((s) =>
+    s.lines
+      .map((line) => `${line.variantId}:${line.quantity}`)
+      .sort()
+      .join("|"),
+  );
   const { apply, remove, cartId } = useCouponMutations();
 
   const [code, setCode] = useState("");
-  const [fieldError, setFieldError] = useState<string | null>(null);
+  /** The shopper-facing error and the bag it was about: a changed bag hides it (gap 79). */
+  const [error, setError] = useState<{ text: string; bag: string } | null>(null);
+  /** A code the bag refused (a minimum, a better offer): tried again once the bag changes (gap 14). */
+  const [retry, setRetry] = useState<{ code: string; bag: string } | null>(null);
   const applied = appliedCoupon(promotions);
+  const appliedCode = applied?.code ?? null;
+  const fieldError = error && error.bag === bagKey ? error.text : null;
+  const setFieldError = (text: string | null, bag = bagKey) => setError(text ? { text, bag } : null);
+
+  function showRefusal(refusal: unknown, refused: string, bag = bagKey) {
+    setFieldError(couponErrorMessage(refusal, currency), bag);
+    setRetry(bagCanChange(refusal) ? { code: refused, bag } : null);
+  }
+
+  // An applied code the server dropped after the bag changed says so in the field, naming the
+  // offer that won when the server does (gaps 15, 46), and is tried again on the next change.
+  // Synced quotes only: during a sync the bag shows early lines on the old quote.
+  const [seen, setSeen] = useState({ code: appliedCode, bag: bagKey });
+  if (!syncing && (seen.code !== appliedCode || seen.bag !== bagKey)) {
+    setSeen({ code: appliedCode, bag: bagKey });
+    const dropped = seen.code && !appliedCode && seen.bag !== bagKey && bagKey ? seen.code : null;
+    if (dropped) {
+      const row = (promotions?.rejected ?? []).find(
+        (item) => item.code?.trim().toUpperCase() === dropped.toUpperCase(),
+      );
+      setCode(dropped);
+      setRetry({ code: dropped, bag: bagKey });
+      setFieldError(betterOfferMessage(row, currency, t) ?? t("promotions.coupon.dropped", { code: dropped }));
+    }
+  }
+
+  // The synced bag changed since a code was refused: try that code once more (gap 14).
+  useEffect(() => {
+    if (syncing || !retry || retry.bag === bagKey || !cartId || appliedCode || apply.isPending) return;
+    const { code: again } = retry;
+    const bag = bagKey;
+    void apply
+      .mutateAsync(again)
+      .then(() => {
+        setRetry(null);
+        setCode((current) => (current.trim().toUpperCase() === again.toUpperCase() ? "" : current));
+      })
+      .catch((refusal: unknown) => showRefusal(refusal, again, bag));
+    // Runs when the synced bag changes; the other values are read as they are then.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [bagKey, syncing]);
 
   useEffect(() => {
     if (!bootstrapped || !isAuthenticated || !cartId) return;
@@ -45,10 +98,10 @@ export function useCouponForm() {
         setFieldError(null);
         setCode("");
       })
-      .catch((error: unknown) => {
+      .catch((refusal: unknown) => {
         // Keep the rejected code in the field so the shopper can fix it.
         setCode(pending);
-        setFieldError(couponErrorMessage(error, currency));
+        showRefusal(refusal, pending);
       });
     // Apply once after login; `apply` identity is not a trigger.
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -59,25 +112,27 @@ export function useCouponForm() {
     const next = code.trim();
     if (!next || !cartId) return;
     setFieldError(null);
+    setRetry(null);
     try {
       await apply.mutateAsync(next);
       setCode("");
-    } catch (error) {
-      if (error instanceof ApiClientError && error.code === "COUPON_REQUIRES_LOGIN") {
+    } catch (refusal) {
+      if (refusal instanceof ApiClientError && refusal.code === "COUPON_REQUIRES_LOGIN") {
         router.push(couponLoginHref(pathname || "/cart", next));
         return;
       }
-      setFieldError(couponErrorMessage(error, currency));
+      showRefusal(refusal, next);
     }
   }
 
   async function onRemove() {
     if (!applied?.code) return;
     setFieldError(null);
+    setRetry(null);
     try {
       await remove.mutateAsync(applied.code);
-    } catch (error) {
-      setFieldError(couponErrorMessage(error, currency));
+    } catch (refusal) {
+      setFieldError(couponErrorMessage(refusal, currency));
     }
   }
 
@@ -94,7 +149,8 @@ export function useCouponForm() {
     value: apply.isPending && !code ? (apply.variables ?? "") : code,
     setCode: (next: string) => {
       setCode(next);
-      if (fieldError) setFieldError(null);
+      if (error) setFieldError(null);
+      setRetry(null);
     },
     code,
     fieldError,
@@ -104,4 +160,15 @@ export function useCouponForm() {
     onApply,
     onRemove,
   };
+}
+
+/**
+ * A refusal the bag can change: a minimum not reached yet, or another offer saving more.
+ * Unknown, expired, used-up or sign-in codes are not tried again.
+ */
+function bagCanChange(error: unknown): boolean {
+  if (!(error instanceof ApiClientError)) return false;
+  const code = error.code ?? "";
+  if (!code.startsWith("COUPON_NOT_APPLICABLE") && code !== "PROMOTION_CONFLICT") return false;
+  return !code.endsWith("PAYMENT_METHOD_REQUIRED") && !code.endsWith("LOYALTY_TIER_MISMATCH");
 }

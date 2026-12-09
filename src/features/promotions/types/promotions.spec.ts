@@ -244,3 +244,67 @@ describe("applicable promotions parsing", () => {
     expect((parsed.promotions as { futureField?: string }).futureField).toBe("kept");
   });
 });
+
+describe("progress rail item-count steps (contract C3)", () => {
+  const step = (over: Record<string, unknown> = {}) => ({
+    kind: "QUANTITY",
+    campaignId: "c-buy3",
+    campaignCode: "PD_BUY_3",
+    remainingQuantity: 2,
+    requiredQuantity: 3,
+    currentQuantity: 1,
+    benefitLabel: "15% off",
+    ...over,
+  });
+
+  it("shows the server's sentence and keeps the step's numbers (C3 final)", () => {
+    const parsed = readApplicablePromotions({
+      progress: {
+        primary: {
+          campaignCode: "PD_BUY_3",
+          mechanic: "QUANTITY",
+          message: "أضف منتجين للحصول على خصم 15%.",
+          quantity: step(),
+        },
+        primaryProgress: null,
+        secondary: [{ campaignCode: "TIER", mechanic: "TIERED_SPEND", message: "Spend SAR 100 more to save 10%." }],
+        quantitySteps: [step(), step({ campaignId: "c-gift", campaignCode: "GWP", remainingQuantity: 3, benefitLabel: "Free gift" })],
+      },
+    });
+    expect(parsed.progress?.primary?.message).toBe("أضف منتجين للحصول على خصم 15%.");
+    expect(parsed.progress?.primary?.mechanic).toBe("QUANTITY");
+    expect(parsed.progress?.primary?.quantity).toEqual({
+      campaignId: "c-buy3",
+      campaignCode: "PD_BUY_3",
+      remaining: 2,
+      required: 3,
+      current: 1,
+      benefit: "15% off",
+    });
+    expect(parsed.progress?.primaryProgress).toBeNull();
+    expect(parsed.progress?.secondary.map((line) => line.message)).toEqual(["Spend SAR 100 more to save 10%."]);
+    expect(parsed.progress?.quantitySteps?.map((row) => [row.campaignCode, row.remaining])).toEqual([
+      ["PD_BUY_3", 2],
+      ["GWP", 3],
+    ]);
+  });
+
+  it("writes the sentence from the numbers, in the plural the count needs, when the server sent none", () => {
+    const parsed = readApplicablePromotions({
+      progress: {
+        primary: { campaignCode: "PD_BUY_3", mechanic: "QUANTITY", quantity: step() },
+        secondary: [{ campaignCode: "GWP", mechanic: "QUANTITY", quantity: step({ remainingQuantity: 1, benefitLabel: "Free gift" }) }],
+      },
+    });
+    expect(parsed.progress?.primary?.message).toBe("Add 2 more items to get 15% off.");
+    expect(parsed.progress?.secondary[0].message).toBe("Add 1 more item to get Free gift.");
+  });
+
+  it("leaves out a line with neither a sentence nor complete numbers; older servers have no steps", () => {
+    const parsed = readApplicablePromotions({
+      progress: { primary: { mechanic: "QUANTITY", quantity: step({ remainingQuantity: 0 }) } },
+    });
+    expect(parsed.progress?.primary).toBeNull();
+    expect(parsed.progress?.quantitySteps).toEqual([]);
+  });
+});

@@ -21,6 +21,8 @@ export type CustomerProfileView = {
   fullName: string | null;
   zoneId: string | null;
   isEmailVerified: boolean;
+  /** The date of birth on file (YYYY-MM-DD). Sent by the profile read only; null when none. */
+  dateOfBirth?: string | null;
 };
 
 export type AuthResult = {

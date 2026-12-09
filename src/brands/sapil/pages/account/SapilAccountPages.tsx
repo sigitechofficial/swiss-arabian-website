@@ -9,6 +9,14 @@ import { useCustomerPhones } from "@/features/account/hooks/useCustomerPhones";
 import { COMMUNICATION_PREFERENCES_ID, useCommunicationPreferences } from "@/features/account/hooks/useCommunicationPreferences";
 import { useStockAlerts } from "@/features/account/hooks/useStockAlerts";
 import { useUpdateCustomerMe } from "@/features/account/hooks/useUpdateCustomerMe";
+import { DATE_OF_BIRTH_ID, useDateOfBirthOnFile } from "@/features/account/components/AccountDateOfBirthRow";
+import {
+  dateOfBirthProblem,
+  formatDateOfBirth,
+  latestDateOfBirth,
+  type DateOfBirthProblem,
+} from "@/features/account/utils/dateOfBirth";
+import { intlLocale } from "@/lib/i18n/locales";
 import { regionChoices } from "@/features/account/utils/addressRegions";
 import { useRegionSet } from "@/features/account/hooks/useRegionSet";
 import { useAddressCountries } from "@/features/account/hooks/useAddressCountries";
@@ -293,6 +301,88 @@ function NameForm({ onDone }: { onDone: () => void }) {
   );
 }
 
+const DATE_OF_BIRTH_PROBLEM: Record<DateOfBirthProblem, SapilCopyKey> = {
+  REQUIRED: "account.profileDateOfBirthErrRequired",
+  NOT_A_DATE: "account.profileDateOfBirthErrNotADate",
+  IN_FUTURE: "account.profileDateOfBirthErrInFuture",
+  TOO_YOUNG: "account.profileDateOfBirthErrTooYoung",
+  TOO_OLD: "account.profileDateOfBirthErrTooOld",
+};
+
+/**
+ * The date of birth (UAE-G658/G659): asked for when missing (it gives the birthday bonus where
+ * the market has one); once on file it is shown, and customer care corrects it.
+ */
+function SapilDateOfBirthCard() {
+  const t = useSapilCopy();
+  const locale = useShopLocale();
+  const onFile = useDateOfBirthOnFile();
+  const updateMe = useUpdateCustomerMe();
+  const [editing, setEditing] = useState(false);
+  const [value, setValue] = useState("");
+  const [error, setError] = useState<string | null>(null);
+  if (onFile === undefined) return null;
+  return (
+    <Card title={t("account.profileDateOfBirth")} headingLevel="h3" id={DATE_OF_BIRTH_ID}>
+      {onFile ? (
+        <>
+          <p className="text-[16px]">{formatDateOfBirth(onFile, intlLocale(locale))}</p>
+          <p className="mt-[6px] text-[14px] text-sapil-ink-2">{t("account.profileDateOfBirthLocked")}</p>
+        </>
+      ) : !editing ? (
+        <div className="flex justify-between items-center gap-[12px]">
+          <p className="text-[14px] text-sapil-ink-2">{t("account.profileDateOfBirthAsk")}</p>
+          <button type="button" className={linkBtn} onClick={() => setEditing(true)}>
+            {t("account.profileDateOfBirthAdd")}
+          </button>
+        </div>
+      ) : (
+        <form
+          noValidate
+          className="mt-[12px]"
+          onSubmit={(event) => {
+            event.preventDefault();
+            const problem = dateOfBirthProblem(value);
+            if (problem) return setError(t(DATE_OF_BIRTH_PROBLEM[problem]));
+            setError(null);
+            void updateMe
+              .unwrap({ dateOfBirth: value })
+              .then(() => setEditing(false))
+              .catch(() => undefined);
+          }}
+        >
+          <Field
+            id="pf-dob"
+            type="date"
+            autoComplete="bday"
+            label={t("account.profileDateOfBirth")}
+            help={t("account.profileDateOfBirthOnce")}
+            max={latestDateOfBirth()}
+            value={value}
+            onChange={(event) => setValue(event.target.value)}
+            error={error ?? undefined}
+          />
+          <div className="flex gap-[12px] items-center mt-[14px]">
+            <Button type="submit" disabled={updateMe.isPending}>
+              {updateMe.isPending ? t("account.saving") : t("account.save")}
+            </Button>
+            <button
+              type="button"
+              className={linkBtn}
+              onClick={() => {
+                setEditing(false);
+                setError(null);
+              }}
+            >
+              {t("account.cancel")}
+            </button>
+          </div>
+        </form>
+      )}
+    </Card>
+  );
+}
+
 export function SapilAccountProfilePage() {
   const t = useSapilCopy();
   const user = useCurrentUser();
@@ -323,6 +413,7 @@ export function SapilAccountProfilePage() {
             {user?.email}
           </p>
         </Card>
+        <SapilDateOfBirthCard />
         <Card title={t("account.profilePhones")} headingLevel="h3">
           {phones.list.isPending ? (
             <SapilSkeleton className="h-[44px]" />

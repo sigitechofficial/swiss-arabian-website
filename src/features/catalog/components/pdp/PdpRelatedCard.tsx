@@ -16,6 +16,7 @@ import {
   cardMediaLink,
   cardMediaLinkSwap,
   cardMediaSwap,
+  cardOfferLine,
   productCard,
   relatedName,
   relatedPrice,
@@ -25,14 +26,23 @@ import { useLoadedImages } from "../../hooks/useLoadedImages";
 import { hoverImageUrl } from "@/features/home/utils/stripImages";
 import { ProductCardTags } from "../ProductCardTags";
 import { MediaImage } from "@/components/ui/MediaImage";
-import { MarkdownPrice } from "../MarkdownPrice";
+import { MarkdownPrice, PromoPrice, promoPriceBelow } from "../MarkdownPrice";
+import { OfferLineMark } from "@/features/promotions/components/OfferLineMark";
 
 export function PdpRelatedCard({
   product,
   collectionSlug,
+  promotionBadge,
+  promotionLabel,
+  promoPrice,
 }: {
   product: CatalogProduct;
   collectionSlug?: string;
+  /** The offer line under the price (discovery `productBadges`), as on collection cards. */
+  promotionBadge?: string | null;
+  promotionLabel?: string | null;
+  /** Contract C5 (gap 37): the price after an automatic discount with no condition. */
+  promoPrice?: number | null;
 }) {
   const t = useShopCopy();
   const [imageFailed, setImageFailed] = useState(false);
@@ -42,6 +52,8 @@ export function PdpRelatedCard({
   const hover = hoverImageUrl(product);
   const loadedImages = useLoadedImages([hover], { hoverOnly: true });
   const hasIngredientsHover = !imageFailed && Boolean(hover && loadedImages.has(hover));
+  const offerPrice = promoPriceBelow(product.price, promoPrice);
+  const waiting = product.price == null || product.isSellable === false || product.inStock === false;
 
   return (
     <li
@@ -80,11 +92,29 @@ export function PdpRelatedCard({
       <div>
         <p className={relatedName}>{product.title}</p>
         <p className={relatedPrice}>
-          {product.price == null ? t("cart.unavailable.UNAVAILABLE") : formatMoney(product.price, product.currency)}
-          {product.price == null ? null : (
-            <MarkdownPrice markdown={product.markdown} currency={product.currency} className="ms-[6px]" />
+          {product.price == null ? (
+            t("cart.unavailable.UNAVAILABLE")
+          ) : offerPrice != null ? (
+            <PromoPrice
+              price={product.price}
+              promoPrice={offerPrice}
+              markdown={product.markdown}
+              currency={product.currency}
+              className="ms-[6px]"
+            />
+          ) : (
+            <>
+              {formatMoney(product.price, product.currency)}
+              <MarkdownPrice markdown={product.markdown} currency={product.currency} className="ms-[6px]" />
+            </>
           )}
         </p>
+        {promotionBadge && !waiting ? (
+          <p className={cardOfferLine} title={promotionLabel || undefined} data-card-offer-line>
+            <OfferLineMark />
+            <span dir="auto">{promotionBadge}</span>
+          </p>
+        ) : null}
       </div>
     </li>
   );

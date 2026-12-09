@@ -37,7 +37,7 @@ import { StockAlertButton } from "../pdp/StockAlertButton";
 import { MediaImage } from "@/components/ui/MediaImage";
 import { optimizedImageUrl } from "@/lib/images/optimizedImageUrl";
 import { OfferLineMark } from "@/features/promotions/components/OfferLineMark";
-import { MarkdownPrice } from "../MarkdownPrice";
+import { MarkdownPrice, PromoPrice, promoPriceBelow } from "../MarkdownPrice";
 
 export type CardImagePriority = "high" | "eager" | "lazy";
 
@@ -55,6 +55,7 @@ export function CatalogProductCard({
   collectionSlug,
   promotionBadge,
   promotionLabel,
+  promoPrice,
   dense = true,
   imagePriority = "lazy",
 }: {
@@ -74,6 +75,8 @@ export function CatalogProductCard({
   collectionSlug?: string;
   promotionBadge?: string | null;
   promotionLabel?: string | null;
+  /** Contract C5 (gap 37): the price after an automatic discount with no condition. */
+  promoPrice?: number | null;
   /** Catalog grids use the tighter name/price scale. Related strips do not. */
   dense?: boolean;
 }) {
@@ -95,6 +98,7 @@ export function CatalogProductCard({
   const loadedImages = useLoadedImages([hover], { hoverOnly: true });
   const hasIngredientsHover = !imageFailed && Boolean(hover && loadedImages.has(hover));
   const waiting = product.price == null || product.isSellable === false || product.inStock === false;
+  const offerPrice = promoPriceBelow(product.price, promoPrice);
 
   return (
     <li
@@ -150,9 +154,21 @@ export function CatalogProductCard({
       <div>
         <p className={dense ? cardNameDense : relatedName}>{product.title}</p>
         <p className={dense ? cardPriceDense : relatedPrice}>
-          {product.price == null ? t("cart.unavailable.UNAVAILABLE") : formatMoney(product.price, product.currency)}
-          {product.price == null ? null : (
-            <MarkdownPrice markdown={product.markdown} currency={product.currency} className="ms-[6px]" />
+          {product.price == null ? (
+            t("cart.unavailable.UNAVAILABLE")
+          ) : offerPrice != null ? (
+            <PromoPrice
+              price={product.price}
+              promoPrice={offerPrice}
+              markdown={product.markdown}
+              currency={product.currency}
+              className="ms-[6px]"
+            />
+          ) : (
+            <>
+              {formatMoney(product.price, product.currency)}
+              <MarkdownPrice markdown={product.markdown} currency={product.currency} className="ms-[6px]" />
+            </>
           )}
         </p>
         {promotionBadge && !waiting ? (

@@ -140,6 +140,34 @@ describe("rewards account", () => {
     expect(screen.queryByRole("progressbar")).not.toBeInTheDocument();
   });
 
+  it("UAE-G659: shows the market's birthday bonus with its points, and asks for a missing date of birth", async () => {
+    fetchLoyaltyWallet.mockResolvedValue(
+      wallet({ availablePoints: 100, birthdayBonus: { points: 250, dateOfBirthOnFile: false } }),
+    );
+    renderRewards();
+    const note = await screen.findByTestId("rewards-birthday-bonus");
+    expect(note).toHaveTextContent("Birthday bonus");
+    expect(note).toHaveTextContent("250 points in your birthday month, once a year.");
+    expect(screen.getByRole("link", { name: "Add your date of birth to get it" })).toHaveAttribute(
+      "href",
+      expect.stringContaining("/account/profile#date-of-birth"),
+    );
+  });
+
+  it("UAE-G659: no birthday line where the market does not pay one, and no ask when the date is on file", async () => {
+    fetchLoyaltyWallet.mockResolvedValue(wallet({ availablePoints: 100, birthdayBonus: null }));
+    const first = renderRewards();
+    expect(await screen.findByText("100")).toBeInTheDocument();
+    expect(screen.queryByTestId("rewards-birthday-bonus")).toBeNull();
+    first.unmount();
+    fetchLoyaltyWallet.mockResolvedValue(
+      wallet({ availablePoints: 100, birthdayBonus: { points: 250, dateOfBirthOnFile: true } }),
+    );
+    renderRewards();
+    expect(await screen.findByTestId("rewards-birthday-bonus")).toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: "Add your date of birth to get it" })).toBeNull();
+  });
+
   it("shows a new member with no sample activity", async () => {
     fetchLoyaltyWallet.mockResolvedValue(wallet({}));
     renderRewards();

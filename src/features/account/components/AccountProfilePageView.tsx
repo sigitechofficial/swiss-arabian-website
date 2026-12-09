@@ -22,6 +22,7 @@ import {
   type ProfileNameFormValues,
 } from "../schemas/phoneBook.schema";
 import { AccountConsentsSection } from "./AccountConsentsSection";
+import { AccountDateOfBirthRow } from "./AccountDateOfBirthRow";
 import { AccountStockAlertsSection } from "./AccountStockAlertsSection";
 import { AccountPageShell } from "./AccountPageShell";
 import { AccountPhonesSection } from "./AccountPhonesSection";
@@ -198,6 +199,7 @@ function ProfileContent() {
               />
             )}
             <DetailRow label={t("account.email")} value={email} />
+            <AccountDateOfBirthRow />
             <DetailRow
               label={t("account.password")}
               value="••••••••••••"
