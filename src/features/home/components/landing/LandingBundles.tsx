@@ -69,8 +69,9 @@ const shopName =
 const shopConc =
   "mt-[0.2rem] block truncate text-[0.66rem] tracking-[0.09em] text-white/60 uppercase max-[1023px]:text-[rgba(36,31,27,0.55)]";
 
+// Under the name (C41): beside it, the price left the name 119 px on laptops and tablets.
 const shopPrice =
-  "shrink-0 text-[0.92rem] font-semibold text-[var(--beige,#e8d8bb)] max-[1023px]:text-copper";
+  "mt-[0.3rem] block text-[0.92rem] font-semibold text-[var(--beige,#e8d8bb)] max-[1023px]:text-copper";
 
 const shopCta = `${pillSolid} mx-[1.85rem] mt-4 mb-[1.4rem] box-border flex w-[calc(100%-3.7rem)]`;
 
@@ -247,9 +248,9 @@ export function LandingBundles({
                   {shortLabel(product.subtitle) ? (
                     <span className={shopConc} title={shortLabel(product.subtitle) ?? undefined}>{shortLabel(product.subtitle)}</span>
                   ) : null}
-                </span>
-                <span className={shopPrice}>
-                  {product.price == null ? t("cart.unavailable.UNAVAILABLE") : formatMoney(product.price, product.currency)}
+                  <span className={shopPrice}>
+                    {product.price == null ? t("cart.unavailable.UNAVAILABLE") : formatMoney(product.price, product.currency)}
+                  </span>
                 </span>
               </LocaleLink>
             </li>
