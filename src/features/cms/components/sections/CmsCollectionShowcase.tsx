@@ -24,6 +24,8 @@ export type CmsCollectionShowcaseData = {
     desktopImage?: string | null;
     mobileImage?: string | null;
     image?: string | null;
+    /** The picture already shows the title (UAE C83). */
+    textInImage?: boolean | null;
   }>;
 };
 
@@ -76,6 +78,7 @@ export function CmsCollectionShowcase({ data, linkContext }: Props) {
           label: tile.title!.trim(),
           ctaLabel: tile.ctaLabel,
           image,
+          textInImage: tile.textInImage === true,
         },
       ];
     });
