@@ -24,6 +24,7 @@ import {
   cardMediaLink,
   cardMediaLinkSwap,
   cardMediaSwap,
+  withHoverPicture,
   cardName,
   cardPrice,
   productStrip,
@@ -121,7 +122,7 @@ export function LandingProductsBand({
             const hasIngredientsHover = Boolean(hover && loadedHovers.has(hover));
             return (
               <li
-                className={stripCard}
+                className={withHoverPicture(stripCard, hasIngredientsHover)}
                 key={product.id}
                 style={
                   hasIngredientsHover

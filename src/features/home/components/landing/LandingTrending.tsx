@@ -24,6 +24,7 @@ import {
   productStrip,
   trendBody,
   trendCard,
+  withHoverPicture,
   trendImg,
   trendMedia,
 } from "@/styles/productCard";
@@ -112,7 +113,7 @@ export function LandingTrending({
             const hasIngredientsHover = Boolean(hover && loadedHovers.has(hover));
             return (
               <li
-                className={trendCard}
+                className={withHoverPicture(trendCard, hasIngredientsHover)}
                 key={product.id}
                 style={
                   hasIngredientsHover

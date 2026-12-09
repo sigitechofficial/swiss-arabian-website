@@ -81,6 +81,14 @@ function unknownSite(): NextResponse {
   });
 }
 
+/**
+ * `/.well-known/…` is for other services' checks (Apple Pay's domain file), never a shop page.
+ * Only the files the website ships in public/.well-known are served; any other one is a plain 404.
+ * Before, a missing one reached the page tree as a site named ".well-known" and failed with 500.
+ */
+const WELL_KNOWN = /^\/\.well-known(?:\/|$)/;
+const WELL_KNOWN_FILES = new Set<string>(["/.well-known/apple-developer-merchantid-domain-association"]);
+
 /** The container's health probe reaches the app directly, not through the edge. */
 const HEALTH_PATH = "/api/health";
 
@@ -118,6 +126,9 @@ export async function proxy(request: NextRequest) {
         headers: { "content-type": "text/plain; charset=utf-8", "cache-control": "no-store" },
       });
     }
+  }
+  if (WELL_KNOWN.test(pathname)) {
+    return WELL_KNOWN_FILES.has(pathname) ? NextResponse.next() : unknownSite();
   }
   // Under a market's segment (`/~KWT/catalog/…`, `/~KWT/images/logo.png`), files,
   // API calls and Next's own paths are the same as without it: page metadata

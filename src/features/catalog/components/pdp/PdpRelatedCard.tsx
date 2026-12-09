@@ -16,6 +16,7 @@ import {
   cardMediaLink,
   cardMediaLinkSwap,
   cardMediaSwap,
+  withHoverPicture,
   cardOfferLine,
   productCard,
   relatedName,
@@ -57,7 +58,7 @@ export function PdpRelatedCard({
 
   return (
     <li
-      className={productCard}
+      className={withHoverPicture(productCard, hasIngredientsHover)}
       style={
         hasIngredientsHover ? ({ "--ingredients-bg": `url(${hover})` } as CSSProperties) : undefined
       }

@@ -16,6 +16,7 @@ import { useResetOnChange } from "@/hooks/useResetOnChange";
 import { getImageProps } from "next/image";
 import { MediaImage } from "@/components/ui/MediaImage";
 import { isOptimizableImageSrc } from "@/lib/images/remoteImagePatterns";
+import { HeroPicture } from "./HeroPicture";
 
 const DEFAULT_AUTOPLAY_MS = 5500;
 /** The hero spans the full viewport width. */
@@ -55,14 +56,22 @@ export function HeroSwiper({
     const preload = () => {
       for (const slide of rest) {
         if (!isOptimizableImageSrc(slide.image)) continue;
-        const { props } = getImageProps({ src: slide.image, alt: "", fill: true, sizes: HERO_SIZES });
+        const { props } = getImageProps({
+          src: slide.image,
+          alt: "",
+          fill: true,
+          sizes: HERO_SIZES,
+        });
         const img = new Image();
         img.sizes = HERO_SIZES;
         if (props.srcSet) img.srcset = props.srcSet;
         img.src = props.src;
       }
     };
-    const w = window as Window & { requestIdleCallback?: (cb: () => void) => number; cancelIdleCallback?: (id: number) => void };
+    const w = window as Window & {
+      requestIdleCallback?: (cb: () => void) => number;
+      cancelIdleCallback?: (id: number) => void;
+    };
     if (w.requestIdleCallback) {
       const id = w.requestIdleCallback(preload);
       return () => w.cancelIdleCallback?.(id);
@@ -119,18 +128,29 @@ export function HeroSwiper({
             ease: "easeInOut",
           }}
         >
-          <MediaImage
-            src={current.image}
-            alt={current.alt}
-            className={heroImg}
-            style={{ objectPosition: current.objectPosition }}
-            draggable={false}
-            fill
-            sizes={HERO_SIZES}
-            loading="eager"
-            // Slide 1 is the page's LCP image; the others are warm in the cache.
-            fetchPriority={index === 0 ? "high" : undefined}
-          />
+          {current.mobileImage ? (
+            // Its own phone banner up to 700 px wide, not the desktop one cropped (C81).
+            <HeroPicture
+              desktop={current.image}
+              mobile={current.mobileImage}
+              alt={current.alt}
+              objectPosition={current.objectPosition}
+              fetchPriority={index === 0 ? "high" : "auto"}
+            />
+          ) : (
+            <MediaImage
+              src={current.image}
+              alt={current.alt}
+              className={heroImg}
+              style={{ objectPosition: current.objectPosition }}
+              draggable={false}
+              fill
+              sizes={HERO_SIZES}
+              loading="eager"
+              // Slide 1 is the page's LCP image; the others are warm in the cache.
+              fetchPriority={index === 0 ? "high" : undefined}
+            />
+          )}
         </m.div>
       </AnimatePresence>
 
