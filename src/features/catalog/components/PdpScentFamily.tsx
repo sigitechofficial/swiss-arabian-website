@@ -40,7 +40,10 @@ export function PdpScentFamily({
   // product's scents (UAE-G183: gift sets and unrelated perfumes were listed).
   const pool = fromFamily;
   const seen = new Set<string>();
-  const items = [current, ...pool.filter((product) => product.id !== current.id)]
+  const items = [
+    current,
+    ...pool.filter((product) => product.id !== current.id),
+  ]
     .filter((product) => {
       if (!product.slug || seen.has(product.id)) return false;
       seen.add(product.id);
@@ -49,6 +52,15 @@ export function PdpScentFamily({
     .slice(0, 6);
 
   if (items.length < 2) return null;
+  // Products that share a name (the EDP and the perfume oil of one scent) are told apart by
+  // their bottle type and size (C88: two tiles both read "SHAGHAF OUD TONKA").
+  const titleKey = (product: CatalogProduct) =>
+    product.title.trim().toLowerCase();
+  const sharedTitles = new Set(
+    items
+      .map(titleKey)
+      .filter((key, index, keys) => keys.indexOf(key) !== index),
+  );
 
   return (
     <section className="m-0 min-w-0" aria-labelledby="pdp-scents-heading">
@@ -66,11 +78,23 @@ export function PdpScentFamily({
                 aria-current={active ? "true" : undefined}
               >
                 {product.imageUrl ? (
-                  <MediaImage className="aspect-square w-full rounded-lg border border-[#241f1b]/12 bg-white object-contain" src={product.imageUrl} alt="" width={240} height={240} />
+                  <MediaImage
+                    className="aspect-square w-full rounded-lg border border-[#241f1b]/12 bg-white object-contain"
+                    src={product.imageUrl}
+                    alt=""
+                    width={240}
+                    height={240}
+                  />
                 ) : (
-                  <span className={`${bottle} aspect-square w-full rounded-lg border border-[#241f1b]/12 bg-white`} aria-hidden="true" />
+                  <span
+                    className={`${bottle} aspect-square w-full rounded-lg border border-[#241f1b]/12 bg-white`}
+                    aria-hidden="true"
+                  />
                 )}
                 <span>{product.title}</span>
+                {sharedTitles.has(titleKey(product)) && product.formatLabel ? (
+                  <span className="text-[#5F534A]">{product.formatLabel}</span>
+                ) : null}
               </LocaleLink>
             </li>
           );
