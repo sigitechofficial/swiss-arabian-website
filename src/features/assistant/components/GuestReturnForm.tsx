@@ -35,7 +35,7 @@ export function GuestReturnForm({
   return (
     <form onSubmit={submit} data-assistant-guest-return className="space-y-2 rounded-xl border border-black/10 bg-white p-3 text-xs">
       <p className="m-0 font-medium">{copy("assistant.guestReturn.title")}</p>
-      <p className="m-0 opacity-80">{copy("assistant.guestReturn.intro")}</p>
+      <p className="m-0 opacity-80">{copy("assistant.guestReturn.introContact")}</p>
       <div className="flex gap-2" role="radiogroup" aria-label={copy("assistant.guestReturn.kind")}>
         {(["RETURN", "EXCHANGE"] as const).map((value) => (
           <button
@@ -61,12 +61,13 @@ export function GuestReturnForm({
         className={field}
       />
       <input
-        aria-label={copy("assistant.guestReturn.code")}
-        placeholder={copy("assistant.guestReturn.code")}
+        aria-label={copy("assistant.guestReturn.contact")}
+        placeholder={copy("assistant.guestReturn.contact")}
         value={code}
         onChange={(event) => setCode(event.target.value)}
-        maxLength={512}
-        autoComplete="off"
+        maxLength={254}
+        inputMode="email"
+        autoComplete="email"
         dir="ltr"
         className={field}
       />

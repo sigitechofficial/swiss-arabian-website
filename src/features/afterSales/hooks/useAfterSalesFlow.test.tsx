@@ -128,13 +128,13 @@ describe("useAfterSalesFlow", () => {
       new ApiClientError(404, { code: "ORDER_NOT_FOUND", message: "We couldn’t find this order." }),
     );
     const { result } = renderHook(() =>
-      useAfterSalesFlow({ target: { mode: "guest", orderNumber: "SA-1", orderAccessToken: "tok" }, locale: "en" }),
+      useAfterSalesFlow({ target: { mode: "guest", orderNumber: "SA-1", proof: { orderAccessToken: "tok" } }, locale: "en" }),
     );
     walkToReview(result);
     await act(async () => {
       await result.current.submit();
     });
-    expect(h.createGuestReturn).toHaveBeenCalledWith(expect.objectContaining({ orderNumber: "SA-1", orderAccessToken: "tok" }));
+    expect(h.createGuestReturn).toHaveBeenCalledWith(expect.objectContaining({ orderNumber: "SA-1", proof: { orderAccessToken: "tok" } }));
     expect(result.current.submitError).toBe("We couldn’t find this order.");
     expect(result.current.result).toBeNull();
   });

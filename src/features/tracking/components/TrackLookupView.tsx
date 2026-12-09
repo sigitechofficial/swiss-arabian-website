@@ -15,16 +15,27 @@ import {
   fldHint,
 } from "@/styles/checkoutChrome";
 import { useTrackLookup } from "../hooks/useOrderTrackingLookup";
+import { useTrackRecentOrders } from "../hooks/useTrackRecentOrders";
+import { useShopLocale } from "@/lib/i18n/ShopLocaleProvider";
+import { useMarketTimeZone } from "@/lib/storefront/MarketTimeZoneProvider";
+import { formatOrderDate, orderStatusDisplay } from "@/features/orders/utils/orderStatus";
+import { orderDisplayNumber } from "@/features/orders/utils/orderDisplayNumber";
 
-/** `/track` — find an order by number, with the token from the confirmation email. */
+/**
+ * `/track`: find an order by its number and the email or phone given at checkout (UAE-G716).
+ * A signed-in shopper sees their recent orders first.
+ */
 export function TrackLookupView() {
-  const { isAuthenticated, orderNumber, setOrderNumber, token, setToken, error: errorKind, submit } = useTrackLookup();
+  const { isAuthenticated, orderNumber, setOrderNumber, contact, setContact, error: errorKind, submit } = useTrackLookup();
   const t = useShopCopy();
+  const locale = useShopLocale();
+  const timeZone = useMarketTimeZone();
+  const recent = useTrackRecentOrders();
   const error =
     errorKind === "orderNumber"
       ? t("track.errOrderNumber")
-      : errorKind === "token"
-        ? t("track.errToken")
+      : errorKind === "contact"
+        ? t("track.errContact")
         : null;
 
   return (
@@ -34,9 +45,40 @@ export function TrackLookupView() {
           <p className={checkoutEyebrow}>{t("track.eyebrow")}</p>
           <h1 className={pageTitle}>{t("track.title")}</h1>
           <p className={checkoutNote}>
-            {t("track.lookupIntro")}
+            {t("track.lookupIntroContact")}
           </p>
         </header>
+
+        {recent.orders.length ? (
+          <section className={`${cbox} mb-5`} aria-labelledby="track-recent-title">
+            <div className={cboxBody}>
+              <h2 id="track-recent-title" className="text-[0.95rem] font-semibold">
+                {t("track.recentOrders")}
+              </h2>
+              <ul className="mt-2 divide-y divide-[var(--line)]" role="list">
+                {recent.orders.map((order) => (
+                  <li key={order.orderId}>
+                    <LocaleLink
+                      href={`/track/${encodeURIComponent(order.orderNumber!)}`}
+                      className="flex items-center justify-between gap-3 py-3 text-[0.9rem] hover:underline"
+                    >
+                      <span>
+                        <span className="font-semibold" dir="ltr">
+                          {orderDisplayNumber(order)}
+                        </span>
+                        <span className="block text-[0.8rem] opacity-75">
+                          {formatOrderDate(order.createdAt, { locale, timeZone })} ·{" "}
+                          {orderStatusDisplay(order.status, t).label}
+                        </span>
+                      </span>
+                      <span aria-hidden="true">↗</span>
+                    </LocaleLink>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </section>
+        ) : null}
 
         <form className={cbox} onSubmit={submit} noValidate>
           <div className={cboxBody}>
@@ -59,17 +101,19 @@ export function TrackLookupView() {
             </label>
             <label className={fldFull}>
               <span>
-                {t("track.token")}
-                {isAuthenticated ? <span className={fldHint}>{t("track.tokenOwnHint")}</span> : null}
+                {t("track.contact")}
+                {isAuthenticated ? <span className={fldHint}>{t("track.contactOwnHint")}</span> : null}
               </span>
               <input
                 type="text"
-                name="token"
-                autoComplete="off"
+                name="contact"
+                inputMode="email"
+                autoComplete="email"
                 spellCheck={false}
-                placeholder={t("track.tokenPlaceholder")}
-                value={token}
-                onChange={(e) => setToken(e.target.value)}
+                dir="ltr"
+                placeholder={t("track.contactPlaceholder")}
+                value={contact}
+                onChange={(e) => setContact(e.target.value)}
               />
             </label>
             <button type="submit" className={checkoutCta}>
