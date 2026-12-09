@@ -1,5 +1,6 @@
 "use client";
 
+import { useLayoutEffect, useRef, useState } from "react";
 import { LocaleLink } from "@/lib/i18n/LocaleLink";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import { pageContainer } from "@/styles/siteChrome";
@@ -22,6 +23,19 @@ import { getImageProps } from "next/image";
 import { MediaImage } from "@/components/ui/MediaImage";
 import { isOptimizableImageSrc } from "@/lib/images/remoteImagePatterns";
 import { sanitizeCatalogHtml } from "@/features/catalog/utils/catalogHtml";
+import {
+  catalogBannerPhone,
+  catalogEmPhone,
+  catalogEyebrowPhone,
+  catalogHeadPhone,
+  catalogHeroMediaPhone,
+  catalogHeroPanelPhone,
+  catalogHeroPhone,
+  catalogIntroClamped,
+  catalogIntroPhone,
+  catalogIntroToggle,
+  catalogTitlePhone,
+} from "../../catalogChrome";
 
 const HTML_TAG = /<\/?[a-z][a-z0-9]*\b[^>]*>/i;
 
@@ -67,7 +81,7 @@ function CollectionBanner({ meta, alt }: { meta: CatalogHeroMeta; alt: string })
     ? bannerSource(meta.heroImageMobile, size?.mobileWidth, size?.mobileHeight)
     : null;
   return (
-    <picture className={collectionBanner}>
+    <picture className={`${collectionBanner} ${catalogBannerPhone}`}>
       {mobile ? (
         <source
           media="(max-width: 767px)"
@@ -92,10 +106,61 @@ function CollectionBanner({ meta, alt }: { meta: CatalogHeroMeta; alt: string })
   );
 }
 
+/**
+ * The collection's description under its title. On phones a long one shows its first four lines
+ * and a "Read more" button (UAE C87); the whole text stays in the page for search engines and
+ * screen readers. Wider screens always show all of it.
+ */
+function CollectionIntro({ intro }: { intro: string }) {
+  const copy = useShopCopy();
+  const ref = useRef<HTMLDivElement>(null);
+  const [open, setOpen] = useState(false);
+  const [long, setLong] = useState(false);
+  useLayoutEffect(() => {
+    const element = ref.current;
+    if (!element || open) return;
+    const measure = () => setLong(element.scrollHeight > element.clientHeight + 1);
+    measure();
+    if (typeof ResizeObserver === "undefined") return;
+    const observer = new ResizeObserver(measure);
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, [intro, open]);
+  const className = `${collectionIntro} ${catalogIntroPhone} ${open ? "" : catalogIntroClamped}`;
+  return (
+    <>
+      {HTML_TAG.test(intro) ? (
+        // Collection descriptions from Shopify are HTML ("<p>…</p>"): show them formatted, cleaned first.
+        <div
+          ref={ref}
+          id="collection-intro"
+          className={`${className} [&_p]:m-0 [&_p+p]:mt-3 [&_ul]:list-disc [&_ul]:ps-5`}
+          dangerouslySetInnerHTML={{ __html: sanitizeCatalogHtml(intro) }}
+        />
+      ) : (
+        <div ref={ref} id="collection-intro" className={className}>
+          <p className="m-0">{intro}</p>
+        </div>
+      )}
+      {long || open ? (
+        <button
+          type="button"
+          className={catalogIntroToggle}
+          aria-expanded={open}
+          aria-controls="collection-intro"
+          onClick={() => setOpen((value) => !value)}
+        >
+          {open ? copy("catalog.intro.less") : copy("catalog.intro.more")}
+        </button>
+      ) : null}
+    </>
+  );
+}
+
 export function CatalogHero({ meta, heroAlt }: { meta: CatalogHeroMeta; heroAlt: string }) {
   const copy = useShopCopy();
   return (
-    <section className={collectionHead} aria-labelledby="collection-heading">
+    <section className={`${collectionHead} ${catalogHeadPhone}`} aria-labelledby="collection-heading">
       <div className={pageContainer}>
         <nav className={crumbs} aria-label={copy("nav.breadcrumb")}>
           <ol className={crumbsList} role="list">
@@ -110,10 +175,10 @@ export function CatalogHero({ meta, heroAlt }: { meta: CatalogHeroMeta; heroAlt:
 
         {meta.wide && meta.heroImage ? <CollectionBanner meta={meta} alt={heroAlt} /> : null}
 
-        <div className={meta.wide && meta.heroImage ? collectionHeroWide : collectionHero}>
+        <div className={`${meta.wide && meta.heroImage ? collectionHeroWide : collectionHero} ${catalogHeroPhone}`}>
           {meta.heroImage && !meta.wide ? (
             <MediaImage
-              className={collectionHeroMedia}
+              className={`${collectionHeroMedia} ${catalogHeroMediaPhone}`}
               src={meta.heroImage}
               alt={heroAlt}
               width={720}
@@ -123,21 +188,13 @@ export function CatalogHero({ meta, heroAlt }: { meta: CatalogHeroMeta; heroAlt:
               loading="eager"
             />
           ) : null}
-          <div className={collectionHeroPanel}>
-            {meta.eyebrow ? <p className={collectionEyebrow}>{meta.eyebrow}</p> : null}
-            <h1 className={collectionTitle} id="collection-heading">
+          <div className={`${collectionHeroPanel} ${catalogHeroPanelPhone}`}>
+            {meta.eyebrow ? <p className={`${collectionEyebrow} ${catalogEyebrowPhone}`}>{meta.eyebrow}</p> : null}
+            <h1 className={`${collectionTitle} ${catalogTitlePhone}`} id="collection-heading">
               {meta.title}
-              {meta.titleEm ? <em className={collectionEm}> {meta.titleEm}</em> : null}
+              {meta.titleEm ? <em className={`${collectionEm} ${catalogEmPhone}`}> {meta.titleEm}</em> : null}
             </h1>
-            {meta.intro && HTML_TAG.test(meta.intro) ? (
-              // Collection descriptions from Shopify are HTML ("<p>…</p>"): show them formatted, cleaned first.
-              <div
-                className={`${collectionIntro} [&_p]:m-0 [&_p+p]:mt-3 [&_ul]:list-disc [&_ul]:ps-5`}
-                dangerouslySetInnerHTML={{ __html: sanitizeCatalogHtml(meta.intro) }}
-              />
-            ) : meta.intro ? (
-              <p className={collectionIntro}>{meta.intro}</p>
-            ) : null}
+            {meta.intro ? <CollectionIntro intro={meta.intro} /> : null}
           </div>
         </div>
       </div>
