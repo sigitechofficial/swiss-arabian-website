@@ -14,7 +14,7 @@ import { recommendationIndexForClick } from "@/lib/analytics/useRecommendationTr
 import { CatalogProductCard } from "@/features/catalog/components/catalog/CatalogProductCard";
 import { CatalogInfiniteSentinel } from "@/features/catalog/components/CatalogInfiniteSentinel";
 import { toCatalogProducts } from "@/features/catalog/utils/toCatalogProduct";
-import type { CatalogSearchSort } from "@/features/catalog/api/catalog.service";
+import { DEFAULT_SEARCH_SORT, type CatalogSearchSort } from "@/features/catalog/api/catalog.service";
 import { WishlistStatusScope } from "@/features/wishlist/components/WishlistStatusScope";
 import { useCardOffers } from "@/features/promotions/hooks/useCardOffers";
 import {
@@ -44,14 +44,14 @@ function searchHref(input: {
 }): string {
   const params = new URLSearchParams();
   if (input.q) params.set("q", input.q);
-  if (input.sort && input.sort !== "newest") params.set("sort", input.sort);
+  if (input.sort && input.sort !== DEFAULT_SEARCH_SORT) params.set("sort", input.sort);
   const qs = params.toString();
   return qs ? `/search?${qs}` : "/search";
 }
 
 export function SearchPageView({
   query,
-  sort = "newest",
+  sort = DEFAULT_SEARCH_SORT,
 }: {
   query: string;
   sort?: CatalogSearchSort;

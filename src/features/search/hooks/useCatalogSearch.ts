@@ -9,6 +9,7 @@ import {
   fetchProducts,
   type CatalogSearchSort,
   type ProductListResult,
+  DEFAULT_SEARCH_SORT,
 } from "@/features/catalog/api/catalog.service";
 import { useDebounce } from "@/hooks/useDebounce";
 import { useSelectedCatalogMarket } from "@/features/markets/hooks/useSelectedCatalogMarket";
@@ -60,7 +61,7 @@ export function useCatalogSearch(
   const salesChannelCode = market?.salesChannelCode ?? "";
   const limit = options.limit ?? SEARCH_PAGE_SIZE;
   const page = options.page ?? 1;
-  const sort = options.sort ?? "newest";
+  const sort = options.sort ?? DEFAULT_SEARCH_SORT;
   const previewWhenEmpty = options.previewWhenEmpty ?? false;
   const immediate = options.immediate ?? false;
   const infinite = options.infinite ?? false;
