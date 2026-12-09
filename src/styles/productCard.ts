@@ -34,19 +34,18 @@ export const cardMediaSwap = "isolate";
 export const trendMedia =
   "relative block aspect-[4/5] overflow-hidden rounded-[4px] bg-[linear-gradient(180deg,#ffffff_0%,#ece0c9_100%)] p-[20%]";
 
-// Touch screens show the Add to bag button on the photo all the time: the photo keeps a strip at the
-// bottom for it (button 41 px + 12 px gap), so the whole bottle shows above the button.
-const touchButtonRoom = "[@media(hover:none)]:pb-14 max-[767px]:pb-14";
+// Touch screens and phone widths show the Add to bag button on the photo all the time. The square
+// catalogue photo is drawn at the top of the 4:5 tile at full width, so the free strip under it holds
+// the button and the bottle shows whole, at full size (shrinking the photo made it look small).
+const photoOnTop = "[@media(hover:none)]:object-top max-[767px]:object-top";
 
-export const cardMediaLink = `block h-full w-full ${touchButtonRoom}`;
+export const cardMediaLink = "block h-full w-full";
 
-export const cardMediaLinkSwap = `relative block h-full w-full overflow-hidden ${touchButtonRoom}`;
+export const cardMediaLinkSwap = "relative block h-full w-full overflow-hidden";
 
-export const cardImg =
-  "h-full w-full object-contain p-0 mix-blend-normal transition-transform duration-[0.6s] ease-[var(--ease,ease)]";
+export const cardImg = `h-full w-full object-contain p-0 mix-blend-normal transition-transform duration-[0.6s] ease-[var(--ease,ease)] ${photoOnTop}`;
 
-export const cardImgSwap =
-  "relative z-[1] h-full w-full object-contain bg-white p-0 mix-blend-normal transition-opacity duration-[0.6s] ease-[ease] will-change-[opacity] motion-reduce:transition-none [@media(hover:hover)_and_(pointer:fine)]:group-hover:opacity-0";
+export const cardImgSwap = `relative z-[1] h-full w-full object-contain bg-white p-0 mix-blend-normal transition-opacity duration-[0.6s] ease-[ease] will-change-[opacity] motion-reduce:transition-none [@media(hover:hover)_and_(pointer:fine)]:group-hover:opacity-0 ${photoOnTop}`;
 
 export const trendImg =
   "h-full w-full object-contain p-0 mix-blend-normal transition-transform duration-500 ease-[var(--ease,ease)] group-hover:scale-110 group-focus-within:scale-110";
