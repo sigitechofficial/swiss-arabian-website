@@ -17,6 +17,7 @@ import type {
   SubscriptionSummary,
   MySubscriptionsView,
   PaymentMethodAgreement,
+  SubscriberBenefitsView,
 } from "../types/subscription.types";
 
 /**
@@ -134,6 +135,18 @@ export async function listMySubscriptionsView(zoneCode: string): Promise<MySubsc
     clockNow: data?.clockNow ?? null,
     testClock: data?.testClock ?? null,
   };
+}
+
+/**
+ * The shopper's subscriber status in this market and the subscriber benefits there
+ * (signed-in shoppers only). A subscriber is a shopper with an ACTIVE subscription in this market.
+ */
+export async function getMySubscriberBenefits(zoneCode: string): Promise<SubscriberBenefitsView> {
+  const data = await apiGet<SubscriberBenefitsView>(`/storefront/subscriber-benefits/me?${zoneQuery(zoneCode)}`);
+  if (!data?.subscriber || typeof data.subscriber.isSubscriber !== "boolean" || !Array.isArray(data.benefits)) {
+    throw new ApiClientError(200, { code: CLIENT_ERROR_CODES.unexpectedResponse });
+  }
+  return data;
 }
 
 export async function getMySubscription(id: string, zoneCode: string): Promise<SubscriptionDetail> {

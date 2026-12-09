@@ -17,6 +17,7 @@ import { subscriptionKeys } from "../api/subscription.keys";
 import { useSubscriptionSettings } from "../hooks/useSubscriptionContext";
 import { SubscriptionErrorNotice, SubscriptionMarketUnavailable } from "./SubscriptionStates";
 import { SubscriptionTestClockBanner } from "./SubscriptionTestClockBanner";
+import { SubscriberBenefitsPanel } from "./SubscriberBenefitsPanel";
 import { audienceLabel, modeLabel, statusLabel, subscriptionPriceLines } from "../utils/subscriptionRules";
 import type { SubscriptionSummary } from "../types/subscription.types";
 import { MediaImage } from "@/components/ui/MediaImage";
@@ -117,6 +118,7 @@ export function AccountSubscriptionsPageView() {
         </div>
 
         <SubscriptionTestClockBanner testClock={list.data?.testClock} />
+        <SubscriberBenefitsPanel signupsOpen={signupsOpen} />
         {settings.status === "unavailable" ? <SubscriptionMarketUnavailable /> : null}
         {settings.status === "error" ? (
           <SubscriptionErrorNotice error={settings.error} fallback={t("subs.gate.failed")} onRetry={settings.retry} />

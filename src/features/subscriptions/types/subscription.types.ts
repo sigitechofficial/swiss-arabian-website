@@ -410,3 +410,23 @@ export type SubscriptionDeliveryAddresses = {
   currentAddressId: string | null;
   items: SubscriptionDeliveryAddress[];
 };
+
+/** A subscriber benefit (backend SubscriberBenefit). */
+export type SubscriberBenefitKey = "FREE_DELIVERY" | "FREE_SAMPLES" | "BIRTHDAY_COUPON" | "EARLY_ACCESS";
+
+/** ACTIVE = a subscriber (benefits apply); PAUSED and CANCELLED give no benefits. */
+export type SubscriberState = "ACTIVE" | "PAUSED" | "CANCELLED" | "NONE";
+
+/** `GET /storefront/subscriber-benefits/me`: the shopper's status in this market and its benefits. */
+export type SubscriberBenefitsView = {
+  zoneCode: string;
+  subscriber: {
+    isSubscriber: boolean;
+    status: SubscriberState;
+    plans: Array<{ id: string; code: string }>;
+    /** ISO time; set only while a subscriber. */
+    since: string | null;
+  };
+  /** Benefits switched on in this market, with their customer-facing terms. */
+  benefits: Array<{ benefit: SubscriberBenefitKey; terms: Record<string, unknown> }>;
+};
