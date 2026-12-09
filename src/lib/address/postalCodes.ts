@@ -1,0 +1,72 @@
+/**
+ * Countries whose addresses have no postal code (Google's address data, libaddressinput). Checkout
+ * asked the UAE and Qatar for one, as optional, which made shoppers stop and wonder (C90).
+ */
+const NO_POSTAL_CODE = new Set([
+  "AE",
+  "AG",
+  "AO",
+  "AW",
+  "BF",
+  "BI",
+  "BJ",
+  "BO",
+  "BS",
+  "BW",
+  "BZ",
+  "CD",
+  "CF",
+  "CG",
+  "CI",
+  "CK",
+  "CM",
+  "DJ",
+  "DM",
+  "ER",
+  "FJ",
+  "GA",
+  "GD",
+  "GH",
+  "GM",
+  "GQ",
+  "GY",
+  "HK",
+  "KI",
+  "KM",
+  "KN",
+  "KP",
+  "LC",
+  "ML",
+  "MO",
+  "MR",
+  "MW",
+  "NR",
+  "NU",
+  "QA",
+  "RW",
+  "SB",
+  "SC",
+  "SL",
+  "SR",
+  "ST",
+  "SY",
+  "TD",
+  "TF",
+  "TG",
+  "TK",
+  "TL",
+  "TO",
+  "TV",
+  "UG",
+  "VU",
+  "YE",
+  "ZW",
+]);
+
+/** Whether an address in this country has a postal code to ask for (unknown country: yes). */
+export function countryUsesPostalCode(
+  countryCode: string | null | undefined,
+): boolean {
+  const code = countryCode?.trim().toUpperCase();
+  return !code || !NO_POSTAL_CODE.has(code);
+}

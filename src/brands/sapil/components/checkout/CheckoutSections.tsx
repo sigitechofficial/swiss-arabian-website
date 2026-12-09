@@ -1,13 +1,27 @@
 "use client";
 
+import { countryUsesPostalCode } from "@/lib/address/postalCodes";
 import { useId, type ReactNode } from "react";
 import { regionLabel as regionName } from "@/features/account/utils/addressDisplay";
-import { regionChoices, type CountryRegionSet } from "@/features/account/utils/addressRegions";
-import type { CheckoutAnswers, CheckoutQuestion, DeliveryMethodOption } from "@/features/checkout/types/checkout";
+import {
+  regionChoices,
+  type CountryRegionSet,
+} from "@/features/account/utils/addressRegions";
+import type {
+  CheckoutAnswers,
+  CheckoutQuestion,
+  DeliveryMethodOption,
+} from "@/features/checkout/types/checkout";
 import type { PaymentStepKind } from "@/features/checkout/utils/methodLabels";
 import { usesHostedRedirect } from "@/features/checkout/utils/methodLabels";
-import { TEXT_ANSWER_MAX, countryQuestionOptions } from "@/features/checkout/utils/checkoutQuestions";
-import type { PayGroup, PayRow } from "@/features/checkout/utils/paymentOptions";
+import {
+  TEXT_ANSWER_MAX,
+  countryQuestionOptions,
+} from "@/features/checkout/utils/checkoutQuestions";
+import type {
+  PayGroup,
+  PayRow,
+} from "@/features/checkout/utils/paymentOptions";
 import { isTabbyPaymentMethod } from "@/features/checkout/utils/tabby";
 import { isTamaraPaymentMethod } from "@/features/checkout/utils/tamara";
 import { PlacesAddressInput } from "@/lib/google/PlacesAddressInput";
@@ -98,10 +112,15 @@ export function CheckoutBox({
       className="bg-sapil-white rounded-[24px] pt-[24px] px-[24px] pb-[26px] max-900:py-[20px] max-900:px-[16px] max-900:rounded-[20px]"
     >
       <header className="mb-[18px] pb-[14px] border-b border-sapil-line">
-        <h2 id={headingId} className="font-sapil-sans font-[700] text-[20px] leading-[1.2] tracking-[-.02em]">
+        <h2
+          id={headingId}
+          className="font-sapil-sans font-[700] text-[20px] leading-[1.2] tracking-[-.02em]"
+        >
           {title}
         </h2>
-        {note ? <p className="mt-[4px] text-[14px] text-sapil-ink-2">{note}</p> : null}
+        {note ? (
+          <p className="mt-[4px] text-[14px] text-sapil-ink-2">{note}</p>
+        ) : null}
       </header>
       {children}
     </section>
@@ -221,10 +240,12 @@ function RegionSelect({
       error={error}
       required
       placeholder={regionPlaceholder}
-      options={regionChoices({ regions } as CountryRegionSet, value).map((region) => ({
-        value: region,
-        label: regionName(countryCode, region, shopT),
-      }))}
+      options={regionChoices({ regions } as CountryRegionSet, value).map(
+        (region) => ({
+          value: region,
+          label: regionName(countryCode, region, shopT),
+        }),
+      )}
     />
   );
 }
@@ -332,17 +353,19 @@ export function DeliverySection({
           error={errors.emirate}
           {...region}
         />
-        <Field
-          id="ship-postal"
-          name="delPostal"
-          wide
-          inputMode="numeric"
-          autoComplete="postal-code"
-          label={t("checkout.postalCode")}
-          optional={t("checkout.optional")}
-          value={address.postalCode ?? ""}
-          onChange={(event) => onField("postalCode", event.target.value)}
-        />
+        {countryUsesPostalCode(region.countryCode) ? (
+          <Field
+            id="ship-postal"
+            name="delPostal"
+            wide
+            inputMode="numeric"
+            autoComplete="postal-code"
+            label={t("checkout.postalCode")}
+            optional={t("checkout.optional")}
+            value={address.postalCode ?? ""}
+            onChange={(event) => onField("postalCode", event.target.value)}
+          />
+        ) : null}
       </FieldGrid>
     </CheckoutBox>
   );
@@ -382,38 +405,60 @@ export function QuestionsSection({
           const name = `question-${question.key}`;
           const value = answers[question.key] ?? "";
           const error = errors[question.key];
-          const optional = question.required ? undefined : t("checkout.optional");
+          const optional = question.required
+            ? undefined
+            : t("checkout.optional");
           const help = question.help ?? undefined;
           if (question.type === "CHECKBOX") {
             const errorId = `${id}-err`;
             const helpId = `${id}-help`;
             return (
-              <div key={question.key} className="col-span-full flex flex-col gap-[6px]">
+              <div
+                key={question.key}
+                className="col-span-full flex flex-col gap-[6px]"
+              >
                 <Checkbox
                   id={id}
                   name={name}
                   required={question.required}
                   checked={value === "true"}
-                  onChange={(event) => onAnswer(question.key, event.target.checked ? "true" : "false")}
+                  onChange={(event) =>
+                    onAnswer(
+                      question.key,
+                      event.target.checked ? "true" : "false",
+                    )
+                  }
                   aria-invalid={error ? true : undefined}
-                  aria-describedby={[help ? helpId : null, error ? errorId : null].filter(Boolean).join(" ") || undefined}
+                  aria-describedby={
+                    [help ? helpId : null, error ? errorId : null]
+                      .filter(Boolean)
+                      .join(" ") || undefined
+                  }
                   className="!mt-0"
                 >
                   {question.label}
                   {optional ? (
                     <>
                       {" "}
-                      <small className="[font-size:smaller] text-sapil-muted">{optional}</small>
+                      <small className="[font-size:smaller] text-sapil-muted">
+                        {optional}
+                      </small>
                     </>
                   ) : null}
                 </Checkbox>
                 {help ? (
-                  <small id={helpId} className="block text-[13px] text-sapil-ink-2">
+                  <small
+                    id={helpId}
+                    className="block text-[13px] text-sapil-ink-2"
+                  >
                     {help}
                   </small>
                 ) : null}
                 {error ? (
-                  <em id={errorId} className="block not-italic text-[13px] text-sapil-sale">
+                  <em
+                    id={errorId}
+                    className="block not-italic text-[13px] text-sapil-sale"
+                  >
                     {error}
                   </em>
                 ) : null}
@@ -435,7 +480,11 @@ export function QuestionsSection({
                 onChange={(next) => onAnswer(question.key, next)}
                 error={error}
                 required={question.required}
-                placeholder={country ? t("checkout.questionChooseCountry") : t("checkout.questionChoose")}
+                placeholder={
+                  country
+                    ? t("checkout.questionChooseCountry")
+                    : t("checkout.questionChoose")
+                }
                 options={
                   // Countries: found by code, nationality words and short forms; suggested first (UAE-G671).
                   country
@@ -474,12 +523,18 @@ export function QuestionsSection({
 
 /* ——— Shipping method ——— */
 
-export function etaText(method: DeliveryMethodOption, t: SapilTranslator): string | undefined {
+export function etaText(
+  method: DeliveryMethodOption,
+  t: SapilTranslator,
+): string | undefined {
   const min = method.metadata?.estimatedMinDays;
   const max = method.metadata?.estimatedMaxDays;
-  if (typeof min === "number" && typeof max === "number" && min !== max) return t("checkout.etaRange", { min, max });
+  if (typeof min === "number" && typeof max === "number" && min !== max)
+    return t("checkout.etaRange", { min, max });
   const days = typeof max === "number" ? max : min;
-  return typeof days === "number" ? t("checkout.etaDays", { count: days }) : undefined;
+  return typeof days === "number"
+    ? t("checkout.etaDays", { count: days })
+    : undefined;
 }
 
 /** A missing fee means "not priced yet" (backend guide: free / TBD), so no price is shown; only an explicit 0 is "Free". */
@@ -489,7 +544,8 @@ export function feeText(
   money: SapilMoney,
   t: SapilTranslator,
 ): string | undefined {
-  if (method.estimatedFee == null || method.estimatedFee.trim() === "") return undefined;
+  if (method.estimatedFee == null || method.estimatedFee.trim() === "")
+    return undefined;
   const fee = Number(method.estimatedFee);
   if (!Number.isFinite(fee)) return undefined;
   return fee > 0 ? money(fee, currency) : t("checkout.methodFree");
@@ -548,7 +604,13 @@ export function BillingSection({
   const t = useSapilCopy();
   return (
     <CheckoutBox title={t("checkout.sectionBilling")}>
-      <Checkbox id="billing-same" name="billingSame" checked={same} onChange={(event) => onSame(event.target.checked)} className="!mt-0">
+      <Checkbox
+        id="billing-same"
+        name="billingSame"
+        checked={same}
+        onChange={(event) => onSame(event.target.checked)}
+        className="!mt-0"
+      >
         {t("checkout.billingSameShort")}
       </Checkbox>
       {!same ? (
@@ -616,13 +678,22 @@ export function BillingSection({
 
 /* ——— Payment ——— */
 
-const CARD_PROVIDER_NAMES: Record<NonNullable<PayRow["provider"]>, string> = { stripe: "Stripe", paymob: "Paymob" };
+const CARD_PROVIDER_NAMES: Record<NonNullable<PayRow["provider"]>, string> = {
+  stripe: "Stripe",
+  paymob: "Paymob",
+};
 
 /** `nameProvider`: more than one card option is on offer, so each one says whose it is. */
-export function payTitle(row: PayRow, t: SapilTranslator, nameProvider = false): string {
+export function payTitle(
+  row: PayRow,
+  t: SapilTranslator,
+  nameProvider = false,
+): string {
   if (row.kind === "card") {
     return nameProvider && row.provider
-      ? t("checkout.payCardVia", { provider: CARD_PROVIDER_NAMES[row.provider] })
+      ? t("checkout.payCardVia", {
+          provider: CARD_PROVIDER_NAMES[row.provider],
+        })
       : t("checkout.payCard");
   }
   if (row.kind === "apple_pay") return t("checkout.payApple");
@@ -633,11 +704,19 @@ export function payTitle(row: PayRow, t: SapilTranslator, nameProvider = false):
 }
 
 export function isCashMethod(method: PayRow["method"]): boolean {
-  return Boolean(method && /\bcod\b|cash/i.test(`${method.providerCode} ${method.methodCode} ${method.displayName}`));
+  return Boolean(
+    method &&
+    /\bcod\b|cash/i.test(
+      `${method.providerCode} ${method.methodCode} ${method.displayName}`,
+    ),
+  );
 }
 
 export function payNote(row: PayRow, t: SapilTranslator): string | undefined {
-  if (row.kind === "card") return row.marks?.includes("amex") ? t("checkout.payCardBrands") : t("checkout.payCardBrandsShort");
+  if (row.kind === "card")
+    return row.marks?.includes("amex")
+      ? t("checkout.payCardBrands")
+      : t("checkout.payCardBrandsShort");
   if (row.kind === "apple_pay") return t("checkout.payAppleNote");
   if (row.kind === "google_pay") return t("checkout.payGoogleNote");
   const method = row.method;
@@ -673,9 +752,15 @@ const PAY_KIND_KEY = {
 } as const;
 
 /** "Card, Tabby or cash" from what the market offers; null until it is known. */
-export function paymentKindsText(kinds: readonly PaymentStepKind[], lang: "en" | "ar", t: SapilTranslator): string | null {
+export function paymentKindsText(
+  kinds: readonly PaymentStepKind[],
+  lang: "en" | "ar",
+  t: SapilTranslator,
+): string | null {
   if (!kinds.length) return null;
-  const list = new Intl.ListFormat(lang, { type: "disjunction" }).format(kinds.map((kind) => t(PAY_KIND_KEY[kind])));
+  const list = new Intl.ListFormat(lang, { type: "disjunction" }).format(
+    kinds.map((kind) => t(PAY_KIND_KEY[kind])),
+  );
   return list.charAt(0).toLocaleUpperCase(lang) + list.slice(1);
 }
 
@@ -713,16 +798,24 @@ export function PaymentSection({
     <CheckoutBox
       id="checkout-payment"
       title={t("checkout.payment")}
-      note={kindsText ? `${kindsText} · ${t("checkout.paymentSecure")}` : t("checkout.paymentSecure")}
+      note={
+        kindsText
+          ? `${kindsText} · ${t("checkout.paymentSecure")}`
+          : t("checkout.paymentSecure")
+      }
     >
       {covered ? (
-        <p className="text-[15px] text-sapil-ok">{t("checkout.paymentCovered")}</p>
+        <p className="text-[15px] text-sapil-ok">
+          {t("checkout.paymentCovered")}
+        </p>
       ) : rows.length ? (
         <div className="flex flex-col gap-[20px]">
           {groups.map((group) => {
             const title = showGroupTitles ? groupTitle(group, t) : null;
             const options: RadioCardOption[] = group.rows.map((row) => {
-              const isTabby = Boolean(row.method && isTabbyPaymentMethod(row.method));
+              const isTabby = Boolean(
+                row.method && isTabbyPaymentMethod(row.method),
+              );
               return {
                 value: row.key,
                 title: payTitle(row, t, severalCards),
@@ -743,7 +836,9 @@ export function PaymentSection({
             return (
               <div key={group.id}>
                 {title ? (
-                  <h3 className="font-sapil-sans text-[15px] font-[600] leading-[1.3] tracking-normal mb-[10px]">{title}</h3>
+                  <h3 className="font-sapil-sans text-[15px] font-[600] leading-[1.3] tracking-normal mb-[10px]">
+                    {title}
+                  </h3>
                 ) : null}
                 <RadioCardGroup
                   name="payMethod"
@@ -793,7 +888,10 @@ export function CheckoutCta({
       disabled={disabled}
       onClick={onClick}
       hidden={hidden}
-      className={cx(buttonClass("dark"), "w-full !h-[58px] !rounded-[18px] !text-[17px]")}
+      className={cx(
+        buttonClass("dark"),
+        "w-full !h-[58px] !rounded-[18px] !text-[17px]",
+      )}
     >
       {children}
     </button>
