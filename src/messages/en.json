@@ -1372,6 +1372,7 @@
   "auth.verify.resend": "Resend",
   "formError.identifierRequired": "Email or phone is required",
   "formError.passwordRequired": "Password is required",
+  "formError.signInWrong": "That email or mobile number and password don’t match. Check them and try again, or reset your password.",
   "formError.fullNameRequired": "Full name is required",
   "formError.emailInvalid": "Enter a valid email",
   "formError.mobileRequired": "Mobile number is required",

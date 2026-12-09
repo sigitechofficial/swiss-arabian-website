@@ -6,7 +6,7 @@ import { useLocaleRouter } from "@/lib/i18n/useLocaleRouter";
 import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { toast } from "@/components/ui/Toaster";
+import { toast, toastFailure } from "@/components/ui/Toaster";
 import { toastApiError } from "@/lib/api/toastApiError";
 import { refreshCustomerScopedCaches } from "@/lib/auth/sessionCache";
 import { useSiteIntegrations } from "@/lib/site/SiteIntegrationsProvider";
@@ -55,6 +55,8 @@ import {
 import { markNewAccount } from "../utils/newAccountGreeting";
 import { clearResetIdentifier, readResetIdentifier, storeResetIdentifier } from "../utils/resetIdentifier";
 import { authHrefKeepingReturn, safeReturnPath } from "../utils/safeReturnPath";
+import en from "@/messages/en.json";
+import { ApiClientError } from "@/lib/api/apiError";
 
 /**
  * Auth form logic shared by every brand. Each hook reports what happened as a
@@ -117,6 +119,11 @@ function useReturnTo(fallbackWhenMissing = "/account") {
   return safeReturnPath(searchParams.get("returnTo"), fallbackWhenMissing);
 }
 
+/** The email or mobile and password don't match an account (the server never says which). */
+function isWrongSignIn(error: unknown): boolean {
+  return error instanceof ApiClientError && error.code === "SIGN_IN_INVALID_CREDENTIALS";
+}
+
 /** Seconds before "Resend code" becomes available again. */
 export const RESEND_SECONDS = 30;
 
@@ -161,6 +168,7 @@ export function useLoginFlow(feedback?: AuthFeedback) {
   const signInOn = Boolean(siteSignIn.google || siteSignIn.apple);
   const router = useLocaleRouter();
   const say = useFeedback(feedback);
+  const copy = useShopCopy();
   const searchParams = useSearchParams();
   const returnTo = safeReturnPath(searchParams.get("returnTo"));
   const [step, setStep] = useState<LoginStep>({ kind: "password" });
@@ -223,6 +231,14 @@ export function useLoginFlow(feedback?: AuthFeedback) {
         finishLogin();
       }
     } catch (error) {
+      if (isWrongSignIn(error) && !feedback?.onError) {
+        // A line under the password that stays until the next try, with the pop-up (U115), not
+        // only a pop-up that closes by itself (C75). A brand with its own message line (Sapil)
+        // shows it there instead.
+        form.setError("password", { type: "server", message: en["formError.signInWrong"] });
+        toastFailure(copy("formError.signInWrong"), { inline: true });
+        return;
+      }
       say.error(error);
     }
   }
