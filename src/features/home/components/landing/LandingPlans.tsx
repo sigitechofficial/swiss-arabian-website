@@ -68,9 +68,9 @@ export function LandingPlans({
       <div className={pageContainer}>
         <header className={sectionHead}>
           {eyebrowText ? <p className={eyebrow}>{eyebrowText}</p> : null}
-          <p className={sectionTitle} id="plansTitle">
+          <h2 className={sectionTitle} id="plansTitle">
             {heading}
-          </p>
+          </h2>
           {description ? <p className={lead}>{description}</p> : null}
           {editorialPricingOnly && plans ? (
             <p className={lead}>

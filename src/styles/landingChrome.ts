@@ -81,8 +81,10 @@ export const sectionHead = "mb-[clamp(2rem,5vw,3.5rem)] max-w-[60ch]";
 export const sectionHeadRow =
   "flex max-w-none items-end justify-between gap-6 max-[760px]:flex-col max-[760px]:items-start max-[760px]:gap-3";
 
+// Homepage section titles (h2) share one look whatever case the admin text was typed in (C117:
+// "NEW LAUNCHES" next to "Shop by categories"): capitals, like the menu.
 export const sectionTitle =
-  "my-3 mb-4 text-[clamp(1.6rem,3vw,2.35rem)]! leading-[1.05] font-medium tracking-[0.005em]";
+  "my-3 mb-4 text-[clamp(1.6rem,3vw,2.35rem)]! leading-[1.05] font-medium tracking-[0.02em] uppercase max-[767px]:text-[1.3rem]!";
 
 export const sectionTitleFlush = "mt-0 mb-0";
 

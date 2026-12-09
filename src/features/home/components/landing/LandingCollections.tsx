@@ -88,9 +88,9 @@ export function LandingCollections({
     >
       <div className={pageContainer}>
         <header className={sectionHead}>
-          <p className={sectionTitle} id="collTitle">
+          <h2 className={sectionTitle} id="collTitle">
             {title}
-          </p>
+          </h2>
           {leadText ? <p className={lead}>{leadText}</p> : null}
         </header>
 
