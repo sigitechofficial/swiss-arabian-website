@@ -3,6 +3,7 @@
 import { useEffect, useEffectEvent, useId, useRef, type ReactNode, type RefObject, type SyntheticEvent } from "react";
 import { CloseIcon, cx } from "./shared";
 import { IconButton } from "./IconButton";
+import { useOverlayLock } from "@/lib/layout/overlayLock";
 
 /* ——— focus helpers ——— */
 function useReturnFocus(open: boolean) {
@@ -53,6 +54,7 @@ export function useSlidingModal(
   const dialogRef = useRef<HTMLDialogElement>(null);
   const panelRef = useRef<HTMLElement>(null);
   const focusTarget = useEffectEvent(() => focusOnOpen.current);
+  useOverlayLock(open);
   useEffect(() => {
     const dialog = dialogRef.current;
     const panel = panelRef.current;

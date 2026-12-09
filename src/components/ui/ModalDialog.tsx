@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useEffectEvent, useRef, type ReactNode, type RefObject } from "react";
+import { lockPageForOverlay } from "@/lib/layout/overlayLock";
 
 /**
  * The site's one modal dialog (UAE-G373), on the browser's own `<dialog>.showModal()`:
@@ -49,7 +50,7 @@ export function ModalDialog({
     if (!open || !dialog) return;
     const previous = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     if (!dialog.open) dialog.showModal();
-    document.body.classList.add("overflow-hidden");
+    const unlock = lockPageForOverlay();
     const target =
       focusTarget() ??
       dialog.querySelector<HTMLElement>(
@@ -66,7 +67,7 @@ export function ModalDialog({
     return () => {
       dialog.removeEventListener("cancel", onCancel);
       if (dialog.open) dialog.close();
-      document.body.classList.remove("overflow-hidden");
+      unlock();
       previous?.focus();
     };
   }, [open]);

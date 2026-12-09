@@ -19,6 +19,7 @@ import {
   voucherSubline,
 } from "../utils/offerVoucher";
 import { useHydrated } from "@/hooks/useHydrated";
+import { lockPageForOverlay } from "@/lib/layout/overlayLock";
 
 export function OffersForYou({
   product,
@@ -194,10 +195,9 @@ function OffersDialog({
     if (!node) return;
     if (!node.open) node.showModal();
     node.querySelector<HTMLElement>("[data-offer-close]")?.focus();
-    const previous = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
+    const unlock = lockPageForOverlay();
     return () => {
-      document.body.style.overflow = previous;
+      unlock();
       if (node.open) node.close();
     };
   }, [mounted]);
