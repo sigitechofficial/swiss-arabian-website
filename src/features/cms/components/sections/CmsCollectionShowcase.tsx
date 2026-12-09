@@ -2,7 +2,11 @@
 
 import { LandingCollections } from "@/features/home/components/landing/LandingCollections";
 import type { CmsLink } from "../../types/cmsHome.types";
-import { resolveCmsLink, resolveSitePath, type CmsLinkContext } from "../../utils/resolveCmsLink";
+import {
+  resolveCmsLink,
+  resolveSitePath,
+  type CmsLinkContext,
+} from "../../utils/resolveCmsLink";
 
 export type CmsCollectionShowcaseData = {
   heading?: string | null;
@@ -27,11 +31,17 @@ type CollectionTile = NonNullable<CmsCollectionShowcaseData["tiles"]>[number];
 
 /**
  * Where a tile leads (UAE-G538): the path typed in the admin, only when it stays on this website
- * (it went out unchecked before, and a bad one hid the typed link); else its typed link; else
- * the collections list.
+ * (it went out unchecked before, and a bad one hid the typed link); else its link's page in this
+ * market (the backend's address, C63). Null when neither: the tile is not shown, never sent to
+ * the general collections list.
  */
-export function collectionTileHref(tile: CollectionTile, linkContext?: CmsLinkContext): string {
-  return resolveSitePath(tile.href) || resolveCmsLink(tile.link, linkContext) || "/collections";
+export function collectionTileHref(
+  tile: CollectionTile,
+  linkContext?: CmsLinkContext,
+): string | null {
+  return (
+    resolveSitePath(tile.href) || resolveCmsLink(tile.link, linkContext) || null
+  );
 }
 
 type Props = {
@@ -51,20 +61,23 @@ export function CmsCollectionShowcase({ data, linkContext }: Props) {
   }
   const items = (data.tiles ?? [])
     .filter((tile) => tile.title?.trim())
-    .map((tile, index) => {
+    .flatMap((tile, index) => {
       const href = collectionTileHref(tile, linkContext);
+      if (!href) return [];
       const image =
         tile.desktopImage?.trim() ||
         tile.mobileImage?.trim() ||
         tile.image?.trim() ||
         null;
-      return {
-        id: tile.id?.trim() || `tile-${index}`,
-        href,
-        label: tile.title!.trim(),
-        ctaLabel: tile.ctaLabel,
-        image,
-      };
+      return [
+        {
+          id: tile.id?.trim() || `tile-${index}`,
+          href,
+          label: tile.title!.trim(),
+          ctaLabel: tile.ctaLabel,
+          image,
+        },
+      ];
     });
 
   if (!items.length) return null;
