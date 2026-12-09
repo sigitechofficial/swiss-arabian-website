@@ -34,6 +34,7 @@ import { ComparisonTable } from "./ComparisonTable";
 import { OfferCards } from "./OfferCards";
 import { WritingText } from "./WritingText";
 import { assistantFont } from "../assistantFont";
+import { hiddenContentBelow, jumpTarget, topInList } from "../lib/chatScroll";
 import { AssistantReturnFlow } from "./AssistantReturnFlow";
 import { GuestReturnForm, type GuestReturnValues } from "./GuestReturnForm";
 import type {
@@ -824,8 +825,7 @@ export function AssistantWidget({
       return;
     }
     const tail = tailRef.current;
-    const listTop = list.getBoundingClientRect().top;
-    const rowTop = list.scrollTop + row.getBoundingClientRect().top - listTop;
+    const rowTop = topInList(list, row);
     const room = tail ? tail.offsetHeight : 0;
     // Room so the message can reach the top while what is below it is shorter than the window.
     const below = list.scrollHeight - room - rowTop;
@@ -835,8 +835,7 @@ export function AssistantWidget({
       list.scrollTo({ top: Math.max(0, rowTop - 12), behavior });
       return;
     }
-    const after = list.scrollHeight - list.scrollTop - list.clientHeight;
-    setShowJump(after > 120);
+    setShowJump(hiddenContentBelow(list, contentEndIn(list)) > 120);
   }, [bubbles, busy, flow]);
 
   /** The answer's bubble is on screen and its wording is still being written: its own dots show that. */
@@ -847,11 +846,20 @@ export function AssistantWidget({
     setWrittenIds((current) => (current.has(id) ? current : new Set(current).add(id)));
   }, []);
 
+  /**
+   * The end of the chat's real content: the top of the empty spacer kept under the newest answer
+   * (UAE-G202: the spacer is not "more below").
+   */
+  const contentEndIn = (list: HTMLElement) => {
+    const tail = tailRef.current;
+    return tail ? topInList(list, tail) : list.scrollHeight;
+  };
+
   /** Keeps track of where the shopper is in the chat, for the "More below" / "New reply" button. */
   const onListScroll = () => {
     const list = listRef.current;
     if (!list) return;
-    const below = list.scrollHeight - list.scrollTop - list.clientHeight;
+    const below = hiddenContentBelow(list, contentEndIn(list));
     nearBottom.current = below < 48;
     setShowJump(below > 120);
     if (below < 48) setUnseenReply(false);
@@ -863,9 +871,7 @@ export function AssistantWidget({
     // A waiting reply is read from its start; otherwise go to the end.
     const last = bubbles[bubbles.length - 1];
     const row = unseenReply && last ? list.querySelector<HTMLElement>(`[data-bubble-id="${last.id}"]`) : null;
-    const top = row
-      ? list.scrollTop + row.getBoundingClientRect().top - list.getBoundingClientRect().top - 12
-      : list.scrollHeight;
+    const top = jumpTarget(list, contentEndIn(list), row ? topInList(list, row) : null);
     list.scrollTo({ top, behavior: "smooth" });
     setUnseenReply(false);
   };
@@ -1633,13 +1639,14 @@ export function AssistantWidget({
             <div ref={tailRef} aria-hidden="true" data-assistant-tail />
           </div>
 
+          {/* Its own strip above the message box, never over a card's price (UAE-G202). */}
           {showJump ? (
-            <div className="relative h-0">
+            <div className="flex justify-center bg-cream px-3 pt-2" data-assistant-jump-bar>
               <button
                 type="button"
                 onClick={jumpToEnd}
                 data-assistant-jump
-                className={`absolute inset-x-0 bottom-3 z-10 mx-auto flex w-fit cursor-pointer items-center gap-1.5 rounded-full px-3.5 py-1.5 text-[11.5px] font-semibold shadow-[0_6px_18px_-6px_rgba(0,0,0,0.35)] ${unseenReply ? "bg-brand-ink text-white" : "bg-white text-brand-ink ring-1 ring-black/10"}`}
+                className={`flex w-fit cursor-pointer items-center gap-1.5 rounded-full px-3.5 py-1.5 text-[11.5px] font-semibold shadow-[0_6px_18px_-6px_rgba(0,0,0,0.35)] ${unseenReply ? "bg-brand-ink text-white" : "bg-white text-brand-ink ring-1 ring-black/10"}`}
               >
                 {copy(unseenReply ? "assistant.newReply" : "assistant.moreBelow")}
                 <svg width="12" height="12" viewBox="0 0 24 24" fill="none" aria-hidden="true">
