@@ -66,6 +66,11 @@ export const cardAddButton =
 
 export const cardAddPlus = "group-aria-pressed/add:hidden";
 
+/** "Add to bag" on desktop, "Add" on touch screens and phone widths, where the button sits on the photo. */
+export const cardAddLabelLong = "[@media(hover:none)]:hidden max-[767px]:hidden";
+
+export const cardAddLabelShort = "hidden [@media(hover:none)]:inline max-[767px]:inline";
+
 export const cardAddCheck = "hidden group-aria-pressed/add:inline";
 
 export const cardAction =
