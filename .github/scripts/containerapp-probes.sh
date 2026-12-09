@@ -20,7 +20,32 @@ RG="$2"
 LIVE_PATH="$3"
 READY_PATH="${4:-$3}"
 API_VERSION="2024-03-01"
+WAIT_SECONDS="${PROBES_WAIT_SECONDS:-600}"
 
+# A PATCH returns while the app is still provisioning; the next workflow step then fails with
+# ContainerAppOperationInProgress (seen on the 2026-12-10 Azure dev deploy). Wait until the app
+# reports Succeeded; stop on Failed/Canceled or after WAIT_SECONDS.
+wait_until_provisioned() {
+  local waited=0 state
+  while :; do
+    state=$(az containerapp show --name "$APP" --resource-group "$RG"       --query properties.provisioningState -o tsv)
+    case "$state" in
+      Succeeded) return 0 ;;
+      Failed|Canceled)
+        echo "${APP} provisioning ended ${state}" >&2
+        return 1 ;;
+    esac
+    if [ "$waited" -ge "$WAIT_SECONDS" ]; then
+      echo "${APP} still ${state} after ${WAIT_SECONDS}s" >&2
+      return 1
+    fi
+    sleep 10
+    waited=$((waited + 10))
+  done
+}
+
+# An earlier step may still be provisioning the app: a PATCH on top of it would be refused.
+wait_until_provisioned
 APP_ID=$(az containerapp show --name "$APP" --resource-group "$RG" --query id -o tsv)
 PORT=$(az containerapp show --name "$APP" --resource-group "$RG" \
   --query properties.configuration.ingress.targetPort -o tsv)
@@ -50,4 +75,5 @@ BODY=$(jq -c --argjson probes "$PROBES" \
   '{ properties: { template: (del(.revisionSuffix) | .containers[0].probes = $probes) } }' <<<"$TEMPLATE")
 az rest --method patch --uri "${APP_ID}?api-version=${API_VERSION}" \
   --headers "Content-Type=application/json" --body "$BODY" >/dev/null
+wait_until_provisioned
 echo "Probes set on ${APP}: startup/liveness ${LIVE_PATH}, readiness ${READY_PATH}, port ${PORT}"

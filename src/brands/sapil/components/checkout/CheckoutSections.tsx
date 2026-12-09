@@ -845,6 +845,7 @@ export function CheckoutCta({
   onClick,
   hidden,
   id,
+  busy = false,
 }: {
   children: ReactNode;
   type?: "submit" | "button";
@@ -852,6 +853,8 @@ export function CheckoutCta({
   onClick?: () => void;
   hidden?: boolean;
   id?: string;
+  /** The order is being placed or paid: a spinner beside the label (C105). */
+  busy?: boolean;
 }) {
   return (
     <button
@@ -860,11 +863,20 @@ export function CheckoutCta({
       disabled={disabled}
       onClick={onClick}
       hidden={hidden}
+      aria-busy={busy || undefined}
       className={cx(
         buttonClass("dark"),
         "w-full !h-[58px] !rounded-[18px] !text-[17px]",
+        busy && "inline-flex items-center justify-center gap-2.5",
       )}
     >
+      {busy ? (
+        <span
+          aria-hidden="true"
+          data-testid="cta-spinner"
+          className="inline-block size-[1em] shrink-0 animate-spin rounded-full border-2 border-current border-t-transparent motion-reduce:animate-none"
+        />
+      ) : null}
       {children}
     </button>
   );
