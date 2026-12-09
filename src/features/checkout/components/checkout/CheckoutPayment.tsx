@@ -206,7 +206,14 @@ export function CheckoutPayment({
               </p>
             ) : null}
             {selectedOpensHere ? (
-              <button type="button" className={checkoutCta} disabled={!canSubmit || submitting} onClick={payNow}>
+              <button
+                type="button"
+                className={checkoutCta}
+                disabled={!canSubmit || submitting}
+                aria-busy={submitting || undefined}
+                onClick={payNow}
+              >
+                {submitting ? <ButtonSpinner /> : null}
                 <span>{payLabel}</span>
               </button>
             ) : null}
@@ -234,9 +241,11 @@ export function CheckoutPayment({
         id="place-order"
         disabled={!canSubmit}
         hidden={hideSubmit}
+        aria-busy={submitting || undefined}
       >
+        {submitting ? <ButtonSpinner /> : null}
         <span>{ctaLabel}</span>
-        <b aria-hidden="true">↗</b>
+        {submitting ? null : <b aria-hidden="true">↗</b>}
       </button>
       <CheckoutLegal />
     </>
@@ -319,5 +328,16 @@ function BrandMarks({ marks }: { marks: PayMark[] }) {
         <span className="grid h-5 min-w-8 place-items-center rounded-[3px] border border-[#2e77bc] bg-white px-1 text-[0.5rem] font-bold tracking-wide text-[#2e77bc]">AMEX</span>
       ) : null}
     </span>
+  );
+}
+
+/** Shows the order is being placed or paid (C105): the label alone gave no sign of progress. */
+function ButtonSpinner() {
+  return (
+    <span
+      aria-hidden="true"
+      data-testid="cta-spinner"
+      className="inline-block size-[1em] shrink-0 animate-spin rounded-full border-2 border-current border-t-transparent motion-reduce:animate-none"
+    />
   );
 }

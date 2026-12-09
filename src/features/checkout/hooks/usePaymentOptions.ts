@@ -6,6 +6,7 @@ import type { PaymentMethodOption } from "../types/checkout";
 import type { InlinePaymentSession } from "../utils/startPayment";
 import { isStripePaymentMethod } from "../utils/methodLabels";
 import { defaultRowKey, paymentGroups, type PayRow } from "../utils/paymentOptions";
+import { loadPaymobPixel } from "../utils/paymobPixel";
 import type { TabbyLang } from "../utils/tabby";
 import type { TabbyPrescore } from "./useTabbyPrescore";
 import type { TamaraPrecheck } from "./useTamaraPrecheck";
@@ -43,6 +44,16 @@ export function usePaymentOptions(input: {
   const opening = useRef(false);
   const [optionKey, setOptionKey] = useState<string | null>(null);
   const t = useShopCopy();
+  // A Paymob card is on offer: fetch Paymob's script now, so its card form is quick to appear
+  // when the shopper picks it (C104). Added once; a later mount reuses it.
+  const offersPaymob = methods.some((method) => method.providerCode?.toLowerCase() === "paymob");
+  useEffect(() => {
+    if (!offersPaymob) return;
+    const pixel = loadPaymobPixel();
+    void pixel.promise.catch(() => undefined);
+    return pixel.cancel;
+  }, [offersPaymob]);
+
   const groups = paymentGroups(methods, tabbyPrescore, tabbyLang, tamaraPrecheck, t);
   const rows = groups.flatMap((group) => group.rows);
   const selected = methods.find((method) => method.zonePaymentMethodId === selectedId) ?? null;

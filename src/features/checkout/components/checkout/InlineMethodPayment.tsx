@@ -110,7 +110,7 @@ function PaymobDrop({ session }: { session: InlinePaymentSession }) {
   const t = useShopCopy();
   const threeDs = usePaymobThreeDsModal(session.orderId);
   const hostId = "paymob-elements-inline";
-  const { failed } = useInlinePaymobCard({
+  const { failed, ready } = useInlinePaymobCard({
     orderId: session.orderId,
     clientSecret: session.clientSecret,
     publicKey: session.publicKey,
@@ -122,9 +122,28 @@ function PaymobDrop({ session }: { session: InlinePaymentSession }) {
     <div className="flex flex-col gap-3">
       {failed ? <p className={checkoutError}>{t("checkout.pay.cardFormFailed")}</p> : null}
       {threeDs.challengeError ? <p className={checkoutError}>{threeDs.challengeError}</p> : null}
-      <div id={hostId} />
+      {/* Paymob's script and card frame take a moment: the fields' shape shows at once (C104). */}
+      {!ready && !failed ? <CardFieldsPlaceholder /> : null}
+      <div id={hostId} className={ready ? undefined : "h-0 overflow-hidden"} />
       <CardSecureNote processor="Paymob" />
       {threeDs.overlay}
+    </div>
+  );
+}
+
+/** Card number, then expiry and CVV, then name: the shape of Paymob's form while it loads. */
+function CardFieldsPlaceholder() {
+  const t = useShopCopy();
+  const field = "h-[3rem] rounded-[8px] bg-[length:250%_100%] bg-[linear-gradient(100deg,var(--cream-2)_30%,var(--cream)_50%,var(--cream-2)_70%)] animate-mega-shimmer motion-reduce:animate-none";
+  return (
+    <div role="status" aria-busy="true" className="flex flex-col gap-2">
+      <span className="sr-only">{t("checkout.pay.loadingSecure")}</span>
+      <span aria-hidden="true" className={field} />
+      <span aria-hidden="true" className="grid grid-cols-2 gap-2">
+        <span className={field} />
+        <span className={field} />
+      </span>
+      <span aria-hidden="true" className={field} />
     </div>
   );
 }
