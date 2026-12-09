@@ -152,9 +152,14 @@ export function mapDiscoveryOffers(
     const badge = offer.badge.trim();
     const title = badge || offer.publicTitle.trim();
     const headline = offer.publicTitle.trim() && !sameOfferCopy(offer.publicTitle, title) ? offer.publicTitle.trim() : title;
-    const detail = [offer.shortMessage, offer.details.whatYouGet || offer.benefitSummary, offer.details.howToQualify || offer.qualificationSummary]
-      .map((line) => line.trim())
-      .find((line) => line && !sameOfferCopy(line, title) && !sameOfferCopy(line, headline));
+    // A code offer leads with how to use it: the server's line names the code when the shop shows
+    // it ("Enter code WINTER10 at checkout."), so the voucher never hides that a code is needed (UAE-G197).
+    const codeLine = offer.activationType === "COUPON" ? offer.details.howToQualify.trim() : "";
+    const detail =
+      codeLine ||
+      [offer.shortMessage, offer.details.whatYouGet || offer.benefitSummary, offer.details.howToQualify || offer.qualificationSummary]
+        .map((line) => line.trim())
+        .find((line) => line && !sameOfferCopy(line, title) && !sameOfferCopy(line, headline));
     const spendProgress = progressByCode.get(offer.campaignCode.toUpperCase());
     const action = offer.shopOfferAvailable && offer.shopOfferPath
       ? { label: offer.details.ctaLabel || t("promo.buildSet"), href: offer.shopOfferPath }
