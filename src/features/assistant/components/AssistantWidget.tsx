@@ -9,6 +9,7 @@ import { ApiClientError, isAbortError } from "@/lib/api/apiError";
 import { resolveCatalogImageUrl } from "@/features/catalog/utils/resolveCatalogImageUrl";
 import { formatMoney } from "@/lib/format/money";
 import { useAddCatalogProduct } from "@/features/cart/hooks/useAddCatalogProduct";
+import type { CartAddOutcome } from "@/features/cart/api/optimisticCart";
 import { LocaleLink } from "@/lib/i18n/LocaleLink";
 import { offerLineForCard } from "@/features/promotions/types/discovery";
 import { OfferLineMark } from "@/features/promotions/components/OfferLineMark";
@@ -27,6 +28,7 @@ import {
   type AssistantReturnFlowApi,
   type AssistantSendInput,
 } from "../api/assistant.service";
+import { forgetGuestId } from "../api/assistantGuest";
 import { AfterSalesCards } from "./AfterSalesCards";
 import { AssistantAvatar, SuggestionIcon } from "./AssistantAvatar";
 import { ReplyText } from "./ReplyText";
@@ -54,6 +56,7 @@ import { ChatBagNext } from "./ChatBagNext";
 import { displayProductName } from "./productName";
 import { ChatStockAlert } from "./ChatStockAlert";
 import { AssistantLauncherButton } from "./AssistantLauncher";
+import { panelKeyHandler, useModalPage, useSmallScreen } from "./chatPanelModal";
 
 /** The product page the shopper is on ("/products/<handle>", with or without a language prefix). */
 function productSlugFrom(pathname: string | null): string | null {
@@ -71,8 +74,22 @@ type Props = {
   handoff?: (input: AssistantHandoffInput) => Promise<{ ticketNumber: string }>;
   /** The return the customer works through in the chat. Replaceable in tests. */
   returnFlow?: AssistantReturnFlowApi;
-  /** Adds a product to the bag through the shop's normal cart. Resolves false when it could not. */
-  addToBag?: (product: { slug: string; name: string; imageUrl?: string; price?: number }) => Promise<boolean>;
+  /**
+   * How many times the page asked to open the chat (a pop-up's "chat with us"): each new ask opens the
+   * window again, also after the shopper closed it (UAE-G248). The first is `openOnStart`.
+   */
+  openAsks?: number;
+  /**
+   * Adds a product to the bag through the shop's normal cart. Resolves how it ended (UAE-G248): ADDED,
+   * REFUSED (this product cannot be ordered now) or FAILED (it could not be done now); true and false
+   * mean ADDED and REFUSED.
+   */
+  addToBag?: (product: {
+    slug: string;
+    name: string;
+    imageUrl?: string;
+    price?: number;
+  }) => Promise<boolean | CartAddOutcome>;
   /** The shop's categories with photos, shown as tiles under the greeting (2 to 4). */
   browse?: AssistantBrowseTile[];
   /** Whether the chat may remember a signed-in customer's taste. */
@@ -382,6 +399,11 @@ function ProductRow({ card, rank, onAdd, onNotify }: ProductCardProps & { rank: 
             </span>
           ) : null}
         </span>
+        {card.fit ? (
+          <span data-assistant-fit dir="auto" className="mt-0.5 line-clamp-1 block text-[11px] leading-snug opacity-70" title={card.fit}>
+            {card.fit}
+          </span>
+        ) : null}
         {card.offer && !view.soldOut ? (
           <span className="mt-0.5 block">
             <OfferLine offer={card.offer} markdown={view.markdown} />
@@ -492,6 +514,11 @@ function ProductCard({ card, onAdd, onNotify }: ProductCardProps) {
           {formatMoney(price, currency)}
         </span>
       ) : null}
+      {card.fit ? (
+        <span data-assistant-fit dir="auto" className="mt-1 line-clamp-2 px-0.5 text-[11px] leading-snug opacity-70" title={card.fit}>
+          {card.fit}
+        </span>
+      ) : null}
       {card.offer && !soldOut ? (
         <span className="mt-1 block px-0.5">
           <OfferLine offer={card.offer} markdown={markdown} />
@@ -572,6 +599,7 @@ export function AssistantWidget({
   browse,
   memory = assistantMemoryApi,
   openOnStart = false,
+  openAsks,
   onStarted,
 }: Props) {
   // The language the chat is held in: the page's until an answer says otherwise (UAE-G170).
@@ -580,7 +608,10 @@ export function AssistantWidget({
   const copy = useChatTranslator(chatLang, pageLocale);
   const firstName = useAuthStore((state) => state.user?.firstName?.trim() || null);
   const addCatalogProduct = useAddCatalogProduct();
-  const addToBag = addToBagProp ?? ((product) => addCatalogProduct({ ...product, title: product.name }));
+  const addToBag = async (product: Parameters<NonNullable<Props["addToBag"]>>[0]): Promise<CartAddOutcome> => {
+    const result = await (addToBagProp ?? ((p) => addCatalogProduct({ ...p, title: p.name })))(product);
+    return result === true ? "ADDED" : result === false ? "REFUSED" : result;
+  };
   const [handoffOpenFor, setHandoffOpenFor] = useState<string | null>(null);
   // The return in the chat: held by the server, this is only what to draw.
   const [flow, setFlow] = useState<AssistantFlowView | null>(null);
@@ -699,6 +730,9 @@ export function AssistantWidget({
     }
   };
 
+  /** The greeting before whatever this visit already holds (a message sent while the chat was loading). */
+  const withWelcomeFirst = (current: AssistantBubble[]): AssistantBubble[] => [welcomeBubble(), ...current];
+
   /** First time the window opens: bring back a signed-in customer's earlier chat, else greet. */
   const loadEarlierChat = async () => {
     try {
@@ -717,21 +751,21 @@ export function AssistantWidget({
       if (history.messages.length > 0) {
         // The window speaks the language the chat is held in (its latest answer's).
         if (history.lang) setChatLang(history.lang);
-        setBubbles(
-          history.messages.map((m) => ({
-            id: nextId(),
-            role: m.role,
-            text: m.text,
-            ...(m.cards?.length ? { cards: m.cards } : {}),
-            ...(m.comparison ? { comparison: m.comparison } : {}),
-            ...(m.offers?.length ? { offers: m.offers } : {}),
-          })),
-        );
+        const earlier: AssistantBubble[] = history.messages.map((m) => ({
+          id: nextId(),
+          role: m.role,
+          text: m.text,
+          ...(m.cards?.length ? { cards: m.cards } : {}),
+          ...(m.comparison ? { comparison: m.comparison } : {}),
+          ...(m.offers?.length ? { offers: m.offers } : {}),
+        }));
+        // A message sent while the earlier chat was loading (and its answer) stays, after it (G248).
+        setBubbles((current) => [...earlier, ...current]);
       } else {
-        setBubbles([welcomeBubble()]);
+        setBubbles(withWelcomeFirst);
       }
     } catch {
-      setBubbles([welcomeBubble()]);
+      setBubbles(withWelcomeFirst);
     } finally {
       setLoadingHistory(false);
       setHistoryLoaded(true);
@@ -753,6 +787,15 @@ export function AssistantWidget({
     else openPanel();
   };
 
+  // Asked again by the page after the window is on it (a pop-up's "chat with us"): open it (UAE-G248).
+  const handledAsks = useRef(openAsks ?? 0);
+  useEffect(() => {
+    if (openAsks === undefined || openAsks <= handledAsks.current) return;
+    handledAsks.current = openAsks;
+    openPanel();
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- a new ask only
+  }, [openAsks]);
+
   // Loaded because the shopper asked for the chat: open it now, once (UAE-G377).
   useEffect(() => {
     if (!openOnStart) return;
@@ -773,6 +816,9 @@ export function AssistantWidget({
         setRememberOn(false);
       }
       setFlow(null);
+      // A guest's cleared chat is not theirs to come back to: the next message starts a new chat key
+      // (UAE-G248).
+      if (!signedIn) forgetGuestId();
       setBubbles(
         forget
           ? [welcomeBubble(), { id: nextId(), role: "assistant", text: copy("assistant.memory.forgotten") }]
@@ -801,14 +847,16 @@ export function AssistantWidget({
   }, [open]);
 
   useEffect(() => {
-    if (!open) return;
-    inputRef.current?.focus();
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setOpen(false);
-    };
-    document.addEventListener("keydown", onKey);
-    return () => document.removeEventListener("keydown", onKey);
+    if (open) inputRef.current?.focus();
   }, [open]);
+  // On a small screen the chat covers the page: a modal there (focus kept inside, the page inert and
+  // still). Escape closes the chat only when pressed in it (UAE-G249).
+  const panelRef = useRef<HTMLElement | null>(null);
+  const smallScreen = useSmallScreen();
+  useModalPage(panelRef, open && smallScreen);
+  const onPanelKey = panelKeyHandler({ close: () => setOpen(false), trapFocus: smallScreen });
+  // What a screen reader hears: each finished answer once, not every word as it is written (UAE-G249).
+  const [announcement, setAnnouncement] = useState("");
 
   // Keeping the view steady, as in the best chat apps (G66): the shopper's message moves to the top of the
   // chat once, and its answer (products, then the text as it is written) grows below it without moving the
@@ -879,8 +927,10 @@ export function AssistantWidget({
   const finishActions = (bubbleId: string) =>
     setBubbles((current) => current.map((b) => (b.id === bubbleId ? { ...b, actionsDone: true } : b)));
 
-  const say = (text: string, isError = false, bagLinks = false) =>
+  const say = (text: string, isError = false, bagLinks = false) => {
     setBubbles((current) => [...current, { id: nextId(), role: "assistant", text, isError, bagLinks }]);
+    setAnnouncement(text);
+  };
 
   /** The back-in-stock email for a product that cannot be ordered now, as the shop's product page offers it. */
   const offerStockAlert = (card: AssistantCard, text: string) =>
@@ -897,12 +947,12 @@ export function AssistantWidget({
    * keeps one note at the end (about the latest one), never a stack of the same note and buttons.
    * The note waits for the cart's own answer: an item it refuses is never reported as added.
    */
-  const sayAdded = (name: string | undefined, added: boolean, card?: AssistantCard) => {
-    if (!added) {
+  const sayAdded = (name: string | undefined, outcome: CartAddOutcome, card?: AssistantCard) => {
+    if (outcome === "REFUSED" && card?.slug && name)
       // The cart refused it (out of stock, not sold here): say so, and offer the back-in-stock email.
-      if (card?.slug && name) return offerStockAlert(card, copy("assistant.addRefused", { name: displayProductName(name) }));
-      return say(copy("assistant.addFailed"), true);
-    }
+      return offerStockAlert(card, copy("assistant.addRefused", { name: displayProductName(name) }));
+    // It could not be done now (no connection, a server error): never said to be out of stock (G248).
+    if (outcome !== "ADDED") return say(copy("assistant.addFailed"), true);
     const text = name ? copy("assistant.addedNamed", { name: displayProductName(name) }) : copy("assistant.added");
     setBubbles((current) => {
       const last = current[current.length - 1];
@@ -975,28 +1025,28 @@ export function AssistantWidget({
     if (!action.slug) return say(copy("assistant.addFailed"), true);
     const card = bubble.cards?.find((c) => c.productId === action.productId);
     const price = Number(card?.priceSummary?.price);
-    const added = await addToBag({
+    const outcome = await addToBag({
       slug: action.slug,
       name: action.name,
       imageUrl: card?.image ?? undefined,
       price: Number.isFinite(price) && price > 0 ? price : undefined,
     });
-    sayAdded(action.name ?? card?.name, added, card);
+    sayAdded(action.name ?? card?.name, outcome, card);
   };
 
   /** The shopper tapped "Add" on a card: the shop's normal cart adds it, in this browser. */
   const addCardToBag = async (card: AssistantCard): Promise<boolean> => {
     if (!card.slug) return false;
     const price = Number(card.priceSummary?.price);
-    const added = await addToBag({
+    const outcome = await addToBag({
       slug: card.slug,
       name: card.name,
       imageUrl: card.image ?? undefined,
       price: Number.isFinite(price) && price > 0 ? price : undefined,
     });
     // The chat says so too, with the way on to the bag and checkout (the header bag can be hidden by the panel).
-    sayAdded(card.name, added, card);
-    return added;
+    sayAdded(card.name, outcome, card);
+    return outcome === "ADDED";
   };
 
   const declineAdd = (bubble: AssistantBubble) => {
@@ -1150,6 +1200,7 @@ export function AssistantWidget({
         if (mine !== requestNo.current) return;
         if (!openRef.current) setUnread((n) => n + 1);
         place(result);
+        setAnnouncement(result.reply.text);
         if (result.lang) setChatLang(result.lang);
         // After the first product answer, a signed-in customer is asked once whether to remember their taste.
         if (signedIn && memoryConsent.current === "NOT_ASKED" && result.reply.cards.length > 0) {
@@ -1227,12 +1278,19 @@ export function AssistantWidget({
       {open ? (
         <section
           id={panelId}
+          ref={panelRef}
           role="dialog"
           aria-label={title}
+          aria-modal={smallScreen ? true : undefined}
+          onKeyDown={onPanelKey}
           data-assistant-panel
           // Above the fixed site header (z-200), below on-site pop-ups (z-210/220).
           className={`fixed inset-x-0 bottom-0 z-[205] flex h-[88dvh] flex-col overflow-hidden rounded-t-[1.25rem] border border-black/[0.08] bg-cream text-brand-ink shadow-[0_30px_80px_-20px_rgba(40,20,10,0.35)] sm:inset-x-auto sm:bottom-[calc(4.75rem+var(--sa-bottom-bar,0px))] sm:end-4 sm:h-[min(calc(100dvh-11rem),46rem)] sm:w-[26rem] sm:rounded-[1.25rem] sa-assistant-pop sa-assistant-font ${assistantFont.variable}`}
         >
+          {/* The one live region: the finished answer, once (the list itself is not live). */}
+          <p className="sr-only" role="status" aria-live="polite" aria-atomic="true" data-assistant-live>
+            {announcement ? `${title}: ${announcement}` : ""}
+          </p>
           {/* A light header in the house's colours: the mark, the name, a quiet status. No heavy colour block. */}
           <header className="relative flex items-center gap-3 border-b border-black/[0.07] bg-white px-4 py-3">
             <span className={`absolute inset-x-0 top-0 h-[3px] ${accent}`} aria-hidden="true" />
@@ -1310,7 +1368,7 @@ export function AssistantWidget({
             </div>
           ) : null}
 
-          <div ref={listRef} onScroll={onListScroll} className="sa-assistant-scroll flex-1 space-y-5 overflow-y-auto px-4 pb-5 pt-4 text-[13.5px] leading-[1.6]" aria-live="polite">
+          <div ref={listRef} onScroll={onListScroll} className="sa-assistant-scroll flex-1 space-y-5 overflow-y-auto px-4 pb-5 pt-4 text-[13.5px] leading-[1.6]">
             {/* The guest note scrolls with the chat (it used to sit on top as a banner). */}
             {historyLoaded && !signedIn ? (
               <p className="m-0 text-center text-[11px] leading-snug text-brand-ink/50" data-assistant-guest-note>

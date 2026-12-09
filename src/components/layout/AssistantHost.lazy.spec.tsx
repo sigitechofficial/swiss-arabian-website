@@ -92,4 +92,38 @@ describe("AssistantHost loads the chat window on demand (UAE-G377)", () => {
     await waitFor(() => expect(loaded.widget).toBe(1));
     expect(screen.queryByText("chat window")).toBeNull();
   });
+
+  it("a pop-up's 'chat with us' opens the window again after the shopper closed it (UAE-G248)", async () => {
+    loaded.enabled = true;
+    const Host = await freshHost();
+    render(<Host />);
+    await screen.findAllByRole("button", { name: "assistant.open" });
+    act(() => {
+      window.dispatchEvent(new CustomEvent(ASSISTANT_OPEN_EVENT));
+    });
+    await screen.findByText("chat window");
+    const first = loaded.props.at(-1)?.openAsks as number;
+    // The window is on the page (opened, maybe closed since): the next ask reaches it.
+    act(() => {
+      window.dispatchEvent(new CustomEvent(ASSISTANT_OPEN_EVENT));
+    });
+    await waitFor(() => expect(loaded.props.at(-1)?.openAsks).toBe(first + 1));
+  });
+
+  it("a guest's chat key is dropped when someone signs in or out (UAE-G248)", async () => {
+    loaded.enabled = true;
+    window.localStorage.setItem("sa-assistant-guest", "guest-123");
+    const Host = await freshHost();
+    // The store the fresh host reads.
+    const { useAuthStore } = await import("@/stores/useAuthStore");
+    useAuthStore.setState({ bootstrapped: true, user: null });
+    render(<Host />);
+    await screen.findAllByRole("button", { name: "assistant.open" });
+    // The page's first known shopper keeps their key.
+    expect(window.localStorage.getItem("sa-assistant-guest")).toBe("guest-123");
+    act(() => {
+      useAuthStore.setState({ user: { id: "customer-1" } as never });
+    });
+    await waitFor(() => expect(window.localStorage.getItem("sa-assistant-guest")).toBeNull());
+  });
 });

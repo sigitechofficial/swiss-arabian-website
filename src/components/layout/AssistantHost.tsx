@@ -13,6 +13,7 @@ import { useAuthStore } from "@/stores/useAuthStore";
 import { useUiStore } from "@/stores/useUiStore";
 import { AssistantLauncher } from "@/features/assistant/components/AssistantLauncher";
 import { ASSISTANT_OPEN_EVENT } from "@/features/onsite/types";
+import { forgetGuestId } from "@/features/assistant/api/assistantGuest";
 
 /**
  * The chat window's code (about 6,000 lines with its cards and flows) loads only when the shopper
@@ -72,15 +73,32 @@ export function AssistantHost() {
       }
     });
   }, []);
+  // A guest's chat key belongs to the guest who chatted in this browser: once someone signs in or out
+  // (here or in another tab) it is dropped, so the next person on a shared computer never gets that
+  // guest's saved chat or open request (UAE-G248). The first known state of the page keeps it.
+  const chatOwner = `${customerKey}:${otherTab}`;
+  const firstOwner = useRef<string | null>(null);
+  useEffect(() => {
+    if (customerKey === "pending") return;
+    if (firstOwner.current === null) {
+      firstOwner.current = chatOwner;
+      return;
+    }
+    if (firstOwner.current !== chatOwner) forgetGuestId();
+  }, [customerKey, chatOwner]);
 
   // The shopper asked for the chat (the launcher, or a pop-up's "chat with us"): from then on the
   // window is on the page. It opens by itself the first time only: after a sign-in or sign-out it
   // starts again closed.
   const [wanted, setWanted] = useState(false);
   const [openOnStart, setOpenOnStart] = useState(false);
+  // Every later ask (a pop-up's "chat with us" after the window was opened and closed) opens the
+  // window already on the page (UAE-G248).
+  const [openAsks, setOpenAsks] = useState(0);
   const want = useCallback(() => {
     setWanted(true);
     setOpenOnStart(true);
+    setOpenAsks((n) => n + 1);
   }, []);
   const started = useCallback(() => setOpenOnStart(false), []);
   // Pointer over or focus on the launcher: start downloading the window's code now.
@@ -90,10 +108,9 @@ export function AssistantHost() {
     if (intent) void loadWidget();
   }, [intent]);
   useEffect(() => {
-    if (wanted) return;
     window.addEventListener(ASSISTANT_OPEN_EVENT, want);
     return () => window.removeEventListener(ASSISTANT_OPEN_EVENT, want);
-  }, [wanted, want]);
+  }, [want]);
 
   useEffect(() => {
     if (!zoneCode) return;
@@ -110,11 +127,12 @@ export function AssistantHost() {
   if (!wanted) return <AssistantLauncher onOpen={want} onIntent={prefetch} />;
   return (
     <AssistantWidget
-      key={`${customerKey}:${otherTab}`}
+      key={chatOwner}
       zoneCode={zoneCode}
       locale={localeFromPathname(pathname, localeConfig)}
       browse={browse.length >= 2 ? browse : undefined}
       openOnStart={openOnStart}
+      openAsks={openAsks}
       onStarted={started}
     />
   );

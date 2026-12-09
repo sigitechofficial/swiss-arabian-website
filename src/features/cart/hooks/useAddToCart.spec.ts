@@ -3,17 +3,17 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const toast = vi.fn();
 vi.mock("@/components/ui/Toaster", () => ({ toast: (...args: unknown[]) => toast(...args) }));
-vi.mock("../api/optimisticCart", () => ({ addItemOptimistic: vi.fn() }));
+vi.mock("../api/optimisticCart", () => ({ addItemOptimisticOutcome: vi.fn() }));
 
 import { useCartStore } from "@/stores/useCartStore";
 import { useUiStore } from "@/stores/useUiStore";
-import { addItemOptimistic } from "../api/optimisticCart";
+import { addItemOptimisticOutcome } from "../api/optimisticCart";
 import { useAddToCart } from "./useAddToCart";
 
 describe("useAddToCart", () => {
   beforeEach(() => {
     toast.mockReset();
-    vi.mocked(addItemOptimistic).mockReset();
+    vi.mocked(addItemOptimisticOutcome).mockReset().mockResolvedValue("ADDED");
     useUiStore.getState().setCartOpen(false);
     useUiStore.getState().setCatalogContext(null);
     useCartStore.setState({ lines: [] });
@@ -37,7 +37,7 @@ describe("useAddToCart", () => {
   it("gives the early bag line the product's own currency (Qatar: QAR)", async () => {
     const { result } = renderHook(() => useAddToCart());
     await act(() => result.current.addToCart({ sku: "SKU-1", title: "Oud", price: 95, currency: "QAR" }));
-    expect(addItemOptimistic).toHaveBeenCalledWith(
+    expect(addItemOptimisticOutcome).toHaveBeenCalledWith(
       expect.objectContaining({ line: expect.objectContaining({ unitPrice: 95, currency: "QAR" }) }),
     );
   });
@@ -46,7 +46,7 @@ describe("useAddToCart", () => {
     useUiStore.getState().setCatalogContext({ zoneCode: "KWT", currencyCode: "KWD" });
     const { result } = renderHook(() => useAddToCart());
     await act(() => result.current.addToCart({ sku: "SKU-1", title: "Oud", price: 10.12, currency: null }));
-    expect(addItemOptimistic).toHaveBeenCalledWith(
+    expect(addItemOptimisticOutcome).toHaveBeenCalledWith(
       expect.objectContaining({ line: expect.objectContaining({ currency: "KWD" }) }),
     );
   });
@@ -54,7 +54,7 @@ describe("useAddToCart", () => {
   it("passes an unknown currency on as unknown (the bag waits for the server's line)", async () => {
     const { result } = renderHook(() => useAddToCart());
     await act(() => result.current.addToCart({ sku: "SKU-1", title: "Oud", price: 95, currency: null }));
-    expect(addItemOptimistic).toHaveBeenCalledWith(
+    expect(addItemOptimisticOutcome).toHaveBeenCalledWith(
       expect.objectContaining({ line: expect.objectContaining({ currency: null }) }),
     );
   });
