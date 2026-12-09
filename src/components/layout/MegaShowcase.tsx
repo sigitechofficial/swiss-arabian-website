@@ -3,13 +3,20 @@
 import { LocaleLink } from "@/lib/i18n/LocaleLink";
 import { useQuery } from "@tanstack/react-query";
 import { m, type Variants } from "framer-motion";
-import { catalogKeys, fetchCollectionProducts } from "@/features/catalog/api/catalog.service";
-import { imagesSettled, useLoadedImages } from "@/features/catalog/hooks/useLoadedImages";
-import { stripHtml } from "@/features/catalog/utils/catalogHtml";
+import {
+  catalogKeys,
+  fetchCollectionProducts,
+} from "@/features/catalog/api/catalog.service";
+import {
+  imagesSettled,
+  useLoadedImages,
+} from "@/features/catalog/hooks/useLoadedImages";
 import { hasProductPrice } from "@/features/catalog/utils/productPrice";
 import type { ChromeMega } from "@/features/home/constants/chromeNav";
 import type { MegaProduct } from "@/features/home/constants/megaProducts";
-import { cardEyebrow } from "@/features/home/utils/cardEyebrow";
+import { concentrationLabel } from "@/features/catalog/constants/catalogProducts";
+import { optimizedImageUrl } from "@/lib/images/optimizedImageUrl";
+import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import { formatMoney } from "@/lib/format/money";
 import { useSelectedCatalogMarket } from "@/features/markets/hooks/useSelectedCatalogMarket";
 import {
@@ -30,6 +37,8 @@ import {
 } from "@/styles/siteChrome";
 
 const MEGA_PRODUCT_COUNT = 4;
+/** CSS width of a tile picture (`megaProducts`: 9.5rem); the optimiser serves it at 2x. */
+const MEGA_IMAGE_WIDTH = 152;
 
 function collectionSlug(href: string): string | null {
   const match = href.match(/^\/collections\/([^/?#]+)/);
@@ -41,12 +50,22 @@ function ProductTile({ product }: { product: MegaProduct }) {
     <LocaleLink className={megaProd} href={`/products/${product.slug}`}>
       <span className={megaProdMedia}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={product.image} alt={product.name} loading="lazy" />
+        <img
+          src={product.image}
+          alt={product.name}
+          width={MEGA_IMAGE_WIDTH}
+          height={190}
+          decoding="async"
+        />
       </span>
       <span className={megaProdName}>{product.name}</span>
-      {product.notes ? <span className={megaProdMeta}>{product.notes}</span> : null}
+      {product.notes ? (
+        <span className={megaProdMeta}>{product.notes}</span>
+      ) : null}
       {hasProductPrice(product) ? (
-        <span className={megaProdPrice}>{formatMoney(product.price, product.currency)}</span>
+        <span className={megaProdPrice}>
+          {formatMoney(product.price, product.currency)}
+        </span>
       ) : null}
     </LocaleLink>
   );
@@ -65,6 +84,7 @@ export function MegaShowcase({
   item: ChromeMega;
   itemVariants: Variants;
 }) {
+  const t = useShopCopy();
   const market = useSelectedCatalogMarket();
   const zoneCode = market?.zoneCode ?? "";
   const slug = collectionSlug(item.href);
@@ -94,11 +114,16 @@ export function MegaShowcase({
   });
 
   const candidates = liveQuery.data?.products ?? [];
-  const candidateImages = candidates.map((p) => p.imageUrl);
+  // Small resized pictures (C62): the full-size originals took 25 s+ to decode, holding the panel.
+  const tileImage = (url: string | null | undefined) =>
+    url ? optimizedImageUrl(url, MEGA_IMAGE_WIDTH) : url;
+  const candidateImages = candidates.map((p) => tileImage(p.imageUrl));
   const loadedImages = useLoadedImages(candidateImages);
 
   const live: MegaProduct[] = candidates
-    .filter((p) => p.imageUrl && loadedImages.has(p.imageUrl))
+    .filter(
+      (p) => p.imageUrl && loadedImages.has(tileImage(p.imageUrl) as string),
+    )
     .slice(0, MEGA_PRODUCT_COUNT)
     .map((p) => ({
       id: p.id,
@@ -106,8 +131,11 @@ export function MegaShowcase({
       slug: p.slug,
       price: p.price,
       currency: p.currency,
-      image: p.imageUrl as string,
-      notes: p.subtitle ? cardEyebrow(stripHtml(p.subtitle)) : undefined,
+      image: tileImage(p.imageUrl) as string,
+      // The type, not a cut-off description (C62).
+      notes: p.concentration
+        ? concentrationLabel(t, p.concentration)
+        : undefined,
     }));
 
   // Hold the tiles until the live lineup is known, so the panel never flashes
@@ -150,7 +178,13 @@ export function MegaShowcase({
 
   return (
     <m.div className={megaPromo} variants={itemVariants}>
-      <div className={item.promo.cover ? `${megaPromoMedia} ${megaPromoMediaCover}` : megaPromoMedia}>
+      <div
+        className={
+          item.promo.cover
+            ? `${megaPromoMedia} ${megaPromoMediaCover}`
+            : megaPromoMedia
+        }
+      >
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={item.promo.image} alt="" loading="lazy" />
       </div>
