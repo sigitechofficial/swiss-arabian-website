@@ -13,6 +13,7 @@ import {
   heroInner,
   heroLead,
   heroMedia,
+  heroShade,
   heroTitle,
 } from "@/styles/landingChrome";
 import type { HeroSlide } from "../../constants/heroSlides";
@@ -114,10 +115,13 @@ export function LandingHero({
   const shownLead = ownWords ? activeSlide?.lead : lead;
   const shownPrimary = ownWords ? (activeSlide?.cta ?? null) : primaryCta;
   const shownSecondary = ownWords ? null : secondaryCta;
+  const showsWords = Boolean(
+    shownEyebrow || shownTitle || shownLead || shownPrimary || shownSecondary,
+  );
 
   return (
     <section className={hero} aria-labelledby="heroTitle">
-      <div className={heroMedia}>
+      <div className={showsWords ? `${heroMedia} ${heroShade}` : heroMedia}>
         {useCmsMedia && cmsDesktop ? (
           <HeroPicture
             desktop={cmsDesktop}
@@ -133,7 +137,7 @@ export function LandingHero({
             onSlideChange={setSlideIndex}
           />
         )}
-        <div className={heroGlow} />
+        {showsWords ? <div className={heroGlow} /> : null}
       </div>
       <div className={`${pageContainer} ${heroInner}`}>
         {shownEyebrow ? <p className={heroEyebrow}>{shownEyebrow}</p> : null}
