@@ -21,6 +21,21 @@ export type LandingFeatureCardsProps = {
   items?: LandingTrustItem[];
 };
 
+/**
+ * A trust box's title (C42). "Since / 1974" is a label and a value: two lines, the value bold.
+ * Anything else ("East" + "meets West") is one title in one weight, on one line where it fits.
+ */
+export function trustTitleParts(
+  line1: string,
+  line2?: string | null,
+): { label: string; value: string } | { title: string } {
+  const first = line1.trim();
+  const second = (line2 ?? "").trim();
+  if (second && /^[\d.,+%]/.test(second))
+    return { label: first, value: second };
+  return { title: [first, second].filter(Boolean).join(" ") };
+}
+
 export function LandingFeatureCards({ items }: LandingFeatureCardsProps = {}) {
   const copy = useShopCopy();
   const cards =
@@ -36,7 +51,10 @@ export function LandingFeatureCards({ items }: LandingFeatureCardsProps = {}) {
   if (!cards.length) return null;
 
   return (
-    <section className={featureCards} aria-label={copy("landing.featureCards.label")}>
+    <section
+      className={featureCards}
+      aria-label={copy("landing.featureCards.label")}
+    >
       <div className={pageContainer}>
         <div className={featureCardsList}>
           {cards.map((card) => (
@@ -45,8 +63,20 @@ export function LandingFeatureCards({ items }: LandingFeatureCardsProps = {}) {
                 <div className={featureCardCopy}>
                   {/* A label, not a heading (SEO audit); styled via data-feature-title. */}
                   <div data-feature-title>
-                    {card.title[0]} <br />
-                    <strong>{card.title[1]}</strong>
+                    {(() => {
+                      const parts = trustTitleParts(
+                        card.title[0],
+                        card.title[1],
+                      );
+                      return "value" in parts ? (
+                        <>
+                          {parts.label} <br />
+                          <strong>{parts.value}</strong>
+                        </>
+                      ) : (
+                        <strong>{parts.title}</strong>
+                      );
+                    })()}
                   </div>
                   {card.text ? <p>{card.text}</p> : null}
                 </div>
