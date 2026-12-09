@@ -133,11 +133,10 @@ export function PdpBuyBar({ product, cartLine, onQuantityChange, offerPrice }: P
               type="button"
               onClick={() => {
                 const result = purchase.add();
-                setStatus(
-                  result.status === "full"
-                    ? fullLineMessage(result, copy)
-                    : `Added ${product.title} to your bag.`,
-                );
+                // Added: the bag's own message says so once the bag accepts it (and is read out),
+                // so the page keeps no second, lasting line. Only "the bag already has the most
+                // you can buy" stays here, next to the button.
+                setStatus(result.status === "full" ? fullLineMessage(result, copy) : "");
               }}
             >
               {product.price != null ? `${copy("addToBag")} · ${formatMoney(offerPrice ?? product.price, product.currency)}` : copy("addToBag")}
