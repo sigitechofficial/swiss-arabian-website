@@ -206,6 +206,25 @@ describe("subscription checkout", () => {
     expect(getStripe).not.toHaveBeenCalled();
   });
 
+  it("takes a payment the provider confirms on the server (test payment) with no card form", async () => {
+    window.history.replaceState(null, "", "/subscriptions/MONTHLY_65/checkout?agreement=sub-1");
+    api.getMySubscription.mockResolvedValue(pending);
+    api.readSubscriptionCheckout.mockResolvedValue({
+      ...view,
+      providerCode: "smoke_payment",
+      customerPaymentStep: "NONE",
+      clientSecret: null,
+      publishableKey: null,
+    });
+    renderPage();
+    expect(
+      await screen.findByText("No card details needed. The payment is confirmed as soon as you continue."),
+    ).toBeInTheDocument();
+    expect(screen.queryByText(/isn’t available on this site/)).not.toBeInTheDocument();
+    expect(screen.queryByTestId("stripe-elements")).not.toBeInTheDocument();
+    expect(getStripe).not.toHaveBeenCalled();
+  });
+
   it("continues the existing unpaid sign-up when register answers SUB_PENDING_SIGNUP_EXISTS", async () => {
     sessionStorage.setItem("sa-sub-draft:MONTHLY_65", JSON.stringify({ mode: "SURPRISE", selected: [], audience: "MEN" }));
     api.registerSubscription.mockRejectedValue(

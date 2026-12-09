@@ -2052,6 +2052,7 @@
   "subs.checkout.newAddress": "Ajouter une nouvelle adresse",
   "subs.checkout.paymentMethod": "Moyen de paiement",
   "subs.checkout.cardBrands": "Visa, Mastercard, American Express",
+  "subs.checkout.noCardForm": "Aucune donnée de carte n’est requise. Le paiement est confirmé dès que vous continuez.",
   "subs.checkout.starting": "Lancement du paiement…",
   "subs.checkout.continue": "Continuer vers le paiement",
   "subs.checkout.legal": "Le même total mensuel est prélevé jusqu’à votre résiliation. Le paiement est chiffré.",

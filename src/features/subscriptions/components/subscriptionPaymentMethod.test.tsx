@@ -122,6 +122,28 @@ describe("subscription payment method replacement", () => {
     expect(screen.getByText(/•••• 4242/)).toBeInTheDocument();
   });
 
+  it("saves a card the provider verified on the server (test payment) without a card form", async () => {
+    apiPost.mockResolvedValueOnce({
+      instrumentId: "inst-test",
+      clientSecret: null,
+      publishableKey: null,
+      providerCode: "smoke_payment",
+      customerPaymentStep: "NONE",
+    });
+    const { onSaved } = renderCard();
+    fireEvent.click(screen.getByRole("button", { name: "Change Payment Method" }));
+    fireEvent.click(screen.getByRole("checkbox", { name: /^Charge this subscription to the new card, as set out in my subscription agreement/ }));
+    fireEvent.click(screen.getByRole("button", { name: "Continue to card" }));
+    await waitFor(() => expect(onSaved).toHaveBeenCalledTimes(1));
+    expect(apiPost).toHaveBeenLastCalledWith("/storefront/subscriptions/sub-a/payment-method/confirm", {
+      zoneCode: "UAE",
+      instrumentId: "inst-test",
+    });
+    expect(screen.queryByText("Card element")).not.toBeInTheDocument();
+    expect(confirmSetup).not.toHaveBeenCalled();
+    expect(screen.queryByText(/isn’t available on this site/)).not.toBeInTheDocument();
+  });
+
   it("keeps the previous card when verification or a renewal charge blocks replacement", async () => {
     apiPost.mockImplementation(async (path: string) => {
       if (String(path).endsWith("/confirm")) {

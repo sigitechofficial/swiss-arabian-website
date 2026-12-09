@@ -2277,6 +2277,7 @@
   "subs.checkout.newAddress": "إضافة عنوان جديد",
   "subs.checkout.paymentMethod": "طريقة الدفع",
   "subs.checkout.cardBrands": "Visa وMastercard وAmerican Express",
+  "subs.checkout.noCardForm": "لا حاجة إلى بيانات البطاقة. يُؤكَّد الدفع فور المتابعة.",
   "subs.checkout.starting": "جارٍ بدء الدفع…",
   "subs.checkout.continue": "المتابعة إلى الدفع",
   "subs.checkout.agreementTitle": "اتفاقية الاشتراك",

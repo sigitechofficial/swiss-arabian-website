@@ -1,5 +1,6 @@
 import type { MessageKey } from "@/lib/i18n/messages";
 import type { SetupSessionBody } from "../api/paymentInstrument.api";
+import type { CustomerPaymentStep } from "../api/subscription.api";
 
 export type CardSetupPhase =
   | "validation_error"
@@ -31,6 +32,22 @@ const CARD_FORM_PROVIDERS = new Set(["stripe"]);
 
 export function websiteSupportsProvider(providerCode: string | null | undefined): boolean {
   return CARD_FORM_PROVIDERS.has(providerCode?.trim().toLowerCase() ?? "");
+}
+
+/** True when the provider confirms on the server: no card form is shown (e.g. test payment). */
+export function needsNoCardForm(input: { customerPaymentStep?: CustomerPaymentStep | null } | null | undefined): boolean {
+  return input?.customerPaymentStep === "NONE";
+}
+
+/**
+ * Whether this website can take the payment: the provider needs no card form, or it is one
+ * whose card form the website has.
+ */
+export function websiteCanCollectPayment(
+  input: { providerCode: string | null | undefined; customerPaymentStep?: CustomerPaymentStep | null } | null | undefined,
+): boolean {
+  if (!input) return false;
+  return needsNoCardForm(input) || websiteSupportsProvider(input.providerCode);
 }
 
 /**

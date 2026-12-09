@@ -13,6 +13,8 @@ import {
   buildSetupSessionBody,
   classifySetupConfirmation,
   publishableKeyOf,
+  needsNoCardForm,
+  websiteCanCollectPayment,
   websiteSupportsProvider,
 } from "./cardSetup";
 
@@ -65,6 +67,17 @@ describe("saved-card setup", () => {
     expect(websiteSupportsProvider("paymob")).toBe(false);
     expect(websiteSupportsProvider("")).toBe(false);
     expect(websiteSupportsProvider(null)).toBe(false);
+  });
+
+  it("takes a payment with no card form when the provider confirms on the server", () => {
+    expect(websiteCanCollectPayment({ providerCode: "smoke_payment", customerPaymentStep: "NONE" })).toBe(true);
+    expect(needsNoCardForm({ customerPaymentStep: "NONE" })).toBe(true);
+    // A card-form provider still needs a card form this website has.
+    expect(websiteCanCollectPayment({ providerCode: "stripe", customerPaymentStep: "CARD_FORM" })).toBe(true);
+    expect(websiteCanCollectPayment({ providerCode: "paymob", customerPaymentStep: "CARD_FORM" })).toBe(false);
+    expect(websiteCanCollectPayment({ providerCode: "paymob" })).toBe(false);
+    expect(needsNoCardForm({ customerPaymentStep: "CARD_FORM" })).toBe(false);
+    expect(websiteCanCollectPayment(null)).toBe(false);
   });
 
   it("classifies confirmation, authentication, and webhook-pending results", () => {

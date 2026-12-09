@@ -2198,6 +2198,7 @@
   "subs.checkout.newAddress": "Add a new address",
   "subs.checkout.paymentMethod": "Payment method",
   "subs.checkout.cardBrands": "Visa, Mastercard, American Express",
+  "subs.checkout.noCardForm": "No card details needed. The payment is confirmed as soon as you continue.",
   "subs.checkout.starting": "Starting payment…",
   "subs.checkout.continue": "Continue to payment",
   "subs.checkout.agreementTitle": "Subscription agreement",

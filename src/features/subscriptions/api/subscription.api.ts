@@ -199,6 +199,8 @@ export type SubscriptionCheckoutView = {
   publishableKey: string | null;
   /** The provider of the market's subscription payment account. */
   providerCode: string;
+  /** What the shopper does to pay (see `CustomerPaymentStep`). */
+  customerPaymentStep?: CustomerPaymentStep;
   /** The account's mode, shown to the shopper as a test-payment notice. */
   testMode: boolean;
   clientSecret: string | null;
@@ -313,13 +315,22 @@ export async function confirmSubscriptionPaymentMethod(
   );
 }
 
+/**
+ * What the shopper does in the browser to pay or save a card, as the payment provider declares:
+ * `CARD_FORM` (the provider's card form, with a client secret) or `NONE` (the provider confirms
+ * on the server, e.g. the dev-only test payment; no card form is shown).
+ */
+export type CustomerPaymentStep = "CARD_FORM" | "NONE";
+
 export type SubscriptionPaymentMethodSetup = {
   subscriptionId: string;
   instrumentId: string;
   status: string;
   providerCode: string;
-  clientSecret: string;
+  /** Null when the provider needs no card form (`customerPaymentStep` NONE). */
+  clientSecret: string | null;
   publishableKey: string | null;
+  customerPaymentStep?: CustomerPaymentStep;
 };
 
 /**

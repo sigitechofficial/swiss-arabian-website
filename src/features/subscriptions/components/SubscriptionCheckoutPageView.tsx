@@ -91,7 +91,7 @@ import {
   type SubscriptionCheckoutView,
 } from "../api/subscription.api";
 import { subscriptionKeys } from "../api/subscription.keys";
-import { publishableKeyOf, websiteSupportsProvider } from "../utils/cardSetup";
+import { needsNoCardForm, publishableKeyOf, websiteCanCollectPayment } from "../utils/cardSetup";
 import { cardFailureNotice } from "../utils/cardFailure";
 import { disclosureOutdated, isSubscriptionFeatureDisabled, openSignupLimit, pendingSignup, planPriceChanged } from "../utils/subscriptionErrors";
 import {
@@ -412,7 +412,9 @@ function SubscriptionCheckout({ planCode, context }: { planCode: string; context
         }, t, firstBoxDiscount)
       : null;
   // The market payment account's provider and key, used as the backend gives them.
-  const providerSupported = checkout ? websiteSupportsProvider(checkout.providerCode) : true;
+  const providerSupported = checkout ? websiteCanCollectPayment(checkout) : true;
+  // The provider confirms on the server (test payment): no card form, no card brands.
+  const noCardForm = needsNoCardForm(checkout);
   const publishableKey = providerSupported ? publishableKeyOf(checkout?.publishableKey) : null;
   const stripePromise = useMemo(() => (publishableKey ? getStripe(publishableKey) : null), [publishableKey]);
 
@@ -835,7 +837,7 @@ function SubscriptionCheckout({ planCode, context }: { planCode: string; context
                       <input type="radio" name="subscriptionPay" checked onChange={() => undefined} />
                       <span>
                         <span className={payOptTitle}>{t("subs.card.card")}</span>
-                        <span className={payOptNote}>{t("subs.checkout.cardBrands")}</span>
+                        <span className={payOptNote}>{t(noCardForm ? "subs.checkout.noCardForm" : "subs.checkout.cardBrands")}</span>
                       </span>
                     </label>
                   </div>
