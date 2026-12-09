@@ -20,12 +20,11 @@ function offerTileAt(slot: number, productCount: number): number {
 
 type CatalogGridProps = {
   products: CatalogProduct[];
-  collectionSlug?: string;
   campaignTiles: DiscoveryOffer[];
   discovery: PromotionDiscovery | null | undefined;
 };
 
-export function CatalogGrid({ products, collectionSlug, campaignTiles, discovery }: CatalogGridProps) {
+export function CatalogGrid({ products, campaignTiles, discovery }: CatalogGridProps) {
   const copy = useShopCopy();
   if (products.length === 0) {
     return <p className={gridEmpty}>{copy("catalog.filters.noMatches")}</p>;
@@ -40,7 +39,6 @@ export function CatalogGrid({ products, collectionSlug, campaignTiles, discovery
             <CatalogProductCard
               key={product.id}
               product={product}
-              collectionSlug={collectionSlug}
               {...offer}
               imagePriority={cardImagePriority(index)}
             />
