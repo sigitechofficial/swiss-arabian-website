@@ -27,13 +27,27 @@ function firstHostToken(value: string | null | undefined): string | null {
   return token.length > 0 ? token : null;
 }
 
+/** A private network address (192.168.x.x, 10.x.x.x, 172.16-31.x.x): a phone on the same Wi-Fi. */
+function isPrivateNetworkAddress(host: string): boolean {
+  const parts = host.split(".").map(Number);
+  if (parts.length !== 4 || parts.some((n) => !Number.isInteger(n) || n < 0 || n > 255)) return false;
+  const [a, b] = parts;
+  return a === 10 || (a === 192 && b === 168) || (a === 172 && b >= 16 && b <= 31);
+}
+
+/**
+ * This machine, under any name it is opened by: localhost, *.localhost, or its address on the local
+ * network (a phone on the same Wi-Fi opens http://192.168.x.x:port). None is a registered website, so
+ * the local storefront applies, as for localhost; before, a phone got the "not one of our websites" 404.
+ */
 export function isLoopbackHost(host: string): boolean {
   const normalized = host.toLowerCase().replace(/:\d+$/, "");
   return (
     normalized === "localhost" ||
     normalized === "127.0.0.1" ||
     normalized === "[::1]" ||
-    normalized.endsWith(".localhost")
+    normalized.endsWith(".localhost") ||
+    isPrivateNetworkAddress(normalized)
   );
 }
 
