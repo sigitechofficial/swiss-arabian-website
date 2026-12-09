@@ -106,6 +106,9 @@ export function useExchangeMoney({
     })();
     return () => {
       cancelled = true;
+      // A cancelled check never finished: let the next run of this effect start it again
+      // (React runs effects twice in development, and a changed guest token re-runs it).
+      polled.current = false;
     };
   }, [returning, exchangeRequestId, guestOrderNumber, guestToken, queryClient]);
 
