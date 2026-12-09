@@ -16,9 +16,12 @@ export type TopbarMenuOption = {
 function TopbarFlag({
   flag,
   countryCode,
+  inTopBar = false,
 }: {
   flag?: string;
   countryCode?: string;
+  /** The selected market's flag in the top bar: seen on load, so not lazy (UAE C92). */
+  inTopBar?: boolean;
 }) {
   if (countryCode) {
     return (
@@ -27,6 +30,7 @@ function TopbarFlag({
         src={flagImageSrc(countryCode)}
         width={16}
         height={12}
+        loading={inTopBar ? "eager" : "lazy"}
         alt=""
         aria-hidden="true"
       />
@@ -73,7 +77,7 @@ export function TopbarMenu({
       triggerClassName={`${topbarMenuTrigger} aria-expanded:text-white!`}
       renderLabel={() => (
         <span className="inline-flex items-center gap-[0.28rem]" lang={selected.lang}>
-          <TopbarFlag flag={selected.flag} countryCode={selected.countryCode} />
+          <TopbarFlag flag={selected.flag} countryCode={selected.countryCode} inTopBar />
           <span>{selected.label}</span>
         </span>
       )}

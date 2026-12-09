@@ -1323,7 +1323,7 @@
   "auth.login.requestHeading": "Sign in with a code",
   "auth.login.codeSubtitle": "Enter the code we sent to {email}.",
   "auth.login.requestSubtitle": "We'll send a one-time code to your email or your verified mobile — no password needed.",
-  "auth.login.subtitle": "Sign in to your account to purchase and check out.",
+  "auth.login.subtitle": "Sign in for faster checkout, your orders and rewards.",
   "auth.emailOrPhone": "Email or phone",
   "auth.identifierPlaceholder": "you@example.com or +{dial}…",
   "auth.passwordPlaceholder": "Your password",
