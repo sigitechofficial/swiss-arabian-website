@@ -4,7 +4,13 @@ import { useState } from "react";
 import type { ProductSummary } from "@/features/catalog/types/product";
 import { useAddToCart } from "@/features/cart";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
-import { cardAddButton, cardAddCheck, cardAddPlus } from "@/styles/productCard";
+import {
+  cardAddButton,
+  cardAddCheck,
+  cardAddLabelLong,
+  cardAddLabelShort,
+  cardAddPlus,
+} from "@/styles/productCard";
 
 export function AddToBagButton({
   product,
@@ -60,7 +66,11 @@ export function AddToBagButton({
       >
         <path d="M4 10.5l4 4 8-9.5" />
       </svg>
-      <span>{copy("addToBag")}</span>
+      {/* Phones: "Add", so the button covers less of the photo (the name says the rest). */}
+      <span className={cardAddLabelLong}>{copy("addToBag")}</span>
+      <span className={cardAddLabelShort} aria-hidden="true">
+        {copy("addToBagShort")}
+      </span>
     </button>
   );
 }

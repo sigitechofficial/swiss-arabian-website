@@ -1,4 +1,4 @@
-import { sectionTitle } from "@/styles/landingChrome";
+import { seoTextHeading, seoTextInner } from "./seoTextStyles";
 import { SeoTextBody } from "./SeoTextBody";
 import { collectionSeoTextView, type CollectionSeoContent } from "./collectionSeoTextView";
 
@@ -25,9 +25,9 @@ export function CollectionSeoText({
       data-collection-seo-text
       className="mt-auto border-t border-[var(--line,rgba(0,0,0,0.08))] bg-[var(--cream)]"
     >
-      <div className="mx-auto w-full max-w-5xl px-4 py-10 sm:px-6">
+      <div className={seoTextInner}>
         {text.heading ? (
-          <h2 className={`${sectionTitle} mt-0 mb-7! text-center text-[var(--ink)]`}>{text.heading}</h2>
+          <h2 className={seoTextHeading}>{text.heading}</h2>
         ) : null}
         {text.bodyHtml ? (
           <SeoTextBody html={text.bodyHtml} lang={text.lang} />
