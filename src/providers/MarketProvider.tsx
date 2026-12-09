@@ -420,9 +420,8 @@ export function MarketProvider({ children }: { children: ReactNode }) {
     },
     [
       marketId,
-      marketsQuery.data?.brandDomain,
-      marketsQuery.data?.sharedSiteUrl,
-      marketsQuery.data?.siteMarketCode,
+      // The whole list: the switch reads its shared-address fields and brand domain (C80).
+      marketsQuery.data,
       pathLanguage,
       redrawForMarket,
       refreshMarketScopedData,
