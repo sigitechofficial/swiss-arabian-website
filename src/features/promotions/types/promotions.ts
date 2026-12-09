@@ -1,6 +1,7 @@
 /** Promotion snapshot v1 — render as sent. Do not invent fields or client math. */
 
 import { englishTranslator, type Translator } from "@/lib/i18n/messages";
+import { pageTranslator } from "@/lib/i18n/pageTranslator";
 
 export const KNOWN_PROMOTION_KINDS = ["COUPON", "AUTOMATIC", "FREE_SHIPPING"] as const;
 export type KnownPromotionKind = (typeof KNOWN_PROMOTION_KINDS)[number];
@@ -59,17 +60,27 @@ export type PromotionQualification = {
   minEligibleSubtotal?: string | null;
   minOrderQuantity?: number | null;
   minEligibleQuantity?: number | null;
+  /** Contract C3 (optional): items still missing for an item-count offer, and what it gives. */
+  remainingQuantity?: number | null;
+  benefitLabel?: string | null;
   pendingReason?: PendingReason | string | null;
 };
 
 export type PromotionRejected = {
   code?: string | null;
+  /** The server's error code for the row ("PROMOTION_CONFLICT" when another offer won). */
+  errorCode?: string | null;
   reason?: string | null;
   message?: string | null;
   minOrderAmount?: string | null;
   remainingAmount?: string | null;
   /** Legacy explicit threshold. Structured qualification fields win. */
   thresholdAmount?: string | null;
+  /** Contract C4 (optional): the offer used instead of this code, and what each saves on this bag. */
+  winnerCode?: string | null;
+  winnerLabel?: string | null;
+  winnerSaving?: string | null;
+  offerSaving?: string | null;
 };
 
 /** Optional near-miss metadata. Present fields are read; unknown keys are ignored. */
@@ -181,6 +192,23 @@ export type ProgressRailLine = {
   campaignCode: string;
   mechanic: string;
   message: string;
+  /**
+   * Contract C3 (optional): a step counted in items, not money ("Buy 3 Get 15% Off", a gift with
+   * 2+ items). The line's `mechanic` is then "QUANTITY"; the server words `message`, and the
+   * website words it from these facts only when the server sent no sentence.
+   */
+  quantity?: ProgressQuantityStep;
+};
+
+/** Contract C3: one offer counted in items, as the server measured the bag. */
+export type ProgressQuantityStep = {
+  campaignId: string;
+  campaignCode: string;
+  remaining: number;
+  required: number | null;
+  current: number | null;
+  /** In the shopper's language: "15% off", "Free gift". */
+  benefit: string;
 };
 
 /** Server cart progress. The website prints these sentences and does not choose the next step. */
@@ -201,6 +229,8 @@ export type PromotionProgressRail = {
   unlocked: ProgressRailLine[];
   secondary: ProgressRailLine[];
   marks: ProgressMark[];
+  /** Contract C3: item-count steps, fewest missing items first (older servers: none). */
+  quantitySteps?: ProgressQuantityStep[];
 };
 
 export type PromotionRecommendationProduct = {
@@ -716,32 +746,63 @@ function readRecommendations(value: unknown): PromotionRecommendations | null {
   };
 }
 
-function readProgressLine(value: unknown): ProgressRailLine | null {
+function wholeNumber(value: unknown): number | null {
+  const number = typeof value === "number" ? value : typeof value === "string" ? Number(value) : Number.NaN;
+  return Number.isFinite(number) && number >= 0 ? Math.floor(number) : null;
+}
+
+/** Contract C3: an item-count step's facts (`{ kind: "QUANTITY", remainingQuantity, … }`), when complete. */
+function readQuantityStep(value: unknown): ProgressQuantityStep | undefined {
   const row = asRecord(value);
-  const message = asString(row?.message)?.trim();
-  if (!row || !message) return null;
+  if (!row || asString(row.kind)?.toUpperCase() !== "QUANTITY") return undefined;
+  const remaining = wholeNumber(row.remainingQuantity);
+  const benefit = asString(row.benefitLabel)?.trim();
+  if (!remaining || !benefit) return undefined;
   return {
+    campaignId: asString(row.campaignId) ?? "",
     campaignCode: asString(row.campaignCode) ?? "",
-    mechanic: asString(row.mechanic) ?? "",
-    message,
+    remaining,
+    required: wholeNumber(row.requiredQuantity),
+    current: wholeNumber(row.currentQuantity),
+    benefit,
   };
 }
 
-function readProgressRail(value: unknown): PromotionProgressRail | null {
+function readProgressLine(value: unknown, t: Translator): ProgressRailLine | null {
   const row = asRecord(value);
   if (!row) return null;
-  const primary = readProgressLine(row.primary);
+  // A QUANTITY line carries its step in `quantity` (C3 final); the step itself is also accepted.
+  const quantity = readQuantityStep(row.quantity) ?? readQuantityStep(row);
+  // "Add 2 more items to get 15% off." (gaps 3, 31): the server's sentence, else written here
+  // from its numbers.
+  const message =
+    asString(row.message)?.trim() ||
+    (quantity ? t("promotions.qualify.addItemsFor", { count: quantity.remaining, benefit: quantity.benefit }) : "");
+  if (!message) return null;
+  return {
+    campaignCode: asString(row.campaignCode) || quantity?.campaignCode || quantity?.campaignId || asString(row.campaignId) || "",
+    mechanic: asString(row.mechanic) ?? (quantity ? "QUANTITY" : ""),
+    message,
+    ...(quantity ? { quantity } : {}),
+  };
+}
+
+function readProgressRail(value: unknown, t: Translator = pageTranslator()): PromotionProgressRail | null {
+  const row = asRecord(value);
+  if (!row) return null;
+  const readLine = (item: unknown) => readProgressLine(item, t);
+  const primary = readLine(row.primary);
   const progress = typeof row.primaryProgress === 'number' ? row.primaryProgress : Number.NaN;
   return {
     primary,
     primaryProgress: primary && Number.isFinite(progress) ? progress : null,
     unlockedSummary: asString(row.unlockedSummary),
     unlocked: Array.isArray(row.unlocked) ? row.unlocked.flatMap((item) => {
-      const line = readProgressLine(item);
+      const line = readLine(item);
       return line ? [line] : [];
     }) : [],
     secondary: Array.isArray(row.secondary) ? row.secondary.flatMap((item) => {
-      const line = readProgressLine(item);
+      const line = readLine(item);
       return line ? [line] : [];
     }) : [],
     marks: Array.isArray(row.marks) ? row.marks.flatMap((item) => {
@@ -760,5 +821,11 @@ function readProgressRail(value: unknown): PromotionProgressRail | null {
         amountRemaining: asString(mark.amountRemaining) ?? undefined,
       }];
     }) : [],
+    quantitySteps: Array.isArray(row.quantitySteps)
+      ? row.quantitySteps.flatMap((item) => {
+          const step = readQuantityStep(item);
+          return step ? [step] : [];
+        })
+      : [],
   };
 }

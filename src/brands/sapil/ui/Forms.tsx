@@ -13,7 +13,7 @@ import {
 } from "react";
 import { cx } from "./shared";
 import { Select, type SelectOption } from "@/components/ui/select/Select";
-import { Combobox } from "@/components/ui/select/Combobox";
+import { Combobox, type ComboboxOption } from "@/components/ui/select/Combobox";
 
 /** v9 `.co fieldset` + `legend`: white rounded form card. */
 export function Fieldset({
@@ -196,7 +196,8 @@ export type SelectFieldProps = FieldShell & {
   name?: string;
   value: string;
   onChange: (value: string) => void;
-  options: SelectOption[];
+  /** With `searchable`, an option may carry search `keywords` and a `group` heading (Combobox). */
+  options: Array<SelectOption & Pick<ComboboxOption, "keywords" | "group">>;
   /** Shown while nothing is chosen. */
   placeholder?: string;
   required?: boolean;

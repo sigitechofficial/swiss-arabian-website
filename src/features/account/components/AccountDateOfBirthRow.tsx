@@ -1,0 +1,145 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { fetchCustomerMe } from "@/features/auth/api/auth.service";
+import { applyCustomerProfile } from "@/features/auth/lib/applyAuthSession";
+import { useCurrentUser } from "@/hooks/useCurrentUser";
+import { intlLocale } from "@/lib/i18n/locales";
+import { useShopLocale } from "@/lib/i18n/ShopLocaleProvider";
+import { useShopCopy } from "@/lib/i18n/useShopCopy";
+import { accountBtnGhost, accountBtnPrimary, accountInputClass } from "../constants/accountForm";
+import { useUpdateCustomerMe } from "../hooks/useUpdateCustomerMe";
+import {
+  dateOfBirthProblem,
+  formatDateOfBirth,
+  latestDateOfBirth,
+  type DateOfBirthProblem,
+} from "../utils/dateOfBirth";
+
+const PROBLEM_TEXT = {
+  REQUIRED: "account.dateOfBirthError.required",
+  NOT_A_DATE: "account.dateOfBirthError.notADate",
+  IN_FUTURE: "account.dateOfBirthError.inFuture",
+  TOO_YOUNG: "account.dateOfBirthError.tooYoung",
+  TOO_OLD: "account.dateOfBirthError.tooOld",
+} as const satisfies Record<DateOfBirthProblem, string>;
+
+/** Anchor the rewards page links to when it asks for the date of birth. */
+export const DATE_OF_BIRTH_ID = "date-of-birth";
+
+/**
+ * The signed-in shopper's date of birth on file: a day, null when none, undefined while unknown.
+ * A sign-in answer does not carry it; the profile read does, so it is read once when missing.
+ */
+export function useDateOfBirthOnFile(): string | null | undefined {
+  const user = useCurrentUser();
+  const unknown = Boolean(user) && user?.dateOfBirth === undefined;
+  useEffect(() => {
+    if (!unknown) return;
+    void fetchCustomerMe()
+      .then(applyCustomerProfile)
+      .catch(() => undefined);
+  }, [unknown]);
+  return user ? user.dateOfBirth : undefined;
+}
+
+/**
+ * The date of birth in My Account (UAE-G658/G659). Asked for when missing (it gives the birthday
+ * bonus where the market has one); once on file it is shown, and customer care corrects it.
+ */
+export function AccountDateOfBirthRow() {
+  const t = useShopCopy();
+  const locale = useShopLocale();
+  const onFile = useDateOfBirthOnFile();
+  const updateMe = useUpdateCustomerMe();
+  const [editing, setEditing] = useState(false);
+  const [value, setValue] = useState("");
+  const [error, setError] = useState<string | null>(null);
+
+  if (onFile === undefined) return null;
+  if (onFile) {
+    return (
+      <div id={DATE_OF_BIRTH_ID} className="border-b border-sa-border py-5">
+        <p className="text-[12px] font-semibold text-sa-primary">{t("account.dateOfBirth")}</p>
+        <p className="mt-1 text-[13.5px] text-sa-secondary">{formatDateOfBirth(onFile, intlLocale(locale))}</p>
+        <p className="mt-1 text-[12px] text-sa-secondary">{t("account.dateOfBirthLocked")}</p>
+      </div>
+    );
+  }
+
+  if (!editing) {
+    return (
+      <div id={DATE_OF_BIRTH_ID} className="flex items-start justify-between gap-4 border-b border-sa-border py-5">
+        <div className="min-w-0">
+          <p className="text-[12px] font-semibold text-sa-primary">{t("account.dateOfBirth")}</p>
+          <p className="mt-1 text-[13.5px] text-sa-secondary">{t("account.dateOfBirthAsk")}</p>
+        </div>
+        <button
+          type="button"
+          onClick={() => setEditing(true)}
+          className="shrink-0 text-[12px] font-semibold text-terra hover:underline"
+        >
+          {t("account.dateOfBirthAdd")}
+        </button>
+      </div>
+    );
+  }
+
+  return (
+    <form
+      id={DATE_OF_BIRTH_ID}
+      className="border-b border-sa-border py-5"
+      noValidate
+      onSubmit={(event) => {
+        event.preventDefault();
+        const problem = dateOfBirthProblem(value);
+        if (problem) {
+          setError(t(PROBLEM_TEXT[problem]));
+          return;
+        }
+        setError(null);
+        void updateMe
+          .unwrap({ dateOfBirth: value })
+          .then(() => setEditing(false))
+          .catch(() => undefined);
+      }}
+    >
+      <label htmlFor="account-date-of-birth" className="text-[12px] font-semibold text-sa-primary">
+        {t("account.dateOfBirth")}
+      </label>
+      <p className="mt-1 text-[12px] text-sa-secondary">{t("account.dateOfBirthOnce")}</p>
+      <input
+        id="account-date-of-birth"
+        type="date"
+        autoComplete="bday"
+        className={`${accountInputClass} mt-3 max-w-[280px]`}
+        value={value}
+        max={latestDateOfBirth()}
+        aria-invalid={error ? true : undefined}
+        aria-describedby={error ? "account-date-of-birth-error" : undefined}
+        onChange={(event) => setValue(event.target.value)}
+      />
+      {error ? (
+        <p id="account-date-of-birth-error" className="mt-1 text-[11px] text-red-600">
+          {error}
+        </p>
+      ) : null}
+      <div className="mt-3 flex gap-3">
+        <button type="submit" className={accountBtnPrimary} disabled={updateMe.isPending}>
+          {updateMe.isPending ? t("account.saving") : t("account.save")}
+        </button>
+        <button
+          type="button"
+          className={accountBtnGhost}
+          onClick={() => {
+            setEditing(false);
+            setError(null);
+          }}
+          disabled={updateMe.isPending}
+        >
+          {t("account.cancel")}
+        </button>
+      </div>
+    </form>
+  );
+}

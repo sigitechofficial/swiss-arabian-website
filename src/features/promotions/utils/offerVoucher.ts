@@ -114,6 +114,24 @@ export function voucherSubline(offers: PdpOffer[], t: Translator): string {
   return t("promo.plusMore", { more });
 }
 
+/**
+ * The product page's offers, led by one the server says covers this product (gaps 2, 81).
+ * The discovery list is the market's offers, not this product's: its first row can be a bundle
+ * the product is not in. `productBadges` names the offer that does cover the product, so that
+ * one becomes the headline; with none, the server's order stays.
+ */
+export function offersLedByProduct(
+  offers: DiscoveryOffer[],
+  productBadges: Array<{ productId: string; campaignCode: string }>,
+  productId: string,
+): DiscoveryOffer[] {
+  const own = productBadges.find((badge) => badge.productId === productId)?.campaignCode.toUpperCase();
+  if (!own) return offers;
+  const index = offers.findIndex((offer) => offer.campaignCode.toUpperCase() === own);
+  if (index <= 0) return offers;
+  return [offers[index], ...offers.slice(0, index), ...offers.slice(index + 1)];
+}
+
 export function mapDiscoveryOffers(
   offers: DiscoveryOffer[],
   t: Translator,

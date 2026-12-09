@@ -43,6 +43,16 @@ export type LoyaltyWalletView = {
    * Absent when the server omitted the field.
    */
   omnichannel?: OmnichannelLoyaltyView | null;
+  /**
+   * UAE-G659: the market's birthday-month points, only while the market pays them (the server
+   * leaves it null otherwise). `dateOfBirthOnFile` false: ask for the date of birth.
+   */
+  birthdayBonus?: LoyaltyBirthdayBonusView | null;
+};
+
+export type LoyaltyBirthdayBonusView = {
+  points: number;
+  dateOfBirthOnFile: boolean;
 };
 
 /** Lifecycle word shown next to a row. Server-supplied, never inferred. */
@@ -267,6 +277,8 @@ const ACTIVITY_COPY: Record<string, string> = {
   MANUAL_DEBIT: "Manual points adjustment",
   CUSTOMER_CARE: "Customer care points",
   CUSTOMER_CARE_POINTS: "Customer care points",
+  /** UAE-G659: the yearly birthday-month points. */
+  POINTS_BIRTHDAY_BONUS: "Birthday bonus",
 };
 
 /** Server lifecycle state keys. Pending and Available stay explicit words. */
@@ -409,7 +421,17 @@ export function readLoyaltyWallet(raw: unknown): LoyaltyWalletView {
       (readPoints(pointsSource, ["debtPoints", "debt"]) > 0 ? DEFAULT_DEBT_COPY : null),
     tier: readLoyaltyTier(row),
     omnichannel: readOmnichannelLoyalty(row.omnichannel),
+    birthdayBonus: disabled ? null : readBirthdayBonus(row.birthdayBonus),
   };
+}
+
+/** The server's birthday bonus; anything without whole points above 0 is not shown. */
+function readBirthdayBonus(value: unknown): LoyaltyBirthdayBonusView | null {
+  const row = asRecord(value);
+  if (!row) return null;
+  const points = readNumber(row.points);
+  if (points == null || points <= 0) return null;
+  return { points, dateOfBirthOnFile: row.dateOfBirthOnFile === true };
 }
 
 function readTierSteps(value: unknown): LoyaltyTierStepView[] {

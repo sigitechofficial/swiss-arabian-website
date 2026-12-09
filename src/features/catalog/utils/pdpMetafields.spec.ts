@@ -38,6 +38,12 @@ describe("pdpMetafields", () => {
     ).toEqual({ top_note: "Apple" });
   });
 
+  it("drops a yes/no flag saved in the size key (gap 9)", () => {
+    expect(pickPdpMetafields({ size: "true", top_note: "Rose" })).toEqual({ top_note: "Rose" });
+    expect(pickPdpMetafields({ size: "FALSE" })).toBeUndefined();
+    expect(pickPdpMetafields({ size: "50 ML" })).toEqual({ size: "50 ML" });
+  });
+
   it("picks one chip from the top, heart, and base notes", () => {
     expect(
       pyramidNoteChips({

@@ -26,9 +26,9 @@ export function useMarketDelivery(): {
   const { marketId } = useMarket();
   const locale = useShopLocale();
   const { data } = useStorefrontMarkets();
-  const zone = marketId?.trim().toUpperCase() ?? "";
-  const market =
-    (zone ? data?.markets.find((m) => m.zoneCode.toUpperCase() === zone) : data?.defaultMarket) ?? null;
+  // Market codes match exactly as the backend sends them (UAE-G612).
+  const zone = marketId?.trim() ?? "";
+  const market = (zone ? data?.markets.find((m) => m.zoneCode === zone) : data?.defaultMarket) ?? null;
   const delivery = market?.delivery ?? null;
   const standard = delivery?.standard ?? null;
   const threshold = parseMoney(standard?.freeDeliveryThreshold);

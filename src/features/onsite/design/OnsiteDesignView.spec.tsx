@@ -191,3 +191,67 @@ describe("OnsiteDesignView email form", () => {
     expect(onLead).not.toHaveBeenCalled();
   });
 });
+
+/**
+ * UAE-G313: each winner gets a code of their own; where the market confirms sign-ups it works once
+ * the email is confirmed, and the thank-you page says so under the code.
+ */
+describe("OnsiteDesignView prize code waiting for the email (UAE-G313)", () => {
+  const prizeDesign: OnsiteDesign = {
+    ...design,
+    blocks: [
+      {
+        id: "form",
+        type: "form",
+        emailLabel: { en: "Email" },
+        emailPlaceholder: { en: "Your email" },
+        phone: "off",
+        phoneLabel: { en: "Phone" },
+        interests: [],
+        interestsLabel: { en: "" },
+        consentText: { en: "I agree to receive emails" },
+        submitLabel: { en: "Spin" },
+        buttonBackground: "#000000",
+        buttonColor: "#ffffff",
+        radius: 8,
+      },
+    ],
+    success: {
+      blocks: [
+        {
+          id: "won",
+          type: "coupon",
+          source: "prize",
+          code: "SAMPLE",
+          copyLabel: { en: "Copy" },
+          copiedLabel: { en: "Copied" },
+          background: "#ffffff",
+          color: "#2c241d",
+        },
+      ],
+    },
+  };
+
+  async function win(confirmEmailToUse: boolean) {
+    const onLead = vi.fn().mockResolvedValue({
+      prize: { index: 0, label: "10% off", code: "SPIN10-ABCDEFGH", confirmEmailToUse },
+    });
+    render(
+      <OnsiteDesignView design={resolveDesign(prizeDesign, "en")} device="desktop" frame="canvas" onClose={vi.fn()} onLead={onLead} />,
+    );
+    await userEvent.type(screen.getByLabelText(/Email/), "sara@example.com");
+    await userEvent.click(screen.getByRole("checkbox"));
+    await userEvent.click(screen.getByRole("button", { name: "Spin" }));
+    expect(await screen.findByText("SPIN10-ABCDEFGH")).toBeInTheDocument();
+  }
+
+  it("says the code works once the email is confirmed", async () => {
+    await win(true);
+    expect(screen.getByText(/Confirm your email with the link we just sent you/)).toBeInTheDocument();
+  });
+
+  it("says nothing more where the code works at once", async () => {
+    await win(false);
+    expect(screen.queryByText(/Confirm your email/)).toBeNull();
+  });
+});

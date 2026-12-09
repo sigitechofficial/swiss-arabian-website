@@ -27,6 +27,19 @@ const snapshot = (items: PromotionApplied[]): PromotionSnapshotV1 =>
   }) as unknown as PromotionSnapshotV1;
 
 describe("appliedOfferRows", () => {
+  it("lists a gift with purchase as a free gift, and leaves it out only on request (gap 80)", () => {
+    const gift = applied({
+      label: "Free EDGE with 2 or more items",
+      code: "GWP_EDGE",
+      type: "GIFT_WITH_PURCHASE",
+      amount: "95.00",
+    } as Partial<PromotionApplied>);
+    expect(appliedOfferRows(snapshot([gift]))).toEqual([
+      expect.objectContaining({ label: "Free EDGE with 2 or more items", kind: "status", status: "Free gift" }),
+    ]);
+    expect(appliedOfferRows(snapshot([gift]), { hideGifts: true })).toEqual([]);
+  });
+
   it("lists savings with the chosen tier's percent, and leaves out coupons", () => {
     const rows = appliedOfferRows(
       snapshot([

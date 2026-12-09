@@ -25,6 +25,9 @@ export function pickPdpMetafields(
     const value = src[key];
     if (typeof value === "string" && value.trim()) out[key] = value.trim();
   }
+  // Some imported products carry a yes/no flag in `size` ("true"), not a size:
+  // never show that under the product name (gap 9).
+  if (out.size && /^(true|false)$/i.test(out.size)) delete out.size;
   return Object.keys(out).length ? out : undefined;
 }
 

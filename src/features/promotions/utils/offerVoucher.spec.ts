@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { readPromotionDiscovery } from "../types/discovery";
-import { mapDiscoveryOffers } from "./offerVoucher";
+import { mapDiscoveryOffers, offersLedByProduct } from "./offerVoucher";
 
 const t = ((key: string, values?: Record<string, unknown>) =>
   values?.date ? `${key}:${String(values.date)}` : key) as Parameters<typeof mapDiscoveryOffers>[1];
@@ -83,5 +83,30 @@ describe("spend-goal bar from the server's numbers (UAE-G448)", () => {
       fmt,
     });
     expect(card.progress?.label).toBe("promo.toGoProductNotCounted:SAR 300.00");
+  });
+});
+
+describe("product page headline (gaps 2, 81)", () => {
+  const { offers } = readPromotionDiscovery({
+    offers: [
+      { campaignId: "b", campaignCode: "BUNDLE_SET", mechanic: "SET_BUNDLE", publicTitle: "Shaghaf + Oud Set 20% Off" },
+      { campaignId: "g", campaignCode: "GIFT", mechanic: "GWP", publicTitle: "Free EDGE" },
+      { campaignId: "p", campaignCode: "PD_BUY_3", mechanic: "PRODUCT_DISCOUNT", publicTitle: "Buy 3 Get 15% Off" },
+    ],
+  });
+
+  it("leads with the offer the server says covers this product", () => {
+    const badges = [{ productId: "dukhoon", campaignCode: "pd_buy_3" }];
+    expect(offersLedByProduct(offers, badges, "dukhoon").map((o) => o.campaignCode)).toEqual([
+      "PD_BUY_3",
+      "BUNDLE_SET",
+      "GIFT",
+    ]);
+  });
+
+  it("keeps the server's order without a badge for this product", () => {
+    const badges = [{ productId: "other", campaignCode: "PD_BUY_3" }];
+    expect(offersLedByProduct(offers, badges, "dukhoon")).toBe(offers);
+    expect(offersLedByProduct(offers, [], "dukhoon")).toBe(offers);
   });
 });

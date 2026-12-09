@@ -153,7 +153,9 @@ describe("checkout market switch", () => {
 
 describe("checkoutScopeKey", () => {
   it("is the market and the cart", () => {
-    expect(checkoutScopeKey("qtr", "cart-1")).toBe("QTR|cart-1");
+    expect(checkoutScopeKey(" QTR ", "cart-1")).toBe("QTR|cart-1");
+    // Codes are kept as written, never upper-cased (UAE-G612).
+    expect(checkoutScopeKey("qtr", "cart-1")).toBe("qtr|cart-1");
     expect(checkoutScopeKey("UAE", null)).toBeNull();
   });
 });

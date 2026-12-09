@@ -90,14 +90,24 @@ export interface CheckoutValidationIssue {
   fieldPath: string | null;
 }
 
-/** How a checkout question is answered (one line of text, a date `YYYY-MM-DD`, one option, or a tick). */
-export type CheckoutQuestionType = "SELECT" | "TEXT" | "DATE" | "CHECKBOX";
+/**
+ * How a checkout question is answered: one line of text, a date `YYYY-MM-DD`, one option, a tick,
+ * or a country from the full list (the answer is its ISO code, e.g. "IN").
+ */
+export type CheckoutQuestionType = "SELECT" | "TEXT" | "DATE" | "CHECKBOX" | "COUNTRY";
 
 export interface CheckoutQuestionOption {
   /** Stored answer. */
   value: string;
   /** In the shopper's language (the backend picks it). */
   label: string;
+  /**
+   * COUNTRY: other words that find it in the search (the code, nationality words, short forms
+   * such as "UAE" or "UK", common misspellings, the name in other scripts). UAE-G671.
+   */
+  keywords?: string[];
+  /** COUNTRY: in the suggested group at the top (the market's country, then the admin's list). */
+  pinned?: boolean;
 }
 
 /** A question the market asks at checkout (admin: Checkout questions). */
@@ -110,7 +120,7 @@ export interface CheckoutQuestion {
   /** Optional hint, in the shopper's language. */
   help: string | null;
   required: boolean;
-  /** SELECT only, in display order. */
+  /** SELECT and COUNTRY, in display order (COUNTRY: every country, named in the shopper's language). */
   options?: CheckoutQuestionOption[];
 }
 

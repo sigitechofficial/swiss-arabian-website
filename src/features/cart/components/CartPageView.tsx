@@ -80,6 +80,7 @@ import {
   PromotionQuickAdd,
 } from "@/features/promotions";
 import { MissThisSwiper } from "./MissThisSwiper";
+import { OnSaleNote } from "@/features/promotions/components/OnSaleNote";
 import { CartTabbyPromo } from "./CartTabbyPromo";
 import { CartTamaraPromo } from "./CartTamaraPromo";
 import { ReturnTermsNote } from "@/features/afterSales/components/ReturnTermsNote";
@@ -355,7 +356,10 @@ export function CartPageView() {
                     {copy("cart.page.updatingOffers")}
                   </p>
                 ) : (
-                  <AppliedCampaigns hideGifts showEnds />
+                  <>
+                    <AppliedCampaigns showEnds />
+                    <OnSaleNote />
+                  </>
                 )}
                 <CouponForm />
                 {quotePending ? null : <LoyaltyRedemptionEditor />}

@@ -92,6 +92,30 @@ describe("loyalty wallet reader", () => {
 });
 
 /** Shapes copied from `StorefrontLoyaltyService` (Backend L1/L1.1). */
+describe("birthday bonus (UAE-G659)", () => {
+  it("reads the server's birthday bonus, and nothing when it is absent, zero or the market is off", () => {
+    expect(
+      readLoyaltyWallet({ ...active, birthdayBonus: { points: "200", dateOfBirthOnFile: false } }).birthdayBonus,
+    ).toEqual({ points: 200, dateOfBirthOnFile: false });
+    expect(readLoyaltyWallet(active).birthdayBonus).toBeNull();
+    expect(readLoyaltyWallet({ ...active, birthdayBonus: { points: "0", dateOfBirthOnFile: true } }).birthdayBonus).toBeNull();
+    expect(
+      readLoyaltyWallet({
+        ...active,
+        availability: "MARKET_DISABLED",
+        birthdayBonus: { points: "200", dateOfBirthOnFile: true },
+      }).birthdayBonus,
+    ).toBeNull();
+  });
+
+  it("names the birthday bonus in the activity list", () => {
+    const rows = readLoyaltyTransactions({
+      items: [{ id: "b", type: "POINTS_BIRTHDAY_BONUS", state: "AVAILABLE", points: 200, direction: "IN" }],
+    });
+    expect(rows[0]?.label).toBe("Birthday bonus");
+  });
+});
+
 describe("live backend contract", () => {
   const liveActive = {
     enabled: true,

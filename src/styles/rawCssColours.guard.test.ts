@@ -6,9 +6,8 @@ import { BRAND_TOKEN_STYLESHEET, rawCssColoursBySrcFile } from "@/test/rawColour
 /**
  * UAE-G455, stylesheets: a brand's colours live in its token stylesheets
  * (`brands/<brand>/theme.css`, `brands/<brand>/root-tokens.css`). Every other stylesheet's raw hex
- * colours are listed in `rawCssColours.baseline.json` and only go down: today that is
- * `app/globals.css`, which still carries Swiss Arabian's light and dark palettes and loads for every
- * brand. Moving that palette into `brands/swiss-arabian/` brings its number to 0 (then remove the line).
+ * colours are listed in `rawCssColours.baseline.json` and only go down. It is empty: Swiss Arabian's
+ * palette moved from `app/globals.css` (loaded for every brand) to `brands/swiss-arabian/theme.css`.
  */
 const SRC = path.join(__dirname, "..");
 const BASELINE = JSON.parse(

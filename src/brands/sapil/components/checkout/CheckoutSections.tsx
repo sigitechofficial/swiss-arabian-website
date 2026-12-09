@@ -6,7 +6,7 @@ import { regionChoices, type CountryRegionSet } from "@/features/account/utils/a
 import type { CheckoutAnswers, CheckoutQuestion, DeliveryMethodOption } from "@/features/checkout/types/checkout";
 import type { PaymentStepKind } from "@/features/checkout/utils/methodLabels";
 import { usesHostedRedirect } from "@/features/checkout/utils/methodLabels";
-import { TEXT_ANSWER_MAX } from "@/features/checkout/utils/checkoutQuestions";
+import { TEXT_ANSWER_MAX, countryQuestionOptions } from "@/features/checkout/utils/checkoutQuestions";
 import type { PayGroup, PayRow } from "@/features/checkout/utils/paymentOptions";
 import { isTabbyPaymentMethod } from "@/features/checkout/utils/tabby";
 import { isTamaraPaymentMethod } from "@/features/checkout/utils/tamara";
@@ -420,7 +420,8 @@ export function QuestionsSection({
               </div>
             );
           }
-          if (question.type === "SELECT") {
+          if (question.type === "SELECT" || question.type === "COUNTRY") {
+            const country = question.type === "COUNTRY";
             return (
               <SelectField
                 key={question.key}
@@ -434,8 +435,17 @@ export function QuestionsSection({
                 onChange={(next) => onAnswer(question.key, next)}
                 error={error}
                 required={question.required}
-                placeholder={t("checkout.questionChoose")}
-                options={question.options ?? []}
+                placeholder={country ? t("checkout.questionChooseCountry") : t("checkout.questionChoose")}
+                options={
+                  // Countries: found by code, nationality words and short forms; suggested first (UAE-G671).
+                  country
+                    ? countryQuestionOptions(question.options ?? [], {
+                        suggested: t("checkout.questionSuggestedCountries"),
+                        all: t("checkout.questionAllCountries"),
+                      })
+                    : (question.options ?? [])
+                }
+                searchable={country}
               />
             );
           }

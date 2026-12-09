@@ -19,10 +19,17 @@ env:
   AZURE_KEY_VAULT_NAME: ${{ vars.AZURE_KEY_VAULT_NAME || 'kv-swissarabian-dev' }}
 
 jobs:
+  # Every Storefront CI check on this exact commit first (UAE-G385): no brand is built or
+  # deployed unless they all pass.
+  ci:
+    name: Storefront CI
+    uses: ./.github/workflows/storefront-ci.yml
+
   deploy:
     # One build per brand from the same code (the brand is the only build
     # setting); each brand has its own image, container app and identity.
     name: Build and deploy ${{ matrix.brand }} website to Azure dev
+    needs: ci
     runs-on: ubuntu-latest
     environment: azure-dev
     strategy:
