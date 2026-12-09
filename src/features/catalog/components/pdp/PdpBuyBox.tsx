@@ -187,7 +187,7 @@ export function PdpBuyBox({
       ) : null}
 
       <PdpOtherBottles productId={product.id} zoneCode={zoneCode} />
-      <PdpBuyBar product={product} cartLine={cartLine} onQuantityChange={setQuantity} />
+      <PdpBuyBar product={product} cartLine={cartLine} onQuantityChange={setQuantity} offerPrice={offerPrice} />
       <SaInStoreAvailability sku={product.sku} zoneCode={zoneCode} />
       {share ? <PdpShare url={share.url} title={product.title} image={share.image} /> : null}
       <PdpScentFamily current={product} familyCode={familyCode} zoneCode={zoneCode} />

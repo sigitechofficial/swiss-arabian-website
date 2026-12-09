@@ -67,4 +67,31 @@ describe("useExchangeMoney", () => {
     await waitFor(() => expect(result.current?.error).toBeTruthy());
     expect(result.current?.opening).toBe(false);
   });
+  it("back from the payment page: a re-run while the first check is in flight still confirms", async () => {
+    window.history.replaceState(null, "", "/track/ORD-1?exchangePayment=x1&status=success");
+    let releaseFirst: (v: unknown) => void = () => {};
+    const settledRes = { settled: true, customerPayUrl: null, money: money({ action: "PAYMENT_COMPLETE" as never }) };
+    api.syncGuestDifferencePayment
+      .mockImplementationOnce(() => new Promise((resolve) => (releaseFirst = resolve)))
+      .mockResolvedValue(settledRes);
+
+    const { result, rerender } = renderHook(
+      ({ token }: { token: string }) =>
+        useExchangeMoney({
+          exchangeRequestId: "x1",
+          money: money(),
+          guest: { orderNumber: "ORD-1", proof: { orderAccessToken: token } },
+        }),
+      { wrapper, initialProps: { token: "tok" } },
+    );
+    await waitFor(() => expect(result.current?.confirming).toBe(true));
+
+    // The page hands the guest details over again before the first answer arrives.
+    rerender({ token: "tok-2" });
+    await act(async () => releaseFirst(settledRes));
+
+    await waitFor(() => expect(result.current?.confirming).toBe(false));
+    expect(api.syncGuestDifferencePayment).toHaveBeenLastCalledWith("ORD-1", "x1", { orderAccessToken: "tok-2" });
+    expect(window.location.search).not.toContain("exchangePayment");
+  });
 });

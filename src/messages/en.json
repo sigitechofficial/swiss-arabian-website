@@ -2946,7 +2946,12 @@
   "promotions.qualify.freeMethodUnlocked": "You've unlocked free {method}",
   "promotions.conflict.fallback": "Another offer didn’t combine with the one already on your bag.",
   "promotions.conflict.betterOffer": "{code} wasn’t applied: {winner} saves you more ({winnerSaving} vs {offerSaving}).",
+  "promotions.conflict.usedInstead": "{code} wasn’t applied: only one of these offers can be used, and {winner} applies to this bag ({winnerSaving} vs {offerSaving}).",
   "promotions.conflict.giftBlocked": "{gift} wasn’t added: {winner} doesn’t combine with it.",
+  "promotions.notes.more": {
+    "one": "Show {count} more note",
+    "other": "Show {count} more notes"
+  },
   "promotions.onSale.notCounted": "Items already on sale don’t count for {offer}.",
   "reviewForm.already": "You already reviewed this product.",
   "reviewForm.noPurchase": "You can review products from your delivered orders.",

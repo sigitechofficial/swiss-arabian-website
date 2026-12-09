@@ -13,15 +13,26 @@ import {
   shipCopy,
   shipCopyFree,
   shipFill,
+  shipMore,
+  shipMoreSummary,
   shipTrack,
   shipVariant,
   shipWhoopCheck,
 } from "@/styles/cartChrome";
 
+/** Notes shown before "Show N more notes". */
+export const VISIBLE_NOTES = 2;
+
 export function PromotionUnlockNote({
   surface = "cart",
+  conflictsOnly = false,
 }: {
   surface?: string;
+  /**
+   * Only "why an offer wasn't used" notes, under a compact rail that already shows the next step
+   * and the delivery bar (gaps 23, 41, 80).
+   */
+  conflictsOnly?: boolean;
 }) {
   const {
     freeDelivery,
@@ -69,6 +80,15 @@ export function PromotionUnlockNote({
     return () => window.clearTimeout(id);
   }, [unlocked]);
 
+  if (conflictsOnly) {
+    if (!conflicts.length) return null;
+    return (
+      <div className="mt-2" aria-live="polite">
+        <NoteList notes={conflicts} className={shipCopy[shipVariant(surface)]} t={t} />
+      </div>
+    );
+  }
+
   if (
     !showBar &&
     !qualificationNotes.length &&
@@ -76,6 +96,9 @@ export function PromotionUnlockNote({
     !bundleNotes.length
   )
     return null;
+
+  // Order: what to do next, then why an offer wasn't used, then bundle notes.
+  const notes = [...new Set([...extraNotes, ...conflicts, ...bundleNotes])];
 
   const variant = shipVariant(surface);
   const classes = shipBarClass(variant);
@@ -134,21 +157,45 @@ export function PromotionUnlockNote({
           </div>
         </>
       ) : null}
-      {extraNotes.map((note) => (
-        <p className={shipCopy[variant]} key={note}>
-          {note}
-        </p>
-      ))}
-      {conflicts.map((note) => (
-        <p className={shipCopy[variant]} key={note}>
-          {note}
-        </p>
-      ))}
-      {bundleNotes.map((note) => (
-        <p className={shipCopy[variant]} key={note}>
-          {note}
-        </p>
-      ))}
+      <NoteList notes={notes} className={shipCopy[variant]} t={t} />
     </div>
+  );
+}
+
+/**
+ * At most VISIBLE_NOTES notes at once; the rest sit behind "Show 2 more notes" so a busy bag
+ * stays readable.
+ */
+function NoteList({
+  notes,
+  className,
+  t,
+}: {
+  notes: string[];
+  className: string;
+  t: ReturnType<typeof useShopCopy>;
+}) {
+  const shown = notes.slice(0, VISIBLE_NOTES);
+  const more = notes.slice(VISIBLE_NOTES);
+  return (
+    <>
+      {shown.map((note) => (
+        <p className={className} key={note}>
+          {note}
+        </p>
+      ))}
+      {more.length ? (
+        <details className={shipMore}>
+          <summary className={`${className} ${shipMoreSummary}`}>
+            {t("promotions.notes.more", { count: more.length })}
+          </summary>
+          {more.map((note) => (
+            <p className={className} key={note}>
+              {note}
+            </p>
+          ))}
+        </details>
+      ) : null}
+    </>
   );
 }

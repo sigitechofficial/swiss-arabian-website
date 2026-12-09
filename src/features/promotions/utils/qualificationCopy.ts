@@ -18,6 +18,16 @@ function safeBackendMessage(message: string | null | undefined, reason: string):
   return text;
 }
 
+/**
+ * True when the server says nothing is left to spend ("0.00"): the spend is met, so there is
+ * no "Spend AED 0.00 to unlock" line to show. The offer may still wait on something else (a
+ * priced delivery method for free delivery), which the bag cannot say yet.
+ */
+function nothingLeftToSpend(amount: string): boolean {
+  const value = Number(amount);
+  return Number.isFinite(value) && value <= 0;
+}
+
 function spendToUnlock(amount: string, currency: string | null, label: string, t: Translator): string {
   return t("promotions.qualify.spendToUnlock", { amount: formatMoney(Number(amount), currency), offer: label });
 }
@@ -50,7 +60,10 @@ export function offerQualificationMessage(
     if (backend) return backend;
     const remaining =
       trimmed(offer.qualification?.remainingAmount) ?? trimmed(offer.rejected?.remainingAmount);
-    if (remaining) return spendToUnlock(remaining, currency, t("promotions.qualify.thisOffer"), t);
+    if (remaining) {
+      if (nothingLeftToSpend(remaining)) return null;
+      return spendToUnlock(remaining, currency, t("promotions.qualify.thisOffer"), t);
+    }
     return t("promotions.qualify.moreEligible");
   }
 
@@ -88,6 +101,7 @@ export function offerQualificationMessage(
     const title = trimmed(offer.title) ?? trimmed(offer.label);
     const freeShipping = isFreeShippingOffer(offer);
     if (remaining) {
+      if (nothingLeftToSpend(remaining)) return null;
       // A free-delivery offer has nothing left to unlock once delivery is already free.
       if (freeShipping && options?.shippingApplied) return null;
       return spendToUnlock(

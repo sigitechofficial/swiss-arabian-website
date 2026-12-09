@@ -14,6 +14,8 @@ type Slide = {
   eyebrow?: string | null;
   heading?: string | null;
   description?: string | null;
+  ctaLabel?: string | null;
+  link?: CmsLink | null;
 };
 
 export type CmsHeroSliderData = {
@@ -36,6 +38,11 @@ type Props = {
 };
 
 export function CmsHeroSlider({ data, linkContext }: Props) {
+  const slideCta = (s: Slide) => {
+    const href = resolveCmsLink(s.link, linkContext);
+    if (!href) return null;
+    return { href, label: s.ctaLabel?.trim() || data.ctaLabel?.trim() || "Shop now" };
+  };
   const slides: HeroSlide[] = (data.slides ?? [])
     .filter((s) => s.desktopImage?.trim())
     .map((s, index) => ({
@@ -43,6 +50,11 @@ export function CmsHeroSlider({ data, linkContext }: Props) {
       image: s.desktopImage!.trim(),
       alt: s.altText?.trim() || s.heading?.trim() || "",
       objectPosition: s.objectPosition?.trim() || "50% 50%",
+      // The slide's own words (a discount's slide); the hero shows them while it is on screen.
+      eyebrow: s.eyebrow?.trim() || undefined,
+      title: s.heading?.trim() || undefined,
+      lead: s.description?.trim() || undefined,
+      cta: slideCta(s),
     }));
 
   if (!slides.length) return null;

@@ -64,6 +64,9 @@ export function useExchangeMoney({
   const polled = useRef(false);
   const guestOrderNumber = guest?.orderNumber;
   const guestProof = guest?.proof ?? null;
+  // The page rebuilds the proof object on every render; the check below re-runs only when its
+  // contents change, or it would restart (and never finish) on every render.
+  const guestProofKey = guestProof ? JSON.stringify(guestProof) : null;
 
   const view = fresh ?? money ?? null;
   const returning = hydrated && isReturningFromExchangePayment(exchangeRequestId, window.location.search);
@@ -73,14 +76,15 @@ export function useExchangeMoney({
     if (!returning || polled.current) return;
     polled.current = true;
     let cancelled = false;
+    const proof = guestProofKey ? (JSON.parse(guestProofKey) as TrackingProof) : null;
     void (async () => {
       setPhase({ kind: "confirming" });
       let settled = false;
       for (let attempt = 0; attempt < POLL_ATTEMPTS && !cancelled; attempt++) {
         try {
           const res =
-            guestOrderNumber && guestProof
-              ? await syncGuestDifferencePayment(guestOrderNumber, exchangeRequestId, guestProof)
+            guestOrderNumber && proof
+              ? await syncGuestDifferencePayment(guestOrderNumber, exchangeRequestId, proof)
               : await syncCustomerDifferencePayment(exchangeRequestId);
           if (cancelled) return;
           setFresh(res.money);
@@ -107,8 +111,11 @@ export function useExchangeMoney({
     })();
     return () => {
       cancelled = true;
+      // A cancelled check never finished: let the next run of this effect start it again
+      // (React runs effects twice in development, and a changed guest proof re-runs it).
+      polled.current = false;
     };
-  }, [returning, exchangeRequestId, guestOrderNumber, guestProof, queryClient]);
+  }, [returning, exchangeRequestId, guestOrderNumber, guestProofKey, queryClient]);
 
   async function pay() {
     if (phase.kind === "opening") return;

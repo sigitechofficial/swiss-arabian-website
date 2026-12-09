@@ -4,6 +4,7 @@ import { useCartStore } from "@/stores/useCartStore";
 import { AppliedCampaigns } from "./AppliedCampaigns";
 import { CouponForm } from "./CouponForm";
 import { MoneySummary } from "./MoneySummary";
+import { PromotionProgressRail } from "./PromotionProgressRail";
 import { PromotionUnlockNote } from "./PromotionUnlockNote";
 import {
   appliedPromotionView,
@@ -30,6 +31,7 @@ const applicable = vi.hoisted(() => ({
   data: null as {
     promotions: PromotionSnapshotV1;
     offers: PromotionOffer[];
+    progress?: unknown;
   } | null,
 }));
 
@@ -303,6 +305,50 @@ describe("P7 stacking presentation", () => {
     expect(
       screen.getByText("The shipping offer was kept."),
     ).toBeInTheDocument();
+  });
+
+  it("shows two notes and puts the rest behind \"Show 2 more notes\"", () => {
+    const promo = snap({
+      rejected: [
+        { code: "A", reason: "PROMOTION_CONFLICT", message: "Note A." },
+        { code: "B", reason: "PROMOTION_CONFLICT", message: "Note B." },
+        { code: "C", reason: "PROMOTION_CONFLICT", message: "Note C." },
+        { code: "D", reason: "PROMOTION_CONFLICT", message: "Note D." },
+      ],
+    });
+    applicable.data = { promotions: promo, offers: [] };
+    const { container } = render(<PromotionUnlockNote />);
+    const details = container.querySelector("details");
+    expect(details).not.toBeNull();
+    expect(screen.getByText("Show 2 more notes")).toBeInTheDocument();
+    expect(details).not.toContainElement(screen.getByText("Note A."));
+    expect(details).not.toContainElement(screen.getByText("Note B."));
+    expect(details).toContainElement(screen.getByText("Note C."));
+    expect(details).toContainElement(screen.getByText("Note D."));
+  });
+
+  it("keeps \"why an offer wasn't used\" notes under the bag rail's next step", () => {
+    const promo = snap({
+      rejected: [
+        { code: "A", reason: "PROMOTION_CONFLICT", message: "Note A." },
+      ],
+    });
+    applicable.data = {
+      promotions: promo,
+      offers: [],
+      progress: {
+        primary: { campaignCode: "MUSK", mechanic: "QUANTITY", message: "Add 2 more items to get 10% off." },
+        primaryProgress: null,
+        unlockedSummary: null,
+        unlocked: [],
+        secondary: [],
+        marks: [],
+        quantitySteps: [],
+      },
+    };
+    render(<PromotionProgressRail surface="cart" />);
+    expect(screen.getByText("Add 2 more items to get 10% off.")).toBeInTheDocument();
+    expect(screen.getByText("Note A.")).toBeInTheDocument();
   });
 
   it("does not sum shipping rows into the shipping discount", () => {
