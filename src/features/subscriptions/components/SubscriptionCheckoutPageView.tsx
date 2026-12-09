@@ -413,8 +413,9 @@ function SubscriptionCheckout({ planCode, context }: { planCode: string; context
       : null;
   // The market payment account's provider and key, used as the backend gives them.
   const providerSupported = checkout ? websiteCanCollectPayment(checkout) : true;
-  // The provider confirms on the server (test payment): no card form, no card brands.
-  const noCardForm = needsNoCardForm(checkout);
+  // The provider confirms on the server (test payment): no card form, no card brands. Before the
+  // sign-up exists the market's settings say it; afterwards the sign-up's own checkout does.
+  const noCardForm = needsNoCardForm(checkout ?? settings);
   const publishableKey = providerSupported ? publishableKeyOf(checkout?.publishableKey) : null;
   const stripePromise = useMemo(() => (publishableKey ? getStripe(publishableKey) : null), [publishableKey]);
 

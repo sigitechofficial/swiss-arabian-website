@@ -154,6 +154,18 @@ describe("subscription checkout", () => {
     expect(screen.queryByText(/AED/)).not.toBeInTheDocument();
   });
 
+  it("before the sign-up exists, shows the market's no-card-form payment from the settings", async () => {
+    api.getSubscriptionSettings.mockResolvedValue(
+      testSubscriptionSettings({ programName: "Club Kuwait", customerPaymentStep: "NONE" }),
+    );
+    renderPage();
+    expect(
+      await screen.findByText("No card details needed. The payment is confirmed as soon as you continue."),
+    ).toBeInTheDocument();
+    expect(screen.queryByText("Visa, Mastercard, American Express")).not.toBeInTheDocument();
+    expect(api.readSubscriptionCheckout).not.toHaveBeenCalled();
+  });
+
   it("shows a delivery-method failure as an error with retry, not as 'no methods'", async () => {
     api.listSubscriptionDeliveryMethods.mockRejectedValue(new ApiClientError(503, { code: "SHOP_UNREACHABLE" }));
     renderPage();
