@@ -15,6 +15,7 @@ import {
   useGuestReturns,
 } from "./useAfterSales";
 import { useLastDayFormat } from "./useRequestDate";
+import type { TrackingProof } from "@/features/tracking/api/orderTracking.service";
 
 /** The later of the return / exchange deadlines among those offered. */
 function lastDayToAsk(options: AfterSalesOptions | undefined): string | null {
@@ -67,21 +68,22 @@ export function useOrderAfterSales({
 /** The same for a guest's order (tracking page, order number + access token). */
 export function useGuestOrderAfterSales({
   orderNumber,
-  orderAccessToken,
+  proof,
   status,
   fulfillmentStatus,
 }: {
   orderNumber: string;
-  orderAccessToken: string;
+  /** Null until the guest has opened the order (nothing is loaded). */
+  proof: TrackingProof | null;
   status: string;
   fulfillmentStatus?: string | null;
 }) {
   const t = useShopCopy();
   const lastDay = useLastDayFormat();
   const eligible = isOrderEligibleForAfterSales(status, fulfillmentStatus);
-  const returns = useGuestReturns(orderNumber, orderAccessToken);
-  const exchanges = useGuestExchanges(orderNumber, orderAccessToken);
-  const options = useGuestAfterSalesOptions(orderNumber, orderAccessToken);
+  const returns = useGuestReturns(orderNumber, proof);
+  const exchanges = useGuestExchanges(orderNumber, proof);
+  const options = useGuestAfterSalesOptions(orderNumber, proof);
   const actions = resolveAfterSalesActions(options.data, eligible, t, lastDay);
 
   return {

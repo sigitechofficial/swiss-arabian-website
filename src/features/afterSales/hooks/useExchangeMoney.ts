@@ -20,8 +20,9 @@ import {
   exchangePaymentReturnUrl,
   isReturningFromExchangePayment,
 } from "../utils/exchangeMoney";
+import type { TrackingProof } from "@/features/tracking/api/orderTracking.service";
 
-export type ExchangeGuestProof = { orderNumber: string; orderAccessToken: string };
+export type ExchangeGuestProof = { orderNumber: string; proof: TrackingProof };
 
 const POLL_ATTEMPTS = 12;
 const POLL_DELAY_MS = 2500;
@@ -62,7 +63,7 @@ export function useExchangeMoney({
   const [phase, setPhase] = useState<ExchangeMoneyPhase>({ kind: "idle" });
   const polled = useRef(false);
   const guestOrderNumber = guest?.orderNumber;
-  const guestToken = guest?.orderAccessToken;
+  const guestProof = guest?.proof ?? null;
 
   const view = fresh ?? money ?? null;
   const returning = hydrated && isReturningFromExchangePayment(exchangeRequestId, window.location.search);
@@ -78,8 +79,8 @@ export function useExchangeMoney({
       for (let attempt = 0; attempt < POLL_ATTEMPTS && !cancelled; attempt++) {
         try {
           const res =
-            guestOrderNumber && guestToken
-              ? await syncGuestDifferencePayment(guestOrderNumber, exchangeRequestId, guestToken)
+            guestOrderNumber && guestProof
+              ? await syncGuestDifferencePayment(guestOrderNumber, exchangeRequestId, guestProof)
               : await syncCustomerDifferencePayment(exchangeRequestId);
           if (cancelled) return;
           setFresh(res.money);
@@ -107,7 +108,7 @@ export function useExchangeMoney({
     return () => {
       cancelled = true;
     };
-  }, [returning, exchangeRequestId, guestOrderNumber, guestToken, queryClient]);
+  }, [returning, exchangeRequestId, guestOrderNumber, guestProof, queryClient]);
 
   async function pay() {
     if (phase.kind === "opening") return;
@@ -116,8 +117,8 @@ export function useExchangeMoney({
       const returnUrl = exchangePaymentReturnUrl(exchangeRequestId, window.location);
       const body = { returnUrl, cancelUrl: returnUrl };
       const res =
-        guestOrderNumber && guestToken
-          ? await requestGuestDifferencePayment(guestOrderNumber, exchangeRequestId, { ...body, orderAccessToken: guestToken })
+        guestOrderNumber && guestProof
+          ? await requestGuestDifferencePayment(guestOrderNumber, exchangeRequestId, { ...body, ...guestProof })
           : await requestCustomerDifferencePayment(exchangeRequestId, body);
       setFresh(res.money);
       if (res.settled) {

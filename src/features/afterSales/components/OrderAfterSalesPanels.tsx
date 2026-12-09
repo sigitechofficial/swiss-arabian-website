@@ -101,7 +101,7 @@ export function AfterSalesRequestsPanel({
                   key={item.exchangeRequestId}
                   item={item}
                   orderNumber={guest.orderNumber}
-                  orderAccessToken={guest.orderAccessToken}
+                  proof={guest.proof}
                 />
               ) : (
                 <ExchangeRequestCard key={item.exchangeRequestId} item={item} />

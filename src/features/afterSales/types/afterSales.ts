@@ -1,3 +1,5 @@
+import type { TrackingProof } from "@/features/tracking/api/orderTracking.service";
+
 export const RETURN_REASON_CODES = [
   "DAMAGED_ITEM",
   "WRONG_ITEM",
@@ -216,9 +218,8 @@ export type CreateExchangeDto = {
   customerNote?: string;
 };
 
-export type GuestProofDto = {
-  orderAccessToken: string;
-};
+/** A guest's proof of the order (UAE-G716): the email link, checkout contact or access token. */
+export type GuestProofDto = TrackingProof;
 
 /** Whether one of return / exchange can be requested for an order, and if not, why. */
 export type AfterSalesOption = {

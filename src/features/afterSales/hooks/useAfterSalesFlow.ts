@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { getStoredGuestOrderAccessToken } from "@/features/checkout/utils/checkoutSession";
+import { readTrackingProof } from "@/features/tracking/utils/trackingProof";
 import { useHydrated } from "@/hooks/useHydrated";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import type { AfterSalesKind, AfterSalesOption } from "../types/afterSales";
@@ -76,7 +76,7 @@ export function useAfterSalesFlow({
   const customerOptions = useCustomerAfterSalesOptions(customer ? target.orderId : "", customer);
   const guestOptions = useGuestAfterSalesOptions(
     customer ? "" : target.orderNumber,
-    customer ? null : target.orderAccessToken,
+    customer ? null : target.proof,
     !customer,
   );
   const options = customer ? customerOptions : guestOptions;
@@ -228,7 +228,7 @@ export function useAfterSalesFlow({
             ? await mutations.createReturn.mutateAsync({ orderId: target.orderId, dto })
             : await mutations.createGuestReturn.mutateAsync({
                 orderNumber: target.orderNumber,
-                orderAccessToken: target.orderAccessToken,
+                proof: target.proof,
                 dto,
               });
         clearSavedFlow(orderRef);
@@ -240,7 +240,7 @@ export function useAfterSalesFlow({
             ? await mutations.createExchange.mutateAsync({ orderId: target.orderId, dto })
             : await mutations.createGuestExchange.mutateAsync({
                 orderNumber: target.orderNumber,
-                orderAccessToken: target.orderAccessToken,
+                proof: target.proof,
                 dto,
               });
         clearSavedFlow(orderRef);
@@ -328,8 +328,9 @@ export function useAfterSalesFlowTarget({
   if (!hydrated) return { target: null, ready: false, missingToken: false };
   if (orderId) return { target: { mode: "customer", orderId }, ready: true, missingToken: false };
   if (!orderNumber) return { target: null, ready: false, missingToken: false };
-  const token = getStoredGuestOrderAccessToken(orderNumber);
-  return token
-    ? { target: { mode: "guest", orderNumber, orderAccessToken: token }, ready: true, missingToken: false }
+  // The email link, checkout contact or access token this device holds for the order (UAE-G716).
+  const proof = readTrackingProof(orderNumber);
+  return proof
+    ? { target: { mode: "guest", orderNumber, proof }, ready: true, missingToken: false }
     : { target: null, ready: true, missingToken: true };
 }

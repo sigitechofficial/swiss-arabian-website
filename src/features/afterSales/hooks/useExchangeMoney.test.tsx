@@ -51,7 +51,7 @@ describe("useExchangeMoney", () => {
   it("asks the guest's order for a payment page with its access token", async () => {
     api.requestGuestDifferencePayment.mockResolvedValue({ settled: true, money: money({ action: "PAYMENT_COMPLETE" }) });
     const { result } = renderHook(
-      () => useExchangeMoney({ exchangeRequestId: "x1", money: money(), guest: { orderNumber: "SA-1", orderAccessToken: "tok" } }),
+      () => useExchangeMoney({ exchangeRequestId: "x1", money: money(), guest: { orderNumber: "SA-1", proof: { orderAccessToken: "tok" } } }),
       { wrapper },
     );
     expect(result.current?.payLabel).toMatch(/25/);
