@@ -203,6 +203,11 @@ export type SubscriptionCheckoutView = {
   testMode: boolean;
   clientSecret: string | null;
   paymentState: SubscriptionCheckoutState;
+  /**
+   * The first payment failed before the provider created it (no money could move): the
+   * shopper's next submit starts it again. Absent on an older backend (treated as false).
+   */
+  canRetryPayment?: boolean;
   orderId?: string | null;
   orderNumber?: string | null;
   orderStatus?: string | null;

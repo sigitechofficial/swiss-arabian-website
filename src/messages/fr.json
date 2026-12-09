@@ -2037,6 +2037,7 @@
   "subs.checkout.result.received": "Paiement reçu. La facturation future n’est pas encore active et aucun autre débit n’a été lancé.",
   "subs.checkout.result.processing": "Le paiement est toujours en cours de traitement. Cette page ne lancera pas d’autre débit.",
   "subs.checkout.result.failed": "Échec du paiement. Aucun débit d’abonnement n’a été répété.",
+  "subs.checkout.result.retry": "Le paiement n’a pas pu démarrer. Aucun montant n’a été prélevé. Continuez vers le paiement pour réessayer.",
   "subs.checkout.result.review": "Le paiement nécessite une vérification par le support. Aucun autre débit n’a été lancé.",
   "subs.checkout.result.confirmCard": "Confirmez la carte pour payer le total mensuel enregistré.",
   "subs.checkout.paymentNotConfirmed": "Le paiement n’a pas été confirmé.",

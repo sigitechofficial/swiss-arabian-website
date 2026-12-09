@@ -2259,6 +2259,7 @@
   "subs.checkout.result.received": "تم استلام الدفعة. الفوترة المستقبلية غير مفعّلة بعد، ولم تبدأ أي عملية خصم أخرى.",
   "subs.checkout.result.processing": "لا تزال الدفعة قيد المعالجة. لن تبدأ هذه الصفحة عملية خصم أخرى.",
   "subs.checkout.result.failed": "فشل الدفع. لم تتكرر أي عملية خصم للاشتراك.",
+  "subs.checkout.result.retry": "تعذّر بدء الدفع. لم يُخصم أي مبلغ. تابع إلى الدفع للمحاولة مرة أخرى.",
   "subs.checkout.result.review": "تحتاج الدفعة إلى مراجعة فريق الدعم. لم تبدأ أي عملية خصم أخرى.",
   "subs.checkout.result.confirmCard": "أكّد البطاقة لدفع الإجمالي الشهري المحفوظ.",
   "subs.checkout.paymentNotConfirmed": "لم يتم تأكيد الدفع.",

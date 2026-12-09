@@ -2180,6 +2180,7 @@
   "subs.checkout.result.received": "Payment received. Future billing is not active yet, and no further charge was started.",
   "subs.checkout.result.processing": "Payment is still processing. This page will not start another charge.",
   "subs.checkout.result.failed": "Payment failed. No subscription charge was repeated.",
+  "subs.checkout.result.retry": "We couldn’t start the payment. No money was taken. Continue to payment to try again.",
   "subs.checkout.result.review": "Payment needs support review. No further charge was started.",
   "subs.checkout.result.confirmCard": "Confirm the card to pay today's total.",
   "subs.checkout.paymentNotConfirmed": "Payment was not confirmed.",

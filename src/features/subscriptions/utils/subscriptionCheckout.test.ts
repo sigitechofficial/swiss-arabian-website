@@ -92,6 +92,16 @@ describe("subscription checkout", () => {
     expect(shouldBeginSubscriptionCheckout({ alreadyPosted: false, view })).toBe(true);
     expect(shouldBeginSubscriptionCheckout({ alreadyPosted: true, view })).toBe(false);
     expect(shouldBeginSubscriptionCheckout({ alreadyPosted: false, view: { ...view, clientSecret: "pi_1_secret_a" } })).toBe(false);
+    // A start the provider refused before creating the payment: the shopper's next submit retries,
+    // even after this tab already posted once; a failure with a payment, or none flagged, does not.
+    const refused = { ...view, paymentState: "FAILED" as const, canRetryPayment: true };
+    expect(shouldBeginSubscriptionCheckout({ alreadyPosted: true, view: refused })).toBe(true);
+    expect(shouldBeginSubscriptionCheckout({ alreadyPosted: true, view: { ...refused, canRetryPayment: false } })).toBe(false);
+    expect(shouldBeginSubscriptionCheckout({ alreadyPosted: false, view: { ...refused, canRetryPayment: undefined } })).toBe(false);
+    expect(shouldBeginSubscriptionCheckout({ alreadyPosted: false, view: { ...refused, clientSecret: "pi_1_secret_a" } })).toBe(false);
+    expect(shouldBeginSubscriptionCheckout({ alreadyPosted: false, view: { ...refused, status: "ACTIVE" } })).toBe(false);
+    expect(subscriptionCheckoutResultCopy(refused)).toBe("We couldn’t start the payment. No money was taken. Continue to payment to try again.");
+    expect(subscriptionCheckoutResultCopy({ ...refused, canRetryPayment: false })).toBe("Payment failed. No subscription charge was repeated.");
 
     vi.mocked(apiPost).mockResolvedValue({ ...view, clientSecret: "pi_1_secret_a" });
     vi.mocked(apiGet).mockResolvedValue({ ...view, paymentState: "SUCCESS", status: "ACTIVE", clientSecret: "pi_1_secret_a" });
