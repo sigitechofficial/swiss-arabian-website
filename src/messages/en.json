@@ -3288,6 +3288,7 @@
   "payments.savedCards.openSubscription": "Open the subscription",
   "landing.hero.previousSlide": "Previous slide",
   "landing.hero.nextSlide": "Next slide",
+  "landing.hero.openSlide": "Open this offer",
   "reviews.sectionLabel": "Customer reviews",
   "ui.toast.dismiss": "Dismiss",
   "catalog.filters.noMatches": "No products match these filters.",

@@ -10,6 +10,7 @@ import {
   heroArrowPrev,
   heroImg,
   heroSlide,
+  heroSlideLink,
   heroSwiper,
 } from "@/styles/landingChrome";
 import { useResetOnChange } from "@/hooks/useResetOnChange";
@@ -17,6 +18,7 @@ import { getImageProps } from "next/image";
 import { MediaImage } from "@/components/ui/MediaImage";
 import { isOptimizableImageSrc } from "@/lib/images/remoteImagePatterns";
 import { HeroPicture } from "./HeroPicture";
+import { LocaleLink } from "@/lib/i18n/LocaleLink";
 
 const DEFAULT_AUTOPLAY_MS = 5500;
 /** The hero spans the full viewport width. */
@@ -151,6 +153,16 @@ export function HeroSwiper({
               fetchPriority={index === 0 ? "high" : undefined}
             />
           )}
+          {current.href ? (
+            // The picture is the link (C64): banners print their own words and "Shop" on them.
+            <LocaleLink
+              href={current.href}
+              className={heroSlideLink}
+              aria-label={
+                current.alt || current.title || copy("landing.hero.openSlide")
+              }
+            />
+          ) : null}
         </m.div>
       </AnimatePresence>
 

@@ -14,6 +14,8 @@ export type HeroSlide = {
   title?: string;
   lead?: string;
   cta?: { href: string; label: string } | null;
+  /** Where a click on the picture goes (C64): banners carry their own words, the picture is the link. */
+  href?: string;
 };
 
 export const HERO_SLIDES: HeroSlide[] = [
