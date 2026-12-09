@@ -2422,6 +2422,8 @@
   "checkout.questions.title": "A few more details",
   "checkout.questions.choose": "Choose an option",
   "checkout.questions.chooseCountry": "Choose a country",
+  "checkout.questions.suggestedCountries": "Suggested",
+  "checkout.questions.allCountries": "All countries",
   "checkout.form.billingSame": "Same as delivery address",
   "checkout.form.billingName": "Billing name",
   "checkout.form.billingAddress1": "Billing address line 1",

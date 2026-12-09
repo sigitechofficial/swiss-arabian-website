@@ -101,6 +101,13 @@ export interface CheckoutQuestionOption {
   value: string;
   /** In the shopper's language (the backend picks it). */
   label: string;
+  /**
+   * COUNTRY: other words that find it in the search (the code, nationality words, short forms
+   * such as "UAE" or "UK", common misspellings, the name in other scripts). UAE-G671.
+   */
+  keywords?: string[];
+  /** COUNTRY: in the suggested group at the top (the market's country, then the admin's list). */
+  pinned?: boolean;
 }
 
 /** A question the market asks at checkout (admin: Checkout questions). */

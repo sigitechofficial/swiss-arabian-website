@@ -3,18 +3,13 @@ import { fallbackLocaleConfig } from "@/lib/i18n/locales";
 import { localeFromPathname } from "@/lib/i18n/localePath";
 import { useUiStore } from "@/stores/useUiStore";
 
-/** The shopper's resolved market. An empty value is not replaced with UAE. */
-export function toAuthZoneCode(zoneCode?: string | null): string {
-  return zoneCode?.trim().toUpperCase() || "";
-}
-
 /**
- * Invented channel label. Catalog, search, and collection calls must not use
- * this — they send the selected market's `salesChannelCode` from `/storefront/markets`.
+ * The shopper's resolved market. An empty value is not replaced with UAE. The code is sent
+ * exactly as the backend gave it (UAE-G612): market codes are matched as stored, never
+ * upper-cased to make them match.
  */
-export function toAuthSalesChannelCode(zoneCode?: string | null): string {
-  const zone = zoneCode?.trim().toLowerCase() || "";
-  return zone ? `platform_sa_${zone}` : "";
+export function toAuthZoneCode(zoneCode?: string | null): string {
+  return zoneCode?.trim() || "";
 }
 
 export type StorefrontContextInput = {

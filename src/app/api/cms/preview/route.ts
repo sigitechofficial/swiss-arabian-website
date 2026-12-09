@@ -42,7 +42,8 @@ export async function POST(request: NextRequest) {
   }
 
   const token = body.token?.trim();
-  const zoneCode = body.zoneCode?.trim().toUpperCase();
+  // The market code as the admin sent it; codes match exactly as stored (UAE-G612).
+  const zoneCode = body.zoneCode?.trim();
   const languageCode = (body.languageCode?.trim() || "en").toLowerCase();
   if (!token || !zoneCode) {
     return NextResponse.json(

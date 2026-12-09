@@ -1,6 +1,7 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import type { CheckoutQuestion } from "@/features/checkout/types/checkout";
+import { COUNTRY_OPTIONS_AR, COUNTRY_OPTIONS_EN } from "@/features/checkout/testing/countryQuestionOptions.fixture";
 import { loadSapilMessages } from "../../i18n/load";
 import { SapilCopyProvider } from "../../i18n/SapilCopy";
 import { QuestionsSection, questionFieldId } from "./CheckoutSections";
@@ -132,5 +133,57 @@ describe("Sapil QuestionsSection", () => {
     expect(screen.getAllByRole("option").map((o) => o.textContent)).toEqual(["India"]);
     fireEvent.keyDown(search!, { key: "Enter" });
     expect(onAnswer).toHaveBeenCalledWith("nationality", "IN");
+  });
+
+  describe("country search (UAE-G671)", () => {
+    const nationality = (options: CheckoutQuestion["options"]): CheckoutQuestion => ({
+      key: "nationality",
+      type: "COUNTRY",
+      label: "Nationality",
+      help: null,
+      required: true,
+      options,
+    });
+    const open = () => {
+      fireEvent.click(screen.getByRole("combobox", { name: "Nationality" }));
+      return screen.getAllByRole("combobox").find((el) => el.tagName === "INPUT")!;
+    };
+    const search = (input: HTMLElement, text: string) => {
+      fireEvent.change(input, { target: { value: text } });
+      return screen.getAllByRole("option").map((o) => o.textContent);
+    };
+
+    it("finds a country by code, nationality, short form and a close spelling", async () => {
+      const onAnswer = vi.fn();
+      await renderIn("en", <QuestionsSection questions={[nationality(COUNTRY_OPTIONS_EN)]} answers={{}} onAnswer={onAnswer} errors={{}} />);
+      const input = open();
+      expect(search(input, "AE")[0]).toBe("United Arab Emirates");
+      expect(search(input, "Emirati")[0]).toBe("United Arab Emirates");
+      expect(search(input, "indian")[0]).toBe("India");
+      expect(search(input, "uk")[0]).toBe("United Kingdom");
+      expect(search(input, "ksa")[0]).toBe("Saudi Arabia");
+      expect(search(input, "pakistni")).toEqual(["Pakistan"]);
+      fireEvent.keyDown(input, { key: "Enter" });
+      expect(onAnswer).toHaveBeenCalledWith("nationality", "PK");
+    });
+
+    it("on the Arabic page, finds Arabic nationality words and English names", async () => {
+      await renderIn("ar", <QuestionsSection questions={[nationality(COUNTRY_OPTIONS_AR)]} answers={{}} onAnswer={vi.fn()} errors={{}} />);
+      const input = open();
+      const india = COUNTRY_OPTIONS_AR.find((o) => o.value === "IN")!.label;
+      const oman = COUNTRY_OPTIONS_AR.find((o) => o.value === "OM")!.label;
+      expect(search(input, "هندي")[0]).toBe(india);
+      expect(search(input, "india")[0]).toBe(india);
+      expect(search(input, "سلطنة عمان")[0]).toBe(oman);
+    });
+
+    it("lists the suggested countries first under their own heading", async () => {
+      await renderIn("en", <QuestionsSection questions={[nationality(COUNTRY_OPTIONS_EN)]} answers={{}} onAnswer={vi.fn()} errors={{}} />);
+      open();
+      const rows = Array.from(screen.getByRole("listbox").children).map((row) => row.textContent);
+      expect(rows[0]).toBe("Suggested");
+      expect(rows[1]).toBe("United Arab Emirates");
+      expect(rows.indexOf("All countries")).toBe(8);
+    });
   });
 });
