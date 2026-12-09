@@ -93,7 +93,7 @@ export function PdpScentFamily({
                 )}
                 <span>{product.title}</span>
                 {sharedTitles.has(titleKey(product)) && product.formatLabel ? (
-                  <span className="text-[#5F534A]">{product.formatLabel}</span>
+                  <span className="text-[var(--ink-2)]">{product.formatLabel}</span>
                 ) : null}
               </LocaleLink>
             </li>

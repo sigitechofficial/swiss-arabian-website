@@ -426,4 +426,4 @@ export const setNote = "mt-4 text-[0.875rem] text-[var(--ink-2,#5b5148)]";
 /** Phones only: one dot per picture under the swipeable picture (C88); each is a 44 px tap area. */
 export const galleryDots = "flex justify-center gap-0 min-[768px]:hidden";
 export const galleryDot =
-  "grid size-11 cursor-pointer place-items-center border-0 bg-transparent p-0 before:block before:size-2 before:rounded-full before:bg-[#241f1b]/25 before:content-[''] aria-selected:before:bg-[#241f1b]";
+  "grid size-11 cursor-pointer place-items-center border-0 bg-transparent p-0 before:block before:size-2 before:rounded-full before:bg-[var(--ink)]/25 before:content-[''] aria-selected:before:bg-[var(--ink)]";
