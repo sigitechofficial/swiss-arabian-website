@@ -20,6 +20,8 @@ const SHOP_WORDED_CODES: Record<string, ShopWording> = {
   [CLIENT_ERROR_CODES.unreachable]: (_, t) => t("error.unreachable"),
   [CLIENT_ERROR_CODES.sessionEnded]: (_, t) => t("error.sessionEnded"),
   [CLIENT_ERROR_CODES.unexpectedResponse]: (_, t) => t("error.generic"),
+  // The server's "Invalid credentials" is too terse for a shopper (C75).
+  SIGN_IN_INVALID_CREDENTIALS: (_, t) => t("formError.signInWrong"),
   CART_INSUFFICIENT_INVENTORY: (error, t) => insufficientStockMessage(error.data, t),
   CART_LINE_QUANTITY_LIMIT: (error, t) =>
     lineLimitMessage(error.data, t) ?? error.serverMessage ?? t("error.generic"),
