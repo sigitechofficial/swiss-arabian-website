@@ -24,6 +24,25 @@ describe("conflict notes in the bag", () => {
     expect(notes).toEqual(["ATC20 wasn’t applied: Buy 3 Get 15% Off saves you more (SAR 146.25 vs SAR 120.00)."]);
   });
 
+  it("never says the winner saves more when the list order picked a smaller saving (12/38)", () => {
+    const notes = promotionConflictNotes(
+      [
+        {
+          code: "BOGO",
+          reason: "BETTER_OFFER_APPLIED",
+          winnerLabel: "E2E Trending 25% Off",
+          winnerSaving: "303.75",
+          offerSaving: "405",
+        },
+      ],
+      t,
+      "SAR",
+    );
+    expect(notes).toEqual([
+      "BOGO wasn’t applied: only one of these offers can be used, and E2E Trending 25% Off applies to this bag (SAR 303.75 vs SAR 405.00).",
+    ]);
+  });
+
   it("uses the winner's code when it has no name", () => {
     const notes = promotionConflictNotes(
       [{ code: "ATC20", winnerCode: "BOGO", winnerSaving: "325", offerSaving: "120" }],

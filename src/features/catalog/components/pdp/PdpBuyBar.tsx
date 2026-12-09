@@ -17,9 +17,11 @@ type PdpBuyBarProps = {
   product: CatalogProduct;
   cartLine: CartLine | undefined;
   onQuantityChange?: (quantity: number) => void;
+  /** Price after the product's live offer, shown on the button when lower than the list price. */
+  offerPrice?: number | null;
 };
 
-export function PdpBuyBar({ product, cartLine, onQuantityChange }: PdpBuyBarProps) {
+export function PdpBuyBar({ product, cartLine, onQuantityChange, offerPrice }: PdpBuyBarProps) {
   const copy = useShopCopy();
   const [status, setStatus] = useState("");
   const [buyDocked, setBuyDocked] = useState(false);
@@ -138,7 +140,7 @@ export function PdpBuyBar({ product, cartLine, onQuantityChange }: PdpBuyBarProp
                 );
               }}
             >
-              {product.price != null ? `${copy("addToBag")} · ${formatMoney(product.price, product.currency)}` : copy("addToBag")}
+              {product.price != null ? `${copy("addToBag")} · ${formatMoney(offerPrice ?? product.price, product.currency)}` : copy("addToBag")}
             </button>
           )}
 
