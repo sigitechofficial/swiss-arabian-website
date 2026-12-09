@@ -9,13 +9,15 @@ import { useSapilCopy } from "../../i18n/SapilCopy";
 
 type Flagged = { flag?: string; countryCode?: string };
 
-function Flag({ flag, countryCode }: Flagged) {
+/** `inTopBar`: the selected market's flag, seen on load, so not lazy (UAE C92). */
+function Flag({ flag, countryCode, inTopBar = false }: Flagged & { inTopBar?: boolean }) {
   if (countryCode) {
     return (
       <MediaImage
         src={flagImageSrc(countryCode)}
         width={20}
         height={14}
+        loading={inTopBar ? "eager" : "lazy"}
         alt=""
         aria-hidden="true"
         className="w-[20px] h-[14px] rounded-[3px] object-cover shadow-[0_0_0_1px_rgba(30,27,24,.08)] flex-none"
@@ -76,7 +78,7 @@ export function SapilHeaderPicker({
       triggerClassName={`${compact ? TRIGGER_COMPACT : TRIGGER} cursor-pointer`}
       renderLabel={() => (
         <span className="inline-flex items-center gap-[8px]" lang={selected.lang}>
-          {withFlags ? <Flag flag={selected.flag} countryCode={selected.countryCode} /> : null}
+          {withFlags ? <Flag flag={selected.flag} countryCode={selected.countryCode} inTopBar /> : null}
           <span>{selected.label}</span>
         </span>
       )}

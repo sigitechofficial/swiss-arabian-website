@@ -10,6 +10,14 @@ import { formatMoney } from "@/lib/format/money";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import { pageContainer } from "@/styles/siteChrome";
 import { useResetOnChange } from "@/hooks/useResetOnChange";
+import { isRestingCopy, recentreIndex, reelCopies, reelStartIndex, reelStepTarget } from "./reelLoop";
+
+/** Browsers without `scrollend` treat the strip as settled this long after the last scroll event. */
+const SETTLE_FALLBACK_MS = 140;
+
+function prefersReducedMotion(): boolean {
+  return typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+}
 
 function slideKey(slide: ShopableVideoSlide, index: number): string {
   return `${slide.productId}-${slide.sku ?? slide.slug ?? "slide"}-${index}`;
@@ -75,17 +83,20 @@ export function LandingReel({ heading }: LandingReelProps = {}) {
   const sliderRef = useRef<HTMLDivElement>(null);
   const cardRefs = useRef<Array<HTMLElement | null>>([]);
   const videoRefs = useRef<Array<HTMLVideoElement | null>>([]);
-  const jumpingRef = useRef(false);
   const setSize = slides.length;
-  const looping = setSize > 1;
+  const looping = reelCopies(setSize) > 1;
   const loopSlides = looping ? [...slides, ...slides, ...slides] : slides;
-  const startIndex = looping
-    ? setSize + Math.max(0, Math.floor((setSize - 1) / 2))
-    : Math.max(0, Math.floor((setSize - 1) / 2));
+  const startIndex = reelStartIndex(setSize);
+  const trackCount = loopSlides.length;
+  /** The card the strip rests on once scrolling has settled (arrows step from here). */
+  const settledRef = useRef(startIndex);
+  /** Where an arrow scroll still running is heading, so quick presses add up. */
+  const targetRef = useRef<number | null>(null);
+  /** The card whose video was last started, so a settle on the same card does not restart it. */
+  const playingRef = useRef<number | null>(null);
   const [active, setActive] = useState(startIndex);
   const [playing, setPlaying] = useState<Record<number, boolean>>({});
   const [muted, setMuted] = useState<Record<number, boolean>>({});
-  const trackCount = loopSlides.length;
 
   const nearestIndex = useCallback(() => {
     const slider = sliderRef.current;
@@ -105,16 +116,20 @@ export function LandingReel({ heading }: LandingReelProps = {}) {
     return best;
   }, []);
 
-  const scrollToIndex = useCallback((index: number, behavior: ScrollBehavior = "smooth") => {
+  /**
+   * `instant` is spelled out: `auto` follows the slider's CSS `scroll-behavior: smooth`,
+   * so the loop's jump used to animate across the strip.
+   */
+  const scrollToIndex = useCallback((index: number, behavior: "smooth" | "instant") => {
     const slider = sliderRef.current;
     const card = cardRefs.current[index];
     if (!slider || !card) return;
     const left = card.offsetLeft - (slider.clientWidth - card.offsetWidth) / 2;
-    slider.scrollTo({ left, behavior });
+    slider.scrollTo({ left, behavior: behavior === "smooth" && prefersReducedMotion() ? "instant" : behavior });
   }, []);
 
   const playIndex = useCallback(async (index: number) => {
-    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    playingRef.current = index;
     videoRefs.current.forEach((video, i) => {
       if (!video || i === index) return;
       video.pause();
@@ -128,7 +143,7 @@ export function LandingReel({ heading }: LandingReelProps = {}) {
       return next;
     });
     const video = videoRefs.current[index];
-    if (!video || reduce) return;
+    if (!video || prefersReducedMotion()) return;
     video.muted = true;
     setMuted((prev) => ({ ...prev, [index]: true }));
     try {
@@ -139,6 +154,30 @@ export function LandingReel({ heading }: LandingReelProps = {}) {
     }
   }, [trackCount]);
 
+  /**
+   * Runs once scrolling has stopped: a card resting in an outer copy is swapped for the
+   * same slide in the middle copy (instantly; the strip looks the same), then it becomes
+   * the active card and plays. Cards passed on the way are never played.
+   */
+  const settle = useCallback(() => {
+    targetRef.current = null;
+    let index = nearestIndex();
+    if (looping && !isRestingCopy(index, setSize)) {
+      const resting = recentreIndex(index, setSize);
+      const from = videoRefs.current[index];
+      const to = videoRefs.current[resting];
+      if (from && to && playingRef.current === index && Number.isFinite(from.currentTime)) {
+        to.currentTime = from.currentTime;
+      }
+      if (playingRef.current === index) playingRef.current = null;
+      scrollToIndex(resting, "instant");
+      index = resting;
+    }
+    settledRef.current = index;
+    setActive(index);
+    if (playingRef.current !== index) void playIndex(index);
+  }, [looping, nearestIndex, playIndex, scrollToIndex, setSize]);
+
   // New start slide or track list: reset playback state.
   useResetOnChange(`${startIndex}:${trackCount}`, () => {
     setActive(startIndex);
@@ -146,77 +185,75 @@ export function LandingReel({ heading }: LandingReelProps = {}) {
     setMuted({});
   });
 
+  // Centre the start card once the cards are laid out, and keep the resting card
+  // centred when the strip changes width (rotation, window resize).
   useEffect(() => {
-    if (!trackCount) return;
-    const timer = window.setTimeout(() => {
-      scrollToIndex(startIndex, "auto");
+    const slider = sliderRef.current;
+    if (!trackCount || !slider) return;
+    settledRef.current = startIndex;
+    targetRef.current = null;
+    playingRef.current = null;
+    const frame = requestAnimationFrame(() => {
+      scrollToIndex(startIndex, "instant");
       void playIndex(startIndex);
-    }, 60);
-    return () => window.clearTimeout(timer);
+    });
+    let width = slider.clientWidth;
+    const observer =
+      typeof ResizeObserver === "undefined"
+        ? null
+        : new ResizeObserver(() => {
+            if (slider.clientWidth === width) return;
+            width = slider.clientWidth;
+            scrollToIndex(settledRef.current, "instant");
+          });
+    observer?.observe(slider);
+    return () => {
+      cancelAnimationFrame(frame);
+      observer?.disconnect();
+    };
   }, [playIndex, scrollToIndex, startIndex, trackCount]);
 
   useEffect(() => {
     const slider = sliderRef.current;
-    if (!slider) return;
-    let frame = 0;
+    if (!slider || !trackCount) return;
+    if ("onscrollend" in window) {
+      slider.addEventListener("scrollend", settle);
+      return () => slider.removeEventListener("scrollend", settle);
+    }
+    // Browsers without `scrollend`: settle a short while after the last scroll event.
+    let timer = 0;
     const onScroll = () => {
-      if (jumpingRef.current) return;
-      cancelAnimationFrame(frame);
-      frame = requestAnimationFrame(() => {
-        if (jumpingRef.current) return;
-        let next = nearestIndex();
-        if (looping) {
-          if (next < setSize) {
-            jumpingRef.current = true;
-            next += setSize;
-            scrollToIndex(next, "auto");
-            window.setTimeout(() => {
-              jumpingRef.current = false;
-            }, 50);
-          } else if (next >= setSize * 2) {
-            jumpingRef.current = true;
-            next -= setSize;
-            scrollToIndex(next, "auto");
-            window.setTimeout(() => {
-              jumpingRef.current = false;
-            }, 50);
-          }
-        }
-        setActive((current) => {
-          if (current === next) return current;
-          void playIndex(next);
-          return next;
-        });
-      });
+      window.clearTimeout(timer);
+      timer = window.setTimeout(settle, SETTLE_FALLBACK_MS);
     };
     slider.addEventListener("scroll", onScroll, { passive: true });
     return () => {
-      cancelAnimationFrame(frame);
+      window.clearTimeout(timer);
       slider.removeEventListener("scroll", onScroll);
     };
-  }, [looping, nearestIndex, playIndex, scrollToIndex, setSize, trackCount]);
+  }, [settle, trackCount]);
 
   if (!isReady || !slides.length) return null;
 
-  const step = (direction: number) => {
-    let next = active + direction;
-    if (looping) {
-      if (next < 0) next = setSize * 2 - 1;
-      if (next >= trackCount) next = setSize;
-    } else {
-      next = Math.min(setSize - 1, Math.max(0, next));
-    }
-    setActive(next);
-    scrollToIndex(next);
-    void playIndex(next);
+  const step = (direction: -1 | 1) => {
+    const from = targetRef.current ?? settledRef.current;
+    const next = reelStepTarget(from, direction, setSize);
+    if (next === from) return;
+    targetRef.current = next;
+    scrollToIndex(next, "smooth");
   };
 
   const togglePlay = async (index: number) => {
     const video = videoRefs.current[index];
     if (!video) return;
+    if (index !== settledRef.current) {
+      // A side card: bring it to the centre; it plays once the strip settles there.
+      targetRef.current = index;
+      scrollToIndex(index, "smooth");
+      return;
+    }
     if (video.paused) {
-      setActive(index);
-      scrollToIndex(index);
+      playingRef.current = index;
       video.muted = muted[index] !== false;
       try {
         await video.play();
@@ -263,6 +300,9 @@ export function LandingReel({ heading }: LandingReelProps = {}) {
           <div className={reelSlider} ref={sliderRef} aria-label={title}>
             {loopSlides.map((slide, index) => {
               const isActive = active === index;
+              // The outer copies only exist for the loop: screen readers and the Tab key see each slide once.
+              const isClone = !isRestingCopy(index, setSize);
+              const cloneTab = isClone ? -1 : undefined;
               const isPlaying = Boolean(playing[index]);
               const isMuted = muted[index] !== false;
               const imageUrl = resolveCatalogImageUrl(slide.image);
@@ -288,6 +328,7 @@ export function LandingReel({ heading }: LandingReelProps = {}) {
                   key={slideKey(slide, index)}
                   className={reelCard}
                   data-active={isActive ? "true" : undefined}
+                  aria-hidden={isClone ? true : undefined}
                   ref={(node) => {
                     cardRefs.current[index] = node;
                   }}
@@ -311,6 +352,7 @@ export function LandingReel({ heading }: LandingReelProps = {}) {
                       <button
                         className={reelControl}
                         type="button"
+                        tabIndex={cloneTab}
                         aria-label={t(isPlaying ? "landing.reel.pause" : "landing.reel.play")}
                         onClick={() => void togglePlay(index)}
                       >
@@ -324,6 +366,7 @@ export function LandingReel({ heading }: LandingReelProps = {}) {
                       <button
                         className={reelControl}
                         type="button"
+                        tabIndex={cloneTab}
                         aria-label={t(isMuted ? "landing.reel.unmute" : "landing.reel.mute")}
                         onClick={() => toggleMute(index)}
                       >
@@ -339,7 +382,7 @@ export function LandingReel({ heading }: LandingReelProps = {}) {
                     </div>
                   </div>
                   {href ? (
-                    <LocaleLink className={reelProduct} href={href}>
+                    <LocaleLink className={reelProduct} href={href} tabIndex={cloneTab}>
                       {productInner}
                     </LocaleLink>
                   ) : (

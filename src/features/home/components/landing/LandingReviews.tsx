@@ -84,7 +84,8 @@ export function LandingReviews({
             </p>
           ) : null}
         </header>
-        <ul className={reviewsGrid} role="list">
+        {/* A swipe row on phones: focusable so a keyboard can scroll it too. */}
+        <ul className={reviewsGrid} role="list" aria-labelledby="reviews-heading" tabIndex={0}>
           {reviews.map((review) => (
             <li className={reviewCard} key={review.id}>
               <span className={reviewMark} aria-hidden="true">
