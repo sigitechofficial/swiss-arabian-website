@@ -4,6 +4,8 @@ import { NEWSLETTER_FAILURE_COPY, useNewsletterSignup } from "@/features/newslet
 import { LocaleLink } from "@/lib/i18n/LocaleLink";
 import { CookieSettingsLink } from "@/components/layout/CookieSettingsLink";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
+import { useShopLocale } from "@/lib/i18n/ShopLocaleProvider";
+import { getBrand, localized } from "@/lib/brand";
 import { useNavigation } from "@/features/navigation";
 import type { NavItem } from "@/features/navigation/types/navigation";
 import { useMarket } from "@/providers/MarketProvider";
@@ -65,6 +67,19 @@ export function footerColumns(items: readonly NavItem[]): FooterColumn[] {
   }
   if (loose.length) columns.push({ id: "links", heading: "", links: loose });
   return columns;
+}
+
+/**
+ * The footer's copyright line: the market's own text from the admin, else "Copyright © {year}
+ * {brand}" with this website's brand (UAE-G713). It used to fall back to a fixed
+ * "Copyright © 2026 Swiss Arabian Global" on every market and every year.
+ */
+export function footerCopyright(
+  cmsText: string | null | undefined,
+  copy: ReturnType<typeof useShopCopy>,
+  values: { year: number; brand: string },
+): string {
+  return cmsText?.trim() || copy("footer.copyrightNotice", values);
 }
 
 function isExternal(href: string) {
@@ -138,6 +153,7 @@ function FooterNewsletter() {
 
 export function SiteFooter() {
   const copy = useShopCopy();
+  const locale = useShopLocale();
   const { marketId } = useMarket();
   const { footerItems, isLoading } = useNavigation(marketId || undefined);
   const columns = footerColumns(footerItems);
@@ -204,7 +220,10 @@ export function SiteFooter() {
 
         <div className={footerLegal}>
           <p>
-            {cms.copyrightText?.trim() || copy("footer.copyright")}
+            {footerCopyright(cms.copyrightText, copy, {
+              year: new Date().getFullYear(),
+              brand: localized(getBrand().name, locale),
+            })}
             <CookieSettingsLink className="ms-2 before:me-2 before:content-['·'] before:no-underline before:inline-block" />
           </p>
           {cms.showPaymentBadges === false ? null : (

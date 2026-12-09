@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { NavItem } from "@/features/navigation/types/navigation";
-import { footerColumns } from "./SiteFooter";
+import { englishTranslator } from "@/lib/i18n/messages";
+import { footerColumns, footerCopyright } from "./SiteFooter";
 
 const link = (id: string, label: string, href: string | null): NavItem => ({
   id,
@@ -38,5 +39,22 @@ describe("site footer", () => {
 
   it("no footer menu means no link columns (nothing made up)", () => {
     expect(footerColumns([])).toEqual([]);
+  });
+});
+
+describe("footer copyright (UAE-G713)", () => {
+  it("names this website's brand and the current year, never a fixed market", () => {
+    const line = footerCopyright(null, englishTranslator, { year: 2027, brand: "Swiss Arabian" });
+    expect(line).toBe("Copyright © 2027 Swiss Arabian");
+    expect(line).not.toContain("Global");
+  });
+
+  it("the market's own text from the admin wins", () => {
+    expect(
+      footerCopyright("  © Swiss Arabian Perfumes LLC  ", englishTranslator, {
+        year: 2027,
+        brand: "Swiss Arabian",
+      }),
+    ).toBe("© Swiss Arabian Perfumes LLC");
   });
 });
