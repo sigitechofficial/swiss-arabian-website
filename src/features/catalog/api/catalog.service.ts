@@ -296,7 +296,8 @@ function mapProduct(raw: ApiCatalogProduct, marketCurrency?: string | null): Pro
   const descriptionPlain =
     stripHtml(raw.description) ||
     stripHtml(raw.shortDescription) ||
-    PRODUCT_DESCRIPTION_PLACEHOLDER;
+    // No description: nothing (the Story tab hides), never a placeholder (UAE-G714).
+    "";
 
   return {
     id: raw.productId,
@@ -389,7 +390,8 @@ function mapProductDetail(raw: ApiProductDetailData): ProductDetail | null {
   const descriptionPlain =
     stripHtml(product.description) ||
     stripHtml(product.shortDescription) ||
-    PRODUCT_DESCRIPTION_PLACEHOLDER;
+    // No description: nothing (the Story tab hides), never a placeholder (UAE-G714).
+    "";
 
   const collections: ProductCollectionRef[] = (raw.collections ?? [])
     .filter((c) => c.slug && c.name)
@@ -550,8 +552,9 @@ export async function fetchCatalogSearch(
 }
 
 /**
- * Shown on the product page when a product has no description. Never use it as
- * the meta description or in structured data (search engines would index it).
+ * The text older builds put in place of a missing description. Nothing shows it any more
+ * (UAE-G714: shoppers saw it on the product page); kept so a cached answer that still
+ * carries it is treated as no description.
  */
 export const PRODUCT_DESCRIPTION_PLACEHOLDER =
   "Product details will appear once the catalog is fully refreshed.";
