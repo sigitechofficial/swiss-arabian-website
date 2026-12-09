@@ -262,6 +262,9 @@ export const cartCtaInline = "mx-auto max-w-[320px]";
 
 export const cartCtaGlyph = "shrink-0 text-[0.95em] leading-none font-normal";
 
+/** Tabby, Tamara and points notes after the two summary buttons, spaced from them and each other (C108). */
+export const cartLateNotes = "flex flex-col gap-3 empty:hidden [&:not(:empty)]:mb-4";
+
 export const cartContinue =
   "mb-4 box-border inline-flex min-h-11 w-full items-center justify-center self-stretch rounded-full border border-[var(--line)] bg-transparent px-4 py-0 font-sans! text-[0.8125rem]! leading-[1.2]! font-semibold! tracking-[0.02em] text-[var(--ink)]! no-underline hover:border-[var(--copper)] hover:text-[var(--copper)]!";
 

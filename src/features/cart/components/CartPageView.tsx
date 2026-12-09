@@ -24,9 +24,6 @@ import {
 import { pageContainer } from "@/styles/siteChrome";
 import {
   cartBadges,
-  cartContinue,
-  cartCta,
-  cartCtaGlyph,
   cartEmptyHero,
   cartEmptyRails,
   cartEmptyState,
@@ -86,6 +83,7 @@ import { OnSaleNote } from "@/features/promotions/components/OnSaleNote";
 import { CartTabbyPromo } from "./CartTabbyPromo";
 import { CartTamaraPromo } from "./CartTamaraPromo";
 import { CartStickyCheckout } from "./CartStickyCheckout";
+import { CartSummaryActions } from "./CartSummaryActions";
 import { ReturnTermsNote } from "@/features/afterSales/components/ReturnTermsNote";
 import { CartPaymentConfirmingNotice } from "./CartPaymentConfirmingNotice";
 import { CartUnavailableItems } from "./CartUnavailableItems";
@@ -427,43 +425,37 @@ export function CartPageView() {
                     ))}
                   </ul>
                 ) : null}
-                <button
-                  ref={checkoutButtonRef}
-                  type="button"
-                  className={cartCta}
-                  onClick={goToCheckout}
-                  disabled={checkoutDisabled}
-                >
-                  <span>{checkoutLabel}</span>
-                  <span className={cartCtaGlyph} aria-hidden="true">
-                    ↗
-                  </span>
-                </button>
-                {/* Below the button (C52): these load late from Tabby, Tamara and the points
-                    service; above it they pushed the button down as the shopper reached for it. */}
-                {/* Instalment quotes need the amount's currency: hidden until it is known. */}
-                {total == null || !currency ? null : (
-                  <CartTabbyPromo
-                    amount={amountPayable ?? total}
-                    currency={currency}
-                  />
-                )}
-                {total == null || !currency ? null : (
-                  <CartTamaraPromo
-                    amount={amountPayable ?? total}
-                    currency={currency}
-                  />
-                )}
-                {quotePending ? null : (
-                  <EarnPreviewNote
-                    preview={earnPreview.preview}
-                    variant="block"
-                    showBasis
-                  />
-                )}
-                <LocaleLink className={cartContinue} href="/products">
-                  {copy("track.continueShopping")}
-                </LocaleLink>
+                <CartSummaryActions
+                  checkoutRef={checkoutButtonRef}
+                  checkoutLabel={checkoutLabel}
+                  checkoutDisabled={checkoutDisabled}
+                  onCheckout={goToCheckout}
+                  continueLabel={copy("track.continueShopping")}
+                  lateNotes={
+                    <>
+                      {/* Instalment quotes need the amount's currency: hidden until it is known. */}
+                      {total == null || !currency ? null : (
+                        <CartTabbyPromo
+                          amount={amountPayable ?? total}
+                          currency={currency}
+                        />
+                      )}
+                      {total == null || !currency ? null : (
+                        <CartTamaraPromo
+                          amount={amountPayable ?? total}
+                          currency={currency}
+                        />
+                      )}
+                      {quotePending ? null : (
+                        <EarnPreviewNote
+                          preview={earnPreview.preview}
+                          variant="block"
+                          showBasis
+                        />
+                      )}
+                    </>
+                  }
+                />
                 {/* The market's return terms, generated from its settings (not a
                     fixed promise): how offers, gifts and delivery work on a return. */}
                 <ReturnTermsNote className="mt-3 text-center text-[12px] leading-relaxed text-sa-muted" />
