@@ -136,7 +136,10 @@ export const notesArt =
 export const notesLabel =
   "text-center text-[0.68rem] leading-[1.3] font-semibold tracking-[0.08em] text-[var(--ink,#241f1b)] uppercase";
 
-export const stripControls = "mt-6 flex items-center justify-end";
+// Phones and touch screens swipe the row (the next card peeks in), so the arrow buttons would only
+// add a 70 px band under each row; mouse users keep them.
+export const stripControls =
+  "mt-6 flex items-center justify-end max-[767px]:hidden [@media(hover:none)]:hidden";
 
 export const stripArrows = "flex gap-2";
 
