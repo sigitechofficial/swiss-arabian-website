@@ -42,13 +42,20 @@ export function resolveSitePath(path: string | null | undefined): string | null 
 
 /**
  * Resolve a typed CMS link to a storefront href.
- * Returns null for NONE / missing / unsafe destinations.
+ * Returns null for NONE / missing / unsafe destinations, and for a product, collection or category
+ * whose page address is unknown (C63): no button rather than a generic list page.
  */
 export function resolveCmsLink(
   link: CmsLink | null | undefined,
   ctx: CmsLinkContext = {},
 ): string | null {
   if (!link || link.type === "NONE") return null;
+
+  // The backend's address for this market wins (C63); it is a site path, checked like one.
+  if (link.type === "PRODUCT" || link.type === "COLLECTION" || link.type === "CATEGORY") {
+    const served = link.href ? sanitizeInternalPath(link.href) : null;
+    if (served) return served;
+  }
 
   switch (link.type) {
     case "INTERNAL_PATH":
@@ -59,19 +66,19 @@ export function resolveCmsLink(
       const id = link.referenceId?.trim();
       if (!id) return null;
       const slug = ctx.productSlugs?.[id];
-      return slug ? `/products/${encodeURIComponent(slug)}` : "/products";
+      return slug ? `/products/${encodeURIComponent(slug)}` : null;
     }
     case "COLLECTION": {
       const id = link.referenceId?.trim();
       if (!id) return null;
       const slug = ctx.collectionSlugs?.[id];
-      return slug ? `/collections/${encodeURIComponent(slug)}` : "/collections";
+      return slug ? `/collections/${encodeURIComponent(slug)}` : null;
     }
     case "CATEGORY": {
       const id = link.referenceId?.trim();
       if (!id) return null;
       const slug = ctx.categorySlugs?.[id];
-      return slug ? `/categories/${encodeURIComponent(slug)}` : "/products";
+      return slug ? `/categories/${encodeURIComponent(slug)}` : null;
     }
     default:
       return null;
