@@ -68,6 +68,8 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      # API types are generated from the backend's exported OpenAPI file (UAE-G646).
+      - run: npm run openapi:generate -- --check
       - run: npm run typecheck
 
   test:
