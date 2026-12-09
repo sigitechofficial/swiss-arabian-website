@@ -2463,6 +2463,8 @@
   "checkout.stripe.secured": "Secured by Stripe — your card details never touch our servers.",
   "checkout.stripe.appleHint": "You’ll confirm the payment with Face ID, Touch ID, or your device passcode.",
   "checkout.stripe.googleHint": "You’ll pick one of the cards saved in your Google account.",
+  "checkout.stripe.appleUnavailable": "Apple Pay isn’t available on this device or browser. Choose Card or another way to pay.",
+  "checkout.stripe.googleUnavailable": "Google Pay isn’t available in this browser. Add a card to Google Pay in Chrome, or choose Card or another way to pay.",
   "checkout.paymob.threeDs.cancelled": "Payment was cancelled. You can try again with the same card.",
   "checkout.paymob.threeDs.title": "Confirming your payment",
   "checkout.paymob.threeDs.dontClose": "Please do not close or refresh this page",

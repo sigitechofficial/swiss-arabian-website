@@ -678,23 +678,10 @@ export function BillingSection({
 
 /* ——— Payment ——— */
 
-const CARD_PROVIDER_NAMES: Record<NonNullable<PayRow["provider"]>, string> = {
-  stripe: "Stripe",
-  paymob: "Paymob",
-};
-
-/** `nameProvider`: more than one card option is on offer, so each one says whose it is. */
-export function payTitle(
-  row: PayRow,
-  t: SapilTranslator,
-  nameProvider = false,
-): string {
-  if (row.kind === "card") {
-    return nameProvider && row.provider
-      ? t("checkout.payCardVia", {
-          provider: CARD_PROVIDER_NAMES[row.provider],
-        })
-      : t("checkout.payCard");
+export function payTitle(row: PayRow, t: SapilTranslator): string {
+  // One row per way to pay, never a provider's name (C90).
+  if (row.kind === "card" || row.method?.methodType?.toUpperCase() === "CARD") {
+    return t("checkout.payCard");
   }
   if (row.kind === "apple_pay") return t("checkout.payApple");
   if (row.kind === "google_pay") return t("checkout.payGoogle");
@@ -735,13 +722,6 @@ export function payNote(row: PayRow, t: SapilTranslator): string | undefined {
   if (isCashMethod(method)) return t("checkout.payCashNote");
   if (usesHostedRedirect(method)) return t("checkout.payRedirectNote");
   return undefined;
-}
-
-function groupTitle(group: PayGroup, t: SapilTranslator): string | null {
-  if (group.id === "stripe") return "Stripe";
-  if (group.id === "paymob") return "Paymob";
-  if (group.id === "other") return t("checkout.payGroupOther");
-  return null;
 }
 
 const PAY_KIND_KEY = {
@@ -792,8 +772,6 @@ export function PaymentSection({
 }) {
   const t = useSapilCopy();
   const rows = groups.flatMap((group) => group.rows);
-  const severalCards = rows.filter((row) => row.kind === "card").length > 1;
-  const showGroupTitles = groups.length > 1;
   return (
     <CheckoutBox
       id="checkout-payment"
@@ -811,14 +789,13 @@ export function PaymentSection({
       ) : rows.length ? (
         <div className="flex flex-col gap-[20px]">
           {groups.map((group) => {
-            const title = showGroupTitles ? groupTitle(group, t) : null;
             const options: RadioCardOption[] = group.rows.map((row) => {
               const isTabby = Boolean(
                 row.method && isTabbyPaymentMethod(row.method),
               );
               return {
                 value: row.key,
-                title: payTitle(row, t, severalCards),
+                title: payTitle(row, t),
                 description: payNote(row, t),
                 logos:
                   row.kind === "card" ? (
@@ -835,14 +812,9 @@ export function PaymentSection({
             });
             return (
               <div key={group.id}>
-                {title ? (
-                  <h3 className="font-sapil-sans text-[15px] font-[600] leading-[1.3] tracking-normal mb-[10px]">
-                    {title}
-                  </h3>
-                ) : null}
                 <RadioCardGroup
                   name="payMethod"
-                  aria-label={title ?? t("checkout.payment")}
+                  aria-label={t("checkout.payment")}
                   options={options}
                   value={activeKey ?? ""}
                   onValueChange={(key) => {

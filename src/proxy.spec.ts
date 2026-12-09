@@ -140,6 +140,14 @@ describe("proxy: only the brand's own addresses", () => {
     expect((await proxy(request("/sp.localhost__3045/en"))).status).toBe(404);
   });
 
+  it("answers a /.well-known file the website does not ship with 404, never the page tree", async () => {
+    for (const path of ["/.well-known/foo", "/.well-known/", "/.well-known/apple-app-site-association"]) {
+      const response = await proxy(request(path));
+      expect(response.status).toBe(404);
+      expect(response.headers.get("x-middleware-next")).toBeNull();
+    }
+  });
+
   it("still serves static files and /.well-known (e.g. Apple Pay domain check)", async () => {
     expect((await proxy(request("/images/logo.png"))).headers.get("x-middleware-next")).toBe("1");
     expect(
