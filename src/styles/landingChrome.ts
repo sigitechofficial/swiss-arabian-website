@@ -107,7 +107,7 @@ export const collectionGridArtwork =
   "grid grid-cols-4 gap-4 max-[1100px]:grid-cols-2 max-[480px]:gap-3";
 
 export const collectionCardArtwork =
-  "group/card relative isolate flex aspect-[9/13] items-end justify-center overflow-hidden rounded-[4px] bg-[var(--cream-2,#f3ebda)] text-white";
+  "group/card relative isolate flex aspect-[9/13] items-end justify-center overflow-hidden rounded-[4px] bg-[var(--cream-2)] text-white";
 
 export const collectionArtWhole =
   "absolute inset-0 -z-[2] size-full object-cover object-center transition-transform duration-[800ms] ease-[cubic-bezier(0.22,0.61,0.36,1)] group-hover/card:scale-[1.03] motion-reduce:transition-none";
