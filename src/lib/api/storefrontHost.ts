@@ -36,9 +36,14 @@ function isPrivateNetworkAddress(host: string): boolean {
 }
 
 /**
- * This machine, under any name it is opened by: localhost, *.localhost, or its address on the local
- * network (a phone on the same Wi-Fi opens http://192.168.x.x:port). None is a registered website, so
- * the local storefront applies, as for localhost; before, a phone got the "not one of our websites" 404.
+ * Names that are never a public website address: localhost, *.localhost, and private network
+ * addresses (10.x, 172.16-31.x, 192.168.x). They resolve to the configured storefront host instead of
+ * being looked up as a website. This holds everywhere, not only on a developer's machine:
+ * - locally, a phone on the same Wi-Fi opens http://192.168.x.x:port (it got the "not one of our
+ *   websites" 404 before);
+ * - on Azure, internal requests such as health probes reach the container by its 10.x address; they
+ *   now use the configured host (or none) instead of sending the raw IP to the backend as an unknown
+ *   site. Shoppers always arrive through public hosts, so their requests are unaffected.
  */
 export function isLoopbackHost(host: string): boolean {
   const normalized = host.toLowerCase().replace(/:\d+$/, "");
@@ -47,7 +52,21 @@ export function isLoopbackHost(host: string): boolean {
     normalized === "127.0.0.1" ||
     normalized === "[::1]" ||
     normalized.endsWith(".localhost") ||
-    isPrivateNetworkAddress(normalized)
+    isPrivateNetworkAddress(normalized) ||
+    localDevHosts().has(normalized)
+  );
+}
+
+/**
+ * Extra names of this machine for local testing, such as an ngrok tunnel opened from a phone
+ * (`NEXT_PUBLIC_LOCAL_DEV_HOSTS=name.ngrok-free.dev`, comma-separated). Never set on a deployed site.
+ */
+function localDevHosts(): ReadonlySet<string> {
+  return new Set(
+    (process.env.NEXT_PUBLIC_LOCAL_DEV_HOSTS ?? "")
+      .split(",")
+      .map((host) => host.trim().toLowerCase())
+      .filter(Boolean),
   );
 }
 
