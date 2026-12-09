@@ -4,6 +4,10 @@ import { useRef } from "react";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import { LocaleLink } from "@/lib/i18n/LocaleLink";
 import { resolveCatalogImageUrl } from "@/features/catalog/utils/resolveCatalogImageUrl";
+import { optimizedImageUrl } from "@/lib/images/optimizedImageUrl";
+
+/** The note circle is at most 128 px wide (`notesStrip`); the optimiser serves it at 2x (C24). */
+const NOTE_IMAGE_WIDTH = 128;
 import { useFragranceNotes } from "@/features/merchandising";
 import { fragranceNotesPlpHref } from "@/features/merchandising/utils/visibleFragranceNoteTiles";
 import {
@@ -59,7 +63,17 @@ export function LandingNotes({ heading }: LandingNotesProps = {}) {
               <li key={tile.code || tile.fragranceFamily}>
                 <LocaleLink className={`${notesItem} group/note`} href={fragranceNotesPlpHref(tile.fragranceFamily)}>
                   <span className={notesArt}>
-                    {imageUrl ? <img src={imageUrl} alt="" loading="lazy" /> : null}
+                    {imageUrl ? (
+                      // A small resized picture, not the 1000 px original (C24).
+                      <img
+                        src={optimizedImageUrl(imageUrl, NOTE_IMAGE_WIDTH)}
+                        alt=""
+                        width={NOTE_IMAGE_WIDTH}
+                        height={NOTE_IMAGE_WIDTH}
+                        loading="lazy"
+                        decoding="async"
+                      />
+                    ) : null}
                   </span>
                   <span className={notesLabel}>{tile.name}</span>
                 </LocaleLink>
