@@ -19,7 +19,7 @@ export const catalogHeroMediaPhone =
   "max-[767px]:h-[150px] max-[767px]:max-h-none max-[767px]:min-h-0 max-[767px]:rounded-[4px]";
 
 export const catalogHeroPanelPhone =
-  "max-[767px]:items-start max-[767px]:bg-transparent max-[767px]:px-0 max-[767px]:pt-3 max-[767px]:pb-0 max-[767px]:text-start max-[767px]:text-[var(--ink,#241f1b)]";
+  "max-[767px]:items-start max-[767px]:bg-transparent max-[767px]:px-0 max-[767px]:pt-3 max-[767px]:pb-0 max-[767px]:text-start max-[767px]:text-[var(--ink)]";
 
 /** The store banner on phones: edge to edge, full width, natural height (never cropped). */
 export const catalogBannerPhone =
@@ -33,7 +33,7 @@ export const catalogEmPhone = "max-[767px]:text-copper";
 
 /** The description under the title on phones (long ones open with "Read more", CatalogHero). */
 export const catalogIntroPhone =
-  "max-[767px]:mt-2 max-[767px]:text-[0.875rem] max-[767px]:leading-[1.55] max-[767px]:text-[var(--ink-2,#5b5148)]";
+  "max-[767px]:mt-2 max-[767px]:text-[0.875rem] max-[767px]:leading-[1.55] max-[767px]:text-[var(--ink-2)]";
 
 export const catalogIntroClamped = "max-[767px]:line-clamp-4";
 
@@ -103,7 +103,7 @@ export const priceInput =
  * bottom edge, set by CatalogToolbar) so Filters and Sort stay at hand (UAE C87).
  */
 export const toolbar =
-  "flex flex-nowrap items-center justify-between gap-[var(--sp-3)] pb-[var(--sp-4)] max-[860px]:sticky max-[860px]:top-[var(--listing-sticky-top,0px)] max-[860px]:z-20 max-[860px]:-mx-[var(--chrome-edge,1rem)] max-[860px]:mb-3 max-[860px]:gap-2 max-[860px]:border-b max-[860px]:border-[var(--line,#d9ccb4)] max-[860px]:bg-[var(--cream,#faf6ee)] max-[860px]:px-[var(--chrome-edge,1rem)] max-[860px]:py-2";
+  "flex flex-nowrap items-center justify-between gap-[var(--sp-3)] pb-[var(--sp-4)] max-[860px]:sticky max-[860px]:top-[var(--listing-sticky-top,0px)] max-[860px]:z-20 max-[860px]:-mx-[var(--chrome-edge,1rem)] max-[860px]:mb-3 max-[860px]:gap-2 max-[860px]:border-b max-[860px]:border-[var(--line)] max-[860px]:bg-[var(--cream)] max-[860px]:px-[var(--chrome-edge,1rem)] max-[860px]:py-2";
 
 export const filtersButton =
   "hidden cursor-pointer items-center gap-[0.4rem] rounded-full border border-[var(--line)] bg-white px-4 text-[0.82rem] font-semibold tracking-[0.04em] text-[var(--ink)]! max-[860px]:inline-flex max-[860px]:min-h-9 max-[860px]:px-[0.85rem] max-[860px]:text-[0.78rem]";
