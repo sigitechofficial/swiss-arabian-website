@@ -2,6 +2,7 @@ import type { ProductSeoPackage } from "@/lib/seo/productSeo";
 import type { SeoFaqContent } from "@/features/seo-faq/seoFaq";
 import type { CollectionSeoContent } from "@/features/seo-footer/collectionSeoTextView";
 import { apiGet } from "@/lib/api/apiClient";
+import { productBadgeFromApi } from "../constants/productBadges";
 import { ApiClientError } from "@/lib/api/apiError";
 import {
   storefrontContextQuery,
@@ -168,6 +169,8 @@ type ApiCatalogProduct = {
   sellabilityStatus?: string | null;
   blockReasons?: string[] | null;
   tags?: string[] | null;
+  /** UAE-G645: the card's badge from the market's rules (NEW, BEST_SELLER) or null. */
+  merchBadge?: string | null;
   concentration?: string | null;
   houseCollection?: string | null;
   featuredNote?: string | null;
@@ -320,6 +323,7 @@ function mapProduct(raw: ApiCatalogProduct, marketCurrency?: string | null): Pro
     fewLeft: readFewLeft(raw.inventorySummary),
     blockReasons: raw.blockReasons ?? undefined,
     tags: Array.isArray(raw.tags) ? raw.tags : undefined,
+    merchBadge: productBadgeFromApi(raw.merchBadge),
     tileColor: tileColorKey(raw.tileColor),
     ...markdownFields(raw.priceSummary),
     ...mapListingFacetFields(raw),
