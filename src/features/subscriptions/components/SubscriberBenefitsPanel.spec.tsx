@@ -60,4 +60,34 @@ describe("subscriber benefits card", () => {
     const { container } = render(<SubscriberBenefitsCard view={view({ status: "CANCELLED" })} signupsOpen />);
     expect(container.innerHTML).toBe("");
   });
+
+  it("free delivery shows its terms: minimum order and chosen products", () => {
+    const { rerender } = render(
+      <SubscriberBenefitsCard
+        view={view({ isSubscriber: true, status: "ACTIVE" }, [
+          { benefit: "FREE_DELIVERY", terms: { allProducts: true, minOrderAmount: "150.00", currencyCode: "SAR" } },
+        ])}
+        signupsOpen
+      />,
+    );
+    expect(screen.getByText("Free delivery on shop orders from SAR 150.00.")).toBeTruthy();
+    rerender(
+      <SubscriberBenefitsCard
+        view={view({ isSubscriber: true, status: "ACTIVE" }, [
+          { benefit: "FREE_DELIVERY", terms: { allProducts: false, minOrderAmount: null, currencyCode: "SAR" } },
+        ])}
+        signupsOpen
+      />,
+    );
+    expect(screen.getByText("Free delivery when your bag holds one of the selected products.")).toBeTruthy();
+  });
+
+  it("free samples show how many and from what amount", () => {
+    const one = (terms: Record<string, unknown>) =>
+      view({ isSubscriber: true, status: "ACTIVE" }, [{ benefit: "FREE_SAMPLES", terms }]);
+    const { rerender } = render(<SubscriberBenefitsCard view={one({ quantity: 1, minOrderAmount: null, currencyCode: "QAR" })} signupsOpen />);
+    expect(screen.getByText("A free sample with every shop order.")).toBeTruthy();
+    rerender(<SubscriberBenefitsCard view={one({ quantity: 2, minOrderAmount: "50.00", currencyCode: "QAR" })} signupsOpen />);
+    expect(screen.getByText("2 free samples with every shop order from QAR 50.00.")).toBeTruthy();
+  });
 });

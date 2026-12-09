@@ -6,19 +6,53 @@ import type { Translator } from "@/lib/i18n/messages";
 import { useShopLocale } from "@/lib/i18n/ShopLocaleProvider";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import { formatMarketDate } from "@/lib/format/marketDate";
+import { formatMoney } from "@/lib/format/money";
 import { useMarketTimeZone } from "@/lib/storefront/MarketTimeZoneProvider";
 
 import type { SubscriberBenefitKey, SubscriberBenefitsView } from "../types/subscription.types";
 import { useSubscriberBenefits } from "../hooks/useSubscriberBenefits";
 import { SubscriptionErrorNotice } from "./SubscriptionStates";
 
-/** The benefit's name and one line on what it gives (terms are added by each benefit). */
-export function subscriberBenefitCopy(benefit: SubscriberBenefitKey, t: Translator): { title: string; text: string } {
+type BenefitTerms = Record<string, unknown>;
+
+function text(value: unknown): string | null {
+  return typeof value === "string" && value.trim() ? value : null;
+}
+
+/** The benefit's name and one line on what it gives, with the market's terms. */
+export function subscriberBenefitCopy(
+  benefit: SubscriberBenefitKey,
+  t: Translator,
+  terms: BenefitTerms = {},
+): { title: string; text: string } {
   switch (benefit) {
-    case "FREE_DELIVERY":
-      return { title: t("subs.benefits.freeDelivery.title"), text: t("subs.benefits.freeDelivery.text") };
-    case "FREE_SAMPLES":
-      return { title: t("subs.benefits.freeSamples.title"), text: t("subs.benefits.freeSamples.text") };
+    case "FREE_DELIVERY": {
+      const min = text(terms.minOrderAmount);
+      const amount = min ? formatMoney(min, text(terms.currencyCode)) : "";
+      const chosen = terms.allProducts === false;
+      const line = chosen
+        ? amount
+          ? t("subs.benefits.freeDelivery.chosenMin", { amount })
+          : t("subs.benefits.freeDelivery.chosen")
+        : amount
+          ? t("subs.benefits.freeDelivery.min", { amount })
+          : t("subs.benefits.freeDelivery.text");
+      return { title: t("subs.benefits.freeDelivery.title"), text: line };
+    }
+    case "FREE_SAMPLES": {
+      const min = text(terms.minOrderAmount);
+      const amount = min ? formatMoney(min, text(terms.currencyCode)) : "";
+      const count = typeof terms.quantity === "number" && terms.quantity > 1 ? terms.quantity : 1;
+      const line =
+        count > 1
+          ? amount
+            ? t("subs.benefits.freeSamples.manyMin", { count, amount })
+            : t("subs.benefits.freeSamples.many", { count })
+          : amount
+            ? t("subs.benefits.freeSamples.min", { amount })
+            : t("subs.benefits.freeSamples.text");
+      return { title: t("subs.benefits.freeSamples.title"), text: line };
+    }
     case "BIRTHDAY_COUPON":
       return { title: t("subs.benefits.birthday.title"), text: t("subs.benefits.birthday.text") };
     case "EARLY_ACCESS":
@@ -95,7 +129,7 @@ export function SubscriberBenefitsCard({ view, signupsOpen }: { view: Subscriber
       {benefits.length > 0 ? (
         <ul className="m-0 grid list-none grid-cols-[repeat(auto-fit,minmax(220px,1fr))] gap-3 p-0">
           {benefits.map((item) => {
-            const copy = subscriberBenefitCopy(item.benefit, t);
+            const copy = subscriberBenefitCopy(item.benefit, t, item.terms);
             return (
               <li
                 key={item.benefit}
