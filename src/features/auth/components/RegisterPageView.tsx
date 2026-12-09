@@ -6,6 +6,7 @@ import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import { Controller } from "react-hook-form";
 import { useAuthHref, useRegisterForm } from "../hooks/useAuthForms";
 import { AuthShell } from "./AuthShell";
+import { usePendingCouponCode } from "@/features/promotions/hooks/usePendingCouponCode";
 import { AuthTermsNotice } from "./AuthTermsNotice";
 import { AuthCheckbox } from "./AuthCheckbox";
 import { AuthOtpField } from "./AuthOtpField";
@@ -20,6 +21,7 @@ export function RegisterPageView() {
   const register = useRegisterForm();
   const { form, oauthEnabled, submit, step } = register;
   const t = useShopCopy();
+  const pendingCoupon = usePendingCouponCode();
   const offersWanted = form.watch("marketingConsent") && form.watch("smsConsent");
 
   if (step.kind === "codes") {
@@ -112,7 +114,11 @@ export function RegisterPageView() {
   }
 
   return (
-    <AuthShell heading={t("auth.createAccount")} subtitle={t("auth.register.subtitle")}>
+    <AuthShell
+      heading={t("auth.createAccount")}
+      subtitle={t("auth.register.subtitle")}
+      notice={pendingCoupon ? t("promotions.coupon.waitingForSignIn", { code: pendingCoupon }) : null}
+    >
       <form className="flex w-full flex-col" onSubmit={submit} noValidate>
         {oauthEnabled ? (
           <>

@@ -2,7 +2,6 @@
 
 import { useEffect, useState, type FormEvent } from "react";
 import { usePathname } from "next/navigation";
-import { useLocaleRouter } from "@/lib/i18n/useLocaleRouter";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import { useCouponMutations } from "@/features/cart/hooks/useCouponMutations";
 import { useMarketCurrency } from "@/features/markets/hooks/useMarketCurrency";
@@ -21,7 +20,6 @@ import { couponLoginHref, peekPendingCoupon, takePendingCoupon } from "../utils/
 export function useCouponForm() {
   const t = useShopCopy();
   const pathname = usePathname();
-  const router = useLocaleRouter();
   const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
   const bootstrapped = useAuthStore((s) => s.bootstrapped);
   const promotions = useCartStore((s) => s.promotions);
@@ -43,6 +41,11 @@ export function useCouponForm() {
   const [error, setError] = useState<{ text: string; bag: string } | null>(null);
   /** A code the bag refused (a minimum, a better offer): tried again once the bag changes (gap 14). */
   const [retry, setRetry] = useState<{ code: string; bag: string } | null>(null);
+  /**
+   * A code only signed-in shoppers can use, typed by a guest (C74): the bag says so and offers
+   * sign-in, keeping the code; it is applied when they come back signed in.
+   */
+  const [signIn, setSignIn] = useState<{ code: string; href: string } | null>(null);
   const applied = appliedCoupon(promotions);
   const appliedCode = applied?.code ?? null;
   const fieldError = error && error.bag === bagKey ? error.text : null;
@@ -113,12 +116,13 @@ export function useCouponForm() {
     if (!next || !cartId) return;
     setFieldError(null);
     setRetry(null);
+    setSignIn(null);
     try {
       await apply.mutateAsync(next);
       setCode("");
     } catch (refusal) {
       if (refusal instanceof ApiClientError && refusal.code === "COUPON_REQUIRES_LOGIN") {
-        router.push(couponLoginHref(pathname || "/cart", next));
+        setSignIn({ code: next, href: couponLoginHref(pathname || "/cart", next) });
         return;
       }
       showRefusal(refusal, next);
@@ -151,7 +155,10 @@ export function useCouponForm() {
       setCode(next);
       if (error) setFieldError(null);
       setRetry(null);
+      setSignIn(null);
     },
+    /** The code needs sign-in: its name and the sign-in address that comes back and applies it. */
+    signIn,
     code,
     fieldError,
     applying: apply.isPending,

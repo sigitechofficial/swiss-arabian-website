@@ -580,6 +580,12 @@ html:has([data-navbar][data-topbar-hidden="true"]) .bundle-dock {
   }
 }
 
+/* While a sheet, drawer, menu or dialog covers the page (lib/layout/overlayLock.ts) the floating chat
+   button is hidden, so it never sits on the overlay's own buttons ("Apply filters", UAE-G715). */
+html[data-overlay-open] [data-assistant-launcher] {
+  display: none;
+}
+
 /* Shopping assistant: a hairline scrollbar that only shows while the shopper is in the chat, no arrows. */
 /* Chrome and Edge ignore every ::-webkit-scrollbar rule below as soon as scrollbar-width or
    scrollbar-color is set, and then draw their own thin bar, with arrow buttons on Windows. So the

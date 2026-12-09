@@ -4,6 +4,14 @@ export type HeroSlide = {
   alt: string;
   /** Cover focal point — bottles sit differently on each banner. */
   objectPosition: string;
+  /**
+   * The slide's own words (a discount's slide, for example). When a slide has a title or
+   * lead, the hero shows these while that slide is on screen instead of the section's.
+   */
+  eyebrow?: string;
+  title?: string;
+  lead?: string;
+  cta?: { href: string; label: string } | null;
 };
 
 export const HERO_SLIDES: HeroSlide[] = [

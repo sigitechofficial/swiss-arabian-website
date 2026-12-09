@@ -31,6 +31,7 @@ import {
   type StorefrontFacetOption,
 } from "../types/catalogFacets";
 import type { CatalogPagination as CatalogPaginationMeta } from "../api/catalog.service";
+import { useOverlayLock } from "@/lib/layout/overlayLock";
 
 function priceBounds(products: readonly CatalogProduct[]) {
   const prices = products.map((p) => p.price ?? 0);
@@ -408,19 +409,9 @@ export function ProductCatalogView({
     productsProp!.length === 0 &&
     !hasActiveFilters;
 
-  useEffect(() => {
-    if (!filtersOpen) return;
-    const html = document.documentElement;
-    const { body } = document;
-    const prevHtmlOverflow = html.style.overflow;
-    const prevBodyOverflow = body.style.overflow;
-    html.style.overflow = "hidden";
-    body.style.overflow = "hidden";
-    return () => {
-      html.style.overflow = prevHtmlOverflow;
-      body.style.overflow = prevBodyOverflow;
-    };
-  }, [filtersOpen]);
+  // The filter sheet covers the page on a phone: the page stays put and the floating chat button
+  // hides, so it is not over "Apply filters" (UAE-G715).
+  useOverlayLock(filtersOpen);
 
   // F54: a filter change from further down the page brings the top of the results into view
   // (the shopper stayed where they were, often at the footer once the list got shorter).

@@ -31,8 +31,9 @@ import { useMarketTimeZone } from "@/lib/storefront/MarketTimeZoneProvider";
 import { orderDisplayNumber } from "@/features/orders/utils/orderDisplayNumber";
 
 /**
- * Public order tracking. Proof is the customer's own JWT when signed in, or the
- * one-time `orderAccessToken` issued at order creation — never the order number.
+ * Public order tracking. Proof is the customer's own sign-in, or for a guest the link from the
+ * order email, the email or phone given at checkout, or the access token the checkout kept on
+ * this device (UAE-G716); never the order number alone.
  */
 export function GuestTrackingPageView({ orderNumber }: { orderNumber: string }) {
   const {
@@ -41,33 +42,28 @@ export function GuestTrackingPageView({ orderNumber }: { orderNumber: string }) 
     loading,
     summary,
     timeline,
-    viaGuestToken,
-    token,
+    guestProof,
+    hasProof,
     ownOrder,
     notInAccount,
-    tokenRejected,
-    tokenInput,
-    setTokenInput,
+    proofRejected,
+    contactInput,
+    setContactInput,
     formError: formErrorKind,
     lookup,
   } = useGuestTracking(orderNumber);
   const t = useShopCopy();
   const locale = useShopLocale();
   const timeZone = useMarketTimeZone();
-  // Returns and exchanges here are for a guest holding the order's access token.
-  const guestToken = viaGuestToken && token ? token : "";
+  // Returns and exchanges here are for the guest who opened the order (same proof).
   const afterSales = useGuestOrderAfterSales({
-    orderNumber: guestToken ? (summary?.orderNumber ?? orderNumber) : "",
-    orderAccessToken: guestToken,
+    orderNumber: guestProof ? (summary?.orderNumber ?? orderNumber) : "",
+    proof: guestProof,
     status: summary?.status ?? "",
     fulfillmentStatus: summary?.fulfillmentStatus,
   });
   const formError =
-    formErrorKind === "empty"
-      ? t("track.errToken")
-      : formErrorKind === "isOrderNumber"
-        ? t("track.errIsOrderNumber")
-        : null;
+    formErrorKind === "empty" ? t("track.errContact") : null;
 
   if (loading) {
     return (
@@ -94,7 +90,7 @@ export function GuestTrackingPageView({ orderNumber }: { orderNumber: string }) 
             <div className="mt-3 flex justify-center">
               <AccountStatusPill label={label} tone={tone} />
             </div>
-            {guestToken ? (
+            {guestProof ? (
               <div className="mt-5 flex justify-center">
                 <AfterSalesStart state={afterSales} align="center" />
               </div>
@@ -103,10 +99,10 @@ export function GuestTrackingPageView({ orderNumber }: { orderNumber: string }) 
 
           <OrderTrackingPanel summary={summary} timeline={timeline} />
 
-          {guestToken ? (
+          {guestProof ? (
             <AfterSalesRequestsPanel
               state={afterSales}
-              source={{ mode: "guest", orderNumber: summary.orderNumber, orderAccessToken: guestToken }}
+              source={{ mode: "guest", orderNumber: summary.orderNumber, proof: guestProof }}
             />
           ) : null}
 
@@ -141,35 +137,37 @@ export function GuestTrackingPageView({ orderNumber }: { orderNumber: string }) 
           <p className={checkoutEyebrow}>{t("track.eyebrow")}</p>
           <h1 className={pageTitle}>{t("track.title")}</h1>
           <p className={checkoutNote}>
-            {t("track.enterTokenFor")}{" "}
+            {t("track.enterContactFor")}{" "}
             <span className="font-mono text-sa-primary">{orderNumber}</span>
             {t("orders.guestEnd")}
           </p>
         </header>
 
-        {notInAccount && !token ? (
+        {notInAccount && !hasProof ? (
           <p className={`${checkoutNote} mb-4 text-center`}>
-            {t("track.notInAccount")}
+            {t("track.notInAccountContact")}
           </p>
         ) : null}
 
         <form className={cbox} onSubmit={lookup} noValidate>
           <div className={cboxBody}>
-            {tokenRejected || formError ? (
+            {proofRejected || formError ? (
               <p className={checkoutError} role="alert">
-                {formError ?? t("track.tokenRejected")}
+                {formError ?? t("track.contactRejected")}
               </p>
             ) : null}
             <label className={fldFull}>
-              <span>{t("track.token")}</span>
+              <span>{t("track.contact")}</span>
               <input
                 type="text"
-                name="token"
-                autoComplete="off"
+                name="contact"
+                inputMode="email"
+                autoComplete="email"
                 spellCheck={false}
-                placeholder={t("track.tokenPlaceholder")}
-                value={tokenInput}
-                onChange={(e) => setTokenInput(e.target.value)}
+                dir="ltr"
+                placeholder={t("track.contactPlaceholder")}
+                value={contactInput}
+                onChange={(e) => setContactInput(e.target.value)}
               />
             </label>
             <button type="submit" className={checkoutCta}>

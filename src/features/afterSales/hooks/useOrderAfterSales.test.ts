@@ -50,7 +50,7 @@ describe("useGuestOrderAfterSales", () => {
   it("links a guest to the flow on the tracking page (the token stays in the browser)", () => {
     h.options = allowed;
     const { result } = renderHook(() =>
-      useGuestOrderAfterSales({ orderNumber: "SA-1", orderAccessToken: "tok", status: "DELIVERED" }),
+      useGuestOrderAfterSales({ orderNumber: "SA-1", proof: { orderAccessToken: "tok" }, status: "DELIVERED" }),
     );
     expect(result.current).toMatchObject({ canStart: true, flowHref: "/track/SA-1/return" });
     expect(result.current.flowHref).not.toContain("tok");

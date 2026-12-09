@@ -19,6 +19,7 @@ import {
 import type { HeroSlide } from "../../constants/heroSlides";
 import { HeroSwiper } from "./HeroSwiper";
 import { getImageProps } from "next/image";
+import { useState } from "react";
 import { isOptimizableImageSrc } from "@/lib/images/remoteImagePatterns";
 
 export type LandingHeroCta = {
@@ -125,6 +126,16 @@ export function LandingHero({
   const cmsMobile = mobileImage?.trim() || cmsDesktop;
   const useCmsMedia = Boolean(cmsDesktop);
   const useCmsSlides = !useCmsMedia && Boolean(slides?.length);
+  const [slideIndex, setSlideIndex] = useState(0);
+  // A slide with its own title or lead (a discount's slide) speaks for itself while it is on
+  // screen: its own words and button, not the section's.
+  const activeSlide = useCmsSlides ? slides?.[slideIndex] : undefined;
+  const ownWords = Boolean(activeSlide?.title || activeSlide?.lead);
+  const shownEyebrow = ownWords ? activeSlide?.eyebrow : eyebrow;
+  const shownTitle = ownWords ? activeSlide?.title : title;
+  const shownLead = ownWords ? activeSlide?.lead : lead;
+  const shownPrimary = ownWords ? activeSlide?.cta ?? null : primaryCta;
+  const shownSecondary = ownWords ? null : secondaryCta;
 
   return (
     <section className={hero} aria-labelledby="heroTitle">
@@ -137,26 +148,27 @@ export function LandingHero({
             autoplay={autoplay}
             autoplayIntervalMs={autoplayIntervalMs}
             showNavigation={showNavigation}
+            onSlideChange={setSlideIndex}
           />
         )}
         <div className={heroGlow} />
       </div>
       <div className={`${pageContainer} ${heroInner}`}>
-        {eyebrow ? <p className={heroEyebrow}>{eyebrow}</p> : null}
+        {shownEyebrow ? <p className={heroEyebrow}>{shownEyebrow}</p> : null}
         <p className={heroTitle} id="heroTitle">
-          {title}
+          {shownTitle}
         </p>
-        {lead ? <p className={heroLead}>{lead}</p> : null}
-        {primaryCta || secondaryCta ? (
+        {shownLead ? <p className={heroLead}>{shownLead}</p> : null}
+        {shownPrimary || shownSecondary ? (
           <div className={heroCta}>
-            {primaryCta ? (
-              <HeroCtaLink className={heroBtnSolid} href={primaryCta.href}>
-                {primaryCta.label}
+            {shownPrimary ? (
+              <HeroCtaLink className={heroBtnSolid} href={shownPrimary.href}>
+                {shownPrimary.label}
               </HeroCtaLink>
             ) : null}
-            {secondaryCta ? (
-              <HeroCtaLink className={heroBtnGhost} href={secondaryCta.href}>
-                {secondaryCta.label}
+            {shownSecondary ? (
+              <HeroCtaLink className={heroBtnGhost} href={shownSecondary.href}>
+                {shownSecondary.label}
               </HeroCtaLink>
             ) : null}
           </div>

@@ -2,7 +2,9 @@
 
 import { useEffect, useMemo, useState, type CSSProperties } from "react";
 import { AnimatePresence, m } from "framer-motion";
+import { CmsCtaLink } from "@/features/cms/components/CmsCtaLink";
 import { useAnnouncementBar } from "@/features/cms/hooks/useCmsGlobalRegion";
+import { resolveCmsLink } from "@/features/cms/utils/resolveCmsLink";
 import { topbarTicker, topbarTickerLine } from "@/styles/siteChrome";
 
 const DEFAULT_INTERVAL_MS = 3500;
@@ -57,6 +59,8 @@ export function TopbarTicker() {
     );
   }
 
+  const href = resolveCmsLink(announcement.items[index]?.link ?? null);
+
   const style = {
     ...(cmsData.backgroundColor
       ? { backgroundColor: cmsData.backgroundColor }
@@ -76,7 +80,14 @@ export function TopbarTicker() {
           exit={{ opacity: 0 }}
           transition={{ duration: 0.4, ease: [0.4, 0, 0.2, 1] }}
         >
-          {messages[index]}
+          {href ? (
+            // A message with a link (e.g. a discount's top bar message) opens it.
+            <CmsCtaLink href={href} className="text-inherit no-underline hover:underline">
+              {messages[index]}
+            </CmsCtaLink>
+          ) : (
+            messages[index]
+          )}
         </m.p>
       </AnimatePresence>
     </div>

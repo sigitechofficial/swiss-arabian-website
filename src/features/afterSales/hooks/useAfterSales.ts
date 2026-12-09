@@ -42,6 +42,7 @@ import type {
   ExchangeEstimateDto,
   ReturnEstimateDto,
 } from "../types/afterSales";
+import type { TrackingProof } from "@/features/tracking/api/orderTracking.service";
 
 /** Up to two retries, for transient failures only: a 4xx (not found, forbidden) is final. */
 const retryTransientTwice = retryTransientFailures(2);
@@ -112,12 +113,12 @@ export function useCustomerExchangeDetail(exchangeRequestId: string | null) {
   );
 }
 
-export function useGuestReturns(orderNumber: string, orderAccessToken: string | null) {
+export function useGuestReturns(orderNumber: string, proof: TrackingProof | null) {
   return useApiQuery(
     afterSalesKeys.guestReturns(orderNumber),
-    () => listGuestReturns(orderNumber, orderAccessToken!),
+    () => listGuestReturns(orderNumber, proof!),
     {
-      enabled: Boolean(orderNumber && orderAccessToken),
+      enabled: Boolean(orderNumber && proof),
       retry: retryTransientTwice,
     },
   );
@@ -125,13 +126,13 @@ export function useGuestReturns(orderNumber: string, orderAccessToken: string | 
 
 export function useGuestExchanges(
   orderNumber: string,
-  orderAccessToken: string | null,
+  proof: TrackingProof | null,
 ) {
   return useApiQuery(
     afterSalesKeys.guestExchanges(orderNumber),
-    () => listGuestExchanges(orderNumber, orderAccessToken!),
+    () => listGuestExchanges(orderNumber, proof!),
     {
-      enabled: Boolean(orderNumber && orderAccessToken),
+      enabled: Boolean(orderNumber && proof),
       retry: retryTransientTwice,
     },
   );
@@ -148,14 +149,14 @@ export function useCustomerAfterSalesOptions(orderId: string, enabled = true) {
 
 export function useGuestAfterSalesOptions(
   orderNumber: string,
-  orderAccessToken: string | null,
+  proof: TrackingProof | null,
   enabled = true,
 ) {
   return useApiQuery(
     afterSalesKeys.guestOptions(orderNumber),
-    () => getGuestAfterSalesOptions(orderNumber, orderAccessToken!),
+    () => getGuestAfterSalesOptions(orderNumber, proof!),
     {
-      enabled: Boolean(orderNumber && orderAccessToken) && enabled,
+      enabled: Boolean(orderNumber && proof) && enabled,
       retry: retryTransientTwice,
     },
   );
@@ -189,11 +190,11 @@ export function useAfterSalesMutations() {
     (vars: {
       orderNumber: string;
       dto: CreateReturnDto;
-      orderAccessToken: string;
+      proof: TrackingProof;
     }) =>
       createGuestReturn(vars.orderNumber, {
         ...vars.dto,
-        orderAccessToken: vars.orderAccessToken,
+        ...vars.proof,
       }),
     { onSuccess: invalidateAll },
   );
@@ -202,11 +203,11 @@ export function useAfterSalesMutations() {
     (vars: {
       orderNumber: string;
       dto: CreateExchangeDto;
-      orderAccessToken: string;
+      proof: TrackingProof;
     }) =>
       createGuestExchange(vars.orderNumber, {
         ...vars.dto,
-        orderAccessToken: vars.orderAccessToken,
+        ...vars.proof,
       }),
     { onSuccess: invalidateAll },
   );
@@ -222,7 +223,7 @@ export function useAfterSalesMutations() {
 /** The order a return form is for: the signed-in owner's, or a guest order with its proof. */
 export type ReturnOrderTarget =
   | { mode: "customer"; orderId: string }
-  | { mode: "guest"; orderNumber: string; orderAccessToken: string };
+  | { mode: "guest"; orderNumber: string; proof: TrackingProof };
 
 const ESTIMATE_DEBOUNCE_MS = 400;
 
@@ -246,7 +247,7 @@ export function useReturnEstimate(
         ? estimateCustomerReturn(target.orderId, body)
         : estimateGuestReturn(target.orderNumber, {
             ...body,
-            orderAccessToken: target.orderAccessToken,
+            ...target.proof,
           });
     },
     {
@@ -281,7 +282,7 @@ export function useReturnsPolicy(source: ReturnsPolicySource, enabled = true) {
     source.mode === "customer"
       ? Boolean(source.orderId)
       : source.mode === "guest"
-        ? Boolean(source.orderNumber && source.orderAccessToken)
+        ? Boolean(source.orderNumber && source.proof)
         : Boolean(source.zoneCode);
   return useApiQuery(
     key,
@@ -289,7 +290,7 @@ export function useReturnsPolicy(source: ReturnsPolicySource, enabled = true) {
       source.mode === "customer"
         ? getCustomerOrderReturnsPolicy(source.orderId)
         : source.mode === "guest"
-          ? getGuestOrderReturnsPolicy(source.orderNumber, source.orderAccessToken)
+          ? getGuestOrderReturnsPolicy(source.orderNumber, source.proof)
           : getMarketReturnsPolicy(source.zoneCode),
     {
       enabled: ready && enabled,
@@ -306,7 +307,7 @@ function targetRef(target: ReturnOrderTarget): string {
 function targetReady(target: ReturnOrderTarget): boolean {
   return target.mode === "customer"
     ? Boolean(target.orderId)
-    : Boolean(target.orderNumber && target.orderAccessToken);
+    : Boolean(target.orderNumber && target.proof);
 }
 
 /** Lines of the order with the units still free for a return or an exchange. */
@@ -319,7 +320,7 @@ export function useAfterSalesEligibility(
     () =>
       target.mode === "customer"
         ? getCustomerEligibility(target.orderId, kind!)
-        : getGuestEligibility(target.orderNumber, target.orderAccessToken, kind!),
+        : getGuestEligibility(target.orderNumber, target.proof, kind!),
     { enabled: targetReady(target) && Boolean(kind), retry: retryTransientTwice },
   );
 }
@@ -335,7 +336,7 @@ export function useExchangeOptions(
     () =>
       target.mode === "customer"
         ? getCustomerExchangeOptions(target.orderId, locale)
-        : getGuestExchangeOptions(target.orderNumber, target.orderAccessToken, locale),
+        : getGuestExchangeOptions(target.orderNumber, target.proof, locale),
     { enabled: targetReady(target) && enabled, retry: retryTransientTwice, staleTime: 60_000 },
   );
 }
@@ -360,7 +361,7 @@ export function useExchangeEstimate(
         ? estimateCustomerExchange(target.orderId, body)
         : estimateGuestExchange(target.orderNumber, {
             ...body,
-            orderAccessToken: target.orderAccessToken,
+            ...target.proof,
           });
     },
     {

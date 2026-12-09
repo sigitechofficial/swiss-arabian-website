@@ -661,7 +661,7 @@ function refusalText(code: string, copy: ReturnType<typeof useAssistantCopy>, ex
     case "NO_ELIGIBLE_ORDER":
       return copy(exchange ? "assistant.exchangeFlow.refusal.noOrder" : "assistant.returnFlow.refusal.noOrder");
     case "GUEST_ORDER_NOT_FOUND":
-      return copy("assistant.guestReturn.notFound");
+      return copy("assistant.guestReturn.notFoundContact");
     case "FLOW_ALREADY_OPEN":
       return copy("assistant.returnFlow.refusal.alreadyOpen");
     case "DAILY_FLOW_LIMIT":

@@ -409,6 +409,11 @@ export const shipCopy = {
   checkout: shipCopyCheckout,
 } as const;
 
+/** "Show 2 more notes" disclosure under the bag's offer notes. */
+export const shipMore = "m-0";
+export const shipMoreSummary =
+  "cursor-pointer list-none underline underline-offset-2 [&::-webkit-details-marker]:hidden";
+
 export const shipCopyFree = {
   drawer:
     "flex items-center gap-2 text-[0.98rem] font-[650] tracking-[0.01em] text-[#2f7d4a] group-data-[whoop]/ship:animate-ship-whoop-msg motion-reduce:animate-none",

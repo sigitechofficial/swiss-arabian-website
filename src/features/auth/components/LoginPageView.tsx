@@ -6,6 +6,7 @@ import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import { Controller } from "react-hook-form";
 import { PhoneNumberField } from "@/components/ui/PhoneNumberField";
 import { maskEmail, phoneEnding, useAuthHref, useLoginFlow } from "../hooks/useAuthForms";
+import { usePendingCouponCode } from "@/features/promotions/hooks/usePendingCouponCode";
 import { AuthMethodTabs } from "./AuthMethodTabs";
 import { AuthShell } from "./AuthShell";
 import { AuthTermsNotice } from "./AuthTermsNotice";
@@ -45,6 +46,7 @@ export function LoginPageView() {
   const t = useShopCopy();
   // A password reset still ends on the page the shopper signed in from (?returnTo=).
   const forgotHref = useAuthHref("/forgot-password");
+  const pendingCoupon = usePendingCouponCode();
 
   const heading =
     step.kind === "code-confirm"
@@ -63,7 +65,11 @@ export function LoginPageView() {
         : t("auth.login.subtitle");
 
   return (
-    <AuthShell heading={heading} subtitle={subtitle}>
+    <AuthShell
+      heading={heading}
+      subtitle={subtitle}
+      notice={pendingCoupon ? t("promotions.coupon.waitingForSignIn", { code: pendingCoupon }) : null}
+    >
       {step.kind === "password" ? (
         <form
           className="flex w-full flex-col"

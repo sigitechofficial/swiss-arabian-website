@@ -20,6 +20,7 @@ import { afterSalesOptionLabel, afterSalesStatusLabel } from "../utils/eligibili
 import { useRequestDate } from "../hooks/useRequestDate";
 import { requestUnitCount } from "../utils/requestUnits";
 import { orderDisplayNumber } from "@/features/orders/utils/orderDisplayNumber";
+import type { TrackingProof } from "@/features/tracking/api/orderTracking.service";
 
 function statusTone(status: string): AccountStatusTone {
   switch (status?.toUpperCase()) {
@@ -251,11 +252,11 @@ export function GuestReturnRequestCard({
 export function GuestExchangeRequestCard({
   item,
   orderNumber,
-  orderAccessToken,
+  proof,
 }: {
   item: StorefrontExchangeSummaryView;
   orderNumber: string;
-  orderAccessToken: string;
+  proof: TrackingProof;
 }) {
   const t = useShopCopy();
   const formatDate = useRequestDate();
@@ -284,7 +285,7 @@ export function GuestExchangeRequestCard({
       <ExchangeMoneyPanel
         exchangeRequestId={item.exchangeRequestId}
         money={item.money}
-        guest={{ orderNumber, orderAccessToken }}
+        guest={{ orderNumber, proof }}
       />
     </article>
   );

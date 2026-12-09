@@ -18,6 +18,7 @@ import type {
   StorefrontReturnDetailView,
   StorefrontReturnListView,
 } from "../types/afterSales";
+import type { TrackingProof } from "@/features/tracking/api/orderTracking.service";
 
 export const AFTER_SALES_PAGE_SIZE = 20;
 
@@ -98,16 +99,17 @@ export async function getCustomerAfterSalesOptions(
   );
 }
 
-function guestQuery(orderAccessToken: string): string {
-  return new URLSearchParams({ orderAccessToken }).toString();
+/** A guest's proof as query parameters (the email link, checkout contact or access token). */
+function guestQuery(proof: TrackingProof): string {
+  return new URLSearchParams(proof as Record<string, string>).toString();
 }
 
 export async function listGuestReturns(
   orderNumber: string,
-  orderAccessToken: string,
+  proof: TrackingProof,
 ): Promise<StorefrontReturnListView> {
   return apiGet<StorefrontReturnListView>(
-    `/storefront/returns/order/${encodeURIComponent(orderNumber)}?${guestQuery(orderAccessToken)}`,
+    `/storefront/returns/order/${encodeURIComponent(orderNumber)}?${guestQuery(proof)}`,
     { skipAuth: true },
   );
 }
@@ -118,10 +120,10 @@ export async function listGuestReturns(
  */
 export async function getGuestAfterSalesOptions(
   orderNumber: string,
-  orderAccessToken: string,
+  proof: TrackingProof,
 ): Promise<AfterSalesOptions> {
   return apiGet<AfterSalesOptions>(
-    `/storefront/returns/order/${encodeURIComponent(orderNumber)}/options?${guestQuery(orderAccessToken)}`,
+    `/storefront/returns/order/${encodeURIComponent(orderNumber)}/options?${guestQuery(proof)}`,
   );
 }
 
@@ -138,10 +140,10 @@ export async function createGuestReturn(
 
 export async function listGuestExchanges(
   orderNumber: string,
-  orderAccessToken: string,
+  proof: TrackingProof,
 ): Promise<StorefrontExchangeListView> {
   return apiGet<StorefrontExchangeListView>(
-    `/storefront/exchanges/order/${encodeURIComponent(orderNumber)}?${guestQuery(orderAccessToken)}`,
+    `/storefront/exchanges/order/${encodeURIComponent(orderNumber)}?${guestQuery(proof)}`,
     { skipAuth: true },
   );
 }
@@ -203,11 +205,11 @@ export async function requestGuestDifferencePayment(
 export async function syncGuestDifferencePayment(
   orderNumber: string,
   exchangeRequestId: string,
-  orderAccessToken: string,
+  proof: TrackingProof,
 ): Promise<ExchangeDifferencePaymentResult> {
   return apiPost<ExchangeDifferencePaymentResult>(
     `/storefront/exchanges/order/${encodeURIComponent(orderNumber)}/${encodeURIComponent(exchangeRequestId)}/sync-difference-payment`,
-    { orderAccessToken },
+    { ...proof },
     { skipAuth: true },
   );
 }
@@ -246,10 +248,10 @@ export async function getCustomerOrderReturnsPolicy(
 
 export async function getGuestOrderReturnsPolicy(
   orderNumber: string,
-  orderAccessToken: string,
+  proof: TrackingProof,
 ): Promise<ReturnsPolicySummary> {
   return apiGet<ReturnsPolicySummary>(
-    `/storefront/returns/order/${encodeURIComponent(orderNumber)}/policy?${guestQuery(orderAccessToken)}`,
+    `/storefront/returns/order/${encodeURIComponent(orderNumber)}/policy?${guestQuery(proof)}`,
     { skipAuth: true },
   );
 }
@@ -276,11 +278,11 @@ export async function getCustomerEligibility(
 
 export async function getGuestEligibility(
   orderNumber: string,
-  orderAccessToken: string,
+  proof: TrackingProof,
   kind: AfterSalesKind,
 ): Promise<AfterSalesEligibility> {
   return apiGet<AfterSalesEligibility>(
-    `/storefront/${kind === "return" ? "returns" : "exchanges"}/order/${encodeURIComponent(orderNumber)}/eligibility?${guestQuery(orderAccessToken)}`,
+    `/storefront/${kind === "return" ? "returns" : "exchanges"}/order/${encodeURIComponent(orderNumber)}/eligibility?${guestQuery(proof)}`,
   );
 }
 
@@ -300,10 +302,10 @@ export async function getCustomerExchangeOptions(
 
 export async function getGuestExchangeOptions(
   orderNumber: string,
-  orderAccessToken: string,
+  proof: TrackingProof,
   locale: string | null,
 ): Promise<ExchangeOptions> {
-  const query = [guestQuery(orderAccessToken), localeQuery(locale)].filter(Boolean).join("&");
+  const query = [guestQuery(proof), localeQuery(locale)].filter(Boolean).join("&");
   return apiGet<ExchangeOptions>(
     `/storefront/exchanges/order/${encodeURIComponent(orderNumber)}/options?${query}`,
   );

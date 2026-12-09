@@ -4,7 +4,10 @@
   "secureMore": " · nothing is charged until you place the order",
   "progress": "Checkout progress",
   "stepBag": "Bag",
-  "stepBagHint": { "one": "{count} item · {amount}", "other": "{count} items · {amount}" },
+  "stepBagHint": {
+    "one": "{count} item · {amount}",
+    "other": "{count} items · {amount}"
+  },
   "stepBagOpen": "Bag, done. Open your bag",
   "stepDelivery": "Delivery",
   "stepDeliveryHint": "Address and speed",
@@ -50,7 +53,10 @@
   "methodNone": "No delivery options are available for this address right now.",
   "methodFree": "Free",
   "etaRange": "{min}–{max} working days",
-  "etaDays": { "one": "{count} working day", "other": "{count} working days" },
+  "etaDays": {
+    "one": "{count} working day",
+    "other": "{count} working days"
+  },
   "continue": "Continue to payment",
   "keepShopping": "← Keep shopping",
   "fixErrors": "Check the highlighted fields.",
@@ -98,6 +104,8 @@
   "promoApplying": "Applying…",
   "promoReplace": "Replace",
   "promoApplied": "{code} applied",
+  "promoSignInToUse": "{code} is for signed-in shoppers. Sign in or create an account, and we’ll apply it to your bag.",
+  "promoSignInLink": "Sign in to use it",
   "promoRemove": "Remove",
   "promoRemoving": "Removing…",
   "subtotal": "Subtotal",
@@ -132,7 +140,10 @@
   "toPay": "To pay",
   "taxIncluded": "Includes {amount} {label}",
   "freeGift": "Free gift",
-  "leftOut": { "one": "1 item in your bag can’t be ordered online and won’t be included.", "other": "{count} items in your bag can’t be ordered online and won’t be included." },
+  "leftOut": {
+    "one": "1 item in your bag can’t be ordered online and won’t be included.",
+    "other": "{count} items in your bag can’t be ordered online and won’t be included."
+  },
   "trustSecure": "Secure checkout",
   "trustFreeOver": "Free delivery over {amount}",
   "trustFreeOverMethod": "Free {method} over {amount}",
