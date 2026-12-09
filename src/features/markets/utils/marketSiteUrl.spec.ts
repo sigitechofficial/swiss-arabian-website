@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { analyticsSiteFields } from "@/components/layout/AnalyticsScripts";
-import { marketPageUrl, marketSiteUrl } from "./marketSiteUrl";
+import { marketPageUrl, marketSiteUrl, sharedAddressFor } from "./marketSiteUrl";
 
 const here = (pathname: string, search = "", hash = "") => ({
   origin: "https://uae.swissarabian.com",
@@ -60,6 +60,36 @@ describe("switching to a market the brand's shared address serves", () => {
     expect(
       marketPageUrl({ zoneCode: "KSA", storefrontUrl: "https://ksa.swissarabian.com" }, SHARED, here("/")),
     ).toBe("https://ksa.swissarabian.com/");
+  });
+});
+
+describe("the shared address the picker uses (UAE C80)", () => {
+  const ORIGIN = "https://shop-dev.example.test";
+
+  it("is the backend's shared address when it names one", () => {
+    expect(sharedAddressFor({ siteMarketCode: null, sharedSiteUrl: "https://swissarabian.com" }, ORIGIN)).toBe(
+      "https://swissarabian.com",
+    );
+    expect(sharedAddressFor({ siteMarketCode: "KSA", sharedSiteUrl: "https://swissarabian.com" }, ORIGIN)).toBe(
+      "https://swissarabian.com",
+    );
+  });
+
+  it("is this address when it has no market of its own, as the proxy reads it", () => {
+    expect(sharedAddressFor({ siteMarketCode: null, sharedSiteUrl: null }, ORIGIN)).toBe(ORIGIN);
+  });
+
+  it("is none on a market website the backend gives no shared address, or before the list loads", () => {
+    expect(sharedAddressFor({ siteMarketCode: "KSA", sharedSiteUrl: null }, ORIGIN)).toBeNull();
+    expect(sharedAddressFor(undefined, ORIGIN)).toBeNull();
+  });
+
+  it("switching on such an address goes to the market's /~CODE page, same page and language", () => {
+    const kwt = { zoneCode: "KWT", storefrontUrl: null, onSharedAddress: true };
+    const shared = sharedAddressFor({ siteMarketCode: null, sharedSiteUrl: null }, ORIGIN);
+    expect(
+      marketPageUrl(kwt, shared, { origin: ORIGIN, pathname: "/~URD1/ar/collections/women", search: "?page=2" }),
+    ).toBe(`${ORIGIN}/~KWT/ar/collections/women?page=2`);
   });
 });
 

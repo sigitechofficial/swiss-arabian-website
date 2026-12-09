@@ -43,7 +43,7 @@ import {
   writeZoneCookie,
 } from "@/features/markets/utils/zoneCookie";
 import type { StorefrontMarket } from "@/features/markets/types/market";
-import { marketPageUrl } from "@/features/markets/utils/marketSiteUrl";
+import { marketPageUrl, sharedAddressFor } from "@/features/markets/utils/marketSiteUrl";
 import {
   choiceServedHere,
   marketOfAddress,
@@ -383,7 +383,7 @@ export function MarketProvider({ children }: { children: ReactNode }) {
       // (its `/~CODE` address): go there, same page and language. Its bag, prices
       // and sign-in belong to that address.
       const elsewhere = market
-        ? marketPageUrl(market, marketsQuery.data?.sharedSiteUrl, {
+        ? marketPageUrl(market, sharedAddressFor(marketsQuery.data, window.location.origin), {
             origin: window.location.origin,
             pathname: window.location.pathname,
             search: window.location.search,
