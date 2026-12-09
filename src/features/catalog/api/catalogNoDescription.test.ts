@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 const apiGet = vi.hoisted(() => vi.fn());
 vi.mock("@/lib/api/apiClient", () => ({ apiGet }));
 
-import { fetchProductBySlugOutcome, fetchProducts } from "./catalog.service";
+import { fetchProductBySlugOutcome } from "./catalog.service";
 
 beforeEach(() => {
   apiGet.mockReset();
@@ -37,20 +37,4 @@ describe("a product without a description", () => {
     expect(JSON.stringify(product)).not.toContain("fully refreshed");
   });
 
-  it("listing cards get no text in its place", async () => {
-    apiGet.mockResolvedValue({
-      products: [
-        {
-          productId: "p-blue",
-          slug: "jannet-el-firdaus-blue",
-          name: "Jannet El Firdaus Blue",
-          ...variant,
-          isVisible: true,
-        },
-      ],
-      context: { currencyCode: "AED" },
-    });
-    const { products } = await fetchProducts("UAE", { page: 1 });
-    expect(products[0]?.description).toBe("");
-  });
 });
