@@ -27,6 +27,7 @@
   "filterPrice": "Price",
   "sortLabel": "Sort:",
   "sortFeatured": "Featured",
+  "sortBestMatch": "Best match",
   "sortNewest": "Newest first",
   "sortPriceAsc": "Price: low to high",
   "sortPriceDesc": "Price: high to low",

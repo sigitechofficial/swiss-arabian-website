@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
-import type { CatalogSearchSort } from "@/features/catalog/api/catalog.service";
+import { DEFAULT_SEARCH_SORT, type CatalogSearchSort } from "@/features/catalog/api/catalog.service";
 import { SEARCH_MIN_QUERY_LENGTH, useCatalogSearch } from "@/features/search";
 import { useNewLaunchesPreview } from "@/features/search/hooks/useNewLaunchesPreview";
 import { rememberSearchQuery } from "@/features/search/utils/recentSearches";
@@ -33,7 +33,7 @@ function SearchIcon() {
  * toolbar and the grid with infinite scroll; "New in" when nothing matched.
  * Results come from the shared `useCatalogSearch`.
  */
-export function SapilSearchPage({ query, sort = "newest" }: { query: string; sort?: CatalogSearchSort }) {
+export function SapilSearchPage({ query, sort = DEFAULT_SEARCH_SORT }: { query: string; sort?: CatalogSearchSort }) {
   const t = useSapilCopy();
   const router = useRouter();
   const pathname = usePathname() || "/";
@@ -54,6 +54,8 @@ export function SapilSearchPage({ query, sort = "newest" }: { query: string; sor
     router.push(localizeHref(searchHref({ q, sort: nextSort }), pathname));
 
   const sorts = [
+    // Searches start in Best match order (C18), so it is a choice too.
+    { value: "relevance", label: t("catalog.sortBestMatch") },
     { value: "newest", label: t("catalog.sortNewest") },
     { value: "price_asc", label: t("catalog.sortPriceAsc") },
     { value: "price_desc", label: t("catalog.sortPriceDesc") },
