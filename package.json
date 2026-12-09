@@ -8,10 +8,10 @@
     "start": "next start --port 3004",
     "lint": "eslint . --max-warnings=0",
     "typecheck": "tsc --noEmit",
+    "openapi:generate": "node scripts/generate-openapi.mjs",
     "test": "vitest run",
     "test:watch": "vitest",
     "quality": "npm run typecheck && npm run lint && npm run test && npm run build",
-    "openapi:generate": "node scripts/openapi-generate.mjs",
     "check:brand": "node scripts/check-brand-config.mjs",
     "i18n:check": "node scripts/i18n-check.mjs"
   },

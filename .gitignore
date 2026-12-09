@@ -39,5 +39,3 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 
-# generated OpenAPI types — run npm run openapi:generate
-src/types/storeApi.generated.d.ts

@@ -1,5 +1,6 @@
 "use client";
 
+import type { StoreSchema } from "@/lib/api/storeApi";
 import { useState, type FormEvent } from "react";
 import { apiPost } from "@/lib/api/apiClient";
 import { ApiClientError } from "@/lib/api/apiError";
@@ -79,16 +80,17 @@ export function useNewsletterSignup({
     const address = email.trim();
     try {
       const context = resolveStorefrontContext();
-      const result = await apiPost<{ outcome: NewsletterOutcome }>(
+      const body: StoreSchema<"NewsletterSubscribeDto"> = {
+        email: address,
+        ...(context.zoneCode ? { zoneCode: context.zoneCode } : {}),
+        ...(context.languageCode ? { language: context.languageCode } : {}),
+        consentVersion: NEWSLETTER_CONSENT_VERSION,
+        consentText,
+        source,
+      };
+      const result = await apiPost<StoreSchema<"NewsletterSubscribeResultDto">>(
         "/storefront/newsletter/subscribe",
-        {
-          email: address,
-          ...(context.zoneCode ? { zoneCode: context.zoneCode } : {}),
-          ...(context.languageCode ? { language: context.languageCode } : {}),
-          consentVersion: NEWSLETTER_CONSENT_VERSION,
-          consentText,
-          source,
-        },
+        body,
         { skipAuth: true },
       );
       const answered: NewsletterOutcome =
