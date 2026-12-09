@@ -34,9 +34,13 @@ export const cardMediaSwap = "isolate";
 export const trendMedia =
   "relative block aspect-[4/5] overflow-hidden rounded-[4px] bg-[linear-gradient(180deg,#ffffff_0%,#ece0c9_100%)] p-[20%]";
 
-export const cardMediaLink = "block h-full w-full";
+// Touch screens show the Add to bag button on the photo all the time: the photo keeps a strip at the
+// bottom for it (button 41 px + 12 px gap), so the whole bottle shows above the button.
+const touchButtonRoom = "[@media(hover:none)]:pb-14";
 
-export const cardMediaLinkSwap = "relative block h-full w-full overflow-hidden";
+export const cardMediaLink = `block h-full w-full ${touchButtonRoom}`;
+
+export const cardMediaLinkSwap = `relative block h-full w-full overflow-hidden ${touchButtonRoom}`;
 
 export const cardImg =
   "h-full w-full object-contain p-0 mix-blend-normal transition-transform duration-[0.6s] ease-[var(--ease,ease)]";
