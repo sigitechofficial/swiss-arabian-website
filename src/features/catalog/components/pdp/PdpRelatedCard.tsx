@@ -32,13 +32,11 @@ import { OfferLineMark } from "@/features/promotions/components/OfferLineMark";
 
 export function PdpRelatedCard({
   product,
-  collectionSlug,
   promotionBadge,
   promotionLabel,
   promoPrice,
 }: {
   product: CatalogProduct;
-  collectionSlug?: string;
   /** The offer line under the price (discovery `productBadges`), as on collection cards. */
   promotionBadge?: string | null;
   promotionLabel?: string | null;
@@ -64,7 +62,7 @@ export function PdpRelatedCard({
       }
     >
       <LocaleLink className={cardLink} href={`/products/${product.slug}`} aria-label={product.title} />
-      <ProductCardTags slug={product.slug} tags={product.tags ?? []} collectionSlug={collectionSlug} />
+      <ProductCardTags badge={product.merchBadge} />
       <div className={hasIngredientsHover ? `${cardMedia} ${cardMediaSwap}` : cardMedia}>
         <LocaleLink
           className={hasIngredientsHover ? cardMediaLinkSwap : cardMediaLink}

@@ -15,7 +15,6 @@ type PdpRelatedRailProps = {
   heading: ReactNode;
   seeAllHref: string;
   products: CatalogProduct[];
-  collectionSlug?: string;
   /** Report value for this rail (product recommendation reports). */
   surface: string;
 };
@@ -25,7 +24,6 @@ export function PdpRelatedRail({
   heading,
   seeAllHref,
   products,
-  collectionSlug,
   surface,
 }: PdpRelatedRailProps) {
   const t = useShopCopy();
@@ -45,7 +43,7 @@ export function PdpRelatedRail({
         </div>
         <ul className={relatedGrid} role="list">
           {products.map((item) => (
-            <PdpRelatedCard key={item.id} product={item} collectionSlug={collectionSlug} {...cardOffer(item.id)} />
+            <PdpRelatedCard key={item.id} product={item} {...cardOffer(item.id)} />
           ))}
         </ul>
       </div>

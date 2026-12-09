@@ -1,19 +1,10 @@
 import { cardTags, cardTagsNew } from "@/styles/productCard";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
-import { badgeForProduct, PRODUCT_BADGE_LABEL } from "../constants/productBadges";
+import { PRODUCT_BADGE_LABEL, type ProductBadge } from "../constants/productBadges";
 
-export function ProductCardTags({
-  slug,
-  tags,
-  collectionSlug,
-}: {
-  slug?: string;
-  tags?: readonly string[] | null;
-  /** When set, collection-scoped tags like `cities-best-sellers` only badge that PLP. */
-  collectionSlug?: string;
-}) {
+/** The card's badge as the backend decided it for this list (UAE-G645); nothing when null. */
+export function ProductCardTags({ badge }: { badge?: ProductBadge | null }) {
   const t = useShopCopy();
-  const badge = badgeForProduct({ slug, tags, collectionSlug });
   if (!badge) return null;
 
   return (

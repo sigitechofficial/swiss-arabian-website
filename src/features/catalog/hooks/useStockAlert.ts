@@ -1,5 +1,6 @@
 "use client";
 
+import type { StoreSchema } from "@/lib/api/storeApi";
 import { type FormEvent, useState } from "react";
 import { apiPost } from "@/lib/api/apiClient";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
@@ -46,16 +47,17 @@ export function useStockAlert(product: StockAlertProduct, initialEmail = "") {
     setError("");
     try {
       const query = storefrontContextQuery();
+      const body: StoreSchema<"SubscribeStockAlertDto"> = {
+        productId: product.id,
+        variantId: product.variantId,
+        sku: product.sku,
+        productName: product.title,
+        slug: product.slug,
+        email,
+      };
       await apiPost(
         `/storefront/catalog/stock-alerts${query ? `?${query}` : ""}`,
-        {
-          productId: product.id,
-          variantId: product.variantId,
-          sku: product.sku,
-          productName: product.title,
-          slug: product.slug,
-          email,
-        },
+        body,
         { skipAuth: true },
       );
       setDone(true);

@@ -246,7 +246,6 @@ export function ProductDetailPageView({
           heading={copy("pdp.related.moreFrom", { collection: moreFromHeading })}
           seeAllHref={`/collections/${moreFromCollection.slug}`}
           products={related}
-          collectionSlug={moreFromCollection.slug}
         />
       ) : null}
       <RecentlyViewed excludeProductId={apiProduct?.id ?? product.id} />

@@ -1,3 +1,4 @@
+import type { ProductBadge } from "../constants/productBadges";
 import type { Markdown } from "../utils/priceSummary";
 import type { ProductSeoPackage } from "@/lib/seo/productSeo";
 import type { StorefrontPdpMetafields } from "./pdpMetafields";
@@ -28,8 +29,13 @@ export type ProductSummary = {
   /** "Only 3 left": the market's exact stock when it is low (the backend's rule, UAE-G103). */
   fewLeft?: number;
   blockReasons?: string[];
-  /** Raw catalog tags. UI maps a shopper allowlist — see productBadges.ts. */
+  /** Raw catalog tags (filters, search). The card badge is `merchBadge`, decided by the backend. */
   tags?: string[];
+  /**
+   * The card's "New" / "Best seller" chip, from the market's badge rules in the admin (UAE-G645);
+   * null = none. The website keeps no badge rules of its own.
+   */
+  merchBadge?: ProductBadge | null;
   concentration?: "extrait" | "edp" | null;
   houseCollection?: string | null;
   featuredNote?: string | null;
