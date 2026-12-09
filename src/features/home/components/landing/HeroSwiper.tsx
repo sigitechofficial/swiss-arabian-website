@@ -158,7 +158,9 @@ export function HeroSwiper({
             <LocaleLink
               href={current.href}
               className={heroSlideLink}
-              aria-label={current.alt || current.title || copy("landing.hero.openSlide")}
+              aria-label={
+                current.alt || current.title || copy("landing.hero.openSlide")
+              }
             />
           ) : null}
         </m.div>

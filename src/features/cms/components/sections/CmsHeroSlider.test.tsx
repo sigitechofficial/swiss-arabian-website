@@ -90,13 +90,19 @@ describe("CmsHeroSlider slide links (C64)", () => {
               id: "winter",
               desktopImage: "/assets/storefront/winter-desktop.jpg",
               altText: "Our new winter creations",
-              link: { type: "COLLECTION", referenceId: "c-1", href: "/collections/new-launches" },
+              link: {
+                type: "COLLECTION",
+                referenceId: "c-1",
+                href: "/collections/new-launches",
+              },
             },
           ],
         }}
       />,
     );
-    const link = container.querySelector('a[aria-label="Our new winter creations"]');
+    const link = container.querySelector(
+      'a[aria-label="Our new winter creations"]',
+    );
     expect(link?.getAttribute("href")).toBe("/collections/new-launches");
     // Pictures only: no "Shop now" button drawn over a banner without words.
     expect(container.textContent).not.toContain("Shop now");
@@ -105,10 +111,17 @@ describe("CmsHeroSlider slide links (C64)", () => {
   it("a slide without a link is a plain picture", () => {
     const { container } = render(
       <CmsHeroSlider
-        data={{ slides: [{ id: "welcome", desktopImage: "/assets/storefront/welcome.jpg", altText: "WELCOME10" }] }}
+        data={{
+          slides: [
+            {
+              id: "welcome",
+              desktopImage: "/assets/storefront/welcome.jpg",
+              altText: "WELCOME10",
+            },
+          ],
+        }}
       />,
     );
     expect(container.querySelector("a[aria-label]")).toBeNull();
   });
 });
-
