@@ -80,7 +80,7 @@ describe("useExchangeMoney", () => {
         useExchangeMoney({
           exchangeRequestId: "x1",
           money: money(),
-          guest: { orderNumber: "ORD-1", orderAccessToken: token },
+          guest: { orderNumber: "ORD-1", proof: { orderAccessToken: token } },
         }),
       { wrapper, initialProps: { token: "tok" } },
     );
@@ -91,7 +91,7 @@ describe("useExchangeMoney", () => {
     await act(async () => releaseFirst(settledRes));
 
     await waitFor(() => expect(result.current?.confirming).toBe(false));
-    expect(api.syncGuestDifferencePayment).toHaveBeenLastCalledWith("ORD-1", "x1", "tok-2");
+    expect(api.syncGuestDifferencePayment).toHaveBeenLastCalledWith("ORD-1", "x1", { orderAccessToken: "tok-2" });
     expect(window.location.search).not.toContain("exchangePayment");
   });
 });
