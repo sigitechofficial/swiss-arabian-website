@@ -13,8 +13,9 @@ export const heroShade =
 export const heroGlow =
   "pointer-events-none absolute inset-0 z-[2] bg-[radial-gradient(40%_50%_at_78%_62%,rgba(255,190,120,0.45),transparent_70%),linear-gradient(0deg,rgba(20,14,10,0.66),rgba(20,14,10,0.05)_55%)]";
 
+// Clicks pass through the words layer to the slide's picture link (C64); its buttons still take them.
 export const heroInner =
-  "relative z-[2] w-full py-[clamp(1.75rem,5vh,3.25rem)]";
+  "pointer-events-none relative z-[2] w-full py-[clamp(1.75rem,5vh,3.25rem)] [&_a]:pointer-events-auto [&_button]:pointer-events-auto";
 
 export const heroEyebrow =
   "m-0 inline-flex items-center gap-3 text-[0.68rem]! font-semibold! tracking-[0.26em] text-[#f0c4ad]! uppercase before:h-px before:w-7 before:bg-current before:opacity-70 before:content-['']";
@@ -39,6 +40,10 @@ export const heroSwiper = "group/swiper absolute inset-0 z-0 overflow-hidden";
 
 export const heroSlide =
   "absolute inset-0 overflow-hidden will-change-[opacity]";
+
+/** Covers the slide picture: a click anywhere on the banner opens its page (C64). */
+export const heroSlideLink =
+  "absolute inset-0 z-[3] block cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-white";
 
 export const heroImg =
   "absolute inset-0 size-full object-cover object-[58%_50%] motion-reduce:transition-none!";

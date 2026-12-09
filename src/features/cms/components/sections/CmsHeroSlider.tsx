@@ -62,6 +62,8 @@ export function CmsHeroSlider({ data, linkContext }: Props) {
       title: s.heading?.trim() || undefined,
       lead: s.description?.trim() || undefined,
       cta: slideCta(s),
+      // The whole picture opens the slide's page, as on the live store (C64).
+      href: resolveCmsLink(s.link, linkContext) || undefined,
     }));
 
   if (!slides.length) return null;

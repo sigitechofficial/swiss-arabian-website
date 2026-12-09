@@ -9,10 +9,15 @@ vi.mock("@/lib/i18n/LocaleLink", () => ({
   LocaleLink: ({
     href,
     children,
+    ...rest
   }: {
     href: string;
-    children: React.ReactNode;
-  }) => <a href={href}>{children}</a>,
+    children?: React.ReactNode;
+  } & React.AnchorHTMLAttributes<HTMLAnchorElement>) => (
+    <a href={href} {...rest}>
+      {children}
+    </a>
+  ),
 }));
 
 /**
@@ -71,5 +76,52 @@ describe("CmsHeroSlider on phones (C81)", () => {
       "Winter 2026",
     );
     expect(container.textContent).toContain("Five new scents");
+  });
+});
+
+/** C64: on the live store the hero is pictures only and each picture opens its own page. */
+describe("CmsHeroSlider slide links (C64)", () => {
+  it("makes the whole picture a link to the slide's page, named by its alt text", () => {
+    const { container } = render(
+      <CmsHeroSlider
+        data={{
+          slides: [
+            {
+              id: "winter",
+              desktopImage: "/assets/storefront/winter-desktop.jpg",
+              altText: "Our new winter creations",
+              link: {
+                type: "COLLECTION",
+                referenceId: "c-1",
+                href: "/collections/new-launches",
+              },
+            },
+          ],
+        }}
+      />,
+    );
+    const link = container.querySelector(
+      'a[aria-label="Our new winter creations"]',
+    );
+    expect(link?.getAttribute("href")).toBe("/collections/new-launches");
+    // Pictures only: no "Shop now" button drawn over a banner without words.
+    expect(container.textContent).not.toContain("Shop now");
+  });
+
+  it("a slide without a link is a plain picture", () => {
+    const { container } = render(
+      <CmsHeroSlider
+        data={{
+          slides: [
+            {
+              id: "welcome",
+              desktopImage: "/assets/storefront/welcome.jpg",
+              altText: "WELCOME10",
+            },
+          ],
+        }}
+      />,
+    );
+    expect(container.querySelector("a[aria-label]")).toBeNull();
   });
 });

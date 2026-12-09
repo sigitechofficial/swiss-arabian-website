@@ -18,6 +18,7 @@ export const SEARCH_IDLE_SHORTCUTS = [
 
 /** Sort choices; `label` is a message key. */
 export const SEARCH_SORT_OPTIONS = [
+  { value: "relevance", label: "search.sortOption.bestMatch" },
   { value: "newest", label: "search.sortOption.newest" },
   { value: "price_asc", label: "search.sortOption.priceAsc" },
   { value: "price_desc", label: "search.sortOption.priceDesc" },

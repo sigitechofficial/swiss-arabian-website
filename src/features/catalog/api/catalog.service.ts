@@ -534,7 +534,13 @@ function mapProductList(
 export const CATALOG_SEARCH_PAGE_SIZE = 20;
 
 export type CatalogSearchSort =
-  "newest" | "price_asc" | "price_desc" | "name_asc" | "name_desc";
+  "relevance" | "newest" | "price_asc" | "price_desc" | "name_asc" | "name_desc";
+
+/**
+ * Search results start in "Best match" order (C18). The backend ranks a search by relevance
+ * whenever "newest" is asked too, so the old default label "Newest" did not match the order shown.
+ */
+export const DEFAULT_SEARCH_SORT: CatalogSearchSort = "relevance";
 
 export type CatalogSearchOptions = {
   q: string;

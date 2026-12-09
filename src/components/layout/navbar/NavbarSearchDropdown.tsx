@@ -4,9 +4,14 @@ import { useShopCopy } from "@/lib/i18n/useShopCopy";
 
 import { useEffect, useRef, useState } from "react";
 import { LocaleLink } from "@/lib/i18n/LocaleLink";
+import { optimizedImageUrl } from "@/lib/images/optimizedImageUrl";
 import { usePathname, useRouter } from "next/navigation";
 import { localizeHref } from "@/lib/i18n/localePath";
-import { useCatalogSearch, SEARCH_IDLE_SHORTCUTS, SEARCH_MIN_QUERY_LENGTH } from "@/features/search";
+import {
+  useCatalogSearch,
+  SEARCH_IDLE_SHORTCUTS,
+  SEARCH_MIN_QUERY_LENGTH,
+} from "@/features/search";
 import { useNewLaunchesPreview } from "@/features/search/hooks/useNewLaunchesPreview";
 import { useRecentSearches } from "@/features/search/hooks/useRecentSearches";
 import type { ProductSummary } from "@/features/catalog/types/product";
@@ -30,7 +35,15 @@ import {
 
 function SearchGlyph() {
   return (
-    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
+    <svg
+      viewBox="0 0 24 24"
+      width="16"
+      height="16"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.6"
+      aria-hidden="true"
+    >
       <circle cx="11" cy="11" r="7" />
       <path d="m20 20-3.5-3.5" />
     </svg>
@@ -39,7 +52,15 @@ function SearchGlyph() {
 
 function ChevronGlyph() {
   return (
-    <svg viewBox="0 0 12 12" width="12" height="12" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden="true">
+    <svg
+      viewBox="0 0 12 12"
+      width="12"
+      height="12"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.4"
+      aria-hidden="true"
+    >
       <path d="M4.5 2.5 8 6 4.5 9.5" />
     </svg>
   );
@@ -59,7 +80,7 @@ function ProductRow({
           {product.imageUrl ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img
-              src={product.imageUrl}
+              src={optimizedImageUrl(product.imageUrl, 44)}
               alt=""
               width={44}
               height={44}
@@ -133,11 +154,21 @@ export function NavbarSearchDropdown({
     };
   }, [open]);
 
-  const idleKicker = recents.length ? t("search.drop.recent") : t("search.drop.popular");
+  const idleKicker = recents.length
+    ? t("search.drop.recent")
+    : t("search.drop.popular");
 
   return (
-    <div className={`${navSearch} ${navSearchMinimal}`} data-nav-search ref={rootRef}>
-      <label className={navSearchField} data-search-field htmlFor="nav-search-input">
+    <div
+      className={`${navSearch} ${navSearchMinimal}`}
+      data-nav-search
+      ref={rootRef}
+    >
+      <label
+        className={navSearchField}
+        data-search-field
+        htmlFor="nav-search-input"
+      >
         <SearchGlyph />
         <span className={visuallyHidden}>{t("nav.searchFragrances")}</span>
         <input
@@ -167,9 +198,16 @@ export function NavbarSearchDropdown({
       </label>
 
       {open ? (
-        <div className={navSearchDrop} id="nav-search-drop" role="dialog" aria-label={t("search.drop.suggestions")}>
+        <div
+          className={navSearchDrop}
+          id="nav-search-drop"
+          role="dialog"
+          aria-label={t("search.drop.suggestions")}
+        >
           <div className={navSearchDropBlock}>
-            <p className={navSearchDropKicker}>{isIdle ? idleKicker : t("search.drop.results")}</p>
+            <p className={navSearchDropKicker}>
+              {isIdle ? idleKicker : t("search.drop.results")}
+            </p>
             {isIdle ? (
               recents.length ? (
                 <ul className={navSearchDropQueries} role="list">
@@ -211,7 +249,11 @@ export function NavbarSearchDropdown({
               <p className={navSearchDropEmpty}>{t("search.drop.empty")}</p>
             )}
             {isIdle ? null : (
-              <button type="button" className={navSearchDropAll} onClick={submit}>
+              <button
+                type="button"
+                className={navSearchDropAll}
+                onClick={submit}
+              >
                 {t("search.drop.allResults")}
               </button>
             )}
@@ -228,10 +270,18 @@ export function NavbarSearchDropdown({
               <ul className={navSearchDropCards} role="list">
                 {newest.map((product) => (
                   <li key={product.id}>
-                    <LocaleLink href={`/products/${product.slug}`} onClick={close}>
+                    <LocaleLink
+                      href={`/products/${product.slug}`}
+                      onClick={close}
+                    >
                       {product.imageUrl ? (
                         // eslint-disable-next-line @next/next/no-img-element
-                        <img src={product.imageUrl} alt={product.title} width={120} height={150} />
+                        <img
+                          src={optimizedImageUrl(product.imageUrl, 120)}
+                          alt={product.title}
+                          width={120}
+                          height={150}
+                        />
                       ) : null}
                       <span>{product.title}</span>
                     </LocaleLink>
