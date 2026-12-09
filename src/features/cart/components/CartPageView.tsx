@@ -31,6 +31,7 @@ import {
   cartEmptyRails,
   cartEmptyState,
   cartHint,
+  cartExtrasCol,
   cartItemsCol,
   cartLayout,
   cartLinesCard,
@@ -48,6 +49,7 @@ import {
   cartRowTags,
   cartRowTop,
   cartSummary,
+  cartSummaryPlace,
   cartSummaryTitle,
   cartTotals,
   cartRowQty,
@@ -134,6 +136,9 @@ export function CartPageView() {
     : validating
       ? copy("cart.page.checking")
       : copy("cart.page.checkout");
+  // The phone bar shows the total beside the button, so "Checkout" is enough there (C52).
+  const stickyCheckoutLabel =
+    syncing || validating ? checkoutLabel : copy("cart.page.checkoutShort");
 
   // Completing a bundle on this page: bring the "You saved" banner into view,
   // then the same party poppers + flash as the bag drawer. Skipped while the
@@ -346,7 +351,12 @@ export function CartPageView() {
                   )}
                   <PromotionProgressRail surface="cart" />
                 </div>
+              </div>
 
+              {/* Suggestions load after the bag: on phones they come after the order summary, so
+                  nothing that arrives late pushes the checkout button down (C52). On desktop they
+                  stay in the left column under the bag. */}
+              <div className={cartExtrasCol}>
                 {missThis.length ? (
                   <MissThisSwiper
                     products={missThis}
@@ -358,7 +368,7 @@ export function CartPageView() {
               </div>
 
               <aside
-                className={cartSummary}
+                className={`${cartSummary} ${cartSummaryPlace}`}
                 aria-label={copy("orders.summary")}
               >
                 <h2 className={cartSummaryTitle}>{copy("orders.summary")}</h2>
@@ -403,26 +413,6 @@ export function CartPageView() {
                     giftCards={giftCards}
                   />
                 )}
-                {/* Instalment quotes need the amount's currency: hidden until it is known. */}
-                {total == null || !currency ? null : (
-                  <CartTabbyPromo
-                    amount={amountPayable ?? total}
-                    currency={currency}
-                  />
-                )}
-                {total == null || !currency ? null : (
-                  <CartTamaraPromo
-                    amount={amountPayable ?? total}
-                    currency={currency}
-                  />
-                )}
-                {quotePending ? null : (
-                  <EarnPreviewNote
-                    preview={earnPreview.preview}
-                    variant="block"
-                    showBasis
-                  />
-                )}
                 {priceChanged ? (
                   <p className={cartHint} role="status">
                     {copy("checkout.issue.ITEM_PRICE_CHANGED")}
@@ -449,6 +439,28 @@ export function CartPageView() {
                     ↗
                   </span>
                 </button>
+                {/* Below the button (C52): these load late from Tabby, Tamara and the points
+                    service; above it they pushed the button down as the shopper reached for it. */}
+                {/* Instalment quotes need the amount's currency: hidden until it is known. */}
+                {total == null || !currency ? null : (
+                  <CartTabbyPromo
+                    amount={amountPayable ?? total}
+                    currency={currency}
+                  />
+                )}
+                {total == null || !currency ? null : (
+                  <CartTamaraPromo
+                    amount={amountPayable ?? total}
+                    currency={currency}
+                  />
+                )}
+                {quotePending ? null : (
+                  <EarnPreviewNote
+                    preview={earnPreview.preview}
+                    variant="block"
+                    showBasis
+                  />
+                )}
                 <LocaleLink className={cartContinue} href="/products">
                   {copy("track.continueShopping")}
                 </LocaleLink>
@@ -462,7 +474,7 @@ export function CartPageView() {
               <CartStickyCheckout
                 total={amountPayable ?? total ?? null}
                 currency={currency ?? null}
-                label={checkoutLabel}
+                label={stickyCheckoutLabel}
                 disabled={checkoutDisabled}
                 onCheckout={goToCheckout}
                 summaryButtonRef={checkoutButtonRef}

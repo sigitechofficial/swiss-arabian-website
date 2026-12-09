@@ -160,10 +160,17 @@ export const cartPageHead = "mt-3 mb-6 flex flex-wrap items-baseline gap-x-3 gap
 export const cartPageCount = "text-[0.82rem] text-[var(--ink-2,#5b5148)]";
 
 export const cartLayout =
-  "grid grid-cols-[minmax(0,1fr)_minmax(300px,360px)] items-start gap-[clamp(20px,3vw,32px)] pb-[clamp(2.5rem,5vw,4rem)] max-[860px]:grid-cols-1 [body[data-gift-reveal]_&]:animate-cart-whoop-flash motion-reduce:[body[data-gift-reveal]_&]:animate-none";
+  "grid grid-cols-[minmax(0,1fr)_minmax(300px,360px)] min-[861px]:grid-rows-[auto_1fr] items-start gap-[clamp(20px,3vw,32px)] pb-[clamp(2.5rem,5vw,4rem)] max-[860px]:grid-cols-1 [body[data-gift-reveal]_&]:animate-cart-whoop-flash motion-reduce:[body[data-gift-reveal]_&]:animate-none";
 
 /** min-w-0 so the sideways product rails scroll instead of widening the page. */
-export const cartItemsCol = "relative flex min-w-0 flex-col gap-6";
+export const cartItemsCol = "relative flex min-w-0 flex-col gap-6 min-[861px]:col-start-1 min-[861px]:row-start-1";
+
+/** The bag page's summary place: right column, beside both the bag and the suggestions (C52). */
+export const cartSummaryPlace = "min-[861px]:col-start-2 min-[861px]:row-span-2 min-[861px]:row-start-1";
+
+/** Suggestions (Bestsellers, quick-add offers): under the bag on desktop, after the summary on phones (C52). */
+export const cartExtrasCol =
+  "flex min-w-0 flex-col gap-6 empty:hidden max-[860px]:order-last min-[861px]:col-start-1 min-[861px]:row-start-2";
 
 /** Bag lines in one card — same row rhythm as the drawer and checkout summary. */
 export const cartLinesCard =
