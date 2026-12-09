@@ -1540,6 +1540,7 @@
   "nav.skip": "Skip to content",
   "nav.primary": "Primary",
   "nav.submenu": "{label} submenu",
+  "nav.allOf": "All {label}",
   "nav.openMenu": "Open menu",
   "nav.closeMenu": "Close menu",
   "footer.payments": "Accepted payment methods",
