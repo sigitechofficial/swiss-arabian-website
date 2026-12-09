@@ -26,6 +26,7 @@ import {
   cardPriceDense,
   cardTagStack,
   gridCard,
+  withHoverPicture,
   productCard,
   relatedName,
   relatedPrice,
@@ -102,7 +103,7 @@ export function CatalogProductCard({
 
   return (
     <li
-      className={dense ? gridCard : productCard}
+      className={withHoverPicture(dense ? gridCard : productCard, hasIngredientsHover)}
       style={hasIngredientsHover ? ({ "--ingredients-bg": `url(${hover})` } as CSSProperties) : undefined}
     >
       <LocaleLink className={cardLink} href={`/products/${product.slug}`} aria-label={product.title} />

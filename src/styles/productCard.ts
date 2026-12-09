@@ -6,13 +6,21 @@
 const ingredients =
   "before:pointer-events-none before:absolute before:top-0 before:left-0 before:z-[4] before:aspect-[4/5] before:w-full before:origin-center before:scale-100 before:rounded-[4px] before:bg-center before:bg-no-repeat before:opacity-0 before:transition-[opacity,transform] before:duration-[0.6s] before:ease-[ease] before:will-change-[opacity,transform] before:content-[''] before:[background-image:var(--ingredients-bg)] before:bg-white before:[background-size:contain] motion-reduce:before:transition-none [@media(hover:hover)_and_(pointer:fine)]:hover:before:opacity-100";
 
-export const productCard = `group relative overflow-hidden ${ingredients}`;
+export const productCard = "group relative overflow-hidden";
+
+/**
+ * The second picture fading in on hover (a white layer with the picture on it). Only for a card
+ * whose hover picture has loaded: on every card it turned one-picture cards white on hover (C61).
+ */
+export function withHoverPicture(cardClass: string, hoverLoaded: boolean): string {
+  return hoverLoaded ? `${cardClass} ${ingredients}` : cardClass;
+}
 
 export const gridCard = `${productCard} flex-none`;
 
 export const stripCard = `${productCard} flex-[0_0_clamp(190px,20vw,260px)] snap-start motion-reduce:transform-none!`;
 
-export const trendCard = `group relative flex flex-[0_0_clamp(190px,20vw,260px)] snap-start flex-col overflow-hidden motion-reduce:transform-none! ${ingredients}`;
+export const trendCard = `group relative flex flex-[0_0_clamp(190px,20vw,260px)] snap-start flex-col overflow-hidden motion-reduce:transform-none!`;
 
 const mediaFrame =
   "relative mb-4 aspect-[4/5] overflow-hidden rounded-[4px] bg-white shadow-[0_6px_20px_rgba(60,40,25,0.06)]";
