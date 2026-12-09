@@ -43,10 +43,21 @@ describe("resolveCmsLink", () => {
     );
   });
 
-  it("falls back safely when slug missing", () => {
-    expect(resolveCmsLink({ type: "PRODUCT", referenceId: "missing" })).toBe(
-      "/products",
+  it("uses the address the backend sent for this market (C63)", () => {
+    expect(
+      resolveCmsLink({ type: "COLLECTION", referenceId: "c1", href: "/collections/new-launches" }),
+    ).toBe("/collections/new-launches");
+    expect(resolveCmsLink({ type: "CATEGORY", referenceId: "x", href: "/categories/for-him" })).toBe(
+      "/categories/for-him",
     );
+    // Only a site path: never another site or a script.
+    expect(resolveCmsLink({ type: "PRODUCT", referenceId: "p", href: "https://evil.test/x" })).toBeNull();
+  });
+
+  it("no address, no button: never a generic list page (C63)", () => {
+    expect(resolveCmsLink({ type: "PRODUCT", referenceId: "missing" })).toBeNull();
+    expect(resolveCmsLink({ type: "COLLECTION", referenceId: "missing" })).toBeNull();
+    expect(resolveCmsLink({ type: "CATEGORY", referenceId: "missing" })).toBeNull();
   });
 });
 
