@@ -90,4 +90,41 @@ describe("subscriber benefits card", () => {
     rerender(<SubscriberBenefitsCard view={one({ quantity: 2, minOrderAmount: "50.00", currencyCode: "QAR" })} signupsOpen />);
     expect(screen.getByText("2 free samples with every shop order from QAR 50.00.")).toBeTruthy();
   });
+
+  const birthdayBenefit = {
+    benefit: "BIRTHDAY_COUPON" as const,
+    terms: { discountType: "PERCENTAGE", discountValue: "15", minOrderAmount: "100.00", currencyCode: "SAR" },
+  };
+
+  it("names the birthday discount and its minimum", () => {
+    render(<SubscriberBenefitsCard view={view({}, [birthdayBenefit])} signupsOpen />);
+    expect(screen.getByText(/15% off one order from/)).toBeTruthy();
+  });
+
+  it("a subscriber sees their own birthday code while it works", () => {
+    render(
+      <SubscriberBenefitsCard
+        view={{
+          ...view({ isSubscriber: true, status: "ACTIVE" }, [birthdayBenefit]),
+          birthday: { dateOfBirthSet: true, coupon: { code: "BDAY-7K3QM9XA", endsOn: "2027-04-11" } },
+        }}
+        signupsOpen
+      />,
+    );
+    expect(screen.getByText("BDAY-7K3QM9XA")).toBeTruthy();
+    expect(screen.getByText(/works until .*2027/)).toBeTruthy();
+  });
+
+  it("a subscriber without a date of birth is asked to add one", () => {
+    render(
+      <SubscriberBenefitsCard
+        view={{
+          ...view({ isSubscriber: true, status: "ACTIVE" }, [birthdayBenefit]),
+          birthday: { dateOfBirthSet: false, coupon: null },
+        }}
+        signupsOpen
+      />,
+    );
+    expect(screen.getByText("Add date of birth").closest("a")?.getAttribute("href")).toContain("/account/profile");
+  });
 });

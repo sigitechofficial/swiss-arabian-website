@@ -53,8 +53,24 @@ export function subscriberBenefitCopy(
             : t("subs.benefits.freeSamples.text");
       return { title: t("subs.benefits.freeSamples.title"), text: line };
     }
-    case "BIRTHDAY_COUPON":
-      return { title: t("subs.benefits.birthday.title"), text: t("subs.benefits.birthday.text") };
+    case "BIRTHDAY_COUPON": {
+      const currency = text(terms.currencyCode);
+      const value = text(terms.discountValue);
+      const min = text(terms.minOrderAmount);
+      const amount = min ? formatMoney(min, currency) : "";
+      let line = t("subs.benefits.birthday.text");
+      if (value && terms.discountType === "PERCENTAGE") {
+        line = amount
+          ? t("subs.benefits.birthday.percentMin", { percent: value, amount })
+          : t("subs.benefits.birthday.percent", { percent: value });
+      } else if (value && terms.discountType === "FIXED_AMOUNT") {
+        const discount = formatMoney(value, currency);
+        line = amount
+          ? t("subs.benefits.birthday.amountMin", { discount, amount })
+          : t("subs.benefits.birthday.amount", { discount });
+      }
+      return { title: t("subs.benefits.birthday.title"), text: line };
+    }
     case "EARLY_ACCESS":
       return { title: t("subs.benefits.earlyAccess.title"), text: t("subs.benefits.earlyAccess.text") };
   }
@@ -138,6 +154,9 @@ export function SubscriberBenefitsCard({ view, signupsOpen }: { view: Subscriber
               >
                 <span className="text-[15px] font-semibold">{copy.title}</span>
                 <span className="text-[13px] text-[#6E5A50]">{copy.text}</span>
+                {item.benefit === "BIRTHDAY_COUPON" && isSubscriber ? (
+                  <BirthdayDetail birthday={view.birthday ?? null} />
+                ) : null}
               </li>
             );
           })}
@@ -156,4 +175,39 @@ export function SubscriberBenefitsCard({ view, signupsOpen }: { view: Subscriber
       ) : null}
     </section>
   );
+}
+
+/** The subscriber's own birthday code while it works, or the ask to add a date of birth. */
+function BirthdayDetail({ birthday }: { birthday: SubscriberBenefitsView["birthday"] }) {
+  const t = useShopCopy();
+  const locale = useShopLocale();
+  const timeZone = useMarketTimeZone();
+  if (!birthday) return null;
+  if (birthday.coupon) {
+    // The last day is a calendar day of the market: read at noon there, so it never shifts a day.
+    const date = formatMarketDate(`${birthday.coupon.endsOn}T12:00:00Z`, intlLocale(locale), timeZone, {
+      day: "numeric",
+      month: "long",
+      year: "numeric",
+    });
+    return (
+      <span className="mt-1 flex flex-col gap-1" data-testid="birthday-code">
+        <span dir="ltr" className="w-fit rounded-lg border border-dashed border-[#B9A486] bg-[#FBF7F0] px-2.5 py-1 font-mono text-sm font-semibold tracking-wide text-[#3B2A22]">
+          {birthday.coupon.code}
+        </span>
+        <span className="text-[12.5px] text-[#6E5A50]">{t("subs.benefits.birthday.yourCode", { date })}</span>
+      </span>
+    );
+  }
+  if (!birthday.dateOfBirthSet) {
+    return (
+      <span className="mt-1 flex flex-col gap-1" data-testid="birthday-add-dob">
+        <span className="text-[12.5px] text-[#6E5A50]">{t("subs.benefits.birthday.addDob")}</span>
+        <LocaleLink href="/account/profile" className="w-fit text-[13px] font-semibold text-[#8E4636] underline underline-offset-2">
+          {t("subs.benefits.birthday.addDobCta")}
+        </LocaleLink>
+      </span>
+    );
+  }
+  return null;
 }

@@ -429,4 +429,11 @@ export type SubscriberBenefitsView = {
   };
   /** Benefits switched on in this market, with their customer-facing terms. */
   benefits: Array<{ benefit: SubscriberBenefitKey; terms: Record<string, unknown> }>;
+  /** Set while the birthday coupon is on in this market. */
+  birthday?: {
+    /** False: the shopper is asked to add a date of birth to get the coupon. */
+    dateOfBirthSet: boolean;
+    /** The shopper's own code while it can still be used ("2027-01-31" = last day). */
+    coupon: { code: string; endsOn: string } | null;
+  } | null;
 };
