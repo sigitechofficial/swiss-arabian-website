@@ -534,7 +534,7 @@ export function SapilCheckoutPage() {
                 kindsText={paymentKindsText(payKinds, f.payLang, t)}
                 payNow={
                   payment.selectedOpensHere ? (
-                    <CheckoutCta type="button" disabled={!f.canSubmit || f.submitting} onClick={payment.payNow}>
+                    <CheckoutCta type="button" disabled={!f.canSubmit || f.submitting} busy={f.submitting} onClick={payment.payNow}>
                       {payNowLabel}
                     </CheckoutCta>
                   ) : null
@@ -555,7 +555,7 @@ export function SapilCheckoutPage() {
                 </p>
               ) : null}
 
-              <CheckoutCta id="place-order" disabled={!f.canSubmit} hidden={payment.hideSubmit}>
+              <CheckoutCta id="place-order" disabled={!f.canSubmit} hidden={payment.hideSubmit} busy={f.submitting}>
                 {submitLabel}
               </CheckoutCta>
               <p className="text-center text-[13px] text-sapil-muted">

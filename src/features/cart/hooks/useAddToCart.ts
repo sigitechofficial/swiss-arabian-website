@@ -5,7 +5,7 @@ import { firstCurrencyCode } from "@/lib/format/money";
 import { pageTranslator } from "@/lib/i18n/pageTranslator";
 import { useCartStore } from "@/stores/useCartStore";
 import { useUiStore } from "@/stores/useUiStore";
-import { addItemOptimistic } from "../api/optimisticCart";
+import { addItemOptimisticOutcome, type CartAddOutcome } from "../api/optimisticCart";
 
 export type AddToCartInput = {
   sku?: string;
@@ -32,10 +32,13 @@ export function useAddToCart() {
      * Resolves immediately: the line is added locally and an "Added to your bag" message with a
      * "View bag" button is shown. The bag itself stays closed so shoppers can keep browsing; if it
      * is already open, the new line simply appears in it. `confirmed` resolves later with the
-     * server's answer (false: the cart refused the item and the line was taken back), for a caller
-     * that must not claim success before it is true, such as the shopping assistant.
+     * server's answer (false: the item is not in the cart and the line was taken back), for a caller
+     * that must not claim success before it is true, such as the shopping assistant. `outcome` says
+     * whether the cart refused the item or the add failed (UAE-G248).
      */
-    addToCart: async (opts: AddToCartInput): Promise<{ confirmed: Promise<boolean> }> => {
+    addToCart: async (
+      opts: AddToCartInput,
+    ): Promise<{ confirmed: Promise<boolean>; outcome: Promise<CartAddOutcome> }> => {
       const quantity = opts.quantity ?? 1;
       // The product's own currency, else the selected market's. Never a default currency: with
       // neither, the bag waits for the server's line (which names its currency) instead.
@@ -44,9 +47,9 @@ export function useAddToCart() {
         useUiStore.getState().catalogContext?.currencyCode,
       );
 
-      let confirmed: Promise<boolean> = Promise.resolve(true);
+      let outcome: Promise<CartAddOutcome> = Promise.resolve("ADDED");
       if (opts.sku || opts.variantId) {
-        confirmed = addItemOptimistic({
+        outcome = addItemOptimisticOutcome({
           sku: opts.sku,
           variantId: opts.variantId,
           quantity,
@@ -63,13 +66,14 @@ export function useAddToCart() {
         // Only a product the store can sell (a live SKU or variant) goes in the bag: never a
         // browser-only line that checkout would drop, never a made-up size (UAE-G219).
         toast(pageTranslator()("error.productNotPurchasable"), "error");
-        return { confirmed: Promise.resolve(false) };
+        return { confirmed: Promise.resolve(false), outcome: Promise.resolve("REFUSED") };
       }
+      const confirmed = outcome.then((o) => o === "ADDED");
 
-      if (useUiStore.getState().cartOpen) return { confirmed };
+      if (useUiStore.getState().cartOpen) return { confirmed, outcome };
       const t = pageTranslator();
       toast(t("cart.added"), "success", { label: t("cart.drawer.viewBag"), onClick: () => setCartOpen(true) });
-      return { confirmed };
+      return { confirmed, outcome };
     },
   };
 }

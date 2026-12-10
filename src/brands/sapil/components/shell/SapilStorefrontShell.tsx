@@ -20,16 +20,19 @@ export async function SapilServerCopy({ children }: { children: ReactNode }) {
 export function SapilStorefrontShell({
   children,
   beforeFooter,
+  chrome,
 }: {
   children: ReactNode;
   navbarVariant?: NavbarVariant;
   /** Server content just above the footer (market SEO text). */
   beforeFooter?: ReactNode;
+  /** "checkout": the checkout's own header instead of the shop chrome (C115, C118). */
+  chrome?: "shop" | "checkout";
 }) {
   return (
     <SapilRoot className="flex min-h-dvh flex-col">
       <SapilServerCopy>
-        <SapilChrome beforeFooter={beforeFooter}>{children}</SapilChrome>
+        <SapilChrome beforeFooter={beforeFooter} chrome={chrome}>{children}</SapilChrome>
       </SapilServerCopy>
     </SapilRoot>
   );

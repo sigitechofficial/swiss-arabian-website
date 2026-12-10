@@ -41,7 +41,7 @@
   "features/catalog/components/pdp/PdpPrVideo.tsx": 2,
   "features/catalog/components/pdp/StockAlertButton.tsx": 6,
   "features/catalog/components/PdpReviews.tsx": 3,
-  "features/catalog/components/PdpScentFamily.tsx": 2,
+  "features/catalog/components/PdpScentFamily.tsx": 1,
   "features/catalog/components/ProductCatalogView.tsx": 1,
   "features/catalog/components/ProductDetailPageView.tsx": 1,
   "features/catalog/constants/productDetailContent.ts": 15,

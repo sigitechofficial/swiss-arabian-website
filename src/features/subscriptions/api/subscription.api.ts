@@ -1,6 +1,8 @@
 import { apiGet, apiPost, apiPut } from "@/lib/api/apiClient";
 import { ApiClientError, CLIENT_ERROR_CODES } from "@/lib/api/apiError";
 import type { DeliveryMethodOption } from "@/features/checkout/types/checkout";
+import { mapProductDetail, type ApiProductDetailData } from "@/features/catalog/api/catalog.service";
+import type { ProductDetail } from "@/features/catalog/types/product";
 
 import type {
   PlanProduct,
@@ -17,6 +19,8 @@ import type {
   SubscriptionSummary,
   MySubscriptionsView,
   PaymentMethodAgreement,
+  SubscriberBenefitsView,
+  EarlyAccessLaunch,
 } from "../types/subscription.types";
 
 /**
@@ -134,6 +138,63 @@ export async function listMySubscriptionsView(zoneCode: string): Promise<MySubsc
     clockNow: data?.clockNow ?? null,
     testClock: data?.testClock ?? null,
   };
+}
+
+/**
+ * The shopper's subscriber status in this market and the subscriber benefits there
+ * (signed-in shoppers only). A subscriber is a shopper with an ACTIVE subscription in this market.
+ */
+export async function getMySubscriberBenefits(zoneCode: string): Promise<SubscriberBenefitsView> {
+  const data = await apiGet<SubscriberBenefitsView>(`/storefront/subscriber-benefits/me?${zoneQuery(zoneCode)}`);
+  if (!data?.subscriber || typeof data.subscriber.isSubscriber !== "boolean" || !Array.isArray(data.benefits)) {
+    throw new ApiClientError(200, { code: CLIENT_ERROR_CODES.unexpectedResponse });
+  }
+  return data;
+}
+
+function earlyAccessQuery(zoneCode: string, language: string): string {
+  const params = new URLSearchParams({ zoneCode });
+  if (language) params.set("locale", language);
+  return params.toString();
+}
+
+/**
+ * The launches this subscriber may buy before their public date in this market (signed in only),
+ * each with its product. Empty for everyone else.
+ */
+export async function getMyEarlyAccess(
+  zoneCode: string,
+  language: string,
+): Promise<Array<EarlyAccessLaunch & { product: ProductDetail }>> {
+  const data = await apiGet<{
+    items?: Array<EarlyAccessLaunch & { product?: ApiProductDetailData | null }>;
+  }>(`/storefront/subscriber-benefits/early-access?${earlyAccessQuery(zoneCode, language)}`);
+  if (!data || !Array.isArray(data.items)) {
+    throw new ApiClientError(200, { code: CLIENT_ERROR_CODES.unexpectedResponse });
+  }
+  return data.items.flatMap((item) => {
+    const product = item.product ? mapProductDetail(item.product) : null;
+    return product
+      ? [{ launchId: item.launchId, publicAt: item.publicAt, earlyAccessFrom: item.earlyAccessFrom, product }]
+      : [];
+  });
+}
+
+/**
+ * One launch's product page for a subscriber who may buy it early (signed in only). The backend
+ * answers 404 EARLY_ACCESS_NOT_OPEN to everyone else and outside the window.
+ */
+export async function getEarlyAccessProduct(
+  slug: string,
+  zoneCode: string,
+  language: string,
+): Promise<(ProductDetail & { earlyAccess: EarlyAccessLaunch }) | null> {
+  const data = await apiGet<ApiProductDetailData & { earlyAccess?: EarlyAccessLaunch }>(
+    `/storefront/subscriber-benefits/early-access/products/${encodeURIComponent(slug)}?${earlyAccessQuery(zoneCode, language)}`,
+  );
+  const product = data ? mapProductDetail(data) : null;
+  if (!product || !data.earlyAccess) return null;
+  return { ...product, earlyAccess: data.earlyAccess };
 }
 
 export async function getMySubscription(id: string, zoneCode: string): Promise<SubscriptionDetail> {

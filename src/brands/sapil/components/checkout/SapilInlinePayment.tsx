@@ -173,7 +173,7 @@ function SapilPaymobInline({ session }: { session: InlinePaymentSession }) {
   const threeDs = usePaymobThreeDsModal(session.orderId, { Modal: SapilThreeDsModal });
   // U115: a failed action is also a toast (the line on the page stays).
   useFailureToast(threeDs.challengeErrorCode ? sapilThreeDsErrorText(t, threeDs.challengeErrorCode) : null, { inline: true });
-  const { failed } = useInlinePaymobCard({
+  const { failed, ready } = useInlinePaymobCard({
     orderId: session.orderId,
     clientSecret: session.clientSecret,
     publicKey: session.publicKey,
@@ -184,9 +184,27 @@ function SapilPaymobInline({ session }: { session: InlinePaymentSession }) {
     <div className="flex flex-col gap-[14px]">
       {failed ? <ErrorNote>{t("checkout.cardFormFailed")}</ErrorNote> : null}
       {threeDs.challengeErrorCode ? <ErrorNote>{sapilThreeDsErrorText(t, threeDs.challengeErrorCode)}</ErrorNote> : null}
-      <div id={PAYMOB_INLINE_ID} className="w-full" />
+      {/* Paymob's script and card frame take a moment: the fields' shape shows at once (C104). */}
+      {!ready && !failed ? <SapilCardFieldsPlaceholder label={t("checkout.cardFormLoading")} /> : null}
+      <div id={PAYMOB_INLINE_ID} className={ready ? "w-full" : "h-0 w-full overflow-hidden"} />
       <SecuredNote>{t("checkout.inlineSecuredPaymob")}</SecuredNote>
       {threeDs.overlay}
+    </div>
+  );
+}
+
+/** Card number, then expiry and CVV, then name: the shape of Paymob's form while it loads. */
+function SapilCardFieldsPlaceholder({ label }: { label: string }) {
+  const field = "h-[3rem] rounded-[8px] bg-[length:250%_100%] bg-[linear-gradient(100deg,var(--sapil-sand)_30%,var(--sapil-card)_50%,var(--sapil-sand)_70%)] animate-mega-shimmer motion-reduce:animate-none";
+  return (
+    <div role="status" aria-busy="true" className="flex flex-col gap-2">
+      <span className="sr-only">{label}</span>
+      <span aria-hidden="true" className={field} />
+      <span aria-hidden="true" className="grid grid-cols-2 gap-2">
+        <span className={field} />
+        <span className={field} />
+      </span>
+      <span aria-hidden="true" className={field} />
     </div>
   );
 }

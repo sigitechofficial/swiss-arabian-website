@@ -70,6 +70,24 @@ describe("cancelPreviewLines", () => {
     expect(lines.find((l) => l.key === "refund")?.text).toContain("AED 95.00");
   });
 
+  it("cash on delivery with a gift card: the cash still due, and the gift card part back", () => {
+    const lines = cancelPreviewLines(
+      preview({
+        cashOnDelivery: true,
+        cashOnDeliveryAmount: "0.00",
+        cashOnDeliveryAmountBefore: "36.00",
+        totalAfter: "106.00",
+        refundAmount: "44.00",
+      }),
+      money,
+      englishTranslator,
+    );
+    expect(lines.map((l) => l.key)).toEqual(["items", "cod", "refund"]);
+    expect(lines.find((l) => l.key === "cod")?.text).toContain("AED 0.00");
+    expect(lines.find((l) => l.key === "cod")?.text).toContain("AED 36.00");
+    expect(lines.find((l) => l.key === "refund")?.text).toContain("AED 44.00");
+  });
+
   it("gives cash on delivery the new amount to pay and no refund line", () => {
     const keys = cancelPreviewLines(preview({ cashOnDelivery: true, refundAmount: "0" }), money, englishTranslator).map((l) => l.key);
     expect(keys).toEqual(["items", "cod"]);

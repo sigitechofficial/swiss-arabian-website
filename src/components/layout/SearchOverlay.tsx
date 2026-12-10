@@ -187,13 +187,8 @@ export function SearchOverlay() {
                           the price (UAE-G847). */}
                       <span className="min-w-0">
                         <span className="block text-body font-semibold text-[var(--ink)]">{product.title}</span>
-                        {product.subtitle ? (
-                          // Its own direction, so an English line on an Arabic page is cut at its end, not its
-                          // start; still aligned with the row.
-                          <span dir="auto" className="mt-0.5 block truncate text-label text-[var(--ink-2)] [text-align:match-parent]">
-                            {product.subtitle}
-                          </span>
-                        ) : null}
+                        {/* The price, not the subtitle: that is the short description (cut off on a
+                            phone before the price) or, without one, the internal stock code. */}
                         {product.price != null ? (
                           <span className="mt-0.5 block text-label font-semibold text-[var(--ink)]">
                             {formatMoney(product.price, product.currency)}

@@ -3,11 +3,17 @@
 import { LocaleLink } from "@/lib/i18n/LocaleLink";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import { useQuery } from "@tanstack/react-query";
-import { fetchProducts } from "../api/catalog.service";
+import { catalogKeys, fetchProducts, fetchScentGroup } from "../api/catalog.service";
 import type { CatalogProduct } from "../constants/catalogProducts";
 import { toCatalogProduct } from "../utils/toCatalogProduct";
 import { MediaImage } from "@/components/ui/MediaImage";
 
+/**
+ * Other perfumes of the product's fragrance family (UAE-G201 decision): a suggestion, not a
+ * choice of this product. The same fragrance in other bottles and sizes is the "Bottles and
+ * sizes" row (PdpOtherBottles, UAE-G168), so this row leaves out the product and its own
+ * bottles, marks nothing as selected, and says what the list is.
+ */
 export function PdpScentFamily({
   current,
   familyCode,
@@ -32,11 +38,20 @@ export function PdpScentFamily({
     retry: false,
   });
 
+  // The same query as the "Bottles and sizes" row (shared cache): its bottles are this scent.
+  const bottles = useQuery({
+    queryKey: catalogKeys.scentGroup(current.id, zoneCode),
+    queryFn: () => fetchScentGroup(current.id, zoneCode),
+    enabled: Boolean(current.id && zoneCode),
+    retry: false,
+    staleTime: 60_000,
+  });
+
   // Only products of the same family: other products of a collection are not this
-  // product's scents (UAE-G183: gift sets and unrelated perfumes were listed). Other products, not
-  // this one: its own bottles and sizes are PdpOtherBottles (UAE-G859: this looked like a picker of
-  // the current scent). A product with no photo is left out, never a blank tile.
-  const seen = new Set<string>([current.id]);
+  // product's scents (UAE-G183: gift sets and unrelated perfumes were listed). Other scents only:
+  // this one and its bottles and sizes are PdpOtherBottles (UAE-G201, UAE-G859: this looked like a
+  // picker of the current scent). A product with no photo is left out, never a blank tile.
+  const seen = new Set<string>([current.id, ...(bottles.data ?? []).map((bottle) => bottle.id)]);
   const items = (query.data?.products ?? [])
     .map((product) => toCatalogProduct(product))
     .filter((product) => {
@@ -46,7 +61,7 @@ export function PdpScentFamily({
     })
     .slice(0, 6);
 
-  if (items.length < 2) return null;
+  if (items.length < 1) return null;
   // Products that share a name (the EDP and the perfume oil of one scent) are told apart by
   // their bottle type and size (C88: two tiles both read "SHAGHAF OUD TONKA").
   const titleKey = (product: CatalogProduct) =>

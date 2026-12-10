@@ -199,4 +199,18 @@ describe("SapilChrome", () => {
     const tools = bar.querySelector("[data-sapil-topbar-tools]") as HTMLElement;
     expect(tools.className).toMatch(/max-760:hidden/);
   });
+  it("on checkout draws only back-to-bag and the logo: no top bar, menu, search, Shop by row or country prompt (C118)", () => {
+    const { container } = render(<SapilChrome chrome="checkout">page</SapilChrome>);
+    const header = container.querySelector('[data-sapil-header="checkout"]') as HTMLElement;
+    expect(within(header).getByRole("link", { name: /Back to bag/ })).toHaveAttribute("href", "/cart");
+    expect(within(header).getByRole("link", { name: "Sapil home" })).toHaveAttribute("href", "/");
+    expect(container.querySelector("[data-sapil-topbar]")).toBeNull();
+    expect(screen.queryByRole("navigation", { name: "Main" })).toBeNull();
+    expect(screen.queryByRole("navigation", { name: "Shop by" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Open menu" })).toBeNull();
+    expect(screen.queryAllByRole("button", { name: "Search" })).toHaveLength(0);
+    // the bag stays: checkout's "Bag" step opens it
+    expect(screen.getByTestId("bag")).toBeInTheDocument();
+    expect(screen.getByText("page")).toBeInTheDocument();
+  });
 });

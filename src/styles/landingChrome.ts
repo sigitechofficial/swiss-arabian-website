@@ -97,8 +97,10 @@ export const sectionHead = "mb-[clamp(2rem,5vw,3.5rem)] max-w-[60ch]";
 export const sectionHeadRow =
   "flex max-w-none items-end justify-between gap-6 max-[760px]:flex-col max-[760px]:items-start max-[760px]:gap-3";
 
+// Homepage section titles (h2) share one look whatever case the admin text was typed in (C117:
+// "NEW LAUNCHES" next to "Shop by categories"): capitals, like the menu.
 export const sectionTitle =
-  "my-3 mb-4 text-[clamp(1.6rem,3vw,2.35rem)]! leading-[1.05] font-medium tracking-[0.005em]";
+  "my-3 mb-4 text-[clamp(1.6rem,3vw,2.35rem)]! leading-[1.05] font-medium tracking-[0.02em] uppercase max-[767px]:text-title!";
 
 export const sectionTitleFlush = "mt-0 mb-0";
 
@@ -161,7 +163,10 @@ export const notesArt =
 export const notesLabel =
   "text-center text-caption leading-[1.3] font-semibold tracking-[0.08em] text-[var(--ink,#241f1b)] uppercase";
 
-export const stripControls = "mt-6 flex items-center justify-end";
+// Phones and touch screens swipe the row (the next card peeks in), so the arrow buttons would only
+// add a 70 px band under each row; mouse users keep them.
+export const stripControls =
+  "mt-6 flex items-center justify-end max-[767px]:hidden [@media(hover:none)]:hidden";
 
 export const stripArrows = "flex gap-2";
 

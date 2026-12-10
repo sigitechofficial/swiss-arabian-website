@@ -12,6 +12,7 @@ import { useHomeCollectionProducts } from "../../hooks/useHomeCollectionProducts
 import { HomeStripSkeleton } from "./HomeStripSkeleton";
 import { formatMoney } from "@/lib/format/money";
 import { AddToBagButton } from "./AddToBagButton";
+import { StockAlertButton } from "@/features/catalog/components/pdp/StockAlertButton";
 import { MediaImage } from "@/components/ui/MediaImage";
 import { hoverImageUrl, STRIP_IMAGE_SIZES } from "../../utils/stripImages";
 import {
@@ -64,6 +65,7 @@ export function LandingProductsBand({
   // One id per section instance: a page may show the same section twice (UAE-G880).
   const titleId = useId();
   const t = useShopCopy();
+  // One id per rail: two rails on a page (NEW LAUNCHES, BEST SELLERS) shared "prodTitle" (UAE-G212).
   const stripRef = useRef<HTMLUListElement>(null);
   const fetched = useHomeCollectionProducts("best-sellers", 8);
   const fromCms = productsProp !== undefined;
@@ -96,6 +98,7 @@ export function LandingProductsBand({
       <div className={pageContainer}>
         <header className={productsBandHead}>
           <div>
+            {/* A heading of the page's outline, as the other sections' titles are (UAE-G212). */}
             <h2 className={`${sectionTitle} ${sectionTitleFlush}`} id={titleId}>
               {heading}
             </h2>
@@ -193,11 +196,15 @@ export function LandingProductsBand({
                     box's exact geometry here keeps the button visually
                     anchored the same way while its z-index competes
                     directly against `::before` and wins. */}
-                {product.inStock !== false ? (
-                  <div className={cardAddSlot}>
+                {/* Not buyable now (no price, not sold here, out of stock): "Notify me", as on the
+                    collection cards; before, the card showed nothing at all (C110). */}
+                <div className={cardAddSlot}>
+                  {product.price == null || product.isSellable === false || product.inStock === false ? (
+                    <StockAlertButton product={product} appearance="card" />
+                  ) : (
                     <AddToBagButton product={product} variant="product" />
-                  </div>
-                ) : null}
+                  )}
+                </div>
                 <div>
                   <p className={cardName}>{product.title}</p>
                   <p className={cardPrice}>

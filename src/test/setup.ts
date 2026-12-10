@@ -7,7 +7,12 @@ import { afterEach } from "vitest";
  * (one worker per CPU) a component's first data can take longer than 1 s to arrive, and a correct
  * test then failed (UAE-G380). The test time limit (vitest.config.ts) stays above this.
  */
-configure({ asyncUtilTimeout: 5_000 });
+configure({
+  asyncUtilTimeout: 5_000,
+  // The chat's screen-reader region repeats the last answer for screen readers (UAE-G249): text
+  // queries find the answer where it is shown, once. Tests of that region query it by its selector.
+  defaultIgnore: "script, style, [data-assistant-live]",
+});
 
 /**
  * Tests run as a local website (src/lib/config/runtime.ts): an explicit

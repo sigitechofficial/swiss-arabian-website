@@ -121,7 +121,6 @@ export function LandingHero({
   const shownLead = ownWords ? activeSlide?.lead : lead;
   const shownPrimary = ownWords ? (activeSlide?.cta ?? null) : primaryCta;
   const shownSecondary = ownWords ? null : secondaryCta;
-
   // Dimmed only under live words: a banner that prints its own words stays as designed (UAE-G826).
   const liveWords = Boolean(shownEyebrow || shownTitle || shownLead || shownPrimary || shownSecondary);
 

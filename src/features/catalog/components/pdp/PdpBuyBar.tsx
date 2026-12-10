@@ -6,7 +6,7 @@ import { formatMoney } from "@/lib/format/money";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import { WishlistHeartButton } from "@/features/wishlist/components/WishlistHeartButton";
 import { StockAlertButton } from "./StockAlertButton";
-import { buySlot, pdpAdd, pdpAddDot, pdpAddLabel, pdpAddPrice, pdpBuy, pdpBuyDocked, pdpBuyInline, pdpQty, pdpQtyBtn, pdpQtyValue, pdpStatus, pdpWish } from "@/styles/pdpChrome";
+import { buySlot, pdpAdd, pdpBuy, pdpBuyDocked, pdpBuyInline, pdpQty, pdpQtyBtn, pdpQtyValue, pdpStatus, pdpWish } from "@/styles/pdpChrome";
 import type { CartLine } from "@/stores/useCartStore";
 import type { CatalogProduct } from "../../constants/catalogProducts";
 import { useResetOnChange } from "@/hooks/useResetOnChange";
@@ -164,25 +164,19 @@ export function PdpBuyBar({ product, cartLine, onQuantityChange, offerPrice }: P
               type="button"
               onClick={() => {
                 const result = purchase.add();
-                setStatus(
-                  result.status === "full"
-                    ? fullLineMessage(result, copy)
-                    : copy("pdp.addedNamed", { name: product.title }),
-                );
+                // Added: the bag's own message says so once the bag accepts it (and is read out),
+                // so the page keeps no second, lasting line. Only "the bag already has the most
+                // you can buy" stays here, next to the button.
+                setStatus(result.status === "full" ? fullLineMessage(result, copy) : "");
               }}
             >
-              {/* Label and price are whole units (UAE-G868): side by side where they fit, the price
-                  under the label on phones, never broken inside either. */}
-              <span className={pdpAddLabel}>{copy("addToBag")}</span>
+              {copy("addToBag")}
+              {/* Phones: the price shows just above the bar, so the button stays on one line
+                  ("ADD TO BAG · AED 495.00" wrapped onto two at 375 px). */}
               {product.price != null ? (
-                <>
-                  <span className={pdpAddDot} aria-hidden="true">
-                    ·
-                  </span>
-                  <bdi dir="ltr" className={pdpAddPrice}>
-                    {formatMoney(offerPrice ?? product.price, product.currency)}
-                  </bdi>
-                </>
+                <span className="max-[767px]:hidden">
+                  {` · ${formatMoney(offerPrice ?? product.price, product.currency)}`}
+                </span>
               ) : null}
             </button>
           )}

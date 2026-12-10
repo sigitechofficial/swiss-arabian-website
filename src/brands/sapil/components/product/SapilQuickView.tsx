@@ -1,7 +1,11 @@
 "use client";
 
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { MediaImage } from "@/components/ui/MediaImage";
+import { useMarketCurrency } from "@/features/markets/hooks/useMarketCurrency";
+import { useMarketMerchSettings } from "@/features/markets/hooks/useMarketMerchSettings";
+import { firstCurrencyCode } from "@/lib/format/money";
+import { useShopLocale } from "@/lib/i18n/ShopLocaleProvider";
 import type { ProductSummary } from "@/features/catalog/types/product";
 import { stripHtml } from "@/features/catalog/utils/catalogHtml";
 import { useSapilCopy } from "../../i18n/SapilCopy";
@@ -10,11 +14,15 @@ import { cx, tintStyle } from "../../ui/shared";
 import type { SapilCardModel } from "./productCardModel";
 import { SapilLocaleLink } from "./SapilLocaleLink";
 import { SapilStockAlert } from "../product-page/SapilStockAlert";
+import { deliveryPerks } from "../product-page/deliveryPerks";
+import { DeliveryPerksList } from "../product-page/DeliveryPerksList";
+import { formatSapilPrice } from "../shared/money";
 
 /**
  * v9 quick view (`dialog` + `.qv`): the product's images on its tile, kind and
- * name, short description, price and Add to bag, and a link to the full page.
- * Built from the listing summary only (no extra request).
+ * name, short description, price and Add to bag, a link to the full page, and
+ * the market's delivery notes at the foot of the column (as on the product page).
+ * Built from the listing summary and the market's settings (no extra request).
  */
 export function SapilQuickView({
   product,
@@ -35,6 +43,12 @@ export function SapilQuickView({
   const [index, setIndex] = useState(0);
   const main = images[index] ?? images[0];
   const tagline = stripHtml(product.subtitle).trim();
+  const locale = useShopLocale();
+  const marketCurrency = useMarketCurrency();
+  const currency = firstCurrencyCode(product.currency, marketCurrency);
+  const money = useMemo(() => (n: number) => formatSapilPrice(n, currency, locale), [currency, locale]);
+  const { delivery } = useMarketMerchSettings();
+  const perks = deliveryPerks(null, delivery);
   return (
     <Dialog open={open} onClose={onClose} label={t("product.quickViewOf", { name: model.name })} closeLabel={t("product.close")}>
       <div className="grid grid-cols-2 max-900:grid-cols-1">
@@ -67,7 +81,7 @@ export function SapilQuickView({
             </div>
           ) : null}
         </div>
-        <div className="py-[44px] px-[40px] overflow-y-auto max-900:py-[28px] max-900:px-[24px]">
+        <div className="flex flex-col py-[44px] px-[40px] overflow-y-auto max-900:py-[28px] max-900:px-[24px]">
           {model.tags.length ? <Eyebrow>{model.tags.join(" · ")}</Eyebrow> : null}
           <h2 className="text-[40px] mt-[10px] mb-[6px] max-900:text-[32px]">{model.name}</h2>
           {tagline ? (
@@ -98,6 +112,12 @@ export function SapilQuickView({
               {t("product.viewFullDetails")}
             </Button>
           </p>
+          {/* Pinned to the foot of the column, so the tall image side has a matching base. */}
+          {perks.length ? (
+            <div className="mt-auto pt-[28px]">
+              <DeliveryPerksList perks={perks} money={money} stacked className="m-0" />
+            </div>
+          ) : null}
         </div>
       </div>
     </Dialog>

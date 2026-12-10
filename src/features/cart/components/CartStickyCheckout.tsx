@@ -73,7 +73,8 @@ export function CartStickyCheckout({
         onClick={onCheckout}
         disabled={disabled}
       >
-        <span>{label}</span>
+        {/* Never clipped on both sides: a long label ends in "…" (C52). */}
+        <span className="min-w-0 truncate">{label}</span>
         <span className={cartCtaGlyph} aria-hidden="true">
           <ForwardArrow />
         </span>

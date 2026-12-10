@@ -28,7 +28,6 @@ import { PlacesAddressInput } from "@/lib/google/PlacesAddressInput";
 import type { ParsedStreetAddress } from "@/lib/google/parseGooglePlace";
 import { useShopTranslator } from "@/lib/i18n/ShopLocaleProvider";
 import {
-  Breadcrumbs,
   CardLogo,
   Checkbox,
   Field,
@@ -53,22 +52,13 @@ import type { AddressErrors } from "./CheckoutParts";
  * it. Sapil's fonts, colours and controls; all logic stays in the shared hooks.
  */
 
-/* ——— page head: crumbs, title, "Bag · Details & payment" ——— */
+/* ——— page head: title, "Bag · Details & payment" (the checkout header has "Back to bag", C118) ——— */
 
 export function CheckoutTop() {
   const t = useSapilCopy();
   return (
     <Wrap as="section" className="pb-[8px]" aria-labelledby="checkout-heading">
-      <Breadcrumbs
-        label={t("checkout.breadcrumb")}
-        items={[
-          { label: t("checkout.crumbHome"), href: "/" },
-          { label: t("checkout.crumbBag"), href: "/cart" },
-          { label: t("checkout.title") },
-        ]}
-        LinkComponent={SapilLink}
-      />
-      <header className="mt-[16px] mb-[24px] max-900:mb-[16px]">
+      <header className="pt-[28px] mb-[24px] max-900:pt-[20px] max-900:mb-[16px]">
         <h1
           id="checkout-heading"
           className="font-sapil-display font-[400] text-[clamp(36px,4vw,52px)] leading-[1] tracking-[-.01em] max-900:text-[34px]"
@@ -845,6 +835,7 @@ export function CheckoutCta({
   onClick,
   hidden,
   id,
+  busy = false,
 }: {
   children: ReactNode;
   type?: "submit" | "button";
@@ -852,6 +843,8 @@ export function CheckoutCta({
   onClick?: () => void;
   hidden?: boolean;
   id?: string;
+  /** The order is being placed or paid: a spinner beside the label (C105). */
+  busy?: boolean;
 }) {
   return (
     <button
@@ -860,11 +853,20 @@ export function CheckoutCta({
       disabled={disabled}
       onClick={onClick}
       hidden={hidden}
+      aria-busy={busy || undefined}
       className={cx(
         buttonClass("dark"),
         "w-full !h-[58px] !rounded-[18px] !text-[17px]",
+        busy && "inline-flex items-center justify-center gap-2.5",
       )}
     >
+      {busy ? (
+        <span
+          aria-hidden="true"
+          data-testid="cta-spinner"
+          className="inline-block size-[1em] shrink-0 animate-spin rounded-full border-2 border-current border-t-transparent motion-reduce:animate-none"
+        />
+      ) : null}
       {children}
     </button>
   );

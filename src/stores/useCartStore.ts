@@ -227,7 +227,8 @@ export const useCartStore = create<CartState>()(
               quantity,
               maxQuantity: item.maxQuantity ?? undefined,
               limitedBy: item.maxQuantityLimitedBy ?? undefined,
-              sizeLabel: item.variantName ?? local?.sizeLabel,
+              // The product page's size ("EDP - 80ML") when the API sends it (C52), else the variant name.
+              sizeLabel: item.size ?? item.variantName ?? local?.sizeLabel,
               notes: local?.notes,
               isSellable: item.sellabilitySummary?.isSellable !== false && priced,
               remote: true,

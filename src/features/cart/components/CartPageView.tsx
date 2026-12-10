@@ -24,9 +24,6 @@ import {
 import { pageContainer } from "@/styles/siteChrome";
 import {
   cartBadges,
-  cartContinue,
-  cartCta,
-  cartCtaGlyph,
   cartEmptyHero,
   cartEmptyRails,
   cartEmptyState,
@@ -49,6 +46,7 @@ import {
   cartRowTags,
   cartRowTop,
   cartSummary,
+  cartSummaryPlace,
   cartSummaryTitle,
   cartTotals,
   cartRowQty,
@@ -85,6 +83,7 @@ import { OnSaleNote } from "@/features/promotions/components/OnSaleNote";
 import { CartTabbyPromo } from "./CartTabbyPromo";
 import { CartTamaraPromo } from "./CartTamaraPromo";
 import { CartStickyCheckout } from "./CartStickyCheckout";
+import { CartSummaryActions } from "./CartSummaryActions";
 import { ReturnTermsNote } from "@/features/afterSales/components/ReturnTermsNote";
 import { CartPaymentConfirmingNotice } from "./CartPaymentConfirmingNotice";
 import { CartUnavailableItems } from "./CartUnavailableItems";
@@ -136,6 +135,9 @@ export function CartPageView() {
     : validating
       ? copy("cart.page.checking")
       : copy("cart.page.checkout");
+  // The phone bar shows the total beside the button, so "Checkout" is enough there (C52).
+  const stickyCheckoutLabel =
+    syncing || validating ? checkoutLabel : copy("cart.page.checkoutShort");
 
   // Completing a bundle on this page: bring the "You saved" banner into view,
   // then the same party poppers + flash as the bag drawer. Skipped while the
@@ -350,11 +352,10 @@ export function CartPageView() {
                   )}
                   <PromotionProgressRail surface="cart" />
                 </div>
-
               </div>
 
               <aside
-                className={cartSummary}
+                className={`${cartSummary} ${cartSummaryPlace}`}
                 aria-label={copy("orders.summary")}
               >
                 <h2 className={cartSummaryTitle}>{copy("orders.summary")}</h2>
@@ -399,26 +400,6 @@ export function CartPageView() {
                     giftCards={giftCards}
                   />
                 )}
-                {/* Instalment quotes need the amount's currency: hidden until it is known. */}
-                {total == null || !currency ? null : (
-                  <CartTabbyPromo
-                    amount={amountPayable ?? total}
-                    currency={currency}
-                  />
-                )}
-                {total == null || !currency ? null : (
-                  <CartTamaraPromo
-                    amount={amountPayable ?? total}
-                    currency={currency}
-                  />
-                )}
-                {quotePending ? null : (
-                  <EarnPreviewNote
-                    preview={earnPreview.preview}
-                    variant="block"
-                    showBasis
-                  />
-                )}
                 {priceChanged ? (
                   <p className={cartHint} role="status">
                     {copy("checkout.issue.ITEM_PRICE_CHANGED")}
@@ -433,21 +414,37 @@ export function CartPageView() {
                     ))}
                   </ul>
                 ) : null}
-                <button
-                  ref={checkoutButtonRef}
-                  type="button"
-                  className={cartCta}
-                  onClick={goToCheckout}
-                  disabled={checkoutDisabled}
-                >
-                  <span>{checkoutLabel}</span>
-                  <span className={cartCtaGlyph} aria-hidden="true">
-                    <ForwardArrow />
-                  </span>
-                </button>
-                <LocaleLink className={cartContinue} href="/products">
-                  {copy("track.continueShopping")}
-                </LocaleLink>
+                <CartSummaryActions
+                  checkoutRef={checkoutButtonRef}
+                  checkoutLabel={checkoutLabel}
+                  checkoutDisabled={checkoutDisabled}
+                  onCheckout={goToCheckout}
+                  continueLabel={copy("track.continueShopping")}
+                  lateNotes={
+                    <>
+                      {/* Instalment quotes need the amount's currency: hidden until it is known. */}
+                      {total == null || !currency ? null : (
+                        <CartTabbyPromo
+                          amount={amountPayable ?? total}
+                          currency={currency}
+                        />
+                      )}
+                      {total == null || !currency ? null : (
+                        <CartTamaraPromo
+                          amount={amountPayable ?? total}
+                          currency={currency}
+                        />
+                      )}
+                      {quotePending ? null : (
+                        <EarnPreviewNote
+                          preview={earnPreview.preview}
+                          variant="block"
+                          showBasis
+                        />
+                      )}
+                    </>
+                  }
+                />
                 {/* The market's return terms, generated from its settings (not a
                     fixed promise): how offers, gifts and delivery work on a return. */}
                 <ReturnTermsNote className="mt-3 text-center text-caption leading-relaxed text-sa-muted" />
@@ -470,8 +467,7 @@ export function CartPageView() {
               <CartStickyCheckout
                 total={amountPayable ?? total ?? null}
                 currency={currency ?? null}
-                // The bar shares its row with the total: the short label fits a phone (UAE-G852).
-                label={syncing || validating ? checkoutLabel : copy("cart.page.checkoutShort")}
+                label={stickyCheckoutLabel}
                 disabled={checkoutDisabled}
                 onCheckout={goToCheckout}
                 summaryButtonRef={checkoutButtonRef}

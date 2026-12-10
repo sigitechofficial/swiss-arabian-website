@@ -1,8 +1,8 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { useSapilCopy } from "../../i18n/SapilCopy";
-import { IconButton } from "../../ui";
+import { IconButton, cx } from "../../ui";
 import { NextIcon, PrevIcon } from "../shared/icons";
 
 /**
@@ -29,9 +29,13 @@ export function useRail<T extends HTMLElement>(gapFallback = 24) {
     el.addEventListener("scroll", measure, { passive: true });
     const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(measure) : null;
     ro?.observe(el);
+    // Items added or removed change how far the rail scrolls without changing its own size.
+    const mo = typeof MutationObserver !== "undefined" ? new MutationObserver(measure) : null;
+    mo?.observe(el, { childList: true });
     return () => {
       el.removeEventListener("scroll", measure);
       ro?.disconnect();
+      mo?.disconnect();
     };
   }, [measure]);
 
@@ -78,6 +82,23 @@ export function RailControls({
       <IconButton variant="outlined" label={nextLabel ?? t("home.next")} onClick={next} disabled={atEnd}>
         <NextIcon />
       </IconButton>
+    </div>
+  );
+}
+
+/** Phone header slot: the rail's arrows (and links) sit under the rail instead (see RailFooter). */
+export const RAIL_HEAD_DESKTOP_ONLY = "max-749:hidden";
+
+/**
+ * Phones only: the row under a rail. Links/buttons at the start, arrows at the end, so the
+ * section title stands alone above the cards. Wider screens keep them beside the title.
+ */
+export function RailFooter({ start, controls, flush }: { start?: ReactNode; controls: ReactNode; /** rail already ends in padding */ flush?: boolean }) {
+  if (!start && !controls) return null;
+  return (
+    <div className={cx("hidden max-749:flex items-center justify-between gap-[16px]", !flush && "mt-[24px]")}>
+      {start ?? <span />}
+      {controls}
     </div>
   );
 }

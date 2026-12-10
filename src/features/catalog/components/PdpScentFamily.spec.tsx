@@ -4,8 +4,13 @@ import type { ReactNode } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const fetchProducts = vi.hoisted(() => vi.fn());
+const fetchScentGroup = vi.hoisted(() => vi.fn());
 vi.mock("next/navigation", () => ({ usePathname: () => "/" }));
-vi.mock("../api/catalog.service", () => ({ fetchProducts }));
+vi.mock("../api/catalog.service", () => ({
+  fetchProducts,
+  fetchScentGroup,
+  catalogKeys: { scentGroup: (id: string, zone: string) => ["scent-group", id, zone] },
+}));
 
 import type { CatalogProduct } from "../constants/catalogProducts";
 import { PdpScentFamily } from "./PdpScentFamily";
@@ -24,7 +29,11 @@ function wrap(children: ReactNode) {
   return <QueryClientProvider client={client}>{children}</QueryClientProvider>;
 }
 
-beforeEach(() => fetchProducts.mockReset());
+beforeEach(() => {
+  fetchProducts.mockReset();
+  fetchScentGroup.mockReset();
+  fetchScentGroup.mockResolvedValue([]);
+});
 
 /** UAE-G183: only products of the same family. UAE-G859: other products only, each with its photo. */
 describe("PdpScentFamily", () => {
@@ -135,5 +144,24 @@ describe("PdpScentFamily", () => {
     expect(fetchProducts).not.toHaveBeenCalled();
     expect(container).toBeEmptyDOMElement();
     expect(screen.queryByRole("list")).toBeNull();
+  });
+  it("is a list of other perfumes of the family: this product and its own bottles are left out, nothing is selected (UAE-G201)", async () => {
+    fetchProducts.mockResolvedValue({
+      products: [
+        { id: "p1", slug: "shaghaf-oud-marine", title: "Shaghaf Oud Marine", imageUrl: "/m.jpg" },
+        { id: "p1-cpo", slug: "shaghaf-oud-marine-cpo", title: "Shaghaf Oud Marine CPO", imageUrl: "/m2.jpg" },
+        { id: "p2", slug: "ocean-oud", title: "Ocean Oud", imageUrl: "/o.jpg" },
+      ],
+    });
+    // The "Bottles and sizes" row's group: the same scent in another bottle.
+    fetchScentGroup.mockResolvedValue([{ id: "p1" }, { id: "p1-cpo" }]);
+    render(
+      wrap(<PdpScentFamily current={current} familyCode="marine-woody" zoneCode="UAE" />),
+    );
+    expect(await screen.findByRole("heading", { name: "More scents from this family" })).toBeInTheDocument();
+    await waitFor(() => expect(screen.queryByText("Shaghaf Oud Marine CPO")).toBeNull());
+    expect(screen.getByText("Ocean Oud")).toBeInTheDocument();
+    expect(screen.queryByText("Shaghaf Oud Marine")).toBeNull();
+    expect(screen.getByRole("link", { name: /Ocean Oud/ })).not.toHaveAttribute("aria-current");
   });
 });
