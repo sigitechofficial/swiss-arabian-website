@@ -374,8 +374,22 @@ html:has([data-navbar][data-topbar-hidden="true"]) .bundle-dock {
     background: var(--cream, var(--sa-bg-page));
     color: var(--ink, var(--sa-text-primary));
     font-family: var(--font-site);
-    font-size: var(--fs-body, 0.9375rem);
     letter-spacing: 0.01em;
+  }
+
+  /* The root keeps the browser's size (16px, or the shopper's own setting): every rem, so every
+     tap target and spacing, is what the design says (UAE-G837: a 15px root made 44px targets
+     41px). The body text size is the body's alone.
+     Focus and in-page jumps stop below the fixed header and above a bar pinned to the bottom, so a
+     focused field is never hidden under either (UAE-G845). */
+  html {
+    font-size: 100%;
+    scroll-padding-top: calc(var(--site-header-h, 9.25rem) + 8px);
+    scroll-padding-bottom: calc(var(--sa-bottom-bar, 0px) + 8px);
+  }
+
+  body {
+    font-size: var(--fs-body, 0.9375rem);
   }
 
   /* The typeface follows the script, not the direction: Arabic-script languages

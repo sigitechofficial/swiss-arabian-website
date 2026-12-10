@@ -122,8 +122,9 @@ export const emptyBagPh = "block size-[72px] self-center rounded-lg bg-[#f3ebe0]
 export const emptyBagName =
   "m-0 line-clamp-2 text-[0.68rem] leading-[1.3] font-medium tracking-[0.04em] text-[var(--ink,#1a1512)] uppercase";
 
+/** 32px to see, 44px to tap (the invisible ring, UAE-G837). */
 export const emptyBagAdd =
-  "absolute top-1/2 inset-e-2.5 grid size-8 -translate-y-1/2 cursor-pointer place-items-center rounded-full border border-[var(--ink,#241f1b)] bg-white p-0 text-[var(--ink,#241f1b)]! hover:bg-[var(--ink,#241f1b)]! hover:text-white! disabled:cursor-wait disabled:opacity-50";
+  "absolute top-1/2 inset-e-2.5 grid size-8 -translate-y-1/2 after:absolute after:-inset-1.5 after:rounded-full after:content-[''] cursor-pointer place-items-center rounded-full border border-[var(--ink,#241f1b)] bg-white p-0 text-[var(--ink,#241f1b)]! hover:bg-[var(--ink,#241f1b)]! hover:text-white! disabled:cursor-wait disabled:opacity-50";
 
 export const cartRecPh = "block size-[92px] self-center rounded-none bg-[#f3ebe0]";
 
