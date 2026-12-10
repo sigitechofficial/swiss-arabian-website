@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef } from "react";
+import { useId, useRef } from "react";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import { LocaleLink } from "@/lib/i18n/LocaleLink";
 import { resolveCatalogImageUrl } from "@/features/catalog/utils/resolveCatalogImageUrl";
@@ -30,6 +30,8 @@ export type LandingNotesProps = {
 };
 
 export function LandingNotes({ heading }: LandingNotesProps = {}) {
+  // One id per section instance: a page may show the same section twice (UAE-G880).
+  const titleId = useId();
   const t = useShopCopy();
   const stripRef = useRef<HTMLUListElement>(null);
   const { tiles, sectionTitle, isReady } = useFragranceNotes();
@@ -42,12 +44,12 @@ export function LandingNotes({ heading }: LandingNotesProps = {}) {
   if (!isReady || !tiles.length) return null;
 
   return (
-    <section className={notesShop} aria-labelledby="notesTitle">
+    <section className={notesShop} aria-labelledby={titleId}>
       <div className={pageContainer}>
         <header className={notesHead}>
-          <p className={`${sectionTitleClass} mt-0`} id="notesTitle">
+          <h2 className={`${sectionTitleClass} mt-0`} id={titleId}>
             {title}
-          </p>
+          </h2>
         </header>
 
         <ul

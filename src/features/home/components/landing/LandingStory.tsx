@@ -1,5 +1,6 @@
 "use client";
 
+import { useId } from "react";
 import type { ReactNode } from "react";
 import { LocaleLink } from "@/lib/i18n/LocaleLink";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
@@ -42,6 +43,8 @@ export function LandingStory({
   ctaHref,
   ctaLabel,
 }: LandingStoryProps) {
+  // One id per section instance: a page may show the same section twice (UAE-G880).
+  const titleId = useId();
   const t = useShopCopy();
   const bg = imageUrl?.trim() || DEFAULT_STORY_IMAGE;
   const label = ctaLabel?.trim() || t("landing.story.readMore");
@@ -49,7 +52,7 @@ export function LandingStory({
   const linkContext = typeof heading === "string" && heading.trim() ? heading.trim() : null;
 
   return (
-    <section className={story} id="story" aria-labelledby="storyHeading">
+    <section className={story} id="story" aria-labelledby={titleId}>
       <div
         className={storyBg}
         id="storyBg"
@@ -60,9 +63,9 @@ export function LandingStory({
       <div className={storyScrim} aria-hidden="true" />
       <div className={storyInner}>
         {eyebrow?.trim() ? <p className={storyEyebrow}>{eyebrow}</p> : null}
-        <p className={storyTitle} id="storyHeading">
+        <h2 className={storyTitle} id={titleId}>
           {heading}
-        </p>
+        </h2>
         {body?.trim() ? (
           // On phones a long text becomes a short teaser when the full story is one tap away.
           <p className={ctaHref ? `${storyText} ${storyTextTeaser}` : storyText}>{body}</p>

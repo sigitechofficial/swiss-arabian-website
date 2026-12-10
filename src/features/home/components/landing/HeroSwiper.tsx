@@ -8,6 +8,7 @@ import {
   heroArrow,
   heroDot,
   heroDotMark,
+  heroPlayToggle,
   heroDots,
   heroArrowNext,
   heroArrowPrev,
@@ -46,6 +47,8 @@ export function HeroSwiper({
   const copy = useShopCopy();
   const [index, setIndex] = useState(0);
   const [paused, setPaused] = useState(false);
+  // The shopper's own stop: the slideshow stays still until they start it again (UAE-G881).
+  const [stopped, setStopped] = useState(false);
   const prefersReducedMotion = useReducedMotion();
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const slideList = slides.length ? slides : HERO_SLIDES;
@@ -103,14 +106,14 @@ export function HeroSwiper({
   const touchStart = useRef<{ x: number; y: number } | null>(null);
 
   useEffect(() => {
-    if (!autoplay || paused || prefersReducedMotion || slideCount <= 1) return;
+    if (!autoplay || paused || stopped || prefersReducedMotion || slideCount <= 1) return;
     timerRef.current = setInterval(() => {
       setIndex((current) => (current + 1) % slideCount);
     }, interval);
     return () => {
       if (timerRef.current) clearInterval(timerRef.current);
     };
-  }, [autoplay, paused, prefersReducedMotion, slideCount, interval]);
+  }, [autoplay, paused, stopped, prefersReducedMotion, slideCount, interval]);
 
   const current = slideList[index] ?? slideList[0];
   if (!current) return null;
@@ -202,6 +205,26 @@ export function HeroSwiper({
               </button>
             </li>
           ))}
+          {autoplay && !prefersReducedMotion ? (
+            <li>
+              <button
+                type="button"
+                className={heroPlayToggle}
+                aria-label={copy(stopped ? "landing.hero.play" : "landing.hero.pause")}
+                onClick={() => setStopped((value) => !value)}
+              >
+                {stopped ? (
+                  <svg viewBox="0 0 14 14" fill="currentColor" aria-hidden="true">
+                    <path d="M3 1.5v11l9-5.5z" />
+                  </svg>
+                ) : (
+                  <svg viewBox="0 0 14 14" fill="currentColor" aria-hidden="true">
+                    <path d="M3 1.5h3v11H3zM8 1.5h3v11H8z" />
+                  </svg>
+                )}
+              </button>
+            </li>
+          ) : null}
         </ul>
       ) : null}
 

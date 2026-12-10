@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
 vi.mock("@/lib/i18n/LocaleLink", () => ({
@@ -41,6 +41,25 @@ describe("home hero slides (UAE-G826)", () => {
     fireEvent.touchStart(swiper, { touches: [{ clientX: 200, clientY: 100 }] });
     fireEvent.touchEnd(swiper, { changedTouches: [{ clientX: 170, clientY: 400 }] });
     expect(screen.getAllByRole("button", { name: /Show slide/ })[1]).toHaveAttribute("aria-current", "true");
+  });
+
+  it("lets a touch user stop the slideshow and start it again (UAE-G881)", () => {
+    vi.useFakeTimers();
+    try {
+      render(<HeroSwiper slides={slides} autoplayIntervalMs={3000} />);
+      const current = () =>
+        screen.getAllByRole("button", { name: /Show slide/ }).findIndex((dot) => dot.getAttribute("aria-current") === "true");
+      act(() => vi.advanceTimersByTime(3000));
+      expect(current()).toBe(1);
+      fireEvent.click(screen.getByRole("button", { name: "Pause the slideshow" }));
+      act(() => vi.advanceTimersByTime(9000));
+      expect(current()).toBe(1);
+      fireEvent.click(screen.getByRole("button", { name: "Play the slideshow" }));
+      act(() => vi.advanceTimersByTime(3000));
+      expect(current()).toBe(2);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it("has no dots for a single banner", () => {

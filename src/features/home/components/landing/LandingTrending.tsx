@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, type CSSProperties } from "react";
+import { type CSSProperties, useId, useRef } from "react";
 import { LocaleLink } from "@/lib/i18n/LocaleLink";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import { ProductCardTags } from "@/features/catalog/components/ProductCardTags";
@@ -58,6 +58,8 @@ export function LandingTrending({
   viewAllLabel,
   collectionSlug = "trending",
 }: LandingTrendingProps = {}) {
+  // One id per section instance: a page may show the same section twice (UAE-G880).
+  const titleId = useId();
   const t = useShopCopy();
   const title = titleProp ?? t("landing.trending.title");
   const stripRef = useRef<HTMLUListElement>(null);
@@ -82,13 +84,13 @@ export function LandingTrending({
   };
 
   return (
-    <section className={trendingSection} aria-labelledby="trendTitle">
+    <section className={trendingSection} aria-labelledby={titleId}>
       <div className={pageContainer}>
         <header className={`${sectionHead} flex max-w-none flex-col items-stretch`}>
           <div className={trendTitleRow}>
-            <p className={`${sectionTitle} ${sectionTitleFlush}`} id="trendTitle">
+            <h2 className={`${sectionTitle} ${sectionTitleFlush}`} id={titleId}>
               {title}
-            </p>
+            </h2>
             {allHref ? (
               <LocaleLink
                 className={`${linkUnderline} shrink-0 self-center whitespace-nowrap`}

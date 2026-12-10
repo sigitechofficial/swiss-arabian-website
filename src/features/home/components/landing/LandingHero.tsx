@@ -18,7 +18,7 @@ import {
 } from "@/styles/landingChrome";
 import type { HeroSlide } from "../../constants/heroSlides";
 import { HeroSwiper } from "./HeroSwiper";
-import { useState } from "react";
+import { useId, useState } from "react";
 import { HeroPicture } from "./HeroPicture";
 
 export type LandingHeroCta = {
@@ -87,6 +87,8 @@ export function LandingHero({
   primaryCta: primaryProp,
   secondaryCta: secondaryProp,
 }: LandingHeroProps = {}) {
+  // One id per section instance: a page may show the same section twice (UAE-G880).
+  const titleId = useId();
   const t = useShopCopy();
   // Not set by the CMS (undefined): the house wording in the page's language.
   const eyebrow =
@@ -120,7 +122,7 @@ export function LandingHero({
   const liveWords = Boolean(shownEyebrow || shownTitle || shownLead || shownPrimary || shownSecondary);
 
   return (
-    <section className={hero} aria-labelledby="heroTitle">
+    <section className={hero} aria-labelledby={titleId}>
       <div className={liveWords ? heroMedia : heroMediaPlain}>
         {useCmsMedia && cmsDesktop ? (
           <HeroPicture
@@ -142,14 +144,14 @@ export function LandingHero({
       <div className={`${pageContainer} ${heroInner}`}>
         {shownEyebrow ? <p className={heroEyebrow}>{shownEyebrow}</p> : null}
         {shownTitle ? (
-          <p className={heroTitle} id="heroTitle">
+          <h2 className={heroTitle} id={titleId}>
             {shownTitle}
-          </p>
+          </h2>
         ) : (
           // No words on a banner that carries its own: the section is still named for screen readers.
-          <p className="sr-only" id="heroTitle">
+          <h2 className="sr-only" id={titleId}>
             {activeSlide?.alt || t("landing.hero.title")}
-          </p>
+          </h2>
         )}
         {shownLead ? <p className={heroLead}>{shownLead}</p> : null}
         {shownPrimary || shownSecondary ? (

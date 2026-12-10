@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, type CSSProperties, type ReactNode } from "react";
+import { type CSSProperties, type ReactNode, useId, useRef } from "react";
 import { LocaleLink } from "@/lib/i18n/LocaleLink";
 import { linkSlots, TextWithLinks } from "@/lib/i18n/TextWithLinks";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
@@ -60,6 +60,8 @@ export function LandingProductsBand({
   viewAllLabel,
   collectionSlug = "best-sellers",
 }: LandingProductsBandProps = {}) {
+  // One id per section instance: a page may show the same section twice (UAE-G880).
+  const titleId = useId();
   const t = useShopCopy();
   const stripRef = useRef<HTMLUListElement>(null);
   const fetched = useHomeCollectionProducts("best-sellers", 8);
@@ -90,13 +92,13 @@ export function LandingProductsBand({
   };
 
   return (
-    <section className={productsBand} aria-labelledby="prodTitle">
+    <section className={productsBand} aria-labelledby={titleId}>
       <div className={pageContainer}>
         <header className={productsBandHead}>
           <div>
-            <p className={`${sectionTitle} ${sectionTitleFlush}`} id="prodTitle">
+            <h2 className={`${sectionTitle} ${sectionTitleFlush}`} id={titleId}>
               {heading}
-            </p>
+            </h2>
           </div>
           {allHref ? (
             <LocaleLink

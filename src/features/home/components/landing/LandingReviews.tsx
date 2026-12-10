@@ -1,5 +1,6 @@
 "use client";
 
+import { useId } from "react";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import {
   eyebrow,
@@ -47,6 +48,8 @@ export function LandingReviews({
   items,
   displayLimit = 6,
 }: LandingReviewsProps = {}) {
+  // One id per section instance: a page may show the same section twice (UAE-G880).
+  const titleId = useId();
   const t = useShopCopy();
   // Not set by the CMS (undefined): the house wording in the page's language.
   const eyebrowText = eyebrowProp === undefined ? t("landing.reviews.eyebrow") : eyebrowProp;
@@ -71,13 +74,13 @@ export function LandingReviews({
   if (!reviews.length) return null;
 
   return (
-    <section className={reviewsSection} id="reviews" aria-labelledby="reviews-heading">
+    <section className={reviewsSection} id="reviews" aria-labelledby={titleId}>
       <div className={pageContainer}>
         <header className={reviewsHead}>
           {eyebrowText ? <p className={eyebrow}>{eyebrowText}</p> : null}
-          <p className={sectionTitle} id="reviews-heading">
+          <h2 className={sectionTitle} id={titleId}>
             {heading}
-          </p>
+          </h2>
           {summaryLabel ? (
             <p className={reviewsRating}>
               <span>{summaryLabel}</span>
@@ -85,7 +88,7 @@ export function LandingReviews({
           ) : null}
         </header>
         {/* A swipe row on phones: focusable so a keyboard can scroll it too. */}
-        <ul className={reviewsGrid} role="list" aria-labelledby="reviews-heading" tabIndex={0}>
+        <ul className={reviewsGrid} role="list" aria-labelledby={titleId} tabIndex={0}>
           {reviews.map((review) => (
             <li className={reviewCard} key={review.id}>
               <span className={reviewMark} aria-hidden="true">

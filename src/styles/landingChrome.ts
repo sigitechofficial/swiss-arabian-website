@@ -52,7 +52,8 @@ export const heroImg =
 export const heroArrow =
   "absolute top-1/2 z-[3] grid size-11 -translate-y-1/2 cursor-pointer place-items-center rounded-full border border-white/35 bg-[rgba(20,14,10,0.35)] text-white! opacity-0 transition-[opacity,background,border-color] duration-300 group-hover/swiper:opacity-100 focus-visible:opacity-100 hover:border-white/60 hover:bg-[rgba(20,14,10,0.6)] max-[620px]:hidden [&_svg]:size-[18px]";
 
-export const heroArrowPrev = "left-[var(--chrome-edge,1.5rem)]";
+/** Previous on the start side, next on the end side; the chevrons turn round on right-to-left pages (UAE-G872). */
+export const heroArrowPrev = "start-[var(--chrome-edge,1.5rem)] rtl:[&_svg]:-scale-x-100";
 
 /** Slide position dots, on every screen size (phones have no arrows): 44px tall tap targets (UAE-G826). */
 export const heroDots =
@@ -64,7 +65,11 @@ export const heroDot =
 export const heroDotMark =
   "block h-1.5 w-1.5 rounded-full bg-white/55 shadow-[0_0_0_1px_rgba(0,0,0,0.25)] transition-[width,background] duration-300 group-aria-[current=true]/dot:w-5 group-aria-[current=true]/dot:bg-white";
 
-export const heroArrowNext = "right-[var(--chrome-edge,1.5rem)]";
+export const heroArrowNext = "end-[var(--chrome-edge,1.5rem)] rtl:[&_svg]:-scale-x-100";
+
+/** Stops and restarts the slideshow, beside the dots, on every screen size (UAE-G881: touch had no pause). */
+export const heroPlayToggle =
+  "grid h-11 w-10 cursor-pointer place-items-center border-0 bg-transparent p-0 text-white! drop-shadow-[0_0_1px_rgba(0,0,0,0.6)] focus-visible:outline-2 focus-visible:-outline-offset-8 focus-visible:outline-white [&_svg]:size-3.5";
 
 export const featureCards =
   "bg-[var(--cream,#faf6ee)] py-[clamp(1.25rem,3vw,2rem)]";
