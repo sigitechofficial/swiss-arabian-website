@@ -1368,7 +1368,7 @@ export function AssistantWidget({
             </div>
           ) : null}
 
-          <div ref={listRef} onScroll={onListScroll} className="sa-assistant-scroll flex-1 space-y-5 overflow-y-auto px-4 pb-5 pt-4 text-label leading-[1.6]" aria-live="polite">
+          <div ref={listRef} onScroll={onListScroll} className="sa-assistant-scroll flex-1 space-y-5 overflow-y-auto px-4 pb-5 pt-4 text-label leading-[1.6]">
             {/* The guest note scrolls with the chat (it used to sit on top as a banner). */}
             {historyLoaded && !signedIn ? (
               <p className="m-0 text-center text-caption leading-snug text-brand-ink/50" data-assistant-guest-note>
