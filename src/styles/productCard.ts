@@ -76,15 +76,21 @@ export const cardAddCheck = "hidden group-aria-pressed/add:inline";
 export const cardAction =
   "absolute top-[10px] inset-e-[10px] z-[6] [&_button]:border-[var(--line,#d9ccb4)]! [&_button]:bg-[rgba(255,255,255,0.92)]! [&_button]:text-[var(--ink-2,#5b5148)]! [&_button:hover]:border-[var(--copper,#8c4435)]! [&_button:hover]:text-[var(--copper,#8c4435)]! [&_button[aria-pressed=true]]:border-[var(--copper,#8c4435)]! [&_button[aria-pressed=true]]:text-[var(--copper,#8c4435)]!";
 
+/** The merch pill ("Best seller"); a label longer than its card wraps inside the pill, never past it. */
 export const cardTags =
-  "pointer-events-none absolute top-3 z-[5] m-0 text-caption inset-s-3 [&>span]:inline-block [&>span]:rounded-full [&>span]:bg-copper [&>span]:px-[0.72em] [&>span]:py-[0.34em] [&>span]:leading-[1.2] [&>span]:font-normal [&>span]:tracking-[0.12em] [&>span]:text-white [&>span]:uppercase";
+  "pointer-events-none absolute top-3 z-[5] m-0 text-caption inset-s-3 [&>span]:inline-block [&>span]:max-w-full [&>span]:rounded-[0.9em] [&>span]:bg-copper [&>span]:px-[0.72em] [&>span]:py-[0.34em] [&>span]:leading-[1.2] [&>span]:font-normal [&>span]:tracking-[0.12em] [&>span]:text-white [&>span]:uppercase [&>span]:[overflow-wrap:anywhere] max-[767px]:[&>span]:tracking-[0.06em]";
 
-/** Holds the merch pill and the stock chip in the same corner without stacking them on one point. */
+/**
+ * The collection card's pills (merch badge, stock chip, "Only 3 left"). From tablets they sit in the
+ * photo's top corner and end 2.875rem from the card's end, clear of the heart (the 32px heart at 10px
+ * plus a 4px gap). A two-column phone card has no room beside the heart (UAE-G865: "Best seller" ran
+ * under it), so there they sit in a row under the photo, above the name.
+ */
 export const cardTagStack =
-  "pointer-events-none absolute top-3 z-[5] flex max-w-[calc(100%-1.5rem)] flex-col items-start gap-1.5 inset-s-3 [&_p]:static [&_p]:inset-auto [&_p]:top-auto";
+  "pointer-events-none absolute top-3 z-[5] flex flex-col items-start gap-1.5 inset-s-3 inset-e-[2.875rem] [&_p]:static [&_p]:inset-auto [&_p]:top-auto max-[767px]:static max-[767px]:mt-2.5 max-[767px]:flex-row max-[767px]:flex-wrap empty:hidden";
 
 export const cardStockChip =
-  "m-0 text-caption [&>span]:inline-block [&>span]:rounded-full [&>span]:bg-[#716960] [&>span]:px-[0.75em] [&>span]:py-[0.4em] [&>span]:leading-[1.25] [&>span]:font-semibold [&>span]:tracking-[0.08em] [&>span]:text-white [&>span]:uppercase";
+  "m-0 text-caption [&>span]:inline-block [&>span]:max-w-full [&>span]:rounded-[0.9em] [&>span]:bg-[#716960] [&>span]:px-[0.75em] [&>span]:py-[0.4em] [&>span]:leading-[1.25] [&>span]:font-semibold [&>span]:tracking-[0.08em] [&>span]:text-white [&>span]:uppercase";
 
 /**
  * The offer line under a card's price ("Buy 3, 15% off"): copper text with a small tag mark, no

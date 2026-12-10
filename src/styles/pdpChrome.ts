@@ -128,7 +128,12 @@ export const pdpQtyValue =
   "min-w-[2ch] text-center text-base font-medium text-[#2a201a]";
 
 export const pdpAdd =
-  "min-h-12 flex-[1_1_12rem] cursor-pointer rounded-full border border-copper! bg-copper! px-6 text-label! font-medium! tracking-[var(--tracking-mid,0.08em)] text-white! uppercase transition-[background-color,border-color] duration-[var(--dur,0.4s)] ease-[var(--ease,ease)] hover:border-copper-deep! hover:bg-copper-deep! disabled:cursor-not-allowed disabled:opacity-55 max-[767px]:min-w-0 max-[767px]:flex-[1_1_auto] max-[767px]:px-3 max-[767px]:text-caption!";
+  "inline-flex min-h-12 flex-[1_1_12rem] flex-wrap items-center justify-center gap-x-1.5 cursor-pointer rounded-full border border-copper! bg-copper! px-6 text-label! font-medium! tracking-[var(--tracking-mid,0.08em)] text-white! uppercase transition-[background-color,border-color] duration-[var(--dur,0.4s)] ease-[var(--ease,ease)] hover:border-copper-deep! hover:bg-copper-deep! disabled:cursor-not-allowed disabled:opacity-55 max-[767px]:min-w-0 max-[767px]:flex-[1_1_auto] max-[767px]:flex-col max-[767px]:gap-0 max-[767px]:px-3 max-[767px]:leading-[1.25] max-[767px]:text-caption! max-[767px]:tracking-[0.04em]";
+
+/** The button's label and price never break inside (UAE-G868). */
+export const pdpAddLabel = "whitespace-nowrap";
+export const pdpAddDot = "max-[767px]:hidden";
+export const pdpAddPrice = "whitespace-nowrap tabular-nums tracking-normal max-[767px]:font-normal";
 
 export const pdpWish =
   "inline-flex size-12 flex-none cursor-pointer items-center justify-center rounded-full border border-[var(--line,#d9ccb4)] bg-white text-[#2a201a]! transition-[border-color,color] duration-[var(--dur,0.4s)] ease-[var(--ease,ease)] hover:border-[#2a201a] aria-pressed:border-[#d4576f]! aria-pressed:text-[#d4576f]! max-[767px]:size-11 [&_svg]:size-[22px] aria-pressed:[&_svg]:fill-current";
@@ -259,10 +264,11 @@ export const reviewErr = "text-caption text-[#b42318]";
 
 export const related = "bg-[var(--cream-2,#f3ebda)] py-16";
 
-export const relatedHead = "mb-8 flex items-baseline justify-between gap-6";
+/** A long title wraps and "See all" drops under it on phones, never past the screen (UAE-G944). */
+export const relatedHead = "mb-8 flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2";
 
 export const relatedTitle =
-  "m-0 font-[family-name:var(--font-display)] text-[clamp(1.6rem,2.6vw,2.3rem)] leading-[1.1] font-normal tracking-[-0.02em] text-[var(--ink,#241f1b)]";
+  "m-0 min-w-0 [overflow-wrap:anywhere] font-[family-name:var(--font-display)] text-[clamp(1.6rem,2.6vw,2.3rem)] leading-[1.1] font-normal tracking-[-0.02em] text-[var(--ink,#241f1b)]";
 
 export const relatedEm = "text-inherit not-italic";
 

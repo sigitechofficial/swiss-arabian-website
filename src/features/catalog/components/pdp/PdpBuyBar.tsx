@@ -6,7 +6,7 @@ import { formatMoney } from "@/lib/format/money";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import { WishlistHeartButton } from "@/features/wishlist/components/WishlistHeartButton";
 import { StockAlertButton } from "./StockAlertButton";
-import { buySlot, pdpAdd, pdpBuy, pdpBuyDocked, pdpBuyInline, pdpQty, pdpQtyBtn, pdpQtyValue, pdpStatus, pdpWish } from "@/styles/pdpChrome";
+import { buySlot, pdpAdd, pdpAddDot, pdpAddLabel, pdpAddPrice, pdpBuy, pdpBuyDocked, pdpBuyInline, pdpQty, pdpQtyBtn, pdpQtyValue, pdpStatus, pdpWish } from "@/styles/pdpChrome";
 import type { CartLine } from "@/stores/useCartStore";
 import type { CatalogProduct } from "../../constants/catalogProducts";
 import { useResetOnChange } from "@/hooks/useResetOnChange";
@@ -125,7 +125,7 @@ export function PdpBuyBar({ product, cartLine, onQuantityChange, offerPrice }: P
       >
         <div ref={buyBarRef} className={`${pdpBuy} ${buyDocked ? pdpBuyDocked : pdpBuyInline}`}>
           {needsAlert && product.price == null ? (
-            <p className={`${pdpStatus} flex items-center`}>Unavailable</p>
+            <p className={`${pdpStatus} flex items-center`}>{copy("pdp.unavailable")}</p>
           ) : needsAlert ? null : (
           <div className={pdpQty}>
             <button
@@ -167,11 +167,23 @@ export function PdpBuyBar({ product, cartLine, onQuantityChange, offerPrice }: P
                 setStatus(
                   result.status === "full"
                     ? fullLineMessage(result, copy)
-                    : `Added ${product.title} to your bag.`,
+                    : copy("pdp.addedNamed", { name: product.title }),
                 );
               }}
             >
-              {product.price != null ? `${copy("addToBag")} · ${formatMoney(offerPrice ?? product.price, product.currency)}` : copy("addToBag")}
+              {/* Label and price are whole units (UAE-G868): side by side where they fit, the price
+                  under the label on phones, never broken inside either. */}
+              <span className={pdpAddLabel}>{copy("addToBag")}</span>
+              {product.price != null ? (
+                <>
+                  <span className={pdpAddDot} aria-hidden="true">
+                    ·
+                  </span>
+                  <bdi dir="ltr" className={pdpAddPrice}>
+                    {formatMoney(offerPrice ?? product.price, product.currency)}
+                  </bdi>
+                </>
+              ) : null}
             </button>
           )}
 
