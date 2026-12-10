@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { countryDisplayName, countryMarketSuggestion } from "./countryMarketSuggestion";
 import { firstVisitMarket, marketForCountry, type SiteMarket } from "@/lib/site/siteRegistry";
+import { siteMarket } from "@/lib/site/testing/siteMarket.fixture";
 
 const base = {
   countryMarket: "KSA",
@@ -44,9 +45,9 @@ describe("countryDisplayName", () => {
 });
 
 const markets: SiteMarket[] = [
-  { zoneCode: "URD1", countryCode: "AE", storefrontUrl: null, languages: ["en"] },
-  { zoneCode: "KSA", countryCode: "sa", storefrontUrl: null, languages: ["en"] },
-  { zoneCode: "OMN", countryCode: "OM", storefrontUrl: "https://omn.example.com", languages: ["en"] },
+  siteMarket({ zoneCode: "URD1", countryCode: "AE", storefrontUrl: null, languages: ["en"] }),
+  siteMarket({ zoneCode: "KSA", countryCode: "sa", storefrontUrl: null, languages: ["en"] }),
+  siteMarket({ zoneCode: "OMN", countryCode: "OM", storefrontUrl: "https://omn.example.com", languages: ["en"] }),
 ];
 
 describe("marketForCountry", () => {

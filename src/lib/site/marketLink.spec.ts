@@ -10,6 +10,7 @@ import { localePrefixOf, localizeHref, stripLocalePrefix } from "@/lib/i18n/loca
 import { languageSwitchPath } from "@/hooks/useLanguageSwitch";
 import { fallbackLocaleConfig } from "@/lib/i18n/locales";
 import { marketForCountry, marketSiteForVisitor, servedHere, type SiteInfo } from "./siteRegistry";
+import { siteMarket } from "./testing/siteMarket.fixture";
 
 describe("market links on the shared address (/~KWT/…)", () => {
   it("reads the market and the page", () => {
@@ -83,9 +84,9 @@ describe("which markets the shared address serves", () => {
     siteMarketCode: null,
     defaultMarketCode: "URD1",
     markets: [
-      { zoneCode: "URD1", countryCode: "AE", storefrontUrl: "https://uae.swissarabian.com", languages: ["en"] },
-      { zoneCode: "KWT", countryCode: "KW", storefrontUrl: null, onSharedAddress: true, languages: ["en"] },
-      { zoneCode: "QAT", countryCode: "QA", storefrontUrl: null, languages: ["en"] },
+      siteMarket({ zoneCode: "URD1", countryCode: "AE", storefrontUrl: "https://uae.swissarabian.com", languages: ["en"] }),
+      siteMarket({ zoneCode: "KWT", countryCode: "KW", storefrontUrl: null, onSharedAddress: true, languages: ["en"] }),
+      siteMarket({ zoneCode: "QAT", countryCode: "QA", storefrontUrl: null, languages: ["en"] }),
     ],
     ...over,
   });

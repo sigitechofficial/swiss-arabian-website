@@ -232,7 +232,7 @@ export function marketForCountry(
   if (
     site.mainAddressVisitors === "STAY" &&
     site.host &&
-    isMainMarketAddress({ siteMarketCode: site.siteMarketCode, host: site.host, brandDomain: site.brandDomain })
+    isMainMarketAddress({ siteMarketCode: site.siteMarketCode, host: site.host, brandDomain: site.brandDomain ?? null })
   ) {
     return null;
   }

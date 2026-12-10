@@ -7,6 +7,7 @@ import {
   type SiteInfo,
 } from "./siteRegistry";
 import { assertEdgeConfigured, edgeCheck, visitorCountry } from "./edge";
+import { siteMarket } from "./testing/siteMarket.fixture";
 
 describe("site key (the address's internal route segment)", () => {
   it("round-trips hosts with and without a port", () => {
@@ -37,9 +38,9 @@ const ROOT: SiteInfo = {
   siteMarketCode: null,
   defaultMarketCode: "URD1",
   markets: [
-    { zoneCode: "URD1", countryCode: "AE", storefrontUrl: "https://uae.swissarabian.com", languages: ["en", "ar"] },
-    { zoneCode: "KSA", countryCode: "SA", storefrontUrl: "https://ksa.swissarabian.com", languages: ["en", "ar"] },
-    { zoneCode: "QTR", countryCode: "QA", storefrontUrl: null, languages: ["en"] },
+    siteMarket({ zoneCode: "URD1", countryCode: "AE", storefrontUrl: "https://uae.swissarabian.com", languages: ["en", "ar"] }),
+    siteMarket({ zoneCode: "KSA", countryCode: "SA", storefrontUrl: "https://ksa.swissarabian.com", languages: ["en", "ar"] }),
+    siteMarket({ zoneCode: "QTR", countryCode: "QA", storefrontUrl: null, languages: ["en"] }),
   ],
 };
 
