@@ -55,6 +55,10 @@ export function NavbarMobileFooter({ chrome }: { chrome: NavbarChrome }) {
       <LocaleLink className={row} href="/track" onClick={close}>
         {t("track.title")}
       </LocaleLink>
+      {/* The market's contact page: WhatsApp, call, email and its own page (UAE-G832). */}
+      <LocaleLink className={row} href="/contact" onClick={close}>
+        {t("nav.help")}
+      </LocaleLink>
       {chrome.regionOptions.length > 0 ? (
         <label className={selectRow}>
           <span>{t("shipTo")}</span>

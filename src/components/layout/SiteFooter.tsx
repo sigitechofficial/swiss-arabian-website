@@ -11,6 +11,7 @@ import type { NavItem } from "@/features/navigation/types/navigation";
 import { useMarket } from "@/providers/MarketProvider";
 import { useBrandSocialLinks } from "@/lib/social/brandSocialLinks";
 import { useFooterContent } from "@/features/cms/hooks/useCmsGlobalRegion";
+import { useSupportContact } from "@/features/support/hooks/useSupportContact";
 import {
   footerColLinks,
   footerColTitle,
@@ -160,6 +161,8 @@ export function SiteFooter() {
   const cms = useFooterContent();
   // The brand's profiles from SEO Management → Brand identity (UAE-G456).
   const socialLinks = useBrandSocialLinks();
+  // The market's customer-care channels (UAE-G832): WhatsApp, call, email, and the contact page.
+  const support = useSupportContact();
 
   return (
     <footer className={siteFooter}>
@@ -193,6 +196,36 @@ export function SiteFooter() {
               </section>
             ))
           )}
+
+          <section aria-labelledby="fc-help">
+            <p className={`${footerColTitle} ${footerColTitleCaps}`} id="fc-help">
+              {copy("nav.help")}
+            </p>
+            <ul className={footerColLinks} role="list">
+              {support?.whatsappUrl ? (
+                <li>
+                  <a href={support.whatsappUrl} target="_blank" rel="noopener noreferrer">
+                    {copy("support.whatsapp")}
+                  </a>
+                </li>
+              ) : null}
+              {support?.phoneUrl ? (
+                <li>
+                  <a href={support.phoneUrl}>
+                    {copy("support.call")} <bdi dir="ltr">{support.phone}</bdi>
+                  </a>
+                </li>
+              ) : null}
+              {support?.emailUrl ? (
+                <li>
+                  <a href={support.emailUrl}>{copy("support.email")}</a>
+                </li>
+              ) : null}
+              <li>
+                <LocaleLink href="/contact">{copy("support.title")}</LocaleLink>
+              </li>
+            </ul>
+          </section>
 
           {socialLinks.length ? (
             <section aria-labelledby="fc-follow">
