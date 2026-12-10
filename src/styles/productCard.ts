@@ -62,7 +62,7 @@ export const cardAddSlot = "pointer-events-none absolute top-0 left-0 aspect-[4/
 
 // Touch screens and phone-width windows: the button is always shown, in its hover colours (copper).
 export const cardAddButton =
-  "group/add pointer-events-none absolute bottom-[0.6rem] left-1/2 z-[5] inline-flex max-w-[calc(100%-1.75rem)] translate-x-[-50%] translate-y-2 cursor-pointer items-center justify-center gap-[0.4rem] rounded-full border border-[rgba(42,35,28,0.08)] bg-[#fffaf3] px-[1.2rem] py-[0.7rem] text-[0.78rem]! font-semibold! tracking-[0.055em] whitespace-nowrap text-[#2a231c]! opacity-0 shadow-[0_10px_28px_rgba(42,28,16,0.14),0_1px_2px_rgba(42,28,16,0.05)] transition-[opacity,transform,background-color,color,border-color,box-shadow] duration-[var(--dur,0.4s)] ease-[var(--ease,ease)] group-hover:pointer-events-auto group-hover:translate-y-0 group-hover:opacity-100 group-focus-within:pointer-events-auto group-focus-within:translate-y-0 group-focus-within:opacity-100 hover:border-copper! hover:bg-copper! hover:text-white! focus-visible:border-copper! focus-visible:bg-copper! focus-visible:text-white! aria-pressed:border-copper! aria-pressed:bg-copper! aria-pressed:text-white! min-h-11 [&_svg]:size-4 [&_svg]:shrink-0 [@media(hover:none)]:pointer-events-auto [@media(hover:none)]:bottom-3 [@media(hover:none)]:translate-y-0 [@media(hover:none)]:px-[1.05rem] [@media(hover:none)]:py-[0.72rem] [@media(hover:none)]:opacity-100 [@media(hover:none)]:border-copper! [@media(hover:none)]:bg-copper! [@media(hover:none)]:text-white! max-[767px]:pointer-events-auto max-[767px]:bottom-3 max-[767px]:translate-y-0 max-[767px]:px-[1.05rem] max-[767px]:py-[0.72rem] max-[767px]:opacity-100 max-[767px]:border-copper! max-[767px]:bg-copper! max-[767px]:text-white!";
+  "group/add pointer-events-none absolute bottom-[0.6rem] left-1/2 z-[5] inline-flex max-w-[calc(100%-1.75rem)] translate-x-[-50%] translate-y-2 cursor-pointer items-center justify-center gap-[0.4rem] rounded-full border border-[rgba(42,35,28,0.08)] bg-[#fffaf3] px-[1.2rem] py-[0.7rem] text-caption! font-semibold! tracking-[0.055em] whitespace-nowrap text-[#2a231c]! opacity-0 shadow-[0_10px_28px_rgba(42,28,16,0.14),0_1px_2px_rgba(42,28,16,0.05)] transition-[opacity,transform,background-color,color,border-color,box-shadow] duration-[var(--dur,0.4s)] ease-[var(--ease,ease)] group-hover:pointer-events-auto group-hover:translate-y-0 group-hover:opacity-100 group-focus-within:pointer-events-auto group-focus-within:translate-y-0 group-focus-within:opacity-100 hover:border-copper! hover:bg-copper! hover:text-white! focus-visible:border-copper! focus-visible:bg-copper! focus-visible:text-white! aria-pressed:border-copper! aria-pressed:bg-copper! aria-pressed:text-white! min-h-11 [&_svg]:size-4 [&_svg]:shrink-0 [@media(hover:none)]:pointer-events-auto [@media(hover:none)]:bottom-3 [@media(hover:none)]:translate-y-0 [@media(hover:none)]:px-[1.05rem] [@media(hover:none)]:py-[0.72rem] [@media(hover:none)]:opacity-100 [@media(hover:none)]:border-copper! [@media(hover:none)]:bg-copper! [@media(hover:none)]:text-white! max-[767px]:pointer-events-auto max-[767px]:bottom-3 max-[767px]:translate-y-0 max-[767px]:px-[1.05rem] max-[767px]:py-[0.72rem] max-[767px]:opacity-100 max-[767px]:border-copper! max-[767px]:bg-copper! max-[767px]:text-white!";
 
 export const cardAddPlus = "group-aria-pressed/add:hidden";
 
@@ -77,43 +77,43 @@ export const cardAction =
   "absolute top-[10px] inset-e-[10px] z-[6] [&_button]:border-[var(--line,#d9ccb4)]! [&_button]:bg-[rgba(255,255,255,0.92)]! [&_button]:text-[var(--ink-2,#5b5148)]! [&_button:hover]:border-[var(--copper,#8c4435)]! [&_button:hover]:text-[var(--copper,#8c4435)]! [&_button[aria-pressed=true]]:border-[var(--copper,#8c4435)]! [&_button[aria-pressed=true]]:text-[var(--copper,#8c4435)]!";
 
 export const cardTags =
-  "pointer-events-none absolute top-3 z-[5] m-0 text-[0.56rem] inset-s-3 [&>span]:inline-block [&>span]:rounded-full [&>span]:bg-copper [&>span]:px-[0.72em] [&>span]:py-[0.34em] [&>span]:leading-[1.2] [&>span]:font-normal [&>span]:tracking-[0.12em] [&>span]:text-white [&>span]:uppercase";
+  "pointer-events-none absolute top-3 z-[5] m-0 text-caption inset-s-3 [&>span]:inline-block [&>span]:rounded-full [&>span]:bg-copper [&>span]:px-[0.72em] [&>span]:py-[0.34em] [&>span]:leading-[1.2] [&>span]:font-normal [&>span]:tracking-[0.12em] [&>span]:text-white [&>span]:uppercase";
 
 /** Holds the merch pill and the stock chip in the same corner without stacking them on one point. */
 export const cardTagStack =
   "pointer-events-none absolute top-3 z-[5] flex max-w-[calc(100%-1.5rem)] flex-col items-start gap-1.5 inset-s-3 [&_p]:static [&_p]:inset-auto [&_p]:top-auto";
 
 export const cardStockChip =
-  "m-0 text-[0.62rem] [&>span]:inline-block [&>span]:rounded-full [&>span]:bg-[#716960] [&>span]:px-[0.75em] [&>span]:py-[0.4em] [&>span]:leading-[1.25] [&>span]:font-semibold [&>span]:tracking-[0.08em] [&>span]:text-white [&>span]:uppercase";
+  "m-0 text-caption [&>span]:inline-block [&>span]:rounded-full [&>span]:bg-[#716960] [&>span]:px-[0.75em] [&>span]:py-[0.4em] [&>span]:leading-[1.25] [&>span]:font-semibold [&>span]:tracking-[0.08em] [&>span]:text-white [&>span]:uppercase";
 
 /**
  * The offer line under a card's price ("Buy 3, 15% off"): copper text with a small tag mark, no
  * pill, so it never reads as a price badge. Photo badges are only for a sale shown in the price.
  */
 export const cardOfferLine =
-  "mt-1 mb-0 flex items-start gap-[0.35em] text-[0.72rem] leading-[1.3] font-medium text-copper [&>svg]:mt-[0.18em] [&>svg]:size-[0.9em] [&>svg]:shrink-0";
+  "mt-1 mb-0 flex items-start gap-[0.35em] text-caption leading-[1.3] font-medium text-copper [&>svg]:mt-[0.18em] [&>svg]:size-[0.9em] [&>svg]:shrink-0";
 
 export const cardTagsNew = "[&>span]:bg-[#4c1d0d]";
 
 /** "Only 3 left" (UAE-G103): the offer tag's shape, in the copper of urgency, never a timer. */
 export const cardFewLeft =
-  "m-0 max-w-full text-[0.62rem] [&>span]:inline-block [&>span]:rounded-full [&>span]:bg-[#fffdf8] [&>span]:px-[0.75em] [&>span]:py-[0.4em] [&>span]:leading-[1.25] [&>span]:font-semibold [&>span]:text-copper [&>span]:ring-1 [&>span]:ring-copper/40";
+  "m-0 max-w-full text-caption [&>span]:inline-block [&>span]:rounded-full [&>span]:bg-[#fffdf8] [&>span]:px-[0.75em] [&>span]:py-[0.4em] [&>span]:leading-[1.25] [&>span]:font-semibold [&>span]:text-copper [&>span]:ring-1 [&>span]:ring-copper/40";
 
 export const cardName =
-  "my-1 font-[family-name:var(--font-display)] text-[1.05rem] text-[var(--ink,#241f1b)]";
+  "my-1 font-[family-name:var(--font-display)] text-body-lg text-[var(--ink,#241f1b)]";
 
 export const cardNameDense =
-  "my-1 min-h-[2lh] font-[family-name:var(--font-display)] text-[0.88rem] leading-[1.35] text-[var(--ink,#241f1b)] line-clamp-2";
+  "my-1 min-h-[2lh] font-[family-name:var(--font-display)] text-body-sm leading-[1.35] text-[var(--ink,#241f1b)] line-clamp-2";
 
-export const cardPrice = "text-[0.8rem] font-semibold text-[var(--copper,#8c4435)]";
+export const cardPrice = "text-label font-semibold text-[var(--copper,#8c4435)]";
 
-export const cardPriceDense = "text-[0.74rem] font-semibold text-[var(--copper,#8c4435)]";
+export const cardPriceDense = "text-caption font-semibold text-[var(--copper,#8c4435)]";
 
-export const relatedName = `${cardName} line-clamp-2 min-h-[2lh] leading-[1.35] max-[480px]:text-[0.8125rem]`;
+export const relatedName = `${cardName} line-clamp-2 min-h-[2lh] leading-[1.35] max-[480px]:text-label`;
 
-export const relatedPrice = `${cardPrice} max-[480px]:text-[0.75rem]`;
+export const relatedPrice = `${cardPrice} max-[480px]:text-caption`;
 
-export const cardNote = "mt-[2px] text-[0.68rem] text-[var(--ink-2,#5b5148)]";
+export const cardNote = "mt-[2px] text-caption text-[var(--ink-2,#5b5148)]";
 
 export const trendBody = "pt-4";
 

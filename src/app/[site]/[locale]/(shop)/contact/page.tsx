@@ -44,13 +44,13 @@ export default async function ContactPage() {
   const t = await getTranslator(locale);
   const channels = (
     <section className={`${pageContainer} pt-8 pb-2`} aria-labelledby="support-channels">
-      <h2 id="support-channels" className="m-0 mb-3 text-[1.1rem] font-semibold">
+      <h2 id="support-channels" className="m-0 mb-3 text-title-sm font-semibold">
         {t("support.channels")}
       </h2>
       {contact ? (
         <SupportContactLinks contact={contact} t={t} />
       ) : (
-        <p className="m-0 text-[0.95rem] text-[var(--ink-2)]">
+        <p className="m-0 text-body text-[var(--ink-2)]">
           {t("support.none")}{" "}
           <LocaleLink href="/track" className="underline underline-offset-2">
             {t("support.trackOrder")}
@@ -76,8 +76,8 @@ export default async function ContactPage() {
     <>
       <CatalogJsonLd data={await pageBreadcrumbJsonLd(locale, { name: t("support.title"), path: "/contact" })} />
       <div className={`${pageContainer} pt-10`}>
-        <h1 className="m-0 text-[1.6rem] font-medium">{t("support.title")}</h1>
-        <p className="mt-2 mb-0 text-[1rem] text-[var(--ink-2)]">{t("support.intro")}</p>
+        <h1 className="m-0 text-title-lg font-medium">{t("support.title")}</h1>
+        <p className="mt-2 mb-0 text-body-lg text-[var(--ink-2)]">{t("support.intro")}</p>
       </div>
       {channels}
     </>

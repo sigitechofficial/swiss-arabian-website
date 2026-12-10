@@ -57,7 +57,7 @@ export function ConsentItem({
   const sentenceId = useId();
   return (
     <>
-      <label className="flex items-start gap-3 text-[14px] leading-[1.5] text-[#2B1D17]">
+      <label className="flex items-start gap-3 text-body-sm leading-[1.5] text-[#2B1D17]">
         <input
           type="checkbox"
           className="mt-[3px] size-4 shrink-0 accent-[#8E4636]"
@@ -96,19 +96,19 @@ export function ConsentItem({
       <SideSheet open={open} onClose={() => setOpen(false)} labelledBy={headingId}>
         <div className="flex h-full w-[min(100vw,480px)] flex-col bg-white">
           <div className="flex items-center justify-between gap-3 border-b border-[#E6DCCB] px-5 py-4">
-            <h2 id={headingId} className="m-0 text-[16px] font-semibold text-[#2B1D17]">
+            <h2 id={headingId} className="m-0 text-body-lg font-semibold text-[#2B1D17]">
               {title}
             </h2>
             <button
               type="button"
-              className="cursor-pointer rounded-full border border-[#E6DCCB] bg-white px-3 py-1 text-[13px] text-[#2B1D17]"
+              className="cursor-pointer rounded-full border border-[#E6DCCB] bg-white px-3 py-1 text-label text-[#2B1D17]"
               onClick={() => setOpen(false)}
             >
               {t("subs.checkout.closeDocument")}
             </button>
           </div>
           <div
-            className="min-h-0 flex-1 overflow-y-auto px-5 py-4 text-[14px] leading-[1.6] text-[#5A463C]"
+            className="min-h-0 flex-1 overflow-y-auto px-5 py-4 text-body-sm leading-[1.6] text-[#5A463C]"
             lang={textLanguage ?? undefined}
             dir="auto"
           >

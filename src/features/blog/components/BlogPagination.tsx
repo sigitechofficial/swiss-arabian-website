@@ -23,7 +23,7 @@ export async function BlogPagination({
   const nextDisabled = page >= totalPages;
 
   const cell =
-    "inline-flex h-[38px] min-w-[38px] items-center justify-center text-[12px] font-semibold text-sa-primary";
+    "inline-flex h-[38px] min-w-[38px] items-center justify-center text-caption font-semibold text-sa-primary";
 
   return (
     <nav

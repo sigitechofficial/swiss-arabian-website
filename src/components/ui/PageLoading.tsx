@@ -73,7 +73,7 @@ export function PageLoading({ label = "Loading…", labelKey, fill = false }: Pa
       aria-busy="true"
     >
       <LoaderMark />
-      <p className="text-[11px] font-semibold uppercase tracking-[0.24em] text-sa-muted">
+      <p className="text-caption font-semibold uppercase tracking-[0.24em] text-sa-muted">
         {text}
       </p>
     </div>

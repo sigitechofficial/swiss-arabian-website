@@ -140,6 +140,22 @@ html:is(:lang(ar), :lang(fa), :lang(ur), :lang(ps), :lang(sd), :lang(ug), :lang(
   :root { --chrome-edge: 1.5rem; }
 }
 
+/* The site's type scale (UAE-G838), mobile first: every text size is one of these steps, and none is
+   under 12px. Use text-caption … text-display, never an arbitrary text-[Npx] (a guard test counts
+   them: src/styles/typeScale.guard.test.ts). Hero-sized headings may still use clamp(). */
+@theme {
+  --text-caption: 0.75rem;
+  --text-label: 0.8125rem;
+  --text-body-sm: 0.875rem;
+  --text-body: 0.9375rem;
+  --text-body-lg: 1rem;
+  --text-title-sm: 1.125rem;
+  --text-title: 1.25rem;
+  --text-title-lg: 1.5rem;
+  --text-display-sm: 1.875rem;
+  --text-display: 2.25rem;
+}
+
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);

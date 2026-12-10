@@ -81,7 +81,7 @@ export function SubscriptionDiscountField({
         </div>
       ) : null}
       {signedUp ? null : !authed ? (
-        <p className="m-0 text-[13px] text-[var(--muted)]">{t("subs.discount.signIn")}</p>
+        <p className="m-0 text-label text-[var(--muted)]">{t("subs.discount.signIn")}</p>
       ) : (
         <form className={couponForm} onSubmit={(event) => void apply(event)}>
           <input

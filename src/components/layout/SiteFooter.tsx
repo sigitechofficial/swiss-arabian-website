@@ -139,11 +139,11 @@ function FooterNewsletter() {
             </button>
           </div>
           {errorKey ? (
-            <p id="footer-email-error" role="alert" className="text-[13px] font-semibold text-white">
+            <p id="footer-email-error" role="alert" className="text-label font-semibold text-white">
               {copy(errorKey)}
             </p>
           ) : null}
-          <p id="footer-email-consent" className="max-w-md text-[12px] text-white/80">
+          <p id="footer-email-consent" className="max-w-md text-caption text-white/80">
             {consent}
           </p>
         </>

@@ -12,7 +12,7 @@ export function CenteredSectionHead({
 }: CenteredSectionHeadProps) {
   return (
     <div className="mx-auto w-full max-w-[1280px] border-b border-sa-border px-4 pb-3.5 text-center sm:px-6 lg:px-10">
-      <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-gold-text">
+      <p className="text-caption font-semibold uppercase tracking-[0.14em] text-gold-text">
         {eyebrow}
       </p>
       <h2 className="mt-3 font-sans text-[clamp(2rem,4vw,3.2rem)] font-medium tracking-tight text-sa-primary">

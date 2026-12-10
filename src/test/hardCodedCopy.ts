@@ -65,6 +65,14 @@ const CODE_CALLS = /^(console\.\w+|require|import|cn|clsx|twMerge|cva|t|copy|use
 const LETTERS = /[A-Za-z]{2,}/;
 
 /** Looks like words for a person, not an identifier, code, URL or class list. */
+/** Single-word utility classes: a class list made of these and code-like tokens is not copy. */
+const UTILITY_WORDS = new Set([
+  "block", "inline", "flex", "grid", "hidden", "contents", "table", "truncate", "uppercase",
+  "lowercase", "capitalize", "italic", "underline", "relative", "absolute", "fixed", "sticky",
+  "static", "grow", "shrink", "border", "rounded", "shadow", "container", "antialiased", "isolate",
+  "invisible", "visible", "outline", "transition", "transform", "resize", "ordinal", "collapse",
+]);
+
 export function looksLikeProse(raw: string): boolean {
   const text = raw.replace(/\s+/g, " ").trim();
   if (!LETTERS.test(text)) return false;
@@ -80,6 +88,8 @@ export function looksLikeProse(raw: string): boolean {
   const words = tokens.filter((token) => /^[A-Za-z][A-Za-z'’]*[.,!?:;]?$/.test(token));
   if (words.length < 2 && !/^[A-Z][a-z]/.test(text)) return false;
   if (tokens.every(codeLike)) return false;
+  // A class list: utility words ("block truncate") between code-like tokens.
+  if (tokens.some(codeLike) && tokens.every((token) => codeLike(token) || UTILITY_WORDS.has(token))) return false;
   // Two plain words in a row ("Order summary", "products in", "Choose Men").
   for (let i = 0; i + 1 < tokens.length; i += 1) {
     const a = tokens[i]!;

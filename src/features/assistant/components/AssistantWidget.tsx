@@ -94,7 +94,7 @@ function BrowseTiles({ tiles, disabled, onAsk }: { tiles: AssistantBrowseTile[];
   const copy = useAssistantCopy();
   return (
     <div data-assistant-browse>
-      <p className="m-0 mb-1.5 px-0.5 text-[11px] font-semibold uppercase tracking-[0.08em] opacity-60">{copy("assistant.browseTitle")}</p>
+      <p className="m-0 mb-1.5 px-0.5 text-caption font-semibold uppercase tracking-[0.08em] opacity-60">{copy("assistant.browseTitle")}</p>
       <div className="grid grid-cols-2 gap-2">
         {tiles.map((tile) => (
           <button
@@ -112,7 +112,7 @@ function BrowseTiles({ tiles, disabled, onAsk }: { tiles: AssistantBrowseTile[];
               className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.06]"
             />
             <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/65 to-transparent px-2.5 pb-2 pt-6">
-              <span dir="auto" className="line-clamp-1 text-[12.5px] font-semibold text-white">
+              <span dir="auto" className="line-clamp-1 text-caption font-semibold text-white">
                 {tile.label}
               </span>
             </span>
@@ -277,7 +277,7 @@ function SizeChooser({
   const copy = useAssistantCopy();
   return (
     <div role="group" aria-label={copy("assistant.chooseSize")} data-assistant-sizes className="sa-assistant-rise flex flex-col gap-1">
-      <span className="px-1 text-[11px] font-semibold opacity-70">{copy("assistant.chooseSize")}</span>
+      <span className="px-1 text-caption font-semibold opacity-70">{copy("assistant.chooseSize")}</span>
       {sizes.map((size) => {
         const money = readSellingMoney(size.priceSummary);
         const out = size.available === false;
@@ -290,16 +290,16 @@ function SizeChooser({
             // The size on its own line, the price under it: nothing is cut off in a narrow card.
             className="flex min-h-9 cursor-pointer flex-col items-start justify-center rounded-xl border border-brand-ink/20 bg-white px-3 py-1.5 text-start text-brand-ink transition-colors duration-200 hover:border-brand-ink hover:bg-brand-ink hover:text-white disabled:cursor-default disabled:opacity-45 disabled:hover:border-brand-ink/20 disabled:hover:bg-white disabled:hover:text-brand-ink"
           >
-            <span dir="auto" className="text-[11.5px] font-semibold leading-tight">
+            <span dir="auto" className="text-caption font-semibold leading-tight">
               <bdi>{size.label}</bdi>
             </span>
-            <span className="text-[11px] tabular-nums leading-tight opacity-75">
+            <span className="text-caption tabular-nums leading-tight opacity-75">
               {out ? copy("assistant.outOfStock") : money.price != null ? formatMoney(money.price, money.currency) : null}
             </span>
           </button>
         );
       })}
-      <button type="button" onClick={onCancel} className="h-6 cursor-pointer text-[11px] opacity-60 transition-opacity hover:opacity-100">
+      <button type="button" onClick={onCancel} className="h-6 cursor-pointer text-caption opacity-60 transition-opacity hover:opacity-100">
         {copy("assistant.cancelSize")}
       </button>
     </div>
@@ -331,7 +331,7 @@ function OfferLine({ offer, markdown }: { offer: NonNullable<AssistantCard["offe
     <span
       data-assistant-offer-tag
       title={offer.title || undefined}
-      className="flex min-w-0 items-start gap-1 text-[11px] font-medium leading-[1.3] text-brand-accent [&>svg]:mt-[0.15em] [&>svg]:size-[0.9em] [&>svg]:shrink-0"
+      className="flex min-w-0 items-start gap-1 text-caption font-medium leading-[1.3] text-brand-accent [&>svg]:mt-[0.15em] [&>svg]:size-[0.9em] [&>svg]:shrink-0"
     >
       <OfferLineMark />
       <span dir="auto" className="line-clamp-2">
@@ -350,7 +350,7 @@ function ProductRow({ card, rank, onAdd, onNotify }: ProductCardProps & { rank: 
   const view = useProductView({ card, onAdd });
   const inner = (
     <>
-      <span className="w-5 shrink-0 text-center text-[12px] font-semibold tabular-nums text-brand-accent">{rank}</span>
+      <span className="w-5 shrink-0 text-center text-caption font-semibold tabular-nums text-brand-accent">{rank}</span>
       <span className="relative flex size-12 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-[#faf7f2]">
         {view.image ? (
           // eslint-disable-next-line @next/next/no-img-element
@@ -365,19 +365,19 @@ function ProductRow({ card, rank, onAdd, onNotify }: ProductCardProps & { rank: 
         )}
       </span>
       <span className="min-w-0 flex-1">
-        <span dir="auto" className="line-clamp-1 text-[12.5px] font-medium leading-tight" title={card.name}>
+        <span dir="auto" className="line-clamp-1 text-caption font-medium leading-tight" title={card.name}>
           {displayProductName(card.name)}
         </span>
-        <span className="mt-0.5 flex items-center gap-1.5 text-[12px]">
+        <span className="mt-0.5 flex items-center gap-1.5 text-caption">
           {view.showPrice ? (
             <span className="font-semibold">
               {view.markdown ? <s className="me-1 font-normal opacity-50">{formatMoney(view.markdown.compareAtPrice, view.currency)}</s> : null}
               {formatMoney(view.price, view.currency)}
             </span>
           ) : null}
-          {view.soldOut ? <span className="text-[11px] opacity-60">{copy("assistant.outOfStock")}</span> : null}
+          {view.soldOut ? <span className="text-caption opacity-60">{copy("assistant.outOfStock")}</span> : null}
           {card.fewLeft && !view.soldOut ? (
-            <span data-assistant-few-left className="text-[11px] font-semibold text-brand-accent">
+            <span data-assistant-few-left className="text-caption font-semibold text-brand-accent">
               {copy("assistant.fewLeft", { count: card.fewLeft })}
             </span>
           ) : null}
@@ -390,7 +390,7 @@ function ProductRow({ card, rank, onAdd, onNotify }: ProductCardProps & { rank: 
       </span>
     </>
   );
-  const pill = "h-7 shrink-0 cursor-pointer rounded-full px-3 text-[11px] font-semibold transition-[background-color,color,border-color,opacity] duration-200 disabled:cursor-default";
+  const pill = "h-7 shrink-0 cursor-pointer rounded-full px-3 text-caption font-semibold transition-[background-color,color,border-color,opacity] duration-200 disabled:cursor-default";
   return (
     <li className="group rounded-xl px-1.5 py-1.5 transition-colors duration-200 hover:bg-white">
       <div className="flex items-center gap-2">
@@ -473,21 +473,21 @@ function ProductCard({ card, onAdd, onNotify }: ProductCardProps) {
           />
         ) : null}
         {markdown && markdown.percentOff >= 1 && !soldOut ? (
-          <span data-assistant-badge className="absolute start-1.5 top-1.5 rounded-full bg-brand-accent px-1.5 py-0.5 text-[10px] font-semibold text-white">
+          <span data-assistant-badge className="absolute start-1.5 top-1.5 rounded-full bg-brand-accent px-1.5 py-0.5 text-caption font-semibold text-white">
             {copy("assistant.percentOff", { percent: String(markdown.percentOff) })}
           </span>
         ) : null}
         {soldOut ? (
-          <span data-assistant-sold-out className="absolute start-1.5 top-1.5 rounded-full bg-white/95 px-1.5 py-0.5 text-[10px] font-semibold text-brand-ink shadow-sm">
+          <span data-assistant-sold-out className="absolute start-1.5 top-1.5 rounded-full bg-white/95 px-1.5 py-0.5 text-caption font-semibold text-brand-ink shadow-sm">
             {copy("assistant.outOfStock")}
           </span>
         ) : null}
       </span>
-      <span dir="auto" className="mt-2.5 line-clamp-2 min-h-[2.5em] px-0.5 text-[12.5px] font-medium leading-[1.25]" title={card.name}>
+      <span dir="auto" className="mt-2.5 line-clamp-2 min-h-[2.5em] px-0.5 text-caption font-medium leading-[1.25]" title={card.name}>
         {displayProductName(card.name)}
       </span>
       {showPrice ? (
-        <span className="mt-1 px-0.5 text-[12.5px] font-semibold">
+        <span className="mt-1 px-0.5 text-caption font-semibold">
           {markdown ? <s className="me-1.5 font-normal opacity-50">{formatMoney(markdown.compareAtPrice, currency)}</s> : null}
           {formatMoney(price, currency)}
         </span>
@@ -498,14 +498,14 @@ function ProductCard({ card, onAdd, onNotify }: ProductCardProps) {
         </span>
       ) : null}
       {card.fewLeft && !soldOut ? (
-        <span data-assistant-few-left className="mt-0.5 px-0.5 text-[11px] font-semibold text-brand-accent">
+        <span data-assistant-few-left className="mt-0.5 px-0.5 text-caption font-semibold text-brand-accent">
           {copy("assistant.fewLeft", { count: card.fewLeft })}
         </span>
       ) : null}
     </>
   );
   const linkClass = "flex flex-col text-start text-brand-ink no-underline";
-  const button = "mt-auto h-8 w-full cursor-pointer rounded-full text-[11.5px] font-semibold tracking-wide transition-[background-color,color,border-color,opacity] duration-200 disabled:cursor-default";
+  const button = "mt-auto h-8 w-full cursor-pointer rounded-full text-caption font-semibold tracking-wide transition-[background-color,color,border-color,opacity] duration-200 disabled:cursor-default";
   return (
     <div className="group flex h-full min-w-0 flex-col rounded-2xl border border-black/[0.07] bg-white p-2 text-start text-brand-ink shadow-[0_1px_2px_rgba(0,0,0,0.04)] transition-[transform,box-shadow,border-color] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-0.5 hover:border-black/[0.12] hover:shadow-[0_12px_24px_-12px_rgba(44,36,29,0.35)] motion-reduce:hover:translate-y-0">
       {card.slug ? (
@@ -1238,8 +1238,8 @@ export function AssistantWidget({
             <span className={`absolute inset-x-0 top-0 h-[3px] ${accent}`} aria-hidden="true" />
             <AssistantAvatar size={38} accent={accent} online />
             <div className="min-w-0 flex-1">
-              <h2 className="m-0 truncate text-[13.5px] font-semibold leading-tight">{title}</h2>
-              <p className="m-0 mt-0.5 truncate text-[11.5px] leading-tight text-brand-ink/55">{copy("assistant.status")}</p>
+              <h2 className="m-0 truncate text-label font-semibold leading-tight">{title}</h2>
+              <p className="m-0 mt-0.5 truncate text-caption leading-tight text-brand-ink/55">{copy("assistant.status")}</p>
             </div>
             <div className="flex shrink-0 items-center gap-1">
               {/* The bag, one tap away inside the chat (Kayali-style), with how many items are in it. */}
@@ -1255,7 +1255,7 @@ export function AssistantWidget({
                   <path d="M5.5 8.5h13l-.9 10.2a1.5 1.5 0 0 1-1.5 1.3H7.9a1.5 1.5 0 0 1-1.5-1.3L5.5 8.5Z M9 10.5V7.5a3 3 0 0 1 6 0v3" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
                 </svg>
                 {bagCount > 0 ? (
-                  <span className="absolute -end-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-brand-accent px-1 text-[9.5px] font-bold text-white">
+                  <span className="absolute -end-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-brand-accent px-1 text-caption font-bold text-white">
                     {bagCount > 9 ? "9+" : bagCount}
                   </span>
                 ) : null}
@@ -1310,10 +1310,10 @@ export function AssistantWidget({
             </div>
           ) : null}
 
-          <div ref={listRef} onScroll={onListScroll} className="sa-assistant-scroll flex-1 space-y-5 overflow-y-auto px-4 pb-5 pt-4 text-[13.5px] leading-[1.6]" aria-live="polite">
+          <div ref={listRef} onScroll={onListScroll} className="sa-assistant-scroll flex-1 space-y-5 overflow-y-auto px-4 pb-5 pt-4 text-label leading-[1.6]" aria-live="polite">
             {/* The guest note scrolls with the chat (it used to sit on top as a banner). */}
             {historyLoaded && !signedIn ? (
-              <p className="m-0 text-center text-[11px] leading-snug text-brand-ink/50" data-assistant-guest-note>
+              <p className="m-0 text-center text-caption leading-snug text-brand-ink/50" data-assistant-guest-note>
                 {retentionDays ? copy("assistant.guestNoteSaved", { days: retentionDays }) : copy("assistant.guestNote")}
               </p>
             ) : null}
@@ -1386,14 +1386,14 @@ export function AssistantWidget({
                         <button
                           type="button"
                           onClick={() => void answerMemory(bubble.id, true)}
-                          className="cursor-pointer rounded-full bg-brand-ink px-4 py-2 text-[12px] font-semibold text-white transition hover:opacity-90"
+                          className="cursor-pointer rounded-full bg-brand-ink px-4 py-2 text-caption font-semibold text-white transition hover:opacity-90"
                         >
                           {copy("assistant.memory.yes")}
                         </button>
                         <button
                           type="button"
                           onClick={() => void answerMemory(bubble.id, false)}
-                          className="cursor-pointer rounded-full border border-black/15 bg-white px-4 py-2 text-[12px] font-semibold text-brand-ink transition hover:border-black/35"
+                          className="cursor-pointer rounded-full border border-black/15 bg-white px-4 py-2 text-caption font-semibold text-brand-ink transition hover:border-black/35"
                         >
                           {copy("assistant.memory.no")}
                         </button>
@@ -1414,7 +1414,7 @@ export function AssistantWidget({
                       <LocaleLink
                         href={bubble.seeAllHref}
                         data-assistant-see-all
-                        className="flex items-center justify-center rounded-full border border-black/15 bg-white py-2 text-center text-[12px] font-semibold text-brand-ink no-underline transition hover:border-black/35"
+                        className="flex items-center justify-center rounded-full border border-black/15 bg-white py-2 text-center text-caption font-semibold text-brand-ink no-underline transition hover:border-black/35"
                       >
                         {copy("assistant.seeAll")}
                       </LocaleLink>
@@ -1428,7 +1428,7 @@ export function AssistantWidget({
                           <LocaleLink
                             href={bubble.seeAllHref}
                             data-assistant-see-all
-                            className="col-span-2 flex items-center justify-center rounded-full border border-black/15 bg-white py-2 text-center text-[12px] font-semibold text-brand-ink no-underline transition hover:border-black/35"
+                            className="col-span-2 flex items-center justify-center rounded-full border border-black/15 bg-white py-2 text-center text-caption font-semibold text-brand-ink no-underline transition hover:border-black/35"
                           >
                             {copy("assistant.seeAll")}
                           </LocaleLink>
@@ -1443,14 +1443,14 @@ export function AssistantWidget({
                               <button
                                 type="button"
                                 onClick={() => void confirmAdd(bubble, action)}
-                                className="cursor-pointer rounded-full bg-brand-ink px-4 py-2 text-[12px] font-semibold text-white transition hover:opacity-90"
+                                className="cursor-pointer rounded-full bg-brand-ink px-4 py-2 text-caption font-semibold text-white transition hover:opacity-90"
                               >
                                 {action.confirmLabel}
                               </button>
                               <button
                                 type="button"
                                 onClick={() => declineAdd(bubble)}
-                                className="cursor-pointer rounded-full border border-black/15 bg-white px-4 py-2 text-[12px] font-medium hover:border-black/35"
+                                className="cursor-pointer rounded-full border border-black/15 bg-white px-4 py-2 text-caption font-medium hover:border-black/35"
                               >
                                 {action.cancelLabel}
                               </button>
@@ -1469,7 +1469,7 @@ export function AssistantWidget({
                                 type="button"
                                 data-assistant-handoff-button
                                 onClick={() => setHandoffOpenFor(bubble.id)}
-                                className="inline-flex w-fit cursor-pointer items-center gap-2 rounded-full border border-black/15 bg-white px-4 py-2 text-[12px] font-semibold text-brand-ink transition hover:border-black/35"
+                                className="inline-flex w-fit cursor-pointer items-center gap-2 rounded-full border border-black/15 bg-white px-4 py-2 text-caption font-semibold text-brand-ink transition hover:border-black/35"
                               >
                                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true">
                                   <path d="M4 5h16v10H9l-4 3v-3H4z" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round" />
@@ -1498,7 +1498,7 @@ export function AssistantWidget({
                                 key={`page-${action.path}`}
                                 href={action.path}
                                 data-assistant-open-page
-                                className="inline-flex w-fit items-center gap-1.5 text-[12.5px] font-semibold text-brand-accent underline decoration-brand-accent/30 underline-offset-4 transition hover:decoration-brand-accent"
+                                className="inline-flex w-fit items-center gap-1.5 text-caption font-semibold text-brand-accent underline decoration-brand-accent/30 underline-offset-4 transition hover:decoration-brand-accent"
                               >
                                 {action.label}
                                 <svg width="12" height="12" viewBox="0 0 24 24" fill="none" aria-hidden="true" className="rtl:-scale-x-100">
@@ -1524,7 +1524,7 @@ export function AssistantWidget({
                               type="button"
                               disabled={busy}
                               onClick={() => void submit(label, true)}
-                              className="group flex w-full cursor-pointer items-center gap-3 border-b border-black/[0.06] px-3.5 py-3 text-start text-[13px] font-medium text-brand-ink transition last:border-b-0 hover:bg-cream focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-black/40 disabled:opacity-50"
+                              className="group flex w-full cursor-pointer items-center gap-3 border-b border-black/[0.06] px-3.5 py-3 text-start text-label font-medium text-brand-ink transition last:border-b-0 hover:bg-cream focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-black/40 disabled:opacity-50"
                             >
                               <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-cream text-brand-accent transition group-hover:bg-white">
                                 <SuggestionIcon index={index} />
@@ -1544,7 +1544,7 @@ export function AssistantWidget({
                               type="button"
                               disabled={busy}
                               onClick={() => void submit(label, true)}
-                              className="max-w-full cursor-pointer truncate rounded-full border border-black/[0.12] bg-white px-2.5 py-1 text-[11px] font-medium text-brand-ink transition hover:border-brand-ink hover:bg-brand-ink hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-black/40 disabled:opacity-50"
+                              className="max-w-full cursor-pointer truncate rounded-full border border-black/[0.12] bg-white px-2.5 py-1 text-caption font-medium text-brand-ink transition hover:border-brand-ink hover:bg-brand-ink hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-black/40 disabled:opacity-50"
                             >
                               {label}
                             </button>
@@ -1557,10 +1557,10 @@ export function AssistantWidget({
                   {bubble.bagLinks ? <ChatBagNext accent={accent} /> : null}
                   {bubble.bagLinks ? (
                     <div className="flex flex-wrap gap-2" data-assistant-bag-links>
-                      <LocaleLink href="/cart" className="rounded-full bg-brand-ink px-4 py-2 text-[12px] font-semibold text-white no-underline transition hover:opacity-90">
+                      <LocaleLink href="/cart" className="rounded-full bg-brand-ink px-4 py-2 text-caption font-semibold text-white no-underline transition hover:opacity-90">
                         {copy("assistant.viewBag")}
                       </LocaleLink>
-                      <LocaleLink href="/checkout" className="rounded-full border border-black/15 bg-white px-4 py-2 text-[12px] font-semibold text-brand-ink no-underline transition hover:border-black/35">
+                      <LocaleLink href="/checkout" className="rounded-full border border-black/15 bg-white px-4 py-2 text-caption font-semibold text-brand-ink no-underline transition hover:border-black/35">
                         {copy("assistant.checkout")}
                       </LocaleLink>
                     </div>
@@ -1608,7 +1608,7 @@ export function AssistantWidget({
                 <div className="inline-flex items-center gap-2.5 rounded-full bg-white py-2 pe-2 ps-3.5 ring-1 ring-black/[0.06]">
                   <span className="sr-only">{copy("assistant.typing")}</span>
                   {busy && !writing ? (
-                    <span className="whitespace-nowrap text-[12px] text-brand-ink/65" aria-hidden="true">
+                    <span className="whitespace-nowrap text-caption text-brand-ink/65" aria-hidden="true">
                       {copy("assistant.working")}
                     </span>
                   ) : null}
@@ -1628,7 +1628,7 @@ export function AssistantWidget({
                       type="button"
                       onClick={stopAnswer}
                       data-assistant-stop
-                      className="cursor-pointer rounded-full border border-black/15 px-2.5 py-0.5 text-[11px] font-semibold text-brand-ink/80 transition hover:border-black/35 hover:text-brand-ink"
+                      className="cursor-pointer rounded-full border border-black/15 px-2.5 py-0.5 text-caption font-semibold text-brand-ink/80 transition hover:border-black/35 hover:text-brand-ink"
                     >
                       {copy("assistant.stop")}
                     </button>
@@ -1646,7 +1646,7 @@ export function AssistantWidget({
                 type="button"
                 onClick={jumpToEnd}
                 data-assistant-jump
-                className={`flex w-fit cursor-pointer items-center gap-1.5 rounded-full px-3.5 py-1.5 text-[11.5px] font-semibold shadow-[0_6px_18px_-6px_rgba(0,0,0,0.35)] ${unseenReply ? "bg-brand-ink text-white" : "bg-white text-brand-ink ring-1 ring-black/10"}`}
+                className={`flex w-fit cursor-pointer items-center gap-1.5 rounded-full px-3.5 py-1.5 text-caption font-semibold shadow-[0_6px_18px_-6px_rgba(0,0,0,0.35)] ${unseenReply ? "bg-brand-ink text-white" : "bg-white text-brand-ink ring-1 ring-black/10"}`}
               >
                 {copy(unseenReply ? "assistant.newReply" : "assistant.moreBelow")}
                 <svg width="12" height="12" viewBox="0 0 24 24" fill="none" aria-hidden="true">
@@ -1681,7 +1681,7 @@ export function AssistantWidget({
                 maxLength={1000}
                 aria-label={copy("assistant.inputLabel")}
                 placeholder={copy("assistant.placeholder")}
-                className="sa-assistant-text sa-assistant-scroll block max-h-[120px] min-h-12 w-full overflow-y-hidden min-w-0 resize-none rounded-3xl border border-black/[0.1] bg-white py-3 ps-4 pe-14 text-[14px] leading-6 shadow-[0_2px_10px_-6px_rgba(0,0,0,0.25)] outline-none transition placeholder:text-brand-ink/40 focus:border-black/30 focus:shadow-[0_4px_16px_-8px_rgba(0,0,0,0.3)]"
+                className="sa-assistant-text sa-assistant-scroll block max-h-[120px] min-h-12 w-full overflow-y-hidden min-w-0 resize-none rounded-3xl border border-black/[0.1] bg-white py-3 ps-4 pe-14 text-body-sm leading-6 shadow-[0_2px_10px_-6px_rgba(0,0,0,0.25)] outline-none transition placeholder:text-brand-ink/40 focus:border-black/30 focus:shadow-[0_4px_16px_-8px_rgba(0,0,0,0.3)]"
               />
               <button
                 type="submit"
@@ -1696,12 +1696,12 @@ export function AssistantWidget({
               </button>
             </div>
             {draft.length > 800 ? (
-              <p className="m-0 mt-1 text-end text-[10.5px] text-brand-ink/60" aria-live="polite" data-assistant-counter>
+              <p className="m-0 mt-1 text-end text-caption text-brand-ink/60" aria-live="polite" data-assistant-counter>
                 {copy("assistant.charsLeft", { count: String(1000 - draft.length) })}
               </p>
             ) : null}
             {/* One quiet line. No separate customer-care button: the assistant hands over itself when a person is needed. */}
-            <p className="m-0 mt-2 text-center text-[10.5px] leading-snug text-brand-ink/45" data-assistant-disclaimer>
+            <p className="m-0 mt-2 text-center text-caption leading-snug text-brand-ink/45" data-assistant-disclaimer>
               {copy("assistant.disclaimerShort")}
             </p>
           </form>

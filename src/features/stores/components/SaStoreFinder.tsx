@@ -26,7 +26,7 @@ export function SaStatusLine({ store, now, className = "" }: { store: StoreCard;
   const status = storeStatusText(store, now, t, intlLocale(locale));
   if (!status) return null;
   return (
-    <span className={`text-[12.5px] ${className}`}>
+    <span className={`text-caption ${className}`}>
       <span className={`font-semibold ${TONE[status.tone]}`}>{status.text}</span>
       {status.detail ? <span className="text-sa-muted"> · {status.detail}</span> : null}
     </span>
@@ -54,27 +54,27 @@ function StoreRow({
       onMouseEnter={onFocus}
     >
       <div className="flex items-baseline gap-4">
-        <span className={`w-6 shrink-0 text-[11px] font-medium tabular-nums ${active ? "text-terra" : "text-sa-muted"}`}>
+        <span className={`w-6 shrink-0 text-caption font-medium tabular-nums ${active ? "text-terra" : "text-sa-muted"}`}>
           {String(index + 1).padStart(2, "0")}
         </span>
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
             <LocaleLink
               href={storePath(store)}
-              className="text-[15px] font-semibold tracking-[-0.01em] text-sa-primary hover:text-terra"
+              className="text-body font-semibold tracking-[-0.01em] text-sa-primary hover:text-terra"
             >
               {store.name}
             </LocaleLink>
-            <span className="text-[10px] font-semibold uppercase tracking-[0.14em] text-gold-text">
+            <span className="text-caption font-semibold uppercase tracking-[0.14em] text-gold-text">
               {t(`stores.type.${store.storeType}`)}
             </span>
             {store.distanceKm != null ? (
-              <span className="text-[12px] text-sa-muted">{t("stores.kmAway", { km: store.distanceKm.toFixed(1) })}</span>
+              <span className="text-caption text-sa-muted">{t("stores.kmAway", { km: store.distanceKm.toFixed(1) })}</span>
             ) : null}
           </div>
-          <p className="mt-1 text-[12.5px] leading-relaxed text-sa-secondary">{store.address}</p>
+          <p className="mt-1 text-caption leading-relaxed text-sa-secondary">{store.address}</p>
           <SaStatusLine store={store} now={now} className="mt-1 block" />
-          <div className="mt-2.5 flex flex-wrap gap-x-5 gap-y-2 text-[12.5px] font-semibold">
+          <div className="mt-2.5 flex flex-wrap gap-x-5 gap-y-2 text-caption font-semibold">
             <a href={directionsUrl(store)} target="_blank" rel="noreferrer" className="text-terra hover:underline">
               {t("stores.directions")}
             </a>
@@ -131,8 +131,8 @@ export function SaStoreFinder({
   const geoMessage =
     f.geo === "denied" ? t("stores.locationDenied") : f.geo === "unavailable" ? t("stores.locationUnavailable") : null;
   const select =
-    "inline-flex min-h-10 cursor-pointer items-center justify-between gap-2 border border-sa-input bg-page px-3 text-[13px] text-sa-primary outline-none focus-visible:border-terra aria-expanded:border-terra dark:bg-surface";
-  const selectRoot = "flex items-center gap-2 text-[12px] text-sa-muted";
+    "inline-flex min-h-10 cursor-pointer items-center justify-between gap-2 border border-sa-input bg-page px-3 text-label text-sa-primary outline-none focus-visible:border-terra aria-expanded:border-terra dark:bg-surface";
+  const selectRoot = "flex items-center gap-2 text-caption text-sa-muted";
 
   return (
     <div>
@@ -148,26 +148,26 @@ export function SaStoreFinder({
             value={f.query}
             onChange={(e) => f.setQuery(e.target.value)}
             placeholder={t("stores.searchPlaceholder")}
-            className="w-full bg-transparent text-[14px] text-sa-primary outline-none placeholder:text-sa-muted"
+            className="w-full bg-transparent text-body-sm text-sa-primary outline-none placeholder:text-sa-muted"
           />
         </label>
         <button
           type="button"
           onClick={f.locate}
           disabled={f.geo === "locating"}
-          className="border border-sa-primary px-6 py-3 text-[13px] font-semibold text-sa-primary transition-colors hover:border-terra hover:text-terra disabled:opacity-60"
+          className="border border-sa-primary px-6 py-3 text-label font-semibold text-sa-primary transition-colors hover:border-terra hover:text-terra disabled:opacity-60"
         >
           {f.geo === "locating" ? t("stores.locating") : t("stores.useLocation")}
         </button>
         <button
           type="submit"
-          className="bg-terra px-8 py-3 text-[13px] font-semibold text-white transition-colors hover:bg-[var(--sa-action-primary-hover)]"
+          className="bg-terra px-8 py-3 text-label font-semibold text-white transition-colors hover:bg-[var(--sa-action-primary-hover)]"
         >
           {t("stores.search")}
         </button>
       </form>
       {geoMessage ? (
-        <p role="status" className="mt-3 text-[13px] text-sa-secondary">
+        <p role="status" className="mt-3 text-label text-sa-secondary">
           {geoMessage}
         </p>
       ) : null}
@@ -198,12 +198,12 @@ export function SaStoreFinder({
             triggerClassName={select}
           />
         ) : null}
-        <label className="flex cursor-pointer items-center gap-2 text-[13px] text-sa-primary">
+        <label className="flex cursor-pointer items-center gap-2 text-label text-sa-primary">
           <input type="checkbox" checked={f.openNow} onChange={(e) => f.setOpenNow(e.target.checked)} className="size-4 accent-terra" />
           {t("stores.openNow")}
         </label>
         {f.filtered ? (
-          <button type="button" onClick={f.clear} className="text-[12.5px] font-semibold text-terra hover:underline">
+          <button type="button" onClick={f.clear} className="text-caption font-semibold text-terra hover:underline">
             {t("stores.clearFilters")}
           </button>
         ) : null}
@@ -211,7 +211,7 @@ export function SaStoreFinder({
 
       <div className="mt-8 grid gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(360px,560px)] lg:gap-12">
         <div className="order-2 min-w-0 lg:order-1">
-          <p aria-live="polite" className="text-[11px] font-semibold uppercase tracking-[0.14em] text-sa-muted">
+          <p aria-live="polite" className="text-caption font-semibold uppercase tracking-[0.14em] text-sa-muted">
             {t("stores.count", { count: f.results.length })}
             {f.sortedByDistance ? ` · ${t("stores.sortedByDistance")}` : ""}
           </p>
@@ -229,7 +229,7 @@ export function SaStoreFinder({
               ))}
             </ul>
           ) : (
-            <p className="py-10 text-[13px] text-sa-muted">{t("stores.noMatch")}</p>
+            <p className="py-10 text-label text-sa-muted">{t("stores.noMatch")}</p>
           )}
         </div>
         <div className="order-1 lg:order-2">

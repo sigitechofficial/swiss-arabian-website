@@ -188,10 +188,10 @@ function PaymobThreeDsModal({ src, frameRef, onFrameLoad, onCancel, cancelling }
         className="flex h-[min(760px,92vh)] w-full max-w-[520px] flex-col overflow-hidden rounded-2xl bg-white shadow-[0_24px_80px_rgba(36,31,27,0.28)]"
       >
         <div className="border-b border-[#eee6d8] px-5 py-4 text-center">
-          <h2 id="paymob-3ds-title" className="m-0 text-[1.05rem] font-semibold text-[#241f1b]">
+          <h2 id="paymob-3ds-title" className="m-0 text-body-lg font-semibold text-[#241f1b]">
             {t("checkout.paymob.threeDs.title")}
           </h2>
-          <p className="m-0 mt-1 text-[0.8rem] text-[#5b5148]">{t("checkout.paymob.threeDs.dontClose")}</p>
+          <p className="m-0 mt-1 text-label text-[#5b5148]">{t("checkout.paymob.threeDs.dontClose")}</p>
         </div>
         <iframe
           ref={frameRef}
@@ -207,7 +207,7 @@ function PaymobThreeDsModal({ src, frameRef, onFrameLoad, onCancel, cancelling }
             type="button"
             onClick={onCancel}
             disabled={cancelling}
-            className="cursor-pointer border-0 bg-transparent p-0 text-[0.85rem] text-ink underline disabled:opacity-60"
+            className="cursor-pointer border-0 bg-transparent p-0 text-label text-ink underline disabled:opacity-60"
           >
             {t("checkout.paymob.threeDs.cancel")}
           </button>

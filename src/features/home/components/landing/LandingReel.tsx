@@ -66,10 +66,10 @@ const reelProductImg =
   "size-10 shrink-0 overflow-hidden rounded-full bg-[#f5f2ec] min-[750px]:size-11 [&_img]:block [&_img]:size-full [&_img]:object-contain";
 
 const reelProductTitle =
-  "block truncate text-[0.8125rem] leading-[1.15] font-semibold min-[750px]:text-[0.875rem]";
+  "block truncate text-label leading-[1.15] font-semibold min-[750px]:text-body-sm";
 
 const reelProductPrice =
-  "block text-[0.75rem] leading-[1.15] text-[var(--ink-2,#5b5148)] min-[750px]:text-[0.8125rem]";
+  "block text-caption leading-[1.15] text-[var(--ink-2,#5b5148)] min-[750px]:text-label";
 
 export type LandingReelProps = {
   /** Optional CMS heading override; falls back to merchandising section title. */

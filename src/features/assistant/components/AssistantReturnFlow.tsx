@@ -17,7 +17,7 @@ import type {
   AssistantFlowView,
 } from "../types";
 
-const panel = "rounded-xl border border-black/10 bg-white p-3.5 text-[13px] leading-snug shadow-sm";
+const panel = "rounded-xl border border-black/10 bg-white p-3.5 text-label leading-snug shadow-sm";
 const choice =
   "w-full cursor-pointer rounded-lg border border-black/15 bg-white p-2 text-start text-xs hover:bg-black/5 disabled:opacity-50";
 const quiet =
@@ -594,7 +594,7 @@ function ReviewStep({
           <div key={row.key} className={`flex justify-between gap-2 ${row.strong ? "font-semibold" : ""}`}>
             <dt>
               {row.label}
-              {row.hint ? <span className="block text-[11px] font-normal opacity-70">{row.hint}</span> : null}
+              {row.hint ? <span className="block text-caption font-normal opacity-70">{row.hint}</span> : null}
             </dt>
             <dd className="shrink-0">{row.value}</dd>
           </div>

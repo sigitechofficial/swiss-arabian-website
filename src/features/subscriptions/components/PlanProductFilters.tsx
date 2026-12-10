@@ -51,7 +51,7 @@ export function PlanProductFilters({
             value={value.search}
             onChange={(event) => onChange({ ...value, search: event.target.value })}
             placeholder={t("subs.club.searchPlaceholder")}
-            className="min-w-0 flex-1 border-0 bg-transparent text-[0.875rem] text-[var(--ink,#241f1b)] outline-none max-[767px]:text-[16px]"
+            className="min-w-0 flex-1 border-0 bg-transparent text-body-sm text-[var(--ink,#241f1b)] outline-none max-[767px]:text-body-lg"
           />
         </label>
       ) : null}
@@ -64,7 +64,7 @@ export function PlanProductFilters({
           onChange={(family) => onChange({ ...value, family: family === "all" ? "" : family })}
         />
       ) : null}
-      <div className="flex flex-wrap items-center justify-between gap-3 text-[13px] text-[var(--ink-2,#5b5148)]">
+      <div className="flex flex-wrap items-center justify-between gap-3 text-label text-[var(--ink-2,#5b5148)]">
         <span role="status">{t("search.showing", { shown, total: rows.length })}</span>
         {isFiltering(value) ? (
           <button

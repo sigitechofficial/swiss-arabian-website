@@ -16,7 +16,7 @@ export function OnSaleNote({ className }: { className?: string }) {
   return (
     <div className={className} data-on-sale-note>
       {notes.map((note) => (
-        <p className="m-0 mt-2 text-[0.75rem] leading-snug text-[var(--ink-muted,rgb(33_33_33/0.55))]" key={note}>
+        <p className="m-0 mt-2 text-caption leading-snug text-[var(--ink-muted,rgb(33_33_33/0.55))]" key={note}>
           {note}
         </p>
       ))}

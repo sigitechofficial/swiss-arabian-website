@@ -51,7 +51,7 @@ export function OrderRewardNote({
       {showHeading ? (
         <h2
           id="order-rewards-heading"
-          className="loyalty-order-reward__title text-[16px] font-semibold text-sa-primary"
+          className="loyalty-order-reward__title text-body-lg font-semibold text-sa-primary"
         >
           {t("account.tab.rewards")}
         </h2>
@@ -62,15 +62,15 @@ export function OrderRewardNote({
       )}
       {redemption ? (
         <>
-          <p className="loyalty-order-reward__note text-[13px] text-sa-secondary">
+          <p className="loyalty-order-reward__note text-label text-sa-secondary">
             {t("loyalty.order.used")}
           </p>
-          <p className="loyalty-order-reward__points break-words text-[15px] font-semibold text-sa-primary tabular-nums">
+          <p className="loyalty-order-reward__points break-words text-body font-semibold text-sa-primary tabular-nums">
             {t("loyalty.points", { points: formatPoints(redemption.points) })}
           </p>
           {redemption.amount > 0 ? (
             <p
-              className="loyalty-order-reward__note text-[13px] text-sa-secondary"
+              className="loyalty-order-reward__note text-label text-sa-secondary"
               dir="ltr"
             >
               {formatMoney(redemption.amount, redemption.currencyCode)}
@@ -78,16 +78,16 @@ export function OrderRewardNote({
           ) : null}
           {redemption.returnedPoints != null ? (
             <>
-              <p className="loyalty-order-reward__note pt-2 text-[13px] text-sa-secondary">
+              <p className="loyalty-order-reward__note pt-2 text-label text-sa-secondary">
                 {t("loyalty.order.returned")}
               </p>
-              <p className="loyalty-order-reward__points break-words text-[15px] font-semibold text-sa-primary tabular-nums">
+              <p className="loyalty-order-reward__points break-words text-body font-semibold text-sa-primary tabular-nums">
                 {t("loyalty.points", { points: formatPoints(redemption.returnedPoints) })}
               </p>
               {redemption.returnedAmount != null &&
               redemption.returnedAmount > 0 ? (
                 <p
-                  className="loyalty-order-reward__note text-[13px] text-sa-secondary"
+                  className="loyalty-order-reward__note text-label text-sa-secondary"
                   dir="ltr"
                 >
                   {formatMoney(redemption.returnedAmount, redemption.currencyCode)}
@@ -97,10 +97,10 @@ export function OrderRewardNote({
           ) : null}
           {redemption.netPoints != null ? (
             <>
-              <p className="loyalty-order-reward__note pt-2 text-[13px] text-sa-secondary">
+              <p className="loyalty-order-reward__note pt-2 text-label text-sa-secondary">
                 {t("loyalty.order.net")}
               </p>
-              <p className="loyalty-order-reward__points break-words text-[15px] font-semibold text-sa-primary tabular-nums">
+              <p className="loyalty-order-reward__points break-words text-body font-semibold text-sa-primary tabular-nums">
                 {formatPoints(redemption.netPoints)}
               </p>
             </>
@@ -109,51 +109,51 @@ export function OrderRewardNote({
       ) : null}
       {adjustment ? (
         <>
-          <p className="loyalty-order-reward__note pt-2 text-[13px] text-sa-secondary">
+          <p className="loyalty-order-reward__note pt-2 text-label text-sa-secondary">
             {t("loyalty.order.earned")}
           </p>
-          <p className="loyalty-order-reward__points break-words text-[15px] font-semibold text-sa-primary tabular-nums">
+          <p className="loyalty-order-reward__points break-words text-body font-semibold text-sa-primary tabular-nums">
             {t("loyalty.points", { points: formatPoints(adjustment.originalPoints) })}
           </p>
-          <p className="loyalty-order-reward__note pt-2 text-[13px] text-sa-secondary">
+          <p className="loyalty-order-reward__note pt-2 text-label text-sa-secondary">
             {t("loyalty.order.adjusted")}
           </p>
-          <p className="loyalty-order-reward__points break-words text-[15px] font-semibold text-sa-primary tabular-nums">
+          <p className="loyalty-order-reward__points break-words text-body font-semibold text-sa-primary tabular-nums">
             {t("loyalty.points", { points: `−${formatPoints(adjustment.adjustedPoints)}` })}
           </p>
-          <p className="loyalty-order-reward__note pt-2 text-[13px] text-sa-secondary">
+          <p className="loyalty-order-reward__note pt-2 text-label text-sa-secondary">
             {t("loyalty.order.current")}
           </p>
-          <p className="loyalty-order-reward__points break-words text-[15px] font-semibold text-sa-primary tabular-nums">
+          <p className="loyalty-order-reward__points break-words text-body font-semibold text-sa-primary tabular-nums">
             {t("loyalty.points", { points: formatPoints(adjustment.currentPoints) })}
           </p>
         </>
       ) : earned && reward.earned ? (
         reward.state === "AVAILABLE" ? (
           <>
-            <p className="loyalty-order-reward__note pt-2 text-[13px] text-sa-secondary">
+            <p className="loyalty-order-reward__note pt-2 text-label text-sa-secondary">
               {t("loyalty.order.earned")}
             </p>
-            <p className="loyalty-order-reward__points break-words text-[15px] font-semibold text-sa-primary tabular-nums">
+            <p className="loyalty-order-reward__points break-words text-body font-semibold text-sa-primary tabular-nums">
               {t("loyalty.order.pointsAvailable", { points: formatPoints(reward.points) })}
             </p>
-            <p className="loyalty-order-reward__note text-[13px] text-sa-secondary">
+            <p className="loyalty-order-reward__note text-label text-sa-secondary">
               {t("loyalty.order.ready")}
             </p>
           </>
         ) : (
           <>
-            <p className="loyalty-order-reward__note pt-2 text-[13px] text-sa-secondary">
+            <p className="loyalty-order-reward__note pt-2 text-label text-sa-secondary">
               {t("loyalty.order.earned")}
             </p>
-            <p className="loyalty-order-reward__points break-words text-[15px] font-semibold text-sa-primary tabular-nums">
+            <p className="loyalty-order-reward__points break-words text-body font-semibold text-sa-primary tabular-nums">
               {t("loyalty.order.pointsPending", { points: formatPoints(reward.points) })}
             </p>
-            <p className="loyalty-order-reward__note text-[13px] text-sa-secondary">
+            <p className="loyalty-order-reward__note text-label text-sa-secondary">
               {t("loyalty.order.qualifies")}
             </p>
             {vestsOn ? (
-              <p className="loyalty-order-reward__note text-[13px] text-sa-secondary">
+              <p className="loyalty-order-reward__note text-label text-sa-secondary">
                 {t("loyalty.order.availableFrom", { date: vestsOn })}
               </p>
             ) : null}

@@ -60,11 +60,11 @@ function Field({
   const Wrapper = group ? "div" : "label";
   return (
     <Wrapper className="block">
-      <span className="mb-1.5 block text-[11px] font-semibold uppercase tracking-[0.08em] text-sa-muted">
+      <span className="mb-1.5 block text-caption font-semibold uppercase tracking-[0.08em] text-sa-muted">
         {label}
       </span>
       {children}
-      {error ? <span className="mt-1 block text-[11px] text-red-600">{formErrorText(t, error)}</span> : null}
+      {error ? <span className="mt-1 block text-caption text-red-600">{formErrorText(t, error)}</span> : null}
     </Wrapper>
   );
 }
@@ -138,7 +138,7 @@ function AddressForm({
       })}
       noValidate
     >
-      <p className="mb-5 text-[15px] font-semibold text-sa-primary">
+      <p className="mb-5 text-body font-semibold text-sa-primary">
         {initial ? t("address.edit") : t("address.addNew")}
       </p>
 
@@ -280,11 +280,11 @@ function AddressForm({
       </div>
 
       <div className="mt-5 flex flex-wrap gap-x-6 gap-y-2">
-        <label className="flex cursor-pointer items-center gap-2 text-[13px] text-sa-primary">
+        <label className="flex cursor-pointer items-center gap-2 text-label text-sa-primary">
           <input type="checkbox" className="size-4 accent-terra" {...register("isDefaultShipping")} />
           {t("address.defaultShippingAddress")}
         </label>
-        <label className="flex cursor-pointer items-center gap-2 text-[13px] text-sa-primary">
+        <label className="flex cursor-pointer items-center gap-2 text-label text-sa-primary">
           <input type="checkbox" className="size-4 accent-terra" {...register("isDefaultBilling")} />
           {t("address.defaultBillingAddress")}
         </label>
@@ -336,27 +336,27 @@ function AddressCard({
       }`}
     >
       <div className="flex flex-wrap items-center gap-2">
-        <p className="me-auto text-[15px] font-semibold text-sa-primary">{name}</p>
+        <p className="me-auto text-body font-semibold text-sa-primary">{name}</p>
         {address.isDefaultShipping ? (
-          <span className="rounded-full bg-terra/10 px-2.5 py-0.5 text-[10.5px] font-semibold uppercase tracking-wide text-terra">
+          <span className="rounded-full bg-terra/10 px-2.5 py-0.5 text-caption font-semibold uppercase tracking-wide text-terra">
             {t("address.defaultShipping")}
           </span>
         ) : null}
         {address.isDefaultBilling ? (
-          <span className="rounded-full bg-section-soft px-2.5 py-0.5 text-[10.5px] font-semibold uppercase tracking-wide text-sa-secondary">
+          <span className="rounded-full bg-section-soft px-2.5 py-0.5 text-caption font-semibold uppercase tracking-wide text-sa-secondary">
             {t("address.defaultBilling")}
           </span>
         ) : null}
       </div>
 
-      <address className="mt-3 flex flex-1 flex-col gap-0.5 text-[13.5px] not-italic leading-relaxed text-sa-secondary">
+      <address className="mt-3 flex flex-1 flex-col gap-0.5 text-label not-italic leading-relaxed text-sa-secondary">
         <span>{line}</span>
         {place ? <span>{place}</span> : null}
         {country ? <span>{country}</span> : null}
         {address.phoneE164 ? <span className="mt-1 text-sa-primary" dir="ltr">{formatPhoneNumber(address.phoneE164)}</span> : null}
       </address>
 
-      <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-sa-border pt-4 text-[12.5px] font-semibold">
+      <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-sa-border pt-4 text-caption font-semibold">
         {confirming ? (
           <>
             <span className="font-normal text-sa-secondary">{t("address.removeConfirm")}</span>
@@ -429,12 +429,12 @@ export function AccountAddressesPageView() {
           <PageLoading label={t("address.loading")} />
         ) : list.isError ? (
           <div className="rounded-lg border border-sa-border bg-section-soft px-6 py-10 text-center">
-            <p className="text-[14px] text-sa-primary">{t("address.loadFailed")}</p>
-            <p className="mt-1 text-[12.5px] text-sa-secondary">{getUserFacingErrorMessage(list.error)}</p>
+            <p className="text-body-sm text-sa-primary">{t("address.loadFailed")}</p>
+            <p className="mt-1 text-caption text-sa-secondary">{getUserFacingErrorMessage(list.error)}</p>
             <button
               type="button"
               onClick={() => void list.refetch()}
-              className="mt-4 text-[12.5px] font-semibold text-terra hover:underline"
+              className="mt-4 text-caption font-semibold text-terra hover:underline"
             >
               {t("tryAgain")}
             </button>
@@ -449,8 +449,8 @@ export function AccountAddressesPageView() {
                     <circle cx="12" cy="9.5" r="2.5" />
                   </svg>
                 </span>
-                <p className="mt-4 text-[15px] font-semibold text-sa-primary">{t("address.empty")}</p>
-                <p className="mt-1 max-w-sm text-[13px] text-sa-secondary">
+                <p className="mt-4 text-body font-semibold text-sa-primary">{t("address.empty")}</p>
+                <p className="mt-1 max-w-sm text-label text-sa-secondary">
                   {t("address.emptyText")}
                 </p>
                 <button type="button" className={`${accountBtnPrimary} mt-6`} onClick={() => setMode("create")}>
@@ -500,9 +500,9 @@ export function AccountAddressesPageView() {
                     type="button"
                     onClick={() => setMode("create")}
                     disabled={mode !== "idle"}
-                    className="flex min-h-[180px] flex-col items-center justify-center gap-2 rounded-lg border border-dashed border-sa-border bg-transparent text-[13px] font-semibold text-terra transition-colors hover:border-terra hover:bg-surface disabled:opacity-40"
+                    className="flex min-h-[180px] flex-col items-center justify-center gap-2 rounded-lg border border-dashed border-sa-border bg-transparent text-label font-semibold text-terra transition-colors hover:border-terra hover:bg-surface disabled:opacity-40"
                   >
-                    <span className="text-[22px] leading-none" aria-hidden="true">+</span>
+                    <span className="text-title-lg leading-none" aria-hidden="true">+</span>
                     {t("address.addNew")}
                   </button>
                 )}

@@ -88,15 +88,15 @@ export function AssistantLauncherButton({
       <span
         className={
           labelShown
-            ? "ms-2.5 whitespace-nowrap text-[14px] font-semibold tracking-wide"
-            : "ms-0 max-w-0 overflow-hidden whitespace-nowrap text-[14px] font-semibold tracking-wide opacity-0 transition-[max-width,opacity,margin] duration-300 ease-out group-hover:ms-2.5 group-hover:max-w-[16rem] group-hover:opacity-100 group-focus-visible:ms-2.5 group-focus-visible:max-w-[16rem] group-focus-visible:opacity-100 motion-reduce:transition-none"
+            ? "ms-2.5 whitespace-nowrap text-body-sm font-semibold tracking-wide"
+            : "ms-0 max-w-0 overflow-hidden whitespace-nowrap text-body-sm font-semibold tracking-wide opacity-0 transition-[max-width,opacity,margin] duration-300 ease-out group-hover:ms-2.5 group-hover:max-w-[16rem] group-hover:opacity-100 group-focus-visible:ms-2.5 group-focus-visible:max-w-[16rem] group-focus-visible:opacity-100 motion-reduce:transition-none"
         }
       >
         {label}
       </span>
       {unread && unread.count > 0 && !open ? (
         <span
-          className="absolute -end-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-white px-1.5 text-[11px] font-bold text-brand-accent ring-2 ring-brand-accent"
+          className="absolute -end-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-white px-1.5 text-caption font-bold text-brand-accent ring-2 ring-brand-accent"
           aria-label={unread.label}
         >
           {unread.count}

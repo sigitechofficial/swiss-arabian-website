@@ -35,7 +35,7 @@ export function CatalogActiveFilters({
         <button
           key={chip.key}
           type="button"
-          className="inline-flex min-h-9 cursor-pointer items-center gap-2 rounded-full border border-[var(--line,#e5dccd)] bg-white px-3.5 text-[0.85rem] text-[var(--ink,#2c241d)] transition-colors hover:border-[#8E4636] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#8E4636]"
+          className="inline-flex min-h-9 cursor-pointer items-center gap-2 rounded-full border border-[var(--line,#e5dccd)] bg-white px-3.5 text-label text-[var(--ink,#2c241d)] transition-colors hover:border-[#8E4636] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#8E4636]"
           aria-label={t("catalog.filters.remove", { filter: chip.label })}
           onClick={() => onRemove(chip.key)}
         >
@@ -48,7 +48,7 @@ export function CatalogActiveFilters({
       {chips.length > 1 ? (
         <button
           type="button"
-          className="min-h-9 cursor-pointer border-0 bg-transparent px-1 text-[0.85rem] font-semibold text-[#8E4636] underline underline-offset-2"
+          className="min-h-9 cursor-pointer border-0 bg-transparent px-1 text-label font-semibold text-[#8E4636] underline underline-offset-2"
           onClick={onClearAll}
         >
           {t("catalog.filters.clearAll")}

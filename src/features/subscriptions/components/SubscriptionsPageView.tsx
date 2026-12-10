@@ -468,7 +468,7 @@ function SubscriptionsPage({
                 ))}
               </div>
               {audienceNotice ? (
-                <p className="m-0 text-[0.82rem] text-[var(--ink-2,#5b5148)]" role="status">
+                <p className="m-0 text-label text-[var(--ink-2,#5b5148)]" role="status">
                   {audienceNotice}
                 </p>
               ) : null}
@@ -500,7 +500,7 @@ function SubscriptionsPage({
                       className={`flex min-h-24 flex-col gap-1.5 rounded-2xl px-5 py-4 text-start disabled:cursor-not-allowed disabled:opacity-60 ${selected ? "border-2 border-[var(--ink,#241f1b)] bg-white" : "border-2 border-[var(--line,#d9ccb4)] bg-[var(--cream,#faf6ee)]"}`}
                     >
                       <span id={`${modeIdPrefix}-${value}-title`} className="text-[length:var(--fs-body-lg)] font-semibold">{title}</span>
-                      <span id={`${modeIdPrefix}-${value}-description`} className="text-[0.82rem] leading-normal text-[var(--ink-2,#5b5148)]">{description}</span>
+                      <span id={`${modeIdPrefix}-${value}-description`} className="text-label leading-normal text-[var(--ink-2,#5b5148)]">{description}</span>
                     </button>
                   );
                 })}
@@ -543,7 +543,7 @@ function SubscriptionsPage({
                 </button>
               ) : null}
               {error ? (
-                <p className="m-0 text-[0.85rem] text-[var(--sand,#ece0c9)]" role="alert">{error}</p>
+                <p className="m-0 text-label text-[var(--sand,#ece0c9)]" role="alert">{error}</p>
               ) : null}
               {!(lockedPlanCode && bootstrapped && !authed) ? (
                 <button
@@ -561,7 +561,7 @@ function SubscriptionsPage({
                   {agreementId ? t("subs.club.continueCheckout") : mode === "choose" && shownQueue.length === 0 ? t("subs.club.chooseYour12", { limit: QUEUE_LIMIT }) : t("subs.club.subscribeNow")}
                 </button>
               ) : null}
-              <p className="m-0 text-center text-[0.82rem] text-[var(--sand,#ece0c9)]">{t("subs.club.shipNote")}</p>
+              <p className="m-0 text-center text-label text-[var(--sand,#ece0c9)]">{t("subs.club.shipNote")}</p>
             </div>
           ) : null}
         </div>
@@ -632,8 +632,8 @@ function SubscriptionsPage({
                         )}
                       </div>
                       <div className="flex min-w-0 flex-1 flex-col gap-1 px-3.5 py-3">
-                        <h3 className="m-0 line-clamp-2 min-h-[2.7em] overflow-hidden text-[0.82rem] leading-[1.35] font-semibold break-words whitespace-normal" title={item.name}>{item.name}</h3>
-                        <p className="m-0 mb-2 truncate text-[0.72rem] text-[var(--ink-2,#5b5148)]">{item.sku}</p>
+                        <h3 className="m-0 line-clamp-2 min-h-[2.7em] overflow-hidden text-label leading-[1.35] font-semibold break-words whitespace-normal" title={item.name}>{item.name}</h3>
+                        <p className="m-0 mb-2 truncate text-caption text-[var(--ink-2,#5b5148)]">{item.sku}</p>
                         <button
                           type="button"
                           aria-pressed={queued}
@@ -659,13 +659,13 @@ function SubscriptionsPage({
                       <circle cx="38" cy="38" r="30" fill="none" stroke="var(--copper, #8c4435)" strokeWidth="5" strokeLinecap="round" strokeDasharray={dash} transform="rotate(-90 38 38)" />
                     </svg>
                     <span className="absolute inset-0 flex flex-col items-center justify-center leading-none text-[var(--ink,#241f1b)]">
-                      <span className="text-[20px] font-bold tabular-nums">{shownQueue.length}</span>
-                      <span className="mt-0.5 text-[10px] font-semibold tracking-[0.08em] text-[var(--ink-2,#5b5148)] uppercase">{t("subs.club.ofLimit", { limit: QUEUE_LIMIT })}</span>
+                      <span className="text-title font-bold tabular-nums">{shownQueue.length}</span>
+                      <span className="mt-0.5 text-caption font-semibold tracking-[0.08em] text-[var(--ink-2,#5b5148)] uppercase">{t("subs.club.ofLimit", { limit: QUEUE_LIMIT })}</span>
                     </span>
                   </div>
                   <div className="flex flex-col gap-1">
                     <span className="text-[length:var(--fs-body-lg)] font-semibold">{t("subs.club.yourQueue")}</span>
-                    <span className="text-[0.82rem] text-[var(--ink-2,#5b5148)]">
+                    <span className="text-label text-[var(--ink-2,#5b5148)]">
                       {remaining === 0 ? t("subs.club.allPlanned", { limit: QUEUE_LIMIT }) : t("subs.club.monthsLeft", { count: remaining })}
                     </span>
                   </div>
@@ -681,21 +681,21 @@ function SubscriptionsPage({
                         {item ? (
                           <>
                             <span className="size-2.5 shrink-0 rounded-full" style={{ background: tintFor(item.name) }} />
-                            <span className="min-w-0 flex-1 truncate text-[0.82rem] font-semibold" title={item.name}>{item.name}</span>
+                            <span className="min-w-0 flex-1 truncate text-label font-semibold" title={item.name}>{item.name}</span>
                             <button type="button" aria-label={t("subs.club.remove", { name: item.name })} onClick={() => toggleFragrance(item.variantId)} className="grid h-10 w-8 shrink-0 cursor-pointer place-items-center text-[var(--ink-2,#5b5148)]">×</button>
                           </>
                         ) : (
-                          <span className="min-w-0 flex-1 truncate text-[0.82rem] text-[var(--ink-2,#5b5148)] italic">{t("subs.club.perfumersChoice")}</span>
+                          <span className="min-w-0 flex-1 truncate text-label text-[var(--ink-2,#5b5148)] italic">{t("subs.club.perfumersChoice")}</span>
                         )}
                       </li>
                     );
                   })}
                 </ol>
                 <div className="shrink-0">
-                  <button type="button" onClick={continueWithPlan} disabled={shownQueue.length === 0} className="flex min-h-11 w-full items-center justify-center whitespace-nowrap rounded-full bg-[var(--ink,#241f1b)] px-3 text-[0.82rem] font-semibold text-[var(--cream,#faf6ee)] disabled:cursor-not-allowed disabled:opacity-50">
+                  <button type="button" onClick={continueWithPlan} disabled={shownQueue.length === 0} className="flex min-h-11 w-full items-center justify-center whitespace-nowrap rounded-full bg-[var(--ink,#241f1b)] px-3 text-label font-semibold text-[var(--cream,#faf6ee)] disabled:cursor-not-allowed disabled:opacity-50">
                     {continueLabel}
                   </button>
-                  <p className="m-0 mt-2 text-center text-[0.75rem] text-[var(--ink-2,#5b5148)]">{t("subs.club.emptyMonthsNote")}</p>
+                  <p className="m-0 mt-2 text-center text-caption text-[var(--ink-2,#5b5148)]">{t("subs.club.emptyMonthsNote")}</p>
                 </div>
               </div>
             </aside>
@@ -719,11 +719,11 @@ function SubscriptionsPage({
                     <span className="w-9 shrink-0 text-[length:var(--fs-eyebrow)] font-semibold text-[var(--copper,#8c4435)]">{t("subs.club.monthShort", { month: index + 1 })}</span>
                     {item ? (
                       <>
-                        <span className="min-w-0 flex-1 truncate text-[0.82rem] font-semibold">{item.name}</span>
+                        <span className="min-w-0 flex-1 truncate text-label font-semibold">{item.name}</span>
                         <button type="button" aria-label={t("subs.club.remove", { name: item.name })} onClick={() => toggleFragrance(item.variantId)} className="grid h-10 w-8 place-items-center text-[var(--ink-2,#5b5148)]">×</button>
                       </>
                     ) : (
-                      <span className="text-[0.82rem] text-[var(--ink-2,#5b5148)] italic">{t("subs.club.perfumersChoice")}</span>
+                      <span className="text-label text-[var(--ink-2,#5b5148)] italic">{t("subs.club.perfumersChoice")}</span>
                     )}
                   </li>
                 );
@@ -738,16 +738,16 @@ function SubscriptionsPage({
                     <circle cx="38" cy="38" r="30" fill="none" stroke="var(--cream-2, #f3ebda)" strokeWidth="5" />
                     <circle cx="38" cy="38" r="30" fill="none" stroke="var(--copper, #8c4435)" strokeWidth="5" strokeLinecap="round" strokeDasharray={dash} transform="rotate(-90 38 38)" />
                   </svg>
-                  <span className="absolute inset-0 grid place-items-center text-[12px] font-bold tabular-nums">{shownQueue.length}</span>
+                  <span className="absolute inset-0 grid place-items-center text-caption font-bold tabular-nums">{shownQueue.length}</span>
                 </div>
-                <p className="m-0 text-[0.95rem] font-semibold leading-tight">{t("subs.club.yourQueue")}</p>
+                <p className="m-0 text-body font-semibold leading-tight">{t("subs.club.yourQueue")}</p>
               </div>
-              <button type="button" className="shrink-0 text-[0.82rem] font-semibold text-[var(--copper,#8c4435)] underline" aria-expanded={monthsOpen} onClick={() => setMonthsOpen((open) => !open)}>
+              <button type="button" className="shrink-0 text-label font-semibold text-[var(--copper,#8c4435)] underline" aria-expanded={monthsOpen} onClick={() => setMonthsOpen((open) => !open)}>
                 {monthsOpen ? t("subs.club.hideMonths") : t("subs.club.viewMonths")}
               </button>
             </div>
             <div className="flex justify-center px-4 pt-2 pb-3">
-              <button type="button" onClick={continueWithPlan} disabled={shownQueue.length === 0} className="flex min-h-11 w-full max-w-[18rem] items-center justify-center whitespace-nowrap rounded-full bg-[var(--ink,#241f1b)] px-4 text-[0.9rem] font-semibold text-[var(--cream,#faf6ee)] disabled:opacity-50">
+              <button type="button" onClick={continueWithPlan} disabled={shownQueue.length === 0} className="flex min-h-11 w-full max-w-[18rem] items-center justify-center whitespace-nowrap rounded-full bg-[var(--ink,#241f1b)] px-4 text-body-sm font-semibold text-[var(--cream,#faf6ee)] disabled:opacity-50">
                 {continueLabel}
               </button>
             </div>

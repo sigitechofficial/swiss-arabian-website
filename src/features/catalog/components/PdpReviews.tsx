@@ -273,7 +273,7 @@ export function PdpReviews({
             })}
 
             {!visible.length && !loading ? (
-              <p className="m-0 text-[0.85rem] text-[var(--ink-2,#5b5148)] min-[900px]:col-span-3">
+              <p className="m-0 text-label text-[var(--ink-2,#5b5148)] min-[900px]:col-span-3">
                 {t.noMatch}
               </p>
             ) : null}
@@ -375,7 +375,7 @@ function ReadReview({
           <Stars rating={review.rating} size="0.85rem" />
           <span className={c.rvDate}>{reviewDate(review.createdAt, intlLocale(t.locale), timeZone)}</span>
         </div>
-        {review.title ? <h3 className="m-0 mb-2 text-[1.05rem] font-semibold">{review.title}</h3> : null}
+        {review.title ? <h3 className="m-0 mb-2 text-body-lg font-semibold">{review.title}</h3> : null}
         {review.body ? <p className={c.rvDialogBody}>{review.body}</p> : null}
         {review.photos.length ? (
           <div className={c.rvDialogPhotos}>
@@ -392,7 +392,7 @@ function ReadReview({
           </div>
         ) : null}
         {showReply && review.reply ? (
-          <div className={`${c.rvReply} mt-4 text-[0.82rem]`}>
+          <div className={`${c.rvReply} mt-4 text-label`}>
             <span className={c.rvReplyLabel}>{t.replied}</span>
             {review.reply.text}
           </div>
@@ -444,7 +444,7 @@ function WriteReviewPanel({
             <p className={`${compositionEyebrow} m-0`}>{t.write}</p>
             <p className={c.rvPanelTitle}>{productTitle}</p>
           </div>
-          <button type="button" className="cursor-pointer border-0 bg-transparent text-[1.5rem] leading-none text-[var(--ink-2,#5b5148)]" onClick={onClose} aria-label={t.close}>
+          <button type="button" className="cursor-pointer border-0 bg-transparent text-title-lg leading-none text-[var(--ink-2,#5b5148)]" onClick={onClose} aria-label={t.close}>
             ×
           </button>
         </div>
@@ -492,7 +492,7 @@ function WriteReviewPanel({
               {form.formState.errors.name?.message ?? t.nameHint}
             </span>
           </label>
-          <label className="flex items-start gap-2.5 text-[0.72rem] leading-[1.55] text-[var(--ink-2,#5b5148)]">
+          <label className="flex items-start gap-2.5 text-caption leading-[1.55] text-[var(--ink-2,#5b5148)]">
             <input type="checkbox" className="mt-0.5 accent-copper" {...form.register("honest")} />
             <span>{t.honest}</span>
           </label>

@@ -52,10 +52,10 @@ export function ReturnRequestCard({
     <article className="border border-sa-border bg-page p-5">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <p className="font-mono text-[14px] font-semibold text-sa-primary">
+          <p className="font-mono text-body-sm font-semibold text-sa-primary">
             {item.returnNumber}
           </p>
-          <p className="mt-1 text-[13px] text-sa-muted">
+          <p className="mt-1 text-label text-sa-muted">
             {orderDisplayNumber(item) ? (
               <LocaleLink
                 href={`/account/orders/${item.orderId}`}
@@ -75,20 +75,20 @@ export function ReturnRequestCard({
           tone={statusTone(item.status)}
         />
       </div>
-      <p className="mt-3 text-[13px] text-sa-primary">
+      <p className="mt-3 text-label text-sa-primary">
         {afterSalesOptionLabel("returnReason", item.reasonCode, t)}
         {" · "}
         {afterSalesOptionLabel("returnResolution", item.requestedResolution, t)}
       </p>
       {item.latestStatusMessage ? (
-        <p className="mt-1 text-[13px] leading-relaxed text-sa-muted">
+        <p className="mt-1 text-label leading-relaxed text-sa-muted">
           {item.latestStatusMessage}
         </p>
       ) : null}
       {expandable ? (
         <button
           type="button"
-          className="mt-3 text-[13px] font-semibold text-terra hover:underline"
+          className="mt-3 text-label font-semibold text-terra hover:underline"
           onClick={() => setOpen((value) => !value)}
         >
           {open ? t("afterSales.hideDetails") : t("afterSales.viewDetails")}
@@ -97,7 +97,7 @@ export function ReturnRequestCard({
       {open && detail.data ? (
         <ul className="mt-4 divide-y divide-sa-border border-t border-sa-border pt-3">
           {detail.data.items.map((line) => (
-            <li key={line.itemId} className="py-2.5 text-[13px]">
+            <li key={line.itemId} className="py-2.5 text-label">
               <p className="font-semibold text-sa-primary">
                 {line.productName ?? line.sku}
               </p>
@@ -108,7 +108,7 @@ export function ReturnRequestCard({
             </li>
           ))}
           {detail.data.customerNote ? (
-            <li className="py-2.5 text-[13px] text-sa-muted">
+            <li className="py-2.5 text-label text-sa-muted">
               {t("afterSales.note", { note: detail.data.customerNote })}
             </li>
           ) : null}
@@ -136,10 +136,10 @@ export function ExchangeRequestCard({
     <article className="border border-sa-border bg-page p-5">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <p className="font-mono text-[14px] font-semibold text-sa-primary">
+          <p className="font-mono text-body-sm font-semibold text-sa-primary">
             {item.exchangeNumber}
           </p>
-          <p className="mt-1 text-[13px] text-sa-muted">
+          <p className="mt-1 text-label text-sa-muted">
             {orderDisplayNumber(item) ? (
               <LocaleLink
                 href={`/account/orders/${item.orderId}`}
@@ -159,13 +159,13 @@ export function ExchangeRequestCard({
           tone={statusTone(item.status)}
         />
       </div>
-      <p className="mt-3 text-[13px] text-sa-primary">
+      <p className="mt-3 text-label text-sa-primary">
         {afterSalesOptionLabel("exchangeReason", item.reasonCode, t)}
         {" · "}
         {afterSalesOptionLabel("exchangeType", item.exchangeType, t)}
       </p>
       {item.latestStatusMessage ? (
-        <p className="mt-1 text-[13px] leading-relaxed text-sa-muted">
+        <p className="mt-1 text-label leading-relaxed text-sa-muted">
           {item.latestStatusMessage}
         </p>
       ) : null}
@@ -176,7 +176,7 @@ export function ExchangeRequestCard({
       {expandable ? (
         <button
           type="button"
-          className="mt-3 text-[13px] font-semibold text-terra hover:underline"
+          className="mt-3 text-label font-semibold text-terra hover:underline"
           onClick={() => setOpen((value) => !value)}
         >
           {open ? t("afterSales.hideDetails") : t("afterSales.viewDetails")}
@@ -185,7 +185,7 @@ export function ExchangeRequestCard({
       {open && detail.data ? (
         <ul className="mt-4 divide-y divide-sa-border border-t border-sa-border pt-3">
           {detail.data.items.map((line) => (
-            <li key={line.itemId} className="py-2.5 text-[13px]">
+            <li key={line.itemId} className="py-2.5 text-label">
               <p className="font-semibold text-sa-primary">
                 {line.productName ?? line.sku}
               </p>
@@ -196,12 +196,12 @@ export function ExchangeRequestCard({
             </li>
           ))}
           {detail.data.customerNote ? (
-            <li className="py-2.5 text-[13px] text-sa-muted">
+            <li className="py-2.5 text-label text-sa-muted">
               {t("afterSales.note", { note: detail.data.customerNote })}
             </li>
           ) : null}
           {detail.data.money?.replacementOrderId ? (
-            <li className="py-2.5 text-[13px]">
+            <li className="py-2.5 text-label">
               <LocaleLink
                 href={`/account/orders/${detail.data.money.replacementOrderId}`}
                 className="font-semibold text-terra hover:underline"
@@ -227,10 +227,10 @@ export function GuestReturnRequestCard({
     <article className="border border-sa-border bg-page p-4">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <p className="font-mono text-[14px] font-semibold text-sa-primary">
+          <p className="font-mono text-body-sm font-semibold text-sa-primary">
             {item.returnNumber}
           </p>
-          <p className="mt-1 text-[12px] text-sa-muted">
+          <p className="mt-1 text-caption text-sa-muted">
             {formatDate(item.createdAt)}
             {` · ${t("account.itemCount", { count: requestUnitCount(item) })}`}
           </p>
@@ -241,7 +241,7 @@ export function GuestReturnRequestCard({
         />
       </div>
       {item.latestStatusMessage ? (
-        <p className="mt-2 text-[13px] leading-relaxed text-sa-muted">
+        <p className="mt-2 text-label leading-relaxed text-sa-muted">
           {item.latestStatusMessage}
         </p>
       ) : null}
@@ -264,10 +264,10 @@ export function GuestExchangeRequestCard({
     <article className="border border-sa-border bg-page p-4">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <p className="font-mono text-[14px] font-semibold text-sa-primary">
+          <p className="font-mono text-body-sm font-semibold text-sa-primary">
             {item.exchangeNumber}
           </p>
-          <p className="mt-1 text-[12px] text-sa-muted">
+          <p className="mt-1 text-caption text-sa-muted">
             {formatDate(item.createdAt)}
             {` · ${t("account.itemCount", { count: requestUnitCount(item) })}`}
           </p>
@@ -278,7 +278,7 @@ export function GuestExchangeRequestCard({
         />
       </div>
       {item.latestStatusMessage ? (
-        <p className="mt-2 text-[13px] leading-relaxed text-sa-muted">
+        <p className="mt-2 text-label leading-relaxed text-sa-muted">
           {item.latestStatusMessage}
         </p>
       ) : null}

@@ -37,13 +37,13 @@ function RefreshControl({
         aria-label={
           control.busy ? omni.refreshing : omni.refresh
         }
-        className="text-[12.5px] font-semibold text-terra hover:underline disabled:cursor-not-allowed disabled:opacity-60 disabled:no-underline"
+        className="text-caption font-semibold text-terra hover:underline disabled:cursor-not-allowed disabled:opacity-60 disabled:no-underline"
       >
         {control.busy ? omni.refreshing : omni.refresh}
       </button>
       {control.message ? (
         <p
-          className="text-[13px] leading-relaxed text-sa-secondary"
+          className="text-label leading-relaxed text-sa-secondary"
           role="status"
         >
           {control.message}
@@ -86,27 +86,27 @@ function LinkedBalance({
 
   return (
     <section aria-labelledby="store-rewards-heading">
-      <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-sa-muted">
+      <p className="text-caption font-bold uppercase tracking-[0.12em] text-sa-muted">
         {omni.eyebrow}
       </p>
       <p
-        className="mt-3 font-sans text-[40px] font-medium leading-none tracking-[-0.03em] text-sa-primary tabular-nums sm:text-[48px]"
+        className="mt-3 font-sans text-display font-medium leading-none tracking-[-0.03em] text-sa-primary tabular-nums sm:text-[48px]"
         aria-label={t("loyalty.storePointsAria", { points: formatPointQuantity(active) })}
       >
         {formatPointQuantity(active)}
       </p>
       <h2
         id="store-rewards-heading"
-        className="mt-2 text-[12px] font-semibold uppercase tracking-[0.12em] text-sa-muted"
+        className="mt-2 text-caption font-semibold uppercase tracking-[0.12em] text-sa-muted"
       >
         {known ? omni.lastKnownHeading : t("loyalty.activePoints")}
       </h2>
-      <p className="mt-3 text-[13px] leading-relaxed text-sa-secondary">
+      <p className="mt-3 text-label leading-relaxed text-sa-secondary">
         {known ? omni.lastKnownHint : omni.linkedHint}
       </p>
       {stale ? (
         <p
-          className="mt-2 text-[13px] leading-relaxed text-sa-secondary"
+          className="mt-2 text-label leading-relaxed text-sa-secondary"
           role="status"
         >
           {syncedAt
@@ -141,11 +141,11 @@ export function OmnichannelRewardsCard({
   if (omnichannel.status === "LINKED") {
     return (
       <CardShell>
-        <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-sa-muted">
+        <p className="text-caption font-bold uppercase tracking-[0.12em] text-sa-muted">
           {omni.eyebrow}
         </p>
         <p
-          className="mt-3 max-w-[520px] text-[14px] leading-relaxed text-sa-secondary"
+          className="mt-3 max-w-[520px] text-body-sm leading-relaxed text-sa-secondary"
           role="status"
         >
           {omni.balanceUnavailable}
@@ -158,10 +158,10 @@ export function OmnichannelRewardsCard({
   if (omnichannel.status === "NOT_ENROLLED") {
     return (
       <CardShell>
-        <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-sa-muted">
+        <p className="text-caption font-bold uppercase tracking-[0.12em] text-sa-muted">
           {omni.eyebrow}
         </p>
-        <p className="mt-3 max-w-[520px] text-[14px] leading-relaxed text-sa-primary">
+        <p className="mt-3 max-w-[520px] text-body-sm leading-relaxed text-sa-primary">
           {omni.notEnrolled}
         </p>
         <RefreshControl control={refresh} />
@@ -172,15 +172,15 @@ export function OmnichannelRewardsCard({
   if (omnichannel.status === "ACTION_REQUIRED") {
     return (
       <CardShell>
-        <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-sa-muted">
+        <p className="text-caption font-bold uppercase tracking-[0.12em] text-sa-muted">
           {omni.eyebrow}
         </p>
-        <p className="mt-3 max-w-[520px] text-[14px] leading-relaxed text-sa-primary">
+        <p className="mt-3 max-w-[520px] text-body-sm leading-relaxed text-sa-primary">
           {omni.actionRequired}
         </p>
         <LocaleLink
           href="/faq#contact"
-          className="mt-4 inline-flex text-[12.5px] font-semibold text-terra hover:underline"
+          className="mt-4 inline-flex text-caption font-semibold text-terra hover:underline"
         >
           {omni.contact}
         </LocaleLink>
@@ -191,11 +191,11 @@ export function OmnichannelRewardsCard({
 
   return (
     <CardShell>
-      <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-sa-muted">
+      <p className="text-caption font-bold uppercase tracking-[0.12em] text-sa-muted">
         {omni.eyebrow}
       </p>
       <p
-        className="mt-3 max-w-[520px] text-[14px] leading-relaxed text-sa-secondary"
+        className="mt-3 max-w-[520px] text-body-sm leading-relaxed text-sa-secondary"
         role="status"
       >
         {omni.unavailable}

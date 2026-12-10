@@ -107,12 +107,12 @@ export function SubscriptionPaymentRecoverySection({ recovery, actions, formatDa
   return (
     <section className={accountPanel} aria-labelledby="payment-recovery">
       <div className={`${accountPanelBody} flex flex-col gap-3`}>
-        <h2 id="payment-recovery" className="m-0 text-[1rem] font-semibold">
+        <h2 id="payment-recovery" className="m-0 text-body-lg font-semibold">
           {/* U118: the customer's month ("January payment"), not "Payment recovery · Month 3". */}
           {monthLabel ? t("subs.recovery.titleMonth", { month: monthLabel }) : t("subs.recovery.title")}
         </h2>
         {!monthLabel && recovery.cycleNumber != null ? (
-          <p className="m-0 text-[0.9rem]">{t("subs.club.monthN", { month: recovery.cycleNumber })}</p>
+          <p className="m-0 text-body-sm">{t("subs.club.monthN", { month: recovery.cycleNumber })}</p>
         ) : null}
         {/* While the bank's approval is offered, one plain line below says it all (no second notice). */}
         {(actions.canAuthenticatePayment ? [] : statusLines).map((line) => (
@@ -126,7 +126,7 @@ export function SubscriptionPaymentRecoverySection({ recovery, actions, formatDa
         ))}
         {actions.canAuthenticatePayment ? (
           <div className="flex flex-col gap-2">
-            <p className="m-0 text-[0.9rem]">
+            <p className="m-0 text-body-sm">
               {amountLabel && monthLabel
                 ? t("subs.auth.hintAmount", { amount: amountLabel, month: monthLabel })
                 : t("subs.auth.hint")}
@@ -144,7 +144,7 @@ export function SubscriptionPaymentRecoverySection({ recovery, actions, formatDa
         {authNotes.length ? (
           <div role="status">
             {authNotes.map((note) => (
-              <p key={note} className="m-0 text-[0.9rem]">
+              <p key={note} className="m-0 text-body-sm">
                 {note}
               </p>
             ))}
@@ -152,11 +152,11 @@ export function SubscriptionPaymentRecoverySection({ recovery, actions, formatDa
         ) : null}
         {authFailure ? <SubscriptionErrorNotice error={authFailure} fallback={t("subs.auth.failed")} /> : null}
         {offerCardChange ? (
-          <p className="m-0 text-[0.9rem]">{t("subs.recovery.changeCardHint")}</p>
+          <p className="m-0 text-body-sm">{t("subs.recovery.changeCardHint")}</p>
         ) : null}
         {confirming && retryVisible ? (
           <div>
-            <p className="m-0 text-[0.9rem]">
+            <p className="m-0 text-body-sm">
               {t("subs.recovery.confirmText")}
             </p>
             <button type="button" className={`mt-3 ${accountPrimaryCta} disabled:opacity-60`} disabled={busy} onClick={() => void confirm()}>
@@ -178,7 +178,7 @@ export function SubscriptionPaymentRecoverySection({ recovery, actions, formatDa
           </button>
         ) : null}
         {error ? (
-          <p className="m-0 text-[0.9rem]" role="alert">
+          <p className="m-0 text-body-sm" role="alert">
             {error}
           </p>
         ) : null}

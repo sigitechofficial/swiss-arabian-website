@@ -46,14 +46,14 @@ export function CatalogPagination({
   const items = visiblePages(page, totalPages);
 
   const navClass =
-    "inline-flex h-10 min-w-10 items-center justify-center border border-sa-border px-3 text-[12px] font-semibold uppercase tracking-[0.08em] text-sa-primary transition-colors hover:border-terra hover:text-terra disabled:pointer-events-none disabled:opacity-40";
+    "inline-flex h-10 min-w-10 items-center justify-center border border-sa-border px-3 text-caption font-semibold uppercase tracking-[0.08em] text-sa-primary transition-colors hover:border-terra hover:text-terra disabled:pointer-events-none disabled:opacity-40";
 
   return (
     <nav
       className="mt-10 flex flex-col items-center gap-4 border-t border-sa-border pt-8"
       aria-label={t("pagination.aria")}
     >
-      <p className="text-[13px] text-sa-muted">
+      <p className="text-label text-sa-muted">
         {t("orders.pageOf", { page, total: totalPages })}
         <span className="mx-2 text-sa-border">·</span>
         {t("catalog.productCount", { count: total })}
@@ -82,7 +82,7 @@ export function CatalogPagination({
             <span
               key={item}
               aria-current="page"
-              className="inline-flex h-10 min-w-10 items-center justify-center bg-terra px-3 text-[12px] font-semibold uppercase tracking-[0.08em] text-white"
+              className="inline-flex h-10 min-w-10 items-center justify-center bg-terra px-3 text-caption font-semibold uppercase tracking-[0.08em] text-white"
             >
               {item}
             </span>

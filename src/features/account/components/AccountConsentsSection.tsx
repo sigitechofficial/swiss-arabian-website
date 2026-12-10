@@ -24,12 +24,12 @@ export function AccountConsentsSection() {
 
   return (
     <div id={COMMUNICATION_PREFERENCES_ID}>
-      <p className="max-w-[660px] text-[12px] text-sa-secondary">{t("account.consent.intro")}</p>
+      <p className="max-w-[660px] text-caption text-sa-secondary">{t("account.consent.intro")}</p>
 
       {prefs.loading ? (
-        <p className="mt-4 text-[12px] text-sa-secondary">{t("account.consent.loading")}</p>
+        <p className="mt-4 text-caption text-sa-secondary">{t("account.consent.loading")}</p>
       ) : prefs.failed ? (
-        <p className="mt-4 text-[12px] text-red-600" role="alert">
+        <p className="mt-4 text-caption text-red-600" role="alert">
           {t("account.consent.loadFailed")}{" "}
           <button type="button" className="cursor-pointer underline" onClick={prefs.retry}>
             {t("account.consent.retry")}
@@ -41,7 +41,7 @@ export function AccountConsentsSection() {
             const saving = prefs.savingChannel === channel;
             return (
               <li key={channel}>
-                <label className="flex cursor-pointer items-center justify-between gap-4 text-[13px] text-sa-primary">
+                <label className="flex cursor-pointer items-center justify-between gap-4 text-label text-sa-primary">
                   <span>{t(MARKETING_CHANNEL_LABEL[channel])}</span>
                   <input
                     type="checkbox"

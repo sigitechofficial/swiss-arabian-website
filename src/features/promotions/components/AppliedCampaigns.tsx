@@ -67,7 +67,7 @@ function AppliedList({
           <li className={promoAppliedRow} key={row.key}>
             <span>
               {row.label}
-              {ends ? <span className="block text-[0.75rem] opacity-75">{ends}</span> : null}
+              {ends ? <span className="block text-caption opacity-75">{ends}</span> : null}
             </span>
             {row.kind === "applied" ? (
               <span dir="ltr">{t("promotions.applied.amount", { amount: formatMoney(row.amount, currency) })}</span>

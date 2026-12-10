@@ -90,10 +90,10 @@ export function PromotionProgressRail({
             >
               <span className="block h-[5px] w-[9px] -translate-y-px rotate-[-45deg] border-b-2 border-l-2 border-[#8c4435]" />
             </span>
-            <p className="m-0 text-[0.84rem] leading-snug">
+            <p className="m-0 text-label leading-snug">
               {headline.split(/(\d+\s*%)/).map((part, index) =>
                 /^\d+\s*%$/.test(part) ? (
-                  <strong key={index} className="text-[0.98rem] font-semibold">
+                  <strong key={index} className="text-body-lg font-semibold">
                     {part}
                   </strong>
                 ) : (
@@ -113,7 +113,7 @@ export function PromotionProgressRail({
           progress.marks.some((mark) => mark.rewardType) ? (
             <RewardHeadline message={progress.primary.message} />
           ) : (
-            <p className="m-0 line-clamp-2 font-sans text-[0.84rem] leading-snug text-[#3a342f]">
+            <p className="m-0 line-clamp-2 font-sans text-label leading-snug text-[#3a342f]">
               {progress.primary.message}
             </p>
           )
@@ -152,12 +152,12 @@ export function PromotionProgressRail({
                     )}
                   </span>
                   <strong
-                    className={`mt-1.5 block truncate text-[0.72rem] font-medium ${current || done ? "text-[#1c1917]" : "text-[#9a9086]"}`}
+                    className={`mt-1.5 block truncate text-caption font-medium ${current || done ? "text-[#1c1917]" : "text-[#9a9086]"}`}
                   >
                     {mark.label}
                   </strong>
                   {reward && mark.detail ? (
-                    <span className="mt-0.5 block truncate text-[0.68rem] text-[#6f6152]">
+                    <span className="mt-0.5 block truncate text-caption text-[#6f6152]">
                       {mark.detail}
                     </span>
                   ) : null}
@@ -182,7 +182,7 @@ export function PromotionProgressRail({
           </div>
         ) : null}
         {note ? (
-          <p className="m-0 mt-2 text-[0.75rem] text-[#6f6152]">{note}</p>
+          <p className="m-0 mt-2 text-caption text-[#6f6152]">{note}</p>
         ) : null}
         {conflictNotes}
       </div>
@@ -249,7 +249,7 @@ export function PromotionProgressRail({
 function RewardHeadline({ message }: { message: string }) {
   const parts = message.split(/(\b[A-Z]{3}\s[\d,]+(?:\.\d+)?)/);
   return (
-    <p className="m-0 font-sans text-[0.92rem] leading-snug text-[#2c241c]">
+    <p className="m-0 font-sans text-body-sm leading-snug text-[#2c241c]">
       {parts.map((part, index) =>
         /^[A-Z]{3}\s[\d,]+/.test(part) ? (
           <strong key={index} className="font-semibold">
@@ -302,12 +302,12 @@ function RewardRange({
                 )}
               </span>
               <strong
-                className={`mt-2 block truncate text-[0.78rem] leading-tight font-semibold ${done ? "text-[#1c1917]" : "text-[#b3a496]"}`}
+                className={`mt-2 block truncate text-caption leading-tight font-semibold ${done ? "text-[#1c1917]" : "text-[#b3a496]"}`}
               >
                 {mark.label}
               </strong>
               {mark.detail ? (
-                <span className="mt-0.5 block truncate text-[0.7rem] font-normal text-[#b3a496]">
+                <span className="mt-0.5 block truncate text-caption font-normal text-[#b3a496]">
                   {mark.detail}
                 </span>
               ) : null}
@@ -358,7 +358,7 @@ function RewardMarkIcon({ type, done }: { type?: string; done: boolean }) {
     );
   }
   if (type === "PERCENTAGE") {
-    return <span className="text-[0.62rem] font-semibold leading-none">%</span>;
+    return <span className="text-caption font-semibold leading-none">%</span>;
   }
   if (type === "FIXED_AMOUNT") {
     return (

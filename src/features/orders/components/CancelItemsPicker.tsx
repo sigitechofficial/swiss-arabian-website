@@ -41,8 +41,8 @@ export function CancelItemsPicker({
   return (
     <div className="grid w-full gap-3">
       <div>
-        <p className="m-0 text-[0.86rem] font-semibold">{t("orders.cancel.chooseItems")}</p>
-        <p className="m-0 mt-0.5 text-[0.76rem]">{t("orders.cancel.chooseHint")}</p>
+        <p className="m-0 text-body-sm font-semibold">{t("orders.cancel.chooseItems")}</p>
+        <p className="m-0 mt-0.5 text-caption">{t("orders.cancel.chooseHint")}</p>
       </div>
       <ul className="m-0 grid list-none gap-2 p-0" role="list">
         {lines.map((line) => {
@@ -53,7 +53,7 @@ export function CancelItemsPicker({
               className="flex flex-wrap items-center justify-between gap-3 rounded-[var(--radius-lg,4px)] bg-white/70 px-3 py-2"
             >
               <div className="min-w-0 flex-1">
-                <p className="m-0 text-[0.82rem] font-semibold break-words text-[var(--ink,#241f1b)]">{line.name}</p>
+                <p className="m-0 text-label font-semibold break-words text-[var(--ink,#241f1b)]">{line.name}</p>
                 <p className={orderLineMeta}>
                   {formatMoney(line.unitPrice, currency)} · {t("orders.qty", { count: line.quantity })}
                 </p>
@@ -68,7 +68,7 @@ export function CancelItemsPicker({
                 >
                   <Minus size={14} aria-hidden="true" />
                 </button>
-                <span className="min-w-[3.5rem] text-center text-[0.82rem] tabular-nums" aria-live="polite">
+                <span className="min-w-[3.5rem] text-center text-label tabular-nums" aria-live="polite">
                   <b>{selected}</b> {t("orders.cancel.ofQty", { count: line.quantity })}
                 </span>
                 <button
@@ -85,16 +85,16 @@ export function CancelItemsPicker({
           );
         })}
       </ul>
-      {hasGifts ? <p className="m-0 text-[0.74rem]">{t("orders.cancel.giftHint")}</p> : null}
+      {hasGifts ? <p className="m-0 text-caption">{t("orders.cancel.giftHint")}</p> : null}
 
       {pick.items.length > 0 ? (
-        <div className="rounded-[var(--radius-lg,4px)] bg-white/70 px-3 py-2 text-[0.8rem]" aria-live="polite">
+        <div className="rounded-[var(--radius-lg,4px)] bg-white/70 px-3 py-2 text-label" aria-live="polite">
           {pick.loading ? (
             <p className="m-0">{t("orders.cancel.preview.loading")}</p>
           ) : pick.preview ? (
             <div className="grid gap-0.5">
               {cancelPreviewLines(pick.preview, money, t).map((line) => (
-                <p key={line.key} className={`m-0${line.tone === "strong" ? " font-semibold" : line.tone === "small" ? " text-[0.74rem]" : ""}`}>
+                <p key={line.key} className={`m-0${line.tone === "strong" ? " font-semibold" : line.tone === "small" ? " text-caption" : ""}`}>
                   {line.text}
                 </p>
               ))}

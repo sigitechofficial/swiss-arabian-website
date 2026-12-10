@@ -111,7 +111,7 @@ export function ProductCompanions({
           <div className={pageContainer}>
             <div className="mb-8 flex items-end justify-between gap-6 max-[900px]:grid max-[900px]:grid-cols-1 [&_[data-heading]]:m-0 [&_[data-heading]]:text-[clamp(1.6rem,3vw,2.2rem)] [&_[data-heading]]:font-medium">
               <div>
-                <p className="m-0 mb-1.5 text-[0.72rem] font-bold tracking-[0.08em] text-copper uppercase">
+                <p className="m-0 mb-1.5 text-caption font-bold tracking-[0.08em] text-copper uppercase">
                   {t("promotions.companions.eyebrow")}
                 </p>
                 <div data-heading id="companion-heading">{bundle.heading}</div>
@@ -156,7 +156,7 @@ export function ProductCompanions({
                           onChange={() => toggle(product.sku)}
                         />
                         <span
-                          className={`text-[0.68rem] font-bold tracking-[0.08em] uppercase transition-colors ${on ? "text-copper" : "text-[#6f6152]"}`}
+                          className={`text-caption font-bold tracking-[0.08em] uppercase transition-colors ${on ? "text-copper" : "text-[#6f6152]"}`}
                         >
                           {label}
                         </span>
@@ -176,11 +176,11 @@ export function ProductCompanions({
                         </span>
                       )}
                       <div className="flex flex-1 flex-col gap-1 px-2 pt-3 pb-2">
-                        <p className="m-0 font-[family-name:var(--font-display)] text-[0.98rem] leading-snug text-[#2a201a]">
+                        <p className="m-0 font-[family-name:var(--font-display)] text-body-lg leading-snug text-[#2a201a]">
                           {product.title}
                         </p>
                         {product.price ? (
-                          <p className="m-0 text-[0.85rem] font-semibold text-copper">
+                          <p className="m-0 text-label font-semibold text-copper">
                             {product.price}
                           </p>
                         ) : null}
@@ -202,7 +202,7 @@ export function ProductCompanions({
                   />
                 ) : null}
                 {message ? (
-                  <p className="mb-3 text-[0.85rem]">{message}</p>
+                  <p className="mb-3 text-label">{message}</p>
                 ) : null}
                 <button
                   className={ready ? cartCta : `${cartCta} ${cartCtaDisabled}`}

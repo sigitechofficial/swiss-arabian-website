@@ -194,7 +194,7 @@ export function CheckoutPageView() {
                     onPart={setShippingPart}
                     beforeFields={
                       testData ? (
-                        <div className="col-span-full flex items-center justify-between gap-3 rounded-md border border-dashed border-[var(--line,#d9ccb4)] px-3 py-2 text-[0.8rem] text-[var(--ink-2,#5b5148)]">
+                        <div className="col-span-full flex items-center justify-between gap-3 rounded-md border border-dashed border-[var(--line,#d9ccb4)] px-3 py-2 text-label text-[var(--ink-2,#5b5148)]">
                           <span>{t("checkout.testData.note")}</span>
                           <button
                             type="button"

@@ -31,7 +31,7 @@ export function ComparisonTable({ comparison }: { comparison: AssistantCompariso
       role="table"
       aria-label={copy("assistant.comparisonLabel", { first: a.name, second: b.name })}
       data-assistant-comparison
-      className="sa-assistant-text overflow-hidden rounded-2xl border border-black/[0.07] bg-white text-[12px] text-brand-ink"
+      className="sa-assistant-text overflow-hidden rounded-2xl border border-black/[0.07] bg-white text-caption text-brand-ink"
     >
       {shown.map((row, index) => {
         const both = same(row.values[0], row.values[1]);
@@ -42,7 +42,7 @@ export function ComparisonTable({ comparison }: { comparison: AssistantCompariso
             data-differs={both ? undefined : ""}
             className={`px-3 py-2 ${index > 0 ? "border-t border-black/[0.06]" : ""} ${both ? "" : "bg-[#faf7f2]"}`}
           >
-            <div role="rowheader" className="mb-1 text-[10.5px] font-semibold uppercase tracking-wide opacity-55">
+            <div role="rowheader" className="mb-1 text-caption font-semibold uppercase tracking-wide opacity-55">
               {row.label}
             </div>
             {both ? (

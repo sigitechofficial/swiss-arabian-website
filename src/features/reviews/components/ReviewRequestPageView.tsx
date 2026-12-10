@@ -35,11 +35,11 @@ export function ReviewRequestPageView({ token }: { token: string }) {
     <main className="bg-[var(--cream,#faf6ee)] py-14">
       <div className={`${pageContainer} max-w-[760px]!`}>
         {wantsUnsubscribe ? (
-          <div className="mb-6 rounded-lg border border-[#e6dccb] bg-[#fffdf8] px-5 py-4 text-[0.85rem]">
+          <div className="mb-6 rounded-lg border border-[#e6dccb] bg-[#fffdf8] px-5 py-4 text-label">
             {unsubscribed ? t.unsubscribed : t.unsubscribing}
           </div>
         ) : null}
-        {request.isLoading ? <p className="text-[0.9rem]">{t.loading}</p> : null}
+        {request.isLoading ? <p className="text-body-sm">{t.loading}</p> : null}
         {request.errorKind ? (
           <div className={c.rvEmpty}>
             {request.errorKind === "notFound"
@@ -53,7 +53,7 @@ export function ReviewRequestPageView({ token }: { token: string }) {
             <h1 className="mt-2 mb-2 font-[family-name:var(--font-display)] text-[clamp(1.6rem,3vw,2.3rem)] leading-[1.1] font-light">
               {data.firstName ? t.thanks(data.firstName) : t.thanksOrder}
             </h1>
-            <p className="mt-0 mb-8 text-[0.9rem] leading-[1.6] text-[var(--ink-2,#5b5148)]">
+            <p className="mt-0 mb-8 text-body-sm leading-[1.6] text-[var(--ink-2,#5b5148)]">
               {data.expired
                 ? t.expired
                 : t.rateIntro}
@@ -71,12 +71,12 @@ export function ReviewRequestPageView({ token }: { token: string }) {
                 />
               ))}
             </div>
-            <p className="mt-8 text-center text-[0.72rem] text-[var(--ink-2,#5b5148)]">
+            <p className="mt-8 text-center text-caption text-[var(--ink-2,#5b5148)]">
               {t.linkUntil(formatMarketDate(data.expiresAt, dateLocale, timeZone, { day: "numeric", month: "short", year: "numeric" }))}{" "}
               {!data.unsubscribed && !unsubscribed ? (
                 <button
                   type="button"
-                  className="cursor-pointer border-0 bg-transparent p-0 text-[0.72rem] underline underline-offset-2"
+                  className="cursor-pointer border-0 bg-transparent p-0 text-caption underline underline-offset-2"
                   onClick={() => void request.unsubscribe()}
                 >
                   {t.stopEmails}
@@ -131,14 +131,14 @@ function ProductReviewCard({
         ) : null}
         <div className="min-w-0">
           {product.slug ? (
-            <Link href={withLocalePrefix(`/products/${product.slug}`, t.locale, localeConfig)} className="text-[0.85rem] tracking-[0.08em] uppercase">
+            <Link href={withLocalePrefix(`/products/${product.slug}`, t.locale, localeConfig)} className="text-label tracking-[0.08em] uppercase">
               {product.name}
             </Link>
           ) : (
-            <span className="text-[0.85rem] tracking-[0.08em] uppercase">{product.name}</span>
+            <span className="text-label tracking-[0.08em] uppercase">{product.name}</span>
           )}
           {done ? (
-            <p className="m-0 mt-1 text-[0.75rem] text-[#2e6b3f]">
+            <p className="m-0 mt-1 text-caption text-[#2e6b3f]">
               {result ?? (product.review?.status === "APPROVED" ? t.doneLive : t.donePending)}
             </p>
           ) : null}
@@ -165,23 +165,23 @@ function ProductReviewCard({
           {rating > 0 ? (
             <>
               <input
-                className="min-h-11 rounded-lg border border-[var(--line,#d9ccb4)] bg-transparent px-3.5 text-[0.875rem]"
+                className="min-h-11 rounded-lg border border-[var(--line,#d9ccb4)] bg-transparent px-3.5 text-body-sm"
                 placeholder={t.titleOptional}
                 maxLength={120}
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
               />
               <textarea
-                className="min-h-28 rounded-lg border border-[var(--line,#d9ccb4)] bg-transparent px-3.5 py-2.5 text-[0.875rem] leading-[1.6]"
+                className="min-h-28 rounded-lg border border-[var(--line,#d9ccb4)] bg-transparent px-3.5 py-2.5 text-body-sm leading-[1.6]"
                 placeholder={t.bodyOptional}
                 maxLength={2000}
                 value={body}
                 onChange={(e) => setBody(e.target.value)}
               />
-              <label className="grid gap-1 text-[0.7rem] text-[var(--ink-2,#5b5148)]">
+              <label className="grid gap-1 text-caption text-[var(--ink-2,#5b5148)]">
                 {t.shownAsName}
                 <input
-                  className="min-h-11 rounded-lg border border-[var(--line,#d9ccb4)] bg-transparent px-3.5 text-[0.875rem] text-[var(--ink,#241f1b)]"
+                  className="min-h-11 rounded-lg border border-[var(--line,#d9ccb4)] bg-transparent px-3.5 text-body-sm text-[var(--ink,#241f1b)]"
                   maxLength={80}
                   value={name}
                   onChange={(e) => setName(e.target.value)}

@@ -41,9 +41,9 @@ export function AuthShell({ heading, subtitle, notice, children }: AuthShellProp
               <h1 className="font-sans text-[clamp(1.25rem,2.6vw,1.5rem)] font-normal leading-[1.15] tracking-[-0.01em] text-sa-primary">
                 {heading}
               </h1>
-              <p className="max-w-sm text-[13px] leading-normal text-sa-secondary">{subtitle}</p>
+              <p className="max-w-sm text-label leading-normal text-sa-secondary">{subtitle}</p>
               {notice ? (
-                <p className="mt-2 max-w-sm rounded-md border border-copper/40 px-3 py-2 text-[13px] leading-normal" role="status">
+                <p className="mt-2 max-w-sm rounded-md border border-copper/40 px-3 py-2 text-label leading-normal" role="status">
                   {notice}
                 </p>
               ) : null}

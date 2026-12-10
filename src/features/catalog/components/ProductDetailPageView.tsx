@@ -107,7 +107,7 @@ export function ProductDetailPageView({
       return (
         <div>
           <section className={`${pageContainer} py-[clamp(3.5rem,8vw,7rem)]`} role="alert">
-            <h1 className="font-display text-[2rem] leading-[1.05] font-medium tracking-[0.005em]">
+            <h1 className="font-display text-display leading-[1.05] font-medium tracking-[0.005em]">
               {copy("productLoadFailed")}
             </h1>
             <p className="mt-4">
@@ -126,7 +126,7 @@ export function ProductDetailPageView({
     return (
       <div>
         <section className={`${pageContainer} py-[clamp(3.5rem,8vw,7rem)]`}>
-          <h1 className="font-display text-[2rem] leading-[1.05] font-medium tracking-[0.005em]">
+          <h1 className="font-display text-display leading-[1.05] font-medium tracking-[0.005em]">
             {copy("productMissing")}
           </h1>
           <p className="mt-4 max-w-[62ch] text-base leading-[1.7] text-[var(--ink-2,#5b5148)]">

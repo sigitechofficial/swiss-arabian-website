@@ -111,7 +111,7 @@ export function CatalogFilters({
               <p className={filtersLabel}>{copy("catalog.filters.price")}</p>
               {priceCeil <= priceFloor ? (
                 // Every product here has the same price: nothing to slide (was a one-handle "AED 40 / AED 40").
-                <p className="m-0 text-[0.85rem] text-[var(--ink-2,#6b5f53)]">
+                <p className="m-0 text-label text-[var(--ink-2,#6b5f53)]">
                   {currency
                     ? copy("catalog.filters.onePrice", { currency, price: priceFloor.toFixed(0) })
                     : copy("catalog.filters.onePriceNoCurrency", { price: priceFloor.toFixed(0) })}
@@ -277,13 +277,13 @@ function PriceBox({
     onCommit(Math.min(max, Math.max(min, Math.round(typed))));
   };
   return (
-    <label className="grid gap-1 text-[0.76rem] text-[var(--ink-2)]">
+    <label className="grid gap-1 text-caption text-[var(--ink-2)]">
       <span>{label}</span>
       <span className="flex min-h-11 items-center gap-1.5 rounded-lg border border-[var(--line)] bg-white px-3 focus-within:border-[var(--ink)]">
         {currency ? <span aria-hidden="true">{currency}</span> : null}
         <input
           key={value}
-          className="w-full min-w-0 border-0 bg-transparent p-0 text-[1rem] text-[var(--ink)] outline-none"
+          className="w-full min-w-0 border-0 bg-transparent p-0 text-body-lg text-[var(--ink)] outline-none"
           type="text"
           inputMode="numeric"
           dir="ltr"

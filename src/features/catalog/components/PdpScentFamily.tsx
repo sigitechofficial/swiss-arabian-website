@@ -64,7 +64,7 @@ export function PdpScentFamily({
 
   return (
     <section className="m-0 min-w-0" aria-labelledby="pdp-scents-heading">
-      <p className="mb-3 text-[0.95rem]" id="pdp-scents-heading">
+      <p className="mb-3 text-body" id="pdp-scents-heading">
         {t("pdp.scentLabel")} <strong>{current.title}</strong>
       </p>
       <ul className="m-0 flex w-full min-w-0 list-none flex-wrap items-start gap-3 p-0">

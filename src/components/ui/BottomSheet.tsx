@@ -62,7 +62,7 @@ export function BottomSheet({
           <span className="h-1.5 w-10 rounded-full bg-[rgba(36,31,27,0.22)]" />
         </div>
         <div className="flex shrink-0 items-center justify-between gap-3 border-b border-[var(--line)] px-5 pt-1 pb-[0.85rem]">
-          <p id={titleId} className="m-0 font-[family-name:var(--font-display)] text-[1.15rem] font-medium">
+          <p id={titleId} className="m-0 font-[family-name:var(--font-display)] text-title-sm font-medium">
             {title}
           </p>
           <button

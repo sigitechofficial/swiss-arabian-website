@@ -5,7 +5,7 @@ import {
   linePrices,
 } from "../utils/lineMerchandiseDiscount";
 
-const priceSize = "text-[0.72rem] leading-none";
+const priceSize = "text-caption leading-none";
 
 const struck = `${priceSize} font-medium text-[rgb(33_33_33/0.45)] line-through`;
 

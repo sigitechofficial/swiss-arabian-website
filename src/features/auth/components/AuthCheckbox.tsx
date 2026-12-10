@@ -21,7 +21,7 @@ export function AuthCheckbox({ label, id, ...props }: AuthCheckboxProps) {
   return (
     <label
       htmlFor={fieldId}
-      className="flex cursor-pointer items-center gap-2 text-[14px] text-sa-secondary"
+      className="flex cursor-pointer items-center gap-2 text-body-sm text-sa-secondary"
     >
       <input
         id={fieldId}

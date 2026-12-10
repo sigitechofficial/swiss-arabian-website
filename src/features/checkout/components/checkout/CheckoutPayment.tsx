@@ -114,10 +114,10 @@ export function CheckoutPayment({
     <>
       <div className="flex flex-col gap-3">
         <div>
-          <h2 className="m-0 font-[family-name:var(--font-display)] text-[0.82rem] font-medium tracking-[0.02em] text-[var(--ink,#241f1b)] uppercase">
+          <h2 className="m-0 font-[family-name:var(--font-display)] text-label font-medium tracking-[0.02em] text-[var(--ink,#241f1b)] uppercase">
             {t("checkout.state.payment")}
           </h2>
-          <p className="mt-1 mb-0 text-[0.82rem] text-[var(--ink-2,#5b5148)]">{t("checkout.pay.secure")}</p>
+          <p className="mt-1 mb-0 text-label text-[var(--ink-2,#5b5148)]">{t("checkout.pay.secure")}</p>
         </div>
         {covered ? (
           <p className={payMockNote}>{t("checkout.pay.covered")}</p>
@@ -127,7 +127,7 @@ export function CheckoutPayment({
               {groups.map((group) => (
                 <div key={group.id}>
                   {group.title ? (
-                    <h3 className="m-0 mb-2 text-[0.95rem] font-semibold text-[var(--ink,#241f1b)]">{group.title}</h3>
+                    <h3 className="m-0 mb-2 text-body font-semibold text-[var(--ink,#241f1b)]">{group.title}</h3>
                   ) : null}
                   <div className="overflow-hidden rounded-xl border border-[#d3d8df] bg-white">
                     {group.rows.map((row) => {
@@ -307,7 +307,7 @@ function BrandMarks({ marks }: { marks: PayMark[] }) {
   return (
     <span className="flex shrink-0 items-center gap-1" aria-hidden="true">
       {marks.includes("visa") ? (
-        <span className="grid h-5 min-w-8 place-items-center rounded-[3px] border border-[#1a1f71] bg-white px-1 text-[0.55rem] font-bold tracking-wide text-[#1a1f71]">VISA</span>
+        <span className="grid h-5 min-w-8 place-items-center rounded-[3px] border border-[#1a1f71] bg-white px-1 text-caption font-bold tracking-wide text-[#1a1f71]">VISA</span>
       ) : null}
       {marks.includes("mc") ? (
         <span className="grid h-5 w-7 place-items-center rounded-[3px] border border-[#e4e0d8] bg-white">
@@ -319,7 +319,7 @@ function BrandMarks({ marks }: { marks: PayMark[] }) {
         </span>
       ) : null}
       {marks.includes("amex") ? (
-        <span className="grid h-5 min-w-8 place-items-center rounded-[3px] border border-[#2e77bc] bg-white px-1 text-[0.5rem] font-bold tracking-wide text-[#2e77bc]">AMEX</span>
+        <span className="grid h-5 min-w-8 place-items-center rounded-[3px] border border-[#2e77bc] bg-white px-1 text-caption font-bold tracking-wide text-[#2e77bc]">AMEX</span>
       ) : null}
     </span>
   );

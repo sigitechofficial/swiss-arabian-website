@@ -12,7 +12,7 @@ export function ReturnsPolicyList({ policy }: { policy: ReturnsPolicySummaryData
   const t = useShopCopy();
   const locale = useShopLocale();
   return (
-    <ul className="flex list-disc flex-col gap-1.5 ps-5 text-[13px] leading-relaxed text-sa-primary">
+    <ul className="flex list-disc flex-col gap-1.5 ps-5 text-label leading-relaxed text-sa-primary">
       {policy.items.map((item) => (
         <li key={`${item.key}.${item.variant}`}>{afterSalesCopyText(item, t, locale)}</li>
       ))}
@@ -44,21 +44,21 @@ export function ReturnsPolicySummary({
         aria-expanded={open}
         aria-controls={panelId}
         onClick={() => setOpen((value) => !value)}
-        className="inline-flex min-h-11 items-center self-start text-[13px] font-semibold text-terra hover:underline"
+        className="inline-flex min-h-11 items-center self-start text-label font-semibold text-terra hover:underline"
       >
         {open ? t("returnsPolicy.hide") : t("returnsPolicy.show")}
       </button>
       {open ? (
         <div id={panelId} className="border border-sa-border bg-section-soft p-4">
-          <p className="mb-2 text-[11px] font-bold uppercase tracking-widest text-sa-muted">
+          <p className="mb-2 text-caption font-bold uppercase tracking-widest text-sa-muted">
             {t("returnsPolicy.title")}
           </p>
           {policy.data ? (
             <ReturnsPolicyList policy={policy.data} />
           ) : policy.isError ? (
-            <p className="text-[13px] text-sa-muted">{t("returnsPolicy.loadFailed")}</p>
+            <p className="text-label text-sa-muted">{t("returnsPolicy.loadFailed")}</p>
           ) : (
-            <p className="text-[13px] text-sa-muted">{t("returnsPolicy.loading")}</p>
+            <p className="text-label text-sa-muted">{t("returnsPolicy.loading")}</p>
           )}
         </div>
       ) : null}

@@ -192,7 +192,7 @@ function FlowScreen({ target, initialKind }: { target: ReturnOrderTarget; initia
         <div className={accountCol}>
           <section className={accountPanel} aria-labelledby="flow-step-title">
             <header className={accountPanelHead}>
-              <h2 id="flow-step-title" ref={headingRef} tabIndex={-1} className="m-0 text-[1.05rem] font-semibold text-[var(--ink,#241f1b)] outline-none">
+              <h2 id="flow-step-title" ref={headingRef} tabIndex={-1} className="m-0 text-body-lg font-semibold text-[var(--ink,#241f1b)] outline-none">
                 {stepTitle(flow, t)}
               </h2>
             </header>
@@ -211,14 +211,14 @@ function FlowScreen({ target, initialKind }: { target: ReturnOrderTarget; initia
                   {t("afterSales.flow.back")}
                 </button>
               ) : (
-                <LocaleLink href={back} className="text-[0.8rem] font-medium text-[var(--copper,#8c4435)] underline underline-offset-4">
+                <LocaleLink href={back} className="text-label font-medium text-[var(--copper,#8c4435)] underline underline-offset-4">
                   {t("afterSales.flow.cancel")}
                 </LocaleLink>
               )}
               {last ? (
                 <button
                   type="button"
-                  className={`${accountPrimaryCta} cursor-pointer border-0 disabled:cursor-not-allowed disabled:opacity-50 max-[599px]:flex-1 max-[599px]:px-4 max-[599px]:text-[0.8rem]`}
+                  className={`${accountPrimaryCta} cursor-pointer border-0 disabled:cursor-not-allowed disabled:opacity-50 max-[599px]:flex-1 max-[599px]:px-4 max-[599px]:text-label`}
                   onClick={() => void flow.submit()}
                   disabled={!flow.canContinue || flow.submitting}
                 >
@@ -231,7 +231,7 @@ function FlowScreen({ target, initialKind }: { target: ReturnOrderTarget; initia
               ) : (
                 <button
                   type="button"
-                  className={`${accountPrimaryCta} cursor-pointer border-0 disabled:cursor-not-allowed disabled:opacity-50 max-[599px]:flex-1 max-[599px]:px-4 max-[599px]:text-[0.8rem]`}
+                  className={`${accountPrimaryCta} cursor-pointer border-0 disabled:cursor-not-allowed disabled:opacity-50 max-[599px]:flex-1 max-[599px]:px-4 max-[599px]:text-label`}
                   onClick={flow.next}
                   disabled={!flow.canContinue}
                 >
@@ -326,11 +326,11 @@ const optionCard =
   "flex cursor-pointer items-start gap-3 rounded-[var(--radius-lg,4px)] border border-[var(--line)] bg-white px-4 py-3.5 transition-colors has-[:checked]:border-[var(--copper,#8c4435)] has-[:checked]:bg-[var(--cream,#faf6ee)] has-[:disabled]:cursor-not-allowed has-[:disabled]:opacity-55 hover:border-[var(--copper,#8c4435)] has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-[var(--copper,#8c4435)]";
 
 const radio = "mt-0.5 size-4 shrink-0 accent-[var(--copper,#8c4435)]";
-const hint = "m-0 mt-1 text-[0.76rem] leading-[1.55] text-[var(--ink-2,#5b5148)]";
+const hint = "m-0 mt-1 text-caption leading-[1.55] text-[var(--ink-2,#5b5148)]";
 
 function Busy({ label }: { label: string }) {
   return (
-    <p role="status" className="m-0 text-[0.82rem] text-[var(--ink-2,#5b5148)]">
+    <p role="status" className="m-0 text-label text-[var(--ink-2,#5b5148)]">
       {label}
     </p>
   );
@@ -354,7 +354,7 @@ function ChooseStep({ flow }: { flow: AfterSalesFlow }) {
             onChange={() => flow.choose(choice.kind)}
           />
           <span className="min-w-0">
-            <span className="block text-[0.9rem] font-semibold text-[var(--ink,#241f1b)]">
+            <span className="block text-body-sm font-semibold text-[var(--ink,#241f1b)]">
               {choice.kind === "return" ? t("afterSales.flow.choose.return") : t("afterSales.flow.choose.exchange")}
             </span>
             <span className={`${hint} block`}>
@@ -391,7 +391,7 @@ function Stepper({ value, max, name, onChange }: { value: number; max: number; n
       <button type="button" className={btn} aria-label={t("afterSales.flow.items.fewer", { name })} disabled={value <= 1} onClick={() => onChange(value - 1)}>
         <Minus size={14} />
       </button>
-      <span aria-live="polite" className="min-w-6 text-center text-[0.85rem] font-semibold tabular-nums">
+      <span aria-live="polite" className="min-w-6 text-center text-label font-semibold tabular-nums">
         {value}
       </span>
       <button type="button" className={btn} aria-label={t("afterSales.flow.items.more", { name })} disabled={value >= max} onClick={() => onChange(value + 1)}>
@@ -431,7 +431,7 @@ function ItemsStep({ flow }: { flow: AfterSalesFlow }) {
               />
               <Thumb src={line.imageUrl} />
               <div className="min-w-0 flex-1">
-                <label htmlFor={id} className="block cursor-pointer text-[0.88rem] font-semibold text-[var(--ink,#241f1b)]">
+                <label htmlFor={id} className="block cursor-pointer text-body-sm font-semibold text-[var(--ink,#241f1b)]">
                   {name}
                 </label>
                 <p className={hint}>
@@ -443,7 +443,7 @@ function ItemsStep({ flow }: { flow: AfterSalesFlow }) {
                 {quantity > 0 ? (
                   <div className="mt-2.5 flex flex-wrap items-center gap-2.5">
                     <Stepper value={quantity} max={line.returnableQty} name={name} onChange={(next) => flow.setQuantity(line.orderLineId, next)} />
-                    <span className="text-[0.76rem] text-[var(--ink-2,#5b5148)]">
+                    <span className="text-caption text-[var(--ink-2,#5b5148)]">
                       {t("afterSales.flow.items.ofAvailable", { count: line.returnableQty })}
                     </span>
                   </div>
@@ -458,12 +458,12 @@ function ItemsStep({ flow }: { flow: AfterSalesFlow }) {
 }
 
 const textarea =
-  "mt-1.5 w-full rounded-md border border-sa-input bg-white px-3.5 py-3 text-[14px] text-sa-primary outline-none focus-visible:border-[var(--copper,#8c4435)]";
+  "mt-1.5 w-full rounded-md border border-sa-input bg-white px-3.5 py-3 text-body-sm text-sa-primary outline-none focus-visible:border-[var(--copper,#8c4435)]";
 
 function OptionalLabel({ htmlFor, children }: { htmlFor: string; children: ReactNode }) {
   const t = useShopCopy();
   return (
-    <label htmlFor={htmlFor} className="text-[0.8rem] font-semibold text-[var(--ink,#241f1b)]">
+    <label htmlFor={htmlFor} className="text-label font-semibold text-[var(--ink,#241f1b)]">
       {children} <span className="font-normal text-[var(--ink-2,#5b5148)]">{t("afterSales.optional")}</span>
     </label>
   );
@@ -479,7 +479,7 @@ function ReasonStep({ flow }: { flow: AfterSalesFlow }) {
         {reasonCodesFor(kind).map((code) => (
           <label key={code} className={optionCard}>
             <input type="radio" name="after-sales-reason" className={radio} checked={flow.draft.reasonCode === code} onChange={() => flow.setReason(code)} />
-            <span className="text-[0.85rem] text-[var(--ink,#241f1b)]">{afterSalesOptionLabel(group, code, t)}</span>
+            <span className="text-label text-[var(--ink,#241f1b)]">{afterSalesOptionLabel(group, code, t)}</span>
           </label>
         ))}
       </div>
@@ -513,7 +513,7 @@ function ReplacementStep({ flow }: { flow: AfterSalesFlow }) {
             <legend className="mb-3 flex items-center gap-3">
               <Thumb src={line.imageUrl} />
               <span>
-                <span className="block text-[0.88rem] font-semibold text-[var(--ink,#241f1b)]">{name}</span>
+                <span className="block text-body-sm font-semibold text-[var(--ink,#241f1b)]">{name}</span>
                 <span className={`${hint} block`}>{t("afterSales.flow.replacement.forUnits", { count: quantity })}</span>
               </span>
             </legend>
@@ -535,7 +535,7 @@ function ReplacementStep({ flow }: { flow: AfterSalesFlow }) {
                   />
                   <Thumb src={option.imageUrl ?? line.imageUrl} />
                   <span className="min-w-0">
-                    <span className="block text-[0.85rem] font-semibold text-[var(--ink,#241f1b)]">
+                    <span className="block text-label font-semibold text-[var(--ink,#241f1b)]">
                       {option.sameItem ? t("afterSales.flow.replacement.same") : option.variantName ?? option.productName ?? option.sku}
                     </span>
                     {option.sameItem && distinctVariantName(option.productName ?? name, option.variantName) ? (
@@ -565,7 +565,7 @@ function ReviewStep({ flow }: { flow: AfterSalesFlow }) {
   };
   return (
     <>
-      <dl className="m-0 grid grid-cols-[minmax(0,140px)_minmax(0,1fr)_auto] gap-x-4 gap-y-3 text-[0.85rem] max-[599px]:grid-cols-[minmax(0,1fr)_auto]">
+      <dl className="m-0 grid grid-cols-[minmax(0,140px)_minmax(0,1fr)_auto] gap-x-4 gap-y-3 text-label max-[599px]:grid-cols-[minmax(0,1fr)_auto]">
         <ReviewRow label={t("afterSales.flow.review.items")} onEdit={() => flow.goTo("items")}>
           <ul className="m-0 flex list-none flex-col gap-1 p-0">
             {flow.picked.map(({ line, quantity }) => (
@@ -609,14 +609,14 @@ function ReviewRow({ label, onEdit, children }: { label: string; onEdit: () => v
   const t = useShopCopy();
   return (
     <>
-      <dt className="pt-0.5 text-[0.7rem] font-semibold tracking-[0.1em] text-[var(--ink-2,#5b5148)] uppercase max-[599px]:col-span-full">{label}</dt>
+      <dt className="pt-0.5 text-caption font-semibold tracking-[0.1em] text-[var(--ink-2,#5b5148)] uppercase max-[599px]:col-span-full">{label}</dt>
       <dd className="m-0 min-w-0 text-[var(--ink,#241f1b)]">{children}</dd>
       <dd className="m-0">
         <button
           type="button"
           onClick={onEdit}
           aria-label={t("afterSales.flow.review.editLabel", { section: label })}
-          className="cursor-pointer border-0 bg-transparent p-0 text-[0.8rem] font-medium text-[var(--copper,#8c4435)] underline underline-offset-4 [font:inherit]"
+          className="cursor-pointer border-0 bg-transparent p-0 text-label font-medium text-[var(--copper,#8c4435)] underline underline-offset-4 [font:inherit]"
         >
           {t("afterSales.flow.review.edit")}
         </button>
@@ -625,8 +625,8 @@ function ReviewRow({ label, onEdit, children }: { label: string; onEdit: () => v
   );
 }
 
-const sumRow = "flex justify-between gap-3 text-[0.82rem] text-[var(--ink-2,#5b5148)]";
-const sumTotal = "mt-2 flex justify-between gap-3 border-t border-[var(--line)] pt-2.5 text-[0.92rem] font-semibold text-[var(--ink,#241f1b)]";
+const sumRow = "flex justify-between gap-3 text-label text-[var(--ink-2,#5b5148)]";
+const sumTotal = "mt-2 flex justify-between gap-3 border-t border-[var(--line)] pt-2.5 text-body-sm font-semibold text-[var(--ink,#241f1b)]";
 
 function FlowSummary({ flow }: { flow: AfterSalesFlow }) {
   const t = useShopCopy();
@@ -638,7 +638,7 @@ function FlowSummary({ flow }: { flow: AfterSalesFlow }) {
       </header>
       <div className={`${accountPanelBody} flex flex-col gap-2`}>
         {kind ? (
-          <p className="m-0 text-[0.88rem] font-semibold text-[var(--ink,#241f1b)]">
+          <p className="m-0 text-body-sm font-semibold text-[var(--ink,#241f1b)]">
             {kind === "return" ? t("afterSales.flow.choose.return") : t("afterSales.flow.choose.exchange")}
           </p>
         ) : null}

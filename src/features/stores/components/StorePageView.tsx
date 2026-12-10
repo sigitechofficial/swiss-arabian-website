@@ -14,10 +14,10 @@ import { StoreMap } from "./map/StoreMap";
 import { SaStatusLine } from "./SaStoreFinder";
 import { SaBreadcrumbs } from "./StoresPageView";
 
-const H2 = "text-[11px] font-semibold uppercase tracking-[0.18em] text-gold-text";
-const PRIMARY = "inline-flex items-center justify-center bg-terra px-6 py-3 text-[13px] font-semibold text-white transition-colors hover:bg-[var(--sa-action-primary-hover)]";
+const H2 = "text-caption font-semibold uppercase tracking-[0.18em] text-gold-text";
+const PRIMARY = "inline-flex items-center justify-center bg-terra px-6 py-3 text-label font-semibold text-white transition-colors hover:bg-[var(--sa-action-primary-hover)]";
 const SECONDARY =
-  "inline-flex items-center justify-center border border-sa-primary px-6 py-3 text-[13px] font-semibold text-sa-primary transition-colors hover:border-terra hover:text-terra";
+  "inline-flex items-center justify-center border border-sa-primary px-6 py-3 text-label font-semibold text-sa-primary transition-colors hover:border-terra hover:text-terra";
 
 /** Swiss Arabian `StorePageView` (/store-locator/<area>/<store>). */
 export function StorePageView({ store }: { store: StoreDetail }) {
@@ -47,12 +47,12 @@ export function StorePageView({ store }: { store: StoreDetail }) {
           <div className="min-w-0">
             <p className={H2}>{t(`stores.type.${store.storeType}`)}</p>
             <h1 className="mt-3 font-sans text-[clamp(2rem,4.5vw,3rem)] font-medium tracking-[-0.02em] text-sa-primary">{store.name}</h1>
-            <SaStatusLine store={store} now={now} className="mt-3 block text-[14px]" />
+            <SaStatusLine store={store} now={now} className="mt-3 block text-body-sm" />
 
             {closed ? (
               <div className="mt-6 border border-sa-border bg-surface p-5">
                 <p className="font-semibold text-sa-primary">{t("stores.closedTitle")}</p>
-                <p className="mt-1 text-[14px] text-sa-secondary">{t("stores.closedText")}</p>
+                <p className="mt-1 text-body-sm text-sa-secondary">{t("stores.closedText")}</p>
               </div>
             ) : null}
 
@@ -60,9 +60,9 @@ export function StorePageView({ store }: { store: StoreDetail }) {
               <h2 id="store-address" className={H2}>
                 {t("stores.address")}
               </h2>
-              <p className="mt-2 text-[15px] leading-relaxed text-sa-primary">{store.address}</p>
+              <p className="mt-2 text-body leading-relaxed text-sa-primary">{store.address}</p>
               {store.directionsNote ? (
-                <p className="mt-2 text-[14px] text-sa-secondary">
+                <p className="mt-2 text-body-sm text-sa-secondary">
                   <span className="font-semibold">{t("stores.howToFind")}: </span>
                   {store.directionsNote}
                 </p>
@@ -97,13 +97,13 @@ export function StorePageView({ store }: { store: StoreDetail }) {
                   {t("stores.hoursTitle")}
                 </h2>
                 {hasHours(store) ? (
-                  <table className="mt-3 w-full max-w-[460px] text-[14px]">
+                  <table className="mt-3 w-full max-w-[460px] text-body-sm">
                     <tbody>
                       {days.map((d, i) => (
                         <tr key={d.day} className={`border-b border-sa-border ${now && i === 0 ? "font-semibold text-sa-primary" : "text-sa-secondary"}`}>
                           <th scope="row" className="py-2.5 pe-4 text-start font-[inherit]">
                             {now && i === 0 ? t("stores.today") : dayName(d.day, intl)}
-                            {d.label ? <span className="ms-2 text-[11px] font-semibold uppercase tracking-[0.1em] text-gold-text">{d.label}</span> : null}
+                            {d.label ? <span className="ms-2 text-caption font-semibold uppercase tracking-[0.1em] text-gold-text">{d.label}</span> : null}
                           </th>
                           <td className="py-2.5 text-end tabular-nums">
                             {dayHoursText(d, t, intl)}
@@ -113,7 +113,7 @@ export function StorePageView({ store }: { store: StoreDetail }) {
                     </tbody>
                   </table>
                 ) : (
-                  <p className="mt-2 text-[14px] text-sa-secondary">{t("stores.noHours")}</p>
+                  <p className="mt-2 text-body-sm text-sa-secondary">{t("stores.noHours")}</p>
                 )}
               </section>
             ) : null}
@@ -125,7 +125,7 @@ export function StorePageView({ store }: { store: StoreDetail }) {
                 </h2>
                 <ul className="mt-3 flex flex-wrap gap-2">
                   {store.services.map((s) => (
-                    <li key={s} className="border border-sa-border px-3 py-1.5 text-[13px] text-sa-primary">
+                    <li key={s} className="border border-sa-border px-3 py-1.5 text-label text-sa-primary">
                       {t(`stores.service.${s}`)}
                     </li>
                   ))}
@@ -134,7 +134,7 @@ export function StorePageView({ store }: { store: StoreDetail }) {
             ) : null}
 
             {store.googleRating != null || store.googleMapsUri || store.googleReviewUri ? (
-              <section className="mt-10 flex flex-wrap items-center gap-x-5 gap-y-2 text-[13px]">
+              <section className="mt-10 flex flex-wrap items-center gap-x-5 gap-y-2 text-label">
                 {store.googleRating != null ? (
                   <span className="text-sa-primary">
                     <span aria-hidden className="text-gold-text">★ </span>
@@ -161,7 +161,7 @@ export function StorePageView({ store }: { store: StoreDetail }) {
                 <ul className="mt-3 flex flex-col gap-4">
                   {reviews.map((r) => (
                     <li key={r.id} className="border-b border-sa-border pb-4 last:border-b-0">
-                      <p className="flex flex-wrap items-baseline gap-x-2 text-[13px]">
+                      <p className="flex flex-wrap items-baseline gap-x-2 text-label">
                         <span className="text-gold-text" role="img" aria-label={t("stores.reviewStars", { rating: r.rating })}>
                           {"★".repeat(r.rating)}
                           <span className="text-sa-border">{"★".repeat(5 - r.rating)}</span>
@@ -169,9 +169,9 @@ export function StorePageView({ store }: { store: StoreDetail }) {
                         <span className="font-semibold text-sa-primary">{r.author ?? t("stores.anonymousReviewer")}</span>
                         <span className="text-sa-muted">{reviewMonth(r.createdAt, intlLocale(locale), store.timeZone)}</span>
                       </p>
-                      <p className="mt-1.5 line-clamp-4 whitespace-pre-line text-[14px] leading-relaxed text-sa-secondary">{r.text}</p>
+                      <p className="mt-1.5 line-clamp-4 whitespace-pre-line text-body-sm leading-relaxed text-sa-secondary">{r.text}</p>
                       {r.reply ? (
-                        <p className="mt-2 border-s-2 border-sa-border ps-3 text-[13px] text-sa-muted">
+                        <p className="mt-2 border-s-2 border-sa-border ps-3 text-label text-sa-muted">
                           <span className="font-semibold text-sa-primary">{t("stores.reviewReply")}: </span>
                           {r.reply}
                         </p>
@@ -187,7 +187,7 @@ export function StorePageView({ store }: { store: StoreDetail }) {
                 <h2 id="store-about" className={H2}>
                   {t("stores.about")}
                 </h2>
-                <p className="mt-3 whitespace-pre-line text-[15px] leading-relaxed text-sa-secondary">{store.description}</p>
+                <p className="mt-3 whitespace-pre-line text-body leading-relaxed text-sa-secondary">{store.description}</p>
               </section>
             ) : null}
           </div>
@@ -212,7 +212,7 @@ export function StorePageView({ store }: { store: StoreDetail }) {
               </div>
             ) : null}
             {store.photos.length && store.photosFrom === "google" ? (
-              <p className="-mt-3 text-[12px] text-sa-muted">{t("stores.photosFromGoogle")}</p>
+              <p className="-mt-3 text-caption text-sa-muted">{t("stores.photosFromGoogle")}</p>
             ) : null}
           </div>
         </div>
@@ -225,11 +225,11 @@ export function StorePageView({ store }: { store: StoreDetail }) {
             <ul className="mt-5 grid gap-4 sm:grid-cols-3">
               {store.nearby.map((n) => (
                 <li key={n.slug} className="border border-sa-border p-5">
-                  <LocaleLink href={storePath(n)} className="text-[15px] font-semibold text-sa-primary hover:text-terra">
+                  <LocaleLink href={storePath(n)} className="text-body font-semibold text-sa-primary hover:text-terra">
                     {n.name}
                   </LocaleLink>
-                  <p className="mt-1 text-[12.5px] text-sa-secondary">{n.address}</p>
-                  <p className="mt-1 text-[12px] text-sa-muted">{t("stores.kmAway", { km: n.distanceKm.toFixed(1) })}</p>
+                  <p className="mt-1 text-caption text-sa-secondary">{n.address}</p>
+                  <p className="mt-1 text-caption text-sa-muted">{t("stores.kmAway", { km: n.distanceKm.toFixed(1) })}</p>
                   <SaStatusLine store={n} now={now} className="mt-2 block" />
                 </li>
               ))}
@@ -240,7 +240,7 @@ export function StorePageView({ store }: { store: StoreDetail }) {
         <section className="mt-16 flex flex-col items-start gap-4 border border-sa-border p-6 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <p className="font-semibold text-sa-primary">{t("stores.shopOnline")}</p>
-            <p className="mt-1 text-[14px] text-sa-secondary">{t("stores.shopOnlineText")}</p>
+            <p className="mt-1 text-body-sm text-sa-secondary">{t("stores.shopOnlineText")}</p>
           </div>
           <LocaleLink href="/collections" className={PRIMARY}>
             {t("stores.browse")}

@@ -119,13 +119,13 @@ function FragranceChoiceBody({
         onChange={() => setChosenMode(mode)}
       />
       <span className="flex min-w-0 flex-col gap-1">
-        <span className="flex flex-wrap items-center gap-2 text-[15px] font-semibold text-[#2B1D17]">
+        <span className="flex flex-wrap items-center gap-2 text-body font-semibold text-[#2B1D17]">
           {title}
           {current === mode ? (
-            <span className="rounded-full bg-[#F3EBDA] px-2 py-0.5 text-[11px] font-semibold text-[#6E5A50]">{t("subs.choice.current")}</span>
+            <span className="rounded-full bg-[#F3EBDA] px-2 py-0.5 text-caption font-semibold text-[#6E5A50]">{t("subs.choice.current")}</span>
           ) : null}
         </span>
-        <span className="text-[13.5px] leading-[1.5] text-[#5A463C]">{text}</span>
+        <span className="text-label leading-[1.5] text-[#5A463C]">{text}</span>
       </span>
     </label>
   );
@@ -138,7 +138,7 @@ function FragranceChoiceBody({
       </div>
 
       {changed ? (
-        <p className="m-0 rounded-[12px] bg-[#F8F4EC] px-3.5 py-3 text-[13.5px] leading-[1.5] text-[#2B1D17]">
+        <p className="m-0 rounded-[12px] bg-[#F8F4EC] px-3.5 py-3 text-label leading-[1.5] text-[#2B1D17]">
           {nextBoxDate ? t("subs.choice.startsOn", { date: nextBoxDate }) : t("subs.choice.startsNext")}
         </p>
       ) : null}
@@ -146,12 +146,12 @@ function FragranceChoiceBody({
       {choosing ? (
         <section className="flex flex-col gap-3" aria-label={t("subs.choice.pickTitle")}>
           <div className="flex items-baseline justify-between gap-3">
-            <h3 className="m-0 text-[15px] font-semibold text-[#2B1D17]">{t("subs.choice.pickTitle")}</h3>
-            <span className="text-[13px] tabular-nums text-[#6E5A50]">{t("subs.choice.chosenCount", { chosen: picks.length, limit })}</span>
+            <h3 className="m-0 text-body font-semibold text-[#2B1D17]">{t("subs.choice.pickTitle")}</h3>
+            <span className="text-label tabular-nums text-[#6E5A50]">{t("subs.choice.chosenCount", { chosen: picks.length, limit })}</span>
           </div>
-          {products.isLoading ? <p className="m-0 text-[13.5px] text-[#6E5A50]" role="status">{t("subs.club.loadingFragrances")}</p> : null}
+          {products.isLoading ? <p className="m-0 text-label text-[#6E5A50]" role="status">{t("subs.club.loadingFragrances")}</p> : null}
           {products.isError ? (
-            <p className="m-0 text-[13.5px] text-[#8E4636]" role="alert">{t("subs.club.fragrancesFailed")}</p>
+            <p className="m-0 text-label text-[#8E4636]" role="alert">{t("subs.club.fragrancesFailed")}</p>
           ) : null}
           {products.isSuccess ? (
             <PlanProductFilters rows={products.data ?? []} shown={shownProducts.length} value={pickerFilter} onChange={setPickerFilter} />
@@ -166,9 +166,9 @@ function FragranceChoiceBody({
               return (
                 <li key={item.variantId} className="flex items-center gap-3 rounded-[14px] border border-[#E6DCCB] bg-white p-2.5">
                   <FragranceThumb imageUrl={item.imageUrl} />
-                  <span className="min-w-0 flex-1 text-[14px] font-semibold leading-[1.35] break-words text-[#2B1D17]">{item.name}</span>
+                  <span className="min-w-0 flex-1 text-body-sm font-semibold leading-[1.35] break-words text-[#2B1D17]">{item.name}</span>
                   {alreadySent ? (
-                    <span className="shrink-0 rounded-full bg-[#F3EBDA] px-3 py-2 text-[12px] font-semibold text-[#6E5A50]">
+                    <span className="shrink-0 rounded-full bg-[#F3EBDA] px-3 py-2 text-caption font-semibold text-[#6E5A50]">
                       {t("subs.choice.sentIn", { month: alreadySent })}
                     </span>
                   ) : (
@@ -178,7 +178,7 @@ function FragranceChoiceBody({
                       aria-label={picked ? t("subs.choice.removePick", { name: item.name, month: pickMonths[position] ?? "" }) : t("subs.choice.addPick", { name: item.name })}
                       disabled={full}
                       onClick={() => toggle(item.variantId)}
-                      className={`min-h-10 shrink-0 cursor-pointer rounded-full border px-3.5 text-[12.5px] font-semibold disabled:cursor-not-allowed disabled:opacity-50 ${picked ? "border-[#2B1D17] bg-[#2B1D17] text-white" : "border-[#2B1D17] bg-white text-[#2B1D17]"}`}
+                      className={`min-h-10 shrink-0 cursor-pointer rounded-full border px-3.5 text-caption font-semibold disabled:cursor-not-allowed disabled:opacity-50 ${picked ? "border-[#2B1D17] bg-[#2B1D17] text-white" : "border-[#2B1D17] bg-white text-[#2B1D17]"}`}
                     >
                       {picked ? pickMonths[position] : full ? t("subs.choice.full") : t("subs.choice.add")}
                     </button>
@@ -201,7 +201,7 @@ function FragranceChoiceBody({
                 : t("subs.choice.switchToSurprise")}
           </button>
           {choosing && picks.length === 0 ? (
-            <p className="m-0 text-center text-[12.5px] text-[#6E5A50]">{t("subs.choice.pickAtLeastOne")}</p>
+            <p className="m-0 text-center text-caption text-[#6E5A50]">{t("subs.choice.pickAtLeastOne")}</p>
           ) : null}
         </div>
       ) : null}

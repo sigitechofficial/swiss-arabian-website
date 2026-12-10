@@ -52,7 +52,7 @@ export function TrackLookupView() {
         {recent.orders.length ? (
           <section className={`${cbox} mb-5`} aria-labelledby="track-recent-title">
             <div className={cboxBody}>
-              <h2 id="track-recent-title" className="text-[0.95rem] font-semibold">
+              <h2 id="track-recent-title" className="text-body font-semibold">
                 {t("track.recentOrders")}
               </h2>
               <ul className="mt-2 divide-y divide-[var(--line)]" role="list">
@@ -60,13 +60,13 @@ export function TrackLookupView() {
                   <li key={order.orderId}>
                     <LocaleLink
                       href={`/track/${encodeURIComponent(order.orderNumber!)}`}
-                      className="flex items-center justify-between gap-3 py-3 text-[0.9rem] hover:underline"
+                      className="flex items-center justify-between gap-3 py-3 text-body-sm hover:underline"
                     >
                       <span>
                         <span className="font-semibold" dir="ltr">
                           {orderDisplayNumber(order)}
                         </span>
-                        <span className="block text-[0.8rem] opacity-75">
+                        <span className="block text-label opacity-75">
                           {formatOrderDate(order.createdAt, { locale, timeZone })} ·{" "}
                           {orderStatusDisplay(order.status, t).label}
                         </span>

@@ -90,7 +90,7 @@ export function CouponForm() {
         </p>
       ) : null}
       {signIn ? (
-        <p className="mt-2 text-[0.85rem]" role="status" data-coupon-sign-in="">
+        <p className="mt-2 text-label" role="status" data-coupon-sign-in="">
           {t("promotions.coupon.signInToUse", { code: signIn.code })}{" "}
           <LocaleLink href={signIn.href} className="font-semibold underline">
             {t("promotions.coupon.signInLink")}

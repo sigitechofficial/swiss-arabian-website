@@ -60,7 +60,7 @@ export function AuthOtpField({
 
   return (
     <div className="flex w-full flex-col gap-2">
-      <label htmlFor={`${id}-0`} className="text-[12px] font-normal leading-normal text-sa-secondary">
+      <label htmlFor={`${id}-0`} className="text-caption font-normal leading-normal text-sa-secondary">
         {fieldLabel}
       </label>
       <div className="flex justify-between gap-2" role="group" aria-label={fieldLabel} dir="ltr">
@@ -86,7 +86,7 @@ export function AuthOtpField({
             aria-describedby={error ? `${id}-error` : undefined}
             aria-label={t("auth.digitOf", { index: index + 1, total: LENGTH })}
             value={digit}
-            className="h-full w-full appearance-none border-0 bg-transparent text-center text-[1.125rem] font-medium tracking-wide text-sa-primary shadow-none outline-none ring-0 focus:outline-none focus-visible:outline-none"
+            className="h-full w-full appearance-none border-0 bg-transparent text-center text-title-sm font-medium tracking-wide text-sa-primary shadow-none outline-none ring-0 focus:outline-none focus-visible:outline-none"
             onChange={(event) => {
               const raw = event.target.value.replace(/\D/g, "");
               if (raw.length > 1) {
@@ -123,7 +123,7 @@ export function AuthOtpField({
         ))}
       </div>
       {error ? (
-        <p id={`${id}-error`} role="alert" className="text-[11px] leading-normal text-[var(--sa-action-danger)]">
+        <p id={`${id}-error`} role="alert" className="text-caption leading-normal text-[var(--sa-action-danger)]">
           {error}
         </p>
       ) : null}

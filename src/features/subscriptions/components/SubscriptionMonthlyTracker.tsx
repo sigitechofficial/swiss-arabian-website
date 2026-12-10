@@ -77,7 +77,7 @@ export function SubscriptionMonthlyTracker({
   return (
     <section className="flex flex-col gap-5 rounded-[20px] border border-[#E6DCCB] bg-white p-6" aria-labelledby="subscription-months">
       <div className="flex flex-col gap-1">
-        <h2 id="subscription-months" className="m-0 text-[22px] font-bold text-[#2B1D17]">{(detail.planYear?.number ?? 1) > 1 ? t("subs.tracker.titleYear", { year: detail.planYear!.number }) : t("subs.tracker.title")}</h2>
+        <h2 id="subscription-months" className="m-0 text-title-lg font-bold text-[#2B1D17]">{(detail.planYear?.number ?? 1) > 1 ? t("subs.tracker.titleYear", { year: detail.planYear!.number }) : t("subs.tracker.title")}</h2>
         {summary.length ? (
           <span className="text-sm font-medium text-[#5A463C]">{summary.join(t("subs.tracker.partSeparator"))}</span>
         ) : null}
@@ -103,7 +103,7 @@ export function SubscriptionMonthlyTracker({
               key={row.month}
               className={`flex min-w-0 flex-col gap-2.5 rounded-[14px] bg-white p-2.5 ${border}`}
             >
-              <div className={`flex aspect-square items-center justify-center overflow-hidden rounded-[10px] ${chosen ? "bg-white" : "border-2 border-dashed border-[#D9CBB6] bg-[#FBF8F2] text-[13px] font-semibold text-[#6E5A50]"}`}>
+              <div className={`flex aspect-square items-center justify-center overflow-hidden rounded-[10px] ${chosen ? "bg-white" : "border-2 border-dashed border-[#D9CBB6] bg-[#FBF8F2] text-label font-semibold text-[#6E5A50]"}`}>
                 {chosen ? (
                   row.imageUrl ? <MediaImage src={row.imageUrl} alt="" width={200} height={200} className="h-full w-full object-contain p-2" /> : <FragranceMark />
                 ) : idle ? (
@@ -117,10 +117,10 @@ export function SubscriptionMonthlyTracker({
                 )}
               </div>
               <div className="flex flex-col gap-1 px-0.5">
-                <strong className="text-[15px] font-bold text-[#2B1D17]">{row.label}</strong>
-                <span className={`w-fit rounded-full px-2.5 py-0.5 text-[12px] font-semibold ${chip.className}`}>{chip.label}</span>
+                <strong className="text-body font-bold text-[#2B1D17]">{row.label}</strong>
+                <span className={`w-fit rounded-full px-2.5 py-0.5 text-caption font-semibold ${chip.className}`}>{chip.label}</span>
                 <span className="text-xs text-[#6E5A50]">{row.billingDate ? formatOrderDate(row.billingDate, { timeZone, locale }) : ""}</span>
-                <span className={`flex min-w-0 items-baseline gap-1 text-[13px] ${chosen ? "font-semibold text-[#2B1D17]" : "text-[#6E5A50]"}`}>
+                <span className={`flex min-w-0 items-baseline gap-1 text-label ${chosen ? "font-semibold text-[#2B1D17]" : "text-[#6E5A50]"}`}>
                   <span dir="auto" className={idle ? "min-w-0" : "min-w-0 truncate"} title={row.fragrance ?? undefined}>
                     {row.fragrance ?? (idle ? t("subs.tracker.nothingSent") : t("subs.tracker.notPlanned"))}
                   </span>
@@ -154,7 +154,7 @@ export function SubscriptionMonthlyTracker({
         })}
       </ol>
       {months.some((row) => row.payment === "UPCOMING" && row.fragrance) ? (
-        <p className="m-0 text-[13px] text-[#6E5A50]">{t("subs.tracker.stockNote")}</p>
+        <p className="m-0 text-label text-[#6E5A50]">{t("subs.tracker.stockNote")}</p>
       ) : null}
     </section>
   );

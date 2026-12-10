@@ -41,13 +41,13 @@ export function CatalogInfiniteSentinel({
       className="mt-10 flex justify-center border-t border-sa-border pt-8"
     >
       {loading ? (
-        <p className="text-[13px] text-sa-muted" role="status">
+        <p className="text-label text-sa-muted" role="status">
           {t("catalog.loadingMore")}
         </p>
       ) : nextHref && !disabled ? (
         <a
           href={nextHref}
-          className="text-[13px] text-[var(--ink,#241f1b)] underline underline-offset-4"
+          className="text-label text-[var(--ink,#241f1b)] underline underline-offset-4"
           onClick={(event) => {
             // With JavaScript the next products load in place (infinite scroll).
             event.preventDefault();

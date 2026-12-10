@@ -120,8 +120,8 @@ export function ProductCard({
       <span
         className={`absolute z-[1] bg-gold font-bold uppercase tracking-[0.12em] text-paper ${
           compact
-            ? "inset-s-2 top-2 px-1.5 py-0.5 text-[8px]"
-            : "inset-s-3 top-3 px-[11px] py-[6px] text-[10px]"
+            ? "inset-s-2 top-2 px-1.5 py-0.5 text-caption"
+            : "inset-s-3 top-3 px-[11px] py-[6px] text-caption"
         }`}
       >
         New
@@ -130,8 +130,8 @@ export function ProductCard({
       <span
         className={`absolute z-[1] bg-terra font-bold uppercase tracking-[0.12em] text-paper ${
           compact
-            ? "inset-s-2 top-2 px-1.5 py-0.5 text-[8px]"
-            : "inset-s-3 top-3 px-[11px] py-[6px] text-[10px]"
+            ? "inset-s-2 top-2 px-1.5 py-0.5 text-caption"
+            : "inset-s-3 top-3 px-[11px] py-[6px] text-caption"
         }`}
       >
         ↗ Trending
@@ -190,7 +190,7 @@ export function ProductCard({
               className="flex h-full w-full items-center justify-center text-center"
               aria-hidden
             >
-              <span className="max-w-[8rem] text-[10px] font-semibold uppercase tracking-[0.14em] text-sa-muted">
+              <span className="max-w-[8rem] text-caption font-semibold uppercase tracking-[0.14em] text-sa-muted">
                 Image coming soon
               </span>
             </div>
@@ -203,8 +203,8 @@ export function ProductCard({
           <p
             className={`truncate font-semibold uppercase text-sa-muted ${
               compact
-                ? "text-[9px] tracking-[0.12em]"
-                : "text-[11px] tracking-[0.14em]"
+                ? "text-caption tracking-[0.12em]"
+                : "text-caption tracking-[0.14em]"
             }`}
           >
             {product.family}
@@ -212,15 +212,15 @@ export function ProductCard({
           <h3
             className={`font-sans text-sa-primary transition-opacity hover:opacity-80 ${
               compact
-                ? "mt-0.5 line-clamp-2 text-[13px] font-semibold leading-snug tracking-[-0.01em]"
-                : "mt-1 line-clamp-2 min-h-[2.6em] text-[20.5px] font-medium leading-snug tracking-[-0.01em]"
+                ? "mt-0.5 line-clamp-2 text-label font-semibold leading-snug tracking-[-0.01em]"
+                : "mt-1 line-clamp-2 min-h-[2.6em] text-title font-medium leading-snug tracking-[-0.01em]"
             }`}
           >
             {product.name}
           </h3>
           <p
             className={`font-sans font-bold tabular-nums ${
-              compact ? "mt-1 text-[13px]" : "mt-2 text-base"
+              compact ? "mt-1 text-label" : "mt-2 text-base"
             } ${money == null ? "text-sa-muted" : "text-sa-primary"}`}
           >
             {money == null
@@ -261,8 +261,8 @@ export function ProductCard({
           }}
           className={`flex w-full cursor-pointer items-center justify-center bg-terra font-semibold uppercase text-white transition-colors hover:bg-[#a25e48] disabled:cursor-not-allowed disabled:bg-sa-border disabled:text-sa-muted ${
             compact
-              ? "h-8 text-[10px] tracking-[0.08em]"
-              : "h-[42px] text-[12px] tracking-[0.1em]"
+              ? "h-8 text-caption tracking-[0.08em]"
+              : "h-[42px] text-caption tracking-[0.1em]"
           }`}
         >
           {adding ? "Adding…" : "Add"}

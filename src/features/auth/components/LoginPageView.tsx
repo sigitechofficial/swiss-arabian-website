@@ -21,7 +21,7 @@ import {
 import { AuthOtpField } from "./AuthOtpField";
 
 const linkButtonClass =
-  "mt-4 cursor-pointer text-center text-[12.5px] font-normal text-sa-primary underline underline-offset-2 hover:text-terra";
+  "mt-4 cursor-pointer text-center text-caption font-normal text-sa-primary underline underline-offset-2 hover:text-terra";
 
 export function LoginPageView() {
   const {
@@ -125,7 +125,7 @@ export function LoginPageView() {
           <div className="flex items-center justify-between gap-3 pb-1 pt-3">
             <label
               htmlFor="remember"
-              className="flex cursor-pointer items-center gap-2 text-[12.5px] font-normal text-sa-secondary"
+              className="flex cursor-pointer items-center gap-2 text-caption font-normal text-sa-secondary"
             >
               <input
                 id="remember"
@@ -136,7 +136,7 @@ export function LoginPageView() {
               <span>{t("auth.remember")}</span>
             </label>
             <LocaleLink
-              className="shrink-0 text-[12.5px] font-normal text-sa-primary underline underline-offset-2 hover:text-terra"
+              className="shrink-0 text-caption font-normal text-sa-primary underline underline-offset-2 hover:text-terra"
               href={forgotHref}
             >
               {t("auth.forgotLink")}
@@ -233,7 +233,7 @@ export function LoginPageView() {
           <AuthSubmitButton disabled={codeForm.formState.isSubmitting}>
             {codeForm.formState.isSubmitting ? t("auth.signingIn") : t("auth.signIn")}
           </AuthSubmitButton>
-          <p className="flex flex-wrap items-center justify-center gap-1 text-[12.5px] font-normal text-sa-secondary">
+          <p className="flex flex-wrap items-center justify-center gap-1 text-caption font-normal text-sa-secondary">
             <span>{t("auth.login.noCode")}</span>
             {resendSeconds > 0 ? (
               <span className="font-medium text-terra">
@@ -251,7 +251,7 @@ export function LoginPageView() {
           </p>
           <button
             type="button"
-            className="cursor-pointer text-center text-[12.5px] font-normal text-sa-primary underline underline-offset-2 hover:text-terra"
+            className="cursor-pointer text-center text-caption font-normal text-sa-primary underline underline-offset-2 hover:text-terra"
             onClick={() => switchToPassword({ method: step.method, identifier: step.identifier })}
           >
             {t("auth.login.backToPassword")}
@@ -267,7 +267,7 @@ function AuthFooterLinks() {
   const registerHref = useAuthHref("/register");
   return (
     <>
-      <p className="mt-6 text-center text-[13px] font-normal text-sa-secondary">
+      <p className="mt-6 text-center text-label font-normal text-sa-secondary">
         {t("auth.newTo")}{" "}
         <LocaleLink
           className="font-medium text-terra hover:text-[var(--sa-action-primary-hover)]"

@@ -29,7 +29,7 @@ export function PromotionQuickAdd({
         className={
           inDrawer
             ? cartRecsTitle
-            : "mt-0 mb-3 text-[0.72rem] font-semibold tracking-[0.14em] text-[var(--ink,#241f1b)] uppercase"
+            : "mt-0 mb-3 text-caption font-semibold tracking-[0.14em] text-[var(--ink,#241f1b)] uppercase"
         }
       >
         {heading}
@@ -64,12 +64,12 @@ export function PromotionQuickAdd({
                   href={`/products/${product.slug}`}
                   onClick={trackClick}
                 >
-                  <p className="m-0 line-clamp-2 text-[0.72rem] leading-[1.3] font-medium tracking-[0.03em] text-[var(--ink,#1a1512)] uppercase">
+                  <p className="m-0 line-clamp-2 text-caption leading-[1.3] font-medium tracking-[0.03em] text-[var(--ink,#1a1512)] uppercase">
                     {product.title}
                   </p>
                 </LocaleLink>
               ) : (
-                <p className="m-0 line-clamp-2 text-[0.72rem] leading-[1.3] font-medium tracking-[0.03em] text-[var(--ink,#1a1512)] uppercase">
+                <p className="m-0 line-clamp-2 text-caption leading-[1.3] font-medium tracking-[0.03em] text-[var(--ink,#1a1512)] uppercase">
                   {product.title}
                 </p>
               )}

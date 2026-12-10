@@ -34,7 +34,7 @@ export function AccountUnderlineTabs<T extends string>({
             role="tab"
             aria-selected={active}
             onClick={() => onChange(option.value)}
-            className={`relative shrink-0 pb-[14px] pt-4 text-[14px] whitespace-nowrap transition-colors ${
+            className={`relative shrink-0 pb-[14px] pt-4 text-body-sm whitespace-nowrap transition-colors ${
               active
                 ? "font-semibold text-sa-primary"
                 : "text-sa-secondary hover:text-sa-primary"
@@ -72,7 +72,7 @@ export function AccountPillTabs<T extends string>({
             role="tab"
             aria-selected={active}
             onClick={() => onChange(option.value)}
-            className={`rounded-full px-4 py-[8px] text-[12px] transition-colors ${
+            className={`rounded-full px-4 py-[8px] text-caption transition-colors ${
               active
                 ? "border border-sa-border bg-surface font-semibold text-sa-primary"
                 : "text-sa-secondary hover:text-sa-primary"

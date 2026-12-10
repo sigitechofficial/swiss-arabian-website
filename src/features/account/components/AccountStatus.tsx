@@ -37,7 +37,7 @@ export function AccountStatusLabel({ label, tone }: AccountStatusLabelProps) {
       {dot ? (
         <Image src={dot} alt="" width={7} height={7} className="h-[7px] w-[7px]" />
       ) : null}
-      <span className={`text-[12px] font-semibold ${TEXT[tone]}`}>{label}</span>
+      <span className={`text-caption font-semibold ${TEXT[tone]}`}>{label}</span>
     </span>
   );
 }
@@ -61,7 +61,7 @@ export function AccountStatusPill({ label, tone }: AccountStatusLabelProps) {
       {dot ? (
         <Image src={dot} alt="" width={7} height={7} className="h-[7px] w-[7px]" />
       ) : null}
-      <span className="text-[11px] font-bold leading-none">{label}</span>
+      <span className="text-caption font-bold leading-none">{label}</span>
     </span>
   );
 }

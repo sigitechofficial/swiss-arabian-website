@@ -123,7 +123,7 @@ export function SearchOverlay() {
                 aria-autocomplete="list"
                 aria-controls="ai-search-results"
                 aria-activedescendant={hits[activeIndex] ? `ai-search-hit-${hits[activeIndex].id}` : undefined}
-                className="h-full min-w-0 flex-1 border-0 bg-transparent px-2 font-[inherit] text-[0.95rem] text-[var(--white)] outline-none placeholder:text-white/50 [&::-webkit-search-cancel-button]:hidden"
+                className="h-full min-w-0 flex-1 border-0 bg-transparent px-2 font-[inherit] text-body text-[var(--white)] outline-none placeholder:text-white/50 [&::-webkit-search-cancel-button]:hidden"
                 value={query}
                 onChange={(e) => {
                   setQuery(e.target.value);
@@ -155,7 +155,7 @@ export function SearchOverlay() {
             </form>
 
             <div className="max-h-[min(62vh,480px)] overflow-y-auto rounded-[20px] border border-[var(--line)] bg-[var(--white)] shadow-[0_16px_48px_rgba(0,0,0,0.14)] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-              <p className="m-0 px-[18px] pt-4 pb-2 text-[11px] tracking-[0.08em] text-[var(--ink-2)] uppercase" hidden={hasQuery && hits.length === 0}>
+              <p className="m-0 px-[18px] pt-4 pb-2 text-caption tracking-[0.08em] text-[var(--ink-2)] uppercase" hidden={hasQuery && hits.length === 0}>
                 {hasQuery ? t("search.overlay.suggestions") : t("search.overlay.hint")}
               </p>
               <ul className="m-0 list-none px-2 pt-1 pb-3" id="ai-search-results" role="listbox">
@@ -176,8 +176,8 @@ export function SearchOverlay() {
                         <span className="block size-[52px] shrink-0 rounded-[10px] bg-[#efeae2]" aria-hidden="true" />
                       )}
                       <span className="min-w-0">
-                        <p className="m-0 text-[0.95rem] font-semibold text-[var(--ink)]">{product.title}</p>
-                        <p className="mt-0.5 truncate text-[0.8rem] text-[var(--ink-2)] rtl:[direction:rtl]">
+                        <p className="m-0 text-body font-semibold text-[var(--ink)]">{product.title}</p>
+                        <p className="mt-0.5 truncate text-label text-[var(--ink-2)] rtl:[direction:rtl]">
                           {product.subtitle}
                           {product.price != null ? ` · ${formatMoney(product.price, product.currency)}` : ""}
                         </p>
@@ -201,7 +201,7 @@ export function SearchOverlay() {
                   ))}
                 </div>
               ) : null}
-              <p className="m-0 px-[18px] pt-2 pb-[18px] text-[0.9rem] text-[var(--ink-2)]" role="status" hidden={!hasQuery || !noMatches}>
+              <p className="m-0 px-[18px] pt-2 pb-[18px] text-body-sm text-[var(--ink-2)]" role="status" hidden={!hasQuery || !noMatches}>
                 {t("search.overlay.empty")}
               </p>
             </div>

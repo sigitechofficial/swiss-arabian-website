@@ -16,7 +16,7 @@ export type AuthMethodTabsLook = {
 const SWISS_ARABIAN_LOOK: AuthMethodTabsLook = {
   group: "grid w-full grid-cols-2 gap-1 rounded-[10px] bg-black/[0.05] p-[3px]",
   option:
-    "h-8 cursor-pointer rounded-[8px] text-[13px] transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-terra disabled:cursor-default disabled:opacity-60",
+    "h-8 cursor-pointer rounded-[8px] text-label transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-terra disabled:cursor-default disabled:opacity-60",
   selected: "bg-surface font-medium text-sa-primary shadow-[0_1px_2px_rgba(36,31,27,0.12)]",
   unselected: "font-normal text-sa-secondary hover:text-sa-primary",
 };

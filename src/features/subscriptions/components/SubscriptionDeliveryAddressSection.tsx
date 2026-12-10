@@ -182,7 +182,7 @@ function AddressOption({
       <span className="flex min-w-0 flex-col gap-0.5 leading-relaxed">
         <span className="flex flex-wrap items-center gap-2 font-semibold">
           {item.fullName ? <span dir="auto">{item.fullName}</span> : null}
-          {isCurrent ? <span className="rounded-full bg-[#F3EEE6] px-2 py-0.5 text-[11px] font-semibold text-[#5A463C]">{currentLabel}</span> : null}
+          {isCurrent ? <span className="rounded-full bg-[#F3EEE6] px-2 py-0.5 text-caption font-semibold text-[#5A463C]">{currentLabel}</span> : null}
         </span>
         <span dir="auto" className="break-words text-[#2B1D17]">
           {[item.line1, item.line2, item.city, item.province].filter(Boolean).join(", ")}

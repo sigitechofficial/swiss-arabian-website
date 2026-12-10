@@ -38,10 +38,10 @@ export async function BlogPageView({
         aria-label={t("blog.all.label")}
       >
         <header className="flex items-end justify-between border-b border-sa-border pb-6">
-          <h2 className="font-sans text-[22px] font-light tracking-[0.02em] text-sa-primary sm:text-[28px]">
+          <h2 className="font-sans text-title-lg font-light tracking-[0.02em] text-sa-primary sm:text-display-sm">
             {t("blog.all.title")}
           </h2>
-          <p className="pb-1 text-[10px] font-semibold uppercase tracking-[0.14em] text-sa-muted sm:text-[11px]">
+          <p className="pb-1 text-caption font-semibold uppercase tracking-[0.14em] text-sa-muted sm:text-caption">
             {t("blog.all.count", { count: total })}
           </p>
         </header>
@@ -55,7 +55,7 @@ export async function BlogPageView({
             ))}
           </div>
         ) : (
-          <p className="mt-16 text-center text-[14px] text-sa-muted">
+          <p className="mt-16 text-center text-body-sm text-sa-muted">
             {t("blog.all.soon")}
           </p>
         )}

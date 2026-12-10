@@ -98,19 +98,19 @@ export function AccountPhonesSection() {
 
   return (
     <div className="mt-8">
-      <h2 className="text-[15px] font-semibold text-sa-primary">{t("account.phones")}</h2>
-      <p className="mt-1 text-[12px] text-sa-secondary">
+      <h2 className="text-body font-semibold text-sa-primary">{t("account.phones")}</h2>
+      <p className="mt-1 text-caption text-sa-secondary">
         {user?.phoneE164 ? t("account.phonesNoteNumber", { phone: user.phoneE164 }) : t("account.phonesNote")}
       </p>
 
       {list.isPending ? (
-        <p className="mt-3 text-[12px] text-sa-secondary">{t("account.phonesLoading")}</p>
+        <p className="mt-3 text-caption text-sa-secondary">{t("account.phonesLoading")}</p>
       ) : list.isError ? (
-        <p className="mt-3 text-[12px] text-red-600">
+        <p className="mt-3 text-caption text-red-600">
           {getUserFacingErrorMessage(list.error)}
         </p>
       ) : phones.length === 0 && !adding ? (
-        <p className="mt-3 text-[13px] text-sa-secondary">{t("account.phonesEmpty")}</p>
+        <p className="mt-3 text-label text-sa-secondary">{t("account.phonesEmpty")}</p>
       ) : (
         <ul className="mt-3 divide-y divide-sa-border border-y border-sa-border">
           {phones.map((phone) => (
@@ -119,11 +119,11 @@ export function AccountPhonesSection() {
               className="flex flex-wrap items-center justify-between gap-3 py-3"
             >
               <div>
-                <p className="text-[13.5px] text-sa-primary" dir="ltr">{formatPhoneNumber(phone.phoneE164)}</p>
+                <p className="text-label text-sa-primary" dir="ltr">{formatPhoneNumber(phone.phoneE164)}</p>
                 {phone.isPrimary ? (
-                  <p className="text-[12px] font-semibold text-terra">{t("account.primary")}</p>
+                  <p className="text-caption font-semibold text-terra">{t("account.primary")}</p>
                 ) : null}
-                <p className="text-[12px] text-sa-secondary">
+                <p className="text-caption text-sa-secondary">
                   {phone.isVerified ? t("account.phoneVerified") : t("account.phoneNotVerified")}
                 </p>
                 {verification.state?.phoneId === phone.id ? (
@@ -135,7 +135,7 @@ export function AccountPhonesSection() {
                       onChange={verification.setCode}
                       error={verification.state.error ?? undefined}
                     />
-                    <div className="flex flex-wrap gap-3 text-[12px] font-semibold">
+                    <div className="flex flex-wrap gap-3 text-caption font-semibold">
                       <button
                         type="button"
                         className="text-terra hover:underline disabled:opacity-50"
@@ -159,7 +159,7 @@ export function AccountPhonesSection() {
                   </div>
                 ) : null}
               </div>
-              <div className="flex gap-3 text-[12px] font-semibold">
+              <div className="flex gap-3 text-caption font-semibold">
                 {!phone.isVerified && verification.state?.phoneId !== phone.id ? (
                   <button
                     type="button"
@@ -228,7 +228,7 @@ export function AccountPhonesSection() {
               />
             )}
           />
-          <label className="mt-3 flex items-center gap-2 text-[12px] text-sa-primary">
+          <label className="mt-3 flex items-center gap-2 text-caption text-sa-primary">
             <input type="checkbox" {...register("isPrimary")} />
             {t("account.setAsPrimary")}
           </label>
@@ -255,7 +255,7 @@ export function AccountPhonesSection() {
       ) : (
         <button
           type="button"
-          className="mt-4 text-[13px] font-semibold text-terra hover:underline"
+          className="mt-4 text-label font-semibold text-terra hover:underline"
           onClick={() => setAdding(true)}
         >
           {t("account.addPhone")}

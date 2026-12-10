@@ -42,13 +42,13 @@ function DetailRow({
 }) {
   const t = useShopCopy();
   const editClass =
-    "shrink-0 text-[12px] font-semibold text-terra hover:underline";
+    "shrink-0 text-caption font-semibold text-terra hover:underline";
 
   return (
     <div className="flex items-start justify-between gap-4 border-b border-sa-border py-5">
       <div className="min-w-0">
-        <p className="text-[12px] font-semibold text-sa-primary">{label}</p>
-        <p className="mt-1 truncate text-[13.5px] text-sa-secondary">{value}</p>
+        <p className="text-caption font-semibold text-sa-primary">{label}</p>
+        <p className="mt-1 truncate text-label text-sa-secondary">{value}</p>
       </div>
       {editHref ? (
         <LocaleLink href={editHref} className={editClass}>
@@ -80,7 +80,7 @@ function PrefBlock({
     >
       <div className={accountContainer}>
         <div className={MEASURE}>
-          <h3 className="text-[13.5px] font-semibold text-sa-primary">{title}</h3>
+          <h3 className="text-label font-semibold text-sa-primary">{title}</h3>
           <div className="mt-3 border-t border-sa-border pt-3">{children}</div>
         </div>
       </div>
@@ -124,7 +124,7 @@ function NameEditor({
         onDone();
       })}
     >
-      <p className="text-[12px] font-semibold text-sa-primary">{t("account.name")}</p>
+      <p className="text-caption font-semibold text-sa-primary">{t("account.name")}</p>
       <div className="mt-3 grid grid-cols-2 gap-3">
         <div>
           <input
@@ -133,7 +133,7 @@ function NameEditor({
             {...register("firstName")}
           />
           {errors.firstName ? (
-            <p className="mt-1 text-[11px] text-red-600">
+            <p className="mt-1 text-caption text-red-600">
               {formErrorText(t, errors.firstName.message)}
             </p>
           ) : null}
@@ -179,13 +179,13 @@ function ProfileContent() {
     <>
       <header className="border-b border-sa-border py-6">
         <div className={accountContainer}>
-          <h1 className="text-[24px] font-bold text-sa-primary">{t("account.tab.profile")}</h1>
+          <h1 className="text-title-lg font-bold text-sa-primary">{t("account.tab.profile")}</h1>
         </div>
       </header>
 
       <section className={`${accountContainer} py-8`}>
         <div className={MEASURE}>
-          <h2 className="text-[15px] font-semibold text-sa-primary">
+          <h2 className="text-body font-semibold text-sa-primary">
             {t("account.details")}
           </h2>
           <div className="mt-2">
@@ -208,13 +208,13 @@ function ProfileContent() {
           </div>
           <AccountPhonesSection />
           <div className="border-b border-sa-border py-5">
-            <p className="text-[12px] font-semibold text-sa-primary">{t("pages.title.reviews")}</p>
-            <p className="mt-1 text-[13.5px] text-sa-secondary">
+            <p className="text-caption font-semibold text-sa-primary">{t("pages.title.reviews")}</p>
+            <p className="mt-1 text-label text-sa-secondary">
               {t("account.reviewsText")}
             </p>
             <LocaleLink
               href="/account/reviews"
-              className="mt-2 inline-block text-[12px] font-semibold text-terra hover:underline"
+              className="mt-2 inline-block text-caption font-semibold text-terra hover:underline"
             >
               {t("account.manageReviews")}
             </LocaleLink>
@@ -225,17 +225,17 @@ function ProfileContent() {
       <section className="bg-section-soft py-8">
         <div className={accountContainer}>
           <div className={MEASURE}>
-            <h2 className="text-[15px] font-semibold text-sa-primary">
+            <h2 className="text-body font-semibold text-sa-primary">
               {t("account.passkeys")}
             </h2>
-            <p className="mt-3 text-[13px] leading-normal text-sa-secondary">
+            <p className="mt-3 text-label leading-normal text-sa-secondary">
               {t("account.passkeysText")}
             </p>
             <div className="mt-8 border-t border-sa-border pt-3">
               <button
                 type="button"
                 onClick={() => soon(t, t("account.passkeys"))}
-                className="text-[13px] font-semibold text-terra hover:underline"
+                className="text-label font-semibold text-terra hover:underline"
               >
                 {t("account.addPasskey")}
               </button>
@@ -245,7 +245,7 @@ function ProfileContent() {
       </section>
 
       <section className={`${accountContainer} py-6`}>
-        <h2 className="text-[19px] font-bold text-sa-primary">
+        <h2 className="text-title font-bold text-sa-primary">
           {t("account.checkoutPrefs")}
         </h2>
       </section>
@@ -253,7 +253,7 @@ function ProfileContent() {
       <PrefBlock title={t("account.shippingAddresses")}>
         <LocaleLink
           href="/account/addresses"
-          className="text-[13px] font-semibold text-terra hover:underline"
+          className="text-label font-semibold text-terra hover:underline"
         >
           {t("account.manageAddresses")}
         </LocaleLink>
@@ -262,7 +262,7 @@ function ProfileContent() {
       <PrefBlock title={t("account.paymentMethods")}>
         <LocaleLink
           href="/account/payments"
-          className="text-[13px] font-semibold text-terra hover:underline"
+          className="text-label font-semibold text-terra hover:underline"
         >
           {t("account.viewPayments")}
         </LocaleLink>
@@ -281,11 +281,11 @@ function ProfileContent() {
           <button
             type="button"
             onClick={() => soon(t, t("account.deletion"))}
-            className="text-[12px] text-sa-secondary hover:text-terra hover:underline"
+            className="text-caption text-sa-secondary hover:text-terra hover:underline"
           >
             {t("account.delete")}
           </button>
-          <p className="mt-1 text-[12px] text-sa-secondary">
+          <p className="mt-1 text-caption text-sa-secondary">
             {t("account.deleteText")}
           </p>
         </div>

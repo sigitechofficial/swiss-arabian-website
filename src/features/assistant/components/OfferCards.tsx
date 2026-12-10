@@ -37,7 +37,7 @@ function OfferCard({ offer, accent }: { offer: AssistantOfferCard; accent: Accen
   return (
     <li
       data-assistant-offer
-      className="rounded-xl border border-black/10 bg-white p-3.5 text-[13px] leading-snug shadow-sm"
+      className="rounded-xl border border-black/10 bg-white p-3.5 text-label leading-snug shadow-sm"
     >
       <p dir="auto" className="m-0 font-semibold text-brand-ink">
         {offer.title}
@@ -63,7 +63,7 @@ function OfferCard({ offer, accent }: { offer: AssistantOfferCard; accent: Accen
           <bdi
             dir="ltr"
             translate="no"
-            className="rounded-md border border-dashed border-black/30 bg-[#faf7f2] px-2 py-1 font-mono text-[12px] font-semibold tracking-wide"
+            className="rounded-md border border-dashed border-black/30 bg-[#faf7f2] px-2 py-1 font-mono text-caption font-semibold tracking-wide"
           >
             {offer.code}
           </bdi>
@@ -99,7 +99,7 @@ function OfferCard({ offer, accent }: { offer: AssistantOfferCard; accent: Accen
         <LocaleLink
           href={page}
           data-assistant-offer-shop
-          className={`mt-3 flex items-center justify-center rounded-full py-2 text-center text-[12px] font-semibold text-white no-underline transition hover:opacity-90 ${accent}`}
+          className={`mt-3 flex items-center justify-center rounded-full py-2 text-center text-caption font-semibold text-white no-underline transition hover:opacity-90 ${accent}`}
         >
           {copy("assistant.offers.shop")}
         </LocaleLink>

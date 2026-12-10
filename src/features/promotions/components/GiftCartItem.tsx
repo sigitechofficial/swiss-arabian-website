@@ -162,7 +162,7 @@ function GiftPrice({
   return (
     <p className={`${className} flex flex-col items-end gap-1`} dir="ltr">
       {list != null ? (
-        <span className="text-[0.72rem] font-medium leading-none text-[rgb(33_33_33/0.45)] line-through">
+        <span className="text-caption font-medium leading-none text-[rgb(33_33_33/0.45)] line-through">
           {formatMoney(list, currency)}
         </span>
       ) : null}

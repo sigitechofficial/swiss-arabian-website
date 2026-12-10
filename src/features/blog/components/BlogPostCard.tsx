@@ -29,10 +29,10 @@ export async function BlogPostCard({ post }: BlogPostCardProps) {
       </LocaleLink>
       <div className="flex flex-1 flex-col gap-2 pt-4">
         <div className="flex min-h-0 flex-1 flex-col gap-2">
-          <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-gold-text">
+          <p className="text-caption font-bold uppercase tracking-[0.14em] text-gold-text">
             {post.category}
           </p>
-          <h2 className="font-sans text-[16px] font-semibold leading-[1.4] text-sa-primary">
+          <h2 className="font-sans text-body-lg font-semibold leading-[1.4] text-sa-primary">
             <LocaleLink
               href={href}
               className="transition-opacity hover:opacity-80"
@@ -40,13 +40,13 @@ export async function BlogPostCard({ post }: BlogPostCardProps) {
               {post.title}
             </LocaleLink>
           </h2>
-          <p className="line-clamp-3 text-[13px] leading-[1.65] text-sa-muted">
+          <p className="line-clamp-3 text-label leading-[1.65] text-sa-muted">
             {post.excerpt}
           </p>
         </div>
         <LocaleLink
           href={href}
-          className="mt-auto inline-flex text-[11px] font-bold uppercase tracking-[0.12em] text-terra transition-colors hover:opacity-80"
+          className="mt-auto inline-flex text-caption font-bold uppercase tracking-[0.12em] text-terra transition-colors hover:opacity-80"
         >
           {copy("blog.readArticle")} <span aria-hidden="true">→</span>
         </LocaleLink>

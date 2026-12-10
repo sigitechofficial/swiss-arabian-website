@@ -103,7 +103,7 @@ export function AccountReviewsPageView() {
                   setStatus(filter.value);
                   setEditingId(null);
                 }}
-                className={`rounded-full px-3.5 py-1.5 text-[13px] font-semibold ${
+                className={`rounded-full px-3.5 py-1.5 text-label font-semibold ${
                   active
                     ? "bg-terra text-white"
                     : "border border-sa-border text-sa-secondary hover:border-terra hover:text-terra"
@@ -118,11 +118,11 @@ export function AccountReviewsPageView() {
         {feed.isLoading && items.length === 0 ? (
           <PageLoading label={t("myReviews.loading")} />
         ) : feed.isError && items.length === 0 ? (
-          <p className="text-[14px] text-sa-secondary">
+          <p className="text-body-sm text-sa-secondary">
             {t("myReviews.loadFailed")}
           </p>
         ) : items.length === 0 ? (
-          <p className="text-[14px] text-sa-secondary">{emptyCopy}</p>
+          <p className="text-body-sm text-sa-secondary">{emptyCopy}</p>
         ) : (
           <ul className="flex flex-col gap-5">
             {items.map((review) => (
@@ -219,12 +219,12 @@ function AccountReviewCard({
             {slug ? (
               <LocaleLink
                 href={`/products/${slug}`}
-                className="text-[15px] font-semibold text-sa-primary hover:text-terra"
+                className="text-body font-semibold text-sa-primary hover:text-terra"
               >
                 {name}
               </LocaleLink>
             ) : (
-              <p className="text-[15px] font-semibold text-sa-primary">{name}</p>
+              <p className="text-body font-semibold text-sa-primary">{name}</p>
             )}
             <AccountStatusPill
               label={STATUS_LABEL[review.status] ? t(STATUS_LABEL[review.status]) : review.status}
@@ -234,21 +234,21 @@ function AccountReviewCard({
           <div className="mt-2 flex flex-wrap items-center gap-3">
             <StarRating value={review.rating} readOnly size={14} />
             {date ? (
-              <span className="text-[12px] text-sa-muted">{date}</span>
+              <span className="text-caption text-sa-muted">{date}</span>
             ) : null}
             {review.verifiedPurchase ? (
-              <span className="text-[12px] font-semibold text-terra">
+              <span className="text-caption font-semibold text-terra">
                 {t("myReviews.verified")}
               </span>
             ) : null}
           </div>
           {review.status === "PENDING" ? (
-            <p className="mt-2 text-[13px] text-sa-secondary">
+            <p className="mt-2 text-label text-sa-secondary">
               {t("myReviews.waiting")}
             </p>
           ) : null}
           {review.status === "REJECTED" || review.status === "HIDDEN" ? (
-            <p className="mt-2 text-[13px] text-sa-secondary">
+            <p className="mt-2 text-label text-sa-secondary">
               {t("myReviews.notShown")}
             </p>
           ) : null}
@@ -268,18 +268,18 @@ function AccountReviewCard({
       ) : (
         <>
           {review.title ? (
-            <h3 className="mt-4 text-[15px] font-semibold text-sa-primary">
+            <h3 className="mt-4 text-body font-semibold text-sa-primary">
               {review.title}
             </h3>
           ) : null}
           {review.body ? (
-            <p className="mt-2 whitespace-pre-line text-[14px] leading-relaxed text-sa-secondary">
+            <p className="mt-2 whitespace-pre-line text-body-sm leading-relaxed text-sa-secondary">
               {review.body}
             </p>
           ) : null}
           {review.reply ? (
-            <div className="mt-3 rounded-e-md border-s-2 border-copper bg-[#fffdf8] px-3 py-2 text-[13px] leading-relaxed text-sa-secondary">
-              <span className="mb-0.5 block text-[11px] font-semibold tracking-[0.1em] text-sa-primary uppercase">
+            <div className="mt-3 rounded-e-md border-s-2 border-copper bg-[#fffdf8] px-3 py-2 text-label leading-relaxed text-sa-secondary">
+              <span className="mb-0.5 block text-caption font-semibold tracking-[0.1em] text-sa-primary uppercase">
                 {t("myReviews.replied")}
               </span>
               {review.reply.text}
@@ -291,7 +291,7 @@ function AccountReviewCard({
             </button>
             <button
               type="button"
-              className="inline-flex h-11 items-center justify-center rounded-md px-4 text-[13px] font-semibold text-[#b4483f] hover:underline disabled:opacity-50"
+              className="inline-flex h-11 items-center justify-center rounded-md px-4 text-label font-semibold text-[#b4483f] hover:underline disabled:opacity-50"
               onClick={onDelete}
               disabled={deleting}
             >

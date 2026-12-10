@@ -9,11 +9,11 @@ import { AccountIcon, HeartIcon } from "./NavbarIcons";
 import type { NavbarChrome } from "./useNavbarChrome";
 
 const row =
-  "flex min-h-11 w-full items-center gap-3 border-0 border-b border-[var(--line)] bg-transparent py-2 text-start font-[family-name:var(--font-sans)] text-[1rem] text-[var(--ink)] no-underline hover:text-copper [&_svg]:size-5 [&_svg]:shrink-0";
+  "flex min-h-11 w-full items-center gap-3 border-0 border-b border-[var(--line)] bg-transparent py-2 text-start font-[family-name:var(--font-sans)] text-body-lg text-[var(--ink)] no-underline hover:text-copper [&_svg]:size-5 [&_svg]:shrink-0";
 const selectRow =
-  "flex min-h-11 items-center justify-between gap-3 border-0 border-b border-[var(--line)] py-2 font-[family-name:var(--font-sans)] text-[1rem] text-[var(--ink)]";
+  "flex min-h-11 items-center justify-between gap-3 border-0 border-b border-[var(--line)] py-2 font-[family-name:var(--font-sans)] text-body-lg text-[var(--ink)]";
 const select =
-  "min-h-11 max-w-[60%] cursor-pointer rounded-md border border-[var(--line)] bg-white px-3 text-[0.95rem] text-[var(--ink)]";
+  "min-h-11 max-w-[60%] cursor-pointer rounded-md border border-[var(--line)] bg-white px-3 text-body text-[var(--ink)]";
 
 /**
  * The phone menu's own account, wishlist, order tracking, market and language rows (C85). On

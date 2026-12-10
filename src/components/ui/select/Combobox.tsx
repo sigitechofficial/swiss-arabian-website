@@ -235,7 +235,7 @@ export function Combobox<T extends string = string>({
         return (
           <Fragment key={item.value}>
             {heading ? (
-              <li role="presentation" className={`px-3 pb-1 pt-2 text-[0.75rem] font-semibold ${MUTED_TEXT}`}>
+              <li role="presentation" className={`px-3 pb-1 pt-2 text-caption font-semibold ${MUTED_TEXT}`}>
                 {heading}
               </li>
             ) : null}
@@ -258,7 +258,7 @@ export function Combobox<T extends string = string>({
         );
       })}
       {shown.length === 0 ? (
-        <li role="presentation" className={`px-3 py-3 text-[0.875rem] ${MUTED_TEXT}`}>
+        <li role="presentation" className={`px-3 py-3 text-body-sm ${MUTED_TEXT}`}>
           {noMatch ?? t("ui.select.noMatch")}
         </li>
       ) : null}

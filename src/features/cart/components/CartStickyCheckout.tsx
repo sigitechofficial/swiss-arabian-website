@@ -58,10 +58,10 @@ export function CartStickyCheckout({
       className="fixed inset-x-0 bottom-0 z-[200] flex items-center gap-3 border-t border-black/10 bg-white/95 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] shadow-[0_-8px_24px_-12px_rgba(0,0,0,0.25)] backdrop-blur"
     >
       <p className="m-0 flex shrink-0 flex-col leading-tight">
-        <span className="text-[11px] tracking-[0.08em] text-sa-muted uppercase">
+        <span className="text-caption tracking-[0.08em] text-sa-muted uppercase">
           {copy("orders.total")}
         </span>
-        <span className="text-[16px] font-semibold" dir="ltr">
+        <span className="text-body-lg font-semibold" dir="ltr">
           {formatMoney(total, currency)}
         </span>
       </p>

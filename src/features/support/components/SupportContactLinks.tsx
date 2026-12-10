@@ -17,7 +17,7 @@ export function SupportContactLinks({
 }) {
   if (!contact) return null;
   const item =
-    "inline-flex min-h-11 items-center gap-2 rounded-full border border-[var(--line)] bg-white px-4 text-[0.9rem] font-medium text-[var(--ink)] no-underline hover:border-[var(--ink)]";
+    "inline-flex min-h-11 items-center gap-2 rounded-full border border-[var(--line)] bg-white px-4 text-body-sm font-medium text-[var(--ink)] no-underline hover:border-[var(--ink)]";
   return (
     <div className={`grid gap-2 ${className}`} data-support-contact>
       <ul className="m-0 flex list-none flex-wrap gap-2 p-0">
@@ -59,7 +59,7 @@ export function SupportContactLinks({
         ) : null}
       </ul>
       {contact.hours ? (
-        <p className="m-0 text-[0.85rem] text-[var(--ink-2)]">{t("support.hours", { hours: contact.hours })}</p>
+        <p className="m-0 text-label text-[var(--ink-2)]">{t("support.hours", { hours: contact.hours })}</p>
       ) : null}
     </div>
   );

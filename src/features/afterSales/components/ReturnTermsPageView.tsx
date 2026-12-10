@@ -33,11 +33,11 @@ export function ReturnTermsPageView() {
           {policy.data ? (
             <ReturnsPolicyList policy={policy.data} />
           ) : policy.isError ? (
-            <p role="alert" className="text-[13px] text-sa-muted">
+            <p role="alert" className="text-label text-sa-muted">
               {t("returnsPolicy.termsPage.loadFailed")}
             </p>
           ) : (
-            <p className="text-[13px] text-sa-muted">{t("returnsPolicy.loading")}</p>
+            <p className="text-label text-sa-muted">{t("returnsPolicy.loading")}</p>
           )}
         </section>
       </div>

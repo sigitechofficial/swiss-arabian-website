@@ -12,7 +12,7 @@ const crumbItems =
  * phones it is left out (it is the page's heading right below). Before, the crumbs shrank into
  * narrow columns and wrapped.
  */
-export const crumbsList = `${crumbItems} min-w-0 text-[0.78rem] [&_li]:shrink-0 [&_li]:whitespace-nowrap [&_li[aria-current=page]]:min-w-0 [&_li[aria-current=page]]:shrink [&_li[aria-current=page]]:overflow-hidden [&_li[aria-current=page]]:text-ellipsis [&_li[aria-current=page]]:font-normal [&_li[aria-current=page]]:text-[var(--ink-2,#6b5f53)] max-[767px]:[&_li[aria-current=page]]:hidden`;
+export const crumbsList = `${crumbItems} min-w-0 text-caption [&_li]:shrink-0 [&_li]:whitespace-nowrap [&_li[aria-current=page]]:min-w-0 [&_li[aria-current=page]]:shrink [&_li[aria-current=page]]:overflow-hidden [&_li[aria-current=page]]:text-ellipsis [&_li[aria-current=page]]:font-normal [&_li[aria-current=page]]:text-[var(--ink-2,#6b5f53)] max-[767px]:[&_li[aria-current=page]]:hidden`;
 
 /** Same plain crumbs as every other page: the current page is not bolded or darkened. */
 export const checkoutCrumbsList = crumbsList;
@@ -46,17 +46,17 @@ export const collectionEyebrow =
   "m-0 mb-3 text-[length:var(--fs-eyebrow,0.68rem)] font-semibold tracking-[var(--tracking-wide,0.18em)] text-[var(--beige,#e8d8bb)] uppercase";
 
 export const checkoutEyebrow =
-  "m-0 mb-3 text-[0.68rem] font-medium tracking-[0.08em] text-[var(--beige,#e8d8bb)] uppercase";
+  "m-0 mb-3 text-caption font-medium tracking-[0.08em] text-[var(--beige,#e8d8bb)] uppercase";
 
 export const cartEyebrow =
-  "m-0 mb-[0.85rem] text-[0.68rem] font-medium tracking-[0.08em] text-[var(--ink,#241f1b)] uppercase";
+  "m-0 mb-[0.85rem] text-caption font-medium tracking-[0.08em] text-[var(--ink,#241f1b)] uppercase";
 
 /** Eyebrow on cream confirmation / empty states (the page `p` color wins over beige). */
 export const stateEyebrow =
-  "m-0 mb-6 text-[0.68rem] font-medium tracking-[0.08em] text-[var(--ink-2,#5b5148)] uppercase";
+  "m-0 mb-6 text-caption font-medium tracking-[0.08em] text-[var(--ink-2,#5b5148)] uppercase";
 
 export const ocEyebrow =
-  "m-0 mb-[10px] text-[0.68rem] font-medium tracking-[0.08em] text-[var(--ink-2,#5b5148)] uppercase";
+  "m-0 mb-[10px] text-caption font-medium tracking-[0.08em] text-[var(--ink-2,#5b5148)] uppercase";
 
 export const collectionTitle =
   "m-0 font-[family-name:var(--font-display)] text-[clamp(2rem,3.6vw,3.15rem)] leading-[1.08] font-medium tracking-[-0.01em]";
@@ -79,13 +79,13 @@ export const ocEm = "text-[var(--copper,#8c4435)] not-italic";
 export const doneEm = "text-[var(--copper,#8c4435)] not-italic";
 
 export const collectionIntro =
-  "mt-[0.9rem] max-w-[52ch] text-[0.9375rem] leading-[1.7] text-[rgba(250,246,238,0.78)]";
+  "mt-[0.9rem] max-w-[52ch] text-body leading-[1.7] text-[rgba(250,246,238,0.78)]";
 
 export const cartLede =
-  "mt-4 max-w-[48ch] text-[0.8rem] leading-[1.55] font-normal text-[var(--ink-2,#5b5148)]";
+  "mt-4 max-w-[48ch] text-label leading-[1.55] font-normal text-[var(--ink-2,#5b5148)]";
 
 export const stateIntro =
-  "m-0 mb-6 max-w-none text-[0.9375rem] leading-[1.7] text-[var(--ink-2,#5b5148)]";
+  "m-0 mb-6 max-w-none text-body leading-[1.7] text-[var(--ink-2,#5b5148)]";
 
 export const gridBand = "bg-[var(--cream,#faf6ee)] pt-0 pb-[clamp(3rem,6vw,5rem)]";
 

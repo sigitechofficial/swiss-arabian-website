@@ -46,7 +46,7 @@ export function NavbarMobile({
     >
     <div className={mobileNav} id="mobile-nav">
       <div className={mobileNavHead}>
-        <h2 id="mobile-nav-title" className="m-0 text-[1rem] font-semibold">
+        <h2 id="mobile-nav-title" className="m-0 text-body-lg font-semibold">
           {t("nav.menu")}
         </h2>
         <button

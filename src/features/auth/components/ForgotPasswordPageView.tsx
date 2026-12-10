@@ -27,7 +27,7 @@ export function ForgotPasswordPageView() {
         <AuthSubmitButton disabled={form.formState.isSubmitting}>
           {form.formState.isSubmitting ? t("auth.sending") : t("auth.forgot.send")}
         </AuthSubmitButton>
-        <p className="text-center text-[12.5px] font-normal text-sa-secondary">
+        <p className="text-center text-caption font-normal text-sa-secondary">
           <LocaleLink className="font-medium text-[var(--sa-action-primary)]" href={loginHref}>
             {t("auth.backToSignIn")}
           </LocaleLink>
