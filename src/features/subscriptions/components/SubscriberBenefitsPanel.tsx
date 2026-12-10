@@ -161,8 +161,8 @@ export function SubscriberBenefitsCard({ view, signupsOpen }: { view: Subscriber
                 data-benefit={item.benefit}
                 className={`flex flex-col gap-1 rounded-2xl border border-sa-border bg-surface p-4 ${isSubscriber ? "" : "opacity-80"}`}
               >
-                <span className="text-[15px] font-semibold">{copy.title}</span>
-                <span className="text-[13px] text-sa-secondary">{copy.text}</span>
+                <span className="text-body font-semibold">{copy.title}</span>
+                <span className="text-label text-sa-secondary">{copy.text}</span>
                 {item.benefit === "BIRTHDAY_COUPON" && isSubscriber ? (
                   <BirthdayDetail birthday={view.birthday ?? null} />
                 ) : null}
@@ -205,15 +205,15 @@ function BirthdayDetail({ birthday }: { birthday: SubscriberBenefitsView["birthd
         <span dir="ltr" className="w-fit rounded-lg border border-dashed border-sa-input bg-section-soft px-2.5 py-1 font-mono text-sm font-semibold tracking-wide text-sa-primary">
           {birthday.coupon.code}
         </span>
-        <span className="text-[12.5px] text-sa-secondary">{t("subs.benefits.birthday.yourCode", { date })}</span>
+        <span className="text-label text-sa-secondary">{t("subs.benefits.birthday.yourCode", { date })}</span>
       </span>
     );
   }
   if (!birthday.dateOfBirthSet) {
     return (
       <span className="mt-1 flex flex-col gap-1" data-testid="birthday-add-dob">
-        <span className="text-[12.5px] text-sa-secondary">{t("subs.benefits.birthday.addDob")}</span>
-        <LocaleLink href="/account/profile" className="w-fit text-[13px] font-semibold text-terra underline underline-offset-2">
+        <span className="text-label text-sa-secondary">{t("subs.benefits.birthday.addDob")}</span>
+        <LocaleLink href="/account/profile" className="w-fit text-label font-semibold text-terra underline underline-offset-2">
           {t("subs.benefits.birthday.addDobCta")}
         </LocaleLink>
       </span>
@@ -241,11 +241,11 @@ function EarlyAccessDetail({ zoneCode }: { zoneCode: string }) {
           <li key={item.launchId} className="flex flex-col gap-0.5">
             <LocaleLink
               href={`/early-access/${encodeURIComponent(item.product.slug)}`}
-              className="w-fit text-[13px] font-semibold text-terra underline underline-offset-2"
+              className="w-fit text-label font-semibold text-terra underline underline-offset-2"
             >
               {item.product.title}
             </LocaleLink>
-            <span className="text-[12.5px] text-sa-secondary">{t("subs.benefits.earlyAccess.everyoneFrom", { date })}</span>
+            <span className="text-label text-sa-secondary">{t("subs.benefits.earlyAccess.everyoneFrom", { date })}</span>
           </li>
         );
       })}
