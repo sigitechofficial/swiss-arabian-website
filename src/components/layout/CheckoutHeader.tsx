@@ -12,7 +12,7 @@ import { NavbarBrand } from "./navbar/NavbarBrand";
 export function CheckoutHeader() {
   const t = useShopCopy();
   return (
-    <header className="sticky top-0 z-[100] border-b border-[var(--line,#d9ccb4)] bg-[var(--cream,#faf6ee)]">
+    <header className="sticky top-0 z-[100] border-b border-sa-border bg-page">
       <div className="mx-auto grid h-16 w-full max-w-[var(--chrome-content-max,1200px)] grid-cols-[1fr_auto_1fr] items-center gap-3 px-[var(--chrome-edge,1rem)] max-[767px]:h-14">
         <LocaleLink
           className="inline-flex min-h-11 items-center gap-1.5 justify-self-start text-[0.85rem] text-[var(--ink-2)] no-underline hover:text-copper"
