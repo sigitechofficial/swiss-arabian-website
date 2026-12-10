@@ -40,10 +40,24 @@ describe("Back closes the open sheet or dialog (UAE-G849)", () => {
     expect(outer).not.toHaveBeenCalled();
   });
 
-  it("closed on the page, it takes its entry off so Back goes to the page before", () => {
+  it("closed on the page, it takes its entry off so Back goes to the page before", async () => {
     const release = trackOverlayInHistory(vi.fn());
     release();
+    await new Promise((resolve) => setTimeout(resolve, 0));
     expect(backSpy).toHaveBeenCalledTimes(1);
+  });
+
+  it("opened again at once (React's double mount, a drawer that mounts open) keeps its entry", async () => {
+    const pushSpy = vi.spyOn(window.history, "pushState");
+    const close = vi.fn();
+    const first = trackOverlayInHistory(close);
+    first();
+    trackOverlayInHistory(close);
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(backSpy).not.toHaveBeenCalled();
+    expect(pushSpy).toHaveBeenCalledTimes(1);
+    expect(close).not.toHaveBeenCalled();
+    pushSpy.mockRestore();
   });
 
   it("closed by Back, it takes nothing more off", () => {
@@ -53,10 +67,11 @@ describe("Back closes the open sheet or dialog (UAE-G849)", () => {
     expect(backSpy).not.toHaveBeenCalled();
   });
 
-  it("steps over an overlay entry left behind by a link inside it", () => {
+  it("steps over an overlay entry left behind by a link inside it", async () => {
     const release = trackOverlayInHistory(vi.fn());
     window.history.replaceState({ page: "B" }, ""); // a link opened page B; the overlay closed
     release();
+    await new Promise((resolve) => setTimeout(resolve, 0));
     expect(backSpy).not.toHaveBeenCalled();
     back({ page: "A", __overlay: 1 }); // Back from B lands on the stale entry
     expect(backSpy).toHaveBeenCalledTimes(1);
