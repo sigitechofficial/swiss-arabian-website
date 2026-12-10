@@ -21,6 +21,7 @@ import { useRequestDate } from "../hooks/useRequestDate";
 import { requestUnitCount } from "../utils/requestUnits";
 import { orderDisplayNumber } from "@/features/orders/utils/orderDisplayNumber";
 import type { TrackingProof } from "@/features/tracking/api/orderTracking.service";
+import { tapArea } from "@/styles/tapArea";
 
 function statusTone(status: string): AccountStatusTone {
   switch (status?.toUpperCase()) {
@@ -59,7 +60,7 @@ export function ReturnRequestCard({
             {orderDisplayNumber(item) ? (
               <LocaleLink
                 href={`/account/orders/${item.orderId}`}
-                className="font-medium text-terra hover:underline"
+                className={`${tapArea} font-medium text-terra hover:underline`}
               >
                 {orderDisplayNumber(item)}
               </LocaleLink>
@@ -88,7 +89,7 @@ export function ReturnRequestCard({
       {expandable ? (
         <button
           type="button"
-          className="mt-3 text-label font-semibold text-terra hover:underline"
+          className={`${tapArea} mt-3 text-label font-semibold text-terra hover:underline`}
           onClick={() => setOpen((value) => !value)}
         >
           {open ? t("afterSales.hideDetails") : t("afterSales.viewDetails")}
@@ -143,7 +144,7 @@ export function ExchangeRequestCard({
             {orderDisplayNumber(item) ? (
               <LocaleLink
                 href={`/account/orders/${item.orderId}`}
-                className="font-medium text-terra hover:underline"
+                className={`${tapArea} font-medium text-terra hover:underline`}
               >
                 {orderDisplayNumber(item)}
               </LocaleLink>
@@ -176,7 +177,7 @@ export function ExchangeRequestCard({
       {expandable ? (
         <button
           type="button"
-          className="mt-3 text-label font-semibold text-terra hover:underline"
+          className={`${tapArea} mt-3 text-label font-semibold text-terra hover:underline`}
           onClick={() => setOpen((value) => !value)}
         >
           {open ? t("afterSales.hideDetails") : t("afterSales.viewDetails")}
@@ -204,7 +205,7 @@ export function ExchangeRequestCard({
             <li className="py-2.5 text-label">
               <LocaleLink
                 href={`/account/orders/${detail.data.money.replacementOrderId}`}
-                className="font-semibold text-terra hover:underline"
+                className={`${tapArea} font-semibold text-terra hover:underline`}
               >
                 {detail.data.money.replacementOrderNumber ?? t("afterSales.viewReplacement")}
               </LocaleLink>

@@ -5,6 +5,7 @@ import { LocaleLink } from "@/lib/i18n/LocaleLink";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
 
 import { useStockAlerts } from "../hooks/useStockAlerts";
+import { tapArea } from "@/styles/tapArea";
 
 /**
  * "Back-in-stock alerts": the products the shopper asked to be emailed about, each with a way to
@@ -27,7 +28,7 @@ export function AccountStockAlertsSection() {
           {items.map((item) => (
             <li key={item.id} className="flex items-center justify-between gap-4 text-label text-sa-primary">
               {item.slug ? (
-                <LocaleLink href={`/products/${item.slug}`} className="hover:underline">
+                <LocaleLink href={`/products/${item.slug}`} className={`${tapArea} hover:underline`}>
                   {item.productName}
                 </LocaleLink>
               ) : (
@@ -35,7 +36,7 @@ export function AccountStockAlertsSection() {
               )}
               <button
                 type="button"
-                className="shrink-0 text-label font-semibold text-terra hover:underline disabled:opacity-60"
+                className={`${tapArea} shrink-0 text-label font-semibold text-terra hover:underline disabled:opacity-60`}
                 disabled={cancel.isPending}
                 onClick={() => cancel.mutate(item.id)}
               >

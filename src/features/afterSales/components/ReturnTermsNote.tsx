@@ -3,6 +3,7 @@
 import { LocaleLink } from "@/lib/i18n/LocaleLink";
 import { TextWithLinks, linkSlots } from "@/lib/i18n/TextWithLinks";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
+import { tapArea } from "@/styles/tapArea";
 
 /**
  * One line before purchase pointing to the market's return terms (generated from
@@ -10,7 +11,7 @@ import { useShopCopy } from "@/lib/i18n/useShopCopy";
  */
 export function ReturnTermsNote({
   className,
-  linkClassName = "font-semibold text-terra underline",
+  linkClassName = `${tapArea} font-semibold text-terra underline`,
 }: {
   className?: string;
   /** The link's look (each brand passes its own). */

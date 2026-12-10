@@ -26,6 +26,7 @@ import {
   requestPhoneVerification,
 } from "@/features/auth/api/auth.service";
 import type { PhoneCodeChannel } from "@/features/auth/types/auth";
+import { tapArea } from "@/styles/tapArea";
 
 type VerifyState = {
   phoneId: string;
@@ -138,7 +139,7 @@ export function AccountPhonesSection() {
                     <div className="flex flex-wrap gap-3 text-caption font-semibold">
                       <button
                         type="button"
-                        className="text-terra hover:underline disabled:opacity-50"
+                        className={`${tapArea} text-terra hover:underline disabled:opacity-50`}
                         disabled={verification.state.busy}
                         onClick={() => void verification.confirm()}
                       >
@@ -146,13 +147,13 @@ export function AccountPhonesSection() {
                       </button>
                       <button
                         type="button"
-                        className="text-sa-secondary hover:underline disabled:opacity-50"
+                        className={`${tapArea} text-sa-secondary hover:underline disabled:opacity-50`}
                         disabled={verification.state.busy}
                         onClick={() => void verification.send(phone, "WHATSAPP")}
                       >
                         {t("account.verifyPhoneByWhatsApp")}
                       </button>
-                      <button type="button" className="text-sa-secondary hover:underline" onClick={verification.cancel}>
+                      <button type="button" className={`${tapArea} text-sa-secondary hover:underline`} onClick={verification.cancel}>
                         {t("account.cancel")}
                       </button>
                     </div>
@@ -163,7 +164,7 @@ export function AccountPhonesSection() {
                 {!phone.isVerified && verification.state?.phoneId !== phone.id ? (
                   <button
                     type="button"
-                    className="text-terra hover:underline disabled:opacity-50"
+                    className={`${tapArea} text-terra hover:underline disabled:opacity-50`}
                     disabled={busy}
                     onClick={() => void verification.send(phone)}
                   >
@@ -173,7 +174,7 @@ export function AccountPhonesSection() {
                 {!phone.isPrimary ? (
                   <button
                     type="button"
-                    className="text-terra hover:underline disabled:opacity-50"
+                    className={`${tapArea} text-terra hover:underline disabled:opacity-50`}
                     disabled={busy}
                     onClick={() => void setPrimary.unwrap(phone.id)}
                   >
@@ -182,7 +183,7 @@ export function AccountPhonesSection() {
                 ) : null}
                 <button
                   type="button"
-                  className="text-sa-secondary hover:text-terra hover:underline disabled:opacity-50"
+                  className={`${tapArea} text-sa-secondary hover:text-terra hover:underline disabled:opacity-50`}
                   disabled={busy}
                   onClick={() => {
                     if (window.confirm(t("account.removePhoneConfirm"))) {
@@ -255,7 +256,7 @@ export function AccountPhonesSection() {
       ) : (
         <button
           type="button"
-          className="mt-4 text-label font-semibold text-terra hover:underline"
+          className={`${tapArea} mt-4 text-label font-semibold text-terra hover:underline`}
           onClick={() => setAdding(true)}
         >
           {t("account.addPhone")}

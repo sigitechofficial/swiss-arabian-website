@@ -15,6 +15,7 @@ import {
   latestDateOfBirth,
   type DateOfBirthProblem,
 } from "../utils/dateOfBirth";
+import { tapArea } from "@/styles/tapArea";
 
 const PROBLEM_TEXT = {
   REQUIRED: "account.dateOfBirthError.required",
@@ -77,7 +78,7 @@ export function AccountDateOfBirthRow() {
         <button
           type="button"
           onClick={() => setEditing(true)}
-          className="shrink-0 text-caption font-semibold text-terra hover:underline"
+          className={`${tapArea} shrink-0 text-caption font-semibold text-terra hover:underline`}
         >
           {t("account.dateOfBirthAdd")}
         </button>

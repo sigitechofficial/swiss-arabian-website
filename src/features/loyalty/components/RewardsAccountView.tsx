@@ -28,6 +28,7 @@ import {
   RewardsTierHistory,
   RewardsTierSection,
 } from "./RewardsTierSection";
+import { tapArea } from "@/styles/tapArea";
 
 /**
  * UAE-G659: the market's birthday bonus with its real points, shown only while the market pays
@@ -48,7 +49,7 @@ function BirthdayBonusNote({ wallet }: { wallet: LoyaltyWalletView }) {
       {bonus.dateOfBirthOnFile ? null : (
         <LocaleLink
           href={`/account/profile#${DATE_OF_BIRTH_ID}`}
-          className="mt-2 inline-block text-caption font-semibold text-terra hover:underline"
+          className={`${tapArea} mt-2 inline-block text-caption font-semibold text-terra hover:underline`}
         >
           {t("loyalty.birthdayBonusAddDate")}
         </LocaleLink>
@@ -207,7 +208,7 @@ export function RewardsAccountView() {
         <button
           type="button"
           onClick={() => void wallet.refetch()}
-          className="mt-4 text-caption font-semibold text-terra hover:underline"
+          className={`${tapArea} mt-4 text-caption font-semibold text-terra hover:underline`}
         >
           {t("tryAgain")}
         </button>

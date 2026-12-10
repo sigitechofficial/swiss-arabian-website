@@ -18,6 +18,7 @@ import { MediaImage } from "@/components/ui/MediaImage";
 import { useStorefrontLogo } from "@/lib/storefront/StorefrontHostProvider";
 import { rewardsDate } from "../utils/loyaltyDates";
 import { useMarketTimeZone } from "@/lib/storefront/MarketTimeZoneProvider";
+import { tapArea } from "@/styles/tapArea";
 
 function windowCopy(days: number, t: Translator): string {
   return t("loyalty.window", { count: days });
@@ -368,7 +369,7 @@ export function RewardsTierHistory({
             <button
               type="button"
               onClick={onRetry}
-              className="mt-4 text-caption font-semibold text-terra hover:underline"
+              className={`${tapArea} mt-4 text-caption font-semibold text-terra hover:underline`}
             >
               {t("tryAgain")}
             </button>

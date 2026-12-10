@@ -60,7 +60,9 @@ export function PromotionQuickAdd({
             </span>
             <div className="flex min-w-0 flex-1 flex-col justify-center pe-11">
               {product.slug ? (
+                // The whole card opens the product (UAE-G869); the add button sits above this layer.
                 <LocaleLink
+                  className="after:absolute after:inset-0 after:content-['']"
                   href={`/products/${product.slug}`}
                   onClick={trackClick}
                 >
@@ -79,7 +81,7 @@ export function PromotionQuickAdd({
             </div>
             <button
               type="button"
-              className="absolute top-1/2 inset-e-3 grid size-8 -translate-y-1/2 cursor-pointer place-items-center rounded-full border border-[var(--ink,#241f1b)] bg-white p-0 text-[var(--ink,#241f1b)]! hover:bg-[var(--ink,#241f1b)]! hover:text-white! disabled:cursor-wait disabled:opacity-50"
+              className="absolute top-1/2 inset-e-3 z-[1] grid size-8 -translate-y-1/2 cursor-pointer after:absolute after:-inset-1.5 after:rounded-full after:content-[''] place-items-center rounded-full border border-[var(--ink,#241f1b)] bg-white p-0 text-[var(--ink,#241f1b)]! hover:bg-[var(--ink,#241f1b)]! hover:text-white! disabled:cursor-wait disabled:opacity-50"
               disabled={busy === product.sku}
               aria-label={`${addLabel} ${product.title}`}
               onClick={() => add(product)}

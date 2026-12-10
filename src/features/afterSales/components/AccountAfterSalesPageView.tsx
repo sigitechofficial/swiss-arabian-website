@@ -17,6 +17,7 @@ import {
 } from "./AfterSalesRequestCards";
 import { useHydrated } from "@/hooks/useHydrated";
 import { hasExchangePaymentReturn } from "../utils/exchangeMoney";
+import { tapArea } from "@/styles/tapArea";
 
 const KIND_TABS: { value: "returns" | "exchanges"; label: MessageKey }[] = [
   { value: "returns", label: "afterSales.returns" },
@@ -134,7 +135,7 @@ export function AccountAfterSalesPageView() {
         {feed.hasNextPage ? (
           <button
             type="button"
-            className="mt-6 text-label font-semibold text-terra hover:underline"
+            className={`${tapArea} mt-6 text-label font-semibold text-terra hover:underline`}
             onClick={() => feed.fetchNextPage()}
             disabled={feed.isFetchingNextPage}
           >

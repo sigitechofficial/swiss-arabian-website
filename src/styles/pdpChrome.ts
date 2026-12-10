@@ -1,3 +1,5 @@
+import { tapAreaOverlay } from "@/styles/tapArea";
+
 /** Tailwind stand-ins for the product detail page. */
 
 const play = "group-data-[reveal=play]:";
@@ -279,7 +281,7 @@ export const relatedTitle =
 
 export const relatedEm = "text-inherit not-italic";
 
-export const relatedAll =
+export const relatedAll = `${tapAreaOverlay} ` +
   "flex-none border-b border-[rgb(116_83_39/0.45)] pb-[2px] text-label font-semibold tracking-[var(--tracking-mid,0.08em)] text-copper uppercase no-underline transition-[border-color] duration-[var(--dur,0.4s)] ease-[var(--ease,ease)] hover:border-b-copper";
 
 export const relatedGrid =

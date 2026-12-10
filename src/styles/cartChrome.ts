@@ -1,3 +1,5 @@
+import { tapArea } from "@/styles/tapArea";
+
 /** Tailwind stand-ins for the bag drawer, bag page, and shared summary chrome. */
 
 export const drawerPanel =
@@ -23,7 +25,7 @@ export const drawerHead =
   "flex items-center justify-between gap-3 border-b border-[rgb(33_33_33/0.08)] px-[22px] pt-5 pb-3 [&_h2]:m-0 [&_h2]:font-[family-name:var(--font-display)] [&_h2]:text-title-sm [&_h2]:font-semibold [&_h2]:tracking-[0.01em] [&_h2]:text-[var(--ink,#1a1512)]";
 
 export const drawerClose =
-  "grid size-10 cursor-pointer place-items-center rounded-full border-0 bg-transparent text-inherit transition-colors duration-[var(--dur,0.2s)] ease-[var(--ease,ease)] hover:bg-[rgb(33_33_33/0.06)]";
+  "grid size-11 cursor-pointer place-items-center rounded-full border-0 bg-transparent text-inherit transition-colors duration-[var(--dur,0.2s)] ease-[var(--ease,ease)] hover:bg-[rgb(33_33_33/0.06)]";
 
 /** Bundle / promotion progress, pinned between the header and the scrolling lines. */
 export const drawerRail = "relative z-[1] shrink-0 pb-2 empty:hidden";
@@ -72,10 +74,14 @@ export const drawerLineImg =
  */
 export const drawerLineBody = "grid min-w-0 grid-cols-[minmax(7.25rem,max-content)_minmax(0,1fr)] items-center gap-1.5";
 
-export const drawerLineTop = "col-span-2 flex min-w-0 items-start justify-between gap-3";
+/**
+ * Name and price. On phones the price goes under the name and the name has three lines, so an
+ * edition number at the end is not cut off (UAE-G869: "THE COLLECTOR'S EDITION…").
+ */
+export const drawerLineTop = "col-span-2 flex min-w-0 items-start justify-between gap-3 max-[480px]:flex-col max-[480px]:gap-1";
 
 export const drawerLineName =
-  "m-0 min-w-0 text-label leading-[1.35] font-semibold break-words text-[var(--ink,#1a1512)] line-clamp-2";
+  "m-0 min-w-0 text-label leading-[1.35] font-semibold break-words text-[var(--ink,#1a1512)] line-clamp-2 max-[480px]:line-clamp-3";
 
 export const drawerLineMeta =
   "col-span-2 m-0 text-caption leading-snug text-[rgb(33_33_33/0.55)]";
@@ -93,13 +99,13 @@ export const drawerLineTagStrong =
 export const drawerLineActions = "contents";
 
 export const drawerLineQty =
-  "col-start-1 mt-1 inline-flex items-center justify-between justify-self-stretch overflow-hidden rounded-full border border-[rgb(33_33_33/0.14)] [&_button]:inline-flex [&_button]:h-8 [&_button]:w-8 [&_button]:cursor-pointer [&_button]:items-center [&_button]:justify-center [&_button]:border-0 [&_button]:bg-transparent [&_button]:text-base [&_button]:text-inherit [&_button]:[font:inherit] [&_button:disabled]:cursor-not-allowed [&_button:disabled]:opacity-35 [&_span]:min-w-6 [&_span]:flex-1 [&_span]:text-center [&_span]:text-label";
+  "col-start-1 mt-1 inline-flex items-center justify-between justify-self-stretch overflow-hidden rounded-full border border-[rgb(33_33_33/0.14)] [&_button]:inline-flex [&_button]:h-11 [&_button]:w-11 [&_button]:cursor-pointer [&_button]:items-center [&_button]:justify-center [&_button]:border-0 [&_button]:bg-transparent [&_button]:text-base [&_button]:text-inherit [&_button]:[font:inherit] [&_button:disabled]:cursor-not-allowed [&_button:disabled]:opacity-35 [&_span]:min-w-6 [&_span]:flex-1 [&_span]:text-center [&_span]:text-label";
 
 export const drawerLinePrice =
   "m-0 shrink-0 text-body-sm leading-none font-semibold whitespace-nowrap text-[var(--copper,#8c4435)]";
 
-export const drawerLineRemove =
-  "mt-1 cursor-pointer justify-self-end border-0 bg-transparent p-0 text-caption text-[rgb(33_33_33/0.5)] underline [font:inherit]";
+export const drawerLineRemove = `${tapArea} ` +
+  "mt-1 cursor-pointer justify-self-end border-0 bg-transparent text-caption text-[rgb(33_33_33/0.5)] underline [font:inherit]";
 
 export const cartRecs = "px-0 pt-4 pb-1";
 

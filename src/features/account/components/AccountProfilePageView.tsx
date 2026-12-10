@@ -26,6 +26,7 @@ import { AccountDateOfBirthRow } from "./AccountDateOfBirthRow";
 import { AccountStockAlertsSection } from "./AccountStockAlertsSection";
 import { AccountPageShell } from "./AccountPageShell";
 import { AccountPhonesSection } from "./AccountPhonesSection";
+import { tapArea } from "@/styles/tapArea";
 
 const MEASURE = "w-full max-w-[860px]";
 
@@ -42,7 +43,7 @@ function DetailRow({
 }) {
   const t = useShopCopy();
   const editClass =
-    "shrink-0 text-caption font-semibold text-terra hover:underline";
+    `${tapArea} shrink-0 text-caption font-semibold text-terra hover:underline`;
 
   return (
     <div className="flex items-start justify-between gap-4 border-b border-sa-border py-5">
@@ -214,7 +215,7 @@ function ProfileContent() {
             </p>
             <LocaleLink
               href="/account/reviews"
-              className="mt-2 inline-block text-caption font-semibold text-terra hover:underline"
+              className={`${tapArea} mt-2 inline-block text-caption font-semibold text-terra hover:underline`}
             >
               {t("account.manageReviews")}
             </LocaleLink>
@@ -235,7 +236,7 @@ function ProfileContent() {
               <button
                 type="button"
                 onClick={() => soon(t, t("account.passkeys"))}
-                className="text-label font-semibold text-terra hover:underline"
+                className={`${tapArea} text-label font-semibold text-terra hover:underline`}
               >
                 {t("account.addPasskey")}
               </button>
@@ -253,7 +254,7 @@ function ProfileContent() {
       <PrefBlock title={t("account.shippingAddresses")}>
         <LocaleLink
           href="/account/addresses"
-          className="text-label font-semibold text-terra hover:underline"
+          className={`${tapArea} text-label font-semibold text-terra hover:underline`}
         >
           {t("account.manageAddresses")}
         </LocaleLink>
@@ -262,7 +263,7 @@ function ProfileContent() {
       <PrefBlock title={t("account.paymentMethods")}>
         <LocaleLink
           href="/account/payments"
-          className="text-label font-semibold text-terra hover:underline"
+          className={`${tapArea} text-label font-semibold text-terra hover:underline`}
         >
           {t("account.viewPayments")}
         </LocaleLink>
@@ -281,7 +282,7 @@ function ProfileContent() {
           <button
             type="button"
             onClick={() => soon(t, t("account.deletion"))}
-            className="text-caption text-sa-secondary hover:text-terra hover:underline"
+            className={`${tapArea} text-caption text-sa-secondary hover:text-terra hover:underline`}
           >
             {t("account.delete")}
           </button>

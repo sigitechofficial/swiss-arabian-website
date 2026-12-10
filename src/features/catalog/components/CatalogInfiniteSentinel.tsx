@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
+import { tapArea } from "@/styles/tapArea";
 
 export function CatalogInfiniteSentinel({
   disabled,
@@ -47,7 +48,7 @@ export function CatalogInfiniteSentinel({
       ) : nextHref && !disabled ? (
         <a
           href={nextHref}
-          className="text-label text-[var(--ink,#241f1b)] underline underline-offset-4"
+          className={`${tapArea} text-label text-[var(--ink,#241f1b)] underline underline-offset-4`}
           onClick={(event) => {
             // With JavaScript the next products load in place (infinite scroll).
             event.preventDefault();

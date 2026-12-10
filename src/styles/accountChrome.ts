@@ -1,3 +1,5 @@
+import { tapArea } from "@/styles/tapArea";
+
 /**
  * Tailwind stand-ins for the signed-in account area. Same language as the bag
  * and checkout: cream page, white hairline cards, copper accents, small caps
@@ -40,7 +42,7 @@ export const accountPanelHead =
 export const accountPanelTitle =
   "m-0 font-sans text-caption font-semibold tracking-[0.1em] text-[var(--ink)] uppercase";
 
-export const accountPanelLink =
+export const accountPanelLink = `${tapArea} ` +
   "inline-flex shrink-0 items-center gap-1 text-caption font-medium text-[var(--copper,#8c4435)] no-underline hover:underline";
 
 export const accountPanelBody = "px-6 py-5 max-[599px]:px-5";

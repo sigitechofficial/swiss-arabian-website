@@ -15,6 +15,7 @@ import { useAccountWishlist } from "../hooks/useAccountWishlist";
 import { useCardOffers } from "@/features/promotions/hooks/useCardOffers";
 import { WishlistHeartButton } from "./WishlistHeartButton";
 import { wishlistBand, wishlistGrid } from "@/styles/shopChrome";
+import { tapArea } from "@/styles/tapArea";
 
 type AccountWishlistPageViewProps = {
   title: string;
@@ -50,7 +51,7 @@ export function AccountWishlistPageView({ title }: AccountWishlistPageViewProps)
             <button
               type="button"
               onClick={() => void refetch()}
-              className="mt-4 text-caption font-semibold text-terra hover:underline"
+              className={`${tapArea} mt-4 text-caption font-semibold text-terra hover:underline`}
             >
               {t("tryAgain")}
             </button>
@@ -91,7 +92,7 @@ export function AccountWishlistPageView({ title }: AccountWishlistPageViewProps)
                     onClick={() => {
                       void clear.unwrap().finally(() => setConfirmClear(false));
                     }}
-                    className="cursor-pointer font-semibold text-terra hover:underline disabled:opacity-50"
+                    className={`${tapArea} cursor-pointer font-semibold text-terra hover:underline disabled:opacity-50`}
                   >
                     {clear.isPending ? t("wishlist.removing") : t("wishlist.yesClear")}
                   </button>

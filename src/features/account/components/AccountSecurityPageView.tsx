@@ -12,6 +12,7 @@ import { accountContainer } from "../constants/accountLayout";
 import { AccountPageShell } from "./AccountPageShell";
 import { AccountPageTitle } from "./AccountPageTitle";
 import { PasswordRevealButton } from "@/components/ui/PasswordRevealButton";
+import { tapArea } from "@/styles/tapArea";
 
 function PasswordField({
   id,
@@ -123,7 +124,7 @@ export function AccountSecurityPageView() {
 
         <p className="mt-4 max-w-[560px] text-caption text-sa-secondary">
           {t("account.security.forgot")}{" "}
-          <LocaleLink className="font-semibold text-terra hover:underline" href="/forgot-password">
+          <LocaleLink className={`${tapArea} font-semibold text-terra hover:underline`} href="/forgot-password">
             {t("account.security.reset")}
           </LocaleLink>
           {t("orders.guestEnd")}
