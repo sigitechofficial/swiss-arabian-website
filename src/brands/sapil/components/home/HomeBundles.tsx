@@ -63,7 +63,7 @@ export function HomeBundles({ bundles }: { bundles: Bundle[] }) {
           {...sectionTitleProps(first?.row.title, t("home.bundlesTitle"), t("home.bundlesAccent"))}
           actions={<p className="text-sapil-ink-2 max-w-[46ch] mt-[12px]">{first?.row.subtitle ?? first?.description ?? t("home.bundlesText")}</p>}
         />
-        <div className="grid grid-cols-4 gap-[24px] max-900:grid-cols-none max-900:grid-flow-col max-900:auto-cols-[78%] max-900:gap-[14px] max-900:overflow-x-auto max-900:snap-x max-900:snap-mandatory max-900:scroll-px-sapil-gut max-900:[scrollbar-width:none] max-900:-mx-sapil-gut max-900:px-sapil-gut">
+        <div className={cx("grid grid-cols-4 gap-[24px] max-900:grid-cols-none max-900:grid-flow-col", bundles.length > 1 ? "max-900:auto-cols-[78%]" : "max-900:auto-cols-[100%]", "max-900:gap-[14px] max-900:overflow-x-auto max-900:snap-x max-900:snap-mandatory max-900:scroll-px-sapil-gut max-900:[scrollbar-width:none] max-900:-mx-sapil-gut max-900:px-sapil-gut")}>
           {bundles.map((b, bi) => {
             const n = b.products.length;
             const canAdd = sellableAll(b.products);
@@ -82,7 +82,8 @@ export function HomeBundles({ bundles }: { bundles: Bundle[] }) {
                   )}
                   <span>{t("home.bundleBottles", { count: n })}</span>
                 </span>
-                <span aria-hidden="true" className="absolute left-[6%] right-[6%] top-[13%] bottom-[36%]">
+                {/* Phones: the bottles take the room left between the top row and the text, so a long title never runs into them. */}
+                <span aria-hidden="true" className="absolute left-[6%] right-[6%] top-[13%] bottom-[36%] max-900:relative max-900:inset-auto max-900:flex-1 max-900:min-h-[140px] max-900:my-[12px]">
                   {b.products.map(({ product: p }, i) => {
                     const x = i - (n - 1) / 2;
                     if (!p.imageUrl) return null;

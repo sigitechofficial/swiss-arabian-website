@@ -294,8 +294,12 @@ export interface CancelItemInput {
 export interface CancelItemsPreview {
   /** Every item chosen: the whole order would be cancelled. */
   wholeOrder: boolean;
-  /** Cash on delivery: nothing to refund, the courier collects less. */
+  /** Cash on delivery: the courier collects less; gift card / points above the new total come back. */
   cashOnDelivery: boolean;
+  /** Cash the courier collects after the cancel (new total minus gift card, points, credit). */
+  cashOnDeliveryAmount?: string | null;
+  /** Cash the courier would collect without the cancel. */
+  cashOnDeliveryAmountBefore?: string | null;
   cancelledAmount: string;
   offerAdjustmentAmount: string;
   deliveryChargeAmount: string;

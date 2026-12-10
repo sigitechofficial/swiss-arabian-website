@@ -3,6 +3,8 @@
   "viewProduct": "View {name}",
   "imageAlt": "{name} bottle",
   "addToBagNamed": "Add {name} to bag",
+  "add": "Add",
+  "added": "Added",
   "addedToBag": "{name} added to your bag",
   "addedManyToBag": "{count} × {name} added to your bag",
   "quickView": "Quick view",

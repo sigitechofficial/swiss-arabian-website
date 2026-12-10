@@ -1724,6 +1724,7 @@
   "pdpVideo.close": "Close video",
   "pdpVideo.expand": "Expand video",
   "pdpVideo.shrink": "Shrink video",
+  "pdpVideo.pictureInPicture": "Play video in a floating window",
   "promotions.applied.list": "Applied offers",
   "promotions.applied.status": "Applied",
   "promotions.applied.amount": "Applied · {amount}",

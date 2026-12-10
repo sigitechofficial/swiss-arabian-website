@@ -119,22 +119,25 @@ export function SapilOrderView({
       <header
         className={cx(
           "grid grid-cols-[auto_minmax(0,1fr)_auto] gap-[28px] items-center rounded-[32px] py-[40px] px-[44px] mt-[24px] mb-[20px]",
-          "max-900:grid-cols-[minmax(0,1fr)] max-900:py-[28px] max-900:px-[22px] max-900:gap-[16px] max-900:rounded-[24px]",
+          // Phones and tablets: one centred column, the mark centred above the text.
+          "max-900:grid-cols-[minmax(0,1fr)] max-900:justify-items-center max-900:text-center max-900:py-[28px] max-900:px-[22px] max-900:gap-[16px] max-900:rounded-[24px]",
           HERO_BG[tone],
         )}
       >
         <HeroMark tone={tone} />
         <div className="min-w-0">
-          <Eyebrow>{eyebrow}</Eyebrow>
+          {/* Taller lines so a wrapped order number reads as two lines; on small screens an
+              action in the eyebrow (copy) sits centred on its own line below it. */}
+          <Eyebrow className="!leading-[1.7] max-900:flex max-900:flex-col max-900:items-center max-900:gap-[10px]">{eyebrow}</Eyebrow>
           {/* `.order-ref`: an order number is a code, not a word. On small screens it takes its
               own line at a smaller size and may break anywhere, instead of wrapping mid-code. */}
           <h1 className="font-sapil-display font-[400] text-[clamp(36px,4vw,56px)] leading-[1.02] mt-[10px] mb-[12px] [&_.serif]:font-sapil-serif [&_.order-ref]:[overflow-wrap:anywhere] max-600:[&_.order-ref]:block max-600:[&_.order-ref]:text-[0.62em] max-600:[&_.order-ref]:leading-[1.1] max-600:[&_.order-ref]:mt-[4px]">
             {headline}
           </h1>
-          {intro ? <p className="text-sapil-ink-2 max-w-[62ch]">{intro}</p> : null}
+          {intro ? <p className="text-sapil-ink-2 max-w-[62ch] max-900:mx-auto">{intro}</p> : null}
         </div>
         {highlight ? (
-          <div className="bg-sapil-white rounded-[22px] py-[20px] px-[24px] text-center min-w-[190px] max-900:text-start max-900:min-w-0">
+          <div className="bg-sapil-white rounded-[22px] py-[20px] px-[24px] text-center min-w-[190px] max-900:min-w-0 max-900:w-full">
             <small className="block text-[12px] font-[600] tracking-[.1em] uppercase text-sapil-muted">{highlight.label}</small>
             <b className="block font-sapil-sans font-[700] text-[26px] leading-[1.2] tracking-[-.02em] mt-[6px] mb-[2px] tabular-nums">
               {highlight.value}

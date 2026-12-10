@@ -46,6 +46,10 @@ export type ProductCardProps = {
   viewLabel?: string;
   /** accessible name of the + button; defaults to "Add {name} to bag" */
   addLabel?: string;
+  /** visible word on the phone add button ("Add"): a filled pill instead of the round + */
+  addText?: ReactNode;
+  /** word shown on that pill while `added` ("Added") */
+  addedText?: ReactNode;
   /** a status pill in the badge spot (e.g. "Out of stock"); wins over the −% badge */
   badge?: ReactNode;
   /** small round controls at the tile's top end corner (wishlist, quick view) */
@@ -85,6 +89,8 @@ export function ProductCard({
   quickLabel = "Shop Now",
   viewLabel,
   addLabel,
+  addText,
+  addedText,
   badge,
   actions,
   footer,
@@ -97,7 +103,9 @@ export function ProductCard({
     <article className={cx("group relative flex flex-col font-[300]", className)}>
       <div
         style={tintStyle("--sapil-tile", tile)}
-        className="relative aspect-[1/1.5] rounded-[18px] bg-sapil-tile overflow-hidden w-full max-749:rounded-[16px]"
+        // clip, not hidden: the zoomed image overflows, and a hidden-overflow box can be scrolled
+        // (focusing the add button scrolled the bottle out of place). A clip box never scrolls.
+        className="relative aspect-[1/1.5] rounded-[18px] bg-sapil-tile overflow-clip w-full max-749:rounded-[16px]"
       >
         {badge || discountPercent ? (
           <span className="absolute top-[12px] start-[12px] z-[3] bg-sapil-white text-sapil-sale rounded-full py-[5px] px-[10px] text-[12px] font-[700] pointer-events-none">
@@ -132,12 +140,19 @@ export function ProductCard({
             type="button"
             onClick={onAdd}
             aria-label={addLabel ?? `Add ${name} to bag`}
-            className={cx(
-              "absolute end-[14px] bottom-[14px] z-[4] w-[48px] h-[48px] rounded-full border border-sapil-white hidden max-749:grid place-items-center [transition:background_.2s,color_.2s] [&_svg]:w-[20px] [&_svg]:h-[20px]",
-              added ? "bg-sapil-ok text-sapil-white" : "bg-sapil-white text-sapil-accent hover:bg-sapil-ink hover:text-sapil-white",
-            )}
+            className={
+              addText
+                ? cx(
+                    "absolute end-[12px] bottom-[12px] z-[4] h-[36px] min-w-[64px] px-[16px] rounded-full hidden max-749:inline-flex items-center justify-center text-[13px] font-[600] text-sapil-white shadow-[0_6px_14px_-8px_rgba(20,40,80,.55)] [transition:background_.2s,transform_.18s] active:[transform:scale(.95)]",
+                    added ? "bg-sapil-ok" : "bg-sapil-accent",
+                  )
+                : cx(
+                    "absolute end-[14px] bottom-[14px] z-[4] w-[48px] h-[48px] rounded-full border border-sapil-white hidden max-749:grid place-items-center [transition:background_.2s,color_.2s] [&_svg]:w-[20px] [&_svg]:h-[20px]",
+                    added ? "bg-sapil-ok text-sapil-white" : "bg-sapil-white text-sapil-accent hover:bg-sapil-ink hover:text-sapil-white",
+                  )
+            }
           >
-            <PlusIcon />
+            {addText ? (added && addedText ? addedText : addText) : <PlusIcon />}
           </button>
         )}
       </div>

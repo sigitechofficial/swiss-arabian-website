@@ -31,10 +31,10 @@ export type SectionHeadProps = {
 /** v9 `.sec-head`: eyebrow + serif h2 with an italic accent, optional lead and actions. */
 export function SectionHead({ eyebrow, title, accent, description, actions, as: H = "h2", id, className }: SectionHeadProps) {
   return (
-    <div className={cx("flex items-end justify-between gap-[24px] mb-[40px] flex-wrap", className)}>
+    <div className={cx("flex items-end justify-between gap-[24px] mb-[32px] max-749:mb-[24px] flex-wrap", className)}>
       <div>
-        {/* v9 quirk kept on purpose: `.sec-head p` also hits the eyebrow (12px top margin, ink-2) */}
-        {eyebrow && <Eyebrow className="mt-[12px] mb-[14px] !text-sapil-ink-2 max-w-[46ch]">{eyebrow}</Eyebrow>}
+        {/* v9 `.sec-head p` gives the eyebrow ink-2; its 12px top margin is dropped (extra gap above every section) */}
+        {eyebrow && <Eyebrow className="mb-[14px] !text-sapil-ink-2 max-w-[46ch]">{eyebrow}</Eyebrow>}
         <H
           id={id}
           // As plain text (SEO audit p5, p12) it stays a heading for screen readers.
