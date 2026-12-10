@@ -21,6 +21,7 @@ import { useCartStore } from "@/stores/useCartStore";
 import { useUiStore } from "@/stores/useUiStore";
 import { useSapilCopy } from "../../i18n/SapilCopy";
 import { SapilFooterView } from "./SapilFooter";
+import { SapilCheckoutHeader } from "./SapilCheckoutHeader";
 import { SapilHeader, type SapilLogo } from "./SapilHeader";
 import { SapilLocaleSwitcher } from "./SapilLocaleSwitcher";
 import { SapilMarketMenu } from "./SapilMarketMenu";
@@ -47,8 +48,20 @@ function useSapilLogo(): SapilLogo {
 /**
  * The Sapil chrome around every page: top bar (announcement, market and language), header, "Shop by" row, phone
  * menu, search, footer, toasts and the bag. Data comes from the shared hooks and stores.
+ *
+ * `chrome="checkout"` (C118) swaps the top bar, header, "Shop by" row, phone menu, search and country prompt for
+ * the checkout's own header; the footer, toasts and the bag (checkout's "Bag" step opens it) stay.
  */
-export function SapilChrome({ children, beforeFooter }: { children: ReactNode; beforeFooter?: ReactNode }) {
+export function SapilChrome({
+  children,
+  beforeFooter,
+  chrome = "shop",
+}: {
+  children: ReactNode;
+  beforeFooter?: ReactNode;
+  chrome?: "shop" | "checkout";
+}) {
+  const checkout = chrome === "checkout";
   const t = useSapilCopy();
   const price = useSapilPrice();
   const logo = useSapilLogo();
@@ -99,44 +112,50 @@ export function SapilChrome({ children, beforeFooter }: { children: ReactNode; b
       >
         {t("common.skipToContent")}
       </a>
-      <SapilTopBar
-        items={announcementPending ? [] : announcement.items}
-        intervalMs={announcement.rotationIntervalMs}
-        pending={announcementPending}
-        tools={<SapilMarketMenu compact />}
-      />
-      <SapilHeader
-        logo={logo}
-        menu={menu}
-        menuLoading={isLoading}
-        pathname={pathname}
-        bagCount={bagCount}
-        accountHref={accountHref}
-        onOpenMenu={() => setMenuOpen(true)}
-        onOpenSearch={openSearch}
-        onOpenBag={() => setCartOpen(true)}
-      />
-      {shopByPending ? (
-        <div aria-hidden="true" data-sapil-reserve="shop-by" className="bg-sapil-white border-b border-sapil-line h-[55px] max-760:h-[53px]" />
+      {checkout ? (
+        <SapilCheckoutHeader logo={logo} />
       ) : (
-        <SapilShopBy
-          chips={chips}
-          pathname={pathname}
-          currency={settings.currencyCode}
-          priceEditTiers={settings.priceEditTiers}
-          freeDeliveryThreshold={settings.freeDeliveryThreshold}
-          cashOnDelivery={settings.cashOnDelivery}
-        />
+        <>
+          <SapilTopBar
+            items={announcementPending ? [] : announcement.items}
+            intervalMs={announcement.rotationIntervalMs}
+            pending={announcementPending}
+            tools={<SapilMarketMenu compact />}
+          />
+          <SapilHeader
+            logo={logo}
+            menu={menu}
+            menuLoading={isLoading}
+            pathname={pathname}
+            bagCount={bagCount}
+            accountHref={accountHref}
+            onOpenMenu={() => setMenuOpen(true)}
+            onOpenSearch={openSearch}
+            onOpenBag={() => setCartOpen(true)}
+          />
+          {shopByPending ? (
+            <div aria-hidden="true" data-sapil-reserve="shop-by" className="bg-sapil-white border-b border-sapil-line h-[55px] max-760:h-[53px]" />
+          ) : (
+            <SapilShopBy
+              chips={chips}
+              pathname={pathname}
+              currency={settings.currencyCode}
+              priceEditTiers={settings.priceEditTiers}
+              freeDeliveryThreshold={settings.freeDeliveryThreshold}
+              cashOnDelivery={settings.cashOnDelivery}
+            />
+          )}
+          <SapilPhoneMenu
+            open={menuOpen}
+            onClose={closeMenu}
+            logo={logo}
+            menu={menu}
+            quickLinks={[...chips, ...(sale ? [sale] : [])]}
+            accountHref={accountHref}
+            onOpenSearch={openSearch}
+          />
+        </>
       )}
-      <SapilPhoneMenu
-        open={menuOpen}
-        onClose={closeMenu}
-        logo={logo}
-        menu={menu}
-        quickLinks={[...chips, ...(sale ? [sale] : [])]}
-        accountHref={accountHref}
-        onOpenSearch={openSearch}
-      />
       <main id="main" className="flex flex-1 flex-col">
         {children}
       </main>
@@ -152,9 +171,9 @@ export function SapilChrome({ children, beforeFooter }: { children: ReactNode; b
         legalEnd={<SapilLocaleSwitcher />}
         socialLinks={socialLinks}
       />
-      <SapilSearchDialog />
+      {checkout ? null : <SapilSearchDialog />}
       <SapilToastHost />
-      <SapilCountryPrompt />
+      {checkout ? null : <SapilCountryPrompt />}
       <SapilBagDrawer />
       <GiftChoiceHost Modal={SapilGiftChoiceDialog} />
     </div>
