@@ -11,7 +11,7 @@ import { intlLocale } from "@/lib/i18n/locales";
 import { useShopLocale } from "@/lib/i18n/ShopLocaleProvider";
 import { useSapilCopy } from "../../i18n/SapilCopy";
 import { SapilWriteReview } from "./SapilWriteReview";
-import { Button, Stars, Wrap } from "../../ui";
+import { Button, SECTION_PAD, Stars, Wrap } from "../../ui";
 import { cx, SAPIL_PASTELS } from "../../ui/shared";
 import { useMarketTimeZone } from "@/lib/storefront/MarketTimeZoneProvider";
 
@@ -51,7 +51,7 @@ export function PdpReviews({
   const [writing, setWriting] = useState(false);
 
   return (
-    <section id="reviews" aria-labelledby="reviews-heading" className="pt-[40px] pb-[64px] max-900:pt-[32px] max-900:pb-[48px] scroll-mt-[96px]">
+    <section id="reviews" aria-labelledby="reviews-heading" className={`${SECTION_PAD} scroll-mt-[96px]`}>
       <Wrap>
         <div className="flex justify-between items-end gap-[16px] mb-[28px] flex-wrap">
           <div>

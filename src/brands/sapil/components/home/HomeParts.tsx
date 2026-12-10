@@ -1,5 +1,5 @@
 import { Fragment, type ReactNode } from "react";
-import { Serif, cx } from "../../ui";
+import { SECTION_PAD, Serif, cx } from "../../ui";
 import type { TextPart } from "./cmsSections";
 
 /** Text with its emphasised part in the italic serif (v9 `.serif`). */
@@ -39,7 +39,9 @@ export function sectionTitleProps(parts: TextPart[] | undefined, title: ReactNod
   return parts?.length ? { title: <TitleParts parts={parts} /> } : { title, accent };
 }
 
-/** A home section (v9 rhythm: 64px top and bottom, 48px at ≤900px). */
+/** One vertical rhythm for every home section (desktop / tablet / phone): the shared section padding. */
+export const HOME_SECTION_PAD = SECTION_PAD;
+
 export function HomeSection({
   id,
   band,
@@ -61,7 +63,7 @@ export function HomeSection({
       id={id}
       aria-label={label}
       aria-labelledby={labelledBy}
-      className={cx("py-[64px] max-900:py-[48px] scroll-mt-[88px]", band && "bg-sapil-white", className)}
+      className={cx(HOME_SECTION_PAD, "scroll-mt-[88px]", band && "bg-sapil-white", className)}
     >
       {children}
     </section>

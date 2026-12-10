@@ -6,8 +6,9 @@ import { useSapilCopy } from "../../i18n/SapilCopy";
 import { Button, Chip, EYEBROW, Wrap, cx, tintValue } from "../../ui";
 import { useSapilPrice } from "../shared/useSapilPrice";
 import type { Mood } from "./cmsSections";
-import { SapilProductCard } from "../product";
+import { SapilProductCard, SapilProductRow } from "../product";
 import { useAddBundle } from "./HomeBundles";
+import { HOME_SECTION_PAD } from "./HomeParts";
 
 const C = 200;
 const R = 200;
@@ -38,6 +39,11 @@ function randomOther(current: number, count: number): number {
   return (current + step) % count;
 }
 
+/** Phones (v9 ≤749px): the result is under the wheel, out of view after a spin. */
+function isPhone() {
+  return typeof window !== "undefined" && window.matchMedia("(max-width: 749px)").matches;
+}
+
 function reduced() {
   return typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 }
@@ -56,6 +62,7 @@ export function MoodWheel({ eyebrow, heading, spinLabel, moods }: { eyebrow: str
   const [duration, setDuration] = useState(0);
   const [tick, setTick] = useState(0);
   const timer = useRef<number | null>(null);
+  const result = useRef<HTMLDivElement>(null);
   const { added, add } = useAddBundle();
   useEffect(() => () => {
     if (timer.current) window.clearTimeout(timer.current);
@@ -72,6 +79,12 @@ export function MoodWheel({ eyebrow, heading, spinLabel, moods }: { eyebrow: str
         setSpinning(false);
         setTick((n) => n + 1);
         setCurrent(i);
+        // On phones, bring the chosen mood and its products into view.
+        if (isPhone()) {
+          window.requestAnimationFrame(() =>
+            result.current?.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" }),
+          );
+        }
       },
       reduce ? 30 : dur * 1000 + 60,
     );
@@ -91,7 +104,7 @@ export function MoodWheel({ eyebrow, heading, spinLabel, moods }: { eyebrow: str
       id="mood"
       aria-label={heading ?? t("home.moodLabel")}
       style={{ "--sapil-mood": tintValue(mood.color) } as CSSProperties}
-      className="py-[64px] max-900:py-[48px] bg-sapil-mood [transition:background_.7s_var(--sapil-ease)] overflow-hidden scroll-mt-[88px]"
+      className={`${HOME_SECTION_PAD} bg-sapil-mood [transition:background_.7s_var(--sapil-ease)] overflow-hidden scroll-mt-[88px]`}
     >
       <Wrap>
         <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)] gap-[72px] items-center max-900:grid-cols-1 max-900:gap-[40px]">
@@ -162,6 +175,7 @@ export function MoodWheel({ eyebrow, heading, spinLabel, moods }: { eyebrow: str
               <b className="font-sapil-serif font-[400] text-[clamp(20px,2.2vw,28px)] leading-[1]">{t("home.moodSpinBig")}</b>
             </button>
           </div>
+          <div ref={result} className="scroll-mt-[72px]">
           <div key={current} aria-live="polite" className="max-900:text-center">
             <p className={cx(EYEBROW, "animate-[sapil-rise_.55s_var(--sapil-ease)_both]")}>{eyebrow ?? t("home.moodEyebrow")}</p>
             <p role="heading" aria-level={2} className="sapil-h text-[clamp(48px,6vw,88px)] mt-[12px] mb-[8px] !tracking-[-.03em] animate-[sapil-rise_.55s_var(--sapil-ease)_both]">{mood.name}</p>
@@ -169,7 +183,7 @@ export function MoodWheel({ eyebrow, heading, spinLabel, moods }: { eyebrow: str
               {mood.line}
               {mood.notes.length ? ` ${t("home.moodNotes", { notes: mood.notes.join(", ").toLowerCase() })}` : null}
             </p>
-            <div className="grid grid-cols-3 gap-[16px] mb-[28px] text-start max-900:grid-cols-none max-900:grid-flow-col max-900:auto-cols-[58%] max-900:overflow-x-auto max-900:snap-x max-900:snap-mandatory max-900:scroll-px-sapil-gut max-900:[scrollbar-width:none] max-900:-mx-sapil-gut max-900:mb-[24px] max-900:px-sapil-gut">
+            <div className="grid grid-cols-3 gap-[16px] mb-[28px] text-start max-900:grid-cols-none max-900:grid-flow-col max-900:auto-cols-[58%] max-900:overflow-x-auto max-900:snap-x max-900:snap-mandatory max-900:scroll-px-sapil-gut max-900:[scrollbar-width:none] max-900:-mx-sapil-gut max-900:mb-[24px] max-900:px-sapil-gut max-749:hidden">
               {mood.products.slice(0, 3).map(({ product }) => (
                 <div key={product.id} className="max-900:snap-start [&_.sapil-h]:!text-[15px] [&_.tabular-nums]:!text-[15px]">
                   {/* white tiles: the cards sit on the mood's coloured band */}
@@ -177,11 +191,20 @@ export function MoodWheel({ eyebrow, heading, spinLabel, moods }: { eyebrow: str
                 </div>
               ))}
             </div>
+            {/* Phones: all three at once, as compact rows with a filled "Add" button. */}
+            <ul className="hidden max-749:flex flex-col gap-[10px] mb-[24px]">
+              {mood.products.slice(0, 3).map(({ product }) => (
+                <li key={product.id} className="bg-sapil-card rounded-[16px] p-[10px] pe-[12px] shadow-sapil">
+                  <SapilProductRow product={product} />
+                </li>
+              ))}
+            </ul>
             {sellable.length > 1 && currency ? (
               <Button onClick={() => add(mood.id, sellable)} className={cx(added === mood.id && "!bg-sapil-ok")}>
                 {t("home.moodAddAll", { count: sellable.length, price: price(total, currency) })}
               </Button>
             ) : null}
+          </div>
           </div>
         </div>
         <div role="group" aria-label={t("home.moodChoose")} className="flex flex-wrap gap-[8px] mt-[40px] justify-center">

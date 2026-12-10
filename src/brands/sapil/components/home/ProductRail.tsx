@@ -7,7 +7,7 @@ import { SapilProductCard } from "../product";
 import { SapilLink } from "../shared/SapilLink";
 import type { HomeProduct } from "./cmsSections";
 import { HomeSection } from "./HomeParts";
-import { RailControls, useRail } from "./useRail";
+import { RAIL_HEAD_DESKTOP_ONLY, RailControls, RailFooter, useRail } from "./useRail";
 
 export type ProductRailProps = {
   sectionId: string;
@@ -17,7 +17,7 @@ export type ProductRailProps = {
   accent?: ReactNode;
   description?: ReactNode;
   products: HomeProduct[];
-  /** "Shop all …" link beside the arrows (top sellers) */
+  /** "Shop all …" link beside the arrows (top sellers); under the rail on phones */
   viewAll?: { label: string; href: string } | null;
 };
 
@@ -30,6 +30,11 @@ export function ProductRail({ sectionId, band, eyebrow, title, accent, descripti
   const headingId = useId();
   const { railRef, ...rail } = useRail<HTMLDivElement>(24);
   const controls = <RailControls atStart={rail.atStart} atEnd={rail.atEnd} prev={rail.prev} next={rail.next} />;
+  const shopAll = viewAll ? (
+    <Button variant="link" href={viewAll.href} LinkComponent={SapilLink}>
+      {viewAll.label}
+    </Button>
+  ) : null;
   return (
     <HomeSection id={sectionId} band={band} labelledBy={headingId}>
       <Wrap>
@@ -41,16 +46,10 @@ export function ProductRail({ sectionId, band, eyebrow, title, accent, descripti
           accent={accent}
           description={description}
           actions={
-            viewAll ? (
-              <div className="flex gap-[24px] items-center">
-                <Button variant="link" href={viewAll.href} LinkComponent={SapilLink}>
-                  {viewAll.label}
-                </Button>
-                {controls}
-              </div>
-            ) : (
-              controls
-            )
+            <div className={`flex gap-[24px] items-center ${RAIL_HEAD_DESKTOP_ONLY}`}>
+              {shopAll}
+              {controls}
+            </div>
           }
         />
         <div
@@ -65,6 +64,7 @@ export function ProductRail({ sectionId, band, eyebrow, title, accent, descripti
             </div>
           ))}
         </div>
+        <RailFooter start={shopAll} controls={controls} />
       </Wrap>
     </HomeSection>
   );

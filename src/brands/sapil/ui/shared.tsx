@@ -6,6 +6,9 @@ import type {
 } from "react";
 
 /** Join class names, skipping falsy values. */
+/** One vertical rhythm for page sections (desktop / tablet / phone): home and product pages. */
+export const SECTION_PAD = "py-[44px] max-900:py-[36px] max-749:py-[28px]";
+
 export function cx(...parts: Array<string | false | null | undefined>): string {
   return parts.filter(Boolean).join(" ");
 }

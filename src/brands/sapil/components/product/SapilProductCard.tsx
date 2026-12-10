@@ -8,7 +8,7 @@ import { useShopLocale } from "@/lib/i18n/ShopLocaleProvider";
 import { useSapilCopy } from "../../i18n/SapilCopy";
 import { PRODUCT_CARD_ZOOM, ProductCard } from "../../ui";
 import { cx, type SapilTint } from "../../ui/shared";
-import { toSapilCardModel } from "./productCardModel";
+import { toSapilCardModel, type SapilCardModel } from "./productCardModel";
 import { SapilLocaleLink } from "./SapilLocaleLink";
 import { SapilQuickView } from "./SapilQuickView";
 import { SapilWishlistButton } from "./SapilWishlistButton";
@@ -44,6 +44,37 @@ export type SapilProductCardProps = {
   headingLevel?: ElementType;
   className?: string;
 };
+
+/**
+ * One-tap "add one to the bag" for a product card or row: `add` is undefined when the
+ * product can't be bought; `added` stays true for 1.4s after adding (the green state, as v9).
+ */
+export function useSapilCardAdd(product: ProductSummary, model: SapilCardModel) {
+  const { addToCart } = useAddToCart();
+  const [added, setAdded] = useState(false);
+  useEffect(() => {
+    if (!added) return;
+    const id = window.setTimeout(() => setAdded(false), 1400);
+    return () => window.clearTimeout(id);
+  }, [added]);
+  const buyable = !model.unavailable && !model.outOfStock;
+  const add = buyable
+    ? () => {
+        setAdded(true);
+        void addToCart({
+          sku: product.sku,
+          variantId: product.variantId,
+          slug: product.slug,
+          title: product.title,
+          imageUrl: product.imageUrl,
+          price: product.price,
+          currency: product.currency,
+          quantity: 1,
+        });
+      }
+    : undefined;
+  return { add, added };
+}
 
 /** Eye icon (quick view). */
 function EyeIcon() {
@@ -81,34 +112,9 @@ export function SapilProductCard({
   const t = useSapilCopy();
   const locale = useShopLocale();
   const model = useMemo(() => toSapilCardModel(product, t, locale), [product, t, locale]);
-  const { addToCart } = useAddToCart();
-  const [added, setAdded] = useState(false);
+  const { add, added } = useSapilCardAdd(product, model);
   const [imageFailed, setImageFailed] = useState(false);
   const [quickOpen, setQuickOpen] = useState(false);
-
-  // v9: the + button stays green for 1.4s after adding.
-  useEffect(() => {
-    if (!added) return;
-    const id = window.setTimeout(() => setAdded(false), 1400);
-    return () => window.clearTimeout(id);
-  }, [added]);
-
-  const buyable = !model.unavailable && !model.outOfStock;
-  const add = buyable
-    ? () => {
-        setAdded(true);
-        void addToCart({
-          sku: product.sku,
-          variantId: product.variantId,
-          slug: product.slug,
-          title: product.title,
-          imageUrl: product.imageUrl,
-          price: product.price,
-          currency: product.currency,
-          quantity: 1,
-        });
-      }
-    : undefined;
 
   const image =
     model.image && !imageFailed ? (
@@ -164,6 +170,8 @@ export function SapilProductCard({
         quickLabel={t("product.shopNow")}
         viewLabel={t("product.viewProduct", { name: model.name })}
         addLabel={t("product.addToBagNamed", { name: model.name })}
+        addText={t("product.add")}
+        addedText={t("product.added")}
         actions={actions}
         footer={
           model.outOfStock && !model.unavailable ? (

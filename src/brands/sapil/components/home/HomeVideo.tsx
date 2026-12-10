@@ -1,7 +1,7 @@
 "use client";
 
 import { useBrandSocialLinks } from "@/lib/social/brandSocialLinks";
-import { useEffect, useId, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { getBrand } from "@/lib/brand";
 import { resolveCatalogImageUrl } from "@/features/catalog/utils/resolveCatalogImageUrl";
 import { useShopableVideo } from "@/features/merchandising";
@@ -13,25 +13,37 @@ import { ArrowIcon, ChatIcon, HeartIcon, InstagramIcon, MutedIcon, PlayIcon, Sen
 import { SapilLink } from "../shared/SapilLink";
 import { useSapilPrice } from "../shared/useSapilPrice";
 import type { TextPart } from "./cmsSections";
-import { TitleParts, sectionTitleProps } from "./HomeParts";
-import { RailControls } from "./useRail";
+import { HOME_SECTION_PAD, TitleParts, sectionTitleProps } from "./HomeParts";
+import { RAIL_HEAD_DESKTOP_ONLY, RailControls, RailFooter } from "./useRail";
 
 function prefersReducedMotion() {
   return typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 }
 
-/** True while `ref` is at least `threshold` visible. */
+/**
+ * True while the element is at least `threshold` visible. Watches the element through a
+ * callback ref (`setRef`), so it still works when the element first renders after data loads.
+ */
 function useInView<T extends Element>(threshold: number) {
-  const ref = useRef<T>(null);
+  const ref = useRef<T | null>(null);
+  const [el, setEl] = useState<T | null>(null);
   const [inView, setInView] = useState(false);
+  const setRef = useCallback((node: T | null) => {
+    ref.current = node;
+    setEl(node);
+  }, []);
   useEffect(() => {
-    const el = ref.current;
     if (!el || typeof IntersectionObserver === "undefined") return;
     const io = new IntersectionObserver(([entry]) => setInView(entry.isIntersecting), { threshold });
     io.observe(el);
     return () => io.disconnect();
-  }, [threshold]);
-  return { ref, inView };
+  }, [el, threshold]);
+  return { ref, setRef, inView };
+}
+
+/** A real mouse (not touch), so hovering a reel can pick it. */
+function canHover() {
+  return typeof window !== "undefined" && window.matchMedia("(hover: hover) and (pointer: fine)").matches;
 }
 
 const SHOP_PILL =
@@ -51,7 +63,7 @@ export function HeroVideo({ heading, title, subtitle }: { heading: string | null
   const t = useSapilCopy();
   const price = useSapilPrice();
   const { slides, isReady } = useShopableVideo();
-  const { ref, inView } = useInView<HTMLDivElement>(0.2);
+  const { ref, setRef, inView } = useInView<HTMLDivElement>(0.2);
   const films = slides.filter((s) => videoOf(s)).slice(0, 3);
 
   useEffect(() => {
@@ -70,7 +82,7 @@ export function HeroVideo({ heading, title, subtitle }: { heading: string | null
     <section aria-label={t("home.heroVideoLabel")} className="pt-[24px] pb-[16px] max-900:pt-[16px] max-900:pb-[8px]">
       <Wrap>
         <div
-          ref={ref}
+          ref={setRef}
           className="grid grid-cols-[minmax(0,5fr)_minmax(0,7fr)] gap-[48px] items-center bg-[linear-gradient(135deg,var(--sapil-p-lilac)_0%,var(--sapil-p-pink)_60%,var(--sapil-p-peach)_100%)] rounded-[32px] py-[48px] pe-[48px] ps-[56px] min-h-[min(680px,calc(100svh-190px))] overflow-hidden max-900:grid-cols-1 max-900:pt-[28px] max-900:px-[20px] max-900:pb-[24px] max-900:gap-[24px] max-900:rounded-[24px] max-900:min-h-0"
         >
           <div>
@@ -147,13 +159,14 @@ export function HomeReels({ heading, title, subtitle }: { heading: string | null
   const headingId = useId();
   const { slides, isReady } = useShopableVideo();
   const reels = slides.filter((s) => videoOf(s));
-  const { ref, inView } = useInView<HTMLDivElement>(0.35);
+  const { ref, setRef, inView } = useInView<HTMLDivElement>(0.35);
   const [k, setK] = useState(0);
   const [sound, setSound] = useState(false);
   const [playing, setPlaying] = useState(false);
   const [userPlay, setUserPlay] = useState(false);
   const videos = useRef<Array<HTMLVideoElement | null>>([]);
   const settle = useRef<number | null>(null);
+  const hover = useRef<number | null>(null);
   const brand = getBrand();
   // The brand's Instagram from SEO Management → Brand identity (UAE-G456).
   const instagram = useBrandSocialLinks().find((link) => link.network === "instagram")?.url ?? null;
@@ -193,6 +206,7 @@ export function HomeReels({ heading, title, subtitle }: { heading: string | null
   useEffect(
     () => () => {
       if (settle.current) window.clearTimeout(settle.current);
+      if (hover.current) window.clearTimeout(hover.current);
     },
     [],
   );
@@ -221,11 +235,29 @@ export function HomeReels({ heading, title, subtitle }: { heading: string | null
     }, 140);
   };
 
+  const follow = instagram ? (
+    <Button href={instagram} LinkComponent={SapilLink} className="[&_svg]:w-[18px] [&_svg]:h-[18px]">
+      <InstagramIcon />
+      {t("home.reelsFollow")}
+    </Button>
+  ) : null;
+  // One reel has nowhere to go: no arrows.
+  const controls = reels.length < 2 ? null : (
+    <RailControls
+      atStart={false}
+      atEnd={false}
+      prev={() => focus(k - 1)}
+      next={() => focus(k + 1)}
+      prevLabel={t("home.reelPrev")}
+      nextLabel={t("home.reelNext")}
+    />
+  );
+
   return (
     <section
       id="social"
       aria-labelledby={headingId}
-      className="py-[64px] max-900:py-[48px] overflow-hidden bg-[linear-gradient(135deg,var(--sapil-p-lilac)_0%,var(--sapil-p-pink)_50%,var(--sapil-p-butter)_100%)]"
+      className={`${HOME_SECTION_PAD} overflow-hidden bg-[linear-gradient(135deg,var(--sapil-p-lilac)_0%,var(--sapil-p-pink)_50%,var(--sapil-p-butter)_100%)]`}
     >
       <Wrap>
         <SectionHead
@@ -235,32 +267,20 @@ export function HomeReels({ heading, title, subtitle }: { heading: string | null
           {...sectionTitleProps(title, t("home.reelsTitle"), t("home.reelsAccent"))}
           description={subtitle ?? undefined}
           actions={
-            <div className="flex gap-[16px] items-center flex-wrap">
-              {instagram ? (
-                <Button href={instagram} LinkComponent={SapilLink} className="[&_svg]:w-[18px] [&_svg]:h-[18px]">
-                  <InstagramIcon />
-                  {t("home.reelsFollow")}
-                </Button>
-              ) : null}
-              <RailControls
-                atStart={false}
-                atEnd={false}
-                prev={() => focus(k - 1)}
-                next={() => focus(k + 1)}
-                prevLabel={t("home.reelPrev")}
-                nextLabel={t("home.reelNext")}
-              />
+            <div className={`flex gap-[16px] items-center flex-wrap ${RAIL_HEAD_DESKTOP_ONLY}`}>
+              {follow}
+              {controls}
             </div>
           }
         />
       </Wrap>
       <div
-        ref={ref}
+        ref={setRef}
         onScroll={onScroll}
         role="region"
         aria-roledescription={t("home.carousel")}
         aria-label={t("home.reelsLabel")}
-        className="relative flex items-center gap-[28px] overflow-x-auto snap-x snap-mandatory [scrollbar-width:none] [&::-webkit-scrollbar]:hidden pt-[28px] pb-[36px] px-[max(var(--sapil-gut),calc((100vw-var(--sapil-wrap))/2+var(--sapil-gut)))] scroll-px-[max(var(--sapil-gut),calc((100vw-var(--sapil-wrap))/2+var(--sapil-gut)))] max-900:gap-[16px] max-900:pt-[20px] max-900:pb-[32px] max-900:px-sapil-gut max-900:scroll-px-sapil-gut"
+        className="relative flex items-center gap-[28px] overflow-x-auto snap-x snap-mandatory [scrollbar-width:none] [&::-webkit-scrollbar]:hidden pt-[24px] pb-[24px] px-[max(var(--sapil-gut),calc((100vw-var(--sapil-wrap))/2+var(--sapil-gut)))] scroll-px-[max(var(--sapil-gut),calc((100vw-var(--sapil-wrap))/2+var(--sapil-gut)))] max-900:gap-[16px] max-900:pt-[20px] max-900:pb-[20px] max-900:px-sapil-gut max-900:scroll-px-sapil-gut"
       >
         {reels.map((slide, i) => {
           const on = i === k;
@@ -271,6 +291,15 @@ export function HomeReels({ heading, title, subtitle }: { heading: string | null
               onClick={(e) => {
                 if ((e.target as HTMLElement).closest("a,button")) return;
                 if (!on) focus(i);
+              }}
+              // With a mouse, resting on a reel plays it (so reels at the row's end play too).
+              onMouseEnter={() => {
+                if (on || !canHover()) return;
+                if (hover.current) window.clearTimeout(hover.current);
+                hover.current = window.setTimeout(() => focus(i, false), 250);
+              }}
+              onMouseLeave={() => {
+                if (hover.current) window.clearTimeout(hover.current);
               }}
               className={cx(
                 "relative flex-[0_0_270px] h-[560px] bg-sapil-white rounded-[44px] p-[10px] text-start snap-start origin-left rtl:origin-right [transition:transform_.55s_var(--sapil-ease),opacity_.4s,box-shadow_.4s] max-900:flex-[0_0_230px] max-900:h-[470px] max-900:rounded-[38px]",
@@ -365,6 +394,9 @@ export function HomeReels({ heading, title, subtitle }: { heading: string | null
           );
         })}
       </div>
+      <Wrap>
+        <RailFooter start={follow} controls={controls} flush />
+      </Wrap>
     </section>
   );
 }

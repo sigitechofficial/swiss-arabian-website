@@ -4,7 +4,7 @@ import { useRef } from "react";
 import { useRecentlyViewedProducts } from "@/features/promotions/hooks/useRecentlyViewedProducts";
 import { WishlistStatusScope } from "@/features/wishlist/components/WishlistStatusScope";
 import { useSapilCopy } from "../../i18n/SapilCopy";
-import { SectionHead, Wrap } from "../../ui";
+import { SECTION_PAD, SectionHead, Wrap } from "../../ui";
 import { RailButtons } from "../catalog/RailButtons";
 import { SapilProductCard } from "../product";
 
@@ -22,7 +22,7 @@ export function PdpRecentlyViewed({ excludeProductId }: { excludeProductId: stri
   const { products } = useRecentlyViewedProducts(excludeProductId, 8);
   if (!products.length) return null;
   return (
-    <section aria-labelledby="recently-viewed-heading" className="pt-[64px] pb-[80px] max-900:pt-[48px] max-900:pb-[56px]">
+    <section aria-labelledby="recently-viewed-heading" className={SECTION_PAD}>
       <Wrap>
         <SectionHead
           // Product pages: headings only for the product's own content (SEO audit p12).

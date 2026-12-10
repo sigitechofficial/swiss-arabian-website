@@ -17,7 +17,12 @@ import { NotesRail } from "./NotesRail";
 import { PriceEditShelf } from "./PriceEditShelf";
 import { ProductRail } from "./ProductRail";
 
-function Block({ block }: { block: HomeBlock }) {
+/** Page anchor of a block: the first of its kind keeps the base (#new), later ones get -2, -3… so ids stay unique. */
+function anchor(base: string, occurrence: number) {
+  return occurrence > 1 ? `${base}-${occurrence}` : base;
+}
+
+function Block({ block, occurrence }: { block: HomeBlock; occurrence: number }) {
   const t = useSapilCopy();
   switch (block.kind) {
     case "heroGallery":
@@ -31,7 +36,7 @@ function Block({ block }: { block: HomeBlock }) {
     case "newArrivals":
       return (
         <ProductRail
-          sectionId="new"
+          sectionId={anchor("new", occurrence)}
           band
           eyebrow={block.rail.heading ?? t("home.newEyebrow")}
           {...sectionTitleProps(block.rail.title, t("home.newTitle"), t("home.newAccent"))}
@@ -47,7 +52,7 @@ function Block({ block }: { block: HomeBlock }) {
     case "topSellers":
       return (
         <ProductRail
-          sectionId="bestsellers"
+          sectionId={anchor("bestsellers", occurrence)}
           eyebrow={block.rail.heading ?? t("home.bestEyebrow")}
           {...sectionTitleProps(block.rail.title, t("home.bestTitle"), t("home.bestAccent"))}
           description={block.rail.subtitle ?? undefined}
@@ -78,10 +83,18 @@ function Block({ block }: { block: HomeBlock }) {
 /** Every v9 home section, from the published CMS homepage, in its order. */
 export function SapilHomeSections({ sections }: { sections: CmsSection[] }) {
   const blocks = useMemo(() => planHome(sections, buildLinkContextFromSections(sections)), [sections]);
+  const occurrences = useMemo(() => {
+    const seen = new Map<HomeBlock["kind"], number>();
+    return blocks.map((block) => {
+      const n = (seen.get(block.kind) ?? 0) + 1;
+      seen.set(block.kind, n);
+      return n;
+    });
+  }, [blocks]);
   return (
     <>
-      {blocks.map((block) => (
-        <Block key={block.id} block={block} />
+      {blocks.map((block, i) => (
+        <Block key={block.id} block={block} occurrence={occurrences[i]} />
       ))}
     </>
   );

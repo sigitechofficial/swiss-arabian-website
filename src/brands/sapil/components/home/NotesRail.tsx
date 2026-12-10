@@ -11,7 +11,7 @@ import { ArrowIcon } from "../shared/icons";
 import { SapilLink } from "../shared/SapilLink";
 import type { TextPart } from "./cmsSections";
 import { HomeSection, sectionTitleProps } from "./HomeParts";
-import { RailControls, useRail } from "./useRail";
+import { RAIL_HEAD_DESKTOP_ONLY, RailControls, RailFooter, useRail } from "./useRail";
 
 /** v9 note tile colours, in its order. */
 const NOTE_TINTS: SapilPastel[] = ["pink", "sky", "lime", "butter", "lilac", "peach", "mint", "pink", "sky", "lime", "butter", "lilac"];
@@ -23,6 +23,9 @@ export function NotesRail({ heading, title, subtitle }: { heading: string | null
   const { tiles, isReady } = useFragranceNotes();
   const { railRef, ...rail } = useRail<HTMLDivElement>(24);
   if (isReady && !tiles.length) return null;
+  const controls = (
+    <RailControls atStart={rail.atStart} atEnd={rail.atEnd} prev={rail.prev} next={rail.next} prevLabel={t("home.notesPrev")} nextLabel={t("home.notesNext")} />
+  );
   return (
     <HomeSection id="notes" labelledBy={headingId}>
       <Wrap>
@@ -34,7 +37,7 @@ export function NotesRail({ heading, title, subtitle }: { heading: string | null
           actions={
             <div className="flex gap-[24px] items-end flex-wrap">
               <p className="text-sapil-ink-2 max-w-[46ch] mt-[12px]">{subtitle ?? t("home.notesText")}</p>
-              <RailControls atStart={rail.atStart} atEnd={rail.atEnd} prev={rail.prev} next={rail.next} prevLabel={t("home.notesPrev")} nextLabel={t("home.notesNext")} />
+              <div className={RAIL_HEAD_DESKTOP_ONLY}>{controls}</div>
             </div>
           }
         />
@@ -76,6 +79,7 @@ export function NotesRail({ heading, title, subtitle }: { heading: string | null
                 );
               })}
         </div>
+        <RailFooter controls={controls} />
       </Wrap>
     </HomeSection>
   );
