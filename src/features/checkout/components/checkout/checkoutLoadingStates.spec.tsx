@@ -1,6 +1,6 @@
 import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { watchPixelForm } from "../../hooks/useInlinePaymobCard";
+import { PIXEL_READY_LIMIT_MS, watchPixelForm } from "../../hooks/useInlinePaymobCard";
 import { CheckoutPayment } from "./CheckoutPayment";
 
 vi.mock("@/features/site-pages/hooks/usePolicyLinks", () => ({
@@ -53,6 +53,41 @@ describe("checkout loading states", () => {
       expect(onReady).toHaveBeenCalledTimes(1);
       observer.disconnect();
     });
+  });
+
+  // Live on Azure dev (2026-12-11): Pixel 1.2.10 draws its frame inside an open shadow root, so
+  // the light-DOM check never saw it and the card fields stayed hidden behind the placeholder.
+  it("finds Paymob's frame inside the shadow root Pixel draws in", () => {
+    vi.useFakeTimers();
+    try {
+      const host = document.createElement("div");
+      const onReady = vi.fn();
+      const watcher = watchPixelForm(host, onReady);
+      const root = document.createElement("div");
+      host.appendChild(root);
+      const frame = document.createElement("iframe");
+      root.attachShadow({ mode: "open" }).appendChild(frame);
+      vi.advanceTimersByTime(250);
+      expect(onReady).not.toHaveBeenCalled();
+      frame.dispatchEvent(new Event("load"));
+      expect(onReady).toHaveBeenCalledTimes(1);
+      watcher.disconnect();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("never keeps the real card form hidden past the time limit", () => {
+    vi.useFakeTimers();
+    try {
+      const host = document.createElement("div");
+      const onReady = vi.fn();
+      watchPixelForm(host, onReady);
+      vi.advanceTimersByTime(PIXEL_READY_LIMIT_MS);
+      expect(onReady).toHaveBeenCalledTimes(1);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it("shows a spinner and a busy button while the order is placed", () => {

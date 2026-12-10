@@ -39,7 +39,7 @@ export function useInlinePaymobCard({
   useEffect(() => {
     if (!publicKey) return;
     let cancelled = false;
-    let watcher: MutationObserver | null = null;
+    let watcher: { disconnect: () => void } | null = null;
     mounted.current = false;
     const key = `${publicKey}|${clientSecret}|${elementId}`;
     const pixelScript = loadPaymobPixel();
@@ -50,7 +50,7 @@ export function useInlinePaymobCard({
         if (!host) return;
         host.replaceChildren();
         mounted.current = true;
-        // Pixel draws its card form in a frame: ready once that frame has loaded.
+        // Pixel draws its card form in a frame (inside a shadow root): ready once it has loaded.
         watcher = watchPixelForm(host, () => {
           if (!cancelled) setReadyKey(key);
         });
@@ -100,30 +100,71 @@ export function useInlinePaymobCard({
   return { failed, ready: readyKey === formKey };
 }
 
+/** Longest the real card form stays hidden behind the placeholder, whatever the signals say. */
+export const PIXEL_READY_LIMIT_MS = 8000;
+/** A frame found already in place may have loaded before we listened: show it after this. */
+const FRAME_SETTLE_MS = 1500;
+
+/** The first match in `root` or in any open shadow root under it (Pixel draws in one). */
+function findDeep(root: ParentNode, selector: string): Element | null {
+  const direct = root.querySelector(selector);
+  if (direct) return direct;
+  for (const element of root.querySelectorAll("*")) {
+    if (element.shadowRoot) {
+      const found = findDeep(element.shadowRoot, selector);
+      if (found) return found;
+    }
+  }
+  return null;
+}
+
 /**
- * Calls `onReady` once the card form Pixel adds to `host` has loaded: its frame's `load`, or at
- * once when the form is drawn without a frame. Returns the observer, to stop watching.
+ * Calls `onReady` once the card form Pixel adds to `host` has loaded. Pixel (1.2.x) draws the
+ * form inside an open shadow root, which neither `host.querySelector` nor a MutationObserver on
+ * `host` can see, so this looks through shadow roots and re-checks on a short timer. Ready on the
+ * frame's `load`, shortly after the frame appears (its load may have passed already), at once
+ * when the form is drawn without a frame, and in any case after PIXEL_READY_LIMIT_MS: the real
+ * form must never stay hidden behind the placeholder. Returns a handle to stop watching.
  */
-export function watchPixelForm(host: HTMLElement, onReady: () => void): MutationObserver {
+export function watchPixelForm(host: HTMLElement, onReady: () => void): { disconnect: () => void } {
   let done = false;
+  let frameSeen = false;
+  const timers: ReturnType<typeof setTimeout>[] = [];
   const finish = () => {
     if (done) return;
     done = true;
-    observer.disconnect();
+    stop();
     onReady();
   };
   const check = () => {
-    const frame = host.querySelector("iframe");
+    if (done) return;
+    const frame = findDeep(host, "iframe");
     if (frame) {
-      frame.addEventListener("load", finish, { once: true });
+      if (!frameSeen) {
+        frameSeen = true;
+        frame.addEventListener("load", finish, { once: true });
+        timers.push(setTimeout(finish, FRAME_SETTLE_MS));
+      }
       return;
     }
-    if (host.querySelector("input, form")) finish();
+    if (findDeep(host, "input, form")) finish();
   };
   const observer = new MutationObserver(check);
   observer.observe(host, { childList: true, subtree: true });
+  const poll = setInterval(check, 200);
+  timers.push(setTimeout(finish, PIXEL_READY_LIMIT_MS));
+  function stop() {
+    observer.disconnect();
+    clearInterval(poll);
+    timers.forEach(clearTimeout);
+  }
   check();
-  return observer;
+  return {
+    disconnect: () => {
+      done = true;
+      stop();
+    },
+  };
 }
 
 /** Places the order from inside a payment form (the checkout page's form). */
