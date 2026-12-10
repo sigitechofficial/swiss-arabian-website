@@ -6,6 +6,9 @@ export const hero =
 export const heroMedia =
   "absolute inset-0 isolate overflow-hidden bg-[#14100c] before:pointer-events-none before:absolute before:inset-0 before:z-[1] before:bg-[linear-gradient(90deg,rgba(24,16,11,0.8)_0%,rgba(24,16,11,0.45)_46%,rgba(24,16,11,0.12)_100%)] before:content-[''] max-[700px]:before:bg-[linear-gradient(0deg,rgba(24,16,11,0.78)_0%,rgba(24,16,11,0.35)_55%,rgba(24,16,11,0.3)_100%)]";
 
+/** The hero's media box without the dimming gradient: a banner that carries its own words (UAE-G826). */
+export const heroMediaPlain = "absolute inset-0 isolate overflow-hidden bg-[#14100c]";
+
 export const heroGlow =
   "pointer-events-none absolute inset-0 z-[2] bg-[radial-gradient(40%_50%_at_78%_62%,rgba(255,190,120,0.45),transparent_70%),linear-gradient(0deg,rgba(20,14,10,0.66),rgba(20,14,10,0.05)_55%)]";
 
@@ -48,6 +51,16 @@ export const heroArrow =
   "absolute top-1/2 z-[3] grid size-11 -translate-y-1/2 cursor-pointer place-items-center rounded-full border border-white/35 bg-[rgba(20,14,10,0.35)] text-white! opacity-0 transition-[opacity,background,border-color] duration-300 group-hover/swiper:opacity-100 focus-visible:opacity-100 hover:border-white/60 hover:bg-[rgba(20,14,10,0.6)] max-[620px]:hidden [&_svg]:size-[18px]";
 
 export const heroArrowPrev = "left-[var(--chrome-edge,1.5rem)]";
+
+/** Slide position dots, on every screen size (phones have no arrows): 44px tall tap targets (UAE-G826). */
+export const heroDots =
+  "absolute inset-x-0 bottom-1 z-[4] m-0 flex list-none justify-center gap-0 p-0";
+
+export const heroDot =
+  "group/dot grid h-11 w-8 cursor-pointer place-items-center border-0 bg-transparent p-0 focus-visible:outline-2 focus-visible:-outline-offset-8 focus-visible:outline-white";
+
+export const heroDotMark =
+  "block h-1.5 w-1.5 rounded-full bg-white/55 shadow-[0_0_0_1px_rgba(0,0,0,0.25)] transition-[width,background] duration-300 group-aria-[current=true]/dot:w-5 group-aria-[current=true]/dot:bg-white";
 
 export const heroArrowNext = "right-[var(--chrome-edge,1.5rem)]";
 

@@ -13,6 +13,7 @@ import {
   heroInner,
   heroLead,
   heroMedia,
+  heroMediaPlain,
   heroTitle,
 } from "@/styles/landingChrome";
 import type { HeroSlide } from "../../constants/heroSlides";
@@ -115,9 +116,12 @@ export function LandingHero({
   const shownPrimary = ownWords ? (activeSlide?.cta ?? null) : primaryCta;
   const shownSecondary = ownWords ? null : secondaryCta;
 
+  // Dimmed only under live words: a banner that prints its own words stays as designed (UAE-G826).
+  const liveWords = Boolean(shownEyebrow || shownTitle || shownLead || shownPrimary || shownSecondary);
+
   return (
     <section className={hero} aria-labelledby="heroTitle">
-      <div className={heroMedia}>
+      <div className={liveWords ? heroMedia : heroMediaPlain}>
         {useCmsMedia && cmsDesktop ? (
           <HeroPicture
             desktop={cmsDesktop}
@@ -133,7 +137,7 @@ export function LandingHero({
             onSlideChange={setSlideIndex}
           />
         )}
-        <div className={heroGlow} />
+        {liveWords ? <div className={heroGlow} /> : null}
       </div>
       <div className={`${pageContainer} ${heroInner}`}>
         {shownEyebrow ? <p className={heroEyebrow}>{shownEyebrow}</p> : null}

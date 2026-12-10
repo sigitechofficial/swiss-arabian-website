@@ -6,6 +6,9 @@ import { AnimatePresence, m, useReducedMotion } from "framer-motion";
 import { HERO_SLIDES, type HeroSlide } from "../../constants/heroSlides";
 import {
   heroArrow,
+  heroDot,
+  heroDotMark,
+  heroDots,
   heroArrowNext,
   heroArrowPrev,
   heroImg,
@@ -96,6 +99,8 @@ export function HeroSwiper({
 
   const goNext = useCallback(() => goTo(index + 1), [goTo, index]);
   const goPrev = useCallback(() => goTo(index - 1), [goTo, index]);
+  // A sideways swipe on a phone changes the slide (UAE-G826); a tap still opens it.
+  const touchStart = useRef<{ x: number; y: number } | null>(null);
 
   useEffect(() => {
     if (!autoplay || paused || prefersReducedMotion || slideCount <= 1) return;
@@ -117,6 +122,22 @@ export function HeroSwiper({
       onMouseLeave={() => setPaused(false)}
       onFocus={() => setPaused(true)}
       onBlur={() => setPaused(false)}
+      onTouchStart={(event) => {
+        const touch = event.touches[0];
+        touchStart.current = touch ? { x: touch.clientX, y: touch.clientY } : null;
+      }}
+      onTouchEnd={(event) => {
+        const from = touchStart.current;
+        const touch = event.changedTouches[0];
+        touchStart.current = null;
+        if (!from || !touch || slideCount <= 1) return;
+        const dx = touch.clientX - from.x;
+        if (Math.abs(dx) < 40 || Math.abs(dx) < Math.abs(touch.clientY - from.y)) return;
+        // Right to left pages swipe the other way round.
+        const rtl = document.documentElement.dir === "rtl";
+        if (dx < 0 !== rtl) goNext();
+        else goPrev();
+      }}
     >
       <AnimatePresence initial={false} mode="sync">
         <m.div
@@ -165,6 +186,24 @@ export function HeroSwiper({
           ) : null}
         </m.div>
       </AnimatePresence>
+
+      {slideCount > 1 ? (
+        <ul className={heroDots} aria-label={copy("landing.hero.slides")}>
+          {slideList.map((slide, position) => (
+            <li key={slide.id}>
+              <button
+                type="button"
+                className={heroDot}
+                aria-label={copy("landing.hero.goToSlide", { number: position + 1, total: slideCount })}
+                aria-current={position === index ? "true" : undefined}
+                onClick={() => goTo(position)}
+              >
+                <span className={heroDotMark} />
+              </button>
+            </li>
+          ))}
+        </ul>
+      ) : null}
 
       {showNavigation && slideCount > 1 ? (
         <>

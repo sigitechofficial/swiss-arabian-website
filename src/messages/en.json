@@ -3304,6 +3304,8 @@
   "payments.savedCards.inUse": "This card pays for a subscription. Change the card on the subscription first, then remove it here.",
   "payments.savedCards.openSubscription": "Open the subscription",
   "landing.hero.previousSlide": "Previous slide",
+  "landing.hero.slides": "Slides",
+  "landing.hero.goToSlide": "Show slide {number} of {total}",
   "landing.hero.nextSlide": "Next slide",
   "landing.hero.openSlide": "Open this offer",
   "reviews.sectionLabel": "Customer reviews",
