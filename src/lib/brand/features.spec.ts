@@ -140,7 +140,6 @@ describe("brand features", () => {
 
 describe("gated routes", () => {
   const ROUTES: Array<[string, () => Promise<{ default: (props: never) => unknown }>]> = [
-    ["/gift-box", () => import("@/app/[site]/[locale]/(shop)/gift-box/page")],
     ["/account/rewards", () => import("@/app/[site]/[locale]/(account)/account/rewards/page")],
     ["/account/membership", () => import("@/app/[site]/[locale]/(account)/account/membership/page")],
     ["/account/employee-benefits", () => import("@/app/[site]/[locale]/(account)/account/employee-benefits/page")],

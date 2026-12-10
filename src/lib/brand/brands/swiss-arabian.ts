@@ -55,7 +55,9 @@ export const swissArabian = defineBrand({
     // The build carries the subscription storefront; whether a market sells
     // subscriptions is the admin setting (`/storefront/subscription-settings`).
     subscriptions: true,
-    giftBox: true,
+    // No gift box purchase flow is built yet: off until it ships (UAE-G907; its placeholder
+    // route, which only answered "not found", is gone).
+    giftBox: false,
     employeeBenefits: true,
   },
 });
