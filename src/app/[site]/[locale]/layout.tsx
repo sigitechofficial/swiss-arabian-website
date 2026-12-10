@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { notFound } from "next/navigation";
 import { ServerInlineScript } from "@/components/layout/ServerInlineScript";
 import { InsiderScripts } from "@/components/layout/InsiderScripts";
@@ -22,7 +22,7 @@ import { parseSiteKey } from "@/lib/site/siteKey";
 import { browserRuntimeConfig, runtimeConfigScript, seoIndexingEnabled } from "@/lib/config/runtime";
 import { dir, isLocale, servesLocale, type LocaleConfig } from "@/lib/i18n/locales";
 import { marketLocaleConfig, serverLocaleConfig } from "@/lib/i18n/serverLocaleConfig";
-import { loadMessages } from "@/lib/i18n/messages";
+import { loadClientMessages } from "@/lib/i18n/messages";
 import { BrandHead } from "@brand-ui";
 import { AppProviders } from "@/app/providers";
 import { fetchNavigation } from "@/features/navigation/api/navigation.service";
@@ -84,9 +84,25 @@ export async function generateMetadata({
       icon: brand.favicon || site.icons.favicon,
       apple: brand.favicon || site.icons.appleTouchIcon,
     },
+    // The brand's web app manifest (name, colours, icons): src/app/[site]/manifest.webmanifest.
+    manifest: "/manifest.webmanifest",
     robots: seoIndexingEnabled()
       ? { index: true, follow: true }
       : { index: false, follow: false },
+  };
+}
+
+/**
+ * Phones draw the page under the notch and the home bar, so the safe-area paddings (bottom bars,
+ * sheets, the page gutter) take effect, and the browser bar takes the brand's colour (UAE-G879).
+ */
+export async function generateViewport(): Promise<Viewport> {
+  const site = getBrand(await siteHost());
+  return {
+    width: "device-width",
+    initialScale: 1,
+    viewportFit: "cover",
+    themeColor: site.appColors.theme,
   };
 }
 
@@ -153,7 +169,8 @@ export default async function RootLayout({
   const siteKey = parseSiteKey(site);
   if (!siteKey || !isLocale(locale)) notFound();
   const [messages, storefrontHost, catalogMarket, registeredHost] = await Promise.all([
-    loadMessages(locale),
+    // Only what differs from English: English is in the browser bundle already (UAE-G841).
+    loadClientMessages(locale),
     siteHost(),
     resolveCatalogMarketFor(locale),
     resolveStorefrontHost(),

@@ -10,6 +10,7 @@ import {
 } from "@/lib/i18n/localeRouting";
 import {
   COUNTRY_MARKET_COOKIE,
+  VISITOR_COUNTRY_COOKIE,
   MARKET_CHOICE_COOKIE,
   ZONE_COOKIE,
   ZONE_COOKIE_MAX_AGE,
@@ -71,7 +72,9 @@ const SIGN_IN_HANDLER = "/api/storefront-auth";
 const INTERNAL_TREE_PATH = /^\/[a-z0-9-]+(?:\.[a-z0-9-]+)+(?:__\d{1,5})?(?:~[A-Za-z0-9_-]+)?\/./i;
 
 /** Per-site files at the root of each address (route handlers under `[site]`). */
-const SITE_FILES = new Set(["/robots.txt", "/sitemap.xml"]);
+const SITE_FILES = new Set(["/robots.txt", "/sitemap.xml", "/manifest.webmanifest"]);
+/** Files of the brand, the same on every market's address (`/~KWT/manifest.webmanifest` too). */
+const BRAND_FILES = new Set(["/manifest.webmanifest"]);
 
 /** The 404 for an address that is not one of the brand's websites. */
 function unknownSite(): NextResponse {
@@ -286,15 +289,17 @@ export async function proxy(request: NextRequest) {
     choiceDomain: choiceCookieDomain(site.brandDomain, liveHost),
     countryMarket,
     sentCountryMarket: request.cookies.get(COUNTRY_MARKET_COOKIE)?.value ?? null,
+    visitorCountry: country,
+    sentVisitorCountry: request.cookies.get(VISITOR_COUNTRY_COOKIE)?.value ?? null,
     secure: requestIsHttps(request),
   };
 
   // robots.txt / sitemap.xml belong to each address, root domains included
   // (a root domain's robots.txt lists its market websites' sitemaps). A market on
   // the shared address has its own sitemap (`/~KWT/sitemap.xml`).
-  if (SITE_FILES.has(page) && (!segment || page === "/sitemap.xml")) {
+  if (SITE_FILES.has(page) && (!segment || page === "/sitemap.xml" || BRAND_FILES.has(page))) {
     const url = request.nextUrl.clone();
-    url.pathname = `/${segment ? treeKey : siteKey}${page}`;
+    url.pathname = `/${segment && !BRAND_FILES.has(page) ? treeKey : siteKey}${page}`;
     return NextResponse.rewrite(url);
   }
 
@@ -479,6 +484,10 @@ type MarketCookies = {
   countryMarket: string | null;
   /** The country market cookie the browser sent. */
   sentCountryMarket: string | null;
+  /** The visitor's country from the edge (null: not known). */
+  visitorCountry: string | null;
+  /** The visitor country cookie the browser sent. */
+  sentVisitorCountry: string | null;
   secure: boolean;
 };
 
@@ -502,6 +511,10 @@ function withMarketCookies(response: NextResponse, cookies: MarketCookies): Next
   if ((cookies.sentCountryMarket || null) !== cookies.countryMarket) {
     if (cookies.countryMarket) response.cookies.set(COUNTRY_MARKET_COOKIE, cookies.countryMarket, base);
     else response.cookies.delete({ name: COUNTRY_MARKET_COOKIE, path: "/" });
+  }
+  // The visitor's country, for the fields of a market that delivers to several countries (UAE-G908).
+  if (cookies.visitorCountry && cookies.sentVisitorCountry !== cookies.visitorCountry) {
+    response.cookies.set(VISITOR_COUNTRY_COOKIE, cookies.visitorCountry, base);
   }
   return response;
 }

@@ -1,5 +1,6 @@
 "use client";
 
+import { useId } from "react";
 import { LocaleLink } from "@/lib/i18n/LocaleLink";
 import { MediaImage } from "@/components/ui/MediaImage";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
@@ -49,6 +50,8 @@ export function LandingCollections({
   variant = "grid",
   exploreLabel,
 }: LandingCollectionsProps = {}) {
+  // One id per section instance: a page may show the same section twice (UAE-G880).
+  const titleId = useId();
   const copy = useShopCopy();
   const { marketId } = useMarket();
   const { chromeItems, isLoading } = useNavigation(marketId || undefined);
@@ -83,12 +86,12 @@ export function LandingCollections({
   return (
     <section
       className={`${collectionsSection} pt-[clamp(1.25rem,3vw,2rem)] pb-[clamp(3.5rem,8vw,7rem)]`}
-      aria-labelledby="collTitle"
+      aria-labelledby={titleId}
       aria-busy={!fromCms && isLoading && items.length === 0}
     >
       <div className={pageContainer}>
         <header className={sectionHead}>
-          <h2 className={sectionTitle} id="collTitle">
+          <h2 className={sectionTitle} id={titleId}>
             {title}
           </h2>
           {leadText ? <p className={lead}>{leadText}</p> : null}

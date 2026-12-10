@@ -20,14 +20,17 @@ export function MarkdownPrice({
 }) {
   const t = useShopCopy();
   if (!markdown || !currency) return null;
+  // On a narrow card the two parts wrap as whole units (UAE-G835): the struck price never breaks
+  // between its currency and amount (an identifier-like token, kept left to right in <bdi>), and
+  // the badge stays on one line.
   return (
-    <span className={`inline-flex items-baseline gap-[6px] ${className ?? ""}`} data-markdown>
-      <s className="font-medium text-[rgb(33_33_33/0.45)]" dir="ltr">
+    <span className={`inline-flex max-w-full flex-wrap items-baseline gap-x-[6px] gap-y-0.5 ${className ?? ""}`} data-markdown>
+      <s className="font-medium whitespace-nowrap text-[rgb(33_33_33/0.45)]">
         <span className="sr-only">{t("catalog.markdown.wasPrice")} </span>
-        {formatMoney(markdown.compareAtPrice, currency)}
+        <bdi dir="ltr">{formatMoney(markdown.compareAtPrice, currency)}</bdi>
       </s>
       {markdown.percentOff > 0 ? (
-        <span className="font-semibold text-[var(--copper,#8c4435)]">
+        <span className="font-semibold whitespace-nowrap text-[var(--copper,#8c4435)]">
           {t("promo.percentOff", { percent: markdown.percentOff })}
         </span>
       ) : null}
@@ -64,10 +67,12 @@ export function PromoPrice({
   const t = useShopCopy();
   return (
     <>
-      <span data-promo-price>{formatMoney(promoPrice, currency)}</span>
-      <s className={`font-medium text-[rgb(33_33_33/0.45)] ${className ?? ""}`} dir="ltr">
+      <span data-promo-price className="whitespace-nowrap">
+        <bdi dir="ltr">{formatMoney(promoPrice, currency)}</bdi>
+      </span>
+      <s className={`font-medium whitespace-nowrap text-[rgb(33_33_33/0.45)] ${className ?? ""}`}>
         <span className="sr-only">{t("catalog.markdown.wasPrice")} </span>
-        {formatMoney(markdown?.compareAtPrice ?? price, currency)}
+        <bdi dir="ltr">{formatMoney(markdown?.compareAtPrice ?? price, currency)}</bdi>
       </s>
     </>
   );

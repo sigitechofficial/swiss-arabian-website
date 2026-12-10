@@ -109,6 +109,19 @@ export function countryMarketCookieName(brandCode: string): string {
 export const COUNTRY_MARKET_COOKIE = countryMarketCookieName(getBrand().code);
 
 /**
+ * The visitor's current country (ISO 3166-1, from the edge's country header), set by the proxy
+ * like the country market. A market that delivers to several countries (Global) starts its phone
+ * and destination-country fields on it, never on the market's own nominal country (UAE-G908).
+ * Session cookie; a country is not a choice.
+ */
+export function visitorCountryCookieName(brandCode: string): string {
+  return zoneCookieName(brandCode).replace(/-zone-code$/, "-visitor-country");
+}
+
+/** This deployment's visitor country cookie. */
+export const VISITOR_COUNTRY_COOKIE = visitorCountryCookieName(getBrand().code);
+
+/**
  * The country market the shopper said no to ("stay in UAE" while in KSA): that
  * suggestion is not shown again; a different country market is.
  */
@@ -140,6 +153,12 @@ export function readMarketChoice(): string | null {
 
 export function readCountryMarket(): string | null {
   return readCookie(COUNTRY_MARKET_COOKIE);
+}
+
+/** The visitor's country from the edge (`VISITOR_COUNTRY_COOKIE`), or null. */
+export function readVisitorCountry(): string | null {
+  const value = readCookie(VISITOR_COUNTRY_COOKIE)?.toUpperCase() ?? null;
+  return value && /^[A-Z]{2}$/.test(value) ? value : null;
 }
 
 export function readDeclinedCountryMarket(): string | null {

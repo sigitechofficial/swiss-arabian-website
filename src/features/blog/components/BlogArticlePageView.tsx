@@ -47,7 +47,7 @@ export async function BlogArticlePageView({
                 return (
                   <p
                     key={key}
-                    className="text-[17px] font-medium leading-[1.7] text-sa-primary sm:text-[20px]"
+                    className="text-title-sm font-medium leading-[1.7] text-sa-primary sm:text-title"
                   >
                     {block.text}
                   </p>
@@ -56,7 +56,7 @@ export async function BlogArticlePageView({
                 return (
                   <p
                     key={key}
-                    className={`${index === 0 ? "" : "mt-6"} text-[15px] leading-[1.85] text-sa-primary sm:text-[17px]`}
+                    className={`${index === 0 ? "" : "mt-6"} text-body leading-[1.85] text-sa-primary sm:text-title-sm`}
                   >
                     {block.text}
                   </p>
@@ -65,7 +65,7 @@ export async function BlogArticlePageView({
                 return (
                   <h2
                     key={key}
-                    className={`${index === 0 ? "" : "mt-11"} font-sans text-[22px] font-bold text-sa-primary sm:text-[26px]`}
+                    className={`${index === 0 ? "" : "mt-11"} font-sans text-title-lg font-bold text-sa-primary sm:text-display-sm`}
                   >
                     {block.text}
                   </h2>
@@ -79,10 +79,10 @@ export async function BlogArticlePageView({
               case "wear":
                 return (
                   <div key={key} className="mt-7">
-                    <p className="text-[10px] font-bold uppercase tracking-[0.22em] text-gold-text sm:text-[10.5px]">
+                    <p className="text-caption font-bold uppercase tracking-[0.22em] text-gold-text sm:text-caption">
                       {t("blog.wearItWhen")}
                     </p>
-                    <p className="mt-2.5 text-[15px] leading-[1.85] text-sa-primary sm:text-[17px]">
+                    <p className="mt-2.5 text-body leading-[1.85] text-sa-primary sm:text-title-sm">
                       {block.text}
                     </p>
                   </div>
@@ -93,7 +93,7 @@ export async function BlogArticlePageView({
                     key={key}
                     className="mt-10 border-l-[3px] border-terra py-1.5 pl-6 sm:pl-7"
                   >
-                    <p className="font-sans text-[18px] font-medium italic leading-[1.45] text-sa-primary sm:text-[22px]">
+                    <p className="font-sans text-title-sm font-medium italic leading-[1.45] text-sa-primary sm:text-title-lg">
                       &ldquo;{block.text}&rdquo;
                     </p>
                   </blockquote>
@@ -102,7 +102,7 @@ export async function BlogArticlePageView({
                 return (
                   <div
                     key={key}
-                    className={`${index === 0 ? "" : "mt-6"} site-page-body text-[15px] leading-[1.85] text-sa-primary sm:text-[17px]`}
+                    className={`${index === 0 ? "" : "mt-6"} site-page-body text-body leading-[1.85] text-sa-primary sm:text-title-sm`}
                     dangerouslySetInnerHTML={{ __html: block.html }}
                   />
                 );
@@ -119,7 +119,7 @@ export async function BlogArticlePageView({
             {article.tags.map((tag) => (
               <span
                 key={tag}
-                className="border border-sa-border px-3 py-1 text-[11px] tracking-[0.04em] text-sa-muted"
+                className="border border-sa-border px-3 py-1 text-caption tracking-[0.04em] text-sa-muted"
               >
                 {tag}
               </span>
@@ -134,7 +134,7 @@ export async function BlogArticlePageView({
         <div className="mt-10">
           <LocaleLink
             href="/blog"
-            className="inline-flex text-[11px] font-bold uppercase tracking-[0.12em] text-terra transition-opacity hover:opacity-80"
+            className="inline-flex text-caption font-bold uppercase tracking-[0.12em] text-terra transition-opacity hover:opacity-80"
           >
             {t("blog.back")}
           </LocaleLink>

@@ -57,29 +57,29 @@ function OnlineActivity({
     <section aria-labelledby="online-activity-heading">
       <h2
         id="online-activity-heading"
-        className="text-[16px] font-semibold text-sa-primary sm:text-[18px]"
+        className="text-body-lg font-semibold text-sa-primary sm:text-title-sm"
       >
         {omni.onlineActivity}
       </h2>
       {pending ? (
-        <p className="mt-4 text-[13px] text-sa-secondary" role="status">
+        <p className="mt-4 text-label text-sa-secondary" role="status">
           {t("loyalty.activityLoading")}
         </p>
       ) : error ? (
         <div className="mt-4 rounded-lg border border-sa-border bg-section-soft px-5 py-8">
-          <p className="text-[14px] text-sa-primary">
+          <p className="text-body-sm text-sa-primary">
             {t("loyalty.loadFailed")}
           </p>
           <button
             type="button"
             onClick={onRetry}
-            className="mt-4 text-[12.5px] font-semibold text-terra hover:underline"
+            className="mt-4 text-caption font-semibold text-terra hover:underline"
           >
             {t("tryAgain")}
           </button>
         </div>
       ) : rows.length === 0 ? (
-        <p className="mt-4 text-[13px] leading-relaxed text-sa-secondary">
+        <p className="mt-4 text-label leading-relaxed text-sa-secondary">
           {omni.onlineEmpty}
         </p>
       ) : (
@@ -91,27 +91,27 @@ function OnlineActivity({
                 className="flex items-start justify-between gap-3 px-4 py-4 sm:gap-4"
               >
                 <div className="min-w-0">
-                  <p className="break-words text-[13px] font-medium text-sa-primary">
+                  <p className="break-words text-label font-medium text-sa-primary">
                     {knownText(t, "loyalty.text.", row.label)}
                   </p>
                   {activityDetailText(t, row) ? (
-                    <p className="mt-0.5 text-[12px] text-sa-muted">
+                    <p className="mt-0.5 text-caption text-sa-muted">
                       {activityDetailText(t, row)}
                     </p>
                   ) : null}
                   {row.state ? (
-                    <p className="mt-0.5 text-[12px] text-sa-secondary">
+                    <p className="mt-0.5 text-caption text-sa-secondary">
                       {knownText(t, "loyalty.text.", row.state)}
                     </p>
                   ) : null}
                   {rewardsDate(row.occurredAt, locale, timeZone) ? (
-                    <p className="mt-1 text-[12px] text-sa-muted">
+                    <p className="mt-1 text-caption text-sa-muted">
                       {rewardsDate(row.occurredAt, locale, timeZone)}
                     </p>
                   ) : null}
                 </div>
                 {row.points != null ? (
-                  <p className="shrink-0 break-words text-end text-[13px] font-semibold text-sa-primary tabular-nums">
+                  <p className="shrink-0 break-words text-end text-label font-semibold text-sa-primary tabular-nums">
                     {pointsLabel(row.points, t)}
                   </p>
                 ) : null}
@@ -123,7 +123,7 @@ function OnlineActivity({
               type="button"
               onClick={onLoadMore}
               disabled={loadingMore}
-              className="mt-4 text-[12.5px] font-semibold text-terra hover:underline disabled:opacity-60"
+              className="mt-4 text-caption font-semibold text-terra hover:underline disabled:opacity-60"
             >
               {omni.loadMoreOnline}
             </button>
@@ -161,34 +161,34 @@ function StoreActivity({
     <section aria-labelledby="store-activity-heading">
       <h2
         id="store-activity-heading"
-        className="text-[16px] font-semibold text-sa-primary sm:text-[18px]"
+        className="text-body-lg font-semibold text-sa-primary sm:text-title-sm"
       >
         {omni.activityHeading}
       </h2>
       {stale && !pending && !error ? (
-        <p className="mt-2 text-[13px] text-sa-secondary" role="status">
+        <p className="mt-2 text-label text-sa-secondary" role="status">
           {omni.activityStale}
         </p>
       ) : null}
       {pending ? (
-        <p className="mt-4 text-[13px] text-sa-secondary" role="status">
+        <p className="mt-4 text-label text-sa-secondary" role="status">
           {omni.activityLoading}
         </p>
       ) : error ? (
         <div className="mt-4 rounded-lg border border-sa-border bg-section-soft px-5 py-8">
-          <p className="text-[14px] text-sa-primary">
+          <p className="text-body-sm text-sa-primary">
             {omni.activityError}
           </p>
           <button
             type="button"
             onClick={onRetry}
-            className="mt-4 text-[12.5px] font-semibold text-terra hover:underline"
+            className="mt-4 text-caption font-semibold text-terra hover:underline"
           >
             {t("tryAgain")}
           </button>
         </div>
       ) : rows.length === 0 ? (
-        <p className="mt-4 text-[13px] leading-relaxed text-sa-secondary">
+        <p className="mt-4 text-label leading-relaxed text-sa-secondary">
           {omni.activityEmpty}
         </p>
       ) : (
@@ -204,31 +204,31 @@ function StoreActivity({
                   className="flex items-start justify-between gap-3 px-4 py-4 sm:gap-4"
                 >
                   <div className="min-w-0">
-                    <p className="break-words text-[13px] font-medium text-sa-primary">
+                    <p className="break-words text-label font-medium text-sa-primary">
                       {knownText(t, "loyalty.text.", externalActivityLabel(row))}
                     </p>
                     {originLabel ? (
-                      <p className="mt-0.5 text-[12px] text-sa-muted">
+                      <p className="mt-0.5 text-caption text-sa-muted">
                         {originLabel}
                       </p>
                     ) : null}
                     {receipt ? (
-                      <p className="mt-0.5 text-[12px] text-sa-muted">
+                      <p className="mt-0.5 text-caption text-sa-muted">
                         {receipt}
                       </p>
                     ) : null}
                     {expires ? (
-                      <p className="mt-0.5 text-[12px] text-sa-secondary">
+                      <p className="mt-0.5 text-caption text-sa-secondary">
                         {t("loyalty.expires", { date: expires })}
                       </p>
                     ) : null}
                     {rewardsDate(row.entryDate, locale, timeZone) ? (
-                      <p className="mt-1 text-[12px] text-sa-muted">
+                      <p className="mt-1 text-caption text-sa-muted">
                         {rewardsDate(row.entryDate, locale, timeZone)}
                       </p>
                     ) : null}
                   </div>
-                  <p className="shrink-0 break-words text-end text-[13px] font-semibold text-sa-primary tabular-nums">
+                  <p className="shrink-0 break-words text-end text-label font-semibold text-sa-primary tabular-nums">
                     {t("loyalty.points", { points: formatExternalActivityPoints(row).replace(/ points$/, "") })}
                   </p>
                 </li>
@@ -240,7 +240,7 @@ function StoreActivity({
               type="button"
               onClick={onLoadMore}
               disabled={loadingMore}
-              className="mt-4 text-[12.5px] font-semibold text-terra hover:underline disabled:opacity-60"
+              className="mt-4 text-caption font-semibold text-terra hover:underline disabled:opacity-60"
             >
               {omni.loadMore}
             </button>

@@ -97,7 +97,7 @@ export function PdpBuyBox({
       <p className={pdpFormat}>{formatLabel}</p>
       {showReviewRating && reviewSummary ? (
         <a className={pdpRating} href="#pdp-reviews">
-          <span className={`${stars} text-[0.78rem] tracking-[0.08em]`} aria-hidden="true">
+          <span className={`${stars} text-caption tracking-[0.08em]`} aria-hidden="true">
             {reviewStarsLabel(reviewSummary.averageRating)}
           </span>
           <span>
@@ -121,7 +121,7 @@ export function PdpBuyBox({
         </ul>
       ) : null}
 
-      <p className="m-0 text-[1.75rem] font-semibold tracking-[-0.01em] text-[#2a201a]">
+      <p className="m-0 text-display-sm font-semibold tracking-[-0.01em] text-[#2a201a]">
         {!hasProductPrice(product) ? (
           t("cart.unavailable.UNAVAILABLE")
         ) : offerPrice != null ? (
@@ -131,12 +131,12 @@ export function PdpBuyBox({
             promoPrice={offerPrice}
             markdown={product.markdown}
             currency={product.currency}
-            className="ms-[10px] text-[1rem]"
+            className="ms-[10px] text-body-lg"
           />
         ) : (
           <>
             {formatMoney(product.price, product.currency)}
-            <MarkdownPrice markdown={product.markdown} currency={product.currency} className="ms-[10px] text-[1rem]" />
+            <MarkdownPrice markdown={product.markdown} currency={product.currency} className="ms-[10px] text-body-lg" />
           </>
         )}
       </p>
@@ -146,7 +146,7 @@ export function PdpBuyBox({
 
       {product.fewLeft && hasProductPrice(product) && product.isSellable !== false ? (
         // The market's real stock at or under its own number (UAE-G103): a fact, never a timer.
-        <p className="m-0 mt-1 text-[0.9rem] font-semibold text-copper" data-few-left>
+        <p className="m-0 mt-1 text-body-sm font-semibold text-copper" data-few-left>
           {t("pdp.fewLeft", { count: product.fewLeft })}
         </p>
       ) : null}

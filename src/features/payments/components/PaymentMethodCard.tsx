@@ -22,48 +22,48 @@ export function PaymentMethodCard({ card }: PaymentMethodCardProps) {
       <div className="flex items-start justify-between">
         <div className="sa-grad-card-chip h-[30px] w-[42px] rounded-md" />
         {card.isDefault ? (
-          <span className="rounded-full bg-white/90 px-2 py-1 text-[9px] font-bold tracking-wide text-[#221915]">
+          <span className="rounded-full bg-white/90 px-2 py-1 text-caption font-bold tracking-wide text-[#221915]">
             DEFAULT
           </span>
         ) : (
           <button
             type="button"
             onClick={() => toast("Setting a default card will be available soon.", "info")}
-            className="text-[11px] text-white/85 hover:text-white hover:underline"
+            className="text-caption text-white/85 hover:text-white hover:underline"
           >
             Set as default
           </button>
         )}
       </div>
 
-      <p className="mt-5 text-[18px] font-semibold tracking-wide text-white">
+      <p className="mt-5 text-title-sm font-semibold tracking-wide text-white">
         •••• •••• •••• {card.last4}
       </p>
 
       <div className="mt-3 flex items-end justify-between gap-4">
         <div>
-          <p className="text-[9px] uppercase tracking-wide text-white/60">
+          <p className="text-caption uppercase tracking-wide text-white/60">
             Card holder
           </p>
-          <p className="text-[13px] text-white">
+          <p className="text-label text-white">
             {card.holder} &nbsp;·&nbsp; {card.expiryLabel}
           </p>
         </div>
-        <p className="text-[15px] font-bold text-white">{card.brand}</p>
+        <p className="text-body font-bold text-white">{card.brand}</p>
       </div>
 
       <div className="mt-auto flex gap-6 pt-4">
         <button
           type="button"
           onClick={() => toast("Card editing will be available soon.", "info")}
-          className="text-[11px] text-white/85 hover:text-white hover:underline"
+          className="text-caption text-white/85 hover:text-white hover:underline"
         >
           Edit
         </button>
         <button
           type="button"
           onClick={() => toast("Card removal will be available soon.", "info")}
-          className="text-[11px] text-white/85 hover:text-white hover:underline"
+          className="text-caption text-white/85 hover:text-white hover:underline"
         >
           Remove
         </button>
@@ -81,12 +81,12 @@ export function AddPaymentMethodCard() {
       className="flex h-[206px] flex-col items-center justify-center gap-4 rounded-[14px] border border-dashed border-sa-border bg-section-soft transition-colors hover:border-terra"
     >
       <span
-        className="flex h-11 w-11 items-center justify-center rounded-full border border-sa-border text-[26px] leading-none text-terra"
+        className="flex h-11 w-11 items-center justify-center rounded-full border border-sa-border text-display-sm leading-none text-terra"
         aria-hidden
       >
         +
       </span>
-      <span className="text-[15px] text-sa-primary">Add a new card</span>
+      <span className="text-body text-sa-primary">Add a new card</span>
     </button>
   );
 }

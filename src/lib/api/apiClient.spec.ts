@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   clearTokens,
   getAccessToken,
@@ -7,7 +7,7 @@ import {
   setSignedIn,
 } from "@/lib/auth/token";
 import { sessionCookieNamesForHost } from "@/lib/auth/sessionCookies";
-import { apiGet, apiPost } from "./apiClient";
+import { apiGet, apiPost, resetSessionRestoreForTests, shopperGet } from "./apiClient";
 import { CLIENT_ERROR_CODES } from "./apiError";
 import { getVisitorId, setTrackingConsent } from "@/lib/analytics/tracker";
 
@@ -219,5 +219,84 @@ describe("api client behaviour ids", () => {
     const headers = await headersOf();
     expect(headers.has("x-behavior-visitor")).toBe(false);
     expect(headers.has("x-behavior-session")).toBe(false);
+  });
+});
+
+describe("shopper calls on a new page (UAE-G911)", () => {
+  beforeEach(() => resetSessionRestoreForTests());
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.restoreAllMocks();
+    clearTokens();
+    resetSessionForTests();
+    resetSessionRestoreForTests();
+    localStorage.clear();
+  });
+
+  const json = (status: number, body: unknown) =>
+    new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json" } });
+
+  /** Records every call; the refresh route answers `refresh`, the order answers 200 for a bearer, 403 for a guest. */
+  function stubApi(refresh: () => Promise<Response>) {
+    const calls: Array<{ url: string; bearer: string | null }> = [];
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (input: string, init?: RequestInit) => {
+        const url = String(input);
+        if (url.endsWith("/storefront/auth/refresh")) return refresh();
+        const bearer = new Headers(init?.headers).get("authorization");
+        calls.push({ url, bearer });
+        return bearer
+          ? json(200, { success: true, data: { id: "o1" } })
+          : json(403, { success: false, error: { code: "STOREFRONT_ACCESS_DENIED" } });
+      }),
+    );
+    return calls;
+  }
+
+  it("waits for the stored session's restore and sends the customer's bearer, no guest token", async () => {
+    document.cookie = `${sessionCookieNamesForHost(window.location.host).signedIn}=1; path=/`;
+    let answer!: () => void;
+    const refreshed = new Promise<void>((resolve) => (answer = resolve));
+    const calls = stubApi(async () => {
+      await refreshed;
+      return json(200, { success: true, data: { token: { accessToken: "restored" } } });
+    });
+    // The page asks for the order before the session restore answered (the token is not here yet).
+    expect(getAccessToken()).toBeNull();
+    const order = shopperGet("/storefront/orders/o1?zoneCode=KWT");
+    answer();
+    await expect(order).resolves.toEqual({ id: "o1" });
+    expect(calls).toHaveLength(1);
+    expect(calls[0]!.bearer).toBe("Bearer restored");
+    expect(calls[0]!.url).not.toContain("guestToken");
+  });
+
+  it("sends a shopper without a session as the guest, at once", async () => {
+    const refresh = vi.fn(async () => json(200, {}));
+    const calls = stubApi(refresh);
+    await expect(shopperGet("/storefront/cart?zoneCode=KWT")).rejects.toBeTruthy();
+    expect(refresh).not.toHaveBeenCalled();
+    expect(calls[0]!.bearer).toBeNull();
+    expect(calls[0]!.url).toMatch(/^\/storefront\/cart\?zoneCode=KWT&guestToken=[0-9a-f-]{36}$/);
+  });
+
+  it("adds no guest token to a call that is not a shopper call", async () => {
+    const calls = stubApi(async () => json(200, {}));
+    await apiGet("/storefront/orders/o1").catch(() => undefined);
+    expect(calls[0]!.url).toBe("/storefront/orders/o1");
+  });
+
+  it("retries a 403 once as the customer when it went out without the session the browser holds", async () => {
+    document.cookie = `${sessionCookieNamesForHost(window.location.host).signedIn}=1; path=/`;
+    // The page's restore did not reach the server (the call goes without a token), the next refresh does.
+    let refreshes = 0;
+    const calls = stubApi(async () => {
+      refreshes += 1;
+      return refreshes === 1 ? json(503, {}) : json(200, { success: true, data: { token: { accessToken: "restored" } } });
+    });
+    await expect(shopperGet("/storefront/orders/o1")).resolves.toEqual({ id: "o1" });
+    expect(calls.map((call) => call.bearer)).toEqual([null, "Bearer restored"]);
+    expect(refreshes).toBe(2);
   });
 });

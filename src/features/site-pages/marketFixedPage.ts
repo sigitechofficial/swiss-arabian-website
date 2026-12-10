@@ -39,7 +39,7 @@ export const loadMarketFixedPage = cache(
         )
       : null;
     if (page && !isPublishedIn(page.locale, locale)) {
-      showInDefaultLanguage(path, locale, await serverLocaleConfig());
+      await showInDefaultLanguage(path, locale, await serverLocaleConfig());
     }
     return { locale, page };
   },

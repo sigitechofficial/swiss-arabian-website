@@ -19,6 +19,7 @@ import {
   selectDeliveryMethod,
   selectPaymentMethod,
   setCheckoutAddress,
+  setCheckoutDestination,
   setCheckoutAnswers,
   validateCheckout,
   type SetAddressDto,
@@ -31,7 +32,7 @@ import type {
   DeliveryMethodOption,
   PaymentMethodOption,
 } from "../types/checkout";
-import { buildAddressSnapshot, type AddressFields } from "../utils/addressSnapshot";
+import { buildAddressSnapshot, type AddressFields, type AddressParts } from "../utils/addressSnapshot";
 import { answersForSubmit } from "../utils/checkoutQuestions";
 import { ApiClientError } from "@/lib/api/apiError";
 import { checkoutErrorMessage, checkoutIssueMessage } from "../utils/checkoutIssues";
@@ -92,6 +93,8 @@ export type CheckoutStatus = "idle" | "loading" | "ready" | "submitting" | "erro
 export type CheckoutSubmitValues = {
   email: string;
   shipping: AddressFields;
+  /** The country's address-format parts typed for delivery (UAE-G827), joined into its lines. */
+  shippingParts?: AddressParts | null;
   billingSameAsShipping: boolean;
   billing?: AddressFields;
   /** Answers to the market's checkout questions, by question key. */
@@ -180,7 +183,14 @@ export function checkoutScopeKey(
   return `${(zoneCode ?? "").trim()}|${cartId}`;
 }
 
-export function useCheckout() {
+/**
+ * `destination`: for a market that delivers to several countries (UAE-G825), the country the
+ * shopper chose (null: none yet). `destinationRequired`: the market is such a market; its delivery
+ * and payment methods are listed only once the session is for the chosen country.
+ */
+export function useCheckout(
+  { destination = null, destinationRequired = false }: { destination?: string | null; destinationRequired?: boolean } = {},
+) {
   const copy = useShopCopy();
   const cartId = useCartStore((s) => s.cartId);
   const lines = useCartStore((s) => s.lines);
@@ -324,6 +334,28 @@ export function useCheckout() {
 
   // C.2 + C.3 — load both method lists; keep the shopper's choice, else the default.
   const sessionId = session?.checkoutSessionId ?? null;
+  const sessionCountry = session?.context?.countryCode?.trim().toUpperCase() ?? "";
+  // The methods depend on the session's country: listed again when it changes (UAE-G825).
+  const methodsKey = sessionId ? `${sessionId}|${sessionCountry}` : null;
+  // A market that delivers to several countries waits for the shopper's country.
+  const awaitingDestination = destinationRequired && (!destination || destination !== sessionCountry);
+
+  // The chosen country goes on the session at once: its methods, tax and duties follow it.
+  const destinationSentRef = useRef<string | null>(null);
+  useEffect(() => {
+    if (!sessionId || !destination || destination === sessionCountry) return;
+    const key = `${sessionId}|${destination}`;
+    if (destinationSentRef.current === key) return;
+    destinationSentRef.current = key;
+    setStatus("loading");
+    void setCheckoutDestination(sessionId, destination)
+      .then((next) => adopt(next))
+      .catch((e) => {
+        destinationSentRef.current = null;
+        setErrorMsg(checkoutErrorMessage(e, copy("checkout.err.options")));
+        setStatus("ready");
+      });
+  }, [sessionId, destination, sessionCountry, adopt, copy]);
 
   // Our own checkout-start event, once per session (it is how an abandoned checkout is found).
   useEffect(() => {
@@ -331,8 +363,22 @@ export function useCheckout() {
   }, [sessionId, session?.cartId, cartId]);
 
   useEffect(() => {
-    if (!sessionId || methodsSessionRef.current === sessionId) return;
-    methodsSessionRef.current = sessionId;
+    if (!sessionId || !methodsKey) return;
+    // Nothing to list until the session is for the shopper's country: no "no shipping" message
+    // either (the status below reads as ready while no country is chosen).
+    if (awaitingDestination) return;
+    if (methodsSessionRef.current === methodsKey) return;
+    const previousCountry = methodsSessionRef.current?.split("|")[1] ?? null;
+    methodsSessionRef.current = methodsKey;
+    // Another country: the previous country's methods and messages no longer apply.
+    if (previousCountry !== null && previousCountry !== sessionCountry) {
+      setDeliveryMethods([]);
+      setPaymentMethods([]);
+      setSelectedDeliveryId(null);
+      setSelectedPaymentId(null);
+      deliveryChoiceRef.current = null;
+      setErrorMsg(null);
+    }
 
     void (async () => {
       try {
@@ -356,9 +402,9 @@ export function useCheckout() {
           } catch {
             // Re-asserted on submit.
           }
-        } else {
-          setErrorMsg(copy("checkout.err.noShipping"));
         }
+        // No delivery method: the delivery section says so in place, with a next step
+        // (CheckoutNoOptions, UAE-G824), not a toast over the header.
 
         const paymentPick =
           payment.find((p) => p.zonePaymentMethodId === paymentChoiceRef.current) ??
@@ -383,7 +429,7 @@ export function useCheckout() {
         setStatus("ready");
       }
     })();
-  }, [sessionId, copy]);
+  }, [sessionId, methodsKey, sessionCountry, awaitingDestination, destination, copy]);
 
   useEffect(() => {
     const selected = paymentMethods.find((method) => method.zonePaymentMethodId === selectedPaymentId);
@@ -645,6 +691,7 @@ export function useCheckout() {
         const addressSnapshot = buildAddressSnapshot(values.shipping, {
           email: values.email,
           countryCode,
+          parts: values.shippingParts,
         });
         const addressDto: SetAddressDto =
           values.billingSameAsShipping || !values.billing
@@ -834,7 +881,12 @@ export function useCheckout() {
     selectedPaymentId,
     // No cart means nothing to check out — unless an order was just placed
     // and consumed it, in which case we're mid-redirect to payment.
-    status: cartId || status === "submitting" || inlinePayment ? status : ("idle" as CheckoutStatus),
+    status: cartId || status === "submitting" || inlinePayment
+      ? // A multi-country market waiting for the shopper's country is ready for it (UAE-G825).
+        status === "loading" && sessionId && destinationRequired && !destination
+        ? ("ready" as CheckoutStatus)
+        : status
+      : ("idle" as CheckoutStatus),
     errorMsg,
     /** What changed when the order was placed; shown in the order-changed step. */
     orderChanges,

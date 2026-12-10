@@ -103,7 +103,7 @@ export function ReviewWriteForm({
       })}
     >
       <div>
-        <p className="mb-1.5 text-[12px] font-medium text-sa-muted">
+        <p className="mb-1.5 text-caption font-medium text-sa-muted">
           {t("reviewForm.rating")}
         </p>
         <Controller
@@ -114,12 +114,12 @@ export function ReviewWriteForm({
           )}
         />
         {errors.rating ? (
-          <p className="mt-1 text-[11px] text-red-600">{formErrorText(t, errors.rating.message)}</p>
+          <p className="mt-1 text-caption text-red-600">{formErrorText(t, errors.rating.message)}</p>
         ) : null}
       </div>
 
       <div>
-        <label className="mb-1.5 block text-[12px] font-medium text-sa-muted">
+        <label className="mb-1.5 block text-caption font-medium text-sa-muted">
           {t("reviewForm.title")}
         </label>
         <input
@@ -129,12 +129,12 @@ export function ReviewWriteForm({
           {...register("title")}
         />
         {errors.title ? (
-          <p className="mt-1 text-[11px] text-red-600">{formErrorText(t, errors.title.message)}</p>
+          <p className="mt-1 text-caption text-red-600">{formErrorText(t, errors.title.message)}</p>
         ) : null}
       </div>
 
       <div>
-        <label className="mb-1.5 block text-[12px] font-medium text-sa-muted">
+        <label className="mb-1.5 block text-caption font-medium text-sa-muted">
           {t("reviewForm.review")}
         </label>
         <textarea
@@ -144,12 +144,12 @@ export function ReviewWriteForm({
           {...register("body")}
         />
         {errors.body ? (
-          <p className="mt-1 text-[11px] text-red-600">{formErrorText(t, errors.body.message)}</p>
+          <p className="mt-1 text-caption text-red-600">{formErrorText(t, errors.body.message)}</p>
         ) : null}
       </div>
 
       <div>
-        <label className="mb-1.5 block text-[12px] font-medium text-sa-muted">
+        <label className="mb-1.5 block text-caption font-medium text-sa-muted">
           {t("reviewForm.displayName")}
         </label>
         <input
@@ -159,7 +159,7 @@ export function ReviewWriteForm({
           {...register("displayName")}
         />
         {errors.displayName ? (
-          <p className="mt-1 text-[11px] text-red-600">
+          <p className="mt-1 text-caption text-red-600">
             {formErrorText(t, errors.displayName.message)}
           </p>
         ) : null}

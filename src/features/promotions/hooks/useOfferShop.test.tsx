@@ -3,7 +3,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import type { ReactNode } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const api = vi.hoisted(() => ({ apiGet: vi.fn(), apiPost: vi.fn() }));
+const api = vi.hoisted(() => ({ shopperGet: vi.fn(), shopperPost: vi.fn() }));
 const cart = vi.hoisted(() => ({ addCartItems: vi.fn() }));
 const ui = vi.hoisted(() => ({ setCartOpen: vi.fn(), zone: "SAPIL_UAE" }));
 
@@ -55,8 +55,8 @@ function wrapper({ children }: { children: ReactNode }) {
 beforeEach(() => {
   sessionStorage.clear();
   ui.zone = "SAPIL_UAE";
-  api.apiGet.mockReset();
-  api.apiPost.mockReset();
+  api.shopperGet.mockReset();
+  api.shopperPost.mockReset();
   cart.addCartItems.mockReset();
   ui.setCartOpen.mockReset();
 });
@@ -66,18 +66,18 @@ describe("useOfferShop", () => {
     ui.zone = "";
     const { result } = renderHook(() => useOfferShop("TRIO"), { wrapper });
     expect(result.current.status).toBe("loading");
-    expect(api.apiGet).not.toHaveBeenCalled();
+    expect(api.shopperGet).not.toHaveBeenCalled();
   });
 
   it("is 'missing' when the offer does not run in the market", async () => {
-    api.apiGet.mockResolvedValue({ available: false });
+    api.shopperGet.mockResolvedValue({ available: false });
     const { result } = renderHook(() => useOfferShop("TRIO"), { wrapper });
     await waitFor(() => expect(result.current.status).toBe("missing"));
   });
 
   it("builds the bundle, previews the price and adds every pick to the bag", async () => {
-    api.apiGet.mockResolvedValue(payload);
-    api.apiPost.mockResolvedValue({
+    api.shopperGet.mockResolvedValue(payload);
+    api.shopperPost.mockResolvedValue({
       yourTotal: "AED 80",
       beforeSavings: "AED 100",
       subtotalAmount: "100",
@@ -123,8 +123,8 @@ describe("useOfferShop", () => {
   });
 
   it("reports a failed add", async () => {
-    api.apiGet.mockResolvedValue(payload);
-    api.apiPost.mockResolvedValue({ yourTotal: "x", beforeSavings: "x", message: "", readyToAdd: true, unavailable: [] });
+    api.shopperGet.mockResolvedValue(payload);
+    api.shopperPost.mockResolvedValue({ yourTotal: "x", beforeSavings: "x", message: "", readyToAdd: true, unavailable: [] });
     cart.addCartItems.mockRejectedValue(new Error("no"));
     const { result } = renderHook(() => useOfferShop("TRIO"), { wrapper });
     await waitFor(() => expect(result.current.status).toBe("ready"));

@@ -85,9 +85,15 @@ export function ConsentBanner() {
     if (revoked) window.location.reload();
   };
 
-  const buttonBase = "cursor-pointer rounded-full px-5 py-2.5 text-center font-medium";
+  const buttonBase = "min-h-11 cursor-pointer whitespace-nowrap rounded-full px-5 py-2.5 text-center font-medium max-sm:px-3";
   const secondary = `${buttonBase} border border-black/20`;
   const primary = `${buttonBase} ${accent} text-white`;
+  const openChoices = () => {
+    // A shopper asked again keeps what they chose before; a new category starts off.
+    const current = getConsent();
+    setDraft({ analytics: current?.analytics ?? false, marketing: current?.marketing ?? false });
+    setManaging(true);
+  };
 
   return (
     <section
@@ -95,17 +101,19 @@ export function ConsentBanner() {
       aria-labelledby={titleId}
       data-consent-banner
       // Above the on-site banner (z-210) and popup backdrop (z-220): this choice comes first.
-      className="fixed inset-x-0 bottom-0 z-[230] max-h-[85dvh] overflow-y-auto border-t border-black/10 bg-brand-surface px-4 pt-4 pb-[max(1rem,env(safe-area-inset-bottom))] text-sm text-brand-ink shadow-[0_-4px_16px_rgba(0,0,0,0.08)]"
+      // Phones: one line of words and one row of buttons, at most about 120px tall, so the page keeps
+      // its first screen (UAE-G833); the full explanation is read out and shown under Manage choices.
+      className="fixed inset-x-0 bottom-0 z-[230] max-h-[85dvh] overflow-y-auto border-t border-black/10 bg-brand-surface px-4 pt-4 pb-[max(1rem,env(safe-area-inset-bottom))] text-sm text-brand-ink shadow-[0_-4px_16px_rgba(0,0,0,0.08)] max-sm:px-3 max-sm:pt-2.5 max-sm:pb-[max(0.625rem,env(safe-area-inset-bottom))] max-sm:text-label"
     >
-      <div className="mx-auto flex max-w-6xl flex-col gap-3">
+      <div className="mx-auto flex max-w-6xl flex-col gap-3 max-sm:gap-2">
         {/* Layout switches use arbitrary properties: Sapil's stylesheet re-emits plain utilities
             (flex-col, grid, w-full …) in a later layer, which would beat the sm: overrides. */}
-        <div className="flex gap-3 [flex-direction:column] sm:items-center sm:justify-between sm:[flex-direction:row]">
+        <div className="flex gap-3 [flex-direction:column] max-sm:gap-2 sm:items-center sm:justify-between sm:[flex-direction:row]">
           <p className="m-0 max-w-3xl">
             <strong id={titleId} className="font-medium">
               {copy("consentTitle")}
             </strong>{" "}
-            <span className="opacity-80">{copy("consentBody")}</span>
+            <span className="opacity-80 max-sm:sr-only">{copy("consentBody")}</span>
             {privacyPath ? (
               <>
                 {" "}
@@ -114,19 +122,28 @@ export function ConsentBanner() {
                 </LocaleLink>
               </>
             ) : null}
+            {managing ? null : (
+              <>
+                {" "}
+                {/* Phones: on the words' line, so the two choices share one row (UAE-G833). */}
+                <button
+                  type="button"
+                  onClick={openChoices}
+                  className="inline-flex min-h-11 cursor-pointer items-center px-1 align-middle font-medium underline underline-offset-4 sm:hidden"
+                >
+                  {copy("consentManage")}
+                </button>
+              </>
+            )}
           </p>
           {managing ? null : (
-            // Phone: Reject all and Accept all side by side at equal width, Manage choices below.
+            // Phone: Reject all and Accept all side by side at equal width (Manage choices is on the
+            // words' line above); wider screens: all three in a row.
             <div className="shrink-0 gap-2 [display:grid] [grid-template-columns:repeat(2,minmax(0,1fr))] [width:100%] sm:items-center sm:[display:flex] sm:[width:auto]">
               <button
                 type="button"
-                onClick={() => {
-                  // A shopper asked again keeps what they chose before; a new category starts off.
-                  const current = getConsent();
-                  setDraft({ analytics: current?.analytics ?? false, marketing: current?.marketing ?? false });
-                  setManaging(true);
-                }}
-                className={`${buttonBase} underline underline-offset-4 [grid-column:span_2/span_2] [order:9] sm:[order:0]`}
+                onClick={openChoices}
+                className={`${buttonBase} underline underline-offset-4 max-sm:hidden`}
               >
                 {copy("consentManage")}
               </button>

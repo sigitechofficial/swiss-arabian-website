@@ -60,9 +60,9 @@ export function AccountDateOfBirthRow() {
   if (onFile) {
     return (
       <div id={DATE_OF_BIRTH_ID} className="border-b border-sa-border py-5">
-        <p className="text-[12px] font-semibold text-sa-primary">{t("account.dateOfBirth")}</p>
-        <p className="mt-1 text-[13.5px] text-sa-secondary">{formatDateOfBirth(onFile, intlLocale(locale))}</p>
-        <p className="mt-1 text-[12px] text-sa-secondary">{t("account.dateOfBirthLocked")}</p>
+        <p className="text-caption font-semibold text-sa-primary">{t("account.dateOfBirth")}</p>
+        <p className="mt-1 text-label text-sa-secondary">{formatDateOfBirth(onFile, intlLocale(locale))}</p>
+        <p className="mt-1 text-caption text-sa-secondary">{t("account.dateOfBirthLocked")}</p>
       </div>
     );
   }
@@ -71,13 +71,13 @@ export function AccountDateOfBirthRow() {
     return (
       <div id={DATE_OF_BIRTH_ID} className="flex items-start justify-between gap-4 border-b border-sa-border py-5">
         <div className="min-w-0">
-          <p className="text-[12px] font-semibold text-sa-primary">{t("account.dateOfBirth")}</p>
-          <p className="mt-1 text-[13.5px] text-sa-secondary">{t("account.dateOfBirthAsk")}</p>
+          <p className="text-caption font-semibold text-sa-primary">{t("account.dateOfBirth")}</p>
+          <p className="mt-1 text-label text-sa-secondary">{t("account.dateOfBirthAsk")}</p>
         </div>
         <button
           type="button"
           onClick={() => setEditing(true)}
-          className="shrink-0 text-[12px] font-semibold text-terra hover:underline"
+          className="shrink-0 text-caption font-semibold text-terra hover:underline"
         >
           {t("account.dateOfBirthAdd")}
         </button>
@@ -104,10 +104,10 @@ export function AccountDateOfBirthRow() {
           .catch(() => undefined);
       }}
     >
-      <label htmlFor="account-date-of-birth" className="text-[12px] font-semibold text-sa-primary">
+      <label htmlFor="account-date-of-birth" className="text-caption font-semibold text-sa-primary">
         {t("account.dateOfBirth")}
       </label>
-      <p className="mt-1 text-[12px] text-sa-secondary">{t("account.dateOfBirthOnce")}</p>
+      <p className="mt-1 text-caption text-sa-secondary">{t("account.dateOfBirthOnce")}</p>
       <input
         id="account-date-of-birth"
         type="date"
@@ -120,7 +120,7 @@ export function AccountDateOfBirthRow() {
         onChange={(event) => setValue(event.target.value)}
       />
       {error ? (
-        <p id="account-date-of-birth-error" className="mt-1 text-[11px] text-red-600">
+        <p id="account-date-of-birth-error" className="mt-1 text-caption text-red-600">
           {error}
         </p>
       ) : null}

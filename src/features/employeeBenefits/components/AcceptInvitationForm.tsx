@@ -49,10 +49,10 @@ export function AcceptInvitationForm() {
 
   return (
     <form onSubmit={onSubmit} className="mt-6 border-t border-sa-border pt-6" noValidate>
-      <p className="text-[14px] font-semibold text-sa-primary">{copy.acceptTitle}</p>
-      <p className="mt-1 max-w-[560px] text-[13px] leading-relaxed text-sa-secondary">{copy.acceptHint}</p>
+      <p className="text-body-sm font-semibold text-sa-primary">{copy.acceptTitle}</p>
+      <p className="mt-1 max-w-[560px] text-label leading-relaxed text-sa-secondary">{copy.acceptHint}</p>
       <div className="mt-4 grid max-w-[560px] gap-3">
-        <label className="grid gap-1 text-[12px] font-semibold text-sa-muted">
+        <label className="grid gap-1 text-caption font-semibold text-sa-muted">
           {copy.invitationId}
           <input
             className={accountInputClass}
@@ -62,7 +62,7 @@ export function AcceptInvitationForm() {
             spellCheck={false}
           />
         </label>
-        <label className="grid gap-1 text-[12px] font-semibold text-sa-muted">
+        <label className="grid gap-1 text-caption font-semibold text-sa-muted">
           {copy.claimSecret}
           <input
             className={accountInputClass}
@@ -75,12 +75,12 @@ export function AcceptInvitationForm() {
         </label>
       </div>
       {error ? (
-        <p className="mt-3 text-[13px] text-red-600" role="alert">
+        <p className="mt-3 text-label text-red-600" role="alert">
           {error}
         </p>
       ) : null}
       {accept.isSuccess ? (
-        <p className="mt-3 text-[13px] text-sa-primary" role="status">
+        <p className="mt-3 text-label text-sa-primary" role="status">
           {accept.data.alreadyAccepted ? copy.acceptAlready : copy.acceptSuccess}
         </p>
       ) : null}

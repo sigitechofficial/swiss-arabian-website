@@ -1,8 +1,6 @@
 import type { ProviderText } from "../utils/providerText";
-import { getAccessToken } from "@/lib/auth/token";
-import { apiGet, apiPost, apiDelete } from "@/lib/api/apiClient";
+import { shopperGet, shopperPost, shopperDelete } from "@/lib/api/apiClient";
 import { storefrontContextQuery } from "@/lib/storefront/context";
-import { getOrCreateGuestToken } from "@/features/cart/utils/guestToken";
 import type {
   CheckoutAddressSnapshot,
   CheckoutAnswers,
@@ -12,24 +10,17 @@ import type {
   PaymentMethodOption,
 } from "../types/checkout";
 
-/** Zone + channel + guest token — for the session-creating endpoint. */
+/**
+ * The market context of a checkout call. Who the shopper is (session or guest token) is added by
+ * the API client when the call is sent (`shopper*` calls, UAE-G911), never here.
+ */
 function buildContextParams(): URLSearchParams {
-  const params = new URLSearchParams(storefrontContextQuery());
-  if (!getAccessToken()) {
-    const guestToken = getOrCreateGuestToken();
-    if (guestToken) params.set("guestToken", guestToken);
-  }
-  return params;
+  return new URLSearchParams(storefrontContextQuery());
 }
 
-/** Market context plus guest token. Sessions also store context; the channel still goes on the URL. */
+/** Same as buildContextParams: sessions also store the context; the channel still goes on the URL. */
 function buildGuestParam(): URLSearchParams {
-  const params = new URLSearchParams(storefrontContextQuery());
-  if (!getAccessToken()) {
-    const guestToken = getOrCreateGuestToken();
-    if (guestToken) params.set("guestToken", guestToken);
-  }
-  return params;
+  return buildContextParams();
 }
 
 type CreateFromCartDto = {
@@ -45,7 +36,7 @@ type CreateFromCartDto = {
 export async function createCheckoutFromCart(
   dto: CreateFromCartDto,
 ): Promise<CheckoutSessionResponse> {
-  return apiPost<CheckoutSessionResponse>(
+  return shopperPost<CheckoutSessionResponse>(
     `/storefront/checkout/from-cart?${buildContextParams().toString()}`,
     dto,
   );
@@ -54,7 +45,7 @@ export async function createCheckoutFromCart(
 export async function getCheckoutSession(
   checkoutSessionId: string,
 ): Promise<CheckoutSessionResponse> {
-  return apiGet<CheckoutSessionResponse>(
+  return shopperGet<CheckoutSessionResponse>(
     `/storefront/checkout/${checkoutSessionId}?${buildGuestParam().toString()}`,
   );
 }
@@ -63,7 +54,7 @@ export async function getCheckoutSession(
 export async function listDeliveryMethods(
   checkoutSessionId: string,
 ): Promise<DeliveryMethodOption[]> {
-  const data = await apiGet<DeliveryMethodOption[] | null>(
+  const data = await shopperGet<DeliveryMethodOption[] | null>(
     `/storefront/checkout/${checkoutSessionId}/delivery-methods?${buildGuestParam().toString()}`,
   );
   return Array.isArray(data) ? data : [];
@@ -73,7 +64,7 @@ export async function selectDeliveryMethod(
   checkoutSessionId: string,
   deliveryMethodId: string,
 ): Promise<CheckoutSessionResponse> {
-  return apiPost<CheckoutSessionResponse>(
+  return shopperPost<CheckoutSessionResponse>(
     `/storefront/checkout/${checkoutSessionId}/delivery-method?${buildGuestParam().toString()}`,
     { deliveryMethodId },
   );
@@ -87,7 +78,7 @@ type PaymentMethodsPayload =
 export async function listPaymentMethods(
   checkoutSessionId: string,
 ): Promise<PaymentMethodOption[]> {
-  const data = await apiGet<PaymentMethodsPayload>(
+  const data = await shopperGet<PaymentMethodsPayload>(
     `/storefront/checkout/${checkoutSessionId}/payment-methods?${buildGuestParam().toString()}`,
   );
   if (Array.isArray(data)) return data;
@@ -111,7 +102,7 @@ export async function prescoreTabby(
   checkoutSessionId: string,
   contact: { email?: string; phone?: string } = {},
 ): Promise<TabbyPrescoreResponse> {
-  return apiPost<TabbyPrescoreResponse>(
+  return shopperPost<TabbyPrescoreResponse>(
     `/storefront/checkout/${checkoutSessionId}/payment-methods/tabby/prescore?${buildGuestParam().toString()}`,
     contact,
   );
@@ -137,7 +128,7 @@ export async function precheckTamara(
   checkoutSessionId: string,
   contact: { email?: string; phone?: string } = {},
 ): Promise<TamaraPrecheckResponse> {
-  return apiPost<TamaraPrecheckResponse>(
+  return shopperPost<TamaraPrecheckResponse>(
     `/storefront/checkout/${checkoutSessionId}/payment-methods/tamara/precheck?${buildGuestParam().toString()}`,
     contact,
   );
@@ -147,7 +138,7 @@ export async function selectPaymentMethod(
   checkoutSessionId: string,
   paymentMethodId: string,
 ): Promise<CheckoutSessionResponse> {
-  return apiPost<CheckoutSessionResponse>(
+  return shopperPost<CheckoutSessionResponse>(
     `/storefront/checkout/${checkoutSessionId}/payment-method?${buildGuestParam().toString()}`,
     { paymentMethodId },
   );
@@ -169,9 +160,25 @@ export async function setCheckoutAddress(
   checkoutSessionId: string,
   dto: SetAddressDto,
 ): Promise<CheckoutSessionResponse> {
-  return apiPost<CheckoutSessionResponse>(
+  return shopperPost<CheckoutSessionResponse>(
     `/storefront/checkout/${checkoutSessionId}/address?${buildGuestParam().toString()}`,
     dto,
+  );
+}
+
+/**
+ * The country the order goes to, for a market that delivers to several countries (UAE-G825): the
+ * same address endpoint with the country only. The session's country decides its delivery and
+ * payment methods, tax and duties, so it is set as soon as the shopper chooses it; the full address
+ * follows on Place order.
+ */
+export async function setCheckoutDestination(
+  checkoutSessionId: string,
+  countryCode: string,
+): Promise<CheckoutSessionResponse> {
+  return shopperPost<CheckoutSessionResponse>(
+    `/storefront/checkout/${checkoutSessionId}/address?${buildGuestParam().toString()}`,
+    { addressSnapshot: { countryCode } },
   );
 }
 
@@ -184,7 +191,7 @@ export async function setCheckoutAnswers(
   checkoutSessionId: string,
   answers: CheckoutAnswers,
 ): Promise<CheckoutSessionResponse> {
-  return apiPost<CheckoutSessionResponse>(
+  return shopperPost<CheckoutSessionResponse>(
     `/storefront/checkout/${checkoutSessionId}/answers?${buildGuestParam().toString()}`,
     { answers },
   );
@@ -194,7 +201,7 @@ export async function setCheckoutAnswers(
 export async function validateCheckout(
   checkoutSessionId: string,
 ): Promise<CheckoutSessionResponse> {
-  return apiPost<CheckoutSessionResponse>(
+  return shopperPost<CheckoutSessionResponse>(
     `/storefront/checkout/${checkoutSessionId}/validate?${buildGuestParam().toString()}`,
     {},
   );
@@ -205,7 +212,7 @@ export async function cancelCheckout(
   checkoutSessionId: string,
   reason?: string,
 ): Promise<CheckoutSessionResponse> {
-  return apiPost<CheckoutSessionResponse>(
+  return shopperPost<CheckoutSessionResponse>(
     `/storefront/checkout/${checkoutSessionId}/cancel?${buildGuestParam().toString()}`,
     reason ? { reason } : {},
   );
@@ -218,7 +225,7 @@ export async function applyCheckoutGiftCard(
 ): Promise<CheckoutSessionResponse> {
   const body: Record<string, string> = { code: code.trim() };
   if (amount?.trim()) body.amount = amount.trim();
-  return apiPost<CheckoutSessionResponse>(
+  return shopperPost<CheckoutSessionResponse>(
     `/storefront/checkout/${checkoutSessionId}/gift-cards?${buildGuestParam().toString()}`,
     body,
   );
@@ -228,7 +235,7 @@ export async function removeCheckoutGiftCard(
   checkoutSessionId: string,
   usageId: string,
 ): Promise<CheckoutSessionResponse> {
-  return apiDelete<CheckoutSessionResponse>(
+  return shopperDelete<CheckoutSessionResponse>(
     `/storefront/checkout/${checkoutSessionId}/gift-cards/${encodeURIComponent(usageId)}?${buildGuestParam().toString()}`,
   );
 }
@@ -246,7 +253,7 @@ export type InlineFormResponse = {
 };
 
 export async function openInlineForm(checkoutSessionId: string, returnUrl: string): Promise<InlineFormResponse> {
-  return apiPost<InlineFormResponse>(
+  return shopperPost<InlineFormResponse>(
     `/storefront/checkout/${checkoutSessionId}/inline-form?${buildGuestParam().toString()}`,
     { returnUrl },
   );

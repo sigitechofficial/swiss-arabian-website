@@ -43,7 +43,7 @@ export function NewsletterSection({
     >
       <div className="mx-auto max-w-xl px-4 sm:px-6">
         {eyebrow ? (
-          <p className="text-[11px] font-semibold uppercase tracking-[0.3em] text-gold-text">
+          <p className="text-caption font-semibold uppercase tracking-[0.3em] text-gold-text">
             {eyebrow}
           </p>
         ) : null}
@@ -51,12 +51,12 @@ export function NewsletterSection({
           {heading}
         </h2>
         {description ? (
-          <p className="mx-auto mt-3 max-w-md text-[14px] leading-relaxed text-sa-muted">
+          <p className="mx-auto mt-3 max-w-md text-body-sm leading-relaxed text-sa-muted">
             {description}
           </p>
         ) : null}
         {outcome ? (
-          <p className="mt-7 text-[14px] font-medium text-sa-primary" role="status">
+          <p className="mt-7 text-body-sm font-medium text-sa-primary" role="status">
             {outcome === "CONFIRMATION_SENT" ? t("newsletter.checkInbox") : successMessage}
           </p>
         ) : (
@@ -76,22 +76,22 @@ export function NewsletterSection({
                 aria-label={t("newsletter.email")}
                 aria-invalid={invalid || undefined}
                 aria-describedby={errorKey ? "newsletter-section-error" : "newsletter-section-consent"}
-                className="min-w-0 flex-1 bg-transparent px-5 py-3 text-[14px] text-sa-primary outline-none placeholder:text-sa-muted"
+                className="min-w-0 flex-1 bg-transparent px-5 py-3 text-body-sm text-sa-primary outline-none placeholder:text-sa-muted"
               />
               <button
                 type="submit"
                 disabled={busy}
-                className="shrink-0 bg-inverse px-7 text-[13px] font-semibold text-cream transition-colors hover:opacity-90 disabled:opacity-60"
+                className="shrink-0 bg-inverse px-7 text-label font-semibold text-cream transition-colors hover:opacity-90 disabled:opacity-60"
               >
                 {busy ? t("newsletter.sending") : buttonLabel || t("newsletter.signUp")}
               </button>
             </form>
             {errorKey ? (
-              <p id="newsletter-section-error" role="alert" className="mt-3 text-[13px] text-red-700 dark:text-red-300">
+              <p id="newsletter-section-error" role="alert" className="mt-3 text-label text-red-700 dark:text-red-300">
                 {t(errorKey)}
               </p>
             ) : null}
-            <p id="newsletter-section-consent" className="mx-auto mt-3 max-w-md text-[12px] leading-relaxed text-sa-muted">
+            <p id="newsletter-section-consent" className="mx-auto mt-3 max-w-md text-caption leading-relaxed text-sa-muted">
               {consent}
             </p>
           </>

@@ -29,7 +29,7 @@ function PasswordField({
   const [visible, setVisible] = useState(false);
   return (
     <label className="block">
-      <span className="mb-1.5 block text-[11px] font-semibold uppercase tracking-[0.08em] text-sa-muted">
+      <span className="mb-1.5 block text-caption font-semibold uppercase tracking-[0.08em] text-sa-muted">
         {label}
       </span>
       <span className="relative block">
@@ -53,7 +53,7 @@ function PasswordField({
           </svg>
         </button>
       </span>
-      {error ? <span className="mt-1 block text-[11px] text-red-600">{formErrorText(t, error)}</span> : null}
+      {error ? <span className="mt-1 block text-caption text-red-600">{formErrorText(t, error)}</span> : null}
     </label>
   );
 }
@@ -82,8 +82,8 @@ export function AccountSecurityPageView() {
 
       <div className={`${accountContainer} pb-20`}>
         <section className="max-w-[560px] rounded-lg border border-sa-border bg-surface p-5 sm:p-6">
-          <h2 className="text-[15px] font-semibold text-sa-primary">{t("account.security.change")}</h2>
-          <p className="mt-1 text-[12.5px] text-sa-secondary">
+          <h2 className="text-body font-semibold text-sa-primary">{t("account.security.change")}</h2>
+          <p className="mt-1 text-caption text-sa-secondary">
             {t("account.security.hint")}
           </p>
 
@@ -118,7 +118,7 @@ export function AccountSecurityPageView() {
           </form>
         </section>
 
-        <p className="mt-4 max-w-[560px] text-[12px] text-sa-secondary">
+        <p className="mt-4 max-w-[560px] text-caption text-sa-secondary">
           {t("account.security.forgot")}{" "}
           <LocaleLink className="font-semibold text-terra hover:underline" href="/forgot-password">
             {t("account.security.reset")}

@@ -24,7 +24,7 @@ export function ExchangeMoneyPanel({
   if (!view) return null;
 
   return (
-    <div className="mt-3 border-t border-sa-border pt-3 text-[13px]" data-exchange-money={view.action}>
+    <div className="mt-3 border-t border-sa-border pt-3 text-label" data-exchange-money={view.action}>
       <p className="font-semibold text-sa-primary">
         {view.title}
         {view.amount ? <span dir="ltr">{` ${view.amount}`}</span> : null}
@@ -50,7 +50,7 @@ export function ExchangeMoneyPanel({
       {view.canPay ? (
         <button
           type="button"
-          className="mt-2 rounded-full bg-terra px-4 py-2 text-[13px] font-semibold text-white disabled:opacity-60"
+          className="mt-2 rounded-full bg-terra px-4 py-2 text-label font-semibold text-white disabled:opacity-60"
           onClick={view.pay}
           disabled={view.opening}
         >

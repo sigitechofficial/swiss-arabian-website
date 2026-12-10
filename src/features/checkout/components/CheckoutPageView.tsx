@@ -43,6 +43,11 @@ export function CheckoutPageView() {
     session,
     countryCode,
     regionSet,
+    destinations,
+    chooseDestination,
+    postalRequired,
+    shippingParts,
+    setShippingPart,
     testData,
     fillTestData,
     email,
@@ -170,9 +175,14 @@ export function CheckoutPageView() {
                     onPlace={applyPlaceToShipping}
                     countryCode={countryCode}
                     regionSet={regionSet}
+                    destinations={destinations}
+                    onDestination={chooseDestination}
+                    postalRequired={postalRequired}
+                    parts={shippingParts}
+                    onPart={setShippingPart}
                     beforeFields={
                       testData ? (
-                        <div className="col-span-full flex items-center justify-between gap-3 rounded-md border border-dashed border-[var(--line,#d9ccb4)] px-3 py-2 text-[0.8rem] text-[var(--ink-2,#5b5148)]">
+                        <div className="col-span-full flex items-center justify-between gap-3 rounded-md border border-dashed border-[var(--line,#d9ccb4)] px-3 py-2 text-label text-[var(--ink-2,#5b5148)]">
                           <span>{t("checkout.testData.note")}</span>
                           <button
                             type="button"

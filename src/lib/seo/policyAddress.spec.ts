@@ -40,6 +40,14 @@ describe("policyAddressRedirect (UAE-G457)", () => {
     expect(await ask("/policies/terms-of-service")).toBeNull();
   });
 
+  it("gives no redirect when the published page keeps the requested address (no loop, UAE-G937)", async () => {
+    // A page imported from Shopify keeps its old address: /policies/contact-information is the page.
+    fetchMock.mockResolvedValue(answer({ CONTACT: "/policies/contact-information" }));
+    expect(await ask("/policies/contact-information")).toBeNull();
+    expect(await ask("/ar/policies/contact-information")).toBeNull();
+    expect(await ask("/policies/contact-information/")).toBeNull();
+  });
+
   it("never asks for an address that is not a policy", async () => {
     expect(await ask("/products/rose-01")).toBeNull();
     expect(fetchMock).not.toHaveBeenCalled();

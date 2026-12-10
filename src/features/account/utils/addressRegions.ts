@@ -10,8 +10,27 @@ export type ApiAddressRegionSet = {
   countryCode: string;
   /** EMIRATE | REGION | MUNICIPALITY | GOVERNORATE (worded by `regionSetLabels`). */
   kind: string;
-  regions: Array<{ name: string; aliases?: string[] }>;
+  regions: Array<{ name: string; aliases?: string[]; areas?: string[] }>;
+  /** The country's address format (UAE-G827); null or absent: the classic form. */
+  format?: { fields?: Array<{ key?: string; required?: boolean }> } | null;
 };
+
+/** Parts an address format may ask for (the backend's ADDRESS_FORMAT_FIELDS). */
+export const ADDRESS_PART_KEYS = [
+  "area",
+  "block",
+  "street",
+  "avenue",
+  "building",
+  "floor",
+  "flat",
+  "address1",
+  "address2",
+  "city",
+  "postalCode",
+] as const;
+export type AddressPartKey = (typeof ADDRESS_PART_KEYS)[number];
+export type AddressFormatField = { key: AddressPartKey; required: boolean };
 
 export type CountryRegionSet = {
   countryCode: string;
@@ -20,7 +39,56 @@ export type CountryRegionSet = {
   regions: readonly string[];
   /** Folded other spelling → region name ("ad dawhah" → "Doha"). */
   aliases: Readonly<Record<string, string>>;
+  /** Each region's second-level areas (Kuwait's areas per governorate), by region name. */
+  areas?: Readonly<Record<string, readonly string[]>>;
+  /** The fields the country's address form asks, in order (UAE-G827); null: the classic form. */
+  format?: readonly AddressFormatField[] | null;
 };
+
+/** The parts that make the first and second address lines (the backend's addressLinesFromParts). */
+const LINE1: AddressPartKey[] = ["block", "street", "avenue", "address1"];
+const LINE2: AddressPartKey[] = ["building", "floor", "flat", "address2"];
+/** Labels written into the stored lines: data for couriers and D365, like the backend writes them. */
+const PART_LABELS: Partial<Record<AddressPartKey, string>> = {
+  block: "Block",
+  street: "Street",
+  avenue: "Avenue",
+  building: "Building",
+  floor: "Floor",
+  flat: "Flat",
+};
+
+/**
+ * A format's parts as the stored address lines: "Block 3, Street 12" / "Building 7, Floor 2,
+ * Flat 5", the area as the city. Same rule as the backend (address-regions.core.ts).
+ */
+export function addressLinesFromParts(parts: Partial<Record<AddressPartKey, string>>): {
+  address1: string;
+  address2: string;
+  city: string;
+} {
+  const join = (keys: AddressPartKey[]) =>
+    keys
+      .map((key) => {
+        const value = parts[key]?.trim();
+        if (!value) return "";
+        const label = PART_LABELS[key];
+        return label ? `${label} ${value}` : value;
+      })
+      .filter(Boolean)
+      .join(", ");
+  return { address1: join(LINE1), address2: join(LINE2), city: (parts.area ?? parts.city ?? "").trim() };
+}
+
+function readFormat(raw: ApiAddressRegionSet["format"]): AddressFormatField[] | null {
+  const fields: AddressFormatField[] = [];
+  for (const row of raw?.fields ?? []) {
+    const key = row?.key as AddressPartKey;
+    if (!(ADDRESS_PART_KEYS as readonly string[]).includes(key) || fields.some((f) => f.key === key)) continue;
+    fields.push({ key, required: row?.required === true });
+  }
+  return fields.length ? fields : null;
+}
 
 /** ISO 3166-1 alpha-2, upper-case; "" when it is not one (a market code is never read as a country). */
 export function normalizeCountryCode(code?: string | null): string {
@@ -43,6 +111,7 @@ export function toRegionSet(api: ApiAddressRegionSet | null | undefined): Countr
   if (!api || !countryCode) return null;
   const regions: string[] = [];
   const aliases: Record<string, string> = {};
+  const areas: Record<string, string[]> = {};
   for (const row of api.regions ?? []) {
     const name = row?.name?.trim();
     if (!name || regions.includes(name)) continue;
@@ -51,8 +120,12 @@ export function toRegionSet(api: ApiAddressRegionSet | null | undefined): Countr
       const folded = foldRegionName(alias);
       if (folded && !(folded in aliases)) aliases[folded] = name;
     }
+    const own = (row.areas ?? []).map((area) => area?.trim()).filter((area): area is string => Boolean(area));
+    if (own.length) areas[name] = own;
   }
-  return regions.length ? { countryCode, kind: api.kind, regions, aliases } : null;
+  return regions.length
+    ? { countryCode, kind: api.kind, regions, aliases, areas, format: readFormat(api.format) }
+    : null;
 }
 
 /** The set when it is the given country's, else null (a Google result for another country). */

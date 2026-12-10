@@ -2,7 +2,7 @@
 
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import type { SortOption } from "../../constants/catalogProducts";
-import { catalogCount, filtersButton, toolbar } from "../../catalogChrome";
+import { catalogCount, catalogCountLong, catalogCountShort, filtersButton, toolbar } from "../../catalogChrome";
 import { CatalogSortMenu, type SortMenuOption } from "./CatalogSortMenu";
 import { useStickyUnderHeader } from "./useStickyUnderHeader";
 
@@ -35,11 +35,19 @@ export function CatalogToolbar({
   const stickyRef = useStickyUnderHeader<HTMLDivElement>();
   return (
     <div className={toolbar} ref={stickyRef}>
-      <button type="button" className={filtersButton} aria-expanded={filtersOpen} onClick={onToggleFilters}>
+      <button
+        type="button"
+        className={filtersButton}
+        aria-expanded={filtersOpen}
+        aria-haspopup="dialog"
+        onClick={onToggleFilters}
+      >
         {t("catalog.toolbar.filters")}
       </button>
+      {/* Phones show the short count, which fits between Filters and Sort (UAE-G896: "Showing 2…"). */}
       <p className={catalogCount} aria-live="polite">
-        {t("search.showing", { shown, total })}
+        <span className={catalogCountLong}>{t("search.showing", { shown, total })}</span>
+        <span className={catalogCountShort}>{t("catalog.countShort", { count: total })}</span>
       </p>
       <CatalogSortMenu label={t("catalog.toolbar.sortBy")} value={sort} options={sortOptions} onChange={onSort} />
     </div>

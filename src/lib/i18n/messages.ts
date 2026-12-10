@@ -61,6 +61,41 @@ export function loadMessages(locale: ShopLocale): Promise<MessageDictionary> {
   return pending;
 }
 
+const clientLoaded = new Map<string, Promise<MessageDictionary>>();
+
+/**
+ * What the browser needs of a locale's wording (UAE-G841): only the entries that differ from
+ * English. English is in the browser bundle already (this module imports it) and every key falls
+ * back to it (`formatMessage`), so an English page sends nothing and an Arabic page sends its own
+ * translations only. Before, every page's HTML carried the whole merged catalogue (3,100+ keys,
+ * about 200 KB) again.
+ */
+export function loadClientMessages(locale: ShopLocale): Promise<MessageDictionary> {
+  const code = isLocale(locale) ? locale : DEFAULT_LOCALE;
+  let pending = clientLoaded.get(code);
+  if (!pending) {
+    pending = loadMessages(code).then((all) => {
+      const own: MessageDictionary = {};
+      for (const [key, value] of Object.entries(all)) {
+        if (value !== undefined && !sameValue(value, ENGLISH[key])) own[key] = value;
+      }
+      return own;
+    });
+    clientLoaded.set(code, pending);
+  }
+  return pending;
+}
+
+function sameValue(a: MessageValue, b: MessageValue | undefined): boolean {
+  if (b === undefined) return false;
+  if (typeof a === "string" || typeof b === "string") return a === b;
+  const keys = new Set([...Object.keys(a), ...Object.keys(b)]);
+  for (const k of keys) {
+    if ((a as Record<string, string | undefined>)[k] !== (b as Record<string, string | undefined>)[k]) return false;
+  }
+  return true;
+}
+
 function fill(template: string, values?: MessageValues): string {
   if (!values) return template;
   return template.replace(/\{(\w+)\}/g, (match, name: string) =>

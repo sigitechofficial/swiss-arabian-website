@@ -7,16 +7,13 @@ import {
 const apiPut = vi.hoisted(() => vi.fn());
 const apiDelete = vi.hoisted(() => vi.fn());
 
+// Cart calls are shopper calls: the API client adds the session or guest token when sent.
 vi.mock("@/lib/api/apiClient", () => ({
-  apiGet: vi.fn(),
-  apiPost: vi.fn(),
-  apiPatch: vi.fn(),
-  apiPut: (...args: unknown[]) => apiPut(...args),
-  apiDelete: (...args: unknown[]) => apiDelete(...args),
-}));
-
-vi.mock("@/lib/auth/token", () => ({
-  getAccessToken: () => "token",
+  shopperGet: vi.fn(),
+  shopperPost: vi.fn(),
+  shopperPatch: vi.fn(),
+  shopperPut: (...args: unknown[]) => apiPut(...args),
+  shopperDelete: (...args: unknown[]) => apiDelete(...args),
 }));
 
 vi.mock("@/lib/storefront/context", () => ({

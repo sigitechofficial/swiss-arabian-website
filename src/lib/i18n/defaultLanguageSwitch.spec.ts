@@ -3,7 +3,10 @@ import { describe, expect, it, vi } from "vitest";
 const redirect = vi.fn((to: string) => {
   throw new Error(`NEXT_REDIRECT ${to}`);
 });
-vi.mock("next/navigation", () => ({ redirect: (to: string) => redirect(to) }));
+vi.mock("next/navigation", () => ({ redirect: (to: string) => redirect(to), permanentRedirect: (to: string) => redirect(to) }));
+// The page's market on the shared address (`/~KWT`), or null on a market's own website.
+const sharedMarket = vi.fn<() => Promise<string | null>>(async () => null);
+vi.mock("@/lib/seo/serverMarket", () => ({ sharedAddressMarketCode: () => sharedMarket() }));
 
 const { defaultLanguageAddress, isPublishedIn, showInDefaultLanguage } = await import("./defaultLanguageSwitch");
 import type { LocaleConfig } from "./locales";
@@ -27,10 +30,17 @@ describe("unpublished language: switch to the default language", () => {
     expect(defaultLanguageAddress("/faq", "en", EN_AR)).toBeNull();
   });
 
-  it("redirects only outside the default language (never a loop)", () => {
-    expect(() => showInDefaultLanguage("/our-story", "ar", EN_AR)).toThrow("NEXT_REDIRECT /our-story");
+  it("redirects only outside the default language (never a loop)", async () => {
+    await expect(showInDefaultLanguage("/our-story", "ar", EN_AR)).rejects.toThrow("NEXT_REDIRECT /our-story");
     redirect.mockClear();
-    showInDefaultLanguage("/our-story", "en", EN_AR);
+    await showInDefaultLanguage("/our-story", "en", EN_AR);
     expect(redirect).not.toHaveBeenCalled();
+  });
+
+  it("stays in the market's segment on the shared address (UAE-G936)", async () => {
+    sharedMarket.mockResolvedValueOnce("GLOBAL");
+    await expect(showInDefaultLanguage("/our-story", "ar", EN_AR)).rejects.toThrow("NEXT_REDIRECT /~GLOBAL/our-story");
+    sharedMarket.mockResolvedValueOnce("KWT");
+    await expect(showInDefaultLanguage("/", "en", AR_EN)).rejects.toThrow("NEXT_REDIRECT /~KWT");
   });
 });

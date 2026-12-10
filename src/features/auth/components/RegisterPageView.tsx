@@ -52,7 +52,7 @@ export function RegisterPageView() {
       <AuthShell heading={heading} subtitle={subtitle}>
         <form className="flex w-full flex-col gap-5" onSubmit={register.submitCodes} noValidate>
           {!hasEmail ? null : pending.emailConfirmed ? (
-            <p className="text-[13px] text-sa-secondary">{t("auth.register.emailConfirmed")}</p>
+            <p className="text-label text-sa-secondary">{t("auth.register.emailConfirmed")}</p>
           ) : (
             <AuthOtpField
               id="signup-email-code"
@@ -64,7 +64,7 @@ export function RegisterPageView() {
             />
           )}
           {!hasPhone ? null : pending.phoneConfirmed ? (
-            <p className="text-[13px] text-sa-secondary">{t("auth.register.phoneConfirmed")}</p>
+            <p className="text-label text-sa-secondary">{t("auth.register.phoneConfirmed")}</p>
           ) : (
             <AuthOtpField
               id="signup-phone-code"
@@ -79,11 +79,11 @@ export function RegisterPageView() {
             {busy ? t("auth.register.confirming") : t("auth.register.confirm")}
           </AuthSubmitButton>
           {register.resendSeconds > 0 ? (
-            <p className="text-center text-[12.5px] text-sa-secondary" aria-live="polite">
+            <p className="text-center text-caption text-sa-secondary" aria-live="polite">
               {t("auth.resendIn", { seconds: String(register.resendSeconds).padStart(2, "0") })}
             </p>
           ) : (
-            <div className="flex flex-col items-center gap-2 text-[12.5px]">
+            <div className="flex flex-col items-center gap-2 text-caption">
               {hasEmail && !pending.emailConfirmed ? (
                 <button type="button" className={linkButtonClass} onClick={() => void register.resend("EMAIL")}>
                   {t("auth.register.resendEmail")}
@@ -105,7 +105,7 @@ export function RegisterPageView() {
               ) : null}
             </div>
           )}
-          <button type="button" className="text-[12.5px] text-sa-secondary underline" onClick={register.startOver}>
+          <button type="button" className="text-caption text-sa-secondary underline" onClick={register.startOver}>
             {t("auth.register.startOver")}
           </button>
         </form>
@@ -196,7 +196,7 @@ export function RegisterPageView() {
             {form.formState.isSubmitting ? t("auth.register.creating") : t("auth.register.create")}
           </AuthSubmitButton>
         </div>
-        <p className="mt-6 text-center text-[13px] font-normal text-sa-secondary">
+        <p className="mt-6 text-center text-label font-normal text-sa-secondary">
           {t("auth.register.already")}{" "}
           <LocaleLink className="font-medium text-terra hover:text-[var(--sa-action-primary-hover)]" href={loginHref}>
             {t("auth.signIn")}

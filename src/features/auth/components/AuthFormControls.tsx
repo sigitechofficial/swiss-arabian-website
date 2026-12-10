@@ -36,7 +36,7 @@ export const AuthField = forwardRef<HTMLInputElement, AuthFieldProps>(function A
   const messageId = useId();
   return (
     <div className="flex w-full flex-col gap-1">
-      <label htmlFor={id} className="text-[12px] font-normal leading-normal text-sa-secondary">
+      <label htmlFor={id} className="text-caption font-normal leading-normal text-sa-secondary">
         {label}
       </label>
       <div className={fieldBox(error)}>
@@ -45,17 +45,17 @@ export const AuthField = forwardRef<HTMLInputElement, AuthFieldProps>(function A
           id={id}
           aria-invalid={error ? true : undefined}
           aria-describedby={describedBy(messageId, hint, error)}
-          className={`block w-full appearance-none border-0 bg-transparent px-4 py-2.5 text-sm font-normal text-sa-primary shadow-none outline-none ring-0 placeholder:text-sa-muted focus:outline-none focus:ring-0 focus-visible:outline-none sm:text-[12.5px] ${className ?? ""}`}
+          className={`block w-full appearance-none border-0 bg-transparent px-4 py-2.5 text-sm font-normal text-sa-primary shadow-none outline-none ring-0 placeholder:text-sa-muted focus:outline-none focus:ring-0 focus-visible:outline-none sm:text-caption ${className ?? ""}`}
           {...props}
         />
       </div>
       {hint ? (
-        <p id={`${messageId}-hint`} className="text-[11px] leading-normal text-sa-secondary">
+        <p id={`${messageId}-hint`} className="text-caption leading-normal text-sa-secondary">
           {hint}
         </p>
       ) : null}
       {error ? (
-        <p id={`${messageId}-error`} role="alert" className="text-[11px] leading-normal text-[var(--sa-action-danger)]">
+        <p id={`${messageId}-error`} role="alert" className="text-caption leading-normal text-[var(--sa-action-danger)]">
           {error}
         </p>
       ) : null}
@@ -75,7 +75,7 @@ export const AuthPasswordField = forwardRef<HTMLInputElement, AuthFieldProps>(fu
 
   return (
     <div className="flex w-full flex-col gap-1">
-      <label htmlFor={id} className="text-[12px] font-normal leading-normal text-sa-secondary">
+      <label htmlFor={id} className="text-caption font-normal leading-normal text-sa-secondary">
         {label}
       </label>
       <div className={`flex items-center ${fieldBox(error)}`}>
@@ -85,7 +85,7 @@ export const AuthPasswordField = forwardRef<HTMLInputElement, AuthFieldProps>(fu
           type={visible ? "text" : "password"}
           aria-invalid={error ? true : undefined}
           aria-describedby={describedBy(messageId, null, error)}
-          className={`min-w-0 flex-1 appearance-none border-0 bg-transparent py-2.5 ps-4 pe-2 text-sm font-normal text-sa-primary shadow-none outline-none ring-0 placeholder:text-sa-muted focus:outline-none focus:ring-0 focus-visible:outline-none sm:text-[12.5px] ${className ?? ""}`}
+          className={`min-w-0 flex-1 appearance-none border-0 bg-transparent py-2.5 ps-4 pe-2 text-sm font-normal text-sa-primary shadow-none outline-none ring-0 placeholder:text-sa-muted focus:outline-none focus:ring-0 focus-visible:outline-none sm:text-caption ${className ?? ""}`}
           {...props}
         />
         <button
@@ -99,7 +99,7 @@ export const AuthPasswordField = forwardRef<HTMLInputElement, AuthFieldProps>(fu
         </button>
       </div>
       {error ? (
-        <p id={`${messageId}-error`} role="alert" className="text-[11px] leading-normal text-[var(--sa-action-danger)]">
+        <p id={`${messageId}-error`} role="alert" className="text-caption leading-normal text-[var(--sa-action-danger)]">
           {error}
         </p>
       ) : null}
@@ -118,7 +118,7 @@ export function AuthSocialButtons() {
       {google ? (
       <button
         type="button"
-        className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-full border border-sa-border bg-surface py-2.5 text-[13px] font-normal text-sa-primary transition-colors hover:bg-section-soft"
+        className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-full border border-sa-border bg-surface py-2.5 text-label font-normal text-sa-primary transition-colors hover:bg-section-soft"
         onClick={() => toast(t("auth.googleSoon"), "info")}
       >
         {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -129,7 +129,7 @@ export function AuthSocialButtons() {
       {apple ? (
       <button
         type="button"
-        className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-full border border-sa-border bg-surface py-2.5 text-[13px] font-normal text-sa-primary transition-colors hover:bg-section-soft"
+        className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-full border border-sa-border bg-surface py-2.5 text-label font-normal text-sa-primary transition-colors hover:bg-section-soft"
         onClick={() => toast(t("auth.appleSoon"), "info")}
       >
         {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -146,7 +146,7 @@ export function AuthDivider({ label }: { label?: string }) {
   return (
     <div className="flex w-full items-center gap-3 py-4">
       <span className="h-px flex-1 bg-sa-border" aria-hidden="true" />
-      <span className="text-[11px] font-normal uppercase tracking-[0.08em] text-sa-muted">{label ?? t("auth.or")}</span>
+      <span className="text-caption font-normal uppercase tracking-[0.08em] text-sa-muted">{label ?? t("auth.or")}</span>
       <span className="h-px flex-1 bg-sa-border" aria-hidden="true" />
     </div>
   );
@@ -159,7 +159,7 @@ export function AuthSubmitButton({
   return (
     <button
       type="submit"
-      className="flex w-full cursor-pointer items-center justify-center rounded-full bg-terra py-3.5 text-[13.5px] font-medium text-white transition-colors hover:bg-[var(--sa-action-primary-hover)] disabled:cursor-not-allowed disabled:opacity-60"
+      className="flex w-full cursor-pointer items-center justify-center rounded-full bg-terra py-3.5 text-label font-medium text-white transition-colors hover:bg-[var(--sa-action-primary-hover)] disabled:cursor-not-allowed disabled:opacity-60"
       {...props}
     >
       {children}

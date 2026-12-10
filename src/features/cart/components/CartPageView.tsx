@@ -458,7 +458,7 @@ export function CartPageView() {
                 />
                 {/* The market's return terms, generated from its settings (not a
                     fixed promise): how offers, gifts and delivery work on a return. */}
-                <ReturnTermsNote className="mt-3 text-center text-[12px] leading-relaxed text-sa-muted" />
+                <ReturnTermsNote className="mt-3 text-center text-caption leading-relaxed text-sa-muted" />
                 <div className={cartBadges}>
                   <span>{copy("cart.page.ssl")}</span>
                 </div>

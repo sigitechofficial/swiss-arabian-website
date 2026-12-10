@@ -117,7 +117,7 @@ function ReplacementCardForm({
 
   return (
     <div className="mt-4 flex flex-col gap-3">
-      {formReady ? null : <p className="m-0 text-[0.9rem] text-[#6E5A50]" role="status">{t("subs.card.formLoading")}</p>}
+      {formReady ? null : <p className="m-0 text-body-sm text-[#6E5A50]" role="status">{t("subs.card.formLoading")}</p>}
       <PaymentElement
         options={countryCode ? { defaultValues: { billingDetails: { address: { country: countryCode } } } } : undefined}
         onReady={() => setFormReady(true)}
@@ -236,11 +236,11 @@ export function SubscriptionPaymentMethodSection({
         .join(" · ")
     : "";
   const cardSummary = paymentMethod ? (
-    <p className="m-0 text-[0.9rem]">
+    <p className="m-0 text-body-sm">
       <bdi>{cardName}</bdi> · {cardDetail}
     </p>
   ) : (
-    <p className="m-0 text-[0.9rem]">{t("subs.card.none")}</p>
+    <p className="m-0 text-body-sm">{t("subs.card.none")}</p>
   );
   const changeButton = canReplace && !open && !session ? (
     <button
@@ -270,7 +270,7 @@ export function SubscriptionPaymentMethodSection({
               onChange={setAccepted}
             />
           ) : (
-            <p className="m-0 text-[0.9rem]" role="status">
+            <p className="m-0 text-body-sm" role="status">
               {t("subs.card.agreementMissing")}
             </p>
           )}
@@ -301,7 +301,7 @@ export function SubscriptionPaymentMethodSection({
         </Elements>
       ) : null}
       {message ? (
-        <p className="m-0 text-[0.9rem]" role="alert">
+        <p className="m-0 text-body-sm" role="alert">
           {message}
         </p>
       ) : null}
@@ -333,7 +333,7 @@ export function SubscriptionPaymentMethodSection({
   return (
     <section className={accountPanel} aria-labelledby="subscription-payment-method">
       <div id="payment-method" ref={anchorRef} className={`${accountPanelBody} flex scroll-mt-28 flex-col gap-3`}>
-        <h2 id="subscription-payment-method" className="m-0 text-[1rem] font-semibold">
+        <h2 id="subscription-payment-method" className="m-0 text-body-lg font-semibold">
           {t("subs.card.title")}
         </h2>
         {cardSummary}

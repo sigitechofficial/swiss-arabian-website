@@ -101,6 +101,7 @@ const hostname = z
 
 /** Site-relative path (`/assets/x.png`, `/pages/privacy-policy`). */
 const sitePath = z.string().regex(/^\/[^\s]*$/, "must start with /");
+const hexColor = z.string().regex(/^#[0-9a-f]{6}$/i, "must be a #rrggbb colour");
 
 
 export const brandConfigSchema = z.object({
@@ -128,6 +129,11 @@ export const brandConfigSchema = z.object({
     width: z.number().int().positive(),
     height: z.number().int().positive(),
   }),
+  /**
+   * The phone browser's bar and the installed app's colours (UAE-G879): `theme` matches the site
+   * header, `background` the page (the app's splash screen). Used by the viewport and the manifest.
+   */
+  appColors: z.object({ theme: hexColor, background: hexColor }),
   icons: z.object({
     favicon: sitePath,
     appleTouchIcon: sitePath,

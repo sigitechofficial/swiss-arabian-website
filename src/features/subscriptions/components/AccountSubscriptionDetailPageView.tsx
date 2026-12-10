@@ -232,7 +232,7 @@ function SubscriptionDetailPage({ id, zoneCode, brandCode }: { id: string; zoneC
               <div className="flex flex-wrap items-end justify-between gap-4">
                 <div className="flex flex-col gap-2">
                   <div className="flex flex-wrap items-center gap-3">
-                    <h1 className="m-0 text-[2rem] font-semibold tracking-[-0.01em]">
+                    <h1 className="m-0 text-display font-semibold tracking-[-0.01em]">
                       {detail.data.planName?.trim() ||
                         (detail.data.audience === "WOMEN"
                           ? t("subs.detail.titleWomen")
@@ -240,12 +240,12 @@ function SubscriptionDetailPage({ id, zoneCode, brandCode }: { id: string; zoneC
                             ? t("subs.detail.titleMen")
                             : t("subs.detail.title"))}
                     </h1>
-                    <span className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[13px] font-medium ${subscriptionStatusTone(detail.data.status).chip} ${subscriptionStatusTone(detail.data.status).text}`}>
+                    <span className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-label font-medium ${subscriptionStatusTone(detail.data.status).chip} ${subscriptionStatusTone(detail.data.status).text}`}>
                       <span className={`size-2 rounded-full ${subscriptionStatusTone(detail.data.status).dot}`} />
                       {statusLabel(detail.data.status, t)}
                     </span>
                   </div>
-                  <p className="m-0 text-[15px] text-[#6E5A50]">
+                  <p className="m-0 text-body text-[#6E5A50]">
                     {detail.data.audience ? `${audienceLabel(detail.data.audience, t)} · ` : ""}{modeLabel(detail.data.selectionMode, t)}
                   </p>
                 </div>
@@ -342,7 +342,7 @@ function SubscriptionDetailPage({ id, zoneCode, brandCode }: { id: string; zoneC
                         // Once the list and its locked months are loaded (they decide what can move).
                         <button
                           type="button"
-                          className="cursor-pointer border-0 bg-transparent p-0 text-[13px] font-semibold text-[#8E4636] underline underline-offset-2"
+                          className="cursor-pointer border-0 bg-transparent p-0 text-label font-semibold text-[#8E4636] underline underline-offset-2"
                           onClick={() => setPicksOpen(true)}
                         >
                           {t("subs.picks.title")}
@@ -352,7 +352,7 @@ function SubscriptionDetailPage({ id, zoneCode, brandCode }: { id: string; zoneC
                         // U132: one clear entry point that explains the change before making it.
                         <button
                           type="button"
-                          className="cursor-pointer border-0 bg-transparent p-0 text-[13px] font-semibold text-[#8E4636] underline underline-offset-2"
+                          className="cursor-pointer border-0 bg-transparent p-0 text-label font-semibold text-[#8E4636] underline underline-offset-2"
                           onClick={() => setChoiceOpen(true)}
                         >
                           {t("subs.choice.change")}
@@ -495,7 +495,7 @@ function SubscriptionDetailPage({ id, zoneCode, brandCode }: { id: string; zoneC
                 {detail.data.events && detail.data.events.length > 0 ? (
                   <section aria-labelledby="subscription-history" className="flex flex-col gap-2">
                     <h2 id="subscription-history" className="m-0 text-sm font-semibold">{t("subs.event.title")}</h2>
-                    <ul className="m-0 flex list-none flex-col gap-2 p-0 text-[13px] text-[#6E5A50]">
+                    <ul className="m-0 flex list-none flex-col gap-2 p-0 text-label text-[#6E5A50]">
                       {detail.data.events.map((event) => (
                         <li key={event.id} className="flex flex-col">
                           <span>
@@ -580,31 +580,31 @@ function MonthHero({ month }: { month: SubscriptionMonthRow }) {
     <section className="flex flex-wrap gap-6 rounded-[20px] border border-[#E6DCCB] bg-white p-6">
       {/* The product photo sits on white (its own background), framed by a hairline, not a beige panel. */}
       <div className="relative flex h-60 w-[220px] max-[599px]:w-full items-center justify-center overflow-hidden rounded-2xl border border-[#EFE6D8] bg-white">
-        <span className="absolute top-3 start-3 rounded-full border border-[#E6DCCB] bg-white px-2.5 py-1 text-[11px] font-semibold tracking-[0.04em] text-[#2B1D17]">{month.label}</span>
+        <span className="absolute top-3 start-3 rounded-full border border-[#E6DCCB] bg-white px-2.5 py-1 text-caption font-semibold tracking-[0.04em] text-[#2B1D17]">{month.label}</span>
         {month.imageUrl ? <MediaImage src={month.imageUrl} alt="" width={480} height={480} className="h-full w-full object-contain p-6" /> : <BottleMark large />}
       </div>
       {/* Text beside the photo when there is room, below it on phones (never squeezed beside it). */}
       <div className="flex min-w-0 flex-[1_1_260px] flex-col gap-3">
         <span className="text-xs font-medium tracking-[0.08em] text-[#6E5A50]">{t("subs.detail.onItsWay")}{when ? ` · ${when}` : ""}</span>
-        <h2 className="m-0 text-[1.7rem] font-semibold">{month.fragrance ?? t("subs.detail.noFragrance")}</h2>
+        <h2 className="m-0 text-display-sm font-semibold">{month.fragrance ?? t("subs.detail.noFragrance")}</h2>
         {/* U100: the steps below already say paid / processing / shipped / delivered; a chip is only
             for what they can't (a failed or skipped payment, an order under review), plus the order number. */}
         <div className="flex flex-wrap gap-2">
           {EXCEPTION_PAYMENTS.has(month.payment) ? (
-            <span className="rounded-full bg-[#FBE9E4] px-3 py-1 text-[13px] font-medium text-[#8E2F1F]">{t(TRACKER_PAYMENT_LABEL[month.payment])}</span>
+            <span className="rounded-full bg-[#FBE9E4] px-3 py-1 text-label font-medium text-[#8E2F1F]">{t(TRACKER_PAYMENT_LABEL[month.payment])}</span>
           ) : null}
           {month.delivery === "MANUAL_REVIEW" ? (
-            <span className="rounded-full bg-[#F6E7D4] px-3 py-1 text-[13px] font-medium text-[#7A4B0B]">{t(TRACKER_DELIVERY_LABEL[month.delivery])}</span>
+            <span className="rounded-full bg-[#F6E7D4] px-3 py-1 text-label font-medium text-[#7A4B0B]">{t(TRACKER_DELIVERY_LABEL[month.delivery])}</span>
           ) : null}
           {month.orderNumber ? (
-            <span className="rounded-full bg-[#F3EEE6] px-3 py-1 text-[13px] font-medium text-[#5A463C]">
+            <span className="rounded-full bg-[#F3EEE6] px-3 py-1 text-label font-medium text-[#5A463C]">
               {t("account.orderLabel")} <bdi>{month.orderNumber}</bdi>
             </span>
           ) : null}
         </div>
         {/* U99/U101: four equal columns that always fit the card (no line running off the edge), a
             drawn check mark, and the current step marked for screen readers. Logical sides for RTL. */}
-        <ol className="m-0 grid max-w-[460px] list-none grid-cols-4 p-0 text-[12px]">
+        <ol className="m-0 grid max-w-[460px] list-none grid-cols-4 p-0 text-caption">
           {steps.map((step, index) => {
             const current = step.on && !steps[index + 1]?.on;
             return (
@@ -626,7 +626,7 @@ function MonthHero({ month }: { month: SubscriptionMonthRow }) {
           })}
         </ol>
         {month.trackingNumber ? (
-          <p className="m-0 text-[13px] text-[#5A463C]">
+          <p className="m-0 text-label text-[#5A463C]">
             {t("subs.detail.trackingNumber")} <bdi className="font-semibold break-all">{month.trackingNumber}</bdi>
           </p>
         ) : null}
@@ -677,9 +677,9 @@ function BottleMark({ large = false }: { large?: boolean }) {
 function Summary({ label, value, hint, action }: { label: string; value: string; hint: string; action?: ReactNode }) {
   return (
     <article className="flex min-h-[118px] flex-col gap-1.5 rounded-[18px] border border-[#E6DCCB] bg-white px-[18px] py-4">
-      <span className="text-[11px] font-bold tracking-[0.08em] text-[#6E5A50]">{label}</span>
-      <strong className="text-[22px] font-semibold tracking-[-0.01em]">{value}</strong>
-      <span className="text-[13px] text-[#6E5A50]">{hint}</span>
+      <span className="text-caption font-bold tracking-[0.08em] text-[#6E5A50]">{label}</span>
+      <strong className="text-title-lg font-semibold tracking-[-0.01em]">{value}</strong>
+      <span className="text-label text-[#6E5A50]">{hint}</span>
       {action ? <span className="mt-auto pt-1">{action}</span> : null}
     </article>
   );

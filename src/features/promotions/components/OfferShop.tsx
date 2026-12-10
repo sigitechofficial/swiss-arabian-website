@@ -50,10 +50,10 @@ export function OfferShop({ code }: { code: string }) {
         <div className="grid items-stretch gap-3 min-[900px]:grid-cols-[minmax(0,1fr)_272px]">
           <div className="rounded-2xl bg-[#f3ece4] px-5 py-4">
             <header className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
-              <h1 className="m-0 shrink-0 font-[family-name:var(--font-display)] text-[2rem] leading-none font-medium tracking-[-0.03em] text-[#1a1a1a]">
+              <h1 className="m-0 shrink-0 font-[family-name:var(--font-display)] text-display leading-none font-medium tracking-[-0.03em] text-[#1a1a1a]">
                 {t("bundle.title")}
               </h1>
-              <p className="m-0 text-[0.95rem] text-[#5e5852]">
+              <p className="m-0 text-body text-[#5e5852]">
                 {t("bundle.subtitle")}
               </p>
             </header>
@@ -127,7 +127,7 @@ export function OfferShop({ code }: { code: string }) {
                           </span>
                         </a>
                       )}
-                      <p className="m-0 mt-2 line-clamp-2 text-center text-[0.78rem] leading-snug text-[#3d3834]">
+                      <p className="m-0 mt-2 line-clamp-2 text-center text-caption leading-snug text-[#3d3834]">
                         {product?.title ?? `${shop.copy.choose} ${group.name}`}
                       </p>
                     </li>
@@ -139,7 +139,7 @@ export function OfferShop({ code }: { code: string }) {
           <aside className="flex flex-col rounded-2xl bg-[#f6f1eb] px-4 pt-4 pb-3.5">
             {subtotal != null && total != null ? (
               <>
-                <div className="flex items-baseline justify-between gap-3 text-[0.82rem] text-[#6a625b]">
+                <div className="flex items-baseline justify-between gap-3 text-label text-[#6a625b]">
                   <span>{t("bundle.initialPrice")}</span>
                   <span dir="ltr">{formatMoney(subtotal, currency)}</span>
                 </div>
@@ -147,7 +147,7 @@ export function OfferShop({ code }: { code: string }) {
                   savingRows.map((row) => (
                     <div
                       key={row.kind}
-                      className="mt-2 flex items-baseline justify-between gap-3 text-[0.82rem] font-medium text-copper"
+                      className="mt-2 flex items-baseline justify-between gap-3 text-label font-medium text-copper"
                     >
                       <span>
                         {row.kind === "offer"
@@ -160,27 +160,27 @@ export function OfferShop({ code }: { code: string }) {
                     </div>
                   ))
                 ) : (
-                  <p className="m-0 mt-2 text-[0.8rem] leading-snug text-[#6f675f]">
+                  <p className="m-0 mt-2 text-label leading-snug text-[#6f675f]">
                     {progress}
                   </p>
                 )}
-                <div className="mt-3 flex items-baseline justify-between gap-3 border-t border-[#e6dcd2] pt-3 text-[0.95rem] font-semibold tracking-[0.04em] text-[#1c1917] uppercase">
+                <div className="mt-3 flex items-baseline justify-between gap-3 border-t border-[#e6dcd2] pt-3 text-body font-semibold tracking-[0.04em] text-[#1c1917] uppercase">
                   <span>{t("bundle.total")}</span>
                   <span dir="ltr">{formatMoney(total, currency)}</span>
                 </div>
               </>
             ) : (
-              <p className="m-0 text-[0.85rem] leading-snug text-[#6f675f]">
+              <p className="m-0 text-label leading-snug text-[#6f675f]">
                 {progress}
               </p>
             )}
             {addError ? (
-              <p className="m-0 mt-2 text-[0.8rem] text-copper" role="alert">
+              <p className="m-0 mt-2 text-label text-copper" role="alert">
                 {addError}
               </p>
             ) : null}
             <button
-              className={`mt-3 flex min-h-11 w-full items-center justify-center rounded-full border-0 px-4 text-[0.8rem] font-semibold tracking-[0.08em] text-white uppercase ${ready ? "cursor-pointer bg-copper hover:bg-copper-deep" : "cursor-not-allowed bg-[#e7b2a8]"}`}
+              className={`mt-3 flex min-h-11 w-full items-center justify-center rounded-full border-0 px-4 text-label font-semibold tracking-[0.08em] text-white uppercase ${ready ? "cursor-pointer bg-copper hover:bg-copper-deep" : "cursor-not-allowed bg-[#e7b2a8]"}`}
               type="button"
               disabled={!ready}
               onClick={addSelected}
@@ -201,7 +201,7 @@ export function OfferShop({ code }: { code: string }) {
               aria-label={group.name}
               className="scroll-mt-[calc(var(--site-header-h,9.25rem)+260px)]"
             >
-              <h2 className="m-0 font-[family-name:var(--font-display)] text-[1.35rem] font-normal text-[#2a201a]">
+              <h2 className="m-0 font-[family-name:var(--font-display)] text-title-lg font-normal text-[#2a201a]">
                 {group.name}
               </h2>
               <ul
@@ -238,7 +238,7 @@ export function OfferShop({ code }: { code: string }) {
                               />
                             ) : null}
                           </span>
-                          <span className="mt-2.5 line-clamp-2 text-[0.82rem] leading-snug text-[#2a201a]">
+                          <span className="mt-2.5 line-clamp-2 text-label leading-snug text-[#2a201a]">
                             {product.title}
                           </span>
                         </LocaleLink>
@@ -255,20 +255,20 @@ export function OfferShop({ code }: { code: string }) {
                               />
                             ) : null}
                           </span>
-                          <span className="mt-2.5 line-clamp-2 block text-[0.82rem] leading-snug text-[#2a201a]">
+                          <span className="mt-2.5 line-clamp-2 block text-label leading-snug text-[#2a201a]">
                             {product.title}
                           </span>
                         </div>
                       )}
                       <div className="mt-auto">
                         {productPrice(product, currency) ? (
-                          <p className="m-0 mt-2 text-[0.82rem] font-semibold text-copper">
+                          <p className="m-0 mt-2 text-label font-semibold text-copper">
                             {productPrice(product, currency)}
                           </p>
                         ) : null}
                         <button
                           type="button"
-                          className={`mt-3 inline-flex min-h-11 w-full items-center justify-center rounded-full px-3 text-[0.72rem] font-semibold tracking-[0.06em] uppercase ${
+                          className={`mt-3 inline-flex min-h-11 w-full items-center justify-center rounded-full px-3 text-caption font-semibold tracking-[0.06em] uppercase ${
                             selected
                               ? "cursor-pointer border border-copper bg-white text-copper"
                               : disabled

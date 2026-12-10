@@ -1,4 +1,5 @@
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
+import { BRANDS } from "@/lib/brand/registry";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { countRawColours, rawColoursBySrcFile } from "@/test/rawColours";
@@ -30,6 +31,21 @@ describe("raw colours in TypeScript only go down (UAE-G455)", () => {
       .filter(([file, count]) => (current[file] ?? 0) < count)
       .map(([file, count]) => `${file}: baseline ${count}, now ${current[file] ?? 0}`);
     expect(stale).toEqual([]);
+  });
+
+  it("a brand's browser bar and app colours are colours of its own token stylesheet (UAE-G879)", () => {
+    const off = Object.values(BRANDS).flatMap((brand) => {
+      const folder = path.join(SRC, "brands", brand.themeKey);
+      const tokens = ["theme.css", "root-tokens.css"]
+        .map((name) => path.join(folder, name))
+        .filter((file) => existsSync(file))
+        .map((file) => readFileSync(file, "utf8").toLowerCase())
+        .join(" ");
+      return Object.entries(brand.appColors)
+        .filter(([, colour]) => !tokens.includes(colour.toLowerCase()))
+        .map(([role, colour]) => `${brand.code} appColors.${role} ${colour}`);
+    });
+    expect(off).toEqual([]);
   });
 
   it("counts colour literals, not anchors or entities", () => {

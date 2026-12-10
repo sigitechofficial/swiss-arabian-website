@@ -1,0 +1,40 @@
+import { readdirSync, readFileSync, statSync } from "node:fs";
+import path from "node:path";
+import { describe, expect, it } from "vitest";
+
+/**
+ * UAE-G838: Swiss Arabian's text sizes come from the type scale in globals.css (text-caption …
+ * text-display; nothing under 12px). An arbitrary `text-[13px]` / `text-[0.8rem]` is only allowed
+ * for the few display sizes above the scale, and the count only goes down. Sapil (src/brands/sapil)
+ * keeps its own kit.
+ */
+const SRC = path.join(__dirname, "..");
+const ARBITRARY = /text-\[([0-9]*\.?[0-9]+)(px|rem)\]/g;
+/** The arbitrary sizes left: hero and display headings above the scale (36px+). */
+const MAX_ARBITRARY = 6;
+
+function files(dir: string): string[] {
+  return readdirSync(dir).flatMap((name) => {
+    const full = path.join(dir, name);
+    if (statSync(full).isDirectory()) return name === "sapil" && dir.endsWith("brands") ? [] : files(full);
+    return /\.(ts|tsx)$/.test(name) && !/\.(test|spec)\.tsx?$/.test(name) ? [full] : [];
+  });
+}
+
+describe("text sizes come from the type scale (UAE-G838)", () => {
+  const found = files(SRC).flatMap((file) =>
+    [...readFileSync(file, "utf8").matchAll(ARBITRARY)].map((m) => ({
+      file: path.relative(SRC, file),
+      px: Number(m[1]) * (m[2] === "rem" ? 16 : 1),
+      text: m[0],
+    })),
+  );
+
+  it("no arbitrary size under the scale's largest step", () => {
+    expect(found.filter((hit) => hit.px < 42).map((hit) => `${hit.file}: ${hit.text}`)).toEqual([]);
+  });
+
+  it("only goes down", () => {
+    expect(found.length).toBeLessThanOrEqual(MAX_ARBITRARY);
+  });
+});

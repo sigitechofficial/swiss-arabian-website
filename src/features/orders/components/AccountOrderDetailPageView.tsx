@@ -154,7 +154,7 @@ function RefundEntry({
         ? t("orders.refund.requestedOn", { date: formatOrderDate(refund.requestedAt, { timeZone, locale }) })
         : null;
   return (
-    <li className="grid gap-2 border-b border-[var(--line)] pb-4 last:border-b-0 last:pb-0 text-[13px] leading-relaxed text-sa-primary">
+    <li className="grid gap-2 border-b border-[var(--line)] pb-4 last:border-b-0 last:pb-0 text-label leading-relaxed text-sa-primary">
       <div className="flex flex-wrap items-center justify-between gap-2">
         {amount ? (
           <p className="m-0 font-semibold" dir="ltr">
@@ -171,7 +171,7 @@ function RefundEntry({
               <li key={`${part.type}-${index}`} className="flex items-start justify-between gap-3">
                 <span className="min-w-0 break-words">{refundPartText(part, refundCurrency, t)}</span>
                 <span
-                  className={`shrink-0 text-[12px] ${part.state === "done" ? "font-semibold text-[#1a7338]" : "text-sa-muted"}`}
+                  className={`shrink-0 text-caption ${part.state === "done" ? "font-semibold text-[#1a7338]" : "text-sa-muted"}`}
                 >
                   {part.state === "done" ? t("orders.refund.part.done") : t("orders.refund.part.pending")}
                 </span>
@@ -182,7 +182,7 @@ function RefundEntry({
       ) : null}
       <p className="m-0 text-sa-secondary">{note}</p>
       {refund.refundNumber || date ? (
-        <p className="m-0 text-[12px] text-sa-muted">
+        <p className="m-0 text-caption text-sa-muted">
           {[refund.refundNumber ? t("orders.reference", { id: refund.refundNumber }) : null, date]
             .filter(Boolean)
             .join(" · ")}
@@ -242,7 +242,7 @@ function CancelOrderPanel({
   const canPick = cw.canCancelItems === true && units > 1;
 
   const countdown = (
-    <p className="m-0 mt-0.5 text-[0.76rem]">
+    <p className="m-0 mt-0.5 text-caption">
       {t("orders.cancel.closesIn")}{" "}
       <span className="font-semibold tabular-nums" aria-live="off">
         {mmss}
@@ -272,12 +272,12 @@ function CancelOrderPanel({
   return (
     <div className={orderCancel}>
       <div>
-        <p className="m-0 text-[0.86rem] font-semibold">{t("orders.cancel.stillCan")}</p>
+        <p className="m-0 text-body-sm font-semibold">{t("orders.cancel.stillCan")}</p>
         {countdown}
       </div>
       {confirming ? (
         <div className="flex flex-wrap items-center gap-3">
-          <span className="text-[0.76rem]">{t("orders.cancel.confirm")}</span>
+          <span className="text-caption">{t("orders.cancel.confirm")}</span>
           <button type="button" disabled={pending} onClick={onConfirm} className={orderCancelConfirm}>
             {pending ? t("orders.cancel.cancelling") : t("orders.cancel.yes")}
           </button>
@@ -285,7 +285,7 @@ function CancelOrderPanel({
             type="button"
             disabled={pending}
             onClick={() => setConfirming(false)}
-            className="cursor-pointer border-0 bg-transparent p-0 text-[0.76rem] font-medium text-inherit underline underline-offset-2 [font:inherit]"
+            className="cursor-pointer border-0 bg-transparent p-0 text-caption font-medium text-inherit underline underline-offset-2 [font:inherit]"
           >
             {t("orders.cancel.keep")}
           </button>
@@ -361,7 +361,7 @@ export function AccountOrderDetailPageView({ orderId }: { orderId: string }) {
           <p className={`${accountLede} mx-auto mt-0!`}>{t("orders.notFound")}</p>
           <LocaleLink
             href="/account/orders"
-            className="mt-4 inline-block text-[0.8rem] font-medium text-[var(--copper,#8c4435)] underline underline-offset-4"
+            className="mt-4 inline-block text-label font-medium text-[var(--copper,#8c4435)] underline underline-offset-4"
           >
             {t("orders.backToHistory")}
           </LocaleLink>
@@ -445,20 +445,20 @@ export function AccountOrderDetailPageView({ orderId }: { orderId: string }) {
             aria-labelledby="order-subscription-box"
             className="mb-[clamp(20px,3vw,28px)] flex flex-col gap-2 rounded-lg border border-[#E6DCCB] bg-[#FBF7F1] px-5 py-4"
           >
-            <span className="inline-flex w-fit items-center gap-1.5 rounded-full bg-[#8E4636] px-2.5 py-1 text-[12px] font-semibold leading-none text-white">
+            <span className="inline-flex w-fit items-center gap-1.5 rounded-full bg-[#8E4636] px-2.5 py-1 text-caption font-semibold leading-none text-white">
               <svg viewBox="0 0 16 16" className="size-3.5" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
                 <path d="M2.5 8a5.5 5.5 0 0 1 9.4-3.9M13.5 8a5.5 5.5 0 0 1-9.4 3.9M12 1.8v2.6H9.4M4 14.2v-2.6h2.6" />
               </svg>
               {t("orders.subBox.chip")}
             </span>
-            <h2 id="order-subscription-box" className="m-0 text-[15px] font-semibold text-sa-primary">
+            <h2 id="order-subscription-box" className="m-0 text-body font-semibold text-sa-primary">
               {subscriptionBoxLine(data.subscription, t, locale)}
             </h2>
             {/* Once it has shipped, there is no box to stop: only the coming months can change. */}
-            <p className="m-0 text-[13px] leading-relaxed text-sa-secondary">
+            <p className="m-0 text-label leading-relaxed text-sa-secondary">
               {t(order.shipments.length > 0 || order.status === "DELIVERED" ? "orders.subBox.helpShipped" : "orders.subBox.help")}
             </p>
-            <LocaleLink href={subscriptionHref(data.subscription)} className="w-fit text-[13px] font-semibold text-terra underline underline-offset-2">
+            <LocaleLink href={subscriptionHref(data.subscription)} className="w-fit text-label font-semibold text-terra underline underline-offset-2">
               {t("orders.subBox.manage")}
             </LocaleLink>
           </section>

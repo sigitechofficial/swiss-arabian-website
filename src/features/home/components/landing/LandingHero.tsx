@@ -13,12 +13,12 @@ import {
   heroInner,
   heroLead,
   heroMedia,
-  heroShade,
+  heroMediaPlain,
   heroTitle,
 } from "@/styles/landingChrome";
 import type { HeroSlide } from "../../constants/heroSlides";
 import { HeroSwiper } from "./HeroSwiper";
-import { useState } from "react";
+import { useId, useState } from "react";
 import { HeroPicture } from "./HeroPicture";
 
 export type LandingHeroCta = {
@@ -87,6 +87,8 @@ export function LandingHero({
   primaryCta: primaryProp,
   secondaryCta: secondaryProp,
 }: LandingHeroProps = {}) {
+  // One id per section instance: a page may show the same section twice (UAE-G880).
+  const titleId = useId();
   const t = useShopCopy();
   // Not set by the CMS (undefined): the house wording in the page's language.
   const eyebrow =
@@ -115,13 +117,12 @@ export function LandingHero({
   const shownLead = ownWords ? activeSlide?.lead : lead;
   const shownPrimary = ownWords ? (activeSlide?.cta ?? null) : primaryCta;
   const shownSecondary = ownWords ? null : secondaryCta;
-  const showsWords = Boolean(
-    shownEyebrow || shownTitle || shownLead || shownPrimary || shownSecondary,
-  );
+  // Dimmed only under live words: a banner that prints its own words stays as designed (UAE-G826).
+  const liveWords = Boolean(shownEyebrow || shownTitle || shownLead || shownPrimary || shownSecondary);
 
   return (
-    <section className={hero} aria-labelledby="heroTitle">
-      <div className={showsWords ? `${heroMedia} ${heroShade}` : heroMedia}>
+    <section className={hero} aria-labelledby={titleId}>
+      <div className={liveWords ? heroMedia : heroMediaPlain}>
         {useCmsMedia && cmsDesktop ? (
           <HeroPicture
             desktop={cmsDesktop}
@@ -137,19 +138,19 @@ export function LandingHero({
             onSlideChange={setSlideIndex}
           />
         )}
-        {showsWords ? <div className={heroGlow} /> : null}
+        {liveWords ? <div className={heroGlow} /> : null}
       </div>
       <div className={`${pageContainer} ${heroInner}`}>
         {shownEyebrow ? <p className={heroEyebrow}>{shownEyebrow}</p> : null}
         {shownTitle ? (
-          <p className={heroTitle} id="heroTitle">
+          <h2 className={heroTitle} id={titleId}>
             {shownTitle}
-          </p>
+          </h2>
         ) : (
           // No words on a banner that carries its own: the section is still named for screen readers.
-          <p className="sr-only" id="heroTitle">
+          <h2 className="sr-only" id={titleId}>
             {activeSlide?.alt || t("landing.hero.title")}
-          </p>
+          </h2>
         )}
         {shownLead ? <p className={heroLead}>{shownLead}</p> : null}
         {shownPrimary || shownSecondary ? (

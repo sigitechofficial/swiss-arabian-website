@@ -1,9 +1,8 @@
 import type { ReactNode } from "react";
 import { SkipLink } from "./SkipLink";
-import { CartSideSheet } from "@/features/cart/components/CartSideSheet";
 import { GiftChoiceHost } from "@/features/promotions/components/GiftChoiceHost";
 import type { NavbarVariant } from "./navbar";
-import { SearchOverlay } from "./SearchOverlay";
+import { LazyOverlays } from "./LazyOverlays";
 import { SiteFooter } from "./SiteFooter";
 import { SiteHeader } from "./SiteHeader";
 import { CheckoutHeader } from "./CheckoutHeader";
@@ -49,14 +48,17 @@ export function StorefrontShell({
       <SkipLink className={skipLink} />
       <SiteHeader key="site-header" variant={navbarVariant} />
       <div className={siteHeaderSpacer} aria-hidden="true" />
-      <main id="main" className="flex flex-1 flex-col">
+      {/* At least one screen under the header: while a page's content loads in the browser the
+          footer stays below the first screen, so it never jumps when the content arrives
+          (UAE-G912: checkout 0.28, return terms 0.42 from the footer alone). */}
+      <main id="main" className="flex min-h-[calc(100dvh-var(--site-header-h,9.25rem))] flex-1 flex-col">
         {children}
       </main>
       {beforeFooter}
       <SiteFooter />
-      <CartSideSheet />
       <GiftChoiceHost />
-      <SearchOverlay />
+      {/* The bag drawer and search, loaded when first opened (UAE-G840). */}
+      <LazyOverlays />
     </div>
   );
 }

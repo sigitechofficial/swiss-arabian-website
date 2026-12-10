@@ -22,13 +22,13 @@ export function BlogHero() {
         aria-hidden
       />
       <div className="relative z-[1] mx-auto flex max-w-[760px] flex-col items-center gap-3 px-6 text-center sm:gap-4">
-        <p className="text-[11px] font-semibold uppercase tracking-[0.28em] text-gold sm:text-[12px] sm:tracking-[0.36em]">
+        <p className="text-caption font-semibold uppercase tracking-[0.28em] text-gold sm:text-caption sm:tracking-[0.36em]">
           {blogHero.eyebrow}
         </p>
         <h1 className="font-sans text-[clamp(2.25rem,6vw,3.5rem)] font-normal leading-none text-white">
           {blogHero.title}
         </h1>
-        <p className="max-w-[520px] text-[12px] font-semibold leading-relaxed text-white sm:text-[13px]">
+        <p className="max-w-[520px] text-caption font-semibold leading-relaxed text-white sm:text-label">
           {blogHero.subtitle}
         </p>
       </div>

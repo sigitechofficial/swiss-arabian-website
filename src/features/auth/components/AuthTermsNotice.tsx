@@ -16,7 +16,7 @@ export function AuthTermsNotice() {
   const policies = usePolicyLinks();
   const link = "font-medium text-sa-primary underline underline-offset-2 hover:text-terra";
   return (
-    <p className="mt-4 text-center text-[11px] font-normal leading-relaxed text-sa-muted">
+    <p className="mt-4 text-center text-caption font-normal leading-relaxed text-sa-muted">
       <TextWithLinks
         text={t("auth.terms", linkSlots(["terms", "privacy"]))}
         links={{

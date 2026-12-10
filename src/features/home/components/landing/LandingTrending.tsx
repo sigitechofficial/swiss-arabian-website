@@ -1,6 +1,7 @@
 "use client";
 
-import { useId, useRef, type CSSProperties } from "react";
+import { type CSSProperties, useId, useRef } from "react";
+import { scrollStrip } from "@/lib/layout/stripScroll";
 import { LocaleLink } from "@/lib/i18n/LocaleLink";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import { ProductCardTags } from "@/features/catalog/components/ProductCardTags";
@@ -59,9 +60,10 @@ export function LandingTrending({
   viewAllLabel,
   collectionSlug = "trending",
 }: LandingTrendingProps = {}) {
+  // One id per section instance: a page may show the same section twice (UAE-G880).
+  const titleId = useId();
   const t = useShopCopy();
   const title = titleProp ?? t("landing.trending.title");
-  const titleId = useId();
   const stripRef = useRef<HTMLUListElement>(null);
   const fetched = useHomeCollectionProducts("trending", 8);
   const fromCms = productsProp !== undefined;
@@ -79,9 +81,8 @@ export function LandingTrending({
   // Nothing real to show (empty collection or the request failed): no strip.
   if (!pending && products.length === 0) return null;
 
-  const scrollBy = (direction: number) => {
-    stripRef.current?.scrollBy({ left: direction * 280, behavior: "smooth" });
-  };
+  // Towards later / earlier items in either reading direction (UAE-G872).
+  const scrollBy = (direction: 1 | -1) => scrollStrip(stripRef.current, direction, 280);
 
   return (
     <section className={trendingSection} aria-labelledby={titleId}>

@@ -49,8 +49,9 @@ export function WishlistHeartButton({
           ? `${className} disabled:cursor-wait`
           : `flex cursor-pointer items-center justify-center rounded-full border bg-page/90 text-sa-primary transition-colors hover:border-terra hover:text-terra disabled:cursor-wait ${
               compact
-                ? "size-8 border-sa-border"
-                : "size-[42px] border-sa-input"
+                ? // 32px to see, 44px to tap: the invisible ring widens the target (UAE-G837).
+                  "relative size-8 border-sa-border after:absolute after:-inset-1.5 after:rounded-full after:content-['']"
+                : "size-11 border-sa-input"
             } ${inWishlist ? "border-terra text-terra" : ""}`
       }
     >

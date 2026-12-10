@@ -20,7 +20,7 @@ export const confettiRibbon = "rounded-[1px]";
 export const confettiDiamond = "[clip-path:polygon(50%_0,100%_50%,50%_100%,0_50%)]";
 
 export const drawerHead =
-  "flex items-center justify-between gap-3 border-b border-[rgb(33_33_33/0.08)] px-[22px] pt-5 pb-3 [&_h2]:m-0 [&_h2]:font-[family-name:var(--font-display)] [&_h2]:text-[1.15rem] [&_h2]:font-semibold [&_h2]:tracking-[0.01em] [&_h2]:text-[var(--ink,#1a1512)]";
+  "flex items-center justify-between gap-3 border-b border-[rgb(33_33_33/0.08)] px-[22px] pt-5 pb-3 [&_h2]:m-0 [&_h2]:font-[family-name:var(--font-display)] [&_h2]:text-title-sm [&_h2]:font-semibold [&_h2]:tracking-[0.01em] [&_h2]:text-[var(--ink,#1a1512)]";
 
 export const drawerClose =
   "grid size-10 cursor-pointer place-items-center rounded-full border-0 bg-transparent text-inherit transition-colors duration-[var(--dur,0.2s)] ease-[var(--ease,ease)] hover:bg-[rgb(33_33_33/0.06)]";
@@ -44,12 +44,12 @@ export const drawerEmptyIcon =
   "mb-3 grid size-14 place-items-center rounded-full bg-[rgb(140_68_53/0.08)] text-[var(--copper,#8c4435)]";
 
 export const drawerEmptyTitle =
-  "m-0 font-[family-name:var(--font-display)] text-[1.05rem] font-semibold text-[var(--ink,#1a1512)]";
+  "m-0 font-[family-name:var(--font-display)] text-body-lg font-semibold text-[var(--ink,#1a1512)]";
 
-export const drawerEmptyCopy = "mt-1.5 mb-5 max-w-[30ch] text-[0.82rem] leading-snug text-[rgb(33_33_33/0.6)]";
+export const drawerEmptyCopy = "mt-1.5 mb-5 max-w-[30ch] text-label leading-snug text-[rgb(33_33_33/0.6)]";
 
 export const drawerEmptyCta =
-  "inline-flex h-11 items-center justify-center rounded-full bg-[var(--copper,#8c4435)] px-7 text-[0.85rem] font-semibold text-white no-underline transition-colors duration-[var(--dur,0.2s)] hover:bg-[var(--copper-deep,#6d3428)]";
+  "inline-flex h-11 items-center justify-center rounded-full bg-[var(--copper,#8c4435)] px-7 text-label font-semibold text-white no-underline transition-colors duration-[var(--dur,0.2s)] hover:bg-[var(--copper-deep,#6d3428)]";
 
 /**
  * Drawer rails: one card with the next peeking in, until lg (drawer 520px)
@@ -75,36 +75,36 @@ export const drawerLineBody = "grid min-w-0 grid-cols-[minmax(7.25rem,max-conten
 export const drawerLineTop = "col-span-2 flex min-w-0 items-start justify-between gap-3";
 
 export const drawerLineName =
-  "m-0 min-w-0 text-[0.8rem] leading-[1.35] font-semibold break-words text-[var(--ink,#1a1512)] line-clamp-2";
+  "m-0 min-w-0 text-label leading-[1.35] font-semibold break-words text-[var(--ink,#1a1512)] line-clamp-2";
 
 export const drawerLineMeta =
-  "col-span-2 m-0 text-[0.75rem] leading-snug text-[rgb(33_33_33/0.55)]";
+  "col-span-2 m-0 text-caption leading-snug text-[rgb(33_33_33/0.55)]";
 
 export const drawerLineNote = "contents";
 
 /** One segment of a bundle label ("Part of bundle"). */
 export const drawerLineTag =
-  "inline-flex items-center justify-center justify-self-stretch rounded-full bg-[rgb(140_68_53/0.1)] px-2 py-0.5 text-[0.68rem] leading-[1.4] font-semibold tracking-[0.02em] text-[var(--copper,#8c4435)]";
+  "inline-flex items-center justify-center justify-self-stretch rounded-full bg-[rgb(140_68_53/0.1)] px-2 py-0.5 text-caption leading-[1.4] font-semibold tracking-[0.02em] text-[var(--copper,#8c4435)]";
 
 /** The discount segment of a bundle label ("25% off"). */
 export const drawerLineTagStrong =
-  "inline-flex items-center justify-self-start rounded-full bg-[var(--copper,#8c4435)] px-2 py-0.5 text-[0.68rem] leading-[1.4] font-semibold tracking-[0.02em] text-white";
+  "inline-flex items-center justify-self-start rounded-full bg-[var(--copper,#8c4435)] px-2 py-0.5 text-caption leading-[1.4] font-semibold tracking-[0.02em] text-white";
 
 export const drawerLineActions = "contents";
 
 export const drawerLineQty =
-  "col-start-1 mt-1 inline-flex items-center justify-between justify-self-stretch overflow-hidden rounded-full border border-[rgb(33_33_33/0.14)] [&_button]:inline-flex [&_button]:h-8 [&_button]:w-8 [&_button]:cursor-pointer [&_button]:items-center [&_button]:justify-center [&_button]:border-0 [&_button]:bg-transparent [&_button]:text-base [&_button]:text-inherit [&_button]:[font:inherit] [&_button:disabled]:cursor-not-allowed [&_button:disabled]:opacity-35 [&_span]:min-w-6 [&_span]:flex-1 [&_span]:text-center [&_span]:text-[0.85rem]";
+  "col-start-1 mt-1 inline-flex items-center justify-between justify-self-stretch overflow-hidden rounded-full border border-[rgb(33_33_33/0.14)] [&_button]:inline-flex [&_button]:h-8 [&_button]:w-8 [&_button]:cursor-pointer [&_button]:items-center [&_button]:justify-center [&_button]:border-0 [&_button]:bg-transparent [&_button]:text-base [&_button]:text-inherit [&_button]:[font:inherit] [&_button:disabled]:cursor-not-allowed [&_button:disabled]:opacity-35 [&_span]:min-w-6 [&_span]:flex-1 [&_span]:text-center [&_span]:text-label";
 
 export const drawerLinePrice =
-  "m-0 shrink-0 text-[0.9rem] leading-none font-semibold whitespace-nowrap text-[var(--copper,#8c4435)]";
+  "m-0 shrink-0 text-body-sm leading-none font-semibold whitespace-nowrap text-[var(--copper,#8c4435)]";
 
 export const drawerLineRemove =
-  "mt-1 cursor-pointer justify-self-end border-0 bg-transparent p-0 text-[0.75rem] text-[rgb(33_33_33/0.5)] underline [font:inherit]";
+  "mt-1 cursor-pointer justify-self-end border-0 bg-transparent p-0 text-caption text-[rgb(33_33_33/0.5)] underline [font:inherit]";
 
 export const cartRecs = "px-0 pt-4 pb-1";
 
 export const cartRecsTitle =
-  "mx-[22px] mt-0 mb-3 text-[0.72rem] font-semibold tracking-[0.14em] text-[var(--ink,#241f1b)] uppercase";
+  "mx-[22px] mt-0 mb-3 text-caption font-semibold tracking-[0.14em] text-[var(--ink,#241f1b)] uppercase";
 
 export const cartRecsSwiper =
   "flex gap-2.5 overflow-x-auto scroll-px-[22px] px-[22px] pt-0 pb-2 [scrollbar-width:none] snap-x snap-mandatory [&::-webkit-scrollbar]:hidden";
@@ -120,22 +120,23 @@ export const emptyBagCard =
 export const emptyBagPh = "block size-[72px] self-center rounded-lg bg-[#f3ebe0]";
 
 export const emptyBagName =
-  "m-0 line-clamp-2 text-[0.68rem] leading-[1.3] font-medium tracking-[0.04em] text-[var(--ink,#1a1512)] uppercase";
+  "m-0 line-clamp-2 text-caption leading-[1.3] font-medium tracking-[0.04em] text-[var(--ink,#1a1512)] uppercase";
 
+/** 32px to see, 44px to tap (the invisible ring, UAE-G837). */
 export const emptyBagAdd =
-  "absolute top-1/2 inset-e-2.5 grid size-8 -translate-y-1/2 cursor-pointer place-items-center rounded-full border border-[var(--ink,#241f1b)] bg-white p-0 text-[var(--ink,#241f1b)]! hover:bg-[var(--ink,#241f1b)]! hover:text-white! disabled:cursor-wait disabled:opacity-50";
+  "absolute top-1/2 inset-e-2.5 grid size-8 -translate-y-1/2 after:absolute after:-inset-1.5 after:rounded-full after:content-[''] cursor-pointer place-items-center rounded-full border border-[var(--ink,#241f1b)] bg-white p-0 text-[var(--ink,#241f1b)]! hover:bg-[var(--ink,#241f1b)]! hover:text-white! disabled:cursor-wait disabled:opacity-50";
 
 export const cartRecPh = "block size-[92px] self-center rounded-none bg-[#f3ebe0]";
 
 export const cartRecCopy = "flex min-w-0 flex-col pe-[52px]";
 
 export const cartRecName =
-  "m-0 text-[0.68rem] leading-[1.3] font-medium tracking-[0.04em] text-[var(--ink,#1a1512)] uppercase";
+  "m-0 text-caption leading-[1.3] font-medium tracking-[0.04em] text-[var(--ink,#1a1512)] uppercase";
 
-export const cartRecPrice = "mt-1 mb-0 text-[0.68rem] font-normal text-[var(--ink,#1a1512)]";
+export const cartRecPrice = "mt-1 mb-0 text-caption font-normal text-[var(--ink,#1a1512)]";
 
 export const cartRecSize =
-  "mt-auto pt-2 text-[0.62rem] tracking-[0.08em] text-[rgb(33_33_33/0.55)] uppercase";
+  "mt-auto pt-2 text-caption tracking-[0.08em] text-[rgb(33_33_33/0.55)] uppercase";
 
 export const cartRecAdd =
   "absolute inset-e-2 bottom-2 grid size-11 cursor-pointer place-items-center border border-[var(--ink,#241f1b)] bg-transparent p-0 text-[var(--ink,#241f1b)]! hover:bg-[var(--ink,#241f1b)]! hover:text-white! aria-pressed:border-[var(--copper,#8c4435)] aria-pressed:bg-[var(--copper,#8c4435)]! aria-pressed:text-white!";
@@ -144,20 +145,20 @@ export const drawerFoot =
   "shrink-0 border-t border-[rgb(33_33_33/0.08)] bg-[var(--cream,#faf6ee)] px-[22px] pt-3 pb-[max(16px,env(safe-area-inset-bottom))]";
 
 export const drawerTotalRow =
-  "mt-3.5 mb-1 flex items-baseline justify-between border-t border-[rgb(28_25_23/0.1)] pt-3.5 font-sans text-[0.95rem] text-[var(--ink,#1a1512)] [&_strong]:font-semibold [&_strong]:text-[var(--copper,#8c4435)]";
+  "mt-3.5 mb-1 flex items-baseline justify-between border-t border-[rgb(28_25_23/0.1)] pt-3.5 font-sans text-body text-[var(--ink,#1a1512)] [&_strong]:font-semibold [&_strong]:text-[var(--copper,#8c4435)]";
 
 /** View bag + Checkout on one row to keep the footer short. */
 export const drawerActions = "grid grid-cols-[minmax(0,1fr)_minmax(0,2fr)] gap-2.5";
 
 export const drawerCheckout =
-  "flex h-11 w-full cursor-pointer items-center justify-center rounded-full border-0 bg-[var(--copper,#8c4435)] font-sans text-[0.92rem] font-semibold text-white no-underline transition-colors duration-[var(--dur,0.2s)] ease-[var(--ease,ease)] hover:bg-[var(--copper-deep,#6d3428)] aria-disabled:pointer-events-none aria-disabled:cursor-not-allowed aria-disabled:opacity-45";
+  "flex h-11 w-full cursor-pointer items-center justify-center rounded-full border-0 bg-[var(--copper,#8c4435)] font-sans text-body-sm font-semibold text-white no-underline transition-colors duration-[var(--dur,0.2s)] ease-[var(--ease,ease)] hover:bg-[var(--copper-deep,#6d3428)] aria-disabled:pointer-events-none aria-disabled:cursor-not-allowed aria-disabled:opacity-45";
 
 export const drawerViewLink =
-  "flex h-11 items-center justify-center rounded-full border border-[rgb(33_33_33/0.22)] bg-transparent font-sans text-[0.92rem] font-semibold text-[var(--ink,#1a1512)] no-underline transition-colors duration-[var(--dur,0.2s)] ease-[var(--ease,ease)] hover:border-[var(--ink,#1a1512)]";
+  "flex h-11 items-center justify-center rounded-full border border-[rgb(33_33_33/0.22)] bg-transparent font-sans text-body-sm font-semibold text-[var(--ink,#1a1512)] no-underline transition-colors duration-[var(--dur,0.2s)] ease-[var(--ease,ease)] hover:border-[var(--ink,#1a1512)]";
 
 export const cartPageHead = "mt-3 mb-6 flex flex-wrap items-baseline gap-x-3 gap-y-1";
 
-export const cartPageCount = "text-[0.82rem] text-[var(--ink-2,#5b5148)]";
+export const cartPageCount = "text-label text-[var(--ink-2,#5b5148)]";
 
 export const cartLayout =
   "grid grid-cols-[minmax(0,1fr)_minmax(300px,360px)] min-[861px]:grid-rows-[auto_1fr] items-start gap-[clamp(20px,3vw,32px)] pb-[clamp(2.5rem,5vw,4rem)] max-[860px]:grid-cols-1 [body[data-gift-reveal]_&]:animate-cart-whoop-flash motion-reduce:[body[data-gift-reveal]_&]:animate-none";
@@ -193,31 +194,31 @@ export const cartRowBody =
 export const cartRowTop = "col-span-2 flex min-w-0 items-start justify-between gap-4";
 
 export const cartRowName =
-  "m-0 min-w-0 text-[0.85rem] leading-[1.35] font-semibold text-[var(--ink,#1a1512)] [&_a]:text-inherit [&_a]:no-underline [&_a:hover]:text-[var(--copper,#8c4435)]";
+  "m-0 min-w-0 text-label leading-[1.35] font-semibold text-[var(--ink,#1a1512)] [&_a]:text-inherit [&_a]:no-underline [&_a:hover]:text-[var(--copper,#8c4435)]";
 
 export const cartRowPrice =
-  "m-0 shrink-0 text-end text-[0.95rem] leading-tight font-semibold whitespace-nowrap text-[var(--copper,#8c4435)]";
+  "m-0 shrink-0 text-end text-body leading-tight font-semibold whitespace-nowrap text-[var(--copper,#8c4435)]";
 
-export const cartRowMeta = "col-span-2 m-0 text-[0.75rem] leading-snug text-[rgb(33_33_33/0.55)]";
+export const cartRowMeta = "col-span-2 m-0 text-caption leading-snug text-[rgb(33_33_33/0.55)]";
 
 export const cartRowTags = "contents";
 
 export const cartRowActions = "contents";
 
 export const cartRowQty =
-  "col-start-1 mt-1 inline-flex items-center justify-between justify-self-stretch overflow-hidden rounded-full border border-[var(--line)] [&_button]:inline-flex [&_button]:size-[34px] [&_button]:cursor-pointer [&_button]:items-center [&_button]:justify-center [&_button]:border-0 [&_button]:bg-transparent [&_button]:text-[var(--ink)]! [&_button]:[font:inherit]! [&_button]:hover:bg-[var(--cream-2,#f3ebda)] [&_span]:min-w-7 [&_span]:flex-1 [&_span]:text-center [&_span]:text-[0.78rem] [&_span]:font-semibold [&_button:disabled]:cursor-not-allowed [&_button:disabled]:opacity-35";
+  "col-start-1 mt-1 inline-flex items-center justify-between justify-self-stretch overflow-hidden rounded-full border border-[var(--line)] [&_button]:inline-flex [&_button]:size-[34px] [&_button]:cursor-pointer [&_button]:items-center [&_button]:justify-center [&_button]:border-0 [&_button]:bg-transparent [&_button]:text-[var(--ink)]! [&_button]:[font:inherit]! [&_button]:hover:bg-[var(--cream-2,#f3ebda)] [&_span]:min-w-7 [&_span]:flex-1 [&_span]:text-center [&_span]:text-caption [&_span]:font-semibold [&_button:disabled]:cursor-not-allowed [&_button:disabled]:opacity-35";
 
 /** "Only 6 available" under a line whose quantity has reached the stock in hand. */
 export const cartQtyLimit =
-  "col-span-2 m-0 text-[0.75rem] leading-snug text-[var(--copper-deep,#6d3428)]";
+  "col-span-2 m-0 text-caption leading-snug text-[var(--copper-deep,#6d3428)]";
 
 export const cartRowRemove =
-  "mt-1 cursor-pointer justify-self-end border-0 bg-transparent p-0 text-[0.78rem] text-[rgb(33_33_33/0.55)] underline [font:inherit] hover:text-[var(--ink,#1a1512)]";
+  "mt-1 cursor-pointer justify-self-end border-0 bg-transparent p-0 text-caption text-[rgb(33_33_33/0.55)] underline [font:inherit] hover:text-[var(--ink,#1a1512)]";
 
 export const cartMiss = "mb-[18px]";
 
 export const cline =
-  "grid grid-cols-[96px_1fr] gap-4 rounded-[var(--radius-lg,4px)] border border-[var(--line)] bg-white px-[1.1rem] py-[0.9rem] shadow-none max-[767px]:grid-cols-[88px_1fr] max-[767px]:gap-3.5 max-[767px]:px-[1.125rem] max-[767px]:py-4 [&_h3]:m-0 [&_h3]:font-[family-name:var(--font-display)] [&_h3]:text-[0.78rem] [&_h3]:font-medium [&_h3]:tracking-[0.02em] [&_h3]:text-[var(--ink)] [&_h3]:uppercase [&_h3_a]:text-inherit [&_h3_a]:no-underline [&_h3_a]:hover:text-[var(--copper)]";
+  "grid grid-cols-[96px_1fr] gap-4 rounded-[var(--radius-lg,4px)] border border-[var(--line)] bg-white px-[1.1rem] py-[0.9rem] shadow-none max-[767px]:grid-cols-[88px_1fr] max-[767px]:gap-3.5 max-[767px]:px-[1.125rem] max-[767px]:py-4 [&_h3]:m-0 [&_h3]:font-[family-name:var(--font-display)] [&_h3]:text-caption [&_h3]:font-medium [&_h3]:tracking-[0.02em] [&_h3]:text-[var(--ink)] [&_h3]:uppercase [&_h3_a]:text-inherit [&_h3_a]:no-underline [&_h3_a]:hover:text-[var(--copper)]";
 
 export const clineMedia =
   "block aspect-square overflow-hidden rounded-lg bg-[var(--cream-2,#f3ebda)] [&_img]:block [&_img]:size-full [&_img]:object-contain";
@@ -227,34 +228,34 @@ export const clineBody = "flex min-w-0 flex-col justify-between py-1";
 export const clineRow =
   "flex items-baseline justify-between gap-4 max-[767px]:flex-col max-[767px]:items-start max-[767px]:gap-1.5";
 
-export const clinePrice = "text-[0.8rem] font-medium whitespace-nowrap text-[var(--copper)]";
+export const clinePrice = "text-label font-medium whitespace-nowrap text-[var(--copper)]";
 
 export const clineMeta =
-  "mt-1.5 mb-3.5 text-[0.66rem] tracking-[0.14em] text-[var(--ink-2)] uppercase";
+  "mt-1.5 mb-3.5 text-caption tracking-[0.14em] text-[var(--ink-2)] uppercase";
 
 export const clineActions = "flex flex-wrap items-center justify-between gap-4";
 
 export const clineQty =
-  "inline-flex items-center overflow-hidden rounded-full border border-[var(--line)] [&_button]:inline-flex [&_button]:size-[34px] [&_button]:cursor-pointer [&_button]:items-center [&_button]:justify-center [&_button]:border-0 [&_button]:bg-transparent [&_button]:text-[var(--ink)]! [&_button]:[font:inherit]! [&_button]:hover:bg-[var(--cream-2,#f3ebda)] [&_span]:min-w-7 [&_span]:text-center [&_span]:text-[0.78rem] [&_span]:font-semibold";
+  "inline-flex items-center overflow-hidden rounded-full border border-[var(--line)] [&_button]:inline-flex [&_button]:size-[34px] [&_button]:cursor-pointer [&_button]:items-center [&_button]:justify-center [&_button]:border-0 [&_button]:bg-transparent [&_button]:text-[var(--ink)]! [&_button]:[font:inherit]! [&_button]:hover:bg-[var(--cream-2,#f3ebda)] [&_span]:min-w-7 [&_span]:text-center [&_span]:text-caption [&_span]:font-semibold";
 
 export const clineRemove =
-  "cursor-pointer border-0 border-b border-[var(--line)] bg-transparent px-0 py-1.5 text-[0.66rem] tracking-[0.12em] text-[var(--ink-2)] uppercase [font:inherit]! hover:border-[var(--ink)] hover:text-[var(--ink)]";
+  "cursor-pointer border-0 border-b border-[var(--line)] bg-transparent px-0 py-1.5 text-caption tracking-[0.12em] text-[var(--ink-2)] uppercase [font:inherit]! hover:border-[var(--ink)] hover:text-[var(--ink)]";
 
 /** Scrolls with the page, like the checkout summary. */
 export const cartSummary =
   "flex min-w-0 flex-col gap-0 rounded-[var(--radius-lg,4px)] border border-[var(--line)] bg-white p-7 shadow-[0_8px_28px_rgba(0,0,0,0.04)] max-[860px]:static max-[767px]:p-5";
 
 export const cartSummaryTitle =
-  "m-0 mb-[18px] border-b border-[var(--line)] pb-3.5 font-sans text-[0.75rem] font-semibold tracking-[0.1em] text-[var(--ink)] uppercase";
+  "m-0 mb-[18px] border-b border-[var(--line)] pb-3.5 font-sans text-caption font-semibold tracking-[0.1em] text-[var(--ink)] uppercase";
 
 export const cartTotals =
-  "m-0 mb-5 border-b border-[var(--line)] pb-[18px] [&>div]:flex [&>div]:items-baseline [&>div]:justify-between [&>div]:gap-3 [&>div]:py-2 [&>div]:text-[0.875rem] [&>div]:leading-[1.4] [&_dt]:m-0 [&_dt]:font-medium [&_dt]:text-[var(--ink-2)] [&_dd]:m-0 [&_dd]:font-semibold [&_dd]:text-[var(--ink)] [&_dd]:[font-variant-numeric:tabular-nums]";
+  "m-0 mb-5 border-b border-[var(--line)] pb-[18px] [&>div]:flex [&>div]:items-baseline [&>div]:justify-between [&>div]:gap-3 [&>div]:py-2 [&>div]:text-body-sm [&>div]:leading-[1.4] [&_dt]:m-0 [&_dt]:font-medium [&_dt]:text-[var(--ink-2)] [&_dd]:m-0 [&_dd]:font-semibold [&_dd]:text-[var(--ink)] [&_dd]:[font-variant-numeric:tabular-nums]";
 
 export const cartTotalsLine =
-  "mt-1 border-t border-[var(--line)] pt-3! [&_dt]:font-sans [&_dt]:text-[0.75rem] [&_dt]:font-semibold! [&_dt]:tracking-[0.08em] [&_dt]:text-[var(--ink)]! [&_dt]:uppercase [&_dd]:text-[1.0625rem] [&_dd]:font-bold!";
+  "mt-1 border-t border-[var(--line)] pt-3! [&_dt]:font-sans [&_dt]:text-caption [&_dt]:font-semibold! [&_dt]:tracking-[0.08em] [&_dt]:text-[var(--ink)]! [&_dt]:uppercase [&_dd]:text-title-sm [&_dd]:font-bold!";
 
 export const cartCta =
-  "mt-1 mb-3 box-border flex w-full max-w-full min-h-12 cursor-pointer items-center justify-center gap-2 self-stretch overflow-hidden rounded-full border-0 bg-[var(--copper)]! px-5 py-0 font-sans! text-[0.8125rem]! leading-[1.2]! font-semibold! tracking-[0.04em] whitespace-nowrap text-white! uppercase no-underline transition-colors duration-[var(--dur,0.2s)] ease-[var(--ease,ease)] hover:bg-[var(--copper-deep)]! hover:text-white!";
+  "mt-1 mb-3 box-border flex w-full max-w-full min-h-12 cursor-pointer items-center justify-center gap-2 self-stretch overflow-hidden rounded-full border-0 bg-[var(--copper)]! px-5 py-0 font-sans! text-label! leading-[1.2]! font-semibold! tracking-[0.04em] whitespace-nowrap text-white! uppercase no-underline transition-colors duration-[var(--dur,0.2s)] ease-[var(--ease,ease)] hover:bg-[var(--copper-deep)]! hover:text-white!";
 
 export const cartCtaDisabled = "pointer-events-none opacity-45";
 
@@ -266,13 +267,13 @@ export const cartCtaGlyph = "shrink-0 text-[0.95em] leading-none font-normal";
 export const cartLateNotes = "flex flex-col gap-3 empty:hidden [&:not(:empty)]:mb-4";
 
 export const cartContinue =
-  "mb-4 box-border inline-flex min-h-11 w-full items-center justify-center self-stretch rounded-full border border-[var(--line)] bg-transparent px-4 py-0 font-sans! text-[0.8125rem]! leading-[1.2]! font-semibold! tracking-[0.02em] text-[var(--ink)]! no-underline hover:border-[var(--copper)] hover:text-[var(--copper)]!";
+  "mb-4 box-border inline-flex min-h-11 w-full items-center justify-center self-stretch rounded-full border border-[var(--line)] bg-transparent px-4 py-0 font-sans! text-label! leading-[1.2]! font-semibold! tracking-[0.02em] text-[var(--ink)]! no-underline hover:border-[var(--copper)] hover:text-[var(--copper)]!";
 
 export const cartHint =
-  "my-1.5 text-[0.8125rem] leading-[1.5] text-[var(--ink-2)] [&_strong]:text-[var(--ink)]";
+  "my-1.5 text-label leading-[1.5] text-[var(--ink-2)] [&_strong]:text-[var(--ink)]";
 
 export const cartBadges =
-  "mt-[18px] flex flex-wrap items-center gap-x-2.5 gap-y-2 border-t border-[var(--line)] pt-[18px] text-[0.6875rem] tracking-[0.06em] text-[var(--ink-2)] uppercase";
+  "mt-[18px] flex flex-wrap items-center gap-x-2.5 gap-y-2 border-t border-[var(--line)] pt-[18px] text-caption tracking-[0.06em] text-[var(--ink-2)] uppercase";
 
 /** Empty bag page: the drawer's empty message in a card, then left-aligned rails. */
 export const cartEmptyState = "flex flex-col gap-2 pb-[clamp(2.5rem,5vw,4rem)]";
@@ -287,44 +288,44 @@ export const cartEmptyHero =
  */
 export const cartEmptyRails = "-ms-[22px] min-w-0";
 
-export const cartEmptyNote = "m-0 mb-3 text-[0.85rem] text-[rgb(33_33_33/0.62)]";
+export const cartEmptyNote = "m-0 mb-3 text-label text-[rgb(33_33_33/0.62)]";
 
 export const couponBox = "mb-[18px] min-w-0 border-b border-[var(--line)] pb-4";
 
 export const couponLabel =
-  "m-0 mb-2 font-sans text-[0.75rem] font-semibold tracking-[0.08em] text-[var(--ink)] uppercase";
+  "m-0 mb-2 font-sans text-caption font-semibold tracking-[0.08em] text-[var(--ink)] uppercase";
 
 export const couponForm =
-  "flex min-w-0 items-stretch gap-2 [&_button]:min-h-[46px] [&_button]:shrink-0 [&_button]:cursor-pointer [&_button]:rounded-full [&_button]:border-0 [&_button]:bg-[var(--copper)]! [&_button]:px-4 [&_button]:py-0 [&_button]:font-sans! [&_button]:text-[0.75rem]! [&_button]:leading-none! [&_button]:font-semibold! [&_button]:tracking-[0.06em] [&_button]:whitespace-nowrap [&_button]:text-white! [&_button]:uppercase [&_button:disabled]:cursor-not-allowed [&_button:disabled]:opacity-55 [&_input]:box-border [&_input]:h-auto [&_input]:min-h-[46px] [&_input]:w-auto [&_input]:min-w-0 [&_input]:flex-1 [&_input]:rounded-lg [&_input]:border-0 [&_input]:bg-transparent [&_input]:shadow-[inset_0_0_0_0.5px_#8a8a8a] [&_input]:px-3.5 [&_input]:text-[0.875rem] [&_input]:text-[var(--ink)] [&_input]:[font:inherit] [&_input]:outline-none focus:[&_input]:shadow-[inset_0_0_0_0.5px_#8a8a8a] [&_input[aria-invalid=true]]:shadow-[inset_0_0_0_0.5px_#b42318] max-[767px]:[&_input]:text-[16px]";
+  "flex min-w-0 items-stretch gap-2 [&_button]:min-h-[46px] [&_button]:shrink-0 [&_button]:cursor-pointer [&_button]:rounded-full [&_button]:border-0 [&_button]:bg-[var(--copper)]! [&_button]:px-4 [&_button]:py-0 [&_button]:font-sans! [&_button]:text-caption! [&_button]:leading-none! [&_button]:font-semibold! [&_button]:tracking-[0.06em] [&_button]:whitespace-nowrap [&_button]:text-white! [&_button]:uppercase [&_button:disabled]:cursor-not-allowed [&_button:disabled]:opacity-55 [&_input]:box-border [&_input]:h-auto [&_input]:min-h-[46px] [&_input]:w-auto [&_input]:min-w-0 [&_input]:flex-1 [&_input]:rounded-lg [&_input]:border-0 [&_input]:bg-transparent [&_input]:shadow-[inset_0_0_0_0.5px_#8a8a8a] [&_input]:px-3.5 [&_input]:text-body-sm [&_input]:text-[var(--ink)] [&_input]:[font:inherit] [&_input]:outline-none focus:[&_input]:shadow-[inset_0_0_0_0.5px_#8a8a8a] [&_input[aria-invalid=true]]:shadow-[inset_0_0_0_0.5px_#b42318] max-[767px]:[&_input]:text-body-lg";
 
 export const couponApplied =
   "mb-2.5 grid grid-cols-[1fr_auto] items-center gap-x-2.5 gap-y-1.5";
 
-export const couponAppliedName = "m-0 text-[0.875rem] font-semibold text-[var(--ink)]";
+export const couponAppliedName = "m-0 text-body-sm font-semibold text-[var(--ink)]";
 
 export const couponAppliedCode =
-  "mt-0.5 mb-0 text-[0.75rem] tracking-[0.04em] text-[var(--ink-2)] uppercase";
+  "mt-0.5 mb-0 text-caption tracking-[0.04em] text-[var(--ink-2)] uppercase";
 
-export const couponAppliedAmt = "text-[0.875rem] font-semibold text-[var(--copper)]";
+export const couponAppliedAmt = "text-body-sm font-semibold text-[var(--copper)]";
 
 export const couponAppliedRemove =
-  "col-span-2 justify-self-start cursor-pointer border-0 bg-transparent p-0 text-[0.75rem] text-[var(--ink-2)] underline [font:inherit]!";
+  "col-span-2 justify-self-start cursor-pointer border-0 bg-transparent p-0 text-caption text-[var(--ink-2)] underline [font:inherit]!";
 
-export const couponError = "mt-2 mb-0 text-[0.75rem] text-[#b42318]";
+export const couponError = "mt-2 mb-0 text-caption text-[#b42318]";
 
-export const couponHint = "mt-2 mb-0 text-[0.75rem] text-[var(--ink-2)]";
+export const couponHint = "mt-2 mb-0 text-caption text-[var(--ink-2)]";
 
 export const couponCheck =
-  "mt-2 inline-block cursor-pointer border-0 bg-transparent p-0 text-[0.75rem] text-[var(--ink)] underline [font:inherit]! disabled:cursor-wait disabled:opacity-55";
+  "mt-2 inline-block cursor-pointer border-0 bg-transparent p-0 text-caption text-[var(--ink)] underline [font:inherit]! disabled:cursor-wait disabled:opacity-55";
 
 export const promoAppliedList =
   "m-0 mb-3 list-none rounded-lg border border-[rgb(33_33_33/0.1)] px-4 py-3";
 
 export const promoAppliedHeading =
-  "pb-1 text-[11px] font-bold uppercase tracking-[0.12em] text-[var(--ink-muted,rgb(33_33_33/0.55))]";
+  "pb-1 text-caption font-bold uppercase tracking-[0.12em] text-[var(--ink-muted,rgb(33_33_33/0.55))]";
 
 export const promoAppliedRow =
-  "flex items-baseline justify-between gap-3 border-t border-[rgb(33_33_33/0.08)] py-2 text-[0.85rem] text-[var(--ink)] first-of-type:border-t-0 [&>span:last-child]:shrink-0 [&>span:last-child]:whitespace-nowrap [&>span:last-child]:font-semibold";
+  "flex items-baseline justify-between gap-3 border-t border-[rgb(33_33_33/0.08)] py-2 text-label text-[var(--ink)] first-of-type:border-t-0 [&>span:last-child]:shrink-0 [&>span:last-child]:whitespace-nowrap [&>span:last-child]:font-semibold";
 
 export const promoGifts = "mt-1 mb-2 flex flex-col gap-3";
 
@@ -341,18 +342,18 @@ export const giftDrawerMedia =
 
 export const giftDrawerBody = "flex min-w-0 flex-col gap-1.5";
 
-export const giftDrawerMeta = "flex items-center gap-2 text-[0.72rem] text-[rgb(33_33_33/0.55)]";
+export const giftDrawerMeta = "flex items-center gap-2 text-caption text-[rgb(33_33_33/0.55)]";
 
-export const promoGiftsTitle = "m-0 mb-[0.35rem] text-[0.85rem] font-semibold text-[var(--ink)]";
+export const promoGiftsTitle = "m-0 mb-[0.35rem] text-label font-semibold text-[var(--ink)]";
 
 export const promoGiftsPrompt =
   "flex items-center justify-between gap-3 rounded-[var(--radius-lg,4px)] border border-[rgba(201,162,39,0.45)] bg-[#fffdf8] px-4 py-[0.85rem]";
 
 export const promoGiftsChoose =
-  "cursor-pointer rounded-full border-0 bg-[#8c4435]! px-[0.9rem] py-[0.45rem] font-sans! text-[0.78rem]! font-[650]! text-white!";
+  "cursor-pointer rounded-full border-0 bg-[#8c4435]! px-[0.9rem] py-[0.45rem] font-sans! text-caption! font-[650]! text-white!";
 
 export const promoGiftsChange =
-  "mt-[0.35rem] cursor-pointer self-start border-0 bg-transparent px-0 py-[0.2rem] text-[0.78rem] font-[650] text-[#8c4435] [font:inherit]!";
+  "mt-[0.35rem] cursor-pointer self-start border-0 bg-transparent px-0 py-[0.2rem] text-caption font-[650] text-[#8c4435] [font:inherit]!";
 
 export const giftChoiceRoot =
   "fixed inset-0 z-[1500] grid place-items-center px-4 py-6";
@@ -361,48 +362,48 @@ export const giftChoiceBackdrop =
   "absolute inset-0 cursor-pointer border-0 bg-[rgba(24,20,17,0.46)]";
 
 export const giftChoiceDialog =
-  "relative max-h-[min(86vh,680px)] w-[min(720px,100%)] overflow-auto rounded-[18px] bg-[#fffdf8] px-[22px] pt-7 pb-5 text-[var(--ink,#212121)] shadow-[0_24px_60px_rgba(24,20,17,0.22)] [&_h2]:m-0 [&_h2]:text-[1.65rem] [&_h2]:leading-[1.1]";
+  "relative max-h-[min(86vh,680px)] w-[min(720px,100%)] overflow-auto rounded-[18px] bg-[#fffdf8] px-[22px] pt-7 pb-5 text-[var(--ink,#212121)] shadow-[0_24px_60px_rgba(24,20,17,0.22)] [&_h2]:m-0 [&_h2]:text-display-sm [&_h2]:leading-[1.1]";
 
 export const giftChoiceReveal =
   "animate-gift-choice-rise motion-reduce:animate-none";
 
 export const giftChoiceKicker =
-  "m-0 mb-1.5 text-[0.72rem] font-bold tracking-[0.16em] text-[#8c4435] uppercase";
+  "m-0 mb-1.5 text-caption font-bold tracking-[0.16em] text-[#8c4435] uppercase";
 
-export const giftChoiceLede = "mt-2 mb-4 text-[0.92rem] text-[rgba(33,33,33,0.72)]";
+export const giftChoiceLede = "mt-2 mb-4 text-body-sm text-[rgba(33,33,33,0.72)]";
 
 /** The gifts side by side: one card each, image on top, Select at the bottom. More than fit scroll sideways. */
 export const giftChoiceList =
-  "m-0 grid list-none auto-cols-[minmax(160px,1fr)] grid-flow-col gap-3 overflow-x-auto overscroll-x-contain p-0 pb-1.5 [scrollbar-width:thin] snap-x snap-mandatory max-[599px]:auto-cols-[68%] [&_button]:mt-auto [&_button]:w-full [&_button]:cursor-pointer [&_button]:rounded-full [&_button]:border-0 [&_button]:bg-[#8c4435]! [&_button]:px-[0.85rem] [&_button]:py-2.5 [&_button]:text-[0.8rem] [&_button]:font-[650]! [&_button]:text-white! [&_button]:[font:inherit]! [&_button:disabled]:cursor-not-allowed [&_button:disabled]:opacity-55 [&_img]:aspect-square [&_img]:w-full [&_img]:max-w-[128px] [&_img]:rounded-[12px] [&_img]:object-contain [&_li]:flex [&_li]:animate-gift-choice-card [&_li]:snap-start [&_li]:flex-col [&_li]:items-center [&_li]:gap-3 [&_li]:rounded-[14px] [&_li]:border [&_li]:border-[rgba(33,33,33,0.08)] [&_li]:bg-white [&_li]:p-3.5 [&_li]:text-center motion-reduce:[&_li]:animate-none";
+  "m-0 grid list-none auto-cols-[minmax(160px,1fr)] grid-flow-col gap-3 overflow-x-auto overscroll-x-contain p-0 pb-1.5 [scrollbar-width:thin] snap-x snap-mandatory max-[599px]:auto-cols-[68%] [&_button]:mt-auto [&_button]:w-full [&_button]:cursor-pointer [&_button]:rounded-full [&_button]:border-0 [&_button]:bg-[#8c4435]! [&_button]:px-[0.85rem] [&_button]:py-2.5 [&_button]:text-label [&_button]:font-[650]! [&_button]:text-white! [&_button]:[font:inherit]! [&_button:disabled]:cursor-not-allowed [&_button:disabled]:opacity-55 [&_img]:aspect-square [&_img]:w-full [&_img]:max-w-[128px] [&_img]:rounded-[12px] [&_img]:object-contain [&_li]:flex [&_li]:animate-gift-choice-card [&_li]:snap-start [&_li]:flex-col [&_li]:items-center [&_li]:gap-3 [&_li]:rounded-[14px] [&_li]:border [&_li]:border-[rgba(33,33,33,0.08)] [&_li]:bg-white [&_li]:p-3.5 [&_li]:text-center motion-reduce:[&_li]:animate-none";
 
 export const giftChoicePh = "block aspect-square w-full max-w-[128px] rounded-[12px] bg-[rgba(33,33,33,0.04)]";
 
 export const giftChoiceName =
-  "flex flex-col items-center gap-1 text-[0.88rem] leading-[1.3] font-[650] [&_small]:text-[0.72rem] [&_small]:font-medium [&_small]:text-[rgba(33,33,33,0.55)]";
+  "flex flex-col items-center gap-1 text-body-sm leading-[1.3] font-[650] [&_small]:text-caption [&_small]:font-medium [&_small]:text-[rgba(33,33,33,0.55)]";
 
 export const giftChoiceLater =
-  "mx-auto mt-4 block cursor-pointer border-0 bg-transparent text-[0.85rem] text-[rgba(33,33,33,0.66)] underline [font:inherit]!";
+  "mx-auto mt-4 block cursor-pointer border-0 bg-transparent text-label text-[rgba(33,33,33,0.66)] underline [font:inherit]!";
 
 export const promoMarks =
   "m-0 mb-2.5 flex list-none gap-2 overflow-x-auto p-0";
 
 export const promoMark =
-  "w-auto max-w-40 min-w-[92px] shrink-0 border border-[rgb(33_33_33/0.12)] bg-transparent px-2.5 py-2 [&_strong]:mt-0.5 [&_strong]:block [&_strong]:text-[0.82rem] [&_strong]:font-semibold";
+  "w-auto max-w-40 min-w-[92px] shrink-0 border border-[rgb(33_33_33/0.12)] bg-transparent px-2.5 py-2 [&_strong]:mt-0.5 [&_strong]:block [&_strong]:text-label [&_strong]:font-semibold";
 
 export const promoMarkComplete = "border-[#2f7d4a]";
 
 export const promoMarkCurrent = "border-[var(--copper,#8c4435)] bg-white";
 
 export const promoMarkState =
-  "block text-[0.68rem] tracking-[0.04em] text-[rgb(33_33_33/0.62)] uppercase";
+  "block text-caption tracking-[0.04em] text-[rgb(33_33_33/0.62)] uppercase";
 
 const shipCopyDrawer =
-  "m-0 mb-2 block text-[0.95rem] leading-[1.4] [overflow-wrap:anywhere] text-[var(--ink,#1a1512)]";
+  "m-0 mb-2 block text-body leading-[1.4] [overflow-wrap:anywhere] text-[var(--ink,#1a1512)]";
 
-const shipCopyBanner = "m-0 mb-1.5 text-[0.75rem] font-normal text-[var(--ink-2)]";
+const shipCopyBanner = "m-0 mb-1.5 text-caption font-normal text-[var(--ink-2)]";
 
 const shipCopyCheckout =
-  "m-0 mb-2 text-[0.72rem] font-normal tracking-normal text-[var(--ink-2)]";
+  "m-0 mb-2 text-caption font-normal tracking-normal text-[var(--ink-2)]";
 
 export const shipBarDrawer =
   "group/ship relative overflow-visible px-[22px] pt-3.5 pb-0";
@@ -426,7 +427,7 @@ export const shipMoreSummary =
 
 export const shipCopyFree = {
   drawer:
-    "flex items-center gap-2 text-[0.98rem] font-[650] tracking-[0.01em] text-[#2f7d4a] group-data-[whoop]/ship:animate-ship-whoop-msg motion-reduce:animate-none",
+    "flex items-center gap-2 text-body-lg font-[650] tracking-[0.01em] text-[#2f7d4a] group-data-[whoop]/ship:animate-ship-whoop-msg motion-reduce:animate-none",
   banner: "font-medium text-[#2f7d4a]",
   checkout: "font-medium text-[#2f7d4a]",
 } as const;

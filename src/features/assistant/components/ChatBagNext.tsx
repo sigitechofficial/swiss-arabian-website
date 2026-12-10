@@ -18,7 +18,7 @@ export function ChatBagNext({ accent }: { accent: AccentClass }) {
   if (!sentence) return null;
   const meter = view.kind === "rail" ? view.meter : null;
   return (
-    <div data-assistant-bag-next aria-live="polite" className="space-y-1.5 rounded-xl bg-[#f6ece0] px-3 py-2 text-[12px] leading-snug">
+    <div data-assistant-bag-next aria-live="polite" className="space-y-1.5 rounded-xl bg-[#f6ece0] px-3 py-2 text-caption leading-snug">
       <p dir="auto" className="m-0 font-medium">
         {sentence}
       </p>

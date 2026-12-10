@@ -19,12 +19,15 @@ export function BottomSheet({
   onClose,
   title,
   children,
+  footer,
   panelRef,
 }: {
   open: boolean;
   onClose: () => void;
   title: string;
   children: ReactNode;
+  /** Kept in view under the scrolling content (an Apply button). */
+  footer?: ReactNode;
   panelRef?: Ref<HTMLDivElement>;
 }) {
   const t = useShopCopy();
@@ -40,7 +43,9 @@ export function BottomSheet({
       />
       <div
         ref={panelRef}
-        className="absolute inset-x-0 bottom-0 flex max-h-[min(85vh,640px)] flex-col overflow-hidden rounded-t-2xl border border-b-0 border-[var(--line)] bg-[var(--cream,#faf6ee)] shadow-[0_-16px_48px_rgba(10,6,3,0.28)] transition-transform duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] starting:translate-y-full motion-reduce:transition-none"
+        // Its own ink on its own cream: the sheet opens inside whatever control asked for it (the
+        // copper top bar's light text made the "Ship to" sheet's title faint), so it inherits no colour.
+        className="absolute inset-x-0 bottom-0 flex max-h-[min(85vh,640px)] flex-col overflow-hidden rounded-t-2xl border border-b-0 border-[var(--line)] bg-[var(--cream,#faf6ee)] text-brand-ink shadow-[0_-16px_48px_rgba(10,6,3,0.28)] transition-transform duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] starting:translate-y-full motion-reduce:transition-none"
       >
         {/* Grab handle: a downward swipe on it closes the sheet. */}
         <div
@@ -59,7 +64,7 @@ export function BottomSheet({
           <span className="h-1.5 w-10 rounded-full bg-[rgba(36,31,27,0.22)]" />
         </div>
         <div className="flex shrink-0 items-center justify-between gap-3 border-b border-[var(--line)] px-5 pt-1 pb-[0.85rem]">
-          <p id={titleId} className="m-0 font-[family-name:var(--font-display)] text-[1.15rem] font-medium">
+          <p id={titleId} className="m-0 font-[family-name:var(--font-display)] text-title-sm font-medium">
             {title}
           </p>
           <button
@@ -76,6 +81,7 @@ export function BottomSheet({
         <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-3 pt-2 pb-[calc(1rem+env(safe-area-inset-bottom,0px))]">
           {children}
         </div>
+        {footer ? <div className="shrink-0">{footer}</div> : null}
       </div>
     </ModalDialog>
   );

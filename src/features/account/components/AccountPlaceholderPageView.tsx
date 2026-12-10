@@ -20,7 +20,7 @@ export function AccountPlaceholderPageView({
       <AccountPageTitle title={title} />
       <div className={`${accountContainer} pb-20`}>
         <div className="rounded-lg border border-sa-border bg-section-soft px-6 py-10">
-          <p className="max-w-[520px] text-[13px] leading-relaxed text-sa-secondary">
+          <p className="max-w-[520px] text-label leading-relaxed text-sa-secondary">
             {description}
           </p>
         </div>

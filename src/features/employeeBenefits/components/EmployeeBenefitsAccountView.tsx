@@ -46,31 +46,31 @@ function BenefitCard({ row }: { row: EmployeeBenefitRowView }) {
   const synced = rewardsSyncedAt(row.lastSyncedAt, locale, timeZone);
   return (
     <article className="rounded-lg border border-sa-border px-4 py-4 sm:px-5">
-      <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-sa-muted">{copy.affiliation}</p>
-      <p className="mt-1 text-[16px] font-semibold text-sa-primary">{row.affiliationName ?? t("employee.staffAffiliation")}</p>
+      <p className="text-caption font-bold uppercase tracking-[0.12em] text-sa-muted">{copy.affiliation}</p>
+      <p className="mt-1 text-body-lg font-semibold text-sa-primary">{row.affiliationName ?? t("employee.staffAffiliation")}</p>
       <dl className="mt-4 grid gap-3 sm:grid-cols-3">
         <div>
-          <dt className="text-[11px] font-bold uppercase tracking-[0.12em] text-sa-muted">{copy.limit}</dt>
-          <dd className="mt-1 text-[14px] font-semibold tabular-nums text-sa-primary">{quantity(row.amountLimit)}</dd>
+          <dt className="text-caption font-bold uppercase tracking-[0.12em] text-sa-muted">{copy.limit}</dt>
+          <dd className="mt-1 text-body-sm font-semibold tabular-nums text-sa-primary">{quantity(row.amountLimit)}</dd>
         </div>
         <div>
-          <dt className="text-[11px] font-bold uppercase tracking-[0.12em] text-sa-muted">{copy.used}</dt>
-          <dd className="mt-1 text-[14px] font-semibold tabular-nums text-sa-primary">{quantity(row.amountUsed)}</dd>
+          <dt className="text-caption font-bold uppercase tracking-[0.12em] text-sa-muted">{copy.used}</dt>
+          <dd className="mt-1 text-body-sm font-semibold tabular-nums text-sa-primary">{quantity(row.amountUsed)}</dd>
         </div>
         <div>
-          <dt className="text-[11px] font-bold uppercase tracking-[0.12em] text-sa-muted">{copy.remaining}</dt>
-          <dd className="mt-1 text-[14px] font-semibold tabular-nums text-sa-primary">
+          <dt className="text-caption font-bold uppercase tracking-[0.12em] text-sa-muted">{copy.remaining}</dt>
+          <dd className="mt-1 text-body-sm font-semibold tabular-nums text-sa-primary">
             {quantity(row.balanceRemaining)}
           </dd>
         </div>
       </dl>
-      {unverified ? <p className="mt-3 text-[13px] text-sa-secondary">{copy.unitsUnverified}</p> : null}
+      {unverified ? <p className="mt-3 text-label text-sa-secondary">{copy.unitsUnverified}</p> : null}
       {synced ? (
-        <p className="mt-2 text-[12px] text-sa-muted">
+        <p className="mt-2 text-caption text-sa-muted">
           {copy.lastSynced}: {synced}
         </p>
       ) : null}
-      <p className="mt-3 text-[12px] leading-relaxed text-sa-secondary">{copy.notSpendable}</p>
+      <p className="mt-3 text-caption leading-relaxed text-sa-secondary">{copy.notSpendable}</p>
     </article>
   );
 }
@@ -88,14 +88,14 @@ function LoyaltyAside() {
   );
   return (
     <Card>
-      <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-sa-muted">{copy.loyaltyBalance}</p>
+      <p className="text-caption font-bold uppercase tracking-[0.12em] text-sa-muted">{copy.loyaltyBalance}</p>
       {showPoints && data ? (
-        <p className="mt-2 text-[20px] font-semibold tabular-nums text-sa-primary">{formatPoints(data.availablePoints)}</p>
+        <p className="mt-2 text-title font-semibold tabular-nums text-sa-primary">{formatPoints(data.availablePoints)}</p>
       ) : (
-        <p className="mt-2 text-[14px] leading-relaxed text-sa-primary">{copy.loyaltyUnavailable}</p>
+        <p className="mt-2 text-body-sm leading-relaxed text-sa-primary">{copy.loyaltyUnavailable}</p>
       )}
-      <p className="mt-3 max-w-[560px] text-[13px] leading-relaxed text-sa-secondary">{copy.loyaltyUnchanged}</p>
-      <LocaleLink href="/account/rewards" className="mt-3 inline-block text-[13px] font-semibold text-terra hover:underline">
+      <p className="mt-3 max-w-[560px] text-label leading-relaxed text-sa-secondary">{copy.loyaltyUnchanged}</p>
+      <LocaleLink href="/account/rewards" className="mt-3 inline-block text-label font-semibold text-terra hover:underline">
         {copy.rewardsSeparate}
       </LocaleLink>
     </Card>
@@ -113,21 +113,21 @@ function CartAllowanceNote() {
   if (!hold && !showConsumption) return null;
   return (
     <Card>
-      <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-sa-muted">{copy.provisionalUse}</p>
-      {showConsumption ? <p className="mt-2 text-[14px] text-sa-primary">{allowance?.thisPurchaseConsumption}</p> : null}
+      <p className="text-caption font-bold uppercase tracking-[0.12em] text-sa-muted">{copy.provisionalUse}</p>
+      {showConsumption ? <p className="mt-2 text-body-sm text-sa-primary">{allowance?.thisPurchaseConsumption}</p> : null}
       {showConsumption && allowance?.projectedRemaining ? (
-        <p className="mt-2 text-[13px] text-sa-secondary">
+        <p className="mt-2 text-label text-sa-secondary">
           {copy.projectedRemaining}: {allowance.projectedRemaining}
           {allowance.projectedIsAuthoritative === true ? t("employee.authoritative") : t("employee.projectionOnly")}
         </p>
       ) : null}
       {showConsumption && isPositiveServerMoney(allowance?.otherProvisionalHolds) ? (
-        <p className="mt-2 text-[13px] text-sa-secondary">
+        <p className="mt-2 text-label text-sa-secondary">
           {t("employee.otherHolds", { amount: allowance?.otherProvisionalHolds ?? "" })}
         </p>
       ) : null}
-      {hold ? <p className="mt-2 text-[13px] text-sa-secondary">{hold}</p> : null}
-      <p className="mt-3 text-[12px] leading-relaxed text-sa-secondary">
+      {hold ? <p className="mt-2 text-label text-sa-secondary">{hold}</p> : null}
+      <p className="mt-3 text-caption leading-relaxed text-sa-secondary">
         {t("employee.notConfirmed")}
       </p>
     </Card>
@@ -151,34 +151,34 @@ function ConnectedSummary({
   return (
     <div className="flex flex-col gap-6">
       <Card>
-        <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-terra">{copy.connected}</p>
-        <p className="mt-2 max-w-[560px] text-[13px] leading-relaxed text-sa-secondary">{copy.connectedHint}</p>
+        <p className="text-caption font-bold uppercase tracking-[0.12em] text-terra">{copy.connected}</p>
+        <p className="mt-2 max-w-[560px] text-label leading-relaxed text-sa-secondary">{copy.connectedHint}</p>
         <dl className="mt-5 grid gap-4 sm:grid-cols-2">
           {reference ? (
             <div>
-              <dt className="text-[11px] font-bold uppercase tracking-[0.12em] text-sa-muted">{copy.employeeRef}</dt>
-              <dd className="mt-1 text-[14px] text-sa-primary">{reference}</dd>
+              <dt className="text-caption font-bold uppercase tracking-[0.12em] text-sa-muted">{copy.employeeRef}</dt>
+              <dd className="mt-1 text-body-sm text-sa-primary">{reference}</dd>
             </div>
           ) : null}
           {employeeName ? (
             <div>
-              <dt className="text-[11px] font-bold uppercase tracking-[0.12em] text-sa-muted">{copy.employeeName}</dt>
-              <dd className="mt-1 text-[14px] text-sa-primary">{employeeName}</dd>
+              <dt className="text-caption font-bold uppercase tracking-[0.12em] text-sa-muted">{copy.employeeName}</dt>
+              <dd className="mt-1 text-body-sm text-sa-primary">{employeeName}</dd>
             </div>
           ) : null}
           {scoped?.designation ? (
             <div>
-              <dt className="text-[11px] font-bold uppercase tracking-[0.12em] text-sa-muted">{copy.designation}</dt>
-              <dd className="mt-1 text-[14px] text-sa-primary">{scoped.designation}</dd>
+              <dt className="text-caption font-bold uppercase tracking-[0.12em] text-sa-muted">{copy.designation}</dt>
+              <dd className="mt-1 text-body-sm text-sa-primary">{scoped.designation}</dd>
             </div>
           ) : null}
           <div>
-            <dt className="text-[11px] font-bold uppercase tracking-[0.12em] text-sa-muted">{copy.legalEntity}</dt>
-            <dd className="mt-1 text-[14px] text-sa-primary">{context.legalEntityCode ?? "—"}</dd>
+            <dt className="text-caption font-bold uppercase tracking-[0.12em] text-sa-muted">{copy.legalEntity}</dt>
+            <dd className="mt-1 text-body-sm text-sa-primary">{context.legalEntityCode ?? "—"}</dd>
           </div>
           <div>
-            <dt className="text-[11px] font-bold uppercase tracking-[0.12em] text-sa-muted">{copy.authority}</dt>
-            <dd className="mt-1 text-[14px] text-sa-primary">{t("employee.authorityValue")}</dd>
+            <dt className="text-caption font-bold uppercase tracking-[0.12em] text-sa-muted">{copy.authority}</dt>
+            <dd className="mt-1 text-body-sm text-sa-primary">{t("employee.authorityValue")}</dd>
           </div>
         </dl>
       </Card>
@@ -186,12 +186,12 @@ function ConnectedSummary({
       <CartAllowanceNote />
       {scoped?.eligible === false ? (
         <Card>
-          <p className="text-[14px] text-sa-primary">{copy.ineligible}</p>
+          <p className="text-body-sm text-sa-primary">{copy.ineligible}</p>
         </Card>
       ) : null}
       {scoped && scoped.eligible !== false && scoped.benefits.length === 0 ? (
         <Card>
-          <p className="text-[14px] text-sa-primary">{copy.emptyBenefits}</p>
+          <p className="text-body-sm text-sa-primary">{copy.emptyBenefits}</p>
         </Card>
       ) : null}
       {scoped?.benefits.map((row, index) => (
@@ -199,7 +199,7 @@ function ConnectedSummary({
       ))}
       {scoped?.websiteAccounting?.availability === "UNAVAILABLE_SCHEMA" ? (
         <Card>
-          <p className="max-w-[560px] text-[14px] leading-relaxed text-sa-primary" role="status">
+          <p className="max-w-[560px] text-body-sm leading-relaxed text-sa-primary" role="status">
             {copy.websiteAccountingUnavailable}
           </p>
         </Card>
@@ -212,9 +212,9 @@ function Unavailable({ status }: { status: string }) {
   const copy = useEmployeeBenefitsCopy();
   return (
     <Card>
-      <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-sa-muted">{status}</p>
-      <p className="mt-3 max-w-[520px] text-[14px] leading-relaxed text-sa-primary">{copy.unavailable}</p>
-      <p className="mt-3 max-w-[520px] text-[13px] leading-relaxed text-sa-secondary">{copy.support}</p>
+      <p className="text-caption font-bold uppercase tracking-[0.12em] text-sa-muted">{status}</p>
+      <p className="mt-3 max-w-[520px] text-body-sm leading-relaxed text-sa-primary">{copy.unavailable}</p>
+      <p className="mt-3 max-w-[520px] text-label leading-relaxed text-sa-secondary">{copy.support}</p>
       <AcceptInvitationForm />
     </Card>
   );
@@ -224,8 +224,8 @@ function AdminLinkNote() {
   const copy = useEmployeeBenefitsCopy();
   return (
     <Card>
-      <p className="max-w-[560px] text-[14px] leading-relaxed text-sa-primary">{copy.adminLink}</p>
-      <LocaleLink href="/account/rewards" className="mt-4 inline-block text-[13px] font-semibold text-terra hover:underline">
+      <p className="max-w-[560px] text-body-sm leading-relaxed text-sa-primary">{copy.adminLink}</p>
+      <LocaleLink href="/account/rewards" className="mt-4 inline-block text-label font-semibold text-terra hover:underline">
         {copy.rewardsSeparate}
       </LocaleLink>
       <AcceptInvitationForm />
@@ -262,7 +262,7 @@ export function EmployeeBenefitsAccountView() {
     const status = loadError instanceof ApiClientError ? loadError.status : 0;
     body = (
       <Card>
-        <p className="text-[14px] text-sa-primary">
+        <p className="text-body-sm text-sa-primary">
           {status === 403 ? copy.unavailable : copy.loadError}
         </p>
         {status !== 401 ? (
@@ -282,7 +282,7 @@ export function EmployeeBenefitsAccountView() {
   } else if (isEmployee && context.data) {
     body = benefits.isError ? (
       <Card>
-        <p className="text-[14px] text-sa-primary">{copy.loadError}</p>
+        <p className="text-body-sm text-sa-primary">{copy.loadError}</p>
         <button type="button" className={`${accountBtnPrimary} mt-4`} onClick={() => void benefits.refetch()}>
           {copy.retry}
         </button>
@@ -305,8 +305,8 @@ export function EmployeeBenefitsAccountView() {
     <AccountPageShell>
       <AccountBreadcrumb label={copy.title} />
       <div className={`${accountContainer} pb-2 pt-7 sm:pt-8`}>
-        <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-sa-muted">{copy.eyebrow}</p>
-        <h1 className="mt-2 text-[22px] font-bold leading-tight text-sa-primary sm:text-[26px] lg:text-[30px]">
+        <p className="text-caption font-bold uppercase tracking-[0.12em] text-sa-muted">{copy.eyebrow}</p>
+        <h1 className="mt-2 text-title-lg font-bold leading-tight text-sa-primary sm:text-display-sm lg:text-display-sm">
           {copy.title}
         </h1>
       </div>

@@ -44,13 +44,13 @@ export function AccountWishlistPageView({ title }: AccountWishlistPageViewProps)
           <PageLoading label={t("loadingLabel.savedItems")} />
         ) : isError ? (
           <div className="rounded-lg border border-sa-border bg-section-soft px-6 py-10">
-            <p className="text-[13px] text-sa-secondary">
+            <p className="text-label text-sa-secondary">
               {getUserFacingErrorMessage(error)}
             </p>
             <button
               type="button"
               onClick={() => void refetch()}
-              className="mt-4 text-[12px] font-semibold text-terra hover:underline"
+              className="mt-4 text-caption font-semibold text-terra hover:underline"
             >
               {t("tryAgain")}
             </button>
@@ -63,7 +63,7 @@ export function AccountWishlistPageView({ title }: AccountWishlistPageViewProps)
           />
         ) : !items?.length ? (
           <div className="rounded-lg border border-sa-border bg-section-soft px-6 py-10">
-            <p className="text-[13px] text-sa-secondary">
+            <p className="text-label text-sa-secondary">
               {t("wishlist.hiddenPage")}
             </p>
             {totalPages > 1 ? (
@@ -81,7 +81,7 @@ export function AccountWishlistPageView({ title }: AccountWishlistPageViewProps)
           <>
             <div className="mb-6 flex flex-wrap items-center justify-end gap-3">
               {confirmClear ? (
-                <div className="flex flex-wrap items-center gap-3 text-[12px]">
+                <div className="flex flex-wrap items-center gap-3 text-caption">
                   <span className="text-sa-secondary">
                     {t("wishlist.clearConfirm")}
                   </span>
@@ -107,7 +107,7 @@ export function AccountWishlistPageView({ title }: AccountWishlistPageViewProps)
                 <button
                   type="button"
                   onClick={() => setConfirmClear(true)}
-                  className="cursor-pointer text-[12px] font-semibold uppercase tracking-[0.08em] text-sa-muted hover:text-terra"
+                  className="cursor-pointer text-caption font-semibold uppercase tracking-[0.08em] text-sa-muted hover:text-terra"
                 >
                   {t("wishlist.clearAll")}
                 </button>
@@ -124,10 +124,10 @@ export function AccountWishlistPageView({ title }: AccountWishlistPageViewProps)
                           key={item.productId}
                           className="flex min-h-[280px] flex-col justify-between rounded-lg border border-sa-border bg-section-soft p-4"
                         >
-                          <p className="text-[13px] font-medium text-sa-primary">
+                          <p className="text-label font-medium text-sa-primary">
                             {item.product?.name || t("wishlist.unavailableProduct")}
                           </p>
-                          <p className="mt-2 text-[12px] text-sa-muted">
+                          <p className="mt-2 text-caption text-sa-muted">
                             {t("wishlist.hiddenItem")}
                           </p>
                           <div className="mt-4 self-end">{heart}</div>

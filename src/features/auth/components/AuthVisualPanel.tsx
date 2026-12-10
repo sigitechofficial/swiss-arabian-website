@@ -85,18 +85,18 @@ export function AuthVisualPanel() {
               exit={{ opacity: 0, y: -8 }}
               transition={{ duration: 0.5, ease: [0.22, 0.61, 0.36, 1] }}
             >
-              <p className="text-[12px] font-semibold uppercase tracking-[0.16em] text-white/80">
+              <p className="text-caption font-semibold uppercase tracking-[0.16em] text-white/80">
                 {t(`${slide.copy}.kicker` as MessageKey)}
               </p>
               <h2 className="font-sans text-[clamp(1.875rem,2.6vw,2.25rem)] font-medium leading-[1.07] tracking-[-0.02em]">
                 {t(`${slide.copy}.heading` as MessageKey)}
               </h2>
-              <p className="text-base leading-relaxed text-white/88 xl:text-[17px]">{t(`${slide.copy}.body` as MessageKey)}</p>
+              <p className="text-base leading-relaxed text-white/88 xl:text-title-sm">{t(`${slide.copy}.body` as MessageKey)}</p>
               <ul className="mt-1 flex flex-wrap gap-2">
                 {BADGES.map((badge) => (
                   <li
                     key={badge}
-                    className="rounded-full border border-white/28 bg-white/14 px-3 py-2 text-[12px] text-white"
+                    className="rounded-full border border-white/28 bg-white/14 px-3 py-2 text-caption text-white"
                   >
                     {t(badge)}
                   </li>

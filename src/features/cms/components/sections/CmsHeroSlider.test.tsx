@@ -57,7 +57,9 @@ describe("CmsHeroSlider on phones (C81)", () => {
     ]) {
       expect(container.textContent).not.toContain(key);
     }
-    const title = container.querySelector("#heroTitle");
+    // The section is named by its heading (UAE-G880: a heading, with a per-instance id).
+    const section = container.querySelector("section[aria-labelledby]");
+    const title = container.querySelector(`h2#${CSS.escape(section?.getAttribute("aria-labelledby") ?? "")}`);
     expect(title?.className).toContain("sr-only");
     expect(title?.textContent).toBe("Our new winter creations");
   });
@@ -72,7 +74,7 @@ describe("CmsHeroSlider on phones (C81)", () => {
         }}
       />,
     );
-    expect(container.querySelector("#heroTitle")?.textContent).toBe(
+    expect(container.querySelector("section[aria-labelledby] h2")?.textContent).toBe(
       "Winter 2026",
     );
     expect(container.textContent).toContain("Five new scents");

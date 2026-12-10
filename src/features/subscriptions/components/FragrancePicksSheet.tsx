@@ -137,12 +137,12 @@ function PicksBody({
 
   return (
     <div className="flex flex-col gap-5">
-      <p className="m-0 text-[13.5px] leading-[1.5] text-[#5A463C]">{t("subs.picks.intro")}</p>
+      <p className="m-0 text-label leading-[1.5] text-[#5A463C]">{t("subs.picks.intro")}</p>
 
       <section className="flex flex-col gap-3" aria-labelledby="picks-boxes">
         <div className="flex items-baseline justify-between gap-3">
-          <h3 id="picks-boxes" className="m-0 text-[15px] font-semibold text-[#2B1D17]">{t("subs.picks.boxesTitle")}</h3>
-          <span className="text-[13px] tabular-nums text-[#6E5A50]">{t("subs.picks.chosenCount", { chosen: picks.length, max })}</span>
+          <h3 id="picks-boxes" className="m-0 text-body font-semibold text-[#2B1D17]">{t("subs.picks.boxesTitle")}</h3>
+          <span className="text-label tabular-nums text-[#6E5A50]">{t("subs.picks.chosenCount", { chosen: picks.length, max })}</span>
         </div>
         <ol className="m-0 flex list-none flex-col gap-2 p-0">
           {locked.map((item) => {
@@ -151,10 +151,10 @@ function PicksBody({
               <li key={`locked-${item.variantId}`} className="flex items-center gap-3 rounded-[14px] border border-[#EFE6D8] bg-[#FBF8F2] p-2.5">
                 <FragranceThumb imageUrl={imageUrl} size="sm" />
                 <span className="flex min-w-0 flex-1 flex-col">
-                  <span className="text-[12px] font-semibold tracking-[0.04em] text-[#6E5A50]">{positionMonths[item.position - 1]}</span>
-                  <span className="text-[14px] font-semibold leading-[1.35] break-words text-[#2B1D17]">{name}</span>
+                  <span className="text-caption font-semibold tracking-[0.04em] text-[#6E5A50]">{positionMonths[item.position - 1]}</span>
+                  <span className="text-body-sm font-semibold leading-[1.35] break-words text-[#2B1D17]">{name}</span>
                 </span>
-                <span className="shrink-0 rounded-full bg-[#F3EBDA] px-3 py-1 text-[12px] font-semibold text-[#6E5A50]">
+                <span className="shrink-0 rounded-full bg-[#F3EBDA] px-3 py-1 text-caption font-semibold text-[#6E5A50]">
                   {lockedLabels[item.position - 1] ?? ""}
                 </span>
               </li>
@@ -166,8 +166,8 @@ function PicksBody({
               <li key={variantId} className="flex items-center gap-3 rounded-[14px] border border-[#E6DCCB] bg-white p-2.5">
                 <FragranceThumb imageUrl={imageUrl} size="sm" />
                 <span className="flex min-w-0 flex-1 flex-col">
-                  <span className="text-[12px] font-semibold tracking-[0.04em] text-[#8E4636]">{monthOfPick(index)}</span>
-                  <span className="text-[14px] font-semibold leading-[1.35] break-words text-[#2B1D17]">{name}</span>
+                  <span className="text-caption font-semibold tracking-[0.04em] text-[#8E4636]">{monthOfPick(index)}</span>
+                  <span className="text-body-sm font-semibold leading-[1.35] break-words text-[#2B1D17]">{name}</span>
                 </span>
                 <span className="flex shrink-0 gap-1.5">
                   <button
@@ -203,17 +203,17 @@ function PicksBody({
           })}
         </ol>
         {open > 0 ? (
-          <p className="m-0 rounded-[12px] bg-[#F8F4EC] px-3.5 py-3 text-[13px] leading-[1.5] text-[#2B1D17]">
+          <p className="m-0 rounded-[12px] bg-[#F8F4EC] px-3.5 py-3 text-label leading-[1.5] text-[#2B1D17]">
             {t("subs.picks.openMonths", { count: open })}
           </p>
         ) : null}
       </section>
 
       <section className="flex flex-col gap-3" aria-labelledby="picks-add">
-        <h3 id="picks-add" className="m-0 text-[15px] font-semibold text-[#2B1D17]">{t("subs.picks.addTitle")}</h3>
-        {products.isLoading ? <p className="m-0 text-[13.5px] text-[#6E5A50]" role="status">{t("subs.club.loadingFragrances")}</p> : null}
+        <h3 id="picks-add" className="m-0 text-body font-semibold text-[#2B1D17]">{t("subs.picks.addTitle")}</h3>
+        {products.isLoading ? <p className="m-0 text-label text-[#6E5A50]" role="status">{t("subs.club.loadingFragrances")}</p> : null}
         {products.isError ? (
-          <p className="m-0 text-[13.5px] text-[#8E4636]" role="alert">{t("subs.club.fragrancesFailed")}</p>
+          <p className="m-0 text-label text-[#8E4636]" role="alert">{t("subs.club.fragrancesFailed")}</p>
         ) : null}
         {products.isSuccess ? (
           <PlanProductFilters rows={products.data ?? []} shown={shownProducts.length} value={pickerFilter} onChange={setPickerFilter} />
@@ -227,9 +227,9 @@ function PicksBody({
             return (
               <li key={item.variantId} className="flex items-center gap-3 rounded-[14px] border border-[#E6DCCB] bg-white p-2.5">
                 <FragranceThumb imageUrl={item.imageUrl} />
-                <span className="min-w-0 flex-1 text-[14px] font-semibold leading-[1.35] break-words text-[#2B1D17]">{item.name}</span>
+                <span className="min-w-0 flex-1 text-body-sm font-semibold leading-[1.35] break-words text-[#2B1D17]">{item.name}</span>
                 {sentIn ? (
-                  <span className="shrink-0 rounded-full bg-[#F3EBDA] px-3 py-2 text-[12px] font-semibold text-[#6E5A50]">
+                  <span className="shrink-0 rounded-full bg-[#F3EBDA] px-3 py-2 text-caption font-semibold text-[#6E5A50]">
                     {t("subs.choice.sentIn", { month: sentIn })}
                   </span>
                 ) : (
@@ -239,7 +239,7 @@ function PicksBody({
                     aria-label={picked ? t("subs.choice.removePick", { name: item.name, month: monthOfPick(position) }) : t("subs.choice.addPick", { name: item.name })}
                     disabled={full}
                     onClick={() => toggle(item.variantId)}
-                    className={`min-h-10 shrink-0 cursor-pointer rounded-full border px-3.5 text-[12.5px] font-semibold disabled:cursor-not-allowed disabled:opacity-50 ${picked ? "border-[#2B1D17] bg-[#2B1D17] text-white" : "border-[#2B1D17] bg-white text-[#2B1D17]"}`}
+                    className={`min-h-10 shrink-0 cursor-pointer rounded-full border px-3.5 text-caption font-semibold disabled:cursor-not-allowed disabled:opacity-50 ${picked ? "border-[#2B1D17] bg-[#2B1D17] text-white" : "border-[#2B1D17] bg-white text-[#2B1D17]"}`}
                   >
                     {picked ? monthOfPick(position) : full ? t("subs.choice.full") : t("subs.choice.add")}
                   </button>
@@ -261,7 +261,7 @@ function PicksBody({
           >
             {busy ? t("subs.choice.saving") : t("subs.picks.save")}
           </button>
-          {picks.length < 1 ? <p className="m-0 text-center text-[12.5px] text-[#6E5A50]">{t("subs.picks.pickAtLeastOne")}</p> : null}
+          {picks.length < 1 ? <p className="m-0 text-center text-caption text-[#6E5A50]">{t("subs.picks.pickAtLeastOne")}</p> : null}
         </div>
       ) : null}
     </div>

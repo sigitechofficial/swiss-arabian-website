@@ -24,6 +24,8 @@ export const sapil = defineBrand({
     width: 195,
     height: 80,
   },
+  // Sapil's surface (src/brands/sapil/root-tokens.css --brand-surface).
+  appColors: { theme: "#f7f3ee", background: "#f7f3ee" },
   icons: {
     // TODO(brand): Sapil favicon / app icons.
     favicon: "/assets/sapil-online-perfume-store.png",

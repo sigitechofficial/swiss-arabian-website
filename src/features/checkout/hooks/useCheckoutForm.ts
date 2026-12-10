@@ -34,6 +34,8 @@ import {
 } from "@/features/account/utils/addressRegions";
 import { useRegionSet } from "@/features/account/hooks/useRegionSet";
 import { useMarket } from "@/providers/MarketProvider";
+import { useDestinationCountries } from "@/features/markets/hooks/useDestinationCountries";
+import { countryUsesPostalCode } from "@/lib/address/postalCodes";
 import {
   readEmployeeCheckout,
   staffDiscountPaymentBlocked,
@@ -47,7 +49,8 @@ import { useTabbyLang } from "./useTabbyLang";
 import { isTabbyPaymentMethod } from "../utils/tabby";
 import { useTamaraPrecheck } from "./useTamaraPrecheck";
 import { isTamaraPaymentMethod } from "../utils/tamara";
-import type { AddressFields } from "../utils/addressSnapshot";
+import type { AddressFields, AddressParts } from "../utils/addressSnapshot";
+import type { AddressPartKey } from "@/features/account/utils/addressRegions";
 import { fillAddress, savedAddressFields, touchedFieldFor, type TouchedField } from "../utils/checkoutPrefill";
 import { checkoutWarningMessages } from "../utils/checkoutIssues";
 import { isStripePaymentMethod } from "../utils/methodLabels";
@@ -104,7 +107,20 @@ export function useCheckoutForm() {
   const cartPromotions = useCartStore((s) => s.promotions);
   const user = useAuthStore((s) => s.user);
   const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
-  const checkout = useCheckout();
+  // A market that delivers to several countries (Global) asks where the order goes (UAE-G825):
+  // the shopper's choice, else the country of the address last given for this bag, else the
+  // visitor's own country when the market delivers there; none otherwise (the shopper chooses).
+  const { destinations, startCountry } = useDestinationCountries();
+  const [chosenDestination, setChosenDestination] = useState<string | null>(null);
+  const [savedDestination, setSavedDestination] = useState<string | null>(null);
+  const destination = destinations
+    ? [chosenDestination, savedDestination, startCountry].find(
+        (code): code is string => Boolean(code) && destinations.includes(code as string),
+      ) ?? null
+    : null;
+  const checkout = useCheckout({ destination, destinationRequired: Boolean(destinations) });
+  const lastGivenCountry = normalizeCountryCode(checkout.session?.savedAddress?.shipping?.countryCode);
+  if (lastGivenCountry && lastGivenCountry !== savedDestination) setSavedDestination(lastGivenCountry);
   // An unpaid order holds the bag (shopper came back without paying): the
   // platform releases it and the bag comes back first.
   const resumingPayment = useResumeHeldBag();
@@ -112,10 +128,14 @@ export function useCheckoutForm() {
   const { catalogContext } = useMarket();
   // The market's country (the checkout session's when the market is not loaded yet); empty while
   // neither is known — the session then keeps its own market's country (never a default one).
-  const countryCode =
-    normalizeCountryCode(catalogContext?.countryCode) ||
-    normalizeCountryCode(checkout.session?.context?.countryCode) ||
-    "";
+  const countryCode = destinations
+    ? (destination ?? "")
+    : normalizeCountryCode(catalogContext?.countryCode) ||
+      normalizeCountryCode(checkout.session?.context?.countryCode) ||
+      "";
+  // A market that ships across borders: the courier needs the postcode wherever the destination
+  // country has one (UAE-G825). One-country markets keep it optional.
+  const postalRequired = Boolean(destinations) && countryUsesPostalCode(countryCode);
   // The market country's regions from the backend (admin Settings → Address regions).
   const regionSet = useRegionSet(countryCode);
   const countryKeyRef = useRef(countryCode);
@@ -138,6 +158,9 @@ export function useCheckoutForm() {
   const [email, setEmail] = useState("");
   const [shipping, setShipping] = useState<AddressFields>(EMPTY_ADDRESS);
   const [billing, setBilling] = useState<AddressFields>(EMPTY_ADDRESS);
+  // The country's address-format parts (UAE-G827: Kuwait's area, block, street…), joined into the
+  // delivery address lines when the order is sent.
+  const [shippingParts, setShippingParts] = useState<AddressParts>({});
   const [billingSame, setBillingSame] = useState(true);
   const [summaryOpen, setSummaryOpen] = useState(false);
   // Fields the shopper has been in: the form never fills them (see checkoutPrefill).
@@ -172,6 +195,7 @@ export function useCheckoutForm() {
     };
     setShipping(resetLocation);
     setBilling(resetLocation);
+    setShippingParts({});
   }, [countryCode]);
 
   const { data: savedAddresses } = useQuery({
@@ -439,6 +463,7 @@ export function useCheckoutForm() {
     void checkout.submitCheckout({
       email,
       shipping,
+      shippingParts,
       billingSameAsShipping: billingSame,
       // Billing has no phone field of its own — reuse the delivery contact.
       billing: billingSame ? undefined : { ...billing, phone: shipping.phone },
@@ -477,6 +502,12 @@ export function useCheckoutForm() {
     checkout,
     session,
     countryCode,
+    /** The countries a multi-country market delivers to (null: a one-country market, no field). */
+    destinations,
+    /** Choose the country the order goes to (multi-country markets). */
+    chooseDestination: setChosenDestination,
+    /** The postcode is required (cross-border delivery to a country that has postcodes). */
+    postalRequired,
     regionSet,
     testData,
     fillTestData,
@@ -532,6 +563,9 @@ export function useCheckoutForm() {
     payingInline,
     bindShipping,
     bindBilling,
+    shippingParts,
+    setShippingPart: (key: AddressPartKey, value: string) =>
+      setShippingParts((prev) => ({ ...prev, [key]: value })),
     applyPlaceToShipping: (parsed: ParsedStreetAddress) =>
       applyGooglePlace(setShipping, parsed, regionSet),
     applyPlaceToBilling: (parsed: ParsedStreetAddress) =>

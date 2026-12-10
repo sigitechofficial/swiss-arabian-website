@@ -15,8 +15,9 @@ export const catalogHeadPhone = "max-[767px]:pb-3";
 export const catalogHeroPhone =
   "max-[767px]:mt-3 max-[767px]:rounded-none max-[767px]:border-0 max-[767px]:bg-transparent";
 
+/** The collection photo beside the title, as a short strip on phones (UAE-G834). */
 export const catalogHeroMediaPhone =
-  "max-[767px]:h-[150px] max-[767px]:max-h-none max-[767px]:min-h-0 max-[767px]:rounded-[4px]";
+  "max-[767px]:h-[110px] max-[767px]:max-h-none max-[767px]:min-h-0 max-[767px]:rounded-[4px]";
 
 export const catalogHeroPanelPhone =
   "max-[767px]:items-start max-[767px]:bg-transparent max-[767px]:px-0 max-[767px]:pt-3 max-[767px]:pb-0 max-[767px]:text-start max-[767px]:text-[var(--ink)]";
@@ -27,25 +28,19 @@ export const catalogBannerPhone =
 
 export const catalogEyebrowPhone = "max-[767px]:mb-1 max-[767px]:text-copper";
 
-export const catalogTitlePhone = "max-[767px]:text-[1.6rem]";
+export const catalogTitlePhone = "max-[767px]:text-title-lg";
 
 export const catalogEmPhone = "max-[767px]:text-copper";
 
 /** The description under the title on phones (long ones open with "Read more", CatalogHero). */
 export const catalogIntroPhone =
-  "max-[767px]:mt-2 max-[767px]:text-[0.875rem] max-[767px]:leading-[1.55] max-[767px]:text-[var(--ink-2)]";
+  "max-[767px]:mt-2 max-[767px]:text-body-sm max-[767px]:leading-[1.55] max-[767px]:text-[var(--ink-2)]";
 
-export const catalogIntroClamped = "max-[767px]:line-clamp-4";
+/** Two lines on phones ("Read more" opens the rest), so the first products show (UAE-G834). */
+export const catalogIntroClamped = "max-[767px]:line-clamp-2";
 
 export const catalogIntroToggle =
-  "mt-1 hidden cursor-pointer border-0 bg-transparent p-0 text-[0.8125rem] font-semibold text-copper underline underline-offset-2 max-[767px]:inline-block";
-
-export const filtersBackdrop = (open: boolean) =>
-  `hidden border-0 p-0 max-[860px]:fixed max-[860px]:inset-0 max-[860px]:z-[190] max-[860px]:block max-[860px]:bg-[rgba(20,10,6,0.45)] max-[860px]:transition-opacity ${
-    open
-      ? "max-[860px]:pointer-events-auto max-[860px]:visible max-[860px]:opacity-100"
-      : "max-[860px]:pointer-events-none max-[860px]:invisible max-[860px]:opacity-0"
-  }`;
+  "mt-1 hidden cursor-pointer border-0 bg-transparent p-0 text-label font-semibold text-copper underline underline-offset-2 max-[767px]:inline-block";
 
 export const filtersRail = (open: boolean) =>
   `sticky top-[calc(var(--site-header-h,9.25rem)+1rem)] self-start pb-6 max-[860px]:fixed max-[860px]:inset-x-0 max-[860px]:top-auto max-[860px]:bottom-0 max-[860px]:z-[200] max-[860px]:m-0 max-[860px]:flex max-[860px]:w-full max-[860px]:max-h-[min(85vh,640px)] max-[860px]:flex-col max-[860px]:overflow-hidden max-[860px]:rounded-t-2xl max-[860px]:border max-[860px]:border-b-0 max-[860px]:border-[var(--line)] max-[860px]:bg-[var(--cream,#faf6ee)] max-[860px]:p-0 max-[860px]:shadow-[0_-16px_48px_rgba(10,6,3,0.28)] max-[860px]:transition-transform ${
@@ -57,7 +52,7 @@ export const filtersRail = (open: boolean) =>
 export const filtersHead =
   "mb-[var(--sp-3)] flex items-center justify-between gap-3 max-[860px]:relative max-[860px]:z-[1] max-[860px]:m-0 max-[860px]:border-b max-[860px]:border-[var(--line)] max-[860px]:bg-[var(--cream,#faf6ee)] max-[860px]:px-5 max-[860px]:pt-4 max-[860px]:pb-[0.85rem]";
 
-export const filtersTitle = "m-0 font-[family-name:var(--font-display)] text-[1.15rem] font-medium";
+export const filtersTitle = "m-0 font-[family-name:var(--font-display)] text-title-sm font-medium";
 
 export const filtersClose =
   "hidden size-9 cursor-pointer items-center justify-center rounded-full border border-[var(--line,rgba(36,31,27,0.16))] bg-white p-0 text-[var(--ink,#241f1b)]! [&_svg]:block [&_svg]:size-4 max-[860px]:relative max-[860px]:z-[2] max-[860px]:inline-flex! max-[860px]:size-10 max-[860px]:border-[rgba(36,31,27,0.18)] max-[860px]:shadow-[0_1px_2px_rgba(10,6,3,0.06)] max-[860px]:[&_svg]:size-[18px]";
@@ -68,24 +63,24 @@ export const filtersBody =
 export const filtersGroup = "mt-[var(--sp-4)] first:mt-0";
 
 export const filtersLabel =
-  "mb-[0.45rem] text-[0.65rem] font-semibold tracking-[var(--tracking-mid)] text-copper uppercase";
+  "mb-[0.45rem] text-caption font-semibold tracking-[var(--tracking-mid)] text-copper uppercase";
 
 export const filtersList = "m-0 list-none p-0";
 
 export const railFilter =
-  "block w-full cursor-pointer border-0 border-s border-[var(--line)] bg-transparent py-[0.32rem] ps-3 text-start text-[0.84rem] font-[inherit] text-[var(--ink-2,#6b5f53)]! transition-colors hover:border-s-[var(--copper)] hover:text-[var(--ink)]! aria-pressed:border-s-2 aria-pressed:border-[var(--copper)] aria-pressed:ps-[calc(0.75rem-1px)] aria-pressed:font-semibold! aria-pressed:text-[var(--ink)]!";
+  "block w-full cursor-pointer border-0 border-s border-[var(--line)] bg-transparent py-[0.32rem] ps-3 text-start text-label font-[inherit] text-[var(--ink-2,#6b5f53)]! transition-colors hover:border-s-[var(--copper)] hover:text-[var(--ink)]! aria-pressed:border-s-2 aria-pressed:border-[var(--copper)] aria-pressed:ps-[calc(0.75rem-1px)] aria-pressed:font-semibold! aria-pressed:text-[var(--ink)]!";
 
-export const railFilterCount = "text-[0.72rem] font-normal text-[var(--ink-2,#a09280)]";
+export const railFilterCount = "text-caption font-normal text-[var(--ink-2,#a09280)]";
 
 export const filtersFoot =
   "hidden max-[860px]:block max-[860px]:flex-none max-[860px]:border-t max-[860px]:border-[var(--line)] max-[860px]:bg-[var(--cream,#faf6ee)] max-[860px]:px-5 max-[860px]:pt-[0.85rem] max-[860px]:pb-[calc(0.85rem+env(safe-area-inset-bottom,0px))]";
 
 export const filtersApply =
-  "inline-flex min-h-12 w-full cursor-pointer items-center justify-center rounded-full border border-copper bg-copper px-5 py-3 text-[0.82rem] font-semibold tracking-[0.06em] text-white! uppercase transition-colors hover:border-copper-deep hover:bg-copper-deep";
+  "inline-flex min-h-12 w-full cursor-pointer items-center justify-center rounded-full border border-copper bg-copper px-5 py-3 text-label font-semibold tracking-[0.06em] text-white! uppercase transition-colors hover:border-copper-deep hover:bg-copper-deep";
 
 export const priceRange = "mt-[0.2rem]";
 
-export const priceValues = "mb-2 flex justify-between gap-2 text-[0.76rem] text-[var(--ink-2,#6b5f53)] [&_strong]:font-semibold [&_strong]:text-[var(--ink)]";
+export const priceValues = "mb-2 flex justify-between gap-2 text-caption text-[var(--ink-2,#6b5f53)] [&_strong]:font-semibold [&_strong]:text-[var(--ink)]";
 
 export const priceSlider = "relative h-7";
 
@@ -106,17 +101,21 @@ export const toolbar =
   "flex flex-nowrap items-center justify-between gap-[var(--sp-3)] pb-[var(--sp-4)] max-[860px]:sticky max-[860px]:top-[var(--listing-sticky-top,0px)] max-[860px]:z-20 max-[860px]:-mx-[var(--chrome-edge,1rem)] max-[860px]:mb-3 max-[860px]:gap-2 max-[860px]:border-b max-[860px]:border-[var(--line)] max-[860px]:bg-[var(--cream)] max-[860px]:px-[var(--chrome-edge,1rem)] max-[860px]:py-2";
 
 export const filtersButton =
-  "hidden cursor-pointer items-center gap-[0.4rem] rounded-full border border-[var(--line)] bg-white px-4 text-[0.82rem] font-semibold tracking-[0.04em] text-[var(--ink)]! max-[860px]:inline-flex max-[860px]:min-h-9 max-[860px]:px-[0.85rem] max-[860px]:text-[0.78rem]";
+  "hidden cursor-pointer items-center gap-[0.4rem] rounded-full border border-[var(--line)] bg-white px-4 text-label font-semibold tracking-[0.04em] text-[var(--ink)]! max-[860px]:inline-flex max-[860px]:min-h-9 max-[860px]:px-[0.85rem] max-[860px]:text-caption";
 
 export const catalogCount =
-  "m-0 min-w-0 flex-1 truncate text-[0.9rem] text-[var(--ink-2,#6b5f53)] max-[860px]:text-center max-[860px]:text-[0.75rem]";
+  "m-0 min-w-0 flex-1 truncate text-body-sm text-[var(--ink-2,#6b5f53)] max-[860px]:text-center max-[860px]:text-caption max-[359px]:whitespace-normal max-[359px]:leading-tight";
+
+export const catalogCountLong = "max-[860px]:hidden";
+
+export const catalogCountShort = "hidden max-[860px]:inline";
 
 /** Below 860 px the sort sits in the toolbar's one row; its "Sort by" label is for screen readers. */
 export const catalogSort =
-  "inline-flex min-w-0 flex-none items-center gap-[0.6rem] max-[860px]:max-w-[46%] max-[860px]:gap-0";
+  "inline-flex min-w-0 flex-none items-center gap-[0.6rem] max-[860px]:max-w-[50%] max-[860px]:gap-0";
 
 export const catalogSortLabel =
-  "text-[0.6875rem] font-semibold tracking-[var(--tracking-mid)] text-copper uppercase max-[860px]:sr-only";
+  "text-caption font-semibold tracking-[var(--tracking-mid)] text-copper uppercase max-[860px]:sr-only";
 
 
 export const emptyState =
@@ -125,14 +124,14 @@ export const emptyState =
 export const emptyArt = "mb-6 h-auto w-[clamp(140px,22vw,180px)] opacity-90";
 
 export const emptyEyebrow =
-  "mb-2 text-[0.66rem] font-semibold tracking-[var(--tracking-mid,0.12em)] text-copper uppercase";
+  "mb-2 text-caption font-semibold tracking-[var(--tracking-mid,0.12em)] text-copper uppercase";
 
 export const emptyTitle =
   "m-0 font-[family-name:var(--font-display)] text-[clamp(1.35rem,2.6vw,1.75rem)] font-normal text-[var(--ink)]";
 
-export const emptyText = "mt-3 text-[0.9rem] leading-[1.65] text-[var(--ink-2)]";
+export const emptyText = "mt-3 text-body-sm leading-[1.65] text-[var(--ink-2)]";
 
 export const emptyCta =
-  "mt-7 inline-flex min-h-12 items-center justify-center rounded-full border border-copper bg-copper px-7 text-[0.7rem] font-medium tracking-[0.06em] text-white! uppercase no-underline transition-colors hover:bg-copper-deep";
+  "mt-7 inline-flex min-h-12 items-center justify-center rounded-full border border-copper bg-copper px-7 text-caption font-medium tracking-[0.06em] text-white! uppercase no-underline transition-colors hover:bg-copper-deep";
 
 export const gridEmpty = "py-[var(--sp-6)] text-center text-base text-[var(--ink-2,#6b5f53)]";

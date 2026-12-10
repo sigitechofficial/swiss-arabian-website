@@ -53,7 +53,7 @@ function LineRow({
   // Show the same product name as the basket line; the SKU is only a fallback.
   const name = (line.ref ? itemNames?.[line.ref] : undefined) ?? line.sku ?? t("employee.summary.item");
   const nameNode = (
-    <p className="text-[13px] font-medium text-sa-primary">
+    <p className="text-label font-medium text-sa-primary">
       <bdi>{name}</bdi>
     </p>
   );
@@ -61,7 +61,7 @@ function LineRow({
     return (
       <li className="border-t border-sa-border py-3 first:border-t-0">
         {nameNode}
-        <p className="mt-1 text-[12px] text-sa-secondary">
+        <p className="mt-1 text-caption text-sa-secondary">
           {t("employee.summary.noAgreement", { price: money(line.originalUnitPrice, currency) })}
         </p>
       </li>
@@ -71,7 +71,7 @@ function LineRow({
     return (
       <li className="border-t border-sa-border py-3 first:border-t-0">
         {nameNode}
-        <p className="mt-1 text-[12px] text-sa-secondary">{t("employee.summary.lineBlocked")}</p>
+        <p className="mt-1 text-caption text-sa-secondary">{t("employee.summary.lineBlocked")}</p>
       </li>
     );
   }
@@ -85,11 +85,11 @@ function LineRow({
       <li className="border-t border-sa-border py-3 first:border-t-0">
         {nameNode}
         {rate ? (
-          <p className="mt-1 text-[11px] font-bold uppercase tracking-[0.08em] text-sa-primary">
+          <p className="mt-1 text-caption font-bold uppercase tracking-[0.08em] text-sa-primary">
             {t("employee.summary.rateTag", { rate })}
           </p>
         ) : null}
-        <dl className="mt-2 grid gap-1 text-[13px] text-sa-secondary">
+        <dl className="mt-2 grid gap-1 text-label text-sa-secondary">
           <Row label={t("employee.summary.stepOriginal")} value={money(line.originalLineTotal, currency)} />
           {afterPromotion ? (
             <Row label={t("employee.summary.stepPromotion")} value={money(afterPromotion, currency)} />
@@ -107,16 +107,16 @@ function LineRow({
       <div className="min-w-0">
         {nameNode}
         {rate ? (
-          <p className="mt-1 text-[11px] font-bold uppercase tracking-[0.08em] text-sa-primary">
+          <p className="mt-1 text-caption font-bold uppercase tracking-[0.08em] text-sa-primary">
             {t("employee.summary.rateTag", { rate })}
           </p>
         ) : null}
       </div>
       <div className="shrink-0 text-end">
-        <p className="text-[12px] text-sa-muted line-through" dir="ltr">
+        <p className="text-caption text-sa-muted line-through" dir="ltr">
           {money(line.originalUnitPrice, currency)}
         </p>
-        <p className="text-[14px] font-semibold text-sa-primary" dir="ltr">
+        <p className="text-body-sm font-semibold text-sa-primary" dir="ltr">
           {money(line.finalLineTotal, currency)}
         </p>
       </div>
@@ -178,9 +178,9 @@ function StaffDiscountDetails({
 
   const header = (
     <>
-      <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-sa-muted">{t("employee.summary.title")}</p>
+      <p className="text-caption font-bold uppercase tracking-[0.12em] text-sa-muted">{t("employee.summary.title")}</p>
       {checkout.affiliationName ? (
-        <p className="mt-1 text-[15px] font-semibold text-sa-primary">{checkout.affiliationName}</p>
+        <p className="mt-1 text-body font-semibold text-sa-primary">{checkout.affiliationName}</p>
       ) : null}
     </>
   );
@@ -189,11 +189,11 @@ function StaffDiscountDetails({
     return (
       <section className="rounded-lg border border-sa-border px-4 py-4" aria-label={t("employee.summary.title")}>
         {header}
-        <p className="mt-3 text-[13px] text-sa-primary">
+        <p className="mt-3 text-label text-sa-primary">
           {pricingUnavailable ? unavailableCopy : t("employee.summary.notAvailable")}
         </p>
         {holdLabel ? (
-          <p className="mt-2 text-[13px] text-sa-secondary" role="status">
+          <p className="mt-2 text-label text-sa-secondary" role="status">
             {holdLabel}
           </p>
         ) : null}
@@ -225,16 +225,16 @@ function StaffDiscountDetails({
   return (
     <section className="rounded-lg border border-sa-border px-4 py-4" aria-label={t("employee.summary.title")}>
       {header}
-      <p className="mt-3 text-[13px] leading-relaxed text-sa-secondary" role="status">
+      <p className="mt-3 text-label leading-relaxed text-sa-secondary" role="status">
         {note}
       </p>
       {stageLabel ? (
-        <p className="mt-2 text-[13px] text-sa-secondary" role="status">
+        <p className="mt-2 text-label text-sa-secondary" role="status">
           {stageLabel}
         </p>
       ) : null}
       {holdLabel && holdLabel !== stageLabel ? (
-        <p className="mt-2 text-[13px] text-sa-secondary" role="status">
+        <p className="mt-2 text-label text-sa-secondary" role="status">
           {holdLabel}
         </p>
       ) : null}
@@ -245,7 +245,7 @@ function StaffDiscountDetails({
           ))}
         </ul>
       ) : null}
-      <dl className="mt-3 grid gap-1 border-t border-sa-border pt-3 text-[13px] text-sa-secondary">
+      <dl className="mt-3 grid gap-1 border-t border-sa-border pt-3 text-label text-sa-secondary">
         {isPositiveServerMoney(discountValue) ? (
           <Row
             label={inTotal ? t("employee.summary.discount") : t("employee.summary.discountPreview")}

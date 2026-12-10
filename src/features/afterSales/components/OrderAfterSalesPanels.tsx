@@ -48,7 +48,7 @@ export function AfterSalesStart({ state, align = "end" }: { state: OrderAfterSal
         {t("afterSales.flow.entry.button")}
       </LocaleLink>
       {state.eligibleUntil ? (
-        <span className="text-[0.74rem] text-[var(--ink-2,#5b5148)]">
+        <span className="text-caption text-[var(--ink-2,#5b5148)]">
           {t("afterSales.flow.entry.until", { date: formatOrderDate(state.eligibleUntil, { long: true, locale, timeZone }) })}
         </span>
       ) : null}
@@ -83,13 +83,13 @@ export function AfterSalesRequestsPanel({
       </header>
       <div className={`${accountPanelBody} flex flex-col gap-4`}>
         {state.notes.map((note) => (
-          <p key={note} className="m-0 text-[0.8rem] leading-relaxed text-[var(--ink-2,#5b5148)]">
+          <p key={note} className="m-0 text-label leading-relaxed text-[var(--ink-2,#5b5148)]">
             {note}
           </p>
         ))}
         {hasRequests ? (
           <div className="flex flex-col gap-3">
-            <p className="m-0 text-[0.7rem] font-semibold tracking-[0.1em] text-[var(--ink-2,#5b5148)] uppercase">
+            <p className="m-0 text-caption font-semibold tracking-[0.1em] text-[var(--ink-2,#5b5148)] uppercase">
               {t("afterSales.flow.entry.requests")}
             </p>
             {state.returnItems.map((item) =>

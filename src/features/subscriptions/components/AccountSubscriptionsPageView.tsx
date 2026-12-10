@@ -106,8 +106,8 @@ export function AccountSubscriptionsPageView() {
       <div className={`${accountContainer} flex flex-col gap-6 pt-7 pb-16 text-[#2B1D17] sm:pt-8`}>
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div className="flex max-w-[640px] flex-col gap-2">
-            <h1 className="m-0 text-[2rem] font-semibold tracking-[-0.01em]">{t("subs.title")}</h1>
-            <p className="m-0 text-[15px] font-normal text-[#6E5A50]">{t("subs.intro")}</p>
+            <h1 className="m-0 text-display font-semibold tracking-[-0.01em]">{t("subs.title")}</h1>
+            <p className="m-0 text-body font-normal text-[#6E5A50]">{t("subs.intro")}</p>
           </div>
           {signupsOpen ? (
             <LocaleLink href="/subscriptions" className="inline-flex h-11 items-center gap-2 rounded-full bg-[#8E4636] px-5 text-sm font-semibold text-white no-underline">
@@ -176,7 +176,7 @@ export function AccountSubscriptionsPageView() {
                         </div>
                         {/* U106: a cancelled plan charges nothing: its old price is muted and not broken down. */}
                         <div className={`flex items-baseline gap-1.5 ${closed ? "text-[#8A7768]" : ""}`}>
-                          <span className={closed ? "text-lg font-medium" : "text-[1.75rem] font-semibold"}>{price.available ? money(item.currencyCode, price.totalAmount) : "—"}</span>
+                          <span className={closed ? "text-lg font-medium" : "text-display-sm font-semibold"}>{price.available ? money(item.currencyCode, price.totalAmount) : "—"}</span>
                           <span className="text-sm text-[#6E5A50]">{t("subs.perMonth")}</span>
                         </div>
                         {closed ? null : (
@@ -185,7 +185,7 @@ export function AccountSubscriptionsPageView() {
                           <div className="flex justify-between gap-3"><dt className="text-[#6E5A50]">{t("orders.shipping")}</dt><dd className={`m-0 font-medium ${item.shippingMode === "EXTRA_FIXED" ? "text-[#2B1D17]" : "text-[#1F5B30]"}`}>{item.shippingMode === "EXTRA_FIXED" ? formatMoney(item.shippingAmount ?? "", item.currencyCode) : t("subs.included")}</dd></div>
                         </dl>
                         )}
-                        <p className={`m-0 text-[13px] ${pendingCard ? "text-[#7A4B0B]" : "text-[#5A463C]"}`}>{billingNote(item, t, locale, timeZone)}</p>
+                        <p className={`m-0 text-label ${pendingCard ? "text-[#7A4B0B]" : "text-[#5A463C]"}`}>{billingNote(item, t, locale, timeZone)}</p>
                         <LocaleLink href={`/account/subscription/${item.id}`} className={`mt-auto inline-flex h-11 items-center justify-center rounded-full px-4 text-sm font-semibold no-underline ${pendingCard || closed ? "border border-[#C9B49C] bg-white text-[#2B1D17]" : "bg-[#8E4636] text-white"}`}>
                           {t("subs.viewAgreement")}
                         </LocaleLink>
@@ -197,7 +197,7 @@ export function AccountSubscriptionsPageView() {
                   <li className="flex min-h-[300px] rounded-[20px] border-2 border-dashed border-[#D9CBB6]">
                     <LocaleLink href="/subscriptions" className="flex flex-1 flex-col items-center justify-center gap-3 p-6 text-center text-[#2B1D17] no-underline">
                       <span className="flex size-14 items-center justify-center rounded-full bg-[#F1E6D6] text-2xl font-medium text-[#8E4636]">+</span>
-                      <strong className="text-[17px] font-semibold">{t("subs.another")}</strong>
+                      <strong className="text-title-sm font-semibold">{t("subs.another")}</strong>
                       <span className="max-w-[240px] text-sm text-[#6E5A50]">{t("subs.anotherText")}</span>
                     </LocaleLink>
                   </li>
@@ -216,7 +216,7 @@ function Overview({ label, value, hint }: { label: string; value: string; hint: 
     <div className="flex flex-col gap-1.5 rounded-2xl border border-[#E6DCCB] bg-white p-5">
       <span className="text-xs font-medium tracking-[0.08em] text-[#6E5A50]">{label}</span>
       <span className="text-2xl font-semibold">{value}</span>
-      <span className="text-[13px] text-[#6E5A50]">{hint}</span>
+      <span className="text-label text-[#6E5A50]">{hint}</span>
     </div>
   );
 }

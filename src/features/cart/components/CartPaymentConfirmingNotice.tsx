@@ -11,7 +11,7 @@ export function CartPaymentConfirmingNotice({ compact = false }: { compact?: boo
     <div
       role="status"
       className={`rounded-[var(--radius-card,12px)] border border-[var(--copper,#8c4435)]/30 bg-[var(--beige,#e8d8bb)]/40 text-[var(--ink,#241f1b)] ${
-        compact ? "mx-4 my-3 px-4 py-3 text-[0.85rem]" : "mb-6 px-5 py-4 text-[0.92rem]"
+        compact ? "mx-4 my-3 px-4 py-3 text-label" : "mb-6 px-5 py-4 text-body-sm"
       }`}
     >
       <p className="font-medium">{t("cart.paymentConfirming.title")}</p>

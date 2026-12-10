@@ -72,7 +72,7 @@ function MembershipTiers({ wallet }: { wallet: LoyaltyWalletView }) {
     >
       {tier.qualificationWindowDays != null &&
       tier.qualificationWindowDays > 0 ? (
-        <p className="text-end text-[12px] text-[#8a7764]">
+        <p className="text-end text-caption text-[#8a7764]">
           {t("loyalty.qualification", { window: windowCopy(tier.qualificationWindowDays, t) })}
         </p>
       ) : null}
@@ -81,7 +81,7 @@ function MembershipTiers({ wallet }: { wallet: LoyaltyWalletView }) {
         <div className="relative min-w-[560px] pt-12">
           {remaining ? (
             <p
-              className="absolute top-0 z-30 whitespace-nowrap rounded-md bg-[#8d5a32] px-2.5 py-1 text-[11px] font-semibold text-white"
+              className="absolute top-0 z-30 whitespace-nowrap rounded-md bg-[#8d5a32] px-2.5 py-1 text-caption font-semibold text-white"
               style={{
                 insetInlineStart: thumbLeft,
                 // Logical: the label leans away from the track's start in either direction.
@@ -147,16 +147,16 @@ function MembershipTiers({ wallet }: { wallet: LoyaltyWalletView }) {
                     />
                   </div>
                   <p
-                    className={`mt-3 text-[10px] font-bold tracking-[0.14em] ${isCurrent ? "text-[#8d5a32]" : "invisible"}`}
+                    className={`mt-3 text-caption font-bold tracking-[0.14em] ${isCurrent ? "text-[#8d5a32]" : "invisible"}`}
                     aria-hidden={!isCurrent}
                   >
                     {t("loyalty.currentTierBadge")}
                   </p>
-                  <p className="mt-1 text-center font-[family-name:var(--font-display)] text-[15px] text-[#3a2e24]">
+                  <p className="mt-1 text-center font-[family-name:var(--font-display)] text-body text-[#3a2e24]">
                     {step.name}
                   </p>
                   <p
-                    className="mt-0.5 text-center text-[12px] text-[#8a7764] tabular-nums"
+                    className="mt-0.5 text-center text-caption text-[#8a7764] tabular-nums"
                     dir="ltr"
                   >
                     {formatMoney(step.threshold, currency)}
@@ -169,7 +169,7 @@ function MembershipTiers({ wallet }: { wallet: LoyaltyWalletView }) {
       </div>
 
       {!tier.next ? (
-        <p className="mt-4 text-[13px] leading-relaxed text-[#8a7764]">
+        <p className="mt-4 text-label leading-relaxed text-[#8a7764]">
           {t("loyalty.highestTier")}
         </p>
       ) : null}
@@ -184,7 +184,7 @@ function MembershipTiers({ wallet }: { wallet: LoyaltyWalletView }) {
         />
       ) : null}
       {tier.qualifyingSpend != null ? (
-        <p className="mt-4 text-[13px] leading-relaxed text-[#8a7764]">
+        <p className="mt-4 text-label leading-relaxed text-[#8a7764]">
           {t("loyalty.spendSoFar")}{" "}
           <span className="font-semibold text-[#3a2e24] tabular-nums" dir="ltr">
             {formatMoney(tier.qualifyingSpend, currency)}
@@ -205,7 +205,7 @@ function TierProgress({
   const t = useShopCopy();
   if (!tier.next) {
     return (
-      <p className="mt-4 max-w-[420px] text-[13px] leading-relaxed text-sa-secondary">
+      <p className="mt-4 max-w-[420px] text-label leading-relaxed text-sa-secondary">
         {t("loyalty.highestTier")}
       </p>
     );
@@ -220,11 +220,11 @@ function TierProgress({
   return (
     <div className="mt-4 min-w-0">
       {remaining ? (
-        <p className="break-words text-[15px] font-semibold leading-relaxed text-sa-primary">
+        <p className="break-words text-body font-semibold leading-relaxed text-sa-primary">
           {remaining}
         </p>
       ) : (
-        <p className="text-[14px] leading-relaxed text-sa-secondary">
+        <p className="text-body-sm leading-relaxed text-sa-secondary">
           {t("loyalty.keepShopping", { tier: tier.next.name })}
         </p>
       )}
@@ -240,7 +240,7 @@ function TierProgress({
         >
           <div className="h-full bg-terra" style={{ width: `${percent}%` }} />
         </div>
-        <div className="mt-2 flex items-center justify-between gap-3 text-[12px] text-sa-secondary">
+        <div className="mt-2 flex items-center justify-between gap-3 text-caption text-sa-secondary">
           <span>{t("loyalty.eligibleSpend")}</span>
           <span>{tier.next.name}</span>
         </div>
@@ -276,11 +276,11 @@ export function RewardsTierSection({
           <div className="min-w-0">
             <h3
               id="rewards-tier-heading"
-              className="text-[11px] font-bold uppercase tracking-[0.12em] text-sa-muted"
+              className="text-caption font-bold uppercase tracking-[0.12em] text-sa-muted"
             >
               {t("loyalty.currentTier")}
             </h3>
-            <p className="mt-1 break-words text-[22px] font-semibold leading-tight text-sa-primary">
+            <p className="mt-1 break-words text-title-lg font-semibold leading-tight text-sa-primary">
               {tier.current?.name}
             </p>
           </div>
@@ -291,10 +291,10 @@ export function RewardsTierSection({
         )}
         {tier.next ? (
           <div className="min-w-0 text-end">
-            <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-sa-muted">
+            <p className="text-caption font-bold uppercase tracking-[0.12em] text-sa-muted">
               {t("loyalty.nextTier")}
             </p>
-            <p className="mt-1 break-words text-[16px] font-semibold text-sa-primary">
+            <p className="mt-1 break-words text-body-lg font-semibold text-sa-primary">
               {tier.next.name}
             </p>
           </div>
@@ -302,7 +302,7 @@ export function RewardsTierSection({
       </div>
       <TierProgress tier={tier} currency={currency} />
       {tier.qualifyingSpend != null ? (
-        <p className="mt-4 break-words text-[13px] leading-relaxed text-sa-secondary">
+        <p className="mt-4 break-words text-label leading-relaxed text-sa-secondary">
           {t("loyalty.spendSoFar")}{" "}
           <span
             className="font-semibold text-sa-primary tabular-nums"
@@ -314,7 +314,7 @@ export function RewardsTierSection({
       ) : null}
       {tier.qualificationWindowDays != null &&
       tier.qualificationWindowDays > 0 ? (
-        <p className="mt-1 break-words text-[13px] leading-relaxed text-sa-secondary">
+        <p className="mt-1 break-words text-label leading-relaxed text-sa-secondary">
           {t("loyalty.qualification", { window: windowCopy(tier.qualificationWindowDays, t) })}
         </p>
       ) : null}
@@ -341,11 +341,11 @@ export function RewardsTierHistory({
       <section aria-labelledby="tier-history-heading">
         <h2
           id="tier-history-heading"
-          className="text-[16px] font-semibold text-sa-primary sm:text-[18px]"
+          className="text-body-lg font-semibold text-sa-primary sm:text-title-sm"
         >
           {t("loyalty.tierHistory")}
         </h2>
-        <p className="mt-4 text-[13px] text-sa-secondary" role="status">
+        <p className="mt-4 text-label text-sa-secondary" role="status">
           {t("loyalty.tierHistoryLoading")}
         </p>
       </section>
@@ -356,19 +356,19 @@ export function RewardsTierHistory({
       <section aria-labelledby="tier-history-heading">
         <h2
           id="tier-history-heading"
-          className="text-[16px] font-semibold text-sa-primary sm:text-[18px]"
+          className="text-body-lg font-semibold text-sa-primary sm:text-title-sm"
         >
           {t("loyalty.tierHistory")}
         </h2>
         <div className="mt-4 rounded-lg border border-sa-border bg-section-soft px-5 py-8">
-          <p className="text-[14px] text-sa-primary">
+          <p className="text-body-sm text-sa-primary">
             {t("loyalty.loadFailed")}
           </p>
           {onRetry ? (
             <button
               type="button"
               onClick={onRetry}
-              className="mt-4 text-[12.5px] font-semibold text-terra hover:underline"
+              className="mt-4 text-caption font-semibold text-terra hover:underline"
             >
               {t("tryAgain")}
             </button>
@@ -382,7 +382,7 @@ export function RewardsTierHistory({
     <section aria-labelledby="tier-history-heading">
       <h2
         id="tier-history-heading"
-        className="text-[16px] font-semibold text-sa-primary sm:text-[18px]"
+        className="text-body-lg font-semibold text-sa-primary sm:text-title-sm"
       >
         {t("loyalty.tierHistory")}
       </h2>
@@ -390,15 +390,15 @@ export function RewardsTierHistory({
         {rows.map((row) => (
           <li key={row.id} className="min-w-0 px-4 py-4">
             {row.tierName ? (
-              <p className="break-words text-[13px] font-medium text-sa-primary">
+              <p className="break-words text-label font-medium text-sa-primary">
                 {row.tierName}
               </p>
             ) : null}
-            <p className="mt-0.5 break-words text-[12px] text-sa-secondary">
+            <p className="mt-0.5 break-words text-caption text-sa-secondary">
               {knownText(t, "loyalty.text.", row.label)}
             </p>
             {rewardsDate(row.occurredAt, locale, timeZone) ? (
-              <p className="mt-1 text-[12px] text-sa-muted">
+              <p className="mt-1 text-caption text-sa-muted">
                 {rewardsDate(row.occurredAt, locale, timeZone)}
               </p>
             ) : null}

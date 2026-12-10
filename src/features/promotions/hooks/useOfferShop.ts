@@ -5,7 +5,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useMarketCurrency } from "@/features/markets/hooks/useMarketCurrency";
 import { useResetOnChange } from "@/hooks/useResetOnChange";
-import { apiGet, apiPost } from "@/lib/api/apiClient";
+import { shopperGet, shopperPost } from "@/lib/api/apiClient";
 import { addCartItems, storefrontCartQuery } from "@/features/cart/api/cart.service";
 import { formatMoney } from "@/lib/format/money";
 import { useCartStore } from "@/stores/useCartStore";
@@ -180,7 +180,7 @@ export function useOfferShop(code: string) {
     queryFn: () => {
       const params = storefrontCartQuery();
       params.set("locale", locale);
-      return apiGet<OfferShopPayload | { available: false }>(
+      return shopperGet<OfferShopPayload | { available: false }>(
         `/storefront/promotions/offers/${encodeURIComponent(code)}?${params.toString()}`,
       );
     },
@@ -223,7 +223,7 @@ export function useOfferShop(code: string) {
     if (!shop || selections.length === 0) return;
     const handle = window.setTimeout(() => {
       const params = storefrontCartQuery();
-      apiPost<OfferPreview | { available: false }>(
+      shopperPost<OfferPreview | { available: false }>(
         `/storefront/promotions/offers/${encodeURIComponent(code)}/preview?${params.toString()}`,
         { locale, selections },
       )

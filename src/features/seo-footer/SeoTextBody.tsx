@@ -36,7 +36,7 @@ export function SeoTextBody({ html, lang: _lang }: { html: string; lang: string 
           aria-expanded={open}
           aria-controls={id}
           onClick={toggle}
-          className="mt-3 cursor-pointer border-0 bg-transparent p-0 text-[0.78rem] font-semibold tracking-[0.08em] text-copper uppercase underline underline-offset-4"
+          className="mt-3 cursor-pointer border-0 bg-transparent p-0 text-caption font-semibold tracking-[0.08em] text-copper uppercase underline underline-offset-4"
         >
           {open ? labels.less : labels.more}
         </button>

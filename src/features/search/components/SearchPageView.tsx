@@ -121,7 +121,7 @@ export function SearchPageView({
 
         <header className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3 border-b border-[var(--line,#e4d8c6)] py-4 pb-5">
           <div>
-            <p className="mb-1.5 text-[0.62rem] font-semibold tracking-[0.14em] text-[var(--copper,#8c4435)] uppercase">{t("nav.search")}</p>
+            <p className="mb-1.5 text-caption font-semibold tracking-[0.14em] text-[var(--copper,#8c4435)] uppercase">{t("nav.search")}</p>
             <h1 className="m-0 font-[family-name:var(--font-display,inherit)] text-[clamp(1.35rem,2.2vw,1.85rem)] leading-[1.2] font-medium text-[var(--ink,#241f1b)]" id="search-heading">
               {hasQuery ? (
                 <TextWithLinks
@@ -147,7 +147,7 @@ export function SearchPageView({
             </p>
           </div>
           {hasQuery ? (
-            <LocaleLink className="text-[0.68rem] font-semibold tracking-[0.1em] text-[var(--copper,#8c4435)] uppercase underline! underline-offset-[3px]" href="/search">
+            <LocaleLink className="text-caption font-semibold tracking-[0.1em] text-[var(--copper,#8c4435)] uppercase underline! underline-offset-[3px]" href="/search">
               {t("search.clear")}
             </LocaleLink>
           ) : null}
@@ -181,7 +181,7 @@ export function SearchPageView({
             </button>
           </div>
         ) : isLoading && hasQuery && !tooShortQuery ? (
-          <p className="m-0 pt-10 text-[0.9rem] text-[var(--ink-2,#6b5f53)]" role="status">
+          <p className="m-0 pt-10 text-body-sm text-[var(--ink-2,#6b5f53)]" role="status">
             {t("search.searchingCatalog")}
           </p>
         ) : cards.length ? (
@@ -250,7 +250,7 @@ function SearchDiscover({
         <ul className="mt-5 flex list-none flex-wrap justify-center gap-2 p-0" role="list">
           {SEARCH_IDLE_SHORTCUTS.map((item) => (
             <li key={item.href}>
-              <LocaleLink className="inline-flex min-h-9 items-center rounded-full border border-[var(--line,#d9ccb4)] bg-white px-[0.95rem] text-[0.72rem] font-medium tracking-[0.04em] text-[var(--ink,#241f1b)] no-underline hover:border-[var(--copper,#8c4435)] hover:text-[var(--copper,#8c4435)]" href={item.href}>{t(item.label)}</LocaleLink>
+              <LocaleLink className="inline-flex min-h-9 items-center rounded-full border border-[var(--line,#d9ccb4)] bg-white px-[0.95rem] text-caption font-medium tracking-[0.04em] text-[var(--ink,#241f1b)] no-underline hover:border-[var(--copper,#8c4435)] hover:text-[var(--copper,#8c4435)]" href={item.href}>{t(item.label)}</LocaleLink>
             </li>
           ))}
         </ul>
@@ -262,10 +262,10 @@ function SearchDiscover({
       {newest.length ? (
         <section className="pt-2 pb-[clamp(1rem,2.5vw,1.5rem)]" aria-labelledby="search-new-in">
           <div className="mb-4 flex items-baseline justify-between gap-4">
-            <h2 className="m-0 text-[0.72rem] font-semibold tracking-[0.14em] text-[var(--ink,#241f1b)] uppercase" id="search-new-in">
+            <h2 className="m-0 text-caption font-semibold tracking-[0.14em] text-[var(--ink,#241f1b)] uppercase" id="search-new-in">
               {t("search.newIn")}
             </h2>
-            <LocaleLink className="text-[0.62rem] font-semibold tracking-[0.1em] text-[var(--copper,#8c4435)] uppercase underline! underline-offset-[3px]" href="/collections/new-launches">{t("search.seeAll")}</LocaleLink>
+            <LocaleLink className="text-caption font-semibold tracking-[0.1em] text-[var(--copper,#8c4435)] uppercase underline! underline-offset-[3px]" href="/collections/new-launches">{t("search.seeAll")}</LocaleLink>
           </div>
           <WishlistStatusScope>
             <ul className={searchProductGrid} role="list">

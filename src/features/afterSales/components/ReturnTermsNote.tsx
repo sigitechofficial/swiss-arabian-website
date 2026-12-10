@@ -18,7 +18,7 @@ export function ReturnTermsNote({
 }) {
   const t = useShopCopy();
   return (
-    <p className={className ?? "text-[12px] leading-relaxed text-sa-muted"}>
+    <p className={className ?? "text-caption leading-relaxed text-sa-muted"}>
       <TextWithLinks
         text={t("returnsPolicy.bagNote", linkSlots(["terms"]))}
         links={{

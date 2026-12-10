@@ -39,23 +39,23 @@ export function SaInStoreAvailability({ sku, zoneCode }: { sku?: string | null; 
 
   return (
     <section aria-labelledby="pdp-in-store" className="mt-6 border-t border-sa-border pt-5">
-      <h2 id="pdp-in-store" className="text-[11px] font-semibold uppercase tracking-[0.18em] text-gold-text">
+      <h2 id="pdp-in-store" className="text-caption font-semibold uppercase tracking-[0.18em] text-gold-text">
         {t("stores.inStoreTitle")}
       </h2>
       {list.length ? (
         <>
-          <p className="mt-1.5 text-[12.5px] text-sa-muted">{t("stores.inStoreIntro")}</p>
+          <p className="mt-1.5 text-caption text-sa-muted">{t("stores.inStoreIntro")}</p>
           <ul className="mt-3 flex flex-col divide-y divide-sa-border border-y border-sa-border">
             {shown.map((s) => (
               <li key={s.slug} className="flex items-start justify-between gap-3 py-3">
                 <span className="min-w-0">
-                  <LocaleLink href={storePath(s)} className="text-[14px] font-semibold text-sa-primary hover:text-terra">
+                  <LocaleLink href={storePath(s)} className="text-body-sm font-semibold text-sa-primary hover:text-terra">
                     {s.name}
                   </LocaleLink>
-                  <span className="block text-[12px] text-sa-secondary">{s.areaName}</span>
-                  <SaStatusLine store={s} now={now} className="mt-0.5 block text-[12px]" />
+                  <span className="block text-caption text-sa-secondary">{s.areaName}</span>
+                  <SaStatusLine store={s} now={now} className="mt-0.5 block text-caption" />
                 </span>
-                <span className="flex shrink-0 flex-col items-end gap-1 text-[12.5px]">
+                <span className="flex shrink-0 flex-col items-end gap-1 text-caption">
                   <span className={`font-semibold ${STOCK_TONE[s.stock]}`}>{stockText[s.stock]}</span>
                   {s.phone ? (
                     <a href={telUrl(s.phone)} dir="ltr" className="text-sa-secondary hover:text-terra">
@@ -67,13 +67,13 @@ export function SaInStoreAvailability({ sku, zoneCode }: { sku?: string | null; 
             ))}
           </ul>
           {list.length > SHOWN && !all ? (
-            <button type="button" onClick={() => setAll(true)} className="mt-2 text-[13px] font-semibold text-terra hover:underline">
+            <button type="button" onClick={() => setAll(true)} className="mt-2 text-label font-semibold text-terra hover:underline">
               {t("stores.inStoreShowAll", { count: list.length })}
             </button>
           ) : null}
         </>
       ) : (
-        <p className="mt-2 text-[13px] text-sa-secondary">
+        <p className="mt-2 text-label text-sa-secondary">
           {t("stores.inStoreNone")}{" "}
           <LocaleLink href={storesPath()} className="font-semibold text-terra hover:underline">
             {t("stores.inStoreFindShop")}

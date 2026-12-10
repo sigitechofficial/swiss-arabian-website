@@ -12,7 +12,7 @@ import { bottleLabels } from "../../utils/scentGroup";
 const MAX_BOTTLES = 8;
 
 const bottleLink =
-  "flex min-w-[7.5rem] flex-col gap-[0.125rem] rounded-[0.625rem] border border-[var(--line,#d9ccb4)] bg-white px-[0.875rem] py-[0.5rem] text-[0.8125rem] leading-[1.3] text-[#2a201a] no-underline [overflow-wrap:anywhere] hover:border-copper focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-copper";
+  "flex min-w-[7.5rem] flex-col gap-[0.125rem] rounded-[0.625rem] border border-[var(--line,#d9ccb4)] bg-white px-[0.875rem] py-[0.5rem] text-label leading-[1.3] text-[#2a201a] no-underline [overflow-wrap:anywhere] hover:border-copper focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-copper";
 const bottleCurrent = "border-[#2a201a] shadow-[inset_0_0_0_1px_#2a201a]";
 
 /**
@@ -46,7 +46,7 @@ export function PdpOtherBottles({
     <nav aria-labelledby="pdp-other-bottles" className="flex flex-col gap-2">
       <p
         id="pdp-other-bottles"
-        className="m-0 text-[0.8125rem] font-semibold text-[#2a201a]"
+        className="m-0 text-label font-semibold text-[#2a201a]"
       >
         {t("pdp.otherBottles.title")}
       </p>

@@ -102,14 +102,14 @@ export function SubscriptionCheckoutSuccess({
           <dt>{t("subs.success.firstOrder")}</dt>
           <dd className={ocMetaStacked}>
             {order.trackHref ? <bdi dir="ltr">{order.orderLabel}</bdi> : order.orderLabel}
-            {order.fulfillmentLabel ? <span className="text-[13px] font-normal">{order.fulfillmentLabel}</span> : null}
+            {order.fulfillmentLabel ? <span className="text-label font-normal">{order.fulfillmentLabel}</span> : null}
           </dd>
         </div>
         <div>
           <dt>{t("subs.success.nextPayment")}</dt>
           <dd>
             {billingLabel}
-            {nextBillingAt ? <span className="mt-1 block text-[13px] font-normal" dir="ltr">{currencyCode} {nextChargeAmount || monthlyTotal}</span> : null}
+            {nextBillingAt ? <span className="mt-1 block text-label font-normal" dir="ltr">{currencyCode} {nextChargeAmount || monthlyTotal}</span> : null}
           </dd>
         </div>
       </dl>

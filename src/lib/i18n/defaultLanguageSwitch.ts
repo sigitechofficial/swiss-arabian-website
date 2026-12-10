@@ -1,5 +1,5 @@
-import { redirect } from "next/navigation";
 import { withLocalePrefix } from "./localePath";
+import { temporaryPageRedirect } from "./pageRedirect";
 import type { LocaleConfig, ShopLocale } from "./locales";
 
 /**
@@ -25,8 +25,11 @@ export function defaultLanguageAddress(path: string, locale: ShopLocale, config:
   return withLocalePrefix(path, config.defaultLocale, config);
 }
 
-/** Switches to the default language's address (a temporary redirect); does nothing in the default language. */
-export function showInDefaultLanguage(path: string, locale: ShopLocale, config: LocaleConfig): void {
-  const target = defaultLanguageAddress(path, locale, config);
-  if (target) redirect(target);
+/**
+ * Switches to the default language's address (a temporary redirect, in the page's market on the
+ * shared address, UAE-G936); does nothing in the default language.
+ */
+export async function showInDefaultLanguage(path: string, locale: ShopLocale, config: LocaleConfig): Promise<void> {
+  if (!defaultLanguageAddress(path, locale, config)) return;
+  await temporaryPageRedirect(path, config.defaultLocale, config);
 }

@@ -36,6 +36,8 @@ export const swissArabian = defineBrand({
     width: 428,
     height: 218,
   },
+  // The header and the page are the brand's cream (src/brands/swiss-arabian/theme.css --cream).
+  appColors: { theme: "#faf6ee", background: "#faf6ee" },
   icons: {
     // TODO(brand): no dedicated favicon files yet; layout uses the backend favicon, else the logo.
     favicon: "/assets/swiss-arabian-online-perfume-store.png",
@@ -55,7 +57,9 @@ export const swissArabian = defineBrand({
     // The build carries the subscription storefront; whether a market sells
     // subscriptions is the admin setting (`/storefront/subscription-settings`).
     subscriptions: true,
-    giftBox: true,
+    // No gift box purchase flow is built yet: off until it ships (UAE-G907; its placeholder
+    // route, which only answered "not found", is gone).
+    giftBox: false,
     employeeBenefits: true,
   },
 });

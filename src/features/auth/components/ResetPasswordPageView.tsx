@@ -45,7 +45,7 @@ export function ResetPasswordPageView() {
             {form.formState.isSubmitting ? t("account.security.updating") : t("account.security.update")}
           </AuthSubmitButton>
         </div>
-        <p className="text-center text-[12.5px] font-normal text-sa-secondary">
+        <p className="text-center text-caption font-normal text-sa-secondary">
           <LocaleLink className="font-medium text-[var(--sa-action-primary)]" href={loginHref}>
             {t("auth.backToSignIn")}
           </LocaleLink>

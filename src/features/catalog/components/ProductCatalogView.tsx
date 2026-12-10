@@ -464,7 +464,7 @@ export function ProductCatalogView({
           </div>
         ) : loadFailed ? (
           <div className={`${pageContainer} py-[clamp(3rem,7vw,6rem)] text-center`} role="alert">
-            <p className="font-display text-[1.75rem] leading-[1.1] font-medium">
+            <p className="font-display text-display-sm leading-[1.1] font-medium">
               {copy("productsLoadFailed")}
             </p>
             {onRetry ? (
@@ -533,7 +533,7 @@ export function ProductCatalogView({
               />
               <CatalogActiveFilters chips={activeChips} onRemove={removeFilter} onClearAll={clearAllFilters} />
               {updating ? (
-                <p className="m-0 mb-3 text-[0.85rem] text-[var(--ink-2,#6b5f53)]" role="status">
+                <p className="m-0 mb-3 text-label text-[var(--ink-2,#6b5f53)]" role="status">
                   {copy("catalog.filters.updating")}
                 </p>
               ) : null}

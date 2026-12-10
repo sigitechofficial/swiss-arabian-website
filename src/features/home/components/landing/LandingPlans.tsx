@@ -1,5 +1,6 @@
 "use client";
 
+import { useId } from "react";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import { LocaleLink } from "@/lib/i18n/LocaleLink";
 import {
@@ -53,6 +54,8 @@ export function LandingPlans({
   plans,
   editorialPricingOnly = true,
 }: LandingPlansProps = {}) {
+  // One id per section instance: a page may show the same section twice (UAE-G880).
+  const titleId = useId();
   const t = useShopCopy();
   // Not set by the CMS (undefined): the house wording in the page's language.
   const eyebrowText = eyebrowProp === undefined ? t("landing.plans.eyebrow") : eyebrowProp;
@@ -64,11 +67,11 @@ export function LandingPlans({
   if (!cards.length) return null;
 
   return (
-    <section className={plansSection} aria-labelledby="plansTitle">
+    <section className={plansSection} aria-labelledby={titleId}>
       <div className={pageContainer}>
         <header className={sectionHead}>
           {eyebrowText ? <p className={eyebrow}>{eyebrowText}</p> : null}
-          <h2 className={sectionTitle} id="plansTitle">
+          <h2 className={sectionTitle} id={titleId}>
             {heading}
           </h2>
           {description ? <p className={lead}>{description}</p> : null}

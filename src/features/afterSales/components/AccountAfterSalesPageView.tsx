@@ -76,7 +76,7 @@ export function AccountAfterSalesPageView() {
                 key={tab.value}
                 type="button"
                 onClick={() => setKind(tab.value)}
-                className={`rounded-full px-3.5 py-1.5 text-[13px] font-semibold ${
+                className={`rounded-full px-3.5 py-1.5 text-label font-semibold ${
                   active
                     ? "bg-terra text-white"
                     : "border border-sa-border text-sa-secondary hover:border-terra hover:text-terra"
@@ -96,7 +96,7 @@ export function AccountAfterSalesPageView() {
                 key={filter.label}
                 type="button"
                 onClick={() => setStatus(filter.value)}
-                className={`rounded-full px-3.5 py-1.5 text-[13px] font-semibold ${
+                className={`rounded-full px-3.5 py-1.5 text-label font-semibold ${
                   active
                     ? "bg-sa-primary text-white dark:bg-white dark:text-sa-primary"
                     : "border border-sa-border text-sa-secondary hover:border-terra hover:text-terra"
@@ -110,12 +110,12 @@ export function AccountAfterSalesPageView() {
 
         {feed.isLoading ? <PageLoading label={t("loadingLabel.page")} /> : null}
         {feed.isError ? (
-          <p className="text-[14px] text-sa-muted">
+          <p className="text-body-sm text-sa-muted">
             {t("afterSales.loadFailed")}
           </p>
         ) : null}
         {!feed.isLoading && !feed.isError && items.length === 0 ? (
-          <p className="text-[14px] text-sa-muted">{emptyCopy}</p>
+          <p className="text-body-sm text-sa-muted">{emptyCopy}</p>
         ) : null}
 
         <div className="flex flex-col gap-4">
@@ -134,7 +134,7 @@ export function AccountAfterSalesPageView() {
         {feed.hasNextPage ? (
           <button
             type="button"
-            className="mt-6 text-[13px] font-semibold text-terra hover:underline"
+            className="mt-6 text-label font-semibold text-terra hover:underline"
             onClick={() => feed.fetchNextPage()}
             disabled={feed.isFetchingNextPage}
           >

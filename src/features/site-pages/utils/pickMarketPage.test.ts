@@ -59,8 +59,13 @@ describe("fixedPathForPage", () => {
     expect(fixedPathForPage(pages, "our-story-1")).toBe("/our-story");
   });
 
+  it("shows the market's contact page at /contact (UAE-G832)", () => {
+    expect(fixedPathForPage(pages, "contact")).toBe("/contact");
+    expect(fixedPathForPage([page("contact-us"), page("contact")], "contact-us")).toBe("/contact");
+  });
+
   it("leaves other pages at their own address", () => {
-    expect(fixedPathForPage(pages, "contact")).toBeNull();
+    expect(fixedPathForPage(pages, "our-story")).toBeNull();
     expect(
       fixedPathForPage([page("faqs"), page("faqs-1")], "faqs-1"),
     ).toBeNull();

@@ -21,7 +21,7 @@ import { useMarketTimeZone } from "@/lib/storefront/MarketTimeZoneProvider";
 import { orderDisplayNumber } from "@/features/orders/utils/orderDisplayNumber";
 
 const ACTION_CLASS =
-  "flex h-8 items-center gap-1.5 rounded border px-3 text-[11px] font-semibold transition-colors";
+  "flex h-8 items-center gap-1.5 rounded border px-3 text-caption font-semibold transition-colors";
 
 function OrderRow({ order }: { order: OrderSummaryApi }) {
   const t = useShopCopy();
@@ -38,17 +38,17 @@ function OrderRow({ order }: { order: OrderSummaryApi }) {
       <div className="flex flex-wrap items-center gap-x-6 gap-y-2 border-b border-sa-border bg-section-soft px-5 py-3 sm:px-6">
         {orderDisplayNumber(order) ? (
           <p className="flex items-center gap-1.5">
-            <span className="text-[10px] font-bold uppercase tracking-wide text-sa-muted">{t("account.orderLabel")}</span>
-            <span className="font-mono text-[12px] font-semibold text-sa-primary">{orderDisplayNumber(order)}</span>
+            <span className="text-caption font-bold uppercase tracking-wide text-sa-muted">{t("account.orderLabel")}</span>
+            <span className="font-mono text-caption font-semibold text-sa-primary">{orderDisplayNumber(order)}</span>
           </p>
         ) : null}
         <p className="flex items-center gap-1.5 sm:ms-auto">
-          <span className="text-[10px] font-bold uppercase tracking-wide text-sa-muted">{t("orders.date")}</span>
-          <span className="text-[12px] font-semibold text-sa-primary">{formatOrderDate(order.createdAt, { locale, timeZone })}</span>
+          <span className="text-caption font-bold uppercase tracking-wide text-sa-muted">{t("orders.date")}</span>
+          <span className="text-caption font-semibold text-sa-primary">{formatOrderDate(order.createdAt, { locale, timeZone })}</span>
         </p>
         <LocaleLink
           href={detailHref}
-          className="text-[12px] font-medium text-sa-primary transition-colors hover:text-terra"
+          className="text-caption font-medium text-sa-primary transition-colors hover:text-terra"
         >
           {t("orders.viewDetails")}
         </LocaleLink>
@@ -60,7 +60,7 @@ function OrderRow({ order }: { order: OrderSummaryApi }) {
             // D51: a subscription box says so, with its plan and month.
             // A solid chip that reads at a glance; the plan line on its own row, so it wraps on phones.
             <div className="mb-2 flex flex-col items-start gap-1">
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-[#8E4636] px-2.5 py-1 text-[12px] font-semibold leading-none text-white">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-[#8E4636] px-2.5 py-1 text-caption font-semibold leading-none text-white">
                 <svg viewBox="0 0 16 16" className="size-3.5" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
                   <path d="M2.5 8a5.5 5.5 0 0 1 9.4-3.9M13.5 8a5.5 5.5 0 0 1-9.4 3.9M12 1.8v2.6H9.4M4 14.2v-2.6h2.6" />
                 </svg>
@@ -68,23 +68,23 @@ function OrderRow({ order }: { order: OrderSummaryApi }) {
               </span>
               <LocaleLink
                 href={subscriptionHref(order.subscription)}
-                className="text-[14px] font-semibold text-sa-primary underline-offset-2 hover:text-terra hover:underline"
+                className="text-body-sm font-semibold text-sa-primary underline-offset-2 hover:text-terra hover:underline"
               >
                 {subscriptionBoxLine(order.subscription, t, locale)}
               </LocaleLink>
             </div>
           ) : null}
-          <p className="text-[12px] text-sa-muted">
+          <p className="text-caption text-sa-muted">
             {t("account.itemCount", { count: order.itemCount })}
             {shipmentNote ? <> &nbsp;·&nbsp; {shipmentNote}</> : null}
           </p>
-          <p className="mt-1.5 text-[14.5px] font-bold text-sa-primary">
+          <p className="mt-1.5 text-body-sm font-bold text-sa-primary">
             {formatMoney(Number(order.total), order.currency)}
           </p>
           <div className="mt-2 flex flex-wrap items-center gap-3">
             <AccountStatusPill label={label} tone={tone} />
             {order.shipment?.trackingNumber ? (
-              <span className="text-[12px] text-sa-muted">
+              <span className="text-caption text-sa-muted">
                 {t("orders.trackingLabel")} <span className="font-mono text-sa-primary">{order.shipment.trackingNumber}</span>
               </span>
             ) : null}
@@ -129,11 +129,11 @@ function EmptyOrders() {
           <path d="M9 8V6a5 5 0 0110 0v2" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" />
         </svg>
       </div>
-      <p className="text-[14.5px] font-semibold text-sa-primary">{t("account.noOrders")}</p>
-      <p className="mt-1 text-[12px] text-sa-muted">{t("orders.emptyText")}</p>
+      <p className="text-body-sm font-semibold text-sa-primary">{t("account.noOrders")}</p>
+      <p className="mt-1 text-caption text-sa-muted">{t("orders.emptyText")}</p>
       <LocaleLink
         href="/products"
-        className="mt-5 inline-flex h-10 items-center justify-center rounded bg-terra px-6 text-[12px] font-semibold uppercase tracking-wide text-white transition-colors hover:bg-[#a25e48]"
+        className="mt-5 inline-flex h-10 items-center justify-center rounded bg-terra px-6 text-caption font-semibold uppercase tracking-wide text-white transition-colors hover:bg-[#a25e48]"
       >
         {t("orders.startShopping")}
       </LocaleLink>
@@ -154,11 +154,11 @@ export function PurchaseHistoryPageView() {
         <PageLoading label={t("orders.loading")} />
       ) : isError ? (
         <div className={`${accountContainer} py-16 text-center`}>
-          <p className="text-[13px] text-sa-primary">{t("orders.loadFailed")}</p>
+          <p className="text-label text-sa-primary">{t("orders.loadFailed")}</p>
           <button
             type="button"
             onClick={refetch}
-            className="mt-3 text-[12px] font-semibold text-terra underline underline-offset-4"
+            className="mt-3 text-caption font-semibold text-terra underline underline-offset-4"
           >
             {t("tryAgain")}
           </button>
@@ -169,7 +169,7 @@ export function PurchaseHistoryPageView() {
         <>
           {active.length > 0 ? (
             <section className={`${accountContainer} pt-8 pb-2`}>
-              <h2 className="text-[17px] font-bold text-sa-primary lg:text-[19px]">{t("orders.active")}</h2>
+              <h2 className="text-title-sm font-bold text-sa-primary lg:text-title">{t("orders.active")}</h2>
               <div className="mt-5 flex flex-col gap-6">
                 {active.map((o) => (
                   <OrderRow key={o.orderId} order={o} />
@@ -180,7 +180,7 @@ export function PurchaseHistoryPageView() {
 
           {past.length > 0 ? (
             <section className={`${accountContainer} pt-8 pb-2`}>
-              <h2 className="text-[17px] font-bold text-sa-primary lg:text-[19px]">{t("orders.past")}</h2>
+              <h2 className="text-title-sm font-bold text-sa-primary lg:text-title">{t("orders.past")}</h2>
               <div className="mt-5 flex flex-col gap-6">
                 {past.map((o) => (
                   <OrderRow key={o.orderId} order={o} />
@@ -195,25 +195,25 @@ export function PurchaseHistoryPageView() {
                 type="button"
                 onClick={previous}
                 disabled={currentPage === 1}
-                className="flex h-9 items-center gap-1.5 rounded border border-sa-border px-4 text-[12px] font-medium text-sa-primary transition-colors hover:border-terra disabled:cursor-not-allowed disabled:opacity-40"
+                className="flex h-9 items-center gap-1.5 rounded border border-sa-border px-4 text-caption font-medium text-sa-primary transition-colors hover:border-terra disabled:cursor-not-allowed disabled:opacity-40"
               >
                 {t("orders.previous")}
               </button>
-              <span className="text-[12px] text-sa-muted">
+              <span className="text-caption text-sa-muted">
                 {t("orders.pageOf", { page: currentPage, total: totalPages })}
               </span>
               <button
                 type="button"
                 onClick={next}
                 disabled={currentPage === totalPages}
-                className="flex h-9 items-center gap-1.5 rounded border border-sa-border px-4 text-[12px] font-medium text-sa-primary transition-colors hover:border-terra disabled:cursor-not-allowed disabled:opacity-40"
+                className="flex h-9 items-center gap-1.5 rounded border border-sa-border px-4 text-caption font-medium text-sa-primary transition-colors hover:border-terra disabled:cursor-not-allowed disabled:opacity-40"
               >
                 {t("orders.next")}
               </button>
             </div>
           ) : null}
 
-          <p className={`${accountContainer} pt-6 text-[12px] text-sa-muted`}>
+          <p className={`${accountContainer} pt-6 text-caption text-sa-muted`}>
             {t("orders.guestPrompt")}{" "}
             <LocaleLink className="text-terra underline underline-offset-2" href="/track">
               {t("orders.guestLink")}

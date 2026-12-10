@@ -105,19 +105,6 @@ export function CatalogProductCard({
       style={hasIngredientsHover ? ({ "--ingredients-bg": `url(${hover})` } as CSSProperties) : undefined}
     >
       <LocaleLink className={cardLink} href={`/products/${product.slug}`} aria-label={product.title} />
-      <div className={cardTagStack}>
-        {waiting && product.price != null ? (
-          <p className={cardStockChip}>
-            <span>{t("cart.unavailable.OUT_OF_STOCK")}</span>
-          </p>
-        ) : null}
-        <ProductCardTags badge={product.merchBadge} />
-        {product.fewLeft && !waiting ? (
-          <p className={cardFewLeft} data-few-left>
-            <span>{t("pdp.fewLeft", { count: product.fewLeft })}</span>
-          </p>
-        ) : null}
-      </div>
       <div className={hasIngredientsHover ? `${cardMedia} ${cardMediaSwap}` : cardMedia}>
         <LocaleLink
           className={hasIngredientsHover ? cardMediaLinkSwap : cardMediaLink}
@@ -150,6 +137,20 @@ export function CatalogProductCard({
       ) : hideAdd ? null : (
         <div className={cardAddSlot}>{addControl ?? <AddToBagButton product={product} variant="product" />}</div>
       )}
+      {/* Pills: in the photo's corner from tablets, under the photo on phones (cardTagStack). */}
+      <div className={cardTagStack}>
+        {waiting && product.price != null ? (
+          <p className={cardStockChip}>
+            <span>{t("cart.unavailable.OUT_OF_STOCK")}</span>
+          </p>
+        ) : null}
+        <ProductCardTags badge={product.merchBadge} />
+        {product.fewLeft && !waiting ? (
+          <p className={cardFewLeft} data-few-left>
+            <span>{t("pdp.fewLeft", { count: product.fewLeft })}</span>
+          </p>
+        ) : null}
+      </div>
       <div>
         <p className={dense ? cardNameDense : relatedName}>{product.title}</p>
         <p className={dense ? cardPriceDense : relatedPrice}>
@@ -165,7 +166,8 @@ export function CatalogProductCard({
             />
           ) : (
             <>
-              {formatMoney(product.price, product.currency)}
+              {/* One unit: never broken between currency and amount (UAE-G835). */}
+              <bdi dir="ltr" className="whitespace-nowrap">{formatMoney(product.price, product.currency)}</bdi>
               <MarkdownPrice markdown={product.markdown} currency={product.currency} className="ms-[6px]" />
             </>
           )}

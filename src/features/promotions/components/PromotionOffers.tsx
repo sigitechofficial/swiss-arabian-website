@@ -53,7 +53,7 @@ function OfferBody({
     <article
       className={
         prominent
-          ? "grid gap-1.5 pt-3 [&_h3]:text-[1.2rem]"
+          ? "grid gap-1.5 pt-3 [&_h3]:text-title"
           : "grid gap-1.5 border-t border-shop-ink/12 pt-3"
       }
     >
@@ -539,7 +539,7 @@ export function PdpOffersPanel({
   return (
     <section className="m-0" id="pdp-offers">
       <button
-        className="flex min-h-[52px] w-full cursor-pointer items-center justify-between gap-4 rounded-lg border-0 bg-copper px-4 py-3 text-[0.95rem]! font-semibold! text-white!"
+        className="flex min-h-[52px] w-full cursor-pointer items-center justify-between gap-4 rounded-lg border-0 bg-copper px-4 py-3 text-body! font-semibold! text-white!"
         type="button"
         aria-expanded={open}
         aria-controls="pdp-offers-dialog"
@@ -574,12 +574,12 @@ export function PdpOffersPanel({
             >
               <div className="flex items-start justify-between gap-4 px-5 pt-5 pb-4 sm:px-6">
                 <div>
-                  <p className="m-0 text-[0.68rem] font-bold tracking-[0.16em] text-copper uppercase">
+                  <p className="m-0 text-caption font-bold tracking-[0.16em] text-copper uppercase">
                     {countLabel}
                   </p>
                   <h2
                     id={titleId}
-                    className="m-0 mt-1 font-[family-name:var(--font-display)] text-[1.55rem] leading-none font-medium"
+                    className="m-0 mt-1 font-[family-name:var(--font-display)] text-title-lg leading-none font-medium"
                   >
                     {title}
                   </h2>
@@ -655,7 +655,7 @@ export function PdpOffersPanel({
                             <div className="grid gap-1.5">
                               {details.map((line) => (
                                 <p
-                                  className="m-0 text-[0.84rem] leading-snug text-[#241f1b]/75"
+                                  className="m-0 text-label leading-snug text-[#241f1b]/75"
                                   key={line}
                                 >
                                   {line}
@@ -665,7 +665,7 @@ export function PdpOffersPanel({
                           ) : null}
                           {canShop ? (
                             <LocaleLink
-                              className="mt-3 inline-flex rounded-full bg-copper px-3.5 py-2 text-[0.78rem] font-semibold tracking-[0.04em] text-white! no-underline hover:bg-copper-deep"
+                              className="mt-3 inline-flex rounded-full bg-copper px-3.5 py-2 text-caption font-semibold tracking-[0.04em] text-white! no-underline hover:bg-copper-deep"
                               href={offer.shopOfferPath as string}
                               onClick={close}
                             >
@@ -706,11 +706,11 @@ function OfferFace({
         <OfferMark mechanic={offer.mechanic} />
       </span>
       <span className="min-w-0 flex-1">
-        <span className="block text-[0.92rem] leading-snug font-semibold text-[#1a1512]">
+        <span className="block text-body-sm leading-snug font-semibold text-[#1a1512]">
           {copy.headline}
         </span>
         {copy.support ? (
-          <span className="mt-0.5 block text-[0.8rem] leading-snug text-[#241f1b]/62">
+          <span className="mt-0.5 block text-label leading-snug text-[#241f1b]/62">
             {copy.support}
           </span>
         ) : null}
@@ -777,14 +777,14 @@ export function PromotionCampaignTile({ offer }: { offer: DiscoveryOffer }) {
   );
   if (!offer.shopOfferPath) {
     return (
-      <article className="flex min-h-full flex-col justify-end gap-2 border border-current bg-warm p-5 text-inherit [&_span]:text-[0.8rem] [&_span]:tracking-[0.06em] [&_span]:uppercase">
+      <article className="flex min-h-full flex-col justify-end gap-2 border border-current bg-warm p-5 text-inherit [&_span]:text-label [&_span]:tracking-[0.06em] [&_span]:uppercase">
         {copy}
       </article>
     );
   }
   return (
     <LocaleLink
-      className="flex min-h-full flex-col justify-end gap-2 border border-current bg-warm p-5 text-inherit no-underline [&_span]:text-[0.8rem] [&_span]:tracking-[0.06em] [&_span]:uppercase"
+      className="flex min-h-full flex-col justify-end gap-2 border border-current bg-warm p-5 text-inherit no-underline [&_span]:text-label [&_span]:tracking-[0.06em] [&_span]:uppercase"
       href={offer.shopOfferPath}
     >
       {copy}

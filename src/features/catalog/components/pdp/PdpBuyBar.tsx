@@ -21,6 +21,24 @@ type PdpBuyBarProps = {
   offerPrice?: number | null;
 };
 
+/**
+ * Whether the phone buy bar is pinned to the bottom (UAE-G829): its slot is below the fold, or
+ * above the header (scrolled past); never while the footer shows.
+ */
+export function shouldDockBuyBar(input: {
+  slotTop: number;
+  slotBottom: number;
+  barHeight: number;
+  viewportHeight: number;
+  headerBottom: number;
+  footerTop: number;
+}): boolean {
+  if (input.footerTop < input.viewportHeight) return false;
+  const belowFold = input.slotTop > input.viewportHeight - input.barHeight + 1;
+  const scrolledPast = input.slotBottom < input.headerBottom;
+  return belowFold || scrolledPast;
+}
+
 export function PdpBuyBar({ product, cartLine, onQuantityChange, offerPrice }: PdpBuyBarProps) {
   const copy = useShopCopy();
   const [status, setStatus] = useState("");
@@ -39,9 +57,10 @@ export function PdpBuyBar({ product, cartLine, onQuantityChange, offerPrice }: P
     onQuantityChange?.(displayQty);
   }, [displayQty, onQuantityChange]);
 
-  // Pin the same Add-to-bag row to the viewport bottom while its natural
-  // slot is still below the fold, then release it back into flow once the
-  // slot reaches the bottom edge. Desktop stays in normal flow.
+  // Pin the same Add-to-bag row to the viewport bottom whenever its natural slot is out of view:
+  // still below the fold, or scrolled up past the header (the shopper is reading notes or reviews,
+  // UAE-G829). It goes back into its slot when the slot is on screen, and steps aside once the
+  // footer is in view (it would cover the footer's links). Desktop stays in normal flow.
   useEffect(() => {
     const slot = buySlotRef.current;
     const bar = buyBarRef.current;
@@ -61,7 +80,19 @@ export function PdpBuyBar({ product, cartLine, onQuantityChange, offerPrice }: P
         return;
       }
       const height = measure() || 72;
-      setBuyDocked(slot.getBoundingClientRect().top > window.innerHeight - height + 1);
+      const rect = slot.getBoundingClientRect();
+      const headerBottom = Math.max(0, document.querySelector("[data-navbar]")?.getBoundingClientRect().bottom ?? 0);
+      const footerTop = document.querySelector("footer")?.getBoundingClientRect().top ?? Number.POSITIVE_INFINITY;
+      setBuyDocked(
+        shouldDockBuyBar({
+          slotTop: rect.top,
+          slotBottom: rect.bottom,
+          barHeight: height,
+          viewportHeight: window.innerHeight,
+          headerBottom,
+          footerTop,
+        }),
+      );
     };
 
     syncDock();
@@ -94,7 +125,7 @@ export function PdpBuyBar({ product, cartLine, onQuantityChange, offerPrice }: P
       >
         <div ref={buyBarRef} className={`${pdpBuy} ${buyDocked ? pdpBuyDocked : pdpBuyInline}`}>
           {needsAlert && product.price == null ? (
-            <p className={`${pdpStatus} flex items-center`}>Unavailable</p>
+            <p className={`${pdpStatus} flex items-center`}>{copy("pdp.unavailable")}</p>
           ) : needsAlert ? null : (
           <div className={pdpQty}>
             <button

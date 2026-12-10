@@ -17,7 +17,7 @@ export function VerifyPageView() {
   if (!enabled) {
     return (
       <AuthShell heading={t("auth.verify.disabledHeading")} subtitle={t("auth.verify.disabled")}>
-        <p className="text-center text-[12.5px] font-normal text-sa-secondary">
+        <p className="text-center text-caption font-normal text-sa-secondary">
           <LocaleLink className="font-medium text-terra" href={loginHref}>
             {t("auth.backToSignIn")}
           </LocaleLink>
@@ -43,7 +43,7 @@ export function VerifyPageView() {
         <AuthSubmitButton disabled={form.formState.isSubmitting}>
           {form.formState.isSubmitting ? t("auth.verify.verifying") : t("auth.verify.submit")}
         </AuthSubmitButton>
-        <p className="text-center text-[12.5px] font-normal text-sa-secondary">
+        <p className="text-center text-caption font-normal text-sa-secondary">
           {t("auth.verify.noCode")}{" "}
           <button
             type="button"

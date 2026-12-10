@@ -42,7 +42,8 @@ describe("the offer line on a shop product card (G205)", () => {
     expect(line).not.toHaveAttribute("aria-label");
     expect(line?.querySelector("svg")).toHaveAttribute("aria-hidden", "true");
     // After the price, in the card's text block.
-    const price = screen.getByText("AED 250.00");
+    // The price line (the amount itself is one unbreakable unit inside it, UAE-G835).
+    const price = screen.getByText("AED 250.00").closest("p") as HTMLElement;
     expect(price.compareDocumentPosition(line as Element) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(price.parentElement).toContainElement(line as HTMLElement);
   });

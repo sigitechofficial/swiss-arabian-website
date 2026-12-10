@@ -28,7 +28,7 @@ export const pdpFrame =
   "relative z-[1] aspect-square w-full overflow-hidden rounded-[4px] border-[0.5px] border-[var(--line,#d9ccb4)]";
 
 export const pdpStockChip =
-  "pointer-events-none absolute top-3 left-3 z-[3] rounded-full bg-[#716960] px-3 py-1.5 text-[0.68rem] font-semibold tracking-[0.12em] text-white uppercase";
+  "pointer-events-none absolute top-3 left-3 z-[3] rounded-full bg-[#716960] px-3 py-1.5 text-caption font-semibold tracking-[0.12em] text-white uppercase";
 
 /** The whole photo, never cut: an image that is not square is fitted inside the box. */
 export const pdpBottle = `absolute inset-0 h-full w-full object-contain filter-[drop-shadow(0_20px_40px_rgb(70_45_25/0.28))] ${play}animate-pdp-bottle ${play}opacity-0 motion-reduce:transform-none motion-reduce:animate-none! motion-reduce:opacity-100! motion-reduce:filter-[drop-shadow(0_20px_40px_rgb(70_45_25/0.28))]!`;
@@ -83,24 +83,24 @@ const pdpNameSize =
 
 export const pdpName = `${pdpNameSize} font-[family-name:var(--font-display)]`;
 
-export const pdpFormat = "m-0 text-[0.9375rem] text-[#6f6152]";
+export const pdpFormat = "m-0 text-body text-[#6f6152]";
 
 export const pdpRating =
-  "mb-[0.7rem] inline-flex items-center gap-2 text-[0.78rem] text-[#6f6152] no-underline hover:text-copper [&_strong]:font-semibold [&_strong]:text-[#2a201a]";
+  "mb-[0.7rem] inline-flex items-center gap-2 text-caption text-[#6f6152] no-underline hover:text-copper [&_strong]:font-semibold [&_strong]:text-[#2a201a]";
 
 export const pdpChips = "m-0 flex list-none flex-wrap gap-2 p-0";
 
 export const pdpChip =
-  "inline-flex items-center gap-[0.4375rem] rounded-full border border-[var(--line,#d9ccb4)] bg-white px-[0.875rem] py-[0.4375rem] text-[0.8125rem] text-[#2a201a]";
+  "inline-flex items-center gap-[0.4375rem] rounded-full border border-[var(--line,#d9ccb4)] bg-white px-[0.875rem] py-[0.4375rem] text-label text-[#2a201a]";
 
 export const pdpDot = "size-[9px] flex-none rounded-full";
 
 export const pdpPromises = "m-0 list-none p-0";
 
 export const pdpPromise =
-  "flex items-start gap-[0.625rem] py-[0.45rem] text-[0.8125rem] text-[#6f6152] [&_strong]:text-[#2a201a] [&_svg]:size-5 [&_svg]:shrink-0 [&_svg]:text-copper";
+  "flex items-start gap-[0.625rem] py-[0.45rem] text-label text-[#6f6152] [&_strong]:text-[#2a201a] [&_svg]:size-5 [&_svg]:shrink-0 [&_svg]:text-copper";
 
-export const pdpStatus = "m-0 min-h-5 text-[0.8125rem] text-copper";
+export const pdpStatus = "m-0 min-h-5 text-label text-copper";
 
 export const buySlot = "max-[767px]:block";
 
@@ -128,7 +128,7 @@ export const pdpQtyValue =
   "min-w-[2ch] text-center text-base font-medium text-[#2a201a]";
 
 export const pdpAdd =
-  "min-h-12 flex-[1_1_12rem] cursor-pointer rounded-full border border-copper! bg-copper! px-6 text-[0.8125rem]! font-medium! tracking-[var(--tracking-mid,0.08em)] text-white! uppercase transition-[background-color,border-color] duration-[var(--dur,0.4s)] ease-[var(--ease,ease)] hover:border-copper-deep! hover:bg-copper-deep! disabled:cursor-not-allowed disabled:opacity-55 max-[767px]:min-w-0 max-[767px]:flex-[1_1_auto] max-[767px]:px-3 max-[767px]:text-[0.75rem]!";
+  "inline-flex min-h-12 flex-[1_1_12rem] flex-wrap items-center justify-center gap-x-1.5 cursor-pointer rounded-full border border-copper! bg-copper! px-6 text-label! font-medium! tracking-[var(--tracking-mid,0.08em)] text-white! uppercase transition-[background-color,border-color] duration-[var(--dur,0.4s)] ease-[var(--ease,ease)] hover:border-copper-deep! hover:bg-copper-deep! disabled:cursor-not-allowed disabled:opacity-55 max-[767px]:min-w-0 max-[767px]:flex-[1_1_auto] max-[767px]:flex-col max-[767px]:gap-0 max-[767px]:px-3 max-[767px]:leading-[1.25] max-[767px]:text-caption! max-[767px]:tracking-[0.04em]";
 
 export const pdpWish =
   "inline-flex size-12 flex-none cursor-pointer items-center justify-center rounded-full border border-[var(--line,#d9ccb4)] bg-white text-[#2a201a]! transition-[border-color,color] duration-[var(--dur,0.4s)] ease-[var(--ease,ease)] hover:border-[#2a201a] aria-pressed:border-[#d4576f]! aria-pressed:text-[#d4576f]! max-[767px]:size-11 [&_svg]:size-[22px] aria-pressed:[&_svg]:fill-current";
@@ -137,7 +137,7 @@ export const composition =
   "bg-[var(--cream,#faf6ee)] py-16 text-[var(--ink,#241f1b)]";
 
 export const compositionEyebrow =
-  "text-[0.75rem] font-semibold tracking-[var(--tracking-wide,0.18em)] text-copper uppercase";
+  "text-caption font-semibold tracking-[var(--tracking-wide,0.18em)] text-copper uppercase";
 
 export const compositionTitle =
   "mt-2 font-[family-name:var(--font-display)] text-[clamp(1.85rem,3vw,2.65rem)] leading-[1.05] font-normal tracking-[-0.02em]";
@@ -145,13 +145,13 @@ export const compositionTitle =
 export const compositionEm = "text-inherit not-italic";
 
 export const compositionIntro =
-  "mt-6 max-w-[58ch] text-[1.0625rem] leading-[1.75] text-[var(--ink-2,#5b5148)]";
+  "mt-6 max-w-[58ch] text-title-sm leading-[1.75] text-[var(--ink-2,#5b5148)]";
 
 export const compTabs =
   "my-8 flex flex-wrap gap-x-[0.4rem] gap-y-[0.35rem] border-b border-[var(--line,#d9ccb4)] max-[767px]:hidden";
 
 export const compTab =
-  "mb-[-1px] cursor-pointer appearance-none rounded-t-[6px] border-0 border-b-[3px] border-transparent bg-transparent px-[0.95rem] pt-[0.7rem] pb-[0.75rem] text-[0.72rem]! font-semibold! tracking-[var(--tracking-mid,0.08em)] text-[var(--ink-2,#5b5148)]! uppercase transition-[color,border-color,background-color] duration-[var(--dur,0.4s)] ease-[var(--ease,ease)] hover:text-copper!";
+  "mb-[-1px] cursor-pointer appearance-none rounded-t-[6px] border-0 border-b-[3px] border-transparent bg-transparent px-[0.95rem] pt-[0.7rem] pb-[0.75rem] text-caption! font-semibold! tracking-[var(--tracking-mid,0.08em)] text-[var(--ink-2,#5b5148)]! uppercase transition-[color,border-color,background-color] duration-[var(--dur,0.4s)] ease-[var(--ease,ease)] hover:text-copper!";
 
 export const compTabActive =
   "border-b-copper bg-[rgb(140_68_53/0.1)] font-bold! text-copper!";
@@ -165,10 +165,10 @@ export const compItem =
 export const compHeading = "m-0 hidden max-[767px]:block";
 
 export const compAccBtn =
-  "group flex min-h-12 w-full cursor-pointer appearance-none items-center justify-between gap-3 border-0 bg-transparent px-0 py-[0.85rem] text-start text-[0.72rem]! font-semibold! tracking-[var(--tracking-mid,0.08em)] text-[var(--ink,#241f1b)]! uppercase focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ink,#241f1b)]";
+  "group flex min-h-12 w-full cursor-pointer appearance-none items-center justify-between gap-3 border-0 bg-transparent px-0 py-[0.85rem] text-start text-caption! font-semibold! tracking-[var(--tracking-mid,0.08em)] text-[var(--ink,#241f1b)]! uppercase focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ink,#241f1b)]";
 
 export const compMark =
-  "w-[1em] flex-none text-[1.05rem] leading-none font-normal text-[var(--ink,#241f1b)] before:content-['+'] group-aria-expanded:before:content-['-']";
+  "w-[1em] flex-none text-body-lg leading-none font-normal text-[var(--ink,#241f1b)] before:content-['+'] group-aria-expanded:before:content-['-']";
 
 export const compPanel =
   "block max-[767px]:pb-4 [&_p]:m-0 [&_p]:text-base [&_p]:leading-[1.75] [&_p]:text-[var(--ink-2,#5b5148)]";
@@ -179,7 +179,7 @@ export const notesRow =
   "grid grid-cols-[5rem_minmax(0,1fr)] items-baseline gap-x-6 gap-y-1 border-t border-[var(--line,#d9ccb4)] py-3 first:border-t-0 [&_p]:m-0";
 
 export const notesLevel =
-  "text-[0.6875rem] font-semibold tracking-[0.16em] text-copper uppercase";
+  "text-caption font-semibold tracking-[0.16em] text-copper uppercase";
 
 export const notesNames =
   "font-[family-name:var(--font-display)] text-[clamp(1.125rem,1.7vw,1.5rem)] tracking-[-0.01em] text-[var(--ink,#241f1b)]";
@@ -187,15 +187,15 @@ export const notesNames =
 export const notesBar =
   "relative col-start-2 mt-2 h-0.5 bg-[rgb(27_22_16/0.1)] after:absolute after:inset-y-0 after:left-0 after:w-[var(--bar,50%)] after:bg-copper after:content-['']";
 
-export const notesKey = "mt-3 text-[0.75rem] text-[var(--ink-2,#5b5148)]";
+export const notesKey = "mt-3 text-caption text-[var(--ink-2,#5b5148)]";
 
 export const specs =
-  "m-0 p-0 [&_dt]:m-0 [&_dt]:text-[0.6875rem] [&_dt]:font-semibold [&_dt]:tracking-[0.14em] [&_dt]:text-copper [&_dt]:uppercase [&_dd]:m-0 [&_dd]:text-end [&_dd]:text-[0.9375rem] [&_dd]:text-[var(--ink,#241f1b)]";
+  "m-0 p-0 [&_dt]:m-0 [&_dt]:text-caption [&_dt]:font-semibold [&_dt]:tracking-[0.14em] [&_dt]:text-copper [&_dt]:uppercase [&_dd]:m-0 [&_dd]:text-end [&_dd]:text-body [&_dd]:text-[var(--ink,#241f1b)]";
 
 export const specsRow =
   "flex items-baseline justify-between gap-4 border-t border-[var(--line,#d9ccb4)] py-[0.875rem] first:border-t-0";
 
-export const pdpCode = "mt-8 text-[0.75rem] text-[var(--ink-2,#5b5148)]";
+export const pdpCode = "mt-8 text-caption text-[var(--ink-2,#5b5148)]";
 
 export const reviews =
   "scroll-mt-[calc(var(--site-header-h,9.25rem)+12px)] bg-[var(--cream,#faf6ee)] py-16 text-[var(--ink,#241f1b)]";
@@ -209,12 +209,12 @@ export const reviewsTitle =
   "mt-2 font-[family-name:var(--font-display)] text-[clamp(1.6rem,2.6vw,2.3rem)] leading-[1.1] font-normal tracking-[-0.02em]";
 
 export const reviewsEmpty =
-  "m-0 max-w-[42ch] text-[0.95rem] leading-[1.6] text-[var(--ink-2,#6b5f53)]";
+  "m-0 max-w-[42ch] text-body leading-[1.6] text-[var(--ink-2,#6b5f53)]";
 
 export const reviewsActions = "flex flex-none items-center gap-4";
 
 export const reviewsWrite =
-  "m-0 cursor-pointer border-0 border-b border-[rgb(116_83_39/0.45)] bg-transparent px-0 pt-0 pb-[2px] text-[0.62rem]! font-semibold! tracking-[var(--tracking-mid,0.08em)] text-copper! uppercase transition-[border-color] duration-[var(--dur,0.4s)] ease-[var(--ease,ease)] hover:border-b-copper hover:bg-transparent hover:text-copper!";
+  "m-0 cursor-pointer border-0 border-b border-[rgb(116_83_39/0.45)] bg-transparent px-0 pt-0 pb-[2px] text-caption! font-semibold! tracking-[var(--tracking-mid,0.08em)] text-copper! uppercase transition-[border-color] duration-[var(--dur,0.4s)] ease-[var(--ease,ease)] hover:border-b-copper hover:bg-transparent hover:text-copper!";
 
 export const reviewsList =
   "m-0 flex list-none gap-3 overflow-x-auto overflow-y-hidden scroll-smooth p-0 pb-[0.35rem] [scrollbar-width:none] snap-x snap-mandatory [&::-webkit-scrollbar]:hidden";
@@ -222,22 +222,22 @@ export const reviewsList =
 export const reviewsItem =
   "flex min-h-[8.5rem] w-[16.5rem] flex-none snap-start flex-col gap-[0.45rem] rounded-lg bg-[#f3f0ea] px-4 py-[0.9rem] max-[767px]:w-[14.5rem]";
 
-export const reviewsCardTitle = "m-0 mb-[0.35rem] text-[0.95rem] font-semibold";
+export const reviewsCardTitle = "m-0 mb-[0.35rem] text-body font-semibold";
 
 export const reviewsBody =
-  "m-0 line-clamp-3 text-[0.78rem] leading-[1.45] font-normal text-[var(--ink,#241f1b)]";
+  "m-0 line-clamp-3 text-caption leading-[1.45] font-normal text-[var(--ink,#241f1b)]";
 
 export const reviewsMeta =
-  "mt-auto text-[0.6rem] font-medium tracking-[0.06em] text-[var(--ink-2,#5b5148)] uppercase";
+  "mt-auto text-caption font-medium tracking-[0.06em] text-[var(--ink-2,#5b5148)] uppercase";
 
 export const reviewsNav =
   "m-0 flex items-center gap-[0.35rem] [&_button]:inline-flex [&_button]:size-[1.7rem] [&_button]:cursor-pointer [&_button]:items-center [&_button]:justify-center [&_button]:rounded-full [&_button]:border [&_button]:border-[var(--line,#d9ccb4)] [&_button]:bg-transparent [&_button]:p-0 [&_button]:leading-none [&_button]:text-[var(--ink,#241f1b)]! [&_button:hover]:border-copper! [&_button:hover]:text-copper! [&_svg]:size-[0.85rem]";
 
 export const reviewForm =
-  "mb-6 w-full rounded-[4px] border border-[var(--line,#d9ccb4)] bg-white px-[1.4rem] pt-[1.35rem] pb-[1.25rem] [&_label>span:first-child]:text-[0.62rem]! [&_label>span:first-child]:font-medium! [&_label>span:first-child]:tracking-[0.06em]! [&_label>span:first-child]:text-[var(--ink-2,#5b5148)]! [&_label>span:first-child]:uppercase [&_input]:min-h-[46px] [&_input]:bg-[#fffdf8] [&_input]:px-[14px]! [&_input]:py-[0.7rem]! [&_textarea]:min-h-[120px]! [&_textarea]:resize-y [&_textarea]:bg-[#fffdf8] [&_textarea]:px-[14px]! [&_textarea]:py-[0.7rem]!";
+  "mb-6 w-full rounded-[4px] border border-[var(--line,#d9ccb4)] bg-white px-[1.4rem] pt-[1.35rem] pb-[1.25rem] [&_label>span:first-child]:text-caption! [&_label>span:first-child]:font-medium! [&_label>span:first-child]:tracking-[0.06em]! [&_label>span:first-child]:text-[var(--ink-2,#5b5148)]! [&_label>span:first-child]:uppercase [&_input]:min-h-[46px] [&_input]:bg-[#fffdf8] [&_input]:px-[14px]! [&_input]:py-[0.7rem]! [&_textarea]:min-h-[120px]! [&_textarea]:resize-y [&_textarea]:bg-[#fffdf8] [&_textarea]:px-[14px]! [&_textarea]:py-[0.7rem]!";
 
 export const reviewIntro =
-  "mb-[1.15rem] border-b border-[var(--line,#d9ccb4)] pb-4 [&_[data-heading]]:m-0 [&_[data-heading]]:mb-[0.3rem] [&_[data-heading]]:text-[1.05rem] [&_[data-heading]]:font-semibold [&_p]:m-0 [&_p]:text-[0.85rem] [&_p]:text-[var(--ink-2,#5b5148)]";
+  "mb-[1.15rem] border-b border-[var(--line,#d9ccb4)] pb-4 [&_[data-heading]]:m-0 [&_[data-heading]]:mb-[0.3rem] [&_[data-heading]]:text-body-lg [&_[data-heading]]:font-semibold [&_p]:m-0 [&_p]:text-label [&_p]:text-[var(--ink-2,#5b5148)]";
 
 export const reviewGrid =
   "grid grid-cols-2 gap-x-[1.1rem] gap-y-4 max-[767px]:grid-cols-1";
@@ -245,29 +245,30 @@ export const reviewGrid =
 export const reviewRating = "flex gap-[0.2rem]";
 
 export const reviewStar =
-  "size-9 cursor-pointer border-0 bg-transparent p-0 text-[1.35rem] leading-none text-[var(--line,#d9ccb4)]!";
+  "size-9 cursor-pointer border-0 bg-transparent p-0 text-title-lg leading-none text-[var(--line,#d9ccb4)]!";
 
 export const reviewStarOn = "text-[var(--gold,#b98a4b)]!";
 
 export const reviewFoot =
-  "mt-[1.15rem] flex flex-wrap items-center justify-between gap-4 border-t border-[var(--line,#d9ccb4)] pt-4 [&_p]:m-0 [&_p]:max-w-[36rem] [&_p]:text-[0.75rem] [&_p]:text-[var(--ink-2,#5b5148)]";
+  "mt-[1.15rem] flex flex-wrap items-center justify-between gap-4 border-t border-[var(--line,#d9ccb4)] pt-4 [&_p]:m-0 [&_p]:max-w-[36rem] [&_p]:text-caption [&_p]:text-[var(--ink-2,#5b5148)]";
 
 export const reviewSubmit =
-  "min-h-11 cursor-pointer rounded-full border-0 bg-copper! px-[1.4rem] text-[0.78rem]! font-medium! tracking-[0.08em] text-white! uppercase hover:bg-copper-deep!";
+  "min-h-11 cursor-pointer rounded-full border-0 bg-copper! px-[1.4rem] text-caption! font-medium! tracking-[0.08em] text-white! uppercase hover:bg-copper-deep!";
 
-export const reviewErr = "text-[0.72rem] text-[#b42318]";
+export const reviewErr = "text-caption text-[#b42318]";
 
 export const related = "bg-[var(--cream-2,#f3ebda)] py-16";
 
-export const relatedHead = "mb-8 flex items-baseline justify-between gap-6";
+/** A long title wraps and "See all" drops under it on phones, never past the screen (UAE-G944). */
+export const relatedHead = "mb-8 flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2";
 
 export const relatedTitle =
-  "m-0 font-[family-name:var(--font-display)] text-[clamp(1.6rem,2.6vw,2.3rem)] leading-[1.1] font-normal tracking-[-0.02em] text-[var(--ink,#241f1b)]";
+  "m-0 min-w-0 [overflow-wrap:anywhere] font-[family-name:var(--font-display)] text-[clamp(1.6rem,2.6vw,2.3rem)] leading-[1.1] font-normal tracking-[-0.02em] text-[var(--ink,#241f1b)]";
 
 export const relatedEm = "text-inherit not-italic";
 
 export const relatedAll =
-  "flex-none border-b border-[rgb(116_83_39/0.45)] pb-[2px] text-[0.8125rem] font-semibold tracking-[var(--tracking-mid,0.08em)] text-copper uppercase no-underline transition-[border-color] duration-[var(--dur,0.4s)] ease-[var(--ease,ease)] hover:border-b-copper";
+  "flex-none border-b border-[rgb(116_83_39/0.45)] pb-[2px] text-label font-semibold tracking-[var(--tracking-mid,0.08em)] text-copper uppercase no-underline transition-[border-color] duration-[var(--dur,0.4s)] ease-[var(--ease,ease)] hover:border-b-copper";
 
 export const relatedGrid =
   "m-0 grid list-none grid-cols-4 gap-x-[clamp(1.25rem,2vw,2rem)] gap-y-[clamp(2rem,3vw,3rem)] p-0 max-[900px]:grid-cols-2 max-[480px]:gap-x-3 max-[480px]:gap-y-5";
@@ -276,8 +277,13 @@ export const pdpOos = "flex min-w-0 flex-col gap-3";
 
 export const pdpOosMessage = "m-0";
 
+/** The floating video: at the reading end, its bottom set by PdpPrVideo (above the assistant, UAE-G839). */
 export const videoFrame =
-  "fixed right-5 bottom-6 z-[80] aspect-[3/4.15] w-[210px] origin-bottom-right overflow-hidden rounded-[18px] bg-[#1a1510] shadow-[0_16px_40px_rgb(0_0_0/0.28)] transition-[width,border-radius] duration-[0.45s] ease-[cubic-bezier(0.22,1,0.36,1)] max-[767px]:right-3 max-[767px]:bottom-[calc(88px+env(safe-area-inset-bottom,0px))] max-[767px]:w-[132px] max-[767px]:rounded-[14px]";
+  "fixed end-4 z-[80] aspect-[3/4.15] w-[210px] origin-bottom-right overflow-hidden rounded-[18px] bg-[#1a1510] shadow-[0_16px_40px_rgb(0_0_0/0.28)] transition-[width,border-radius] duration-[0.45s] ease-[cubic-bezier(0.22,1,0.36,1)] rtl:origin-bottom-left max-[767px]:w-[132px] max-[767px]:rounded-[14px]";
+
+/** The phone's folded video: a 56px round button with the poster, above the assistant (UAE-G839). */
+export const videoPill =
+  "fixed end-4 z-[80] grid size-14 cursor-pointer place-items-center overflow-hidden rounded-full border-2 border-white bg-black/80 bg-cover bg-center p-0 text-white shadow-[0_10px_24px_rgb(0_0_0/0.3)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black/60 [&_svg]:size-6 [&_svg]:drop-shadow-[0_1px_2px_rgb(0_0_0/0.6)]";
 
 export const videoExpanded =
   "w-[min(320px,calc(100vw-32px))] max-[767px]:w-[min(220px,calc(100vw-24px))]";
@@ -287,9 +293,9 @@ export const videoEl = "block h-full w-full object-cover";
 export const videoBtn =
   "absolute grid size-8 cursor-pointer place-items-center border-0 bg-transparent p-0 text-white! focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white [&_svg]:size-4 [&_svg]:text-white [&_svg]:drop-shadow-[0_1px_2px_rgb(0_0_0/0.55)]";
 
-export const videoClose = `${videoBtn} top-1.5 right-1.5`;
+export const videoClose = `${videoBtn} top-1.5 end-1.5`;
 
-export const videoExpand = `${videoBtn} bottom-1.5 left-1.5`;
+export const videoExpand = `${videoBtn} bottom-1.5 start-1.5`;
 
 /* ── Pay-in-4 boxes (Tabby, Tamara) and their dialog ───────────────────────── */
 
@@ -303,19 +309,19 @@ export const pdpPayHead =
 export const pdpPayTop = "flex items-start justify-between gap-3";
 
 export const pdpPayEyebrow =
-  "m-0 text-[0.66rem] leading-none font-semibold tracking-[0.18em] text-[var(--copper,#8c4435)] uppercase";
+  "m-0 text-caption leading-none font-semibold tracking-[0.18em] text-[var(--copper,#8c4435)] uppercase";
 
 export const pdpPayOffer =
-  "m-0 mt-2 text-[0.875rem] leading-[1.3] text-[#6f6152] [&_strong]:text-[1.0625rem] [&_strong]:font-semibold [&_strong]:text-[#2a201a]";
+  "m-0 mt-2 text-body-sm leading-[1.3] text-[#6f6152] [&_strong]:text-title-sm [&_strong]:font-semibold [&_strong]:text-[#2a201a]";
 
 export const pdpPayBadge =
-  "shrink-0 rounded-full bg-[rgb(140_68_53/0.09)] px-2.5 py-[5px] text-[0.66rem] leading-none font-semibold tracking-[0.04em] whitespace-nowrap text-[var(--copper-deep,#6d3428)]";
+  "shrink-0 rounded-full bg-[rgb(140_68_53/0.09)] px-2.5 py-[5px] text-caption leading-none font-semibold tracking-[0.04em] whitespace-nowrap text-[var(--copper-deep,#6d3428)]";
 
 /** Four steps on a hairline: the ring fills a quarter at a time, today's step is in ink. */
 export const pdpPayTrack = "m-0 grid list-none grid-cols-4 p-0";
 
 export const pdpPayTrackStep =
-  "relative flex flex-col items-start gap-2 text-[0.7rem] leading-none whitespace-nowrap text-[#6f6152] after:absolute after:start-[26px] after:end-1.5 after:top-[10px] after:h-px after:bg-[var(--line,#d9ccb4)] last:after:hidden data-[now=true]:font-semibold data-[now=true]:text-[#2a201a] max-[380px]:text-[0.64rem]";
+  "relative flex flex-col items-start gap-2 text-caption leading-none whitespace-nowrap text-[#6f6152] after:absolute after:start-[26px] after:end-1.5 after:top-[10px] after:h-px after:bg-[var(--line,#d9ccb4)] last:after:hidden data-[now=true]:font-semibold data-[now=true]:text-[#2a201a] max-[380px]:text-caption";
 
 export const pdpPayTrackRing = "size-5 rounded-full";
 
@@ -327,10 +333,10 @@ export const pdpPayBtn =
   "group/pay flex cursor-pointer items-center justify-between gap-2 border-0 bg-transparent px-[18px] py-3 transition-colors duration-200 hover:bg-[rgb(140_68_53/0.07)] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[var(--copper,#8c4435)] max-[380px]:px-3.5 [&+&]:border-s [&+&]:border-[var(--line,#d9ccb4)] max-[380px]:[&+&]:border-s-0 max-[380px]:[&+&]:border-t";
 
 export const pdpPayBtnMore =
-  "inline-flex items-center gap-0.5 text-[0.78rem] leading-none font-medium whitespace-nowrap text-[var(--copper,#8c4435)] underline-offset-[3px] group-hover/pay:text-[var(--copper-deep,#6d3428)] group-hover/pay:underline [&_svg]:transition-transform [&_svg]:duration-200 group-hover/pay:[&_svg]:translate-x-0.5 rtl:[&_svg]:rotate-180";
+  "inline-flex items-center gap-0.5 text-caption leading-none font-medium whitespace-nowrap text-[var(--copper,#8c4435)] underline-offset-[3px] group-hover/pay:text-[var(--copper-deep,#6d3428)] group-hover/pay:underline [&_svg]:transition-transform [&_svg]:duration-200 group-hover/pay:[&_svg]:translate-x-0.5 rtl:[&_svg]:rotate-180";
 
 const pdpPayMark =
-  "inline-flex h-7 shrink-0 items-center justify-center rounded-md px-2.5 text-[0.86rem] leading-none font-extrabold tracking-[-0.02em] lowercase select-none";
+  "inline-flex h-7 shrink-0 items-center justify-center rounded-md px-2.5 text-body-sm leading-none font-extrabold tracking-[-0.02em] lowercase select-none";
 
 export const pdpPayMarkTamara = `${pdpPayMark} bg-[linear-gradient(100deg,#f8c7a1_0%,#f5a9c6_38%,#b9a9f3_70%,#9fd9f6_100%)] text-[#161616]`;
 
@@ -341,10 +347,10 @@ export const pdpPayClose =
   "absolute end-3.5 top-3.5 grid size-9 cursor-pointer place-items-center rounded-full border-0 bg-transparent text-[#2a201a] transition-colors hover:bg-[rgb(42_32_26/0.07)]";
 
 export const pdpPayTitle =
-  "m-0 mt-3 font-[family-name:var(--font-display)] text-[1.35rem] leading-[1.15] font-normal tracking-[-0.01em] text-[#2a201a]";
+  "m-0 mt-3 font-[family-name:var(--font-display)] text-title-lg leading-[1.15] font-normal tracking-[-0.01em] text-[#2a201a]";
 
 export const pdpPayLede =
-  "m-0 mt-2 text-[0.86rem] leading-[1.55] text-[#6f6152] [&_strong]:font-semibold [&_strong]:text-[#2a201a]";
+  "m-0 mt-2 text-body-sm leading-[1.55] text-[#6f6152] [&_strong]:font-semibold [&_strong]:text-[#2a201a]";
 
 /** The four payments, each with a quarter-by-quarter filling ring. */
 export const pdpPayPlan =
@@ -355,21 +361,21 @@ export const pdpPayStep = "flex flex-col items-center gap-1.5 text-center";
 export const pdpPayRing = "size-9 rounded-full";
 
 export const pdpPayAmount =
-  "m-0 text-[0.8rem] font-semibold whitespace-nowrap text-[#2a201a]";
+  "m-0 text-label font-semibold whitespace-nowrap text-[#2a201a]";
 
-export const pdpPayWhen = "m-0 text-[0.7rem] text-[#6f6152]";
+export const pdpPayWhen = "m-0 text-caption text-[#6f6152]";
 
 export const pdpPayHeading =
-  "m-0 mt-6 text-[0.7rem] font-semibold tracking-[0.14em] text-[#2a201a] uppercase";
+  "m-0 mt-6 text-caption font-semibold tracking-[0.14em] text-[#2a201a] uppercase";
 
 export const pdpPaySteps =
-  "m-0 mt-3 flex list-none flex-col gap-2.5 p-0 text-[0.84rem] leading-[1.5] text-[#6f6152] [counter-reset:pay] [&_li]:flex [&_li]:items-start [&_li]:gap-3 [&_li]:[counter-increment:pay] [&_li]:before:mt-px [&_li]:before:grid [&_li]:before:size-5 [&_li]:before:shrink-0 [&_li]:before:place-items-center [&_li]:before:rounded-full [&_li]:before:bg-[rgb(140_68_53/0.1)] [&_li]:before:text-[0.68rem] [&_li]:before:font-semibold [&_li]:before:text-[var(--copper,#8c4435)] [&_li]:before:content-[counter(pay)]";
+  "m-0 mt-3 flex list-none flex-col gap-2.5 p-0 text-label leading-[1.5] text-[#6f6152] [counter-reset:pay] [&_li]:flex [&_li]:items-start [&_li]:gap-3 [&_li]:[counter-increment:pay] [&_li]:before:mt-px [&_li]:before:grid [&_li]:before:size-5 [&_li]:before:shrink-0 [&_li]:before:place-items-center [&_li]:before:rounded-full [&_li]:before:bg-[rgb(140_68_53/0.1)] [&_li]:before:text-caption [&_li]:before:font-semibold [&_li]:before:text-[var(--copper,#8c4435)] [&_li]:before:content-[counter(pay)]";
 
 export const pdpPayNote =
-  "m-0 mt-5 text-[0.74rem] leading-[1.55] text-[rgb(42_32_26/0.55)]";
+  "m-0 mt-5 text-caption leading-[1.55] text-[rgb(42_32_26/0.55)]";
 
 export const pdpPaySoon =
-  "m-0 mt-4 rounded-[8px] bg-[rgb(140_68_53/0.08)] px-3.5 py-2.5 text-[0.78rem] leading-[1.5] text-[var(--copper-deep,#6d3428)]";
+  "m-0 mt-4 rounded-[8px] bg-[rgb(140_68_53/0.08)] px-3.5 py-2.5 text-caption leading-[1.5] text-[var(--copper-deep,#6d3428)]";
 
 /** Tabby's own pop-up page, framed. The card only supplies the corners, the close button and the height. */
 export const pdpPayFrameDialog =
@@ -381,24 +387,24 @@ export const pdpPayFrameClose =
   "absolute end-3 top-3 z-[1] grid size-9 cursor-pointer place-items-center rounded-full border-0 bg-white text-[#161616] shadow-[0_2px_10px_rgba(24,20,17,0.14)] transition-colors hover:bg-[#f2f2f0]";
 
 export const pdpPayFrameSoon =
-  "m-0 shrink-0 border-t border-[rgb(24_20_17/0.08)] bg-white px-5 py-3 text-center text-[0.78rem] leading-[1.5] text-[var(--copper-deep,#6d3428)]";
+  "m-0 shrink-0 border-t border-[rgb(24_20_17/0.08)] bg-white px-5 py-3 text-center text-caption leading-[1.5] text-[var(--copper-deep,#6d3428)]";
 
 export const pdpPayDone =
-  "mt-5 inline-flex h-11 w-full cursor-pointer items-center justify-center rounded-full border-0 bg-[var(--copper,#8c4435)] text-[0.85rem] font-semibold text-white transition-colors [font:inherit] hover:bg-[var(--copper-deep,#6d3428)]";
+  "mt-5 inline-flex h-11 w-full cursor-pointer items-center justify-center rounded-full border-0 bg-[var(--copper,#8c4435)] text-label font-semibold text-white transition-colors [font:inherit] hover:bg-[var(--copper-deep,#6d3428)]";
 
 /* ── Share row (WhatsApp, Facebook, X, Pinterest, copy link) ──────────────── */
 
 export const pdpShare = "flex flex-wrap items-center gap-x-3 gap-y-2";
 
 export const pdpShareLabel =
-  "text-[0.66rem] leading-none font-semibold tracking-[0.18em] text-[#6f6152] uppercase";
+  "text-caption leading-none font-semibold tracking-[0.18em] text-[#6f6152] uppercase";
 
 export const pdpShareList = "m-0 flex list-none items-center gap-1.5 p-0";
 
 export const pdpShareBtn =
   "inline-flex size-9 cursor-pointer items-center justify-center rounded-full border border-[var(--line,#d9ccb4)] bg-transparent p-0 text-[#6f6152]! no-underline transition-[border-color,color] duration-[var(--dur,0.4s)] ease-[var(--ease,ease)] hover:border-copper! hover:text-copper! focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-copper [&_svg]:size-4";
 
-export const pdpShareStatus = "text-[0.75rem] text-copper";
+export const pdpShareStatus = "text-caption text-copper";
 
 /* "What's in the set" (pre-packed set contents and value, UAE-G81). */
 export const setContents = "bg-white py-16 text-[var(--ink,#241f1b)]";
@@ -412,16 +418,16 @@ export const setPieceThumb =
   "relative block size-[4.5rem] overflow-hidden rounded-[8px] bg-[var(--cream,#faf6ee)] [&_img]:size-full [&_img]:object-cover";
 
 export const setPieceName =
-  "font-[family-name:var(--font-display)] text-[1.0625rem] leading-[1.3] text-[var(--ink,#241f1b)] underline-offset-2 hover:underline";
+  "font-[family-name:var(--font-display)] text-title-sm leading-[1.3] text-[var(--ink,#241f1b)] underline-offset-2 hover:underline";
 
-export const setPieceMeta = "mt-1 text-[0.875rem] text-[var(--ink-2,#5b5148)]";
+export const setPieceMeta = "mt-1 text-body-sm text-[var(--ink-2,#5b5148)]";
 
 export const setValue =
-  "mt-8 flex flex-wrap items-baseline gap-x-4 gap-y-1 border-t border-[var(--line,#d9ccb4)] pt-5 text-[0.9375rem] text-[var(--ink-2,#5b5148)]";
+  "mt-8 flex flex-wrap items-baseline gap-x-4 gap-y-1 border-t border-[var(--line,#d9ccb4)] pt-5 text-body text-[var(--ink-2,#5b5148)]";
 
 export const setSaving = "font-semibold text-copper";
 
-export const setNote = "mt-4 text-[0.875rem] text-[var(--ink-2,#5b5148)]";
+export const setNote = "mt-4 text-body-sm text-[var(--ink-2,#5b5148)]";
 
 /** Phones only: one dot per picture under the swipeable picture (C88); each is a 44 px tap area. */
 export const galleryDots = "flex justify-center gap-0 min-[768px]:hidden";

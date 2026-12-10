@@ -33,15 +33,15 @@ export function CatalogEmptyState({
         className="mb-6 opacity-90"
         unoptimized
       />
-      <h2 className="font-sans text-[22px] font-medium tracking-[-0.01em] text-sa-primary">
+      <h2 className="font-sans text-title-lg font-medium tracking-[-0.01em] text-sa-primary">
         {title}
       </h2>
-      <p className="mt-2 max-w-sm text-[14px] leading-relaxed text-sa-muted">
+      <p className="mt-2 max-w-sm text-body-sm leading-relaxed text-sa-muted">
         {description}
       </p>
       <LocaleLink
         href="/"
-        className="mt-6 inline-flex h-[42px] cursor-pointer items-center justify-center bg-terra px-8 text-[12px] font-semibold uppercase tracking-[0.1em] text-white transition-colors hover:bg-[#a25e48]"
+        className="mt-6 inline-flex h-[42px] cursor-pointer items-center justify-center bg-terra px-8 text-caption font-semibold uppercase tracking-[0.1em] text-white transition-colors hover:bg-[#a25e48]"
       >
         {backLabel}
       </LocaleLink>

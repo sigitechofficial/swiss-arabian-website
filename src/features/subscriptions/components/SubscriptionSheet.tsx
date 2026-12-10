@@ -35,12 +35,12 @@ export function SubscriptionSheet({
     <SideSheet open={open} onClose={onClose} labelledBy={headingId}>
       <div className="flex h-full w-[min(100vw,520px)] flex-col bg-white">
         <div className="flex items-center justify-between gap-3 border-b border-[#E6DCCB] px-5 py-4">
-          <h2 id={headingId} className="m-0 text-[17px] font-semibold text-[#2B1D17]">
+          <h2 id={headingId} className="m-0 text-title-sm font-semibold text-[#2B1D17]">
             {title}
           </h2>
           <button
             type="button"
-            className="cursor-pointer rounded-full border border-[#E6DCCB] bg-white px-3 py-1 text-[13px] text-[#2B1D17]"
+            className="cursor-pointer rounded-full border border-[#E6DCCB] bg-white px-3 py-1 text-label text-[#2B1D17]"
             onClick={onClose}
           >
             {t("ui.sheet.close")}

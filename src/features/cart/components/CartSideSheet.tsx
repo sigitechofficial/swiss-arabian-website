@@ -466,7 +466,7 @@ export function CartSideSheet() {
             )}
             {quotePending ? null : <LoyaltyDrawerNote />}
             {quotePending || !earnPreview.preview?.enabled ? null : (
-              <div className="mb-3 flex items-center gap-1.5 font-sans text-[0.8rem] text-[#8a7d72] [&_.loyalty-earn-note]:m-0 [&_.loyalty-earn-note]:font-sans [&_.loyalty-earn-note]:text-[0.8rem] [&_.loyalty-earn-note]:text-[#8a7d72]">
+              <div className="mb-3 flex items-center gap-1.5 font-sans text-label text-[#8a7d72] [&_.loyalty-earn-note]:m-0 [&_.loyalty-earn-note]:font-sans [&_.loyalty-earn-note]:text-label [&_.loyalty-earn-note]:text-[#8a7d72]">
                 <svg
                   width="14"
                   height="14"
@@ -519,7 +519,7 @@ export function CartSideSheet() {
                 {syncing ? copy("cart.page.updating") : copy("pages.title.checkout")}
               </LocaleLink>
             </div>
-            <ReturnTermsNote className="mt-2 text-center text-[11px] leading-snug text-sa-muted" />
+            <ReturnTermsNote className="mt-2 text-center text-caption leading-snug text-sa-muted" />
           </footer>
         ) : null}
       </div>

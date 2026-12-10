@@ -39,16 +39,16 @@ function BirthdayBonusNote({ wallet }: { wallet: LoyaltyWalletView }) {
   if (!bonus) return null;
   return (
     <div className="mt-4 min-w-0 rounded-lg border border-sa-border px-4 py-3" data-testid="rewards-birthday-bonus">
-      <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-sa-muted">
+      <p className="text-caption font-bold uppercase tracking-[0.12em] text-sa-muted">
         {t("loyalty.birthdayBonus")}
       </p>
-      <p className="mt-1 text-[14px] text-sa-primary">
+      <p className="mt-1 text-body-sm text-sa-primary">
         {t("loyalty.birthdayBonusText", { points: formatPoints(bonus.points) })}
       </p>
       {bonus.dateOfBirthOnFile ? null : (
         <LocaleLink
           href={`/account/profile#${DATE_OF_BIRTH_ID}`}
-          className="mt-2 inline-block text-[12px] font-semibold text-terra hover:underline"
+          className="mt-2 inline-block text-caption font-semibold text-terra hover:underline"
         >
           {t("loyalty.birthdayBonusAddDate")}
         </LocaleLink>
@@ -65,19 +65,19 @@ function RewardsSummary({ wallet }: { wallet: LoyaltyWalletView }) {
   if (isEmptyRewardsWallet(wallet) && !wallet.tier?.current) {
     return (
       <section aria-labelledby="rewards-balance-heading">
-        <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-sa-muted">
+        <p className="text-caption font-bold uppercase tracking-[0.12em] text-sa-muted">
           {omni.onlineEyebrow}
         </p>
-        <p className="mt-3 font-sans text-[40px] font-medium leading-none tracking-[-0.03em] text-sa-primary tabular-nums sm:text-[48px]">
+        <p className="mt-3 font-sans text-display font-medium leading-none tracking-[-0.03em] text-sa-primary tabular-nums sm:text-[48px]">
           0
         </p>
         <h2
           id="rewards-balance-heading"
-          className="mt-2 text-[12px] font-semibold uppercase tracking-[0.12em] text-sa-muted"
+          className="mt-2 text-caption font-semibold uppercase tracking-[0.12em] text-sa-muted"
         >
           {t("loyalty.availablePoints")}
         </h2>
-        <p className="mt-4 max-w-[420px] text-[13px] leading-relaxed text-sa-secondary">
+        <p className="mt-4 max-w-[420px] text-label leading-relaxed text-sa-secondary">
           {t("loyalty.startEarning")}
         </p>
         <BirthdayBonusNote wallet={wallet} />
@@ -87,20 +87,20 @@ function RewardsSummary({ wallet }: { wallet: LoyaltyWalletView }) {
 
   return (
     <section aria-labelledby="rewards-balance-heading">
-      <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-sa-muted">
+      <p className="text-caption font-bold uppercase tracking-[0.12em] text-sa-muted">
         {omni.onlineEyebrow}
       </p>
-      <p className="mt-3 font-sans text-[40px] font-medium leading-none tracking-[-0.03em] text-sa-primary tabular-nums sm:text-[48px]">
+      <p className="mt-3 font-sans text-display font-medium leading-none tracking-[-0.03em] text-sa-primary tabular-nums sm:text-[48px]">
         {formatPoints(wallet.availablePoints)}
       </p>
       <h2
         id="rewards-balance-heading"
-        className="mt-2 text-[12px] font-semibold uppercase tracking-[0.12em] text-sa-muted"
+        className="mt-2 text-caption font-semibold uppercase tracking-[0.12em] text-sa-muted"
       >
         {t("loyalty.availablePoints")}
       </h2>
       {wallet.availableValue != null ? (
-        <p className="mt-3 text-[14px] text-sa-primary">
+        <p className="mt-3 text-body-sm text-sa-primary">
           {t("loyalty.worth")}{" "}
           <span dir="ltr">{formatMoney(wallet.availableValue, currency)}</span>
         </p>
@@ -110,31 +110,31 @@ function RewardsSummary({ wallet }: { wallet: LoyaltyWalletView }) {
       )}
       <dl className="mt-6 grid gap-4 sm:grid-cols-2">
         <div className="min-w-0 rounded-lg border border-sa-border px-4 py-3">
-          <dt className="text-[11px] font-bold uppercase tracking-[0.12em] text-sa-muted">
+          <dt className="text-caption font-bold uppercase tracking-[0.12em] text-sa-muted">
             {t("loyalty.pending")}
           </dt>
-          <dd className="mt-1 break-words text-[14px] font-semibold text-sa-primary tabular-nums">
+          <dd className="mt-1 break-words text-body-sm font-semibold text-sa-primary tabular-nums">
             {t("loyalty.points", { points: formatPoints(wallet.pendingPoints) })}
           </dd>
         </div>
         <div className="min-w-0 rounded-lg border border-sa-border px-4 py-3">
-          <dt className="text-[11px] font-bold uppercase tracking-[0.12em] text-sa-muted">
+          <dt className="text-caption font-bold uppercase tracking-[0.12em] text-sa-muted">
             {t("loyalty.reserved")}
           </dt>
-          <dd className="mt-1 break-words text-[14px] font-semibold text-sa-primary tabular-nums">
+          <dd className="mt-1 break-words text-body-sm font-semibold text-sa-primary tabular-nums">
             {t("loyalty.points", { points: formatPoints(wallet.reservedPoints) })}
           </dd>
         </div>
       </dl>
       {wallet.debtPoints > 0 ? (
         <div className="mt-4 min-w-0 rounded-lg border border-sa-border px-4 py-3">
-          <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-sa-muted">
+          <p className="text-caption font-bold uppercase tracking-[0.12em] text-sa-muted">
             {t("loyalty.adjustment")}
           </p>
-          <p className="mt-1 break-words text-[14px] font-semibold text-sa-primary tabular-nums">
+          <p className="mt-1 break-words text-body-sm font-semibold text-sa-primary tabular-nums">
             {t("loyalty.points", { points: formatPoints(wallet.debtPoints) })}
           </p>
-          <p className="mt-2 text-[13px] leading-relaxed text-sa-secondary">
+          <p className="mt-2 text-label leading-relaxed text-sa-secondary">
             {knownText(t, "loyalty.text.", wallet.debtLabel ?? DEFAULT_DEBT_COPY)}
           </p>
         </div>
@@ -201,13 +201,13 @@ export function RewardsAccountView() {
   } else if (wallet.isError || !wallet.data) {
     body = (
       <div className="rounded-lg border border-sa-border bg-section-soft px-6 py-10">
-        <p className="text-[14px] text-sa-primary">
+        <p className="text-body-sm text-sa-primary">
           {t("loyalty.loadFailed")}
         </p>
         <button
           type="button"
           onClick={() => void wallet.refetch()}
-          className="mt-4 text-[12.5px] font-semibold text-terra hover:underline"
+          className="mt-4 text-caption font-semibold text-terra hover:underline"
         >
           {t("tryAgain")}
         </button>
@@ -229,14 +229,14 @@ export function RewardsAccountView() {
             <div className="rounded-lg border border-sa-border bg-page px-5 py-6 sm:px-7 sm:py-7">
               <RewardsSummary wallet={wallet.data} />
               {wallet.data.unavailableMessage ? (
-                <p className="mt-5 max-w-[520px] text-[13px] leading-relaxed text-sa-secondary">
+                <p className="mt-5 max-w-[520px] text-label leading-relaxed text-sa-secondary">
                   {knownText(t, "loyalty.text.", wallet.data.unavailableMessage)}
                 </p>
               ) : null}
             </div>
           </div>
         ) : wallet.data.unavailableMessage ? (
-          <p className="max-w-[520px] text-[13px] leading-relaxed text-sa-secondary">
+          <p className="max-w-[520px] text-label leading-relaxed text-sa-secondary">
             {knownText(t, "loyalty.text.", wallet.data.unavailableMessage)}
           </p>
         ) : null}
@@ -255,7 +255,7 @@ export function RewardsAccountView() {
     ) : (
       <div className="flex flex-col gap-10">
         <div className="rounded-lg border border-sa-border bg-section-soft px-6 py-10">
-          <p className="max-w-[520px] text-[14px] leading-relaxed text-sa-primary">
+          <p className="max-w-[520px] text-body-sm leading-relaxed text-sa-primary">
             {knownText(t, "loyalty.text.", wallet.data.unavailableMessage)}
           </p>
         </div>
@@ -293,7 +293,7 @@ export function RewardsAccountView() {
     <AccountPageShell>
       <AccountBreadcrumb label={t("account.tab.rewards")} />
       <div className={`${accountContainer} pb-2 pt-7 sm:pt-8`}>
-        <h1 className="text-[22px] font-bold leading-tight text-sa-primary sm:text-[26px] lg:text-[30px]">
+        <h1 className="text-title-lg font-bold leading-tight text-sa-primary sm:text-display-sm lg:text-display-sm">
           {t("pages.title.rewards")}
         </h1>
       </div>

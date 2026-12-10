@@ -61,14 +61,31 @@
   line-gap-override: 0%;
 }
 
+/* Every text style of the site reads --font-site (--font-sans and --font-display too): on an
+   Arabic-script page it starts with the Arabic typeface, so a heading or label with its own
+   font-family no longer starts with the Latin face and leaves Arabic to a random system font
+   (UAE-G836). Until the brand's licensed Arabic face is shipped as a web font, the systems' own
+   Arabic faces follow it: Geeza Pro (Apple), Noto (Android), Segoe UI (Windows). Unlayered and more
+   specific than :root, so it wins over the site typeface below. */
+html:is(:lang(ar), :lang(fa), :lang(ur), :lang(ps), :lang(sd), :lang(ug), :lang(ckb)) {
+  --font-site: var(--brand-font-arabic, "GE SS"), "Geeza Pro", "Noto Sans Arabic", "Noto Naskh Arabic",
+    "Segoe UI", Tahoma, sans-serif;
+}
+
 :root {
   /* Site typeface. Change only this line.
      Wide:    "Benton Sans Wide", "BentonSansWide", ui-sans-serif, system-ui, sans-serif
      Regular: "BentonSans Regular", "Benton Sans Wide", ui-sans-serif, system-ui, sans-serif */
   --font-site: "Benton Sans Wide", "BentonSansWide", "Benton Sans Wide Fallback", ui-sans-serif, system-ui, sans-serif;
   --chrome-content-max: 1200px;
-  --chrome-edge: 1rem;
-  --site-header-h: 9.25rem;
+  /* The page gutter. The page is drawn under the phone's notch and rounded corners (viewport-fit=cover,
+     UAE-G879), so in landscape the gutter is at least the notch's inset: nothing sits under it. */
+  --chrome-edge: max(1rem, env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px));
+  /* The fixed header's height before the header measures itself (useNavbarChrome): the values
+     it measures at each width, so the first paint already leaves the right space and nothing
+     moves when it measures (UAE-G912: a 148px guess on a 76px phone header moved every page
+     72px up, CLS 0.096). Desktop here; tablets and phones below. */
+  --site-header-h: 11.375rem;
   --sa-border-focus: var(--sa-action-primary);
   --sa-scrollbar-size: 6px;
   --sa-scrollbar-radius: 3px;
@@ -109,8 +126,36 @@
   --dur: 0.4s;
 }
 
+@media (max-width: 1200px) {
+  :root {
+    --site-header-h: 6.5rem;
+  }
+}
+
+@media (max-width: 599.98px) {
+  :root {
+    --site-header-h: 4.75rem;
+  }
+}
+
 @media (min-width: 768px) {
-  :root { --chrome-edge: 1.5rem; }
+  :root { --chrome-edge: max(1.5rem, env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px)); }
+}
+
+/* The site's type scale (UAE-G838), mobile first: every text size is one of these steps, and none is
+   under 12px. Use text-caption … text-display, never an arbitrary text-[Npx] (a guard test counts
+   them: src/styles/typeScale.guard.test.ts). Hero-sized headings may still use clamp(). */
+@theme {
+  --text-caption: 0.75rem;
+  --text-label: 0.8125rem;
+  --text-body-sm: 0.875rem;
+  --text-body: 0.9375rem;
+  --text-body-lg: 1rem;
+  --text-title-sm: 1.125rem;
+  --text-title: 1.25rem;
+  --text-title-lg: 1.5rem;
+  --text-display-sm: 1.875rem;
+  --text-display: 2.25rem;
 }
 
 @theme inline {
@@ -374,8 +419,22 @@ html:has([data-navbar][data-topbar-hidden="true"]) .bundle-dock {
     background: var(--cream, var(--sa-bg-page));
     color: var(--ink, var(--sa-text-primary));
     font-family: var(--font-site);
-    font-size: var(--fs-body, 0.9375rem);
     letter-spacing: 0.01em;
+  }
+
+  /* The root keeps the browser's size (16px, or the shopper's own setting): every rem, so every
+     tap target and spacing, is what the design says (UAE-G837: a 15px root made 44px targets
+     41px). The body text size is the body's alone.
+     Focus and in-page jumps stop below the fixed header and above a bar pinned to the bottom, so a
+     focused field is never hidden under either (UAE-G845). */
+  html {
+    font-size: 100%;
+    scroll-padding-top: calc(var(--site-header-h, 9.25rem) + 8px);
+    scroll-padding-bottom: calc(var(--sa-bottom-bar, 0px) + 8px);
+  }
+
+  body {
+    font-size: var(--fs-body, 0.9375rem);
   }
 
   /* The typeface follows the script, not the direction: Arabic-script languages
@@ -388,9 +447,10 @@ html:has([data-navbar][data-topbar-hidden="true"]) .bundle-dock {
     font-family: var(--brand-font-arabic, "GE SS"), sans-serif;
   }
 
-  /* Letters join in right-to-left scripts: no added spacing. */
-  html[dir="rtl"] :is(body, button, input, textarea) {
-    letter-spacing: 0;
+  /* Letters join in Arabic-script text: never any added spacing, whatever a style's tracking
+     (UAE-G836: uppercase-style tracking broke the joins). Text marked in another language keeps it. */
+  :is(:lang(ar), :lang(fa), :lang(ur), :lang(ps), :lang(sd), :lang(ug), :lang(ckb)) {
+    letter-spacing: 0 !important;
   }
 
   /* Emails, phone numbers and web addresses are written left to right in every language:

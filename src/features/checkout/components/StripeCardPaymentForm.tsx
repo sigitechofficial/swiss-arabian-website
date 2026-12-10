@@ -267,7 +267,7 @@ export function StripeWalletPaymentForm({
             : t("checkout.stripe.googleUnavailable")}
         </p>
       ) : (
-        <p className="m-0 text-[0.82rem] leading-snug text-[var(--ink-2,#5b5148)]">
+        <p className="m-0 text-label leading-snug text-[var(--ink-2,#5b5148)]">
           {apple
             ? t("checkout.stripe.appleHint")
             : t("checkout.stripe.googleHint")}

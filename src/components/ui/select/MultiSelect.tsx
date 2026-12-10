@@ -228,7 +228,7 @@ export function MultiSelect<T extends string = string>({
         );
       })}
       {shown.length === 0 ? (
-        <li role="presentation" className="px-3 py-3 text-[0.875rem] text-[var(--ink-2,#6b5f53)]">
+        <li role="presentation" className="px-3 py-3 text-body-sm text-[var(--ink-2,#6b5f53)]">
           {noMatch ?? t("ui.select.noMatch")}
         </li>
       ) : null}
@@ -265,7 +265,7 @@ export function MultiSelect<T extends string = string>({
     <div className={`flex items-center justify-between gap-3 ${sheet ? "px-2 pt-3" : "border-t border-[var(--line,#e5dccd)] px-3 py-2"}`}>
       <button
         type="button"
-        className="min-h-9 cursor-pointer border-0 bg-transparent px-1 text-[0.85rem] font-semibold text-copper underline underline-offset-2 disabled:cursor-default disabled:opacity-40 disabled:no-underline"
+        className="min-h-9 cursor-pointer border-0 bg-transparent px-1 text-label font-semibold text-copper underline underline-offset-2 disabled:cursor-default disabled:opacity-40 disabled:no-underline"
         disabled={values.length === 0}
         onClick={() => onChange([])}
       >
@@ -273,7 +273,7 @@ export function MultiSelect<T extends string = string>({
       </button>
       <button
         type="button"
-        className="min-h-9 cursor-pointer rounded-full border-0 bg-copper px-4 text-[0.85rem] font-semibold text-white max-[599px]:min-h-11 max-[599px]:px-6"
+        className="min-h-9 cursor-pointer rounded-full border-0 bg-copper px-4 text-label font-semibold text-white max-[599px]:min-h-11 max-[599px]:px-6"
         onClick={() => close(true)}
       >
         {t("ui.select.done")}

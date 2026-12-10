@@ -55,14 +55,14 @@ export function StockAlertButton({ product, appearance = "pdp" }: StockAlertButt
           >
             <div className="flex items-start justify-between gap-4">
               <div>
-                <h2 id={titleId} className="m-0 text-[1.35rem] font-semibold tracking-[-0.02em]">
+                <h2 id={titleId} className="m-0 text-title-lg font-semibold tracking-[-0.02em]">
                   {t("stockAlert.title")}
                 </h2>
-                <p className="mt-2 mb-0 text-[0.95rem] font-medium">{product.title}</p>
+                <p className="mt-2 mb-0 text-body font-medium">{product.title}</p>
               </div>
               <button
                 type="button"
-                className="pointer-events-auto cursor-pointer border-0 bg-transparent p-0 text-[0.85rem] text-[#8a7d72] underline"
+                className="pointer-events-auto cursor-pointer border-0 bg-transparent p-0 text-label text-[#8a7d72] underline"
                 onMouseDown={(event) => event.stopPropagation()}
                 onClick={(event: MouseEvent<HTMLButtonElement>) => {
                   event.preventDefault();
@@ -74,17 +74,17 @@ export function StockAlertButton({ product, appearance = "pdp" }: StockAlertButt
               </button>
             </div>
             {done ? (
-              <p className="mt-6 mb-0 text-[0.95rem] leading-relaxed" role="status">
+              <p className="mt-6 mb-0 text-body leading-relaxed" role="status">
                 {t("stockAlert.done", { email: email.trim() })}
               </p>
             ) : (
               <>
-                <label className="mt-6 block text-[0.8rem] font-medium" htmlFor={emailId}>
+                <label className="mt-6 block text-label font-medium" htmlFor={emailId}>
                   {t("stockAlert.emailLabel")}
                 </label>
                 <input
                   id={emailId}
-                  className="mt-2 h-12 w-full rounded-full border border-[#e4d8c8] px-4 text-[0.95rem] outline-none focus:border-[#241f1b]"
+                  className="mt-2 h-12 w-full rounded-full border border-[#e4d8c8] px-4 text-body outline-none focus:border-[#241f1b]"
                   type="email"
                   required
                   autoComplete="email"
@@ -93,12 +93,12 @@ export function StockAlertButton({ product, appearance = "pdp" }: StockAlertButt
                   onChange={(event) => setEmail(event.target.value)}
                 />
                 {error ? (
-                  <p className="mt-3 mb-0 text-[0.85rem] text-[#8c4435]" role="alert">
+                  <p className="mt-3 mb-0 text-label text-[#8c4435]" role="alert">
                     {error}
                   </p>
                 ) : null}
                 <button
-                  className="mt-4 h-12 w-full cursor-pointer rounded-full border-0 bg-[#241f1b] text-[0.85rem] font-semibold tracking-[0.08em] text-white uppercase disabled:opacity-60"
+                  className="mt-4 h-12 w-full cursor-pointer rounded-full border-0 bg-[#241f1b] text-label font-semibold tracking-[0.08em] text-white uppercase disabled:opacity-60"
                   type="submit"
                   disabled={busy}
                 >

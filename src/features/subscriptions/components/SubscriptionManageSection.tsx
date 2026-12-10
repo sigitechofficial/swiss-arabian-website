@@ -36,7 +36,7 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 
 const buttonClass = `${accountPrimaryCta} disabled:opacity-60`;
 const choiceClass =
-  "flex min-h-11 cursor-pointer items-center gap-2 rounded-xl border border-[#E6DCCB] px-3 py-2 text-[0.9rem] has-[:checked]:border-[#2B1D17] has-[:checked]:bg-[#FBF7F0]";
+  "flex min-h-11 cursor-pointer items-center gap-2 rounded-xl border border-[#E6DCCB] px-3 py-2 text-body-sm has-[:checked]:border-[#2B1D17] has-[:checked]:bg-[#FBF7F0]";
 
 function newSkipKey(): string {
   if (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function") {
@@ -189,7 +189,7 @@ export function SubscriptionManageSection({
           {t("subs.manage.title")}
         </h2>
         {status === "PAUSED" ? (
-          <p className="m-0 text-[0.9rem]">
+          <p className="m-0 text-body-sm">
             {pausedDate ? t("subs.manage.pausedOn", { date: pausedDate }) : t("subs.manage.paused")}
             {resumeDate ? <> {t("subs.manage.resumesOn", { date: resumeDate })}</> : null}
           </p>
@@ -202,10 +202,10 @@ export function SubscriptionManageSection({
 
         {pending === "pause" ? (
           <div>
-            <p className="m-0 text-[0.9rem]">{t("subs.manage.pauseConfirmText")}</p>
+            <p className="m-0 text-body-sm">{t("subs.manage.pauseConfirmText")}</p>
             {self ? (
               <fieldset className="m-0 mt-3 border-0 p-0">
-                <legend className="mb-2 text-[0.9rem] font-semibold">{t("subs.manage.pauseHowLong")}</legend>
+                <legend className="mb-2 text-body-sm font-semibold">{t("subs.manage.pauseHowLong")}</legend>
                 <div className="flex flex-wrap gap-2">
                   {pauseChoices.map((months) => (
                     <label key={months} className={choiceClass}>
@@ -220,11 +220,11 @@ export function SubscriptionManageSection({
                   ))}
                 </div>
                 {pauseEndPreview ? (
-                  <p className="m-0 mt-2 text-[0.85rem] font-semibold" data-testid="pause-end-preview">
+                  <p className="m-0 mt-2 text-label font-semibold" data-testid="pause-end-preview">
                     {t("subs.manage.resumesOn", { date: pauseEndPreview })}
                   </p>
                 ) : null}
-                <p className="m-0 mt-2 text-[0.85rem] text-[#6E5A50]">{t("subs.manage.pauseAutoResume")}</p>
+                <p className="m-0 mt-2 text-label text-[#6E5A50]">{t("subs.manage.pauseAutoResume")}</p>
               </fieldset>
             ) : null}
             <button
@@ -241,7 +241,7 @@ export function SubscriptionManageSection({
 
         {pending === "resume" ? (
           <div>
-            <p className="m-0 text-[0.9rem]">{t("subs.manage.resumeConfirmText")}</p>
+            <p className="m-0 text-body-sm">{t("subs.manage.resumeConfirmText")}</p>
             <button type="button" className={`mt-3 ${buttonClass}`} disabled={busy} onClick={() => void run(onResume)}>
               {t("subs.manage.confirmResume")}
             </button>
@@ -253,7 +253,7 @@ export function SubscriptionManageSection({
           <div>
             {self && skipMonths.length > 1 ? (
               <fieldset className="m-0 border-0 p-0">
-                <legend className="mb-2 text-[0.9rem] font-semibold">{t("subs.manage.skipWhich")}</legend>
+                <legend className="mb-2 text-body-sm font-semibold">{t("subs.manage.skipWhich")}</legend>
                 <div className="flex flex-col gap-2">
                   {skipMonths.map((month) => (
                     <label key={month.cycleNumber} className={choiceClass}>
@@ -269,7 +269,7 @@ export function SubscriptionManageSection({
                 </div>
               </fieldset>
             ) : null}
-            <p className="m-0 mt-2 text-[0.9rem]">{t("subs.manage.skipConfirmText")}</p>
+            <p className="m-0 mt-2 text-body-sm">{t("subs.manage.skipConfirmText")}</p>
             <button type="button" className={`mt-3 ${buttonClass}`} disabled={busy} onClick={() => void confirmSkip()}>
               {t("subs.manage.confirmSkip")}
             </button>
@@ -289,11 +289,11 @@ export function SubscriptionManageSection({
                 return label ? [{ value: String(days), label }] : [];
               })}
               onChange={(next) => setMoveDays(Number(next))}
-              className="flex flex-col gap-2 text-[0.9rem]"
+              className="flex flex-col gap-2 text-body-sm"
               labelClassName="font-semibold"
               triggerClassName="flex h-11 w-full cursor-pointer items-center justify-between gap-2 rounded-xl border border-[#E6DCCB] bg-white px-3 text-start outline-none focus-visible:border-[#8E4636] aria-expanded:border-[#8E4636]"
             />
-            <p className="m-0 mt-2 text-[0.9rem]">{t("subs.manage.moveDateConfirmText")}</p>
+            <p className="m-0 mt-2 text-body-sm">{t("subs.manage.moveDateConfirmText")}</p>
             <button
               type="button"
               className={`mt-3 ${buttonClass}`}
@@ -309,7 +309,7 @@ export function SubscriptionManageSection({
         {pending === "cancelReason" ? (
           <div>
             <fieldset className="m-0 border-0 p-0">
-              <legend className="mb-2 text-[0.9rem] font-semibold">{t("subs.manage.cancelWhy")}</legend>
+              <legend className="mb-2 text-body-sm font-semibold">{t("subs.manage.cancelWhy")}</legend>
               <div className="flex flex-col gap-2">
                 {SUBSCRIPTION_CANCEL_REASONS.map((code) => (
                   <label key={code} className={choiceClass}>
@@ -319,7 +319,7 @@ export function SubscriptionManageSection({
                 ))}
               </div>
             </fieldset>
-            <label className="mt-3 flex flex-col gap-2 text-[0.9rem]">
+            <label className="mt-3 flex flex-col gap-2 text-body-sm">
               <span>{t("subs.manage.cancelTellUs")}</span>
               <textarea
                 className="min-h-20 rounded-xl border border-[#E6DCCB] p-3"
@@ -342,8 +342,8 @@ export function SubscriptionManageSection({
 
         {pending === "cancelOffer" ? (
           <div>
-            <p className="m-0 text-[0.9rem] font-semibold">{t("subs.manage.pauseInsteadTitle")}</p>
-            <p className="m-0 mt-1 text-[0.9rem]">{t("subs.manage.pauseInsteadText", { count: self?.pause.maxMonths ?? 1 })}</p>
+            <p className="m-0 text-body-sm font-semibold">{t("subs.manage.pauseInsteadTitle")}</p>
+            <p className="m-0 mt-1 text-body-sm">{t("subs.manage.pauseInsteadText", { count: self?.pause.maxMonths ?? 1 })}</p>
             <button type="button" className={`mt-3 ${buttonClass}`} disabled={busy} onClick={() => ask("pause")}>
               {t("subs.manage.pauseInstead")}
             </button>
@@ -356,13 +356,13 @@ export function SubscriptionManageSection({
         {pending === "cancel" ? (
           <div>
             {/* U96: plain words, and the payment that won't be taken, by date. */}
-            <p className="m-0 text-[0.9rem]">
+            <p className="m-0 text-body-sm">
               {longDate(nextChargeAt)
                 ? t("subs.manage.cancelConfirmDated", { date: longDate(nextChargeAt) ?? "" })
                 : t("subs.manage.cancelConfirmText")}
             </p>
             {cancellationNotice ? (
-              <p className="m-0 mt-2 whitespace-pre-line text-[0.9rem]" lang={cancellationNotice.textLanguage ?? undefined}>
+              <p className="m-0 mt-2 whitespace-pre-line text-body-sm" lang={cancellationNotice.textLanguage ?? undefined}>
                 {cancellationNotice.text}
               </p>
             ) : null}
@@ -433,7 +433,7 @@ function ManageRow({
       aria-label={name}
       disabled={disabled}
       onClick={onClick}
-      className={`flex w-full items-center justify-between border-t border-[#EDE4D6] py-3.5 text-start text-[15px] first:border-t-0 disabled:opacity-60 ${danger ? "text-[#8E4636]" : "text-[#2B1D17]"}`}
+      className={`flex w-full items-center justify-between border-t border-[#EDE4D6] py-3.5 text-start text-body first:border-t-0 disabled:opacity-60 ${danger ? "text-[#8E4636]" : "text-[#2B1D17]"}`}
     >
       <span>{label}</span>
       <span aria-hidden="true" className="text-[#B9A68F] rtl:-scale-x-100">›</span>
@@ -444,9 +444,9 @@ function ManageRow({
 /** N5: an action the market keeps for its team: the label and a link to contact the team. */
 function ContactRow({ label, text }: { label: string; text: string }) {
   return (
-    <div className="flex w-full items-center justify-between gap-3 border-t border-[#EDE4D6] py-3.5 text-[15px] text-[#6E5A50] first:border-t-0">
+    <div className="flex w-full items-center justify-between gap-3 border-t border-[#EDE4D6] py-3.5 text-body text-[#6E5A50] first:border-t-0">
       <span>{label}</span>
-      <LocaleLink href={SUBSCRIPTION_CONTACT_HREF} className="text-[0.9rem] text-[#2B1D17] underline">
+      <LocaleLink href={SUBSCRIPTION_CONTACT_HREF} className="text-body-sm text-[#2B1D17] underline">
         {text}
       </LocaleLink>
     </div>

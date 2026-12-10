@@ -1,6 +1,8 @@
 "use client";
 
 import { useShopLocale } from "@/lib/i18n/ShopLocaleProvider";
+import { Select } from "@/components/ui/select/Select";
+import { countryLabel } from "@/features/account/utils/addressDisplay";
 import { taxSummary } from "@/features/cart/utils/taxSummary";
 import { useFailureToast } from "@/components/ui/Toaster";
 import { useMemo, useState, type FormEvent, type ReactNode } from "react";
@@ -477,14 +479,31 @@ export function SapilCheckoutPage() {
                 onPlace={(parsed) => applyGooglePlace(f.setShipping, parsed, f.regionSet)}
                 errors={errors}
                 before={
-                  f.testData ? (
+                  <>
+                  {f.destinations && f.destinations.length > 0 ? (
+                    // A market that delivers to several countries asks where the order goes (UAE-G825).
+                    <div className="mb-[16px]">
+                      <Select
+                        label={t("account.addressesCountry")}
+                        placeholder={t("checkout.questionChooseCountry")}
+                        name="delCountry"
+                        required
+                        autoComplete="country"
+                        value={f.countryCode}
+                        options={f.destinations.map((code) => ({ value: code, label: countryLabel(code, locale) }))}
+                        onChange={(code) => f.chooseDestination(code)}
+                      />
+                    </div>
+                  ) : null}
+                  {f.testData ? (
                     <p className="flex items-center justify-between gap-[12px] mb-[16px] py-[8px] px-[12px] rounded-[12px] border border-dashed border-sapil-line-2 text-[13px] text-sapil-ink-2">
                       <span>{t("checkout.testData")}</span>
                       <button type="button" onClick={f.fillTestData} className={cx(buttonClass("link"), "!text-[13px] shrink-0")}>
                         {t("checkout.testDataFill")}
                       </button>
                     </p>
-                  ) : null
+                  ) : null}
+                  </>
                 }
                 {...region}
               />

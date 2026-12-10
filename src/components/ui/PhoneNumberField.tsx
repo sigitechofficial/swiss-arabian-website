@@ -14,16 +14,16 @@ type PhoneVariant = "auth" | "account" | "checkout";
 const VARIANTS: Record<PhoneVariant, { trigger: string; input: string; wrapInput: boolean }> = {
   auth: {
     trigger:
-      "flex h-[40px] cursor-pointer items-center gap-2 rounded-[10px] border border-sa-input bg-surface px-3 text-sm text-sa-primary outline-none sm:text-[12.5px]",
+      "flex h-[40px] cursor-pointer items-center gap-2 rounded-[10px] border border-sa-input bg-surface px-3 text-sm text-sa-primary outline-none sm:text-caption",
     input:
-      "block w-full appearance-none border-0 bg-transparent px-4 py-2.5 text-sm font-normal text-sa-primary shadow-none outline-none ring-0 placeholder:text-sa-muted focus:outline-none focus:ring-0 focus-visible:outline-none sm:text-[12.5px]",
+      "block w-full appearance-none border-0 bg-transparent px-4 py-2.5 text-sm font-normal text-sa-primary shadow-none outline-none ring-0 placeholder:text-sa-muted focus:outline-none focus:ring-0 focus-visible:outline-none sm:text-caption",
     wrapInput: true,
   },
   account: {
     trigger:
-      "flex h-11 cursor-pointer items-center gap-2 rounded-md border border-sa-input bg-white px-3 text-[14px] text-sa-primary outline-none",
+      "flex h-11 cursor-pointer items-center gap-2 rounded-md border border-sa-input bg-white px-3 text-body-sm text-sa-primary outline-none",
     input:
-      "h-11 w-full min-w-0 rounded-md border border-sa-input bg-white px-3.5 text-[14px] text-sa-primary outline-none placeholder:text-sa-muted focus:outline-none focus-visible:outline-none",
+      "h-11 w-full min-w-0 rounded-md border border-sa-input bg-white px-3.5 text-body-sm text-sa-primary outline-none placeholder:text-sa-muted focus:outline-none focus-visible:outline-none",
     wrapInput: false,
   },
   checkout: {
@@ -53,6 +53,8 @@ type PhoneNumberFieldProps = {
   onChange: (value: string) => void;
   onBlur?: () => void;
   autoComplete?: string;
+  /** The country an empty field starts on, over the market's (checkout: the delivery country). */
+  defaultCountry?: string | null;
 };
 
 /**
@@ -74,11 +76,12 @@ export function PhoneNumberField({
   onChange,
   onBlur,
   autoComplete = "tel",
+  defaultCountry,
 }: PhoneNumberFieldProps) {
   const t = useShopCopy();
   const fieldLabel = label ?? t("phone.label");
   const styles = VARIANTS[variant];
-  const phone = usePhoneNumberField({ value, onChange });
+  const phone = usePhoneNumberField({ value, onChange, defaultCountry });
   const { inputRef, national } = phone;
 
   const numberInput = (
@@ -102,7 +105,7 @@ export function PhoneNumberField({
   return (
     <div className="flex w-full flex-col gap-1.5">
       {renderLabel ? (
-        <label htmlFor={id} className="text-[12px] font-normal leading-normal text-sa-secondary">
+        <label htmlFor={id} className="text-caption font-normal leading-normal text-sa-secondary">
           {fieldLabel}
         </label>
       ) : null}
@@ -133,9 +136,9 @@ export function PhoneNumberField({
       </div>
 
       {error ? (
-        <p className="text-[11px] leading-normal text-[var(--sa-action-danger)]">{error}</p>
+        <p className="text-caption leading-normal text-[var(--sa-action-danger)]">{error}</p>
       ) : hint ? (
-        <p className="text-[11px] leading-normal text-sa-secondary">{hint}</p>
+        <p className="text-caption leading-normal text-sa-secondary">{hint}</p>
       ) : null}
     </div>
   );

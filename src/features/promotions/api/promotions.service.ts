@@ -1,4 +1,4 @@
-import { apiGet, apiPost } from "@/lib/api/apiClient";
+import { apiGet, apiPost, shopperGet, shopperPost } from "@/lib/api/apiClient";
 import { storefrontCartQuery } from "@/features/cart/api/cart.service";
 import {
   readCompanionPreview,
@@ -20,7 +20,7 @@ export async function fetchApplicablePromotions(
   cartId: string,
 ): Promise<ApplicablePromotions> {
   const params = storefrontCartQuery({ cartId });
-  const data = await apiGet<ApplicablePromotions>(
+  const data = await shopperGet<ApplicablePromotions>(
     `/storefront/promotions/applicable?${params.toString()}`,
   );
   return readApplicablePromotions(data);
@@ -34,11 +34,14 @@ export async function fetchOfferSpendProgress(input: {
   sku: string;
   quantity: number;
   cartId: string | null;
+  /** The page's market: the line is priced there (UAE-G934). */
+  zoneCode: string;
 }): Promise<OfferSpendProgress[]> {
   const params = storefrontCartQuery({ cartId: input.cartId });
+  params.set("zoneCode", input.zoneCode);
   params.set("sku", input.sku);
   params.set("quantity", String(input.quantity));
-  const data = await apiGet<unknown>(`/storefront/promotions/spend-progress?${params.toString()}`);
+  const data = await shopperGet<unknown>(`/storefront/promotions/spend-progress?${params.toString()}`);
   return readOfferSpendProgress(data);
 }
 
@@ -89,7 +92,7 @@ export async function fetchEmptyBag(input: {
 
 export async function checkGiftCardBalance(code: string): Promise<GiftCardBalance> {
   const params = storefrontCartQuery();
-  const data = await apiPost<GiftCardBalance>(
+  const data = await shopperPost<GiftCardBalance>(
     `/storefront/gift-cards/balance?${params.toString()}`,
     { code: code.trim() },
   );

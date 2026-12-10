@@ -109,37 +109,37 @@ function OfferVoucher({
       <span className="grid w-[5.25rem] shrink-0 place-items-center bg-[#8A4332] px-2 py-2 text-[#FFF8EC] max-[420px]:w-[4.25rem]">
         <span className="grid justify-items-center gap-0">
           {stamp?.upTo ? (
-            <span className="text-[0.56rem] font-bold tracking-[0.14em] uppercase">
+            <span className="text-caption font-bold tracking-[0.14em] uppercase">
               {t("promo.upTo")}
             </span>
           ) : null}
-          <span className="font-[family-name:var(--font-display)] text-[1.35rem] leading-none max-[420px]:text-[1.15rem]">
+          <span className="font-[family-name:var(--font-display)] text-title-lg leading-none max-[420px]:text-title-sm">
             {stamp ? `${stamp.percent}%` : offers.length}
           </span>
-          <span className="text-[0.62rem] font-bold tracking-[0.12em] uppercase">
+          <span className="text-caption font-bold tracking-[0.12em] uppercase">
             {stamp ? t("promo.off") : t("promo.offerWord", { count: offers.length })}
           </span>
         </span>
       </span>
       <span className="flex min-w-0 flex-1 flex-col gap-0.5 border-s border-dashed border-[#E8D5B0] px-3 py-2">
         <span className="flex items-center justify-between gap-2">
-          <span className="text-[0.62rem] font-bold tracking-[0.14em] text-[#8A4332] uppercase">
+          <span className="text-caption font-bold tracking-[0.14em] text-[#8A4332] uppercase">
             {t("promo.forYou")}
           </span>
-          <span className="inline-flex min-h-6 items-center rounded-full border border-[#8A4332]/70 px-2 text-[0.68rem] font-semibold text-[#8A4332]">
+          <span className="inline-flex min-h-6 items-center rounded-full border border-[#8A4332]/70 px-2 text-caption font-semibold text-[#8A4332]">
             {countLabel}
           </span>
         </span>
         <span
           id={titleId}
-          className="line-clamp-2 font-[family-name:var(--font-display)] text-[0.95rem] leading-tight text-[#211B17]"
+          className="line-clamp-2 font-[family-name:var(--font-display)] text-body leading-tight text-[#211B17]"
         >
           {headline}
         </span>
         {subline ? (
           <span
             id={subId}
-            className="line-clamp-2 text-[0.75rem] leading-snug text-[#5F534A]"
+            className="line-clamp-2 text-caption leading-snug text-[#5F534A]"
           >
             {subline}
           </span>
@@ -148,7 +148,7 @@ function OfferVoucher({
             {countLabel}
           </span>
         )}
-        <span className="mt-0.5 inline-flex items-center gap-1 text-[0.68rem] font-bold tracking-[0.08em] text-[#8A4332] uppercase">
+        <span className="mt-0.5 inline-flex items-center gap-1 text-caption font-bold tracking-[0.08em] text-[#8A4332] uppercase">
           {t("promo.viewAll")}
           <svg
             viewBox="0 0 20 20"
@@ -267,22 +267,22 @@ function OffersDialog({
       <div className="flex max-h-[min(84vh,760px)] flex-col max-[640px]:max-h-[88vh]">
         <header className="relative bg-[#8A4332] px-5 pt-5 pb-4 text-[#FFF8EC]">
           <div className="flex items-start gap-3">
-            <span className="inline-flex min-h-11 shrink-0 items-center rounded-xl bg-[#FFF8EC] px-3 font-[family-name:var(--font-display)] text-[1.05rem] leading-none text-[#8A4332]">
+            <span className="inline-flex min-h-11 shrink-0 items-center rounded-xl bg-[#FFF8EC] px-3 font-[family-name:var(--font-display)] text-body-lg leading-none text-[#8A4332]">
               {stamp
                 ? t(stamp.upTo ? "promo.upToPercentOff" : "promo.percentOff", { percent: stamp.percent })
                 : t("promo.offerCount", { count: offers.length })}
             </span>
             <div className="min-w-0 flex-1 pt-0.5">
-              <p className="m-0 text-[0.68rem] font-bold tracking-[0.16em] uppercase">
+              <p className="m-0 text-caption font-bold tracking-[0.16em] uppercase">
                 {t("promo.forYou")}
               </p>
               <h2
                 id={titleId}
-                className="m-0 mt-1 font-[family-name:var(--font-display)] text-[1.35rem] leading-none"
+                className="m-0 mt-1 font-[family-name:var(--font-display)] text-title-lg leading-none"
               >
                 {t("promo.waysToSave", { count: offers.length })}
               </h2>
-              <p className="m-0 mt-1 line-clamp-2 text-[0.82rem] text-[#FFF8EC]/85">
+              <p className="m-0 mt-1 line-clamp-2 text-label text-[#FFF8EC]/85">
                 {t("promo.onProduct", { title: product.title })}
               </p>
             </div>
@@ -325,7 +325,7 @@ function OffersDialog({
       </div>
       {toast ? (
         <p
-          className="pointer-events-none absolute inset-x-0 bottom-4 z-10 mx-auto w-fit rounded-full bg-[#211B17] px-3 py-2 text-[0.78rem] text-[#FFF8EC]"
+          className="pointer-events-none absolute inset-x-0 bottom-4 z-10 mx-auto w-fit rounded-full bg-[#211B17] px-3 py-2 text-caption text-[#FFF8EC]"
           role="status"
         >
           {toast}
@@ -380,7 +380,7 @@ function OfferRow({
     ? Math.round((progress.value / progress.max) * 100)
     : 0;
   const actionClass =
-    "mt-2.5 inline-flex min-h-9 items-center gap-1.5 rounded-full border border-[#8A4332]/35 bg-white/70 px-3 text-[0.72rem] font-bold tracking-[0.08em] text-[#8A4332] uppercase no-underline transition-colors hover:border-[#8A4332] hover:bg-[#8A4332] hover:text-white";
+    "mt-2.5 inline-flex min-h-9 items-center gap-1.5 rounded-full border border-[#8A4332]/35 bg-white/70 px-3 text-caption font-bold tracking-[0.08em] text-[#8A4332] uppercase no-underline transition-colors hover:border-[#8A4332] hover:bg-[#8A4332] hover:text-white";
   return (
     <li
       className={`offer-row border-b border-dashed border-[#E8D5B0] px-5 py-3.5 transition-colors duration-200 last:border-b-0 hover:bg-[#F6E1D6]/75 ${index % 2 === 1 ? "bg-[#F8EDE0]" : "bg-transparent"}`}
@@ -393,19 +393,19 @@ function OfferRow({
           <OfferGlyph icon={offer.icon} />
         </span>
         <div className="min-w-0 flex-1">
-          <p className="m-0 text-[0.66rem] font-bold tracking-[0.12em] text-[#8A4332] uppercase">
+          <p className="m-0 text-caption font-bold tracking-[0.12em] text-[#8A4332] uppercase">
             {offer.tag}
           </p>
-          <p className="m-0 mt-0.5 text-[0.95rem] font-semibold text-[#211B17]">
+          <p className="m-0 mt-0.5 text-body font-semibold text-[#211B17]">
             {title}
           </p>
           {text ? (
-            <p className="m-0 mt-1 text-[0.82rem] leading-snug text-[#5F534A]">
+            <p className="m-0 mt-1 text-label leading-snug text-[#5F534A]">
               {text}
             </p>
           ) : null}
           {offer.ends ? (
-            <p className="m-0 mt-1 text-[0.75rem] font-semibold text-[#8A4332]">
+            <p className="m-0 mt-1 text-caption font-semibold text-[#8A4332]">
               {offer.ends}
             </p>
           ) : null}
@@ -424,7 +424,7 @@ function OfferRow({
                   style={{ width: `${percent}%` }}
                 />
               </div>
-              <p className="m-0 mt-1 text-[0.75rem] text-[#5F534A]">
+              <p className="m-0 mt-1 text-caption text-[#5F534A]">
                 {progress.label}
               </p>
             </div>

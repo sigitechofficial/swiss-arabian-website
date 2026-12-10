@@ -1,5 +1,5 @@
 import { env } from "@/lib/config/env";
-import { internalLocalePath, localePrefixOf } from "@/lib/i18n/localePath";
+import { internalLocalePath, localePrefixOf, stripLocalePrefix } from "@/lib/i18n/localePath";
 import { getBrandConfig } from "@/lib/brand";
 import { shopifyLegacyPolicy } from "@/lib/seo/shopifyLegacyRedirects";
 import { readMarketPolicies, type MarketPolicies } from "@/features/site-pages/api/sitePages.service";
@@ -53,8 +53,10 @@ async function lookupPolicies(
 
 /**
  * Where an old policy address goes in this market, or null: not a policy address, the market
- * publishes no page of that kind, or the backend could not answer (then the address is served as
- * it is and nothing is cached, so the next request asks again).
+ * publishes no page of that kind, the page it publishes keeps this very address (a page imported
+ * from Shopify keeps `/policies/<handle>`: redirecting would loop, UAE-G937), or the backend could
+ * not answer (then the address is served as it is and nothing is cached, so the next request asks
+ * again).
  */
 export async function policyAddressRedirect(input: {
   pathname: string;
@@ -77,6 +79,14 @@ export async function policyAddressRedirect(input: {
   }
   const target = entry.policies[kind];
   if (!target) return null;
+  // The published page lives at the requested address: serve it, never redirect to itself.
+  if (sameAddress(target, input.pathname)) return null;
   const prefix = localePrefixOf(input.pathname);
   return prefix ? internalLocalePath(target, prefix) : target;
+}
+
+/** Two addresses of the same page, whatever their language prefix or trailing slash. */
+function sameAddress(a: string, b: string): boolean {
+  const bare = (path: string) => stripLocalePrefix(path.split(/[?#]/)[0] || "/").replace(/\/+$/, "") || "/";
+  return bare(a).toLowerCase() === bare(b).toLowerCase();
 }

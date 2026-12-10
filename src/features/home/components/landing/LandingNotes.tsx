@@ -1,6 +1,7 @@
 "use client";
 
-import { useRef } from "react";
+import { useId, useRef } from "react";
+import { scrollStrip } from "@/lib/layout/stripScroll";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import { LocaleLink } from "@/lib/i18n/LocaleLink";
 import { resolveCatalogImageUrl } from "@/features/catalog/utils/resolveCatalogImageUrl";
@@ -30,22 +31,23 @@ export type LandingNotesProps = {
 };
 
 export function LandingNotes({ heading }: LandingNotesProps = {}) {
+  // One id per section instance: a page may show the same section twice (UAE-G880).
+  const titleId = useId();
   const t = useShopCopy();
   const stripRef = useRef<HTMLUListElement>(null);
   const { tiles, sectionTitle, isReady } = useFragranceNotes();
   const title = heading?.trim() || sectionTitle;
 
-  const scrollBy = (direction: number) => {
-    stripRef.current?.scrollBy({ left: direction * 160, behavior: "smooth" });
-  };
+  // Towards later / earlier items in either reading direction (UAE-G872).
+  const scrollBy = (direction: 1 | -1) => scrollStrip(stripRef.current, direction, 160);
 
   if (!isReady || !tiles.length) return null;
 
   return (
-    <section className={notesShop} aria-labelledby="notesTitle">
+    <section className={notesShop} aria-labelledby={titleId}>
       <div className={pageContainer}>
         <header className={notesHead}>
-          <h2 className={`${sectionTitleClass} mt-0`} id="notesTitle">
+          <h2 className={`${sectionTitleClass} mt-0`} id={titleId}>
             {title}
           </h2>
         </header>

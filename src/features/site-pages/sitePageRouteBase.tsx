@@ -2,7 +2,8 @@ import { serverLocaleConfig } from "@/lib/i18n/serverLocaleConfig";
 import { stripHtml } from "@/features/catalog/utils/catalogHtml";
 import type { ComponentType } from "react";
 import type { Metadata } from "next";
-import { notFound, permanentRedirect } from "next/navigation";
+import { notFound } from "next/navigation";
+import { permanentPageRedirect, temporaryPageRedirect } from "@/lib/i18n/pageRedirect";
 import { resolveRequestCatalogMarket } from "@/lib/seo/requestMarket";
 import { applySeoOverrides, loadPublishedPageSeo } from "@/lib/seo/pageSeo";
 import { catalogMetadata } from "@/lib/seo/catalogPage";
@@ -24,7 +25,7 @@ import {
   type SitePagePreview,
   type SitePagePreviewParams,
 } from "./api/sitePages.service";
-import { fixedPathForPage } from "./utils/pickMarketPage";
+import { fixedPathForPage, isContactHandle } from "./utils/pickMarketPage";
 
 /**
  * Shared by /pages/[handle] and /policies/[handle] for every brand: loading,
@@ -65,12 +66,15 @@ async function load(
     // The market's FAQ / story / store page has one address: /faq, /our-story, /stores.
     const pages = await fetchSitePages(zoneCode).catch(() => []);
     const fixedPath = fixedPathForPage(pages, handle);
-    if (fixedPath) permanentRedirect(withLocalePrefix(fixedPath, locale, localeConfig));
+    if (fixedPath) await permanentPageRedirect(fixedPath, locale, localeConfig);
   }
   const page = await fetchSitePage(kind, handle, locale, zoneCode);
+  // A contact page this market does not publish (old links, other markets' menus): the market's
+  // contact address, which always exists (UAE-G832). Temporary: publishing the page changes it.
+  if (!page && kind === "PAGE" && isContactHandle(handle)) await temporaryPageRedirect("/contact", locale, localeConfig);
   // Not published in this language (the backend answers with another language's version):
   // the page in the market's default language, at its own address.
-  if (page && !isPublishedIn(page.locale, locale)) showInDefaultLanguage(page.path, locale, localeConfig);
+  if (page && !isPublishedIn(page.locale, locale)) await showInDefaultLanguage(page.path, locale, localeConfig);
   return { locale, zoneCode, page, preview: null };
 }
 

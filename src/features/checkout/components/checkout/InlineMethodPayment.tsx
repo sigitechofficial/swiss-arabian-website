@@ -152,11 +152,11 @@ function CardSecureNote({ processor }: { processor: "Paymob" | "Stripe" }) {
   const t = useShopCopy();
   return (
     <div className="flex flex-col gap-2">
-      <label className="flex items-center gap-2 text-[0.85rem] text-[var(--ink,#241f1b)]">
+      <label className="flex items-center gap-2 text-label text-[var(--ink,#241f1b)]">
         <input type="checkbox" className="size-4 accent-copper" />
         {t("checkout.pay.saveCard")}
       </label>
-      <p className="m-0 text-[0.75rem] leading-snug text-[var(--ink-2,#5b5148)]">
+      <p className="m-0 text-caption leading-snug text-[var(--ink-2,#5b5148)]">
         {t("checkout.pay.cardGoesTo", { processor })}
       </p>
     </div>
@@ -188,7 +188,7 @@ function ApplePayMark() {
           d="M14.2 9.5c0-2.1 1.7-3.1 1.8-3.2-1-.1-1.9.6-2.4.6-.5 0-1.3-.6-2.2-.5-1.1.1-2.1.6-2.7 1.6-1.1 2-.3 4.9.8 6.5.5.8 1.2 1.7 2 1.6.8 0 1.1-.5 2.1-.5s1.3.5 2.2.5c.9 0 1.4-.8 2-1.6.6-.9.9-1.8.9-1.8s-1.7-.7-1.7-2.6zM12.6 5.2c.5-.6.8-1.4.7-2.2-.7 0-1.5.5-2 1.1-.4.5-.8 1.3-.7 2.1.8.1 1.5-.4 2-1z"
         />
       </svg>
-      <span className="text-[1.05rem] font-medium tracking-[-0.02em]">Pay</span>
+      <span className="text-body-lg font-medium tracking-[-0.02em]">Pay</span>
     </div>
   );
 }
@@ -208,7 +208,7 @@ function GooglePayMark() {
         <path fill="#FBBC05" d="M3.9 10.7a5.4 5.4 0 0 1 0-3.4V5H.9a9 9 0 0 0 0 8l3-2.3z" />
         <path fill="#EA4335" d="M9 3.6c1.3 0 2.5.5 3.4 1.3l2.6-2.6C13.5.9 11.4 0 9 0A9 9 0 0 0 .9 5l3 2.3C4.6 5.2 6.6 3.6 9 3.6z" />
       </svg>
-      <span className="text-[1.05rem] font-medium tracking-[-0.02em] text-[#3c4043]">Pay</span>
+      <span className="text-body-lg font-medium tracking-[-0.02em] text-[#3c4043]">Pay</span>
     </div>
   );
 }

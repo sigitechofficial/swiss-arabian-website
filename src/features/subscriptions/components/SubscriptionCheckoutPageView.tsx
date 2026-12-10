@@ -195,7 +195,7 @@ function PayForm({
 
   return (
     <div className={`${stripePayForm} mt-4 flex flex-col`}>
-      {formReady ? null : <p className="m-0 text-[0.9rem] text-[#6E5A50]" role="status">{t("subs.card.formLoading")}</p>}
+      {formReady ? null : <p className="m-0 text-body-sm text-[#6E5A50]" role="status">{t("subs.card.formLoading")}</p>}
       <PaymentElement
         options={countryCode ? { defaultValues: { billingDetails: { address: { country: countryCode } } } } : undefined}
         onReady={() => setFormReady(true)}
@@ -240,7 +240,7 @@ function SavedAddressSummary({ address, countryCode }: { address: AddressFields;
   const t = useShopCopy();
   const region = address.emirate ? regionLabel(countryCode, address.emirate, t) : "";
   return (
-    <div className="col-span-full rounded-lg px-3.5 py-3 text-[0.875rem] leading-[1.6] text-[var(--ink,#241f1b)] shadow-[inset_0_0_0_0.5px_#8a8a8a]" data-saved-address="">
+    <div className="col-span-full rounded-lg px-3.5 py-3 text-body-sm leading-[1.6] text-[var(--ink,#241f1b)] shadow-[inset_0_0_0_0.5px_#8a8a8a]" data-saved-address="">
       <p className="m-0 font-semibold">{address.fullName}</p>
       <p className="m-0">{[address.address1, address.address2].filter(Boolean).join(", ")}</p>
       {/* "Dubai, Dubai": a city named like its emirate is said once. */}
@@ -881,7 +881,7 @@ function SubscriptionCheckout({ planCode, context }: { planCode: string; context
                     ) : consent.isSuccess ? (
                       <p className={checkoutError} role="alert">{t("subs.plan.consentMissing")}</p>
                     ) : null}
-                    <p className="m-0 text-[12.5px] leading-[1.5] text-[#5A463C]">
+                    <p className="m-0 text-caption leading-[1.5] text-[#5A463C]">
                       <TextWithLinks
                         text={t("subs.checkout.termsAgree", linkSlots(["terms", "privacy"]))}
                         links={{
@@ -931,7 +931,7 @@ function SubscriptionCheckout({ planCode, context }: { planCode: string; context
                   </button>
                 ) : null}
                 {!checkout?.clientSecret && !busy && continueBlockers.length > 0 ? (
-                  <ul className="m-0 flex list-disc flex-col gap-1 ps-5 text-[13px] text-[#8E4636]" role="status" aria-label={t("subs.checkout.stillNeeded")}>
+                  <ul className="m-0 flex list-disc flex-col gap-1 ps-5 text-label text-[#8E4636]" role="status" aria-label={t("subs.checkout.stillNeeded")}>
                     {continueBlockers.map((line) => <li key={line}>{line}</li>)}
                   </ul>
                 ) : null}
@@ -977,12 +977,12 @@ function SubscriptionCheckout({ planCode, context }: { planCode: string; context
                 <div className={checkoutTotalsLine}><dt>{t("subs.checkout.payToday")}</dt><dd>{amounts?.payToday ?? ""}</dd></div>
               </dl>
               {amounts?.discount && discountBoxes > 0 ? (
-                <p className="m-0 mb-3 mt-2 text-[13px] leading-[1.5] text-[#5A463C]" data-discount-then="">
+                <p className="m-0 mb-3 mt-2 text-label leading-[1.5] text-[#5A463C]" data-discount-then="">
                   {t("subs.discount.then", { count: discountBoxes, discounted: amounts.payToday, full: amounts.monthly })}
                 </p>
               ) : null}
               {bagCount > 0 ? (
-                <p className="m-0 mb-3 mt-2 text-[13px] leading-[1.5] text-[#5A463C]" role="note">{t("subs.checkout.bagSaved", { count: bagCount })}</p>
+                <p className="m-0 mb-3 mt-2 text-label leading-[1.5] text-[#5A463C]" role="note">{t("subs.checkout.bagSaved", { count: bagCount })}</p>
               ) : null}
             </aside>
           </div>

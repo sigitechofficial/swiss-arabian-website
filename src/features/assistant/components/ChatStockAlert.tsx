@@ -46,7 +46,7 @@ export function ChatStockAlert({ card, zoneCode }: { card: AssistantCard; zoneCo
 
   if (missing) {
     return (
-      <p role="status" className="m-0 text-[12.5px] opacity-70">
+      <p role="status" className="m-0 text-caption opacity-70">
         {copy("stockAlert.noSku")}
       </p>
     );
@@ -66,7 +66,7 @@ function StockAlertForm({ product, name }: { product: StockAlertProduct | null; 
 
   if (done) {
     return (
-      <p role="status" data-assistant-stock-alert-done className="m-0 flex items-start gap-2 text-[13px] font-medium text-emerald-800">
+      <p role="status" data-assistant-stock-alert-done className="m-0 flex items-start gap-2 text-label font-medium text-emerald-800">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true" className="mt-0.5 shrink-0">
           <path d="m5 12.5 4.5 4.5L19 7.5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
         </svg>
@@ -81,7 +81,7 @@ function StockAlertForm({ product, name }: { product: StockAlertProduct | null; 
       className="rounded-2xl border border-black/[0.08] bg-white p-2.5"
       aria-label={copy("stockAlert.title")}
     >
-      <p dir="auto" className="m-0 mb-2 px-1 text-[12px] font-semibold">
+      <p dir="auto" className="m-0 mb-2 px-1 text-caption font-semibold">
         {displayProductName(product?.title ?? name ?? "")}
       </p>
       <div className="flex items-center gap-1.5">
@@ -94,18 +94,18 @@ function StockAlertForm({ product, name }: { product: StockAlertProduct | null; 
           value={email}
           maxLength={254}
           onChange={(event) => setEmail(event.target.value)}
-          className="h-9 min-w-0 flex-1 rounded-full border border-black/15 bg-white px-3.5 text-[13px] outline-none transition focus:border-brand-ink"
+          className="h-9 min-w-0 flex-1 rounded-full border border-black/15 bg-white px-3.5 text-label outline-none transition focus:border-brand-ink"
         />
         <button
           type="submit"
           disabled={busy || !product}
-          className="h-9 shrink-0 cursor-pointer rounded-full bg-brand-ink px-3.5 text-[12px] font-semibold text-white transition hover:opacity-90 disabled:cursor-default disabled:opacity-60"
+          className="h-9 shrink-0 cursor-pointer rounded-full bg-brand-ink px-3.5 text-caption font-semibold text-white transition hover:opacity-90 disabled:cursor-default disabled:opacity-60"
         >
           {busy ? copy("stockAlert.saving") : copy("stockAlert.notifyMe")}
         </button>
       </div>
       {error ? (
-        <p role="alert" className="m-0 mt-2 px-1 text-[12px] text-red-800">
+        <p role="alert" className="m-0 mt-2 px-1 text-caption text-red-800">
           {error}
         </p>
       ) : null}

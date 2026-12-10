@@ -29,7 +29,7 @@ export function BlogShareLinks({
   );
 
   return (
-    <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-[13px]">
+    <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-label">
       <span className="font-semibold text-sa-primary">{label}</span>
       {SHARE.map((item) => (
         <a

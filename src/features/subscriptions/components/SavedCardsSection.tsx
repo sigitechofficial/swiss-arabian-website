@@ -82,7 +82,7 @@ function SavedCards({ zoneCode }: { zoneCode: string }) {
 
   return (
     <section aria-labelledby="saved-cards" className="mt-5 flex flex-col gap-3">
-      <h3 id="saved-cards" className="m-0 text-[15px] font-semibold text-sa-primary">
+      <h3 id="saved-cards" className="m-0 text-body font-semibold text-sa-primary">
         {t("payments.savedCards.title")}
       </h3>
       <ul className="m-0 grid list-none gap-3 p-0 md:grid-cols-2">
@@ -93,13 +93,13 @@ function SavedCards({ zoneCode }: { zoneCode: string }) {
           return (
             <li key={card.id} className="flex flex-col gap-2 rounded-lg border border-sa-border bg-surface p-4">
               <div className="flex items-center justify-between gap-3">
-                <span className="text-[14px] font-semibold text-sa-primary">
+                <span className="text-body-sm font-semibold text-sa-primary">
                   {cardSchemeName(card.cardBrand) ?? t("subs.card.card")}
                   {last4 ? <bdi className="ms-2">{last4}</bdi> : null}
                 </span>
                 <button
                   type="button"
-                  className="h-11 text-[13px] font-semibold underline disabled:opacity-60"
+                  className="h-11 text-label font-semibold underline disabled:opacity-60"
                   aria-label={card.last4 ? t("payments.savedCards.removeLabel", { last4: card.last4 }) : undefined}
                   disabled={removing !== null}
                   onClick={() => void remove(card)}
@@ -107,9 +107,9 @@ function SavedCards({ zoneCode }: { zoneCode: string }) {
                   {removing === card.id ? t("payments.savedCards.removing") : t("payments.savedCards.remove")}
                 </button>
               </div>
-              {expiry ? <span className="text-[12.5px] text-sa-secondary">{t("subs.card.expires", { expiry })}</span> : null}
+              {expiry ? <span className="text-caption text-sa-secondary">{t("subs.card.expires", { expiry })}</span> : null}
               {cardFailure?.kind === "in_use" ? (
-                <div role="alert" className="flex flex-col gap-1 text-[13px]">
+                <div role="alert" className="flex flex-col gap-1 text-label">
                   <p className="m-0">{t("payments.savedCards.inUse")}</p>
                   {cardFailure.subscriptionIds.map((id) => (
                     <LocaleLink key={id} href={`/account/subscription/${encodeURIComponent(id)}`} className="font-semibold underline">

@@ -1,5 +1,6 @@
 "use client";
 
+import { CheckoutNoOptions } from "./CheckoutNoOptions";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import { cbox, cboxHead, payMockNote, payOpt, payOptActive, payOptNote, payOptTitle, payOptions } from "@/styles/checkoutChrome";
 import type { CheckoutStatus } from "../../hooks/useCheckout";
@@ -60,9 +61,11 @@ export function CheckoutShippingMethod({
           })}
         </div>
       ) : (
-        <p className={payMockNote}>
-          {status === "loading" ? t("checkout.shipping.loading") : t("checkout.shipping.none")}
-        </p>
+        status === "loading" ? (
+          <p className={payMockNote}>{t("checkout.shipping.loading")}</p>
+        ) : (
+          <CheckoutNoOptions message={t("checkout.shipping.none")} />
+        )
       )}
     </section>
   );

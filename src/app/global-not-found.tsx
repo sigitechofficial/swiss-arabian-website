@@ -5,7 +5,7 @@ import { getBrandConfig, localized } from "@/lib/brand";
 import { loadRequestBrandIdentity } from "@/lib/seo/catalogPage";
 import { SHOP_LOCALE_HEADER, SHOP_LOCALES_HEADER } from "@/lib/i18n/localeRouting";
 import { dir, localeConfigFromMarket, toLocale } from "@/lib/i18n/locales";
-import { getTranslator, loadMessages } from "@/lib/i18n/messages";
+import { getTranslator, loadClientMessages } from "@/lib/i18n/messages";
 import { BrandHead } from "@brand-ui";
 import { NotFoundView, StorefrontShell } from "@brand-ui/client";
 import { AppProviders } from "./providers";
@@ -57,7 +57,7 @@ export default async function GlobalNotFound() {
     (requestHeaders.get(SHOP_LOCALES_HEADER) ?? "").split(","),
   );
   const [messages, registeredHost, siteHost, catalogMarket] = await Promise.all([
-    loadMessages(locale),
+    loadClientMessages(locale),
     resolveStorefrontHost(),
     currentSiteHost(),
     resolveCatalogMarketFor(locale),

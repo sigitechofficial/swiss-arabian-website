@@ -48,6 +48,19 @@ export function pickStoresPage(pages: readonly SitePageListItem[]) {
 }
 
 /**
+ * The market's contact page (UAE-G832): `contact-us`, `contact`, then any `contact…` page. Shown
+ * at /contact under the market's customer-care channels.
+ */
+export function pickContactPage(pages: readonly SitePageListItem[]) {
+  return pickMarketPage(pages, ["contact-us", "contact", "contact-us-1"], "contact");
+}
+
+/** A page address that is a contact page by its handle (contact, contact-us, contact-us-1, …). */
+export function isContactHandle(handle: string): boolean {
+  return /^contact(?:-|$)/.test(handle);
+}
+
+/**
  * The fixed site address that shows this page, when the page is the market's
  * FAQ, story or store list (e.g. Qatar's `faqs-1` is shown at /faq). Its own
  * /pages/… address then redirects there, so the text has one address.
@@ -60,6 +73,7 @@ export function fixedPathForPage(
     ["/faq", pickFaqPage],
     ["/our-story", pickStoryPage],
     ["/store-locator", pickStoresPage],
+    ["/contact", pickContactPage],
   ];
   for (const [path, pick] of pickers) {
     // A section the brand has switched off (e.g. no store locator) keeps the page at /pages/….
