@@ -2901,7 +2901,6 @@
   "search.overlay.label": "Search scents",
   "search.overlay.placeholder": "Search by name, note, or mood",
   "search.overlay.suggestions": "Suggestions",
-  "search.overlay.hint": "Try a note, a name, or a mood",
   "search.overlay.empty": "No matches — try another spelling",
   "crash.title": "Something went wrong",
   "crash.body": "This page ran into a problem. You can try again, or go back home.",

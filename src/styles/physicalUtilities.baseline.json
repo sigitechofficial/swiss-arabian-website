@@ -1,5 +1,5 @@
 {
-  "components/layout/SearchOverlay.tsx": 2,
+  "components/layout/SearchOverlay.tsx": 1,
   "features/home/components/landing/LandingReel.tsx": 2,
   "features/promotions/components/PromotionProgressRail.tsx": 3,
   "styles/cartChrome.ts": 5,

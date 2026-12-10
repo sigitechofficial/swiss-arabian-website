@@ -42,7 +42,8 @@ export function mapCmsProduct(raw: CmsProductCard): ProductSummary | null {
     slug: raw.slug.trim(),
     title: raw.name,
     // Plain text: short descriptions come from Shopify as HTML ("<p>…</p>").
-    subtitle: stripHtml(raw.shortDescription) || raw.sku || undefined,
+    // Never the SKU: the subtitle is read by shoppers (UAE-G847).
+    subtitle: stripHtml(raw.shortDescription) || undefined,
     price,
     currency,
     imageUrl: imageUrls[0] ?? null,

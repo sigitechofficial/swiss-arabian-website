@@ -2604,7 +2604,6 @@
   "search.overlay.label": "Rechercher des fragrances",
   "search.overlay.placeholder": "Recherchez par nom, note ou humeur",
   "search.overlay.suggestions": "Suggestions",
-  "search.overlay.hint": "Essayez une note, un nom ou une humeur",
   "search.overlay.empty": "Aucun résultat — essayez une autre orthographe",
   "crash.title": "Une erreur s’est produite",
   "crash.body": "Cette page a rencontré un problème. Vous pouvez réessayer ou revenir à l’accueil.",

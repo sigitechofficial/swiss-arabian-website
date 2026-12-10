@@ -35,14 +35,15 @@ export function useHeaderSearch({ limit }: { limit: number }) {
     }
   }
 
-  function remember() {
-    const q = query.trim();
+  function remember(next: string = query) {
+    const q = next.trim();
     if (q.length >= SEARCH_MIN_QUERY_LENGTH) rememberSearchQuery(q);
   }
 
-  function goToResults() {
-    const q = query.trim();
-    remember();
+  /** The results page for the typed query, or for `next` (a recent search picked from the list). */
+  function goToResults(next?: string) {
+    const q = (next ?? query).trim();
+    remember(q);
     setOpen(false);
     router.push(localizeHref(q ? `/search?q=${encodeURIComponent(q)}` : "/search", pathname));
   }

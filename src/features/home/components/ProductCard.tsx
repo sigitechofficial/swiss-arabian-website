@@ -206,8 +206,10 @@ export function ProductCard({
                 ? "text-caption tracking-[0.12em]"
                 : "text-caption tracking-[0.14em]"
             }`}
+            aria-hidden={product.family ? undefined : true}
           >
-            {product.family}
+            {/* An empty line keeps its height, so names line up across a row. */}
+            {product.family || "\u00a0"}
           </p>
           <h3
             className={`font-sans text-sa-primary transition-opacity hover:opacity-80 ${
