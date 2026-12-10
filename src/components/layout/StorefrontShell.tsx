@@ -1,9 +1,8 @@
 import type { ReactNode } from "react";
 import { SkipLink } from "./SkipLink";
-import { CartSideSheet } from "@/features/cart/components/CartSideSheet";
 import { GiftChoiceHost } from "@/features/promotions/components/GiftChoiceHost";
 import type { NavbarVariant } from "./navbar";
-import { SearchOverlay } from "./SearchOverlay";
+import { LazyOverlays } from "./LazyOverlays";
 import { SiteFooter } from "./SiteFooter";
 import { SiteHeader } from "./SiteHeader";
 import { siteHeaderSpacer, skipLink } from "@/styles/siteChrome";
@@ -37,9 +36,9 @@ export function StorefrontShell({
       </main>
       {beforeFooter}
       <SiteFooter />
-      <CartSideSheet />
       <GiftChoiceHost />
-      <SearchOverlay />
+      {/* The bag drawer and search, loaded when first opened (UAE-G840). */}
+      <LazyOverlays />
     </div>
   );
 }
