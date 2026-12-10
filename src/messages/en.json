@@ -171,7 +171,7 @@
   "reviews.writeFirst": "Write the first review",
   "reviews.write": "Write a review",
   "reviews.overall": "Overall rating",
-  "pdp.scentLabel": "Scent:",
+  "pdp.scentFamily.heading": "From the same fragrance family",
   "reviews.count": {
     "one": "{count} review",
     "other": "{count} reviews"
