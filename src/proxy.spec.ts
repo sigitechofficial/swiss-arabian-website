@@ -2,7 +2,7 @@
 import { NextRequest } from "next/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { SiteInfo, SiteLookup } from "@/lib/site/siteRegistry";
-import { siteMarket } from "@/lib/site/testing/siteMarket.fixture";
+import { siteInfo, siteMarket } from "@/lib/site/testing/siteMarket.fixture";
 
 const redirects = vi.hoisted(() => ({
   host: "uae.swissarabian.com" as string | null,
@@ -36,7 +36,7 @@ const SITE = "localhost__3041";
 function site(over: Partial<SiteInfo> = {}): SiteLookup {
   return {
     status: "known",
-    site: {
+    site: siteInfo({
       host: "uae.swissarabian.com",
       brandCode: "SWISS_ARABIAN",
       storefrontCode: "sa_web",
@@ -46,7 +46,7 @@ function site(over: Partial<SiteInfo> = {}): SiteLookup {
         siteMarket({ zoneCode: "URD1", countryCode: "AE", storefrontUrl: null, languages: ["en", "ar"] }),
       ],
       ...over,
-    },
+    }),
   };
 }
 

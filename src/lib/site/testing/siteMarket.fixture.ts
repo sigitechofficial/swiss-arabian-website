@@ -1,4 +1,4 @@
-import type { SiteMarket } from "../siteRegistry";
+import type { SiteInfo, SiteMarket } from "../siteRegistry";
 
 /** Each test market's currency, as admin Market → Basics holds it. */
 const TEST_MARKET_CURRENCY: Record<string, string> = {
@@ -25,5 +25,22 @@ export function siteMarket(
     timeZone: null,
     currencyCode: TEST_MARKET_CURRENCY[market.zoneCode] ?? "AED",
     ...market,
+  };
+}
+
+/**
+ * The answer of `GET /storefront/site` for tests: every field of `StorefrontSiteDto`. A test names
+ * the address, its market and markets; the rest takes an address under no root domain, a brand
+ * with no live shared address, and the main-address rule SUGGEST (the country banner).
+ */
+export function siteInfo(
+  site: Pick<SiteInfo, "host" | "brandCode" | "storefrontCode" | "siteMarketCode" | "defaultMarketCode" | "markets"> &
+    Partial<SiteInfo>,
+): SiteInfo {
+  return {
+    brandDomain: null,
+    sharedSiteUrl: null,
+    mainAddressVisitors: "SUGGEST",
+    ...site,
   };
 }

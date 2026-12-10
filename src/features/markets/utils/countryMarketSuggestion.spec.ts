@@ -52,13 +52,13 @@ const markets: SiteMarket[] = [
 
 describe("marketForCountry", () => {
   it("on an address with all markets: the country's market", () => {
-    const site = { siteMarketCode: null, markets };
+    const site = { siteMarketCode: null, sharedSiteUrl: null, markets };
     expect(marketForCountry(site, "SA")).toBe("KSA");
     expect(marketForCountry(site, "QA")).toBeNull();
     expect(marketForCountry(site, null)).toBeNull();
   });
   it("on a market website: only its own market and markets with a website", () => {
-    const site = { siteMarketCode: "URD1", markets };
+    const site = { siteMarketCode: "URD1", sharedSiteUrl: null, markets };
     expect(marketForCountry(site, "AE")).toBe("URD1");
     expect(marketForCountry(site, "OM")).toBe("OMN");
     expect(marketForCountry(site, "SA")).toBeNull();
