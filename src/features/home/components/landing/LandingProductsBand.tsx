@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, type CSSProperties, type ReactNode } from "react";
+import { useId, useRef, type CSSProperties, type ReactNode } from "react";
 import { LocaleLink } from "@/lib/i18n/LocaleLink";
 import { linkSlots, TextWithLinks } from "@/lib/i18n/TextWithLinks";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
@@ -62,6 +62,8 @@ export function LandingProductsBand({
   collectionSlug = "best-sellers",
 }: LandingProductsBandProps = {}) {
   const t = useShopCopy();
+  // One id per rail: two rails on a page (NEW LAUNCHES, BEST SELLERS) shared "prodTitle" (UAE-G212).
+  const titleId = useId();
   const stripRef = useRef<HTMLUListElement>(null);
   const fetched = useHomeCollectionProducts("best-sellers", 8);
   const fromCms = productsProp !== undefined;
@@ -91,11 +93,12 @@ export function LandingProductsBand({
   };
 
   return (
-    <section className={productsBand} aria-labelledby="prodTitle">
+    <section className={productsBand} aria-labelledby={titleId}>
       <div className={pageContainer}>
         <header className={productsBandHead}>
           <div>
-            <h2 className={`${sectionTitle} ${sectionTitleFlush}`} id="prodTitle">
+            {/* A heading of the page's outline, as the other sections' titles are (UAE-G212). */}
+            <h2 className={`${sectionTitle} ${sectionTitleFlush}`} id={titleId}>
               {heading}
             </h2>
           </div>

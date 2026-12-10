@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, type CSSProperties } from "react";
+import { useId, useRef, type CSSProperties } from "react";
 import { LocaleLink } from "@/lib/i18n/LocaleLink";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import { ProductCardTags } from "@/features/catalog/components/ProductCardTags";
@@ -61,6 +61,7 @@ export function LandingTrending({
 }: LandingTrendingProps = {}) {
   const t = useShopCopy();
   const title = titleProp ?? t("landing.trending.title");
+  const titleId = useId();
   const stripRef = useRef<HTMLUListElement>(null);
   const fetched = useHomeCollectionProducts("trending", 8);
   const fromCms = productsProp !== undefined;
@@ -83,11 +84,11 @@ export function LandingTrending({
   };
 
   return (
-    <section className={trendingSection} aria-labelledby="trendTitle">
+    <section className={trendingSection} aria-labelledby={titleId}>
       <div className={pageContainer}>
         <header className={`${sectionHead} flex max-w-none flex-col items-stretch`}>
           <div className={trendTitleRow}>
-            <h2 className={`${sectionTitle} ${sectionTitleFlush}`} id="trendTitle">
+            <h2 className={`${sectionTitle} ${sectionTitleFlush}`} id={titleId}>
               {title}
             </h2>
             {allHref ? (
