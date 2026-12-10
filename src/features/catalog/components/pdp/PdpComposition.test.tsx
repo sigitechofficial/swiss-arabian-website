@@ -99,6 +99,23 @@ describe("PdpComposition Details", () => {
     expect(detailsRows()).toHaveLength(4);
   });
 
+  it("renders the same at every width: nothing expanded, the first panel kept closed on phones by CSS (UAE-G864)", () => {
+    stubMatchMedia(true);
+    const { container } = renderComposition();
+    // The accordion items start closed whatever the width (the server renders this too).
+    expect(container.querySelectorAll('[aria-expanded="true"]')).toHaveLength(0);
+    const panels = [...container.querySelectorAll<HTMLElement>("[role=tabpanel]")];
+    const shown = panels.filter((panel) => !panel.hidden);
+    expect(shown).toHaveLength(1);
+    expect(shown[0]!.className).toContain("max-[767px]:hidden");
+    // Tapping the item opens it for real; tapping again closes it.
+    const button = screen.getAllByRole("button").find((b) => b.hasAttribute("aria-expanded"))!;
+    fireEvent.click(button);
+    expect(button).toHaveAttribute("aria-expanded", "true");
+    fireEvent.click(button);
+    expect(button).toHaveAttribute("aria-expanded", "false");
+  });
+
   it("leaves the perfumer row out when the product has none", () => {
     stubMatchMedia(false);
     renderComposition(pickPdpMetafields({ fragrance_family_text: "Amber", size: "50 ML" }));
