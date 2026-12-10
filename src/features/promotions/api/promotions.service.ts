@@ -34,8 +34,11 @@ export async function fetchOfferSpendProgress(input: {
   sku: string;
   quantity: number;
   cartId: string | null;
+  /** The page's market: the line is priced there (UAE-G934). */
+  zoneCode: string;
 }): Promise<OfferSpendProgress[]> {
   const params = storefrontCartQuery({ cartId: input.cartId });
+  params.set("zoneCode", input.zoneCode);
   params.set("sku", input.sku);
   params.set("quantity", String(input.quantity));
   const data = await shopperGet<unknown>(`/storefront/promotions/spend-progress?${params.toString()}`);

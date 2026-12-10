@@ -43,7 +43,9 @@ export function BottomSheet({
       />
       <div
         ref={panelRef}
-        className="absolute inset-x-0 bottom-0 flex max-h-[min(85vh,640px)] flex-col overflow-hidden rounded-t-2xl border border-b-0 border-[var(--line)] bg-[var(--cream,#faf6ee)] shadow-[0_-16px_48px_rgba(10,6,3,0.28)] transition-transform duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] starting:translate-y-full motion-reduce:transition-none"
+        // Its own ink on its own cream: the sheet opens inside whatever control asked for it (the
+        // copper top bar's light text made the "Ship to" sheet's title faint), so it inherits no colour.
+        className="absolute inset-x-0 bottom-0 flex max-h-[min(85vh,640px)] flex-col overflow-hidden rounded-t-2xl border border-b-0 border-[var(--line)] bg-[var(--cream,#faf6ee)] text-brand-ink shadow-[0_-16px_48px_rgba(10,6,3,0.28)] transition-transform duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] starting:translate-y-full motion-reduce:transition-none"
       >
         {/* Grab handle: a downward swipe on it closes the sheet. */}
         <div
