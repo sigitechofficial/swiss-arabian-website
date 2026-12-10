@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { countryDisplayName, countryMarketSuggestion } from "./countryMarketSuggestion";
 import { firstVisitMarket, marketForCountry, type SiteMarket } from "@/lib/site/siteRegistry";
+import { siteMarket } from "@/lib/site/testing/siteMarket.fixture";
 
 const base = {
   countryMarket: "KSA",
@@ -44,20 +45,20 @@ describe("countryDisplayName", () => {
 });
 
 const markets: SiteMarket[] = [
-  { zoneCode: "URD1", countryCode: "AE", storefrontUrl: null, languages: ["en"] },
-  { zoneCode: "KSA", countryCode: "sa", storefrontUrl: null, languages: ["en"] },
-  { zoneCode: "OMN", countryCode: "OM", storefrontUrl: "https://omn.example.com", languages: ["en"] },
+  siteMarket({ zoneCode: "URD1", countryCode: "AE", storefrontUrl: null, languages: ["en"] }),
+  siteMarket({ zoneCode: "KSA", countryCode: "sa", storefrontUrl: null, languages: ["en"] }),
+  siteMarket({ zoneCode: "OMN", countryCode: "OM", storefrontUrl: "https://omn.example.com", languages: ["en"] }),
 ];
 
 describe("marketForCountry", () => {
   it("on an address with all markets: the country's market", () => {
-    const site = { siteMarketCode: null, markets };
+    const site = { siteMarketCode: null, sharedSiteUrl: null, markets };
     expect(marketForCountry(site, "SA")).toBe("KSA");
     expect(marketForCountry(site, "QA")).toBeNull();
     expect(marketForCountry(site, null)).toBeNull();
   });
   it("on a market website: only its own market and markets with a website", () => {
-    const site = { siteMarketCode: "URD1", markets };
+    const site = { siteMarketCode: "URD1", sharedSiteUrl: null, markets };
     expect(marketForCountry(site, "AE")).toBe("URD1");
     expect(marketForCountry(site, "OM")).toBe("OMN");
     expect(marketForCountry(site, "SA")).toBeNull();

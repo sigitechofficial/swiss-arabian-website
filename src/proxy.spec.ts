@@ -2,6 +2,7 @@
 import { NextRequest } from "next/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { SiteInfo, SiteLookup } from "@/lib/site/siteRegistry";
+import { siteInfo, siteMarket } from "@/lib/site/testing/siteMarket.fixture";
 
 const redirects = vi.hoisted(() => ({
   host: "uae.swissarabian.com" as string | null,
@@ -35,17 +36,17 @@ const SITE = "localhost__3041";
 function site(over: Partial<SiteInfo> = {}): SiteLookup {
   return {
     status: "known",
-    site: {
+    site: siteInfo({
       host: "uae.swissarabian.com",
       brandCode: "SWISS_ARABIAN",
       storefrontCode: "sa_web",
       siteMarketCode: "URD1",
       defaultMarketCode: "URD1",
       markets: [
-        { zoneCode: "URD1", countryCode: "AE", storefrontUrl: null, languages: ["en", "ar"] },
+        siteMarket({ zoneCode: "URD1", countryCode: "AE", storefrontUrl: null, languages: ["en", "ar"] }),
       ],
       ...over,
-    },
+    }),
   };
 }
 
@@ -242,8 +243,8 @@ describe("proxy: a brand's root domain sends visitors to a market website", () =
       siteMarketCode: null,
       defaultMarketCode: "URD1",
       markets: [
-        { zoneCode: "URD1", countryCode: "AE", storefrontUrl: "https://uae.swissarabian.com", languages: ["en", "ar"] },
-        { zoneCode: "KSA", countryCode: "SA", storefrontUrl: "https://ksa.swissarabian.com", languages: ["en", "ar"] },
+        siteMarket({ zoneCode: "URD1", countryCode: "AE", storefrontUrl: "https://uae.swissarabian.com", languages: ["en", "ar"] }),
+        siteMarket({ zoneCode: "KSA", countryCode: "SA", storefrontUrl: "https://ksa.swissarabian.com", languages: ["en", "ar"] }),
       ],
     });
 
@@ -303,9 +304,9 @@ describe("proxy: a market without a website of its own lives at /~CODE on the sh
       siteMarketCode: null,
       defaultMarketCode: "URD1",
       markets: [
-        { zoneCode: "URD1", countryCode: "AE", storefrontUrl: "https://uae.swissarabian.com", languages: ["en", "ar"] },
-        { zoneCode: "KWT", countryCode: "KW", storefrontUrl: null, onSharedAddress: true, languages: ["en", "ar"] },
-        { zoneCode: "QAT", countryCode: "QA", storefrontUrl: null, onSharedAddress: false, languages: ["en"] },
+        siteMarket({ zoneCode: "URD1", countryCode: "AE", storefrontUrl: "https://uae.swissarabian.com", languages: ["en", "ar"] }),
+        siteMarket({ zoneCode: "KWT", countryCode: "KW", storefrontUrl: null, onSharedAddress: true, languages: ["en", "ar"] }),
+        siteMarket({ zoneCode: "QAT", countryCode: "QA", storefrontUrl: null, onSharedAddress: false, languages: ["en"] }),
       ],
     });
   const BASE = "https://swissarabian.com";
@@ -404,10 +405,10 @@ describe("proxy: the main address is Global's own website (swissarabian.com)", (
       defaultMarketCode: "URD1",
       ...(rule ? { mainAddressVisitors: rule } : {}),
       markets: [
-        { zoneCode: "GLOBAL", countryCode: "US", storefrontUrl: "https://swissarabian.com", languages: ["en", "ar"] },
-        { zoneCode: "URD1", countryCode: "AE", storefrontUrl: "https://uae.swissarabian.com", languages: ["en", "ar"] },
-        { zoneCode: "NEW", countryCode: "KW", storefrontUrl: null, onSharedAddress: true, languages: ["en", "ar"] },
-        { zoneCode: "QAT", countryCode: "QA", storefrontUrl: null, onSharedAddress: false, languages: ["en"] },
+        siteMarket({ zoneCode: "GLOBAL", countryCode: "US", storefrontUrl: "https://swissarabian.com", languages: ["en", "ar"] }),
+        siteMarket({ zoneCode: "URD1", countryCode: "AE", storefrontUrl: "https://uae.swissarabian.com", languages: ["en", "ar"] }),
+        siteMarket({ zoneCode: "NEW", countryCode: "KW", storefrontUrl: null, onSharedAddress: true, languages: ["en", "ar"] }),
+        siteMarket({ zoneCode: "QAT", countryCode: "QA", storefrontUrl: null, onSharedAddress: false, languages: ["en"] }),
       ],
     });
   const BASE = "https://swissarabian.com";
@@ -486,9 +487,9 @@ describe("proxy: the main address is Global's own website (swissarabian.com)", (
       siteMarketCode: "URD1",
       mainAddressVisitors: "REDIRECT",
       markets: [
-        { zoneCode: "GLOBAL", countryCode: "US", storefrontUrl: "https://swissarabian.com", languages: ["en"] },
-        { zoneCode: "URD1", countryCode: "AE", storefrontUrl: "https://uae.swissarabian.com", languages: ["en", "ar"] },
-        { zoneCode: "NEW", countryCode: "KW", storefrontUrl: null, onSharedAddress: true, languages: ["en"] },
+        siteMarket({ zoneCode: "GLOBAL", countryCode: "US", storefrontUrl: "https://swissarabian.com", languages: ["en"] }),
+        siteMarket({ zoneCode: "URD1", countryCode: "AE", storefrontUrl: "https://uae.swissarabian.com", languages: ["en", "ar"] }),
+        siteMarket({ zoneCode: "NEW", countryCode: "KW", storefrontUrl: null, onSharedAddress: true, languages: ["en"] }),
       ],
     });
     const us = await proxy(request("/products/oud", { "x-client-country": "US" }, "https://uae.swissarabian.com"));
@@ -506,8 +507,8 @@ describe("proxy: one address for all of a brand's markets (first visit by countr
       siteMarketCode: null,
       defaultMarketCode: "URD1",
       markets: [
-        { zoneCode: "URD1", countryCode: "AE", storefrontUrl: null, languages: ["en", "ar"] },
-        { zoneCode: "KSA", countryCode: "SA", storefrontUrl: null, languages: ["en", "ar"] },
+        siteMarket({ zoneCode: "URD1", countryCode: "AE", storefrontUrl: null, languages: ["en", "ar"] }),
+        siteMarket({ zoneCode: "KSA", countryCode: "SA", storefrontUrl: null, languages: ["en", "ar"] }),
       ],
     });
   const BASE = "https://ca-swissarabian-website-dev.example.azurecontainerapps.io";
@@ -609,8 +610,8 @@ describe("proxy: one address for all of a brand's markets (first visit by countr
   it("never sets a first-visit market on a market website (its address decides)", async () => {
     registry.lookup = site({
       markets: [
-        { zoneCode: "URD1", countryCode: "AE", storefrontUrl: null, languages: ["en", "ar"] },
-        { zoneCode: "KSA", countryCode: "SA", storefrontUrl: "https://ksa.swissarabian.com", languages: ["en"] },
+        siteMarket({ zoneCode: "URD1", countryCode: "AE", storefrontUrl: null, languages: ["en", "ar"] }),
+        siteMarket({ zoneCode: "KSA", countryCode: "SA", storefrontUrl: "https://ksa.swissarabian.com", languages: ["en"] }),
       ],
     });
     const response = await proxy(request("/", { "x-client-country": "SA" }, "https://uae.swissarabian.com"));

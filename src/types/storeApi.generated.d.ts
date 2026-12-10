@@ -6295,9 +6295,9 @@ export interface components {
              * @description The brand's root domain this address sits under (from the address table); the website keeps the shopper's market choice there. Null when under none
              * @example swissarabian.com
              */
-            brandDomain?: Record<string, never> | null;
+            brandDomain: string | null;
             /** @example URD1 */
-            defaultMarketCode?: Record<string, never> | null;
+            defaultMarketCode: string | null;
             /** @example ksa.swissarabian.com */
             host: string;
             /**
@@ -6311,11 +6311,11 @@ export interface components {
              * @description The brand's live shared address (no market of its own), where the markets without a website of their own are served; a link opens one there with `/~<market code>` as the first path segment. Null when none is live
              * @example https://swissarabian.com
              */
-            sharedSiteUrl?: Record<string, never> | null;
+            sharedSiteUrl: string | null;
             /** @example KSA */
-            siteMarketCode?: Record<string, never> | null;
+            siteMarketCode: string | null;
             /** @example sa_web */
-            storefrontCode?: Record<string, never> | null;
+            storefrontCode: string | null;
         };
         StorefrontSiteIntegrationsDto: {
             /**
@@ -6372,7 +6372,7 @@ export interface components {
             /** @example false */
             onSharedAddress: boolean;
             /** @example https://ksa.swissarabian.com */
-            storefrontUrl?: Record<string, never> | null;
+            storefrontUrl: string | null;
             /**
              * @description The market's IANA time zone: the one saved in the admin (Market → Basics), else its country's when the country has a single zone. Null when neither (never a default).
              * @example Asia/Kuwait
