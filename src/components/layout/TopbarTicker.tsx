@@ -49,14 +49,9 @@ export function TopbarTicker() {
 
   // No announcement for this market: keep the message cell so the market and
   // language menus stay in their place (right edge) instead of sliding into
-  // the middle column. On phones the bar is one row, so nothing is reserved.
+  // the middle column (on phones too, where the message and menus share one row).
   if (!messages.length) {
-    return (
-      <div
-        className={`${topbarTicker} max-[600px]:hidden`}
-        aria-hidden="true"
-      />
-    );
+    return <div className={topbarTicker} aria-hidden="true" />;
   }
 
   const href = resolveCmsLink(announcement.items[index]?.link ?? null);

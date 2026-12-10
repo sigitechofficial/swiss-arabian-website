@@ -21,7 +21,7 @@ export const topbarBoutique =
   "relative overflow-visible bg-copper text-white before:pointer-events-none before:absolute before:inset-y-0 before:left-0 before:w-[min(18vw,160px)] before:opacity-[0.18] before:content-[''] before:bg-[repeating-linear-gradient(45deg,rgba(255,255,255,0.35)_0_1px,transparent_1px_10px),repeating-linear-gradient(-45deg,rgba(255,255,255,0.2)_0_1px,transparent_1px_12px)] after:pointer-events-none after:absolute after:inset-y-0 after:right-0 after:w-[min(18vw,160px)] after:opacity-[0.18] after:content-[''] after:bg-[repeating-linear-gradient(45deg,rgba(255,255,255,0.35)_0_1px,transparent_1px_10px),repeating-linear-gradient(-45deg,rgba(255,255,255,0.2)_0_1px,transparent_1px_12px)]";
 
 export const topbarInner =
-  "relative z-10 grid min-h-10 grid-cols-[minmax(0,1fr)_minmax(0,2fr)_minmax(0,1fr)] items-center gap-3 max-[1200px]:grid-cols-[minmax(0,1fr)_auto] max-[1200px]:gap-2 max-[600px]:grid-cols-1! max-[600px]:gap-1 max-[600px]:py-1.5 max-[600px]:min-h-0";
+  "relative z-10 grid min-h-10 grid-cols-[minmax(0,1fr)_minmax(0,2fr)_minmax(0,1fr)] items-center gap-3 max-[1200px]:grid-cols-[minmax(0,1fr)_auto] max-[1200px]:gap-2 max-[600px]:grid-cols-[minmax(0,1fr)_auto]! max-[600px]:gap-2 max-[600px]:py-1.5 max-[600px]:min-h-8";
 
 export const topbarInnerBoutique = "min-h-9";
 
@@ -40,12 +40,13 @@ export const topbarTickerLine =
   "col-start-1 row-start-1 m-0 w-full max-w-full min-w-0 overflow-hidden text-center text-ellipsis whitespace-nowrap text-caption leading-[1.2] font-normal tracking-[0.08em] text-white uppercase max-[1200px]:text-start max-[1200px]:tracking-[0.04em] max-[600px]:text-center! max-[600px]:text-caption motion-reduce:transform-none!";
 
 /**
- * Ship-to and language in the top bar. Phones choose them in the menu (its own market and
- * language rows), so the bar stays one short line (UAE-G833: the fixed chrome covered up to 59%
- * of the first screen, and these 19px-tall pickers were too small to tap).
+ * Ship-to and language in the top bar, on every screen size (the user's decision, 2026-12-11:
+ * shoppers look for them here). On phones the bar stays one short line: the message and the
+ * two pickers share it (labels hidden, flag + code), and each picker keeps its invisible
+ * ~44 px touch area (C86). The phone menu still offers both as well.
  */
 export const topbarUtils =
-  "flex shrink-0 flex-nowrap items-center justify-self-end gap-[0.55rem] max-[480px]:gap-2 max-[600px]:hidden";
+  "flex shrink-0 flex-nowrap items-center justify-self-end gap-[0.55rem] max-[480px]:gap-2";
 
 export const topbarSep = "h-[11px] w-px bg-white/40 max-[360px]:hidden";
 
