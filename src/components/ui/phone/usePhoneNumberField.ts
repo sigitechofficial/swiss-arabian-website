@@ -16,6 +16,7 @@ import { intlLocale } from "@/lib/i18n/locales";
 import { useShopLocale } from "@/lib/i18n/ShopLocaleProvider";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import { useMarket } from "@/providers/MarketProvider";
+import { useDestinationCountries } from "@/features/markets/hooks/useDestinationCountries";
 
 function asCountry(code: string | null | undefined): CountryCode | null {
   const upper = code?.trim().toUpperCase();
@@ -134,9 +135,12 @@ export function usePhoneNumberField({ value, onChange }: { value: string; onChan
   const locale = useShopLocale();
   const parsed = value ? parsePhoneNumberFromString(value) : undefined;
   const market = useMarket();
-  // The selected market's country; none until the market is known (the picker then waits on no
-  // country and a number typed with its "+" dial code still chooses its own). Never a default one.
-  const marketCountry = asCountry(market.catalogContext?.countryCode);
+  // The selected market's country; for a market that delivers to several countries (Global) the
+  // visitor's own country when it delivers there, else none (UAE-G908: Global started on +1, its
+  // nominal country). None until the market is known (the picker then waits on no country and a
+  // number typed with its "+" dial code still chooses its own). Never a default one.
+  const { startCountry } = useDestinationCountries();
+  const marketCountry = asCountry(startCountry);
   const preferred = useMemo(() => marketCountries(market.regionOptions), [market.regionOptions]);
   const [country, setCountry] = useState<CountryCode | null>(
     (parsed?.country as CountryCode | undefined) ?? marketCountry,
@@ -148,6 +152,11 @@ export function usePhoneNumberField({ value, onChange }: { value: string; onChan
     if (!value) setCountry(marketCountry);
   }
   const inputRef = useRef<HTMLInputElement>(null);
+  // An international number whose dial code is not complete yet ("+", "+4", "00", "0097"): shown
+  // as typed until the dial code names a country (UAE-G908). Without it the box shows the
+  // national number only, so the "+" vanished and the next digits were read as a number of the
+  // market's country (+1 on Global).
+  const [draft, setDraft] = useState<string | null>(null);
 
   const activeCountry: CountryCode | null = (parsed?.country as CountryCode | undefined) ?? country;
   const national = parsed
@@ -193,12 +202,14 @@ export function usePhoneNumberField({ value, onChange }: { value: string; onChan
     /** The number box's example, for the chosen country ("" without one). */
     example: activeCountry ? exampleNationalNumber(activeCountry) : "",
     dial,
-    national,
+    /** What the number box shows: the national number, or an international one being typed. */
+    national: draft ?? national,
     /** Every country, the Gulf markets first (the picker searches them). */
     countries,
     inputRef,
     /** Choose a country from the list (keeps the typed number). */
     pick(nextCountry: CountryCode) {
+      setDraft(null);
       setCountry(nextCountry);
       onChange(toE164(nextCountry, national));
     },
@@ -214,16 +225,22 @@ export function usePhoneNumberField({ value, onChange }: { value: string; onChan
       const digits = raw.replace(/\D/g, "");
       if (international) {
         const full = (raw.trim().startsWith("+") ? digits : digits.replace(/^00/, "")).slice(0, 15);
-        const next = internationalCountry(full) ?? activeCountry;
+        // A whole valid number names its own country (+44 7911… is GB, not GG, which shares +44).
+        const whole = full ? parsePhoneNumberFromString(`+${full}`) : undefined;
+        const next = (whole?.isValid() ? asCountry(whole.country) : null) ?? internationalCountry(full);
         if (!next) {
-          onChange(full ? `+${full}` : "");
+          // The dial code is not complete yet: keep what was typed, the "+" included.
+          setDraft(raw.trim().startsWith("+") ? `+${full}` : `00${full}`);
+          onChange("");
           return;
         }
+        setDraft(null);
         const nextDial = getCountryCallingCode(next);
         setCountry(next);
         onChange(toE164(next, full.startsWith(nextDial) ? full.slice(nextDial.length) : full));
         return;
       }
+      setDraft(null);
       if (!activeCountry) {
         // No country chosen or known: the digits are read as an international number.
         const full = digits.slice(0, 15);

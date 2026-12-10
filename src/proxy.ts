@@ -10,6 +10,7 @@ import {
 } from "@/lib/i18n/localeRouting";
 import {
   COUNTRY_MARKET_COOKIE,
+  VISITOR_COUNTRY_COOKIE,
   MARKET_CHOICE_COOKIE,
   ZONE_COOKIE,
   ZONE_COOKIE_MAX_AGE,
@@ -286,6 +287,8 @@ export async function proxy(request: NextRequest) {
     choiceDomain: choiceCookieDomain(site.brandDomain, liveHost),
     countryMarket,
     sentCountryMarket: request.cookies.get(COUNTRY_MARKET_COOKIE)?.value ?? null,
+    visitorCountry: country,
+    sentVisitorCountry: request.cookies.get(VISITOR_COUNTRY_COOKIE)?.value ?? null,
     secure: requestIsHttps(request),
   };
 
@@ -479,6 +482,10 @@ type MarketCookies = {
   countryMarket: string | null;
   /** The country market cookie the browser sent. */
   sentCountryMarket: string | null;
+  /** The visitor's country from the edge (null: not known). */
+  visitorCountry: string | null;
+  /** The visitor country cookie the browser sent. */
+  sentVisitorCountry: string | null;
   secure: boolean;
 };
 
@@ -502,6 +509,10 @@ function withMarketCookies(response: NextResponse, cookies: MarketCookies): Next
   if ((cookies.sentCountryMarket || null) !== cookies.countryMarket) {
     if (cookies.countryMarket) response.cookies.set(COUNTRY_MARKET_COOKIE, cookies.countryMarket, base);
     else response.cookies.delete({ name: COUNTRY_MARKET_COOKIE, path: "/" });
+  }
+  // The visitor's country, for the fields of a market that delivers to several countries (UAE-G908).
+  if (cookies.visitorCountry && cookies.sentVisitorCountry !== cookies.visitorCountry) {
+    response.cookies.set(VISITOR_COUNTRY_COOKIE, cookies.visitorCountry, base);
   }
   return response;
 }

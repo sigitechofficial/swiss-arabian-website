@@ -7,6 +7,8 @@ let marketCountry = "AE";
 vi.mock("@/providers/MarketProvider", () => ({
   useMarket: () => ({ marketId: "M", catalogContext: { countryCode: marketCountry }, regionOptions: [] }),
 }));
+// One-country markets here (no delivery country list): the field starts on the market's country.
+vi.mock("@/features/markets/hooks/useStorefrontMarkets", () => ({ useStorefrontMarkets: () => ({ data: undefined }) }));
 
 import { PhoneNumberField } from "./PhoneNumberField";
 

@@ -538,15 +538,25 @@ describe("proxy: one address for all of a brand's markets (first visit by countr
   it("writes nothing when nothing changed (repeat visits stay cacheable)", async () => {
     registry.lookup = brandSite();
     const response = await proxy(
-      request("/", { "x-client-country": "SA", cookie: "sa-zone-code=KSA; sa-country-market=KSA" }, BASE),
+      request("/", { "x-client-country": "SA", cookie: "sa-zone-code=KSA; sa-country-market=KSA; sa-visitor-country=SA" }, BASE),
     );
     expect(setCookies(response)).toEqual([]);
+  });
+
+  it("keeps the visitor's country for the fields of a market that delivers to several countries (UAE-G908)", async () => {
+    registry.lookup = brandSite();
+    const first = await proxy(request("/", { "x-client-country": "GB" }, BASE));
+    expect(setCookies(first).find((c) => c.startsWith("sa-visitor-country="))).toMatch(/^sa-visitor-country=GB;/);
+    // Unknown country: nothing written, an earlier one is kept.
+    const unknown = await proxy(request("/", { "x-client-country": "ZZ", cookie: "sa-visitor-country=GB" }, BASE));
+    expect(setCookies(unknown).some((c) => c.startsWith("sa-visitor-country="))).toBe(false);
   });
 
   it("leaves a country with no market (or no country) to the default market, and clears an old country market", async () => {
     registry.lookup = brandSite();
     const qatar = await proxy(request("/", { "x-client-country": "QA" }, BASE));
-    expect(setCookies(qatar)).toEqual([]);
+    // No market saved for it (only the visitor's country, UAE-G908).
+    expect(setCookies(qatar).filter((c) => !c.startsWith("sa-visitor-country="))).toEqual([]);
     expect(forwarded(qatar, "cookie") ?? "").not.toContain("sa-zone-code=");
     const unknown = await proxy(
       request("/", { "x-client-country": "ZZ", cookie: "sa-zone-code=URD1; sa-country-market=KSA" }, BASE),
