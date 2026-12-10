@@ -52,11 +52,11 @@ function DetailRow({
         <p className="mt-1 truncate text-label text-sa-secondary">{value}</p>
       </div>
       {editHref ? (
-        <LocaleLink href={editHref} className={editClass}>
+        <LocaleLink href={editHref} className={editClass} aria-label={t("account.editNamed", { name: label })}>
           {t("account.edit")}
         </LocaleLink>
       ) : onEdit ? (
-        <button type="button" onClick={onEdit} className={editClass}>
+        <button type="button" onClick={onEdit} className={editClass} aria-label={t("account.editNamed", { name: label })}>
           {t("account.edit")}
         </button>
       ) : null}

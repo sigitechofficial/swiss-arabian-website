@@ -72,6 +72,7 @@ export function CartUnavailableItems() {
               type="button"
               onClick={() => void remove(line)}
               disabled={removing === line.cartItemId}
+              aria-label={copy("cart.unavailable.removeNamed", { name: line.title })}
               className="cursor-pointer border-0 bg-transparent p-2 text-sm text-ink underline hover:text-copper disabled:cursor-wait disabled:opacity-50"
             >
               {copy("cart.unavailable.remove")}

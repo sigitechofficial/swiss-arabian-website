@@ -129,7 +129,7 @@ export function CatalogProductCard({
           )}
         </LocaleLink>
       </div>
-      <div className={cardAction}>{action ?? <WishlistHeartButton productId={product.id} />}</div>
+      <div className={cardAction}>{action ?? <WishlistHeartButton productId={product.id} productName={product.title} />}</div>
       {waiting ? (
         <div className={cardAddSlot}>
           <StockAlertButton product={product} appearance="card" />

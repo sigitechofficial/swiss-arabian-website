@@ -101,9 +101,12 @@ export function LandingProductsBand({
             </h2>
           </div>
           {allHref ? (
+            // Named "View all" + the section's heading (UAE-G903: two identical "View all" links).
             <LocaleLink
               className={`${linkUnderline} shrink-0 whitespace-nowrap`}
               href={allHref}
+              id={`${titleId}-all`}
+              aria-labelledby={`${titleId}-all ${titleId}`}
             >
               {viewAllLabel?.trim() || t("landing.viewAll")}
             </LocaleLink>

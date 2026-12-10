@@ -32,6 +32,8 @@ export function StockAlertButton({ product, appearance = "pdp" }: StockAlertButt
           event.stopPropagation();
           setOpen(true);
         }}
+        // On a card the short words name their product (UAE-G903: a grid of identical "Notify me").
+        aria-label={appearance === "card" ? t("stockAlert.notifyMeNamed", { name: product.title }) : undefined}
       >
         {appearance === "card" ? t("stockAlert.notifyMe") : t("stockAlert.notifyWhenAvailable")}
       </button>

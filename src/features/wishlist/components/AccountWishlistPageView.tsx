@@ -115,7 +115,9 @@ export function AccountWishlistPageView({ title }: AccountWishlistPageViewProps)
             <div className={wishlistBand}>
                 <ul className={wishlistGrid} role="list" aria-busy={isFetching}>
                   {cards.map(({ item, card }) => {
-                    const heart = <WishlistHeartButton productId={item.productId} />;
+                    const heart = (
+                      <WishlistHeartButton productId={item.productId} productName={card?.title ?? item.product?.name ?? undefined} />
+                    );
                     if (!card) {
                       return (
                         <li

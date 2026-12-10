@@ -295,9 +295,10 @@ export function CartPageView() {
                           ) : null}
                           <div className={cartRowActions}>
                             <span className={cartRowQty}>
+                              {/* Named after the line's product (UAE-G903: every line had the same three buttons). */}
                               <button
                                 type="button"
-                                aria-label={copy("cart.line.decrease")}
+                                aria-label={copy("cart.line.decreaseNamed", { name: line.title })}
                                 disabled={line.isSellable === false}
                                 onClick={() =>
                                   setLineQuantity(
@@ -311,7 +312,7 @@ export function CartPageView() {
                               <span dir="ltr">{line.quantity}</span>
                               <button
                                 type="button"
-                                aria-label={copy("cart.line.increase")}
+                                aria-label={copy("cart.line.increaseNamed", { name: line.title })}
                                 disabled={
                                   line.isSellable === false || atLineLimit(line)
                                 }
@@ -326,6 +327,7 @@ export function CartPageView() {
                               type="button"
                               className={cartRowRemove}
                               onClick={() => removeLine(line)}
+                              aria-label={copy("cart.line.removeNamed", { name: line.title })}
                             >
                               {copy("account.remove")}
                             </button>

@@ -7,6 +7,8 @@ import { useShopCopy } from "@/lib/i18n/useShopCopy";
 
 type WishlistHeartButtonProps = {
   productId: string;
+  /** Names the button after its product, so a grid of hearts is not 24 identical buttons (UAE-G903). */
+  productName?: string;
   size?: "card" | "pdp";
   /** Replaces the default look (for example the product page buy bar styling). Behavior is unchanged. */
   className?: string;
@@ -14,6 +16,7 @@ type WishlistHeartButtonProps = {
 
 export function WishlistHeartButton({
   productId,
+  productName,
   size = "card",
   className,
 }: WishlistHeartButtonProps) {
@@ -37,13 +40,7 @@ export function WishlistHeartButton({
       onClick={handleClick}
       disabled={disabled}
       aria-pressed={inWishlist}
-      aria-label={
-        !isAuthenticated
-          ? t("wishlist.signInToSave")
-          : inWishlist
-            ? t("wishlist.remove")
-            : t("wishlist.add")
-      }
+      aria-label={heartLabel(t, { isAuthenticated, inWishlist, name: productName?.trim() })}
       className={
         className
           ? `${className} disabled:cursor-wait`
@@ -62,4 +59,14 @@ export function WishlistHeartButton({
       />
     </button>
   );
+}
+
+type Copy = ReturnType<typeof useShopCopy>;
+
+/** The heart's name: what it does, to which product when the product is known. */
+export function heartLabel(t: Copy, state: { isAuthenticated: boolean; inWishlist: boolean; name?: string }): string {
+  const { isAuthenticated, inWishlist, name } = state;
+  if (!isAuthenticated) return name ? t("wishlist.signInToSaveNamed", { name }) : t("wishlist.signInToSave");
+  if (inWishlist) return name ? t("wishlist.removeNamed", { name }) : t("wishlist.remove");
+  return name ? t("wishlist.addNamed", { name }) : t("wishlist.add");
 }

@@ -434,7 +434,12 @@ export function SapilAccountProfilePage() {
                         {t("account.profilePhoneMakePrimary")}
                       </button>
                     ) : null}
-                    <button type="button" className={linkBtn} onClick={() => void phones.remove.mutate(phone.id)}>
+                    <button
+                      type="button"
+                      className={linkBtn}
+                      onClick={() => void phones.remove.mutate(phone.id)}
+                      aria-label={t("account.removeNamed", { name: formatPhoneNumber(phone.phoneE164) })}
+                    >
                       {t("account.remove")}
                     </button>
                   </span>
@@ -738,7 +743,12 @@ export function SapilAccountAddressesPage() {
                   </div>
                 ) : (
                   <div className="flex gap-[16px] flex-wrap mt-[14px]">
-                    <button type="button" className={linkBtn} onClick={() => setMode(address.id)}>
+                    <button
+                      type="button"
+                      className={linkBtn}
+                      onClick={() => setMode(address.id)}
+                      aria-label={t("account.editNamed", { name: address.address1 || address.city || "" })}
+                    >
                       {t("account.edit")}
                     </button>
                     {!address.isDefaultShipping ? (
@@ -750,7 +760,12 @@ export function SapilAccountAddressesPage() {
                         {t("account.addressesMakeDefault")}
                       </button>
                     ) : null}
-                    <button type="button" className={linkBtn} onClick={() => setConfirming(address.id)}>
+                    <button
+                      type="button"
+                      className={linkBtn}
+                      onClick={() => setConfirming(address.id)}
+                      aria-label={t("account.removeNamed", { name: address.address1 || address.city || "" })}
+                    >
                       {t("account.remove")}
                     </button>
                   </div>

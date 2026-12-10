@@ -10,6 +10,8 @@
   "cancel": "إلغاء",
   "edit": "تعديل",
   "remove": "إزالة",
+  "editNamed": "تعديل {name}",
+  "removeNamed": "إزالة {name}",
   "showPassword": "إظهار كلمة المرور",
   "hidePassword": "إخفاء كلمة المرور",
   "authHomeLink": "الصفحة الرئيسية لسابيل",

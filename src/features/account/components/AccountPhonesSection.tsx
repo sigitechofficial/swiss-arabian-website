@@ -167,6 +167,7 @@ export function AccountPhonesSection() {
                     className={`${tapArea} text-terra hover:underline disabled:opacity-50`}
                     disabled={busy}
                     onClick={() => void verification.send(phone)}
+                    aria-label={t("account.verifyPhoneNamed", { name: formatPhoneNumber(phone.phoneE164) })}
                   >
                     {t("account.verifyPhone")}
                   </button>
@@ -177,6 +178,7 @@ export function AccountPhonesSection() {
                     className={`${tapArea} text-terra hover:underline disabled:opacity-50`}
                     disabled={busy}
                     onClick={() => void setPrimary.unwrap(phone.id)}
+                    aria-label={t("account.setPrimaryNamed", { name: formatPhoneNumber(phone.phoneE164) })}
                   >
                     {t("account.setPrimary")}
                   </button>
@@ -190,6 +192,8 @@ export function AccountPhonesSection() {
                       void remove.unwrap(phone.id);
                     }
                   }}
+                  // Named after the number (UAE-G903: one "Remove" per phone).
+                  aria-label={t("account.removeNamed", { name: formatPhoneNumber(phone.phoneE164) })}
                 >
                   {t("account.remove")}
                 </button>

@@ -148,7 +148,7 @@ export function ProductCard({
         <div
           className={`absolute z-[2] ${compact ? "inset-e-1.5 top-1.5" : "inset-e-3 top-3"}`}
         >
-          <WishlistHeartButton productId={product.id} size="card" />
+          <WishlistHeartButton productId={product.id} productName={product.name} size="card" />
         </div>
       ) : null}
       <LocaleLink href={href} className="flex flex-1 cursor-pointer flex-col">
