@@ -258,8 +258,6 @@
   "threeDsCancelled": "The card check was cancelled. You can try again with the same card.",
   "threeDsDeclined": "Your card was declined. Please try another card.",
   "threeDsUnconfirmed": "We couldn’t confirm your payment. If your card was charged, please contact us before trying again.",
-  "breadcrumb": "Breadcrumb",
-  "crumbHome": "Home",
   "crumbBag": "Bag",
   "stepDetails": "Details & payment",
   "sectionDelivery": "Delivery",

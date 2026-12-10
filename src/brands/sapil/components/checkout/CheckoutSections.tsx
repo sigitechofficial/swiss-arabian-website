@@ -28,7 +28,6 @@ import { PlacesAddressInput } from "@/lib/google/PlacesAddressInput";
 import type { ParsedStreetAddress } from "@/lib/google/parseGooglePlace";
 import { useShopTranslator } from "@/lib/i18n/ShopLocaleProvider";
 import {
-  Breadcrumbs,
   CardLogo,
   Checkbox,
   Field,
@@ -53,22 +52,13 @@ import type { AddressErrors } from "./CheckoutParts";
  * it. Sapil's fonts, colours and controls; all logic stays in the shared hooks.
  */
 
-/* ——— page head: crumbs, title, "Bag · Details & payment" ——— */
+/* ——— page head: title, "Bag · Details & payment" (the checkout header has "Back to bag", C118) ——— */
 
 export function CheckoutTop() {
   const t = useSapilCopy();
   return (
     <Wrap as="section" className="pb-[8px]" aria-labelledby="checkout-heading">
-      <Breadcrumbs
-        label={t("checkout.breadcrumb")}
-        items={[
-          { label: t("checkout.crumbHome"), href: "/" },
-          { label: t("checkout.crumbBag"), href: "/cart" },
-          { label: t("checkout.title") },
-        ]}
-        LinkComponent={SapilLink}
-      />
-      <header className="mt-[16px] mb-[24px] max-900:mb-[16px]">
+      <header className="pt-[28px] mb-[24px] max-900:pt-[20px] max-900:mb-[16px]">
         <h1
           id="checkout-heading"
           className="font-sapil-display font-[400] text-[clamp(36px,4vw,52px)] leading-[1] tracking-[-.01em] max-900:text-[34px]"
