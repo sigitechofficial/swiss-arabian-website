@@ -1,20 +1,10 @@
 "use client";
 
-import type { PolicyType } from "@/features/site-pages/api/sitePages.service";
-import type { MessageKey } from "@/lib/i18n/messages";
 import { usePolicyLinks } from "@/features/site-pages/hooks/usePolicyLinks";
+import { policyLinkList } from "@/features/site-pages/policyLinks";
 import { LocaleLink } from "@/lib/i18n/LocaleLink";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import { NavbarBrand } from "../navbar/NavbarBrand";
-
-/** The footer's policy pages, in this order, with their names; Contact is the Help link that always shows. */
-const FOOTER_POLICIES = [
-  ["SHIPPING", "checkout.frame.policy.SHIPPING"],
-  ["REFUND", "checkout.frame.policy.REFUND"],
-  ["EXCHANGE", "checkout.frame.policy.EXCHANGE"],
-  ["PRIVACY", "checkout.frame.policy.PRIVACY"],
-  ["TERMS", "checkout.frame.policy.TERMS"],
-] as const satisfies ReadonlyArray<readonly [PolicyType, MessageKey]>;
 
 const bar = "mx-auto flex w-full max-w-[var(--chrome-content-max,1200px)] items-center px-[var(--chrome-edge,1rem)]";
 
@@ -54,11 +44,7 @@ export function CheckoutHeader() {
  */
 export function CheckoutFooter() {
   const t = useShopCopy();
-  const policies = usePolicyLinks();
-  const links = FOOTER_POLICIES.flatMap(([type, label]) => {
-    const href = policies[type];
-    return href ? [{ href, label: t(label) }] : [];
-  });
+  const links = policyLinkList(usePolicyLinks()).map((link) => ({ href: link.href, label: t(link.label) }));
   return (
     <footer className="mt-10 border-t border-[var(--line)] bg-[var(--cream)]">
       <nav aria-label={t("checkout.frame.policies")} className={`${bar} flex-wrap justify-center gap-x-5 gap-y-1 py-5`}>

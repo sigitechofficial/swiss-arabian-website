@@ -5,11 +5,15 @@ import { configuredLanguageOptions } from "@/features/markets/utils/marketLangua
 import { LocaleLink } from "@/lib/i18n/LocaleLink";
 import { useLocaleConfig } from "@/lib/i18n/ShopLocaleProvider";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
+import { usePolicyLinks } from "@/features/site-pages/hooks/usePolicyLinks";
+import { policyLinkList } from "@/features/site-pages/policyLinks";
 import { AccountIcon, HeartIcon } from "./NavbarIcons";
 import type { NavbarChrome } from "./useNavbarChrome";
 
 const row =
   "flex min-h-11 w-full items-center gap-3 border-0 border-b border-[var(--line)] bg-transparent py-2 text-start font-[family-name:var(--font-sans)] text-body-lg text-[var(--ink)] no-underline hover:text-copper [&_svg]:size-5 [&_svg]:shrink-0";
+const groupHeading =
+  "m-0 pb-1 text-caption font-semibold tracking-[0.12em] text-[var(--ink-2)] uppercase";
 const selectRow =
   "flex min-h-11 items-center justify-between gap-3 border-0 border-b border-[var(--line)] py-2 font-[family-name:var(--font-sans)] text-body-lg text-[var(--ink)]";
 const select =
@@ -24,6 +28,7 @@ export function NavbarMobileFooter({ chrome }: { chrome: NavbarChrome }) {
   const signIn = useSignInLink();
   const localeConfig = useLocaleConfig();
   const close = () => chrome.setMobileOpen(false);
+  const policies = policyLinkList(usePolicyLinks(), ["SHIPPING", "REFUND", "EXCHANGE"]);
   const languages = chrome.languageOptions.length
     ? chrome.languageOptions
     : configuredLanguageOptions(localeConfig);
@@ -52,13 +57,24 @@ export function NavbarMobileFooter({ chrome }: { chrome: NavbarChrome }) {
         <HeartIcon />
         {t("account.tab.wishlist")}
       </LocaleLink>
-      <LocaleLink className={row} href="/track" onClick={close}>
-        {t("track.title")}
-      </LocaleLink>
-      {/* The market's contact page: WhatsApp, call, email and its own page (UAE-G832). */}
-      <LocaleLink className={row} href="/contact" onClick={close}>
-        {t("nav.help")}
-      </LocaleLink>
+      {/* Help & info (UAE-G848): tracking, the market's contact page (WhatsApp, call, email,
+          UAE-G832) and the policy pages this market publishes. */}
+      <section aria-labelledby="mobile-nav-help" className="mt-5 flex flex-col">
+        <h3 id="mobile-nav-help" className={groupHeading}>
+          {t("nav.helpInfo")}
+        </h3>
+        <LocaleLink className={row} href="/track" onClick={close}>
+          {t("track.title")}
+        </LocaleLink>
+        <LocaleLink className={row} href="/contact" onClick={close}>
+          {t("nav.help")}
+        </LocaleLink>
+        {policies.map((link) => (
+          <LocaleLink key={link.type} className={row} href={link.href} onClick={close}>
+            {t(link.label)}
+          </LocaleLink>
+        ))}
+      </section>
       {chrome.regionOptions.length > 0 ? (
         <label className={selectRow}>
           <span>{t("shipTo")}</span>

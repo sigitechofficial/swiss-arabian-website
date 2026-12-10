@@ -84,7 +84,7 @@ export function NavbarMobile({
                 aria-controls={`msub-${item.id}`}
                 onClick={() => chrome.setMobileGroup(expanded ? null : item.id)}
               >
-                <span>{item.label}</span>
+                <span id={`mlabel-${item.id}`}>{item.label}</span>
                 <CaretIcon />
               </button>
               <ul
@@ -94,11 +94,15 @@ export function NavbarMobile({
                 hidden={!expanded}
               >
                 <li>
+                  {/* "Shop all" reads the same whatever the CMS label's case ("All PERFUMES", UAE-G848);
+                      its name adds the group's label. */}
                   <LocaleLink
                     href={item.href}
                     onClick={() => chrome.setMobileOpen(false)}
+                    id={`mall-${item.id}`}
+                    aria-labelledby={`mall-${item.id} mlabel-${item.id}`}
                   >
-                    {t("nav.allOf", { label: item.label })}
+                    {t("nav.shopAll")}
                   </LocaleLink>
                 </li>
                 {item.groups.map((group) => (

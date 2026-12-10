@@ -18,6 +18,10 @@ vi.mock("@/features/auth/hooks/useSignInLink", () => ({
     onClick: () => undefined,
   }),
 }));
+// The market publishes a shipping and a refund page, no exchange page.
+vi.mock("@/features/site-pages/hooks/usePolicyLinks", () => ({
+  usePolicyLinks: () => ({ SHIPPING: "/pages/shipping", REFUND: "/pages/returns", PRIVACY: "/pages/privacy" }),
+}));
 vi.mock("@/lib/i18n/LocaleLink", () => ({
   LocaleLink: ({
     href,
@@ -78,6 +82,18 @@ describe("NavbarMobileFooter (C85)", () => {
         ?.getAttribute("href"),
     ).toBe("/account");
     expect(screen.queryByText("auth.signIn")).toBeNull();
+  });
+
+  it("has a Help & info group: tracking, help and the policy pages the market publishes (UAE-G848)", () => {
+    render(<NavbarMobileFooter chrome={chrome()} />);
+    const group = screen.getByRole("region", { name: "nav.helpInfo" });
+    const links = [...group.querySelectorAll("a")].map((a) => [a.textContent, a.getAttribute("href")]);
+    expect(links).toEqual([
+      ["track.title", "/track"],
+      ["nav.help", "/contact"],
+      ["checkout.frame.policy.SHIPPING", "/pages/shipping"],
+      ["checkout.frame.policy.REFUND", "/pages/returns"],
+    ]);
   });
 
   it("switches market and language from the menu", () => {
