@@ -99,7 +99,8 @@ describe("CountryMarketPrompt", () => {
   it("speaks Arabic on Arabic pages", () => {
     document.cookie = "sa-country-market=KSA; Path=/";
     inLocale("ar", <CountryMarketPrompt />);
-    expect(screen.getByRole("button", { name: "الانتقال إلى KSA" })).toBeTruthy();
+    // The Latin market name keeps its own order inside the Arabic words (bidi isolate, UAE-G922).
+    expect(screen.getByRole("button", { name: "الانتقال إلى \u2068KSA\u2069" })).toBeTruthy();
     expect(screen.getByRole("dialog").textContent).toMatch(/السعودية/);
   });
 
