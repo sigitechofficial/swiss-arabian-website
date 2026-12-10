@@ -1,10 +1,9 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import {
   BadgeCheck,
-  Bookmark,
   CreditCard,
   Crown,
   Gift,
@@ -40,7 +39,6 @@ const TAB_ICONS: Record<string, LucideIcon> = {
   "/account/employee-benefits": BadgeCheck,
   "/account/membership": Crown,
   "/account/wishlist": Heart,
-  "/account/saved": Bookmark,
   "/account/subscription": Repeat,
 };
 
@@ -56,8 +54,27 @@ const TAB_LABELS: Record<string, MessageKey> = {
   "/account/employee-benefits": "account.tab.employeeBenefits",
   "/account/membership": "account.tab.membership",
   "/account/wishlist": "account.tab.wishlist",
-  "/account/saved": "account.tab.saved",
 };
+
+/**
+ * Sections without a tab of their own mark the tab they belong to (UAE-G914: Security, Returns and
+ * Reviews showed no current section).
+ */
+const SECTION_TAB: Record<string, string> = {
+  "/account/security": "/account/profile",
+  "/account/returns": "/account/orders",
+  "/account/reviews": "/account/orders",
+  "/account/stock-alerts": "/account/wishlist",
+};
+
+/** The tab that holds `pathname`. */
+export function currentAccountTab(pathname: string, hrefs: readonly string[]): string | null {
+  if (pathname === "/account") return hrefs.includes("/account") ? "/account" : null;
+  const own = hrefs.find((href) => href !== "/account" && (pathname === href || pathname.startsWith(`${href}/`)));
+  if (own) return own;
+  const section = Object.keys(SECTION_TAB).find((path) => pathname === path || pathname.startsWith(`${path}/`));
+  return section && hrefs.includes(SECTION_TAB[section]!) ? SECTION_TAB[section]! : null;
+}
 
 export function AccountTabNav() {
   const t = useShopCopy();
@@ -72,6 +89,29 @@ export function AccountTabNav() {
       (item.href !== "/account/employee-benefits" || isEmployee) &&
       (item.href !== "/account/subscription" || subscriptionsLinked),
   );
+
+  const currentHref = currentAccountTab(
+    pathname,
+    tabs.map((item) => item.href),
+  );
+  // The strip fades at its end while more tabs wait past it (UAE-G914: no overflow cue).
+  const [moreAfter, setMoreAfter] = useState(false);
+  useEffect(() => {
+    const list = listRef.current;
+    if (!list) return;
+    const measure = () => {
+      const scrolled = Math.abs(list.scrollLeft);
+      setMoreAfter(list.scrollWidth - list.clientWidth - scrolled > 4);
+    };
+    measure();
+    list.addEventListener("scroll", measure, { passive: true });
+    const observer = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(measure);
+    observer?.observe(list);
+    return () => {
+      list.removeEventListener("scroll", measure);
+      observer?.disconnect();
+    };
+  }, [tabs.length]);
 
   // Scroll only far enough to reveal the current section. Centering it clips the first tab.
   useEffect(() => {
@@ -92,12 +132,9 @@ export function AccountTabNav() {
 
   return (
     <nav className={accountTabs} aria-label={t("account.sections")}>
-      <div className={`${accountContainer} ${accountTabsList}`} ref={listRef}>
+      <div className={`${accountContainer} ${accountTabsList}`} ref={listRef} data-more-after={moreAfter || undefined}>
         {tabs.map((item) => {
-          const active =
-            item.href === "/account"
-              ? pathname === "/account"
-              : pathname === item.href || pathname.startsWith(`${item.href}/`);
+          const active = item.href === currentHref;
           const Icon = TAB_ICONS[item.href];
 
           return (

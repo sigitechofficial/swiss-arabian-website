@@ -31,6 +31,7 @@ const noopSubscribe = () => () => {};
 export function useAccountDashboard(options: { onLogoutError?: (error: unknown) => void } = {}) {
   const user = useCurrentUser();
   const router = useLocaleRouter();
+  const copy = useShopCopy();
   const pathname = usePathname() || "/";
   const firstName = user?.firstName?.trim() || user?.fullName?.trim().split(/\s+/)[0] || "";
   // Read after hydration so the server and first client render agree.
@@ -47,14 +48,18 @@ export function useAccountDashboard(options: { onLogoutError?: (error: unknown) 
   const addresses = useApiQuery(customerAccountKeys.addresses(), listCustomerAddresses);
 
   async function logout() {
+    let signedOut = true;
     try {
       await logoutCustomer();
     } catch (error) {
+      signedOut = false;
       (options.onLogoutError ?? toastApiError)(error);
     } finally {
       endSession({ signedOut: true });
       router.push(localizeHref("/", pathname));
     }
+    // Says it worked (UAE-G932: signing out was silent).
+    if (signedOut) toast(copy("account.signedOut"), "success");
   }
 
   return {

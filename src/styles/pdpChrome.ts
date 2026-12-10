@@ -1,3 +1,5 @@
+import { tapAreaOverlay } from "@/styles/tapArea";
+
 /** Tailwind stand-ins for the product detail page. */
 
 const play = "group-data-[reveal=play]:";
@@ -28,7 +30,7 @@ export const pdpFrame =
   "relative z-[1] aspect-square w-full overflow-hidden rounded-[4px] border-[0.5px] border-[var(--line,#d9ccb4)]";
 
 export const pdpStockChip =
-  "pointer-events-none absolute top-3 left-3 z-[3] rounded-full bg-[#716960] px-3 py-1.5 text-caption font-semibold tracking-[0.12em] text-white uppercase";
+  "pointer-events-none absolute top-3 start-3 z-[3] rounded-full bg-[#716960] px-3 py-1.5 text-caption font-semibold tracking-[0.12em] text-white uppercase";
 
 /** The whole photo, never cut: an image that is not square is fitted inside the box. */
 export const pdpBottle = `absolute inset-0 h-full w-full object-contain filter-[drop-shadow(0_20px_40px_rgb(70_45_25/0.28))] ${play}animate-pdp-bottle ${play}opacity-0 motion-reduce:transform-none motion-reduce:animate-none! motion-reduce:opacity-100! motion-reduce:filter-[drop-shadow(0_20px_40px_rgb(70_45_25/0.28))]!`;
@@ -110,8 +112,12 @@ export const buySlot = "max-[767px]:block";
  * (pdpBuyDocked). Never both: the bleed margin on the fixed bar shifted it a gutter to the left
  * (stepper on the left edge, heart 2 gutters from the right).
  */
+/**
+ * The buy row wraps when it has no room (a 280px phone, or large text, UAE-G873): the button then
+ * moves under the stepper at full width instead of running out of the screen.
+ */
 export const pdpBuy =
-  "m-0 flex flex-wrap gap-3 max-[767px]:z-40 max-[767px]:flex-nowrap max-[767px]:gap-2 max-[767px]:border-t max-[767px]:border-[var(--line,#d9ccb4)] max-[767px]:bg-[var(--cream,#faf6ee)] max-[767px]:px-[var(--chrome-edge,1rem)] max-[767px]:pt-[0.625rem] max-[767px]:pb-[calc(0.625rem+env(safe-area-inset-bottom,0px))]";
+  "m-0 flex flex-wrap gap-3 max-[767px]:z-40 max-[767px]:gap-2 max-[767px]:border-t max-[767px]:border-[var(--line,#d9ccb4)] max-[767px]:bg-[var(--cream,#faf6ee)] max-[767px]:px-[var(--chrome-edge,1rem)] max-[767px]:pt-[0.625rem] max-[767px]:pb-[calc(0.625rem+env(safe-area-inset-bottom,0px))]";
 
 export const pdpBuyInline = "max-[767px]:-mx-[var(--chrome-edge,1rem)]";
 
@@ -128,7 +134,7 @@ export const pdpQtyValue =
   "min-w-[2ch] text-center text-base font-medium text-[#2a201a]";
 
 export const pdpAdd =
-  "inline-flex min-h-12 flex-[1_1_12rem] flex-wrap items-center justify-center gap-x-1.5 cursor-pointer rounded-full border border-copper! bg-copper! px-6 text-label! font-medium! tracking-[var(--tracking-mid,0.08em)] text-white! uppercase transition-[background-color,border-color] duration-[var(--dur,0.4s)] ease-[var(--ease,ease)] hover:border-copper-deep! hover:bg-copper-deep! disabled:cursor-not-allowed disabled:opacity-55 max-[767px]:min-w-0 max-[767px]:flex-[1_1_auto] max-[767px]:flex-col max-[767px]:gap-0 max-[767px]:px-3 max-[767px]:leading-[1.25] max-[767px]:text-caption! max-[767px]:tracking-[0.04em]";
+  "inline-flex min-h-12 flex-[1_1_12rem] flex-wrap items-center justify-center gap-x-1.5 cursor-pointer rounded-full border border-copper! bg-copper! px-6 text-label! font-medium! tracking-[var(--tracking-mid,0.08em)] text-white! uppercase transition-[background-color,border-color] duration-[var(--dur,0.4s)] ease-[var(--ease,ease)] hover:border-copper-deep! hover:bg-copper-deep! disabled:cursor-not-allowed disabled:opacity-55 max-[767px]:min-w-[min(100%,9rem)] max-[767px]:flex-[1_1_auto] max-[767px]:flex-col max-[767px]:gap-0 max-[767px]:px-3 max-[767px]:leading-[1.25] max-[767px]:text-caption! max-[767px]:tracking-[0.04em]";
 
 export const pdpWish =
   "inline-flex size-12 flex-none cursor-pointer items-center justify-center rounded-full border border-[var(--line,#d9ccb4)] bg-white text-[#2a201a]! transition-[border-color,color] duration-[var(--dur,0.4s)] ease-[var(--ease,ease)] hover:border-[#2a201a] aria-pressed:border-[#d4576f]! aria-pressed:text-[#d4576f]! max-[767px]:size-11 [&_svg]:size-[22px] aria-pressed:[&_svg]:fill-current";
@@ -185,7 +191,7 @@ export const notesNames =
   "font-[family-name:var(--font-display)] text-[clamp(1.125rem,1.7vw,1.5rem)] tracking-[-0.01em] text-[var(--ink,#241f1b)]";
 
 export const notesBar =
-  "relative col-start-2 mt-2 h-0.5 bg-[rgb(27_22_16/0.1)] after:absolute after:inset-y-0 after:left-0 after:w-[var(--bar,50%)] after:bg-copper after:content-['']";
+  "relative col-start-2 mt-2 h-0.5 bg-[rgb(27_22_16/0.1)] after:absolute after:inset-y-0 after:start-0 after:w-[var(--bar,50%)] after:bg-copper after:content-['']";
 
 export const notesKey = "mt-3 text-caption text-[var(--ink-2,#5b5148)]";
 
@@ -267,7 +273,7 @@ export const relatedTitle =
 
 export const relatedEm = "text-inherit not-italic";
 
-export const relatedAll =
+export const relatedAll = `${tapAreaOverlay} ` +
   "flex-none border-b border-[rgb(116_83_39/0.45)] pb-[2px] text-label font-semibold tracking-[var(--tracking-mid,0.08em)] text-copper uppercase no-underline transition-[border-color] duration-[var(--dur,0.4s)] ease-[var(--ease,ease)] hover:border-b-copper";
 
 export const relatedGrid =

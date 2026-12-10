@@ -3,7 +3,7 @@
 import { useSignInLink } from "@/features/auth/hooks/useSignInLink";
 import { LocaleLink } from "@/lib/i18n/LocaleLink";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
-import { bagCount, bagCountOnTool, navActions, navActionsBoutique, navTool, navToolIcon, navToolLabel, navToolSep } from "@/styles/siteChrome";
+import { bagCount, bagCountOnTool, navActions, navActionsBoutique, navTool, navToolIcon, navToolLabel, navToolOptional, navToolSep } from "@/styles/siteChrome";
 import { AccountIcon, BagIcon, HeartIcon } from "./NavbarIcons";
 import type { NavbarChrome } from "./useNavbarChrome";
 
@@ -14,14 +14,14 @@ export function NavbarBoutiqueActions({ chrome }: { chrome: NavbarChrome }) {
   return (
     <div className={`${navActions} ${navActionsBoutique}`} data-nav-actions>
       <LocaleLink
-        className={navTool}
+        className={`${navTool} ${navToolOptional}`}
         {...(chrome.isAuthenticated ? { href: "/account" } : signIn)}
-        aria-label={t("nav.account")}
+        aria-label={chrome.isAuthenticated ? t("nav.accountSignedIn") : t("auth.signIn")}
       >
-        <AccountIcon />
+        <AccountIcon signedIn={chrome.isAuthenticated} />
         <span className={navToolLabel}>{t("nav.account")}</span>
       </LocaleLink>
-      <LocaleLink className={navTool} href="/account/wishlist" aria-label={t("account.tab.wishlist")}>
+      <LocaleLink className={`${navTool} ${navToolOptional}`} href="/account/wishlist" aria-label={t("account.tab.wishlist")}>
         <HeartIcon />
         <span className={navToolLabel}>{t("account.tab.wishlist")}</span>
       </LocaleLink>

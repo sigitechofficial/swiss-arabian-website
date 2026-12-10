@@ -12,6 +12,7 @@ import type { StoreAreaSummary, StoreCard } from "../types";
 import { directionsUrl, storeAreaPath, storePath, telUrl } from "../utils/storeLinks";
 import { storeStatusText, type StatusTone } from "../utils/storeText";
 import { StoreMap } from "./map/StoreMap";
+import { tapArea } from "@/styles/tapArea";
 
 const TONE: Record<StatusTone, string> = {
   open: "text-[#2f6b3a]",
@@ -61,7 +62,7 @@ function StoreRow({
           <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
             <LocaleLink
               href={storePath(store)}
-              className="text-body font-semibold tracking-[-0.01em] text-sa-primary hover:text-terra"
+              className={`${tapArea} text-body font-semibold tracking-[-0.01em] text-sa-primary hover:text-terra`}
             >
               {store.name}
             </LocaleLink>
@@ -74,7 +75,8 @@ function StoreRow({
           </div>
           <p className="mt-1 text-caption leading-relaxed text-sa-secondary">{store.address}</p>
           <SaStatusLine store={store} now={now} className="mt-1 block" />
-          <div className="mt-2.5 flex flex-wrap gap-x-5 gap-y-2 text-caption font-semibold">
+          {/* Directions, call and "show on map" answer a 44px tall tap without moving (UAE-G870: 19px links). */}
+          <div className="mt-2.5 flex flex-wrap gap-x-5 gap-y-2 text-caption font-semibold [&>a]:py-[13px] [&>a]:-my-[13px] [&>button]:py-[13px] [&>button]:-my-[13px]">
             <a href={directionsUrl(store)} target="_blank" rel="noreferrer" className="text-terra hover:underline">
               {t("stores.directions")}
             </a>

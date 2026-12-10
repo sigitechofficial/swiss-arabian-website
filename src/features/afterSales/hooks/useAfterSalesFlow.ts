@@ -1,5 +1,6 @@
 "use client";
 
+import { ApiClientError } from "@/lib/api/apiError";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { readTrackingProof } from "@/features/tracking/utils/trackingProof";
 import { useHydrated } from "@/hooks/useHydrated";
@@ -260,6 +261,11 @@ export function useAfterSalesFlow({
     /** Return / exchange, whether each is offered and until when. */
     choices,
     choicesLoading: options.isLoading,
+    /**
+     * The order does not exist or is not the shopper's (UAE-G916): the flow shows a not-found state
+     * instead of steps for an order it cannot load.
+     */
+    orderMissing: options.error instanceof ApiClientError && (options.error.status === 404 || options.error.status === 403),
     /** The order's number for headings (from the backend, either mode). */
     orderNumber: options.data?.orderNumber ?? (target.mode === "guest" ? target.orderNumber : null),
     /** The number to show in headings: the Shopify number for orders from the old store (UAE-G191). */

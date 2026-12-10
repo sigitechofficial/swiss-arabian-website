@@ -1,10 +1,10 @@
-import { StorefrontShell } from "@brand-ui";
+import { CheckoutShell } from "@brand-ui";
 
-/** Checkout steps and payment returns: the checkout's own header, no shop menu (C115). */
+/** Checkout pages: the brand's checkout frame, no shop menu or search (C115, UAE-G854). */
 export default function CheckoutLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
-  return <StorefrontShell chrome="checkout">{children}</StorefrontShell>;
+  return <CheckoutShell>{children}</CheckoutShell>;
 }

@@ -74,7 +74,8 @@ describe("order refunds", () => {
   it("words parts in Arabic", () => {
     const t = createTranslator("ar", ar as never);
     const [refund] = readCustomerRefunds([split]);
-    expect(refundPartText(refund.parts[0], "AED", t)).toBe("AED 96.00 إلى بطاقتك المنتهية بـ 4242");
+    // The amount keeps its own order inside the Arabic sentence (bidi isolate, UAE-G922).
+    expect(refundPartText(refund.parts[0], "AED", t)).toBe("\u2068AED 96.00\u2069 إلى بطاقتك المنتهية بـ 4242");
     expect(refundStateDisplay("waiting_for_review", t).label).toBe("بانتظار المراجعة");
   });
 

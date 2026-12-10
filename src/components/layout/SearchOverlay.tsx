@@ -1,7 +1,7 @@
 "use client";
 
 import { ModalDialog } from "@/components/ui/ModalDialog";
-import { useRef } from "react";
+import { useMemo, useRef } from "react";
 import { LocaleLink } from "@/lib/i18n/LocaleLink";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import { AnimatePresence, m, type Variants } from "framer-motion";
@@ -9,6 +9,9 @@ import { useHeaderSearch } from "@/features/search/hooks/useHeaderSearch";
 import { formatMoney } from "@/lib/format/money";
 import { visuallyHidden } from "@/styles/siteChrome";
 import { MediaImage } from "@/components/ui/MediaImage";
+import { ForwardArrow } from "@/components/ui/ForwardArrow";
+import { SEARCH_IDLE_SHORTCUTS } from "@/features/search/constants";
+import { readRecentSearches } from "@/features/search/utils/recentSearches";
 
 // Same eased, no-slam entrance language as the mega menu (`SiteHeader`'s
 // `megaPanelVariants`) — scrim fades while the dock scales/drops in from a
@@ -65,6 +68,9 @@ export function SearchOverlay() {
     goToHit,
   } = useHeaderSearch({ limit: OVERLAY_LIMIT });
   const inputRef = useRef<HTMLInputElement>(null);
+  // Read each time the overlay opens, so a search made a moment ago is listed (browser only;
+  // the overlay is never server-rendered open).
+  const recents = useMemo(() => (open ? readRecentSearches() : []), [open]);
 
 
   return (
@@ -155,15 +161,17 @@ export function SearchOverlay() {
             </form>
 
             <div className="max-h-[min(62vh,480px)] overflow-y-auto rounded-[20px] border border-[var(--line)] bg-[var(--white)] shadow-[0_16px_48px_rgba(0,0,0,0.14)] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-              <p className="m-0 px-[18px] pt-4 pb-2 text-caption tracking-[0.08em] text-[var(--ink-2)] uppercase" hidden={hasQuery && hits.length === 0}>
-                {hasQuery ? t("search.overlay.suggestions") : t("search.overlay.hint")}
+              {/* An empty field offers the shopper's recent searches and popular ones (UAE-G847). */}
+              {hasQuery ? null : <SearchIdle recents={recents} onRecent={(q) => goToResults(q)} onLeave={() => setOpen(false)} />}
+              <p className="m-0 px-[18px] pt-4 pb-2 text-caption tracking-[0.08em] text-[var(--ink-2)] uppercase" hidden={!hasQuery || hits.length === 0}>
+                {t("search.overlay.suggestions")}
               </p>
               <ul className="m-0 list-none px-2 pt-1 pb-3" id="ai-search-results" role="listbox">
                 {hits.map((product, index) => (
                   <li key={product.id} role="presentation">
                     <LocaleLink
                       id={`ai-search-hit-${product.id}`}
-                      className="flex items-center gap-3.5 rounded-[14px] px-3 py-2.5 text-inherit no-underline transition-colors hover:bg-[var(--cream-2)] aria-selected:bg-[var(--cream-2)] rtl:flex-row-reverse rtl:text-right"
+                      className="flex items-center gap-3.5 rounded-[14px] px-3 py-2.5 text-start text-inherit no-underline transition-colors hover:bg-[var(--cream-2)] aria-selected:bg-[var(--cream-2)]"
                       href={`/products/${product.slug}`}
                       role="option"
                       aria-selected={index === activeIndex}
@@ -175,20 +183,34 @@ export function SearchOverlay() {
                       ) : (
                         <span className="block size-[52px] shrink-0 rounded-[10px] bg-[#efeae2]" aria-hidden="true" />
                       )}
+                      {/* Name, then its line, then the price on a line of its own: a long line never hides
+                          the price (UAE-G847). */}
                       <span className="min-w-0">
-                        <p className="m-0 text-body font-semibold text-[var(--ink)]">{product.title}</p>
+                        <span className="block text-body font-semibold text-[var(--ink)]">{product.title}</span>
                         {/* The price, not the subtitle: that is the short description (cut off on a
                             phone before the price) or, without one, the internal stock code. */}
                         {product.price != null ? (
-                          <p className="mt-0.5 text-label text-[var(--ink-2)] rtl:[direction:rtl]">
+                          <span className="mt-0.5 block text-label font-semibold text-[var(--ink)]">
                             {formatMoney(product.price, product.currency)}
-                          </p>
+                          </span>
                         ) : null}
                       </span>
                     </LocaleLink>
                   </li>
                 ))}
               </ul>
+              {hasQuery && hits.length ? (
+                <div className="border-t border-[var(--line)] px-2 py-2">
+                  <button
+                    type="button"
+                    className="flex min-h-11 w-full cursor-pointer items-center justify-between gap-3 rounded-[14px] border-0 bg-transparent px-3 text-start text-body-sm font-semibold text-[var(--ink)] hover:bg-[var(--cream-2)]"
+                    onClick={() => goToResults()}
+                  >
+                    {t("search.drop.allResults")}
+                    <ForwardArrow />
+                  </button>
+                </div>
+              ) : null}
               {/* The typed query's answer is on its way: placeholder rows, never "no matches" (UAE-G830). */}
               {searching && hits.length === 0 ? (
                 <div className="px-2 pb-3" role="status" aria-live="polite">
@@ -213,5 +235,57 @@ export function SearchOverlay() {
         </ModalDialog>
       ) : null}
     </AnimatePresence>
+  );
+}
+
+/** The empty field: recent searches (run again on tap) and the shop's popular ones. */
+function SearchIdle({
+  recents,
+  onRecent,
+  onLeave,
+}: {
+  recents: string[];
+  onRecent: (query: string) => void;
+  onLeave: () => void;
+}) {
+  const t = useShopCopy();
+  const kicker = "m-0 px-[18px] pt-4 pb-1 text-caption tracking-[0.08em] text-[var(--ink-2)] uppercase";
+  const row =
+    "flex min-h-11 w-full cursor-pointer items-center justify-between gap-3 rounded-[14px] border-0 bg-transparent px-3 text-start text-body-sm text-[var(--ink)] no-underline hover:bg-[var(--cream-2)]";
+  return (
+    <>
+      {recents.length ? (
+        <section aria-labelledby="ai-search-recent">
+          <h2 className={kicker} id="ai-search-recent">
+            {t("search.drop.recent")}
+          </h2>
+          <ul className="m-0 list-none px-2 pt-1 pb-1" role="list">
+            {recents.map((item) => (
+              <li key={item}>
+                <button type="button" className={row} onClick={() => onRecent(item)}>
+                  <span className="min-w-0 truncate">{item}</span>
+                  <ForwardArrow />
+                </button>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
+      <section aria-labelledby="ai-search-popular">
+        <h2 className={kicker} id="ai-search-popular">
+          {t("search.drop.popular")}
+        </h2>
+        <ul className="m-0 list-none px-2 pt-1 pb-3" role="list">
+          {SEARCH_IDLE_SHORTCUTS.map((item) => (
+            <li key={item.href}>
+              <LocaleLink href={item.href} className={row} onClick={onLeave}>
+                <span className="min-w-0 truncate">{t(item.label)}</span>
+                <ForwardArrow />
+              </LocaleLink>
+            </li>
+          ))}
+        </ul>
+      </section>
+    </>
   );
 }

@@ -110,6 +110,8 @@ function PaymentHistory() {
           const { label: labelKey, tone, kind } = paymentDisplay(order.paymentStatus);
           const label = t(labelKey);
           const detailHref = `/account/orders/${order.orderId}`;
+          // The row's links name their order (UAE-G903).
+          const shownNumber = orderDisplayNumber(order) ?? order.orderId.slice(0, 8).toUpperCase();
           return (
             <div
               key={order.orderId}
@@ -120,7 +122,7 @@ function PaymentHistory() {
               </span>
               <div className="order-1 min-w-0 lg:order-none">
                 <LocaleLink href={detailHref} className="font-mono text-caption font-semibold text-sa-primary hover:text-terra">
-                  {orderDisplayNumber(order) ?? order.orderId.slice(0, 8).toUpperCase()}
+                  {shownNumber}
                 </LocaleLink>
                 <p className="text-caption text-sa-secondary">
                   {t("account.itemCount", { count: order.itemCount })}
@@ -141,11 +143,16 @@ function PaymentHistory() {
                   <LocaleLink
                     href={`/checkout/payment/cancel?orderId=${encodeURIComponent(order.orderId)}`}
                     className="text-caption font-semibold text-terra hover:underline"
+                    aria-label={t("payments.payNowNamed", { number: shownNumber })}
                   >
                     {t("payments.payNow")}
                   </LocaleLink>
                 ) : (
-                  <LocaleLink href={detailHref} className="text-caption font-semibold text-sa-secondary hover:text-terra">
+                  <LocaleLink
+                    href={detailHref}
+                    className="text-caption font-semibold text-sa-secondary hover:text-terra"
+                    aria-label={t("orders.viewOrderNamed", { number: shownNumber })}
+                  >
                     {t("orders.viewOrderArrow")}
                   </LocaleLink>
                 )}

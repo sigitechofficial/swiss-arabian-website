@@ -517,6 +517,9 @@ function PromoForm({ value, onChange, onSubmit, disabled, busy, submitLabel, mes
           name="coupon"
           autoComplete="off"
           spellCheck={false}
+          autoCapitalize="characters"
+          autoCorrect="off"
+          enterKeyHint="done"
           placeholder={t("checkout.promoPlaceholder")}
           aria-describedby="co-promo-msg"
           aria-invalid={message?.tone === "bad" ? true : undefined}

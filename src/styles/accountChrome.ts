@@ -1,3 +1,5 @@
+import { tapArea } from "@/styles/tapArea";
+
 /**
  * Tailwind stand-ins for the signed-in account area. Same language as the bag
  * and checkout: cream page, white hairline cards, copper accents, small caps
@@ -8,11 +10,11 @@ export const accountTabs = "border-b border-[var(--line)] bg-[var(--cream,#faf6e
 
 /** Nine sections do not fit below ~1200px: the row scrolls, without a scrollbar. The padding leaves room for the focus ring. */
 export const accountTabsList =
-  "flex items-center gap-0.5 overflow-x-auto py-2.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden";
+  "flex items-center gap-0.5 overflow-x-auto py-1.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden data-[more-after]:[mask-image:linear-gradient(to_right,black_82%,transparent)] rtl:data-[more-after]:[mask-image:linear-gradient(to_left,black_82%,transparent)]";
 
 /** A pill per section, icon first. The current one is filled copper, like the primary buttons. */
 export const accountTab =
-  "inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full px-[11px] text-caption whitespace-nowrap text-[var(--ink-2,#5b5148)] no-underline transition-colors duration-200 hover:bg-[rgb(140_68_53/0.08)] hover:text-[var(--ink,#241f1b)] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--copper,#8c4435)] aria-[current=page]:bg-[var(--copper,#8c4435)] aria-[current=page]:px-3.5 aria-[current=page]:font-semibold aria-[current=page]:text-white aria-[current=page]:shadow-[0_4px_12px_rgba(140,68,53,0.22)] [&_svg]:shrink-0 [&_svg]:text-[var(--copper,#8c4435)] aria-[current=page]:[&_svg]:text-white";
+  "inline-flex h-11 shrink-0 items-center gap-1.5 rounded-full px-[11px] text-caption whitespace-nowrap text-[var(--ink-2,#5b5148)] no-underline transition-colors duration-200 hover:bg-[rgb(140_68_53/0.08)] hover:text-[var(--ink,#241f1b)] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--copper,#8c4435)] aria-[current=page]:bg-[var(--copper,#8c4435)] aria-[current=page]:px-3.5 aria-[current=page]:font-semibold aria-[current=page]:text-white aria-[current=page]:shadow-[0_4px_12px_rgba(140,68,53,0.22)] [&_svg]:shrink-0 [&_svg]:text-[var(--copper,#8c4435)] aria-[current=page]:[&_svg]:text-white";
 
 export const accountCrumbs = "pt-[clamp(1.25rem,3vh,2rem)]";
 
@@ -40,7 +42,7 @@ export const accountPanelHead =
 export const accountPanelTitle =
   "m-0 font-sans text-caption font-semibold tracking-[0.1em] text-[var(--ink)] uppercase";
 
-export const accountPanelLink =
+export const accountPanelLink = `${tapArea} ` +
   "inline-flex shrink-0 items-center gap-1 text-caption font-medium text-[var(--copper,#8c4435)] no-underline hover:underline";
 
 export const accountPanelBody = "px-6 py-5 max-[599px]:px-5";
@@ -116,8 +118,12 @@ export const orderCancelBtn =
 export const orderCancelConfirm =
   "inline-flex h-10 cursor-pointer items-center justify-center rounded-full border-0 bg-[#8c3a2b] px-5 text-caption font-semibold text-white transition-opacity [font:inherit] disabled:opacity-60";
 
-/** Progress: five numbered stops joined by a hairline that fills in copper. */
-export const orderSteps = "m-0 flex list-none items-start p-0 px-6 pt-6 pb-5 max-[599px]:px-3";
+/**
+ * Progress: five numbered stops joined by a hairline that fills in copper. Phones have about 67px
+ * per stop, less than "Confirmed" or "Out for delivery" (UAE-G926: "ConfirmedPreparing"), so there
+ * only the current stop's name shows, centred under the row; the others stay for screen readers.
+ */
+export const orderSteps = "relative m-0 flex list-none items-start p-0 px-6 pt-6 pb-5 max-[599px]:px-3 max-[599px]:pb-11";
 
 export const orderStep = "flex min-w-0 flex-1 flex-col items-center gap-2.5 text-center";
 
@@ -129,7 +135,7 @@ export const orderStepDot =
   "grid size-8 shrink-0 place-items-center rounded-full border border-[var(--line)] bg-white text-caption font-semibold text-[rgb(33_33_33/0.45)] data-[state=done]:border-[var(--copper,#8c4435)] data-[state=done]:text-[var(--copper,#8c4435)] data-[state=current]:border-[var(--copper,#8c4435)] data-[state=current]:bg-[var(--copper,#8c4435)] data-[state=current]:text-white";
 
 export const orderStepLabel =
-  "text-caption leading-tight text-[rgb(33_33_33/0.5)] data-[state=done]:text-[var(--ink,#241f1b)] data-[state=current]:font-semibold data-[state=current]:text-[var(--copper,#8c4435)]";
+  "max-[599px]:not-data-[state=current]:sr-only max-[599px]:data-[state=current]:absolute max-[599px]:data-[state=current]:inset-x-3 max-[599px]:data-[state=current]:bottom-4 max-[599px]:data-[state=current]:text-center text-caption leading-tight text-[rgb(33_33_33/0.5)] data-[state=done]:text-[var(--ink,#241f1b)] data-[state=current]:font-semibold data-[state=current]:text-[var(--copper,#8c4435)]";
 
 /** Two facts under the stepper, split by a hairline. */
 export const orderFacts =

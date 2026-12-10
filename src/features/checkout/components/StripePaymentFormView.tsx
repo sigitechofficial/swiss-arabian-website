@@ -49,6 +49,7 @@ import {
   stripePaySummaryState,
 } from "@/styles/checkoutChrome";
 import { StripeCardPaymentForm, StripePayLockIcon } from "./StripeCardPaymentForm";
+import { ForwardArrow } from "@/components/ui/ForwardArrow";
 
 export function OrderSummary({
   order,
@@ -218,7 +219,7 @@ export function StripePaymentFormView() {
           <p>{t("checkout.pay.sessionExpiredBody")}</p>
           <LocaleLink className={`${checkoutCta} ${checkoutCtaInline}`} href="/checkout/payment/cancel">
             <span>{t("checkout.state.retryPayment")}</span>
-            <b aria-hidden="true">↗</b>
+            <b aria-hidden="true"><ForwardArrow /></b>
           </LocaleLink>
         </section>
       </CheckoutStateShell>

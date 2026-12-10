@@ -11,9 +11,10 @@ const crumbItems =
  * One line (C88), never wider than the page (UAE-G927: a return's crumbs with the order number made
  * the page 429px wide at 390). Each crumb keeps its name on one line; when they do not fit, the
  * current page shortens with "…" first, then the crumbs between; "Home" keeps its width. The current
- * page is shown on phones too (UAE-G896: phones showed a lone "Home").
+ * page is shown on phones too (UAE-G896: phones showed a lone "Home"). Crumbs clip only sideways, so
+ * each link's tap area reaches above and below the line (UAE-G871: 14px tall links).
  */
-export const crumbsList = `${crumbItems} min-w-0 overflow-hidden text-caption [&_li]:min-w-0 [&_li]:shrink [&_li]:overflow-hidden [&_li]:text-ellipsis [&_li]:whitespace-nowrap [&_li:first-child]:shrink-0 [&_li[aria-current=page]]:shrink-[4] [&_li[aria-current=page]]:font-normal [&_li[aria-current=page]]:text-[var(--ink-2,#6b5f53)]`;
+export const crumbsList = `${crumbItems} min-w-0 overflow-x-clip text-caption [&_a]:py-[13px] [&_li]:min-w-0 [&_li]:shrink [&_li]:overflow-x-clip [&_li]:text-ellipsis [&_li]:whitespace-nowrap [&_li:first-child]:shrink-0 [&_li[aria-current=page]]:shrink-[4] [&_li[aria-current=page]]:font-normal [&_li[aria-current=page]]:text-[var(--ink-2,#6b5f53)]`;
 
 /** Same plain crumbs as every other page: the current page is not bolded or darkened. */
 export const checkoutCrumbsList = crumbsList;

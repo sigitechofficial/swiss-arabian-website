@@ -1,20 +1,11 @@
-import type { Metadata } from "next";
-import { routeTranslator } from "@/lib/i18n/routeLocale";
-import { Suspense } from "react";
-import { AccountWishlistPageView, PageLoading } from "@brand-ui";
+import { permanentPageRedirect } from "@/lib/i18n/pageRedirect";
+import { routeLocale } from "@/lib/i18n/routeLocale";
+import { serverLocaleConfig } from "@/lib/i18n/serverLocaleConfig";
 
-export async function generateMetadata(): Promise<Metadata> {
-  const { t } = await routeTranslator();
-  return {
-    title: t("pages.title.saved"),
-  };
-}
-
+/**
+ * Saved Items was the wishlist under a second name and tab (UAE-G917): one saved list, the wishlist.
+ * Old links and bookmarks go there.
+ */
 export default async function AccountSavedPage() {
-  const { t } = await routeTranslator();
-  return (
-    <Suspense fallback={<PageLoading label="Loading saved items…" labelKey="savedItems" fill />}>
-      <AccountWishlistPageView title={t("pages.title.saved")} />
-    </Suspense>
-  );
+  await permanentPageRedirect("/account/wishlist", await routeLocale(), await serverLocaleConfig());
 }

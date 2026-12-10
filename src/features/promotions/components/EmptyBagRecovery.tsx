@@ -46,11 +46,14 @@ export function EmptyBagRecovery({
                 ) : (
                   <span className={emptyBagPh} aria-hidden="true" />
                 )}
-                <div className="flex min-w-0 flex-col pr-10">
+                <div className="flex min-w-0 flex-col pe-10">
                   {product.slug ? (
+                    // The whole card opens the product (UAE-G869: a 16px name was the only target);
+                    // the add button comes later and sits above this layer.
                     <LocaleLink
                       href={`/products/${product.slug}`}
                       onClick={() => trackClick(group)}
+                      className="after:absolute after:inset-0 after:content-['']"
                     >
                       <p className={emptyBagName}>{product.title}</p>
                     </LocaleLink>

@@ -71,6 +71,9 @@ export function CouponForm() {
           name="coupon"
           autoComplete="off"
           spellCheck={false}
+          autoCapitalize="characters"
+          autoCorrect="off"
+          enterKeyHint="done"
           aria-label={t("promotions.coupon.label")}
           aria-invalid={fieldError ? true : undefined}
           placeholder={

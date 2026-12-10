@@ -321,7 +321,8 @@ function mapProduct(
     id: raw.productId,
     slug: raw.slug,
     title: raw.name,
-    subtitle: stripHtml(raw.shortDescription) || raw.sku || undefined,
+    // A shopper-facing line: never the SKU (UAE-G847: search suggestions and cards showed codes).
+    subtitle: stripHtml(raw.shortDescription) || undefined,
     description: descriptionPlain,
     descriptionHtml: descriptionHtml || undefined,
     price,
@@ -442,7 +443,7 @@ export function mapProductDetail(raw: ApiProductDetailData): ProductDetail | nul
     id: product.productId,
     slug: product.slug,
     title: product.name,
-    subtitle: brandName || rangeCollection?.name || variant?.sku || undefined,
+    subtitle: brandName || rangeCollection?.name || undefined,
     description: descriptionPlain,
     descriptionHtml: descriptionHtml || undefined,
     seoTitle: product.seoTitle?.trim() || undefined,

@@ -27,6 +27,7 @@ import {
   useStripeCardPayment,
 } from "../hooks/useStripeCardPayment";
 import { useStripeWalletPayment } from "../hooks/useStripeWalletPayment";
+import { ForwardArrow } from "@/components/ui/ForwardArrow";
 
 function LockIcon() {
   return (
@@ -182,7 +183,7 @@ export function StripeCardPaymentForm({
                 ? t("subs.checkout.processing")
                 : t("checkout.confirmation.payNow")}
             </span>
-            <b aria-hidden="true">↗</b>
+            <b aria-hidden="true"><ForwardArrow /></b>
           </button>
         </>
       )}

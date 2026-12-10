@@ -21,7 +21,8 @@ describe("coupon error copy", () => {
       context: { reason: "MIN_ORDER", remainingAmount: "75.00", minOrderAmount: "300.00" },
     });
     expect(couponErrorMessage(error, "AED")).toBe("Spend AED 75.00 more to use this code.");
-    expect(couponErrorMessage(error, "SAR", createTranslator("ar", ar))).toBe("أنفق SAR 75.00 لاستخدام هذا الرمز.");
+    // The amount keeps its own order inside the Arabic sentence (bidi isolate, UAE-G922).
+    expect(couponErrorMessage(error, "SAR", createTranslator("ar", ar))).toBe("أنفق \u2068SAR 75.00\u2069 لاستخدام هذا الرمز.");
   });
 
   it("names the minimum when the server sends no remaining amount (gap 78)", () => {

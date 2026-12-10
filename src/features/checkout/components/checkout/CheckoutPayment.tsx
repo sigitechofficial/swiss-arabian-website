@@ -31,6 +31,7 @@ import { LocaleLink } from "@/lib/i18n/LocaleLink";
 import { TextWithLinks, linkSlots } from "@/lib/i18n/TextWithLinks";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import { usePolicyLinks } from "@/features/site-pages/hooks/usePolicyLinks";
+import { ForwardArrow } from "@/components/ui/ForwardArrow";
 
 type CheckoutPaymentProps = {
   methods: PaymentMethodOption[];
@@ -248,7 +249,7 @@ export function CheckoutPayment({
       >
         {submitting ? <ButtonSpinner /> : null}
         <span>{ctaLabel}</span>
-        {submitting ? null : <b aria-hidden="true">↗</b>}
+        {submitting ? null : <b aria-hidden="true"><ForwardArrow /></b>}
       </button>
       <CheckoutLegal />
     </>

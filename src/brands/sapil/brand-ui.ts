@@ -31,6 +31,8 @@ export { SubscriptionsPageView } from "@/features/subscriptions/components/Subsc
 
 // --- shell (StorefrontShell, error and 404 chrome) ---
 export { SapilStorefrontShell as StorefrontShell } from "./components/shell/SapilStorefrontShell";
+// Sapil keeps its full frame on checkout (its own checkout page and chrome).
+export { SapilCheckoutShell as CheckoutShell } from "./components/shell/SapilCheckoutShell";
 export { SapilCrashFallback as CrashFallback } from "./components/states/SapilErrorViews";
 export { SapilShopUnavailableView as ShopUnavailableView } from "./components/states/SapilShopUnavailableView";
 

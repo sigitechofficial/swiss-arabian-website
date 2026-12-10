@@ -11,6 +11,7 @@ import {
 } from "../types/omnichannel";
 import { rewardsDate } from "../utils/loyaltyDates";
 import { useMarketTimeZone } from "@/lib/storefront/MarketTimeZoneProvider";
+import { tapArea } from "@/styles/tapArea";
 
 export type OmnichannelRefreshControl = {
   visible: boolean;
@@ -37,7 +38,7 @@ function RefreshControl({
         aria-label={
           control.busy ? omni.refreshing : omni.refresh
         }
-        className="text-caption font-semibold text-terra hover:underline disabled:cursor-not-allowed disabled:opacity-60 disabled:no-underline"
+        className={`${tapArea} text-caption font-semibold text-terra hover:underline disabled:cursor-not-allowed disabled:opacity-60 disabled:no-underline`}
       >
         {control.busy ? omni.refreshing : omni.refresh}
       </button>
@@ -180,7 +181,7 @@ export function OmnichannelRewardsCard({
         </p>
         <LocaleLink
           href="/faq#contact"
-          className="mt-4 inline-flex text-caption font-semibold text-terra hover:underline"
+          className={`${tapArea} mt-4 inline-flex text-caption font-semibold text-terra hover:underline`}
         >
           {omni.contact}
         </LocaleLink>

@@ -129,7 +129,7 @@ export function ConsentBanner() {
                 <button
                   type="button"
                   onClick={openChoices}
-                  className="inline-flex min-h-11 cursor-pointer items-center px-1 align-middle font-medium underline underline-offset-4 sm:hidden"
+                  className="inline-flex min-h-11 max-w-full cursor-pointer items-center px-1 text-start align-middle font-medium underline underline-offset-4 sm:hidden"
                 >
                   {copy("consentManage")}
                 </button>
@@ -138,8 +138,9 @@ export function ConsentBanner() {
           </p>
           {managing ? null : (
             // Phone: Reject all and Accept all side by side at equal width (Manage choices is on the
-            // words' line above); wider screens: all three in a row.
-            <div className="shrink-0 gap-2 [display:grid] [grid-template-columns:repeat(2,minmax(0,1fr))] [width:100%] sm:items-center sm:[display:flex] sm:[width:auto]">
+            // words' line above), one above the other when large text needs it (UAE-G873); wider
+            // screens: all three in a row.
+            <div className="shrink-0 gap-2 [display:grid] [grid-template-columns:repeat(auto-fit,minmax(min(100%,9rem),1fr))] [width:100%] sm:items-center sm:[display:flex] sm:[width:auto]">
               <button
                 type="button"
                 onClick={openChoices}

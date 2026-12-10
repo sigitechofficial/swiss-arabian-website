@@ -39,6 +39,7 @@ import {
   stripePayStateTitle,
   stripePayTrust,
 } from "@/styles/checkoutChrome";
+import { ForwardArrow } from "@/components/ui/ForwardArrow";
 
 const ELEMENT_ID = "paymob-elements";
 
@@ -129,7 +130,7 @@ export function PaymobPaymentFormView() {
           <p>{t("checkout.pay.sessionExpiredBody")}</p>
           <LocaleLink className={`${checkoutCta} ${checkoutCtaInline}`} href="/checkout/payment/cancel">
             <span>{t("checkout.state.retryPayment")}</span>
-            <b aria-hidden="true">↗</b>
+            <b aria-hidden="true"><ForwardArrow /></b>
           </LocaleLink>
         </section>
       </CheckoutStateShell>
@@ -222,7 +223,7 @@ export function PaymobPaymentFormView() {
                           ? t("checkout.pay.payAmount", { amount: total })
                           : t("checkout.confirmation.payNow")}
                     </span>
-                    <b aria-hidden="true">↗</b>
+                    <b aria-hidden="true"><ForwardArrow /></b>
                   </button>
                   <p className={stripePayTrust}>
                     <LockIcon />

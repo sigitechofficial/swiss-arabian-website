@@ -43,6 +43,7 @@ import { useAddressCountries } from "../hooks/useAddressCountries";
 import { AccountPageShell } from "./AccountPageShell";
 import { AccountPageTitle } from "./AccountPageTitle";
 import { formatPhoneNumber } from "@/components/ui/phone/usePhoneNumberField";
+import { tapArea } from "@/styles/tapArea";
 
 function Field({
   label,
@@ -328,6 +329,8 @@ function AddressCard({
   const place = [address.city, province].filter(Boolean).join(", ");
   const country = countryLabel(address.countryCode, locale, address.country);
   const isDefault = address.isDefaultShipping || address.isDefaultBilling;
+  // Which address a button acts on (UAE-G903: every card had the same Edit / Remove).
+  const which = line || name;
 
   return (
     <article
@@ -362,7 +365,7 @@ function AddressCard({
             <span className="font-normal text-sa-secondary">{t("address.removeConfirm")}</span>
             <button
               type="button"
-              className="text-[#b4483f] hover:underline disabled:opacity-50"
+              className={`${tapArea} text-[#b4483f] hover:underline disabled:opacity-50`}
               disabled={busy}
               onClick={onDelete}
             >
@@ -378,24 +381,26 @@ function AddressCard({
           </>
         ) : (
           <>
-            <button type="button" className="text-terra hover:underline disabled:opacity-50" disabled={busy} onClick={onEdit}>
+            <button type="button" className={`${tapArea} text-terra hover:underline disabled:opacity-50`} disabled={busy} onClick={onEdit} aria-label={t("account.editNamed", { name: which })}>
               {t("account.edit")}
             </button>
             {!address.isDefaultShipping || !address.isDefaultBilling ? (
               <button
                 type="button"
-                className="text-terra hover:underline disabled:opacity-50"
+                className={`${tapArea} text-terra hover:underline disabled:opacity-50`}
                 disabled={busy}
                 onClick={onDefault}
+                aria-label={t("address.setDefaultNamed", { name: which })}
               >
                 {t("address.setDefault")}
               </button>
             ) : null}
             <button
               type="button"
-              className="ms-auto text-sa-secondary hover:text-[#b4483f] disabled:opacity-50"
+              className={`${tapArea} ms-auto text-sa-secondary hover:text-[#b4483f] disabled:opacity-50`}
               disabled={busy}
               onClick={() => setConfirming(true)}
+              aria-label={t("account.removeNamed", { name: which })}
             >
               {t("account.remove")}
             </button>
@@ -434,7 +439,7 @@ export function AccountAddressesPageView() {
             <button
               type="button"
               onClick={() => void list.refetch()}
-              className="mt-4 text-caption font-semibold text-terra hover:underline"
+              className={`${tapArea} mt-4 text-caption font-semibold text-terra hover:underline`}
             >
               {t("tryAgain")}
             </button>

@@ -28,6 +28,7 @@ import {
   fldSelectTrigger,
 } from "@/styles/checkoutChrome";
 import { Select } from "@/components/ui/select/Select";
+import { FieldErrorText, fieldErrorId, fieldErrorProps, useFieldError, useFieldErrorMap } from "./FieldErrors";
 import type { AddressFields, AddressParts } from "../../utils/addressSnapshot";
 import type { AddressFormatField, AddressPartKey } from "@/features/account/utils/addressRegions";
 
@@ -93,6 +94,12 @@ export function CheckoutDelivery({
   const t = useShopCopy();
   const locale = useShopLocale();
   const region = regionSet ? regionSetLabels(regionSet, t) : null;
+  // Fields Place order found incomplete: text under each, tied to its control (UAE-G883).
+  const errorsByName = useFieldErrorMap();
+  const err = (name: string) => fieldErrorProps(errorsByName, name);
+  const regionError = { error: errorsByName["delEmirate"] ?? null, errorId: fieldErrorId("delEmirate") };
+  const countryError = { error: errorsByName["delCountry"] ?? null, errorId: fieldErrorId("delCountry") };
+  const phoneError = { error: errorsByName["delPhone"] ?? null };
   // The country's address format (UAE-G827), for a new address: a prefilled address in the classic
   // lines (a saved one) stays editable as it is.
   const hasParts = Object.values(parts ?? {}).some((value) => value?.trim());
@@ -106,12 +113,14 @@ export function CheckoutDelivery({
                 name="delAddr1"
                 required
                 minLength={3}
+                {...err("delAddr1")}
                 placeholder={t("address.streetPlaceholder")}
                 value={shipping.address1}
                 countryCode={countryCode}
                 onChange={onAddress1}
                 onResolved={onPlace}
               />
+              <FieldErrorText name="delAddr1" />
             </label>
   );
   const address2Field = (
@@ -139,13 +148,16 @@ export function CheckoutDelivery({
                 required
                 autoComplete="address-level2"
                 {...bind("city")}
+                {...err("delCity")}
               />
+              <FieldErrorText name="delCity" />
             </label>
   );
   // The country's regions (admin Settings → Address regions); a country without a list takes the
   // region as optional text, so its addresses can always be completed.
   const regionField = (
     regionSet ? (
+              <>
               <Select
                 label={region?.label ?? t("address.kind.region")}
                 placeholder={
@@ -165,7 +177,11 @@ export function CheckoutDelivery({
                 className={fldSelectRoot}
                 labelClassName={fldSelectLabel}
                 triggerClassName={fldSelectTrigger}
+                invalid={Boolean(regionError.error)}
+                describedBy={regionError.error ? regionError.errorId : undefined}
               />
+              <FieldErrorText name="delEmirate" className="col-span-full -mt-2" />
+              </>
             ) : (
               <label className={fld}>
                 <span>
@@ -200,7 +216,9 @@ export function CheckoutDelivery({
                   aria-label={postalRequired ? t("checkout.form.postal") : t("checkout.form.postalOptional")}
                   autoComplete="postal-code"
                   {...bind("postalCode")}
+                  {...err("delPostal")}
                 />
+                <FieldErrorText name="delPostal" />
               </label>
             ) : null
   );
@@ -221,7 +239,9 @@ export function CheckoutDelivery({
             placeholder="you@example.com"
             value={email}
             onChange={(event) => onEmail(event.target.value)}
+            {...err("email")}
           />
+          <FieldErrorText name="email" />
         </label>
         {destinations && destinations.length > 0 ? (
           <Select
@@ -236,8 +256,11 @@ export function CheckoutDelivery({
             className={`${fldSelectRoot} col-span-full`}
             labelClassName={fldSelectLabel}
             triggerClassName={fldSelectTrigger}
+            invalid={Boolean(countryError.error)}
+            describedBy={countryError.error ? countryError.errorId : undefined}
           />
         ) : null}
+        <FieldErrorText name="delCountry" className="col-span-full -mt-2" />
         {addressPicker}
         {savedAddress ?? (
           <>
@@ -250,7 +273,9 @@ export function CheckoutDelivery({
                 autoComplete="name"
                 placeholder={t("checkout.form.namePlaceholder")}
                 {...bind("fullName")}
+                {...err("delName")}
               />
+              <FieldErrorText name="delName" />
             </label>
             {/* Not a <label>: it would name the country button, not the number (U109). */}
             <div className={fldFull}>
@@ -263,6 +288,7 @@ export function CheckoutDelivery({
                 name="delPhone"
                 required
                 value={shipping.phone}
+                error={phoneError.error ?? undefined}
                 onChange={onPhone}
                 defaultCountry={destinations ? countryCode || null : undefined}
               />
@@ -325,8 +351,10 @@ function AddressPartField({
   const t = useShopCopy();
   const label = t(`address.part.${field.key}` as Parameters<typeof t>[0]);
   const name = `delPart-${field.key}`;
+  const problem = useFieldError(name);
   if (areas && areas.length) {
     return (
+      <>
       <Select
         label={label}
         placeholder={t("address.part.areaSelect")}
@@ -339,7 +367,11 @@ function AddressPartField({
         className={fldSelectRoot}
         labelClassName={fldSelectLabel}
         triggerClassName={fldSelectTrigger}
+        invalid={Boolean(problem.error)}
+        describedBy={problem.error ? problem.errorId : undefined}
       />
+      <FieldErrorText name={name} className="-mt-2" />
+      </>
     );
   }
   return (
@@ -361,7 +393,9 @@ function AddressPartField({
         autoComplete={field.key === "area" ? "address-level2" : "off"}
         value={value}
         onChange={(event) => onChange(event.target.value)}
+        {...problem.props}
       />
+      <FieldErrorText name={name} />
     </label>
   );
 }

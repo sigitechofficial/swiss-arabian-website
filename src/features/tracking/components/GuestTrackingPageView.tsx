@@ -29,6 +29,7 @@ import { useGuestTracking } from "../hooks/useOrderTrackingLookup";
 import { OrderTrackingPanel } from "./OrderTrackingPanel";
 import { useMarketTimeZone } from "@/lib/storefront/MarketTimeZoneProvider";
 import { orderDisplayNumber } from "@/features/orders/utils/orderDisplayNumber";
+import { ForwardArrow } from "@/components/ui/ForwardArrow";
 
 /**
  * Public order tracking. Proof is the customer's own sign-in, or for a guest the link from the
@@ -113,12 +114,12 @@ export function GuestTrackingPageView({ orderNumber }: { orderNumber: string }) 
                 href={`/account/orders/${encodeURIComponent(summary.orderId)}`}
               >
                 <span>{t("track.viewFullOrder")}</span>
-                <b aria-hidden="true">↗</b>
+                <b aria-hidden="true"><ForwardArrow /></b>
               </LocaleLink>
             ) : (
               <LocaleLink className={`${checkoutCta} ${checkoutCtaInline}`} href="/products">
                 <span>{t("track.continueShopping")}</span>
-                <b aria-hidden="true">↗</b>
+                <b aria-hidden="true"><ForwardArrow /></b>
               </LocaleLink>
             )}
             <LocaleLink className={checkoutLink} href="/">
@@ -172,7 +173,7 @@ export function GuestTrackingPageView({ orderNumber }: { orderNumber: string }) 
             </label>
             <button type="submit" className={checkoutCta}>
               <span>{t("track.trackOrder")}</span>
-              <b aria-hidden="true">↗</b>
+              <b aria-hidden="true"><ForwardArrow /></b>
             </button>
           </div>
         </form>

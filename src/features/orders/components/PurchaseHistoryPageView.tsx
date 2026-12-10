@@ -19,6 +19,7 @@ import {
 import { useCustomerOrders } from "../hooks/useCustomerOrders";
 import { useMarketTimeZone } from "@/lib/storefront/MarketTimeZoneProvider";
 import { orderDisplayNumber } from "@/features/orders/utils/orderDisplayNumber";
+import { tapArea } from "@/styles/tapArea";
 
 const ACTION_CLASS =
   "flex h-8 items-center gap-1.5 rounded border px-3 text-caption font-semibold transition-colors";
@@ -32,6 +33,10 @@ function OrderRow({ order }: { order: OrderSummaryApi }) {
   const action = order.customerState.primaryAction;
   const detailHref = `/account/orders/${order.orderId}`;
   const shipmentNote = order.shipment ? shipmentStatusLabel(order.shipment.status, t) : null;
+  // Links say which order they open (UAE-G903: two unnamed links per order, on every order).
+  const number = orderDisplayNumber(order);
+  const named = (key: "orders.viewDetailsNamed" | "orders.completePaymentNamed" | "orders.trackOrderNamed") =>
+    number ? t(key, { number }) : undefined;
 
   return (
     <article className="overflow-hidden rounded-lg border border-sa-border bg-page">
@@ -48,7 +53,8 @@ function OrderRow({ order }: { order: OrderSummaryApi }) {
         </p>
         <LocaleLink
           href={detailHref}
-          className="text-caption font-medium text-sa-primary transition-colors hover:text-terra"
+          className={`${tapArea} text-caption font-medium text-sa-primary transition-colors hover:text-terra`}
+          aria-label={named("orders.viewDetailsNamed")}
         >
           {t("orders.viewDetails")}
         </LocaleLink>
@@ -68,7 +74,7 @@ function OrderRow({ order }: { order: OrderSummaryApi }) {
               </span>
               <LocaleLink
                 href={subscriptionHref(order.subscription)}
-                className="text-body-sm font-semibold text-sa-primary underline-offset-2 hover:text-terra hover:underline"
+                className={`${tapArea} text-body-sm font-semibold text-sa-primary underline-offset-2 hover:text-terra hover:underline`}
               >
                 {subscriptionBoxLine(order.subscription, t, locale)}
               </LocaleLink>
@@ -95,6 +101,7 @@ function OrderRow({ order }: { order: OrderSummaryApi }) {
             <LocaleLink
               href={`/checkout/payment/cancel?orderId=${encodeURIComponent(order.orderId)}`}
               className={`${ACTION_CLASS} border-terra bg-terra text-white hover:bg-[#a25e48]`}
+              aria-label={named("orders.completePaymentNamed")}
             >
               {t("orders.completePaymentArrow")}
             </LocaleLink>
@@ -102,17 +109,11 @@ function OrderRow({ order }: { order: OrderSummaryApi }) {
             <LocaleLink
               href={`${detailHref}#tracking`}
               className={`${ACTION_CLASS} border-sa-border text-sa-primary hover:border-terra hover:text-terra`}
+              aria-label={named("orders.trackOrderNamed")}
             >
               {t("orders.trackOrderArrow")}
             </LocaleLink>
-          ) : (
-            <LocaleLink
-              href={detailHref}
-              className={`${ACTION_CLASS} border-sa-border text-sa-primary hover:border-terra hover:text-terra`}
-            >
-              {t("orders.viewOrderArrow")}
-            </LocaleLink>
-          )}
+          ) : null}
         </div>
       </div>
     </article>
@@ -215,7 +216,7 @@ export function PurchaseHistoryPageView() {
 
           <p className={`${accountContainer} pt-6 text-caption text-sa-muted`}>
             {t("orders.guestPrompt")}{" "}
-            <LocaleLink className="text-terra underline underline-offset-2" href="/track">
+            <LocaleLink className={`${tapArea} text-terra underline underline-offset-2`} href="/track">
               {t("orders.guestLink")}
             </LocaleLink>
             {t("orders.guestEnd")}

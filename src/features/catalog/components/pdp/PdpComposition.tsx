@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useMemo, useState, type CSSProperties, type ReactNode } from "react";
-import { useMediaQuery } from "@/hooks/useMediaQuery";
 import type { MessageKey } from "@/lib/i18n/messages";
 import { linkSlots, TextWithLinks } from "@/lib/i18n/TextWithLinks";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
@@ -84,11 +83,15 @@ function productCode(product: CatalogProduct): string | null {
 function CompItem({
   label,
   open,
+  isDefault,
   onToggle,
   children,
 }: {
   label: string;
+  /** Picked by the shopper (or the desktop rotation). */
   open: boolean;
+  /** The desktop tabs' first panel before anything is picked; the phone accordion keeps it closed. */
+  isDefault: boolean;
   onToggle: () => void;
   children: ReactNode;
 }) {
@@ -99,7 +102,7 @@ function CompItem({
           {label} <span className={compMark} aria-hidden="true" />
         </button>
       </h3>
-      <div className={compPanel} role="tabpanel" hidden={!open}>
+      <div className={`${compPanel} ${isDefault && !open ? "max-[767px]:hidden" : ""}`} role="tabpanel" hidden={!open && !isDefault}>
         {children}
       </div>
     </div>
@@ -145,11 +148,11 @@ export function PdpComposition({
     });
   }, [content.story, content.wear, content.authenticity, showNotes, shippingCopy, hasDetails]);
 
-  // Tabs on desktop (one panel stays open) and an accordion below 767px,
-  // where every item starts closed. Until the shopper picks a tab (or the
-  // rotation moves on), the open tab is that default for the screen size.
-  const isMobile = useMediaQuery("(max-width: 767px)");
-  const defaultTab: TabId | null = isMobile ? null : compositionTabs[0]?.id ?? "story";
+  // Tabs on desktop (one panel stays open) and an accordion below 767px, where every item starts
+  // closed. The default is the same at every width, so the server's HTML is the page the shopper
+  // gets (UAE-G864: it rendered the first panel open, then phones closed it after loading): the
+  // first tab is selected, and on phones CSS keeps its panel closed until an item is tapped.
+  const defaultTab: TabId = compositionTabs[0]?.id ?? "story";
   const [chosenTab, setChosenTab] = useState<TabId | null | undefined>(undefined);
   const [tabsPaused, setTabsPaused] = useState(false);
   const activeTab = chosenTab === undefined ? defaultTab : chosenTab;
@@ -217,10 +220,12 @@ export function PdpComposition({
             <CompItem
               key={tab.id}
               label={tab.id === "notes" ? notesHeading : t(tab.label)}
-              open={activeTab === tab.id}
+              open={chosenTab === tab.id}
+              isDefault={chosenTab === undefined && tab.id === defaultTab}
               onToggle={() => {
                 setTabsPaused(true);
-                setChosenTab(tab.id);
+                // An accordion: tapping the open item closes it.
+                setChosenTab((current) => (current === tab.id ? null : tab.id));
               }}
             >
               {tab.id === "story" ? <p className={compositionIntro}>{content.story}</p> : null}

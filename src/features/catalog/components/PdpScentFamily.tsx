@@ -2,7 +2,6 @@
 
 import { LocaleLink } from "@/lib/i18n/LocaleLink";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
-import { bottle } from "@/styles/landingChrome";
 import { useQuery } from "@tanstack/react-query";
 import { catalogKeys, fetchProducts, fetchScentGroup } from "../api/catalog.service";
 import type { CatalogProduct } from "../constants/catalogProducts";
@@ -47,17 +46,16 @@ export function PdpScentFamily({
     retry: false,
     staleTime: 60_000,
   });
-  const sameScent = new Set([current.id, ...(bottles.data ?? []).map((bottle) => bottle.id)]);
 
-  const fromFamily = (query.data?.products ?? [])
-    .map((product) => toCatalogProduct(product))
-    .filter((product) => product.slug);
   // Only products of the same family: other products of a collection are not this
-  // product's family (UAE-G183: gift sets and unrelated perfumes were listed).
-  const seen = new Set<string>();
-  const items = fromFamily
+  // product's scents (UAE-G183: gift sets and unrelated perfumes were listed). Other scents only:
+  // this one and its bottles and sizes are PdpOtherBottles (UAE-G201, UAE-G859: this looked like a
+  // picker of the current scent). A product with no photo is left out, never a blank tile.
+  const seen = new Set<string>([current.id, ...(bottles.data ?? []).map((bottle) => bottle.id)]);
+  const items = (query.data?.products ?? [])
+    .map((product) => toCatalogProduct(product))
     .filter((product) => {
-      if (!product.slug || sameScent.has(product.id) || seen.has(product.id)) return false;
+      if (!product.slug || !product.imageUrl || seen.has(product.id)) return false;
       seen.add(product.id);
       return true;
     })
@@ -76,31 +74,24 @@ export function PdpScentFamily({
 
   return (
     <section className="m-0 min-w-0" aria-labelledby="pdp-scents-heading">
-      <p className="mb-3 text-body" id="pdp-scents-heading">
-        {t("pdp.scentFamily.heading")}
-      </p>
+      <h2 className="mb-3 text-body font-semibold" id="pdp-scents-heading">
+        {t("pdp.sameFamily")}
+      </h2>
       <ul className="m-0 flex w-full min-w-0 list-none flex-wrap items-start gap-3 p-0">
         {items.map((product) => {
           return (
             <li className="w-[92px] shrink-0" key={product.id}>
               <LocaleLink
-                className="grid gap-1.5 text-xs leading-snug text-inherit no-underline"
+                className="grid min-w-0 gap-1.5 text-xs leading-snug text-inherit no-underline [overflow-wrap:anywhere]"
                 href={`/products/${product.slug}`}
               >
-                {product.imageUrl ? (
-                  <MediaImage
-                    className="aspect-square w-full rounded-lg border border-[#241f1b]/12 bg-white object-contain"
-                    src={product.imageUrl}
-                    alt=""
-                    width={240}
-                    height={240}
-                  />
-                ) : (
-                  <span
-                    className={`${bottle} aspect-square w-full rounded-lg border border-[#241f1b]/12 bg-white`}
-                    aria-hidden="true"
-                  />
-                )}
+                <MediaImage
+                  className="aspect-square w-full rounded-lg border border-[#241f1b]/12 bg-white object-contain"
+                  src={product.imageUrl!}
+                  alt=""
+                  width={240}
+                  height={240}
+                />
                 <span>{product.title}</span>
                 {sharedTitles.has(titleKey(product)) && product.formatLabel ? (
                   <span className="text-[var(--ink-2)]">{product.formatLabel}</span>

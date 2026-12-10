@@ -24,6 +24,7 @@ import {
 import { useOmnichannelCopy } from "./useOmnichannelCopy";
 import { rewardsDate } from "../utils/loyaltyDates";
 import { useMarketTimeZone } from "@/lib/storefront/MarketTimeZoneProvider";
+import { tapArea } from "@/styles/tapArea";
 
 function pointsLabel(points: number, t: Translator): string {
   const formatted = formatPoints(Math.abs(points));
@@ -73,7 +74,7 @@ function OnlineActivity({
           <button
             type="button"
             onClick={onRetry}
-            className="mt-4 text-caption font-semibold text-terra hover:underline"
+            className={`${tapArea} mt-4 text-caption font-semibold text-terra hover:underline`}
           >
             {t("tryAgain")}
           </button>
@@ -123,7 +124,7 @@ function OnlineActivity({
               type="button"
               onClick={onLoadMore}
               disabled={loadingMore}
-              className="mt-4 text-caption font-semibold text-terra hover:underline disabled:opacity-60"
+              className={`${tapArea} mt-4 text-caption font-semibold text-terra hover:underline disabled:opacity-60`}
             >
               {omni.loadMoreOnline}
             </button>
@@ -182,7 +183,7 @@ function StoreActivity({
           <button
             type="button"
             onClick={onRetry}
-            className="mt-4 text-caption font-semibold text-terra hover:underline"
+            className={`${tapArea} mt-4 text-caption font-semibold text-terra hover:underline`}
           >
             {t("tryAgain")}
           </button>
@@ -240,7 +241,7 @@ function StoreActivity({
               type="button"
               onClick={onLoadMore}
               disabled={loadingMore}
-              className="mt-4 text-caption font-semibold text-terra hover:underline disabled:opacity-60"
+              className={`${tapArea} mt-4 text-caption font-semibold text-terra hover:underline disabled:opacity-60`}
             >
               {omni.loadMore}
             </button>

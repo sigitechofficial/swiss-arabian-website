@@ -28,8 +28,8 @@ import {
   cartEmptyRails,
   cartEmptyState,
   cartHint,
-  cartExtrasCol,
   cartItemsCol,
+  cartRails,
   cartLayout,
   cartLinesCard,
   cartPageCount,
@@ -88,6 +88,7 @@ import { ReturnTermsNote } from "@/features/afterSales/components/ReturnTermsNot
 import { CartPaymentConfirmingNotice } from "./CartPaymentConfirmingNotice";
 import { CartUnavailableItems } from "./CartUnavailableItems";
 import { PopperBurstLayer, useBundleCelebration } from "./BundleCelebration";
+import { ForwardArrow } from "@/components/ui/ForwardArrow";
 
 function sizeLabelFor(product: CatalogProduct, t: Translator) {
   const concentration = product.concentration
@@ -296,9 +297,10 @@ export function CartPageView() {
                           ) : null}
                           <div className={cartRowActions}>
                             <span className={cartRowQty}>
+                              {/* Named after the line's product (UAE-G903: every line had the same three buttons). */}
                               <button
                                 type="button"
-                                aria-label={copy("cart.line.decrease")}
+                                aria-label={copy("cart.line.decreaseNamed", { name: line.title })}
                                 disabled={line.isSellable === false}
                                 onClick={() =>
                                   setLineQuantity(
@@ -312,7 +314,7 @@ export function CartPageView() {
                               <span dir="ltr">{line.quantity}</span>
                               <button
                                 type="button"
-                                aria-label={copy("cart.line.increase")}
+                                aria-label={copy("cart.line.increaseNamed", { name: line.title })}
                                 disabled={
                                   line.isSellable === false || atLineLimit(line)
                                 }
@@ -327,6 +329,7 @@ export function CartPageView() {
                               type="button"
                               className={cartRowRemove}
                               onClick={() => removeLine(line)}
+                              aria-label={copy("cart.line.removeNamed", { name: line.title })}
                             >
                               {copy("account.remove")}
                             </button>
@@ -349,20 +352,6 @@ export function CartPageView() {
                   )}
                   <PromotionProgressRail surface="cart" />
                 </div>
-              </div>
-
-              {/* Suggestions load after the bag: on phones they come after the order summary, so
-                  nothing that arrives late pushes the checkout button down (C52). On desktop they
-                  stay in the left column under the bag. */}
-              <div className={cartExtrasCol}>
-                {missThis.length ? (
-                  <MissThisSwiper
-                    products={missThis}
-                    addingSlug={null}
-                    onAdd={(p) => addFromCart(p)}
-                  />
-                ) : null}
-                <PromotionQuickAdd surface="cart" />
               </div>
 
               <aside
@@ -463,6 +452,18 @@ export function CartPageView() {
                   <span>{copy("cart.page.ssl")}</span>
                 </div>
               </aside>
+              {/* Suggestions come after the summary: on phones the Checkout button is no longer pushed
+                  below them (UAE-G852); on wider screens they stay under the bag lines. */}
+              <div className={cartRails}>
+                {missThis.length ? (
+                  <MissThisSwiper
+                    products={missThis}
+                    addingSlug={null}
+                    onAdd={(p) => addFromCart(p)}
+                  />
+                ) : null}
+                <PromotionQuickAdd surface="cart" />
+              </div>
               <CartStickyCheckout
                 total={amountPayable ?? total ?? null}
                 currency={currency ?? null}

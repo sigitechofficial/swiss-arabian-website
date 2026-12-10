@@ -25,7 +25,9 @@ export function CmsTextBlock({ data }: Props) {
   const align =
     data.alignment === "center"
       ? "text-center"
-      : data.alignment === "right"
+      : // The admin's "left" / "right" follow the reading direction, so one setting serves every
+        // language: start and end (UAE-G872).
+        data.alignment === "right"
         ? "text-end"
         : "text-start";
 

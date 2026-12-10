@@ -208,6 +208,12 @@ html:is(:lang(ar), :lang(fa), :lang(ur), :lang(ps), :lang(sd), :lang(ug), :lang(
   --animate-mega-shimmer: mega-shimmer 1.4s ease-in-out infinite;
 }
 
+/* The navigation bar (NavigationProgress, UAE-G850): fills quickly, then slows; it never ends on its own. */
+@keyframes nav-progress {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(0.92); }
+}
+
 @keyframes pdp-bottle-arrive {
   0% {
     opacity: 0;

@@ -182,7 +182,7 @@ export function PdpBuyBar({ product, cartLine, onQuantityChange, offerPrice }: P
           )}
 
           {/* Saves to the customer's wishlist through the backend. Sends signed-out shoppers to sign in. */}
-          <WishlistHeartButton productId={product.id} size="pdp" className={pdpWish} />
+          <WishlistHeartButton productId={product.id} productName={product.title} size="pdp" className={pdpWish} />
         </div>
       </div>
 

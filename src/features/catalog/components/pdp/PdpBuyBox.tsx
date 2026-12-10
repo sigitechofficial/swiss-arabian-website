@@ -22,7 +22,7 @@ import {
 } from "@/styles/pdpChrome";
 import type { CartLine } from "@/stores/useCartStore";
 import type { CatalogProduct } from "../../constants/catalogProducts";
-import { hasProductPrice } from "../../utils/productPrice";
+import { canBuyNow, hasProductPrice } from "../../utils/productPrice";
 import { noteDotColor } from "../../constants/productDetailContent";
 import type { StorefrontPdpMetafields } from "../../types/pdpMetafields";
 import type { StorefrontReviewSummary } from "../../types/pdpReviews";
@@ -75,10 +75,11 @@ export function PdpBuyBox({
   const [offersOpen, setOffersOpen] = useState(false);
   const [quantity, setQuantity] = useState(1);
   const offerOpenerRef = useRef<HTMLElement | null>(null);
+  // A product that can't be bought now promises no delivery (UAE-G846: a sold-out PDP said
+  // "Delivered in 1-2 days").
+  const buyable = canBuyNow(product);
   // Same-day dispatch cut-off of the market's delivery, counted live (UAE-G105).
-  const cutoffMinutes = useMinutesToCutoff(
-    product.isSellable !== false ? orderCutoff : null,
-  );
+  const cutoffMinutes = useMinutesToCutoff(buyable ? orderCutoff : null);
   const cutoffLine = cutoffMinutes == null ? null : orderCutoffLine(cutoffMinutes, t);
   const earnPreview = useProductEarnPreview({
     unitPrice: product.price,
@@ -153,7 +154,7 @@ export function PdpBuyBox({
 
       <EarnPreviewNote preview={earnPreview.preview} />
 
-      {daysLine || thresholdLine || cutoffLine ? (
+      {(buyable && daysLine) || thresholdLine || cutoffLine ? (
         <ul className={pdpPromises} role="list">
           {cutoffLine ? (
             <li className={pdpPromise} data-order-cutoff>
@@ -164,7 +165,7 @@ export function PdpBuyBox({
               <span>{cutoffLine}</span>
             </li>
           ) : null}
-          {daysLine ? (
+          {buyable && daysLine ? (
             <li className={pdpPromise}>
               <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
                 <path d="M2.5 13.5v-8h9v8zM11.5 8h3.2l2.8 3v2.5h-2" />
@@ -192,7 +193,7 @@ export function PdpBuyBox({
       {share ? <PdpShare url={share.url} title={product.title} image={share.image} /> : null}
       <PdpScentFamily current={product} familyCode={familyCode} zoneCode={zoneCode} />
       {/* No offers on a product that can't be bought right now (gap 32). */}
-      {hasProductPrice(product) && product.isSellable !== false && product.inStock !== false ? (
+      {buyable ? (
         <OffersForYou
           product={product}
           quantity={quantity}

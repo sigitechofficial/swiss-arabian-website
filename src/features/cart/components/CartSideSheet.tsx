@@ -327,7 +327,7 @@ export function CartSideSheet() {
                               onClick={() =>
                                 setLineQuantity(line, Math.max(1, line.quantity - 1))
                               }
-                              aria-label={copy("cart.line.decreaseQty")}
+                              aria-label={copy("cart.line.decreaseNamed", { name: line.title })}
                               disabled={line.isSellable === false}
                             >
                               <Minus size={13} />
@@ -338,7 +338,7 @@ export function CartSideSheet() {
                               onClick={() =>
                                 setLineQuantity(line, line.quantity + 1)
                               }
-                              aria-label={copy("cart.line.increaseQty")}
+                              aria-label={copy("cart.line.increaseNamed", { name: line.title })}
                               disabled={
                                 line.isSellable === false || atLineLimit(line)
                               }
@@ -350,6 +350,7 @@ export function CartSideSheet() {
                             type="button"
                             className={drawerLineRemove}
                             onClick={() => removeLine(line)}
+                            aria-label={copy("cart.line.removeNamed", { name: line.title })}
                           >
                             {copy("account.remove")}
                           </button>

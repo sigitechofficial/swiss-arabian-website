@@ -1,8 +1,6 @@
 "use client";
 
-import { usePathname } from "next/navigation";
 import { PageLoading } from "@/components/ui";
-import { stripLocalePrefix } from "@/lib/i18n/localePath";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import { AccountPageShell } from "@/features/account/components/AccountPageShell";
 import { AccountPageTitle } from "@/features/account/components/AccountPageTitle";
@@ -15,6 +13,7 @@ import { useAccountWishlist } from "../hooks/useAccountWishlist";
 import { useCardOffers } from "@/features/promotions/hooks/useCardOffers";
 import { WishlistHeartButton } from "./WishlistHeartButton";
 import { wishlistBand, wishlistGrid } from "@/styles/shopChrome";
+import { tapArea } from "@/styles/tapArea";
 
 type AccountWishlistPageViewProps = {
   title: string;
@@ -26,9 +25,8 @@ export function AccountWishlistPageView({ title }: AccountWishlistPageViewProps)
   const t = useShopCopy();
   // Gap 37: saved items show the same offer line and promo price as the collection grid.
   const cardOffer = useCardOffers((items ?? []).map((item) => item.productId));
-  // The same view serves both addresses; the title is translated, so read the path.
-  const pathname = stripLocalePrefix(usePathname() || "/");
-  const listPath = pathname.startsWith("/account/saved") ? "/account/saved" : "/account/wishlist";
+  // One saved list (UAE-G917: /account/saved now goes here).
+  const listPath = "/account/wishlist";
 
   return (
     <AccountPageShell>
@@ -50,7 +48,7 @@ export function AccountWishlistPageView({ title }: AccountWishlistPageViewProps)
             <button
               type="button"
               onClick={() => void refetch()}
-              className="mt-4 text-caption font-semibold text-terra hover:underline"
+              className={`${tapArea} mt-4 text-caption font-semibold text-terra hover:underline`}
             >
               {t("tryAgain")}
             </button>
@@ -91,7 +89,7 @@ export function AccountWishlistPageView({ title }: AccountWishlistPageViewProps)
                     onClick={() => {
                       void clear.unwrap().finally(() => setConfirmClear(false));
                     }}
-                    className="cursor-pointer font-semibold text-terra hover:underline disabled:opacity-50"
+                    className={`${tapArea} cursor-pointer font-semibold text-terra hover:underline disabled:opacity-50`}
                   >
                     {clear.isPending ? t("wishlist.removing") : t("wishlist.yesClear")}
                   </button>
@@ -117,7 +115,9 @@ export function AccountWishlistPageView({ title }: AccountWishlistPageViewProps)
             <div className={wishlistBand}>
                 <ul className={wishlistGrid} role="list" aria-busy={isFetching}>
                   {cards.map(({ item, card }) => {
-                    const heart = <WishlistHeartButton productId={item.productId} />;
+                    const heart = (
+                      <WishlistHeartButton productId={item.productId} productName={card?.title ?? item.product?.name ?? undefined} />
+                    );
                     if (!card) {
                       return (
                         <li

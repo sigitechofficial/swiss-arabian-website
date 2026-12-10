@@ -1,11 +1,17 @@
 "use client";
 
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useState, useSyncExternalStore, type ReactNode } from "react";
 import { usePathname } from "next/navigation";
 import { useLocaleRouter } from "@/lib/i18n/useLocaleRouter";
 import { PageLoading } from "@/components/ui";
 import { signInHref } from "@/features/auth/utils/signInHref";
 import { useAuthStore } from "@/stores/useAuthStore";
+import { hasStoredSession } from "@/lib/auth/token";
+
+/** The stored session is read once per render; nothing announces a change to it here. */
+function noSubscription(): () => void {
+  return () => {};
+}
 
 export function AuthGuard({
   children,
@@ -28,6 +34,11 @@ export function AuthGuard({
   // The moment this page opened: a sign-out after it happened here.
   const [openedAt] = useState(() => Date.now());
   const signedOutHere = signedOutAt !== null && signedOutAt >= openedAt;
+  // A browser with a stored session draws the page at once while the session is checked (UAE-G913:
+  // every account page sat on a full-page "Checking session" for 1-3 s). Its data waits for the check
+  // (shopper calls wait for the session, UAE-G911); a refused session still goes to sign in.
+  // The server cannot see the session cookie: hydration uses its answer (false), then the browser's.
+  const storedSession = useSyncExternalStore(noSubscription, hasStoredSession, () => false);
 
   useEffect(() => {
     if (!bootstrapped || !requireAuth) return;
@@ -41,6 +52,7 @@ export function AuthGuard({
   }, [bootstrapped, isAuthenticated, signedOutHere, requireAuth, router, pathname]);
 
   if (!bootstrapped) {
+    if (storedSession) return children;
     return checking ?? <PageLoading label="Checking session…" labelKey="session" fill />;
   }
 

@@ -25,6 +25,7 @@ import {
 } from "../types/employeeBenefits";
 import { rewardsSyncedAt } from "@/features/loyalty/utils/loyaltyDates";
 import { useMarketTimeZone } from "@/lib/storefront/MarketTimeZoneProvider";
+import { tapArea } from "@/styles/tapArea";
 
 function Card({ children }: { children: ReactNode }) {
   return (
@@ -95,7 +96,7 @@ function LoyaltyAside() {
         <p className="mt-2 text-body-sm leading-relaxed text-sa-primary">{copy.loyaltyUnavailable}</p>
       )}
       <p className="mt-3 max-w-[560px] text-label leading-relaxed text-sa-secondary">{copy.loyaltyUnchanged}</p>
-      <LocaleLink href="/account/rewards" className="mt-3 inline-block text-label font-semibold text-terra hover:underline">
+      <LocaleLink href="/account/rewards" className={`${tapArea} mt-3 inline-block text-label font-semibold text-terra hover:underline`}>
         {copy.rewardsSeparate}
       </LocaleLink>
     </Card>
@@ -225,7 +226,7 @@ function AdminLinkNote() {
   return (
     <Card>
       <p className="max-w-[560px] text-body-sm leading-relaxed text-sa-primary">{copy.adminLink}</p>
-      <LocaleLink href="/account/rewards" className="mt-4 inline-block text-label font-semibold text-terra hover:underline">
+      <LocaleLink href="/account/rewards" className={`${tapArea} mt-4 inline-block text-label font-semibold text-terra hover:underline`}>
         {copy.rewardsSeparate}
       </LocaleLink>
       <AcceptInvitationForm />

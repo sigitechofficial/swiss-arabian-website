@@ -9,6 +9,7 @@ import {
   getTranslator,
   loadMessages,
   messageFilesFor,
+  withoutBidiIsolates,
 } from "./messages";
 
 /** Every language file next to English (`src/messages/<locale>.json`). */
@@ -129,5 +130,32 @@ describe("loading and formatting", () => {
     expect(t("home")).toBe("Accueil");
     expect(t("tryAgain")).toBe("Try again");
     expect(formatMessage("fr", {}, "no.such.key")).toBe("no.such.key");
+  });
+});
+
+/** UAE-G922: a value inside an Arabic sentence kept its order only by luck ("+965…" read reordered). */
+describe("bidi isolation of values", () => {
+  const messages = { note: "يُستخدم الرقم الأساسي ({phone}).", hi: "Hi {name}", n: { one: "{count} item", other: "{count} items" } };
+
+  // Written as escapes: the marks are invisible.
+  it("wraps a value that can reorder in a first-strong isolate on right-to-left pages", () => {
+    expect(formatMessage("ar", messages, "note", { phone: "+965 5000 0101" })).toBe(
+      "يُستخدم الرقم الأساسي (\u2068+965 5000 0101\u2069).",
+    );
+    expect(formatMessage("ar", messages, "hi", { name: "sara@example.com" })).toBe("Hi \u2068sara@example.com\u2069");
+  });
+
+  it("leaves plain numbers and Arabic-only values as they are", () => {
+    expect(formatMessage("ar", messages, "n", { count: 3 })).toBe("3 items");
+    expect(formatMessage("ar", messages, "hi", { name: "سارة" })).toBe("Hi سارة");
+  });
+
+  it("leaves left-to-right pages and empty values as they were", () => {
+    expect(formatMessage("en", messages, "hi", { name: "Sara" })).toBe("Hi Sara");
+    expect(formatMessage("ar", messages, "hi", { name: "" })).toBe("Hi ");
+  });
+
+  it("can take the marks out again for text sent to a server", () => {
+    expect(withoutBidiIsolates(formatMessage("ar", messages, "hi", { name: "Oud 01" }))).toBe("Hi Oud 01");
   });
 });

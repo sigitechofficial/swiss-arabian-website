@@ -111,14 +111,14 @@ function PlainMessage({ message, onDismiss, onCta }: Props) {
       >
         <p className="m-0">
           <strong className="font-medium">{message.title}</strong>
-          {message.body ? <span className="ml-2 opacity-90">{message.body}</span> : null}
+          {message.body ? <span className="ms-2 opacity-90">{message.body}</span> : null}
         </p>
         {message.ctaLabel && message.ctaUrl ? (
           <a href={message.ctaUrl} onClick={onCta} className="underline" data-onsite-cta>
             {message.ctaLabel}
           </a>
         ) : null}
-        <button type="button" onClick={onDismiss} aria-label={t("promo.close")} className="ml-2 cursor-pointer text-lg leading-none">
+        <button type="button" onClick={onDismiss} aria-label={t("promo.close")} className="ms-2 cursor-pointer text-lg leading-none">
           ×
         </button>
       </div>
@@ -144,7 +144,7 @@ function PlainMessage({ message, onDismiss, onCta }: Props) {
           type="button"
           onClick={onDismiss}
           aria-label={t("promo.close")}
-          className="absolute right-3 top-3 flex size-8 cursor-pointer items-center justify-center rounded-full text-xl leading-none hover:bg-black/5"
+          className="absolute end-3 top-3 flex size-8 cursor-pointer items-center justify-center rounded-full text-xl leading-none hover:bg-black/5"
         >
           ×
         </button>

@@ -4,7 +4,7 @@
 // tile is 4:5). Before, the main photo used object-cover and the hover photo was drawn 126% wide,
 // so wide shots (a box beside the bottle) lost their sides.
 const ingredients =
-  "before:pointer-events-none before:absolute before:top-0 before:left-0 before:z-[4] before:aspect-[4/5] before:w-full before:origin-center before:scale-100 before:rounded-[4px] before:bg-center before:bg-no-repeat before:opacity-0 before:transition-[opacity,transform] before:duration-[0.6s] before:ease-[ease] before:will-change-[opacity,transform] before:content-[''] before:[background-image:var(--ingredients-bg)] before:bg-white before:[background-size:contain] motion-reduce:before:transition-none [@media(hover:hover)_and_(pointer:fine)]:hover:before:opacity-100";
+  "before:pointer-events-none before:absolute before:top-0 before:start-0 before:z-[4] before:aspect-[4/5] before:w-full before:origin-center before:scale-100 before:rounded-[4px] before:bg-center before:bg-no-repeat before:opacity-0 before:transition-[opacity,transform] before:duration-[0.6s] before:ease-[ease] before:will-change-[opacity,transform] before:content-[''] before:[background-image:var(--ingredients-bg)] before:bg-white before:[background-size:contain] motion-reduce:before:transition-none [@media(hover:hover)_and_(pointer:fine)]:hover:before:opacity-100";
 
 export const productCard = "group relative overflow-hidden";
 

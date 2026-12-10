@@ -160,28 +160,39 @@ export function Toaster() {
   }, [show]);
 
   const api = useMemo(() => ({ toast: show }), [show]);
+  // Held while the shopper points at or tabs into it; a toast with an action waits to be closed
+  // (UAE-G899: it left after 4-6 s whatever the shopper was doing).
+  const [held, setHeld] = useState(false);
+  const stays = Boolean(state.action);
 
   useEffect(() => {
-    if (!state.open) return;
+    if (!state.open || held || stays) return;
     const id = window.setTimeout(() => setState((prev) => ({ ...prev, open: false })), toastMs(state.tone));
     return () => window.clearTimeout(id);
-  }, [state.open, state.message, state.tone]);
+  }, [state.open, state.message, state.tone, held, stays]);
 
+  // The brand's colours: its ink for news and success, its danger and warning colours (UAE-G899:
+  // a fixed green that was not the brand's).
   const toneClass = {
-    success: "bg-[#2e7d4f]",
-    error: "bg-[#c0392b]",
-    info: "bg-ink",
-    warning: "bg-gold",
+    success: "bg-brand-ink",
+    error: "bg-[var(--sa-action-danger,var(--brand-ink))]",
+    info: "bg-brand-ink",
+    warning: "bg-[var(--sa-action-warning,var(--brand-ink))]",
   }[state.tone];
 
   return (
     <ToastContext.Provider value={api}>
       {state.open && !claimed ? (
-        // Top centre under the header, so it never covers sticky bars at the bottom.
-        <div className="pointer-events-none fixed inset-x-0 top-20 z-[1400] flex justify-center px-4">
+        // Top centre just under the header at every width (UAE-G899: a fixed 80px sat over the
+        // taller headers), so it never covers sticky bars at the bottom either.
+        <div className="pointer-events-none fixed inset-x-0 top-[calc(var(--site-header-h,9.25rem)+0.75rem)] z-[1400] flex justify-center px-4">
           <div
             className={`pointer-events-auto flex max-w-md items-start gap-3 rounded-md px-4 py-3 text-sm text-white shadow-[0_12px_32px_rgba(44,36,29,0.18)] ${toneClass}`}
             role={toastRole(state)}
+            onMouseEnter={() => setHeld(true)}
+            onMouseLeave={() => setHeld(false)}
+            onFocus={() => setHeld(true)}
+            onBlur={() => setHeld(false)}
           >
             <p className="m-0">{state.message}</p>
             {state.action ? (

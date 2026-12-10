@@ -4,7 +4,7 @@ export const pageContainer =
   "mx-auto w-full max-w-[var(--chrome-content-max,1200px)] px-[var(--chrome-edge,1rem)] min-[1200px]:px-0";
 
 export const skipLink =
-  "absolute top-[-3rem] left-4 z-[200] rounded-[2px] bg-[var(--ink,#241f1b)] px-4 py-[0.65rem] text-white transition-[top] duration-200 ease-[var(--ease,ease)] focus:top-4";
+  "absolute top-[-3rem] start-4 z-[200] rounded-[2px] bg-[var(--ink,#241f1b)] px-4 py-[0.65rem] text-white transition-[top] duration-200 ease-[var(--ease,ease)] focus:top-4";
 
 export const visuallyHidden = "sr-only";
 
@@ -66,7 +66,7 @@ export const topbarFlagImg =
 export const topbarFlagOnTrigger = "shadow-[0_0_0_1px_rgba(255,255,255,0.28)]";
 
 export const navShell =
-  "flex min-h-14 items-center justify-between gap-6 py-2 transition-[padding,min-height,gap] duration-[0.45s] ease-[cubic-bezier(0.22,1,0.36,1)] max-[1200px]:grid max-[1200px]:min-h-14 max-[1200px]:grid-cols-[auto_minmax(0,1fr)_auto] max-[1200px]:items-center max-[1200px]:overflow-visible max-[1200px]:py-[0.6rem]";
+  "@container/navshell flex min-h-14 items-center justify-between gap-6 py-2 transition-[padding,min-height,gap] duration-[0.45s] ease-[cubic-bezier(0.22,1,0.36,1)] max-[1200px]:grid max-[1200px]:min-h-14 max-[1200px]:grid-cols-[auto_minmax(0,1fr)_auto] max-[1200px]:items-center max-[1200px]:overflow-visible max-[1200px]:py-[0.6rem]";
 
 export const navShellMinimal =
   "min-[1201px]:grid min-[1201px]:min-h-[92px] min-[1201px]:grid-cols-[1fr_auto_1fr] min-[1201px]:items-center";
@@ -74,16 +74,20 @@ export const navShellMinimal =
 export const navStart =
   "max-[1200px]:col-start-1 max-[1200px]:flex max-[1200px]:items-center max-[1200px]:justify-self-start min-[1201px]:hidden";
 
+/*
+ * The header's icon buttons and logo are sized in px, not rem (UAE-G873): with the phone's text set
+ * to 200% they doubled and pushed the bag off the screen. Text still grows; 44px stays the tap size.
+ */
 export const navToggle =
-  "hidden max-[1200px]:inline-grid max-[1200px]:size-11 max-[1200px]:cursor-pointer max-[1200px]:place-content-center max-[1200px]:gap-[5px] max-[1200px]:justify-self-start max-[1200px]:border-0 max-[1200px]:bg-transparent max-[1200px]:[&>span:not(.sr-only)]:block max-[1200px]:[&>span:not(.sr-only)]:h-0.5 max-[1200px]:[&>span:not(.sr-only)]:w-[22px] max-[1200px]:[&>span:not(.sr-only)]:bg-[#241f1b] max-[1200px]:[&>span:not(.sr-only)]:transition-[transform,opacity] max-[1200px]:[&>span:not(.sr-only)]:duration-300 aria-expanded:max-[1200px]:[&>span:nth-child(1)]:translate-y-[7px] aria-expanded:max-[1200px]:[&>span:nth-child(1)]:rotate-45 aria-expanded:max-[1200px]:[&>span:nth-child(2)]:opacity-0 aria-expanded:max-[1200px]:[&>span:nth-child(3)]:-translate-y-[7px] aria-expanded:max-[1200px]:[&>span:nth-child(3)]:-rotate-45";
+  "hidden max-[1200px]:inline-grid max-[1200px]:size-[44px] max-[1200px]:cursor-pointer max-[1200px]:place-content-center max-[1200px]:gap-[5px] max-[1200px]:justify-self-start max-[1200px]:border-0 max-[1200px]:bg-transparent max-[1200px]:[&>span:not(.sr-only)]:block max-[1200px]:[&>span:not(.sr-only)]:h-0.5 max-[1200px]:[&>span:not(.sr-only)]:w-[22px] max-[1200px]:[&>span:not(.sr-only)]:bg-[#241f1b] max-[1200px]:[&>span:not(.sr-only)]:transition-[transform,opacity] max-[1200px]:[&>span:not(.sr-only)]:duration-300 aria-expanded:max-[1200px]:[&>span:nth-child(1)]:translate-y-[7px] aria-expanded:max-[1200px]:[&>span:nth-child(1)]:rotate-45 aria-expanded:max-[1200px]:[&>span:nth-child(2)]:opacity-0 aria-expanded:max-[1200px]:[&>span:nth-child(3)]:-translate-y-[7px] aria-expanded:max-[1200px]:[&>span:nth-child(3)]:-rotate-45";
 
 export const iconBtn =
-  "relative grid size-11 cursor-pointer place-items-center rounded-full border-0 bg-transparent text-[#241f1b]! transition-[color,background] duration-300 hover:bg-[#ece0c9] hover:text-copper!";
+  "relative grid size-[44px] cursor-pointer place-items-center rounded-full border-0 bg-transparent text-[#241f1b]! transition-[color,background] duration-300 hover:bg-[#ece0c9] hover:text-copper!";
 
 export const navStartSearch = "hidden max-[1200px]:inline-grid";
 
 export const brandLink =
-  "me-auto inline-flex min-w-0 items-center justify-self-start overflow-visible bg-transparent no-underline max-[1200px]:col-start-2 max-[1200px]:m-0 max-[1200px]:justify-self-center [&_img]:block [&_img]:h-auto [&_img]:max-h-10 [&_img]:w-auto [&_img]:max-w-[min(160px,100%)] [&_img]:origin-center [&_img]:bg-transparent [&_img]:object-contain [&_img]:transition-transform [&_img]:duration-[0.45s] [&_img]:ease-[cubic-bezier(0.22,1,0.36,1)] [&_img]:[transform:translateZ(0)_scale(1)] max-[767px]:[&_img]:max-h-8 max-[767px]:[&_img]:max-w-[min(120px,40vw)] max-[1200px]:[&_img]:max-h-8 max-[1200px]:[&_img]:max-w-[min(128px,42vw)]";
+  "me-auto inline-flex min-w-0 items-center justify-self-start overflow-visible bg-transparent no-underline max-[1200px]:col-start-2 max-[1200px]:m-0 max-[1200px]:justify-self-center [&_img]:block [&_img]:h-auto [&_img]:max-h-[40px] [&_img]:w-auto [&_img]:max-w-[min(160px,100%)] [&_img]:origin-center [&_img]:bg-transparent [&_img]:object-contain [&_img]:transition-transform [&_img]:duration-[0.45s] [&_img]:ease-[cubic-bezier(0.22,1,0.36,1)] [&_img]:[transform:translateZ(0)_scale(1)] max-[767px]:[&_img]:max-h-8 max-[767px]:[&_img]:max-w-[min(120px,40vw)] max-[1200px]:[&_img]:max-h-8 max-[1200px]:[&_img]:max-w-[min(128px,42vw)]";
 
 export const brandLinkMinimal =
   "min-[1201px]:col-start-2 min-[1201px]:m-0 min-[1201px]:justify-self-center min-[1201px]:[&_img]:max-h-[58px]";
@@ -106,10 +110,17 @@ export const bagCount =
   "absolute top-1 inset-e-1 grid h-4 min-w-4 place-items-center rounded-full bg-copper px-1 text-caption font-semibold text-white";
 
 export const bagCountOnTool =
-  "top-[-7px] right-[-8px] text-caption leading-none";
+  "top-[-7px] end-[-8px] text-caption leading-none";
 
 export const navTool =
-  "inline-flex min-w-[58px] cursor-pointer flex-col items-center justify-center gap-[0.22rem] overflow-visible border-0 bg-transparent px-[0.4rem] py-[0.15rem] text-caption! leading-none font-normal! tracking-[0.08em] text-[#241f1b]! uppercase no-underline [font-family:inherit]! max-[1200px]:min-w-0 max-[1200px]:gap-0 max-[1200px]:px-[0.3rem] max-[767px]:min-h-11 max-[767px]:min-w-11 [&_svg]:block [&_svg]:size-[22px] [&_svg]:text-[#241f1b]";
+  "inline-flex min-w-[58px] cursor-pointer flex-col items-center justify-center gap-[0.22rem] overflow-visible border-0 bg-transparent px-[0.4rem] py-[0.15rem] text-caption! leading-none font-normal! tracking-[0.08em] text-[#241f1b]! uppercase no-underline [font-family:inherit]! max-[1200px]:min-w-0 max-[1200px]:gap-0 max-[1200px]:px-[5px] max-[767px]:min-h-[44px] max-[767px]:min-w-[44px] [&_svg]:block [&_svg]:size-[22px] [&_svg]:text-[#241f1b]";
+
+/**
+ * Account and wishlist step out of the phone header when it has no room (UAE-G873: at 200% text the
+ * bag was pushed off the screen); both stay in the phone menu. The width is in rem, so it follows the
+ * text size: a 360px phone at normal size keeps them.
+ */
+export const navToolOptional = "@max-[20rem]/navshell:hidden";
 
 export const navToolLabel =
   "text-caption leading-none font-normal tracking-[0.08em] uppercase max-[1200px]:hidden";
@@ -225,10 +236,10 @@ export const mobileNavClose =
 export const mobileNavList = "m-0 flex list-none flex-col p-0";
 
 export const mobileNavLink =
-  "flex w-full cursor-pointer items-center justify-between gap-4 border-0 border-b border-[#e2d6c0] bg-transparent py-[0.85rem] text-left font-[family-name:var(--font-sans)] text-title-sm! text-[#241f1b]! no-underline hover:text-copper! [&_svg]:size-3.5 [&_svg]:shrink-0 [&_svg]:text-copper [&_svg]:transition-transform [&_svg]:duration-300 aria-expanded:[&_svg]:rotate-180";
+  "flex w-full cursor-pointer items-center justify-between gap-4 border-0 border-b border-[#e2d6c0] bg-transparent py-[0.85rem] text-start font-[family-name:var(--font-sans)] text-title-sm! text-[#241f1b]! no-underline hover:text-copper! [&_svg]:size-3.5 [&_svg]:shrink-0 [&_svg]:text-copper [&_svg]:transition-transform [&_svg]:duration-300 aria-expanded:[&_svg]:rotate-180";
 
 export const mobileNavSub =
-  "m-0 list-none py-1 pr-0 pb-2 pl-3 [&_a]:block [&_a]:py-[0.55rem] [&_a]:font-[family-name:var(--font-sans)] [&_a]:text-body-sm [&_a]:text-[#5b5148] [&_a]:no-underline [&_a]:hover:text-copper";
+  "m-0 list-none py-1 pe-0 pb-2 ps-3 [&_a]:block [&_a]:py-[0.55rem] [&_a]:font-[family-name:var(--font-sans)] [&_a]:text-body-sm [&_a]:text-[#5b5148] [&_a]:no-underline [&_a]:hover:text-copper";
 
 // A group heading looks the same with or without its own link ("HAIR MIST" was a big bold link
 // next to the small "TYPE" / "COLLECTIONS" labels, C48): its link keeps the label's size and colour.
@@ -236,7 +247,7 @@ export const mobileNavSubLabel =
   "pt-[0.6rem] pb-[0.2rem] text-caption font-semibold tracking-[0.12em] text-[#a89a86] uppercase [&_a]:py-0! [&_a]:text-caption! [&_a]:text-inherit! [&_a]:font-[inherit]! [&_a]:hover:text-copper!";
 
 export const navSearchDrop =
-  "absolute top-[calc(100%+14px)] left-0 w-[min(92vw,520px)] border border-[#e4d8c6] bg-white pt-0 pb-5 text-start shadow-[0_18px_40px_rgba(44,36,29,0.1)] before:absolute before:top-[-7px] before:left-[22px] before:size-3 before:rotate-45 before:border-t before:border-l before:border-[#e4d8c6] before:bg-white before:content-['']";
+  "absolute top-[calc(100%+14px)] start-0 w-[min(92vw,520px)] border border-[#e4d8c6] bg-white pt-0 pb-5 text-start shadow-[0_18px_40px_rgba(44,36,29,0.1)] before:absolute before:top-[-7px] before:start-[22px] before:size-3 before:rotate-45 before:border-t before:border-l before:border-[#e4d8c6] before:bg-white before:content-['']";
 
 export const navSearchDropBlock = "px-5 pt-[1.1rem]";
 

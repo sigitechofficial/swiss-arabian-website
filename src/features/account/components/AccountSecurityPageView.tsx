@@ -11,6 +11,8 @@ import { accountBtnPrimary, accountInputClass } from "../constants/accountForm";
 import { accountContainer } from "../constants/accountLayout";
 import { AccountPageShell } from "./AccountPageShell";
 import { AccountPageTitle } from "./AccountPageTitle";
+import { PasswordRevealButton } from "@/components/ui/PasswordRevealButton";
+import { tapArea } from "@/styles/tapArea";
 
 function PasswordField({
   id,
@@ -27,34 +29,36 @@ function PasswordField({
 }) {
   const t = useShopCopy();
   const [visible, setVisible] = useState(false);
+  const errorId = `${id}-error`;
+  // The label names the field; the reveal button sits beside the input, outside the label (UAE-G923).
   return (
-    <label className="block">
-      <span className="mb-1.5 block text-caption font-semibold uppercase tracking-[0.08em] text-sa-muted">
+    <div className="block">
+      <label htmlFor={id} className="mb-1.5 block text-caption font-semibold uppercase tracking-[0.08em] text-sa-muted">
         {label}
-      </span>
+      </label>
       <span className="relative block">
         <input
           id={id}
           type={visible ? "text" : "password"}
           autoComplete={autoComplete}
+          aria-invalid={error ? true : undefined}
+          aria-describedby={error ? errorId : undefined}
           className={`${accountInputClass} pe-11`}
           {...register(id)}
         />
-        <button
-          type="button"
-          onClick={() => setVisible((v) => !v)}
-          aria-label={visible ? t("auth.hidePassword") : t("auth.showPassword")}
-          className="absolute inset-y-0 end-0 flex w-11 cursor-pointer items-center justify-center text-sa-muted hover:text-terra"
-        >
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
-            <path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z" />
-            <circle cx="12" cy="12" r="3" />
-            {visible ? <path d="M4 20 20 4" /> : null}
-          </svg>
-        </button>
+        <PasswordRevealButton
+          shown={visible}
+          onToggle={() => setVisible((v) => !v)}
+          controls={id}
+          className="absolute inset-y-0 end-0 w-11"
+        />
       </span>
-      {error ? <span className="mt-1 block text-caption text-red-600">{formErrorText(t, error)}</span> : null}
-    </label>
+      {error ? (
+        <span id={errorId} className="mt-1 block text-caption text-red-600">
+          {formErrorText(t, error)}
+        </span>
+      ) : null}
+    </div>
   );
 }
 
@@ -120,7 +124,7 @@ export function AccountSecurityPageView() {
 
         <p className="mt-4 max-w-[560px] text-caption text-sa-secondary">
           {t("account.security.forgot")}{" "}
-          <LocaleLink className="font-semibold text-terra hover:underline" href="/forgot-password">
+          <LocaleLink className={`${tapArea} font-semibold text-terra hover:underline`} href="/forgot-password">
             {t("account.security.reset")}
           </LocaleLink>
           {t("orders.guestEnd")}

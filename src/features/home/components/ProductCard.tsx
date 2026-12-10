@@ -148,7 +148,7 @@ export function ProductCard({
         <div
           className={`absolute z-[2] ${compact ? "inset-e-1.5 top-1.5" : "inset-e-3 top-3"}`}
         >
-          <WishlistHeartButton productId={product.id} size="card" />
+          <WishlistHeartButton productId={product.id} productName={product.name} size="card" />
         </div>
       ) : null}
       <LocaleLink href={href} className="flex flex-1 cursor-pointer flex-col">
@@ -206,8 +206,10 @@ export function ProductCard({
                 ? "text-caption tracking-[0.12em]"
                 : "text-caption tracking-[0.14em]"
             }`}
+            aria-hidden={product.family ? undefined : true}
           >
-            {product.family}
+            {/* An empty line keeps its height, so names line up across a row. */}
+            {product.family || "\u00a0"}
           </p>
           <h3
             className={`font-sans text-sa-primary transition-opacity hover:opacity-80 ${

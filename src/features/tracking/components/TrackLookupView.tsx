@@ -20,6 +20,7 @@ import { useShopLocale } from "@/lib/i18n/ShopLocaleProvider";
 import { useMarketTimeZone } from "@/lib/storefront/MarketTimeZoneProvider";
 import { formatOrderDate, orderStatusDisplay } from "@/features/orders/utils/orderStatus";
 import { orderDisplayNumber } from "@/features/orders/utils/orderDisplayNumber";
+import { ForwardArrow } from "@/components/ui/ForwardArrow";
 
 /**
  * `/track`: find an order by its number and the email or phone given at checkout (UAE-G716).
@@ -71,7 +72,7 @@ export function TrackLookupView() {
                           {orderStatusDisplay(order.status, t).label}
                         </span>
                       </span>
-                      <span aria-hidden="true">↗</span>
+                      <span aria-hidden="true"><ForwardArrow /></span>
                     </LocaleLink>
                   </li>
                 ))}
@@ -118,7 +119,7 @@ export function TrackLookupView() {
             </label>
             <button type="submit" className={checkoutCta}>
               <span>{t("track.trackOrder")}</span>
-              <b aria-hidden="true">↗</b>
+              <b aria-hidden="true"><ForwardArrow /></b>
             </button>
           </div>
         </form>

@@ -10,6 +10,9 @@ import {
   useMemo,
   type ReactNode,
 } from "react";
+import { useShopCopy } from "@/lib/i18n/useShopCopy";
+import { MarketSwitchConfirm } from "@/features/markets/components/MarketSwitchConfirm";
+import { useMarketSwitchConfirmation } from "@/features/markets/hooks/useMarketSwitchConfirmation";
 import { useRouter } from "next/navigation";
 import { dir as textDirection } from "@/lib/i18n/locales";
 import {
@@ -102,6 +105,9 @@ function contextFromMarket(
   };
 }
 
+/** Items in the bag now (read when a switch is asked for). */
+const bagItemCount = () => useCartStore.getState().lines.length;
+
 export function MarketProvider({ children }: { children: ReactNode }) {
   const queryClient = useQueryClient();
   // The route's language: on a provider's fixed return address
@@ -109,6 +115,7 @@ export function MarketProvider({ children }: { children: ReactNode }) {
   // is served in the shopper's language and must stay in it.
   const pathLanguage = useShopLocale();
   const localeConfig = useLocaleConfig();
+  const t = useShopCopy();
   const marketId = useUiStore((s) => s.selectedMarketId);
   const router = useRouter();
   /**
@@ -214,9 +221,7 @@ export function MarketProvider({ children }: { children: ReactNode }) {
           previous.itemCount > 0 &&
           (cart.items?.length ?? 0) === 0
         ) {
-          toast(
-            `Your ${previous.marketName} bag is saved. Switch back to ${previous.marketName} to see it.`,
-          );
+          toast(t("market.bagSaved", { market: previous.marketName }));
         }
       };
       void load()
@@ -246,6 +251,7 @@ export function MarketProvider({ children }: { children: ReactNode }) {
       setCartFromApi,
       setCartId,
       setSyncing,
+      t,
     ],
   );
 
@@ -374,7 +380,7 @@ export function MarketProvider({ children }: { children: ReactNode }) {
     if (root.dir !== dir) root.dir = dir;
   }, [pathLanguage]);
 
-  const setMarketId = useCallback(
+  const switchMarket = useCallback(
     (id: string | null) => {
       if (!id || id === marketId) return;
       // The shopper's own choice: the country suggestion is answered.
@@ -432,6 +438,13 @@ export function MarketProvider({ children }: { children: ReactNode }) {
     ],
   );
 
+  // Every switcher (header, phone menu, both brands, the country prompt) comes here: with items in
+  // the bag the shopper confirms first, since the other market has its own bag and prices (UAE-G862).
+  const switchConfirmation = useMarketSwitchConfirmation({ marketId, switchMarket, bagItemCount });
+  const setMarketId = switchConfirmation.request;
+  const marketName = (id: string | null) =>
+    (id && shoppable.find((item) => item.zoneCode === id)?.name?.trim()) || id || "";
+
   const contentLanguage = useMemo(() => {
     const selected = shoppable.find((market) => market.zoneCode === marketId);
     // No market list to read from: do not hold the page, ask with the address language.
@@ -466,7 +479,15 @@ export function MarketProvider({ children }: { children: ReactNode }) {
   );
 
   return (
-    <MarketContext.Provider value={value}>{children}</MarketContext.Provider>
+    <MarketContext.Provider value={value}>
+      {children}
+      <MarketSwitchConfirm
+        current={marketName(marketId)}
+        target={switchConfirmation.pending ? marketName(switchConfirmation.pending) : null}
+        onConfirm={switchConfirmation.confirm}
+        onCancel={switchConfirmation.cancel}
+      />
+    </MarketContext.Provider>
   );
 }
 

@@ -77,6 +77,7 @@ import { StaffDiscountSummary } from "@/features/employeeBenefits/components/Sta
 import { readEmployeeCheckout } from "@/features/employeeBenefits/types/employeeCheckout";
 import { useMarketTimeZone } from "@/lib/storefront/MarketTimeZoneProvider";
 import { orderDisplayNumber } from "@/features/orders/utils/orderDisplayNumber";
+import { NotFoundState } from "@/components/ui/NotFoundState";
 
 type Feedback = { tone: keyof typeof orderNoticeTone; text: string };
 
@@ -357,14 +358,13 @@ export function AccountOrderDetailPageView({ orderId }: { orderId: string }) {
   if (detailQuery.isError || !data) {
     return (
       <AccountPageShell>
-        <div className={`${accountContainer} py-20 text-center`}>
-          <p className={`${accountLede} mx-auto mt-0!`}>{t("orders.notFound")}</p>
-          <LocaleLink
-            href="/account/orders"
-            className="mt-4 inline-block text-label font-medium text-[var(--copper,#8c4435)] underline underline-offset-4"
-          >
-            {t("orders.backToHistory")}
-          </LocaleLink>
+        <div className={accountContainer}>
+          <NotFoundState
+            title={t("orders.notFoundTitle")}
+            body={t("orders.notFound")}
+            backHref="/account/orders"
+            backLabel={t("orders.backToHistory")}
+          />
         </div>
       </AccountPageShell>
     );

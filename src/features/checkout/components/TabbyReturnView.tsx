@@ -25,6 +25,7 @@ import {
   checkoutError,
   checkoutLink,
 } from "@/styles/checkoutChrome";
+import { ForwardArrow } from "@/components/ui/ForwardArrow";
 
 export type TabbyResultHint = "success" | "cancel" | "failure" | "unknown";
 
@@ -125,7 +126,7 @@ export function TabbyReturnView() {
               disabled={back.returning}
             >
               <span>{back.returning ? t("checkout.state.opening") : cancelled ? t("checkout.state.backToCheckout") : t("checkout.state.chooseAnother")}</span>
-              <b aria-hidden="true">↗</b>
+              <b aria-hidden="true"><ForwardArrow /></b>
             </button>
             <LocaleLink className={checkoutLink} href="/">
               {t("checkout.state.returnHome")}
@@ -162,12 +163,12 @@ export function TabbyReturnView() {
               href={`/order-confirmation/${orderId}?verify=1`}
             >
               <span>{t("checkout.state.orderStatus")}</span>
-              <b aria-hidden="true">↗</b>
+              <b aria-hidden="true"><ForwardArrow /></b>
             </LocaleLink>
           ) : (
             <LocaleLink className={`${checkoutCta} ${checkoutCtaInline}`} href="/">
               <span>{t("checkout.state.returnHome")}</span>
-              <b aria-hidden="true">↗</b>
+              <b aria-hidden="true"><ForwardArrow /></b>
             </LocaleLink>
           )}
           {orderId ? (

@@ -265,10 +265,6 @@ function DashboardContent() {
             <p className={accountEyebrow}>{t("account.eyebrow")}</p>
             <h1 className={pageTitle}>{welcomeHeading(firstName, isNew, t)}</h1>
           </div>
-          <button type="button" className={accountSignOut} onClick={handleLogout}>
-            <LogOut size={15} strokeWidth={1.8} aria-hidden="true" />
-            {t("account.signOut")}
-          </button>
         </header>
 
         <div className={accountLayout}>
@@ -280,6 +276,13 @@ function DashboardContent() {
             <AddressPanel addresses={addresses} />
             <HelpPanel />
           </aside>
+        </div>
+        {/* Below the account's links, not first on the page (UAE-G932). */}
+        <div className="mt-8 flex justify-center border-t border-[var(--line)] pt-6 pb-2">
+          <button type="button" className={accountSignOut} onClick={handleLogout}>
+            <LogOut size={15} strokeWidth={1.8} aria-hidden="true" />
+            {t("account.signOut")}
+          </button>
         </div>
       </div>
     </>

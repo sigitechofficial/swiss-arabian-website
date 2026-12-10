@@ -34,7 +34,7 @@ export function StopStockAlertView() {
   };
 
   return (
-    <main className="mx-auto flex min-h-[50vh] max-w-md flex-col items-center justify-center gap-4 px-4 py-16 text-center">
+    <div className="mx-auto flex min-h-[50vh] max-w-md flex-col items-center justify-center gap-4 px-4 py-16 text-center">
       <h1 className="text-2xl font-light">{copy("stockAlertStopTitle")}</h1>
       {status === "done" && (
         <p role="status">
@@ -58,6 +58,6 @@ export function StopStockAlertView() {
       <LocaleLink href="/" className="text-sm underline">
         {copy("unsubscribeBack")}
       </LocaleLink>
-    </main>
+    </div>
   );
 }

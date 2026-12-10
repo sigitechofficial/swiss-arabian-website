@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { useHydrated } from "@/hooks/useHydrated";
 import { useShopLocale } from "@/lib/i18n/ShopLocaleProvider";
 import { useSiteIntegrations } from "@/lib/site/SiteIntegrationsProvider";
@@ -84,6 +84,11 @@ export function TabbyPromoSnippet({
   const config = tabbyPromoConfig(useSiteIntegrations().paymentPromos.tabby, amount, currency);
   const id = `tabby-promo-${useId().replace(/[^a-zA-Z0-9_-]/g, "")}`;
   const [failed, setFailed] = useState(false);
+  // Tabby's script and its API call wait until the snippet is near the screen (UAE-G933: every
+  // product view called Tabby at load; a crawl got 429s on a third of the pages).
+  const hostRef = useRef<HTMLDivElement>(null);
+  // Without IntersectionObserver (old browsers) it loads at once, as before.
+  const [near, setNear] = useState(() => typeof IntersectionObserver === "undefined");
   // Tabby takes a decimal string in major units with the currency's decimals ("9.500" KWD).
   const price = toDecimalString(amount, currency);
   const publicKey = config?.publicKey;
@@ -92,7 +97,23 @@ export function TabbyPromoSnippet({
   const code = config?.currency;
 
   useEffect(() => {
-    if (!hydrated || !publicKey || !merchantCode || !scriptBase || !code) return;
+    const host = hostRef.current;
+    if (near || !host) return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          setNear(true);
+          observer.disconnect();
+        }
+      },
+      { rootMargin: "200px 0px" },
+    );
+    observer.observe(host);
+    return () => observer.disconnect();
+  }, [near, hydrated, config]);
+
+  useEffect(() => {
+    if (!near || !hydrated || !publicKey || !merchantCode || !scriptBase || !code) return;
     let cancelled = false;
     loadTabbyPromo(scriptBase)
       .then(() => {
@@ -116,8 +137,9 @@ export function TabbyPromoSnippet({
     return () => {
       cancelled = true;
     };
-  }, [hydrated, id, price, lang, source, publicKey, merchantCode, scriptBase, code]);
+  }, [near, hydrated, id, price, lang, source, publicKey, merchantCode, scriptBase, code]);
 
   if (!hydrated || !config || failed) return null;
-  return <div id={id} className={className} data-tabby-promo={source} />;
+  // The snippet's height is kept while it loads, so nothing under it moves when it appears.
+  return <div ref={hostRef} id={id} className={`min-h-14 ${className ?? ""}`} data-tabby-promo={source} />;
 }

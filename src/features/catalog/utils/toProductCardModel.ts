@@ -9,7 +9,8 @@ function cardFamily(product: ProductSummary): string {
       ? `${fromSubtitle.slice(0, 71).trimEnd()}…`
       : fromSubtitle;
   }
-  return product.sku || "Swiss Arabian";
+  // Nothing to say: no line (UAE-G847: it showed the SKU, else a fixed brand name on every brand).
+  return "";
 }
 
 /** Map catalog API product → shared ProductCard model (incl. gallery). */

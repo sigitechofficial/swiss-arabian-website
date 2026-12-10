@@ -56,6 +56,8 @@ import { checkoutWarningMessages } from "../utils/checkoutIssues";
 import { isStripePaymentMethod } from "../utils/methodLabels";
 import type { CheckoutTestData } from "../utils/checkoutTestData";
 import { questionSetKey, reconcileAnswers } from "../utils/checkoutQuestions";
+import { fieldControl, fieldLabel, formFieldProblems } from "../utils/fieldErrors";
+import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import type { CheckoutAnswers, CheckoutQuestion } from "../types/checkout";
 
 const NO_QUESTIONS: CheckoutQuestion[] = [];
@@ -456,10 +458,40 @@ export function useCheckoutForm() {
       setBilling((prev) => ({ ...prev, [field]: e.target.value })),
   });
 
+  const copy = useShopCopy();
+  /** Fields the last Place order found incomplete, by form name, in the page's language (UAE-G883). */
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
+  /** The names of those fields as the shopper reads them, for the summary. */
+  const [fieldLabels, setFieldLabels] = useState<Record<string, string>>({});
+  const formRef = useRef<HTMLFormElement | null>(null);
+  // A field the shopper has fixed loses its message (dropdowns change their value without an input
+  // event, so this runs after any change of the form's values).
+  useEffect(() => {
+    const form = formRef.current;
+    if (!form) return;
+    setFieldErrors((current) => {
+      const names = Object.keys(current);
+      if (names.length === 0) return current;
+      const stillWrong = new Set(formFieldProblems(form).map((problem) => problem.name));
+      const kept = names.filter((name) => stillWrong.has(name));
+      return kept.length === names.length ? current : Object.fromEntries(kept.map((name) => [name, current[name]!]));
+    });
+  }, [email, shipping, shippingParts, billing, billingSame, answers]);
+
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    // The form is `noValidate` for styling; still surface native field errors.
-    if (!event.currentTarget.reportValidity()) return;
+    // The form is `noValidate`: the browser's checks still decide what is missing, but the page says
+    // it in its own words under each field and in a summary, and moves to the first one (UAE-G883).
+    const form = event.currentTarget;
+    formRef.current = form;
+    const problems = formFieldProblems(form);
+    if (problems.length > 0) {
+      setFieldErrors(Object.fromEntries(problems.map((problem) => [problem.name, copy(problem.key)])));
+      setFieldLabels(Object.fromEntries(problems.map((problem) => [problem.name, fieldLabel(form, problem.name)])));
+      fieldControl(form, problems[0]!.name)?.focus();
+      return;
+    }
+    setFieldErrors({});
     void checkout.submitCheckout({
       email,
       shipping,
@@ -500,6 +532,9 @@ export function useCheckoutForm() {
   return {
     hydrated,
     checkout,
+    /** Fields to fix, by form name (shown under each field and in the summary). */
+    fieldErrors,
+    fieldLabels,
     session,
     countryCode,
     /** The countries a multi-country market delivers to (null: a one-country market, no field). */

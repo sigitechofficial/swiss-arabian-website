@@ -93,9 +93,12 @@ export function LandingTrending({
               {title}
             </h2>
             {allHref ? (
+              // Named "View all" + the section's heading (UAE-G903).
               <LocaleLink
                 className={`${linkUnderline} shrink-0 self-center whitespace-nowrap`}
                 href={allHref}
+                id={`${titleId}-all`}
+                aria-labelledby={`${titleId}-all ${titleId}`}
               >
                 {viewAllLabel?.trim() || t("landing.viewAll")}
               </LocaleLink>

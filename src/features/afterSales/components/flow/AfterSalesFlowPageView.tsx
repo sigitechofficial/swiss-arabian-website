@@ -6,6 +6,7 @@ import { useEffect, useRef, type ReactNode } from "react";
 import { PageLoading } from "@/components/ui/PageLoading";
 import { AccountPageShell } from "@/features/account/components/AccountPageShell";
 import { accountContainer } from "@/features/account/constants/accountLayout";
+import { NotFoundState } from "@/components/ui/NotFoundState";
 import { formatMoney } from "@/lib/format/money";
 import { formatOrderDate } from "@/features/orders/utils/orderStatus";
 import { LocaleLink } from "@/lib/i18n/LocaleLink";
@@ -138,6 +139,23 @@ function FlowScreen({ target, initialKind }: { target: ReturnOrderTarget; initia
       </ol>
     </nav>
   );
+
+  if (flow.choicesLoading) {
+    return <PageLoading label={t("afterSales.flow.loading")} />;
+  }
+
+  if (flow.orderMissing) {
+    return (
+      <div className={accountContainer}>
+        <NotFoundState
+          title={t("orders.notFoundTitle")}
+          body={t("orders.notFound")}
+          backHref={target.mode === "customer" ? "/account/orders" : "/track"}
+          backLabel={target.mode === "customer" ? t("orders.backToHistory") : t("afterSales.flow.track")}
+        />
+      </div>
+    );
+  }
 
   if (flow.result) {
     return (

@@ -26,6 +26,7 @@ import { PdpInstalments } from "./PdpInstalments";
 import { PdpOffers } from "./PdpOffers";
 import { PdpShare } from "./PdpShare";
 import { SapilStockAlert } from "./SapilStockAlert";
+import { canBuyNow } from "@/features/catalog/utils/productPrice";
 
 /**
  * v9 `.p-info`: kicker, name, rating, price, description, quantity + Add to
@@ -82,9 +83,11 @@ export function PdpBuyBox({
   const rows = noteRows(metafields);
   const family = metafields?.fragrance_family_text?.trim();
   const size = metafields?.size?.trim();
-  const perks = deliveryPerks(shippingPromise, marketDelivery);
+  // A product that can't be bought now promises no delivery time (UAE-G846).
+  const buyable = canBuyNow(product);
+  const perks = deliveryPerks(shippingPromise, marketDelivery).filter((perk) => buyable || perk.kind !== "days");
   // Same-day dispatch cut-off of the market's delivery, counted live (UAE-G105).
-  const cutoffMinutes = useMinutesToCutoff(product.isSellable !== false ? shippingPromise?.orderCutoff : null);
+  const cutoffMinutes = useMinutesToCutoff(buyable ? shippingPromise?.orderCutoff : null);
   const cutoff = cutoffMinutes == null ? null : cutoffParts(cutoffMinutes);
   const layerLabel = { top: t("product.top"), heart: t("product.heart"), base: t("product.base") };
   const layerHint = { top: t("product.topHint"), heart: t("product.heartHint"), base: t("product.baseHint") };

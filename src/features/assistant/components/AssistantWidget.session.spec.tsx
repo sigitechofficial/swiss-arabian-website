@@ -157,16 +157,13 @@ describe("the chat for screen readers and keyboards (UAE-G249)", () => {
     try {
       const { user } = setup();
       await openChat(user);
-      const dialog = await screen.findByRole("dialog");
-      expect(dialog).toHaveAttribute("aria-modal", "true");
-      await waitFor(() => expect(screen.getByLabelText("page search").closest("[inert]")).not.toBeNull());
-      expect(document.body.style.overflow).toBe("hidden");
-      const focusable = Array.from(
-        dialog.querySelectorAll<HTMLElement>('a[href], button:not([disabled]), input:not([disabled]), textarea:not([disabled])'),
-      );
-      focusable[focusable.length - 1].focus();
-      fireEvent.keyDown(focusable[focusable.length - 1], { key: "Tab" });
-      expect(document.activeElement).toBe(focusable[0]);
+      // The chat sits in the site's modal <dialog> (UAE-G882), opened with showModal(): the browser
+      // makes the page behind inert and keeps Tab inside it (ModalDialog, UAE-G373).
+      const dialog = (await screen.findByRole("dialog")) as HTMLDialogElement;
+      expect(dialog.tagName).toBe("DIALOG");
+      expect(dialog.open).toBe(true);
+      expect(dialog.contains(screen.getByLabelText("Your message"))).toBe(true);
+      expect(dialog.contains(screen.getByLabelText("page search"))).toBe(false);
     } finally {
       window.matchMedia = before;
     }

@@ -64,6 +64,7 @@ import { CheckoutSpinnerState, CheckoutStateShell } from "./CheckoutStateShell";
 import { EM_SLOT, EmphasisCopy } from "./EmphasisCopy";
 import { linkSlots, TextWithLinks } from "@/lib/i18n/TextWithLinks";
 import { useMarketTimeZone } from "@/lib/storefront/MarketTimeZoneProvider";
+import { ForwardArrow } from "@/components/ui/ForwardArrow";
 
 type PaymentState = OrderPaymentState;
 
@@ -177,7 +178,7 @@ export function OrderConfirmationView({ orderId }: { orderId: string }) {
           <p>{t("checkout.confirmation.loadFailedBody")}</p>
           <LocaleLink className={`${checkoutCta} ${checkoutCtaInline}`} href="/">
             <span>{t("checkout.state.returnHome")}</span>
-            <b aria-hidden="true">↗</b>
+            <b aria-hidden="true"><ForwardArrow /></b>
           </LocaleLink>
         </section>
       </CheckoutStateShell>
@@ -271,7 +272,7 @@ export function OrderConfirmationView({ orderId }: { orderId: string }) {
             <>
               <LocaleLink className={checkoutCta} href="/products">
                 <span>{t("track.continueShopping")}</span>
-                <b aria-hidden="true">↗</b>
+                <b aria-hidden="true"><ForwardArrow /></b>
               </LocaleLink>
               {trackHref ? (
                 <LocaleLink className={checkoutCtaGhost} href={trackHref}>
@@ -283,7 +284,7 @@ export function OrderConfirmationView({ orderId }: { orderId: string }) {
             <>
               <LocaleLink className={checkoutCta} href={retryHref}>
                 <span>{t("checkout.state.retryPayment")}</span>
-                <b aria-hidden="true">↗</b>
+                <b aria-hidden="true"><ForwardArrow /></b>
               </LocaleLink>
               <LocaleLink className={checkoutCtaGhost} href="/products">
                 <span>{t("track.continueShopping")}</span>
@@ -298,7 +299,7 @@ export function OrderConfirmationView({ orderId }: { orderId: string }) {
                 onClick={checkAgain}
               >
                 <span>{checking ? t("checkout.confirmation.checking") : t("checkout.confirmation.checkAgain")}</span>
-                <b aria-hidden="true">↗</b>
+                <b aria-hidden="true"><ForwardArrow /></b>
               </button>
               <LocaleLink className={checkoutCtaGhost} href={retryHref}>
                 <span>{t("checkout.confirmation.payNow")}</span>

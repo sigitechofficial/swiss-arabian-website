@@ -21,7 +21,7 @@ export function OrderCard({ order }: OrderCardProps) {
             {order.reference}
           </span>
         </p>
-        <p className="flex items-center gap-1.5 sm:ml-auto">
+        <p className="flex items-center gap-1.5 sm:ms-auto">
           <span className="text-caption font-bold uppercase tracking-wide text-sa-secondary">
             Date
           </span>

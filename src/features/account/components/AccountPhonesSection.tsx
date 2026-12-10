@@ -26,6 +26,7 @@ import {
   requestPhoneVerification,
 } from "@/features/auth/api/auth.service";
 import type { PhoneCodeChannel } from "@/features/auth/types/auth";
+import { tapArea } from "@/styles/tapArea";
 
 type VerifyState = {
   phoneId: string;
@@ -100,7 +101,7 @@ export function AccountPhonesSection() {
     <div className="mt-8">
       <h2 className="text-body font-semibold text-sa-primary">{t("account.phones")}</h2>
       <p className="mt-1 text-caption text-sa-secondary">
-        {user?.phoneE164 ? t("account.phonesNoteNumber", { phone: user.phoneE164 }) : t("account.phonesNote")}
+        {user?.phoneE164 ? t("account.phonesNoteNumber", { phone: formatPhoneNumber(user.phoneE164) }) : t("account.phonesNote")}
       </p>
 
       {list.isPending ? (
@@ -138,7 +139,7 @@ export function AccountPhonesSection() {
                     <div className="flex flex-wrap gap-3 text-caption font-semibold">
                       <button
                         type="button"
-                        className="text-terra hover:underline disabled:opacity-50"
+                        className={`${tapArea} text-terra hover:underline disabled:opacity-50`}
                         disabled={verification.state.busy}
                         onClick={() => void verification.confirm()}
                       >
@@ -146,13 +147,13 @@ export function AccountPhonesSection() {
                       </button>
                       <button
                         type="button"
-                        className="text-sa-secondary hover:underline disabled:opacity-50"
+                        className={`${tapArea} text-sa-secondary hover:underline disabled:opacity-50`}
                         disabled={verification.state.busy}
                         onClick={() => void verification.send(phone, "WHATSAPP")}
                       >
                         {t("account.verifyPhoneByWhatsApp")}
                       </button>
-                      <button type="button" className="text-sa-secondary hover:underline" onClick={verification.cancel}>
+                      <button type="button" className={`${tapArea} text-sa-secondary hover:underline`} onClick={verification.cancel}>
                         {t("account.cancel")}
                       </button>
                     </div>
@@ -163,9 +164,10 @@ export function AccountPhonesSection() {
                 {!phone.isVerified && verification.state?.phoneId !== phone.id ? (
                   <button
                     type="button"
-                    className="text-terra hover:underline disabled:opacity-50"
+                    className={`${tapArea} text-terra hover:underline disabled:opacity-50`}
                     disabled={busy}
                     onClick={() => void verification.send(phone)}
+                    aria-label={t("account.verifyPhoneNamed", { name: formatPhoneNumber(phone.phoneE164) })}
                   >
                     {t("account.verifyPhone")}
                   </button>
@@ -173,22 +175,25 @@ export function AccountPhonesSection() {
                 {!phone.isPrimary ? (
                   <button
                     type="button"
-                    className="text-terra hover:underline disabled:opacity-50"
+                    className={`${tapArea} text-terra hover:underline disabled:opacity-50`}
                     disabled={busy}
                     onClick={() => void setPrimary.unwrap(phone.id)}
+                    aria-label={t("account.setPrimaryNamed", { name: formatPhoneNumber(phone.phoneE164) })}
                   >
                     {t("account.setPrimary")}
                   </button>
                 ) : null}
                 <button
                   type="button"
-                  className="text-sa-secondary hover:text-terra hover:underline disabled:opacity-50"
+                  className={`${tapArea} text-sa-secondary hover:text-terra hover:underline disabled:opacity-50`}
                   disabled={busy}
                   onClick={() => {
                     if (window.confirm(t("account.removePhoneConfirm"))) {
                       void remove.unwrap(phone.id);
                     }
                   }}
+                  // Named after the number (UAE-G903: one "Remove" per phone).
+                  aria-label={t("account.removeNamed", { name: formatPhoneNumber(phone.phoneE164) })}
                 >
                   {t("account.remove")}
                 </button>
@@ -255,7 +260,7 @@ export function AccountPhonesSection() {
       ) : (
         <button
           type="button"
-          className="mt-4 text-label font-semibold text-terra hover:underline"
+          className={`${tapArea} mt-4 text-label font-semibold text-terra hover:underline`}
           onClick={() => setAdding(true)}
         >
           {t("account.addPhone")}

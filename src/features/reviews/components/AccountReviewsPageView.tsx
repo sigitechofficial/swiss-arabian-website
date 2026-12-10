@@ -286,7 +286,8 @@ function AccountReviewCard({
             </div>
           ) : null}
           <div className="mt-4 flex flex-wrap gap-3">
-            <button type="button" className={accountBtnGhost} onClick={onEdit}>
+            {/* Named after the product (UAE-G903: one Edit / Delete pair per review). */}
+            <button type="button" className={accountBtnGhost} onClick={onEdit} aria-label={t("myReviews.editNamed", { name })}>
               {t("account.edit")}
             </button>
             <button
@@ -294,6 +295,7 @@ function AccountReviewCard({
               className="inline-flex h-11 items-center justify-center rounded-md px-4 text-label font-semibold text-[#b4483f] hover:underline disabled:opacity-50"
               onClick={onDelete}
               disabled={deleting}
+              aria-label={t("myReviews.deleteNamed", { name })}
             >
               {t("myReviews.delete")}
             </button>
