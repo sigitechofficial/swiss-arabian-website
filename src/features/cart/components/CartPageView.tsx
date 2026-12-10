@@ -32,6 +32,7 @@ import {
   cartEmptyState,
   cartHint,
   cartItemsCol,
+  cartRails,
   cartLayout,
   cartLinesCard,
   cartPageCount,
@@ -347,14 +348,6 @@ export function CartPageView() {
                   <PromotionProgressRail surface="cart" />
                 </div>
 
-                {missThis.length ? (
-                  <MissThisSwiper
-                    products={missThis}
-                    addingSlug={null}
-                    onAdd={(p) => addFromCart(p)}
-                  />
-                ) : null}
-                <PromotionQuickAdd surface="cart" />
               </div>
 
               <aside
@@ -459,10 +452,23 @@ export function CartPageView() {
                   <span>{copy("cart.page.ssl")}</span>
                 </div>
               </aside>
+              {/* Suggestions come after the summary: on phones the Checkout button is no longer pushed
+                  below them (UAE-G852); on wider screens they stay under the bag lines. */}
+              <div className={cartRails}>
+                {missThis.length ? (
+                  <MissThisSwiper
+                    products={missThis}
+                    addingSlug={null}
+                    onAdd={(p) => addFromCart(p)}
+                  />
+                ) : null}
+                <PromotionQuickAdd surface="cart" />
+              </div>
               <CartStickyCheckout
                 total={amountPayable ?? total ?? null}
                 currency={currency ?? null}
-                label={checkoutLabel}
+                // The bar shares its row with the total: the short label fits a phone (UAE-G852).
+                label={syncing || validating ? checkoutLabel : copy("cart.page.checkoutShort")}
                 disabled={checkoutDisabled}
                 onCheckout={goToCheckout}
                 summaryButtonRef={checkoutButtonRef}
