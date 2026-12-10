@@ -73,7 +73,7 @@ export function PdpScentFamily({
           return (
             <li className="w-[92px] shrink-0" key={product.id}>
               <LocaleLink
-                className="grid gap-1.5 text-xs leading-snug text-inherit no-underline aria-[current=true]:[&>:first-child]:border-2 aria-[current=true]:[&>:first-child]:border-copper"
+                className="grid min-w-0 gap-1.5 text-xs leading-snug text-inherit no-underline [overflow-wrap:anywhere] aria-[current=true]:[&>:first-child]:border-2 aria-[current=true]:[&>:first-child]:border-copper"
                 href={`/products/${product.slug}`}
                 aria-current={active ? "true" : undefined}
               >

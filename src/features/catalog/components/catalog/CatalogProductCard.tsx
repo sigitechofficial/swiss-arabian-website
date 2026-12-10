@@ -166,8 +166,9 @@ export function CatalogProductCard({
             />
           ) : (
             <>
-              {/* One unit: never broken between currency and amount (UAE-G835). */}
-              <bdi dir="ltr" className="whitespace-nowrap">{formatMoney(product.price, product.currency)}</bdi>
+              {/* One line whenever it fits (UAE-G835); with very large text on a two-column card the
+                  amount may go under the currency rather than push the page sideways (UAE-G873). */}
+              <bdi dir="ltr" className="inline-block max-w-full">{formatMoney(product.price, product.currency)}</bdi>
               <MarkdownPrice markdown={product.markdown} currency={product.currency} className="ms-[6px]" />
             </>
           )}

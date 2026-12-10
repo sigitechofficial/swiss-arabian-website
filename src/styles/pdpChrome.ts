@@ -110,8 +110,12 @@ export const buySlot = "max-[767px]:block";
  * (pdpBuyDocked). Never both: the bleed margin on the fixed bar shifted it a gutter to the left
  * (stepper on the left edge, heart 2 gutters from the right).
  */
+/**
+ * The buy row wraps when it has no room (a 280px phone, or large text, UAE-G873): the button then
+ * moves under the stepper at full width instead of running out of the screen.
+ */
 export const pdpBuy =
-  "m-0 flex flex-wrap gap-3 max-[767px]:z-40 max-[767px]:flex-nowrap max-[767px]:gap-2 max-[767px]:border-t max-[767px]:border-[var(--line,#d9ccb4)] max-[767px]:bg-[var(--cream,#faf6ee)] max-[767px]:px-[var(--chrome-edge,1rem)] max-[767px]:pt-[0.625rem] max-[767px]:pb-[calc(0.625rem+env(safe-area-inset-bottom,0px))]";
+  "m-0 flex flex-wrap gap-3 max-[767px]:z-40 max-[767px]:gap-2 max-[767px]:border-t max-[767px]:border-[var(--line,#d9ccb4)] max-[767px]:bg-[var(--cream,#faf6ee)] max-[767px]:px-[var(--chrome-edge,1rem)] max-[767px]:pt-[0.625rem] max-[767px]:pb-[calc(0.625rem+env(safe-area-inset-bottom,0px))]";
 
 export const pdpBuyInline = "max-[767px]:-mx-[var(--chrome-edge,1rem)]";
 
@@ -128,10 +132,13 @@ export const pdpQtyValue =
   "min-w-[2ch] text-center text-base font-medium text-[#2a201a]";
 
 export const pdpAdd =
-  "inline-flex min-h-12 flex-[1_1_12rem] flex-wrap items-center justify-center gap-x-1.5 cursor-pointer rounded-full border border-copper! bg-copper! px-6 text-label! font-medium! tracking-[var(--tracking-mid,0.08em)] text-white! uppercase transition-[background-color,border-color] duration-[var(--dur,0.4s)] ease-[var(--ease,ease)] hover:border-copper-deep! hover:bg-copper-deep! disabled:cursor-not-allowed disabled:opacity-55 max-[767px]:min-w-0 max-[767px]:flex-[1_1_auto] max-[767px]:flex-col max-[767px]:gap-0 max-[767px]:px-3 max-[767px]:leading-[1.25] max-[767px]:text-caption! max-[767px]:tracking-[0.04em]";
+  "inline-flex min-h-12 flex-[1_1_12rem] flex-wrap items-center justify-center gap-x-1.5 cursor-pointer rounded-full border border-copper! bg-copper! px-6 text-label! font-medium! tracking-[var(--tracking-mid,0.08em)] text-white! uppercase transition-[background-color,border-color] duration-[var(--dur,0.4s)] ease-[var(--ease,ease)] hover:border-copper-deep! hover:bg-copper-deep! disabled:cursor-not-allowed disabled:opacity-55 max-[767px]:min-w-[min(100%,9rem)] max-[767px]:flex-[1_1_auto] max-[767px]:flex-col max-[767px]:gap-0 max-[767px]:px-3 max-[767px]:leading-[1.25] max-[767px]:text-caption! max-[767px]:tracking-[0.04em]";
 
-/** The button's label and price never break inside (UAE-G868). */
-export const pdpAddLabel = "whitespace-nowrap";
+/**
+ * The button's label and price (UAE-G868). The price never breaks; the label may wrap between its
+ * words when large text needs it (UAE-G873: at 200% it ran out of the button).
+ */
+export const pdpAddLabel = "text-balance";
 export const pdpAddDot = "max-[767px]:hidden";
 export const pdpAddPrice = "whitespace-nowrap tabular-nums tracking-normal max-[767px]:font-normal";
 

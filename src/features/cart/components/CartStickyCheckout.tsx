@@ -55,7 +55,8 @@ export function CartStickyCheckout({
   return (
     <div
       data-cart-sticky-checkout
-      className="fixed inset-x-0 bottom-0 z-[200] flex items-center gap-3 border-t border-black/10 bg-white/95 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] shadow-[0_-8px_24px_-12px_rgba(0,0,0,0.25)] backdrop-blur"
+      // Wraps when large text leaves no room beside the total (UAE-G873).
+      className="fixed inset-x-0 bottom-0 z-[200] flex flex-wrap items-center gap-3 border-t border-black/10 bg-white/95 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] shadow-[0_-8px_24px_-12px_rgba(0,0,0,0.25)] backdrop-blur"
     >
       <p className="m-0 flex shrink-0 flex-col leading-tight">
         <span className="text-caption tracking-[0.08em] text-sa-muted uppercase">
@@ -67,7 +68,7 @@ export function CartStickyCheckout({
       </p>
       <button
         type="button"
-        className={`${cartCta} mt-0! mb-0! flex-1`}
+        className={`${cartCta} mt-0! mb-0! min-w-[min(100%,9rem)] flex-1`}
         onClick={onCheckout}
         disabled={disabled}
       >
