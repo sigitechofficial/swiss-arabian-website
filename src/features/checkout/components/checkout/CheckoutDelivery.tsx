@@ -1,7 +1,7 @@
 "use client";
 
 import { countryUsesPostalCode } from "@/lib/address/postalCodes";
-import type { ChangeEvent, ReactNode } from "react";
+import { Fragment, type ChangeEvent, type ReactNode } from "react";
 import { PhoneNumberField } from "@/components/ui/PhoneNumberField";
 import {
   regionChoices,
@@ -28,7 +28,8 @@ import {
   fldSelectTrigger,
 } from "@/styles/checkoutChrome";
 import { Select } from "@/components/ui/select/Select";
-import type { AddressFields } from "../../utils/addressSnapshot";
+import type { AddressFields, AddressParts } from "../../utils/addressSnapshot";
+import type { AddressFormatField, AddressPartKey } from "@/features/account/utils/addressRegions";
 
 type FieldBind = {
   value: string;
@@ -56,6 +57,9 @@ type CheckoutDeliveryProps = {
   onDestination?: (countryCode: string) => void;
   /** The postcode is required (a multi-country market delivering to a country that has postcodes). */
   postalRequired?: boolean;
+  /** The country's address-format parts typed so far (UAE-G827). */
+  parts?: AddressParts;
+  onPart?: (key: AddressPartKey, value: string) => void;
   beforeFields?: ReactNode;
   /** A saved-address picker: shown right after the email, where the address starts. */
   addressPicker?: ReactNode;
@@ -80,6 +84,8 @@ export function CheckoutDelivery({
   destinations,
   onDestination,
   postalRequired = false,
+  parts,
+  onPart,
   beforeFields,
   addressPicker,
   savedAddress,
@@ -87,6 +93,117 @@ export function CheckoutDelivery({
   const t = useShopCopy();
   const locale = useShopLocale();
   const region = regionSet ? regionSetLabels(regionSet, t) : null;
+  // The country's address format (UAE-G827), for a new address: a prefilled address in the classic
+  // lines (a saved one) stays editable as it is.
+  const hasParts = Object.values(parts ?? {}).some((value) => value?.trim());
+  const formatFields = regionSet?.format && (hasParts || !shipping.address1.trim()) ? regionSet.format : null;
+  const areasOfRegion = shipping.emirate ? (regionSet?.areas?.[shipping.emirate] ?? null) : null;
+  // The fields of the classic form and the region choice, shared by both layouts below.
+  const address1Field = (
+    <label className={fldFull}>
+              <span>{t("checkout.form.address1")}</span>
+              <PlacesAddressInput
+                name="delAddr1"
+                required
+                minLength={3}
+                placeholder={t("address.streetPlaceholder")}
+                value={shipping.address1}
+                countryCode={countryCode}
+                onChange={onAddress1}
+                onResolved={onPlace}
+              />
+            </label>
+  );
+  const address2Field = (
+    <label className={fldFull}>
+              <span>
+                {t("checkout.form.address2")}{" "}
+                <span className={fldHint}>{t("checkout.form.optional")}</span>
+              </span>
+              <input
+                type="text"
+                name="delAddr2"
+                autoComplete="address-line2"
+                placeholder={t("checkout.form.address2Placeholder")}
+                {...bind("address2")}
+              />
+            </label>
+  );
+  const cityField = (
+    <label className={fld}>
+              <span>{t("address.city")}</span>
+              <input
+                type="text"
+                name="delCity"
+                aria-label={t("address.city")}
+                required
+                autoComplete="address-level2"
+                {...bind("city")}
+              />
+            </label>
+  );
+  // The country's regions (admin Settings → Address regions); a country without a list takes the
+  // region as optional text, so its addresses can always be completed.
+  const regionField = (
+    regionSet ? (
+              <Select
+                label={region?.label ?? t("address.kind.region")}
+                placeholder={
+                  region?.placeholder ?? t("address.kind.regionSelect")
+                }
+                name="delEmirate"
+                required
+                autoComplete="address-level1"
+                value={bind("emirate").value}
+                options={regionChoices(regionSet, bind("emirate").value).map(
+                  (name) => ({
+                    value: name,
+                    label: regionLabel(countryCode, name, t),
+                  }),
+                )}
+                onChange={onRegion}
+                className={fldSelectRoot}
+                labelClassName={fldSelectLabel}
+                triggerClassName={fldSelectTrigger}
+              />
+            ) : (
+              <label className={fld}>
+                <span>
+                  {t("address.kind.region")}{" "}
+                  <span className={fldHint}>{t("checkout.form.optional")}</span>
+                </span>
+                <input
+                  type="text"
+                  name="delEmirate"
+                  autoComplete="address-level1"
+                  {...bind("emirate")}
+                />
+              </label>
+            )
+  );
+  const postalField = (
+    countryUsesPostalCode(countryCode) ? (
+              <label className={fldFull}>
+                <span>
+                  {t("checkout.form.postal")}
+                  {postalRequired ? null : (
+                    <>
+                      {" "}
+                      <span className={fldHint}>{t("checkout.form.optional")}</span>
+                    </>
+                  )}
+                </span>
+                <input
+                  type="text"
+                  name="delPostal"
+                  required={postalRequired}
+                  aria-label={postalRequired ? t("checkout.form.postal") : t("checkout.form.postalOptional")}
+                  autoComplete="postal-code"
+                  {...bind("postalCode")}
+                />
+              </label>
+            ) : null
+  );
   return (
     <section className={cbox}>
       <header className={cboxHead}>
@@ -150,104 +267,101 @@ export function CheckoutDelivery({
                 defaultCountry={destinations ? countryCode || null : undefined}
               />
             </div>
-            <label className={fldFull}>
-              <span>{t("checkout.form.address1")}</span>
-              <PlacesAddressInput
-                name="delAddr1"
-                required
-                minLength={3}
-                placeholder={t("address.streetPlaceholder")}
-                value={shipping.address1}
-                countryCode={countryCode}
-                onChange={onAddress1}
-                onResolved={onPlace}
-              />
-            </label>
-            <label className={fldFull}>
-              <span>
-                {t("checkout.form.address2")}{" "}
-                <span className={fldHint}>{t("checkout.form.optional")}</span>
-              </span>
-              <input
-                type="text"
-                name="delAddr2"
-                autoComplete="address-line2"
-                placeholder={t("checkout.form.address2Placeholder")}
-                {...bind("address2")}
-              />
-            </label>
-            <label className={fld}>
-              <span>{t("address.city")}</span>
-              <input
-                type="text"
-                name="delCity"
-                aria-label={t("address.city")}
-                required
-                autoComplete="address-level2"
-                {...bind("city")}
-              />
-            </label>
-            {/* The country's regions (admin Settings → Address regions); a country without a list takes the
-            region as optional text, so its addresses can always be completed. */}
-            {regionSet ? (
-              <Select
-                label={region?.label ?? t("address.kind.region")}
-                placeholder={
-                  region?.placeholder ?? t("address.kind.regionSelect")
-                }
-                name="delEmirate"
-                required
-                autoComplete="address-level1"
-                value={bind("emirate").value}
-                options={regionChoices(regionSet, bind("emirate").value).map(
-                  (name) => ({
-                    value: name,
-                    label: regionLabel(countryCode, name, t),
-                  }),
+            {formatFields ? (
+              // The country's own address format (UAE-G827): the region first, then its parts in order.
+              <>
+                {regionField}
+                {formatFields.map((field) =>
+                  field.key === "address1"
+                    ? <Fragment key={field.key}>{address1Field}</Fragment>
+                    : field.key === "address2"
+                      ? <Fragment key={field.key}>{address2Field}</Fragment>
+                      : field.key === "city"
+                        ? <Fragment key={field.key}>{cityField}</Fragment>
+                        : field.key === "postalCode"
+                          ? <Fragment key={field.key}>{postalField}</Fragment>
+                          : (
+                            <AddressPartField
+                              key={field.key}
+                              field={field}
+                              value={parts?.[field.key] ?? ""}
+                              areas={field.key === "area" ? areasOfRegion : null}
+                              onChange={(value) => onPart?.(field.key, value)}
+                            />
+                          ),
                 )}
-                onChange={onRegion}
-                className={fldSelectRoot}
-                labelClassName={fldSelectLabel}
-                triggerClassName={fldSelectTrigger}
-              />
+              </>
             ) : (
-              <label className={fld}>
-                <span>
-                  {t("address.kind.region")}{" "}
-                  <span className={fldHint}>{t("checkout.form.optional")}</span>
-                </span>
-                <input
-                  type="text"
-                  name="delEmirate"
-                  autoComplete="address-level1"
-                  {...bind("emirate")}
-                />
-              </label>
+              <>
+                {address1Field}
+                {address2Field}
+                {cityField}
+                {regionField}
+                {postalField}
+              </>
             )}
-            {countryUsesPostalCode(countryCode) ? (
-              <label className={fldFull}>
-                <span>
-                  {t("checkout.form.postal")}
-                  {postalRequired ? null : (
-                    <>
-                      {" "}
-                      <span className={fldHint}>{t("checkout.form.optional")}</span>
-                    </>
-                  )}
-                </span>
-                <input
-                  type="text"
-                  name="delPostal"
-                  required={postalRequired}
-                  aria-label={postalRequired ? t("checkout.form.postal") : t("checkout.form.postalOptional")}
-                  autoComplete="postal-code"
-                  {...bind("postalCode")}
-                />
-              </label>
-            ) : null}
           </>
         )}
       </div>
     </section>
+  );
+}
+
+/** Parts typed as numbers on a phone (Kuwait's block, building, floor and flat are numbers). */
+const NUMERIC_PARTS: ReadonlySet<AddressPartKey> = new Set(["block", "building", "floor", "flat"]);
+
+/** One part of a country's address format (UAE-G827): a list for the area when the region has one. */
+function AddressPartField({
+  field,
+  value,
+  areas,
+  onChange,
+}: {
+  field: AddressFormatField;
+  value: string;
+  areas: readonly string[] | null;
+  onChange: (value: string) => void;
+}) {
+  const t = useShopCopy();
+  const label = t(`address.part.${field.key}` as Parameters<typeof t>[0]);
+  const name = `delPart-${field.key}`;
+  if (areas && areas.length) {
+    return (
+      <Select
+        label={label}
+        placeholder={t("address.part.areaSelect")}
+        name={name}
+        required={field.required}
+        autoComplete="address-level2"
+        value={value}
+        options={areas.map((area) => ({ value: area, label: area }))}
+        onChange={onChange}
+        className={fldSelectRoot}
+        labelClassName={fldSelectLabel}
+        triggerClassName={fldSelectTrigger}
+      />
+    );
+  }
+  return (
+    <label className={fld}>
+      <span>
+        {label}
+        {field.required ? null : (
+          <>
+            {" "}
+            <span className={fldHint}>{t("checkout.form.optional")}</span>
+          </>
+        )}
+      </span>
+      <input
+        type="text"
+        name={name}
+        required={field.required}
+        inputMode={NUMERIC_PARTS.has(field.key) ? "numeric" : undefined}
+        autoComplete={field.key === "area" ? "address-level2" : "off"}
+        value={value}
+        onChange={(event) => onChange(event.target.value)}
+      />
+    </label>
   );
 }

@@ -49,7 +49,8 @@ import { useTabbyLang } from "./useTabbyLang";
 import { isTabbyPaymentMethod } from "../utils/tabby";
 import { useTamaraPrecheck } from "./useTamaraPrecheck";
 import { isTamaraPaymentMethod } from "../utils/tamara";
-import type { AddressFields } from "../utils/addressSnapshot";
+import type { AddressFields, AddressParts } from "../utils/addressSnapshot";
+import type { AddressPartKey } from "@/features/account/utils/addressRegions";
 import { fillAddress, savedAddressFields, touchedFieldFor, type TouchedField } from "../utils/checkoutPrefill";
 import { checkoutWarningMessages } from "../utils/checkoutIssues";
 import { isStripePaymentMethod } from "../utils/methodLabels";
@@ -157,6 +158,9 @@ export function useCheckoutForm() {
   const [email, setEmail] = useState("");
   const [shipping, setShipping] = useState<AddressFields>(EMPTY_ADDRESS);
   const [billing, setBilling] = useState<AddressFields>(EMPTY_ADDRESS);
+  // The country's address-format parts (UAE-G827: Kuwait's area, block, street…), joined into the
+  // delivery address lines when the order is sent.
+  const [shippingParts, setShippingParts] = useState<AddressParts>({});
   const [billingSame, setBillingSame] = useState(true);
   const [summaryOpen, setSummaryOpen] = useState(false);
   // Fields the shopper has been in: the form never fills them (see checkoutPrefill).
@@ -191,6 +195,7 @@ export function useCheckoutForm() {
     };
     setShipping(resetLocation);
     setBilling(resetLocation);
+    setShippingParts({});
   }, [countryCode]);
 
   const { data: savedAddresses } = useQuery({
@@ -458,6 +463,7 @@ export function useCheckoutForm() {
     void checkout.submitCheckout({
       email,
       shipping,
+      shippingParts,
       billingSameAsShipping: billingSame,
       // Billing has no phone field of its own — reuse the delivery contact.
       billing: billingSame ? undefined : { ...billing, phone: shipping.phone },
@@ -557,6 +563,9 @@ export function useCheckoutForm() {
     payingInline,
     bindShipping,
     bindBilling,
+    shippingParts,
+    setShippingPart: (key: AddressPartKey, value: string) =>
+      setShippingParts((prev) => ({ ...prev, [key]: value })),
     applyPlaceToShipping: (parsed: ParsedStreetAddress) =>
       applyGooglePlace(setShipping, parsed, regionSet),
     applyPlaceToBilling: (parsed: ParsedStreetAddress) =>

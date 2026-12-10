@@ -48,6 +48,8 @@ export function CheckoutPageView() {
     destinations,
     chooseDestination,
     postalRequired,
+    shippingParts,
+    setShippingPart,
     testData,
     fillTestData,
     email,
@@ -188,6 +190,8 @@ export function CheckoutPageView() {
                     destinations={destinations}
                     onDestination={chooseDestination}
                     postalRequired={postalRequired}
+                    parts={shippingParts}
+                    onPart={setShippingPart}
                     beforeFields={
                       testData ? (
                         <div className="col-span-full flex items-center justify-between gap-3 rounded-md border border-dashed border-[var(--line,#d9ccb4)] px-3 py-2 text-[0.8rem] text-[var(--ink-2,#5b5148)]">

@@ -32,7 +32,7 @@ import type {
   DeliveryMethodOption,
   PaymentMethodOption,
 } from "../types/checkout";
-import { buildAddressSnapshot, type AddressFields } from "../utils/addressSnapshot";
+import { buildAddressSnapshot, type AddressFields, type AddressParts } from "../utils/addressSnapshot";
 import { answersForSubmit } from "../utils/checkoutQuestions";
 import { ApiClientError } from "@/lib/api/apiError";
 import { checkoutErrorMessage, checkoutIssueMessage } from "../utils/checkoutIssues";
@@ -93,6 +93,8 @@ export type CheckoutStatus = "idle" | "loading" | "ready" | "submitting" | "erro
 export type CheckoutSubmitValues = {
   email: string;
   shipping: AddressFields;
+  /** The country's address-format parts typed for delivery (UAE-G827), joined into its lines. */
+  shippingParts?: AddressParts | null;
   billingSameAsShipping: boolean;
   billing?: AddressFields;
   /** Answers to the market's checkout questions, by question key. */
@@ -689,6 +691,7 @@ export function useCheckout(
         const addressSnapshot = buildAddressSnapshot(values.shipping, {
           email: values.email,
           countryCode,
+          parts: values.shippingParts,
         });
         const addressDto: SetAddressDto =
           values.billingSameAsShipping || !values.billing
