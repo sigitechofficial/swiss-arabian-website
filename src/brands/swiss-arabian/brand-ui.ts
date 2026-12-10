@@ -12,6 +12,7 @@
  * code, 754 KB gzipped, through this barrel).
  */
 export { StorefrontShell } from "@/components/layout/StorefrontShell";
+export { CheckoutShell } from "@/components/layout/checkout/CheckoutShell";
 export { FeaturePlaceholder } from "@/components/shared/FeaturePlaceholder";
 export { PageLoading } from "@/components/ui/PageLoading";
 export { ShopUnavailableView } from "@/components/ui/ShopUnavailableView";

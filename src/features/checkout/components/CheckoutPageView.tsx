@@ -106,7 +106,10 @@ export function CheckoutPageView() {
       ? t("checkout.cta.placing")
       : ctaKind === "continue"
         ? t("checkout.cta.continue")
-        : t("checkout.cta.place");
+        : amountShown == null
+          ? t("checkout.cta.place")
+          : // What the shopper is about to pay, on the button itself (UAE-G854).
+            t("checkout.cta.placeAmount", { amount: formatMoney(amountShown, currency) });
 
   return (
     <div>
