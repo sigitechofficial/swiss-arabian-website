@@ -167,6 +167,22 @@ export async function setCheckoutAddress(
 }
 
 /**
+ * The country the order goes to, for a market that delivers to several countries (UAE-G825): the
+ * same address endpoint with the country only. The session's country decides its delivery and
+ * payment methods, tax and duties, so it is set as soon as the shopper chooses it; the full address
+ * follows on Place order.
+ */
+export async function setCheckoutDestination(
+  checkoutSessionId: string,
+  countryCode: string,
+): Promise<CheckoutSessionResponse> {
+  return shopperPost<CheckoutSessionResponse>(
+    `/storefront/checkout/${checkoutSessionId}/address?${buildGuestParam().toString()}`,
+    { addressSnapshot: { countryCode } },
+  );
+}
+
+/**
  * POST …/answers — saves the shopper's answers to the market's checkout
  * questions (values are trimmed; an empty string clears an answer). A missing
  * required or invalid answer comes back as a validation issue, not an error.

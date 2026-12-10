@@ -53,6 +53,8 @@ type PhoneNumberFieldProps = {
   onChange: (value: string) => void;
   onBlur?: () => void;
   autoComplete?: string;
+  /** The country an empty field starts on, over the market's (checkout: the delivery country). */
+  defaultCountry?: string | null;
 };
 
 /**
@@ -74,11 +76,12 @@ export function PhoneNumberField({
   onChange,
   onBlur,
   autoComplete = "tel",
+  defaultCountry,
 }: PhoneNumberFieldProps) {
   const t = useShopCopy();
   const fieldLabel = label ?? t("phone.label");
   const styles = VARIANTS[variant];
-  const phone = usePhoneNumberField({ value, onChange });
+  const phone = usePhoneNumberField({ value, onChange, defaultCountry });
   const { inputRef, national } = phone;
 
   const numberInput = (

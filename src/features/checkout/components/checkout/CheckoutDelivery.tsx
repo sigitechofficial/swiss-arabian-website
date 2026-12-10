@@ -12,6 +12,8 @@ import {
   regionSetLabels,
 } from "@/features/account/utils/addressDisplay";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
+import { useShopLocale } from "@/lib/i18n/ShopLocaleProvider";
+import { countryLabel } from "@/features/account/utils/addressDisplay";
 import { PlacesAddressInput } from "@/lib/google/PlacesAddressInput";
 import type { ParsedStreetAddress } from "@/lib/google/parseGooglePlace";
 import {
@@ -45,6 +47,15 @@ type CheckoutDeliveryProps = {
   onPlace: (parsed: ParsedStreetAddress) => void;
   countryCode: string;
   regionSet: CountryRegionSet | null;
+  /**
+   * A market that delivers to several countries (UAE-G825): the countries it delivers to, shown as
+   * a required Country choice that drives regions, postcode, phone code, delivery and payment.
+   * Absent for a one-country market (no field).
+   */
+  destinations?: ReadonlyArray<string> | null;
+  onDestination?: (countryCode: string) => void;
+  /** The postcode is required (a multi-country market delivering to a country that has postcodes). */
+  postalRequired?: boolean;
   beforeFields?: ReactNode;
   /** A saved-address picker: shown right after the email, where the address starts. */
   addressPicker?: ReactNode;
@@ -66,11 +77,15 @@ export function CheckoutDelivery({
   onPlace,
   countryCode,
   regionSet,
+  destinations,
+  onDestination,
+  postalRequired = false,
   beforeFields,
   addressPicker,
   savedAddress,
 }: CheckoutDeliveryProps) {
   const t = useShopCopy();
+  const locale = useShopLocale();
   const region = regionSet ? regionSetLabels(regionSet, t) : null;
   return (
     <section className={cbox}>
@@ -91,6 +106,21 @@ export function CheckoutDelivery({
             onChange={(event) => onEmail(event.target.value)}
           />
         </label>
+        {destinations && destinations.length > 0 ? (
+          <Select
+            label={t("address.country")}
+            placeholder={t("checkout.questions.chooseCountry")}
+            name="delCountry"
+            required
+            autoComplete="country"
+            value={countryCode}
+            options={destinations.map((code) => ({ value: code, label: countryLabel(code, locale) }))}
+            onChange={(code) => onDestination?.(code)}
+            className={`${fldSelectRoot} col-span-full`}
+            labelClassName={fldSelectLabel}
+            triggerClassName={fldSelectTrigger}
+          />
+        ) : null}
         {addressPicker}
         {savedAddress ?? (
           <>
@@ -117,6 +147,7 @@ export function CheckoutDelivery({
                 required
                 value={shipping.phone}
                 onChange={onPhone}
+                defaultCountry={destinations ? countryCode || null : undefined}
               />
             </div>
             <label className={fldFull}>
@@ -196,13 +227,19 @@ export function CheckoutDelivery({
             {countryUsesPostalCode(countryCode) ? (
               <label className={fldFull}>
                 <span>
-                  {t("checkout.form.postal")}{" "}
-                  <span className={fldHint}>{t("checkout.form.optional")}</span>
+                  {t("checkout.form.postal")}
+                  {postalRequired ? null : (
+                    <>
+                      {" "}
+                      <span className={fldHint}>{t("checkout.form.optional")}</span>
+                    </>
+                  )}
                 </span>
                 <input
                   type="text"
                   name="delPostal"
-                  aria-label={t("checkout.form.postalOptional")}
+                  required={postalRequired}
+                  aria-label={postalRequired ? t("checkout.form.postal") : t("checkout.form.postalOptional")}
                   autoComplete="postal-code"
                   {...bind("postalCode")}
                 />

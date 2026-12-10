@@ -130,7 +130,16 @@ export function isValidMobile(e164: string): boolean {
  * pasting "+9665…" switches the picker to Saudi Arabia. Each brand draws the
  * trigger, list and input; this holds the behaviour.
  */
-export function usePhoneNumberField({ value, onChange }: { value: string; onChange: (value: string) => void }) {
+export function usePhoneNumberField({
+  value,
+  onChange,
+  defaultCountry,
+}: {
+  value: string;
+  onChange: (value: string) => void;
+  /** The country an empty field starts on, over the market's (checkout: the delivery country, UAE-G825). */
+  defaultCountry?: string | null;
+}) {
   const t = useShopCopy();
   const locale = useShopLocale();
   const parsed = value ? parsePhoneNumberFromString(value) : undefined;
@@ -140,7 +149,7 @@ export function usePhoneNumberField({ value, onChange }: { value: string; onChan
   // nominal country). None until the market is known (the picker then waits on no country and a
   // number typed with its "+" dial code still chooses its own). Never a default one.
   const { startCountry } = useDestinationCountries();
-  const marketCountry = asCountry(startCountry);
+  const marketCountry = asCountry(defaultCountry) ?? asCountry(startCountry);
   const preferred = useMemo(() => marketCountries(market.regionOptions), [market.regionOptions]);
   const [country, setCountry] = useState<CountryCode | null>(
     (parsed?.country as CountryCode | undefined) ?? marketCountry,
