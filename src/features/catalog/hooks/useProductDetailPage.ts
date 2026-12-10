@@ -17,6 +17,7 @@ import { toCatalogProduct } from "../utils/toCatalogProduct";
 import { pyramidFromMetafields } from "../utils/pdpMetafields";
 import { shippingDaysLine, shippingTabCopy, shippingThresholdLine } from "../utils/pdpShipping";
 import { useMarketDocument } from "./useMarketDocument";
+import { useProductSource } from "./productSource";
 
 export function cartLineForProduct(
   lines: CartLine[],
@@ -51,14 +52,18 @@ export function useProductDetailPage({ product: serverDetail, serverZoneCode = n
   const t = useShopCopy();
   const { marketId } = useMarket();
   const zoneCode = marketId ?? "";
+  // A page may load the product from its own source (a subscriber's early access to a launch).
+  const source = useProductSource();
   // The page is prerendered for the default market: another market loads its own product.
   // Live (UAE-G452): price, stock and "Only N left" come from the backend's current answer.
   const { data: detail, otherMarket, query: clientProduct } = useMarketDocument({
     server: serverDetail,
     serverZoneCode,
     live: true,
-    queryKey: (zone) => catalogKeys.detail(routeSlug, zone),
-    fetch: (market) => fetchProductBySlug(routeSlug, market.zoneCode, market),
+    queryKey: (zone) =>
+      source ? [...catalogKeys.detail(routeSlug, zone), source.key] : catalogKeys.detail(routeSlug, zone),
+    fetch: (market) =>
+      source ? source.fetch(routeSlug, market) : fetchProductBySlug(routeSlug, market.zoneCode, market),
   });
   const apiProduct = detail;
   const slug = detail?.slug || routeSlug;

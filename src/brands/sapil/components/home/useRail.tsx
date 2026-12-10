@@ -29,9 +29,13 @@ export function useRail<T extends HTMLElement>(gapFallback = 24) {
     el.addEventListener("scroll", measure, { passive: true });
     const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(measure) : null;
     ro?.observe(el);
+    // Items added or removed change how far the rail scrolls without changing its own size.
+    const mo = typeof MutationObserver !== "undefined" ? new MutationObserver(measure) : null;
+    mo?.observe(el, { childList: true });
     return () => {
       el.removeEventListener("scroll", measure);
       ro?.disconnect();
+      mo?.disconnect();
     };
   }, [measure]);
 
