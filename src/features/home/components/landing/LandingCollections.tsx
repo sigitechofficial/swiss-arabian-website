@@ -7,9 +7,13 @@ import { chromeNavLinks, useNavigation } from "@/features/navigation";
 import { useMarket } from "@/providers/MarketProvider";
 import {
   collectionArt,
+  collectionArtWhole,
   collectionBody,
+  collectionBodyArtwork,
   collectionCard,
+  collectionCardArtwork,
   collectionGrid,
+  collectionGridArtwork,
   collectionTitle,
   collectionsSection,
   lead,
@@ -26,6 +30,8 @@ export type LandingCollectionItem = {
   label: string;
   image?: string | null;
   ctaLabel?: string | null;
+  /** The picture already shows the title: show it whole, title for screen readers only (UAE C83). */
+  textInImage?: boolean;
 };
 
 export type LandingCollectionsProps = {
@@ -61,14 +67,18 @@ export function LandingCollections({
   const title = heading?.trim() || copy("shopByCategories");
   const leadText = subtitle?.trim() || (fromCms ? null : copy("enterTheHouse"));
   const ctaDefault = exploreLabel?.trim() || copy("explore");
+  // Artwork tiles keep the picture's shape; the fixed-height grid would crop their printed words.
+  const artwork = items.some((item) => item.textInImage && item.image);
   const listClass =
     variant === "carousel"
       ? "flex gap-4 overflow-x-auto pb-2 snap-x snap-mandatory [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
-      : collectionGrid;
-  const cardClass =
-    variant === "carousel"
-      ? `${collectionCard} min-w-[220px] shrink-0 snap-start`
-      : collectionCard;
+      : artwork
+        ? collectionGridArtwork
+        : collectionGrid;
+  const cardClassFor = (item: LandingCollectionItem) => {
+    const base = item.textInImage && item.image ? collectionCardArtwork : collectionCard;
+    return variant === "carousel" ? `${base} min-w-[220px] shrink-0 snap-start` : base;
+  };
 
   return (
     <section
@@ -92,27 +102,35 @@ export function LandingCollections({
                   className={`${collectionCard} block h-40 animate-pulse bg-[var(--ink)]/10`}
                 />
               ))
-            : items.map((item) => (
-                <LocaleLink key={item.id} className={cardClass} href={item.href}>
-                  {item.image ? (
-                    <MediaImage
-                      src={item.image}
-                      alt=""
-                      className={collectionArt}
-                      fill
-                      // 4 tiles across (art is scaled up ~1.4x), 2 on tablets, 1 on phones.
-                      sizes="(max-width: 480px) 100vw, (max-width: 1100px) 50vw, 35vw"
-                      loading="lazy"
-                    />
-                  ) : null}
-                  <span className={collectionBody}>
-                    <span className={collectionTitle}>{item.label}</span>
-                    <span className={`${linkUnderline} ${linkUnderlineLight}`}>
-                      {item.ctaLabel?.trim() || ctaDefault}
+            : items.map((item) => {
+                const wordsInPicture = Boolean(item.textInImage && item.image);
+                return (
+                  <LocaleLink key={item.id} className={cardClassFor(item)} href={item.href}>
+                    {item.image ? (
+                      <MediaImage
+                        src={item.image}
+                        alt=""
+                        className={wordsInPicture ? collectionArtWhole : collectionArt}
+                        fill
+                        sizes={
+                          wordsInPicture
+                            ? "(max-width: 1100px) 50vw, 25vw"
+                            : // 4 tiles across (art is scaled up ~1.4x), 2 on tablets, 1 on phones.
+                              "(max-width: 480px) 100vw, (max-width: 1100px) 50vw, 35vw"
+                        }
+                        loading="lazy"
+                      />
+                    ) : null}
+                    <span className={wordsInPicture ? collectionBodyArtwork : collectionBody}>
+                      {/* The picture already says it: the name is for screen readers only. */}
+                      <span className={wordsInPicture ? "sr-only" : collectionTitle}>{item.label}</span>
+                      <span className={`${linkUnderline} ${linkUnderlineLight}`}>
+                        {item.ctaLabel?.trim() || ctaDefault}
+                      </span>
                     </span>
-                  </span>
-                </LocaleLink>
-              ))}
+                  </LocaleLink>
+                );
+              })}
         </div>
       </div>
     </section>

@@ -65,11 +65,19 @@ export function cancelPreviewLines(
   const gifts = preview.giftsRemoved.map((gift) => gift.productName ?? gift.sku).filter(Boolean);
   if (gifts.length > 0) lines.push({ key: "gifts", text: t("orders.cancel.preview.gifts", { names: gifts.join(", ") }) });
   if (preview.cashOnDelivery) {
+    // The cash still due, not the order total: gift card and points already paid part of it.
     lines.push({
       key: "cod",
-      text: t("orders.cancel.preview.cod", { amount: money(preview.totalAfter), before: money(preview.totalBefore) }),
+      text: t("orders.cancel.preview.cod", {
+        amount: money(preview.cashOnDeliveryAmount ?? preview.totalAfter),
+        before: money(preview.cashOnDeliveryAmountBefore ?? preview.totalBefore),
+      }),
       tone: "strong",
     });
+    // Gift card / points above the new total come back.
+    if (Number(preview.refundAmount) > 0) {
+      lines.push({ key: "refund", text: t("orders.cancel.preview.refund", { amount: money(preview.refundAmount) }), tone: "strong" });
+    }
   } else if (Number(preview.refundAmount) > 0) {
     lines.push({ key: "refund", text: t("orders.cancel.preview.refund", { amount: money(preview.refundAmount) }), tone: "strong" });
   } else {

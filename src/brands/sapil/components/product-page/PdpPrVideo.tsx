@@ -8,6 +8,57 @@ import { cx } from "../../ui";
 const BTN =
   "absolute grid place-items-center w-[32px] h-[32px] rounded-full bg-[rgba(22,20,15,.45)] text-sapil-white [&_svg]:w-[16px] [&_svg]:h-[16px] hover:bg-[rgba(22,20,15,.7)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sapil-white";
 
+/** Safari's own picture-in-picture API (iPhone, iPad, older macOS Safari). */
+type WebkitVideo = HTMLVideoElement & {
+  webkitSupportsPresentationMode?: (mode: string) => boolean;
+  webkitSetPresentationMode?: (mode: string) => void;
+  webkitPresentationMode?: string;
+};
+
+/** Whether this browser can pop the video out into a floating window. */
+function canPictureInPicture(video: WebkitVideo): boolean {
+  if (typeof document !== "undefined" && document.pictureInPictureEnabled && !video.disablePictureInPicture) return true;
+  return Boolean(video.webkitSupportsPresentationMode?.("picture-in-picture"));
+}
+
+/**
+ * Picture in picture for the player, on any screen where the browser offers it
+ * (desktop browsers show their own button on hover; phones don't, so ours is shown).
+ */
+function usePictureInPicture(videoRef: RefObject<HTMLVideoElement | null>) {
+  const [supported, setSupported] = useState(false);
+  const [active, setActive] = useState(false);
+  useEffect(() => {
+    const video = videoRef.current as WebkitVideo | null;
+    if (!video) return;
+    setSupported(canPictureInPicture(video));
+    const on = () => setActive(true);
+    const off = () => setActive(false);
+    const webkit = () => setActive(video.webkitPresentationMode === "picture-in-picture");
+    video.addEventListener("enterpictureinpicture", on);
+    video.addEventListener("leavepictureinpicture", off);
+    video.addEventListener("webkitpresentationmodechanged", webkit);
+    return () => {
+      video.removeEventListener("enterpictureinpicture", on);
+      video.removeEventListener("leavepictureinpicture", off);
+      video.removeEventListener("webkitpresentationmodechanged", webkit);
+    };
+  }, [videoRef]);
+  const toggle = () => {
+    const video = videoRef.current as WebkitVideo | null;
+    if (!video) return;
+    if (document.pictureInPictureEnabled && video.requestPictureInPicture) {
+      const request =
+        document.pictureInPictureElement === video ? document.exitPictureInPicture() : video.requestPictureInPicture();
+      // Refused (e.g. not allowed right now): the small player simply stays.
+      void Promise.resolve(request).catch(() => undefined);
+      return;
+    }
+    video.webkitSetPresentationMode?.(video.webkitPresentationMode === "picture-in-picture" ? "inline" : "picture-in-picture");
+  };
+  return { supported, active, toggle };
+}
+
 /** Space kept between the player and the buy box's Add to bag row. */
 const BUY_ROW_GAP = 12;
 
@@ -78,6 +129,8 @@ export function PdpPrVideo({
   const [open, setOpen] = useState(true);
   const [expanded, setExpanded] = useState(false);
   const frameRef = useRef<HTMLDivElement>(null);
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const pip = usePictureInPicture(videoRef);
   const stepAside = useCoversBuyRow(frameRef, open && !expanded);
 
   useResetOnChange(resetKey, () => {
@@ -101,6 +154,7 @@ export function PdpPrVideo({
       )}
     >
       <video
+        ref={videoRef}
         className="block w-full h-full object-cover"
         src={video.url}
         poster={poster}
@@ -128,6 +182,20 @@ export function PdpPrVideo({
           <path d="M8 4H4v4M16 4h4v4M4 16v4h4M20 16v4h-4" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
         </svg>
       </button>
+      {pip.supported ? (
+        <button
+          type="button"
+          className={cx(BTN, "bottom-[6px] end-[6px]")}
+          aria-label={t("pdpVideo.pictureInPicture")}
+          aria-pressed={pip.active}
+          onClick={pip.toggle}
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <rect x="3" y="5" width="18" height="14" rx="2" fill="none" stroke="currentColor" strokeWidth="2" />
+            <rect x="12" y="12" width="7" height="5" rx="1" fill="currentColor" />
+          </svg>
+        </button>
+      ) : null}
     </div>
   );
 }

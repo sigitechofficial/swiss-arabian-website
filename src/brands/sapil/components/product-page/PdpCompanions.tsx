@@ -7,7 +7,7 @@ import { companionCard, companionRef, useProductCompanions } from "@/features/pr
 import type { RecommendedProduct } from "@/lib/analytics/siteEvents";
 import { WishlistStatusScope } from "@/features/wishlist/components/WishlistStatusScope";
 import { useSapilCopy } from "../../i18n/SapilCopy";
-import { SectionHead, SummaryRow, Wrap, buttonClass, cx } from "../../ui";
+import { SECTION_PAD, SectionHead, SummaryRow, Wrap, buttonClass, cx } from "../../ui";
 import { RailButtons } from "../catalog/RailButtons";
 import { SapilProductCard } from "../product";
 import { SapilLocaleLink } from "../product/SapilLocaleLink";
@@ -44,7 +44,7 @@ export function PdpCompanions({
           surface="pdp_bought_together"
           products={c.pieces.filter((p) => p.sku !== data.current?.sku).map(companionRef)}
           aria-labelledby="companion-heading"
-          className="bg-sapil-white pt-[64px] pb-[72px] max-900:pt-[48px] max-900:pb-[56px]"
+          className={`bg-sapil-white ${SECTION_PAD}`}
         >
           <Wrap>
             <SectionHead
@@ -143,7 +143,7 @@ function CompanionRail({
   const t = useSapilCopy();
   const railRef = useRef<HTMLDivElement>(null);
   return (
-    <RecommendationSection surface="pdp_companions" products={products} className="pt-[56px] pb-[64px]">
+    <RecommendationSection surface="pdp_companions" products={products} className={SECTION_PAD}>
       <Wrap>
         <SectionHead
           as="p"

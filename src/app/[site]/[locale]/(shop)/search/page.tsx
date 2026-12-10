@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { routeTranslator } from "@/lib/i18n/routeLocale";
-import type { CatalogSearchSort } from "@/features/catalog/api/catalog.service";
+import { DEFAULT_SEARCH_SORT, type CatalogSearchSort } from "@/features/catalog/api/catalog.service";
 import { SEARCH_SORT_OPTIONS } from "@/features/search/constants";
 import { SearchPageView } from "@brand-ui";
 
@@ -19,7 +19,7 @@ function one(value: string | string[] | undefined): string {
 function parseSort(raw: string): CatalogSearchSort {
   return SORT_VALUES.has(raw as CatalogSearchSort)
     ? (raw as CatalogSearchSort)
-    : "newest";
+    : DEFAULT_SEARCH_SORT;
 }
 
 export async function generateMetadata({

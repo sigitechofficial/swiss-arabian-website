@@ -540,7 +540,6 @@ export function ProductCatalogView({
               <div className={updating ? "pointer-events-none opacity-50 transition-opacity" : "transition-opacity"}>
               <CatalogGrid
                 products={filtered}
-                collectionSlug={slug}
                 campaignTiles={campaignTiles}
                 discovery={discovery.data}
               />

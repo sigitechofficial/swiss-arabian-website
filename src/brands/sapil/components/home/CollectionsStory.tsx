@@ -9,7 +9,7 @@ import { SapilLink } from "../shared/SapilLink";
 import { useSapilPrice } from "../shared/useSapilPrice";
 import type { CollectionCard, TextPart } from "./cmsSections";
 import { HomeSection, sectionTitleProps } from "./HomeParts";
-import { RailControls, useRail } from "./useRail";
+import { RAIL_HEAD_DESKTOP_ONLY, RailControls, RailFooter, useRail } from "./useRail";
 
 const IMG = [
   "z-[2] [transform:translateX(-50%)]",
@@ -34,6 +34,16 @@ export function CollectionsStory({
   const price = useSapilPrice();
   const headingId = useId();
   const { railRef, ...rail } = useRail<HTMLDivElement>(22);
+  const controls = (
+    <RailControls
+      atStart={rail.atStart}
+      atEnd={rail.atEnd}
+      prev={rail.prev}
+      next={rail.next}
+      prevLabel={t("home.collectionsPrev")}
+      nextLabel={t("home.collectionsNext")}
+    />
+  );
   return (
     <HomeSection id="collections" labelledBy={headingId}>
       <Wrap>
@@ -45,14 +55,7 @@ export function CollectionsStory({
           actions={
             <div className="flex gap-[24px] items-end flex-wrap">
               <p className="text-sapil-ink-2 max-w-[46ch] mt-[12px]">{text ?? t("home.collectionsText")}</p>
-              <RailControls
-                atStart={rail.atStart}
-                atEnd={rail.atEnd}
-                prev={rail.prev}
-                next={rail.next}
-                prevLabel={t("home.collectionsPrev")}
-                nextLabel={t("home.collectionsNext")}
-              />
+              <div className={RAIL_HEAD_DESKTOP_ONLY}>{controls}</div>
             </div>
           }
         />
@@ -103,6 +106,9 @@ export function CollectionsStory({
           );
         })}
       </div>
+      <Wrap>
+        <RailFooter controls={controls} />
+      </Wrap>
     </HomeSection>
   );
 }

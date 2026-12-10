@@ -1,6 +1,10 @@
 import { describe, expect, it } from "vitest";
 import type { PaymentMethodOption } from "../types/checkout";
-import { orderConfirmationDetails, orderPaymentState, paysOffline } from "../hooks/useOrderConfirmation";
+import {
+  orderConfirmationDetails,
+  orderPaymentState,
+  paysOffline,
+} from "../hooks/useOrderConfirmation";
 import type { OrderResponse } from "../types/checkout";
 import { defaultRowKey, paymentGroups } from "./paymentOptions";
 
@@ -17,34 +21,94 @@ function method(partial: Partial<PaymentMethodOption>): PaymentMethodOption {
 }
 
 describe("paymentGroups", () => {
-  const stripe = method({ zonePaymentMethodId: "z-stripe", providerCode: "stripe", methodCode: "stripe_card", displayName: "Card" });
-  const cod = method({ zonePaymentMethodId: "z-cod", providerCode: "cod", methodCode: "cod", displayName: "Cash on delivery" });
-
-  it("splits Stripe into wallet and card rows, each tagged with its kind and method", () => {
-    const groups = paymentGroups([stripe, cod], { state: "idle" }, "en");
-    const stripeRows = groups.find((g) => g.id === "stripe")!.rows;
-    expect(stripeRows.map((r) => r.kind)).toEqual(["apple_pay", "google_pay", "card"]);
-    expect(stripeRows.every((r) => r.method === stripe)).toBe(true);
-    const other = groups.find((g) => g.id === "other")!.rows;
-    expect(other).toEqual([expect.objectContaining({ kind: "method", key: "z-cod", method: cod })]);
+  const stripe = method({
+    zonePaymentMethodId: "z-stripe",
+    providerCode: "stripe",
+    methodCode: "stripe_card",
+    displayName: "Card",
+  });
+  const cod = method({
+    zonePaymentMethodId: "z-cod",
+    providerCode: "cod",
+    methodCode: "cod",
+    displayName: "Cash on delivery",
   });
 
-  it("orders the card providers as the market lists its methods (admin order), not by country", () => {
-    const paymob = method({ zonePaymentMethodId: "z-paymob", providerCode: "paymob", methodCode: "card", displayName: "Card" });
-    const ids = (methods: PaymentMethodOption[]) =>
-      paymentGroups(methods, { state: "idle" }, "en").map((group) => group.id);
-    expect(ids([paymob, stripe])).toEqual(["paymob", "stripe"]);
-    expect(ids([stripe, paymob, cod])).toEqual(["stripe", "paymob", "other"]);
+  const rowsOf = (methods: PaymentMethodOption[]) =>
+    paymentGroups(methods, { state: "idle" }, "en").flatMap(
+      (group) => group.rows,
+    );
+
+  it("lists ways to pay in one untitled group: Card, Apple Pay, Google Pay, then the others (C90)", () => {
+    const groups = paymentGroups([cod, stripe], { state: "idle" }, "en");
+    expect(groups).toHaveLength(1);
+    expect(groups[0]!.title).toBeNull();
+    expect(groups[0]!.rows.map((r) => r.kind)).toEqual([
+      "card",
+      "apple_pay",
+      "google_pay",
+      "method",
+    ]);
+    expect(groups[0]!.rows.slice(0, 3).every((r) => r.method === stripe)).toBe(
+      true,
+    );
+    expect(groups[0]!.rows[3]).toEqual(
+      expect.objectContaining({ kind: "method", key: "z-cod", method: cod }),
+    );
+  });
+
+  it("shows each way to pay once when several providers offer it: the market's default, then its order (C90)", () => {
+    const paymob = method({
+      zonePaymentMethodId: "z-paymob",
+      providerCode: "paymob",
+      methodCode: "card",
+      displayName: "Card",
+    });
+    const telr = method({
+      zonePaymentMethodId: "z-telr",
+      providerCode: "telr",
+      methodCode: "telr_card",
+      methodType: "CARD",
+      displayName: "Card (Telr)",
+    });
+    // Paymob listed first: its card; Stripe still gives the wallets; Telr's card is not shown.
+    const first = rowsOf([paymob, stripe, telr, cod]);
+    expect(first.map((r) => r.key)).toEqual([
+      "card@paymob",
+      "apple_pay@stripe",
+      "google_pay@stripe",
+      "z-cod",
+    ]);
+    // The market's default method wins the card, wherever it is listed.
+    const byDefault = rowsOf([paymob, stripe, { ...telr, isDefault: true }]);
+    expect(byDefault.find((r) => r.key === "z-telr")).toMatchObject({
+      title: "Credit or debit card",
+    });
+    expect(byDefault.filter((r) => r.title === "Credit or debit card")).toHaveLength(1);
+    expect(byDefault.some((r) => /Telr|Stripe|Paymob/.test(r.title))).toBe(
+      false,
+    );
   });
 
   it("lists nothing the market does not offer (no 'coming soon' rows)", () => {
-    const rows = paymentGroups([cod], { state: "idle" }, "en").flatMap((group) => group.rows);
+    const rows = paymentGroups([cod], { state: "idle" }, "en").flatMap(
+      (group) => group.rows,
+    );
     expect(rows.map((row) => row.key)).toEqual(["z-cod"]);
   });
 
   it("disables Tabby when pre-scoring rejects the shopper", () => {
-    const tabby = method({ zonePaymentMethodId: "z-tabby", providerCode: "tabby", methodCode: "tabby_installments", displayName: "Tabby" });
-    const rows = paymentGroups([tabby], { state: "rejected", message: { en: "No", ar: "لا" } }, "ar").flatMap((g) => g.rows);
+    const tabby = method({
+      zonePaymentMethodId: "z-tabby",
+      providerCode: "tabby",
+      methodCode: "tabby_installments",
+      displayName: "Tabby",
+    });
+    const rows = paymentGroups(
+      [tabby],
+      { state: "rejected", message: { en: "No", ar: "لا" } },
+      "ar",
+    ).flatMap((g) => g.rows);
     const row = rows.find((r) => r.key === "z-tabby")!;
     expect(row.disabled).toBe(true);
     expect(row.tabbyState).toBe("rejected");
@@ -52,9 +116,16 @@ describe("paymentGroups", () => {
   });
 
   it("names Tabby with Tabby's approved wording, no plan caption (Tabby QA)", () => {
-    const tabby = method({ zonePaymentMethodId: "z-tabby", providerCode: "tabby", methodCode: "tabby_installments", displayName: "Tabby" });
+    const tabby = method({
+      zonePaymentMethodId: "z-tabby",
+      providerCode: "tabby",
+      methodCode: "tabby_installments",
+      displayName: "Tabby",
+    });
     const row = (lang: "en" | "ar") =>
-      paymentGroups([tabby], { state: "idle" }, lang).flatMap((g) => g.rows).find((r) => r.key === "z-tabby")!;
+      paymentGroups([tabby], { state: "idle" }, lang)
+        .flatMap((g) => g.rows)
+        .find((r) => r.key === "z-tabby")!;
     expect(row("en").title).toBe("Pay later with Tabby");
     expect(row("ar").title).toBe("ادفع لاحقًا مع تابي");
     expect(row("en").sub).toBeUndefined();
@@ -72,7 +143,9 @@ describe("order confirmation", () => {
     expect(orderPaymentState("DECLINED")).toBe("failed");
     expect(orderPaymentState("PENDING")).toBe("pending");
     expect(paysOffline({ providerCode: "cod", methodCode: "cod" })).toBe(true);
-    expect(paysOffline({ providerCode: "stripe", methodCode: "stripe_card" })).toBe(false);
+    expect(
+      paysOffline({ providerCode: "stripe", methodCode: "stripe_card" }),
+    ).toBe(false);
   });
 
   it("derives the greeting, links and tracker position from the order", () => {
@@ -80,8 +153,19 @@ describe("order confirmation", () => {
       orderId: "o-1",
       orderNumber: "SP-1",
       status: "PAYMENT_PENDING",
-      customerState: { progressStep: 0, stopped: null, active: true, payable: true, primaryAction: "PAY" },
-      customer: { customerId: null, email: "a@b.c", fullName: "Mariam Al Falasi", isGuest: true },
+      customerState: {
+        progressStep: 0,
+        stopped: null,
+        active: true,
+        payable: true,
+        primaryAction: "PAY",
+      },
+      customer: {
+        customerId: null,
+        email: "a@b.c",
+        fullName: "Mariam Al Falasi",
+        isGuest: true,
+      },
       addresses: [],
       lines: [{ quantity: "2" }, { quantity: "1" }],
     } as unknown as OrderResponse;

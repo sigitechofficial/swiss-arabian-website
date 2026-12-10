@@ -137,8 +137,6 @@ SITE_REVALIDATE_SECRET=
 # Leave empty → falls back to apiBaseUrl automatically.
 NEXT_PUBLIC_CATALOG_MEDIA_BASE_URL=
 
-# ─── OpenAPI codegen (build script, not browser) ──────────────────────────────
-OPENAPI_SPEC_URL=https://{apiBaseUrl}/api/docs-json
 ```
 
 ### How API URL is resolved at runtime
@@ -541,19 +539,20 @@ All flags are read from `src/lib/config/env.ts` via `env.flags.*`.
 
 ## 14. OpenAPI Code Generation
 
-The storefront has an OpenAPI → TypeScript codegen script.
+The store API types come from the backend's OpenAPI document, exported offline by the backend
+(UAE-G646). No server or URL is needed.
 
 ```bash
-# Set the URL in .env.local
-OPENAPI_SPEC_URL=https://{apiBaseUrl}/api/docs-json
+# In the backend checkout (writes openapi/store-api.json here; WEBSITE_DIR if not a sibling folder)
+npm run openapi:export
 
-# Run codegen
-npm run openapi:generate
+# Here
+npm run openapi:generate            # writes src/types/storeApi.generated.d.ts
+npm run openapi:generate -- --check # CI: fails when the types are not what the file gives
 ```
 
-Output: `src/types/storeApi.generated.d.ts`
-
-> This file is not committed. Run the script whenever the backend API changes.
+Both `openapi/store-api.json` and `src/types/storeApi.generated.d.ts` are committed. Never edit
+either by hand.
 
 ---
 

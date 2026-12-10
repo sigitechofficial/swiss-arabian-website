@@ -30,9 +30,9 @@ export function CmsBrandStory({ data, linkContext }: Props) {
 
   return (
     <LandingStory
-      eyebrow={data.eyebrow?.trim() || undefined}
+      eyebrow={data.eyebrow?.trim() || null}
       heading={heading}
-      body={body || undefined}
+      body={body || null}
       imageUrl={data.image}
       imageAlt={data.altText}
       ctaHref={resolveCmsLink(data.link, linkContext)}

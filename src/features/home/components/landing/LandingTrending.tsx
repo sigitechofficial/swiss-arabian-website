@@ -24,6 +24,7 @@ import {
   productStrip,
   trendBody,
   trendCard,
+  withHoverPicture,
   trendImg,
   trendMedia,
 } from "@/styles/productCard";
@@ -112,7 +113,7 @@ export function LandingTrending({
             const hasIngredientsHover = Boolean(hover && loadedHovers.has(hover));
             return (
               <li
-                className={trendCard}
+                className={withHoverPicture(trendCard, hasIngredientsHover)}
                 key={product.id}
                 style={
                   hasIngredientsHover
@@ -128,11 +129,7 @@ export function LandingTrending({
                   href={`/products/${product.slug}`}
                   aria-label={product.title}
                 />
-                <ProductCardTags
-                  slug={product.slug}
-                  tags={live ? (product.tags ?? []) : undefined}
-                  collectionSlug={live ? collectionSlug : undefined}
-                />
+                <ProductCardTags badge={live ? product.merchBadge : null} />
                 {/* Ingredients hover art — a ::before background pseudo-
                     element on `.trend-card`, not `.trend-card__media`
                     (which has overflow:hidden for the bottle crop), so it

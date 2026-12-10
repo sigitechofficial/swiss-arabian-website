@@ -24,6 +24,7 @@ import {
   cardMediaLink,
   cardMediaLinkSwap,
   cardMediaSwap,
+  withHoverPicture,
   cardName,
   cardPrice,
   productStrip,
@@ -121,7 +122,7 @@ export function LandingProductsBand({
             const hasIngredientsHover = Boolean(hover && loadedHovers.has(hover));
             return (
               <li
-                className={stripCard}
+                className={withHoverPicture(stripCard, hasIngredientsHover)}
                 key={product.id}
                 style={
                   hasIngredientsHover
@@ -139,11 +140,7 @@ export function LandingProductsBand({
                   href={`/products/${product.slug}`}
                   aria-label={product.title}
                 />
-                <ProductCardTags
-                  slug={product.slug}
-                  tags={live ? (product.tags ?? []) : undefined}
-                  collectionSlug={live ? collectionSlug : undefined}
-                />
+                <ProductCardTags badge={live ? product.merchBadge : null} />
                 {/* Ingredients hover art — rendered as a ::before background
                     on `.product-card` (not `.product-card__media`, which
                     has overflow:hidden for the rounded-corner bottle crop),

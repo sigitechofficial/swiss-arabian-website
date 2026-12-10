@@ -89,7 +89,6 @@
 | `NEXT_PUBLIC_GOOGLE_MAPS_API_KEY` | Store locator |
 | `NEXT_PUBLIC_GOOGLE_MAPS_MAP_ID` | Advanced markers |
 | `NEXT_PUBLIC_CATALOG_MEDIA_BASE_URL` | Relative catalog image base |
-| `OPENAPI_SPEC_URL` | Swagger → codegen (script only) |
 
 ---
 

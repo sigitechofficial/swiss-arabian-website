@@ -1,0 +1,81 @@
+"use client";
+
+import { useEffect, useState, type RefObject } from "react";
+import { useMediaQuery } from "@/hooks/useMediaQuery";
+import { formatMoney } from "@/lib/format/money";
+import { setPinnedBottomBarHeight } from "@/lib/layout/bottomBar";
+import { useShopCopy } from "@/lib/i18n/useShopCopy";
+import { cartCta, cartCtaGlyph } from "@/styles/cartChrome";
+
+/** The bag's columns stack at this width and below (cartLayout), which puts checkout far down. */
+const STACKED = "(max-width: 860px)";
+
+/**
+ * On a phone the bag lists the items, a product row, the order summary, a promo code and a gift
+ * card before "Proceed to checkout", about 800 px down (C89). This bar keeps the total and the
+ * checkout button at the bottom of the screen until the summary's own button is in view, so there
+ * is only ever one on screen. It reports its height, so the chat button sits above it.
+ */
+export function CartStickyCheckout({
+  total,
+  currency,
+  label,
+  disabled,
+  onCheckout,
+  summaryButtonRef,
+}: {
+  total: number | null;
+  currency: string | null;
+  label: string;
+  disabled: boolean;
+  onCheckout: () => void;
+  summaryButtonRef: RefObject<HTMLElement | null>;
+}) {
+  const copy = useShopCopy();
+  const stacked = useMediaQuery(STACKED);
+  const [buttonInView, setButtonInView] = useState(true);
+
+  useEffect(() => {
+    const target = summaryButtonRef.current;
+    if (!target || typeof IntersectionObserver === "undefined") return;
+    const observer = new IntersectionObserver(([entry]) =>
+      setButtonInView(entry?.isIntersecting ?? true),
+    );
+    observer.observe(target);
+    return () => observer.disconnect();
+  }, [summaryButtonRef]);
+
+  const shown = stacked && !buttonInView && total != null && Boolean(currency);
+  useEffect(() => {
+    setPinnedBottomBarHeight(shown ? 76 : 0);
+    return () => setPinnedBottomBarHeight(0);
+  }, [shown]);
+
+  if (!shown) return null;
+  return (
+    <div
+      data-cart-sticky-checkout
+      className="fixed inset-x-0 bottom-0 z-[200] flex items-center gap-3 border-t border-black/10 bg-white/95 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] shadow-[0_-8px_24px_-12px_rgba(0,0,0,0.25)] backdrop-blur"
+    >
+      <p className="m-0 flex shrink-0 flex-col leading-tight">
+        <span className="text-[11px] tracking-[0.08em] text-sa-muted uppercase">
+          {copy("orders.total")}
+        </span>
+        <span className="text-[16px] font-semibold" dir="ltr">
+          {formatMoney(total, currency)}
+        </span>
+      </p>
+      <button
+        type="button"
+        className={`${cartCta} mt-0! mb-0! flex-1`}
+        onClick={onCheckout}
+        disabled={disabled}
+      >
+        <span>{label}</span>
+        <span className={cartCtaGlyph} aria-hidden="true">
+          ↗
+        </span>
+      </button>
+    </div>
+  );
+}

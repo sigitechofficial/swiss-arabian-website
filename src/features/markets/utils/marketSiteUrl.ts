@@ -56,6 +56,22 @@ export function marketSiteUrl(
 }
 
 /**
+ * The brand's shared address as the picker on this page sees it, by the proxy's rule
+ * (isSharedAddress, src/lib/site/siteRegistry.ts): the backend's `sharedSiteUrl`, else this
+ * address when it has no market of its own (the proxy serves every `onSharedAddress` market here
+ * at `/~CODE`). Without this, an address the backend does not list as the live shared address
+ * (Azure dev, UAE C80) only relabelled the picker: the page's `/~URD1` address kept it on UAE.
+ * Null on a market website with no shared address.
+ */
+export function sharedAddressFor(
+  list: { siteMarketCode?: string | null; sharedSiteUrl?: string | null } | null | undefined,
+  origin: string,
+): string | null {
+  if (list?.sharedSiteUrl) return list.sharedSiteUrl;
+  return list && !list.siteMarketCode ? origin : null;
+}
+
+/**
  * Where switching to `market` goes: its own website (see marketSiteUrl), else — a
  * market the brand's shared address serves — its address there
  * (`https://swissarabian.com/~KWT/ar/products/oud`, also from another market's

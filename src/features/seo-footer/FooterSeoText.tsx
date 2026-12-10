@@ -1,6 +1,6 @@
+import { seoTextHeading, seoTextInner } from "./seoTextStyles";
 import { resolveServerCatalogMarket } from "@/lib/seo/catalogPage";
 import { dir } from "@/lib/i18n/locales";
-import { sectionTitle } from "@/styles/landingChrome";
 import { SeoTextBody } from "./SeoTextBody";
 import { loadFooterSeoText } from "./footerSeoText.service";
 import { FooterSeoHeading } from "./FooterSeoHeading";
@@ -22,9 +22,9 @@ export async function FooterSeoText() {
       data-footer-seo-text
       className="border-t border-[var(--line,rgba(0,0,0,0.08))] bg-[var(--cream)]"
     >
-      <div className="mx-auto w-full max-w-5xl px-4 py-10 sm:px-6">
+      <div className={seoTextInner}>
         {text.heading ? (
-          <FooterSeoHeading className={`${sectionTitle} mt-0 mb-7! text-center text-[var(--ink)]`}>
+          <FooterSeoHeading className={seoTextHeading}>
             {text.heading}
           </FooterSeoHeading>
         ) : null}

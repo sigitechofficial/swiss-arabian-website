@@ -4,6 +4,8 @@ export type HeroSlide = {
   alt: string;
   /** Cover focal point — bottles sit differently on each banner. */
   objectPosition: string;
+  /** The phone banner (a separate art-directed file), shown up to 700 px wide (C81). */
+  mobileImage?: string;
   /**
    * The slide's own words (a discount's slide, for example). When a slide has a title or
    * lead, the hero shows these while that slide is on screen instead of the section's.
@@ -12,6 +14,8 @@ export type HeroSlide = {
   title?: string;
   lead?: string;
   cta?: { href: string; label: string } | null;
+  /** Where a click on the picture goes (C64): banners carry their own words, the picture is the link. */
+  href?: string;
 };
 
 export const HERO_SLIDES: HeroSlide[] = [

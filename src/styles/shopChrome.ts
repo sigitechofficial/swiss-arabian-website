@@ -7,7 +7,12 @@ export const cartCrumbs = "pt-[clamp(1.75rem,4.5vh,2.75rem)]";
 const crumbItems =
   "m-0 flex list-none items-center gap-2 p-0 font-normal text-[var(--ink-2,#6b5f53)] [&_a]:text-inherit [&_a]:no-underline [&_a]:transition-colors [&_a]:duration-[var(--dur,0.4s)] [&_a]:ease-[var(--ease,ease)] [&_a:hover]:text-[var(--copper,#8c4435)] [&_li+li]:before:me-2 [&_li+li]:before:text-[var(--line,#d9ccb4)] [&_li+li]:before:content-['/'] [&_li[aria-current=page]]:text-[var(--ink,#241f1b)]";
 
-export const crumbsList = `${crumbItems} text-[0.78rem] [&_li[aria-current=page]]:font-normal [&_li[aria-current=page]]:text-[var(--ink-2,#6b5f53)]`;
+/**
+ * One line (C88): each crumb keeps its name on one line, the current page shortens with "…", and on
+ * phones it is left out (it is the page's heading right below). Before, the crumbs shrank into
+ * narrow columns and wrapped.
+ */
+export const crumbsList = `${crumbItems} min-w-0 text-[0.78rem] [&_li]:shrink-0 [&_li]:whitespace-nowrap [&_li[aria-current=page]]:min-w-0 [&_li[aria-current=page]]:shrink [&_li[aria-current=page]]:overflow-hidden [&_li[aria-current=page]]:text-ellipsis [&_li[aria-current=page]]:font-normal [&_li[aria-current=page]]:text-[var(--ink-2,#6b5f53)] max-[767px]:[&_li[aria-current=page]]:hidden`;
 
 /** Same plain crumbs as every other page: the current page is not bolded or darkened. */
 export const checkoutCrumbsList = crumbsList;

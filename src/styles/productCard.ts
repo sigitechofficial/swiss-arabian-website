@@ -6,13 +6,21 @@
 const ingredients =
   "before:pointer-events-none before:absolute before:top-0 before:left-0 before:z-[4] before:aspect-[4/5] before:w-full before:origin-center before:scale-100 before:rounded-[4px] before:bg-center before:bg-no-repeat before:opacity-0 before:transition-[opacity,transform] before:duration-[0.6s] before:ease-[ease] before:will-change-[opacity,transform] before:content-[''] before:[background-image:var(--ingredients-bg)] before:bg-white before:[background-size:contain] motion-reduce:before:transition-none [@media(hover:hover)_and_(pointer:fine)]:hover:before:opacity-100";
 
-export const productCard = `group relative overflow-hidden ${ingredients}`;
+export const productCard = "group relative overflow-hidden";
+
+/**
+ * The second picture fading in on hover (a white layer with the picture on it). Only for a card
+ * whose hover picture has loaded: on every card it turned one-picture cards white on hover (C61).
+ */
+export function withHoverPicture(cardClass: string, hoverLoaded: boolean): string {
+  return hoverLoaded ? `${cardClass} ${ingredients}` : cardClass;
+}
 
 export const gridCard = `${productCard} flex-none`;
 
 export const stripCard = `${productCard} flex-[0_0_clamp(190px,20vw,260px)] snap-start motion-reduce:transform-none!`;
 
-export const trendCard = `group relative flex flex-[0_0_clamp(190px,20vw,260px)] snap-start flex-col overflow-hidden motion-reduce:transform-none! ${ingredients}`;
+export const trendCard = `group relative flex flex-[0_0_clamp(190px,20vw,260px)] snap-start flex-col overflow-hidden motion-reduce:transform-none!`;
 
 const mediaFrame =
   "relative mb-4 aspect-[4/5] overflow-hidden rounded-[4px] bg-white shadow-[0_6px_20px_rgba(60,40,25,0.06)]";
@@ -26,15 +34,18 @@ export const cardMediaSwap = "isolate";
 export const trendMedia =
   "relative block aspect-[4/5] overflow-hidden rounded-[4px] bg-[linear-gradient(180deg,#ffffff_0%,#ece0c9_100%)] p-[20%]";
 
+// Touch screens and phone widths show the Add to bag button on the photo all the time. The square
+// catalogue photo is drawn at the top of the 4:5 tile at full width, so the free strip under it holds
+// the button and the bottle shows whole, at full size (shrinking the photo made it look small).
+const photoOnTop = "[@media(hover:none)]:object-top max-[767px]:object-top";
+
 export const cardMediaLink = "block h-full w-full";
 
 export const cardMediaLinkSwap = "relative block h-full w-full overflow-hidden";
 
-export const cardImg =
-  "h-full w-full object-contain p-0 mix-blend-normal transition-transform duration-[0.6s] ease-[var(--ease,ease)]";
+export const cardImg = `h-full w-full object-contain p-0 mix-blend-normal transition-transform duration-[0.6s] ease-[var(--ease,ease)] ${photoOnTop}`;
 
-export const cardImgSwap =
-  "relative z-[1] h-full w-full object-contain bg-white p-0 mix-blend-normal transition-opacity duration-[0.6s] ease-[ease] will-change-[opacity] motion-reduce:transition-none [@media(hover:hover)_and_(pointer:fine)]:group-hover:opacity-0";
+export const cardImgSwap = `relative z-[1] h-full w-full object-contain bg-white p-0 mix-blend-normal transition-opacity duration-[0.6s] ease-[ease] will-change-[opacity] motion-reduce:transition-none [@media(hover:hover)_and_(pointer:fine)]:group-hover:opacity-0 ${photoOnTop}`;
 
 export const trendImg =
   "h-full w-full object-contain p-0 mix-blend-normal transition-transform duration-500 ease-[var(--ease,ease)] group-hover:scale-110 group-focus-within:scale-110";
@@ -49,10 +60,16 @@ export const cardLink =
 
 export const cardAddSlot = "pointer-events-none absolute top-0 left-0 aspect-[4/5] w-full";
 
+// Touch screens and phone-width windows: the button is always shown, in its hover colours (copper).
 export const cardAddButton =
-  "group/add pointer-events-none absolute bottom-[0.6rem] left-1/2 z-[5] inline-flex max-w-[calc(100%-1.75rem)] translate-x-[-50%] translate-y-2 cursor-pointer items-center justify-center gap-[0.4rem] rounded-full border border-[rgba(42,35,28,0.08)] bg-[#fffaf3] px-[1.2rem] py-[0.7rem] text-[0.78rem]! font-semibold! tracking-[0.055em] whitespace-nowrap text-[#2a231c]! opacity-0 shadow-[0_10px_28px_rgba(42,28,16,0.14),0_1px_2px_rgba(42,28,16,0.05)] transition-[opacity,transform,background-color,color,border-color,box-shadow] duration-[var(--dur,0.4s)] ease-[var(--ease,ease)] group-hover:pointer-events-auto group-hover:translate-y-0 group-hover:opacity-100 group-focus-within:pointer-events-auto group-focus-within:translate-y-0 group-focus-within:opacity-100 hover:border-copper! hover:bg-copper! hover:text-white! focus-visible:border-copper! focus-visible:bg-copper! focus-visible:text-white! aria-pressed:border-copper! aria-pressed:bg-copper! aria-pressed:text-white! min-h-11 [&_svg]:size-4 [&_svg]:shrink-0 [@media(hover:none)]:pointer-events-auto [@media(hover:none)]:bottom-3 [@media(hover:none)]:translate-y-0 [@media(hover:none)]:px-[1.05rem] [@media(hover:none)]:py-[0.72rem] [@media(hover:none)]:opacity-100";
+  "group/add pointer-events-none absolute bottom-[0.6rem] left-1/2 z-[5] inline-flex max-w-[calc(100%-1.75rem)] translate-x-[-50%] translate-y-2 cursor-pointer items-center justify-center gap-[0.4rem] rounded-full border border-[rgba(42,35,28,0.08)] bg-[#fffaf3] px-[1.2rem] py-[0.7rem] text-[0.78rem]! font-semibold! tracking-[0.055em] whitespace-nowrap text-[#2a231c]! opacity-0 shadow-[0_10px_28px_rgba(42,28,16,0.14),0_1px_2px_rgba(42,28,16,0.05)] transition-[opacity,transform,background-color,color,border-color,box-shadow] duration-[var(--dur,0.4s)] ease-[var(--ease,ease)] group-hover:pointer-events-auto group-hover:translate-y-0 group-hover:opacity-100 group-focus-within:pointer-events-auto group-focus-within:translate-y-0 group-focus-within:opacity-100 hover:border-copper! hover:bg-copper! hover:text-white! focus-visible:border-copper! focus-visible:bg-copper! focus-visible:text-white! aria-pressed:border-copper! aria-pressed:bg-copper! aria-pressed:text-white! min-h-11 [&_svg]:size-4 [&_svg]:shrink-0 [@media(hover:none)]:pointer-events-auto [@media(hover:none)]:bottom-3 [@media(hover:none)]:translate-y-0 [@media(hover:none)]:px-[1.05rem] [@media(hover:none)]:py-[0.72rem] [@media(hover:none)]:opacity-100 [@media(hover:none)]:border-copper! [@media(hover:none)]:bg-copper! [@media(hover:none)]:text-white! max-[767px]:pointer-events-auto max-[767px]:bottom-3 max-[767px]:translate-y-0 max-[767px]:px-[1.05rem] max-[767px]:py-[0.72rem] max-[767px]:opacity-100 max-[767px]:border-copper! max-[767px]:bg-copper! max-[767px]:text-white!";
 
 export const cardAddPlus = "group-aria-pressed/add:hidden";
+
+/** "Add to bag" on desktop, "Add" on touch screens and phone widths, where the button sits on the photo. */
+export const cardAddLabelLong = "[@media(hover:none)]:hidden max-[767px]:hidden";
+
+export const cardAddLabelShort = "hidden [@media(hover:none)]:inline max-[767px]:inline";
 
 export const cardAddCheck = "hidden group-aria-pressed/add:inline";
 

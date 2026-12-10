@@ -110,3 +110,31 @@ describe("product page headline (gaps 2, 81)", () => {
     expect(offersLedByProduct(offers, [], "dukhoon")).toBe(offers);
   });
 });
+
+describe("a code offer's voucher says how to use the code (UAE-G197)", () => {
+  const read = (activationType: string, howToQualify: string) =>
+    readPromotionDiscovery({
+      offers: [
+        {
+          campaignId: "c1",
+          campaignCode: "WINTER",
+          mechanic: "PERCENT",
+          publicTitle: "Winter",
+          badge: "20% off with code WINTER10",
+          shortMessage: "20% off every piece.",
+          activationType,
+          details: { howToQualify, whatYouGet: "20% off every piece." },
+        },
+      ],
+    }).offers;
+
+  it("leads with the server's code line", () => {
+    const [card] = mapDiscoveryOffers(read("COUPON", "Enter code WINTER10 at checkout. Add any piece."), t);
+    expect(card.text).toBe("Enter code WINTER10 at checkout. Add any piece.");
+  });
+
+  it("keeps the offer's own line for an automatic offer", () => {
+    const [card] = mapDiscoveryOffers(read("AUTOMATIC", "Add any piece."), t);
+    expect(card.text).toBe("20% off every piece.");
+  });
+});

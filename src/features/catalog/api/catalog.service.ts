@@ -2,6 +2,7 @@ import type { ProductSeoPackage } from "@/lib/seo/productSeo";
 import type { SeoFaqContent } from "@/features/seo-faq/seoFaq";
 import type { CollectionSeoContent } from "@/features/seo-footer/collectionSeoTextView";
 import { apiGet } from "@/lib/api/apiClient";
+import { productBadgeFromApi } from "../constants/productBadges";
 import { ApiClientError } from "@/lib/api/apiError";
 import {
   storefrontContextQuery,
@@ -29,7 +30,10 @@ import { resolveCatalogImageUrl } from "../utils/resolveCatalogImageUrl";
 import { parseMoney } from "@/lib/format/money";
 import { readFewLeft } from "../utils/fewLeft";
 import { readInStock } from "../utils/inStock";
-import { readMarkdown, readSellingMoney } from "@/features/catalog/utils/priceSummary";
+import {
+  readMarkdown,
+  readSellingMoney,
+} from "@/features/catalog/utils/priceSummary";
 
 export const CATALOG_PAGE_SIZE = 24;
 
@@ -106,7 +110,12 @@ export const catalogKeys = {
       sort,
     ] as const,
   scentGroup: (productId: string, zoneCode?: string | null) =>
-    [...catalogKeys.all, "scent-group", productId, zoneCode ?? "default"] as const,
+    [
+      ...catalogKeys.all,
+      "scent-group",
+      productId,
+      zoneCode ?? "default",
+    ] as const,
   collectionProducts: (
     slug: string,
     zoneCode?: string | null,
@@ -143,7 +152,6 @@ type ApiInventorySummary = {
   fewLeft?: number | null;
 };
 
-
 type ApiProductImage = {
   url?: string | null;
   altText?: string | null;
@@ -168,11 +176,15 @@ type ApiCatalogProduct = {
   sellabilityStatus?: string | null;
   blockReasons?: string[] | null;
   tags?: string[] | null;
+  /** UAE-G645: the card's badge from the market's rules (NEW, BEST_SELLER) or null. */
+  merchBadge?: string | null;
   concentration?: string | null;
   houseCollection?: string | null;
   featuredNote?: string | null;
   fragranceFamilyCodes?: string[] | null;
   tileColor?: string | null;
+  /** The bottle's type and size as the shop writes it ("EDP - 75ML"). Older backends omit it. */
+  formatLabel?: string | null;
 };
 
 type ApiProductDetailVariant = {
@@ -283,9 +295,15 @@ function mapGalleryUrls(
  * `marketCurrency`: the response's market currency, for a product whose price summary has none.
  * A price is never shown in a currency the API did not name (see `readSellingMoney`).
  */
-function mapProduct(raw: ApiCatalogProduct, marketCurrency?: string | null): ProductDetail {
+function mapProduct(
+  raw: ApiCatalogProduct,
+  marketCurrency?: string | null,
+): ProductDetail {
   // Same price rule as the backend's cart and checkout: no valid flag, no price.
-  const { price, currency } = readSellingMoney(raw.priceSummary, marketCurrency);
+  const { price, currency } = readSellingMoney(
+    raw.priceSummary,
+    marketCurrency,
+  );
   const availableQty = parseMoney(raw.inventorySummary?.availableQty);
   const sellabilityStatus = raw.sellabilityStatus ?? undefined;
   const inStock = readInStock(raw.inventorySummary);
@@ -320,7 +338,9 @@ function mapProduct(raw: ApiCatalogProduct, marketCurrency?: string | null): Pro
     fewLeft: readFewLeft(raw.inventorySummary),
     blockReasons: raw.blockReasons ?? undefined,
     tags: Array.isArray(raw.tags) ? raw.tags : undefined,
+    merchBadge: productBadgeFromApi(raw.merchBadge),
     tileColor: tileColorKey(raw.tileColor),
+    formatLabel: raw.formatLabel?.trim() || null,
     ...markdownFields(raw.priceSummary),
     ...mapListingFacetFields(raw),
   };
@@ -334,7 +354,10 @@ function mapListingFacetFields(
 > {
   const fields: Pick<
     ProductSummary,
-    "concentration" | "houseCollection" | "featuredNote" | "fragranceFamilyCodes"
+    | "concentration"
+    | "houseCollection"
+    | "featuredNote"
+    | "fragranceFamilyCodes"
   > = {};
   if ("concentration" in raw) {
     const code = raw.concentration?.trim().toLowerCase() ?? null;
@@ -378,7 +401,10 @@ export function mapProductDetail(raw: ApiProductDetailData): ProductDetail | nul
   const priceSummary = variant?.priceSummary ?? raw.priceSummary;
   const inventorySummary = variant?.inventorySummary ?? raw.inventorySummary;
   // Same price rule as the backend's cart and checkout: no valid flag, no price.
-  const { price, currency } = readSellingMoney(priceSummary, raw.context?.currencyCode);
+  const { price, currency } = readSellingMoney(
+    priceSummary,
+    raw.context?.currencyCode,
+  );
   const availableQty = parseMoney(inventorySummary?.availableQty);
   const isSellableRoot = raw.isSellable ?? variant?.isSellable;
   const sellabilityStatus = variant?.sellabilityStatus ?? undefined;
@@ -406,10 +432,10 @@ export function mapProductDetail(raw: ApiProductDetailData): ProductDetail | nul
   // companions and this subtitle agree: UAE-G183).
   const rangeCollection =
     raw.rangeCollection?.slug && raw.rangeCollection.name
-      ? collections.find((c) => c.slug === raw.rangeCollection!.slug) ?? {
+      ? (collections.find((c) => c.slug === raw.rangeCollection!.slug) ?? {
           name: raw.rangeCollection.name,
           slug: raw.rangeCollection.slug,
-        }
+        })
       : null;
 
   return {
@@ -441,8 +467,12 @@ export function mapProductDetail(raw: ApiProductDetailData): ProductDetail | nul
     tileColor: tileColorKey(product.tileColor),
     fragranceFamilyCodes: fragranceFamilyCodes(product.fragranceFamilyCodes),
     // Variants may not carry the markdown; the product-level summary does.
-    ...markdownFields(readMarkdown(priceSummary) ? priceSummary : raw.priceSummary),
-    pdpMetafields: pickPdpMetafields(raw.pdpMetafields ?? product.pdpMetafields),
+    ...markdownFields(
+      readMarkdown(priceSummary) ? priceSummary : raw.priceSummary,
+    ),
+    pdpMetafields: pickPdpMetafields(
+      raw.pdpMetafields ?? product.pdpMetafields,
+    ),
     prVideo: pickPrVideo(raw),
     shippingPromise: parseShippingPromise(raw.shippingPromise),
     reviews: parsePdpReviews(raw.reviews),
@@ -486,10 +516,17 @@ function mapProductList(
   page: number,
   limit: number,
 ): ProductListResult {
-  const products = (data.products ?? []).map((raw) => mapProduct(raw, data.context?.currencyCode));
+  const products = (data.products ?? []).map((raw) =>
+    mapProduct(raw, data.context?.currencyCode),
+  );
   return {
     products,
-    pagination: normalizePagination(data.pagination, page, limit, products.length),
+    pagination: normalizePagination(
+      data.pagination,
+      page,
+      limit,
+      products.length,
+    ),
     facets: parseCatalogFacets(data.facets),
   };
 }
@@ -497,11 +534,13 @@ function mapProductList(
 export const CATALOG_SEARCH_PAGE_SIZE = 20;
 
 export type CatalogSearchSort =
-  | "newest"
-  | "price_asc"
-  | "price_desc"
-  | "name_asc"
-  | "name_desc";
+  "relevance" | "newest" | "price_asc" | "price_desc" | "name_asc" | "name_desc";
+
+/**
+ * Search results start in "Best match" order (C18). The backend ranks a search by relevance
+ * whenever "newest" is asked too, so the old default label "Newest" did not match the order shown.
+ */
+export const DEFAULT_SEARCH_SORT: CatalogSearchSort = "relevance";
 
 export type CatalogSearchOptions = {
   q: string;
@@ -670,7 +709,11 @@ export async function fetchProductBySlugOutcome(
         p.sku?.toLowerCase() === wanted ||
         p.productId === slug,
     );
-    if (hit) return { product: mapProduct(hit, bySearch.context?.currencyCode), missing: false };
+    if (hit)
+      return {
+        product: mapProduct(hit, bySearch.context?.currencyCode),
+        missing: false,
+      };
     return { product: null, missing: detailMissing };
   } catch (error) {
     if (isCatalogUnavailable(error)) throw error;
@@ -806,10 +849,12 @@ export async function fetchCatalogSitemap(
   zoneCode?: string | null,
   market?: StorefrontContextInput | null,
 ): Promise<CatalogSitemap> {
-  const data = await apiGet<{ entries?: CatalogSitemapEntry[]; noindexPaths?: string[] }>(
-    `/storefront/catalog/seo/sitemap?${contextQs(zoneCode, market)}`,
-    { skipAuth: true },
-  );
+  const data = await apiGet<{
+    entries?: CatalogSitemapEntry[];
+    noindexPaths?: string[];
+  }>(`/storefront/catalog/seo/sitemap?${contextQs(zoneCode, market)}`, {
+    skipAuth: true,
+  });
   return { entries: data.entries ?? [], noindexPaths: data.noindexPaths ?? [] };
 }
 
@@ -900,7 +945,8 @@ export async function fetchCollectionBySlug(
   market?: StorefrontContextInput | null,
 ): Promise<CatalogCollection | null> {
   try {
-    return (await fetchCollectionBySlugOutcome(slug, zoneCode, market)).collection;
+    return (await fetchCollectionBySlugOutcome(slug, zoneCode, market))
+      .collection;
   } catch {
     // Banner text only: the listing shows its own error and retry.
     return null;

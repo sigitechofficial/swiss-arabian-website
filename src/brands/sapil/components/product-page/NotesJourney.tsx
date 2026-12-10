@@ -1,6 +1,6 @@
 import { MediaImage } from "@/components/ui/MediaImage";
 import type { SapilTranslator } from "../../i18n/SapilCopy";
-import { Wrap } from "../../ui";
+import { SECTION_PAD, Wrap } from "../../ui";
 import { tintStyle } from "../../ui/shared";
 import { noteTone, type NoteRow } from "./notes";
 
@@ -16,7 +16,7 @@ export function NotesJourney({ rows, photos, t }: { rows: NoteRow[]; photos: str
   return (
     <section
       aria-labelledby="journey-heading"
-      className="bg-[linear-gradient(180deg,var(--sapil-accent-soft),var(--sapil-white))] py-[72px] max-900:py-[48px]"
+      className={`bg-[linear-gradient(180deg,var(--sapil-accent-soft),var(--sapil-white))] ${SECTION_PAD}`}
     >
       <Wrap>
         <div className="text-center mb-[36px]">

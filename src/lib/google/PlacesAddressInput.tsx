@@ -9,10 +9,7 @@ import {
 import { useMapsLibrary } from "@vis.gl/react-google-maps";
 import { useGooglePlacesEnabled } from "./GooglePlacesProvider";
 import { normalizeCountryCode } from "@/features/account/utils/addressRegions";
-import {
-  parseGooglePlace,
-  type ParsedStreetAddress,
-} from "./parseGooglePlace";
+import { parseGooglePlace, type ParsedStreetAddress } from "./parseGooglePlace";
 
 type PlacesAddressInputProps = Omit<
   InputHTMLAttributes<HTMLInputElement>,
@@ -33,6 +30,9 @@ function PlainAddressInput({
 }: PlacesAddressInputProps) {
   return (
     <input
+      // The browser can fill it from the shopper's saved address (C90). The Google version keeps
+      // autofill off: its own suggestion list would sit under the browser's.
+      autoComplete="address-line1"
       {...rest}
       value={value}
       onChange={(event) => onChange(event.target.value)}
@@ -53,7 +53,8 @@ function GoogleAddressInput({
   // The Places listener (bound in an effect) calls the latest callbacks.
   const emitChange = useEffectEvent((value: string) => onChange(value));
   const emitResolved = useEffectEvent(
-    (parsed: Parameters<NonNullable<typeof onResolved>>[0]) => onResolved?.(parsed),
+    (parsed: Parameters<NonNullable<typeof onResolved>>[0]) =>
+      onResolved?.(parsed),
   );
 
   useEffect(() => {

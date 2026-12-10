@@ -1,7 +1,11 @@
 "use client";
 
+import { useState } from "react";
 import { useFailureToast } from "@/components/ui/Toaster";
-import { ExpressCheckoutElement, PaymentElement } from "@stripe/react-stripe-js/checkout";
+import {
+  ExpressCheckoutElement,
+  PaymentElement,
+} from "@stripe/react-stripe-js/checkout";
 import { LoaderMark } from "@/components/ui/PageLoading";
 import {
   checkoutCta,
@@ -18,14 +22,36 @@ import { usePathname } from "next/navigation";
 import { localizeHref } from "@/lib/i18n/localePath";
 import { linkSlots, TextWithLinks } from "@/lib/i18n/TextWithLinks";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
-import { stripePayErrorText, useStripeCardPayment } from "../hooks/useStripeCardPayment";
+import {
+  stripePayErrorText,
+  useStripeCardPayment,
+} from "../hooks/useStripeCardPayment";
 import { useStripeWalletPayment } from "../hooks/useStripeWalletPayment";
 
 function LockIcon() {
   return (
-    <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-      <rect x="3" y="7" width="10" height="7" rx="1.5" stroke="currentColor" strokeWidth="1.3" />
-      <path d="M5.5 7V5a2.5 2.5 0 015 0v2" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" />
+    <svg
+      width="14"
+      height="14"
+      viewBox="0 0 16 16"
+      fill="none"
+      aria-hidden="true"
+    >
+      <rect
+        x="3"
+        y="7"
+        width="10"
+        height="7"
+        rx="1.5"
+        stroke="currentColor"
+        strokeWidth="1.3"
+      />
+      <path
+        d="M5.5 7V5a2.5 2.5 0 015 0v2"
+        stroke="currentColor"
+        strokeWidth="1.3"
+        strokeLinecap="round"
+      />
     </svg>
   );
 }
@@ -52,7 +78,14 @@ export function StripeCardPaymentForm({
   cancelHref?: string;
 }) {
   const t = useShopCopy();
-  const pay = useStripeCardPayment({ orderId, email, name, phone, country, onNeedOrder });
+  const pay = useStripeCardPayment({
+    orderId,
+    email,
+    name,
+    phone,
+    country,
+    onNeedOrder,
+  });
   const { checkoutState, ready, loadFailed, phase } = pay;
   const errorMsg = pay.error ? stripePayErrorText(pay.error, t) : null;
   // U115: a failed action is also a toast (the line on the page stays).
@@ -73,7 +106,9 @@ export function StripeCardPaymentForm({
       {phase === "polling" ? (
         <div className={stripePayState} aria-live="polite" aria-busy="true">
           <LoaderMark size={84} />
-          <p className={stripePayStateTitle}>{t("checkout.state.confirmingTitle")}</p>
+          <p className={stripePayStateTitle}>
+            {t("checkout.state.confirmingTitle")}
+          </p>
           <p className={checkoutNote}>{t("checkout.pay.confirmingBody")}</p>
         </div>
       ) : (
@@ -81,7 +116,9 @@ export function StripeCardPaymentForm({
           {!ready && !loadFailed && checkoutState.type !== "error" ? (
             <div className={stripePayState} role="status" aria-live="polite">
               <LoaderMark size={72} />
-              <p className={checkoutNote}>{t("checkout.pay.loadingCardForm")}</p>
+              <p className={checkoutNote}>
+                {t("checkout.pay.loadingCardForm")}
+              </p>
             </div>
           ) : null}
 
@@ -110,7 +147,11 @@ export function StripeCardPaymentForm({
                   spacedAccordionItems: true,
                 },
                 paymentMethodOrder: ["card"],
-                wallets: { applePay: "never", googlePay: "never", link: "never" },
+                wallets: {
+                  applePay: "never",
+                  googlePay: "never",
+                  link: "never",
+                },
                 fields: {
                   billingDetails: {
                     name: "never",
@@ -136,7 +177,11 @@ export function StripeCardPaymentForm({
             disabled={!pay.canPay}
             onClick={() => void pay.confirm(orderId)}
           >
-            <span>{phase === "confirming" ? t("subs.checkout.processing") : t("checkout.confirmation.payNow")}</span>
+            <span>
+              {phase === "confirming"
+                ? t("subs.checkout.processing")
+                : t("checkout.confirmation.payNow")}
+            </span>
             <b aria-hidden="true">↗</b>
           </button>
         </>
@@ -167,11 +212,21 @@ export function StripeWalletPaymentForm({
   onNeedOrder?: () => void;
 }) {
   const t = useShopCopy();
-  const { error, pay } = useStripeWalletPayment({ orderId, email, name, phone, country, onNeedOrder });
+  const { error, pay } = useStripeWalletPayment({
+    orderId,
+    email,
+    name,
+    phone,
+    country,
+    onNeedOrder,
+  });
   const errorMsg = error ? stripePayErrorText(error, t) : null;
   // U115: a failed action is also a toast (the line on the page stays).
   useFailureToast(errorMsg, { inline: true });
   const apple = wallet === "apple_pay";
+  // Stripe draws no button when the wallet can't run here (no Apple Pay in this browser, no card in
+  // Google Pay, or this web address not registered with Stripe). Say so, instead of a blank space.
+  const [walletReady, setWalletReady] = useState<boolean | null>(null);
 
   return (
     <div className="flex flex-col gap-3">
@@ -195,15 +250,29 @@ export function StripeWalletPaymentForm({
             amazonPay: "never",
           },
         }}
+        onReady={(event) => {
+          const available = event.availablePaymentMethods;
+          setWalletReady(
+            Boolean(apple ? available?.applePay : available?.googlePay),
+          );
+        }}
         onConfirm={(event) => {
           void pay(event);
         }}
       />
-      <p className="m-0 text-[0.82rem] leading-snug text-[var(--ink-2,#5b5148)]">
-        {apple
-          ? t("checkout.stripe.appleHint")
-          : t("checkout.stripe.googleHint")}
-      </p>
+      {walletReady === false ? (
+        <p className={checkoutError} role="status" data-wallet-unavailable>
+          {apple
+            ? t("checkout.stripe.appleUnavailable")
+            : t("checkout.stripe.googleUnavailable")}
+        </p>
+      ) : (
+        <p className="m-0 text-[0.82rem] leading-snug text-[var(--ink-2,#5b5148)]">
+          {apple
+            ? t("checkout.stripe.appleHint")
+            : t("checkout.stripe.googleHint")}
+        </p>
+      )}
     </div>
   );
 }

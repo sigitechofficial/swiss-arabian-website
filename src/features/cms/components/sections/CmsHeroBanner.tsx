@@ -2,7 +2,10 @@
 
 import { LandingHero } from "@/features/home/components/landing/LandingHero";
 import type { CmsLink } from "../../types/cmsHome.types";
-import { resolveCmsLink, type CmsLinkContext } from "../../utils/resolveCmsLink";
+import {
+  resolveCmsLink,
+  type CmsLinkContext,
+} from "../../utils/resolveCmsLink";
 
 export type CmsHeroBannerData = {
   desktopImage?: string;
@@ -33,9 +36,10 @@ export function CmsHeroBanner({ data, linkContext }: Props) {
 
   return (
     <LandingHero
-      eyebrow={data.eyebrow?.trim() || undefined}
+      // An empty field shows nothing, never the house wording (C81).
+      eyebrow={data.eyebrow?.trim() || ""}
       title={heading}
-      lead={data.subheading?.trim() || undefined}
+      lead={data.subheading?.trim() || ""}
       desktopImage={desktop}
       mobileImage={data.mobileImage}
       primaryCta={

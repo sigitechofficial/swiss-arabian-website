@@ -31,6 +31,8 @@ export type CmsLink = {
   type: CmsLinkType;
   referenceId?: string | null;
   url?: string | null;
+  /** The page's address in this market, sent by the backend for PRODUCT / COLLECTION / CATEGORY (C63). */
+  href?: string | null;
 };
 
 /** Backend StorefrontProductCard (as returned inside CMS section data.products). */

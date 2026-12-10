@@ -27,13 +27,46 @@ function firstHostToken(value: string | null | undefined): string | null {
   return token.length > 0 ? token : null;
 }
 
+/** A private network address (192.168.x.x, 10.x.x.x, 172.16-31.x.x): a phone on the same Wi-Fi. */
+function isPrivateNetworkAddress(host: string): boolean {
+  const parts = host.split(".").map(Number);
+  if (parts.length !== 4 || parts.some((n) => !Number.isInteger(n) || n < 0 || n > 255)) return false;
+  const [a, b] = parts;
+  return a === 10 || (a === 192 && b === 168) || (a === 172 && b >= 16 && b <= 31);
+}
+
+/**
+ * Names that are never a public website address: localhost, *.localhost, and private network
+ * addresses (10.x, 172.16-31.x, 192.168.x). They resolve to the configured storefront host instead of
+ * being looked up as a website. This holds everywhere, not only on a developer's machine:
+ * - locally, a phone on the same Wi-Fi opens http://192.168.x.x:port (it got the "not one of our
+ *   websites" 404 before);
+ * - on Azure, internal requests such as health probes reach the container by its 10.x address; they
+ *   now use the configured host (or none) instead of sending the raw IP to the backend as an unknown
+ *   site. Shoppers always arrive through public hosts, so their requests are unaffected.
+ */
 export function isLoopbackHost(host: string): boolean {
   const normalized = host.toLowerCase().replace(/:\d+$/, "");
   return (
     normalized === "localhost" ||
     normalized === "127.0.0.1" ||
     normalized === "[::1]" ||
-    normalized.endsWith(".localhost")
+    normalized.endsWith(".localhost") ||
+    isPrivateNetworkAddress(normalized) ||
+    localDevHosts().has(normalized)
+  );
+}
+
+/**
+ * Extra names of this machine for local testing, such as an ngrok tunnel opened from a phone
+ * (`NEXT_PUBLIC_LOCAL_DEV_HOSTS=name.ngrok-free.dev`, comma-separated). Never set on a deployed site.
+ */
+function localDevHosts(): ReadonlySet<string> {
+  return new Set(
+    (process.env.NEXT_PUBLIC_LOCAL_DEV_HOSTS ?? "")
+      .split(",")
+      .map((host) => host.trim().toLowerCase())
+      .filter(Boolean),
   );
 }
 

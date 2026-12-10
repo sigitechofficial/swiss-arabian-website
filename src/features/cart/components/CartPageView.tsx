@@ -83,6 +83,7 @@ import { MissThisSwiper } from "./MissThisSwiper";
 import { OnSaleNote } from "@/features/promotions/components/OnSaleNote";
 import { CartTabbyPromo } from "./CartTabbyPromo";
 import { CartTamaraPromo } from "./CartTamaraPromo";
+import { CartStickyCheckout } from "./CartStickyCheckout";
 import { ReturnTermsNote } from "@/features/afterSales/components/ReturnTermsNote";
 import { CartPaymentConfirmingNotice } from "./CartPaymentConfirmingNotice";
 import { CartUnavailableItems } from "./CartUnavailableItems";
@@ -128,6 +129,11 @@ export function CartPageView() {
     goToCheckout,
   } = useBagPage();
   const earnPreview = useEarnPreview({ cartId });
+  const checkoutLabel = syncing
+    ? copy("cart.page.updating")
+    : validating
+      ? copy("cart.page.checking")
+      : copy("cart.page.checkout");
 
   // Completing a bundle on this page: bring the "You saved" banner into view,
   // then the same party poppers + flash as the bag drawer. Skipped while the
@@ -135,6 +141,7 @@ export function CartPageView() {
   const drawerOpen = useUiStore((s) => s.cartOpen);
   const itemsColRef = useRef<HTMLDivElement>(null);
   const confettiLayerRef = useRef<HTMLDivElement>(null);
+  const checkoutButtonRef = useRef<HTMLButtonElement>(null);
   const [linesFlash, setLinesFlash] = useState(false);
   const popperBurst = useBundleCelebration({
     rootRef: itemsColRef,
@@ -179,7 +186,10 @@ export function CartPageView() {
     <div>
       <section className={collectionHeadFlush} aria-labelledby="cart-heading">
         <div className={pageContainer}>
-          <nav className={cartCrumbs} aria-label={copy("account.breadcrumbNav")}>
+          <nav
+            className={cartCrumbs}
+            aria-label={copy("account.breadcrumbNav")}
+          >
             <ol className={cartCrumbsList} role="list">
               <li>
                 <LocaleLink href="/">{copy("home")}</LocaleLink>
@@ -193,7 +203,9 @@ export function CartPageView() {
               {copy("cart.page.title")}
             </h1>
             {ready && !isEmpty ? (
-              <span className={cartPageCount}>{copy("cart.page.items", { count: itemCount })}</span>
+              <span className={cartPageCount}>
+                {copy("cart.page.items", { count: itemCount })}
+              </span>
             ) : null}
           </header>
 
@@ -247,7 +259,9 @@ export function CartPageView() {
                               </LocaleLink>
                             </h3>
                             {line.isSellable === false ? (
-                              <p className={cartRowPrice}>{copy("cart.unavailable.UNAVAILABLE")}</p>
+                              <p className={cartRowPrice}>
+                                {copy("cart.unavailable.UNAVAILABLE")}
+                              </p>
                             ) : (
                               <PromoLinePrice
                                 className={cartRowPrice}
@@ -257,7 +271,9 @@ export function CartPageView() {
                             )}
                           </div>
                           {showsDistinctSize(line.title, line.sizeLabel) ? (
-                            <p className={cartRowMeta}><bdi>{line.sizeLabel}</bdi></p>
+                            <p className={cartRowMeta}>
+                              <bdi>{line.sizeLabel}</bdi>
+                            </p>
                           ) : null}
                           {bundle ? (
                             <p className={cartRowTags}>
@@ -295,8 +311,7 @@ export function CartPageView() {
                                 type="button"
                                 aria-label={copy("cart.line.increase")}
                                 disabled={
-                                  line.isSellable === false ||
-                                  atLineLimit(line)
+                                  line.isSellable === false || atLineLimit(line)
                                 }
                                 onClick={() =>
                                   setLineQuantity(line, line.quantity + 1)
@@ -342,13 +357,18 @@ export function CartPageView() {
                 <PromotionQuickAdd surface="cart" />
               </div>
 
-              <aside className={cartSummary} aria-label={copy("orders.summary")}>
+              <aside
+                className={cartSummary}
+                aria-label={copy("orders.summary")}
+              >
                 <h2 className={cartSummaryTitle}>{copy("orders.summary")}</h2>
                 <StaffDiscountSummary
                   checkout={employeeCheckout}
                   currency={currency}
                   itemNames={Object.fromEntries(
-                    orderedLines.flatMap((line) => (line.cartItemId ? [[line.cartItemId, line.title]] : [])),
+                    orderedLines.flatMap((line) =>
+                      line.cartItemId ? [[line.cartItemId, line.title]] : [],
+                    ),
                   )}
                 />
                 {quotePending ? (
@@ -385,10 +405,16 @@ export function CartPageView() {
                 )}
                 {/* Instalment quotes need the amount's currency: hidden until it is known. */}
                 {total == null || !currency ? null : (
-                  <CartTabbyPromo amount={amountPayable ?? total} currency={currency} />
+                  <CartTabbyPromo
+                    amount={amountPayable ?? total}
+                    currency={currency}
+                  />
                 )}
                 {total == null || !currency ? null : (
-                  <CartTamaraPromo amount={amountPayable ?? total} currency={currency} />
+                  <CartTamaraPromo
+                    amount={amountPayable ?? total}
+                    currency={currency}
+                  />
                 )}
                 {quotePending ? null : (
                   <EarnPreviewNote
@@ -412,18 +438,13 @@ export function CartPageView() {
                   </ul>
                 ) : null}
                 <button
+                  ref={checkoutButtonRef}
                   type="button"
                   className={cartCta}
                   onClick={goToCheckout}
                   disabled={checkoutDisabled}
                 >
-                  <span>
-                    {syncing
-                      ? copy("cart.page.updating")
-                      : validating
-                        ? copy("cart.page.checking")
-                        : copy("cart.page.checkout")}
-                  </span>
+                  <span>{checkoutLabel}</span>
                   <span className={cartCtaGlyph} aria-hidden="true">
                     ↗
                   </span>
@@ -438,6 +459,14 @@ export function CartPageView() {
                   <span>{copy("cart.page.ssl")}</span>
                 </div>
               </aside>
+              <CartStickyCheckout
+                total={amountPayable ?? total ?? null}
+                currency={currency ?? null}
+                label={checkoutLabel}
+                disabled={checkoutDisabled}
+                onCheckout={goToCheckout}
+                summaryButtonRef={checkoutButtonRef}
+              />
             </div>
           ) : (
             <section className={cartEmptyState}>
@@ -446,9 +475,7 @@ export function CartPageView() {
                   <ShoppingBag size={24} strokeWidth={1.6} />
                 </span>
                 <p className={drawerEmptyTitle}>{copy("cart.empty.title")}</p>
-                <p className={drawerEmptyCopy}>
-                  {copy("cart.empty.body")}
-                </p>
+                <p className={drawerEmptyCopy}>{copy("cart.empty.body")}</p>
                 <LocaleLink className={drawerEmptyCta} href="/products">
                   {copy("cart.empty.shop")}
                 </LocaleLink>

@@ -9,8 +9,9 @@ export const heroMedia =
 export const heroGlow =
   "pointer-events-none absolute inset-0 z-[2] bg-[radial-gradient(40%_50%_at_78%_62%,rgba(255,190,120,0.45),transparent_70%),linear-gradient(0deg,rgba(20,14,10,0.66),rgba(20,14,10,0.05)_55%)]";
 
+// Clicks pass through the words layer to the slide's picture link (C64); its buttons still take them.
 export const heroInner =
-  "relative z-[2] w-full py-[clamp(1.75rem,5vh,3.25rem)]";
+  "pointer-events-none relative z-[2] w-full py-[clamp(1.75rem,5vh,3.25rem)] [&_a]:pointer-events-auto [&_button]:pointer-events-auto";
 
 export const heroEyebrow =
   "m-0 inline-flex items-center gap-3 text-[0.68rem]! font-semibold! tracking-[0.26em] text-[#f0c4ad]! uppercase before:h-px before:w-7 before:bg-current before:opacity-70 before:content-['']";
@@ -35,6 +36,10 @@ export const heroSwiper = "group/swiper absolute inset-0 z-0 overflow-hidden";
 
 export const heroSlide =
   "absolute inset-0 overflow-hidden will-change-[opacity]";
+
+/** Covers the slide picture: a click anywhere on the banner opens its page (C64). */
+export const heroSlideLink =
+  "absolute inset-0 z-[3] block cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-white";
 
 export const heroImg =
   "absolute inset-0 size-full object-cover object-[58%_50%] motion-reduce:transition-none!";
@@ -99,6 +104,21 @@ export const collectionArt =
 export const collectionArtProduct =
   "origin-[center_18%] scale-[1.04] object-[center_18%] group-hover/card:scale-110 max-[1100px]:scale-[1.02] max-[1100px]:group-hover/card:scale-[1.08]";
 
+/**
+ * Tiles whose picture carries its own words (UAE C83): the picture's portrait shape, shown
+ * whole (no zoom crop), two across on phones and tablets, four on desktop.
+ */
+export const collectionGridArtwork =
+  "grid grid-cols-4 gap-4 max-[1100px]:grid-cols-2 max-[480px]:gap-3";
+
+export const collectionCardArtwork =
+  "group/card relative isolate flex aspect-[9/13] items-end justify-center overflow-hidden rounded-[4px] bg-[var(--cream-2)] text-white";
+
+export const collectionArtWhole =
+  "absolute inset-0 -z-[2] size-full object-cover object-center transition-transform duration-[800ms] ease-[cubic-bezier(0.22,0.61,0.36,1)] group-hover/card:scale-[1.03] motion-reduce:transition-none";
+
+export const collectionBodyArtwork = "grid justify-items-center p-[clamp(0.75rem,2.5vw,1.5rem)]";
+
 export const collectionBody = "grid gap-2 p-8";
 
 export const collectionTitle =
@@ -153,11 +173,12 @@ export const reviewsRating =
 
 export const stars = "leading-none tracking-[0.1em] text-[var(--gold,#b98a4b)]";
 
+/** Three across; below 900 px one swipe row with the next card peeking in (UAE C84). */
 export const reviewsGrid =
-  "grid grid-cols-3 items-stretch gap-6 max-[900px]:mx-auto max-[900px]:max-w-[540px] max-[900px]:grid-cols-1";
+  "grid grid-cols-3 items-stretch gap-6 max-[900px]:-mx-[var(--gutter,1.5rem)] max-[900px]:flex max-[900px]:snap-x max-[900px]:snap-mandatory max-[900px]:gap-4 max-[900px]:overflow-x-auto max-[900px]:scroll-px-[var(--gutter,1.5rem)] max-[900px]:px-[var(--gutter,1.5rem)] max-[900px]:pb-2 max-[900px]:[scrollbar-width:none] max-[900px]:[&::-webkit-scrollbar]:hidden";
 
 export const reviewCard =
-  "relative flex flex-col gap-3 rounded-[4px] bg-white p-[clamp(1.5rem,3vw,2.25rem)] text-left shadow-[0_10px_30px_rgba(60,40,25,0.05)]";
+  "relative flex flex-col gap-3 rounded-[4px] bg-white p-[clamp(1.5rem,3vw,2.25rem)] text-start shadow-[0_10px_30px_rgba(60,40,25,0.05)] max-[900px]:w-[85%] max-[900px]:max-w-[420px] max-[900px]:shrink-0 max-[900px]:snap-start";
 
 export const reviewMark =
   "absolute top-[0.35rem] right-5 font-[family-name:var(--font-display)] text-[4rem] leading-none text-[var(--sand,#ece0c9)]";
@@ -193,6 +214,9 @@ export const storyEyebrow =
 
 export const storyTitle =
   "m-0 mb-[1.15rem] font-[family-name:var(--font-display)] text-[clamp(1.7rem,3.4vw,2.5rem)]! leading-[1.05] font-medium tracking-[0.005em] text-white! [text-shadow:0_1px_24px_rgba(0,0,0,0.28)] [&_em]:font-normal [&_em]:text-inherit [&_em]:italic";
+
+/** Phones: four lines, the rest is on the page the button opens. */
+export const storyTextTeaser = "max-[750px]:line-clamp-4";
 
 export const storyText =
   "mx-auto mb-7 max-w-[36rem] text-[clamp(0.95rem,1.5vw,1.05rem)] leading-[1.65] text-[#f3e6dd]";

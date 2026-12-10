@@ -1,5 +1,8 @@
+"use client";
+
 import type { ReactNode } from "react";
 import { LocaleLink } from "@/lib/i18n/LocaleLink";
+import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import {
   story,
   storyBg,
@@ -8,16 +11,22 @@ import {
   storyInner,
   storyScrim,
   storyText,
+  storyTextTeaser,
   storyTitle,
 } from "@/styles/landingChrome";
 
 const DEFAULT_STORY_IMAGE =
   "https://swissarabian.com/cdn/shop/files/Our-story-banner-for-homepage-_desktop_1024x1024.jpg?v=1706165511";
 
+/**
+ * Every text comes from the caller: the CMS section, or `LandingStoryHouse` with the
+ * translated house copy. Nothing is filled in here, so an eyebrow or body the admin left
+ * empty stays empty instead of showing built-in English on every language (UAE C84).
+ */
 export type LandingStoryProps = {
-  eyebrow?: string;
-  heading?: ReactNode;
-  body?: string;
+  eyebrow?: string | null;
+  heading: ReactNode;
+  body?: string | null;
   imageUrl?: string | null;
   imageAlt?: string | null;
   ctaHref?: string | null;
@@ -25,19 +34,19 @@ export type LandingStoryProps = {
 };
 
 export function LandingStory({
-  eyebrow = "Our Story · Est. 1974",
-  heading = (
-    <>
-      A legacy <em>where two</em> worlds meet
-    </>
-  ),
-  body = "For five decades, Swiss Arabian has built its identity on duality — the meeting point of Western craftsmanship and Oriental tradition. From precious beginnings to a house known the world over, that fusion turns deep local knowledge into fragrance of universal quality.",
-  imageUrl = DEFAULT_STORY_IMAGE,
-  imageAlt = "Swiss Arabian heritage",
-  ctaHref = "/our-story",
-  ctaLabel = "Read more",
-}: LandingStoryProps = {}) {
+  eyebrow,
+  heading,
+  body,
+  imageUrl,
+  imageAlt,
+  ctaHref,
+  ctaLabel,
+}: LandingStoryProps) {
+  const t = useShopCopy();
   const bg = imageUrl?.trim() || DEFAULT_STORY_IMAGE;
+  const label = ctaLabel?.trim() || t("landing.story.readMore");
+  // "Read more" alone tells search engines and screen readers nothing: name what it opens.
+  const linkContext = typeof heading === "string" && heading.trim() ? heading.trim() : null;
 
   return (
     <section className={story} id="story" aria-labelledby="storyHeading">
@@ -50,19 +59,35 @@ export function LandingStory({
       />
       <div className={storyScrim} aria-hidden="true" />
       <div className={storyInner}>
-        {eyebrow ? <p className={storyEyebrow}>{eyebrow}</p> : null}
+        {eyebrow?.trim() ? <p className={storyEyebrow}>{eyebrow}</p> : null}
         <p className={storyTitle} id="storyHeading">
           {heading}
         </p>
-        {body ? <p className={storyText}>{body}</p> : null}
+        {body?.trim() ? (
+          // On phones a long text becomes a short teaser when the full story is one tap away.
+          <p className={ctaHref ? `${storyText} ${storyTextTeaser}` : storyText}>{body}</p>
+        ) : null}
         {ctaHref ? (
           <LocaleLink className={storyCta} href={ctaHref}>
-            {ctaLabel?.trim() || "Read more"}
-            {/* "Read more" alone tells search engines and screen readers nothing. */}
-            <span className="sr-only"> about our story</span>
+            {label}
+            {linkContext ? <span className="sr-only">: {linkContext}</span> : null}
           </LocaleLink>
         ) : null}
       </div>
     </section>
+  );
+}
+
+/** The built-in homepage's story (used only when the content service cannot be reached). */
+export function LandingStoryHouse() {
+  const t = useShopCopy();
+  return (
+    <LandingStory
+      eyebrow={t("landing.story.eyebrow")}
+      heading={t("landing.story.heading")}
+      body={t("landing.story.body")}
+      imageAlt={t("landing.story.imageAlt")}
+      ctaHref="/our-story"
+    />
   );
 }

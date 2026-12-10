@@ -26,6 +26,7 @@ import {
   cardPriceDense,
   cardTagStack,
   gridCard,
+  withHoverPicture,
   productCard,
   relatedName,
   relatedPrice,
@@ -52,7 +53,6 @@ export function CatalogProductCard({
   hideAdd = false,
   addControl,
   note,
-  collectionSlug,
   promotionBadge,
   promotionLabel,
   promoPrice,
@@ -72,7 +72,6 @@ export function CatalogProductCard({
   /** Replaces the add-to-bag control. The card layout stays the same. */
   addControl?: ReactNode;
   note?: string;
-  collectionSlug?: string;
   promotionBadge?: string | null;
   promotionLabel?: string | null;
   /** Contract C5 (gap 37): the price after an automatic discount with no condition. */
@@ -102,7 +101,7 @@ export function CatalogProductCard({
 
   return (
     <li
-      className={dense ? gridCard : productCard}
+      className={withHoverPicture(dense ? gridCard : productCard, hasIngredientsHover)}
       style={hasIngredientsHover ? ({ "--ingredients-bg": `url(${hover})` } as CSSProperties) : undefined}
     >
       <LocaleLink className={cardLink} href={`/products/${product.slug}`} aria-label={product.title} />
@@ -112,7 +111,7 @@ export function CatalogProductCard({
             <span>{t("cart.unavailable.OUT_OF_STOCK")}</span>
           </p>
         ) : null}
-        <ProductCardTags slug={product.slug} tags={product.tags ?? []} collectionSlug={collectionSlug} />
+        <ProductCardTags badge={product.merchBadge} />
         {product.fewLeft && !waiting ? (
           <p className={cardFewLeft} data-few-left>
             <span>{t("pdp.fewLeft", { count: product.fewLeft })}</span>
