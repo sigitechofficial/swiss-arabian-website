@@ -1546,6 +1546,7 @@
   "nav.allOf": "All {label}",
   "nav.openMenu": "Open menu",
   "nav.closeMenu": "Close menu",
+  "nav.menu": "Menu",
   "footer.payments": "Accepted payment methods",
   "nav.searchFragrances": "Search fragrances",
   "stores.eyebrow": "Visit us",

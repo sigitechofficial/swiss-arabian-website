@@ -207,8 +207,15 @@ export const pillTranslucent = `${pill} border border-white/55 bg-white/16 text-
 
 export const megaPromoCta = pillSolid;
 
+/** The phone menu's panel inside its side sheet (UAE-G843): full height, scrolls on its own. */
 export const mobileNav =
-  "hidden h-[calc(100svh-116px)] overflow-y-auto border-t border-[#d9ccb4] bg-[#faf6ee] px-[clamp(1.25rem,4vw,2rem)] pt-2 pb-6 max-[1200px]:block";
+  "flex h-full w-[min(88vw,380px)] flex-col overflow-y-auto bg-[#faf6ee] px-[clamp(1.25rem,4vw,2rem)] pt-[max(0.5rem,env(safe-area-inset-top,0px))] pb-[max(1.5rem,env(safe-area-inset-bottom,0px))] shadow-[0_0_40px_rgba(0,0,0,0.18)]";
+
+export const mobileNavHead =
+  "sticky top-0 z-[1] -mx-[clamp(1.25rem,4vw,2rem)] mb-2 flex min-h-14 items-center justify-between border-b border-[#d9ccb4] bg-[#faf6ee] px-[clamp(1.25rem,4vw,2rem)]";
+
+export const mobileNavClose =
+  "-me-2.5 inline-flex size-11 cursor-pointer items-center justify-center rounded-full border-0 bg-transparent p-0 text-[#2a201a] hover:bg-[rgba(42,32,26,0.06)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-copper";
 
 export const mobileNavList = "m-0 flex list-none flex-col p-0";
 

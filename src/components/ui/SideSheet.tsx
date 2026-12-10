@@ -1,7 +1,7 @@
 "use client";
 
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
-import type { ReactNode } from "react";
+import type { ReactNode, RefObject } from "react";
 import { ModalDialog } from "./ModalDialog";
 
 /** A panel that slides in from the side, on the site's modal dialog (focus kept inside, page inert). */
@@ -12,6 +12,7 @@ export function SideSheet({
   className = "",
   label,
   labelledBy,
+  initialFocus,
   children,
 }: {
   open: boolean;
@@ -20,13 +21,22 @@ export function SideSheet({
   className?: string;
   label?: string;
   labelledBy?: string;
+  /** What gets focus when it opens; default: the first control inside. */
+  initialFocus?: RefObject<HTMLElement | null>;
   children: ReactNode;
 }) {
   const copy = useShopCopy();
   const enter = side === "left" ? "starting:-translate-x-full" : "starting:translate-x-full";
 
   return (
-    <ModalDialog open={open} onClose={onClose} label={label} labelledBy={labelledBy} className="z-[1300]">
+    <ModalDialog
+      open={open}
+      onClose={onClose}
+      label={label}
+      labelledBy={labelledBy}
+      initialFocus={initialFocus}
+      className="z-[1300]"
+    >
       <button
         type="button"
         tabIndex={-1}
