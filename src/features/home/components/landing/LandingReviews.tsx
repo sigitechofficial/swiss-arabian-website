@@ -75,9 +75,9 @@ export function LandingReviews({
       <div className={pageContainer}>
         <header className={reviewsHead}>
           {eyebrowText ? <p className={eyebrow}>{eyebrowText}</p> : null}
-          <p className={sectionTitle} id="reviews-heading">
+          <h2 className={sectionTitle} id="reviews-heading">
             {heading}
-          </p>
+          </h2>
           {summaryLabel ? (
             <p className={reviewsRating}>
               <span>{summaryLabel}</span>

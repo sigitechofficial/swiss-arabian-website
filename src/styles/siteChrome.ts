@@ -218,8 +218,10 @@ export const mobileNavLink =
 export const mobileNavSub =
   "m-0 list-none py-1 pr-0 pb-2 pl-3 [&_a]:block [&_a]:py-[0.55rem] [&_a]:font-[family-name:var(--font-sans)] [&_a]:text-[0.92rem] [&_a]:text-[#5b5148] [&_a]:no-underline [&_a]:hover:text-copper";
 
+// A group heading looks the same with or without its own link ("HAIR MIST" was a big bold link
+// next to the small "TYPE" / "COLLECTIONS" labels, C48): its link keeps the label's size and colour.
 export const mobileNavSubLabel =
-  "pt-[0.6rem] pb-[0.2rem] text-[0.66rem] font-semibold tracking-[0.12em] text-[#a89a86] uppercase";
+  "pt-[0.6rem] pb-[0.2rem] text-[0.66rem] font-semibold tracking-[0.12em] text-[#a89a86] uppercase [&_a]:py-0! [&_a]:text-[0.66rem]! [&_a]:text-inherit! [&_a]:font-[inherit]! [&_a]:hover:text-copper!";
 
 export const navSearchDrop =
   "absolute top-[calc(100%+14px)] left-0 w-[min(92vw,520px)] border border-[#e4d8c6] bg-white pt-0 pb-5 text-start shadow-[0_18px_40px_rgba(44,36,29,0.1)] before:absolute before:top-[-7px] before:left-[22px] before:size-3 before:rotate-45 before:border-t before:border-l before:border-[#e4d8c6] before:bg-white before:content-['']";

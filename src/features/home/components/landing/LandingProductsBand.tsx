@@ -95,9 +95,9 @@ export function LandingProductsBand({
       <div className={pageContainer}>
         <header className={productsBandHead}>
           <div>
-            <p className={`${sectionTitle} ${sectionTitleFlush}`} id="prodTitle">
+            <h2 className={`${sectionTitle} ${sectionTitleFlush}`} id="prodTitle">
               {heading}
-            </p>
+            </h2>
           </div>
           {allHref ? (
             <LocaleLink

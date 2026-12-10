@@ -175,10 +175,13 @@ export function SearchOverlay() {
                       )}
                       <span className="min-w-0">
                         <p className="m-0 text-[0.95rem] font-semibold text-[var(--ink)]">{product.title}</p>
-                        <p className="mt-0.5 truncate text-[0.8rem] text-[var(--ink-2)] rtl:[direction:rtl]">
-                          {product.subtitle}
-                          {product.price != null ? ` · ${formatMoney(product.price, product.currency)}` : ""}
-                        </p>
+                        {/* The price, not the subtitle: that is the short description (cut off on a
+                            phone before the price) or, without one, the internal stock code. */}
+                        {product.price != null ? (
+                          <p className="mt-0.5 text-[0.8rem] text-[var(--ink-2)] rtl:[direction:rtl]">
+                            {formatMoney(product.price, product.currency)}
+                          </p>
+                        ) : null}
                       </span>
                     </LocaleLink>
                   </li>

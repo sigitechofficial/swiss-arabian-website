@@ -1,6 +1,6 @@
 "use client";
 
-import { Fragment } from "react";
+import { Fragment, useLayoutEffect, useRef } from "react";
 import { LocaleLink } from "@/lib/i18n/LocaleLink";
 import {
   PRIMARY_NAV,
@@ -26,8 +26,28 @@ export function NavbarMobile({
   items?: readonly ChromeNavItem[];
 }) {
   const t = useShopCopy();
+  const panelRef = useRef<HTMLDivElement>(null);
+  // The menu reaches the bottom of the screen from wherever the header ends (C48). A fixed
+  // "screen minus 116 px" left the page showing under it whenever the header was shorter (the top
+  // strip hides on scroll) and cut it off when longer.
+  useLayoutEffect(() => {
+    const panel = panelRef.current;
+    if (!panel || !chrome.mobileOpen) return;
+    const fit = () => {
+      const top = panel.getBoundingClientRect().top;
+      panel.style.height = `${Math.max(0, Math.round(window.innerHeight - top))}px`;
+    };
+    fit();
+    window.addEventListener("resize", fit);
+    window.visualViewport?.addEventListener("resize", fit);
+    return () => {
+      window.removeEventListener("resize", fit);
+      window.visualViewport?.removeEventListener("resize", fit);
+      panel.style.height = "";
+    };
+  }, [chrome.mobileOpen]);
   return (
-    <div className={mobileNav} id="mobile-nav" hidden={!chrome.mobileOpen}>
+    <div className={mobileNav} id="mobile-nav" hidden={!chrome.mobileOpen} ref={panelRef}>
       <ul className={mobileNavList} role="list">
         {items.map((item) => {
           if (item.type === "link") {

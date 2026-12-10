@@ -45,9 +45,9 @@ export function LandingNotes({ heading }: LandingNotesProps = {}) {
     <section className={notesShop} aria-labelledby="notesTitle">
       <div className={pageContainer}>
         <header className={notesHead}>
-          <p className={`${sectionTitleClass} mt-0`} id="notesTitle">
+          <h2 className={`${sectionTitleClass} mt-0`} id="notesTitle">
             {title}
-          </p>
+          </h2>
         </header>
 
         <ul

@@ -25,6 +25,8 @@ export function SapilStorefrontShell({
   navbarVariant?: NavbarVariant;
   /** Server content just above the footer (market SEO text). */
   beforeFooter?: ReactNode;
+  /** Swiss Arabian's checkout-only header (C115); Sapil keeps its own chrome for now (C118). */
+  chrome?: "shop" | "checkout";
 }) {
   return (
     <SapilRoot className="flex min-h-dvh flex-col">

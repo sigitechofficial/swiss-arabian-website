@@ -6,9 +6,7 @@ import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import { MissThisSwiper } from "@/features/cart/components/MissThisSwiper";
 import { formatMoney } from "@/lib/format/money";
 import {
-  checkoutCrumbsList,
   collectionHeadFlush,
-  crumbs,
   doneTitle,
   pageTitle,
   stateEyebrow,
@@ -110,18 +108,8 @@ export function CheckoutPageView() {
         aria-labelledby="checkout-heading"
       >
         <div className={pageContainer}>
-          <nav className={crumbs} aria-label={t("account.breadcrumbNav")}>
-            <ol className={checkoutCrumbsList} role="list">
-              <li>
-                <LocaleLink href="/">{t("home")}</LocaleLink>
-              </li>
-              <li>
-                <LocaleLink href="/cart">{t("nav.bag")}</LocaleLink>
-              </li>
-              <li aria-current="page">{t("pages.title.checkout")}</li>
-            </ol>
-          </nav>
-
+          {/* No "Home / Bag" trail: the checkout header and the steps below lead back to the bag,
+              and a Home link invited shoppers out of checkout (C115). */}
           <header className={checkoutHead}>
             <h1 className={pageTitle} id="checkout-heading">
               {t("pages.title.checkout")}

@@ -3,8 +3,12 @@
 export const hero =
   "relative flex h-[calc(80dvh-var(--site-header-h,9.25rem))] max-h-[calc(80dvh-var(--site-header-h,9.25rem))] min-h-[calc(80dvh-var(--site-header-h,9.25rem))] items-center overflow-hidden text-white [overflow-anchor:none]";
 
-export const heroMedia =
-  "absolute inset-0 isolate overflow-hidden bg-[#14100c] before:pointer-events-none before:absolute before:inset-0 before:z-[1] before:bg-[linear-gradient(90deg,rgba(24,16,11,0.8)_0%,rgba(24,16,11,0.45)_46%,rgba(24,16,11,0.12)_100%)] before:content-[''] max-[700px]:before:bg-[linear-gradient(0deg,rgba(24,16,11,0.78)_0%,rgba(24,16,11,0.35)_55%,rgba(24,16,11,0.3)_100%)]";
+export const heroMedia = "absolute inset-0 isolate overflow-hidden bg-[#14100c]";
+
+// The dark shade that keeps the hero's typed words readable. Only drawn while words are shown: a
+// banner with its words in the picture was darkened for nothing.
+export const heroShade =
+  "before:pointer-events-none before:absolute before:inset-0 before:z-[1] before:bg-[linear-gradient(90deg,rgba(24,16,11,0.8)_0%,rgba(24,16,11,0.45)_46%,rgba(24,16,11,0.12)_100%)] before:content-[''] max-[700px]:before:bg-[linear-gradient(0deg,rgba(24,16,11,0.78)_0%,rgba(24,16,11,0.35)_55%,rgba(24,16,11,0.3)_100%)]";
 
 export const heroGlow =
   "pointer-events-none absolute inset-0 z-[2] bg-[radial-gradient(40%_50%_at_78%_62%,rgba(255,190,120,0.45),transparent_70%),linear-gradient(0deg,rgba(20,14,10,0.66),rgba(20,14,10,0.05)_55%)]";
@@ -77,8 +81,10 @@ export const sectionHead = "mb-[clamp(2rem,5vw,3.5rem)] max-w-[60ch]";
 export const sectionHeadRow =
   "flex max-w-none items-end justify-between gap-6 max-[760px]:flex-col max-[760px]:items-start max-[760px]:gap-3";
 
+// Homepage section titles (h2) share one look whatever case the admin text was typed in (C117:
+// "NEW LAUNCHES" next to "Shop by categories"): capitals, like the menu.
 export const sectionTitle =
-  "my-3 mb-4 text-[clamp(1.6rem,3vw,2.35rem)]! leading-[1.05] font-medium tracking-[0.005em]";
+  "my-3 mb-4 text-[clamp(1.6rem,3vw,2.35rem)]! leading-[1.05] font-medium tracking-[0.02em] uppercase max-[767px]:text-[1.3rem]!";
 
 export const sectionTitleFlush = "mt-0 mb-0";
 
@@ -141,7 +147,10 @@ export const notesArt =
 export const notesLabel =
   "text-center text-[0.68rem] leading-[1.3] font-semibold tracking-[0.08em] text-[var(--ink,#241f1b)] uppercase";
 
-export const stripControls = "mt-6 flex items-center justify-end";
+// Phones and touch screens swipe the row (the next card peeks in), so the arrow buttons would only
+// add a 70 px band under each row; mouse users keep them.
+export const stripControls =
+  "mt-6 flex items-center justify-end max-[767px]:hidden [@media(hover:none)]:hidden";
 
 export const stripArrows = "flex gap-2";
 

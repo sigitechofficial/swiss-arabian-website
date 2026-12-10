@@ -87,9 +87,9 @@ export function LandingTrending({
       <div className={pageContainer}>
         <header className={`${sectionHead} flex max-w-none flex-col items-stretch`}>
           <div className={trendTitleRow}>
-            <p className={`${sectionTitle} ${sectionTitleFlush}`} id="trendTitle">
+            <h2 className={`${sectionTitle} ${sectionTitleFlush}`} id="trendTitle">
               {title}
-            </p>
+            </h2>
             {allHref ? (
               <LocaleLink
                 className={`${linkUnderline} shrink-0 self-center whitespace-nowrap`}

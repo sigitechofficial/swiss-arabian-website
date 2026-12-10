@@ -139,7 +139,14 @@ export function PdpBuyBar({ product, cartLine, onQuantityChange, offerPrice }: P
                 setStatus(result.status === "full" ? fullLineMessage(result, copy) : "");
               }}
             >
-              {product.price != null ? `${copy("addToBag")} · ${formatMoney(offerPrice ?? product.price, product.currency)}` : copy("addToBag")}
+              {copy("addToBag")}
+              {/* Phones: the price shows just above the bar, so the button stays on one line
+                  ("ADD TO BAG · AED 495.00" wrapped onto two at 375 px). */}
+              {product.price != null ? (
+                <span className="max-[767px]:hidden">
+                  {` · ${formatMoney(offerPrice ?? product.price, product.currency)}`}
+                </span>
+              ) : null}
             </button>
           )}
 
