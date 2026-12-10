@@ -4,6 +4,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { SubscriberBenefitsCard } from "./SubscriberBenefitsPanel";
 import type { SubscriberBenefitsView } from "../types/subscription.types";
+import { sarText } from "@/test/money";
 
 vi.mock("next/link", () => ({
   default: ({ children, href }: { children: ReactNode; href: string }) => <a href={href}>{children}</a>,
@@ -70,7 +71,7 @@ describe("subscriber benefits card", () => {
         signupsOpen
       />,
     );
-    expect(screen.getByText("Free delivery on shop orders from SAR 150.00.")).toBeTruthy();
+    expect(screen.getByText(`Free delivery on shop orders from ${sarText("150.00")}.`)).toBeTruthy();
     rerender(
       <SubscriberBenefitsCard
         view={view({ isSubscriber: true, status: "ACTIVE" }, [

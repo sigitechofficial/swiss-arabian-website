@@ -117,7 +117,7 @@ const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const SPIN_MS = 4200;
 
 // "Currency Signs" first: prices in dirhams and riyals are written with their signs (UAE-G900).
-const HEADING_FONT = "'Currency Signs', var(--font-heading, var(--font-serif, Georgia, 'Times New Roman', serif))";
+const HEADING_FONT = "var(--font-currency-signs), var(--font-heading, var(--font-serif, Georgia, 'Times New Roman', serif))";
 const BODY_FONT = "var(--font-body, var(--font-sans, inherit))";
 const BUTTON_PADDING = { sm: "8px 16px", md: "11px 22px", lg: "14px 30px" } as const;
 const BUTTON_FONT = { sm: 13, md: 14, lg: 16 } as const;

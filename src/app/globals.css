@@ -124,6 +124,8 @@ html:is(:lang(ar), :lang(fa), :lang(ur), :lang(ps), :lang(sd), :lang(ug), :lang(
 }
 
 :root {
+  /* The riyal and dirham signs' font (above), for font stacks set from scripts (UAE-G900). */
+  --font-currency-signs: "Currency Signs";
   /* Site typeface. Change only this line.
      Wide:    "Benton Sans Wide", "BentonSansWide", ui-sans-serif, system-ui, sans-serif
      Regular: "BentonSans Regular", "Benton Sans Wide", ui-sans-serif, system-ui, sans-serif */
