@@ -20,12 +20,14 @@ export function CmsTextBlock({ data }: Props) {
   const body = data.body?.trim();
   if (!body) return null;
   const heading = data.heading?.trim();
+  // Stored as left / right, meant as the start and the end of the line: an Arabic page starts on
+  // the right (UAE-G212: "Left" stayed on the left of the Arabic page).
   const align =
     data.alignment === "center"
       ? "text-center"
       : data.alignment === "right"
-        ? "text-right"
-        : "text-left";
+        ? "text-end"
+        : "text-start";
 
   return (
     <section className={`${sectionBlock} bg-[var(--cream,#faf6ee)]`}>
