@@ -41,6 +41,16 @@ export type CatalogSearchState = {
   isPreview: boolean;
   isLoading: boolean;
   isFetching: boolean;
+  /**
+   * A query long enough to search is typed but its answer is not here yet: still in the debounce,
+   * or its request is on its way (UAE-G830). Results on screen may be the previous query's.
+   */
+  isSearching: boolean;
+  /**
+   * The results are the server's settled answer to exactly what is typed: only then may "no
+   * matches" be said (UAE-G830).
+   */
+  isSettled: boolean;
   isFetchingNextPage: boolean;
   hasNextPage: boolean;
   fetchNextPage: () => void;
@@ -142,6 +152,11 @@ export function useCatalogSearch(
   }, [fetchNextSearchPage]);
 
   const activePending = isPreview ? preview : infinite ? infiniteSearch : search;
+  // What is typed has not reached the server's answer yet (debounce, request, or no market yet).
+  const typed = rawQuery.trim();
+  const searching =
+    typed.length >= SEARCH_MIN_QUERY_LENGTH &&
+    (typed !== query || !market || activePending.isFetching || activePending.isPending);
 
   return {
     products,
@@ -153,6 +168,8 @@ export function useCatalogSearch(
       (!market && (isPreview || !tooShort)) ||
       (activePending.isLoading && (isPreview || !tooShort)),
     isFetching: activePending.isFetching,
+    isSearching: searching,
+    isSettled: !tooShort && !searching && activePending.isSuccess,
     isFetchingNextPage: infiniteSearch.isFetchingNextPage,
     hasNextPage: Boolean(infinite && infiniteSearch.hasNextPage),
     fetchNextPage,

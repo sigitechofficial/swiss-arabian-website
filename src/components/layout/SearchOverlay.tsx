@@ -59,6 +59,8 @@ export function SearchOverlay() {
     setActiveIndex,
     hits,
     hasQuery,
+    searching,
+    noMatches,
     goToResults,
     goToHit,
   } = useHeaderSearch({ limit: OVERLAY_LIMIT });
@@ -184,7 +186,22 @@ export function SearchOverlay() {
                   </li>
                 ))}
               </ul>
-              <p className="m-0 px-[18px] pt-2 pb-[18px] text-[0.9rem] text-[var(--ink-2)]" hidden={!hasQuery || hits.length > 0}>
+              {/* The typed query's answer is on its way: placeholder rows, never "no matches" (UAE-G830). */}
+              {searching && hits.length === 0 ? (
+                <div className="px-2 pb-3" role="status" aria-live="polite">
+                  <span className="sr-only">{t("search.searching")}</span>
+                  {[0, 1, 2].map((row) => (
+                    <div key={row} className="flex items-center gap-3 px-2.5 py-2" aria-hidden="true">
+                      <span className="block size-[52px] shrink-0 animate-pulse rounded-[10px] bg-[#efeae2]" />
+                      <span className="grid flex-1 gap-1.5">
+                        <span className="block h-3.5 w-2/3 animate-pulse rounded bg-[#efeae2]" />
+                        <span className="block h-3 w-1/3 animate-pulse rounded bg-[#efeae2]" />
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              ) : null}
+              <p className="m-0 px-[18px] pt-2 pb-[18px] text-[0.9rem] text-[var(--ink-2)]" role="status" hidden={!hasQuery || !noMatches}>
                 {t("search.overlay.empty")}
               </p>
             </div>
