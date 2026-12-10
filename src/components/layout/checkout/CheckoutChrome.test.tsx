@@ -19,7 +19,7 @@ vi.mock("@/lib/i18n/LocaleLink", () => ({
     </a>
   ),
 }));
-vi.mock("../navbar/NavbarBrand", () => ({ NavbarBrand: () => <a href="/">Swiss Arabian</a> }));
+vi.mock("../navbar/NavbarBrand", () => ({ NavbarBrand: () => <span data-brand>Swiss Arabian</span> }));
 
 import { CheckoutFooter, CheckoutHeader } from "./CheckoutChrome";
 
