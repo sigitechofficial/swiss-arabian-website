@@ -107,7 +107,7 @@ export function SapilProductPage({
             { label: product.title },
           ]}
         />
-        <div className="grid grid-cols-[minmax(0,7fr)_minmax(0,5fr)] gap-[56px] items-start pt-[16px] pb-[56px] max-900:grid-cols-1 max-900:gap-[28px] max-900:pb-[64px]">
+        <div className="grid grid-cols-[minmax(0,7fr)_minmax(0,5fr)] gap-[56px] items-start pt-[16px] pb-[44px] max-900:grid-cols-1 max-900:gap-[28px] max-900:pb-[36px] max-749:pb-[28px]">
           <PdpGallery
             images={page.galleryImages}
             name={product.title}

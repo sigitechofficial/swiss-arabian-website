@@ -5,7 +5,7 @@ import { useRef } from "react";
 import type { ProductSummary } from "@/features/catalog/types/product";
 import { WishlistStatusScope } from "@/features/wishlist/components/WishlistStatusScope";
 import { useSapilCopy } from "../../i18n/SapilCopy";
-import { SectionHead, Wrap } from "../../ui";
+import { SECTION_PAD, SectionHead, Wrap } from "../../ui";
 import { RailButtons } from "../catalog/RailButtons";
 import { SapilProductCard } from "../product";
 
@@ -22,7 +22,7 @@ export function PdpRelatedRail({ products }: { products: ProductSummary[] }) {
       surface="pdp_also_like"
       products={products}
       aria-labelledby="related-heading"
-      className="bg-sapil-white pt-[64px] pb-[80px] max-900:pt-[48px] max-900:pb-[56px]"
+      className={`bg-sapil-white ${SECTION_PAD}`}
     >
       <Wrap>
         <SectionHead

@@ -13,6 +13,35 @@ import { SapilLink, richText, useSapilDate, useSapilMoney } from "../../componen
 import { OrderSideCard, OrderStateCard, SapilOrderView, type OrderTone } from "../../components/orders/SapilOrderView";
 import { AddressLines, orderLines, orderSteps, orderTenders, orderTotals } from "../../components/orders/orderParts";
 
+/**
+ * Copy to the clipboard; true when copied. Falls back to a selected text field when the
+ * Clipboard API is missing or refused (older browsers, insecure origin, page not focused).
+ */
+async function copyText(value: string): Promise<boolean> {
+  try {
+    if (navigator.clipboard?.writeText) {
+      await navigator.clipboard.writeText(value);
+      return true;
+    }
+  } catch {
+    // refused: try the fallback below
+  }
+  const field = document.createElement("textarea");
+  field.value = value;
+  field.setAttribute("readonly", "");
+  field.style.cssText = "position:fixed;opacity:0;inset-inline-start:-9999px";
+  document.body.appendChild(field);
+  field.select();
+  let ok = false;
+  try {
+    ok = document.execCommand("copy");
+  } catch {
+    ok = false;
+  }
+  field.remove();
+  return ok;
+}
+
 function CopyNumber({ value }: { value: string }) {
   const t = useSapilCopy();
   const [copied, setCopied] = useState(false);
@@ -24,9 +53,18 @@ function CopyNumber({ value }: { value: string }) {
   return (
     <button
       type="button"
-      onClick={() => void navigator.clipboard?.writeText(value).then(() => setCopied(true))}
-      className={cx(buttonClass("link"), "!text-[12px] ms-[8px] normal-case tracking-normal")}
+      onClick={() => void copyText(value).then((ok) => ok && setCopied(true))}
+      className={cx(
+        buttonClass("link"),
+        "!text-[12px] ms-[8px] normal-case tracking-normal",
+        // Small screens: a tappable pill on its own line under the order number.
+        "max-900:ms-0 max-900:inline-flex max-900:items-center max-900:gap-[6px] max-900:h-[34px] max-900:px-[14px] max-900:rounded-full max-900:border-0 max-900:pb-0 max-900:bg-sapil-white max-900:text-sapil-ink max-900:shadow-[0_6px_16px_-12px_rgba(31,122,77,.6)]",
+      )}
     >
+      <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="hidden max-900:block w-[14px] h-[14px]">
+        <rect x="9" y="9" width="11" height="11" rx="2" />
+        <path d="M5 15V6a2 2 0 0 1 2-2h9" />
+      </svg>
       <span aria-live="polite">{copied ? t("account.odCopied") : t("account.odCopy")}</span>
     </button>
   );

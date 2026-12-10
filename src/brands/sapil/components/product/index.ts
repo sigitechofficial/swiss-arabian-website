@@ -12,7 +12,9 @@ export {
   SAPIL_CARD_SIZES,
   type SapilProductCardProps,
   type CardImagePriority,
+  useSapilCardAdd,
 } from "./SapilProductCard";
+export { SapilProductRow } from "./SapilProductRow";
 export { SapilWishlistButton } from "./SapilWishlistButton";
 export { SapilQuickView } from "./SapilQuickView";
 export { SapilLocaleLink } from "./SapilLocaleLink";
