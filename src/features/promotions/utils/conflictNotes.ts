@@ -42,7 +42,11 @@ export function betterOfferMessage(
   const winnerSaving = amount(facts.winnerSaving);
   const offerSaving = amount(facts.offerSaving);
   if (!code || !winner || winnerSaving == null || offerSaving == null) return null;
-  return t("promotions.conflict.betterOffer", {
+  // The admin's list order picks the winner (12/38), so it can save less than the offer it
+  // beat: never tell the shopper it "saves you more" then.
+  const key: MessageKey =
+    winnerSaving >= offerSaving ? "promotions.conflict.betterOffer" : "promotions.conflict.usedInstead";
+  return t(key, {
     code,
     winner,
     winnerSaving: formatMoney(winnerSaving, currency),

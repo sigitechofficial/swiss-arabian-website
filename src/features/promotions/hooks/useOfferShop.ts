@@ -125,6 +125,34 @@ function keepSellable(groups: OfferShopGroup[], rows: OfferSelection[]): OfferSe
   });
 }
 
+/**
+ * One saving row under the offer's price: this offer's own saving, or the other offers' savings.
+ * `amount` is the number when the page can format it itself; `text` is the API's money text.
+ */
+export type OfferSavingRow = { kind: "offer" | "other"; amount: number | null; text: string };
+
+/**
+ * The savings rows of a priced selection. When other offers (an order discount, say) also apply,
+ * this offer's saving and theirs are separate rows, so the offer's own name ("Save 20% on the
+ * bundle") never stands next to the combined amount.
+ */
+export function offerSavingRows(
+  preview: OfferPreview | null | undefined,
+  savings: number | null,
+): OfferSavingRow[] {
+  if (!preview || savings == null || savings <= 0) return [];
+  const other = preview.otherSavings?.trim();
+  if (!other) {
+    return [{ kind: "offer", amount: savings, text: preview.totalSavings?.trim() ?? "" }];
+  }
+  const own = preview.offerSaving?.trim();
+  // Money text uses Latin digits (platform rule); no non-zero digit means this offer saves nothing yet.
+  return [
+    ...(own && /[1-9]/.test(own) ? [{ kind: "offer" as const, amount: null, text: own }] : []),
+    { kind: "other", amount: null, text: other },
+  ];
+}
+
 export type OfferShopState = ReturnType<typeof useOfferShop>;
 
 /**
@@ -315,5 +343,6 @@ export function useOfferShop(code: string) {
     subtotal: moneyNumber(preview?.subtotalAmount),
     savings: moneyNumber(preview?.savingsAmount),
     total: moneyNumber(preview?.totalAmount),
+    savingRows: offerSavingRows(preview, moneyNumber(preview?.savingsAmount)),
   };
 }

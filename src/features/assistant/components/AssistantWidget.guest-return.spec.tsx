@@ -86,11 +86,11 @@ describe("a guest's return in the chat", () => {
     const { user } = setup(start);
     await openForm(user);
     await user.type(screen.getByLabelText("Order number"), "UAE-ABC-123");
-    await user.type(screen.getByLabelText("Code from your email"), "secret-code");
+    await user.type(screen.getByLabelText("Email or phone used at checkout"), "sara@example.com");
     await user.click(screen.getByRole("radio", { name: "Exchange" }));
     await user.click(screen.getByRole("button", { name: "Continue" }));
     expect(start).toHaveBeenCalledWith(
-      { zoneCode: "UAE", locale: "en", orderNumber: "UAE-ABC-123", code: "secret-code" },
+      { zoneCode: "UAE", locale: "en", orderNumber: "UAE-ABC-123", code: "sara@example.com" },
       "EXCHANGE",
     );
     await waitFor(() => expect(document.querySelector("[data-assistant-flow]")).not.toBeNull());
@@ -107,9 +107,9 @@ describe("a guest's return in the chat", () => {
     const { user } = setup(vi.fn(async () => notFound));
     await openForm(user);
     await user.type(screen.getByLabelText("Order number"), "UAE-NOPE");
-    await user.type(screen.getByLabelText("Code from your email"), "wrong");
+    await user.type(screen.getByLabelText("Email or phone used at checkout"), "other@example.com");
     await user.click(screen.getByRole("button", { name: "Continue" }));
-    expect(await screen.findByText(/could not find an order with that number and code/i)).toBeInTheDocument();
+    expect(await screen.findByText(/could not find an order with that number and contact/i)).toBeInTheDocument();
   });
 
   it("sends the code with each step and offers no way back at the items", async () => {
@@ -117,12 +117,12 @@ describe("a guest's return in the chat", () => {
     const { flow, user } = setup(start);
     await openForm(user);
     await user.type(screen.getByLabelText("Order number"), "UAE-ABC-123");
-    await user.type(screen.getByLabelText("Code from your email"), "secret-code");
+    await user.type(screen.getByLabelText("Email or phone used at checkout"), "sara@example.com");
     await user.click(screen.getByRole("button", { name: "Continue" }));
     await waitFor(() => expect(document.querySelector("[data-assistant-flow]")).not.toBeNull());
     expect(screen.queryByRole("button", { name: /back/i })).toBeNull();
     await user.click(screen.getByRole("button", { name: /stop/i }));
-    expect(flow.cancel).toHaveBeenCalledWith(expect.objectContaining({ code: "secret-code" }), "g1");
+    expect(flow.cancel).toHaveBeenCalledWith(expect.objectContaining({ code: "sara@example.com" }), "g1");
   });
 
   it("opens the same form from the button in a reply when a guest asks to return", async () => {

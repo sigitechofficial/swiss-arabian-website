@@ -21,6 +21,7 @@ import {
   buildSetupSessionBody,
   CARD_SETUP_COPY,
   classifySetupConfirmation,
+  needsNoCardForm,
   publishableKeyOf,
   websiteSupportsProvider,
 } from "../utils/cardSetup";
@@ -174,6 +175,11 @@ export function SubscriptionPaymentMethodSection({
       const created = await startSubscriptionPaymentMethod(subscriptionId, body);
       // The market's provider and key, as the backend returned them.
       const publishableKey = publishableKeyOf(created.publishableKey);
+      // The provider verified the card on the server (test payment): nothing to fill in.
+      if (needsNoCardForm(created) && created.instrumentId) {
+        await saveReplacement(created.instrumentId);
+        return;
+      }
       if (!websiteSupportsProvider(created.providerCode)) {
         setMessage(t("subs.payment.providerUnavailable"));
         return;
@@ -194,20 +200,22 @@ export function SubscriptionPaymentMethodSection({
     }
   }
 
+  /** The server reads the verified card and puts it on the subscription. */
+  async function saveReplacement(instrumentId: string) {
+    await confirmSubscriptionPaymentMethod(subscriptionId, { zoneCode, instrumentId });
+    await onSaved();
+    setSession(null);
+    setOpen(false);
+    setAccepted(false);
+    toastSuccess(t("subs.toast.cardReplaced"));
+  }
+
   async function confirmReplacement() {
     if (!session) return;
     setBusy(true);
     setMessage(null);
     try {
-      await confirmSubscriptionPaymentMethod(subscriptionId, {
-        zoneCode,
-        instrumentId: session.instrumentId,
-      });
-      await onSaved();
-      setSession(null);
-      setOpen(false);
-      setAccepted(false);
-      toastSuccess(t("subs.toast.cardReplaced"));
+      await saveReplacement(session.instrumentId);
     } catch (err) {
       setMessage(paymentMethodErrorMessage(err, t));
     } finally {

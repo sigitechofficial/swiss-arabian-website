@@ -19,7 +19,16 @@ type LauncherButtonProps = {
   /** Pointer over or focus on the button: a hint that the chat may open soon. */
   onIntent?: () => void;
   ref?: Ref<HTMLButtonElement>;
+  /**
+   * "icon" (default): a round button; its label slides out on hover (devices with a pointer) and
+   * on keyboard focus, and shows while the chat is open. "pill": the label always shows.
+   * A round button keeps the price, "Add to bag" and the trust strip free on phones and tablets
+   * (UAE-G715); the full pill covered 9-14 items while scrolling.
+   */
+  variant?: AssistantLauncherVariant;
 };
+
+export type AssistantLauncherVariant = "icon" | "pill";
 
 /**
  * The chat's launcher pill, the one button every page shows where the assistant is on. Kept apart
@@ -37,7 +46,9 @@ export function AssistantLauncherButton({
   busy = false,
   onIntent,
   ref,
+  variant = "icon",
 }: LauncherButtonProps) {
+  const labelShown = open || variant === "pill";
   return (
     <button
       type="button"
@@ -50,13 +61,14 @@ export function AssistantLauncherButton({
       aria-controls={open ? panelId : undefined}
       aria-busy={busy || undefined}
       data-assistant-launcher
+      data-variant={labelShown ? "pill" : "icon"}
       ref={ref}
       // Above any bar pinned to the bottom (the product page's Add to bag bar).
       style={{ bottom: ABOVE_BOTTOM_BAR("0.75rem") }}
       // On a phone the open panel fills the screen and has its own close button: the launcher would
       // only cover the panel's footer (the Customer care link), so it is hidden while open.
-      // A pill that says what it is, on a phone too.
-      className={`${open ? "max-sm:hidden " : ""}group fixed end-4 z-[205] flex h-14 cursor-pointer items-center rounded-full bg-brand-ink ps-4 pe-5 text-white transition-[box-shadow,transform] duration-300 ease-out shadow-[0_14px_34px_-8px_rgba(0,0,0,0.55),0_0_0_1px_rgba(255,255,255,0.12)] transition hover:-translate-y-0.5 hover:shadow-[0_18px_40px_-8px_rgba(0,0,0,0.5),0_0_0_1px_rgba(0,0,0,0.08)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black/50`}
+      // Round by default; the label opens out on hover or keyboard focus (UAE-G715).
+      className={`${open ? "max-sm:hidden " : ""}${labelShown ? "ps-4 pe-5 " : "px-[17px] hover:ps-4 hover:pe-5 focus-visible:ps-4 focus-visible:pe-5 "}group fixed end-4 z-[205] flex h-14 min-w-14 cursor-pointer items-center rounded-full bg-brand-ink text-white transition-[box-shadow,transform] duration-300 ease-out shadow-[0_14px_34px_-8px_rgba(0,0,0,0.55),0_0_0_1px_rgba(255,255,255,0.12)] transition hover:-translate-y-0.5 hover:shadow-[0_18px_40px_-8px_rgba(0,0,0,0.5),0_0_0_1px_rgba(0,0,0,0.08)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black/50`}
     >
       {/* The glow: a ring that grows out of the pill's border and fades, every 1.5 seconds. */}
       {open ? null : <span aria-hidden="true" data-launcher-glow className="sa-assistant-glow pointer-events-none absolute inset-0 rounded-full" />}
@@ -73,7 +85,15 @@ export function AssistantLauncherButton({
           className="absolute bottom-0 end-0.5 size-3 rounded-full bg-emerald-500 ring-2 ring-white max-sm:bottom-0.5 max-sm:end-1"
         />
       )}
-      <span className="ms-2.5 whitespace-nowrap text-[14px] font-semibold tracking-wide">{label}</span>
+      <span
+        className={
+          labelShown
+            ? "ms-2.5 whitespace-nowrap text-[14px] font-semibold tracking-wide"
+            : "ms-0 max-w-0 overflow-hidden whitespace-nowrap text-[14px] font-semibold tracking-wide opacity-0 transition-[max-width,opacity,margin] duration-300 ease-out group-hover:ms-2.5 group-hover:max-w-[16rem] group-hover:opacity-100 group-focus-visible:ms-2.5 group-focus-visible:max-w-[16rem] group-focus-visible:opacity-100 motion-reduce:transition-none"
+        }
+      >
+        {label}
+      </span>
       {unread && unread.count > 0 && !open ? (
         <span
           className="absolute -end-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-white px-1.5 text-[11px] font-bold text-brand-accent ring-2 ring-brand-accent"

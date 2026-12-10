@@ -115,7 +115,7 @@ export function SapilAfterSalesRequests({ state, source }: { state: OrderAfterSa
   const t = useShopCopy();
   const hasRequests = state.returnItems.length + state.exchangeItems.length > 0;
   if (!state.eligible && !hasRequests && state.notes.length === 0) return null;
-  const guest = source.mode === "guest" ? { orderNumber: source.orderNumber, orderAccessToken: source.orderAccessToken } : null;
+  const guest = source.mode === "guest" ? { orderNumber: source.orderNumber, proof: source.proof } : null;
   return (
     <Section
       action={

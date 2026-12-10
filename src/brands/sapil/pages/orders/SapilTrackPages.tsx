@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 import { CircleHelp, MessageCircle, Package } from "lucide-react";
 import { useGuestOrderAfterSales } from "@/features/afterSales/hooks/useOrderAfterSales";
 import { useGuestTracking, useTrackLookup } from "@/features/tracking/hooks/useOrderTrackingLookup";
+import { useTrackRecentOrders } from "@/features/tracking/hooks/useTrackRecentOrders";
 import { SapilAfterSalesRequests, SapilAfterSalesStart } from "../../components/afterSales/SapilAfterSales";
 import { Breadcrumbs, Button, Field, Wrap } from "../../ui";
 import { buttonClass } from "../../ui/Button";
@@ -68,12 +69,37 @@ function TrackFrame({
   );
 }
 
-/** `/track`: find an order by number + tracking token. */
+/** `/track`: find an order by its number and the email or phone given at checkout (UAE-G716). */
 export function SapilTrackLookupPage() {
   const t = useSapilCopy();
-  const { isAuthenticated, orderNumber, setOrderNumber, token, setToken, error, submit } = useTrackLookup();
+  const { isAuthenticated, orderNumber, setOrderNumber, contact, setContact, error, submit } = useTrackLookup();
+  const date = useSapilDate();
+  const recent = useTrackRecentOrders();
   return (
-    <TrackFrame lede={t("account.trackLede")} signedIn={isAuthenticated} signInHref="/login?returnTo=%2Faccount%2Forders">
+    <TrackFrame lede={t("account.trackLedeContact")} signedIn={isAuthenticated} signInHref="/login?returnTo=%2Faccount%2Forders">
+      {recent.orders.length ? (
+        <nav aria-label={t("account.trackRecentTitle")} className="mb-[18px]">
+          <p className="text-[13px] font-semibold uppercase tracking-[0.08em]">{t("account.trackRecentTitle")}</p>
+          <ul className="mt-[6px] flex flex-col" role="list">
+            {recent.orders.map((order) => (
+              <li key={order.orderId} className="border-b border-sapil-line last:border-b-0">
+                <SapilLink
+                  href={`/track/${encodeURIComponent(order.orderNumber!)}`}
+                  className="flex items-center justify-between gap-[12px] py-[10px] text-[14px] hover:underline"
+                >
+                  <span>
+                    <b dir="ltr">{orderDisplayNumber(order)}</b>
+                    <span className="block text-[12px] opacity-75">
+                      {date(order.createdAt)} · {statusText(t, order.status)}
+                    </span>
+                  </span>
+                  <span aria-hidden="true">→</span>
+                </SapilLink>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      ) : null}
       <form onSubmit={submit} noValidate className="flex flex-col gap-[14px]">
         <Field
           id="track-number"
@@ -88,17 +114,18 @@ export function SapilTrackLookupPage() {
           error={error === "orderNumber" ? t("account.trackErrNumber") : undefined}
         />
         <Field
-          id="track-token"
-          name="token"
-          label={t("account.trackToken")}
-          optional={isAuthenticated ? t("account.trackTokenHint") : undefined}
-          placeholder={t("account.trackTokenPlaceholder")}
-          autoComplete="off"
+          id="track-contact"
+          name="contact"
+          label={t("account.trackContact")}
+          optional={isAuthenticated ? t("account.trackContactHint") : undefined}
+          placeholder={t("account.trackContactPlaceholder")}
+          inputMode="email"
+          autoComplete="email"
           spellCheck={false}
           dir="ltr"
-          value={token}
-          onChange={(event) => setToken(event.target.value)}
-          error={error === "token" ? t("account.trackErrToken") : undefined}
+          value={contact}
+          onChange={(event) => setContact(event.target.value)}
+          error={error === "contact" ? t("account.trackErrContact") : undefined}
         />
         <Button type="submit" className="w-full mt-[6px]">
           {t("account.trackSubmit")}
@@ -116,11 +143,12 @@ export function SapilGuestTrackingPage({ orderNumber }: { orderNumber: string })
   const tracking = useGuestTracking(orderNumber);
   const deliveryHighlight = useDeliveryHighlight();
   const { summary } = tracking;
-  // Opened with the order's access token (a guest): returns and exchanges here, as on Swiss Arabian.
-  const guestToken = tracking.viaGuestToken && tracking.token ? tracking.token : "";
+  // Opened by a guest (email link, checkout contact or access token): returns and exchanges here
+  // with the same proof, as on Swiss Arabian.
+  const guestProof = tracking.guestProof;
   const afterSales = useGuestOrderAfterSales({
-    orderNumber: guestToken ? (summary?.orderNumber ?? orderNumber) : "",
-    orderAccessToken: guestToken,
+    orderNumber: guestProof ? (summary?.orderNumber ?? orderNumber) : "",
+    proof: guestProof,
     status: summary?.status ?? "",
     fulfillmentStatus: summary?.fulfillmentStatus,
   });
@@ -157,16 +185,16 @@ export function SapilGuestTrackingPage({ orderNumber }: { orderNumber: string })
         stopped={step < 0 ? stoppedText(t, summary.customerState) : undefined}
         notices={
           <>
-            {guestToken ? <SapilAfterSalesStart state={afterSales} /> : null}
+            {guestProof ? <SapilAfterSalesStart state={afterSales} /> : null}
             <TrackingDetails summary={summary} timeline={tracking.timeline} />
           </>
         }
         after={
-          guestToken ? (
+          guestProof ? (
             <div className="mt-[20px]">
               <SapilAfterSalesRequests
                 state={afterSales}
-                source={{ mode: "guest", orderNumber: summary.orderNumber, orderAccessToken: guestToken }}
+                source={{ mode: "guest", orderNumber: summary.orderNumber, proof: guestProof }}
               />
             </div>
           ) : null
@@ -193,31 +221,30 @@ export function SapilGuestTrackingPage({ orderNumber }: { orderNumber: string })
 
   const error =
     tracking.formError === "empty"
-      ? t("account.trackErrToken")
-      : tracking.formError === "isOrderNumber"
-        ? t("account.trackErrIsNumber")
-        : tracking.tokenRejected
-          ? t("account.trackErrRejected")
-          : null;
+      ? t("account.trackErrContact")
+      : tracking.proofRejected
+        ? t("account.trackErrContactRejected")
+        : null;
 
   return (
     <TrackFrame
-      lede={richText(t("account.trackTokenFor"), { number: <b dir="ltr">{orderNumber}</b> })}
+      lede={richText(t("account.trackContactFor"), { number: <b dir="ltr">{orderNumber}</b> })}
       signedIn={tracking.isAuthenticated}
       signInHref={`/login?returnTo=${encodeURIComponent(tracking.pathname)}`}
     >
-      {tracking.notInAccount && !tracking.token ? <FormMessage tone="ok">{t("account.trackNotInAccount")}</FormMessage> : null}
+      {tracking.notInAccount && !tracking.hasProof ? <FormMessage tone="ok">{t("account.trackNotInAccountContact")}</FormMessage> : null}
       <form onSubmit={tracking.lookup} noValidate className="flex flex-col gap-[14px]">
         <Field
-          id="track-token"
-          name="token"
-          label={t("account.trackToken")}
-          placeholder={t("account.trackTokenPlaceholder")}
-          autoComplete="off"
+          id="track-contact"
+          name="contact"
+          label={t("account.trackContact")}
+          placeholder={t("account.trackContactPlaceholder")}
+          inputMode="email"
+          autoComplete="email"
           spellCheck={false}
           dir="ltr"
-          value={tracking.tokenInput}
-          onChange={(event) => tracking.setTokenInput(event.target.value)}
+          value={tracking.contactInput}
+          onChange={(event) => tracking.setContactInput(event.target.value)}
           error={error ?? undefined}
         />
         <Button type="submit" className="w-full mt-[6px]">

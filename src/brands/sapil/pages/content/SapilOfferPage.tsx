@@ -142,12 +142,21 @@ export function SapilOfferPage({ code }: { code: string }) {
             {offer.subtotal != null && offer.total != null ? (
               <>
                 <SummaryRow label={t("offers.initial")} value={<span dir="ltr">{money(offer.subtotal, currency)}</span>} />
-                {offer.savings != null && offer.savings > 0 ? (
-                  <SummaryRow
-                    variant="save"
-                    label={shop.offer.badge || t("offers.saving")}
-                    value={<span dir="ltr">−{money(offer.savings, currency)}</span>}
-                  />
+                {offer.savingRows.length > 0 ? (
+                  offer.savingRows.map((row) => (
+                    <SummaryRow
+                      key={row.kind}
+                      variant="save"
+                      label={
+                        row.kind === "offer"
+                          ? shop.offer.badge || t("offers.saving")
+                          : shop.copy.otherSavings || t("offers.otherSavings")
+                      }
+                      value={
+                        <span dir="ltr">−{row.amount != null ? money(row.amount, currency) : row.text}</span>
+                      }
+                    />
+                  ))
                 ) : (
                   <p className="text-[13px] text-sapil-ink-2">{progress}</p>
                 )}

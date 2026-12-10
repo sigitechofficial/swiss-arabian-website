@@ -20,6 +20,7 @@ import { cx } from "../../ui/shared";
 import { useSapilCopy } from "../../i18n/SapilCopy";
 import { SapilLink, richText } from "../../components/commerce/shared";
 import { FormCard, FormMessage } from "../../components/account/FormCard";
+import { usePendingCouponCode } from "@/features/promotions/hooks/usePendingCouponCode";
 import { CodeField, PasswordField, useAuthMessages } from "../../components/account/AuthFields";
 import { SapilPhoneField } from "../../components/commerce/SapilPhoneField";
 
@@ -80,6 +81,7 @@ export function SapilLoginForm() {
   const messages = useAuthMessages();
   const flow = useLoginFlow(messages.feedback);
   const { step } = flow;
+  const pendingCoupon = usePendingCouponCode();
   const errors = flow.form.formState.errors;
 
   if (step.kind === "code-request") {
@@ -193,6 +195,9 @@ export function SapilLoginForm() {
         </>
       }
     >
+      {pendingCoupon && !messages.message ? (
+        <FormMessage tone="ok">{t("account.promoWaitingForSignIn", { code: pendingCoupon })}</FormMessage>
+      ) : null}
       {messages.message ? <FormMessage tone={messages.message.tone}>{messages.message.text}</FormMessage> : null}
       <form onSubmit={flow.submitPassword} noValidate className="flex flex-col gap-[14px]">
         <MethodTabs value={flow.method} onChange={flow.setMethod} />
@@ -261,6 +266,7 @@ export function SapilRegisterForm() {
   const loginHref = useAuthHref("/login");
   const messages = useAuthMessages();
   const register = useRegisterForm(messages.feedback);
+  const pendingCoupon = usePendingCouponCode();
   const { form, submit, step } = register;
   const errors = form.formState.errors;
   const offersWanted = form.watch("marketingConsent") && form.watch("smsConsent");
@@ -373,6 +379,9 @@ export function SapilRegisterForm() {
         </>
       }
     >
+      {pendingCoupon && !messages.message ? (
+        <FormMessage tone="ok">{t("account.promoWaitingForSignIn", { code: pendingCoupon })}</FormMessage>
+      ) : null}
       {messages.message ? <FormMessage tone={messages.message.tone}>{messages.message.text}</FormMessage> : null}
       <form onSubmit={submit} noValidate className="flex flex-col gap-[14px]">
         {/* Sign up with the email AND the mobile: each gets a code, and the account exists

@@ -57,19 +57,6 @@ export const getStoredOrderNumber = () => read("local", ORDER_NUMBER_KEY);
 export const storeOrderNumber = (number: string) =>
   write("local", ORDER_NUMBER_KEY, number);
 
-/**
- * Guest tracking proof is issued once, on first creation. Keyed per order
- * number so a later order never overwrites an earlier one's token.
- */
-export function storeGuestOrderAccessToken(orderNumber: string, token: string): void {
-  if (!orderNumber || !token) return;
-  write("local", `sa_order_token_${orderNumber}`, token);
-}
-
-export function getStoredGuestOrderAccessToken(orderNumber: string): string | null {
-  return orderNumber ? read("local", `sa_order_token_${orderNumber}`) : null;
-}
-
 // ─── Payment attempt (sessionStorage) ───────────────────────────────────────
 
 export const storeZonePaymentMethodId = (id: string) =>

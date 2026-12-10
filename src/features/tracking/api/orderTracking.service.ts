@@ -105,11 +105,20 @@ export interface OrderTrackingTimeline {
   timeline: (TrackingEvent & { shipmentId: string })[];
 }
 
-/** With a token → public guest proof (no Bearer). Without → the signed-in customer's JWT. */
-function trackingRequest(path: string, orderAccessToken?: string | null) {
+/**
+ * How a guest shows an order is theirs (UAE-G716): the signed link from the order email, the
+ * email or phone given at checkout, or the access token the checkout kept on this device. With
+ * no proof the request is the signed-in shopper's own (their sign-in decides).
+ */
+export type TrackingProof =
+  | { link: string }
+  | { contact: string }
+  | { orderAccessToken: string };
+
+function trackingRequest(path: string, proof?: TrackingProof | null) {
   const qs = new URLSearchParams(storefrontContextQuery());
-  if (orderAccessToken) {
-    qs.set("orderAccessToken", orderAccessToken);
+  if (proof) {
+    for (const [key, value] of Object.entries(proof)) qs.set(key, value);
     return { url: `${path}?${qs.toString()}`, options: { skipAuth: true } };
   }
   return { url: `${path}?${qs.toString()}`, options: {} };
@@ -117,22 +126,22 @@ function trackingRequest(path: string, orderAccessToken?: string | null) {
 
 export async function getOrderTracking(
   orderNumber: string,
-  orderAccessToken?: string | null,
+  proof?: TrackingProof | null,
 ): Promise<OrderTrackingSummary> {
   const { url, options } = trackingRequest(
     `/storefront/order-tracking/${encodeURIComponent(orderNumber)}`,
-    orderAccessToken,
+    proof,
   );
   return apiGet<OrderTrackingSummary>(url, options);
 }
 
 export async function getOrderTrackingTimeline(
   orderNumber: string,
-  orderAccessToken?: string | null,
+  proof?: TrackingProof | null,
 ): Promise<OrderTrackingTimeline> {
   const { url, options } = trackingRequest(
     `/storefront/order-tracking/${encodeURIComponent(orderNumber)}/tracking`,
-    orderAccessToken,
+    proof,
   );
   return apiGet<OrderTrackingTimeline>(url, options);
 }

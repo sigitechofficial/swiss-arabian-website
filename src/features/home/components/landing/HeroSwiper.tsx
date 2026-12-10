@@ -26,6 +26,8 @@ export type HeroSwiperProps = {
   autoplay?: boolean;
   autoplayIntervalMs?: number;
   showNavigation?: boolean;
+  /** Called with the slide now on screen, so the hero can show that slide's own words. */
+  onSlideChange?: (index: number) => void;
 };
 
 export function HeroSwiper({
@@ -33,6 +35,7 @@ export function HeroSwiper({
   autoplay = true,
   autoplayIntervalMs = DEFAULT_AUTOPLAY_MS,
   showNavigation = true,
+  onSlideChange,
 }: HeroSwiperProps = {}) {
   const copy = useShopCopy();
   const [index, setIndex] = useState(0);
@@ -68,6 +71,10 @@ export function HeroSwiper({
     return () => window.clearTimeout(id);
   }, [slideList]);
   useResetOnChange(slideCount, () => setIndex(0));
+
+  useEffect(() => {
+    onSlideChange?.(index);
+  }, [index, onSlideChange]);
 
   const goTo = useCallback(
     (next: number) => {

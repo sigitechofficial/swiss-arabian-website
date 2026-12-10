@@ -40,15 +40,30 @@ export function subscriptionDeliveryChoices<T extends { estimatedFee: string | n
   return methods.map((method) => ({ ...method, estimatedFee }));
 }
 
-/** Refresh reads first. POST only when that read has no PaymentIntent yet. */
+/**
+ * Refresh reads first. POST only when that read has no PaymentIntent yet: a payment not
+ * started, or one the backend says can start again (it failed before the provider created it).
+ * A retry is the shopper's own new submit, so an earlier POST in this tab does not block it.
+ */
 export function shouldBeginSubscriptionCheckout(input: {
   alreadyPosted: boolean;
   view: SubscriptionCheckoutView | null;
 }): boolean {
-  if (input.alreadyPosted || !input.view) return false;
+  if (!input.view) return false;
   if (input.view.clientSecret) return false;
-  if (input.view.paymentState !== "NOT_STARTED") return false;
-  return input.view.status !== "ACTIVE";
+  if (input.view.status === "ACTIVE") return false;
+  if (subscriptionCheckoutCanRetry(input.view)) return true;
+  if (input.alreadyPosted) return false;
+  return input.view.paymentState === "NOT_STARTED";
+}
+
+/** The first payment failed before the provider created it: the shopper may submit again. */
+export function subscriptionCheckoutCanRetry(view: {
+  paymentState: string;
+  canRetryPayment?: boolean;
+  clientSecret?: string | null;
+}): boolean {
+  return view.paymentState === "FAILED" && view.canRetryPayment === true && !view.clientSecret;
 }
 
 export function subscriptionCheckoutSucceeded(view: {
@@ -98,6 +113,8 @@ export function subscriptionCheckoutResultCopy(
   view: {
     paymentState: string;
     status: string;
+    canRetryPayment?: boolean;
+    clientSecret?: string | null;
   },
   t: Translator = englishTranslator,
 ): string {
@@ -106,6 +123,7 @@ export function subscriptionCheckoutResultCopy(
   if (view.paymentState === "PROCESSING" || view.paymentState === "REQUIRES_CUSTOMER_ACTION") {
     return t("subs.checkout.result.processing");
   }
+  if (subscriptionCheckoutCanRetry(view)) return t("subs.checkout.result.retry");
   if (view.paymentState === "FAILED") return t("subs.checkout.result.failed");
   if (view.paymentState === "RECONCILIATION_REQUIRED") return t("subs.checkout.result.review");
   return t("subs.checkout.result.confirmCard");

@@ -25,6 +25,8 @@ import {
 import { subscriptionCheckoutPath } from "../utils/subscriptionCheckout";
 import { isSubscriptionFeatureDisabled } from "../utils/subscriptionErrors";
 import { formatMoney } from "@/lib/format/money";
+import { useOverlayLock } from "@/lib/layout/overlayLock";
+import { useMediaQuery } from "@/hooks/useMediaQuery";
 import {
   SubscriptionErrorNotice,
   SubscriptionSignupGate,
@@ -158,6 +160,9 @@ function SubscriptionsPage({
   const [search, setSearch] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [monthsOpen, setMonthsOpen] = useState(false);
+  // Below lg the months list is a sheet over the page (UAE-G715); wider, it sits in the page.
+  const monthsIsSheet = !useMediaQuery("(min-width: 1024px)");
+  useOverlayLock(monthsOpen && monthsIsSheet);
   const [audienceRemoved, setAudienceRemoved] = useState(0);
   const [scrollNonce, setScrollNonce] = useState(0);
   const pendingScroll = useRef<string | null>(null);

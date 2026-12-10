@@ -161,4 +161,33 @@ describe("qualification copy", () => {
     expect(message).not.toMatch(/unlocked/i);
     expect(message).not.toMatch(/applied/i);
   });
+  it("says nothing about spending when the server has nothing left to spend (UAE T7)", () => {
+    // The bag is over the threshold but delivery is not priced yet, so the server rejects
+    // free delivery with remainingAmount "0.00". "Spend AED 0.00 to unlock …" is wrong.
+    expect(
+      offerQualificationMessage(
+        {
+          title: "Free delivery over AED 200",
+          discountType: "FREE_SHIPPING",
+          qualification: {
+            status: "INELIGIBLE",
+            minOrderAmount: "200.00",
+            remainingAmount: "0.00",
+            qualifyingSubtotal: "230.00",
+          },
+          rejected: { reason: "NO_ELIGIBLE_DISCOUNT" },
+        },
+        currency,
+      ),
+    ).toBeNull();
+    expect(
+      offerQualificationMessage(
+        {
+          qualification: { status: "INELIGIBLE", remainingAmount: "0" },
+          rejected: { reason: "MIN_ELIGIBLE_SUBTOTAL" },
+        },
+        currency,
+      ),
+    ).toBeNull();
+  });
 });

@@ -13,13 +13,15 @@ import { useStorefrontLogo } from "@/lib/storefront/StorefrontHostProvider";
 type AuthShellProps = {
   heading: string;
   subtitle: string;
+  /** A line under the subtitle about why the shopper is here (a promo code waiting, C74). */
+  notice?: ReactNode;
   children: ReactNode;
 };
 
 /** Two-column auth layout matching the production storefront's `/login`,
  *  `/register` and `/forgot-password` pages — a rotating brand photo panel
  *  on desktop (`AuthVisualPanel`), collapsing to just the form on mobile. */
-export function AuthShell({ heading, subtitle, children }: AuthShellProps) {
+export function AuthShell({ heading, subtitle, notice, children }: AuthShellProps) {
   const logo = useStorefrontLogo();
   const t = useShopCopy();
   const locale = useShopLocale();
@@ -40,6 +42,11 @@ export function AuthShell({ heading, subtitle, children }: AuthShellProps) {
                 {heading}
               </h1>
               <p className="max-w-sm text-[13px] leading-normal text-sa-secondary">{subtitle}</p>
+              {notice ? (
+                <p className="mt-2 max-w-sm rounded-md border border-copper/40 px-3 py-2 text-[13px] leading-normal" role="status">
+                  {notice}
+                </p>
+              ) : null}
             </div>
             <div className="mt-9 w-full">{children}</div>
           </div>

@@ -8,6 +8,7 @@ import { useCartStore } from "@/stores/useCartStore";
 import { useUiStore } from "@/stores/useUiStore";
 import { useMarket } from "@/providers/MarketProvider";
 import { useHydrated } from "@/hooks/useHydrated";
+import { useOverlayLock } from "@/lib/layout/overlayLock";
 
 export function useNavbarChrome() {
   const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
@@ -21,6 +22,8 @@ export function useNavbarChrome() {
   const [openMega, setOpenMega] = useState<string | null>(null);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [mobileGroup, setMobileGroup] = useState<string | null>(null);
+  // The phone menu covers the page: the page stays put and the chat button hides (UAE-G715).
+  useOverlayLock(mobileOpen);
   const pathname = usePathname();
   const { languageId, setLanguageId } = useLanguageSwitch();
 

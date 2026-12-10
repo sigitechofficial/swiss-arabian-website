@@ -154,6 +154,18 @@ describe("subscription checkout", () => {
     expect(screen.queryByText(/AED/)).not.toBeInTheDocument();
   });
 
+  it("before the sign-up exists, shows the market's no-card-form payment from the settings", async () => {
+    api.getSubscriptionSettings.mockResolvedValue(
+      testSubscriptionSettings({ programName: "Club Kuwait", customerPaymentStep: "NONE" }),
+    );
+    renderPage();
+    expect(
+      await screen.findByText("No card details needed. The payment is confirmed as soon as you continue."),
+    ).toBeInTheDocument();
+    expect(screen.queryByText("Visa, Mastercard, American Express")).not.toBeInTheDocument();
+    expect(api.readSubscriptionCheckout).not.toHaveBeenCalled();
+  });
+
   it("shows a delivery-method failure as an error with retry, not as 'no methods'", async () => {
     api.listSubscriptionDeliveryMethods.mockRejectedValue(new ApiClientError(503, { code: "SHOP_UNREACHABLE" }));
     renderPage();
@@ -202,6 +214,25 @@ describe("subscription checkout", () => {
     expect(
       await screen.findByText("This payment method isn’t available on this site yet. Nothing was charged. Please contact us to continue."),
     ).toBeInTheDocument();
+    expect(screen.queryByTestId("stripe-elements")).not.toBeInTheDocument();
+    expect(getStripe).not.toHaveBeenCalled();
+  });
+
+  it("takes a payment the provider confirms on the server (test payment) with no card form", async () => {
+    window.history.replaceState(null, "", "/subscriptions/MONTHLY_65/checkout?agreement=sub-1");
+    api.getMySubscription.mockResolvedValue(pending);
+    api.readSubscriptionCheckout.mockResolvedValue({
+      ...view,
+      providerCode: "smoke_payment",
+      customerPaymentStep: "NONE",
+      clientSecret: null,
+      publishableKey: null,
+    });
+    renderPage();
+    expect(
+      await screen.findByText("No card details needed. The payment is confirmed as soon as you continue."),
+    ).toBeInTheDocument();
+    expect(screen.queryByText(/isn’t available on this site/)).not.toBeInTheDocument();
     expect(screen.queryByTestId("stripe-elements")).not.toBeInTheDocument();
     expect(getStripe).not.toHaveBeenCalled();
   });

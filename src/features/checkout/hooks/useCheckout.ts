@@ -41,7 +41,6 @@ import {
   getStoredCheckoutSessionId,
   resetPayAttempt,
   storeCheckoutSessionId,
-  storeGuestOrderAccessToken,
   storeOrderId,
   storeOrderNumber,
   storePaymentMethodId,
@@ -71,6 +70,7 @@ import { isTamaraPaymentMethod, tamaraStartFailureMessage } from "../utils/tamar
 import { clearDeclinedPayments, offeredPaymentMethods, returnToCheckout } from "../utils/returnToCheckout";
 import { checkoutHref } from "../utils/checkoutLocale";
 import { describeOrderChanges, type OrderChanges } from "../utils/orderChanges";
+import { storeTrackingProof } from "@/features/tracking/utils/trackingProof";
 
 /** Placement refused because the order changed while checking out (QA-048). */
 const ORDER_CHANGED_CODES: ReadonlySet<string> = new Set([
@@ -704,7 +704,8 @@ export function useCheckout() {
           tracking?.orderAccessToken &&
           !tracking.previouslyIssued
         ) {
-          storeGuestOrderAccessToken(order.orderNumber, tracking.orderAccessToken);
+          // The guest opens this order's tracking page from this device with it (UAE-G716).
+          storeTrackingProof(order.orderNumber, { orderAccessToken: tracking.orderAccessToken });
         }
         resetPayAttempt();
         void queryClient.invalidateQueries({ queryKey: ["customer-orders"] });

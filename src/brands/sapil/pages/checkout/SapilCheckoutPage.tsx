@@ -428,7 +428,19 @@ export function SapilCheckoutPage() {
         : t("checkout.payAmount", { amount: payableText });
 
 
-  const couponMessage = coupon.fieldError
+  const couponMessage = coupon.signIn
+    ? {
+        tone: "info" as const,
+        content: (
+          <>
+            {richText(t("checkout.promoSignInToUse"), { code: <b>{coupon.signIn.code}</b> })}{" "}
+            <SapilLink href={coupon.signIn.href} className={cx(buttonClass("link"), "!text-[13px]")}>
+              {t("checkout.promoSignInLink")}
+            </SapilLink>
+          </>
+        ),
+      }
+    : coupon.fieldError
     ? { tone: "bad" as const, content: coupon.fieldError }
     : coupon.applied?.code
       ? {
