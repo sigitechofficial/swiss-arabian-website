@@ -119,6 +119,7 @@ import {
   SubscriptionsNotOffered,
   type SubscriptionSignupContext,
 } from "./SubscriptionStates";
+import { ForwardArrow } from "@/components/ui/ForwardArrow";
 
 const EMPTY_ADDRESS: AddressFields = {
   fullName: "",
@@ -203,7 +204,7 @@ function PayForm({
       {error ? <p className={checkoutError} role="alert">{error}</p> : null}
       <button type="button" className={`${checkoutCta} ${stripePayCta}`} disabled={!stripe || !elements || busy} onClick={() => void confirm()}>
         <span>{busy ? t("subs.checkout.processing") : t("subs.checkout.payToday")}</span>
-        <b aria-hidden="true">↗</b>
+        <b aria-hidden="true"><ForwardArrow /></b>
       </button>
     </div>
   );
@@ -927,7 +928,7 @@ function SubscriptionCheckout({ planCode, context }: { planCode: string; context
                 {!checkout?.clientSecret ? (
                   <button type="submit" className={checkoutCta} disabled={busy || !selectedMethod || !accepted || !activeConsent || !disclosure.isSuccess || !providerSupported}>
                     <span>{busy ? t("subs.checkout.starting") : t("subs.checkout.continue")}</span>
-                    <b aria-hidden="true">↗</b>
+                    <b aria-hidden="true"><ForwardArrow /></b>
                   </button>
                 ) : null}
                 {!checkout?.clientSecret && !busy && continueBlockers.length > 0 ? (

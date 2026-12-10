@@ -151,6 +151,9 @@ export function GiftCardForm({
           name="gift-card"
           autoComplete="off"
           spellCheck={false}
+          autoCapitalize="characters"
+          autoCorrect="off"
+          enterKeyHint="done"
           aria-label={t("promotions.giftCard.code")}
           aria-invalid={fieldError ? true : undefined}
           placeholder={t("promotions.giftCard.placeholder")}

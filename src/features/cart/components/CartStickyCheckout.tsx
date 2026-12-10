@@ -6,6 +6,7 @@ import { formatMoney } from "@/lib/format/money";
 import { setPinnedBottomBarHeight } from "@/lib/layout/bottomBar";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import { cartCta, cartCtaGlyph } from "@/styles/cartChrome";
+import { ForwardArrow } from "@/components/ui/ForwardArrow";
 
 /** The bag's columns stack at this width and below (cartLayout), which puts checkout far down. */
 const STACKED = "(max-width: 860px)";
@@ -74,7 +75,7 @@ export function CartStickyCheckout({
       >
         <span>{label}</span>
         <span className={cartCtaGlyph} aria-hidden="true">
-          ↗
+          <ForwardArrow />
         </span>
       </button>
     </div>

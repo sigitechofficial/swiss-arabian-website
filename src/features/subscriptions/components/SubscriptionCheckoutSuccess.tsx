@@ -21,6 +21,7 @@ import {
 import { ocEm, ocEyebrow, ocTitle } from "@/styles/shopChrome";
 import { subscriptionCheckoutOrderPresentation } from "../utils/subscriptionMonthlyTracker";
 import { useMarketTimeZone } from "@/lib/storefront/MarketTimeZoneProvider";
+import { ForwardArrow } from "@/components/ui/ForwardArrow";
 
 type Props = {
   planName: string;
@@ -116,7 +117,7 @@ export function SubscriptionCheckoutSuccess({
       <div className={ocActions}>
         <LocaleLink className={checkoutCta} href={`/account/subscription/${encodeURIComponent(subscriptionId)}`}>
           <span>{t("subs.success.view")}</span>
-          <b aria-hidden="true">↗</b>
+          <b aria-hidden="true"><ForwardArrow /></b>
         </LocaleLink>
         {order.trackHref ? (
           <LocaleLink className={checkoutCtaGhost} href={order.trackHref}>

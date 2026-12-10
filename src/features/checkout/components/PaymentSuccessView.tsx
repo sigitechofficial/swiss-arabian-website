@@ -15,6 +15,7 @@ import {
   checkoutEmpty,
   checkoutLink,
 } from "@/styles/checkoutChrome";
+import { ForwardArrow } from "@/components/ui/ForwardArrow";
 
 /**
  * Gateway return URL (Paymob, and Stripe after a 3DS redirect). The redirect
@@ -47,7 +48,7 @@ export function PaymentSuccessView() {
           <p>{t("checkout.state.noOrderBody")}</p>
           <LocaleLink className={`${checkoutCta} ${checkoutCtaInline}`} href="/">
             <span>{t("checkout.state.returnHome")}</span>
-            <b aria-hidden="true">↗</b>
+            <b aria-hidden="true"><ForwardArrow /></b>
           </LocaleLink>
         </section>
       </CheckoutStateShell>
@@ -68,7 +69,7 @@ export function PaymentSuccessView() {
           <div className={checkoutDoneActions}>
             <LocaleLink className={`${checkoutCta} ${checkoutCtaInline}`} href={`/order-confirmation/${orderId}?verify=1`}>
               <span>{t("checkout.state.orderStatus")}</span>
-              <b aria-hidden="true">↗</b>
+              <b aria-hidden="true"><ForwardArrow /></b>
             </LocaleLink>
             <LocaleLink className={checkoutLink} href="/">
               {t("checkout.state.returnHome")}
@@ -95,7 +96,7 @@ export function PaymentSuccessView() {
         <div className={checkoutDoneActions}>
           <LocaleLink className={`${checkoutCta} ${checkoutCtaInline}`} href="/checkout/payment/cancel">
             <span>{t("tryAgain")}</span>
-            <b aria-hidden="true">↗</b>
+            <b aria-hidden="true"><ForwardArrow /></b>
           </LocaleLink>
           <LocaleLink className={checkoutLink} href="/">
             {t("checkout.state.returnHome")}

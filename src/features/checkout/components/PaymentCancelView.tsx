@@ -19,6 +19,7 @@ import {
   checkoutError,
   checkoutLink,
 } from "@/styles/checkoutChrome";
+import { ForwardArrow } from "@/components/ui/ForwardArrow";
 
 
 /**
@@ -58,7 +59,7 @@ export function PaymentCancelView() {
           <p>{copy("checkout.state.sessionEndedBody")}</p>
           <LocaleLink className={`${checkoutCta} ${checkoutCtaInline}`} href="/cart">
             <span>{copy("checkout.orderChanged.backToBag")}</span>
-            <b aria-hidden="true">↗</b>
+            <b aria-hidden="true"><ForwardArrow /></b>
           </LocaleLink>
         </section>
       </CheckoutStateShell>
@@ -91,7 +92,7 @@ export function PaymentCancelView() {
             disabled={retrying || other.returning || !hydrated}
           >
             <span>{retrying ? copy("checkout.state.openingPayment") : copy("checkout.state.retryPayment")}</span>
-            <b aria-hidden="true">↗</b>
+            <b aria-hidden="true"><ForwardArrow /></b>
           </button>
           <button
             type="button"

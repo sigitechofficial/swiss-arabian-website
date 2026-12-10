@@ -37,6 +37,7 @@ import { OrderChangedModal } from "./OrderChangedModal";
 import { CheckoutShippingMethod } from "./checkout/CheckoutShippingMethod";
 import { CheckoutSummary } from "./checkout/CheckoutSummary";
 import { useCheckoutForm } from "../hooks/useCheckoutForm";
+import { ForwardArrow } from "@/components/ui/ForwardArrow";
 
 export function CheckoutPageView() {
   const t = useShopCopy();
@@ -318,7 +319,7 @@ export function CheckoutPageView() {
                 href="/cart"
               >
                 <span>{t("checkout.orderChanged.backToBag")}</span>
-                <b aria-hidden="true">↗</b>
+                <b aria-hidden="true"><ForwardArrow /></b>
               </LocaleLink>
             </section>
           ) : null}
@@ -337,7 +338,7 @@ export function CheckoutPageView() {
                 href="/cart"
               >
                 <span>{t("checkout.orderChanged.backToBag")}</span>
-                <b aria-hidden="true">↗</b>
+                <b aria-hidden="true"><ForwardArrow /></b>
               </LocaleLink>
             </section>
           ) : null}
@@ -351,7 +352,7 @@ export function CheckoutPageView() {
                 href="/products"
               >
                 <span>{t("checkout.empty.explore")}</span>
-                <b aria-hidden="true">↗</b>
+                <b aria-hidden="true"><ForwardArrow /></b>
               </LocaleLink>
             </section>
           ) : null}

@@ -14,6 +14,7 @@ import { pageContainer } from "@/styles/siteChrome";
 import { useReviewsCopy } from "@/features/catalog/i18n/reviewsCopy";
 import { useMarketTimeZone } from "@/lib/storefront/MarketTimeZoneProvider";
 import { formatMarketDate } from "@/lib/format/marketDate";
+import { useShopCopy } from "@/lib/i18n/useShopCopy";
 
 
 /**
@@ -24,6 +25,7 @@ import { formatMarketDate } from "@/lib/format/marketDate";
  */
 export function ReviewRequestPageView({ token }: { token: string }) {
   const t = useReviewsCopy();
+  const pageTitle = useShopCopy()("pages.review.title");
   const dateLocale = intlLocale(t.locale);
   const timeZone = useMarketTimeZone();
   const request = useReviewRequest(token, {
@@ -32,13 +34,15 @@ export function ReviewRequestPageView({ token }: { token: string }) {
   const { data, products, wantsUnsubscribe, unsubscribed } = request;
 
   return (
-    <main className="bg-[var(--cream,#faf6ee)] py-14">
+    <div className="bg-[var(--cream,#faf6ee)] py-14">
       <div className={`${pageContainer} max-w-[760px]!`}>
         {wantsUnsubscribe ? (
           <div className="mb-6 rounded-lg border border-[#e6dccb] bg-[#fffdf8] px-5 py-4 text-label">
             {unsubscribed ? t.unsubscribed : t.unsubscribing}
           </div>
         ) : null}
+        {/* Every state has the page's heading (UAE-G941): the thanks below once the order is read. */}
+        {data ? null : <h1 className="sr-only">{pageTitle}</h1>}
         {request.isLoading ? <p className="text-body-sm">{t.loading}</p> : null}
         {request.errorKind ? (
           <div className={c.rvEmpty}>
@@ -88,7 +92,7 @@ export function ReviewRequestPageView({ token }: { token: string }) {
           </>
         ) : null}
       </div>
-    </main>
+    </div>
   );
 }
 

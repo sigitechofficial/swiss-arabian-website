@@ -88,6 +88,9 @@ export function SubscriptionDiscountField({
             name="subscription-discount"
             autoComplete="off"
             spellCheck={false}
+            autoCapitalize="characters"
+            autoCorrect="off"
+            enterKeyHint="done"
             aria-label={t("subs.discount.label")}
             aria-invalid={error ? true : undefined}
             placeholder={t("subs.discount.placeholder")}

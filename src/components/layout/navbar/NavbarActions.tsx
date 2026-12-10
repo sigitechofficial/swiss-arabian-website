@@ -23,9 +23,9 @@ export function NavbarActions({
         className={iconBtn}
         data-icon-btn
         {...(chrome.isAuthenticated ? { href: "/account" } : signIn)}
-        aria-label={t("nav.account")}
+        aria-label={chrome.isAuthenticated ? t("nav.accountSignedIn") : t("auth.signIn")}
       >
-        <AccountIcon />
+        <AccountIcon signedIn={chrome.isAuthenticated} />
       </LocaleLink>
       <div className={navUtils}>
         {hideSearch ? null : (

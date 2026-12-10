@@ -9,9 +9,17 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 /** The "Stop alerts for this product" link of a back-in-stock email. */
-export default function StopStockAlertPage() {
+export default async function StopStockAlertPage() {
+  const { t } = await routeTranslator();
   return (
-    <Suspense fallback={null}>
+    // The server sends the page's heading while the view reads the link (UAE-G941: no h1 before).
+    <Suspense
+      fallback={
+        <div className="mx-auto flex min-h-[50vh] max-w-md flex-col items-center justify-center gap-4 px-4 py-16 text-center">
+          <h1 className="text-2xl font-light">{t("stockAlertStopTitle")}</h1>
+        </div>
+      }
+    >
       <StopStockAlertView />
     </Suspense>
   );

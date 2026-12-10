@@ -10,17 +10,18 @@ export function EmailLinkRedirect() {
   const { failed } = useEmailLinkRedirect();
 
   return (
-    <main className="mx-auto flex min-h-[40vh] max-w-md flex-col items-center justify-center gap-4 px-4 py-16 text-center">
+    // The page's one heading says what is happening (UAE-G941); not a second <main> in the shop's.
+    <div className="mx-auto flex min-h-[40vh] max-w-md flex-col items-center justify-center gap-4 px-4 py-16 text-center">
       {failed ? (
         <>
-          <p role="alert">{copy("emailLinkFailed")}</p>
+          <h1 role="alert" className="m-0 text-base font-normal">{copy("emailLinkFailed")}</h1>
           <LocaleLink href="/" className="text-sm underline">
             {copy("emailLinkHome")}
           </LocaleLink>
         </>
       ) : (
-        <p role="status">{copy("emailLinkOpening")}</p>
+        <h1 role="status" className="m-0 text-base font-normal">{copy("emailLinkOpening")}</h1>
       )}
-    </main>
+    </div>
   );
 }

@@ -72,6 +72,8 @@ export type LandingHeroProps = {
   showNavigation?: boolean;
   primaryCta?: LandingHeroCta | null;
   secondaryCta?: LandingHeroCta | null;
+  /** h2 on the home page (a section); h1 where the hero is the page's own title (UAE-G941). */
+  headingLevel?: "h1" | "h2";
 };
 
 export function LandingHero({
@@ -86,9 +88,11 @@ export function LandingHero({
   showNavigation,
   primaryCta: primaryProp,
   secondaryCta: secondaryProp,
+  headingLevel = "h2",
 }: LandingHeroProps = {}) {
   // One id per section instance: a page may show the same section twice (UAE-G880).
   const titleId = useId();
+  const Heading = headingLevel;
   const t = useShopCopy();
   // Not set by the CMS (undefined): the house wording in the page's language.
   const eyebrow =
@@ -144,14 +148,14 @@ export function LandingHero({
       <div className={`${pageContainer} ${heroInner}`}>
         {shownEyebrow ? <p className={heroEyebrow}>{shownEyebrow}</p> : null}
         {shownTitle ? (
-          <h2 className={heroTitle} id={titleId}>
+          <Heading className={heroTitle} id={titleId}>
             {shownTitle}
-          </h2>
+          </Heading>
         ) : (
           // No words on a banner that carries its own: the section is still named for screen readers.
-          <h2 className="sr-only" id={titleId}>
+          <Heading className="sr-only" id={titleId}>
             {activeSlide?.alt || t("landing.hero.title")}
-          </h2>
+          </Heading>
         )}
         {shownLead ? <p className={heroLead}>{shownLead}</p> : null}
         {shownPrimary || shownSecondary ? (

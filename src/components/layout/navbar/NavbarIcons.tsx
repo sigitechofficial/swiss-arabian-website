@@ -23,11 +23,12 @@ export function SearchIcon() {
   );
 }
 
-export function AccountIcon() {
+/** The account icon; filled once the shopper is signed in (UAE-G925: no signed-in cue). */
+export function AccountIcon({ signedIn = false }: { signedIn?: boolean }) {
   return (
-    <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
-      <circle cx="12" cy="8" r="3.5" />
-      <path d="M5.5 19.2c.8-3 3.3-4.7 6.5-4.7s5.7 1.7 6.5 4.7" />
+    <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" data-signed-in={signedIn || undefined}>
+      <circle cx="12" cy="8" r="3.5" fill={signedIn ? "currentColor" : "none"} />
+      <path d="M5.5 19.2c.8-3 3.3-4.7 6.5-4.7s5.7 1.7 6.5 4.7" fill={signedIn ? "currentColor" : "none"} />
     </svg>
   );
 }

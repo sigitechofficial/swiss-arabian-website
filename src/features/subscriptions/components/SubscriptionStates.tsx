@@ -122,15 +122,24 @@ export function SubscriptionSignupGate({
   const t = useShopCopy();
   const settings = useSubscriptionSettings();
   const programName = programNameFrom(settings, t);
-  if (settings.status === "pending") return wrap(<PageLoading label={t("subs.gate.loading")} />);
-  if (settings.status === "unavailable") return wrap(<SubscriptionMarketUnavailable />);
+  // A state shown in place of the page keeps the page's one heading, the programme's name (UAE-G941:
+  // the server sent the loading state with no h1).
+  const page = (node: ReactNode) =>
+    wrap(
+      <>
+        <h1 className="sr-only">{programName}</h1>
+        {node}
+      </>,
+    );
+  if (settings.status === "pending") return page(<PageLoading label={t("subs.gate.loading")} />);
+  if (settings.status === "unavailable") return page(<SubscriptionMarketUnavailable />);
   if (settings.status === "error") {
-    return wrap(
+    return page(
       <SubscriptionErrorNotice error={settings.error} fallback={t("subs.gate.failed")} onRetry={settings.retry} />,
     );
   }
   if (!settings.settings.enabled || (disabledByServer && isSubscriptionFeatureDisabled(disabledByServer))) {
-    return wrap(<SubscriptionsNotOffered programName={programName} />);
+    return page(<SubscriptionsNotOffered programName={programName} />);
   }
   return <>{children({ market: settings.market, settings: settings.settings, programName })}</>;
 }

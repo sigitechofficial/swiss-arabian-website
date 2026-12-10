@@ -19,6 +19,7 @@ import {
   checkoutError,
   checkoutLink,
 } from "@/styles/checkoutChrome";
+import { ForwardArrow } from "@/components/ui/ForwardArrow";
 
 type SettleOutcome =
   | { kind: "paid" }
@@ -88,7 +89,7 @@ export function AmwalReturnView() {
       disabled={back.returning}
     >
       <span>{back.returning ? t("checkout.state.opening") : t("checkout.state.chooseAnother")}</span>
-      <b aria-hidden="true">↗</b>
+      <b aria-hidden="true"><ForwardArrow /></b>
     </button>
   ) : null;
 
@@ -142,12 +143,12 @@ export function AmwalReturnView() {
           {orderId ? (
             <LocaleLink className={`${checkoutCta} ${checkoutCtaInline}`} href={`/order-confirmation/${orderId}?verify=1`}>
               <span>{t("checkout.state.orderStatus")}</span>
-              <b aria-hidden="true">↗</b>
+              <b aria-hidden="true"><ForwardArrow /></b>
             </LocaleLink>
           ) : (
             <LocaleLink className={`${checkoutCta} ${checkoutCtaInline}`} href="/">
               <span>{t("checkout.state.returnHome")}</span>
-              <b aria-hidden="true">↗</b>
+              <b aria-hidden="true"><ForwardArrow /></b>
             </LocaleLink>
           )}
           {orderId ? (

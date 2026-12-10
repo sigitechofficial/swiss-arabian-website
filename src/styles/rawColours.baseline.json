@@ -18,7 +18,6 @@
   "components/ui/select/MultiSelect.tsx": 5,
   "components/ui/select/Select.tsx": 1,
   "components/ui/select/selectStyles.ts": 12,
-  "components/ui/Toaster.tsx": 2,
   "features/account/components/AccountAddressesPageView.tsx": 2,
   "features/account/components/AccountStatus.tsx": 10,
   "features/afterSales/components/flow/AfterSalesFlowPageView.tsx": 38,

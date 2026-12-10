@@ -32,7 +32,7 @@ export function NavbarMobileFooter({ chrome }: { chrome: NavbarChrome }) {
     <div className="mt-4 flex flex-col" data-mobile-nav-footer>
       {chrome.isAuthenticated ? (
         <LocaleLink className={row} href="/account" onClick={close}>
-          <AccountIcon />
+          <AccountIcon signedIn />
           {t("pages.title.account")}
         </LocaleLink>
       ) : (

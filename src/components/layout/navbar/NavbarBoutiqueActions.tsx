@@ -16,9 +16,9 @@ export function NavbarBoutiqueActions({ chrome }: { chrome: NavbarChrome }) {
       <LocaleLink
         className={`${navTool} ${navToolOptional}`}
         {...(chrome.isAuthenticated ? { href: "/account" } : signIn)}
-        aria-label={t("nav.account")}
+        aria-label={chrome.isAuthenticated ? t("nav.accountSignedIn") : t("auth.signIn")}
       >
-        <AccountIcon />
+        <AccountIcon signedIn={chrome.isAuthenticated} />
         <span className={navToolLabel}>{t("nav.account")}</span>
       </LocaleLink>
       <LocaleLink className={`${navTool} ${navToolOptional}`} href="/account/wishlist" aria-label={t("account.tab.wishlist")}>

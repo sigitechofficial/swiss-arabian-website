@@ -23,6 +23,7 @@ import {
   checkoutLink,
   checkoutNote,
 } from "@/styles/checkoutChrome";
+import { ForwardArrow } from "@/components/ui/ForwardArrow";
 
 export type TelrResultHint = "authorised" | "declined" | "cancelled" | "unknown";
 
@@ -174,12 +175,12 @@ export function TelrReturnView() {
                 href={`/order-confirmation/${outcome.orderId}?verify=1`}
               >
                 <span>{t("checkout.state.orderStatus")}</span>
-                <b aria-hidden="true">↗</b>
+                <b aria-hidden="true"><ForwardArrow /></b>
               </LocaleLink>
             ) : (
               <LocaleLink className={`${checkoutCta} ${checkoutCtaInline}`} href="/">
                 <span>{t("checkout.state.returnHome")}</span>
-                <b aria-hidden="true">↗</b>
+                <b aria-hidden="true"><ForwardArrow /></b>
               </LocaleLink>
             )}
             {outcome.orderId ? (
@@ -232,7 +233,7 @@ export function TelrReturnView() {
               }
             >
               <span>{t("tryAgain")}</span>
-              <b aria-hidden="true">↗</b>
+              <b aria-hidden="true"><ForwardArrow /></b>
             </LocaleLink>
             <LocaleLink className={checkoutLink} href="/">
               {t("checkout.state.returnHome")}
@@ -281,12 +282,12 @@ export function TelrReturnView() {
                   ? t("checkout.state.orderStatus")
                   : t("tryAgain")}
               </span>
-              <b aria-hidden="true">↗</b>
+              <b aria-hidden="true"><ForwardArrow /></b>
             </LocaleLink>
           ) : (
             <LocaleLink className={`${checkoutCta} ${checkoutCtaInline}`} href="/">
               <span>{t("checkout.state.returnHome")}</span>
-              <b aria-hidden="true">↗</b>
+              <b aria-hidden="true"><ForwardArrow /></b>
             </LocaleLink>
           )}
           {orderId ? (

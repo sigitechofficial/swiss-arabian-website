@@ -203,6 +203,9 @@ export function GiftCardBox({
           name="gift-card"
           autoComplete="off"
           spellCheck={false}
+          autoCapitalize="characters"
+          autoCorrect="off"
+          enterKeyHint="done"
           dir="ltr"
           placeholder={t("checkout.giftCardPlaceholder")}
           aria-invalid={error ? true : undefined}

@@ -89,6 +89,7 @@ import { ReturnTermsNote } from "@/features/afterSales/components/ReturnTermsNot
 import { CartPaymentConfirmingNotice } from "./CartPaymentConfirmingNotice";
 import { CartUnavailableItems } from "./CartUnavailableItems";
 import { PopperBurstLayer, useBundleCelebration } from "./BundleCelebration";
+import { ForwardArrow } from "@/components/ui/ForwardArrow";
 
 function sizeLabelFor(product: CatalogProduct, t: Translator) {
   const concentration = product.concentration
@@ -439,7 +440,7 @@ export function CartPageView() {
                 >
                   <span>{checkoutLabel}</span>
                   <span className={cartCtaGlyph} aria-hidden="true">
-                    ↗
+                    <ForwardArrow />
                   </span>
                 </button>
                 <LocaleLink className={cartContinue} href="/products">

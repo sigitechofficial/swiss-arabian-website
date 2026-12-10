@@ -350,6 +350,7 @@ function SubscriptionsPage({
   return (
     <div className="bg-[var(--cream,#faf6ee)] text-[var(--ink,#241f1b)]">
       <LandingHero
+        headingLevel="h1"
         eyebrow={t("subs.club.eyebrow", { program: programName })}
         title={t("subs.club.title")}
         lead={t("subs.club.lead", { limit: QUEUE_LIMIT })}
