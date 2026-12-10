@@ -35,7 +35,13 @@ export function CatalogToolbar({
   const stickyRef = useStickyUnderHeader<HTMLDivElement>();
   return (
     <div className={toolbar} ref={stickyRef}>
-      <button type="button" className={filtersButton} aria-expanded={filtersOpen} onClick={onToggleFilters}>
+      <button
+        type="button"
+        className={filtersButton}
+        aria-expanded={filtersOpen}
+        aria-haspopup="dialog"
+        onClick={onToggleFilters}
+      >
         {t("catalog.toolbar.filters")}
       </button>
       <p className={catalogCount} aria-live="polite">

@@ -1,11 +1,13 @@
 "use client";
 
+import type { ReactNode } from "react";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
+import { useMediaQuery } from "@/hooks/useMediaQuery";
+import { BottomSheet } from "@/components/ui/BottomSheet";
 import type { Concentration } from "../../constants/catalogProducts";
 import type { StorefrontFacetOption } from "../../types/catalogFacets";
 import {
   filtersApply,
-  filtersBackdrop,
   filtersBody,
   filtersClose,
   filtersFoot,
@@ -96,25 +98,13 @@ export function CatalogFilters({
   onApply,
 }: CatalogFiltersProps) {
   const copy = useShopCopy();
-  return (
-    <>
-      <button
-        type="button"
-        className={filtersBackdrop(open)}
-        aria-label={copy("catalog.filters.close")}
-        tabIndex={open ? 0 : -1}
-        onClick={onClose}
-      />
-      <aside className={filtersRail(open)} aria-label={copy("catalog.toolbar.filters")}>
-        <div className={filtersHead}>
-          <p className={filtersTitle}>{copy("filterBy")}</p>
-          <button type="button" className={filtersClose} aria-label={copy("catalog.filters.close")} onClick={onClose}>
-            <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
-              <path d="M5 5l10 10M15 5L5 15" />
-            </svg>
-          </button>
-        </div>
-
+  // Phones and small tablets: the filters are a bottom sheet on the site's modal dialog (UAE-G844):
+  // focus moves in, Tab stays inside, Escape / backdrop / close return focus to Filters, the page
+  // behind is inert. Wider screens: the rail beside the products.
+  const asSheet = useMediaQuery("(max-width: 860px)");
+  /** The money a slider handle stands for, as screen readers say it ("AED 120"). */
+  const priceText = (value: number) => (currency ? `${currency} ${value.toFixed(0)}` : value.toFixed(0));
+  const body = (
         <div className={filtersBody}>
           {showPrice ? (
             <div className={filtersGroup} role="group" aria-label={copy("catalog.filters.price")}>
@@ -150,6 +140,7 @@ export function CatalogFilters({
                     value={priceMin}
                     step={1}
                     aria-label={copy("catalog.filters.minPrice")}
+                    aria-valuetext={priceText(priceMin)}
                     onChange={(event) => onPriceMin(Math.min(Number(event.target.value), priceMax))}
                   />
                   <input
@@ -160,7 +151,27 @@ export function CatalogFilters({
                     value={priceMax}
                     step={1}
                     aria-label={copy("catalog.filters.maxPrice")}
+                    aria-valuetext={priceText(priceMax)}
                     onChange={(event) => onPriceMax(Math.max(Number(event.target.value), priceMin))}
+                  />
+                </div>
+                {/* Typed amounts: the same range without dragging small handles (UAE-G844). */}
+                <div className="mt-3 grid grid-cols-2 gap-3">
+                  <PriceBox
+                    label={copy("catalog.filters.minPrice")}
+                    currency={currency}
+                    value={priceMin}
+                    min={priceFloor}
+                    max={priceMax}
+                    onCommit={onPriceMin}
+                  />
+                  <PriceBox
+                    label={copy("catalog.filters.maxPrice")}
+                    currency={currency}
+                    value={priceMax}
+                    min={priceMin}
+                    max={priceCeil}
+                    onCommit={onPriceMax}
                   />
                 </div>
               </div>
@@ -212,13 +223,81 @@ export function CatalogFilters({
             />
           ) : null}
         </div>
-
+  );
+  const foot = (
         <div className={filtersFoot}>
           <button type="button" className={filtersApply} onClick={onApply}>
             {copy("catalog.filters.apply")}
           </button>
         </div>
-      </aside>
-    </>
+  );
+
+  if (asSheet) {
+    return (
+      <BottomSheet open={open} onClose={onClose} title={copy("filterBy")} footer={foot}>
+        {body}
+      </BottomSheet>
+    );
+  }
+  return (
+    <aside className={filtersRail(open)} aria-label={copy("catalog.toolbar.filters")}>
+      <div className={filtersHead}>
+        <p className={filtersTitle}>{copy("filterBy")}</p>
+        <button type="button" className={filtersClose} aria-label={copy("catalog.filters.close")} onClick={onClose}>
+          <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+            <path d="M5 5l10 10M15 5L5 15" />
+          </svg>
+        </button>
+      </div>
+      {body}
+      {foot}
+    </aside>
+  );
+}
+
+/** A typed price bound, applied when the shopper leaves the box or presses Enter (kept within range). */
+function PriceBox({
+  label,
+  currency,
+  value,
+  min,
+  max,
+  onCommit,
+}: {
+  label: string;
+  currency: string | null;
+  value: number;
+  min: number;
+  max: number;
+  onCommit: (value: number) => void;
+}): ReactNode {
+  const commit = (raw: string) => {
+    const typed = Number(raw.replace(/[^\d.]/g, ""));
+    if (!raw.trim() || !Number.isFinite(typed)) return;
+    onCommit(Math.min(max, Math.max(min, Math.round(typed))));
+  };
+  return (
+    <label className="grid gap-1 text-[0.76rem] text-[var(--ink-2,#6b5f53)]">
+      <span>{label}</span>
+      <span className="flex min-h-11 items-center gap-1.5 rounded-lg border border-[var(--line)] bg-white px-3 focus-within:border-[var(--ink)]">
+        {currency ? <span aria-hidden="true">{currency}</span> : null}
+        <input
+          key={value}
+          className="w-full min-w-0 border-0 bg-transparent p-0 text-[1rem] text-[var(--ink)] outline-none"
+          type="text"
+          inputMode="numeric"
+          dir="ltr"
+          defaultValue={value.toFixed(0)}
+          aria-label={currency ? `${label} (${currency})` : label}
+          onBlur={(event) => commit(event.target.value)}
+          onKeyDown={(event) => {
+            if (event.key === "Enter") {
+              event.preventDefault();
+              commit(event.currentTarget.value);
+            }
+          }}
+        />
+      </span>
+    </label>
   );
 }

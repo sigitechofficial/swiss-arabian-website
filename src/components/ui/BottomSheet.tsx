@@ -19,12 +19,15 @@ export function BottomSheet({
   onClose,
   title,
   children,
+  footer,
   panelRef,
 }: {
   open: boolean;
   onClose: () => void;
   title: string;
   children: ReactNode;
+  /** Kept in view under the scrolling content (an Apply button). */
+  footer?: ReactNode;
   panelRef?: Ref<HTMLDivElement>;
 }) {
   const t = useShopCopy();
@@ -76,6 +79,7 @@ export function BottomSheet({
         <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-3 pt-2 pb-[calc(1rem+env(safe-area-inset-bottom,0px))]">
           {children}
         </div>
+        {footer ? <div className="shrink-0">{footer}</div> : null}
       </div>
     </ModalDialog>
   );

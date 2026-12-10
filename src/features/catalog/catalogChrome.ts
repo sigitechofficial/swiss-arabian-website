@@ -40,13 +40,6 @@ export const catalogIntroClamped = "max-[767px]:line-clamp-4";
 export const catalogIntroToggle =
   "mt-1 hidden cursor-pointer border-0 bg-transparent p-0 text-[0.8125rem] font-semibold text-copper underline underline-offset-2 max-[767px]:inline-block";
 
-export const filtersBackdrop = (open: boolean) =>
-  `hidden border-0 p-0 max-[860px]:fixed max-[860px]:inset-0 max-[860px]:z-[190] max-[860px]:block max-[860px]:bg-[rgba(20,10,6,0.45)] max-[860px]:transition-opacity ${
-    open
-      ? "max-[860px]:pointer-events-auto max-[860px]:visible max-[860px]:opacity-100"
-      : "max-[860px]:pointer-events-none max-[860px]:invisible max-[860px]:opacity-0"
-  }`;
-
 export const filtersRail = (open: boolean) =>
   `sticky top-[calc(var(--site-header-h,9.25rem)+1rem)] self-start pb-6 max-[860px]:fixed max-[860px]:inset-x-0 max-[860px]:top-auto max-[860px]:bottom-0 max-[860px]:z-[200] max-[860px]:m-0 max-[860px]:flex max-[860px]:w-full max-[860px]:max-h-[min(85vh,640px)] max-[860px]:flex-col max-[860px]:overflow-hidden max-[860px]:rounded-t-2xl max-[860px]:border max-[860px]:border-b-0 max-[860px]:border-[var(--line)] max-[860px]:bg-[var(--cream,#faf6ee)] max-[860px]:p-0 max-[860px]:shadow-[0_-16px_48px_rgba(10,6,3,0.28)] max-[860px]:transition-transform ${
     open
