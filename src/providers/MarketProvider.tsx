@@ -17,7 +17,7 @@ import {
   type LanguageOption,
 } from "@/features/markets/utils/marketLanguageOptions";
 import { useQueryClient } from "@tanstack/react-query";
-import { getAccessToken } from "@/lib/auth/token";
+import { hasStoredSession } from "@/lib/auth/token";
 import {
   createOrResolveCart,
   getActiveCart,
@@ -191,7 +191,8 @@ export function MarketProvider({ children }: { children: ReactNode }) {
       // same shopper). Load the new market's cart; the old market's lines must
       // never stay on screen under the new market's currency.
       const cartId = getStoredCartId();
-      const authed = Boolean(getAccessToken());
+      // A stored session counts even before its token is restored (UAE-G911).
+      const authed = hasStoredSession();
       if (!cartId && !authed && !readGuestToken()) {
         clearCartLines();
         setSyncing(false);

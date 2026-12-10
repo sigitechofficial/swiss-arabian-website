@@ -1,29 +1,22 @@
-import { getAccessToken } from "@/lib/auth/token";
-import { apiGet, apiPost } from "@/lib/api/apiClient";
+import { shopperGet, shopperPost } from "@/lib/api/apiClient";
 import { storefrontContextQuery } from "@/lib/storefront/context";
-import { getOrCreateGuestToken } from "@/features/cart/utils/guestToken";
 import type {
   OrderPaymentStatusResponse,
   OrderResponse,
   PaymentInitiationResponse,
 } from "../types/checkout";
 
+/**
+ * The market context of a order call. Who the shopper is (session or guest token) is added by
+ * the API client when the call is sent (`shopper*` calls, UAE-G911), never here.
+ */
 function buildContextParams(): URLSearchParams {
-  const params = new URLSearchParams(storefrontContextQuery());
-  if (!getAccessToken()) {
-    const guestToken = getOrCreateGuestToken();
-    if (guestToken) params.set("guestToken", guestToken);
-  }
-  return params;
+  return new URLSearchParams(storefrontContextQuery());
 }
 
+/** Same as buildContextParams: sessions also store the context; the channel still goes on the URL. */
 function buildGuestParam(): URLSearchParams {
-  const params = new URLSearchParams(storefrontContextQuery());
-  if (!getAccessToken()) {
-    const guestToken = getOrCreateGuestToken();
-    if (guestToken) params.set("guestToken", guestToken);
-  }
-  return params;
+  return buildContextParams();
 }
 
 /** POST /storefront/orders/from-checkout — the final submit. */
@@ -38,14 +31,14 @@ export async function placeOrder(dto: {
   expectedTotal?: string;
   expectedAmountPayable?: string;
 }): Promise<OrderResponse> {
-  return apiPost<OrderResponse>(
+  return shopperPost<OrderResponse>(
     `/storefront/orders/from-checkout?${buildContextParams().toString()}`,
     dto,
   );
 }
 
 export async function getOrder(orderId: string): Promise<OrderResponse> {
-  return apiGet<OrderResponse>(
+  return shopperGet<OrderResponse>(
     `/storefront/orders/${encodeURIComponent(orderId)}?${buildGuestParam().toString()}`,
   );
 }
@@ -72,7 +65,7 @@ export async function initiatePayment(
   orderId: string,
   dto: InitiatePaymentDto = {},
 ): Promise<PaymentInitiationResponse> {
-  return apiPost<PaymentInitiationResponse>(
+  return shopperPost<PaymentInitiationResponse>(
     `/storefront/orders/${encodeURIComponent(orderId)}/payment/initiate?${buildGuestParam().toString()}`,
     dto,
   );
@@ -87,7 +80,7 @@ export type ReleaseOrderToCartResponse = {
 
 /** Shopper left payment unpaid: cancel the unpaid order and reopen its bag (Tabby QA). */
 export async function releaseOrderToCart(orderId: string): Promise<ReleaseOrderToCartResponse> {
-  return apiPost<ReleaseOrderToCartResponse>(
+  return shopperPost<ReleaseOrderToCartResponse>(
     `/storefront/orders/${encodeURIComponent(orderId)}/payment/release-to-cart?${buildGuestParam().toString()}`,
     {},
   );
@@ -104,7 +97,7 @@ export type AbandonPaymentStepResponse = {
  * the provider where it can be, else recorded. The order stays payable: they can pay again at once.
  */
 export async function abandonPaymentStep(orderId: string): Promise<AbandonPaymentStepResponse> {
-  return apiPost<AbandonPaymentStepResponse>(
+  return shopperPost<AbandonPaymentStepResponse>(
     `/storefront/orders/${encodeURIComponent(orderId)}/payment/abandon?${buildGuestParam().toString()}`,
     {},
   );
@@ -113,7 +106,7 @@ export async function abandonPaymentStep(orderId: string): Promise<AbandonPaymen
 export async function getPaymentStatus(
   orderId: string,
 ): Promise<OrderPaymentStatusResponse> {
-  return apiGet<OrderPaymentStatusResponse>(
+  return shopperGet<OrderPaymentStatusResponse>(
     `/storefront/orders/${encodeURIComponent(orderId)}/payment-status?${buildGuestParam().toString()}`,
   );
 }

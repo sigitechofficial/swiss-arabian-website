@@ -1,20 +1,22 @@
-import { getAccessToken } from "@/lib/auth/token";
 import {
-  apiGet,
-  apiPost,
-  apiPatch,
-  apiPut,
-  apiDelete,
+  shopperGet,
+  shopperPost,
+  shopperPatch,
+  shopperPut,
+  shopperDelete,
 } from "@/lib/api/apiClient";
 import { storefrontContextQuery } from "@/lib/storefront/context";
 import type { ApiCart } from "../types/cart";
-import { getOrCreateGuestToken, getStoredCartId } from "../utils/guestToken";
+import { getStoredCartId } from "../utils/guestToken";
 
 type CartParamOpts = {
-  skipGuestToken?: boolean;
   cartId?: string | null;
 };
 
+/**
+ * The market context (and cart) of a cart call. Who the shopper is (session or guest token) is
+ * added by the API client when the call is sent (`shopper*` calls, UAE-G911), never here.
+ */
 function buildCartParams(opts: CartParamOpts = {}): URLSearchParams {
   const params = new URLSearchParams(storefrontContextQuery());
 
@@ -22,16 +24,10 @@ function buildCartParams(opts: CartParamOpts = {}): URLSearchParams {
     params.set("cartId", opts.cartId);
   }
 
-  const isAuthenticated = Boolean(getAccessToken());
-  if (!isAuthenticated && !opts.skipGuestToken) {
-    const guestToken = getOrCreateGuestToken();
-    if (guestToken) params.set("guestToken", guestToken);
-  }
-
   return params;
 }
 
-/** Same zone + guest query as other cart routes. */
+/** Same market query as the cart routes; send with a `shopper*` call (src/lib/api/apiClient.ts). */
 export function storefrontCartQuery(opts: CartParamOpts = {}): URLSearchParams {
   return buildCartParams(opts);
 }
@@ -40,12 +36,12 @@ export async function createOrResolveCart(
   opts: { cartId?: string | null } = {},
 ): Promise<ApiCart> {
   const params = buildCartParams({ cartId: opts.cartId });
-  return apiPost<ApiCart>(`/storefront/cart?${params.toString()}`, {});
+  return shopperPost<ApiCart>(`/storefront/cart?${params.toString()}`, {});
 }
 
 export async function getActiveCart(cartId?: string | null): Promise<ApiCart> {
   const params = buildCartParams({ cartId: cartId ?? getStoredCartId() });
-  return apiGet<ApiCart>(`/storefront/cart?${params.toString()}`);
+  return shopperGet<ApiCart>(`/storefront/cart?${params.toString()}`);
 }
 
 type AddItemOpts = {
@@ -60,7 +56,7 @@ export async function addCartItems(
   cartId?: string | null,
 ): Promise<ApiCart> {
   const params = buildCartParams({ cartId: cartId ?? getStoredCartId() });
-  return apiPost<ApiCart>(`/storefront/cart/items/batch?${params.toString()}`, {
+  return shopperPost<ApiCart>(`/storefront/cart/items/batch?${params.toString()}`, {
     items,
   });
 }
@@ -73,7 +69,7 @@ export async function addCartItem(opts: AddItemOpts): Promise<ApiCart> {
   } else if (opts.variantId) {
     body.variantId = opts.variantId;
   }
-  return apiPost<ApiCart>(`/storefront/cart/items?${params.toString()}`, body);
+  return shopperPost<ApiCart>(`/storefront/cart/items?${params.toString()}`, body);
 }
 
 type UpdateItemOpts = {
@@ -84,7 +80,7 @@ type UpdateItemOpts = {
 
 export async function updateCartItem(opts: UpdateItemOpts): Promise<ApiCart> {
   const params = buildCartParams({ cartId: opts.cartId });
-  return apiPatch<ApiCart>(
+  return shopperPatch<ApiCart>(
     `/storefront/cart/items/${opts.cartItemId}?${params.toString()}`,
     { quantity: opts.quantity },
   );
@@ -97,19 +93,19 @@ type RemoveItemOpts = {
 
 export async function removeCartItem(opts: RemoveItemOpts): Promise<ApiCart> {
   const params = buildCartParams({ cartId: opts.cartId });
-  return apiDelete<ApiCart>(
+  return shopperDelete<ApiCart>(
     `/storefront/cart/items/${opts.cartItemId}?${params.toString()}`,
   );
 }
 
 export async function clearCartItems(cartId: string): Promise<ApiCart> {
   const params = buildCartParams({ cartId });
-  return apiDelete<ApiCart>(`/storefront/cart/items?${params.toString()}`);
+  return shopperDelete<ApiCart>(`/storefront/cart/items?${params.toString()}`);
 }
 
 export async function validateCart(cartId: string): Promise<ApiCart> {
   const params = buildCartParams({ cartId });
-  return apiPost<ApiCart>(`/storefront/cart/validate?${params.toString()}`, {
+  return shopperPost<ApiCart>(`/storefront/cart/validate?${params.toString()}`, {
     cartId,
   });
 }
@@ -119,7 +115,7 @@ export async function applyCartCoupon(
   code: string,
 ): Promise<ApiCart> {
   const params = buildCartParams({ cartId });
-  return apiPost<ApiCart>(
+  return shopperPost<ApiCart>(
     `/storefront/cart/${encodeURIComponent(cartId)}/coupons?${params.toString()}`,
     { code: code.trim() },
   );
@@ -130,7 +126,7 @@ export async function removeCartCoupon(
   code: string,
 ): Promise<ApiCart> {
   const params = buildCartParams({ cartId });
-  return apiDelete<ApiCart>(
+  return shopperDelete<ApiCart>(
     `/storefront/cart/${encodeURIComponent(cartId)}/coupons/${encodeURIComponent(code.trim())}?${params.toString()}`,
   );
 }
@@ -144,7 +140,7 @@ export async function selectCartGift(
   const params = buildCartParams({ cartId });
   const body: { sku: string; promotionCode?: string } = { sku: sku.trim() };
   if (promotionCode?.trim()) body.promotionCode = promotionCode.trim();
-  return apiPost<ApiCart>(
+  return shopperPost<ApiCart>(
     `/storefront/cart/${encodeURIComponent(cartId)}/gifts?${params.toString()}`,
     body,
   );
@@ -158,7 +154,7 @@ export async function applyCartGiftCard(
   const params = buildCartParams({ cartId });
   const body: Record<string, string> = { code: code.trim() };
   if (amount?.trim()) body.amount = amount.trim();
-  return apiPost<ApiCart>(
+  return shopperPost<ApiCart>(
     `/storefront/cart/${encodeURIComponent(cartId)}/gift-cards?${params.toString()}`,
     body,
   );
@@ -166,7 +162,7 @@ export async function applyCartGiftCard(
 
 export async function removeCartGiftCards(cartId: string): Promise<ApiCart> {
   const params = buildCartParams({ cartId });
-  return apiDelete<ApiCart>(
+  return shopperDelete<ApiCart>(
     `/storefront/cart/${encodeURIComponent(cartId)}/gift-cards?${params.toString()}`,
   );
 }
@@ -177,7 +173,7 @@ export async function applyCartLoyaltyRedemption(
   points: number,
 ): Promise<ApiCart> {
   const params = buildCartParams({ cartId });
-  return apiPut<ApiCart>(
+  return shopperPut<ApiCart>(
     `/storefront/cart/${encodeURIComponent(cartId)}/loyalty-redemption?${params.toString()}`,
     // Backend DTO validates points as an integer string (IsString); a JSON
     // number was rejected with "points must be a string" and the shopper only
@@ -190,7 +186,7 @@ export async function removeCartLoyaltyRedemption(
   cartId: string,
 ): Promise<ApiCart> {
   const params = buildCartParams({ cartId });
-  return apiDelete<ApiCart>(
+  return shopperDelete<ApiCart>(
     `/storefront/cart/${encodeURIComponent(cartId)}/loyalty-redemption?${params.toString()}`,
   );
 }

@@ -1,4 +1,4 @@
-import { apiGet } from "@/lib/api/apiClient";
+import { shopperGet } from "@/lib/api/apiClient";
 import { storefrontCartQuery } from "@/features/cart/api/cart.service";
 import { readPromotionDiscovery, type PromotionDiscovery } from "../types/discovery";
 
@@ -9,6 +9,6 @@ export async function fetchPromotionDiscovery(productIds: string[] = []): Promis
   if (typeof document !== "undefined") {
     params.set("locale", document.documentElement.lang || "en");
   }
-  const data = await apiGet<unknown>(`/storefront/promotions/discovery?${params.toString()}`);
+  const data = await shopperGet<unknown>(`/storefront/promotions/discovery?${params.toString()}`);
   return readPromotionDiscovery(data);
 }

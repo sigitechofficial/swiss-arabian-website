@@ -18,6 +18,7 @@ import { ApiClientError, CLIENT_ERROR_CODES, type ApiErrorBody } from "./apiErro
 import { resolveStorefrontHost } from "./storefrontHost";
 import { sitePagesTag } from "@/lib/site/siteIntegrations.types";
 import { behaviorIdentityHeaders } from "@/lib/analytics/tracker";
+import { getOrCreateGuestToken } from "@/features/cart/utils/guestToken";
 
 type ApiEnvelope<T> = {
   success: boolean;
@@ -31,6 +32,14 @@ type RequestOptions = {
   headers?: HeadersInit;
   signal?: AbortSignal;
   skipAuth?: boolean;
+  /**
+   * A call about the shopper's own bag, checkout or order (UAE-G911): sent as the signed-in
+   * customer (bearer) when this browser holds a session, else as the guest (`guestToken` on the
+   * query). Decided here, when the call is sent and after the page's session restore, never when
+   * the caller builds its URL: a URL built while the session was still being restored went out as
+   * the guest and the backend refused the customer's own order (403).
+   */
+  shopper?: boolean;
 };
 
 /**
@@ -41,6 +50,8 @@ type RequestOptions = {
 export type RefreshOutcome = "refreshed" | "rejected" | "unreachable";
 
 let refreshInFlight: Promise<RefreshOutcome> | null = null;
+/** True once this page's first session refresh has ended, whatever its outcome. */
+let sessionRestoreSettled = false;
 
 /**
  * The page's language (`<html lang>`), sent as `x-storefront-language` so the
@@ -111,9 +122,34 @@ async function tryRefresh(): Promise<RefreshOutcome> {
     }
   }).finally(() => {
     refreshInFlight = null;
+    sessionRestoreSettled = true;
   });
 
   return refreshInFlight;
+}
+
+/**
+ * Waits, on a new page, until the session this browser holds has been restored (the access token
+ * is in memory only, so a new page has none until the refresh route answers). Immediate when there
+ * is no stored session, a token is already here, on the server, or once the first restore ended
+ * (signed in, refused, or the server not reached: then the call goes as it is). Shares the
+ * single refresh the session bootstrap (AuthSessionProvider) starts.
+ */
+export async function awaitSessionReady(): Promise<void> {
+  if (typeof window === "undefined" || sessionRestoreSettled || getAccessToken()) return;
+  if (!hasStoredSession() && !legacyRefreshToken()) return;
+  await tryRefresh();
+}
+
+/** `path` with the guest token on its query, when the shopper call goes without a session. */
+function withShopperIdentity(path: string, options: RequestOptions): string {
+  if (!options.shopper || getAccessToken() || typeof window === "undefined") return path;
+  const guestToken = getOrCreateGuestToken();
+  if (!guestToken) return path;
+  const [base, hash = ""] = path.split("#");
+  const url = new URL(base, "http://shopper.invalid");
+  url.searchParams.set("guestToken", guestToken);
+  return `${url.pathname}${url.search}${hash ? `#${hash}` : ""}`;
 }
 
 /** The headers every call to the API carries: sign-in token, storefront host, page language. */
@@ -158,9 +194,11 @@ async function request<T>(
   options: RequestOptions = {},
   retried = false,
 ): Promise<T> {
+  if (!options.skipAuth) await awaitSessionReady();
   const headers = await requestHeaders(options, body !== undefined);
+  const sentAsSignedIn = headers.has("Authorization");
 
-  const res = await fetch(`${env.apiBaseUrl}${path}`, {
+  const res = await fetch(`${env.apiBaseUrl}${withShopperIdentity(path, options)}`, {
     method,
     headers,
     body: body === undefined ? undefined : JSON.stringify(body),
@@ -211,6 +249,22 @@ async function request<T>(
     throw new ApiClientError(401, { code: CLIENT_ERROR_CODES.sessionEnded });
   }
 
+  // Refused while sent without a session the browser does hold (its restore had not answered, or
+  // another tab rotated the token): once, after the session is back, as the customer (UAE-G911).
+  if (
+    res.status === 403 &&
+    !sentAsSignedIn &&
+    !options.skipAuth &&
+    !retried &&
+    !PUBLIC_AUTH_PATH.test(path) &&
+    typeof window !== "undefined" &&
+    hasStoredSession()
+  ) {
+    if (getAccessToken() || (await tryRefresh()) === "refreshed") {
+      return request<T>(method, path, body, options, true);
+    }
+  }
+
   if (
     res.status === 400 &&
     errorCode &&
@@ -253,6 +307,30 @@ export function apiDelete<T>(path: string, options?: RequestOptions) {
   return request<T>("DELETE", path, undefined, options);
 }
 
+/*
+ * Calls about the shopper's own bag, checkout and orders: the customer's session when this browser
+ * holds one, else the guest token, decided when the call is sent (`RequestOptions.shopper`).
+ */
+export function shopperGet<T>(path: string, options?: RequestOptions) {
+  return request<T>("GET", path, undefined, { ...options, shopper: true });
+}
+
+export function shopperPost<T>(path: string, body?: unknown, options?: RequestOptions) {
+  return request<T>("POST", path, body, { ...options, shopper: true });
+}
+
+export function shopperPatch<T>(path: string, body?: unknown, options?: RequestOptions) {
+  return request<T>("PATCH", path, body, { ...options, shopper: true });
+}
+
+export function shopperPut<T>(path: string, body?: unknown, options?: RequestOptions) {
+  return request<T>("PUT", path, body, { ...options, shopper: true });
+}
+
+export function shopperDelete<T>(path: string, options?: RequestOptions) {
+  return request<T>("DELETE", path, undefined, { ...options, shopper: true });
+}
+
 /**
  * POSTs and reads an answer that streams back as server-sent events (text/event-stream), calling
  * `onEvent` for each event in order. Same headers and session refresh as every other call. A problem
@@ -267,9 +345,10 @@ export async function apiPostStream(
   options: RequestOptions = {},
   retried = false,
 ): Promise<void> {
+  if (!options.skipAuth) await awaitSessionReady();
   const headers = await requestHeaders(options, true);
   headers.set("Accept", "text/event-stream");
-  const res = await fetch(`${env.apiBaseUrl}${path}`, {
+  const res = await fetch(`${env.apiBaseUrl}${withShopperIdentity(path, options)}`, {
     method: "POST",
     headers,
     body: JSON.stringify(body),
@@ -371,4 +450,10 @@ function dispatchStreamEvent(block: string, onEvent: (event: string, data: unkno
 /** Expose refresh for session bootstrap (single-flight). */
 export function refreshAccessToken(): Promise<RefreshOutcome> {
   return tryRefresh();
+}
+
+/** Tests only: a new page (no session restore has run yet). */
+export function resetSessionRestoreForTests(): void {
+  sessionRestoreSettled = false;
+  refreshInFlight = null;
 }
