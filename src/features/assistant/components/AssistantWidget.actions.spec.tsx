@@ -7,6 +7,7 @@ import { AssistantWidget } from "./AssistantWidget";
 const answerText = (pattern: RegExp) => (_: string, el: Element | null) =>
   el?.hasAttribute("data-reply-text") === true && pattern.test(el.textContent ?? "");
 import type { AssistantChatResponse, AssistantHistory } from "../types";
+import { aed } from "@/test/money";
 
 /** The bag's offer progress, as the bag drawer reads it (the cart quote). */
 const bagProgress = vi.hoisted(() => ({ current: null as unknown }));
@@ -138,17 +139,17 @@ describe("assistant actions", () => {
       productId: `p${index}`,
       slug: `oil-${index}`,
       name: `Oil ${index}`,
-      offer: index === 0 ? { badge: "Spend AED 300, free gift", percent: null, title: "Gift", path: null } : undefined,
+      offer: index === 0 ? { badge: `Spend ${aed("300,")} free gift`, percent: null, title: "Gift", path: null } : undefined,
     }));
     const send = vi.fn().mockResolvedValue(reply({ text: "Top six.", cards }));
     const { user } = setup({ send });
     await openChat(user);
     await type(user, "top oils");
-    const text = await screen.findByText("Spend AED 300, free gift");
+    const text = await screen.findByText(`Spend ${aed("300,")} free gift`);
     const line = text.closest("[data-assistant-offer-tag]");
     expect(document.querySelector("[data-assistant-ranked]")).toContainElement(line as HTMLElement);
     // Its own line: not inside the price row.
-    expect(screen.getAllByText("AED 250.00")[0].parentElement).not.toContainElement(line as HTMLElement);
+    expect(screen.getAllByText(`${aed("250.00")}`)[0].parentElement).not.toContainElement(line as HTMLElement);
   });
 
   it("after an add, says what the bag is one step from, in the shop's own sentence (UAE-G99)", async () => {
@@ -237,7 +238,7 @@ describe("assistant actions", () => {
       .mockResolvedValueOnce(
         reply({
           intent: "ADD_TO_BAG",
-          text: "Would you like me to add Oud Malaki (AED 250.00) to your bag?",
+          text: `Would you like me to add Oud Malaki (${aed("250.00")}) to your bag?`,
           cards: [card],
           actions: [
             {

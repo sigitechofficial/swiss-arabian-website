@@ -4,6 +4,7 @@ import { NO_FREE_DELIVERY, type BagFreeDelivery } from "@/features/promotions/ty
 import { formatSapilPrice } from "../shared/money";
 import { toFreeDelivery } from "./bagData";
 import { SapilBagDrawerView } from "./SapilBagDrawerView";
+import { aed } from "@/test/money";
 
 vi.mock("next/navigation", () => ({ usePathname: () => "/" }));
 
@@ -27,8 +28,8 @@ describe("free delivery (UAE-G449: the bag quote decides)", () => {
   it("shows the server's progress, named after the method, without comparing anything", () => {
     expect(toFreeDelivery({ empty: false, bag: methodProgress, start: null, currency: "AED", money })).toEqual({
       state: "progress",
-      remaining: "AED 22",
-      threshold: "AED 150",
+      remaining: `${aed("22")}`,
+      threshold: `${aed("150")}`,
       percent: 85,
       method: "Standard delivery",
     });
@@ -56,7 +57,7 @@ describe("free delivery (UAE-G449: the bag quote decides)", () => {
   it("invites an empty bag with the market's standard method line", () => {
     expect(
       toFreeDelivery({ empty: true, bag: NO_FREE_DELIVERY, start: { threshold: 100, methodName: "Standard delivery" }, currency: "AED", money }),
-    ).toEqual({ state: "start", threshold: "AED 100", method: "Standard delivery" });
+    ).toEqual({ state: "start", threshold: `${aed("100")}`, method: "Standard delivery" });
   });
 });
 
@@ -64,18 +65,18 @@ describe("SapilBagDrawerView", () => {
   const props = {
     open: true,
     onClose: vi.fn(),
-    freeDelivery: { state: "progress" as const, remaining: "AED 37", threshold: "AED 100", percent: 63, method: null },
+    freeDelivery: { state: "progress" as const, remaining: `${aed("37")}`, threshold: `${aed("100")}`, percent: 63, method: null },
     onQuantityChange: vi.fn(),
     onRemove: vi.fn(),
-    subtotal: "AED 63",
+    subtotal: `${aed("63")}`,
     delivery: "At checkout",
-    total: "AED 63",
+    total: `${aed("63")}`,
     checkoutHref: "/checkout",
     shopHref: "/products",
   };
 
   it("shows the empty bag with a way to the shop", () => {
-    render(<SapilBagDrawerView {...props} count={0} lines={[]} freeDelivery={{ state: "start", threshold: "AED 100", method: null }} />);
+    render(<SapilBagDrawerView {...props} count={0} lines={[]} freeDelivery={{ state: "start", threshold: `${aed("100")}`, method: null }} />);
     expect(screen.getByRole("dialog", { name: "Your bag" })).toBeTruthy();
     expect(screen.getByText("Your bag is empty.")).toBeTruthy();
     expect(screen.getByRole("link", { name: "Shop all perfume" }).getAttribute("href")).toBe("/products");
@@ -87,10 +88,10 @@ describe("SapilBagDrawerView", () => {
       <SapilBagDrawerView
         {...props}
         count={2}
-        lines={[{ key: "l1", name: "Berry Crush", href: "/products/berry-crush", detail: "AED 63", quantity: 2, total: "AED 126", tags: [{ text: "20% off", strong: true }] }]}
+        lines={[{ key: "l1", name: "Berry Crush", href: "/products/berry-crush", detail: `${aed("63")}`, quantity: 2, total: `${aed("126")}`, tags: [{ text: "20% off", strong: true }] }]}
       />,
     );
-    expect(screen.getByText("Add AED 37 for free delivery")).toBeTruthy();
+    expect(screen.getByText(`Add ${aed("37")} for free delivery`)).toBeTruthy();
     expect(screen.getByRole("progressbar").getAttribute("aria-valuenow")).toBe("63");
     expect(screen.getByText("20% off")).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Increase Berry Crush" }));
@@ -101,7 +102,7 @@ describe("SapilBagDrawerView", () => {
   });
 
   it("holds checkout while the bag is syncing", () => {
-    render(<SapilBagDrawerView {...props} count={1} syncing checkoutBlocked lines={[{ key: "l1", name: "A", href: "#", detail: "", quantity: 1, total: "AED 1" }]} />);
+    render(<SapilBagDrawerView {...props} count={1} syncing checkoutBlocked lines={[{ key: "l1", name: "A", href: "#", detail: "", quantity: 1, total: `${aed("1")}` }]} />);
     const link = screen.getByRole("link", { name: "Updating bag…" });
     expect(link.getAttribute("aria-disabled")).toBe("true");
   });

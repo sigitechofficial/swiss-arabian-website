@@ -12,6 +12,7 @@ import {
   testSubscriptionSettings,
 } from "@/features/subscriptions/testing/subscriptionMarket";
 import { CmsSubscriptionPlans, toLandingPlanCards } from "./CmsSubscriptionPlans";
+import { aed } from "@/test/money";
 
 const api = vi.hoisted(() => ({
   getSubscriptionSettings: vi.fn(),
@@ -70,7 +71,7 @@ describe("CMS subscription plans section", () => {
 
   it("shows the live monthly total, the programme name and the editor's wording by plan code", async () => {
     renderSection({ plans: [{ id: "MONTHLY_65", benefits: ["Free atomizer"], ctaLabel: "Join now" }] });
-    expect(await screen.findByText("AED 75.00")).toBeInTheDocument();
+    expect(await screen.findByText(`${aed("75.00")}`)).toBeInTheDocument();
     expect(screen.getByText("Scent Club")).toBeInTheDocument();
     expect(screen.getByText("Free atomizer")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Join now" })).toHaveAttribute("href", "/subscriptions/MONTHLY_65");

@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { readLoyaltyTransactions, readLoyaltyWallet } from "./loyalty";
+import { aed } from "@/test/money";
 
 const active = {
   membership: { status: "ACTIVE" },
@@ -265,7 +266,7 @@ describe("live backend contract", () => {
     expect(rows[0]).toMatchObject({
       detail: null,
       orderNumber: "UAE-MV50EEHH-3BCD38",
-      amount: "AED 1.20",
+      amount: `${aed("1.20")}`,
     });
   });
 

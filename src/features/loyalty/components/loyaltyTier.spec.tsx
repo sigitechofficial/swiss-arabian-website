@@ -6,6 +6,7 @@ import { useAuthStore } from "@/stores/useAuthStore";
 import { useUiStore } from "@/stores/useUiStore";
 import { readLoyaltyWallet } from "../types/loyalty";
 import { RewardsAccountView } from "./RewardsAccountView";
+import { aed } from "@/test/money";
 
 const fetchLoyaltyWallet = vi.hoisted(() => vi.fn());
 const fetchLoyaltyTransactions = vi.hoisted(() => vi.fn());
@@ -123,9 +124,9 @@ describe("L5.1 live Rewards tier presentation", () => {
     );
     renderRewards();
     expect(await screen.findByText("Member")).toBeInTheDocument();
-    expect(screen.getAllByText("AED 0.00").length).toBeGreaterThan(0);
+    expect(screen.getAllByText(`${aed("0.00")}`).length).toBeGreaterThan(0);
     expect(
-      screen.getByText("AED 1000.00 away from Silver"),
+      screen.getByText(`${aed("1000.00")} away from Silver`),
     ).toBeInTheDocument();
     expect(
       screen.getByText("Qualification period: Last 365 days"),
@@ -153,9 +154,9 @@ describe("L5.1 live Rewards tier presentation", () => {
     );
     renderRewards();
     expect(await screen.findByText("Gold")).toBeInTheDocument();
-    expect(screen.getByText("AED 3450.00")).toBeInTheDocument();
+    expect(screen.getByText(`${aed("3450.00")}`)).toBeInTheDocument();
     expect(
-      screen.getByText("AED 4050.00 away from Platinum"),
+      screen.getByText(`${aed("4050.00")} away from Platinum`),
     ).toBeInTheDocument();
     expect(
       screen.getByRole("progressbar", { name: "Progress toward Platinum" }),
@@ -261,7 +262,7 @@ describe("L5.1 live Rewards tier presentation", () => {
     renderRewards();
     expect(await screen.findByText("2,000")).toBeInTheDocument();
     expect(screen.getByText("Gold")).toBeInTheDocument();
-    expect(screen.getByText("AED 3450.00")).toBeInTheDocument();
+    expect(screen.getByText(`${aed("3450.00")}`)).toBeInTheDocument();
   });
 
   it("shows historical Gold when the program is disabled", async () => {

@@ -15,6 +15,7 @@ import {
   subscriptionCheckoutPath,
   subscriptionPayToday,
 } from "./subscriptionCheckout";
+import { aed } from "@/test/money";
 
 vi.mock("@/lib/api/apiClient", () => ({
   apiGet: vi.fn(),
@@ -42,20 +43,20 @@ const view = {
 describe("subscription checkout", () => {
   it("shows the backend shipping total and pay-today amount", () => {
     expect(subscriptionPayToday(view)).toEqual({
-      subscription: "AED 65.00",
-      shipping: "AED 10.00",
+      subscription: `${aed("65.00")}`,
+      shipping: `${aed("10.00")}`,
       discount: null,
-      payToday: "AED 75.00",
-      monthly: "AED 75.00",
+      payToday: `${aed("75.00")}`,
+      monthly: `${aed("75.00")}`,
     });
     expect(subscriptionPayToday({ ...view, shippingAmount: "0.00", monthlyTotal: "65.00" }).shipping).toBe("Included");
   });
 
   it("takes a subscription discount code off the first box only (J9)", () => {
     const amounts = subscriptionPayToday(view, undefined, "16.25");
-    expect(amounts.discount).toBe("−AED 16.25");
-    expect(amounts.payToday).toBe("AED 58.75");
-    expect(amounts.monthly).toBe("AED 75.00");
+    expect(amounts.discount).toBe(`−${aed("16.25")}`);
+    expect(amounts.payToday).toBe(`${aed("58.75")}`);
+    expect(amounts.monthly).toBe(`${aed("75.00")}`);
     expect(subscriptionPayToday(view, undefined, "0.00").discount).toBeNull();
   });
 

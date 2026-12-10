@@ -119,7 +119,8 @@ describe("brand surface and type at the page root (shared widgets)", () => {
   });
 
   it("the Arabic-script typeface is the brand's, Swiss Arabian's \"GE SS\" by default", () => {
-    expect(read("app/globals.css")).toContain('font-family: var(--brand-font-arabic, "GE SS"), sans-serif;');
+    // After "Currency Signs", which draws only the riyal and dirham signs (UAE-G900).
+    expect(read("app/globals.css")).toContain('font-family: "Currency Signs", var(--brand-font-arabic, "GE SS"), sans-serif;');
   });
 
   it("Sapil's head sets its sans as the page font for both scripts", () => {

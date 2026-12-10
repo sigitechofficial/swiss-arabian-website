@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import ar from "@/messages/ar.json";
 import { createTranslator, englishTranslator, type MessageValue } from "@/lib/i18n/messages";
 import { afterSalesCopyText } from "./afterSalesCopy";
+import { aed } from "@/test/money";
 
 const arabic = createTranslator("ar", ar as unknown as Record<string, MessageValue>);
 
@@ -31,10 +32,10 @@ describe("afterSalesCopyText", () => {
       text: "backend text",
     };
     expect(afterSalesCopyText(item, englishTranslator, "en")).toBe(
-      "A return shipping fee of AED 15.00 is deducted from your refund. It is waived when the return is our fault (Damaged item or Wrong item received).",
+      `A return shipping fee of ${aed("15.00")} is deducted from your refund. It is waived when the return is our fault (Damaged item or Wrong item received).`,
     );
     const inArabic = afterSalesCopyText(item, arabic, "ar");
-    expect(inArabic).toContain("AED 15.00");
+    expect(inArabic).toContain(`${aed("15.00")}`);
     expect(inArabic).not.toContain("{reasons}");
     expect(inArabic).not.toBe("backend text");
   });

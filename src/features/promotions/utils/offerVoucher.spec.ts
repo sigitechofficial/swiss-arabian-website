@@ -53,7 +53,7 @@ describe("spend-goal bar from the server's numbers (UAE-G448)", () => {
       ],
       fmt,
     });
-    expect(card.progress).toEqual({ value: 250, max: 300, label: "promo.toGo:SAR 50.00" });
+    expect(card.progress).toEqual({ value: 250, max: 300, label: `promo.toGo:SAR 50.00` });
   });
 
   it("never reads a goal from the wording when the server sent none", () => {
@@ -82,7 +82,7 @@ describe("spend-goal bar from the server's numbers (UAE-G448)", () => {
       ],
       fmt,
     });
-    expect(card.progress?.label).toBe("promo.toGoProductNotCounted:SAR 300.00");
+    expect(card.progress?.label).toBe(`promo.toGoProductNotCounted:SAR 300.00`);
   });
 });
 

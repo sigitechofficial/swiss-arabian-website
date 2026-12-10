@@ -11,6 +11,8 @@
  *   (`intlLocale`), never the device's, so hydration matches.
  * - A malformed currency code never breaks a page: the amount is shown with two
  *   decimals after the code, and the code is logged once.
+ * - UAE dirhams and Saudi riyals are written with their central banks' signs, not "AED" / "SAR"
+ *   (UAE-G900): see `CURRENCY_SIGNS`.
  */
 import { intlLocale } from "@/lib/i18n/locales";
 
@@ -20,12 +22,13 @@ export type MoneyAmount = number | string;
 /**
  * How a formatted amount reads.
  *
- * - `"code"` (default): the storefront's house style, "AED 250.00" / "KWD 10.120":
- *   the ISO code, a space, then the amount with Latin digits, a "." decimal point and
- *   no grouping. It is the same in every page language (the way the shop has always
- *   shown prices), so it needs no locale.
+ * - `"code"` (default): the storefront's house style, "KWD 10.120": the ISO code, a
+ *   space, then the amount with Latin digits, a "." decimal point and no grouping;
+ *   dirhams and riyals with their sign instead of the code (see `CURRENCY_SIGNS`). It is
+ *   the same in every page language, so it needs no locale.
  * - `"localized"`: the page language's own currency format (`Intl`, currency sign
- *   and order of that language, e.g. "‏63.50 د.إ.‏" in Arabic). Needs `locale`.
+ *   and order of that language, e.g. "10.120 د.ك.‏" in Arabic); dirhams and riyals again
+ *   with their sign before the number. Needs `locale`.
  */
 export type MoneyDisplay = "code" | "localized";
 
@@ -42,6 +45,61 @@ export type MoneyFormatOptions = {
 
 /** Minor units shown when the currency code cannot be read. */
 const FALLBACK_DIGITS = 2;
+
+/**
+ * The UAE dirham sign (U+20C3): the Central Bank of the UAE's currency symbol (2025), in Unicode
+ * since 18.0. Written directly before the number (no space: the glyph carries its own gap), in the
+ * digits' size and weight, on the left of the number in Arabic too (the CBUAE's rules).
+ */
+export const DIRHAM_SIGN = "\u20C3";
+
+/**
+ * The Saudi riyal sign (U+20C1): the Saudi Central Bank's currency symbol (2025), in Unicode since
+ * 17.0. Written to the left of the number in every language, with a space between (SAMA's rules);
+ * a no-break space, so the two never part at a line end.
+ */
+export const SAUDI_RIYAL_SIGN = "\u20C1";
+
+/**
+ * Currencies written with their central bank's sign before the number instead of their ISO code
+ * (UAE-G900; the Shopify stores already show these two signs). Systems do not all draw them yet: the
+ * site ships a font with just these glyphs (`public/fonts/currency-signs-*.ttf`, CSS unicode-range,
+ * `scripts/fonts/build-currency-signs.py`), first in every font stack. Other currencies keep their
+ * code: Qatar and Kuwait have no official sign, and "$" alone is ambiguous on the Global store.
+ */
+const CURRENCY_SIGNS: Readonly<Record<string, { sign: string; gap: string }>> = Object.freeze({
+  AED: { sign: DIRHAM_SIGN, gap: "" },
+  SAR: { sign: SAUDI_RIYAL_SIGN, gap: "\u00A0" },
+});
+
+/** Left-to-right isolate around a signed amount: the sign stays left of its number on Arabic pages. */
+const LRI = "\u2066";
+const PDI = "\u2069";
+
+/** The sign written for a currency instead of its code (AED → the dirham sign); null for the others. */
+export function currencySign(currency: string | null | undefined): string | null {
+  return CURRENCY_SIGNS[normalizeCurrency(currency)]?.sign ?? null;
+}
+
+/**
+ * The sign and the gap its central bank asks for, to put right before a number the markup sets
+ * itself (a price sticker): the dirham sign alone, the riyal sign and a no-break space; null for
+ * currencies written with their code.
+ */
+export function currencySignPrefix(currency: string | null | undefined): string | null {
+  const entry = CURRENCY_SIGNS[normalizeCurrency(currency)];
+  return entry ? `${entry.sign}${entry.gap}` : null;
+}
+
+/** True when `text` is a currency's own sign (a `MoneyParts.currency` to draw whole, before the number). */
+export function isCurrencySign(text: string | null | undefined): boolean {
+  return Boolean(text) && Object.values(CURRENCY_SIGNS).some((entry) => entry.sign === text);
+}
+
+/** The sign, its gap and the number as one left-to-right run: the sign stays on the number's left. */
+function withSign(entry: { sign: string; gap: string }, number: string): string {
+  return `${LRI}${entry.sign}${entry.gap}${number}${PDI}`;
+}
 
 const digitsByCurrency = new Map<string, number>();
 const reportedCodes = new Set<string>();
@@ -222,13 +280,24 @@ function plainNumber(r: Resolved): string {
   return r.value.toFixed(r.minimumDigits === 0 ? 0 : r.digits);
 }
 
-/** Joins the code and the number the house way ("KWD 10.120"; just the number without a code). */
+/** Joins the code and the number the house way ("KWD 10.120"; the sign for AED / SAR; just the number without a code). */
 function codeFirst(code: string, number: string): string {
+  const sign = CURRENCY_SIGNS[code];
+  if (sign) return withSign(sign, number);
   return code ? `${code} ${number}` : number;
 }
 
+/** The page language's number for an amount, with Latin digits like every price on the site. */
+function localizedNumber(r: Resolved, locale: string | null | undefined): string {
+  return new Intl.NumberFormat(intlLocale(locale), {
+    numberingSystem: "latn",
+    minimumFractionDigits: r.minimumDigits,
+    maximumFractionDigits: r.digits,
+  }).format(r.value);
+}
+
 /**
- * An amount for a shopper to read: "AED 250.00", "KWD 10.120", "JPY 1500"
+ * An amount for a shopper to read: "KWD 10.120", "JPY 1500", dirhams and riyals with their sign
  * (see `MoneyDisplay` and `MoneyFormatOptions`). Empty for a missing or unreadable amount.
  */
 export function formatMoney(
@@ -239,6 +308,8 @@ export function formatMoney(
   const r = resolve(amount, currency, options.trimWholeAmounts ?? false);
   if (!r) return "";
   if (options.display === "localized" && r.valid) {
+    const sign = CURRENCY_SIGNS[r.code];
+    if (sign) return withSign(sign, localizedNumber(r, options.locale));
     return new Intl.NumberFormat(intlLocale(options.locale), {
       style: "currency",
       currency: r.code,
@@ -249,7 +320,10 @@ export function formatMoney(
   return codeFirst(r.code, plainNumber(r));
 }
 
-/** A formatted amount split into the currency sign and the number (for a large total: `<small>AED</small> 105`). */
+/**
+ * A formatted amount split into the currency and the number (for a large total: `<small>KWD</small> 105`).
+ * A currency with its own sign (`currencySign`) is drawn whole, directly before the number at its size.
+ */
 export type MoneyParts = { currency: string; amount: string };
 
 /**
@@ -264,6 +338,11 @@ export function formatMoneyParts(
 ): MoneyParts | null {
   const r = resolve(amount, currency, options.trimWholeAmounts ?? false);
   if (!r) return null;
+  const sign = r.valid ? CURRENCY_SIGNS[r.code] : undefined;
+  if (sign) {
+    const number = options.display === "localized" ? localizedNumber(r, options.locale) : plainNumber(r);
+    return { currency: sign.sign, amount: `${sign.gap}${number}` };
+  }
   if (options.display === "localized" && r.valid) {
     const tag = intlLocale(options.locale);
     const number = new Intl.NumberFormat(tag, {

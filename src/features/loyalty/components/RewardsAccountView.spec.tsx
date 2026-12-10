@@ -12,6 +12,7 @@ import {
   type LoyaltyWalletView,
 } from "../types/loyalty";
 import { RewardsAccountView } from "./RewardsAccountView";
+import { aed } from "@/test/money";
 
 const fetchLoyaltyWallet = vi.hoisted(() => vi.fn());
 const fetchLoyaltyTransactions = vi.hoisted(() => vi.fn());
@@ -124,7 +125,7 @@ describe("rewards account", () => {
     expect(
       screen.getByRole("heading", { name: "Available points" }),
     ).toBeInTheDocument();
-    expect(screen.getByText("AED 54.20")).toBeInTheDocument();
+    expect(screen.getByText(`${aed("54.20")}`)).toBeInTheDocument();
     expect(screen.getByText("800 points")).toBeInTheDocument();
     expect(screen.getByText("Pending")).toBeInTheDocument();
     expect(screen.getByText("0 points")).toBeInTheDocument();
@@ -299,7 +300,7 @@ describe("rewards account", () => {
     expect(screen.getByRole("status")).toHaveTextContent(
       "Loading your rewards…",
     );
-    expect(screen.queryByText("AED 54.20")).not.toBeInTheDocument();
+    expect(screen.queryByText(`${aed("54.20")}`)).not.toBeInTheDocument();
     expect(fetchLoyaltyWallet).toHaveBeenCalledWith({
       zoneCode: "QA",
       currencyCode: "QAR",
@@ -347,7 +348,7 @@ describe("rewards account", () => {
     );
     renderRewards();
     expect(await screen.findByText("5,420")).toBeInTheDocument();
-    expect(screen.getByText("AED 54.20")).toBeInTheDocument();
+    expect(screen.getByText(`${aed("54.20")}`)).toBeInTheDocument();
     expect(await screen.findByText("Points adjustment")).toBeInTheDocument();
     expect(screen.getByText("+5,420 points")).toBeInTheDocument();
     expect(screen.queryByText("POINTS_ADJUSTMENT")).not.toBeInTheDocument();
@@ -429,6 +430,6 @@ describe("rewards account", () => {
       });
     expect(await screen.findByText("QAR 1.00")).toBeInTheDocument();
     expect(screen.queryByText("5,420")).not.toBeInTheDocument();
-    expect(screen.queryByText("AED 54.20")).not.toBeInTheDocument();
+    expect(screen.queryByText(`${aed("54.20")}`)).not.toBeInTheDocument();
   });
 });

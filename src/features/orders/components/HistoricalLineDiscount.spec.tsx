@@ -1,6 +1,7 @@
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { HistoricalLineDiscount } from "./HistoricalLineDiscount";
+import { aed } from "@/test/money";
 
 describe("HistoricalLineDiscount", () => {
   it("shows the stored amount and not allocation codes", () => {
@@ -18,7 +19,7 @@ describe("HistoricalLineDiscount", () => {
         }}
       />,
     );
-    expect(screen.getByText("−AED 30.00")).toBeInTheDocument();
+    expect(screen.getByText(`−${aed("30.00")}`)).toBeInTheDocument();
     expect(screen.queryByText("PROD")).not.toBeInTheDocument();
     expect(screen.queryByText("ORDER20")).not.toBeInTheDocument();
     expect(screen.queryByText(/Buy 2/i)).not.toBeInTheDocument();

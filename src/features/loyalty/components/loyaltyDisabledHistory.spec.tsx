@@ -8,6 +8,7 @@ import { readLoyaltyTransactions, readLoyaltyWallet } from "../types/loyalty";
 import { EarnPreviewNote } from "./EarnPreviewNote";
 import { OrderRewardNote } from "./OrderRewardNote";
 import { RewardsAccountView } from "./RewardsAccountView";
+import { aed } from "@/test/money";
 
 const fetchLoyaltyWallet = vi.hoisted(() => vi.fn());
 const fetchLoyaltyTransactions = vi.hoisted(() => vi.fn());
@@ -114,7 +115,7 @@ describe("L4.1 historical rewards while disabled", () => {
     expect(
       screen.getByRole("heading", { name: "Available points" }),
     ).toBeInTheDocument();
-    expect(screen.getByText("AED 54.20")).toBeInTheDocument();
+    expect(screen.getByText(`${aed("54.20")}`)).toBeInTheDocument();
     expect(screen.getByText("Pending")).toBeInTheDocument();
     expect(screen.getByText("Reserved")).toBeInTheDocument();
     expect(

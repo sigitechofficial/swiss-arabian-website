@@ -4,6 +4,7 @@ import userEvent from "@testing-library/user-event";
 import { AssistantWidget } from "./AssistantWidget";
 import type { AssistantReturnFlowApi } from "../api/assistant.service";
 import type { AssistantAfterSalesView, AssistantChatResponse, AssistantFlowView, AssistantHistory } from "../types";
+import { aedPattern, aedSource } from "@/test/money";
 
 vi.mock("@/lib/i18n/LocaleLink", () => ({
   LocaleLink: ({ href, children, ...rest }: { href: string; children: React.ReactNode }) => (
@@ -192,7 +193,7 @@ describe("AssistantWidget: a return in the chat", () => {
     await user.click(reviewButton);
 
     const panel = (await screen.findByText("Please check your return")).closest("[data-assistant-flow]") as HTMLElement;
-    expect(within(panel).getAllByText(/AED 100\.00/).length).toBeGreaterThan(0);
+    expect(within(panel).getAllByText(aedPattern("100.00")).length).toBeGreaterThan(0);
     // The warnings are on the screen, and nothing is sent until they are accepted.
     expect(within(panel).getByText("Before you send")).toBeInTheDocument();
     const send = within(panel).getByRole("button", { name: "Send return request" });
@@ -246,7 +247,7 @@ describe("AssistantWidget: a return in the chat", () => {
     await user.click(screen.getByRole("button", { name: "Send return request" }));
     expect(flow.confirm).toHaveBeenCalledWith(expect.anything(), "f1", "tok-1");
     expect(await screen.findByText(/Something changed since you last looked/)).toBeInTheDocument();
-    expect(screen.getByText(/AED 80\.00/)).toBeInTheDocument();
+    expect(screen.getByText(aedPattern("80.00"))).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Send return request" })).toBeDisabled();
   });
 
@@ -418,7 +419,7 @@ describe("AssistantWidget: an exchange in the chat", () => {
     // The replacement step: only offered options, with the money, and a note that some are not shown.
     expect(await screen.findByText("What would you like instead?")).toBeInTheDocument();
     expect(screen.getByText(/Some sizes are not shown/)).toBeInTheDocument();
-    expect(screen.getByText(/\+ AED 40\.00 each/)).toBeInTheDocument();
+    expect(screen.getByText(new RegExp(`\\+ ${aedSource("40.00")} each`))).toBeInTheDocument();
     const cont = screen.getByRole("button", { name: "Continue" });
     expect(cont).toBeDisabled();
     await user.click(screen.getByLabelText(/100 ml/));

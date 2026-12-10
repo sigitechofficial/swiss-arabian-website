@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { shippingDiscountAmount, visibleApplied, type PromotionSnapshotV1 } from "../types/promotions";
 import { offerQualificationMessage } from "./qualificationCopy";
+import { aed } from "@/test/money";
 
 const currency = "AED";
 
@@ -15,7 +16,7 @@ describe("qualification copy", () => {
         },
         currency,
       ),
-    ).toBe("Spend AED 75.00 to unlock free shipping.");
+    ).toBe(`Spend ${aed("75.00")} to unlock free shipping.`);
   });
 
   it("names an untitled offer by the server's discountType, never free shipping by default", () => {
@@ -24,7 +25,7 @@ describe("qualification copy", () => {
       rejected: { reason: "MIN_ORDER" },
     };
     expect(offerQualificationMessage({ ...untitled, discountType: "PERCENTAGE" }, currency)).toBe(
-      "Spend AED 75.00 to unlock this offer.",
+      `Spend ${aed("75.00")} to unlock this offer.`,
     );
     // Delivery already free: a free-delivery offer has nothing left to unlock; another offer has.
     expect(
@@ -32,7 +33,7 @@ describe("qualification copy", () => {
     ).toBeNull();
     expect(
       offerQualificationMessage({ ...untitled, discountType: "PERCENTAGE" }, currency, { shippingApplied: true }),
-    ).toBe("Spend AED 75.00 to unlock this offer.");
+    ).toBe(`Spend ${aed("75.00")} to unlock this offer.`);
   });
 
   it("uses the offer title with a structured minimum when remaining is absent", () => {
@@ -45,7 +46,7 @@ describe("qualification copy", () => {
         },
         currency,
       ),
-    ).toBe("Spend AED 300.00 to unlock Eid weekend.");
+    ).toBe(`Spend ${aed("300.00")} to unlock Eid weekend.`);
   });
 
   it("uses safe copy for an eligible-subtotal miss and can show a server remaining amount", () => {
@@ -75,7 +76,7 @@ describe("qualification copy", () => {
         },
         currency,
       ),
-    ).toBe("Spend AED 50.00 to unlock this offer.");
+    ).toBe(`Spend ${aed("50.00")} to unlock this offer.`);
   });
 
   it("counts the missing items when the server sends them (contract C3)", () => {
@@ -167,7 +168,7 @@ describe("qualification copy", () => {
     expect(
       offerQualificationMessage(
         {
-          title: "Free delivery over AED 200",
+          title: `Free delivery over ${aed("200")}`,
           discountType: "FREE_SHIPPING",
           qualification: {
             status: "INELIGIBLE",

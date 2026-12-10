@@ -5,7 +5,7 @@ import { MediaImage } from "@/components/ui/MediaImage";
 import { useAddToCart } from "@/features/cart";
 import { useCatalogPlp } from "@/features/catalog/hooks/useCatalogPlp";
 import { hasProductPrice } from "@/features/catalog/utils/productPrice";
-import { parseMoney } from "@/lib/format/money";
+import { currencySign, currencySignPrefix, parseMoney } from "@/lib/format/money";
 import { useSapilCopy } from "../../i18n/SapilCopy";
 import { Button, EYEBROW, cx, tintValue } from "../../ui";
 import { PlusIcon } from "../shared/icons";
@@ -126,8 +126,16 @@ export function HeroGallery({ hero }: { hero: HeroGalleryData }) {
             </div>
             {stats.from != null && stats.currency ? (
               <div className="text-[12px] text-sapil-muted">
-                <b className="block font-sapil-serif font-[400] text-[24px] text-sapil-ink tabular-nums">{Math.round(stats.from)}</b>
-                {t("home.heroFrom", { currency: moneyParts(stats.from, stats.currency).currency })}
+                <b className="block font-sapil-serif font-[400] text-[24px] text-sapil-ink tabular-nums">
+                  {/* The currency's sign belongs on the number, at its size (UAE-G900). */}
+                  <bdi dir="ltr">
+                    {currencySignPrefix(stats.currency)}
+                    {Math.round(stats.from)}
+                  </bdi>
+                </b>
+                {currencySign(stats.currency)
+                  ? t("home.heroFromSigned")
+                  : t("home.heroFrom", { currency: moneyParts(stats.from, stats.currency).currency })}
               </div>
             ) : null}
           </div>

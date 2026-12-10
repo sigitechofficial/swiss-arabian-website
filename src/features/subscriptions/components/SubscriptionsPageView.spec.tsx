@@ -6,6 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { useAuthStore } from "@/stores/useAuthStore";
 import { confirmTestMarket, resetTestMarket, testSubscriptionSettings } from "../testing/subscriptionMarket";
 import { SubscriptionsPageView } from "./SubscriptionsPageView";
+import { aed } from "@/test/money";
 
 const listSubscriptionPlans = vi.hoisted(() => vi.fn());
 const listPlanProducts = vi.hoisted(() => vi.fn());
@@ -111,8 +112,8 @@ describe("subscription landing", () => {
     ]);
     renderPage();
     // U73: each plan card states its monthly total once ("AED 65.00 / month").
-    expect(await screen.findByText("AED 65.00 / month")).toBeInTheDocument();
-    expect(screen.getByText("AED 220.00 / month")).toBeInTheDocument();
+    expect(await screen.findByText(`${aed("65.00")} / month`)).toBeInTheDocument();
+    expect(screen.getByText(`${aed("220.00")} / month`)).toBeInTheDocument();
     expect(screen.getAllByText(/Shipping included/).length).toBeGreaterThan(0);
     expect(screen.getByRole("button", { name: "Subscribe now" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /One/ })).toBeInTheDocument();

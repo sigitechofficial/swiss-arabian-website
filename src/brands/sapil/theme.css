@@ -111,9 +111,10 @@
   --sapil-tile: var(--sapil-p-peach);
   --sapil-mood: var(--sapil-p-pink);
   /* type: next/font sets --font-sapil-* on the same element (see fonts.ts) */
-  --sapil-serif: var(--font-sapil-fraunces, "Fraunces"), Georgia, serif;
-  --sapil-sans: var(--font-sapil-poppins, "Poppins"), system-ui, sans-serif;
-  --sapil-display: var(--font-sapil-gloock, "Gloock"), Georgia, serif;
+  /* "Currency Signs" first: the riyal and dirham signs only (src/app/globals.css, UAE-G900). */
+  --sapil-serif: "Currency Signs", var(--font-sapil-fraunces, "Fraunces"), Georgia, serif;
+  --sapil-sans: "Currency Signs", var(--font-sapil-poppins, "Poppins"), system-ui, sans-serif;
+  --sapil-display: "Currency Signs", var(--font-sapil-gloock, "Gloock"), Georgia, serif;
   /* shape, depth, motion, layout */
   --sapil-r: 16px;
   --sapil-r-sm: 10px;

@@ -10,6 +10,7 @@ import { EarnPreviewNote } from "./EarnPreviewNote";
 import { OrderRewardNote } from "./OrderRewardNote";
 import { useEarnPreview, useProductEarnPreview } from "../hooks/useEarnPreview";
 import { useOrderReward } from "../hooks/useOrderReward";
+import { aed } from "@/test/money";
 
 const fetchEarnPreview = vi.hoisted(() => vi.fn());
 const fetchProductEarnPreview = vi.hoisted(() => vi.fn());
@@ -199,7 +200,7 @@ describe("cart earning estimate", () => {
       await screen.findByText("You'll earn approximately 1,625 points"),
     ).toBeInTheDocument();
     expect(
-      screen.getByText("Based on AED 325.00 of eligible merchandise"),
+      screen.getByText(`Based on ${aed("325.00")} of eligible merchandise`),
     ).toBeInTheDocument();
     expect(
       screen.getByRole("heading", { name: "Rewards" }),

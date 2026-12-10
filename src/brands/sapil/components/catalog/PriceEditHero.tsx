@@ -5,6 +5,7 @@ import { MediaImage } from "@/components/ui/MediaImage";
 import { EYEBROW, Serif } from "../../ui";
 import { buttonClass } from "../../ui/Button";
 import { cx, type SapilLinkComponent } from "../../ui/shared";
+import { currencySign, currencySignPrefix } from "@/lib/format/money";
 
 export type PriceTier = { max: number; label: string; href: string; current: boolean; count?: number };
 
@@ -173,8 +174,16 @@ export function PriceEditHero({
               aria-hidden="true"
               className="absolute right-[2%] bottom-[24%] z-[2] grid place-items-center min-w-[64px] pt-[8px] pr-[10px] pb-[8px] pl-[20px] bg-sapil-white text-sapil-ink [clip-path:polygon(12px_0,100%_0,100%_100%,12px_100%,0_50%)] [transform:rotate(-10deg)] origin-[0_50%] shadow-[0_8px_18px_-10px_rgba(0,0,0,.3)] text-center leading-[1] before:content-[''] before:absolute before:left-[8px] before:top-1/2 before:w-[6px] before:h-[6px] before:-mt-[3px] before:rounded-full before:bg-sapil-p-pink group-hover/sb:animate-sapil-swing max-900:min-w-[52px] max-900:pt-[6px] max-900:pr-[8px] max-900:pb-[6px] max-900:pl-[16px]"
             >
-              <small className="text-[9px] font-[700] tracking-[.14em]">{currencyLabel}</small>
-              <b className="font-sapil-display font-[400] text-[24px] mt-[2px] max-900:text-[19px]">{b.price}</b>
+              {currencySign(currencyLabel) ? null : (
+                <small className="text-[9px] font-[700] tracking-[.14em]">{currencyLabel}</small>
+              )}
+              <b className="font-sapil-display font-[400] text-[24px] mt-[2px] max-900:text-[19px]">
+                {/* The currency's sign at the price's size, before it (UAE-G900). */}
+                <bdi dir="ltr">
+                  {currencySignPrefix(currencyLabel)}
+                  {b.price}
+                </bdi>
+              </b>
             </span>
           </LinkComponent>
         ))}

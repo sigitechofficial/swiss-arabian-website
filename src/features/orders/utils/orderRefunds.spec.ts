@@ -8,6 +8,7 @@ import {
   refundStateDisplay,
   toOrderRefundView,
 } from "./orderRefunds";
+import { aed } from "@/test/money";
 
 const split = {
   refundId: "rf-1",
@@ -31,8 +32,8 @@ describe("order refunds", () => {
     expect(refund.state).toBe("completed");
     expect(refundHeadlineAmount(refund)).toBe("196.00");
     expect(refund.parts.map((part) => refundPartText(part, "AED"))).toEqual([
-      "AED 96.00 to your card ending 4242",
-      "AED 100.00 to gift card ••••N5D5",
+      `${aed("96.00")} to your card ending 4242`,
+      `${aed("100.00")} to gift card ••••N5D5`,
       "500 points",
     ]);
     expect(refund.parts.map((part) => part.state)).toEqual(["done", "done", "pending"]);
@@ -52,9 +53,9 @@ describe("order refunds", () => {
       },
     ]);
     expect(refund.parts.map((part) => refundPartText(part, "AED"))).toEqual([
-      "AED 40.00 to your original payment method",
-      "AED 20.00 by bank transfer or cash",
-      "AED 5.00 to your gift card",
+      `${aed("40.00")} to your original payment method`,
+      `${aed("20.00")} by bank transfer or cash`,
+      `${aed("5.00")} to your gift card`,
     ]);
   });
 
@@ -75,7 +76,7 @@ describe("order refunds", () => {
     const t = createTranslator("ar", ar as never);
     const [refund] = readCustomerRefunds([split]);
     // The amount keeps its own order inside the Arabic sentence (bidi isolate, UAE-G922).
-    expect(refundPartText(refund.parts[0], "AED", t)).toBe("\u2068AED 96.00\u2069 إلى بطاقتك المنتهية بـ 4242");
+    expect(refundPartText(refund.parts[0], "AED", t)).toBe(`\u2068${aed("96.00")}\u2069 إلى بطاقتك المنتهية بـ 4242`);
     expect(refundStateDisplay("waiting_for_review", t).label).toBe("بانتظار المراجعة");
   });
 

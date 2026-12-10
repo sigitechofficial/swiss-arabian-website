@@ -25,6 +25,7 @@ import {
   railFilterCount,
 } from "../../catalogChrome";
 import { CatalogFilterChoices } from "./CatalogFilterChoices";
+import { currencySign } from "@/lib/format/money";
 
 type CatalogFiltersProps = {
   open: boolean;
@@ -280,7 +281,16 @@ function PriceBox({
     <label className="grid gap-1 text-caption text-[var(--ink-2)]">
       <span>{label}</span>
       <span className="flex min-h-11 items-center gap-1.5 rounded-lg border border-[var(--line)] bg-white px-3 focus-within:border-[var(--ink)]">
-        {currency ? <span aria-hidden="true">{currency}</span> : null}
+        {/* The currency's sign at the number's size (UAE-G900); the field's name keeps the code. */}
+        {currency ? (
+          currencySign(currency) ? (
+            <span aria-hidden="true" className="text-body-lg text-[var(--ink)]">
+              {currencySign(currency)}
+            </span>
+          ) : (
+            <span aria-hidden="true">{currency}</span>
+          )
+        ) : null}
         <input
           key={value}
           className="w-full min-w-0 border-0 bg-transparent p-0 text-body-lg text-[var(--ink)] outline-none"
