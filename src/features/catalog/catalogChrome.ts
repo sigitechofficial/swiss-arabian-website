@@ -15,8 +15,9 @@ export const catalogHeadPhone = "max-[767px]:pb-3";
 export const catalogHeroPhone =
   "max-[767px]:mt-3 max-[767px]:rounded-none max-[767px]:border-0 max-[767px]:bg-transparent";
 
+/** The collection photo beside the title, as a short strip on phones (UAE-G834). */
 export const catalogHeroMediaPhone =
-  "max-[767px]:h-[150px] max-[767px]:max-h-none max-[767px]:min-h-0 max-[767px]:rounded-[4px]";
+  "max-[767px]:h-[110px] max-[767px]:max-h-none max-[767px]:min-h-0 max-[767px]:rounded-[4px]";
 
 export const catalogHeroPanelPhone =
   "max-[767px]:items-start max-[767px]:bg-transparent max-[767px]:px-0 max-[767px]:pt-3 max-[767px]:pb-0 max-[767px]:text-start max-[767px]:text-[var(--ink)]";
@@ -35,7 +36,8 @@ export const catalogEmPhone = "max-[767px]:text-copper";
 export const catalogIntroPhone =
   "max-[767px]:mt-2 max-[767px]:text-[0.875rem] max-[767px]:leading-[1.55] max-[767px]:text-[var(--ink-2)]";
 
-export const catalogIntroClamped = "max-[767px]:line-clamp-4";
+/** Two lines on phones ("Read more" opens the rest), so the first products show (UAE-G834). */
+export const catalogIntroClamped = "max-[767px]:line-clamp-2";
 
 export const catalogIntroToggle =
   "mt-1 hidden cursor-pointer border-0 bg-transparent p-0 text-[0.8125rem] font-semibold text-copper underline underline-offset-2 max-[767px]:inline-block";

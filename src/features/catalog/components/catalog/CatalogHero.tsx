@@ -74,12 +74,25 @@ function bannerSource(src: string, width: number | null | undefined, height: num
 }
 
 /** Wide store banner, the page's LCP image. Art-directed: the mobile banner is a different image, not a resize. */
+/** The widest a phone banner may be tall: width / height at least 3 (UAE-G834). */
+const PHONE_STRIP_MIN_RATIO = 3;
+
+/**
+ * Whether the store's phone artwork is a strip short enough for a phone (UAE-G834): a portrait
+ * phone banner (535x690) filled the first screen at 503px, so no product showed. Unknown sizes are
+ * not trusted; the wide banner is shown instead (about 100px tall at 390px).
+ */
+export function phoneArtFits(width: number | null | undefined, height: number | null | undefined): boolean {
+  return Boolean(width && height && width / height >= PHONE_STRIP_MIN_RATIO);
+}
+
 function CollectionBanner({ meta, alt }: { meta: CatalogHeroMeta; alt: string }) {
   const size = meta.heroSize;
   const desktop = bannerSource(meta.heroImage, size?.width, size?.height);
-  const mobile = meta.heroImageMobile
-    ? bannerSource(meta.heroImageMobile, size?.mobileWidth, size?.mobileHeight)
-    : null;
+  const mobile =
+    meta.heroImageMobile && phoneArtFits(size?.mobileWidth, size?.mobileHeight)
+      ? bannerSource(meta.heroImageMobile, size?.mobileWidth, size?.mobileHeight)
+      : null;
   return (
     <picture className={`${collectionBanner} ${catalogBannerPhone}`}>
       {mobile ? (
