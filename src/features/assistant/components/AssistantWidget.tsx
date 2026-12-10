@@ -400,7 +400,7 @@ function ProductRow({ card, rank, onAdd, onNotify }: ProductCardProps & { rank: 
           ) : null}
         </span>
         {card.fit ? (
-          <span data-assistant-fit dir="auto" className="mt-0.5 line-clamp-1 block text-[11px] leading-snug opacity-70" title={card.fit}>
+          <span data-assistant-fit dir="auto" className="mt-0.5 line-clamp-1 block text-caption leading-snug opacity-70" title={card.fit}>
             {card.fit}
           </span>
         ) : null}
@@ -515,7 +515,7 @@ function ProductCard({ card, onAdd, onNotify }: ProductCardProps) {
         </span>
       ) : null}
       {card.fit ? (
-        <span data-assistant-fit dir="auto" className="mt-1 line-clamp-2 px-0.5 text-[11px] leading-snug opacity-70" title={card.fit}>
+        <span data-assistant-fit dir="auto" className="mt-1 line-clamp-2 px-0.5 text-caption leading-snug opacity-70" title={card.fit}>
           {card.fit}
         </span>
       ) : null}
