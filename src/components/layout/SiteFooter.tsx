@@ -260,14 +260,16 @@ export function SiteFooter() {
             <CookieSettingsLink className="ms-2 before:me-2 before:content-['·'] before:no-underline before:inline-block" />
           </p>
           {cms.showPaymentBadges === false ? null : (
+          // Each mark is drawn left to right in every language (UAE-G874: its text came out
+          // reordered on Arabic pages); the row keeps the page's order.
           <ul className={footerPayments} aria-label={copy("footer.payments")}>
             <li>
-              <span className={`${payMark} ${payMarkAmex}`} role="img" aria-label={PAYMENT_MARK_NAMES.amex}>
+              <span className={`${payMark} ${payMarkAmex}`} dir="ltr" role="img" aria-label={PAYMENT_MARK_NAMES.amex}>
                 AMEX
               </span>
             </li>
             <li>
-              <span className={`${payMark} ${payMarkApple}`} role="img" aria-label={PAYMENT_MARK_NAMES.applePay}>
+              <span className={`${payMark} ${payMarkApple}`} dir="ltr" role="img" aria-label={PAYMENT_MARK_NAMES.applePay}>
                 <svg viewBox="0 0 40 16" aria-hidden="true">
                   <path
                     fill="currentColor"
@@ -280,7 +282,7 @@ export function SiteFooter() {
               </span>
             </li>
             <li>
-              <span className={`${payMark} ${payMarkGpay}`} role="img" aria-label={PAYMENT_MARK_NAMES.googlePay}>
+              <span className={`${payMark} ${payMarkGpay}`} dir="ltr" role="img" aria-label={PAYMENT_MARK_NAMES.googlePay}>
                 <svg viewBox="0 0 48 16" aria-hidden="true">
                   <text x="0" y="12.4" fontSize="9" fontWeight="700" fontFamily="Arial, sans-serif">
                     <tspan fill="#4285F4">G</tspan>
@@ -295,7 +297,7 @@ export function SiteFooter() {
               </span>
             </li>
             <li>
-              <span className={`${payMark} ${payMarkMc}`} role="img" aria-label={PAYMENT_MARK_NAMES.mastercard}>
+              <span className={`${payMark} ${payMarkMc}`} dir="ltr" role="img" aria-label={PAYMENT_MARK_NAMES.mastercard}>
                 <svg viewBox="0 0 32 20" aria-hidden="true">
                   <circle cx="12.5" cy="10" r="7.2" fill="#eb001b" />
                   <circle cx="19.5" cy="10" r="7.2" fill="#f79e1b" />
@@ -307,7 +309,7 @@ export function SiteFooter() {
               </span>
             </li>
             <li>
-              <span className={`${payMark} ${payMarkVisa}`} role="img" aria-label={PAYMENT_MARK_NAMES.visa}>
+              <span className={`${payMark} ${payMarkVisa}`} dir="ltr" role="img" aria-label={PAYMENT_MARK_NAMES.visa}>
                 VISA
               </span>
             </li>
