@@ -79,7 +79,11 @@ html:is(:lang(ar), :lang(fa), :lang(ur), :lang(ps), :lang(sd), :lang(ug), :lang(
   --font-site: "Benton Sans Wide", "BentonSansWide", "Benton Sans Wide Fallback", ui-sans-serif, system-ui, sans-serif;
   --chrome-content-max: 1200px;
   --chrome-edge: 1rem;
-  --site-header-h: 9.25rem;
+  /* The fixed header's height before the header measures itself (useNavbarChrome): the values
+     it measures at each width, so the first paint already leaves the right space and nothing
+     moves when it measures (UAE-G912: a 148px guess on a 76px phone header moved every page
+     72px up, CLS 0.096). Desktop here; tablets and phones below. */
+  --site-header-h: 11.375rem;
   --sa-border-focus: var(--sa-action-primary);
   --sa-scrollbar-size: 6px;
   --sa-scrollbar-radius: 3px;
@@ -118,6 +122,18 @@ html:is(:lang(ar), :lang(fa), :lang(ur), :lang(ps), :lang(sd), :lang(ug), :lang(
   --radius-lg: 4px;
   --ease: cubic-bezier(0.22, 0.61, 0.36, 1);
   --dur: 0.4s;
+}
+
+@media (max-width: 1200px) {
+  :root {
+    --site-header-h: 6.5rem;
+  }
+}
+
+@media (max-width: 599.98px) {
+  :root {
+    --site-header-h: 4.75rem;
+  }
 }
 
 @media (min-width: 768px) {

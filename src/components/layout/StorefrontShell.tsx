@@ -29,7 +29,10 @@ export function StorefrontShell({
       <SkipLink className={skipLink} />
       <SiteHeader key="site-header" variant={navbarVariant} />
       <div className={siteHeaderSpacer} aria-hidden="true" />
-      <main id="main" className="flex flex-1 flex-col">
+      {/* At least one screen under the header: while a page's content loads in the browser the
+          footer stays below the first screen, so it never jumps when the content arrives
+          (UAE-G912: checkout 0.28, return terms 0.42 from the footer alone). */}
+      <main id="main" className="flex min-h-[calc(100dvh-var(--site-header-h,9.25rem))] flex-1 flex-col">
         {children}
       </main>
       {beforeFooter}
