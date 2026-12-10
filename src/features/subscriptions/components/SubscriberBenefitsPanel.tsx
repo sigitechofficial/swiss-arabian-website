@@ -131,21 +131,21 @@ export function SubscriberBenefitsCard({ view, signupsOpen }: { view: Subscriber
       aria-labelledby="subscriber-benefits-title"
       data-testid="subscriber-benefits"
       data-subscriber={isSubscriber ? "true" : "false"}
-      className="flex flex-col gap-4 rounded-[20px] border border-[#E6DCCB] bg-[#FBF7F0] p-5 sm:p-6"
+      className="flex flex-col gap-4 rounded-[20px] border border-sa-border bg-section-soft p-5 sm:p-6"
     >
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="flex min-w-0 flex-col gap-1">
           <h2 id="subscriber-benefits-title" className="m-0 text-lg font-semibold">{heading}</h2>
-          <p className="m-0 text-sm text-[#5A463C]">{intro}</p>
+          <p className="m-0 text-sm text-sa-secondary">{intro}</p>
         </div>
         {isSubscriber ? (
-          <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-[#E5F0E3] px-3 py-1 text-xs font-semibold text-[#1F5B30]">
-            <span className="size-2 rounded-full bg-[#1F5B30]" aria-hidden="true" />
+          <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-[color-mix(in_srgb,var(--sa-action-success)_14%,transparent)] px-3 py-1 text-xs font-semibold text-[var(--sa-action-success)]">
+            <span className="size-2 rounded-full bg-[var(--sa-action-success)]" aria-hidden="true" />
             {t("subs.benefits.badge")}
           </span>
         ) : paused ? (
-          <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-[#F6EBD9] px-3 py-1 text-xs font-semibold text-[#7A4B0B]">
-            <span className="size-2 rounded-full bg-[#B7791F]" aria-hidden="true" />
+          <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-[color-mix(in_srgb,var(--sa-action-warning)_16%,transparent)] px-3 py-1 text-xs font-semibold text-sa-primary">
+            <span className="size-2 rounded-full bg-[var(--sa-action-warning)]" aria-hidden="true" />
             {t("subs.status.paused")}
           </span>
         ) : null}
@@ -159,10 +159,10 @@ export function SubscriberBenefitsCard({ view, signupsOpen }: { view: Subscriber
               <li
                 key={item.benefit}
                 data-benefit={item.benefit}
-                className={`flex flex-col gap-1 rounded-2xl border border-[#E6DCCB] bg-white p-4 ${isSubscriber ? "" : "opacity-80"}`}
+                className={`flex flex-col gap-1 rounded-2xl border border-sa-border bg-surface p-4 ${isSubscriber ? "" : "opacity-80"}`}
               >
                 <span className="text-[15px] font-semibold">{copy.title}</span>
-                <span className="text-[13px] text-[#6E5A50]">{copy.text}</span>
+                <span className="text-[13px] text-sa-secondary">{copy.text}</span>
                 {item.benefit === "BIRTHDAY_COUPON" && isSubscriber ? (
                   <BirthdayDetail birthday={view.birthday ?? null} />
                 ) : null}
@@ -172,13 +172,13 @@ export function SubscriberBenefitsCard({ view, signupsOpen }: { view: Subscriber
           })}
         </ul>
       ) : isSubscriber ? (
-        <p className="m-0 text-sm text-[#6E5A50]">{t("subs.benefits.noneYet")}</p>
+        <p className="m-0 text-sm text-sa-secondary">{t("subs.benefits.noneYet")}</p>
       ) : null}
 
       {!isSubscriber && !paused && signupsOpen ? (
         <LocaleLink
           href="/subscriptions"
-          className="inline-flex h-11 w-fit items-center rounded-full bg-[#8E4636] px-5 text-sm font-semibold text-white no-underline"
+          className="inline-flex h-11 w-fit items-center rounded-full bg-terra px-5 text-sm font-semibold text-white no-underline"
         >
           {t("subs.benefits.join.cta")}
         </LocaleLink>
@@ -202,18 +202,18 @@ function BirthdayDetail({ birthday }: { birthday: SubscriberBenefitsView["birthd
     });
     return (
       <span className="mt-1 flex flex-col gap-1" data-testid="birthday-code">
-        <span dir="ltr" className="w-fit rounded-lg border border-dashed border-[#B9A486] bg-[#FBF7F0] px-2.5 py-1 font-mono text-sm font-semibold tracking-wide text-[#3B2A22]">
+        <span dir="ltr" className="w-fit rounded-lg border border-dashed border-sa-input bg-section-soft px-2.5 py-1 font-mono text-sm font-semibold tracking-wide text-sa-primary">
           {birthday.coupon.code}
         </span>
-        <span className="text-[12.5px] text-[#6E5A50]">{t("subs.benefits.birthday.yourCode", { date })}</span>
+        <span className="text-[12.5px] text-sa-secondary">{t("subs.benefits.birthday.yourCode", { date })}</span>
       </span>
     );
   }
   if (!birthday.dateOfBirthSet) {
     return (
       <span className="mt-1 flex flex-col gap-1" data-testid="birthday-add-dob">
-        <span className="text-[12.5px] text-[#6E5A50]">{t("subs.benefits.birthday.addDob")}</span>
-        <LocaleLink href="/account/profile" className="w-fit text-[13px] font-semibold text-[#8E4636] underline underline-offset-2">
+        <span className="text-[12.5px] text-sa-secondary">{t("subs.benefits.birthday.addDob")}</span>
+        <LocaleLink href="/account/profile" className="w-fit text-[13px] font-semibold text-terra underline underline-offset-2">
           {t("subs.benefits.birthday.addDobCta")}
         </LocaleLink>
       </span>
@@ -241,11 +241,11 @@ function EarlyAccessDetail({ zoneCode }: { zoneCode: string }) {
           <li key={item.launchId} className="flex flex-col gap-0.5">
             <LocaleLink
               href={`/early-access/${encodeURIComponent(item.product.slug)}`}
-              className="w-fit text-[13px] font-semibold text-[#8E4636] underline underline-offset-2"
+              className="w-fit text-[13px] font-semibold text-terra underline underline-offset-2"
             >
               {item.product.title}
             </LocaleLink>
-            <span className="text-[12.5px] text-[#6E5A50]">{t("subs.benefits.earlyAccess.everyoneFrom", { date })}</span>
+            <span className="text-[12.5px] text-sa-secondary">{t("subs.benefits.earlyAccess.everyoneFrom", { date })}</span>
           </li>
         );
       })}

@@ -63,7 +63,7 @@ export function EarlyAccessGate({ slug, children }: { slug: string; children: Re
     return query.isSuccess ? (
       <EarlyAccessNotOpen slug={slug} />
     ) : (
-      <div className="mx-auto w-full max-w-[720px] px-5 py-16 text-center text-sm text-[#6E5A50]" role="status">
+      <div className="mx-auto w-full max-w-[720px] px-5 py-16 text-center text-sm text-sa-secondary" role="status">
         {t("subs.earlyAccess.loading")}
       </div>
     );
@@ -78,10 +78,10 @@ export function EarlyAccessGate({ slug, children }: { slug: string; children: Re
     <ProductSourceContext.Provider value={source}>
       <div
         data-testid="early-access-banner"
-        className="mx-auto mt-4 flex w-[min(100%-2.5rem,1200px)] flex-wrap items-center gap-x-3 gap-y-1 rounded-2xl border border-[#E6DCCB] bg-[#FBF7F0] px-4 py-3 text-sm text-[#3B2A22]"
+        className="mx-auto mt-4 flex w-[min(100%-2.5rem,1200px)] flex-wrap items-center gap-x-3 gap-y-1 rounded-2xl border border-sa-border bg-section-soft px-4 py-3 text-sm text-sa-primary"
       >
-        <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-[#E5F0E3] px-3 py-1 text-xs font-semibold text-[#1F5B30]">
-          <span className="size-2 rounded-full bg-[#1F5B30]" aria-hidden="true" />
+        <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-[color-mix(in_srgb,var(--sa-action-success)_14%,transparent)] px-3 py-1 text-xs font-semibold text-[var(--sa-action-success)]">
+          <span className="size-2 rounded-full bg-[var(--sa-action-success)]" aria-hidden="true" />
           {t("subs.earlyAccess.badge")}
         </span>
         <span className="min-w-0">{t("subs.earlyAccess.banner", { date: publicDate })}</span>
@@ -96,17 +96,17 @@ function EarlyAccessNotOpen({ slug }: { slug: string }) {
   return (
     <section data-testid="early-access-not-open" className="mx-auto flex w-full max-w-[640px] flex-col items-start gap-3 px-5 py-14">
       <h1 className="m-0 text-2xl font-semibold">{t("subs.earlyAccess.notOpen.title")}</h1>
-      <p className="m-0 text-sm text-[#5A463C]">{t("subs.earlyAccess.notOpen.text")}</p>
+      <p className="m-0 text-sm text-sa-secondary">{t("subs.earlyAccess.notOpen.text")}</p>
       <div className="flex flex-wrap gap-3">
         <LocaleLink
           href={`/products/${encodeURIComponent(slug)}`}
-          className="inline-flex h-11 items-center rounded-full bg-[#8E4636] px-5 text-sm font-semibold text-white no-underline"
+          className="inline-flex h-11 items-center rounded-full bg-terra px-5 text-sm font-semibold text-white no-underline"
         >
           {t("subs.earlyAccess.notOpen.product")}
         </LocaleLink>
         <LocaleLink
           href="/account/subscription"
-          className="inline-flex h-11 items-center rounded-full border border-[#8E4636] px-5 text-sm font-semibold text-[#8E4636] no-underline"
+          className="inline-flex h-11 items-center rounded-full border border-terra px-5 text-sm font-semibold text-terra no-underline"
         >
           {t("subs.earlyAccess.notOpen.account")}
         </LocaleLink>
