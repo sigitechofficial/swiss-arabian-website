@@ -165,7 +165,8 @@ export function CatalogProductCard({
             />
           ) : (
             <>
-              {formatMoney(product.price, product.currency)}
+              {/* One unit: never broken between currency and amount (UAE-G835). */}
+              <bdi dir="ltr" className="whitespace-nowrap">{formatMoney(product.price, product.currency)}</bdi>
               <MarkdownPrice markdown={product.markdown} currency={product.currency} className="ms-[6px]" />
             </>
           )}
