@@ -1,6 +1,7 @@
 "use client";
 
 import { useId, useRef } from "react";
+import { scrollStrip } from "@/lib/layout/stripScroll";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import { LocaleLink } from "@/lib/i18n/LocaleLink";
 import { resolveCatalogImageUrl } from "@/features/catalog/utils/resolveCatalogImageUrl";
@@ -37,9 +38,8 @@ export function LandingNotes({ heading }: LandingNotesProps = {}) {
   const { tiles, sectionTitle, isReady } = useFragranceNotes();
   const title = heading?.trim() || sectionTitle;
 
-  const scrollBy = (direction: number) => {
-    stripRef.current?.scrollBy({ left: direction * 160, behavior: "smooth" });
-  };
+  // Towards later / earlier items in either reading direction (UAE-G872).
+  const scrollBy = (direction: 1 | -1) => scrollStrip(stripRef.current, direction, 160);
 
   if (!isReady || !tiles.length) return null;
 

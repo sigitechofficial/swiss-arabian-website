@@ -166,7 +166,7 @@ export const stripControls = "mt-6 flex items-center justify-end";
 export const stripArrows = "flex gap-2";
 
 export const arrowOutline =
-  "inline-flex size-[46px] cursor-pointer items-center justify-center rounded-full border border-[var(--line,#d9ccb4)] bg-transparent text-[var(--ink,#241f1b)]! transition-[border-color,color,opacity] duration-400 hover:border-copper hover:text-copper! disabled:cursor-not-allowed disabled:opacity-30 disabled:hover:border-[var(--line,#d9ccb4)] disabled:hover:text-[var(--ink,#241f1b)]! [&_svg]:size-[21px]";
+  "inline-flex size-[46px] cursor-pointer items-center justify-center rounded-full border border-[var(--line,#d9ccb4)] bg-transparent text-[var(--ink,#241f1b)]! transition-[border-color,color,opacity] duration-400 hover:border-copper hover:text-copper! disabled:cursor-not-allowed disabled:opacity-30 disabled:hover:border-[var(--line,#d9ccb4)] disabled:hover:text-[var(--ink,#241f1b)]! [&_svg]:size-[21px] rtl:[&_svg]:-scale-x-100";
 
 export const eyebrow =
   "text-caption! font-semibold! tracking-[0.18em] text-copper uppercase";

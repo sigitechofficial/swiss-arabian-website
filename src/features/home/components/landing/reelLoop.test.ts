@@ -26,12 +26,27 @@ describe("reel loop maths (UAE C79)", () => {
     expect(recentreIndex(8, 9)).toBe(17);
   });
 
-  it("several quick arrow presses keep stepping one card at a time and stay on drawn cards", () => {
+  it("quick presses add up to at most one lap from the settled card, never to the strip's ends", () => {
+    // Settled on 13 (middle copy): presses faster than the strip moves stop at 13 ± 8.
     let target = 13;
-    for (let i = 0; i < 30; i += 1) target = reelStepTarget(target, 1, 9);
-    expect(target).toBe(26);
-    for (let i = 0; i < 30; i += 1) target = reelStepTarget(target, -1, 9);
-    expect(target).toBe(0);
+    for (let i = 0; i < 30; i += 1) target = reelStepTarget(target, 1, 9, 13);
+    expect(target).toBe(21);
+    for (let i = 0; i < 30; i += 1) target = reelStepTarget(target, -1, 9, 13);
+    expect(target).toBe(5);
+    // From the edges of the resting copy, the target still keeps a card on each side.
+    for (let settled = 9; settled <= 17; settled += 1) {
+      let t = settled;
+      for (let i = 0; i < 30; i += 1) t = reelStepTarget(t, 1, 9, settled);
+      expect(t).toBeLessThanOrEqual(25);
+      t = settled;
+      for (let i = 0; i < 30; i += 1) t = reelStepTarget(t, -1, 9, settled);
+      expect(t).toBeGreaterThanOrEqual(1);
+    }
+    // Two slides loop too: the target never reaches card 0 or card 5.
+    expect(reelStepTarget(2, -1, 2, 2)).toBe(1);
+    expect(reelStepTarget(1, -1, 2, 2)).toBe(1);
+    expect(reelStepTarget(3, 1, 2, 3)).toBe(4);
+    expect(reelStepTarget(4, 1, 2, 3)).toBe(4);
   });
 
   it("recentring keeps the slide and is a no-op inside the resting copy", () => {

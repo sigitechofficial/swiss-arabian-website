@@ -36,10 +36,19 @@ export function recentreIndex(index: number, setSize: number): number {
 
 /**
  * The card an arrow scrolls to from `from` (the settled card, or the target of
- * an arrow scroll still running). It never leaves the drawn cards, so a scroll
- * always has somewhere to go; without a loop it stops at the ends.
+ * an arrow scroll still running). Without a loop it stops at the ends.
+ *
+ * With a loop, quick presses add up while the strip is still moving, but at most
+ * one lap of slides from the card it last settled on (`settled`), and never onto
+ * the first or last drawn card: the target always has a card on each side, so it
+ * can be centred. Before, presses faster than the strip moved raced it to the end
+ * of the outer copy, where the cards ran off-centre and out of view, because the
+ * move back to the resting copy only happens once scrolling stops.
  */
-export function reelStepTarget(from: number, direction: -1 | 1, setSize: number): number {
+export function reelStepTarget(from: number, direction: -1 | 1, setSize: number, settled: number = from): number {
   const last = setSize * reelCopies(setSize) - 1;
-  return Math.min(last, Math.max(0, from + direction));
+  if (reelCopies(setSize) === 1) return Math.min(last, Math.max(0, from + direction));
+  const lowest = Math.max(1, settled - (setSize - 1));
+  const highest = Math.min(last - 1, settled + (setSize - 1));
+  return Math.min(highest, Math.max(lowest, from + direction));
 }

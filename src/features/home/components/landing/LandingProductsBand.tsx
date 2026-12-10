@@ -1,6 +1,7 @@
 "use client";
 
 import { type CSSProperties, type ReactNode, useId, useRef } from "react";
+import { scrollStrip } from "@/lib/layout/stripScroll";
 import { LocaleLink } from "@/lib/i18n/LocaleLink";
 import { linkSlots, TextWithLinks } from "@/lib/i18n/TextWithLinks";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
@@ -87,9 +88,8 @@ export function LandingProductsBand({
   // Nothing real to show (empty collection or the request failed): no strip.
   if (!pending && products.length === 0) return null;
 
-  const scrollBy = (direction: number) => {
-    stripRef.current?.scrollBy({ left: direction * 280, behavior: "smooth" });
-  };
+  // Towards later / earlier items in either reading direction (UAE-G872).
+  const scrollBy = (direction: 1 | -1) => scrollStrip(stripRef.current, direction, 280);
 
   return (
     <section className={productsBand} aria-labelledby={titleId}>

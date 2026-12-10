@@ -11,6 +11,7 @@ import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import { pageContainer } from "@/styles/siteChrome";
 import { useResetOnChange } from "@/hooks/useResetOnChange";
 import { isRestingCopy, recentreIndex, reelCopies, reelStartIndex, reelStepTarget } from "./reelLoop";
+import { centredScrollLeft } from "@/lib/layout/stripScroll";
 
 /** Browsers without `scrollend` treat the strip as settled this long after the last scroll event. */
 const SETTLE_FALLBACK_MS = 140;
@@ -40,7 +41,7 @@ const reelWrap =
   "relative overflow-visible before:pointer-events-none before:absolute before:inset-y-0 before:left-0 before:z-[4] before:w-[clamp(20px,3vw,36px)] before:bg-[linear-gradient(to_right,var(--cream,#faf6ee)_0%,rgb(250_246_238/0.35)_45%,rgb(250_246_238/0)_100%)] before:content-[''] after:pointer-events-none after:absolute after:inset-y-0 after:right-0 after:z-[4] after:w-[clamp(20px,3vw,36px)] after:bg-[linear-gradient(to_left,var(--cream,#faf6ee)_0%,rgb(250_246_238/0.35)_45%,rgb(250_246_238/0)_100%)] after:content-['']";
 
 const reelArrow =
-  "absolute top-[42%] z-[5] flex size-12 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border border-white/55 bg-white p-0 text-[#202124] shadow-[0_12px_30px_rgba(0,0,0,0.12)] min-[750px]:size-[54px] [&_svg]:block [&_svg]:size-[48%]";
+  "absolute top-[42%] z-[5] flex size-12 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border border-white/55 bg-white p-0 text-[#202124] shadow-[0_12px_30px_rgba(0,0,0,0.12)] min-[750px]:size-[54px] [&_svg]:block [&_svg]:size-[48%] rtl:[&_svg]:-scale-x-100";
 
 const reelSlider =
   "flex w-full touch-pan-x items-end gap-[18px] overflow-x-auto overflow-y-hidden overscroll-x-contain px-0 pt-9 pb-7 [scrollbar-width:none] snap-x snap-mandatory scroll-smooth min-[750px]:gap-7 min-[750px]:pt-10 min-[750px]:pb-5 motion-reduce:scroll-auto [&::-webkit-scrollbar]:hidden";
@@ -124,7 +125,8 @@ export function LandingReel({ heading }: LandingReelProps = {}) {
     const slider = sliderRef.current;
     const card = cardRefs.current[index];
     if (!slider || !card) return;
-    const left = card.offsetLeft - (slider.clientWidth - card.offsetWidth) / 2;
+    // Measured on screen: right-to-left strips count scrollLeft below zero (UAE-G872).
+    const left = centredScrollLeft(slider, card);
     slider.scrollTo({ left, behavior: behavior === "smooth" && prefersReducedMotion() ? "instant" : behavior });
   }, []);
 
@@ -237,7 +239,7 @@ export function LandingReel({ heading }: LandingReelProps = {}) {
 
   const step = (direction: -1 | 1) => {
     const from = targetRef.current ?? settledRef.current;
-    const next = reelStepTarget(from, direction, setSize);
+    const next = reelStepTarget(from, direction, setSize, settledRef.current);
     if (next === from) return;
     targetRef.current = next;
     scrollToIndex(next, "smooth");
@@ -290,7 +292,7 @@ export function LandingReel({ heading }: LandingReelProps = {}) {
 
         <div className={reelWrap}>
           {slides.length > 1 ? (
-            <button className={`${reelArrow} left-2 min-[750px]:left-9`} type="button" onClick={() => step(-1)} aria-label={t("landing.reel.previous")}>
+            <button className={`${reelArrow} start-2 min-[750px]:start-9`} type="button" onClick={() => step(-1)} aria-label={t("landing.reel.previous")}>
               <svg viewBox="0 0 24 24" aria-hidden="true">
                 <path d="M15 18L9 12L15 6" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
               </svg>
@@ -394,7 +396,7 @@ export function LandingReel({ heading }: LandingReelProps = {}) {
           </div>
 
           {slides.length > 1 ? (
-            <button className={`${reelArrow} right-2 min-[750px]:right-9`} type="button" onClick={() => step(1)} aria-label={t("landing.reel.next")}>
+            <button className={`${reelArrow} end-2 min-[750px]:end-9`} type="button" onClick={() => step(1)} aria-label={t("landing.reel.next")}>
               <svg viewBox="0 0 24 24" aria-hidden="true">
                 <path d="M9 6L15 12L9 18" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
               </svg>
