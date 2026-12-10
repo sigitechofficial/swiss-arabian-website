@@ -2,6 +2,7 @@
 
 import { useEffect, useEffectEvent, useRef, type ReactNode, type RefObject } from "react";
 import { lockPageForOverlay } from "@/lib/layout/overlayLock";
+import { trackOverlayInHistory } from "@/lib/layout/overlayHistory";
 
 /**
  * The site's one modal dialog (UAE-G373), on the browser's own `<dialog>.showModal()`:
@@ -9,7 +10,9 @@ import { lockPageForOverlay } from "@/lib/layout/overlayLock";
  * - Tab stays inside it; Escape asks to close (`onClose`), unless `dismissible` is false;
  * - focus moves in when it opens (`initialFocus`, else its first control, else the dialog) and
  *   goes back to what had it when it closes;
- * - the page behind does not scroll while it is open.
+ * - the page behind does not scroll while it is open;
+ * - Back (browser or phone) closes it instead of leaving the page, when it can be dismissed
+ *   (UAE-G849, `src/lib/layout/overlayHistory.ts`).
  *
  * It fills the screen and is transparent: the caller draws its own backdrop and panel inside it,
  * so each sheet, drawer and modal keeps its look. Rendered only while `open`.
@@ -44,6 +47,8 @@ export function ModalDialog({
     if (dismissible) onClose();
   });
   const focusTarget = useEffectEvent(() => initialFocus?.current ?? null);
+  // A dialog that can be dismissed is closed by Back too (read when it opens).
+  const trackBack = useEffectEvent(() => (dismissible ? trackOverlayInHistory(() => requestClose()) : null));
 
   useEffect(() => {
     const dialog = ref.current;
@@ -51,6 +56,7 @@ export function ModalDialog({
     const previous = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     if (!dialog.open) dialog.showModal();
     const unlock = lockPageForOverlay();
+    const releaseHistory = trackBack();
     const target =
       focusTarget() ??
       dialog.querySelector<HTMLElement>(
@@ -67,6 +73,7 @@ export function ModalDialog({
     return () => {
       dialog.removeEventListener("cancel", onCancel);
       if (dialog.open) dialog.close();
+      releaseHistory?.();
       unlock();
       previous?.focus();
     };
