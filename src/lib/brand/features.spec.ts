@@ -47,8 +47,8 @@ afterEach(() => {
 });
 
 describe("brand features", () => {
-  it("Swiss Arabian keeps every section on", () => {
-    for (const feature of ALL) expect(swissArabian.features[feature]).toBe(true);
+  it("Swiss Arabian keeps every built section on (the gift box is not built yet, UAE-G907)", () => {
+    for (const feature of ALL) expect(swissArabian.features[feature]).toBe(feature !== "giftBox");
   });
 
   it("Sapil launches with the Journal only", () => {
@@ -92,8 +92,9 @@ describe("brand features", () => {
     expect(brandLinkEnabled("/account/rewards", sapil.features)).toBe(false);
     expect(brandLinkEnabled("/blog", sapil.features)).toBe(true);
     expect(brandLinkEnabled("/products", sapil.features)).toBe(true);
-    for (const routes of Object.values(FEATURE_ROUTES)) {
-      for (const route of routes) expect(brandLinkEnabled(route, swissArabian.features)).toBe(true);
+    for (const [feature, routes] of Object.entries(FEATURE_ROUTES)) {
+      // The gift box is not built yet: a menu link to it is dropped (UAE-G907).
+      for (const route of routes) expect(brandLinkEnabled(route, swissArabian.features)).toBe(feature !== "giftBox");
     }
   });
 
@@ -110,9 +111,10 @@ describe("brand features", () => {
   it("requireBrandFeature answers not found for a switched-off section", () => {
     expect(() => requireBrandFeature("storeLocator", sapil.features)).toThrow("NEXT_NOT_FOUND");
     expect(() => requireBrandFeature("blog", sapil.features)).not.toThrow();
-    for (const feature of ALL) {
+    for (const feature of ALL.filter((name) => name !== "giftBox")) {
       expect(() => requireBrandFeature(feature, swissArabian.features)).not.toThrow();
     }
+    expect(() => requireBrandFeature("giftBox", swissArabian.features)).toThrow("NEXT_NOT_FOUND");
   });
 
   it("drops menu links into switched-off sections (and groups left empty)", () => {
