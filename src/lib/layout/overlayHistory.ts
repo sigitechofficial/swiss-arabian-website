@@ -16,6 +16,21 @@ type Overlay = { depth: number; close: () => void };
 
 const open: Overlay[] = [];
 let listening = false;
+/**
+ * An overlay closed on the page whose entry is about to come off. The removal waits a moment: an
+ * overlay that opens again at once in the same place (React mounting a component twice in
+ * development, a drawer that mounts already open, a quick reopen) keeps the entry instead. Taking it
+ * off at once used to send a real Back that closed the overlay that had just reopened.
+ */
+let pendingRelease: { depth: number; timer: ReturnType<typeof setTimeout> } | null = null;
+
+function flushPendingRelease() {
+  if (!pendingRelease) return;
+  clearTimeout(pendingRelease.timer);
+  const { depth } = pendingRelease;
+  pendingRelease = null;
+  if (entryDepth(window.history.state) === depth) window.history.back();
+}
 
 function entryDepth(state: unknown): number {
   const depth = state && typeof state === "object" ? (state as Record<string, unknown>)[KEY] : undefined;
@@ -45,19 +60,32 @@ function listen() {
  */
 export function trackOverlayInHistory(close: () => void): () => void {
   listen();
-  const depth = (open.at(-1)?.depth ?? entryDepth(window.history.state)) + 1;
+  const base = open.at(-1)?.depth ?? (pendingRelease ? pendingRelease.depth - 1 : entryDepth(window.history.state));
+  const depth = base + 1;
+  if (pendingRelease && pendingRelease.depth === depth) {
+    // Opened again where one just closed: its entry is still there; keep it.
+    clearTimeout(pendingRelease.timer);
+    pendingRelease = null;
+  } else {
+    flushPendingRelease();
+    window.history.pushState({ ...(window.history.state ?? {}), [KEY]: depth }, "");
+  }
   const overlay: Overlay = { depth, close };
   open.push(overlay);
-  window.history.pushState({ ...(window.history.state ?? {}), [KEY]: depth }, "");
   return () => {
     const index = open.indexOf(overlay);
     if (index >= 0) open.splice(index, 1);
-    // Closed on the page (not by Back): take its entry off so Back goes to the page before.
-    if (entryDepth(window.history.state) === depth) window.history.back();
+    // Closed on the page (not by Back): its entry comes off so Back goes to the page before,
+    // unless an overlay opens again at once (see pendingRelease).
+    if (entryDepth(window.history.state) !== depth) return;
+    flushPendingRelease();
+    pendingRelease = { depth, timer: setTimeout(flushPendingRelease, 0) };
   };
 }
 
 /** Tests only. */
 export function resetOverlayHistory() {
   open.length = 0;
+  if (pendingRelease) clearTimeout(pendingRelease.timer);
+  pendingRelease = null;
 }
