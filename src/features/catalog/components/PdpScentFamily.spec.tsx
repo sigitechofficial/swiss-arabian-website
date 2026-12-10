@@ -4,8 +4,13 @@ import type { ReactNode } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const fetchProducts = vi.hoisted(() => vi.fn());
+const fetchScentGroup = vi.hoisted(() => vi.fn());
 vi.mock("next/navigation", () => ({ usePathname: () => "/" }));
-vi.mock("../api/catalog.service", () => ({ fetchProducts }));
+vi.mock("../api/catalog.service", () => ({
+  fetchProducts,
+  fetchScentGroup,
+  catalogKeys: { scentGroup: (id: string, zone: string) => ["scent-group", id, zone] },
+}));
 
 import type { CatalogProduct } from "../constants/catalogProducts";
 import { PdpScentFamily } from "./PdpScentFamily";
@@ -24,9 +29,13 @@ function wrap(children: ReactNode) {
   return <QueryClientProvider client={client}>{children}</QueryClientProvider>;
 }
 
-beforeEach(() => fetchProducts.mockReset());
+beforeEach(() => {
+  fetchProducts.mockReset();
+  fetchScentGroup.mockReset();
+  fetchScentGroup.mockResolvedValue([]);
+});
 
-/** UAE-G183: the "Scent:" picker lists only products of the same family. */
+/** UAE-G183: only products of the same family. UAE-G201: other perfumes, not a choice of this one. */
 describe("PdpScentFamily", () => {
   it("asks for the backend's family code and lists the family", async () => {
     fetchProducts.mockResolvedValue({
@@ -116,5 +125,24 @@ describe("PdpScentFamily", () => {
     expect(fetchProducts).not.toHaveBeenCalled();
     expect(container).toBeEmptyDOMElement();
     expect(screen.queryByRole("list")).toBeNull();
+  });
+  it("is a list of other perfumes of the family: this product and its own bottles are left out, nothing is selected (UAE-G201)", async () => {
+    fetchProducts.mockResolvedValue({
+      products: [
+        { id: "p1", slug: "shaghaf-oud-marine", title: "Shaghaf Oud Marine" },
+        { id: "p1-cpo", slug: "shaghaf-oud-marine-cpo", title: "Shaghaf Oud Marine CPO" },
+        { id: "p2", slug: "ocean-oud", title: "Ocean Oud" },
+      ],
+    });
+    // The "Bottles and sizes" row's group: the same scent in another bottle.
+    fetchScentGroup.mockResolvedValue([{ id: "p1" }, { id: "p1-cpo" }]);
+    render(
+      wrap(<PdpScentFamily current={current} familyCode="marine-woody" zoneCode="UAE" />),
+    );
+    expect(await screen.findByText("From the same fragrance family")).toBeInTheDocument();
+    await waitFor(() => expect(screen.queryByText("Shaghaf Oud Marine CPO")).toBeNull());
+    expect(screen.getByText("Ocean Oud")).toBeInTheDocument();
+    expect(screen.queryByText("Shaghaf Oud Marine")).toBeNull();
+    expect(screen.getByRole("link", { name: /Ocean Oud/ })).not.toHaveAttribute("aria-current");
   });
 });
