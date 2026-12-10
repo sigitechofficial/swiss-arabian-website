@@ -14,6 +14,7 @@ import { offerLineForCard } from "@/features/promotions/types/discovery";
 import { OfferLineMark } from "@/features/promotions/components/OfferLineMark";
 import { AssistantCopyProvider, chatWordingLocale, useAssistantCopy, useChatTranslator } from "@/features/assistant/assistantCopy";
 import { toLocale } from "@/lib/i18n/locales";
+import { withoutBidiIsolates } from "@/lib/i18n/messages";
 import {
   clearAssistantHistory,
   fetchAssistantHistory,
@@ -54,6 +55,8 @@ import { ChatBagNext } from "./ChatBagNext";
 import { displayProductName } from "./productName";
 import { ChatStockAlert } from "./ChatStockAlert";
 import { AssistantLauncherButton } from "./AssistantLauncher";
+import { AssistantPanelFrame } from "./AssistantPanelFrame";
+import { useMediaQuery } from "@/hooks/useMediaQuery";
 
 /** The product page the shopper is on ("/products/<handle>", with or without a language prefix). */
 function productSlugFrom(pathname: string | null): string | null {
@@ -591,6 +594,10 @@ export function AssistantWidget({
   const [guestFormOpen, setGuestFormOpen] = useState(false);
   const [retentionDays, setRetentionDays] = useState<number | null>(null);
   const panelId = useId();
+  const titleId = `${panelId}-title`;
+  // Phones: the panel covers most of the screen, so it is a modal dialog (UAE-G882); wider screens
+  // keep a floating panel beside the page. Same breakpoint as the panel's sm: layout.
+  const phone = useMediaQuery("(max-width: 639.98px)");
   const [open, setOpen] = useState(false);
   const launcherRef = useRef<HTMLButtonElement>(null);
   // The launcher always says what it is ("Ask our AI Advisor"), and while the chat is closed a soft ring
@@ -1037,7 +1044,8 @@ export function AssistantWidget({
   const submit = useCallback(
     /** `tapped`: the text is one of the chat's own buttons, not typed (answered faster, G84). */
     async (raw: string, tapped = false) => {
-      const text = raw.trim();
+      // Plain text to the server: no bidi marks from the wording around a value (Arabic pages).
+      const text = withoutBidiIsolates(raw).trim();
       if (!text || busy || sending.current) return;
       sending.current = true;
       setDraft("");
@@ -1225,10 +1233,12 @@ export function AssistantWidget({
   return (
     <AssistantCopyProvider translator={copy}>
       {open ? (
+        <AssistantPanelFrame modal={phone} onClose={() => setOpen(false)} labelledBy={titleId} initialFocus={inputRef}>
         <section
           id={panelId}
-          role="dialog"
-          aria-label={title}
+          // Inside the modal frame the <dialog> is the dialog; on its own the panel is a non-modal one.
+          role={phone ? undefined : "dialog"}
+          aria-labelledby={phone ? undefined : titleId}
           data-assistant-panel
           // Above the fixed site header (z-200), below on-site pop-ups (z-210/220).
           className={`fixed inset-x-0 bottom-0 z-[205] flex h-[88dvh] flex-col overflow-hidden rounded-t-[1.25rem] border border-black/[0.08] bg-cream text-brand-ink shadow-[0_30px_80px_-20px_rgba(40,20,10,0.35)] sm:inset-x-auto sm:bottom-[calc(4.75rem+var(--sa-bottom-bar,0px))] sm:end-4 sm:h-[min(calc(100dvh-11rem),46rem)] sm:w-[26rem] sm:rounded-[1.25rem] sa-assistant-pop sa-assistant-font ${assistantFont.variable}`}
@@ -1238,7 +1248,7 @@ export function AssistantWidget({
             <span className={`absolute inset-x-0 top-0 h-[3px] ${accent}`} aria-hidden="true" />
             <AssistantAvatar size={38} accent={accent} online />
             <div className="min-w-0 flex-1">
-              <h2 className="m-0 truncate text-label font-semibold leading-tight">{title}</h2>
+              <h2 id={titleId} className="m-0 truncate text-label font-semibold leading-tight">{title}</h2>
               <p className="m-0 mt-0.5 truncate text-caption leading-tight text-brand-ink/55">{copy("assistant.status")}</p>
             </div>
             <div className="flex shrink-0 items-center gap-1">
@@ -1706,6 +1716,7 @@ export function AssistantWidget({
             </p>
           </form>
         </section>
+        </AssistantPanelFrame>
       ) : null}
 
       <AssistantLauncherButton

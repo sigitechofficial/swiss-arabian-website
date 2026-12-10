@@ -1,5 +1,5 @@
 import en from "@/messages/en.json";
-import { DEFAULT_LOCALE, intlLocale, isLocale, type ShopLocale } from "./locales";
+import { DEFAULT_LOCALE, intlLocale, isLocale, isRtl, type ShopLocale } from "./locales";
 
 /**
  * UI wording: one JSON file per locale in `src/messages/{locale}.json`.
@@ -96,11 +96,36 @@ function sameValue(a: MessageValue, b: MessageValue | undefined): boolean {
   return true;
 }
 
-function fill(template: string, values?: MessageValues): string {
+/** First-strong isolate … pop directional isolate: a value keeps its own direction inside the sentence. */
+const FSI = "\u2068";
+const PDI = "\u2069";
+
+/** A plain number ("3", "1,234") or right-to-left words only: already reads right in an Arabic sentence. */
+const PLAIN_NUMBER = /^[\d.,\u066B\u066C]+$/;
+const RTL_WORDS_ONLY = /^[\s\u0590-\u08FF\uFB1D-\uFDFF\uFE70-\uFEFF]+$/;
+
+function needsIsolate(value: string): boolean {
+  return value !== "" && !PLAIN_NUMBER.test(value) && !RTL_WORDS_ONLY.test(value);
+}
+
+/**
+ * Fills `{name}` with its value. `isolate` (right-to-left pages): a value that can reorder (Latin
+ * words, "+965 …", an email, "#SA-1001", "AED 250.00") becomes a bidi isolate, so it keeps its own
+ * order and never mixes with the Arabic around it (UAE-G922: the phone number read reordered).
+ * Like Fluent's `useIsolating`. The marks are invisible and not read aloud.
+ */
+function fill(template: string, values?: MessageValues, isolate = false): string {
   if (!values) return template;
-  return template.replace(/\{(\w+)\}/g, (match, name: string) =>
-    name in values ? String(values[name]) : match,
-  );
+  return template.replace(/\{(\w+)\}/g, (match, name: string) => {
+    if (!(name in values)) return match;
+    const value = String(values[name]);
+    return isolate && needsIsolate(value) ? `${FSI}${value}${PDI}` : value;
+  });
+}
+
+/** The bidi marks `fill` adds, removed: for text that leaves the page (sent to a server). */
+export function withoutBidiIsolates(text: string): string {
+  return text.replace(/[\u2066-\u2069]/g, "");
 }
 
 function pluralCategory(locale: string, count: number): Intl.LDMLPluralRule {
@@ -120,7 +145,8 @@ export function formatMessage(
 ): string {
   const entry = messages[key] ?? ENGLISH[key];
   if (entry === undefined) return key;
-  if (typeof entry === "string") return fill(entry, values);
+  const isolate = isRtl(locale);
+  if (typeof entry === "string") return fill(entry, values, isolate);
   const count = Number(values?.count ?? 0);
   // Exact zero gets its own form where a translation has one ("No products").
   const form =
@@ -129,7 +155,7 @@ export function formatMessage(
     entry.other;
   // A plural's count reads in the page's number format, with Latin digits like prices.
   const shown = typeof values?.count === "number" ? { ...values, count: formatCount(locale, values.count) } : values;
-  return fill(form, shown);
+  return fill(form, shown, isolate);
 }
 
 function formatCount(locale: string, count: number): string {

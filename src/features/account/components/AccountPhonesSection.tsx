@@ -101,7 +101,7 @@ export function AccountPhonesSection() {
     <div className="mt-8">
       <h2 className="text-body font-semibold text-sa-primary">{t("account.phones")}</h2>
       <p className="mt-1 text-caption text-sa-secondary">
-        {user?.phoneE164 ? t("account.phonesNoteNumber", { phone: user.phoneE164 }) : t("account.phonesNote")}
+        {user?.phoneE164 ? t("account.phonesNoteNumber", { phone: formatPhoneNumber(user.phoneE164) }) : t("account.phonesNote")}
       </p>
 
       {list.isPending ? (

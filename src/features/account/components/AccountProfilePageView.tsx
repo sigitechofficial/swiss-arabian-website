@@ -49,7 +49,10 @@ function DetailRow({
     <div className="flex items-start justify-between gap-4 border-b border-sa-border py-5">
       <div className="min-w-0">
         <p className="text-caption font-semibold text-sa-primary">{label}</p>
-        <p className="mt-1 truncate text-label text-sa-secondary">{value}</p>
+        {/* Its own direction: an email or a Latin name on an Arabic page is cut at its end (UAE-G922). */}
+        <p dir="auto" className="mt-1 truncate text-label text-sa-secondary [text-align:match-parent]">
+          {value}
+        </p>
       </div>
       {editHref ? (
         <LocaleLink href={editHref} className={editClass} aria-label={t("account.editNamed", { name: label })}>
