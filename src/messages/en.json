@@ -479,6 +479,7 @@
   "orders.cancel.partialDisabled": "Cancelling some items isn't available for this order. You can cancel the whole order, or return items after delivery.",
   "orders.cancel.notPaid": "This order is still waiting for payment, so it can only be cancelled as a whole.",
   "orders.line.cancelled": "Cancelled",
+  "orders.notFoundTitle": "Order not found",
   "orders.notFound": "We couldn’t find this order.",
   "orders.loadingOne": "Loading your order…",
   "orders.backToHistory": "Back to Purchase History",
