@@ -11,6 +11,7 @@ import { AssistantHost } from "@/components/layout/AssistantHost";
 import { OnsiteMessageHost } from "@/components/layout/OnsiteMessageHost";
 import { PlatformTracker } from "@/components/layout/PlatformTracker";
 import { WebVitalsTracker } from "@/components/layout/WebVitalsTracker";
+import { NavigationProgress } from "@/components/layout/NavigationProgress";
 import { getBrand } from "@/lib/brand";
 import { loadRequestBrandIdentity } from "@/lib/seo/catalogPage";
 import { resolveCatalogMarketFor } from "@/lib/seo/serverMarket";
@@ -241,6 +242,7 @@ export default async function RootLayout({
         ) : null}
       </head>
       <body className="flex min-h-dvh flex-col">
+        <NavigationProgress />
         <AnalyticsScripts ids={integrations.analytics} context={analyticsContext} />
         <AppProviders
           storefrontHost={storefrontHost}
