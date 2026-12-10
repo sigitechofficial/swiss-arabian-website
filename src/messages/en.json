@@ -2964,6 +2964,10 @@
   "pdp.buyBox.notes": "Featured notes",
   "pdp.otherBottles.title": "Bottles and sizes",
   "pdp.otherBottles.soldOut": "Out of stock",
+  "catalog.countShort": {
+    "one": "{count} product",
+    "other": "{count} products"
+  },
   "pdp.fewLeft": {
     "one": "Only {count} left",
     "other": "Only {count} left"
@@ -3333,6 +3337,8 @@
   "landing.reel.next": "Next video",
   "blog.pagination.label": "Blog pages",
   "cms.banner.label": "Promotion",
+  "landing.hero.pause": "Pause the slideshow",
+  "landing.hero.play": "Play the slideshow",
   "landing.reel.play": "Play video",
   "landing.reel.pause": "Pause video",
   "landing.reel.mute": "Mute video",

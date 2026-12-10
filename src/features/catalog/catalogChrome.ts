@@ -104,11 +104,15 @@ export const filtersButton =
   "hidden cursor-pointer items-center gap-[0.4rem] rounded-full border border-[var(--line)] bg-white px-4 text-label font-semibold tracking-[0.04em] text-[var(--ink)]! max-[860px]:inline-flex max-[860px]:min-h-9 max-[860px]:px-[0.85rem] max-[860px]:text-caption";
 
 export const catalogCount =
-  "m-0 min-w-0 flex-1 truncate text-body-sm text-[var(--ink-2,#6b5f53)] max-[860px]:text-center max-[860px]:text-caption";
+  "m-0 min-w-0 flex-1 truncate text-body-sm text-[var(--ink-2,#6b5f53)] max-[860px]:text-center max-[860px]:text-caption max-[359px]:whitespace-normal max-[359px]:leading-tight";
+
+export const catalogCountLong = "max-[860px]:hidden";
+
+export const catalogCountShort = "hidden max-[860px]:inline";
 
 /** Below 860 px the sort sits in the toolbar's one row; its "Sort by" label is for screen readers. */
 export const catalogSort =
-  "inline-flex min-w-0 flex-none items-center gap-[0.6rem] max-[860px]:max-w-[46%] max-[860px]:gap-0";
+  "inline-flex min-w-0 flex-none items-center gap-[0.6rem] max-[860px]:max-w-[50%] max-[860px]:gap-0";
 
 export const catalogSortLabel =
   "text-caption font-semibold tracking-[var(--tracking-mid)] text-copper uppercase max-[860px]:sr-only";
