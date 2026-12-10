@@ -312,6 +312,15 @@ describe("proxy: a market without a website of its own lives at /~CODE on the sh
   const tree = (response: Response) => new URL(response.headers.get("x-middleware-rewrite") ?? "").pathname;
   const setCookies = (response: Response) => response.headers.getSetCookie();
 
+  it("serves the brand's web app manifest on the address and on a market's /~CODE address (UAE-G879)", async () => {
+    registry.lookup = root();
+    for (const path of ["/manifest.webmanifest", "/~KWT/manifest.webmanifest"]) {
+      const response = await proxy(request(path, {}, BASE));
+      expect(response.headers.get("location")).toBeNull();
+      expect(tree(response)).toBe("/swissarabian.com/manifest.webmanifest");
+    }
+  });
+
   it("serves /~KWT pages in KWT's tree for everyone, whatever their cookies or country (no redirect)", async () => {
     registry.lookup = root();
     const shopper = await proxy(

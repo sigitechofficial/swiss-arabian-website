@@ -72,7 +72,9 @@ const SIGN_IN_HANDLER = "/api/storefront-auth";
 const INTERNAL_TREE_PATH = /^\/[a-z0-9-]+(?:\.[a-z0-9-]+)+(?:__\d{1,5})?(?:~[A-Za-z0-9_-]+)?\/./i;
 
 /** Per-site files at the root of each address (route handlers under `[site]`). */
-const SITE_FILES = new Set(["/robots.txt", "/sitemap.xml"]);
+const SITE_FILES = new Set(["/robots.txt", "/sitemap.xml", "/manifest.webmanifest"]);
+/** Files of the brand, the same on every market's address (`/~KWT/manifest.webmanifest` too). */
+const BRAND_FILES = new Set(["/manifest.webmanifest"]);
 
 /** The 404 for an address that is not one of the brand's websites. */
 function unknownSite(): NextResponse {
@@ -295,9 +297,9 @@ export async function proxy(request: NextRequest) {
   // robots.txt / sitemap.xml belong to each address, root domains included
   // (a root domain's robots.txt lists its market websites' sitemaps). A market on
   // the shared address has its own sitemap (`/~KWT/sitemap.xml`).
-  if (SITE_FILES.has(page) && (!segment || page === "/sitemap.xml")) {
+  if (SITE_FILES.has(page) && (!segment || page === "/sitemap.xml" || BRAND_FILES.has(page))) {
     const url = request.nextUrl.clone();
-    url.pathname = `/${segment ? treeKey : siteKey}${page}`;
+    url.pathname = `/${segment && !BRAND_FILES.has(page) ? treeKey : siteKey}${page}`;
     return NextResponse.rewrite(url);
   }
 

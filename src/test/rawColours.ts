@@ -15,6 +15,16 @@ export function countRawColours(code: string): number {
 
 const SKIP = /\.(test|spec)\.tsx?$|\.d\.ts$/;
 
+/**
+ * Brand definitions (`lib/brand/brands/<brand>.ts`) hold the browser bar and app colours
+ * (`appColors`, UAE-G879): the viewport and the web app manifest need plain colour values, which
+ * no stylesheet token can give. Only that object is not counted (any other colour in the file is);
+ * instead each must be a colour of the brand's own token stylesheet (`rawColours.guard.test.ts`),
+ * so it cannot drift from it.
+ */
+const BRAND_DEFINITION = /^lib\/brand\/brands\/[^/]+\.ts$/;
+const APP_COLOURS = /appColors:\s*\{[^}]*\}/g;
+
 /** `{ "<path under src>": count }` for every TypeScript file with at least one raw colour. */
 export function rawColoursBySrcFile(srcDir: string): Record<string, number> {
   const out: Record<string, number> = {};
@@ -24,8 +34,10 @@ export function rawColoursBySrcFile(srcDir: string): Record<string, number> {
       if (entry.isDirectory()) {
         walk(full);
       } else if (/\.tsx?$/.test(entry.name) && !SKIP.test(entry.name)) {
-        const count = countRawColours(readFileSync(full, "utf8"));
-        if (count > 0) out[path.relative(srcDir, full).split(path.sep).join("/")] = count;
+        const rel = path.relative(srcDir, full).split(path.sep).join("/");
+        const code = readFileSync(full, "utf8");
+        const count = countRawColours(BRAND_DEFINITION.test(rel) ? code.replace(APP_COLOURS, "") : code);
+        if (count > 0) out[rel] = count;
       }
     }
   };

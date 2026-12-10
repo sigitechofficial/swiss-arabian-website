@@ -78,7 +78,9 @@ html:is(:lang(ar), :lang(fa), :lang(ur), :lang(ps), :lang(sd), :lang(ug), :lang(
      Regular: "BentonSans Regular", "Benton Sans Wide", ui-sans-serif, system-ui, sans-serif */
   --font-site: "Benton Sans Wide", "BentonSansWide", "Benton Sans Wide Fallback", ui-sans-serif, system-ui, sans-serif;
   --chrome-content-max: 1200px;
-  --chrome-edge: 1rem;
+  /* The page gutter. The page is drawn under the phone's notch and rounded corners (viewport-fit=cover,
+     UAE-G879), so in landscape the gutter is at least the notch's inset: nothing sits under it. */
+  --chrome-edge: max(1rem, env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px));
   /* The fixed header's height before the header measures itself (useNavbarChrome): the values
      it measures at each width, so the first paint already leaves the right space and nothing
      moves when it measures (UAE-G912: a 148px guess on a 76px phone header moved every page
@@ -137,7 +139,7 @@ html:is(:lang(ar), :lang(fa), :lang(ur), :lang(ps), :lang(sd), :lang(ug), :lang(
 }
 
 @media (min-width: 768px) {
-  :root { --chrome-edge: 1.5rem; }
+  :root { --chrome-edge: max(1.5rem, env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px)); }
 }
 
 /* The site's type scale (UAE-G838), mobile first: every text size is one of these steps, and none is

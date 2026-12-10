@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { notFound } from "next/navigation";
 import { ServerInlineScript } from "@/components/layout/ServerInlineScript";
 import { InsiderScripts } from "@/components/layout/InsiderScripts";
@@ -84,9 +84,25 @@ export async function generateMetadata({
       icon: brand.favicon || site.icons.favicon,
       apple: brand.favicon || site.icons.appleTouchIcon,
     },
+    // The brand's web app manifest (name, colours, icons): src/app/[site]/manifest.webmanifest.
+    manifest: "/manifest.webmanifest",
     robots: seoIndexingEnabled()
       ? { index: true, follow: true }
       : { index: false, follow: false },
+  };
+}
+
+/**
+ * Phones draw the page under the notch and the home bar, so the safe-area paddings (bottom bars,
+ * sheets, the page gutter) take effect, and the browser bar takes the brand's colour (UAE-G879).
+ */
+export async function generateViewport(): Promise<Viewport> {
+  const site = getBrand(await siteHost());
+  return {
+    width: "device-width",
+    initialScale: 1,
+    viewportFit: "cover",
+    themeColor: site.appColors.theme,
   };
 }
 
