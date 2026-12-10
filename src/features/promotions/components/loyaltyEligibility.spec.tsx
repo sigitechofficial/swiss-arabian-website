@@ -12,6 +12,7 @@ import { MoneySummary } from "./MoneySummary";
 import { OfferLanding } from "./OfferLanding";
 import type { PromotionDiscovery } from "../types/discovery";
 import type { PromotionSnapshotV1 } from "../types/promotions";
+import { aed } from "@/test/money";
 
 const discoveryState = vi.hoisted(() => ({
   data: null as PromotionDiscovery | null,
@@ -225,7 +226,7 @@ describe("FE-L6 promotion surfaces", () => {
       </>,
     );
     expect(screen.getByText("Gold member saving")).toBeInTheDocument();
-    expect(screen.getAllByText("−AED 25.00").length).toBeGreaterThan(0);
+    expect(screen.getAllByText(`−${aed("25.00")}`).length).toBeGreaterThan(0);
     expect(screen.queryByText("Gold Member Price")).not.toBeInTheDocument();
   });
 

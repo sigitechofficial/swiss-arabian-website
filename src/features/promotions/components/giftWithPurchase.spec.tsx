@@ -11,6 +11,7 @@ import { HistoricalGiftNote } from "@/features/orders/components/HistoricalGiftN
 import { matchGiftProduct } from "../hooks/useGiftCatalog";
 import { awardedGiftLines, giftUnitPrice } from "../utils/giftWithPurchase";
 import type { PromotionSnapshotV1 } from "../types/promotions";
+import { aed, aedPattern } from "@/test/money";
 
 const select = vi.hoisted(() => vi.fn());
 
@@ -169,7 +170,7 @@ describe("gift with purchase", () => {
       "src",
       "/rose.png",
     );
-    expect(screen.getByText("AED 17.00")).toBeInTheDocument();
+    expect(screen.getByText(`${aed("17.00")}`)).toBeInTheDocument();
     expect(screen.getByText("Free")).toBeInTheDocument();
     expect(screen.queryByText(sourceSku)).not.toBeInTheDocument();
     expect(promo.gifts?.[0]?.giftItems[0]?.sku).toBe(sourceSku);
@@ -258,13 +259,13 @@ describe("gift with purchase", () => {
         />
       </>,
     );
-    expect(screen.getAllByText("−AED 50.00").length).toBeGreaterThan(0);
+    expect(screen.getAllByText(`−${aed("50.00")}`).length).toBeGreaterThan(0);
     expect(screen.getByText("Discount")).toBeInTheDocument();
     expect(screen.getByText("Eid 10%")).toBeInTheDocument();
     expect(screen.getByText(/Sample Perfume/)).toBeInTheDocument();
-    expect(screen.getByText(/AED 0\.00/)).toBeInTheDocument();
-    expect(screen.getByText("AED 500.00")).toBeInTheDocument();
-    expect(screen.getByText("AED 450.00")).toBeInTheDocument();
+    expect(screen.getByText(aedPattern("0.00"))).toBeInTheDocument();
+    expect(screen.getByText(`${aed("500.00")}`)).toBeInTheDocument();
+    expect(screen.getByText(`${aed("450.00")}`)).toBeInTheDocument();
   });
 
   it("keeps the gift on the checkout snapshot", () => {

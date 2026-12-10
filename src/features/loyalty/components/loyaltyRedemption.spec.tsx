@@ -16,6 +16,7 @@ import {
 import { LoyaltyDrawerNote } from "./LoyaltyDrawerNote";
 import { LoyaltyRedemptionEditor } from "./LoyaltyRedemptionEditor";
 import { hasOrderLoyaltySection, OrderRewardNote } from "./OrderRewardNote";
+import { aed, aedSource } from "@/test/money";
 
 const applyCartLoyaltyRedemption = vi.hoisted(() => vi.fn());
 const removeCartLoyaltyRedemption = vi.hoisted(() => vi.fn());
@@ -162,7 +163,7 @@ describe("cart rewards editor", () => {
       </Wrapper>,
     );
     expect(
-      await screen.findByText(/Available 5,420 points · worth AED 54.20/),
+      await screen.findByText(new RegExp(`Available 5,420 points · worth ${aedSource("54.20")}`)),
     ).toBeInTheDocument();
     expect(screen.queryByText(/0\.010000/)).not.toBeInTheDocument();
   });
@@ -205,7 +206,7 @@ describe("cart rewards editor", () => {
       </Wrapper>,
     );
     expect(
-      await screen.findByText(/Available 5,420 points · worth AED 54.20/),
+      await screen.findByText(new RegExp(`Available 5,420 points · worth ${aedSource("54.20")}`)),
     ).toBeInTheDocument();
     expect(screen.queryByText("95.24")).not.toBeInTheDocument();
     expect(screen.queryByText(/store points/i)).not.toBeInTheDocument();
@@ -271,7 +272,7 @@ describe("cart rewards editor", () => {
       </Wrapper>,
     );
     expect(await screen.findByText("200 points applied")).toBeInTheDocument();
-    expect(screen.getByText("−AED 2.00")).toBeInTheDocument();
+    expect(screen.getByText(`−${aed("2.00")}`)).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Change" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Remove" })).toBeInTheDocument();
   });
@@ -436,11 +437,11 @@ describe("money summary loyalty line", () => {
       "Amount due",
     ]);
     expect(screen.getByText("Amount due").nextElementSibling).toHaveTextContent(
-      "AED 140.00",
+      `${aed("140.00")}`,
     );
     expect(
       screen.getByText("Reward points").nextElementSibling,
-    ).toHaveTextContent("−AED 10.00");
+    ).toHaveTextContent(`−${aed("10.00")}`);
   });
 
   it("does not subtract loyalty in the browser", () => {
@@ -458,14 +459,14 @@ describe("money summary loyalty line", () => {
       />,
     );
     expect(screen.getByText("Total").nextElementSibling).toHaveTextContent(
-      "AED 200.00",
+      `${aed("200.00")}`,
     );
     expect(screen.getByText("Amount due").nextElementSibling).toHaveTextContent(
-      "AED 190.00",
+      `${aed("190.00")}`,
     );
     expect(
       screen.getByText("Amount due").nextElementSibling,
-    ).not.toHaveTextContent("AED 180.00");
+    ).not.toHaveTextContent(`${aed("180.00")}`);
   });
 });
 
@@ -547,7 +548,7 @@ describe("order confirmation redemption", () => {
     ).toBeInTheDocument();
     expect(screen.getByText("You used")).toBeInTheDocument();
     expect(screen.getByText("4,999 points")).toBeInTheDocument();
-    expect(screen.getByText("AED 49.99")).toBeInTheDocument();
+    expect(screen.getByText(`${aed("49.99")}`)).toBeInTheDocument();
     expect(screen.queryByText(/points pending/)).not.toBeInTheDocument();
     expect(screen.queryByText("You earned")).not.toBeInTheDocument();
   });
@@ -583,7 +584,7 @@ describe("order confirmation redemption", () => {
     render(<OrderRewardNote reward={reward} />);
     expect(screen.getByText("You used")).toBeInTheDocument();
     expect(screen.getByText("2,000 points")).toBeInTheDocument();
-    expect(screen.getByText("AED 20.00")).toBeInTheDocument();
+    expect(screen.getByText(`${aed("20.00")}`)).toBeInTheDocument();
     expect(screen.getByText("You earned")).toBeInTheDocument();
     expect(screen.getByText("1,400 points pending")).toBeInTheDocument();
   });

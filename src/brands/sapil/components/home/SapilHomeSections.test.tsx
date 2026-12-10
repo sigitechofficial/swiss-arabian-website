@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { CmsSection } from "@/features/cms/types/cmsHome.types";
 import { FIXTURE_HOME_SECTIONS, FIXTURE_PRODUCTS } from "./fixtures";
 import { SapilHomeSections } from "./SapilHomeSections";
+import { aed } from "@/test/money";
 
 const addToCart = vi.hoisted(() => vi.fn());
 const settings = vi.hoisted(() => ({
@@ -103,7 +104,7 @@ describe("SapilHomeSections", () => {
     expect(screen.getAllByRole("button", { expanded: true })).toHaveLength(1);
     expect(screen.getByText(/small price/)).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /Shop the edit/ })).toHaveAttribute("href", "/products?under=99");
-    expect(screen.getByRole("link", { name: "Under AED 50" })).toHaveAttribute("href", "/products?under=50");
+    expect(screen.getByRole("link", { name: `Under ${aed("50")}` })).toHaveAttribute("href", "/products?under=50");
     expect(screen.getByText("ships free")).toBeInTheDocument();
   });
 

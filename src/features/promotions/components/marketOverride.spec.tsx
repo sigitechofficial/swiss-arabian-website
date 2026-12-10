@@ -17,6 +17,7 @@ import {
   type PromotionSnapshotV1,
 } from "../types/promotions";
 import { offerQualificationMessage } from "../utils/qualificationCopy";
+import { aed, sarText } from "@/test/money";
 
 vi.mock("next/navigation", () => ({
   usePathname: () => "/cart",
@@ -126,7 +127,7 @@ describe("effective market quote", () => {
       />,
     );
     expect(screen.getByText("15% off")).toBeInTheDocument();
-    expect(screen.getByText("−SAR 30.00")).toBeInTheDocument();
+    expect(screen.getByText(`−${sarText("30.00")}`)).toBeInTheDocument();
     expect(screen.queryByText(/20%/)).not.toBeInTheDocument();
   });
 
@@ -192,7 +193,7 @@ describe("effective market quote", () => {
       />,
     );
     expect(screen.getByText("All products 15% off")).toBeInTheDocument();
-    expect(screen.getByText("−AED 15.00")).toBeInTheDocument();
+    expect(screen.getByText(`−${aed("15.00")}`)).toBeInTheDocument();
   });
 
   it("uses only the current quote giftOptions", () => {
@@ -260,7 +261,7 @@ describe("effective market quote", () => {
     });
     expect(appliedPromotionView(item).amount).toBe(25);
     render(<AppliedCampaigns snapshot={quote({ applied: [item] })} />);
-    expect(screen.getByText("−AED 25.00")).toBeInTheDocument();
+    expect(screen.getByText(`−${aed("25.00")}`)).toBeInTheDocument();
   });
 
   it("shows each market's server shipping discount", () => {
@@ -286,7 +287,7 @@ describe("effective market quote", () => {
     );
     expect(
       screen.getByText("Shipping discount").nextElementSibling,
-    ).toHaveTextContent("−AED 50.00");
+    ).toHaveTextContent(`−${aed("50.00")}`);
   });
 
   it("keeps cart totals and checkout payable on the server figures", () => {
@@ -303,13 +304,13 @@ describe("effective market quote", () => {
       />,
     );
     expect(screen.getByText("Subtotal").nextElementSibling).toHaveTextContent(
-      "AED 200.00",
+      `${aed("200.00")}`,
     );
     expect(screen.getByText("Total").nextElementSibling).toHaveTextContent(
-      "AED 230.00",
+      `${aed("230.00")}`,
     );
     expect(screen.getByText("Amount due").nextElementSibling).toHaveTextContent(
-      "AED 150.00",
+      `${aed("150.00")}`,
     );
     const stale = quote({
       totals: { discountTotal: "20", amountPayable: "99.00" },

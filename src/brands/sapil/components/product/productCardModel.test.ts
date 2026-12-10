@@ -10,6 +10,7 @@ import {
   toSapilCardModel,
 } from "./productCardModel";
 import { formatSapilPrice } from "../shared/money";
+import { aed } from "@/test/money";
 
 const messages = Object.fromEntries(
   Object.entries(ENGLISH).flatMap(([area, entries]) => Object.entries(entries).map(([k, v]) => [`${area}.${k}`, v])),
@@ -32,8 +33,8 @@ const berry: ProductSummary = {
 
 describe("productCardModel", () => {
   it("formats prices like v9 in English and with Intl elsewhere", () => {
-    expect(formatSapilPrice(63, "AED", "en")).toBe("AED 63");
-    expect(formatSapilPrice(19.75, "AED", "en")).toBe("AED 19.75");
+    expect(formatSapilPrice(63, "AED", "en")).toBe(`${aed("63")}`);
+    expect(formatSapilPrice(19.75, "AED", "en")).toBe(`${aed("19.75")}`);
     expect(formatSapilPrice(63, "AED", "ar")).toMatch(/٦٣|63/);
     expect(formatSapilPrice(10.12, "KWD", "en")).toBe("KWD 10.120");
     expect(formatSapilPrice("10.000", "KWD", "en")).toBe("KWD 10");
@@ -64,8 +65,8 @@ describe("productCardModel", () => {
       name: "Berry Crush",
       href: "/products/berry-crush",
       tile: "pink",
-      price: "AED 63",
-      was: "AED 90",
+      price: `${aed("63")}`,
+      was: `${aed("90")}`,
       discountPercent: 30,
       tags: ["EDP", "Unisex"],
       shape: "bottle",

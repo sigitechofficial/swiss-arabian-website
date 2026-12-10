@@ -12,6 +12,7 @@ import {
 } from "../types/loyalty";
 import { OrderRewardNote } from "./OrderRewardNote";
 import { RewardsAccountView } from "./RewardsAccountView";
+import { aed } from "@/test/money";
 
 const fetchLoyaltyWallet = vi.hoisted(() => vi.fn());
 const fetchLoyaltyTransactions = vi.hoisted(() => vi.fn());
@@ -144,7 +145,7 @@ describe("L4 rewards debt presentation", () => {
     );
     renderRewards();
     expect(await screen.findByText("200")).toBeInTheDocument();
-    expect(screen.getByText("AED 2.00")).toBeInTheDocument();
+    expect(screen.getByText(`${aed("2.00")}`)).toBeInTheDocument();
     expect(screen.getByText("300 points")).toBeInTheDocument();
     expect(screen.queryByText("−100")).not.toBeInTheDocument();
   });
@@ -333,10 +334,10 @@ describe("L4 order reward after-sale presentation", () => {
     );
     expect(screen.getByText("You used")).toBeInTheDocument();
     expect(screen.getByText("2,000 points")).toBeInTheDocument();
-    expect(screen.getByText("AED 20.00")).toBeInTheDocument();
+    expect(screen.getByText(`${aed("20.00")}`)).toBeInTheDocument();
     expect(screen.getByText("Returned after refund")).toBeInTheDocument();
     expect(screen.getByText("1,000 points")).toBeInTheDocument();
-    expect(screen.getByText("AED 10.00")).toBeInTheDocument();
+    expect(screen.getByText(`${aed("10.00")}`)).toBeInTheDocument();
     expect(screen.getByText("Net points used")).toBeInTheDocument();
     expect(screen.getByText("1,000")).toBeInTheDocument();
   });

@@ -22,6 +22,7 @@ import {
   selectVariant,
   SubscriptionRuleError,
 } from "./subscriptionRules";
+import { aed } from "@/test/money";
 
 const products: PlanProduct[] = [
   { variantId: "v-cheap", productId: "p1", sku: "LOW", name: "Low" },
@@ -40,7 +41,7 @@ function memoryStore() {
 
 describe("subscription rules", () => {
   it("shows the fixed monthly fee exactly", () => {
-    expect(planFeeLabel("65.00", "AED", "MONTH")).toBe("AED 65.00 / month");
+    expect(planFeeLabel("65.00", "AED", "MONTH")).toBe(`${aed("65.00")} / month`);
     expect(planFeeLabel("150.00", "AED", "MONTH")).not.toContain("1449");
   });
 
@@ -54,9 +55,9 @@ describe("subscription rules", () => {
     });
     expect(lines).toMatchObject({
       available: true,
-      subscription: "Subscription AED 65.00/month",
+      subscription: `Subscription ${aed("65.00")}/month`,
       shipping: "Shipping included",
-      total: "Total AED 65.00/month",
+      total: `Total ${aed("65.00")}/month`,
       totalAmount: "65.00",
     });
   });
@@ -71,8 +72,8 @@ describe("subscription rules", () => {
     });
     expect(lines).toMatchObject({
       available: true,
-      shipping: "Shipping AED 10.00/month",
-      total: "Total AED 75.00/month",
+      shipping: `Shipping ${aed("10.00")}/month`,
+      total: `Total ${aed("75.00")}/month`,
       totalAmount: "75.00",
     });
   });
@@ -274,7 +275,7 @@ describe("subscription rules", () => {
     });
     const text = lines.join(" ");
     expect(text).toContain("Pending activation");
-    expect(text).toContain("Total AED 100.00/month");
+    expect(text).toContain(`Total ${aed("100.00")}/month`);
     expect(text).toContain("Shipping included");
     expect(text).toContain("Rose");
     expect(() => assertNoBillingCopy(text)).not.toThrow();

@@ -2,6 +2,7 @@ import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { readEmployeeCheckout } from "../types/employeeCheckout";
 import { StaffDiscountSummary } from "./StaffDiscountSummary";
+import { aed } from "@/test/money";
 
 const quotedView = readEmployeeCheckout({
   authorized: true,
@@ -142,7 +143,7 @@ describe("staff discount summary", () => {
     expect(screen.getByText("Staff Discount 50%")).toBeInTheDocument();
     expect(screen.getByText("Preview only. This is not the amount you pay, and it is not deducted in D365.")).toBeInTheDocument();
     expect(screen.getByText("Staff 50% off")).toBeInTheDocument();
-    expect(screen.getByText("AED 200.00")).toBeInTheDocument();
+    expect(screen.getByText(`${aed("200.00")}`)).toBeInTheDocument();
     expect(screen.getByText(/No staff agreement/i)).toBeInTheDocument();
     expect(screen.getByText("Staff Discount (preview)")).toBeInTheDocument();
     expect(screen.queryByText(/E02783/)).not.toBeInTheDocument();
@@ -171,7 +172,7 @@ describe("staff discount summary", () => {
     expect(screen.queryByText(/Preview only/)).not.toBeInTheDocument();
     expect(screen.getByText("Staff Discount")).toBeInTheDocument();
     expect(screen.getByText("Staff 50% off")).toBeInTheDocument();
-    expect(screen.queryByText("AED 100.00%")).not.toBeInTheDocument();
+    expect(screen.queryByText(`${aed("100.00")}%`)).not.toBeInTheDocument();
   });
 
   it("explains in words that a promotion wins, not a status code", () => {
@@ -251,7 +252,7 @@ describe("staff discount summary", () => {
     expect(
       screen.getByText("Your staff allowance does not cover this purchase, so the discount is not added."),
     ).toBeInTheDocument();
-    expect(screen.queryByText("AED 1000.00")).not.toBeInTheDocument();
+    expect(screen.queryByText(`${aed("1000.00")}`)).not.toBeInTheDocument();
   });
 
   it("does not invent a discount for an authorized employee without one", () => {
@@ -259,7 +260,7 @@ describe("staff discount summary", () => {
     expect(screen.getByText("Staff discount is not available on this order.")).toBeInTheDocument();
     expect(screen.queryByText("Staff Discount (preview)")).not.toBeInTheDocument();
     expect(screen.queryByText("Amount limit")).not.toBeInTheDocument();
-    expect(screen.queryByText("AED 100.00")).not.toBeInTheDocument();
+    expect(screen.queryByText(`${aed("100.00")}`)).not.toBeInTheDocument();
   });
 
   it("says staff pricing was not applied when allowance tracking is unavailable", () => {

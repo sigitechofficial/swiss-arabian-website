@@ -10,7 +10,13 @@ import {
   roundMoney,
   toDecimalString,
   toMinorUnits,
+  currencySign,
+  currencySignPrefix,
+  DIRHAM_SIGN,
+  isCurrencySign,
+  SAUDI_RIYAL_SIGN,
 } from "./money";
+import { aed, sar } from "@/test/money";
 
 afterEach(() => {
   vi.restoreAllMocks();
@@ -90,7 +96,7 @@ describe("formatMoney", () => {
   });
 
   it("shows two decimals for AED and USD and none for JPY", () => {
-    expect(formatMoney(250, "AED")).toBe("AED 250.00");
+    expect(formatMoney(250, "AED")).toBe(aed("250.00"));
     expect(formatMoney("19.5", "USD")).toBe("USD 19.50");
     expect(formatMoney(1500, "JPY")).toBe("JPY 1500");
   });
@@ -98,14 +104,14 @@ describe("formatMoney", () => {
   it("rounds to the currency's own minor units", () => {
     expect(formatMoney(10.1204, "KWD")).toBe("KWD 10.120");
     expect(formatMoney(10.1205, "KWD")).toBe("KWD 10.121");
-    expect(formatMoney(1.005, "AED")).toBe("AED 1.01");
+    expect(formatMoney(1.005, "AED")).toBe(aed("1.01"));
     expect(formatMoney(1499.6, "JPY")).toBe("JPY 1500");
   });
 
   it("drops the decimals only on whole amounts when asked", () => {
     const trim = { trimWholeAmounts: true } as const;
-    expect(formatMoney(63, "AED", trim)).toBe("AED 63");
-    expect(formatMoney(19.75, "AED", trim)).toBe("AED 19.75");
+    expect(formatMoney(63, "AED", trim)).toBe(aed("63"));
+    expect(formatMoney(19.75, "AED", trim)).toBe(aed("19.75"));
     expect(formatMoney("10.000", "KWD", trim)).toBe("KWD 10");
     expect(formatMoney("10.120", "KWD", trim)).toBe("KWD 10.120");
     expect(formatMoney(10.0004, "KWD", trim)).toBe("KWD 10");
@@ -143,6 +149,36 @@ describe("formatMoney", () => {
     expect(formatMoney(10.5, null)).toBe("10.50");
   });
 
+  /** UAE-G900: the Central Bank of the UAE's dirham sign, not "AED". */
+  it("writes dirhams with the dirham sign directly before the number, left of it in every language", () => {
+    expect(DIRHAM_SIGN).toBe("\u20C3");
+    expect(currencySign("aed ")).toBe(DIRHAM_SIGN);
+    expect(currencySign("KWD")).toBeNull();
+    // The left-to-right isolate keeps the sign on the left on Arabic pages.
+    expect(formatMoney(250, "AED", { locale: "ar" })).toBe("\u2066\u20C3250.00\u2069");
+    expect(formatMoney(1234.5, "AED", { display: "localized", locale: "ar" })).toBe(aed("1,234.50"));
+    expect(formatMoney(1234, "AED", { display: "localized", locale: "en", trimWholeAmounts: true })).toBe(aed("1,234"));
+    expect(formatMoney(250, "AED")).not.toMatch(/AED/);
+  });
+
+  /** UAE-G900: the Saudi Central Bank's riyal sign, left of the number with a space, in every language. */
+  it("writes riyals with the riyal sign, a no-break space, then the number", () => {
+    expect(SAUDI_RIYAL_SIGN).toBe("\u20C1");
+    expect(currencySign("SAR")).toBe(SAUDI_RIYAL_SIGN);
+    expect(currencySignPrefix("SAR")).toBe("\u20C1\u00A0");
+    expect(currencySignPrefix("AED")).toBe(DIRHAM_SIGN);
+    expect(currencySignPrefix("KWD")).toBeNull();
+    expect(formatMoney(390, "SAR", { locale: "ar" })).toBe("\u2066\u20C1\u00A0390.00\u2069");
+    expect(formatMoney(390, "SAR")).toBe(sar("390.00"));
+    expect(formatMoney(1250, "SAR", { display: "localized", locale: "ar", trimWholeAmounts: true })).toBe(sar("1,250"));
+    expect(formatMoneyParts(390, "SAR")).toEqual({ currency: SAUDI_RIYAL_SIGN, amount: "\u00A0390.00" });
+    // Currencies without an official sign keep their code.
+    expect(formatMoney(16, "QAR")).toBe("QAR 16.00");
+    expect(formatMoney(1.5, "KWD")).toBe("KWD 1.500");
+    expect(formatMoney(2, "OMR")).toBe("OMR 2.000");
+    expect(formatMoney(9.99, "USD")).toBe("USD 9.99");
+  });
+
   it("is empty for a missing amount", () => {
     expect(formatMoney("", "AED")).toBe("");
     expect(formatMoney(Number.NaN, "AED")).toBe("");
@@ -152,7 +188,9 @@ describe("formatMoney", () => {
 describe("formatMoneyParts", () => {
   it("splits the code and the number", () => {
     expect(formatMoneyParts("10.120", "KWD")).toEqual({ currency: "KWD", amount: "10.120" });
-    expect(formatMoneyParts(79, "AED", { trimWholeAmounts: true })).toEqual({ currency: "AED", amount: "79" });
+    expect(formatMoneyParts(79, "AED", { trimWholeAmounts: true })).toEqual({ currency: DIRHAM_SIGN, amount: "79" });
+    expect(isCurrencySign(DIRHAM_SIGN)).toBe(true);
+    expect(isCurrencySign("KWD")).toBe(false);
   });
 
   it("uses the language's currency sign when localized", () => {

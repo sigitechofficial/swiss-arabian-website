@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { createTranslator } from "@/lib/i18n/messages";
 import en from "@/messages/en.json";
 import { promotionConflictNotes } from "./conflictNotes";
+import { sar } from "@/test/money";
 
 const t = createTranslator("en", en);
 
@@ -21,7 +22,7 @@ describe("conflict notes in the bag", () => {
       t,
       "SAR",
     );
-    expect(notes).toEqual(["ATC20 wasn’t applied: Buy 3 Get 15% Off saves you more (SAR 146.25 vs SAR 120.00)."]);
+    expect(notes).toEqual([`ATC20 wasn’t applied: Buy 3 Get 15% Off saves you more (${sar("146.25")} vs ${sar("120.00")}).`]);
   });
 
   it("never says the winner saves more when the list order picked a smaller saving (12/38)", () => {
@@ -39,7 +40,7 @@ describe("conflict notes in the bag", () => {
       "SAR",
     );
     expect(notes).toEqual([
-      "BOGO wasn’t applied: only one of these offers can be used, and E2E Trending 25% Off applies to this bag (SAR 303.75 vs SAR 405.00).",
+      `BOGO wasn’t applied: only one of these offers can be used, and E2E Trending 25% Off applies to this bag (${sar("303.75")} vs ${sar("405.00")}).`,
     ]);
   });
 
@@ -103,7 +104,7 @@ describe("conflict notes in the bag", () => {
       "SAR",
       new Map([["PD_BUY_3_GET_15_OFF_MX8QOEQ8", "Buy 3 Get 15% Off"]]),
     );
-    expect(notes[0]).toBe("Buy 3 Get 15% Off wasn’t applied: Buy 1 Get 1 Free saves you more (SAR 325.00 vs SAR 146.25).");
+    expect(notes[0]).toBe(`Buy 3 Get 15% Off wasn’t applied: Buy 1 Get 1 Free saves you more (${sar("325.00")} vs ${sar("146.25")}).`);
   });
 
   it("a gift blocked with no winner facts gets the quiet note, never a reason code", () => {

@@ -12,6 +12,7 @@ import {
   visibleGiftCards,
 } from "./promotions";
 import type { PromotionApplied, PromotionSnapshotV1 } from "./promotions";
+import { aed } from "@/test/money";
 
 const snapshot = {
   v: 1,
@@ -26,9 +27,9 @@ const snapshot = {
 
 describe("server money formatting", () => {
   it("renders decimal strings through currency formatting", () => {
-    expect(formatMoney("0.00", "AED")).toBe("AED 0.00");
-    expect(formatMoney("20.00", "AED")).toBe("AED 20.00");
-    expect(formatMoney("100.50", "AED")).toBe("AED 100.50");
+    expect(formatMoney("0.00", "AED")).toBe(`${aed("0.00")}`);
+    expect(formatMoney("20.00", "AED")).toBe(`${aed("20.00")}`);
+    expect(formatMoney("100.50", "AED")).toBe(`${aed("100.50")}`);
     expect(formatMoney("10.120", "KWD")).toBe("KWD 10.120");
   });
 });
@@ -267,7 +268,7 @@ describe("progress rail item-count steps (contract C3)", () => {
           quantity: step(),
         },
         primaryProgress: null,
-        secondary: [{ campaignCode: "TIER", mechanic: "TIERED_SPEND", message: "Spend SAR 100 more to save 10%." }],
+        secondary: [{ campaignCode: "TIER", mechanic: "TIERED_SPEND", message: `Spend SAR 100 more to save 10%.` }],
         quantitySteps: [step(), step({ campaignId: "c-gift", campaignCode: "GWP", remainingQuantity: 3, benefitLabel: "Free gift" })],
       },
     });
@@ -282,7 +283,7 @@ describe("progress rail item-count steps (contract C3)", () => {
       benefit: "15% off",
     });
     expect(parsed.progress?.primaryProgress).toBeNull();
-    expect(parsed.progress?.secondary.map((line) => line.message)).toEqual(["Spend SAR 100 more to save 10%."]);
+    expect(parsed.progress?.secondary.map((line) => line.message)).toEqual([`Spend SAR 100 more to save 10%.`]);
     expect(parsed.progress?.quantitySteps?.map((row) => [row.campaignCode, row.remaining])).toEqual([
       ["PD_BUY_3", 2],
       ["GWP", 3],

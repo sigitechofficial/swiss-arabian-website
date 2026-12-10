@@ -21,6 +21,7 @@ import { useShopTranslator } from "@/lib/i18n/ShopLocaleProvider";
 import { regionLabel as regionName } from "@/features/account/utils/addressDisplay";
 import { SapilPhoneField } from "../commerce/SapilPhoneField";
 import type { PaymentStepKind } from "@/features/checkout/utils/methodLabels";
+import { isCurrencySign } from "@/lib/format/money";
 
 const PAY_KIND_KEY = {
   card: "checkout.payKindCard",
@@ -485,7 +486,17 @@ export function OrderSummary({
         <div className="flex justify-between gap-[16px] border-t border-sapil-line mt-[8px] pt-[14px] pb-[5px] text-[18px] text-sapil-ink font-[600]">
           <dt>{grand.label}</dt>
           <dd className="text-[26px] font-[700] tracking-[-.02em] tabular-nums whitespace-nowrap">
-            <small className="text-[13px] font-[500] text-sapil-muted me-[2px]">{grand.currency}</small> {grand.amount}
+            {isCurrencySign(grand.currency) ? (
+              // The currency's sign at the digits' size, on their left in every language (UAE-G900).
+              <bdi dir="ltr">
+                {grand.currency}
+                {grand.amount}
+              </bdi>
+            ) : (
+              <>
+                <small className="text-[13px] font-[500] text-sapil-muted me-[2px]">{grand.currency}</small> {grand.amount}
+              </>
+            )}
           </dd>
         </div>
       </dl>

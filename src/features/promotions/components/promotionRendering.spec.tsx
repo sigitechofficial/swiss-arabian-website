@@ -10,6 +10,7 @@ import type {
   PromotionOffer,
   PromotionSnapshotV1,
 } from "../types/promotions";
+import { aed } from "@/test/money";
 
 vi.mock("next/navigation", () => ({
   usePathname: () => "/cart",
@@ -84,7 +85,7 @@ describe("promotion rendering", () => {
     expect(
       screen.getByText("Buy 2 Perfumes, Get 1 Body Spray Free"),
     ).toBeInTheDocument();
-    expect(screen.getByText("−AED 50.00")).toBeInTheDocument();
+    expect(screen.getByText(`−${aed("50.00")}`)).toBeInTheDocument();
     expect(screen.queryByText(/maxRewardQuantity/)).not.toBeInTheDocument();
   });
 
@@ -145,9 +146,9 @@ describe("promotion rendering", () => {
       />,
     );
     expect(screen.getByText("3 for 2")).toBeInTheDocument();
-    expect(screen.getByText("−AED 40.00")).toBeInTheDocument();
+    expect(screen.getByText(`−${aed("40.00")}`)).toBeInTheDocument();
     expect(screen.getByText("Free shipping")).toBeInTheDocument();
-    expect(screen.getByText("−AED 18.00")).toBeInTheDocument();
+    expect(screen.getByText(`−${aed("18.00")}`)).toBeInTheDocument();
   });
 
   it("keeps gift-card tender off the Discount row and shows amount due", () => {
@@ -165,16 +166,16 @@ describe("promotion rendering", () => {
       />,
     );
     expect(screen.getByText("Discount").nextElementSibling).toHaveTextContent(
-      "−AED 20.00",
+      `−${aed("20.00")}`,
     );
     expect(
       screen.getByText("Shipping discount").nextElementSibling,
-    ).toHaveTextContent("−AED 18.00");
+    ).toHaveTextContent(`−${aed("18.00")}`);
     expect(
       screen.getByText("Gift card (••••XM)").nextElementSibling,
-    ).toHaveTextContent("−AED 50.00");
+    ).toHaveTextContent(`−${aed("50.00")}`);
     expect(screen.getByText("Amount due").nextElementSibling).toHaveTextContent(
-      "AED 87.00",
+      `${aed("87.00")}`,
     );
   });
 
@@ -192,7 +193,7 @@ describe("promotion rendering", () => {
       />,
     );
     expect(screen.getByText("Total").nextElementSibling).toHaveTextContent(
-      "AED 199.00",
+      `${aed("199.00")}`,
     );
     expect(screen.queryByText("Amount due")).not.toBeInTheDocument();
   });
@@ -212,10 +213,10 @@ describe("promotion rendering", () => {
       />,
     );
     expect(screen.getByText("Total").nextElementSibling).toHaveTextContent(
-      "AED 200.00",
+      `${aed("200.00")}`,
     );
     expect(screen.getByText("Amount due").nextElementSibling).toHaveTextContent(
-      "AED 150.00",
+      `${aed("150.00")}`,
     );
   });
 
@@ -275,21 +276,21 @@ describe("promotion rendering", () => {
       </>,
     );
     expect(screen.getByText("50% off shipping")).toBeInTheDocument();
-    expect(screen.getByText("Applied · AED 50.00")).toBeInTheDocument();
+    expect(screen.getByText(`Applied · ${aed("50.00")}`)).toBeInTheDocument();
     expect(screen.getByText("Shipping").nextElementSibling).toHaveTextContent(
-      "AED 50.00",
+      `${aed("50.00")}`,
     );
     expect(
       screen.getByText("Shipping discount").nextElementSibling,
-    ).toHaveTextContent("−AED 50.00");
+    ).toHaveTextContent(`−${aed("50.00")}`);
     expect(screen.getByText("Discount").nextElementSibling).toHaveTextContent(
-      "−AED 20.00",
+      `−${aed("20.00")}`,
     );
     expect(screen.getByText("Gift card").nextElementSibling).toHaveTextContent(
-      "−AED 100.00",
+      `−${aed("100.00")}`,
     );
     expect(screen.getByText("Amount due").nextElementSibling).toHaveTextContent(
-      "AED 150.00",
+      `${aed("150.00")}`,
     );
   });
 
@@ -307,11 +308,11 @@ describe("promotion rendering", () => {
       />,
     );
     expect(screen.getByText("Shipping").nextElementSibling).toHaveTextContent(
-      "AED 80.00",
+      `${aed("80.00")}`,
     );
     expect(
       screen.getByText("Shipping discount").nextElementSibling,
-    ).toHaveTextContent("−AED 20.00");
+    ).toHaveTextContent(`−${aed("20.00")}`);
     expect(screen.queryByText(/^Free$/)).not.toBeInTheDocument();
   });
 
@@ -405,7 +406,7 @@ describe("promotion rendering", () => {
       </>,
     );
     expect(
-      screen.getByText("Spend AED 75.00 to unlock free shipping."),
+      screen.getByText(`Spend ${aed("75.00")} to unlock free shipping.`),
     ).toBeInTheDocument();
     expect(
       screen.getByText(
@@ -458,12 +459,12 @@ describe("promotion rendering", () => {
     render(<PromotionUnlockNote />);
     // The bar's own sentence covers the free-delivery offer, whatever its title says.
     expect(
-      screen.getByText("Spend AED 20.00 to unlock free shipping"),
+      screen.getByText(`Spend ${aed("20.00")} to unlock free shipping`),
     ).toBeInTheDocument();
     expect(screen.queryByText(/Delivery on us/)).not.toBeInTheDocument();
     // A percentage offer keeps its note even when its title mentions free shipping.
     expect(
-      screen.getByText("Spend AED 50.00 to unlock Free shipping club 10% off."),
+      screen.getByText(`Spend ${aed("50.00")} to unlock Free shipping club 10% off.`),
     ).toBeInTheDocument();
   });
 

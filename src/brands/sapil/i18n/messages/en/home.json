@@ -20,6 +20,7 @@
   "heroRooms": { "one": "Room", "other": "Rooms" },
   "heroFragrances": { "one": "Fragrance", "other": "Fragrances" },
   "heroFrom": "{currency}, from",
+  "heroFromSigned": "from",
   "heroRoom":"Room {number} · {name}",
   "heroNowShowing": "Now showing",
   "heroEnterRoom": "Enter room {number} →",

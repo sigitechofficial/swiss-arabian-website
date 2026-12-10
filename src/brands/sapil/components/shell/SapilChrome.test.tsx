@@ -5,6 +5,7 @@ import { toast } from "@/components/ui/Toaster";
 import { useUiStore } from "@/stores/useUiStore";
 import { SapilChrome } from "./SapilChrome";
 import { emphasized } from "./SapilAnnouncement";
+import { aed } from "@/test/money";
 
 const nav = (id: string, type: NavItem["type"], href: string | null, children: NavItem[] = []): NavItem => ({ id, label: id, slug: null, type, href, children });
 const loading = vi.hoisted(() => ({ region: false, markets: false }));
@@ -107,8 +108,8 @@ describe("SapilChrome", () => {
   it("shows the market's free-delivery and cash-on-delivery note and its price edit chip", () => {
     settings.value = { ...settings.value, freeDeliveryThreshold: 100, cashOnDelivery: true, priceEditTiers: [50, 99, 199] };
     render(<SapilChrome>page</SapilChrome>);
-    expect(screen.getByText("Free delivery over AED 100 · Pay on delivery")).toBeInTheDocument();
-    expect(within(screen.getByRole("navigation", { name: "Shop by" })).getByRole("link", { name: "Under AED 99" })).toHaveAttribute("href", "/products?under=99");
+    expect(screen.getByText(`Free delivery over ${aed("100")} · Pay on delivery`)).toBeInTheDocument();
+    expect(within(screen.getByRole("navigation", { name: "Shop by" })).getByRole("link", { name: `Under ${aed("99")}` })).toHaveAttribute("href", "/products?under=99");
   });
 
   it("opens the bag, search and phone menu, and shows shared toasts", () => {
@@ -144,7 +145,7 @@ describe("SapilChrome", () => {
       "Extra 1",
       "Extra 2",
       "Extra 3",
-      "Under AED 99",
+      `Under ${aed("99")}`,
     ]);
     // from /blog a section link opens the home page at the section
     expect(links[1]).toHaveAttribute("href", "/#mood");
@@ -156,7 +157,7 @@ describe("SapilChrome", () => {
     fireEvent.click(screen.getByRole("button", { name: "Open menu" }));
     const phone = screen.getByRole("dialog", { name: "Menu" });
     expect(within(phone).getByRole("link", { name: "Find your mood", hidden: true })).toHaveAttribute("href", "/#mood");
-    expect(within(phone).getByRole("link", { name: "Under AED 99", hidden: true })).toBeInTheDocument();
+    expect(within(phone).getByRole("link", { name: `Under ${aed("99")}`, hidden: true })).toBeInTheDocument();
   });
 
   it("falls back to the header's collection links when the Shop-by menu is empty", () => {

@@ -13,6 +13,7 @@ import {
   type PromotionApplied,
   type PromotionSnapshotV1,
 } from "../types/promotions";
+import { aed, sarText } from "@/test/money";
 
 vi.mock("../hooks/useGiftCatalog", () => ({
   useGiftCatalogMap: () => new Map(),
@@ -73,7 +74,7 @@ describe("BXGY fixed amount presentation", () => {
     expect(appliedPromotionView(item).amount).toBe(40);
     render(<AppliedCampaigns snapshot={quote({ applied: [item] })} />);
     expect(screen.getByText("Buy 1 Get 1 Free")).toBeInTheDocument();
-    expect(screen.getByText("−AED 40.00")).toBeInTheDocument();
+    expect(screen.getByText(`−${aed("40.00")}`)).toBeInTheDocument();
     expect(screen.queryByText(/Applied ·/)).not.toBeInTheDocument();
   });
 
@@ -86,20 +87,20 @@ describe("BXGY fixed amount presentation", () => {
     });
     render(<AppliedCampaigns snapshot={quote({ applied: [item] })} />);
     expect(screen.getByText("Buy 2 Get 1 at 50%")).toBeInTheDocument();
-    expect(screen.getByText("−AED 25.00")).toBeInTheDocument();
-    expect(screen.queryByText("Applied · AED 50.00")).not.toBeInTheDocument();
+    expect(screen.getByText(`−${aed("25.00")}`)).toBeInTheDocument();
+    expect(screen.queryByText(`Applied · ${aed("50.00")}`)).not.toBeInTheDocument();
   });
 
   it("shows a fixed-amount BXGY row from the server contribution", () => {
     const item = bxgy({
-      label: "Buy 2 get 1 — AED 30 off",
+      label: `Buy 2 get 1 — ${aed("30")} off`,
       amount: "30.00",
       discountValue: "30",
       metadata: { rewardType: "FIXED_AMOUNT", rewardValue: "30", getQty: 1 },
     });
     render(<AppliedCampaigns snapshot={quote({ applied: [item] })} />);
-    expect(screen.getByText("Buy 2 get 1 — AED 30 off")).toBeInTheDocument();
-    expect(screen.getByText("Applied · AED 30.00")).toBeInTheDocument();
+    expect(screen.getByText(`Buy 2 get 1 — ${aed("30")} off`)).toBeInTheDocument();
+    expect(screen.getByText(`Applied · ${aed("30.00")}`)).toBeInTheDocument();
   });
 
   it("uses the server total for two reward units instead of the configured each-value", () => {
@@ -114,13 +115,13 @@ describe("BXGY fixed amount presentation", () => {
       Number(item.discountValue),
     );
     render(<AppliedCampaigns snapshot={quote({ applied: [item] })} />);
-    expect(screen.getByText("Applied · AED 50.00")).toBeInTheDocument();
-    expect(screen.queryByText("Applied · AED 25.00")).not.toBeInTheDocument();
+    expect(screen.getByText(`Applied · ${aed("50.00")}`)).toBeInTheDocument();
+    expect(screen.queryByText(`Applied · ${aed("25.00")}`)).not.toBeInTheDocument();
   });
 
   it("shows the clamped server amount rather than the configured reward", () => {
     const item = bxgy({
-      label: "AED 30 off reward item",
+      label: `${aed("30")} off reward item`,
       amount: "20.00",
       discountValue: "30",
       metadata: { rewardType: "FIXED_AMOUNT", rewardValue: "30" },
@@ -133,13 +134,13 @@ describe("BXGY fixed amount presentation", () => {
         })}
       />,
     );
-    expect(screen.getByText("Applied · AED 20.00")).toBeInTheDocument();
-    expect(screen.queryByText("Applied · AED 30.00")).not.toBeInTheDocument();
+    expect(screen.getByText(`Applied · ${aed("20.00")}`)).toBeInTheDocument();
+    expect(screen.queryByText(`Applied · ${aed("30.00")}`)).not.toBeInTheDocument();
   });
 
   it("renders the active market quote for a fixed-amount reward", () => {
     const uae = bxgy({
-      label: "AED 30 off each reward item",
+      label: `${aed("30")} off each reward item`,
       amount: "30.00",
       metadata: { rewardType: "FIXED_AMOUNT", rewardValue: "30" },
     });
@@ -162,7 +163,7 @@ describe("BXGY fixed amount presentation", () => {
         })}
       />,
     );
-    expect(screen.getByText("Applied · AED 30.00")).toBeInTheDocument();
+    expect(screen.getByText(`Applied · ${aed("30.00")}`)).toBeInTheDocument();
     unmount();
     render(
       <AppliedCampaigns
@@ -177,8 +178,8 @@ describe("BXGY fixed amount presentation", () => {
         })}
       />,
     );
-    expect(screen.getByText("Applied · SAR 20.00")).toBeInTheDocument();
-    expect(screen.queryByText("Applied · AED 30.00")).not.toBeInTheDocument();
+    expect(screen.getByText(`Applied · ${sarText("20.00")}`)).toBeInTheDocument();
+    expect(screen.queryByText(`Applied · ${aed("30.00")}`)).not.toBeInTheDocument();
   });
 
   it("clears the previous market quote without touching bag lines", () => {
@@ -196,7 +197,7 @@ describe("BXGY fixed amount presentation", () => {
       promotions: quote({
         applied: [
           bxgy({
-            label: "AED 30 off",
+            label: `${aed("30")} off`,
             amount: "30.00",
             metadata: { rewardType: "FIXED_AMOUNT" },
           }),
@@ -256,14 +257,14 @@ describe("BXGY fixed amount presentation", () => {
     );
     expect(screen.getByRole("heading", { name: "Sample" })).toBeInTheDocument();
     expect(screen.getByText("Free")).toBeInTheDocument();
-    expect(screen.queryByText("Applied · AED 0.00")).not.toBeInTheDocument();
+    expect(screen.queryByText(`Applied · ${aed("0.00")}`)).not.toBeInTheDocument();
   });
 
   it("keeps cart totals and checkout payable on the server figures", () => {
     const snap = quote({
       applied: [
         bxgy({
-          label: "AED 30 off reward item",
+          label: `${aed("30")} off reward item`,
           amount: "20.00",
           discountValue: "30",
           metadata: { rewardType: "FIXED_AMOUNT", rewardValue: "30" },
@@ -285,12 +286,12 @@ describe("BXGY fixed amount presentation", () => {
       />,
     );
     expect(screen.getByText("Discount").nextElementSibling).toHaveTextContent(
-      "−AED 20.00",
+      `−${aed("20.00")}`,
     );
     expect(screen.getByText("Total").nextElementSibling).toHaveTextContent(
-      "AED 80.00",
+      `${aed("80.00")}`,
     );
-    expect(screen.getByText(/Sample/)).toHaveTextContent("AED 0.00");
+    expect(screen.getByText(/Sample/)).toHaveTextContent(`${aed("0.00")}`);
     expect(screen.queryByText("Amount due")).not.toBeInTheDocument();
     const quoted = checkoutQuoteSnapshot({ promotions: snap }, null);
     expect(quoted?.totals.discountTotal).toBe("20.00");
@@ -318,7 +319,7 @@ describe("BXGY fixed amount presentation", () => {
         className="line-discount"
       />,
     );
-    expect(screen.getByText("−AED 20.00")).toBeInTheDocument();
-    expect(screen.queryByText("−AED 30.00")).not.toBeInTheDocument();
+    expect(screen.getByText(`−${aed("20.00")}`)).toBeInTheDocument();
+    expect(screen.queryByText(`−${aed("30.00")}`)).not.toBeInTheDocument();
   });
 });

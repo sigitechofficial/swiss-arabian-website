@@ -13,6 +13,7 @@ import {
   type PromotionOffer,
   type PromotionSnapshotV1,
 } from "../types/promotions";
+import { aed } from "@/test/money";
 
 vi.mock("next/navigation", () => ({
   usePathname: () => "/cart",
@@ -89,7 +90,7 @@ describe("P7 stacking presentation", () => {
     });
     expect(appliedPromotionView(item).amount).toBe(20);
     render(<AppliedCampaigns snapshot={snap({ applied: [item] })} />);
-    expect(screen.getByText("−AED 20.00")).toBeInTheDocument();
+    expect(screen.getByText(`−${aed("20.00")}`)).toBeInTheDocument();
     expect(screen.queryByText(/50/)).not.toBeInTheDocument();
   });
 
@@ -144,9 +145,9 @@ describe("P7 stacking presentation", () => {
       />,
     );
     expect(screen.getByText("Layer offer")).toBeInTheDocument();
-    expect(screen.getByText("−AED 10.00")).toBeInTheDocument();
+    expect(screen.getByText(`−${aed("10.00")}`)).toBeInTheDocument();
     expect(screen.getByText("Set offer")).toBeInTheDocument();
-    expect(screen.getByText("−AED 8.00")).toBeInTheDocument();
+    expect(screen.getByText(`−${aed("8.00")}`)).toBeInTheDocument();
   });
 
   it("renders product, order, and shipping rows together", () => {
@@ -192,17 +193,17 @@ describe("P7 stacking presentation", () => {
       </>,
     );
     expect(screen.getByText("Product offer")).toBeInTheDocument();
-    expect(screen.getByText("−AED 100.00")).toBeInTheDocument();
+    expect(screen.getByText(`−${aed("100.00")}`)).toBeInTheDocument();
     expect(screen.getByText("Order offer")).toBeInTheDocument();
-    expect(screen.getByText("−AED 30.00")).toBeInTheDocument();
+    expect(screen.getByText(`−${aed("30.00")}`)).toBeInTheDocument();
     expect(screen.getByText("Shipping offer")).toBeInTheDocument();
-    expect(screen.getAllByText("−AED 25.00")).toHaveLength(2);
+    expect(screen.getAllByText(`−${aed("25.00")}`)).toHaveLength(2);
     expect(screen.getByText("Discount").nextElementSibling).toHaveTextContent(
-      "−AED 130.00",
+      `−${aed("130.00")}`,
     );
     expect(
       screen.getByText("Shipping discount").nextElementSibling,
-    ).toHaveTextContent("−AED 25.00");
+    ).toHaveTextContent(`−${aed("25.00")}`);
   });
 
   it("keeps a coupon and an automatic offer, with the server discount total", () => {
@@ -242,11 +243,11 @@ describe("P7 stacking presentation", () => {
     );
     expect(screen.getByText("Eid coupon")).toBeInTheDocument();
     expect(screen.getByText("EID20")).toBeInTheDocument();
-    expect(screen.getByText("−AED 20.00")).toBeInTheDocument();
+    expect(screen.getByText(`−${aed("20.00")}`)).toBeInTheDocument();
     expect(screen.getByText("Automatic offer")).toBeInTheDocument();
-    expect(screen.getByText("−AED 15.00")).toBeInTheDocument();
+    expect(screen.getByText(`−${aed("15.00")}`)).toBeInTheDocument();
     expect(screen.getByText("Discount").nextElementSibling).toHaveTextContent(
-      "−AED 32.00",
+      `−${aed("32.00")}`,
     );
     expect(screen.queryByText(/50/)).not.toBeInTheDocument();
   });
@@ -385,7 +386,7 @@ describe("P7 stacking presentation", () => {
     );
     expect(
       screen.getByText("Shipping discount").nextElementSibling,
-    ).toHaveTextContent("−AED 22.00");
+    ).toHaveTextContent(`−${aed("22.00")}`);
     expect(screen.queryByText("Discount")).not.toBeInTheDocument();
   });
 

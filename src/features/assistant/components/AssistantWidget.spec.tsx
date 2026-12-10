@@ -6,6 +6,7 @@ import { AssistantWidget } from "./AssistantWidget";
 
 type WidgetProps = React.ComponentProps<typeof AssistantWidget>;
 import type { AssistantChatResponse, AssistantHistory } from "../types";
+import { aed } from "@/test/money";
 
 vi.mock("@/lib/i18n/LocaleLink", () => ({
   LocaleLink: ({ href, children, ...rest }: { href: string; children: React.ReactNode }) => (
@@ -135,8 +136,8 @@ describe("AssistantWidget", () => {
     await user.click(await screen.findByRole("button", { name: "Track my order" }));
     const link = await screen.findByRole("link", { name: "View Oud Royale" });
     expect(link).toHaveAttribute("href", "/products/oud-royale");
-    expect(link).toHaveTextContent("AED 250.00");
-    expect(link).toHaveTextContent("AED 300.00");
+    expect(link).toHaveTextContent(`${aed("250.00")}`);
+    expect(link).toHaveTextContent(`${aed("300.00")}`);
     expect(screen.getByText("No price perfume")).toBeInTheDocument();
     expect(screen.queryByText(/AED NaN/)).toBeNull();
   });

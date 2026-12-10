@@ -12,6 +12,7 @@ import { PromoLinePrice } from "@/features/promotions/components/PromoLinePrice"
 import type { PromotionSnapshotV1 } from "@/features/promotions/types/promotions";
 import type { CatalogProduct } from "../../constants/catalogProducts";
 import { CatalogProductCard } from "./CatalogProductCard";
+import { aed } from "@/test/money";
 
 function product(price: number, currency: string): CatalogProduct {
   return {
@@ -43,7 +44,7 @@ describe("the offer line on a shop product card (G205)", () => {
     expect(line?.querySelector("svg")).toHaveAttribute("aria-hidden", "true");
     // After the price, in the card's text block.
     // The price line (the amount itself is one unbreakable unit inside it, UAE-G835).
-    const price = screen.getByText("AED 250.00").closest("p") as HTMLElement;
+    const price = screen.getByText(`${aed("250.00")}`).closest("p") as HTMLElement;
     expect(price.compareDocumentPosition(line as Element) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(price.parentElement).toContainElement(line as HTMLElement);
   });
@@ -62,7 +63,7 @@ describe("prices in a three-decimal currency", () => {
 
   it("keeps two decimals for an AED product card", () => {
     render(<CatalogProductCard product={product(250, "AED")} />);
-    expect(screen.getByText("AED 250.00")).toBeInTheDocument();
+    expect(screen.getByText(`${aed("250.00")}`)).toBeInTheDocument();
   });
 
   it("shows a KWD cart line and its discounted price to the fils", () => {
@@ -84,14 +85,14 @@ describe("a markdown on a Swiss Arabian product card (G450)", () => {
         product={{ ...product(200, "AED"), markdown: { compareAtPrice: 300, percentOff: 33 } }}
       />,
     );
-    const was = screen.getByText("AED 300.00");
+    const was = screen.getByText(`${aed("300.00")}`);
     expect(was.closest("s")).not.toBeNull();
     expect(screen.getByText("33% off")).toBeInTheDocument();
   });
 
   it("draws no markdown when the server sent none, even with a compare-at price on the product", () => {
     render(<CatalogProductCard product={{ ...product(200, "AED"), compareAtPrice: 300, markdown: null }} />);
-    expect(screen.queryByText("AED 300.00")).toBeNull();
+    expect(screen.queryByText(`${aed("300.00")}`)).toBeNull();
     expect(document.querySelector("[data-markdown]")).toBeNull();
   });
 });

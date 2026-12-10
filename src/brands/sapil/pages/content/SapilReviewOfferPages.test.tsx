@@ -26,6 +26,7 @@ vi.mock("@/features/markets/hooks/useMarketTimeZone", () => ({ useMarketTimeZone
 
 import { SapilReviewRequestPage } from "./SapilReviewRequestPage";
 import { SapilOfferPage } from "./SapilOfferPage";
+import { aed } from "@/test/money";
 
 async function renderSapil(node: React.ReactNode) {
   const messages = await loadSapilMessages("en");
@@ -131,7 +132,7 @@ describe("SapilOfferPage", () => {
     expect(screen.getByRole("button", { name: "Add to bundle" })).toBeEnabled();
     expect(screen.getByRole("button", { name: "Add bundle to bag" })).toBeDisabled();
     expect(screen.getByText("Add For her to complete your bundle.")).toBeInTheDocument();
-    expect(screen.getByText("AED 50")).toBeInTheDocument();
+    expect(screen.getByText(`${aed("50")}`)).toBeInTheDocument();
   });
 
   it("says when the offer does not run in the market", async () => {

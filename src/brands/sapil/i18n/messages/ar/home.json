@@ -20,6 +20,7 @@
   "heroRooms": { "one": "غرفة", "two": "غرفتان", "few": "غرف", "many": "غرفة", "other": "غرفة" },
   "heroFragrances": { "one": "عطر", "two": "عطران", "few": "عطور", "many": "عطرًا", "other": "عطر" },
   "heroFrom": "{currency}، ابتداءً من",
+  "heroFromSigned": "ابتداءً من",
   "heroRoom":"الغرفة {number} · {name}",
   "heroNowShowing": "المعروض الآن",
   "heroEnterRoom": "ادخل الغرفة {number} ←",

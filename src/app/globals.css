@@ -7,6 +7,57 @@
 /* Theme toggle uses html.dark — not prefers-color-scheme */
 @custom-variant dark (&:where(.dark, .dark *));
 
+/* The Saudi riyal sign (U+20C1) and the UAE dirham sign (U+20C3), the only characters of this family
+   (unicode-range): prices in riyals and dirhams are written with them (UAE-G900, src/lib/format/
+   money.ts CURRENCY_SIGNS). They are in Unicode (17.0, 18.0) but not yet in every system font, so the
+   site draws them at the digits' height (scripts/fonts/build-currency-signs.py). "Currency Signs"
+   leads every font stack; for any other character the browser moves on to the next family. */
+@font-face {
+  font-family: "Currency Signs";
+  src: url("/fonts/currency-signs-200.ttf") format("truetype");
+  font-weight: 200;
+  font-style: normal;
+  /* Tiny, and a price must never show a missing-glyph box: wait for it rather than swap. */
+  font-display: block;
+  unicode-range: U+20C1, U+20C3;
+}
+@font-face {
+  font-family: "Currency Signs";
+  src: url("/fonts/currency-signs-300.ttf") format("truetype");
+  font-weight: 300;
+  font-style: normal;
+  /* Tiny, and a price must never show a missing-glyph box: wait for it rather than swap. */
+  font-display: block;
+  unicode-range: U+20C1, U+20C3;
+}
+@font-face {
+  font-family: "Currency Signs";
+  src: url("/fonts/currency-signs-400.ttf") format("truetype");
+  font-weight: 400;
+  font-style: normal;
+  /* Tiny, and a price must never show a missing-glyph box: wait for it rather than swap. */
+  font-display: block;
+  unicode-range: U+20C1, U+20C3;
+}
+@font-face {
+  font-family: "Currency Signs";
+  src: url("/fonts/currency-signs-500.ttf") format("truetype");
+  font-weight: 500;
+  font-style: normal;
+  /* Tiny, and a price must never show a missing-glyph box: wait for it rather than swap. */
+  font-display: block;
+  unicode-range: U+20C1, U+20C3;
+}
+@font-face {
+  font-family: "Currency Signs";
+  src: url("/fonts/currency-signs-700.ttf") format("truetype");
+  font-weight: 700;
+  font-style: normal;
+  /* Tiny, and a price must never show a missing-glyph box: wait for it rather than swap. */
+  font-display: block;
+  unicode-range: U+20C1, U+20C3;
+}
+
 @font-face {
   font-family: "Benton Sans Wide";
   src: url("/fonts/benton-sans-wide-200.woff2") format("woff2");
@@ -68,15 +119,16 @@
    Arabic faces follow it: Geeza Pro (Apple), Noto (Android), Segoe UI (Windows). Unlayered and more
    specific than :root, so it wins over the site typeface below. */
 html:is(:lang(ar), :lang(fa), :lang(ur), :lang(ps), :lang(sd), :lang(ug), :lang(ckb)) {
-  --font-site: var(--brand-font-arabic, "GE SS"), "Geeza Pro", "Noto Sans Arabic", "Noto Naskh Arabic",
-    "Segoe UI", Tahoma, sans-serif;
+  --font-site: "Currency Signs", var(--brand-font-arabic, "GE SS"), "Geeza Pro", "Noto Sans Arabic",
+    "Noto Naskh Arabic", "Segoe UI", Tahoma, sans-serif;
 }
 
 :root {
   /* Site typeface. Change only this line.
      Wide:    "Benton Sans Wide", "BentonSansWide", ui-sans-serif, system-ui, sans-serif
      Regular: "BentonSans Regular", "Benton Sans Wide", ui-sans-serif, system-ui, sans-serif */
-  --font-site: "Benton Sans Wide", "BentonSansWide", "Benton Sans Wide Fallback", ui-sans-serif, system-ui, sans-serif;
+  --font-site: "Currency Signs", "Benton Sans Wide", "BentonSansWide", "Benton Sans Wide Fallback", ui-sans-serif,
+    system-ui, sans-serif;
   --chrome-content-max: 1200px;
   /* The page gutter. The page is drawn under the phone's notch and rounded corners (viewport-fit=cover,
      UAE-G879), so in landscape the gutter is at least the notch's inset: nothing sits under it. */
@@ -450,7 +502,7 @@ html:has([data-navbar][data-topbar-hidden="true"]) .bundle-dock {
     :is(body, button, input, textarea) {
     /* The brand's Arabic-script typeface: Swiss Arabian's "GE SS" unless the brand sets its own
        (Sapil: its sans, src/brands/sapil/BrandHead.tsx), for what renders outside its subtree. */
-    font-family: var(--brand-font-arabic, "GE SS"), sans-serif;
+    font-family: "Currency Signs", var(--brand-font-arabic, "GE SS"), sans-serif;
   }
 
   /* Letters join in Arabic-script text: never any added spacing, whatever a style's tracking
