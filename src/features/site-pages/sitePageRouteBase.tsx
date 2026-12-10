@@ -2,7 +2,8 @@ import { serverLocaleConfig } from "@/lib/i18n/serverLocaleConfig";
 import { stripHtml } from "@/features/catalog/utils/catalogHtml";
 import type { ComponentType } from "react";
 import type { Metadata } from "next";
-import { notFound, permanentRedirect } from "next/navigation";
+import { notFound } from "next/navigation";
+import { permanentPageRedirect } from "@/lib/i18n/pageRedirect";
 import { resolveRequestCatalogMarket } from "@/lib/seo/requestMarket";
 import { applySeoOverrides, loadPublishedPageSeo } from "@/lib/seo/pageSeo";
 import { catalogMetadata } from "@/lib/seo/catalogPage";
@@ -65,12 +66,12 @@ async function load(
     // The market's FAQ / story / store page has one address: /faq, /our-story, /stores.
     const pages = await fetchSitePages(zoneCode).catch(() => []);
     const fixedPath = fixedPathForPage(pages, handle);
-    if (fixedPath) permanentRedirect(withLocalePrefix(fixedPath, locale, localeConfig));
+    if (fixedPath) await permanentPageRedirect(fixedPath, locale, localeConfig);
   }
   const page = await fetchSitePage(kind, handle, locale, zoneCode);
   // Not published in this language (the backend answers with another language's version):
   // the page in the market's default language, at its own address.
-  if (page && !isPublishedIn(page.locale, locale)) showInDefaultLanguage(page.path, locale, localeConfig);
+  if (page && !isPublishedIn(page.locale, locale)) await showInDefaultLanguage(page.path, locale, localeConfig);
   return { locale, zoneCode, page, preview: null };
 }
 

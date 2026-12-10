@@ -59,7 +59,7 @@ export default async function HomePage() {
   // No homepage published in this language (the market's other language may have one): the
   // home in the market's default language. A failed request (null) is not "unpublished".
   if (initialHome && !isHomePublished(initialHome.data)) {
-    showInDefaultLanguage("/", locale, localeConfig);
+    await showInDefaultLanguage("/", locale, localeConfig);
   }
   // Questions shown on the page, and the same questions as FAQPage schema (SEO audit p19).
   const faq = seoFaqView(homeFaq, locale);

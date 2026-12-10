@@ -1,5 +1,6 @@
 import { serverLocaleConfig } from "@/lib/i18n/serverLocaleConfig";
-import { notFound, permanentRedirect } from "next/navigation";
+import { notFound } from "next/navigation";
+import { permanentPageRedirect } from "@/lib/i18n/pageRedirect";
 import {
   productMetaDescription,
   realProductDescription,
@@ -127,7 +128,7 @@ export default async function ProductDetailPage({
   if (missing) notFound();
   const t = await getTranslator(locale);
   if (product?.slug && product.slug !== slug) {
-    permanentRedirect(withLocalePrefix(`/products/${product.slug}`, locale, localeConfig));
+    await permanentPageRedirect(`/products/${product.slug}`, locale, localeConfig);
   }
   const handle = product?.slug || slug;
   const path = canonicalCatalogPath(`/products/${handle}`, locale, localeConfig);

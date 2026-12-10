@@ -1,7 +1,8 @@
 import { serverLocaleConfig } from "@/lib/i18n/serverLocaleConfig";
 import { Suspense, type ComponentProps, type ComponentType } from "react";
 import type { Metadata } from "next";
-import { notFound, permanentRedirect } from "next/navigation";
+import { notFound } from "next/navigation";
+import { permanentPageRedirect } from "@/lib/i18n/pageRedirect";
 import { CatalogPageView } from "@/features/catalog/components/CatalogPageView";
 import {
   CatalogPageViewFromUrl,
@@ -217,8 +218,8 @@ export async function CollectionListing({
   if (loaded.missing) notFound();
   requireListingPage(listing, page);
   if (collection?.slug && collection.slug !== slug) {
-    const target = withLocalePrefix(`/collections/${collection.slug}`, locale, localeConfig);
-    permanentRedirect(page > 1 ? `${target}?page=${page}` : target);
+    const target = `/collections/${collection.slug}`;
+    await permanentPageRedirect(page > 1 ? `${target}?page=${page}` : target, locale, localeConfig);
   }
   const { t } = await routeTranslator();
   const handle = collection?.slug || slug;
@@ -321,8 +322,8 @@ export async function CategoryListing({
   const { locale, category, missing } = await loadCatalogDocument("category", slug);
   if (missing) notFound();
   if (category?.slug && category.slug !== slug) {
-    const target = withLocalePrefix(`/categories/${category.slug}`, locale, localeConfig);
-    permanentRedirect(page > 1 ? `${target}?page=${page}` : target);
+    const target = `/categories/${category.slug}`;
+    await permanentPageRedirect(page > 1 ? `${target}?page=${page}` : target, locale, localeConfig);
   }
   const { t } = await routeTranslator();
   const handle = category?.slug || slug;
