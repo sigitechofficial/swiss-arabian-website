@@ -5916,59 +5916,89 @@ export interface components {
             code: string;
         };
         StorefrontGuestCreateExchangeRequestDto: {
+            /** @description The email address or phone number given at checkout. */
+            contact?: string;
             customerNote?: string;
             /** @enum {string} */
             exchangeType?: "SAME_ITEM" | "DIFFERENT_VARIANT" | "DIFFERENT_PRODUCT" | "SIZE_OR_COLOR_CHANGE" | "PRICE_ADJUSTMENT" | "GOODWILL" | "OTHER";
+            /** @description Legacy: the cart browser id (older orders only). */
             guestToken?: string;
             /** @description One random id (UUID) per request the shopper confirms: a repeated send (double tap, retry after a timeout) returns the first request instead of creating a second one (UAE-G379). */
             idempotencyKey?: string;
             items: components["schemas"]["StorefrontCreateExchangeItemDto"][];
+            /** @description The signed link value from the order email. */
+            link?: string;
+            /** @description The access token the checkout kept on the device. */
             orderAccessToken?: string;
             /** @enum {string} */
             reasonCode?: "WRONG_ITEM" | "WRONG_VARIANT" | "DAMAGED_ITEM" | "DEFECTIVE_ITEM" | "CUSTOMER_PREFERENCE" | "ADMIN_DECISION" | "OTHER";
             reasonText?: string;
+            /** @description Alias of orderAccessToken. */
             trackingToken?: string;
         };
         StorefrontGuestCreateReturnRequestDto: {
+            /** @description The email address or phone number given at checkout. */
+            contact?: string;
             customerNote?: string;
+            /** @description Legacy: the cart browser id (older orders only). */
             guestToken?: string;
             /** @description One random id (UUID) per request the shopper confirms: a repeated send (double tap, retry after a timeout) returns the first request instead of creating a second one (UAE-G379). */
             idempotencyKey?: string;
             items: components["schemas"]["StorefrontCreateReturnItemDto"][];
+            /** @description The signed link value from the order email. */
+            link?: string;
+            /** @description The access token the checkout kept on the device. */
             orderAccessToken?: string;
             /** @enum {string} */
             reasonCode?: "DAMAGED_ITEM" | "WRONG_ITEM" | "DEFECTIVE_ITEM" | "SIZE_OR_VARIANT_ISSUE" | "NOT_AS_DESCRIBED" | "CUSTOMER_CHANGED_MIND" | "LATE_DELIVERY" | "DUPLICATE_ORDER" | "ALLERGY_OR_SAFETY_CONCERN" | "OTHER";
             reasonText?: string;
             /** @enum {string} */
             requestedResolution?: "REFUND" | "EXCHANGE" | "STORE_CREDIT" | "REJECTED" | "REPAIR" | "MANUAL_REVIEW" | "OTHER";
+            /** @description Alias of orderAccessToken. */
             trackingToken?: string;
         };
         StorefrontGuestExchangeDifferencePaymentDto: {
             /** @description Cancel URL. Same rule as returnUrl. */
             cancelUrl?: string;
+            /** @description The email address or phone number given at checkout. */
+            contact?: string;
+            /** @description Legacy: the cart browser id (older orders only). */
             guestToken?: string;
             /** @description Ignored: the payment key is always derived from the exchange on the server. */
             idempotencyKey?: string;
+            /** @description The signed link value from the order email. */
+            link?: string;
+            /** @description The access token the checkout kept on the device. */
             orderAccessToken?: string;
             paymentMethodId?: string;
             providerCode?: string;
             /** @description Absolute success URL after Stripe/Paymob checkout. Used only when it is on the market's own website (or, outside production, on this machine); otherwise the market website's order page is used. */
             returnUrl?: string;
+            /** @description Alias of orderAccessToken. */
             trackingToken?: string;
             zonePaymentMethodId?: string;
         };
         StorefrontGuestExchangeEstimateRequestDto: {
+            /** @description The email address or phone number given at checkout. */
+            contact?: string;
+            /** @description Legacy: the cart browser id (older orders only). */
             guestToken?: string;
             items: components["schemas"]["StorefrontCreateExchangeItemDto"][];
+            /** @description The signed link value from the order email. */
+            link?: string;
+            /** @description The access token the checkout kept on the device. */
             orderAccessToken?: string;
             /** @enum {string} */
             reasonCode?: "WRONG_ITEM" | "WRONG_VARIANT" | "DAMAGED_ITEM" | "DEFECTIVE_ITEM" | "CUSTOMER_PREFERENCE" | "ADMIN_DECISION" | "OTHER";
+            /** @description Alias of orderAccessToken. */
             trackingToken?: string;
         };
         StorefrontGuestOrderContactDto: {
             cartId?: string;
             /** @enum {string} */
             category?: "ORDER" | "PAYMENT" | "REFUND" | "DELIVERY" | "RETURN" | "EXCHANGE" | "RTO" | "PRODUCT" | "ACCOUNT" | "PROMOTION" | "GIFT_CARD" | "LOYALTY" | "TECHNICAL" | "COMPLAINT" | "GENERAL" | "OTHER";
+            /** @description The email address or phone number given at checkout (UAE-G716): what a guest knows. Matched against the checkout contact of the order; a wrong one answers like an unknown order. */
+            contact?: string;
             countryCode?: string;
             currencyCode?: string;
             /** @description Deprecated when Authorization Bearer is sent — JWT customerId is authoritative */
@@ -5977,6 +6007,8 @@ export interface components {
             /** @description Guest cart token (maps to anonymousId) */
             guestToken?: string;
             languageCode?: string;
+            /** @description The signed value of the "view your order" link in the order emails (UAE-G716). Opens only the order it was signed for. */
+            link?: string;
             message: string;
             name?: string;
             /** @description Preferred: one-time orderAccessToken from guest order creation (hashed on order.metadata.guestAccess). */
@@ -5993,6 +6025,8 @@ export interface components {
         };
         StorefrontGuestOrderProofDto: {
             cartId?: string;
+            /** @description The email address or phone number given at checkout (UAE-G716): what a guest knows. Matched against the checkout contact of the order; a wrong one answers like an unknown order. */
+            contact?: string;
             countryCode?: string;
             currencyCode?: string;
             /** @description Deprecated when Authorization Bearer is sent — JWT customerId is authoritative */
@@ -6000,6 +6034,8 @@ export interface components {
             /** @description Guest cart token (maps to anonymousId) */
             guestToken?: string;
             languageCode?: string;
+            /** @description The signed value of the "view your order" link in the order emails (UAE-G716). Opens only the order it was signed for. */
+            link?: string;
             /** @description Preferred: one-time orderAccessToken from guest order creation (hashed on order.metadata.guestAccess). */
             orderAccessToken?: string;
             salesChannelCode?: string;
@@ -6011,11 +6047,18 @@ export interface components {
             zoneId?: string;
         };
         StorefrontGuestReturnEstimateRequestDto: {
+            /** @description The email address or phone number given at checkout. */
+            contact?: string;
+            /** @description Legacy: the cart browser id (older orders only). */
             guestToken?: string;
             items: components["schemas"]["StorefrontCreateReturnItemDto"][];
+            /** @description The signed link value from the order email. */
+            link?: string;
+            /** @description The access token the checkout kept on the device. */
             orderAccessToken?: string;
             /** @enum {string} */
             reasonCode?: "DAMAGED_ITEM" | "WRONG_ITEM" | "DEFECTIVE_ITEM" | "SIZE_OR_VARIANT_ISSUE" | "NOT_AS_DESCRIBED" | "CUSTOMER_CHANGED_MIND" | "LATE_DELIVERY" | "DUPLICATE_ORDER" | "ALLERGY_OR_SAFETY_CONCERN" | "OTHER";
+            /** @description Alias of orderAccessToken. */
             trackingToken?: string;
         };
         StorefrontMarketCashOnDeliveryDto: {
@@ -12513,6 +12556,10 @@ export interface operations {
                 orderAccessToken?: string;
                 /** @description Alias of orderAccessToken from guest order creation. Preferred over legacy guestToken. */
                 trackingToken?: string;
+                /** @description The email address or phone number given at checkout (UAE-G716): what a guest knows. Matched against the checkout contact of the order; a wrong one answers like an unknown order. */
+                contact?: string;
+                /** @description The signed value of the "view your order" link in the order emails (UAE-G716). Opens only the order it was signed for. */
+                link?: string;
             };
             header?: never;
             path: {
@@ -12573,6 +12620,10 @@ export interface operations {
                 orderAccessToken?: string;
                 /** @description Alias of orderAccessToken from guest order creation. Preferred over legacy guestToken. */
                 trackingToken?: string;
+                /** @description The email address or phone number given at checkout (UAE-G716): what a guest knows. Matched against the checkout contact of the order; a wrong one answers like an unknown order. */
+                contact?: string;
+                /** @description The signed value of the "view your order" link in the order emails (UAE-G716). Opens only the order it was signed for. */
+                link?: string;
             };
             header?: never;
             path: {
@@ -12633,6 +12684,10 @@ export interface operations {
                 orderAccessToken?: string;
                 /** @description Alias of orderAccessToken from guest order creation. Preferred over legacy guestToken. */
                 trackingToken?: string;
+                /** @description The email address or phone number given at checkout (UAE-G716): what a guest knows. Matched against the checkout contact of the order; a wrong one answers like an unknown order. */
+                contact?: string;
+                /** @description The signed value of the "view your order" link in the order emails (UAE-G716). Opens only the order it was signed for. */
+                link?: string;
                 locale?: string;
             };
             header?: never;
@@ -12671,6 +12726,10 @@ export interface operations {
                 orderAccessToken?: string;
                 /** @description Alias of orderAccessToken from guest order creation. Preferred over legacy guestToken. */
                 trackingToken?: string;
+                /** @description The email address or phone number given at checkout (UAE-G716): what a guest knows. Matched against the checkout contact of the order; a wrong one answers like an unknown order. */
+                contact?: string;
+                /** @description The signed value of the "view your order" link in the order emails (UAE-G716). Opens only the order it was signed for. */
+                link?: string;
             };
             header?: never;
             path: {
@@ -13970,6 +14029,10 @@ export interface operations {
                 orderAccessToken?: string;
                 /** @description Alias of orderAccessToken from guest order creation. Preferred over legacy guestToken. */
                 trackingToken?: string;
+                /** @description The email address or phone number given at checkout (UAE-G716): what a guest knows. Matched against the checkout contact of the order; a wrong one answers like an unknown order. */
+                contact?: string;
+                /** @description The signed value of the "view your order" link in the order emails (UAE-G716). Opens only the order it was signed for. */
+                link?: string;
             };
             header?: never;
             path: {
@@ -14007,6 +14070,10 @@ export interface operations {
                 orderAccessToken?: string;
                 /** @description Alias of orderAccessToken from guest order creation. Preferred over legacy guestToken. */
                 trackingToken?: string;
+                /** @description The email address or phone number given at checkout (UAE-G716): what a guest knows. Matched against the checkout contact of the order; a wrong one answers like an unknown order. */
+                contact?: string;
+                /** @description The signed value of the "view your order" link in the order emails (UAE-G716). Opens only the order it was signed for. */
+                link?: string;
             };
             header?: never;
             path: {
@@ -14044,6 +14111,10 @@ export interface operations {
                 orderAccessToken?: string;
                 /** @description Alias of orderAccessToken from guest order creation. Preferred over legacy guestToken. */
                 trackingToken?: string;
+                /** @description The email address or phone number given at checkout (UAE-G716): what a guest knows. Matched against the checkout contact of the order; a wrong one answers like an unknown order. */
+                contact?: string;
+                /** @description The signed value of the "view your order" link in the order emails (UAE-G716). Opens only the order it was signed for. */
+                link?: string;
             };
             header?: never;
             path: {
@@ -14750,6 +14821,10 @@ export interface operations {
                 orderAccessToken?: string;
                 /** @description Alias of orderAccessToken from guest order creation. Preferred over legacy guestToken. */
                 trackingToken?: string;
+                /** @description The email address or phone number given at checkout (UAE-G716): what a guest knows. Matched against the checkout contact of the order; a wrong one answers like an unknown order. */
+                contact?: string;
+                /** @description The signed value of the "view your order" link in the order emails (UAE-G716). Opens only the order it was signed for. */
+                link?: string;
             };
             header?: {
                 /** @description W1. Browser origin host when FE origin ≠ API Host. Must match an active StorefrontDomain. Unknown host does not fall back to Swiss Arabian. */
@@ -14820,6 +14895,10 @@ export interface operations {
                 orderAccessToken?: string;
                 /** @description Alias of orderAccessToken from guest order creation. Preferred over legacy guestToken. */
                 trackingToken?: string;
+                /** @description The email address or phone number given at checkout (UAE-G716): what a guest knows. Matched against the checkout contact of the order; a wrong one answers like an unknown order. */
+                contact?: string;
+                /** @description The signed value of the "view your order" link in the order emails (UAE-G716). Opens only the order it was signed for. */
+                link?: string;
             };
             header?: {
                 /** @description W1. Browser origin host when FE origin ≠ API Host. Must match an active StorefrontDomain. Unknown host does not fall back to Swiss Arabian. */
@@ -14890,6 +14969,10 @@ export interface operations {
                 orderAccessToken?: string;
                 /** @description Alias of orderAccessToken from guest order creation. Preferred over legacy guestToken. */
                 trackingToken?: string;
+                /** @description The email address or phone number given at checkout (UAE-G716): what a guest knows. Matched against the checkout contact of the order; a wrong one answers like an unknown order. */
+                contact?: string;
+                /** @description The signed value of the "view your order" link in the order emails (UAE-G716). Opens only the order it was signed for. */
+                link?: string;
             };
             header?: {
                 /** @description W1. Browser origin host when FE origin ≠ API Host. Must match an active StorefrontDomain. Unknown host does not fall back to Swiss Arabian. */
@@ -14932,6 +15015,10 @@ export interface operations {
                 orderAccessToken?: string;
                 /** @description Alias of orderAccessToken from guest order creation. Preferred over legacy guestToken. */
                 trackingToken?: string;
+                /** @description The email address or phone number given at checkout (UAE-G716): what a guest knows. Matched against the checkout contact of the order; a wrong one answers like an unknown order. */
+                contact?: string;
+                /** @description The signed value of the "view your order" link in the order emails (UAE-G716). Opens only the order it was signed for. */
+                link?: string;
             };
             header?: {
                 /** @description W1. Browser origin host when FE origin ≠ API Host. Must match an active StorefrontDomain. Unknown host does not fall back to Swiss Arabian. */
@@ -15391,7 +15478,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description { enabled, programName, termMonths, queueLimit } */
+            /** @description { enabled, programName, termMonths, queueLimit, customerPaymentStep } */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -16137,6 +16224,10 @@ export interface operations {
                 orderAccessToken?: string;
                 /** @description Alias of orderAccessToken from guest order creation. Preferred over legacy guestToken. */
                 trackingToken?: string;
+                /** @description The email address or phone number given at checkout (UAE-G716): what a guest knows. Matched against the checkout contact of the order; a wrong one answers like an unknown order. */
+                contact?: string;
+                /** @description The signed value of the "view your order" link in the order emails (UAE-G716). Opens only the order it was signed for. */
+                link?: string;
             };
             header?: never;
             path: {

@@ -2104,6 +2104,10 @@
       },
       "StorefrontGuestCreateExchangeRequestDto": {
         "properties": {
+          "contact": {
+            "description": "The email address or phone number given at checkout.",
+            "type": "string"
+          },
           "customerNote": {
             "type": "string"
           },
@@ -2120,6 +2124,7 @@
             "type": "string"
           },
           "guestToken": {
+            "description": "Legacy: the cart browser id (older orders only).",
             "type": "string"
           },
           "idempotencyKey": {
@@ -2132,7 +2137,12 @@
             },
             "type": "array"
           },
+          "link": {
+            "description": "The signed link value from the order email.",
+            "type": "string"
+          },
           "orderAccessToken": {
+            "description": "The access token the checkout kept on the device.",
             "type": "string"
           },
           "reasonCode": {
@@ -2151,6 +2161,7 @@
             "type": "string"
           },
           "trackingToken": {
+            "description": "Alias of orderAccessToken.",
             "type": "string"
           }
         },
@@ -2161,10 +2172,15 @@
       },
       "StorefrontGuestCreateReturnRequestDto": {
         "properties": {
+          "contact": {
+            "description": "The email address or phone number given at checkout.",
+            "type": "string"
+          },
           "customerNote": {
             "type": "string"
           },
           "guestToken": {
+            "description": "Legacy: the cart browser id (older orders only).",
             "type": "string"
           },
           "idempotencyKey": {
@@ -2177,7 +2193,12 @@
             },
             "type": "array"
           },
+          "link": {
+            "description": "The signed link value from the order email.",
+            "type": "string"
+          },
           "orderAccessToken": {
+            "description": "The access token the checkout kept on the device.",
             "type": "string"
           },
           "reasonCode": {
@@ -2211,6 +2232,7 @@
             "type": "string"
           },
           "trackingToken": {
+            "description": "Alias of orderAccessToken.",
             "type": "string"
           }
         },
@@ -2225,14 +2247,24 @@
             "description": "Cancel URL. Same rule as returnUrl.",
             "type": "string"
           },
+          "contact": {
+            "description": "The email address or phone number given at checkout.",
+            "type": "string"
+          },
           "guestToken": {
+            "description": "Legacy: the cart browser id (older orders only).",
             "type": "string"
           },
           "idempotencyKey": {
             "description": "Ignored: the payment key is always derived from the exchange on the server.",
             "type": "string"
           },
+          "link": {
+            "description": "The signed link value from the order email.",
+            "type": "string"
+          },
           "orderAccessToken": {
+            "description": "The access token the checkout kept on the device.",
             "type": "string"
           },
           "paymentMethodId": {
@@ -2246,6 +2278,7 @@
             "type": "string"
           },
           "trackingToken": {
+            "description": "Alias of orderAccessToken.",
             "type": "string"
           },
           "zonePaymentMethodId": {
@@ -2256,7 +2289,12 @@
       },
       "StorefrontGuestExchangeEstimateRequestDto": {
         "properties": {
+          "contact": {
+            "description": "The email address or phone number given at checkout.",
+            "type": "string"
+          },
           "guestToken": {
+            "description": "Legacy: the cart browser id (older orders only).",
             "type": "string"
           },
           "items": {
@@ -2265,7 +2303,12 @@
             },
             "type": "array"
           },
+          "link": {
+            "description": "The signed link value from the order email.",
+            "type": "string"
+          },
           "orderAccessToken": {
+            "description": "The access token the checkout kept on the device.",
             "type": "string"
           },
           "reasonCode": {
@@ -2281,6 +2324,7 @@
             "type": "string"
           },
           "trackingToken": {
+            "description": "Alias of orderAccessToken.",
             "type": "string"
           }
         },
@@ -2315,6 +2359,10 @@
             ],
             "type": "string"
           },
+          "contact": {
+            "description": "The email address or phone number given at checkout (UAE-G716): what a guest knows. Matched against the checkout contact of the order; a wrong one answers like an unknown order.",
+            "type": "string"
+          },
           "countryCode": {
             "type": "string"
           },
@@ -2333,6 +2381,10 @@
             "type": "string"
           },
           "languageCode": {
+            "type": "string"
+          },
+          "link": {
+            "description": "The signed value of the \"view your order\" link in the order emails (UAE-G716). Opens only the order it was signed for.",
             "type": "string"
           },
           "message": {
@@ -2382,6 +2434,10 @@
           "cartId": {
             "type": "string"
           },
+          "contact": {
+            "description": "The email address or phone number given at checkout (UAE-G716): what a guest knows. Matched against the checkout contact of the order; a wrong one answers like an unknown order.",
+            "type": "string"
+          },
           "countryCode": {
             "type": "string"
           },
@@ -2397,6 +2453,10 @@
             "type": "string"
           },
           "languageCode": {
+            "type": "string"
+          },
+          "link": {
+            "description": "The signed value of the \"view your order\" link in the order emails (UAE-G716). Opens only the order it was signed for.",
             "type": "string"
           },
           "orderAccessToken": {
@@ -2427,7 +2487,12 @@
       },
       "StorefrontGuestReturnEstimateRequestDto": {
         "properties": {
+          "contact": {
+            "description": "The email address or phone number given at checkout.",
+            "type": "string"
+          },
           "guestToken": {
+            "description": "Legacy: the cart browser id (older orders only).",
             "type": "string"
           },
           "items": {
@@ -2436,7 +2501,12 @@
             },
             "type": "array"
           },
+          "link": {
+            "description": "The signed link value from the order email.",
+            "type": "string"
+          },
           "orderAccessToken": {
+            "description": "The access token the checkout kept on the device.",
             "type": "string"
           },
           "reasonCode": {
@@ -2455,6 +2525,7 @@
             "type": "string"
           },
           "trackingToken": {
+            "description": "Alias of orderAccessToken.",
             "type": "string"
           }
         },
@@ -17903,6 +17974,24 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "description": "The email address or phone number given at checkout (UAE-G716): what a guest knows. Matched against the checkout contact of the order; a wrong one answers like an unknown order.",
+            "in": "query",
+            "name": "contact",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "The signed value of the \"view your order\" link in the order emails (UAE-G716). Opens only the order it was signed for.",
+            "in": "query",
+            "name": "link",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -18075,6 +18164,24 @@
             "description": "Alias of orderAccessToken from guest order creation. Preferred over legacy guestToken.",
             "in": "query",
             "name": "trackingToken",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "The email address or phone number given at checkout (UAE-G716): what a guest knows. Matched against the checkout contact of the order; a wrong one answers like an unknown order.",
+            "in": "query",
+            "name": "contact",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "The signed value of the \"view your order\" link in the order emails (UAE-G716). Opens only the order it was signed for.",
+            "in": "query",
+            "name": "link",
             "required": false,
             "schema": {
               "type": "string"
@@ -18259,6 +18366,24 @@
             }
           },
           {
+            "description": "The email address or phone number given at checkout (UAE-G716): what a guest knows. Matched against the checkout contact of the order; a wrong one answers like an unknown order.",
+            "in": "query",
+            "name": "contact",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "The signed value of the \"view your order\" link in the order emails (UAE-G716). Opens only the order it was signed for.",
+            "in": "query",
+            "name": "link",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
             "in": "query",
             "name": "locale",
             "required": false,
@@ -18408,6 +18533,24 @@
             "description": "Alias of orderAccessToken from guest order creation. Preferred over legacy guestToken.",
             "in": "query",
             "name": "trackingToken",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "The email address or phone number given at checkout (UAE-G716): what a guest knows. Matched against the checkout contact of the order; a wrong one answers like an unknown order.",
+            "in": "query",
+            "name": "contact",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "The signed value of the \"view your order\" link in the order emails (UAE-G716). Opens only the order it was signed for.",
+            "in": "query",
+            "name": "link",
             "required": false,
             "schema": {
               "type": "string"
@@ -21633,6 +21776,24 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "description": "The email address or phone number given at checkout (UAE-G716): what a guest knows. Matched against the checkout contact of the order; a wrong one answers like an unknown order.",
+            "in": "query",
+            "name": "contact",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "The signed value of the \"view your order\" link in the order emails (UAE-G716). Opens only the order it was signed for.",
+            "in": "query",
+            "name": "link",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -21771,6 +21932,24 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "description": "The email address or phone number given at checkout (UAE-G716): what a guest knows. Matched against the checkout contact of the order; a wrong one answers like an unknown order.",
+            "in": "query",
+            "name": "contact",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "The signed value of the \"view your order\" link in the order emails (UAE-G716). Opens only the order it was signed for.",
+            "in": "query",
+            "name": "link",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -21905,6 +22084,24 @@
             "description": "Alias of orderAccessToken from guest order creation. Preferred over legacy guestToken.",
             "in": "query",
             "name": "trackingToken",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "The email address or phone number given at checkout (UAE-G716): what a guest knows. Matched against the checkout contact of the order; a wrong one answers like an unknown order.",
+            "in": "query",
+            "name": "contact",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "The signed value of the \"view your order\" link in the order emails (UAE-G716). Opens only the order it was signed for.",
+            "in": "query",
+            "name": "link",
             "required": false,
             "schema": {
               "type": "string"
@@ -24177,6 +24374,24 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "description": "The email address or phone number given at checkout (UAE-G716): what a guest knows. Matched against the checkout contact of the order; a wrong one answers like an unknown order.",
+            "in": "query",
+            "name": "contact",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "The signed value of the \"view your order\" link in the order emails (UAE-G716). Opens only the order it was signed for.",
+            "in": "query",
+            "name": "link",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -24387,6 +24602,24 @@
             "description": "Alias of orderAccessToken from guest order creation. Preferred over legacy guestToken.",
             "in": "query",
             "name": "trackingToken",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "The email address or phone number given at checkout (UAE-G716): what a guest knows. Matched against the checkout contact of the order; a wrong one answers like an unknown order.",
+            "in": "query",
+            "name": "contact",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "The signed value of the \"view your order\" link in the order emails (UAE-G716). Opens only the order it was signed for.",
+            "in": "query",
+            "name": "link",
             "required": false,
             "schema": {
               "type": "string"
@@ -24607,6 +24840,24 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "description": "The email address or phone number given at checkout (UAE-G716): what a guest knows. Matched against the checkout contact of the order; a wrong one answers like an unknown order.",
+            "in": "query",
+            "name": "contact",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "The signed value of the \"view your order\" link in the order emails (UAE-G716). Opens only the order it was signed for.",
+            "in": "query",
+            "name": "link",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -24760,6 +25011,24 @@
             "description": "Alias of orderAccessToken from guest order creation. Preferred over legacy guestToken.",
             "in": "query",
             "name": "trackingToken",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "The email address or phone number given at checkout (UAE-G716): what a guest knows. Matched against the checkout contact of the order; a wrong one answers like an unknown order.",
+            "in": "query",
+            "name": "contact",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "The signed value of the \"view your order\" link in the order emails (UAE-G716). Opens only the order it was signed for.",
+            "in": "query",
+            "name": "link",
             "required": false,
             "schema": {
               "type": "string"
@@ -25730,7 +25999,7 @@
         ],
         "responses": {
           "200": {
-            "description": "{ enabled, programName, termMonths, queueLimit }"
+            "description": "{ enabled, programName, termMonths, queueLimit, customerPaymentStep }"
           }
         },
         "summary": "Whether subscriptions are open in this market, and the programme name",
@@ -27399,6 +27668,24 @@
             "description": "Alias of orderAccessToken from guest order creation. Preferred over legacy guestToken.",
             "in": "query",
             "name": "trackingToken",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "The email address or phone number given at checkout (UAE-G716): what a guest knows. Matched against the checkout contact of the order; a wrong one answers like an unknown order.",
+            "in": "query",
+            "name": "contact",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "The signed value of the \"view your order\" link in the order emails (UAE-G716). Opens only the order it was signed for.",
+            "in": "query",
+            "name": "link",
             "required": false,
             "schema": {
               "type": "string"
