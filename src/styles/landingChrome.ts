@@ -3,11 +3,13 @@
 export const hero =
   "relative flex h-[calc(80dvh-var(--site-header-h,9.25rem))] max-h-[calc(80dvh-var(--site-header-h,9.25rem))] min-h-[calc(80dvh-var(--site-header-h,9.25rem))] items-center overflow-hidden text-white [overflow-anchor:none]";
 
-export const heroMedia =
-  "absolute inset-0 isolate overflow-hidden bg-[#14100c] before:pointer-events-none before:absolute before:inset-0 before:z-[1] before:bg-[linear-gradient(90deg,rgba(24,16,11,0.8)_0%,rgba(24,16,11,0.45)_46%,rgba(24,16,11,0.12)_100%)] before:content-[''] max-[700px]:before:bg-[linear-gradient(0deg,rgba(24,16,11,0.78)_0%,rgba(24,16,11,0.35)_55%,rgba(24,16,11,0.3)_100%)]";
+/** The hero's media box (the dimming gradient is added only under live words, UAE-G826). */
+const heroMediaBase = "absolute inset-0 isolate overflow-hidden bg-[#14100c]";
+
+export const heroMedia = `${heroMediaBase} before:pointer-events-none before:absolute before:inset-0 before:z-[1] before:bg-[linear-gradient(90deg,rgba(24,16,11,0.8)_0%,rgba(24,16,11,0.45)_46%,rgba(24,16,11,0.12)_100%)] before:content-[''] max-[700px]:before:bg-[linear-gradient(0deg,rgba(24,16,11,0.78)_0%,rgba(24,16,11,0.35)_55%,rgba(24,16,11,0.3)_100%)]`;
 
 /** The hero's media box without the dimming gradient: a banner that carries its own words (UAE-G826). */
-export const heroMediaPlain = "absolute inset-0 isolate overflow-hidden bg-[#14100c]";
+export const heroMediaPlain = heroMediaBase;
 
 export const heroGlow =
   "pointer-events-none absolute inset-0 z-[2] bg-[radial-gradient(40%_50%_at_78%_62%,rgba(255,190,120,0.45),transparent_70%),linear-gradient(0deg,rgba(20,14,10,0.66),rgba(20,14,10,0.05)_55%)]";

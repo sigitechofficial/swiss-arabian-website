@@ -39,8 +39,13 @@ export const topbarTicker =
 export const topbarTickerLine =
   "col-start-1 row-start-1 m-0 w-full max-w-full min-w-0 overflow-hidden text-center text-ellipsis whitespace-nowrap text-[0.62rem] leading-[1.2] font-normal tracking-[0.08em] text-white uppercase max-[1200px]:text-start max-[1200px]:tracking-[0.04em] max-[600px]:text-center! max-[600px]:text-[0.56rem] motion-reduce:transform-none!";
 
+/**
+ * Ship-to and language in the top bar. Phones choose them in the menu (its own market and
+ * language rows), so the bar stays one short line (UAE-G833: the fixed chrome covered up to 59%
+ * of the first screen, and these 19px-tall pickers were too small to tap).
+ */
 export const topbarUtils =
-  "flex shrink-0 flex-nowrap items-center justify-self-end gap-[0.55rem] max-[480px]:gap-2 max-[360px]:gap-[0.35rem]";
+  "flex shrink-0 flex-nowrap items-center justify-self-end gap-[0.55rem] max-[480px]:gap-2 max-[600px]:hidden";
 
 export const topbarSep = "h-[11px] w-px bg-white/40 max-[360px]:hidden";
 
@@ -209,13 +214,13 @@ export const megaPromoCta = pillSolid;
 
 /** The phone menu's panel inside its side sheet (UAE-G843): full height, scrolls on its own. */
 export const mobileNav =
-  "flex h-full w-[min(88vw,380px)] flex-col overflow-y-auto bg-[#faf6ee] px-[clamp(1.25rem,4vw,2rem)] pt-[max(0.5rem,env(safe-area-inset-top,0px))] pb-[max(1.5rem,env(safe-area-inset-bottom,0px))] shadow-[0_0_40px_rgba(0,0,0,0.18)]";
+  "flex h-full w-[min(88vw,380px)] flex-col overflow-y-auto bg-[var(--cream)] px-[clamp(1.25rem,4vw,2rem)] pt-[max(0.5rem,env(safe-area-inset-top,0px))] pb-[max(1.5rem,env(safe-area-inset-bottom,0px))] shadow-[0_0_40px_rgba(0,0,0,0.18)]";
 
 export const mobileNavHead =
-  "sticky top-0 z-[1] -mx-[clamp(1.25rem,4vw,2rem)] mb-2 flex min-h-14 items-center justify-between border-b border-[#d9ccb4] bg-[#faf6ee] px-[clamp(1.25rem,4vw,2rem)]";
+  "sticky top-0 z-[1] -mx-[clamp(1.25rem,4vw,2rem)] mb-2 flex min-h-14 items-center justify-between border-b border-[var(--line)] bg-[var(--cream)] px-[clamp(1.25rem,4vw,2rem)]";
 
 export const mobileNavClose =
-  "-me-2.5 inline-flex size-11 cursor-pointer items-center justify-center rounded-full border-0 bg-transparent p-0 text-[#2a201a] hover:bg-[rgba(42,32,26,0.06)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-copper";
+  "-me-2.5 inline-flex size-11 cursor-pointer items-center justify-center rounded-full border-0 bg-transparent p-0 text-[var(--ink)] hover:bg-[rgba(42,32,26,0.06)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-copper";
 
 export const mobileNavList = "m-0 flex list-none flex-col p-0";
 

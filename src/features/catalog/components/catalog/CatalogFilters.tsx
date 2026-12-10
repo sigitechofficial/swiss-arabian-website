@@ -277,7 +277,7 @@ function PriceBox({
     onCommit(Math.min(max, Math.max(min, Math.round(typed))));
   };
   return (
-    <label className="grid gap-1 text-[0.76rem] text-[var(--ink-2,#6b5f53)]">
+    <label className="grid gap-1 text-[0.76rem] text-[var(--ink-2)]">
       <span>{label}</span>
       <span className="flex min-h-11 items-center gap-1.5 rounded-lg border border-[var(--line)] bg-white px-3 focus-within:border-[var(--ink)]">
         {currency ? <span aria-hidden="true">{currency}</span> : null}

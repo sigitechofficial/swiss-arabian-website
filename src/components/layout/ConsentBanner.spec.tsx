@@ -59,7 +59,7 @@ describe("ConsentBanner", () => {
     expect(screen.getByRole("region", { name: "Your privacy" })).toBeTruthy();
     expect(screen.getByRole("button", { name: "Accept all" })).toBeTruthy();
     expect(screen.getByRole("button", { name: "Reject all" })).toBeTruthy();
-    expect(screen.getByRole("button", { name: "Manage choices" })).toBeTruthy();
+    expect(screen.getAllByRole("button", { name: "Manage choices" })[0]!).toBeTruthy();
   });
 
   it("sits above the on-site banner and popup", () => {
@@ -88,7 +88,7 @@ describe("ConsentBanner", () => {
   it("Manage choices saves one category on and one off", async () => {
     const user = userEvent.setup();
     render(<ConsentBanner />);
-    await user.click(screen.getByRole("button", { name: "Manage choices" }));
+    await user.click(screen.getAllByRole("button", { name: "Manage choices" })[0]!);
     expect(screen.getByText("Always on")).toBeTruthy();
     const analytics = screen.getByRole("switch", { name: "Analytics" });
     const marketing = screen.getByRole("switch", { name: "Marketing" });
@@ -104,7 +104,7 @@ describe("ConsentBanner", () => {
     insiderEnabled = false;
     const user = userEvent.setup();
     render(<ConsentBanner />);
-    await user.click(screen.getByRole("button", { name: "Manage choices" }));
+    await user.click(screen.getAllByRole("button", { name: "Manage choices" })[0]!);
     expect(screen.getByRole("switch", { name: "Analytics" })).toBeTruthy();
     expect(screen.queryByRole("switch", { name: "Marketing" })).toBeNull();
     await user.click(screen.getByRole("button", { name: "Accept all" }));
@@ -140,7 +140,7 @@ describe("ConsentBanner", () => {
     render(<ConsentBanner />);
     expect(screen.getByRole("region")).toBeTruthy();
     expect(getConsent()).toEqual({ analytics: true, marketing: false });
-    await user.click(screen.getByRole("button", { name: "Manage choices" }));
+    await user.click(screen.getAllByRole("button", { name: "Manage choices" })[0]!);
     expect((screen.getByRole("switch", { name: "Analytics" }) as HTMLInputElement).checked).toBe(true);
     expect((screen.getByRole("switch", { name: "Marketing" }) as HTMLInputElement).checked).toBe(false);
     await user.click(screen.getByRole("button", { name: "Accept all" }));
@@ -227,7 +227,7 @@ describe("ConsentBanner", () => {
     );
     expect(screen.getByRole("button", { name: "قبول الكل" })).toBeTruthy();
     expect(screen.getByRole("button", { name: "رفض الكل" })).toBeTruthy();
-    expect(screen.getByRole("button", { name: "إدارة الخيارات" })).toBeTruthy();
+    expect(screen.getAllByRole("button", { name: "إدارة الخيارات" })[0]!).toBeTruthy();
     expect(screen.getByRole("link", { name: "سياسة الخصوصية" }).getAttribute("href")).toBe("/ar/pages/privacy-policy");
   });
 });

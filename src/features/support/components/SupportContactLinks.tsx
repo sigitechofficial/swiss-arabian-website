@@ -17,7 +17,7 @@ export function SupportContactLinks({
 }) {
   if (!contact) return null;
   const item =
-    "inline-flex min-h-11 items-center gap-2 rounded-full border border-[var(--line,#d9ccb4)] bg-white px-4 text-[0.9rem] font-medium text-[var(--ink,#241f1b)] no-underline hover:border-[var(--ink,#241f1b)]";
+    "inline-flex min-h-11 items-center gap-2 rounded-full border border-[var(--line)] bg-white px-4 text-[0.9rem] font-medium text-[var(--ink)] no-underline hover:border-[var(--ink)]";
   return (
     <div className={`grid gap-2 ${className}`} data-support-contact>
       <ul className="m-0 flex list-none flex-wrap gap-2 p-0">
@@ -26,7 +26,7 @@ export function SupportContactLinks({
             <a className={item} href={contact.whatsappUrl} target="_blank" rel="noopener noreferrer">
               {t("support.whatsapp")}
               {contact.whatsapp && !/^https?:/i.test(contact.whatsapp) ? (
-                <bdi dir="ltr" className="font-normal text-[var(--ink-2,#5b5148)]">
+                <bdi dir="ltr" className="font-normal text-[var(--ink-2)]">
                   {contact.whatsapp}
                 </bdi>
               ) : null}
@@ -38,7 +38,7 @@ export function SupportContactLinks({
             <a className={item} href={contact.phoneUrl}>
               {t("support.call")}
               {contact.phone ? (
-                <bdi dir="ltr" className="font-normal text-[var(--ink-2,#5b5148)]">
+                <bdi dir="ltr" className="font-normal text-[var(--ink-2)]">
                   {contact.phone}
                 </bdi>
               ) : null}
@@ -50,7 +50,7 @@ export function SupportContactLinks({
             <a className={item} href={contact.emailUrl}>
               {t("support.email")}
               {contact.email ? (
-                <bdi dir="ltr" className="font-normal text-[var(--ink-2,#5b5148)]">
+                <bdi dir="ltr" className="font-normal text-[var(--ink-2)]">
                   {contact.email}
                 </bdi>
               ) : null}
@@ -59,7 +59,7 @@ export function SupportContactLinks({
         ) : null}
       </ul>
       {contact.hours ? (
-        <p className="m-0 text-[0.85rem] text-[var(--ink-2,#5b5148)]">{t("support.hours", { hours: contact.hours })}</p>
+        <p className="m-0 text-[0.85rem] text-[var(--ink-2)]">{t("support.hours", { hours: contact.hours })}</p>
       ) : null}
     </div>
   );

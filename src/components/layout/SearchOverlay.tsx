@@ -192,10 +192,10 @@ export function SearchOverlay() {
                   <span className="sr-only">{t("search.searching")}</span>
                   {[0, 1, 2].map((row) => (
                     <div key={row} className="flex items-center gap-3 px-2.5 py-2" aria-hidden="true">
-                      <span className="block size-[52px] shrink-0 animate-pulse rounded-[10px] bg-[#efeae2]" />
+                      <span className="block size-[52px] shrink-0 animate-pulse rounded-[10px] bg-[var(--sand)]" />
                       <span className="grid flex-1 gap-1.5">
-                        <span className="block h-3.5 w-2/3 animate-pulse rounded bg-[#efeae2]" />
-                        <span className="block h-3 w-1/3 animate-pulse rounded bg-[#efeae2]" />
+                        <span className="block h-3.5 w-2/3 animate-pulse rounded bg-[var(--sand)]" />
+                        <span className="block h-3 w-1/3 animate-pulse rounded bg-[var(--sand)]" />
                       </span>
                     </div>
                   ))}

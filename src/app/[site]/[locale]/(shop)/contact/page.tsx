@@ -50,7 +50,7 @@ export default async function ContactPage() {
       {contact ? (
         <SupportContactLinks contact={contact} t={t} />
       ) : (
-        <p className="m-0 text-[0.95rem] text-[var(--ink-2,#5b5148)]">
+        <p className="m-0 text-[0.95rem] text-[var(--ink-2)]">
           {t("support.none")}{" "}
           <LocaleLink href="/track" className="underline underline-offset-2">
             {t("support.trackOrder")}
@@ -77,7 +77,7 @@ export default async function ContactPage() {
       <CatalogJsonLd data={await pageBreadcrumbJsonLd(locale, { name: t("support.title"), path: "/contact" })} />
       <div className={`${pageContainer} pt-10`}>
         <h1 className="m-0 text-[1.6rem] font-medium">{t("support.title")}</h1>
-        <p className="mt-2 mb-0 text-[1rem] text-[var(--ink-2,#5b5148)]">{t("support.intro")}</p>
+        <p className="mt-2 mb-0 text-[1rem] text-[var(--ink-2)]">{t("support.intro")}</p>
       </div>
       {channels}
     </>
