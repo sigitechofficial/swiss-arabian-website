@@ -30,7 +30,7 @@ export const pdpFrame =
   "relative z-[1] aspect-square w-full overflow-hidden rounded-[4px] border-[0.5px] border-[var(--line,#d9ccb4)]";
 
 export const pdpStockChip =
-  "pointer-events-none absolute top-3 left-3 z-[3] rounded-full bg-[#716960] px-3 py-1.5 text-caption font-semibold tracking-[0.12em] text-white uppercase";
+  "pointer-events-none absolute top-3 start-3 z-[3] rounded-full bg-[#716960] px-3 py-1.5 text-caption font-semibold tracking-[0.12em] text-white uppercase";
 
 /** The whole photo, never cut: an image that is not square is fitted inside the box. */
 export const pdpBottle = `absolute inset-0 h-full w-full object-contain filter-[drop-shadow(0_20px_40px_rgb(70_45_25/0.28))] ${play}animate-pdp-bottle ${play}opacity-0 motion-reduce:transform-none motion-reduce:animate-none! motion-reduce:opacity-100! motion-reduce:filter-[drop-shadow(0_20px_40px_rgb(70_45_25/0.28))]!`;
@@ -199,7 +199,7 @@ export const notesNames =
   "font-[family-name:var(--font-display)] text-[clamp(1.125rem,1.7vw,1.5rem)] tracking-[-0.01em] text-[var(--ink,#241f1b)]";
 
 export const notesBar =
-  "relative col-start-2 mt-2 h-0.5 bg-[rgb(27_22_16/0.1)] after:absolute after:inset-y-0 after:left-0 after:w-[var(--bar,50%)] after:bg-copper after:content-['']";
+  "relative col-start-2 mt-2 h-0.5 bg-[rgb(27_22_16/0.1)] after:absolute after:inset-y-0 after:start-0 after:w-[var(--bar,50%)] after:bg-copper after:content-['']";
 
 export const notesKey = "mt-3 text-caption text-[var(--ink-2,#5b5148)]";
 

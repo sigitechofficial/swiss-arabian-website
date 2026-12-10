@@ -4,7 +4,7 @@ export const pageContainer =
   "mx-auto w-full max-w-[var(--chrome-content-max,1200px)] px-[var(--chrome-edge,1rem)] min-[1200px]:px-0";
 
 export const skipLink =
-  "absolute top-[-3rem] left-4 z-[200] rounded-[2px] bg-[var(--ink,#241f1b)] px-4 py-[0.65rem] text-white transition-[top] duration-200 ease-[var(--ease,ease)] focus:top-4";
+  "absolute top-[-3rem] start-4 z-[200] rounded-[2px] bg-[var(--ink,#241f1b)] px-4 py-[0.65rem] text-white transition-[top] duration-200 ease-[var(--ease,ease)] focus:top-4";
 
 export const visuallyHidden = "sr-only";
 
@@ -110,7 +110,7 @@ export const bagCount =
   "absolute top-1 inset-e-1 grid h-4 min-w-4 place-items-center rounded-full bg-copper px-1 text-caption font-semibold text-white";
 
 export const bagCountOnTool =
-  "top-[-7px] right-[-8px] text-caption leading-none";
+  "top-[-7px] end-[-8px] text-caption leading-none";
 
 export const navTool =
   "inline-flex min-w-[58px] cursor-pointer flex-col items-center justify-center gap-[0.22rem] overflow-visible border-0 bg-transparent px-[0.4rem] py-[0.15rem] text-caption! leading-none font-normal! tracking-[0.08em] text-[#241f1b]! uppercase no-underline [font-family:inherit]! max-[1200px]:min-w-0 max-[1200px]:gap-0 max-[1200px]:px-[5px] max-[767px]:min-h-[44px] max-[767px]:min-w-[44px] [&_svg]:block [&_svg]:size-[22px] [&_svg]:text-[#241f1b]";
@@ -236,16 +236,16 @@ export const mobileNavClose =
 export const mobileNavList = "m-0 flex list-none flex-col p-0";
 
 export const mobileNavLink =
-  "flex w-full cursor-pointer items-center justify-between gap-4 border-0 border-b border-[#e2d6c0] bg-transparent py-[0.85rem] text-left font-[family-name:var(--font-sans)] text-title-sm! text-[#241f1b]! no-underline hover:text-copper! [&_svg]:size-3.5 [&_svg]:shrink-0 [&_svg]:text-copper [&_svg]:transition-transform [&_svg]:duration-300 aria-expanded:[&_svg]:rotate-180";
+  "flex w-full cursor-pointer items-center justify-between gap-4 border-0 border-b border-[#e2d6c0] bg-transparent py-[0.85rem] text-start font-[family-name:var(--font-sans)] text-title-sm! text-[#241f1b]! no-underline hover:text-copper! [&_svg]:size-3.5 [&_svg]:shrink-0 [&_svg]:text-copper [&_svg]:transition-transform [&_svg]:duration-300 aria-expanded:[&_svg]:rotate-180";
 
 export const mobileNavSub =
-  "m-0 list-none py-1 pr-0 pb-2 pl-3 [&_a]:block [&_a]:py-[0.55rem] [&_a]:font-[family-name:var(--font-sans)] [&_a]:text-body-sm [&_a]:text-[#5b5148] [&_a]:no-underline [&_a]:hover:text-copper";
+  "m-0 list-none py-1 pe-0 pb-2 ps-3 [&_a]:block [&_a]:py-[0.55rem] [&_a]:font-[family-name:var(--font-sans)] [&_a]:text-body-sm [&_a]:text-[#5b5148] [&_a]:no-underline [&_a]:hover:text-copper";
 
 export const mobileNavSubLabel =
   "pt-[0.6rem] pb-[0.2rem] text-caption font-semibold tracking-[0.12em] text-[#a89a86] uppercase";
 
 export const navSearchDrop =
-  "absolute top-[calc(100%+14px)] left-0 w-[min(92vw,520px)] border border-[#e4d8c6] bg-white pt-0 pb-5 text-start shadow-[0_18px_40px_rgba(44,36,29,0.1)] before:absolute before:top-[-7px] before:left-[22px] before:size-3 before:rotate-45 before:border-t before:border-l before:border-[#e4d8c6] before:bg-white before:content-['']";
+  "absolute top-[calc(100%+14px)] start-0 w-[min(92vw,520px)] border border-[#e4d8c6] bg-white pt-0 pb-5 text-start shadow-[0_18px_40px_rgba(44,36,29,0.1)] before:absolute before:top-[-7px] before:start-[22px] before:size-3 before:rotate-45 before:border-t before:border-l before:border-[#e4d8c6] before:bg-white before:content-['']";
 
 export const navSearchDropBlock = "px-5 pt-[1.1rem]";
 

@@ -3,8 +3,6 @@
 import { Fragment, useRef } from "react";
 import { LocaleLink } from "@/lib/i18n/LocaleLink";
 import { SideSheet } from "@/components/ui/SideSheet";
-import { useShopLocale } from "@/lib/i18n/ShopLocaleProvider";
-import { isRtl } from "@/lib/i18n/locales";
 import {
   PRIMARY_NAV,
   type ChromeNavItem,
@@ -31,7 +29,6 @@ export function NavbarMobile({
   items?: readonly ChromeNavItem[];
 }) {
   const t = useShopCopy();
-  const locale = useShopLocale();
   const closeRef = useRef<HTMLButtonElement>(null);
   // A real modal dialog (UAE-G843): focus moves into it, Tab stays inside, Escape and the backdrop
   // close it, the page behind is inert, and focus goes back to the menu button. It slides in from
@@ -40,7 +37,7 @@ export function NavbarMobile({
     <SideSheet
       open={chrome.mobileOpen}
       onClose={() => chrome.setMobileOpen(false)}
-      side={isRtl(locale) ? "right" : "left"}
+      side="start"
       labelledBy="mobile-nav-title"
       initialFocus={closeRef}
     >

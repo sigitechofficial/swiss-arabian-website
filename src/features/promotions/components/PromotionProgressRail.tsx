@@ -138,7 +138,7 @@ export function PromotionProgressRail({
                 >
                   {index > 0 ? (
                     <span
-                      className={`absolute top-[11px] -left-1/2 h-px w-full ${done || current ? "bg-[#8c4435]" : "bg-[#e4d8cc]"}`}
+                      className={`absolute top-[11px] -start-1/2 h-px w-full ${done || current ? "bg-[#8c4435]" : "bg-[#e4d8cc]"}`}
                       aria-hidden="true"
                     />
                   ) : null}

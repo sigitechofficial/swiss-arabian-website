@@ -201,7 +201,7 @@ export const reviewCard =
   "relative flex flex-col gap-3 rounded-[4px] bg-white p-[clamp(1.5rem,3vw,2.25rem)] text-start shadow-[0_10px_30px_rgba(60,40,25,0.05)] max-[900px]:w-[85%] max-[900px]:max-w-[420px] max-[900px]:shrink-0 max-[900px]:snap-start";
 
 export const reviewMark =
-  "absolute top-[0.35rem] right-5 font-[family-name:var(--font-display)] text-[4rem] leading-none text-[var(--sand,#ece0c9)]";
+  "absolute top-[0.35rem] end-5 font-[family-name:var(--font-display)] text-[4rem] leading-none text-[var(--sand,#ece0c9)]";
 
 export const reviewStars = `${stars} text-base`;
 

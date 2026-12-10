@@ -91,7 +91,7 @@ export async function BlogArticlePageView({
                 return (
                   <blockquote
                     key={key}
-                    className="mt-10 border-l-[3px] border-terra py-1.5 pl-6 sm:pl-7"
+                    className="mt-10 border-s-[3px] border-terra py-1.5 ps-6 sm:ps-7"
                   >
                     <p className="font-sans text-title-sm font-medium italic leading-[1.45] text-sa-primary sm:text-title-lg">
                       &ldquo;{block.text}&rdquo;

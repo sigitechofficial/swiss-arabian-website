@@ -4,11 +4,15 @@ import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import type { ReactNode, RefObject } from "react";
 import { ModalDialog } from "./ModalDialog";
 
-/** A panel that slides in from the side, on the site's modal dialog (focus kept inside, page inert). */
+/**
+ * A panel that slides in from the side, on the site's modal dialog (focus kept inside, page inert).
+ * The side is logical (UAE-G872): `end` is the right on left-to-right pages and the left on
+ * right-to-left ones; `start` the other way round.
+ */
 export function SideSheet({
   open,
   onClose,
-  side = "right",
+  side = "end",
   className = "",
   label,
   labelledBy,
@@ -17,7 +21,7 @@ export function SideSheet({
 }: {
   open: boolean;
   onClose: () => void;
-  side?: "left" | "right";
+  side?: "start" | "end";
   className?: string;
   label?: string;
   labelledBy?: string;
@@ -26,7 +30,10 @@ export function SideSheet({
   children: ReactNode;
 }) {
   const copy = useShopCopy();
-  const enter = side === "left" ? "starting:-translate-x-full" : "starting:translate-x-full";
+  const enter =
+    side === "start"
+      ? "starting:-translate-x-full rtl:starting:translate-x-full"
+      : "starting:translate-x-full rtl:starting:-translate-x-full";
 
   return (
     <ModalDialog
@@ -46,7 +53,7 @@ export function SideSheet({
       />
       <div
         className={`absolute inset-y-0 flex translate-x-0 transition-transform duration-300 ease-out motion-reduce:transition-none ${enter} ${
-          side === "left" ? "left-0" : "right-0"
+          side === "start" ? "start-0" : "end-0"
         } ${className}`}
       >
         {children}

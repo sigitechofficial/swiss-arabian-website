@@ -117,7 +117,7 @@ function Details({
   const t = useShopCopy();
   return (
     <div
-      className="fixed z-[281] flex flex-col gap-4 overflow-auto bg-sand p-5 pb-7 text-shop-ink max-[720px]:inset-x-0 max-[720px]:bottom-0 max-[720px]:max-h-[85vh] max-[720px]:rounded-t-2xl min-[721px]:inset-y-0 min-[721px]:right-0 min-[721px]:w-[min(420px,100%)] [&_h3]:m-0 [&_h3]:font-medium"
+      className="fixed z-[281] flex flex-col gap-4 overflow-auto bg-sand p-5 pb-7 text-shop-ink max-[720px]:inset-x-0 max-[720px]:bottom-0 max-[720px]:max-h-[85vh] max-[720px]:rounded-t-2xl min-[721px]:inset-y-0 min-[721px]:end-0 min-[721px]:w-[min(420px,100%)] [&_h3]:m-0 [&_h3]:font-medium"
     >
       <button
         className="cursor-pointer self-end border-0 bg-transparent font-[inherit] text-inherit"
@@ -221,7 +221,7 @@ export function PromotionOfferHub({
             onClick={() => setOpen(false)}
           />
           <div
-            className="fixed z-[281] flex flex-col gap-4 overflow-auto bg-sand p-5 pb-7 text-shop-ink max-[720px]:inset-x-0 max-[720px]:bottom-0 max-[720px]:max-h-[85vh] max-[720px]:rounded-t-2xl min-[721px]:inset-y-0 min-[721px]:right-0 min-[721px]:w-[min(420px,100%)]"
+            className="fixed z-[281] flex flex-col gap-4 overflow-auto bg-sand p-5 pb-7 text-shop-ink max-[720px]:inset-x-0 max-[720px]:bottom-0 max-[720px]:max-h-[85vh] max-[720px]:rounded-t-2xl min-[721px]:inset-y-0 min-[721px]:end-0 min-[721px]:w-[min(420px,100%)]"
           >
             <button
               className="cursor-pointer self-end border-0 bg-transparent font-[inherit] text-inherit"
