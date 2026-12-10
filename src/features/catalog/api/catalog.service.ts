@@ -188,7 +188,7 @@ type ApiProductDetailVariant = {
   blockReasons?: string[] | null;
 };
 
-type ApiProductDetailData = {
+export type ApiProductDetailData = {
   product: {
     productId: string;
     productCode?: string | null;
@@ -369,7 +369,7 @@ function pickDefaultVariant(
   );
 }
 
-function mapProductDetail(raw: ApiProductDetailData): ProductDetail | null {
+export function mapProductDetail(raw: ApiProductDetailData): ProductDetail | null {
   const product = raw.product;
   if (!product?.productId || !product.slug) return null;
 

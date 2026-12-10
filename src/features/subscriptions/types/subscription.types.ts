@@ -417,6 +417,13 @@ export type SubscriberBenefitKey = "FREE_DELIVERY" | "FREE_SAMPLES" | "BIRTHDAY_
 /** ACTIVE = a subscriber (benefits apply); PAUSED and CANCELLED give no benefits. */
 export type SubscriberState = "ACTIVE" | "PAUSED" | "CANCELLED" | "NONE";
 
+/** A launch open to the subscriber before its public date (ISO times). */
+export type EarlyAccessLaunch = {
+  launchId: string;
+  publicAt: string;
+  earlyAccessFrom: string;
+};
+
 /** `GET /storefront/subscriber-benefits/me`: the shopper's status in this market and its benefits. */
 export type SubscriberBenefitsView = {
   zoneCode: string;

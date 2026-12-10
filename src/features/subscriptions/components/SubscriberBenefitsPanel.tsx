@@ -9,6 +9,10 @@ import { formatMarketDate } from "@/lib/format/marketDate";
 import { formatMoney } from "@/lib/format/money";
 import { useMarketTimeZone } from "@/lib/storefront/MarketTimeZoneProvider";
 
+import { useApiQuery } from "@/lib/api/queryHooks";
+
+import { getMyEarlyAccess } from "../api/subscription.api";
+import { subscriptionKeys } from "../api/subscription.keys";
 import type { SubscriberBenefitKey, SubscriberBenefitsView } from "../types/subscription.types";
 import { useSubscriberBenefits } from "../hooks/useSubscriberBenefits";
 import { SubscriptionErrorNotice } from "./SubscriptionStates";
@@ -71,8 +75,13 @@ export function subscriberBenefitCopy(
       }
       return { title: t("subs.benefits.birthday.title"), text: line };
     }
-    case "EARLY_ACCESS":
-      return { title: t("subs.benefits.earlyAccess.title"), text: t("subs.benefits.earlyAccess.text") };
+    case "EARLY_ACCESS": {
+      const days = typeof terms.windowDays === "number" && terms.windowDays > 0 ? terms.windowDays : null;
+      return {
+        title: t("subs.benefits.earlyAccess.title"),
+        text: days ? t("subs.benefits.earlyAccess.days", { count: days }) : t("subs.benefits.earlyAccess.text"),
+      };
+    }
   }
 }
 
@@ -157,6 +166,7 @@ export function SubscriberBenefitsCard({ view, signupsOpen }: { view: Subscriber
                 {item.benefit === "BIRTHDAY_COUPON" && isSubscriber ? (
                   <BirthdayDetail birthday={view.birthday ?? null} />
                 ) : null}
+                {item.benefit === "EARLY_ACCESS" && isSubscriber ? <EarlyAccessDetail zoneCode={view.zoneCode} /> : null}
               </li>
             );
           })}
@@ -210,4 +220,35 @@ function BirthdayDetail({ birthday }: { birthday: SubscriberBenefitsView["birthd
     );
   }
   return null;
+}
+
+/** The launches open to the subscriber now, each with its early-access page and public date. */
+function EarlyAccessDetail({ zoneCode }: { zoneCode: string }) {
+  const t = useShopCopy();
+  const language = useShopLocale();
+  const timeZone = useMarketTimeZone();
+  const query = useApiQuery(subscriptionKeys.earlyAccess(zoneCode, language), () => getMyEarlyAccess(zoneCode, language), {
+    enabled: Boolean(zoneCode),
+    staleTime: 60_000,
+  });
+  const items = query.data ?? [];
+  if (!items.length) return null;
+  return (
+    <ul className="m-0 mt-1 flex list-none flex-col gap-2 p-0" data-testid="early-access-launches">
+      {items.map((item) => {
+        const date = formatMarketDate(item.publicAt, intlLocale(language), timeZone, { day: "numeric", month: "long" });
+        return (
+          <li key={item.launchId} className="flex flex-col gap-0.5">
+            <LocaleLink
+              href={`/early-access/${encodeURIComponent(item.product.slug)}`}
+              className="w-fit text-[13px] font-semibold text-[#8E4636] underline underline-offset-2"
+            >
+              {item.product.title}
+            </LocaleLink>
+            <span className="text-[12.5px] text-[#6E5A50]">{t("subs.benefits.earlyAccess.everyoneFrom", { date })}</span>
+          </li>
+        );
+      })}
+    </ul>
+  );
 }
