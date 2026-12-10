@@ -162,7 +162,7 @@
   "reviews.writeFirst": "اكتب أول تقييم",
   "reviews.write": "اكتب تقييمًا",
   "reviews.overall": "التقييم العام",
-  "pdp.scentLabel": "العطر:",
+  "pdp.sameFamily": "عطور أخرى من العائلة نفسها",
   "reviews.count": {
     "zero": "{count} تقييمات",
     "one": "تقييم واحد",

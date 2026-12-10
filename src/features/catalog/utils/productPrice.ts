@@ -21,3 +21,16 @@ export function hasProductPrice<T extends { price: ProductSummary["price"]; curr
 ): product is T & { price: number; currency: string } {
   return productPrice(product) != null;
 }
+
+/**
+ * The product can go in the bag now: it has a price in a known currency, the market sells it and
+ * it is in stock. Anything that promises delivery or offers is shown only then (UAE-G846).
+ */
+export function canBuyNow(product: {
+  price: ProductSummary["price"];
+  currency?: ProductSummary["currency"];
+  isSellable?: boolean | null;
+  inStock?: boolean | null;
+}): boolean {
+  return hasProductPrice(product) && product.isSellable !== false && product.inStock !== false;
+}

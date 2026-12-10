@@ -161,7 +161,7 @@
   "reviews.writeFirst": "Rédigez le premier avis",
   "reviews.write": "Rédiger un avis",
   "reviews.overall": "Note globale",
-  "pdp.scentLabel": "Parfum :",
+  "pdp.sameFamily": "D’autres parfums de la même famille",
   "reviews.count": {
     "one": "{count} avis",
     "other": "{count} avis"
