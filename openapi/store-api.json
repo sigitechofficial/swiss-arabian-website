@@ -3156,12 +3156,12 @@
             "description": "The brand's root domain this address sits under (from the address table); the website keeps the shopper's market choice there. Null when under none",
             "example": "swissarabian.com",
             "nullable": true,
-            "type": "object"
+            "type": "string"
           },
           "defaultMarketCode": {
             "example": "URD1",
             "nullable": true,
-            "type": "object"
+            "type": "string"
           },
           "host": {
             "example": "ksa.swissarabian.com",
@@ -3187,23 +3187,28 @@
             "description": "The brand's live shared address (no market of its own), where the markets without a website of their own are served; a link opens one there with `/~<market code>` as the first path segment. Null when none is live",
             "example": "https://swissarabian.com",
             "nullable": true,
-            "type": "object"
+            "type": "string"
           },
           "siteMarketCode": {
             "example": "KSA",
             "nullable": true,
-            "type": "object"
+            "type": "string"
           },
           "storefrontCode": {
             "example": "sa_web",
             "nullable": true,
-            "type": "object"
+            "type": "string"
           }
         },
         "required": [
           "host",
           "brandCode",
+          "storefrontCode",
+          "brandDomain",
+          "sharedSiteUrl",
           "mainAddressVisitors",
+          "siteMarketCode",
+          "defaultMarketCode",
           "markets"
         ],
         "type": "object"
@@ -3319,7 +3324,7 @@
           "storefrontUrl": {
             "example": "https://ksa.swissarabian.com",
             "nullable": true,
-            "type": "object"
+            "type": "string"
           },
           "timeZone": {
             "description": "The market's IANA time zone: the one saved in the admin (Market → Basics), else its country's when the country has a single zone. Null when neither (never a default).",
@@ -3335,6 +3340,7 @@
         "required": [
           "zoneCode",
           "countryCode",
+          "storefrontUrl",
           "onSharedAddress",
           "languages",
           "currencyCode",

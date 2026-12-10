@@ -1,4 +1,5 @@
 import { env } from "@/lib/config/env";
+import type { StoreSchema } from "@/lib/api/storeApi";
 
 /**
  * Which website an address is, from the backend address table
@@ -6,41 +7,20 @@ import { env } from "@/lib/config/env";
  * to send a brand's root domain (no market of its own) to a market website.
  * Edge-safe: plain fetch, in-memory cache per instance.
  */
-export type SiteMarket = {
-  zoneCode: string;
-  countryCode: string;
-  storefrontUrl: string | null;
-  /**
-   * The brand's shared address serves this market (it has no website of its own):
-   * the shared address opens it instead of sending the visitor on. Older backends
-   * omit it (then only markets with a website of their own are routed to).
-   */
-  onSharedAddress?: boolean;
-  languages: string[];
-};
+/**
+ * One market of the address's brand, as `GET /storefront/site` sends it: generated from the
+ * backend's `StorefrontSiteMarketDto` (UAE-G454: the hand-written copy lacked the market's
+ * currency and time zone). `onSharedAddress`: the brand's shared address serves this market (it
+ * has no website of its own).
+ */
+export type SiteMarket = StoreSchema<"StorefrontSiteMarketDto">;
 
-export type SiteInfo = {
-  host: string;
-  brandCode: string;
-  storefrontCode: string | null;
-  /** The brand's root domain this address sits under (address table); null when under none. */
-  brandDomain?: string | null;
-  /**
-   * The brand's live shared address (`https://swissarabian.com`), where the markets
-   * without a website of their own are served; null when none (older backends omit it).
-   */
-  sharedSiteUrl?: string | null;
-  /**
-   * What the brand's main address does with a visitor of another market when it is
-   * a market's own website (swissarabian.com for Global): REDIRECT, SUGGEST (the
-   * country banner) or STAY. Admin → Brands; older backends omit it (SUGGEST).
-   */
-  mainAddressVisitors?: "REDIRECT" | "SUGGEST" | "STAY";
-  /** The address's own market; null when the address serves no single market. */
-  siteMarketCode: string | null;
-  defaultMarketCode: string | null;
-  markets: SiteMarket[];
-};
+/**
+ * The address and its brand (`StorefrontSiteDto`): its own market (null when it serves no single
+ * market), the default market, the brand's root domain and shared address, and what the brand's
+ * main address does with a visitor of another market (REDIRECT, SUGGEST, STAY).
+ */
+export type SiteInfo = StoreSchema<"StorefrontSiteDto">;
 
 /** `known`: in the address table; `unknown`: 404; `unavailable`: backend not reachable. */
 export type SiteLookup =
