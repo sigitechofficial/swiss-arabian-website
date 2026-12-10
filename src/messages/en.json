@@ -2439,6 +2439,9 @@
   "checkout.shipping.methods": "Shipping methods",
   "checkout.shipping.loading": "Loading shipping options…",
   "checkout.shipping.none": "No shipping options are available right now.",
+  "checkout.noOptions.contact": "Contact us and we'll help you place your order",
+  "checkout.noOptions.later": "Please try again later, or contact our customer care team.",
+  "checkout.noOptions.otherCountry": "You can also choose another delivery country above.",
   "checkout.summary.leftOut": {
     "one": "{count} item in your bag can’t be ordered online and won’t be included.",
     "other": "{count} items in your bag can’t be ordered online and won’t be included."

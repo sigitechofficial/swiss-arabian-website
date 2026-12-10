@@ -1,5 +1,6 @@
 "use client";
 
+import { CheckoutNoOptions } from "./CheckoutNoOptions";
 import { useFailureToast } from "@/components/ui/Toaster";
 import {
   checkoutCta,
@@ -201,9 +202,11 @@ export function CheckoutPayment({
               ))}
             </div>
             {!methods.length ? (
-              <p className={payMockNote}>
-                {status === "loading" ? t("checkout.pay.loadingOptions") : t("checkout.pay.noOptions")}
-              </p>
+              status === "loading" ? (
+                <p className={payMockNote}>{t("checkout.pay.loadingOptions")}</p>
+              ) : (
+                <CheckoutNoOptions message={t("checkout.pay.noOptions")} />
+              )
             ) : null}
             {selectedOpensHere ? (
               <button type="button" className={checkoutCta} disabled={!canSubmit || submitting} onClick={payNow}>

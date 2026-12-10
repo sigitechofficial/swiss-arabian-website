@@ -400,9 +400,9 @@ export function useCheckout(
           } catch {
             // Re-asserted on submit.
           }
-        } else {
-          setErrorMsg(copy("checkout.err.noShipping"));
         }
+        // No delivery method: the delivery section says so in place, with a next step
+        // (CheckoutNoOptions, UAE-G824), not a toast over the header.
 
         const paymentPick =
           payment.find((p) => p.zonePaymentMethodId === paymentChoiceRef.current) ??
