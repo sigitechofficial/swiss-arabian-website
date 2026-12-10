@@ -61,6 +61,17 @@
   line-gap-override: 0%;
 }
 
+/* Every text style of the site reads --font-site (--font-sans and --font-display too): on an
+   Arabic-script page it starts with the Arabic typeface, so a heading or label with its own
+   font-family no longer starts with the Latin face and leaves Arabic to a random system font
+   (UAE-G836). Until the brand's licensed Arabic face is shipped as a web font, the systems' own
+   Arabic faces follow it: Geeza Pro (Apple), Noto (Android), Segoe UI (Windows). Unlayered and more
+   specific than :root, so it wins over the site typeface below. */
+html:is(:lang(ar), :lang(fa), :lang(ur), :lang(ps), :lang(sd), :lang(ug), :lang(ckb)) {
+  --font-site: var(--brand-font-arabic, "GE SS"), "Geeza Pro", "Noto Sans Arabic", "Noto Naskh Arabic",
+    "Segoe UI", Tahoma, sans-serif;
+}
+
 :root {
   /* Site typeface. Change only this line.
      Wide:    "Benton Sans Wide", "BentonSansWide", ui-sans-serif, system-ui, sans-serif
@@ -402,9 +413,10 @@ html:has([data-navbar][data-topbar-hidden="true"]) .bundle-dock {
     font-family: var(--brand-font-arabic, "GE SS"), sans-serif;
   }
 
-  /* Letters join in right-to-left scripts: no added spacing. */
-  html[dir="rtl"] :is(body, button, input, textarea) {
-    letter-spacing: 0;
+  /* Letters join in Arabic-script text: never any added spacing, whatever a style's tracking
+     (UAE-G836: uppercase-style tracking broke the joins). Text marked in another language keeps it. */
+  :is(:lang(ar), :lang(fa), :lang(ur), :lang(ps), :lang(sd), :lang(ug), :lang(ckb)) {
+    letter-spacing: 0 !important;
   }
 
   /* Emails, phone numbers and web addresses are written left to right in every language:
