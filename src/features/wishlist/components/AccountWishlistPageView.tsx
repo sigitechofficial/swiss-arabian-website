@@ -1,8 +1,6 @@
 "use client";
 
-import { usePathname } from "next/navigation";
 import { PageLoading } from "@/components/ui";
-import { stripLocalePrefix } from "@/lib/i18n/localePath";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import { AccountPageShell } from "@/features/account/components/AccountPageShell";
 import { AccountPageTitle } from "@/features/account/components/AccountPageTitle";
@@ -27,9 +25,8 @@ export function AccountWishlistPageView({ title }: AccountWishlistPageViewProps)
   const t = useShopCopy();
   // Gap 37: saved items show the same offer line and promo price as the collection grid.
   const cardOffer = useCardOffers((items ?? []).map((item) => item.productId));
-  // The same view serves both addresses; the title is translated, so read the path.
-  const pathname = stripLocalePrefix(usePathname() || "/");
-  const listPath = pathname.startsWith("/account/saved") ? "/account/saved" : "/account/wishlist";
+  // One saved list (UAE-G917: /account/saved now goes here).
+  const listPath = "/account/wishlist";
 
   return (
     <AccountPageShell>

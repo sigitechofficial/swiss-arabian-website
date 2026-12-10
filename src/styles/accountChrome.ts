@@ -10,11 +10,11 @@ export const accountTabs = "border-b border-[var(--line)] bg-[var(--cream,#faf6e
 
 /** Nine sections do not fit below ~1200px: the row scrolls, without a scrollbar. The padding leaves room for the focus ring. */
 export const accountTabsList =
-  "flex items-center gap-0.5 overflow-x-auto py-2.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden";
+  "flex items-center gap-0.5 overflow-x-auto py-1.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden data-[more-after]:[mask-image:linear-gradient(to_right,black_82%,transparent)] rtl:data-[more-after]:[mask-image:linear-gradient(to_left,black_82%,transparent)]";
 
 /** A pill per section, icon first. The current one is filled copper, like the primary buttons. */
 export const accountTab =
-  "inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full px-[11px] text-caption whitespace-nowrap text-[var(--ink-2,#5b5148)] no-underline transition-colors duration-200 hover:bg-[rgb(140_68_53/0.08)] hover:text-[var(--ink,#241f1b)] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--copper,#8c4435)] aria-[current=page]:bg-[var(--copper,#8c4435)] aria-[current=page]:px-3.5 aria-[current=page]:font-semibold aria-[current=page]:text-white aria-[current=page]:shadow-[0_4px_12px_rgba(140,68,53,0.22)] [&_svg]:shrink-0 [&_svg]:text-[var(--copper,#8c4435)] aria-[current=page]:[&_svg]:text-white";
+  "inline-flex h-11 shrink-0 items-center gap-1.5 rounded-full px-[11px] text-caption whitespace-nowrap text-[var(--ink-2,#5b5148)] no-underline transition-colors duration-200 hover:bg-[rgb(140_68_53/0.08)] hover:text-[var(--ink,#241f1b)] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--copper,#8c4435)] aria-[current=page]:bg-[var(--copper,#8c4435)] aria-[current=page]:px-3.5 aria-[current=page]:font-semibold aria-[current=page]:text-white aria-[current=page]:shadow-[0_4px_12px_rgba(140,68,53,0.22)] [&_svg]:shrink-0 [&_svg]:text-[var(--copper,#8c4435)] aria-[current=page]:[&_svg]:text-white";
 
 export const accountCrumbs = "pt-[clamp(1.25rem,3vh,2rem)]";
 

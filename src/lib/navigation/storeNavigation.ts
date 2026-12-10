@@ -30,7 +30,6 @@ export const accountTabNav: NavItem[] = [
   { label: "Employee Benefits", href: "/account/employee-benefits" },
   { label: "Membership Benefits", href: "/account/membership" },
   { label: "Wishlist", href: "/account/wishlist" },
-  { label: "Saved Items", href: "/account/saved" },
 ];
 
 export const footerNav = {
