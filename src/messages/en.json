@@ -1731,6 +1731,7 @@
   "reviews.actionFailed": "That didn’t go through. Please try again.",
   "pdpVideo.label": "{title} video",
   "pdpVideo.close": "Close video",
+  "pdpVideo.open": "Watch the {title} video",
   "pdpVideo.expand": "Expand video",
   "pdpVideo.shrink": "Shrink video",
   "promotions.applied.list": "Applied offers",

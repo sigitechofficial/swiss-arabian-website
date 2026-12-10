@@ -276,8 +276,13 @@ export const pdpOos = "flex min-w-0 flex-col gap-3";
 
 export const pdpOosMessage = "m-0";
 
+/** The floating video: at the reading end, its bottom set by PdpPrVideo (above the assistant, UAE-G839). */
 export const videoFrame =
-  "fixed right-5 bottom-6 z-[80] aspect-[3/4.15] w-[210px] origin-bottom-right overflow-hidden rounded-[18px] bg-[#1a1510] shadow-[0_16px_40px_rgb(0_0_0/0.28)] transition-[width,border-radius] duration-[0.45s] ease-[cubic-bezier(0.22,1,0.36,1)] max-[767px]:right-3 max-[767px]:bottom-[calc(88px+env(safe-area-inset-bottom,0px))] max-[767px]:w-[132px] max-[767px]:rounded-[14px]";
+  "fixed end-4 z-[80] aspect-[3/4.15] w-[210px] origin-bottom-right overflow-hidden rounded-[18px] bg-[#1a1510] shadow-[0_16px_40px_rgb(0_0_0/0.28)] transition-[width,border-radius] duration-[0.45s] ease-[cubic-bezier(0.22,1,0.36,1)] rtl:origin-bottom-left max-[767px]:w-[132px] max-[767px]:rounded-[14px]";
+
+/** The phone's folded video: a 56px round button with the poster, above the assistant (UAE-G839). */
+export const videoPill =
+  "fixed end-4 z-[80] grid size-14 cursor-pointer place-items-center overflow-hidden rounded-full border-2 border-white bg-black/80 bg-cover bg-center p-0 text-white shadow-[0_10px_24px_rgb(0_0_0/0.3)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black/60 [&_svg]:size-6 [&_svg]:drop-shadow-[0_1px_2px_rgb(0_0_0/0.6)]";
 
 export const videoExpanded =
   "w-[min(320px,calc(100vw-32px))] max-[767px]:w-[min(220px,calc(100vw-24px))]";
@@ -287,9 +292,9 @@ export const videoEl = "block h-full w-full object-cover";
 export const videoBtn =
   "absolute grid size-8 cursor-pointer place-items-center border-0 bg-transparent p-0 text-white! focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white [&_svg]:size-4 [&_svg]:text-white [&_svg]:drop-shadow-[0_1px_2px_rgb(0_0_0/0.55)]";
 
-export const videoClose = `${videoBtn} top-1.5 right-1.5`;
+export const videoClose = `${videoBtn} top-1.5 end-1.5`;
 
-export const videoExpand = `${videoBtn} bottom-1.5 left-1.5`;
+export const videoExpand = `${videoBtn} bottom-1.5 start-1.5`;
 
 /* ── Pay-in-4 boxes (Tabby, Tamara) and their dialog ───────────────────────── */
 

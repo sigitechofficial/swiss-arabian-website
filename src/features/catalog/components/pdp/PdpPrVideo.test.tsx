@@ -1,0 +1,33 @@
+import { fireEvent, render, screen } from "@testing-library/react";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+const media = vi.hoisted(() => ({ phone: true }));
+vi.mock("@/hooks/useMediaQuery", () => ({ useMediaQuery: () => media.phone }));
+
+import { PdpPrVideo } from "./PdpPrVideo";
+
+const props = { video: { url: "/v.mp4", name: "v.mp4" }, title: "Oud", resetKey: "oud", onError: vi.fn() };
+
+beforeEach(() => {
+  media.phone = true;
+});
+
+describe("floating product video (UAE-G839)", () => {
+  it("starts folded on a phone and opens on a tap; closing folds it again", () => {
+    const { container } = render(<PdpPrVideo {...props} />);
+    expect(container.querySelector("video")).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Watch the Oud video" }));
+    expect(container.querySelector("video")).not.toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Close video" }));
+    expect(screen.getByRole("button", { name: "Watch the Oud video" })).toBeTruthy();
+  });
+
+  it("plays at once on wider screens, in the slot above the assistant's button", () => {
+    media.phone = false;
+    const { container } = render(<PdpPrVideo {...props} />);
+    const frame = container.querySelector("video")?.parentElement as HTMLElement;
+    expect(frame).not.toBeNull();
+    expect(frame.style.bottom).toContain("--sa-bottom-bar");
+    expect(frame.className).toContain("end-4");
+  });
+});
