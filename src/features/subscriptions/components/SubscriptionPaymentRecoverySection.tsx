@@ -99,6 +99,9 @@ export function SubscriptionPaymentRecoverySection({ recovery, actions, formatDa
           // The note below still says what happened; the next load shows the state.
         }
         setAuthNotes([t("subs.auth.alreadySettled")]);
+      } else if (err instanceof ApiClientError && err.code === "SUB_PAYMENT_AUTHENTICATION_UNAVAILABLE") {
+        // Still waiting on the bank, but the approval can't be done on this site: say so plainly.
+        setAuthNotes([t("subs.auth.cannotCompleteHere")]);
       } else {
         setAuthFailure(err);
       }

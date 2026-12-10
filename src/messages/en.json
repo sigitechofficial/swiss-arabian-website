@@ -3325,6 +3325,7 @@
   "subs.auth.hintAmount": "Your bank asked you to approve this {amount} payment. Some banks check automatic payments this way. Nothing has been charged yet, and your {month} box goes out once it’s approved.",
   "subs.auth.button": "Complete payment",
   "subs.auth.alreadySettled": "This payment no longer needs your bank. The page shows where it stands now.",
+  "subs.auth.cannotCompleteHere": "Your bank’s approval can’t be completed on this site for this payment. Nothing has been charged. Please contact us to continue.",
   "subs.auth.working": "Opening your bank…",
   "subs.auth.done": "Thanks. We’ve checked the payment with your bank and the status above is up to date.",
   "subs.auth.notConfirmed": "The bank didn’t confirm the payment. The status above is up to date.",

@@ -479,4 +479,18 @@ describe("subscription payment recovery", () => {
     expect(await screen.findByText(/no longer needs your bank/)).toBeInTheDocument();
     expect(screen.queryByText("This payment doesn't need to be confirmed.")).not.toBeInTheDocument();
   });
+
+  it("a bank approval this site cannot run is said plainly, never 'no longer needs your bank'", async () => {
+    current = agreement({
+      paymentRecovery: recovery({ status: "ACTION_REQUIRED", customerActionRequired: true }),
+      actions: { ...noActions(), canAuthenticatePayment: true },
+    });
+    apiPost.mockRejectedValue(
+      new ApiClientError(422, { code: "SUB_PAYMENT_AUTHENTICATION_UNAVAILABLE", message: "unavailable" }),
+    );
+    renderPage();
+    fireEvent.click(await screen.findByRole("button", { name: "Complete payment" }));
+    expect(await screen.findByText(/can’t be completed on this site/)).toBeInTheDocument();
+    expect(screen.queryByText(/no longer needs your bank/)).not.toBeInTheDocument();
+  });
 });
