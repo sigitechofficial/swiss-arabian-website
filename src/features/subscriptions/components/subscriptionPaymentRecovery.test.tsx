@@ -142,7 +142,7 @@ describe("subscription payment recovery", () => {
   it("shows Retry Payment when the failed cycle is eligible", async () => {
     renderPage();
     expect(await screen.findByRole("heading", { name: "Payment needed" })).toBeInTheDocument();
-    expect(screen.getByText("This month’s payment didn’t go through. This month hasn’t moved forward.")).toBeInTheDocument();
+    expect(screen.getByText("This month’s payment didn’t go through, so this month’s box is on hold.")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Retry Payment" })).toBeEnabled();
     expect(trackerMonth(2)).toBeInTheDocument();
   });
@@ -323,7 +323,7 @@ describe("subscription payment recovery", () => {
     });
     renderPage();
     expect(await screen.findByRole("button", { name: "Change Payment Method" })).toBeInTheDocument();
-    expect(screen.getByText("Change Payment Method is available below before you retry.")).toBeInTheDocument();
+    expect(screen.getByText("To pay with another card, change it under Payment Method above first.")).toBeInTheDocument();
     expect(apiPost).not.toHaveBeenCalled();
     cleanup();
 
@@ -338,7 +338,7 @@ describe("subscription payment recovery", () => {
     renderPage();
     expect(await screen.findByText("Payment processing.")).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Change Payment Method" })).not.toBeInTheDocument();
-    expect(screen.queryByText("Change Payment Method is available below before you retry.")).not.toBeInTheDocument();
+    expect(screen.queryByText("To pay with another card, change it under Payment Method above first.")).not.toBeInTheDocument();
     expect(apiPost).not.toHaveBeenCalled();
   });
 
