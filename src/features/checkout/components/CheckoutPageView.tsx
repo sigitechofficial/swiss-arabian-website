@@ -5,6 +5,7 @@ import { useLocaleRouter } from "@/lib/i18n/useLocaleRouter";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import { MissThisSwiper } from "@/features/cart/components/MissThisSwiper";
 import { formatMoney } from "@/lib/format/money";
+import { FieldErrorsProvider, fieldErrorId } from "./checkout/FieldErrors";
 import {
   checkoutCrumbsList,
   collectionHeadFlush,
@@ -98,7 +99,10 @@ export function CheckoutPageView() {
     applyPlaceToShipping,
     applyPlaceToBilling,
     handleSubmit,
+    fieldErrors,
+    fieldLabels,
   } = useCheckoutForm();
+  const errorNames = Object.keys(fieldErrors);
   // What is due, from the checkout quote; null until it arrives.
   const amountShown = amountPayable ?? total;
   const ctaLabel =
@@ -166,6 +170,22 @@ export function CheckoutPageView() {
                   noValidate
                   onSubmit={handleSubmit}
                 >
+                  <FieldErrorsProvider errors={fieldErrors}>
+                  {errorNames.length > 0 ? (
+                    // Read out when Place order finds fields to fix (UAE-G883); each links to its field.
+                    <div role="alert" className="rounded-[var(--radius-lg,4px)] border border-[var(--sa-action-danger)] bg-white px-4 py-3 text-label text-[var(--ink)]">
+                      <p className="m-0 font-semibold">{t("checkout.errors.summary", { count: errorNames.length })}</p>
+                      <ul className="m-0 mt-1 list-disc ps-5">
+                        {errorNames.map((name) => (
+                          <li key={name}>
+                            <a href={`#${fieldErrorId(name)}`} className="text-[var(--ink)] underline underline-offset-2">
+                              {t("checkout.errors.item", { field: fieldLabels[name] ?? name, problem: fieldErrors[name] ?? "" })}
+                            </a>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  ) : null}
                   {missThis.length ? (
                     <MissThisSwiper
                       products={missThis}
@@ -261,6 +281,7 @@ export function CheckoutPageView() {
                       if (form instanceof HTMLFormElement) form.requestSubmit();
                     }}
                   />
+                  </FieldErrorsProvider>
                 </form>
               </GooglePlacesProvider>
 

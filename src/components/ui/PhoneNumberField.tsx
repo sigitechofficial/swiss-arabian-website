@@ -96,6 +96,8 @@ export function PhoneNumberField({
       className={styles.input}
       placeholder={phone.example}
       aria-label={renderLabel ? undefined : fieldLabel}
+      aria-invalid={error ? true : undefined}
+      aria-describedby={error ? `${id}-error` : undefined}
       value={national}
       onBlur={onBlur}
       onChange={(event) => phone.type(event.target.value)}
@@ -136,7 +138,7 @@ export function PhoneNumberField({
       </div>
 
       {error ? (
-        <p className="text-caption leading-normal text-[var(--sa-action-danger)]">{error}</p>
+        <p id={`${id}-error`} className="text-caption leading-normal text-[var(--sa-action-danger)]">{error}</p>
       ) : hint ? (
         <p className="text-caption leading-normal text-sa-secondary">{hint}</p>
       ) : null}

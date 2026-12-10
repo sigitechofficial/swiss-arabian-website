@@ -1,5 +1,6 @@
 "use client";
 
+import { FieldErrorText, useFieldError } from "./FieldErrors";
 import { useId } from "react";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import { Select } from "@/components/ui/select/Select";
@@ -54,7 +55,10 @@ function QuestionField({
   const t = useShopCopy();
   const helpId = useId();
   const name = `question-${question.key}`;
-  const describedBy = question.help ? helpId : undefined;
+  // A required answer left out on Place order: text under the field, tied to it (UAE-G883).
+  const problem = useFieldError(name);
+  const describedBy = [question.help ? helpId : null, problem.error ? problem.errorId : null].filter(Boolean).join(" ") || undefined;
+  const invalid = problem.error ? true : undefined;
   // `<small>`, not `<span>`: the field shell styles its direct spans as the label.
   const help = question.help ? (
     <small id={helpId} className={fldHint}>
@@ -71,6 +75,7 @@ function QuestionField({
             name={name}
             required={question.required}
             aria-describedby={describedBy}
+            aria-invalid={invalid}
             checked={value === "true"}
             onChange={(event) => onChange(event.target.checked ? "true" : "false")}
           />
@@ -80,6 +85,7 @@ function QuestionField({
           </span>
         </label>
         {help}
+        <FieldErrorText name={name} />
       </div>
     );
   }
@@ -109,6 +115,7 @@ function QuestionField({
             name={name}
             required={question.required}
             describedBy={describedBy}
+            invalid={invalid}
             placeholder={t("checkout.questions.chooseCountry")}
             value={value}
             options={countryQuestionOptions(options, {
@@ -125,6 +132,7 @@ function QuestionField({
             name={name}
             required={question.required}
             describedBy={describedBy}
+            invalid={invalid}
             placeholder={t("checkout.questions.choose")}
             value={value}
             options={options}
@@ -133,6 +141,7 @@ function QuestionField({
           />
         )}
         {help}
+        <FieldErrorText name={name} />
       </div>
     );
   }
@@ -146,10 +155,12 @@ function QuestionField({
         required={question.required}
         maxLength={question.type === "TEXT" ? TEXT_ANSWER_MAX : undefined}
         aria-describedby={describedBy}
+        aria-invalid={invalid}
         value={value}
         onChange={(event) => onChange(event.target.value)}
       />
       {help}
+      <FieldErrorText name={name} />
     </label>
   );
 }

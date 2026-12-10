@@ -653,6 +653,11 @@
   "account.toast.phoneSaved": "Phone saved",
   "account.toast.phoneRemoved": "Phone removed",
   "account.toast.primaryPhone": "Primary phone updated",
+  "formError.required": "Fill in this field",
+  "formError.choose": "Choose an option",
+  "formError.email": "Enter a valid email address",
+  "formError.tooShort": "This is too short",
+  "formError.invalid": "Check this field",
   "formError.phoneRequired": "Phone number is required",
   "formError.phoneInvalid": "Enter a valid phone number",
   "formError.firstNameRequired": "First name is required",
@@ -2440,6 +2445,11 @@
   "checkout.frame.policy.TERMS": "Terms",
   "checkout.cta.placing": "Placing order…",
   "checkout.cta.continue": "Continue to payment",
+  "checkout.errors.summary": {
+    "one": "{count} field needs your attention",
+    "other": "{count} fields need your attention"
+  },
+  "checkout.errors.item": "{field}: {problem}",
   "checkout.cta.place": "Place order",
   "checkout.cta.placeAmount": "Place order · {amount}",
   "checkout.testData.note": "Test site: fill this form with test details.",
