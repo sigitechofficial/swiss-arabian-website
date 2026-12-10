@@ -142,9 +142,9 @@ jobs:
             --target-port 3000 \
             --ingress external \
             --min-replicas "${{ vars.WEBSITE_MIN_REPLICAS || '1' }}" \
-            --max-replicas 2 \
-            --cpu 0.5 \
-            --memory 1.0Gi \
+            --max-replicas "${{ vars.WEBSITE_MAX_REPLICAS || '4' }}" \
+            --cpu "${{ vars.WEBSITE_CPU || '0.5' }}" \
+            --memory "${{ vars.WEBSITE_MEMORY || '1.0Gi' }}" \
             --registry-server "${{ env.AZURE_ACR_LOGIN_SERVER }}" \
             --user-assigned "$MI_ID" \
             --registry-identity "$MI_ID"
@@ -156,10 +156,13 @@ jobs:
             --name "${{ env.AZURE_CONTAINER_APP_WEBSITE }}" \
             --resource-group "${{ env.AZURE_RESOURCE_GROUP }}" \
             --image "${{ steps.vars.outputs.image }}" \
-            --cpu 0.5 \
-            --memory 1.0Gi \
+            --cpu "${{ vars.WEBSITE_CPU || '0.5' }}" \
+            --memory "${{ vars.WEBSITE_MEMORY || '1.0Gi' }}" \
             --min-replicas "${{ vars.WEBSITE_MIN_REPLICAS || '1' }}" \
-            --max-replicas 2 \
+            --max-replicas "${{ vars.WEBSITE_MAX_REPLICAS || '4' }}" \
+            --scale-rule-name http-concurrency \
+            --scale-rule-type http \
+            --scale-rule-http-concurrency "${{ vars.WEBSITE_HTTP_CONCURRENCY || '20' }}" \
             --set-env-vars \
               "NODE_ENV=production" \
               "PORT=3000" \
@@ -283,6 +286,14 @@ jobs:
 
           echo "Health check failed"
           exit 1
+
+      # UAE-G842: every market's pages render once on the new revision before shoppers reach
+      # them (fills the shared page cache); slow or failing pages are listed, never fatal.
+      # Scaling (above): WEBSITE_MIN/MAX_REPLICAS, WEBSITE_CPU / WEBSITE_MEMORY and the HTTP
+      # concurrency rule (WEBSITE_HTTP_CONCURRENCY) are repository variables; production values
+      # are in the backend's review deploy checklist.
+      - name: Warm the new revision's pages
+        run: bash .github/scripts/warm-pages.sh "https://${{ steps.appurl.outputs.fqdn }}" "${{ vars.WEBSITE_WARM_PAGES_PER_SITEMAP || '6' }}"
 
       - name: Verify /api/deployment matches commit
         run: |
