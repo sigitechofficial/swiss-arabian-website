@@ -5,6 +5,8 @@ import type { ProgressMark } from "../types/promotions";
 import { usePromotionProgressTracking } from "../hooks/usePromotionProgressTracking";
 import { compactProgressView, rewardFill } from "../utils/progressView";
 import { PromotionUnlockNote } from "./PromotionUnlockNote";
+import { useMarketCurrency } from "@/features/markets/hooks/useMarketCurrency";
+import { formatMoney } from "@/lib/format/money";
 import {
   promoMark,
   promoMarkComplete,
@@ -267,6 +269,14 @@ function RewardRange({
   tone: "cream" | "paper";
 }) {
   const fill = Math.max(0, Math.min(100, rewardFill(marks)));
+  const currency = useMarketCurrency();
+  // The spend in the house money style ("⃃300") when the step says its threshold (QA-82).
+  const spendOf = (mark: ProgressMark) => {
+    const amount = Number(mark.threshold);
+    return mark.threshold && currency && Number.isFinite(amount)
+      ? formatMoney(amount, currency, { trimWholeAmounts: true })
+      : mark.detail;
+  };
   const idle = tone === "cream" ? "bg-[var(--cream,#faf6ee)]" : "bg-white";
   return (
     <div className="relative mt-3.5 font-sans">
@@ -282,11 +292,14 @@ function RewardRange({
       <ol className="relative m-0 flex list-none p-0">
         {marks.map((mark, index) => {
           const done = mark.state === "complete";
+          const current = mark.state === "current";
+          const spend = spendOf(mark);
           return (
             <li
               key={`${mark.tierId ?? mark.label}-${mark.detail}-${index}`}
               className="min-w-0 flex-1 text-center"
-              aria-label={`${mark.label} ${mark.detail}`}
+              aria-label={`${mark.label} ${spend}`}
+              aria-current={current ? "step" : undefined}
             >
               <span
                 className={`relative z-[1] mx-auto grid size-[26px] place-items-center rounded-full ${done ? "bg-[#8c4435] text-white" : `${idle} text-[#b3a496] ring-1 ring-[#e7d8c8]`}`}
@@ -298,13 +311,13 @@ function RewardRange({
                 )}
               </span>
               <strong
-                className={`mt-2 block truncate text-caption leading-tight font-semibold ${done ? "text-[#1c1917]" : "text-[#b3a496]"}`}
+                className={`mt-2 block truncate text-caption leading-tight font-semibold ${done ? "text-[#1c1917]" : current ? "text-copper" : "text-[#b3a496]"}`}
               >
                 {mark.label}
               </strong>
-              {mark.detail ? (
-                <span className="mt-0.5 block truncate text-caption font-normal text-[#b3a496]">
-                  {mark.detail}
+              {spend ? (
+                <span className="mt-0.5 block truncate text-caption font-normal text-[#b3a496]" dir="ltr">
+                  {spend}
                 </span>
               ) : null}
             </li>

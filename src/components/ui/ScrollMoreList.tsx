@@ -89,7 +89,7 @@ export function ScrollMoreList({
             type="button"
             onClick={scrollOn}
             aria-label={moreLabel}
-            className="absolute bottom-2 left-1/2 grid size-9 -translate-x-1/2 cursor-pointer place-items-center rounded-full border border-[var(--line)] bg-white text-[var(--ink)] shadow-[0_4px_12px_rgba(0,0,0,0.08)] hover:border-[var(--ink)]"
+            className="absolute inset-x-0 bottom-2 mx-auto grid size-9 cursor-pointer place-items-center rounded-full border border-[var(--line)] bg-white text-[var(--ink)] shadow-[0_4px_12px_rgba(0,0,0,0.08)] hover:border-[var(--ink)]"
           >
             <svg viewBox="0 0 20 20" className="size-4" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
               <path d="M5 8l5 5 5-5" />

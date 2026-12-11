@@ -192,9 +192,9 @@ function DeliveryVan({ percent }: { percent: number }) {
       aria-hidden="true"
     >
       <svg viewBox="0 0 22 14" className="h-3.5 w-[22px] text-[var(--ink)] rtl:-scale-x-100" fill="none" stroke="currentColor" strokeWidth="1.2" strokeLinejoin="round">
-        <path d="M1.5 2.5h11v8h-11zM12.5 5.5h4l3 3v2h-7z" fill="var(--cream, #faf6ee)" />
-        <circle cx="5" cy="11.5" r="1.6" fill="var(--cream, #faf6ee)" />
-        <circle cx="16" cy="11.5" r="1.6" fill="var(--cream, #faf6ee)" />
+        <path d="M1.5 2.5h11v8h-11zM12.5 5.5h4l3 3v2h-7z" fill="var(--cream)" />
+        <circle cx="5" cy="11.5" r="1.6" fill="var(--cream)" />
+        <circle cx="16" cy="11.5" r="1.6" fill="var(--cream)" />
       </svg>
     </span>
   );
