@@ -1,5 +1,7 @@
 "use client";
 
+import { useGiftAwards } from "../hooks/useGiftAwards";
+import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import { useApplicablePromotions } from "../hooks/useApplicablePromotions";
 import type { ProgressMark } from "../types/promotions";
 import { usePromotionProgressTracking } from "../hooks/usePromotionProgressTracking";
@@ -31,6 +33,10 @@ export function PromotionProgressRail({
   const { data } = useApplicablePromotions();
   const progress = data?.progress;
   usePromotionProgressTracking(progress, data?.promotions.context.zoneCode ?? null, surface);
+  const t = useShopCopy();
+  // QA-128: the free gifts in the bag, by their catalogue names, for "Free gift unlocked: …".
+  const giftNames = useGiftAwards(data?.promotions ?? null, data?.promotions.context.currencyCode ?? null)
+    .views.flatMap((view) => (view.kind === "awarded" ? view.gifts.map((gift) => gift.title) : []));
 
   if (!progress) return <PromotionUnlockNote surface={surface} />;
   if (
@@ -137,12 +143,15 @@ export function PromotionProgressRail({
                 >
                   {index > 0 ? (
                     <span
-                      className={`absolute top-[11px] -start-1/2 h-px w-full ${done || current ? "bg-[#8c4435]" : "bg-[#e4d8cc]"}`}
+                      // QA-122: the line runs through the markers' centres (12px of 24px).
+                      className={`absolute top-3 -start-1/2 h-px w-full -translate-y-1/2 ${done || current ? "bg-[#8c4435]" : "bg-[#e4d8cc]"}`}
                       aria-hidden="true"
                     />
                   ) : null}
                   <span
-                    className={`relative z-[1] mx-auto grid place-items-center rounded-full ${reward ? "size-6" : "size-4"} ${done ? "bg-[#8c4435] text-white" : current ? "bg-white ring-2 ring-[#8c4435]" : "bg-white ring-1 ring-[#e4d8cc] text-[#9a9086]"}`}
+                    // QA-122: every step the same size, rings drawn inside: a done step (16px) next to a
+                    // current one (16px + a 2px outer ring) looked like two sizes, off the line.
+                    className={`relative z-[1] mx-auto grid size-6 place-items-center rounded-full ${done ? "bg-[#8c4435] text-white" : current ? "bg-white ring-2 ring-[#8c4435] ring-inset" : "bg-white ring-1 ring-[#e4d8cc] ring-inset text-[#9a9086]"}`}
                   >
                     {done ? (
                       <span className="block h-[5px] w-[8px] -translate-y-px rotate-[-45deg] border-b-[1.5px] border-l-[1.5px] border-white" />
@@ -182,6 +191,13 @@ export function PromotionProgressRail({
         ) : null}
         {note ? (
           <p className="m-0 mt-2 text-caption text-[#6f6152]">{note}</p>
+        ) : null}
+        {view.giftUnlocked && giftNames.length > 0 ? (
+          // QA-128 (owner: "I got a free gift but the UI or wording didn't reflect it").
+          <p className={`m-0 flex items-center gap-1.5 font-sans text-label font-medium text-copper ${progress.primary || note ? "mt-2" : ""}`}>
+            <RewardMarkIcon type="FREE_GIFT" done={false} />
+            <span className="min-w-0">{t("promotions.gift.unlockedNamed", { name: giftNames.join(", ") })}</span>
+          </p>
         ) : null}
       </div>
     );

@@ -1,3 +1,4 @@
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { useCartStore } from "@/stores/useCartStore";
@@ -322,7 +323,12 @@ describe("P7 stacking presentation", () => {
         quantitySteps: [],
       },
     };
-    render(<PromotionProgressRail surface="cart" />);
+    // The rail reads the bag's free gifts (QA-128), which uses React Query like the app.
+    render(
+      <QueryClientProvider client={new QueryClient()}>
+        <PromotionProgressRail surface="cart" />
+      </QueryClientProvider>,
+    );
     expect(screen.getByText("Add 2 more items to get 10% off.")).toBeInTheDocument();
     expect(screen.queryByText("Note A.")).not.toBeInTheDocument();
   });

@@ -1,5 +1,6 @@
 "use client";
 
+import { useSavingsTotal } from "@/features/promotions/hooks/useGiftAwards";
 import { PageLoading } from "@/components/ui/PageLoading";
 import { useRef, useState } from "react";
 import { LocaleLink } from "@/lib/i18n/LocaleLink";
@@ -24,7 +25,6 @@ import {
 } from "@/styles/shopChrome";
 import { pageContainer } from "@/styles/siteChrome";
 import {
-  cartBadges,
   cartEmptyHero,
   cartEmptyRails,
   cartEmptyState,
@@ -44,7 +44,6 @@ import {
   cartRowName,
   cartRowPrice,
   cartRowRemove,
-  cartRowTags,
   cartRowTop,
   cartSummary,
   cartSummaryPlace,
@@ -57,8 +56,6 @@ import {
   drawerEmptyCta,
   drawerEmptyIcon,
   drawerEmptyTitle,
-  drawerLineTag,
-  drawerLineTagStrong,
 } from "@/styles/cartChrome";
 import { showsDistinctSize } from "../utils/showsDistinctSize";
 import { atLineLimit, lineLimitNote } from "../utils/lineLimit";
@@ -66,7 +63,7 @@ import type { Translator } from "@/lib/i18n/messages";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import { addItemOptimistic } from "../api/optimisticCart";
 import { useBagPage } from "../hooks/useBagPage";
-import { bundleTags } from "../utils/bundleTags";
+import { BundleLinePill } from "@/features/promotions/components/BundleLinePill";
 import { cartErrorMessage } from "../constants/validationMessages";
 import {
   CouponForm,
@@ -105,6 +102,7 @@ export function CartPageView() {
     totals,
     orderedLines,
     bundleLabel,
+    bundlePill,
     setLineQuantity,
     removeLine,
     isEmpty,
@@ -172,6 +170,8 @@ export function CartPageView() {
   // The market's "Don't miss this" rail for this bag: pinned, bought together, add-ons (QA-70).
   // Never a product the offer quick-add list below shows: one product, one list.
   const { products: missThis, loading: missThisLoading } = useBagAddOnsState({ excludeQuickAdd: true });
+  // Total savings: the line offers plus each free gift's value (owner: "Count the gift").
+  const savingsTotal = useSavingsTotal(promotions, currency ?? null, linesSaving(promotions));
 
   // Instant: the line lands in the bag now; the API sync runs behind.
   function addFromCart(product: CatalogProduct) {
@@ -238,6 +238,13 @@ export function CartPageView() {
                 >
                   <PopperBurstLayer burst={popperBurst} />
                 </div>
+                {/* QA-122: the free delivery and offer progress comes first, with the products that
+                    complete it right under it, in a card of its own (owner); hidden when there is
+                    nothing to say. The 22px inset keeps the first pick off the card's edge. */}
+                <div className={`${cartLinesCard} mb-4 px-[22px] pt-5 pb-4 empty:hidden`}>
+                  <PromotionProgressRail surface="cart" inset={false} />
+                  <PromotionQuickAdd surface="cart" />
+                </div>
                 <div
                   className={`${cartLinesCard} ${linesFlash ? drawerPanelFlash : ""}`}
                 >
@@ -288,22 +295,9 @@ export function CartPageView() {
                           {/* QA-113: the offer tags span the row (as in the drawer). In one cell their long names widened
                               the stepper's column to fit them, leaving Remove a 0px column over the "+". */}
                           <LineOfferTags snapshot={promotions} line={line} currency={currency ?? null} className="col-span-2 mt-1" />
-                          {bundle ? (
-                            <p className={cartRowTags}>
-                              {bundleTags(bundle).map((tag) => (
-                                <span
-                                  className={
-                                    tag.strong
-                                      ? drawerLineTagStrong
-                                      : drawerLineTag
-                                  }
-                                  key={tag.text}
-                                >
-                                  {tag.text}
-                                </span>
-                              ))}
-                            </p>
-                          ) : null}
+                          {/* QA-122: one pill in the page language, sized to its words (was two, the second
+                              stretched across the stepper's column). */}
+                          {bundle ? <BundleLinePill pill={bundlePill(line)} className="col-span-2 mt-1" /> : null}
                           <div className={cartRowActions}>
                             <span className={cartRowQty}>
                               {/* Named after the line's product (UAE-G903: every line had the same three buttons). */}
@@ -353,13 +347,8 @@ export function CartPageView() {
                     );
                   })}
                   {quotePending ? null : (
-                    <GiftWithPurchase
-                      snapshot={promotions}
-                      currency={currency}
-                      surface="drawer"
-                    />
+                    <GiftWithPurchase snapshot={promotions} currency={currency} surface="page" />
                   )}
-                  <PromotionProgressRail surface="cart" />
                 </div>
               </div>
 
@@ -386,12 +375,14 @@ export function CartPageView() {
                     <OnSaleNote />
                   </>
                 )}
-                <CouponForm foldable />
+                {/* Open from the start (owner, 2026-12-11: "yes"): the code fields are visible, not one folded line. */}
+                <CouponForm />
                 {quotePending ? null : <LoyaltyRedemptionEditor />}
-                <GiftCardForm foldable />
+                <GiftCardForm />
                 {subtotal == null || total == null ? null : (
                   <>
-                  <AppliedCampaigns showEnds compact />
+                  {/* No end dates in the summary rows (owner): the totals read cleaner. */}
+                  <AppliedCampaigns compact />
                   <MoneySummary
                     offersListed={Math.abs(listedOfferSaving(promotions) - (discount ?? 0)) < 0.005}
                     className={cartTotals}
@@ -410,7 +401,7 @@ export function CartPageView() {
                     loyalty={loyaltyLineFromQuote(loyaltyRedemption)}
                     giftCards={giftCards}
                     busy={checkoutBusy}
-                    totalSavings={linesSaving(promotions)}
+                    totalSavings={savingsTotal ?? 0}
                   />
                   </>
                 )}
@@ -464,9 +455,6 @@ export function CartPageView() {
                 {/* The market's return terms, generated from its settings (not a
                     fixed promise): how offers, gifts and delivery work on a return. */}
                 <ReturnTermsNote className="mt-3 text-center text-caption leading-relaxed text-sa-muted" />
-                <div className={cartBadges}>
-                  <span>{copy("cart.page.ssl")}</span>
-                </div>
               </aside>
               {/* Suggestions come after the summary: on phones the Checkout button is no longer pushed
                   below them (UAE-G852); on wider screens they stay under the bag lines. */}
@@ -481,7 +469,6 @@ export function CartPageView() {
                   // The rail's place while its first answer loads: nothing below jumps when it lands.
                   <MissThisSlot />
                 ) : null}
-                <PromotionQuickAdd surface="cart" />
               </div>
               <CartStickyCheckout
                 total={amountPayable ?? total ?? null}

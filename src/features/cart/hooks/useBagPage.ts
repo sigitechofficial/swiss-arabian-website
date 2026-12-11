@@ -141,10 +141,14 @@ export function useBagPage() {
     lines,
     orderedLines: mounted ? bag.orderedLines : [],
     bundleLabel: bag.bundleLabel,
+    bundlePill: bag.bundlePill,
     setLineQuantity: bag.setLineQuantity,
     removeLine: bag.removeLine,
-    /** False until the browser-kept bag is read: show loading then, never "empty". */
-    ready: mounted,
+    /**
+     * False until the browser-kept bag is read: show loading then, never "empty". Also false while the
+     * kept lines are in another language than the page (QA-115).
+     */
+    ready: mounted && (lines.length === 0 || bag.linesInPageLanguage),
     isEmpty: lines.length === 0,
     itemCount,
     subtotal,

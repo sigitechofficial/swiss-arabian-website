@@ -49,9 +49,30 @@ describe("compactProgressView (bag, bag page, checkout rail for every brand)", (
       }),
     );
     expect(view).toMatchObject({ kind: "rail", headline: "Add AED 50 to get a free gift", rewardMarks: true, meter: null, note: "10% off applied" });
+    // QA-128: an unlocked gift is reported (the rail names it), not dropped.
+    expect(view).toMatchObject({ giftUnlocked: true });
     expect(compactProgressView(rail({ primary: line("Add AED 20 for free delivery"), primaryProgress: 60 }))).toMatchObject({ kind: "rail", meter: 60 });
     // "choose a delivery method" has nothing to measure
     expect(compactProgressView(rail({ primary: line("Choose a delivery method to see the offer"), primaryProgress: 0 }))).toMatchObject({ meter: null });
+  });
+});
+
+describe("an unlocked free gift (QA-128)", () => {
+  it("shows even when nothing else is pending, and keeps a saved banner from hiding it", () => {
+    expect(compactProgressView(rail({ unlocked: [line("Your Free Gift.", "GWP")] }))).toMatchObject({
+      kind: "rail",
+      headline: null,
+      giftUnlocked: true,
+    });
+    expect(
+      compactProgressView(
+        rail({ primary: line("You saved 15%"), marks: [mark("complete")], unlocked: [line("Your Free Gift.", "GWP")] }),
+      ),
+    ).toMatchObject({ kind: "rail", giftUnlocked: true });
+  });
+
+  it("is not reported when no gift was unlocked", () => {
+    expect(compactProgressView(rail({ primary: line("Add AED 20 for free delivery") }))).toMatchObject({ giftUnlocked: false });
   });
 });
 

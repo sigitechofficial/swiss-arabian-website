@@ -39,9 +39,22 @@ export async function createOrResolveCart(
   return shopperPost<ApiCart>(`/storefront/cart?${params.toString()}`, {});
 }
 
-export async function getActiveCart(cartId?: string | null): Promise<ApiCart> {
+/** Bag reads in flight, by request (QA-123). */
+const cartReadsInFlight = new Map<string, Promise<ApiCart>>();
+
+/**
+ * The shopper's active bag. Two callers asking for the same bag at the same moment share one request
+ * (QA-123: checkout fetched it twice in parallel, each read costing the server ~1.5 s); a read
+ * started after the previous one answered is a fresh request, so changes are never missed.
+ */
+export function getActiveCart(cartId?: string | null): Promise<ApiCart> {
   const params = buildCartParams({ cartId: cartId ?? getStoredCartId() });
-  return shopperGet<ApiCart>(`/storefront/cart?${params.toString()}`);
+  const url = `/storefront/cart?${params.toString()}`;
+  const pending = cartReadsInFlight.get(url);
+  if (pending) return pending;
+  const request = shopperGet<ApiCart>(url).finally(() => cartReadsInFlight.delete(url));
+  cartReadsInFlight.set(url, request);
+  return request;
 }
 
 type AddItemOpts = {

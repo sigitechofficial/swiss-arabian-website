@@ -6,7 +6,6 @@ import { BusyLabel, busyButtonProps } from "@/components/ui/BusyContent";
 import {
   cartContinue,
   cartCta,
-  cartCtaGlyph,
   cartLateNotes,
 } from "@/styles/cartChrome";
 
@@ -50,9 +49,6 @@ export function CartSummaryActions({
       >
         <BusyLabel fill busy={busy} status={busyStatus}>
           <span>{checkoutLabel}</span>
-          <span className={cartCtaGlyph} aria-hidden="true">
-            ↗
-          </span>
         </BusyLabel>
       </button>
       <LocaleLink className={cartContinue} href="/products">

@@ -222,7 +222,12 @@
       "bundle.addMore",
       "bundle.inBundle",
       "bundle.addOne",
-      "bundle.removeOne"
+      "bundle.removeOne",
+      "bundle.pill.part",
+      "bundle.pill.partSetPrice",
+      "bundle.pill.add",
+      "bundle.pill.addNamed",
+      "promotions.gift.unlockedNamed"
     ],
     "sapil:account": [
       "authSlide1Kicker",
@@ -865,7 +870,12 @@
       "bundle.addMore",
       "bundle.inBundle",
       "bundle.addOne",
-      "bundle.removeOne"
+      "bundle.removeOne",
+      "bundle.pill.part",
+      "bundle.pill.partSetPrice",
+      "bundle.pill.add",
+      "bundle.pill.addNamed",
+      "promotions.gift.unlockedNamed"
     ]
   }
 }

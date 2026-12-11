@@ -176,40 +176,41 @@ export function OfferShop({ code }: { code: string }) {
             </section>
           </div>
           <aside className="flex flex-col rounded-2xl bg-[#f6f1eb] px-4 pt-4 pb-3.5">
-            {subtotal != null && total != null ? (
-              <>
-                <div className="flex items-baseline justify-between gap-3 text-label text-[#6a625b]">
-                  <span>{t("bundle.initialPrice")}</span>
-                  <BusyAmount amount={subtotal} currency={currency} busy={pending} />
+            {/* QA-116b: the box keeps one shape from the first load (rows with placeholder bars until
+                the first quote, the saving row's place kept, a two-line status), so a pick never changes
+                its height and moves the products under it. */}
+            <div className="flex items-baseline justify-between gap-3 text-label text-[#6a625b]">
+              <span>{t("bundle.initialPrice")}</span>
+              <BusyAmount amount={subtotal} currency={currency} busy={pending} />
+            </div>
+            {savingRows.length > 0 ? (
+              savingRows.map((row) => (
+                <div
+                  key={row.kind}
+                  className="mt-2 flex items-baseline justify-between gap-3 text-label font-medium text-copper"
+                >
+                  <span>{shop.offer.badge || shop.copy.saving || t("bundle.saving")}</span>
+                  <span dir="ltr">
+                    −{row.amount != null ? (
+                      <BusyAmount amount={row.amount} currency={currency} busy={pending} />
+                    ) : (
+                      formatPriceText(row.text)
+                    )}
+                  </span>
                 </div>
-                {savingRows.map((row) => (
-                  <div
-                    key={row.kind}
-                    className="mt-2 flex items-baseline justify-between gap-3 text-label font-medium text-copper"
-                  >
-                    <span>{shop.offer.badge || shop.copy.saving || t("bundle.saving")}</span>
-                    <span dir="ltr">
-                      −{row.amount != null ? (
-                        <BusyAmount amount={row.amount} currency={currency} busy={pending} />
-                      ) : (
-                        formatPriceText(row.text)
-                      )}
-                    </span>
-                  </div>
-                ))}
-                <p id={statusId} className="m-0 mt-2 text-label leading-snug text-[#6f675f]" aria-live="polite" aria-busy={pending}>
-                  {progress}
-                </p>
-                <div className="mt-3 flex items-baseline justify-between gap-3 border-t border-[#e6dcd2] pt-3 text-body font-semibold tracking-[0.04em] text-[#1c1917] uppercase">
-                  <span>{t("bundle.total")}</span>
-                  <BusyAmount amount={total} currency={currency} busy={pending} />
-                </div>
-              </>
+              ))
             ) : (
-              <p id={statusId} className="m-0 text-label leading-snug text-[#6f675f]" aria-live="polite" aria-busy={pending}>
-                {progress}
-              </p>
+              <div className="invisible mt-2 text-label" aria-hidden="true">
+                &nbsp;
+              </div>
             )}
+            <p id={statusId} className="m-0 mt-2 min-h-[2lh] text-label leading-snug text-[#6f675f]" aria-live="polite" aria-busy={pending}>
+              {progress}
+            </p>
+            <div className="mt-3 flex items-baseline justify-between gap-3 border-t border-[#e6dcd2] pt-3 text-body font-semibold tracking-[0.04em] text-[#1c1917] uppercase">
+              <span>{t("bundle.total")}</span>
+              <BusyAmount amount={total} currency={currency} busy={pending} />
+            </div>
             {addError ? (
               <p className="m-0 mt-2 text-label text-copper" role="alert">
                 {addError}
