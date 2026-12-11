@@ -238,14 +238,16 @@ export function CartPageView() {
                 >
                   <PopperBurstLayer burst={popperBurst} />
                 </div>
+                {/* QA-122: the free delivery and offer progress comes first, with the products that
+                    complete it right under it, in a card of its own (owner); hidden when there is
+                    nothing to say. The 22px inset keeps the first pick off the card's edge. */}
+                <div className={`${cartLinesCard} mb-4 px-[22px] pt-5 pb-4 empty:hidden`}>
+                  <PromotionProgressRail surface="cart" inset={false} />
+                  <PromotionQuickAdd surface="cart" />
+                </div>
                 <div
                   className={`${cartLinesCard} ${linesFlash ? drawerPanelFlash : ""}`}
                 >
-                  {/* QA-122 (owner: "why are these at the bottom and not the top"): as in the drawer, the
-                      free delivery and offer progress comes first, with the products that complete it
-                      right under it; the bag lines follow. */}
-                  <PromotionProgressRail surface="cart" />
-                  <PromotionQuickAdd surface="cart" />
                   {orderedLines.map((line) => {
                     const bundle = bundleLabel(line);
                     return (
@@ -345,11 +347,7 @@ export function CartPageView() {
                     );
                   })}
                   {quotePending ? null : (
-                    <GiftWithPurchase
-                      snapshot={promotions}
-                      currency={currency}
-                      surface="drawer"
-                    />
+                    <GiftWithPurchase snapshot={promotions} currency={currency} surface="page" />
                   )}
                 </div>
               </div>

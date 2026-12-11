@@ -136,8 +136,9 @@ describe("gift with purchase", () => {
       screen.getByRole("heading", { name: "Arabian Oud Sample" }),
     ).toBeInTheDocument();
     expect(screen.getByText("Free")).toBeInTheDocument();
-    expect(screen.getByText("1")).toBeInTheDocument();
-    expect(screen.queryByText("Free gift")).not.toBeInTheDocument();
+    // QA-127: the same parts as every surface: the "Free gift" pill and the quantity.
+    expect(screen.getByText("Free gift")).toBeInTheDocument();
+    expect(screen.getByText(/Qty\s*1/)).toBeInTheDocument();
     expect(screen.queryByText("Gift with purchase")).not.toBeInTheDocument();
     expect(
       screen.queryByRole("button", { name: "Remove" }),

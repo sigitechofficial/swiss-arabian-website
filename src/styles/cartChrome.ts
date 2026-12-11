@@ -350,7 +350,7 @@ export const promoAppliedRow =
 
 export const promoGifts = "mt-1 mb-2 flex flex-col gap-3";
 
-export const promoGiftsAwarded = "flex flex-col gap-3";
+export const promoGiftsAwarded = "flex flex-col";
 
 /** Bag drawer: gifts sit in the line gutter instead of the full cart-page card. */
 export const promoGiftsDrawer = "flex flex-col gap-2 px-[22px] py-3";

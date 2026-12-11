@@ -4,20 +4,19 @@ import { firstCurrencyCode, formatMoney } from "@/lib/format/money";
 import { englishTranslator, type Translator } from "@/lib/i18n/messages";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import {
-  cline,
-  clineBody,
-  clineMedia,
-  clineMeta,
-  clinePrice,
-  clineRow,
+  cartRow,
+  cartRowBody,
+  cartRowMedia,
+  cartRowName,
+  cartRowPrice,
+  cartRowTop,
+  drawerLine,
+  drawerLineBody,
+  drawerLineImg,
   drawerLineName,
   drawerLinePrice,
   drawerLineTag,
   drawerLineTop,
-  giftDrawerBody,
-  giftDrawerLine,
-  giftDrawerMedia,
-  giftDrawerMeta,
 } from "@/styles/cartChrome";
 import {
   coline,
@@ -77,28 +76,36 @@ export function GiftCartItem({
       ? product.price * line.quantity
       : null;
 
+  // QA-127 (owner: "why is the free gift block shown differently at all three places"): the gift is a
+  // bag line like the others on each surface (that surface's own row), with the same parts everywhere:
+  // the struck value and "Free", the "Free gift" pill and the quantity.
+  const meta = (
+    <p className="m-0 col-span-2 flex items-center gap-2 text-caption text-[rgb(33_33_33/0.55)]">
+      <span className={drawerLineTag}>{t("checkout.confirmation.freeGift")}</span>
+      <span>{t("checkout.confirmation.qty", { qty: line.quantity })}</span>
+    </p>
+  );
+  const image = imageUrl ? (
+    // eslint-disable-next-line @next/next/no-img-element
+    <img
+      src={imageUrl}
+      alt=""
+      onError={(e) => {
+        e.currentTarget.style.visibility = "hidden";
+      }}
+    />
+  ) : null;
+
   if (variant === "drawer") {
     return (
-      <article className={giftDrawerLine} aria-label={t("promotions.gift.lineLabel", { name: title })}>
-        <div className={giftDrawerMedia}>
-          {imageUrl ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img src={imageUrl} alt="" />
-          ) : null}
-        </div>
-        <div className={giftDrawerBody}>
+      <article className={drawerLine} aria-label={t("promotions.gift.lineLabel", { name: title })}>
+        <div className={drawerLineImg}>{image}</div>
+        <div className={drawerLineBody}>
           <div className={drawerLineTop}>
             <p className={drawerLineName}>{title}</p>
-            <GiftPrice
-              list={list}
-              currency={money}
-              className={drawerLinePrice}
-            />
+            <GiftPrice list={list} currency={money} className={drawerLinePrice} />
           </div>
-          <div className={giftDrawerMeta}>
-            <span className={drawerLineTag}>{t("checkout.confirmation.freeGift")}</span>
-            <span>{t("checkout.confirmation.qty", { qty: line.quantity })}</span>
-          </div>
+          {meta}
         </div>
       </article>
     );
@@ -107,43 +114,27 @@ export function GiftCartItem({
   if (variant === "checkout") {
     return (
       <article className={coline} aria-label={t("promotions.gift.lineLabel", { name: title })}>
-        <div className={colineMedia}>
-          {imageUrl ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img
-              src={imageUrl}
-              alt=""
-              onError={(e) => {
-                e.currentTarget.style.visibility = "hidden";
-              }}
-            />
-          ) : null}
-          <b>{line.quantity}</b>
-        </div>
+        <div className={colineMedia}>{image}</div>
         <div className={colineBody}>
           <div className={colineTop}>
             <h3 className={colineName}>{title}</h3>
             <GiftPrice list={list} currency={money} className={colinePrice} />
           </div>
+          {meta}
         </div>
       </article>
     );
   }
 
   return (
-    <article className={cline} aria-label={t("promotions.gift.lineLabel", { name: title })}>
-      <div className={clineMedia}>
-        {imageUrl ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img src={imageUrl} alt={title} />
-        ) : null}
-      </div>
-      <div className={clineBody}>
-        <div className={clineRow}>
-          <h3>{title}</h3>
-          <GiftPrice list={list} currency={money} className={clinePrice} />
+    <article className={cartRow} aria-label={t("promotions.gift.lineLabel", { name: title })}>
+      <div className={cartRowMedia}>{image}</div>
+      <div className={cartRowBody}>
+        <div className={cartRowTop}>
+          <h3 className={cartRowName}>{title}</h3>
+          <GiftPrice list={list} currency={money} className={cartRowPrice} />
         </div>
-        <p className={clineMeta}>{t("checkout.confirmation.qty", { qty: line.quantity })}</p>
+        {meta}
       </div>
     </article>
   );
