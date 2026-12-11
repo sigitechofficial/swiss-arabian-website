@@ -3,7 +3,7 @@
 import { useSignInLink } from "@/features/auth/hooks/useSignInLink";
 import { LocaleLink } from "@/lib/i18n/LocaleLink";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
-import { bagCount, iconBtn, navActions, navUtils, navUtilsSearch, visuallyHidden } from "@/styles/siteChrome";
+import { bagCount, bagCountInButton, iconBtn, navActions, navUtils, navUtilsSearch, visuallyHidden } from "@/styles/siteChrome";
 import { AccountIcon, BagIcon, SearchIcon } from "./NavbarIcons";
 import type { NavbarChrome } from "./useNavbarChrome";
 
@@ -51,7 +51,7 @@ export function NavbarActions({
           onClick={() => chrome.setCartOpen(true)}
         >
           <BagIcon />
-          <span className={bagCount} hidden={chrome.itemCount < 1} aria-hidden={chrome.itemCount < 1}>
+          <span className={`${bagCount} ${bagCountInButton}`} hidden={chrome.itemCount < 1} aria-hidden={chrome.itemCount < 1}>
             {chrome.itemCount}
           </span>
           <span className={visuallyHidden}>{t("nav.bagCount", { count: chrome.itemCount })}</span>

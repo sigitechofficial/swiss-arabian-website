@@ -107,11 +107,18 @@ export const navUtils =
 
 export const navUtilsSearch = "max-[1200px]:hidden";
 
+/** The bag's item count pill. Placed by bagCountInButton or bagCountOnTool (never both). */
 export const bagCount =
-  "absolute top-1 inset-e-1 grid h-4 min-w-4 place-items-center rounded-full bg-copper px-1 text-caption font-semibold text-white";
+  "absolute grid h-4 min-w-4 place-items-center rounded-full bg-copper px-1 text-caption font-semibold text-white";
 
-export const bagCountOnTool =
-  "top-[-7px] end-[-8px] text-caption leading-none";
+/** On the icon button's top-end corner. */
+export const bagCountInButton = "top-1 inset-e-1";
+
+/**
+ * On the top-end corner of the bag icon (desktop and phone header). It had both inset-e-1 and
+ * end-[-8px], the same property twice, so it sat centred over the icon's handle (QA-34).
+ */
+export const bagCountOnTool = "top-[-7px] inset-e-[-8px] leading-none";
 
 export const navTool =
   "inline-flex min-w-[58px] cursor-pointer flex-col items-center justify-center gap-[0.22rem] overflow-visible border-0 bg-transparent px-[0.4rem] py-[0.15rem] text-caption! leading-none font-normal! tracking-[0.08em] text-[#241f1b]! uppercase no-underline [font-family:inherit]! max-[1200px]:min-w-0 max-[1200px]:gap-0 max-[1200px]:px-[5px] max-[767px]:min-h-[44px] max-[767px]:min-w-[44px] [&_svg]:block [&_svg]:size-[22px] [&_svg]:text-[#241f1b]";
