@@ -51,7 +51,7 @@ export function NavbarMobileFooter({ chrome }: { chrome: NavbarChrome }) {
   const region = chrome.regionOptions.find((option) => option.id === chrome.regionId);
   return (
     // Wishlist, help and the shop's settings in a quiet block at the end of the menu, each with its
-    // icon at the row's end (the owner's reference: Chanel's grey block of Wishlist, Find a store).
+    // icon at the row's end (the owner, 2026-12-11).
     // The account is at the top of the menu (NavbarMobile).
     <div
       className="-mx-[clamp(1.25rem,4vw,2rem)] -mb-[max(1.5rem,env(safe-area-inset-bottom,0px))] mt-auto flex flex-col bg-[var(--cream-2)] px-[clamp(1.25rem,4vw,2rem)] pt-2 pb-[max(1.5rem,env(safe-area-inset-bottom,0px))]"

@@ -112,7 +112,7 @@ export function SearchOverlay() {
             onClick={() => setOpen(false)}
           />
           <m.div
-            // Phones: the whole screen, as the owner's reference (Chanel) shows it, and only as tall as
+            // Phones: the whole screen (a keyboard leaves little room for a floating box), and only as tall as
             // the part above the keyboard (--search-vvh), so its list scrolls in view.
             className="absolute top-[88px] left-1/2 flex w-[min(720px,calc(100%-32px))] flex-col gap-2.5 will-change-transform max-[640px]:top-0 max-[640px]:h-[var(--search-vvh,100dvh)] max-[640px]:w-full max-[640px]:gap-0 max-[640px]:bg-[var(--white)]"
             variants={dockVariants}
@@ -238,7 +238,7 @@ export function SearchOverlay() {
                       onClick={() => setOpen(false)}
                     >
                       {product.imageUrl ? (
-                        <MediaImage className="size-[52px] shrink-0 rounded-[10px] bg-[var(--sand)] object-contain max-[640px]:size-16 max-[640px]:bg-transparent" src={product.imageUrl} alt="" width={64} height={64} />
+                        <MediaImage className="size-[52px] shrink-0 object-contain max-[640px]:size-16" src={product.imageUrl} alt="" width={64} height={64} />
                       ) : (
                         <span className="block size-[52px] shrink-0 rounded-[10px] bg-[var(--cream-2)] max-[640px]:size-16" aria-hidden="true" />
                       )}
@@ -380,7 +380,7 @@ function SearchIdle({
                 <LocaleLink href={`/products/${product.slug}`} onClick={onLeave} className="flex flex-col gap-1.5 text-caption text-[var(--ink)] no-underline">
                   {product.imageUrl ? (
                     // eslint-disable-next-line @next/next/no-img-element
-                    <img src={optimizedImageUrl(product.imageUrl, 120)} alt="" width={120} height={150} className="aspect-[4/5] w-full rounded-md bg-[var(--cream-2)] object-contain" />
+                    <img src={optimizedImageUrl(product.imageUrl, 120)} alt="" width={120} height={150} className="aspect-[4/5] w-full object-contain" />
                   ) : null}
                   <span className="line-clamp-2">{product.title}</span>
                 </LocaleLink>

@@ -47,7 +47,7 @@ function chrome(overrides: Partial<NavbarChrome> = {}): NavbarChrome {
   } as unknown as NavbarChrome;
 }
 
-// The owner, 2026-12-11 (Chanel's menu as the reference): search and the account at the top, a
+// The owner, 2026-12-11: search and the account at the top, a
 // category opens its own panel, "Discover", and labels in normal case inside a panel.
 describe("NavbarMobile", () => {
   it("offers sign in and create an account to a signed-out shopper", () => {

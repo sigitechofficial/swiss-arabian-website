@@ -52,7 +52,7 @@ function chrome(overrides: Partial<NavbarChrome> = {}): NavbarChrome {
 /**
  * C85: the phone menu had no wishlist, tracking, market or language. Since 2026-12-11 the account
  * is at the top of the menu (NavbarMobile.test) and this block holds the rest, each row with its
- * icon at the end (the owner's reference: Chanel).
+ * icon at the end (the owner, 2026-12-11).
  */
 describe("NavbarMobileFooter (C85)", () => {
   it("gives the wishlist, order tracking and help, and closes the menu on a tap", () => {

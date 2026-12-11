@@ -105,7 +105,7 @@ function PanelFeatured({ group, onPick }: { group: GroupItem; onPick: () => void
 }
 
 /**
- * The phone menu (the owner, 2026-12-11, after Chanel's): close at the top, a search field and the
+ * The phone menu (the owner, 2026-12-11; desktop's mega menu, made for one hand): close at the top, a search field and the
  * account line, the categories, a category's own panel (back, title, "Shop all", its groups and its
  * best sellers), "Discover", then a quiet block of wishlist, help and the shop's settings.
  */
