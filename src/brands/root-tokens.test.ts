@@ -159,5 +159,7 @@ describe("brand tokens for on-site campaigns", () => {
   it("each brand names its heading typeface", () => {
     expect(read("brands/swiss-arabian/root-tokens.css")).toContain("--brand-font-heading:");
     expect(read("brands/sapil/BrandHead.tsx")).toContain("--brand-font-heading:${SAPIL_DISPLAY}");
+    // After Gloock, the page font: its Arabic face draws Arabic headings.
+    expect(read("brands/sapil/BrandHead.tsx")).toMatch(/SAPIL_DISPLAY = `\$\{sapilFontFamilies\["--font-sapil-gloock"\]\}, var\(--font-site\)`/);
   });
 });

@@ -12,8 +12,9 @@ import { sapilFontFamilies } from "./fonts";
  * name only at build time (it can be hashed), so it is written here, not in root-tokens.css.
  */
 const SAPIL_SANS = `${sapilFontFamilies["--font-sapil-poppins"]}, system-ui, sans-serif`;
-// Headings of the shared widgets (on-site campaigns, QA-88): Sapil's display face, v9's own stack.
-const SAPIL_DISPLAY = `${sapilFontFamilies["--font-sapil-gloock"]}, Georgia, serif`;
+// Headings of the shared widgets (on-site campaigns, QA-88): Sapil's display face, then the page's
+// own font (SAPIL_SANS, which carries Sapil's Arabic face), so Arabic headings keep that face.
+const SAPIL_DISPLAY = `${sapilFontFamilies["--font-sapil-gloock"]}, var(--font-site)`;
 const ROOT_FONTS = `html:root{--font-site:${SAPIL_SANS};--brand-font-arabic:${SAPIL_SANS};--brand-font-heading:${SAPIL_DISPLAY}}`;
 
 /** Sapil's additions to <head>: its page typeface. Its fonts are self-hosted through next/font (fonts.ts). */
