@@ -375,9 +375,10 @@ export function CartPageView() {
                     <OnSaleNote />
                   </>
                 )}
-                <CouponForm foldable />
+                {/* Open from the start (owner, 2026-12-11: "yes"): the code fields are visible, not one folded line. */}
+                <CouponForm />
                 {quotePending ? null : <LoyaltyRedemptionEditor />}
-                <GiftCardForm foldable />
+                <GiftCardForm />
                 {subtotal == null || total == null ? null : (
                   <>
                   <AppliedCampaigns showEnds compact />

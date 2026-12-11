@@ -182,10 +182,10 @@ export function CheckoutSummary({
           orderableLines.flatMap((line) => (line.cartItemId ? [[line.cartItemId, line.title]] : [])),
         )}
       />
-      <CouponForm foldable />
+      {/* Open from the start (owner, 2026-12-11). */}
+      <CouponForm />
       <LoyaltyCheckoutReservation quoteOverride={loyaltyQuote} />
       <GiftCardForm
-        foldable
         snapshot={promoSnapshot}
         extraGiftCards={session?.giftCards}
         checkoutSessionId={session?.checkoutSessionId}
