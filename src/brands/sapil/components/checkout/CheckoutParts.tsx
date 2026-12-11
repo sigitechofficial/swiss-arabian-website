@@ -17,7 +17,8 @@ import {
 import { buttonClass } from "../../ui/Button";
 import { ChevronIcon, cx, DefaultLink, type SapilLinkComponent } from "../../ui/shared";
 import { useSapilCopy } from "../../i18n/SapilCopy";
-import { useShopTranslator } from "@/lib/i18n/ShopLocaleProvider";
+import { useShopLocale, useShopTranslator } from "@/lib/i18n/ShopLocaleProvider";
+import { intlLocale, type ShopLocale } from "@/lib/i18n/locales";
 import { regionLabel as regionName } from "@/features/account/utils/addressDisplay";
 import { SapilPhoneField } from "../commerce/SapilPhoneField";
 import type { PaymentStepKind } from "@/features/checkout/utils/methodLabels";
@@ -34,13 +35,14 @@ const PAY_KIND_KEY = {
 /** "Card, Tabby or cash" from what the market offers; a neutral hint until it is known. */
 function paymentHint(
   kinds: readonly PaymentStepKind[],
-  lang: "en" | "ar",
+  locale: ShopLocale,
   t: ReturnType<typeof useSapilCopy>,
 ): string {
   if (!kinds.length) return t("checkout.stepPaymentHint");
   const words = kinds.map((kind) => t(PAY_KIND_KEY[kind]));
-  const list = new Intl.ListFormat(lang, { type: "disjunction" }).format(words);
-  return list.charAt(0).toLocaleUpperCase(lang) + list.slice(1);
+  const tag = intlLocale(locale);
+  const list = new Intl.ListFormat(tag, { type: "disjunction" }).format(words);
+  return list.charAt(0).toLocaleUpperCase(tag) + list.slice(1);
 }
 
 /* ——— heading + progress (v9 `.co-head`) ——— */
@@ -51,7 +53,6 @@ export function CheckoutHeader({
   step,
   bagHint,
   payKinds,
-  lang = "en",
   onOpenBag,
   hidden,
 }: {
@@ -59,11 +60,12 @@ export function CheckoutHeader({
   bagHint: string;
   /** The ways to pay this market offers (paymentStepKinds); empty until known. */
   payKinds?: readonly PaymentStepKind[];
-  lang?: "en" | "ar";
   onOpenBag: () => void;
   hidden?: boolean;
 }) {
   const t = useSapilCopy();
+  // Lists ("Card, Tabby or cash") are joined in the page's own language.
+  const locale = useShopLocale();
   const steps: Step[] = [
     { label: t("checkout.stepBag"), hint: bagHint, state: "done", onSelect: onOpenBag, selectLabel: t("checkout.stepBagOpen") },
     {
@@ -73,7 +75,7 @@ export function CheckoutHeader({
     },
     {
       label: t("checkout.stepPayment"),
-      hint: paymentHint(payKinds ?? [], lang, t),
+      hint: paymentHint(payKinds ?? [], locale, t),
       state: step === "payment" ? "current" : "upcoming",
     },
     { label: t("checkout.stepConfirmation"), hint: t("checkout.stepConfirmationHint"), state: "upcoming" },

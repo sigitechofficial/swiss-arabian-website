@@ -543,7 +543,7 @@ export function SapilCheckoutPage() {
                 disabled={f.submitting}
                 covered={payment.covered}
                 emptyMessage={checkout.status === "loading" ? t("checkout.paymentLoading") : t("checkout.paymentNone")}
-                kindsText={paymentKindsText(payKinds, f.payLang, t)}
+                kindsText={paymentKindsText(payKinds, locale, t)}
                 payNow={
                   payment.selectedOpensHere ? (
                     <CheckoutCta type="button" disabled={!f.canSubmit || f.submitting} busy={f.submitting} onClick={payment.payNow}>
