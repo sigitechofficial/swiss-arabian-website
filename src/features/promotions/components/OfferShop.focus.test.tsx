@@ -62,5 +62,21 @@ describe("the add button in a group of several pieces", () => {
     expect(document.activeElement).toBe(add);
     expect(add.getAttribute("aria-label")).toMatch(/Add one more/);
     expect(screen.getByText(/In bundle ×1/)).toBeTruthy();
+
+    // The pick that fills the group: the "+" stays focused, aria-disabled (not disabled).
+    for (const _ of [2, 3]) {
+      act(() => {
+        fireEvent.click(add);
+      });
+      rerender(<OfferShop code="MINIS" />);
+    }
+    expect(state.count).toBe(3);
+    expect(document.activeElement).toBe(add);
+    expect(add.hasAttribute("disabled")).toBe(false);
+    expect(add.getAttribute("aria-disabled")).toBe("true");
+    act(() => {
+      fireEvent.click(add);
+    });
+    expect(state.count).toBe(3);
   });
 });

@@ -336,7 +336,7 @@ export function OfferShop({ code }: { code: string }) {
                               type="button"
                               className={
                                 selected
-                                  ? "grid size-11 shrink-0 cursor-pointer place-items-center rounded-full border-0 bg-transparent p-0 text-body text-copper disabled:cursor-not-allowed disabled:opacity-35"
+                                  ? "grid size-11 shrink-0 cursor-pointer place-items-center rounded-full border-0 bg-transparent p-0 text-body text-copper aria-disabled:cursor-not-allowed aria-disabled:opacity-35"
                                   : `inline-flex min-h-11 w-full items-center justify-center rounded-full px-3 text-caption font-semibold tracking-[0.06em] uppercase ${
                                       disabled
                                         ? "cursor-not-allowed border-0 bg-[#efe6dc] text-[#b3a496]"
@@ -344,8 +344,15 @@ export function OfferShop({ code }: { code: string }) {
                                     }`
                               }
                               aria-label={selected ? t("bundle.addOne", { name: product.title }) : undefined}
-                              disabled={selected ? full || !product.inStock : disabled}
-                              onClick={() => choose(group, product)}
+                              // Once picked, a full group's "+" is aria-disabled, not disabled: a disabled button
+                              // drops focus to <body> on the pick that fills the group (Sapil found it).
+                              disabled={selected ? undefined : disabled}
+                              aria-disabled={selected && (full || !product.inStock) ? true : undefined}
+                              aria-describedby={selected && (full || !product.inStock) ? statusId : undefined}
+                              onClick={() => {
+                                if (selected && (full || !product.inStock)) return;
+                                choose(group, product);
+                              }}
                             >
                               {selected ? "+" : label}
                             </button>
