@@ -26,11 +26,12 @@ import { EmptyStatePanel, HelpLinksPanel, type HelpLink } from "../../components
 import { CircleHelp, MessageCircle, ShoppingBag, Truck } from "lucide-react";
 import { SapilPointsBox } from "../../components/checkout/SapilPointsBox";
 import { loyaltyLineFromQuote } from "@/features/loyalty/hooks/useLoyaltyRedemption";
-import { SapilLink, SapilSkeleton, richText, useSapilMoney, useSapilMoneyParts } from "../../components/commerce/shared";
+import { SapilLink, richText, useSapilMoney, useSapilMoneyParts } from "../../components/commerce/shared";
 import { BusyLabel, busyButtonProps, useLastKnown } from "@/components/ui/BusyContent";
 import { useRef } from "react";
 import { listedOfferSaving } from "@/features/promotions/utils/appliedOffers";
 import { SapilStickyCheckout } from "../../components/bag/SapilStickyCheckout";
+import { SapilPageLoading } from "../../components/states/SapilPageLoading";
 import { SapilLineOfferTags, useSapilSavings } from "../../components/bag/SapilOfferTags";
 
 /** Help beside an empty bag (the same panel as the account, tracking and contact pages). */
@@ -65,15 +66,8 @@ export function SapilCartPage() {
   const checkoutRef = useRef<HTMLDivElement>(null);
 
   if (!bag.mounted) {
-    return (
-      <Wrap className="w-full pt-[32px] pb-[88px] min-h-[70vh]" aria-busy="true">
-        <SapilSkeleton className="h-[48px] w-[220px] mb-[24px]" />
-        <div className="grid grid-cols-[minmax(0,7fr)_minmax(0,5fr)] gap-[56px] max-900:grid-cols-[minmax(0,1fr)]">
-          <SapilSkeleton className="h-[320px] !rounded-[24px]" />
-          <SapilSkeleton className="h-[320px] !rounded-[28px] max-900:hidden" />
-        </div>
-      </Wrap>
-    );
+    // The bag's own shape while it loads from the browser (QA-102): lines like BagLine, the summary.
+    return <SapilPageLoading shape="bag" lines={bag.itemCount || undefined} fill />;
   }
 
   if (bag.isEmpty) {
