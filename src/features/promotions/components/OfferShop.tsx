@@ -60,10 +60,10 @@ export function OfferShop({ code }: { code: string }) {
   return (
     <article className="flex w-full min-w-0 flex-col pb-16">
       <div className="bundle-dock sticky z-30 -mx-[var(--chrome-edge,1rem)] bg-[var(--cream,#faf6ee)] px-[var(--chrome-edge,1rem)] py-3 min-[1200px]:mx-0 min-[1200px]:px-0">
-        <div className="grid items-stretch gap-3 min-[900px]:grid-cols-[minmax(0,1fr)_272px]">
-          <div className="rounded-2xl bg-[#f3ece4] px-5 py-4">
+        <div className="grid grid-cols-[minmax(0,1fr)] items-stretch gap-3 min-[900px]:grid-cols-[minmax(0,1fr)_272px]">
+          <div className="min-w-0 rounded-2xl bg-[#f3ece4] px-5 py-4">
             <header className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
-              <h1 className="m-0 shrink-0 font-[family-name:var(--font-display)] text-display leading-none font-medium tracking-[-0.03em] text-[#1a1a1a]">
+              <h1 className="m-0 min-w-0 [overflow-wrap:anywhere] font-[family-name:var(--font-display)] text-display leading-none font-medium tracking-[-0.03em] text-[#1a1a1a]">
                 {shop.offer.publicTitle || t("bundle.title")}
               </h1>
               <p className="m-0 text-body text-[#5e5852]">
@@ -71,20 +71,30 @@ export function OfferShop({ code }: { code: string }) {
               </p>
             </header>
             <section aria-label={shop.copy.tray}>
-              <ol className="m-0 mt-3.5 flex list-none gap-3 p-0">
-                {shop.groups.map((group) => {
-                  const chosen = selections.find(
-                    (row) => row.groupId === group.id,
-                  );
+              {/* QA-104/106: one tile per piece a group needs ("any 3 minis" = 3 tiles; a mixed set =
+                  one per group), so every pick shows and each can be removed. */}
+              <ol className="m-0 mt-3.5 flex list-none gap-3 overflow-x-auto p-0 pb-1">
+                {shop.groups.flatMap((group) => {
+                  const picks = selections
+                    .filter((row) => row.groupId === group.id)
+                    .flatMap((row) => Array.from({ length: Math.max(1, row.quantity) }, () => row));
+                  const size = Math.max(group.requiredQuantity ?? 1, 1);
+                  return Array.from({ length: size }, (_, index) => ({
+                    group,
+                    chosen: picks[index],
+                    index,
+                    firstEmpty: index === picks.length,
+                  }));
+                }).map(({ group, chosen, index, firstEmpty }) => {
                   const product = chosen
                     ? productsBySku.get(`${group.id}:${chosen.sku}`)
                     : undefined;
-                  const current = activeId === group.id && !chosen;
+                  const current = activeId === group.id && !chosen && firstEmpty;
                   return (
-                    <li key={group.id} className="w-[7.25rem] shrink-0">
+                    <li key={`${group.id}:${index}`} className="w-[5.75rem] shrink-0 min-[560px]:w-[7.25rem]">
                       {chosen ? (
                         <div className="relative">
-                          <span className="grid size-[7.25rem] place-items-center overflow-hidden rounded-xl bg-[#faf7f2]">
+                          <span className="grid size-[5.75rem] place-items-center min-[560px]:size-[7.25rem] overflow-hidden rounded-xl bg-[#faf7f2]">
                             {product?.image ? (
                               <MediaImage
                                 className="h-full w-full object-contain p-1.5"
@@ -123,7 +133,7 @@ export function OfferShop({ code }: { code: string }) {
                           className="block text-inherit no-underline"
                         >
                           <span
-                            className={`grid size-[7.25rem] place-items-center rounded-xl border border-dashed bg-[#faf7f2] text-[#b9aea2] ${current ? "border-[#c4b5a6]" : "border-[#ddd2c6]"}`}
+                            className={`grid size-[5.75rem] place-items-center min-[560px]:size-[7.25rem] rounded-xl border border-dashed bg-[#faf7f2] text-[#b9aea2] ${current ? "border-[#c4b5a6]" : "border-[#ddd2c6]"}`}
                           >
                             <svg
                               viewBox="0 0 20 20"
