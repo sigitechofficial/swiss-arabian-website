@@ -24,7 +24,8 @@ export function useFreeShippingBar() {
   const quotePending = syncing && totals == null;
   const unlocked = freeDelivery.state === "UNLOCKED";
   // The server's numbers per state; nothing is worked out or filled in here.
-  const threshold = freeDelivery.state === "IN_PROGRESS" ? freeDelivery.threshold : null;
+  // Kept once reached too, so the bar still says where free delivery starts (QA-76).
+  const threshold = freeDelivery.state === "NONE" ? null : freeDelivery.threshold;
   const remaining = freeDelivery.state === "IN_PROGRESS" ? freeDelivery.remaining : null;
   /** Whole percent (0–100) from the server; null when there is no bar. */
   const progressPercent = freeDelivery.progressPercent;

@@ -442,12 +442,8 @@ export const shipMore = "m-0";
 export const shipMoreSummary =
   "cursor-pointer list-none underline underline-offset-2 [&::-webkit-details-marker]:hidden";
 
-export const shipCopyFree = {
-  drawer:
-    "flex items-center gap-2 text-body-lg font-[650] tracking-[0.01em] text-[#2f7d4a] group-data-[whoop]/ship:animate-ship-whoop-msg motion-reduce:animate-none",
-  banner: "font-medium text-[#2f7d4a]",
-  checkout: "font-medium text-[#2f7d4a]",
-} as const;
+/** "Free delivery unlocked": the same green on every surface (QA-76 one row). */
+export const shipCopyFree = "text-[#2f7d4a]";
 
 export const shipTrack = {
   drawer:
