@@ -187,7 +187,7 @@ export function Dialog({ open, onClose, label, wide, closeLabel = "Close", child
         className,
       )}
     >
-      <IconButton label={closeLabel} onClick={onClose} className="!absolute top-[14px] right-[14px] z-[2] bg-sapil-card">
+      <IconButton label={closeLabel} onClick={onClose} className="!absolute top-[14px] end-[14px] z-[2] bg-sapil-card">
         <CloseIcon />
       </IconButton>
       {children}

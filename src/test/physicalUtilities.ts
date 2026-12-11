@@ -16,14 +16,13 @@ export function countPhysicalUtilities(code: string): number {
 
 const SKIP = /\.(test|spec)\.tsx?$|\.d\.ts$/;
 
-/** `{ "<path under src>": count }` for Swiss Arabian TypeScript (Sapil keeps its own kit). */
+/** `{ "<path under src>": count }` for every brand's TypeScript (Sapil's too, since the Sapil plan 2026-12-11). */
 export function physicalUtilitiesBySrcFile(srcDir: string): Record<string, number> {
   const out: Record<string, number> = {};
   const walk = (dir: string) => {
     for (const entry of readdirSync(dir, { withFileTypes: true })) {
       const full = path.join(dir, entry.name);
       if (entry.isDirectory()) {
-        if (path.relative(srcDir, full).split(path.sep).join("/") === "brands/sapil") continue;
         walk(full);
       } else if (/\.tsx?$/.test(entry.name) && !SKIP.test(entry.name)) {
         const rel = path.relative(srcDir, full).split(path.sep).join("/");
