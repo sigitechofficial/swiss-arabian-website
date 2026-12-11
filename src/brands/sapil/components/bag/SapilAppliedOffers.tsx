@@ -2,6 +2,7 @@
 
 import { useMarketCurrency } from "@/features/markets/hooks/useMarketCurrency";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
+import { useShopLocale } from "@/lib/i18n/ShopLocaleProvider";
 import type { PromotionSnapshotV1 } from "@/features/promotions/types/promotions";
 import { appliedOfferRows } from "@/features/promotions/utils/appliedOffers";
 import { useCartStore } from "@/stores/useCartStore";
@@ -43,11 +44,13 @@ function AppliedList({
 }: ListProps & { endsOf: (code: string | null) => string | null }) {
   const t = useSapilCopy();
   const shop = useShopCopy();
+  const locale = useShopLocale();
   const money = useSapilMoney();
   const marketCurrency = useMarketCurrency();
   const fromStore = useCartStore((s) => s.promotions);
   const data = snapshot ?? fromStore;
-  const rows = appliedOfferRows(data, { hideGifts, t: shop });
+  // Each offer's name in the page's language (its labels per language, QA-97 / offer names session).
+  const rows = appliedOfferRows(data, { hideGifts, t: shop, locale });
   if (!rows.length) return null;
   const currency = data?.context?.currencyCode ?? marketCurrency;
 
