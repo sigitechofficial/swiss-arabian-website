@@ -1,7 +1,7 @@
 "use client";
 
 import { ModalDialog } from "@/components/ui/ModalDialog";
-import { useMemo, useRef } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import { LocaleLink } from "@/lib/i18n/LocaleLink";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import { AnimatePresence, m, type Variants } from "framer-motion";
@@ -12,6 +12,11 @@ import { MediaImage } from "@/components/ui/MediaImage";
 import { ForwardArrow } from "@/components/ui/ForwardArrow";
 import { SEARCH_IDLE_SHORTCUTS } from "@/features/search/constants";
 import { readRecentSearches } from "@/features/search/utils/recentSearches";
+import { useNewLaunchesPreview } from "@/features/search/hooks/useNewLaunchesPreview";
+import { useCardOffers } from "@/features/promotions/hooks/useCardOffers";
+import { MarkdownPrice, PromoPrice, promoPriceBelow } from "@/features/catalog/components/MarkdownPrice";
+import { optimizedImageUrl } from "@/lib/images/optimizedImageUrl";
+import type { ProductSummary } from "@/features/catalog/types/product";
 
 // Same eased, no-slam entrance language as the mega menu (`SiteHeader`'s
 // `megaPanelVariants`) — scrim fades while the dock scales/drops in from a
@@ -61,6 +66,7 @@ export function SearchOverlay() {
     activeIndex,
     setActiveIndex,
     hits,
+    search,
     hasQuery,
     searching,
     noMatches,
@@ -71,6 +77,23 @@ export function SearchOverlay() {
   // Read each time the overlay opens, so a search made a moment ago is listed (browser only;
   // the overlay is never server-rendered open).
   const recents = useMemo(() => (open ? readRecentSearches() : []), [open]);
+  // The same offer price the product cards show (an automatic discount), not only the list price:
+  // the suggestions said ⃃49.00 for a product on sale at ⃃24.50.
+  const cardOffer = useCardOffers(hits.map((hit) => hit.id));
+  // "New in" when the field is empty, as the desktop search shows.
+  const newest = useNewLaunchesPreview(open);
+  // The height left above a phone's keyboard (the visual viewport): the results fit there and
+  // scroll, instead of running under the keyboard (the owner: "I can't scroll in it until I close
+  // the keyboard").
+  const rootRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const viewport = window.visualViewport;
+    if (!open || !viewport) return undefined;
+    const apply = () => rootRef.current?.style.setProperty("--search-vvh", `${Math.round(viewport.height)}px`);
+    apply();
+    viewport.addEventListener("resize", apply);
+    return () => viewport.removeEventListener("resize", apply);
+  }, [open]);
 
 
   return (
@@ -79,7 +102,7 @@ export function SearchOverlay() {
         // One modal dialog (UAE-G373): focus starts in the search field and stays in the overlay,
         // the page behind is inert, Escape closes. It stays rendered while its exit animation runs.
         <ModalDialog open onClose={() => setOpen(false)} label={t("nav.search")} initialFocus={inputRef} className="z-[200]">
-        <div id="ai-search" className="pointer-events-auto absolute inset-0">
+        <div id="ai-search" ref={rootRef} className="pointer-events-auto absolute inset-0">
           <m.div
             className="absolute inset-0 bg-[rgba(24,20,17,0.45)] backdrop-blur-[3px]"
             variants={scrimVariants}
@@ -89,14 +112,16 @@ export function SearchOverlay() {
             onClick={() => setOpen(false)}
           />
           <m.div
-            className="absolute top-[88px] left-1/2 flex w-[min(720px,calc(100%-32px))] flex-col gap-2.5 will-change-transform max-[640px]:top-16 max-[640px]:w-[calc(100%-20px)]"
+            // Phones: the whole screen, as the owner's reference (Chanel) shows it, and only as tall as
+            // the part above the keyboard (--search-vvh), so its list scrolls in view.
+            className="absolute top-[88px] left-1/2 flex w-[min(720px,calc(100%-32px))] flex-col gap-2.5 will-change-transform max-[640px]:top-0 max-[640px]:h-[var(--search-vvh,100dvh)] max-[640px]:w-full max-[640px]:gap-0 max-[640px]:bg-[var(--white)]"
             variants={dockVariants}
             initial="hidden"
             animate="visible"
             exit="exit"
           >
             <form
-              className="flex h-14 items-center gap-1.5 rounded-full border border-white/12 bg-[var(--ink)] p-1.5 shadow-[0_12px_36px_rgba(0,0,0,0.28)]"
+              className="flex h-14 items-center gap-1.5 rounded-full border border-white/12 bg-[var(--ink)] p-1.5 shadow-[0_12px_36px_rgba(0,0,0,0.28)] max-[640px]:h-auto max-[640px]:shrink-0 max-[640px]:gap-3 max-[640px]:rounded-none max-[640px]:border-0 max-[640px]:border-b max-[640px]:border-[var(--line)] max-[640px]:bg-[var(--white)] max-[640px]:px-4 max-[640px]:pt-[max(0.75rem,env(safe-area-inset-top,0px))] max-[640px]:pb-3 max-[640px]:shadow-none"
               autoComplete="off"
               role="search"
               onSubmit={(e) => {
@@ -106,7 +131,7 @@ export function SearchOverlay() {
             >
               <button
                 type="button"
-                className="flex size-[42px] shrink-0 cursor-pointer items-center justify-center rounded-full border-0 bg-white/8 text-[var(--white)] hover:bg-white/16 [&_svg]:size-3.5"
+                className="flex size-[42px] shrink-0 cursor-pointer items-center justify-center rounded-full border-0 bg-white/8 text-[var(--white)] hover:bg-white/16 max-[640px]:hidden [&_svg]:size-3.5"
                 aria-label={t("search.overlay.close")}
                 onClick={() => setOpen(false)}
               >
@@ -128,12 +153,13 @@ export function SearchOverlay() {
                 autoComplete="off"
                 aria-autocomplete="list"
                 aria-controls="ai-search-results"
-                aria-activedescendant={hits[activeIndex] ? `ai-search-hit-${hits[activeIndex].id}` : undefined}
-                className="h-full min-w-0 flex-1 border-0 bg-transparent px-2 font-[inherit] text-body text-[var(--white)] outline-none placeholder:text-white/50 [&::-webkit-search-cancel-button]:hidden"
+                // Nothing is picked until the arrow keys pick it: a phone showed the first product as chosen.
+                aria-activedescendant={activeIndex >= 0 && hits[activeIndex] ? `ai-search-hit-${hits[activeIndex].id}` : undefined}
+                className="h-full min-w-0 flex-1 border-0 bg-transparent px-2 font-[inherit] text-body text-[var(--white)] outline-none placeholder:text-white/50 max-[640px]:h-11 max-[640px]:rounded-full max-[640px]:bg-[var(--cream-2)] max-[640px]:ps-4 max-[640px]:pe-10 max-[640px]:text-body-lg max-[640px]:font-semibold max-[640px]:text-[var(--ink)] max-[640px]:placeholder:font-normal max-[640px]:placeholder:text-[var(--ink-2)] [&::-webkit-search-cancel-button]:hidden"
                 value={query}
                 onChange={(e) => {
                   setQuery(e.target.value);
-                  setActiveIndex(0);
+                  setActiveIndex(-1);
                 }}
                 onKeyDown={(e) => {
                   if (e.key === "ArrowDown") {
@@ -143,16 +169,42 @@ export function SearchOverlay() {
                   } else if (e.key === "ArrowUp") {
                     e.preventDefault();
                     if (!hits.length) return;
-                    setActiveIndex((i) => (i - 1 + hits.length) % hits.length);
+                    setActiveIndex((i) => (i <= 0 ? hits.length - 1 : i - 1));
                   } else if (e.key === "Enter" && hasQuery && hits.length && !e.metaKey && !e.ctrlKey) {
-                    if (document.activeElement === inputRef.current && hits[activeIndex]) {
+                    // Enter with nothing picked submits the form: the full results page.
+                    if (document.activeElement === inputRef.current && activeIndex >= 0 && hits[activeIndex]) {
                       e.preventDefault();
                       goToHit(activeIndex);
                     }
                   }
                 }}
               />
-              <button type="submit" className="flex size-[42px] shrink-0 cursor-pointer items-center justify-center rounded-full border-0 bg-[var(--copper)] text-[var(--white)] hover:bg-[var(--copper-deep)] [&_svg]:size-3.5" aria-label={t("nav.search")}>
+              {/* Phones: clear the field and close, as on the reference (the keyboard's Search key submits). */}
+              {query ? (
+                <button
+                  type="button"
+                  className="-ms-11 hidden size-9 shrink-0 cursor-pointer items-center justify-center rounded-full border-0 bg-transparent text-[var(--ink-2)] max-[640px]:flex [&_svg]:size-4"
+                  aria-label={t("search.clear")}
+                  onClick={() => {
+                    setQuery("");
+                    setActiveIndex(-1);
+                    inputRef.current?.focus();
+                  }}
+                >
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+                    <circle cx="12" cy="12" r="9" />
+                    <path d="m9 9 6 6M15 9l-6 6" />
+                  </svg>
+                </button>
+              ) : null}
+              <button
+                type="button"
+                className="hidden min-h-11 shrink-0 cursor-pointer border-0 bg-transparent px-1 text-body-sm text-[var(--ink)] underline-offset-4 hover:underline max-[640px]:block"
+                onClick={() => setOpen(false)}
+              >
+                {t("promo.close")}
+              </button>
+              <button type="submit" className="flex size-[42px] shrink-0 cursor-pointer items-center justify-center rounded-full border-0 bg-[var(--copper)] text-[var(--white)] hover:bg-[var(--copper-deep)] max-[640px]:hidden [&_svg]:size-3.5" aria-label={t("nav.search")}>
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
                   <circle cx="11" cy="11" r="7" />
                   <path d="m20 20-3.5-3.5" />
@@ -160,18 +212,25 @@ export function SearchOverlay() {
               </button>
             </form>
 
-            <div className="max-h-[min(62vh,480px)] overflow-y-auto rounded-[20px] border border-[var(--line)] bg-[var(--white)] shadow-[0_16px_48px_rgba(0,0,0,0.14)] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+            <div
+              // Scrolling the results puts the keyboard away, so the whole list is in view.
+              onTouchMove={() => {
+                if (document.activeElement === inputRef.current) inputRef.current?.blur();
+              }}
+              className="max-h-[min(62vh,480px)] overflow-y-auto overscroll-contain rounded-[20px] border border-[var(--line)] bg-[var(--white)] shadow-[0_16px_48px_rgba(0,0,0,0.14)] [scrollbar-width:none] max-[640px]:max-h-none max-[640px]:min-h-0 max-[640px]:flex-1 max-[640px]:rounded-none max-[640px]:border-0 max-[640px]:shadow-none [&::-webkit-scrollbar]:hidden">
               {/* An empty field offers the shopper's recent searches and popular ones (UAE-G847). */}
-              {hasQuery ? null : <SearchIdle recents={recents} onRecent={(q) => goToResults(q)} onLeave={() => setOpen(false)} />}
+              {hasQuery ? null : <SearchIdle recents={recents} newest={newest} onRecent={(q) => goToResults(q)} onLeave={() => setOpen(false)} />}
               <p className="m-0 px-[18px] pt-4 pb-2 text-caption tracking-[0.08em] text-[var(--ink-2)] uppercase" hidden={!hasQuery || hits.length === 0}>
                 {t("search.overlay.suggestions")}
               </p>
-              <ul className="m-0 list-none px-2 pt-1 pb-3" id="ai-search-results" role="listbox">
-                {hits.map((product, index) => (
-                  <li key={product.id} role="presentation">
+              <ul className="m-0 list-none px-2 pt-1 pb-3 max-[640px]:px-4" id="ai-search-results" role="listbox">
+                {hits.map((product, index) => {
+                  const offerPrice = promoPriceBelow(product.price, cardOffer(product.id).promoPrice);
+                  return (
+                  <li key={product.id} role="presentation" className="max-[640px]:border-b max-[640px]:border-[var(--line)] max-[640px]:last:border-b-0">
                     <LocaleLink
                       id={`ai-search-hit-${product.id}`}
-                      className="flex items-center gap-3.5 rounded-[14px] px-3 py-2.5 text-start text-inherit no-underline transition-colors hover:bg-[var(--cream-2)] aria-selected:bg-[var(--cream-2)]"
+                      className="flex items-center gap-3.5 rounded-[14px] px-3 py-2.5 text-start text-inherit no-underline transition-colors hover:bg-[var(--cream-2)] aria-selected:bg-[var(--cream-2)] max-[640px]:rounded-none max-[640px]:px-0 max-[640px]:py-3.5 max-[640px]:hover:bg-transparent"
                       href={`/products/${product.slug}`}
                       role="option"
                       aria-selected={index === activeIndex}
@@ -179,25 +238,41 @@ export function SearchOverlay() {
                       onClick={() => setOpen(false)}
                     >
                       {product.imageUrl ? (
-                        <MediaImage className="size-[52px] shrink-0 rounded-[10px] bg-[var(--sand)] object-contain" src={product.imageUrl} alt="" width={52} height={52} />
+                        <MediaImage className="size-[52px] shrink-0 rounded-[10px] bg-[var(--sand)] object-contain max-[640px]:size-16 max-[640px]:bg-transparent" src={product.imageUrl} alt="" width={64} height={64} />
                       ) : (
-                        <span className="block size-[52px] shrink-0 rounded-[10px] bg-[#efeae2]" aria-hidden="true" />
+                        <span className="block size-[52px] shrink-0 rounded-[10px] bg-[var(--cream-2)] max-[640px]:size-16" aria-hidden="true" />
                       )}
                       {/* Name, then its line, then the price on a line of its own: a long line never hides
                           the price (UAE-G847). */}
-                      <span className="min-w-0">
-                        <span className="block text-body font-semibold text-[var(--ink)]">{product.title}</span>
-                        {/* The price, not the subtitle: that is the short description (cut off on a
-                            phone before the price) or, without one, the internal stock code. */}
+                      <span className="min-w-0 flex-1">
+                        <span className="block text-body font-semibold text-[var(--ink)] max-[640px]:text-label max-[640px]:tracking-[0.06em] max-[640px]:uppercase">{product.title}</span>
+                        {/* Its type and size ("EDP - 75ML"), as the shop writes it; never the short
+                            description (cut off on a phone) or the stock code. */}
+                        {product.formatLabel ? (
+                          <span className="mt-0.5 block text-label text-[var(--ink-2)]">{product.formatLabel}</span>
+                        ) : null}
                         {product.price != null ? (
                           <span className="mt-0.5 block text-label font-semibold text-[var(--ink)]">
-                            {formatMoney(product.price, product.currency)}
+                            {offerPrice != null ? (
+                              <PromoPrice price={product.price} promoPrice={offerPrice} markdown={product.markdown} currency={product.currency} className="ms-[6px]" />
+                            ) : (
+                              <>
+                                <bdi dir="ltr">{formatMoney(product.price, product.currency)}</bdi>
+                                <MarkdownPrice markdown={product.markdown} currency={product.currency} className="ms-[6px]" />
+                              </>
+                            )}
                           </span>
                         ) : null}
                       </span>
+                      <span className="hidden shrink-0 text-[var(--ink)] max-[640px]:block rtl:[&_svg]:-scale-x-100 [&_svg]:size-4" aria-hidden="true">
+                        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.6">
+                          <path d="M7.5 4.5 13 10l-5.5 5.5" />
+                        </svg>
+                      </span>
                     </LocaleLink>
                   </li>
-                ))}
+                  );
+                })}
               </ul>
               {hasQuery && hits.length ? (
                 <div className="border-t border-[var(--line)] px-2 py-2">
@@ -206,7 +281,7 @@ export function SearchOverlay() {
                     className="flex min-h-11 w-full cursor-pointer items-center justify-between gap-3 rounded-[14px] border-0 bg-transparent px-3 text-start text-body-sm font-semibold text-[var(--ink)] hover:bg-[var(--cream-2)]"
                     onClick={() => goToResults()}
                   >
-                    {t("search.drop.allResults")}
+                    {search.total > hits.length ? t("search.drop.allResultsCount", { count: search.total }) : t("search.drop.allResults")}
                     <ForwardArrow />
                   </button>
                 </div>
@@ -241,10 +316,13 @@ export function SearchOverlay() {
 /** The empty field: recent searches (run again on tap) and the shop's popular ones. */
 function SearchIdle({
   recents,
+  newest,
   onRecent,
   onLeave,
 }: {
   recents: string[];
+  /** The newest products, as the desktop search's "New in" shows them. */
+  newest: ProductSummary[];
   onRecent: (query: string) => void;
   onLeave: () => void;
 }) {
@@ -286,6 +364,31 @@ function SearchIdle({
           ))}
         </ul>
       </section>
+      {newest.length ? (
+        <section aria-labelledby="ai-search-new" className="pb-3">
+          <div className="flex items-center justify-between pe-[18px]">
+            <h2 className={kicker} id="ai-search-new">
+              {t("search.newIn")}
+            </h2>
+            <LocaleLink href="/collections/new-launches" onClick={onLeave} className="pt-3 text-caption font-semibold text-[var(--ink)] underline underline-offset-4">
+              {t("search.seeAll")}
+            </LocaleLink>
+          </div>
+          <ul className="m-0 grid list-none grid-cols-3 gap-3 px-[18px] pt-2" role="list">
+            {newest.slice(0, 3).map((product) => (
+              <li key={product.id}>
+                <LocaleLink href={`/products/${product.slug}`} onClick={onLeave} className="flex flex-col gap-1.5 text-caption text-[var(--ink)] no-underline">
+                  {product.imageUrl ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img src={optimizedImageUrl(product.imageUrl, 120)} alt="" width={120} height={150} className="aspect-[4/5] w-full rounded-md bg-[var(--cream-2)] object-contain" />
+                  ) : null}
+                  <span className="line-clamp-2">{product.title}</span>
+                </LocaleLink>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
     </>
   );
 }
