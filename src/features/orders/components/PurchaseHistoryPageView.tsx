@@ -152,7 +152,7 @@ export function PurchaseHistoryPageView() {
       <AccountPageTitle title={t("account.tab.orders")} />
 
       {isLoading ? (
-        <PageLoading label={t("orders.loading")} />
+        <PageLoading shape="list" label={t("orders.loading")} />
       ) : isError ? (
         <div className={`${accountContainer} py-16 text-center`}>
           <p className="text-label text-sa-primary">{t("orders.loadFailed")}</p>

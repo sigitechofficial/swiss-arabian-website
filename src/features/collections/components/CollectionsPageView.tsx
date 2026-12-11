@@ -19,7 +19,7 @@ export function CollectionsPageView({
 }) {
   const { collections: data, loading } = useCatalogCollections(initial);
 
-  if (loading) return <PageLoading label="Loading collections…" fill />;
+  if (loading) return <PageLoading shape="grid" label="Loading collections…" fill />;
 
   return (
     <section className="mx-auto w-full max-w-6xl px-4 py-12">

@@ -15,6 +15,7 @@ import { LoyaltyRedemptionEditor } from "@/features/loyalty/components/LoyaltyRe
 import { useEarnPreview } from "@/features/loyalty/hooks/useEarnPreview";
 import { loyaltyLineFromQuote } from "@/features/loyalty/hooks/useLoyaltyRedemption";
 import { useUiStore } from "@/stores/useUiStore";
+import { useCartStore } from "@/stores/useCartStore";
 import {
   cartCrumbs,
   cartCrumbsList,
@@ -143,6 +144,8 @@ export function CartPageView() {
   // then the same party poppers + flash as the bag drawer. Skipped while the
   // drawer is open — it celebrates there instead.
   const drawerOpen = useUiStore((s) => s.cartOpen);
+  // The loading bag shows as many lines as the badge says (QA-102: a one-item bag never flashes three).
+  const bagLineCount = useCartStore((s) => s.lines.length);
   const itemsColRef = useRef<HTMLDivElement>(null);
   const confettiLayerRef = useRef<HTMLDivElement>(null);
   const checkoutButtonRef = useRef<HTMLButtonElement>(null);
@@ -219,7 +222,7 @@ export function CartPageView() {
           <CartUnavailableItems />
 
           {!ready ? (
-            <PageLoading label={copy("loadingLabel.bag")} />
+            <PageLoading shape="bag" lines={bagLineCount} label={copy("loadingLabel.bag")} />
           ) : !isEmpty ? (
             <div className={cartLayout} id="cart-page-layout">
               <div

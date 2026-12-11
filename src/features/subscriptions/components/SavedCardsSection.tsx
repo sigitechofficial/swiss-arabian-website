@@ -68,7 +68,7 @@ function SavedCards({ zoneCode }: { zoneCode: string }) {
     }
   }
 
-  if (cards.isPending) return <PageLoading label={t("payments.savedCards.loading")} />;
+  if (cards.isPending) return <PageLoading shape="list" label={t("payments.savedCards.loading")} />;
   if (cards.isError) {
     return (
       <SubscriptionErrorNotice

@@ -6,7 +6,7 @@ import { linkSlots, TextWithLinks } from "@/lib/i18n/TextWithLinks";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import { CheckoutElementsProvider, useCheckoutElements } from "@stripe/react-stripe-js/checkout";
 import { stripeSessionPayable } from "@/lib/stripe/sessionPayable";
-import { LoaderMark } from "@/components/ui/PageLoading";
+import { SkeletonLine } from "@/components/ui/Skeleton";
 import { showsDistinctSize } from "@/features/cart/utils/showsDistinctSize";
 import { formatMoney } from "@/lib/format/money";
 import type { OrderResponse } from "../types/checkout";
@@ -66,7 +66,11 @@ export function OrderSummary({
       <aside className={`${checkoutSummary} ${stripePaySummary}`} aria-label={t("orders.summary")} aria-busy="true">
         <h2>{t("subs.checkout.yourOrder")}</h2>
         <div className={`${stripePayState} ${stripePaySummaryState}`}>
-          <LoaderMark size={56} />
+          <div className="flex w-full flex-col gap-3">
+            <SkeletonLine />
+            <SkeletonLine className="w-2/3" />
+            <SkeletonLine className="w-1/2" />
+          </div>
         </div>
       </aside>
     );

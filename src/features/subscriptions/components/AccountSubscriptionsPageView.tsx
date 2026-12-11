@@ -123,7 +123,7 @@ export function AccountSubscriptionsPageView() {
         {settings.status === "error" ? (
           <SubscriptionErrorNotice error={settings.error} fallback={t("subs.gate.failed")} onRetry={settings.retry} />
         ) : null}
-        {settings.status === "pending" || list.isLoading ? <PageLoading label={t("subs.loading")} /> : null}
+        {settings.status === "pending" || list.isLoading ? <PageLoading shape="list" label={t("subs.loading")} /> : null}
         {list.isError ? (
           <SubscriptionErrorNotice error={list.error} fallback={t("subs.loadFailed")} onRetry={() => void list.refetch()} />
         ) : null}
