@@ -143,8 +143,15 @@ export const navSearchField =
 export const primaryNav =
   "relative block border-t border-[#ecdfc9] max-[1200px]:hidden min-[1201px]:pt-[0.35rem]";
 
+/**
+ * Desktop menu row. Its items come from the CMS, so their number and length vary: the row wraps
+ * onto a second line instead of running past the edge (2026-12-11, Azure dev: Swiss Arabian's 10
+ * items pushed "Home Fragrances" off the right edge at 1440px). The row may be wider than the page
+ * content (up to 85rem, still inside the page edges) and the items spread across it with a small
+ * minimum gap, so a full menu stays on one line at 1280px and up; wrapping is only the fallback.
+ */
 export const primaryNavList =
-  "m-0 mx-auto flex list-none flex-nowrap items-center justify-between gap-[clamp(0.85rem,1.8vw,1.75rem)] px-[var(--chrome-edge,1rem)] py-0 min-[1200px]:max-w-[var(--chrome-content-max,1200px)] min-[1200px]:px-0";
+  "m-0 mx-auto flex list-none flex-wrap items-center justify-between gap-x-[0.6rem] gap-y-0 px-[var(--chrome-edge,1rem)] py-0 min-[1200px]:max-w-[min(100%,85rem)]";
 
 export const primaryNavLink =
   "inline-block py-[0.85rem] font-[family-name:var(--font-sans)] text-caption! font-medium! tracking-[0.08em] whitespace-nowrap text-[#241f1b] uppercase no-underline transition-colors duration-300 hover:text-copper aria-[current=page]:text-copper group-data-[open]/nav:text-copper";
