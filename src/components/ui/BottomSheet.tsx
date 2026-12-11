@@ -21,10 +21,17 @@ export function BottomSheet({
   children,
   footer,
   panelRef,
+  bare = false,
 }: {
   open: boolean;
   onClose: () => void;
+  /** The sheet's heading; with `bare`, only its accessible name. */
   title: string;
+  /**
+   * Content that brings its own heading (an on-site campaign, QA-88): no title row, only the grab
+   * handle and the close button over the content's top corner, and no side padding.
+   */
+  bare?: boolean;
   children: ReactNode;
   /** Kept in view under the scrolling content (an Apply button). */
   footer?: ReactNode;
@@ -35,7 +42,7 @@ export function BottomSheet({
   const startY = useRef<number | null>(null);
 
   return (
-    <ModalDialog open={open} onClose={onClose} labelledBy={titleId} className="z-[1300]">
+    <ModalDialog open={open} onClose={onClose} labelledBy={bare ? undefined : titleId} label={bare ? title : undefined} className="z-[1300]">
       <div
         className="absolute inset-0 bg-[rgba(20,10,6,0.45)] transition-opacity duration-200 starting:opacity-0 motion-reduce:transition-none"
         aria-hidden="true"
@@ -43,9 +50,10 @@ export function BottomSheet({
       />
       <div
         ref={panelRef}
-        // Its own ink on its own cream: the sheet opens inside whatever control asked for it (the
-        // copper top bar's light text made the "Ship to" sheet's title faint), so it inherits no colour.
-        className="absolute inset-x-0 bottom-0 flex max-h-[min(85vh,640px)] flex-col overflow-hidden rounded-t-2xl border border-b-0 border-[var(--line)] bg-[var(--cream,#faf6ee)] text-brand-ink shadow-[0_-16px_48px_rgba(10,6,3,0.28)] transition-transform duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] starting:translate-y-full motion-reduce:transition-none"
+        // Its own ink on its own surface (the brand's: cream on Swiss Arabian, paper on Sapil): the
+        // sheet opens inside whatever control asked for it (the copper top bar's light text made the
+        // "Ship to" sheet's title faint), so it inherits no colour.
+        className="absolute inset-x-0 bottom-0 flex max-h-[min(85vh,640px)] flex-col overflow-hidden rounded-t-2xl border border-b-0 border-[var(--line)] bg-[var(--brand-surface,#faf6ee)] text-brand-ink shadow-[0_-16px_48px_rgba(10,6,3,0.28)] transition-transform duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] starting:translate-y-full motion-reduce:transition-none"
       >
         {/* Grab handle: a downward swipe on it closes the sheet. */}
         <div
@@ -63,13 +71,10 @@ export function BottomSheet({
         >
           <span className="h-1.5 w-10 rounded-full bg-[rgba(36,31,27,0.22)]" />
         </div>
-        <div className="flex shrink-0 items-center justify-between gap-3 border-b border-[var(--line)] px-5 pt-1 pb-[0.85rem]">
-          <p id={titleId} className="m-0 font-[family-name:var(--font-display)] text-title-sm font-medium">
-            {title}
-          </p>
+        {bare ? (
           <button
             type="button"
-            className="inline-flex size-10 cursor-pointer items-center justify-center rounded-full border border-[rgba(36,31,27,0.18)] bg-white p-0 text-[var(--ink,#241f1b)] shadow-[0_1px_2px_rgba(10,6,3,0.06)]"
+            className="absolute end-3 top-3 z-[1] inline-flex size-11 cursor-pointer items-center justify-center rounded-full border border-[rgba(36,31,27,0.18)] bg-white p-0 text-[var(--ink,#241f1b)] shadow-[0_1px_2px_rgba(10,6,3,0.06)]"
             aria-label={t("ui.sheet.close")}
             onClick={onClose}
           >
@@ -77,8 +82,26 @@ export function BottomSheet({
               <path d="M5 5l10 10M15 5L5 15" />
             </svg>
           </button>
-        </div>
-        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-3 pt-2 pb-[calc(1rem+env(safe-area-inset-bottom,0px))]">
+        ) : (
+          <div className="flex shrink-0 items-center justify-between gap-3 border-b border-[var(--line)] px-5 pt-1 pb-[0.85rem]">
+            <p id={titleId} className="m-0 font-[family-name:var(--font-display)] text-title-sm font-medium">
+              {title}
+            </p>
+            <button
+              type="button"
+              className="inline-flex size-11 cursor-pointer items-center justify-center rounded-full border border-[rgba(36,31,27,0.18)] bg-white p-0 text-[var(--ink,#241f1b)] shadow-[0_1px_2px_rgba(10,6,3,0.06)]"
+              aria-label={t("ui.sheet.close")}
+              onClick={onClose}
+            >
+              <svg viewBox="0 0 20 20" className="size-[18px]" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+                <path d="M5 5l10 10M15 5L5 15" />
+              </svg>
+            </button>
+          </div>
+        )}
+        <div
+          className={`min-h-0 flex-1 overflow-y-auto overscroll-contain ${bare ? "" : "px-3 pt-2 pb-[calc(1rem+env(safe-area-inset-bottom,0px))]"}`}
+        >
           {children}
         </div>
         {footer ? <div className="shrink-0">{footer}</div> : null}
