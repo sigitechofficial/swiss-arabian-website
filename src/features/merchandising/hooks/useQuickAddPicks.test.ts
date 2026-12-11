@@ -8,13 +8,15 @@ type Applicable = {
 };
 const state = vi.hoisted(() => ({
   cartId: "cart-1" as string | null,
+  lines: 2,
   applicable: { data: undefined, isSuccess: false, isError: false } as Applicable,
 }));
 vi.mock("@/features/promotions/hooks/useApplicablePromotions", () => ({
   useApplicablePromotions: () => state.applicable,
 }));
 vi.mock("@/stores/useCartStore", () => ({
-  useCartStore: (pick: (s: { cartId: string | null }) => unknown) => pick({ cartId: state.cartId }),
+  useCartStore: (pick: (s: { cartId: string | null; lines: unknown[] }) => unknown) =>
+    pick({ cartId: state.cartId, lines: Array.from({ length: state.lines }) }),
 }));
 
 import { QUICK_ADD_DEBOUNCE_MS, QUICK_ADD_WAIT_MS, useQuickAddPicks } from "./useQuickAddPicks";
@@ -28,6 +30,7 @@ const answer = (heading: string | null, ids: string[]): Applicable => ({
 beforeEach(() => {
   vi.useFakeTimers();
   state.cartId = "cart-1";
+  state.lines = 2;
   state.applicable = { data: undefined, isSuccess: false, isError: false };
 });
 afterEach(() => vi.useRealTimers());
@@ -64,9 +67,26 @@ describe("useQuickAddPicks (QA-70: one product, one list)", () => {
     expect(slow.result.current).toMatchObject({ ids: [], settled: true });
   });
 
-  it("no bag: settled at once", () => {
+  it("no bag lines: settled at once", () => {
     state.cartId = null;
+    state.lines = 0;
     expect(renderHook(() => useQuickAddPicks()).result.current.settled).toBe(true);
+  });
+
+  it("lines known before the bag's id (loaded from the device): waits, and the clock waits for the id", () => {
+    state.cartId = null;
+    const { result, rerender } = renderHook(() => useQuickAddPicks());
+    act(() => vi.advanceTimersByTime(QUICK_ADD_WAIT_MS * 3));
+    expect(result.current.settled).toBe(false);
+    state.cartId = "cart-1";
+    rerender();
+    act(() => vi.advanceTimersByTime(QUICK_ADD_WAIT_MS - 1));
+    expect(result.current.settled).toBe(false);
+    state.applicable = answer("Best sellers", ["a"]);
+    rerender();
+    act(() => vi.advanceTimersByTime(QUICK_ADD_DEBOUNCE_MS));
+    rerender();
+    expect(result.current).toMatchObject({ ids: ["a"], settled: true });
   });
 
   it("a bag edit that changes the picks sends the new list once, after the debounce", () => {
