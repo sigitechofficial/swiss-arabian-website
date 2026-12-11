@@ -173,6 +173,17 @@ describe("section heading copy", () => {
     expect(sectionCopy({ title: "Loved by all", titleEmphasis: "nope" }).title).toEqual([{ text: "Loved by all", emphasis: false }]);
   });
 
+  it("draws notes as round images unless the admin picked cards", () => {
+    const withNotes = (data: Record<string, unknown>) =>
+      planHome(FIXTURE_HOME_SECTIONS.map((s) => (s.id === "notes" ? { ...s, data: { ...(s.data as Record<string, unknown>), ...data } } : s))).find(
+        (b) => b.kind === "notes",
+      );
+    expect(withNotes({})).toMatchObject({ tileStyle: "round" });
+    expect(withNotes({ tileStyle: "round" })).toMatchObject({ tileStyle: "round" });
+    expect(withNotes({ tileStyle: "cards" })).toMatchObject({ tileStyle: "cards" });
+    expect(withNotes({ tileStyle: "hexagons" })).toMatchObject({ tileStyle: "round" });
+  });
+
   it("puts the copy on the collections, notes, reels, video hero and bundle row blocks", () => {
     const head = { heading: "Label", title: "Big heading", titleEmphasis: "heading", subtitle: "Line" };
     const parts = [

@@ -66,7 +66,7 @@ function Block({ block, occurrence }: { block: HomeBlock; occurrence: number }) 
     case "mood":
       return <MoodWheel {...block.picker} />;
     case "notes":
-      return <NotesRail heading={block.heading} title={block.title} subtitle={block.subtitle} />;
+      return <NotesRail heading={block.heading} title={block.title} subtitle={block.subtitle} tileStyle={block.tileStyle} />;
     case "bundles":
       return <HomeBundles bundles={block.bundles} />;
     case "reels":
