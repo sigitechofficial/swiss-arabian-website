@@ -219,7 +219,10 @@
       "promotions.tile.applied",
       "promotions.tile.shop",
       "bundle.picked",
-      "bundle.addMore"
+      "bundle.addMore",
+      "bundle.inBundle",
+      "bundle.addOne",
+      "bundle.removeOne"
     ],
     "sapil:account": [
       "authSlide1Kicker",
@@ -859,7 +862,10 @@
       "promotions.tile.applied",
       "promotions.tile.shop",
       "bundle.picked",
-      "bundle.addMore"
+      "bundle.addMore",
+      "bundle.inBundle",
+      "bundle.addOne",
+      "bundle.removeOne"
     ]
   }
 }
