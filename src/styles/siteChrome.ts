@@ -153,7 +153,7 @@ export const navSearchField =
  * Arabic) to show there is more.
  */
 export const shopByRow =
-  "relative border-t border-[#ecdfc9] min-[1201px]:hidden after:pointer-events-none after:absolute after:inset-y-0 after:end-0 after:w-8 after:bg-[linear-gradient(to_left,var(--cream)_15%,transparent)] after:content-[''] rtl:after:bg-[linear-gradient(to_right,var(--cream)_15%,transparent)]";
+  "relative border-t border-[var(--line)] min-[1201px]:hidden after:pointer-events-none after:absolute after:inset-y-0 after:end-0 after:w-8 after:bg-[linear-gradient(to_left,var(--cream)_15%,transparent)] after:content-[''] rtl:after:bg-[linear-gradient(to_right,var(--cream)_15%,transparent)]";
 export const shopByList =
   "m-0 flex list-none gap-2 overflow-x-auto overscroll-x-contain px-[var(--chrome-edge,1rem)] py-0 pe-8 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden";
 export const shopByChip =
