@@ -334,7 +334,9 @@ describe("a bar in the header's announcement slot (QA-90)", () => {
   it("keeps the close button outside the text flow: the line leaves it 44px (QA-109)", () => {
     render(<OnsiteDesignView design={resolveDesign(bar, "en")} device="desktop" frame="slot" onClose={vi.fn()} />);
     const line = screen.getByLabelText("Time left").parentElement as HTMLElement;
-    expect(line.style.paddingInlineEnd).toBe("44px");
+    // 44px for the × plus an 8px gap, and the line never spills past its ends on a narrow phone.
+    expect(line.style.paddingInlineEnd).toBe("52px");
+    expect(line.style.justifyContent).toBe("safe center");
     expect(screen.getByRole("button", { name: "Close" }).style.position).toBe("absolute");
   });
 
