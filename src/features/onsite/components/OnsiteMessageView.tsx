@@ -3,7 +3,8 @@
 import { BottomSheet } from "@/components/ui/BottomSheet";
 import { ModalDialog } from "@/components/ui/ModalDialog";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
-import { useRef, useSyncExternalStore } from "react";
+import { useEffect, useRef, useSyncExternalStore, type ReactNode } from "react";
+import { ON_BOTTOM_BAR, setCampaignBottomBarHeight } from "@/lib/layout/bottomBar";
 import {
   OnsiteDesignView,
   type OnsiteDesignWords,
@@ -105,6 +106,43 @@ function DesignedMessage({ message, onDismiss, onCta, onLead }: Props) {
 }
 
 /**
+ * A campaign bar along the bottom (pages without the header's slot). It sits on top of any bar the
+ * page pins to the bottom (the bag's checkout bar, an offer page's bar) and reports its own height,
+ * so the floating buttons clear both (QA-108, lib/layout/bottomBar.ts). The phone's home-indicator
+ * space is left only when no pinned bar takes it.
+ */
+function BottomCampaignBar({ label, children }: { label: string; children: ReactNode }) {
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const bar = ref.current;
+    if (!bar) return;
+    const report = () => setCampaignBottomBarHeight(bar.getBoundingClientRect().height);
+    report();
+    const observer = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(report);
+    observer?.observe(bar);
+    return () => {
+      observer?.disconnect();
+      setCampaignBottomBarHeight(0);
+    };
+  }, []);
+  return (
+    <div
+      ref={ref}
+      role="region"
+      aria-label={label}
+      data-onsite-message="BAR"
+      style={{
+        bottom: ON_BOTTOM_BAR,
+        paddingBottom: `max(0px, calc(env(safe-area-inset-bottom, 0px) - ${ON_BOTTOM_BAR}))`,
+      }}
+      className="fixed inset-x-0 z-[210] flex items-center bg-[var(--brand-accent)] px-4 text-[var(--brand-on-accent)]"
+    >
+      {children}
+    </div>
+  );
+}
+
+/**
  * A campaign bar (QA-90). `slot`: in the header's announcement slot, one line in the announcement
  * bar's own look (≤44px on phones, ≤40px on larger screens), the site's announcement hidden while it
  * shows. `bottom`: a page without that slot draws it along the bottom of the screen, never over the
@@ -158,16 +196,7 @@ export function OnsiteBarView({
       </div>
     );
   }
-  return (
-    <div
-      role="region"
-      aria-label={label}
-      data-onsite-message="BAR"
-      className="fixed inset-x-0 bottom-0 z-[210] flex items-center bg-[var(--brand-accent)] px-4 pb-[env(safe-area-inset-bottom)] text-[var(--brand-on-accent)]"
-    >
-      {line}
-    </div>
-  );
+  return <BottomCampaignBar label={label}>{line}</BottomCampaignBar>;
 }
 
 type Props = {
