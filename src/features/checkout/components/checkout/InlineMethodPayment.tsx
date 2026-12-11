@@ -148,18 +148,16 @@ function CardFieldsPlaceholder() {
   );
 }
 
+/**
+ * Where the card details go. No "Save this card" box: it was not connected to anything (no saved
+ * cards exist, and Paymob's own option is off), so it promised what never happened (QA-40).
+ */
 function CardSecureNote({ processor }: { processor: "Paymob" | "Stripe" }) {
   const t = useShopCopy();
   return (
-    <div className="flex flex-col gap-2">
-      <label className="flex items-center gap-2 text-label text-[var(--ink,#241f1b)]">
-        <input type="checkbox" className="size-4 accent-copper" />
-        {t("checkout.pay.saveCard")}
-      </label>
-      <p className="m-0 text-caption leading-snug text-[var(--ink-2,#5b5148)]">
-        {t("checkout.pay.cardGoesTo", { processor })}
-      </p>
-    </div>
+    <p className="m-0 text-caption leading-snug text-[var(--ink-2,#5b5148)]">
+      {t("checkout.pay.cardGoesTo", { processor })}
+    </p>
   );
 }
 

@@ -10,6 +10,7 @@ import {
   payMockNote,
   payOptBadge,
   payOptNote,
+  payOptPanel,
   payOptTitle,
 } from "@/styles/checkoutChrome";
 import type { CheckoutStatus } from "../../hooks/useCheckout";
@@ -165,7 +166,7 @@ export function CheckoutPayment({
                             {row.badge ? <span className={payOptBadge}>{row.badge}</span> : null}
                           </label>
                           {on && row.surface ? (
-                            <div className="px-4 pb-4 ps-12">
+                            <div className={payOptPanel}>
                               {dropReady && inlinePayment ? (
                                 <InlineMethodPayment
                                   session={inlinePayment}
@@ -190,7 +191,7 @@ export function CheckoutPayment({
                             </div>
                           ) : null}
                           {on && row.tabby !== undefined && !row.disabled && currency && amountPayable != null && amountPayable > 0 ? (
-                            <div className="px-4 pb-4 ps-12">
+                            <div className={payOptPanel}>
                               <TabbyCheckoutCard
                                 config={row.tabby || null}
                                 total={amountPayable}
@@ -200,7 +201,7 @@ export function CheckoutPayment({
                             </div>
                           ) : null}
                           {on && row.tamara !== undefined && !row.disabled && currency && amountPayable != null && amountPayable > 0 ? (
-                            <div className="px-4 pb-4 ps-12">
+                            <div className={payOptPanel}>
                               <TamaraCheckoutCard
                                 publicKey={row.tamara || tamaraSiteKey}
                                 total={amountPayable}

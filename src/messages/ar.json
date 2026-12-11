@@ -2577,7 +2577,6 @@
   "checkout.pay.loadingOptions": "جارٍ تحميل خيارات الدفع…",
   "checkout.pay.noOptions": "لا توجد خيارات دفع متاحة حاليًا.",
   "checkout.pay.cardFormFailed": "تعذّر تحميل نموذج البطاقة. يرجى تحديث الصفحة والمحاولة مرة أخرى.",
-  "checkout.pay.saveCard": "احفظ هذه البطاقة للمرة القادمة",
   "checkout.pay.cardGoesTo": "تذهب بيانات البطاقة مباشرة إلى {processor}. لا نحتفظ أبدًا برقم بطاقتك كاملًا.",
   "checkout.pay.walletSoon": "{wallet}، قريبًا",
   "checkout.stripe.error.insufficientFunds": "الرصيد غير كافٍ. يرجى تجربة بطاقة أخرى.",

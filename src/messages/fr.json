@@ -2251,7 +2251,6 @@
   "checkout.pay.loadingOptions": "Chargement des options de paiement…",
   "checkout.pay.noOptions": "Aucune option de paiement n’est disponible pour le moment.",
   "checkout.pay.cardFormFailed": "Nous n’avons pas pu charger le formulaire de carte. Veuillez actualiser la page et réessayer.",
-  "checkout.pay.saveCard": "Enregistrer cette carte pour la prochaine fois",
   "checkout.pay.cardGoesTo": "Les informations de carte sont transmises directement à {processor}. Nous ne conservons jamais votre numéro de carte complet.",
   "checkout.pay.walletSoon": "{wallet}, bientôt disponible",
   "checkout.stripe.error.insufficientFunds": "Fonds insuffisants. Veuillez essayer une autre carte.",

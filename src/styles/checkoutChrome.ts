@@ -84,6 +84,13 @@ export const payOptTitle = "block text-label font-medium text-[var(--ink,#241f1b
 
 export const payOptNote = "block text-caption text-[var(--ink-2,#5b5148)]";
 
+/**
+ * A chosen payment option's panel (card form, Tabby, Tamara). From tablets it lines up with the
+ * option's title after the radio; on phones it uses the card's own inset, so the card form gets
+ * the whole width (QA-40: the 48px indent left the Paymob form ~277px of a 341px card).
+ */
+export const payOptPanel = "px-4 pb-4 ps-12 max-[767px]:ps-4";
+
 export const payOptBadge =
   "text-caption font-medium tracking-[0.04em] text-copper uppercase";
 

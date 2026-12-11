@@ -118,8 +118,9 @@ export function paymentGroups(
             key: "card@paymob",
             kind: "card",
             title: t("checkout.pay.card"),
-            sub: "Visa, Mastercard",
-            marks: ["visa", "mc"],
+            // What Paymob's own card field shows it takes (QA-40: the row said less than the field).
+            sub: "Visa, Mastercard, Amex",
+            marks: ["visa", "mc", "amex"],
             zoneId: paymob.zonePaymentMethodId,
             method: paymob,
             surface: "card",
