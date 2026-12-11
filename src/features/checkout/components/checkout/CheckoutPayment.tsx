@@ -328,9 +328,14 @@ function WalletMark({ kind }: { kind: "apple" | "google" }) {
   );
 }
 
+/**
+ * The card brands as chips, from tablets. On phones the option's own line already names them
+ * ("Visa, Mastercard, Amex"), and three chips beside the radio squeezed "Credit or debit card"
+ * onto two lines (QA-40 follow-up).
+ */
 function BrandMarks({ marks }: { marks: PayMark[] }) {
   return (
-    <span className="flex shrink-0 items-center gap-1" aria-hidden="true">
+    <span className="flex shrink-0 items-center gap-1 max-[767px]:hidden" aria-hidden="true">
       {marks.includes("visa") ? (
         <span className="grid h-5 min-w-8 place-items-center rounded-[3px] border border-[#1a1f71] bg-white px-1 text-caption font-bold tracking-wide text-[#1a1f71]">VISA</span>
       ) : null}
