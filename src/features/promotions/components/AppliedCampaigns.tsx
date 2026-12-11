@@ -3,6 +3,7 @@
 import { useMarketCurrency } from "@/features/markets/hooks/useMarketCurrency";
 import { formatMoney } from "@/lib/format/money";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
+import { useShopLocale } from "@/lib/i18n/ShopLocaleProvider";
 import { useCartStore } from "@/stores/useCartStore";
 import { useOfferEnds } from "../hooks/useOfferEnds";
 import type { PromotionSnapshotV1 } from "../types/promotions";
@@ -68,7 +69,8 @@ function AppliedList({
   const marketCurrency = useMarketCurrency();
   const fromStore = useCartStore((s) => s.promotions);
   const data = snapshot ?? fromStore;
-  const rows = appliedOfferRows(data, { hideGifts, t });
+  const locale = useShopLocale();
+  const rows = appliedOfferRows(data, { hideGifts, t, locale });
   if (!rows.length) return null;
   const currency = data?.context?.currencyCode ?? marketCurrency;
 
@@ -79,9 +81,9 @@ function AppliedList({
           const ends = endsOf(row.code);
           return (
           <li className="flex items-baseline justify-between gap-3" key={row.key}>
-            {/* Wraps to two lines rather than cutting the name (QA-82 at 375). */}
-            <span className="min-w-0 line-clamp-2" title={ends ? `${row.label} · ${ends}` : row.label}>
-              {row.label}
+            {/* Wraps rather than cutting the name (QA-82, QA-92 at 375); isolated (QA-97). */}
+            <span className="min-w-0 [overflow-wrap:anywhere]">
+              <bdi>{row.label}</bdi>
               {ends ? <span className="text-caption text-[var(--ink-2)]"> · {ends}</span> : null}
             </span>
             <span className="shrink-0 tabular-nums" dir="ltr">
@@ -103,8 +105,8 @@ function AppliedList({
         const ends = endsOf(row.code);
         return (
           <li className={promoAppliedRow} key={row.key}>
-            <span>
-              {row.label}
+            <span className="min-w-0 [overflow-wrap:anywhere]">
+              <bdi>{row.label}</bdi>
               {ends ? <span className="block text-caption opacity-75">{ends}</span> : null}
             </span>
             {row.kind === "applied" ? (

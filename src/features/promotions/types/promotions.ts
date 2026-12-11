@@ -20,7 +20,10 @@ export type KnownDiscountType = (typeof KNOWN_DISCOUNT_TYPES)[number];
 export type PromotionApplied = {
   kind: PromotionAppliedKind;
   code: string | null;
+  /** The offer's name in the language the request asked for. */
   label: string | null;
+  /** The offer's name in every language it has (`{ en, ar, … }`, QA-97); see `shopperLabel`. */
+  labels?: Record<string, string> | null;
   discountType: KnownDiscountType | string | null;
   discountValue: string | null;
   level: string | null;
@@ -37,7 +40,7 @@ export type PromotionLineAllocation = {
   sku: string | null;
   amount: string;
   /** QA-85: which offers gave this line how much (server numbers; they sum to `amount`). */
-  parts?: Array<{ code: string; label: string; amount: string }>;
+  parts?: Array<{ code: string; label: string; labels?: Record<string, string> | null; amount: string }>;
 };
 
 export type PromotionSnapshotContext = {

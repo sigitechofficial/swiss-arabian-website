@@ -2,6 +2,8 @@
 
 import { formatMoney } from "@/lib/format/money";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
+import { useShopLocale } from "@/lib/i18n/ShopLocaleProvider";
+import { shopperLabel } from "../utils/shopperLabel";
 import type { PromotionSnapshotV1 } from "../types/promotions";
 
 /**
@@ -22,6 +24,7 @@ export function LineOfferTags({
   className?: string;
 }) {
   const t = useShopCopy();
+  const locale = useShopLocale();
   if (!currency) return null;
   const allocation = (snapshot?.lineAllocations ?? []).find((row) =>
     line.cartItemId ? row.ref === line.cartItemId : Boolean(line.sku && row.sku === line.sku),
@@ -34,14 +37,18 @@ export function LineOfferTags({
     <ul className={`m-0 flex list-none flex-col gap-0.5 p-0 text-caption text-[var(--ink-2)] ${className ?? ""}`}>
       {shown.map((part) => {
         const amount = formatMoney(Number(part.amount), currency);
+        // The offer's name in the page's language (QA-97), isolated so an English or Arabic
+        // name never reorders the amount beside it.
+        const name = shopperLabel(part, locale) || part.code;
         return (
-          <li key={part.code} className="flex min-w-0 items-start gap-1.5" aria-label={t("promotions.line.tag", { offer: part.label, amount })}>
+          <li key={part.code} className="flex min-w-0 items-start gap-1.5" aria-label={t("promotions.line.tag", { offer: name, amount })}>
             <svg viewBox="0 0 16 16" className="mt-[3px] size-3 shrink-0" fill="none" stroke="currentColor" strokeWidth="1.3" aria-hidden="true">
               <path d="M8.6 1.5H14.5v5.9L7.4 14.5 1.5 8.6z" strokeLinejoin="round" />
               <circle cx="11.2" cy="4.8" r="1.1" />
             </svg>
-            <span className="min-w-0 line-clamp-2" aria-hidden="true">
-              {part.label} · <bdi dir="ltr">−{amount}</bdi>
+            {/* Wraps instead of cutting the name off (QA-92 at 375). */}
+            <span className="min-w-0 [overflow-wrap:anywhere]" aria-hidden="true">
+              <bdi>{name}</bdi> · <bdi dir="ltr">−{amount}</bdi>
             </span>
           </li>
         );
