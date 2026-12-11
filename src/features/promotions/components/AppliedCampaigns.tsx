@@ -16,6 +16,7 @@ export function AppliedCampaigns({
   snapshot,
   hideGifts = false,
   showEnds = false,
+  compact = false,
 }: {
   snapshot?: PromotionSnapshotV1 | null;
   /** Checkout lists the free gift as an order line, so its "Applied" row would repeat it. */
@@ -25,28 +26,43 @@ export function AppliedCampaigns({
    * past order, where today's end date would mean nothing.
    */
   showEnds?: boolean;
+  /**
+   * One totals-style row per offer ("10% off · spend ⃃400+  −⃃59.88"), no box or heading: the
+   * checkout summary, where the totals must stay in view (QA-73, QA-82).
+   */
+  compact?: boolean;
 }) {
   return showEnds ? (
-    <AppliedWithEnds snapshot={snapshot} hideGifts={hideGifts} />
+    <AppliedWithEnds snapshot={snapshot} hideGifts={hideGifts} compact={compact} />
   ) : (
-    <AppliedList snapshot={snapshot} hideGifts={hideGifts} endsOf={() => null} />
+    <AppliedList snapshot={snapshot} hideGifts={hideGifts} endsOf={() => null} compact={compact} />
   );
 }
 
 /** The live offers of the market give each applied offer's end date, in the market's clock. */
-function AppliedWithEnds({ snapshot, hideGifts }: { snapshot?: PromotionSnapshotV1 | null; hideGifts: boolean }) {
+function AppliedWithEnds({
+  snapshot,
+  hideGifts,
+  compact,
+}: {
+  snapshot?: PromotionSnapshotV1 | null;
+  hideGifts: boolean;
+  compact: boolean;
+}) {
   const endsOf = useOfferEnds();
-  return <AppliedList snapshot={snapshot} hideGifts={hideGifts} endsOf={endsOf} />;
+  return <AppliedList snapshot={snapshot} hideGifts={hideGifts} endsOf={endsOf} compact={compact} />;
 }
 
 function AppliedList({
   snapshot,
   hideGifts,
   endsOf,
+  compact = false,
 }: {
   snapshot?: PromotionSnapshotV1 | null;
   hideGifts: boolean;
   endsOf: EndsOf;
+  compact?: boolean;
 }) {
   const t = useShopCopy();
   const marketCurrency = useMarketCurrency();
@@ -55,6 +71,27 @@ function AppliedList({
   const rows = appliedOfferRows(data, { hideGifts, t });
   if (!rows.length) return null;
   const currency = data?.context?.currencyCode ?? marketCurrency;
+
+  if (compact) {
+    return (
+      <ul className="m-0 mb-3 flex list-none flex-col gap-1 p-0 text-body-sm text-[var(--ink)]" aria-label={t("promotions.applied.list")}>
+        {rows.map((row) => {
+          const ends = endsOf(row.code);
+          return (
+          <li className="flex items-baseline justify-between gap-3" key={row.key}>
+            <span className="min-w-0 truncate" title={ends ? `${row.label} · ${ends}` : row.label}>
+              {row.label}
+              {ends ? <span className="text-caption text-[var(--ink-2)]"> · {ends}</span> : null}
+            </span>
+            <span className="shrink-0 tabular-nums" dir="ltr">
+              {row.kind === "status" ? (row.status ?? t("promotions.applied.status")) : `−${formatMoney(row.amount, currency)}`}
+            </span>
+          </li>
+          );
+        })}
+      </ul>
+    );
+  }
 
   return (
     <ul className={promoAppliedList} aria-label={t("promotions.applied.list")}>

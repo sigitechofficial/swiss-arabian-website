@@ -204,7 +204,16 @@
       "market.switchConfirm.cancel",
       "checkout.frame.back",
       "checkout.cta.placeAmount",
-      "pdp.inBag"
+      "pdp.inBag",
+      "nav.menuBack",
+      "nav.hello",
+      "nav.myOrders",
+      "nav.discover",
+      "nav.storeLocator",
+      "nav.featured",
+      "search.drop.allResultsCount",
+      "checkout.summary.itemsRegion",
+      "checkout.summary.moreItems"
     ],
     "sapil:account": [
       "authSlide1Kicker",
@@ -817,7 +826,16 @@
       "market.switchConfirm.cancel",
       "checkout.frame.back",
       "checkout.cta.placeAmount",
-      "pdp.inBag"
+      "pdp.inBag",
+      "nav.menuBack",
+      "nav.hello",
+      "nav.myOrders",
+      "nav.discover",
+      "nav.storeLocator",
+      "nav.featured",
+      "search.drop.allResultsCount",
+      "checkout.summary.itemsRegion",
+      "checkout.summary.moreItems"
     ]
   }
 }

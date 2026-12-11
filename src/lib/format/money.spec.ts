@@ -88,6 +88,13 @@ describe("isDecimalAmount", () => {
 });
 
 describe("formatMoney", () => {
+  it("groups thousands with a comma, in every currency (2026-12-11)", () => {
+    expect(formatMoney(2565.94, "USD")).toBe("USD 2,565.94");
+    expect(formatMoney(1234567.5, "KWD")).toBe("KWD 1,234,567.500");
+    expect(formatMoney(999, "USD")).toBe("USD 999.00");
+    expect(formatMoney(-1250, "USD")).toBe("USD -1,250.00");
+  });
+
   it("shows three decimals for KWD, BHD and OMR", () => {
     expect(formatMoney(10.12, "KWD")).toBe("KWD 10.120");
     expect(formatMoney("10.120", "KWD")).toBe("KWD 10.120");
@@ -98,14 +105,14 @@ describe("formatMoney", () => {
   it("shows two decimals for AED and USD and none for JPY", () => {
     expect(formatMoney(250, "AED")).toBe(aed("250.00"));
     expect(formatMoney("19.5", "USD")).toBe("USD 19.50");
-    expect(formatMoney(1500, "JPY")).toBe("JPY 1500");
+    expect(formatMoney(1500, "JPY")).toBe("JPY 1,500");
   });
 
   it("rounds to the currency's own minor units", () => {
     expect(formatMoney(10.1204, "KWD")).toBe("KWD 10.120");
     expect(formatMoney(10.1205, "KWD")).toBe("KWD 10.121");
     expect(formatMoney(1.005, "AED")).toBe(aed("1.01"));
-    expect(formatMoney(1499.6, "JPY")).toBe("JPY 1500");
+    expect(formatMoney(1499.6, "JPY")).toBe("JPY 1,500");
   });
 
   it("drops the decimals only on whole amounts when asked", () => {

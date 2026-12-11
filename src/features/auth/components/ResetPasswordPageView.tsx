@@ -7,6 +7,7 @@ import { useAuthHref, useResetPasswordForm } from "../hooks/useAuthForms";
 import { AuthShell } from "./AuthShell";
 import { AuthField, AuthPasswordField, AuthSubmitButton } from "./AuthFormControls";
 import { AuthOtpField } from "./AuthOtpField";
+import { BusyLabel } from "@/components/ui/BusyContent";
 
 export function ResetPasswordPageView() {
   const { form, codeValue, setCode, submit } = useResetPasswordForm();
@@ -41,8 +42,8 @@ export function ResetPasswordPageView() {
           error={formErrorText(t, form.formState.errors.newPassword?.message)}
         />
         <div className="pt-1">
-          <AuthSubmitButton disabled={form.formState.isSubmitting}>
-            {form.formState.isSubmitting ? t("account.security.updating") : t("account.security.update")}
+          <AuthSubmitButton aria-busy={Boolean(form.formState.isSubmitting) || undefined} disabled={form.formState.isSubmitting}>
+            <BusyLabel busy={Boolean(form.formState.isSubmitting)} status={t("account.security.updating")}>{t("account.security.update")}</BusyLabel>
           </AuthSubmitButton>
         </div>
         <p className="text-center text-caption font-normal text-sa-secondary">

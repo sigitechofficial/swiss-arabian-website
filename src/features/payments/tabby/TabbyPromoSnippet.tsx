@@ -84,6 +84,9 @@ export function TabbyPromoSnippet({
   const config = tabbyPromoConfig(useSiteIntegrations().paymentPromos.tabby, amount, currency);
   const id = `tabby-promo-${useId().replace(/[^a-zA-Z0-9_-]/g, "")}`;
   const [failed, setFailed] = useState(false);
+  // Tabby leaves its box empty for a price outside its own range: then the slot collapses instead
+  // of keeping an empty 56px gap under the price (QA-77). "filled" once it drew something.
+  const [answer, setAnswer] = useState<"waiting" | "filled" | "empty">("waiting");
   // Tabby's script and its API call wait until the snippet is near the screen (UAE-G933: every
   // product view called Tabby at load; a crawl got 429s on a third of the pages).
   const hostRef = useRef<HTMLDivElement>(null);
@@ -91,6 +94,12 @@ export function TabbyPromoSnippet({
   const [near, setNear] = useState(() => typeof IntersectionObserver === "undefined");
   // Tabby takes a decimal string in major units with the currency's decimals ("9.500" KWD).
   const price = toDecimalString(amount, currency);
+  // A new price (another size) waits for Tabby's new answer.
+  const [answerFor, setAnswerFor] = useState(price);
+  if (answerFor !== price) {
+    setAnswerFor(price);
+    setAnswer("waiting");
+  }
   const publicKey = config?.publicKey;
   const merchantCode = config?.merchantCode;
   const scriptBase = config?.scriptBase;
@@ -115,6 +124,7 @@ export function TabbyPromoSnippet({
   useEffect(() => {
     if (!near || !hydrated || !publicKey || !merchantCode || !scriptBase || !code) return;
     let cancelled = false;
+    const cleanups: Array<() => void> = [];
     loadTabbyPromo(scriptBase)
       .then(() => {
         const host = document.getElementById(id);
@@ -130,16 +140,42 @@ export function TabbyPromoSnippet({
           publicKey,
           merchantCode,
         });
+        // Drew something with height: filled. Nothing within a few seconds: empty.
+        const drew = () => [...host.querySelectorAll("*")].some((node) => (node as HTMLElement).offsetHeight > 0);
+        const observer = new MutationObserver(() => {
+          if (drew()) {
+            setAnswer("filled");
+            observer.disconnect();
+          }
+        });
+        observer.observe(host, { childList: true, subtree: true });
+        const timer = window.setTimeout(() => {
+          observer.disconnect();
+          setAnswer(drew() ? "filled" : "empty");
+        }, 4000);
+        cleanups.push(() => {
+          observer.disconnect();
+          window.clearTimeout(timer);
+        });
       })
       .catch(() => {
         if (!cancelled) setFailed(true);
       });
     return () => {
       cancelled = true;
+      for (const cleanup of cleanups) cleanup();
     };
   }, [near, hydrated, id, price, lang, source, publicKey, merchantCode, scriptBase, code]);
 
   if (!hydrated || !config || failed) return null;
-  // The snippet's height is kept while it loads, so nothing under it moves when it appears.
-  return <div ref={hostRef} id={id} className={`min-h-14 ${className ?? ""}`} data-tabby-promo={source} />;
+  // The snippet's height is kept while it loads, so nothing under it moves when it appears; an
+  // empty answer collapses it (no gap, no margin).
+  return (
+    <div
+      ref={hostRef}
+      id={id}
+      className={answer === "empty" ? "hidden" : `${answer === "waiting" ? "min-h-14" : ""} ${className ?? ""}`}
+      data-tabby-promo={source}
+    />
+  );
 }

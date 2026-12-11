@@ -78,6 +78,7 @@ import { readEmployeeCheckout } from "@/features/employeeBenefits/types/employee
 import { useMarketTimeZone } from "@/lib/storefront/MarketTimeZoneProvider";
 import { orderDisplayNumber } from "@/features/orders/utils/orderDisplayNumber";
 import { NotFoundState } from "@/components/ui/NotFoundState";
+import { BusyLabel } from "@/components/ui/BusyContent";
 
 type Feedback = { tone: keyof typeof orderNoticeTone; text: string };
 
@@ -279,8 +280,8 @@ function CancelOrderPanel({
       {confirming ? (
         <div className="flex flex-wrap items-center gap-3">
           <span className="text-caption">{t("orders.cancel.confirm")}</span>
-          <button type="button" disabled={pending} onClick={onConfirm} className={orderCancelConfirm}>
-            {pending ? t("orders.cancel.cancelling") : t("orders.cancel.yes")}
+          <button aria-busy={Boolean(pending) || undefined} type="button" disabled={pending} onClick={onConfirm} className={orderCancelConfirm}>
+            <BusyLabel busy={Boolean(pending)} status={t("orders.cancel.cancelling")}>{t("orders.cancel.yes")}</BusyLabel>
           </button>
           <button
             type="button"

@@ -61,6 +61,7 @@ import { AssistantLauncherButton } from "./AssistantLauncher";
 import { AssistantPanelFrame } from "./AssistantPanelFrame";
 import { closeOnEscape } from "./chatPanelKeys";
 import { useMediaQuery } from "@/hooks/useMediaQuery";
+import { BusyLabel } from "@/components/ui/BusyContent";
 
 /** The product page the shopper is on ("/products/<handle>", with or without a language prefix). */
 function productSlugFrom(pathname: string | null): string | null {
@@ -233,8 +234,8 @@ function HandoffForm({
         </p>
       ) : null}
       <div className="flex gap-2">
-        <button type="submit" disabled={sending} className="cursor-pointer rounded-full border border-black/20 bg-white px-3 py-1.5 hover:bg-black/5 disabled:opacity-50">
-          {sending ? copy("assistant.handoff.sending") : copy("assistant.handoff.send")}
+        <button aria-busy={Boolean(sending) || undefined} type="submit" disabled={sending} className="cursor-pointer rounded-full border border-black/20 bg-white px-3 py-1.5 hover:bg-black/5 disabled:opacity-50">
+          <BusyLabel busy={Boolean(sending)} status={copy("assistant.handoff.sending")}>{copy("assistant.handoff.send")}</BusyLabel>
         </button>
         <button type="button" onClick={onCancel} disabled={sending} className="cursor-pointer rounded-full px-3 py-1.5 opacity-70 hover:bg-black/5">
           {copy("assistant.handoff.cancel")}

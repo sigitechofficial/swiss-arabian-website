@@ -13,6 +13,7 @@ import { AccountPageShell } from "./AccountPageShell";
 import { AccountPageTitle } from "./AccountPageTitle";
 import { PasswordRevealButton } from "@/components/ui/PasswordRevealButton";
 import { tapArea } from "@/styles/tapArea";
+import { BusyLabel } from "@/components/ui/BusyContent";
 
 function PasswordField({
   id,
@@ -115,8 +116,8 @@ export function AccountSecurityPageView() {
             />
 
             <div className="pt-1">
-              <button type="submit" className={accountBtnPrimary} disabled={isSubmitting || done}>
-                {isSubmitting ? t("account.security.updating") : t("account.security.update")}
+              <button aria-busy={Boolean(isSubmitting) || undefined} type="submit" className={accountBtnPrimary} disabled={isSubmitting || done}>
+                <BusyLabel busy={Boolean(isSubmitting)} status={t("account.security.updating")}>{t("account.security.update")}</BusyLabel>
               </button>
             </div>
           </form>

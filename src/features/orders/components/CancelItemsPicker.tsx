@@ -7,6 +7,7 @@ import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import { orderCancelBtn, orderCancelConfirm, orderLineMeta } from "@/styles/accountChrome";
 import { useCancelItemsSelection } from "../hooks/useCancelItemsSelection";
 import { cancelPreviewLines, type CancellableLine } from "../utils/cancelItems";
+import { BusyLabel } from "@/components/ui/BusyContent";
 
 const stepBtn =
   "inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border border-[#c9a45c] bg-white text-[#6d5320] transition-colors hover:bg-[#fbf5e8] disabled:cursor-default disabled:opacity-40";
@@ -107,12 +108,13 @@ export function CancelItemsPicker({
 
       <div className="flex flex-wrap items-center gap-3">
         <button
+          aria-busy={Boolean(pending) || undefined}
           type="button"
           className={orderCancelConfirm}
           disabled={pending || !pick.canConfirm}
           onClick={() => onConfirm(pick.items)}
         >
-          {pending ? t("orders.cancel.cancelling") : t("orders.cancel.confirmItems")}
+          <BusyLabel busy={Boolean(pending)} status={t("orders.cancel.cancelling")}>{t("orders.cancel.confirmItems")}</BusyLabel>
         </button>
         <button type="button" className={orderCancelBtn} disabled={pending} onClick={onBack}>
           {t("orders.cancel.back")}

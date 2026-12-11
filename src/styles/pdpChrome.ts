@@ -206,8 +206,10 @@ export const specsRow =
 
 export const pdpCode = "mt-8 text-caption text-[var(--ink-2,#5b5148)]";
 
+// Straight after another cream band (the composition) the reviews carry on in the same band: only
+// that band's bottom space separates them, not both bands' (128px of empty cream on every screen).
 export const reviews =
-  "scroll-mt-[calc(var(--site-header-h,9.25rem)+12px)] bg-[var(--cream,#faf6ee)] py-16 text-[var(--ink,#241f1b)]";
+  "scroll-mt-[calc(var(--site-header-h,9.25rem)+12px)] bg-[var(--cream,#faf6ee)] py-16 text-[var(--ink,#241f1b)] [[data-band=cream]+&]:pt-0";
 
 export const reviewsHead =
   "mb-8 flex flex-wrap items-baseline justify-between gap-6";

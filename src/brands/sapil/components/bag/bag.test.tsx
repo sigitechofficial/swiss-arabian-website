@@ -103,7 +103,10 @@ describe("SapilBagDrawerView", () => {
 
   it("holds checkout while the bag is syncing", () => {
     render(<SapilBagDrawerView {...props} count={1} syncing checkoutBlocked lines={[{ key: "l1", name: "A", href: "#", detail: "", quantity: 1, total: `${aed("1")}` }]} />);
-    const link = screen.getByRole("link", { name: "Updating bag…" });
+    // QA-72: the label stays "Checkout" with a sweep; the status is for screen readers.
+    const link = screen.getByRole("link", { name: /Checkout/ });
     expect(link.getAttribute("aria-disabled")).toBe("true");
+    expect(link.getAttribute("aria-busy")).toBe("true");
+    expect(screen.getByRole("status")).toHaveTextContent("Updating bag…");
   });
 });

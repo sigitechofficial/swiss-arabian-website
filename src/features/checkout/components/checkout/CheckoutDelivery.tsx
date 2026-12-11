@@ -281,7 +281,6 @@ export function CheckoutDelivery({
             <div className={fldFull}>
               <span>{t("checkout.form.phone")}</span>
               <PhoneNumberField
-                variant="checkout"
                 renderLabel={false}
                 label={t("checkout.form.phone")}
                 id="delPhone"

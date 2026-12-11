@@ -7,6 +7,7 @@ import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import { pdpAdd } from "@/styles/pdpChrome";
 import { cardAddButton } from "@/styles/productCard";
 import { type StockAlertProduct, useStockAlert } from "../../hooks/useStockAlert";
+import { BusyLabel } from "@/components/ui/BusyContent";
 
 type StockAlertButtonProps = {
   product: StockAlertProduct;
@@ -100,11 +101,12 @@ export function StockAlertButton({ product, appearance = "pdp" }: StockAlertButt
                   </p>
                 ) : null}
                 <button
+                  aria-busy={Boolean(busy) || undefined}
                   className="mt-4 h-12 w-full cursor-pointer rounded-full border-0 bg-[#241f1b] text-label font-semibold tracking-[0.08em] text-white uppercase disabled:opacity-60"
                   type="submit"
                   disabled={busy}
                 >
-                  {busy ? t("stockAlert.saving") : t("stockAlert.notifyMe")}
+                  <BusyLabel busy={Boolean(busy)} status={t("stockAlert.saving")}>{t("stockAlert.notifyMe")}</BusyLabel>
                 </button>
               </>
             )}

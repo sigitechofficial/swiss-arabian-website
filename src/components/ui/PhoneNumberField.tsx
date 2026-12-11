@@ -1,6 +1,6 @@
 "use client";
 
-import { phoneCc, phoneNum } from "@/styles/checkoutChrome";
+import { fieldPhoneCountry, fieldPhoneNumber } from "@/styles/formField";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import { PhoneCountryPicker } from "./phone/PhoneCountryPicker";
 import { toE164, usePhoneNumberField } from "./phone/usePhoneNumberField";
@@ -8,30 +8,10 @@ import { toE164, usePhoneNumberField } from "./phone/usePhoneNumberField";
 /** Kept for callers that import it from here. */
 export { toE164 };
 
-/** Each surface keeps its own field styling; the behaviour is identical. */
-type PhoneVariant = "auth" | "account" | "checkout";
-
-const VARIANTS: Record<PhoneVariant, { trigger: string; input: string; wrapInput: boolean }> = {
-  auth: {
-    trigger:
-      "flex h-[40px] cursor-pointer items-center gap-2 rounded-[10px] border border-sa-input bg-surface px-3 text-sm text-sa-primary outline-none sm:text-caption",
-    input:
-      "block w-full appearance-none border-0 bg-transparent px-4 py-2.5 text-sm font-normal text-sa-primary shadow-none outline-none ring-0 placeholder:text-sa-muted focus:outline-none focus:ring-0 focus-visible:outline-none sm:text-caption",
-    wrapInput: true,
-  },
-  account: {
-    trigger:
-      "flex h-11 cursor-pointer items-center gap-2 rounded-md border border-sa-input bg-white px-3 text-body-sm text-sa-primary outline-none",
-    input:
-      "h-11 w-full min-w-0 rounded-md border border-sa-input bg-white px-3.5 text-body-sm text-sa-primary outline-none placeholder:text-sa-muted focus:outline-none focus-visible:outline-none",
-    wrapInput: false,
-  },
-  checkout: {
-    trigger: phoneCc,
-    input: phoneNum,
-    wrapInput: false,
-  },
-};
+/**
+ * Every surface's phone field looks like the site's other fields (QA-74): sign-in, register and
+ * account had a white, round, beige-edged box of their own.
+ */
 
 type PhoneNumberFieldProps = {
   id?: string;
@@ -45,7 +25,6 @@ type PhoneNumberFieldProps = {
   renderLabel?: boolean;
   hint?: string;
   error?: string;
-  variant?: PhoneVariant;
   required?: boolean;
   name?: string;
   /** Full number in E.164 (`+971501234567`), or "" while empty. */
@@ -69,7 +48,6 @@ export function PhoneNumberField({
   renderLabel = true,
   hint,
   error,
-  variant = "auth",
   required,
   name,
   value,
@@ -80,7 +58,6 @@ export function PhoneNumberField({
 }: PhoneNumberFieldProps) {
   const t = useShopCopy();
   const fieldLabel = label ?? t("phone.label");
-  const styles = VARIANTS[variant];
   const phone = usePhoneNumberField({ value, onChange, defaultCountry });
   const { inputRef, national } = phone;
 
@@ -93,7 +70,7 @@ export function PhoneNumberField({
       inputMode="tel"
       required={required}
       autoComplete={autoComplete}
-      className={styles.input}
+      className={fieldPhoneNumber}
       placeholder={phone.example}
       aria-label={renderLabel ? undefined : fieldLabel}
       aria-invalid={error ? true : undefined}
@@ -107,7 +84,7 @@ export function PhoneNumberField({
   return (
     <div className="flex w-full flex-col gap-1.5">
       {renderLabel ? (
-        <label htmlFor={id} className="text-caption font-normal leading-normal text-sa-secondary">
+        <label htmlFor={id} className="field-label">
           {fieldLabel}
         </label>
       ) : null}
@@ -121,20 +98,10 @@ export function PhoneNumberField({
           dial={phone.dial}
           countries={phone.countries}
           onPick={phone.pick}
-          triggerClassName={styles.trigger}
+          triggerClassName={fieldPhoneCountry}
         />
 
-        {styles.wrapInput ? (
-          <div
-            className={`min-w-0 flex-1 rounded-[10px] border bg-surface ${
-              error ? "border-[var(--sa-action-danger)]" : "border-sa-input"
-            }`}
-          >
-            {numberInput}
-          </div>
-        ) : (
-          numberInput
-        )}
+        {numberInput}
       </div>
 
       {error ? (

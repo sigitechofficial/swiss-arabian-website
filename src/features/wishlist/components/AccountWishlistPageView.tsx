@@ -14,6 +14,7 @@ import { useCardOffers } from "@/features/promotions/hooks/useCardOffers";
 import { WishlistHeartButton } from "./WishlistHeartButton";
 import { wishlistBand, wishlistGrid } from "@/styles/shopChrome";
 import { tapArea } from "@/styles/tapArea";
+import { BusyLabel } from "@/components/ui/BusyContent";
 
 type AccountWishlistPageViewProps = {
   title: string;
@@ -84,6 +85,7 @@ export function AccountWishlistPageView({ title }: AccountWishlistPageViewProps)
                     {t("wishlist.clearConfirm")}
                   </span>
                   <button
+                    aria-busy={Boolean(clear.isPending) || undefined}
                     type="button"
                     disabled={clear.isPending}
                     onClick={() => {
@@ -91,7 +93,7 @@ export function AccountWishlistPageView({ title }: AccountWishlistPageViewProps)
                     }}
                     className={`${tapArea} cursor-pointer font-semibold text-terra hover:underline disabled:opacity-50`}
                   >
-                    {clear.isPending ? t("wishlist.removing") : t("wishlist.yesClear")}
+                    <BusyLabel busy={Boolean(clear.isPending)} status={t("wishlist.removing")}>{t("wishlist.yesClear")}</BusyLabel>
                   </button>
                   <button
                     type="button"

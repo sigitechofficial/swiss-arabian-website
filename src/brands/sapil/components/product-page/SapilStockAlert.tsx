@@ -4,6 +4,7 @@ import { useState } from "react";
 import { type StockAlertProduct, useStockAlert } from "@/features/catalog/hooks/useStockAlert";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import { Button, Dialog, Field, cx } from "../../ui";
+import { BusyLabel } from "@/components/ui/BusyContent";
 
 /**
  * v9 "Notify me when available": opens a dialog that saves the shopper's email
@@ -64,8 +65,8 @@ export function SapilStockAlert({
                   onChange={(event) => alert.setEmail(event.target.value)}
                   error={alert.error || undefined}
                 />
-                <Button type="submit" disabled={alert.busy} className={cx("w-full", alert.busy && "opacity-60 cursor-wait")}>
-                  {alert.busy ? t("stockAlert.saving") : t("stockAlert.notifyMe")}
+                <Button aria-busy={Boolean(alert.busy) || undefined} type="submit" disabled={alert.busy} className={cx("w-full", alert.busy && "opacity-60 cursor-wait")}>
+                  <BusyLabel busy={Boolean(alert.busy)} status={t("stockAlert.saving")}>{t("stockAlert.notifyMe")}</BusyLabel>
                 </Button>
               </form>
             )}

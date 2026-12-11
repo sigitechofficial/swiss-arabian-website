@@ -78,7 +78,11 @@ export const drawerLineBody = "grid min-w-0 grid-cols-[minmax(7.25rem,max-conten
  * Name and price. On phones the price goes under the name and the name has three lines, so an
  * edition number at the end is not cut off (UAE-G869: "THE COLLECTOR'S EDITION…").
  */
-export const drawerLineTop = "col-span-2 flex min-w-0 items-start justify-between gap-3 max-[480px]:flex-col max-[480px]:gap-1";
+/**
+ * Name on the left, price on the right on every screen (the owner: "why the hell you move prices
+ * under?"): f12cdcc9 stacked the price under the name below 480px. The name wraps to 3 lines instead.
+ */
+export const drawerLineTop = "col-span-2 flex min-w-0 items-start justify-between gap-3";
 
 export const drawerLineName =
   "m-0 min-w-0 text-label leading-[1.35] font-semibold break-words text-[var(--ink,#1a1512)] line-clamp-2 max-[480px]:line-clamp-3";
@@ -154,13 +158,16 @@ export const drawerTotalRow =
   "mt-3.5 mb-1 flex items-baseline justify-between border-t border-[rgb(28_25_23/0.1)] pt-3.5 font-sans text-body text-[var(--ink,#1a1512)] [&_strong]:font-semibold [&_strong]:text-[var(--copper,#8c4435)]";
 
 /** View bag + Checkout on one row to keep the footer short. */
-export const drawerActions = "grid grid-cols-[minmax(0,1fr)_minmax(0,2fr)] gap-2.5";
-
+/** The drawer's one button: "Checkout · total" (QA-65). */
 export const drawerCheckout =
-  "flex h-11 w-full cursor-pointer items-center justify-center rounded-full border-0 bg-[var(--copper,#8c4435)] font-sans text-body-sm font-semibold text-white no-underline transition-colors duration-[var(--dur,0.2s)] ease-[var(--ease,ease)] hover:bg-[var(--copper-deep,#6d3428)] aria-disabled:pointer-events-none aria-disabled:cursor-not-allowed aria-disabled:opacity-45";
+  "mt-1 flex h-12 w-full gap-2 cursor-pointer items-center justify-center rounded-full border-0 bg-[var(--copper,#8c4435)] font-sans text-body-sm font-semibold text-white no-underline transition-colors duration-[var(--dur,0.2s)] ease-[var(--ease,ease)] hover:bg-[var(--copper-deep,#6d3428)] aria-disabled:pointer-events-none aria-disabled:cursor-not-allowed aria-disabled:opacity-45 relative overflow-hidden aria-busy:opacity-100";
 
+/** "View bag" under the Checkout button: a quiet text link (QA-65). */
 export const drawerViewLink =
-  "flex h-11 items-center justify-center rounded-full border border-[rgb(33_33_33/0.22)] bg-transparent font-sans text-body-sm font-semibold text-[var(--ink,#1a1512)] no-underline transition-colors duration-[var(--dur,0.2s)] ease-[var(--ease,ease)] hover:border-[var(--ink,#1a1512)]";
+  "mx-auto mt-1 flex min-h-11 w-fit items-center justify-center px-2 font-sans text-label font-medium text-[var(--ink,#1a1512)] underline underline-offset-4 decoration-[rgb(33_33_33/0.3)] hover:decoration-[var(--ink,#1a1512)]";
+
+/** The total inside the Checkout button. */
+export const drawerCheckoutAmount = "font-semibold";
 
 export const cartPageHead = "mt-3 mb-6 flex flex-wrap items-baseline gap-x-3 gap-y-1";
 
@@ -234,8 +241,8 @@ export const clineMedia =
 
 export const clineBody = "flex min-w-0 flex-col justify-between py-1";
 
-export const clineRow =
-  "flex items-baseline justify-between gap-4 max-[767px]:flex-col max-[767px]:items-start max-[767px]:gap-1.5";
+/** Name left, price right on every screen, as in the drawer (the owner, 2026-12-11). */
+export const clineRow = "flex items-start justify-between gap-3";
 
 export const clinePrice = "text-label font-medium whitespace-nowrap text-[var(--copper)]";
 
@@ -251,8 +258,13 @@ export const clineRemove =
   "cursor-pointer border-0 border-b border-[var(--line)] bg-transparent px-0 py-1.5 text-caption tracking-[0.12em] text-[var(--ink-2)] uppercase [font:inherit]! hover:border-[var(--ink)] hover:text-[var(--ink)]";
 
 /** Scrolls with the page, like the checkout summary. */
+/**
+ * Desktop: stays under the header while the shopper scrolls the lines, so the total and "Proceed
+ * to checkout" never leave the screen (QA-73). Promo code and gift card fold to one line each so it
+ * fits under the header on a laptop; never an inner scroll (it hid the checkout button).
+ */
 export const cartSummary =
-  "flex min-w-0 flex-col gap-0 rounded-[var(--radius-lg,4px)] border border-[var(--line)] bg-white p-7 shadow-[0_8px_28px_rgba(0,0,0,0.04)] max-[860px]:static max-[767px]:p-5 min-[861px]:row-span-2";
+  "flex min-w-0 flex-col gap-0 rounded-[var(--radius-lg,4px)] border border-[var(--line)] bg-white p-7 shadow-[0_8px_28px_rgba(0,0,0,0.04)] max-[860px]:static max-[767px]:p-5 min-[861px]:row-span-2 min-[861px]:sticky min-[861px]:top-[calc(var(--site-header-h,9.25rem)+12px)] min-[861px]:self-start";
 
 export const cartSummaryTitle =
   "m-0 mb-[18px] border-b border-[var(--line)] pb-3.5 font-sans text-caption font-semibold tracking-[0.1em] text-[var(--ink)] uppercase";
@@ -264,7 +276,7 @@ export const cartTotalsLine =
   "mt-1 border-t border-[var(--line)] pt-3! [&_dt]:font-sans [&_dt]:text-caption [&_dt]:font-semibold! [&_dt]:tracking-[0.08em] [&_dt]:text-[var(--ink)]! [&_dt]:uppercase [&_dd]:text-title-sm [&_dd]:font-bold!";
 
 export const cartCta =
-  "mt-1 mb-3 box-border flex w-full max-w-full min-h-12 cursor-pointer items-center justify-center gap-2 self-stretch overflow-hidden rounded-full border-0 bg-[var(--copper)]! px-5 py-0 font-sans! text-label! leading-[1.2]! font-semibold! tracking-[0.04em] whitespace-nowrap text-white! uppercase no-underline transition-colors duration-[var(--dur,0.2s)] ease-[var(--ease,ease)] hover:bg-[var(--copper-deep)]! hover:text-white!";
+  "mt-1 mb-3 box-border flex w-full max-w-full min-h-12 cursor-pointer items-center justify-center gap-2 self-stretch overflow-hidden rounded-full border-0 bg-[var(--copper)]! px-5 py-0 font-sans! text-label! leading-[1.2]! font-semibold! tracking-[0.04em] whitespace-nowrap text-white! uppercase no-underline transition-colors duration-[var(--dur,0.2s)] ease-[var(--ease,ease)] hover:bg-[var(--copper-deep)]! hover:text-white! relative aria-busy:cursor-progress";
 
 export const cartCtaDisabled = "pointer-events-none opacity-45";
 
@@ -434,12 +446,8 @@ export const shipMore = "m-0";
 export const shipMoreSummary =
   "cursor-pointer list-none underline underline-offset-2 [&::-webkit-details-marker]:hidden";
 
-export const shipCopyFree = {
-  drawer:
-    "flex items-center gap-2 text-body-lg font-[650] tracking-[0.01em] text-[#2f7d4a] group-data-[whoop]/ship:animate-ship-whoop-msg motion-reduce:animate-none",
-  banner: "font-medium text-[#2f7d4a]",
-  checkout: "font-medium text-[#2f7d4a]",
-} as const;
+/** "Free delivery unlocked": the same green on every surface (QA-76 one row). */
+export const shipCopyFree = "text-[#2f7d4a]";
 
 export const shipTrack = {
   drawer:
@@ -450,7 +458,7 @@ export const shipTrack = {
 
 export const shipFill = {
   drawer:
-    "relative h-full w-0 origin-left rounded-[inherit] bg-[var(--copper,#8c4435)] transition-[width,background-color] duration-[350ms] ease-[ease] group-data-[free]/ship:bg-[linear-gradient(90deg,#1e6a3c_0%,#3aa05a_48%,#c9a227_78%,#2f7d4a_100%)] group-data-[whoop]/ship:animate-ship-whoop-bar group-data-[whoop]/ship:after:absolute group-data-[whoop]/ship:after:inset-0 group-data-[whoop]/ship:after:animate-ship-whoop-shine group-data-[whoop]/ship:after:rounded-[inherit] group-data-[whoop]/ship:after:bg-[linear-gradient(105deg,transparent_28%,rgba(255,248,230,0.7)_50%,transparent_72%)] motion-reduce:animate-none motion-reduce:after:hidden",
+    "relative h-full w-0 origin-left rounded-[inherit] bg-[var(--copper,#8c4435)] transition-[width,background-color] duration-[350ms] ease-[ease] group-data-[free]/ship:bg-[linear-gradient(to_right,#1e6a3c_0%,#3aa05a_48%,#c9a227_78%,#2f7d4a_100%)] rtl:group-data-[free]/ship:bg-[linear-gradient(to_left,#1e6a3c_0%,#3aa05a_48%,#c9a227_78%,#2f7d4a_100%)] group-data-[whoop]/ship:animate-ship-whoop-bar group-data-[whoop]/ship:after:absolute group-data-[whoop]/ship:after:inset-0 group-data-[whoop]/ship:after:animate-ship-whoop-shine group-data-[whoop]/ship:after:rounded-[inherit] group-data-[whoop]/ship:after:bg-[linear-gradient(105deg,transparent_28%,rgba(255,248,230,0.7)_50%,transparent_72%)] motion-reduce:animate-none motion-reduce:after:hidden",
   banner:
     "h-full w-0 rounded-[inherit] bg-[var(--copper)] transition-[width] duration-[350ms] ease-[var(--ease,ease)] group-data-[free]/ship:bg-[#2f7d4a]",
   checkout:

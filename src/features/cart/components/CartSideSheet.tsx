@@ -5,6 +5,7 @@ import { CartPaymentConfirmingNotice } from "./CartPaymentConfirmingNotice";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { LocaleLink } from "@/lib/i18n/LocaleLink";
 import { SideSheet } from "@/components/ui/SideSheet";
+import { BusyAmount, BusyLabel, busyButtonProps } from "@/components/ui/BusyContent";
 import { Minus, Plus, ShoppingBag, X } from "lucide-react";
 import { formatMoney } from "@/lib/format/money";
 import { MERCH_RAIL_SLUGS, useMerchRail } from "@/features/merchandising";
@@ -25,6 +26,7 @@ import { OnSaleNote } from "@/features/promotions/components/OnSaleNote";
 import { PromoPrice, promoPriceBelow } from "@/features/catalog/components/MarkdownPrice";
 import { useGiftChoiceStore } from "@/features/promotions/giftChoiceStore";
 import { useUiStore } from "@/stores/useUiStore";
+import { useCartStore } from "@/stores/useCartStore";
 import { showsDistinctSize } from "../utils/showsDistinctSize";
 import { atLineLimit, lineLimitNote } from "../utils/lineLimit";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
@@ -52,7 +54,7 @@ import {
   cartRecsTitle,
   confettiLayer,
   confettiPiece,
-  drawerActions,
+  drawerCheckoutAmount,
   drawerBody,
   drawerCheckout,
   drawerClose,
@@ -84,6 +86,8 @@ import {
   drawerTotalRow,
   drawerViewLink,
 } from "@/styles/cartChrome";
+import { listedOfferSaving } from "@/features/promotions/utils/appliedOffers";
+import { AppliedCampaigns } from "@/features/promotions/components/AppliedCampaigns";
 
 export function CartSideSheet() {
   const copy = useShopCopy();
@@ -455,16 +459,14 @@ export function CartSideSheet() {
         {lines.length > 0 ? (
           <footer className={drawerFoot}>
             <OnSaleNote />
-            <div className={drawerTotalRow}>
-              <span>{copy("orders.total")}</span>
-              <strong>
-                {allUnavailable
-                  ? copy("cart.unavailable.UNAVAILABLE")
-                  : amountDue == null
-                    ? copy("cart.drawer.updating")
-                    : formatMoney(amountDue, currency)}
-              </strong>
-            </div>
+            <DrawerOffers currency={currency} />
+            {/* The total lives in the Checkout button (QA-65); only a bag with nothing left to buy
+                says so here instead. */}
+            {allUnavailable ? (
+              <p className={drawerTotalRow} role="status">
+                <strong>{copy("cart.unavailable.UNAVAILABLE")}</strong>
+              </p>
+            ) : null}
             {/* No Tabby box in the drawer (QA-56, the owner); the bag page, product page and
                 checkout keep Tabby's snippet. */}
             {quotePending ? null : <LoyaltyDrawerNote />}
@@ -497,31 +499,34 @@ export function CartSideSheet() {
                 <EarnPreviewNote preview={earnPreview.preview} />
               </div>
             )}
-            <div className={drawerActions}>
-              <LocaleLink
-                className={drawerViewLink}
-                href="/cart"
-                onClick={() => setCartOpen(false)}
-              >
-                {copy("cart.drawer.viewBag")}
-              </LocaleLink>
-              {/* Checkout reads the server cart, so hold it for the second or two
-                  a background sync is still writing the latest bag changes. */}
-              <LocaleLink
-                className={drawerCheckout}
-                href="/checkout"
-                aria-disabled={checkoutBlocked}
-                onClick={(event) => {
-                  if (checkoutBlocked) {
-                    event.preventDefault();
-                    return;
-                  }
-                  setCartOpen(false);
-                }}
-              >
-                {syncing ? copy("cart.page.updating") : copy("pages.title.checkout")}
-              </LocaleLink>
-            </div>
+            {/* One button: "Checkout · total" (QA-65). While the bag syncs it keeps its label and the
+                last total with a moving sweep, and waits (QA-72); "View bag" is a quiet link. */}
+            <LocaleLink
+              className={drawerCheckout}
+              href="/checkout"
+              aria-disabled={checkoutBlocked}
+              {...busyButtonProps(syncing)}
+              onClick={(event) => {
+                if (checkoutBlocked) {
+                  event.preventDefault();
+                  return;
+                }
+                setCartOpen(false);
+              }}
+            >
+              <BusyLabel fill busy={syncing} status={copy("cart.page.updating")}>
+                <span>{copy("pages.title.checkout")}</span>
+                {allUnavailable ? null : (
+                  <>
+                    <span aria-hidden="true">·</span>
+                    <BusyAmount amount={amountDue} currency={currency} className={drawerCheckoutAmount} />
+                  </>
+                )}
+              </BusyLabel>
+            </LocaleLink>
+            <LocaleLink className={drawerViewLink} href="/cart" onClick={() => setCartOpen(false)}>
+              {copy("cart.drawer.viewBag")}
+            </LocaleLink>
             {/* The returns note lives on the bag page; checkout carries the legal line (QA-59). */}
           </footer>
         ) : null}
@@ -529,3 +534,31 @@ export function CartSideSheet() {
     </SideSheet>
   );
 }
+
+/**
+ * The drawer's offers as one line by the Checkout button, "Offers · −⃃452.81", that opens to one
+ * row per offer (QA-82: offers belong with the totals, never as paragraphs in the pinned top).
+ */
+function DrawerOffers({ currency }: { currency: string | null }) {
+  const copy = useShopCopy();
+  const snapshot = useCartStore((s) => s.promotions);
+  const saving = listedOfferSaving(snapshot);
+  if (!(saving > 0) || !currency) return null;
+  return (
+    <details className="group/offers mb-2 text-body-sm text-[var(--ink)]">
+      <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 [&::-webkit-details-marker]:hidden">
+        <span className="inline-flex items-center gap-1.5">
+          {copy("promotions.applied.list")}
+          <svg viewBox="0 0 20 20" className="size-3.5 transition-transform group-open/offers:rotate-180 motion-reduce:transition-none" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
+            <path d="M5 8l5 5 5-5" />
+          </svg>
+        </span>
+        <span className="font-semibold tabular-nums" dir="ltr">
+          −{formatMoney(saving, currency)}
+        </span>
+      </summary>
+      <AppliedCampaigns snapshot={snapshot} hideGifts compact />
+    </details>
+  );
+}
+

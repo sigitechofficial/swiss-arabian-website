@@ -7,6 +7,7 @@ import { useAuthHref, useVerifyForm } from "../hooks/useAuthForms";
 import { AuthShell } from "./AuthShell";
 import { AuthSubmitButton } from "./AuthFormControls";
 import { AuthOtpField } from "./AuthOtpField";
+import { BusyLabel } from "@/components/ui/BusyContent";
 
 export function VerifyPageView() {
   const { enabled, email, form, codeValue, setCode, submit, resending, onResend } = useVerifyForm();
@@ -40,18 +41,19 @@ export function VerifyPageView() {
           onChange={setCode}
           error={formErrorText(t, form.formState.errors.code?.message)}
         />
-        <AuthSubmitButton disabled={form.formState.isSubmitting}>
-          {form.formState.isSubmitting ? t("auth.verify.verifying") : t("auth.verify.submit")}
+        <AuthSubmitButton aria-busy={Boolean(form.formState.isSubmitting) || undefined} disabled={form.formState.isSubmitting}>
+          <BusyLabel busy={Boolean(form.formState.isSubmitting)} status={t("auth.verify.verifying")}>{t("auth.verify.submit")}</BusyLabel>
         </AuthSubmitButton>
         <p className="text-center text-caption font-normal text-sa-secondary">
           {t("auth.verify.noCode")}{" "}
           <button
+            aria-busy={Boolean(resending) || undefined}
             type="button"
             className="font-medium text-terra disabled:opacity-60"
             onClick={onResend}
             disabled={resending || !email}
           >
-            {resending ? t("auth.sending") : t("auth.verify.resend")}
+            <BusyLabel busy={Boolean(resending)} status={t("auth.sending")}>{t("auth.verify.resend")}</BusyLabel>
           </button>
         </p>
       </form>

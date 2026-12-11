@@ -73,3 +73,13 @@ export function appliedOfferRows(
       };
     });
 }
+
+/**
+ * What the offer rows save together (the "−amount" rows). When it equals the bag's discount, the
+ * rows already show it and the totals need no second "Discount" row (QA-82).
+ */
+export function listedOfferSaving(data: PromotionSnapshotV1 | null | undefined): number {
+  return appliedOfferRows(data, { hideGifts: true })
+    .filter((row) => row.kind === "saving")
+    .reduce((sum, row) => sum + row.amount, 0);
+}

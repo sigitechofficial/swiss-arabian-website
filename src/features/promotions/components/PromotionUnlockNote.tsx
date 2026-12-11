@@ -4,7 +4,6 @@ import { useEffect, useRef, useState } from "react";
 import { formatMoney } from "@/lib/format/money";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import { useFreeShippingBar } from "../hooks/useFreeShippingBar";
-import { promotionConflictNotes } from "../utils/conflictNotes";
 import { isFreeShippingOffer } from "../types/promotions";
 import { offerQualificationMessage } from "../utils/qualificationCopy";
 import { setBundleNotes } from "../utils/setBundlePresentation";
@@ -23,21 +22,17 @@ import {
 /** Notes shown before "Show N more notes". */
 export const VISIBLE_NOTES = 2;
 
-export function PromotionUnlockNote({
-  surface = "cart",
-  conflictsOnly = false,
-}: {
-  surface?: string;
-  /**
-   * Only "why an offer wasn't used" notes, under a compact rail that already shows the next step
-   * and the delivery bar (gaps 23, 41, 80).
-   */
-  conflictsOnly?: boolean;
-}) {
+/**
+ * Free delivery and what the shopper can still reach. Never why an offer was not used: shoppers do
+ * not get a list of offers they did not receive (QA-82, the owner: "what shit presentation is
+ * this"); the reasons stay in the quote for the team. A typed code is answered at its field.
+ */
+export function PromotionUnlockNote({ surface = "cart" }: { surface?: string }) {
   const {
     freeDelivery,
     showBar,
     unlocked,
+    threshold,
     progressPercent,
     currency,
     snapshot,
@@ -59,16 +54,6 @@ export function PromotionUnlockNote({
     ? offerNotes.filter((entry) => !entry.freeShipping).map((entry) => entry.note)
     : qualificationNotes;
 
-  // Offers by code, so a conflict note names an automatic offer, not its internal code.
-  const offerNames = new Map(
-    offers.flatMap((offer) => {
-      const name = offer.title?.trim() || offer.label?.trim();
-      return name
-        ? [offer.code, offer.campaignCode].flatMap((code) => (code?.trim() ? [[code.trim().toUpperCase(), name] as const] : []))
-        : [];
-    }),
-  );
-  const conflicts = promotionConflictNotes(snapshot?.rejected, t, currency, offerNames);
   const bundleNotes = setBundleNotes(offers, snapshot);
 
   useEffect(() => {
@@ -80,25 +65,15 @@ export function PromotionUnlockNote({
     return () => window.clearTimeout(id);
   }, [unlocked]);
 
-  if (conflictsOnly) {
-    if (!conflicts.length) return null;
-    return (
-      <div className="mt-2" aria-live="polite">
-        <NoteList notes={conflicts} className={shipCopy[shipVariant(surface)]} t={t} />
-      </div>
-    );
-  }
-
   if (
     !showBar &&
     !qualificationNotes.length &&
-    !conflicts.length &&
     !bundleNotes.length
   )
     return null;
 
-  // Order: what to do next, then why an offer wasn't used, then bundle notes.
-  const notes = [...new Set([...extraNotes, ...conflicts, ...bundleNotes])];
+  // What to do next, then bundle notes.
+  const notes = [...new Set([...extraNotes, ...bundleNotes])];
 
   const variant = shipVariant(surface);
   const classes = shipBarClass(variant);
@@ -125,25 +100,27 @@ export function PromotionUnlockNote({
       aria-live="polite"
     >
       {showBar && progressPercent != null ? (
+        // One compact row (QA-76): icon + one line + the threshold at the flag, then a thin track
+        // with a van riding the fill's edge. Never offer notes here (QA-82).
         <>
-          <p
-            className={
-              unlocked
-                ? `${shipCopy[variant]} ${shipCopyFree[variant]}`
-                : shipCopy[variant]
-            }
-          >
+          <div className="flex items-center gap-2">
             {unlocked ? (
-              <>
-                <span className={shipWhoopCheck} aria-hidden="true" />
-                {unlockedCopy}
-              </>
-            ) : (
-              barCopy
-            )}
-          </p>
+              <span className={`${shipWhoopCheck} shrink-0`} aria-hidden="true" />
+            ) : null}
+            <p className={`${shipCopy[variant]} ${unlocked ? shipCopyFree : ""} m-0! min-w-0 flex-1 truncate text-label! leading-[18px]! font-normal!`}>
+              {unlocked ? unlockedCopy : barCopy}
+            </p>
+            {threshold != null && !unlocked ? (
+              <span className="inline-flex shrink-0 items-center gap-1 text-caption text-[var(--ink-2)] tabular-nums" dir="ltr">
+                <svg viewBox="0 0 12 14" className="size-3" fill="none" stroke="currentColor" strokeWidth="1.3" aria-hidden="true">
+                  <path d="M2 13V1.5M2 2h7.5L8 4.5 9.5 7H2" />
+                </svg>
+                {formatMoney(threshold, currency, { trimWholeAmounts: true })}
+              </span>
+            ) : null}
+          </div>
           <div
-            className={shipTrack[variant]}
+            className={`${shipTrack[variant]} relative mt-5 overflow-visible`}
             data-ship-track=""
             role="progressbar"
             aria-valuemin={0}
@@ -151,9 +128,10 @@ export function PromotionUnlockNote({
             aria-valuenow={progressPercent}
           >
             <div
-              className={shipFill[variant]}
+              className={`${shipFill[variant]} transition-[width] duration-700 ease-out motion-reduce:transition-none`}
               style={{ width: `${progressPercent}%` }}
             />
+            <DeliveryVan percent={progressPercent} />
           </div>
         </>
       ) : null}
@@ -197,5 +175,30 @@ function NoteList({
         </details>
       ) : null}
     </>
+  );
+}
+
+/**
+ * A small van on the fill's leading edge: it drives to the new place when the bag changes (the
+ * owner: "earlier we used to have a delivery van kind of thing which moved"). Mirrored and driving
+ * the other way on right-to-left pages; no travel with reduced motion.
+ */
+function DeliveryVan({ percent }: { percent: number }) {
+  const at = Math.max(0, Math.min(100, percent));
+  // The van stands on the bar (wheels on its top edge) with its front at the fill's leading edge,
+  // never past the bar's end or before its start: clamp(0, at% − van width, 100% − van width).
+  // Mirrored on right-to-left pages, where the fill grows from the right.
+  return (
+    <span
+      className="pointer-events-none absolute bottom-full mb-px transition-[inset-inline-start] duration-700 ease-out motion-reduce:transition-none"
+      style={{ insetInlineStart: `clamp(0px, calc(${at}% - 22px), calc(100% - 22px))` }}
+      aria-hidden="true"
+    >
+      <svg viewBox="0 0 22 14" className="block h-3.5 w-[22px] text-[var(--ink)] rtl:-scale-x-100" fill="none" stroke="currentColor" strokeWidth="1.2" strokeLinejoin="round">
+        <path d="M1.5 1.5h11v8h-11zM12.5 4.5h4l3.5 3.5v1.5h-7.5z" fill="var(--cream)" />
+        <circle cx="5" cy="11.5" r="1.6" fill="var(--cream)" />
+        <circle cx="16" cy="11.5" r="1.6" fill="var(--cream)" />
+      </svg>
+    </span>
   );
 }

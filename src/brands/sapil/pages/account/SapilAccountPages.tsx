@@ -73,6 +73,7 @@ import { FormMessage } from "../../components/account/FormCard";
 import { SapilExchangeCard, SapilReturnCard } from "../../components/afterSales/SapilAfterSalesCards";
 import { formatPhoneNumber } from "@/components/ui/phone/usePhoneNumberField";
 import { orderDisplayNumber } from "@/features/orders/utils/orderDisplayNumber";
+import { BusyLabel } from "@/components/ui/BusyContent";
 
 const linkBtn = cx(buttonClass("link"), "!text-[14px]");
 
@@ -290,8 +291,8 @@ function NameForm({ onDone }: { onDone: () => void }) {
         <Field id="pf-last" autoComplete="family-name" label={t("account.profileLastName")} {...form.register("lastName")} />
       </FieldGrid>
       <div className="flex gap-[12px] items-center mt-[14px]">
-        <Button type="submit" disabled={updateMe.isPending}>
-          {updateMe.isPending ? t("account.saving") : t("account.save")}
+        <Button aria-busy={Boolean(updateMe.isPending) || undefined} type="submit" disabled={updateMe.isPending}>
+          <BusyLabel busy={Boolean(updateMe.isPending)} status={t("account.saving")}>{t("account.save")}</BusyLabel>
         </Button>
         <button type="button" className={linkBtn} onClick={onDone}>
           {t("account.cancel")}
@@ -363,8 +364,8 @@ function SapilDateOfBirthCard() {
             error={error ?? undefined}
           />
           <div className="flex gap-[12px] items-center mt-[14px]">
-            <Button type="submit" disabled={updateMe.isPending}>
-              {updateMe.isPending ? t("account.saving") : t("account.save")}
+            <Button aria-busy={Boolean(updateMe.isPending) || undefined} type="submit" disabled={updateMe.isPending}>
+              <BusyLabel busy={Boolean(updateMe.isPending)} status={t("account.saving")}>{t("account.save")}</BusyLabel>
             </Button>
             <button
               type="button"
@@ -466,8 +467,8 @@ export function SapilAccountProfilePage() {
                 error={phoneError ?? undefined}
               />
             </div>
-            <Button type="submit" variant="line" disabled={phones.create.isPending}>
-              {phones.create.isPending ? t("account.saving") : t("account.save")}
+            <Button aria-busy={Boolean(phones.create.isPending) || undefined} type="submit" variant="line" disabled={phones.create.isPending}>
+              <BusyLabel busy={Boolean(phones.create.isPending)} status={t("account.saving")}>{t("account.save")}</BusyLabel>
             </Button>
           </form>
         </Card>
@@ -637,8 +638,8 @@ function AddressForm({
         </FieldGrid>
         <Checkbox {...form.register("isDefaultShipping")}>{t("account.addressesMakeDefault")}</Checkbox>
         <div className="flex gap-[12px] items-center mt-[18px]">
-          <Button type="submit" disabled={submitting}>
-            {submitting ? t("account.saving") : t("account.save")}
+          <Button aria-busy={Boolean(submitting) || undefined} type="submit" disabled={submitting}>
+            <BusyLabel busy={Boolean(submitting)} status={t("account.saving")}>{t("account.save")}</BusyLabel>
           </Button>
           <button type="button" className={linkBtn} onClick={onCancel}>
             {t("account.cancel")}

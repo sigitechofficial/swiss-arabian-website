@@ -15,6 +15,7 @@ import { Button, QuantityStepper, cx } from "../../ui";
 import { buttonClass } from "../../ui/Button";
 import { StatusPill } from "../account/AccountChrome";
 import { richText, useSapilMoney } from "../commerce/shared";
+import { BusyLabel } from "@/components/ui/BusyContent";
 
 const SMALL = "!h-[40px] !px-[16px] !text-[14px]";
 
@@ -92,8 +93,8 @@ function SapilCancelItems({
         </div>
       ) : null}
       <div className="flex flex-wrap items-center gap-[12px]">
-        <Button onClick={() => onConfirm(pick.items)} disabled={pending || !pick.canConfirm} className={cx(SMALL, (pending || !pick.canConfirm) && "opacity-50")}>
-          {pending ? t("orders.cancel.cancelling") : t("orders.cancel.confirmItems")}
+        <Button aria-busy={Boolean(pending) || undefined} onClick={() => onConfirm(pick.items)} disabled={pending || !pick.canConfirm} className={cx(SMALL, (pending || !pick.canConfirm) && "opacity-50")}>
+          <BusyLabel busy={Boolean(pending)} status={t("orders.cancel.cancelling")}>{t("orders.cancel.confirmItems")}</BusyLabel>
         </Button>
         <button type="button" disabled={pending} onClick={onBack} className={cx(buttonClass("link"), "!text-[14px]")}>
           {t("orders.cancel.back")}

@@ -2,6 +2,7 @@
 
 import type { ReactNode, Ref } from "react";
 import { LocaleLink } from "@/lib/i18n/LocaleLink";
+import { BusyLabel, busyButtonProps } from "@/components/ui/BusyContent";
 import {
   cartContinue,
   cartCta,
@@ -19,6 +20,8 @@ export function CartSummaryActions({
   checkoutRef,
   checkoutLabel,
   checkoutDisabled,
+  busy = false,
+  busyStatus = "",
   onCheckout,
   continueLabel,
   lateNotes,
@@ -26,6 +29,10 @@ export function CartSummaryActions({
   checkoutRef?: Ref<HTMLButtonElement>;
   checkoutLabel: string;
   checkoutDisabled: boolean;
+  /** The bag is being updated or checked: the label stays, a sweep crosses the button (QA-72). */
+  busy?: boolean;
+  /** What screen readers hear while busy. */
+  busyStatus?: string;
   onCheckout: () => void;
   continueLabel: string;
   /** Instalment and points notes: shown after both buttons. */
@@ -39,11 +46,14 @@ export function CartSummaryActions({
         className={cartCta}
         onClick={onCheckout}
         disabled={checkoutDisabled}
+        {...busyButtonProps(busy)}
       >
-        <span>{checkoutLabel}</span>
-        <span className={cartCtaGlyph} aria-hidden="true">
-          ↗
-        </span>
+        <BusyLabel fill busy={busy} status={busyStatus}>
+          <span>{checkoutLabel}</span>
+          <span className={cartCtaGlyph} aria-hidden="true">
+            ↗
+          </span>
+        </BusyLabel>
       </button>
       <LocaleLink className={cartContinue} href="/products">
         {continueLabel}

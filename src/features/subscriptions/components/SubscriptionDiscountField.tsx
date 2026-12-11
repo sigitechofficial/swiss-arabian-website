@@ -15,6 +15,7 @@ import {
 } from "@/styles/cartChrome";
 import { previewSubscriptionDiscount } from "../api/subscription.api";
 import type { SubscriptionDiscountPreview } from "../types/subscription.types";
+import { BusyLabel } from "@/components/ui/BusyContent";
 
 /**
  * The subscription checkout's discount code (2026-12-01). Only codes made for subscriptions are
@@ -98,8 +99,8 @@ export function SubscriptionDiscountField({
             onChange={(event) => setValue(event.target.value)}
             disabled={busy}
           />
-          <button type="submit" disabled={busy || !value.trim()}>
-            {busy ? t("loyalty.redeem.applying") : applied ? t("promotions.coupon.replace") : t("loyalty.redeem.apply")}
+          <button aria-busy={Boolean(busy) || undefined} type="submit" disabled={busy || !value.trim()}>
+            <BusyLabel busy={Boolean(busy)} status={t("loyalty.redeem.applying")}>{applied ? t("promotions.coupon.replace") : t("loyalty.redeem.apply")}</BusyLabel>
           </button>
         </form>
       )}

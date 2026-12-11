@@ -6,6 +6,7 @@ import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import { useAuthHref, useForgotPasswordForm } from "../hooks/useAuthForms";
 import { AuthShell } from "./AuthShell";
 import { AuthField, AuthSubmitButton } from "./AuthFormControls";
+import { BusyLabel } from "@/components/ui/BusyContent";
 
 export function ForgotPasswordPageView() {
   const { form, submit } = useForgotPasswordForm();
@@ -24,8 +25,8 @@ export function ForgotPasswordPageView() {
           {...form.register("identifier")}
           error={formErrorText(t, form.formState.errors.identifier?.message)}
         />
-        <AuthSubmitButton disabled={form.formState.isSubmitting}>
-          {form.formState.isSubmitting ? t("auth.sending") : t("auth.forgot.send")}
+        <AuthSubmitButton aria-busy={Boolean(form.formState.isSubmitting) || undefined} disabled={form.formState.isSubmitting}>
+          <BusyLabel busy={Boolean(form.formState.isSubmitting)} status={t("auth.sending")}>{t("auth.forgot.send")}</BusyLabel>
         </AuthSubmitButton>
         <p className="text-center text-caption font-normal text-sa-secondary">
           <LocaleLink className="font-medium text-[var(--sa-action-primary)]" href={loginHref}>

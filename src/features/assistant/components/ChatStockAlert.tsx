@@ -7,6 +7,7 @@ import { useAssistantCopy } from "@/features/assistant/assistantCopy";
 import { useAuthStore } from "@/stores/useAuthStore";
 import type { AssistantCard } from "../types";
 import { displayProductName } from "./productName";
+import { BusyLabel } from "@/components/ui/BusyContent";
 
 /**
  * "Email me when it's available", inside the chat, for a product that cannot be ordered now. It is the
@@ -97,11 +98,12 @@ function StockAlertForm({ product, name }: { product: StockAlertProduct | null; 
           className="h-9 min-w-0 flex-1 rounded-full border border-black/15 bg-white px-3.5 text-label outline-none transition focus:border-brand-ink"
         />
         <button
+          aria-busy={Boolean(busy) || undefined}
           type="submit"
           disabled={busy || !product}
           className="h-9 shrink-0 cursor-pointer rounded-full bg-brand-ink px-3.5 text-caption font-semibold text-white transition hover:opacity-90 disabled:cursor-default disabled:opacity-60"
         >
-          {busy ? copy("stockAlert.saving") : copy("stockAlert.notifyMe")}
+          <BusyLabel busy={Boolean(busy)} status={copy("stockAlert.saving")}>{copy("stockAlert.notifyMe")}</BusyLabel>
         </button>
       </div>
       {error ? (

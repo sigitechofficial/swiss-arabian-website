@@ -16,6 +16,7 @@ import {
   type DateOfBirthProblem,
 } from "../utils/dateOfBirth";
 import { tapArea } from "@/styles/tapArea";
+import { BusyLabel } from "@/components/ui/BusyContent";
 
 const PROBLEM_TEXT = {
   REQUIRED: "account.dateOfBirthError.required",
@@ -126,8 +127,8 @@ export function AccountDateOfBirthRow() {
         </p>
       ) : null}
       <div className="mt-3 flex gap-3">
-        <button type="submit" className={accountBtnPrimary} disabled={updateMe.isPending}>
-          {updateMe.isPending ? t("account.saving") : t("account.save")}
+        <button aria-busy={Boolean(updateMe.isPending) || undefined} type="submit" className={accountBtnPrimary} disabled={updateMe.isPending}>
+          <BusyLabel busy={Boolean(updateMe.isPending)} status={t("account.saving")}>{t("account.save")}</BusyLabel>
         </button>
         <button
           type="button"

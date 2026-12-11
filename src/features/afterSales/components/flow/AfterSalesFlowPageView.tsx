@@ -43,6 +43,7 @@ import { distinctVariantName, lineOptions, reasonCodesFor } from "../../utils/af
 import { flowBlockedKey, flowStepKey, unitDifferenceText } from "../../utils/afterSalesFlowCopy";
 import { afterSalesOptionLabel, afterSalesStatusLabel } from "../../utils/eligibility";
 import { returnEstimateView } from "../../utils/returnEstimateView";
+import { BusyLabel } from "@/components/ui/BusyContent";
 
 type Translator = ReturnType<typeof useShopCopy>;
 
@@ -235,16 +236,15 @@ function FlowScreen({ target, initialKind }: { target: ReturnOrderTarget; initia
               )}
               {last ? (
                 <button
+                  aria-busy={Boolean(flow.submitting) || undefined}
                   type="button"
                   className={`${accountPrimaryCta} cursor-pointer border-0 disabled:cursor-not-allowed disabled:opacity-50 max-[599px]:flex-1 max-[599px]:px-4 max-[599px]:text-label`}
                   onClick={() => void flow.submit()}
                   disabled={!flow.canContinue || flow.submitting}
                 >
-                  {flow.submitting
-                    ? t("afterSales.flow.sending")
-                    : flow.draft.kind === "exchange"
+                  <BusyLabel busy={Boolean(flow.submitting)} status={t("afterSales.flow.sending")}>{flow.draft.kind === "exchange"
                       ? t("afterSales.flow.submitExchange")
-                      : t("afterSales.flow.submitReturn")}
+                      : t("afterSales.flow.submitReturn")}</BusyLabel>
                 </button>
               ) : (
                 <button

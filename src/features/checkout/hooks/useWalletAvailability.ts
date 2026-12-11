@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useState, useSyncExternalStore } from "react";
-import { env } from "@/lib/config/env";
 
 /**
  * Which wallets this device can pay with. Checkout lists Apple Pay or Google Pay only when the
@@ -54,7 +53,11 @@ export function googlePayAvailable(limitMs = GOOGLE_PAY_CHECK_LIMIT_MS): Promise
     const google = await loadGooglePay();
     const Client = google?.payments?.api?.PaymentsClient;
     if (!Client) return false;
-    const client = new Client({ environment: env.appEnv === "production" ? "PRODUCTION" : "TEST" });
+    // Always Google's PRODUCTION answer: it is only a question (no payment is made), and in TEST
+    // Google reports a card present when there is none, so Google Pay was listed in a browser
+    // without one and then said "not available" (Azure QA-57). Stripe's button, in test mode too,
+    // needs a real card in the shopper's Google account.
+    const client = new Client({ environment: "PRODUCTION" });
     const answer = await client.isReadyToPay({
       apiVersion: 2,
       apiVersionMinor: 0,

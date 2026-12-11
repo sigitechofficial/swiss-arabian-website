@@ -16,7 +16,7 @@ export function useHeaderSearch({ limit }: { limit: number }) {
   const open = useUiStore((s) => s.searchOpen);
   const setOpen = useUiStore((s) => s.setSearchOpen);
   const [query, setQuery] = useState("");
-  const [activeIndex, setActiveIndex] = useState(0);
+  const [activeIndex, setActiveIndex] = useState(-1);
   const router = useRouter();
   const pathname = usePathname() || "/";
 
@@ -31,7 +31,7 @@ export function useHeaderSearch({ limit }: { limit: number }) {
     setLastOpen(open);
     if (!open) {
       setQuery("");
-      setActiveIndex(0);
+      setActiveIndex(-1);
     }
   }
 

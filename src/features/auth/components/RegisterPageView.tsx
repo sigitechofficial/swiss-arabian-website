@@ -12,6 +12,7 @@ import { AuthCheckbox } from "./AuthCheckbox";
 import { AuthOtpField } from "./AuthOtpField";
 import { PhoneNumberField } from "@/components/ui/PhoneNumberField";
 import { AuthDivider, AuthField, AuthPasswordField, AuthSocialButtons, AuthSubmitButton } from "./AuthFormControls";
+import { BusyLabel } from "@/components/ui/BusyContent";
 
 const linkButtonClass = "font-medium text-terra disabled:opacity-60";
 
@@ -75,8 +76,8 @@ export function RegisterPageView() {
               error={formErrorText(t, errors.phoneCode?.message)}
             />
           )}
-          <AuthSubmitButton disabled={busy}>
-            {busy ? t("auth.register.confirming") : t("auth.register.confirm")}
+          <AuthSubmitButton aria-busy={Boolean(busy) || undefined} disabled={busy}>
+            <BusyLabel busy={Boolean(busy)} status={t("auth.register.confirming")}>{t("auth.register.confirm")}</BusyLabel>
           </AuthSubmitButton>
           {register.resendSeconds > 0 ? (
             <p className="text-center text-caption text-sa-secondary" aria-live="polite">
@@ -192,8 +193,8 @@ export function RegisterPageView() {
           />
         </div>
         <div className="pt-5">
-          <AuthSubmitButton disabled={form.formState.isSubmitting}>
-            {form.formState.isSubmitting ? t("auth.register.creating") : t("auth.register.create")}
+          <AuthSubmitButton aria-busy={Boolean(form.formState.isSubmitting) || undefined} disabled={form.formState.isSubmitting}>
+            <BusyLabel busy={Boolean(form.formState.isSubmitting)} status={t("auth.register.creating")}>{t("auth.register.create")}</BusyLabel>
           </AuthSubmitButton>
         </div>
         <p className="mt-6 text-center text-label font-normal text-sa-secondary">

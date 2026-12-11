@@ -31,6 +31,7 @@ import {
 import { useSapilCopy } from "../../i18n/SapilCopy";
 import { SapilLink, useSapilDate, useSapilMoney } from "../../components/commerce/shared";
 import { OrderStateCard } from "../../components/orders/SapilOrderView";
+import { BusyLabel } from "@/components/ui/BusyContent";
 
 type Props = {
   /** Signed-in customer's order (`/account/orders/[id]/return`). */
@@ -190,12 +191,10 @@ function FlowScreen({ target, initialKind }: { target: ReturnOrderTarget; initia
               </SapilLink>
             )}
             {last ? (
-              <Button onClick={() => void flow.submit()} disabled={!flow.canContinue || flow.submitting} className="max-600:flex-1 max-600:!px-[16px] max-600:!text-[14px]">
-                {flow.submitting
-                  ? t("afterSales.flow.sending")
-                  : flow.draft.kind === "exchange"
+              <Button aria-busy={Boolean(flow.submitting) || undefined} onClick={() => void flow.submit()} disabled={!flow.canContinue || flow.submitting} className="max-600:flex-1 max-600:!px-[16px] max-600:!text-[14px]">
+                <BusyLabel busy={Boolean(flow.submitting)} status={t("afterSales.flow.sending")}>{flow.draft.kind === "exchange"
                     ? t("afterSales.flow.submitExchange")
-                    : t("afterSales.flow.submitReturn")}
+                    : t("afterSales.flow.submitReturn")}</BusyLabel>
               </Button>
             ) : (
               <Button onClick={flow.next} disabled={!flow.canContinue} className="max-600:flex-1 max-600:!px-[16px] max-600:!text-[14px]">

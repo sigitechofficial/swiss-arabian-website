@@ -350,7 +350,7 @@ describe("promotion rendering", () => {
     expect(screen.queryByText("Shipping discount")).not.toBeInTheDocument();
   });
 
-  it("renders a promotion conflict as a quiet note", () => {
+  it("renders no note for a promotion conflict (QA-82)", () => {
     const promo = snapshot({
       rejected: [
         {
@@ -364,10 +364,10 @@ describe("promotion rendering", () => {
     useCartStore.setState({ promotions: promo, cartId: "cart-1" });
     render(<PromotionUnlockNote />);
     expect(
-      screen.getByText(
+      screen.queryByText(
         "Another offer didn’t combine with the one already on your bag.",
       ),
-    ).toBeInTheDocument();
+    ).not.toBeInTheDocument();
     expect(screen.queryByRole("alert")).not.toBeInTheDocument();
   });
 

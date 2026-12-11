@@ -141,6 +141,17 @@ export function PdpBuyBox({
           </>
         )}
       </p>
+      {/* No offers on a product that can't be bought right now (gap 32). Right under the price,
+          where the shopper decides (QA-78: it sat under the scent family, ~800px lower). */}
+      {buyable ? (
+        <OffersForYou
+          product={product}
+          quantity={quantity}
+          open={offersOpen}
+          onOpenChange={setOffersOpen}
+          openerRef={offerOpenerRef}
+        />
+      ) : null}
       {hasProductPrice(product) && product.price > 0 ? (
         <PdpInstalments price={product.price} currency={product.currency} />
       ) : null}
@@ -192,16 +203,6 @@ export function PdpBuyBox({
       <SaInStoreAvailability sku={product.sku} zoneCode={zoneCode} />
       {share ? <PdpShare url={share.url} title={product.title} image={share.image} /> : null}
       <PdpScentFamily current={product} familyCode={familyCode} zoneCode={zoneCode} />
-      {/* No offers on a product that can't be bought right now (gap 32). */}
-      {buyable ? (
-        <OffersForYou
-          product={product}
-          quantity={quantity}
-          open={offersOpen}
-          onOpenChange={setOffersOpen}
-          openerRef={offerOpenerRef}
-        />
-      ) : null}
     </div>
   );
 }

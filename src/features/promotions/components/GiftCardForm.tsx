@@ -18,20 +18,23 @@ import {
   couponAppliedCode,
   couponAppliedName,
   couponAppliedRemove,
-  couponBox,
   couponCheck,
   couponError,
   couponForm,
   couponHint,
-  couponLabel,
 } from "@/styles/cartChrome";
+import { BusyLabel } from "@/components/ui/BusyContent";
+import { CouponFold } from "./CouponFold";
 
 export function GiftCardForm({
   snapshot,
   extraGiftCards,
   checkoutSessionId,
   onCheckoutSession,
+  foldable = false,
 }: {
+  /** One line until opened (desktop checkout summary, QA-73). */
+  foldable?: boolean;
   snapshot?: PromotionSnapshotV1 | null;
   extraGiftCards?: unknown;
   checkoutSessionId?: string | null;
@@ -115,8 +118,7 @@ export function GiftCardForm({
   }
 
   return (
-    <div className={couponBox} data-coupon="">
-      <p className={couponLabel}>{t("promotions.giftCard.label")}</p>
+    <CouponFold label={t("promotions.giftCard.label")} foldable={foldable} open={cards.length > 0}>
       {cards.map((card, index) => {
         const amount = Number(card.amount);
         return (
@@ -136,12 +138,13 @@ export function GiftCardForm({
               </span>
             ) : null}
             <button
+              aria-busy={Boolean(remove.isPending) || undefined}
               type="button"
               className={couponAppliedRemove}
               onClick={() => void onRemove(card.usageId)}
               disabled={busy}
             >
-              {remove.isPending ? t("loyalty.redeem.removing") : t("account.remove")}
+              <BusyLabel busy={Boolean(remove.isPending)} status={t("loyalty.redeem.removing")}>{t("account.remove")}</BusyLabel>
             </button>
           </div>
         );
@@ -165,8 +168,8 @@ export function GiftCardForm({
           }}
           disabled={busy || !ready}
         />
-        <button type="submit" disabled={busy || !ready || !code.trim()}>
-          {apply.isPending ? t("loyalty.redeem.applying") : t("loyalty.redeem.apply")}
+        <button aria-busy={Boolean(apply.isPending) || undefined} type="submit" disabled={busy || !ready || !code.trim()}>
+          <BusyLabel busy={Boolean(apply.isPending)} status={t("loyalty.redeem.applying")}>{t("loyalty.redeem.apply")}</BusyLabel>
         </button>
       </form>
       <button
@@ -183,6 +186,6 @@ export function GiftCardForm({
           {fieldError}
         </p>
       ) : null}
-    </div>
+    </CouponFold>
   );
 }

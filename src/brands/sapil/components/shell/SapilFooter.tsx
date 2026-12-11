@@ -12,6 +12,7 @@ import { Button, Serif, Wrap } from "../../ui";
 import { SapilLink } from "../shared/SapilLink";
 import type { SapilLogo } from "./SapilHeader";
 import type { FooterColumn } from "./shellData";
+import { BusyLabel } from "@/components/ui/BusyContent";
 
 export type SapilFooterViewProps = {
   logo: SapilLogo;
@@ -98,8 +99,8 @@ export function SapilFooterView({
                 placeholder={newsletterPlaceholder || t("shell.emailPlaceholder")}
                 className="flex-1 min-w-0 h-[48px] rounded-full border border-sapil-line-2 bg-sapil-card px-[20px] text-[15px] focus:outline-none focus:border-sapil-ink placeholder:text-[#757575]"
               />
-              <Button type="submit" disabled={newsletter.busy}>
-                {newsletter.busy ? shop("newsletter.sending") : newsletterButtonLabel || t("shell.signUp")}
+              <Button aria-busy={Boolean(newsletter.busy) || undefined} type="submit" disabled={newsletter.busy}>
+                <BusyLabel busy={Boolean(newsletter.busy)} status={shop("newsletter.sending")}>{newsletterButtonLabel || t("shell.signUp")}</BusyLabel>
               </Button>
             </form>
             {newsletterError ? (

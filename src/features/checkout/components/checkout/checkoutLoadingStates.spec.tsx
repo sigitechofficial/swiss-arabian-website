@@ -29,14 +29,15 @@ function renderPayment(submitting: boolean) {
       onRetry={vi.fn()}
       onSelect={vi.fn()}
       canSubmit={!submitting}
-      ctaLabel={submitting ? "Placing order…" : "Place order"}
+      ctaLabel="Place order"
     />,
   );
 }
 
 /**
  * Reported by the user (2026-12-10). C104: the card fields' space stayed empty while Paymob's
- * script and card frame loaded. C105: "Placing order…" showed no sign of progress.
+ * script and card frame loaded. C105: "Placing order…" showed no sign of progress. QA-72: the
+ * button keeps its label with a moving sweep; "Placing order" is the screen-reader status.
  */
 describe("checkout loading states", () => {
   afterEach(cleanup);
@@ -90,18 +91,20 @@ describe("checkout loading states", () => {
     }
   });
 
-  it("shows a spinner and a busy button while the order is placed", () => {
+  it("keeps the label, sweeps and is busy while the order is placed", () => {
     renderPayment(true);
     const button = document.getElementById("place-order")!;
     expect(button.getAttribute("aria-busy")).toBe("true");
-    expect(button.querySelector("[data-testid='cta-spinner']")).not.toBeNull();
+    expect(button.querySelector("[data-testid='busy-sweep']")).not.toBeNull();
+    expect(button).toHaveTextContent("Place order");
+    expect(screen.getByRole("status")).toHaveTextContent("Placing order");
   });
 
   it("shows no spinner before the shopper places the order", () => {
     renderPayment(false);
     const button = document.getElementById("place-order")!;
     expect(button.getAttribute("aria-busy")).toBeNull();
-    expect(button.querySelector("[data-testid='cta-spinner']")).toBeNull();
+    expect(button.querySelector("[data-testid='busy-sweep']")).toBeNull();
     expect(screen.getByText("Place order")).toBeTruthy();
   });
 });

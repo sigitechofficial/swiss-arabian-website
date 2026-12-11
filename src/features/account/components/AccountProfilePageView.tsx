@@ -27,6 +27,7 @@ import { AccountStockAlertsSection } from "./AccountStockAlertsSection";
 import { AccountPageShell } from "./AccountPageShell";
 import { AccountPhonesSection } from "./AccountPhonesSection";
 import { tapArea } from "@/styles/tapArea";
+import { BusyLabel } from "@/components/ui/BusyContent";
 
 const MEASURE = "w-full max-w-[860px]";
 
@@ -150,11 +151,12 @@ function NameEditor({
       </div>
       <div className="mt-3 flex gap-3">
         <button
+          aria-busy={Boolean(updateMe.isPending) || undefined}
           type="submit"
           className={accountBtnPrimary}
           disabled={updateMe.isPending}
         >
-          {updateMe.isPending ? t("account.saving") : t("account.save")}
+          <BusyLabel busy={Boolean(updateMe.isPending)} status={t("account.saving")}>{t("account.save")}</BusyLabel>
         </button>
         <button
           type="button"

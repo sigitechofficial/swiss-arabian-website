@@ -265,6 +265,8 @@ html[data-script="Arab"] {
   --animate-gift-choice-card: gift-choice-card 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
   --animate-oc-draw: oc-draw 0.55s 0.2s cubic-bezier(0.65, 0, 0.35, 1) forwards;
   --animate-mega-shimmer: mega-shimmer 1.4s ease-in-out infinite;
+  /* Reduced-motion stand-in for the loading sweep (QA-72): a slow fade, no movement. */
+  --animate-busy-pulse: busy-pulse 1.6s ease-in-out infinite;
 }
 
 /* A top bar message longer than its cell (QA-19): rests, slides to its end once, rests there.
@@ -476,6 +478,10 @@ html:has([data-navbar][data-topbar-hidden="true"]) .bundle-dock {
 }
 @keyframes oc-draw {
   to { stroke-dashoffset: 0; }
+}
+@keyframes busy-pulse {
+  0%, 100% { opacity: 0.35; }
+  50% { opacity: 1; }
 }
 @keyframes mega-shimmer {
   from { background-position: 100% 0; }
@@ -754,4 +760,56 @@ html[data-overlay-open] [data-assistant-launcher] {
 }
 .sa-assistant-scroll:hover::-webkit-scrollbar-thumb {
   background: rgba(0, 0, 0, 0.18);
+}
+
+/*
+ * The site's one text field (QA-51, QA-74). Every field — sign-in, register, account, checkout,
+ * order tracking, the phone field's country button and number, the custom select — takes its look
+ * from these three, so they cannot drift apart again (they were five copies: checkout's had lost
+ * its focus ring, the phone field on sign-in/register/account was a white, round, beige-edged box).
+ * field-box: the white box, its 1px edge, corners and focus/invalid states (on the input itself, or
+ * on a box that holds it and a button such as "show password"). field-text: the typed text.
+ * field-label: the name above, in sentence case. Colours: the brand theme's --sa-* tokens.
+ * The look is the sign-in field from before QA-51 (the owner, 2026-12-11: "can we please try the
+ * earlier fields, and also use the same on checkout"); QA-51's 0.5px outline is commit 122a4787.
+ */
+@utility field-box {
+  min-height: 46px;
+  border: 1px solid var(--sa-border-input);
+  border-radius: 10px;
+  background-color: var(--sa-bg-surface);
+  box-shadow: none;
+  outline: none;
+  &:focus-within,
+  &[aria-expanded="true"] {
+    border-color: var(--sa-border-focus);
+    box-shadow: 0 0 0 2px var(--sa-border-focus);
+    outline: none;
+  }
+  &[aria-invalid="true"],
+  &:has([aria-invalid="true"]) {
+    border-color: var(--sa-action-danger);
+  }
+}
+
+@utility field-text {
+  padding-inline: 0.875rem;
+  font-family: inherit;
+  font-size: var(--text-body-sm);
+  font-weight: 400;
+  color: var(--ink);
+  &::placeholder {
+    color: var(--sa-text-muted);
+  }
+  /* Phones: 16px, so iOS does not zoom in on focus. */
+  @media (width < 768px) {
+    font-size: var(--text-body-lg);
+  }
+}
+
+@utility field-label {
+  font-size: var(--text-caption);
+  font-weight: 400;
+  line-height: normal;
+  color: var(--sa-text-secondary);
 }

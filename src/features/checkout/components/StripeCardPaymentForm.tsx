@@ -28,6 +28,7 @@ import {
 } from "../hooks/useStripeCardPayment";
 import { useStripeWalletPayment } from "../hooks/useStripeWalletPayment";
 import { ForwardArrow } from "@/components/ui/ForwardArrow";
+import { BusyLabel } from "@/components/ui/BusyContent";
 
 function LockIcon() {
   return (
@@ -176,15 +177,14 @@ export function StripeCardPaymentForm({
             </p>
           ) : null}
           <button
+            aria-busy={Boolean(phase === "confirming") || undefined}
             type="button"
             className={`${checkoutCta} ${stripePayCta}`}
             disabled={!pay.canPay}
             onClick={() => void pay.confirm(orderId)}
           >
             <span>
-              {phase === "confirming"
-                ? t("subs.checkout.processing")
-                : t("checkout.confirmation.payNow")}
+              <BusyLabel busy={Boolean(phase === "confirming")} status={t("subs.checkout.processing")}>{t("checkout.confirmation.payNow")}</BusyLabel>
             </span>
             <b aria-hidden="true"><ForwardArrow /></b>
           </button>

@@ -48,16 +48,15 @@ export const cboxGrid =
 // The site's one text field, the same as styles/formField.ts (QA-51): colours from --field-line /
 // --field-invalid, a copper outline while typing.
 export const fld =
-  "flex flex-col gap-1.5 text-label font-normal text-[var(--ink,#241f1b)] [&>span]:text-caption [&>span]:font-normal [&>span]:tracking-[0.04em] [&>span]:text-[var(--ink-2,#5b5148)] [&>span]:uppercase [&_input]:min-h-[46px] [&_input]:rounded-lg [&_input:not([type=checkbox])]:border-0 [&_input:not([type=checkbox])]:shadow-[inset_0_0_0_0.5px_var(--field-line)] [&_input:not([type=checkbox])]:bg-transparent [&_input]:px-3.5 [&_input]:text-body-sm [&_input]:font-normal [&_input]:text-[var(--ink,#241f1b)] [&_input]:[font-family:inherit] [&_input]:outline-none focus:[&_input:not([type=checkbox])]:shadow-[inset_0_0_0_1px_var(--copper)] focus:[&_input:not([type=checkbox])]:ring-2 focus:[&_input:not([type=checkbox])]:ring-[var(--copper)]/25 focus:[&_input]:outline-none focus-visible:[&_input]:outline-none [&_select]:min-h-[46px] [&_select]:rounded-lg [&_select]:border-0 [&_select]:shadow-[inset_0_0_0_0.5px_var(--field-line)] [&_select]:bg-transparent [&_select]:px-3.5 [&_select]:text-body-sm [&_select]:font-normal [&_select]:text-[var(--ink,#241f1b)] [&_select]:[font-family:inherit] [&_select]:outline-none focus:[&_select]:outline-none [&_textarea]:min-h-[46px] [&_textarea]:rounded-lg [&_textarea]:border-0 [&_textarea]:shadow-[inset_0_0_0_0.5px_var(--field-line)] [&_textarea]:bg-transparent [&_textarea]:px-3.5 [&_textarea]:text-body-sm [&_textarea]:font-normal [&_textarea]:text-[var(--ink,#241f1b)] [&_textarea]:[font-family:inherit] [&_textarea]:outline-none focus:[&_textarea]:outline-none [&_input[aria-invalid=true]]:shadow-[inset_0_0_0_1px_var(--field-invalid)] [&_select[aria-invalid=true]]:shadow-[inset_0_0_0_1px_var(--field-invalid)] [&_input[type=checkbox]]:size-[18px] [&_input[type=checkbox]]:min-h-[18px] [&_input[type=checkbox]]:p-0 [&_input[type=checkbox]]:accent-copper max-[767px]:[&_input]:text-body-lg max-[767px]:[&_select]:text-body-lg max-[767px]:[&_textarea]:text-body-lg";
+  "flex flex-col gap-1.5 text-label font-normal text-[var(--ink)] [&>span]:field-label [&_input:not([type=checkbox])]:field-box [&_input:not([type=checkbox])]:field-text [&_select]:field-box [&_select]:field-text [&_textarea]:field-box [&_textarea]:field-text [&_textarea]:py-3 [&_input[type=checkbox]]:size-[18px] [&_input[type=checkbox]]:min-h-[18px] [&_input[type=checkbox]]:p-0 [&_input[type=checkbox]]:accent-copper";
 
 export const fldFull = `${fld} col-span-full`;
 
 /** A dropdown in a checkout form (shared Select / Combobox): the label as `fld`'s, the button as its inputs. */
 export const fldSelectRoot = "flex flex-col gap-1.5";
-export const fldSelectLabel =
-  "text-caption font-normal tracking-[0.04em] text-[var(--ink-2,#5b5148)] uppercase";
+export const fldSelectLabel = "field-label";
 export const fldSelectTrigger =
-  "flex min-h-[46px] w-full cursor-pointer items-center justify-between gap-2 rounded-lg border-0 bg-transparent px-3.5 text-start text-body-sm font-normal text-[var(--ink,#241f1b)] shadow-[inset_0_0_0_0.5px_var(--field-line)] outline-none [font-family:inherit] focus-visible:shadow-[inset_0_0_0_1px_var(--copper,#8c4435)] aria-expanded:shadow-[inset_0_0_0_1px_var(--copper,#8c4435)] aria-invalid:shadow-[inset_0_0_0_1px_var(--field-invalid)] max-[767px]:text-body-lg";
+  "flex w-full cursor-pointer items-center justify-between gap-2 text-start field-box field-text";
 
 export const fldCheck =
   `${fld} flex-row items-center gap-2.5 font-medium [&>span]:text-body-sm! [&>span]:tracking-normal! [&>span]:text-[var(--ink,#241f1b)]! [&>span]:normal-case!`;
@@ -66,12 +65,6 @@ export const fldHint =
   "text-caption font-normal tracking-normal text-[var(--ink-2,#5b5148)] normal-case";
 
 export const fldSelect = "relative [&_select]:w-full [&_select]:cursor-pointer [&_select]:appearance-none [&_select]:pe-9 [&_b]:pointer-events-none [&_b]:absolute [&_b]:top-1/2 [&_b]:inset-e-3.5 [&_b]:-translate-y-1/2 [&_b]:text-[var(--ink-2,#5b5148)]";
-
-/** Country trigger — a button, so color and font beat `.landing button`. */
-export const phoneCc =
-  "flex min-h-[46px] cursor-pointer items-center gap-2 rounded-lg border-0 bg-transparent px-3 text-body-sm! font-normal! text-[var(--ink,#241f1b)]! shadow-[inset_0_0_0_0.5px_#8a8a8a] [font-family:inherit]!";
-
-export const phoneNum = "min-w-0 flex-1";
 
 export const payOptions = "mb-4 grid gap-2.5";
 
@@ -99,7 +92,7 @@ export const payOptBadge =
 export const payMockNote = "mt-3 mb-0 text-label text-[var(--ink-2,#5b5148)] italic";
 
 const ctaShared =
-  "inline-flex min-h-14 w-full cursor-pointer items-center justify-center gap-2.5 rounded-full border px-4 font-[family-name:var(--font-display)]! text-caption! font-medium! tracking-[0.06em] uppercase no-underline transition-[background,border-color,color] duration-[var(--dur,0.4s)] ease-[var(--ease,ease)] disabled:cursor-not-allowed disabled:opacity-55 [&_b]:font-normal [&_b]:text-inherit";
+  "inline-flex min-h-14 w-full cursor-pointer items-center justify-center gap-2.5 rounded-full border px-4 font-[family-name:var(--font-display)]! text-caption! font-medium! tracking-[0.06em] uppercase no-underline transition-[background,border-color,color] duration-[var(--dur,0.4s)] ease-[var(--ease,ease)] disabled:cursor-not-allowed disabled:opacity-55 [&_b]:font-normal [&_b]:text-inherit relative overflow-hidden aria-busy:cursor-progress aria-busy:opacity-100";
 
 export const checkoutCta =
   `${ctaShared} border-copper bg-copper text-white! hover:border-copper-deep hover:bg-copper-deep hover:text-white!`;
@@ -115,9 +108,9 @@ export const checkoutLegal =
   "m-0 text-center text-caption leading-[1.6] text-[var(--ink-2,#5b5148)] [&_a]:text-copper";
 
 /** Scrolls with the page (not sticky) so the whole order reads top to bottom. */
-/** Desktop: stays in view while the shopper fills the left column (Azure dev QA-5); scrolls inside when taller than the screen. */
+/** Desktop: stays in view while the shopper fills the left column (Azure dev QA-5); only the item list scrolls inside it, so the totals stay in view (QA-73). */
 export const checkoutSummary =
-  "rounded-[var(--radius-lg,4px)] bg-white px-[22px] py-7 min-[861px]:sticky min-[861px]:top-6 min-[861px]:max-h-[calc(100dvh-3rem)] min-[861px]:overflow-y-auto shadow-[0_8px_28px_rgba(0,0,0,0.04)] max-[767px]:px-5 max-[767px]:py-5 max-[860px]:static max-[860px]:order-2 max-[860px]:hidden max-[860px]:w-full max-[860px]:max-w-none max-[860px]:box-border [&_h2]:m-0 [&_h2]:mb-3.5 [&_h2]:border-b [&_h2]:border-[var(--line,#d9ccb4)] [&_h2]:pb-3 [&_h2]:font-[family-name:var(--font-display)] [&_h2]:text-label [&_h2]:font-medium [&_h2]:tracking-[0.04em] [&_h2]:text-[var(--ink,#241f1b)] [&_h2]:uppercase";
+  "rounded-[var(--radius-lg,4px)] bg-white px-[22px] py-7 min-[861px]:sticky min-[861px]:top-6 min-[861px]:flex min-[861px]:max-h-[calc(100dvh-3rem)] min-[861px]:flex-col shadow-[0_8px_28px_rgba(0,0,0,0.04)] max-[767px]:px-5 max-[767px]:py-5 max-[860px]:static max-[860px]:order-2 max-[860px]:hidden max-[860px]:w-full max-[860px]:max-w-none max-[860px]:box-border [&_h2]:m-0 [&_h2]:mb-3.5 [&_h2]:border-b [&_h2]:border-[var(--line,#d9ccb4)] [&_h2]:pb-3 [&_h2]:font-[family-name:var(--font-display)] [&_h2]:text-label [&_h2]:font-medium [&_h2]:tracking-[0.04em] [&_h2]:text-[var(--ink,#241f1b)] [&_h2]:uppercase";
 
 /** `block!` so it beats the summary's own `max-[860px]:hidden` (same variant, same property). */
 export const checkoutSummaryOpen =
@@ -127,7 +120,10 @@ export const checkoutSummaryOpen =
 export const stripePaySummary = "max-[860px]:mt-5 max-[860px]:block!";
 
 /** Every line in full — the summary scrolls with the page, so no inner scroll box. */
-export const checkoutLines = "mb-4 flex flex-col border-b border-[var(--line,#d9ccb4)]";
+export const checkoutLines = "flex flex-col";
+
+/** The item list's frame in the summary: shrinks to fit the column, never under about two lines. */
+export const checkoutLinesFrame = "mb-4 border-b border-[var(--line,#d9ccb4)] min-[861px]:shrink";
 
 /** Same row rhythm as the bag drawer: 76px image, name and price on one line, 16px vertical padding. */
 export const coline =

@@ -32,6 +32,7 @@ import {
   paymentMethodErrorMessage,
   paymentMethodStatusLabel,
 } from "../utils/subscriptionManagement";
+import { BusyLabel } from "@/components/ui/BusyContent";
 
 
 type Session = {
@@ -123,12 +124,13 @@ function ReplacementCardForm({
         onReady={() => setFormReady(true)}
       />
       <button
+        aria-busy={Boolean(saving) || undefined}
         type="button"
         className={`${accountPrimaryCta} max-[599px]:w-full disabled:opacity-60`}
         disabled={!stripe || !elements || saving || busy}
         onClick={() => void confirm()}
       >
-        {saving ? t("subs.card.saving") : firstCard ? t("subs.card.saveFirst") : t("subs.card.saveReplacement")}
+        <BusyLabel busy={Boolean(saving)} status={t("subs.card.saving")}>{firstCard ? t("subs.card.saveFirst") : t("subs.card.saveReplacement")}</BusyLabel>
       </button>
     </div>
   );

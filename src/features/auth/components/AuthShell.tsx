@@ -1,12 +1,15 @@
 "use client";
 
 import type { ReactNode } from "react";
+import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import { LocaleLink } from "@/lib/i18n/LocaleLink";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import { brandDisplayName } from "@/lib/brand";
 import { useShopLocale } from "@/lib/i18n/ShopLocaleProvider";
 
 import { AuthVisualPanel } from "./AuthVisualPanel";
+import { safeReturnPath } from "../utils/safeReturnPath";
 
 import { useStorefrontLogo } from "@/lib/storefront/StorefrontHostProvider";
 
@@ -30,6 +33,7 @@ export function AuthShell({ heading, subtitle, notice, children }: AuthShellProp
       <AuthVisualPanel />
       <main className="flex min-h-dvh w-full flex-col items-center justify-center overflow-y-auto px-5 py-10 sm:px-12 sm:py-12 lg:w-1/2 lg:px-14 xl:px-20">
         <div className="w-full max-w-[26rem] sm:max-w-[28rem]">
+          <AuthBack />
           <div className="flex w-full flex-col items-stretch">
             <div className="flex flex-col items-center gap-2 text-center">
               <LocaleLink className="relative block h-16 w-[150px] shrink-0" aria-label={t("auth.homeAria", { brand: locale === "en" ? logo.name : brandDisplayName(locale) })} href="/">
@@ -53,5 +57,36 @@ export function AuthShell({ heading, subtitle, notice, children }: AuthShellProp
         </div>
       </main>
     </div>
+  );
+}
+
+const backClass =
+  "-ms-1 mb-2 inline-flex min-h-11 items-center gap-1.5 text-label font-medium text-[var(--ink)] no-underline hover:text-[var(--copper)] lg:hidden";
+
+/**
+ * "Back" on phones and tablets, where the brand photo column is hidden and the page was otherwise
+ * left only by the logo (the owner, 2026-12-11). It returns to the page the shopper came from
+ * (`?returnTo=`, only a path on this site), else the home page: not the browser's history, which
+ * could leave the site (a shopper who arrived from a search engine or an email).
+ */
+function AuthBack() {
+  const t = useShopCopy();
+  const returnTo = safeReturnPath(useSearchParams().get("returnTo"), "");
+  const chevron = (
+    <svg viewBox="0 0 20 20" className="size-4 rtl:-scale-x-100" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
+      <path d="M12.5 4.5 7 10l5.5 5.5" />
+    </svg>
+  );
+  // returnTo is already the full address (market and language included).
+  return returnTo ? (
+    <Link href={returnTo} className={backClass}>
+      {chevron}
+      {t("checkout.frame.back")}
+    </Link>
+  ) : (
+    <LocaleLink href="/" className={backClass}>
+      {chevron}
+      {t("checkout.frame.back")}
+    </LocaleLink>
   );
 }
