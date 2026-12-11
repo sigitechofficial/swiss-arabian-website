@@ -2,6 +2,8 @@
 
 import { listedOfferSaving } from "@/features/promotions/utils/appliedOffers";
 import { SapilLineOfferTags, useSapilSavings } from "../../components/bag/SapilOfferTags";
+import { SapilGiftRow } from "../../components/bag/SapilGiftRow";
+import { toBagGiftData } from "../../components/bag/bagData";
 import { useShopLocale } from "@/lib/i18n/ShopLocaleProvider";
 import { Select } from "@/components/ui/select/Select";
 import { countryLabel } from "@/features/account/utils/addressDisplay";
@@ -288,27 +290,11 @@ export function SapilCheckoutPage() {
       was: prices.sale != null ? money(prices.list, line.currency) : undefined,
     };
   });
-  const giftLines: ReactNode[] = gifts.views.flatMap((view) =>
-    view.kind === "awarded"
-      ? view.gifts.map((gift) => (
-          <div key={gift.key} className="flex items-center justify-between gap-[12px] py-[10px] border-b border-sapil-line text-[14px]">
-            <span>
-              <span className="me-[6px] py-[1px] px-[8px] rounded-full bg-sapil-ok-soft text-sapil-ok text-[12px] font-[600]">
-                {t("checkout.freeGift")}
-              </span>
-              {gift.title} × {gift.line.quantity}
-            </span>
-            <span className="font-[600]">{t("bag.giftFree")}</span>
-          </div>
-        ))
-      : view.kind === "notice"
-        ? [
-            <p key={view.key} className="py-[10px] text-[13px] text-sapil-ink-2" role="status">
-              {view.message}
-            </p>,
-          ]
-        : [],
-  );
+  // Gifts as summary lines, the same row as the bag and drawer (owner, 2026-12-11); choosing a gift
+  // happens in the bag.
+  const giftLines: ReactNode[] = toBagGiftData(gifts.views, money)
+    .filter((gift) => gift.kind !== "choose")
+    .map((gift) => <SapilGiftRow key={gift.key} gift={gift} size="summary" />);
 
   const estimate = session?.totalsEstimate;
   // Amounts only from the checkout session's quote; none until it arrives (UAE-G461).
@@ -371,7 +357,8 @@ export function SapilCheckoutPage() {
     payable == null
       ? { currency: "", amount: "", busy: true }
       : { ...moneyParts(payable, currency), busy: payableKnown.stale };
-  const trust = [t("checkout.trustSecure")];
+  // No "Secure checkout" line in the summary (owner, 2026-12-11); the free-delivery rule stays.
+  const trust: string[] = [];
   // The standard method's own line, named (UAE-G449): never the lowest threshold of all methods.
   const freeOver = marketDelivery.standardFreeOver;
   if (freeOver) {

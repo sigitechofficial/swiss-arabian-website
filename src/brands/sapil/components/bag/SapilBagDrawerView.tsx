@@ -2,6 +2,7 @@
 
 import type { ReactNode } from "react";
 import { BagLine, Button, Drawer, FreeDeliveryCard, SummaryRow } from "../../ui";
+import { SapilGiftRow } from "./SapilGiftRow";
 import { buttonClass } from "../../ui/Button";
 import { cx, DefaultLink, type SapilLinkComponent } from "../../ui/shared";
 import { useSapilCopy } from "../../i18n/SapilCopy";
@@ -233,7 +234,7 @@ export function SapilBagDrawerView({
             />
           ))}
           {gifts.map((gift) => (
-            <GiftRow key={gift.key} gift={gift} />
+            <SapilGiftRow key={gift.key} gift={gift} />
           ))}
           {afterLines}
         </>
@@ -270,69 +271,6 @@ function LineNotes({ line }: { line: SapilBagLineData }) {
         </span>
       ) : null}
     </span>
-  );
-}
-
-function GiftRow({ gift }: { gift: SapilBagGiftData }) {
-  const t = useSapilCopy();
-  if (gift.kind === "notice") {
-    return (
-      <p className="py-[12px] text-[13px] text-sapil-ink-2 border-b border-sapil-line" role="status">
-        {gift.message}
-      </p>
-    );
-  }
-  if (gift.kind === "choose") {
-    return (
-      <div className="flex items-center justify-between gap-[12px] my-[12px] py-[12px] px-[14px] rounded-[14px] bg-sapil-p-mint">
-        <b className="text-[14px] font-[600]">{t("bag.giftWaiting")}</b>
-        <button type="button" onClick={gift.onChoose} className={cx(buttonClass("add"), "!h-[36px]")}>
-          {t("bag.giftChoose")}
-        </button>
-      </div>
-    );
-  }
-  return (
-    <div>
-      {gift.gifts.map((item) => (
-        <div
-          key={item.key}
-          aria-label={t("bag.giftItem", { name: item.name })}
-          role="group"
-          className="grid grid-cols-[72px_minmax(0,1fr)_auto] gap-[14px] py-[16px] border-b border-sapil-line items-center"
-        >
-          <span className="aspect-square rounded-sapil-sm bg-sapil-p-mint grid place-items-center">
-            {item.imageSrc ? (
-              // eslint-disable-next-line @next/next/no-img-element -- gift thumbnails come from the catalog search
-              <img src={item.imageSrc} alt="" className="h-[84%] object-contain" />
-            ) : null}
-          </span>
-          <span>
-            <b className="font-sapil-serif font-[400] text-[18px] block leading-[1.2]">{item.name}</b>
-            <small className="text-[13px] text-sapil-muted">
-              <span className="me-[6px] py-[1px] px-[8px] rounded-full bg-sapil-ok-soft text-sapil-ok font-[600]">
-                {t("bag.giftTag")}
-              </span>
-              {t("bag.giftQty", { count: item.quantity })}
-            </small>
-          </span>
-          <span className="text-end font-[600] tabular-nums">
-            {t("bag.giftFree")}
-            {item.listPrice ? (
-              <s className="block text-[13px] font-[400] text-sapil-muted">
-                <span className="sr-only">{t("bag.was")} </span>
-                {item.listPrice}
-              </s>
-            ) : null}
-          </span>
-        </div>
-      ))}
-      {gift.onChange ? (
-        <button type="button" onClick={gift.onChange} className={cx(buttonClass("link"), "mt-[10px] !text-[13px]")}>
-          {t("bag.giftChange")}
-        </button>
-      ) : null}
-    </div>
   );
 }
 

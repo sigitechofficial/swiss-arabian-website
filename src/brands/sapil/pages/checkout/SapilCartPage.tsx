@@ -31,6 +31,7 @@ import { BusyLabel, busyButtonProps, useLastKnown } from "@/components/ui/BusyCo
 import { useRef } from "react";
 import { listedOfferSaving } from "@/features/promotions/utils/appliedOffers";
 import { SapilStickyCheckout } from "../../components/bag/SapilStickyCheckout";
+import { SapilGiftRow } from "../../components/bag/SapilGiftRow";
 import { SapilPageLoading } from "../../components/states/SapilPageLoading";
 import { SapilLineOfferTags, useSapilSavings } from "../../components/bag/SapilOfferTags";
 
@@ -206,8 +207,12 @@ export function SapilCartPage() {
           <SapilFreeDeliveryCard freeDelivery={freeDelivery} />
         </div>
       ) : null}
-      {/* Tiered offers: steps to the next reward, or what the bag saved (as on Swiss Arabian). */}
-      <SapilPromoProgress surface="cart" className="mb-[20px]" />
+      {/* The offer's progress and the picks that unlock the next reward, in a card of their own above
+          the items (owner, 2026-12-11, as Swiss Arabian 7bcff60a); no card when both are empty. */}
+      <section className="mb-[20px] rounded-[24px] bg-sapil-white px-[20px] py-[16px] empty:hidden max-900:rounded-[20px] max-900:px-[16px]">
+        <SapilPromoProgress surface="cart" />
+        <SapilQuickAdd surface="cart" className="mt-[12px] empty:hidden" />
+      </section>
       <div className="grid grid-cols-[minmax(0,7fr)_minmax(0,5fr)] gap-[56px] items-start max-900:grid-cols-[minmax(0,1fr)] max-900:gap-[20px]">
         <section aria-label={t("bag.title")} aria-live="polite" className="bg-sapil-white rounded-[24px] py-[6px] px-[24px] max-900:px-[16px] max-900:rounded-[20px]">
           {lineData.map((line) => (
@@ -261,48 +266,17 @@ export function SapilCartPage() {
               }
             />
           ))}
-          {gifts.map((gift) =>
-            gift.kind === "notice" ? (
-              <p key={gift.key} className="py-[12px] text-[13px] text-sapil-ink-2" role="status">
-                {gift.message}
-              </p>
-            ) : gift.kind === "choose" ? (
-              <div key={gift.key} className="flex items-center justify-between gap-[12px] my-[12px] py-[12px] px-[14px] rounded-[14px] bg-sapil-p-mint">
-                <b className="text-[14px] font-[600]">{t("bag.giftWaiting")}</b>
-                <button type="button" onClick={gift.onChoose} className={cx(buttonClass("add"), "!h-[36px]")}>
-                  {t("bag.giftChoose")}
-                </button>
-              </div>
-            ) : (
-              <div key={gift.key} className="py-[12px] border-b border-sapil-line last:border-b-0 text-[14px]">
-                {gift.gifts.map((item) => (
-                  <p key={item.key} className="flex justify-between gap-[12px]">
-                    <span>
-                      <span className="me-[6px] py-[1px] px-[8px] rounded-full bg-sapil-ok-soft text-sapil-ok text-[12px] font-[600]">
-                        {t("bag.giftTag")}
-                      </span>
-                      {item.name} · {t("bag.giftQty", { count: item.quantity })}
-                    </span>
-                    <span className="font-[600]">{t("bag.giftFree")}</span>
-                  </p>
-                ))}
-                {gift.onChange ? (
-                  <button type="button" onClick={gift.onChange} className={cx(buttonClass("link"), "mt-[8px] !text-[13px]")}>
-                    {t("bag.giftChange")}
-                  </button>
-                ) : null}
-              </div>
-            ),
-          )}
-          {/* Picks that unlock the next reward. */}
-          <SapilQuickAdd surface="cart" className="pb-[14px]" />
+          {gifts.map((gift) => (
+            <SapilGiftRow key={gift.key} gift={gift} />
+          ))}
         </section>
 
         <OrderSummary
           open
           phoneFirst={false}
           lines={[]}
-          offers={<SapilAppliedOffers showEnds />}
+          // No "· Ends <date>" in the bag summary (owner, 2026-12-11); the offer page and drawer keep it.
+          offers={<SapilAppliedOffers />}
           promo={{
             value: coupon.value,
             onChange: coupon.setCode,
@@ -395,7 +369,8 @@ export function SapilCartPage() {
               />
             </div>
           }
-          trust={[t("bag.pageSecure")]}
+          // No "Secure checkout" line (owner, 2026-12-11).
+          trust={[]}
           LinkComponent={SapilLink}
         />
       </div>

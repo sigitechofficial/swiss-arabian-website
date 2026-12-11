@@ -119,7 +119,8 @@ export function SapilBagDrawer() {
       // As on Swiss Arabian: picks that unlock the next reward, offers applied,
       // suggestions in an empty bag.
       afterLines={<SapilQuickAdd surface="drawer" holdPosition />}
-      applied={<SapilAppliedOffers showEnds />}
+      // No "· Ends <date>" in the drawer either (owner, 2026-12-11): dates stay where an offer is advertised.
+      applied={<SapilAppliedOffers />}
       emptyExtra={<SapilEmptyBagPicks surface="empty-drawer" active={open} />}
       pointsNote={pointsNote}
       notice={<SapilPaymentConfirming className="mt-[14px]" />}
