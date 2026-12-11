@@ -72,10 +72,8 @@ export function PromotionProgressRail({
           ? "px-[22px] pt-5 pb-1"
           : "mb-4";
     const view = compactProgressView(progress);
-    // Why an offer wasn't used ("Buy 3 wasn't applied: Buy 1 Get 1 Free saves you more"),
-    // at most two, under the rail's next step.
-    const conflictNotes = <PromotionUnlockNote surface={surface} conflictsOnly />;
-    if (view.kind === "none") return conflictNotes;
+    // No "wasn't applied" notes here (QA-82): the rail shows progress only.
+    if (view.kind === "none") return null;
     if (view.kind === "saved") {
       const headline = view.headline;
       return (
@@ -102,7 +100,6 @@ export function PromotionProgressRail({
               )}
             </p>
           </div>
-          {conflictNotes}
         </div>
       );
     }
@@ -184,7 +181,6 @@ export function PromotionProgressRail({
         {note ? (
           <p className="m-0 mt-2 text-caption text-[#6f6152]">{note}</p>
         ) : null}
-        {conflictNotes}
       </div>
     );
   }

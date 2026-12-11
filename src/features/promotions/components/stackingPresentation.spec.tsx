@@ -94,7 +94,7 @@ describe("P7 stacking presentation", () => {
     expect(screen.queryByText(/50/)).not.toBeInTheDocument();
   });
 
-  it("shows a fully clamped offer as a quiet conflict, not an applied row", () => {
+  it("shows a fully clamped offer neither as applied nor as a note (QA-82)", () => {
     const promo = snap({
       applied: [],
       rejected: [
@@ -113,9 +113,10 @@ describe("P7 stacking presentation", () => {
         <PromotionUnlockNote />
       </>,
     );
+    // QA-82: offers the bag did not use are not listed to the shopper.
     expect(
-      screen.getByText("Another offer was applied instead."),
-    ).toBeInTheDocument();
+      screen.queryByText("Another offer was applied instead."),
+    ).not.toBeInTheDocument();
     expect(
       screen.queryByRole("list", { name: "Applied offers" }),
     ).not.toBeInTheDocument();
@@ -279,56 +280,30 @@ describe("P7 stacking presentation", () => {
       </>,
     );
     expect(screen.queryByText("LOSER")).not.toBeInTheDocument();
+    // QA-82: offers the bag did not use are not listed to the shopper.
     expect(
-      screen.getByText("Another offer was applied instead."),
-    ).toBeInTheDocument();
+      screen.queryByText("Another offer was applied instead."),
+    ).not.toBeInTheDocument();
   });
 
-  it("collapses identical conflict fallbacks and keeps distinct messages", () => {
+  it("lists no offers the bag did not use, however many (QA-82)", () => {
     const promo = snap({
       rejected: [
         { code: "A", reason: "PROMOTION_CONFLICT" },
-        { code: "B", reason: "PROMOTION_CONFLICT" },
-        {
-          code: "C",
-          reason: "PROMOTION_CONFLICT",
-          message: "The shipping offer was kept.",
-        },
-      ],
-    });
-    applicable.data = { promotions: promo, offers: [] };
-    render(<PromotionUnlockNote />);
-    expect(
-      screen.getAllByText(
-        "Another offer didn’t combine with the one already on your bag.",
-      ),
-    ).toHaveLength(1);
-    expect(
-      screen.getByText("The shipping offer was kept."),
-    ).toBeInTheDocument();
-  });
-
-  it("shows two notes and puts the rest behind \"Show 2 more notes\"", () => {
-    const promo = snap({
-      rejected: [
-        { code: "A", reason: "PROMOTION_CONFLICT", message: "Note A." },
         { code: "B", reason: "PROMOTION_CONFLICT", message: "Note B." },
         { code: "C", reason: "PROMOTION_CONFLICT", message: "Note C." },
-        { code: "D", reason: "PROMOTION_CONFLICT", message: "Note D." },
       ],
     });
     applicable.data = { promotions: promo, offers: [] };
     const { container } = render(<PromotionUnlockNote />);
-    const details = container.querySelector("details");
-    expect(details).not.toBeNull();
-    expect(screen.getByText("Show 2 more notes")).toBeInTheDocument();
-    expect(details).not.toContainElement(screen.getByText("Note A."));
-    expect(details).not.toContainElement(screen.getByText("Note B."));
-    expect(details).toContainElement(screen.getByText("Note C."));
-    expect(details).toContainElement(screen.getByText("Note D."));
+    expect(container.querySelector("details")).toBeNull();
+    expect(screen.queryByText("Note B.")).not.toBeInTheDocument();
+    expect(
+      screen.queryByText("Another offer didn’t combine with the one already on your bag."),
+    ).not.toBeInTheDocument();
   });
 
-  it("keeps \"why an offer wasn't used\" notes under the bag rail's next step", () => {
+  it("shows the bag rail's next step without conflict notes (QA-82)", () => {
     const promo = snap({
       rejected: [
         { code: "A", reason: "PROMOTION_CONFLICT", message: "Note A." },
@@ -349,7 +324,7 @@ describe("P7 stacking presentation", () => {
     };
     render(<PromotionProgressRail surface="cart" />);
     expect(screen.getByText("Add 2 more items to get 10% off.")).toBeInTheDocument();
-    expect(screen.getByText("Note A.")).toBeInTheDocument();
+    expect(screen.queryByText("Note A.")).not.toBeInTheDocument();
   });
 
   it("does not sum shipping rows into the shipping discount", () => {
@@ -390,7 +365,7 @@ describe("P7 stacking presentation", () => {
     expect(screen.queryByText("Discount")).not.toBeInTheDocument();
   });
 
-  it("keeps a pending offer distinct from a conflict", () => {
+  it("shows a pending offer's step and no conflict note (QA-82)", () => {
     const promo = snap({
       rejected: [
         {
@@ -416,9 +391,10 @@ describe("P7 stacking presentation", () => {
         "Select an eligible delivery method at checkout to use this offer.",
       ),
     ).toBeInTheDocument();
+    // QA-82: offers the bag did not use are not listed to the shopper.
     expect(
-      screen.getByText("Another offer was applied instead."),
-    ).toBeInTheDocument();
+      screen.queryByText("Another offer was applied instead."),
+    ).not.toBeInTheDocument();
     expect(screen.queryByText(/unlocked/i)).not.toBeInTheDocument();
   });
 

@@ -4,7 +4,6 @@ import { useEffect, useRef, useState } from "react";
 import { formatMoney } from "@/lib/format/money";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import { useFreeShippingBar } from "../hooks/useFreeShippingBar";
-import { promotionConflictNotes } from "../utils/conflictNotes";
 import { isFreeShippingOffer } from "../types/promotions";
 import { offerQualificationMessage } from "../utils/qualificationCopy";
 import { setBundleNotes } from "../utils/setBundlePresentation";
@@ -23,17 +22,12 @@ import {
 /** Notes shown before "Show N more notes". */
 export const VISIBLE_NOTES = 2;
 
-export function PromotionUnlockNote({
-  surface = "cart",
-  conflictsOnly = false,
-}: {
-  surface?: string;
-  /**
-   * Only "why an offer wasn't used" notes, under a compact rail that already shows the next step
-   * and the delivery bar (gaps 23, 41, 80).
-   */
-  conflictsOnly?: boolean;
-}) {
+/**
+ * Free delivery and what the shopper can still reach. Never why an offer was not used: shoppers do
+ * not get a list of offers they did not receive (QA-82, the owner: "what shit presentation is
+ * this"); the reasons stay in the quote for the team. A typed code is answered at its field.
+ */
+export function PromotionUnlockNote({ surface = "cart" }: { surface?: string }) {
   const {
     freeDelivery,
     showBar,
@@ -59,16 +53,6 @@ export function PromotionUnlockNote({
     ? offerNotes.filter((entry) => !entry.freeShipping).map((entry) => entry.note)
     : qualificationNotes;
 
-  // Offers by code, so a conflict note names an automatic offer, not its internal code.
-  const offerNames = new Map(
-    offers.flatMap((offer) => {
-      const name = offer.title?.trim() || offer.label?.trim();
-      return name
-        ? [offer.code, offer.campaignCode].flatMap((code) => (code?.trim() ? [[code.trim().toUpperCase(), name] as const] : []))
-        : [];
-    }),
-  );
-  const conflicts = promotionConflictNotes(snapshot?.rejected, t, currency, offerNames);
   const bundleNotes = setBundleNotes(offers, snapshot);
 
   useEffect(() => {
@@ -80,25 +64,15 @@ export function PromotionUnlockNote({
     return () => window.clearTimeout(id);
   }, [unlocked]);
 
-  if (conflictsOnly) {
-    if (!conflicts.length) return null;
-    return (
-      <div className="mt-2" aria-live="polite">
-        <NoteList notes={conflicts} className={shipCopy[shipVariant(surface)]} t={t} />
-      </div>
-    );
-  }
-
   if (
     !showBar &&
     !qualificationNotes.length &&
-    !conflicts.length &&
     !bundleNotes.length
   )
     return null;
 
-  // Order: what to do next, then why an offer wasn't used, then bundle notes.
-  const notes = [...new Set([...extraNotes, ...conflicts, ...bundleNotes])];
+  // What to do next, then bundle notes.
+  const notes = [...new Set([...extraNotes, ...bundleNotes])];
 
   const variant = shipVariant(surface);
   const classes = shipBarClass(variant);

@@ -81,6 +81,8 @@ export type PromotionRejected = {
   winnerLabel?: string | null;
   winnerSaving?: string | null;
   offerSaving?: string | null;
+  /** True for a code the shopper typed; false for an automatic offer (QA-82). Older servers omit it. */
+  fromCode?: boolean | null;
 };
 
 /** Optional near-miss metadata. Present fields are read; unknown keys are ignored. */
