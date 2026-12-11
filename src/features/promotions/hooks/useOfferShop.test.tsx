@@ -122,6 +122,48 @@ describe("useOfferShop", () => {
     expect(result.current.addFailed).toBe(false);
   });
 
+  // QA-116: a quote stands only for the picks it was asked for. Two quick picks give one quote
+  // with both; until it is back, the last figures stay (pending) and nothing is "ready".
+  it("quotes two quick picks once, and never shows a quote for older picks as current", async () => {
+    api.shopperGet.mockResolvedValue(payload);
+    let answer!: (value: unknown) => void;
+    api.shopperPost.mockImplementation(
+      () => new Promise((resolve) => {
+        answer = resolve;
+      }),
+    );
+    const { result } = renderHook(() => useOfferShop("TRIO"), { wrapper });
+    await waitFor(() => expect(result.current.status).toBe("ready"));
+    const [g1, g2] = result.current.shop!.groups;
+
+    act(() => result.current.choose(g1, g1.products[0]));
+    act(() => result.current.choose(g2, g2.products[0]));
+    expect(result.current.unfilled).toEqual([]);
+    expect(result.current.pending).toBe(true);
+    expect(result.current.ready).toBe(false);
+
+    await waitFor(() => expect(api.shopperPost).toHaveBeenCalledTimes(1));
+    expect(api.shopperPost.mock.calls[0]?.[1]).toMatchObject({
+      selections: [
+        { groupId: "g1", sku: "A", quantity: 1 },
+        { groupId: "g2", sku: "C", quantity: 1 },
+      ],
+    });
+    await act(async () => {
+      answer({ yourTotal: "AED 80", beforeSavings: "AED 100", subtotalAmount: "100", savingsAmount: "20", totalAmount: "80", message: "Ready", readyToAdd: true, unavailable: [] });
+    });
+    expect(result.current.pending).toBe(false);
+    expect(result.current.total).toBe(80);
+    expect(result.current.ready).toBe(true);
+
+    // Removing a pick makes the quote stale at once: last figures stay, but not "ready".
+    act(() => result.current.removeSelection("g2", "C"));
+    expect(result.current.pending).toBe(true);
+    expect(result.current.ready).toBe(false);
+    expect(result.current.total).toBe(80);
+    expect(result.current.selections).toEqual([{ groupId: "g1", sku: "A", quantity: 1 }]);
+  });
+
   it("reports a failed add", async () => {
     api.shopperGet.mockResolvedValue(payload);
     api.shopperPost.mockResolvedValue({ yourTotal: "x", beforeSavings: "x", message: "", readyToAdd: true, unavailable: [] });
