@@ -159,6 +159,12 @@ export type PromotionGiftAward = {
 };
 
 /** Server Set Bundle progress. Display only — the website does not count sets. */
+/** What a bag line's bundle pill says, as facts (QA-122); the shopper's words come from these. */
+export type SetBundleLineFact =
+  | { kind: "BUNDLE_PART"; percentOff: string }
+  | { kind: "BUNDLE_PART_SET_PRICE"; setPrice: { amount: string; currency: string } }
+  | { kind: "BUNDLE_ITEM_PENDING"; stillNeeded: number };
+
 export type SetBundleProgress = {
   completedSets?: number;
   percentOff?: string;
@@ -167,14 +173,27 @@ export type SetBundleProgress = {
   lines?: Array<{
     ref?: string | null;
     sku?: string | null;
+    /** English, for the team only. */
     label?: string | null;
+    labelFact?: SetBundleLineFact | null;
   }>;
   /** Lines counted toward a set that still misses a slot. Not discounted yet. */
   pendingLines?: Array<{
     ref?: string | null;
     sku?: string | null;
     label?: string | null;
+    labelFact?: SetBundleLineFact | null;
   }>;
+  /** Where the set stands: which groups still miss pieces (names per language, QA-106). */
+  progress?: {
+    state?: string;
+    missing?: Array<{
+      slotId?: string;
+      slotName?: string;
+      slotNameTranslations?: Record<string, string>;
+      remaining?: number;
+    }>;
+  } | null;
 };
 
 export type PromotionOffer = {

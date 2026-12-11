@@ -141,6 +141,7 @@ export function useBagPage() {
     lines,
     orderedLines: mounted ? bag.orderedLines : [],
     bundleLabel: bag.bundleLabel,
+    bundlePill: bag.bundlePill,
     setLineQuantity: bag.setLineQuantity,
     removeLine: bag.removeLine,
     /** False until the browser-kept bag is read: show loading then, never "empty". */

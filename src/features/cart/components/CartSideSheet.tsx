@@ -32,7 +32,7 @@ import { atLineLimit, lineLimitNote } from "../utils/lineLimit";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import { useAddToCart } from "../hooks/useAddToCart";
 import { useBag } from "../hooks/useBag";
-import { bundleTags } from "../utils/bundleTags";
+import { BundleLinePill } from "@/features/promotions/components/BundleLinePill";
 import {
   CONFETTI_COLORS,
   CONFETTI_SHAPES,
@@ -73,9 +73,6 @@ import {
   drawerLineImg,
   drawerLineMeta,
   drawerLineName,
-  drawerLineNote,
-  drawerLineTag,
-  drawerLineTagStrong,
   drawerLinePrice,
   drawerLineQty,
   cartQtyLimit,
@@ -98,6 +95,7 @@ export function CartSideSheet() {
     lines,
     orderedLines,
     bundleLabel,
+    bundlePill,
     itemCount,
     syncing,
     quotePending,
@@ -330,20 +328,8 @@ export function CartSideSheet() {
                           <p className={drawerLineMeta}><bdi>{line.sizeLabel}</bdi></p>
                         ) : null}
                         <LineOfferTags snapshot={promotions} line={line} currency={currency} className="col-span-2 mt-1" />
-                        {bundle ? (
-                          <p className={drawerLineNote}>
-                            {bundleTags(bundle).map((tag) => (
-                              <span
-                                className={
-                                  tag.strong ? drawerLineTagStrong : drawerLineTag
-                                }
-                                key={tag.text}
-                              >
-                                {tag.text}
-                              </span>
-                            ))}
-                          </p>
-                        ) : null}
+                        {/* QA-122: one pill in the page language, sized to its words. */}
+                        {bundle ? <BundleLinePill pill={bundlePill(line)} className="col-span-2 mt-1" /> : null}
                         <div className={drawerLineActions}>
                           <div className={drawerLineQty}>
                             <button
