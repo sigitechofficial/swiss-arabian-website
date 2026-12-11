@@ -267,7 +267,6 @@ function AddressForm({
             control={control}
             render={({ field }) => (
               <PhoneNumberField
-                variant="account"
                 renderLabel={false}
                 label={t("address.phoneOptional")}
                 id="address-phone"

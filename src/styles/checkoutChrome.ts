@@ -48,16 +48,15 @@ export const cboxGrid =
 // The site's one text field, the same as styles/formField.ts (QA-51): colours from --field-line /
 // --field-invalid, a copper outline while typing.
 export const fld =
-  "flex flex-col gap-1.5 text-label font-normal text-[var(--ink,#241f1b)] [&>span]:text-caption [&>span]:font-normal [&>span]:tracking-[0.04em] [&>span]:text-[var(--ink-2,#5b5148)] [&>span]:uppercase [&_input]:min-h-[46px] [&_input]:rounded-lg [&_input:not([type=checkbox])]:border-0 [&_input:not([type=checkbox])]:shadow-[inset_0_0_0_0.5px_var(--field-line)] [&_input:not([type=checkbox])]:bg-transparent [&_input]:px-3.5 [&_input]:text-body-sm [&_input]:font-normal [&_input]:text-[var(--ink,#241f1b)] [&_input]:[font-family:inherit] [&_input]:outline-none focus:[&_input:not([type=checkbox])]:shadow-[inset_0_0_0_1px_var(--copper)] focus:[&_input:not([type=checkbox])]:ring-2 focus:[&_input:not([type=checkbox])]:ring-[var(--copper)]/25 focus:[&_input]:outline-none focus-visible:[&_input]:outline-none [&_select]:min-h-[46px] [&_select]:rounded-lg [&_select]:border-0 [&_select]:shadow-[inset_0_0_0_0.5px_var(--field-line)] [&_select]:bg-transparent [&_select]:px-3.5 [&_select]:text-body-sm [&_select]:font-normal [&_select]:text-[var(--ink,#241f1b)] [&_select]:[font-family:inherit] [&_select]:outline-none focus:[&_select]:outline-none [&_textarea]:min-h-[46px] [&_textarea]:rounded-lg [&_textarea]:border-0 [&_textarea]:shadow-[inset_0_0_0_0.5px_var(--field-line)] [&_textarea]:bg-transparent [&_textarea]:px-3.5 [&_textarea]:text-body-sm [&_textarea]:font-normal [&_textarea]:text-[var(--ink,#241f1b)] [&_textarea]:[font-family:inherit] [&_textarea]:outline-none focus:[&_textarea]:outline-none [&_input[aria-invalid=true]]:shadow-[inset_0_0_0_1px_var(--field-invalid)] [&_select[aria-invalid=true]]:shadow-[inset_0_0_0_1px_var(--field-invalid)] [&_input[type=checkbox]]:size-[18px] [&_input[type=checkbox]]:min-h-[18px] [&_input[type=checkbox]]:p-0 [&_input[type=checkbox]]:accent-copper max-[767px]:[&_input]:text-body-lg max-[767px]:[&_select]:text-body-lg max-[767px]:[&_textarea]:text-body-lg";
+  "flex flex-col gap-1.5 text-label font-normal text-[var(--ink)] [&>span]:field-label [&_input:not([type=checkbox])]:field-box [&_input:not([type=checkbox])]:field-text [&_select]:field-box [&_select]:field-text [&_textarea]:field-box [&_textarea]:field-text [&_textarea]:py-3 [&_input[type=checkbox]]:size-[18px] [&_input[type=checkbox]]:min-h-[18px] [&_input[type=checkbox]]:p-0 [&_input[type=checkbox]]:accent-copper";
 
 export const fldFull = `${fld} col-span-full`;
 
 /** A dropdown in a checkout form (shared Select / Combobox): the label as `fld`'s, the button as its inputs. */
 export const fldSelectRoot = "flex flex-col gap-1.5";
-export const fldSelectLabel =
-  "text-caption font-normal tracking-[0.04em] text-[var(--ink-2,#5b5148)] uppercase";
+export const fldSelectLabel = "field-label";
 export const fldSelectTrigger =
-  "flex min-h-[46px] w-full cursor-pointer items-center justify-between gap-2 rounded-lg border-0 bg-transparent px-3.5 text-start text-body-sm font-normal text-[var(--ink,#241f1b)] shadow-[inset_0_0_0_0.5px_var(--field-line)] outline-none [font-family:inherit] focus-visible:shadow-[inset_0_0_0_1px_var(--copper,#8c4435)] aria-expanded:shadow-[inset_0_0_0_1px_var(--copper,#8c4435)] aria-invalid:shadow-[inset_0_0_0_1px_var(--field-invalid)] max-[767px]:text-body-lg";
+  "flex w-full cursor-pointer items-center justify-between gap-2 text-start field-box field-text";
 
 export const fldCheck =
   `${fld} flex-row items-center gap-2.5 font-medium [&>span]:text-body-sm! [&>span]:tracking-normal! [&>span]:text-[var(--ink,#241f1b)]! [&>span]:normal-case!`;
@@ -66,12 +65,6 @@ export const fldHint =
   "text-caption font-normal tracking-normal text-[var(--ink-2,#5b5148)] normal-case";
 
 export const fldSelect = "relative [&_select]:w-full [&_select]:cursor-pointer [&_select]:appearance-none [&_select]:pe-9 [&_b]:pointer-events-none [&_b]:absolute [&_b]:top-1/2 [&_b]:inset-e-3.5 [&_b]:-translate-y-1/2 [&_b]:text-[var(--ink-2,#5b5148)]";
-
-/** Country trigger — a button, so color and font beat `.landing button`. */
-export const phoneCc =
-  "flex min-h-[46px] cursor-pointer items-center gap-2 rounded-lg border-0 bg-transparent px-3 text-body-sm! font-normal! text-[var(--ink,#241f1b)]! shadow-[inset_0_0_0_0.5px_#8a8a8a] [font-family:inherit]!";
-
-export const phoneNum = "min-w-0 flex-1";
 
 export const payOptions = "mb-4 grid gap-2.5";
 

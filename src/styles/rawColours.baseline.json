@@ -102,7 +102,7 @@
   "lib/storefront/MarketTimeZoneProvider.tsx": 1,
   "styles/accountChrome.ts": 72,
   "styles/cartChrome.ts": 64,
-  "styles/checkoutChrome.ts": 95,
+  "styles/checkoutChrome.ts": 85,
   "styles/landingChrome.ts": 40,
   "styles/pdpChrome.ts": 108,
   "styles/pdpReviewsChrome.ts": 50,

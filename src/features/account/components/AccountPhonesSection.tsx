@@ -223,7 +223,6 @@ export function AccountPhonesSection() {
             control={control}
             render={({ field }) => (
               <PhoneNumberField
-                variant="account"
                 id="new-phone"
                 label={t("account.phoneNumber")}
                 value={field.value ?? ""}

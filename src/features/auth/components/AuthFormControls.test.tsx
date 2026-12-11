@@ -15,7 +15,8 @@ describe("auth fields: visible focus and announced errors (UAE-G374)", () => {
   it("draws a focus ring on the box around the input", () => {
     render(<AuthField id="email" label="Email" />);
     const box = screen.getByLabelText("Email").parentElement as HTMLElement;
-    expect(box.className).toMatch(/focus-within:ring-2/);
+    // The ring is drawn by the shared field-box style (globals.css, QA-74).
+    expect(box.className).toMatch(/field-box/);
     expect(screen.getByLabelText("Email")).not.toHaveAttribute("aria-invalid");
   });
 
@@ -24,7 +25,7 @@ describe("auth fields: visible focus and announced errors (UAE-G374)", () => {
     const input = screen.getByLabelText("Password");
     expect(input).toHaveAttribute("aria-invalid", "true");
     expect(input).toHaveAccessibleDescription("Too short");
-    expect((input.parentElement as HTMLElement).className).toMatch(/focus-within:ring-2/);
+    expect((input.parentElement as HTMLElement).className).toMatch(/field-box/);
   });
 
   it("describes every code box by the code error", () => {
