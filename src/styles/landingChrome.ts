@@ -184,8 +184,13 @@ export const notesLabel =
 
 // Phones and touch screens swipe the row (the next card peeks in), so the arrow buttons would only
 // add a 70 px band under each row; mouse users keep them.
+/**
+ * The rail's arrows, on every screen (QA-45, the owner: "we used to have chevrons"). On phones a
+ * compact row: 44px buttons and a smaller gap above (the 10 Dec batch hid them to save the
+ * ~70px band they took).
+ */
 export const stripControls =
-  "mt-6 flex items-center justify-end max-[767px]:hidden [@media(hover:none)]:hidden";
+  "mt-6 flex items-center justify-end max-[767px]:mt-2 max-[767px]:[&_button]:size-11";
 
 export const stripArrows = "flex gap-2";
 

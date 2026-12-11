@@ -18,9 +18,16 @@ export function withHoverPicture(cardClass: string, hoverLoaded: boolean): strin
 
 export const gridCard = `${productCard} flex-none`;
 
-export const stripCard = `${productCard} flex-[0_0_clamp(190px,20vw,260px)] snap-start motion-reduce:transform-none!`;
+/**
+ * A rail card. Phones: two whole cards and a small, deliberate peek of the third (QA-45, the
+ * owner: "the second card cutting out isn't looking good"; at 190px the second card was cut
+ * through its picture and name). (100% - one 12px gap) / 2.15 is ~154px at 375.
+ */
+const railCardPhone = "max-[767px]:flex-[0_0_calc((100%-0.75rem)/2.15)]";
 
-export const trendCard = `group relative flex flex-[0_0_clamp(190px,20vw,260px)] snap-start flex-col overflow-hidden motion-reduce:transform-none!`;
+export const stripCard = `${productCard} flex-[0_0_clamp(190px,20vw,260px)] ${railCardPhone} snap-start motion-reduce:transform-none!`;
+
+export const trendCard = `group relative flex flex-[0_0_clamp(190px,20vw,260px)] ${railCardPhone} snap-start flex-col overflow-hidden motion-reduce:transform-none!`;
 
 const mediaFrame =
   "relative mb-4 aspect-[4/5] overflow-hidden rounded-[4px] bg-white shadow-[0_6px_20px_rgba(60,40,25,0.06)]";
@@ -125,4 +132,4 @@ export const cardNote = "mt-[2px] text-caption text-[var(--ink-2,#5b5148)]";
 export const trendBody = "pt-4";
 
 export const productStrip =
-  "m-0 flex list-none items-stretch gap-[clamp(1rem,2vw,1.5rem)] overflow-x-auto p-0 [scrollbar-width:none] snap-x snap-mandatory [scroll-padding-inline:0] rtl:[direction:rtl] [&::-webkit-scrollbar]:hidden";
+  "m-0 flex list-none items-stretch gap-[clamp(1rem,2vw,1.5rem)] max-[767px]:gap-3 overflow-x-auto p-0 [scrollbar-width:none] snap-x snap-mandatory [scroll-padding-inline:0] rtl:[direction:rtl] [&::-webkit-scrollbar]:hidden";

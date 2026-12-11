@@ -24,10 +24,19 @@ function smoothOrInstant(): ScrollBehavior {
  * Scrolls `strip` by `step` pixels towards its later items (`1`) or its earlier ones (`-1`).
  * The browser stops it at either end.
  */
+/**
+ * Moves a rail by one card (its first card's width plus the gap), so a tap on an arrow brings in
+ * exactly the next card on any screen (QA-45: phone cards are ~154px, a fixed 280px skipped
+ * past one). `step` is used when the rail has no card to measure.
+ */
 export function scrollStrip(strip: HTMLElement | null, direction: 1 | -1, step: number): void {
   if (!strip) return;
   const towardsLater = isRightToLeft(strip) ? -1 : 1;
-  strip.scrollBy({ left: direction * step * towardsLater, behavior: smoothOrInstant() });
+  const card = strip.firstElementChild;
+  const gap = Number.parseFloat(getComputedStyle(strip).columnGap) || 0;
+  const cardWidth = card instanceof HTMLElement ? card.getBoundingClientRect().width : 0;
+  const by = cardWidth > 0 ? cardWidth + gap : step;
+  strip.scrollBy({ left: direction * by * towardsLater, behavior: smoothOrInstant() });
 }
 
 /**
