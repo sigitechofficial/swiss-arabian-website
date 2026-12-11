@@ -334,14 +334,15 @@ export function SummaryRow({
   return (
     <div
       className={cx(
-        "flex justify-between text-[14px] leading-[1.4] mb-[3px]",
+        "flex justify-between gap-[12px] text-[14px] leading-[1.4] mb-[3px]",
         variant === "default" && "text-sapil-ink-2",
         variant === "save" && "text-sapil-sale",
         variant === "total" && "!text-[16px] !leading-[1.3] text-sapil-ink font-[600] mt-[8px] !mb-[10px] pt-[8px] border-t border-sapil-line",
       )}
     >
-      <span>{label}</span>
-      <span className="tabular-nums font-[600]">{value}</span>
+      {/* The label wraps, the amount keeps its line: nothing widens the drawer at 320px. */}
+      <span className="min-w-0 [overflow-wrap:anywhere]">{label}</span>
+      <span className="shrink-0 whitespace-nowrap text-end tabular-nums font-[600]">{value}</span>
     </div>
   );
 }

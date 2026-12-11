@@ -511,7 +511,7 @@ export function OrderSummary({
               row.tone === "save" ? "text-sapil-ok" : "text-sapil-ink-2",
             )}
           >
-            <dt>
+            <dt className="min-w-0 [overflow-wrap:anywhere]">
               {row.label}
               {row.sub ? <small className="block text-[12px] text-sapil-muted">{row.sub}</small> : null}
             </dt>

@@ -57,15 +57,17 @@ function AppliedList({
   return (
     <ul aria-label={t("bag.appliedOffers")} className={cx("list-none p-0 m-0 mb-[8px] grid gap-[4px]", className)} data-sapil="applied-offers">
       {rows.map((row) => (
+        // The name side takes the room left and wraps; the amount keeps its line (QA tester at 320: a
+        // long offer name pushed the row to 377px and the page scrolled sideways).
         <li key={row.key} className="flex justify-between gap-[12px] text-[13px] leading-[1.4]">
-          <span className="inline-flex items-center gap-[6px] text-sapil-ink-2 min-w-0">
-            <i aria-hidden="true" className="w-[6px] h-[6px] shrink-0 rounded-full bg-sapil-ok" />
+          <span className="flex min-w-0 flex-1 items-start gap-[6px] text-sapil-ink-2">
+            <i aria-hidden="true" className="mt-[6px] w-[6px] h-[6px] shrink-0 rounded-full bg-sapil-ok" />
             <span className="min-w-0">
-              <span className="block truncate">{row.label}</span>
+              <bdi className="block [overflow-wrap:anywhere]">{row.label}</bdi>
               {endsOf(row.code) ? <span className="block text-[12px] opacity-80">{endsOf(row.code)}</span> : null}
             </span>
           </span>
-          <span className="shrink-0 font-[600] text-sapil-ok tabular-nums">
+          <span className="max-w-[55%] shrink-0 text-end font-[600] text-sapil-ok tabular-nums">
             {row.kind === "applied" ? (
               <>
                 {t("bag.appliedRow")} · {money(row.amount, currency)}
