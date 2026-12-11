@@ -13,6 +13,7 @@ import { merchKeys } from "../api/merch.keys";
 import { fetchBagAddOns } from "../api/merch.service";
 import type { RailSource } from "../types/merch";
 import { merchCardToSummary } from "../utils/merchCardToSummary";
+import { useQuickAddPicks } from "./useQuickAddPicks";
 
 /** A "Don't miss this" card and the rail it came from (QA-70). */
 export type BagAddOnProduct = CatalogProduct & { railSource: RailSource };
@@ -30,8 +31,16 @@ export function railSourceOf(product: CatalogProduct): RailSource | null {
  *
  * Asks again whenever the bag's products, its subtotal or its free-delivery gap change. A product
  * that lands in the bag leaves the rail at once (before the new answer), so adding a card removes it.
+ *
+ * `excludeQuickAdd` (the bag page, where the offer quick-add list shows too): the rail leaves out
+ * that list's products, so a shopper sees one product in one list. The server leaves them out and
+ * refills the rail; the first request waits for the bag's offers (fail open, `useQuickAddPicks`).
+ * `loading`: the first answer is not in yet (the page keeps the rail's place).
  */
-export function useBagAddOns({ enabled = true }: { enabled?: boolean } = {}): BagAddOnProduct[] {
+export function useBagAddOnsState({
+  enabled = true,
+  excludeQuickAdd = false,
+}: { enabled?: boolean; excludeQuickAdd?: boolean } = {}): { products: BagAddOnProduct[]; loading: boolean } {
   const zoneCode = useUiStore((s) => s.catalogContext?.zoneCode);
   const currencyCode = useUiStore((s) => s.catalogContext?.currencyCode);
   const languageCode = useUiStore((s) => s.catalogContext?.languageCode);
@@ -42,31 +51,43 @@ export function useBagAddOns({ enabled = true }: { enabled?: boolean } = {}): Ba
     freeDelivery?.state === "IN_PROGRESS" && freeDelivery.remaining != null
       ? String(freeDelivery.remaining)
       : null;
+  const quickAdd = useQuickAddPicks();
+  const excluded = excludeQuickAdd ? quickAdd.ids : NO_IDS;
+  const excludedKey = excluded.join(",");
 
   const productIds = useMemo(
     () => [...new Set(lines.map((l) => l.productId).filter((id): id is string => Boolean(id)))].sort(),
     [lines],
   );
   const idsKey = productIds.join(",");
+  const active = enabled && Boolean(zoneCode) && lines.length > 0;
+  const ready = !excludeQuickAdd || quickAdd.settled;
 
   const query = useApiQuery(
-    merchKeys.bagAddOns(zoneCode, currencyCode, languageCode, idsKey, subtotal, remaining),
-    () => fetchBagAddOns({ productIds, bagSubtotal: subtotal, freeDeliveryRemaining: remaining }),
+    merchKeys.bagAddOns(zoneCode, currencyCode, languageCode, idsKey, subtotal, remaining, excludedKey),
+    () =>
+      fetchBagAddOns({
+        productIds,
+        excludeProductIds: excluded,
+        bagSubtotal: subtotal,
+        freeDeliveryRemaining: remaining,
+      }),
     {
-      enabled: enabled && Boolean(zoneCode) && lines.length > 0,
+      enabled: active && ready,
       staleTime: 60_000,
       placeholderData: keepPreviousData,
     },
   );
 
-  return useMemo(() => {
+  const shownElsewhere = excludeQuickAdd ? quickAdd.shownIds : NO_ID_SET;
+  const products = useMemo(() => {
     const inBagIds = new Set(productIds);
     const inBagSlugs = new Set(lines.map((l) => l.slug).filter(Boolean));
     const inBagSkus = new Set(lines.map((l) => l.variantId).filter(Boolean));
     const fallbackCurrency = firstCurrencyCode(query.data?.context.currencyCode, currencyCode);
     const out: BagAddOnProduct[] = [];
     for (const card of query.data?.products ?? []) {
-      if (inBagIds.has(card.productId)) continue;
+      if (inBagIds.has(card.productId) || shownElsewhere.has(card.productId)) continue;
       if (card.sku && inBagSkus.has(card.sku)) continue;
       if (card.variantId && inBagSkus.has(card.variantId)) continue;
       const summary = merchCardToSummary(card, fallbackCurrency);
@@ -74,5 +95,15 @@ export function useBagAddOns({ enabled = true }: { enabled?: boolean } = {}): Ba
       out.push({ ...toCatalogProduct(summary), railSource: card.railSource });
     }
     return out;
-  }, [currencyCode, lines, productIds, query.data]);
+  }, [currencyCode, lines, productIds, query.data, shownElsewhere]);
+
+  return { products, loading: active && query.data === undefined && (!ready || query.isFetching) };
+}
+
+const NO_IDS: string[] = [];
+const NO_ID_SET: ReadonlySet<string> = new Set();
+
+/** The rail's cards (checkout: no other list to leave out). See `useBagAddOnsState`. */
+export function useBagAddOns(options: { enabled?: boolean; excludeQuickAdd?: boolean } = {}): BagAddOnProduct[] {
+  return useBagAddOnsState(options).products;
 }

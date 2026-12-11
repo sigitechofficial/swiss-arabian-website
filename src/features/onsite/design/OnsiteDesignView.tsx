@@ -196,6 +196,9 @@ function useColors(custom: { fg: string; bg: string }, brand: { fg: string; bg: 
 
 /** The smallest touch target (WCAG 2.5.5, the site's own buttons). */
 const TOUCH = 44;
+
+/** Space between a bar's last item and its close button, so a near miss never closes the bar. */
+const CLOSE_GAP = 8;
 const BUTTON_PADDING = { sm: "8px 16px", md: "11px 22px", lg: "14px 30px" } as const;
 const BUTTON_FONT = { sm: 13, md: 14, lg: 16 } as const;
 const Z_INDEX = 220;
@@ -963,15 +966,18 @@ export function OnsiteDesignView({
     flexDirection: inSlot ? (expanded ? "column" : "row") : isBar && !mobile ? "row" : "column",
     flexWrap: isBar && !inSlot ? "wrap" : "nowrap",
     alignItems: inSlot ? "center" : isBar && !mobile ? "center" : "stretch",
-    justifyContent: isBar ? "center" : undefined,
+    // "safe": when the line is fuller than the screen it starts at the edge instead of spilling past
+    // both ends (it spilled into the ×'s space at 320/375).
+    justifyContent: isBar ? (inSlot ? "safe center" : "center") : undefined,
     gap: inSlot ? 10 : layout.gap,
     // The header's top bar adds its own 6px above and below: one line stays within 44px (QA-90).
     minHeight: inSlot ? 32 : undefined,
     overflow: inSlot && !expanded ? "hidden" : undefined,
     flex: 1,
     minWidth: 0,
-    // The × keeps its own 44px at the line's end: text and timer never run under it (QA-109).
-    paddingInlineEnd: inSlot ? TOUCH : layout.showClose && isBar ? 44 : undefined,
+    // The × keeps its own 44px at the line's end plus a gap, so a tap on the timer never lands on it
+    // (QA-109).
+    paddingInlineEnd: inSlot ? TOUCH + CLOSE_GAP : layout.showClose && isBar ? 44 : undefined,
   };
 
   const mediaHeight = media ? (split ? "auto" : media.position === "top" ? media.size : 160) : 0;

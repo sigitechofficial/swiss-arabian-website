@@ -160,11 +160,14 @@ const EMPTY_BAG_ADD_ONS: BagAddOnsView = {
  */
 export async function fetchBagAddOns(input: {
   productIds: readonly string[];
+  /** Products another list on the page shows (the offer quick-add picks): left out, rail refilled. */
+  excludeProductIds?: readonly string[];
   bagSubtotal: number | null;
   freeDeliveryRemaining: string | number | null;
 }): Promise<BagAddOnsView> {
   const qs = new URLSearchParams(storefrontContextQuery());
   if (input.productIds.length) qs.set("productIds", input.productIds.join(","));
+  if (input.excludeProductIds?.length) qs.set("excludeProductIds", [...input.excludeProductIds].sort().join(","));
   if (input.bagSubtotal != null && input.bagSubtotal > 0) qs.set("bagSubtotal", String(input.bagSubtotal));
   const remaining = input.freeDeliveryRemaining == null ? "" : String(input.freeDeliveryRemaining).trim();
   if (/^\d+(\.\d+)?$/.test(remaining) && Number(remaining) > 0) qs.set("freeDeliveryRemaining", remaining);

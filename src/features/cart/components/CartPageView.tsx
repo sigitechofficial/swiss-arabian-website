@@ -4,7 +4,7 @@ import { PageLoading } from "@/components/ui/PageLoading";
 import { useRef, useState } from "react";
 import { LocaleLink } from "@/lib/i18n/LocaleLink";
 import { Minus, Plus, ShoppingBag } from "lucide-react";
-import { railSourceOf, useBagAddOns } from "@/features/merchandising";
+import { railSourceOf, useBagAddOnsState } from "@/features/merchandising";
 import {
   concentrationLabel,
   type CatalogProduct,
@@ -79,7 +79,7 @@ import {
   PromotionProgressRail,
   PromotionQuickAdd,
 } from "@/features/promotions";
-import { MissThisSwiper } from "./MissThisSwiper";
+import { MissThisSlot, MissThisSwiper } from "./MissThisSwiper";
 import { OnSaleNote } from "@/features/promotions/components/OnSaleNote";
 import { CartTabbyPromo } from "./CartTabbyPromo";
 import { CartTamaraPromo } from "./CartTamaraPromo";
@@ -170,7 +170,8 @@ export function CartPageView() {
   });
 
   // The market's "Don't miss this" rail for this bag: pinned, bought together, add-ons (QA-70).
-  const missThis = useBagAddOns();
+  // Never a product the offer quick-add list below shows: one product, one list.
+  const { products: missThis, loading: missThisLoading } = useBagAddOnsState({ excludeQuickAdd: true });
 
   // Instant: the line lands in the bag now; the API sync runs behind.
   function addFromCart(product: CatalogProduct) {
@@ -476,6 +477,9 @@ export function CartPageView() {
                     addingSlug={null}
                     onAdd={(p) => addFromCart(p)}
                   />
+                ) : missThisLoading ? (
+                  // The rail's place while its first answer loads: nothing below jumps when it lands.
+                  <MissThisSlot />
                 ) : null}
                 <PromotionQuickAdd surface="cart" />
               </div>

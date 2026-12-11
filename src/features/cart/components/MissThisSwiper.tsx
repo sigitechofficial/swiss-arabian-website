@@ -143,3 +143,11 @@ export function MissThisSwiper({
     </div>
   );
 }
+
+/**
+ * The rail's place while its first answer loads (QA-70): the rail's own frame at its height
+ * (101px at every width: title row and one row of cards), so nothing under it jumps when it lands.
+ */
+export function MissThisSlot() {
+  return <div className={`${checkoutMiss} min-h-[101px]`} aria-hidden="true" data-testid="miss-this-slot" />;
+}

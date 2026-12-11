@@ -122,7 +122,7 @@ export function OfferShop({ code }: { code: string }) {
                           <button
                             type="button"
                             className="absolute top-1 end-1 grid size-5 cursor-pointer place-items-center rounded-full border-0 bg-white/90 p-0 text-[#1c1917]"
-                            aria-label={`${shop.copy.remove} ${product?.title ?? chosen.sku}`}
+                            aria-label={t("bundle.removeOne", { name: product?.title ?? chosen.sku })}
                             onClick={() =>
                               removeSelection(group.id, chosen.sku)
                             }
@@ -247,10 +247,11 @@ export function OfferShop({ code }: { code: string }) {
                 role="list"
               >
                 {group.products.map((product) => {
-                  const selected = selections.some(
-                    (row) =>
-                      row.groupId === group.id && row.sku === product.sku,
-                  );
+                  const count = offer.pickedCount(group.id, product.sku);
+                  const selected = count > 0;
+                  // QA-117: in a group of several pieces a product can be picked again; its card shows
+                  // how many are in the bundle from the first pick, with − and +.
+                  const repeats = group.selectionMode === "many" && (group.requiredQuantity ?? 2) > 1;
                   const locked = full && !selected;
                   const disabled = !product.inStock || locked;
                   const label = !product.inStock
@@ -304,6 +305,30 @@ export function OfferShop({ code }: { code: string }) {
                             {productPrice(product, currency)}
                           </p>
                         ) : null}
+                        {repeats && selected ? (
+                          <div className="mt-3 flex min-h-11 w-full items-center justify-between rounded-full border border-copper bg-white text-copper">
+                            <button
+                              type="button"
+                              className="grid size-11 shrink-0 cursor-pointer place-items-center rounded-full border-0 bg-transparent p-0 text-body text-copper"
+                              aria-label={t("bundle.removeOne", { name: product.title })}
+                              onClick={() => removeSelection(group.id, product.sku)}
+                            >
+                              −
+                            </button>
+                            <span className="min-w-0 truncate text-caption font-semibold tracking-[0.06em] uppercase" aria-live="polite">
+                              {t("bundle.inBundle", { count })}
+                            </span>
+                            <button
+                              type="button"
+                              className="grid size-11 shrink-0 cursor-pointer place-items-center rounded-full border-0 bg-transparent p-0 text-body text-copper disabled:cursor-not-allowed disabled:opacity-35"
+                              aria-label={t("bundle.addOne", { name: product.title })}
+                              disabled={full || !product.inStock}
+                              onClick={() => choose(group, product)}
+                            >
+                              +
+                            </button>
+                          </div>
+                        ) : (
                         <button
                           type="button"
                           className={`mt-3 inline-flex min-h-11 w-full items-center justify-center rounded-full px-3 text-caption font-semibold tracking-[0.06em] uppercase ${
@@ -323,6 +348,7 @@ export function OfferShop({ code }: { code: string }) {
                         >
                           {label}
                         </button>
+                        )}
                       </div>
                     </li>
                   );
