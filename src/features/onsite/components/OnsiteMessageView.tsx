@@ -1,5 +1,6 @@
 "use client";
 
+import { BottomSheet } from "@/components/ui/BottomSheet";
 import { ModalDialog } from "@/components/ui/ModalDialog";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import { useRef, useSyncExternalStore } from "react";
@@ -33,12 +34,10 @@ function useDevice(): OnsiteDevice {
   );
 }
 
-/** A campaign designed in the admin playground. */
-function DesignedMessage({ message, onDismiss, onCta, onLead }: Props) {
+/** The drawing's own words in the page's language (the design's text is the campaign's). */
+function useDesignWords(): OnsiteDesignWords {
   const t = useShopCopy();
-  const device = useDevice();
-  // The drawing's own words in the page's language (the design's text is the campaign's).
-  const words: OnsiteDesignWords = {
+  return {
     invalidEmail: t("onsite.words.invalidEmail"),
     phoneRequired: t("onsite.words.phoneRequired"),
     consentRequired: t("onsite.words.consentRequired"),
@@ -53,9 +52,28 @@ function DesignedMessage({ message, onDismiss, onCta, onLead }: Props) {
     message: t("onsite.words.message"),
     confirmEmailToUse: t("onsite.words.confirmEmailToUse"),
   };
+}
+
+/**
+ * A campaign designed in the admin playground. On a phone a popup or slide-in opens as the site's
+ * bottom sheet (grab handle, 44px close; QA-88); elsewhere it is drawn as designed.
+ */
+function DesignedMessage({ message, onDismiss, onCta, onLead }: Props) {
+  const device = useDevice();
+  const words = useDesignWords();
+  const design = message.design!;
+  if (device === "mobile" && design.layout.type !== "bar") {
+    return (
+      <BottomSheet open onClose={onDismiss} title={words.message} bare>
+        <div data-onsite-message="SHEET">
+          <OnsiteDesignView design={design} device={device} frame="sheet" onClose={onDismiss} onCta={onCta} onLead={onLead} words={words} />
+        </div>
+      </BottomSheet>
+    );
+  }
   return (
     <OnsiteDesignView
-      design={message.design!}
+      design={design}
       device={device}
       frame="viewport"
       onClose={onDismiss}
@@ -63,6 +81,70 @@ function DesignedMessage({ message, onDismiss, onCta, onLead }: Props) {
       onLead={onLead}
       words={words}
     />
+  );
+}
+
+/**
+ * A campaign bar (QA-90). `slot`: in the header's announcement slot, one line in the announcement
+ * bar's own look (≤44px on phones, ≤40px on larger screens), the site's announcement hidden while it
+ * shows. `bottom`: a page without that slot draws it along the bottom of the screen, never over the
+ * header.
+ */
+export function OnsiteBarView({
+  message,
+  onDismiss,
+  onCta,
+  placement,
+}: {
+  message: OnsiteMessage;
+  onDismiss: () => void;
+  onCta: () => void;
+  placement: "slot" | "bottom";
+}) {
+  const t = useShopCopy();
+  const device = useDevice();
+  const words = useDesignWords();
+  // A plain bar is named by its title; a designed one by the drawing's own word.
+  const label = message.design ? words.message : message.title;
+  const line = message.design ? (
+    <OnsiteDesignView design={message.design} device={device} frame="slot" onClose={onDismiss} onCta={onCta} words={words} />
+  ) : (
+    <div className="relative flex min-h-9 w-full min-w-0 items-center justify-center gap-3 pe-11 text-center">
+      <p className="m-0 min-w-0 truncate">
+        <strong className="font-medium">{message.title}</strong>
+        {message.body ? <span className="ms-2 opacity-90">{message.body}</span> : null}
+      </p>
+      {message.ctaLabel && message.ctaUrl ? (
+        <a href={message.ctaUrl} onClick={onCta} className="shrink-0 whitespace-nowrap underline" data-onsite-cta>
+          {message.ctaLabel}
+        </a>
+      ) : null}
+      <button
+        type="button"
+        onClick={onDismiss}
+        aria-label={t("promo.close")}
+        className="absolute end-0 top-1/2 flex size-11 -translate-y-1/2 cursor-pointer items-center justify-center text-lg leading-none"
+      >
+        ×
+      </button>
+    </div>
+  );
+  if (placement === "slot") {
+    return (
+      <div role="region" aria-label={label} data-onsite-message="BAR" className="flex w-full min-w-0 items-center">
+        {line}
+      </div>
+    );
+  }
+  return (
+    <div
+      role="region"
+      aria-label={label}
+      data-onsite-message="BAR"
+      className="fixed inset-x-0 bottom-0 z-[210] flex items-center bg-[var(--brand-accent)] px-4 pb-[env(safe-area-inset-bottom)] text-[var(--brand-on-accent,#fff)]"
+    >
+      {line}
+    </div>
   );
 }
 
@@ -75,8 +157,8 @@ type Props = {
 };
 
 /**
- * Renders the message the backend chose. A popup is a dialog (focus moves to Close, Escape and a
- * click outside dismiss it); a banner is a bar under the header. No rule logic lives here.
+ * Renders a popup or slide-in the backend chose. A popup is a dialog (focus moves to Close, Escape
+ * and a click outside dismiss it); bars are drawn by OnsiteBarView. No rule logic lives here.
  */
 export function OnsiteMessageView(props: Props) {
   if (props.message.design) return <DesignedMessage {...props} />;
@@ -100,30 +182,7 @@ function PlainMessage({ message, onDismiss, onCta }: Props) {
       </a>
     ) : null;
 
-  if (!isPopup) {
-    return (
-      <div
-        role="region"
-        aria-label={message.title}
-        data-onsite-message="BANNER"
-        // Above the fixed site header (z-200) and anchored to the bottom, so it never hides the menu.
-        className="fixed inset-x-0 bottom-0 z-[210] flex items-center justify-center gap-4 bg-brand-ink px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] text-sm text-white"
-      >
-        <p className="m-0">
-          <strong className="font-medium">{message.title}</strong>
-          {message.body ? <span className="ms-2 opacity-90">{message.body}</span> : null}
-        </p>
-        {message.ctaLabel && message.ctaUrl ? (
-          <a href={message.ctaUrl} onClick={onCta} className="underline" data-onsite-cta>
-            {message.ctaLabel}
-          </a>
-        ) : null}
-        <button type="button" onClick={onDismiss} aria-label={t("promo.close")} className="ms-2 cursor-pointer text-lg leading-none">
-          ×
-        </button>
-      </div>
-    );
-  }
+  if (!isPopup) return <OnsiteBarView message={message} onDismiss={onDismiss} onCta={onCta} placement="bottom" />;
 
   return (
     // One modal dialog (UAE-G373): focus on Close and kept inside, page behind inert, Escape dismisses.
@@ -144,7 +203,7 @@ function PlainMessage({ message, onDismiss, onCta }: Props) {
           type="button"
           onClick={onDismiss}
           aria-label={t("promo.close")}
-          className="absolute end-3 top-3 flex size-8 cursor-pointer items-center justify-center rounded-full text-xl leading-none hover:bg-black/5"
+          className="absolute end-1 top-1 flex size-11 cursor-pointer items-center justify-center rounded-full text-xl leading-none hover:bg-black/5"
         >
           ×
         </button>

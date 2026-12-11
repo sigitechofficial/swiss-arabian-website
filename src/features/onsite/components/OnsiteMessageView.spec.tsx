@@ -91,3 +91,31 @@ describe("OnsiteMessageView banner", () => {
     expect(onDismiss).toHaveBeenCalledTimes(1);
   });
 });
+
+describe("campaign bars are page chrome (QA-90)", () => {
+  const banner: OnsiteMessage = { ...popup, slot: "BANNER", visitSlot: "BAR" };
+
+  it("takes the announcement's place in the header slot, and gives it back when closed", async () => {
+    const { OnsiteAnnouncementSlot } = await import("./OnsiteAnnouncementSlot");
+    const { setOnsiteBar } = await import("../lib/onsiteBar");
+    const { act } = await import("@testing-library/react");
+    render(
+      <OnsiteAnnouncementSlot>
+        <p>Free delivery over AED 100</p>
+      </OnsiteAnnouncementSlot>,
+    );
+    expect(screen.getByText("Free delivery over AED 100")).toBeInTheDocument();
+    act(() => setOnsiteBar({ message: banner, onDismiss: vi.fn(), onCta: vi.fn() }));
+    expect(screen.queryByText("Free delivery over AED 100")).toBeNull();
+    const bar = screen.getByRole("region", { name: "Welcome" });
+    // In the header: not fixed over the page.
+    expect(bar.className).not.toContain("fixed");
+    act(() => setOnsiteBar(null));
+    expect(screen.getByText("Free delivery over AED 100")).toBeInTheDocument();
+  });
+
+  it("has a 44px close", () => {
+    render(<OnsiteMessageView message={banner} onDismiss={vi.fn()} onCta={vi.fn()} />);
+    expect(screen.getByRole("button", { name: "Close" }).className).toContain("size-11");
+  });
+});
