@@ -73,7 +73,7 @@ export function OfferShopBar({
       </p>
       <button
         type="button"
-        className={`flex min-h-11 min-w-0 flex-1 items-center justify-center rounded-full border-0 px-3 text-label font-semibold tracking-[0.04em] whitespace-nowrap text-white uppercase ${ready ? "cursor-pointer bg-copper hover:bg-copper-deep" : "cursor-not-allowed bg-[#e7b2a8]"}`}
+        className={`flex min-h-11 min-w-0 flex-1 items-center justify-center rounded-full border-0 px-3 text-label font-semibold tracking-[0.04em] whitespace-nowrap text-white uppercase ${ready ? "cursor-pointer bg-copper hover:bg-copper-deep" : "cursor-not-allowed bg-copper/45"}`}
         disabled={!ready}
         aria-describedby={statusId}
         onClick={onAdd}
