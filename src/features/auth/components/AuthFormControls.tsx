@@ -5,6 +5,7 @@ import { toast } from "@/components/ui/Toaster";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import { PasswordRevealButton } from "@/components/ui/PasswordRevealButton";
 import { useSiteIntegrations } from "@/lib/site/SiteIntegrationsProvider";
+import { fieldBox, fieldBoxInvalid, fieldInput, fieldLabel } from "@/styles/formField";
 
 type AuthFieldProps = InputHTMLAttributes<HTMLInputElement> & {
   label: string;
@@ -16,10 +17,9 @@ type AuthFieldProps = InputHTMLAttributes<HTMLInputElement> & {
  * The bordered box around an auth input: a visible ring while the input has focus (the input itself
  * draws no outline) and the error colour when the field is invalid (UAE-G374).
  */
-function fieldBox(error: string | undefined): string {
-  return `rounded-[10px] border bg-surface focus-within:ring-2 focus-within:ring-[var(--sa-border-focus)] ${
-    error ? "border-[var(--sa-action-danger)]" : "border-sa-input focus-within:border-[var(--sa-border-focus)]"
-  }`;
+/** The site's one field look (styles/formField.ts), the same as checkout's (QA-51). */
+function boxFor(error: string | undefined): string {
+  return error ? fieldBoxInvalid : fieldBox;
 }
 
 /** Ids of the hint and error lines an input is described by (screen readers read them with it). */
@@ -37,16 +37,16 @@ export const AuthField = forwardRef<HTMLInputElement, AuthFieldProps>(function A
   const messageId = useId();
   return (
     <div className="flex w-full flex-col gap-1">
-      <label htmlFor={id} className="text-caption font-normal leading-normal text-sa-secondary">
+      <label htmlFor={id} className={fieldLabel}>
         {label}
       </label>
-      <div className={fieldBox(error)}>
+      <div className={boxFor(error)}>
         <input
           ref={ref}
           id={id}
           aria-invalid={error ? true : undefined}
           aria-describedby={describedBy(messageId, hint, error)}
-          className={`block w-full appearance-none border-0 bg-transparent px-4 py-2.5 text-sm font-normal text-sa-primary shadow-none outline-none ring-0 placeholder:text-sa-muted focus:outline-none focus:ring-0 focus-visible:outline-none sm:text-caption ${className ?? ""}`}
+          className={`${fieldInput} ${className ?? ""}`}
           {...props}
         />
       </div>
@@ -75,17 +75,17 @@ export const AuthPasswordField = forwardRef<HTMLInputElement, AuthFieldProps>(fu
 
   return (
     <div className="flex w-full flex-col gap-1">
-      <label htmlFor={id} className="text-caption font-normal leading-normal text-sa-secondary">
+      <label htmlFor={id} className={fieldLabel}>
         {label}
       </label>
-      <div className={`flex items-center ${fieldBox(error)}`}>
+      <div className={boxFor(error)}>
         <input
           ref={ref}
           id={id}
           type={visible ? "text" : "password"}
           aria-invalid={error ? true : undefined}
           aria-describedby={describedBy(messageId, null, error)}
-          className={`min-w-0 flex-1 appearance-none border-0 bg-transparent py-2.5 ps-4 pe-2 text-sm font-normal text-sa-primary shadow-none outline-none ring-0 placeholder:text-sa-muted focus:outline-none focus:ring-0 focus-visible:outline-none sm:text-caption ${className ?? ""}`}
+          className={`${fieldInput} pe-2 ${className ?? ""}`}
           {...props}
         />
         <PasswordRevealButton

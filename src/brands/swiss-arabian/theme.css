@@ -18,6 +18,9 @@
   --ink: #241f1b;
   --ink-2: #5b5148;
   --line: #d9ccb4;
+  /* Text fields (styles/formField.ts, checkout's fld): their outline and an invalid one's (QA-51). */
+  --field-line: #8a8a8a;
+  --field-invalid: #b42318;
   --gold: #b98a4b;
   --white: #ffffff;
   --sa-bg-page: #faf6ee;
