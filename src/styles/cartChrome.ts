@@ -458,7 +458,7 @@ export const shipTrack = {
 
 export const shipFill = {
   drawer:
-    "relative h-full w-0 origin-left rounded-[inherit] bg-[var(--copper,#8c4435)] transition-[width,background-color] duration-[350ms] ease-[ease] group-data-[free]/ship:bg-[linear-gradient(90deg,#1e6a3c_0%,#3aa05a_48%,#c9a227_78%,#2f7d4a_100%)] group-data-[whoop]/ship:animate-ship-whoop-bar group-data-[whoop]/ship:after:absolute group-data-[whoop]/ship:after:inset-0 group-data-[whoop]/ship:after:animate-ship-whoop-shine group-data-[whoop]/ship:after:rounded-[inherit] group-data-[whoop]/ship:after:bg-[linear-gradient(105deg,transparent_28%,rgba(255,248,230,0.7)_50%,transparent_72%)] motion-reduce:animate-none motion-reduce:after:hidden",
+    "relative h-full w-0 origin-left rounded-[inherit] bg-[var(--copper,#8c4435)] transition-[width,background-color] duration-[350ms] ease-[ease] group-data-[free]/ship:bg-[linear-gradient(to_right,#1e6a3c_0%,#3aa05a_48%,#c9a227_78%,#2f7d4a_100%)] rtl:group-data-[free]/ship:bg-[linear-gradient(to_left,#1e6a3c_0%,#3aa05a_48%,#c9a227_78%,#2f7d4a_100%)] group-data-[whoop]/ship:animate-ship-whoop-bar group-data-[whoop]/ship:after:absolute group-data-[whoop]/ship:after:inset-0 group-data-[whoop]/ship:after:animate-ship-whoop-shine group-data-[whoop]/ship:after:rounded-[inherit] group-data-[whoop]/ship:after:bg-[linear-gradient(105deg,transparent_28%,rgba(255,248,230,0.7)_50%,transparent_72%)] motion-reduce:animate-none motion-reduce:after:hidden",
   banner:
     "h-full w-0 rounded-[inherit] bg-[var(--copper)] transition-[width] duration-[350ms] ease-[var(--ease,ease)] group-data-[free]/ship:bg-[#2f7d4a]",
   checkout:

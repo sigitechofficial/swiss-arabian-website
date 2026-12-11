@@ -107,7 +107,7 @@ export function PromotionUnlockNote({ surface = "cart" }: { surface?: string }) 
             {unlocked ? (
               <span className={`${shipWhoopCheck} shrink-0`} aria-hidden="true" />
             ) : null}
-            <p className={`${shipCopy[variant]} ${unlocked ? shipCopyFree : ""} m-0 min-w-0 flex-1 truncate text-label! font-normal!`}>
+            <p className={`${shipCopy[variant]} ${unlocked ? shipCopyFree : ""} m-0! min-w-0 flex-1 truncate text-label! leading-[18px]! font-normal!`}>
               {unlocked ? unlockedCopy : barCopy}
             </p>
             {threshold != null && !unlocked ? (
@@ -120,7 +120,7 @@ export function PromotionUnlockNote({ surface = "cart" }: { surface?: string }) 
             ) : null}
           </div>
           <div
-            className={`${shipTrack[variant]} relative mt-2.5 overflow-visible`}
+            className={`${shipTrack[variant]} relative mt-5 overflow-visible`}
             data-ship-track=""
             role="progressbar"
             aria-valuemin={0}
@@ -185,14 +185,17 @@ function NoteList({
  */
 function DeliveryVan({ percent }: { percent: number }) {
   const at = Math.max(0, Math.min(100, percent));
+  // The van stands on the bar (wheels on its top edge) with its front at the fill's leading edge,
+  // never past the bar's end or before its start: clamp(0, at% − van width, 100% − van width).
+  // Mirrored on right-to-left pages, where the fill grows from the right.
   return (
     <span
-      className="pointer-events-none absolute top-1/2 -translate-y-1/2 transition-[inset-inline-start] duration-700 ease-out motion-reduce:transition-none"
-      style={{ insetInlineStart: `calc(${at}% - ${at >= 100 ? 22 : 11}px)` }}
+      className="pointer-events-none absolute bottom-full mb-px transition-[inset-inline-start] duration-700 ease-out motion-reduce:transition-none"
+      style={{ insetInlineStart: `clamp(0px, calc(${at}% - 22px), calc(100% - 22px))` }}
       aria-hidden="true"
     >
-      <svg viewBox="0 0 22 14" className="h-3.5 w-[22px] text-[var(--ink)] rtl:-scale-x-100" fill="none" stroke="currentColor" strokeWidth="1.2" strokeLinejoin="round">
-        <path d="M1.5 2.5h11v8h-11zM12.5 5.5h4l3 3v2h-7z" fill="var(--cream)" />
+      <svg viewBox="0 0 22 14" className="block h-3.5 w-[22px] text-[var(--ink)] rtl:-scale-x-100" fill="none" stroke="currentColor" strokeWidth="1.2" strokeLinejoin="round">
+        <path d="M1.5 1.5h11v8h-11zM12.5 4.5h4l3.5 3.5v1.5h-7.5z" fill="var(--cream)" />
         <circle cx="5" cy="11.5" r="1.6" fill="var(--cream)" />
         <circle cx="16" cy="11.5" r="1.6" fill="var(--cream)" />
       </svg>
