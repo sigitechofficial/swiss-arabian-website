@@ -27,13 +27,15 @@ export function usePinnedCheckoutBar({
   const stacked = useMediaQuery(stackedQuery);
   const [buttonInView, setButtonInView] = useState(true);
 
+  // Watched again once the page is ready: a page that first draws a loading state has no button
+  // yet, so a watch set up only on mount never saw it (the bar never showed).
   useEffect(() => {
     const target = summaryButtonRef.current;
-    if (!target || typeof IntersectionObserver === "undefined") return;
+    if (!ready || !target || typeof IntersectionObserver === "undefined") return;
     const observer = new IntersectionObserver(([entry]) => setButtonInView(entry?.isIntersecting ?? true));
     observer.observe(target);
     return () => observer.disconnect();
-  }, [summaryButtonRef]);
+  }, [summaryButtonRef, ready]);
 
   const shown = stacked && !buttonInView && ready;
   useEffect(() => {

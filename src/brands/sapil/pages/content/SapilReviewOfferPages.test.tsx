@@ -131,8 +131,16 @@ describe("SapilOfferPage", () => {
     expect(screen.getByRole("heading", { level: 2, name: "For her" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Add to bundle" })).toBeEnabled();
     expect(screen.getByRole("button", { name: "Add bundle to bag" })).toBeDisabled();
-    expect(screen.getByText("Add For her to complete your bundle.")).toBeInTheDocument();
+    // QA-108: what is left and what it unlocks, in pieces; never the admin's group names.
+    expect(screen.getByText("Add 1 more to unlock: Save 20%")).toBeInTheDocument();
     expect(screen.getByText(`${aed("50")}`)).toBeInTheDocument();
+  });
+
+  it("shows one tray tile per piece a group needs (QA-104)", async () => {
+    state.offer = { ...offerBase, shop: { ...offerBase.shop, groups: [{ ...group, requiredQuantity: 3, selectionMode: "many" }] }, unfilled: [{ ...group, requiredQuantity: 3 }] };
+    await renderSapil(<SapilOfferPage code="TRIO" />);
+    expect(screen.getAllByRole("link", { name: /For her/ }).filter((link) => link.getAttribute("href") === "#offer-group-g1")).toHaveLength(3);
+    expect(screen.getByText("Add 3 more to unlock: Save 20%")).toBeInTheDocument();
   });
 
   it("says when the offer does not run in the market", async () => {
