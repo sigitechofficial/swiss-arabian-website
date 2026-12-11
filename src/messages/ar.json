@@ -3372,7 +3372,6 @@
   "market.switchConfirm.title": "التبديل إلى {market}؟",
   "market.switchConfirm.body": "لكل دولة حقيبتها وأسعارها وخيارات التوصيل الخاصة بها. تبقى حقيبتك في {current} محفوظة لحين عودتك.",
   "market.switchConfirm.switch": "التبديل إلى {market}",
-  "market.switchConfirm.stay": "البقاء في {market}",
   "market.bagSaved": "حقيبتك في {market} محفوظة. عُد إلى {market} لرؤيتها.",
   "cart.unavailable.removeNamed": "إزالة {name}",
   "stockAlert.notifyMeNamed": "أعلمني عند توفر {name}",

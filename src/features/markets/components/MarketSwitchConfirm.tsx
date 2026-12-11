@@ -55,7 +55,7 @@ export function MarketSwitchConfirm({
             className={`${button} border border-ink/30 bg-transparent text-ink hover:border-ink`}
             onClick={onCancel}
           >
-            {t("market.switchConfirm.stay", { market: current })}
+            {t("market.switchConfirm.cancel")}
           </button>
         </div>
       </div>

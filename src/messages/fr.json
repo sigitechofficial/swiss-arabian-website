@@ -2863,7 +2863,6 @@
   "market.switchConfirm.title": "Passer à {market} ?",
   "market.switchConfirm.body": "Chaque pays a son propre panier, ses prix et sa livraison. Votre panier {current} est conservé pour votre retour.",
   "market.switchConfirm.switch": "Passer à {market}",
-  "market.switchConfirm.stay": "Rester sur {market}",
   "market.bagSaved": "Votre panier {market} est conservé. Revenez sur {market} pour le voir.",
   "cart.unavailable.removeNamed": "Supprimer {name}",
   "stockAlert.notifyMeNamed": "M’avertir du retour de {name}",
