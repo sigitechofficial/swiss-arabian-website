@@ -48,9 +48,11 @@ COPY --from=builder --chown=nextjs:nodejs /app/.next/standalone ./
 COPY --from=builder --chown=nextjs:nodejs /app/.next/static ./.next/static
 # The shared page cache handler (next.config cacheHandler), loaded at runtime.
 COPY --from=builder --chown=nextjs:nodejs /app/cache-handler.cjs ./cache-handler.cjs
+# Collapses the doubled Location of render-time redirects (Next.js NEXT-4749; server/location-guard.cjs).
+COPY --from=builder --chown=nextjs:nodejs /app/server/location-guard.cjs ./location-guard.cjs
 
 USER nextjs
 
 EXPOSE 3000
 
-CMD ["node", "server.js"]
+CMD ["node", "-r", "./location-guard.cjs", "server.js"]
