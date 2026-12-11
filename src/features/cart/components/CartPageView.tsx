@@ -44,7 +44,6 @@ import {
   cartRowName,
   cartRowPrice,
   cartRowRemove,
-  cartRowTags,
   cartRowTop,
   cartSummary,
   cartSummaryPlace,
@@ -57,8 +56,6 @@ import {
   drawerEmptyCta,
   drawerEmptyIcon,
   drawerEmptyTitle,
-  drawerLineTag,
-  drawerLineTagStrong,
 } from "@/styles/cartChrome";
 import { showsDistinctSize } from "../utils/showsDistinctSize";
 import { atLineLimit, lineLimitNote } from "../utils/lineLimit";
@@ -66,7 +63,7 @@ import type { Translator } from "@/lib/i18n/messages";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import { addItemOptimistic } from "../api/optimisticCart";
 import { useBagPage } from "../hooks/useBagPage";
-import { bundleTags } from "../utils/bundleTags";
+import { BundleLinePill } from "@/features/promotions/components/BundleLinePill";
 import { cartErrorMessage } from "../constants/validationMessages";
 import {
   CouponForm,
@@ -105,6 +102,7 @@ export function CartPageView() {
     totals,
     orderedLines,
     bundleLabel,
+    bundlePill,
     setLineQuantity,
     removeLine,
     isEmpty,
@@ -241,6 +239,11 @@ export function CartPageView() {
                 <div
                   className={`${cartLinesCard} ${linesFlash ? drawerPanelFlash : ""}`}
                 >
+                  {/* QA-122 (owner: "why are these at the bottom and not the top"): as in the drawer, the
+                      free delivery and offer progress comes first, with the products that complete it
+                      right under it; the bag lines follow. */}
+                  <PromotionProgressRail surface="cart" />
+                  <PromotionQuickAdd surface="cart" />
                   {orderedLines.map((line) => {
                     const bundle = bundleLabel(line);
                     return (
@@ -288,22 +291,9 @@ export function CartPageView() {
                           {/* QA-113: the offer tags span the row (as in the drawer). In one cell their long names widened
                               the stepper's column to fit them, leaving Remove a 0px column over the "+". */}
                           <LineOfferTags snapshot={promotions} line={line} currency={currency ?? null} className="col-span-2 mt-1" />
-                          {bundle ? (
-                            <p className={cartRowTags}>
-                              {bundleTags(bundle).map((tag) => (
-                                <span
-                                  className={
-                                    tag.strong
-                                      ? drawerLineTagStrong
-                                      : drawerLineTag
-                                  }
-                                  key={tag.text}
-                                >
-                                  {tag.text}
-                                </span>
-                              ))}
-                            </p>
-                          ) : null}
+                          {/* QA-122: one pill in the page language, sized to its words (was two, the second
+                              stretched across the stepper's column). */}
+                          {bundle ? <BundleLinePill pill={bundlePill(line)} className="col-span-2 mt-1" /> : null}
                           <div className={cartRowActions}>
                             <span className={cartRowQty}>
                               {/* Named after the line's product (UAE-G903: every line had the same three buttons). */}
@@ -359,7 +349,6 @@ export function CartPageView() {
                       surface="drawer"
                     />
                   )}
-                  <PromotionProgressRail surface="cart" />
                 </div>
               </div>
 
@@ -386,9 +375,10 @@ export function CartPageView() {
                     <OnSaleNote />
                   </>
                 )}
-                <CouponForm foldable />
+                {/* Open from the start (owner, 2026-12-11: "yes"): the code fields are visible, not one folded line. */}
+                <CouponForm />
                 {quotePending ? null : <LoyaltyRedemptionEditor />}
-                <GiftCardForm foldable />
+                <GiftCardForm />
                 {subtotal == null || total == null ? null : (
                   <>
                   <AppliedCampaigns showEnds compact />
@@ -481,7 +471,6 @@ export function CartPageView() {
                   // The rail's place while its first answer loads: nothing below jumps when it lands.
                   <MissThisSlot />
                 ) : null}
-                <PromotionQuickAdd surface="cart" />
               </div>
               <CartStickyCheckout
                 total={amountPayable ?? total ?? null}

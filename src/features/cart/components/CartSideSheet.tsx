@@ -1,5 +1,6 @@
 "use client";
 
+import { SkeletonBagLine } from "@/components/ui/Skeleton";
 import { RecommendationSection } from "@/components/shared/RecommendationSection";
 import { CartPaymentConfirmingNotice } from "./CartPaymentConfirmingNotice";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
@@ -32,7 +33,7 @@ import { atLineLimit, lineLimitNote } from "../utils/lineLimit";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import { useAddToCart } from "../hooks/useAddToCart";
 import { useBag } from "../hooks/useBag";
-import { bundleTags } from "../utils/bundleTags";
+import { BundleLinePill } from "@/features/promotions/components/BundleLinePill";
 import {
   CONFETTI_COLORS,
   CONFETTI_SHAPES,
@@ -73,9 +74,6 @@ import {
   drawerLineImg,
   drawerLineMeta,
   drawerLineName,
-  drawerLineNote,
-  drawerLineTag,
-  drawerLineTagStrong,
   drawerLinePrice,
   drawerLineQty,
   cartQtyLimit,
@@ -98,6 +96,8 @@ export function CartSideSheet() {
     lines,
     orderedLines,
     bundleLabel,
+    bundlePill,
+    linesInPageLanguage,
     itemCount,
     syncing,
     quotePending,
@@ -270,6 +270,12 @@ export function CartSideSheet() {
         ) : null}
 
         <div className={drawerBody}>
+          {/* QA-118: the products that complete the offer sit right under the progress steps that ask
+              for them (above the lines), as before QA-60 moved the steps to the top; below every line
+              they were out of sight. A pick adds its line below, so the picks stay where they are. */}
+          {lines.length > 0 ? (
+            <PromotionQuickAdd surface="drawer" holdPosition />
+          ) : null}
           {lines.length > 0 ? null : (
             <div className={drawerEmpty}>
               <div className={drawerEmptyHero}>
@@ -294,7 +300,10 @@ export function CartSideSheet() {
           <div className={drawerItems}>
             {lines.length === 0
               ? null
-              : orderedLines.map((line) => {
+              : !linesInPageLanguage
+                ? // QA-115: the kept lines are in the other language until this language's answer lands.
+                  lines.map((line) => <SkeletonBagLine key={line.variantId} />)
+                : orderedLines.map((line) => {
                   const bundle = bundleLabel(line);
                   return (
                     <article
@@ -324,20 +333,8 @@ export function CartSideSheet() {
                           <p className={drawerLineMeta}><bdi>{line.sizeLabel}</bdi></p>
                         ) : null}
                         <LineOfferTags snapshot={promotions} line={line} currency={currency} className="col-span-2 mt-1" />
-                        {bundle ? (
-                          <p className={drawerLineNote}>
-                            {bundleTags(bundle).map((tag) => (
-                              <span
-                                className={
-                                  tag.strong ? drawerLineTagStrong : drawerLineTag
-                                }
-                                key={tag.text}
-                              >
-                                {tag.text}
-                              </span>
-                            ))}
-                          </p>
-                        ) : null}
+                        {/* QA-122: one pill in the page language, sized to its words. */}
+                        {bundle ? <BundleLinePill pill={bundlePill(line)} className="col-span-2 mt-1" /> : null}
                         <div className={drawerLineActions}>
                           <div className={drawerLineQty}>
                             <button
@@ -387,10 +384,6 @@ export function CartSideSheet() {
             ) : null}
           </div>
 
-          {lines.length > 0 ? (
-            <PromotionQuickAdd surface="drawer" holdPosition />
-          ) : null}
-
           {lines.length > 0 && promotionRecs.length === 0 && recs.length ? (
             <RecommendationSection as="div" surface="cart_drawer" products={recs} className={cartRecs}>
               <h3 className={cartRecsTitle}>{copy("cart.drawer.layer")}</h3>
@@ -418,7 +411,7 @@ export function CartSideSheet() {
                           {product.price == null ? (
                             copy("cart.unavailable.UNAVAILABLE")
                           ) : offerPrice != null ? (
-                            <PromoPrice price={product.price} promoPrice={offerPrice} markdown={product.markdown} currency={product.currency} className="ms-[6px]" />
+                            <PromoPrice price={product.price} promoPrice={offerPrice} markdown={product.markdown} currency={product.currency} />
                           ) : (
                             formatMoney(product.price, product.currency)
                           )}

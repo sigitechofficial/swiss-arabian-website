@@ -59,11 +59,12 @@ export function CheckoutAddonRow({
           aria-hidden="true"
         />
       )}
-      <div>
+      {/* min-w-0: the text keeps to its column and never runs under the add button. */}
+      <div className="min-w-0">
         <p className={checkoutAddonName}>{product.title}</p>
         <p className={checkoutAddonPrice}>
           {offerPrice != null && product.price != null ? (
-            <PromoPrice price={product.price} promoPrice={offerPrice} markdown={product.markdown} currency={product.currency} className="ms-[6px]" />
+            <PromoPrice price={product.price} promoPrice={offerPrice} markdown={product.markdown} currency={product.currency} />
           ) : (
             formatMoney(product.price ?? 0, product.currency)
           )}

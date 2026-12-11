@@ -50,6 +50,12 @@ export function promoPriceBelow(price: number | null | undefined, promoPrice: nu
 /**
  * The offer price, then the price before it struck out (the compare-at price when the product
  * is also marked down). No percentage: the server sends none for this price.
+ *
+ * Like `MarkdownPrice`, the two prices wrap as whole units on a narrow card: the was-price drops
+ * to its own line instead of running under a button next to it, and neither price breaks between
+ * its sign and amount (each in a nowrap `<bdi>`). `className` styles the whole price; the space
+ * between the two is the gap, so a caller adds no margin (it would indent a wrapped line). The
+ * hidden "was" label stays inside the `relative` `<s>` (QA-113: it never escapes a scroller).
  */
 export function PromoPrice({
   price,
@@ -66,14 +72,17 @@ export function PromoPrice({
 }) {
   const t = useShopCopy();
   return (
-    <>
+    <span
+      className={`inline-flex max-w-full flex-wrap items-baseline gap-x-[6px] gap-y-0.5 ${className ?? ""}`}
+      data-promo-price-pair
+    >
       <span data-promo-price className="whitespace-nowrap">
         <bdi dir="ltr">{formatMoney(promoPrice, currency)}</bdi>
       </span>
-      <s className={`relative font-medium whitespace-nowrap text-[rgb(33_33_33/0.45)] ${className ?? ""}`}>
+      <s className="relative font-medium whitespace-nowrap text-[rgb(33_33_33/0.45)]">
         <span className="sr-only">{t("catalog.markdown.wasPrice")} </span>
         <bdi dir="ltr">{formatMoney(markdown?.compareAtPrice ?? price, currency)}</bdi>
       </s>
-    </>
+    </span>
   );
 }

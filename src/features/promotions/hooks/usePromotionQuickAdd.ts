@@ -102,6 +102,12 @@ export function usePromotionQuickAdd({ surface = "cart", holdPosition = false }:
   return {
     /** No heading or no products: show nothing. */
     show: Boolean(recommendations?.heading) && products.length > 0,
+    /**
+     * QA-122: the progress line right above already says what to add ("Add 1 Hair mist to complete your
+     * bundle…"), so the list's own heading would say it twice; it stays as the list's name for screen
+     * readers. Bestsellers (no progress line) keep a visible heading.
+     */
+    headingVisible: !data?.progress?.primary,
     heading: recommendations?.heading ?? "",
     addLabel: recommendations?.addLabel ?? "",
     products,

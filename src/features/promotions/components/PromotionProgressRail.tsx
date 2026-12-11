@@ -137,12 +137,15 @@ export function PromotionProgressRail({
                 >
                   {index > 0 ? (
                     <span
-                      className={`absolute top-[11px] -start-1/2 h-px w-full ${done || current ? "bg-[#8c4435]" : "bg-[#e4d8cc]"}`}
+                      // QA-122: the line runs through the markers' centres (12px of 24px).
+                      className={`absolute top-3 -start-1/2 h-px w-full -translate-y-1/2 ${done || current ? "bg-[#8c4435]" : "bg-[#e4d8cc]"}`}
                       aria-hidden="true"
                     />
                   ) : null}
                   <span
-                    className={`relative z-[1] mx-auto grid place-items-center rounded-full ${reward ? "size-6" : "size-4"} ${done ? "bg-[#8c4435] text-white" : current ? "bg-white ring-2 ring-[#8c4435]" : "bg-white ring-1 ring-[#e4d8cc] text-[#9a9086]"}`}
+                    // QA-122: every step the same size, rings drawn inside: a done step (16px) next to a
+                    // current one (16px + a 2px outer ring) looked like two sizes, off the line.
+                    className={`relative z-[1] mx-auto grid size-6 place-items-center rounded-full ${done ? "bg-[#8c4435] text-white" : current ? "bg-white ring-2 ring-[#8c4435] ring-inset" : "bg-white ring-1 ring-[#e4d8cc] ring-inset text-[#9a9086]"}`}
                   >
                     {done ? (
                       <span className="block h-[5px] w-[8px] -translate-y-px rotate-[-45deg] border-b-[1.5px] border-l-[1.5px] border-white" />
