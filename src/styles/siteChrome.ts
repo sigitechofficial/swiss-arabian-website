@@ -147,6 +147,18 @@ export const navSearchMinimal =
 export const navSearchField =
   "inline-flex min-h-[42px] w-[min(42vw,420px)] cursor-text items-center gap-[0.55rem] overflow-visible rounded-full border border-[#d4c7b2] bg-white px-[1.05rem] py-[0.35rem] text-caption text-[#6f6152] origin-left [transform:translateZ(0)_scale(1)] [backface-visibility:hidden] transition-transform duration-[0.45s] ease-[cubic-bezier(0.22,1,0.36,1)] hover:border-copper hover:text-[#241f1b] focus-within:border-copper focus-within:text-[#241f1b] motion-reduce:transform-none motion-reduce:transition-none [&_input]:min-h-[1.4em] [&_input]:min-w-0 [&_input]:flex-1 [&_input]:appearance-none [&_input]:border-0 [&_input]:bg-transparent [&_input]:p-0 [&_input]:text-caption [&_input]:leading-[1.4] [&_input]:text-inherit [&_input]:shadow-none [&_input]:outline-none [&_input]:[font:inherit] [&_input]:focus:border-0 [&_input]:focus:shadow-none [&_input]:placeholder:text-[#9a8d7c] [&_svg]:shrink-0 [&_svg]:text-[#241f1b]";
 
+/**
+ * The "Shop by" chip row under the header, phones and tablets (NavbarShopBy, QA-62). One line that
+ * scrolls sideways; each chip has a 44px tap height; the row fades at its end edge (mirrored in
+ * Arabic) to show there is more.
+ */
+export const shopByRow =
+  "relative border-t border-[#ecdfc9] min-[1201px]:hidden after:pointer-events-none after:absolute after:inset-y-0 after:end-0 after:w-8 after:bg-[linear-gradient(to_left,var(--cream)_15%,transparent)] after:content-[''] rtl:after:bg-[linear-gradient(to_right,var(--cream)_15%,transparent)]";
+export const shopByList =
+  "m-0 flex list-none gap-2 overflow-x-auto overscroll-x-contain px-[var(--chrome-edge,1rem)] py-0 pe-8 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden";
+export const shopByChip =
+  "inline-flex min-h-11 items-center text-[var(--ink)] no-underline [&>span]:inline-flex [&>span]:h-8 [&>span]:items-center [&>span]:rounded-full [&>span]:border [&>span]:border-[var(--line)] [&>span]:bg-white [&>span]:px-3.5 [&>span]:text-caption [&>span]:font-medium [&>span]:tracking-[0.04em] [&>span]:whitespace-nowrap [&>span]:uppercase hover:[&>span]:border-copper aria-[current=page]:[&>span]:border-copper aria-[current=page]:[&>span]:text-copper";
+
 export const primaryNav =
   "relative block border-t border-[#ecdfc9] max-[1200px]:hidden min-[1201px]:pt-[0.35rem]";
 

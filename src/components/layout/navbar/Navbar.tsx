@@ -8,6 +8,7 @@ import type { NavbarVariant } from "./types";
 import { useNavbarChrome } from "./useNavbarChrome";
 import { NavbarMobile } from "./NavbarMobile";
 import { NavbarPrimary } from "./NavbarPrimary";
+import { NavbarShopBy } from "./NavbarShopBy";
 import { NavbarShell } from "./NavbarShell";
 import { NavbarTopbar } from "./NavbarTopbar";
 
@@ -55,7 +56,9 @@ export function Navbar({ variant = "classic" }: { variant?: NavbarVariant }) {
       />
       <NavbarShell chrome={chrome} variant={variant} items={navItems} />
       {navInShell ? null : !designPreview && isLoading && navItems.length === 0 ? (
-        <div className="flex items-center justify-center gap-6 px-8 py-4" aria-hidden="true">
+        // The menu row's placeholder, only where that row shows (from 1201px). On phones it made the
+        // first header taller than the real one (QA-18, QA-50).
+        <div className="flex items-center justify-center gap-6 px-8 py-4 max-[1200px]:hidden" aria-hidden="true">
           {Array.from({ length: 6 }, (_, index) => (
             <span key={index} className="block h-3 w-16 animate-pulse bg-[var(--ink)]/15" />
           ))}
@@ -63,6 +66,7 @@ export function Navbar({ variant = "classic" }: { variant?: NavbarVariant }) {
       ) : (
         <NavbarPrimary chrome={chrome} items={navItems} />
       )}
+      {designPreview ? null : <NavbarShopBy pathname={chrome.pathname} />}
       <NavbarMobile chrome={chrome} items={navItems} />
     </header>
   );

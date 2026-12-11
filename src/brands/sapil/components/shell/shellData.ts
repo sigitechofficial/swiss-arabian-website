@@ -3,6 +3,12 @@
  * No fetching here: the containers read the shared hooks and pass their data in.
  */
 import type { NavItem } from "@/features/navigation/types/navigation";
+import {
+  shopByLinks,
+  shopByLinksFromMenu,
+  shopByLinksFromNav,
+  type ShopByLink,
+} from "@/features/navigation/utils/shopByLinks";
 import { SAPIL_PASTELS, type SapilPastel } from "../../ui/shared";
 
 export type MenuLink = { id: string; label: string; href: string; image?: string | null };
@@ -68,23 +74,16 @@ export const MAX_SHOP_BY_CHIPS = 8;
  * v9 chip order. At most `max`.
  */
 export function shopByChipsFromMenu(items: readonly NavItem[], max = MAX_SHOP_BY_CHIPS): ShopByChip[] {
-  const chips: ShopByChip[] = [];
-  for (const item of items) {
-    if (chips.length >= max) break;
-    const href = item.href?.trim();
-    if (!href) continue;
-    chips.push({ id: item.id, label: item.label, href, color: pastelAt(chips.length, CHIP_COLOURS) });
-  }
-  return chips;
+  return withColours(shopByLinksFromMenu(items, max));
 }
 
 /**
  * The row's chips: the Shop-by menu when the market has one, otherwise the
- * collection links of the header menu (`shopByChipsFromNav`).
+ * collection links of the header menu (`shopByChipsFromNav`). The rule is shared with
+ * Swiss Arabian (features/navigation/utils/shopByLinks).
  */
 export function shopByChips(shopByNav: readonly NavItem[] | null | undefined, headerNav: readonly NavItem[]): ShopByChip[] {
-  const fromMenu = shopByNav?.length ? shopByChipsFromMenu(shopByNav) : [];
-  return fromMenu.length ? fromMenu : shopByChipsFromNav(headerNav);
+  return withColours(shopByLinks(shopByNav, headerNav, { menu: MAX_SHOP_BY_CHIPS, fallback: 7 }));
 }
 
 /**
@@ -93,20 +92,12 @@ export function shopByChips(shopByNav: readonly NavItem[] | null | undefined, he
  * seen first, at most `max`.
  */
 export function shopByChipsFromNav(items: readonly NavItem[], max = 7): ShopByChip[] {
-  const seen = new Set<string>();
-  const chips: ShopByChip[] = [];
-  const visit = (nodes: readonly NavItem[], depth: number) => {
-    for (const node of nodes) {
-      if (chips.length >= max) return;
-      if (depth > 0 && node.type === "COLLECTION" && node.href && !seen.has(node.href)) {
-        seen.add(node.href);
-        chips.push({ id: node.id, label: node.label, href: node.href, color: pastelAt(chips.length, CHIP_COLOURS) });
-      }
-      if (node.children?.length) visit(node.children, depth + 1);
-    }
-  };
-  visit(items, 0);
-  return chips;
+  return withColours(shopByLinksFromNav(items, max));
+}
+
+/** Sapil's pastel for each chip, in order. */
+function withColours(links: readonly ShopByLink[]): ShopByChip[] {
+  return links.map((link, index) => ({ ...link, color: pastelAt(index, CHIP_COLOURS) }));
 }
 
 /** The middle price edit (v9: "Under AED 99" of 50 / 99 / 199). */
