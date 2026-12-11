@@ -317,6 +317,8 @@ export function SapilOfferPage({ code }: { code: string }) {
                             // Once picked, a full group makes the "+" aria-disabled, not disabled: a disabled
                             // button drops keyboard focus to the page (the 3rd pick lost focus on dev).
                             aria-disabled={selected && (full || !product.inStock) ? true : undefined}
+                            // Says why it does nothing: the box's status ("Your selection is ready to add.").
+                            aria-describedby={selected && (full || !product.inStock) ? statusId : undefined}
                             disabled={selected ? undefined : disabled}
                             onClick={() => {
                               if (selected && (full || !product.inStock)) return;
