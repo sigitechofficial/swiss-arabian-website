@@ -66,6 +66,11 @@ export function paymentGroups(
   tabbyLang: TabbyLang,
   tamaraPrecheck: TamaraPrecheck = { state: "idle" },
   t: Translator = pageTranslator(),
+  /**
+   * The wallets this device can use (useWalletAvailability). Apple Pay and Google Pay rows are
+   * listed only when true (QA-57). Left out: both listed (tests, server-side previews).
+   */
+  wallets: { apple: boolean; google: boolean } = { apple: true, google: true },
 ): PayGroup[] {
   const stripe = methods.find((method) => isStripePaymentMethod(method));
   const paymob = methods.find(
@@ -77,7 +82,8 @@ export function paymentGroups(
   const stripeGroup: { rows: PayRow[] } | null = stripe
     ? {
         rows: [
-          {
+          // A wallet this device cannot use is not listed (QA-57).
+          ...(wallets.apple ? [{
             key: "apple_pay@stripe",
             kind: "apple_pay",
             title: "Apple Pay",
@@ -86,8 +92,8 @@ export function paymentGroups(
             method: stripe,
             surface: "apple_pay",
             provider: "stripe",
-          },
-          {
+          } satisfies PayRow] : []),
+          ...(wallets.google ? [{
             key: "google_pay@stripe",
             kind: "google_pay",
             title: "Google Pay",
@@ -96,7 +102,7 @@ export function paymentGroups(
             method: stripe,
             surface: "google_pay",
             provider: "stripe",
-          },
+          } satisfies PayRow] : []),
           {
             key: "card@stripe",
             kind: "card",

@@ -1,5 +1,7 @@
 "use client";
 
+import { useCallback, useEffect, useState } from "react";
+
 import { CheckoutNoOptions } from "./CheckoutNoOptions";
 import { useFailureToast } from "@/components/ui/Toaster";
 import {
@@ -91,6 +93,7 @@ export function CheckoutPayment({
   const t = useShopCopy();
   // U115: a failed action is also a toast (the line on the page stays).
   useFailureToast(errorMsg, { inline: true });
+  const formWait = usePaymentFormWait();
   const { covered, groups, activeKey, activeRow, selectedOpensHere, formReady, hideSubmit, pick, payNow } =
     usePaymentOptions({
       methods,
@@ -176,17 +179,33 @@ export function CheckoutPayment({
                                   phone={shopperPhone}
                                   country={countryCode}
                                 />
-                              ) : inlineFormFailed && !inlinePayment ? (
+                              ) : (inlineFormFailed && !inlinePayment) || formWait.overLimit(row.key) ? (
                                 <div className="flex flex-col items-start gap-2" role="alert">
                                   <p className={payMockNote}>{t("checkout.pay.cardFormFailed")}</p>
-                                  {onRetryInlineForm ? (
-                                    <button type="button" className="text-label underline underline-offset-4" onClick={onRetryInlineForm}>
-                                      {t("tryAgain")}
-                                    </button>
-                                  ) : null}
+                                  <button
+                                    type="button"
+                                    className="text-label underline underline-offset-4"
+                                    // Ask for the form again, and send the choice again: the wait
+                                    // can be for the server to take the chosen method (QA-55).
+                                    onClick={() => {
+                                      formWait.restart();
+                                      onRetryInlineForm?.();
+                                      if (row.zoneId) void onSelect(row.zoneId);
+                                    }}
+                                  >
+                                    {t("tryAgain")}
+                                  </button>
                                 </div>
                               ) : (
-                                <p className={payMockNote}>{t("checkout.pay.loadingCardForm")}</p>
+                                <FormWaitNote
+                                  wait={formWait}
+                                  rowKey={row.key}
+                                  text={
+                                    row.surface === "apple_pay" || row.surface === "google_pay"
+                                      ? t("checkout.pay.loadingWallet", { wallet: row.title })
+                                      : t("checkout.pay.loadingCardForm")
+                                  }
+                                />
                               )}
                             </div>
                           ) : null}
@@ -365,3 +384,45 @@ function ButtonSpinner() {
     />
   );
 }
+
+/** How long a chosen way to pay may take to show its form before the shopper is offered a retry. */
+export const PAYMENT_FORM_WAIT_LIMIT_MS = 12000;
+
+/**
+ * Times the wait for a chosen option's card or wallet form. A form that never came (the server not
+ * taking the choice, a provider that never answered) showed "Loading…" for good (QA-55).
+ */
+function usePaymentFormWait() {
+  const [late, setLate] = useState<string | null>(null);
+  const [round, setRound] = useState(0);
+  const markLate = useCallback((rowKey: string, at: number) => setLate(`${rowKey}|${at}`), []);
+  const restart = useCallback(() => {
+    setLate(null);
+    setRound((value) => value + 1);
+  }, []);
+  return {
+    overLimit: (rowKey: string) => late === `${rowKey}|${round}`,
+    restart,
+    markLate,
+    round,
+  };
+}
+
+/** The "Loading…" line while a form is on its way; past the limit the panel offers a retry. */
+function FormWaitNote({
+  wait,
+  rowKey,
+  text,
+}: {
+  wait: ReturnType<typeof usePaymentFormWait>;
+  rowKey: string;
+  text: string;
+}) {
+  const { markLate, round } = wait;
+  useEffect(() => {
+    const timer = window.setTimeout(() => markLate(rowKey, round), PAYMENT_FORM_WAIT_LIMIT_MS);
+    return () => window.clearTimeout(timer);
+  }, [markLate, rowKey, round]);
+  return <p className={payMockNote}>{text}</p>;
+}
+

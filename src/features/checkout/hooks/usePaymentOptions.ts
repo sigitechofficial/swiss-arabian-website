@@ -7,6 +7,7 @@ import type { InlinePaymentSession } from "../utils/startPayment";
 import { isStripePaymentMethod } from "../utils/methodLabels";
 import { defaultRowKey, paymentGroups, type PayRow } from "../utils/paymentOptions";
 import { loadPaymobPixel } from "../utils/paymobPixel";
+import { useWalletAvailability } from "./useWalletAvailability";
 import type { TabbyLang } from "../utils/tabby";
 import type { TabbyPrescore } from "./useTabbyPrescore";
 import type { TamaraPrecheck } from "./useTamaraPrecheck";
@@ -54,7 +55,9 @@ export function usePaymentOptions(input: {
     return pixel.cancel;
   }, [offersPaymob]);
 
-  const groups = paymentGroups(methods, tabbyPrescore, tabbyLang, tamaraPrecheck, t);
+  // Apple Pay / Google Pay only when this device can pay with them (QA-57).
+  const wallets = useWalletAvailability(methods.some((method) => isStripePaymentMethod(method)));
+  const groups = paymentGroups(methods, tabbyPrescore, tabbyLang, tamaraPrecheck, t, wallets);
   const rows = groups.flatMap((group) => group.rows);
   const selected = methods.find((method) => method.zonePaymentMethodId === selectedId) ?? null;
   const fallbackKey = selected ? defaultRowKey(selected) : null;
