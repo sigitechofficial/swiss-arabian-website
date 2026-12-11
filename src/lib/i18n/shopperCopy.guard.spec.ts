@@ -212,6 +212,8 @@ const ALLOWED: Record<string, string[]> = {
     "Edit element {}",
     "1px dashed transparent",
     "min( {} px, calc(100% - 32px))",
+    // CSS justify-content value: a full bar line starts at the edge instead of spilling (QA-109).
+    "safe center",
   ],
 };
 
