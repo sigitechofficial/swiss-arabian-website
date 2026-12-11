@@ -112,3 +112,28 @@ export function toFreeDelivery(input: {
     method,
   };
 }
+
+/**
+ * The drawer's and bag page's Delivery row (Azure decision-5 re-test, finding 4): the quote's own
+ * delivery amount when it has one; "Free" once the bag has free delivery (an offer, or the standard
+ * method's own threshold: the method checkout picks by default); below that the standard method's fee
+ * from the market (admin Markets → Shipping); "At checkout" only when no fee is known.
+ */
+export function deliveryRowValue(input: {
+  /** the quote's delivery amount; null while it has none */
+  quoted: number | null;
+  /** the bag's free delivery is unlocked (server decision, UAE-G449) */
+  unlocked: boolean;
+  /** the market's standard method fee ("15", "0"); null when not set */
+  standardFee: string | null | undefined;
+  currency: string | null;
+  money: SapilMoney;
+  t: SapilTranslator;
+}): string {
+  const { quoted, unlocked, standardFee, currency, money, t } = input;
+  if (quoted != null && quoted > 0) return money(quoted, currency);
+  if (unlocked || quoted === 0) return t("bag.deliveryFree");
+  const fee = standardFee == null || standardFee.trim() === "" ? NaN : Number(standardFee);
+  if (Number.isFinite(fee)) return fee > 0 ? money(fee, currency) : t("bag.deliveryFree");
+  return t("bag.deliveryAtCheckout");
+}

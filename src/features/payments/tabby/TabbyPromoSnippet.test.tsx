@@ -33,3 +33,18 @@ describe("Tabby's promo loads only near the screen (UAE-G933)", () => {
     expect(document.querySelector("script[data-tabby-promo]")?.getAttribute("src")).toBe("https://checkout.tabby.test/tabby-promo.js");
   });
 });
+
+describe("tabbyDrewContent (Azure QA-98: an empty portal is not content)", () => {
+  it("is false for Tabby's empty portal, true once it writes text or draws a picture", async () => {
+    const { tabbyDrewContent } = await import("./TabbyPromoSnippet");
+    const host = document.createElement("div");
+    host.innerHTML = '<div><span class="styles__containerPortal"></span></div><div></div>';
+    expect(tabbyDrewContent(host)).toBe(false);
+    host.innerHTML = "<div><span>4 interest-free payments of AED 25</span></div>";
+    expect(tabbyDrewContent(host)).toBe(true);
+    host.innerHTML = '<div><img alt="" src="x.png"></div>';
+    const img = host.querySelector("img")!;
+    img.getBoundingClientRect = () => ({ width: 40, height: 16 }) as DOMRect;
+    expect(tabbyDrewContent(host)).toBe(true);
+  });
+});

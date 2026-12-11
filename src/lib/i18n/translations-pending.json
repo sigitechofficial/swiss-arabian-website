@@ -276,21 +276,24 @@
       "registerOffersConsent"
     ],
     "sapil:bag": [
-      "shipFreeOverMethod",
       "shipAddMethod",
       "shipUnlockedMethod",
       "shipUnlockedMethodDetail",
-      "lineLimit"
+      "lineLimit",
+      "titleWithCount",
+      "shipFreeFrom",
+      "shipFreeFromMethod",
+      "shipOnOrdersFrom"
     ],
     "sapil:catalog": [
       "sortBestMatch",
-      "heroEyebrowCategory"
+      "heroEyebrowCategory",
+      "tierDeliveryNoteFrom"
     ],
     "sapil:checkout": [
       "phoneErrorPlain",
       "promoSignInToUse",
       "promoSignInLink",
-      "trustFreeOverMethod",
       "payAmwalConfirming",
       "payAmwalNotPaidBody",
       "payAmwalUnconfirmedBody",
@@ -303,7 +306,9 @@
       "questionSuggestedCountries",
       "questionAllCountries",
       "questionRequiredError",
-      "questionTickError"
+      "questionTickError",
+      "trustFreeFrom",
+      "trustFreeFromMethod"
     ],
     "sapil:offers": [
       "otherSavings"
@@ -317,7 +322,14 @@
       "cutoffHoursMinutes",
       "cutoffHours",
       "cutoffMinutes",
-      "inBag"
+      "inBag",
+      "perkFreeDeliveryFrom"
+    ],
+    "sapil:shell": [
+      "freeDeliveryFrom"
+    ],
+    "sapil:home": [
+      "freeFrom"
     ]
   },
   "fr": {

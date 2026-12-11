@@ -23,11 +23,12 @@ export type BagLineProps = {
   disabled?: boolean;
   /** extra lines under the stepper: bundle tags, stock notes */
   extra?: ReactNode;
-  /** translated wording; default English */
-  labels?: {
-    remove?: string;
-    removeItem?: string;
-    was?: string;
+  /** translated wording (no English default: every page passes its language's words) */
+  labels: {
+    remove: string;
+    removeItem: string;
+    /** read before the struck-out price by screen readers ("was ⃃396"); not shown */
+    was: string;
     stepper?: { group?: string; decrease?: string; increase?: string; remove?: string };
   };
   LinkComponent?: SapilLinkComponent;
@@ -82,7 +83,7 @@ export function BagLine({
           max={max}
           removeAtMin
           disabled={disabled}
-          labels={labels?.stepper}
+          labels={labels.stepper}
         />
         {extra}
       </div>
@@ -91,7 +92,7 @@ export function BagLine({
           {total}
           {was && (
             <s className="block text-[13px] font-[400] text-sapil-muted">
-              <span className="sr-only">{labels?.was ?? "was"} </span>
+              <span className="sr-only">{labels.was} </span>
               {was}
             </s>
           )}
@@ -99,10 +100,10 @@ export function BagLine({
         <button
           type="button"
           onClick={onRemove}
-          aria-label={labels?.removeItem ?? `Remove ${name}`}
+          aria-label={labels.removeItem}
           className="block ms-auto mt-[6px] text-[13px] text-sapil-muted underline"
         >
-          {labels?.remove ?? "Remove"}
+          {labels.remove}
         </button>
       </div>
     </div>

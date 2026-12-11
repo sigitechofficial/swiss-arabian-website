@@ -12,7 +12,10 @@ import { BagLine, Breadcrumbs, Button, Wrap } from "../../ui";
 import { buttonClass } from "../../ui/Button";
 import { cx } from "../../ui/shared";
 import { useSapilCopy } from "../../i18n/SapilCopy";
-import { toBagGiftData, toBagLineData } from "../../components/bag/bagData";
+import { deliveryRowValue, toBagGiftData, toBagLineData, toFreeDelivery } from "../../components/bag/bagData";
+import { SapilFreeDeliveryCard } from "../../components/bag/SapilBagDrawerView";
+import { useFreeShippingBar } from "@/features/promotions/hooks/useFreeShippingBar";
+import { useMarketDelivery } from "@/features/markets/hooks/useMarketDelivery";
 import { SapilPromoProgress } from "../../components/bag/SapilPromoProgress";
 import { SapilAppliedOffers } from "../../components/bag/SapilAppliedOffers";
 import { SapilEmptyBagPicks, SapilQuickAdd } from "../../components/bag/SapilBagPicks";
@@ -25,6 +28,9 @@ import { SapilPointsBox } from "../../components/checkout/SapilPointsBox";
 import { loyaltyLineFromQuote } from "@/features/loyalty/hooks/useLoyaltyRedemption";
 import { SapilLink, SapilSkeleton, richText, useSapilMoney, useSapilMoneyParts } from "../../components/commerce/shared";
 import { BusyLabel, busyButtonProps, useLastKnown } from "@/components/ui/BusyContent";
+import { useRef } from "react";
+import { listedOfferSaving } from "@/features/promotions/utils/appliedOffers";
+import { SapilStickyCheckout } from "../../components/bag/SapilStickyCheckout";
 
 /** Help beside an empty bag (the same panel as the account, tracking and contact pages). */
 const BAG_HELP: HelpLink[] = [
@@ -48,7 +54,13 @@ export function SapilCartPage() {
   const payableKnown = useLastKnown(bag.amountPayable ?? bag.total);
   const coupon = useCouponForm();
   const { views } = useGiftAwards(null, bag.currency);
+  // Free delivery as the server decided it (UAE-G449), and the market's standard method for the
+  // Delivery row: the same as the drawer.
+  const ship = useFreeShippingBar();
+  const marketDelivery = useMarketDelivery();
   const crumbs = [{ label: t("bag.pageCrumbHome"), href: "/" }, { label: t("bag.pageCrumbBag") }];
+  // The summary's own Checkout button: the pinned phone bar shows only while it is out of view.
+  const checkoutRef = useRef<HTMLDivElement>(null);
 
   if (!bag.mounted) {
     return (
@@ -116,7 +128,10 @@ export function SapilCartPage() {
   // Amounts only from the server quote: none while the bag waits for one (UAE-G461).
   if (bag.subtotal != null) {
     rows.push({ key: "sub", label: t("bag.subtotal"), value: money(bag.subtotal, bag.currency) });
-    if (bag.discount > 0) {
+    // The offers listed above the totals already say what they take off: the same amount again as
+    // "Discount" read as a second saving (Swiss Arabian's MoneySummary rule). A coupon still has its row.
+    const offersListed = Math.abs(listedOfferSaving(bag.promotions) - bag.discount) < 0.005;
+    if (bag.discount > 0 && !offersListed) {
       rows.push({
         key: "disc",
         label: t("bag.discount"),
@@ -128,16 +143,25 @@ export function SapilCartPage() {
     rows.push({
       key: "ship",
       label: t("bag.delivery"),
-      value:
-        bag.shipping == null
-          ? t("bag.deliveryAtCheckout")
-          : bag.shipping === 0
-            ? t("bag.deliveryFree")
-            : money(bag.shipping, bag.currency),
+      value: deliveryRowValue({
+        quoted: bag.shipping,
+        unlocked: ship.unlocked,
+        standardFee: marketDelivery.delivery?.standard?.fee,
+        currency: bag.currency ?? marketDelivery.currency,
+        money,
+        t,
+      }),
     });
     if (tax?.kind === "ADDED") rows.push({ key: "tax", label: tax.name, value: money(tax.amount, bag.currency) });
   }
   const payable = payableKnown.value;
+  const freeDelivery = toFreeDelivery({
+    empty: false,
+    bag: ship.freeDelivery,
+    start: marketDelivery.standardFreeOver,
+    currency: ship.currency ?? marketDelivery.currency ?? bag.currency,
+    money,
+  });
   const checkoutBusy = bag.syncing || bag.validating;
   // Points and gift cards are tenders: show the total, what they cover, then what is left to pay.
   const showPayable = bag.total != null && bag.amountPayable != null && bag.amountPayable !== bag.total;
@@ -178,6 +202,12 @@ export function SapilCartPage() {
       </header>
       {/* Only while a payment for this bag is being confirmed (as on Swiss Arabian). */}
       <SapilPaymentConfirming className="mb-[20px]" />
+      {/* Free delivery: how far, or unlocked (the drawer's card; the bag page had none). */}
+      {freeDelivery ? (
+        <div className="mb-[20px] rounded-[20px] bg-sapil-white py-[14px] px-[20px] text-[14px] text-sapil-ink-2">
+          <SapilFreeDeliveryCard freeDelivery={freeDelivery} />
+        </div>
+      ) : null}
       {/* Tiered offers: steps to the next reward, or what the bag saved (as on Swiss Arabian). */}
       <SapilPromoProgress surface="cart" className="mb-[20px]" />
       <div className="grid grid-cols-[minmax(0,7fr)_minmax(0,5fr)] gap-[56px] items-start max-900:grid-cols-[minmax(0,1fr)] max-900:gap-[20px]">
@@ -267,9 +297,11 @@ export function SapilCartPage() {
 
         <OrderSummary
           open
+          phoneFirst={false}
           lines={[]}
-          extra={<SapilAppliedOffers showEnds />}
+          offers={<SapilAppliedOffers showEnds />}
           promo={{
+            foldable: true,
             value: coupon.value,
             onChange: coupon.setCode,
             onSubmit: (event) => void coupon.onApply(event),
@@ -340,16 +372,18 @@ export function SapilCartPage() {
                   ))}
                 </ul>
               ) : null}
-              <Button
-                onClick={() => void bag.goToCheckout()}
-                disabled={bag.checkoutDisabled}
-                {...busyButtonProps(checkoutBusy)}
-                className="relative w-full overflow-hidden !h-[52px] !rounded-[16px] !text-[16px] aria-busy:!opacity-100 aria-busy:cursor-progress"
-              >
-                <BusyLabel fill busy={checkoutBusy} status={bag.syncing ? t("bag.updatingBag") : t("bag.pageChecking")}>
-                  {t("bag.pageCheckout")}
-                </BusyLabel>
-              </Button>
+              <div ref={checkoutRef}>
+                <Button
+                  onClick={() => void bag.goToCheckout()}
+                  disabled={bag.checkoutDisabled}
+                  {...busyButtonProps(checkoutBusy)}
+                  className="relative w-full overflow-hidden !h-[52px] !rounded-[16px] !text-[16px] aria-busy:!opacity-100 aria-busy:cursor-progress"
+                >
+                  <BusyLabel fill busy={checkoutBusy} status={bag.syncing ? t("bag.updatingBag") : t("bag.pageChecking")}>
+                    {t("bag.pageCheckout")}
+                  </BusyLabel>
+                </Button>
+              </div>
               <SapilLink href="/products" className={cx(buttonClass("link"), "self-center !text-[14px]")}>
                 {t("bag.continueShopping")}
               </SapilLink>
@@ -363,6 +397,15 @@ export function SapilCartPage() {
           LinkComponent={SapilLink}
         />
       </div>
+      <SapilStickyCheckout
+        total={payable == null ? null : money(payable, bag.currency)}
+        label={t("bag.pageCheckout")}
+        disabled={bag.checkoutDisabled}
+        busy={payableKnown.stale || checkoutBusy}
+        busyStatus={bag.syncing ? t("bag.updatingBag") : t("bag.pageChecking")}
+        onCheckout={() => void bag.goToCheckout()}
+        summaryButtonRef={checkoutRef}
+      />
     </Wrap>
   );
 }

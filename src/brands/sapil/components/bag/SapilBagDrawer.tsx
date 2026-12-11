@@ -14,7 +14,7 @@ import { useUiStore } from "@/stores/useUiStore";
 import { useSapilCopy } from "../../i18n/SapilCopy";
 import { SapilLink, useSapilMoney } from "../commerce/shared";
 import { BusyAmount } from "@/components/ui/BusyContent";
-import { toBagGiftData, toBagLineData, toFreeDelivery } from "./bagData";
+import { toBagGiftData, toBagLineData, toFreeDelivery, deliveryRowValue } from "./bagData";
 import { SapilBagDrawerView } from "./SapilBagDrawerView";
 import { SapilPromoProgress } from "./SapilPromoProgress";
 import { SapilAppliedOffers } from "./SapilAppliedOffers";
@@ -67,8 +67,7 @@ export function SapilBagDrawer() {
   // Null while the bag waits for a server quote (UAE-G461): the drawer says "updating" then.
   const subtotalNet = bag.subtotal == null ? null : Math.max(0, bag.subtotal - discount);
   // Free delivery is the bag quote's own decision (UAE-G449); the market's standard method line
-  // only invites an empty bag. Delivery reads "Free" only for a free-delivery offer: a method's
-  // own threshold leaves the other methods charging, so the fee is settled at checkout.
+  // invites an empty bag. The Delivery row: see deliveryRowValue (the standard method's fee or Free).
   const market = useMarketDelivery();
   const deliveryFree = ship.unlocked && ship.freeDelivery.source === "PROMOTION";
 
@@ -97,13 +96,14 @@ export function SapilBagDrawer() {
       // While the bag syncs the figures keep their last value with a sweep (QA-72), never "Updating…".
       subtotal={<BusyAmount amount={subtotalNet} currency={bag.currency} busy={bag.syncing} format={money} />}
       subtotalWas={bag.subtotal != null && discount > 0 ? money(bag.subtotal, bag.currency) : undefined}
-      delivery={
-        deliveryFree
-          ? t("bag.deliveryFree")
-          : shipping > 0
-            ? money(shipping, bag.currency)
-            : t("bag.deliveryAtCheckout")
-      }
+      delivery={deliveryRowValue({
+        quoted: shipping > 0 ? shipping : deliveryFree ? 0 : null,
+        unlocked: ship.unlocked,
+        standardFee: market.delivery?.standard?.fee,
+        currency: bag.currency ?? market.currency,
+        money,
+        t,
+      })}
       total={
         bag.allUnavailable
           ? t("bag.unavailable")

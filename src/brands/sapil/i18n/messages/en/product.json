@@ -50,7 +50,7 @@
   "specSize": "Size",
   "specCollection": "Collection",
   "specFamily": "Fragrance family",
-  "perkFreeDelivery": "Free delivery over {price}",
+  "perkFreeDeliveryFrom": "Free delivery from {price}",
   "perkDeliveryDays": "Delivered in {days} working days",
   "perkCod": "Pay on delivery",
   "cutoff": "Order within {time} for dispatch today.",

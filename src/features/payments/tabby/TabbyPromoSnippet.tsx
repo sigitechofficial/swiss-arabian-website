@@ -140,8 +140,8 @@ export function TabbyPromoSnippet({
           publicKey,
           merchantCode,
         });
-        // Drew something with height: filled. Nothing within a few seconds: empty.
-        const drew = () => [...host.querySelectorAll("*")].some((node) => (node as HTMLElement).offsetHeight > 0);
+        // Drew something a shopper can see: filled. Nothing within a few seconds: empty.
+        const drew = () => tabbyDrewContent(host);
         const observer = new MutationObserver(() => {
           if (drew()) {
             setAnswer("filled");
@@ -178,4 +178,19 @@ export function TabbyPromoSnippet({
       data-tabby-promo={source}
     />
   );
+}
+
+/**
+ * Whether Tabby's widget drew something a shopper can see: text, or a picture / frame with a size.
+ * Not "any element with height": for an amount outside Tabby's range it leaves an empty portal span
+ * that still takes ~107px (Sapil bag, Azure QA-98: a 135px gap between "Includes VAT" and Checkout),
+ * which the height test took for content, so the slot never collapsed.
+ */
+export function tabbyDrewContent(host: HTMLElement): boolean {
+  if ((host.textContent ?? "").trim()) return true;
+  return [...host.querySelectorAll("img, svg, iframe, canvas, video, object")].some((node) => {
+    const element = node as HTMLElement;
+    const box = element.getBoundingClientRect();
+    return box.width > 0 && box.height > 0;
+  });
 }

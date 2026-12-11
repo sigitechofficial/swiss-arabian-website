@@ -370,13 +370,14 @@ export function formatMoneyParts(
  * A price the API sent as text ("AED 240.00", "SAR 1,250.50"), drawn like every other price on
  * the site: with the currency's sign where it has one (UAE-G900). Promotion rails in the bag got
  * text from the API and printed it as-is, so they still read "AED 240.00" (Azure dev QA-12c).
- * Text that is not "<code> <amount>" is returned unchanged.
+ * Text that is not "<code> <amount>" is returned unchanged. `options`: a brand's own money style
+ * (Sapil: no ".00" on whole amounts), the platform default when left out.
  */
-export function formatPriceText(text: string | null | undefined): string | null {
+export function formatPriceText(text: string | null | undefined, options?: MoneyFormatOptions): string | null {
   if (!text) return text ?? null;
   const match = /^\s*([A-Za-z]{3})\s*([0-9][0-9,]*(?:\.[0-9]+)?)\s*$/.exec(text);
   if (!match) return text;
   const amount = Number(match[2].replace(/,/g, ""));
   if (!Number.isFinite(amount)) return text;
-  return formatMoney(amount, match[1].toUpperCase()) || text;
+  return formatMoney(amount, match[1].toUpperCase(), options) || text;
 }

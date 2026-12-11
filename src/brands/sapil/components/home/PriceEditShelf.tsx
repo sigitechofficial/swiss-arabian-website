@@ -9,6 +9,7 @@ import { useMarketSettings } from "@/features/markets/hooks/useMarketSettings";
 import { useSapilCopy } from "../../i18n/SapilCopy";
 import { Button, EYEBROW, Serif, Wrap, cx } from "../../ui";
 import { ArrowIcon } from "../shared/icons";
+import { richText } from "../commerce/shared";
 import { SapilLink } from "../shared/SapilLink";
 import { useSapilPrice } from "../shared/useSapilPrice";
 import { currencySign, currencySignPrefix, parseMoney } from "@/lib/format/money";
@@ -135,7 +136,8 @@ export function PriceEditShelf({ copy }: { copy?: PriceEditCopy } = {}) {
               </Button>
               {settings.freeDeliveryThreshold != null ? (
                 <span className="text-[14px] text-sapil-ink-2 [&_b]:text-sapil-ink">
-                  {t("home.freeOver")} <b>{price(settings.freeDeliveryThreshold, currency)}</b>
+                  {/* One sentence with the amount in it (not "Free delivery over" + amount glued on). */}
+                  {richText(t("home.freeFrom"), { price: <b>{price(settings.freeDeliveryThreshold, currency)}</b> })}
                 </span>
               ) : null}
             </div>
