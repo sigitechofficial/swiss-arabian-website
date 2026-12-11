@@ -168,6 +168,12 @@ describe("CmsHeroSlider in the artwork's shape (QA-33)", () => {
     expect(el.className).toContain("min-h-[calc(80dvh");
   });
 
+  it("follows the first banner with a known size when the first has none", () => {
+    const unsized = { ...slide, id: "a", desktopImageSize: undefined, mobileImageSize: undefined };
+    const { container } = render(<CmsHeroSlider data={{ slides: [unsized, { ...slide, id: "b" }] }} />);
+    expect(section(container).style.getPropertyValue("--hero-art-wide")).toBe("3840 / 1000");
+  });
+
   it("keeps the usual height when no size is known", () => {
     const { container } = render(
       <CmsHeroSlider

@@ -75,8 +75,10 @@ export function CmsHeroSlider({ data, linkContext }: Props) {
   const primaryHref = resolveCmsLink(data.link, linkContext);
   const secondaryHref = resolveCmsLink(data.secondaryLink, linkContext);
   const first = data.slides?.[0];
-  // The box follows the first banner, as it opens the slideshow (Shopify's "adapt to first image").
-  const firstShown = data.slides?.find((s) => s.desktopImage?.trim());
+  // The box follows the first banner whose size the media library knows: a slideshow's banners
+  // share one shape (Shopify's "adapt to first image"). Some imported banners have no size on
+  // record (Azure dev: 1 of the UAE's 4), which must not undo the shape for the rest.
+  const firstShown = data.slides?.find((s) => s.desktopImage?.trim() && s.desktopImageSize);
 
   return (
     <LandingHero
