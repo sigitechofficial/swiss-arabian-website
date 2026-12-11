@@ -164,6 +164,35 @@ describe("useOfferShop", () => {
     expect(result.current.selections).toEqual([{ groupId: "g1", sku: "A", quantity: 1 }]);
   });
 
+  // QA-117 (owner: "Yes, allow repeats"): the engine counts every unit, so the page lets the same
+  // product fill a group of several places; a full group takes no more; remove takes one off.
+  it("lets the same product fill an 'any 3' group, one place at a time", async () => {
+    api.shopperGet.mockResolvedValue({
+      ...payload,
+      groups: [{ id: "minis", name: "Minis", requiredQuantity: 3, selectionMode: "many", products: [product("M1"), product("M2")] }],
+    });
+    api.shopperPost.mockResolvedValue({ yourTotal: "x", beforeSavings: "x", message: "", readyToAdd: true, unavailable: [] });
+    const { result } = renderHook(() => useOfferShop("TRIO"), { wrapper });
+    await waitFor(() => expect(result.current.status).toBe("ready"));
+    const [minis] = result.current.shop!.groups;
+
+    act(() => result.current.choose(minis, minis.products[0]));
+    act(() => result.current.choose(minis, minis.products[0]));
+    expect(result.current.pickedCount("minis", "M1")).toBe(2);
+    act(() => result.current.choose(minis, minis.products[1]));
+    expect(result.current.unfilled).toEqual([]);
+    // Full: a 4th pick changes nothing.
+    act(() => result.current.choose(minis, minis.products[0]));
+    expect(result.current.selections).toEqual([
+      { groupId: "minis", sku: "M1", quantity: 2 },
+      { groupId: "minis", sku: "M2", quantity: 1 },
+    ]);
+    // Remove takes ONE of M1 back out.
+    act(() => result.current.removeSelection("minis", "M1"));
+    expect(result.current.pickedCount("minis", "M1")).toBe(1);
+    expect(result.current.unfilled.map((group) => group.id)).toEqual(["minis"]);
+  });
+
   it("reports a failed add", async () => {
     api.shopperGet.mockResolvedValue(payload);
     api.shopperPost.mockResolvedValue({ yourTotal: "x", beforeSavings: "x", message: "", readyToAdd: true, unavailable: [] });

@@ -314,22 +314,41 @@ export function useOfferShop(code: string) {
     });
   };
 
+  /**
+   * A pick. One-piece groups swap their pick. In a group of several pieces the same product may be
+   * picked again (QA-117, the owner: "Yes, allow repeats"; the engine counts every unit of a line): it
+   * adds one more, up to the group's free places. A full group takes nothing more.
+   */
   function choose(group: OfferShopGroup, product: OfferShopProduct) {
     if (!product.inStock) return;
     setSelections((current) => {
-      const rest =
-        group.selectionMode === "replace"
-          ? current.filter((row) => row.groupId !== group.id)
-          : current.filter((row) => !(row.groupId === group.id && row.sku === product.sku));
-      return [...rest, { groupId: group.id, sku: product.sku, quantity: 1 }];
+      if (group.selectionMode === "replace") {
+        return [...current.filter((row) => row.groupId !== group.id), { groupId: group.id, sku: product.sku, quantity: 1 }];
+      }
+      const inGroup = current.filter((row) => row.groupId === group.id).reduce((sum, row) => sum + row.quantity, 0);
+      if (group.requiredQuantity != null && inGroup >= group.requiredQuantity) return current;
+      const existing = current.find((row) => row.groupId === group.id && row.sku === product.sku);
+      return existing
+        ? current.map((row) => (row === existing ? { ...row, quantity: row.quantity + 1 } : row))
+        : [...current, { groupId: group.id, sku: product.sku, quantity: 1 }];
     });
     track("promotion_product_selected");
   }
 
+  /** Takes ONE piece of a pick back out (QA-117); the pick goes when none is left. */
   function removeSelection(groupId: string, sku: string) {
-    setSelections((current) => current.filter((item) => !(item.groupId === groupId && item.sku === sku)));
+    setSelections((current) =>
+      current.flatMap((item) => {
+        if (item.groupId !== groupId || item.sku !== sku) return [item];
+        return item.quantity > 1 ? [{ ...item, quantity: item.quantity - 1 }] : [];
+      }),
+    );
     track("promotion_product_removed");
   }
+
+  /** How many of a product are in a group's picks. */
+  const pickedCount = (groupId: string, sku: string) =>
+    selections.filter((row) => row.groupId === groupId && row.sku === sku).reduce((sum, row) => sum + row.quantity, 0);
 
   async function addSelected() {
     if (!preview?.readyToAdd || adding) return;
@@ -372,6 +391,7 @@ export function useOfferShop(code: string) {
     addFailed,
     choose,
     removeSelection,
+    pickedCount,
     addSelected,
     groupFilled,
     isSelected,
