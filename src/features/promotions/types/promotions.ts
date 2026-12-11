@@ -36,6 +36,8 @@ export type PromotionLineAllocation = {
   ref: string | null;
   sku: string | null;
   amount: string;
+  /** QA-85: which offers gave this line how much (server numbers; they sum to `amount`). */
+  parts?: Array<{ code: string; label: string; amount: string }>;
 };
 
 export type PromotionSnapshotContext = {

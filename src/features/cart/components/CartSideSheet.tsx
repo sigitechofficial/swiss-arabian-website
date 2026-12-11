@@ -88,6 +88,7 @@ import {
 } from "@/styles/cartChrome";
 import { listedOfferSaving } from "@/features/promotions/utils/appliedOffers";
 import { AppliedCampaigns } from "@/features/promotions/components/AppliedCampaigns";
+import { LineOfferTags } from "@/features/promotions/components/LineOfferTags";
 
 export function CartSideSheet() {
   const copy = useShopCopy();
@@ -315,6 +316,7 @@ export function CartSideSheet() {
                         {showsDistinctSize(line.title, line.sizeLabel) ? (
                           <p className={drawerLineMeta}><bdi>{line.sizeLabel}</bdi></p>
                         ) : null}
+                        <LineOfferTags snapshot={promotions} line={line} currency={currency} className="col-span-2 mt-1" />
                         {bundle ? (
                           <p className={drawerLineNote}>
                             {bundleTags(bundle).map((tag) => (

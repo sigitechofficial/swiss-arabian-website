@@ -3430,6 +3430,8 @@
   "cart.unavailable.removeNamed": "Remove {name}",
   "stockAlert.notifyMeNamed": "Notify me when {name} is back",
   "checkout.frame.backToBag": "Back to bag",
+  "promotions.line.tag": "{offer}, minus {amount}",
+  "promotions.totalSavings": "Total savings",
   "checkout.summary.itemsRegion": "Items in your order",
   "checkout.summary.moreItems": "Show more items",
   "checkout.frame.back": "Back",

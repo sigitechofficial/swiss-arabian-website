@@ -28,6 +28,7 @@ export function MoneySummary({
   surface,
   busy = false,
   offersListed = false,
+  totalSavings = 0,
 }: {
   className: string;
   currency: string | null;
@@ -35,6 +36,12 @@ export function MoneySummary({
   busy?: boolean;
   /** Each offer is already a row right above (checkout): no second "Discount" row with their sum. */
   offersListed?: boolean;
+  /**
+   * The offers' saving on the bag: the sum of the lines' offer tags (QA-85). Shown under the total
+   * so the shopper can add it up from the lines; free items and sale prices are not counted (the
+   * owner's Tom Ford reference).
+   */
+  totalSavings?: number;
   subtotal: number;
   discount: number;
   /** Omit the row when delivery is not part of this total. */
@@ -151,6 +158,12 @@ export function MoneySummary({
           <dd dir="ltr">
             <BusyAmount amount={amountPayable} currency={currency} busy={busy} />
           </dd>
+        </div>
+      ) : null}
+      {totalSavings > 0 ? (
+        <div className="text-caption font-semibold text-[var(--ink-2)]">
+          <dt>{t("promotions.totalSavings")}</dt>
+          <dd dir="ltr">{formatMoney(totalSavings, currency)}</dd>
         </div>
       ) : null}
     </dl>

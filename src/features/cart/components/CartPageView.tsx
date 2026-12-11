@@ -89,6 +89,7 @@ import { CartPaymentConfirmingNotice } from "./CartPaymentConfirmingNotice";
 import { CartUnavailableItems } from "./CartUnavailableItems";
 import { PopperBurstLayer, useBundleCelebration } from "./BundleCelebration";
 import { listedOfferSaving } from "@/features/promotions/utils/appliedOffers";
+import { LineOfferTags, linesSaving } from "@/features/promotions/components/LineOfferTags";
 
 function sizeLabelFor(product: CatalogProduct, t: Translator) {
   const concentration = product.concentration
@@ -280,6 +281,7 @@ export function CartPageView() {
                               <bdi>{line.sizeLabel}</bdi>
                             </p>
                           ) : null}
+                          <LineOfferTags snapshot={promotions} line={line} currency={currency ?? null} className="mt-1" />
                           {bundle ? (
                             <p className={cartRowTags}>
                               {bundleTags(bundle).map((tag) => (
@@ -402,6 +404,7 @@ export function CartPageView() {
                     loyalty={loyaltyLineFromQuote(loyaltyRedemption)}
                     giftCards={giftCards}
                     busy={checkoutBusy}
+                    totalSavings={linesSaving(promotions)}
                   />
                   </>
                 )}
