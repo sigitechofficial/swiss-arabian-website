@@ -746,6 +746,8 @@ function readRecommendations(value: unknown): PromotionRecommendations | null {
       title,
       image: asString(product.image),
       price: asString(product.price),
+      // QA-111: the card draws its price from the amount (itemPrice); without it the card had none.
+      amount: asString(product.amount),
     }];
   }) : [];
   return {
