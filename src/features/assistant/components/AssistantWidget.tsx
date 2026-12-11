@@ -1,6 +1,7 @@
 "use client";
 
 import type { AccentClass } from "./accentClass";
+import { containWheel } from "./containWheel";
 import { useCallback, useEffect, useId, useRef, useState, type FormEvent } from "react";
 import { getBrandConfig } from "@/lib/brand";
 import { useAuthStore } from "@/stores/useAuthStore";
@@ -688,6 +689,13 @@ export function AssistantWidget({
   const historyRequested = useRef(false);
   const idCounter = useRef(0);
   const listRef = useRef<HTMLDivElement>(null);
+  // The floating panel (wider screens): wheel scrolling over it never moves the page behind
+  // (QA-46). On phones the panel is in the site's modal dialog, which locks the page.
+  const panelRef = useRef<HTMLElement>(null);
+  useEffect(() => {
+    if (!open || phone || !panelRef.current) return undefined;
+    return containWheel(panelRef.current);
+  }, [open, phone]);
   const inputRef = useRef<HTMLTextAreaElement>(null);
   // Scrolling: whether the shopper is at the end of the chat, and whether an answer arrived while
   // they were reading higher up (then the view stays put and a "New reply" button shows).
@@ -1282,6 +1290,7 @@ export function AssistantWidget({
       {open ? (
         <AssistantPanelFrame modal={phone} onClose={() => setOpen(false)} labelledBy={titleId} initialFocus={inputRef}>
         <section
+          ref={panelRef}
           id={panelId}
           // Inside the modal frame the <dialog> is the dialog; on its own the panel is a non-modal one.
           role={phone ? undefined : "dialog"}
@@ -1372,7 +1381,7 @@ export function AssistantWidget({
             </div>
           ) : null}
 
-          <div ref={listRef} onScroll={onListScroll} className="sa-assistant-scroll flex-1 space-y-5 overflow-y-auto px-4 pb-5 pt-4 text-label leading-[1.6]">
+          <div ref={listRef} onScroll={onListScroll} className="sa-assistant-scroll flex-1 space-y-5 overflow-y-auto overscroll-contain px-4 pb-5 pt-4 text-label leading-[1.6]">
             {/* The guest note scrolls with the chat (it used to sit on top as a banner). */}
             {historyLoaded && !signedIn ? (
               <p className="m-0 text-center text-caption leading-snug text-brand-ink/50" data-assistant-guest-note>
