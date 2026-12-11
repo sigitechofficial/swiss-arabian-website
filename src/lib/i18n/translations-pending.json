@@ -217,7 +217,8 @@
       "promotions.line.tag",
       "promotions.totalSavings",
       "promotions.tile.applied",
-      "promotions.tile.shop"
+      "promotions.tile.shop",
+      "bundle.picked"
     ],
     "sapil:account": [
       "authSlide1Kicker",
@@ -855,7 +856,8 @@
       "promotions.line.tag",
       "promotions.totalSavings",
       "promotions.tile.applied",
-      "promotions.tile.shop"
+      "promotions.tile.shop",
+      "bundle.picked"
     ]
   }
 }
