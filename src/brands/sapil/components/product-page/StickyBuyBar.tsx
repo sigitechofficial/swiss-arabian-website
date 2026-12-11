@@ -71,7 +71,7 @@ export function StickyBuyBar({
           <b className="block font-[600] truncate">{name}</b>
           <span className="tabular-nums">{price}</span>
         </span>
-        <Button onClick={onAdd}>{t("product.addToBag")}</Button>
+        <Button variant="bag" onClick={onAdd}>{t("product.addToBag")}</Button>
       </Wrap>
     </div>
   );

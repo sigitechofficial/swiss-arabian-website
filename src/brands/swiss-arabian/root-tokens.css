@@ -7,10 +7,20 @@
  * --brand-spark is the chat launcher's spark icon on its dark pill (UAE-G377).
  * --brand-ink is its text colour, --sa-text-primary (follows dark mode; UAE-G478).
  * --brand-surface is its page background, --sa-bg-page (what the shared widgets used before).
+ * On-site campaigns in the brand's style (QA-88) also read: --brand-on-accent (text on the primary
+ * button), --brand-line (edges and fields), --brand-muted (secondary text), the corners of its
+ * buttons, fields (the site's field-box) and panels, and its heading typeface.
  */
 :root {
   --brand-accent: var(--sa-action-primary);
   --brand-ink: var(--sa-text-primary);
   --brand-surface: var(--sa-bg-page);
   --brand-spark: #e8c48f;
+  --brand-on-accent: #ffffff;
+  --brand-line: var(--sa-border-input);
+  --brand-muted: var(--sa-text-secondary);
+  --brand-button-radius: var(--radius, 2px);
+  --brand-field-radius: 10px;
+  --brand-panel-radius: var(--radius-lg, 4px);
+  --brand-font-heading: var(--font-display, var(--font-site));
 }

@@ -3,7 +3,7 @@
 import { useFailureToast } from "@/components/ui/Toaster";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import { LocaleLink } from "@/lib/i18n/LocaleLink";
-import { formatMoney } from "@/lib/format/money";
+import { formatMoney, formatPriceText } from "@/lib/format/money";
 import { MediaImage } from "@/components/ui/MediaImage";
 import { offerProductPrice as productPrice, useOfferShop } from "../hooks/useOfferShop";
 
@@ -37,12 +37,25 @@ export function OfferShop({ code }: { code: string }) {
   const addPiece = t("bundle.add");
   const addedPiece = t("bundle.added");
   const soldOut = shop.copy.soldOut || t("bundle.soldOut");
+  // QA-105: the header says what this offer gives and how to get it, for every mechanic
+  // ("15% off · Choose any 3 pieces", "Buy 1, get 1 free · On qualifying pieces"), in the page language.
+  const offerLine = [shop.offer.benefitSummary, shop.offer.qualificationSummary]
+    .map((part) => part?.trim())
+    .filter((part, index, parts): part is string => Boolean(part) && parts.indexOf(part) === index)
+    .map((part, index, parts) => (index < parts.length - 1 ? part.replace(/[.。]$/u, "") : part))
+    .join(" · ");
+  // QA-104: progress counts pieces ("Picked 1 of 3"), not the admin's group names in caps.
+  const required = shop.groups.reduce((sum, group) => sum + (group.requiredQuantity ?? 1), 0);
+  const picked = shop.groups.reduce((sum, group) => {
+    const chosen = selections
+      .filter((row) => row.groupId === group.id)
+      .reduce((count, row) => count + row.quantity, 0);
+    return sum + Math.min(chosen, group.requiredQuantity ?? 1);
+  }, 0);
   const progress =
     unfilled.length === 0
       ? preview?.message || t("bundle.ready")
-      : t("bundle.addToComplete", {
-          groups: unfilled.map((group) => group.name).join(t("bundle.listJoiner")),
-        });
+      : t("bundle.picked", { picked, required });
 
   return (
     <article className="flex w-full min-w-0 flex-col pb-16">
@@ -51,10 +64,10 @@ export function OfferShop({ code }: { code: string }) {
           <div className="rounded-2xl bg-[#f3ece4] px-5 py-4">
             <header className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
               <h1 className="m-0 shrink-0 font-[family-name:var(--font-display)] text-display leading-none font-medium tracking-[-0.03em] text-[#1a1a1a]">
-                {t("bundle.title")}
+                {shop.offer.publicTitle || t("bundle.title")}
               </h1>
               <p className="m-0 text-body text-[#5e5852]">
-                {t("bundle.subtitle")}
+                {offerLine || t("bundle.subtitle")}
               </p>
             </header>
             <section aria-label={shop.copy.tray}>
@@ -155,7 +168,7 @@ export function OfferShop({ code }: { code: string }) {
                           : shop.copy.otherSavings || t("bundle.otherSavings")}
                       </span>
                       <span dir="ltr">
-                        −{row.amount != null ? formatMoney(row.amount, currency) : row.text}
+                        −{row.amount != null ? formatMoney(row.amount, currency) : formatPriceText(row.text)}
                       </span>
                     </div>
                   ))
@@ -180,7 +193,7 @@ export function OfferShop({ code }: { code: string }) {
               </p>
             ) : null}
             <button
-              className={`mt-3 flex min-h-11 w-full items-center justify-center rounded-full border-0 px-4 text-label font-semibold tracking-[0.08em] text-white uppercase ${ready ? "cursor-pointer bg-copper hover:bg-copper-deep" : "cursor-not-allowed bg-[#e7b2a8]"}`}
+              className={`mt-3 flex min-h-11 w-full items-center justify-center rounded-full border-0 px-3 text-label font-semibold tracking-[0.04em] whitespace-nowrap text-white uppercase ${ready ? "cursor-pointer bg-copper hover:bg-copper-deep" : "cursor-not-allowed bg-[#e7b2a8]"}`}
               type="button"
               disabled={!ready}
               onClick={addSelected}

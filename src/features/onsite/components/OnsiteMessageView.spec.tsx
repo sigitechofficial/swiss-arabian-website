@@ -91,3 +91,46 @@ describe("OnsiteMessageView banner", () => {
     expect(onDismiss).toHaveBeenCalledTimes(1);
   });
 });
+
+describe("campaign bars are page chrome (QA-90)", () => {
+  const banner: OnsiteMessage = { ...popup, slot: "BANNER", visitSlot: "BAR" };
+
+  it("takes the announcement's place in the header slot, and gives it back when closed", async () => {
+    const { OnsiteAnnouncementSlot } = await import("./OnsiteAnnouncementSlot");
+    const { setOnsiteBar } = await import("../lib/onsiteBar");
+    const { act } = await import("@testing-library/react");
+    render(
+      <OnsiteAnnouncementSlot>
+        <p>Free delivery over AED 100</p>
+      </OnsiteAnnouncementSlot>,
+    );
+    expect(screen.getByText("Free delivery over AED 100")).toBeInTheDocument();
+    act(() => setOnsiteBar({ message: banner, onDismiss: vi.fn(), onCta: vi.fn() }));
+    expect(screen.queryByText("Free delivery over AED 100")).toBeNull();
+    const bar = screen.getByRole("region", { name: "Welcome" });
+    // In the header: not fixed over the page.
+    expect(bar.className).not.toContain("fixed");
+    act(() => setOnsiteBar(null));
+    expect(screen.getByText("Free delivery over AED 100")).toBeInTheDocument();
+  });
+
+  it("has a 44px close", () => {
+    render(<OnsiteMessageView message={banner} onDismiss={vi.fn()} onCta={vi.fn()} />);
+    expect(screen.getByRole("button", { name: "Close" }).className).toContain("size-11");
+  });
+});
+
+describe("visits without marketing consent", () => {
+  it("are reported once per visit, with no visitor id", async () => {
+    vi.resetModules();
+    const post = vi.fn().mockResolvedValue({});
+    vi.doMock("@/lib/api/apiClient", () => ({ apiGet: vi.fn(), apiPost: post }));
+    const { reportNoConsentVisit } = await import("../api/onsite.service");
+    const visit = { path: "/", locale: "en", zoneCode: "URD1", sessionId: "s-1" };
+    await reportNoConsentVisit(visit);
+    await reportNoConsentVisit(visit);
+    expect(post).toHaveBeenCalledTimes(1);
+    expect(post).toHaveBeenCalledWith("/storefront/onsite/no-consent", visit);
+    vi.doUnmock("@/lib/api/apiClient");
+  });
+});

@@ -1,3 +1,4 @@
+import type { OrderAppliedOffer } from "@/features/promotions/components/OrderAppliedOffers";
 import type { CustomerOrderState } from "@/features/orders/utils/orderStatus";
 import type { OrderSubscriptionLink } from "@/features/orders/utils/subscriptionBox";
 import { apiGet, apiPost } from "@/lib/api/apiClient";
@@ -182,6 +183,8 @@ export interface CustomerOrderDetailResponse {
     taxDisplay: StorefrontTaxDisplay;
     /** Frozen header snapshot when the order was placed. Not used to recompute totals. */
     promotionSnapshot?: OrderLinePromotionSnapshot | null;
+    /** The offers the order got, named as when it was placed (QA-97). Older backends omit it. */
+    appliedOffers?: OrderAppliedOffer[];
     /** Legacy location of refund records; current backends send top-level `refunds`. */
     refunds?: unknown;
     selectedPaymentMethod: {

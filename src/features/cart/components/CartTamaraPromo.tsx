@@ -5,6 +5,7 @@ import { TamaraWidget } from "@/features/checkout/components/TamaraWidget";
 import { tamaraFallbackText, tamaraLang } from "@/features/checkout/utils/tamara";
 import { useSiteIntegrations } from "@/lib/site/SiteIntegrationsProvider";
 import { pdpPayMarkTamara } from "@/styles/pdpChrome";
+import { withinLimits } from "@/features/payments/tabby/tabbyPromo";
 
 /**
  * Tamara's cart-page promo: Tamara's own widget v2 for the bag total (it opens
@@ -18,7 +19,8 @@ export function CartTamaraPromo({ amount, currency }: { amount: number; currency
 
   const tamara = useSiteIntegrations().paymentPromos.tamara;
 
-  if (!tamara || !(amount > 0)) return null;
+  // Only for amounts the market's Tamara method accepts (QA-77).
+  if (!tamara || !(amount > 0) || !withinLimits(amount, tamara.minAmount, tamara.maxAmount)) return null;
 
   return (
     <TamaraWidget

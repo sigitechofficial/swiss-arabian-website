@@ -1,3 +1,4 @@
+import { linkSlots } from "@/lib/i18n/TextWithLinks";
 import { offerEndDay, type DiscoveryOffer } from "../types/discovery";
 import type { OfferIcon, OfferProgress, PdpOffer } from "../types/offerVoucher";
 import type { OfferSpendProgress } from "../types/spendProgress";
@@ -98,20 +99,31 @@ function percentNumber(value: string | null | undefined): number | undefined {
   return Number.isFinite(number) && number > 0 ? number : undefined;
 }
 
-export function voucherSubline(offers: PdpOffer[], t: Translator): string {
+/**
+ * The voucher's second line, the other offers by name ("Other offers: 10% off and Free gift."),
+ * as the translated sentence with each name left as a slot (`linkSlots`), so the page can set each
+ * name in its own direction (`OtherOffersLine`): an English name inside an Arabic sentence, or the
+ * other way round, never reorders the sentence (QA-79, QA-97). `names` holds the slots' text.
+ */
+export function voucherSubline(
+  offers: PdpOffer[],
+  t: Translator,
+): { text: string; names: { first: string; second: string } } | null {
   const labels = offers
     .slice(1)
     .map((offer) => offer.short?.trim())
     .filter((label): label is string => Boolean(label))
     .slice(0, 2);
   const more = Math.max(0, offers.length - 1 - labels.length);
-  if (!labels.length && more === 0) return "";
+  if (!labels.length && more === 0) return null;
   const [first = "", second = ""] = labels;
-  if (labels.length === 2 && more > 0) return t("promo.plusTwoMore", { first, second, more });
-  if (labels.length === 2) return t("promo.plusTwo", { first, second });
-  if (labels.length === 1 && more > 0) return t("promo.plusOneMore", { first, more });
-  if (labels.length === 1) return t("promo.plusOne", { first });
-  return t("promo.plusMore", { more });
+  const slots = linkSlots(["first", "second"] as const);
+  const names = { first, second };
+  if (labels.length === 2 && more > 0) return { text: t("promo.plusTwoMore", { ...slots, more }), names };
+  if (labels.length === 2) return { text: t("promo.plusTwo", slots), names };
+  if (labels.length === 1 && more > 0) return { text: t("promo.plusOneMore", { first: slots.first, more }), names };
+  if (labels.length === 1) return { text: t("promo.plusOne", { first: slots.first }), names };
+  return { text: t("promo.plusMore", { more }), names };
 }
 
 /**

@@ -4,6 +4,8 @@ import type { ReactNode } from "react";
 import type { AnnouncementItem } from "@/features/cms/hooks/useCmsGlobalRegion";
 import { cx } from "../../ui/shared";
 import { SapilAnnouncement } from "./SapilAnnouncement";
+import { OnsiteAnnouncementSlot } from "@/features/onsite/components/OnsiteAnnouncementSlot";
+import { useOnsiteBar } from "@/features/onsite/lib/onsiteBar";
 
 export type SapilTopBarProps = {
   /** The market's announcement messages (CMS); none leaves the centre empty. */
@@ -24,7 +26,9 @@ export type SapilTopBarProps = {
  * has them too). It sits above the sticky header so the dropdown lists open over it.
  */
 export function SapilTopBar({ items, intervalMs, pending = false, tools }: SapilTopBarProps) {
-  const hasMessage = items.length > 0;
+  // A campaign bar takes the announcement's place while it shows (QA-90), so it counts as one.
+  const campaignBar = useOnsiteBar() !== null;
+  const hasMessage = items.length > 0 || campaignBar;
   return (
     <div
       data-sapil-topbar=""
@@ -34,11 +38,13 @@ export function SapilTopBar({ items, intervalMs, pending = false, tools }: Sapil
     >
       <span aria-hidden="true" className="max-760:hidden" />
       <div className={cx("min-w-0", !hasMessage && !pending && "max-760:hidden")} data-sapil-topbar-message="">
-        {pending ? (
-          <div aria-hidden="true" data-sapil-reserve="announce" className="h-[41px]" />
-        ) : hasMessage ? (
-          <SapilAnnouncement items={items} intervalMs={intervalMs} />
-        ) : null}
+        <OnsiteAnnouncementSlot>
+          {pending ? (
+            <div aria-hidden="true" data-sapil-reserve="announce" className="h-[41px]" />
+          ) : items.length > 0 ? (
+            <SapilAnnouncement items={items} intervalMs={intervalMs} />
+          ) : null}
+        </OnsiteAnnouncementSlot>
       </div>
       <div
         className={cx(

@@ -27,3 +27,14 @@ describe("tabbyPromoConfig", () => {
     expect(toDecimalString(9.5, "KWD")).toBe("9.500");
   });
 });
+
+describe("order limits (QA-77)", () => {
+  it("shows no promo outside the market method's limits", () => {
+    const tabby = { publicKey: "pk_test_abc", merchantCode: "SAUAE", minAmount: "100.0000", maxAmount: "5000" };
+    expect(tabbyPromoConfig(tabby, 15, "AED")).toBeNull();
+    expect(tabbyPromoConfig(tabby, 6000, "AED")).toBeNull();
+    expect(tabbyPromoConfig(tabby, 200, "AED")).not.toBeNull();
+    expect(tabbyPromoConfig({ ...tabby, minAmount: null, maxAmount: null }, 15, "AED")).not.toBeNull();
+  });
+});
+

@@ -103,11 +103,12 @@ export const cardStockChip =
   "m-0 text-caption [&>span]:inline-block [&>span]:max-w-full [&>span]:rounded-[0.9em] [&>span]:bg-[#716960] [&>span]:px-[0.75em] [&>span]:py-[0.4em] [&>span]:leading-[1.25] [&>span]:font-semibold [&>span]:tracking-[0.08em] [&>span]:text-white [&>span]:uppercase [&>span]:[overflow-wrap:anywhere] max-[767px]:text-micro max-[767px]:[&>span]:px-[0.6em] max-[767px]:[&>span]:py-[0.3em] max-[767px]:[&>span]:tracking-[0.04em]";
 
 /**
- * The offer line under a card's price ("Buy 3, 15% off"): copper text with a small tag mark, no
- * pill, so it never reads as a price badge. Photo badges are only for a sale shown in the price.
+ * The offer under a card's price ("Buy 3, 15% off"): a filled copper pill with a small tag mark
+ * (QA-103, the owner approved the pill after comparing a reference grid: the offer must be seen at a
+ * glance). White on copper, 6.9:1. Wraps inside the pill on narrow cards, never cut.
  */
 export const cardOfferLine =
-  "mt-1 mb-0 flex items-start gap-[0.35em] text-caption leading-[1.3] font-medium text-copper [&>svg]:mt-[0.18em] [&>svg]:size-[0.9em] [&>svg]:shrink-0";
+  "mt-1.5 mb-0 inline-flex w-fit max-w-full items-start gap-[0.35em] rounded-full bg-copper px-2.5 py-1 text-caption leading-[1.3] font-semibold text-white [&>svg]:mt-[0.18em] [&>svg]:size-[0.9em] [&>svg]:shrink-0";
 
 export const cardTagsNew = "[&>span]:bg-[#4c1d0d]";
 

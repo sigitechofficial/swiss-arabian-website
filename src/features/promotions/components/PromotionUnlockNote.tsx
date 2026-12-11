@@ -107,7 +107,7 @@ export function PromotionUnlockNote({ surface = "cart" }: { surface?: string }) 
             {unlocked ? (
               <span className={`${shipWhoopCheck} shrink-0`} aria-hidden="true" />
             ) : null}
-            <p className={`${shipCopy[variant]} ${unlocked ? shipCopyFree : ""} m-0! min-w-0 flex-1 truncate text-label! leading-[18px]! font-normal!`}>
+            <p className={`${shipCopy[variant]} ${unlocked ? shipCopyFree : ""} m-0! min-w-0 flex-1 line-clamp-2 text-label! leading-[18px]! font-normal!`}>
               {unlocked ? unlockedCopy : barCopy}
             </p>
             {threshold != null && !unlocked ? (

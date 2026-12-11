@@ -460,7 +460,7 @@ export function ProductCatalogView({
 
         {loading ? (
           <div className={pageContainer}>
-            <PageLoading label={copy("loading")} />
+            <PageLoading shape="grid" label={copy("loading")} />
           </div>
         ) : loadFailed ? (
           <div className={`${pageContainer} py-[clamp(3rem,7vw,6rem)] text-center`} role="alert">

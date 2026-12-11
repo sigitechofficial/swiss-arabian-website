@@ -6,6 +6,7 @@ import { usePromotionDiscovery } from "@/features/promotions/hooks/usePromotionD
 import { useOfferSpendProgress } from "@/features/promotions/hooks/useOfferSpendProgress";
 import type { PdpOffer } from "@/features/promotions/types/offerVoucher";
 import { mapDiscoveryOffers, offerStamp, offersLedByProduct, voucherSubline } from "@/features/promotions/utils/offerVoucher";
+import { OtherOffersLine } from "@/features/promotions/components/OtherOffersLine";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import { useShopLocale } from "@/lib/i18n/ShopLocaleProvider";
 import { useMarketTimeZone } from "@/lib/storefront/MarketTimeZoneProvider";
@@ -69,9 +70,11 @@ export function PdpOffers({ product, quantity }: { product: CatalogProduct; quan
           <span className="block text-[11px] font-[700] tracking-[.14em] uppercase text-sapil-accent">
             {t("product.offersEyebrow")} · {t("product.offersCount", { count: offers.length })}
           </span>
-          {/* Whole names wrap to two lines (QA-97/QA-78: "Spend more, save…" was cut at 375). */}
-          <span className="block font-[600] text-[16px] leading-[1.25] mt-[2px] line-clamp-2 break-words">{headline}</span>
-          {subline ? <span className="block text-[13px] text-sapil-ink-2 line-clamp-2 break-words">{subline}</span> : null}
+          {/* Whole names: wrapped to two lines at most and isolated (QA-78, QA-92, QA-97). */}
+          <span className="block font-[600] text-[16px] leading-[1.25] mt-[2px] line-clamp-2 [overflow-wrap:anywhere]">
+            <bdi>{headline}</bdi>
+          </span>
+          {subline ? <OtherOffersLine subline={subline} className="block text-[13px] text-sapil-ink-2 line-clamp-2" /> : null}
         </span>
         <span className="shrink-0 text-[13px] font-[700] text-sapil-accent whitespace-nowrap">{t("product.offersSeeAll")}</span>
       </button>

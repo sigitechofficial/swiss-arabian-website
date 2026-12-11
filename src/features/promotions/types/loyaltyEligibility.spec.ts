@@ -163,14 +163,14 @@ describe("FE-L6 server-driven loyalty promotion eligibility", () => {
   });
 
   it("keys discovery and applicable quotes by market and customer so stale Gold results cannot leak", () => {
-    expect(promotionKeys.discovery("UAE", "cust-gold", "")).not.toEqual(
-      promotionKeys.discovery("KSA", "cust-gold", ""),
+    expect(promotionKeys.discovery("UAE", "cust-gold", "", "en")).not.toEqual(
+      promotionKeys.discovery("KSA", "cust-gold", "", "en"),
     );
-    expect(promotionKeys.discovery("UAE", "cust-gold", "")).not.toEqual(
-      promotionKeys.discovery("UAE", "guest", ""),
+    expect(promotionKeys.discovery("UAE", "cust-gold", "", "en")).not.toEqual(
+      promotionKeys.discovery("UAE", "guest", "", "en"),
     );
-    expect(promotionKeys.discovery("UAE", "guest", "")).not.toEqual(
-      promotionKeys.discovery("UAE", "cust-member", ""),
+    expect(promotionKeys.discovery("UAE", "guest", "", "en")).not.toEqual(
+      promotionKeys.discovery("UAE", "cust-member", "", "en"),
     );
     expect(promotionKeys.applicable("cart-1", "t1", "UAE", "cust-gold")).not.toEqual(
       promotionKeys.applicable("cart-1", "t1", "KSA", "cust-gold"),

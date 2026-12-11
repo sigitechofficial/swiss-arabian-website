@@ -5,7 +5,7 @@ import { LocaleLink } from "@/lib/i18n/LocaleLink";
 import type { MessageKey } from "@/lib/i18n/messages";
 import { linkSlots, TextWithLinks } from "@/lib/i18n/TextWithLinks";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
-import { LoaderMark } from "@/components/ui/PageLoading";
+import { SkeletonBlock } from "@/components/ui/Skeleton";
 import { formatMoney } from "@/lib/format/money";
 import { useCardPaymentSession } from "../hooks/useCardPaymentSession";
 import { usePaymobCardForm, type PaymobPayError } from "../hooks/usePaymobCardForm";
@@ -172,7 +172,7 @@ export function PaymobPaymentFormView() {
             <div className={cboxBody}>
               {phase === "polling" ? (
                 <div className={stripePayState} aria-live="polite" aria-busy="true">
-                  <LoaderMark size={84} />
+                  <SkeletonBlock className="mx-auto mb-5 h-1 w-40 rounded-full" />
                   <p className={stripePayStateTitle}>{t("checkout.state.confirmingTitle")}</p>
                   <p className={checkoutNote}>{t("checkout.pay.confirmingBody")}</p>
                 </div>

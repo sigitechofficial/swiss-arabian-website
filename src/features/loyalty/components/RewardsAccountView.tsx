@@ -193,12 +193,10 @@ export function RewardsAccountView() {
   let body;
   if (!bootstrapped || !isAuthenticated) {
     body = (
-      <PageLoading
-        label={!bootstrapped ? t("loadingLabel.session") : t("loadingLabel.redirecting")}
-      />
+      <PageLoading labelKey={!bootstrapped ? "session" : "redirecting"} />
     );
   } else if (!zoneCode || wallet.isPending) {
-    body = <PageLoading label={t("loyalty.loading")} />;
+    body = <PageLoading shape="list" label={t("loyalty.loading")} />;
   } else if (wallet.isError || !wallet.data) {
     body = (
       <div className="rounded-lg border border-sa-border bg-section-soft px-6 py-10">

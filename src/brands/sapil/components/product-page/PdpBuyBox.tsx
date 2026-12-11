@@ -171,8 +171,8 @@ export function PdpBuyBox({
               type="button"
               onClick={add}
               className={cx(
-                buttonClass("dark"),
-                "flex-[1_1_200px] !h-[58px] !text-[17px] !rounded-[18px] gap-[10px] !bg-sapil-accent [&_svg]:w-[20px] [&_svg]:h-[20px] [&_svg]:shrink-0 max-900:!text-[15px]",
+                buttonClass("bag"),
+                "flex-[1_1_200px] !h-[58px] !text-[17px] !rounded-[18px] gap-[10px] [&_svg]:w-[20px] [&_svg]:h-[20px] [&_svg]:shrink-0 max-900:!text-[15px]",
               )}
             >
               <BagIcon />

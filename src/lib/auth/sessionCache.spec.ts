@@ -11,7 +11,7 @@ afterEach(() => {
 
 describe("customer-scoped cache refresh", () => {
   it("drops guest Promotion discovery so sign-in refetches Backend eligibility", () => {
-    const key = promotionKeys.discovery("UAE", "guest", "oud");
+    const key = promotionKeys.discovery("UAE", "guest", "oud", "en");
     queryClient.setQueryData(key, { offers: [{ campaignCode: "MEMBER5" }] });
     queryClient.setQueryData(loyaltyKeys.wallet("customer-1", "UAE", "AED"), { availablePoints: 1 });
     queryClient.setQueryData(employeeBenefitsKeys.context("customer-1", "UAE"), { isEmployee: true });

@@ -91,6 +91,7 @@ export function SapilQuickView({
             <Price value={model.price} was={model.was} wasLabel={t("product.was")} className="text-[24px]" />
             {onAdd ? (
               <Button
+                variant="bag"
                 onClick={() => {
                   onAdd();
                   onClose();

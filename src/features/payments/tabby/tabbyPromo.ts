@@ -32,7 +32,8 @@ const TABBY_SCRIPT_BASE: Record<string, string> = {
 /**
  * Snippet settings for an amount in `currency`, or null when Tabby must not be
  * shown: the market has no Tabby, a key is missing, Tabby doesn't cover the
- * currency, or there is nothing to pay.
+ * currency, there is nothing to pay, or the amount is outside what the market's
+ * Tabby method accepts (QA-77: a ⃃15 product kept an empty slot under its price).
  */
 export function tabbyPromoConfig(
   tabby: SiteIntegrations["paymentPromos"]["tabby"],
@@ -41,8 +42,22 @@ export function tabbyPromoConfig(
 ): TabbyPromoConfig | null {
   if (!tabby?.publicKey || !tabby.merchantCode) return null;
   if (!(amount > 0)) return null;
+  if (!withinLimits(amount, tabby.minAmount, tabby.maxAmount)) return null;
   const code = currency.trim().toUpperCase();
   const scriptBase = TABBY_SCRIPT_BASE[code];
   if (!scriptBase) return null;
   return { publicKey: tabby.publicKey, merchantCode: tabby.merchantCode, currency: code, scriptBase };
+}
+
+/** Inside the method's order limits; a missing limit does not limit. */
+export function withinLimits(
+  amount: number,
+  min: string | null | undefined,
+  max: string | null | undefined,
+): boolean {
+  const low = min != null && min !== "" ? Number(min) : NaN;
+  const high = max != null && max !== "" ? Number(max) : NaN;
+  if (Number.isFinite(low) && amount < low) return false;
+  if (Number.isFinite(high) && amount > high) return false;
+  return true;
 }

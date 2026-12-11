@@ -56,7 +56,7 @@ function PaymentHistory() {
   const locale = useShopLocale();
   const timeZone = useMarketTimeZone();
 
-  if (query.isPending) return <PageLoading label={t("payments.loading")} />;
+  if (query.isPending) return <PageLoading shape="list" label={t("payments.loading")} />;
 
   if (query.isError) {
     return (

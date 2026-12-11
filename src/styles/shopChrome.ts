@@ -100,15 +100,16 @@ export const stateIntro =
 export const gridBand = "bg-[var(--cream,#faf6ee)] pt-0 pb-[clamp(3rem,6vw,5rem)]";
 
 export const productGrid =
-  "m-0 grid list-none grid-cols-[repeat(3,minmax(0,268px))] gap-x-[clamp(1.25rem,2vw,2rem)] gap-y-[clamp(2rem,3vw,3rem)] pt-6 max-[1080px]:grid-cols-2 max-[560px]:grid-cols-2 max-[560px]:gap-x-4 max-[560px]:gap-y-6";
+  "m-0 grid list-none grid-cols-[repeat(3,minmax(0,268px))] gap-x-[clamp(1.25rem,2vw,2rem)] gap-y-[clamp(2rem,3vw,3rem)] pt-6 max-[1080px]:grid-cols-2 max-[560px]:grid-cols-2 max-[560px]:gap-x-4 max-[560px]:gap-y-6 max-[767px]:grid-flow-row-dense";
 
 export const wishlistBand = "bg-transparent p-0";
 
 export const wishlistGrid =
   "m-0 grid list-none grid-cols-[repeat(4,minmax(0,268px))] gap-x-[clamp(1.25rem,2vw,2rem)] gap-y-[clamp(2rem,3vw,3rem)] p-0 max-[1080px]:grid-cols-3 max-[860px]:grid-cols-2 max-[860px]:gap-x-4 max-[860px]:gap-y-6";
 
+/** The offer card's slot: one product slot from 768px; both columns on phones (QA-103). */
 export const catalogOfferTile =
-  "flex min-w-0 [&>a]:w-full [&>a]:flex-1 [&>article]:w-full [&>article]:flex-1";
+  "flex min-w-0 max-[767px]:col-span-2 [&>a]:w-full [&>a]:flex-1 [&>article]:w-full [&>article]:flex-1";
 
 export const searchProductGrid = `${productGrid} ![grid-template-columns:repeat(4,minmax(0,1fr))] max-[1080px]:![grid-template-columns:repeat(3,minmax(0,1fr))] max-[720px]:![grid-template-columns:repeat(2,minmax(0,1fr))]`;
 

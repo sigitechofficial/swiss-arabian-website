@@ -129,3 +129,37 @@ describe("brand surface and type at the page root (shared widgets)", () => {
     expect(head).toContain("--brand-font-arabic:${SAPIL_SANS}");
   });
 });
+
+/**
+ * On-site campaigns in the brand's style (QA-88, QA-94): every brand sets the tokens the shared
+ * campaign drawing reads, so a campaign on Sapil never falls back to another brand's look.
+ */
+describe("brand tokens for on-site campaigns", () => {
+  const CAMPAIGN_TOKENS = [
+    "--brand-on-accent",
+    "--brand-line",
+    "--brand-muted",
+    "--brand-button-radius",
+    "--brand-field-radius",
+    "--brand-panel-radius",
+  ];
+  it.each(BRANDS)("%s sets every campaign token at :root", (brand) => {
+    const css = read(`brands/${brand}/root-tokens.css`);
+    for (const token of CAMPAIGN_TOKENS) expect(css).toMatch(new RegExp(`${token}:\\s*[^;]+;`));
+  });
+
+  it("Sapil's campaign tokens are its design system's own values", () => {
+    const theme = read("brands/sapil/theme.css");
+    const css = read("brands/sapil/root-tokens.css");
+    const value = (source: string, token: string) => source.match(new RegExp(`${token}:\\s*([^;]+);`))?.[1]?.trim();
+    expect(value(css, "--brand-line")).toBe(value(theme, "--sapil-line-2"));
+    expect(value(css, "--brand-muted")).toBe(value(theme, "--sapil-muted"));
+  });
+
+  it("each brand names its heading typeface", () => {
+    expect(read("brands/swiss-arabian/root-tokens.css")).toContain("--brand-font-heading:");
+    expect(read("brands/sapil/BrandHead.tsx")).toContain("--brand-font-heading:${SAPIL_DISPLAY}");
+    // After Gloock, the page font: its Arabic face draws Arabic headings.
+    expect(read("brands/sapil/BrandHead.tsx")).toMatch(/SAPIL_DISPLAY = `\$\{sapilFontFamilies\["--font-sapil-gloock"\]\}, var\(--font-site\)`/);
+  });
+});

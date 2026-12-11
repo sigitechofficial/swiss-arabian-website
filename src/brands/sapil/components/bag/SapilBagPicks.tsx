@@ -61,7 +61,7 @@ function PicksRail({
               disabled={busy === pick.sku}
               aria-label={`${addLabel || t("bag.add")} ${pick.title}`}
               onClick={() => onAdd(pick)}
-              className="shrink-0 w-[34px] h-[34px] rounded-full grid place-items-center border border-sapil-ink text-sapil-ink hover:bg-sapil-ink hover:text-sapil-white disabled:opacity-50 disabled:cursor-wait [transition:background_.2s,color_.2s]"
+              className="shrink-0 w-[34px] h-[34px] rounded-full grid place-items-center bg-sapil-logo-blue text-sapil-white border border-sapil-logo-blue hover:bg-sapil-white hover:text-sapil-logo-blue disabled:opacity-50 disabled:cursor-wait [transition:background_.2s,color_.2s]"
             >
               <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">
                 <path d="M12 5v14M5 12h14" />
@@ -158,7 +158,7 @@ function PicksPanel({
                 disabled={busy === pick.sku}
                 aria-label={`${addLabel || t("bag.add")} ${pick.title}`}
                 onClick={() => onAdd(pick)}
-                className="shrink-0 w-[34px] h-[34px] rounded-full grid place-items-center border border-sapil-ink text-sapil-ink hover:bg-sapil-ink hover:text-sapil-white disabled:opacity-50 disabled:cursor-wait [transition:background_.2s,color_.2s]"
+                className="shrink-0 w-[34px] h-[34px] rounded-full grid place-items-center bg-sapil-logo-blue text-sapil-white border border-sapil-logo-blue hover:bg-sapil-white hover:text-sapil-logo-blue disabled:opacity-50 disabled:cursor-wait [transition:background_.2s,color_.2s]"
               >
                 <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">
                   <path d="M12 5v14M5 12h14" />

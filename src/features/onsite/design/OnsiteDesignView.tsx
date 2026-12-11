@@ -9,10 +9,18 @@
  * copies together.
  *
  * `frame="viewport"`: on the website, fixed over the page. `frame="canvas"`: inside a positioned
- * box (the admin preview). With `editing`, clicks select blocks instead of acting.
+ * box (the admin preview). `frame="slot"`: a bar drawn in the header's announcement slot, as page
+ * chrome (QA-90). `frame="sheet"`: the content only, inside the website's bottom sheet on phones
+ * (QA-88). With `editing`, clicks select blocks instead of acting.
+ *
+ * Brand style (QA-88, QA-94): unless the design's colours are a custom choice (`layout.style ===
+ * "custom"`), every block takes the brand's own tokens (--brand-surface, --brand-ink, --brand-accent
+ * …, set per brand at the page root), never the colours a template stamped.
  */
 
 import {
+  createContext,
+  useContext,
   useEffect,
   useMemo,
   useRef,
@@ -89,7 +97,7 @@ export type OnsiteLeadResult = {
 export type OnsiteDesignViewProps = {
   design: ResolvedDesign;
   device: OnsiteDevice;
-  frame: "viewport" | "canvas";
+  frame: "viewport" | "canvas" | "slot" | "sheet";
   onClose: () => void;
   /** A link in the message was followed (button or image link). */
   onCta?: () => void;
@@ -119,6 +127,74 @@ const SPIN_MS = 4200;
 // "Currency Signs" first: prices in dirhams and riyals are written with their signs (UAE-G900).
 const HEADING_FONT = "var(--font-currency-signs), var(--font-heading, var(--font-serif, Georgia, 'Times New Roman', serif))";
 const BODY_FONT = "var(--font-body, var(--font-sans, inherit))";
+
+/**
+ * The colours, corners and type a drawing uses. Brand style reads the brand's root tokens (each
+ * brand's root-tokens.css; on another page, such as the admin canvas, the neutral fallbacks);
+ * custom style the design's own colours.
+ */
+type Palette = {
+  custom: boolean;
+  surface: string;
+  ink: string;
+  /** Soft panel behind countdown numbers. */
+  soft: string;
+  line: string;
+  accent: string;
+  onAccent: string;
+  buttonRadius: string | number;
+  fieldRadius: string | number;
+  panelRadius: string | number;
+  headingFont: string;
+  bodyFont: string;
+};
+
+// The page that draws a campaign sets these (each brand's root-tokens.css on the website; the
+// admin canvas its own neutral values), so no colour lives here (UAE-G455).
+const BRAND_PALETTE: Palette = {
+  custom: false,
+  surface: "var(--brand-surface)",
+  ink: "var(--brand-ink)",
+  soft: "color-mix(in srgb, var(--brand-ink) 7%, var(--brand-surface))",
+  line: "var(--brand-line)",
+  accent: "var(--brand-accent)",
+  onAccent: "var(--brand-on-accent)",
+  buttonRadius: "var(--brand-button-radius)",
+  fieldRadius: "var(--brand-field-radius)",
+  panelRadius: "var(--brand-panel-radius)",
+  headingFont: "var(--font-currency-signs, inherit), var(--brand-font-heading, var(--font-site, inherit))",
+  bodyFont: "var(--font-site, inherit)",
+};
+
+/** The palette of a design: the brand's, unless its colours are a custom choice. */
+function paletteOf(layout: OnsiteDesignLayout): Palette {
+  if (layout.style !== "custom") return BRAND_PALETTE;
+  return {
+    custom: true,
+    surface: layout.background,
+    ink: layout.textColor,
+    soft: layout.background,
+    line: hexToRgba(layout.textColor, 0.2),
+    accent: layout.textColor,
+    onAccent: layout.background,
+    buttonRadius: 8,
+    fieldRadius: 8,
+    panelRadius: layout.radius,
+    headingFont: HEADING_FONT,
+    bodyFont: BODY_FONT,
+  };
+}
+
+const PaletteContext = createContext<Palette>(BRAND_PALETTE);
+
+/** A block's own colours in custom style; the brand's in brand style. */
+function useColors(custom: { fg: string; bg: string }, brand: { fg: string; bg: string }) {
+  const palette = useContext(PaletteContext);
+  return palette.custom ? custom : brand;
+}
+
+/** The smallest touch target (WCAG 2.5.5, the site's own buttons). */
+const TOUCH = 44;
 const BUTTON_PADDING = { sm: "8px 16px", md: "11px 22px", lg: "14px 30px" } as const;
 const BUTTON_FONT = { sm: 13, md: 14, lg: 16 } as const;
 const Z_INDEX = 220;
@@ -156,13 +232,26 @@ function useNow(active: boolean): number {
   return now;
 }
 
-function Countdown({ block, words }: { block: Extract<ResolvedBlock, { type: "countdown" }>; words: OnsiteDesignWords }) {
+function Countdown({
+  block,
+  words,
+  compact = false,
+}: {
+  block: Extract<ResolvedBlock, { type: "countdown" }>;
+  words: OnsiteDesignWords;
+  /** In a bar: one line of text ("2d 10h 05m 12s"), no boxes. */
+  compact?: boolean;
+}) {
+  const palette = useContext(PaletteContext);
+  const colors = useColors({ fg: block.color, bg: block.background }, { fg: palette.ink, bg: palette.soft });
   const timeLeft = words.timeLeft;
   const now = useNow(true);
+  // No end (an offer with none, or an untied countdown nobody gave a time): nothing to count down to.
+  if (!block.endsAt) return null;
   const parts = countdownParts(block.endsAt, now);
   if (!parts) {
     return block.expiredText ? (
-      <div style={{ color: block.color, background: block.background, borderRadius: 8, padding: "10px 14px", fontSize: 14 }}>
+      <div style={{ color: colors.fg, background: compact ? "transparent" : colors.bg, borderRadius: 8, padding: compact ? 0 : "10px 14px", fontSize: 14 }}>
         {block.expiredText}
       </div>
     ) : null;
@@ -173,6 +262,17 @@ function Countdown({ block, words }: { block: Extract<ResolvedBlock, { type: "co
     [parts.minutes, words.minutes],
     [parts.seconds, words.seconds],
   ];
+  if (compact) {
+    return (
+      <span
+        dir="ltr"
+        aria-label={timeLeft}
+        style={{ fontVariantNumeric: "tabular-nums", fontWeight: 600, whiteSpace: "nowrap", color: palette.custom ? colors.fg : "inherit" }}
+      >
+        {cells.map(([value, unit], index) => `${index ? " " : ""}${index ? String(value).padStart(2, "0") : value}${unit}`).join("")}
+      </span>
+    );
+  }
   return (
     <div style={{ display: "flex", gap: 8, justifyContent: "center" }} dir="ltr" aria-label={timeLeft}>
       {cells.map(([value, unit]) => (
@@ -182,8 +282,8 @@ function Countdown({ block, words }: { block: Extract<ResolvedBlock, { type: "co
             minWidth: 52,
             padding: "8px 6px",
             borderRadius: 8,
-            background: block.background,
-            color: block.color,
+            background: colors.bg,
+            color: colors.fg,
             textAlign: "center",
             fontVariantNumeric: "tabular-nums",
           }}
@@ -208,6 +308,8 @@ function Coupon({
   words: OnsiteDesignWords;
 }) {
   const [copied, setCopied] = useState(false);
+  const palette = useContext(PaletteContext);
+  const colors = useColors({ fg: block.color, bg: block.background }, { fg: palette.ink, bg: palette.surface });
   // A prize coupon shows the code just won; while editing, the sample code stands in.
   const code = block.source === "prize" ? (editing ? block.code : (prize?.code ?? "")) : block.code;
   const copy = () => {
@@ -231,9 +333,9 @@ function Coupon({
           alignItems: "center",
           justifyContent: "space-between",
           gap: 8,
-          border: `1.5px dashed ${block.color}`,
-          background: block.background,
-          color: block.color,
+          border: `1.5px dashed ${colors.fg}`,
+          background: colors.bg,
+          color: colors.fg,
           borderRadius: 10,
           padding: "8px 8px 8px 14px",
         }}
@@ -249,8 +351,9 @@ function Coupon({
             cursor: "pointer",
             borderRadius: 8,
             padding: "7px 12px",
-            background: block.color,
-            color: block.background,
+            minHeight: 36,
+            background: colors.fg,
+            color: colors.bg,
             fontSize: 13,
             fontWeight: 600,
           }}
@@ -267,17 +370,21 @@ function Coupon({
   );
 }
 
-const fieldStyle: CSSProperties = {
-  width: "100%",
-  boxSizing: "border-box",
-  padding: "10px 12px",
-  borderRadius: 8,
-  border: "1px solid rgba(0,0,0,.18)",
-  background: "#ffffff",
-  color: "#1f1a16",
-  fontSize: 14,
-  fontFamily: "inherit",
-};
+/** A text field in the brand's field style (border, corners, 46px like the site's own fields). */
+function fieldStyle(palette: Palette): CSSProperties {
+  return {
+    width: "100%",
+    boxSizing: "border-box",
+    minHeight: 46,
+    padding: "10px 14px",
+    borderRadius: palette.fieldRadius,
+    border: `1px solid ${palette.line}`,
+    background: palette.surface,
+    color: palette.ink,
+    fontSize: 16,
+    fontFamily: "inherit",
+  };
+}
 
 function LeadForm({ block, ctx }: { block: Extract<ResolvedBlock, { type: "form" }>; ctx: DrawContext }) {
   const [email, setEmail] = useState("");
@@ -286,6 +393,15 @@ function LeadForm({ block, ctx }: { block: Extract<ResolvedBlock, { type: "form"
   const [consent, setConsent] = useState(false);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  const palette = useContext(PaletteContext);
+  const field = fieldStyle(palette);
+  const button = useColors(
+    { fg: block.buttonColor, bg: block.buttonBackground },
+    { fg: palette.onAccent, bg: palette.accent },
+  );
+  // A tick box is 20px, its whole row a 44px target (QA-88: 13px boxes were hard to hit).
+  const tick: CSSProperties = { width: 20, height: 20, margin: 0, flexShrink: 0, accentColor: palette.custom ? undefined : palette.accent };
+  const tickRow: CSSProperties = { display: "flex", alignItems: "center", gap: 10, minHeight: TOUCH, cursor: "pointer" };
 
   const send = async (event: FormEvent) => {
     event.preventDefault();
@@ -321,7 +437,7 @@ function LeadForm({ block, ctx }: { block: Extract<ResolvedBlock, { type: "form"
             value={email}
             placeholder={block.emailPlaceholder}
             onChange={(event) => setEmail(event.target.value)}
-            style={{ ...fieldStyle, marginTop: 6, fontWeight: 400 }}
+            style={{ ...field, marginTop: 6, fontWeight: 400 }}
             dir="ltr"
           />
         </label>
@@ -335,7 +451,7 @@ function LeadForm({ block, ctx }: { block: Extract<ResolvedBlock, { type: "form"
               autoComplete="tel"
               value={phone}
               onChange={(event) => setPhone(event.target.value)}
-              style={{ ...fieldStyle, marginTop: 6, fontWeight: 400 }}
+              style={{ ...field, marginTop: 6, fontWeight: 400 }}
               dir="ltr"
             />
           </label>
@@ -346,9 +462,10 @@ function LeadForm({ block, ctx }: { block: Extract<ResolvedBlock, { type: "form"
           {block.interestsLabel ? <legend style={{ ...label, padding: 0 }}>{block.interestsLabel}</legend> : null}
           <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "6px 12px" }}>
             {block.interests.map((choice, index) => (
-              <label key={choice + index} style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 13 }}>
+              <label key={choice + index} style={{ ...tickRow, fontSize: 14 }}>
                 <input
                   type="checkbox"
+                  style={tick}
                   checked={picked.includes(index)}
                   onChange={(event) =>
                     setPicked((list) => (event.target.checked ? [...list, index] : list.filter((i) => i !== index)))
@@ -360,12 +477,12 @@ function LeadForm({ block, ctx }: { block: Extract<ResolvedBlock, { type: "form"
           </div>
         </fieldset>
       ) : null}
-      <label style={{ display: "flex", alignItems: "flex-start", gap: 8, fontSize: 12, lineHeight: 1.4, textAlign: "start" }}>
+      <label style={{ ...tickRow, alignItems: "flex-start", paddingBlock: 12, boxSizing: "border-box", fontSize: 13, lineHeight: 1.45, textAlign: "start" }}>
         <input
           type="checkbox"
           checked={consent}
           onChange={(event) => setConsent(event.target.checked)}
-          style={{ marginTop: 2 }}
+          style={{ ...tick, marginTop: 0 }}
           required
         />
         <span>
@@ -383,12 +500,14 @@ function LeadForm({ block, ctx }: { block: Extract<ResolvedBlock, { type: "form"
         style={{
           border: "none",
           cursor: busy ? "wait" : "pointer",
-          borderRadius: block.radius,
+          borderRadius: palette.custom ? block.radius : palette.buttonRadius,
+          minHeight: TOUCH + 4,
           padding: "12px 18px",
           fontSize: 15,
+          fontFamily: "inherit",
           fontWeight: 600,
-          background: block.buttonBackground,
-          color: block.buttonColor,
+          background: button.bg,
+          color: button.fg,
           opacity: busy ? 0.7 : 1,
         }}
       >
@@ -474,6 +593,7 @@ function BlockView({
   onClose,
   onCta,
   ctx,
+  inBar = false,
 }: {
   block: ResolvedBlock;
   layout: OnsiteDesignLayout;
@@ -481,7 +601,10 @@ function BlockView({
   onClose: () => void;
   onCta?: () => void;
   ctx: DrawContext;
+  /** Drawn inside a bar: one line, compact countdown. */
+  inBar?: boolean;
 }): ReactNode {
+  const palette = useContext(PaletteContext);
   const follow = (event: MouseEvent) => {
     if (editing) {
       event.preventDefault();
@@ -500,12 +623,14 @@ function BlockView({
             margin: 0,
             fontSize: block.size,
             fontWeight: block.weight,
-            color: block.color,
+            // In brand style the text takes the surface's ink (a bar: the announcement's own colour).
+            color: palette.custom ? block.color : inBar ? "inherit" : palette.ink,
             textAlign: block.align ?? layout.align,
             fontStyle: block.italic ? "italic" : undefined,
             textTransform: block.uppercase ? "uppercase" : undefined,
             letterSpacing: block.uppercase ? "0.04em" : undefined,
-            fontFamily: block.font === "heading" ? HEADING_FONT : BODY_FONT,
+            fontFamily: block.font === "heading" ? palette.headingFont : palette.bodyFont,
+            ...(inBar ? { fontSize: Math.min(block.size, 14), whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", lineHeight: 1.25 } : {}),
             lineHeight: 1.3,
             whiteSpace: "pre-line",
             wordBreak: "break-word",
@@ -549,9 +674,12 @@ function BlockView({
         padding: BUTTON_PADDING[block.size],
         fontSize: BUTTON_FONT[block.size],
         fontWeight: 600,
-        borderRadius: block.radius,
-        background: block.background,
-        color: block.color,
+        borderRadius: palette.custom ? block.radius : palette.buttonRadius,
+        background: palette.custom ? block.background : palette.accent,
+        color: palette.custom ? block.color : palette.onAccent,
+        fontFamily: "inherit",
+        minHeight: inBar ? 28 : TOUCH,
+        ...(inBar ? { padding: "4px 12px", fontSize: 13, whiteSpace: "nowrap" as const } : {}),
         border: "none",
         cursor: "pointer",
         textDecoration: "none",
@@ -577,9 +705,9 @@ function BlockView({
     case "spacer":
       return <div style={{ height: block.height }} aria-hidden />;
     case "divider":
-      return <hr style={{ border: "none", borderTop: `1px solid ${block.color}`, margin: 0 }} />;
+      return <hr style={{ border: "none", borderTop: `1px solid ${palette.custom ? block.color : palette.line}`, margin: 0 }} />;
     case "countdown":
-      return <Countdown block={block} words={ctx.words} />;
+      return <Countdown block={block} words={ctx.words} compact={inBar} />;
     case "coupon":
       return <Coupon block={block} editing={editing} prize={ctx.prize} words={ctx.words} />;
     case "form":
@@ -685,6 +813,7 @@ export function OnsiteDesignView({
 }: OnsiteDesignViewProps) {
   const words = { ...ONSITE_DESIGN_WORDS, ...wordsProp };
   const { layout } = design;
+  const palette = paletteOf(layout);
   const isEditing = Boolean(editing);
   // After the form is sent: the platform's answer (and, for a wheel, the slice to spin to).
   const [result, setResult] = useState<OnsiteLeadResult | null>(null);
@@ -727,16 +856,22 @@ export function OnsiteDesignView({
   // stays in the popup, Escape closes it, and focus comes back to where it was. In the admin's
   // canvas (and while editing) it stays a plain box.
   const isModal = isPopup && !isEditing && frame === "viewport";
+  // In the announcement slot or a sheet the website places the drawing; it is not fixed over the page.
+  const inSlot = frame === "slot";
+  const inSheet = frame === "sheet";
+  // A bar in the slot is one line; on a phone a chevron opens the rest (QA-90: ≤44px).
+  const [expanded, setExpanded] = useState(false);
   const dialogRef = useRef<HTMLDialogElement>(null);
 
   useEffect(() => {
-    if (isEditing || isModal) return;
+    // A bar in the header is page chrome: Escape belongs to the page, not to it.
+    if (isEditing || isModal || inSlot) return;
     const onKey = (event: KeyboardEvent) => {
       if (event.key === "Escape") onClose();
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [isEditing, isModal, onClose]);
+  }, [isEditing, isModal, inSlot, onClose]);
 
   useEffect(() => {
     const dialog = dialogRef.current;
@@ -766,35 +901,46 @@ export function OnsiteDesignView({
   const box: CSSProperties = {
     position: "relative",
     boxSizing: "border-box",
-    background: layout.background,
-    color: layout.textColor,
-    borderRadius: isBar ? 0 : layout.radius,
+    // Brand style: a bar in the slot takes the announcement bar's own look; a popup the brand's surface.
+    background: palette.custom ? layout.background : inSlot ? "transparent" : palette.surface,
+    color: palette.custom ? layout.textColor : inSlot ? "inherit" : palette.ink,
+    borderRadius: isBar || inSheet ? 0 : palette.custom ? layout.radius : palette.panelRadius,
     overflow: "hidden",
-    boxShadow: isBar ? "0 -2px 12px rgba(0,0,0,.12)" : "0 18px 50px rgba(0,0,0,.25)",
-    fontFamily: BODY_FONT,
+    boxShadow: inSlot || inSheet ? "none" : isBar ? "0 -2px 12px rgba(0,0,0,.12)" : "0 18px 50px rgba(0,0,0,.25)",
+    fontFamily: palette.bodyFont,
     textAlign: layout.align,
-    width: isBar ? "100%" : `min(${layout.width}px, calc(100% - 32px))`,
-    maxHeight: isBar ? undefined : "calc(100% - 32px)",
-    overflowY: isBar ? undefined : "auto",
+    width: isBar || inSheet ? "100%" : `min(${layout.width}px, calc(100% - 32px))`,
+    maxHeight: isBar || inSheet ? undefined : "calc(100% - 32px)",
+    overflowY: isBar || inSheet ? undefined : "auto",
     display: split ? "flex" : "block",
     flexDirection: split && media?.position === "right" ? "row-reverse" : "row",
-    animation: anim ? `${anim} .35s ease-out both` : undefined,
+    animation: inSlot || inSheet ? undefined : anim ? `${anim} .35s ease-out both` : undefined,
     backgroundImage: media?.position === "background" && media.src ? `url("${media.src}")` : undefined,
     backgroundSize: media?.position === "background" ? media.fit : undefined,
     backgroundPosition: "center",
   };
 
   const content: CSSProperties = {
-    padding: isBar ? `${Math.min(layout.padding, 16)}px ${Math.max(layout.padding, 16)}px` : layout.padding,
+    padding: inSlot
+      ? "0 4px"
+      : isBar
+        ? `${Math.min(layout.padding, 16)}px ${Math.max(layout.padding, 16)}px`
+        : inSheet
+          ? `4px 20px max(20px, env(safe-area-inset-bottom))`
+          : layout.padding,
     display: "flex",
-    flexDirection: isBar && !mobile ? "row" : "column",
-    flexWrap: isBar ? "wrap" : undefined,
-    alignItems: isBar && !mobile ? "center" : "stretch",
+    // In the slot a bar is one row on every screen (a phone shows the rest under the chevron).
+    flexDirection: inSlot ? (expanded ? "column" : "row") : isBar && !mobile ? "row" : "column",
+    flexWrap: isBar && !inSlot ? "wrap" : "nowrap",
+    alignItems: inSlot ? "center" : isBar && !mobile ? "center" : "stretch",
     justifyContent: isBar ? "center" : undefined,
-    gap: layout.gap,
+    gap: inSlot ? 10 : layout.gap,
+    // The header's top bar adds its own 6px above and below: one line stays within 44px (QA-90).
+    minHeight: inSlot ? 32 : undefined,
+    overflow: inSlot && !expanded ? "hidden" : undefined,
     flex: 1,
     minWidth: 0,
-    paddingInlineEnd: layout.showClose && isBar ? 44 : undefined,
+    paddingInlineEnd: inSlot ? undefined : layout.showClose && isBar ? 44 : undefined,
   };
 
   const mediaHeight = media ? (split ? "auto" : media.position === "top" ? media.size : 160) : 0;
@@ -820,7 +966,8 @@ export function OnsiteDesignView({
       />
     ) : null;
 
-  const close = layout.showClose ? (
+  // A sheet has its own close; a bar in the slot always has one (it is how it goes away).
+  const close = (layout.showClose || inSlot) && !inSheet ? (
     <button
       type="button"
       aria-label={words.close}
@@ -830,16 +977,18 @@ export function OnsiteDesignView({
       }}
       style={{
         position: "absolute",
-        top: 8,
-        insetInlineEnd: 8,
+        top: inSlot ? "50%" : 4,
+        insetInlineEnd: inSlot ? 0 : 4,
+        transform: inSlot ? "translateY(-50%)" : undefined,
         zIndex: 1,
-        width: 32,
-        height: 32,
+        // 44px touch target (QA-88: the 32px close was too small on phones).
+        width: TOUCH,
+        height: inSlot ? 32 : TOUCH,
         border: "none",
         borderRadius: "50%",
         cursor: "pointer",
         background: "transparent",
-        color: layout.closeColor,
+        color: palette.custom ? layout.closeColor : "currentColor",
         fontSize: 22,
         lineHeight: 1,
       }}
@@ -870,11 +1019,24 @@ export function OnsiteDesignView({
       {/* A bar is too slim for a picture. */}
       {mediaView && !isBar ? mediaView : null}
       <div style={content}>
-        {blocks.map((block) => (
+        {(inSlot && mobile && !expanded ? blocks.filter((block) => block.type === "text" || block.type === "countdown").slice(0, 2) : blocks).map((block) => (
           <Selectable key={block.id} id={block.id} editing={editing} inline={isBar && !mobile}>
-            <BlockView block={block} layout={layout} editing={isEditing} onClose={onClose} onCta={onCta} ctx={ctx} />
+            <BlockView block={block} layout={layout} editing={isEditing} onClose={onClose} onCta={onCta} ctx={ctx} inBar={inSlot && !expanded} />
           </Selectable>
         ))}
+        {inSlot && mobile && blocks.length > 2 ? (
+          <button
+            type="button"
+            aria-expanded={expanded}
+            aria-label={words.message}
+            onClick={() => setExpanded((open) => !open)}
+            style={{ border: "none", background: "transparent", color: "inherit", cursor: "pointer", width: 32, height: 32, flexShrink: 0, padding: 0 }}
+          >
+            <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden style={{ transform: expanded ? "rotate(180deg)" : undefined }}>
+              <path d="M5 8l5 5 5-5" />
+            </svg>
+          </button>
+        ) : null}
       </div>
     </div>
   );
@@ -890,8 +1052,16 @@ export function OnsiteDesignView({
     return {};
   })();
 
+  if (inSlot || inSheet) {
+    return (
+      <PaletteContext.Provider value={palette}>
+        {inSlot ? <div style={{ position: "relative", width: "100%", paddingInlineEnd: TOUCH }}>{boxView}</div> : boxView}
+      </PaletteContext.Provider>
+    );
+  }
+
   return (
-    <>
+    <PaletteContext.Provider value={palette}>
       <style>{KEYFRAMES}</style>
       {isModal ? (
         <dialog ref={dialogRef} aria-label={words.message} tabIndex={-1} style={MODAL_DIALOG_STYLE}>
@@ -902,7 +1072,7 @@ export function OnsiteDesignView({
       ) : (
         <div style={{ position, zIndex: Z_INDEX, ...placement }}>{boxView}</div>
       )}
-    </>
+    </PaletteContext.Provider>
   );
 
   function popupBackdrop(at: CSSProperties["position"]) {

@@ -213,7 +213,12 @@
       "nav.featured",
       "search.drop.allResultsCount",
       "checkout.summary.itemsRegion",
-      "checkout.summary.moreItems"
+      "checkout.summary.moreItems",
+      "promotions.line.tag",
+      "promotions.totalSavings",
+      "promotions.tile.applied",
+      "promotions.tile.shop",
+      "bundle.picked"
     ],
     "sapil:account": [
       "authSlide1Kicker",
@@ -847,7 +852,12 @@
       "nav.featured",
       "search.drop.allResultsCount",
       "checkout.summary.itemsRegion",
-      "checkout.summary.moreItems"
+      "checkout.summary.moreItems",
+      "promotions.line.tag",
+      "promotions.totalSavings",
+      "promotions.tile.applied",
+      "promotions.tile.shop",
+      "bundle.picked"
     ]
   }
 }

@@ -2,6 +2,7 @@ import { apiGet } from "@/lib/api/apiClient";
 import { ApiClientError } from "@/lib/api/apiError";
 import { storefrontContextQuery } from "@/lib/storefront/context";
 import type {
+  BagAddOnsView,
   FragranceNotesView,
   ShopableVideoView,
   StorefrontMerchandisingDetailView,
@@ -143,4 +144,37 @@ export async function fetchCollectionSummaries(limit = 50): Promise<CollectionSu
           }
         : null,
     }));
+}
+
+const EMPTY_BAG_ADD_ONS: BagAddOnsView = {
+  context: { zoneId: null, zoneCode: null, languageCode: null, currencyCode: null },
+  available: false,
+  products: [],
+  addOnPriceCeiling: null,
+};
+
+/**
+ * The bag and checkout "Don't miss this" rail for this bag (QA-70): pinned, bought-together and
+ * add-on cards, each tagged with its `railSource`. The server leaves out the bag's products and
+ * anything a shopper cannot add; a market without picks answers `available: false`.
+ */
+export async function fetchBagAddOns(input: {
+  productIds: readonly string[];
+  bagSubtotal: number | null;
+  freeDeliveryRemaining: string | number | null;
+}): Promise<BagAddOnsView> {
+  const qs = new URLSearchParams(storefrontContextQuery());
+  if (input.productIds.length) qs.set("productIds", input.productIds.join(","));
+  if (input.bagSubtotal != null && input.bagSubtotal > 0) qs.set("bagSubtotal", String(input.bagSubtotal));
+  const remaining = input.freeDeliveryRemaining == null ? "" : String(input.freeDeliveryRemaining).trim();
+  if (/^\d+(\.\d+)?$/.test(remaining) && Number(remaining) > 0) qs.set("freeDeliveryRemaining", remaining);
+  try {
+    const payload = await apiGet<BagAddOnsView>(`/storefront/bag-add-ons?${qs}`, { skipAuth: true });
+    return { ...payload, products: Array.isArray(payload.products) ? payload.products : [] };
+  } catch (error) {
+    if (error instanceof ApiClientError && error.status >= 400 && error.status < 500) {
+      return EMPTY_BAG_ADD_ONS;
+    }
+    throw error;
+  }
 }

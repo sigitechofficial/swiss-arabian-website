@@ -255,3 +255,73 @@ describe("OnsiteDesignView prize code waiting for the email (UAE-G313)", () => {
     expect(screen.queryByText(/Confirm your email/)).toBeNull();
   });
 });
+
+describe("brand style (QA-88, QA-94)", () => {
+  const draw = (style?: "brand" | "custom") =>
+    render(
+      <OnsiteDesignView
+        design={resolveDesign({ ...design, layout: { ...design.layout, ...(style ? { style } : {}) } }, "en")}
+        device="desktop"
+        frame="canvas"
+        onClose={vi.fn()}
+      />,
+    );
+
+  it("draws a design without a chosen style in the brand's tokens, never the template's colours", () => {
+    draw();
+    const button = screen.getByRole("link", { name: "Shop now" });
+    expect(button.style.background).toContain("var(--brand-accent");
+    expect(button.style.color).toContain("var(--brand-on-accent");
+    expect(button.style.borderRadius).toContain("var(--brand-button-radius");
+    expect(screen.getByText("Big sale").style.color).toContain("var(--brand-ink");
+  });
+
+  it("uses the admin's own colours when they chose custom colours", () => {
+    draw("custom");
+    const button = screen.getByRole("link", { name: "Shop now" });
+    expect(button.style.background).toBe("rgb(180, 110, 87)");
+    expect(button.style.borderRadius).toBe("24px");
+  });
+
+  it("has a 44px close button", () => {
+    draw();
+    const close = screen.getByRole("button", { name: "Close" });
+    expect(close.style.width).toBe("44px");
+    expect(close.style.height).toBe("44px");
+  });
+});
+
+describe("countdowns never invent a time (QA-90)", () => {
+  it("draws nothing for a countdown with no end", () => {
+    const timed: OnsiteDesign = {
+      ...design,
+      blocks: [
+        ...design.blocks,
+        { id: "timer", type: "countdown", source: "offer", endsAt: "", background: "#000000", color: "#ffffff" },
+      ],
+    };
+    render(<OnsiteDesignView design={resolveDesign(timed, "en")} device="desktop" frame="canvas" onClose={vi.fn()} />);
+    expect(screen.queryByLabelText("Time left")).toBeNull();
+  });
+});
+
+describe("a bar in the header's announcement slot (QA-90)", () => {
+  const bar: OnsiteDesign = {
+    ...design,
+    layout: { ...design.layout, type: "bar", position: "top" },
+    blocks: [
+      { id: "t", type: "text", text: { en: "The sale ends in" }, size: 14, weight: 600, color: "#ffffff" },
+      { id: "timer", type: "countdown", source: "offer", endsAt: new Date(Date.now() + 90_000_000).toISOString(), background: "#000000", color: "#ffffff" },
+    ],
+  };
+
+  it("is placed by the header, not fixed over the page, with a one-line countdown", () => {
+    const { container } = render(
+      <OnsiteDesignView design={resolveDesign(bar, "en")} device="mobile" frame="slot" onClose={vi.fn()} />,
+    );
+    expect(container.innerHTML).not.toContain("position: fixed");
+    expect(screen.getByLabelText("Time left").tagName).toBe("SPAN");
+    expect(screen.getByLabelText("Time left").textContent).toMatch(/^1d \d\dh \d\dm \d\ds$/);
+    expect(screen.getByRole("button", { name: "Close" })).toBeInTheDocument();
+  });
+});

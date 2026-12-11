@@ -1,7 +1,7 @@
 import { apiGet, apiPost } from "@/lib/api/apiClient";
 import { getUserFacingErrorMessage } from "@/lib/api/userFacingErrors";
 import type { OnsiteLeadPayload, OnsiteLeadResult } from "../design/OnsiteDesignView";
-import type { OnsiteEventType, OnsiteMessage, OnsiteTrigger } from "../types";
+import type { OnsiteEventType, OnsiteMessage, OnsiteTrigger, OnsiteVisitSlot } from "../types";
 
 export type OnsiteContext = {
   path: string;
@@ -21,22 +21,35 @@ function query(context: OnsiteContext): string {
   return params.toString();
 }
 
-/** Thresholds to watch on this page. The backend leaves out rules that cannot apply here. */
-export async function fetchOnsiteTriggers(context: OnsiteContext): Promise<OnsiteTrigger[]> {
-  const data = await apiGet<{ triggers: OnsiteTrigger[] }>(
-    `/storefront/onsite/triggers?${query(context)}`,
+/**
+ * Thresholds to watch on this page (the backend leaves out rules that cannot apply here), and the
+ * bar this visit already shows, kept on this page in its language (QA-90; null = none, or it was
+ * closed or has ended).
+ */
+export async function fetchOnsitePage(
+  context: OnsiteContext,
+): Promise<{ triggers: OnsiteTrigger[]; bar: OnsiteMessage | null }> {
+  const params = new URLSearchParams(query(context));
+  params.set("sessionId", context.sessionId);
+  const data = await apiGet<{ triggers?: OnsiteTrigger[]; bar?: OnsiteMessage | null }>(
+    `/storefront/onsite/triggers?${params}`,
   );
-  return data.triggers ?? [];
+  return { triggers: data.triggers ?? [], bar: data.bar ?? null };
 }
 
-/** "What should I show now?" Returns one message or null. */
+/**
+ * "What should I show now?" Returns one message or null. `openSlots`: the places the page already
+ * shows a campaign in, which are not offered again (a bar and a popup may share a visit, QA-89).
+ */
 export async function decideOnsiteMessage(
   context: OnsiteContext,
   trigger: OnsiteTrigger,
+  openSlots: OnsiteVisitSlot[] = [],
 ): Promise<OnsiteMessage | null> {
   const data = await apiPost<{ message: OnsiteMessage | null }>("/storefront/onsite/decide", {
     ...context,
     trigger,
+    openSlots,
   });
   return data.message ?? null;
 }
@@ -88,6 +101,27 @@ export async function submitOnsiteLead(
   } catch (error) {
     throw new Error(leadErrorMessage(error));
   }
+}
+
+/** Visits already reported in this page's life: one report per visit. */
+const reportedNoConsent = new Set<string>();
+
+/**
+ * Campaigns are on here but the shopper has not allowed marketing, so none can show: counted once
+ * per visit for the campaign results ("visitors without marketing consent"). Only the market and
+ * the tab's session id are sent (no visitor id); the server keeps a day-scoped hash of it.
+ */
+export async function reportNoConsentVisit(
+  context: Pick<OnsiteContext, "path" | "locale" | "zoneCode" | "sessionId">,
+): Promise<void> {
+  if (!context.sessionId || !context.zoneCode || reportedNoConsent.has(context.sessionId)) return;
+  reportedNoConsent.add(context.sessionId);
+  await apiPost("/storefront/onsite/no-consent", {
+    path: context.path,
+    locale: context.locale,
+    zoneCode: context.zoneCode,
+    sessionId: context.sessionId,
+  });
 }
 
 export async function recordOnsiteEvent(

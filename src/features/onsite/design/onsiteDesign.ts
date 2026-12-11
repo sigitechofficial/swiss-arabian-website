@@ -38,8 +38,17 @@ export type OnsiteDesignMedia = {
   fit: "cover" | "contain";
 };
 
+/**
+ * brand (default; also every design saved before this field): drawn in the website brand's own style
+ * (surface, ink, primary button, fonts, corners, fields); the colours below are not used. custom: the
+ * admin's own colours, checked for contrast (QA-88, QA-94).
+ */
+export type OnsiteDesignStyle = "brand" | "custom";
+
 export type OnsiteDesignLayout = {
   type: OnsiteLayoutType;
+  /** Missing = brand. */
+  style?: OnsiteDesignStyle;
   position: OnsiteLayoutPosition;
   width: number;
   background: string;
@@ -99,6 +108,11 @@ export type OnsiteDividerBlock = BlockBase & { type: "divider"; color: string };
 
 export type OnsiteCountdownBlock = BlockBase & {
   type: "countdown";
+  /**
+   * fixed: runs to `endsAt`, a time the admin typed. offer: runs to the end of the campaign's linked
+   * offer in the visitor's market, set by the backend (UAE-G104, QA-90).
+   */
+  source?: "fixed" | "offer";
   endsAt: string;
   background: string;
   color: string;
@@ -219,6 +233,50 @@ export function textIn(text: LocalText | undefined, language: string): string {
   if (!text) return "";
   const own = text[baseLanguage(language)];
   return own && own.trim() ? own : text.en;
+}
+
+/**
+ * Whether a design is written in a language. A campaign does not show on pages in a language it has
+ * no texts in (never English copy on an Arabic page); the admin warns before it goes live.
+ */
+export function designHasLanguage(design: OnsiteDesign, language: string): boolean {
+  return designLanguages(design).has(baseLanguage(language) || PAGE_LANGUAGE_FALLBACK);
+}
+
+/** WCAG contrast ratio of two #rrggbb colours (1-21); 21 when either is not such a colour. */
+export function contrastRatio(a: string, b: string): number {
+  const hex = /^#[0-9a-f]{6}$/i;
+  if (!hex.test(a) || !hex.test(b)) return 21;
+  const luminance = (value: string) => {
+    const channel = (at: number) => {
+      const c = parseInt(value.slice(at, at + 2), 16) / 255;
+      return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+    };
+    return 0.2126 * channel(1) + 0.7152 * channel(3) + 0.0722 * channel(5);
+  };
+  const [light, dark] = [luminance(a), luminance(b)].sort((x, y) => y - x);
+  return (light + 0.05) / (dark + 0.05);
+}
+
+/** Readable text on its background: WCAG AA, checked again by the backend for custom colours. */
+export const ONSITE_MIN_CONTRAST = 4.5;
+
+/** Text against what it sits on, for each part of a custom-coloured design that fails the check. */
+export function contrastProblems(design: OnsiteDesign): Array<{ id: string; ratio: number }> {
+  if (design.layout.style !== "custom") return [];
+  const out: Array<{ id: string; ratio: number }> = [];
+  const check = (id: string, fg: string, bg: string) => {
+    const ratio = contrastRatio(fg, bg);
+    if (ratio < ONSITE_MIN_CONTRAST) out.push({ id, ratio: Math.round(ratio * 10) / 10 });
+  };
+  check("layout", design.layout.textColor, design.layout.background);
+  for (const block of [...design.blocks, ...(design.success?.blocks ?? [])]) {
+    if (block.type === "text") check(block.id, block.color, design.layout.background);
+    if (block.type === "button" || block.type === "countdown" || block.type === "coupon")
+      check(block.id, block.color, block.background);
+    if (block.type === "form") check(block.id, block.buttonColor, block.buttonBackground);
+  }
+  return out;
 }
 
 /** Languages a design is written in: those its main texts (text, buttons, submit) have. */

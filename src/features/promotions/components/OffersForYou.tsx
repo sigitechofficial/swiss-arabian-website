@@ -18,6 +18,7 @@ import {
   offersLedByProduct,
   voucherSubline,
 } from "../utils/offerVoucher";
+import { OtherOffersLine } from "./OtherOffersLine";
 import { useHydrated } from "@/hooks/useHydrated";
 import { lockPageForOverlay } from "@/lib/layout/overlayLock";
 
@@ -132,17 +133,17 @@ function OfferVoucher({
         </span>
         <span
           id={titleId}
-          className="line-clamp-2 font-[family-name:var(--font-display)] text-body leading-tight text-[#211B17]"
+          className="font-[family-name:var(--font-display)] text-body leading-tight text-[#211B17] [overflow-wrap:anywhere]"
         >
-          {headline}
+          {/* The whole name, wrapped (QA-92 at 375), in its own direction (QA-97). */}
+          <bdi>{headline}</bdi>
         </span>
         {subline ? (
-          <span
+          <OtherOffersLine
             id={subId}
-            className="line-clamp-2 text-caption leading-snug text-[#5F534A]"
-          >
-            {subline}
-          </span>
+            subline={subline}
+            className="text-caption leading-snug text-[#5F534A]"
+          />
         ) : (
           <span id={subId} className="sr-only">
             {countLabel}

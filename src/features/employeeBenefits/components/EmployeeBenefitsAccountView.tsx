@@ -254,7 +254,7 @@ export function EmployeeBenefitsAccountView() {
 
   let body;
   if (!bootstrapped || !isAuthenticated) {
-    body = <PageLoading label={!bootstrapped ? t("loadingLabel.session") : t("loadingLabel.redirecting")} />;
+    body = <PageLoading labelKey={!bootstrapped ? "session" : "redirecting"} />;
   } else if (!zoneCode) {
     body = <PageLoading label={copy.waitingMarket} />;
   } else if (context.isPending || link.isPending) {
