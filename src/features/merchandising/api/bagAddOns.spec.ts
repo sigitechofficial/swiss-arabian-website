@@ -25,6 +25,13 @@ describe("fetchBagAddOns (QA-70)", () => {
     expect(view.products).toHaveLength(1);
   });
 
+  it("sends the products another list shows, sorted, so the same set is the same request", async () => {
+    apiGet.mockResolvedValue({ available: true, products: [] });
+    await fetchBagAddOns({ productIds: ["a"], excludeProductIds: ["z", "m"], bagSubtotal: null, freeDeliveryRemaining: null });
+    const qs = new URLSearchParams(String(apiGet.mock.calls[0][0]).split("?")[1]);
+    expect(qs.get("excludeProductIds")).toBe("m,z");
+  });
+
   it("leaves out an empty bag's subtotal and a closed gap", async () => {
     apiGet.mockResolvedValue({ available: false, products: null });
     const view = await fetchBagAddOns({ productIds: [], bagSubtotal: null, freeDeliveryRemaining: "0" });

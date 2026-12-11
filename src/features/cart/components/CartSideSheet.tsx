@@ -8,7 +8,7 @@ import { SideSheet } from "@/components/ui/SideSheet";
 import { BusyAmount, BusyLabel, busyButtonProps } from "@/components/ui/BusyContent";
 import { Minus, Plus, ShoppingBag, X } from "lucide-react";
 import { formatMoney } from "@/lib/format/money";
-import { MERCH_RAIL_SLUGS, useMerchRail } from "@/features/merchandising";
+import { MERCH_RAIL_SLUGS, useMerchRail, useQuickAddPicks } from "@/features/merchandising";
 import {
   EmptyBagRecovery,
   GiftWithPurchase,
@@ -210,7 +210,12 @@ export function CartSideSheet() {
   });
 
   // The drawer is mounted on every page: fetch its rail only once it is opened.
-  const recs = useMerchRail(MERCH_RAIL_SLUGS.cartLayer, [], { enabled: open }).slice(0, 6);
+  // Never a product the offer quick-add list in the drawer shows (QA-70: one product, one list);
+  // asked once the bag's offers are in (or failed), so a product does not show and then drop.
+  const quickAdd = useQuickAddPicks();
+  const recs = useMerchRail(MERCH_RAIL_SLUGS.cartLayer, quickAdd.shownIdList, {
+    enabled: open && quickAdd.settled,
+  }).slice(0, 6);
   const applicable = useApplicablePromotions().data;
   const promotionRecs = applicable?.recommendations?.products ?? [];
   // Gap 37: suggestions show the promo price like product cards (ids only once the rail loaded).
