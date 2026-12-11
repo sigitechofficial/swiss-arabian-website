@@ -1,5 +1,6 @@
 "use client";
 
+import { SkeletonBagLine } from "@/components/ui/Skeleton";
 import { RecommendationSection } from "@/components/shared/RecommendationSection";
 import { CartPaymentConfirmingNotice } from "./CartPaymentConfirmingNotice";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
@@ -96,6 +97,7 @@ export function CartSideSheet() {
     orderedLines,
     bundleLabel,
     bundlePill,
+    linesInPageLanguage,
     itemCount,
     syncing,
     quotePending,
@@ -298,7 +300,10 @@ export function CartSideSheet() {
           <div className={drawerItems}>
             {lines.length === 0
               ? null
-              : orderedLines.map((line) => {
+              : !linesInPageLanguage
+                ? // QA-115: the kept lines are in the other language until this language's answer lands.
+                  lines.map((line) => <SkeletonBagLine key={line.variantId} />)
+                : orderedLines.map((line) => {
                   const bundle = bundleLabel(line);
                   return (
                     <article

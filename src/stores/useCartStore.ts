@@ -70,6 +70,11 @@ type CartTotals = {
 type CartState = {
   lines: CartLine[];
   /**
+   * The language the lines' names were written in (the last bag answer's, QA-115). After a language
+   * switch the kept bag is in the other language until the new answer lands.
+   */
+  linesLanguage: string | null;
+  /**
    * Out of stock / unavailable right now: shown in the bag, left out of the
    * order and the totals. Never persisted: only the server knows.
    */
@@ -109,10 +114,17 @@ type CartState = {
 
 type PersistedCartState = Pick<CartState, "lines">;
 
+/** "ar-AE" → "ar"; nothing → null. */
+function baseLanguageOf(code: string | null | undefined): string | null {
+  const base = code?.trim().toLowerCase().split("-")[0];
+  return base ? base : null;
+}
+
 export const useCartStore = create<CartState>()(
   persist<CartState, [], [], PersistedCartState>(
     (set, get) => ({
       lines: [],
+      linesLanguage: null,
       unavailableLines: [],
       cartId: null,
       totals: null,
@@ -285,6 +297,7 @@ export const useCartStore = create<CartState>()(
 
           return {
             lines,
+            linesLanguage: baseLanguageOf(cart.context?.languageCode) ?? state.linesLanguage,
             unavailableLines,
             totals,
             promotions: readPromotionSnapshot(cart.promotions),
@@ -309,7 +322,7 @@ export const useCartStore = create<CartState>()(
       name: "sa-cart-v2",
       // One bag per market (QA-17): the market in the address (`/~KSA`), else the chosen one.
       storage: createJSONStorage(() => marketScopedStorage(currentCartMarket)),
-      partialize: (state) => ({ lines: state.lines }),
+      partialize: (state) => ({ lines: state.lines, linesLanguage: state.linesLanguage }),
     },
   ),
 );

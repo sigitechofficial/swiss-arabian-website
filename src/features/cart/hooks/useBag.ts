@@ -72,6 +72,14 @@ export function useBag() {
   const orderedLines = lines.length ? bundleLinesFirst(lines, promotions) : [];
   const bundleLabel = (line: CartLine) => setBundleLineLabel(promotions, line, offers);
   const locale = useShopLocale();
+  const linesLanguage = useCartStore((state) => state.linesLanguage);
+  /**
+   * QA-115: the kept bag's names are in the page's language. After a language switch they are not
+   * until the bag answer for this language lands; until then the lines show as loading, never in the
+   * other language.
+   */
+  const linesInPageLanguage =
+    !linesLanguage || linesLanguage === locale.trim().toLowerCase().split("-")[0];
   /** QA-122: the line's one bundle pill, in the page language. */
   const bundlePill = (line: CartLine) => setBundleLinePill(promotions, line, offers, locale);
 
@@ -81,6 +89,7 @@ export function useBag() {
     orderedLines,
     bundleLabel,
     bundlePill,
+    linesInPageLanguage,
     totals,
     promotions,
     offers,
