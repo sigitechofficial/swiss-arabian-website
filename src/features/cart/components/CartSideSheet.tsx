@@ -26,6 +26,7 @@ import { OnSaleNote } from "@/features/promotions/components/OnSaleNote";
 import { PromoPrice, promoPriceBelow } from "@/features/catalog/components/MarkdownPrice";
 import { useGiftChoiceStore } from "@/features/promotions/giftChoiceStore";
 import { useUiStore } from "@/stores/useUiStore";
+import { useCartStore } from "@/stores/useCartStore";
 import { showsDistinctSize } from "../utils/showsDistinctSize";
 import { atLineLimit, lineLimitNote } from "../utils/lineLimit";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
@@ -85,6 +86,8 @@ import {
   drawerTotalRow,
   drawerViewLink,
 } from "@/styles/cartChrome";
+import { listedOfferSaving } from "@/features/promotions/utils/appliedOffers";
+import { AppliedCampaigns } from "@/features/promotions/components/AppliedCampaigns";
 
 export function CartSideSheet() {
   const copy = useShopCopy();
@@ -456,6 +459,7 @@ export function CartSideSheet() {
         {lines.length > 0 ? (
           <footer className={drawerFoot}>
             <OnSaleNote />
+            <DrawerOffers currency={currency} />
             {/* The total lives in the Checkout button (QA-65); only a bag with nothing left to buy
                 says so here instead. */}
             {allUnavailable ? (
@@ -530,3 +534,31 @@ export function CartSideSheet() {
     </SideSheet>
   );
 }
+
+/**
+ * The drawer's offers as one line by the Checkout button, "Offers · −⃃452.81", that opens to one
+ * row per offer (QA-82: offers belong with the totals, never as paragraphs in the pinned top).
+ */
+function DrawerOffers({ currency }: { currency: string | null }) {
+  const copy = useShopCopy();
+  const snapshot = useCartStore((s) => s.promotions);
+  const saving = listedOfferSaving(snapshot);
+  if (!(saving > 0) || !currency) return null;
+  return (
+    <details className="group/offers mb-2 text-body-sm text-[var(--ink)]">
+      <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 [&::-webkit-details-marker]:hidden">
+        <span className="inline-flex items-center gap-1.5">
+          {copy("promotions.applied.list")}
+          <svg viewBox="0 0 20 20" className="size-3.5 transition-transform group-open/offers:rotate-180 motion-reduce:transition-none" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
+            <path d="M5 8l5 5 5-5" />
+          </svg>
+        </span>
+        <span className="font-semibold tabular-nums" dir="ltr">
+          −{formatMoney(saving, currency)}
+        </span>
+      </summary>
+      <AppliedCampaigns snapshot={snapshot} hideGifts compact />
+    </details>
+  );
+}
+
