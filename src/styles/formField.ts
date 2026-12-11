@@ -12,7 +12,7 @@ export const fieldLabel = "field-label";
 export const fieldBox = "flex items-center field-box";
 
 /** fieldBox for a field with an error. */
-export const fieldBoxInvalid = `${fieldBox} shadow-[inset_0_0_0_1px_var(--field-invalid)]!`;
+export const fieldBoxInvalid = `${fieldBox} border-[var(--sa-action-danger)]!`;
 
 /** The input inside fieldBox. */
 export const fieldInput =
