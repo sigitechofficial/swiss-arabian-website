@@ -197,6 +197,12 @@ export function PdpBuyBar({ product, cartLine, onQuantityChange, offerPrice }: P
           {status}
         </p>
       ) : null}
+      {purchase.inBag > 0 && !needsAlert ? (
+        // The picker is what Add to bag adds; how many the bag holds already is said here.
+        <p className={pdpStatus} data-in-bag>
+          {copy("pdp.inBag", { count: purchase.inBag })}
+        </p>
+      ) : null}
     </>
   );
 }

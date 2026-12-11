@@ -11,7 +11,8 @@
   "fromPrice": "from {price}",
   "metaLine": "{bottles} · {from}",
 
-  "collectionEyebrow": "The {name} collection",
+  "heroEyebrowCollection": "Collection",
+  "heroEyebrowCategory": "Category",
   "fragrancesWord": { "one": "fragrance", "other": "fragrances" },
   "fromWord": "From",
   "shopAll": "Shop all {count}",

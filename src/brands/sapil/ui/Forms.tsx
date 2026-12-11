@@ -30,7 +30,7 @@ export function Fieldset({
         className,
       )}
     >
-      <legend className="float-left w-full font-sapil-sans font-[700] text-[20px] leading-[1.2] tracking-[-.02em] mb-[18px]">
+      <legend className="float-start w-full font-sapil-sans font-[700] text-[20px] leading-[1.2] tracking-[-.02em] mb-[18px]">
         {legend}
       </legend>
       {children}

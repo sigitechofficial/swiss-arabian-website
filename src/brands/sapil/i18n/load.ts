@@ -1,5 +1,5 @@
-import type { MessageValue } from "@/lib/i18n/messages";
-import type { ShopLocale } from "@/lib/i18n/locales";
+import { reportUntranslated, type MessageValue } from "@/lib/i18n/messages";
+import { DEFAULT_LOCALE, type ShopLocale } from "@/lib/i18n/locales";
 import { AREAS, ENGLISH } from "./catalog";
 
 export type SapilDictionary = Record<string, MessageValue>;
@@ -23,17 +23,21 @@ export function loadSapilMessages(locale: ShopLocale): Promise<SapilDictionary> 
     pending = (async () => {
       const dict: SapilDictionary = {};
       for (const area of AREAS) flatten(area, ENGLISH[area] as Record<string, unknown>, dict);
-      if (locale !== "en" && SAFE_CODE.test(locale)) {
+      // The reference language (English) defines every text; another language's files go over it.
+      if (locale !== DEFAULT_LOCALE && SAFE_CODE.test(locale)) {
         await Promise.all(
           AREAS.map(async (area) => {
+            let own: Record<string, unknown> = {};
             try {
               const mod = (await import(`./messages/${locale}/${area}.json`)) as {
                 default?: Record<string, unknown>;
               };
-              flatten(area, (mod.default ?? mod) as Record<string, unknown>, dict);
+              own = (mod.default ?? mod) as Record<string, unknown>;
             } catch {
-              // No file for this area in this language: English stays.
+              // No file for this area in this language: every text of it is untranslated (named below).
             }
+            reportUntranslated(`sapil ${locale}/${area}.json`, locale, Object.keys(ENGLISH[area] as Record<string, unknown>), [own]);
+            flatten(area, own, dict);
           }),
         );
       }

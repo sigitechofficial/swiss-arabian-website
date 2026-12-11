@@ -11,7 +11,7 @@
   "fromPrice": "ابتداءً من {price}",
   "metaLine": "{bottles} · {from}",
 
-  "collectionEyebrow": "مجموعة {name}",
+  "heroEyebrowCollection": "المجموعة",
   "fragrancesWord": { "zero": "عطور", "one": "عطر", "two": "عطران", "few": "عطور", "many": "عطرًا", "other": "عطر" },
   "fromWord": "ابتداءً من",
   "shopAll": "تسوّق الكل ({count})",

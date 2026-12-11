@@ -28,6 +28,24 @@ describe("parseAnnouncementBar", () => {
     expect(parseAnnouncementBar([section("ANNOUNCEMENT_BAR", { enabled: false, messages: [{ message: "x" }] })]).items).toEqual([]);
     expect(parseAnnouncementBar([]).items).toEqual([]);
   });
+
+  it("fills {freeDeliveryThreshold} from the market, and drops a message naming an amount the market lacks (QA-60c)", () => {
+    const bar = [
+      section("ANNOUNCEMENT_BAR", {
+        messages: [
+          { message: "Free delivery from {freeDeliveryThreshold} · Pay on delivery" },
+          { message: "Gift wrap {free}" },
+        ],
+      }),
+    ];
+    expect(parseAnnouncementBar(bar, { freeDeliveryThreshold: "AED 100" }).items.map((item) => item.message)).toEqual([
+      "Free delivery from AED 100 · Pay on delivery",
+      "Gift wrap {free}",
+    ]);
+    expect(parseAnnouncementBar(bar, { freeDeliveryThreshold: null }).items.map((item) => item.message)).toEqual([
+      "Gift wrap {free}",
+    ]);
+  });
 });
 
 describe("parseFooterContent", () => {

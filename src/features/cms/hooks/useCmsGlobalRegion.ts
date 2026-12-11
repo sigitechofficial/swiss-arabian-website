@@ -12,6 +12,10 @@ import {
   type CmsGlobalRegionSlug,
 } from "../api/cmsGlobalRegion.service";
 import type { CmsLink, CmsSection } from "../types/cmsHome.types";
+import { formatMoney } from "@/lib/format/money";
+import { useShopLocale } from "@/lib/i18n/ShopLocaleProvider";
+import { useMarketDelivery } from "@/features/markets/hooks/useMarketDelivery";
+import { fillAnnouncementTokens, type AnnouncementTokenValues } from "../utils/announcementTokens";
 
 /**
  * A site-wide CMS region (announcement bar, footer) for the selected market.
@@ -48,8 +52,12 @@ function asLink(raw: unknown): CmsLink | null {
   return link.type ? link : null;
 }
 
-/** The market's announcement bar: only its messages (fixed texts could promise what it doesn't offer). */
-export function parseAnnouncementBar(sections: CmsSection[]): AnnouncementBarContent {
+/**
+ * The market's announcement bar: only its messages (fixed texts could promise what it doesn't offer).
+ * `{freeDeliveryThreshold}` in a message is the market's own amount (`announcementTokens.ts`); a
+ * message naming a value the market lacks is left out.
+ */
+export function parseAnnouncementBar(sections: CmsSection[], tokens: AnnouncementTokenValues = {}): AnnouncementBarContent {
   const data = (firstSectionOfType(sections, "ANNOUNCEMENT_BAR")?.data ?? {}) as {
     enabled?: boolean;
     messages?: Array<{ message?: string; link?: unknown }>;
@@ -61,7 +69,8 @@ export function parseAnnouncementBar(sections: CmsSection[]): AnnouncementBarCon
     data.enabled === false
       ? []
       : (data.messages ?? []).flatMap((m) => {
-          const message = m?.message?.trim();
+          const written = m?.message?.trim();
+          const message = written ? fillAnnouncementTokens(written, tokens) : null;
           return message ? [{ message, link: asLink(m.link) }] : [];
         });
   return {
@@ -74,7 +83,15 @@ export function parseAnnouncementBar(sections: CmsSection[]): AnnouncementBarCon
 
 export function useAnnouncementBar(): AnnouncementBarContent {
   const { data } = useCmsGlobalRegion("announcement-bar");
-  return useMemo(() => parseAnnouncementBar(data?.sections ?? []), [data]);
+  const locale = useShopLocale();
+  const { standardFreeOver, currency } = useMarketDelivery();
+  const threshold = standardFreeOver
+    ? formatMoney(standardFreeOver.threshold, currency, { locale, trimWholeAmounts: true })
+    : null;
+  return useMemo(
+    () => parseAnnouncementBar(data?.sections ?? [], { freeDeliveryThreshold: threshold }),
+    [data, threshold],
+  );
 }
 
 export type FooterContent = {

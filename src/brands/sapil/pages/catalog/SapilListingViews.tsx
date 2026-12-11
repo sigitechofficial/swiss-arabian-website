@@ -430,7 +430,9 @@ function CollectionLikeView({
       <Wrap>
         <Breadcrumbs label={t("content.breadcrumb")} items={crumbs} LinkComponent={SapilLocaleLink} />
         <CollectionHero
-          eyebrow={t("catalog.collectionEyebrow", { name: hero.name })}
+          // What the page is, not its name again: the title under it is the name (QA-96: "The {name}
+          // collection" doubled "The" on "The Scent Society" and "Collection" on "Unisex Collection").
+          eyebrow={t(kind === "category" ? "catalog.heroEyebrowCategory" : "catalog.heroEyebrowCollection")}
           title={hero.name}
           tagline={hero.tagline}
           story={story || undefined}

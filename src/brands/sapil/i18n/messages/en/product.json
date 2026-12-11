@@ -35,6 +35,7 @@
   "imageN": "Image {n}",
   "reviewsCount": { "one": "({count} review)", "other": "({count} reviews)" },
   "quantity": "Quantity",
+  "inBag": { "one": "{count} already in your bag", "other": "{count} already in your bag" },
   "addToBag": "Add to bag",
   "notifyMe": "Email me when it’s back",
   "fullLine": "Your bag already holds all {count} in stock.",

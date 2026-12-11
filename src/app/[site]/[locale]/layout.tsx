@@ -21,7 +21,7 @@ import { loadSiteIntegrations } from "@/lib/site/siteIntegrations";
 import { resolveStorefrontHost } from "@/lib/api/storefrontHost";
 import { parseSiteKey } from "@/lib/site/siteKey";
 import { browserRuntimeConfig, runtimeConfigScript, seoIndexingEnabled } from "@/lib/config/runtime";
-import { dir, isLocale, servesLocale, type LocaleConfig } from "@/lib/i18n/locales";
+import { dir, isLocale, localeScript, servesLocale, type LocaleConfig } from "@/lib/i18n/locales";
 import { marketLocaleConfig, serverLocaleConfig } from "@/lib/i18n/serverLocaleConfig";
 import { loadClientMessages } from "@/lib/i18n/messages";
 import { BrandHead } from "@brand-ui";
@@ -217,6 +217,7 @@ export default async function RootLayout({
     <html
       lang={locale}
       dir={dir(locale)}
+      data-script={localeScript(locale) ?? undefined}
       className="h-full antialiased"
       suppressHydrationWarning
     >

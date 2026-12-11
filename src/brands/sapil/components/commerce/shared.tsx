@@ -17,11 +17,7 @@ export function SapilLink({ href, ...rest }: SapilLinkProps) {
 /** A price in the page's language. `currency` null: not known, so the amount is shown without one (never in a default currency). */
 export type SapilMoney = (amount: number | null | undefined, currency: string | null | undefined) => string;
 
-/**
- * Prices in the page's language, with the currency's own decimals (see
- * `sapilMoneyOptions`): "AED 63", "AED 19.75", "KWD 10.120" in English; `Intl`
- * currency format in other languages. Empty for a missing amount.
- */
+/** Prices in the platform's one format (see `sapilMoneyOptions`), the currency's own decimals. Empty for a missing amount. */
 export function useSapilMoney(): SapilMoney {
   const locale = useShopLocale();
   return useCallback<SapilMoney>(
@@ -30,10 +26,7 @@ export function useSapilMoney(): SapilMoney {
   );
 }
 
-/**
- * A total split for the v9 grand-total row: `<small>AED</small> 105` in English; the
- * language's own currency sign elsewhere ("د.إ." in Arabic).
- */
+/** A total split for the v9 grand-total row (currency and amount drawn apart). */
 export function useSapilMoneyParts() {
   const locale = useShopLocale();
   return useCallback(

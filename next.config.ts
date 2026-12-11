@@ -4,6 +4,7 @@ import os from "node:os";
 import path from "node:path";
 import { REMOTE_IMAGE_PATTERNS } from "./src/lib/images/remoteImagePatterns";
 import { brandForCode, DEFAULT_BRAND_CODE } from "./src/lib/brand/registry";
+import { messageLocaleFiles } from "./src/lib/i18n/messageLocaleFiles";
 
 /**
  * The brand's UI (`@brand-ui`) is chosen at build time: one deployment per brand,
@@ -57,6 +58,11 @@ function brandStyles(phase: string): string {
 }
 
 const nextConfig = (phase: string): NextConfig => ({
+  // The languages this brand's website can show: its message files (src/lib/i18n/messageLocaleFiles.ts).
+  // Which of them a market serves is the market's language list in the admin.
+  env: {
+    STOREFRONT_MESSAGE_LOCALES: messageLocaleFiles(process.cwd(), BRAND_UI_THEME).join(","),
+  },
   pageExtensions: ["tsx", "ts", "jsx", "js", ...devRouteExtensions(phase)],
   // Git worktrees share the main checkout's node_modules through a junction, which
   // Turbopack rejects unless its root covers it. Opt-in only (unset in CI and deploys).

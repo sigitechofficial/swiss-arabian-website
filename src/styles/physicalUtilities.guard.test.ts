@@ -8,7 +8,10 @@ import { countPhysicalUtilities, physicalUtilitiesBySrcFile } from "@/test/physi
  * `physicalUtilities.baseline.json` are deliberate (a centring `left-1/2` with its translate, the
  * matching fades on both edges of a rail, drawn check marks and carets, confetti placed from
  * measured coordinates, the Latin wordmark's spacing). The counts only go down: a file may not gain
- * one, and a new file may not have one.
+ * one, and a new file may not have one. Sapil's files are checked too (Sapil plan, 2026-12-11); its
+ * deliberate ones: centring left-1/2 with its translate, symmetric left/right pairs (fades, insets),
+ * the price-edit swing tag drawn as artwork (clip-path, rotation), card-logo circles, the play icon's
+ * optical offset, and the words "right-hand" / "right-aligned" / "pr-video" in comments and names.
  */
 const SRC = path.join(__dirname, "..");
 const BASELINE = JSON.parse(

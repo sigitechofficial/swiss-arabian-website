@@ -61,9 +61,13 @@ export function Tabs({ items, value, onValueChange, label, idBase = "sapil-tabs"
 
   const onKey = (e: KeyboardEvent, i: number) => {
     const last = items.length - 1;
+    // The arrow pointing the reading way moves forward: right on left-to-right pages, left on right-to-left ones.
+    const rtl = getComputedStyle(e.currentTarget as Element).direction === "rtl";
+    const forward = rtl ? "ArrowLeft" : "ArrowRight";
+    const back = rtl ? "ArrowRight" : "ArrowLeft";
     const next =
-      e.key === "ArrowRight" ? (i === last ? 0 : i + 1)
-      : e.key === "ArrowLeft" ? (i === 0 ? last : i - 1)
+      e.key === forward ? (i === last ? 0 : i + 1)
+      : e.key === back ? (i === 0 ? last : i - 1)
       : e.key === "Home" ? 0
       : e.key === "End" ? last
       : -1;

@@ -58,14 +58,33 @@ describe("useProductPurchase", () => {
     expect(addToCart).toHaveBeenCalledWith(expect.objectContaining({ variantId: "v1", quantity: 9 }));
   });
 
-  it("edits the bag line once the product is in the bag", () => {
-    const line: CartLine = { variantId: "v1", slug: "berry-crush", title: "Berry Crush", unitPrice: 63, currency: "AED", quantity: 2, remote: true };
+  it("already in the bag: the picker still starts at 1, says how many are in the bag, and Add adds the picked count", () => {
+    const line: CartLine = { variantId: "v1", slug: "berry-crush", title: "Berry Crush", unitPrice: 63, currency: "AED", quantity: 2, maxQuantity: 9, remote: true };
     const { result } = renderHook(() => useProductPurchase(product, line));
-    expect(result.current.displayQty).toBe(2);
+    expect(result.current.displayQty).toBe(1);
+    expect(result.current.inBag).toBe(2);
     act(() => result.current.increase());
-    expect(setQuantityOptimistic).toHaveBeenCalledWith("v1", 3);
-    act(() => result.current.decrease());
-    expect(setQuantityOptimistic).toHaveBeenCalledWith("v1", 1);
+    act(() => result.current.increase());
+    expect(result.current.displayQty).toBe(3);
+    // The picker never edits the bag line.
+    expect(setQuantityOptimistic).not.toHaveBeenCalled();
+    expect(updateQuantity).not.toHaveBeenCalled();
+    let outcome: ReturnType<typeof result.current.add> | undefined;
+    act(() => {
+      outcome = result.current.add();
+    });
+    expect(outcome).toEqual({ status: "added", quantity: 3 });
+    expect(addToCart).toHaveBeenCalledWith(expect.objectContaining({ variantId: "v1", quantity: 3 }));
+    // The next tap starts again from 1.
+    expect(result.current.displayQty).toBe(1);
+  });
+
+  it("already in the bag: the picker stops at the room left on the line", () => {
+    const line: CartLine = { variantId: "v1", slug: "berry-crush", title: "Berry Crush", unitPrice: 63, currency: "AED", quantity: 7, maxQuantity: 9, remote: true };
+    const { result } = renderHook(() => useProductPurchase(product, line));
+    act(() => result.current.setDisplayQuantity(5));
+    expect(result.current.displayQty).toBe(2);
+    expect(result.current.canIncrease).toBe(false);
   });
 
   it("refuses to add past the stock limit", () => {

@@ -1,18 +1,14 @@
 import { formatMoney, formatMoneyParts, type MoneyFormatOptions, type MoneyParts } from "@/lib/format/money";
-import { baseLanguage } from "@/lib/i18n/locales";
 
 /**
- * Sapil's price look on top of the shared money module (`@/lib/format/money`).
- * English keeps the v9 code-first style without ".00" on whole amounts ("AED 63",
- * "AED 19.75", "KWD 10.120", "KWD 10"); every other language uses its own `Intl`
- * currency format, also without decimals on whole amounts.
+ * Sapil prices are written like every price on the platform (`@/lib/format/money`): the shared house
+ * style in every page language, dirhams and riyals with their signs ("⃃63", "KWD 10.120"). The owner
+ * chose one format over English-only code-first and Arabic `Intl` styles (2026-12-11, Sapil plan
+ * decision 3): no language test. Sapil's own touch, in every language: no ".00" on whole amounts
+ * (v9's "Under 99" price-edit chips); an amount with a fraction keeps all its decimals.
  */
 export function sapilMoneyOptions(locale: string): MoneyFormatOptions {
-  return {
-    display: baseLanguage(locale) === "en" ? "code" : "localized",
-    locale,
-    trimWholeAmounts: true,
-  };
+  return { locale, trimWholeAmounts: true };
 }
 
 /**
