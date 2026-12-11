@@ -6,7 +6,7 @@ import { formatPriceText } from "@/lib/format/money";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import { useShopLocale } from "@/lib/i18n/ShopLocaleProvider";
 import { usePinnedCheckoutBar } from "@/hooks/usePinnedCheckoutBar";
-import { BusyLabel } from "@/components/ui/BusyContent";
+import { BusyAmount, BusyLabel } from "@/components/ui/BusyContent";
 import { MediaImage } from "@/components/ui/MediaImage";
 import { resolveCatalogImageUrl } from "@/features/catalog/utils/resolveCatalogImageUrl";
 import { moneyNumber, useOfferShop } from "@/features/promotions/hooks/useOfferShop";
@@ -101,9 +101,15 @@ export function SapilOfferPage({ code }: { code: string }) {
   // QA-108: always say what is left and what it unlocks; the disabled button points here.
   const progress =
     offer.unfilled.length === 0
-      ? offer.preview?.message || shared("bundle.ready")
+      ? // QA-116: our own wording until the quote for these very picks is back, never the last
+        // quote's sentence for picks it was not asked for.
+        (!offer.pending && offer.preview?.message) || shared("bundle.ready")
       : shared("bundle.addMore", { count: Math.max(required - picked, 1), offer: shop.offer.badge || shop.offer.publicTitle });
   const statusId = `offer-status-${code}`;
+  // While the quote for the current picks is on its way the last figures stay, with a sweep (QA-116).
+  const amount = (value: number | null) => (
+    <BusyAmount amount={value} currency={currency} busy={offer.pending} format={(n, c) => money(n, c)} />
+  );
   // One tile per piece each group needs ("any 3" = 3 tiles), so every pick shows and can be removed.
   const tiles = shop.groups.flatMap((group) => {
     const picks = offer.selections
@@ -172,7 +178,8 @@ export function SapilOfferPage({ code }: { code: string }) {
                         </svg>
                       </a>
                     )}
-                    <p className="mt-[8px] text-center text-[12px] leading-[1.3] line-clamp-2" aria-hidden={!chosen}>
+                    {/* Always two lines tall: an empty place becoming a picked name must not move the page (QA-116b). */}
+                    <p className="mt-[8px] min-h-[2lh] text-center text-[12px] leading-[1.3] line-clamp-2" aria-hidden={!chosen}>
                       {product?.title ?? group.name}
                     </p>
                   </li>
@@ -183,7 +190,7 @@ export function SapilOfferPage({ code }: { code: string }) {
           <aside className="flex flex-col rounded-[24px] bg-sapil-white p-[20px] shadow-sapil">
             {offer.subtotal != null && offer.total != null ? (
               <>
-                <SummaryRow label={t("offers.initial")} value={<span dir="ltr">{money(offer.subtotal, currency)}</span>} />
+                <SummaryRow label={t("offers.initial")} value={amount(offer.subtotal)} />
                 {/* This offer's own saving only; other offers apply in the bag (QA-108). */}
                 {offer.savingRows.map((row) => (
                   <SummaryRow
@@ -192,18 +199,18 @@ export function SapilOfferPage({ code }: { code: string }) {
                     label={shop.offer.badge || shop.copy.saving || t("offers.saving")}
                     value={
                       <span dir="ltr">
-                        −{row.amount != null ? money(row.amount, currency) : formatPriceText(row.text, sapilMoneyOptions(locale))}
+                        −{row.amount != null ? amount(row.amount) : formatPriceText(row.text, sapilMoneyOptions(locale))}
                       </span>
                     }
                   />
                 ))}
-                <p id={statusId} aria-live="polite" className="my-[6px] text-[13px] text-sapil-ink-2">
+                <p id={statusId} aria-live="polite" aria-busy={offer.pending} className="my-[6px] text-[13px] text-sapil-ink-2">
                   {progress}
                 </p>
-                <SummaryRow variant="total" label={t("offers.total")} value={<span dir="ltr">{money(offer.total, currency)}</span>} />
+                <SummaryRow variant="total" label={t("offers.total")} value={amount(offer.total)} />
               </>
             ) : (
-              <p id={statusId} aria-live="polite" className="text-[14px] text-sapil-ink-2 mb-[12px]">
+              <p id={statusId} aria-live="polite" aria-busy={offer.pending} className="text-[14px] text-sapil-ink-2 mb-[12px]">
                 {progress}
               </p>
             )}
@@ -293,9 +300,7 @@ export function SapilOfferPage({ code }: { code: string }) {
               {shared("bundle.picked", { picked, required })}
             </span>
             {offer.total != null && currency ? (
-              <span className="text-[16px] font-[700] tabular-nums">
-                <bdi dir="ltr">{money(offer.total, currency)}</bdi>
-              </span>
+              <span className="text-[16px] font-[700] tabular-nums">{amount(offer.total)}</span>
             ) : null}
           </p>
           <Button
