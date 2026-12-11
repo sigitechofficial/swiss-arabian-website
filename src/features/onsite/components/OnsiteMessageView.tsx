@@ -141,7 +141,7 @@ export function OnsiteBarView({
       role="region"
       aria-label={label}
       data-onsite-message="BAR"
-      className="fixed inset-x-0 bottom-0 z-[210] flex items-center bg-[var(--brand-accent)] px-4 pb-[env(safe-area-inset-bottom)] text-[var(--brand-on-accent,#fff)]"
+      className="fixed inset-x-0 bottom-0 z-[210] flex items-center bg-[var(--brand-accent)] px-4 pb-[env(safe-area-inset-bottom)] text-[var(--brand-on-accent)]"
     >
       {line}
     </div>

@@ -149,17 +149,19 @@ type Palette = {
   bodyFont: string;
 };
 
+// The page that draws a campaign sets these (each brand's root-tokens.css on the website; the
+// admin canvas its own neutral values), so no colour lives here (UAE-G455).
 const BRAND_PALETTE: Palette = {
   custom: false,
-  surface: "var(--brand-surface, #ffffff)",
-  ink: "var(--brand-ink, #1f1a16)",
-  soft: "color-mix(in srgb, var(--brand-ink, #1f1a16) 7%, var(--brand-surface, #ffffff))",
-  line: "var(--brand-line, rgba(0, 0, 0, 0.18))",
-  accent: "var(--brand-accent, #1f1a16)",
-  onAccent: "var(--brand-on-accent, #ffffff)",
-  buttonRadius: "var(--brand-button-radius, 4px)",
-  fieldRadius: "var(--brand-field-radius, 8px)",
-  panelRadius: "var(--brand-panel-radius, 12px)",
+  surface: "var(--brand-surface)",
+  ink: "var(--brand-ink)",
+  soft: "color-mix(in srgb, var(--brand-ink) 7%, var(--brand-surface))",
+  line: "var(--brand-line)",
+  accent: "var(--brand-accent)",
+  onAccent: "var(--brand-on-accent)",
+  buttonRadius: "var(--brand-button-radius)",
+  fieldRadius: "var(--brand-field-radius)",
+  panelRadius: "var(--brand-panel-radius)",
   headingFont: "var(--font-currency-signs, inherit), var(--brand-font-heading, var(--font-site, inherit))",
   bodyFont: "var(--font-site, inherit)",
 };
@@ -376,9 +378,9 @@ function fieldStyle(palette: Palette): CSSProperties {
     minHeight: 46,
     padding: "10px 14px",
     borderRadius: palette.fieldRadius,
-    border: `1px solid ${palette.custom ? "rgba(0,0,0,.18)" : palette.line}`,
-    background: palette.custom ? "#ffffff" : palette.surface,
-    color: palette.custom ? "#1f1a16" : palette.ink,
+    border: `1px solid ${palette.line}`,
+    background: palette.surface,
+    color: palette.ink,
     fontSize: 16,
     fontFamily: "inherit",
   };

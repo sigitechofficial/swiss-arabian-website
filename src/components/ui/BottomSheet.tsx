@@ -53,7 +53,7 @@ export function BottomSheet({
         // Its own ink on its own surface (the brand's: cream on Swiss Arabian, paper on Sapil): the
         // sheet opens inside whatever control asked for it (the copper top bar's light text made the
         // "Ship to" sheet's title faint), so it inherits no colour.
-        className="absolute inset-x-0 bottom-0 flex max-h-[min(85vh,640px)] flex-col overflow-hidden rounded-t-2xl border border-b-0 border-[var(--line)] bg-[var(--brand-surface,#faf6ee)] text-brand-ink shadow-[0_-16px_48px_rgba(10,6,3,0.28)] transition-transform duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] starting:translate-y-full motion-reduce:transition-none"
+        className="absolute inset-x-0 bottom-0 flex max-h-[min(85vh,640px)] flex-col overflow-hidden rounded-t-2xl border border-b-0 border-[var(--line)] bg-[var(--brand-surface)] text-brand-ink shadow-[0_-16px_48px_rgba(10,6,3,0.28)] transition-transform duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] starting:translate-y-full motion-reduce:transition-none"
       >
         {/* Grab handle: a downward swipe on it closes the sheet. */}
         <div
@@ -74,7 +74,7 @@ export function BottomSheet({
         {bare ? (
           <button
             type="button"
-            className="absolute end-3 top-3 z-[1] inline-flex size-11 cursor-pointer items-center justify-center rounded-full border border-[rgba(36,31,27,0.18)] bg-white p-0 text-[var(--ink,#241f1b)] shadow-[0_1px_2px_rgba(10,6,3,0.06)]"
+            className="absolute end-3 top-3 z-[1] inline-flex size-11 cursor-pointer items-center justify-center rounded-full border border-[rgba(36,31,27,0.18)] bg-white p-0 text-[var(--brand-ink)] shadow-[0_1px_2px_rgba(10,6,3,0.06)]"
             aria-label={t("ui.sheet.close")}
             onClick={onClose}
           >
