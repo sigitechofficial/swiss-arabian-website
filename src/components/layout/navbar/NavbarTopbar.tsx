@@ -6,6 +6,7 @@ import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import { pageContainer, topbar, topbarBoutique, topbarInner, topbarInnerBoutique, topbarSep, topbarSpacer, topbarUtils } from "@/styles/siteChrome";
 import { TopbarMenu } from "../TopbarMenu";
 import { TopbarTicker } from "../TopbarTicker";
+import { OnsiteAnnouncementSlot } from "@/features/onsite/components/OnsiteAnnouncementSlot";
 import type { NavbarChrome } from "./useNavbarChrome";
 
 export function NavbarTopbar({
@@ -37,7 +38,10 @@ export function NavbarTopbar({
     <div className={boutique ? `${topbar} ${topbarBoutique}` : topbar} data-topbar>
       <div className={`${pageContainer} ${topbarInner} ${boutique ? topbarInnerBoutique : ""}`} data-topbar-inner>
         {hideUtils ? null : <span className={topbarSpacer} aria-hidden="true" />}
-        <TopbarTicker />
+        {/* A campaign bar takes the announcement's place while it shows (QA-90). */}
+        <OnsiteAnnouncementSlot>
+          <TopbarTicker />
+        </OnsiteAnnouncementSlot>
         {hideUtils ? null : (
           <div className={topbarUtils} data-topbar-utils>
             {showRegions ? (

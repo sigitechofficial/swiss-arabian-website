@@ -25,8 +25,7 @@ import { orderDeliveryLabel, orderPaymentLabel } from "@/features/checkout/utils
 import { formatMoney } from "@/lib/format/money";
 import { OrderTrackingPanel } from "@/features/tracking/components/OrderTrackingPanel";
 import { formatOrderDate, orderStatusDisplay } from "../utils/orderStatus";
-import { AppliedCampaigns } from "@/features/promotions/components/AppliedCampaigns";
-import { readPromotionSnapshot } from "@/features/promotions/types/promotions";
+import { OrderAppliedOffers } from "@/features/promotions/components/OrderAppliedOffers";
 import { hasOrderLoyaltySection, OrderRewardNote } from "@/features/loyalty/components/OrderRewardNote";
 import { useOrderReward } from "@/features/loyalty/hooks/useOrderReward";
 import {
@@ -577,7 +576,9 @@ export function AccountOrderDetailPageView({ orderId }: { orderId: string }) {
                 </div>
                 <TaxSummaryRow display={order.taxDisplay} amount={order.totals.tax} currency={currency} />
                 <HistoricalGiftNote snapshot={order.promotionSnapshot} className={orderLineMeta} />
-                <AppliedCampaigns snapshot={readPromotionSnapshot(order.promotionSnapshot)} />
+                {/* The order's own offers with the names it was placed with (QA-97). It used to
+                    read a snapshot this answer does not carry, so it showed the bag's offers. */}
+                <OrderAppliedOffers offers={order.appliedOffers} currency={currency} amountClassName={orderSave} />
                 <div className={orderTotalRow}>
                   <dt>{t("orders.total")}</dt>
                   <dd>{formatMoney(Number(order.totals.total), currency)}</dd>

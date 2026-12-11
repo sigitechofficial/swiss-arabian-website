@@ -4,7 +4,7 @@ import { PageLoading } from "@/components/ui/PageLoading";
 import { useRef, useState } from "react";
 import { LocaleLink } from "@/lib/i18n/LocaleLink";
 import { Minus, Plus, ShoppingBag } from "lucide-react";
-import { MERCH_RAIL_SLUGS, useMerchRail } from "@/features/merchandising";
+import { railSourceOf, useBagAddOns } from "@/features/merchandising";
 import {
   concentrationLabel,
   type CatalogProduct,
@@ -15,6 +15,7 @@ import { LoyaltyRedemptionEditor } from "@/features/loyalty/components/LoyaltyRe
 import { useEarnPreview } from "@/features/loyalty/hooks/useEarnPreview";
 import { loyaltyLineFromQuote } from "@/features/loyalty/hooks/useLoyaltyRedemption";
 import { useUiStore } from "@/stores/useUiStore";
+import { useCartStore } from "@/stores/useCartStore";
 import {
   cartCrumbs,
   cartCrumbsList,
@@ -89,6 +90,7 @@ import { CartPaymentConfirmingNotice } from "./CartPaymentConfirmingNotice";
 import { CartUnavailableItems } from "./CartUnavailableItems";
 import { PopperBurstLayer, useBundleCelebration } from "./BundleCelebration";
 import { listedOfferSaving } from "@/features/promotions/utils/appliedOffers";
+import { LineOfferTags, linesSaving } from "@/features/promotions/components/LineOfferTags";
 
 function sizeLabelFor(product: CatalogProduct, t: Translator) {
   const concentration = product.concentration
@@ -142,6 +144,8 @@ export function CartPageView() {
   // then the same party poppers + flash as the bag drawer. Skipped while the
   // drawer is open — it celebrates there instead.
   const drawerOpen = useUiStore((s) => s.cartOpen);
+  // The loading bag shows as many lines as the badge says (QA-102: a one-item bag never flashes three).
+  const bagLineCount = useCartStore((s) => s.lines.length);
   const itemsColRef = useRef<HTMLDivElement>(null);
   const confettiLayerRef = useRef<HTMLDivElement>(null);
   const checkoutButtonRef = useRef<HTMLButtonElement>(null);
@@ -165,7 +169,8 @@ export function CartPageView() {
     onClear: () => setLinesFlash(false),
   });
 
-  const missThis = useMerchRail(MERCH_RAIL_SLUGS.checkoutDontMiss).slice(0, 4);
+  // The market's "Don't miss this" rail for this bag: pinned, bought together, add-ons (QA-70).
+  const missThis = useBagAddOns();
 
   // Instant: the line lands in the bag now; the API sync runs behind.
   function addFromCart(product: CatalogProduct) {
@@ -174,6 +179,7 @@ export function CartPageView() {
       sku: product.sku,
       variantId: product.variantId,
       quantity: 1,
+      railSource: railSourceOf(product),
       line: {
         slug: product.slug,
         title: product.title,
@@ -216,7 +222,7 @@ export function CartPageView() {
           <CartUnavailableItems />
 
           {!ready ? (
-            <PageLoading label={copy("loadingLabel.bag")} />
+            <PageLoading shape="bag" lines={bagLineCount} label={copy("loadingLabel.bag")} />
           ) : !isEmpty ? (
             <div className={cartLayout} id="cart-page-layout">
               <div
@@ -278,6 +284,7 @@ export function CartPageView() {
                               <bdi>{line.sizeLabel}</bdi>
                             </p>
                           ) : null}
+                          <LineOfferTags snapshot={promotions} line={line} currency={currency ?? null} className="mt-1" />
                           {bundle ? (
                             <p className={cartRowTags}>
                               {bundleTags(bundle).map((tag) => (
@@ -400,6 +407,7 @@ export function CartPageView() {
                     loyalty={loyaltyLineFromQuote(loyaltyRedemption)}
                     giftCards={giftCards}
                     busy={checkoutBusy}
+                    totalSavings={linesSaving(promotions)}
                   />
                   </>
                 )}

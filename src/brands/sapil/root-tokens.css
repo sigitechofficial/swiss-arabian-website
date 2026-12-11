@@ -8,10 +8,20 @@
  * --brand-spark is the chat launcher's spark icon on its dark pill (UAE-G377).
  * --brand-ink is Sapil ink (theme.css --sapil-ink; a test keeps them equal; UAE-G478).
  * --brand-surface is Sapil paper (theme.css --sapil-paper; a test keeps them equal).
+ * On-site campaigns in the brand's style (QA-88, QA-94) also read: --brand-on-accent (white on the
+ * navy button), --brand-line (--sapil-line-2, its fields' edge), --brand-muted (--sapil-muted), its
+ * pill buttons, 14px fields (ui/Forms.tsx) and 24px cards. Its heading typeface (Gloock) is set by
+ * BrandHead, which knows the font's built name.
  */
 :root {
   --brand-accent: #16305c;
   --brand-ink: #1e1b18;
   --brand-surface: #f7f3ee;
   --brand-spark: #e8c48f;
+  --brand-on-accent: #ffffff;
+  --brand-line: #d6cdc0;
+  --brand-muted: #6f665b;
+  --brand-button-radius: 999px;
+  --brand-field-radius: 14px;
+  --brand-panel-radius: 24px;
 }

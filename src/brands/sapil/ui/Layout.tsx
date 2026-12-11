@@ -27,7 +27,8 @@ export type AnnouncementBarProps = {
 /** v9 `.announce`: mint bar above the header. Use <b> for the highlighted words. */
 export function AnnouncementBar({ children, href, LinkComponent = DefaultLink, className }: AnnouncementBarProps) {
   const cls = cx(
-    "block bg-sapil-p-mint text-sapil-ink text-[13px] font-[500] text-center py-[10px] px-[16px] [&_b]:font-[700]",
+    // One line on every screen (a long message ends in "…" instead of growing the header at 375).
+    "block bg-sapil-p-mint text-sapil-ink text-[13px] font-[500] text-center py-[10px] px-[16px] whitespace-nowrap overflow-hidden text-ellipsis [&_b]:font-[700]",
     href && "hover:underline hover:underline-offset-[3px]",
     className,
   );

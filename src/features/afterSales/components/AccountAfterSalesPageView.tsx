@@ -109,7 +109,7 @@ export function AccountAfterSalesPageView() {
           })}
         </div>
 
-        {feed.isLoading ? <PageLoading label={t("loadingLabel.page")} /> : null}
+        {feed.isLoading ? <PageLoading shape="list" label={t("loadingLabel.page")} /> : null}
         {feed.isError ? (
           <p className="text-body-sm text-sa-muted">
             {t("afterSales.loadFailed")}

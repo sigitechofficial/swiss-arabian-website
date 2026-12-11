@@ -45,6 +45,7 @@ import type { CheckoutSessionResponse } from "../../types/checkout";
 import { BusyRows } from "@/components/ui/BusyContent";
 import { ScrollMoreList } from "@/components/ui/ScrollMoreList";
 import { listedOfferSaving } from "@/features/promotions/utils/appliedOffers";
+import { LineOfferTags, linesSaving } from "@/features/promotions/components/LineOfferTags";
 
 type CheckoutSummaryProps = {
   open: boolean;
@@ -146,6 +147,7 @@ export function CheckoutSummary({
                 {showsDistinctSize(line.title, line.sizeLabel) ? (
                   <p className={colineMeta}><bdi>{line.sizeLabel}</bdi></p>
                 ) : null}
+                <LineOfferTags snapshot={promoSnapshot} line={line} currency={currency} />
                 {bundle ? (
                   <p className={colineTags}>
                     {bundle
@@ -218,6 +220,7 @@ export function CheckoutSummary({
         payableRounding={payableRounding}
         loyalty={loyaltyLineFromQuote(loyaltyQuote)}
         giftCards={giftCards}
+        totalSavings={linesSaving(promoSnapshot)}
       />
       </>
       )}

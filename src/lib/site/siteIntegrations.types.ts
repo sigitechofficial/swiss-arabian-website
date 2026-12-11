@@ -13,9 +13,23 @@ export type SiteIntegrations = {
   insiderTag: { accountId: string; scriptHost: string } | null;
   /** Only providers the market's checkout offers now; the ids are optional. */
   paymentPromos: {
-    tabby: { merchantCode: string | null; publicKey: string | null } | null;
+    /**
+     * minAmount / maxAmount (QA-77): the order amounts the market's method accepts; null or absent
+     * = no limit (older backends send none).
+     */
+    tabby: {
+      merchantCode: string | null;
+      publicKey: string | null;
+      minAmount?: string | null;
+      maxAmount?: string | null;
+    } | null;
     /** `publicKey`: Tamara widget v2 key (browser-safe); null → plain pay-in-4 wording instead of the widget. */
-    tamara: { merchantCode: string | null; publicKey: string | null } | null;
+    tamara: {
+      merchantCode: string | null;
+      publicKey: string | null;
+      minAmount?: string | null;
+      maxAmount?: string | null;
+    } | null;
   };
   googleMaps: { browserKey: string; mapId: string | null } | null;
   /** Social sign-in on for the market: the website's client id per provider (ADR-005 phase G). */

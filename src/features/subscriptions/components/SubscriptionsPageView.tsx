@@ -409,7 +409,7 @@ function SubscriptionsPage({
               <h2 id="plans-h" className="m-0 font-[family-name:var(--font-display)] text-[length:var(--fs-h2)] leading-[1.1] font-medium">{t("subs.club.setupTitle")}</h2>
             </div>
 
-            {plans.isLoading ? <PageLoading label={t("subs.club.loadingPlans")} /> : null}
+            {plans.isLoading ? <PageLoading shape="grid" label={t("subs.club.loadingPlans")} /> : null}
             {plans.isError ? (
               <SubscriptionErrorNotice
                 error={plans.error}
@@ -604,7 +604,7 @@ function SubscriptionsPage({
               ) : (
                 <p className="m-0 text-[length:var(--fs-body)] text-[var(--ink-2,#5b5148)]">{t("subs.club.fragrancesForPlan")}</p>
               )}
-              {products.isLoading ? <PageLoading label={t("subs.club.loadingFragrances")} /> : null}
+              {products.isLoading ? <PageLoading shape="grid" label={t("subs.club.loadingFragrances")} /> : null}
               {products.isError ? (
                 <SubscriptionErrorNotice
                   error={products.error}

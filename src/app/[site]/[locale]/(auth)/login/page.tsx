@@ -11,7 +11,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default function LoginPage() {
   return (
-    <Suspense fallback={<PageLoading label="Loading…" labelKey="page" />}>
+    <Suspense fallback={<PageLoading shape="form" label="Loading…" labelKey="page" />}>
       <LoginPageView />
     </Suspense>
   );

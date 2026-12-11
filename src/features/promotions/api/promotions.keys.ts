@@ -14,8 +14,9 @@ export const promotionKeys = {
       customerId ?? "guest",
       computedAt ?? "",
     ] as const,
-  discovery: (zoneCode: string | null, customerId: string | null, productKey: string) =>
-    [...promotionKeys.all, "discovery", zoneCode ?? "", customerId ?? "guest", productKey] as const,
+  /** Per page language too: the server writes the offers' names and lines in it (QA-97). */
+  discovery: (zoneCode: string | null, customerId: string | null, productKey: string, locale: string) =>
+    [...promotionKeys.all, "discovery", zoneCode ?? "", customerId ?? "guest", productKey, locale] as const,
   /** Product-page spend-goal progress: the bag (and its last quote) plus the product and quantity. */
   spendProgress: (
     zoneCode: string | null,

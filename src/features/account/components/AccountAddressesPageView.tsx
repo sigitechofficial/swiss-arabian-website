@@ -431,7 +431,7 @@ export function AccountAddressesPageView() {
       />
       <div className={`${accountContainer} pb-20`}>
         {list.isPending ? (
-          <PageLoading label={t("address.loading")} />
+          <PageLoading shape="list" label={t("address.loading")} />
         ) : list.isError ? (
           <div className="rounded-lg border border-sa-border bg-section-soft px-6 py-10 text-center">
             <p className="text-body-sm text-sa-primary">{t("address.loadFailed")}</p>

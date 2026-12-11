@@ -8,6 +8,7 @@ import {
   type PromotionApplied,
   type PromotionSnapshotV1,
 } from "../types/promotions";
+import { shopperLabel } from "./shopperLabel";
 
 function selectedTierPercent(item: PromotionApplied): string | null {
   const selected = item.metadata?.selectedTier;
@@ -40,19 +41,29 @@ export type AppliedOfferRow = {
 /** The applied offers to list (coupons have their own line; checkout lists gifts as lines). */
 export function appliedOfferRows(
   data: PromotionSnapshotV1 | null | undefined,
-  { hideGifts = false, t = englishTranslator }: { hideGifts?: boolean; t?: Translator } = {},
+  {
+    hideGifts = false,
+    t = englishTranslator,
+    locale,
+  }: {
+    hideGifts?: boolean;
+    t?: Translator;
+    /** The page's language: each offer is named in it (QA-97). */
+    locale?: string | null;
+  } = {},
 ): AppliedOfferRow[] {
   return visibleApplied(data)
     .filter((item) => item.kind !== "COUPON" && !(hideGifts && isGiftApplied(item)))
     .map((item, index) => {
       const view = appliedPromotionView(item, data, t);
+      const label = shopperLabel(item, locale) || view.label;
       // A gift with purchase the quote lists (gap 80): named, with no amount, since its price
       // is not taken off the total.
       if (isGiftApplied(item)) {
         return {
           key: `${item.kind}-${item.code ?? "gift"}-${index}`,
           code: item.code?.trim() || null,
-          label: view.label,
+          label,
           kind: "status" as const,
           amount: 0,
           tierPercent: null,
@@ -65,7 +76,7 @@ export function appliedOfferRows(
       return {
         key: `${item.kind}-${item.code ?? "row"}-${index}`,
         code: item.code?.trim() || null,
-        label: view.label,
+        label,
         kind: partialShipping || fixedBxgy ? "applied" : quoted ? "saving" : "status",
         amount: view.amount ?? 0,
         tierPercent: selectedTierPercent(item),

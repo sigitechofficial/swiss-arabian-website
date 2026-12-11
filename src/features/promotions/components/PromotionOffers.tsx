@@ -757,37 +757,53 @@ export function PromotionCardBadge({
   );
 }
 
-export function PromotionCampaignTile({ offer }: { offer: DiscoveryOffer }) {
-  const copy = (
+/**
+ * An offer in the collection grid (QA-103, the owner: "see how nice the reference looks"): a card the
+ * size of a product card with the offer's picture (or the brand's background), one big benefit, the
+ * rule in one line, "Applied automatically in your bag" and one clear button to the offer's page.
+ * The words are the server's, in the shopper's language. On phones it spans both columns.
+ */
+export function PromotionCampaignTile({ offer }: { offer: DiscoveryOffer & { image?: { url: string; alt?: string | null } | null } }) {
+  const t = useShopCopy();
+  const benefit = offer.percentOff ? t("promotions.applied.percentOff", { percent: offer.percentOff }) : offer.badge || offer.benefitSummary;
+  const rule = offer.qualificationSummary || offer.lines[0] || offer.shortMessage;
+  const automatic = offer.activationType?.toUpperCase() === "AUTOMATIC";
+  const body = (
     <>
-      {offer.badge ? <span>{offer.badge}</span> : null}
-      <strong>{offer.publicTitle}</strong>
-      {offer.lines.length > 1 ? (
-        <ul className="m-0 flex list-none flex-col gap-1 p-0">
-          {offer.lines.map((line) => (
-            <li key={line}>{line}</li>
-          ))}
-        </ul>
-      ) : offer.lines.length === 1 ? (
-        <p>{offer.lines[0]}</p>
-      ) : offer.shortMessage ? (
-        <p>{offer.shortMessage}</p>
-      ) : null}
+      {offer.image?.url ? (
+        <>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={offer.image.url} alt={offer.image.alt ?? ""} className="absolute inset-0 size-full object-cover" loading="lazy" />
+          <span className="absolute inset-0 bg-[linear-gradient(to_top,rgb(24_20_17/0.78),rgb(24_20_17/0.25)_55%,transparent)]" aria-hidden="true" />
+        </>
+      ) : (
+        <span
+          className="absolute inset-0 bg-[radial-gradient(circle_at_20%_15%,color-mix(in_oklab,white_14%,transparent)_0_1px,transparent_1.5px)] bg-[length:14px_14px] opacity-60"
+          aria-hidden="true"
+        />
+      )}
+      <span className="relative flex h-full flex-col justify-end gap-2 p-5 text-white">
+        {offer.publicTitle ? (
+          <span className="line-clamp-2 text-caption font-medium tracking-[0.06em] uppercase opacity-90">{offer.publicTitle}</span>
+        ) : null}
+        <strong className="font-[family-name:var(--font-display)] text-[clamp(2rem,5vw,2.75rem)] leading-none font-medium">{benefit}</strong>
+        {rule ? <span className="line-clamp-2 text-body-sm">{rule}</span> : null}
+        {automatic ? <span className="text-caption opacity-85">{t("promotions.tile.applied")}</span> : null}
+        {offer.shopOfferPath ? (
+          <span className="mt-2 inline-flex min-h-11 w-fit items-center rounded-full bg-white px-5 text-label font-semibold tracking-[0.04em] text-[var(--ink)] uppercase">
+            {t("promotions.tile.shop")}
+          </span>
+        ) : null}
+      </span>
     </>
   );
-  if (!offer.shopOfferPath) {
-    return (
-      <article className="flex min-h-full flex-col justify-end gap-2 border border-current bg-warm p-5 text-inherit [&_span]:text-label [&_span]:tracking-[0.06em] [&_span]:uppercase">
-        {copy}
-      </article>
-    );
-  }
-  return (
-    <LocaleLink
-      className="flex min-h-full flex-col justify-end gap-2 border border-current bg-warm p-5 text-inherit no-underline [&_span]:text-label [&_span]:tracking-[0.06em] [&_span]:uppercase"
-      href={offer.shopOfferPath}
-    >
-      {copy}
+  const card =
+    "relative flex h-full min-h-[22rem] w-full overflow-hidden rounded-[var(--radius-lg,4px)] bg-[linear-gradient(160deg,var(--copper),var(--copper-deep))] no-underline max-[767px]:min-h-0 max-[767px]:aspect-[1/1.1]";
+  return offer.shopOfferPath ? (
+    <LocaleLink className={card} href={offer.shopOfferPath}>
+      {body}
     </LocaleLink>
+  ) : (
+    <article className={card}>{body}</article>
   );
 }

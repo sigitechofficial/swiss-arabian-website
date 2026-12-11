@@ -192,6 +192,8 @@ export type RecommendedProduct = {
   variantId?: string | null;
   sku?: string | null;
   slug?: string | null;
+  /** The "Don't miss this" rail source (pinned, together, addon), when the card has one (QA-70). */
+  railSource?: string | null;
 };
 
 function recommendationProperties(surface: string, product: RecommendedProduct, position: number) {
@@ -201,6 +203,7 @@ function recommendationProperties(surface: string, product: RecommendedProduct, 
     sku: product.sku,
     surface,
     position,
+    ...(product.railSource ? { railSource: product.railSource } : {}),
   };
 }
 

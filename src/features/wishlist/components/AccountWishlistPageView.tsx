@@ -40,7 +40,7 @@ export function AccountWishlistPageView({ title }: AccountWishlistPageViewProps)
 
       <div className={`${accountContainer} pb-16`}>
         {isLoading && !data ? (
-          <PageLoading label={t("loadingLabel.savedItems")} />
+          <PageLoading shape="grid" label={t("loadingLabel.savedItems")} />
         ) : isError ? (
           <div className="rounded-lg border border-sa-border bg-section-soft px-6 py-10">
             <p className="text-label text-sa-secondary">

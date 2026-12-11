@@ -3,7 +3,7 @@
 import { LocaleLink } from "@/lib/i18n/LocaleLink";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import { createContext, useContext, type ComponentType, type ReactNode } from "react";
-import { LoaderMark } from "@/components/ui/PageLoading";
+import { SkeletonBlock } from "@/components/ui/Skeleton";
 import {
   checkoutCrumbsList,
   collectionHeadFlush,
@@ -60,7 +60,7 @@ export function CheckoutSpinnerState({ eyebrow, title, body }: SpinnerProps) {
   if (Brand) return <Brand eyebrow={eyebrow} title={title} body={body} />;
   return (
     <section className={`${checkoutDone} ${checkoutLoading}`} aria-live="polite" aria-busy="true">
-      <LoaderMark className="mb-7" />
+      <SkeletonBlock className="mx-auto mb-7 h-1 w-40 rounded-full" />
       {eyebrow ? <p className={stateEyebrow}>{eyebrow}</p> : null}
       <h1 className={doneTitle}>{title}</h1>
       {body ? <p className={stateIntro}>{body}</p> : null}

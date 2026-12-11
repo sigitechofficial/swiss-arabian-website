@@ -7,15 +7,23 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import {
   decideOnsiteMessage,
+  fetchOnsitePage,
   fetchOnsitePreview,
-  fetchOnsiteTriggers,
+  reportNoConsentVisit,
   submitOnsiteLead,
   recordOnsiteEvent,
   type OnsiteContext,
 } from "@/features/onsite/api/onsite.service";
-import { OnsiteMessageView } from "@/features/onsite/components/OnsiteMessageView";
+import { OnsiteBarView, OnsiteMessageView } from "@/features/onsite/components/OnsiteMessageView";
+import { barEndsAt, setOnsiteBar, useHasAnnouncementSlot } from "@/features/onsite/lib/onsiteBar";
 import { watchOnsiteTriggers } from "@/features/onsite/lib/watchTriggers";
-import { ASSISTANT_LINK, ASSISTANT_OPEN_EVENT, type OnsiteMessage } from "@/features/onsite/types";
+import {
+  ASSISTANT_LINK,
+  ASSISTANT_OPEN_EVENT,
+  visitSlotOf,
+  type OnsiteMessage,
+  type OnsiteVisitSlot,
+} from "@/features/onsite/types";
 import { getSessionId, getVisitorId } from "@/lib/analytics/tracker";
 import { localeFromPathname } from "@/lib/i18n/localePath";
 import { withoutMarketSegment } from "@/lib/site/marketLink";
@@ -32,18 +40,26 @@ function previewTokenFromUrl(): string | null {
 }
 
 /**
- * Shows the popup or banner the backend decides on. On each page it asks which triggers matter
- * here (for example "10 seconds on the page"), times them, and asks "what should I show now?" when
- * one fires. The backend applies audience, frequency, holdout and page guardrails; this component
- * only displays the answer and reports shown, clicked and dismissed. Failures are silent.
+ * Shows the campaigns the backend decides on: at most one bar and one popup (or slide-in) at a
+ * time, each place filled once per visit (QA-89). On each page it asks which triggers matter here
+ * (for example "10 seconds on the page") and which bar the visit already shows; it times the
+ * triggers and asks "what should I show now?" when one fires, saying which places are taken. The
+ * backend applies audience, language, frequency, holdout and page guardrails; this component only
+ * displays the answers and reports shown, clicked and dismissed. Failures are silent.
+ *
+ * A bar is page chrome (QA-90): it is drawn in the header's announcement slot
+ * (OnsiteAnnouncementSlot), stays as the shopper moves between pages, and goes when it is closed or
+ * its offer ends. A page without that slot shows it along the bottom.
  */
 export function OnsiteMessageHost() {
   const pathname = usePathname();
   const localeConfig = useLocaleConfig();
   const zoneCode = useUiStore((state) => state.catalogContext?.zoneCode) ?? "";
-  const [message, setMessage] = useState<OnsiteMessage | null>(null);
-  // Popups and banners are personalised marketing and need a stored visitor id for their
-  // frequency limits, so they appear only after the shopper allowed marketing.
+  const [popup, setPopup] = useState<OnsiteMessage | null>(null);
+  const [bar, setBar] = useState<OnsiteMessage | null>(null);
+  const hasSlot = useHasAnnouncementSlot();
+  // Popups and bars are personalised marketing and need a stored visitor id for their frequency
+  // limits, so they appear only after the shopper allowed marketing.
   const marketing = useConsentFor("marketing");
   // On for this market in the admin switchboard (settings phase 11; was NEXT_PUBLIC_ONSITE_ENABLED).
   const onsiteOn = useSiteIntegrations().onsiteMessages === true;
@@ -54,10 +70,18 @@ export function OnsiteMessageHost() {
   useEffect(() => {
     cartItemsRef.current = cartItems;
   }, [cartItems]);
-  const showing = useRef(false);
+  // The places on screen now, read by the trigger callbacks without restarting them.
+  const open = useRef<Record<OnsiteVisitSlot, boolean>>({ BAR: false, POPUP: false });
+
+  const place = useCallback((message: OnsiteMessage) => {
+    const slot = visitSlotOf(message);
+    open.current[slot] = true;
+    if (slot === "BAR") setBar(message);
+    else setPopup(message);
+  }, []);
+
   // An admin preview shows that one saved campaign straight away, whatever its status, rules or the
   // cookie choice (it is the admin's own test). Nothing is recorded and normal rules are not asked.
-
   useEffect(() => {
     const token = previewTokenFromUrl();
     if (!token) return;
@@ -71,14 +95,26 @@ export function OnsiteMessageHost() {
           console.warn("[onsite] The preview link is invalid or has expired. Open a fresh one from the admin.");
           return;
         }
-        showing.current = true;
-        setMessage(found);
+        place(found);
       })
       .catch(() => undefined);
     return () => {
       cancelled = true;
     };
-  }, [pathname, zoneCode, localeConfig]);
+  }, [pathname, zoneCode, localeConfig, place]);
+
+  // Campaigns are on but the shopper has not allowed marketing: none can show. Counted once per
+  // visit for the campaign results; no visitor id is made or sent.
+  useEffect(() => {
+    if (!onsiteOn || marketing || previewTokenFromUrl() || !zoneCode) return;
+    const path = withoutMarketSegment(window.location.pathname);
+    void reportNoConsentVisit({
+      path,
+      locale: localeFromPathname(path, localeConfig),
+      zoneCode,
+      sessionId: getSessionId(),
+    }).catch(() => undefined);
+  }, [onsiteOn, marketing, zoneCode, localeConfig]);
 
   useEffect(() => {
     if (!onsiteOn || !marketing || previewTokenFromUrl()) return;
@@ -97,20 +133,29 @@ export function OnsiteMessageHost() {
 
     void (async () => {
       try {
-        const triggers = await fetchOnsiteTriggers(context);
-        if (cancelled || triggers.length === 0) return;
-        stop = watchOnsiteTriggers(triggers, (trigger, observed) => {
-          if (showing.current) return;
-          void decideOnsiteMessage(context, {
-            type: trigger.type,
-            seconds: trigger.type === "dwell" || trigger.type === "idle" ? observed.seconds : undefined,
-            scrollPercent: trigger.type === "scroll" ? observed.scrollPercent : undefined,
-            cartItems: trigger.type === "idle" ? observed.cartItems : undefined,
-          })
+        const page = await fetchOnsitePage(context);
+        if (cancelled) return;
+        // The visit's bar, on this page and in its language; none when it was closed, has ended, or
+        // this page may show nothing (checkout).
+        open.current.BAR = Boolean(page.bar);
+        setBar(page.bar);
+        if (page.triggers.length === 0) return;
+        stop = watchOnsiteTriggers(page.triggers, (trigger, observed) => {
+          const taken = (Object.keys(open.current) as OnsiteVisitSlot[]).filter((slot) => open.current[slot]);
+          if (taken.length === 2) return;
+          void decideOnsiteMessage(
+            context,
+            {
+              type: trigger.type,
+              seconds: trigger.type === "dwell" || trigger.type === "idle" ? observed.seconds : undefined,
+              scrollPercent: trigger.type === "scroll" ? observed.scrollPercent : undefined,
+              cartItems: trigger.type === "idle" ? observed.cartItems : undefined,
+            },
+            taken,
+          )
             .then((decided) => {
-              if (cancelled || !decided || showing.current) return;
-              showing.current = true;
-              setMessage(decided);
+              if (cancelled || !decided || open.current[visitSlotOf(decided)]) return;
+              place(decided);
               void recordOnsiteEvent(context, decided.ruleId, "SHOWN").catch(() => undefined);
             })
             .catch(() => undefined);
@@ -123,10 +168,26 @@ export function OnsiteMessageHost() {
     return () => {
       cancelled = true;
       stop();
-      showing.current = false;
-      setMessage(null);
+      // A popup belongs to its page; the bar stays until the next page says otherwise.
+      open.current.POPUP = false;
+      setPopup(null);
     };
-  }, [pathname, zoneCode, marketing, onsiteOn, localeConfig]);
+  }, [pathname, zoneCode, marketing, onsiteOn, localeConfig, place]);
+
+  // Marketing withdrawn or campaigns switched off: the bar goes too (outside an admin preview).
+  const barAllowed = (onsiteOn && marketing) || Boolean(previewTokenFromUrl());
+  const shownBar = barAllowed ? bar : null;
+
+  // A bar counting down to its offer's end goes when the offer ends.
+  useEffect(() => {
+    const end = bar ? barEndsAt(bar) : null;
+    if (end === null) return;
+    const timer = window.setTimeout(() => {
+      open.current.BAR = false;
+      setBar(null);
+    }, Math.max(0, end - Date.now()));
+    return () => window.clearTimeout(timer);
+  }, [bar]);
 
   const report = useCallback((type: "CLICKED" | "DISMISSED", ruleId: string) => {
     if (previewTokenFromUrl()) return;
@@ -136,38 +197,59 @@ export function OnsiteMessageHost() {
 
   // A button whose link is `assistant:open` opens the chat instead of leaving the page.
   useEffect(() => {
-    if (!message) return;
+    if (!popup && !shownBar) return;
     const onClick = (event: MouseEvent) => {
       const link = (event.target as Element | null)?.closest?.("a[data-onsite-cta]");
       if (!link || link.getAttribute("href") !== ASSISTANT_LINK) return;
       event.preventDefault();
       window.dispatchEvent(new CustomEvent(ASSISTANT_OPEN_EVENT));
-      setMessage(null);
+      open.current.POPUP = false;
+      setPopup(null);
     };
     document.addEventListener("click", onClick);
     return () => document.removeEventListener("click", onClick);
-  }, [message]);
+  }, [popup, shownBar]);
 
-  if (!message) return null;
+  const closeBar = useCallback(() => {
+    if (bar) report("DISMISSED", bar.ruleId);
+    open.current.BAR = false;
+    setBar(null);
+  }, [bar, report]);
+  const clickBar = useCallback(() => {
+    if (bar) report("CLICKED", bar.ruleId);
+  }, [bar, report]);
+
+  // The header's announcement slot draws the bar.
+  useEffect(() => {
+    setOnsiteBar(shownBar ? { message: shownBar, onDismiss: closeBar, onCta: clickBar } : null);
+    return () => setOnsiteBar(null);
+  }, [shownBar, closeBar, clickBar]);
+
   return (
-    <OnsiteMessageView
-      message={message}
-      onDismiss={() => {
-        report("DISMISSED", message.ruleId);
-        setMessage(null);
-      }}
-      onCta={() => report("CLICKED", message.ruleId)}
-      onLead={(payload) => {
-        const path = withoutMarketSegment(window.location.pathname);
-        const context = contextRef.current ?? {
-          path,
-          locale: localeFromPathname(path, localeConfig),
-          zoneCode,
-          visitorId: getVisitorId(),
-          sessionId: getSessionId(),
-        };
-        return submitOnsiteLead(context, message.ruleId, payload, previewTokenFromUrl());
-      }}
-    />
+    <>
+      {shownBar && !hasSlot ? <OnsiteBarView message={shownBar} onDismiss={closeBar} onCta={clickBar} placement="bottom" /> : null}
+      {popup ? (
+        <OnsiteMessageView
+          message={popup}
+          onDismiss={() => {
+            report("DISMISSED", popup.ruleId);
+            open.current.POPUP = false;
+            setPopup(null);
+          }}
+          onCta={() => report("CLICKED", popup.ruleId)}
+          onLead={(payload) => {
+            const path = withoutMarketSegment(window.location.pathname);
+            const context = contextRef.current ?? {
+              path,
+              locale: localeFromPathname(path, localeConfig),
+              zoneCode,
+              visitorId: getVisitorId(),
+              sessionId: getSessionId(),
+            };
+            return submitOnsiteLead(context, popup.ruleId, payload, previewTokenFromUrl());
+          }}
+        />
+      ) : null}
+    </>
   );
 }

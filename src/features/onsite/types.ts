@@ -16,10 +16,24 @@ export const ASSISTANT_OPEN_EVENT = "sa:assistant-open";
 
 import type { ResolvedDesign } from "./design/onsiteDesign";
 
+export type OnsiteVisitSlot = "BAR" | "POPUP";
+
+/** Where a message shows: the backend says so; older answers by their slot. */
+export function visitSlotOf(message: Pick<OnsiteMessage, "visitSlot" | "slot" | "design">): OnsiteVisitSlot {
+  if (message.visitSlot) return message.visitSlot;
+  if (message.design) return message.design.layout.type === "bar" ? "BAR" : "POPUP";
+  return message.slot === "BANNER" ? "BAR" : "POPUP";
+}
+
 /** The one message the backend decided to show. */
 export type OnsiteMessage = {
   ruleId: string;
   slot: "POPUP" | "BANNER";
+  /**
+   * The place it takes in the visit (QA-89): a bar (in the header's announcement slot) or a popup /
+   * slide-in. A visit can show one of each.
+   */
+  visitSlot?: OnsiteVisitSlot;
   title: string;
   body: string;
   ctaLabel?: string;

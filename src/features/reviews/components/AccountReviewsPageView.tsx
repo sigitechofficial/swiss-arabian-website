@@ -116,7 +116,7 @@ export function AccountReviewsPageView() {
         </div>
 
         {feed.isLoading && items.length === 0 ? (
-          <PageLoading label={t("myReviews.loading")} />
+          <PageLoading shape="list" label={t("myReviews.loading")} />
         ) : feed.isError && items.length === 0 ? (
           <p className="text-body-sm text-sa-secondary">
             {t("myReviews.loadFailed")}

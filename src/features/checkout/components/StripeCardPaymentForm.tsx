@@ -6,7 +6,7 @@ import {
   ExpressCheckoutElement,
   PaymentElement,
 } from "@stripe/react-stripe-js/checkout";
-import { LoaderMark } from "@/components/ui/PageLoading";
+import { SkeletonBlock } from "@/components/ui/Skeleton";
 import {
   checkoutCta,
   checkoutError,
@@ -110,7 +110,7 @@ export function StripeCardPaymentForm({
 
       {phase === "polling" ? (
         <div className={stripePayState} aria-live="polite" aria-busy="true">
-          <LoaderMark size={84} />
+          <SkeletonBlock className="mx-auto mb-5 h-1 w-40 rounded-full" />
           <p className={stripePayStateTitle}>
             {t("checkout.state.confirmingTitle")}
           </p>
@@ -120,7 +120,7 @@ export function StripeCardPaymentForm({
         <>
           {!ready && !loadFailed && checkoutState.type !== "error" ? (
             <div className={stripePayState} role="status" aria-live="polite">
-              <LoaderMark size={72} />
+              <SkeletonBlock className="mx-auto mb-5 h-1 w-40 rounded-full" />
               <p className={checkoutNote}>
                 {t("checkout.pay.loadingCardForm")}
               </p>

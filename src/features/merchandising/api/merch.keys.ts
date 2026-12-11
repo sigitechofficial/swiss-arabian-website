@@ -2,6 +2,24 @@ export const merchKeys = {
   all: ["merchandising"] as const,
   collectionSummaries: (zone?: string | null, currency?: string | null, language?: string | null) =>
     [...merchKeys.all, "collection-summaries", zone ?? "default", currency ?? "default", language ?? "default"] as const,
+  bagAddOns: (
+    zone: string | null | undefined,
+    currency: string | null | undefined,
+    language: string | null | undefined,
+    productIds: string,
+    subtotal: number | null,
+    remaining: string | null,
+  ) =>
+    [
+      ...merchKeys.all,
+      "bag-add-ons",
+      zone ?? "default",
+      currency ?? "default",
+      language ?? "default",
+      productIds,
+      subtotal ?? "none",
+      remaining ?? "none",
+    ] as const,
   collection: (slug: string, zone?: string | null, currency?: string | null) =>
     [...merchKeys.all, "collection", slug, zone ?? "default", currency ?? "default"] as const,
   shopableVideo: (
