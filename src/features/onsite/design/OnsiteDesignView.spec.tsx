@@ -320,8 +320,46 @@ describe("a bar in the header's announcement slot (QA-90)", () => {
       <OnsiteDesignView design={resolveDesign(bar, "en")} device="mobile" frame="slot" onClose={vi.fn()} />,
     );
     expect(container.innerHTML).not.toContain("position: fixed");
-    expect(screen.getByLabelText("Time left").tagName).toBe("SPAN");
-    expect(screen.getByLabelText("Time left").textContent).toMatch(/^1d \d\dh \d\dm \d\ds$/);
+    const timer = screen.getByLabelText("Time left");
+    expect(timer.tagName).toBe("SPAN");
+    // Each unit is its own isolated piece with a gap (QA-109), and the timer never shrinks.
+    const parts = [...timer.querySelectorAll("bdi")].map((part) => part.textContent);
+    expect(parts).toHaveLength(4);
+    expect(parts[0]).toBe("1\u00a0d");
+    expect(parts[1]).toMatch(/^\d\d\u00a0h$/);
+    expect(timer.style.flexShrink).toBe("0");
+    expect(timer.getAttribute("dir")).toBeNull();
+  });
+
+  it("keeps the close button outside the text flow: the line leaves it 44px (QA-109)", () => {
+    render(<OnsiteDesignView design={resolveDesign(bar, "en")} device="desktop" frame="slot" onClose={vi.fn()} />);
+    const line = screen.getByLabelText("Time left").parentElement as HTMLElement;
+    expect(line.style.paddingInlineEnd).toBe("44px");
+    expect(screen.getByRole("button", { name: "Close" }).style.position).toBe("absolute");
+  });
+
+  it("keeps the label on one line that shrinks with an ellipsis, never one letter per line (QA-109)", () => {
+    render(<OnsiteDesignView design={resolveDesign(bar, "en")} device="mobile" frame="slot" onClose={vi.fn()} />);
+    const label = screen.getByText("The sale ends in");
+    expect(label.style.whiteSpace).toBe("nowrap");
+    expect(label.style.textOverflow).toBe("ellipsis");
+    expect(label.style.minWidth).toBe("0px");
+  });
+
+  it("isolates Arabic units so they never run into the numbers (QA-109)", () => {
+    const arabic: OnsiteDesign = { ...bar, blocks: [{ ...bar.blocks[0], text: { en: "The sale ends in", ar: "ينتهي العرض خلال" } } as OnsiteDesign["blocks"][number], bar.blocks[1]] };
+    render(
+      <OnsiteDesignView
+        design={resolveDesign(arabic, "ar", undefined, (language) => language === "ar")}
+        device="mobile"
+        frame="slot"
+        onClose={vi.fn()}
+        words={{ days: "يوم", hours: "ساعة", minutes: "دقيقة", seconds: "ثانية" }}
+      />,
+    );
+    const parts = [...screen.getByLabelText("Time left").querySelectorAll("bdi")].map((part) => part.textContent);
+    expect(parts[0]).toBe("1\u00a0يوم");
+    expect(parts[1]).toMatch(/^\d\d\u00a0ساعة$/);
     expect(screen.getByRole("button", { name: "Close" })).toBeInTheDocument();
   });
 });
