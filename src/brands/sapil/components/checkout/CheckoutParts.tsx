@@ -365,11 +365,14 @@ export type PromoFormProps = {
   submitLabel: string;
   /** shown under the field: applied code, or an error */
   message?: { tone: "good" | "bad" | "info"; content: ReactNode } | null;
+  /** one line until opened (the bag page's summary, Azure QA-98) */
+  foldable?: boolean;
 };
 
 export function OrderSummary({
   title,
   sticky = true,
+  phoneFirst = true,
   open,
   lines,
   extra,
@@ -387,6 +390,11 @@ export function OrderSummary({
   title?: ReactNode;
   /** stays in view while the page scrolls (desktop) */
   sticky?: boolean;
+  /**
+   * Phones: above the page's other column (checkout: the summary opens at the top). The bag page
+   * lists its lines first (Azure QA-98: title → summary → lines read the wrong way round).
+   */
+  phoneFirst?: boolean;
   open: boolean;
   lines: SummaryLine[];
   /** free gifts etc., after the lines */
@@ -411,7 +419,8 @@ export function OrderSummary({
       className={cx(
         sticky && "sticky top-[100px]",
         "bg-sapil-white rounded-[28px] p-[28px] shadow-[0_1px_2px_rgba(60,45,30,.04),0_24px_48px_-32px_rgba(60,45,30,.3)]",
-        "max-900:static max-900:order-[-1] max-900:p-[20px] max-900:rounded-[20px]",
+        "max-900:static max-900:p-[20px] max-900:rounded-[20px]",
+        phoneFirst && "max-900:order-[-1]",
         open ? "max-900:block" : "max-900:hidden",
       )}
     >
@@ -501,9 +510,10 @@ export function OrderSummary({
                 {grand.amount}
               </bdi>
             ) : (
-              <>
+              // Code and amount as one left-to-right run (never reordered on Arabic pages).
+              <bdi dir="ltr">
                 <small className="text-[13px] font-[500] text-sapil-muted me-[2px]">{grand.currency}</small> {grand.amount}
-              </>
+              </bdi>
             )}
           </dd>
         </div>
@@ -523,9 +533,9 @@ export function OrderSummary({
   );
 }
 
-function PromoForm({ value, onChange, onSubmit, disabled, busy, submitLabel, message }: PromoFormProps) {
+function PromoForm({ value, onChange, onSubmit, disabled, busy, submitLabel, message, foldable = false }: PromoFormProps) {
   const t = useSapilCopy();
-  return (
+  const form = (
     <>
       <form className="flex gap-[8px] mt-[18px]" onSubmit={onSubmit} noValidate>
         <label className="sr-only" htmlFor="co-promo">
@@ -562,6 +572,21 @@ function PromoForm({ value, onChange, onSubmit, disabled, busy, submitLabel, mes
         {message?.content}
       </p>
     </>
+  );
+  if (!foldable) return form;
+  // One line ("Promo code +") until opened, so the totals and Checkout stay in view on a laptop
+  // screen (Azure QA-98, the pattern of Swiss Arabian's CouponFold). Open while a code is applied or
+  // something is said about it, so nothing is ever hidden.
+  return (
+    <details className="group/fold mt-[18px] border-t border-sapil-line pt-[4px]" open={Boolean(message) || undefined}>
+      <summary className="flex min-h-[44px] cursor-pointer list-none items-center justify-between text-[14px] font-[600] text-sapil-ink [&::-webkit-details-marker]:hidden">
+        {t("checkout.promoLabel")}
+        <span aria-hidden="true" className="text-[20px] leading-none [transition:transform_.2s] group-open/fold:rotate-45 motion-reduce:transition-none">
+          +
+        </span>
+      </summary>
+      <div className="[&>form]:mt-[4px]">{form}</div>
+    </details>
   );
 }
 

@@ -25,6 +25,9 @@ import { SapilPointsBox } from "../../components/checkout/SapilPointsBox";
 import { loyaltyLineFromQuote } from "@/features/loyalty/hooks/useLoyaltyRedemption";
 import { SapilLink, SapilSkeleton, richText, useSapilMoney, useSapilMoneyParts } from "../../components/commerce/shared";
 import { BusyLabel, busyButtonProps, useLastKnown } from "@/components/ui/BusyContent";
+import { useRef } from "react";
+import { listedOfferSaving } from "@/features/promotions/utils/appliedOffers";
+import { SapilStickyCheckout } from "../../components/bag/SapilStickyCheckout";
 
 /** Help beside an empty bag (the same panel as the account, tracking and contact pages). */
 const BAG_HELP: HelpLink[] = [
@@ -49,6 +52,8 @@ export function SapilCartPage() {
   const coupon = useCouponForm();
   const { views } = useGiftAwards(null, bag.currency);
   const crumbs = [{ label: t("bag.pageCrumbHome"), href: "/" }, { label: t("bag.pageCrumbBag") }];
+  // The summary's own Checkout button: the pinned phone bar shows only while it is out of view.
+  const checkoutRef = useRef<HTMLDivElement>(null);
 
   if (!bag.mounted) {
     return (
@@ -116,7 +121,10 @@ export function SapilCartPage() {
   // Amounts only from the server quote: none while the bag waits for one (UAE-G461).
   if (bag.subtotal != null) {
     rows.push({ key: "sub", label: t("bag.subtotal"), value: money(bag.subtotal, bag.currency) });
-    if (bag.discount > 0) {
+    // The offers listed above the totals already say what they take off: the same amount again as
+    // "Discount" read as a second saving (Swiss Arabian's MoneySummary rule). A coupon still has its row.
+    const offersListed = Math.abs(listedOfferSaving(bag.promotions) - bag.discount) < 0.005;
+    if (bag.discount > 0 && !offersListed) {
       rows.push({
         key: "disc",
         label: t("bag.discount"),
@@ -267,9 +275,11 @@ export function SapilCartPage() {
 
         <OrderSummary
           open
+          phoneFirst={false}
           lines={[]}
           extra={<SapilAppliedOffers showEnds />}
           promo={{
+            foldable: true,
             value: coupon.value,
             onChange: coupon.setCode,
             onSubmit: (event) => void coupon.onApply(event),
@@ -340,16 +350,18 @@ export function SapilCartPage() {
                   ))}
                 </ul>
               ) : null}
-              <Button
-                onClick={() => void bag.goToCheckout()}
-                disabled={bag.checkoutDisabled}
-                {...busyButtonProps(checkoutBusy)}
-                className="relative w-full overflow-hidden !h-[52px] !rounded-[16px] !text-[16px] aria-busy:!opacity-100 aria-busy:cursor-progress"
-              >
-                <BusyLabel fill busy={checkoutBusy} status={bag.syncing ? t("bag.updatingBag") : t("bag.pageChecking")}>
-                  {t("bag.pageCheckout")}
-                </BusyLabel>
-              </Button>
+              <div ref={checkoutRef}>
+                <Button
+                  onClick={() => void bag.goToCheckout()}
+                  disabled={bag.checkoutDisabled}
+                  {...busyButtonProps(checkoutBusy)}
+                  className="relative w-full overflow-hidden !h-[52px] !rounded-[16px] !text-[16px] aria-busy:!opacity-100 aria-busy:cursor-progress"
+                >
+                  <BusyLabel fill busy={checkoutBusy} status={bag.syncing ? t("bag.updatingBag") : t("bag.pageChecking")}>
+                    {t("bag.pageCheckout")}
+                  </BusyLabel>
+                </Button>
+              </div>
               <SapilLink href="/products" className={cx(buttonClass("link"), "self-center !text-[14px]")}>
                 {t("bag.continueShopping")}
               </SapilLink>
@@ -363,6 +375,15 @@ export function SapilCartPage() {
           LinkComponent={SapilLink}
         />
       </div>
+      <SapilStickyCheckout
+        total={payable == null ? null : money(payable, bag.currency)}
+        label={t("bag.pageCheckout")}
+        disabled={bag.checkoutDisabled}
+        busy={payableKnown.stale || checkoutBusy}
+        busyStatus={bag.syncing ? t("bag.updatingBag") : t("bag.pageChecking")}
+        onCheckout={() => void bag.goToCheckout()}
+        summaryButtonRef={checkoutRef}
+      />
     </Wrap>
   );
 }

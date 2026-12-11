@@ -344,6 +344,7 @@ export function SapilKit({ only }: { only?: string }) {
               total={`AED ${63 * qty}`}
               was={`AED ${90 * qty}`}
               onRemove={() => setQty(0)}
+              labels={{ remove: "Remove", removeItem: `Remove ${BERRY.name}`, was: "was" }}
             />
           </Drawer>
           <Dialog open={dialog} onClose={() => setDialog(false)} label="Details">
