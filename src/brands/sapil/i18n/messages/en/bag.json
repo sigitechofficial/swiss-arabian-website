@@ -1,5 +1,6 @@
 {
   "title": "Your bag",
+  "titleWithCount": { "one": "Your bag, {count} item", "other": "Your bag, {count} items" },
   "items": { "one": "{count} item", "other": "{count} items" },
   "close": "Close bag",
   "emptyTitle": "Your bag is empty.",

@@ -317,7 +317,8 @@ export function SapilKit({ only }: { only?: string }) {
             open={drawer}
             onClose={() => setDrawer(false)}
             title="Your bag"
-            count={qty}
+            count={{ value: qty, label: `Your bag, ${qty} items` }}
+            closeLabel="Close bag"
             ship={
               <FreeDeliveryCard percent={(63 * qty * 100) / 100} unlocked={63 * qty >= 100} title={63 * qty >= 100 ? "Free delivery unlocked" : `Add AED ${100 - 63 * qty} for free delivery`} detail="On orders over AED 100" />
             }

@@ -213,8 +213,7 @@ export function SapilBagDrawerView({
       open={open}
       onClose={onClose}
       title={t("bag.title")}
-      count={count || undefined}
-      countLabel={t("bag.items", { count })}
+      count={count ? { value: count, label: t("bag.titleWithCount", { count }) } : undefined}
       closeLabel={t("bag.close")}
       ship={ship}
       footer={footer}

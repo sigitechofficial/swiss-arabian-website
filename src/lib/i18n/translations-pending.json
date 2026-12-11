@@ -280,7 +280,8 @@
       "shipAddMethod",
       "shipUnlockedMethod",
       "shipUnlockedMethodDetail",
-      "lineLimit"
+      "lineLimit",
+      "titleWithCount"
     ],
     "sapil:catalog": [
       "sortBestMatch",
