@@ -12,7 +12,8 @@ import {
   collectionBannerImage,
   collectionHero,
   collectionHeroMedia,
-  collectionHeroWide,
+  collectionHeroWideBare,
+  collectionHeroPanelBare,
   collectionHeroPanel,
   collectionIntro,
   collectionTitle,
@@ -188,7 +189,7 @@ export function CatalogHero({ meta, heroAlt }: { meta: CatalogHeroMeta; heroAlt:
 
         {meta.wide && meta.heroImage ? <CollectionBanner meta={meta} alt={heroAlt} /> : null}
 
-        <div className={`${meta.wide && meta.heroImage ? collectionHeroWide : collectionHero} ${catalogHeroPhone}`}>
+        <div className={`${meta.wide && meta.heroImage ? collectionHeroWideBare : collectionHero} ${catalogHeroPhone}`}>
           {meta.heroImage && !meta.wide ? (
             <MediaImage
               className={`${collectionHeroMedia} ${catalogHeroMediaPhone}`}
@@ -201,7 +202,7 @@ export function CatalogHero({ meta, heroAlt }: { meta: CatalogHeroMeta; heroAlt:
               loading="eager"
             />
           ) : null}
-          <div className={`${collectionHeroPanel} ${catalogHeroPanelPhone}`}>
+          <div className={`${meta.wide && meta.heroImage ? collectionHeroPanelBare : collectionHeroPanel} ${catalogHeroPanelPhone}`}>
             {meta.eyebrow ? <p className={`${collectionEyebrow} ${catalogEyebrowPhone}`}>{meta.eyebrow}</p> : null}
             <h1 className={`${collectionTitle} ${catalogTitlePhone}`} id="collection-heading">
               {meta.title}
