@@ -5,7 +5,7 @@ import { DIRHAM_SIGN, SAUDI_RIYAL_SIGN } from "@/lib/format/money";
  * number, inside a left-to-right isolate (invisible), e.g. `aed("250.00")`. For test expectations.
  */
 export function aed(number: string): string {
-  return `\u2066${DIRHAM_SIGN}${number}\u2069`;
+  return `\u2066${DIRHAM_SIGN}${grouped(number)}\u2069`;
 }
 
 /** `aed(number)` as regular-expression source, to match it inside longer text. */
@@ -32,4 +32,12 @@ export function sar(number: string): string {
  */
 export function sarText(number: string): string {
   return sar(number).replace("\u00A0", " ");
+}
+
+/** "1000.00" → "1,000.00": the house style groups thousands (2026-12-11), so expectations do too. */
+function grouped(number: string): string {
+  const [whole, decimals] = number.split(".");
+  const sign = whole.startsWith("-") ? "-" : "";
+  const digits = (sign ? whole.slice(1) : whole).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+  return decimals == null ? `${sign}${digits}` : `${sign}${digits}.${decimals}`;
 }
