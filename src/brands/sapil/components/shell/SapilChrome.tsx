@@ -104,6 +104,31 @@ export function SapilChrome({
   const closeMenu = useCallback(() => setMenuOpen(false), []);
   const openSearch = useCallback(() => setSearchOpen(true), [setSearchOpen]);
 
+  const storeHeader = (
+    <SapilHeader
+      logo={logo}
+      menu={menu}
+      menuLoading={isLoading}
+      pathname={pathname}
+      bagCount={bagCount}
+      accountHref={accountHref}
+      onOpenMenu={() => setMenuOpen(true)}
+      onOpenSearch={openSearch}
+      onOpenBag={() => setCartOpen(true)}
+    />
+  );
+  const phoneMenu = (
+    <SapilPhoneMenu
+      open={menuOpen}
+      onClose={closeMenu}
+      logo={logo}
+      menu={menu}
+      quickLinks={[...chips, ...(sale ? [sale] : [])]}
+      accountHref={accountHref}
+      onOpenSearch={openSearch}
+    />
+  );
+
   return (
     <div className="flex min-h-dvh flex-col">
       <a
@@ -113,7 +138,16 @@ export function SapilChrome({
         {t("common.skipToContent")}
       </a>
       {checkout ? (
-        <SapilCheckoutHeader logo={logo} />
+        // Owner, 2026-12-11 ("yes ... for desktop"): from 1024px checkout has the store header (menu,
+        // search, bag, as Swiss Arabian e17a6176); phones and tablets keep the slim checkout header.
+        // `contents` keeps each header sticky to the page, not to its wrapper.
+        <>
+          <div className="hidden min-[1024px]:contents">{storeHeader}</div>
+          <div className="contents min-[1024px]:hidden">
+            <SapilCheckoutHeader logo={logo} />
+          </div>
+          {phoneMenu}
+        </>
       ) : (
         <>
           <SapilTopBar
@@ -122,17 +156,7 @@ export function SapilChrome({
             pending={announcementPending}
             tools={<SapilMarketMenu compact />}
           />
-          <SapilHeader
-            logo={logo}
-            menu={menu}
-            menuLoading={isLoading}
-            pathname={pathname}
-            bagCount={bagCount}
-            accountHref={accountHref}
-            onOpenMenu={() => setMenuOpen(true)}
-            onOpenSearch={openSearch}
-            onOpenBag={() => setCartOpen(true)}
-          />
+          {storeHeader}
           {shopByPending ? (
             <div aria-hidden="true" data-sapil-reserve="shop-by" className="bg-sapil-white border-b border-sapil-line h-[55px] max-760:h-[53px]" />
           ) : (
@@ -145,15 +169,7 @@ export function SapilChrome({
               cashOnDelivery={settings.cashOnDelivery}
             />
           )}
-          <SapilPhoneMenu
-            open={menuOpen}
-            onClose={closeMenu}
-            logo={logo}
-            menu={menu}
-            quickLinks={[...chips, ...(sale ? [sale] : [])]}
-            accountHref={accountHref}
-            onOpenSearch={openSearch}
-          />
+          {phoneMenu}
         </>
       )}
       <main id="main" className="flex flex-1 flex-col">
@@ -171,7 +187,8 @@ export function SapilChrome({
         legalEnd={<SapilLocaleSwitcher />}
         socialLinks={socialLinks}
       />
-      {checkout ? null : <SapilSearchDialog />}
+      {/* Search opens from the store header, on checkout's desktop header too. */}
+      <SapilSearchDialog />
       <SapilToastHost />
       {checkout ? null : <SapilCountryPrompt />}
       <SapilBagDrawer />
