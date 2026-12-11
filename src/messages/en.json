@@ -3431,6 +3431,8 @@
   "stockAlert.notifyMeNamed": "Notify me when {name} is back",
   "checkout.frame.backToBag": "Back to bag",
   "promotions.line.tag": "{offer}, minus {amount}",
+  "promotions.tile.applied": "Applied automatically in your bag",
+  "promotions.tile.shop": "Shop the offer",
   "promotions.totalSavings": "Total savings",
   "checkout.summary.itemsRegion": "Items in your order",
   "checkout.summary.moreItems": "Show more items",
