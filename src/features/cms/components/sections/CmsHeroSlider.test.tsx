@@ -127,3 +127,53 @@ describe("CmsHeroSlider slide links (C64)", () => {
     expect(container.querySelector("a[aria-label]")).toBeNull();
   });
 });
+
+/** QA-33: on a tablet the 80%-of-screen hero cut ~70% off a 3840x1000 banner and its printed words. */
+describe("CmsHeroSlider in the artwork's shape (QA-33)", () => {
+  const slide = {
+    id: "winter",
+    desktopImage: "/assets/storefront/winter-desktop.jpg",
+    mobileImage: "/assets/storefront/winter-phone.jpg",
+    altText: "Our new winter creations",
+    desktopImageSize: { width: 3840, height: 1000 },
+    mobileImageSize: { width: 535, height: 690 },
+  };
+  const section = (container: HTMLElement) => container.querySelector("section")!;
+
+  it("takes the desktop and phone artwork shapes when the banners carry their own words", () => {
+    const { container } = render(<CmsHeroSlider data={{ slides: [slide] }} />);
+    const el = section(container);
+    expect(el.style.getPropertyValue("--hero-art-wide")).toBe("3840 / 1000");
+    expect(el.style.getPropertyValue("--hero-art-phone")).toBe("535 / 690");
+    expect(el.className).toContain("aspect-[var(--hero-art-wide)]");
+    expect(el.className).not.toContain("min-h-[calc(80dvh");
+  });
+
+  it("keeps the usual phone height when the phone art's size is unknown", () => {
+    const { container } = render(
+      <CmsHeroSlider data={{ slides: [{ ...slide, mobileImageSize: null }] }} />,
+    );
+    const el = section(container);
+    expect(el.style.getPropertyValue("--hero-art-phone")).toBe("");
+    expect(el.className).toContain("min-[701px]:aspect-[var(--hero-art-wide)]");
+    expect(el.className).toContain("max-[700px]:h-[calc(80dvh");
+  });
+
+  it("keeps the photo hero when the hero has words of its own", () => {
+    const { container } = render(
+      <CmsHeroSlider data={{ heading: "East meets West", slides: [slide] }} />,
+    );
+    const el = section(container);
+    expect(el.style.getPropertyValue("--hero-art-wide")).toBe("");
+    expect(el.className).toContain("min-h-[calc(80dvh");
+  });
+
+  it("keeps the usual height when no size is known", () => {
+    const { container } = render(
+      <CmsHeroSlider
+        data={{ slides: [{ ...slide, desktopImageSize: undefined, mobileImageSize: undefined }] }}
+      />,
+    );
+    expect(section(container).className).toContain("min-h-[calc(80dvh");
+  });
+});

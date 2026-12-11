@@ -3,6 +3,18 @@
 export const hero =
   "relative flex h-[calc(80dvh-var(--site-header-h,9.25rem))] max-h-[calc(80dvh-var(--site-header-h,9.25rem))] min-h-[calc(80dvh-var(--site-header-h,9.25rem))] items-center overflow-hidden text-white [overflow-anchor:none]";
 
+/**
+ * A hero of banners that print their own words: the box takes the artwork's shape (its size from
+ * the media library), the desktop art's above 700 px and the phone art's below, so no word is ever
+ * cropped (QA-33: on a tablet the 80%-of-screen box cut ~70% off a 3840x1000 banner).
+ */
+export const heroArtShaped =
+  "relative flex aspect-[var(--hero-art-wide)] w-full items-center overflow-hidden text-white [overflow-anchor:none] max-[700px]:aspect-[var(--hero-art-phone)]";
+
+/** As heroArtShaped above 700 px; on phones the usual hero height (the phone art's size is unknown). */
+export const heroArtShapedWide =
+  "relative flex w-full items-center overflow-hidden text-white [overflow-anchor:none] min-[701px]:aspect-[var(--hero-art-wide)] max-[700px]:h-[calc(80dvh-var(--site-header-h,9.25rem))]";
+
 /** The hero's media box (the dimming gradient is added only under live words, UAE-G826). */
 const heroMediaBase = "absolute inset-0 isolate overflow-hidden bg-[#14100c]";
 

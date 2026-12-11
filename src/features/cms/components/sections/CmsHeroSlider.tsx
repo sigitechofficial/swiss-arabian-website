@@ -2,6 +2,7 @@
 
 import { LandingHero } from "@/features/home/components/landing/LandingHero";
 import type { HeroSlide } from "@/features/home/constants/heroSlides";
+import type { HeroArtSize } from "@/features/home/components/landing/LandingHero";
 import type { CmsLink } from "../../types/cmsHome.types";
 import {
   resolveCmsLink,
@@ -12,6 +13,9 @@ type Slide = {
   id?: string;
   desktopImage?: string;
   mobileImage?: string | null;
+  /** The images' pixel sizes, from the media library (QA-33); absent when unknown. */
+  desktopImageSize?: HeroArtSize | null;
+  mobileImageSize?: HeroArtSize | null;
   altText?: string | null;
   objectPosition?: string | null;
   eyebrow?: string | null;
@@ -71,6 +75,8 @@ export function CmsHeroSlider({ data, linkContext }: Props) {
   const primaryHref = resolveCmsLink(data.link, linkContext);
   const secondaryHref = resolveCmsLink(data.secondaryLink, linkContext);
   const first = data.slides?.[0];
+  // The box follows the first banner, as it opens the slideshow (Shopify's "adapt to first image").
+  const firstShown = data.slides?.find((s) => s.desktopImage?.trim());
 
   return (
     <LandingHero
@@ -83,6 +89,14 @@ export function CmsHeroSlider({ data, linkContext }: Props) {
       autoplay={data.autoplay}
       autoplayIntervalMs={data.autoplayIntervalMs}
       showNavigation={data.showNavigation}
+      artSize={{
+        desktop: firstShown?.desktopImageSize,
+        // The phone shows the desktop art when there is no phone art; phone art of unknown size
+        // keeps the usual phone hero height.
+        mobile: firstShown?.mobileImage?.trim()
+          ? (firstShown.mobileImageSize ?? null)
+          : firstShown?.desktopImageSize,
+      }}
       primaryCta={
         primaryHref
           ? {

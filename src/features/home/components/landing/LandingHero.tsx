@@ -5,6 +5,8 @@ import { LocaleLink } from "@/lib/i18n/LocaleLink";
 import { pageContainer } from "@/styles/siteChrome";
 import {
   hero,
+  heroArtShaped,
+  heroArtShapedWide,
   heroBtnGhost,
   heroBtnSolid,
   heroCta,
@@ -18,8 +20,15 @@ import {
 } from "@/styles/landingChrome";
 import type { HeroSlide } from "../../constants/heroSlides";
 import { HeroSwiper } from "./HeroSwiper";
-import { useId, useState } from "react";
+import { useId, useState, type CSSProperties } from "react";
 import { HeroPicture } from "./HeroPicture";
+
+/** An artwork's pixel size (CMS media library). */
+export type HeroArtSize = { width: number; height: number };
+
+function ratio(size: HeroArtSize | null | undefined): string | null {
+  return size && size.width > 0 && size.height > 0 ? `${size.width} / ${size.height}` : null;
+}
 
 export type LandingHeroCta = {
   href: string;
@@ -74,6 +83,11 @@ export type LandingHeroProps = {
   secondaryCta?: LandingHeroCta | null;
   /** h2 on the home page (a section); h1 where the hero is the page's own title (UAE-G941). */
   headingLevel?: "h1" | "h2";
+  /**
+   * The banners' artwork size (desktop, and the phone art when there is one). With no words of the
+   * hero's own, the box takes this shape so the banner's printed words are never cropped (QA-33).
+   */
+  artSize?: { desktop?: HeroArtSize | null; mobile?: HeroArtSize | null } | null;
 };
 
 export function LandingHero({
@@ -89,6 +103,7 @@ export function LandingHero({
   primaryCta: primaryProp,
   secondaryCta: secondaryProp,
   headingLevel = "h2",
+  artSize,
 }: LandingHeroProps = {}) {
   // One id per section instance: a page may show the same section twice (UAE-G880).
   const titleId = useId();
@@ -124,8 +139,21 @@ export function LandingHero({
   // Dimmed only under live words: a banner that prints its own words stays as designed (UAE-G826).
   const liveWords = Boolean(shownEyebrow || shownTitle || shownLead || shownPrimary || shownSecondary);
 
+  // The hero's own words (not a slide's): with none, the banners speak for themselves and are
+  // shown whole, in their artwork's shape; otherwise the usual photo hero behind the words.
+  const sectionWords = Boolean(eyebrow || title || lead || primaryCta || secondaryCta);
+  const wideRatio = sectionWords ? null : ratio(artSize?.desktop);
+  const phoneRatio = wideRatio ? ratio(artSize?.mobile) : null;
+  const shape: CSSProperties | undefined = wideRatio
+    ? ({
+        "--hero-art-wide": wideRatio,
+        ...(phoneRatio ? { "--hero-art-phone": phoneRatio } : {}),
+      } as CSSProperties)
+    : undefined;
+  const sectionClass = !shape ? hero : phoneRatio ? heroArtShaped : heroArtShapedWide;
+
   return (
-    <section className={hero} aria-labelledby={titleId}>
+    <section className={sectionClass} style={shape} aria-labelledby={titleId}>
       <div className={liveWords ? heroMedia : heroMediaPlain}>
         {useCmsMedia && cmsDesktop ? (
           <HeroPicture
