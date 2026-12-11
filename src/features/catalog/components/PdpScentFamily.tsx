@@ -81,12 +81,14 @@ export function PdpScentFamily({
         {items.map((product) => {
           return (
             <li className="w-[92px] shrink-0" key={product.id}>
+              {/* Pressed at once on tap (QA-35: no sign of life until the next page arrived); the
+                  top progress bar then runs until it does. */}
               <LocaleLink
-                className="grid min-w-0 gap-1.5 text-xs leading-snug text-inherit no-underline [overflow-wrap:anywhere]"
+                className="group grid min-w-0 gap-1.5 text-xs leading-snug text-inherit no-underline transition-opacity duration-150 [overflow-wrap:anywhere] active:opacity-60 motion-reduce:transition-none"
                 href={`/products/${product.slug}`}
               >
                 <MediaImage
-                  className="aspect-square w-full rounded-lg border border-[#241f1b]/12 bg-white object-contain"
+                  className="aspect-square w-full rounded-lg border border-[#241f1b]/12 bg-white object-contain group-active:border-copper"
                   src={product.imageUrl!}
                   alt=""
                   width={240}

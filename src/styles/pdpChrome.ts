@@ -9,8 +9,11 @@ export const pdpHero = "group relative flex items-start pt-3 pb-0";
 export const pdpSplit =
   "grid w-full grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] items-start gap-[clamp(1.5rem,4vw,4rem)] max-[1023px]:grid-cols-1 max-[1023px]:gap-8";
 
+// Phones (QA-39, the owner: "remove the borders, make it full width, move the dots over the
+// image"): the picture runs edge to edge (out of the page's side padding), without a frame, and its
+// dots sit on the picture's bottom edge.
 export const pdpStage =
-  "flex min-w-0 flex-row items-stretch justify-center gap-3 overflow-clip max-[767px]:flex-col max-[767px]:items-center [--bottle-h:min(62svh,500px)] max-[767px]:[--bottle-h:min(52svh,420px)] min-[1024px]:sticky min-[1024px]:top-[var(--site-header-h,9.25rem)] min-[1024px]:self-start";
+  "flex min-w-0 flex-row items-stretch justify-center gap-3 overflow-clip max-[767px]:-mx-[var(--chrome-edge,1rem)] max-[767px]:flex-col max-[767px]:items-center [--bottle-h:min(62svh,500px)] max-[767px]:[--bottle-h:min(52svh,420px)] min-[1024px]:sticky min-[1024px]:top-[var(--site-header-h,9.25rem)] min-[1024px]:self-start";
 
 /**
  * The main image's column: exactly as wide as the square image (the stage width less the
@@ -18,7 +21,7 @@ export const pdpStage =
  * the pair is centred together instead of the image floating in a wider column.
  */
 export const pdpProduct =
-  "relative flex w-[min(calc(100%-4.25rem),var(--bottle-h))] max-[767px]:w-[min(100%,var(--bottle-h))] max-[767px]:touch-pan-y min-w-0 flex-none items-center justify-center [--bottle-h:inherit]";
+  "relative flex w-[min(calc(100%-4.25rem),var(--bottle-h))] max-[767px]:w-full max-[767px]:touch-pan-y min-w-0 flex-none items-center justify-center [--bottle-h:inherit]";
 
 /**
  * The main image box is square, as the catalogue's product images are (bottle shots and the
@@ -27,7 +30,7 @@ export const pdpProduct =
  * the top and bottom on tablets and laptops).
  */
 export const pdpFrame =
-  "relative z-[1] aspect-square w-full overflow-hidden rounded-[4px] border-[0.5px] border-[var(--line,#d9ccb4)]";
+  "relative z-[1] aspect-square w-full overflow-hidden rounded-[4px] border-[0.5px] border-[var(--line,#d9ccb4)] max-[767px]:rounded-none max-[767px]:border-0";
 
 export const pdpStockChip =
   "pointer-events-none absolute top-3 start-3 z-[3] rounded-full bg-[#716960] px-3 py-1.5 text-caption font-semibold tracking-[0.12em] text-white uppercase";
@@ -266,15 +269,17 @@ export const reviewErr = "text-caption text-[#b42318]";
 export const related = "bg-[var(--cream-2,#f3ebda)] py-16";
 
 /** A long title wraps and "See all" drops under it on phones, never past the screen (UAE-G944). */
-export const relatedHead = "mb-8 flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2";
+// Phones: title and "See all" on one row, the title smaller (QA-44).
+export const relatedHead =
+  "mb-8 flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2 max-[767px]:mb-4 max-[767px]:flex-nowrap max-[767px]:items-center max-[767px]:gap-x-3";
 
 export const relatedTitle =
-  "m-0 min-w-0 [overflow-wrap:anywhere] font-[family-name:var(--font-display)] text-[clamp(1.6rem,2.6vw,2.3rem)] leading-[1.1] font-normal tracking-[-0.02em] text-[var(--ink,#241f1b)]";
+  "m-0 min-w-0 [overflow-wrap:anywhere] font-[family-name:var(--font-display)] text-[clamp(1.6rem,2.6vw,2.3rem)] leading-[1.1] font-normal tracking-[-0.02em] text-[var(--ink,#241f1b)] max-[767px]:text-title-sm";
 
 export const relatedEm = "text-inherit not-italic";
 
 export const relatedAll = `${tapAreaOverlay} ` +
-  "flex-none border-b border-[rgb(116_83_39/0.45)] pb-[2px] text-label font-semibold tracking-[var(--tracking-mid,0.08em)] text-copper uppercase no-underline transition-[border-color] duration-[var(--dur,0.4s)] ease-[var(--ease,ease)] hover:border-b-copper";
+  "flex-none border-b border-[rgb(116_83_39/0.45)] pb-[2px] text-label max-[767px]:text-caption font-semibold tracking-[var(--tracking-mid,0.08em)] text-copper uppercase no-underline transition-[border-color] duration-[var(--dur,0.4s)] ease-[var(--ease,ease)] hover:border-b-copper";
 
 export const relatedGrid =
   "m-0 grid list-none grid-cols-4 gap-x-[clamp(1.25rem,2vw,2rem)] gap-y-[clamp(2rem,3vw,3rem)] p-0 max-[900px]:grid-cols-2 max-[480px]:gap-x-3 max-[480px]:gap-y-5";
@@ -436,6 +441,8 @@ export const setSaving = "font-semibold text-copper";
 export const setNote = "mt-4 text-body-sm text-[var(--ink-2,#5b5148)]";
 
 /** Phones only: one dot per picture under the swipeable picture (C88); each is a 44 px tap area. */
-export const galleryDots = "flex justify-center gap-0 min-[768px]:hidden";
+/** On the picture's bottom edge, centred; each dot keeps a 44px tap area. Phones only. */
+export const galleryDots =
+  "absolute inset-x-0 bottom-0 z-[4] flex justify-center gap-0 min-[768px]:hidden";
 export const galleryDot =
-  "grid size-11 cursor-pointer place-items-center border-0 bg-transparent p-0 before:block before:size-2 before:rounded-full before:bg-[var(--ink)]/25 before:content-[''] aria-selected:before:bg-[var(--ink)]";
+  "grid size-11 cursor-pointer place-items-center border-0 bg-transparent p-0 before:block before:size-2 before:rounded-full before:bg-[var(--ink)]/30 before:shadow-[0_0_0_1.5px_rgb(255_255_255/0.85)] before:content-[''] aria-selected:before:bg-[var(--ink)]";

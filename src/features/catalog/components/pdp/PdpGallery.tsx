@@ -191,26 +191,26 @@ export function PdpGallery({
           <span className={puffCore} />
           <span className={puffVeil} />
         </div>
+        {images.length > 1 ? (
+          <div
+            className={galleryDots}
+            role="tablist"
+            aria-label={t("pdp.gallery.images")}
+          >
+            {images.map((src, index) => (
+              <button
+                key={src}
+                type="button"
+                role="tab"
+                className={galleryDot}
+                aria-selected={index === activeImage}
+                aria-label={galleryImageAlt(title, index, images.length)}
+                onClick={() => setActiveImage(index)}
+              />
+            ))}
+          </div>
+        ) : null}
       </div>
-      {images.length > 1 ? (
-        <div
-          className={galleryDots}
-          role="tablist"
-          aria-label={t("pdp.gallery.images")}
-        >
-          {images.map((src, index) => (
-            <button
-              key={src}
-              type="button"
-              role="tab"
-              className={galleryDot}
-              aria-selected={index === activeImage}
-              aria-label={galleryImageAlt(title, index, images.length)}
-              onClick={() => setActiveImage(index)}
-            />
-          ))}
-        </div>
-      ) : null}
     </div>
   );
 }
