@@ -124,7 +124,7 @@ export function ProductGrid({
   if (!products?.length) return <div className={GRID}>{empty}</div>;
   return (
     <WishlistStatusScope>
-      <div className={cx(GRID, tiles.length && "grid-flow-row-dense", className)}>
+      <div className={cx(GRID, tiles.length > 0 && "grid-flow-row-dense", className)}>
         {products.flatMap((product, i) => {
           const card = (
             <SapilProductCard
