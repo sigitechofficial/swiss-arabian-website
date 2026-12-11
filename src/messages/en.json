@@ -2535,7 +2535,6 @@
     "other": "{count} items in your bag can’t be ordered online and won’t be included."
   },
   "checkout.summary.staffBlocked": "Staff discount cannot be paid yet. This quote is a preview, so the order cannot be placed at the discounted amount.",
-  "checkout.summary.ssl": "SSL encrypted",
   "checkout.pay.withWallet": "Pay with {wallet}",
   "checkout.pay.secure": "All transactions are secure and encrypted.",
   "checkout.pay.covered": "No payment needed — your rewards cover this order.",
@@ -2675,7 +2674,6 @@
   "cart.page.checking": "Checking availability…",
   "cart.page.checkout": "Proceed to checkout",
   "cart.page.checkoutShort": "Checkout",
-  "cart.page.ssl": "SSL Secured",
   "cart.empty.title": "Your bag is empty",
   "cart.empty.body": "Explore our fragrances, or pick up where you left off below.",
   "cart.empty.shop": "Shop fragrances",

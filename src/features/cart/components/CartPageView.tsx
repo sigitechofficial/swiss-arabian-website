@@ -1,5 +1,6 @@
 "use client";
 
+import { useSavingsTotal } from "@/features/promotions/hooks/useGiftAwards";
 import { PageLoading } from "@/components/ui/PageLoading";
 import { useRef, useState } from "react";
 import { LocaleLink } from "@/lib/i18n/LocaleLink";
@@ -24,7 +25,6 @@ import {
 } from "@/styles/shopChrome";
 import { pageContainer } from "@/styles/siteChrome";
 import {
-  cartBadges,
   cartEmptyHero,
   cartEmptyRails,
   cartEmptyState,
@@ -170,6 +170,8 @@ export function CartPageView() {
   // The market's "Don't miss this" rail for this bag: pinned, bought together, add-ons (QA-70).
   // Never a product the offer quick-add list below shows: one product, one list.
   const { products: missThis, loading: missThisLoading } = useBagAddOnsState({ excludeQuickAdd: true });
+  // Total savings: the line offers plus each free gift's value (owner: "Count the gift").
+  const savingsTotal = useSavingsTotal(promotions, currency ?? null, linesSaving(promotions));
 
   // Instant: the line lands in the bag now; the API sync runs behind.
   function addFromCart(product: CatalogProduct) {
@@ -236,14 +238,16 @@ export function CartPageView() {
                 >
                   <PopperBurstLayer burst={popperBurst} />
                 </div>
+                {/* QA-122: the free delivery and offer progress comes first, with the products that
+                    complete it right under it, in a card of its own (owner); hidden when there is
+                    nothing to say. The 22px inset keeps the first pick off the card's edge. */}
+                <div className={`${cartLinesCard} mb-4 px-[22px] pt-5 pb-4 empty:hidden`}>
+                  <PromotionProgressRail surface="cart" inset={false} />
+                  <PromotionQuickAdd surface="cart" />
+                </div>
                 <div
                   className={`${cartLinesCard} ${linesFlash ? drawerPanelFlash : ""}`}
                 >
-                  {/* QA-122 (owner: "why are these at the bottom and not the top"): as in the drawer, the
-                      free delivery and offer progress comes first, with the products that complete it
-                      right under it; the bag lines follow. */}
-                  <PromotionProgressRail surface="cart" />
-                  <PromotionQuickAdd surface="cart" />
                   {orderedLines.map((line) => {
                     const bundle = bundleLabel(line);
                     return (
@@ -343,11 +347,7 @@ export function CartPageView() {
                     );
                   })}
                   {quotePending ? null : (
-                    <GiftWithPurchase
-                      snapshot={promotions}
-                      currency={currency}
-                      surface="drawer"
-                    />
+                    <GiftWithPurchase snapshot={promotions} currency={currency} surface="page" />
                   )}
                 </div>
               </div>
@@ -381,7 +381,8 @@ export function CartPageView() {
                 <GiftCardForm />
                 {subtotal == null || total == null ? null : (
                   <>
-                  <AppliedCampaigns showEnds compact />
+                  {/* No end dates in the summary rows (owner): the totals read cleaner. */}
+                  <AppliedCampaigns compact />
                   <MoneySummary
                     offersListed={Math.abs(listedOfferSaving(promotions) - (discount ?? 0)) < 0.005}
                     className={cartTotals}
@@ -400,7 +401,7 @@ export function CartPageView() {
                     loyalty={loyaltyLineFromQuote(loyaltyRedemption)}
                     giftCards={giftCards}
                     busy={checkoutBusy}
-                    totalSavings={linesSaving(promotions)}
+                    totalSavings={savingsTotal ?? 0}
                   />
                   </>
                 )}
@@ -454,9 +455,6 @@ export function CartPageView() {
                 {/* The market's return terms, generated from its settings (not a
                     fixed promise): how offers, gifts and delivery work on a return. */}
                 <ReturnTermsNote className="mt-3 text-center text-caption leading-relaxed text-sa-muted" />
-                <div className={cartBadges}>
-                  <span>{copy("cart.page.ssl")}</span>
-                </div>
               </aside>
               {/* Suggestions come after the summary: on phones the Checkout button is no longer pushed
                   below them (UAE-G852); on wider screens they stay under the bag lines. */}

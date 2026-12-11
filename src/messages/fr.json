@@ -2243,7 +2243,6 @@
     "other": "{count} articles de votre panier ne peuvent pas être commandés en ligne et ne seront pas inclus."
   },
   "checkout.summary.staffBlocked": "La remise salarié ne peut pas encore être réglée. Ce devis est un aperçu : la commande ne peut donc pas être passée au montant remisé.",
-  "checkout.summary.ssl": "Chiffrement SSL",
   "checkout.pay.withWallet": "Payer avec {wallet}",
   "checkout.pay.secure": "Toutes les transactions sont sécurisées et chiffrées.",
   "checkout.pay.covered": "Aucun paiement nécessaire — vos récompenses couvrent cette commande.",
@@ -2374,7 +2373,6 @@
   "cart.page.updating": "Mise à jour du panier…",
   "cart.page.checking": "Vérification de la disponibilité…",
   "cart.page.checkout": "Finaliser la commande",
-  "cart.page.ssl": "Sécurisé par SSL",
   "cart.empty.title": "Votre panier est vide",
   "cart.empty.body": "Découvrez nos parfums, ou reprenez là où vous vous étiez arrêté(e) ci-dessous.",
   "cart.empty.shop": "Découvrir les parfums",

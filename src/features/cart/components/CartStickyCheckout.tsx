@@ -5,8 +5,7 @@ import { useMediaQuery } from "@/hooks/useMediaQuery";
 import { BusyAmount, BusyLabel, busyButtonProps } from "@/components/ui/BusyContent";
 import { setPinnedBottomBarHeight } from "@/lib/layout/bottomBar";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
-import { cartCta, cartCtaGlyph } from "@/styles/cartChrome";
-import { ForwardArrow } from "@/components/ui/ForwardArrow";
+import { cartCta } from "@/styles/cartChrome";
 
 /** The bag's columns stack at this width and below (cartLayout), which puts checkout far down. */
 const STACKED = "(max-width: 860px)";
@@ -82,9 +81,6 @@ export function CartStickyCheckout({
         <BusyLabel fill busy={busy} status={busyStatus}>
           {/* Never clipped on both sides: a long label ends in "…" (C52). */}
           <span className="min-w-0 truncate">{label}</span>
-          <span className={cartCtaGlyph} aria-hidden="true">
-            <ForwardArrow />
-          </span>
         </BusyLabel>
       </button>
     </div>

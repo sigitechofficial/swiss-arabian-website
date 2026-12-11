@@ -191,7 +191,7 @@ export const cartRails = "flex min-w-0 flex-col gap-6 empty:hidden min-[861px]:c
 
 /** Bag lines in one card — same row rhythm as the drawer and checkout summary. */
 export const cartLinesCard =
-  "overflow-hidden rounded-[var(--radius-lg,4px)] border border-[var(--line)] bg-white pb-1 shadow-[0_8px_28px_rgba(0,0,0,0.04)]";
+  "overflow-hidden rounded-[var(--radius-lg,4px)] bg-white pb-1 shadow-[0_8px_28px_rgba(0,0,0,0.04)]";
 
 export const cartRow =
   "grid min-w-0 grid-cols-[88px_minmax(0,1fr)] items-start gap-4 border-b border-[rgb(33_33_33/0.06)] px-[22px] py-5 max-[767px]:grid-cols-[72px_minmax(0,1fr)] max-[767px]:gap-3.5";
@@ -264,7 +264,7 @@ export const clineRemove =
  * fits under the header on a laptop; never an inner scroll (it hid the checkout button).
  */
 export const cartSummary =
-  "flex min-w-0 flex-col gap-0 rounded-[var(--radius-lg,4px)] border border-[var(--line)] bg-white p-7 shadow-[0_8px_28px_rgba(0,0,0,0.04)] max-[860px]:static max-[767px]:p-5 min-[861px]:row-span-2 min-[861px]:sticky min-[861px]:top-[calc(var(--site-header-h,9.25rem)+12px)] min-[861px]:self-start";
+  "flex min-w-0 flex-col gap-0 rounded-[var(--radius-lg,4px)] bg-white p-7 shadow-[0_8px_28px_rgba(0,0,0,0.04)] max-[860px]:static max-[767px]:p-5 min-[861px]:row-span-2 min-[861px]:sticky min-[861px]:top-[calc(var(--site-header-h,9.25rem)+12px)] min-[861px]:self-start";
 
 export const cartSummaryTitle =
   "m-0 mb-[18px] border-b border-[var(--line)] pb-3.5 font-sans text-caption font-semibold tracking-[0.1em] text-[var(--ink)] uppercase";
@@ -350,7 +350,7 @@ export const promoAppliedRow =
 
 export const promoGifts = "mt-1 mb-2 flex flex-col gap-3";
 
-export const promoGiftsAwarded = "flex flex-col gap-3";
+export const promoGiftsAwarded = "flex flex-col";
 
 /** Bag drawer: gifts sit in the line gutter instead of the full cart-page card. */
 export const promoGiftsDrawer = "flex flex-col gap-2 px-[22px] py-3";
