@@ -5,7 +5,8 @@ import { useRef } from "react";
 import { useFailureToast } from "@/components/ui/Toaster";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import { LocaleLink } from "@/lib/i18n/LocaleLink";
-import { formatMoney, formatPriceText } from "@/lib/format/money";
+import { formatPriceText } from "@/lib/format/money";
+import { BusyAmount } from "@/components/ui/BusyContent";
 import { MediaImage } from "@/components/ui/MediaImage";
 import { offerProductPrice as productPrice, useOfferShop } from "../hooks/useOfferShop";
 import { OfferShopBar } from "./OfferShopBar";
@@ -36,6 +37,7 @@ export function OfferShop({ code }: { code: string }) {
     savingRows,
     total,
     preview,
+    pending,
   } = offer;
   const addError = offer.addFailed ? shop.copy.add : null;
   const addPiece = t("bundle.add");
@@ -58,9 +60,11 @@ export function OfferShop({ code }: { code: string }) {
   }, 0);
   // QA-108: always say what is left and what it unlocks ("Add 2 more to unlock: Save 15% on the
   // bundle"), whatever other offers show; the disabled button points here.
+  // QA-116: our own wording until the quote for these very picks is back; never the last quote's
+  // sentence ("Add 1 more item…") for picks it was not asked for.
   const progress =
     unfilled.length === 0
-      ? preview?.message || t("bundle.ready")
+      ? (!pending && preview?.message) || t("bundle.ready")
       : t("bundle.addMore", {
           count: Math.max(required - picked, 1),
           offer: shop.offer.badge || shop.offer.publicTitle,
@@ -160,7 +164,9 @@ export function OfferShop({ code }: { code: string }) {
                           </span>
                         </a>
                       )}
-                      <p className="m-0 mt-2 line-clamp-2 text-center text-caption leading-snug text-[#3d3834]">
+                      {/* QA-116b: always two lines tall. An empty place ("Choose MINI", one line) becoming a picked
+                          product (its name, up to two) made the tray one line taller and moved the page. */}
+                      <p className="m-0 mt-2 line-clamp-2 min-h-[2lh] text-center text-caption leading-snug text-[#3d3834]">
                         {product?.title ?? `${shop.copy.choose} ${group.name}`}
                       </p>
                     </li>
@@ -174,7 +180,7 @@ export function OfferShop({ code }: { code: string }) {
               <>
                 <div className="flex items-baseline justify-between gap-3 text-label text-[#6a625b]">
                   <span>{t("bundle.initialPrice")}</span>
-                  <span dir="ltr">{formatMoney(subtotal, currency)}</span>
+                  <BusyAmount amount={subtotal} currency={currency} busy={pending} />
                 </div>
                 {savingRows.map((row) => (
                   <div
@@ -183,20 +189,24 @@ export function OfferShop({ code }: { code: string }) {
                   >
                     <span>{shop.offer.badge || shop.copy.saving || t("bundle.saving")}</span>
                     <span dir="ltr">
-                      −{row.amount != null ? formatMoney(row.amount, currency) : formatPriceText(row.text)}
+                      −{row.amount != null ? (
+                        <BusyAmount amount={row.amount} currency={currency} busy={pending} />
+                      ) : (
+                        formatPriceText(row.text)
+                      )}
                     </span>
                   </div>
                 ))}
-                <p id={statusId} className="m-0 mt-2 text-label leading-snug text-[#6f675f]" aria-live="polite">
+                <p id={statusId} className="m-0 mt-2 text-label leading-snug text-[#6f675f]" aria-live="polite" aria-busy={pending}>
                   {progress}
                 </p>
                 <div className="mt-3 flex items-baseline justify-between gap-3 border-t border-[#e6dcd2] pt-3 text-body font-semibold tracking-[0.04em] text-[#1c1917] uppercase">
                   <span>{t("bundle.total")}</span>
-                  <span dir="ltr">{formatMoney(total, currency)}</span>
+                  <BusyAmount amount={total} currency={currency} busy={pending} />
                 </div>
               </>
             ) : (
-              <p id={statusId} className="m-0 text-label leading-snug text-[#6f675f]" aria-live="polite">
+              <p id={statusId} className="m-0 text-label leading-snug text-[#6f675f]" aria-live="polite" aria-busy={pending}>
                 {progress}
               </p>
             )}
@@ -327,6 +337,7 @@ export function OfferShop({ code }: { code: string }) {
         picked={t("bundle.picked", { picked, required })}
         pickedCount={picked}
         total={total}
+        busy={pending}
         currency={currency}
         label={shop.copy.add}
         ready={ready}
