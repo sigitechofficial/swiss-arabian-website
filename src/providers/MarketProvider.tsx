@@ -410,9 +410,9 @@ export function MarketProvider({ children }: { children: ReactNode }) {
       } else {
         selectMarket(id, { ...fallbackCatalogContext(id), languageCode: pathLanguage });
       }
+      // The bag being left, counted before the new market's bag replaces it.
+      const previousItemCount = useCartStore.getState().lines.length;
       writeZoneCookie(id);
-      // This market's own bag (each market keeps its own, QA-17): read it now the cookie names it.
-      void useCartStore.persist.rehydrate();
       // On the shared address the choice is kept on the brand's domain too: the
       // root domain reads it first (a market link may have left another there).
       if (!marketsQuery.data?.siteMarketCode) {
@@ -421,11 +421,16 @@ export function MarketProvider({ children }: { children: ReactNode }) {
       const previousMarket = shoppable.find(
         (item) => item.zoneCode === marketId,
       );
-      refreshMarketScopedData({
-        marketName: previousMarket?.name?.trim() || marketId || "",
-        itemCount: useCartStore.getState().lines.length,
+      // This market's own bag (each market keeps its own, QA-17), read now that the cookie names
+      // it, and before anything else changes the store: a change first would save the old
+      // market's lines under the new market's key.
+      void useCartStore.persist.rehydrate().then(() => {
+        refreshMarketScopedData({
+          marketName: previousMarket?.name?.trim() || marketId || "",
+          itemCount: previousItemCount,
+        });
+        redrawForMarket();
       });
-      redrawForMarket();
     },
     [
       marketId,

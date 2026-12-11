@@ -17,8 +17,7 @@ import {
   type PromotionSnapshotV1,
 } from "@/features/promotions/types/promotions";
 import { marketScopedStorage } from "@/lib/storefront/brandStorage";
-import { parseMarketLink } from "@/lib/site/marketLink";
-import { readZoneCookie } from "@/features/markets/utils/zoneCookie";
+import { currentCartMarket } from "@/features/cart/utils/cartMarket";
 
 export type CartLine = {
   cartItemId?: string;
@@ -109,12 +108,6 @@ type CartState = {
 };
 
 type PersistedCartState = Pick<CartState, "lines">;
-
-/** The market whose bag this page shows: the address segment (`/~KSA/...`), else the chosen market. */
-function currentCartMarket(): string | null {
-  if (typeof window === "undefined") return null;
-  return parseMarketLink(window.location.pathname)?.zoneCode ?? readZoneCookie();
-}
 
 export const useCartStore = create<CartState>()(
   persist<CartState, [], [], PersistedCartState>(

@@ -1,6 +1,7 @@
 /** localStorage keys and helpers for guest cart identity (per shop host). */
 
 import { storefrontStorageKey } from "@/lib/storefront/brand";
+import { currentCartMarket } from "./cartMarket";
 
 const GUEST_TOKEN_KEY = "sa_guest_token";
 const CART_ID_KEY = "sa_cart_id";
@@ -9,8 +10,11 @@ function guestKey(): string {
   return storefrontStorageKey(GUEST_TOKEN_KEY);
 }
 
+/** The server cart id is per market, like the bag's lines (QA-17); the guest token is shared. */
 function cartIdKey(): string {
-  return storefrontStorageKey(CART_ID_KEY);
+  const market = currentCartMarket();
+  const base = storefrontStorageKey(CART_ID_KEY);
+  return market ? `${base}:${market}` : base;
 }
 
 function generateUuid(): string {
