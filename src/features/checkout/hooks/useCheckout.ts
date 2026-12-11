@@ -214,6 +214,11 @@ export function useCheckout(
   const [deliveryMethods, setDeliveryMethods] = useState<DeliveryMethodOption[]>([]);
   const [paymentMethods, setPaymentMethods] = useState<PaymentMethodOption[]>([]);
   const [inlinePayment, setInlinePayment] = useState<InlinePaymentSession | null>(null);
+  // The card form could not be opened (the backend answered ready:false or the call failed):
+  // the shopper sees that and can try again, instead of "Loading…" forever (Azure dev, QA-2).
+  const [inlineFormAttempt, setInlineFormAttempt] = useState(0);
+  // Which attempt failed (session, provider, total, attempt): a new attempt is not failed yet.
+  const [inlineFormFailedKey, setInlineFormFailedKey] = useState<string | null>(null);
   const preparedRef = useRef<PreparedInlinePayment | null>(null);
   const [selectedDeliveryId, setSelectedDeliveryId] = useState<string | null>(null);
   const [selectedPaymentId, setSelectedPaymentId] = useState<string | null>(null);
@@ -447,9 +452,14 @@ export function useCheckout(
     const total = inlineTotal;
     if (!sessionId || (provider !== "paymob" && provider !== "stripe") || !(total > 0)) return;
     let cancelled = false;
+    const attemptKey = `${sessionId}|${provider}|${total}|${inlineFormAttempt}`;
     void openInlineForm(sessionId, `${window.location.origin}/checkout`)
       .then((form) => {
-        if (cancelled || !form.ready || !form.clientSecret || !form.correlationId || !form.provider) return;
+        if (cancelled) return;
+        if (!form.ready || !form.clientSecret || !form.correlationId || !form.provider) {
+          setInlineFormFailedKey(attemptKey);
+          return;
+        }
         preparedRef.current = {
           provider: form.provider,
           correlationId: form.correlationId,
@@ -468,12 +478,16 @@ export function useCheckout(
         });
       })
       .catch(() => {
-        // The card form stays closed until Pay now creates the payment.
+        if (!cancelled) setInlineFormFailedKey(attemptKey);
       });
     return () => {
       cancelled = true;
     };
-  }, [sessionId, inlineProvider, inlineTotal]);
+  }, [sessionId, inlineProvider, inlineTotal, inlineFormAttempt]);
+
+  const retryInlineForm = useCallback(() => setInlineFormAttempt((attempt) => attempt + 1), []);
+  const inlineFormFailed =
+    inlineFormFailedKey === `${sessionId}|${inlineProvider}|${inlineTotal}|${inlineFormAttempt}`;
 
   const chooseDelivery = useCallback(
     async (zoneDeliveryMethodId: string) => {
@@ -900,5 +914,7 @@ export function useCheckout(
     retry,
     adoptSession,
     inlinePayment,
+    inlineFormFailed,
+    retryInlineForm,
   };
 }

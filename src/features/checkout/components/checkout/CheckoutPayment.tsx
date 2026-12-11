@@ -48,6 +48,9 @@ type CheckoutPaymentProps = {
   /** The amount's currency; null when not known (the instalment cards then stay hidden). */
   currency: string | null;
   inlinePayment?: InlinePaymentSession | null;
+  /** The card form could not be opened: show that and a way to try again (QA-2). */
+  inlineFormFailed?: boolean;
+  onRetryInlineForm?: () => void;
   onPayNow?: () => void;
   shopperEmail?: string;
   shopperName?: string;
@@ -74,6 +77,8 @@ export function CheckoutPayment({
   amountPayable,
   currency,
   inlinePayment = null,
+  inlineFormFailed = false,
+  onRetryInlineForm,
   onPayNow = () => undefined,
   shopperEmail,
   shopperName,
@@ -170,6 +175,15 @@ export function CheckoutPayment({
                                   phone={shopperPhone}
                                   country={countryCode}
                                 />
+                              ) : inlineFormFailed && !inlinePayment ? (
+                                <div className="flex flex-col items-start gap-2" role="alert">
+                                  <p className={payMockNote}>{t("checkout.pay.cardFormFailed")}</p>
+                                  {onRetryInlineForm ? (
+                                    <button type="button" className="text-label underline underline-offset-4" onClick={onRetryInlineForm}>
+                                      {t("tryAgain")}
+                                    </button>
+                                  ) : null}
+                                </div>
                               ) : (
                                 <p className={payMockNote}>{t("checkout.pay.loadingCardForm")}</p>
                               )}

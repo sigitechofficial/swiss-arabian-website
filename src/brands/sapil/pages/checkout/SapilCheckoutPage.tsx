@@ -395,6 +395,13 @@ export function SapilCheckoutPage() {
           country={f.countryCode}
           payLabel={t("checkout.payAmount", { amount: payableText })}
         />
+      ) : checkout.inlineFormFailed && !checkout.inlinePayment ? (
+        <div className="flex flex-col items-start gap-2" role="alert">
+          <p className="text-[14px] text-sapil-ink-2">{t("checkout.cardFormFailed")}</p>
+          <button type="button" className="text-[14px] underline underline-offset-4" onClick={checkout.retryInlineForm}>
+            {t("checkout.tryAgain")}
+          </button>
+        </div>
       ) : (
         <p className="text-[14px] text-sapil-ink-2" role="status">
           {t("checkout.cardFormLoading")}
