@@ -424,7 +424,7 @@ export function MarketProvider({ children }: { children: ReactNode }) {
       // This market's own bag (each market keeps its own, QA-17), read now that the cookie names
       // it, and before anything else changes the store: a change first would save the old
       // market's lines under the new market's key.
-      void useCartStore.persist.rehydrate().then(() => {
+      void Promise.resolve(useCartStore.persist.rehydrate()).then(() => {
         refreshMarketScopedData({
           marketName: previousMarket?.name?.trim() || marketId || "",
           itemCount: previousItemCount,
