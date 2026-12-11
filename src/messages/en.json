@@ -3030,7 +3030,7 @@
   "pdp.shipping.cutoffHoursMinutes": "{hours} h {minutes} min",
   "pdp.shipping.cutoffHours": "{hours} h",
   "pdp.shipping.cutoffMinutes": "{minutes} min",
-  "pdp.shipping.freeOver": "Free shipping over {amount} · free returns within 30 days.",
+  "pdp.shipping.freeOver": "Free delivery on orders of {amount} and over · free returns within 30 days.",
   "promotions.qualify.paymentPending": "Select an eligible payment method at checkout to use this offer.",
   "promotions.qualify.shippingPending": "Select an eligible delivery method at checkout to use this offer.",
   "promotions.qualify.spendToUnlock": "Spend {amount} to unlock {offer}.",

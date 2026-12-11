@@ -68,7 +68,8 @@ export function shippingThresholdLine(
   if (!raw) return null;
   const amount = Number(raw);
   if (!Number.isFinite(amount) || amount <= 0) return null;
-  return t("pdp.shipping.freeOver", { amount: formatMoney(amount, promise.currencyCode) });
+  // The amount itself counts (checkout's "and over"), shown whole ("250", not "250.00"; Azure QA-68).
+  return t("pdp.shipping.freeOver", { amount: formatMoney(amount, promise.currencyCode, { trimWholeAmounts: true }) });
 }
 
 export function shippingTabCopy(

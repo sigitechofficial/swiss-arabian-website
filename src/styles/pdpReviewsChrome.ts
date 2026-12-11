@@ -65,7 +65,7 @@ export const rvAction =
 export const rvActionOn = "font-semibold text-copper";
 export const rvVerified = "inline-flex items-center gap-1.5 text-[#2e6b3f]";
 export const rvVerifiedDot =
-  "grid size-[13px] place-items-center rounded-full bg-[#2e6b3f] text-caption text-white";
+  "grid size-4 flex-none place-items-center rounded-full bg-[#2e6b3f] text-white [&_svg]:size-2.5";
 
 export const rvFoot = "col-span-full pt-2 text-center";
 export const rvFootCount = "mb-2.5 text-caption text-[var(--ink-2,#5b5148)]";

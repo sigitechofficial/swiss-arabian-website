@@ -51,7 +51,12 @@ function Who({ review, showBadge }: { review: StorefrontPublicReview; showBadge:
       <span>{review.displayName ?? t.customer}</span>
       {showBadge && review.verifiedPurchase ? (
         <span className={c.rvVerified}>
-          <span className={c.rvVerifiedDot} aria-hidden="true">✓</span>
+          {/* A drawn tick: the "✓" character came out lopsided in the small circle. */}
+          <span className={c.rvVerifiedDot} aria-hidden="true">
+            <svg viewBox="0 0 10 10" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M2.2 5.3l1.9 1.9 3.8-4.2" />
+            </svg>
+          </span>
           {t.verifiedBuyer}
         </span>
       ) : null}

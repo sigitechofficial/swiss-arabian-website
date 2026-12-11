@@ -4,7 +4,7 @@ import { ModalDialog } from "@/components/ui/ModalDialog";
 import { useEffect, useMemo, useRef } from "react";
 import { LocaleLink } from "@/lib/i18n/LocaleLink";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
-import { AnimatePresence, m, type Variants } from "framer-motion";
+import { m, type Variants } from "framer-motion";
 import { useHeaderSearch } from "@/features/search/hooks/useHeaderSearch";
 import { formatMoney } from "@/lib/format/money";
 import { visuallyHidden } from "@/styles/siteChrome";
@@ -25,7 +25,6 @@ import type { ProductSummary } from "@/features/catalog/types/product";
 const scrimVariants: Variants = {
   hidden: { opacity: 0 },
   visible: { opacity: 1, transition: { duration: 0.16, ease: [0.22, 0.61, 0.36, 1] } },
-  exit: { opacity: 0, transition: { duration: 0.12, ease: [0.4, 0, 1, 1] } },
 };
 
 // `x` stays a fixed "-50%" (the dock is centered via `left: 50%` in CSS) —
@@ -40,13 +39,6 @@ const dockVariants: Variants = {
     y: 0,
     scale: 1,
     transition: { duration: 0.22, ease: [0.22, 0.61, 0.36, 1] },
-  },
-  exit: {
-    opacity: 0,
-    x: "-50%",
-    y: -8,
-    scale: 0.985,
-    transition: { duration: 0.14, ease: [0.4, 0, 1, 1] },
   },
 };
 
@@ -82,6 +74,7 @@ export function SearchOverlay() {
   const cardOffer = useCardOffers(hits.map((hit) => hit.id));
   // "New in" when the field is empty, as the desktop search shows.
   const newest = useNewLaunchesPreview(open);
+  const newestOffer = useCardOffers(newest.slice(0, 3).map((product) => product.id));
   // The height left above a phone's keyboard (the visual viewport): the results fit there and
   // scroll, instead of running under the keyboard (the owner: "I can't scroll in it until I close
   // the keyboard").
@@ -96,11 +89,15 @@ export function SearchOverlay() {
   }, [open]);
 
 
+  // Closing takes the dialog off the page at once: it used to stay while a fade-out ran, and on the
+  // live site that fade never finished when a link in it changed the page, so an invisible dialog
+  // stayed over the results page and blocked it ("See all isn't navigating correctly", 2026-12-11).
+  // Only the opening is animated.
   return (
-    <AnimatePresence>
+    <>
       {open ? (
         // One modal dialog (UAE-G373): focus starts in the search field and stays in the overlay,
-        // the page behind is inert, Escape closes. It stays rendered while its exit animation runs.
+        // the page behind is inert, Escape closes.
         <ModalDialog open onClose={() => setOpen(false)} label={t("nav.search")} initialFocus={inputRef} className="z-[200]">
         <div id="ai-search" ref={rootRef} className="pointer-events-auto absolute inset-0">
           <m.div
@@ -108,7 +105,6 @@ export function SearchOverlay() {
             variants={scrimVariants}
             initial="hidden"
             animate="visible"
-            exit="exit"
             onClick={() => setOpen(false)}
           />
           <m.div
@@ -118,7 +114,6 @@ export function SearchOverlay() {
             variants={dockVariants}
             initial="hidden"
             animate="visible"
-            exit="exit"
           >
             <form
               className="flex h-14 items-center gap-1.5 rounded-full border border-white/12 bg-[var(--ink)] p-1.5 shadow-[0_12px_36px_rgba(0,0,0,0.28)] max-[640px]:h-auto max-[640px]:shrink-0 max-[640px]:gap-3 max-[640px]:rounded-none max-[640px]:border-0 max-[640px]:border-b max-[640px]:border-[var(--line)] max-[640px]:bg-[var(--white)] max-[640px]:px-4 max-[640px]:pt-[max(0.75rem,env(safe-area-inset-top,0px))] max-[640px]:pb-3 max-[640px]:shadow-none"
@@ -155,7 +150,7 @@ export function SearchOverlay() {
                 aria-controls="ai-search-results"
                 // Nothing is picked until the arrow keys pick it: a phone showed the first product as chosen.
                 aria-activedescendant={activeIndex >= 0 && hits[activeIndex] ? `ai-search-hit-${hits[activeIndex].id}` : undefined}
-                className="h-full min-w-0 flex-1 border-0 bg-transparent px-2 font-[inherit] text-body text-[var(--white)] outline-none placeholder:text-white/50 max-[640px]:h-11 max-[640px]:rounded-full max-[640px]:bg-[var(--cream-2)] max-[640px]:ps-4 max-[640px]:pe-10 max-[640px]:text-body-lg max-[640px]:font-semibold max-[640px]:text-[var(--ink)] max-[640px]:placeholder:font-normal max-[640px]:placeholder:text-[var(--ink-2)] [&::-webkit-search-cancel-button]:hidden"
+                className="h-full min-w-0 flex-1 border-0 bg-transparent px-2 font-[inherit] text-body text-[var(--white)] outline-none placeholder:text-white/50 max-[640px]:h-11 max-[640px]:rounded-full max-[640px]:border max-[640px]:border-[var(--line)] max-[640px]:bg-transparent max-[640px]:ps-4 max-[640px]:pe-10 max-[640px]:text-body-lg max-[640px]:font-semibold max-[640px]:text-[var(--ink)] max-[640px]:placeholder:font-normal max-[640px]:placeholder:text-[var(--ink-2)] [&::-webkit-search-cancel-button]:hidden"
                 value={query}
                 onChange={(e) => {
                   setQuery(e.target.value);
@@ -199,10 +194,14 @@ export function SearchOverlay() {
               ) : null}
               <button
                 type="button"
-                className="hidden min-h-11 shrink-0 cursor-pointer border-0 bg-transparent px-1 text-body-sm text-[var(--ink)] underline-offset-4 hover:underline max-[640px]:block"
+                className="hidden size-11 shrink-0 cursor-pointer items-center justify-center border-0 bg-transparent p-0 text-[var(--ink)] max-[640px]:flex [&_svg]:size-7"
+                aria-label={t("search.overlay.close")}
                 onClick={() => setOpen(false)}
               >
-                {t("promo.close")}
+                <svg viewBox="0 0 28 28" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden="true">
+                  <circle cx="14" cy="14" r="12.5" />
+                  <path d="M10 10l8 8M18 10l-8 8" />
+                </svg>
               </button>
               <button type="submit" className="flex size-[42px] shrink-0 cursor-pointer items-center justify-center rounded-full border-0 bg-[var(--copper)] text-[var(--white)] hover:bg-[var(--copper-deep)] max-[640px]:hidden [&_svg]:size-3.5" aria-label={t("nav.search")}>
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
@@ -219,7 +218,7 @@ export function SearchOverlay() {
               }}
               className="max-h-[min(62vh,480px)] overflow-y-auto overscroll-contain rounded-[20px] border border-[var(--line)] bg-[var(--white)] shadow-[0_16px_48px_rgba(0,0,0,0.14)] [scrollbar-width:none] max-[640px]:max-h-none max-[640px]:min-h-0 max-[640px]:flex-1 max-[640px]:rounded-none max-[640px]:border-0 max-[640px]:shadow-none [&::-webkit-scrollbar]:hidden">
               {/* An empty field offers the shopper's recent searches and popular ones (UAE-G847). */}
-              {hasQuery ? null : <SearchIdle recents={recents} newest={newest} onRecent={(q) => goToResults(q)} onLeave={() => setOpen(false)} />}
+              {hasQuery ? null : <SearchIdle recents={recents} newest={newest} offerOf={newestOffer} onRecent={(q) => goToResults(q)} onLeave={() => setOpen(false)} />}
               <p className="m-0 px-[18px] pt-4 pb-2 text-caption tracking-[0.08em] text-[var(--ink-2)] uppercase" hidden={!hasQuery || hits.length === 0}>
                 {t("search.overlay.suggestions")}
               </p>
@@ -309,7 +308,7 @@ export function SearchOverlay() {
         </div>
         </ModalDialog>
       ) : null}
-    </AnimatePresence>
+    </>
   );
 }
 
@@ -317,12 +316,15 @@ export function SearchOverlay() {
 function SearchIdle({
   recents,
   newest,
+  offerOf,
   onRecent,
   onLeave,
 }: {
   recents: string[];
   /** The newest products, as the desktop search's "New in" shows them. */
   newest: ProductSummary[];
+  /** Their offer price, as the product cards show it. */
+  offerOf: (productId: string) => { promoPrice?: number | null };
   onRecent: (query: string) => void;
   onLeave: () => void;
 }) {
@@ -383,6 +385,9 @@ function SearchIdle({
                     <img src={optimizedImageUrl(product.imageUrl, 120)} alt="" width={120} height={150} className="aspect-[4/5] w-full object-contain" />
                   ) : null}
                   <span className="line-clamp-2">{product.title}</span>
+                  {product.price != null ? (
+                    <NewInPrice product={product} promoPrice={offerOf(product.id).promoPrice} />
+                  ) : null}
                 </LocaleLink>
               </li>
             ))}
@@ -390,5 +395,20 @@ function SearchIdle({
         </section>
       ) : null}
     </>
+  );
+}
+
+/** A New in tile's price: the offer price with the old one struck out, as the product cards show it. */
+function NewInPrice({ product, promoPrice }: { product: ProductSummary; promoPrice?: number | null }) {
+  if (product.price == null) return null;
+  const offerPrice = promoPriceBelow(product.price, promoPrice);
+  return (
+    <span className="font-semibold">
+      {offerPrice != null ? (
+        <PromoPrice price={product.price} promoPrice={offerPrice} markdown={product.markdown} currency={product.currency} className="ms-[6px]" />
+      ) : (
+        <bdi dir="ltr">{formatMoney(product.price, product.currency)}</bdi>
+      )}
+    </span>
   );
 }
