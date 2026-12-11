@@ -164,6 +164,8 @@ export function addItemOptimistic(input: {
   variantId?: string;
   quantity: number;
   line: LineDisplay;
+  /** The "Don't miss this" rail it was added from (QA-70). */
+  railSource?: "pinned" | "together" | "addon" | null;
 }): Promise<boolean> {
   return addItemOptimisticOutcome(input).then((outcome) => outcome === "ADDED");
 }
@@ -174,6 +176,8 @@ export function addItemOptimisticOutcome(input: {
   variantId?: string;
   quantity: number;
   line: LineDisplay;
+  /** The "Don't miss this" rail it was added from (QA-70). */
+  railSource?: "pinned" | "together" | "addon" | null;
 }): Promise<CartAddOutcome> {
   const key = input.variantId ?? input.sku;
   if (!key) return Promise.resolve("REFUSED");
@@ -196,6 +200,7 @@ export function addItemOptimisticOutcome(input: {
         variantId: input.variantId,
         quantity: input.quantity,
         cartId: currentCartId(),
+        railSource: input.railSource ?? null,
       }),
     () => {
       // Only an early line is taken back; nothing was added early without one.

@@ -4,7 +4,7 @@ import { PageLoading } from "@/components/ui/PageLoading";
 import { useRef, useState } from "react";
 import { LocaleLink } from "@/lib/i18n/LocaleLink";
 import { Minus, Plus, ShoppingBag } from "lucide-react";
-import { MERCH_RAIL_SLUGS, useMerchRail } from "@/features/merchandising";
+import { railSourceOf, useBagAddOns } from "@/features/merchandising";
 import {
   concentrationLabel,
   type CatalogProduct,
@@ -165,7 +165,8 @@ export function CartPageView() {
     onClear: () => setLinesFlash(false),
   });
 
-  const missThis = useMerchRail(MERCH_RAIL_SLUGS.checkoutDontMiss).slice(0, 4);
+  // The market's "Don't miss this" rail for this bag: pinned, bought together, add-ons (QA-70).
+  const missThis = useBagAddOns();
 
   // Instant: the line lands in the bag now; the API sync runs behind.
   function addFromCart(product: CatalogProduct) {
@@ -174,6 +175,7 @@ export function CartPageView() {
       sku: product.sku,
       variantId: product.variantId,
       quantity: 1,
+      railSource: railSourceOf(product),
       line: {
         slug: product.slug,
         title: product.title,

@@ -109,3 +109,19 @@ export type FragranceNotesView = {
     tileCount?: number;
   };
 };
+
+/** Where a "Don't miss this" card comes from (QA-70); sent on analytics and kept on the bag line. */
+export type RailSource = "pinned" | "together" | "addon";
+
+/** `GET /storefront/bag-add-ons`: the bag and checkout rail for the current bag. */
+export type BagAddOnsView = {
+  context: {
+    zoneId: string | null;
+    zoneCode: string | null;
+    languageCode: string | null;
+    currencyCode: string | null;
+  };
+  available: boolean;
+  products: Array<StorefrontProductCard & { railSource: RailSource }>;
+  addOnPriceCeiling: string | null;
+};

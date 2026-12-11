@@ -49,6 +49,8 @@ type AddItemOpts = {
   variantId?: string;
   quantity: number;
   cartId?: string | null;
+  /** The "Don't miss this" rail it was added from (QA-70): kept on the bag line and the order line. */
+  railSource?: "pinned" | "together" | "addon" | null;
 };
 
 export async function addCartItems(
@@ -69,6 +71,7 @@ export async function addCartItem(opts: AddItemOpts): Promise<ApiCart> {
   } else if (opts.variantId) {
     body.variantId = opts.variantId;
   }
+  if (opts.railSource) body.metadata = { railSource: opts.railSource };
   return shopperPost<ApiCart>(`/storefront/cart/items?${params.toString()}`, body);
 }
 
