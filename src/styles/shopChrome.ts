@@ -47,7 +47,7 @@ export const collectionHeroMedia =
  */
 export const collectionHeroWideBare = "mt-[clamp(0.75rem,1.5vw,1.25rem)] grid grid-cols-1";
 export const collectionHeroPanelBare =
-  "flex flex-col items-center justify-center gap-[0.15rem] px-[clamp(1rem,3vw,2rem)] py-0 text-center text-[var(--ink,#241f1b)]";
+  "flex flex-col items-center justify-center gap-[0.15rem] px-[clamp(1rem,3vw,2rem)] py-0 text-center text-[var(--ink)]";
 
 export const collectionHeroPanel =
   "flex flex-col items-center justify-center gap-[0.15rem] bg-[var(--ink,#241f1b)] px-[clamp(1.5rem,4vw,4.5rem)] py-[clamp(2rem,3.5vw,3.5rem)] text-center text-[var(--cream,#faf6ee)]";
