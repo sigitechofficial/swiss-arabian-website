@@ -620,7 +620,6 @@ export function SapilCheckoutPage() {
               <SapilAppliedOffers snapshot={f.promoSnapshot} hideGifts />
             }
             promo={{
-              foldable: true,
               value: coupon.value,
               onChange: coupon.setCode,
               onSubmit: (event) => void coupon.onApply(event),
