@@ -43,6 +43,8 @@ export type SapilProductCardProps = {
   /** Heading element for the name (default h3). */
   headingLevel?: ElementType;
   className?: string;
+  /** The product's offer line from the grid's discovery answer (QA-103): a filled pill by the price. */
+  offerLabel?: string | null;
 };
 
 /**
@@ -108,6 +110,7 @@ export function SapilProductCard({
   tile,
   headingLevel,
   className,
+  offerLabel,
 }: SapilProductCardProps) {
   const t = useSapilCopy();
   const locale = useShopLocale();
@@ -173,6 +176,16 @@ export function SapilProductCard({
         addText={t("product.add")}
         addedText={t("product.added")}
         actions={actions}
+        offer={
+          offerLabel && !model.outOfStock ? (
+            <span
+              title={offerLabel}
+              className="inline-block max-w-full truncate rounded-full bg-sapil-accent px-[10px] py-[3px] text-[12px] font-[600] leading-[1.3] text-sapil-white"
+            >
+              <bdi>{offerLabel}</bdi>
+            </span>
+          ) : undefined
+        }
         footer={
           model.outOfStock && !model.unavailable ? (
             <SapilStockAlert

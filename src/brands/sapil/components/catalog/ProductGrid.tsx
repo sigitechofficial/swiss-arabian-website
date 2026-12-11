@@ -7,6 +7,9 @@ import { useSapilCopy } from "../../i18n/SapilCopy";
 import { Button } from "../../ui";
 import { cx, SAPIL_PASTELS } from "../../ui/shared";
 import { SapilProductCard, type CardImagePriority } from "../product";
+import { usePromotionDiscovery } from "@/features/promotions/hooks/usePromotionDiscovery";
+import { cardOfferFor } from "@/features/promotions/types/discovery";
+import { SapilOfferTile, offerTileAt } from "./SapilOfferTile";
 
 /** v9 `.grid`: 4 columns → 3 at ≤1100px → 2 at ≤900px. */
 export const GRID =
@@ -74,6 +77,12 @@ export type ProductGridProps = {
   highlightTags?: Record<string, string[]>;
   /** Cards of the first row load eagerly (false for grids below the fold). */
   aboveFold?: boolean;
+  /**
+   * Offers (QA-103): each card's offer pill and the offer tiles between the cards, from the
+   * server's discovery answer for these products (only offers that apply to them). Off for grids
+   * that are not a listing (search suggestions, rails).
+   */
+  offers?: boolean;
   className?: string;
 };
 
@@ -87,8 +96,11 @@ export function ProductGrid({
   highlightTags,
   aboveFold = true,
   className,
+  offers = false,
 }: ProductGridProps) {
   const t = useSapilCopy();
+  const discovery = usePromotionDiscovery(offers ? (products ?? []).map((product) => product.id) : []);
+  const tiles = offers ? (discovery.data?.tiles ?? []) : [];
   if (loading) return <GridSkeleton label={t("catalog.loading")} />;
   if (loadFailed) {
     return (
@@ -112,16 +124,35 @@ export function ProductGrid({
   if (!products?.length) return <div className={GRID}>{empty}</div>;
   return (
     <WishlistStatusScope>
-      <div className={cx(GRID, className)}>
-        {products.map((product, i) => (
-          <SapilProductCard
-            key={product.id}
-            product={product}
-            imagePriority={aboveFold ? cardPriority(i) : "lazy"}
-            highlightTags={highlightTags?.[product.id]}
-          />
-        ))}
+      <div className={cx(GRID, tiles.length && "grid-flow-row-dense", className)}>
+        {products.flatMap((product, i) => {
+          const card = (
+            <SapilProductCard
+              key={product.id}
+              product={product}
+              imagePriority={aboveFold ? cardPriority(i) : "lazy"}
+              highlightTags={highlightTags?.[product.id]}
+              offerLabel={offers ? cardOfferFor(discovery.data, product.id).promotionLabel : null}
+            />
+          );
+          const before = tiles.flatMap((offer, slot) =>
+            offerTileAt(slot, products.length) === i ? [<OfferCell key={offer.campaignCode} offer={offer} />] : [],
+          );
+          return [...before, card];
+        })}
+        {tiles.flatMap((offer, slot) =>
+          offerTileAt(slot, products.length) === products.length ? [<OfferCell key={offer.campaignCode} offer={offer} />] : [],
+        )}
       </div>
     </WishlistStatusScope>
+  );
+}
+
+/** One offer tile in a product card's slot; on phones it spans both columns. */
+function OfferCell({ offer }: { offer: Parameters<typeof SapilOfferTile>[0]["offer"] }) {
+  return (
+    <div className="max-749:col-span-2">
+      <SapilOfferTile offer={offer} />
+    </div>
   );
 }
