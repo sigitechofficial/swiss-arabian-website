@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { videoClose, videoEl, videoExpand, videoExpanded, videoFrame, videoPill } from "@/styles/pdpChrome";
 import { useResetOnChange } from "@/hooks/useResetOnChange";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
@@ -24,6 +24,9 @@ type PdpPrVideoProps = {
 export function PdpPrVideo({ video, poster, title, resetKey, onError }: PdpPrVideoProps) {
   const t = useShopCopy();
   const [expanded, setExpanded] = useState(false);
+  // The folded button stays away while the buy box is on screen: at some sizes (1280x800) even
+  // the 56px button sat over the wishlist heart beside Add to bag (Azure dev QA-8).
+  const buyBoxInView = useBuyBoxInView();
   // Folded into the round button until the shopper asks for the video.
   const [watching, setWatching] = useState(false);
 
@@ -36,6 +39,7 @@ export function PdpPrVideo({ video, poster, title, resetKey, onError }: PdpPrVid
   const slot = { bottom: ABOVE_BOTTOM_BAR("calc(0.75rem + 56px + 12px)") };
 
   if (!watching) {
+    if (buyBoxInView) return null;
     return (
       <button
         type="button"
@@ -95,4 +99,20 @@ export function PdpPrVideo({ video, poster, title, resetKey, onError }: PdpPrVid
       </button>
     </div>
   );
+}
+
+/** Whether the product's buy box (Add to bag, wishlist, price) is on screen. */
+function useBuyBoxInView(): boolean {
+  const [inView, setInView] = useState(true);
+  useEffect(() => {
+    const slot = document.querySelector("[data-pdp-buy-slot]");
+    if (!slot || typeof IntersectionObserver === "undefined") {
+      const timer = window.setTimeout(() => setInView(false), 0);
+      return () => window.clearTimeout(timer);
+    }
+    const observer = new IntersectionObserver(([entry]) => setInView(Boolean(entry?.isIntersecting)));
+    observer.observe(slot);
+    return () => observer.disconnect();
+  }, []);
+  return inView;
 }

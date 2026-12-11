@@ -120,6 +120,7 @@ export function PdpBuyBar({ product, cartLine, onQuantityChange, offerPrice }: P
     <>
       <div
         ref={buySlotRef}
+        data-pdp-buy-slot
         className={buySlot}
         style={buyDocked && buyBarHeight ? { minHeight: buyBarHeight } : undefined}
       >
