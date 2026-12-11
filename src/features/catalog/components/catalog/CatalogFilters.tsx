@@ -117,18 +117,17 @@ export function CatalogFilters({
               {priceCeil <= priceFloor ? (
                 // Every product here has the same price: nothing to slide (was a one-handle "AED 40 / AED 40").
                 <p className="m-0 text-label text-[var(--ink-2,#6b5f53)]">
-                  {currency
-                    ? copy("catalog.filters.onePrice", { currency, price: priceFloor.toFixed(0) })
-                    : copy("catalog.filters.onePriceNoCurrency", { price: priceFloor.toFixed(0) })}
+                  {copy("catalog.filters.onePriceNoCurrency", { price: priceText(priceFloor) })}
                 </p>
               ) : (
               <div className={priceRange}>
                 <div className={priceValues}>
+                  {/* The site's money format (⃃ / ⃁), like the slider's own values (QA-16). */}
                   <span>
-                    {currency} <strong>{priceMin.toFixed(0)}</strong>
+                    <strong>{priceText(priceMin)}</strong>
                   </span>
                   <span>
-                    {currency} <strong>{priceMax.toFixed(0)}</strong>
+                    <strong>{priceText(priceMax)}</strong>
                   </span>
                 </div>
                 <div className={priceSlider}>
