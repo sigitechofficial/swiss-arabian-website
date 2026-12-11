@@ -1,7 +1,8 @@
 "use client";
 
+import { WALLET_READY_LIMIT_MS } from "@/features/checkout/components/StripeCardPaymentForm";
 import { useFailureToast } from "@/components/ui/Toaster";
-import { useMemo } from "react";
+import { useMemo, useEffect, useState } from "react";
 import {
   CheckoutElementsProvider,
   ExpressCheckoutElement,
@@ -139,6 +140,15 @@ function SapilStripeInlineWallet({
   // U115: a failed action is also a toast (the line on the page stays).
   useFailureToast(error ? sapilStripeErrorText(t, error, { inline: true }) : null, { inline: true });
   const apple = wallet === "apple_pay";
+  // Stripe draws no button when the wallet can't run here, and may never report back (Azure dev
+  // QA-3): say so instead of a blank space, as Swiss Arabian does.
+  const [walletReady, setWalletReady] = useState<boolean | null>(null);
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      setWalletReady((ready) => (ready === null ? false : ready));
+    }, WALLET_READY_LIMIT_MS);
+    return () => window.clearTimeout(timer);
+  }, []);
   return (
     <div className="flex flex-col gap-[12px]">
       {error ? <ErrorNote>{sapilStripeErrorText(t, error, { inline: true })}</ErrorNote> : null}
@@ -157,11 +167,21 @@ function SapilStripeInlineWallet({
             amazonPay: "never",
           },
         }}
+        onReady={(event) => {
+          const available = event.availablePaymentMethods;
+          setWalletReady(Boolean(apple ? available?.applePay : available?.googlePay));
+        }}
         onConfirm={(event) => {
           void pay(event);
         }}
       />
-      <p className="text-[13px] text-sapil-ink-2">{t(apple ? "checkout.walletAppleNote" : "checkout.walletGoogleNote")}</p>
+      {walletReady === false ? (
+        <p className="text-[13px] text-sapil-ink-2" role="status" data-wallet-unavailable>
+          {t(apple ? "checkout.walletAppleUnavailable" : "checkout.walletGoogleUnavailable")}
+        </p>
+      ) : (
+        <p className="text-[13px] text-sapil-ink-2">{t(apple ? "checkout.walletAppleNote" : "checkout.walletGoogleNote")}</p>
+      )}
     </div>
   );
 }

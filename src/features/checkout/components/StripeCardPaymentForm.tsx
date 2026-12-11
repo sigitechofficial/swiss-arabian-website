@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useFailureToast } from "@/components/ui/Toaster";
 import {
   ExpressCheckoutElement,
@@ -61,6 +61,9 @@ function LockIcon() {
  * Same Stripe Payment Element as `/checkout/payment/stripe`:
  * accordion, wallets, Pay now, then confirmation.
  */
+
+/** How long Stripe gets to say whether the wallet can run here. */
+export const WALLET_READY_LIMIT_MS = 6000;
 export function StripeCardPaymentForm({
   orderId,
   email,
@@ -228,6 +231,14 @@ export function StripeWalletPaymentForm({
   // Stripe draws no button when the wallet can't run here (no Apple Pay in this browser, no card in
   // Google Pay, or this web address not registered with Stripe). Say so, instead of a blank space.
   const [walletReady, setWalletReady] = useState<boolean | null>(null);
+  // Stripe may never report back when no wallet can run here (Azure dev QA-3: no button and no
+  // message, the shopper was stuck). Past the limit the panel says the wallet isn't available.
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      setWalletReady((ready) => (ready === null ? false : ready));
+    }, WALLET_READY_LIMIT_MS);
+    return () => window.clearTimeout(timer);
+  }, []);
 
   return (
     <div className="flex flex-col gap-3">
