@@ -669,12 +669,13 @@ export function BillingSection({
 /* ——— Payment ——— */
 
 export function payTitle(row: PayRow, t: SapilTranslator): string {
-  // One row per way to pay, never a provider's name (C90).
+  // One row per way to pay, never a provider's name (C90). Wallets first: their rows carry the
+  // card provider's method (methodType CARD), which titled them "Credit or debit card" (QA-27).
+  if (row.kind === "apple_pay") return t("checkout.payApple");
+  if (row.kind === "google_pay") return t("checkout.payGoogle");
   if (row.kind === "card" || row.method?.methodType?.toUpperCase() === "CARD") {
     return t("checkout.payCard");
   }
-  if (row.kind === "apple_pay") return t("checkout.payApple");
-  if (row.kind === "google_pay") return t("checkout.payGoogle");
   // Tabby: the approved name, already in the shopper's language (paymentGroups).
   if (row.method && isTabbyPaymentMethod(row.method)) return row.title;
   return row.method?.displayName ?? row.title;
