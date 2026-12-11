@@ -115,10 +115,11 @@ export const sectionHeadRow =
 
 // Homepage section titles (h2) share one look whatever case the admin text was typed in (C117:
 // "NEW LAUNCHES" next to "Shop by categories"): capitals, like the menu.
-// Phones: 18px with tighter letters, so the longest titles ("Shop by fragrance notes") stay on one
-// line beside "View all" (QA-44).
+// Phones: the scale's 16px step with tighter letters, so every title stays on one line at 375
+// (QA-44; in the site's wide face "Shop by Fragrance Notes" needs 356px at 18px, 316px at 16px, of
+// 343px).
 export const sectionTitle =
-  "my-3 mb-4 text-[clamp(1.6rem,3vw,2.35rem)]! leading-[1.05] font-medium tracking-[0.02em] uppercase max-[767px]:text-title-sm! max-[767px]:tracking-[0.01em]";
+  "my-3 mb-4 text-[clamp(1.6rem,3vw,2.35rem)]! leading-[1.05] font-medium tracking-[0.02em] uppercase max-[767px]:text-body-lg! max-[767px]:tracking-[0.01em]";
 
 export const sectionTitleFlush = "mt-0 mb-0";
 
