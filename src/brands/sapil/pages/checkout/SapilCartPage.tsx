@@ -277,7 +277,7 @@ export function SapilCartPage() {
           open
           phoneFirst={false}
           lines={[]}
-          extra={<SapilAppliedOffers showEnds />}
+          offers={<SapilAppliedOffers showEnds />}
           promo={{
             foldable: true,
             value: coupon.value,

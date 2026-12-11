@@ -1,5 +1,6 @@
 "use client";
 
+import { listedOfferSaving } from "@/features/promotions/utils/appliedOffers";
 import { useShopLocale } from "@/lib/i18n/ShopLocaleProvider";
 import { Select } from "@/components/ui/select/Select";
 import { countryLabel } from "@/features/account/utils/addressDisplay";
@@ -310,7 +311,10 @@ export function SapilCheckoutPage() {
   // Amounts only from the checkout session's quote; none until it arrives (UAE-G461).
   const rows: SummaryTotalRow[] =
     f.subtotal == null ? [] : [{ key: "sub", label: t("checkout.subtotal"), value: money(f.subtotal, currency) }];
-  if (f.discount > 0) {
+  // The offer rows above the totals already say what they take off: no second "Discount" row for
+  // the same saving (Swiss Arabian's MoneySummary rule). A coupon still shows its row.
+  const offersListed = Math.abs(listedOfferSaving(f.promoSnapshot) - f.discount) < 0.005;
+  if (f.discount > 0 && !offersListed) {
     rows.push({ key: "disc", label: t("checkout.discount"), sub: applied?.code, value: `−${money(f.discount, currency)}`, tone: "save" });
   }
   if (estimate) {
@@ -594,7 +598,6 @@ export function SapilCheckoutPage() {
 
         <OrderSummary
             title={t("checkout.yourOrder")}
-            sticky={false}
             open={f.summaryOpen}
             lines={summaryLines}
             extra={
@@ -602,14 +605,17 @@ export function SapilCheckoutPage() {
                 {giftLines}
                 {/* Tiered offers, as on Swiss Arabian's checkout summary. */}
                 <SapilPromoProgress surface="checkout" className="mt-[12px]" />
-                {/* Offers applied to the order; its free gifts are already order lines. */}
-                <SapilAppliedOffers snapshot={f.promoSnapshot} hideGifts className="mt-[12px]" />
                 {f.leftOutCount > 0 ? (
                   <p className="mt-[10px] text-[13px] text-sapil-ink-2">{t("checkout.leftOut", { count: f.leftOutCount })}</p>
                 ) : null}
               </>
             }
+            offers={
+              // Offers applied to the order, right above the totals; its free gifts are already order lines.
+              <SapilAppliedOffers snapshot={f.promoSnapshot} hideGifts />
+            }
             promo={{
+              foldable: true,
               value: coupon.value,
               onChange: coupon.setCode,
               onSubmit: (event) => void coupon.onApply(event),

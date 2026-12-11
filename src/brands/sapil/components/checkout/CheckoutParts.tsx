@@ -18,6 +18,8 @@ import { buttonClass } from "../../ui/Button";
 import { ChevronIcon, cx, DefaultLink, type SapilLinkComponent } from "../../ui/shared";
 import { useSapilCopy } from "../../i18n/SapilCopy";
 import { useShopLocale, useShopTranslator } from "@/lib/i18n/ShopLocaleProvider";
+import { useShopCopy } from "@/lib/i18n/useShopCopy";
+import { ScrollMoreList } from "@/components/ui/ScrollMoreList";
 import { intlLocale, type ShopLocale } from "@/lib/i18n/locales";
 import { regionLabel as regionName } from "@/features/account/utils/addressDisplay";
 import { SapilPhoneField } from "../commerce/SapilPhoneField";
@@ -376,6 +378,7 @@ export function OrderSummary({
   open,
   lines,
   extra,
+  offers,
   promo,
   rewards,
   rows,
@@ -399,6 +402,8 @@ export function OrderSummary({
   lines: SummaryLine[];
   /** free gifts etc., after the lines */
   extra?: ReactNode;
+  /** the applied offers, right above the totals they explain (Azure QA-100, as SA's compact rows) */
+  offers?: ReactNode;
   promo?: PromoFormProps;
   /** reward points box, under the discount code */
   rewards?: ReactNode;
@@ -412,12 +417,15 @@ export function OrderSummary({
   LinkComponent?: SapilLinkComponent;
 }) {
   const t = useSapilCopy();
+  const shop = useShopCopy();
   return (
     <aside
       id="checkout-summary"
       aria-label={t("checkout.summary")}
       className={cx(
-        sticky && "sticky top-[100px]",
+        // Desktop: the column stays in view and fits the screen; only the item list scrolls, so the
+        // total is always visible (Azure QA-100, as Swiss Arabian's QA-73). Phones: the page scrolls.
+        sticky && "sticky top-[100px] flex flex-col max-h-[calc(100dvh-120px)] overflow-y-auto max-900:block max-900:max-h-none max-900:overflow-visible",
         "bg-sapil-white rounded-[28px] p-[28px] shadow-[0_1px_2px_rgba(60,45,30,.04),0_24px_48px_-32px_rgba(60,45,30,.3)]",
         "max-900:static max-900:p-[20px] max-900:rounded-[20px]",
         phoneFirst && "max-900:order-[-1]",
@@ -425,59 +433,72 @@ export function OrderSummary({
       )}
     >
       <h2 className="font-sapil-sans font-[700] text-[20px] leading-[normal] tracking-[-.02em] mb-[12px] max-900:hidden">{title ?? t("checkout.summary")}</h2>
-      <ul className="list-none max-h-[360px] overflow-y-auto mx-[-8px] px-[8px]">
-        {lines.map((line) => (
-          <li
-            key={line.key}
-            style={line.tile ? ({ "--sapil-tile": `var(--sapil-p-${line.tile})` } as CSSProperties) : undefined}
-            className="grid grid-cols-[68px_minmax(0,1fr)_auto] gap-[14px] items-center py-[12px] border-b border-sapil-line"
-          >
-            <span className="relative aspect-square rounded-[14px] bg-sapil-tile grid place-items-center">
-              {line.imageSrc ? (
-                // eslint-disable-next-line @next/next/no-img-element -- cart images come from the API as-is
-                <img src={line.imageSrc} alt="" className="h-[86%] object-contain" />
-              ) : null}
-              <b className="absolute top-[-7px] end-[-7px] min-w-[22px] h-[22px] rounded-[11px] bg-sapil-ink-2 text-sapil-white text-[12px] grid place-items-center px-[6px]">
-                <span className="sr-only">{t("checkout.lineQty", { count: line.quantity })}</span>
-                <span aria-hidden="true">{line.quantity}</span>
-              </b>
-            </span>
-            <span className="min-w-0">
-              <LinkComponent href={line.href} className="block font-[600] text-[15px] leading-[1.3]">
-                {line.name}
-              </LinkComponent>
-              {line.meta ? <small className="block text-[13px] text-sapil-muted">{line.meta}</small> : null}
-              {onQuantity ? (
-                <QuantityStepper
-                  variant="compact"
-                  value={line.quantity}
-                  max={line.max}
-                  min={1}
-                  itemLabel={line.name}
-                  onChange={(next) => onQuantity(line.key, next)}
-                  labels={{
-                    group: t("bag.quantity", { name: line.name }),
-                    decrease: t("checkout.oneLess", { name: line.name }),
-                    increase: t("checkout.oneMore", { name: line.name }),
-                  }}
-                />
-              ) : null}
-            </span>
-            <span className="text-[15px] tabular-nums font-[600] text-end">
-              {line.price}
-              {line.was ? (
-                <s className="block text-[13px] font-[400] text-sapil-muted">
-                  <span className="sr-only">{t("bag.was")} </span>
-                  {line.was}
-                </s>
-              ) : null}
-            </span>
-          </li>
-        ))}
-      </ul>
+      {lines.length ? (
+        // Only the items scroll (fade + "more" button while some are below), never shorter than
+        // two lines; phones show the whole list (the page scrolls).
+        <ScrollMoreList
+          label={shop("checkout.summary.itemsRegion")}
+          moreLabel={shop("checkout.summary.moreItems")}
+          minHeight={144}
+          frameClassName="flex-[0_1_auto] mx-[-8px] max-900:!min-h-0"
+          className="px-[8px] max-900:overflow-visible"
+        >
+        <ul className="list-none m-0 p-0">
+          {lines.map((line) => (
+            <li
+              key={line.key}
+              style={line.tile ? ({ "--sapil-tile": `var(--sapil-p-${line.tile})` } as CSSProperties) : undefined}
+              className="grid grid-cols-[68px_minmax(0,1fr)_auto] gap-[14px] items-center py-[12px] border-b border-sapil-line"
+            >
+              <span className="relative aspect-square rounded-[14px] bg-sapil-tile grid place-items-center">
+                {line.imageSrc ? (
+                  // eslint-disable-next-line @next/next/no-img-element -- cart images come from the API as-is
+                  <img src={line.imageSrc} alt="" className="h-[86%] object-contain" />
+                ) : null}
+                <b className="absolute top-[-7px] end-[-7px] min-w-[22px] h-[22px] rounded-[11px] bg-sapil-ink-2 text-sapil-white text-[12px] grid place-items-center px-[6px]">
+                  <span className="sr-only">{t("checkout.lineQty", { count: line.quantity })}</span>
+                  <span aria-hidden="true">{line.quantity}</span>
+                </b>
+              </span>
+              <span className="min-w-0">
+                <LinkComponent href={line.href} className="block font-[600] text-[15px] leading-[1.3]">
+                  {line.name}
+                </LinkComponent>
+                {line.meta ? <small className="block text-[13px] text-sapil-muted">{line.meta}</small> : null}
+                {onQuantity ? (
+                  <QuantityStepper
+                    variant="compact"
+                    value={line.quantity}
+                    max={line.max}
+                    min={1}
+                    itemLabel={line.name}
+                    onChange={(next) => onQuantity(line.key, next)}
+                    labels={{
+                      group: t("bag.quantity", { name: line.name }),
+                      decrease: t("checkout.oneLess", { name: line.name }),
+                      increase: t("checkout.oneMore", { name: line.name }),
+                    }}
+                  />
+                ) : null}
+              </span>
+              <span className="text-[15px] tabular-nums font-[600] text-end">
+                {line.price}
+                {line.was ? (
+                  <s className="block text-[13px] font-[400] text-sapil-muted">
+                    <span className="sr-only">{t("bag.was")} </span>
+                    {line.was}
+                  </s>
+                ) : null}
+              </span>
+            </li>
+          ))}
+        </ul>
+        </ScrollMoreList>
+      ) : null}
       {extra}
       {promo ? <PromoForm {...promo} /> : null}
       {rewards}
+      {offers ? <div className="mt-[14px]">{offers}</div> : null}
       <dl className="mt-[14px] border-t border-sapil-line pt-[12px]">
         {rows.map((row) => (
           <div
