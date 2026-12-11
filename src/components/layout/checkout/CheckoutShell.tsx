@@ -1,7 +1,9 @@
-import type { CSSProperties, ReactNode } from "react";
+import type { ReactNode } from "react";
 import { GiftChoiceHost } from "@/features/promotions/components/GiftChoiceHost";
 import { SkipLink } from "../SkipLink";
-import { skipLink } from "@/styles/siteChrome";
+import { siteHeaderSpacer, skipLink } from "@/styles/siteChrome";
+import { LazyOverlays } from "../LazyOverlays";
+import { SiteHeader } from "../SiteHeader";
 import { CheckoutFooter, CheckoutHeader } from "./CheckoutChrome";
 
 /**
@@ -12,17 +14,25 @@ import { CheckoutFooter, CheckoutHeader } from "./CheckoutChrome";
  */
 export function CheckoutShell({ children }: { children: ReactNode }) {
   return (
-    <div
-      className="flex min-h-dvh flex-col bg-[var(--cream)] font-sans text-[var(--ink)]"
-      style={{ "--site-header-h": "0px" } as CSSProperties}
-    >
+    // Owner, 2026-12-11 ("yes ... for desktop"): on desktop the full store header (menu, search, bag);
+    // phones and tablets keep the slim checkout header. Below lg the header is not fixed, so the page's
+    // sticky parts sit at the top (--site-header-h 0); on desktop they sit under the store header.
+    <div className="flex min-h-dvh flex-col bg-[var(--cream)] font-sans text-[var(--ink)] max-lg:[--site-header-h:0px]">
       <SkipLink className={skipLink} />
-      <CheckoutHeader />
+      <div className="hidden lg:contents">
+        <SiteHeader key="site-header" variant="minimal" />
+        <div className={siteHeaderSpacer} aria-hidden="true" />
+      </div>
+      <div className="lg:hidden">
+        <CheckoutHeader />
+      </div>
       <main id="main" className="flex min-h-[70dvh] flex-1 flex-col">
         {children}
       </main>
       <CheckoutFooter />
       <GiftChoiceHost />
+      {/* The store header's bag and search open here too (desktop). */}
+      <LazyOverlays />
     </div>
   );
 }
