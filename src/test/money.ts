@@ -23,7 +23,7 @@ export function aedPattern(number: string): RegExp {
  * number, inside a left-to-right isolate (invisible), e.g. `sar("75.00")`.
  */
 export function sar(number: string): string {
-  return `\u2066${SAUDI_RIYAL_SIGN}\u00A0${number}\u2069`;
+  return `\u2066${SAUDI_RIYAL_SIGN}\u00A0${grouped(number)}\u2069`;
 }
 
 /**
