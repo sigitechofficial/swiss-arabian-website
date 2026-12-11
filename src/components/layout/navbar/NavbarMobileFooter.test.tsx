@@ -12,12 +12,6 @@ vi.mock("@/lib/i18n/ShopLocaleProvider", () => ({
 vi.mock("@/features/markets/utils/marketLanguageOptions", () => ({
   configuredLanguageOptions: () => [],
 }));
-vi.mock("@/features/auth/hooks/useSignInLink", () => ({
-  useSignInLink: () => ({
-    href: "/login?returnTo=%2Fproducts",
-    onClick: () => undefined,
-  }),
-}));
 // The market publishes a shipping and a refund page, no exchange page.
 vi.mock("@/features/site-pages/hooks/usePolicyLinks", () => ({
   usePolicyLinks: () => ({ SHIPPING: "/pages/shipping", REFUND: "/pages/returns", PRIVACY: "/pages/privacy" }),
@@ -55,40 +49,26 @@ function chrome(overrides: Partial<NavbarChrome> = {}): NavbarChrome {
   } as unknown as NavbarChrome;
 }
 
-/** C85: the phone menu had no sign-in, wishlist, tracking, market or language. */
+/**
+ * C85: the phone menu had no wishlist, tracking, market or language. Since 2026-12-11 the account
+ * is at the top of the menu (NavbarMobile.test) and this block holds the rest, each row with its
+ * icon at the end (the owner's reference: Chanel).
+ */
 describe("NavbarMobileFooter (C85)", () => {
-  it("gives a signed-out shopper sign-in, wishlist and order tracking, and closes the menu on a tap", () => {
+  it("gives the wishlist, order tracking and help, and closes the menu on a tap", () => {
     const nav = chrome();
     render(<NavbarMobileFooter chrome={nav} />);
-    expect(
-      screen.getByText("auth.signIn").closest("a")?.getAttribute("href"),
-    ).toBe("/login?returnTo=%2Fproducts");
-    expect(
-      screen
-        .getByText("account.tab.wishlist")
-        .closest("a")
-        ?.getAttribute("href"),
-    ).toBe("/account/wishlist");
+    expect(screen.getByText("account.tab.wishlist").closest("a")?.getAttribute("href")).toBe("/account/wishlist");
+    expect(screen.queryByText("auth.signIn")).toBeNull();
     fireEvent.click(screen.getByText("track.title"));
     expect(nav.setMobileOpen).toHaveBeenCalledWith(false);
   });
 
-  it("links a signed-in shopper to the account", () => {
-    render(<NavbarMobileFooter chrome={chrome({ isAuthenticated: true })} />);
-    expect(
-      screen
-        .getByText("pages.title.account")
-        .closest("a")
-        ?.getAttribute("href"),
-    ).toBe("/account");
-    expect(screen.queryByText("auth.signIn")).toBeNull();
-  });
-
-  it("has a Help & info group: tracking, help and the policy pages the market publishes (UAE-G848)", () => {
-    render(<NavbarMobileFooter chrome={chrome()} />);
-    const group = screen.getByRole("region", { name: "nav.helpInfo" });
-    const links = [...group.querySelectorAll("a")].map((a) => [a.textContent, a.getAttribute("href")]);
+  it("lists tracking, help and the policy pages the market publishes, in that order (UAE-G848)", () => {
+    const { container } = render(<NavbarMobileFooter chrome={chrome()} />);
+    const links = [...container.querySelectorAll("a")].map((a) => [a.textContent, a.getAttribute("href")]);
     expect(links).toEqual([
+      ["account.tab.wishlist", "/account/wishlist"],
       ["track.title", "/track"],
       ["nav.help", "/contact"],
       ["checkout.frame.policy.SHIPPING", "/pages/shipping"],

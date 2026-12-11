@@ -1,24 +1,12 @@
 "use client";
 
 import { LocaleLink } from "@/lib/i18n/LocaleLink";
-import { useQuery } from "@tanstack/react-query";
 import { m, type Variants } from "framer-motion";
-import {
-  catalogKeys,
-  fetchCollectionProducts,
-} from "@/features/catalog/api/catalog.service";
-import {
-  imagesSettled,
-  useLoadedImages,
-} from "@/features/catalog/hooks/useLoadedImages";
 import { hasProductPrice } from "@/features/catalog/utils/productPrice";
 import type { ChromeMega } from "@/features/home/constants/chromeNav";
 import type { MegaProduct } from "@/features/home/constants/megaProducts";
-import { concentrationLabel } from "@/features/catalog/constants/catalogProducts";
-import { optimizedImageUrl } from "@/lib/images/optimizedImageUrl";
-import { useShopCopy } from "@/lib/i18n/useShopCopy";
+import { MENU_SHOWCASE_IMAGE_WIDTH, useMenuShowcase } from "./useMenuShowcase";
 import { formatMoney } from "@/lib/format/money";
-import { useSelectedCatalogMarket } from "@/features/markets/hooks/useSelectedCatalogMarket";
 import {
   megaProd,
   megaProdMedia,
@@ -37,13 +25,6 @@ import {
 } from "@/styles/siteChrome";
 
 const MEGA_PRODUCT_COUNT = 4;
-/** CSS width of a tile picture (`megaProducts`: 9.5rem); the optimiser serves it at 2x. */
-const MEGA_IMAGE_WIDTH = 152;
-
-function collectionSlug(href: string): string | null {
-  const match = href.match(/^\/collections\/([^/?#]+)/);
-  return match ? decodeURIComponent(match[1]) : null;
-}
 
 function ProductTile({ product }: { product: MegaProduct }) {
   return (
@@ -53,7 +34,7 @@ function ProductTile({ product }: { product: MegaProduct }) {
         <img
           src={product.image}
           alt={product.name}
-          width={MEGA_IMAGE_WIDTH}
+          width={MENU_SHOWCASE_IMAGE_WIDTH}
           height={190}
           decoding="async"
         />
@@ -84,67 +65,8 @@ export function MegaShowcase({
   item: ChromeMega;
   itemVariants: Variants;
 }) {
-  const t = useShopCopy();
-  const market = useSelectedCatalogMarket();
-  const zoneCode = market?.zoneCode ?? "";
-  const slug = collectionSlug(item.href);
-
-  const liveQuery = useQuery({
-    queryKey: [
-      ...catalogKeys.collectionProducts(slug ?? "", zoneCode, 1, 8, undefined, {
-        page: 1,
-        limit: 8,
-        sort: "bestselling",
-      }),
-      market?.salesChannelCode ?? "",
-    ],
-    queryFn: () =>
-      fetchCollectionProducts(
-        slug as string,
-        zoneCode,
-        {
-          page: 1,
-          limit: 8,
-          sort: "bestselling",
-        },
-        market,
-      ),
-    enabled: Boolean(slug && market),
-    staleTime: 5 * 60_000,
-  });
-
-  const candidates = liveQuery.data?.products ?? [];
-  // Small resized pictures (C62): the full-size originals took 25 s+ to decode, holding the panel.
-  const tileImage = (url: string | null | undefined) =>
-    url ? optimizedImageUrl(url, MEGA_IMAGE_WIDTH) : url;
-  const candidateImages = candidates.map((p) => tileImage(p.imageUrl));
-  const loadedImages = useLoadedImages(candidateImages);
-
-  const live: MegaProduct[] = candidates
-    .filter(
-      (p) => p.imageUrl && loadedImages.has(tileImage(p.imageUrl) as string),
-    )
-    .slice(0, MEGA_PRODUCT_COUNT)
-    .map((p) => ({
-      id: p.id,
-      name: p.title,
-      slug: p.slug,
-      price: p.price,
-      currency: p.currency,
-      image: tileImage(p.imageUrl) as string,
-      // The type, not a cut-off description (C62).
-      notes: p.concentration
-        ? concentrationLabel(t, p.concentration)
-        : undefined,
-    }));
-
-  // Hold the tiles until the live lineup is known, so the panel never flashes
-  // the fallback products and then swaps them out.
-  const waiting =
-    Boolean(slug) &&
-    !liveQuery.isError &&
-    (liveQuery.isPending ||
-      (live.length < MEGA_PRODUCT_COUNT && !imagesSettled(candidateImages)));
+  // The same products as the phone menu's category panel (useMenuShowcase).
+  const { products: live, waiting } = useMenuShowcase(item.href, MEGA_PRODUCT_COUNT);
 
   if (waiting) {
     return (

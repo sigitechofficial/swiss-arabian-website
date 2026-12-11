@@ -11,7 +11,6 @@
   "brands/sapil/pages/content/SapilReviewRequestPage.tsx": 1,
   "brands/sapil/ui/Forms.tsx": 1,
   "brands/sapil/ui/shared.tsx": 1,
-  "components/layout/SearchOverlay.tsx": 1,
   "components/layout/SiteFooter.tsx": 10,
   "components/ui/BottomSheet.tsx": 2,
   "components/ui/select/Combobox.tsx": 2,
@@ -109,6 +108,6 @@
   "styles/pdpReviewsChrome.ts": 50,
   "styles/productCard.ts": 16,
   "styles/shopChrome.ts": 26,
-  "styles/siteChrome.ts": 53,
+  "styles/siteChrome.ts": 49,
   "test/rawColours.ts": 3
 }

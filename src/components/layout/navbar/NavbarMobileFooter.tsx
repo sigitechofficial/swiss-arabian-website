@@ -1,21 +1,37 @@
 "use client";
 
-import { useSignInLink } from "@/features/auth/hooks/useSignInLink";
 import { configuredLanguageOptions } from "@/features/markets/utils/marketLanguageOptions";
 import { LocaleLink } from "@/lib/i18n/LocaleLink";
 import { useLocaleConfig } from "@/lib/i18n/ShopLocaleProvider";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import { usePolicyLinks } from "@/features/site-pages/hooks/usePolicyLinks";
 import { policyLinkList } from "@/features/site-pages/policyLinks";
-import { AccountIcon, HeartIcon } from "./NavbarIcons";
+import { flagImageSrc } from "@/features/markets/utils/flagForMarket";
+import { HeartIcon } from "./NavbarIcons";
+
+function TruckIcon() {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
+      <path d="M3 6h11v10H3zM14 10h4l3 3v3h-7" />
+      <circle cx="7" cy="17.5" r="1.6" />
+      <circle cx="17.5" cy="17.5" r="1.6" />
+    </svg>
+  );
+}
+
+function ChatIcon() {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
+      <path d="M4 5h16v11H9l-5 4z" />
+    </svg>
+  );
+}
 import type { NavbarChrome } from "./useNavbarChrome";
 
 const row =
-  "flex min-h-11 w-full items-center gap-3 border-0 border-b border-[var(--line)] bg-transparent py-2 text-start font-[family-name:var(--font-sans)] text-body-lg text-[var(--ink)] no-underline hover:text-copper [&_svg]:size-5 [&_svg]:shrink-0";
-const groupHeading =
-  "m-0 pb-1 text-caption font-semibold tracking-[0.12em] text-[var(--ink-2)] uppercase";
+  "flex min-h-12 w-full items-center justify-between gap-3 border-0 border-b border-[var(--line)] bg-transparent py-2 text-start font-[family-name:var(--font-sans)] text-body text-[var(--ink)] no-underline hover:text-copper [&_svg]:size-[18px] [&_svg]:shrink-0";
 const selectRow =
-  "flex min-h-11 items-center justify-between gap-3 border-0 border-b border-[var(--line)] py-2 font-[family-name:var(--font-sans)] text-body-lg text-[var(--ink)]";
+  "flex min-h-11 items-center justify-between gap-3 border-0 border-b border-[var(--line)] py-2 font-[family-name:var(--font-sans)] text-body text-[var(--ink)] last:border-b-0";
 const select =
   "min-h-11 max-w-[60%] cursor-pointer rounded-md border border-[var(--line)] bg-white px-3 text-body text-[var(--ink)]";
 
@@ -25,7 +41,6 @@ const select =
  */
 export function NavbarMobileFooter({ chrome }: { chrome: NavbarChrome }) {
   const t = useShopCopy();
-  const signIn = useSignInLink();
   const localeConfig = useLocaleConfig();
   const close = () => chrome.setMobileOpen(false);
   const policies = policyLinkList(usePolicyLinks(), ["SHIPPING", "REFUND", "EXCHANGE"]);
@@ -33,51 +48,43 @@ export function NavbarMobileFooter({ chrome }: { chrome: NavbarChrome }) {
     ? chrome.languageOptions
     : configuredLanguageOptions(localeConfig);
 
+  const region = chrome.regionOptions.find((option) => option.id === chrome.regionId);
   return (
-    <div className="mt-4 flex flex-col" data-mobile-nav-footer>
-      {chrome.isAuthenticated ? (
-        <LocaleLink className={row} href="/account" onClick={close}>
-          <AccountIcon signedIn />
-          {t("pages.title.account")}
-        </LocaleLink>
-      ) : (
-        <LocaleLink
-          className={row}
-          href={signIn.href}
-          onClick={(event) => {
-            signIn.onClick(event);
-            close();
-          }}
-        >
-          <AccountIcon />
-          {t("auth.signIn")}
-        </LocaleLink>
-      )}
+    // Wishlist, help and the shop's settings in a quiet block at the end of the menu, each with its
+    // icon at the row's end (the owner's reference: Chanel's grey block of Wishlist, Find a store).
+    // The account is at the top of the menu (NavbarMobile).
+    <div
+      className="-mx-[clamp(1.25rem,4vw,2rem)] -mb-[max(1.5rem,env(safe-area-inset-bottom,0px))] mt-auto flex flex-col bg-[var(--cream-2)] px-[clamp(1.25rem,4vw,2rem)] pt-2 pb-[max(1.5rem,env(safe-area-inset-bottom,0px))]"
+      data-mobile-nav-footer
+    >
       <LocaleLink className={row} href="/account/wishlist" onClick={close}>
+        <span>{t("account.tab.wishlist")}</span>
         <HeartIcon />
-        {t("account.tab.wishlist")}
       </LocaleLink>
-      {/* Help & info (UAE-G848): tracking, the market's contact page (WhatsApp, call, email,
-          UAE-G832) and the policy pages this market publishes. */}
-      <section aria-labelledby="mobile-nav-help" className="mt-5 flex flex-col">
-        <h3 id="mobile-nav-help" className={groupHeading}>
-          {t("nav.helpInfo")}
-        </h3>
-        <LocaleLink className={row} href="/track" onClick={close}>
-          {t("track.title")}
+      <LocaleLink className={row} href="/track" onClick={close}>
+        <span>{t("track.title")}</span>
+        <TruckIcon />
+      </LocaleLink>
+      {/* Help & info (UAE-G848): the market's contact page (WhatsApp, call, email, UAE-G832) and the
+          policy pages this market publishes. */}
+      <LocaleLink className={row} href="/contact" onClick={close}>
+        <span>{t("nav.help")}</span>
+        <ChatIcon />
+      </LocaleLink>
+      {policies.map((link) => (
+        <LocaleLink key={link.type} className={row} href={link.href} onClick={close}>
+          <span>{t(link.label)}</span>
         </LocaleLink>
-        <LocaleLink className={row} href="/contact" onClick={close}>
-          {t("nav.help")}
-        </LocaleLink>
-        {policies.map((link) => (
-          <LocaleLink key={link.type} className={row} href={link.href} onClick={close}>
-            {t(link.label)}
-          </LocaleLink>
-        ))}
-      </section>
+      ))}
       {chrome.regionOptions.length > 0 ? (
         <label className={selectRow}>
-          <span>{t("shipTo")}</span>
+          <span className="inline-flex items-center gap-2">
+            {region?.countryCode ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={flagImageSrc(region.countryCode)} alt="" width={20} height={14} className="h-3.5 w-5 rounded-[2px] object-cover" />
+            ) : null}
+            {t("shipTo")}
+          </span>
           <select
             className={select}
             value={chrome.regionId}

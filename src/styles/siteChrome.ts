@@ -251,27 +251,69 @@ export const pillTranslucent = `${pill} border border-white/55 bg-white/16 text-
 export const megaPromoCta = pillSolid;
 
 /** The phone menu's panel inside its side sheet (UAE-G843): full height, scrolls on its own. */
+/**
+ * The phone menu (the owner, 2026-12-11: "see this sidebar organization, how clean it looks"):
+ * small bold capitals with space instead of a line under every row; a category opens its own panel
+ * (back arrow, title, "Shop all", then its groups) instead of growing the list; account and help
+ * in a quiet block at the end. Every row keeps a 44px tap height.
+ */
+export const mobileNavFrame = "relative h-full w-[min(86vw,380px)] overflow-hidden bg-[var(--cream)] shadow-[0_0_40px_rgba(0,0,0,0.18)]";
+
+/**
+ * The menu and a category's panel side by side, moved together in one transform (the owner: "the
+ * movement of menu sidebar is jerky"): the panel never snaps in mid-slide, and going back slides
+ * out too. Focus moves only when the slide ends, without scrolling (see NavbarMobile).
+ */
+export const mobileNavTrack =
+  "flex h-full w-[200%] transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none data-[panel=open]:-translate-x-1/2 rtl:data-[panel=open]:translate-x-1/2";
+
+export const mobileNavPane = "h-full w-1/2 shrink-0";
+
 export const mobileNav =
-  "flex h-full w-[min(88vw,380px)] flex-col overflow-y-auto bg-[var(--cream)] px-[clamp(1.25rem,4vw,2rem)] pt-[max(0.5rem,env(safe-area-inset-top,0px))] pb-[max(1.5rem,env(safe-area-inset-bottom,0px))] shadow-[0_0_40px_rgba(0,0,0,0.18)]";
+  "flex h-full flex-col overflow-y-auto overscroll-contain bg-[var(--cream)] px-[clamp(1.25rem,4vw,2rem)] pt-[max(0.5rem,env(safe-area-inset-top,0px))] pb-[max(1.5rem,env(safe-area-inset-bottom,0px))]";
 
 export const mobileNavHead =
-  "sticky top-0 z-[1] -mx-[clamp(1.25rem,4vw,2rem)] mb-2 flex min-h-14 items-center justify-between border-b border-[var(--line)] bg-[var(--cream)] px-[clamp(1.25rem,4vw,2rem)]";
+  "sticky top-0 z-[1] -mx-[clamp(1.25rem,4vw,2rem)] mb-2 flex min-h-14 items-center justify-between bg-[var(--cream)] px-[clamp(1.25rem,4vw,2rem)]";
 
 export const mobileNavClose =
   "-me-2.5 inline-flex size-11 cursor-pointer items-center justify-center rounded-full border-0 bg-transparent p-0 text-[var(--ink)] hover:bg-[rgba(42,32,26,0.06)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-copper";
 
-export const mobileNavList = "m-0 flex list-none flex-col p-0";
+export const mobileNavList = "m-0 flex list-none flex-col p-0 pb-4";
 
 export const mobileNavLink =
-  "flex w-full cursor-pointer items-center justify-between gap-4 border-0 border-b border-[#e2d6c0] bg-transparent py-[0.85rem] text-start font-[family-name:var(--font-sans)] text-title-sm! text-[#241f1b]! no-underline hover:text-copper! [&_svg]:size-3.5 [&_svg]:shrink-0 [&_svg]:text-copper [&_svg]:transition-transform [&_svg]:duration-300 aria-expanded:[&_svg]:rotate-180";
+  "flex min-h-11 w-full cursor-pointer items-center justify-between gap-4 border-0 bg-transparent py-1 text-start font-[family-name:var(--font-sans)] text-label! font-semibold tracking-[0.1em] text-[var(--ink)]! uppercase no-underline hover:text-copper! [&_svg]:size-3.5 [&_svg]:shrink-0 rtl:[&_svg]:-scale-x-100";
+
+/** A category's own panel (the second pane of mobileNavTrack). */
+export const mobileNavPanel =
+  "flex h-full flex-col overflow-y-auto overscroll-contain bg-[var(--cream)] px-[clamp(1.25rem,4vw,2rem)] pb-[max(1.5rem,env(safe-area-inset-bottom,0px))]";
+
+/** The search field at the top of the menu: opens the search screen. */
+export const mobileNavSearch =
+  "mt-1 mb-3 flex min-h-11 w-full cursor-pointer items-center gap-2.5 rounded-full border border-[var(--line)] bg-white px-4 text-start text-body-sm text-[var(--ink-2)] [&_svg]:size-4 [&_svg]:shrink-0";
+
+/** Log in · Create account, or Hello, name · My orders. */
+export const mobileNavAccount =
+  "mb-2 flex min-h-11 flex-wrap items-center gap-x-2 text-body-sm text-[var(--ink)] [&_a]:font-semibold [&_a]:text-[var(--ink)] [&_a]:underline [&_a]:decoration-[var(--line)] [&_a]:underline-offset-4 hover:[&_a]:text-copper";
+
+/** A quiet label over a group of the menu ("Discover"). */
+export const mobileNavGroupLabel = "mt-5 mb-1 text-caption text-[var(--ink-2)]";
+
+/** The category's best sellers at the end of its panel (the desktop mega panel shows the same). */
+export const mobileNavFeatured =
+  "mt-6 border-t border-[var(--line)] pt-5 [&_h4]:m-0 [&_h4]:mb-3 [&_h4]:text-caption [&_h4]:font-semibold [&_h4]:tracking-[0.1em] [&_h4]:uppercase";
+export const mobileNavFeaturedList = "m-0 grid list-none grid-cols-2 gap-3 p-0";
+export const mobileNavFeaturedItem =
+  "flex flex-col gap-1 text-[var(--ink)] no-underline [&_img]:aspect-square [&_img]:w-full [&_img]:rounded-md [&_img]:bg-white [&_img]:object-contain";
+
+export const mobileNavPanelHead =
+  "sticky top-0 z-[1] -mx-[clamp(1.25rem,4vw,2rem)] mb-1 grid min-h-14 grid-cols-[2.75rem_1fr_2.75rem] items-center border-b border-[var(--line)] bg-[var(--cream)] px-[clamp(0.5rem,2vw,1rem)] pt-[env(safe-area-inset-top,0px)] [&_h3]:m-0 [&_h3]:text-center [&_h3]:text-label [&_h3]:font-semibold [&_h3]:tracking-[0.1em] [&_h3]:uppercase";
 
 export const mobileNavSub =
-  "m-0 list-none py-1 pe-0 pb-2 ps-3 [&_a]:block [&_a]:py-[0.55rem] [&_a]:font-[family-name:var(--font-sans)] [&_a]:text-body-sm [&_a]:text-[#5b5148] [&_a]:no-underline [&_a]:hover:text-copper";
+  "m-0 list-none p-0 [&_a]:flex [&_a]:min-h-11 [&_a]:items-center [&_a]:font-[family-name:var(--font-sans)] [&_a]:text-body [&_a]:text-[var(--ink)] [&_a]:no-underline [&_a]:hover:text-copper";
 
-// A group heading looks the same with or without its own link ("HAIR MIST" was a big bold link
-// next to the small "TYPE" / "COLLECTIONS" labels, C48): its link keeps the label's size and colour.
+/** A group heading in a category panel ("Type", "Collections"), with space and a line above it. */
 export const mobileNavSubLabel =
-  "pt-[0.6rem] pb-[0.2rem] text-caption font-semibold tracking-[0.12em] text-[#a89a86] uppercase [&_a]:py-0! [&_a]:text-caption! [&_a]:text-inherit! [&_a]:font-[inherit]! [&_a]:hover:text-copper!";
+  "mt-3 border-t border-[var(--line)] pt-5 pb-1 text-caption font-semibold tracking-[0.1em] text-[var(--ink)] uppercase first:mt-0 first:border-t-0 first:pt-1 [&_a]:min-h-0! [&_a]:text-caption! [&_a]:font-[inherit]! [&_a]:text-inherit! [&_a]:hover:text-copper!";
 
 export const navSearchDrop =
   "absolute top-[calc(100%+14px)] start-0 w-[min(92vw,520px)] border border-[#e4d8c6] bg-white pt-0 pb-5 text-start shadow-[0_18px_40px_rgba(44,36,29,0.1)] before:absolute before:top-[-7px] before:start-[22px] before:size-3 before:rotate-45 before:border-t before:border-l before:border-[#e4d8c6] before:bg-white before:content-['']";
