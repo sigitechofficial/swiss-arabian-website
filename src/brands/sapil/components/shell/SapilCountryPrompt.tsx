@@ -15,7 +15,7 @@ export function SapilCountryPrompt() {
   const copy = useShopCopy();
   const titleId = useId();
   if (!suggestion) return null;
-  const { suggested, current, countryName, accept, decline } = suggestion;
+  const { suggested, current, countryName, bagLineCount, accept, decline } = suggestion;
   return (
     <section
       role="dialog"
@@ -29,6 +29,8 @@ export function SapilCountryPrompt() {
       </h2>
       <p className="mt-[8px] mb-[16px] text-[14px] text-sapil-muted">
         {copy("market.countryPrompt.body", { current: current.label, country: countryName })}
+        {/* The prompt is the only question (QA-42): it says what happens to the bag. */}
+        {bagLineCount > 0 ? ` ${copy("market.countryPrompt.bagKept", { current: current.label })}` : null}
       </p>
       <div className="flex flex-wrap gap-[10px]">
         <Button variant="dark" onClick={accept}>

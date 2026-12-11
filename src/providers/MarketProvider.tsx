@@ -47,6 +47,7 @@ import {
 } from "@/features/markets/utils/zoneCookie";
 import type { StorefrontMarket } from "@/features/markets/types/market";
 import { marketPageUrl, sharedAddressFor } from "@/features/markets/utils/marketSiteUrl";
+import { marketLandingUrl } from "@/features/markets/utils/marketLanding";
 import {
   choiceServedHere,
   marketOfAddress,
@@ -71,6 +72,11 @@ type RegionOption = {
 type MarketContextValue = {
   marketId: string | null;
   setMarketId: (id: string | null) => void;
+  /**
+   * Switches without the bag question: for a prompt that is itself that question (the country
+   * prompt, QA-42: accepting it asked a second time). Everything else uses setMarketId.
+   */
+  switchMarketNow: (id: string) => void;
   catalogContext: PersistedCatalogContext | null;
   regionOptions: RegionOption[];
   /**
@@ -395,7 +401,10 @@ export function MarketProvider({ children }: { children: ReactNode }) {
       if (elsewhere) {
         // Remembered for the brand's root domain (it sends the shopper back here).
         writeMarketChoice(id, marketsQuery.data?.brandDomain);
-        window.location.assign(elsewhere);
+        // The same page there, or its home when that market does not sell this product (QA-43).
+        void marketLandingUrl(elsewhere, id, window.location.pathname).then((url) =>
+          window.location.assign(url),
+        );
         return;
       }
       // A market this address serves (from the list) is confirmed; anything
@@ -471,13 +480,14 @@ export function MarketProvider({ children }: { children: ReactNode }) {
     () => ({
       marketId,
       setMarketId,
+      switchMarketNow: switchMarket,
       catalogContext,
       regionOptions,
       contentLanguage,
       languageOptions,
       timeZone,
     }),
-    [catalogContext, contentLanguage, languageOptions, marketId, regionOptions, setMarketId, timeZone],
+    [catalogContext, contentLanguage, languageOptions, marketId, regionOptions, setMarketId, switchMarket, timeZone],
   );
 
   return (

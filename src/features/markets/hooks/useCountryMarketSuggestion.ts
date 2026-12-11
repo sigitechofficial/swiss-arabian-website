@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useSyncExternalStore } from "react";
 import { usePathname } from "next/navigation";
 import { useOptionalMarket } from "@/providers/MarketProvider";
+import { useCartStore } from "@/stores/useCartStore";
 import { useShopLocale } from "@/lib/i18n/ShopLocaleProvider";
 import {
   readCountryMarket,
@@ -23,7 +24,9 @@ export type CountryMarketSuggestion = {
   current: CountryMarketOption;
   /** The country's name in the page's language (falls back to the market name). */
   countryName: string;
-  /** Switch to the suggested market. */
+  /** Lines in the current market's bag: a prompt says the bag is kept when there are any. */
+  bagLineCount: number;
+  /** Switch to the suggested market (no second question: the prompt asked it, QA-42). */
   accept: () => void;
   /** Stay in the current market; this suggestion is not shown again. */
   decline: () => void;
@@ -95,10 +98,11 @@ export function useCountryMarketSuggestion(): CountryMarketSuggestion | null {
     pathname,
   });
 
-  const setMarketId = market?.setMarketId;
+  const bagLineCount = useCartStore((state) => state.lines.length);
+  const switchMarketNow = market?.switchMarketNow;
   const accept = useCallback(() => {
-    if (suggestedId) setMarketId?.(suggestedId);
-  }, [setMarketId, suggestedId]);
+    if (suggestedId) switchMarketNow?.(suggestedId);
+  }, [switchMarketNow, suggestedId]);
   const decline = useCallback(() => {
     if (!suggestedId) return;
     writeDeclinedCountryMarket(suggestedId);
@@ -112,6 +116,7 @@ export function useCountryMarketSuggestion(): CountryMarketSuggestion | null {
     suggested: { id: suggested.id, label: suggested.label, flag: suggested.flag },
     current: { id: current.id, label: current.label, flag: current.flag },
     countryName: countryDisplayName(suggested.countryCode, locale) ?? suggested.label,
+    bagLineCount,
     accept,
     decline,
   };

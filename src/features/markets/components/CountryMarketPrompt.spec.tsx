@@ -12,6 +12,7 @@ vi.mock("next/navigation", () => ({ usePathname: () => nav.pathname }));
 const market = vi.hoisted(() => ({
   marketId: "URD1" as string | null,
   setMarketId: vi.fn(),
+  switchMarketNow: vi.fn(),
   regionOptions: [
     { id: "URD1", label: "UAE", countryCode: "AE" },
     { id: "KSA", label: "KSA", countryCode: "SA" },
@@ -20,6 +21,7 @@ const market = vi.hoisted(() => ({
 vi.mock("@/providers/MarketProvider", () => ({ useOptionalMarket: () => market }));
 
 import { CountryMarketPrompt } from "./CountryMarketPrompt";
+import { useCartStore } from "@/stores/useCartStore";
 import { answerCountrySuggestion } from "@/features/markets/utils/zoneCookie";
 import { SapilCountryPrompt } from "@/brands/sapil/components/shell/SapilCountryPrompt";
 
@@ -44,6 +46,8 @@ beforeEach(() => {
   nav.pathname = "/collections";
   market.marketId = "URD1";
   market.setMarketId.mockReset();
+  market.switchMarketNow.mockReset();
+  useCartStore.setState({ lines: [] });
 });
 afterEach(clearCookies);
 
@@ -52,9 +56,11 @@ describe("CountryMarketPrompt", () => {
     document.cookie = "sa-country-market=KSA; Path=/";
     inLocale("en", <CountryMarketPrompt />);
     expect(screen.getByRole("dialog", { name: "Shopping from Saudi Arabia?" })).toBeTruthy();
-    expect(market.setMarketId).not.toHaveBeenCalled();
+    expect(market.switchMarketNow).not.toHaveBeenCalled();
     fireEvent.click(screen.getByRole("button", { name: "Switch to KSA" }));
-    expect(market.setMarketId).toHaveBeenCalledWith("KSA");
+    // One tap switches: the prompt is the question, the bag question is not asked again (QA-42).
+    expect(market.switchMarketNow).toHaveBeenCalledWith("KSA");
+    expect(market.setMarketId).not.toHaveBeenCalled();
   });
 
   it("stays in the market in use and does not ask again for that market", () => {
@@ -115,6 +121,19 @@ describe("CountryMarketPrompt", () => {
     );
     expect(screen.getAllByRole("dialog")).toHaveLength(1);
     fireEvent.click(screen.getByRole("button", { name: "Switch to KSA" }));
-    expect(market.setMarketId).toHaveBeenCalledWith("KSA");
+    expect(market.switchMarketNow).toHaveBeenCalledWith("KSA");
+  });
+
+  it("says the bag is kept when it holds items, so no second question is needed (QA-42)", () => {
+    document.cookie = "sa-country-market=KSA; Path=/";
+    useCartStore.setState({ lines: [{ variantId: "v1", slug: "oud", title: "Oud", unitPrice: 1, currency: "AED", quantity: 1 }] });
+    inLocale("en", <CountryMarketPrompt />);
+    expect(screen.getByRole("dialog").textContent).toContain("Your UAE bag is kept for when you come back.");
+  });
+
+  it("does not mention the bag when it is empty", () => {
+    document.cookie = "sa-country-market=KSA; Path=/";
+    inLocale("en", <CountryMarketPrompt />);
+    expect(screen.getByRole("dialog").textContent).not.toContain("bag is kept");
   });
 });
