@@ -24,6 +24,7 @@ import { CircleHelp, MessageCircle, ShoppingBag, Truck } from "lucide-react";
 import { SapilPointsBox } from "../../components/checkout/SapilPointsBox";
 import { loyaltyLineFromQuote } from "@/features/loyalty/hooks/useLoyaltyRedemption";
 import { SapilLink, SapilSkeleton, richText, useSapilMoney, useSapilMoneyParts } from "../../components/commerce/shared";
+import { BusyLabel, busyButtonProps, useLastKnown } from "@/components/ui/BusyContent";
 
 /** Help beside an empty bag (the same panel as the account, tracking and contact pages). */
 const BAG_HELP: HelpLink[] = [
@@ -43,6 +44,8 @@ export function SapilCartPage() {
   const money = useSapilMoney();
   const moneyParts = useSapilMoneyParts();
   const bag = useBagPage();
+  // The last known amount stays (with a sweep) while the bag updates (QA-72).
+  const payableKnown = useLastKnown(bag.amountPayable ?? bag.total);
   const coupon = useCouponForm();
   const { views } = useGiftAwards(null, bag.currency);
   const crumbs = [{ label: t("bag.pageCrumbHome"), href: "/" }, { label: t("bag.pageCrumbBag") }];
@@ -134,7 +137,8 @@ export function SapilCartPage() {
     });
     if (tax?.kind === "ADDED") rows.push({ key: "tax", label: tax.name, value: money(tax.amount, bag.currency) });
   }
-  const payable = bag.amountPayable ?? bag.total;
+  const payable = payableKnown.value;
+  const checkoutBusy = bag.syncing || bag.validating;
   // Points and gift cards are tenders: show the total, what they cover, then what is left to pay.
   const showPayable = bag.total != null && bag.amountPayable != null && bag.amountPayable !== bag.total;
   if (showPayable && bag.total != null) {
@@ -308,8 +312,12 @@ export function SapilCartPage() {
           rows={rows}
           grand={
             payable == null
-              ? { label: t("bag.total"), currency: "", amount: t("bag.updating") }
-              : { label: showPayable ? t("checkout.toPay") : t("bag.total"), ...moneyParts(payable, bag.currency) }
+              ? { label: t("bag.total"), currency: "", amount: "", busy: true }
+              : {
+                  label: showPayable ? t("checkout.toPay") : t("bag.total"),
+                  ...moneyParts(payable, bag.currency),
+                  busy: payableKnown.stale || checkoutBusy,
+                }
           }
           vatNote={
             tax?.kind === "INCLUDED"
@@ -335,9 +343,12 @@ export function SapilCartPage() {
               <Button
                 onClick={() => void bag.goToCheckout()}
                 disabled={bag.checkoutDisabled}
-                className="w-full !h-[52px] !rounded-[16px] !text-[16px]"
+                {...busyButtonProps(checkoutBusy)}
+                className="relative w-full overflow-hidden !h-[52px] !rounded-[16px] !text-[16px] aria-busy:!opacity-100 aria-busy:cursor-progress"
               >
-                {bag.syncing ? t("bag.updatingBag") : bag.validating ? t("bag.pageChecking") : t("bag.pageCheckout")}
+                <BusyLabel busy={checkoutBusy} status={bag.syncing ? t("bag.updatingBag") : t("bag.pageChecking")}>
+                  {t("bag.pageCheckout")}
+                </BusyLabel>
               </Button>
               <SapilLink href="/products" className={cx(buttonClass("link"), "self-center !text-[14px]")}>
                 {t("bag.continueShopping")}

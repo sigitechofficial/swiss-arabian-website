@@ -6,6 +6,7 @@ import { TaxSummaryRow } from "@/features/cart/components/TaxSummaryRow";
 import type { GiftCardTender } from "../types/promotions";
 import { cartTotalsLine } from "@/styles/cartChrome";
 import { checkoutTotalsLine } from "@/styles/checkoutChrome";
+import { BusyAmount } from "@/components/ui/BusyContent";
 
 export function MoneySummary({
   className,
@@ -25,9 +26,12 @@ export function MoneySummary({
   giftCards = [],
   freeGifts = [],
   surface,
+  busy = false,
 }: {
   className: string;
   currency: string | null;
+  /** The bag is being updated (QA-72): the totals keep their figures with a moving sweep. */
+  busy?: boolean;
   subtotal: number;
   discount: number;
   /** Omit the row when delivery is not part of this total. */
@@ -104,7 +108,9 @@ export function MoneySummary({
       ))}
       <div className={totalsLine}>
         <dt>{t("orders.total")}</dt>
-        <dd dir="ltr">{formatMoney(total, currency)}</dd>
+        <dd dir="ltr">
+          <BusyAmount amount={total} currency={currency} busy={busy} />
+        </dd>
       </div>
       {loyalty && loyalty.points > 0 ? (
         <div>
@@ -139,7 +145,9 @@ export function MoneySummary({
       {showPayable ? (
         <div className={totalsLine}>
           <dt>{t("promotions.summary.amountDue")}</dt>
-          <dd dir="ltr">{formatMoney(amountPayable, currency)}</dd>
+          <dd dir="ltr">
+            <BusyAmount amount={amountPayable} currency={currency} busy={busy} />
+          </dd>
         </div>
       ) : null}
     </dl>

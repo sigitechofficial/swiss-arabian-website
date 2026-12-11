@@ -92,7 +92,7 @@ export const payOptBadge =
 export const payMockNote = "mt-3 mb-0 text-label text-[var(--ink-2,#5b5148)] italic";
 
 const ctaShared =
-  "inline-flex min-h-14 w-full cursor-pointer items-center justify-center gap-2.5 rounded-full border px-4 font-[family-name:var(--font-display)]! text-caption! font-medium! tracking-[0.06em] uppercase no-underline transition-[background,border-color,color] duration-[var(--dur,0.4s)] ease-[var(--ease,ease)] disabled:cursor-not-allowed disabled:opacity-55 [&_b]:font-normal [&_b]:text-inherit";
+  "inline-flex min-h-14 w-full cursor-pointer items-center justify-center gap-2.5 rounded-full border px-4 font-[family-name:var(--font-display)]! text-caption! font-medium! tracking-[0.06em] uppercase no-underline transition-[background,border-color,color] duration-[var(--dur,0.4s)] ease-[var(--ease,ease)] disabled:cursor-not-allowed disabled:opacity-55 [&_b]:font-normal [&_b]:text-inherit relative overflow-hidden aria-busy:cursor-progress aria-busy:opacity-100";
 
 export const checkoutCta =
   `${ctaShared} border-copper bg-copper text-white! hover:border-copper-deep hover:bg-copper-deep hover:text-white!`;

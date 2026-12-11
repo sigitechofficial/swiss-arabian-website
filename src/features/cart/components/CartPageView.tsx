@@ -88,7 +88,6 @@ import { ReturnTermsNote } from "@/features/afterSales/components/ReturnTermsNot
 import { CartPaymentConfirmingNotice } from "./CartPaymentConfirmingNotice";
 import { CartUnavailableItems } from "./CartUnavailableItems";
 import { PopperBurstLayer, useBundleCelebration } from "./BundleCelebration";
-import { ForwardArrow } from "@/components/ui/ForwardArrow";
 
 function sizeLabelFor(product: CatalogProduct, t: Translator) {
   const concentration = product.concentration
@@ -130,14 +129,13 @@ export function CartPageView() {
     goToCheckout,
   } = useBagPage();
   const earnPreview = useEarnPreview({ cartId });
-  const checkoutLabel = syncing
-    ? copy("cart.page.updating")
-    : validating
-      ? copy("cart.page.checking")
-      : copy("cart.page.checkout");
+  // While the bag syncs or is checked the buttons keep their labels with a moving sweep; the status
+  // is for screen readers only (QA-72: "Checking availability…" read as frozen text).
+  const checkoutLabel = copy("cart.page.checkout");
+  const checkoutBusy = syncing || validating;
+  const checkoutBusyStatus = syncing ? copy("cart.page.updating") : copy("cart.page.checking");
   // The phone bar shows the total beside the button, so "Checkout" is enough there (C52).
-  const stickyCheckoutLabel =
-    syncing || validating ? checkoutLabel : copy("cart.page.checkoutShort");
+  const stickyCheckoutLabel = copy("cart.page.checkoutShort");
 
   // Completing a bundle on this page: bring the "You saved" banner into view,
   // then the same party poppers + flash as the bag drawer. Skipped while the
@@ -398,6 +396,7 @@ export function CartPageView() {
                     payableRounding={payableRounding}
                     loyalty={loyaltyLineFromQuote(loyaltyRedemption)}
                     giftCards={giftCards}
+                    busy={checkoutBusy}
                   />
                 )}
                 {priceChanged ? (
@@ -418,6 +417,8 @@ export function CartPageView() {
                   checkoutRef={checkoutButtonRef}
                   checkoutLabel={checkoutLabel}
                   checkoutDisabled={checkoutDisabled}
+                  busy={checkoutBusy}
+                  busyStatus={checkoutBusyStatus}
                   onCheckout={goToCheckout}
                   continueLabel={copy("track.continueShopping")}
                   lateNotes={
@@ -469,6 +470,8 @@ export function CartPageView() {
                 currency={currency ?? null}
                 label={stickyCheckoutLabel}
                 disabled={checkoutDisabled}
+                busy={checkoutBusy}
+                busyStatus={checkoutBusyStatus}
                 onCheckout={goToCheckout}
                 summaryButtonRef={checkoutButtonRef}
               />

@@ -35,6 +35,7 @@ import { TextWithLinks, linkSlots } from "@/lib/i18n/TextWithLinks";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import { usePolicyLinks } from "@/features/site-pages/hooks/usePolicyLinks";
 import { ForwardArrow } from "@/components/ui/ForwardArrow";
+import { BusyLabel, busyButtonProps } from "@/components/ui/BusyContent";
 
 type CheckoutPaymentProps = {
   methods: PaymentMethodOption[];
@@ -110,9 +111,9 @@ export function CheckoutPayment({
   // Widget key: the method's own (backend `metadata.tamara.publicKey`), else the address's promo key.
   const tamaraSiteKey = useSiteIntegrations().paymentPromos.tamara?.publicKey ?? "";
 
-  const payLabel = submitting
-    ? t("checkout.cta.placing")
-    : activeRow?.surface === "apple_pay"
+  // While the order is placed the button keeps this label with a moving sweep; "Placing order" is
+  // for screen readers (QA-72).
+  const payLabel = activeRow?.surface === "apple_pay"
       ? t("checkout.pay.withWallet", { wallet: "Apple Pay" })
       : activeRow?.surface === "google_pay"
         ? t("checkout.pay.withWallet", { wallet: "Google Pay" })
@@ -248,11 +249,12 @@ export function CheckoutPayment({
                 type="button"
                 className={checkoutCta}
                 disabled={!canSubmit || submitting}
-                aria-busy={submitting || undefined}
+                {...busyButtonProps(submitting)}
                 onClick={payNow}
               >
-                {submitting ? <ButtonSpinner /> : null}
-                <span>{payLabel}</span>
+                <BusyLabel busy={submitting} status={t("checkout.cta.placing")}>
+                  <span>{payLabel}</span>
+                </BusyLabel>
               </button>
             ) : null}
           </>
@@ -279,11 +281,12 @@ export function CheckoutPayment({
         id="place-order"
         disabled={!canSubmit}
         hidden={hideSubmit}
-        aria-busy={submitting || undefined}
+        {...busyButtonProps(submitting)}
       >
-        {submitting ? <ButtonSpinner /> : null}
-        <span>{ctaLabel}</span>
-        {submitting ? null : <b aria-hidden="true"><ForwardArrow /></b>}
+        <BusyLabel busy={submitting} status={t("checkout.cta.placing")}>
+          <span>{ctaLabel}</span>
+          <b aria-hidden="true"><ForwardArrow /></b>
+        </BusyLabel>
       </button>
       <CheckoutLegal />
     </>
@@ -371,17 +374,6 @@ function BrandMarks({ marks }: { marks: PayMark[] }) {
         <span className="grid h-5 min-w-8 place-items-center rounded-[3px] border border-[#2e77bc] bg-white px-1 text-caption font-bold tracking-wide text-[#2e77bc]">AMEX</span>
       ) : null}
     </span>
-  );
-}
-
-/** Shows the order is being placed or paid (C105): the label alone gave no sign of progress. */
-function ButtonSpinner() {
-  return (
-    <span
-      aria-hidden="true"
-      data-testid="cta-spinner"
-      className="inline-block size-[1em] shrink-0 animate-spin rounded-full border-2 border-current border-t-transparent motion-reduce:animate-none"
-    />
   );
 }
 

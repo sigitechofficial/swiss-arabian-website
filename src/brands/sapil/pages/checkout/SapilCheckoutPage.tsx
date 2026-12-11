@@ -65,6 +65,7 @@ import {
   useSapilMoney,
   useSapilMoneyParts,
 } from "../../components/commerce/shared";
+import { useLastKnown } from "@/components/ui/BusyContent";
 
 const EMAIL = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
 
@@ -142,6 +143,8 @@ export function SapilCheckoutPage() {
   const moneyParts = useSapilMoneyParts();
   const f = useCheckoutForm();
   const bag = useBag();
+  // The last known amount stays (with a sweep) while the order is re-priced (QA-72).
+  const payableKnown = useLastKnown(f.amountPayable ?? f.total);
   const coupon = useCouponForm();
   const marketDelivery = useMarketDelivery();
   // The market's published policies (UAE-G457); one it does not publish is named, not linked.
@@ -322,7 +325,7 @@ export function SapilCheckoutPage() {
   }
   const tax = taxSummary(session?.context?.taxDisplay, f.tax, locale, t("account.odTax"));
   if (tax?.kind === "ADDED") rows.push({ key: "tax", label: tax.name, value: money(tax.amount, currency) });
-  const payable = f.amountPayable ?? f.total;
+  const payable = payableKnown.value;
   // The checkout session's own quote wins over the cart's stored one.
   const sessionPointsQuote = readLoyaltyRedemption(f.promoSnapshot, session?.promotionSnapshot, session?.promotions);
   const showPayable = f.total != null && f.amountPayable != null && f.amountPayable !== f.total;
@@ -356,7 +359,9 @@ export function SapilCheckoutPage() {
     rows.push({ key: "rounding", label: t("checkout.rounding"), value: `−${money(Math.abs(f.payableRounding), currency)}` });
   }
   const grandParts =
-    payable == null ? { currency: "", amount: t("bag.updating") } : moneyParts(payable, currency);
+    payable == null
+      ? { currency: "", amount: "", busy: true }
+      : { ...moneyParts(payable, currency), busy: payableKnown.stale };
   const trust = [t("checkout.trustSecure")];
   // The standard method's own line, named (UAE-G449): never the lowest threshold of all methods.
   const freeOver = marketDelivery.standardFreeOver;

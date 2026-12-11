@@ -154,13 +154,16 @@ export const drawerTotalRow =
   "mt-3.5 mb-1 flex items-baseline justify-between border-t border-[rgb(28_25_23/0.1)] pt-3.5 font-sans text-body text-[var(--ink,#1a1512)] [&_strong]:font-semibold [&_strong]:text-[var(--copper,#8c4435)]";
 
 /** View bag + Checkout on one row to keep the footer short. */
-export const drawerActions = "grid grid-cols-[minmax(0,1fr)_minmax(0,2fr)] gap-2.5";
-
+/** The drawer's one button: "Checkout · total" (QA-65). */
 export const drawerCheckout =
-  "flex h-11 w-full cursor-pointer items-center justify-center rounded-full border-0 bg-[var(--copper,#8c4435)] font-sans text-body-sm font-semibold text-white no-underline transition-colors duration-[var(--dur,0.2s)] ease-[var(--ease,ease)] hover:bg-[var(--copper-deep,#6d3428)] aria-disabled:pointer-events-none aria-disabled:cursor-not-allowed aria-disabled:opacity-45";
+  "mt-1 flex h-12 w-full gap-2 cursor-pointer items-center justify-center rounded-full border-0 bg-[var(--copper,#8c4435)] font-sans text-body-sm font-semibold text-white no-underline transition-colors duration-[var(--dur,0.2s)] ease-[var(--ease,ease)] hover:bg-[var(--copper-deep,#6d3428)] aria-disabled:pointer-events-none aria-disabled:cursor-not-allowed aria-disabled:opacity-45 relative overflow-hidden aria-busy:opacity-100";
 
+/** "View bag" under the Checkout button: a quiet text link (QA-65). */
 export const drawerViewLink =
-  "flex h-11 items-center justify-center rounded-full border border-[rgb(33_33_33/0.22)] bg-transparent font-sans text-body-sm font-semibold text-[var(--ink,#1a1512)] no-underline transition-colors duration-[var(--dur,0.2s)] ease-[var(--ease,ease)] hover:border-[var(--ink,#1a1512)]";
+  "mx-auto mt-1 flex min-h-11 w-fit items-center justify-center px-2 font-sans text-label font-medium text-[var(--ink,#1a1512)] underline underline-offset-4 decoration-[rgb(33_33_33/0.3)] hover:decoration-[var(--ink,#1a1512)]";
+
+/** The total inside the Checkout button. */
+export const drawerCheckoutAmount = "font-semibold";
 
 export const cartPageHead = "mt-3 mb-6 flex flex-wrap items-baseline gap-x-3 gap-y-1";
 
@@ -264,7 +267,7 @@ export const cartTotalsLine =
   "mt-1 border-t border-[var(--line)] pt-3! [&_dt]:font-sans [&_dt]:text-caption [&_dt]:font-semibold! [&_dt]:tracking-[0.08em] [&_dt]:text-[var(--ink)]! [&_dt]:uppercase [&_dd]:text-title-sm [&_dd]:font-bold!";
 
 export const cartCta =
-  "mt-1 mb-3 box-border flex w-full max-w-full min-h-12 cursor-pointer items-center justify-center gap-2 self-stretch overflow-hidden rounded-full border-0 bg-[var(--copper)]! px-5 py-0 font-sans! text-label! leading-[1.2]! font-semibold! tracking-[0.04em] whitespace-nowrap text-white! uppercase no-underline transition-colors duration-[var(--dur,0.2s)] ease-[var(--ease,ease)] hover:bg-[var(--copper-deep)]! hover:text-white!";
+  "mt-1 mb-3 box-border flex w-full max-w-full min-h-12 cursor-pointer items-center justify-center gap-2 self-stretch overflow-hidden rounded-full border-0 bg-[var(--copper)]! px-5 py-0 font-sans! text-label! leading-[1.2]! font-semibold! tracking-[0.04em] whitespace-nowrap text-white! uppercase no-underline transition-colors duration-[var(--dur,0.2s)] ease-[var(--ease,ease)] hover:bg-[var(--copper-deep)]! hover:text-white! relative aria-busy:cursor-progress";
 
 export const cartCtaDisabled = "pointer-events-none opacity-45";
 

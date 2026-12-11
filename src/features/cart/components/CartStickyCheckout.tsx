@@ -2,7 +2,7 @@
 
 import { useEffect, useState, type RefObject } from "react";
 import { useMediaQuery } from "@/hooks/useMediaQuery";
-import { formatMoney } from "@/lib/format/money";
+import { BusyAmount, BusyLabel, busyButtonProps } from "@/components/ui/BusyContent";
 import { setPinnedBottomBarHeight } from "@/lib/layout/bottomBar";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import { cartCta, cartCtaGlyph } from "@/styles/cartChrome";
@@ -22,6 +22,8 @@ export function CartStickyCheckout({
   currency,
   label,
   disabled,
+  busy = false,
+  busyStatus = "",
   onCheckout,
   summaryButtonRef,
 }: {
@@ -29,6 +31,9 @@ export function CartStickyCheckout({
   currency: string | null;
   label: string;
   disabled: boolean;
+  /** The bag is being updated or checked (QA-72): total and label stay, with a sweep. */
+  busy?: boolean;
+  busyStatus?: string;
   onCheckout: () => void;
   summaryButtonRef: RefObject<HTMLElement | null>;
 }) {
@@ -46,7 +51,9 @@ export function CartStickyCheckout({
     return () => observer.disconnect();
   }, [summaryButtonRef]);
 
-  const shown = stacked && !buttonInView && total != null && Boolean(currency);
+  // While the bag updates the total is briefly unknown: the bar stays (with the last total) instead
+  // of disappearing and coming back.
+  const shown = stacked && !buttonInView && (total != null || busy) && Boolean(currency);
   useEffect(() => {
     setPinnedBottomBarHeight(shown ? 76 : 0);
     return () => setPinnedBottomBarHeight(0);
@@ -63,21 +70,22 @@ export function CartStickyCheckout({
         <span className="text-caption tracking-[0.08em] text-sa-muted uppercase">
           {copy("orders.total")}
         </span>
-        <span className="text-body-lg font-semibold" dir="ltr">
-          {formatMoney(total, currency)}
-        </span>
+        <BusyAmount className="text-body-lg font-semibold" amount={total} currency={currency} busy={busy} />
       </p>
       <button
         type="button"
         className={`${cartCta} mt-0! mb-0! min-w-[min(100%,9rem)] flex-1`}
         onClick={onCheckout}
         disabled={disabled}
+        {...busyButtonProps(busy)}
       >
-        {/* Never clipped on both sides: a long label ends in "…" (C52). */}
-        <span className="min-w-0 truncate">{label}</span>
-        <span className={cartCtaGlyph} aria-hidden="true">
-          <ForwardArrow />
-        </span>
+        <BusyLabel busy={busy} status={busyStatus}>
+          {/* Never clipped on both sides: a long label ends in "…" (C52). */}
+          <span className="min-w-0 truncate">{label}</span>
+          <span className={cartCtaGlyph} aria-hidden="true">
+            <ForwardArrow />
+          </span>
+        </BusyLabel>
       </button>
     </div>
   );

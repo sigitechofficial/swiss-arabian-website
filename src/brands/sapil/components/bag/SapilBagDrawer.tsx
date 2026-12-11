@@ -13,6 +13,7 @@ import { brandFeatureEnabled } from "@/lib/brand/features";
 import { useUiStore } from "@/stores/useUiStore";
 import { useSapilCopy } from "../../i18n/SapilCopy";
 import { SapilLink, useSapilMoney } from "../commerce/shared";
+import { BusyAmount } from "@/components/ui/BusyContent";
 import { toBagGiftData, toBagLineData, toFreeDelivery } from "./bagData";
 import { SapilBagDrawerView } from "./SapilBagDrawerView";
 import { SapilPromoProgress } from "./SapilPromoProgress";
@@ -93,7 +94,8 @@ export function SapilBagDrawer() {
         const line = byKey.get(key);
         if (line) bag.removeLine(line);
       }}
-      subtotal={subtotalNet == null ? t("bag.updating") : money(subtotalNet, bag.currency)}
+      // While the bag syncs the figures keep their last value with a sweep (QA-72), never "Updating…".
+      subtotal={<BusyAmount amount={subtotalNet} currency={bag.currency} busy={bag.syncing} format={money} />}
       subtotalWas={bag.subtotal != null && discount > 0 ? money(bag.subtotal, bag.currency) : undefined}
       delivery={
         deliveryFree
@@ -105,9 +107,7 @@ export function SapilBagDrawer() {
       total={
         bag.allUnavailable
           ? t("bag.unavailable")
-          : bag.amountDue == null
-            ? t("bag.updating")
-            : money(bag.amountDue, bag.currency)
+          : <BusyAmount amount={bag.amountDue} currency={bag.currency} busy={bag.syncing} format={money} />
       }
       promoNote={progress ? <SapilPromoProgress surface="drawer" /> : undefined}
       // As on Swiss Arabian: picks that unlock the next reward, offers applied,

@@ -264,6 +264,8 @@ html:is(:lang(ar), :lang(fa), :lang(ur), :lang(ps), :lang(sd), :lang(ug), :lang(
   --animate-gift-choice-card: gift-choice-card 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
   --animate-oc-draw: oc-draw 0.55s 0.2s cubic-bezier(0.65, 0, 0.35, 1) forwards;
   --animate-mega-shimmer: mega-shimmer 1.4s ease-in-out infinite;
+  /* Reduced-motion stand-in for the loading sweep (QA-72): a slow fade, no movement. */
+  --animate-busy-pulse: busy-pulse 1.6s ease-in-out infinite;
 }
 
 /* A top bar message longer than its cell (QA-19): rests, slides to its end once, rests there.
@@ -475,6 +477,10 @@ html:has([data-navbar][data-topbar-hidden="true"]) .bundle-dock {
 }
 @keyframes oc-draw {
   to { stroke-dashoffset: 0; }
+}
+@keyframes busy-pulse {
+  0%, 100% { opacity: 0.35; }
+  50% { opacity: 1; }
 }
 @keyframes mega-shimmer {
   from { background-position: 100% 0; }

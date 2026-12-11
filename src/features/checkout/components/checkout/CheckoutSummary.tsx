@@ -41,6 +41,7 @@ import {
   colineTop,
 } from "@/styles/checkoutChrome";
 import type { CheckoutSessionResponse } from "../../types/checkout";
+import { BusyRows } from "@/components/ui/BusyContent";
 
 type CheckoutSummaryProps = {
   open: boolean;
@@ -184,9 +185,7 @@ export function CheckoutSummary({
         </p>
       ) : null}
       {subtotal == null || total == null ? (
-        <p className={`${checkoutNote} ${checkoutSummaryNote}`} role="status">
-          {t("cart.drawer.updating")}
-        </p>
+        <BusyRows className={checkoutTotals} rows={4} status={t("cart.drawer.updating")} />
       ) : (
       <MoneySummary
         className={checkoutTotals}

@@ -36,6 +36,7 @@ import { CheckoutShippingMethod } from "./checkout/CheckoutShippingMethod";
 import { CheckoutSummary } from "./checkout/CheckoutSummary";
 import { useCheckoutForm } from "../hooks/useCheckoutForm";
 import { ForwardArrow } from "@/components/ui/ForwardArrow";
+import { BusyAmount } from "@/components/ui/BusyContent";
 
 export function CheckoutPageView() {
   const t = useShopCopy();
@@ -104,10 +105,9 @@ export function CheckoutPageView() {
   const errorNames = Object.keys(fieldErrors);
   // What is due, from the checkout quote; null until it arrives.
   const amountShown = amountPayable ?? total;
+  // "submitting" keeps the place-order label (the button sweeps, QA-72).
   const ctaLabel =
-    ctaKind === "submitting"
-      ? t("checkout.cta.placing")
-      : ctaKind === "continue"
+    ctaKind === "continue"
         ? t("checkout.cta.continue")
         : amountShown == null
           ? t("checkout.cta.place")
@@ -147,7 +147,7 @@ export function CheckoutPageView() {
               >
                 <span>{t("orders.summary")}</span>
                 <span className={checkoutSummaryToggleTotal} dir="ltr">
-                  {amountShown == null ? t("cart.drawer.updating") : formatMoney(amountShown, currency)}
+                  <BusyAmount amount={amountShown} currency={currency} />
                   <i className={checkoutSummaryChevron} aria-hidden="true" />
                 </span>
               </button>

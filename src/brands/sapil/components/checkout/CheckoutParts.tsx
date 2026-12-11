@@ -22,6 +22,7 @@ import { regionLabel as regionName } from "@/features/account/utils/addressDispl
 import { SapilPhoneField } from "../commerce/SapilPhoneField";
 import type { PaymentStepKind } from "@/features/checkout/utils/methodLabels";
 import { isCurrencySign } from "@/lib/format/money";
+import { BusySweep } from "@/components/ui/BusyContent";
 
 const PAY_KIND_KEY = {
   card: "checkout.payKindCard",
@@ -392,7 +393,8 @@ export function OrderSummary({
   /** reward points box, under the discount code */
   rewards?: ReactNode;
   rows: SummaryTotalRow[];
-  grand: { label: ReactNode; currency: string; amount: string };
+  /** busy: the figure is being worked out: it keeps the last one with a sweep (QA-72). */
+  grand: { label: ReactNode; currency: string; amount: string; busy?: boolean };
   vatNote?: ReactNode;
   notes?: ReactNode;
   trust: string[];
@@ -485,7 +487,11 @@ export function OrderSummary({
         ))}
         <div className="flex justify-between gap-[16px] border-t border-sapil-line mt-[8px] pt-[14px] pb-[5px] text-[18px] text-sapil-ink font-[600]">
           <dt>{grand.label}</dt>
-          <dd className="text-[26px] font-[700] tracking-[-.02em] tabular-nums whitespace-nowrap">
+          <dd className="relative overflow-hidden text-[26px] font-[700] tracking-[-.02em] tabular-nums whitespace-nowrap">
+            {grand.busy ? <BusySweep /> : null}
+            {grand.busy && !grand.amount ? (
+              <span className="inline-block h-[0.8em] w-[4.5em] rounded-[4px] bg-sapil-sand align-middle" aria-hidden="true" />
+            ) : null}
             {isCurrencySign(grand.currency) ? (
               // The currency's sign at the digits' size, on their left in every language (UAE-G900).
               <bdi dir="ltr">

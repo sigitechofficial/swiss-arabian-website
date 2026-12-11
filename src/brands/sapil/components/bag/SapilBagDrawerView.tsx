@@ -6,6 +6,7 @@ import { buttonClass } from "../../ui/Button";
 import { cx, DefaultLink, type SapilLinkComponent } from "../../ui/shared";
 import { useSapilCopy } from "../../i18n/SapilCopy";
 import type { BundleTag } from "@/features/cart/utils/bundleTags";
+import { BusyLabel, busyButtonProps } from "@/components/ui/BusyContent";
 
 /** One bag line, ready to show (prices already formatted). */
 export type SapilBagLineData = {
@@ -183,9 +184,18 @@ export function SapilBagDrawerView({
           }
           onClose();
         }}
-        className={cx(buttonClass("dark"), "w-full !h-[44px]", checkoutBlocked && "opacity-50 cursor-not-allowed")}
+        {...busyButtonProps(syncing)}
+        className={cx(
+          buttonClass("dark"),
+          "relative w-full overflow-hidden !h-[44px]",
+          // A sync is a short wait, shown by the sweep; only a real block fades the button (QA-72).
+          checkoutBlocked && !syncing && "opacity-50 cursor-not-allowed",
+          syncing && "cursor-progress",
+        )}
       >
-        {syncing ? t("bag.updatingBag") : t("bag.checkout")}
+        <BusyLabel busy={syncing} status={t("bag.updatingBag")}>
+          {t("bag.checkout")}
+        </BusyLabel>
       </Link>
       <button
         type="button"
