@@ -10,14 +10,14 @@ import {
   couponAppliedCode,
   couponAppliedName,
   couponAppliedRemove,
-  couponBox,
   couponError,
   couponForm,
-  couponLabel,
 } from "@/styles/cartChrome";
 import { BusyLabel } from "@/components/ui/BusyContent";
+import { CouponFold } from "./CouponFold";
 
-export function CouponForm() {
+/** `foldable`: one line until opened (desktop checkout summary, QA-73). */
+export function CouponForm({ foldable = false }: { foldable?: boolean } = {}) {
   const t = useShopCopy();
   const {
     cartId,
@@ -38,8 +38,7 @@ export function CouponForm() {
   } = useCouponForm();
 
   return (
-    <div className={couponBox} data-coupon="">
-      <p className={couponLabel}>{t("promotions.coupon.label")}</p>
+    <CouponFold label={t("promotions.coupon.label")} foldable={foldable} open={Boolean(applied?.code)}>
       {applied?.code ? (
         <div className={couponApplied}>
           <div>
@@ -102,6 +101,6 @@ export function CouponForm() {
           </LocaleLink>
         </p>
       ) : null}
-    </div>
+    </CouponFold>
   );
 }

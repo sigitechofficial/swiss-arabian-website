@@ -108,9 +108,9 @@ export const checkoutLegal =
   "m-0 text-center text-caption leading-[1.6] text-[var(--ink-2,#5b5148)] [&_a]:text-copper";
 
 /** Scrolls with the page (not sticky) so the whole order reads top to bottom. */
-/** Desktop: stays in view while the shopper fills the left column (Azure dev QA-5); scrolls inside when taller than the screen. */
+/** Desktop: stays in view while the shopper fills the left column (Azure dev QA-5); only the item list scrolls inside it, so the totals stay in view (QA-73). */
 export const checkoutSummary =
-  "rounded-[var(--radius-lg,4px)] bg-white px-[22px] py-7 min-[861px]:sticky min-[861px]:top-6 min-[861px]:max-h-[calc(100dvh-3rem)] min-[861px]:overflow-y-auto shadow-[0_8px_28px_rgba(0,0,0,0.04)] max-[767px]:px-5 max-[767px]:py-5 max-[860px]:static max-[860px]:order-2 max-[860px]:hidden max-[860px]:w-full max-[860px]:max-w-none max-[860px]:box-border [&_h2]:m-0 [&_h2]:mb-3.5 [&_h2]:border-b [&_h2]:border-[var(--line,#d9ccb4)] [&_h2]:pb-3 [&_h2]:font-[family-name:var(--font-display)] [&_h2]:text-label [&_h2]:font-medium [&_h2]:tracking-[0.04em] [&_h2]:text-[var(--ink,#241f1b)] [&_h2]:uppercase";
+  "rounded-[var(--radius-lg,4px)] bg-white px-[22px] py-7 min-[861px]:sticky min-[861px]:top-6 min-[861px]:flex min-[861px]:max-h-[calc(100dvh-3rem)] min-[861px]:flex-col shadow-[0_8px_28px_rgba(0,0,0,0.04)] max-[767px]:px-5 max-[767px]:py-5 max-[860px]:static max-[860px]:order-2 max-[860px]:hidden max-[860px]:w-full max-[860px]:max-w-none max-[860px]:box-border [&_h2]:m-0 [&_h2]:mb-3.5 [&_h2]:border-b [&_h2]:border-[var(--line,#d9ccb4)] [&_h2]:pb-3 [&_h2]:font-[family-name:var(--font-display)] [&_h2]:text-label [&_h2]:font-medium [&_h2]:tracking-[0.04em] [&_h2]:text-[var(--ink,#241f1b)] [&_h2]:uppercase";
 
 /** `block!` so it beats the summary's own `max-[860px]:hidden` (same variant, same property). */
 export const checkoutSummaryOpen =
@@ -120,7 +120,10 @@ export const checkoutSummaryOpen =
 export const stripePaySummary = "max-[860px]:mt-5 max-[860px]:block!";
 
 /** Every line in full — the summary scrolls with the page, so no inner scroll box. */
-export const checkoutLines = "mb-4 flex flex-col border-b border-[var(--line,#d9ccb4)]";
+export const checkoutLines = "flex flex-col";
+
+/** The item list's frame in the summary: shrinks to fit the column, never under about two lines. */
+export const checkoutLinesFrame = "mb-4 border-b border-[var(--line,#d9ccb4)] min-[861px]:shrink";
 
 /** Same row rhythm as the bag drawer: 76px image, name and price on one line, 16px vertical padding. */
 export const coline =

@@ -254,8 +254,13 @@ export const clineRemove =
   "cursor-pointer border-0 border-b border-[var(--line)] bg-transparent px-0 py-1.5 text-caption tracking-[0.12em] text-[var(--ink-2)] uppercase [font:inherit]! hover:border-[var(--ink)] hover:text-[var(--ink)]";
 
 /** Scrolls with the page, like the checkout summary. */
+/**
+ * Desktop: stays under the header while the shopper scrolls the lines, so the total and "Proceed
+ * to checkout" never leave the screen (QA-73). Promo code and gift card fold to one line each so it
+ * fits under the header on a laptop; never an inner scroll (it hid the checkout button).
+ */
 export const cartSummary =
-  "flex min-w-0 flex-col gap-0 rounded-[var(--radius-lg,4px)] border border-[var(--line)] bg-white p-7 shadow-[0_8px_28px_rgba(0,0,0,0.04)] max-[860px]:static max-[767px]:p-5 min-[861px]:row-span-2";
+  "flex min-w-0 flex-col gap-0 rounded-[var(--radius-lg,4px)] border border-[var(--line)] bg-white p-7 shadow-[0_8px_28px_rgba(0,0,0,0.04)] max-[860px]:static max-[767px]:p-5 min-[861px]:row-span-2 min-[861px]:sticky min-[861px]:top-[calc(var(--site-header-h,9.25rem)+12px)] min-[861px]:self-start";
 
 export const cartSummaryTitle =
   "m-0 mb-[18px] border-b border-[var(--line)] pb-3.5 font-sans text-caption font-semibold tracking-[0.1em] text-[var(--ink)] uppercase";

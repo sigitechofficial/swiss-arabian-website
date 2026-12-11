@@ -27,11 +27,14 @@ export function MoneySummary({
   freeGifts = [],
   surface,
   busy = false,
+  offersListed = false,
 }: {
   className: string;
   currency: string | null;
   /** The bag is being updated (QA-72): the totals keep their figures with a moving sweep. */
   busy?: boolean;
+  /** Each offer is already a row right above (checkout): no second "Discount" row with their sum. */
+  offersListed?: boolean;
   subtotal: number;
   discount: number;
   /** Omit the row when delivery is not part of this total. */
@@ -75,7 +78,7 @@ export function MoneySummary({
         <dt>{t("orders.subtotal")}</dt>
         <dd dir="ltr">{formatMoney(subtotal, currency)}</dd>
       </div>
-      {discount > 0 ? (
+      {discount > 0 && !offersListed ? (
         <div>
           <dt>{t("orders.discount")}</dt>
           <dd dir="ltr">−{formatMoney(discount, currency)}</dd>

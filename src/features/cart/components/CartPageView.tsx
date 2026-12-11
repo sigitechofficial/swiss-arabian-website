@@ -88,6 +88,7 @@ import { ReturnTermsNote } from "@/features/afterSales/components/ReturnTermsNot
 import { CartPaymentConfirmingNotice } from "./CartPaymentConfirmingNotice";
 import { CartUnavailableItems } from "./CartUnavailableItems";
 import { PopperBurstLayer, useBundleCelebration } from "./BundleCelebration";
+import { listedOfferSaving } from "@/features/promotions/utils/appliedOffers";
 
 function sizeLabelFor(product: CatalogProduct, t: Translator) {
   const concentration = product.concentration
@@ -372,15 +373,17 @@ export function CartPageView() {
                   </p>
                 ) : (
                   <>
-                    <AppliedCampaigns showEnds />
                     <OnSaleNote />
                   </>
                 )}
-                <CouponForm />
+                <CouponForm foldable />
                 {quotePending ? null : <LoyaltyRedemptionEditor />}
-                <GiftCardForm />
+                <GiftCardForm foldable />
                 {subtotal == null || total == null ? null : (
+                  <>
+                  <AppliedCampaigns showEnds compact />
                   <MoneySummary
+                    offersListed={Math.abs(listedOfferSaving(promotions) - (discount ?? 0)) < 0.005}
                     className={cartTotals}
                     currency={currency}
                     subtotal={subtotal}
@@ -398,6 +401,7 @@ export function CartPageView() {
                     giftCards={giftCards}
                     busy={checkoutBusy}
                   />
+                  </>
                 )}
                 {priceChanged ? (
                   <p className={cartHint} role="status">

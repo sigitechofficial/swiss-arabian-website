@@ -18,21 +18,23 @@ import {
   couponAppliedCode,
   couponAppliedName,
   couponAppliedRemove,
-  couponBox,
   couponCheck,
   couponError,
   couponForm,
   couponHint,
-  couponLabel,
 } from "@/styles/cartChrome";
 import { BusyLabel } from "@/components/ui/BusyContent";
+import { CouponFold } from "./CouponFold";
 
 export function GiftCardForm({
   snapshot,
   extraGiftCards,
   checkoutSessionId,
   onCheckoutSession,
+  foldable = false,
 }: {
+  /** One line until opened (desktop checkout summary, QA-73). */
+  foldable?: boolean;
   snapshot?: PromotionSnapshotV1 | null;
   extraGiftCards?: unknown;
   checkoutSessionId?: string | null;
@@ -116,8 +118,7 @@ export function GiftCardForm({
   }
 
   return (
-    <div className={couponBox} data-coupon="">
-      <p className={couponLabel}>{t("promotions.giftCard.label")}</p>
+    <CouponFold label={t("promotions.giftCard.label")} foldable={foldable} open={cards.length > 0}>
       {cards.map((card, index) => {
         const amount = Number(card.amount);
         return (
@@ -185,6 +186,6 @@ export function GiftCardForm({
           {fieldError}
         </p>
       ) : null}
-    </div>
+    </CouponFold>
   );
 }

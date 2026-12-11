@@ -26,6 +26,7 @@ import { drawerLineTag, drawerLineTagStrong } from "@/styles/cartChrome";
 import {
   checkoutBadges,
   checkoutLines,
+  checkoutLinesFrame,
   checkoutNote,
   checkoutSummary,
   checkoutSummaryNote,
@@ -42,6 +43,8 @@ import {
 } from "@/styles/checkoutChrome";
 import type { CheckoutSessionResponse } from "../../types/checkout";
 import { BusyRows } from "@/components/ui/BusyContent";
+import { ScrollMoreList } from "@/components/ui/ScrollMoreList";
+import { listedOfferSaving } from "@/features/promotions/utils/appliedOffers";
 
 type CheckoutSummaryProps = {
   open: boolean;
@@ -104,6 +107,12 @@ export function CheckoutSummary({
       aria-label={t("orders.summary")}
     >
       <h2>{t("subs.checkout.yourOrder")}</h2>
+      <ScrollMoreList
+        label={t("checkout.summary.itemsRegion")}
+        moreLabel={t("checkout.summary.moreItems")}
+        frameClassName={checkoutLinesFrame}
+        minHeight={144}
+      >
       <div className={checkoutLines} id="checkout-lines">
         {bundleLinesFirst(orderableLines, cartPromotions, promoSnapshot).map((line) => {
           const thumb = line.imageUrl;
@@ -156,6 +165,7 @@ export function CheckoutSummary({
         })}
         <GiftWithPurchase snapshot={promoSnapshot} currency={currency} selectable={false} />
       </div>
+      </ScrollMoreList>
       {subtotal != null && subtotal > 0 ? <PromotionProgressRail surface="checkout" /> : null}
       {leftOutCount > 0 ? (
         <p className={`${checkoutNote} ${checkoutSummaryNote}`}>
@@ -170,10 +180,10 @@ export function CheckoutSummary({
           orderableLines.flatMap((line) => (line.cartItemId ? [[line.cartItemId, line.title]] : [])),
         )}
       />
-      <AppliedCampaigns snapshot={promoSnapshot} hideGifts />
-      <CouponForm />
+      <CouponForm foldable />
       <LoyaltyCheckoutReservation quoteOverride={loyaltyQuote} />
       <GiftCardForm
+        foldable
         snapshot={promoSnapshot}
         extraGiftCards={session?.giftCards}
         checkoutSessionId={session?.checkoutSessionId}
@@ -187,7 +197,11 @@ export function CheckoutSummary({
       {subtotal == null || total == null ? (
         <BusyRows className={checkoutTotals} rows={4} status={t("cart.drawer.updating")} />
       ) : (
+      <>
+      <AppliedCampaigns snapshot={promoSnapshot} hideGifts compact />
       <MoneySummary
+        // The offer rows above already show the discount when they add up to all of it.
+        offersListed={Math.abs(listedOfferSaving(promoSnapshot) - (discount ?? 0)) < 0.005}
         className={checkoutTotals}
         surface="checkout"
         currency={currency}
@@ -205,6 +219,7 @@ export function CheckoutSummary({
         loyalty={loyaltyLineFromQuote(loyaltyQuote)}
         giftCards={giftCards}
       />
+      </>
       )}
       {earnPreview ? <EarnPreviewNote preview={earnPreview} variant="block" /> : null}
       {warnings.map((warning) => (
