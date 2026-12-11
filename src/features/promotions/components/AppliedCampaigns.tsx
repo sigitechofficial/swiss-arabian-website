@@ -79,7 +79,8 @@ function AppliedList({
           const ends = endsOf(row.code);
           return (
           <li className="flex items-baseline justify-between gap-3" key={row.key}>
-            <span className="min-w-0 truncate" title={ends ? `${row.label} · ${ends}` : row.label}>
+            {/* Wraps to two lines rather than cutting the name (QA-82 at 375). */}
+            <span className="min-w-0 line-clamp-2" title={ends ? `${row.label} · ${ends}` : row.label}>
               {row.label}
               {ends ? <span className="text-caption text-[var(--ink-2)]"> · {ends}</span> : null}
             </span>
