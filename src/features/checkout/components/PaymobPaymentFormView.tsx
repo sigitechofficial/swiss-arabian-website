@@ -40,6 +40,7 @@ import {
   stripePayTrust,
 } from "@/styles/checkoutChrome";
 import { ForwardArrow } from "@/components/ui/ForwardArrow";
+import { BusyLabel } from "@/components/ui/BusyContent";
 
 const ELEMENT_ID = "paymob-elements";
 
@@ -211,17 +212,16 @@ export function PaymobPaymentFormView() {
                     </p>
                   ) : null}
                   <button
+                    aria-busy={Boolean(phase === "confirming") || undefined}
                     type="button"
                     className={`${checkoutCta} ${stripePayCta}`}
                     disabled={!card.canPay}
                     onClick={card.pay}
                   >
                     <span>
-                      {phase === "confirming"
-                        ? t("subs.checkout.processing")
-                        : total
+                      <BusyLabel busy={Boolean(phase === "confirming")} status={t("subs.checkout.processing")}>{total
                           ? t("checkout.pay.payAmount", { amount: total })
-                          : t("checkout.confirmation.payNow")}
+                          : t("checkout.confirmation.payNow")}</BusyLabel>
                     </span>
                     <b aria-hidden="true"><ForwardArrow /></b>
                   </button>

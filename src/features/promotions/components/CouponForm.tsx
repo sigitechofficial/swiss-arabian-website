@@ -15,6 +15,7 @@ import {
   couponForm,
   couponLabel,
 } from "@/styles/cartChrome";
+import { BusyLabel } from "@/components/ui/BusyContent";
 
 export function CouponForm() {
   const t = useShopCopy();
@@ -57,12 +58,13 @@ export function CouponForm() {
             <span className={couponAppliedAmt}>{appliedView.status}</span>
           ) : null}
           <button
+            aria-busy={Boolean(removing) || undefined}
             type="button"
             className={couponAppliedRemove}
             onClick={() => void onRemove()}
             disabled={busy}
           >
-            {removing ? t("loyalty.redeem.removing") : t("account.remove")}
+            <BusyLabel busy={Boolean(removing)} status={t("loyalty.redeem.removing")}>{t("account.remove")}</BusyLabel>
           </button>
         </div>
       ) : null}
@@ -83,8 +85,8 @@ export function CouponForm() {
           onChange={(e) => setCode(e.target.value)}
           disabled={busy || !cartId}
         />
-        <button type="submit" disabled={busy || !cartId || !code.trim()}>
-          {applying ? t("loyalty.redeem.applying") : applied?.code ? t("promotions.coupon.replace") : t("loyalty.redeem.apply")}
+        <button aria-busy={Boolean(applying) || undefined} type="submit" disabled={busy || !cartId || !code.trim()}>
+          <BusyLabel busy={Boolean(applying)} status={t("loyalty.redeem.applying")}>{applied?.code ? t("promotions.coupon.replace") : t("loyalty.redeem.apply")}</BusyLabel>
         </button>
       </form>
       {fieldError ? (

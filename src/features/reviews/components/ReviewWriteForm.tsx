@@ -27,6 +27,7 @@ import {
   reviewWriteErrorMessage,
 } from "../utils/reviewErrors";
 import { StarRating } from "./StarRating";
+import { BusyLabel } from "@/components/ui/BusyContent";
 
 type ReviewWriteFormProps = {
   productId: string;
@@ -166,12 +167,10 @@ export function ReviewWriteForm({
       </div>
 
       <div className="flex flex-wrap justify-center gap-3">
-        <button type="submit" className={accountBtnPrimary} disabled={pending}>
-          {pending
-            ? t("reviewForm.submitting")
-            : isEdit
+        <button aria-busy={Boolean(pending) || undefined} type="submit" className={accountBtnPrimary} disabled={pending}>
+          <BusyLabel busy={Boolean(pending)} status={t("reviewForm.submitting")}>{isEdit
               ? t("reviewForm.save")
-              : t("reviewForm.submit")}
+              : t("reviewForm.submit")}</BusyLabel>
         </button>
         {onCancel ? (
           <button

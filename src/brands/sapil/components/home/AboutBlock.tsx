@@ -10,6 +10,7 @@ import { Button, Eyebrow, Wrap } from "../../ui";
 import { SapilLink } from "../shared/SapilLink";
 import type { BrandStory, Newsletter } from "./cmsSections";
 import { HomeSection } from "./HomeParts";
+import { BusyLabel } from "@/components/ui/BusyContent";
 
 /** v9 "About" (BRAND_STORY): photograph, story, three facts, a call to action. */
 export function AboutBlock({ story }: { story: BrandStory }) {
@@ -101,8 +102,8 @@ export function HomeNewsletter({ newsletter }: { newsletter: Newsletter }) {
             placeholder={newsletter.placeholder ?? t("home.newsletterPlaceholder")}
             className="flex-1 min-w-0 h-[48px] rounded-full border border-sapil-line-2 bg-sapil-card px-[20px] text-[15px] focus:outline-none focus:border-sapil-ink placeholder:text-[#757575]"
           />
-          <Button type="submit" disabled={signup.busy}>
-            {signup.busy ? shop("newsletter.sending") : (newsletter.buttonLabel ?? t("home.newsletterButton"))}
+          <Button aria-busy={Boolean(signup.busy) || undefined} type="submit" disabled={signup.busy}>
+            <BusyLabel busy={Boolean(signup.busy)} status={shop("newsletter.sending")}>{(newsletter.buttonLabel ?? t("home.newsletterButton"))}</BusyLabel>
           </Button>
         </form>
         {error ? (

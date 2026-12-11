@@ -36,6 +36,7 @@ import {
   socialLink,
   visuallyHidden,
 } from "@/styles/siteChrome";
+import { BusyLabel } from "@/components/ui/BusyContent";
 
 type FooterLink = { label: string; href: string };
 type FooterColumn = { id: string; heading: string; links: FooterLink[] };
@@ -134,8 +135,8 @@ function FooterNewsletter() {
               aria-invalid={signup.invalid || undefined}
               aria-describedby={errorKey ? "footer-email-error" : "footer-email-consent"}
             />
-            <button className={footerNewsletterSubmit} type="submit" disabled={signup.busy}>
-              {signup.busy ? copy("newsletter.sending") : cms.newsletterButtonLabel?.trim() || copy("signUp")}
+            <button aria-busy={Boolean(signup.busy) || undefined} className={footerNewsletterSubmit} type="submit" disabled={signup.busy}>
+              <BusyLabel busy={Boolean(signup.busy)} status={copy("newsletter.sending")}>{cms.newsletterButtonLabel?.trim() || copy("signUp")}</BusyLabel>
             </button>
           </div>
           {errorKey ? (

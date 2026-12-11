@@ -2,6 +2,7 @@
 
 import { NEWSLETTER_FAILURE_COPY, useNewsletterSignup } from "@/features/newsletter/hooks/useNewsletterSignup";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
+import { BusyLabel } from "@/components/ui/BusyContent";
 
 export type NewsletterSectionProps = {
   eyebrow?: string | null;
@@ -79,11 +80,12 @@ export function NewsletterSection({
                 className="min-w-0 flex-1 bg-transparent px-5 py-3 text-body-sm text-sa-primary outline-none placeholder:text-sa-muted"
               />
               <button
+                aria-busy={Boolean(busy) || undefined}
                 type="submit"
                 disabled={busy}
                 className="shrink-0 bg-inverse px-7 text-label font-semibold text-cream transition-colors hover:opacity-90 disabled:opacity-60"
               >
-                {busy ? t("newsletter.sending") : buttonLabel || t("newsletter.signUp")}
+                <BusyLabel busy={Boolean(busy)} status={t("newsletter.sending")}>{buttonLabel || t("newsletter.signUp")}</BusyLabel>
               </button>
             </form>
             {errorKey ? (

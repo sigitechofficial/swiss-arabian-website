@@ -79,7 +79,7 @@ export function CartStickyCheckout({
         disabled={disabled}
         {...busyButtonProps(busy)}
       >
-        <BusyLabel busy={busy} status={busyStatus}>
+        <BusyLabel fill busy={busy} status={busyStatus}>
           {/* Never clipped on both sides: a long label ends in "…" (C52). */}
           <span className="min-w-0 truncate">{label}</span>
           <span className={cartCtaGlyph} aria-hidden="true">

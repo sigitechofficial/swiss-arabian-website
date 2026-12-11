@@ -48,7 +48,7 @@ export function CartSummaryActions({
         disabled={checkoutDisabled}
         {...busyButtonProps(busy)}
       >
-        <BusyLabel busy={busy} status={busyStatus}>
+        <BusyLabel fill busy={busy} status={busyStatus}>
           <span>{checkoutLabel}</span>
           <span className={cartCtaGlyph} aria-hidden="true">
             ↗

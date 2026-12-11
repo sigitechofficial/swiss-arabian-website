@@ -193,7 +193,7 @@ export function SapilBagDrawerView({
           syncing && "cursor-progress",
         )}
       >
-        <BusyLabel busy={syncing} status={t("bag.updatingBag")}>
+        <BusyLabel fill busy={syncing} status={t("bag.updatingBag")}>
           {t("bag.checkout")}
         </BusyLabel>
       </Link>

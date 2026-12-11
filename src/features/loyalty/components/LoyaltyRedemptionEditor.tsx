@@ -22,6 +22,7 @@ import { useLoyaltyAccount } from "../hooks/useLoyaltyAccount";
 import { useLoyaltyRedemption } from "../hooks/useLoyaltyRedemption";
 import { formatPoints, redemptionReasonText, type LoyaltyRedemptionView } from "../types/loyalty";
 import { loyaltyRedemptionErrorMessage } from "../utils/redemptionErrors";
+import { BusyLabel } from "@/components/ui/BusyContent";
 
 function availableCopy(
   quote: LoyaltyRedemptionView,
@@ -139,12 +140,13 @@ export function LoyaltyRedemptionEditor({
             {t("loyalty.redeem.change")}
           </button>
           <button
+            aria-busy={Boolean(remove.isPending) || undefined}
             type="button"
             className={couponAppliedRemove}
             onClick={() => void onRemove()}
             disabled={busy}
           >
-            {remove.isPending ? t("loyalty.redeem.removing") : t("account.remove")}
+            <BusyLabel busy={Boolean(remove.isPending)} status={t("loyalty.redeem.removing")}>{t("account.remove")}</BusyLabel>
           </button>
         </div>
       ) : null}
@@ -173,8 +175,8 @@ export function LoyaltyRedemptionEditor({
               }}
               disabled={busy || !ready}
             />
-            <button type="submit" disabled={busy || !ready || !points.trim()}>
-              {apply.isPending ? t("loyalty.redeem.applying") : t("loyalty.redeem.apply")}
+            <button aria-busy={Boolean(apply.isPending) || undefined} type="submit" disabled={busy || !ready || !points.trim()}>
+              <BusyLabel busy={Boolean(apply.isPending)} status={t("loyalty.redeem.applying")}>{t("loyalty.redeem.apply")}</BusyLabel>
             </button>
           </form>
           {max > 0 ? (

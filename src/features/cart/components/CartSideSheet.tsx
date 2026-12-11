@@ -510,7 +510,7 @@ export function CartSideSheet() {
                 setCartOpen(false);
               }}
             >
-              <BusyLabel busy={syncing} status={copy("cart.page.updating")}>
+              <BusyLabel fill busy={syncing} status={copy("cart.page.updating")}>
                 <span>{copy("pages.title.checkout")}</span>
                 {allUnavailable ? null : (
                   <>

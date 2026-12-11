@@ -16,6 +16,10 @@ import { formatMoney } from "@/lib/format/money";
 const sweepOnDark =
   "pointer-events-none absolute inset-0 animate-mega-shimmer bg-[length:250%_100%] bg-[linear-gradient(100deg,transparent_30%,color-mix(in_oklab,white_28%,transparent)_50%,transparent_70%)] motion-reduce:animate-busy-pulse motion-reduce:bg-none motion-reduce:bg-[color-mix(in_oklab,white_14%,transparent)]";
 
+/** Over a label of any colour: a band of the text's own colour (light text → light band). */
+const sweepOnLabel =
+  "pointer-events-none absolute inset-0 animate-mega-shimmer bg-[length:250%_100%] bg-[linear-gradient(100deg,transparent_30%,color-mix(in_oklab,currentColor_35%,transparent)_50%,transparent_70%)] motion-reduce:animate-busy-pulse motion-reduce:bg-none motion-reduce:bg-[color-mix(in_oklab,currentColor_15%,transparent)]";
+
 /** On a light surface (an amount on white or cream): a stronger light band over the ink. */
 const sweepOnLight =
   "pointer-events-none absolute inset-0 animate-mega-shimmer bg-[length:250%_100%] bg-[linear-gradient(100deg,transparent_30%,color-mix(in_oklab,white_70%,transparent)_50%,transparent_70%)] motion-reduce:animate-busy-pulse motion-reduce:bg-none motion-reduce:bg-[color-mix(in_oklab,white_40%,transparent)]";
@@ -43,26 +47,46 @@ export function busyButtonProps(busy: boolean) {
 /** Add to a button that holds a BusyLabel: the sweep then crosses the whole button. */
 export const busyButtonClass = "relative overflow-hidden";
 
-/** A button's own label (unchanged while busy) with the sweep across the button. */
+/**
+ * A button's own label (unchanged while busy) with a moving sweep. `fill`: the sweep crosses the
+ * whole button (the button carries `busyButtonClass` or is otherwise `relative overflow-hidden`);
+ * otherwise it crosses the label only, tinted from the text colour, so it suits any button.
+ */
 export function BusyLabel({
   busy,
   status,
   children,
   className,
+  fill = false,
 }: {
   busy: boolean;
   /** What screen readers hear while busy ("Updating bag"). */
   status: string;
   children: ReactNode;
   className?: string;
+  fill?: boolean;
 }) {
+  const statusLine = (
+    <span className="sr-only" role="status">
+      {busy ? status : ""}
+    </span>
+  );
+  if (fill) {
+    return (
+      <>
+        {className ? <span className={className}>{children}</span> : children}
+        {busy ? <span className={sweepOnDark} data-testid="busy-sweep" aria-hidden="true" /> : null}
+        {statusLine}
+      </>
+    );
+  }
   return (
     <>
-      {className ? <span className={className}>{children}</span> : children}
-      {busy ? <span className={sweepOnDark} data-testid="busy-sweep" aria-hidden="true" /> : null}
-      <span className="sr-only" role="status">
-        {busy ? status : ""}
+      <span className={`relative inline-flex min-w-0 items-center justify-center gap-[inherit] overflow-hidden ${className ?? ""}`}>
+        {children}
+        {busy ? <span className={sweepOnLabel} data-testid="busy-sweep" aria-hidden="true" /> : null}
       </span>
+      {statusLine}
     </>
   );
 }

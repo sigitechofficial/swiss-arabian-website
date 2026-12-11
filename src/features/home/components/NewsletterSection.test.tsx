@@ -88,7 +88,8 @@ describe("NewsletterSection", () => {
     expect((await screen.findByRole("alert")).textContent).toMatch(
       /couldn't send the confirmation email/,
     );
-    expect(screen.queryByRole("status")).toBeNull();
+    // No success message (the button's own busy status is empty once the request has ended).
+    for (const status of screen.queryAllByRole("status")) expect(status.textContent).toBe("");
     expect(screen.getByRole("button", { name: "Sign up" })).toBeTruthy();
   });
 });

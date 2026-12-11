@@ -19,6 +19,7 @@ import {
   AuthSubmitButton,
 } from "./AuthFormControls";
 import { AuthOtpField } from "./AuthOtpField";
+import { BusyLabel } from "@/components/ui/BusyContent";
 
 const linkButtonClass =
   "mt-4 cursor-pointer text-center text-caption font-normal text-sa-primary underline underline-offset-2 hover:text-terra";
@@ -143,8 +144,8 @@ export function LoginPageView() {
             </LocaleLink>
           </div>
           <div className="pt-5">
-            <AuthSubmitButton disabled={form.formState.isSubmitting}>
-              {form.formState.isSubmitting ? t("auth.signingIn") : t("auth.signIn")}
+            <AuthSubmitButton aria-busy={Boolean(form.formState.isSubmitting) || undefined} disabled={form.formState.isSubmitting}>
+              <BusyLabel busy={Boolean(form.formState.isSubmitting)} status={t("auth.signingIn")}>{t("auth.signIn")}</BusyLabel>
             </AuthSubmitButton>
           </div>
           {codeSignInEnabled ? (
@@ -199,10 +200,8 @@ export function LoginPageView() {
             )}
           </div>
           <div className="pt-5">
-            <AuthSubmitButton disabled={codeRequestForm.formState.isSubmitting}>
-              {codeRequestForm.formState.isSubmitting
-                ? t("auth.sending")
-                : t("auth.login.emailCode")}
+            <AuthSubmitButton aria-busy={Boolean(codeRequestForm.formState.isSubmitting) || undefined} disabled={codeRequestForm.formState.isSubmitting}>
+              <BusyLabel busy={Boolean(codeRequestForm.formState.isSubmitting)} status={t("auth.sending")}>{t("auth.login.emailCode")}</BusyLabel>
             </AuthSubmitButton>
           </div>
           <button
@@ -230,8 +229,8 @@ export function LoginPageView() {
             onChange={setCode}
             error={formErrorText(t, codeForm.formState.errors.code?.message)}
           />
-          <AuthSubmitButton disabled={codeForm.formState.isSubmitting}>
-            {codeForm.formState.isSubmitting ? t("auth.signingIn") : t("auth.signIn")}
+          <AuthSubmitButton aria-busy={Boolean(codeForm.formState.isSubmitting) || undefined} disabled={codeForm.formState.isSubmitting}>
+            <BusyLabel busy={Boolean(codeForm.formState.isSubmitting)} status={t("auth.signingIn")}>{t("auth.signIn")}</BusyLabel>
           </AuthSubmitButton>
           <p className="flex flex-wrap items-center justify-center gap-1 text-caption font-normal text-sa-secondary">
             <span>{t("auth.login.noCode")}</span>

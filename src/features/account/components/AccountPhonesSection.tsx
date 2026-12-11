@@ -27,6 +27,7 @@ import {
 } from "@/features/auth/api/auth.service";
 import type { PhoneCodeChannel } from "@/features/auth/types/auth";
 import { tapArea } from "@/styles/tapArea";
+import { BusyLabel } from "@/components/ui/BusyContent";
 
 type VerifyState = {
   phoneId: string;
@@ -238,11 +239,12 @@ export function AccountPhonesSection() {
           </label>
           <div className="mt-4 flex gap-3">
             <button
+              aria-busy={Boolean(create.isPending) || undefined}
               type="submit"
               className={accountBtnPrimary}
               disabled={create.isPending}
             >
-              {create.isPending ? t("account.saving") : t("account.savePhone")}
+              <BusyLabel busy={Boolean(create.isPending)} status={t("account.saving")}>{t("account.savePhone")}</BusyLabel>
             </button>
             <button
               type="button"

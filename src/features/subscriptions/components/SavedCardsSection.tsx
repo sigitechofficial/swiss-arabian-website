@@ -16,6 +16,7 @@ import { useSubscriptionMarket } from "../hooks/useSubscriptionContext";
 import { instrumentInUse } from "../utils/subscriptionErrors";
 import { cardSchemeName, maskedCardLast4 } from "../utils/subscriptionManagement";
 import { SubscriptionErrorNotice } from "./SubscriptionStates";
+import { BusyLabel } from "@/components/ui/BusyContent";
 
 type RemovalFailure =
   /** A subscription still charges the card: replace it there first. */
@@ -98,13 +99,14 @@ function SavedCards({ zoneCode }: { zoneCode: string }) {
                   {last4 ? <bdi className="ms-2">{last4}</bdi> : null}
                 </span>
                 <button
+                  aria-busy={Boolean(removing === card.id) || undefined}
                   type="button"
                   className="h-11 text-label font-semibold underline disabled:opacity-60"
                   aria-label={card.last4 ? t("payments.savedCards.removeLabel", { last4: card.last4 }) : undefined}
                   disabled={removing !== null}
                   onClick={() => void remove(card)}
                 >
-                  {removing === card.id ? t("payments.savedCards.removing") : t("payments.savedCards.remove")}
+                  <BusyLabel busy={Boolean(removing === card.id)} status={t("payments.savedCards.removing")}>{t("payments.savedCards.remove")}</BusyLabel>
                 </button>
               </div>
               {expiry ? <span className="text-caption text-sa-secondary">{t("subs.card.expires", { expiry })}</span> : null}

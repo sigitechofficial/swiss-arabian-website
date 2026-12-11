@@ -10,6 +10,7 @@ import { changeSubscriptionAddress, listSubscriptionAddresses } from "../api/sub
 import { subscriptionKeys } from "../api/subscription.keys";
 import type { SubscriptionDeliveryAddress } from "../types/subscription.types";
 import { managementErrorMessage } from "../utils/subscriptionManagement";
+import { BusyLabel } from "@/components/ui/BusyContent";
 
 type Props = {
   subscriptionId: string;
@@ -127,12 +128,13 @@ export function SubscriptionDeliveryAddressSection({ subscriptionId, zoneCode, c
           <div className="flex flex-wrap items-center gap-3">
             {others.length > 0 ? (
               <button
+                aria-busy={Boolean(busy) || undefined}
                 type="button"
                 disabled={busy || !selected || selected === currentId}
                 onClick={() => void save()}
                 className="inline-flex h-11 items-center rounded-full bg-[#8E4636] px-5 text-sm font-semibold text-white disabled:opacity-50"
               >
-                {busy ? t("subs.address.saving") : t("subs.address.save")}
+                <BusyLabel busy={Boolean(busy)} status={t("subs.address.saving")}>{t("subs.address.save")}</BusyLabel>
               </button>
             ) : null}
             <button

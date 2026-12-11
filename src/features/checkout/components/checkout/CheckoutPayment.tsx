@@ -252,7 +252,7 @@ export function CheckoutPayment({
                 {...busyButtonProps(submitting)}
                 onClick={payNow}
               >
-                <BusyLabel busy={submitting} status={t("checkout.cta.placing")}>
+                <BusyLabel fill busy={submitting} status={t("checkout.cta.placing")}>
                   <span>{payLabel}</span>
                 </BusyLabel>
               </button>
@@ -283,7 +283,7 @@ export function CheckoutPayment({
         hidden={hideSubmit}
         {...busyButtonProps(submitting)}
       >
-        <BusyLabel busy={submitting} status={t("checkout.cta.placing")}>
+        <BusyLabel fill busy={submitting} status={t("checkout.cta.placing")}>
           <span>{ctaLabel}</span>
           <b aria-hidden="true"><ForwardArrow /></b>
         </BusyLabel>

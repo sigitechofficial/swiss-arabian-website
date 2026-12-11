@@ -44,6 +44,7 @@ import { AccountPageShell } from "./AccountPageShell";
 import { AccountPageTitle } from "./AccountPageTitle";
 import { formatPhoneNumber } from "@/components/ui/phone/usePhoneNumberField";
 import { tapArea } from "@/styles/tapArea";
+import { BusyLabel } from "@/components/ui/BusyContent";
 
 function Field({
   label,
@@ -291,8 +292,8 @@ function AddressForm({
       </div>
 
       <div className="mt-6 flex flex-wrap gap-3">
-        <button type="submit" className={accountBtnPrimary} disabled={submitting}>
-          {submitting ? t("account.saving") : t("address.save")}
+        <button aria-busy={Boolean(submitting) || undefined} type="submit" className={accountBtnPrimary} disabled={submitting}>
+          <BusyLabel busy={Boolean(submitting)} status={t("account.saving")}>{t("address.save")}</BusyLabel>
         </button>
         <button type="button" className={accountBtnGhost} onClick={onCancel} disabled={submitting}>
           {t("account.cancel")}

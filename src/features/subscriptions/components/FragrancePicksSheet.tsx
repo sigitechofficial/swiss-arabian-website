@@ -13,6 +13,7 @@ import { subscriptionKeys } from "../api/subscription.keys";
 import type { SubscriptionAudience, SubscriptionQueueItem } from "../types/subscription.types";
 import { lockedCycle } from "../utils/subscriptionErrors";
 import { FragranceThumb, SubscriptionSheet } from "./SubscriptionSheet";
+import { BusyLabel } from "@/components/ui/BusyContent";
 
 type Props = {
   open: boolean;
@@ -254,12 +255,13 @@ function PicksBody({
       {changed ? (
         <div className="sticky bottom-0 flex flex-col gap-2 bg-white pt-2 pb-1">
           <button
+            aria-busy={Boolean(busy) || undefined}
             type="button"
             className={`${accountPrimaryCta} w-full disabled:opacity-60`}
             disabled={busy || picks.length < 1}
             onClick={() => void save()}
           >
-            {busy ? t("subs.choice.saving") : t("subs.picks.save")}
+            <BusyLabel busy={Boolean(busy)} status={t("subs.choice.saving")}>{t("subs.picks.save")}</BusyLabel>
           </button>
           {picks.length < 1 ? <p className="m-0 text-center text-caption text-[#6E5A50]">{t("subs.picks.pickAtLeastOne")}</p> : null}
         </div>

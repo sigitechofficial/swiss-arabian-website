@@ -120,6 +120,7 @@ import {
   type SubscriptionSignupContext,
 } from "./SubscriptionStates";
 import { ForwardArrow } from "@/components/ui/ForwardArrow";
+import { BusyLabel } from "@/components/ui/BusyContent";
 
 const EMPTY_ADDRESS: AddressFields = {
   fullName: "",
@@ -202,8 +203,8 @@ function PayForm({
         onReady={() => setFormReady(true)}
       />
       {error ? <p className={checkoutError} role="alert">{error}</p> : null}
-      <button type="button" className={`${checkoutCta} ${stripePayCta}`} disabled={!stripe || !elements || busy} onClick={() => void confirm()}>
-        <span>{busy ? t("subs.checkout.processing") : t("subs.checkout.payToday")}</span>
+      <button aria-busy={Boolean(busy) || undefined} type="button" className={`${checkoutCta} ${stripePayCta}`} disabled={!stripe || !elements || busy} onClick={() => void confirm()}>
+        <span><BusyLabel busy={Boolean(busy)} status={t("subs.checkout.processing")}>{t("subs.checkout.payToday")}</BusyLabel></span>
         <b aria-hidden="true"><ForwardArrow /></b>
       </button>
     </div>
@@ -926,8 +927,8 @@ function SubscriptionCheckout({ planCode, context }: { planCode: string; context
                 ) : null}
                 {checkout ? <p role="status">{subscriptionCheckoutResultCopy(checkout, t)}</p> : null}
                 {!checkout?.clientSecret ? (
-                  <button type="submit" className={checkoutCta} disabled={busy || !selectedMethod || !accepted || !activeConsent || !disclosure.isSuccess || !providerSupported}>
-                    <span>{busy ? t("subs.checkout.starting") : t("subs.checkout.continue")}</span>
+                  <button aria-busy={Boolean(busy) || undefined} type="submit" className={checkoutCta} disabled={busy || !selectedMethod || !accepted || !activeConsent || !disclosure.isSuccess || !providerSupported}>
+                    <span><BusyLabel busy={Boolean(busy)} status={t("subs.checkout.starting")}>{t("subs.checkout.continue")}</BusyLabel></span>
                     <b aria-hidden="true"><ForwardArrow /></b>
                   </button>
                 ) : null}
