@@ -2,7 +2,7 @@
 
 import { useEffect, useState, type RefObject } from "react";
 import { useMediaQuery } from "@/hooks/useMediaQuery";
-import { formatMoney } from "@/lib/format/money";
+import { BusyAmount } from "@/components/ui/BusyContent";
 import { setPinnedBottomBarHeight } from "@/lib/layout/bottomBar";
 
 /** The offer page's tray and summary stop being sticky below this width (globals.css .bundle-dock). */
@@ -19,6 +19,7 @@ export function OfferShopBar({
   picked,
   pickedCount,
   total,
+  busy = false,
   currency,
   label,
   ready,
@@ -30,6 +31,8 @@ export function OfferShopBar({
   picked: string;
   pickedCount: number;
   total: number | null;
+  /** A newer quote is on its way: the last total, with a sweep. */
+  busy?: boolean;
   currency: string | null;
   label: string;
   ready: boolean;
@@ -66,9 +69,7 @@ export function OfferShopBar({
           {picked}
         </span>
         {total != null && currency ? (
-          <span className="text-body font-semibold" dir="ltr">
-            {formatMoney(total, currency)}
-          </span>
+          <BusyAmount className="text-body font-semibold" amount={total} currency={currency} busy={busy} />
         ) : null}
       </p>
       <button

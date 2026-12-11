@@ -171,6 +171,14 @@ function offerTotal(preview: OfferPreview | null | undefined): number | null {
   return Math.round((subtotal - (own ?? 0)) * 1000) / 1000;
 }
 
+/** The picks a quote was asked for, order-free. */
+function selectionKey(rows: OfferSelection[]): string {
+  return rows
+    .map((row) => `${row.groupId}~${row.sku}~${row.quantity}`)
+    .sort()
+    .join("|");
+}
+
 export type OfferShopState = ReturnType<typeof useOfferShop>;
 
 /**
@@ -181,7 +189,11 @@ export type OfferShopState = ReturnType<typeof useOfferShop>;
  */
 export function useOfferShop(code: string) {
   const [selections, setSelections] = useState<OfferSelection[]>([]);
-  const [fetchedPreview, setFetchedPreview] = useState<OfferPreview | null>(null);
+  // QA-116: a quote belongs to the picks it was asked for (`key`). A newer pick makes it stale:
+  // its figures stay with a sweep, but its words and "ready" never stand for the new picks, and a
+  // late answer for older picks never replaces a newer one.
+  const [fetchedPreview, setFetchedPreview] = useState<{ key: string; data: OfferPreview } | null>(null);
+  const latestKey = useRef("");
   const [adding, setAdding] = useState(false);
   const [addFailed, setAddFailed] = useState(false);
   const opened = useRef(false);
@@ -239,6 +251,8 @@ export function useOfferShop(code: string) {
 
   useEffect(() => {
     if (!shop || selections.length === 0) return;
+    const key = selectionKey(selections);
+    latestKey.current = key;
     const handle = window.setTimeout(() => {
       const params = storefrontCartQuery();
       shopperPost<OfferPreview | { available: false }>(
@@ -246,8 +260,8 @@ export function useOfferShop(code: string) {
         { locale, selections },
       )
         .then((data) => {
-          if (!data || !("yourTotal" in data)) return;
-          setFetchedPreview(data);
+          if (!data || !("yourTotal" in data) || key !== latestKey.current) return;
+          setFetchedPreview({ key, data });
           if (data.unavailable.length) {
             setSelections((current) =>
               current.filter(
@@ -257,13 +271,20 @@ export function useOfferShop(code: string) {
             );
           }
         })
-        .catch(() => setFetchedPreview(null));
+        .catch(() => {
+          if (key === latestKey.current) setFetchedPreview(null);
+        });
     }, 350);
     return () => window.clearTimeout(handle);
   }, [shop, selections, code, locale]);
 
-  // No picks, no price preview (an older preview must not linger).
-  const preview = selections.length > 0 ? fetchedPreview : null;
+  // No picks, no price preview (an older preview must not linger). `preview` is the quote for the
+  // current picks only; `shownPreview` keeps the last one's figures while a newer one is on its way.
+  const currentKey = selectionKey(selections);
+  const fresh = fetchedPreview?.key === currentKey ? fetchedPreview.data : null;
+  const preview = selections.length > 0 ? fresh : null;
+  const shownPreview = selections.length > 0 ? (fetchedPreview?.data ?? null) : null;
+  const pending = selections.length > 0 && !fresh;
 
   const productsBySku = useMemo(() => {
     const map = new Map<string, OfferShopProduct>();
@@ -358,10 +379,12 @@ export function useOfferShop(code: string) {
     activeId,
     /** Every group filled and the API says the bundle can be added. */
     ready: unfilled.length === 0 && Boolean(preview?.readyToAdd) && !adding,
-    subtotal: moneyNumber(preview?.subtotalAmount),
-    savings: moneyNumber(preview?.savingsAmount),
+    /** A newer quote is on its way: figures are the last ones (shown with a sweep). */
+    pending,
+    subtotal: moneyNumber(shownPreview?.subtotalAmount),
+    savings: moneyNumber(shownPreview?.savingsAmount),
     // QA-108: the box's total is the pieces less this offer's own saving; other offers are the bag's.
-    total: offerTotal(preview),
-    savingRows: offerSavingRows(preview, moneyNumber(preview?.savingsAmount)),
+    total: offerTotal(shownPreview),
+    savingRows: offerSavingRows(shownPreview, moneyNumber(shownPreview?.savingsAmount)),
   };
 }
