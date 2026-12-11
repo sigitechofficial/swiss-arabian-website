@@ -239,6 +239,11 @@ export function CartPageView() {
                 <div
                   className={`${cartLinesCard} ${linesFlash ? drawerPanelFlash : ""}`}
                 >
+                  {/* QA-122 (owner: "why are these at the bottom and not the top"): as in the drawer, the
+                      free delivery and offer progress comes first, with the products that complete it
+                      right under it; the bag lines follow. */}
+                  <PromotionProgressRail surface="cart" />
+                  <PromotionQuickAdd surface="cart" />
                   {orderedLines.map((line) => {
                     const bundle = bundleLabel(line);
                     return (
@@ -344,7 +349,6 @@ export function CartPageView() {
                       surface="drawer"
                     />
                   )}
-                  <PromotionProgressRail surface="cart" />
                 </div>
               </div>
 
@@ -466,7 +470,6 @@ export function CartPageView() {
                   // The rail's place while its first answer loads: nothing below jumps when it lands.
                   <MissThisSlot />
                 ) : null}
-                <PromotionQuickAdd surface="cart" />
               </div>
               <CartStickyCheckout
                 total={amountPayable ?? total ?? null}

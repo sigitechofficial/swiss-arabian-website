@@ -22,7 +22,7 @@ export function PromotionQuickAdd({
   holdPosition?: boolean;
 }) {
   // Picks, add, analytics and the drawer scroll hold: shared with every brand.
-  const { show, heading, addLabel, products, busy, add, rootRef, trackClick } = usePromotionQuickAdd({ surface, holdPosition });
+  const { show, heading, headingVisible, addLabel, products, busy, add, rootRef, trackClick } = usePromotionQuickAdd({ surface, holdPosition });
   const currency = useMarketCurrency();
   if (!show) return null;
 
@@ -31,9 +31,11 @@ export function PromotionQuickAdd({
     <div className={inDrawer ? cartRecs : "px-0 pt-2 pb-1"} ref={rootRef}>
       <h3
         className={
-          inDrawer
-            ? cartRecsTitle
-            : "mt-0 mb-3 text-caption font-semibold tracking-[0.14em] text-[var(--ink,#241f1b)] uppercase"
+          !headingVisible
+            ? "sr-only"
+            : inDrawer
+              ? cartRecsTitle
+              : "mt-0 mb-3 text-caption font-semibold tracking-[0.14em] text-[var(--ink,#241f1b)] uppercase"
         }
       >
         {heading}
