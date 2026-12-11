@@ -40,62 +40,34 @@ describe("Back closes the open sheet or dialog (UAE-G849)", () => {
     expect(outer).not.toHaveBeenCalled();
   });
 
-  // Live on Azure dev (2026-12-11): Checkout in the bag closed the bag, and the real Back that
-  // took its entry off cancelled the router's navigation to checkout.
-  it("a link inside an open overlay to another page leaves the entry (no Back to cancel it)", async () => {
+  // Live on Azure dev (2026-12-11): closing an overlay took its entry off with history.back(),
+  // which cancelled a navigation started in the same click (the bag's Checkout link, "Switch to
+  // KSA" in the market dialog, the language switch in the phone menu).
+  it("closed on the page, it never moves in the history: its entry is only marked closed", () => {
     const release = trackOverlayInHistory(vi.fn());
-    const dialog = document.createElement("dialog");
-    dialog.setAttribute("open", "");
-    const link = document.createElement("a");
-    link.href = "/checkout";
-    link.addEventListener("click", () => release()); // the bag closes in the same click
-    dialog.appendChild(link);
-    document.body.appendChild(dialog);
-    // Stands in for the router taking over the click (jsdom cannot navigate); added after the
-    // overlay's own window listener, so that one still sees the click as not prevented.
-    const router = (event: Event) => event.preventDefault();
-    window.addEventListener("click", router);
-    link.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true, button: 0 }));
-    window.removeEventListener("click", router);
-    await new Promise((resolve) => setTimeout(resolve, 0));
+    release(); // e.g. the bag closing as its Checkout link starts the navigation
     expect(backSpy).not.toHaveBeenCalled();
-    dialog.remove();
+    expect(window.history.state).toEqual({ page: "A", __overlay: 1, __overlayClosed: true });
   });
 
-  it("a link the page blocked (preventDefault) still takes the entry off", async () => {
-    const release = trackOverlayInHistory(vi.fn());
-    const dialog = document.createElement("dialog");
-    dialog.setAttribute("open", "");
-    const link = document.createElement("a");
-    link.href = "/checkout";
-    link.addEventListener("click", (event) => {
-      event.preventDefault();
-      release();
-    });
-    dialog.appendChild(link);
-    document.body.appendChild(dialog);
-    link.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true, button: 0 }));
-    await new Promise((resolve) => setTimeout(resolve, 0));
-    expect(backSpy).toHaveBeenCalledTimes(1);
-    dialog.remove();
-  });
-
-  it("closed on the page, it takes its entry off so Back goes to the page before", async () => {
+  it("Back from a closed overlay's entry goes on to the page before", () => {
     const release = trackOverlayInHistory(vi.fn());
     release();
-    await new Promise((resolve) => setTimeout(resolve, 0));
+    back({ page: "A" }); // the shopper's Back lands on the page's own entry (same address)
+    expect(backSpy).toHaveBeenCalledTimes(1);
+    back({ page: "before" }); // that step arrives: it stops there
     expect(backSpy).toHaveBeenCalledTimes(1);
   });
 
-  it("opened again at once (React's double mount, a drawer that mounts open) keeps its entry", async () => {
+  it("opened again on its closed entry (React's double mount, a quick reopen) takes it back", () => {
     const pushSpy = vi.spyOn(window.history, "pushState");
     const close = vi.fn();
     const first = trackOverlayInHistory(close);
     first();
     trackOverlayInHistory(close);
-    await new Promise((resolve) => setTimeout(resolve, 0));
-    expect(backSpy).not.toHaveBeenCalled();
     expect(pushSpy).toHaveBeenCalledTimes(1);
+    expect(window.history.state).toEqual({ page: "A", __overlay: 1 });
+    expect(backSpy).not.toHaveBeenCalled();
     expect(close).not.toHaveBeenCalled();
     pushSpy.mockRestore();
   });
@@ -107,13 +79,14 @@ describe("Back closes the open sheet or dialog (UAE-G849)", () => {
     expect(backSpy).not.toHaveBeenCalled();
   });
 
-  it("steps over an overlay entry left behind by a link inside it", async () => {
+  it("steps over an overlay entry left behind by a link inside it, once", () => {
     const release = trackOverlayInHistory(vi.fn());
     window.history.replaceState({ page: "B" }, ""); // a link opened page B; the overlay closed
     release();
-    await new Promise((resolve) => setTimeout(resolve, 0));
     expect(backSpy).not.toHaveBeenCalled();
     back({ page: "A", __overlay: 1 }); // Back from B lands on the stale entry
+    expect(backSpy).toHaveBeenCalledTimes(1);
+    back({ page: "A" }); // the step over it arrives on page A: the shopper stays there
     expect(backSpy).toHaveBeenCalledTimes(1);
   });
 });
