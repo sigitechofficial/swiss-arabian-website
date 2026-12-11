@@ -106,21 +106,28 @@ export const sectionBlock = "py-[clamp(3.5rem,8vw,7rem)]";
 
 export const sectionHead = "mb-[clamp(2rem,5vw,3.5rem)] max-w-[60ch]";
 
+/**
+ * A section's title with its "View all" link. On phones they stay on one row too (QA-44, the
+ * owner: "view all button is going under, and that's taking too much of space").
+ */
 export const sectionHeadRow =
-  "flex max-w-none items-end justify-between gap-6 max-[760px]:flex-col max-[760px]:items-start max-[760px]:gap-3";
+  "flex max-w-none items-end justify-between gap-6 max-[760px]:items-center max-[760px]:gap-3 [&>*:first-child]:min-w-0";
 
 // Homepage section titles (h2) share one look whatever case the admin text was typed in (C117:
 // "NEW LAUNCHES" next to "Shop by categories"): capitals, like the menu.
+// Phones: 18px with tighter letters, so the longest titles ("Shop by fragrance notes") stay on one
+// line beside "View all" (QA-44).
 export const sectionTitle =
-  "my-3 mb-4 text-[clamp(1.6rem,3vw,2.35rem)]! leading-[1.05] font-medium tracking-[0.02em] uppercase max-[767px]:text-title!";
+  "my-3 mb-4 text-[clamp(1.6rem,3vw,2.35rem)]! leading-[1.05] font-medium tracking-[0.02em] uppercase max-[767px]:text-title-sm! max-[767px]:tracking-[0.01em]";
 
 export const sectionTitleFlush = "mt-0 mb-0";
 
 export const lead =
   "max-w-[62ch] text-base leading-[1.7] text-[var(--ink-2,#5b5148)]";
 
+/** Phones: a 12px label with a 44px-tall tap area (padding, not a bigger font; QA-44). */
 export const linkUnderline =
-  "relative pb-0.5 text-label font-semibold tracking-[0.08em] text-copper uppercase after:absolute after:inset-x-0 after:bottom-0 after:h-px after:origin-left after:scale-x-0 after:bg-copper after:transition-transform after:duration-400 after:ease-[cubic-bezier(0.22,0.61,0.36,1)] after:content-[''] hover:after:scale-x-100";
+  "relative pb-0.5 max-[767px]:inline-flex max-[767px]:min-h-11 max-[767px]:items-center max-[767px]:text-caption! max-[767px]:after:bottom-3 text-label font-semibold tracking-[0.08em] text-copper uppercase after:absolute after:inset-x-0 after:bottom-0 after:h-px after:origin-left after:scale-x-0 after:bg-copper after:transition-transform after:duration-400 after:ease-[cubic-bezier(0.22,0.61,0.36,1)] after:content-[''] hover:after:scale-x-100";
 
 export const linkUnderlineLight = "text-white! after:bg-[var(--beige,#e8d8bb)]";
 
