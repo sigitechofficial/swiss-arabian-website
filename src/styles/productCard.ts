@@ -21,11 +21,11 @@ export const gridCard = `${productCard} flex-none`;
 /**
  * A rail card: whole cards and a small, deliberate peek of the next at every width, never a card
  * cut through its picture and name (QA-45 phones, QA-58 tablets; the owner: "the second card
- * cutting out isn't looking good"). 2 + a peek on phones (~154px at 375), 3 + a peek on tablets,
+ * cutting out isn't looking good"). 2 + a peek on phones (~147px at 375, a ~25px peek), 3 + a peek on tablets,
  * 4 + a peek from 1024px. --strip-gap is the rail's gap (productStrip).
  */
 const railCard =
-  "flex-[0_0_calc((100%-4*var(--strip-gap))/4.2)] max-[1023px]:flex-[0_0_calc((100%-3*var(--strip-gap))/3.2)] max-[767px]:flex-[0_0_calc((100%-var(--strip-gap))/2.15)]";
+  "flex-[0_0_calc((100%-4*var(--strip-gap))/4.2)] max-[1023px]:flex-[0_0_calc((100%-3*var(--strip-gap))/3.2)] max-[767px]:flex-[0_0_calc((100%-var(--strip-gap))/2.25)]";
 
 export const stripCard = `${productCard} ${railCard} snap-start motion-reduce:transform-none!`;
 
