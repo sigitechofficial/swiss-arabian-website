@@ -1,5 +1,7 @@
 "use client";
 
+import { useGiftAwards } from "../hooks/useGiftAwards";
+import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import { useApplicablePromotions } from "../hooks/useApplicablePromotions";
 import type { ProgressMark } from "../types/promotions";
 import { usePromotionProgressTracking } from "../hooks/usePromotionProgressTracking";
@@ -31,6 +33,10 @@ export function PromotionProgressRail({
   const { data } = useApplicablePromotions();
   const progress = data?.progress;
   usePromotionProgressTracking(progress, data?.promotions.context.zoneCode ?? null, surface);
+  const t = useShopCopy();
+  // QA-128: the free gifts in the bag, by their catalogue names, for "Free gift unlocked: …".
+  const giftNames = useGiftAwards(data?.promotions ?? null, data?.promotions.context.currencyCode ?? null)
+    .views.flatMap((view) => (view.kind === "awarded" ? view.gifts.map((gift) => gift.title) : []));
 
   if (!progress) return <PromotionUnlockNote surface={surface} />;
   if (
@@ -185,6 +191,13 @@ export function PromotionProgressRail({
         ) : null}
         {note ? (
           <p className="m-0 mt-2 text-caption text-[#6f6152]">{note}</p>
+        ) : null}
+        {view.giftUnlocked && giftNames.length > 0 ? (
+          // QA-128 (owner: "I got a free gift but the UI or wording didn't reflect it").
+          <p className={`m-0 flex items-center gap-1.5 font-sans text-label font-medium text-copper ${progress.primary || note ? "mt-2" : ""}`}>
+            <RewardMarkIcon type="FREE_GIFT" done={false} />
+            <span className="min-w-0">{t("promotions.gift.unlockedNamed", { name: giftNames.join(", ") })}</span>
+          </p>
         ) : null}
       </div>
     );

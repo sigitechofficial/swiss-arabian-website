@@ -20,6 +20,11 @@ export type CompactProgressView =
       /** 0–100 when there are no marks and the primary offer has a meter. */
       meter: number | null;
       note: string | null;
+      /**
+       * QA-128 (owner: "I got a free gift but the UI or wording didn't reflect it"): a free gift was
+       * added. The rail names it ("Free gift unlocked: …") from the gift's catalogue name.
+       */
+      giftUnlocked: boolean;
     };
 
 export function compactProgressView(progress: PromotionProgressRail | null | undefined): CompactProgressView {
@@ -33,6 +38,7 @@ export function compactProgressView(progress: PromotionProgressRail | null | und
   ) {
     return { kind: "none" };
   }
+  const giftUnlocked = progress.unlocked.some((line) => line.mechanic === "GWP");
   // Contract C3/C8: an item-count step left in the secondary lines ("Add 1 more item to get 20%
   // off", the next quantity tier) is the shopper's next action, so it is the note when the primary
   // line is something else, and it keeps a "saved" banner from hiding it.
@@ -41,10 +47,10 @@ export function compactProgressView(progress: PromotionProgressRail | null | und
   const note =
     progress.unlockedSummary || progress.unlocked.find((line) => line.mechanic !== "GWP")?.message || quantityNudge || null;
   const headline = progress.primary?.message ?? note;
-  if (!headline && !progress.marks.length) return { kind: "none" };
+  if (!headline && !progress.marks.length && !giftUnlocked) return { kind: "none" };
   const stillOpen = progress.marks.some((mark) => mark.state !== "complete") || quantityNudge != null;
   const saved = headline != null && /saved\s+\d+\s*%|وفرت\s+\d+/i.test(headline) && !/add\s+\d|أضف/i.test(headline) && !stillOpen;
-  if (saved && headline) return { kind: "saved", headline };
+  if (saved && headline && !giftUnlocked) return { kind: "saved", headline };
   // "Choose a delivery method" has no amount to measure.
   const methodGap = /delivery method|طريقة توصيل/i.test(progress.primary?.message ?? "");
   const meter =
@@ -56,6 +62,7 @@ export function compactProgressView(progress: PromotionProgressRail | null | und
     marks: progress.marks,
     meter,
     note,
+    giftUnlocked,
   };
 }
 
