@@ -173,9 +173,14 @@ export function PdpBuyBar({ product, cartLine, onQuantityChange, offerPrice }: P
               {copy("addToBag")}
               {/* Phones: the price shows just above the bar, so the button stays on one line
                   ("ADD TO BAG · AED 495.00" wrapped onto two at 375 px). */}
+              {/* What this tap adds: the unit price times the quantity chosen (Azure dev QA-11:
+                  at 2 the button still read the price of one, while the bag added two). */}
               {product.price != null ? (
                 <span className="max-[767px]:hidden">
-                  {` · ${formatMoney(offerPrice ?? product.price, product.currency)}`}
+                  {` · ${formatMoney(
+                    Number(offerPrice ?? product.price) * Math.max(1, Number(displayQty) || 1),
+                    product.currency,
+                  )}`}
                 </span>
               ) : null}
             </button>
