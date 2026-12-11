@@ -69,8 +69,9 @@ export function PdpOffers({ product, quantity }: { product: CatalogProduct; quan
           <span className="block text-[11px] font-[700] tracking-[.14em] uppercase text-sapil-accent">
             {t("product.offersEyebrow")} · {t("product.offersCount", { count: offers.length })}
           </span>
-          <span className="block font-[600] text-[16px] leading-[1.25] mt-[2px] truncate">{headline}</span>
-          {subline ? <span className="block text-[13px] text-sapil-ink-2 truncate">{subline}</span> : null}
+          {/* Whole names wrap to two lines (QA-97/QA-78: "Spend more, save…" was cut at 375). */}
+          <span className="block font-[600] text-[16px] leading-[1.25] mt-[2px] line-clamp-2 break-words">{headline}</span>
+          {subline ? <span className="block text-[13px] text-sapil-ink-2 line-clamp-2 break-words">{subline}</span> : null}
         </span>
         <span className="shrink-0 text-[13px] font-[700] text-sapil-accent whitespace-nowrap">{t("product.offersSeeAll")}</span>
       </button>

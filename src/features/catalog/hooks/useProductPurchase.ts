@@ -1,11 +1,11 @@
 "use client";
 
 import { useCallback, useState } from "react";
-import { setQuantityOptimistic, useAddToCart } from "@/features/cart";
+import { useAddToCart } from "@/features/cart";
 import { atLineLimit } from "@/features/cart/utils/lineLimit";
 import { useMarketMerchSettings } from "@/features/markets/hooks/useMarketMerchSettings";
 import { useResetOnChange } from "@/hooks/useResetOnChange";
-import { useCartStore, type CartLine } from "@/stores/useCartStore";
+import type { CartLine } from "@/stores/useCartStore";
 import type { ProductSummary } from "../types/product";
 
 export type AddResult =
@@ -15,21 +15,29 @@ export type AddResult =
   | { status: "full"; maxQuantity: number; limitedBy?: CartLine["limitedBy"] };
 
 /**
- * Product-page buying logic shared by every brand's buy box: the quantity
- * picker (which edits the bag line directly once the product is in the bag),
- * stock / price checks, and Add to bag.
+ * Product-page buying logic shared by every brand's buy box: the quantity picker, stock / price
+ * checks, and Add to bag.
+ *
+ * The picker always means "how many to add" (owner decision 2026-12-11, Sapil plan §4): it starts
+ * at 1 on every product page, Add to bag adds that many, and `inBag` says how many the bag already
+ * holds. Before, once the product was in the bag the picker showed and edited the bag line (it read
+ * 2 on a "fresh" page) while Add to bag added one more, so the number shown and the number added
+ * disagreed. The bag itself is where a line's quantity is changed.
  */
 export function useProductPurchase(product: ProductSummary, cartLine: CartLine | undefined) {
   const [quantity, setQuantity] = useState(1);
-  const updateLocalQuantity = useCartStore((s) => s.updateQuantity);
   const { addToCart } = useAddToCart();
   const { maxQuantityPerLine } = useMarketMerchSettings();
+  /** Units of this product already in the bag. */
+  const inBag = cartLine?.quantity ?? 0;
   /**
-   * The most the picker or the bag line can reach (UAE-G461): the line's own limit from the cart
-   * answer (stock and the market's limit) once it is in the bag, else the market's per-line
-   * limit. Null: no limit (the cart still refuses more than is in stock).
+   * The most one line may hold (UAE-G461): the line's own limit from the cart answer (stock and the
+   * market's limit) once it is in the bag, else the market's per-line limit. Null: no limit (the
+   * cart still refuses more than is in stock).
    */
-  const maxQuantity = cartLine?.maxQuantity ?? maxQuantityPerLine;
+  const lineMax = cartLine?.maxQuantity ?? maxQuantityPerLine;
+  /** The most this page can still add: the line's room left (at least 1 to show; `add` says when it is full). */
+  const maxQuantity = lineMax == null ? null : Math.max(1, lineMax - inBag);
   const capped = useCallback(
     (next: number) => (maxQuantity == null ? next : Math.min(maxQuantity, next)),
     [maxQuantity],
@@ -42,50 +50,23 @@ export function useProductPurchase(product: ProductSummary, cartLine: CartLine |
     product.price == null || product.isSellable === false || product.inStock === false;
   /** No price at all: "Unavailable". */
   const unavailable = product.price == null;
-  const displayQty = cartLine ? cartLine.quantity : quantity;
+  /** What the picker shows: the units Add to bag will add (never more than the room left). */
+  const displayQty = capped(quantity);
 
-  const setLineQuantity = useCallback(
-    (line: CartLine, next: number) => {
-      if (line.remote || line.cartItemId) {
-        setQuantityOptimistic(line.variantId, next);
-      } else {
-        updateLocalQuantity(line.variantId, next);
-      }
-    },
-    [updateLocalQuantity],
-  );
+  const decrease = useCallback(() => setQuantity((current) => Math.max(1, capped(current) - 1)), [capped]);
+  const increase = useCallback(() => setQuantity((current) => capped(current + 1)), [capped]);
 
-  const decrease = useCallback(() => {
-    if (cartLine) {
-      setLineQuantity(cartLine, Math.max(1, cartLine.quantity - 1));
-      return;
-    }
-    setQuantity((current) => Math.max(1, current - 1));
-  }, [cartLine, setLineQuantity]);
-
-  const increase = useCallback(() => {
-    if (cartLine) {
-      setLineQuantity(cartLine, capped(cartLine.quantity + 1));
-      return;
-    }
-    setQuantity((current) => capped(current + 1));
-  }, [capped, cartLine, setLineQuantity]);
-
-  /** Sets the picker (or the bag line) to `next`, from 1 up to the limit. */
+  /** Sets the picker to `next`, from 1 up to the room left. */
   const setDisplayQuantity = useCallback(
-    (next: number) => {
-      const value = Math.max(1, capped(Math.trunc(next)));
-      if (cartLine) setLineQuantity(cartLine, value);
-      else setQuantity(value);
-    },
-    [capped, cartLine, setLineQuantity],
+    (next: number) => setQuantity(Math.max(1, capped(Math.trunc(next)))),
+    [capped],
   );
 
   const add = useCallback((): AddResult => {
     if (cartLine?.maxQuantity != null && atLineLimit(cartLine)) {
       return { status: "full", maxQuantity: cartLine.maxQuantity, limitedBy: cartLine.limitedBy };
     }
-    const units = cartLine ? 1 : quantity;
+    const units = displayQty;
     void addToCart({
       sku: product.sku,
       variantId: product.variantId,
@@ -96,13 +77,16 @@ export function useProductPurchase(product: ProductSummary, cartLine: CartLine |
       currency: product.currency,
       quantity: units,
     });
+    // The next tap starts again from 1.
+    setQuantity(1);
     return { status: "added", quantity: units };
-  }, [addToCart, cartLine, product, quantity]);
+  }, [addToCart, cartLine, displayQty, product]);
 
   return {
     needsAlert,
     unavailable,
     displayQty,
+    inBag,
     canDecrease: displayQty > 1,
     maxQuantity,
     canIncrease: maxQuantity == null || displayQty < maxQuantity,
