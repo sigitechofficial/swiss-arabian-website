@@ -325,3 +325,35 @@ describe("a bar in the header's announcement slot (QA-90)", () => {
     expect(screen.getByRole("button", { name: "Close" })).toBeInTheDocument();
   });
 });
+
+describe("a bar tied to an offer opens the offer (owner, 2026-12-11)", () => {
+  const bar: OnsiteDesign = {
+    ...design,
+    layout: { ...design.layout, type: "bar", position: "top" },
+    blocks: [{ id: "t", type: "text", text: { en: "Spend more, save more" }, size: 14, weight: 600, color: "#ffffff" }],
+  };
+
+  it("makes the whole line a link to the offer's page when the bar has no link of its own", () => {
+    const resolved = { ...resolveDesign(bar, "en"), offerHref: "/offers/SPEND" };
+    render(<OnsiteDesignView design={resolved} device="mobile" frame="slot" onClose={vi.fn()} />);
+    expect(screen.getByRole("link", { name: /Spend more, save more/ })).toHaveAttribute("href", "/offers/SPEND");
+    expect(screen.getByRole("button", { name: "Close" })).toBeInTheDocument();
+  });
+
+  it("keeps the admin's own link", () => {
+    const own: OnsiteDesign = { ...bar, blocks: [...bar.blocks, design.blocks[3]] };
+    render(<OnsiteDesignView design={{ ...resolveDesign(own, "en"), offerHref: "/offers/SPEND" }} device="desktop" frame="slot" onClose={vi.fn()} />);
+    expect(screen.getByRole("link", { name: "Shop now" })).toHaveAttribute("href", "/products");
+    expect(screen.queryByRole("link", { name: /Spend more/ })).toBeNull();
+  });
+});
+
+describe("campaign links follow the page's market and language", () => {
+  it("adds the prefix to site paths and leaves other links as written", async () => {
+    const { withLocalLinks } = await import("./onsiteDesign");
+    const localize = (href: string) => (href.startsWith("/") ? `/~URD1/ar${href}` : href);
+    const out = withLocalLinks({ ...resolveDesign(design, "en"), offerHref: "/offers/SPEND" }, localize);
+    expect(out.offerHref).toBe("/~URD1/ar/offers/SPEND");
+    expect(out.blocks.find((block) => block.id === "cta")).toMatchObject({ href: "/~URD1/ar/products" });
+  });
+});

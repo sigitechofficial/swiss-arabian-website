@@ -32,6 +32,7 @@ import {
 } from "react";
 import {
   countdownParts,
+  hasOwnLink,
   type OnsiteDevice,
   type OnsiteDesignLayout,
   type ResolvedBlock,
@@ -997,6 +998,24 @@ export function OnsiteDesignView({
     </button>
   ) : null;
 
+  // A bar tied to an offer with no link of its own opens the offer: the whole line is the link.
+  const barLink = inSlot && !isEditing && design.offerHref && !hasOwnLink(design) ? design.offerHref : null;
+  const contentView = barLink ? (
+    <a
+      href={barLink}
+      onClick={() => onCta?.()}
+      data-onsite-cta
+      style={{ ...content, color: "inherit", textDecoration: "none" }}
+    >
+      {blocks.map((block) => (
+        <BlockView key={block.id} block={block} layout={layout} editing={false} onClose={onClose} onCta={onCta} ctx={ctx} inBar />
+      ))}
+      <span aria-hidden style={{ fontSize: 18, lineHeight: 1, flexShrink: 0 }}>
+        {design.rtl ? "‹" : "›"}
+      </span>
+    </a>
+  ) : null;
+
   const boxView = (
     <div
       role={isModal ? undefined : isPopup ? "dialog" : "region"}
@@ -1018,7 +1037,7 @@ export function OnsiteDesignView({
       {close}
       {/* A bar is too slim for a picture. */}
       {mediaView && !isBar ? mediaView : null}
-      <div style={content}>
+      {contentView ?? <div style={content}>
         {(inSlot && mobile && !expanded ? blocks.filter((block) => block.type === "text" || block.type === "countdown").slice(0, 2) : blocks).map((block) => (
           <Selectable key={block.id} id={block.id} editing={editing} inline={isBar && !mobile}>
             <BlockView block={block} layout={layout} editing={isEditing} onClose={onClose} onCta={onCta} ctx={ctx} inBar={inSlot && !expanded} />
@@ -1037,7 +1056,7 @@ export function OnsiteDesignView({
             </svg>
           </button>
         ) : null}
-      </div>
+      </div>}
     </div>
   );
 
