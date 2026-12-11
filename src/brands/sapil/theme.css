@@ -87,6 +87,8 @@
   --sapil-accent: #16305c;
   --sapil-accent-2: #22447d;
   --sapil-accent-soft: #e7ebf3;
+  /* the Sapil logo blue: every add-to-bag button (white on it is 7:1) */
+  --sapil-logo-blue: #005696;
   /* nine pastels */
   --sapil-p-pink: #fbe5ee;
   --sapil-p-peach: #fdebe1;
@@ -148,6 +150,7 @@
   --color-sapil-accent: var(--sapil-accent);
   --color-sapil-accent-2: var(--sapil-accent-2);
   --color-sapil-accent-soft: var(--sapil-accent-soft);
+  --color-sapil-logo-blue: var(--sapil-logo-blue);
   --color-sapil-p-pink: var(--sapil-p-pink);
   --color-sapil-p-peach: var(--sapil-p-peach);
   --color-sapil-p-butter: var(--sapil-p-butter);

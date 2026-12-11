@@ -200,8 +200,8 @@ export function MoodWheel({ eyebrow, heading, spinLabel, moods }: { eyebrow: str
               ))}
             </ul>
             {sellable.length > 1 && currency ? (
-              <Button onClick={() => add(mood.id, sellable)} className={cx(added === mood.id && "!bg-sapil-ok")}>
-                {t("home.moodAddAll", { count: sellable.length, price: price(total, currency) })}
+              <Button variant="bag" onClick={() => add(mood.id, sellable)}>
+                {added === mood.id ? t("product.added") : t("home.moodAddAll", { count: sellable.length, price: price(total, currency) })}
               </Button>
             ) : null}
           </div>

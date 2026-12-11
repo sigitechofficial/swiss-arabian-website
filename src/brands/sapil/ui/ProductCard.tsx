@@ -2,6 +2,7 @@ import type { ElementType, ReactNode } from "react";
 import {
   cx,
   DefaultLink,
+  CheckIcon,
   PlusIcon,
   tintStyle,
   type SapilLinkComponent,
@@ -38,7 +39,7 @@ export type ProductCardProps = {
   shape?: "bottle" | "gift" | "deo";
   /** adds the round + button (shown at ≤749px, as v9) */
   onAdd?: () => void;
-  /** green "added" state of the + button */
+  /** "added" state of the + button (stays Sapil blue; the pill shows `addedText`) */
   added?: boolean;
   /** "Shop Now" pill that rises on hover */
   quickLabel?: string;
@@ -144,15 +145,15 @@ export function ProductCard({
               addText
                 ? cx(
                     "absolute end-[12px] bottom-[12px] z-[4] h-[36px] min-w-[64px] px-[16px] rounded-full hidden max-749:inline-flex items-center justify-center text-[13px] font-[600] text-sapil-white shadow-[0_6px_14px_-8px_rgba(20,40,80,.55)] [transition:background_.2s,transform_.18s] active:[transform:scale(.95)]",
-                    added ? "bg-sapil-ok" : "bg-sapil-accent",
+                    "border border-sapil-logo-blue bg-sapil-logo-blue hover:bg-sapil-white hover:text-sapil-logo-blue",
                   )
                 : cx(
-                    "absolute end-[14px] bottom-[14px] z-[4] w-[48px] h-[48px] rounded-full border border-sapil-white hidden max-749:grid place-items-center [transition:background_.2s,color_.2s] [&_svg]:w-[20px] [&_svg]:h-[20px]",
-                    added ? "bg-sapil-ok text-sapil-white" : "bg-sapil-white text-sapil-accent hover:bg-sapil-ink hover:text-sapil-white",
+                    "absolute end-[14px] bottom-[14px] z-[4] w-[48px] h-[48px] rounded-full hidden max-749:grid place-items-center [transition:background_.2s,color_.2s] [&_svg]:w-[20px] [&_svg]:h-[20px]",
+                    "bg-sapil-logo-blue text-sapil-white border border-sapil-logo-blue hover:bg-sapil-white hover:text-sapil-logo-blue",
                   )
             }
           >
-            {addText ? (added && addedText ? addedText : addText) : <PlusIcon />}
+            {addText ? (added && addedText ? addedText : addText) : added ? <CheckIcon /> : <PlusIcon />}
           </button>
         )}
       </div>
