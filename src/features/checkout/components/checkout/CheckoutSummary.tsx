@@ -1,6 +1,8 @@
 "use client";
 
+import { useRef } from "react";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
+import { useStickyFit } from "@/hooks/useStickyFit";
 import { StaffDiscountSummary } from "@/features/employeeBenefits/components/StaffDiscountSummary";
 import { readEmployeeCheckout, staffDiscountPaymentBlocked } from "@/features/employeeBenefits/types/employeeCheckout";
 import { EarnPreviewNote } from "@/features/loyalty/components/EarnPreviewNote";
@@ -101,9 +103,15 @@ export function CheckoutSummary({
     readLoyaltyRedemption(promoSnapshot, session?.promotionSnapshot, session?.promotions) ??
     cartLoyalty;
 
+  const summaryRef = useRef<HTMLElement | null>(null);
+  const stickyTop = useStickyFit(summaryRef);
+
   return (
     <aside
+      ref={summaryRef}
       className={`${checkoutSummary} ${open ? checkoutSummaryOpen : ""}`}
+      // Sticks at the top when it fits the window, else by its bottom so the total stays in view.
+      style={stickyTop != null ? { top: stickyTop } : undefined}
       id="checkout-summary"
       aria-label={t("orders.summary")}
     >
@@ -111,7 +119,8 @@ export function CheckoutSummary({
       <ScrollMoreList
         label={t("checkout.summary.itemsRegion")}
         moreLabel={t("checkout.summary.moreItems")}
-        frameClassName={checkoutLinesFrame}
+        // About three lines on desktop, more scroll inside: the card itself is never capped (useStickyFit).
+        frameClassName={`${checkoutLinesFrame} min-[861px]:max-h-[22rem]`}
         minHeight={144}
       >
       <div className={checkoutLines} id="checkout-lines">

@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { GiftChoiceHost } from "@/features/promotions/components/GiftChoiceHost";
 import { SkipLink } from "../SkipLink";
-import { siteHeaderSpacer, skipLink } from "@/styles/siteChrome";
+import { skipLink } from "@/styles/siteChrome";
 import { LazyOverlays } from "../LazyOverlays";
 import { SiteHeader } from "../SiteHeader";
 import { CheckoutFooter, CheckoutHeader } from "./CheckoutChrome";
@@ -15,13 +15,14 @@ import { CheckoutFooter, CheckoutHeader } from "./CheckoutChrome";
 export function CheckoutShell({ children }: { children: ReactNode }) {
   return (
     // Owner, 2026-12-11 ("yes ... for desktop"): on desktop the full store header (menu, search, bag);
-    // phones and tablets keep the slim checkout header. Below lg the header is not fixed, so the page's
-    // sticky parts sit at the top (--site-header-h 0); on desktop they sit under the store header.
-    <div className="flex min-h-dvh flex-col bg-[var(--cream)] font-sans text-[var(--ink)] max-lg:[--site-header-h:0px]">
+    // phones and tablets keep the slim checkout header.
+    // The store header is in the page's flow here (not fixed): it scrolls away like the top of a page,
+    // so the order summary keeps the whole screen height for its sticky column. Pinned, it took 185px
+    // and the summary's totals spilled below its card (owner screenshots, 2026-12-11).
+    <div className="flex min-h-dvh flex-col bg-[var(--cream)] font-sans text-[var(--ink)] [--site-header-h:0px]">
       <SkipLink className={skipLink} />
-      <div className="hidden lg:contents">
+      <div className="hidden lg:block [&_[data-navbar]]:static!">
         <SiteHeader key="site-header" variant="minimal" />
-        <div className={siteHeaderSpacer} aria-hidden="true" />
       </div>
       <div className="lg:hidden">
         <CheckoutHeader />
