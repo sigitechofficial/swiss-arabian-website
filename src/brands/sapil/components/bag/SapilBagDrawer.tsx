@@ -1,6 +1,5 @@
 "use client";
 
-import { TabbyPromoSnippet } from "@/features/payments/tabby/TabbyPromoSnippet";
 import { useCallback } from "react";
 import { useBag } from "@/features/cart/hooks/useBag";
 import { useMarketDelivery } from "@/features/markets/hooks/useMarketDelivery";
@@ -19,7 +18,6 @@ import { SapilBagDrawerView } from "./SapilBagDrawerView";
 import { SapilPromoProgress } from "./SapilPromoProgress";
 import { SapilAppliedOffers } from "./SapilAppliedOffers";
 import { SapilEmptyBagPicks, SapilQuickAdd } from "./SapilBagPicks";
-import { ReturnTermsNote } from "@/features/afterSales/components/ReturnTermsNote";
 import { SapilPaymentConfirming } from "./SapilPaymentConfirming";
 
 /**
@@ -113,23 +111,13 @@ export function SapilBagDrawer() {
       }
       promoNote={progress ? <SapilPromoProgress surface="drawer" /> : undefined}
       // As on Swiss Arabian: picks that unlock the next reward, offers applied,
-      // suggestions in an empty bag, and the return terms line.
+      // suggestions in an empty bag.
       afterLines={<SapilQuickAdd surface="drawer" holdPosition />}
       applied={<SapilAppliedOffers showEnds />}
       emptyExtra={<SapilEmptyBagPicks surface="empty-drawer" active={open} />}
-      termsNote={
-        <ReturnTermsNote
-          className="text-[12px] leading-[1.5] text-sapil-muted text-center mt-[10px]"
-          linkClassName="font-[600] text-sapil-accent underline underline-offset-[3px]"
-        />
-      }
       pointsNote={pointsNote}
       notice={<SapilPaymentConfirming className="mt-[14px]" />}
-      payLater={
-        bag.quotePending || bag.allUnavailable || bag.amountDue == null || !bag.currency ? undefined : (
-          <TabbyPromoSnippet amount={bag.amountDue} currency={bag.currency} source="cart" />
-        )
-      }
+      // No Tabby box and no returns note in the drawer (QA-56, QA-59): the bag page keeps them.
       checkoutHref="/checkout"
       checkoutBlocked={bag.checkoutBlocked}
       syncing={bag.syncing}

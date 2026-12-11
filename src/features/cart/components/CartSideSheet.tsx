@@ -2,7 +2,6 @@
 
 import { RecommendationSection } from "@/components/shared/RecommendationSection";
 import { CartPaymentConfirmingNotice } from "./CartPaymentConfirmingNotice";
-import { CartTabbyPromo } from "./CartTabbyPromo";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { LocaleLink } from "@/lib/i18n/LocaleLink";
 import { SideSheet } from "@/components/ui/SideSheet";
@@ -85,7 +84,6 @@ import {
   drawerTotalRow,
   drawerViewLink,
 } from "@/styles/cartChrome";
-import { ReturnTermsNote } from "@/features/afterSales/components/ReturnTermsNote";
 
 export function CartSideSheet() {
   const copy = useShopCopy();
@@ -251,6 +249,13 @@ export function CartSideSheet() {
           </button>
         </header>
         <CartPaymentConfirmingNotice compact />
+        {/* Free delivery and offer progress first, under the title (QA-60, the owner: as on the
+            live store, the shopper sees it before the items). */}
+        {lines.length > 0 ? (
+          <div className="border-b border-[var(--line)] px-5 py-3 max-[767px]:px-4">
+            <PromotionProgressRail surface="drawer" inset={false} />
+          </div>
+        ) : null}
 
         <div className={drawerBody}>
           {lines.length > 0 ? null : (
@@ -449,7 +454,6 @@ export function CartSideSheet() {
         {/* Nothing to total or check out while the bag is empty. */}
         {lines.length > 0 ? (
           <footer className={drawerFoot}>
-            <PromotionProgressRail surface="drawer" inset={false} />
             <OnSaleNote />
             <div className={drawerTotalRow}>
               <span>{copy("orders.total")}</span>
@@ -461,10 +465,8 @@ export function CartSideSheet() {
                     : formatMoney(amountDue, currency)}
               </strong>
             </div>
-            {/* Tabby's official snippet for the bag total (Tabby QA); only where checkout offers Tabby. */}
-            {quotePending || allUnavailable || amountDue == null || !currency ? null : (
-              <CartTabbyPromo amount={amountDue} currency={currency} className="mb-3" />
-            )}
+            {/* No Tabby box in the drawer (QA-56, the owner); the bag page, product page and
+                checkout keep Tabby's snippet. */}
             {quotePending ? null : <LoyaltyDrawerNote />}
             {quotePending || !earnPreview.preview?.enabled ? null : (
               <div className="mb-3 flex items-center gap-1.5 font-sans text-label text-[#8a7d72] [&_.loyalty-earn-note]:m-0 [&_.loyalty-earn-note]:font-sans [&_.loyalty-earn-note]:text-label [&_.loyalty-earn-note]:text-[#8a7d72]">
@@ -520,7 +522,7 @@ export function CartSideSheet() {
                 {syncing ? copy("cart.page.updating") : copy("pages.title.checkout")}
               </LocaleLink>
             </div>
-            <ReturnTermsNote className="mt-2 text-center text-caption leading-snug text-sa-muted" />
+            {/* The returns note lives on the bag page; checkout carries the legal line (QA-59). */}
           </footer>
         ) : null}
       </div>
