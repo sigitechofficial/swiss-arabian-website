@@ -156,7 +156,7 @@ export function SapilOfferPage({ code }: { code: string }) {
                         <button
                           type="button"
                           className="absolute top-[6px] end-[6px] grid size-[24px] place-items-center rounded-full bg-sapil-white text-sapil-ink shadow-sapil hover:text-sapil-sale"
-                          aria-label={t("offers.remove", { name: product?.title ?? chosen.sku })}
+                          aria-label={shared("bundle.removeOne", { name: product?.title ?? chosen.sku })}
                           onClick={() => offer.removeSelection(group.id, chosen.sku)}
                         >
                           <svg viewBox="0 0 20 20" className="size-[10px]" fill="none" aria-hidden="true">
@@ -253,8 +253,12 @@ export function SapilOfferPage({ code }: { code: string }) {
               </h2>
               <ul className="list-none grid grid-cols-4 gap-x-[24px] gap-y-[36px] max-900:grid-cols-2 max-900:gap-x-[12px]">
                 {group.products.map((product) => {
-                  const selected = offer.isSelected(group.id, product.sku);
+                  const count = offer.pickedCount(group.id, product.sku);
+                  const selected = count > 0;
                   const disabled = !product.inStock || (full && !selected);
+                  // QA-117 (owner: "Yes, allow repeats"): in a group of several pieces a product can be
+                  // picked again; its card shows how many are in the bundle from the first pick, with − and +.
+                  const repeats = group.selectionMode === "many" && (group.requiredQuantity ?? 2) > 1;
                   const amount = moneyNumber(product.amount);
                   const price = amount == null ? product.price : money(amount, currency);
                   return (
@@ -269,18 +273,43 @@ export function SapilOfferPage({ code }: { code: string }) {
                         badge={product.inStock ? undefined : t("offers.soldOut")}
                         LinkComponent={SapilLink}
                       />
-                      <Button
-                        variant="add"
-                        done={selected}
-                        className="mt-[12px] w-full disabled:opacity-50 disabled:cursor-not-allowed"
-                        aria-pressed={selected}
-                        disabled={disabled}
-                        onClick={() =>
-                          selected ? offer.removeSelection(group.id, product.sku) : offer.choose(group, product)
-                        }
-                      >
-                        {!product.inStock ? t("offers.soldOut") : selected ? t("offers.added") : t("offers.add")}
-                      </Button>
+                      {repeats && selected ? (
+                        <div className="mt-[12px] flex h-[44px] w-full items-center justify-between rounded-full border border-sapil-accent bg-sapil-white text-sapil-accent">
+                          <button
+                            type="button"
+                            className="grid size-[44px] shrink-0 place-items-center rounded-full text-[18px] leading-none hover:bg-sapil-accent-soft"
+                            aria-label={shared("bundle.removeOne", { name: product.title })}
+                            onClick={() => offer.removeSelection(group.id, product.sku)}
+                          >
+                            −
+                          </button>
+                          <span className="min-w-0 truncate text-[13px] font-[600]" aria-live="polite">
+                            {shared("bundle.inBundle", { count })}
+                          </span>
+                          <button
+                            type="button"
+                            className="grid size-[44px] shrink-0 place-items-center rounded-full text-[18px] leading-none hover:bg-sapil-accent-soft disabled:cursor-not-allowed disabled:opacity-35"
+                            aria-label={shared("bundle.addOne", { name: product.title })}
+                            disabled={full || !product.inStock}
+                            onClick={() => offer.choose(group, product)}
+                          >
+                            +
+                          </button>
+                        </div>
+                      ) : (
+                        <Button
+                          variant="add"
+                          done={selected}
+                          className="mt-[12px] w-full disabled:opacity-50 disabled:cursor-not-allowed"
+                          aria-pressed={selected}
+                          disabled={disabled}
+                          onClick={() =>
+                            selected ? offer.removeSelection(group.id, product.sku) : offer.choose(group, product)
+                          }
+                        >
+                          {!product.inStock ? t("offers.soldOut") : selected ? t("offers.added") : t("offers.add")}
+                        </Button>
+                      )}
                     </li>
                   );
                 })}
