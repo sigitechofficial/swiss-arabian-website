@@ -411,6 +411,8 @@ export function MarketProvider({ children }: { children: ReactNode }) {
         selectMarket(id, { ...fallbackCatalogContext(id), languageCode: pathLanguage });
       }
       writeZoneCookie(id);
+      // This market's own bag (each market keeps its own, QA-17): read it now the cookie names it.
+      void useCartStore.persist.rehydrate();
       // On the shared address the choice is kept on the brand's domain too: the
       // root domain reads it first (a market link may have left another there).
       if (!marketsQuery.data?.siteMarketCode) {

@@ -16,7 +16,9 @@ import {
   readPromotionSnapshot,
   type PromotionSnapshotV1,
 } from "@/features/promotions/types/promotions";
-import { brandScopedStorage } from "@/lib/storefront/brandStorage";
+import { marketScopedStorage } from "@/lib/storefront/brandStorage";
+import { parseMarketLink } from "@/lib/site/marketLink";
+import { readZoneCookie } from "@/features/markets/utils/zoneCookie";
 
 export type CartLine = {
   cartItemId?: string;
@@ -107,6 +109,12 @@ type CartState = {
 };
 
 type PersistedCartState = Pick<CartState, "lines">;
+
+/** The market whose bag this page shows: the address segment (`/~KSA/...`), else the chosen market. */
+function currentCartMarket(): string | null {
+  if (typeof window === "undefined") return null;
+  return parseMarketLink(window.location.pathname)?.zoneCode ?? readZoneCookie();
+}
 
 export const useCartStore = create<CartState>()(
   persist<CartState, [], [], PersistedCartState>(
@@ -304,7 +312,8 @@ export const useCartStore = create<CartState>()(
     }),
     {
       name: "sa-cart-v2",
-      storage: createJSONStorage(() => brandScopedStorage()),
+      // One bag per market (QA-17): the market in the address (`/~KSA`), else the chosen one.
+      storage: createJSONStorage(() => marketScopedStorage(currentCartMarket)),
       partialize: (state) => ({ lines: state.lines }),
     },
   ),
