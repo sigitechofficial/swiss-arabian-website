@@ -1,6 +1,6 @@
 "use client";
 
-import { formatPriceText } from "@/lib/format/money";
+import { itemPrice } from "../utils/itemPrice";
 
 import { RecommendationSection } from "@/components/shared/RecommendationSection";
 import type { ReactNode } from "react";
@@ -181,9 +181,9 @@ export function ProductCompanions({
                         <p className="m-0 font-[family-name:var(--font-display)] text-body-lg leading-snug text-[#2a201a]">
                           {product.title}
                         </p>
-                        {product.price ? (
+                        {itemPrice(product, currency) ? (
                           <p className="m-0 text-label font-semibold text-copper">
-                            {formatPriceText(product.price)}
+                            {itemPrice(product, currency)}
                           </p>
                         ) : null}
                       </div>

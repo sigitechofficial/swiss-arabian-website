@@ -1,6 +1,7 @@
 "use client";
 
-import { formatPriceText } from "@/lib/format/money";
+import { useMarketCurrency } from "@/features/markets/hooks/useMarketCurrency";
+import { itemPrice } from "../utils/itemPrice";
 
 import { LocaleLink } from "@/lib/i18n/LocaleLink";
 import { Plus } from "lucide-react";
@@ -22,6 +23,7 @@ export function PromotionQuickAdd({
 }) {
   // Picks, add, analytics and the drawer scroll hold: shared with every brand.
   const { show, heading, addLabel, products, busy, add, rootRef, trackClick } = usePromotionQuickAdd({ surface, holdPosition });
+  const currency = useMarketCurrency();
   if (!show) return null;
 
   const inDrawer = surface === "drawer";
@@ -77,8 +79,8 @@ export function PromotionQuickAdd({
                   {product.title}
                 </p>
               )}
-              {product.price ? (
-                <p className={cartRecPrice}>{formatPriceText(product.price)}</p>
+              {itemPrice(product, currency) ? (
+                <p className={cartRecPrice}>{itemPrice(product, currency)}</p>
               ) : null}
             </div>
             <button
