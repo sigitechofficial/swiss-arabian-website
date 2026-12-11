@@ -111,10 +111,13 @@
   --sapil-tile: var(--sapil-p-peach);
   --sapil-mood: var(--sapil-p-pink);
   /* type: next/font sets --font-sapil-* on the same element (see fonts.ts) */
-  /* "Currency Signs" first: the riyal and dirham signs only (src/app/globals.css, UAE-G900). */
-  --sapil-serif: "Currency Signs", var(--font-sapil-fraunces, "Fraunces"), Georgia, serif;
-  --sapil-sans: "Currency Signs", var(--font-sapil-poppins, "Poppins"), system-ui, sans-serif;
-  --sapil-display: "Currency Signs", var(--font-sapil-gloock, "Gloock"), Georgia, serif;
+  /* "Currency Signs" first: the riyal and dirham signs only (src/app/globals.css, UAE-G900).
+     Each script's own face follows the Latin one (fonts.ts): it carries only its script's letters,
+     so Arabic text takes IBM Plex Sans Arabic and Latin words inside it keep the Latin face. */
+  --sapil-script-faces: var(--font-sapil-arabic, "IBM Plex Sans Arabic");
+  --sapil-serif: "Currency Signs", var(--font-sapil-fraunces, "Fraunces"), var(--sapil-script-faces), Georgia, serif;
+  --sapil-sans: "Currency Signs", var(--font-sapil-poppins, "Poppins"), var(--sapil-script-faces), system-ui, sans-serif;
+  --sapil-display: "Currency Signs", var(--font-sapil-gloock, "Gloock"), var(--sapil-script-faces), Georgia, serif;
   /* shape, depth, motion, layout */
   --sapil-r: 16px;
   --sapil-r-sm: 10px;
@@ -278,9 +281,9 @@
   [data-brand="sapil"] button {
     cursor: pointer;
   }
-  /* The host's globals.css gives right-to-left buttons and fields Swiss Arabian's Arabic
-     font ("GE SS"); inside Sapil they keep Sapil's font, like the rest of the page. */
-  html[dir="rtl"] [data-brand="sapil"] :is(button, input, textarea, select) {
+  /* The host's globals.css gives Arabic-script pages' buttons and fields the brand's Arabic font;
+     inside Sapil they keep Sapil's stack (which carries its Arabic face), like the rest of the page. */
+  html[data-script="Arab"] [data-brand="sapil"] :is(button, input, textarea, select) {
     font-family: inherit;
   }
   [data-brand="sapil"] :focus-visible {

@@ -11,3 +11,4 @@ export const Cormorant_Garamond = font;
 export const Fraunces = font;
 export const Gloock = font;
 export const Poppins = font;
+export const IBM_Plex_Sans_Arabic = font;
