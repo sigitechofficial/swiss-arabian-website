@@ -156,8 +156,12 @@ export const shopByRow =
   "relative border-t border-[var(--line)] min-[1201px]:hidden after:pointer-events-none after:absolute after:inset-y-0 after:end-0 after:w-8 after:bg-[linear-gradient(to_left,var(--cream)_15%,transparent)] after:content-[''] rtl:after:bg-[linear-gradient(to_right,var(--cream)_15%,transparent)]";
 export const shopByList =
   "m-0 flex list-none gap-2 overflow-x-auto overscroll-x-contain px-[var(--chrome-edge,1rem)] py-0 pe-8 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden";
+/**
+ * A Shop-by pill: white on the cream row, no border (QA-75, the owner: "remove the borders").
+ * Hover: a light tint. Current page: copper text on a light copper tint. Keyboard focus keeps a ring.
+ */
 export const shopByChip =
-  "inline-flex min-h-11 items-center text-[var(--ink)] no-underline [&>span]:inline-flex [&>span]:h-8 [&>span]:items-center [&>span]:rounded-full [&>span]:border [&>span]:border-[var(--line)] [&>span]:bg-white [&>span]:px-3.5 [&>span]:text-caption [&>span]:font-medium [&>span]:tracking-[0.04em] [&>span]:whitespace-nowrap [&>span]:uppercase hover:[&>span]:border-copper aria-[current=page]:[&>span]:border-copper aria-[current=page]:[&>span]:text-copper";
+  "inline-flex min-h-11 items-center rounded-full text-[var(--ink)] no-underline outline-none [&>span]:inline-flex [&>span]:h-8 [&>span]:items-center [&>span]:rounded-full [&>span]:bg-white [&>span]:px-3.5 [&>span]:text-caption [&>span]:font-medium [&>span]:tracking-[0.04em] [&>span]:whitespace-nowrap [&>span]:uppercase [&>span]:transition-colors hover:[&>span]:bg-[var(--cream-2)] aria-[current=page]:[&>span]:bg-[color-mix(in_oklab,var(--copper)_12%,white)] aria-[current=page]:[&>span]:text-copper focus-visible:[&>span]:ring-2 focus-visible:[&>span]:ring-copper";
 
 export const primaryNav =
   "relative block border-t border-[#ecdfc9] max-[1200px]:hidden min-[1201px]:pt-[0.35rem]";

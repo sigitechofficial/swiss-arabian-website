@@ -23,7 +23,7 @@ export type MoneyAmount = number | string;
  * How a formatted amount reads.
  *
  * - `"code"` (default): the storefront's house style, "KWD 10.120": the ISO code, a
- *   space, then the amount with Latin digits, a "." decimal point and no grouping;
+ *   space, then the amount with Latin digits, a "." decimal point and "," between thousands;
  *   dirhams and riyals with their sign instead of the code (see `CURRENCY_SIGNS`). It is
  *   the same in every page language, so it needs no locale.
  * - `"localized"`: the page language's own currency format (`Intl`, currency sign
@@ -275,9 +275,17 @@ function resolve(amount: MoneyAmount, currency: string | null | undefined, trimW
   return { code, digits, valid: read != null, value, minimumDigits };
 }
 
-/** "250.00", "10.120", "63": Latin digits, "." decimal, no grouping (the house style's number). */
+/**
+ * "250.00", "10.120", "2,565.94": Latin digits, "." decimal, "," between thousands (the house
+ * style's number; grouping added 2026-12-11, the owner, so "2565.94" reads at a glance).
+ */
 function plainNumber(r: Resolved): string {
-  return r.value.toFixed(r.minimumDigits === 0 ? 0 : r.digits);
+  const fixed = r.value.toFixed(r.minimumDigits === 0 ? 0 : r.digits);
+  const [whole, decimals] = fixed.split(".");
+  const sign = whole.startsWith("-") ? "-" : "";
+  const digits = sign ? whole.slice(1) : whole;
+  const grouped = digits.replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+  return decimals == null ? `${sign}${grouped}` : `${sign}${grouped}.${decimals}`;
 }
 
 /** Joins the code and the number the house way ("KWD 10.120"; the sign for AED / SAR; just the number without a code). */
