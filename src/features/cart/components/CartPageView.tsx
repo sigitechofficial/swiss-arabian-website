@@ -284,7 +284,9 @@ export function CartPageView() {
                               <bdi>{line.sizeLabel}</bdi>
                             </p>
                           ) : null}
-                          <LineOfferTags snapshot={promotions} line={line} currency={currency ?? null} className="mt-1" />
+                          {/* QA-113: the offer tags span the row (as in the drawer). In one cell their long names widened
+                              the stepper's column to fit them, leaving Remove a 0px column over the "+". */}
+                          <LineOfferTags snapshot={promotions} line={line} currency={currency ?? null} className="col-span-2 mt-1" />
                           {bundle ? (
                             <p className={cartRowTags}>
                               {bundleTags(bundle).map((tag) => (

@@ -1,6 +1,7 @@
 "use client";
 
-import { formatPriceText } from "@/lib/format/money";
+import { useMarketCurrency } from "@/features/markets/hooks/useMarketCurrency";
+import { itemPrice } from "../utils/itemPrice";
 
 import { useState } from "react";
 import { LocaleLink } from "@/lib/i18n/LocaleLink";
@@ -26,6 +27,7 @@ import {
 
 export function OutOfStockAlternatives({ productId }: { productId: string }) {
   const zoneCode = useUiStore((state) => state.catalogContext?.zoneCode) ?? "";
+  const currency = useMarketCurrency();
   const cartId = useCartStore((state) => state.cartId);
   const setCartFromApi = useCartStore((state) => state.setCartFromApi);
   const setCartOpen = useUiStore((state) => state.setCartOpen);
@@ -70,8 +72,8 @@ export function OutOfStockAlternatives({ productId }: { productId: string }) {
                   ) : (
                     <p className={cartRecName}>{product.title}</p>
                   )}
-                  {product.price ? (
-                    <p className={cartRecPrice}>{formatPriceText(product.price)}</p>
+                  {itemPrice(product, currency) ? (
+                    <p className={cartRecPrice}>{itemPrice(product, currency)}</p>
                   ) : null}
                 </div>
                 <button

@@ -1299,7 +1299,7 @@ export function AssistantWidget({
           onKeyDown={phone ? undefined : closeOnEscape(() => setOpen(false))}
           data-assistant-panel
           // Above the fixed site header (z-200), below on-site pop-ups (z-210/220).
-          className={`fixed inset-x-0 bottom-0 z-[205] flex h-[88dvh] flex-col overflow-hidden rounded-t-[1.25rem] border border-black/[0.08] bg-cream text-brand-ink shadow-[0_30px_80px_-20px_rgba(40,20,10,0.35)] sm:inset-x-auto sm:bottom-[calc(4.75rem+var(--sa-bottom-bar,0px))] sm:end-4 sm:h-[min(calc(100dvh-11rem),46rem)] sm:w-[26rem] sm:rounded-[1.25rem] sa-assistant-pop sa-assistant-font ${assistantFont.variable}`}
+          className={`fixed inset-x-0 bottom-0 z-[205] flex h-[88dvh] flex-col overflow-hidden rounded-t-[1.25rem] border border-black/[0.08] bg-cream text-brand-ink shadow-[0_30px_80px_-20px_rgba(40,20,10,0.35)] sm:inset-x-auto sm:bottom-[calc(4.75rem+var(--sa-bottom-bar,0px)+var(--sa-campaign-bar,0px))] sm:end-4 sm:h-[min(calc(100dvh-11rem),46rem)] sm:w-[26rem] sm:rounded-[1.25rem] sa-assistant-pop sa-assistant-font ${assistantFont.variable}`}
         >
           {/* The one live region: the finished answer, once (the list itself is not live). */}
           <p className="sr-only" role="status" aria-live="polite" aria-atomic="true" data-assistant-live>

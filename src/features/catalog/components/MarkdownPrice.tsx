@@ -25,7 +25,7 @@ export function MarkdownPrice({
   // the badge stays on one line.
   return (
     <span className={`inline-flex max-w-full flex-wrap items-baseline gap-x-[6px] gap-y-0.5 ${className ?? ""}`} data-markdown>
-      <s className="font-medium whitespace-nowrap text-[rgb(33_33_33/0.45)]">
+      <s className="relative font-medium whitespace-nowrap text-[rgb(33_33_33/0.45)]">
         <span className="sr-only">{t("catalog.markdown.wasPrice")} </span>
         <bdi dir="ltr">{formatMoney(markdown.compareAtPrice, currency)}</bdi>
       </s>
@@ -70,7 +70,7 @@ export function PromoPrice({
       <span data-promo-price className="whitespace-nowrap">
         <bdi dir="ltr">{formatMoney(promoPrice, currency)}</bdi>
       </span>
-      <s className={`font-medium whitespace-nowrap text-[rgb(33_33_33/0.45)] ${className ?? ""}`}>
+      <s className={`relative font-medium whitespace-nowrap text-[rgb(33_33_33/0.45)] ${className ?? ""}`}>
         <span className="sr-only">{t("catalog.markdown.wasPrice")} </span>
         <bdi dir="ltr">{formatMoney(markdown?.compareAtPrice ?? price, currency)}</bdi>
       </s>

@@ -1,16 +1,20 @@
 "use client";
 
+import { useRef } from "react";
+
 import { useFailureToast } from "@/components/ui/Toaster";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import { LocaleLink } from "@/lib/i18n/LocaleLink";
 import { formatMoney, formatPriceText } from "@/lib/format/money";
 import { MediaImage } from "@/components/ui/MediaImage";
 import { offerProductPrice as productPrice, useOfferShop } from "../hooks/useOfferShop";
+import { OfferShopBar } from "./OfferShopBar";
 
 /** Swiss Arabian's offer link page (/offers/[code]); logic in `useOfferShop`. */
 export function OfferShop({ code }: { code: string }) {
   const t = useShopCopy();
   const offer = useOfferShop(code);
+  const summaryButtonRef = useRef<HTMLButtonElement | null>(null);
   // U115: a failed "add to bag" is also a toast (the line on the page stays). Before the early returns.
   useFailureToast(offer.status === "ready" && offer.addFailed ? offer.shop?.copy.add : null, { inline: true });
   if (offer.status === "loading") return <p>Loading.</p>;
@@ -52,18 +56,24 @@ export function OfferShop({ code }: { code: string }) {
       .reduce((count, row) => count + row.quantity, 0);
     return sum + Math.min(chosen, group.requiredQuantity ?? 1);
   }, 0);
+  // QA-108: always say what is left and what it unlocks ("Add 2 more to unlock: Save 15% on the
+  // bundle"), whatever other offers show; the disabled button points here.
   const progress =
     unfilled.length === 0
       ? preview?.message || t("bundle.ready")
-      : t("bundle.picked", { picked, required });
+      : t("bundle.addMore", {
+          count: Math.max(required - picked, 1),
+          offer: shop.offer.badge || shop.offer.publicTitle,
+        });
+  const statusId = `offer-status-${code}`;
 
   return (
-    <article className="flex w-full min-w-0 flex-col pb-16">
+    <article className="flex w-full min-w-0 flex-col pb-16 max-[899px]:pb-28">
       <div className="bundle-dock sticky z-30 -mx-[var(--chrome-edge,1rem)] bg-[var(--cream,#faf6ee)] px-[var(--chrome-edge,1rem)] py-3 min-[1200px]:mx-0 min-[1200px]:px-0">
-        <div className="grid items-stretch gap-3 min-[900px]:grid-cols-[minmax(0,1fr)_272px]">
-          <div className="rounded-2xl bg-[#f3ece4] px-5 py-4">
+        <div className="grid grid-cols-[minmax(0,1fr)] items-stretch gap-3 min-[900px]:grid-cols-[minmax(0,1fr)_272px]">
+          <div className="min-w-0 rounded-2xl bg-[#f3ece4] px-5 py-4">
             <header className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
-              <h1 className="m-0 shrink-0 font-[family-name:var(--font-display)] text-display leading-none font-medium tracking-[-0.03em] text-[#1a1a1a]">
+              <h1 className="m-0 min-w-0 [overflow-wrap:anywhere] font-[family-name:var(--font-display)] text-display leading-none font-medium tracking-[-0.03em] text-[#1a1a1a]">
                 {shop.offer.publicTitle || t("bundle.title")}
               </h1>
               <p className="m-0 text-body text-[#5e5852]">
@@ -71,20 +81,30 @@ export function OfferShop({ code }: { code: string }) {
               </p>
             </header>
             <section aria-label={shop.copy.tray}>
-              <ol className="m-0 mt-3.5 flex list-none gap-3 p-0">
-                {shop.groups.map((group) => {
-                  const chosen = selections.find(
-                    (row) => row.groupId === group.id,
-                  );
+              {/* QA-104/106: one tile per piece a group needs ("any 3 minis" = 3 tiles; a mixed set =
+                  one per group), so every pick shows and each can be removed. */}
+              <ol className="m-0 mt-3.5 flex list-none gap-3 overflow-x-auto p-0 pb-1">
+                {shop.groups.flatMap((group) => {
+                  const picks = selections
+                    .filter((row) => row.groupId === group.id)
+                    .flatMap((row) => Array.from({ length: Math.max(1, row.quantity) }, () => row));
+                  const size = Math.max(group.requiredQuantity ?? 1, 1);
+                  return Array.from({ length: size }, (_, index) => ({
+                    group,
+                    chosen: picks[index],
+                    index,
+                    firstEmpty: index === picks.length,
+                  }));
+                }).map(({ group, chosen, index, firstEmpty }) => {
                   const product = chosen
                     ? productsBySku.get(`${group.id}:${chosen.sku}`)
                     : undefined;
-                  const current = activeId === group.id && !chosen;
+                  const current = activeId === group.id && !chosen && firstEmpty;
                   return (
-                    <li key={group.id} className="w-[7.25rem] shrink-0">
+                    <li key={`${group.id}:${index}`} className="w-[5.75rem] shrink-0 min-[560px]:w-[7.25rem]">
                       {chosen ? (
                         <div className="relative">
-                          <span className="grid size-[7.25rem] place-items-center overflow-hidden rounded-xl bg-[#faf7f2]">
+                          <span className="grid size-[5.75rem] place-items-center min-[560px]:size-[7.25rem] overflow-hidden rounded-xl bg-[#faf7f2]">
                             {product?.image ? (
                               <MediaImage
                                 className="h-full w-full object-contain p-1.5"
@@ -123,7 +143,7 @@ export function OfferShop({ code }: { code: string }) {
                           className="block text-inherit no-underline"
                         >
                           <span
-                            className={`grid size-[7.25rem] place-items-center rounded-xl border border-dashed bg-[#faf7f2] text-[#b9aea2] ${current ? "border-[#c4b5a6]" : "border-[#ddd2c6]"}`}
+                            className={`grid size-[5.75rem] place-items-center min-[560px]:size-[7.25rem] rounded-xl border border-dashed bg-[#faf7f2] text-[#b9aea2] ${current ? "border-[#c4b5a6]" : "border-[#ddd2c6]"}`}
                           >
                             <svg
                               viewBox="0 0 20 20"
@@ -156,34 +176,27 @@ export function OfferShop({ code }: { code: string }) {
                   <span>{t("bundle.initialPrice")}</span>
                   <span dir="ltr">{formatMoney(subtotal, currency)}</span>
                 </div>
-                {savingRows.length > 0 ? (
-                  savingRows.map((row) => (
-                    <div
-                      key={row.kind}
-                      className="mt-2 flex items-baseline justify-between gap-3 text-label font-medium text-copper"
-                    >
-                      <span>
-                        {row.kind === "offer"
-                          ? shop.offer.badge || shop.copy.saving || t("bundle.saving")
-                          : shop.copy.otherSavings || t("bundle.otherSavings")}
-                      </span>
-                      <span dir="ltr">
-                        −{row.amount != null ? formatMoney(row.amount, currency) : formatPriceText(row.text)}
-                      </span>
-                    </div>
-                  ))
-                ) : (
-                  <p className="m-0 mt-2 text-label leading-snug text-[#6f675f]">
-                    {progress}
-                  </p>
-                )}
+                {savingRows.map((row) => (
+                  <div
+                    key={row.kind}
+                    className="mt-2 flex items-baseline justify-between gap-3 text-label font-medium text-copper"
+                  >
+                    <span>{shop.offer.badge || shop.copy.saving || t("bundle.saving")}</span>
+                    <span dir="ltr">
+                      −{row.amount != null ? formatMoney(row.amount, currency) : formatPriceText(row.text)}
+                    </span>
+                  </div>
+                ))}
+                <p id={statusId} className="m-0 mt-2 text-label leading-snug text-[#6f675f]" aria-live="polite">
+                  {progress}
+                </p>
                 <div className="mt-3 flex items-baseline justify-between gap-3 border-t border-[#e6dcd2] pt-3 text-body font-semibold tracking-[0.04em] text-[#1c1917] uppercase">
                   <span>{t("bundle.total")}</span>
                   <span dir="ltr">{formatMoney(total, currency)}</span>
                 </div>
               </>
             ) : (
-              <p className="m-0 text-label leading-snug text-[#6f675f]">
+              <p id={statusId} className="m-0 text-label leading-snug text-[#6f675f]" aria-live="polite">
                 {progress}
               </p>
             )}
@@ -194,8 +207,10 @@ export function OfferShop({ code }: { code: string }) {
             ) : null}
             <button
               className={`mt-3 flex min-h-11 w-full items-center justify-center rounded-full border-0 px-3 text-label font-semibold tracking-[0.04em] whitespace-nowrap text-white uppercase ${ready ? "cursor-pointer bg-copper hover:bg-copper-deep" : "cursor-not-allowed bg-[#e7b2a8]"}`}
+              ref={summaryButtonRef}
               type="button"
               disabled={!ready}
+              aria-describedby={statusId}
               onClick={addSelected}
             >
               {shop.copy.add}
@@ -307,6 +322,17 @@ export function OfferShop({ code }: { code: string }) {
           );
         })}
       </div>
+      <OfferShopBar
+        summaryButtonRef={summaryButtonRef}
+        picked={t("bundle.picked", { picked, required })}
+        pickedCount={picked}
+        total={total}
+        currency={currency}
+        label={shop.copy.add}
+        ready={ready}
+        statusId={statusId}
+        onAdd={addSelected}
+      />
     </article>
   );
 }

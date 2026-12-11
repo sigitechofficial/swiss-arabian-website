@@ -154,22 +154,20 @@ describe("offerSavingRows", () => {
     ).toEqual([{ kind: "offer", amount: 180.2, text: "AED 180.20" }]);
   });
 
-  it("splits this offer's saving from other offers, never labelling the sum with the offer", () => {
+  // QA-108: other offers (a spend ladder) stay out of the bundle box; the bag names them.
+  it("shows only this offer's own saving when other offers also apply", () => {
     expect(
       offerSavingRows(
-        { ...preview, offerSaving: "AED 180.20", otherSavings: "AED 90.10", totalSavings: "AED 270.30" },
-        270.3,
+        { ...preview, offerSaving: "AED 1,180.20", otherSavings: "AED 90.10", totalSavings: "AED 1,270.30" },
+        1270.3,
       ),
-    ).toEqual([
-      { kind: "offer", amount: null, text: "AED 180.20" },
-      { kind: "other", amount: null, text: "AED 90.10" },
-    ]);
+    ).toEqual([{ kind: "offer", amount: 1180.2, text: "AED 1,180.20" }]);
   });
 
-  it("leaves out this offer's row while it saves nothing yet", () => {
+  it("has no row while this offer saves nothing yet, even when another offer does", () => {
     expect(
-      offerSavingRows({ ...preview, offerSaving: "AED 0.00", otherSavings: "AED 79.00", totalSavings: "AED 79.00" }, 79),
-    ).toEqual([{ kind: "other", amount: null, text: "AED 79.00" }]);
+      offerSavingRows({ ...preview, offerSaving: "AED 0.00", otherSavings: "AED 5.25", totalSavings: "AED 5.25" }, 5.25),
+    ).toEqual([]);
   });
 
   it("has no rows without a saving", () => {
