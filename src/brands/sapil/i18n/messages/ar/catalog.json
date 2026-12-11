@@ -75,7 +75,6 @@
   "tierTitle": "أقل من",
   "tierCount": "{count} عطرًا حقيقيًا ابتداءً من {price}. اختر سعرك واعثر على عبوتك التالية.",
   "tierShopAll": "تسوّق الكل ({count})",
-  "tierDeliveryNote": "التوصيل مجاني للطلبات فوق {price}",
   "tierStickerTop": "+{price}",
   "tierStickerBottom": "شحن مجاني",
   "tierShelfItem": "{name}، {price}",

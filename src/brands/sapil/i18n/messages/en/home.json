@@ -52,7 +52,7 @@
   "priceChipsLabel": "Shop by price",
   "priceBand": "{min}–{max}",
   "priceCta": "Shop the edit",
-  "freeOver": "Free delivery over",
+  "freeFrom": "Free delivery from {price}",
   "shipsFree": "ships free",
   "morePriceEdits": "More price edits:",
   "shelfItem": "{name}, {price}",

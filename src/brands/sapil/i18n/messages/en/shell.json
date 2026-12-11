@@ -13,7 +13,7 @@
   "shopBy": "Shop by",
   "quickLinks": "Quick links",
   "underPrice": "Under {amount}",
-  "freeDeliveryOver": "Free delivery over {amount}",
+  "freeDeliveryFrom": "Free delivery from {amount}",
   "payOnDelivery": "Pay on delivery",
   "country": "Country",
   "language": "Language",

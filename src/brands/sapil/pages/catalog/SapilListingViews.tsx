@@ -332,7 +332,7 @@ function PriceEditView({
           ctaHref="#products"
           note={
             Number.isFinite(freeOver) && freeOver > 0
-              ? t("catalog.tierDeliveryNote", { price: listing.money(freeOver) })
+              ? t("catalog.tierDeliveryNoteFrom", { price: listing.money(freeOver) })
               : undefined
           }
           sticker={

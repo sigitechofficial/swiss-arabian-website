@@ -108,7 +108,7 @@ describe("SapilChrome", () => {
   it("shows the market's free-delivery and cash-on-delivery note and its price edit chip", () => {
     settings.value = { ...settings.value, freeDeliveryThreshold: 100, cashOnDelivery: true, priceEditTiers: [50, 99, 199] };
     render(<SapilChrome>page</SapilChrome>);
-    expect(screen.getByText(`Free delivery over ${aed("100")} · Pay on delivery`)).toBeInTheDocument();
+    expect(screen.getByText(`Free delivery from ${aed("100")} · Pay on delivery`)).toBeInTheDocument();
     expect(within(screen.getByRole("navigation", { name: "Shop by" })).getByRole("link", { name: `Under ${aed("99")}` })).toHaveAttribute("href", "/products?under=99");
   });
 

@@ -115,41 +115,7 @@ export function SapilBagDrawerView({
   const Link = LinkComponent ?? DefaultLink;
   const empty = lines.length === 0;
 
-  const ship = freeDelivery ? (
-    freeDelivery.state === "unlocked" ? (
-      <FreeDeliveryCard
-        percent={100}
-        unlocked
-        title={freeDelivery.method ? t("bag.shipUnlockedMethod", { method: freeDelivery.method }) : t("bag.shipUnlocked")}
-        detail={freeDelivery.method ? t("bag.shipUnlockedMethodDetail") : t("bag.shipUnlockedDetail")}
-        badge={t("bag.shipFree")}
-        progressLabel={t("bag.shipProgress")}
-      />
-    ) : freeDelivery.state === "start" ? (
-      <FreeDeliveryCard
-        percent={0}
-        title={
-          freeDelivery.method
-            ? t("bag.shipFreeOverMethod", { amount: String(freeDelivery.threshold), method: freeDelivery.method })
-            : t("bag.shipFreeOver", { amount: String(freeDelivery.threshold) })
-        }
-        detail={t("bag.shipStart")}
-        badge="0%"
-        progressLabel={t("bag.shipProgress")}
-      />
-    ) : (
-      <FreeDeliveryCard
-        percent={freeDelivery.percent}
-        title={
-          freeDelivery.method
-            ? t("bag.shipAddMethod", { amount: String(freeDelivery.remaining), method: freeDelivery.method })
-            : t("bag.shipAdd", { amount: String(freeDelivery.remaining) })
-        }
-        detail={t("bag.shipOnOrdersOver", { amount: String(freeDelivery.threshold) })}
-        progressLabel={t("bag.shipProgress")}
-      />
-    )
-  ) : undefined;
+  const ship = freeDelivery ? <SapilFreeDeliveryCard freeDelivery={freeDelivery} /> : undefined;
 
   const footer = empty ? undefined : (
     <>
@@ -360,5 +326,49 @@ function GiftRow({ gift }: { gift: SapilBagGiftData }) {
         </button>
       ) : null}
     </div>
+  );
+}
+
+/**
+ * The free-delivery card (v9 `.ship`) in its three states: an empty bag's invitation, progress, and
+ * unlocked. One component for the drawer and the bag page (Azure decision-5 re-test: the bag page had
+ * none).
+ */
+export function SapilFreeDeliveryCard({ freeDelivery }: { freeDelivery: SapilFreeDelivery }) {
+  const t = useSapilCopy();
+  return (
+    freeDelivery.state === "unlocked" ? (
+      <FreeDeliveryCard
+        percent={100}
+        unlocked
+        title={freeDelivery.method ? t("bag.shipUnlockedMethod", { method: freeDelivery.method }) : t("bag.shipUnlocked")}
+        detail={freeDelivery.method ? t("bag.shipUnlockedMethodDetail") : t("bag.shipUnlockedDetail")}
+        badge={t("bag.shipFree")}
+        progressLabel={t("bag.shipProgress")}
+      />
+    ) : freeDelivery.state === "start" ? (
+      <FreeDeliveryCard
+        percent={0}
+        title={
+          freeDelivery.method
+            ? t("bag.shipFreeFromMethod", { amount: String(freeDelivery.threshold), method: freeDelivery.method })
+            : t("bag.shipFreeFrom", { amount: String(freeDelivery.threshold) })
+        }
+        detail={t("bag.shipStart")}
+        badge="0%"
+        progressLabel={t("bag.shipProgress")}
+      />
+    ) : (
+      <FreeDeliveryCard
+        percent={freeDelivery.percent}
+        title={
+          freeDelivery.method
+            ? t("bag.shipAddMethod", { amount: String(freeDelivery.remaining), method: freeDelivery.method })
+            : t("bag.shipAdd", { amount: String(freeDelivery.remaining) })
+        }
+        detail={t("bag.shipOnOrdersFrom", { amount: String(freeDelivery.threshold) })}
+        progressLabel={t("bag.shipProgress")}
+      />
+    )
   );
 }

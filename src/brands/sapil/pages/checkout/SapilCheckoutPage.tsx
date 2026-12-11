@@ -371,7 +371,7 @@ export function SapilCheckoutPage() {
   const freeOver = marketDelivery.standardFreeOver;
   if (freeOver) {
     trust.push(
-      t("checkout.trustFreeOverMethod", {
+      t("checkout.trustFreeFromMethod", {
         amount: money(freeOver.threshold, marketDelivery.currency),
         method: freeOver.methodName,
       }),
