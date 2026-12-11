@@ -22,9 +22,11 @@ describe("floating product video (UAE-G839)", () => {
     expect(screen.getByRole("button", { name: "Watch the Oud video" })).toBeTruthy();
   });
 
-  it("plays at once on wider screens, in the slot above the assistant's button", () => {
+  it("starts folded on wider screens too, so it never covers Add to bag (QA-8); opens in the slot", () => {
     media.phone = false;
     const { container } = render(<PdpPrVideo {...props} />);
+    expect(container.querySelector("video")).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Watch the Oud video" }));
     const frame = container.querySelector("video")?.parentElement as HTMLElement;
     expect(frame).not.toBeNull();
     expect(frame.style.bottom).toContain("--sa-bottom-bar");
