@@ -13,7 +13,7 @@ import { SapilPageLoading } from "./SapilPageLoading";
 import { SapilFeaturePlaceholder } from "./SapilPlaceholders";
 
 describe("SapilPageLoading", () => {
-  it("is Sapil's (pastel tiles in a Sapil root), not the Swiss Arabian bottle mark", async () => {
+  it("is content-shaped blocks in a Sapil root: no bottle mark, no pulsing tiles, no caps line (QA-102)", async () => {
     const messages = await loadSapilMessages("en");
     const { container } = render(
       <SapilCopyProvider messages={messages}>
@@ -24,7 +24,18 @@ describe("SapilPageLoading", () => {
     expect(status).toHaveAttribute("data-brand", "sapil");
     expect(status).toHaveTextContent("Loading…");
     expect(container.querySelector("img")).toBeNull();
-    expect(container.innerHTML).not.toMatch(/terra|loading-perfume/);
+    expect(container.innerHTML).not.toMatch(/terra|loading-perfume|animate-pulse|uppercase/);
+    expect(status).toHaveAttribute("aria-busy", "true");
+  });
+
+  it("draws the bag's shape with as many lines as the bag holds, at most 4", async () => {
+    const messages = await loadSapilMessages("en");
+    const { container } = render(
+      <SapilCopyProvider messages={messages}>
+        <SapilPageLoading shape="bag" lines={9} />
+      </SapilCopyProvider>,
+    );
+    expect(container.querySelectorAll(".grid-cols-\\[72px_minmax\\(0\\,1fr\\)_auto\\]").length).toBe(4);
   });
 
   it("words what the route is loading, in the page's language", async () => {

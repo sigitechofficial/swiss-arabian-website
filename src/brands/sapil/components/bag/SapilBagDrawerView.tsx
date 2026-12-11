@@ -24,6 +24,8 @@ export type SapilBagLineData = {
   was?: ReactNode;
   tags?: BundleTag[];
   stockNote?: string;
+  /** which offers changed this line's price and by how much (shared LineOfferTags, QA-85) */
+  offerTags?: ReactNode;
 };
 
 export type SapilBagGiftData =
@@ -60,6 +62,8 @@ export type SapilBagDrawerViewProps = {
   subtotalWas?: ReactNode;
   delivery: ReactNode;
   total: ReactNode;
+  /** "Total savings": the sum of the lines' offer tags (QA-85); none when nothing is saved */
+  savings?: { label: string; value: ReactNode } | null;
   /** promotion progress: the tiered rail (SapilPromoProgress) */
   promoNote?: ReactNode;
   /** reward points: using them, or a link to use them on the bag page */
@@ -97,6 +101,7 @@ export function SapilBagDrawerView({
   subtotalWas,
   delivery,
   total,
+  savings,
   promoNote,
   pointsNote,
   payLater,
@@ -139,6 +144,7 @@ export function SapilBagDrawerView({
       <SummaryRow label={t("bag.delivery")} value={delivery} />
       {pointsNote ? <p className="text-[13px] text-sapil-ink-2 mb-[6px]">{pointsNote}</p> : null}
       <SummaryRow label={t("bag.total")} value={total} variant="total" />
+      {savings ? <SummaryRow label={savings.label} value={savings.value} variant="save" /> : null}
       {payLater ? <div className="mb-[10px]">{payLater}</div> : null}
       <Link
         href={checkoutHref}
@@ -238,9 +244,10 @@ export function SapilBagDrawerView({
 
 function LineNotes({ line }: { line: SapilBagLineData }) {
   const t = useSapilCopy();
-  if (!line.tags?.length && !line.stockNote && !line.unavailable) return null;
+  if (!line.offerTags && !line.tags?.length && !line.stockNote && !line.unavailable) return null;
   return (
     <span className="block mt-[6px] text-[12px] leading-[1.4]">
+      {line.offerTags}
       {line.tags?.length ? (
         <span className="flex flex-wrap gap-[4px]">
           {line.tags.map((tag) => (

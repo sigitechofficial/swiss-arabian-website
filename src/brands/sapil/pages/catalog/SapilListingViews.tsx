@@ -117,6 +117,8 @@ function ListingBody({
           loadFailed={listing.loadFailed}
           onRetry={listing.retry}
           empty={<EmptyState hasFilters={listing.hasFilters} t={t} collection={collection} />}
+          // The offers that apply to these products: a pill on each card, a tile between them (QA-103).
+          offers
         />
         <InfiniteMore
           hasNext={listing.hasNextPage}

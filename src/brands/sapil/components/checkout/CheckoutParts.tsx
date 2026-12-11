@@ -352,6 +352,8 @@ export type SummaryLine = {
   quantity: number;
   max?: number;
   meta?: ReactNode;
+  /** which offers changed the line's price (QA-85) */
+  offers?: ReactNode;
   price: ReactNode;
   was?: ReactNode;
 };
@@ -465,6 +467,7 @@ export function OrderSummary({
                   {line.name}
                 </LinkComponent>
                 {line.meta ? <small className="block text-[13px] text-sapil-muted">{line.meta}</small> : null}
+              {line.offers ? <span className="block mt-[4px]">{line.offers}</span> : null}
                 {onQuantity ? (
                   <QuantityStepper
                     variant="compact"

@@ -26,11 +26,13 @@ import { EmptyStatePanel, HelpLinksPanel, type HelpLink } from "../../components
 import { CircleHelp, MessageCircle, ShoppingBag, Truck } from "lucide-react";
 import { SapilPointsBox } from "../../components/checkout/SapilPointsBox";
 import { loyaltyLineFromQuote } from "@/features/loyalty/hooks/useLoyaltyRedemption";
-import { SapilLink, SapilSkeleton, richText, useSapilMoney, useSapilMoneyParts } from "../../components/commerce/shared";
+import { SapilLink, richText, useSapilMoney, useSapilMoneyParts } from "../../components/commerce/shared";
 import { BusyLabel, busyButtonProps, useLastKnown } from "@/components/ui/BusyContent";
 import { useRef } from "react";
 import { listedOfferSaving } from "@/features/promotions/utils/appliedOffers";
 import { SapilStickyCheckout } from "../../components/bag/SapilStickyCheckout";
+import { SapilPageLoading } from "../../components/states/SapilPageLoading";
+import { SapilLineOfferTags, useSapilSavings } from "../../components/bag/SapilOfferTags";
 
 /** Help beside an empty bag (the same panel as the account, tracking and contact pages). */
 const BAG_HELP: HelpLink[] = [
@@ -58,20 +60,14 @@ export function SapilCartPage() {
   // Delivery row: the same as the drawer.
   const ship = useFreeShippingBar();
   const marketDelivery = useMarketDelivery();
+  const savings = useSapilSavings(bag.promotions, bag.currency, money);
   const crumbs = [{ label: t("bag.pageCrumbHome"), href: "/" }, { label: t("bag.pageCrumbBag") }];
   // The summary's own Checkout button: the pinned phone bar shows only while it is out of view.
   const checkoutRef = useRef<HTMLDivElement>(null);
 
   if (!bag.mounted) {
-    return (
-      <Wrap className="w-full pt-[32px] pb-[88px] min-h-[70vh]" aria-busy="true">
-        <SapilSkeleton className="h-[48px] w-[220px] mb-[24px]" />
-        <div className="grid grid-cols-[minmax(0,7fr)_minmax(0,5fr)] gap-[56px] max-900:grid-cols-[minmax(0,1fr)]">
-          <SapilSkeleton className="h-[320px] !rounded-[24px]" />
-          <SapilSkeleton className="h-[320px] !rounded-[28px] max-900:hidden" />
-        </div>
-      </Wrap>
-    );
+    // The bag's own shape while it loads from the browser (QA-102): lines like BagLine, the summary.
+    return <SapilPageLoading shape="bag" lines={bag.itemCount || undefined} fill />;
   }
 
   if (bag.isEmpty) {
@@ -153,6 +149,8 @@ export function SapilCartPage() {
       }),
     });
     if (tax?.kind === "ADDED") rows.push({ key: "tax", label: tax.name, value: money(tax.amount, bag.currency) });
+    // "Total savings": the offers' share of every line, added up (QA-85).
+    if (savings) rows.push({ key: "savings", label: savings.label, value: savings.value, tone: "save" });
   }
   const payable = payableKnown.value;
   const freeDelivery = toFreeDelivery({
@@ -248,13 +246,18 @@ export function SapilCartPage() {
                 },
               }}
               extra={
-                line.tags?.length || line.stockNote || line.unavailable ? (
+                <>
+                <span className="block mt-[6px]">
+                  <SapilLineOfferTags snapshot={bag.promotions} line={byKey.get(line.key)} currency={bag.currency} />
+                </span>
+                {line.tags?.length || line.stockNote || line.unavailable ? (
                   <span className="block mt-[6px] text-[12px] text-sapil-muted">
                     {line.tags?.map((tag) => tag.text).join(" · ")}
                     {line.unavailable ? <span className="block text-sapil-sale">{t("bag.unavailableNote")}</span> : null}
                     {line.stockNote ? <span className="block" role="status">{line.stockNote}</span> : null}
                   </span>
-                ) : null
+                ) : null}
+                </>
               }
             />
           ))}

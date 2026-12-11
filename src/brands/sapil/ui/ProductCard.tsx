@@ -57,6 +57,8 @@ export type ProductCardProps = {
   actions?: ReactNode;
   /** under the price (e.g. "Notify me" when out of stock) */
   footer?: ReactNode;
+  /** the product's offer as a filled pill beside the price (QA-103) */
+  offer?: ReactNode;
   headingLevel?: ElementType;
   LinkComponent?: SapilLinkComponent;
   className?: string;
@@ -95,6 +97,7 @@ export function ProductCard({
   badge,
   actions,
   footer,
+  offer,
   // Product names are not headings (SEO audit p10, p12); a page may still ask for one.
   headingLevel: H = "p",
   LinkComponent = DefaultLink,
@@ -181,7 +184,14 @@ export function ProductCard({
         {showFamily && family && (
           <p className="text-[11px] tracking-[.12em] uppercase text-sapil-muted mt-[2px] mb-[6px]">{family}</p>
         )}
-        <Price variant="card" value={price} was={was} wasLabel={wasLabel} />
+        {offer ? (
+          <div className="flex flex-wrap items-center gap-x-[8px] gap-y-[4px]">
+            <Price variant="card" value={price} was={was} wasLabel={wasLabel} />
+            {offer}
+          </div>
+        ) : (
+          <Price variant="card" value={price} was={was} wasLabel={wasLabel} />
+        )}
         {footer}
       </div>
     </article>
