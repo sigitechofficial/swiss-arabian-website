@@ -371,7 +371,8 @@ export function SapilCheckoutPage() {
     payable == null
       ? { currency: "", amount: "", busy: true }
       : { ...moneyParts(payable, currency), busy: payableKnown.stale };
-  const trust = [t("checkout.trustSecure")];
+  // No "Secure checkout" line in the summary (owner, 2026-12-11); the free-delivery rule stays.
+  const trust: string[] = [];
   // The standard method's own line, named (UAE-G449): never the lowest threshold of all methods.
   const freeOver = marketDelivery.standardFreeOver;
   if (freeOver) {

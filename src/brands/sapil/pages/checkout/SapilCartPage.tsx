@@ -302,7 +302,8 @@ export function SapilCartPage() {
           open
           phoneFirst={false}
           lines={[]}
-          offers={<SapilAppliedOffers showEnds />}
+          // No "· Ends <date>" in the bag summary (owner, 2026-12-11); the offer page and drawer keep it.
+          offers={<SapilAppliedOffers />}
           promo={{
             value: coupon.value,
             onChange: coupon.setCode,
@@ -395,7 +396,8 @@ export function SapilCartPage() {
               />
             </div>
           }
-          trust={[t("bag.pageSecure")]}
+          // No "Secure checkout" line (owner, 2026-12-11).
+          trust={[]}
           LinkComponent={SapilLink}
         />
       </div>
