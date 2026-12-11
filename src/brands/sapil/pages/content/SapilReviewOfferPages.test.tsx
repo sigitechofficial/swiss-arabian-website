@@ -115,6 +115,7 @@ describe("SapilOfferPage", () => {
     addSelected: vi.fn(),
     groupFilled: () => false,
     isSelected: () => false,
+    pickedCount: () => 0,
     unfilled: [group],
     activeId: "g1",
     ready: false,
