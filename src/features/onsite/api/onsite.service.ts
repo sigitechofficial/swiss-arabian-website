@@ -103,6 +103,27 @@ export async function submitOnsiteLead(
   }
 }
 
+/** Visits already reported in this page's life: one report per visit. */
+const reportedNoConsent = new Set<string>();
+
+/**
+ * Campaigns are on here but the shopper has not allowed marketing, so none can show: counted once
+ * per visit for the campaign results ("visitors without marketing consent"). Only the market and
+ * the tab's session id are sent (no visitor id); the server keeps a day-scoped hash of it.
+ */
+export async function reportNoConsentVisit(
+  context: Pick<OnsiteContext, "path" | "locale" | "zoneCode" | "sessionId">,
+): Promise<void> {
+  if (!context.sessionId || !context.zoneCode || reportedNoConsent.has(context.sessionId)) return;
+  reportedNoConsent.add(context.sessionId);
+  await apiPost("/storefront/onsite/no-consent", {
+    path: context.path,
+    locale: context.locale,
+    zoneCode: context.zoneCode,
+    sessionId: context.sessionId,
+  });
+}
+
 export async function recordOnsiteEvent(
   context: OnsiteContext,
   ruleId: string,

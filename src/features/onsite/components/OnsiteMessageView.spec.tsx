@@ -119,3 +119,18 @@ describe("campaign bars are page chrome (QA-90)", () => {
     expect(screen.getByRole("button", { name: "Close" }).className).toContain("size-11");
   });
 });
+
+describe("visits without marketing consent", () => {
+  it("are reported once per visit, with no visitor id", async () => {
+    vi.resetModules();
+    const post = vi.fn().mockResolvedValue({});
+    vi.doMock("@/lib/api/apiClient", () => ({ apiGet: vi.fn(), apiPost: post }));
+    const { reportNoConsentVisit } = await import("../api/onsite.service");
+    const visit = { path: "/", locale: "en", zoneCode: "URD1", sessionId: "s-1" };
+    await reportNoConsentVisit(visit);
+    await reportNoConsentVisit(visit);
+    expect(post).toHaveBeenCalledTimes(1);
+    expect(post).toHaveBeenCalledWith("/storefront/onsite/no-consent", visit);
+    vi.doUnmock("@/lib/api/apiClient");
+  });
+});

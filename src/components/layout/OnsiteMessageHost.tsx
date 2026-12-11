@@ -9,6 +9,7 @@ import {
   decideOnsiteMessage,
   fetchOnsitePage,
   fetchOnsitePreview,
+  reportNoConsentVisit,
   submitOnsiteLead,
   recordOnsiteEvent,
   type OnsiteContext,
@@ -101,6 +102,19 @@ export function OnsiteMessageHost() {
       cancelled = true;
     };
   }, [pathname, zoneCode, localeConfig, place]);
+
+  // Campaigns are on but the shopper has not allowed marketing: none can show. Counted once per
+  // visit for the campaign results; no visitor id is made or sent.
+  useEffect(() => {
+    if (!onsiteOn || marketing || previewTokenFromUrl() || !zoneCode) return;
+    const path = withoutMarketSegment(window.location.pathname);
+    void reportNoConsentVisit({
+      path,
+      locale: localeFromPathname(path, localeConfig),
+      zoneCode,
+      sessionId: getSessionId(),
+    }).catch(() => undefined);
+  }, [onsiteOn, marketing, zoneCode, localeConfig]);
 
   useEffect(() => {
     if (!onsiteOn || !marketing || previewTokenFromUrl()) return;
