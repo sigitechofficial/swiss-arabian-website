@@ -1,6 +1,7 @@
 "use client";
 
 import { listedOfferSaving } from "@/features/promotions/utils/appliedOffers";
+import { SapilLineOfferTags, useSapilSavings } from "../../components/bag/SapilOfferTags";
 import { useShopLocale } from "@/lib/i18n/ShopLocaleProvider";
 import { Select } from "@/components/ui/select/Select";
 import { countryLabel } from "@/features/account/utils/addressDisplay";
@@ -155,6 +156,7 @@ export function SapilCheckoutPage() {
   // U115: a failed action is also a toast (the line on the page stays).
   useFailureToast(checkout.errorMsg, { inline: true });
   const gifts = useGiftAwards(f.promoSnapshot, currency);
+  const savings = useSapilSavings(f.promoSnapshot, currency, money);
 
   const [errors, setErrors] = useState<AddressErrors>({});
   const [billingErrors, setBillingErrors] = useState<AddressErrors>({});
@@ -281,6 +283,7 @@ export function SapilCheckoutPage() {
       quantity: line.quantity,
       max: line.maxQuantity,
       meta: line.sizeLabel && line.sizeLabel !== line.title ? line.sizeLabel : undefined,
+      offers: <SapilLineOfferTags snapshot={f.promoSnapshot} line={line} currency={line.currency ?? currency} />,
       price: money(prices.sale ?? prices.list, line.currency),
       was: prices.sale != null ? money(prices.list, line.currency) : undefined,
     };
@@ -327,6 +330,8 @@ export function SapilCheckoutPage() {
   if (f.shipDiscount > 0) {
     rows.push({ key: "shipdisc", label: t("checkout.deliveryDiscount"), value: `−${money(f.shipDiscount, currency)}`, tone: "save" });
   }
+  // "Total savings": the offers' share of every line, added up (QA-85).
+  if (savings && f.subtotal != null) rows.push({ key: "savings", label: savings.label, value: savings.value, tone: "save" });
   const tax = taxSummary(session?.context?.taxDisplay, f.tax, locale, t("account.odTax"));
   if (tax?.kind === "ADDED") rows.push({ key: "tax", label: tax.name, value: money(tax.amount, currency) });
   const payable = payableKnown.value;

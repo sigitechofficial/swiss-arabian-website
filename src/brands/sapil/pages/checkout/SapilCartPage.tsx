@@ -31,6 +31,7 @@ import { BusyLabel, busyButtonProps, useLastKnown } from "@/components/ui/BusyCo
 import { useRef } from "react";
 import { listedOfferSaving } from "@/features/promotions/utils/appliedOffers";
 import { SapilStickyCheckout } from "../../components/bag/SapilStickyCheckout";
+import { SapilLineOfferTags, useSapilSavings } from "../../components/bag/SapilOfferTags";
 
 /** Help beside an empty bag (the same panel as the account, tracking and contact pages). */
 const BAG_HELP: HelpLink[] = [
@@ -58,6 +59,7 @@ export function SapilCartPage() {
   // Delivery row: the same as the drawer.
   const ship = useFreeShippingBar();
   const marketDelivery = useMarketDelivery();
+  const savings = useSapilSavings(bag.promotions, bag.currency, money);
   const crumbs = [{ label: t("bag.pageCrumbHome"), href: "/" }, { label: t("bag.pageCrumbBag") }];
   // The summary's own Checkout button: the pinned phone bar shows only while it is out of view.
   const checkoutRef = useRef<HTMLDivElement>(null);
@@ -153,6 +155,8 @@ export function SapilCartPage() {
       }),
     });
     if (tax?.kind === "ADDED") rows.push({ key: "tax", label: tax.name, value: money(tax.amount, bag.currency) });
+    // "Total savings": the offers' share of every line, added up (QA-85).
+    if (savings) rows.push({ key: "savings", label: savings.label, value: savings.value, tone: "save" });
   }
   const payable = payableKnown.value;
   const freeDelivery = toFreeDelivery({
@@ -248,13 +252,18 @@ export function SapilCartPage() {
                 },
               }}
               extra={
-                line.tags?.length || line.stockNote || line.unavailable ? (
+                <>
+                <span className="block mt-[6px]">
+                  <SapilLineOfferTags snapshot={bag.promotions} line={byKey.get(line.key)} currency={bag.currency} />
+                </span>
+                {line.tags?.length || line.stockNote || line.unavailable ? (
                   <span className="block mt-[6px] text-[12px] text-sapil-muted">
                     {line.tags?.map((tag) => tag.text).join(" · ")}
                     {line.unavailable ? <span className="block text-sapil-sale">{t("bag.unavailableNote")}</span> : null}
                     {line.stockNote ? <span className="block" role="status">{line.stockNote}</span> : null}
                   </span>
-                ) : null
+                ) : null}
+                </>
               }
             />
           ))}
