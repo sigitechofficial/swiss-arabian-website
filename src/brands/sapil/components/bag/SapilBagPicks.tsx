@@ -2,6 +2,8 @@
 
 import type { Ref } from "react";
 import { MediaImage } from "@/components/ui/MediaImage";
+// The payload's price text ("AED 53.00") in the platform's money style, with the sign (decision-5 re-test 6).
+import { formatPriceText } from "@/lib/format/money";
 import { railHeading, useEmptyBagRecovery } from "@/features/promotions/hooks/useEmptyBagRecovery";
 import { usePromotionQuickAdd } from "@/features/promotions/hooks/usePromotionQuickAdd";
 import { useSapilCopy } from "../../i18n/SapilCopy";
@@ -49,7 +51,7 @@ function PicksRail({
               ) : (
                 <span className="block text-[14px] leading-[1.25] font-[500] line-clamp-2">{pick.title}</span>
               )}
-              {pick.price ? <span className="block text-[13px] font-[600] text-sapil-accent tabular-nums">{pick.price}</span> : null}
+              {pick.price ? <span className="block text-[13px] font-[600] text-sapil-accent tabular-nums">{formatPriceText(pick.price)}</span> : null}
             </span>
             <button
               type="button"
@@ -145,7 +147,7 @@ function PicksPanel({
                 ) : (
                   <span className="block text-[14px] leading-[1.25] font-[500] line-clamp-2">{pick.title}</span>
                 )}
-                {pick.price ? <span className="mt-[2px] block text-[13px] font-[600] text-sapil-accent tabular-nums">{pick.price}</span> : null}
+                {pick.price ? <span className="mt-[2px] block text-[13px] font-[600] text-sapil-accent tabular-nums">{formatPriceText(pick.price)}</span> : null}
               </span>
               <button
                 type="button"
