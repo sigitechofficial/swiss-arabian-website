@@ -29,10 +29,19 @@ describe("productAddressRedirect", () => {
   afterEach(() => vi.unstubAllGlobals());
 
   it("sends a SKU address the product endpoint knows to the product's own address", async () => {
-    backend({ "/products/SOTO098501?": { status: 200, data: { slug: "shaghaf-oud-tonka" } } });
+    backend({ "/products/SOTO098501?": { status: 200, data: { product: { slug: "shaghaf-oud-tonka" } } } });
     await expect(
       productAddressRedirect({ pathname: "/products/SOTO098501", storefrontHost: HOST, zoneCode: "URD1" }),
     ).resolves.toBe("/products/shaghaf-oud-tonka");
+  });
+
+  // Live on Azure dev (2026-12-11): /products/shaghaf-oud (a former handle) reached the page,
+  // whose redirect Next sent as "a,a" on an uncached render, so the visitor got "Page not found".
+  it("sends a former handle the product endpoint knows to the product's own address", async () => {
+    backend({ "/products/shaghaf-oud?": { status: 200, data: { product: { slug: "shaghaf-oud-cpo-12ml" } } } });
+    await expect(
+      productAddressRedirect({ pathname: "/products/shaghaf-oud", storefrontHost: HOST, zoneCode: "URD1" }),
+    ).resolves.toBe("/products/shaghaf-oud-cpo-12ml");
   });
 
   it("finds a SKU through search with an exact match, like the page does", async () => {
@@ -50,7 +59,7 @@ describe("productAddressRedirect", () => {
   });
 
   it("keeps the language prefix", async () => {
-    backend({ "/products/SOTO098501?": { status: 200, data: { slug: "shaghaf-oud-tonka" } } });
+    backend({ "/products/SOTO098501?": { status: 200, data: { product: { slug: "shaghaf-oud-tonka" } } } });
     await expect(
       productAddressRedirect({ pathname: "/ar/products/SOTO098501", storefrontHost: HOST, zoneCode: "URD1" }),
     ).resolves.toBe("/ar/products/shaghaf-oud-tonka");
@@ -58,7 +67,7 @@ describe("productAddressRedirect", () => {
 
   it("leaves the product's own address, other pages and unknown products to the page", async () => {
     const calls = backend({
-      "/products/zahra-candy?": { status: 200, data: { slug: "zahra-candy" } },
+      "/products/zahra-candy?": { status: 200, data: { product: { slug: "zahra-candy" } } },
       "/catalog/search?": { status: 200, data: { products: [{ slug: "something-else", sku: "X1" }] } },
     });
     await expect(productAddressRedirect({ pathname: "/products/zahra-candy", storefrontHost: HOST, zoneCode: "URD1" })).resolves.toBeNull();
@@ -71,12 +80,12 @@ describe("productAddressRedirect", () => {
   it("does not guess when the backend is down, and asks again next time", async () => {
     backend({ "/products/SOTO098501?": { status: 503 } });
     await expect(productAddressRedirect({ pathname: "/products/SOTO098501", storefrontHost: HOST, zoneCode: "URD1" })).resolves.toBeNull();
-    backend({ "/products/SOTO098501?": { status: 200, data: { slug: "shaghaf-oud-tonka" } } });
+    backend({ "/products/SOTO098501?": { status: 200, data: { product: { slug: "shaghaf-oud-tonka" } } } });
     await expect(productAddressRedirect({ pathname: "/products/SOTO098501", storefrontHost: HOST, zoneCode: "URD1" })).resolves.toBe("/products/shaghaf-oud-tonka");
   });
 
   it("remembers an answer for a few minutes (one backend call per address)", async () => {
-    const calls = backend({ "/products/SOTO098501?": { status: 200, data: { slug: "shaghaf-oud-tonka" } } });
+    const calls = backend({ "/products/SOTO098501?": { status: 200, data: { product: { slug: "shaghaf-oud-tonka" } } } });
     for (let i = 0; i < 3; i += 1) {
       await productAddressRedirect({ pathname: "/products/SOTO098501", storefrontHost: HOST, zoneCode: "URD1" });
     }

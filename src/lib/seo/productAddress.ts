@@ -63,7 +63,13 @@ async function lookupCanonical(
       `${env.apiBaseUrl}/storefront/catalog/products/${encodeURIComponent(slug)}?${zone}`,
       storefrontHost,
     );
-    const direct = typeof detail.data?.slug === "string" ? detail.data.slug : null;
+    // The product endpoint answers `{ data: { product: { slug } } }`. Reading `data.slug` (as
+    // before, 2026-12-11) found nothing, so former handles were left to the page's own redirect,
+    // whose Location Next 16 sends twice on an uncached render ("Page not found").
+    const product = detail.data?.product;
+    const productSlug =
+      product && typeof product === "object" ? (product as Record<string, unknown>).slug : undefined;
+    const direct = typeof productSlug === "string" && productSlug ? productSlug : null;
     if (detail.status === 200 && direct) return direct;
     if (detail.status >= 500) return undefined;
 
