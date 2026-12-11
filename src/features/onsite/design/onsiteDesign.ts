@@ -226,6 +226,11 @@ export type ResolvedDesign = {
   language: string;
   /** Right-to-left: the language shown is written right to left. */
   rtl: boolean;
+  /**
+   * The linked offer's own page (set by the backend for a campaign tied to an offer): a bar with no
+   * link of its own opens it.
+   */
+  offerHref?: string;
 };
 
 /** A text in a language: its own wording when written, else English. */
@@ -357,6 +362,28 @@ export function resolveDesign(
     language,
     rtl: isRtl(language),
   };
+}
+
+/**
+ * The design with every link passed through `localize` (the page's market and language prefix:
+ * `/offers/x` on `/~URD1/ar` → `/~URD1/ar/offers/x`). Links that leave the site stay as written.
+ */
+export function withLocalLinks(design: ResolvedDesign, localize: (href: string) => string): ResolvedDesign {
+  const fix = (block: ResolvedBlock): ResolvedBlock =>
+    (block.type === "button" || block.type === "image") && block.href ? { ...block, href: localize(block.href) } : block;
+  return {
+    ...design,
+    blocks: design.blocks.map(fix),
+    successBlocks: design.successBlocks.map(fix),
+    ...(design.offerHref ? { offerHref: localize(design.offerHref) } : {}),
+  };
+}
+
+/** Whether a design has a link of its own (a link button or a linked picture). */
+export function hasOwnLink(design: ResolvedDesign): boolean {
+  return design.blocks.some(
+    (block) => (block.type === "button" && block.action === "link" && Boolean(block.href)) || (block.type === "image" && Boolean(block.href)),
+  );
 }
 
 /** Time left until `endsAt`, split for display. Null once it has passed. */

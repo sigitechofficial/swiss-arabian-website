@@ -1,6 +1,7 @@
 "use client";
 
-import { formatPriceText } from "@/lib/format/money";
+import { useMarketCurrency } from "@/features/markets/hooks/useMarketCurrency";
+import { itemPrice } from "../utils/itemPrice";
 
 import { LocaleLink } from "@/lib/i18n/LocaleLink";
 import { Plus } from "lucide-react";
@@ -27,6 +28,7 @@ export function EmptyBagRecovery({
 }) {
   // Suggestions, add and analytics: shared with every brand.
   const { groups, addLabel, busy, add, trackClick } = useEmptyBagRecovery(surface);
+  const currency = useMarketCurrency();
   if (groups.length === 0) return null;
   return (
     <>
@@ -62,8 +64,8 @@ export function EmptyBagRecovery({
                   ) : (
                     <p className={emptyBagName}>{product.title}</p>
                   )}
-                  {product.price ? (
-                    <p className={cartRecPrice}>{formatPriceText(product.price)}</p>
+                  {itemPrice(product, currency) ? (
+                    <p className={cartRecPrice}>{itemPrice(product, currency)}</p>
                   ) : null}
                 </div>
                 <button

@@ -79,8 +79,21 @@ describe("OnsiteMessageView banner", () => {
     render(<OnsiteMessageView message={banner} onDismiss={vi.fn()} onCta={vi.fn()} />);
     const bar = screen.getByRole("region", { name: "Welcome" });
     expect(bar.className).toContain("z-[210]");
-    expect(bar.className).toContain("bottom-0");
     expect(bar.className).not.toContain("top-0");
+    // On top of any bar the page pins to the bottom (QA-108), never over it.
+    expect(bar.style.bottom).toBe("var(--sa-bottom-bar, 0px)");
+  });
+
+  it("reports its height so the floating buttons clear it, and clears it when it goes (QA-108)", async () => {
+    const { ABOVE_BOTTOM_BAR } = await import("@/lib/layout/bottomBar");
+    const rect = vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockReturnValue({ height: 48 } as DOMRect);
+    const { unmount } = render(<OnsiteMessageView message={banner} onDismiss={vi.fn()} onCta={vi.fn()} />);
+    expect(document.documentElement.style.getPropertyValue("--sa-campaign-bar")).toBe("48px");
+    // The assistant launcher's offset adds both bars.
+    expect(ABOVE_BOTTOM_BAR("0.75rem")).toBe("calc(0.75rem + var(--sa-bottom-bar, 0px) + var(--sa-campaign-bar, 0px))");
+    unmount();
+    expect(document.documentElement.style.getPropertyValue("--sa-campaign-bar")).toBe("");
+    rect.mockRestore();
   });
 
   it("can be closed", async () => {
@@ -110,6 +123,8 @@ describe("campaign bars are page chrome (QA-90)", () => {
     const bar = screen.getByRole("region", { name: "Welcome" });
     // In the header: not fixed over the page.
     expect(bar.className).not.toContain("fixed");
+    // On phones it takes its own full-width row of the top strip, beside nothing (QA-109).
+    expect(bar.closest("[data-onsite-slot]")?.className).toContain("max-[600px]:col-[1/-1]");
     act(() => setOnsiteBar(null));
     expect(screen.getByText("Free delivery over AED 100")).toBeInTheDocument();
   });

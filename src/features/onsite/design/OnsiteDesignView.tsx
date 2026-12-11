@@ -32,6 +32,7 @@ import {
 } from "react";
 import {
   countdownParts,
+  hasOwnLink,
   type OnsiteDevice,
   type OnsiteDesignLayout,
   type ResolvedBlock,
@@ -263,13 +264,29 @@ function Countdown({
     [parts.seconds, words.seconds],
   ];
   if (compact) {
+    // One line, in the page's own direction: each unit is its own isolated piece ("7 d", "06 h") with
+    // a gap, so Arabic units never run into the numbers (QA-109). It never shrinks; the label does.
     return (
       <span
-        dir="ltr"
+        role="timer"
         aria-label={timeLeft}
-        style={{ fontVariantNumeric: "tabular-nums", fontWeight: 600, whiteSpace: "nowrap", color: palette.custom ? colors.fg : "inherit" }}
+        style={{
+          display: "inline-flex",
+          gap: "0.4em",
+          flexShrink: 0,
+          fontVariantNumeric: "tabular-nums",
+          fontWeight: 600,
+          whiteSpace: "nowrap",
+          color: palette.custom ? colors.fg : "inherit",
+        }}
       >
-        {cells.map(([value, unit], index) => `${index ? " " : ""}${index ? String(value).padStart(2, "0") : value}${unit}`).join("")}
+        {cells.map(([value, unit], index) => (
+          <bdi key={unit}>
+            {index ? String(value).padStart(2, "0") : value}
+            {"\u00a0"}
+            {unit}
+          </bdi>
+        ))}
       </span>
     );
   }
@@ -630,10 +647,23 @@ function BlockView({
             textTransform: block.uppercase ? "uppercase" : undefined,
             letterSpacing: block.uppercase ? "0.04em" : undefined,
             fontFamily: block.font === "heading" ? palette.headingFont : palette.bodyFont,
-            ...(inBar ? { fontSize: Math.min(block.size, 14), whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", lineHeight: 1.25 } : {}),
             lineHeight: 1.3,
             whiteSpace: "pre-line",
             wordBreak: "break-word",
+            // In a bar: one line that shrinks with "…", never a column of single letters (QA-109:
+            // the wrapping rules above came last and won, so the label shrank to one letter wide).
+            ...(inBar
+              ? {
+                  fontSize: Math.min(block.size, 14),
+                  lineHeight: 1.25,
+                  whiteSpace: "nowrap",
+                  wordBreak: "normal",
+                  overflow: "hidden",
+                  textOverflow: "ellipsis",
+                  minWidth: 0,
+                  flex: "0 1 auto",
+                }
+              : {}),
           }}
         >
           {text}
@@ -940,7 +970,8 @@ export function OnsiteDesignView({
     overflow: inSlot && !expanded ? "hidden" : undefined,
     flex: 1,
     minWidth: 0,
-    paddingInlineEnd: inSlot ? undefined : layout.showClose && isBar ? 44 : undefined,
+    // The × keeps its own 44px at the line's end: text and timer never run under it (QA-109).
+    paddingInlineEnd: inSlot ? TOUCH : layout.showClose && isBar ? 44 : undefined,
   };
 
   const mediaHeight = media ? (split ? "auto" : media.position === "top" ? media.size : 160) : 0;
@@ -997,6 +1028,24 @@ export function OnsiteDesignView({
     </button>
   ) : null;
 
+  // A bar tied to an offer with no link of its own opens the offer: the whole line is the link.
+  const barLink = inSlot && !isEditing && design.offerHref && !hasOwnLink(design) ? design.offerHref : null;
+  const contentView = barLink ? (
+    <a
+      href={barLink}
+      onClick={() => onCta?.()}
+      data-onsite-cta
+      style={{ ...content, color: "inherit", textDecoration: "none" }}
+    >
+      {blocks.map((block) => (
+        <BlockView key={block.id} block={block} layout={layout} editing={false} onClose={onClose} onCta={onCta} ctx={ctx} inBar />
+      ))}
+      <span aria-hidden style={{ fontSize: 18, lineHeight: 1, flexShrink: 0 }}>
+        {design.rtl ? "‹" : "›"}
+      </span>
+    </a>
+  ) : null;
+
   const boxView = (
     <div
       role={isModal ? undefined : isPopup ? "dialog" : "region"}
@@ -1018,7 +1067,7 @@ export function OnsiteDesignView({
       {close}
       {/* A bar is too slim for a picture. */}
       {mediaView && !isBar ? mediaView : null}
-      <div style={content}>
+      {contentView ?? <div style={content}>
         {(inSlot && mobile && !expanded ? blocks.filter((block) => block.type === "text" || block.type === "countdown").slice(0, 2) : blocks).map((block) => (
           <Selectable key={block.id} id={block.id} editing={editing} inline={isBar && !mobile}>
             <BlockView block={block} layout={layout} editing={isEditing} onClose={onClose} onCta={onCta} ctx={ctx} inBar={inSlot && !expanded} />
@@ -1037,7 +1086,7 @@ export function OnsiteDesignView({
             </svg>
           </button>
         ) : null}
-      </div>
+      </div>}
     </div>
   );
 
@@ -1055,7 +1104,7 @@ export function OnsiteDesignView({
   if (inSlot || inSheet) {
     return (
       <PaletteContext.Provider value={palette}>
-        {inSlot ? <div style={{ position: "relative", width: "100%", paddingInlineEnd: TOUCH }}>{boxView}</div> : boxView}
+        {inSlot ? <div style={{ position: "relative", width: "100%" }}>{boxView}</div> : boxView}
       </PaletteContext.Provider>
     );
   }

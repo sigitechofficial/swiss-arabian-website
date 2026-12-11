@@ -2,6 +2,8 @@ export type OutOfStockProduct = {
   sku: string;
   title: string;
   price: string | null;
+  /** Decimal string ("160.00"); the website draws it in the market's currency (QA-111). */
+  amount?: string | null;
   image: string | null;
   slug: string | null;
 };

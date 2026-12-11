@@ -247,6 +247,8 @@ export type PromotionRecommendationProduct = {
   title: string;
   image: string | null;
   price: string | null;
+  /** Decimal string ("160.00"); the website draws it in the market's currency (QA-111). */
+  amount?: string | null;
 };
 
 export type PromotionRecommendations = {

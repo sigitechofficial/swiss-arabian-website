@@ -14,5 +14,11 @@ export function OnsiteAnnouncementSlot({ children }: { children: ReactNode }) {
   const bar = useOnsiteBar();
   useEffect(() => registerAnnouncementSlot(), []);
   if (!bar) return <>{children}</>;
-  return <OnsiteBarView message={bar.message} onDismiss={bar.onDismiss} onCta={bar.onCta} placement="slot" />;
+  // On phones the bar takes its own full-width row (QA-109: beside Swiss Arabian's Ship-to and
+  // Language switchers it had 209px and squeezed to one letter per line). The switchers keep their row.
+  return (
+    <div data-onsite-slot="" className="min-w-0 w-full max-[600px]:col-[1/-1]">
+      <OnsiteBarView message={bar.message} onDismiss={bar.onDismiss} onCta={bar.onCta} placement="slot" />
+    </div>
+  );
 }

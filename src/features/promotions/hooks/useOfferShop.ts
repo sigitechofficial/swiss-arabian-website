@@ -126,31 +126,49 @@ function keepSellable(groups: OfferShopGroup[], rows: OfferSelection[]): OfferSe
 }
 
 /**
- * One saving row under the offer's price: this offer's own saving, or the other offers' savings.
- * `amount` is the number when the page can format it itself; `text` is the API's money text.
+ * One saving row under the offer's price: this offer's own saving. `amount` is the number when the
+ * page can format it itself; `text` is the API's money text.
  */
-export type OfferSavingRow = { kind: "offer" | "other"; amount: number | null; text: string };
+export type OfferSavingRow = { kind: "offer"; amount: number | null; text: string };
+
+/** A money text's number (money text uses Latin digits, platform rule): "AED 1,180.20" → 1180.2. */
+function moneyTextNumber(text: string | null | undefined): number | null {
+  const digits = text?.replace(/[^0-9.]/g, "") ?? "";
+  if (!digits || !/[0-9]/.test(digits)) return null;
+  const value = Number(digits);
+  return Number.isFinite(value) ? value : null;
+}
 
 /**
- * The savings rows of a priced selection. When other offers (an order discount, say) also apply,
- * this offer's saving and theirs are separate rows, so the offer's own name ("Save 20% on the
- * bundle") never stands next to the combined amount.
+ * This offer's own saving on the picked pieces (QA-108). Other offers that also apply (a spend
+ * ladder, an order discount) are left out: shown inside the bundle box they read as if the bundle
+ * already saved something; the bag names them.
  */
+export function offerOwnSaving(
+  preview: OfferPreview | null | undefined,
+  savings: number | null,
+): number | null {
+  if (!preview) return null;
+  if (!preview.otherSavings?.trim()) return savings != null && savings > 0 ? savings : null;
+  const own = moneyTextNumber(preview.offerSaving);
+  return own != null && own > 0 ? own : null;
+}
+
+/** The saving row of a priced selection: this offer's own saving only (QA-108). */
 export function offerSavingRows(
   preview: OfferPreview | null | undefined,
   savings: number | null,
 ): OfferSavingRow[] {
-  if (!preview || savings == null || savings <= 0) return [];
-  const other = preview.otherSavings?.trim();
-  if (!other) {
-    return [{ kind: "offer", amount: savings, text: preview.totalSavings?.trim() ?? "" }];
-  }
-  const own = preview.offerSaving?.trim();
-  // Money text uses Latin digits (platform rule); no non-zero digit means this offer saves nothing yet.
-  return [
-    ...(own && /[1-9]/.test(own) ? [{ kind: "offer" as const, amount: null, text: own }] : []),
-    { kind: "other", amount: null, text: other },
-  ];
+  const own = offerOwnSaving(preview, savings);
+  if (own == null) return [];
+  return [{ kind: "offer", amount: own, text: preview?.offerSaving?.trim() ?? "" }];
+}
+
+function offerTotal(preview: OfferPreview | null | undefined): number | null {
+  const subtotal = moneyNumber(preview?.subtotalAmount);
+  if (subtotal == null) return moneyNumber(preview?.totalAmount);
+  const own = offerOwnSaving(preview, moneyNumber(preview?.savingsAmount));
+  return Math.round((subtotal - (own ?? 0)) * 1000) / 1000;
 }
 
 export type OfferShopState = ReturnType<typeof useOfferShop>;
@@ -342,7 +360,8 @@ export function useOfferShop(code: string) {
     ready: unfilled.length === 0 && Boolean(preview?.readyToAdd) && !adding,
     subtotal: moneyNumber(preview?.subtotalAmount),
     savings: moneyNumber(preview?.savingsAmount),
-    total: moneyNumber(preview?.totalAmount),
+    // QA-108: the box's total is the pieces less this offer's own saving; other offers are the bag's.
+    total: offerTotal(preview),
     savingRows: offerSavingRows(preview, moneyNumber(preview?.savingsAmount)),
   };
 }
