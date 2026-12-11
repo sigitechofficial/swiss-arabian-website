@@ -14,24 +14,29 @@ export function CheckoutHeader() {
   return (
     <header className="border-b border-[var(--line)] bg-[var(--cream)]">
       <div className={`${bar} relative min-h-14 justify-between gap-3 py-2 [&_[data-brand]_img]:h-9 [&_[data-brand]_img]:w-auto`}>
+        {/* "Back" on screen; its full name for screen readers (QA-53, the owner: "this could
+            simply have been back"). */}
         <LocaleLink
           href="/cart"
+          aria-label={t("checkout.frame.backToBag")}
           className="inline-flex min-h-11 items-center gap-1.5 text-label font-medium text-[var(--ink)] no-underline hover:text-[var(--copper)]"
         >
           <svg viewBox="0 0 20 20" className="size-4 rtl:-scale-x-100" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
             <path d="M12.5 4.5 7 10l5.5 5.5" />
           </svg>
-          {t("checkout.frame.backToBag")}
+          {t("checkout.frame.back")}
         </LocaleLink>
         <div className="absolute start-1/2 -translate-x-1/2 rtl:translate-x-1/2">
           <NavbarBrand />
         </div>
-        <p className="m-0 inline-flex items-center gap-1.5 text-caption font-medium text-[var(--ink-2)]">
+        {/* Not on phones (QA-53, the owner: "remove it"): there it was a lone padlock; the payment
+            section says the payment is secure. */}
+        <p className="m-0 inline-flex items-center gap-1.5 text-caption font-medium text-[var(--ink-2)] max-[767px]:hidden">
           <svg viewBox="0 0 20 20" className="size-4" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
             <rect x="4" y="9" width="12" height="8" rx="1.5" />
             <path d="M7 9V6.5a3 3 0 0 1 6 0V9" />
           </svg>
-          <span className="max-[420px]:sr-only">{t("checkout.frame.secure")}</span>
+          <span>{t("checkout.frame.secure")}</span>
         </p>
       </div>
     </header>
