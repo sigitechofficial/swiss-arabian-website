@@ -1,6 +1,5 @@
 import { getActiveCart } from "@/features/cart/api/cart.service";
-import { storeCartId } from "@/features/cart/utils/guestToken";
-import { useCartStore } from "@/stores/useCartStore";
+import { applyServerCart } from "@/features/cart/api/applyServerCart";
 import { releaseOrderToCart } from "../api/orders.service";
 import type { PaymentMethodOption } from "../types/checkout";
 import { clearCheckoutSessionId, clearPaymentState } from "./checkoutSession";
@@ -98,10 +97,7 @@ export async function returnToCheckout(
   if (released.outcome !== "released" || !released.cartId) return { kind: "kept" };
 
   const cartId = released.cartId;
-  storeCartId(cartId);
-  const store = useCartStore.getState();
-  store.setCartId(cartId);
-  store.setCartFromApi(await getActiveCart(cartId));
+  applyServerCart(await getActiveCart(cartId));
   // The old checkout belonged to the cancelled order; checkout opens a new one.
   clearCheckoutSessionId();
   clearPaymentState();

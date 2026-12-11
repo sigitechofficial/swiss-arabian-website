@@ -7,10 +7,10 @@ import { useUiStore } from "@/stores/useUiStore";
 import { createOrResolveCart, getActiveCart } from "@/features/cart/api/cart.service";
 import { ApiClientError } from "@/lib/api/apiError";
 import { hasStoredSession } from "@/lib/auth/token";
+import { applyServerCart } from "@/features/cart/api/applyServerCart";
 import {
   getStoredCartId,
   readGuestToken,
-  storeCartId,
   clearCartId,
   clearGuestToken,
 } from "@/features/cart/utils/guestToken";
@@ -18,10 +18,12 @@ import {
 export function CartSessionProvider({ children }: { children: ReactNode }) {
   const bootstrapped = useAuthStore((s) => s.bootstrapped);
   const user = useAuthStore((s) => s.user);
-  const setCartFromApi = useCartStore((s) => s.setCartFromApi);
   const setCartId = useCartStore((s) => s.setCartId);
   const clear = useCartStore((s) => s.clear);
-  const marketZone = useUiStore((s) => s.catalogContext?.zoneCode?.trim() || "");
+  // This page's market, once settled. The market remembered from the last visit is known first
+  // and may be another one (the page is `/~KSA`, the last visit was UAE): restoring then asked
+  // for the UAE bag and saved it as the KSA bag (QA-17). Every cart call carries this market.
+  const marketConfirmed = useUiStore((s) => s.marketResolution === "confirmed");
 
   const stateRef = useRef<{
     restored: boolean;
@@ -34,9 +36,9 @@ export function CartSessionProvider({ children }: { children: ReactNode }) {
     const { restored, prevUserId } = stateRef.current;
     const currUserId = user?.id ?? null;
 
-    // Carts are per market: the API answers 400 without one. Wait until the
-    // shopper's market is known (it is restored a moment after load).
-    if (!restored && !marketZone) return;
+    // Carts are per market: the API answers 400 without one. Wait until this
+    // page's market is confirmed (MarketProvider, a moment after load).
+    if (!restored && !marketConfirmed) return;
 
     if (!restored) {
       stateRef.current.restored = true;
@@ -47,9 +49,7 @@ export function CartSessionProvider({ children }: { children: ReactNode }) {
       if (currUserId) {
         void createOrResolveCart({ cartId })
           .then((cart) => {
-            storeCartId(cart.cartId);
-            setCartId(cart.cartId);
-            setCartFromApi(cart);
+            applyServerCart(cart);
             clearGuestToken();
           })
           .catch(() => {
@@ -62,9 +62,7 @@ export function CartSessionProvider({ children }: { children: ReactNode }) {
         // A guest's cart for this market (by cart id, else by guest token).
         void getActiveCart(cartId)
           .then((cart) => {
-            storeCartId(cart.cartId);
-            setCartId(cart.cartId);
-            setCartFromApi(cart);
+            applyServerCart(cart);
           })
           .catch((error: unknown) => {
             // Forget the id only when the cart is really gone; a server that
@@ -96,9 +94,7 @@ export function CartSessionProvider({ children }: { children: ReactNode }) {
       const cartId = getStoredCartId();
       void createOrResolveCart({ cartId })
         .then((cart) => {
-          storeCartId(cart.cartId);
-          setCartId(cart.cartId);
-          setCartFromApi(cart);
+          applyServerCart(cart);
           clearGuestToken();
         })
         .catch(() => {
@@ -109,7 +105,7 @@ export function CartSessionProvider({ children }: { children: ReactNode }) {
       setCartId(null);
       clearCartId();
     }
-  }, [bootstrapped, user, marketZone, setCartFromApi, setCartId, clear]);
+  }, [bootstrapped, user, marketConfirmed, setCartId, clear]);
 
   return children;
 }

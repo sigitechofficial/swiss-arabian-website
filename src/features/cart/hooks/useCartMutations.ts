@@ -8,18 +8,12 @@ import {
   updateCartItem,
   validateCart,
 } from "../api/cart.service";
-import { storeCartId } from "../utils/guestToken";
-import { useCartStore } from "@/stores/useCartStore";
+import { applyServerCart } from "../api/applyServerCart";
 import { toastApiError } from "@/lib/api/toastApiError";
 
 export function useCartMutations() {
-  const setCartFromApi = useCartStore((s) => s.setCartFromApi);
-  const setCartId = useCartStore((s) => s.setCartId);
-
   const sync = (cart: Awaited<ReturnType<typeof addCartItem>>) => {
-    storeCartId(cart.cartId);
-    setCartId(cart.cartId);
-    setCartFromApi(cart);
+    applyServerCart(cart);
   };
 
   const add = useMutation({

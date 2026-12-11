@@ -17,7 +17,7 @@ import {
   type PromotionSnapshotV1,
 } from "@/features/promotions/types/promotions";
 import { marketScopedStorage } from "@/lib/storefront/brandStorage";
-import { currentCartMarket } from "@/features/cart/utils/cartMarket";
+import { currentCartMarket, isCurrentMarketCart } from "@/features/cart/utils/cartMarket";
 
 export type CartLine = {
   cartItemId?: string;
@@ -203,6 +203,8 @@ export const useCartStore = create<CartState>()(
 
       setCartFromApi: (cart) =>
         set((state) => {
+          // Another market's cart (a late reply after a market switch) is never this bag (QA-17).
+          if (!isCurrentMarketCart(cart)) return state;
           const localByVariant = new Map(
             state.lines.map((l) => [l.variantId, l]),
           );

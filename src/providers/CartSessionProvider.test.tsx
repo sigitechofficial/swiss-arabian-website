@@ -17,7 +17,7 @@ const line = { variantId: "v1", slug: "berry-crush", title: "Berry Crush", unitP
 function startAsGuestWithStoredCart() {
   storeCartId("cart-of-an-account");
   useCartStore.setState({ lines: [line], cartId: "cart-of-an-account" });
-  useUiStore.setState({ catalogContext: { zoneCode: "AE" } as never });
+  useUiStore.setState({ catalogContext: { zoneCode: "AE" } as never, marketResolution: "confirmed" });
   useAuthStore.setState({ bootstrapped: true, user: null });
   render(
     <CartSessionProvider>
@@ -63,5 +63,30 @@ describe("CartSessionProvider (guest restore)", () => {
     expect(api.getActiveCart).not.toHaveBeenCalled();
     expect(getStoredCartId()).toBe("cart-of-an-account");
     expect(useCartStore.getState().lines).toHaveLength(1);
+  });
+});
+
+// Azure dev QA-17: on a `/~KSA` page the market remembered from the last visit (UAE) is known
+// before the page's own market is confirmed; restoring then fetched the UAE bag as the KSA bag.
+describe("CartSessionProvider (waits for this page's market)", () => {
+  beforeEach(() => {
+    api.getActiveCart.mockReset();
+    clearTokens();
+  });
+
+  it("does not restore the bag until the market is confirmed", async () => {
+    api.getActiveCart.mockResolvedValue({ cartId: "c1", context: { zoneCode: "AE" }, items: [] });
+    storeCartId("c1");
+    useUiStore.setState({ catalogContext: { zoneCode: "AE" } as never, marketResolution: "pending" });
+    useAuthStore.setState({ bootstrapped: true, user: null });
+    render(
+      <CartSessionProvider>
+        <span />
+      </CartSessionProvider>,
+    );
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    expect(api.getActiveCart).not.toHaveBeenCalled();
+    useUiStore.setState({ marketResolution: "confirmed" });
+    await waitFor(() => expect(api.getActiveCart).toHaveBeenCalledTimes(1));
   });
 });

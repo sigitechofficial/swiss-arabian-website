@@ -28,8 +28,8 @@ import {
 import {
   getStoredCartId,
   readGuestToken,
-  storeCartId,
 } from "@/features/cart/utils/guestToken";
+import { applyServerCart } from "@/features/cart/api/applyServerCart";
 import { useStorefrontMarkets } from "@/features/markets";
 import { fallbackCatalogContext } from "@/features/markets/utils/fallbackCatalogContext";
 import { marketContentLanguage } from "@/features/markets/utils/marketContentLanguage";
@@ -135,8 +135,6 @@ export function MarketProvider({ children }: { children: ReactNode }) {
   const selectMarket = useUiStore((s) => s.selectMarket);
   const confirmMarket = useUiStore((s) => s.confirmMarket);
   const failMarketResolution = useUiStore((s) => s.failMarketResolution);
-  const setCartFromApi = useCartStore((s) => s.setCartFromApi);
-  const setCartId = useCartStore((s) => s.setCartId);
   const clearPromotions = useCartStore((s) => s.clearPromotions);
   const setSyncing = useCartStore((s) => s.setSyncing);
   const clearCartLines = useCartStore((s) => s.clear);
@@ -211,9 +209,8 @@ export function MarketProvider({ children }: { children: ReactNode }) {
           createOrResolveCart({}),
         );
       const apply = (cart: Awaited<ReturnType<typeof getActiveCart>>) => {
-        storeCartId(cart.cartId);
-        setCartId(cart.cartId);
-        setCartFromApi(cart);
+        // Saved under the cart's own market; shown only if it is this page's (QA-17).
+        if (!applyServerCart(cart)) return;
         // The other market's bag is kept on the server: say so, so the shopper
         // does not think it was lost.
         if (
@@ -248,8 +245,6 @@ export function MarketProvider({ children }: { children: ReactNode }) {
       clearCartLines,
       clearPromotions,
       queryClient,
-      setCartFromApi,
-      setCartId,
       setSyncing,
       t,
     ],

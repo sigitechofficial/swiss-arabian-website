@@ -6,6 +6,8 @@ import { useCartStore, type CartLine } from "@/stores/useCartStore";
 import { cartLineToInsiderItem } from "../utils/insiderCartItem";
 import type { ApiCart } from "../types/cart";
 import { getStoredCartId, storeCartId } from "../utils/guestToken";
+import { marketOfCart } from "../utils/cartMarket";
+import { applyServerCart } from "./applyServerCart";
 import {
   addCartItem,
   getActiveCart,
@@ -29,13 +31,6 @@ let chain: Promise<void> = Promise.resolve();
 /** Latest server cart from this batch, held back until the queue drains. */
 let latestCart: ApiCart | null = null;
 let batchFailed = false;
-
-function applyServerCart(cart: ApiCart) {
-  storeCartId(cart.cartId);
-  const store = useCartStore.getState();
-  store.setCartId(cart.cartId);
-  store.setCartFromApi(cart);
-}
 
 function currentCartId(): string | null {
   return (
@@ -68,7 +63,7 @@ export function runQueuedCart(run: () => Promise<ApiCart>): Promise<ApiCart> {
     try {
       const cart = await run();
       latestCart = cart;
-      storeCartId(cart.cartId);
+      storeCartId(cart.cartId, marketOfCart(cart));
       return cart;
     } finally {
       finishOne();
@@ -135,7 +130,7 @@ function enqueue(
       if (cart) {
         latestCart = cart;
         // Guests: persist the id now so the next queued call hits the same cart.
-        storeCartId(cart.cartId);
+        storeCartId(cart.cartId, marketOfCart(cart));
         onSynced?.();
       }
       outcome = "ADDED";

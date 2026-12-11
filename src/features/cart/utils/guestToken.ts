@@ -11,8 +11,7 @@ function guestKey(): string {
 }
 
 /** The server cart id is per market, like the bag's lines (QA-17); the guest token is shared. */
-function cartIdKey(): string {
-  const market = currentCartMarket();
+function cartIdKey(market: string | null = currentCartMarket()): string {
   const base = storefrontStorageKey(CART_ID_KEY);
   return market ? `${base}:${market}` : base;
 }
@@ -72,10 +71,15 @@ export function getStoredCartId(): string | null {
   }
 }
 
-export function storeCartId(cartId: string): void {
+/**
+ * Saves a server cart id under the market it belongs to: pass the cart's own `zoneCode` (a reply
+ * can arrive after the page's market changed, QA-17). Without one, the page's market.
+ */
+export function storeCartId(cartId: string, market?: string | null): void {
   if (typeof window === "undefined") return;
   try {
-    localStorage.setItem(cartIdKey(), cartId);
+    const owner = market?.trim().toUpperCase() || currentCartMarket();
+    localStorage.setItem(cartIdKey(owner), cartId);
   } catch {
     // ignore
   }
