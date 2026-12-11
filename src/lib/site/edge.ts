@@ -10,9 +10,15 @@ import { env } from "@/lib/config/env";
  *   profile takes over). Anyone reaching the app directly is refused.
  * - `x-forwarded-host`: the address the shopper used (Front Door sends the app
  *   its own host name).
- * - `x-client-country`: the visitor's country. Front Door's rule set first
- *   overwrites any value a client sent, then sets the country per market country
- *   (geo match), so the value is always Front Door's own.
+ * - `x-client-country`: the visitor's country, a hint only. Front Door's rule set
+ *   first overwrites any value a client sent, then sets the country per market
+ *   country (geo match). Its geo match reads the "remote address", which Front Door
+ *   takes from X-Forwarded-For when a client sends one (Azure QA-41, 2026-12-11), and
+ *   only that field supports a geo match, so a visitor can choose the country it
+ *   reports. It may therefore only suggest things the shopper could choose anyway
+ *   (the "switch to your country's market" prompt, the address form's first country).
+ *   Never use it for prices, shipping, payment rules, fraud checks or anything the
+ *   backend enforces: those follow the market the shopper is in.
  *
  * Staging and production must be configured; local and dev may run without an
  * edge (forwarded headers are then taken as sent).

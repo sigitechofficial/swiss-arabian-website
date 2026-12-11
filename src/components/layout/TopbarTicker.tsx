@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState, type CSSProperties } from "react";
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { AnimatePresence, m } from "framer-motion";
 import { CmsCtaLink } from "@/features/cms/components/CmsCtaLink";
 import { useAnnouncementBar } from "@/features/cms/hooks/useCmsGlobalRegion";
@@ -8,6 +8,37 @@ import { resolveCmsLink } from "@/features/cms/utils/resolveCmsLink";
 import { topbarTicker, topbarTickerLine } from "@/styles/siteChrome";
 
 const DEFAULT_INTERVAL_MS = 3500;
+/** How fast a message too long for its cell slides (px per second), and the rest after it. */
+const SCROLL_PX_PER_S = 40;
+const AFTER_SCROLL_MS = 1200;
+
+function prefersReducedMotion(): boolean {
+  return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+}
+
+/**
+ * A message wider than its cell slides once to its end so the whole of it can be read (QA-19: on a
+ * phone "Orders will be delivered within 3-7 working days" showed less than half, and the full
+ * text was only in a tooltip, no use on touch). Returns how long the slide takes (0: it fits, or
+ * the shopper asked for less motion and keeps the ellipsis).
+ */
+export function startScrollIfLong(line: HTMLElement | null): number {
+  const text = line?.querySelector<HTMLElement>("[data-ticker-text]");
+  if (!line || !text) return 0;
+  text.style.removeProperty("display");
+  text.style.removeProperty("animation");
+  // Read layout once without the slide (also restarts it when called again for the same text).
+  void text.offsetWidth;
+  const overflow = line.scrollWidth - line.clientWidth;
+  if (overflow <= 1 || prefersReducedMotion()) return 0;
+  const rtl = getComputedStyle(line).direction === "rtl";
+  // The slide is the middle 64% of the animation (keyframes topbar-ticker-scroll).
+  const ms = Math.round(((overflow / SCROLL_PX_PER_S) * 1000) / 0.64);
+  text.style.display = "inline-block";
+  text.style.setProperty("--ticker-shift", `${rtl ? overflow : -overflow}px`);
+  text.style.animation = `topbar-ticker-scroll ${ms}ms linear 1 both`;
+  return ms;
+}
 
 export function TopbarTicker() {
   // Messages come only from the market's announcement bar (admin): fixed
@@ -36,16 +67,27 @@ export function TopbarTicker() {
     setIndex(0);
   }
 
+  // The shown message: slides when longer than its cell, and the next one waits for the slide.
+  const lineRef = useRef<HTMLParagraphElement | null>(null);
+  const shownMessage = messages[index];
   useEffect(() => {
-    if (messages.length <= 1) return undefined;
-    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
-    if (reduce.matches) return undefined;
-
-    const timer = window.setInterval(() => {
-      setIndex((current) => (current + 1) % messages.length);
-    }, interval);
-    return () => window.clearInterval(timer);
-  }, [messages.length, interval]);
+    const scrollMs = startScrollIfLong(lineRef.current);
+    if (prefersReducedMotion()) return undefined;
+    if (messages.length <= 1) {
+      // One long message: slide it again after each rest, so its start comes back.
+      if (!scrollMs) return undefined;
+      const again = window.setInterval(
+        () => startScrollIfLong(lineRef.current),
+        Math.max(interval, scrollMs + AFTER_SCROLL_MS),
+      );
+      return () => window.clearInterval(again);
+    }
+    const timer = window.setTimeout(
+      () => setIndex((current) => (current + 1) % messages.length),
+      Math.max(interval, scrollMs + AFTER_SCROLL_MS),
+    );
+    return () => window.clearTimeout(timer);
+  }, [shownMessage, messages.length, interval]);
 
   // No announcement for this market: keep the message cell so the market and
   // language menus stay in their place (right edge) instead of sliding into
@@ -67,6 +109,7 @@ export function TopbarTicker() {
     <div className={topbarTicker} aria-live="polite" style={style}>
       <AnimatePresence initial={false}>
         <m.p
+          ref={lineRef}
           className={topbarTickerLine}
           key={messages[index]}
           title={messages[index]}
@@ -78,10 +121,10 @@ export function TopbarTicker() {
           {href ? (
             // A message with a link (e.g. a discount's top bar message) opens it.
             <CmsCtaLink href={href} className="text-inherit no-underline hover:underline">
-              {messages[index]}
+              <span data-ticker-text>{messages[index]}</span>
             </CmsCtaLink>
           ) : (
-            messages[index]
+            <span data-ticker-text>{messages[index]}</span>
           )}
         </m.p>
       </AnimatePresence>
