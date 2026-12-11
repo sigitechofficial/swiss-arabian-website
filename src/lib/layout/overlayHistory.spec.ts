@@ -40,6 +40,46 @@ describe("Back closes the open sheet or dialog (UAE-G849)", () => {
     expect(outer).not.toHaveBeenCalled();
   });
 
+  // Live on Azure dev (2026-12-11): Checkout in the bag closed the bag, and the real Back that
+  // took its entry off cancelled the router's navigation to checkout.
+  it("a link inside an open overlay to another page leaves the entry (no Back to cancel it)", async () => {
+    const release = trackOverlayInHistory(vi.fn());
+    const dialog = document.createElement("dialog");
+    dialog.setAttribute("open", "");
+    const link = document.createElement("a");
+    link.href = "/checkout";
+    link.addEventListener("click", () => release()); // the bag closes in the same click
+    dialog.appendChild(link);
+    document.body.appendChild(dialog);
+    // Stands in for the router taking over the click (jsdom cannot navigate); added after the
+    // overlay's own window listener, so that one still sees the click as not prevented.
+    const router = (event: Event) => event.preventDefault();
+    window.addEventListener("click", router);
+    link.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true, button: 0 }));
+    window.removeEventListener("click", router);
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(backSpy).not.toHaveBeenCalled();
+    dialog.remove();
+  });
+
+  it("a link the page blocked (preventDefault) still takes the entry off", async () => {
+    const release = trackOverlayInHistory(vi.fn());
+    const dialog = document.createElement("dialog");
+    dialog.setAttribute("open", "");
+    const link = document.createElement("a");
+    link.href = "/checkout";
+    link.addEventListener("click", (event) => {
+      event.preventDefault();
+      release();
+    });
+    dialog.appendChild(link);
+    document.body.appendChild(dialog);
+    link.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true, button: 0 }));
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(backSpy).toHaveBeenCalledTimes(1);
+    dialog.remove();
+  });
+
   it("closed on the page, it takes its entry off so Back goes to the page before", async () => {
     const release = trackOverlayInHistory(vi.fn());
     release();

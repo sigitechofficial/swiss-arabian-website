@@ -24,12 +24,41 @@ let listening = false;
  */
 let pendingRelease: { depth: number; timer: ReturnType<typeof setTimeout> } | null = null;
 
+/**
+ * Set when the shopper follows a link inside an open overlay (the bag's Checkout, a menu link).
+ * The overlay closes in the same click, but the router changes the address only once the next
+ * page has loaded: taking the overlay's entry off with a real Back then cancelled the navigation
+ * (live on Azure dev, 2026-12-11: Checkout in the bag closed the bag and stayed on the page). So
+ * the entry is left in place; Back steps over it later (see onPopState).
+ */
+let leavingByLink: ReturnType<typeof setTimeout> | null = null;
+const LEAVING_BY_LINK_MS = 10_000;
+
 function flushPendingRelease() {
   if (!pendingRelease) return;
   clearTimeout(pendingRelease.timer);
   const { depth } = pendingRelease;
   pendingRelease = null;
+  if (leavingByLink) return;
   if (entryDepth(window.history.state) === depth) window.history.back();
+}
+
+/** A plain click on a link inside an open overlay that leads to another address on this site. */
+function onClick(event: MouseEvent) {
+  if (event.defaultPrevented || event.button !== 0) return;
+  if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+  const target = event.target instanceof Element ? event.target : null;
+  const link = target?.closest<HTMLAnchorElement>("a[href]");
+  if (!link || !link.closest("dialog[open]")) return;
+  if ((link.target && link.target !== "_self") || link.hasAttribute("download")) return;
+  const to = new URL(link.href, window.location.href);
+  const here = window.location;
+  if (to.origin !== here.origin) return;
+  if (to.pathname === here.pathname && to.search === here.search) return;
+  if (leavingByLink) clearTimeout(leavingByLink);
+  leavingByLink = setTimeout(() => {
+    leavingByLink = null;
+  }, LEAVING_BY_LINK_MS);
 }
 
 function entryDepth(state: unknown): number {
@@ -51,6 +80,9 @@ function onPopState(event: PopStateEvent) {
 function listen() {
   if (listening || typeof window === "undefined") return;
   window.addEventListener("popstate", onPopState);
+  // Bubble phase on window: runs after the page's own handlers, so a link they blocked
+  // (preventDefault) does not count.
+  window.addEventListener("click", onClick);
   listening = true;
 }
 
@@ -88,4 +120,6 @@ export function resetOverlayHistory() {
   open.length = 0;
   if (pendingRelease) clearTimeout(pendingRelease.timer);
   pendingRelease = null;
+  if (leavingByLink) clearTimeout(leavingByLink);
+  leavingByLink = null;
 }
