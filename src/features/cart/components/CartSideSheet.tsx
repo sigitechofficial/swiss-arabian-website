@@ -270,6 +270,12 @@ export function CartSideSheet() {
         ) : null}
 
         <div className={drawerBody}>
+          {/* QA-118: the products that complete the offer sit right under the progress steps that ask
+              for them (above the lines), as before QA-60 moved the steps to the top; below every line
+              they were out of sight. A pick adds its line below, so the picks stay where they are. */}
+          {lines.length > 0 ? (
+            <PromotionQuickAdd surface="drawer" holdPosition />
+          ) : null}
           {lines.length > 0 ? null : (
             <div className={drawerEmpty}>
               <div className={drawerEmptyHero}>
@@ -386,10 +392,6 @@ export function CartSideSheet() {
               <GiftWithPurchase currency={currency} surface="drawer" />
             ) : null}
           </div>
-
-          {lines.length > 0 ? (
-            <PromotionQuickAdd surface="drawer" holdPosition />
-          ) : null}
 
           {lines.length > 0 && promotionRecs.length === 0 && recs.length ? (
             <RecommendationSection as="div" surface="cart_drawer" products={recs} className={cartRecs}>
