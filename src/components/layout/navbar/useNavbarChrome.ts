@@ -10,6 +10,9 @@ import { useMarket } from "@/providers/MarketProvider";
 import { useHydrated } from "@/hooks/useHydrated";
 import { useOverlayLock } from "@/lib/layout/overlayLock";
 
+/** How long the header must keep one size before it is read (longer than its scroll animation). */
+const HEADER_SETTLE_MS = 500;
+
 export function useNavbarChrome() {
   const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
   const persistedItemCount = useCartStore((s) => s.itemCount());
@@ -147,9 +150,25 @@ export function useNavbarChrome() {
     images.forEach((img) => {
       if (!img.complete) img.addEventListener("load", onResize, { once: true });
     });
+    // Any change of the header's own size once it has settled (QA-50: the phone header is taller
+    // at first paint, with the menu's placeholder row; when that row went away no resize, font or
+    // image event fired, so the first height stuck and left a 44px gap above the page on the Front
+    // Door address). Read after the size stops changing, so the shrink/expand animation on scroll
+    // is never sampled half-way.
+    let settle = 0;
+    const observer =
+      typeof ResizeObserver === "undefined"
+        ? null
+        : new ResizeObserver(() => {
+            window.clearTimeout(settle);
+            settle = window.setTimeout(() => measureExpanded(true), HEADER_SETTLE_MS);
+          });
+    observer?.observe(header);
     return () => {
       window.removeEventListener("resize", onResize);
       images.forEach((img) => img.removeEventListener("load", onResize));
+      observer?.disconnect();
+      window.clearTimeout(settle);
     };
   }, []);
 
