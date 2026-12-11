@@ -2569,7 +2569,6 @@
     "other": "{count} منتج في حقيبتك لا يمكن طلبها عبر الإنترنت ولن تُضاف إلى الطلب."
   },
   "checkout.summary.staffBlocked": "لا يمكن دفع خصم الموظفين بعد. هذا العرض للمعاينة فقط، لذا لا يمكن تقديم الطلب بالمبلغ المخفّض.",
-  "checkout.summary.ssl": "مشفّر بتقنية SSL",
   "checkout.pay.withWallet": "الدفع عبر {wallet}",
   "checkout.pay.secure": "جميع المعاملات آمنة ومشفّرة.",
   "checkout.pay.covered": "لا حاجة للدفع — مكافآتك تغطي هذا الطلب.",
@@ -2724,7 +2723,6 @@
   "cart.page.updating": "جارٍ تحديث الحقيبة…",
   "cart.page.checking": "جارٍ التحقق من التوفر…",
   "cart.page.checkout": "المتابعة إلى الدفع",
-  "cart.page.ssl": "محمي بتقنية SSL",
   "cart.empty.title": "حقيبتك فارغة",
   "cart.empty.body": "استكشف عطورنا، أو تابع من حيث توقفت أدناه.",
   "cart.empty.shop": "تسوّق العطور",

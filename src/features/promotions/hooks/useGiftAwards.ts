@@ -84,3 +84,25 @@ export function useGiftAwards(snapshot: PromotionSnapshotV1 | null | undefined, 
     views: awards.map((award, index) => viewOf(award, index, catalog, currency, t)),
   };
 }
+
+/**
+ * Total savings shown under the total (owner, 2026-12-11: "Count the gift"): the line offer savings plus
+ * each free gift's catalogue value (the struck-out price on its gift line). Sale "was" prices are not
+ * counted. Null while nothing is saved.
+ */
+export function useSavingsTotal(
+  snapshot: PromotionSnapshotV1 | null | undefined,
+  currency: string | null,
+  linesSaving: number,
+): number | null {
+  const { awards, catalog } = useGiftAwards(snapshot, currency);
+  let gifts = 0;
+  for (const award of awards) {
+    for (const line of award.giftItems) {
+      const price = catalog.get(line.sku)?.price;
+      if (price != null && price > 0) gifts += price * line.quantity;
+    }
+  }
+  const total = Math.round((linesSaving + gifts) * 1000) / 1000;
+  return total > 0 ? total : null;
+}

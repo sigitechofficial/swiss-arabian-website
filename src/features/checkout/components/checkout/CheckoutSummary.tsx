@@ -1,5 +1,6 @@
 "use client";
 
+import { useSavingsTotal } from "@/features/promotions/hooks/useGiftAwards";
 import { useRef } from "react";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import { useStickyFit } from "@/hooks/useStickyFit";
@@ -26,7 +27,6 @@ import { showsDistinctSize } from "@/features/cart/utils/showsDistinctSize";
 import { useCartStore, type CartLine } from "@/stores/useCartStore";
 import { drawerLineTag, drawerLineTagStrong } from "@/styles/cartChrome";
 import {
-  checkoutBadges,
   checkoutLines,
   checkoutLinesFrame,
   checkoutNote,
@@ -105,6 +105,8 @@ export function CheckoutSummary({
 
   const summaryRef = useRef<HTMLElement | null>(null);
   const stickyTop = useStickyFit(summaryRef);
+  // Total savings: the line offers plus each free gift's value (owner: "Count the gift").
+  const savingsTotal = useSavingsTotal(promoSnapshot, currency ?? null, linesSaving(promoSnapshot));
 
   return (
     <aside
@@ -229,7 +231,7 @@ export function CheckoutSummary({
         payableRounding={payableRounding}
         loyalty={loyaltyLineFromQuote(loyaltyQuote)}
         giftCards={giftCards}
-        totalSavings={linesSaving(promoSnapshot)}
+        totalSavings={savingsTotal ?? 0}
       />
       </>
       )}
@@ -239,7 +241,6 @@ export function CheckoutSummary({
           {warning}
         </p>
       ))}
-      <p className={checkoutBadges}>{t("checkout.summary.ssl")}</p>
     </aside>
   );
 }
