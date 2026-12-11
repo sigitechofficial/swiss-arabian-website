@@ -57,7 +57,7 @@ describe("CountryMarketPrompt", () => {
     inLocale("en", <CountryMarketPrompt />);
     expect(screen.getByRole("dialog", { name: "Shopping from Saudi Arabia?" })).toBeTruthy();
     expect(market.switchMarketNow).not.toHaveBeenCalled();
-    fireEvent.click(screen.getByRole("button", { name: "Switch to KSA" }));
+    fireEvent.click(screen.getByRole("button", { name: "Shop in Saudi Arabia" }));
     // One tap switches: the prompt is the question, the bag question is not asked again (QA-42).
     expect(market.switchMarketNow).toHaveBeenCalledWith("KSA");
     expect(market.setMarketId).not.toHaveBeenCalled();
@@ -67,7 +67,7 @@ describe("CountryMarketPrompt", () => {
     document.cookie = "sa-country-market=KSA; Path=/";
     inLocale("en", <CountryMarketPrompt />);
     act(() => {
-      fireEvent.click(screen.getByRole("button", { name: "Stay in UAE" }));
+      fireEvent.click(screen.getByRole("button", { name: "Stay on the UAE site" }));
     });
     expect(screen.queryByRole("dialog")).toBeNull();
     expect(document.cookie).toContain("sa-country-prompt=KSA");
@@ -105,8 +105,10 @@ describe("CountryMarketPrompt", () => {
   it("speaks Arabic on Arabic pages", () => {
     document.cookie = "sa-country-market=KSA; Path=/";
     inLocale("ar", <CountryMarketPrompt />);
-    // The Latin market name keeps its own order inside the Arabic words (bidi isolate, UAE-G922).
-    expect(screen.getByRole("button", { name: "الانتقال إلى \u2068KSA\u2069" })).toBeTruthy();
+    // The country's own Arabic name on the button, never the internal "KSA" label (QA-49).
+    const button = screen.getByRole("button", { name: /^الانتقال إلى/ });
+    expect(button.textContent).toMatch(/السعودية/);
+    expect(button.textContent).not.toMatch(/KSA/);
     expect(screen.getByRole("dialog").textContent).toMatch(/السعودية/);
   });
 
@@ -120,7 +122,7 @@ describe("CountryMarketPrompt", () => {
       </>,
     );
     expect(screen.getAllByRole("dialog")).toHaveLength(1);
-    fireEvent.click(screen.getByRole("button", { name: "Switch to KSA" }));
+    fireEvent.click(screen.getByRole("button", { name: "Shop in Saudi Arabia" }));
     expect(market.switchMarketNow).toHaveBeenCalledWith("KSA");
   });
 
@@ -128,12 +130,12 @@ describe("CountryMarketPrompt", () => {
     document.cookie = "sa-country-market=KSA; Path=/";
     useCartStore.setState({ lines: [{ variantId: "v1", slug: "oud", title: "Oud", unitPrice: 1, currency: "AED", quantity: 1 }] });
     inLocale("en", <CountryMarketPrompt />);
-    expect(screen.getByRole("dialog").textContent).toContain("Your UAE bag is kept for when you come back.");
+    expect(screen.getByRole("dialog").textContent).toContain("Your UAE bag will be saved for when you come back.");
   });
 
   it("does not mention the bag when it is empty", () => {
     document.cookie = "sa-country-market=KSA; Path=/";
     inLocale("en", <CountryMarketPrompt />);
-    expect(screen.getByRole("dialog").textContent).not.toContain("bag is kept");
+    expect(screen.getByRole("dialog").textContent).not.toContain("bag will be saved");
   });
 });

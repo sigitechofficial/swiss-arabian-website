@@ -41,7 +41,7 @@ export function CountryMarketPrompt() {
           onClick={accept}
           className="cursor-pointer rounded-md border-0 bg-ink px-4 py-2 text-sm font-semibold text-white hover:bg-copper focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold"
         >
-          {copy("market.countryPrompt.switch", { market: suggested.label })}
+          {copy("market.countryPrompt.switch", { market: countryName })}
         </button>
         <button
           type="button"

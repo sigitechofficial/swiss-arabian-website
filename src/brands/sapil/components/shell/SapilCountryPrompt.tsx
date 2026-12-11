@@ -34,7 +34,7 @@ export function SapilCountryPrompt() {
       </p>
       <div className="flex flex-wrap gap-[10px]">
         <Button variant="dark" onClick={accept}>
-          {copy("market.countryPrompt.switch", { market: suggested.label })}
+          {copy("market.countryPrompt.switch", { market: countryName })}
         </Button>
         <Button variant="line" onClick={decline}>
           {copy("market.countryPrompt.stay", { market: current.label })}
