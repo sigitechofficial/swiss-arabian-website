@@ -306,49 +306,70 @@ export function OfferShop({ code }: { code: string }) {
                             {productPrice(product, currency)}
                           </p>
                         ) : null}
-                        {repeats && selected ? (
-                          <div className="mt-3 flex min-h-11 w-full items-center justify-between rounded-full border border-copper bg-white text-copper">
+                        {repeats ? (
+                          // QA-117/QA-116 focus: in a group of several pieces the add button is ONE element
+                          // that becomes the stepper's "+" after the first pick, so focus and the reader's
+                          // place stay on it (it was swapped for a new stepper and focus fell to <body>).
+                          <div
+                            className={`mt-3 flex min-h-11 w-full items-center rounded-full ${
+                              selected ? "justify-between border border-copper bg-white text-copper" : ""
+                            }`}
+                          >
+                            {selected ? (
+                              <button
+                                key="minus"
+                                type="button"
+                                className="grid size-11 shrink-0 cursor-pointer place-items-center rounded-full border-0 bg-transparent p-0 text-body text-copper"
+                                aria-label={t("bundle.removeOne", { name: product.title })}
+                                onClick={() => removeSelection(group.id, product.sku)}
+                              >
+                                −
+                              </button>
+                            ) : null}
+                            {selected ? (
+                              <span key="count" className="min-w-0 truncate text-caption font-semibold tracking-[0.06em] uppercase" aria-live="polite">
+                                {t("bundle.inBundle", { count })}
+                              </span>
+                            ) : null}
                             <button
+                              key="add"
                               type="button"
-                              className="grid size-11 shrink-0 cursor-pointer place-items-center rounded-full border-0 bg-transparent p-0 text-body text-copper"
-                              aria-label={t("bundle.removeOne", { name: product.title })}
-                              onClick={() => removeSelection(group.id, product.sku)}
-                            >
-                              −
-                            </button>
-                            <span className="min-w-0 truncate text-caption font-semibold tracking-[0.06em] uppercase" aria-live="polite">
-                              {t("bundle.inBundle", { count })}
-                            </span>
-                            <button
-                              type="button"
-                              className="grid size-11 shrink-0 cursor-pointer place-items-center rounded-full border-0 bg-transparent p-0 text-body text-copper disabled:cursor-not-allowed disabled:opacity-35"
-                              aria-label={t("bundle.addOne", { name: product.title })}
-                              disabled={full || !product.inStock}
+                              className={
+                                selected
+                                  ? "grid size-11 shrink-0 cursor-pointer place-items-center rounded-full border-0 bg-transparent p-0 text-body text-copper disabled:cursor-not-allowed disabled:opacity-35"
+                                  : `inline-flex min-h-11 w-full items-center justify-center rounded-full px-3 text-caption font-semibold tracking-[0.06em] uppercase ${
+                                      disabled
+                                        ? "cursor-not-allowed border-0 bg-[#efe6dc] text-[#b3a496]"
+                                        : "cursor-pointer border-0 bg-copper text-white hover:bg-copper-deep"
+                                    }`
+                              }
+                              aria-label={selected ? t("bundle.addOne", { name: product.title }) : undefined}
+                              disabled={selected ? full || !product.inStock : disabled}
                               onClick={() => choose(group, product)}
                             >
-                              +
+                              {selected ? "+" : label}
                             </button>
                           </div>
                         ) : (
-                        <button
-                          type="button"
-                          className={`mt-3 inline-flex min-h-11 w-full items-center justify-center rounded-full px-3 text-caption font-semibold tracking-[0.06em] uppercase ${
-                            selected
-                              ? "cursor-pointer border border-copper bg-white text-copper"
-                              : disabled
-                                ? "cursor-not-allowed border-0 bg-[#efe6dc] text-[#b3a496]"
-                                : "cursor-pointer border-0 bg-copper text-white hover:bg-copper-deep"
-                          }`}
-                          aria-pressed={selected}
-                          disabled={disabled}
-                          onClick={() =>
-                            selected
-                              ? removeSelection(group.id, product.sku)
-                              : choose(group, product)
-                          }
-                        >
-                          {label}
-                        </button>
+                          <button
+                            type="button"
+                            className={`mt-3 inline-flex min-h-11 w-full items-center justify-center rounded-full px-3 text-caption font-semibold tracking-[0.06em] uppercase ${
+                              selected
+                                ? "cursor-pointer border border-copper bg-white text-copper"
+                                : disabled
+                                  ? "cursor-not-allowed border-0 bg-[#efe6dc] text-[#b3a496]"
+                                  : "cursor-pointer border-0 bg-copper text-white hover:bg-copper-deep"
+                            }`}
+                            aria-pressed={selected}
+                            disabled={disabled}
+                            onClick={() =>
+                              selected
+                                ? removeSelection(group.id, product.sku)
+                                : choose(group, product)
+                            }
+                          >
+                            {label}
+                          </button>
                         )}
                       </div>
                     </li>
