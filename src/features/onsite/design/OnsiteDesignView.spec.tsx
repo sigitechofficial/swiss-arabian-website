@@ -340,12 +340,24 @@ describe("a bar in the header's announcement slot (QA-90)", () => {
     expect(screen.getByRole("button", { name: "Close" }).style.position).toBe("absolute");
   });
 
-  it("keeps the label on one line that shrinks with an ellipsis, never one letter per line (QA-109)", () => {
-    render(<OnsiteDesignView design={resolveDesign(bar, "en")} device="mobile" frame="slot" onClose={vi.fn()} />);
+  it("keeps the label on one line that shrinks with an ellipsis on desktop, never one letter per line (QA-109)", () => {
+    render(<OnsiteDesignView design={resolveDesign(bar, "en")} device="desktop" frame="slot" onClose={vi.fn()} />);
     const label = screen.getByText("The sale ends in");
     expect(label.style.whiteSpace).toBe("nowrap");
     expect(label.style.textOverflow).toBe("ellipsis");
     expect(label.style.minWidth).toBe("0px");
+  });
+
+  it("lets a phone's label wrap to two lines instead of cutting its meaning, within the 32px line", () => {
+    render(<OnsiteDesignView design={resolveDesign(bar, "en")} device="mobile" frame="slot" onClose={vi.fn()} />);
+    const label = screen.getByText("The sale ends in");
+    expect(label.style.whiteSpace).toBe("normal");
+    expect(label.style.textOverflow).toBe("");
+    expect(label.style.getPropertyValue("-webkit-line-clamp")).toBe("2");
+    expect(label.style.minWidth).toBe("0px");
+    // Two lines of 13px at 1.2 = 31.2px: inside the slot's 32px, so the bar stays within 44px (QA-90).
+    expect(parseFloat(label.style.fontSize) * Number(label.style.lineHeight) * 2).toBeLessThanOrEqual(32);
+    expect(screen.getByRole("timer").style.flexShrink).toBe("0");
   });
 
   it("isolates Arabic units so they never run into the numbers (QA-109)", () => {
