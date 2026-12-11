@@ -1,5 +1,7 @@
 "use client";
 
+import { formatPriceText } from "@/lib/format/money";
+
 import { useState } from "react";
 import { LocaleLink } from "@/lib/i18n/LocaleLink";
 import { Plus } from "lucide-react";
@@ -69,7 +71,7 @@ export function OutOfStockAlternatives({ productId }: { productId: string }) {
                     <p className={cartRecName}>{product.title}</p>
                   )}
                   {product.price ? (
-                    <p className={cartRecPrice}>{product.price}</p>
+                    <p className={cartRecPrice}>{formatPriceText(product.price)}</p>
                   ) : null}
                 </div>
                 <button

@@ -1,6 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
+import { formatMoney } from "@/lib/format/money";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import { useMediaQuery } from "@/hooks/useMediaQuery";
 import { BottomSheet } from "@/components/ui/BottomSheet";
@@ -104,7 +105,10 @@ export function CatalogFilters({
   // behind is inert. Wider screens: the rail beside the products.
   const asSheet = useMediaQuery("(max-width: 860px)");
   /** The money a slider handle stands for, as screen readers say it ("AED 120"). */
-  const priceText = (value: number) => (currency ? `${currency} ${value.toFixed(0)}` : value.toFixed(0));
+  // The slider's ends in the site's money format (the dirham / riyal sign, UAE-G900), not "AED 100"
+  // (Azure dev QA-16).
+  const priceText = (value: number) =>
+    currency ? formatMoney(Math.round(value), currency, { trimWholeAmounts: true }) : value.toFixed(0);
   const body = (
         <div className={filtersBody}>
           {showPrice ? (

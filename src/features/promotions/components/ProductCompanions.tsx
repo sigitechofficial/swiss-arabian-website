@@ -1,5 +1,7 @@
 "use client";
 
+import { formatPriceText } from "@/lib/format/money";
+
 import { RecommendationSection } from "@/components/shared/RecommendationSection";
 import type { ReactNode } from "react";
 import { LocaleLink } from "@/lib/i18n/LocaleLink";
@@ -181,7 +183,7 @@ export function ProductCompanions({
                         </p>
                         {product.price ? (
                           <p className="m-0 text-label font-semibold text-copper">
-                            {product.price}
+                            {formatPriceText(product.price)}
                           </p>
                         ) : null}
                       </div>

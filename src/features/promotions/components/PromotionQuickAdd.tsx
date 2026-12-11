@@ -1,5 +1,7 @@
 "use client";
 
+import { formatPriceText } from "@/lib/format/money";
+
 import { LocaleLink } from "@/lib/i18n/LocaleLink";
 import { Plus } from "lucide-react";
 import { usePromotionQuickAdd } from "../hooks/usePromotionQuickAdd";
@@ -76,7 +78,7 @@ export function PromotionQuickAdd({
                 </p>
               )}
               {product.price ? (
-                <p className={cartRecPrice}>{product.price}</p>
+                <p className={cartRecPrice}>{formatPriceText(product.price)}</p>
               ) : null}
             </div>
             <button

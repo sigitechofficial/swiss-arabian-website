@@ -1,5 +1,7 @@
 "use client";
 
+import { formatPriceText } from "@/lib/format/money";
+
 import { LocaleLink } from "@/lib/i18n/LocaleLink";
 import { Plus } from "lucide-react";
 import { railHeading, useEmptyBagRecovery } from "../hooks/useEmptyBagRecovery";
@@ -61,7 +63,7 @@ export function EmptyBagRecovery({
                     <p className={emptyBagName}>{product.title}</p>
                   )}
                   {product.price ? (
-                    <p className={cartRecPrice}>{product.price}</p>
+                    <p className={cartRecPrice}>{formatPriceText(product.price)}</p>
                   ) : null}
                 </div>
                 <button
