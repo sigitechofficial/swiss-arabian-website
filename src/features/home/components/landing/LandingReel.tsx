@@ -46,13 +46,20 @@ const reelArrow =
 const reelSlider =
   "flex w-full touch-pan-x items-end gap-[18px] overflow-x-auto overflow-y-hidden overscroll-x-contain px-0 pt-9 pb-7 [scrollbar-width:none] snap-x snap-mandatory scroll-smooth min-[750px]:gap-7 min-[750px]:pt-10 min-[750px]:pb-5 motion-reduce:scroll-auto [&::-webkit-scrollbar]:hidden";
 
+/**
+ * A reel at its own 9:16 shape, never cropped (QA-63, the owner: "this needs to be vertical… how
+ * insta reels shows"; the 720x1280 videos were drawn at 5:6, a third cut away). Sized so the
+ * section title, the reel (grown 1.1x / 1.14x when centred) and its product card fit one screen
+ * under the header: phones the width (74%) or the screen's height, whichever is smaller; from 750px
+ * at most 270px wide.
+ */
 const reelCard =
-  "group/card w-[74%] shrink-0 snap-center overflow-visible min-[750px]:w-[248px] min-[750px]:max-w-[248px]";
+  "group/card w-[min(74%,calc((100svh-var(--site-header-h,6rem)-9rem)*0.5625/1.1))] shrink-0 snap-center overflow-visible min-[750px]:w-[min(270px,calc((100svh-var(--site-header-h,9.25rem)-11rem)*0.5625/1.14))]";
 
 const reelMedia =
-  "relative aspect-[1/1.2] w-full origin-bottom scale-100 overflow-hidden rounded-2xl bg-[#f5f2ec] transition-transform duration-[450ms] ease-[ease] group-data-[active=true]/card:scale-110 min-[750px]:rounded-[18px] min-[750px]:group-data-[active=true]/card:scale-[1.14] motion-reduce:transition-none";
+  "relative aspect-[9/16] w-full origin-bottom scale-100 overflow-hidden rounded-2xl bg-[#f5f2ec] transition-transform duration-[450ms] ease-[ease] group-data-[active=true]/card:scale-110 min-[750px]:rounded-[18px] min-[750px]:group-data-[active=true]/card:scale-[1.14] motion-reduce:transition-none";
 
-const reelVideo = "block size-full object-cover object-[center_18%]";
+const reelVideo = "block size-full object-cover";
 
 const reelControls =
   "absolute bottom-3 start-3 z-[4] flex translate-y-2 gap-2 opacity-0 transition-[opacity,transform] duration-[250ms] group-hover/card:translate-y-0 group-hover/card:opacity-100 group-data-[active=true]/card:translate-y-0 group-data-[active=true]/card:opacity-100 min-[750px]:translate-y-0 min-[750px]:opacity-100 motion-reduce:transition-none";
