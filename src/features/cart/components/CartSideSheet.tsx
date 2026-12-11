@@ -257,7 +257,9 @@ export function CartSideSheet() {
         {/* Free delivery and offer progress first, under the title (QA-60, the owner: as on the
             live store, the shopper sees it before the items). */}
         {lines.length > 0 ? (
-          <div className="border-b border-[var(--line)] px-5 py-3 max-[767px]:px-4">
+          // QA-114: the frame shows only around something. With every offer and free delivery
+          // reached the rail draws nothing, and the bordered padding stood alone under the title.
+          <div className="border-b border-[var(--line)] px-5 py-3 empty:hidden max-[767px]:px-4">
             <PromotionProgressRail surface="drawer" inset={false} />
           </div>
         ) : null}

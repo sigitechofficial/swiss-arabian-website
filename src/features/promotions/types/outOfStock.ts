@@ -32,6 +32,8 @@ function product(value: unknown): OutOfStockProduct | null {
     sku,
     title,
     price: text(row.price) || null,
+    // QA-111: the card draws its price from the amount (itemPrice).
+    amount: text(row.amount) || null,
     image: text(row.image) || null,
     slug: text(row.slug) || null,
   };
