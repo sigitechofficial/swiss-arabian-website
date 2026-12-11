@@ -8,6 +8,7 @@ import {
   isRtl,
   localeDisplayName,
   localeMeta,
+  localeScript,
   LOCALES,
   matchLocale,
   toLocale,
@@ -18,6 +19,7 @@ import {
   matchServedLocale,
 } from "./locales";
 import { readdirSync } from "node:fs";
+import { messageLocaleFiles } from "./messageLocaleFiles";
 import { join } from "node:path";
 
 describe("locale configuration", () => {
@@ -29,6 +31,14 @@ describe("locale configuration", () => {
       .map((name) => name.replace(/\.json$/, ""))
       .sort();
     expect([...MESSAGE_LOCALES].sort()).toEqual(files);
+  });
+
+  it("reads the list from the brand's message files, the reference language first (no list in code)", () => {
+    const root = process.cwd();
+    expect(messageLocaleFiles(root, "swiss-arabian")).toEqual(["en", "ar", "fr"]);
+    // Sapil has wording of its own: a language needs its site file and Sapil's folder.
+    const sapil = readdirSync(join(root, "src", "brands", "sapil", "i18n", "messages"));
+    expect(messageLocaleFiles(root, "sapil")).toEqual(["en", ...["ar", "fr"].filter((code) => sapil.includes(code))]);
   });
 
   it("validates codes against the configured list", () => {
@@ -96,14 +106,39 @@ describe("a market's languages (admin: Markets → languages)", () => {
 });
 
 describe("locale metadata", () => {
-  it("writes Arabic, Persian, Urdu and Hebrew right to left", () => {
-    for (const code of ["ar", "fa", "ur", "he", "ar-SA"]) {
+  it("takes the direction from the language's locale data: right to left for Arabic, Hebrew, Thaana… scripts", () => {
+    for (const code of ["ar", "fa", "ur", "he", "ar-SA", "ckb", "dv", "yi"]) {
       expect(isRtl(code)).toBe(true);
       expect(dir(code)).toBe("rtl");
     }
-    for (const code of ["en", "fr", "de", "", null]) {
+    for (const code of ["en", "fr", "de", "ku-Latn", "az", "", null, "not a tag!"]) {
       expect(isRtl(code)).toBe(false);
       expect(dir(code)).toBe("ltr");
+    }
+  });
+
+  it("names the script, which picks the typeface", () => {
+    expect(localeScript("ar")).toBe("Arab");
+    expect(localeScript("ur")).toBe("Arab");
+    expect(localeScript("en")).toBe("Latn");
+    expect(localeScript("sr-Latn")).toBe("Latn");
+    expect(localeScript("")).toBeNull();
+  });
+
+  it("falls back to the script where the runtime has no text info", () => {
+    const original = Object.getOwnPropertyDescriptor(Intl.Locale.prototype, "getTextInfo");
+    const textInfo = Object.getOwnPropertyDescriptor(Intl.Locale.prototype, "textInfo");
+    try {
+      Object.defineProperty(Intl.Locale.prototype, "getTextInfo", { value: undefined, configurable: true });
+      Object.defineProperty(Intl.Locale.prototype, "textInfo", { get: () => undefined, configurable: true });
+      expect(dir("ar")).toBe("rtl");
+      expect(dir("he")).toBe("rtl");
+      expect(dir("en")).toBe("ltr");
+    } finally {
+      if (original) Object.defineProperty(Intl.Locale.prototype, "getTextInfo", original);
+      else delete (Intl.Locale.prototype as { getTextInfo?: unknown }).getTextInfo;
+      if (textInfo) Object.defineProperty(Intl.Locale.prototype, "textInfo", textInfo);
+      else delete (Intl.Locale.prototype as { textInfo?: unknown }).textInfo;
     }
   });
 
@@ -116,6 +151,6 @@ describe("locale metadata", () => {
   it("names each language in itself", () => {
     expect(localeDisplayName("en")).toBe("English");
     expect(localeDisplayName("ar")).toBe("العربية");
-    expect(localeMeta("ar")).toEqual({ code: "ar", dir: "rtl", intl: "ar", name: "العربية" });
+    expect(localeMeta("ar")).toEqual({ code: "ar", dir: "rtl", script: "Arab", intl: "ar", name: "العربية" });
   });
 });

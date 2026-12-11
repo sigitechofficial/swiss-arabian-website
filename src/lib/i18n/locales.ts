@@ -19,19 +19,11 @@
 /** A configured shop locale, e.g. "en" or "ar" (lowercase, as in the URL). */
 export type ShopLocale = string;
 
-/** Languages written right to left (by base language). */
-const RTL_LANGUAGES = new Set([
-  "ar",
-  "fa",
-  "ur",
-  "he",
-  "yi",
-  "ps",
-  "sd",
-  "ug",
-  "dv",
-  "ckb",
-]);
+/**
+ * Scripts written right to left (Unicode script codes). Only a fallback for runtimes without
+ * `Intl.Locale#getTextInfo`: a language's direction normally comes from the locale data itself (CLDR).
+ */
+const RTL_SCRIPTS = new Set(["Arab", "Hebr", "Thaa", "Syrc", "Nkoo", "Adlm", "Rohg", "Mand", "Samr", "Mend"]);
 
 /**
  * `Intl` tags where the bare language is not the house style
@@ -44,10 +36,18 @@ export function normalizeLocale(value: string | null | undefined): string {
 }
 
 /**
- * Languages the website has message files for (`src/messages/*.json`; checked by
- * locales.spec). A market language outside this list is not served.
+ * Languages this brand's website has message files for, the reference language first. Read from the
+ * files at build time (`messageLocaleFiles.ts`, passed in by next.config.ts / vitest.config.ts): a new
+ * language is its message files, never a code change. A market language outside this list is not served.
  */
-export const MESSAGE_LOCALES: readonly ShopLocale[] = ["en", "ar", "fr"];
+export const MESSAGE_LOCALES: readonly ShopLocale[] = (process.env.STOREFRONT_MESSAGE_LOCALES ?? "")
+  .split(",")
+  .map((code) => code.trim())
+  .filter(Boolean);
+
+if (!MESSAGE_LOCALES.length) {
+  throw new Error("STOREFRONT_MESSAGE_LOCALES is not set: build through next.config.ts (or vitest.config.ts)");
+}
 
 /** Every language the website can show (addresses are read against it). */
 export const LOCALES: readonly ShopLocale[] = MESSAGE_LOCALES;
@@ -140,12 +140,48 @@ export function sameLanguage(a: string | null | undefined, b: string | null | un
   return Boolean(left) && left === baseLanguage(b);
 }
 
-export function isRtl(locale: string | null | undefined): boolean {
-  return RTL_LANGUAGES.has(baseLanguage(locale));
+type TextInfoLocale = Intl.Locale & {
+  getTextInfo?: () => { direction?: string };
+  textInfo?: { direction?: string };
+};
+
+function intlLocaleOf(locale: string | null | undefined): TextInfoLocale | null {
+  const code = normalizeLocale(locale);
+  if (!code) return null;
+  try {
+    return new Intl.Locale(code) as TextInfoLocale;
+  } catch {
+    return null;
+  }
 }
 
+/** The language's script from the locale data ("ar" → "Arab", "sr-Latn" → "Latn"); null when unknown. */
+export function localeScript(locale: string | null | undefined): string | null {
+  const intl = intlLocaleOf(locale);
+  if (!intl) return null;
+  try {
+    return intl.maximize().script ?? null;
+  } catch {
+    return null;
+  }
+}
+
+/** Writing direction from the locale data (CLDR text info), else from its script. */
 export function dir(locale: string | null | undefined): "rtl" | "ltr" {
-  return isRtl(locale) ? "rtl" : "ltr";
+  const intl = intlLocaleOf(locale);
+  if (!intl) return "ltr";
+  try {
+    const info = typeof intl.getTextInfo === "function" ? intl.getTextInfo() : intl.textInfo;
+    if (info?.direction === "rtl" || info?.direction === "ltr") return info.direction;
+  } catch {
+    // Older runtime: fall back to the script.
+  }
+  const script = localeScript(locale);
+  return script && RTL_SCRIPTS.has(script) ? "rtl" : "ltr";
+}
+
+export function isRtl(locale: string | null | undefined): boolean {
+  return dir(locale) === "rtl";
 }
 
 /** Tag for `Intl.*` formatters ("en" → "en-GB"). */
@@ -170,6 +206,8 @@ export function localeDisplayName(locale: string): string {
 export type LocaleMeta = {
   code: ShopLocale;
   dir: "rtl" | "ltr";
+  /** Unicode script ("Latn", "Arab"): picks the typeface (`data-script` on the page). */
+  script: string | null;
   intl: string;
   name: string;
 };
@@ -178,6 +216,7 @@ export function localeMeta(locale: ShopLocale): LocaleMeta {
   return {
     code: locale,
     dir: dir(locale),
+    script: localeScript(locale),
     intl: intlLocale(locale),
     name: localeDisplayName(locale),
   };

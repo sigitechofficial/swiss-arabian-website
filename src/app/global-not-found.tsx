@@ -4,7 +4,7 @@ import { AnalyticsScripts } from "@/components/layout/AnalyticsScripts";
 import { getBrandConfig, localized } from "@/lib/brand";
 import { loadRequestBrandIdentity } from "@/lib/seo/catalogPage";
 import { SHOP_LOCALE_HEADER, SHOP_LOCALES_HEADER } from "@/lib/i18n/localeRouting";
-import { dir, localeConfigFromMarket, toLocale } from "@/lib/i18n/locales";
+import { dir, localeConfigFromMarket, localeScript, toLocale } from "@/lib/i18n/locales";
 import { getTranslator, loadClientMessages } from "@/lib/i18n/messages";
 import { BrandHead } from "@brand-ui";
 import { NotFoundView, StorefrontShell } from "@brand-ui/client";
@@ -73,7 +73,7 @@ export default async function GlobalNotFound() {
         .catch(() => null)
     : null;
   return (
-    <html lang={locale} dir={dir(locale)} className="h-full antialiased" suppressHydrationWarning>
+    <html lang={locale} dir={dir(locale)} data-script={localeScript(locale) ?? undefined} className="h-full antialiased" suppressHydrationWarning>
       <head>
         {/* This environment's settings for the browser (src/lib/config/runtime.ts), as in the layout:
             locally they say which shop the address is, so the browser's API calls name it. */}

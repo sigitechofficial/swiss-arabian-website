@@ -117,8 +117,9 @@
    font-family no longer starts with the Latin face and leaves Arabic to a random system font
    (UAE-G836). Until the brand's licensed Arabic face is shipped as a web font, the systems' own
    Arabic faces follow it: Geeza Pro (Apple), Noto (Android), Segoe UI (Windows). Unlayered and more
-   specific than :root, so it wins over the site typeface below. */
-html:is(:lang(ar), :lang(fa), :lang(ur), :lang(ps), :lang(sd), :lang(ug), :lang(ckb)) {
+   specific than :root, so it wins over the site typeface below. The page's script (`data-script`, from
+   the language's locale data: src/lib/i18n/locales.ts) decides it, not a list of languages. */
+html[data-script="Arab"] {
   --font-site: "Currency Signs", var(--brand-font-arabic, "GE SS"), "Geeza Pro", "Noto Sans Arabic",
     "Noto Naskh Arabic", "Segoe UI", Tahoma, sans-serif;
 }
@@ -508,10 +509,10 @@ html:has([data-navbar][data-topbar-hidden="true"]) .bundle-dock {
     font-size: var(--fs-body, 0.9375rem);
   }
 
-  /* The typeface follows the script, not the direction: Arabic-script languages
-     (Arabic, Persian, Urdu, Pashto, Sindhi, Uyghur, Kurdish Sorani) use the Arabic
-     typeface. Other scripts the site font lacks fall back per letter to the system font. */
-  html:is(:lang(ar), :lang(fa), :lang(ur), :lang(ps), :lang(sd), :lang(ug), :lang(ckb))
+  /* The typeface follows the script, not the direction: a language written in Arabic script
+     (data-script="Arab", from its locale data) uses the Arabic typeface. Other scripts the site
+     font lacks fall back per letter to the system font. */
+  html[data-script="Arab"]
     :is(body, button, input, textarea) {
     /* The brand's Arabic-script typeface: Swiss Arabian's "GE SS" unless the brand sets its own
        (Sapil: its sans, src/brands/sapil/BrandHead.tsx), for what renders outside its subtree. */
@@ -520,7 +521,8 @@ html:has([data-navbar][data-topbar-hidden="true"]) .bundle-dock {
 
   /* Letters join in Arabic-script text: never any added spacing, whatever a style's tracking
      (UAE-G836: uppercase-style tracking broke the joins). Text marked in another language keeps it. */
-  :is(:lang(ar), :lang(fa), :lang(ur), :lang(ps), :lang(sd), :lang(ug), :lang(ckb)) {
+  html[data-script="Arab"],
+  html[data-script="Arab"] :where(:not([lang]:not(html), [lang]:not(html) *)) {
     letter-spacing: 0 !important;
   }
 
