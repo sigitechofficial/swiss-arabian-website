@@ -7,8 +7,8 @@
  * has a depth, and Back closes only the overlays deeper than the entry it lands on.
  *
  * Closing an overlay any other way (its close button, Escape, the backdrop, a link or button in it)
- * never moves in the history. Its entry is only marked closed (`__overlayClosed`), and closed or
- * left-behind entries are stepped over when the shopper's own Back reaches them. Taking the entry
+ * never moves in the history. Its entry is only marked closed (`__overlayClosed`), and closed
+ * entries (or ones a link left behind) are stepped over when the shopper's own Back reaches them. Taking the entry
  * off at once with history.back() raced every navigation started in the same click (the bag's
  * Checkout link, the market confirmation's window.location.assign, the language switch in the
  * phone menu): the Back won and the shopper stayed where they were (live on Azure dev, 2026-12-11).
