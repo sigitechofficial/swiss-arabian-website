@@ -78,7 +78,11 @@ export const drawerLineBody = "grid min-w-0 grid-cols-[minmax(7.25rem,max-conten
  * Name and price. On phones the price goes under the name and the name has three lines, so an
  * edition number at the end is not cut off (UAE-G869: "THE COLLECTOR'S EDITION…").
  */
-export const drawerLineTop = "col-span-2 flex min-w-0 items-start justify-between gap-3 max-[480px]:flex-col max-[480px]:gap-1";
+/**
+ * Name on the left, price on the right on every screen (the owner: "why the hell you move prices
+ * under?"): f12cdcc9 stacked the price under the name below 480px. The name wraps to 3 lines instead.
+ */
+export const drawerLineTop = "col-span-2 flex min-w-0 items-start justify-between gap-3";
 
 export const drawerLineName =
   "m-0 min-w-0 text-label leading-[1.35] font-semibold break-words text-[var(--ink,#1a1512)] line-clamp-2 max-[480px]:line-clamp-3";
@@ -237,8 +241,8 @@ export const clineMedia =
 
 export const clineBody = "flex min-w-0 flex-col justify-between py-1";
 
-export const clineRow =
-  "flex items-baseline justify-between gap-4 max-[767px]:flex-col max-[767px]:items-start max-[767px]:gap-1.5";
+/** Name left, price right on every screen, as in the drawer (the owner, 2026-12-11). */
+export const clineRow = "flex items-start justify-between gap-3";
 
 export const clinePrice = "text-label font-medium whitespace-nowrap text-[var(--copper)]";
 
