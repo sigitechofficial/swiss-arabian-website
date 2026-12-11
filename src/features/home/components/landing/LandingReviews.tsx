@@ -1,6 +1,6 @@
 "use client";
 
-import { useId } from "react";
+import { useId, type CSSProperties } from "react";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import {
   eyebrow,
@@ -88,7 +88,13 @@ export function LandingReviews({
           ) : null}
         </header>
         {/* A swipe row on phones: focusable so a keyboard can scroll it too. */}
-        <ul className={reviewsGrid} role="list" aria-labelledby={titleId} tabIndex={0}>
+        <ul
+          className={reviewsGrid}
+          role="list"
+          aria-labelledby={titleId}
+          tabIndex={0}
+          style={{ "--review-cols": reviewColumns(reviews.length) } as CSSProperties}
+        >
           {reviews.map((review) => (
             <li className={reviewCard} key={review.id}>
               <span className={reviewMark} aria-hidden="true">
@@ -116,4 +122,14 @@ export function LandingReviews({
       </div>
     </section>
   );
+}
+
+/**
+ * Desktop columns for `count` review cards, so no card is left alone on the last row (Azure dev,
+ * 2026-12-11: 4 reviews in 3 fixed columns left one orphan card). Up to 4 cards share one row;
+ * more use 3 columns, or 4 when 3 would leave a single card (7, 10, ...).
+ */
+export function reviewColumns(count: number): number {
+  if (count <= 4) return Math.max(1, count);
+  return count % 3 === 1 ? 4 : 3;
 }

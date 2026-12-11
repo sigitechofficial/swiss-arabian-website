@@ -200,7 +200,7 @@ export const stars = "leading-none tracking-[0.1em] text-[var(--gold,#b98a4b)]";
 
 /** Three across; below 900 px one swipe row with the next card peeking in (UAE C84). */
 export const reviewsGrid =
-  "grid grid-cols-3 items-stretch gap-6 max-[900px]:-mx-[var(--gutter,1.5rem)] max-[900px]:flex max-[900px]:snap-x max-[900px]:snap-mandatory max-[900px]:gap-4 max-[900px]:overflow-x-auto max-[900px]:scroll-px-[var(--gutter,1.5rem)] max-[900px]:px-[var(--gutter,1.5rem)] max-[900px]:pb-2 max-[900px]:[scrollbar-width:none] max-[900px]:[&::-webkit-scrollbar]:hidden";
+  "grid grid-cols-[repeat(var(--review-cols,3),minmax(0,1fr))] items-stretch gap-6 max-[900px]:-mx-[var(--gutter,1.5rem)] max-[900px]:flex max-[900px]:snap-x max-[900px]:snap-mandatory max-[900px]:gap-4 max-[900px]:overflow-x-auto max-[900px]:scroll-px-[var(--gutter,1.5rem)] max-[900px]:px-[var(--gutter,1.5rem)] max-[900px]:pb-2 max-[900px]:[scrollbar-width:none] max-[900px]:[&::-webkit-scrollbar]:hidden";
 
 export const reviewCard =
   "relative flex flex-col gap-3 rounded-[4px] bg-white p-[clamp(1.5rem,3vw,2.25rem)] text-start shadow-[0_10px_30px_rgba(60,40,25,0.05)] max-[900px]:w-[85%] max-[900px]:max-w-[420px] max-[900px]:shrink-0 max-[900px]:snap-start";
