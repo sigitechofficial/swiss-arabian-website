@@ -78,19 +78,20 @@ export const cardAction =
 
 /** The merch pill ("Best seller"); a label longer than its card wraps inside the pill, never past it. */
 export const cardTags =
-  "pointer-events-none absolute top-3 z-[5] m-0 text-caption inset-s-3 [&>span]:inline-block [&>span]:max-w-full [&>span]:rounded-[0.9em] [&>span]:bg-copper [&>span]:px-[0.72em] [&>span]:py-[0.34em] [&>span]:leading-[1.2] [&>span]:font-normal [&>span]:tracking-[0.12em] [&>span]:text-white [&>span]:uppercase [&>span]:[overflow-wrap:anywhere] max-[767px]:[&>span]:tracking-[0.06em]";
+  "pointer-events-none absolute top-3 z-[5] m-0 text-caption inset-s-3 [&>span]:inline-block [&>span]:max-w-full [&>span]:rounded-[0.9em] [&>span]:bg-copper [&>span]:px-[0.72em] [&>span]:py-[0.34em] [&>span]:leading-[1.2] [&>span]:font-normal [&>span]:tracking-[0.12em] [&>span]:text-white [&>span]:uppercase [&>span]:[overflow-wrap:anywhere] max-[767px]:text-micro max-[767px]:[&>span]:px-[0.6em] max-[767px]:[&>span]:py-[0.3em] max-[767px]:[&>span]:tracking-[0.04em]";
 
 /**
- * The collection card's pills (merch badge, stock chip, "Only 3 left"). From tablets they sit in the
- * photo's top corner and end 2.875rem from the card's end, clear of the heart (the 32px heart at 10px
- * plus a 4px gap). A two-column phone card has no room beside the heart (UAE-G865: "Best seller" ran
- * under it), so there they sit in a row under the photo, above the name.
+ * The collection card's pills (merch badge, stock chip, "Only 3 left"), on the photo's top-start
+ * corner at every size, ending 2.875rem from the card's end, clear of the heart (the 32px heart at
+ * 10px plus a 4px gap; UAE-G865). On a two-column phone card the pills are smaller (text-micro, 10px,
+ * tighter letters: the owner's choice) so "BEST SELLER" fits on one line beside the heart (~101px of ~106px at 375). Under the
+ * photo they pushed that card's name and price ~37px below the row's other cards (QA-38).
  */
 export const cardTagStack =
-  "pointer-events-none absolute top-3 z-[5] flex flex-col items-start gap-1.5 inset-s-3 inset-e-[2.875rem] [&_p]:static [&_p]:inset-auto [&_p]:top-auto max-[767px]:static max-[767px]:mt-2.5 max-[767px]:flex-row max-[767px]:flex-wrap empty:hidden";
+  "pointer-events-none absolute top-3 z-[5] flex flex-col items-start gap-1.5 inset-s-3 inset-e-[2.875rem] [&_p]:static [&_p]:inset-auto [&_p]:top-auto empty:hidden";
 
 export const cardStockChip =
-  "m-0 text-caption [&>span]:inline-block [&>span]:max-w-full [&>span]:rounded-[0.9em] [&>span]:bg-[#716960] [&>span]:px-[0.75em] [&>span]:py-[0.4em] [&>span]:leading-[1.25] [&>span]:font-semibold [&>span]:tracking-[0.08em] [&>span]:text-white [&>span]:uppercase";
+  "m-0 text-caption [&>span]:inline-block [&>span]:max-w-full [&>span]:rounded-[0.9em] [&>span]:bg-[#716960] [&>span]:px-[0.75em] [&>span]:py-[0.4em] [&>span]:leading-[1.25] [&>span]:font-semibold [&>span]:tracking-[0.08em] [&>span]:text-white [&>span]:uppercase [&>span]:[overflow-wrap:anywhere] max-[767px]:text-micro max-[767px]:[&>span]:px-[0.6em] max-[767px]:[&>span]:py-[0.3em] max-[767px]:[&>span]:tracking-[0.04em]";
 
 /**
  * The offer line under a card's price ("Buy 3, 15% off"): copper text with a small tag mark, no

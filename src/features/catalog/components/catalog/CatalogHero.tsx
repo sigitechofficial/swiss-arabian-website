@@ -74,24 +74,17 @@ function bannerSource(src: string, width: number | null | undefined, height: num
   return { src: props.src, srcSet: props.srcSet, sizes: props.sizes };
 }
 
-/** Wide store banner, the page's LCP image. Art-directed: the mobile banner is a different image, not a resize. */
-/** The widest a phone banner may be tall: width / height at least 3 (UAE-G834). */
-const PHONE_STRIP_MIN_RATIO = 3;
-
 /**
- * Whether the store's phone artwork is a strip short enough for a phone (UAE-G834): a portrait
- * phone banner (535x690) filled the first screen at 503px, so no product showed. Unknown sizes are
- * not trusted; the wide banner is shown instead (about 100px tall at 390px).
+ * Wide store banner, the page's LCP image. Art-directed: on phones the store's own phone banner,
+ * in its own shape, as on the live store (QA-36, the owner: "get the mobile image back"). The wide
+ * banner squeezed to ~98px at 375 made its printed words unreadable. UAE-G834 had dropped the
+ * portrait phone art to show products in the first screen; the owner chose the store's art.
  */
-export function phoneArtFits(width: number | null | undefined, height: number | null | undefined): boolean {
-  return Boolean(width && height && width / height >= PHONE_STRIP_MIN_RATIO);
-}
-
 function CollectionBanner({ meta, alt }: { meta: CatalogHeroMeta; alt: string }) {
   const size = meta.heroSize;
   const desktop = bannerSource(meta.heroImage, size?.width, size?.height);
   const mobile =
-    meta.heroImageMobile && phoneArtFits(size?.mobileWidth, size?.mobileHeight)
+    meta.heroImageMobile?.trim()
       ? bannerSource(meta.heroImageMobile, size?.mobileWidth, size?.mobileHeight)
       : null;
   return (

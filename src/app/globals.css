@@ -198,8 +198,12 @@ html:is(:lang(ar), :lang(fa), :lang(ur), :lang(ps), :lang(sd), :lang(ug), :lang(
 
 /* The site's type scale (UAE-G838), mobile first: every text size is one of these steps, and none is
    under 12px. Use text-caption … text-display, never an arbitrary text-[Npx] (a guard test counts
-   them: src/styles/typeScale.guard.test.ts). Hero-sized headings may still use clamp(). */
+   them: src/styles/typeScale.guard.test.ts). Hero-sized headings may still use clamp().
+   One exception: text-micro (10px) is only for the pills on a product photo on phones (Best Seller,
+   stock), the owner's choice on 2026-12-11 (QA-38: "you could have made it smaller"), so the pill
+   fits beside the heart on a two-column card. The guard allows it only in styles/productCard.ts. */
 @theme {
+  --text-micro: 0.625rem;
   --text-caption: 0.75rem;
   --text-label: 0.8125rem;
   --text-body-sm: 0.875rem;
@@ -260,6 +264,13 @@ html:is(:lang(ar), :lang(fa), :lang(ur), :lang(ps), :lang(sd), :lang(ug), :lang(
   --animate-gift-choice-card: gift-choice-card 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
   --animate-oc-draw: oc-draw 0.55s 0.2s cubic-bezier(0.65, 0, 0.35, 1) forwards;
   --animate-mega-shimmer: mega-shimmer 1.4s ease-in-out infinite;
+}
+
+/* A top bar message longer than its cell (QA-19): rests, slides to its end once, rests there.
+   --ticker-shift is set by TopbarTicker (negative in LTR, positive in RTL). */
+@keyframes topbar-ticker-scroll {
+  0%, 18% { transform: translateX(0); }
+  82%, 100% { transform: translateX(var(--ticker-shift, 0)); }
 }
 
 /* The navigation bar (NavigationProgress, UAE-G850): fills quickly, then slows; it never ends on its own. */

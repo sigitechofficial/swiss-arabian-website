@@ -37,4 +37,10 @@ describe("text sizes come from the type scale (UAE-G838)", () => {
   it("only goes down", () => {
     expect(found.length).toBeLessThanOrEqual(MAX_ARBITRARY);
   });
+
+  // text-micro (10px) is only for the pills on a product photo (QA-38, the owner's choice).
+  it("keeps text-micro to the product photo pills", () => {
+    const uses = files(SRC).filter((file) => readFileSync(file, "utf8").includes("text-micro"));
+    expect(uses.map((file) => path.relative(SRC, file).split(path.sep).join("/"))).toEqual(["styles/productCard.ts"]);
+  });
 });
