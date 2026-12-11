@@ -420,7 +420,7 @@ export function CartSideSheet() {
                           {product.price == null ? (
                             copy("cart.unavailable.UNAVAILABLE")
                           ) : offerPrice != null ? (
-                            <PromoPrice price={product.price} promoPrice={offerPrice} markdown={product.markdown} currency={product.currency} className="ms-[6px]" />
+                            <PromoPrice price={product.price} promoPrice={offerPrice} markdown={product.markdown} currency={product.currency} />
                           ) : (
                             formatMoney(product.price, product.currency)
                           )}

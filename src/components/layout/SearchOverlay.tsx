@@ -253,7 +253,7 @@ export function SearchOverlay() {
                         {product.price != null ? (
                           <span className="mt-0.5 block text-label font-semibold text-[var(--ink)]">
                             {offerPrice != null ? (
-                              <PromoPrice price={product.price} promoPrice={offerPrice} markdown={product.markdown} currency={product.currency} className="ms-[6px]" />
+                              <PromoPrice price={product.price} promoPrice={offerPrice} markdown={product.markdown} currency={product.currency} />
                             ) : (
                               <>
                                 <bdi dir="ltr">{formatMoney(product.price, product.currency)}</bdi>
@@ -405,7 +405,7 @@ function NewInPrice({ product, promoPrice }: { product: ProductSummary; promoPri
   return (
     <span className="font-semibold">
       {offerPrice != null ? (
-        <PromoPrice price={product.price} promoPrice={offerPrice} markdown={product.markdown} currency={product.currency} className="ms-[6px]" />
+        <PromoPrice price={product.price} promoPrice={offerPrice} markdown={product.markdown} currency={product.currency} />
       ) : (
         <bdi dir="ltr">{formatMoney(product.price, product.currency)}</bdi>
       )}
