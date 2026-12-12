@@ -138,7 +138,8 @@ export function CheckoutPayment({
           <>
             <div className="grid gap-5" role="radiogroup" aria-label={t("subs.checkout.paymentMethod")}>
               {groups.map((group) => (
-                <div key={group.id}>
+                // A grid item: min-w-0 so no wide payment widget can stretch the page sideways.
+                <div key={group.id} className="min-w-0">
                   {group.title ? (
                     <h3 className="m-0 mb-2 text-body font-semibold text-[var(--ink,#241f1b)]">{group.title}</h3>
                   ) : null}

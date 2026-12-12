@@ -8,7 +8,8 @@ import type { TabbyLang, TabbySnippetConfig } from "../../utils/tabby";
 /**
  * Tabby's own checkout snippet, shown under the Tabby option while it is
  * selected. It is rebuilt whenever the total, currency or language changes.
- * If the script can't load, Tabby's standard wording is shown instead.
+ * If the script can't load, or the space is narrower than the snippet needs, Tabby's standard
+ * wording is shown instead.
  */
 export function TabbyCheckoutCard({
   config,
@@ -21,10 +22,10 @@ export function TabbyCheckoutCard({
   currency: string;
   lang: TabbyLang;
 }) {
-  const { hostRef, fallback } = useTabbyCheckoutCard({ config, total, currency, lang });
-  if (fallback != null) {
-    return <p className={payOptNote}>{fallback}</p>;
-  }
-  // Tabby's snippet needs at least 320px.
-  return <div ref={hostRef} className="min-w-[320px] max-[420px]:-ms-8" dir={textDirection(lang)} />;
+  const { hostRef, wrapRef, fallback } = useTabbyCheckoutCard({ config, total, currency, lang });
+  return (
+    <div ref={wrapRef} className="min-w-0" dir={textDirection(lang)}>
+      {fallback != null ? <p className={payOptNote}>{fallback}</p> : <div ref={hostRef} />}
+    </div>
+  );
 }

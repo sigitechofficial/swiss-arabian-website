@@ -38,6 +38,26 @@ describe("useTabbyCheckoutCard", () => {
     expect(result.current.fallback).toBe("4 payments of AED 101.50/mo or up to 12 months.");
   });
 
+  it("shows Tabby's sentence, not the snippet, where the space is narrower than 320px", async () => {
+    // Owner review 2026-12-13: the snippet's 320px pushed the 375px checkout sideways.
+    const RO = globalThis.ResizeObserver;
+    globalThis.ResizeObserver = class {
+      constructor(private readonly cb: ResizeObserverCallback) {}
+      observe() {
+        this.cb([{ contentRect: { width: 300 } } as ResizeObserverEntry], this as unknown as ResizeObserver);
+      }
+      unobserve() {}
+      disconnect() {}
+    } as unknown as typeof ResizeObserver;
+    try {
+      const config = { snippetScriptBase: "https://checkout.tabby.ai", publicKey: "pk", merchantCode: "m", currency: "AED" };
+      render(<TabbyCheckoutCard config={config as never} total={400} currency="AED" lang="en" />);
+      await waitFor(() => expect(screen.getByText("4 payments of AED 101.50/mo or up to 12 months.")).toBeTruthy());
+    } finally {
+      globalThis.ResizeObserver = RO;
+    }
+  });
+
   it("Swiss Arabian's card still prints that sentence", () => {
     render(<TabbyCheckoutCard config={null} total={400} currency="AED" lang="ar" />);
     expect(screen.getByText("4 دفعات بقيمة 101.50 AED شهريًا أو حتى 12 شهرًا.").tagName).toBe("P");

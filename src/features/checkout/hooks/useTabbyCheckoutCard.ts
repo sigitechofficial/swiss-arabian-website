@@ -71,6 +71,9 @@ function loadTabbyCard(scriptBase: string): Promise<void> {
  * standard wording (the view shows it instead of the host). Each brand draws
  * the host and the fallback; the snippet itself is Tabby's.
  */
+/** The narrowest space Tabby's checkout snippet lays out in without spilling. */
+export const TABBY_SNIPPET_MIN_WIDTH = 320;
+
 export function useTabbyCheckoutCard({
   config,
   total,
@@ -94,9 +97,23 @@ export function useTabbyCheckoutCard({
   const key = scriptBase ? `${scriptBase}|${publicKey}|${merchantCode}|${price}|${tabbyCurrency}|${lang}` : null;
   const [failedKey, setFailedKey] = useState<string | null>(null);
   const hostRef = useRef<HTMLDivElement>(null);
+  // Tabby's snippet needs TABBY_SNIPPET_MIN_WIDTH px. Where the space is narrower (320 px
+  // phones), Tabby's standard sentence is shown instead of a snippet that pushes the page
+  // sideways (owner review 2026-12-13: checkout 401 px wide at 375 with Tabby chosen).
+  const wrapRef = useRef<HTMLDivElement>(null);
+  const [tooNarrow, setTooNarrow] = useState(false);
+  useEffect(() => {
+    const wrap = wrapRef.current;
+    if (!wrap || typeof ResizeObserver === "undefined") return;
+    const measure = (width: number) => setTooNarrow(width > 0 && width < TABBY_SNIPPET_MIN_WIDTH);
+    measure(wrap.getBoundingClientRect().width);
+    const observer = new ResizeObserver((entries) => measure(entries[0]?.contentRect.width ?? 0));
+    observer.observe(wrap);
+    return () => observer.disconnect();
+  }, []);
 
   useEffect(() => {
-    if (!scriptBase || !key) return;
+    if (!scriptBase || !key || tooNarrow) return;
     let cancelled = false;
     void loadTabbyCard(scriptBase)
       .then(() => {
@@ -123,11 +140,13 @@ export function useTabbyCheckoutCard({
     return () => {
       cancelled = true;
     };
-  }, [key, scriptBase, publicKey, merchantCode, tabbyCurrency, slotId, price, lang]);
+  }, [key, scriptBase, publicKey, merchantCode, tabbyCurrency, slotId, price, lang, tooNarrow]);
 
-  const showFallback = !key || failedKey === key;
+  const showFallback = !key || failedKey === key || tooNarrow;
   return {
     hostRef,
+    /** Wraps both the snippet host and the fallback: its width decides which one shows. */
+    wrapRef,
     /** Tabby's standard sentence, when the snippet is not shown; else null. */
     fallback: showFallback ? tabbyFallbackText(total, currency, lang) : null,
   };

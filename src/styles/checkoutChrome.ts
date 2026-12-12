@@ -81,10 +81,12 @@ export const payOptNote = "block text-caption text-[var(--ink-2,#5b5148)]";
 
 /**
  * A chosen payment option's panel (card form, Tabby, Tamara). From tablets it lines up with the
- * option's title after the radio; on phones it uses the card's own inset, so the card form gets
- * the whole width (QA-40: the 48px indent left the Paymob form ~277px of a 341px card).
+ * option's title after the radio; on phones it keeps a slim 8px inset, so the card form and
+ * Tabby get the box's width (QA-40: the 48px indent left Paymob ~277px of a 341px card; owner
+ * review 2026-12-13: at 16px Paymob still cut the card number and Tabby, needing 320px, pushed
+ * the page sideways).
  */
-export const payOptPanel = "px-4 pb-4 ps-12 max-[767px]:ps-4";
+export const payOptPanel = "px-4 pb-4 ps-12 max-[767px]:px-2";
 
 export const payOptBadge =
   "text-caption font-medium tracking-[0.04em] text-copper uppercase";
