@@ -43,6 +43,7 @@ import {
 import type { ParsedStreetAddress } from "@/lib/google/parseGooglePlace";
 import { trackPromotion } from "@/features/promotions/utils/promotionAnalytics";
 import { env } from "@/lib/config/env";
+import { usePayState } from "./usePayState";
 import { useCheckout } from "./useCheckout";
 import { useTabbyPrescore } from "./useTabbyPrescore";
 import { useTabbyLang } from "./useTabbyLang";
@@ -53,7 +54,7 @@ import type { AddressFields, AddressParts } from "../utils/addressSnapshot";
 import type { AddressPartKey } from "@/features/account/utils/addressRegions";
 import { fillAddress, savedAddressFields, touchedFieldFor, type TouchedField } from "../utils/checkoutPrefill";
 import { checkoutWarningMessages } from "../utils/checkoutIssues";
-import { isStripePaymentMethod } from "../utils/methodLabels";
+import { isStripePaymentMethod, usesInlineCardForm } from "../utils/methodLabels";
 import type { CheckoutTestData } from "../utils/checkoutTestData";
 import { questionSetKey, reconcileAnswers } from "../utils/checkoutQuestions";
 import { fieldControl, fieldLabel, formFieldProblems } from "../utils/fieldErrors";
@@ -380,6 +381,7 @@ export function useCheckoutForm() {
   );
   const submitting = checkout.status === "submitting";
   const covered = amountPayable === 0;
+  const payState = usePayState();
 
   // Tabby pre-scoring: on entry, and again when the email, phone or total changes.
   const payLang = useTabbyLang();
@@ -418,8 +420,13 @@ export function useCheckoutForm() {
   const staffPaymentBlocked = staffDiscountPaymentBlocked(
     readEmployeeCheckout(session?.staffPurchase ?? session?.employeeCheckout),
   );
+  // A method paid in a card form on this page: Pay waits until the form has loaded, and stays off
+  // when it failed (tester HIGH 1, 2026-12-12: an unpaid order was placed with no card form).
+  const cardFormWaits =
+    !covered && Boolean(selectedPayment && usesInlineCardForm(selectedPayment)) && payState.cardForm !== "ready";
   const canSubmit =
     checkout.status === "ready" &&
+    !cardFormWaits &&
     // Never pay the old total while the bag change is being priced.
     !checkout.updating &&
     !staffPaymentBlocked &&
