@@ -92,6 +92,12 @@ type CartState = {
    * persisted: only the server knows whether it is still true.
    */
   pendingPayment: CartPendingPayment | null;
+  /**
+   * When the bag on screen last came from the server (ms since epoch). Every server answer with a
+   * bag has had its lines checked (stock, prices, offers: the server's checkedBag), so a page that
+   * needs a checked bag can skip its own check while this is recent (QA-123). Never persisted.
+   */
+  checkedAt: number | null;
   /** Optimistic edits are still being written to the API in the background. */
   syncing: boolean;
   setSyncing: (syncing: boolean) => void;
@@ -134,6 +140,7 @@ export const useCartStore = create<CartState>()(
       loyaltyAdjusted: false,
       validation: null,
       pendingPayment: null,
+      checkedAt: null,
       syncing: false,
 
       setSyncing: (syncing) => set({ syncing }),
@@ -201,6 +208,7 @@ export const useCartStore = create<CartState>()(
           loyaltyAdjusted: false,
           validation: null,
           pendingPayment: null,
+          checkedAt: null,
         }),
 
       /** Drop the previous market quote. Lines stay until the next server cart. */
@@ -307,6 +315,7 @@ export const useCartStore = create<CartState>()(
             cartId: cart.cartId,
             validation: cart.validation ?? null,
             pendingPayment: cart.pendingPayment ?? null,
+            checkedAt: Date.now(),
           };
         }),
 

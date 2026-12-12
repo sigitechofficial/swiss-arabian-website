@@ -16,6 +16,7 @@ import {
   listDeliveryMethods,
   listPaymentMethods,
   openInlineForm,
+  selectCheckoutMethods,
   selectDeliveryMethod,
   selectPaymentMethod,
   setCheckoutAddress,
@@ -402,11 +403,6 @@ export function useCheckout(
         if (deliveryPick) {
           deliveryChoiceRef.current = deliveryPick.zoneDeliveryMethodId;
           setSelectedDeliveryId(deliveryPick.zoneDeliveryMethodId);
-          try {
-            setSession(await selectDeliveryMethod(sessionId, deliveryPick.deliveryMethodId));
-          } catch {
-            // Re-asserted on submit.
-          }
         }
         // No delivery method: the delivery section says so in place, with a next step
         // (CheckoutNoOptions, UAE-G824), not a toast over the header.
@@ -420,8 +416,17 @@ export function useCheckout(
           storeZonePaymentMethodId(paymentPick.zonePaymentMethodId);
           storePaymentMethodId(paymentPick.paymentMethodId);
           storePaymentProviderCode(paymentPick.providerCode ?? "");
+        }
+        // Both choices in one request (QA-123): the server rebuilds the totals and offers once,
+        // where one request after the other rebuilt them twice before the card form could load.
+        if (deliveryPick || paymentPick) {
           try {
-            setSession(await selectPaymentMethod(sessionId, paymentPick.paymentMethodId));
+            setSession(
+              await selectCheckoutMethods(sessionId, {
+                deliveryMethodId: deliveryPick?.deliveryMethodId,
+                paymentMethodId: paymentPick?.paymentMethodId,
+              }),
+            );
           } catch {
             // Re-asserted on submit.
           }
@@ -728,10 +733,13 @@ export function useCheckout(
         }
 
         // Re-assert both choices right before validating: the background
-        // selections from the method-loading effect may still be in flight.
-        await selectDeliveryMethod(id, delivery.deliveryMethodId);
+        // selections from the method-loading effect may still be in flight. One request, one
+        // rebuild of the totals (QA-123).
+        await selectCheckoutMethods(id, {
+          deliveryMethodId: delivery.deliveryMethodId,
+          paymentMethodId: payment?.paymentMethodId,
+        });
         if (payment) {
-          await selectPaymentMethod(id, payment.paymentMethodId);
           storeZonePaymentMethodId(payment.zonePaymentMethodId);
           storePaymentMethodId(payment.paymentMethodId);
           storePaymentProviderCode(payment.providerCode ?? "");

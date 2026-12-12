@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { useMutation } from "@tanstack/react-query";
 
 import { useLocaleRouter } from "@/lib/i18n/useLocaleRouter";
 import { useSelectedCatalogMarket } from "@/features/markets/hooks/useSelectedCatalogMarket";
@@ -13,6 +14,8 @@ import {
 } from "@/features/promotions";
 import { useHydrated } from "@/hooks/useHydrated";
 import { useCartStore } from "@/stores/useCartStore";
+import { getActiveCart } from "../api/cart.service";
+import { applyServerCart } from "../api/applyServerCart";
 import { PRICE_CHANGED } from "../constants/validationMessages";
 import { cartCurrency } from "../utils/cartCurrency";
 import { quotedCartTotal } from "../utils/insiderCartItem";
@@ -25,6 +28,9 @@ import { useCartMutations } from "./useCartMutations";
  * Persisted cart state is browser-only, so the first render reports an empty
  * bag (matching the server) until the store has rehydrated.
  */
+/** A bag the server answered within this long is taken as checked when the bag page opens. */
+export const BAG_CHECK_FRESH_MS = 15_000;
+
 export function useBagPage() {
   const bag = useBag();
   const totals = useCartStore((s) => s.totals);
@@ -43,12 +49,26 @@ export function useBagPage() {
 
   // Check the bag when the page opens: an item that went out of stock shows
   // as "Not available right now", and one back in stock rejoins the bag.
+  // QA-123: every server answer with a bag is already checked (reading the bag runs the same check
+  // as POST /validate), so a bag the server answered moments ago (the page load's own read) is not
+  // checked again; otherwise the page reads it, sharing a read already in flight. The second check
+  // cost ~0.8 s of server time and, by re-stamping the quote, a second offers request.
   const checkedCartRef = useRef<string | null>(null);
+  const openCheck = useMutation({
+    mutationFn: (id: string) => getActiveCart(id),
+    onSuccess: (cart) => {
+      applyServerCart(cart);
+    },
+    // On failure the bag on screen stays; "Checkout" checks it again before going on.
+  });
+  const { mutate: checkOnOpen } = openCheck;
   useEffect(() => {
     if (!mounted || !cartId || checkedCartRef.current === cartId) return;
     checkedCartRef.current = cartId;
-    validate.mutate(cartId);
-  }, [mounted, cartId, validate]);
+    const checkedAt = useCartStore.getState().checkedAt;
+    if (checkedAt != null && Date.now() - checkedAt < BAG_CHECK_FRESH_MS) return;
+    checkOnOpen(cartId);
+  }, [mounted, cartId, checkOnOpen]);
 
   const lines = mounted ? persistedLines : [];
   /** The server quote's subtotal; null until a server cart priced these lines (UAE-G461). */
@@ -131,7 +151,7 @@ export function useBagPage() {
     }
   }
 
-  const validating = validate.isPending;
+  const validating = validate.isPending || openCheck.isPending;
   const checkoutDisabled = syncing || validating || blockingErrors.length > 0 || hasUnavailable;
 
   return {

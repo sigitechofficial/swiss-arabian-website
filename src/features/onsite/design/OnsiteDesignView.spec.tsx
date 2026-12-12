@@ -348,6 +348,15 @@ describe("a bar in the header's announcement slot (QA-90)", () => {
     expect(label.style.minWidth).toBe("0px");
   });
 
+  it("adds no landmark of its own in the slot: the host names the bar once, so it is announced once", () => {
+    const { unmount } = render(<OnsiteDesignView design={resolveDesign(bar, "en")} device="mobile" frame="slot" onClose={vi.fn()} />);
+    expect(screen.queryByRole("region")).toBeNull();
+    unmount();
+    // Outside the slot the bar still names itself.
+    render(<OnsiteDesignView design={resolveDesign(bar, "en")} device="mobile" frame="canvas" onClose={vi.fn()} />);
+    expect(screen.getByRole("region", { name: "Message" })).toBeInTheDocument();
+  });
+
   it("lets a phone's label wrap to two lines instead of cutting its meaning, within the 32px line", () => {
     render(<OnsiteDesignView design={resolveDesign(bar, "en")} device="mobile" frame="slot" onClose={vi.fn()} />);
     const label = screen.getByText("The sale ends in");

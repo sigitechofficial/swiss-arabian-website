@@ -1074,8 +1074,10 @@ export function OnsiteDesignView({
 
   const boxView = (
     <div
-      role={isModal ? undefined : isPopup ? "dialog" : "region"}
-      aria-label={isModal ? undefined : words.message}
+      // In the slot the host already names the bar as its own region; a second "Message" region
+      // inside it made screen readers announce the bar twice.
+      role={isModal || inSlot ? undefined : isPopup ? "dialog" : "region"}
+      aria-label={isModal || inSlot ? undefined : words.message}
       dir={design.rtl ? "rtl" : "ltr"}
       lang={design.language}
       data-onsite-box
