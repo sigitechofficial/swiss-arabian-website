@@ -8,12 +8,15 @@
  *   - each brand's own storefront texts,
  *     src/brands/<brand>/i18n/messages/<locale>/<area>.json against en/<area>.json;
  *   - src/lib/i18n/translation-approvals.json names only texts that exist.
- * Errors (exit code 1): a key English does not have, an area English does not
+ * Errors (exit code 1): a key English has that a language leaves out, unless
+ * src/lib/i18n/translations-pending.json lists it for that language (the owner's content
+ * list: no silent English on a non-English page); a pending key that is translated now or
+ * that English does not have (the list only shrinks); a key English does not have, an area English does not
  * have, a plain text where English has plural forms (or the other way round), a
  * plural form name other than zero/one/two/few/many/other, a plural without
  * `other`, {placeholders} that differ from English.
  * Warnings: plural forms the language needs (Intl.PluralRules) but the file
- * leaves out (they read `other`). Information: keys left to English.
+ * leaves out (they read `other`). Information: keys waiting for their translation (pending).
  *
  * `--base <git ref>` (CI: the branch merged into): also an error when a change
  * drops a translation because its English text moved to a new key (a rename):
@@ -201,7 +204,12 @@ export function checkBrandFolder(dir) {
       out.push({ locale, name: locale, errors: [`"${locale}" is not a lower-case language code`], warnings: [], missing: [] });
       continue;
     }
-    for (const name of readdirSync(path.join(dir, locale)).sort()) {
+    const own = readdirSync(path.join(dir, locale));
+    for (const name of areas.filter((area) => !own.includes(area))) {
+      // No file for an area: every key of it is untranslated.
+      out.push({ locale, name, errors: [], warnings: [], missing: Object.keys(readJson(path.join(englishDir, name))).filter((key) => key !== "$comment") });
+    }
+    for (const name of own.sort()) {
       if (!areas.includes(name)) {
         out.push({ locale, name, errors: [`${name}: no such area in English`], warnings: [], missing: [] });
         continue;
@@ -248,20 +256,74 @@ export function checkApprovals(root) {
   return errors;
 }
 
+export const PENDING_FILE = path.join("src", "lib", "i18n", "translations-pending.json");
+
+/** translations-pending.json: { "<locale>": { "site" | "<brand>:<area>": [keys] } }; {} when absent. */
+export function readPending(root) {
+  const file = path.join(root, PENDING_FILE);
+  if (!existsSync(file)) return {};
+  const { $comment, ...pending } = readJson(file);
+  void $comment;
+  return pending;
+}
+
+/**
+ * Keys a language leaves out are errors unless pending for it (`file`: "site" or "<brand>:<area>").
+ * A pending key that is translated now, or that English does not have, is an error too. Keys that
+ * stay pending are moved from `missing` to `pending`.
+ */
+export function applyPending(result, pendingKeys, file) {
+  const pending = new Set(pendingKeys ?? []);
+  const missing = new Set(result.missing);
+  const errors = [...result.errors];
+  for (const key of result.missing) {
+    if (!pending.has(key)) {
+      errors.push(`${key}: no ${result.locale} translation (translate it, or list it under ${result.locale} › ${file} in translations-pending.json for the owner)`);
+    }
+  }
+  for (const key of pending) {
+    if (!missing.has(key) && result.known?.has(key) === false) errors.push(`${key}: listed as pending but not an English key; remove it from translations-pending.json`);
+    else if (!missing.has(key)) errors.push(`${key}: translated now; remove it from translations-pending.json (${result.locale} › ${file})`);
+  }
+  return { ...result, errors, missing: [], pending: result.missing.filter((key) => pending.has(key)) };
+}
+
 /** Every check for the website at `root`. */
 export function checkWebsite(root) {
-  return {
-    messages: checkMessageFolder(path.join(root, "src", "messages")),
-    brands: brandMessageFolders(root).map(({ brand, dir }) => ({ brand, results: checkBrandFolder(dir) })),
-    approvals: checkApprovals(root),
-  };
+  const pending = readPending(root);
+  const englishKeys = (file) => new Set(Object.keys(readJson(file)));
+  const siteEnglish = englishKeys(path.join(root, "src", "messages", "en.json"));
+  const messages = checkMessageFolder(path.join(root, "src", "messages")).map((result) =>
+    applyPending({ ...result, known: siteEnglish }, pending[result.locale]?.site, "site"),
+  );
+  const brands = brandMessageFolders(root).map(({ brand, dir }) => ({
+    brand,
+    results: checkBrandFolder(dir).map((result) => {
+      const area = result.name.replace(/\.json$/, "");
+      const english = path.join(dir, "en", result.name);
+      const known = existsSync(english) ? englishKeys(english) : new Set();
+      return applyPending({ ...result, known }, pending[result.locale]?.[`${brand}:${area}`], `${brand}:${area}`);
+    }),
+  }));
+  const listed = new Set([
+    ...messages.map((result) => `${result.locale}|site`),
+    ...brands.flatMap(({ brand, results }) => results.map((result) => `${result.locale}|${brand}:${result.name.replace(/\.json$/, "")}`)),
+  ]);
+  const pendingErrors = [];
+  for (const [locale, files] of Object.entries(pending)) {
+    for (const file of Object.keys(files ?? {})) {
+      if (!listed.has(`${locale}|${file}`)) pendingErrors.push(`translations-pending.json: ${locale} › ${file} names no message file`);
+    }
+  }
+  return { messages, brands, approvals: checkApprovals(root), pendingErrors };
 }
 
 function print(label, result) {
-  console.log(`${label}: ${result.errors.length} errors, ${result.warnings.length} warnings, ${result.missing.length} keys left to English`);
+  const pending = result.pending ?? [];
+  console.log(`${label}: ${result.errors.length} errors, ${result.warnings.length} warnings, ${pending.length} pending (owner's content list)`);
   for (const error of result.errors) console.log(`  error   ${error}`);
   for (const warning of result.warnings) console.log(`  warning ${warning}`);
-  if (result.missing.length) console.log(`  english ${result.missing.join(", ")}`);
+  if (pending.length) console.log(`  pending ${pending.join(", ")}`);
   return result.errors.length > 0;
 }
 
@@ -277,6 +339,8 @@ function main() {
   }
   for (const error of result.approvals) console.log(`  error   translation-approvals.json: ${error}`);
   failed ||= result.approvals.length > 0;
+  for (const error of result.pendingErrors) console.log(`  error   ${error}`);
+  failed ||= result.pendingErrors.length > 0;
   const baseAt = args.indexOf("--base");
   if (baseAt >= 0 && args[baseAt + 1]) {
     const renamed = checkRenames(root, args[baseAt + 1]);

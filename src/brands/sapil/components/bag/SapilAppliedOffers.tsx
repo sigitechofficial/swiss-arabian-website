@@ -2,6 +2,7 @@
 
 import { useMarketCurrency } from "@/features/markets/hooks/useMarketCurrency";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
+import { useShopLocale } from "@/lib/i18n/ShopLocaleProvider";
 import type { PromotionSnapshotV1 } from "@/features/promotions/types/promotions";
 import { appliedOfferRows } from "@/features/promotions/utils/appliedOffers";
 import { useCartStore } from "@/stores/useCartStore";
@@ -43,26 +44,30 @@ function AppliedList({
 }: ListProps & { endsOf: (code: string | null) => string | null }) {
   const t = useSapilCopy();
   const shop = useShopCopy();
+  const locale = useShopLocale();
   const money = useSapilMoney();
   const marketCurrency = useMarketCurrency();
   const fromStore = useCartStore((s) => s.promotions);
   const data = snapshot ?? fromStore;
-  const rows = appliedOfferRows(data, { hideGifts, t: shop });
+  // Each offer's name in the page's language (its labels per language, QA-97 / offer names session).
+  const rows = appliedOfferRows(data, { hideGifts, t: shop, locale });
   if (!rows.length) return null;
   const currency = data?.context?.currencyCode ?? marketCurrency;
 
   return (
     <ul aria-label={t("bag.appliedOffers")} className={cx("list-none p-0 m-0 mb-[8px] grid gap-[4px]", className)} data-sapil="applied-offers">
       {rows.map((row) => (
+        // The name side takes the room left and wraps; the amount keeps its line (QA tester at 320: a
+        // long offer name pushed the row to 377px and the page scrolled sideways).
         <li key={row.key} className="flex justify-between gap-[12px] text-[13px] leading-[1.4]">
-          <span className="inline-flex items-center gap-[6px] text-sapil-ink-2 min-w-0">
-            <i aria-hidden="true" className="w-[6px] h-[6px] shrink-0 rounded-full bg-sapil-ok" />
+          <span className="flex min-w-0 flex-1 items-start gap-[6px] text-sapil-ink-2">
+            <i aria-hidden="true" className="mt-[6px] w-[6px] h-[6px] shrink-0 rounded-full bg-sapil-ok" />
             <span className="min-w-0">
-              <span className="block truncate">{row.label}</span>
+              <bdi className="block [overflow-wrap:anywhere]">{row.label}</bdi>
               {endsOf(row.code) ? <span className="block text-[12px] opacity-80">{endsOf(row.code)}</span> : null}
             </span>
           </span>
-          <span className="shrink-0 font-[600] text-sapil-ok tabular-nums">
+          <span className="max-w-[55%] shrink-0 text-end font-[600] text-sapil-ok tabular-nums">
             {row.kind === "applied" ? (
               <>
                 {t("bag.appliedRow")} · {money(row.amount, currency)}

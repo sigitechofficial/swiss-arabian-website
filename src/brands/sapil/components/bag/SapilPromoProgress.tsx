@@ -5,6 +5,8 @@ import { usePromotionProgressTracking } from "@/features/promotions/hooks/usePro
 import type { ProgressMark } from "@/features/promotions/types/promotions";
 import { compactProgressView, rewardFill } from "@/features/promotions/utils/progressView";
 import { cx } from "../../ui";
+import { useMarketCurrency } from "@/features/markets/hooks/useMarketCurrency";
+import { useSapilMoney } from "../commerce/shared";
 
 /**
  * The bag's promotion progress in v9 (bag drawer, bag page, checkout summary):
@@ -69,6 +71,14 @@ export function SapilPromoProgress({ surface, className }: { surface: "drawer" |
 
 /** "1 · 2 · 3" tier steps; with rewards, the line fills towards the next one. */
 function Steps({ marks, rewards }: { marks: ProgressMark[]; rewards: boolean }) {
+  const money = useSapilMoney();
+  const currency = useMarketCurrency();
+  // A step's spend from its threshold, in Sapil's money style ("⃃100"); the backend's text
+  // ("AED 100.00") only where a step has no threshold (decision-5 re-test 6, as SA's spendOf).
+  const spendOf = (mark: ProgressMark) => {
+    const amount = Number(mark.threshold);
+    return mark.threshold && currency && Number.isFinite(amount) ? money(amount, currency) : mark.detail;
+  };
   const fill = rewards ? Math.max(0, Math.min(100, rewardFill(marks))) : null;
   const doneUpTo = marks.reduce((last, mark, index) => (mark.state === "complete" || mark.state === "current" ? index : last), -1);
   const plainFill = marks.length > 1 ? (Math.max(0, doneUpTo) / (marks.length - 1)) * 100 : 0;
@@ -85,7 +95,7 @@ function Steps({ marks, rewards }: { marks: ProgressMark[]; rewards: boolean }) 
           const done = mark.state === "complete";
           const current = mark.state === "current";
           return (
-            <li key={`${mark.tierId ?? mark.label}-${mark.detail}-${index}`} className="min-w-0 flex-1 text-center" aria-label={`${mark.label} ${mark.detail}`.trim()}>
+            <li key={`${mark.tierId ?? mark.label}-${mark.detail}-${index}`} className="min-w-0 flex-1 text-center" aria-label={`${mark.label} ${spendOf(mark) ?? ""}`.trim()}>
               <span
                 className={cx(
                   "relative z-[1] mx-auto w-[26px] h-[26px] rounded-full grid place-items-center text-[12px] font-[700]",
@@ -95,7 +105,7 @@ function Steps({ marks, rewards }: { marks: ProgressMark[]; rewards: boolean }) 
                 {done ? <Tick /> : <RewardGlyph type={mark.rewardType} fallback={String(index + 1)} />}
               </span>
               <b className={cx("block mt-[6px] text-[12px] leading-[1.2] truncate", done || current ? "text-sapil-ink" : "text-sapil-muted")}>{mark.label}</b>
-              {mark.detail ? <small className="block text-[11px] text-sapil-ink-2 truncate">{mark.detail}</small> : null}
+              {spendOf(mark) ? <small className="block text-[11px] text-sapil-ink-2 truncate">{spendOf(mark)}</small> : null}
             </li>
           );
         })}

@@ -2,6 +2,7 @@ import type { ElementType, ReactNode } from "react";
 import {
   cx,
   DefaultLink,
+  CheckIcon,
   PlusIcon,
   tintStyle,
   type SapilLinkComponent,
@@ -38,7 +39,7 @@ export type ProductCardProps = {
   shape?: "bottle" | "gift" | "deo";
   /** adds the round + button (shown at ≤749px, as v9) */
   onAdd?: () => void;
-  /** green "added" state of the + button */
+  /** "added" state of the + button (stays Sapil blue; the pill shows `addedText`) */
   added?: boolean;
   /** "Shop Now" pill that rises on hover */
   quickLabel?: string;
@@ -56,6 +57,8 @@ export type ProductCardProps = {
   actions?: ReactNode;
   /** under the price (e.g. "Notify me" when out of stock) */
   footer?: ReactNode;
+  /** the product's offer as a filled pill beside the price (QA-103) */
+  offer?: ReactNode;
   headingLevel?: ElementType;
   LinkComponent?: SapilLinkComponent;
   className?: string;
@@ -94,6 +97,7 @@ export function ProductCard({
   badge,
   actions,
   footer,
+  offer,
   // Product names are not headings (SEO audit p10, p12); a page may still ask for one.
   headingLevel: H = "p",
   LinkComponent = DefaultLink,
@@ -144,15 +148,15 @@ export function ProductCard({
               addText
                 ? cx(
                     "absolute end-[12px] bottom-[12px] z-[4] h-[36px] min-w-[64px] px-[16px] rounded-full hidden max-749:inline-flex items-center justify-center text-[13px] font-[600] text-sapil-white shadow-[0_6px_14px_-8px_rgba(20,40,80,.55)] [transition:background_.2s,transform_.18s] active:[transform:scale(.95)]",
-                    added ? "bg-sapil-ok" : "bg-sapil-accent",
+                    "border border-sapil-logo-blue bg-sapil-logo-blue hover:bg-sapil-white hover:text-sapil-logo-blue",
                   )
                 : cx(
-                    "absolute end-[14px] bottom-[14px] z-[4] w-[48px] h-[48px] rounded-full border border-sapil-white hidden max-749:grid place-items-center [transition:background_.2s,color_.2s] [&_svg]:w-[20px] [&_svg]:h-[20px]",
-                    added ? "bg-sapil-ok text-sapil-white" : "bg-sapil-white text-sapil-accent hover:bg-sapil-ink hover:text-sapil-white",
+                    "absolute end-[14px] bottom-[14px] z-[4] w-[48px] h-[48px] rounded-full hidden max-749:grid place-items-center [transition:background_.2s,color_.2s] [&_svg]:w-[20px] [&_svg]:h-[20px]",
+                    "bg-sapil-logo-blue text-sapil-white border border-sapil-logo-blue hover:bg-sapil-white hover:text-sapil-logo-blue",
                   )
             }
           >
-            {addText ? (added && addedText ? addedText : addText) : <PlusIcon />}
+            {addText ? (added && addedText ? addedText : addText) : added ? <CheckIcon /> : <PlusIcon />}
           </button>
         )}
       </div>
@@ -180,7 +184,14 @@ export function ProductCard({
         {showFamily && family && (
           <p className="text-[11px] tracking-[.12em] uppercase text-sapil-muted mt-[2px] mb-[6px]">{family}</p>
         )}
-        <Price variant="card" value={price} was={was} wasLabel={wasLabel} />
+        {offer ? (
+          <div className="flex flex-wrap items-center gap-x-[8px] gap-y-[4px]">
+            <Price variant="card" value={price} was={was} wasLabel={wasLabel} />
+            {offer}
+          </div>
+        ) : (
+          <Price variant="card" value={price} was={was} wasLabel={wasLabel} />
+        )}
         {footer}
       </div>
     </article>

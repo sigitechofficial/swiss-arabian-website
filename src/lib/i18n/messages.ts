@@ -48,14 +48,36 @@ export function messageFilesFor(locale: string): string[] {
   return base && base !== locale ? [base, locale] : [locale];
 }
 
+/**
+ * English shown on a page in another language is never silent: outside production the keys that
+ * fall back are named once per language and file. Every such key must be on the owner's content
+ * list (src/lib/i18n/translations-pending.json; `npm run i18n:check` fails otherwise).
+ */
+export function reportUntranslated(
+  label: string,
+  locale: string,
+  keys: readonly string[],
+  files: ReadonlyArray<Record<string, unknown>>,
+): string[] {
+  if (locale === DEFAULT_LOCALE) return [];
+  const missing = keys.filter((key) => key !== "$comment" && !files.some((file) => Object.hasOwn(file, key)));
+  if (missing.length && process.env.NODE_ENV !== "production") {
+    console.warn(
+      `[i18n] ${label}: ${missing.length} text(s) shown in English until translated (translations-pending.json): ${missing.slice(0, 20).join(", ")}${missing.length > 20 ? ", …" : ""}`,
+    );
+  }
+  return missing;
+}
+
 /** The locale's messages over its base language's, over English (key by key). */
 export function loadMessages(locale: ShopLocale): Promise<MessageDictionary> {
   const code = isLocale(locale) ? locale : DEFAULT_LOCALE;
   let pending = loaded.get(code);
   if (!pending) {
-    pending = Promise.all(messageFilesFor(code).map(importMessages)).then(
-      (files) => Object.assign({}, ENGLISH, ...files) as MessageDictionary,
-    );
+    pending = Promise.all(messageFilesFor(code).map(importMessages)).then((files) => {
+      reportUntranslated(`src/messages/${code}.json`, code, Object.keys(ENGLISH), files);
+      return Object.assign({}, ENGLISH, ...files) as MessageDictionary;
+    });
     loaded.set(code, pending);
   }
   return pending;

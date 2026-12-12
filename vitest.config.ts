@@ -1,6 +1,9 @@
 import { defineConfig } from "vitest/config";
 import path from "node:path";
 import react from "@vitejs/plugin-react";
+import { messageLocaleFiles } from "./src/lib/i18n/messageLocaleFiles";
+
+const BRAND_UI_THEME = process.env.BRAND_UI_THEME || "swiss-arabian";
 
 // Node 25+ ships its own `localStorage` global (on by default) that hides
 // jsdom's and throws without `--localstorage-file`. Tests use jsdom's.
@@ -20,16 +23,18 @@ export default defineConfig({
     // pass alone (UAE-G380). The limit sits at about three times the slowest test alone: it still
     // stops a test that hangs.
     testTimeout: 15_000,
+    // The build passes the brand's languages the same way (next.config.ts `env`).
+    env: { STOREFRONT_MESSAGE_LOCALES: messageLocaleFiles(__dirname, BRAND_UI_THEME).join(",") },
     hookTimeout: 15_000,
   },
   resolve: {
     alias: {
       "@": path.resolve(__dirname, "./src"),
       // Tests run against Swiss Arabian's UI unless BRAND_UI_THEME is set (see src/brands/README.md).
-      "@brand-ui/client": path.resolve(__dirname, `./src/brands/${process.env.BRAND_UI_THEME || "swiss-arabian"}/brand-ui.client.ts`),
-      "@brand-ui": path.resolve(__dirname, `./src/brands/${process.env.BRAND_UI_THEME || "swiss-arabian"}/brand-ui.ts`),
+      "@brand-ui/client": path.resolve(__dirname, `./src/brands/${BRAND_UI_THEME}/brand-ui.client.ts`),
+      "@brand-ui": path.resolve(__dirname, `./src/brands/${BRAND_UI_THEME}/brand-ui.ts`),
       // The page's one Tailwind entry (next.config.ts); tests do not process CSS.
-      "@brand-styles": path.resolve(__dirname, `./src/brands/${process.env.BRAND_UI_THEME || "swiss-arabian"}/styles.css`),
+      "@brand-styles": path.resolve(__dirname, `./src/brands/${BRAND_UI_THEME}/styles.css`),
       // Provided by the Next compiler; tests read the default locale.
       "next/root-params": path.resolve(__dirname, "./src/test/rootParamsStub.ts"),
       // Fonts are self-hosted by the Next compiler; tests get empty class names (see the stub).

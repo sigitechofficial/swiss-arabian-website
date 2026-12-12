@@ -13,11 +13,15 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 These apply to every change; the CI "Languages" job enforces the wording files.
 
 1. **No hard-coded shopper wording.** Every text a shopper reads comes from `src/messages/<language>.json`
-   (brand storefronts: `src/brands/<brand>/i18n/messages/<language>/`). English is complete; other languages
-   may be partial and fall back to English. Run `npm run i18n:check` before committing.
+   (brand storefronts: `src/brands/<brand>/i18n/messages/<language>/`). English is complete. Every other
+   language is complete too, except texts listed in `src/lib/i18n/translations-pending.json` (the owner's
+   content list; they show English until translated, and a language served by a production market needs an
+   empty list). A new English text either gets its translations or goes on that list. Never machine-translate
+   shop copy. Run `npm run i18n:check` before committing.
 2. **Any language, not English/Arabic only.** Never write `=== "ar"` or English/Arabic-only lists: use the shared
-   helpers in `src/lib/i18n/locales.ts` (`isRtl`, `dir`, `intlLocale`, `matchLocale`). A market's languages come
-   from the backend (`/storefront/site`), not build settings.
+   helpers in `src/lib/i18n/locales.ts` (`isRtl`, `dir`, `localeScript`, `intlLocale`, `matchLocale`; direction and
+   script come from the language's locale data). A market's languages come from the backend (`/storefront/site`);
+   the languages a build can show are its message files. A new language = message files + admin setting.
 3. **One sentence, one message.** Don't glue sentences together from pieces or change the case of translated
    text in code; use placeholders and plural forms.
 4. **Identifiers never change.** Order/return numbers, SKUs, codes, coupon and gift-card codes, emails, phones and

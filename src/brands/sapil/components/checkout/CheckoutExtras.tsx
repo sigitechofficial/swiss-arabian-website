@@ -16,6 +16,8 @@ import { useSapilCopy, type SapilTranslator } from "../../i18n/SapilCopy";
 import type { SapilCopyKey } from "../../i18n/catalog";
 import { useSapilMoney } from "../commerce/shared";
 import { RailControls, useRail } from "../home/useRail";
+import { railSourceOf } from "@/features/merchandising/hooks/useBagAddOns";
+import { useRecommendationTracking } from "@/lib/analytics/useRecommendationTracking";
 
 /* ——— "Don't miss this": add-ons above the form (Swiss `MissThisSwiper`) ——— */
 
@@ -40,8 +42,20 @@ function MissThisRail({ products, canAdd, onAdd }: MissThisProps) {
   const money = useSapilMoney();
   const { railRef, ...rail } = useRail<HTMLUListElement>(12);
   const overflows = !(rail.atStart && rail.atEnd);
+  // Item impressions and clicks, each with how the card got into the rail (pinned / together /
+  // add-on), as Swiss Arabian's MissThisSwiper does (QA-70).
+  const { ref, onClickCapture } = useRecommendationTracking<HTMLElement>(
+    "bag_add_ons",
+    products.map((product) => ({
+      id: product.id,
+      variantId: product.variantId,
+      sku: product.sku,
+      slug: product.slug,
+      railSource: railSourceOf(product),
+    })),
+  );
   return (
-    <section aria-labelledby="checkout-miss-heading" className="bg-sapil-white rounded-[24px] p-[20px] max-900:rounded-[20px] max-900:p-[16px]">
+    <section ref={ref} onClickCapture={onClickCapture} aria-labelledby="checkout-miss-heading" className="bg-sapil-white rounded-[24px] p-[20px] max-900:rounded-[20px] max-900:p-[16px]">
       <div className="flex items-center justify-between gap-[12px] mb-[12px]">
         <h2 id="checkout-miss-heading" className="font-sapil-sans font-[700] text-[17px] tracking-[-.01em]">
           {t("checkout.missThis")}
@@ -52,11 +66,12 @@ function MissThisRail({ products, canAdd, onAdd }: MissThisProps) {
         ref={railRef}
         className="list-none flex gap-[12px] overflow-x-auto pb-[4px] snap-x [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
       >
-        {products.map((product) => {
+        {products.map((product, index) => {
           const addable = canAdd(product);
           return (
             <li
               key={product.id}
+              data-rec-index={index}
               className="snap-start shrink-0 w-[240px] flex items-center gap-[12px] border border-sapil-line rounded-[16px] p-[10px]"
             >
               <span className="w-[56px] h-[56px] shrink-0 rounded-[12px] bg-sapil-tile grid place-items-center overflow-hidden">
@@ -233,7 +248,7 @@ export function GiftCardBox({
             if (error) setError(null);
             if (note) setNote(null);
           }}
-          className="h-[46px] rounded-[14px] border border-sapil-line-2 bg-sapil-card px-[16px] font-sapil-sans text-[15px] text-sapil-ink w-full min-w-0 placeholder:text-[#757575] rtl:text-right [transition:border-color_.18s,box-shadow_.18s] focus:outline-none focus:border-sapil-accent focus:shadow-[0_0_0_3px_var(--sapil-accent-soft)]"
+          className="h-[46px] rounded-[14px] border border-sapil-line-2 bg-sapil-card px-[16px] font-sapil-sans text-[15px] text-sapil-ink w-full min-w-0 placeholder:text-[#757575] text-start [transition:border-color_.18s,box-shadow_.18s] focus:outline-none focus:border-sapil-accent focus:shadow-[0_0_0_3px_var(--sapil-accent-soft)]"
         />
         <Button type="submit" variant="line" disabled={busy || !ready || !code.trim()} className="!h-[46px] !px-[18px] shrink-0">
           {apply.isPending ? t("checkout.promoApplying") : t("checkout.promoApply")}

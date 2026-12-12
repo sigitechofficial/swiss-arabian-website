@@ -9,6 +9,7 @@ import { useMarketSettings } from "@/features/markets/hooks/useMarketSettings";
 import { useSapilCopy } from "../../i18n/SapilCopy";
 import { Button, EYEBROW, Serif, Wrap, cx } from "../../ui";
 import { ArrowIcon } from "../shared/icons";
+import { richText } from "../commerce/shared";
 import { SapilLink } from "../shared/SapilLink";
 import { useSapilPrice } from "../shared/useSapilPrice";
 import { currencySign, currencySignPrefix, parseMoney } from "@/lib/format/money";
@@ -135,7 +136,8 @@ export function PriceEditShelf({ copy }: { copy?: PriceEditCopy } = {}) {
               </Button>
               {settings.freeDeliveryThreshold != null ? (
                 <span className="text-[14px] text-sapil-ink-2 [&_b]:text-sapil-ink">
-                  {t("home.freeOver")} <b>{price(settings.freeDeliveryThreshold, currency)}</b>
+                  {/* One sentence with the amount in it (not "Free delivery over" + amount glued on). */}
+                  {richText(t("home.freeFrom"), { price: <b>{price(settings.freeDeliveryThreshold, currency)}</b> })}
                 </span>
               ) : null}
             </div>
@@ -176,7 +178,7 @@ export function PriceEditShelf({ copy }: { copy?: PriceEditCopy } = {}) {
                 </span>
                 <span
                   aria-hidden="true"
-                  className="absolute end-[2%] bottom-[24%] z-[2] grid place-items-center min-w-[64px] py-[8px] pe-[10px] ps-[20px] bg-sapil-white text-sapil-ink [clip-path:polygon(12px_0,100%_0,100%_100%,12px_100%,0_50%)] [transform:rotate(-10deg)] origin-[0_50%] shadow-[0_8px_18px_-10px_rgba(0,0,0,.3)] text-center leading-[1] before:content-[''] before:absolute before:left-[8px] before:top-1/2 before:w-[6px] before:h-[6px] before:-mt-[3px] before:rounded-full before:bg-sapil-p-pink group-hover/sb:animate-sapil-swing max-900:min-w-[52px] max-900:py-[6px] max-900:pe-[8px] max-900:ps-[16px]"
+                  className="absolute right-[2%] bottom-[24%] z-[2] grid place-items-center min-w-[64px] py-[8px] pr-[10px] pl-[20px] bg-sapil-white text-sapil-ink [clip-path:polygon(12px_0,100%_0,100%_100%,12px_100%,0_50%)] [transform:rotate(-10deg)] origin-[0_50%] shadow-[0_8px_18px_-10px_rgba(0,0,0,.3)] text-center leading-[1] before:content-[''] before:absolute before:left-[8px] before:top-1/2 before:w-[6px] before:h-[6px] before:-mt-[3px] before:rounded-full before:bg-sapil-p-pink group-hover/sb:animate-sapil-swing max-900:min-w-[52px] max-900:py-[6px] max-900:pr-[8px] max-900:pl-[16px]"
                 >
                   {currencySign(p.currency) ? null : (
                     <>

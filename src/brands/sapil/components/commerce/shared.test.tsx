@@ -8,18 +8,19 @@ import { useSapilMoneyParts } from "./shared";
 import { DIRHAM_SIGN, SAUDI_RIYAL_SIGN } from "@/lib/format/money";
 
 describe("useSapilMoneyParts", () => {
-  it("keeps v9's code in English", () => {
+  it("writes a currency without a sign by its code, without .00 on whole amounts", () => {
     state.path = "/cart";
     const { result } = renderHook(() => useSapilMoneyParts());
     expect(result.current(10, "KWD")).toEqual({ currency: "KWD", amount: "10" });
   });
 
-  it("uses the language's own currency sign in Arabic (no English code on /ar pages)", () => {
+  it("writes prices the same way in every language (owner decision, Sapil plan 2026-12-11)", () => {
+    state.path = "/cart";
+    const english = renderHook(() => useSapilMoneyParts()).result.current(10.5, "KWD");
     state.path = "/ar/cart";
-    const { result } = renderHook(() => useSapilMoneyParts());
-    const parts = result.current(10, "KWD");
-    expect(parts.currency).toBe("د.ك.");
-    expect(parts.amount).not.toMatch(/[A-Za-z]/);
+    const arabic = renderHook(() => useSapilMoneyParts()).result.current(10.5, "KWD");
+    expect(arabic).toEqual(english);
+    expect(arabic).toEqual({ currency: "KWD", amount: "10.500" });
   });
 
   /** UAE-G900: dirhams and riyals carry their central bank's sign in every language. */

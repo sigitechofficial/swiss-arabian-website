@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import { checkMessages, checkWebsite, translationsLostOnRename } from "../../../scripts/i18n-check.mjs";
+import { applyPending, checkMessages, checkWebsite, translationsLostOnRename } from "../../../scripts/i18n-check.mjs";
 
 /** `npm run i18n:check`: every message file against English (keys, slots, plurals). */
 describe("i18n:check", () => {
@@ -18,6 +18,24 @@ describe("i18n:check", () => {
       }
     }
     expect(result.approvals).toEqual([]);
+    expect(result.pendingErrors).toEqual([]);
+  });
+
+  it("a missing translation fails unless the owner's pending list names it; the list only shrinks", () => {
+    const english = { home: "Home", cart: "Bag", old: "x" };
+    const fr = checkMessages(english, { old: "x" }, "fr");
+    const known = new Set(Object.keys(english));
+    expect(applyPending({ ...fr, locale: "fr", known }, [], "site").errors).toEqual([
+      "home: no fr translation (translate it, or list it under fr › site in translations-pending.json for the owner)",
+      "cart: no fr translation (translate it, or list it under fr › site in translations-pending.json for the owner)",
+    ]);
+    const listed = applyPending({ ...fr, locale: "fr", known }, ["home", "cart"], "site");
+    expect(listed.errors).toEqual([]);
+    expect(listed.pending).toEqual(["home", "cart"]);
+    expect(applyPending({ ...fr, locale: "fr", known }, ["home", "cart", "old", "gone"], "site").errors).toEqual([
+      "old: translated now; remove it from translations-pending.json (fr › site)",
+      "gone: listed as pending but not an English key; remove it from translations-pending.json",
+    ]);
   });
 
   it("finds unknown keys, changed slots, wrong shapes, unknown plural forms and missing plural forms", () => {

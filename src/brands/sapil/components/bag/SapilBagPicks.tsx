@@ -2,14 +2,28 @@
 
 import type { Ref } from "react";
 import { MediaImage } from "@/components/ui/MediaImage";
+import { useMarketCurrency } from "@/features/markets/hooks/useMarketCurrency";
 import { railHeading, useEmptyBagRecovery } from "@/features/promotions/hooks/useEmptyBagRecovery";
 import { usePromotionQuickAdd } from "@/features/promotions/hooks/usePromotionQuickAdd";
 import { useSapilCopy } from "../../i18n/SapilCopy";
 import { cx } from "../../ui";
-import { SapilLink } from "../commerce/shared";
+import { SapilLink, useSapilMoney } from "../commerce/shared";
 import { AccountPanel } from "../account/AccountChrome";
 
-type Pick = { sku: string; title: string; image: string | null; price: string | null; slug: string | null };
+type Pick = { sku: string; title: string; image: string | null; amount?: string | null; slug: string | null };
+
+/**
+ * A pick's price from its amount in the market's currency, in Sapil's money style (QA-111). The
+ * API's price text follows the page language's order ("53.00 AED" in Arabic) and is never parsed.
+ */
+function usePickPrice() {
+  const money = useSapilMoney();
+  const currency = useMarketCurrency();
+  return (pick: Pick): string | null => {
+    const amount = Number(pick.amount ?? "");
+    return pick.amount && Number.isFinite(amount) && currency ? money(amount, currency) || null : null;
+  };
+}
 
 /** A row of small v9 tiles with a round "+" that adds one to the bag. */
 function PicksRail({
@@ -32,6 +46,7 @@ function PicksRail({
   className?: string;
 }) {
   const t = useSapilCopy();
+  const priceOf = usePickPrice();
   return (
     <div ref={rootRef} className={cx("mt-[18px]", className)} data-sapil="bag-picks">
       <p className="text-[12px] font-[700] tracking-[.14em] uppercase text-sapil-muted mb-[10px]">{heading}</p>
@@ -49,14 +64,14 @@ function PicksRail({
               ) : (
                 <span className="block text-[14px] leading-[1.25] font-[500] line-clamp-2">{pick.title}</span>
               )}
-              {pick.price ? <span className="block text-[13px] font-[600] text-sapil-accent tabular-nums">{pick.price}</span> : null}
+              {priceOf(pick) ? <span className="block text-[13px] font-[600] text-sapil-accent tabular-nums">{priceOf(pick)}</span> : null}
             </span>
             <button
               type="button"
               disabled={busy === pick.sku}
               aria-label={`${addLabel || t("bag.add")} ${pick.title}`}
               onClick={() => onAdd(pick)}
-              className="shrink-0 w-[34px] h-[34px] rounded-full grid place-items-center border border-sapil-ink text-sapil-ink hover:bg-sapil-ink hover:text-sapil-white disabled:opacity-50 disabled:cursor-wait [transition:background_.2s,color_.2s]"
+              className="shrink-0 w-[34px] h-[34px] rounded-full grid place-items-center bg-sapil-logo-blue text-sapil-white border border-sapil-logo-blue hover:bg-sapil-white hover:text-sapil-logo-blue disabled:opacity-50 disabled:cursor-wait [transition:background_.2s,color_.2s]"
             >
               <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">
                 <path d="M12 5v14M5 12h14" />
@@ -112,6 +127,7 @@ function PicksPanel({
   onOpen?: () => void;
 }) {
   const t = useSapilCopy();
+  const priceOf = usePickPrice();
   return (
     <AccountPanel id={id} title={heading}>
       {/* Each product its own card: a short list (one recently viewed bottle) leaves white space, not grey cells. */}
@@ -145,14 +161,14 @@ function PicksPanel({
                 ) : (
                   <span className="block text-[14px] leading-[1.25] font-[500] line-clamp-2">{pick.title}</span>
                 )}
-                {pick.price ? <span className="mt-[2px] block text-[13px] font-[600] text-sapil-accent tabular-nums">{pick.price}</span> : null}
+                {priceOf(pick) ? <span className="mt-[2px] block text-[13px] font-[600] text-sapil-accent tabular-nums">{priceOf(pick)}</span> : null}
               </span>
               <button
                 type="button"
                 disabled={busy === pick.sku}
                 aria-label={`${addLabel || t("bag.add")} ${pick.title}`}
                 onClick={() => onAdd(pick)}
-                className="shrink-0 w-[34px] h-[34px] rounded-full grid place-items-center border border-sapil-ink text-sapil-ink hover:bg-sapil-ink hover:text-sapil-white disabled:opacity-50 disabled:cursor-wait [transition:background_.2s,color_.2s]"
+                className="shrink-0 w-[34px] h-[34px] rounded-full grid place-items-center bg-sapil-logo-blue text-sapil-white border border-sapil-logo-blue hover:bg-sapil-white hover:text-sapil-logo-blue disabled:opacity-50 disabled:cursor-wait [transition:background_.2s,color_.2s]"
               >
                 <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">
                   <path d="M12 5v14M5 12h14" />

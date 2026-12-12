@@ -8,7 +8,7 @@ import { hasProductPrice } from "@/features/catalog/utils/productPrice";
 import { currencySign, currencySignPrefix, parseMoney } from "@/lib/format/money";
 import { useSapilCopy } from "../../i18n/SapilCopy";
 import { Button, EYEBROW, cx, tintValue } from "../../ui";
-import { PlusIcon } from "../shared/icons";
+import { CheckIcon, PlusIcon } from "../shared/icons";
 import { SapilLink } from "../shared/SapilLink";
 import { useSapilPrice } from "../shared/useSapilPrice";
 import { useSapilMoneyParts } from "../commerce/shared";
@@ -255,11 +255,11 @@ export function HeroGallery({ hero }: { hero: HeroGalleryData }) {
                             });
                           }}
                           className={cx(
-                            "w-[48px] h-[48px] rounded-full border border-sapil-white grid place-items-center flex-none shadow-[inset_0_0_0_1px_var(--sapil-line-2)] [transition:background_.2s,color_.2s] [&_svg]:w-[20px] [&_svg]:h-[20px]",
-                            added === room.id ? "bg-sapil-ok text-sapil-white" : "bg-sapil-white text-sapil-accent hover:bg-sapil-ink hover:text-sapil-white",
+                            "w-[48px] h-[48px] rounded-full grid place-items-center flex-none shadow-[inset_0_0_0_1px_var(--sapil-line-2)] [transition:background_.2s,color_.2s] [&_svg]:w-[20px] [&_svg]:h-[20px]",
+                            "bg-sapil-logo-blue text-sapil-white border border-sapil-logo-blue hover:bg-sapil-white hover:text-sapil-logo-blue",
                           )}
                         >
-                          <PlusIcon />
+                          {added === room.id ? <CheckIcon /> : <PlusIcon />}
                         </button>
                       ) : null}
                     </div>

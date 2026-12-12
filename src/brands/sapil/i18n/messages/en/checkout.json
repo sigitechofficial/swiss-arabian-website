@@ -144,8 +144,8 @@
     "other": "{count} items in your bag can’t be ordered online and won’t be included."
   },
   "trustSecure": "Secure checkout",
-  "trustFreeOver": "Free delivery over {amount}",
-  "trustFreeOverMethod": "Free {method} over {amount}",
+  "trustFreeFrom": "Free delivery from {amount}",
+  "trustFreeFromMethod": "Free {method} from {amount}",
   "emptyTitle": "Your bag is empty.",
   "emptyBody": "Add a bottle or two, then come back here to check out.",
   "emptyCta": "Shop all fragrances",

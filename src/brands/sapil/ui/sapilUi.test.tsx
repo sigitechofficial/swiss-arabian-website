@@ -217,7 +217,7 @@ describe("Sapil UI kit", () => {
   it("Drawer is a modal <dialog>: open only while open, focus inside, Escape closes (UAE-G373)", () => {
     const onClose = vi.fn();
     const { rerender } = render(
-      <Drawer open={false} onClose={onClose} title="Your bag">
+      <Drawer open={false} onClose={onClose} title="Your bag" closeLabel="Close bag">
         <p>Lines</p>
       </Drawer>,
     );
@@ -225,17 +225,19 @@ describe("Sapil UI kit", () => {
     expect(dialog).not.toBeNull();
     expect(dialog.open).toBe(false);
     rerender(
-      <Drawer open onClose={onClose} title="Your bag" count={2}>
+      <Drawer open onClose={onClose} title="Your bag" closeLabel="Close bag" count={{ value: 2, label: "Your bag, 2 items" }}>
         <p>Lines</p>
       </Drawer>,
     );
     expect(dialog.open).toBe(true);
     expect(screen.getByRole("dialog", { name: /Your bag/ })).toBe(dialog);
+    // QA-92: one name with the count, never "Your bag2".
+    expect(screen.getByRole("heading", { name: "Your bag, 2 items" })).toBeTruthy();
     expect(screen.getByRole("button", { name: "Close bag" })).toHaveFocus();
     fireEvent(dialog, new Event("cancel", { cancelable: true }));
     expect(onClose).toHaveBeenCalled();
     rerender(
-      <Drawer open={false} onClose={onClose} title="Your bag" count={2}>
+      <Drawer open={false} onClose={onClose} title="Your bag" closeLabel="Close bag" count={{ value: 2, label: "Your bag, 2 items" }}>
         <p>Lines</p>
       </Drawer>,
     );

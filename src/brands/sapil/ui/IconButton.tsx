@@ -38,7 +38,7 @@ function Badge({ n, bump }: { n: number; bump?: boolean }) {
     <span
       aria-hidden="true"
       className={cx(
-        "absolute top-[4px] right-[2px] min-w-[18px] h-[18px] px-[5px] rounded-[9px] bg-sapil-accent text-sapil-white text-[11px] font-[700] grid place-items-center tabular-nums",
+        "absolute top-[4px] end-[2px] min-w-[18px] h-[18px] px-[5px] rounded-[9px] bg-sapil-accent text-sapil-white text-[11px] font-[700] grid place-items-center tabular-nums",
         bump && "animate-sapil-bump",
       )}
     >

@@ -27,6 +27,7 @@ import { isTamaraPaymentMethod } from "@/features/checkout/utils/tamara";
 import { PlacesAddressInput } from "@/lib/google/PlacesAddressInput";
 import type { ParsedStreetAddress } from "@/lib/google/parseGooglePlace";
 import { useShopTranslator } from "@/lib/i18n/ShopLocaleProvider";
+import { intlLocale, type ShopLocale } from "@/lib/i18n/locales";
 import {
   CardLogo,
   Checkbox,
@@ -725,14 +726,15 @@ const PAY_KIND_KEY = {
 /** "Card, Tabby or cash" from what the market offers; null until it is known. */
 export function paymentKindsText(
   kinds: readonly PaymentStepKind[],
-  lang: "en" | "ar",
+  locale: ShopLocale,
   t: SapilTranslator,
 ): string | null {
   if (!kinds.length) return null;
-  const list = new Intl.ListFormat(lang, { type: "disjunction" }).format(
+  const tag = intlLocale(locale);
+  const list = new Intl.ListFormat(tag, { type: "disjunction" }).format(
     kinds.map((kind) => t(PAY_KIND_KEY[kind])),
   );
-  return list.charAt(0).toLocaleUpperCase(lang) + list.slice(1);
+  return list.charAt(0).toLocaleUpperCase(tag) + list.slice(1);
 }
 
 export function PaymentSection({

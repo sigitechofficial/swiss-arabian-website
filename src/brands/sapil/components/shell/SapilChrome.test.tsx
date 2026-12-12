@@ -108,7 +108,7 @@ describe("SapilChrome", () => {
   it("shows the market's free-delivery and cash-on-delivery note and its price edit chip", () => {
     settings.value = { ...settings.value, freeDeliveryThreshold: 100, cashOnDelivery: true, priceEditTiers: [50, 99, 199] };
     render(<SapilChrome>page</SapilChrome>);
-    expect(screen.getByText(`Free delivery over ${aed("100")} · Pay on delivery`)).toBeInTheDocument();
+    expect(screen.getByText(`Free delivery from ${aed("100")} · Pay on delivery`)).toBeInTheDocument();
     expect(within(screen.getByRole("navigation", { name: "Shop by" })).getByRole("link", { name: `Under ${aed("99")}` })).toHaveAttribute("href", "/products?under=99");
   });
 
@@ -199,16 +199,17 @@ describe("SapilChrome", () => {
     const tools = bar.querySelector("[data-sapil-topbar-tools]") as HTMLElement;
     expect(tools.className).toMatch(/max-760:hidden/);
   });
-  it("on checkout draws only back-to-bag and the logo: no top bar, menu, search, Shop by row or country prompt (C118)", () => {
+  it("on checkout: the slim header below 1024px, the store header from 1024px; no top bar, Shop by row or country prompt (C118, owner 2026-12-11)", () => {
     const { container } = render(<SapilChrome chrome="checkout">page</SapilChrome>);
     const header = container.querySelector('[data-sapil-header="checkout"]') as HTMLElement;
     expect(within(header).getByRole("link", { name: /Back to bag/ })).toHaveAttribute("href", "/cart");
     expect(within(header).getByRole("link", { name: "Sapil home" })).toHaveAttribute("href", "/");
+    // The slim header is shown below 1024px only, the store header (menu, search, bag) from 1024px.
+    expect(header.parentElement?.className).toContain("min-[1024px]:hidden");
+    const store = screen.getByRole("button", { name: "Open menu" }).closest("header")!;
+    expect(store.parentElement?.className).toContain("hidden min-[1024px]:contents");
     expect(container.querySelector("[data-sapil-topbar]")).toBeNull();
-    expect(screen.queryByRole("navigation", { name: "Main" })).toBeNull();
     expect(screen.queryByRole("navigation", { name: "Shop by" })).toBeNull();
-    expect(screen.queryByRole("button", { name: "Open menu" })).toBeNull();
-    expect(screen.queryAllByRole("button", { name: "Search" })).toHaveLength(0);
     // the bag stays: checkout's "Bag" step opens it
     expect(screen.getByTestId("bag")).toBeInTheDocument();
     expect(screen.getByText("page")).toBeInTheDocument();

@@ -53,6 +53,11 @@ export const ArrowIcon = ({ strokeWidth = 1.8, ...p }: P) => (
     <path d="M5 12h14m-5-5 5 5-5 5" />
   </svg>
 );
+export const CheckIcon = (p: P) => (
+  <svg {...base} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" {...p}>
+    <path d="M5 12.5l4.5 4.5L19 7.5" />
+  </svg>
+);
 export const PlusIcon = (p: P) => (
   <svg {...base} strokeWidth="1.8" {...p}>
     <path d="M12 5v14M5 12h14" />

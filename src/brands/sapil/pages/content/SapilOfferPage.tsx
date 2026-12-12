@@ -1,6 +1,12 @@
 "use client";
 
+import { useRef } from "react";
 import { useFailureToast } from "@/components/ui/Toaster";
+import { formatPriceText } from "@/lib/format/money";
+import { useShopCopy } from "@/lib/i18n/useShopCopy";
+import { useShopLocale } from "@/lib/i18n/ShopLocaleProvider";
+import { usePinnedCheckoutBar } from "@/hooks/usePinnedCheckoutBar";
+import { BusyAmount, BusyLabel } from "@/components/ui/BusyContent";
 import { MediaImage } from "@/components/ui/MediaImage";
 import { resolveCatalogImageUrl } from "@/features/catalog/utils/resolveCatalogImageUrl";
 import { moneyNumber, useOfferShop } from "@/features/promotions/hooks/useOfferShop";
@@ -8,6 +14,7 @@ import { useSapilCopy } from "../../i18n/SapilCopy";
 import { Button, EYEBROW, ProductCard, Serif, SummaryRow, Wrap, cx } from "../../ui";
 import { SapilLink, SapilSkeleton, useSapilMoney } from "../../components/commerce/shared";
 import { SapilStatePanel } from "../../components/states/SapilStatePanel";
+import { sapilMoneyOptions } from "../../components/shared/money";
 
 function OfferSkeleton({ label }: { label: string }) {
   return (
@@ -26,14 +33,27 @@ function OfferSkeleton({ label }: { label: string }) {
 
 /**
  * Sapil's offer link page (/offers/[code]): the bundle builder in the v9
- * system — a tray of steps (one pick per group), the API's price preview and
- * one "add bundle to bag" button, then each group as a v9 product grid.
- * Logic is shared (`useOfferShop`); prices, savings and totals come from the API.
+ * system: the offer's own name and what it gives (QA-105), a tray with one tile per piece the
+ * offer needs (QA-104/106), this offer's own saving and total with an always-visible "Add N more to
+ * unlock" line (QA-108), one "add bundle to bag" button, then each group as a v9 product grid. On
+ * phones and tablets a bottom bar keeps the count, total and button while the box is off screen
+ * (QA-108; it replaced a sticky block 385px tall at 375). The rules are Swiss Arabian's OfferShop's;
+ * logic is shared (`useOfferShop`); prices, savings and totals come from the API.
  */
 export function SapilOfferPage({ code }: { code: string }) {
   const t = useSapilCopy();
   const money = useSapilMoney();
   const offer = useOfferShop(code);
+  const shared = useShopCopy();
+  const locale = useShopLocale();
+  const boxButtonRef = useRef<HTMLDivElement>(null);
+  // Phones / tablets: the bar shows while the box's own button is out of view (shared rule).
+  const barShown = usePinnedCheckoutBar({
+    stackedQuery: "(max-width: 900px)",
+    summaryButtonRef: boxButtonRef,
+    ready: offer.status === "ready" && Boolean(offer.shop),
+    barHeight: 72,
+  });
   // U115: a failed action is also a toast (the line on the page stays).
   useFailureToast(offer.status === "ready" && offer.addFailed ? t("offers.addFailed") : null, { inline: true });
 
@@ -65,10 +85,39 @@ export function SapilOfferPage({ code }: { code: string }) {
 
   const shop = offer.shop;
   const currency = shop.offer.currencyCode || offer.currency;
+  // QA-105: what this offer gives and how to get it, the server's words in the page's language
+  // ("15% off · Choose any 3 pieces"); a sentence's full stop goes before the "·".
+  const offerLine = [shop.offer.benefitSummary, shop.offer.qualificationSummary]
+    .map((part) => part?.trim())
+    .filter((part, index, parts): part is string => Boolean(part) && parts.indexOf(part) === index)
+    .map((part, index, parts) => (index < parts.length - 1 ? part.replace(/[.。]$/u, "") : part))
+    .join(" · ");
+  // QA-104: progress counts pieces, not the admin's group names.
+  const required = shop.groups.reduce((sum, group) => sum + (group.requiredQuantity ?? 1), 0);
+  const picked = shop.groups.reduce((sum, group) => {
+    const chosen = offer.selections.filter((row) => row.groupId === group.id).reduce((count, row) => count + row.quantity, 0);
+    return sum + Math.min(chosen, group.requiredQuantity ?? 1);
+  }, 0);
+  // QA-108: always say what is left and what it unlocks; the disabled button points here.
   const progress =
     offer.unfilled.length === 0
-      ? offer.preview?.message || t("offers.ready")
-      : t("offers.toComplete", { groups: offer.unfilled.map((g) => g.name).join(t("offers.joiner")) });
+      ? // QA-116: our own wording until the quote for these very picks is back, never the last
+        // quote's sentence for picks it was not asked for.
+        (!offer.pending && offer.preview?.message) || shared("bundle.ready")
+      : shared("bundle.addMore", { count: Math.max(required - picked, 1), offer: shop.offer.badge || shop.offer.publicTitle });
+  const statusId = `offer-status-${code}`;
+  // While the quote for the current picks is on its way the last figures stay, with a sweep (QA-116).
+  const amount = (value: number | null) => (
+    <BusyAmount amount={value} currency={currency} busy={offer.pending} format={(n, c) => money(n, c)} />
+  );
+  // One tile per piece each group needs ("any 3" = 3 tiles), so every pick shows and can be removed.
+  const tiles = shop.groups.flatMap((group) => {
+    const picks = offer.selections
+      .filter((row) => row.groupId === group.id)
+      .flatMap((row) => Array.from({ length: Math.max(1, row.quantity) }, () => row));
+    const size = Math.max(group.requiredQuantity ?? 1, 1);
+    return Array.from({ length: size }, (_, index) => ({ group, chosen: picks[index], index, firstEmpty: index === picks.length }));
+  });
 
   return (
     <Wrap as="section" className="w-full pt-[40px] pb-[88px] max-900:pt-[24px]">
@@ -83,32 +132,31 @@ export function SapilOfferPage({ code }: { code: string }) {
             </>
           )}
         </h1>
-        <p className="text-[17px] text-sapil-ink-2 max-w-[52ch]">{shop.offer.shortMessage || t("offers.lead")}</p>
+        <p className="text-[17px] text-sapil-ink-2 max-w-[52ch]">{offerLine || shop.offer.shortMessage || t("offers.lead")}</p>
       </header>
 
-      <div className="sticky top-0 z-[20] -mx-sapil-gut mt-[28px] bg-sapil-paper px-sapil-gut py-[12px]">
+      <div className="mt-[28px]">
         <div className="grid items-stretch gap-[16px] grid-cols-[minmax(0,1fr)_320px] max-900:grid-cols-[minmax(0,1fr)]">
           <section
             aria-label={t("offers.tray")}
             className="rounded-[24px] bg-[linear-gradient(120deg,var(--sapil-p-pink)_0%,var(--sapil-p-peach)_60%,var(--sapil-p-butter)_100%)] px-[20px] py-[18px]"
           >
             <ol className="list-none flex gap-[12px] overflow-x-auto">
-              {shop.groups.map((group, index) => {
-                const chosen = offer.selections.find((row) => row.groupId === group.id);
+              {tiles.map(({ group, chosen, index, firstEmpty }) => {
                 const product = chosen ? offer.productsBySku.get(`${group.id}:${chosen.sku}`) : undefined;
-                const current = offer.activeId === group.id && !chosen;
+                const current = offer.activeId === group.id && !chosen && firstEmpty;
                 const image = product?.image ? resolveCatalogImageUrl(product.image) : "";
                 return (
-                  <li key={group.id} className="w-[104px] shrink-0">
+                  <li key={`${group.id}:${index}`} className="w-[104px] shrink-0 max-[559px]:w-[92px]">
                     {chosen ? (
                       <div className="relative">
-                        <span className="relative grid size-[104px] place-items-center overflow-hidden rounded-[16px] bg-sapil-white">
+                        <span className="relative grid size-[104px] place-items-center overflow-hidden rounded-[16px] bg-sapil-white max-[559px]:size-[92px]">
                           {image ? <MediaImage src={image} alt="" fill sizes="104px" className="object-contain p-[8px]" /> : null}
                         </span>
                         <button
                           type="button"
                           className="absolute top-[6px] end-[6px] grid size-[24px] place-items-center rounded-full bg-sapil-white text-sapil-ink shadow-sapil hover:text-sapil-sale"
-                          aria-label={t("offers.remove", { name: product?.title ?? chosen.sku })}
+                          aria-label={shared("bundle.removeOne", { name: product?.title ?? chosen.sku })}
                           onClick={() => offer.removeSelection(group.id, chosen.sku)}
                         >
                           <svg viewBox="0 0 20 20" className="size-[10px]" fill="none" aria-hidden="true">
@@ -120,7 +168,7 @@ export function SapilOfferPage({ code }: { code: string }) {
                       <a
                         href={`#offer-group-${group.id}`}
                         className={cx(
-                          "grid size-[104px] place-items-center rounded-[16px] border-2 border-dashed bg-sapil-white/60 text-sapil-muted",
+                          "grid size-[104px] place-items-center rounded-[16px] border-2 border-dashed bg-sapil-white/60 text-sapil-muted max-[559px]:size-[92px]",
                           current ? "border-sapil-accent text-sapil-accent" : "border-sapil-line-2",
                         )}
                       >
@@ -130,49 +178,58 @@ export function SapilOfferPage({ code }: { code: string }) {
                         </svg>
                       </a>
                     )}
-                    <p className="mt-[8px] text-center text-[12px] leading-[1.3] line-clamp-2" aria-hidden={!chosen}>
-                      {product?.title ?? t("offers.step", { number: index + 1 })}
+                    {/* Always two lines tall: an empty place becoming a picked name must not move the page (QA-116b). */}
+                    <p className="mt-[8px] min-h-[2lh] text-center text-[12px] leading-[1.3] line-clamp-2" aria-hidden={!chosen}>
+                      {product?.title ?? group.name}
                     </p>
                   </li>
                 );
               })}
             </ol>
           </section>
-          <aside className="flex flex-col rounded-[24px] bg-sapil-white p-[20px] shadow-sapil" aria-live="polite">
+          <aside className="flex flex-col rounded-[24px] bg-sapil-white p-[20px] shadow-sapil">
             {offer.subtotal != null && offer.total != null ? (
               <>
-                <SummaryRow label={t("offers.initial")} value={<span dir="ltr">{money(offer.subtotal, currency)}</span>} />
-                {offer.savingRows.length > 0 ? (
-                  offer.savingRows.map((row) => (
-                    <SummaryRow
-                      key={row.kind}
-                      variant="save"
-                      label={
-                        row.kind === "offer"
-                          ? shop.offer.badge || t("offers.saving")
-                          : shop.copy.otherSavings || t("offers.otherSavings")
-                      }
-                      value={
-                        <span dir="ltr">−{row.amount != null ? money(row.amount, currency) : row.text}</span>
-                      }
-                    />
-                  ))
-                ) : (
-                  <p className="text-[13px] text-sapil-ink-2">{progress}</p>
-                )}
-                <SummaryRow variant="total" label={t("offers.total")} value={<span dir="ltr">{money(offer.total, currency)}</span>} />
+                <SummaryRow label={t("offers.initial")} value={amount(offer.subtotal)} />
+                {/* This offer's own saving only; other offers apply in the bag (QA-108). */}
+                {offer.savingRows.map((row) => (
+                  <SummaryRow
+                    key={row.kind}
+                    variant="save"
+                    label={shop.offer.badge || shop.copy.saving || t("offers.saving")}
+                    value={
+                      <span dir="ltr">
+                        −{row.amount != null ? amount(row.amount) : formatPriceText(row.text, sapilMoneyOptions(locale))}
+                      </span>
+                    }
+                  />
+                ))}
+                <p id={statusId} aria-live="polite" aria-busy={offer.pending} className="my-[6px] text-[13px] text-sapil-ink-2">
+                  {progress}
+                </p>
+                <SummaryRow variant="total" label={t("offers.total")} value={amount(offer.total)} />
               </>
             ) : (
-              <p className="text-[14px] text-sapil-ink-2 mb-[12px]">{progress}</p>
+              <p id={statusId} aria-live="polite" aria-busy={offer.pending} className="text-[14px] text-sapil-ink-2 mb-[12px]">
+                {progress}
+              </p>
             )}
             {offer.addFailed ? (
               <p role="alert" className="text-[13px] text-sapil-sale mb-[8px]">
                 {t("offers.addFailed")}
               </p>
             ) : null}
-            <Button className="mt-auto w-full" disabled={!offer.ready} onClick={() => void offer.addSelected()}>
-              {offer.adding ? t("offers.adding") : t("offers.addAll")}
-            </Button>
+            {/* One line, whatever the language (QA-105). */}
+            <div ref={boxButtonRef} className="mt-auto">
+              <Button
+                className="w-full whitespace-nowrap tracking-[.04em]"
+                disabled={!offer.ready}
+                aria-describedby={statusId}
+                onClick={() => void offer.addSelected()}
+              >
+                {offer.adding ? t("offers.adding") : t("offers.addAll")}
+              </Button>
+            </div>
           </aside>
         </div>
       </div>
@@ -196,8 +253,12 @@ export function SapilOfferPage({ code }: { code: string }) {
               </h2>
               <ul className="list-none grid grid-cols-4 gap-x-[24px] gap-y-[36px] max-900:grid-cols-2 max-900:gap-x-[12px]">
                 {group.products.map((product) => {
-                  const selected = offer.isSelected(group.id, product.sku);
+                  const count = offer.pickedCount(group.id, product.sku);
+                  const selected = count > 0;
                   const disabled = !product.inStock || (full && !selected);
+                  // QA-117 (owner: "Yes, allow repeats"): in a group of several pieces a product can be
+                  // picked again; its card shows how many are in the bundle from the first pick, with − and +.
+                  const repeats = group.selectionMode === "many" && (group.requiredQuantity ?? 2) > 1;
                   const amount = moneyNumber(product.amount);
                   const price = amount == null ? product.price : money(amount, currency);
                   return (
@@ -212,18 +273,43 @@ export function SapilOfferPage({ code }: { code: string }) {
                         badge={product.inStock ? undefined : t("offers.soldOut")}
                         LinkComponent={SapilLink}
                       />
-                      <Button
-                        variant="add"
-                        done={selected}
-                        className="mt-[12px] w-full disabled:opacity-50 disabled:cursor-not-allowed"
-                        aria-pressed={selected}
-                        disabled={disabled}
-                        onClick={() =>
-                          selected ? offer.removeSelection(group.id, product.sku) : offer.choose(group, product)
-                        }
-                      >
-                        {!product.inStock ? t("offers.soldOut") : selected ? t("offers.added") : t("offers.add")}
-                      </Button>
+                      {repeats && selected ? (
+                        <div className="mt-[12px] flex h-[44px] w-full items-center justify-between rounded-full border border-sapil-accent bg-sapil-white text-sapil-accent">
+                          <button
+                            type="button"
+                            className="grid size-[44px] shrink-0 place-items-center rounded-full text-[18px] leading-none hover:bg-sapil-accent-soft"
+                            aria-label={shared("bundle.removeOne", { name: product.title })}
+                            onClick={() => offer.removeSelection(group.id, product.sku)}
+                          >
+                            −
+                          </button>
+                          <span className="min-w-0 truncate text-[13px] font-[600]" aria-live="polite">
+                            {shared("bundle.inBundle", { count })}
+                          </span>
+                          <button
+                            type="button"
+                            className="grid size-[44px] shrink-0 place-items-center rounded-full text-[18px] leading-none hover:bg-sapil-accent-soft disabled:cursor-not-allowed disabled:opacity-35"
+                            aria-label={shared("bundle.addOne", { name: product.title })}
+                            disabled={full || !product.inStock}
+                            onClick={() => offer.choose(group, product)}
+                          >
+                            +
+                          </button>
+                        </div>
+                      ) : (
+                        <Button
+                          variant="add"
+                          done={selected}
+                          className="mt-[12px] w-full disabled:opacity-50 disabled:cursor-not-allowed"
+                          aria-pressed={selected}
+                          disabled={disabled}
+                          onClick={() =>
+                            selected ? offer.removeSelection(group.id, product.sku) : offer.choose(group, product)
+                          }
+                        >
+                          {!product.inStock ? t("offers.soldOut") : selected ? t("offers.added") : t("offers.add")}
+                        </Button>
+                      )}
                     </li>
                   );
                 })}
@@ -232,6 +318,32 @@ export function SapilOfferPage({ code }: { code: string }) {
           );
         })}
       </div>
+      {barShown ? (
+        <div
+          data-sapil="offer-bar"
+          className="fixed inset-x-0 bottom-0 z-[60] flex items-center gap-[12px] border-t border-sapil-line bg-[rgba(255,253,250,.96)] px-[16px] pt-[12px] pb-[max(12px,env(safe-area-inset-bottom))] shadow-[0_-8px_24px_-12px_rgba(60,45,30,.25)] backdrop-blur"
+        >
+          <p className="flex shrink-0 flex-col leading-tight">
+            {/* Re-mounted on each pick, so the count pulses once (no pulse with reduced motion). */}
+            <span key={picked} className="text-[12px] font-[700] text-sapil-accent motion-safe:animate-sapil-bump">
+              {shared("bundle.picked", { picked, required })}
+            </span>
+            {offer.total != null && currency ? (
+              <span className="text-[16px] font-[700] tabular-nums">{amount(offer.total)}</span>
+            ) : null}
+          </p>
+          <Button
+            className="relative min-w-0 flex-1 overflow-hidden !h-[46px] whitespace-nowrap tracking-[.04em]"
+            disabled={!offer.ready}
+            aria-describedby={statusId}
+            onClick={() => void offer.addSelected()}
+          >
+            <BusyLabel busy={offer.adding} status={t("offers.adding")}>
+              <span className="min-w-0 truncate">{t("offers.addAll")}</span>
+            </BusyLabel>
+          </Button>
+        </div>
+      ) : null}
     </Wrap>
   );
 }

@@ -23,11 +23,14 @@ export type DrawerProps = {
   onClose: () => void;
   /** heading, e.g. "Your bag" */
   title: ReactNode;
-  /** item count chip after the title (`.bag-n`); its label reads "3 items" */
-  count?: number;
-  /** translated accessible name for the count chip, e.g. "3 items" */
-  countLabel?: string;
-  closeLabel?: string;
+  /**
+   * Item count chip after the title (`.bag-n`), with the heading's whole name as a screen reader
+   * reads it ("Your bag, 3 items", one translated message). The chip itself is not read: a span's
+   * aria-label is ignored, so the heading used to read "Your bag3" (QA-92).
+   */
+  count?: { value: number; label: string };
+  /** translated name of the close button, e.g. "Close bag" */
+  closeLabel: string;
   /** free-delivery card row (`.ship`), e.g. <FreeDeliveryCard /> */
   ship?: ReactNode;
   /** totals and checkout (`.d-foot`) */
@@ -97,7 +100,7 @@ export function useSlidingModal(
  * Tab stays in the drawer; Escape closes it. It stays mounted so it can slide out: the dialog
  * closes once the slide has finished (at once without motion).
  */
-export function Drawer({ open, onClose, title, count, countLabel, closeLabel = "Close bag", ship, footer, children }: DrawerProps) {
+export function Drawer({ open, onClose, title, count, closeLabel, ship, footer, children }: DrawerProps) {
   const titleId = useId();
   const closeRef = useRef<HTMLButtonElement>(null);
   useReturnFocus(open);
@@ -123,14 +126,14 @@ export function Drawer({ open, onClose, title, count, countLabel, closeLabel = "
       >
         <div className="flex justify-between items-center py-[20px] px-[24px] border-b border-transparent bg-[linear-gradient(120deg,var(--sapil-p-pink),var(--sapil-p-peach)_55%,var(--sapil-p-butter))]">
           {/* The drawer is in every page (closed): a heading for screen readers, not an h2 tag (SEO audit p12). */}
-          <div id={titleId} role="heading" aria-level={2} className="sapil-h text-[26px]">
+          <div id={titleId} role="heading" aria-level={2} aria-label={count?.value ? count.label : undefined} className="sapil-h text-[26px]">
             {title}
-            {count ? (
+            {count?.value ? (
               <span
-                aria-label={countLabel ?? `${count} item${count === 1 ? "" : "s"}`}
+                aria-hidden="true"
                 className="inline-grid place-items-center min-w-[28px] h-[28px] px-[9px] ms-[6px] rounded-full bg-sapil-white font-sapil-sans text-[13px] font-[600] text-sapil-ink align-middle shadow-[0_1px_3px_rgba(60,45,30,.1)]"
               >
-                {count}
+                {count.value}
               </span>
             ) : null}
           </div>
@@ -187,7 +190,7 @@ export function Dialog({ open, onClose, label, wide, closeLabel = "Close", child
         className,
       )}
     >
-      <IconButton label={closeLabel} onClick={onClose} className="!absolute top-[14px] right-[14px] z-[2] bg-sapil-card">
+      <IconButton label={closeLabel} onClick={onClose} className="!absolute top-[14px] end-[14px] z-[2] bg-sapil-card">
         <CloseIcon />
       </IconButton>
       {children}
@@ -331,14 +334,15 @@ export function SummaryRow({
   return (
     <div
       className={cx(
-        "flex justify-between text-[14px] leading-[1.4] mb-[3px]",
+        "flex justify-between gap-[12px] text-[14px] leading-[1.4] mb-[3px]",
         variant === "default" && "text-sapil-ink-2",
         variant === "save" && "text-sapil-sale",
         variant === "total" && "!text-[16px] !leading-[1.3] text-sapil-ink font-[600] mt-[8px] !mb-[10px] pt-[8px] border-t border-sapil-line",
       )}
     >
-      <span>{label}</span>
-      <span className="tabular-nums font-[600]">{value}</span>
+      {/* The label wraps, the amount keeps its line: nothing widens the drawer at 320px. */}
+      <span className="min-w-0 [overflow-wrap:anywhere]">{label}</span>
+      <span className="shrink-0 whitespace-nowrap text-end tabular-nums font-[600]">{value}</span>
     </div>
   );
 }

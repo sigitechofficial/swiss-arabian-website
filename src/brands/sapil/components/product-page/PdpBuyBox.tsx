@@ -132,6 +132,9 @@ export function PdpBuyBox({
           </s>
         ) : null}
       </div>
+      {/* The product's campaigns (bundles, free delivery, codes) right under the price, where the
+          saving is read with it (QA-78 on Swiss Arabian; it sat under Add to bag). */}
+      <PdpOffers product={product} quantity={purchase.displayQty} />
       {product.fewLeft && product.price != null && product.isSellable !== false ? (
         // The market's real stock at or under its own number (UAE-G103): a fact, never a timer.
         <p data-few-left className="m-0 mb-[12px] text-[15px] font-[600] text-sapil-sale">
@@ -168,8 +171,8 @@ export function PdpBuyBox({
               type="button"
               onClick={add}
               className={cx(
-                buttonClass("dark"),
-                "flex-[1_1_200px] !h-[58px] !text-[17px] !rounded-[18px] gap-[10px] !bg-sapil-accent [&_svg]:w-[20px] [&_svg]:h-[20px] [&_svg]:shrink-0 max-900:!text-[15px]",
+                buttonClass("bag"),
+                "flex-[1_1_200px] !h-[58px] !text-[17px] !rounded-[18px] gap-[10px] [&_svg]:w-[20px] [&_svg]:h-[20px] [&_svg]:shrink-0 max-900:!text-[15px]",
               )}
             >
               <BagIcon />
@@ -183,9 +186,13 @@ export function PdpBuyBox({
       <p role="status" className="text-[14px] text-sapil-ink-2 mt-[8px] empty:hidden">
         {status}
       </p>
+      {purchase.inBag > 0 && !purchase.needsAlert ? (
+        // The picker is what Add to bag adds; how many the bag holds already is said here.
+        <p data-in-bag className="text-[14px] text-sapil-ink-2 mt-[8px]">
+          {t("product.inBag", { count: purchase.inBag })}
+        </p>
+      ) : null}
 
-      {/* The product's campaigns (bundles, free delivery, codes), as on Swiss Arabian. */}
-      <PdpOffers product={product} quantity={purchase.displayQty} />
       {hasProductPrice(product) && product.price > 0 && !purchase.needsAlert ? (
         <PdpInstalments price={product.price} currency={product.currency} money={money} />
       ) : null}

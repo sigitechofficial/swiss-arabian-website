@@ -1,5 +1,9 @@
 "use client";
 
+import { listedOfferSaving } from "@/features/promotions/utils/appliedOffers";
+import { SapilLineOfferTags, useSapilSavings } from "../../components/bag/SapilOfferTags";
+import { SapilGiftRow } from "../../components/bag/SapilGiftRow";
+import { toBagGiftData } from "../../components/bag/bagData";
 import { useShopLocale } from "@/lib/i18n/ShopLocaleProvider";
 import { Select } from "@/components/ui/select/Select";
 import { countryLabel } from "@/features/account/utils/addressDisplay";
@@ -154,6 +158,7 @@ export function SapilCheckoutPage() {
   // U115: a failed action is also a toast (the line on the page stays).
   useFailureToast(checkout.errorMsg, { inline: true });
   const gifts = useGiftAwards(f.promoSnapshot, currency);
+  const savings = useSapilSavings(f.promoSnapshot, currency, money);
 
   const [errors, setErrors] = useState<AddressErrors>({});
   const [billingErrors, setBillingErrors] = useState<AddressErrors>({});
@@ -280,37 +285,25 @@ export function SapilCheckoutPage() {
       quantity: line.quantity,
       max: line.maxQuantity,
       meta: line.sizeLabel && line.sizeLabel !== line.title ? line.sizeLabel : undefined,
+      offers: <SapilLineOfferTags snapshot={f.promoSnapshot} line={line} currency={line.currency ?? currency} />,
       price: money(prices.sale ?? prices.list, line.currency),
       was: prices.sale != null ? money(prices.list, line.currency) : undefined,
     };
   });
-  const giftLines: ReactNode[] = gifts.views.flatMap((view) =>
-    view.kind === "awarded"
-      ? view.gifts.map((gift) => (
-          <div key={gift.key} className="flex items-center justify-between gap-[12px] py-[10px] border-b border-sapil-line text-[14px]">
-            <span>
-              <span className="me-[6px] py-[1px] px-[8px] rounded-full bg-sapil-ok-soft text-sapil-ok text-[12px] font-[600]">
-                {t("checkout.freeGift")}
-              </span>
-              {gift.title} × {gift.line.quantity}
-            </span>
-            <span className="font-[600]">{t("bag.giftFree")}</span>
-          </div>
-        ))
-      : view.kind === "notice"
-        ? [
-            <p key={view.key} className="py-[10px] text-[13px] text-sapil-ink-2" role="status">
-              {view.message}
-            </p>,
-          ]
-        : [],
-  );
+  // Gifts as summary lines, the same row as the bag and drawer (owner, 2026-12-11); choosing a gift
+  // happens in the bag.
+  const giftLines: ReactNode[] = toBagGiftData(gifts.views, money)
+    .filter((gift) => gift.kind !== "choose")
+    .map((gift) => <SapilGiftRow key={gift.key} gift={gift} size="summary" />);
 
   const estimate = session?.totalsEstimate;
   // Amounts only from the checkout session's quote; none until it arrives (UAE-G461).
   const rows: SummaryTotalRow[] =
     f.subtotal == null ? [] : [{ key: "sub", label: t("checkout.subtotal"), value: money(f.subtotal, currency) }];
-  if (f.discount > 0) {
+  // The offer rows above the totals already say what they take off: no second "Discount" row for
+  // the same saving (Swiss Arabian's MoneySummary rule). A coupon still shows its row.
+  const offersListed = Math.abs(listedOfferSaving(f.promoSnapshot) - f.discount) < 0.005;
+  if (f.discount > 0 && !offersListed) {
     rows.push({ key: "disc", label: t("checkout.discount"), sub: applied?.code, value: `−${money(f.discount, currency)}`, tone: "save" });
   }
   if (estimate) {
@@ -323,6 +316,8 @@ export function SapilCheckoutPage() {
   if (f.shipDiscount > 0) {
     rows.push({ key: "shipdisc", label: t("checkout.deliveryDiscount"), value: `−${money(f.shipDiscount, currency)}`, tone: "save" });
   }
+  // "Total savings": the offers' share of every line, added up (QA-85).
+  if (savings && f.subtotal != null) rows.push({ key: "savings", label: savings.label, value: savings.value, tone: "save" });
   const tax = taxSummary(session?.context?.taxDisplay, f.tax, locale, t("account.odTax"));
   if (tax?.kind === "ADDED") rows.push({ key: "tax", label: tax.name, value: money(tax.amount, currency) });
   const payable = payableKnown.value;
@@ -362,12 +357,13 @@ export function SapilCheckoutPage() {
     payable == null
       ? { currency: "", amount: "", busy: true }
       : { ...moneyParts(payable, currency), busy: payableKnown.stale };
-  const trust = [t("checkout.trustSecure")];
+  // No "Secure checkout" line in the summary (owner, 2026-12-11); the free-delivery rule stays.
+  const trust: string[] = [];
   // The standard method's own line, named (UAE-G449): never the lowest threshold of all methods.
   const freeOver = marketDelivery.standardFreeOver;
   if (freeOver) {
     trust.push(
-      t("checkout.trustFreeOverMethod", {
+      t("checkout.trustFreeFromMethod", {
         amount: money(freeOver.threshold, marketDelivery.currency),
         method: freeOver.methodName,
       }),
@@ -543,7 +539,7 @@ export function SapilCheckoutPage() {
                 disabled={f.submitting}
                 covered={payment.covered}
                 emptyMessage={checkout.status === "loading" ? t("checkout.paymentLoading") : t("checkout.paymentNone")}
-                kindsText={paymentKindsText(payKinds, f.payLang, t)}
+                kindsText={paymentKindsText(payKinds, locale, t)}
                 payNow={
                   payment.selectedOpensHere ? (
                     <CheckoutCta type="button" disabled={!f.canSubmit || f.submitting} busy={f.submitting} onClick={payment.payNow}>
@@ -594,7 +590,6 @@ export function SapilCheckoutPage() {
 
         <OrderSummary
             title={t("checkout.yourOrder")}
-            sticky={false}
             open={f.summaryOpen}
             lines={summaryLines}
             extra={
@@ -602,12 +597,14 @@ export function SapilCheckoutPage() {
                 {giftLines}
                 {/* Tiered offers, as on Swiss Arabian's checkout summary. */}
                 <SapilPromoProgress surface="checkout" className="mt-[12px]" />
-                {/* Offers applied to the order; its free gifts are already order lines. */}
-                <SapilAppliedOffers snapshot={f.promoSnapshot} hideGifts className="mt-[12px]" />
                 {f.leftOutCount > 0 ? (
                   <p className="mt-[10px] text-[13px] text-sapil-ink-2">{t("checkout.leftOut", { count: f.leftOutCount })}</p>
                 ) : null}
               </>
+            }
+            offers={
+              // Offers applied to the order, right above the totals; its free gifts are already order lines.
+              <SapilAppliedOffers snapshot={f.promoSnapshot} hideGifts />
             }
             promo={{
               value: coupon.value,

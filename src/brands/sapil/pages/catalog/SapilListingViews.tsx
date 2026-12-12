@@ -117,6 +117,8 @@ function ListingBody({
           loadFailed={listing.loadFailed}
           onRetry={listing.retry}
           empty={<EmptyState hasFilters={listing.hasFilters} t={t} collection={collection} />}
+          // The offers that apply to these products: a pill on each card, a tile between them (QA-103).
+          offers
         />
         <InfiniteMore
           hasNext={listing.hasNextPage}
@@ -332,7 +334,7 @@ function PriceEditView({
           ctaHref="#products"
           note={
             Number.isFinite(freeOver) && freeOver > 0
-              ? t("catalog.tierDeliveryNote", { price: listing.money(freeOver) })
+              ? t("catalog.tierDeliveryNoteFrom", { price: listing.money(freeOver) })
               : undefined
           }
           sticker={
@@ -430,7 +432,9 @@ function CollectionLikeView({
       <Wrap>
         <Breadcrumbs label={t("content.breadcrumb")} items={crumbs} LinkComponent={SapilLocaleLink} />
         <CollectionHero
-          eyebrow={t("catalog.collectionEyebrow", { name: hero.name })}
+          // What the page is, not its name again: the title under it is the name (QA-96: "The {name}
+          // collection" doubled "The" on "The Scent Society" and "Collection" on "Unisex Collection").
+          eyebrow={t(kind === "category" ? "catalog.heroEyebrowCategory" : "catalog.heroEyebrowCollection")}
           title={hero.name}
           tagline={hero.tagline}
           story={story || undefined}

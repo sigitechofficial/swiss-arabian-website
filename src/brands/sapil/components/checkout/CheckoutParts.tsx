@@ -17,7 +17,10 @@ import {
 import { buttonClass } from "../../ui/Button";
 import { ChevronIcon, cx, DefaultLink, type SapilLinkComponent } from "../../ui/shared";
 import { useSapilCopy } from "../../i18n/SapilCopy";
-import { useShopTranslator } from "@/lib/i18n/ShopLocaleProvider";
+import { useShopLocale, useShopTranslator } from "@/lib/i18n/ShopLocaleProvider";
+import { useShopCopy } from "@/lib/i18n/useShopCopy";
+import { ScrollMoreList } from "@/components/ui/ScrollMoreList";
+import { intlLocale, type ShopLocale } from "@/lib/i18n/locales";
 import { regionLabel as regionName } from "@/features/account/utils/addressDisplay";
 import { SapilPhoneField } from "../commerce/SapilPhoneField";
 import type { PaymentStepKind } from "@/features/checkout/utils/methodLabels";
@@ -34,13 +37,14 @@ const PAY_KIND_KEY = {
 /** "Card, Tabby or cash" from what the market offers; a neutral hint until it is known. */
 function paymentHint(
   kinds: readonly PaymentStepKind[],
-  lang: "en" | "ar",
+  locale: ShopLocale,
   t: ReturnType<typeof useSapilCopy>,
 ): string {
   if (!kinds.length) return t("checkout.stepPaymentHint");
   const words = kinds.map((kind) => t(PAY_KIND_KEY[kind]));
-  const list = new Intl.ListFormat(lang, { type: "disjunction" }).format(words);
-  return list.charAt(0).toLocaleUpperCase(lang) + list.slice(1);
+  const tag = intlLocale(locale);
+  const list = new Intl.ListFormat(tag, { type: "disjunction" }).format(words);
+  return list.charAt(0).toLocaleUpperCase(tag) + list.slice(1);
 }
 
 /* ——— heading + progress (v9 `.co-head`) ——— */
@@ -51,7 +55,6 @@ export function CheckoutHeader({
   step,
   bagHint,
   payKinds,
-  lang = "en",
   onOpenBag,
   hidden,
 }: {
@@ -59,11 +62,12 @@ export function CheckoutHeader({
   bagHint: string;
   /** The ways to pay this market offers (paymentStepKinds); empty until known. */
   payKinds?: readonly PaymentStepKind[];
-  lang?: "en" | "ar";
   onOpenBag: () => void;
   hidden?: boolean;
 }) {
   const t = useSapilCopy();
+  // Lists ("Card, Tabby or cash") are joined in the page's own language.
+  const locale = useShopLocale();
   const steps: Step[] = [
     { label: t("checkout.stepBag"), hint: bagHint, state: "done", onSelect: onOpenBag, selectLabel: t("checkout.stepBagOpen") },
     {
@@ -73,7 +77,7 @@ export function CheckoutHeader({
     },
     {
       label: t("checkout.stepPayment"),
-      hint: paymentHint(payKinds ?? [], lang, t),
+      hint: paymentHint(payKinds ?? [], locale, t),
       state: step === "payment" ? "current" : "upcoming",
     },
     { label: t("checkout.stepConfirmation"), hint: t("checkout.stepConfirmationHint"), state: "upcoming" },
@@ -348,6 +352,8 @@ export type SummaryLine = {
   quantity: number;
   max?: number;
   meta?: ReactNode;
+  /** which offers changed the line's price (QA-85) */
+  offers?: ReactNode;
   price: ReactNode;
   was?: ReactNode;
 };
@@ -363,14 +369,18 @@ export type PromoFormProps = {
   submitLabel: string;
   /** shown under the field: applied code, or an error */
   message?: { tone: "good" | "bad" | "info"; content: ReactNode } | null;
+  /** one line until opened (the bag page's summary, Azure QA-98) */
+  foldable?: boolean;
 };
 
 export function OrderSummary({
   title,
   sticky = true,
+  phoneFirst = true,
   open,
   lines,
   extra,
+  offers,
   promo,
   rewards,
   rows,
@@ -385,10 +395,17 @@ export function OrderSummary({
   title?: ReactNode;
   /** stays in view while the page scrolls (desktop) */
   sticky?: boolean;
+  /**
+   * Phones: above the page's other column (checkout: the summary opens at the top). The bag page
+   * lists its lines first (Azure QA-98: title → summary → lines read the wrong way round).
+   */
+  phoneFirst?: boolean;
   open: boolean;
   lines: SummaryLine[];
   /** free gifts etc., after the lines */
   extra?: ReactNode;
+  /** the applied offers, right above the totals they explain (Azure QA-100, as SA's compact rows) */
+  offers?: ReactNode;
   promo?: PromoFormProps;
   /** reward points box, under the discount code */
   rewards?: ReactNode;
@@ -402,71 +419,89 @@ export function OrderSummary({
   LinkComponent?: SapilLinkComponent;
 }) {
   const t = useSapilCopy();
+  const shop = useShopCopy();
   return (
     <aside
       id="checkout-summary"
       aria-label={t("checkout.summary")}
       className={cx(
-        sticky && "sticky top-[100px]",
+        // Desktop: the column stays in view and fits the screen; only the item list scrolls, so the
+        // total is always visible (Azure QA-100, as Swiss Arabian's QA-73). Phones: the page scrolls.
+        sticky && "sticky top-[100px] flex flex-col max-h-[calc(100dvh-120px)] overflow-y-auto max-900:block max-900:max-h-none max-900:overflow-visible",
         "bg-sapil-white rounded-[28px] p-[28px] shadow-[0_1px_2px_rgba(60,45,30,.04),0_24px_48px_-32px_rgba(60,45,30,.3)]",
-        "max-900:static max-900:order-[-1] max-900:p-[20px] max-900:rounded-[20px]",
+        "max-900:static max-900:p-[20px] max-900:rounded-[20px]",
+        phoneFirst && "max-900:order-[-1]",
         open ? "max-900:block" : "max-900:hidden",
       )}
     >
       <h2 className="font-sapil-sans font-[700] text-[20px] leading-[normal] tracking-[-.02em] mb-[12px] max-900:hidden">{title ?? t("checkout.summary")}</h2>
-      <ul className="list-none max-h-[360px] overflow-y-auto mx-[-8px] px-[8px]">
-        {lines.map((line) => (
-          <li
-            key={line.key}
-            style={line.tile ? ({ "--sapil-tile": `var(--sapil-p-${line.tile})` } as CSSProperties) : undefined}
-            className="grid grid-cols-[68px_minmax(0,1fr)_auto] gap-[14px] items-center py-[12px] border-b border-sapil-line"
-          >
-            <span className="relative aspect-square rounded-[14px] bg-sapil-tile grid place-items-center">
-              {line.imageSrc ? (
-                // eslint-disable-next-line @next/next/no-img-element -- cart images come from the API as-is
-                <img src={line.imageSrc} alt="" className="h-[86%] object-contain" />
-              ) : null}
-              <b className="absolute top-[-7px] end-[-7px] min-w-[22px] h-[22px] rounded-[11px] bg-sapil-ink-2 text-sapil-white text-[12px] grid place-items-center px-[6px]">
-                <span className="sr-only">{t("checkout.lineQty", { count: line.quantity })}</span>
-                <span aria-hidden="true">{line.quantity}</span>
-              </b>
-            </span>
-            <span className="min-w-0">
-              <LinkComponent href={line.href} className="block font-[600] text-[15px] leading-[1.3]">
-                {line.name}
-              </LinkComponent>
-              {line.meta ? <small className="block text-[13px] text-sapil-muted">{line.meta}</small> : null}
-              {onQuantity ? (
-                <QuantityStepper
-                  variant="compact"
-                  value={line.quantity}
-                  max={line.max}
-                  min={1}
-                  itemLabel={line.name}
-                  onChange={(next) => onQuantity(line.key, next)}
-                  labels={{
-                    group: t("bag.quantity", { name: line.name }),
-                    decrease: t("checkout.oneLess", { name: line.name }),
-                    increase: t("checkout.oneMore", { name: line.name }),
-                  }}
-                />
-              ) : null}
-            </span>
-            <span className="text-[15px] tabular-nums font-[600] text-end">
-              {line.price}
-              {line.was ? (
-                <s className="block text-[13px] font-[400] text-sapil-muted">
-                  <span className="sr-only">{t("bag.was")} </span>
-                  {line.was}
-                </s>
-              ) : null}
-            </span>
-          </li>
-        ))}
-      </ul>
+      {lines.length ? (
+        // Only the items scroll (fade + "more" button while some are below), never shorter than
+        // two lines; phones show the whole list (the page scrolls).
+        <ScrollMoreList
+          label={shop("checkout.summary.itemsRegion")}
+          moreLabel={shop("checkout.summary.moreItems")}
+          minHeight={144}
+          frameClassName="flex-[0_1_auto] mx-[-8px] max-900:!min-h-0"
+          className="px-[8px] max-900:overflow-visible"
+        >
+        <ul className="list-none m-0 p-0">
+          {lines.map((line) => (
+            <li
+              key={line.key}
+              style={line.tile ? ({ "--sapil-tile": `var(--sapil-p-${line.tile})` } as CSSProperties) : undefined}
+              className="grid grid-cols-[68px_minmax(0,1fr)_auto] gap-[14px] items-center py-[12px] border-b border-sapil-line"
+            >
+              <span className="relative aspect-square rounded-[14px] bg-sapil-tile grid place-items-center">
+                {line.imageSrc ? (
+                  // eslint-disable-next-line @next/next/no-img-element -- cart images come from the API as-is
+                  <img src={line.imageSrc} alt="" className="h-[86%] object-contain" />
+                ) : null}
+                <b className="absolute top-[-7px] end-[-7px] min-w-[22px] h-[22px] rounded-[11px] bg-sapil-ink-2 text-sapil-white text-[12px] grid place-items-center px-[6px]">
+                  <span className="sr-only">{t("checkout.lineQty", { count: line.quantity })}</span>
+                  <span aria-hidden="true">{line.quantity}</span>
+                </b>
+              </span>
+              <span className="min-w-0">
+                <LinkComponent href={line.href} className="block font-[600] text-[15px] leading-[1.3]">
+                  {line.name}
+                </LinkComponent>
+                {line.meta ? <small className="block text-[13px] text-sapil-muted">{line.meta}</small> : null}
+              {line.offers ? <span className="block mt-[4px]">{line.offers}</span> : null}
+                {onQuantity ? (
+                  <QuantityStepper
+                    variant="compact"
+                    value={line.quantity}
+                    max={line.max}
+                    min={1}
+                    itemLabel={line.name}
+                    onChange={(next) => onQuantity(line.key, next)}
+                    labels={{
+                      group: t("bag.quantity", { name: line.name }),
+                      decrease: t("checkout.oneLess", { name: line.name }),
+                      increase: t("checkout.oneMore", { name: line.name }),
+                    }}
+                  />
+                ) : null}
+              </span>
+              <span className="text-[15px] tabular-nums font-[600] text-end">
+                {line.price}
+                {line.was ? (
+                  <s className="block text-[13px] font-[400] text-sapil-muted">
+                    <span className="sr-only">{t("bag.was")} </span>
+                    {line.was}
+                  </s>
+                ) : null}
+              </span>
+            </li>
+          ))}
+        </ul>
+        </ScrollMoreList>
+      ) : null}
       {extra}
       {promo ? <PromoForm {...promo} /> : null}
       {rewards}
+      {offers ? <div className="mt-[14px]">{offers}</div> : null}
       <dl className="mt-[14px] border-t border-sapil-line pt-[12px]">
         {rows.map((row) => (
           <div
@@ -476,7 +511,7 @@ export function OrderSummary({
               row.tone === "save" ? "text-sapil-ok" : "text-sapil-ink-2",
             )}
           >
-            <dt>
+            <dt className="min-w-0 [overflow-wrap:anywhere]">
               {row.label}
               {row.sub ? <small className="block text-[12px] text-sapil-muted">{row.sub}</small> : null}
             </dt>
@@ -499,9 +534,10 @@ export function OrderSummary({
                 {grand.amount}
               </bdi>
             ) : (
-              <>
+              // Code and amount as one left-to-right run (never reordered on Arabic pages).
+              <bdi dir="ltr">
                 <small className="text-[13px] font-[500] text-sapil-muted me-[2px]">{grand.currency}</small> {grand.amount}
-              </>
+              </bdi>
             )}
           </dd>
         </div>
@@ -521,9 +557,9 @@ export function OrderSummary({
   );
 }
 
-function PromoForm({ value, onChange, onSubmit, disabled, busy, submitLabel, message }: PromoFormProps) {
+function PromoForm({ value, onChange, onSubmit, disabled, busy, submitLabel, message, foldable = false }: PromoFormProps) {
   const t = useSapilCopy();
-  return (
+  const form = (
     <>
       <form className="flex gap-[8px] mt-[18px]" onSubmit={onSubmit} noValidate>
         <label className="sr-only" htmlFor="co-promo">
@@ -560,6 +596,21 @@ function PromoForm({ value, onChange, onSubmit, disabled, busy, submitLabel, mes
         {message?.content}
       </p>
     </>
+  );
+  if (!foldable) return form;
+  // One line ("Promo code +") until opened, so the totals and Checkout stay in view on a laptop
+  // screen (Azure QA-98, the pattern of Swiss Arabian's CouponFold). Open while a code is applied or
+  // something is said about it, so nothing is ever hidden.
+  return (
+    <details className="group/fold mt-[18px] border-t border-sapil-line pt-[4px]" open={Boolean(message) || undefined}>
+      <summary className="flex min-h-[44px] cursor-pointer list-none items-center justify-between text-[14px] font-[600] text-sapil-ink [&::-webkit-details-marker]:hidden">
+        {t("checkout.promoLabel")}
+        <span aria-hidden="true" className="text-[20px] leading-none [transition:transform_.2s] group-open/fold:rotate-45 motion-reduce:transition-none">
+          +
+        </span>
+      </summary>
+      <div className="[&>form]:mt-[4px]">{form}</div>
+    </details>
   );
 }
 

@@ -58,7 +58,7 @@ export function DeliveryPerksList({
           {perk.kind === "free" ? <TruckIcon /> : perk.kind === "days" ? <ClockIcon /> : <BagIcon />}
           <span>
             {perk.kind === "free"
-              ? t("product.perkFreeDelivery", { price: money(perk.threshold) })
+              ? t("product.perkFreeDeliveryFrom", { price: money(perk.threshold) })
               : perk.kind === "days"
                 ? t("product.perkDeliveryDays", { days: perk.min === perk.max ? String(perk.min) : `${perk.min}–${perk.max}` })
                 : t("product.perkCod")}

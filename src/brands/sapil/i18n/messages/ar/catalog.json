@@ -11,7 +11,7 @@
   "fromPrice": "ابتداءً من {price}",
   "metaLine": "{bottles} · {from}",
 
-  "collectionEyebrow": "مجموعة {name}",
+  "heroEyebrowCollection": "المجموعة",
   "fragrancesWord": { "zero": "عطور", "one": "عطر", "two": "عطران", "few": "عطور", "many": "عطرًا", "other": "عطر" },
   "fromWord": "ابتداءً من",
   "shopAll": "تسوّق الكل ({count})",
@@ -75,7 +75,6 @@
   "tierTitle": "أقل من",
   "tierCount": "{count} عطرًا حقيقيًا ابتداءً من {price}. اختر سعرك واعثر على عبوتك التالية.",
   "tierShopAll": "تسوّق الكل ({count})",
-  "tierDeliveryNote": "التوصيل مجاني للطلبات فوق {price}",
   "tierStickerTop": "+{price}",
   "tierStickerBottom": "شحن مجاني",
   "tierShelfItem": "{name}، {price}",

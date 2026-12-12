@@ -6,7 +6,7 @@ import { useAddToCart } from "@/features/cart";
 import { useMarketSettings } from "@/features/markets/hooks/useMarketSettings";
 import { useSapilCopy } from "../../i18n/SapilCopy";
 import { Button, EYEBROW, SectionHead, Wrap, cx, tintValue } from "../../ui";
-import { ArrowIcon, PlusIcon } from "../shared/icons";
+import { ArrowIcon, CheckIcon, PlusIcon } from "../shared/icons";
 import { SapilLink } from "../shared/SapilLink";
 import { useSapilPrice } from "../shared/useSapilPrice";
 import { featuredPriceTier, pastelAt } from "../shell/shellData";
@@ -112,10 +112,10 @@ export function HomeBundles({ bundles }: { bundles: Bundle[] }) {
                         aria-label={t("home.bundleAdd", { name: b.heading ?? names })}
                         className={cx(
                           "w-[52px] h-[52px] rounded-full grid place-items-center flex-none shadow-[0_6px_16px_-10px_rgba(0,0,0,.3)] [transition:background_.2s,color_.2s,transform_.3s_var(--sapil-ease)] [&_svg]:w-[22px] [&_svg]:h-[22px]",
-                          added === b.id ? "bg-sapil-ok text-sapil-white" : "bg-sapil-white hover:bg-sapil-ink hover:text-sapil-white hover:[transform:rotate(90deg)]",
+                          "bg-sapil-logo-blue text-sapil-white border border-sapil-logo-blue hover:bg-sapil-white hover:text-sapil-logo-blue", added !== b.id && "hover:[transform:rotate(90deg)]",
                         )}
                       >
-                        <PlusIcon />
+                        {added === b.id ? <CheckIcon /> : <PlusIcon />}
                       </button>
                     ) : null}
                   </div>
@@ -163,8 +163,10 @@ export function HeroPromo({ bundle }: { bundle: Bundle }) {
               {bundle.description ? <p className="text-[17px] text-sapil-ink-2 mb-[26px]">{bundle.description}</p> : null}
               <div className="flex gap-[10px] flex-wrap">
                 {sellableAll(bundle.products) ? (
-                  <Button onClick={() => add(bundle.id, bundle.products)} className={cx(added === bundle.id && "!bg-sapil-ok")}>
-                    {bundle.total != null && bundle.currency
+                  <Button variant="bag" onClick={() => add(bundle.id, bundle.products)}>
+                    {added === bundle.id
+                      ? t("product.added")
+                      : bundle.total != null && bundle.currency
                       ? t("home.promoAddPriced", { price: price(bundle.total, bundle.currency) })
                       : t("home.promoAdd")}
                   </Button>

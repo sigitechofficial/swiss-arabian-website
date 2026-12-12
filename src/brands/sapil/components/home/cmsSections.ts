@@ -415,7 +415,7 @@ export type HomeBlock =
   | { kind: "collections"; id: string; showcase: NonNullable<ReturnType<typeof parseCollectionShowcase>> }
   | { kind: "topSellers"; id: string; rail: ProductRailSection }
   | { kind: "mood"; id: string; picker: NonNullable<ReturnType<typeof parseMoodPicker>> }
-  | ({ kind: "notes"; id: string } & SectionCopy)
+  | ({ kind: "notes"; id: string; tileStyle: "round" | "cards" } & SectionCopy)
   | { kind: "bundles"; id: string; bundles: Bundle[] }
   | ({ kind: "reels"; id: string } & SectionCopy)
   | { kind: "about"; id: string; story: BrandStory }
@@ -490,7 +490,7 @@ export function planHome(sections: CmsSection[], ctx?: CmsLinkContext): HomeBloc
           return;
         }
         case "FRAGRANCE_NOTES_SHOWCASE":
-          blocks.push({ kind: "notes", id, ...sectionCopy(data) });
+          blocks.push({ kind: "notes", id, tileStyle: data.tileStyle === "cards" ? "cards" : "round", ...sectionCopy(data) });
           return;
         case "BRAND_STORY": {
           const story = parseBrandStory(data, ctx);

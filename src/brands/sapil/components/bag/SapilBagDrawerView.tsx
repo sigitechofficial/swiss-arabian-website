@@ -2,6 +2,7 @@
 
 import type { ReactNode } from "react";
 import { BagLine, Button, Drawer, FreeDeliveryCard, SummaryRow } from "../../ui";
+import { SapilGiftRow } from "./SapilGiftRow";
 import { buttonClass } from "../../ui/Button";
 import { cx, DefaultLink, type SapilLinkComponent } from "../../ui/shared";
 import { useSapilCopy } from "../../i18n/SapilCopy";
@@ -24,6 +25,8 @@ export type SapilBagLineData = {
   was?: ReactNode;
   tags?: BundleTag[];
   stockNote?: string;
+  /** which offers changed this line's price and by how much (shared LineOfferTags, QA-85) */
+  offerTags?: ReactNode;
 };
 
 export type SapilBagGiftData =
@@ -60,6 +63,8 @@ export type SapilBagDrawerViewProps = {
   subtotalWas?: ReactNode;
   delivery: ReactNode;
   total: ReactNode;
+  /** "Total savings": the sum of the lines' offer tags (QA-85); none when nothing is saved */
+  savings?: { label: string; value: ReactNode } | null;
   /** promotion progress: the tiered rail (SapilPromoProgress) */
   promoNote?: ReactNode;
   /** reward points: using them, or a link to use them on the bag page */
@@ -97,6 +102,7 @@ export function SapilBagDrawerView({
   subtotalWas,
   delivery,
   total,
+  savings,
   promoNote,
   pointsNote,
   payLater,
@@ -115,41 +121,7 @@ export function SapilBagDrawerView({
   const Link = LinkComponent ?? DefaultLink;
   const empty = lines.length === 0;
 
-  const ship = freeDelivery ? (
-    freeDelivery.state === "unlocked" ? (
-      <FreeDeliveryCard
-        percent={100}
-        unlocked
-        title={freeDelivery.method ? t("bag.shipUnlockedMethod", { method: freeDelivery.method }) : t("bag.shipUnlocked")}
-        detail={freeDelivery.method ? t("bag.shipUnlockedMethodDetail") : t("bag.shipUnlockedDetail")}
-        badge={t("bag.shipFree")}
-        progressLabel={t("bag.shipProgress")}
-      />
-    ) : freeDelivery.state === "start" ? (
-      <FreeDeliveryCard
-        percent={0}
-        title={
-          freeDelivery.method
-            ? t("bag.shipFreeOverMethod", { amount: String(freeDelivery.threshold), method: freeDelivery.method })
-            : t("bag.shipFreeOver", { amount: String(freeDelivery.threshold) })
-        }
-        detail={t("bag.shipStart")}
-        badge="0%"
-        progressLabel={t("bag.shipProgress")}
-      />
-    ) : (
-      <FreeDeliveryCard
-        percent={freeDelivery.percent}
-        title={
-          freeDelivery.method
-            ? t("bag.shipAddMethod", { amount: String(freeDelivery.remaining), method: freeDelivery.method })
-            : t("bag.shipAdd", { amount: String(freeDelivery.remaining) })
-        }
-        detail={t("bag.shipOnOrdersOver", { amount: String(freeDelivery.threshold) })}
-        progressLabel={t("bag.shipProgress")}
-      />
-    )
-  ) : undefined;
+  const ship = freeDelivery ? <SapilFreeDeliveryCard freeDelivery={freeDelivery} /> : undefined;
 
   const footer = empty ? undefined : (
     <>
@@ -173,6 +145,7 @@ export function SapilBagDrawerView({
       <SummaryRow label={t("bag.delivery")} value={delivery} />
       {pointsNote ? <p className="text-[13px] text-sapil-ink-2 mb-[6px]">{pointsNote}</p> : null}
       <SummaryRow label={t("bag.total")} value={total} variant="total" />
+      {savings ? <SummaryRow label={savings.label} value={savings.value} variant="save" /> : null}
       {payLater ? <div className="mb-[10px]">{payLater}</div> : null}
       <Link
         href={checkoutHref}
@@ -213,8 +186,7 @@ export function SapilBagDrawerView({
       open={open}
       onClose={onClose}
       title={t("bag.title")}
-      count={count || undefined}
-      countLabel={t("bag.items", { count })}
+      count={count ? { value: count, label: t("bag.titleWithCount", { count }) } : undefined}
       closeLabel={t("bag.close")}
       ship={ship}
       footer={footer}
@@ -262,7 +234,7 @@ export function SapilBagDrawerView({
             />
           ))}
           {gifts.map((gift) => (
-            <GiftRow key={gift.key} gift={gift} />
+            <SapilGiftRow key={gift.key} gift={gift} />
           ))}
           {afterLines}
         </>
@@ -273,9 +245,10 @@ export function SapilBagDrawerView({
 
 function LineNotes({ line }: { line: SapilBagLineData }) {
   const t = useSapilCopy();
-  if (!line.tags?.length && !line.stockNote && !line.unavailable) return null;
+  if (!line.offerTags && !line.tags?.length && !line.stockNote && !line.unavailable) return null;
   return (
     <span className="block mt-[6px] text-[12px] leading-[1.4]">
+      {line.offerTags}
       {line.tags?.length ? (
         <span className="flex flex-wrap gap-[4px]">
           {line.tags.map((tag) => (
@@ -301,65 +274,46 @@ function LineNotes({ line }: { line: SapilBagLineData }) {
   );
 }
 
-function GiftRow({ gift }: { gift: SapilBagGiftData }) {
+/**
+ * The free-delivery card (v9 `.ship`) in its three states: an empty bag's invitation, progress, and
+ * unlocked. One component for the drawer and the bag page (Azure decision-5 re-test: the bag page had
+ * none).
+ */
+export function SapilFreeDeliveryCard({ freeDelivery }: { freeDelivery: SapilFreeDelivery }) {
   const t = useSapilCopy();
-  if (gift.kind === "notice") {
-    return (
-      <p className="py-[12px] text-[13px] text-sapil-ink-2 border-b border-sapil-line" role="status">
-        {gift.message}
-      </p>
-    );
-  }
-  if (gift.kind === "choose") {
-    return (
-      <div className="flex items-center justify-between gap-[12px] my-[12px] py-[12px] px-[14px] rounded-[14px] bg-sapil-p-mint">
-        <b className="text-[14px] font-[600]">{t("bag.giftWaiting")}</b>
-        <button type="button" onClick={gift.onChoose} className={cx(buttonClass("add"), "!h-[36px]")}>
-          {t("bag.giftChoose")}
-        </button>
-      </div>
-    );
-  }
   return (
-    <div>
-      {gift.gifts.map((item) => (
-        <div
-          key={item.key}
-          aria-label={t("bag.giftItem", { name: item.name })}
-          role="group"
-          className="grid grid-cols-[72px_minmax(0,1fr)_auto] gap-[14px] py-[16px] border-b border-sapil-line items-center"
-        >
-          <span className="aspect-square rounded-sapil-sm bg-sapil-p-mint grid place-items-center">
-            {item.imageSrc ? (
-              // eslint-disable-next-line @next/next/no-img-element -- gift thumbnails come from the catalog search
-              <img src={item.imageSrc} alt="" className="h-[84%] object-contain" />
-            ) : null}
-          </span>
-          <span>
-            <b className="font-sapil-serif font-[400] text-[18px] block leading-[1.2]">{item.name}</b>
-            <small className="text-[13px] text-sapil-muted">
-              <span className="me-[6px] py-[1px] px-[8px] rounded-full bg-sapil-ok-soft text-sapil-ok font-[600]">
-                {t("bag.giftTag")}
-              </span>
-              {t("bag.giftQty", { count: item.quantity })}
-            </small>
-          </span>
-          <span className="text-end font-[600] tabular-nums">
-            {t("bag.giftFree")}
-            {item.listPrice ? (
-              <s className="block text-[13px] font-[400] text-sapil-muted">
-                <span className="sr-only">{t("bag.was")} </span>
-                {item.listPrice}
-              </s>
-            ) : null}
-          </span>
-        </div>
-      ))}
-      {gift.onChange ? (
-        <button type="button" onClick={gift.onChange} className={cx(buttonClass("link"), "mt-[10px] !text-[13px]")}>
-          {t("bag.giftChange")}
-        </button>
-      ) : null}
-    </div>
+    freeDelivery.state === "unlocked" ? (
+      <FreeDeliveryCard
+        percent={100}
+        unlocked
+        title={freeDelivery.method ? t("bag.shipUnlockedMethod", { method: freeDelivery.method }) : t("bag.shipUnlocked")}
+        detail={freeDelivery.method ? t("bag.shipUnlockedMethodDetail") : t("bag.shipUnlockedDetail")}
+        badge={t("bag.shipFree")}
+        progressLabel={t("bag.shipProgress")}
+      />
+    ) : freeDelivery.state === "start" ? (
+      <FreeDeliveryCard
+        percent={0}
+        title={
+          freeDelivery.method
+            ? t("bag.shipFreeFromMethod", { amount: String(freeDelivery.threshold), method: freeDelivery.method })
+            : t("bag.shipFreeFrom", { amount: String(freeDelivery.threshold) })
+        }
+        detail={t("bag.shipStart")}
+        badge="0%"
+        progressLabel={t("bag.shipProgress")}
+      />
+    ) : (
+      <FreeDeliveryCard
+        percent={freeDelivery.percent}
+        title={
+          freeDelivery.method
+            ? t("bag.shipAddMethod", { amount: String(freeDelivery.remaining), method: freeDelivery.method })
+            : t("bag.shipAdd", { amount: String(freeDelivery.remaining) })
+        }
+        detail={t("bag.shipOnOrdersFrom", { amount: String(freeDelivery.threshold) })}
+        progressLabel={t("bag.shipProgress")}
+      />
+    )
   );
 }

@@ -45,7 +45,7 @@ export function SapilShopBy({ chips, pathname, currency, priceEditTiers, freeDel
   if (!items.length) return null;
   const notes = [
     freeDeliveryThreshold != null && currency
-      ? t("shell.freeDeliveryOver", { amount: price(freeDeliveryThreshold, currency) })
+      ? t("shell.freeDeliveryFrom", { amount: price(freeDeliveryThreshold, currency) })
       : null,
     cashOnDelivery ? t("shell.payOnDelivery") : null,
   ].filter(Boolean);

@@ -3390,6 +3390,7 @@
   "catalog.filters.noMatches": "No products match these filters.",
   "landing.featureCards.label": "Why choose us",
   "pdp.quantity": "Quantity",
+  "pdp.inBag": { "one": "{count} already in your bag", "other": "{count} already in your bag" },
   "pdp.unavailable": "Unavailable",
   "pdp.addedNamed": "Added {name} to your bag.",
   "nav.breadcrumb": "Breadcrumb",

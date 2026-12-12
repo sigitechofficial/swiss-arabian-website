@@ -106,7 +106,7 @@ export function PdpCompanions({
                   type="button"
                   disabled={!c.ready}
                   onClick={c.addSelected}
-                  className={cx(buttonClass("dark"), "w-full mt-[8px] !bg-sapil-accent disabled:opacity-50 disabled:cursor-not-allowed")}
+                  className={cx(buttonClass("bag"), "w-full mt-[8px] disabled:opacity-50 disabled:cursor-not-allowed")}
                 >
                   {data.copy.addSelected}
                 </button>

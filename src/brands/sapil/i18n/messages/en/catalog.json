@@ -11,7 +11,8 @@
   "fromPrice": "from {price}",
   "metaLine": "{bottles} · {from}",
 
-  "collectionEyebrow": "The {name} collection",
+  "heroEyebrowCollection": "Collection",
+  "heroEyebrowCategory": "Category",
   "fragrancesWord": { "one": "fragrance", "other": "fragrances" },
   "fromWord": "From",
   "shopAll": "Shop all {count}",
@@ -76,7 +77,7 @@
   "tierTitle": "Under",
   "tierCount": "{count} real perfumes from {price}. Pick a price and find your next bottle.",
   "tierShopAll": "Shop all {count}",
-  "tierDeliveryNote": "Delivery is free over {price}",
+  "tierDeliveryNoteFrom": "Delivery is free from {price}",
   "tierStickerTop": "{price}+",
   "tierStickerBottom": "ships free",
   "tierShelfItem": "{name}, {price}",
