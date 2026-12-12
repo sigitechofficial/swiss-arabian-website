@@ -70,6 +70,24 @@ export async function selectDeliveryMethod(
   );
 }
 
+/**
+ * POST /storefront/checkout/:id/methods — the delivery and payment methods in one request, the
+ * server rebuilding the totals and offers once (QA-123: chosen one after the other, the two
+ * requests cost ~1.6 s before the card form could load). Either may be omitted, not both.
+ */
+export async function selectCheckoutMethods(
+  checkoutSessionId: string,
+  methods: { deliveryMethodId?: string | null; paymentMethodId?: string | null },
+): Promise<CheckoutSessionResponse> {
+  return shopperPost<CheckoutSessionResponse>(
+    `/storefront/checkout/${checkoutSessionId}/methods?${buildGuestParam().toString()}`,
+    {
+      ...(methods.deliveryMethodId ? { deliveryMethodId: methods.deliveryMethodId } : {}),
+      ...(methods.paymentMethodId ? { paymentMethodId: methods.paymentMethodId } : {}),
+    },
+  );
+}
+
 type PaymentMethodsPayload =
   | PaymentMethodOption[]
   | { items?: PaymentMethodOption[]; paymentMethods?: PaymentMethodOption[] }

@@ -50,6 +50,7 @@ vi.mock("../api/checkout.service", () => {
     ]),
     listPaymentMethods: vi.fn(async () => []),
     openInlineForm: vi.fn(),
+    selectCheckoutMethods: vi.fn(async () => api.session),
     selectDeliveryMethod: vi.fn(async () => api.session),
     selectPaymentMethod: vi.fn(async () => api.session),
     setCheckoutAddress: record("address"),

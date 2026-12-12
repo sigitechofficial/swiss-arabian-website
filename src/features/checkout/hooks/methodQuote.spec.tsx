@@ -9,6 +9,7 @@ import { useCheckout } from "./useCheckout";
 const createCheckoutFromCart = vi.hoisted(() => vi.fn());
 const selectDeliveryMethod = vi.hoisted(() => vi.fn());
 const selectPaymentMethod = vi.hoisted(() => vi.fn());
+const selectCheckoutMethods = vi.hoisted(() => vi.fn());
 const listDeliveryMethods = vi.hoisted(() => vi.fn());
 const listPaymentMethods = vi.hoisted(() => vi.fn());
 
@@ -22,6 +23,7 @@ vi.mock("../api/checkout.service", () => ({
   getCheckoutSession: vi.fn(),
   listDeliveryMethods,
   listPaymentMethods,
+  selectCheckoutMethods,
   selectDeliveryMethod,
   selectPaymentMethod,
   setCheckoutAddress: vi.fn(),
@@ -76,6 +78,7 @@ beforeEach(() => {
   createCheckoutFromCart.mockReset();
   selectDeliveryMethod.mockReset();
   selectPaymentMethod.mockReset();
+  selectCheckoutMethods.mockReset();
   listDeliveryMethods.mockReset();
   listPaymentMethods.mockReset();
   useCartStore.setState({
@@ -144,6 +147,30 @@ beforeEach(() => {
   ]);
 });
 
+describe("the first delivery and payment choices (QA-123)", () => {
+  it("are sent in one request, the defaults of both lists, and the session takes its answer", async () => {
+    const initial = session({});
+    const chosen = session({
+      totalsEstimate: { subtotal: "100.00", discount: "0.00", shipping: "25.00", tax: "0.00", total: "125.00" },
+      selectedDeliveryMethod: { deliveryMethodId: "del-1" } as never,
+    });
+    createCheckoutFromCart.mockResolvedValue(initial);
+    selectCheckoutMethods.mockResolvedValue(chosen);
+
+    const { result } = renderHook(() => useCheckout(), { wrapper });
+    await waitFor(() => expect(result.current.status).toBe("ready"));
+
+    expect(selectCheckoutMethods).toHaveBeenCalledTimes(1);
+    expect(selectCheckoutMethods).toHaveBeenCalledWith("sess-1", {
+      deliveryMethodId: "del-1",
+      paymentMethodId: "pay-1",
+    });
+    expect(selectDeliveryMethod).not.toHaveBeenCalled();
+    expect(selectPaymentMethod).not.toHaveBeenCalled();
+    expect(result.current.session).toBe(chosen);
+  });
+});
+
 describe("checkout method re-quote", () => {
   it("replaces the checkout quote when the payment method changes", async () => {
     const initial = session({});
@@ -170,6 +197,7 @@ describe("checkout method re-quote", () => {
       },
     });
     createCheckoutFromCart.mockResolvedValue(initial);
+    selectCheckoutMethods.mockResolvedValue(initial);
     selectDeliveryMethod.mockResolvedValue(initial);
     selectPaymentMethod.mockImplementation(async (_id: string, paymentMethodId: string) =>
       paymentMethodId === "pay-2" ? requoted : initial,
@@ -214,6 +242,7 @@ describe("checkout method re-quote", () => {
       },
     });
     createCheckoutFromCart.mockResolvedValue(initial);
+    selectCheckoutMethods.mockResolvedValue(initial);
     selectPaymentMethod.mockResolvedValue(initial);
     selectDeliveryMethod.mockImplementation(async (_id: string, deliveryMethodId: string) =>
       deliveryMethodId === "del-2" ? requoted : initial,
@@ -259,6 +288,7 @@ describe("checkout method re-quote", () => {
       totalsEstimate: { subtotal: "100.00", discount: "0.00", shipping: "25.00", tax: "0.00", total: "125.00" },
     });
     createCheckoutFromCart.mockResolvedValue(applied);
+    selectCheckoutMethods.mockResolvedValue(applied);
     selectDeliveryMethod.mockResolvedValue(applied);
     selectPaymentMethod.mockImplementation(async (_id: string, paymentMethodId: string) =>
       paymentMethodId === "pay-2" ? removed : applied,
