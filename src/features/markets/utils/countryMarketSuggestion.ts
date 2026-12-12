@@ -28,3 +28,19 @@ export function countryDisplayName(countryCode: string | undefined, locale: stri
     return null;
   }
 }
+
+/**
+ * A market's name as the shopper reads it (owner 2026-12-12: "localise names"). The names typed
+ * in admin are English ("UAE", "Kuwait"): English pages keep them. In another language a market of
+ * one country takes that country's name in the language ("الكويت"), as the country prompt does; a
+ * market of several countries (Global) or an unknown country keeps the admin name.
+ */
+export function marketDisplayName(input: {
+  adminName: string;
+  countryCode: string | null | undefined;
+  locale: string;
+}): string {
+  const language = input.locale.trim().toLowerCase().split(/[-_]/)[0];
+  if (!language || language === "en") return input.adminName;
+  return countryDisplayName(input.countryCode ?? undefined, input.locale) ?? input.adminName;
+}

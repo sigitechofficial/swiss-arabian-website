@@ -376,14 +376,11 @@ export const promoGiftsChoose =
 export const promoGiftsChange =
   "mt-[0.35rem] cursor-pointer self-start border-0 bg-transparent px-0 py-[0.2rem] text-caption font-[650] text-[#8c4435] [font:inherit]!";
 
-export const giftChoiceRoot =
-  "fixed inset-0 z-[1500] grid place-items-center px-4 py-6";
 
-export const giftChoiceBackdrop =
-  "absolute inset-0 cursor-pointer border-0 bg-[rgba(24,20,17,0.46)]";
 
-export const giftChoiceDialog =
-  "relative max-h-[min(86vh,680px)] w-[min(720px,100%)] overflow-auto rounded-[18px] bg-[#fffdf8] px-[22px] pt-7 pb-5 text-[var(--ink,#212121)] shadow-[0_24px_60px_rgba(24,20,17,0.22)] [&_h2]:m-0 [&_h2]:text-display-sm [&_h2]:leading-[1.1]";
+/** The gift choice's content inside the shared content modal (its panel is ContentModal's). */
+export const giftChoiceBody =
+  "px-[22px] pt-7 pb-5 [&_h2]:m-0 [&_h2]:text-display-sm [&_h2]:leading-[1.1]";
 
 export const giftChoiceReveal =
   "animate-gift-choice-rise motion-reduce:animate-none";

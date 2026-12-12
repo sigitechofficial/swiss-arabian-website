@@ -11,6 +11,8 @@ import {
   type ReactNode,
 } from "react";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
+import { marketDisplayName } from "@/features/markets/utils/countryMarketSuggestion";
+import { destinationCountries } from "@/features/markets/utils/destinationCountries";
 import { MarketSwitchConfirm } from "@/features/markets/components/MarketSwitchConfirm";
 import { useMarketSwitchConfirmation } from "@/features/markets/hooks/useMarketSwitchConfirmation";
 import { useRouter } from "next/navigation";
@@ -175,7 +177,13 @@ export function MarketProvider({ children }: { children: ReactNode }) {
       });
       return {
         id: market.zoneCode,
-        label: market.name.trim() || market.zoneCode,
+        // In the page's language (owner 2026-12-12): admin names are English.
+        // A market that delivers to other countries (Global, nominally US) keeps its admin name.
+        label: marketDisplayName({
+          adminName: market.name.trim() || market.zoneCode,
+          countryCode: destinationCountries(market.delivery?.countryCodes, countryCode) ? null : countryCode,
+          locale: pathLanguage,
+        }),
         countryCode,
         flag: flagForMarket({
           zoneCode: market.zoneCode,
@@ -183,7 +191,7 @@ export function MarketProvider({ children }: { children: ReactNode }) {
         }),
       };
     });
-  }, [marketsQuery.data, marketsQuery.isError, shoppable]);
+  }, [marketsQuery.data, marketsQuery.isError, shoppable, pathLanguage]);
 
   const refreshMarketScopedData = useCallback(
     (previous?: { marketName: string; itemCount: number }) => {
@@ -453,8 +461,12 @@ export function MarketProvider({ children }: { children: ReactNode }) {
   // the bag the shopper confirms first, since the other market has its own bag and prices (UAE-G862).
   const switchConfirmation = useMarketSwitchConfirmation({ marketId, switchMarket, bagItemCount });
   const setMarketId = switchConfirmation.request;
+  // The market's name as the shopper reads it: the switcher's own label, in the page's language.
   const marketName = (id: string | null) =>
-    (id && shoppable.find((item) => item.zoneCode === id)?.name?.trim()) || id || "";
+    (id && regionOptions.find((option) => option.id === id)?.label) ||
+    (id && shoppable.find((item) => item.zoneCode === id)?.name?.trim()) ||
+    id ||
+    "";
   // A market as the switch question names it: its name, flag and currency (owner 2026-12-12).
   const marketSide = (id: string | null) => {
     const market = id ? shoppable.find((item) => item.zoneCode === id) : undefined;

@@ -1,8 +1,8 @@
 "use client";
 
-import { useEffect, useRef, type ReactNode } from "react";
+import { type ReactNode } from "react";
+import { ContentModal } from "@/components/ui/ContentModal";
 import {
-  useLockPageScroll,
   type PaymobThreeDsError,
   type PaymobThreeDsModalProps,
 } from "@/features/checkout/components/PaymobThreeDsModal";
@@ -79,25 +79,22 @@ export function ErrorNote({ children }: { children: ReactNode }) {
  */
 export function SapilThreeDsModal({ src, frameRef, onFrameLoad, onCancel, cancelling }: PaymobThreeDsModalProps) {
   const t = useSapilCopy();
-  const ref = useRef<HTMLDialogElement>(null);
-  useLockPageScroll();
-
-  useEffect(() => {
-    const dialog = ref.current;
-    if (!dialog || dialog.open) return;
-    if (typeof dialog.showModal === "function") dialog.showModal();
-    else dialog.setAttribute("open", "");
-  }, []);
-
   return (
-    <dialog
-      ref={ref}
-      aria-labelledby="sapil-3ds-title"
-      aria-describedby="sapil-3ds-body"
-      onCancel={(event) => event.preventDefault()}
-      className="border-0 rounded-[24px] bg-sapil-paper text-sapil-ink p-0 m-auto w-[min(520px,calc(100%-24px))] h-[min(760px,92vh)] overflow-hidden shadow-sapil-lg open:flex flex-col open:animate-sapil-pop backdrop:bg-[rgba(30,27,24,.4)]"
+    // The site's one content modal (owner 2026-12-12), not dismissible: Escape, Back and the
+    // backdrop never cancel a payment mid-challenge. Sapil's look from its brand tokens.
+    <ContentModal
+      onClose={() => undefined}
+      dismissible={false}
+      label={t("checkout.threeDsTitle")}
+      size="sm"
+      tall
+      bare
+      initialFocus={frameRef}
+      zIndexClass="z-[400]"
+      bodyClassName="flex flex-col"
+      panelClassName="motion-safe:animate-sapil-pop"
     >
-      <div className="px-[24px] pt-[20px] pb-[16px] border-b border-sapil-line text-center">
+      <div aria-describedby="sapil-3ds-body" className="px-[24px] pt-[20px] pb-[16px] border-b border-sapil-line text-center">
         <span aria-hidden="true" className="mx-auto mb-[10px] grid place-items-center w-[32px] h-[32px] rounded-full bg-sapil-accent-soft text-sapil-accent">
           <LockIcon />
         </span>
@@ -127,6 +124,6 @@ export function SapilThreeDsModal({ src, frameRef, onFrameLoad, onCancel, cancel
           {t("checkout.threeDsCancel")}
         </button>
       </div>
-    </dialog>
+    </ContentModal>
   );
 }

@@ -23,7 +23,6 @@ vi.mock("@/providers/MarketProvider", () => ({ useOptionalMarket: () => market }
 import { CountryMarketPrompt } from "./CountryMarketPrompt";
 import { useCartStore } from "@/stores/useCartStore";
 import { answerCountrySuggestion } from "@/features/markets/utils/zoneCookie";
-import { SapilCountryPrompt } from "@/brands/sapil/components/shell/SapilCountryPrompt";
 
 function clearCookies() {
   for (const part of document.cookie.split(";")) {
@@ -112,16 +111,14 @@ describe("CountryMarketPrompt", () => {
     expect(screen.getByRole("dialog").textContent).toMatch(/السعودية/);
   });
 
-  it("a brand's own prompt replaces the default one (one prompt on screen)", () => {
+  it("is one card on the shared brand look, and floating buttons clear it (owner 2026-12-12)", () => {
     document.cookie = "sa-country-market=KSA; Path=/";
-    inLocale(
-      "en",
-      <>
-        <CountryMarketPrompt />
-        <SapilCountryPrompt />
-      </>,
-    );
-    expect(screen.getAllByRole("dialog")).toHaveLength(1);
+    inLocale("en", <CountryMarketPrompt />);
+    const card = screen.getByRole("dialog");
+    expect(card.hasAttribute("data-decision-card")).toBe(true);
+    expect(card.getAttribute("aria-modal")).toBe("false");
+    // It reports the room it takes; the chat button's offset includes it.
+    expect(document.documentElement.style.getPropertyValue("--sa-bottom-card")).not.toBe("");
     fireEvent.click(screen.getByRole("button", { name: "Shop in Saudi Arabia" }));
     expect(market.switchMarketNow).toHaveBeenCalledWith("KSA");
   });

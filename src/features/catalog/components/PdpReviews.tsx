@@ -1,6 +1,6 @@
 "use client";
 
-import { ModalDialog } from "@/components/ui/ModalDialog";
+import { ContentModal } from "@/components/ui/ContentModal";
 import { Select } from "@/components/ui/select/Select";
 import { intlLocale } from "@/lib/i18n/locales";
 import { useId, useState } from "react";
@@ -365,14 +365,9 @@ function ReadReview({
   const timeZone = useMarketTimeZone();
   const titleId = useId();
   return (
-    // One modal dialog (UAE-G373): focus kept inside, page behind inert, Escape closes.
-    <ModalDialog open onClose={onClose} labelledBy={titleId}>
-    <div className={c.rvDialogWrap}>
-      <button type="button" tabIndex={-1} className={c.rvDialogScrim} aria-label={t.close} onClick={onClose} />
-      <div className={c.rvDialog}>
-        <button type="button" className={c.rvDialogClose} onClick={onClose} aria-label={t.close}>
-          ×
-        </button>
+    // The site's one content modal (owner 2026-12-12): each brand's look, one behaviour.
+    <ContentModal onClose={onClose} label={t.reviewOf(productTitle)} size="md" closeLabel={t.close} bare>
+      <div aria-labelledby={titleId} className="px-6 pt-7 pe-16 pb-6">
         <p className={`${compositionEyebrow} m-0 mb-2.5`} id={titleId}>
           {t.reviewOf(productTitle)}
         </p>
@@ -409,8 +404,7 @@ function ReadReview({
           </div>
         </div>
       </div>
-    </div>
-    </ModalDialog>
+    </ContentModal>
   );
 }
 

@@ -52,7 +52,7 @@ export function SapilPhoneMenu({ open, onClose, logo, menu, quickLinks, session,
         aria-hidden="true"
         onClick={onClose}
         className={cx(
-          "fixed inset-0 bg-[rgba(30,27,24,.35)] [transition:opacity_.25s] z-[60]",
+          "fixed inset-0 bg-[var(--brand-overlay-scrim)] [transition:opacity_.25s] z-[60]",
           open ? "opacity-100 pointer-events-auto" : "opacity-0 pointer-events-none",
         )}
       />

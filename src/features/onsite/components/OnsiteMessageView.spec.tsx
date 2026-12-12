@@ -90,7 +90,9 @@ describe("OnsiteMessageView banner", () => {
     const { unmount } = render(<OnsiteMessageView message={banner} onDismiss={vi.fn()} onCta={vi.fn()} />);
     expect(document.documentElement.style.getPropertyValue("--sa-campaign-bar")).toBe("48px");
     // The assistant launcher's offset adds both bars.
-    expect(ABOVE_BOTTOM_BAR("0.75rem")).toBe("calc(0.75rem + var(--sa-bottom-bar, 0px) + var(--sa-campaign-bar, 0px))");
+    expect(ABOVE_BOTTOM_BAR("0.75rem")).toBe(
+      "calc(0.75rem + var(--sa-bottom-bar, 0px) + var(--sa-campaign-bar, 0px) + var(--sa-bottom-card, 0px))",
+    );
     unmount();
     expect(document.documentElement.style.getPropertyValue("--sa-campaign-bar")).toBe("");
     rect.mockRestore();

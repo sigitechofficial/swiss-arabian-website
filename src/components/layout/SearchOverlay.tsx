@@ -101,7 +101,7 @@ export function SearchOverlay() {
         <ModalDialog open onClose={() => setOpen(false)} label={t("nav.search")} initialFocus={inputRef} className="z-[200]">
         <div id="ai-search" ref={rootRef} className="pointer-events-auto absolute inset-0">
           <m.div
-            className="absolute inset-0 bg-[rgba(24,20,17,0.45)] backdrop-blur-[3px]"
+            className="absolute inset-0 bg-[var(--brand-overlay-scrim)]"
             variants={scrimVariants}
             initial="hidden"
             animate="visible"

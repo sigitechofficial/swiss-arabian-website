@@ -106,6 +106,30 @@ describe("OnsiteDesignView popup over the website (UAE-G373)", () => {
     expect(onClose).toHaveBeenCalledTimes(1);
   });
 
+  it("draws inside the site's own modal when one is passed (Back closes it like every overlay)", () => {
+    const onClose = vi.fn();
+    const seen: string[] = [];
+    render(
+      <OnsiteDesignView
+        design={resolveDesign(design, "en")}
+        device="desktop"
+        frame="viewport"
+        onClose={onClose}
+        modal={({ label, onClose: close, children }) => {
+          seen.push(label);
+          return (
+            <div data-testid="site-modal" onClick={close}>
+              {children}
+            </div>
+          );
+        }}
+      />,
+    );
+    expect(document.querySelector("dialog")).toBeNull();
+    expect(seen.length).toBeGreaterThan(0);
+    expect(document.querySelector('[data-testid="site-modal"]')?.textContent).not.toBe("");
+  });
+
   it("stays a plain box in the admin's canvas", () => {
     render(<OnsiteDesignView design={resolveDesign(design, "en")} device="desktop" frame="canvas" onClose={vi.fn()} />);
     expect(document.querySelector("dialog")).toBeNull();

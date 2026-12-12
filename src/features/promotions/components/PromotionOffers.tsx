@@ -6,9 +6,9 @@ import {
   useId,
   useRef,
   useState,
-  type ReactNode,
 } from "react";
-import { ModalDialog } from "@/components/ui/ModalDialog";
+import { ContentModal } from "@/components/ui/ContentModal";
+import { SideSheet } from "@/components/ui/SideSheet";
 import { LocaleLink } from "@/lib/i18n/LocaleLink";
 import { usePromotionDiscovery } from "../hooks/usePromotionDiscovery";
 import type {
@@ -18,18 +18,6 @@ import type {
 } from "../types/discovery";
 import { badgeForProduct } from "../types/discovery";
 import { trackPromotion } from "../utils/promotionAnalytics";
-
-/**
- * The offers' overlays on the site's modal dialog (UAE-G373): focus kept inside, the page behind
- * inert, Escape closes (the topmost one first: details over the hub).
- */
-function Overlay({ children, onClose, labelledBy }: { children: ReactNode; onClose: () => void; labelledBy: string }) {
-  return (
-    <ModalDialog open onClose={onClose} labelledBy={labelledBy}>
-      {children}
-    </ModalDialog>
-  );
-}
 
 function OfferBody({
   offer,
@@ -117,7 +105,7 @@ function Details({
   const t = useShopCopy();
   return (
     <div
-      className="fixed z-[281] flex flex-col gap-4 overflow-auto bg-sand p-5 pb-7 text-shop-ink max-[720px]:inset-x-0 max-[720px]:bottom-0 max-[720px]:max-h-[85vh] max-[720px]:rounded-t-2xl min-[721px]:inset-y-0 min-[721px]:end-0 min-[721px]:w-[min(420px,100%)] [&_h3]:m-0 [&_h3]:font-medium"
+      className="flex flex-col gap-4 overflow-auto bg-[var(--brand-surface)] p-5 pb-7 text-[var(--brand-ink)] max-[720px]:max-h-[85vh] max-[720px]:w-screen max-[720px]:rounded-t-[var(--brand-panel-radius)] min-[721px]:h-full min-[721px]:w-[min(420px,100vw)] [&_h3]:m-0 [&_h3]:font-medium"
     >
       <button
         className="cursor-pointer self-end border-0 bg-transparent font-[inherit] text-inherit"
@@ -212,17 +200,9 @@ export function PromotionOfferHub({
         {discovery.entryLabel}
       </button>
       {open ? (
-        <Overlay onClose={closeHub} labelledBy={titleId}>
-          <button
-            className="fixed inset-0 z-[280] border-0 bg-[rgba(20,16,12,0.45)]"
-            type="button"
-            tabIndex={-1}
-            aria-label={t("promo.close")}
-            onClick={() => setOpen(false)}
-          />
-          <div
-            className="fixed z-[281] flex flex-col gap-4 overflow-auto bg-sand p-5 pb-7 text-shop-ink max-[720px]:inset-x-0 max-[720px]:bottom-0 max-[720px]:max-h-[85vh] max-[720px]:rounded-t-2xl min-[721px]:inset-y-0 min-[721px]:end-0 min-[721px]:w-[min(420px,100%)]"
-          >
+        // The site's one sheet (owner 2026-12-12): from the side, from the bottom on phones.
+        <SideSheet open onClose={closeHub} labelledBy={titleId} bottomOnPhones>
+          <div className="flex flex-col gap-4 overflow-auto bg-[var(--brand-surface)] p-5 pb-7 text-[var(--brand-ink)] max-[720px]:max-h-[85vh] max-[720px]:w-screen max-[720px]:rounded-t-[var(--brand-panel-radius)] min-[721px]:h-full min-[721px]:w-[min(420px,100vw)]">
             <button
               className="cursor-pointer self-end border-0 bg-transparent font-[inherit] text-inherit"
               type="button"
@@ -281,24 +261,17 @@ export function PromotionOfferHub({
               </div>
             ) : null}
           </div>
-        </Overlay>
+        </SideSheet>
       ) : null}
       {details ? (
-        <Overlay onClose={() => setDetails(null)} labelledBy={detailsTitleId}>
-          <button
-            className="fixed inset-0 z-[280] border-0 bg-[rgba(20,16,12,0.45)]"
-            type="button"
-            tabIndex={-1}
-            aria-label={t("promo.closeDetails")}
-            onClick={() => setDetails(null)}
-          />
+        <SideSheet open onClose={() => setDetails(null)} labelledBy={detailsTitleId} bottomOnPhones>
           <Details
             offer={details}
             chrome={discovery.chrome}
             titleId={detailsTitleId}
             onClose={() => setDetails(null)}
           />
-        </Overlay>
+        </SideSheet>
       ) : null}
     </>
   );
@@ -559,50 +532,19 @@ export function PdpOffersPanel({
         </span>
       </button>
       {open ? (
-        <Overlay onClose={close} labelledBy={titleId}>
-          <button
-            className="fixed inset-0 z-[1400] cursor-pointer border-0 bg-[rgba(24,20,17,0.46)] backdrop-blur-[6px]"
-            type="button"
-            tabIndex={-1}
-            aria-label={t("promo.close")}
-            onClick={close}
-          />
-          <div className="pointer-events-none fixed inset-0 z-[1401] grid place-items-center p-4 sm:p-6">
-            <div
-              id="pdp-offers-dialog"
-              className="pointer-events-auto flex max-h-[min(84vh,720px)] w-[min(720px,100%)] flex-col overflow-hidden rounded-[22px] bg-[#faf6ee] text-[#1a1512] shadow-[0_28px_70px_rgba(24,20,17,0.28)]"
-            >
-              <div className="flex items-start justify-between gap-4 px-5 pt-5 pb-4 sm:px-6">
-                <div>
-                  <p className="m-0 text-caption font-bold tracking-[0.16em] text-copper uppercase">
-                    {countLabel}
-                  </p>
-                  <h2
-                    id={titleId}
-                    className="m-0 mt-1 font-[family-name:var(--font-display)] text-title-lg leading-none font-medium"
-                  >
-                    {title}
-                  </h2>
-                </div>
-                <button
-                  className="grid size-10 shrink-0 cursor-pointer place-items-center rounded-full border-0 bg-transparent text-inherit hover:bg-[rgb(26_21_18/0.06)]"
-                  type="button"
-                  aria-label={t("promo.close")}
-                  onClick={close}
+        // The site's one content modal (owner 2026-12-12): each brand's look, one behaviour.
+        <ContentModal onClose={close} label={title} size="lg" closeLabel={t("promo.close")} bare>
+          <div id="pdp-offers-dialog" aria-labelledby={titleId} className="flex min-h-0 flex-col">
+              <div className="px-5 pt-5 pe-16 pb-4 sm:px-6 sm:pe-16">
+                <p className="m-0 text-caption font-bold tracking-[0.16em] text-[var(--brand-accent)] uppercase">
+                  {countLabel}
+                </p>
+                <h2
+                  id={titleId}
+                  className="m-0 mt-1 font-[family-name:var(--brand-font-heading,var(--font-display))] text-title-lg leading-none font-medium"
                 >
-                  <svg
-                    viewBox="0 0 20 20"
-                    fill="none"
-                    aria-hidden="true"
-                    className="size-5"
-                  >
-                    <path
-                      d="M5 5l10 10M15 5 5 15"
-                      stroke="currentColor"
-                      strokeWidth="1.6"
-                    />
-                  </svg>
-                </button>
+                  {title}
+                </h2>
               </div>
               <ul
                 className={`m-0 grid min-h-0 flex-1 auto-rows-max list-none items-start gap-2.5 overflow-y-auto px-5 pt-1 pb-5 sm:px-6 sm:pb-6 ${offers.length > 1 ? "sm:grid-cols-2" : ""}`}
@@ -679,9 +621,8 @@ export function PdpOffersPanel({
                   );
                 })}
               </ul>
-            </div>
           </div>
-        </Overlay>
+        </ContentModal>
       ) : null}
     </section>
   );

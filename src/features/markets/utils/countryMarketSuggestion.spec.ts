@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { countryDisplayName, countryMarketSuggestion } from "./countryMarketSuggestion";
+import { countryDisplayName, countryMarketSuggestion, marketDisplayName } from "./countryMarketSuggestion";
 import { firstVisitMarket, marketForCountry, type SiteMarket } from "@/lib/site/siteRegistry";
 import { siteMarket } from "@/lib/site/testing/siteMarket.fixture";
 
@@ -71,5 +71,17 @@ describe("firstVisitMarket", () => {
     expect(firstVisitMarket({ siteMarketCode: null }, { savedZone: "URD1", countryMarket: "KSA" })).toBeNull();
     expect(firstVisitMarket({ siteMarketCode: "URD1" }, { savedZone: null, countryMarket: "KSA" })).toBeNull();
     expect(firstVisitMarket({ siteMarketCode: null }, { savedZone: null, countryMarket: null })).toBeNull();
+  });
+});
+
+describe("marketDisplayName (owner 2026-12-12: localise names)", () => {
+  it("keeps the admin's English name on English pages", () => {
+    expect(marketDisplayName({ adminName: "UAE", countryCode: "AE", locale: "en" })).toBe("UAE");
+  });
+  it("names a one-country market in the page's language", () => {
+    expect(marketDisplayName({ adminName: "Kuwait", countryCode: "KW", locale: "ar" })).toBe("الكويت");
+  });
+  it("keeps the admin name for a market of several countries or an unknown one", () => {
+    expect(marketDisplayName({ adminName: "Global", countryCode: null, locale: "ar" })).toBe("Global");
   });
 });

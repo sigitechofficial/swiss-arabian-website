@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useSyncExternalStore } from "react";
+import { useCallback, useMemo, useSyncExternalStore } from "react";
 import { usePathname } from "next/navigation";
 import { useOptionalMarket } from "@/providers/MarketProvider";
 import { useCartStore } from "@/stores/useCartStore";
@@ -32,18 +32,6 @@ export type CountryMarketSuggestion = {
   decline: () => void;
 };
 
-/* A brand shell can draw the suggestion in its own design: while one is mounted, the default prompt draws nothing. */
-let brandHosts = 0;
-const hostListeners = new Set<() => void>();
-function subscribeHosts(listener: () => void) {
-  hostListeners.add(listener);
-  return () => {
-    hostListeners.delete(listener);
-  };
-}
-const brandHostClaimed = () => brandHosts > 0;
-const noBrandHost = () => false;
-
 /* Cookies as an external store: this hook's own writes notify; the proxy's are read on the next render. */
 const cookieListeners = new Set<() => void>();
 function subscribeCookies(listener: () => void) {
@@ -54,23 +42,6 @@ function subscribeCookies(listener: () => void) {
 }
 const browserCookies = () => document.cookie;
 const noCookies = () => "";
-
-/** True while a brand shell draws the suggestion itself. */
-export function useCountryPromptClaimed(): boolean {
-  return useSyncExternalStore(subscribeHosts, brandHostClaimed, noBrandHost);
-}
-
-/** For a brand's own prompt: claims the suggestion (the default prompt hides). */
-export function useClaimCountryPrompt(): void {
-  useEffect(() => {
-    brandHosts += 1;
-    hostListeners.forEach((listener) => listener());
-    return () => {
-      brandHosts -= 1;
-      hostListeners.forEach((listener) => listener());
-    };
-  }, []);
-}
 
 /**
  * The market suggestion for the shopper's current country (null: nothing to

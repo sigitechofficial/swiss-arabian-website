@@ -44,7 +44,7 @@ export function BottomSheet({
   return (
     <ModalDialog open={open} onClose={onClose} labelledBy={bare ? undefined : titleId} label={bare ? title : undefined} className="z-[1300]">
       <div
-        className="absolute inset-0 bg-[rgba(20,10,6,0.45)] transition-opacity duration-200 starting:opacity-0 motion-reduce:transition-none"
+        className="absolute inset-0 bg-[var(--brand-overlay-scrim)] transition-opacity duration-200 starting:opacity-0 motion-reduce:transition-none"
         aria-hidden="true"
         onClick={onClose}
       />
@@ -53,7 +53,7 @@ export function BottomSheet({
         // Its own ink on its own surface (the brand's: cream on Swiss Arabian, paper on Sapil): the
         // sheet opens inside whatever control asked for it (the copper top bar's light text made the
         // "Ship to" sheet's title faint), so it inherits no colour.
-        className="absolute inset-x-0 bottom-0 flex max-h-[min(85vh,640px)] flex-col overflow-hidden rounded-t-2xl border border-b-0 border-[var(--line)] bg-[var(--brand-surface)] text-brand-ink shadow-[0_-16px_48px_rgba(10,6,3,0.28)] transition-transform duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] starting:translate-y-full motion-reduce:transition-none"
+        className="absolute inset-x-0 bottom-0 flex max-h-[min(85vh,640px)] flex-col overflow-hidden rounded-t-[var(--brand-panel-radius)] border border-b-0 border-[var(--brand-line)] bg-[var(--brand-surface)] text-brand-ink shadow-[var(--brand-shadow-overlay)] transition-transform duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] starting:translate-y-full motion-reduce:transition-none"
       >
         {/* Grab handle: a downward swipe on it closes the sheet. */}
         <div
@@ -69,12 +69,12 @@ export function BottomSheet({
             if (from != null && to != null && to - from > 40) onClose();
           }}
         >
-          <span className="h-1.5 w-10 rounded-full bg-[rgba(36,31,27,0.22)]" />
+          <span className="h-1.5 w-10 rounded-full bg-[color-mix(in_srgb,var(--brand-ink)_22%,transparent)]" />
         </div>
         {bare ? (
           <button
             type="button"
-            className="absolute end-3 top-3 z-[1] inline-flex size-11 cursor-pointer items-center justify-center rounded-full border border-[rgba(36,31,27,0.18)] bg-white p-0 text-[var(--brand-ink)] shadow-[0_1px_2px_rgba(10,6,3,0.06)]"
+            className="absolute end-3 top-3 z-[1] inline-flex size-11 cursor-pointer items-center justify-center rounded-full border border-[var(--brand-line)] bg-[var(--brand-surface)] p-0 text-[var(--brand-ink)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand-accent)]"
             aria-label={t("ui.sheet.close")}
             onClick={onClose}
           >
@@ -83,13 +83,13 @@ export function BottomSheet({
             </svg>
           </button>
         ) : (
-          <div className="flex shrink-0 items-center justify-between gap-3 border-b border-[var(--line)] px-5 pt-1 pb-[0.85rem]">
-            <p id={titleId} className="m-0 font-[family-name:var(--font-display)] text-title-sm font-medium">
+          <div className="flex shrink-0 items-center justify-between gap-3 border-b border-[var(--brand-line)] px-5 pt-1 pb-[0.85rem]">
+            <p id={titleId} dir="auto" className="m-0 font-[family-name:var(--brand-font-heading,var(--font-display))] text-title-sm font-medium">
               {title}
             </p>
             <button
               type="button"
-              className="inline-flex size-11 cursor-pointer items-center justify-center rounded-full border border-[rgba(36,31,27,0.18)] bg-white p-0 text-[var(--ink,#241f1b)] shadow-[0_1px_2px_rgba(10,6,3,0.06)]"
+              className="inline-flex size-11 cursor-pointer items-center justify-center rounded-full border border-[var(--brand-line)] bg-[var(--brand-surface)] p-0 text-[var(--brand-ink)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand-accent)]"
               aria-label={t("ui.sheet.close")}
               onClick={onClose}
             >

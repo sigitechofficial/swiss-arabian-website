@@ -1,9 +1,12 @@
 "use client";
 
+import { ContentModal } from "@/components/ui/ContentModal";
+
 import { useEffect, useEffectEvent, useId, useRef, type ReactNode, type RefObject, type SyntheticEvent } from "react";
 import { CloseIcon, cx } from "./shared";
 import { IconButton } from "./IconButton";
 import { useOverlayLock } from "@/lib/layout/overlayLock";
+import { trackOverlayInHistory } from "@/lib/layout/overlayHistory";
 
 /* ——— focus helpers ——— */
 function useReturnFocus(open: boolean) {
@@ -47,7 +50,9 @@ export type DrawerProps = {
  * A panel that slides in and out on a native modal `<dialog>` (UAE-G373): while open the page
  * behind is inert and Tab stays in the panel; Escape asks to close. The dialog stays mounted so the
  * panel can slide out: it closes once the slide has finished (at once without motion), and stays
- * open if reopened meanwhile. `focusOnOpen` gets focus when it opens.
+ * open if reopened meanwhile. `focusOnOpen` gets focus when it opens. Back closes it (the site's
+ * shared overlay history). It stays its own dialog rather than the shared SideSheet because the bag
+ * keeps its scroll position and stays open across adds, which a sheet mounted only while open loses.
  */
 export function useSlidingModal(
   open: boolean,
@@ -57,7 +62,13 @@ export function useSlidingModal(
   const dialogRef = useRef<HTMLDialogElement>(null);
   const panelRef = useRef<HTMLElement>(null);
   const focusTarget = useEffectEvent(() => focusOnOpen.current);
+  const requestClose = useEffectEvent(() => onClose());
   useOverlayLock(open);
+  // Back (browser or phone) closes it, like every overlay on the site (UAE-G849, owner 2026-12-12).
+  useEffect(() => {
+    if (!open) return;
+    return trackOverlayInHistory(() => requestClose());
+  }, [open]);
   useEffect(() => {
     const dialog = dialogRef.current;
     const panel = panelRef.current;
@@ -112,7 +123,7 @@ export function Drawer({ open, onClose, title, count, closeLabel, ship, footer, 
         aria-hidden="true"
         onClick={onClose}
         className={cx(
-          "fixed inset-0 bg-[rgba(30,27,24,.35)] [transition:opacity_.25s] z-[60]",
+          "fixed inset-0 bg-[var(--brand-overlay-scrim)] [transition:opacity_.25s] z-[60]",
           open ? "opacity-100 pointer-events-auto" : "opacity-0 pointer-events-none",
         )}
       />
@@ -161,40 +172,25 @@ export type DialogProps = {
   className?: string;
 };
 
-/** v9 `<dialog>`: native modal (focus trap, Escape, top layer), pops in, close button top-right. */
+/**
+ * v9 dialog on the site's one content modal (owner 2026-12-12: one overlay system): the same
+ * behaviour as every brand (page behind inert, Escape and Back close, focus returns) and Sapil's look
+ * from its brand tokens (paper, 24px corners). Pops in; close button top-end; the content draws its
+ * own heading and padding.
+ */
 export function Dialog({ open, onClose, label, wide, closeLabel = "Close", children, className }: DialogProps) {
-  const ref = useRef<HTMLDialogElement>(null);
-  useEffect(() => {
-    const d = ref.current;
-    if (!d) return;
-    if (open && !d.open) {
-      if (typeof d.showModal === "function") d.showModal();
-      else d.setAttribute("open", "");
-    } else if (!open && d.open) {
-      if (typeof d.close === "function") d.close();
-      else d.removeAttribute("open");
-    }
-  }, [open]);
   return (
-    <dialog
-      ref={ref}
-      aria-label={label}
+    <ContentModal
+      open={open}
       onClose={onClose}
-      onCancel={(e) => {
-        e.preventDefault();
-        onClose();
-      }}
-      className={cx(
-        "border-0 rounded-[24px] bg-sapil-paper text-sapil-ink p-0 max-h-[calc(100vh-48px)] shadow-sapil-lg m-auto open:animate-sapil-pop backdrop:bg-[rgba(30,27,24,.4)]",
-        wide ? "w-[min(1440px,calc(100%-16px))]" : "w-[min(960px,calc(100%-32px))]",
-        className,
-      )}
+      label={label}
+      size={wide ? "xl" : "lg"}
+      closeLabel={closeLabel}
+      bare
+      panelClassName={cx("motion-safe:animate-sapil-pop", className)}
     >
-      <IconButton label={closeLabel} onClick={onClose} className="!absolute top-[14px] end-[14px] z-[2] bg-sapil-card">
-        <CloseIcon />
-      </IconButton>
       {children}
-    </dialog>
+    </ContentModal>
   );
 }
 

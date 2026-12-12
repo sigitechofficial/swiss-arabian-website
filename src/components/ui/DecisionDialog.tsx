@@ -2,6 +2,8 @@
 
 import { useId, useRef, type ReactNode } from "react";
 import { ModalDialog } from "./ModalDialog";
+import { ON_BOTTOM_BARS } from "@/lib/layout/bottomBar";
+import { useBottomCard } from "@/lib/layout/useBottomCard";
 
 export type DecisionAction = {
   label: string;
@@ -149,5 +151,60 @@ export function DecisionTotals({
         </div>
       ))}
     </dl>
+  );
+}
+
+/**
+ * The same question as a card that does not block the page (the country prompt): bottom corner on
+ * wide screens, along the bottom on phones, above any pinned or campaign bar. It reports the room it
+ * takes, so the chat button and other floating buttons sit above it, never over its actions (owner
+ * 2026-12-12). Focus is not moved: the shopper can keep shopping and answer when they like.
+ */
+export function DecisionCard({
+  title,
+  intro,
+  primary,
+  secondary,
+  cardKey,
+}: {
+  title: ReactNode;
+  intro?: ReactNode;
+  primary: DecisionAction;
+  secondary?: DecisionAction;
+  /** Which card this is, for the floating stack (two cards can show at once). */
+  cardKey: string;
+}) {
+  const titleId = useId();
+  const introId = useId();
+  const ref = useRef<HTMLElement>(null);
+  useBottomCard(ref, cardKey);
+  return (
+    <section
+      ref={ref}
+      role="dialog"
+      aria-modal="false"
+      aria-labelledby={titleId}
+      aria-describedby={intro ? introId : undefined}
+      data-decision-card
+      style={{ bottom: ON_BOTTOM_BARS("16px") }}
+      className="fixed inset-x-4 z-[1300] mx-auto max-w-[440px] rounded-[var(--brand-panel-radius)] border border-[var(--brand-line)] bg-[var(--brand-surface)] p-5 text-[var(--brand-ink)] shadow-[0_12px_32px_rgba(0,0,0,0.16)] min-[600px]:inset-x-auto min-[600px]:end-6 min-[600px]:w-[min(440px,calc(100vw-48px))]"
+    >
+      <h2
+        id={titleId}
+        dir="auto"
+        className="m-0 font-[family-name:var(--brand-font-heading,inherit)] text-title-sm leading-tight font-semibold"
+      >
+        {title}
+      </h2>
+      {intro ? (
+        <div id={introId} dir="auto" className="mt-2 text-body-sm leading-normal text-[var(--brand-muted)]">
+          {intro}
+        </div>
+      ) : null}
+      <div className="mt-4 flex flex-col gap-3 min-[600px]:flex-row-reverse min-[600px]:flex-wrap">
+        <DecisionButton kind="primary" action={primary} />
+        {secondary ? <DecisionButton kind="secondary" action={secondary} /> : null}
+      </div>
+    </section>
   );
 }

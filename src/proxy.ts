@@ -18,7 +18,7 @@ import {
 } from "@/features/markets/utils/zoneCookie";
 import { brandLinkEnabled } from "@/lib/brand/features";
 import { getBrandConfig } from "@/lib/brand";
-import { apiBaseUrl } from "@/lib/config/runtime";
+import { apiBaseUrl, appEnv } from "@/lib/config/runtime";
 import { shopifyLegacyRedirect } from "@/lib/seo/shopifyLegacyRedirects";
 import { productAddressRedirect } from "@/lib/seo/productAddress";
 import { policyAddressRedirect } from "@/lib/seo/policyAddress";
@@ -42,7 +42,13 @@ import {
   type SiteMarket,
 } from "@/lib/site/siteRegistry";
 import { marketPagePath, parseMarketLink, type MarketLink } from "@/lib/site/marketLink";
-import { edgeCheck, visitorCountry } from "@/lib/site/edge";
+import {
+  DEV_COUNTRY_COOKIE,
+  DEV_COUNTRY_PARAM,
+  devVisitorCountry,
+  edgeCheck,
+  visitorCountry,
+} from "@/lib/site/edge";
 
 /** An address no route matches: rewriting to it renders the global 404. */
 const FEATURE_OFF_SEGMENT = "_section-off";
@@ -248,7 +254,13 @@ export async function proxy(request: NextRequest) {
     ? (siteMarketFor(site, marketChoice)?.zoneCode ?? null)
     : null;
   const savedZone = pageMarketHere?.zoneCode ?? choiceHere ?? sentZone;
-  const country = visitorCountry(request.headers);
+  // Dev and local only: a test switch for the visitor's country (edge.ts devVisitorCountry).
+  const devCountry = devVisitorCountry({
+    appEnv: appEnv(),
+    param: request.nextUrl.searchParams.get(DEV_COUNTRY_PARAM),
+    sent: request.cookies.get(DEV_COUNTRY_COOKIE)?.value,
+  });
+  const country = devCountry.country ?? visitorCountry(request.headers);
   const countryMarket = marketForCountry(site, country);
   // A first visit to an address that serves several markets starts in the
   // visitor's country's market: the page is drawn for it and it is saved like a
@@ -291,6 +303,7 @@ export async function proxy(request: NextRequest) {
     sentCountryMarket: request.cookies.get(COUNTRY_MARKET_COOKIE)?.value ?? null,
     visitorCountry: country,
     sentVisitorCountry: request.cookies.get(VISITOR_COUNTRY_COOKIE)?.value ?? null,
+    devCountryCookie: devCountry.cookie,
     secure: requestIsHttps(request),
   };
 
@@ -488,6 +501,8 @@ type MarketCookies = {
   visitorCountry: string | null;
   /** The visitor country cookie the browser sent. */
   sentVisitorCountry: string | null;
+  /** The dev country switch's cookie: undefined = leave, null = delete, a code = set (dev/local only). */
+  devCountryCookie?: string | null;
   secure: boolean;
 };
 
@@ -515,6 +530,11 @@ function withMarketCookies(response: NextResponse, cookies: MarketCookies): Next
   // The visitor's country, for the fields of a market that delivers to several countries (UAE-G908).
   if (cookies.visitorCountry && cookies.sentVisitorCountry !== cookies.visitorCountry) {
     response.cookies.set(VISITOR_COUNTRY_COOKIE, cookies.visitorCountry, base);
+  }
+  if (cookies.devCountryCookie === null) response.cookies.delete({ name: DEV_COUNTRY_COOKIE, path: "/" });
+  else if (cookies.devCountryCookie) {
+    // HttpOnly: only the proxy reads it; it never reaches page scripts.
+    response.cookies.set(DEV_COUNTRY_COOKIE, cookies.devCountryCookie, { ...base, httpOnly: true });
   }
   return response;
 }
