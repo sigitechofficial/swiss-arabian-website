@@ -1,5 +1,7 @@
 import type { ReactNode } from "react";
 import { MediaImage } from "@/components/ui/MediaImage";
+import type { CatalogBannerSlide } from "@/features/catalog/api/catalog.service";
+import { BannerSlideshow } from "@/features/catalog/components/catalog/BannerSlideshow";
 import { EYEBROW } from "../../ui";
 import { cx, tintStyle, type SapilLinkComponent, type SapilTint } from "../../ui/shared";
 import { BottleTrio } from "./BottleTrio";
@@ -19,6 +21,7 @@ export function CollectionHero({
   color,
   photo,
   photoAlt,
+  photoSlides,
   heroBottle,
   trio,
 }: {
@@ -32,6 +35,11 @@ export function CollectionHero({
   color: SapilTint;
   photo?: string | null;
   photoAlt?: string;
+  /**
+   * The collection's banner slides (admin "Banners": phone / tablet / desktop art). Shown in the
+   * photo box; two or more as a slideshow. Empty: `photo`, else the bottles.
+   */
+  photoSlides?: CatalogBannerSlide[];
   /** Hero bottle on its tile over the photo. */
   heroBottle?: { image: string; tile: SapilTint } | null;
   /** Bottles when there's no photo. */
@@ -62,7 +70,18 @@ export function CollectionHero({
         ) : null}
         {ctas ? <div className="flex gap-[10px] flex-wrap">{ctas}</div> : null}
       </div>
-      {photo ? (
+      {photoSlides?.length ? (
+        <div className="relative h-full min-h-[380px] max-900:min-h-[300px]">
+          <BannerSlideshow
+            slides={photoSlides}
+            fallbackAlt={photoAlt ?? ""}
+            sizes="(max-width: 900px) 100vw, 600px"
+            className="absolute inset-0 h-full"
+            pictureClassName="block h-full w-full"
+            imgClassName="h-full w-full rounded-[24px] object-cover"
+          />
+        </div>
+      ) : photo ? (
         <div className="relative h-full min-h-[380px] max-900:min-h-[300px]">
           <MediaImage
             src={photo}

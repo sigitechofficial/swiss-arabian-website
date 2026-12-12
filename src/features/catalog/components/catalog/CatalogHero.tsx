@@ -24,6 +24,8 @@ import { getImageProps } from "next/image";
 import { MediaImage } from "@/components/ui/MediaImage";
 import { isOptimizableImageSrc } from "@/lib/images/remoteImagePatterns";
 import { sanitizeCatalogHtml } from "@/features/catalog/utils/catalogHtml";
+import type { CatalogBannerSlide } from "../../api/catalog.service";
+import { BannerSlideshow } from "./BannerSlideshow";
 import {
   catalogBannerPhone,
   catalogEmPhone,
@@ -57,6 +59,8 @@ type CatalogHeroMeta = {
   } | null;
   /** Wide banner artwork: full width above the title, never cropped. */
   wide?: boolean;
+  /** Banner slides with phone / tablet / desktop art (admin "Banners"); 2+ = slideshow. */
+  heroSlides?: CatalogBannerSlide[];
 };
 
 /** The banner spans the page container (max 1200px). */
@@ -180,7 +184,17 @@ export function CatalogHero({ meta, heroAlt }: { meta: CatalogHeroMeta; heroAlt:
           </ol>
         </nav>
 
-        {meta.wide && meta.heroImage ? <CollectionBanner meta={meta} alt={heroAlt} /> : null}
+        {meta.wide && meta.heroSlides?.length ? (
+          <BannerSlideshow
+            slides={meta.heroSlides}
+            fallbackAlt={heroAlt}
+            sizes={BANNER_SIZES}
+            pictureClassName={`${collectionBanner} ${catalogBannerPhone}`}
+            imgClassName={collectionBannerImage}
+          />
+        ) : meta.wide && meta.heroImage ? (
+          <CollectionBanner meta={meta} alt={heroAlt} />
+        ) : null}
 
         <div className={`${meta.wide && meta.heroImage ? collectionHeroWideBare : collectionHero} ${catalogHeroPhone}`}>
           {meta.heroImage && !meta.wide ? (

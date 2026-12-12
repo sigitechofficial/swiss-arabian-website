@@ -763,6 +763,59 @@ export async function fetchProductBySlug(
   return (await fetchProductBySlugOutcome(slug, zoneCode, market)).product;
 }
 
+/** One collection banner slide, for the page language (backend `slides`). */
+export type CatalogBannerSlide = {
+  image: string;
+  imageWidth: number | null;
+  imageHeight: number | null;
+  imageTablet: string | null;
+  imageTabletWidth: number | null;
+  imageTabletHeight: number | null;
+  imageMobile: string | null;
+  imageMobileWidth: number | null;
+  imageMobileHeight: number | null;
+  imageAlt: string | null;
+  /** Where a tap on the slide goes: a shop path or an https address. */
+  href: string | null;
+};
+
+function positiveOrNull(value: unknown): number | null {
+  return typeof value === "number" && Number.isFinite(value) && value > 0 ? value : null;
+}
+
+function bannerUrl(value: unknown): string | null {
+  if (typeof value !== "string") return null;
+  const url = value.trim();
+  if (/^https:\/\//i.test(url)) return url;
+  return url.startsWith("/") && !url.startsWith("//") ? url : null;
+}
+
+/** The API's slides, kept only when safe to show (https or site paths; links likewise). */
+export function mapBannerSlides(raw: unknown): CatalogBannerSlide[] {
+  if (!Array.isArray(raw)) return [];
+  return raw.flatMap((entry): CatalogBannerSlide[] => {
+    if (!entry || typeof entry !== "object") return [];
+    const row = entry as Record<string, unknown>;
+    const image = bannerUrl(row.image);
+    if (!image) return [];
+    return [
+      {
+        image,
+        imageWidth: positiveOrNull(row.imageWidth),
+        imageHeight: positiveOrNull(row.imageHeight),
+        imageTablet: bannerUrl(row.imageTablet),
+        imageTabletWidth: positiveOrNull(row.imageTabletWidth),
+        imageTabletHeight: positiveOrNull(row.imageTabletHeight),
+        imageMobile: bannerUrl(row.imageMobile),
+        imageMobileWidth: positiveOrNull(row.imageMobileWidth),
+        imageMobileHeight: positiveOrNull(row.imageMobileHeight),
+        imageAlt: typeof row.imageAlt === "string" && row.imageAlt.trim() ? row.imageAlt.trim() : null,
+        href: bannerUrl(row.href),
+      },
+    ];
+  });
+}
+
 export type CatalogCollection = {
   id: string;
   code?: string;
@@ -785,6 +838,12 @@ export type CatalogCollection = {
   imageHeight?: number | null;
   imageMobileWidth?: number | null;
   imageMobileHeight?: number | null;
+  /** Banner version for tablets (768–1279px), when set; else the desktop banner. */
+  imageTablet?: string | null;
+  imageTabletWidth?: number | null;
+  imageTabletHeight?: number | null;
+  /** Every banner slide in order (slide 1 = the image fields above); 2+ make a slideshow. */
+  slides?: CatalogBannerSlide[];
   seoTitle?: string | null;
   seoDescription?: string | null;
   /** SEO text block above the footer (market + language); null when none. */
@@ -819,6 +878,10 @@ function mapCollectionDetail(
     imageHeight: item.imageHeight ?? null,
     imageMobileWidth: item.imageMobileWidth ?? null,
     imageMobileHeight: item.imageMobileHeight ?? null,
+    imageTablet: item.imageTablet ?? null,
+    imageTabletWidth: item.imageTabletWidth ?? null,
+    imageTabletHeight: item.imageTabletHeight ?? null,
+    slides: mapBannerSlides(item.slides),
     seoTitle: item.seoTitle ?? raw?.seoTitle,
     seoDescription: item.seoDescription ?? raw?.seoDescription,
     seoContent: item.seoContent ?? raw?.seoContent ?? null,

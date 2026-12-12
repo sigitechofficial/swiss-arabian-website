@@ -241,7 +241,16 @@
       "checkout.orderChanged.pay",
       "market.switchConfirm.bagKept",
       "market.switchConfirm.currency",
-      "market.switchConfirm.stay"
+      "market.switchConfirm.stay",
+      "catalog.banner.slides",
+      "catalog.banner.carousel",
+      "catalog.banner.slide",
+      "catalog.banner.slideOf",
+      "catalog.banner.previous",
+      "catalog.banner.next",
+      "catalog.banner.goTo",
+      "catalog.banner.pause",
+      "catalog.banner.play"
     ],
     "sapil:account": [
       "authSlide1Kicker",
@@ -909,7 +918,16 @@
       "checkout.orderChanged.pay",
       "market.switchConfirm.bagKept",
       "market.switchConfirm.currency",
-      "market.switchConfirm.stay"
+      "market.switchConfirm.stay",
+      "catalog.banner.slides",
+      "catalog.banner.carousel",
+      "catalog.banner.slide",
+      "catalog.banner.slideOf",
+      "catalog.banner.previous",
+      "catalog.banner.next",
+      "catalog.banner.goTo",
+      "catalog.banner.pause",
+      "catalog.banner.play"
     ]
   }
 }

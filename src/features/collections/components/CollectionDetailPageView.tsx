@@ -88,6 +88,8 @@ export function CollectionDetailPageView({
                 : null,
               // Store banners are wide artwork: shown full width, never cropped.
               wide: Boolean(apiImage),
+              // Phone / tablet / desktop art per slide; 2+ slides show as a slideshow.
+              slides: apiImage ? (collection.slides ?? []) : [],
             }
           : {}),
       }
