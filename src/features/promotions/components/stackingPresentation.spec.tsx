@@ -329,7 +329,8 @@ describe("P7 stacking presentation", () => {
         <PromotionProgressRail surface="cart" />
       </QueryClientProvider>,
     );
-    expect(screen.getByText("Add 2 more items to get 10% off.")).toBeInTheDocument();
+    // The goal's amount is set in bold (owner 2026-12-13), so the sentence spans elements.
+    expect(document.querySelector("[data-goal=MUSK]")?.textContent).toContain("Add 2 more items to get 10% off.");
     expect(screen.queryByText("Note A.")).not.toBeInTheDocument();
   });
 

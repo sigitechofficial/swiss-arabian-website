@@ -255,7 +255,8 @@
       "checkout.pay.cardFormDidNotLoad",
       "promo.tag.tiers",
       "promo.tag.code",
-      "market.countryPrompt.close"
+      "market.countryPrompt.close",
+      "promotions.goals.more"
     ],
     "sapil:account": [
       "authSlide1Kicker",
@@ -939,7 +940,8 @@
       "checkout.pay.cardFormDidNotLoad",
       "promo.tag.tiers",
       "promo.tag.code",
-      "market.countryPrompt.close"
+      "market.countryPrompt.close",
+      "promotions.goals.more"
     ]
   }
 }

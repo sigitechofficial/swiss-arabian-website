@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import en from "@/messages/en.json";
 import { createTranslator, withoutBidiIsolates, type MessageValue } from "@/lib/i18n/messages";
-import type { PdpOffer } from "../types/promotions";
+import type { PdpOffer } from "../types/offerVoucher";
 import { voucherSubline } from "./offerVoucher";
 
 const offers = (count: number) =>

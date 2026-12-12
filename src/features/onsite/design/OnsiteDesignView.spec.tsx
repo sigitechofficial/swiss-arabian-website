@@ -348,10 +348,29 @@ describe("a bar in the header's announcement slot (QA-90)", () => {
     expect(timer.tagName).toBe("SPAN");
     // Each unit is its own isolated piece with a gap (QA-109).
     const parts = [...timer.querySelectorAll("bdi")].map((part) => part.textContent);
-    expect(parts).toHaveLength(4);
+    // A phone counts three units: days, hours, minutes while days are left (owner 2026-12-13: cramped).
+    expect(parts).toHaveLength(3);
     expect(parts[0]).toBe("1\u00a0d");
     expect(parts[1]).toMatch(/^\d\d\u00a0h$/);
+    expect(parts[2]).toMatch(/^\d\d\u00a0m$/);
     expect(timer.getAttribute("dir")).toBeNull();
+  });
+
+  it("on a phone's last day it counts hours, minutes and seconds; a desktop bar keeps all four", () => {
+    const lastDay: OnsiteDesign = {
+      ...bar,
+      blocks: bar.blocks.map((block) =>
+        block.type === "countdown" ? { ...block, endsAt: new Date(Date.now() + 5_000_000).toISOString() } : block,
+      ),
+    };
+    const { unmount } = render(<OnsiteDesignView design={resolveDesign(lastDay, "en")} device="mobile" frame="slot" onClose={vi.fn()} />);
+    const phone = [...screen.getByRole("timer").querySelectorAll("bdi")].map((part) => part.textContent);
+    expect(phone).toHaveLength(3);
+    expect(phone[0]).toMatch(/\u00a0h$/);
+    expect(phone[2]).toMatch(/\u00a0s$/);
+    unmount();
+    render(<OnsiteDesignView design={resolveDesign(bar, "en")} device="desktop" frame="slot" onClose={vi.fn()} />);
+    expect(screen.getByRole("timer").querySelectorAll("bdi")).toHaveLength(4);
   });
 
   it("keeps the desktop timer on one line that never shrinks", () => {
