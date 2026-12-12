@@ -510,6 +510,7 @@
   "orders.subtotal": "Subtotal",
   "orders.discount": "Discount",
   "orders.shipping": "Shipping",
+  "cart.standardDelivery": "Standard delivery",
   "orders.tax": "Tax",
   "orders.total": "Total",
   "orders.deliveryAndPayment": "Delivery and payment",

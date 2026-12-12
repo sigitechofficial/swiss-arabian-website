@@ -102,8 +102,10 @@ export function SapilBagDrawer() {
       // While the bag syncs the figures keep their last value with a sweep (QA-72), never "Updating…".
       subtotal={<BusyAmount amount={subtotalNet} currency={bag.currency} busy={bag.syncing} format={money} />}
       subtotalWas={bag.subtotal != null && discount > 0 ? money(bag.subtotal, bag.currency) : undefined}
+      deliveryLabel={bag.totals?.shippingEstimated ? t("bag.deliveryStandard") : t("bag.delivery")}
       delivery={deliveryRowValue({
-        quoted: shipping > 0 ? shipping : deliveryFree ? 0 : null,
+        // The server's standard delivery estimate (in the total) when there is one.
+        quoted: bag.totals?.shippingEstimated ? shipping : shipping > 0 ? shipping : deliveryFree ? 0 : null,
         unlocked: ship.unlocked,
         standardFee: market.delivery?.standard?.fee,
         currency: bag.currency ?? market.currency,

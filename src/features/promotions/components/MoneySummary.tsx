@@ -14,6 +14,7 @@ export function MoneySummary({
   subtotal,
   discount,
   shipping = null,
+  shippingLabel,
   shippingDiscount,
   tax = 0,
   taxLabel,
@@ -46,6 +47,8 @@ export function MoneySummary({
   discount: number;
   /** Omit the row when delivery is not part of this total. */
   shipping?: number | null;
+  /** The delivery row's name (the bag's "Standard delivery" estimate); default "Shipping". */
+  shippingLabel?: string;
   shippingDiscount: number;
   tax?: number;
   /** Market tax label (from the market tax policy), in the answer's language. */
@@ -93,7 +96,7 @@ export function MoneySummary({
       ) : null}
       {shipping != null ? (
         <div>
-          <dt>{t("orders.shipping")}</dt>
+          <dt>{shippingLabel ?? t("orders.shipping")}</dt>
           <dd dir="ltr">
             {shipping === 0 ? t("orders.free") : formatMoney(shipping, currency)}
           </dd>

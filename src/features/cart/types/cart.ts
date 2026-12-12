@@ -122,6 +122,12 @@ export type ApiCart = {
   discountEstimate: string;
   taxEstimate: string;
   shippingEstimate: string;
+  /**
+   * What `shippingEstimate` is: the market's standard delivery method priced by checkout's rules
+   * (its fee, or 0 when free and why). Null when the market offers no delivery method (delivery
+   * is worked out at checkout). Absent on older backends.
+   */
+  deliveryEstimate?: ApiCartDeliveryEstimate | null;
   totalEstimate: string;
   amountPayable?: string | null;
   /** The market's payable rounding (≤ 0): amountPayable minus the exact amount left to pay. */
@@ -138,4 +144,14 @@ export type ApiCart = {
   validation: CartValidation | null;
   updatedAt: string;
   metadata: Record<string, unknown> | null;
+};
+
+/** The bag's delivery: the market's standard method, already in the bag's total. */
+export type ApiCartDeliveryEstimate = {
+  methodCode: string;
+  /** What the bag adds for delivery ("0.00" when free). */
+  fee: string;
+  /** The method's own fee before free delivery; null when it has none. */
+  listFee: string | null;
+  freeBecause: "PROMOTION" | "METHOD_THRESHOLD" | null;
 };

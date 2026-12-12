@@ -31,6 +31,7 @@
   "lineLimit": { "one": "Limit {count} per order", "other": "Limit {count} per order" },
   "subtotal": "Subtotal",
   "delivery": "Delivery",
+  "deliveryStandard": "Standard delivery",
   "deliveryFree": "Free",
   "deliveryAtCheckout": "At checkout",
   "discount": "Discount",

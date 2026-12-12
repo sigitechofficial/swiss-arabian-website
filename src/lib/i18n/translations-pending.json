@@ -227,7 +227,8 @@
       "bundle.pill.partSetPrice",
       "bundle.pill.add",
       "bundle.pill.addNamed",
-      "promotions.gift.unlockedNamed"
+      "promotions.gift.unlockedNamed",
+      "cart.standardDelivery"
     ],
     "sapil:account": [
       "authSlide1Kicker",
@@ -297,7 +298,8 @@
       "titleWithCount",
       "shipFreeFrom",
       "shipFreeFromMethod",
-      "shipOnOrdersFrom"
+      "shipOnOrdersFrom",
+      "deliveryStandard"
     ],
     "sapil:catalog": [
       "sortBestMatch",
@@ -875,7 +877,8 @@
       "bundle.pill.partSetPrice",
       "bundle.pill.add",
       "bundle.pill.addNamed",
-      "promotions.gift.unlockedNamed"
+      "promotions.gift.unlockedNamed",
+      "cart.standardDelivery"
     ]
   }
 }
