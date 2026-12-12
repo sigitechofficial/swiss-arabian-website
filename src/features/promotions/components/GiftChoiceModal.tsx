@@ -2,15 +2,14 @@
 
 import { useFailureToast } from "@/components/ui/Toaster";
 import { useId } from "react";
-import { ModalDialog } from "@/components/ui/ModalDialog";
+import { ContentModal } from "@/components/ui/ContentModal";
 import { useGiftChoiceDialog } from "../hooks/useGiftChoiceDialog";
 import type { PromotionGiftAward } from "../types/promotions";
 import { giftErrorMessage } from "../utils/giftWithPurchase";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import {
   cartHint,
-  giftChoiceBackdrop,
-  giftChoiceDialog,
+  giftChoiceBody,
   giftChoiceKicker,
   giftChoiceLater,
   giftChoiceLede,
@@ -18,7 +17,6 @@ import {
   giftChoiceName,
   giftChoicePh,
   giftChoiceReveal,
-  giftChoiceRoot,
 } from "@/styles/cartChrome";
 
 export type GiftChoiceModalProps = {
@@ -36,19 +34,16 @@ export function GiftChoiceModal({ award, celebrate, onClose }: GiftChoiceModalPr
   // U115: a failed action is also a toast (the line on the page stays).
   useFailureToast(error, { inline: true });
   return (
-    // One modal dialog (UAE-G373): focus kept inside, page behind inert, Escape closes.
-    <ModalDialog open onClose={onClose} labelledBy={titleId}>
-    <div className={giftChoiceRoot}>
-      <button
-        type="button"
-        tabIndex={-1}
-        className={giftChoiceBackdrop}
-        aria-label={t("promotions.gift.close")}
-        onClick={onClose}
-      />
-      <div
-        className={`${giftChoiceDialog} ${celebrate ? giftChoiceReveal : ""}`}
-      >
+    // The site's one content modal (owner 2026-12-12): each brand's look, one behaviour.
+    <ContentModal
+      onClose={onClose}
+      label={t("promotions.gift.yours")}
+      size="lg"
+      closeLabel={t("promotions.gift.close")}
+      bare
+      panelClassName={celebrate ? giftChoiceReveal : ""}
+    >
+      <div aria-labelledby={titleId} className={giftChoiceBody}>
         <p className={giftChoiceKicker}>{t("checkout.confirmation.freeGift")}</p>
         <h2 id={titleId}>{t("promotions.gift.yours")}</h2>
         <p className={giftChoiceLede}>
@@ -94,7 +89,6 @@ export function GiftChoiceModal({ award, celebrate, onClose }: GiftChoiceModalPr
           {t("promotions.gift.notNow")}
         </button>
       </div>
-    </div>
-    </ModalDialog>
+    </ContentModal>
   );
 }

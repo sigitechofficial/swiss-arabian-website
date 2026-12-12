@@ -1,16 +1,15 @@
 "use client";
 import { useShopLocale } from "@/lib/i18n/ShopLocaleProvider";
 
-import { useId, useRef } from "react";
-import { ModalDialog } from "@/components/ui/ModalDialog";
-import { ChevronRight, X } from "lucide-react";
+import { useId } from "react";
+import { ContentModal } from "@/components/ui/ContentModal";
+import { ChevronRight } from "lucide-react";
 import { formatMoney } from "@/lib/format/money";
 import { TamaraWidget } from "@/features/checkout/components/TamaraWidget";
 import { tamaraCountry, tamaraLang } from "@/features/checkout/utils/tamara";
 import type { Translator } from "@/lib/i18n/messages";
 import { linkSlots, TextWithLinks } from "@/lib/i18n/TextWithLinks";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
-import { giftChoiceBackdrop, giftChoiceRoot } from "@/styles/cartChrome";
 import { useInstalmentPlan, type CustomInstalmentProvider } from "../../hooks/useInstalmentPlan";
 import { TabbyPromoSnippet } from "@/features/payments/tabby/TabbyPromoSnippet";
 import { useSiteIntegrations } from "@/lib/site/SiteIntegrationsProvider";
@@ -26,8 +25,6 @@ import {
   pdpPayBadge,
   pdpPayBtn,
   pdpPayBtnMore,
-  pdpPayClose,
-  pdpPayDialog,
   pdpPayDone,
   pdpPayEyebrow,
   pdpPayFoot,
@@ -121,18 +118,12 @@ function PayDialog({
   const { name, mark } = PROVIDERS[provider];
   const { live } = useLiveProviders()[provider];
   const titleId = useId();
-  const closeRef = useRef<HTMLButtonElement>(null);
   const payments = payInFour(price, currency);
 
   return (
-    // One modal dialog (UAE-G373): focus kept inside, page behind inert, Escape closes.
-    <ModalDialog open onClose={onClose} labelledBy={titleId} initialFocus={closeRef}>
-    <div className={giftChoiceRoot}>
-      <button type="button" tabIndex={-1} className={giftChoiceBackdrop} aria-label={t("promo.close")} onClick={onClose} />
-      <section className={pdpPayDialog}>
-        <button type="button" className={pdpPayClose} aria-label={t("promo.close")} onClick={onClose} ref={closeRef}>
-          <X size={18} />
-        </button>
+    // The site's one content modal (owner 2026-12-12): each brand's look, one behaviour.
+    <ContentModal onClose={onClose} label={t("pdp.pay.title")} size="sm" closeLabel={t("promo.close")} bare>
+      <section aria-labelledby={titleId} className="px-6 pt-7 pb-6 max-[599px]:px-5">
 
         <span className={mark}>{name}</span>
         <p className={pdpPayTitle} id={titleId}>
@@ -173,8 +164,7 @@ function PayDialog({
           {t("pdp.pay.gotIt")}
         </button>
       </section>
-    </div>
-    </ModalDialog>
+    </ContentModal>
   );
 }
 

@@ -1,8 +1,8 @@
 "use client";
 
 import { useFailureToast } from "@/components/ui/Toaster";
-import { type MouseEvent, useId, useState } from "react";
-import { ModalDialog } from "@/components/ui/ModalDialog";
+import { useId, useState } from "react";
+import { ContentModal } from "@/components/ui/ContentModal";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import { pdpAdd } from "@/styles/pdpChrome";
 import { cardAddButton } from "@/styles/productCard";
@@ -38,81 +38,55 @@ export function StockAlertButton({ product, appearance = "pdp" }: StockAlertButt
       >
         {appearance === "card" ? t("stockAlert.notifyMe") : t("stockAlert.notifyWhenAvailable")}
       </button>
-      {/* One modal dialog (UAE-G373): focus kept inside, page behind inert, Escape closes. */}
-      <ModalDialog open={open} onClose={() => setOpen(false)} labelledBy={titleId} className="z-[80]">
-        <div
-          className="pointer-events-auto grid h-full place-items-center bg-[rgb(26_21_18/0.46)] p-4"
-          role="presentation"
-          onMouseDown={(event) => event.preventDefault()}
-          onClick={(event) => {
-            event.preventDefault();
-            event.stopPropagation();
-            setOpen(false);
-          }}
-        >
-          <form
-            className="pointer-events-auto w-full max-w-[420px] rounded-2xl bg-white p-6 text-[#241f1b] shadow-[0_24px_80px_rgb(26_21_18/0.18)]"
-            onMouseDown={(event) => event.stopPropagation()}
-            onClick={(event) => event.stopPropagation()}
-            onSubmit={(event) => void submit(event)}
-          >
-            <div className="flex items-start justify-between gap-4">
-              <div>
-                <h2 id={titleId} className="m-0 text-title-lg font-semibold tracking-[-0.02em]">
-                  {t("stockAlert.title")}
-                </h2>
-                <p className="mt-2 mb-0 text-body font-medium">{product.title}</p>
-              </div>
+      {/* The site's one content modal (owner 2026-12-12): each brand's look, one behaviour. */}
+      <ContentModal
+        open={open}
+        onClose={() => setOpen(false)}
+        title={t("stockAlert.title")}
+        size="sm"
+        closeLabel={t("stockAlert.close")}
+        zIndexClass="z-[1300]"
+      >
+        <form onSubmit={(event) => void submit(event)} aria-labelledby={titleId}>
+          <p id={titleId} className="m-0 text-body font-medium">
+            {product.title}
+          </p>
+          {done ? (
+            <p className="mt-6 mb-0 text-body leading-relaxed" role="status">
+              {t("stockAlert.done", { email: email.trim() })}
+            </p>
+          ) : (
+            <>
+              <label className="mt-6 block text-label font-medium" htmlFor={emailId}>
+                {t("stockAlert.emailLabel")}
+              </label>
+              <input
+                id={emailId}
+                className="mt-2 h-12 w-full rounded-[var(--brand-field-radius)] border border-[var(--brand-line)] bg-transparent px-4 text-body text-[var(--brand-ink)] outline-none focus:border-[var(--brand-ink)]"
+                type="email"
+                required
+                autoComplete="email"
+                placeholder={t("stockAlert.emailPlaceholder")}
+                value={email}
+                onChange={(event) => setEmail(event.target.value)}
+              />
+              {error ? (
+                <p className="mt-3 mb-0 text-label text-[var(--brand-accent)]" role="alert">
+                  {error}
+                </p>
+              ) : null}
               <button
-                type="button"
-                className="pointer-events-auto cursor-pointer border-0 bg-transparent p-0 text-label text-[#8a7d72] underline"
-                onMouseDown={(event) => event.stopPropagation()}
-                onClick={(event: MouseEvent<HTMLButtonElement>) => {
-                  event.preventDefault();
-                  event.stopPropagation();
-                  setOpen(false);
-                }}
+                aria-busy={Boolean(busy) || undefined}
+                className="mt-4 h-12 w-full cursor-pointer rounded-[var(--brand-button-radius)] border-0 bg-[var(--brand-accent)] text-label font-semibold tracking-[0.08em] text-[var(--brand-on-accent)] uppercase disabled:opacity-60"
+                type="submit"
+                disabled={busy}
               >
-                {t("stockAlert.close")}
+                <BusyLabel busy={Boolean(busy)} status={t("stockAlert.saving")}>{t("stockAlert.notifyMe")}</BusyLabel>
               </button>
-            </div>
-            {done ? (
-              <p className="mt-6 mb-0 text-body leading-relaxed" role="status">
-                {t("stockAlert.done", { email: email.trim() })}
-              </p>
-            ) : (
-              <>
-                <label className="mt-6 block text-label font-medium" htmlFor={emailId}>
-                  {t("stockAlert.emailLabel")}
-                </label>
-                <input
-                  id={emailId}
-                  className="mt-2 h-12 w-full rounded-full border border-[#e4d8c8] px-4 text-body outline-none focus:border-[#241f1b]"
-                  type="email"
-                  required
-                  autoComplete="email"
-                  placeholder={t("stockAlert.emailPlaceholder")}
-                  value={email}
-                  onChange={(event) => setEmail(event.target.value)}
-                />
-                {error ? (
-                  <p className="mt-3 mb-0 text-label text-[#8c4435]" role="alert">
-                    {error}
-                  </p>
-                ) : null}
-                <button
-                  aria-busy={Boolean(busy) || undefined}
-                  className="mt-4 h-12 w-full cursor-pointer rounded-full border-0 bg-[#241f1b] text-label font-semibold tracking-[0.08em] text-white uppercase disabled:opacity-60"
-                  type="submit"
-                  disabled={busy}
-                >
-                  <BusyLabel busy={Boolean(busy)} status={t("stockAlert.saving")}>{t("stockAlert.notifyMe")}</BusyLabel>
-                </button>
-              </>
-            )}
-          </form>
-        </div>
-      </ModalDialog>
+            </>
+          )}
+        </form>
+      </ContentModal>
     </>
   );
 }

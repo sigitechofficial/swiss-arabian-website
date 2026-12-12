@@ -353,11 +353,7 @@ const pdpPayMark =
 
 export const pdpPayMarkTamara = `${pdpPayMark} bg-[linear-gradient(100deg,#f8c7a1_0%,#f5a9c6_38%,#b9a9f3_70%,#9fd9f6_100%)] text-[#161616]`;
 
-export const pdpPayDialog =
-  "relative max-h-[min(88vh,680px)] w-[min(460px,100%)] overflow-auto rounded-[18px] bg-[#fffdf8] px-6 pt-7 pb-6 text-[var(--ink,#212121)] shadow-[0_24px_60px_rgba(24,20,17,0.22)] max-[599px]:px-5";
 
-export const pdpPayClose =
-  "absolute end-3.5 top-3.5 grid size-9 cursor-pointer place-items-center rounded-full border-0 bg-transparent text-[#2a201a] transition-colors hover:bg-[rgb(42_32_26/0.07)]";
 
 export const pdpPayTitle =
   "m-0 mt-3 font-[family-name:var(--font-display)] text-title-lg leading-[1.15] font-normal tracking-[-0.01em] text-[#2a201a]";
