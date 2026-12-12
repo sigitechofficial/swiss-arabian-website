@@ -76,6 +76,7 @@ export function toBagGiftData(views: GiftAwardView[], money: SapilMoney): SapilB
         name: gift.title,
         imageSrc: gift.imageUrl ?? undefined,
         quantity: gift.line.quantity,
+        href: gift.href ?? undefined,
         listPrice: gift.listPrice != null ? money(gift.listPrice, gift.currency) : undefined,
       })),
       onChange: view.change ?? undefined,

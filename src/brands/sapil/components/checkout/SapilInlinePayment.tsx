@@ -108,6 +108,7 @@ function SapilStripeInlineCard({ orderId, contact, payLabel }: { orderId: string
             fields: { billingDetails: { name: "never", email: "never", phone: "never", address: "never" } },
           }}
           onReady={pay.onReady}
+          onChange={pay.onChange}
           onLoadError={pay.onLoadError}
         />
       </div>

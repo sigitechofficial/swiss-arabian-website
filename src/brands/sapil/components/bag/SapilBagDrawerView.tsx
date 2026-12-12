@@ -35,7 +35,7 @@ export type SapilBagGiftData =
   | {
       kind: "awarded";
       key: string;
-      gifts: Array<{ key: string; name: string; imageSrc?: string; quantity: number; listPrice?: ReactNode }>;
+      gifts: Array<{ key: string; name: string; imageSrc?: string; quantity: number; listPrice?: ReactNode; href?: string }>;
       onChange?: () => void;
     };
 

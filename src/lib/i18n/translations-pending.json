@@ -228,7 +228,10 @@
       "bundle.pill.add",
       "bundle.pill.addNamed",
       "promotions.gift.unlockedNamed",
-      "cart.standardDelivery"
+      "cart.standardDelivery",
+      "promotions.gift.outOfStock",
+      "promotions.gift.outOfStockUnnamed",
+      "checkout.stripe.error.cardIncomplete"
     ],
     "sapil:account": [
       "authSlide1Kicker",
@@ -324,7 +327,8 @@
       "questionRequiredError",
       "questionTickError",
       "trustFreeFrom",
-      "trustFreeFromMethod"
+      "trustFreeFromMethod",
+      "cardErrIncomplete"
     ],
     "sapil:offers": [
       "otherSavings"
@@ -878,7 +882,10 @@
       "bundle.pill.add",
       "bundle.pill.addNamed",
       "promotions.gift.unlockedNamed",
-      "cart.standardDelivery"
+      "cart.standardDelivery",
+      "promotions.gift.outOfStock",
+      "promotions.gift.outOfStockUnnamed",
+      "checkout.stripe.error.cardIncomplete"
     ]
   }
 }

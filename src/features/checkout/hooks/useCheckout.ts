@@ -74,6 +74,7 @@ import { isTabbyPaymentMethod, tabbyLang, tabbyStartFailureMessage } from "../ut
 import { isTamaraPaymentMethod, tamaraStartFailureMessage } from "../utils/tamara";
 import { clearDeclinedPayments, offeredPaymentMethods, returnToCheckout } from "../utils/returnToCheckout";
 import { checkoutHref } from "../utils/checkoutLocale";
+import { flagInlineCardIncomplete, inlineCardIncomplete } from "../utils/inlineCardState";
 import { describeOrderChanges, type OrderChanges } from "../utils/orderChanges";
 import { storeTrackingProof } from "@/features/tracking/utils/trackingProof";
 
@@ -638,6 +639,12 @@ export function useCheckout(
       };
 
       const usesCardForm = Boolean(payment && usesInlineCardForm(payment));
+      // A card paid on this page with its details not filled in: no order is placed (tester
+      // 2026-12-12: empty card fields placed an unpaid order, then "contact your bank").
+      if (usesCardForm && inlineCardIncomplete()) {
+        flagInlineCardIncomplete();
+        return;
+      }
       const preparedForMethod =
         preparedRef.current &&
         payment &&

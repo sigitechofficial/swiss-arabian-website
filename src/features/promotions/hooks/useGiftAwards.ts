@@ -7,7 +7,7 @@ import { useCartStore } from "@/stores/useCartStore";
 import { giftCardSku, giftCardTitle } from "../components/GiftCartItem";
 import { useGiftChoiceStore } from "../giftChoiceStore";
 import { readGiftAwards, type PromotionGiftAward, type PromotionGiftLine, type PromotionSnapshotV1 } from "../types/promotions";
-import { awaitingGiftChoice, canChangeGift, giftAwardCode, giftNotice } from "../utils/giftWithPurchase";
+import { awaitingGiftChoice, canChangeGift, giftAwardCode, giftNotice, unavailableGiftName } from "../utils/giftWithPurchase";
 import { useGiftCatalogMap, type GiftCatalogHit } from "./useGiftCatalog";
 
 export type GiftAwardView =
@@ -23,6 +23,8 @@ export type GiftAwardView =
         title: string;
         sku: string | null;
         imageUrl: string | null;
+        /** The gift's product page, like any bag line; null when it has none. */
+        href: string | null;
         /** Catalog value of the gift (struck through); the shopper pays nothing. */
         listPrice: number | null;
         /** Null when neither the gift nor the bag names a currency (`listPrice` is then null). */
@@ -40,7 +42,7 @@ function viewOf(
   t: Translator,
 ): GiftAwardView {
   const key = `${award.promotionCode ?? "gift"}-${index}`;
-  const notice = giftNotice(award, t);
+  const notice = giftNotice(award, t, unavailableGiftName(award, catalog));
   if (notice) return { kind: "notice", key, message: notice };
   const open = () => useGiftChoiceStore.getState().open(giftAwardCode(award));
   if (awaitingGiftChoice(award)) return { kind: "choose", key, open };
@@ -57,6 +59,7 @@ function viewOf(
         title: giftCardTitle(line, product, t),
         sku: giftCardSku(line, product),
         imageUrl: product?.imageUrl || line.imageUrl || null,
+        href: product?.slug ? `/products/${product.slug}` : null,
         listPrice: money && product?.price != null && product.price > 0 ? product.price * line.quantity : null,
         currency: money,
       };
@@ -76,7 +79,10 @@ export function useGiftAwards(snapshot: PromotionSnapshotV1 | null | undefined, 
   const data = snapshot ?? fromStore;
   const awards = readGiftAwards(data);
   const catalog = useGiftCatalogMap(
-    awards.flatMap((award) => [...award.giftItems, ...award.choices].map((gift) => gift.sku)),
+    awards.flatMap((award) => [
+      ...[...award.giftItems, ...award.choices].map((gift) => gift.sku),
+      ...(award.unavailableSkus ?? []),
+    ]),
   );
   return {
     awards,

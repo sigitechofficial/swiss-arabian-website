@@ -10,7 +10,9 @@ import { MoneySummary } from "./MoneySummary";
 import { HistoricalGiftNote } from "@/features/orders/components/HistoricalGiftNote";
 import { matchGiftProduct } from "../hooks/useGiftCatalog";
 import { awardedGiftLines, giftUnitPrice } from "../utils/giftWithPurchase";
-import type { PromotionSnapshotV1 } from "../types/promotions";
+import { readGiftAwards, type PromotionSnapshotV1 } from "../types/promotions";
+import { giftNotice, unavailableGiftName } from "../utils/giftWithPurchase";
+import { englishTranslator } from "@/lib/i18n/messages";
 import { aed, aedPattern } from "@/test/money";
 
 const select = vi.hoisted(() => vi.fn());
@@ -368,5 +370,45 @@ describe("gift with purchase", () => {
       />,
     );
     expect(screen.getByText("Free gift included")).toBeInTheDocument();
+  });
+
+  // Tester 2026-12-12: an earned gift that is out of stock vanished with no word. The quote
+  // rejects it with its own reason (nothing is given); the shop says the gift is unavailable.
+  it("tells the shopper an earned gift is out of stock", () => {
+    const awards = readGiftAwards({
+      applied: [],
+      rejected: [{ code: "GWP_ZEYN", errorCode: "COUPON_NOT_APPLICABLE", reason: "GIFT_UNAVAILABLE", message: "GIFT_UNAVAILABLE", giftSkus: ["G1"] }],
+    });
+    expect(awards).toHaveLength(1);
+    expect(awards[0]).toMatchObject({ promotionCode: "GWP_ZEYN", status: "UNAVAILABLE", giftItems: [] });
+    // The shop's own words, never the code the row carries: which gift, and what happens next.
+    expect(giftNotice(awards[0], englishTranslator, "Rave for Him Gift Set")).toBe(
+      "Your free Rave for Him Gift Set is out of stock right now. It’s added back to your bag if it’s back in stock before you check out.",
+    );
+    expect(giftNotice(awards[0], englishTranslator)).toBe(
+      "Your free gift is out of stock right now. It’s added back to your bag if it’s back in stock before you check out.",
+    );
+  });
+
+  it("says nothing for other rejected offers, or a gift that was given", () => {
+    expect(readGiftAwards({ applied: [], rejected: [{ code: "PCT10", reason: "MIN_ORDER" }] })).toEqual([]);
+    const awards = readGiftAwards({
+      applied: [{ type: "GIFT_WITH_PURCHASE", code: "GWP_ZEYN", giftItems: [{ sku: "G1", quantity: 1, unitPrice: "0.00" }] }],
+      rejected: [{ code: "GWP_ZEYN", reason: "GIFT_UNAVAILABLE" }],
+    });
+    expect(awards.map((award) => award.status ?? null)).toEqual([null]);
+  });
+
+  it("links the gift to its product page when it has one", () => {
+    const hit = matchGiftProduct([{ title: "Rave for Him Gift Set", sku: "G1", slug: "rave-for-him-gift-set" }], "G1");
+    expect(hit?.slug).toBe("rave-for-him-gift-set");
+    expect(matchGiftProduct([{ title: "Rave", sku: "G2" }], "G2")?.slug).toBeNull();
+  });
+
+  it("names the out-of-stock gift by its shop name", () => {
+    const [award] = readGiftAwards({ applied: [], rejected: [{ code: "GWP", reason: "GIFT_UNAVAILABLE", giftSkus: ["G0", "G1"] }] });
+    const catalog = new Map([["G1", { title: "Rave for Him Gift Set" }]]);
+    expect(unavailableGiftName(award, catalog)).toBe("Rave for Him Gift Set");
+    expect(unavailableGiftName(award, new Map())).toBeNull();
   });
 });

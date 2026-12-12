@@ -15,10 +15,23 @@ const INELIGIBLE = new Set([
   "GIFT_INELIGIBLE",
 ]);
 
-/** Why an awarded gift is not in the bag: the server's sentence, else the shop's for its status. */
-export function giftNotice(award: PromotionGiftAward, t: Translator = pageTranslator()): string | null {
+/**
+ * Why an awarded gift is not in the bag: the server's sentence, else the shop's for its status.
+ * `giftName`: the out-of-stock gift's name in the shop (tester 2026-12-12: say which gift and what
+ * happens next).
+ */
+export function giftNotice(
+  award: PromotionGiftAward,
+  t: Translator = pageTranslator(),
+  giftName?: string | null,
+): string | null {
   const status = award.status?.trim().toUpperCase() ?? "";
   if (REMOVED.has(status)) return award.message?.trim() || t("promotions.gift.removed");
+  if (UNAVAILABLE.has(status) && award.unavailableSkus) {
+    // Earned but out of stock: it comes back by itself on the next bag read once in stock.
+    const name = giftName?.trim();
+    return name ? t("promotions.gift.outOfStock", { gift: name }) : t("promotions.gift.outOfStockUnnamed");
+  }
   if (UNAVAILABLE.has(status)) return award.message?.trim() || t("promotions.gift.unavailable");
   if (INELIGIBLE.has(status)) return award.message?.trim() || t("promotions.gift.ineligible");
   return null;
@@ -127,4 +140,16 @@ export function giftDisplayName(line: PromotionGiftLine, t: Translator = pageTra
 /** Server gifts are free. This does not adjust cart totals. */
 export function giftUnitPrice(): number {
   return 0;
+}
+
+/** The shop name of an earned gift that is out of stock (its first SKU the catalog knows). */
+export function unavailableGiftName(
+  award: PromotionGiftAward,
+  catalog: ReadonlyMap<string, { title: string }>,
+): string | null {
+  for (const sku of award.unavailableSkus ?? []) {
+    const title = catalog.get(sku)?.title?.trim();
+    if (title) return title;
+  }
+  return null;
 }
