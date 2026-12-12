@@ -1,4 +1,5 @@
-export type OfferIcon = "bundle" | "delivery" | "card" | "star" | "tag" | "gift" | "bank" | "clock";
+/** An offer's kind, for its label and icon. "tiers": a spend ladder; "code": a code the shopper types. */
+export type OfferIcon = "bundle" | "delivery" | "card" | "star" | "tag" | "gift" | "bank" | "clock" | "tiers" | "code";
 
 export type OfferAction = { label: string; href: string } | { label: string; copy: string };
 

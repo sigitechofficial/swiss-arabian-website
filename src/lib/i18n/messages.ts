@@ -165,10 +165,18 @@ export function formatMessage(
   key: string,
   values?: MessageValues,
 ): string {
-  const entry = messages[key] ?? ENGLISH[key];
+  const own = messages[key];
+  const entry = own ?? ENGLISH[key];
   if (entry === undefined) return key;
   const isolate = isRtl(locale);
-  if (typeof entry === "string") return fill(entry, values, isolate);
+  // An English text still waiting for its translation (translations-pending.json) on a right-to-left
+  // page reads left to right as a whole, never mixed into the Arabic around it ("18 Ends ديسمبر",
+  // "Your الإمارات … bag", tester 2026-12-13). Invisible and not read aloud.
+  const wrap =
+    isolate && (own === undefined || own === ENGLISH[key])
+      ? (text: string) => `${FSI}${text}${PDI}`
+      : (text: string) => text;
+  if (typeof entry === "string") return wrap(fill(entry, values, isolate));
   const count = Number(values?.count ?? 0);
   // Exact zero gets its own form where a translation has one ("No products").
   const form =
@@ -177,7 +185,7 @@ export function formatMessage(
     entry.other;
   // A plural's count reads in the page's number format, with Latin digits like prices.
   const shown = typeof values?.count === "number" ? { ...values, count: formatCount(locale, values.count) } : values;
-  return fill(form, shown, isolate);
+  return wrap(fill(form, shown, isolate));
 }
 
 function formatCount(locale: string, count: number): string {

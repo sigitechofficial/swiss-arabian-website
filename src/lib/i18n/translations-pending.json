@@ -243,7 +243,9 @@
       "market.switchConfirm.currency",
       "market.switchConfirm.stay",
       "checkout.pay.waitingForCardForm",
-      "checkout.pay.cardFormDidNotLoad"
+      "checkout.pay.cardFormDidNotLoad",
+      "promo.tag.tiers",
+      "promo.tag.code"
     ],
     "sapil:account": [
       "authSlide1Kicker",
@@ -913,7 +915,9 @@
       "market.switchConfirm.currency",
       "market.switchConfirm.stay",
       "checkout.pay.waitingForCardForm",
-      "checkout.pay.cardFormDidNotLoad"
+      "checkout.pay.cardFormDidNotLoad",
+      "promo.tag.tiers",
+      "promo.tag.code"
     ]
   }
 }
