@@ -12,7 +12,7 @@ import { BagLine, Breadcrumbs, Button, Wrap } from "../../ui";
 import { buttonClass } from "../../ui/Button";
 import { cx } from "../../ui/shared";
 import { useSapilCopy } from "../../i18n/SapilCopy";
-import { deliveryRowValue, toBagGiftData, toBagLineData, toFreeDelivery } from "../../components/bag/bagData";
+import { bundleOfferCodes, deliveryRowValue, toBagGiftData, toBagLineData, toFreeDelivery } from "../../components/bag/bagData";
 import { SapilFreeDeliveryCard } from "../../components/bag/SapilBagDrawerView";
 import { useFreeShippingBar } from "@/features/promotions/hooks/useFreeShippingBar";
 import { useMarketDelivery } from "@/features/markets/hooks/useMarketDelivery";
@@ -33,7 +33,7 @@ import { listedOfferSaving } from "@/features/promotions/utils/appliedOffers";
 import { SapilStickyCheckout } from "../../components/bag/SapilStickyCheckout";
 import { SapilGiftRow } from "../../components/bag/SapilGiftRow";
 import { SapilPageLoading } from "../../components/states/SapilPageLoading";
-import { SapilLineOfferTags, useSapilSavings } from "../../components/bag/SapilOfferTags";
+import { SapilBundlePill, SapilLineOfferTags, useSapilSavings } from "../../components/bag/SapilOfferTags";
 
 /** Help beside an empty bag (the same panel as the account, tracking and contact pages). */
 const BAG_HELP: HelpLink[] = [
@@ -105,7 +105,7 @@ export function SapilCartPage() {
   const lineData = toBagLineData({
     lines: bag.orderedLines,
     promotions: bag.promotions,
-    bundleLabel: bag.bundleLabel,
+    bundlePill: bag.bundlePill,
     money,
     t,
   });
@@ -253,11 +253,17 @@ export function SapilCartPage() {
               extra={
                 <>
                 <span className="block mt-[6px]">
-                  <SapilLineOfferTags snapshot={bag.promotions} line={byKey.get(line.key)} currency={bag.currency} />
+                  {/* One tag per offer per line (QA-132): the bundle's pill, the other offers' tags. */}
+                  <SapilBundlePill pill={line.pill} />
+                  <SapilLineOfferTags
+                    snapshot={bag.promotions}
+                    line={byKey.get(line.key)}
+                    currency={bag.currency}
+                    exclude={bundleOfferCodes(bag.promotions, byKey.get(line.key) ?? {})}
+                  />
                 </span>
-                {line.tags?.length || line.stockNote || line.unavailable ? (
+                {line.stockNote || line.unavailable ? (
                   <span className="block mt-[6px] text-[12px] text-sapil-muted">
-                    {line.tags?.map((tag) => tag.text).join(" · ")}
                     {line.unavailable ? <span className="block text-sapil-sale">{t("bag.unavailableNote")}</span> : null}
                     {line.stockNote ? <span className="block" role="status">{line.stockNote}</span> : null}
                   </span>
