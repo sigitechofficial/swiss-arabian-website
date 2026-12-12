@@ -25,7 +25,7 @@ import {
 import { subscriptionCheckoutPath } from "../utils/subscriptionCheckout";
 import { isSubscriptionFeatureDisabled } from "../utils/subscriptionErrors";
 import { formatMoney } from "@/lib/format/money";
-import { useOverlayLock } from "@/lib/layout/overlayLock";
+import { BottomSheet } from "@/components/ui/BottomSheet";
 import { useMediaQuery } from "@/hooks/useMediaQuery";
 import {
   SubscriptionErrorNotice,
@@ -162,7 +162,6 @@ function SubscriptionsPage({
   const [monthsOpen, setMonthsOpen] = useState(false);
   // Below lg the months list is a sheet over the page (UAE-G715); wider, it sits in the page.
   const monthsIsSheet = !useMediaQuery("(min-width: 1024px)");
-  useOverlayLock(monthsOpen && monthsIsSheet);
   const [audienceRemoved, setAudienceRemoved] = useState(0);
   const [scrollNonce, setScrollNonce] = useState(0);
   const pendingScroll = useRef<string | null>(null);
@@ -702,15 +701,18 @@ function SubscriptionsPage({
             </aside>
           </div>
 
-          {monthsOpen ? (
-            <button type="button" aria-label={t("subs.club.closeMonths")} className="fixed inset-0 z-40 bg-[rgba(36,31,27,0.45)] lg:hidden" onClick={() => setMonthsOpen(false)} />
-          ) : null}
-          <div
-            className={`fixed inset-x-0 bottom-[7.75rem] z-50 max-h-[70vh] overflow-auto rounded-t-[20px] border border-[var(--line,#d9ccb4)] bg-white px-4 pt-3 pb-4 shadow-[0_-12px_40px_rgba(36,31,27,0.12)] transition-transform duration-300 ease-out lg:hidden ${monthsOpen ? "translate-y-0" : "pointer-events-none translate-y-[120%]"}`}
-            aria-hidden={!monthsOpen}
+          {/* Phones and tablets: the months in the site's one bottom sheet (owner 2026-12-12): Escape,
+              Back and the backdrop close it, focus stays in it, Continue in its footer. */}
+          <BottomSheet
+            open={monthsOpen && monthsIsSheet}
+            onClose={() => setMonthsOpen(false)}
+            title={t("subs.club.monthsInQueue")}
+            footer={
+              <button type="button" onClick={continueWithPlan} disabled={shownQueue.length === 0} className="flex min-h-11 w-full items-center justify-center whitespace-nowrap rounded-full bg-[var(--brand-ink)] px-4 text-body-sm font-semibold text-[var(--brand-surface)] disabled:opacity-50">
+                {continueLabel}
+              </button>
+            }
           >
-            <div className="mx-auto mb-3 h-1 w-10 rounded-full bg-[var(--line,#d9ccb4)]" />
-            <p className="m-0 mb-2 text-[length:var(--fs-eyebrow)] font-semibold tracking-[0.14em] uppercase">{t("subs.club.monthsInQueue")}</p>
             <ol className="m-0 list-none p-0">
               {Array.from({ length: QUEUE_LIMIT }, (_, index) => {
                 const id = shownQueue[index];
@@ -730,7 +732,7 @@ function SubscriptionsPage({
                 );
               })}
             </ol>
-          </div>
+          </BottomSheet>
           <div className="fixed inset-x-0 bottom-0 z-40 border-t border-[var(--line,#d9ccb4)] bg-[var(--cream,#faf6ee)] lg:hidden">
             <div className="flex items-center justify-between gap-3 px-4 pt-3">
               <div className="flex min-w-0 items-center gap-3">

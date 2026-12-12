@@ -90,7 +90,7 @@
   "features/subscriptions/components/SubscriptionMonthlyTracker.tsx": 39,
   "features/subscriptions/components/SubscriptionPaymentMethodSection.tsx": 5,
   "features/subscriptions/components/SubscriptionSheet.tsx": 5,
-  "features/subscriptions/components/SubscriptionsPageView.tsx": 99,
+  "features/subscriptions/components/SubscriptionsPageView.tsx": 97,
   "features/subscriptions/components/SubscriptionStates.tsx": 3,
   "features/subscriptions/components/SubscriptionTestClockBanner.tsx": 3,
   "features/subscriptions/utils/subscriptionStatusTone.ts": 15,

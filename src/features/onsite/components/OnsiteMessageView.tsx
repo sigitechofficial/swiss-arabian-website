@@ -2,6 +2,7 @@
 
 import { BottomSheet } from "@/components/ui/BottomSheet";
 import { ModalDialog } from "@/components/ui/ModalDialog";
+import { ContentModal } from "@/components/ui/ContentModal";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import { useEffect, useRef, useSyncExternalStore, type ReactNode } from "react";
 import { ON_BOTTOM_BAR, setCampaignBottomBarHeight } from "@/lib/layout/bottomBar";
@@ -220,7 +221,6 @@ export function OnsiteMessageView(props: Props) {
 
 function PlainMessage({ message, onDismiss, onCta }: Props) {
   const t = useShopCopy();
-  const closeRef = useRef<HTMLButtonElement>(null);
   const isPopup = message.slot === "POPUP";
   const ctaUrl = useLocalLinks().href(message.ctaUrl);
 
@@ -239,36 +239,14 @@ function PlainMessage({ message, onDismiss, onCta }: Props) {
   if (!isPopup) return <OnsiteBarView message={message} onDismiss={onDismiss} onCta={onCta} placement="bottom" />;
 
   return (
-    // One modal dialog (UAE-G373): focus on Close and kept inside, page behind inert, Escape dismisses.
+    // The site's one content modal (owner 2026-12-12): focus on Close, Escape and Back dismiss.
     // Above the fixed site header (z-200) so the backdrop covers the whole page.
-    <ModalDialog open onClose={onDismiss} labelledBy="onsite-title" initialFocus={closeRef} className="z-[220]">
-    <div
-      className="flex h-full items-center justify-center bg-black/45 p-4"
-      onClick={(event) => {
-        if (event.target === event.currentTarget) onDismiss();
-      }}
-    >
-      <div
-        data-onsite-message="POPUP"
-        className="relative w-full max-w-sm rounded-2xl bg-page p-7 text-center text-brand-ink shadow-xl"
-      >
-        <button
-          ref={closeRef}
-          type="button"
-          onClick={onDismiss}
-          aria-label={t("promo.close")}
-          className="absolute end-1 top-1 flex size-11 cursor-pointer items-center justify-center rounded-full text-xl leading-none hover:bg-black/5"
-        >
-          ×
-        </button>
-        <h2 id="onsite-title" className="m-0 mb-2 text-xl">
-          {message.title}
-        </h2>
+    <ContentModal onClose={onDismiss} title={message.title} size="sm" closeLabel={t("promo.close")} zIndexClass="z-[220]">
+      <div data-onsite-message="POPUP" className="text-center">
         {message.body ? <p className="m-0 mb-5 text-sm opacity-80">{message.body}</p> : null}
         {cta}
       </div>
-    </div>
-    </ModalDialog>
+    </ContentModal>
   );
 }
 
