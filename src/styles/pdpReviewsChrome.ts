@@ -79,13 +79,6 @@ export const rvEmpty =
   "rounded-lg border border-dashed border-[var(--line,#d9ccb4)] bg-[#fffdf8] px-6 py-8 text-center text-body-sm leading-[1.6] text-[var(--ink-2,#5b5148)]";
 
 /* Read more (dialog) */
-export const rvDialogWrap = "fixed inset-0 z-[1300] grid place-items-center p-4";
-export const rvDialogScrim =
-  "absolute inset-0 cursor-pointer border-0 bg-[rgba(24,20,17,0.45)] backdrop-blur-[4px]";
-export const rvDialog =
-  "relative max-h-[85vh] w-full max-w-[560px] overflow-y-auto rounded-lg bg-[#fffdf8] px-7 pt-7 pb-6 shadow-[0_30px_70px_rgba(0,0,0,0.25)]";
-export const rvDialogClose =
-  "absolute end-4 top-3 cursor-pointer border-0 bg-transparent text-title-lg leading-none text-[var(--ink-2,#5b5148)]";
 export const rvDialogBody = "m-0 text-body leading-[1.75] break-words whitespace-pre-line";
 
 /* Write a review (side panel) */
