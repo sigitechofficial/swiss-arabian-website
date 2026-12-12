@@ -30,13 +30,13 @@ describe("MarketSwitchConfirm", () => {
     const onConfirm = vi.fn();
     render(
       <MarketSwitchConfirm
-        current={{ name: "UAE", flag: "🇦🇪", currency: "AED" }}
-        target={{ name: "Kuwait", flag: "🇰🇼", currency: "KWD" }}
+        current={{ name: "UAE", countryCode: "AE", currency: "AED" }}
+        target={{ name: "Kuwait", countryCode: "KW", currency: "KWD" }}
         onConfirm={onConfirm}
         onCancel={onCancel}
       />,
     );
-    expect(screen.getByRole("heading", { level: 2 }).textContent).toContain("🇰🇼 Kuwait");
+    expect(screen.getByRole("heading", { level: 2 }).textContent).toContain("Change to Kuwait?");
     // The amount sits in its own left-to-right run inside the sentence.
     expect(screen.getByRole("dialog").textContent).toMatch(/Your UAE bag \(3 items, .*991\.95.*\) is kept/);
     expect(screen.getByText(/prices are in KWD/)).toBeInTheDocument();
