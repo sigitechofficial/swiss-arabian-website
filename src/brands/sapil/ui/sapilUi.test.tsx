@@ -1,4 +1,5 @@
 import { fireEvent, render, screen } from "@testing-library/react";
+import { resetOverlayHistory } from "@/lib/layout/overlayHistory";
 import { describe, expect, it, vi } from "vitest";
 import {
   Accordion,
@@ -243,6 +244,20 @@ describe("Sapil UI kit", () => {
     );
     // jsdom has no transitions: it closes at once.
     expect(dialog.open).toBe(false);
+  });
+
+  it("Drawer: Back closes it like every overlay on the site (UAE-G849)", () => {
+    resetOverlayHistory();
+    window.history.replaceState({ page: "bag" }, "");
+    const onClose = vi.fn();
+    render(
+      <Drawer open onClose={onClose} title="Your bag" closeLabel="Close bag">
+        <p>Lines</p>
+      </Drawer>,
+    );
+    expect(window.history.state).toMatchObject({ page: "bag", __overlay: 1 });
+    window.dispatchEvent(new PopStateEvent("popstate", { state: { page: "bag" } }));
+    expect(onClose).toHaveBeenCalledTimes(1);
   });
 
   it("Dialog and Toast render accessible containers", () => {

@@ -6,6 +6,7 @@ import { useEffect, useEffectEvent, useId, useRef, type ReactNode, type RefObjec
 import { CloseIcon, cx } from "./shared";
 import { IconButton } from "./IconButton";
 import { useOverlayLock } from "@/lib/layout/overlayLock";
+import { trackOverlayInHistory } from "@/lib/layout/overlayHistory";
 
 /* ——— focus helpers ——— */
 function useReturnFocus(open: boolean) {
@@ -49,7 +50,9 @@ export type DrawerProps = {
  * A panel that slides in and out on a native modal `<dialog>` (UAE-G373): while open the page
  * behind is inert and Tab stays in the panel; Escape asks to close. The dialog stays mounted so the
  * panel can slide out: it closes once the slide has finished (at once without motion), and stays
- * open if reopened meanwhile. `focusOnOpen` gets focus when it opens.
+ * open if reopened meanwhile. `focusOnOpen` gets focus when it opens. Back closes it (the site's
+ * shared overlay history). It stays its own dialog rather than the shared SideSheet because the bag
+ * keeps its scroll position and stays open across adds, which a sheet mounted only while open loses.
  */
 export function useSlidingModal(
   open: boolean,
@@ -59,7 +62,13 @@ export function useSlidingModal(
   const dialogRef = useRef<HTMLDialogElement>(null);
   const panelRef = useRef<HTMLElement>(null);
   const focusTarget = useEffectEvent(() => focusOnOpen.current);
+  const requestClose = useEffectEvent(() => onClose());
   useOverlayLock(open);
+  // Back (browser or phone) closes it, like every overlay on the site (UAE-G849, owner 2026-12-12).
+  useEffect(() => {
+    if (!open) return;
+    return trackOverlayInHistory(() => requestClose());
+  }, [open]);
   useEffect(() => {
     const dialog = dialogRef.current;
     const panel = panelRef.current;
@@ -114,7 +123,7 @@ export function Drawer({ open, onClose, title, count, closeLabel, ship, footer, 
         aria-hidden="true"
         onClick={onClose}
         className={cx(
-          "fixed inset-0 bg-[rgba(30,27,24,.35)] [transition:opacity_.25s] z-[60]",
+          "fixed inset-0 bg-[var(--brand-overlay-scrim)] [transition:opacity_.25s] z-[60]",
           open ? "opacity-100 pointer-events-auto" : "opacity-0 pointer-events-none",
         )}
       />
