@@ -10,7 +10,7 @@ describe("checkoutTestDataFor", () => {
     });
     expect(data?.shipping.city).toBe("Dubai");
     expect(data?.shipping.emirate).toBe("Dubai");
-    expect(data?.shipping.phone).toBe("+971501234567");
+    expect(data?.shipping.phone).toBe("+971500000101");
     expect(data?.email).toMatch(/@example\.com$/);
   });
 

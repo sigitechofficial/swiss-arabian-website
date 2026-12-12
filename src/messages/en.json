@@ -2686,6 +2686,7 @@
   "cart.drawer.layer": "Layer your scents",
   "cart.drawer.recSize": "50 ml",
   "cart.drawer.updating": "Updating…",
+  "checkout.summary.updatingTotal": "Updating your total…",
   "cart.drawer.viewBag": "View bag",
   "cart.added": "Added to your bag",
   "employee.stage.QUOTED_NOT_APPLIED": "Staff Discount preview only",

@@ -17,7 +17,9 @@ const TEST_DATA: Record<TestDataCountry, CheckoutTestData> = {
     email: "test.order.uae@example.com",
     shipping: {
       fullName: "Test Order UAE",
-      phone: "+971501234567",
+      // A number on dev's reserved test list (CUSTOMER_MASTER_OTP_ACCOUNTS), never a stranger's:
+      // this phone reaches providers (Tabby pre-scoring) and SMS (tester 2026-12-12).
+      phone: "+971500000101",
       address1: "Sheikh Zayed Road, Building 12",
       address2: "Apartment 304 — TEST ORDER, do not ship",
       city: "Dubai",

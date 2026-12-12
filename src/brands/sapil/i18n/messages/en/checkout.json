@@ -241,6 +241,7 @@
   "cardErrNeedsPhone": "Your order has no phone number. Please contact us to finish paying.",
   "cardErrNeedsName": "Your order has no name. Please contact us to finish paying.",
   "cardErrIncomplete": "Enter your card details above to pay.",
+  "updatingTotal": "Updating your total…",
   "cardOrderNumber": "Order {number}",
   "inlineSecuredStripe": "Card details go straight to Stripe. We never store your full card number.",
   "inlineSecuredPaymob": "Card details go straight to Paymob. We never store your full card number.",

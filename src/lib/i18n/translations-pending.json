@@ -231,7 +231,8 @@
       "cart.standardDelivery",
       "promotions.gift.outOfStock",
       "promotions.gift.outOfStockUnnamed",
-      "checkout.stripe.error.cardIncomplete"
+      "checkout.stripe.error.cardIncomplete",
+      "checkout.summary.updatingTotal"
     ],
     "sapil:account": [
       "authSlide1Kicker",
@@ -328,7 +329,8 @@
       "questionTickError",
       "trustFreeFrom",
       "trustFreeFromMethod",
-      "cardErrIncomplete"
+      "cardErrIncomplete",
+      "updatingTotal"
     ],
     "sapil:offers": [
       "otherSavings"
@@ -885,7 +887,8 @@
       "cart.standardDelivery",
       "promotions.gift.outOfStock",
       "promotions.gift.outOfStockUnnamed",
-      "checkout.stripe.error.cardIncomplete"
+      "checkout.stripe.error.cardIncomplete",
+      "checkout.summary.updatingTotal"
     ]
   }
 }

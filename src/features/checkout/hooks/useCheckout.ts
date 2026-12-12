@@ -133,13 +133,29 @@ function sessionMatchesCart(
 }
 
 /**
- * `from-cart` resumes any active session for the cart without re-reading it,
- * so a changed bag needs the old session cancelled before a new one is made.
+ * The session for a changed bag. Resuming the live session (`from-cart`) re-reads the bag: its
+ * lines, prices, offers and totals are rebuilt from the cart, and its address and chosen delivery
+ * and payment are kept (tester 2026-12-12: an add on checkout cancelled the session and made a new
+ * one, so every list and the card form loaded again, ~5 s with the old total showing). Only when
+ * the resumed session still does not match the bag, or cannot be resumed, is it cancelled and a
+ * new one made.
  */
 async function rebuildSession(
   cartId: string,
   stale: CheckoutSessionResponse | null,
+  lines?: CartLine[],
 ): Promise<CheckoutSessionResponse> {
+  if (stale && lines) {
+    const refreshed = await createCheckoutFromCart({ cartId }).catch(() => null);
+    if (
+      refreshed &&
+      refreshed.checkoutSessionId === stale.checkoutSessionId &&
+      !TERMINAL_SESSION_STATUSES.has(refreshed.status) &&
+      sessionMatchesCart(refreshed, lines) !== false
+    ) {
+      return refreshed;
+    }
+  }
   if (stale) {
     try {
       await cancelCheckout(stale.checkoutSessionId, "Bag changed during checkout");
@@ -162,7 +178,7 @@ async function resolveSession(
       const live =
         existing.cartId === cartId && !TERMINAL_SESSION_STATUSES.has(existing.status);
       if (live && sessionMatchesCart(existing, lines) !== false) return existing;
-      if (live) return rebuildSession(cartId, existing);
+      if (live) return rebuildSession(cartId, existing, lines);
     } catch {
       // Stale id — fall through and start fresh.
     }
@@ -172,7 +188,7 @@ async function resolveSession(
   const created = await createCheckoutFromCart({ cartId });
   // A session resumed from another tab may predate a bag change made since.
   return sessionMatchesCart(created, lines) === false
-    ? rebuildSession(cartId, created)
+    ? rebuildSession(cartId, created, lines)
     : created;
 }
 
@@ -205,7 +221,7 @@ async function settleEarlySession(
   if (!session || session.cartId !== cartId || TERMINAL_SESSION_STATUSES.has(session.status)) {
     return resolveSession(cartId, lines);
   }
-  return sessionMatchesCart(session, lines) === false ? rebuildSession(cartId, session) : session;
+  return sessionMatchesCart(session, lines) === false ? rebuildSession(cartId, session, lines) : session;
 }
 
 /**
@@ -263,6 +279,13 @@ export function useCheckout(
   const [selectedDeliveryId, setSelectedDeliveryId] = useState<string | null>(null);
   const [selectedPaymentId, setSelectedPaymentId] = useState<string | null>(null);
   const [status, setStatus] = useState<CheckoutStatus>("loading");
+  /** The session is being brought up to date with a changed bag (same session, new lines/totals). */
+  const [refreshing, setRefreshing] = useState(false);
+  // Read by submit, which must never place an order for the old total (any brand's Pay button).
+  const updatingRef = useRef(false);
+  useEffect(() => {
+    updatingRef.current = cartSyncing || refreshing;
+  }, [cartSyncing, refreshing]);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [orderChanges, setOrderChanges] = useState<OrderChanges | null>(null);
   /** The details last submitted, reused when the shopper accepts the changed order. */
@@ -394,13 +417,18 @@ export function useCheckout(
     if (!checkoutSignatureChanged(sessionSigRef.current, sig)) return;
     sessionSigRef.current = sig;
     const stale = session;
+    const changedLines = lines;
+    setRefreshing(true);
     void (async () => {
       try {
-        const next = await rebuildSession(cartId, stale);
-        setStatus("loading");
+        const next = await rebuildSession(cartId, stale, changedLines);
+        // A new session (the live one could not be refreshed) lists its methods again.
+        if (next.checkoutSessionId !== stale.checkoutSessionId) setStatus("loading");
         adopt(next);
       } catch (e) {
         setErrorMsg(checkoutErrorMessage(e));
+      } finally {
+        setRefreshing(false);
       }
     })();
   }, [cartId, cartSyncing, scopeKey, lines, couponCode, discountTotal, shippingDiscount, giftCardsSig, loyaltySig, session, adopt]);
@@ -603,6 +631,8 @@ export function useCheckout(
   const submitCheckout = useCallback(
     async (values: CheckoutSubmitValues) => {
       if (!session) return;
+      // The bag change is still being priced: pay once the new total is in.
+      if (updatingRef.current) return;
       // The session the order is placed from: a new one when a held order is released below.
       let active = session;
       const delivery = deliveryMethods.find(
@@ -913,7 +943,7 @@ export function useCheckout(
           try {
             cart = await getActiveCart(cartId);
             setCartFromApi(cart);
-            next = await rebuildSession(cartId, active);
+            next = await rebuildSession(cartId, active, useCartStore.getState().lines);
             sessionSigRef.current = commerceSignature(useCartStore.getState().lines);
             adopt(next);
           } catch {
@@ -970,6 +1000,11 @@ export function useCheckout(
 
   return {
     session,
+    /**
+     * The bag changed and the order total is being brought up to date (a line is being added,
+     * changed or removed, then the session refreshed): the summary says so and Pay waits.
+     */
+    updating: cartSyncing || refreshing,
     deliveryMethods,
     paymentMethods,
     selectedDeliveryId,

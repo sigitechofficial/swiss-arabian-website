@@ -68,6 +68,7 @@ export function CheckoutPageView() {
     setSummaryOpen,
     summaryLines,
     leftOutCount,
+    updating,
     missThis,
     canAddToOrder,
     addFromCheckout,
@@ -280,6 +281,7 @@ export function CheckoutPageView() {
                 open={summaryOpen}
                 orderableLines={summaryLines}
                 leftOutCount={leftOutCount}
+                updating={updating}
                 subtotal={subtotal}
                 promoSnapshot={promoSnapshot}
                 currency={currency}
