@@ -4,8 +4,8 @@ import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import { useShopLocale } from "@/lib/i18n/ShopLocaleProvider";
 import { useMarketTimeZone } from "@/lib/storefront/MarketTimeZoneProvider";
 import { dir as textDirection, type ShopLocale } from "@/lib/i18n/locales";
-import { useEffect, useId, useRef, useState, type RefObject } from "react";
-import { createPortal } from "react-dom";
+import { useEffect, useId, useState, type RefObject } from "react";
+import { ContentModal } from "@/components/ui/ContentModal";
 import { LocaleLink } from "@/lib/i18n/LocaleLink";
 import { formatMoney } from "@/lib/format/money";
 import type { CatalogProduct } from "@/features/catalog/constants/catalogProducts";
@@ -19,8 +19,6 @@ import {
   voucherSubline,
 } from "../utils/offerVoucher";
 import { OtherOffersLine } from "./OtherOffersLine";
-import { useHydrated } from "@/hooks/useHydrated";
-import { lockPageForOverlay } from "@/lib/layout/overlayLock";
 
 export function OffersForYou({
   product,
@@ -184,24 +182,8 @@ function OffersDialog({
 }) {
   const t = useShopCopy();
   const titleId = useId();
-  const dialogRef = useRef<HTMLDialogElement>(null);
-  const [closing, setClosing] = useState(false);
   const [toast, setToast] = useState("");
-  // Portal target (document.body) exists only after hydration.
-  const mounted = useHydrated();
   const stamp = offerStamp(offers);
-
-  useEffect(() => {
-    const node = dialogRef.current;
-    if (!node) return;
-    if (!node.open) node.showModal();
-    node.querySelector<HTMLElement>("[data-offer-close]")?.focus();
-    const unlock = lockPageForOverlay();
-    return () => {
-      unlock();
-      if (node.open) node.close();
-    };
-  }, [mounted]);
 
   useEffect(() => {
     if (!toast) return;
@@ -209,18 +191,7 @@ function OffersDialog({
     return () => window.clearTimeout(timer);
   }, [toast]);
 
-  const requestClose = () => {
-    if (closing) return;
-    const reduce = window.matchMedia(
-      "(prefers-reduced-motion: reduce)",
-    ).matches;
-    if (reduce) {
-      onClose();
-      return;
-    }
-    setClosing(true);
-    window.setTimeout(onClose, 200);
-  };
+  const requestClose = onClose;
 
   const copyCode = async (code: string) => {
     try {
@@ -231,44 +202,23 @@ function OffersDialog({
     }
   };
 
-  if (!mounted) return null;
-
-  return createPortal(
-    <dialog
-      ref={dialogRef}
-      id="pdp-offers-dialog"
-      dir={textDirection(locale)}
-      aria-labelledby={titleId}
-      data-closing={closing ? "" : undefined}
-      className="offer-dialog z-[1400] m-auto h-fit max-h-[min(84vh,760px)] w-[min(560px,calc(100%-2rem))] overflow-hidden rounded-[14px] border-0 bg-[#FFF8EC] p-0 text-[#211B17] shadow-[0_28px_70px_rgba(24,20,17,0.28)] open:animate-offer-pop data-closing:animate-offer-out motion-reduce:animate-none max-[640px]:mt-auto max-[640px]:mb-0 max-[640px]:max-h-[88vh] max-[640px]:w-full max-[640px]:rounded-t-2xl max-[640px]:rounded-b-none max-[640px]:open:animate-offer-sheet max-[640px]:data-closing:animate-offer-sheet-out max-[640px]:pb-[env(safe-area-inset-bottom)]"
-      onCancel={(event) => {
-        event.preventDefault();
-        requestClose();
-      }}
-      onMouseDown={(event) => {
-        const node = dialogRef.current;
-        if (!node) return;
-        const rect = node.getBoundingClientRect();
-        const inside =
-          event.clientX >= rect.left &&
-          event.clientX <= rect.right &&
-          event.clientY >= rect.top &&
-          event.clientY <= rect.bottom;
-        if (!inside) requestClose();
-      }}
-      onClick={(event) => {
-        const link = (event.target as HTMLElement).closest("a[href]");
-        if (
-          link instanceof HTMLAnchorElement &&
-          (link.getAttribute("href") ?? "").startsWith("#")
-        )
-          requestClose();
-      }}
-    >
-      <div className="flex max-h-[min(84vh,760px)] flex-col max-[640px]:max-h-[88vh]">
-        <header className="relative bg-[#8A4332] px-5 pt-5 pb-4 text-[#FFF8EC]">
+  // The site's one content modal (owner 2026-12-12): the shared behaviour (Back closes, focus
+  // returns) and each brand's look; the offer stamp header takes the brand's accent.
+  return (
+    <ContentModal onClose={requestClose} label={t("promo.waysToSave", { count: offers.length })} size="md" closeLabel={t("promo.close")} bare>
+      <div
+        id="pdp-offers-dialog"
+        dir={textDirection(locale)}
+        aria-labelledby={titleId}
+        className="relative flex min-h-0 flex-col"
+        onClick={(event) => {
+          const link = (event.target as HTMLElement).closest("a[href]");
+          if (link instanceof HTMLAnchorElement && (link.getAttribute("href") ?? "").startsWith("#")) requestClose();
+        }}
+      >
+        <header className="relative bg-[var(--brand-accent)] px-5 pt-5 pe-16 pb-4 text-[var(--brand-on-accent)]">
           <div className="flex items-start gap-3">
-            <span className="inline-flex min-h-11 shrink-0 items-center rounded-xl bg-[#FFF8EC] px-3 font-[family-name:var(--font-display)] text-body-lg leading-none text-[#8A4332]">
+            <span className="inline-flex min-h-11 shrink-0 items-center rounded-xl bg-[var(--brand-on-accent)] px-3 font-[family-name:var(--brand-font-heading,var(--font-display))] text-body-lg leading-none text-[var(--brand-accent)]">
               {stamp
                 ? t(stamp.upTo ? "promo.upToPercentOff" : "promo.percentOff", { percent: stamp.percent })
                 : t("promo.offerCount", { count: offers.length })}
@@ -283,34 +233,14 @@ function OffersDialog({
               >
                 {t("promo.waysToSave", { count: offers.length })}
               </h2>
-              <p className="m-0 mt-1 line-clamp-2 text-label text-[#FFF8EC]/85">
+              <p className="m-0 mt-1 line-clamp-2 text-label opacity-85">
                 {t("promo.onProduct", { title: product.title })}
               </p>
             </div>
-            <button
-              type="button"
-              data-offer-close
-              className="grid size-11 shrink-0 cursor-pointer place-items-center rounded-full border border-[#FFF8EC] bg-transparent text-[#FFF8EC]"
-              aria-label={t("promo.close")}
-              onClick={requestClose}
-            >
-              <svg
-                viewBox="0 0 20 20"
-                className="size-4"
-                fill="none"
-                aria-hidden="true"
-              >
-                <path
-                  d="M5 5l10 10M15 5 5 15"
-                  stroke="currentColor"
-                  strokeWidth="1.6"
-                />
-              </svg>
-            </button>
           </div>
           <span
             aria-hidden="true"
-            className="pointer-events-none absolute inset-x-4 bottom-0 border-b border-dashed border-[#FFF8EC]/80"
+            className="pointer-events-none absolute inset-x-4 bottom-0 border-b border-dashed border-current opacity-80"
           />
         </header>
         <ul className="m-0 min-h-0 flex-1 list-none overflow-y-auto p-0">
@@ -323,17 +253,16 @@ function OffersDialog({
             />
           ))}
         </ul>
+        {toast ? (
+          <p
+            className="pointer-events-none absolute inset-x-0 bottom-4 z-10 mx-auto w-fit rounded-full bg-[var(--brand-ink)] px-3 py-2 text-caption text-[var(--brand-surface)]"
+            role="status"
+          >
+            {toast}
+          </p>
+        ) : null}
       </div>
-      {toast ? (
-        <p
-          className="pointer-events-none absolute inset-x-0 bottom-4 z-10 mx-auto w-fit rounded-full bg-[#211B17] px-3 py-2 text-caption text-[#FFF8EC]"
-          role="status"
-        >
-          {toast}
-        </p>
-      ) : null}
-    </dialog>,
-    document.body,
+    </ContentModal>
   );
 }
 

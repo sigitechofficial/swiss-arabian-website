@@ -64,7 +64,7 @@
   "features/orders/components/PurchaseHistoryPageView.tsx": 3,
   "features/payments/components/PaymentMethodCard.tsx": 1,
   "features/payments/components/PaymentsPageView.tsx": 2,
-  "features/promotions/components/OffersForYou.tsx": 53,
+  "features/promotions/components/OffersForYou.tsx": 41,
   "features/promotions/components/OfferShop.tsx": 22,
   "features/promotions/components/ProductCompanions.tsx": 6,
   "features/promotions/components/PromotionOffers.tsx": 6,
