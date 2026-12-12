@@ -138,23 +138,3 @@ export function deliveryRowValue(input: {
   if (Number.isFinite(fee)) return fee > 0 ? money(fee, currency) : t("bag.deliveryFree");
   return t("bag.deliveryAtCheckout");
 }
-
-/**
- * The codes of the bundle offers a line is part of (the applied offers whose set-bundle lines name
- * it). Their pill already says the line is in the bundle and what it saves, so the line's offer tags
- * leave them out: one tag per offer per line (QA-132).
- */
-export function bundleOfferCodes(
-  snapshot: PromotionSnapshotV1 | null | undefined,
-  line: { cartItemId?: string | null; sku?: string | null },
-): string[] {
-  const codes: string[] = [];
-  for (const applied of snapshot?.applied ?? []) {
-    const progress = applied.metadata?.setBundle as { lines?: Array<{ ref?: string | null; sku?: string | null }> } | undefined;
-    const inBundle = (progress?.lines ?? []).some((row) =>
-      line.cartItemId ? row.ref === line.cartItemId : Boolean(line.sku && row.sku === line.sku),
-    );
-    if (inBundle && applied.code) codes.push(applied.code);
-  }
-  return codes;
-}

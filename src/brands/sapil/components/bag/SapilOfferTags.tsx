@@ -10,24 +10,22 @@ import type { SapilMoney } from "../commerce/shared";
 
 /**
  * Which offer changed a line's price (QA-85, the owner: "see the promotion with each product"): the
- * shared LineOfferTags (server allocations, names in the page's language), set in Sapil's type.
+ * shared LineOfferTags (server allocations, names in the page's language), set in Sapil's type. It
+ * leaves out the bundle a line is part of, which the line's bundle pill names (QA-132, shared rule).
  */
 export function SapilLineOfferTags({
   snapshot,
   line,
   currency,
-  exclude = [],
 }: {
   snapshot: PromotionSnapshotV1 | null | undefined;
   line: { cartItemId?: string | null; sku?: string | null } | undefined;
   currency: string | null | undefined;
-  /** offers this line already names another way (its bundle pill): not tagged twice (QA-132) */
-  exclude?: readonly string[];
 }) {
   if (!line) return null;
   return (
     <LineOfferTags
-      snapshot={withoutOffers(snapshot, exclude)}
+      snapshot={snapshot}
       line={line}
       currency={currency ?? null}
       className="mb-[4px] !text-[12px] !leading-[1.4] !text-sapil-ok font-[500] font-sapil-sans"
@@ -50,20 +48,6 @@ export function useSapilSavings(
   if (saving == null || !currency) return null;
   // No minus: "Total savings ⃃47.25" is an amount saved, not a deduction (QA-133, both brands).
   return { label: shop("promotions.totalSavings"), value: money(saving, currency) };
-}
-
-/** The snapshot with the given offers' parts left out of the line allocations (the saving totals are not touched). */
-export function withoutOffers(
-  snapshot: PromotionSnapshotV1 | null | undefined,
-  codes: readonly string[],
-): PromotionSnapshotV1 | null | undefined {
-  if (!snapshot || !codes.length) return snapshot;
-  return {
-    ...snapshot,
-    lineAllocations: (snapshot.lineAllocations ?? []).map((row) =>
-      row.parts ? { ...row, parts: row.parts.filter((part) => !codes.includes(part.code)) } : row,
-    ),
-  };
 }
 
 /** A line's bundle pill: the shared wording (QA-122, "Part of a bundle · 15% off"), in Sapil's navy. */

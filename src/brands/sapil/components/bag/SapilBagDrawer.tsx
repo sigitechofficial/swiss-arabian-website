@@ -15,7 +15,7 @@ import { useSapilCopy } from "../../i18n/SapilCopy";
 import { SapilLink, useSapilMoney } from "../commerce/shared";
 import { BusyAmount } from "@/components/ui/BusyContent";
 import { SapilLineOfferTags, useSapilSavings } from "./SapilOfferTags";
-import { bundleOfferCodes, toBagGiftData, toBagLineData, toFreeDelivery, deliveryRowValue } from "./bagData";
+import { toBagGiftData, toBagLineData, toFreeDelivery, deliveryRowValue } from "./bagData";
 import { SapilBagDrawerView } from "./SapilBagDrawerView";
 import { SapilPromoProgress } from "./SapilPromoProgress";
 import { SapilAppliedOffers } from "./SapilAppliedOffers";
@@ -68,7 +68,6 @@ export function SapilBagDrawer() {
         snapshot={bag.promotions}
         line={byKey.get(line.key)}
         currency={bag.currency}
-        exclude={bundleOfferCodes(bag.promotions, byKey.get(line.key) ?? {})}
       />
     ),
   }));
