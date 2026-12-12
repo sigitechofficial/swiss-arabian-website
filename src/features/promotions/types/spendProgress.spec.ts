@@ -26,3 +26,12 @@ describe("readOfferSpendProgress (UAE-G448)", () => {
     ).toEqual([]);
   });
 });
+
+describe("bagState (the bag without the product on the page)", () => {
+  it("is read when the server sends a known state, left out otherwise", () => {
+    const base = { campaignCode: "G", state: "UNLOCKED", currencyCode: "AED", threshold: "250.00", spent: "250.00", remaining: "0.00", productCounts: true };
+    expect(readOfferSpendProgress({ offers: [{ ...base, bagState: "IN_PROGRESS" }] })[0].bagState).toBe("IN_PROGRESS");
+    expect(readOfferSpendProgress({ offers: [{ ...base, bagState: "WHATEVER" }] })[0]).not.toHaveProperty("bagState");
+    expect(readOfferSpendProgress({ offers: [base] })[0]).not.toHaveProperty("bagState");
+  });
+});

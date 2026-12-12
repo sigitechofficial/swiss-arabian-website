@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { readPromotionDiscovery } from "../types/discovery";
-import { mapDiscoveryOffers, offersLedByProduct } from "./offerVoucher";
+import { mapDiscoveryOffers, offersLedByProduct, spendProgressBar } from "./offerVoucher";
 
 const t = ((key: string, values?: Record<string, unknown>) =>
   values?.date ? `${key}:${String(values.date)}` : key) as Parameters<typeof mapDiscoveryOffers>[1];
@@ -136,5 +136,30 @@ describe("a code offer's voucher says how to use the code (UAE-G197)", () => {
   it("keeps the offer's own line for an automatic offer", () => {
     const [card] = mapDiscoveryOffers(read("AUTOMATIC", "Add any piece."), t);
     expect(card.text).toBe("20% off every piece.");
+  });
+});
+
+describe("\"Offer unlocked\" is the bag's own state, not the bag plus this product (tester 2026-12-13)", () => {
+  const tr = ((key: string) => key) as Parameters<typeof spendProgressBar>[1];
+  const fmt = (amount: number, currency: string) => `${currency} ${amount}`;
+  const row = (bagState?: "UNLOCKED" | "IN_PROGRESS" | "SPEND_MET") => ({
+    campaignCode: "GIFT250",
+    state: "UNLOCKED" as const,
+    currencyCode: "AED",
+    threshold: 250,
+    spent: 250,
+    remaining: 0,
+    productCounts: true,
+    ...(bagState ? { bagState } : {}),
+  });
+
+  it("the bag alone below the goal: adding this product unlocks it", () => {
+    expect(spendProgressBar(row("IN_PROGRESS"), tr, fmt).label).toBe("promo.unlocksWithThis");
+    expect(spendProgressBar(row("SPEND_MET"), tr, fmt).label).toBe("promo.unlocksWithThis");
+  });
+
+  it("the bag already there: unlocked; an older server without bagState keeps its word", () => {
+    expect(spendProgressBar(row("UNLOCKED"), tr, fmt).label).toBe("promo.unlocked");
+    expect(spendProgressBar(row(), tr, fmt).label).toBe("promo.unlocked");
   });
 });

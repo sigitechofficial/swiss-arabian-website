@@ -3,6 +3,7 @@ import { cleanup, fireEvent, render, screen, within } from "@testing-library/rea
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { useUiStore } from "@/stores/useUiStore";
 import { readApplicablePromotions } from "../types/promotions";
+import { readPromotionDiscovery } from "../types/discovery";
 import { PromotionProgressRail } from "./PromotionProgressRail";
 
 vi.mock("next/navigation", () => ({
@@ -13,6 +14,10 @@ vi.mock("next/navigation", () => ({
 const api = vi.hoisted(() => ({ data: null as unknown }));
 vi.mock("../hooks/useApplicablePromotions", () => ({
   useApplicablePromotions: () => ({ data: api.data }),
+}));
+const discovery = vi.hoisted(() => ({ data: null as unknown }));
+vi.mock("../hooks/usePromotionDiscovery", () => ({
+  usePromotionDiscovery: () => ({ data: discovery.data }),
 }));
 
 /** The SA dev bag of 2026-12-13: AED 240, free Standard Delivery from 250, three spend goals. */
@@ -62,6 +67,7 @@ function show(surface: "drawer" | "cart" | "checkout") {
 afterEach(() => {
   cleanup();
   api.data = null;
+  discovery.data = null;
 });
 
 describe("bag goals (owner 2026-12-13: free delivery line missing, offer line lifeless)", () => {
@@ -102,5 +108,24 @@ describe("bag goals (owner 2026-12-13: free delivery line missing, offer line li
     const { container } = show("drawer");
     expect(container.querySelectorAll("[role=progressbar]")).toHaveLength(1);
     expect(container.querySelector("a[data-goal=GWP_250]")).not.toBeNull();
+  });
+
+  it("each goal reads like the offers sheet: its kind and the offer's name, then the next step (owner 2026-12-13)", () => {
+    api.data = bag(inProgress);
+    discovery.data = readPromotionDiscovery({
+      offers: [
+        { campaignId: "g", campaignCode: "GWP_250", mechanic: "GWP", publicTitle: "Spend 250, free gift" },
+        { campaignId: "o", campaignCode: "OD_300", mechanic: "PERCENT", publicTitle: "Spend 300, 10% off" },
+      ],
+    });
+    const { container } = show("drawer");
+    const goal = container.querySelector<HTMLElement>("a[data-goal=GWP_250]")!;
+    expect(within(goal).getByText("Spend 250, free gift")).toBeInTheDocument();
+    expect(within(goal).getByText("Gift")).toBeInTheDocument();
+    expect(goal.textContent).toContain("more to unlock Free Gift");
+    // Free delivery in the same frame, with its kind.
+    expect(screen.getByText("Delivery")).toBeInTheDocument();
+    // A goal whose offer is not in the list still shows its sentence.
+    expect(container.querySelector("a[data-goal=TIER]")?.textContent).toContain("away from 10% off");
   });
 });

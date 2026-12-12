@@ -69,8 +69,13 @@ export function spendProgressBar(
   t: Translator,
   fmt: (amount: number, currencyCode: string) => string,
 ): OfferProgress {
+  // "Unlocked" is the bag's own state: when only the bag plus this product reaches it, adding the
+  // product is what unlocks it (tester 2026-12-13: a ⃃240 bag read "Offer unlocked" for ⃃250 and ⃃300).
+  const projected = progress.bagState != null && progress.bagState !== "UNLOCKED";
   const label =
-    progress.state === "UNLOCKED"
+    progress.state === "UNLOCKED" && projected
+      ? t("promo.unlocksWithThis")
+      : progress.state === "UNLOCKED"
       ? t("promo.unlocked")
       : progress.state === "SPEND_MET"
         ? t("promo.spendGoalMet")

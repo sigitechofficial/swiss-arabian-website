@@ -256,7 +256,8 @@
       "promo.tag.tiers",
       "promo.tag.code",
       "market.countryPrompt.close",
-      "promotions.goals.more"
+      "promotions.goals.more",
+      "promo.unlocksWithThis"
     ],
     "sapil:account": [
       "authSlide1Kicker",
@@ -945,7 +946,8 @@
       "promo.tag.tiers",
       "promo.tag.code",
       "market.countryPrompt.close",
-      "promotions.goals.more"
+      "promotions.goals.more",
+      "promo.unlocksWithThis"
     ]
   }
 }

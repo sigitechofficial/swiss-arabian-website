@@ -12,6 +12,11 @@ import { formatMoney } from "@/lib/format/money";
 import { LocaleLink } from "@/lib/i18n/LocaleLink";
 import { useUiStore } from "@/stores/useUiStore";
 import { ChevronRight } from "lucide-react";
+import { usePromotionDiscovery } from "../hooks/usePromotionDiscovery";
+import { mapDiscoveryOffers } from "../utils/offerVoucher";
+import type { PdpOffer } from "../types/offerVoucher";
+import { OfferGlyph } from "./OfferGlyph";
+import { iconWell } from "./OffersForYou";
 import {
   promoMark,
   promoMarkComplete,
@@ -38,6 +43,12 @@ export function PromotionProgressRail({
   usePromotionProgressTracking(progress, data?.promotions.context.zoneCode ?? null, surface);
   const t = useShopCopy();
   // QA-128: the free gifts in the bag, by their catalogue names, for "Free gift unlocked: …".
+  // The bag's goals read like the offers sheet (owner 2026-12-13: "in offers for you the user has
+  // clarity, in the cart none"): each goal is matched to its offer for its kind, icon and name.
+  const discovery = usePromotionDiscovery();
+  const offerByCode = new Map(
+    mapDiscoveryOffers(discovery.data?.offers ?? [], t).map((offer) => [offer.id.toUpperCase(), offer]),
+  );
   const giftNames = useGiftAwards(data?.promotions ?? null, data?.promotions.context.currencyCode ?? null)
     .views.flatMap((view) => (view.kind === "awarded" ? view.gifts.map((gift) => gift.title) : []));
 
@@ -123,6 +134,7 @@ export function PromotionProgressRail({
     const note = view.note;
     const rewardMarks = progress.marks.some((mark) => mark.rewardType);
     // The other money goals, each its own way to save (the quantity nudge is the note; conflicts stay out).
+    const offerOf = (code: string) => offerByCode.get(code.toUpperCase());
     const moreGoals = progress.secondary.filter(
       (line) => line.campaignCode && line.mechanic !== "CONFLICT" && line.mechanic !== "QUANTITY",
     );
@@ -136,6 +148,7 @@ export function PromotionProgressRail({
           ) : (
             <GoalLine
               line={progress.primary}
+              offer={offerOf(progress.primary.campaignCode)}
               meter={progress.marks.length === 0 && meter != null && !methodGap ? meter : null}
             />
           )
@@ -191,7 +204,7 @@ export function PromotionProgressRail({
             })}
           </ol>
         ) : null}
-        {moreGoals.length > 0 ? <MoreGoals lines={moreGoals} /> : null}
+        {moreGoals.length > 0 ? <MoreGoals lines={moreGoals} offerOf={offerOf} /> : null}
         {note ? (
           <p className="m-0 mt-2 text-caption text-[#6f6152]">{note}</p>
         ) : null}
@@ -288,18 +301,52 @@ function Emphasised({ message }: { message: string }) {
  * interactive at all and looks lifeless"): what it unlocks as an icon, the server's sentence with the
  * amount in bold, its own bar that moves as the bag changes, and the offer's page behind the whole row.
  */
-function GoalLine({ line, meter, compact = false }: { line: ProgressRailLine; meter: number | null; compact?: boolean }) {
+function GoalLine({
+  line,
+  offer,
+  meter,
+  compact = false,
+}: {
+  line: ProgressRailLine;
+  /** The offer this goal belongs to (kind, icon, name), as the offers sheet shows it. */
+  offer?: PdpOffer;
+  meter: number | null;
+  compact?: boolean;
+}) {
   const setCartOpen = useUiStore((s) => s.setCartOpen);
   const body = (
     <>
-      <span
-        className={`grid shrink-0 place-items-center rounded-full bg-copper/12 text-copper ${compact ? "size-6" : "size-8"}`}
-        aria-hidden="true"
-      >
-        <RewardMarkIcon type={line.rewardType ?? "FIXED_AMOUNT"} done={false} />
-      </span>
-      <span className="min-w-0 flex-1">
-        <span className={`block font-sans leading-snug text-[var(--ink)] ${compact ? "text-caption" : "text-label"}`}>
+      {offer ? (
+        <span
+          className={`grid shrink-0 place-items-center rounded-full ${iconWell[offer.icon]} ${compact ? "size-8 [&_svg]:size-3.5" : "size-10"}`}
+          aria-hidden="true"
+        >
+          <OfferGlyph icon={offer.icon} />
+        </span>
+      ) : (
+        <span
+          className={`grid shrink-0 place-items-center rounded-full bg-copper/12 text-copper ${compact ? "size-6" : "size-8"}`}
+          aria-hidden="true"
+        >
+          <RewardMarkIcon type={line.rewardType ?? "FIXED_AMOUNT"} done={false} />
+        </span>
+      )}
+      <span className="flex min-w-0 flex-1 flex-col">
+        {offer ? (
+          // What it is, then what to do: kind and name as on the offers sheet, the server's next
+          // step under the bar ("Add ⃃10 more to unlock Free Gift").
+          <>
+            <span className="block font-sans text-caption leading-tight font-bold tracking-[0.12em] text-copper uppercase">
+              {offer.tag}
+            </span>
+            <span className={`mt-0.5 block font-sans leading-snug font-semibold text-[var(--ink)] ${compact ? "text-label" : "text-body-sm"}`}>
+              {offer.title}
+            </span>
+          </>
+        ) : null}
+        <span
+          className={`block font-sans leading-snug ${offer ? "text-[var(--ink-2)]" : "text-[var(--ink)]"} ${compact || offer ? "text-caption" : "text-label"} ${offer && meter == null ? "mt-0.5" : ""} ${offer && meter != null ? "order-last mt-1" : ""}`}
+        >
           <Emphasised message={line.message} />
         </span>
         {meter != null ? (
@@ -343,7 +390,13 @@ function GoalLine({ line, meter, compact = false }: { line: ProgressRailLine; me
 }
 
 /** The bag's other goals behind one line ("2 more ways to save"), each a link to its offer. */
-function MoreGoals({ lines }: { lines: ProgressRailLine[] }) {
+function MoreGoals({
+  lines,
+  offerOf,
+}: {
+  lines: ProgressRailLine[];
+  offerOf: (code: string) => PdpOffer | undefined;
+}) {
   const t = useShopCopy();
   return (
     <details className="group/more mt-1">
@@ -353,7 +406,7 @@ function MoreGoals({ lines }: { lines: ProgressRailLine[] }) {
       </summary>
       <div className="mt-1">
         {lines.map((line) => (
-          <GoalLine key={`${line.campaignCode}:${line.message}`} line={line} meter={null} compact />
+          <GoalLine key={`${line.campaignCode}:${line.message}`} line={line} offer={offerOf(line.campaignCode)} meter={null} compact />
         ))}
       </div>
     </details>
