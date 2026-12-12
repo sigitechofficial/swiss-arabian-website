@@ -18,7 +18,6 @@ import {
 } from "../utils/paymobThreeDs";
 import { englishTranslator, type Translator } from "@/lib/i18n/messages";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
-import { useOverlayLock } from "@/lib/layout/overlayLock";
 
 /** Why the 3-D Secure step did not finish (each brand words it). */
 export type PaymobThreeDsError = "cancelled" | "declined" | "unconfirmed";
@@ -158,11 +157,6 @@ export function usePaymobThreeDsModal(
       />
     ) : null,
   };
-}
-
-/** While the overlay is open the page behind it does not scroll. */
-export function useLockPageScroll() {
-  useOverlayLock(true);
 }
 
 /**
