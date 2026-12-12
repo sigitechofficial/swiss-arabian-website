@@ -14,6 +14,7 @@ import { useSapilCopy } from "../../i18n/SapilCopy";
 import { Button, EYEBROW, ProductCard, Serif, SummaryRow, Wrap, cx } from "../../ui";
 import { SapilLink, SapilSkeleton, useSapilMoney } from "../../components/commerce/shared";
 import { SapilStatePanel } from "../../components/states/SapilStatePanel";
+import { buttonClass } from "../../ui/Button";
 import { sapilMoneyOptions } from "../../components/shared/money";
 
 function OfferSkeleton({ label }: { label: string }) {
@@ -188,32 +189,38 @@ export function SapilOfferPage({ code }: { code: string }) {
             </ol>
           </section>
           <aside className="flex flex-col rounded-[24px] bg-sapil-white p-[20px] shadow-sapil">
-            {offer.subtotal != null && offer.total != null ? (
-              <>
-                <SummaryRow label={t("offers.initial")} value={amount(offer.subtotal)} />
-                {/* This offer's own saving only; other offers apply in the bag (QA-108). */}
-                {offer.savingRows.map((row) => (
-                  <SummaryRow
-                    key={row.kind}
-                    variant="save"
-                    label={shop.offer.badge || shop.copy.saving || t("offers.saving")}
-                    value={
-                      <span dir="ltr">
-                        −{row.amount != null ? amount(row.amount) : formatPriceText(row.text, sapilMoneyOptions(locale))}
-                      </span>
-                    }
-                  />
-                ))}
-                <p id={statusId} aria-live="polite" aria-busy={offer.pending} className="my-[6px] text-[13px] text-sapil-ink-2">
-                  {progress}
-                </p>
-                <SummaryRow variant="total" label={t("offers.total")} value={amount(offer.total)} />
-              </>
+            {/* QA-116b: one shape from the first load (rows with placeholder bars until the first quote,
+                the saving row's place kept, a two-line status), so a pick never changes the box's height
+                and moves the products under it. */}
+            <SummaryRow label={t("offers.initial")} value={amount(offer.subtotal)} />
+            {offer.savingRows.length > 0 ? (
+              // This offer's own saving only; other offers apply in the bag (QA-108).
+              offer.savingRows.map((row) => (
+                <SummaryRow
+                  key={row.kind}
+                  variant="save"
+                  label={shop.offer.badge || shop.copy.saving || t("offers.saving")}
+                  value={
+                    <span dir="ltr">
+                      −{row.amount != null ? amount(row.amount) : formatPriceText(row.text, sapilMoneyOptions(locale))}
+                    </span>
+                  }
+                />
+              ))
             ) : (
-              <p id={statusId} aria-live="polite" aria-busy={offer.pending} className="text-[14px] text-sapil-ink-2 mb-[12px]">
-                {progress}
-              </p>
+              <div aria-hidden="true" className="invisible">
+                <SummaryRow variant="save" label={shop.offer.badge || t("offers.saving")} value={<span dir="ltr">−{amount(null)}</span>} />
+              </div>
             )}
+            <p
+              id={statusId}
+              aria-live="polite"
+              aria-busy={offer.pending}
+              className="my-[6px] min-h-[2lh] text-[13px] leading-[1.4] text-sapil-ink-2"
+            >
+              {progress}
+            </p>
+            <SummaryRow variant="total" label={t("offers.total")} value={amount(offer.total)} />
             {offer.addFailed ? (
               <p role="alert" className="text-[13px] text-sapil-sale mb-[8px]">
                 {t("offers.addFailed")}
@@ -273,27 +280,52 @@ export function SapilOfferPage({ code }: { code: string }) {
                         badge={product.inStock ? undefined : t("offers.soldOut")}
                         LinkComponent={SapilLink}
                       />
-                      {repeats && selected ? (
-                        <div className="mt-[12px] flex h-[44px] w-full items-center justify-between rounded-full border border-sapil-accent bg-sapil-white text-sapil-accent">
+                      {repeats ? (
+                        // One control per card whose add button is the same element before and after the
+                        // first pick (it becomes the stepper's "+"), so keyboard focus stays on it and the
+                        // page doesn't move (tester on dev: a swapped-in stepper dropped focus to <body> and
+                        // scrolled 78px). The − and the count join it once the product is in the bundle.
+                        <div
+                          className={cx(
+                            "mt-[12px] flex h-[44px] w-full items-center justify-between",
+                            selected && "rounded-full border border-sapil-accent bg-sapil-white text-sapil-accent",
+                          )}
+                        >
+                          {selected ? (
+                            <button
+                              type="button"
+                              className="grid size-[44px] shrink-0 place-items-center rounded-full text-[18px] leading-none hover:bg-sapil-accent-soft"
+                              aria-label={shared("bundle.removeOne", { name: product.title })}
+                              onClick={() => offer.removeSelection(group.id, product.sku)}
+                            >
+                              −
+                            </button>
+                          ) : null}
+                          {selected ? (
+                            <span className="min-w-0 truncate text-[13px] font-[600]" aria-live="polite">
+                              {shared("bundle.inBundle", { count })}
+                            </span>
+                          ) : null}
                           <button
                             type="button"
-                            className="grid size-[44px] shrink-0 place-items-center rounded-full text-[18px] leading-none hover:bg-sapil-accent-soft"
-                            aria-label={shared("bundle.removeOne", { name: product.title })}
-                            onClick={() => offer.removeSelection(group.id, product.sku)}
+                            className={cx(
+                              selected
+                                ? "grid size-[44px] shrink-0 place-items-center rounded-full text-[18px] leading-none hover:bg-sapil-accent-soft aria-disabled:cursor-not-allowed aria-disabled:opacity-35 aria-disabled:hover:bg-transparent"
+                                : cx(buttonClass("add"), "w-full disabled:opacity-50 disabled:cursor-not-allowed"),
+                            )}
+                            aria-label={selected ? shared("bundle.addOne", { name: product.title }) : undefined}
+                            // Once picked, a full group makes the "+" aria-disabled, not disabled: a disabled
+                            // button drops keyboard focus to the page (the 3rd pick lost focus on dev).
+                            aria-disabled={selected && (full || !product.inStock) ? true : undefined}
+                            // Says why it does nothing: the box's status ("Your selection is ready to add.").
+                            aria-describedby={selected && (full || !product.inStock) ? statusId : undefined}
+                            disabled={selected ? undefined : disabled}
+                            onClick={() => {
+                              if (selected && (full || !product.inStock)) return;
+                              offer.choose(group, product);
+                            }}
                           >
-                            −
-                          </button>
-                          <span className="min-w-0 truncate text-[13px] font-[600]" aria-live="polite">
-                            {shared("bundle.inBundle", { count })}
-                          </span>
-                          <button
-                            type="button"
-                            className="grid size-[44px] shrink-0 place-items-center rounded-full text-[18px] leading-none hover:bg-sapil-accent-soft disabled:cursor-not-allowed disabled:opacity-35"
-                            aria-label={shared("bundle.addOne", { name: product.title })}
-                            disabled={full || !product.inStock}
-                            onClick={() => offer.choose(group, product)}
-                          >
-                            +
+                            {selected ? "+" : !product.inStock ? t("offers.soldOut") : t("offers.add")}
                           </button>
                         </div>
                       ) : (
