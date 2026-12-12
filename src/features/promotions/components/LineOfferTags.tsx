@@ -1,6 +1,7 @@
 "use client";
 
 import { formatMoney } from "@/lib/format/money";
+import { bundleOfferCodesFor } from "../utils/setBundlePresentation";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import { useShopLocale } from "@/lib/i18n/ShopLocaleProvider";
 import { shopperLabel } from "../utils/shopperLabel";
@@ -29,7 +30,11 @@ export function LineOfferTags({
   const allocation = (snapshot?.lineAllocations ?? []).find((row) =>
     line.cartItemId ? row.ref === line.cartItemId : Boolean(line.sku && row.sku === line.sku),
   );
-  const parts = (allocation?.parts ?? []).filter((part) => Number(part.amount) > 0);
+  // A bundle offer is named by the line's bundle pill, not tagged again (QA-132).
+  const bundleCodes = bundleOfferCodesFor(snapshot, line);
+  const parts = (allocation?.parts ?? []).filter(
+    (part) => Number(part.amount) > 0 && !bundleCodes.includes(part.code),
+  );
   if (!parts.length) return null;
   const shown = parts.slice(0, 2);
   const more = parts.length - shown.length;
