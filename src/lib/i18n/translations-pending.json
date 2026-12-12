@@ -241,7 +241,9 @@
       "checkout.orderChanged.pay",
       "market.switchConfirm.bagKept",
       "market.switchConfirm.currency",
-      "market.switchConfirm.stay"
+      "market.switchConfirm.stay",
+      "checkout.pay.waitingForCardForm",
+      "checkout.pay.cardFormDidNotLoad"
     ],
     "sapil:account": [
       "authSlide1Kicker",
@@ -340,7 +342,9 @@
       "trustFreeFromMethod",
       "cardErrIncomplete",
       "updatingTotal",
-      "totalChangedReenter"
+      "totalChangedReenter",
+      "waitingForCardForm",
+      "cardFormDidNotLoad"
     ],
     "sapil:offers": [
       "otherSavings"
@@ -907,7 +911,9 @@
       "checkout.orderChanged.pay",
       "market.switchConfirm.bagKept",
       "market.switchConfirm.currency",
-      "market.switchConfirm.stay"
+      "market.switchConfirm.stay",
+      "checkout.pay.waitingForCardForm",
+      "checkout.pay.cardFormDidNotLoad"
     ]
   }
 }

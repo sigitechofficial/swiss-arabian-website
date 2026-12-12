@@ -2,7 +2,7 @@
 
 import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { pollUntilPaymentSettles } from "../api/orders.service";
-import { loadPaymobPixel } from "../utils/paymobPixel";
+import { loadPaymobPixel, resetPaymobPixel } from "../utils/paymobPixel";
 import { finishPaidCheckout } from "../utils/paymobThreeDs";
 import { setInlineCardFormStatus } from "../utils/inlineCardState";
 
@@ -29,8 +29,11 @@ export function useInlinePaymobCard({
   customStyle: Record<string, unknown>;
 }) {
   const [failed, setFailed] = useState(false);
+  // "Try again" after a failed load starts the form again (tester 2026-12-12: a disabled Pay alone
+  // was a dead end).
+  const [attempt, setAttempt] = useState(0);
   // Which card form has loaded: a new session (another key) is not ready until its own form is.
-  const formKey = `${publicKey ?? ""}|${clientSecret}|${elementId}`;
+  const formKey = `${publicKey ?? ""}|${clientSecret}|${elementId}|${attempt}`;
   const [readyKey, setReadyKey] = useState<string | null>(null);
   const mounted = useRef(false);
   // SDK callbacks registered in the effect below read the latest values.
@@ -42,7 +45,7 @@ export function useInlinePaymobCard({
     let cancelled = false;
     let watcher: { disconnect: () => void } | null = null;
     mounted.current = false;
-    const key = `${publicKey}|${clientSecret}|${elementId}`;
+    const key = `${publicKey}|${clientSecret}|${elementId}|${attempt}`;
     const pixelScript = loadPaymobPixel();
     pixelScript.promise
       .then(() => {
@@ -86,7 +89,7 @@ export function useInlinePaymobCard({
       pixelScript.cancel();
       document.getElementById(elementId)?.replaceChildren();
     };
-  }, [clientSecret, publicKey, elementId]);
+  }, [clientSecret, publicKey, elementId, attempt]);
 
   useEffect(() => {
     function pay(event: Event) {
@@ -99,14 +102,29 @@ export function useInlinePaymobCard({
   }, [orderId]);
 
   const ready = readyKey === formKey;
+  // Still not ready after the limit: it failed, and says so (the form sat on "Loading" for 20 s on dev).
+  useEffect(() => {
+    if (ready || failed) return;
+    const timer = window.setTimeout(() => setFailed(true), CARD_FORM_LIMIT_MS);
+    return () => window.clearTimeout(timer);
+  }, [ready, failed, formKey]);
+  const retry = () => {
+    resetPaymobPixel();
+    setFailed(false);
+    setReadyKey(null);
+    setAttempt((n) => n + 1);
+  };
   // The page's Pay and the order placement wait for this form (tester HIGH 1, 2026-12-12).
   useEffect(() => {
     setInlineCardFormStatus(failed ? "failed" : ready ? "ready" : "loading");
   }, [failed, ready]);
   useEffect(() => () => setInlineCardFormStatus(null), []);
 
-  return { failed, ready };
+  return { failed, ready, retry };
 }
+
+/** Longest the card form may take to load before it counts as failed (tester 2026-12-12). */
+export const CARD_FORM_LIMIT_MS = 15_000;
 
 /** Longest the real card form stays hidden behind the placeholder, whatever the signals say. */
 export const PIXEL_READY_LIMIT_MS = 8000;

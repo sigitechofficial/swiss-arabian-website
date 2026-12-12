@@ -839,6 +839,7 @@ export function CheckoutCta({
   hidden,
   id,
   busy = false,
+  "aria-describedby": describedBy,
 }: {
   children: ReactNode;
   type?: "submit" | "button";
@@ -848,6 +849,8 @@ export function CheckoutCta({
   id?: string;
   /** The order is being placed or paid: a spinner beside the label (C105). */
   busy?: boolean;
+  /** A note saying why it waits (the card form, tester 2026-12-12). */
+  "aria-describedby"?: string;
 }) {
   return (
     <button
@@ -857,6 +860,7 @@ export function CheckoutCta({
       onClick={onClick}
       hidden={hidden}
       aria-busy={busy || undefined}
+      aria-describedby={describedBy}
       className={cx(
         buttonClass("dark"),
         "w-full !h-[58px] !rounded-[18px] !text-[17px]",

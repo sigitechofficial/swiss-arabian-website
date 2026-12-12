@@ -23,6 +23,12 @@ declare global {
   }
 }
 
+/** A retry after a failed load: drop the failed script tag so the next load adds it again. */
+export function resetPaymobPixel(): void {
+  if (typeof window === "undefined" || window.Pixel) return;
+  document.querySelector("script[data-paymob-pixel]")?.remove();
+}
+
 /** Adds the Pixel script once and waits (15 s at most) for `window.Pixel`. */
 export function loadPaymobPixel(): { promise: Promise<void>; cancel: () => void } {
   if (typeof window === "undefined" || window.Pixel) {

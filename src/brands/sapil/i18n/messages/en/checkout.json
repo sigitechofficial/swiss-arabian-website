@@ -309,5 +309,7 @@
   "giftCardErr_GIFT_CARD_USAGE_LIMIT_REACHED": "This gift card has reached its usage limit.",
   "giftCardErr_PRICING_CHANGED": "Prices have changed. We’ve refreshed your bag, so check the total before placing the order.",
   "giftCardErr_REDEMPTION_EXPIRED": "That offer expired. Apply the card again.",
-  "earnPoints": "You’ll earn about {points} reward points"
+  "earnPoints": "You’ll earn about {points} reward points",
+  "waitingForCardForm": "Pay is ready once the secure card form has loaded.",
+  "cardFormDidNotLoad": "The card form didn’t load. Try again, or choose another way to pay."
 }
