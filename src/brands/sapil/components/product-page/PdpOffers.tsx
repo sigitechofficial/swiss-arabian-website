@@ -115,6 +115,9 @@ export function PdpOffers({
   );
 }
 
+/** Products whose sheet has played its entrance this visit: reopening it does not replay it. */
+const revealedFor = new Set<string>();
+
 function OffersDialog({
   offers,
   product,
@@ -128,6 +131,11 @@ function OffersDialog({
 }) {
   const t = useSapilCopy();
   const [toast, setToast] = useState("");
+  // The rows rise in only the first time this product's sheet opens in a visit (tester 2026-12-13).
+  const [reveal] = useState(() => !revealedFor.has(product.id));
+  useEffect(() => {
+    revealedFor.add(product.id);
+  }, [product.id]);
 
   useEffect(() => {
     if (!toast) return;
@@ -178,6 +186,7 @@ function OffersDialog({
               key={offer.id}
               offer={offer}
               index={index}
+              reveal={reveal}
               onCopy={(code) => void copyCode(code)}
             />
           ))}
@@ -196,10 +205,12 @@ function OffersDialog({
 function OfferRow({
   offer,
   index,
+  reveal,
   onCopy,
 }: {
   offer: PdpOffer;
   index: number;
+  reveal: boolean;
   onCopy: (code: string) => void;
 }) {
   const { title, text, progress } = offer;
@@ -212,10 +223,15 @@ function OfferRow({
     <li
       // The rows rise in one after another (the site's offer-row keyframes; off under reduced motion).
       className={cx(
-        "flex gap-[14px] bg-sapil-white border border-sapil-line rounded-[18px] p-[16px] offer-row",
+        "flex gap-[14px] bg-sapil-white border border-sapil-line rounded-[18px] p-[16px]",
+        reveal && index < REVEAL_ROWS && "offer-row",
         offer.featured && "border-sapil-accent/40 ring-1 ring-sapil-accent/20",
       )}
-      style={{ animationDelay: `${index * 40}ms` }}
+      style={
+        reveal && index < REVEAL_ROWS
+          ? { animationDelay: `${index * 40}ms` }
+          : undefined
+      }
     >
       <span
         aria-hidden="true"
@@ -283,6 +299,9 @@ function OfferRow({
     </li>
   );
 }
+
+/** Rows that rise in (the rest are simply there): at most 6, 200 ms of delay in all. */
+const REVEAL_ROWS = 6;
 
 /** Each offer kind's chip, from Sapil's pastels (owner 2026-12-13). */
 const CHIP: Partial<Record<OfferIcon, string>> = {
