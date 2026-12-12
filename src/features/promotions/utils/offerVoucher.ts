@@ -124,11 +124,11 @@ export function voucherSubline(
   const [first = "", second = ""] = labels;
   const slots = linkSlots(["first", "second"] as const);
   const names = { first, second };
-  if (labels.length === 2 && more > 0) return { text: t("promo.plusTwoMore", { ...slots, more }), names };
+  if (labels.length === 2 && more > 0) return { text: t("promo.plusTwoMore", { ...slots, count: more }), names };
   if (labels.length === 2) return { text: t("promo.plusTwo", slots), names };
-  if (labels.length === 1 && more > 0) return { text: t("promo.plusOneMore", { first: slots.first, more }), names };
+  if (labels.length === 1 && more > 0) return { text: t("promo.plusOneMore", { first: slots.first, count: more }), names };
   if (labels.length === 1) return { text: t("promo.plusOne", { first: slots.first }), names };
-  return { text: t("promo.plusMore", { more }), names };
+  return { text: t("promo.plusMore", { count: more }), names };
 }
 
 /**

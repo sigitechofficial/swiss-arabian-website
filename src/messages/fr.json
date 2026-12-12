@@ -113,11 +113,17 @@
   "promo.choosePieces": "Choisissez vos pièces",
   "promo.toGo": "Plus que {amount}",
   "promo.unlocked": "Offre débloquée",
-  "promo.plusTwoMore": "Et aussi {first}, {second} et {more} autres.",
+  "promo.plusTwoMore": {
+    "other": "Et aussi {first}, {second} et {count} autres."
+  },
   "promo.plusTwo": "Et aussi {first} et {second}.",
-  "promo.plusOneMore": "Et aussi {first} et {more} autres.",
+  "promo.plusOneMore": {
+    "other": "Et aussi {first} et {count} autres."
+  },
   "promo.plusOne": "Et aussi {first}.",
-  "promo.plusMore": "Et {more} autres.",
+  "promo.plusMore": {
+    "other": "Et {count} autres."
+  },
   "promo.offerCount": {
     "one": "{count} offre",
     "other": "{count} offres"
