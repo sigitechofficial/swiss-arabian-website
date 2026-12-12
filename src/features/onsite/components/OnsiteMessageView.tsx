@@ -164,8 +164,9 @@ export function OnsiteBarView({
   const words = useDesignWords();
   const links = useLocalLinks();
   const ctaUrl = links.href(message.ctaUrl);
-  // A plain bar is named by its title; a designed one by the drawing's own word.
-  const label = message.design ? words.message : message.title;
+  // Named by the campaign's own headline in the shopper's language (a designed campaign's first text),
+  // not a generic "Message" (QA-134); the generic word only when a design has no text at all.
+  const label = message.title.trim() || words.message;
   const line = message.design ? (
     <OnsiteDesignView design={links.design(message.design)} device={device} frame="slot" onClose={onDismiss} onCta={onCta} words={words} />
   ) : (

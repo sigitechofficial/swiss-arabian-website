@@ -322,13 +322,43 @@ describe("a bar in the header's announcement slot (QA-90)", () => {
     expect(container.innerHTML).not.toContain("position: fixed");
     const timer = screen.getByLabelText("Time left");
     expect(timer.tagName).toBe("SPAN");
-    // Each unit is its own isolated piece with a gap (QA-109), and the timer never shrinks.
+    // Each unit is its own isolated piece with a gap (QA-109).
     const parts = [...timer.querySelectorAll("bdi")].map((part) => part.textContent);
     expect(parts).toHaveLength(4);
     expect(parts[0]).toBe("1\u00a0d");
     expect(parts[1]).toMatch(/^\d\d\u00a0h$/);
-    expect(timer.style.flexShrink).toBe("0");
     expect(timer.getAttribute("dir")).toBeNull();
+  });
+
+  it("keeps the desktop timer on one line that never shrinks", () => {
+    render(<OnsiteDesignView design={resolveDesign(bar, "en")} device="desktop" frame="slot" onClose={vi.fn()} />);
+    const timer = screen.getByRole("timer");
+    expect(timer.style.flexShrink).toBe("0");
+    expect(timer.style.flexWrap).toBe("");
+  });
+
+  it("on a phone, the label is never squeezed beside the timer: the line wraps and it goes above (QA-134)", () => {
+    render(<OnsiteDesignView design={resolveDesign(bar, "en")} device="mobile" frame="slot" onClose={vi.fn()} />);
+    const label = screen.getByText("The sale ends in");
+    const timer = screen.getByRole("timer");
+    const line = timer.parentElement as HTMLElement;
+    // The line may wrap, with no gap between its lines; the label keeps its whole width (up to the bar's).
+    expect(line.style.flexWrap).toBe("wrap");
+    expect(line.style.rowGap).toBe("0px");
+    expect(label.style.whiteSpace).toBe("nowrap");
+    expect(label.style.maxWidth).toBe("100%");
+    // The timer never shrinks or wraps inside itself.
+    expect(timer.style.flexShrink).toBe("0");
+    expect(timer.style.whiteSpace).toBe("nowrap");
+    // Label above timer: two lines of 13px at 1.2 = 31.2px, inside the slot's 32px (QA-90).
+    for (const part of [label, timer]) {
+      expect(parseFloat(part.style.fontSize) * Number(part.style.lineHeight)).toBeLessThanOrEqual(16);
+    }
+  });
+
+  it("keeps a desktop bar on one line", () => {
+    render(<OnsiteDesignView design={resolveDesign(bar, "en")} device="desktop" frame="slot" onClose={vi.fn()} />);
+    expect((screen.getByRole("timer").parentElement as HTMLElement).style.flexWrap).toBe("nowrap");
   });
 
   it("keeps the close button outside the text flow: the line leaves it 44px (QA-109)", () => {
@@ -357,16 +387,22 @@ describe("a bar in the header's announcement slot (QA-90)", () => {
     expect(screen.getByRole("region", { name: "Message" })).toBeInTheDocument();
   });
 
-  it("lets a phone's label wrap to two lines instead of cutting its meaning, within the 32px line", () => {
-    render(<OnsiteDesignView design={resolveDesign(bar, "en")} device="mobile" frame="slot" onClose={vi.fn()} />);
-    const label = screen.getByText("The sale ends in");
-    expect(label.style.whiteSpace).toBe("normal");
-    expect(label.style.textOverflow).toBe("");
-    expect(label.style.getPropertyValue("-webkit-line-clamp")).toBe("2");
-    expect(label.style.minWidth).toBe("0px");
-    // Two lines of 13px at 1.2 = 31.2px: inside the slot's 32px, so the bar stays within 44px (QA-90).
-    expect(parseFloat(label.style.fontSize) * Number(label.style.lineHeight) * 2).toBeLessThanOrEqual(32);
-    expect(screen.getByRole("timer").style.flexShrink).toBe("0");
+  it("is named by the campaign's own headline in the shopper's language, not a generic word (QA-134)", async () => {
+    const { OnsiteBarView } = await import("../components/OnsiteMessageView");
+    const barMessage: OnsiteMessage = {
+      ruleId: "rule-bar",
+      slot: "BANNER",
+      visitSlot: "BAR",
+      title: "The sale ends in",
+      body: "",
+      design: resolveDesign(bar, "en"),
+    };
+    const { unmount } = render(<OnsiteBarView message={barMessage} onDismiss={vi.fn()} onCta={vi.fn()} placement="slot" />);
+    expect(screen.getAllByRole("region").map((region) => region.getAttribute("aria-label"))).toEqual(["The sale ends in"]);
+    unmount();
+    // A design with no text at all still has a name.
+    render(<OnsiteBarView message={{ ...barMessage, title: " " }} onDismiss={vi.fn()} onCta={vi.fn()} placement="slot" />);
+    expect(screen.getByRole("region", { name: "Message" })).toBeInTheDocument();
   });
 
   it("isolates Arabic units so they never run into the numbers (QA-109)", () => {
