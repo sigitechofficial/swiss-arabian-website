@@ -252,7 +252,10 @@
       "catalog.banner.pause",
       "catalog.banner.play",
       "checkout.pay.waitingForCardForm",
-      "checkout.pay.cardFormDidNotLoad"
+      "checkout.pay.cardFormDidNotLoad",
+      "promo.tag.tiers",
+      "promo.tag.code",
+      "market.countryPrompt.close"
     ],
     "sapil:account": [
       "authSlide1Kicker",
@@ -933,7 +936,10 @@
       "catalog.banner.pause",
       "catalog.banner.play",
       "checkout.pay.waitingForCardForm",
-      "checkout.pay.cardFormDidNotLoad"
+      "checkout.pay.cardFormDidNotLoad",
+      "promo.tag.tiers",
+      "promo.tag.code",
+      "market.countryPrompt.close"
     ]
   }
 }

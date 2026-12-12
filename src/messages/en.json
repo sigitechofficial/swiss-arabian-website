@@ -3490,5 +3490,8 @@
   "cart.line.removeNamed": "Remove {name}",
   "account.verifyPhoneNamed": "Verify {name}",
   "checkout.pay.waitingForCardForm": "Pay is ready once the secure card form has loaded.",
-  "checkout.pay.cardFormDidNotLoad": "The card form didn’t load. Try again, or choose another way to pay."
+  "checkout.pay.cardFormDidNotLoad": "The card form didn’t load. Try again, or choose another way to pay.",
+  "promo.tag.tiers": "Spend more",
+  "promo.tag.code": "Code",
+  "market.countryPrompt.close": "Close"
 }

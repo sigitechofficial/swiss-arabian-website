@@ -123,6 +123,46 @@ export function OfferGlyph({ icon }: { icon: OfferIcon }) {
       </svg>
     );
   }
+  if (icon === "tiers") {
+    // A spend ladder: steps that rise.
+    return (
+      <svg {...common}>
+        <path
+          d="M3.5 16h3.5v-3.5h3.5V9h3.5V5.5h2.5"
+          stroke="currentColor"
+          strokeWidth="1.5"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+        <path
+          d="M3.5 16h13"
+          stroke="currentColor"
+          strokeWidth="1.5"
+          strokeLinecap="round"
+        />
+      </svg>
+    );
+  }
+  if (icon === "code") {
+    // A code to type: a ticket with its notches.
+    return (
+      <svg {...common}>
+        <path
+          d="M3.5 6.5h13v2.2a1.6 1.6 0 0 0 0 3.1v2.2h-13v-2.2a1.6 1.6 0 0 0 0-3.1z"
+          stroke="currentColor"
+          strokeWidth="1.5"
+          strokeLinejoin="round"
+        />
+        <path
+          d="M8 8.5v3.5"
+          stroke="currentColor"
+          strokeWidth="1.5"
+          strokeLinecap="round"
+          strokeDasharray="1 1.6"
+        />
+      </svg>
+    );
+  }
   if (icon === "clock") {
     return (
       <svg {...common}>
@@ -142,15 +182,16 @@ export function OfferGlyph({ icon }: { icon: OfferIcon }) {
       </svg>
     );
   }
+  // "tag" (and any kind still to come): a price tag.
   return (
     <svg {...common}>
       <path
-        d="M4 10.2 10 4.5l6 5.7v5.3a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1z"
+        d="M10.6 3.5h5a.9.9 0 0 1 .9.9v5l-7 7a1 1 0 0 1-1.4 0l-4.5-4.5a1 1 0 0 1 0-1.4z"
         stroke="currentColor"
         strokeWidth="1.5"
         strokeLinejoin="round"
       />
-      <circle cx="10" cy="10" r="1.2" fill="currentColor" />
+      <circle cx="13.4" cy="6.6" r="1.1" fill="currentColor" />
     </svg>
   );
 }

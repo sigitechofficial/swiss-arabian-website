@@ -313,6 +313,8 @@ const CHIP: Partial<Record<OfferIcon, string>> = {
   delivery: "bg-sapil-p-mint",
   card: "bg-sapil-p-sky",
   bank: "bg-sapil-p-sky",
+  tiers: "bg-sapil-p-lime",
+  code: "bg-sapil-p-sage",
 };
 
 /** The navy stamp: "up to 15% off", or the number of offers. On the entry card and in the sheet's band. */

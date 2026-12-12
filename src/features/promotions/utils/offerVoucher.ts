@@ -14,6 +14,8 @@ const TAGS: Record<OfferIcon, MessageKey> = {
   gift: "promo.tag.gift",
   bank: "promo.tag.bank",
   clock: "promo.tag.clock",
+  tiers: "promo.tag.tiers",
+  code: "promo.tag.code",
 };
 
 function words(value: string) {
@@ -37,6 +39,10 @@ export function sameOfferCopy(left: string, right: string) {
 }
 
 export function offerIcon(offer: DiscoveryOffer): OfferIcon {
+  // A code the shopper types is said first, whatever it gives (tester 2026-12-13: WELCOME10 read as "Offer").
+  if (offer.activationType === "COUPON") return "code";
+  // A spend ladder is not pay-later: it had the clock and the "Pay later" label (tester 2026-12-13).
+  if (offer.mechanic === "TIERED_SPEND") return "tiers";
   const blob = `${offer.mechanic} ${offer.badge} ${offer.publicTitle}`.toLowerCase();
   if (blob.includes("bank")) return "bank";
   if (blob.includes("point") || blob.includes("reward")) return "star";
@@ -51,7 +57,6 @@ export function offerIcon(offer: DiscoveryOffer): OfferIcon {
     return "delivery";
   }
   if (offer.mechanic === "SET_BUNDLE" || offer.mechanic === "BUNDLE" || blob.includes("bundle")) return "bundle";
-  if (offer.mechanic === "TIERED_SPEND") return "clock";
   return "tag";
 }
 

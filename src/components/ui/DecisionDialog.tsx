@@ -166,6 +166,8 @@ export function DecisionCard({
   primary,
   secondary,
   cardKey,
+  onDismiss,
+  dismissLabel,
 }: {
   title: ReactNode;
   intro?: ReactNode;
@@ -173,6 +175,10 @@ export function DecisionCard({
   secondary?: DecisionAction;
   /** Which card this is, for the floating stack (two cards can show at once). */
   cardKey: string;
+  /** The safe answer for a × in the corner and Escape inside the card (tester 2026-12-13). */
+  onDismiss?: () => void;
+  /** The × button's name in the page's language; required with `onDismiss`. */
+  dismissLabel?: string;
 }) {
   const titleId = useId();
   const introId = useId();
@@ -187,12 +193,31 @@ export function DecisionCard({
       aria-describedby={intro ? introId : undefined}
       data-decision-card
       style={{ bottom: ON_BOTTOM_BARS("16px") }}
+      // Not modal, so Escape only answers while focus is inside the card.
+      onKeyDown={(event) => {
+        if (event.key === "Escape" && onDismiss) {
+          event.stopPropagation();
+          onDismiss();
+        }
+      }}
       className="fixed inset-x-4 z-[1300] mx-auto max-w-[440px] rounded-[var(--brand-panel-radius)] border border-[var(--brand-line)] bg-[var(--brand-surface)] p-5 text-[var(--brand-ink)] shadow-[0_12px_32px_rgba(0,0,0,0.16)] min-[600px]:inset-x-auto min-[600px]:end-6 min-[600px]:w-[min(440px,calc(100vw-48px))]"
     >
+      {onDismiss ? (
+        <button
+          type="button"
+          aria-label={dismissLabel}
+          onClick={onDismiss}
+          className="absolute end-2 top-2 inline-flex size-11 cursor-pointer items-center justify-center rounded-full border-0 bg-transparent text-[var(--brand-ink)] hover:bg-[color-mix(in_srgb,var(--brand-ink)_8%,transparent)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand-accent)]"
+        >
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M6 6l12 12M18 6L6 18" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+          </svg>
+        </button>
+      ) : null}
       <h2
         id={titleId}
         dir="auto"
-        className="m-0 font-[family-name:var(--brand-font-heading,inherit)] text-title-sm leading-tight font-semibold"
+        className={`m-0 font-[family-name:var(--brand-font-heading,inherit)] text-title-sm leading-tight font-semibold ${onDismiss ? "pe-10" : ""}`}
       >
         {title}
       </h2>
