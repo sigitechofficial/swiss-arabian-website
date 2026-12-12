@@ -1,6 +1,7 @@
 "use client";
 
-import { useCallback, useEffect, useId, useState, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useId, useRef, useState, useSyncExternalStore } from "react";
+import { useBottomCard } from "@/lib/layout/useBottomCard";
 import {
   CONSENT_CATEGORIES,
   consentBannerNeeded,
@@ -71,6 +72,10 @@ export function ConsentBanner() {
     [],
   );
 
+  // The banner takes the bottom of the screen: the chat button sits above it (owner 2026-12-12).
+  const bannerRef = useRef<HTMLElement>(null);
+  useBottomCard(bannerRef, "consent-banner", undecided || reopened);
+
   if (!undecided && !reopened) return null;
 
   const used = consentCategoriesInUse(integrations);
@@ -97,6 +102,7 @@ export function ConsentBanner() {
 
   return (
     <section
+      ref={bannerRef}
       role="region"
       aria-labelledby={titleId}
       data-consent-banner

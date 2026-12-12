@@ -1,8 +1,9 @@
 "use client";
 
-import { useEffect, useId, useRef, type ReactNode } from "react";
+import { useId, useRef, type ReactNode } from "react";
 import { ModalDialog } from "./ModalDialog";
-import { ON_BOTTOM_BARS, setBottomCardHeight } from "@/lib/layout/bottomBar";
+import { ON_BOTTOM_BARS } from "@/lib/layout/bottomBar";
+import { useBottomCard } from "@/lib/layout/useBottomCard";
 
 export type DecisionAction = {
   label: string;
@@ -176,24 +177,7 @@ export function DecisionCard({
   const titleId = useId();
   const introId = useId();
   const ref = useRef<HTMLElement>(null);
-  useEffect(() => {
-    const node = ref.current;
-    if (!node) return;
-    const report = () => {
-      const rect = node.getBoundingClientRect();
-      // The room from the card's top to the bottom of the screen (its height and its gap).
-      setBottomCardHeight(cardKey, Math.max(0, window.innerHeight - rect.top));
-    };
-    report();
-    const observer = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(report);
-    observer?.observe(node);
-    window.addEventListener("resize", report);
-    return () => {
-      observer?.disconnect();
-      window.removeEventListener("resize", report);
-      setBottomCardHeight(cardKey, 0);
-    };
-  }, [cardKey]);
+  useBottomCard(ref, cardKey);
   return (
     <section
       ref={ref}
