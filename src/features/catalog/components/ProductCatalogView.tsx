@@ -30,7 +30,10 @@ import {
   type StorefrontCatalogFacets,
   type StorefrontFacetOption,
 } from "../types/catalogFacets";
-import type { CatalogPagination as CatalogPaginationMeta } from "../api/catalog.service";
+import type {
+  CatalogBannerSlide,
+  CatalogPagination as CatalogPaginationMeta,
+} from "../api/catalog.service";
 import { useOverlayLock } from "@/lib/layout/overlayLock";
 
 function priceBounds(products: readonly CatalogProduct[]) {
@@ -74,6 +77,8 @@ export type CatalogBanner = {
   title?: string | null;
   /** Wide banner artwork (store banners): full width above the title. */
   wide?: boolean;
+  /** Banner slides (phone / tablet / desktop art); two or more show as a slideshow. */
+  slides?: CatalogBannerSlide[];
 };
 
 export function ProductCatalogView({
@@ -126,6 +131,7 @@ export function ProductCatalogView({
   const bannerSize = banner?.size ?? null;
   const bannerDescription = banner?.description;
   const bannerTitle = banner?.title;
+  const bannerSlides = banner?.slides;
   const meta = useMemo(() => {
     const name = bannerTitle?.trim() || "";
     const description = bannerDescription?.trim() || "";
@@ -138,6 +144,7 @@ export function ProductCatalogView({
         heroImage: bannerImage ?? "",
         heroImageMobile: bannerMobileImage,
         heroSize: bannerSize,
+        heroSlides: bannerWide ? bannerSlides : undefined,
         wide: bannerWide,
         filterCollection: undefined,
       };
@@ -152,7 +159,7 @@ export function ProductCatalogView({
       wide: false,
       filterCollection: undefined,
     };
-  }, [bannerImage, bannerMobileImage, bannerSize, bannerWide, bannerDescription, bannerTitle, copy, slug]);
+  }, [bannerImage, bannerMobileImage, bannerSize, bannerSlides, bannerWide, bannerDescription, bannerTitle, copy, slug]);
   // Banners without their own alt text are described by the collection name.
   const heroAlt = bannerImage ? banner?.imageAlt?.trim() || meta.title : "";
 

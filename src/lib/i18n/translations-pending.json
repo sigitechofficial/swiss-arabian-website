@@ -227,7 +227,16 @@
       "bundle.pill.partSetPrice",
       "bundle.pill.add",
       "bundle.pill.addNamed",
-      "promotions.gift.unlockedNamed"
+      "promotions.gift.unlockedNamed",
+      "catalog.banner.slides",
+      "catalog.banner.carousel",
+      "catalog.banner.slide",
+      "catalog.banner.slideOf",
+      "catalog.banner.previous",
+      "catalog.banner.next",
+      "catalog.banner.goTo",
+      "catalog.banner.pause",
+      "catalog.banner.play"
     ],
     "sapil:account": [
       "authSlide1Kicker",
@@ -875,7 +884,16 @@
       "bundle.pill.partSetPrice",
       "bundle.pill.add",
       "bundle.pill.addNamed",
-      "promotions.gift.unlockedNamed"
+      "promotions.gift.unlockedNamed",
+      "catalog.banner.slides",
+      "catalog.banner.carousel",
+      "catalog.banner.slide",
+      "catalog.banner.slideOf",
+      "catalog.banner.previous",
+      "catalog.banner.next",
+      "catalog.banner.goTo",
+      "catalog.banner.pause",
+      "catalog.banner.play"
     ]
   }
 }

@@ -7,6 +7,7 @@ import {
   catalogKeys,
   fetchCategoryBySlug,
   fetchCollectionBySlug,
+  type CatalogBannerSlide,
   type CatalogCategory,
   type CatalogCollection,
   type ProductListResult,
@@ -380,6 +381,8 @@ type HeroSource = {
   description?: string | null;
   image?: string | null;
   imageAlt?: string | null;
+  /** Banner slides (phone / tablet / desktop art; 2+ = slideshow). */
+  slides?: CatalogBannerSlide[];
   slug: string;
 };
 
@@ -441,6 +444,7 @@ function CollectionLikeView({
           meta={meta}
           color={color}
           photo={hero.image}
+          photoSlides={hero.slides}
           photoAlt={hero.imageAlt || t("catalog.collectionCampaignAlt", { name: hero.name })}
           heroBottle={firstImage && first ? { image: firstImage, tile: productTile(first) } : null}
           trio={imagesOf(products)}
@@ -519,7 +523,7 @@ export function SapilCollectionView({
       kind="collection"
       slug={slug}
       source={{ kind: "collection", slug }}
-      hero={{ name, tagline: heading && heading !== name ? heading : null, description: collection?.description, image: photo, imageAlt: collection?.imageAlt, slug }}
+      hero={{ name, tagline: heading && heading !== name ? heading : null, description: collection?.description, image: photo, imageAlt: collection?.imageAlt, slides: collection?.slides, slug }}
       crumbs={[
         { label: t("catalog.home"), href: "/" },
         { label: t("catalog.collections"), href: "/collections" },

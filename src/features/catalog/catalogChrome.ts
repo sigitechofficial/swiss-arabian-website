@@ -135,3 +135,27 @@ export const emptyCta =
   "mt-7 inline-flex min-h-12 items-center justify-center rounded-full border border-copper bg-copper px-7 text-caption font-medium tracking-[0.06em] text-white! uppercase no-underline transition-colors hover:bg-copper-deep";
 
 export const gridEmpty = "py-[var(--sp-6)] text-center text-base text-[var(--ink-2,#6b5f53)]";
+
+/*
+ * Collection banner slideshow (owner, 2026-12-12): slides side by side, one screen wide, swiped
+ * or moved by arrows and dots. Arrows hide on phones (swipe); each dot answers a 44px tap.
+ */
+export const bannerSlideshow = "relative";
+
+export const bannerSlideshowTrack =
+  "flex h-full snap-x snap-mandatory overflow-x-auto overscroll-x-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden";
+
+export const bannerSlideshowSlide = "h-full w-full flex-none snap-start";
+
+export const bannerSlideshowArrow =
+  "absolute top-1/2 z-[1] inline-flex size-11 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border border-[var(--line)] bg-white p-0 text-[var(--ink)] max-[767px]:hidden";
+
+export const bannerSlideshowDots =
+  "absolute inset-x-0 bottom-3 z-[1] flex items-center justify-center gap-4";
+
+/** Stops / restarts the slideshow's own moving on (auto-moving content needs a stop control). */
+export const bannerSlideshowPause =
+  "relative inline-flex size-6 cursor-pointer items-center justify-center rounded-full border border-[var(--line)] bg-white p-0 text-[var(--ink)] after:absolute after:-inset-[10px] after:content-['']";
+
+export const bannerSlideshowDot =
+  "relative size-2.5 cursor-pointer rounded-full border border-white bg-[var(--ink)] p-0 opacity-50 aria-[current=true]:opacity-100 after:absolute after:-inset-[17px] after:content-['']";
