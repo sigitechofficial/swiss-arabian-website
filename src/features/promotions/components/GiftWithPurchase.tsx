@@ -9,6 +9,7 @@ import {
   canChangeGift,
   giftAwardCode,
   giftNotice,
+  unavailableGiftName,
 } from "../utils/giftWithPurchase";
 import { GiftCartItem } from "./GiftCartItem";
 import {
@@ -44,7 +45,7 @@ export function GiftWithPurchase({
   return (
     <div className={surface === "drawer" ? promoGiftsDrawer : promoGifts}>
       {awards.map((award, index) => {
-        const notice = giftNotice(award, t);
+        const notice = giftNotice(award, t, unavailableGiftName(award, catalog));
         const key = `${award.promotionCode ?? "gift"}-${index}`;
         if (notice) {
           return (

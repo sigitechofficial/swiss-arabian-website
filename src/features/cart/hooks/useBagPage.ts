@@ -96,10 +96,15 @@ export function useBagPage() {
   // free-delivery offer: a method's own threshold leaves other methods charging at checkout.
   const freeDelivery = applicable.data?.freeDelivery;
   const freeDeliveryUnlocked = freeDelivery?.state === "UNLOCKED" && freeDelivery.source === "PROMOTION";
+  // The server's estimate of the standard delivery is part of the bag's total: shown as it is
+  // (0 = free). Without one, delivery reads only as a quoted fee, a discount or free.
+  const shippingEstimated = totals?.shippingEstimated === true;
   const shipping =
     !mounted || quotePending
       ? null
-      : quotedShip > 0
+      : shippingEstimated
+        ? quotedShip
+        : quotedShip > 0
         ? quotedShip
         : shipDiscount > 0
           ? shipDiscount
@@ -182,6 +187,8 @@ export function useBagPage() {
     discount,
     shipDiscount,
     shipping,
+    /** `shipping` is the standard delivery estimate (in the total): "Standard delivery". */
+    shippingEstimated,
     giftCards,
     total,
     amountPayable,

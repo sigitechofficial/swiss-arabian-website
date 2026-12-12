@@ -36,6 +36,8 @@ export function sapilStripeErrorText(t: SapilTranslator, error: StripePayError, 
       return t(inline ? "checkout.inlineErrNeedsEmail" : "checkout.cardErrNeedsEmail");
     case "needs_phone":
       return t(inline ? "checkout.inlineErrNeedsPhone" : "checkout.cardErrNeedsPhone");
+    case "card_incomplete":
+      return t("checkout.cardErrIncomplete");
     case "needs_name":
       return t(inline ? "checkout.inlineErrNeedsName" : "checkout.cardErrNeedsName");
     default:

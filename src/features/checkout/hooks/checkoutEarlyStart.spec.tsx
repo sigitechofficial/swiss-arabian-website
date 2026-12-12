@@ -133,8 +133,25 @@ describe("checkout early start (guest)", () => {
     expect(cancelCheckout).not.toHaveBeenCalled();
   });
 
-  it("rebuilds when the bag the server answered differs from the lines kept locally", async () => {
+  it("refreshes the same session when the bag the server answered differs from the lines kept locally", async () => {
+    const early = sessionFor("cart-uae", "line-1");
     createCheckoutFromCart
+      .mockImplementationOnce(async () => early)
+      // Resuming the live session re-reads the bag: same session, the bag's lines.
+      .mockImplementationOnce(async () => ({ ...sessionFor("cart-uae", "line-2"), checkoutSessionId: early.checkoutSessionId }));
+    const { result } = renderHook(() => useCheckout(), { wrapper });
+    await waitFor(() => expect(createCheckoutFromCart).toHaveBeenCalledTimes(1));
+
+    await bagAnswers([line("line-2")]);
+    await waitFor(() => expect(result.current.session?.items[0]?.cartItemId).toBe("line-2"));
+    expect(result.current.session?.checkoutSessionId).toBe(early.checkoutSessionId);
+    expect(cancelCheckout).not.toHaveBeenCalled();
+    expect(createCheckoutFromCart).toHaveBeenCalledTimes(2);
+  });
+
+  it("cancels and starts again only when the refreshed session still does not match the bag", async () => {
+    createCheckoutFromCart
+      .mockImplementationOnce(async () => sessionFor("cart-uae", "line-1"))
       .mockImplementationOnce(async () => sessionFor("cart-uae", "line-1"))
       .mockImplementationOnce(async () => sessionFor("cart-uae", "line-2"));
     const { result } = renderHook(() => useCheckout(), { wrapper });
@@ -143,7 +160,7 @@ describe("checkout early start (guest)", () => {
     await bagAnswers([line("line-2")]);
     await waitFor(() => expect(result.current.session?.items[0]?.cartItemId).toBe("line-2"));
     expect(cancelCheckout).toHaveBeenCalledTimes(1);
-    expect(createCheckoutFromCart).toHaveBeenCalledTimes(2);
+    expect(createCheckoutFromCart).toHaveBeenCalledTimes(3);
   });
 
   it("takes the usual way when the early ask was refused (a held bag released since)", async () => {

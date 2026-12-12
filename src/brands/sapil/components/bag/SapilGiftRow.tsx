@@ -3,6 +3,7 @@
 import { buttonClass } from "../../ui/Button";
 import { cx } from "../../ui/shared";
 import { useSapilCopy } from "../../i18n/SapilCopy";
+import { SapilLink } from "../commerce/shared";
 import type { SapilBagGiftData } from "./SapilBagDrawerView";
 
 /**
@@ -56,7 +57,14 @@ export function SapilGiftRow({ gift, size = "bag" }: { gift: SapilBagGiftData; s
                 size === "bag" ? "font-sapil-serif font-[400] text-[18px]" : "font-[600] text-[15px] leading-[1.3]",
               )}
             >
-              {item.name}
+              {/* The gift's own product page, like any bag line (tester 2026-12-12). */}
+              {item.href ? (
+                <SapilLink href={item.href} className="hover:underline underline-offset-[3px]">
+                  {item.name}
+                </SapilLink>
+              ) : (
+                item.name
+              )}
             </b>
             <small className="text-[13px] text-sapil-muted">
               <span className="me-[6px] py-[1px] px-[8px] rounded-full bg-sapil-ok-soft text-sapil-ok font-[600]">{t("bag.giftTag")}</span>

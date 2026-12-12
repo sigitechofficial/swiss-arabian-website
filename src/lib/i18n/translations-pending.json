@@ -227,7 +227,21 @@
       "bundle.pill.partSetPrice",
       "bundle.pill.add",
       "bundle.pill.addNamed",
-      "promotions.gift.unlockedNamed"
+      "promotions.gift.unlockedNamed",
+      "cart.standardDelivery",
+      "promotions.gift.outOfStock",
+      "promotions.gift.outOfStockUnnamed",
+      "checkout.stripe.error.cardIncomplete",
+      "checkout.summary.updatingTotal",
+      "checkout.pay.totalChangedReenter",
+      "checkout.orderChanged.added",
+      "checkout.orderChanged.quantity",
+      "checkout.orderChanged.repricedItem",
+      "checkout.orderChanged.delivery",
+      "checkout.orderChanged.pay",
+      "market.switchConfirm.bagKept",
+      "market.switchConfirm.currency",
+      "market.switchConfirm.stay"
     ],
     "sapil:account": [
       "authSlide1Kicker",
@@ -297,7 +311,8 @@
       "titleWithCount",
       "shipFreeFrom",
       "shipFreeFromMethod",
-      "shipOnOrdersFrom"
+      "shipOnOrdersFrom",
+      "deliveryStandard"
     ],
     "sapil:catalog": [
       "sortBestMatch",
@@ -322,7 +337,10 @@
       "questionRequiredError",
       "questionTickError",
       "trustFreeFrom",
-      "trustFreeFromMethod"
+      "trustFreeFromMethod",
+      "cardErrIncomplete",
+      "updatingTotal",
+      "totalChangedReenter"
     ],
     "sapil:offers": [
       "otherSavings"
@@ -875,7 +893,21 @@
       "bundle.pill.partSetPrice",
       "bundle.pill.add",
       "bundle.pill.addNamed",
-      "promotions.gift.unlockedNamed"
+      "promotions.gift.unlockedNamed",
+      "cart.standardDelivery",
+      "promotions.gift.outOfStock",
+      "promotions.gift.outOfStockUnnamed",
+      "checkout.stripe.error.cardIncomplete",
+      "checkout.summary.updatingTotal",
+      "checkout.pay.totalChangedReenter",
+      "checkout.orderChanged.added",
+      "checkout.orderChanged.quantity",
+      "checkout.orderChanged.repricedItem",
+      "checkout.orderChanged.delivery",
+      "checkout.orderChanged.pay",
+      "market.switchConfirm.bagKept",
+      "market.switchConfirm.currency",
+      "market.switchConfirm.stay"
     ]
   }
 }

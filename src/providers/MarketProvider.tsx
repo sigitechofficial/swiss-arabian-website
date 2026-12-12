@@ -455,6 +455,15 @@ export function MarketProvider({ children }: { children: ReactNode }) {
   const setMarketId = switchConfirmation.request;
   const marketName = (id: string | null) =>
     (id && shoppable.find((item) => item.zoneCode === id)?.name?.trim()) || id || "";
+  // A market as the switch question names it: its name, flag and currency (owner 2026-12-12).
+  const marketSide = (id: string | null) => {
+    const market = id ? shoppable.find((item) => item.zoneCode === id) : undefined;
+    return {
+      name: marketName(id),
+      flag: regionOptions.find((option) => option.id === id)?.flag ?? null,
+      currency: market?.catalogContext?.currencyCode ?? market?.defaultCurrencyCode ?? null,
+    };
+  };
 
   const contentLanguage = useMemo(() => {
     const selected = shoppable.find((market) => market.zoneCode === marketId);
@@ -494,8 +503,8 @@ export function MarketProvider({ children }: { children: ReactNode }) {
     <MarketContext.Provider value={value}>
       {children}
       <MarketSwitchConfirm
-        current={marketName(marketId)}
-        target={switchConfirmation.pending ? marketName(switchConfirmation.pending) : null}
+        current={marketSide(marketId)}
+        target={switchConfirmation.pending ? marketSide(switchConfirmation.pending) : null}
         onConfirm={switchConfirmation.confirm}
         onCancel={switchConfirmation.cancel}
       />

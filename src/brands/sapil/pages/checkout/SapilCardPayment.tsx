@@ -241,6 +241,7 @@ function SapilStripeForm({ orderId, order }: { orderId: string; order: OrderResp
                 fields: { billingDetails: { name: "never", email: "never", phone: "never", address: "never" } },
               }}
               onReady={pay.onReady}
+              onChange={pay.onChange}
               onLoadError={pay.onLoadError}
             />
           </div>

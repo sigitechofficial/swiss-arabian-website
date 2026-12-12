@@ -50,6 +50,11 @@ type CartTotals = {
   total: number;
   discount: number;
   shipping: number;
+  /**
+   * True when `shipping` is the server's estimate of the market's standard delivery (already in
+   * `total`): the bag names it "Standard delivery". False: no estimate (delivery at checkout).
+   */
+  shippingEstimated?: boolean;
   tax: number;
   /**
    * Market tax label (VAT) and whether prices already include it. Optional:
@@ -267,6 +272,7 @@ export const useCartStore = create<CartState>()(
             total: Number(cart.totalEstimate ?? "0"),
             discount: Number(cart.discountEstimate ?? "0"),
             shipping: Number(cart.shippingEstimate ?? "0"),
+            shippingEstimated: cart.deliveryEstimate != null,
             tax: Number(cart.taxEstimate ?? "0"),
             // No English fallback here: the summary words "VAT" in the page's language.
             taxLabel: cart.context?.taxDisplay?.taxLabel || undefined,

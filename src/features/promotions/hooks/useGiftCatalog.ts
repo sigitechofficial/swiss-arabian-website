@@ -10,6 +10,8 @@ export type GiftCatalogHit = {
   title: string;
   imageUrl: string | null;
   sku: string | null;
+  /** The gift's own product page (its catalog slug); null when it has none. */
+  slug: string | null;
   price: number | null;
   /** The catalog price's currency; null when not known (`price` is then null too). */
   currency: string | null;
@@ -22,6 +24,7 @@ export function matchGiftProduct(
     imageUrl?: string | null;
     imageUrls?: string[];
     sku?: string | null;
+    slug?: string | null;
     price?: number | null;
     currency?: string | null;
   }[],
@@ -40,6 +43,7 @@ export function matchGiftProduct(
     title: product.title.trim(),
     imageUrl: product.imageUrl ?? product.imageUrls?.[0] ?? null,
     sku: product.sku ?? null,
+    slug: product.slug?.trim() || null,
     price: money?.amount ?? null,
     currency: money?.currency ?? null,
   };

@@ -37,7 +37,7 @@ export type SapilBagGiftData =
   | {
       kind: "awarded";
       key: string;
-      gifts: Array<{ key: string; name: string; imageSrc?: string; quantity: number; listPrice?: ReactNode }>;
+      gifts: Array<{ key: string; name: string; imageSrc?: string; quantity: number; listPrice?: ReactNode; href?: string }>;
       onChange?: () => void;
     };
 
@@ -64,6 +64,8 @@ export type SapilBagDrawerViewProps = {
   /** full price struck before the subtotal when a discount applies */
   subtotalWas?: ReactNode;
   delivery: ReactNode;
+  /** The Delivery row's name: "Standard delivery" while it is the bag's estimate. */
+  deliveryLabel?: string;
   total: ReactNode;
   /** "Total savings": the sum of the lines' offer tags (QA-85); none when nothing is saved */
   savings?: { label: string; value: ReactNode } | null;
@@ -103,6 +105,7 @@ export function SapilBagDrawerView({
   subtotal,
   subtotalWas,
   delivery,
+  deliveryLabel,
   total,
   savings,
   promoNote,
@@ -144,7 +147,7 @@ export function SapilBagDrawerView({
           </>
         }
       />
-      <SummaryRow label={t("bag.delivery")} value={delivery} />
+      <SummaryRow label={deliveryLabel ?? t("bag.delivery")} value={delivery} />
       {pointsNote ? <p className="text-[13px] text-sapil-ink-2 mb-[6px]">{pointsNote}</p> : null}
       <SummaryRow label={t("bag.total")} value={total} variant="total" />
       {savings ? <SummaryRow label={savings.label} value={savings.value} variant="save" /> : null}

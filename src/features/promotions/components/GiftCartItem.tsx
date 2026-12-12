@@ -3,6 +3,7 @@ import type { PromotionGiftLine } from "../types/promotions";
 import { firstCurrencyCode, formatMoney } from "@/lib/format/money";
 import { englishTranslator, type Translator } from "@/lib/i18n/messages";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
+import { LocaleLink } from "@/lib/i18n/LocaleLink";
 import {
   cartRow,
   cartRowBody,
@@ -68,6 +69,14 @@ export function GiftCartItem({
 }) {
   const t = useShopCopy();
   const title = giftCardTitle(line, product, t);
+  // The gift's own product page, like any bag line (tester 2026-12-12); plain text when it has none.
+  const name = product?.slug ? (
+    <LocaleLink href={`/products/${product.slug}`} className="hover:underline underline-offset-2">
+      {title}
+    </LocaleLink>
+  ) : (
+    title
+  );
   const imageUrl = product?.imageUrl || line.imageUrl;
   const money = firstCurrencyCode(product?.currency, currency);
   // The struck-out catalog value needs its currency; without one it is left out.
@@ -102,7 +111,7 @@ export function GiftCartItem({
         <div className={drawerLineImg}>{image}</div>
         <div className={drawerLineBody}>
           <div className={drawerLineTop}>
-            <p className={drawerLineName}>{title}</p>
+            <p className={drawerLineName}>{name}</p>
             <GiftPrice list={list} currency={money} className={drawerLinePrice} />
           </div>
           {meta}
@@ -117,7 +126,7 @@ export function GiftCartItem({
         <div className={colineMedia}>{image}</div>
         <div className={colineBody}>
           <div className={colineTop}>
-            <h3 className={colineName}>{title}</h3>
+            <h3 className={colineName}>{name}</h3>
             <GiftPrice list={list} currency={money} className={colinePrice} />
           </div>
           {meta}
@@ -131,7 +140,7 @@ export function GiftCartItem({
       <div className={cartRowMedia}>{image}</div>
       <div className={cartRowBody}>
         <div className={cartRowTop}>
-          <h3 className={cartRowName}>{title}</h3>
+          <h3 className={cartRowName}>{name}</h3>
           <GiftPrice list={list} currency={money} className={cartRowPrice} />
         </div>
         {meta}

@@ -5,6 +5,8 @@ import { SapilLineOfferTags, useSapilSavings } from "../../components/bag/SapilO
 import { SapilGiftRow } from "../../components/bag/SapilGiftRow";
 import { toBagGiftData } from "../../components/bag/bagData";
 import { useShopLocale } from "@/lib/i18n/ShopLocaleProvider";
+import { useLocaleRouter } from "@/lib/i18n/useLocaleRouter";
+import { OrderChangedModal } from "@/features/checkout/components/OrderChangedModal";
 import { Select } from "@/components/ui/select/Select";
 import { countryLabel } from "@/features/account/utils/addressDisplay";
 import { taxSummary } from "@/features/cart/utils/taxSummary";
@@ -156,7 +158,9 @@ export function SapilCheckoutPage() {
   const cartLoyalty = useCartStore((s) => s.loyaltyRedemption);
   const { checkout, session, currency } = f;
   // U115: a failed action is also a toast (the line on the page stays).
-  useFailureToast(checkout.errorMsg, { inline: true });
+  // "Your order has changed" is a decision (the dialog below), never only a toast (owner 2026-12-12).
+  useFailureToast(checkout.orderChanges ? null : checkout.errorMsg, { inline: true });
+  const router = useLocaleRouter();
   const gifts = useGiftAwards(f.promoSnapshot, currency);
   const savings = useSapilSavings(f.promoSnapshot, currency, money);
 
@@ -356,7 +360,7 @@ export function SapilCheckoutPage() {
   const grandParts =
     payable == null
       ? { currency: "", amount: "", busy: true }
-      : { ...moneyParts(payable, currency), busy: payableKnown.stale };
+      : { ...moneyParts(payable, currency), busy: payableKnown.stale || f.updating };
   // No "Secure checkout" line in the summary (owner, 2026-12-11); the free-delivery rule stays.
   const trust: string[] = [];
   // The standard method's own line, named (UAE-G449): never the lowest threshold of all methods.
@@ -631,7 +635,12 @@ export function SapilCheckoutPage() {
               </>
             }
             rows={rows}
-            grand={{ label: showPayable ? t("checkout.toPay") : t("checkout.total"), ...grandParts }}
+            grand={{
+              label: showPayable ? t("checkout.toPay") : t("checkout.total"),
+              ...grandParts,
+              // Said once while a bag change is priced (tester 2026-12-12: the old total sat there silently).
+              busyLabel: f.updating ? t("checkout.updatingTotal") : undefined,
+            }}
             vatNote={
               tax?.kind === "INCLUDED"
                 ? t("checkout.taxIncluded", { amount: money(tax.amount, currency), label: tax.name })
@@ -651,6 +660,18 @@ export function SapilCheckoutPage() {
             LinkComponent={SapilLink}
           />
       </Wrap>
+      {checkout.orderChanges ? (
+        // The same decision dialog as Swiss Arabian, in Sapil's look (shared brand tokens).
+        <OrderChangedModal
+          changes={checkout.orderChanges}
+          onConfirm={checkout.confirmOrderChanges}
+          onReview={checkout.dismissOrderChanges}
+          onBackToBag={() => {
+            checkout.dismissOrderChanges();
+            router.push("/cart");
+          }}
+        />
+      ) : null}
     </>
   );
 }

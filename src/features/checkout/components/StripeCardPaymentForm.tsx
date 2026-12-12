@@ -167,6 +167,7 @@ export function StripeCardPaymentForm({
                 },
               }}
               onReady={pay.onReady}
+              onChange={pay.onChange}
               onLoadError={pay.onLoadError}
             />
           </div>

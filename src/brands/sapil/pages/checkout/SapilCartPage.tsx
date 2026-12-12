@@ -139,7 +139,7 @@ export function SapilCartPage() {
     }
     rows.push({
       key: "ship",
-      label: t("bag.delivery"),
+      label: bag.shippingEstimated ? t("bag.deliveryStandard") : t("bag.delivery"),
       value: deliveryRowValue({
         quoted: bag.shipping,
         unlocked: ship.unlocked,

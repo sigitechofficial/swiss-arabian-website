@@ -306,7 +306,9 @@ export function useCheckoutForm() {
     : payingInline || checkout.status === "submitting"
       ? lastOrderableLines
       : orderableLines;
-  const leftOutCount = visibleLines.length - orderableLines.length;
+  // A line just added has no cart id until the add answers: it is on its way, not left out
+  // (tester 2026-12-12: "1 item can't be ordered online" flashed during every add on checkout).
+  const leftOutCount = checkout.updating ? 0 : visibleLines.length - orderableLines.length;
 
   // Always show the "Don't miss this" picks. Only products with a
   // live SKU or variant can join the checkout session, so the rest stay visible
@@ -418,6 +420,8 @@ export function useCheckoutForm() {
   );
   const canSubmit =
     checkout.status === "ready" &&
+    // Never pay the old total while the bag change is being priced.
+    !checkout.updating &&
     !staffPaymentBlocked &&
     // Never submit with a Tabby option Tabby has already declined.
     !(tabbyRejected && tabbySelected && !covered) &&
@@ -566,6 +570,8 @@ export function useCheckoutForm() {
     orderableLines,
     summaryLines,
     leftOutCount,
+    /** The order total is being brought up to date after a bag change (summary busy, Pay waits). */
+    updating: checkout.updating,
     missThis,
     canAddToOrder,
     addFromCheckout,

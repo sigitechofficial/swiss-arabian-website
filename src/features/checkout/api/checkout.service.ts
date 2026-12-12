@@ -268,6 +268,8 @@ export type InlineFormResponse = {
   providerReference?: string | null;
   /** Integration account the session was opened with; sent back with the order. */
   accountId?: string | null;
+  /** The open session took the new total (same client secret): the card form keeps what was typed. */
+  amountUpdated?: boolean;
 };
 
 export async function openInlineForm(checkoutSessionId: string, returnUrl: string): Promise<InlineFormResponse> {

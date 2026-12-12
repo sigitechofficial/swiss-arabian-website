@@ -411,7 +411,8 @@ export function OrderSummary({
   rewards?: ReactNode;
   rows: SummaryTotalRow[];
   /** busy: the figure is being worked out: it keeps the last one with a sweep (QA-72). */
-  grand: { label: ReactNode; currency: string; amount: string; busy?: boolean };
+  /** `busyLabel`: said once (a status) while the total is being brought up to date. */
+  grand: { label: ReactNode; currency: string; amount: string; busy?: boolean; busyLabel?: string };
   vatNote?: ReactNode;
   notes?: ReactNode;
   trust: string[];
@@ -501,7 +502,10 @@ export function OrderSummary({
       {promo ? <PromoForm {...promo} /> : null}
       {rewards}
       {offers ? <div className="mt-[14px]">{offers}</div> : null}
-      <dl className="mt-[14px] border-t border-sapil-line pt-[12px]">
+      <p className="sr-only" role="status">
+        {grand.busyLabel ?? ""}
+      </p>
+      <dl className="mt-[14px] border-t border-sapil-line pt-[12px]" aria-busy={grand.busy || undefined}>
         {rows.map((row) => (
           <div
             key={row.key}

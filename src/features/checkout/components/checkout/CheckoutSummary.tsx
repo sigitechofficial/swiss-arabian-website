@@ -53,6 +53,8 @@ type CheckoutSummaryProps = {
   open: boolean;
   orderableLines: CartLine[];
   leftOutCount: number;
+  /** The total is being brought up to date after a bag change: busy, and said once. */
+  updating?: boolean;
   /** Null until the checkout session's quote arrives: the amounts read "Updating…" then. */
   subtotal: number | null;
   promoSnapshot: PromotionSnapshotV1 | null;
@@ -76,6 +78,7 @@ export function CheckoutSummary({
   open,
   orderableLines,
   leftOutCount,
+  updating = false,
   subtotal,
   promoSnapshot,
   currency,
@@ -212,6 +215,10 @@ export function CheckoutSummary({
       ) : (
       <>
       <AppliedCampaigns snapshot={promoSnapshot} hideGifts compact />
+      <p className="sr-only" role="status">
+        {updating ? t("checkout.summary.updatingTotal") : ""}
+      </p>
+      <div aria-busy={updating || undefined} className={updating ? "opacity-60 transition-opacity" : undefined}>
       <MoneySummary
         // The offer rows above already show the discount when they add up to all of it.
         offersListed={Math.abs(listedOfferSaving(promoSnapshot) - (discount ?? 0)) < 0.005}
@@ -233,6 +240,7 @@ export function CheckoutSummary({
         giftCards={giftCards}
         totalSavings={savingsTotal ?? 0}
       />
+      </div>
       </>
       )}
       {earnPreview ? <EarnPreviewNote preview={earnPreview} variant="block" /> : null}

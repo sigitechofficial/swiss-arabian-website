@@ -156,6 +156,8 @@ export type PromotionGiftAward = {
   choices: PromotionGiftLine[];
   /** Set when the quote asks the customer to pick, including after they have picked. */
   selectionMode?: "CUSTOMER_CHOICE" | "AUTO_FIRST_AVAILABLE" | null;
+  /** UNAVAILABLE (earned, out of stock): the offer's gift SKUs, to name the gift in the notice. */
+  unavailableSkus?: string[];
 };
 
 /** Server Set Bundle progress. Display only — the website does not count sets. */
@@ -726,10 +728,34 @@ export function readGiftAwards(raw: unknown): PromotionGiftAward[] {
     : Array.isArray(row.applied)
       ? row.applied.filter(isGiftApplied)
       : [];
-  return source.flatMap((item) => {
+  const awards = source.flatMap((item) => {
     const award = normalizeGiftAward(item);
     return award ? [award] : [];
   });
+  // A free-gift offer the bag earned whose gift is out of stock (reason GIFT_UNAVAILABLE): not
+  // applied (nothing is given), but the shopper is told, instead of the gift vanishing silently.
+  // The shop's own words: the row's `message` is a code on some answers.
+  const given = new Set(awards.map((award) => award.promotionCode).filter(Boolean));
+  const unavailable = (Array.isArray(row.rejected) ? row.rejected : []).flatMap((item) => {
+    const rejected = asRecord(item);
+    if (!rejected || String(rejected.reason ?? "").toUpperCase() !== "GIFT_UNAVAILABLE") return [];
+    const code = asString(rejected.code) ?? null;
+    if (code && given.has(code)) return [];
+    const award: PromotionGiftAward = {
+      type: "GIFT_WITH_PURCHASE",
+      promotionCode: code,
+      status: "UNAVAILABLE",
+      message: null,
+      giftItems: [],
+      choices: [],
+      selectionMode: null,
+      unavailableSkus: Array.isArray(rejected.giftSkus)
+        ? rejected.giftSkus.filter((sku): sku is string => typeof sku === "string" && sku.trim() !== "")
+        : [],
+    };
+    return [award];
+  });
+  return [...awards, ...unavailable];
 }
 
 export function readApplicablePromotions(raw: unknown): ApplicablePromotions {

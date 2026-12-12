@@ -1,5 +1,10 @@
 "use client";
 
+import {
+  INLINE_CARD_INCOMPLETE_EVENT,
+  setInlineCardComplete,
+  setStripeServerUpdate,
+} from "../utils/inlineCardState";
 import { useEffect, useState } from "react";
 import { useCheckoutElements } from "@stripe/react-stripe-js/checkout";
 import { englishTranslator, type MessageKey, type Translator } from "@/lib/i18n/messages";
@@ -24,7 +29,9 @@ export type StripePayError =
         | "session_has_email"
         | "needs_email"
         | "needs_phone"
-        | "needs_name";
+        | "needs_name"
+        /** The card form is not filled in (checked before any order is placed). */
+        | "card_incomplete";
     }
   | { code: "message"; message: string };
 
@@ -65,6 +72,7 @@ const STRIPE_PAY_ERROR: Record<Exclude<StripePayError["code"], "message">, Messa
   needs_email: "checkout.stripe.error.needsEmail",
   needs_phone: "checkout.stripe.error.needsPhone",
   needs_name: "checkout.stripe.error.needsName",
+  card_incomplete: "checkout.stripe.error.cardIncomplete",
   failed: "checkout.stripe.error.failed",
 };
 
@@ -152,9 +160,33 @@ export function useStripeCardPayment({
   const [loadFailed, setLoadFailed] = useState(false);
   const [phase, setPhase] = useState<"idle" | "confirming" | "polling">("idle");
   const [error, setError] = useState<StripePayError | null>(null);
+  // Card details complete (Payment Element `onChange`): checked before any order is placed.
+  const [cardComplete, setCardComplete] = useState(false);
+
+  useEffect(() => {
+    setInlineCardComplete(cardComplete);
+  }, [cardComplete]);
+  useEffect(() => () => setInlineCardComplete(null), []);
+  // A new checkout total reaches this form through Stripe's runServerUpdate: the form stays.
+  useEffect(() => {
+    if (checkoutState.type !== "success") return;
+    const { checkout } = checkoutState;
+    setStripeServerUpdate(async (run) => (await checkout.runServerUpdate(run)).type === "success");
+    return () => setStripeServerUpdate(null);
+  }, [checkoutState]);
+  useEffect(() => {
+    const onIncomplete = () => setError({ code: "card_incomplete" });
+    window.addEventListener(INLINE_CARD_INCOMPLETE_EVENT, onIncomplete);
+    return () => window.removeEventListener(INLINE_CARD_INCOMPLETE_EVENT, onIncomplete);
+  }, []);
 
   async function confirm(payingOrderId = orderId) {
     if (checkoutState.type !== "success" || phase !== "idle") return;
+    // Empty or unfinished card details: say so at the form, and place no order.
+    if (!cardComplete) {
+      setError({ code: "card_incomplete" });
+      return;
+    }
     if (!payingOrderId) {
       onNeedOrder?.();
       return;
@@ -221,6 +253,11 @@ export function useStripeCardPayment({
     loadFailed,
     onReady: () => setReady(true),
     onLoadError: () => setLoadFailed(true),
+    /** Pass to the Payment Element: whether the card details are complete. */
+    onChange: (event: { complete: boolean }) => {
+      setCardComplete(event.complete);
+      if (event.complete) setError((current) => (current?.code === "card_incomplete" ? null : current));
+    },
     phase,
     error,
     canPay: checkoutState.type === "success" && phase === "idle",

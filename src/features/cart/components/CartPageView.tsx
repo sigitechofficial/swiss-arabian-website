@@ -119,6 +119,7 @@ export function CartPageView() {
     discount,
     shipDiscount,
     shipping,
+    shippingEstimated,
     giftCards,
     total,
     amountPayable,
@@ -390,6 +391,7 @@ export function CartPageView() {
                     subtotal={subtotal}
                     discount={discount}
                     shipping={shipping}
+                    shippingLabel={shippingEstimated ? copy("cart.standardDelivery") : undefined}
                     shippingDiscount={shipDiscount}
                     tax={totals?.tax ?? 0}
                     taxLabel={totals?.taxLabel}
