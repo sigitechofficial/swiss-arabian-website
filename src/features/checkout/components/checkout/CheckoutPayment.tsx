@@ -46,6 +46,8 @@ type CheckoutPaymentProps = {
   onRetry: () => void;
   onSelect: (id: string) => void | Promise<void>;
   canSubmit: boolean;
+  /** Why Pay waits on the card form, said under Pay. */
+  payWait?: "loading" | "failed" | null;
   ctaLabel: string;
   amountPayable?: number | null;
   /** The amount's currency; null when not known (the instalment cards then stay hidden). */
@@ -76,6 +78,7 @@ export function CheckoutPayment({
   onRetry,
   onSelect,
   canSubmit,
+  payWait = null,
   ctaLabel,
   amountPayable,
   currency,
@@ -248,6 +251,7 @@ export function CheckoutPayment({
                 type="button"
                 className={checkoutCta}
                 disabled={!canSubmit || submitting}
+                aria-describedby={payWait ? "pay-wait-note" : undefined}
                 {...busyButtonProps(submitting)}
                 onClick={payNow}
               >
@@ -255,6 +259,12 @@ export function CheckoutPayment({
                   <span>{payLabel}</span>
                 </BusyLabel>
               </button>
+            ) : null}
+            {selectedOpensHere && payWait ? (
+              // A greyed Pay says why (tester 2026-12-12).
+              <p id="pay-wait-note" className={`${payMockNote} m-0 mt-2 text-center`}>
+                {t(payWait === "failed" ? "checkout.pay.cardFormDidNotLoad" : "checkout.pay.waitingForCardForm")}
+              </p>
             ) : null}
           </>
         )}

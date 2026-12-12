@@ -605,6 +605,8 @@ export function useCheckoutForm() {
     tamaraRejected,
     staffPaymentBlocked,
     canSubmit,
+    /** Why Pay waits on the card form (shown under Pay): loading, failed, or null. */
+    payWait: cardFormWaits ? (payState.cardForm === "failed" ? ("failed" as const) : ("loading" as const)) : null,
     ctaKind,
     isEmpty,
     nothingOrderable,

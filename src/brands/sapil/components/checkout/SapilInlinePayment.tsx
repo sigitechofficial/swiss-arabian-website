@@ -22,7 +22,7 @@ import { tamaraFallbackText, type TamaraLang } from "@/features/checkout/utils/t
 import { dir as textDirection } from "@/lib/i18n/locales";
 import { getStripe } from "@/lib/stripe/getStripe";
 import { useSapilCopy } from "../../i18n/SapilCopy";
-import { Button } from "../../ui";
+import { Button, buttonClass, cx } from "../../ui";
 import { SapilLink } from "../commerce/shared";
 import { SAPIL_PAYMOB_STYLE, SAPIL_STRIPE_LOOK } from "./paymentLook";
 import {
@@ -194,7 +194,7 @@ function SapilPaymobInline({ session }: { session: InlinePaymentSession }) {
   const threeDs = usePaymobThreeDsModal(session.orderId, { Modal: SapilThreeDsModal });
   // U115: a failed action is also a toast (the line on the page stays).
   useFailureToast(threeDs.challengeErrorCode ? sapilThreeDsErrorText(t, threeDs.challengeErrorCode) : null, { inline: true });
-  const { failed, ready } = useInlinePaymobCard({
+  const { failed, ready, retry } = useInlinePaymobCard({
     orderId: session.orderId,
     clientSecret: session.clientSecret,
     publicKey: session.publicKey,
@@ -203,7 +203,15 @@ function SapilPaymobInline({ session }: { session: InlinePaymentSession }) {
   });
   return (
     <div className="flex flex-col gap-[14px]">
-      {failed ? <ErrorNote>{t("checkout.cardFormFailed")}</ErrorNote> : null}
+      {failed ? (
+        // A way on, not a dead end: try the form again, or pick another method above (tester 2026-12-12).
+        <div className="flex flex-col items-start gap-[6px]">
+          <ErrorNote>{t("checkout.cardFormDidNotLoad")}</ErrorNote>
+          <button type="button" onClick={retry} className={cx(buttonClass("link"), "!text-[13px]")}>
+            {t("checkout.tryAgain")}
+          </button>
+        </div>
+      ) : null}
       {threeDs.challengeErrorCode ? <ErrorNote>{sapilThreeDsErrorText(t, threeDs.challengeErrorCode)}</ErrorNote> : null}
       {/* Paymob's script and card frame take a moment: the fields' shape shows at once (C104). */}
       {!ready && !failed ? <SapilCardFieldsPlaceholder label={t("checkout.cardFormLoading")} /> : null}

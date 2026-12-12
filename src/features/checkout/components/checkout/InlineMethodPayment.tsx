@@ -128,7 +128,7 @@ function PaymobDrop({ session }: { session: InlinePaymentSession }) {
   const t = useShopCopy();
   const threeDs = usePaymobThreeDsModal(session.orderId);
   const hostId = "paymob-elements-inline";
-  const { failed, ready } = useInlinePaymobCard({
+  const { failed, ready, retry } = useInlinePaymobCard({
     orderId: session.orderId,
     clientSecret: session.clientSecret,
     publicKey: session.publicKey,
@@ -138,7 +138,15 @@ function PaymobDrop({ session }: { session: InlinePaymentSession }) {
 
   return (
     <div className="flex flex-col gap-3">
-      {failed ? <p className={checkoutError}>{t("checkout.pay.cardFormFailed")}</p> : null}
+      {failed ? (
+        // A way on, not a dead end: try the form again, or pick another method above (tester 2026-12-12).
+        <div className="flex flex-col items-start gap-2" role="alert">
+          <p className={checkoutError}>{t("checkout.pay.cardFormDidNotLoad")}</p>
+          <button type="button" className="text-label underline underline-offset-4" onClick={retry}>
+            {t("tryAgain")}
+          </button>
+        </div>
+      ) : null}
       {threeDs.challengeError ? <p className={checkoutError}>{threeDs.challengeError}</p> : null}
       {/* Paymob's script and card frame take a moment: the fields' shape shows at once (C104). */}
       {!ready && !failed ? <CardFieldsPlaceholder /> : null}

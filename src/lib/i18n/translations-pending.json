@@ -250,7 +250,9 @@
       "catalog.banner.next",
       "catalog.banner.goTo",
       "catalog.banner.pause",
-      "catalog.banner.play"
+      "catalog.banner.play",
+      "checkout.pay.waitingForCardForm",
+      "checkout.pay.cardFormDidNotLoad"
     ],
     "sapil:account": [
       "authSlide1Kicker",
@@ -349,7 +351,9 @@
       "trustFreeFromMethod",
       "cardErrIncomplete",
       "updatingTotal",
-      "totalChangedReenter"
+      "totalChangedReenter",
+      "waitingForCardForm",
+      "cardFormDidNotLoad"
     ],
     "sapil:offers": [
       "otherSavings"
@@ -927,7 +931,9 @@
       "catalog.banner.next",
       "catalog.banner.goTo",
       "catalog.banner.pause",
-      "catalog.banner.play"
+      "catalog.banner.play",
+      "checkout.pay.waitingForCardForm",
+      "checkout.pay.cardFormDidNotLoad"
     ]
   }
 }

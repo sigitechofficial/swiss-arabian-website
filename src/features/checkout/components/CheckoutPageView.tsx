@@ -90,6 +90,7 @@ export function CheckoutPageView() {
     tabbyPrescore,
     tamaraPrecheck,
     canSubmit,
+    payWait,
     ctaKind,
     isEmpty,
     nothingOrderable,
@@ -256,6 +257,7 @@ export function CheckoutPageView() {
                     onRetry={checkout.retry}
                     onSelect={(id) => checkout.choosePayment(id)}
                     canSubmit={canSubmit}
+                    payWait={payWait}
                     ctaLabel={ctaLabel}
                     amountPayable={amountPayable}
                     currency={currency}

@@ -16,7 +16,7 @@ vi.mock("next/navigation", () => ({
   useSearchParams: () => new URLSearchParams(),
 }));
 vi.mock("@/features/checkout/hooks/useInlinePaymobCard", () => ({
-  useInlinePaymobCard: () => ({ failed: state.paymobFailed }),
+  useInlinePaymobCard: () => ({ failed: state.paymobFailed, ready: false, retry: () => undefined }),
   submitCheckoutForm: vi.fn(),
 }));
 vi.mock("@stripe/react-stripe-js/checkout", () => ({
@@ -71,7 +71,7 @@ describe("Sapil inline payment", () => {
     expect(state.modalOpts[0]).toEqual({ Modal: SapilThreeDsModal });
     const alerts = screen.getAllByRole("alert").map((n) => n.textContent);
     expect(alerts).toContain("Your card was declined. Please try another card.");
-    expect(alerts.some((a) => a?.startsWith("We couldn’t load the secure card form"))).toBe(true);
+    expect(alerts.some((a) => a?.startsWith("The card form didn’t load"))).toBe(true);
     expect(document.body.textContent).not.toMatch(/SWISS ARABIAN SENTENCE|Save this card/);
     expect(screen.getByText(/Card details go straight to Paymob/)).toBeTruthy();
     expect(document.getElementById("paymob-elements-inline")).not.toBeNull();

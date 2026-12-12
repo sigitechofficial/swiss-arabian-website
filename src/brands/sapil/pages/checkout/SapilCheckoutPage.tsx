@@ -546,9 +546,17 @@ export function SapilCheckoutPage() {
                 kindsText={paymentKindsText(payKinds, locale, t)}
                 payNow={
                   payment.selectedOpensHere ? (
-                    <CheckoutCta type="button" disabled={!f.canSubmit || f.submitting} busy={f.submitting} onClick={payment.payNow}>
-                      {payNowLabel}
-                    </CheckoutCta>
+                    <>
+                      <CheckoutCta type="button" disabled={!f.canSubmit || f.submitting} busy={f.submitting} onClick={payment.payNow} aria-describedby={f.payWait ? "pay-wait-note" : undefined}>
+                        {payNowLabel}
+                      </CheckoutCta>
+                      {f.payWait ? (
+                        // A greyed Pay says why (tester 2026-12-12).
+                        <p id="pay-wait-note" className="mt-[8px] text-center text-[13px] text-sapil-muted">
+                          {t(f.payWait === "failed" ? "checkout.cardFormDidNotLoad" : "checkout.waitingForCardForm")}
+                        </p>
+                      ) : null}
+                    </>
                   ) : null
                 }
               />
