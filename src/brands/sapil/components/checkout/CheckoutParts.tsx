@@ -474,7 +474,6 @@ export function OrderSummary({
                     value={line.quantity}
                     max={line.max}
                     min={1}
-                    itemLabel={line.name}
                     onChange={(next) => onQuantity(line.key, next)}
                     labels={{
                       group: t("bag.quantity", { name: line.name }),

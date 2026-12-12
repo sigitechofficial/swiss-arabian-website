@@ -199,8 +199,8 @@ export function SapilKit({ only }: { only?: string }) {
             <div className="flex gap-[24px] items-center mt-[18px]">
               <Price value="AED 63" was="AED 90" />
               <Stars rating={4} />
-              <QuantityStepper value={qty} onChange={setQty} itemLabel="Berry Crush" />
-              <QuantityStepper variant="big" value={qty} onChange={setQty} itemLabel="Berry Crush" />
+              <QuantityStepper value={qty} onChange={setQty} labels={{ group: "Quantity, Berry Crush", decrease: "Decrease Berry Crush", increase: "Increase Berry Crush" }} />
+              <QuantityStepper variant="big" value={qty} onChange={setQty} labels={{ group: "Quantity, Berry Crush", decrease: "Decrease Berry Crush", increase: "Increase Berry Crush" }} />
             </div>
           </>
         )}
@@ -344,7 +344,12 @@ export function SapilKit({ only }: { only?: string }) {
               total={`AED ${63 * qty}`}
               was={`AED ${90 * qty}`}
               onRemove={() => setQty(0)}
-              labels={{ remove: "Remove", removeItem: `Remove ${BERRY.name}`, was: "was" }}
+              labels={{
+                remove: "Remove",
+                removeItem: `Remove ${BERRY.name}`,
+                was: "was",
+                stepper: { group: `Quantity, ${BERRY.name}`, decrease: `Decrease ${BERRY.name}`, increase: `Increase ${BERRY.name}`, remove: `Remove ${BERRY.name}` },
+              }}
             />
           </Drawer>
           <Dialog open={dialog} onClose={() => setDialog(false)} label="Details">

@@ -164,8 +164,12 @@ export function PdpBuyBox({
               variant="big"
               value={purchase.displayQty}
               onChange={purchase.setDisplayQuantity}
-              itemLabel={product.title}
               max={purchase.canIncrease ? (purchase.maxQuantity ?? undefined) : purchase.displayQty}
+              labels={{
+                group: t("bag.quantity", { name: product.title }),
+                decrease: t("bag.decrease", { name: product.title }),
+                increase: t("bag.increase", { name: product.title }),
+              }}
             />
             <button
               type="button"

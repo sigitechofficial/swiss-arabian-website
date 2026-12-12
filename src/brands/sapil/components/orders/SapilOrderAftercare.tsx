@@ -61,7 +61,6 @@ function SapilCancelItems({
                 value={selected}
                 min={0}
                 max={line.quantity}
-                itemLabel={line.name}
                 labels={{
                   group: t("afterSales.quantityOf", { name: line.name }),
                   decrease: t("orders.cancel.fewer", { name: line.name }),
