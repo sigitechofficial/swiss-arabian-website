@@ -74,7 +74,7 @@ import { isTabbyPaymentMethod, tabbyLang, tabbyStartFailureMessage } from "../ut
 import { isTamaraPaymentMethod, tamaraStartFailureMessage } from "../utils/tamara";
 import { clearDeclinedPayments, offeredPaymentMethods, returnToCheckout } from "../utils/returnToCheckout";
 import { checkoutHref } from "../utils/checkoutLocale";
-import { flagInlineCardIncomplete, inlineCardIncomplete } from "../utils/inlineCardState";
+import { flagInlineCardIncomplete, inlineCardIncomplete, stripeServerUpdate } from "../utils/inlineCardState";
 import { describeOrderChanges, type OrderChanges } from "../utils/orderChanges";
 import { storeTrackingProof } from "@/features/tracking/utils/trackingProof";
 
@@ -553,13 +553,31 @@ export function useCheckout(
     if (!sessionId || (provider !== "paymob" && provider !== "stripe") || !(total > 0)) return;
     let cancelled = false;
     const attemptKey = `${sessionId}|${provider}|${total}|${inlineFormAttempt}`;
-    void openInlineForm(sessionId, `${window.location.origin}/checkout`)
-      .then((form) => {
+    const returnUrl = `${window.location.origin}/checkout`;
+    void (async () => {
+      try {
+        // A card form for this provider is open and only the total changed: the open session takes
+        // the new total inside Stripe's runServerUpdate, so the card the shopper typed stays
+        // (tester 2026-12-12). Otherwise, or when the provider cannot, a new form is prepared.
+        const prepared = preparedRef.current;
+        const update = provider === "stripe" && prepared?.provider === "stripe" ? stripeServerUpdate() : null;
+        let form: Awaited<ReturnType<typeof openInlineForm>> | null = null;
+        if (update) {
+          const kept = await update(async () => {
+            form = await openInlineForm(sessionId, returnUrl);
+            if (!form.amountUpdated) throw new Error("A new payment session was opened.");
+          });
+          if (cancelled) return;
+          if (kept && form) return;
+        }
+        form ??= await openInlineForm(sessionId, returnUrl);
         if (cancelled) return;
         if (!form.ready || !form.clientSecret || !form.correlationId || !form.provider) {
           setInlineFormFailedKey(attemptKey);
           return;
         }
+        // A form of the same provider was open for another total: this one replaces it.
+        const reopened = prepared?.provider === form.provider && prepared.clientSecret !== form.clientSecret;
         preparedRef.current = {
           provider: form.provider,
           correlationId: form.correlationId,
@@ -575,11 +593,12 @@ export function useCheckout(
           clientSecret: form.clientSecret,
           publicKey: form.publicKey,
           publishableKey: form.publishableKey,
+          ...(reopened ? { reopenedForNewTotal: true } : {}),
         });
-      })
-      .catch(() => {
+      } catch {
         if (!cancelled) setInlineFormFailedKey(attemptKey);
-      });
+      }
+    })();
     return () => {
       cancelled = true;
     };

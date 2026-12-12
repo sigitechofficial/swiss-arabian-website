@@ -1,7 +1,6 @@
 "use client";
 
-import { useId, useRef } from "react";
-import { ModalDialog } from "@/components/ui/ModalDialog";
+import { DecisionChangeList, DecisionDialog, DecisionTotals } from "@/components/ui/DecisionDialog";
 import { formatMoney } from "@/lib/format/money";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import type { OrderChanges } from "../utils/orderChanges";
@@ -17,109 +16,110 @@ type Props = {
 };
 
 /**
- * "Your order has changed" (checkout QA-048): the order was not placed because
- * an offer ended, a price changed or an item went out of stock while the
- * shopper was checking out. Lists what changed and the new total; the shopper
- * places the order again or goes back. Nothing is charged until they choose.
+ * "Your order has changed" (checkout QA-048), both brands: the order was not placed because the
+ * order changed while the shopper was checking out (an offer ended, a price changed, an item went
+ * out of stock, the bag itself changed). Says exactly what changed, one row each, then the old and
+ * new totals; the shopper pays the new total or reviews first. Nothing is charged until they
+ * choose. On the shared decision dialog (owner, 2026-12-12), in each brand's look.
  */
 export function OrderChangedModal({ changes, onConfirm, onReview, onBackToBag }: Props) {
   const copy = useShopCopy();
-  const titleId = useId();
-  // Focus starts on the title, never on "Place order": a held or repeated Enter from the
-  // checkout button must not confirm a higher total unread (UAE-G378).
-  const heading = useRef<HTMLHeadingElement>(null);
   const money = (amount: number) => formatMoney(amount, changes.currency);
 
-  const lines = [
-    ...changes.removed.map((item) => copy("checkout.orderChanged.removed", { name: item.name })),
-    ...changes.repriced.map((item) =>
-      copy("checkout.orderChanged.repriced", {
-        name: item.name,
-        from: money(item.from),
-        to: money(item.to),
-      }),
-    ),
-    ...changes.offersEnded.map((offer) => copy("checkout.orderChanged.offerEnded", { offer })),
-    ...changes.offersAdded.map((offer) => copy("checkout.orderChanged.offerAdded", { offer })),
+  const rows = [
+    ...changes.removed.map((item) => ({
+      key: `removed-${item.sku}`,
+      text: copy("checkout.orderChanged.removed", { name: item.name }),
+    })),
+    ...changes.added.map((item) => ({
+      key: `added-${item.sku}`,
+      text: copy("checkout.orderChanged.added", { name: item.name }),
+      to: item.amount > 0 ? `+${money(item.amount)}` : undefined,
+    })),
+    ...changes.quantityChanged.map((item) => ({
+      key: `quantity-${item.sku}`,
+      text: copy("checkout.orderChanged.quantity", { name: item.name }),
+      from: String(item.from),
+      to: String(item.to),
+    })),
+    ...changes.repriced.map((item) => ({
+      key: `repriced-${item.sku}`,
+      text: copy("checkout.orderChanged.repricedItem", { name: item.name }),
+      from: money(item.from),
+      to: money(item.to),
+    })),
+    ...(changes.delivery
+      ? [
+          {
+            key: "delivery",
+            text: copy("checkout.orderChanged.delivery"),
+            from: changes.delivery.from > 0 ? money(changes.delivery.from) : copy("orders.free"),
+            to: changes.delivery.to > 0 ? money(changes.delivery.to) : copy("orders.free"),
+          },
+        ]
+      : []),
+    ...changes.offersEnded.map((offer) => ({
+      key: `ended-${offer}`,
+      text: copy("checkout.orderChanged.offerEnded", { offer }),
+    })),
+    ...changes.offersAdded.map((offer) => ({
+      key: `added-offer-${offer}`,
+      text: copy("checkout.orderChanged.offerAdded", { offer }),
+    })),
   ];
   const payNow = changes.amountPayable?.to ?? changes.total.to;
 
-  return (
-    // Escape is "Review" (UAE-G373: one modal dialog; focus kept inside, page behind inert).
-    <ModalDialog open onClose={onReview} labelledBy={titleId} initialFocus={heading} className="z-[1400]">
-    <div
-      className="flex h-full items-end justify-center bg-ink/50 p-4 sm:items-center"
-      data-order-changed-modal
-    >
-      <section
-        className="max-h-[90vh] w-full max-w-md overflow-y-auto rounded-md bg-cream p-6 text-ink shadow-[0_12px_32px_rgba(44,36,29,0.25)]"
+  if (changes.nothingOrderable) {
+    return (
+      <DecisionDialog
+        open
+        title={copy("checkout.orderChanged.title")}
+        intro={copy("checkout.orderChanged.nothingOrderable")}
+        primary={{ label: copy("checkout.orderChanged.backToBag"), onClick: onBackToBag }}
+        onDismiss={onBackToBag}
       >
-        <h2 ref={heading} id={titleId} tabIndex={-1} className="m-0 text-lg font-semibold outline-none">
-          {copy("checkout.orderChanged.title")}
-        </h2>
-        <p className="mt-2 text-sm text-ink/80">{copy("checkout.orderChanged.intro")}</p>
+        <DecisionChangeList rows={rows} />
+      </DecisionDialog>
+    );
+  }
 
-        {lines.length > 0 ? (
-          <ul className="mt-4 list-disc space-y-1 ps-5 text-sm">
-            {lines.map((line) => (
-              <li key={line}>{line}</li>
-            ))}
-          </ul>
-        ) : null}
-
-        {changes.nothingOrderable ? (
-          <p className="mt-4 text-sm font-semibold">
-            {copy("checkout.orderChanged.nothingOrderable")}
-          </p>
-        ) : (
-          <dl className="mt-4 grid grid-cols-[1fr_auto] gap-x-4 gap-y-1 border-t border-bone pt-4 text-sm">
-            <dt>{copy("checkout.orderChanged.total")}</dt>
-            <dd className="m-0 text-end">
-              <s className="me-2 text-ink/60">{money(changes.total.from)}</s>
-              <strong>{money(changes.total.to)}</strong>
-            </dd>
-            {changes.amountPayable ? (
-              <>
-                <dt>{copy("checkout.orderChanged.amountPayable")}</dt>
-                <dd className="m-0 text-end">
-                  <s className="me-2 text-ink/60">{money(changes.amountPayable.from)}</s>
-                  <strong>{money(changes.amountPayable.to)}</strong>
-                </dd>
-              </>
-            ) : null}
-          </dl>
-        )}
-
-        <div className="mt-6 flex flex-col gap-3 sm:flex-row-reverse">
-          {changes.nothingOrderable ? (
-            <button
-              type="button"
-              onClick={onBackToBag}
-              className="cursor-pointer rounded-md border-0 bg-ink px-4 py-3 text-sm font-semibold text-white hover:bg-copper focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold"
-            >
-              {copy("checkout.orderChanged.backToBag")}
-            </button>
-          ) : (
-            <>
-              <button
-                  type="button"
-                onClick={onConfirm}
-                className="cursor-pointer rounded-md border-0 bg-ink px-4 py-3 text-sm font-semibold text-white hover:bg-copper focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold"
-              >
-                {copy("checkout.orderChanged.placeOrder", { amount: money(payNow) })}
-              </button>
-              <button
-                type="button"
-                onClick={onReview}
-                className="cursor-pointer rounded-md border border-ink/30 bg-transparent px-4 py-3 text-sm font-semibold text-ink hover:border-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold"
-              >
-                {copy("checkout.orderChanged.review")}
-              </button>
-            </>
-          )}
-        </div>
-      </section>
-    </div>
-    </ModalDialog>
+  return (
+    // Escape, Back and the backdrop are "Review" (the safe answer); focus starts on the title,
+    // never on Pay: a held or repeated Enter must not confirm a higher total unread (UAE-G378).
+    <DecisionDialog
+      open
+      title={copy("checkout.orderChanged.title")}
+      intro={copy("checkout.orderChanged.intro")}
+      primary={{ label: copy("checkout.orderChanged.pay", { amount: money(payNow) }), onClick: onConfirm }}
+      secondary={{ label: copy("checkout.orderChanged.review"), onClick: onReview }}
+      onDismiss={onReview}
+    >
+      <div data-order-changed-modal>
+        <DecisionChangeList rows={rows} />
+        <DecisionTotals
+          rows={[
+            {
+              key: "total",
+              label: copy("checkout.orderChanged.total"),
+              from: changes.total.from !== changes.total.to ? money(changes.total.from) : undefined,
+              to: money(changes.total.to),
+            },
+            ...(changes.amountPayable
+              ? [
+                  {
+                    key: "payable",
+                    label: copy("checkout.orderChanged.amountPayable"),
+                    from:
+                      changes.amountPayable.from !== changes.amountPayable.to
+                        ? money(changes.amountPayable.from)
+                        : undefined,
+                    to: money(changes.amountPayable.to),
+                  },
+                ]
+              : []),
+          ]}
+        />
+      </div>
+    </DecisionDialog>
   );
 }

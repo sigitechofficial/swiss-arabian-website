@@ -94,4 +94,22 @@ describe("describeOrderChanges (QA-048)", () => {
     );
     expect(plain.amountPayable).toBeNull();
   });
+
+  it("the bag itself changed: an added item, a quantity change and the delivery fee", () => {
+    const before = quote([{ sku: "SOUD", price: "100" }], "116");
+    const after = quote([{ sku: "SOUD", price: "100" }, { sku: "GHAR", price: "60" }], "160");
+    after.items![0]!.quantity = "2";
+    after.totalsEstimate!.shipping = "0";
+    const changes = describeOrderChanges(before, after, names);
+    expect(changes.added).toEqual([{ sku: "GHAR", name: "Gharaam", amount: 60 }]);
+    expect(changes.quantityChanged).toEqual([{ sku: "SOUD", name: "Secret Oud", from: 1, to: 2 }]);
+    expect(changes.delivery).toEqual({ from: 16, to: 0 });
+    expect(changes.removed).toEqual([]);
+  });
+
+  it("no delivery row when the fee is the same", () => {
+    const before = quote([{ sku: "SOUD", price: "100" }], "116");
+    const after = quote([{ sku: "SOUD", price: "110" }], "126");
+    expect(describeOrderChanges(before, after, names).delivery).toBeNull();
+  });
 });

@@ -1,0 +1,149 @@
+"use client";
+
+import { useId, useRef, type ReactNode } from "react";
+import { ModalDialog } from "./ModalDialog";
+
+export type DecisionAction = {
+  label: string;
+  onClick: () => void;
+};
+
+/**
+ * A question the shopper must answer before anything happens (owner, 2026-12-12: "Your order has
+ * changed" and the market switch looked poor on Swiss Arabian, and Sapil had only a toast).
+ *
+ * - One look for both brands from the shared brand tokens (`--brand-surface`, `--brand-ink`,
+ *   `--brand-accent`, `--brand-on-accent`, `--brand-line`, `--brand-muted`, the corner radii and
+ *   the heading typeface; root-tokens.css of each brand), so no brand checks in the code.
+ * - Phones (under 600px): a sheet from the bottom with the actions kept in view; wider: a centred
+ *   panel about 480px wide.
+ * - Focus starts on the title, never on an action: a held or repeated Enter from the button that
+ *   opened it must not confirm anything unread (UAE-G378). Escape, Back and the backdrop give the
+ *   safe answer (`onDismiss`). The page behind is inert (ModalDialog).
+ * - `primary` is the strongest button; `secondary` the quieter one. On phones the primary is on top.
+ */
+export function DecisionDialog({
+  open,
+  title,
+  intro,
+  children,
+  primary,
+  secondary,
+  onDismiss,
+  zIndexClass = "z-[1400]",
+}: {
+  open: boolean;
+  title: string;
+  /** One or two sentences under the title, read with it. */
+  intro?: ReactNode;
+  /** What the shopper decides about (a list of changes, totals …). */
+  children?: ReactNode;
+  primary: DecisionAction;
+  secondary?: DecisionAction;
+  /** The safe answer: Escape, Back, the backdrop. */
+  onDismiss: () => void;
+  zIndexClass?: string;
+}) {
+  const titleId = useId();
+  const introId = useId();
+  const heading = useRef<HTMLHeadingElement>(null);
+  return (
+    <ModalDialog
+      open={open}
+      onClose={onDismiss}
+      labelledBy={titleId}
+      describedBy={intro ? introId : undefined}
+      initialFocus={heading}
+      className={zIndexClass}
+    >
+      <div className="absolute inset-0 bg-[color-mix(in_srgb,var(--brand-ink)_45%,transparent)]" aria-hidden="true" onClick={onDismiss} />
+      <section
+        data-decision-dialog
+        className="absolute inset-x-0 bottom-0 flex max-h-[88dvh] flex-col rounded-t-[var(--brand-panel-radius)] bg-[var(--brand-surface)] text-[var(--brand-ink)] shadow-[0_-8px_32px_rgba(0,0,0,0.18)] min-[600px]:inset-0 min-[600px]:m-auto min-[600px]:h-fit min-[600px]:max-h-[85dvh] min-[600px]:w-[min(480px,calc(100vw-48px))] min-[600px]:rounded-[var(--brand-panel-radius)] min-[600px]:shadow-[0_16px_48px_rgba(0,0,0,0.2)]"
+      >
+        <div className="overflow-y-auto px-6 pt-6 pb-2">
+          <h2
+            ref={heading}
+            id={titleId}
+            tabIndex={-1}
+            className="m-0 font-[family-name:var(--brand-font-heading,inherit)] text-title-lg leading-tight font-semibold outline-none"
+          >
+            {title}
+          </h2>
+          {intro ? (
+            <div id={introId} className="mt-2 text-body leading-normal text-[var(--brand-muted)]">
+              {intro}
+            </div>
+          ) : null}
+          {children ? <div className="mt-4">{children}</div> : null}
+        </div>
+        <div className="flex flex-col gap-3 border-t border-[var(--brand-line)] px-6 pt-4 pb-[max(16px,env(safe-area-inset-bottom))] min-[600px]:flex-row-reverse min-[600px]:pb-6">
+          <DecisionButton kind="primary" action={primary} />
+          {secondary ? <DecisionButton kind="secondary" action={secondary} /> : null}
+        </div>
+      </section>
+    </ModalDialog>
+  );
+}
+
+function DecisionButton({ kind, action }: { kind: "primary" | "secondary"; action: DecisionAction }) {
+  const base =
+    "inline-flex min-h-12 flex-1 cursor-pointer items-center justify-center rounded-[var(--brand-button-radius)] px-5 text-body font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand-accent)]";
+  const look =
+    kind === "primary"
+      ? "border-0 bg-[var(--brand-accent)] text-[var(--brand-on-accent)] hover:brightness-110"
+      : "border border-[var(--brand-line)] bg-transparent text-[var(--brand-ink)] hover:border-[var(--brand-ink)]";
+  return (
+    <button type="button" className={`${base} ${look}`} onClick={action.onClick}>
+      {action.label}
+    </button>
+  );
+}
+
+/** A "what changed" list for a DecisionDialog: one row per change, an optional old → new. */
+export function DecisionChangeList({
+  rows,
+}: {
+  rows: Array<{ key: string; text: ReactNode; from?: string; to?: string }>;
+}) {
+  if (rows.length === 0) return null;
+  return (
+    <ul className="m-0 flex list-none flex-col gap-2 p-0">
+      {rows.map((row) => (
+        <li
+          key={row.key}
+          className="flex items-baseline justify-between gap-4 rounded-[var(--brand-field-radius)] border border-[var(--brand-line)] px-3 py-2 text-body-sm"
+        >
+          <span className="min-w-0 [overflow-wrap:anywhere]">{row.text}</span>
+          {row.to ? (
+            <span className="shrink-0 tabular-nums whitespace-nowrap" dir="ltr">
+              {row.from ? <s className="me-2 text-[var(--brand-muted)]">{row.from}</s> : null}
+              <strong>{row.to}</strong>
+            </span>
+          ) : null}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/** Old → new totals for a DecisionDialog. */
+export function DecisionTotals({
+  rows,
+}: {
+  rows: Array<{ key: string; label: string; from?: string; to: string }>;
+}) {
+  return (
+    <dl className="m-0 mt-4 grid grid-cols-[1fr_auto] gap-x-4 gap-y-2 border-t border-[var(--brand-line)] pt-4 text-body">
+      {rows.map((row) => (
+        <div key={row.key} className="contents">
+          <dt>{row.label}</dt>
+          <dd className="m-0 text-end tabular-nums whitespace-nowrap" dir="ltr">
+            {row.from ? <s className="me-2 text-[var(--brand-muted)]">{row.from}</s> : null}
+            <strong className="text-title-sm">{row.to}</strong>
+          </dd>
+        </div>
+      ))}
+    </dl>
+  );
+}

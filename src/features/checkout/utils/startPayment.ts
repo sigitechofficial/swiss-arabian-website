@@ -24,6 +24,11 @@ export type InlinePaymentSession = {
   clientSecret: string;
   publishableKey?: string;
   publicKey?: string;
+  /**
+   * The total changed and the card form had to be opened again (a provider that cannot change an
+   * open session's amount): the form says so once, so a typed card is not lost silently.
+   */
+  reopenedForNewTotal?: boolean;
 };
 
 /**

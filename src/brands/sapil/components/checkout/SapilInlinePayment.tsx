@@ -257,8 +257,12 @@ export function SapilInlinePayment({
   );
   const contact: Contact = { email, name, phone, country };
 
+  // The total changed and the card form was opened again: said once (a typed card isn't lost silently).
+  const reopened = session.reopenedForNewTotal ? <Status>{t("checkout.totalChangedReenter")}</Status> : null;
   if (session.provider === "stripe" && session.publishableKey) {
     return (
+      <>
+      {reopened}
       <CheckoutElementsProvider stripe={getStripe(session.publishableKey)} options={stripeOptions}>
         {surface === "apple_pay" || surface === "google_pay" ? (
           <SapilStripeInlineWallet orderId={session.orderId} wallet={surface} contact={contact} />
@@ -266,10 +270,16 @@ export function SapilInlinePayment({
           <SapilStripeInlineCard orderId={session.orderId} contact={contact} payLabel={payLabel ?? t("checkout.cardPayNow")} />
         )}
       </CheckoutElementsProvider>
+      </>
     );
   }
   if (session.provider === "paymob" && session.publicKey) {
-    return <SapilPaymobInline session={session} />;
+    return (
+      <>
+        {reopened}
+        <SapilPaymobInline session={session} />
+      </>
+    );
   }
   return <Status>{t("checkout.cardLoadingPayment")}</Status>;
 }

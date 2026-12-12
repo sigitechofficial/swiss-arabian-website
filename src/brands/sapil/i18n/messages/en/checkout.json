@@ -242,6 +242,7 @@
   "cardErrNeedsName": "Your order has no name. Please contact us to finish paying.",
   "cardErrIncomplete": "Enter your card details above to pay.",
   "updatingTotal": "Updating your total…",
+  "totalChangedReenter": "Your total changed. Please enter your card details again.",
   "cardOrderNumber": "Order {number}",
   "inlineSecuredStripe": "Card details go straight to Stripe. We never store your full card number.",
   "inlineSecuredPaymob": "Card details go straight to Paymob. We never store your full card number.",

@@ -16,6 +16,12 @@ export type OrderChanges = {
   removed: { sku: string; name: string }[];
   /** Items whose unit price changed. */
   repriced: { sku: string; name: string; from: number; to: number }[];
+  /** Items now in the order that were not (the line's amount). */
+  added: { sku: string; name: string; amount: number }[];
+  /** Items whose quantity changed. */
+  quantityChanged: { sku: string; name: string; from: number; to: number }[];
+  /** The delivery fee, when it changed; null otherwise. */
+  delivery: { from: number; to: number } | null;
   /** Offers that no longer apply / now apply (labels as the shopper sees them). */
   offersEnded: string[];
   offersAdded: string[];
@@ -71,6 +77,11 @@ export function describeOrderChanges(
   const now = bySku(after?.items);
   const removed: OrderChanges["removed"] = [];
   const repriced: OrderChanges["repriced"] = [];
+  const added: OrderChanges["added"] = [];
+  const quantityChanged: OrderChanges["quantityChanged"] = [];
+  for (const [sku, item] of now) {
+    if (!was.has(sku)) added.push({ sku, name: nameOf(sku), amount: money(item.lineSubtotalEstimate) });
+  }
   for (const [sku, item] of was) {
     const next = now.get(sku);
     if (!next) {
@@ -82,6 +93,11 @@ export function describeOrderChanges(
     if (from > 0 && to > 0 && from !== to) {
       repriced.push({ sku, name: nameOf(sku), from, to });
     }
+    const qtyFrom = money(item.quantity);
+    const qtyTo = money(next.quantity);
+    if (qtyFrom > 0 && qtyTo > 0 && qtyFrom !== qtyTo) {
+      quantityChanged.push({ sku, name: nameOf(sku), from: qtyFrom, to: qtyTo });
+    }
   }
   const offersBefore = appliedOffers(before);
   const offersAfter = appliedOffers(after);
@@ -89,9 +105,14 @@ export function describeOrderChanges(
   const payableTo = after?.totalsEstimate?.amountPayable;
   const totalFrom = money(before.totalsEstimate?.total);
   const totalTo = after ? money(after.totalsEstimate?.total) : 0;
+  const shippingFrom = money(before.totalsEstimate?.shipping);
+  const shippingTo = after ? money(after.totalsEstimate?.shipping) : shippingFrom;
   return {
     removed,
     repriced,
+    added,
+    quantityChanged,
+    delivery: after && shippingFrom !== shippingTo ? { from: shippingFrom, to: shippingTo } : null,
     offersEnded: offersBefore.filter((label) => !offersAfter.includes(label)),
     offersAdded: offersAfter.filter((label) => !offersBefore.includes(label)),
     total: { from: totalFrom, to: totalTo },

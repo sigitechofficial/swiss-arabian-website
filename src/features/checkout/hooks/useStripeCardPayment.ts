@@ -3,6 +3,7 @@
 import {
   INLINE_CARD_INCOMPLETE_EVENT,
   setInlineCardComplete,
+  setStripeServerUpdate,
 } from "../utils/inlineCardState";
 import { useEffect, useState } from "react";
 import { useCheckoutElements } from "@stripe/react-stripe-js/checkout";
@@ -166,6 +167,13 @@ export function useStripeCardPayment({
     setInlineCardComplete(cardComplete);
   }, [cardComplete]);
   useEffect(() => () => setInlineCardComplete(null), []);
+  // A new checkout total reaches this form through Stripe's runServerUpdate: the form stays.
+  useEffect(() => {
+    if (checkoutState.type !== "success") return;
+    const { checkout } = checkoutState;
+    setStripeServerUpdate(async (run) => (await checkout.runServerUpdate(run)).type === "success");
+    return () => setStripeServerUpdate(null);
+  }, [checkoutState]);
   useEffect(() => {
     const onIncomplete = () => setError({ code: "card_incomplete" });
     window.addEventListener(INLINE_CARD_INCOMPLETE_EVENT, onIncomplete);

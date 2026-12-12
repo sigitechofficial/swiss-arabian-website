@@ -25,3 +25,20 @@ export function flagInlineCardIncomplete(): void {
   if (typeof window === "undefined") return;
   window.dispatchEvent(new CustomEvent(INLINE_CARD_INCOMPLETE_EVENT));
 }
+
+/**
+ * Stripe's `runServerUpdate` of the card form on the page, while one is shown: a server call that
+ * changes the open session (its total) runs inside it, so Stripe.js reads the session again and the
+ * card the shopper typed stays. Resolves true when Stripe took the update.
+ */
+export type StripeServerUpdate = (run: () => Promise<unknown>) => Promise<boolean>;
+
+let serverUpdate: StripeServerUpdate | null = null;
+
+export function setStripeServerUpdate(value: StripeServerUpdate | null): void {
+  serverUpdate = value;
+}
+
+export function stripeServerUpdate(): StripeServerUpdate | null {
+  return serverUpdate;
+}

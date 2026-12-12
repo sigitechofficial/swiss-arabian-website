@@ -1,16 +1,25 @@
 "use client";
 
-import { useRef } from "react";
-import { ModalDialog } from "@/components/ui/ModalDialog";
+import { DecisionDialog } from "@/components/ui/DecisionDialog";
+import { formatMoney } from "@/lib/format/money";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
+import { useCartStore } from "@/stores/useCartStore";
 
-const button =
-  "inline-flex min-h-11 cursor-pointer items-center justify-center rounded-md px-4 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold";
+export type MarketSwitchSide = {
+  /** The market's name as the shopper reads it. */
+  name: string;
+  /** Its flag (emoji), when known. */
+  flag?: string | null;
+  /** The currency its prices are in, when known. */
+  currency?: string | null;
+};
 
 /**
  * Asked before the market changes while the bag holds items (UAE-G862: the bag was swapped for the
  * other market's without a word). Each market has its own bag and prices; the current one is kept.
- * "Stay" has the focus: the safe answer.
+ * Says what happens in numbers (owner 2026-12-12): this market's bag, its items and total, kept for
+ * when the shopper comes back, and the other market's currency. "Stay" is the strongest button and
+ * the safe answer (Escape, Back, the backdrop). The shared decision dialog, in each brand's look.
  */
 export function MarketSwitchConfirm({
   current,
@@ -18,47 +27,40 @@ export function MarketSwitchConfirm({
   onConfirm,
   onCancel,
 }: {
-  /** The market the shopper is in now, by name. */
-  current: string;
-  /** The market asked for, by name; null: nothing to ask. */
-  target: string | null;
+  /** The market the shopper is in now. */
+  current: MarketSwitchSide;
+  /** The market asked for; null: nothing to ask. */
+  target: MarketSwitchSide | null;
   onConfirm: () => void;
   onCancel: () => void;
 }) {
   const t = useShopCopy();
-  const stayRef = useRef<HTMLButtonElement>(null);
+  const count = useCartStore((s) => s.lines.reduce((sum, line) => sum + line.quantity, 0));
+  const totals = useCartStore((s) => s.totals);
   if (!target) return null;
+  const amount = totals?.amountPayable ?? totals?.total ?? null;
+  const total = amount != null && amount > 0 ? formatMoney(amount, totals?.currency ?? current.currency ?? null) : null;
+  const named = (side: MarketSwitchSide) => (side.flag ? `${side.flag} ${side.name}` : side.name);
   return (
-    <ModalDialog
+    <DecisionDialog
       open
-      onClose={onCancel}
-      labelledBy="market-switch-title"
-      describedBy="market-switch-body"
-      initialFocus={stayRef}
-      className="z-[1300]"
-    >
-      <div className="absolute inset-0 bg-ink/45" aria-hidden="true" onClick={onCancel} />
-      <div className="absolute inset-x-4 bottom-4 mx-auto max-w-md rounded-md border border-bone bg-cream p-5 text-ink shadow-lg sm:top-1/2 sm:bottom-auto sm:-translate-y-1/2">
-        <h2 id="market-switch-title" className="m-0 text-base font-semibold">
-          {t("market.switchConfirm.title", { market: target })}
-        </h2>
-        <p id="market-switch-body" className="mt-2 mb-4 text-sm text-ink/80">
-          {t("market.switchConfirm.body", { current })}
-        </p>
-        <div className="flex flex-wrap gap-3">
-          <button type="button" className={`${button} border-0 bg-ink text-white hover:bg-copper`} onClick={onConfirm}>
-            {t("market.switchConfirm.switch", { market: target })}
-          </button>
-          <button
-            ref={stayRef}
-            type="button"
-            className={`${button} border border-ink/30 bg-transparent text-ink hover:border-ink`}
-            onClick={onCancel}
-          >
-            {t("market.switchConfirm.cancel")}
-          </button>
-        </div>
-      </div>
-    </ModalDialog>
+      zIndexClass="z-[1300]"
+      title={t("market.switchConfirm.title", { market: named(target) })}
+      intro={
+        <>
+          <p className="m-0">
+            {total
+              ? t("market.switchConfirm.bagKept", { count, current: current.name, total })
+              : t("market.switchConfirm.body", { current: current.name })}
+          </p>
+          {target.currency ? (
+            <p className="m-0 mt-2">{t("market.switchConfirm.currency", { market: target.name, currency: target.currency })}</p>
+          ) : null}
+        </>
+      }
+      primary={{ label: t("market.switchConfirm.stay", { market: current.name }), onClick: onCancel }}
+      secondary={{ label: t("market.switchConfirm.switch", { market: target.name }), onClick: onConfirm }}
+      onDismiss={onCancel}
+    />
   );
 }

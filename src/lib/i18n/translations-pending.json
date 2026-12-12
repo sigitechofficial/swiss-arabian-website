@@ -232,7 +232,16 @@
       "promotions.gift.outOfStock",
       "promotions.gift.outOfStockUnnamed",
       "checkout.stripe.error.cardIncomplete",
-      "checkout.summary.updatingTotal"
+      "checkout.summary.updatingTotal",
+      "checkout.pay.totalChangedReenter",
+      "checkout.orderChanged.added",
+      "checkout.orderChanged.quantity",
+      "checkout.orderChanged.repricedItem",
+      "checkout.orderChanged.delivery",
+      "checkout.orderChanged.pay",
+      "market.switchConfirm.bagKept",
+      "market.switchConfirm.currency",
+      "market.switchConfirm.stay"
     ],
     "sapil:account": [
       "authSlide1Kicker",
@@ -330,7 +339,8 @@
       "trustFreeFrom",
       "trustFreeFromMethod",
       "cardErrIncomplete",
-      "updatingTotal"
+      "updatingTotal",
+      "totalChangedReenter"
     ],
     "sapil:offers": [
       "otherSavings"
@@ -888,7 +898,16 @@
       "promotions.gift.outOfStock",
       "promotions.gift.outOfStockUnnamed",
       "checkout.stripe.error.cardIncomplete",
-      "checkout.summary.updatingTotal"
+      "checkout.summary.updatingTotal",
+      "checkout.pay.totalChangedReenter",
+      "checkout.orderChanged.added",
+      "checkout.orderChanged.quantity",
+      "checkout.orderChanged.repricedItem",
+      "checkout.orderChanged.delivery",
+      "checkout.orderChanged.pay",
+      "market.switchConfirm.bagKept",
+      "market.switchConfirm.currency",
+      "market.switchConfirm.stay"
     ]
   }
 }

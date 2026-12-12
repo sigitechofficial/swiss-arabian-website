@@ -69,6 +69,8 @@ export function InlineMethodPayment({
 
   if (session.provider === "stripe" && session.publishableKey) {
     return (
+      <>
+      <ReopenedNote session={session} />
       <CheckoutElementsProvider stripe={getStripe(session.publishableKey)} options={stripeOptions}>
         {surface === "apple_pay" || surface === "google_pay" ? (
           <StripeWalletPaymentForm
@@ -91,14 +93,30 @@ export function InlineMethodPayment({
           />
         )}
       </CheckoutElementsProvider>
+      </>
     );
   }
 
   if (session.provider === "paymob" && session.publicKey) {
-    return <PaymobDrop session={session} />;
+    return (
+      <>
+        <ReopenedNote session={session} />
+        <PaymobDrop session={session} />
+      </>
+    );
   }
 
   return <InlineLoading />;
+}
+
+/** The total changed and the card form was opened again: said once, so a typed card isn't lost silently. */
+function ReopenedNote({ session }: { session: InlinePaymentSession }) {
+  const t = useShopCopy();
+  return session.reopenedForNewTotal ? (
+    <p className={checkoutNote} role="status">
+      {t("checkout.pay.totalChangedReenter")}
+    </p>
+  ) : null;
 }
 
 function InlineLoading() {
