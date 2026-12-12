@@ -614,6 +614,7 @@ function BlockView({
   onCta,
   ctx,
   inBar = false,
+  barWraps = false,
 }: {
   block: ResolvedBlock;
   layout: OnsiteDesignLayout;
@@ -623,6 +624,8 @@ function BlockView({
   ctx: DrawContext;
   /** Drawn inside a bar: one line, compact countdown. */
   inBar?: boolean;
+  /** A phone's bar: the label may take a second line so it is read whole; the timer keeps its column. */
+  barWraps?: boolean;
 }): ReactNode {
   const palette = useContext(PaletteContext);
   const follow = (event: MouseEvent) => {
@@ -637,6 +640,36 @@ function BlockView({
       // {{prize}} on the thank-you page becomes the slice won.
       const text = block.text.replace(/\{\{\s*prize\s*\}\}/g, ctx.prize?.label ?? "");
       if (!text.trim()) return null;
+      // In a bar: one line that shrinks with "…", never a column of single letters (QA-109:
+      // the wrapping rules used to come last and won, so the label shrank to one letter wide).
+      // On a phone the label wraps to two lines instead of hiding its meaning behind "…"; two
+      // 13px lines stay inside the slot's 32px, so the bar still fits 44px (QA-90).
+      const barText: CSSProperties | undefined = inBar
+        ? barWraps
+          ? {
+              fontSize: Math.min(block.size, 13),
+              lineHeight: 1.2,
+              whiteSpace: "normal",
+              wordBreak: "normal",
+              overflowWrap: "break-word",
+              display: "-webkit-box",
+              WebkitBoxOrient: "vertical",
+              WebkitLineClamp: 2,
+              overflow: "hidden",
+              minWidth: 0,
+              flex: "0 1 auto",
+            }
+          : {
+              fontSize: Math.min(block.size, 14),
+              lineHeight: 1.25,
+              whiteSpace: "nowrap",
+              wordBreak: "normal",
+              overflow: "hidden",
+              textOverflow: "ellipsis",
+              minWidth: 0,
+              flex: "0 1 auto",
+            }
+        : undefined;
       return (
         <div
           style={{
@@ -653,20 +686,7 @@ function BlockView({
             lineHeight: 1.3,
             whiteSpace: "pre-line",
             wordBreak: "break-word",
-            // In a bar: one line that shrinks with "…", never a column of single letters (QA-109:
-            // the wrapping rules above came last and won, so the label shrank to one letter wide).
-            ...(inBar
-              ? {
-                  fontSize: Math.min(block.size, 14),
-                  lineHeight: 1.25,
-                  whiteSpace: "nowrap",
-                  wordBreak: "normal",
-                  overflow: "hidden",
-                  textOverflow: "ellipsis",
-                  minWidth: 0,
-                  flex: "0 1 auto",
-                }
-              : {}),
+            ...barText,
           }}
         >
           {text}
@@ -1044,7 +1064,7 @@ export function OnsiteDesignView({
       style={{ ...content, color: "inherit", textDecoration: "none" }}
     >
       {blocks.map((block) => (
-        <BlockView key={block.id} block={block} layout={layout} editing={false} onClose={onClose} onCta={onCta} ctx={ctx} inBar />
+        <BlockView key={block.id} block={block} layout={layout} editing={false} onClose={onClose} onCta={onCta} ctx={ctx} inBar barWraps={mobile} />
       ))}
       <span aria-hidden style={{ fontSize: 18, lineHeight: 1, flexShrink: 0 }}>
         {design.rtl ? "‹" : "›"}
@@ -1076,7 +1096,7 @@ export function OnsiteDesignView({
       {contentView ?? <div style={content}>
         {(inSlot && mobile && !expanded ? blocks.filter((block) => block.type === "text" || block.type === "countdown").slice(0, 2) : blocks).map((block) => (
           <Selectable key={block.id} id={block.id} editing={editing} inline={isBar && !mobile}>
-            <BlockView block={block} layout={layout} editing={isEditing} onClose={onClose} onCta={onCta} ctx={ctx} inBar={inSlot && !expanded} />
+            <BlockView block={block} layout={layout} editing={isEditing} onClose={onClose} onCta={onCta} ctx={ctx} inBar={inSlot && !expanded} barWraps={mobile} />
           </Selectable>
         ))}
         {inSlot && mobile && blocks.length > 2 ? (
