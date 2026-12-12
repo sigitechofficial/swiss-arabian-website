@@ -44,6 +44,8 @@ export function ContentModal({
   panelClassName = "",
   bodyClassName = "",
   bare = false,
+  tall = false,
+  flush = false,
   zIndexClass = "z-[1300]",
   children,
 }: {
@@ -65,6 +67,10 @@ export function ContentModal({
   bodyClassName?: string;
   /** The content draws its own heading and padding; the close button floats top-end. */
   bare?: boolean;
+  /** A fixed tall panel (a bank's 3-D Secure page): up to 760px, never over 92% of the screen. */
+  tall?: boolean;
+  /** The body has no padding of its own (a frame that fills it). */
+  flush?: boolean;
   zIndexClass?: string;
   children: ReactNode;
 }) {
@@ -94,7 +100,9 @@ export function ContentModal({
           "shadow-[var(--brand-shadow-overlay,0_16px_48px_rgba(0,0,0,0.2))]",
           full
             ? "inset-0"
-            : "inset-x-0 bottom-0 max-h-[92dvh] rounded-t-[var(--brand-panel-radius)] min-[600px]:inset-0 min-[600px]:m-auto min-[600px]:h-fit min-[600px]:max-h-[calc(100dvh-48px)] min-[600px]:rounded-[var(--brand-panel-radius)]",
+            : tall
+              ? "inset-x-0 bottom-0 h-[92dvh] rounded-t-[var(--brand-panel-radius)] min-[600px]:inset-0 min-[600px]:m-auto min-[600px]:h-[min(760px,92dvh)] min-[600px]:rounded-[var(--brand-panel-radius)]"
+              : "inset-x-0 bottom-0 max-h-[92dvh] rounded-t-[var(--brand-panel-radius)] min-[600px]:inset-0 min-[600px]:m-auto min-[600px]:h-fit min-[600px]:max-h-[calc(100dvh-48px)] min-[600px]:rounded-[var(--brand-panel-radius)]",
           WIDTH[size],
           panelClassName,
         ].join(" ")}
@@ -151,7 +159,7 @@ export function ContentModal({
             </svg>
           </button>
         ) : null}
-        <div className={`min-h-0 flex-1 overflow-y-auto ${bare ? "" : "px-6 pb-6"} ${bodyClassName}`}>{children}</div>
+        <div className={`min-h-0 flex-1 overflow-y-auto ${bare || flush ? "" : "px-6 pb-6"} ${bodyClassName}`}>{children}</div>
         {footer ? (
           <footer className="shrink-0 border-t border-[var(--brand-line)] px-6 pt-4 pb-[max(16px,env(safe-area-inset-bottom))]">
             {footer}

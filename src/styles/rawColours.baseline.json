@@ -46,7 +46,6 @@
   "features/checkout/components/checkout/InlineMethodPayment.tsx": 18,
   "features/checkout/components/CheckoutPageView.tsx": 2,
   "features/checkout/components/PaymobPaymentFormView.tsx": 10,
-  "features/checkout/components/PaymobThreeDsModal.tsx": 4,
   "features/checkout/components/StripeCardPaymentForm.tsx": 1,
   "features/checkout/utils/stripeCheckoutAppearance.ts": 6,
   "features/cms/components/CmsHomePageView.tsx": 3,

@@ -1,6 +1,6 @@
 "use client";
 
-import { ModalDialog } from "@/components/ui/ModalDialog";
+import { ContentModal } from "@/components/ui/ContentModal";
 import {
   useEffect,
   useEffectEvent,
@@ -175,45 +175,41 @@ function PaymobThreeDsModal({ src, frameRef, onFrameLoad, onCancel, cancelling }
   const t = useShopCopy();
 
   return (
-    <ModalDialog
-      open
+    // The site's one content modal (owner 2026-12-12), not dismissible: Escape, Back and the
+    // backdrop never cancel a payment mid-challenge; the bank's page keeps focus.
+    <ContentModal
       onClose={() => undefined}
       dismissible={false}
-      labelledBy="paymob-3ds-title"
+      title={t("checkout.paymob.threeDs.title")}
+      size="sm"
+      tall
       initialFocus={frameRef}
-      className="z-[400]"
-    >
-    <div className="flex h-full items-center justify-center bg-[#241f1b]/50 p-3 sm:p-6">
-      <div
-        className="flex h-[min(760px,92vh)] w-full max-w-[520px] flex-col overflow-hidden rounded-2xl bg-white shadow-[0_24px_80px_rgba(36,31,27,0.28)]"
-      >
-        <div className="border-b border-[#eee6d8] px-5 py-4 text-center">
-          <h2 id="paymob-3ds-title" className="m-0 text-body-lg font-semibold text-[#241f1b]">
-            {t("checkout.paymob.threeDs.title")}
-          </h2>
-          <p className="m-0 mt-1 text-label text-[#5b5148]">{t("checkout.paymob.threeDs.dontClose")}</p>
-        </div>
-        <iframe
-          ref={frameRef}
-          title={t("checkout.paymob.threeDs.frame")}
-          src={src}
-          className="min-h-0 w-full flex-1 border-0 bg-white"
-          allow="payment *; publickey-credentials-get *"
-          sandbox="allow-scripts allow-forms allow-same-origin allow-popups"
-          onLoad={onFrameLoad}
-        />
-        <div className="border-t border-[var(--line)] px-5 py-3 text-center">
+      zIndexClass="z-[400]"
+      flush
+      bodyClassName="flex flex-col"
+      footer={
+        <div className="text-center">
           <button
             type="button"
             onClick={onCancel}
             disabled={cancelling}
-            className="cursor-pointer border-0 bg-transparent p-0 text-label text-ink underline disabled:opacity-60"
+            className="cursor-pointer border-0 bg-transparent p-0 text-label text-[var(--brand-ink)] underline disabled:opacity-60"
           >
             {t("checkout.paymob.threeDs.cancel")}
           </button>
         </div>
-      </div>
-    </div>
-    </ModalDialog>
+      }
+    >
+      <p className="m-0 px-6 pb-3 text-label text-[var(--brand-muted)]">{t("checkout.paymob.threeDs.dontClose")}</p>
+      <iframe
+        ref={frameRef}
+        title={t("checkout.paymob.threeDs.frame")}
+        src={src}
+        className="min-h-0 w-full flex-1 border-0 bg-white"
+        allow="payment *; publickey-credentials-get *"
+        sandbox="allow-scripts allow-forms allow-same-origin allow-popups"
+        onLoad={onFrameLoad}
+      />
+    </ContentModal>
   );
 }
