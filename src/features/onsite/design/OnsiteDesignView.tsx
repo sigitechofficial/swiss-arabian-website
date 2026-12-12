@@ -240,11 +240,14 @@ function Countdown({
   block,
   words,
   compact = false,
+  wraps = false,
 }: {
   block: Extract<ResolvedBlock, { type: "countdown" }>;
   words: OnsiteDesignWords;
   /** In a bar: one line of text ("2d 10h 05m 12s"), no boxes. */
   compact?: boolean;
+  /** A phone's bar: the line's 13px type, so two stacked lines fit the slot. */
+  wraps?: boolean;
 }) {
   const palette = useContext(PaletteContext);
   const colors = useColors({ fg: block.color, bg: block.background }, { fg: palette.ink, bg: palette.soft });
@@ -268,7 +271,8 @@ function Countdown({
   ];
   if (compact) {
     // One line, in the page's own direction: each unit is its own isolated piece ("7 d", "06 h") with
-    // a gap, so Arabic units never run into the numbers (QA-109). It never shrinks; the label does.
+    // a gap, so Arabic units never run into the numbers (QA-109). It never shrinks: on a phone, when it
+    // and the label do not fit side by side, the label moves above it (QA-134).
     return (
       <span
         role="timer"
@@ -281,6 +285,8 @@ function Countdown({
           fontWeight: 600,
           whiteSpace: "nowrap",
           color: palette.custom ? colors.fg : "inherit",
+          // A phone's line is the label's 13px at 1.2, so label and timer stacked stay inside 32px (QA-90).
+          ...(wraps ? { fontSize: 13, lineHeight: 1.2 } : {}),
         }}
       >
         {cells.map(([value, unit], index) => (
@@ -624,7 +630,7 @@ function BlockView({
   ctx: DrawContext;
   /** Drawn inside a bar: one line, compact countdown. */
   inBar?: boolean;
-  /** A phone's bar: the label may take a second line so it is read whole; the timer keeps its column. */
+  /** A phone's bar: label and timer share the line when both fit whole, else the label goes above. */
   barWraps?: boolean;
 }): ReactNode {
   const palette = useContext(PaletteContext);
@@ -642,20 +648,21 @@ function BlockView({
       if (!text.trim()) return null;
       // In a bar: one line that shrinks with "…", never a column of single letters (QA-109:
       // the wrapping rules used to come last and won, so the label shrank to one letter wide).
-      // On a phone the label wraps to two lines instead of hiding its meaning behind "…"; two
+      // On a phone the label is never squeezed beside the timer: it moves above it (QA-134). Two
       // 13px lines stay inside the slot's 32px, so the bar still fits 44px (QA-90).
       const barText: CSSProperties | undefined = inBar
         ? barWraps
           ? {
               fontSize: Math.min(block.size, 13),
               lineHeight: 1.2,
-              whiteSpace: "normal",
+              whiteSpace: "nowrap",
               wordBreak: "normal",
-              overflowWrap: "break-word",
-              display: "-webkit-box",
-              WebkitBoxOrient: "vertical",
-              WebkitLineClamp: 2,
               overflow: "hidden",
+              textOverflow: "ellipsis",
+              // Whole, at its own width: when it and the timer do not fit side by side the bar's line
+              // wraps and the label takes the line above the timer (QA-134: squeezed beside the timer
+              // it was cut mid-word at 320px). Only a headline wider than the whole bar gets "…".
+              maxWidth: "100%",
               minWidth: 0,
               flex: "0 1 auto",
             }
@@ -760,7 +767,7 @@ function BlockView({
     case "divider":
       return <hr style={{ border: "none", borderTop: `1px solid ${palette.custom ? block.color : palette.line}`, margin: 0 }} />;
     case "countdown":
-      return <Countdown block={block} words={ctx.words} compact={inBar} />;
+      return <Countdown block={block} words={ctx.words} compact={inBar} wraps={inBar && barWraps} />;
     case "coupon":
       return <Coupon block={block} editing={editing} prize={ctx.prize} words={ctx.words} />;
     case "form":
@@ -982,14 +989,17 @@ export function OnsiteDesignView({
           ? `4px 20px max(20px, env(safe-area-inset-bottom))`
           : layout.padding,
     display: "flex",
-    // In the slot a bar is one row on every screen (a phone shows the rest under the chevron).
+    // In the slot a bar is a row on every screen (a phone shows the rest under the chevron).
     flexDirection: inSlot ? (expanded ? "column" : "row") : isBar && !mobile ? "row" : "column",
-    flexWrap: isBar && !inSlot ? "wrap" : "nowrap",
+    // A phone's bar wraps: the label goes above the timer when both do not fit whole side by side
+    // (QA-134), with no line gap so the two lines stay within 32px.
+    flexWrap: (isBar && !inSlot) || (inSlot && mobile && !expanded) ? "wrap" : "nowrap",
+    rowGap: inSlot ? 0 : layout.gap,
     alignItems: inSlot ? "center" : isBar && !mobile ? "center" : "stretch",
     // "safe": when the line is fuller than the screen it starts at the edge instead of spilling past
     // both ends (it spilled into the ×'s space at 320/375).
     justifyContent: isBar ? (inSlot ? "safe center" : "center") : undefined,
-    gap: inSlot ? 10 : layout.gap,
+    columnGap: inSlot ? 10 : layout.gap,
     // The header's top bar adds its own 6px above and below: one line stays within 44px (QA-90).
     minHeight: inSlot ? 32 : undefined,
     overflow: inSlot && !expanded ? "hidden" : undefined,
@@ -1066,7 +1076,8 @@ export function OnsiteDesignView({
       {blocks.map((block) => (
         <BlockView key={block.id} block={block} layout={layout} editing={false} onClose={onClose} onCta={onCta} ctx={ctx} inBar barWraps={mobile} />
       ))}
-      <span aria-hidden style={{ fontSize: 18, lineHeight: 1, flexShrink: 0 }}>
+      {/* On a phone no taller than a 13px line at 1.2, so a stacked bar stays within 32px. */}
+      <span aria-hidden style={{ fontSize: mobile ? 15 : 18, lineHeight: 1, flexShrink: 0 }}>
         {design.rtl ? "‹" : "›"}
       </span>
     </a>
