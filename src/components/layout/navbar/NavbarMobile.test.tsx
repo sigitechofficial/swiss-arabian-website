@@ -43,6 +43,7 @@ function chrome(overrides: Partial<NavbarChrome> = {}): NavbarChrome {
     setMobileGroup: vi.fn(),
     setSearchOpen: vi.fn(),
     isAuthenticated: false,
+    session: "signed-out",
     ...overrides,
   } as unknown as NavbarChrome;
 }
@@ -58,9 +59,19 @@ describe("NavbarMobile", () => {
 
   it("greets a signed-in shopper and links the orders", () => {
     useAuthStore.setState({ user: { firstName: "Noor" } as never });
-    render(<NavbarMobile chrome={chrome({ isAuthenticated: true })} items={items} />);
+    render(<NavbarMobile chrome={chrome({ isAuthenticated: true, session: "signed-in" })} items={items} />);
     expect(screen.getByText("nav.hello:Noor").closest("a")?.getAttribute("href")).toBe("/account");
     expect(screen.getByText("nav.myOrders").closest("a")?.getAttribute("href")).toBe("/account/orders");
+  });
+
+  it("draws both account rows until the session is known; the page's signed-in mark picks one (no flash)", () => {
+    render(<NavbarMobile chrome={chrome({ session: null })} items={items} />);
+    const signedOut = screen.getByText("auth.signIn").closest("[data-session-view]");
+    const signedIn = screen.getByText("nav.myOrders").closest("[data-session-view]");
+    expect(signedOut?.getAttribute("data-session-view")).toBe("signed-out");
+    expect(signedOut?.className).toContain("signed-in:hidden");
+    expect(signedIn?.getAttribute("data-session-view")).toBe("signed-in");
+    expect(signedIn?.className).toContain("hidden signed-in:contents");
   });
 
   it("opens the search screen from the menu's search field", () => {

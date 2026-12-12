@@ -30,6 +30,7 @@ import { fetchNavigation } from "@/features/navigation/api/navigation.service";
 import { NavigationProvider } from "@/features/navigation/NavigationProvider";
 import { marketTimeZone } from "@/lib/storefront/marketTimeZone";
 import { sessionCookieNamesForHost } from "@/lib/auth/sessionCookies";
+import { sessionHintScript } from "@/lib/auth/sessionHint";
 import "@/lib/site/siteParam";
 import "@brand-styles";
 
@@ -227,6 +228,8 @@ export default async function RootLayout({
         {/* Brand-specific head tags (Swiss Arabian: font preloads). */}
         <BrandHead />
         <ServerInlineScript html={themeInitScript} />
+        {/* Signed in? From the readable companion cookie, before the header paints (no "Sign in" flash). */}
+        <ServerInlineScript html={sessionHintScript(sessionCookieNamesForHost(storefrontHost).signedIn)} />
         {insiderTag ? (
           <ServerInlineScript
             html={insiderHeadScript(

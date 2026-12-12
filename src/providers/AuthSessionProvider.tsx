@@ -12,6 +12,7 @@ import { refreshAccessToken } from "@/lib/api/apiClient";
 import { ApiClientError } from "@/lib/api/apiError";
 import { fetchCustomerMe } from "@/features/auth/api/auth.service";
 import { applyCustomerProfile } from "@/features/auth/lib/applyAuthSession";
+import { markSession } from "@/lib/auth/sessionHint";
 import { useAuthStore } from "@/stores/useAuthStore";
 
 /** Pauses between tries when the server can't be reached (a restart, a dropped connection). */
@@ -120,6 +121,16 @@ export function AuthSessionProvider({ children }: { children: ReactNode }) {
       }),
     [],
   );
+
+  // The header's signed-in mark (src/lib/auth/sessionHint.ts) follows the store once the session is
+  // restored or refused: sign-in, sign-out, an expired session and the other tabs' news included.
+  useEffect(() => {
+    const follow = (state: { bootstrapped: boolean; isAuthenticated: boolean }) => {
+      if (state.bootstrapped) markSession(state.isAuthenticated);
+    };
+    follow(useAuthStore.getState());
+    return useAuthStore.subscribe(follow);
+  }, []);
 
   return children;
 }

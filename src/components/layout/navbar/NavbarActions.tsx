@@ -1,6 +1,7 @@
 "use client";
 
 import { useSignInLink } from "@/features/auth/hooks/useSignInLink";
+import { SessionSwitch } from "@/features/auth/components/SessionSwitch";
 import { LocaleLink } from "@/lib/i18n/LocaleLink";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import { bagCount, bagCountInButton, iconBtn, navActions, navUtils, navUtilsSearch, visuallyHidden } from "@/styles/siteChrome";
@@ -19,14 +20,20 @@ export function NavbarActions({
   const signIn = useSignInLink();
   return (
     <div className={navActions} data-nav-actions>
-      <LocaleLink
-        className={iconBtn}
-        data-icon-btn
-        {...(chrome.isAuthenticated ? { href: "/account" } : signIn)}
-        aria-label={chrome.isAuthenticated ? t("nav.accountSignedIn") : t("auth.signIn")}
-      >
-        <AccountIcon signedIn={chrome.isAuthenticated} />
-      </LocaleLink>
+      {/* Signed in or not from the first paint: no "Sign in" flash for a signed-in shopper. */}
+      <SessionSwitch
+        view={chrome.session}
+        signedIn={
+          <LocaleLink className={iconBtn} data-icon-btn href="/account" aria-label={t("nav.accountSignedIn")}>
+            <AccountIcon signedIn />
+          </LocaleLink>
+        }
+        signedOut={
+          <LocaleLink className={iconBtn} data-icon-btn {...signIn} aria-label={t("auth.signIn")}>
+            <AccountIcon />
+          </LocaleLink>
+        }
+      />
       <div className={navUtils}>
         {hideSearch ? null : (
           <button

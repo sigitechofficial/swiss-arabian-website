@@ -7,6 +7,10 @@
 /* Theme toggle uses html.dark — not prefers-color-scheme */
 @custom-variant dark (&:where(.dark, .dark *));
 
+/* Signed in, known before the first paint (src/lib/auth/sessionHint.ts): the head script and then
+   the auth store mark <html data-session="signed-in">; SessionSwitch shows the matching account link. */
+@custom-variant signed-in (&:where([data-session="signed-in"] *));
+
 /* The Saudi riyal sign (U+20C1) and the UAE dirham sign (U+20C3), the only characters of this family
    (unicode-range): prices in riyals and dirhams are written with them (UAE-G900, src/lib/format/
    money.ts CURRENCY_SIGNS). They are in Unicode (17.0, 18.0) but not yet in every system font, so the

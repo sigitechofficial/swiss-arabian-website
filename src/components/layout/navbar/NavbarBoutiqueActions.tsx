@@ -1,6 +1,7 @@
 "use client";
 
 import { useSignInLink } from "@/features/auth/hooks/useSignInLink";
+import { SessionSwitch } from "@/features/auth/components/SessionSwitch";
 import { LocaleLink } from "@/lib/i18n/LocaleLink";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import { bagCount, bagCountOnTool, navActions, navActionsBoutique, navTool, navToolIcon, navToolLabel, navToolOptional, navToolSep } from "@/styles/siteChrome";
@@ -13,14 +14,22 @@ export function NavbarBoutiqueActions({ chrome }: { chrome: NavbarChrome }) {
   const signIn = useSignInLink();
   return (
     <div className={`${navActions} ${navActionsBoutique}`} data-nav-actions>
-      <LocaleLink
-        className={`${navTool} ${navToolOptional}`}
-        {...(chrome.isAuthenticated ? { href: "/account" } : signIn)}
-        aria-label={chrome.isAuthenticated ? t("nav.accountSignedIn") : t("auth.signIn")}
-      >
-        <AccountIcon signedIn={chrome.isAuthenticated} />
-        <span className={navToolLabel}>{t("nav.account")}</span>
-      </LocaleLink>
+      {/* Signed in or not from the first paint: no "Sign in" flash for a signed-in shopper. */}
+      <SessionSwitch
+        view={chrome.session}
+        signedIn={
+          <LocaleLink className={`${navTool} ${navToolOptional}`} href="/account" aria-label={t("nav.accountSignedIn")}>
+            <AccountIcon signedIn />
+            <span className={navToolLabel}>{t("nav.account")}</span>
+          </LocaleLink>
+        }
+        signedOut={
+          <LocaleLink className={`${navTool} ${navToolOptional}`} {...signIn} aria-label={t("auth.signIn")}>
+            <AccountIcon />
+            <span className={navToolLabel}>{t("nav.account")}</span>
+          </LocaleLink>
+        }
+      />
       <LocaleLink className={`${navTool} ${navToolOptional}`} href="/account/wishlist" aria-label={t("account.tab.wishlist")}>
         <HeartIcon />
         <span className={navToolLabel}>{t("account.tab.wishlist")}</span>
