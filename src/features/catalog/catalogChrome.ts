@@ -26,6 +26,16 @@ export const catalogHeroPanelPhone =
 export const catalogBannerPhone =
   "max-[767px]:-mx-[var(--chrome-edge,1rem)] max-[767px]:mt-2 max-[767px]:rounded-none max-[767px]:border-0";
 
+/*
+ * The same, for a banner inside the slideshow: the slideshow itself goes edge to edge on phones
+ * (catalogBannerSlideshowPhone). A negative margin on each slide's picture made it wider than its
+ * slide, so the next slide showed at the side (dev QA, 2026-12-12).
+ */
+export const catalogBannerSlidePhone =
+  "max-[767px]:mt-2 max-[767px]:rounded-none max-[767px]:border-0";
+
+export const catalogBannerSlideshowPhone = "max-[767px]:-mx-[var(--chrome-edge,1rem)]";
+
 export const catalogEyebrowPhone = "max-[767px]:mb-1 max-[767px]:text-copper";
 
 export const catalogTitlePhone = "max-[767px]:text-title-lg";

@@ -28,6 +28,8 @@ import type { CatalogBannerSlide } from "../../api/catalog.service";
 import { BannerSlideshow } from "./BannerSlideshow";
 import {
   catalogBannerPhone,
+  catalogBannerSlidePhone,
+  catalogBannerSlideshowPhone,
   catalogEmPhone,
   catalogEyebrowPhone,
   catalogHeadPhone,
@@ -187,9 +189,12 @@ export function CatalogHero({ meta, heroAlt }: { meta: CatalogHeroMeta; heroAlt:
         {meta.wide && meta.heroSlides?.length ? (
           <BannerSlideshow
             slides={meta.heroSlides}
-            fallbackAlt={heroAlt}
+            // A slide without its own description is described by the collection's name (not
+            // by another slide's description).
+            fallbackAlt={[meta.title, meta.titleEm].filter(Boolean).join(" ") || heroAlt}
             sizes={BANNER_SIZES}
-            pictureClassName={`${collectionBanner} ${catalogBannerPhone}`}
+            className={catalogBannerSlideshowPhone}
+            pictureClassName={`${collectionBanner} ${catalogBannerSlidePhone}`}
             imgClassName={collectionBannerImage}
           />
         ) : meta.wide && meta.heroImage ? (
