@@ -12,6 +12,10 @@ import { offerProductPrice as productPrice, useOfferShop } from "../hooks/useOff
 import { OfferShopBar } from "./OfferShopBar";
 
 /** Swiss Arabian's offer link page (/offers/[code]); logic in `useOfferShop`. */
+/** A product card's pick button, unavailable and available (one style for both card layouts). */
+const PICK_UNAVAILABLE = "cursor-not-allowed border-0 bg-[#efe6dc] text-[#b3a496]";
+const PICK_AVAILABLE = "cursor-pointer border-0 bg-copper text-white hover:bg-copper-deep";
+
 export function OfferShop({ code }: { code: string }) {
   const t = useShopCopy();
   const offer = useOfferShop(code);
@@ -339,8 +343,8 @@ export function OfferShop({ code }: { code: string }) {
                                   ? "grid size-11 shrink-0 cursor-pointer place-items-center rounded-full border-0 bg-transparent p-0 text-body text-copper aria-disabled:cursor-not-allowed aria-disabled:opacity-35"
                                   : `inline-flex min-h-11 w-full items-center justify-center rounded-full px-3 text-caption font-semibold tracking-[0.06em] uppercase ${
                                       disabled
-                                        ? "cursor-not-allowed border-0 bg-[#efe6dc] text-[#b3a496]"
-                                        : "cursor-pointer border-0 bg-copper text-white hover:bg-copper-deep"
+                                        ? PICK_UNAVAILABLE
+                                        : PICK_AVAILABLE
                                     }`
                               }
                               aria-label={selected ? t("bundle.addOne", { name: product.title }) : undefined}
@@ -364,8 +368,8 @@ export function OfferShop({ code }: { code: string }) {
                               selected
                                 ? "cursor-pointer border border-copper bg-white text-copper"
                                 : disabled
-                                  ? "cursor-not-allowed border-0 bg-[#efe6dc] text-[#b3a496]"
-                                  : "cursor-pointer border-0 bg-copper text-white hover:bg-copper-deep"
+                                  ? PICK_UNAVAILABLE
+                                  : PICK_AVAILABLE
                             }`}
                             aria-pressed={selected}
                             disabled={disabled}
