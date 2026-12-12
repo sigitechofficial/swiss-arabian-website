@@ -170,7 +170,7 @@ describe("Sapil UI kit", () => {
 
   it("QuantityStepper steps and labels its buttons", () => {
     const onChange = vi.fn();
-    render(<QuantityStepper value={1} onChange={onChange} itemLabel="Berry Crush" removeAtMin />);
+    render(<QuantityStepper labels={{ group: "Quantity, Berry Crush", decrease: "Decrease Berry Crush", increase: "Increase Berry Crush", remove: "Remove Berry Crush" }} value={1} onChange={onChange} removeAtMin />);
     expect(screen.getByRole("group", { name: "Quantity, Berry Crush" })).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Increase Berry Crush" }));
     expect(onChange).toHaveBeenCalledWith(2);

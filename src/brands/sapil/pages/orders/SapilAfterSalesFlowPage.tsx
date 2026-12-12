@@ -337,7 +337,6 @@ function ItemsStep({ flow }: { flow: AfterSalesFlow }) {
                       value={quantity}
                       min={1}
                       max={line.returnableQty}
-                      itemLabel={name}
                       variant="compact"
                       className="!mt-0"
                       labels={{

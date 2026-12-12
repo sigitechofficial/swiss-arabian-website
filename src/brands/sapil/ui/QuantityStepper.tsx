@@ -3,8 +3,6 @@ import { cx } from "./shared";
 export type QuantityStepperProps = {
   value: number;
   onChange: (next: number) => void;
-  /** product name, used in the button labels ("Increase Berry Crush") */
-  itemLabel: string;
   min?: number;
   /**
    * The most the shopper may choose, as the server or the order says (stock, the market's
@@ -20,8 +18,11 @@ export type QuantityStepperProps = {
   variant?: "default" | "big" | "tinted" | "compact";
   /** at the minimum, "−" removes the item (bag): label it "Remove …" */
   removeAtMin?: boolean;
-  /** translated accessible names; default English ("Quantity, …", "Decrease …", "Increase …", "Remove …") */
-  labels?: { group?: string; decrease?: string; increase?: string; remove?: string };
+  /**
+   * Translated accessible names ("Quantity, …", "Decrease …", "Increase …"; "Remove …" where the
+   * minimum removes). Required: an English default read out on an Arabic page (the PDP did).
+   */
+  labels: { group: string; decrease: string; increase: string; remove?: string };
   disabled?: boolean;
   className?: string;
 };
@@ -30,7 +31,6 @@ export type QuantityStepperProps = {
 export function QuantityStepper({
   value,
   onChange,
-  itemLabel,
   min = 1,
   max,
   variant = "default",
@@ -50,7 +50,7 @@ export function QuantityStepper({
   return (
     <span
       role="group"
-      aria-label={labels?.group ?? `Quantity, ${itemLabel}`}
+      aria-label={labels.group}
       className={cx(
         "inline-flex items-center border",
         big
@@ -68,8 +68,8 @@ export function QuantityStepper({
         disabled={disabled || (atMin && !removeAtMin)}
         aria-label={
           atMin && removeAtMin
-            ? (labels?.remove ?? `Remove ${itemLabel}`)
-            : (labels?.decrease ?? `Decrease ${itemLabel}`)
+            ? (labels.remove ?? labels.decrease)
+            : labels.decrease
         }
         onClick={() => onChange(value - 1)}
       >
@@ -85,7 +85,7 @@ export function QuantityStepper({
         type="button"
         className={btn}
         disabled={disabled || (max !== undefined && value >= max)}
-        aria-label={labels?.increase ?? `Increase ${itemLabel}`}
+        aria-label={labels.increase}
         onClick={() => onChange(value + 1)}
       >
         +

@@ -29,7 +29,7 @@ export type BagLineProps = {
     removeItem: string;
     /** read before the struck-out price by screen readers ("was ⃃396"); not shown */
     was: string;
-    stepper?: { group?: string; decrease?: string; increase?: string; remove?: string };
+    stepper: { group: string; decrease: string; increase: string; remove?: string };
   };
   LinkComponent?: SapilLinkComponent;
 };
@@ -78,7 +78,6 @@ export function BagLine({
           variant="tinted"
           value={quantity}
           onChange={onQuantityChange}
-          itemLabel={name}
           min={1}
           max={max}
           removeAtMin
