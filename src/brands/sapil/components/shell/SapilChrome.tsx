@@ -12,7 +12,7 @@ import { signInHref } from "@/features/auth/utils/signInHref";
 import { GiftChoiceHost } from "@/features/promotions/components/GiftChoiceHost";
 import { SapilGiftChoiceDialog } from "../bag/SapilGiftChoiceDialog";
 import { useHydrated } from "@/hooks/useHydrated";
-import { useIsAuthenticated } from "@/hooks/useCurrentUser";
+import { useSessionView } from "@/features/auth/components/SessionSwitch";
 import { getBrand, localized } from "@/lib/brand";
 import { stripLocalePrefix } from "@/lib/i18n/localePath";
 import { useShopLocale } from "@/lib/i18n/ShopLocaleProvider";
@@ -81,7 +81,6 @@ export function SapilChrome({
   const shopByPending = (!markets.data && !markets.isError) || isLoading;
   const footer = useFooterContent();
   const socialLinks = useBrandSocialLinks();
-  const isAuthenticated = useIsAuthenticated();
   const hydrated = useHydrated();
   const persistedCount = useCartStore((s) => s.itemCount());
   // The persisted bag lives in the browser: show its count after hydration.
@@ -99,8 +98,10 @@ export function SapilChrome({
   const chips = useMemo(() => shopByChips(shopByNav, headerNav), [shopByNav, headerNav]);
   const columns = useMemo(() => footerColumnsFromNav(footerItems), [footerItems]);
   const sale = priceEditChip(settings.priceEditTiers, settings.currencyCode, (amount) => t("shell.underPrice", { amount }), price);
-  // Signed out: sign in and come back to this page (signInHref).
-  const accountHref = isAuthenticated ? "/account" : signInHref(pathname);
+  // The account link, signed in or not from the first paint (SessionSwitch). Signed out: sign in and
+  // come back to this page.
+  const session = useSessionView();
+  const signIn = signInHref(pathname);
   const closeMenu = useCallback(() => setMenuOpen(false), []);
   const openSearch = useCallback(() => setSearchOpen(true), [setSearchOpen]);
 
@@ -111,7 +112,8 @@ export function SapilChrome({
       menuLoading={isLoading}
       pathname={pathname}
       bagCount={bagCount}
-      accountHref={accountHref}
+      session={session}
+      signInHref={signIn}
       onOpenMenu={() => setMenuOpen(true)}
       onOpenSearch={openSearch}
       onOpenBag={() => setCartOpen(true)}
@@ -124,7 +126,8 @@ export function SapilChrome({
       logo={logo}
       menu={menu}
       quickLinks={[...chips, ...(sale ? [sale] : [])]}
-      accountHref={accountHref}
+      session={session}
+      signInHref={signIn}
       onOpenSearch={openSearch}
     />
   );
