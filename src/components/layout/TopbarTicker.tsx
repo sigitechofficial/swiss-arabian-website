@@ -111,6 +111,9 @@ export function TopbarTicker() {
         <m.p
           ref={lineRef}
           className={topbarTickerLine}
+          // A line served in the default language on another language's page (no version there)
+          // reads in its own direction (owner 2026-12-13).
+          dir="auto"
           key={messages[index]}
           title={messages[index]}
           initial={{ opacity: 0 }}
