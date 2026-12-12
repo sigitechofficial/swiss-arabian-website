@@ -35,3 +35,59 @@ describe("collection banner on phones (QA-36)", () => {
     expect(container.querySelector("source")).toBeNull();
   });
 });
+
+// Dev QA 2026-12-12: on phones the next slide showed at the side, and slide 2 was described
+// by slide 1's text.
+describe("collection banner slideshow", () => {
+  const slide = (image: string, imageAlt: string | null) => ({
+    image,
+    imageWidth: 1600,
+    imageHeight: 400,
+    imageTablet: null,
+    imageTabletWidth: null,
+    imageTabletHeight: null,
+    imageMobile: null,
+    imageMobileWidth: null,
+    imageMobileHeight: null,
+    imageAlt,
+    href: null,
+  });
+  const withSlides = {
+    ...meta,
+    heroSlides: [slide("https://cdn.test/1.jpg", "Oud week"), slide("https://cdn.test/2.jpg", null)],
+  };
+
+  it("goes edge to edge on phones as a whole, never one slide wider than its place", () => {
+    const { container } = render(<CatalogHero meta={withSlides as never} heroAlt="Oud week" />);
+    const section = container.querySelector("section[aria-roledescription]");
+    expect(section?.className).toContain("-mx-");
+    for (const picture of Array.from(container.querySelectorAll("section picture"))) {
+      expect(picture.className).not.toContain("-mx-");
+    }
+  });
+
+  it("describes a slide without its own text by the collection name", () => {
+    const { container } = render(<CatalogHero meta={withSlides as never} heroAlt="Oud week" />);
+    const alts = Array.from(container.querySelectorAll("section img")).map((img) => img.getAttribute("alt"));
+    expect(alts).toEqual(["Oud week", "Perfumes"]);
+  });
+});
+
+// Dev QA 2026-12-12: under a wide banner the description was cream text on the cream page.
+describe("title panel under a wide banner", () => {
+  it("draws the description in the page's text colour, not the dark panel's cream", () => {
+    const { container } = render(
+      <CatalogHero meta={{ ...meta, intro: "Luxurious scented oils." } as never} heroAlt="Perfumes" />,
+    );
+    const intro = container.querySelector("#collection-intro");
+    expect(intro?.className).toContain("text-[var(--ink-2)]");
+    expect(intro?.className).not.toContain("rgba(250,246,238");
+  });
+
+  it("keeps the cream text on the dark panel when there is no wide banner", () => {
+    const { container } = render(
+      <CatalogHero meta={{ ...meta, wide: false, intro: "Luxurious scented oils." } as never} heroAlt="Perfumes" />,
+    );
+    expect(container.querySelector("#collection-intro")?.className).toContain("rgba(250,246,238");
+  });
+});

@@ -26,6 +26,16 @@ export const catalogHeroPanelPhone =
 export const catalogBannerPhone =
   "max-[767px]:-mx-[var(--chrome-edge,1rem)] max-[767px]:mt-2 max-[767px]:rounded-none max-[767px]:border-0";
 
+/*
+ * The same, for a banner inside the slideshow: the slideshow itself goes edge to edge on phones
+ * (catalogBannerSlideshowPhone). A negative margin on each slide's picture made it wider than its
+ * slide, so the next slide showed at the side (dev QA, 2026-12-12).
+ */
+export const catalogBannerSlidePhone =
+  "max-[767px]:mt-2 max-[767px]:rounded-none max-[767px]:border-0";
+
+export const catalogBannerSlideshowPhone = "max-[767px]:-mx-[var(--chrome-edge,1rem)]";
+
 export const catalogEyebrowPhone = "max-[767px]:mb-1 max-[767px]:text-copper";
 
 export const catalogTitlePhone = "max-[767px]:text-title-lg";
@@ -159,3 +169,16 @@ export const bannerSlideshowPause =
 
 export const bannerSlideshowDot =
   "relative size-2.5 cursor-pointer rounded-full border border-white bg-[var(--ink)] p-0 opacity-50 aria-[current=true]:opacity-100 after:absolute after:-inset-[17px] after:content-['']";
+
+/*
+ * The title panel under a wide banner is the page's own light background (QA-15), so its copy
+ * takes the page's text colours. The dark-panel colours (cream text) made the description
+ * invisible on Concentrated Perfume Oils and Private (dev QA, 2026-12-12).
+ */
+export const catalogIntroOnLight =
+  "mt-[0.9rem] max-w-[52ch] text-body leading-[1.7] text-[var(--ink-2)]";
+
+export const catalogEyebrowOnLight =
+  "m-0 mb-3 text-[length:var(--fs-eyebrow,0.68rem)] font-semibold tracking-[var(--tracking-wide,0.18em)] text-copper uppercase";
+
+export const catalogEmOnLight = "text-copper";

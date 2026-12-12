@@ -28,6 +28,11 @@ import type { CatalogBannerSlide } from "../../api/catalog.service";
 import { BannerSlideshow } from "./BannerSlideshow";
 import {
   catalogBannerPhone,
+  catalogBannerSlidePhone,
+  catalogEmOnLight,
+  catalogEyebrowOnLight,
+  catalogIntroOnLight,
+  catalogBannerSlideshowPhone,
   catalogEmPhone,
   catalogEyebrowPhone,
   catalogHeadPhone,
@@ -122,7 +127,7 @@ function CollectionBanner({ meta, alt }: { meta: CatalogHeroMeta; alt: string })
  * and a "Read more" button (UAE C87); the whole text stays in the page for search engines and
  * screen readers. Wider screens always show all of it.
  */
-function CollectionIntro({ intro }: { intro: string }) {
+function CollectionIntro({ intro, onLight }: { intro: string; onLight: boolean }) {
   const copy = useShopCopy();
   const ref = useRef<HTMLDivElement>(null);
   const [open, setOpen] = useState(false);
@@ -137,7 +142,7 @@ function CollectionIntro({ intro }: { intro: string }) {
     observer.observe(element);
     return () => observer.disconnect();
   }, [intro, open]);
-  const className = `${collectionIntro} ${catalogIntroPhone} ${open ? "" : catalogIntroClamped}`;
+  const className = `${onLight ? catalogIntroOnLight : collectionIntro} ${catalogIntroPhone} ${open ? "" : catalogIntroClamped}`;
   return (
     <>
       {HTML_TAG.test(intro) ? (
@@ -170,6 +175,8 @@ function CollectionIntro({ intro }: { intro: string }) {
 
 export function CatalogHero({ meta, heroAlt }: { meta: CatalogHeroMeta; heroAlt: string }) {
   const copy = useShopCopy();
+  // Under a wide banner the title panel is the page's light background, not the dark block.
+  const onLight = Boolean(meta.wide && (meta.heroImage || meta.heroSlides?.length));
   return (
     <section className={`${collectionHead} ${catalogHeadPhone}`} aria-labelledby="collection-heading">
       <div className={pageContainer}>
@@ -187,16 +194,19 @@ export function CatalogHero({ meta, heroAlt }: { meta: CatalogHeroMeta; heroAlt:
         {meta.wide && meta.heroSlides?.length ? (
           <BannerSlideshow
             slides={meta.heroSlides}
-            fallbackAlt={heroAlt}
+            // A slide without its own description is described by the collection's name (not
+            // by another slide's description).
+            fallbackAlt={[meta.title, meta.titleEm].filter(Boolean).join(" ") || heroAlt}
             sizes={BANNER_SIZES}
-            pictureClassName={`${collectionBanner} ${catalogBannerPhone}`}
+            className={catalogBannerSlideshowPhone}
+            pictureClassName={`${collectionBanner} ${catalogBannerSlidePhone}`}
             imgClassName={collectionBannerImage}
           />
         ) : meta.wide && meta.heroImage ? (
           <CollectionBanner meta={meta} alt={heroAlt} />
         ) : null}
 
-        <div className={`${meta.wide && meta.heroImage ? collectionHeroWideBare : collectionHero} ${catalogHeroPhone}`}>
+        <div className={`${onLight ? collectionHeroWideBare : collectionHero} ${catalogHeroPhone}`}>
           {meta.heroImage && !meta.wide ? (
             <MediaImage
               className={`${collectionHeroMedia} ${catalogHeroMediaPhone}`}
@@ -209,13 +219,13 @@ export function CatalogHero({ meta, heroAlt }: { meta: CatalogHeroMeta; heroAlt:
               loading="eager"
             />
           ) : null}
-          <div className={`${meta.wide && meta.heroImage ? collectionHeroPanelBare : collectionHeroPanel} ${catalogHeroPanelPhone}`}>
-            {meta.eyebrow ? <p className={`${collectionEyebrow} ${catalogEyebrowPhone}`}>{meta.eyebrow}</p> : null}
+          <div className={`${onLight ? collectionHeroPanelBare : collectionHeroPanel} ${catalogHeroPanelPhone}`}>
+            {meta.eyebrow ? <p className={`${onLight ? catalogEyebrowOnLight : collectionEyebrow} ${catalogEyebrowPhone}`}>{meta.eyebrow}</p> : null}
             <h1 className={`${collectionTitle} ${catalogTitlePhone}`} id="collection-heading">
               {meta.title}
-              {meta.titleEm ? <em className={`${collectionEm} ${catalogEmPhone}`}> {meta.titleEm}</em> : null}
+              {meta.titleEm ? <em className={`${onLight ? catalogEmOnLight : collectionEm} ${catalogEmPhone}`}> {meta.titleEm}</em> : null}
             </h1>
-            {meta.intro ? <CollectionIntro intro={meta.intro} /> : null}
+            {meta.intro ? <CollectionIntro intro={meta.intro} onLight={onLight} /> : null}
           </div>
         </div>
       </div>
