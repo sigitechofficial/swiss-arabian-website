@@ -118,7 +118,13 @@ export function Drawer({ open, onClose, title, count, closeLabel, ship, footer, 
   const { dialogProps, panelRef } = useSlidingModal(open, onClose, closeRef);
 
   return (
-    <dialog {...dialogProps} aria-labelledby={titleId}>
+    // With a count the dialog is named directly ("Your bag, 2 items"): a name taken through the heading
+    // read "Your bag2" in some screen readers (tester 2026-12-13).
+    <dialog
+      {...dialogProps}
+      aria-labelledby={count?.value ? undefined : titleId}
+      aria-label={count?.value ? count.label : undefined}
+    >
       <div
         aria-hidden="true"
         onClick={onClose}

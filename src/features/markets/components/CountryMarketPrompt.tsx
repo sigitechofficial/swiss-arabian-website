@@ -29,6 +29,9 @@ export function CountryMarketPrompt() {
       }
       primary={{ label: copy("market.countryPrompt.switch", { market: countryName }), onClick: accept }}
       secondary={{ label: copy("market.countryPrompt.stay", { market: current.label }), onClick: decline }}
+      // × and Escape: the same as staying, so the card never asks again this visit.
+      onDismiss={decline}
+      dismissLabel={copy("market.countryPrompt.close")}
     />
   );
 }
