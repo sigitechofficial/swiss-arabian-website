@@ -16,6 +16,11 @@ export type OfferSpendProgress = {
   remaining: number;
   /** Whether the product on the page counts toward the goal. */
   productCounts: boolean;
+  /**
+   * The bag on its own (`state` is the bag plus the product on the page). Absent from older
+   * servers: then `state` is all there is.
+   */
+  bagState?: OfferSpendState;
 };
 
 const STATES: readonly OfferSpendState[] = ["UNLOCKED", "IN_PROGRESS", "SPEND_MET"];
@@ -39,6 +44,7 @@ function row(value: unknown): OfferSpendProgress | null {
     spent,
     remaining,
     productCounts: item.productCounts === true,
+    ...(STATES.find((known) => known === item.bagState) ? { bagState: item.bagState as OfferSpendState } : {}),
   };
 }
 
