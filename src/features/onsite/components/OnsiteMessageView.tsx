@@ -101,6 +101,7 @@ function DesignedMessage({ message, onDismiss, onCta, onLead }: Props) {
       onCta={onCta}
       onLead={onLead}
       words={words}
+      modal={CampaignModal}
     />
   );
 }
@@ -267,6 +268,15 @@ function PlainMessage({ message, onDismiss, onCta }: Props) {
         {cta}
       </div>
     </div>
+    </ModalDialog>
+  );
+}
+
+/** A campaign popup in the site's one modal dialog: the design draws its own backdrop and panel. */
+function CampaignModal({ label, onClose, children }: { label: string; onClose: () => void; children: ReactNode }) {
+  return (
+    <ModalDialog open onClose={onClose} label={label} className="z-[220]">
+      {children}
     </ModalDialog>
   );
 }

@@ -109,6 +109,12 @@ export type OnsiteDesignViewProps = {
   page?: "main" | "success";
   /** The drawing's own words in the page's language (English when left out). */
   words?: Partial<OnsiteDesignWords>;
+  /**
+   * `frame="viewport"` popup: the site's own modal dialog to draw it in (the storefront passes its
+   * one ModalDialog, so Back closes the popup like every other overlay, owner 2026-12-12). Left
+   * out: a native modal <dialog> of this file's own.
+   */
+  modal?: (props: { label: string; onClose: () => void; children: ReactNode }) => ReactNode;
 };
 
 /** Shared by the blocks of one drawing: the prize won, and how to send the form. */
@@ -870,6 +876,7 @@ export function OnsiteDesignView({
   editing,
   page = "main",
   words: wordsProp,
+  modal: Modal,
 }: OnsiteDesignViewProps) {
   const words = { ...ONSITE_DESIGN_WORDS, ...wordsProp };
   const { layout } = design;
@@ -1151,7 +1158,11 @@ export function OnsiteDesignView({
   return (
     <PaletteContext.Provider value={palette}>
       <style>{KEYFRAMES}</style>
-      {isModal ? (
+      {isModal && Modal ? (
+        <Modal label={words.message} onClose={onClose}>
+          {popupBackdrop("absolute")}
+        </Modal>
+      ) : isModal ? (
         <dialog ref={dialogRef} aria-label={words.message} tabIndex={-1} style={MODAL_DIALOG_STYLE}>
           {popupBackdrop("absolute")}
         </dialog>
