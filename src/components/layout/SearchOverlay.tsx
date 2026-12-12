@@ -1,5 +1,6 @@
 "use client";
 
+import { getBrand } from "@/lib/brand";
 import { ModalDialog } from "@/components/ui/ModalDialog";
 import { useEffect, useMemo, useRef } from "react";
 import { LocaleLink } from "@/lib/i18n/LocaleLink";
@@ -372,7 +373,7 @@ function SearchIdle({
             <h2 className={kicker} id="ai-search-new">
               {t("search.newIn")}
             </h2>
-            <LocaleLink href="/collections/new-launches" onClick={onLeave} className="pt-3 text-caption font-semibold text-[var(--ink)] underline underline-offset-4">
+            <LocaleLink href={`/collections/${getBrand().catalog.newInCollection}`} onClick={onLeave} className="pt-3 text-caption font-semibold text-[var(--ink)] underline underline-offset-4">
               {t("search.seeAll")}
             </LocaleLink>
           </div>

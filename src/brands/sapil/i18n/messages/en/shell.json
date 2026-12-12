@@ -11,7 +11,10 @@
   "accountLink": "Log in · Your orders",
   "accountSignedIn": "Your account and orders",
   "accountLinkSignedIn": "Your account · Your orders",
-  "bagLabel": { "one": "Bag, {count} item", "other": "Bag, {count} items" },
+  "bagLabel": {
+    "one": "Bag, {count} item",
+    "other": "Bag, {count} items"
+  },
   "shopBy": "Shop by",
   "quickLinks": "Quick links",
   "underPrice": "Under {amount}",
@@ -24,7 +27,11 @@
   "searchHint": "Type a name, a note or a collection. Press Enter to see every result.",
   "searchLoading": "Searching…",
   "searchError": "We couldn’t search right now. Press Enter to try the search page.",
-  "searchCount": { "zero": "No results. Try another word.", "one": "{count} result. Press Enter to see it.", "other": "{count} results. Press Enter to see them all." },
+  "searchCount": {
+    "zero": "No results. Try another word.",
+    "one": "{count} result. Press Enter to see it.",
+    "other": "{count} results. Press Enter to see them all."
+  },
   "newsTitle": "Be first to",
   "newsAccent": "smell it.",
   "newsText": "Join the newsletter for new drops and members-only bundles.",
@@ -50,5 +57,9 @@
   "unavailableEyebrow": "Shop unavailable",
   "unavailableTitle": "Back in",
   "unavailableAccent": "a moment.",
-  "unavailableLead": "We can’t load the shop right now. Please try again shortly."
+  "unavailableLead": "We can’t load the shop right now. Please try again shortly.",
+  "searchRecent": "Recent searches",
+  "searchPopular": "Popular right now",
+  "searchNewIn": "New in",
+  "searchSeeAll": "See all"
 }

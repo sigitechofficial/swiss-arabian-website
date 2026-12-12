@@ -173,6 +173,14 @@ export const brandConfigSchema = z.object({
     /** `/account/employee-benefits` (staff benefits from D365) */
     employeeBenefits: z.boolean(),
   }),
+  /**
+   * The brand's own catalogue landmarks the shared pages link to. Each brand names its collection
+   * (Swiss Arabian "new-launches", Sapil "new-arrivals"); never one brand's slug in shared code.
+   */
+  catalog: z.object({
+    /** The "New in" collection: the search's idle "New in" row and its "See all" link. */
+    newInCollection: z.string().regex(/^[a-z0-9-]+$/, "a collection slug"),
+  }),
   /** Settings that must be set when NEXT_PUBLIC_APP_ENV=production. */
 });
 

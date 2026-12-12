@@ -49,6 +49,7 @@ vi.mock("@/features/cms/hooks/useCmsGlobalRegion", () => ({
   useFooterContent: () => ({ newsletterHeading: null, newsletterPlaceholder: null, newsletterButtonLabel: null, copyrightText: null, showPaymentBadges: true }),
 }));
 vi.mock("@/lib/social/brandSocialLinks", () => ({ useBrandSocialLinks: () => [] }));
+vi.mock("@/features/search/hooks/useNewLaunchesPreview", () => ({ useNewLaunchesPreview: () => [] }));
 vi.mock("@/hooks/useLanguageSwitch", () => ({ useLanguageSwitch: () => ({ languageId: "en", setLanguageId: vi.fn() }) }));
 import { useAuthStore } from "@/stores/useAuthStore";
 vi.mock("@/features/search/hooks/useHeaderSearch", () => ({

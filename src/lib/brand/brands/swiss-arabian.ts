@@ -50,6 +50,7 @@ export const swissArabian = defineBrand({
       ar: "تسوّق عطور سويس أرابيان والعود ودهن العود وأطقم الهدايا أونلاين.",
     },
   },
+  catalog: { newInCollection: "new-launches" },
   features: {
     storeLocator: true,
     blog: true,

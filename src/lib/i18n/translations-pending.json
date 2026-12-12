@@ -377,7 +377,11 @@
     "sapil:shell": [
       "accountLinkSignedIn",
       "accountSignedIn",
-      "freeDeliveryFrom"
+      "freeDeliveryFrom",
+      "searchRecent",
+      "searchPopular",
+      "searchNewIn",
+      "searchSeeAll"
     ],
     "sapil:home": [
       "freeFrom"
