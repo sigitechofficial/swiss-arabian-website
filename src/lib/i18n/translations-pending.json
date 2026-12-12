@@ -358,6 +358,8 @@
       "perkFreeDeliveryFrom"
     ],
     "sapil:shell": [
+      "accountLinkSignedIn",
+      "accountSignedIn",
       "freeDeliveryFrom"
     ],
     "sapil:home": [

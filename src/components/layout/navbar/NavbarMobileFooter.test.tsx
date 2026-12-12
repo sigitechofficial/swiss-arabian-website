@@ -32,6 +32,7 @@ vi.mock("@/lib/i18n/LocaleLink", () => ({
 function chrome(overrides: Partial<NavbarChrome> = {}): NavbarChrome {
   return {
     isAuthenticated: false,
+    session: "signed-out",
     setMobileOpen: vi.fn(),
     regionOptions: [
       { id: "ae", label: "UAE" },

@@ -2,6 +2,7 @@
 
 import { MediaImage } from "@/components/ui/MediaImage";
 import { useEffect, useId, useRef, useState, type CSSProperties } from "react";
+import { SessionSwitch, type SessionView } from "@/features/auth/components/SessionSwitch";
 import { useSapilCopy } from "../../i18n/SapilCopy";
 import { IconButton, Wrap, cx, tintValue } from "../../ui";
 import { SapilLink } from "../shared/SapilLink";
@@ -18,7 +19,10 @@ export type SapilHeaderProps = {
   /** Current path without the language prefix (marks the open page). */
   pathname: string;
   bagCount: number;
-  accountHref: string;
+  /** Signed in or not (null until the session is known: the first paint's mark decides). */
+  session: SessionView;
+  /** Signed out, the account link signs in and comes back here. */
+  signInHref: string;
   onOpenMenu: () => void;
   onOpenSearch: () => void;
   onOpenBag: () => void;
@@ -108,7 +112,8 @@ export function SapilHeader({
   menuLoading,
   pathname,
   bagCount,
-  accountHref,
+  session,
+  signInHref,
   onOpenMenu,
   onOpenSearch,
   onOpenBag,
@@ -260,9 +265,20 @@ export function SapilHeader({
             <SearchIcon />
           </IconButton>
           <span className="contents max-1280:hidden">
-            <IconButton label={t("shell.account")} href={accountHref} LinkComponent={SapilLink}>
-              <AccountIcon />
-            </IconButton>
+            {/* Signed in or not from the first paint: no "Log in" flash for a signed-in shopper. */}
+            <SessionSwitch
+              view={session}
+              signedIn={
+                <IconButton label={t("shell.accountSignedIn")} href="/account" LinkComponent={SapilLink}>
+                  <AccountIcon />
+                </IconButton>
+              }
+              signedOut={
+                <IconButton label={t("shell.account")} href={signInHref} LinkComponent={SapilLink}>
+                  <AccountIcon />
+                </IconButton>
+              }
+            />
           </span>
           <IconButton label={t("shell.bagLabel", { count: bagCount })} onClick={onOpenBag}>
             <BagIcon />

@@ -9,6 +9,8 @@
   "close": "Close",
   "account": "Log in and your orders",
   "accountLink": "Log in · Your orders",
+  "accountSignedIn": "Your account and orders",
+  "accountLinkSignedIn": "Your account · Your orders",
   "bagLabel": { "one": "Bag, {count} item", "other": "Bag, {count} items" },
   "shopBy": "Shop by",
   "quickLinks": "Quick links",

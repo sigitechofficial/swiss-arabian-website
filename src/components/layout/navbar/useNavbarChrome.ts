@@ -4,6 +4,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import { useLanguageSwitch } from "@/hooks/useLanguageSwitch";
 import { useAuthStore } from "@/stores/useAuthStore";
+import { useSessionView } from "@/features/auth/components/SessionSwitch";
 import { useCartStore } from "@/stores/useCartStore";
 import { useUiStore } from "@/stores/useUiStore";
 import { useMarket } from "@/providers/MarketProvider";
@@ -15,6 +16,8 @@ const HEADER_SETTLE_MS = 500;
 
 export function useNavbarChrome() {
   const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
+  // The header's account slot: known on the first paint, not only after the session is restored.
+  const session = useSessionView();
   const persistedItemCount = useCartStore((s) => s.itemCount());
   // Persisted cart count is browser-only: show it after hydration.
   const mounted = useHydrated();
@@ -179,6 +182,7 @@ export function useNavbarChrome() {
     chrome: {
       pathname,
       isAuthenticated,
+      session,
       itemCount,
       setCartOpen,
       setSearchOpen,

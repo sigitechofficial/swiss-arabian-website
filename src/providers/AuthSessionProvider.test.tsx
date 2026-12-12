@@ -41,7 +41,8 @@ describe("AuthSessionProvider", () => {
     h.me.mockReset();
     h.refresh.mockReset();
     h.apply.mockReset();
-    useAuthStore.setState({ bootstrapped: false, user: null });
+    useAuthStore.setState({ bootstrapped: false, user: null, isAuthenticated: false });
+    document.documentElement.removeAttribute("data-session");
   });
 
   it("a visitor with no session is a guest at once", async () => {
@@ -125,6 +126,51 @@ describe("AuthSessionProvider", () => {
     act(() => other.postMessage({ type: "signed-out" }));
     await waitFor(() => expect(useAuthStore.getState().user).toBeNull());
     expect(getAccessToken()).toBeNull();
+    other.close();
+  });
+
+  // The header's signed-in mark (src/lib/auth/sessionHint.ts): the head script sets it from the
+  // cookie before paint; once the session is known, it follows the store.
+  const mark = () => document.documentElement.getAttribute("data-session");
+
+  it("keeps the first paint's mark while the session is restored, and keeps it once restored", async () => {
+    sessionCookieFromEarlierPage();
+    document.documentElement.setAttribute("data-session", "signed-in");
+    let finish: (value: string) => void = () => undefined;
+    h.refresh.mockImplementation(
+      () =>
+        new Promise((resolve) => {
+          finish = (value) => {
+            setSignedIn("access-from-cookie");
+            resolve(value);
+          };
+        }),
+    );
+    h.me.mockResolvedValue({ id: "c1" });
+    boot();
+    expect(mark()).toBe("signed-in");
+    act(() => finish("refreshed"));
+    await waitFor(() => expect(useAuthStore.getState().bootstrapped).toBe(true));
+    expect(mark()).toBe("signed-in");
+  });
+
+  it("drops the mark when the server refuses the session", async () => {
+    sessionCookieFromEarlierPage();
+    document.documentElement.setAttribute("data-session", "signed-in");
+    h.refresh.mockResolvedValue("rejected");
+    boot();
+    await waitFor(() => expect(useAuthStore.getState().bootstrapped).toBe(true));
+    expect(mark()).toBeNull();
+  });
+
+  it("drops the mark on a sign-out in another tab, with no reload", async () => {
+    setSignedIn("access");
+    h.me.mockResolvedValue({ id: "c1" });
+    boot();
+    await waitFor(() => expect(mark()).toBe("signed-in"));
+    const other = new BroadcastChannel("sa-storefront-session");
+    act(() => other.postMessage({ type: "signed-out" }));
+    await waitFor(() => expect(mark()).toBeNull());
     other.close();
   });
 });

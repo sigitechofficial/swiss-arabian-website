@@ -64,7 +64,7 @@ export function SapilShellPreview({ only, lead }: { only?: string; lead?: string
         <SapilAnnouncement items={[{ message: "New: **The Scent Society** · Four expressions, one signature →", link: { type: "INTERNAL_PATH", url: "/collections/x" } }]} />
       </Piece>
       <Piece id="shell-header" only={only}>
-        <SapilHeader logo={LOGO} menu={MENU} pathname="/" bagCount={0} accountHref="#" onOpenMenu={() => {}} onOpenSearch={() => {}} onOpenBag={() => {}} />
+        <SapilHeader logo={LOGO} menu={MENU} pathname="/" bagCount={0} session="signed-out" signInHref="#" onOpenMenu={() => {}} onOpenSearch={() => {}} onOpenBag={() => {}} />
       </Piece>
       <Piece id="shell-subnav" only={only}>
         <SapilShopBy chips={CHIPS} pathname="/" currency="AED" priceEditTiers={[50, 99, 199]} freeDeliveryThreshold={100} cashOnDelivery />

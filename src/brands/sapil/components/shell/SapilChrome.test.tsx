@@ -50,7 +50,7 @@ vi.mock("@/features/cms/hooks/useCmsGlobalRegion", () => ({
 }));
 vi.mock("@/lib/social/brandSocialLinks", () => ({ useBrandSocialLinks: () => [] }));
 vi.mock("@/hooks/useLanguageSwitch", () => ({ useLanguageSwitch: () => ({ languageId: "en", setLanguageId: vi.fn() }) }));
-vi.mock("@/hooks/useCurrentUser", () => ({ useIsAuthenticated: () => false }));
+import { useAuthStore } from "@/stores/useAuthStore";
 vi.mock("@/features/search/hooks/useHeaderSearch", () => ({
   useHeaderSearch: () => ({ open: false, setOpen: vi.fn(), query: "", setQuery: vi.fn(), hits: [], search: { total: 0, isLoading: false, isError: false }, goToResults: vi.fn() }),
 }));
@@ -58,6 +58,7 @@ vi.mock("@/brands/sapil/components/bag/SapilBagDrawer", () => ({ SapilBagDrawer:
 vi.mock("@/features/promotions/components/GiftChoiceHost", () => ({ GiftChoiceHost: () => null }));
 
 beforeEach(() => {
+  useAuthStore.setState({ user: null, isAuthenticated: false, bootstrapped: true });
   settings.value = { ...settings.value, freeDeliveryThreshold: null, cashOnDelivery: null, priceEditTiers: [] };
   loading.region = false;
   loading.markets = false;
@@ -88,6 +89,31 @@ describe("SapilChrome", () => {
     expect(container.textContent).not.toMatch(/swiss arabian/i);
     // no market delivery data: the info text stays hidden (never hard-coded)
     expect(screen.queryByText(/Free delivery/)).toBeNull();
+  });
+
+  it("names the account link from the signed-in state, the same state that picks where it goes", () => {
+    const { unmount } = render(<SapilChrome>page</SapilChrome>);
+    expect(screen.getByRole("link", { name: "Log in and your orders" }).getAttribute("href")).toMatch(/login/);
+    expect(screen.getByText("Log in · Your orders").getAttribute("href")).toMatch(/login/);
+    expect(screen.queryByRole("link", { name: "Your account and orders" })).toBeNull();
+    unmount();
+
+    useAuthStore.setState({ user: { id: "c1", email: "c1@example.test" }, isAuthenticated: true, bootstrapped: true });
+    render(<SapilChrome>page</SapilChrome>);
+    expect(screen.getByRole("link", { name: "Your account and orders" })).toHaveAttribute("href", "/account");
+    expect(screen.getByText("Your account · Your orders")).toHaveAttribute("href", "/account");
+    expect(screen.queryByRole("link", { name: "Log in and your orders" })).toBeNull();
+    expect(screen.queryByText("Log in · Your orders")).toBeNull();
+  });
+
+  it("draws both account links until the session is known; the page's signed-in mark picks one (no flash)", () => {
+    useAuthStore.setState({ user: null, isAuthenticated: false, bootstrapped: false });
+    render(<SapilChrome>page</SapilChrome>);
+    const icon = screen.getByRole("link", { name: "Your account and orders" });
+    expect(icon).toHaveAttribute("href", "/account");
+    expect(icon.closest("[data-session-view]")).toHaveAttribute("data-session-view", "signed-in");
+    expect(screen.getByRole("link", { name: "Log in and your orders" }).closest("[data-session-view]")).toHaveAttribute("data-session-view", "signed-out");
+    expect(screen.getByText("Your account · Your orders").closest("[data-session-view]")).toHaveAttribute("data-session-view", "signed-in");
   });
 
   it("holds the announcement and Shop by rows' height while their data loads (no layout shift)", () => {

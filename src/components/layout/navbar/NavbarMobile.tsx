@@ -4,6 +4,7 @@ import { Fragment, useRef, useState, type TransitionEvent } from "react";
 import { LocaleLink } from "@/lib/i18n/LocaleLink";
 import { SideSheet } from "@/components/ui/SideSheet";
 import { useSignInLink } from "@/features/auth/hooks/useSignInLink";
+import { SessionSwitch } from "@/features/auth/components/SessionSwitch";
 import { formatMoney } from "@/lib/format/money";
 import { hasProductPrice } from "@/features/catalog/utils/productPrice";
 import {
@@ -173,33 +174,37 @@ export function NavbarMobile({
             </button>
 
             <p className={mobileNavAccount}>
-              {chrome.isAuthenticated ? (
-                <>
-                  <LocaleLink href="/account" onClick={close}>
-                    {firstName ? t("nav.hello", { name: firstName }) : t("pages.title.account")}
-                  </LocaleLink>
-                  <span aria-hidden="true">·</span>
-                  <LocaleLink href="/account/orders" onClick={close}>
-                    {t("nav.myOrders")}
-                  </LocaleLink>
-                </>
-              ) : (
-                <>
-                  <LocaleLink
-                    href={signIn.href}
-                    onClick={(event) => {
-                      signIn.onClick(event);
-                      close();
-                    }}
-                  >
-                    {t("auth.signIn")}
-                  </LocaleLink>
-                  <span aria-hidden="true">·</span>
-                  <LocaleLink href="/register" onClick={close}>
-                    {t("auth.createAccount")}
-                  </LocaleLink>
-                </>
-              )}
+              <SessionSwitch
+                view={chrome.session}
+                signedIn={
+                  <>
+                    <LocaleLink href="/account" onClick={close}>
+                      {firstName ? t("nav.hello", { name: firstName }) : t("pages.title.account")}
+                    </LocaleLink>
+                    <span aria-hidden="true">·</span>
+                    <LocaleLink href="/account/orders" onClick={close}>
+                      {t("nav.myOrders")}
+                    </LocaleLink>
+                  </>
+                }
+                signedOut={
+                  <>
+                    <LocaleLink
+                      href={signIn.href}
+                      onClick={(event) => {
+                        signIn.onClick(event);
+                        close();
+                      }}
+                    >
+                      {t("auth.signIn")}
+                    </LocaleLink>
+                    <span aria-hidden="true">·</span>
+                    <LocaleLink href="/register" onClick={close}>
+                      {t("auth.createAccount")}
+                    </LocaleLink>
+                  </>
+                }
+              />
             </p>
 
             <ul className={mobileNavList} role="list">
