@@ -169,3 +169,16 @@ export const bannerSlideshowPause =
 
 export const bannerSlideshowDot =
   "relative size-2.5 cursor-pointer rounded-full border border-white bg-[var(--ink)] p-0 opacity-50 aria-[current=true]:opacity-100 after:absolute after:-inset-[17px] after:content-['']";
+
+/*
+ * The title panel under a wide banner is the page's own light background (QA-15), so its copy
+ * takes the page's text colours. The dark-panel colours (cream text) made the description
+ * invisible on Concentrated Perfume Oils and Private (dev QA, 2026-12-12).
+ */
+export const catalogIntroOnLight =
+  "mt-[0.9rem] max-w-[52ch] text-body leading-[1.7] text-[var(--ink-2)]";
+
+export const catalogEyebrowOnLight =
+  "m-0 mb-3 text-[length:var(--fs-eyebrow,0.68rem)] font-semibold tracking-[var(--tracking-wide,0.18em)] text-copper uppercase";
+
+export const catalogEmOnLight = "text-copper";

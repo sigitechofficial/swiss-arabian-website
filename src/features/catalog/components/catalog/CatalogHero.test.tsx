@@ -72,3 +72,22 @@ describe("collection banner slideshow", () => {
     expect(alts).toEqual(["Oud week", "Perfumes"]);
   });
 });
+
+// Dev QA 2026-12-12: under a wide banner the description was cream text on the cream page.
+describe("title panel under a wide banner", () => {
+  it("draws the description in the page's text colour, not the dark panel's cream", () => {
+    const { container } = render(
+      <CatalogHero meta={{ ...meta, intro: "Luxurious scented oils." } as never} heroAlt="Perfumes" />,
+    );
+    const intro = container.querySelector("#collection-intro");
+    expect(intro?.className).toContain("text-[var(--ink-2)]");
+    expect(intro?.className).not.toContain("rgba(250,246,238");
+  });
+
+  it("keeps the cream text on the dark panel when there is no wide banner", () => {
+    const { container } = render(
+      <CatalogHero meta={{ ...meta, wide: false, intro: "Luxurious scented oils." } as never} heroAlt="Perfumes" />,
+    );
+    expect(container.querySelector("#collection-intro")?.className).toContain("rgba(250,246,238");
+  });
+});
