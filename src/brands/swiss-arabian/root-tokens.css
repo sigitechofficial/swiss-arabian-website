@@ -22,5 +22,8 @@
   --brand-button-radius: var(--radius, 2px);
   --brand-field-radius: 10px;
   --brand-panel-radius: var(--radius-lg, 4px);
+  /* Overlays (ContentModal, sheets): the backdrop and the panel shadow (owner 2026-12-12). */
+  --brand-overlay-scrim: color-mix(in srgb, var(--sa-text-primary) 46%, transparent);
+  --brand-shadow-overlay: 0 16px 48px rgba(44, 36, 29, 0.22);
   --brand-font-heading: var(--font-display, var(--font-site));
 }

@@ -1,5 +1,7 @@
 "use client";
 
+import { ContentModal } from "@/components/ui/ContentModal";
+
 import { useEffect, useEffectEvent, useId, useRef, type ReactNode, type RefObject, type SyntheticEvent } from "react";
 import { CloseIcon, cx } from "./shared";
 import { IconButton } from "./IconButton";
@@ -161,40 +163,25 @@ export type DialogProps = {
   className?: string;
 };
 
-/** v9 `<dialog>`: native modal (focus trap, Escape, top layer), pops in, close button top-right. */
+/**
+ * v9 dialog on the site's one content modal (owner 2026-12-12: one overlay system): the same
+ * behaviour as every brand (page behind inert, Escape and Back close, focus returns) and Sapil's look
+ * from its brand tokens (paper, 24px corners). Pops in; close button top-end; the content draws its
+ * own heading and padding.
+ */
 export function Dialog({ open, onClose, label, wide, closeLabel = "Close", children, className }: DialogProps) {
-  const ref = useRef<HTMLDialogElement>(null);
-  useEffect(() => {
-    const d = ref.current;
-    if (!d) return;
-    if (open && !d.open) {
-      if (typeof d.showModal === "function") d.showModal();
-      else d.setAttribute("open", "");
-    } else if (!open && d.open) {
-      if (typeof d.close === "function") d.close();
-      else d.removeAttribute("open");
-    }
-  }, [open]);
   return (
-    <dialog
-      ref={ref}
-      aria-label={label}
+    <ContentModal
+      open={open}
       onClose={onClose}
-      onCancel={(e) => {
-        e.preventDefault();
-        onClose();
-      }}
-      className={cx(
-        "border-0 rounded-[24px] bg-sapil-paper text-sapil-ink p-0 max-h-[calc(100vh-48px)] shadow-sapil-lg m-auto open:animate-sapil-pop backdrop:bg-[rgba(30,27,24,.4)]",
-        wide ? "w-[min(1440px,calc(100%-16px))]" : "w-[min(960px,calc(100%-32px))]",
-        className,
-      )}
+      label={label}
+      size={wide ? "xl" : "lg"}
+      closeLabel={closeLabel}
+      bare
+      panelClassName={cx("motion-safe:animate-sapil-pop", className)}
     >
-      <IconButton label={closeLabel} onClick={onClose} className="!absolute top-[14px] end-[14px] z-[2] bg-sapil-card">
-        <CloseIcon />
-      </IconButton>
       {children}
-    </dialog>
+    </ContentModal>
   );
 }
 

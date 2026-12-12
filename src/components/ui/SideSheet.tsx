@@ -6,7 +6,8 @@ import { ModalDialog } from "./ModalDialog";
 
 /**
  * A panel that slides in from the side, on the site's modal dialog (focus kept inside, page inert).
- * The side is logical (UAE-G872): `end` is the right on left-to-right pages and the left on
+ * The backdrop is the brand's (`--brand-overlay-scrim`, owner 2026-12-12: one overlay system); the
+ * panel inside is the caller's content. The side is logical (UAE-G872): `end` is the right on left-to-right pages and the left on
  * right-to-left ones; `start` the other way round.
  */
 export function SideSheet({
@@ -47,7 +48,7 @@ export function SideSheet({
       <button
         type="button"
         tabIndex={-1}
-        className="absolute inset-0 cursor-pointer border-0 bg-[rgba(24,20,17,0.4)] backdrop-blur-[6px]"
+        className="absolute inset-0 cursor-pointer border-0 bg-[var(--brand-overlay-scrim)]"
         aria-label={copy("ui.sheet.close")}
         onClick={onClose}
       />
