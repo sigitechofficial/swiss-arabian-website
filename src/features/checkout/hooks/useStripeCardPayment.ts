@@ -1,8 +1,10 @@
 "use client";
 
+import { usePayState } from "./usePayState";
 import {
   INLINE_CARD_INCOMPLETE_EVENT,
   setInlineCardComplete,
+  setInlineCardFormStatus,
   setStripeServerUpdate,
 } from "../utils/inlineCardState";
 import { useEffect, useState } from "react";
@@ -167,6 +169,13 @@ export function useStripeCardPayment({
     setInlineCardComplete(cardComplete);
   }, [cardComplete]);
   useEffect(() => () => setInlineCardComplete(null), []);
+  // The page's Pay and the order placement wait for this form (tester HIGH 1, 2026-12-12).
+  const formFailed = loadFailed || checkoutState.type === "error";
+  useEffect(() => {
+    setInlineCardFormStatus(formFailed ? "failed" : ready ? "ready" : "loading");
+  }, [formFailed, ready]);
+  useEffect(() => () => setInlineCardFormStatus(null), []);
+  const { updating } = usePayState();
   // A new checkout total reaches this form through Stripe's runServerUpdate: the form stays.
   useEffect(() => {
     if (checkoutState.type !== "success") return;
@@ -260,7 +269,8 @@ export function useStripeCardPayment({
     },
     phase,
     error,
-    canPay: checkoutState.type === "success" && phase === "idle",
+    // Never the old total while the bag change is being priced (tester 2026-12-12).
+    canPay: checkoutState.type === "success" && phase === "idle" && !updating,
     confirm,
   };
 }

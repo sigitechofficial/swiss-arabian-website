@@ -4,6 +4,7 @@ import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { pollUntilPaymentSettles } from "../api/orders.service";
 import { loadPaymobPixel } from "../utils/paymobPixel";
 import { finishPaidCheckout } from "../utils/paymobThreeDs";
+import { setInlineCardFormStatus } from "../utils/inlineCardState";
 
 /**
  * Paymob Pixel card form inside the checkout's payment step. Mounts the SDK
@@ -97,7 +98,14 @@ export function useInlinePaymobCard({
     return () => window.removeEventListener("sa-inline-pay", pay);
   }, [orderId]);
 
-  return { failed, ready: readyKey === formKey };
+  const ready = readyKey === formKey;
+  // The page's Pay and the order placement wait for this form (tester HIGH 1, 2026-12-12).
+  useEffect(() => {
+    setInlineCardFormStatus(failed ? "failed" : ready ? "ready" : "loading");
+  }, [failed, ready]);
+  useEffect(() => () => setInlineCardFormStatus(null), []);
+
+  return { failed, ready };
 }
 
 /** Longest the real card form stays hidden behind the placeholder, whatever the signals say. */

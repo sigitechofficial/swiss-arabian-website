@@ -74,7 +74,13 @@ import { isTabbyPaymentMethod, tabbyLang, tabbyStartFailureMessage } from "../ut
 import { isTamaraPaymentMethod, tamaraStartFailureMessage } from "../utils/tamara";
 import { clearDeclinedPayments, offeredPaymentMethods, returnToCheckout } from "../utils/returnToCheckout";
 import { checkoutHref } from "../utils/checkoutLocale";
-import { flagInlineCardIncomplete, inlineCardIncomplete, stripeServerUpdate } from "../utils/inlineCardState";
+import {
+  flagInlineCardIncomplete,
+  inlineCardFormStatus,
+  inlineCardIncomplete,
+  setCheckoutUpdating,
+  stripeServerUpdate,
+} from "../utils/inlineCardState";
 import { describeOrderChanges, type OrderChanges } from "../utils/orderChanges";
 import { storeTrackingProof } from "@/features/tracking/utils/trackingProof";
 
@@ -688,6 +694,12 @@ export function useCheckout(
       };
 
       const usesCardForm = Boolean(payment && usesInlineCardForm(payment));
+      // Paid in a card form on this page that has not loaded (or failed): no order is placed, so
+      // an order never exists without a way to pay it (tester HIGH 1, 2026-12-12).
+      if (usesCardForm && !covered && inlineCardFormStatus() !== "ready") {
+        if (inlineCardFormStatus() === "failed") setErrorMsg(copy("checkout.pay.cardFormFailed"));
+        return;
+      }
       // A card paid on this page with its details not filled in: no order is placed (tester
       // 2026-12-12: empty card fields placed an unpaid order, then "contact your bank").
       if (usesCardForm && inlineCardIncomplete()) {
@@ -1017,13 +1029,20 @@ export function useCheckout(
     if (values) void submitCheckout(values);
   }, [submitCheckout]);
 
+  // Stripe's own Pay reads this too: it never pays the old total (tester 2026-12-12).
+  const updating = cartSyncing || refreshing;
+  useEffect(() => {
+    setCheckoutUpdating(updating);
+  }, [updating]);
+  useEffect(() => () => setCheckoutUpdating(false), []);
+
   return {
     session,
     /**
      * The bag changed and the order total is being brought up to date (a line is being added,
      * changed or removed, then the session refreshed): the summary says so and Pay waits.
      */
-    updating: cartSyncing || refreshing,
+    updating,
     deliveryMethods,
     paymentMethods,
     selectedDeliveryId,

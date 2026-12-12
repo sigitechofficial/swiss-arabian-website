@@ -3,9 +3,9 @@ import { act, renderHook, waitFor } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { useCartStore, type CartLine } from "@/stores/useCartStore";
-import type { CheckoutQuestion, CheckoutSessionResponse } from "../types/checkout";
+import type { CheckoutSessionResponse } from "../types/checkout";
 import { useCheckout } from "./useCheckout";
-import { INLINE_CARD_INCOMPLETE_EVENT, setInlineCardComplete } from "../utils/inlineCardState";
+import { INLINE_CARD_INCOMPLETE_EVENT, setInlineCardComplete, setInlineCardFormStatus } from "../utils/inlineCardState";
 
 /**
  * Tester 2026-12-12 (Sapil, Stripe card): Pay with empty card fields placed an unpaid order, then
@@ -149,6 +149,8 @@ beforeEach(() => {
   api.calls.length = 0;
   api.placeOrder.mockReset().mockRejectedValue(new Error("stop after placing"));
   setInlineCardComplete(null);
+  // The card form has loaded unless a test says otherwise.
+  setInlineCardFormStatus("ready");
   useCartStore.setState({ cartId: "cart-1", lines: [line], totals: null, promotions: null, syncing: false });
 });
 
@@ -161,6 +163,29 @@ describe("paying by card on the page", () => {
     window.removeEventListener(INLINE_CARD_INCOMPLETE_EVENT, flagged);
     expect(flagged).toHaveBeenCalledTimes(1);
     expect(api.calls).toEqual([]);
+    expect(api.placeOrder).not.toHaveBeenCalled();
+  });
+
+  it("places no order while the card form is still loading (tester HIGH 1)", async () => {
+    setInlineCardFormStatus("loading");
+    setInlineCardComplete(true);
+    const result = await submit();
+    expect(api.calls).toEqual([]);
+    expect(api.placeOrder).not.toHaveBeenCalled();
+    expect(result.current.errorMsg).toBeNull();
+  });
+
+  it("places no order when the card form failed to load, and says so", async () => {
+    setInlineCardFormStatus("failed");
+    const result = await submit();
+    expect(api.calls).toEqual([]);
+    expect(api.placeOrder).not.toHaveBeenCalled();
+    expect(result.current.errorMsg).toMatch(/card form/i);
+  });
+
+  it("places no order when no card form is shown yet", async () => {
+    setInlineCardFormStatus(null);
+    await submit();
     expect(api.placeOrder).not.toHaveBeenCalled();
   });
 

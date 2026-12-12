@@ -42,3 +42,51 @@ export function setStripeServerUpdate(value: StripeServerUpdate | null): void {
 export function stripeServerUpdate(): StripeServerUpdate | null {
   return serverUpdate;
 }
+
+/**
+ * The on-page card form's state, and whether the checkout is pricing a bag change (tester HIGH 1,
+ * 2026-12-12: Pay was enabled while Paymob's card form was loading or had failed, and pressing it
+ * placed an unpaid order with no card form). The Paymob and Stripe forms report their state; the
+ * page's Pay (`canSubmit`), the order placement and Stripe's own Pay read it.
+ *
+ * `cardForm` is null while no card form is shown (another method, or none yet).
+ */
+export type InlineCardFormStatus = "loading" | "ready" | "failed";
+
+type PayState = { cardForm: InlineCardFormStatus | null; updating: boolean };
+
+let payState: PayState = { cardForm: null, updating: false };
+const listeners = new Set<() => void>();
+
+function setPayState(next: Partial<PayState>): void {
+  const merged = { ...payState, ...next };
+  if (merged.cardForm === payState.cardForm && merged.updating === payState.updating) return;
+  payState = merged;
+  for (const listener of listeners) listener();
+}
+
+export function setInlineCardFormStatus(status: InlineCardFormStatus | null): void {
+  setPayState({ cardForm: status });
+}
+
+export function inlineCardFormStatus(): InlineCardFormStatus | null {
+  return payState.cardForm;
+}
+
+export function setCheckoutUpdating(updating: boolean): void {
+  setPayState({ updating });
+}
+
+export function subscribePayState(listener: () => void): () => void {
+  listeners.add(listener);
+  return () => listeners.delete(listener);
+}
+
+export function payStateSnapshot(): PayState {
+  return payState;
+}
+
+const SERVER_PAY_STATE: PayState = { cardForm: null, updating: false };
+export function serverPayStateSnapshot(): PayState {
+  return SERVER_PAY_STATE;
+}
