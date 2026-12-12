@@ -15,7 +15,7 @@ import { useSapilCopy } from "../../i18n/SapilCopy";
 import { SapilLink, useSapilMoney } from "../commerce/shared";
 import { BusyAmount } from "@/components/ui/BusyContent";
 import { SapilLineOfferTags, useSapilSavings } from "./SapilOfferTags";
-import { toBagGiftData, toBagLineData, toFreeDelivery, deliveryRowValue } from "./bagData";
+import { bundleOfferCodes, toBagGiftData, toBagLineData, toFreeDelivery, deliveryRowValue } from "./bagData";
 import { SapilBagDrawerView } from "./SapilBagDrawerView";
 import { SapilPromoProgress } from "./SapilPromoProgress";
 import { SapilAppliedOffers } from "./SapilAppliedOffers";
@@ -61,9 +61,16 @@ export function SapilBagDrawer() {
   // The bag lives in browser storage: the first render matches the server (empty).
   const lines = hydrated ? bag.orderedLines : [];
   const byKey = new Map(lines.map((line) => [line.cartItemId ?? line.variantId, line]));
-  const lineData = toBagLineData({ lines, promotions: bag.promotions, bundleLabel: bag.bundleLabel, money, t }).map((line) => ({
+  const lineData = toBagLineData({ lines, promotions: bag.promotions, bundlePill: bag.bundlePill, money, t }).map((line) => ({
     ...line,
-    offerTags: <SapilLineOfferTags snapshot={bag.promotions} line={byKey.get(line.key)} currency={bag.currency} />,
+    offerTags: (
+      <SapilLineOfferTags
+        snapshot={bag.promotions}
+        line={byKey.get(line.key)}
+        currency={bag.currency}
+        exclude={bundleOfferCodes(bag.promotions, byKey.get(line.key) ?? {})}
+      />
+    ),
   }));
   const savings = useSapilSavings(bag.promotions, bag.currency, money);
 

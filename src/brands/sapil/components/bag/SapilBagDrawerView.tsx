@@ -6,7 +6,8 @@ import { SapilGiftRow } from "./SapilGiftRow";
 import { buttonClass } from "../../ui/Button";
 import { cx, DefaultLink, type SapilLinkComponent } from "../../ui/shared";
 import { useSapilCopy } from "../../i18n/SapilCopy";
-import type { BundleTag } from "@/features/cart/utils/bundleTags";
+import type { BundleLinePill as BundleLinePillFact } from "@/features/promotions/utils/setBundlePresentation";
+import { SapilBundlePill } from "./SapilOfferTags";
 import { BusyLabel, busyButtonProps } from "@/components/ui/BusyContent";
 
 /** One bag line, ready to show (prices already formatted). */
@@ -23,7 +24,8 @@ export type SapilBagLineData = {
   unavailable?: boolean;
   total: ReactNode;
   was?: ReactNode;
-  tags?: BundleTag[];
+  /** the line's bundle pill (shared wording, QA-122) */
+  pill?: BundleLinePillFact | null;
   stockNote?: string;
   /** which offers changed this line's price and by how much (shared LineOfferTags, QA-85) */
   offerTags?: ReactNode;
@@ -245,25 +247,11 @@ export function SapilBagDrawerView({
 
 function LineNotes({ line }: { line: SapilBagLineData }) {
   const t = useSapilCopy();
-  if (!line.offerTags && !line.tags?.length && !line.stockNote && !line.unavailable) return null;
+  if (!line.offerTags && !line.pill && !line.stockNote && !line.unavailable) return null;
   return (
     <span className="block mt-[6px] text-[12px] leading-[1.4]">
       {line.offerTags}
-      {line.tags?.length ? (
-        <span className="flex flex-wrap gap-[4px]">
-          {line.tags.map((tag) => (
-            <span
-              key={tag.text}
-              className={cx(
-                "py-[2px] px-[8px] rounded-full",
-                tag.strong ? "bg-sapil-ok-soft text-sapil-ok font-[600]" : "bg-sapil-p-sand text-sapil-ink-2",
-              )}
-            >
-              {tag.text}
-            </span>
-          ))}
-        </span>
-      ) : null}
+      <SapilBundlePill pill={line.pill} />
       {line.unavailable ? <span className="block text-sapil-sale">{t("bag.unavailableNote")}</span> : null}
       {line.stockNote ? (
         <span className="block text-sapil-muted" role="status">

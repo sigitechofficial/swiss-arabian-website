@@ -88,12 +88,13 @@ describe("SapilBagDrawerView", () => {
       <SapilBagDrawerView
         {...props}
         count={2}
-        lines={[{ key: "l1", name: "Berry Crush", href: "/products/berry-crush", detail: `${aed("63")}`, quantity: 2, total: `${aed("126")}`, tags: [{ text: "20% off", strong: true }] }]}
+        lines={[{ key: "l1", name: "Berry Crush", href: "/products/berry-crush", detail: `${aed("63")}`, quantity: 2, total: `${aed("126")}`, pill: { kind: "part", percentOff: "20" } }]}
       />,
     );
     expect(screen.getByText(`Add ${aed("37")} for free delivery`)).toBeTruthy();
     expect(screen.getByRole("progressbar").getAttribute("aria-valuenow")).toBe("63");
-    expect(screen.getByText("20% off")).toBeTruthy();
+    // The line's one bundle pill, in the shared wording (QA-122/QA-132).
+    expect(screen.getByText("Part of a bundle · 20% off")).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Increase Berry Crush" }));
     expect(props.onQuantityChange).toHaveBeenCalledWith("l1", 3);
     fireEvent.click(screen.getByRole("button", { name: "Remove Berry Crush" }));
