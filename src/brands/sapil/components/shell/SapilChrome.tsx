@@ -30,7 +30,6 @@ import { SapilSearchDialog } from "./SapilSearchDialog";
 import { SapilShopBy, priceEditChip } from "./SapilShopBy";
 import { SapilToastHost } from "./SapilToastHost";
 import { SapilTopBar } from "./SapilTopBar";
-import { SapilCountryPrompt } from "./SapilCountryPrompt";
 import { footerColumnsFromNav, menuItemsFromNav, shopByChips } from "./shellData";
 import { useSapilPrice } from "../shared/useSapilPrice";
 
@@ -190,7 +189,6 @@ export function SapilChrome({
       {/* Search opens from the store header, on checkout's desktop header too. */}
       <SapilSearchDialog />
       <SapilToastHost />
-      {checkout ? null : <SapilCountryPrompt />}
       <SapilBagDrawer />
       <GiftChoiceHost Modal={SapilGiftChoiceDialog} />
     </div>

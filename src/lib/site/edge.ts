@@ -71,3 +71,43 @@ export function visitorCountry(headers: Headers): string | null {
   const value = headers.get(EDGE_COUNTRY_HEADER)?.trim().toUpperCase();
   return value && /^[A-Z]{2}$/.test(value) && value !== "ZZ" && value !== "XX" ? value : null;
 }
+
+/**
+ * A test switch for the visitor's country, for development only (owner 2026-12-12: "will we see
+ * [the country prompt] on azure dev?" Dev has no edge, so no country). `?visitorCountry=SA` makes
+ * the site act as if the edge had said Saudi Arabia, kept in an HttpOnly cookie until
+ * `?visitorCountry=` (empty) clears it. Only when the environment is exactly `local` or `dev`: a
+ * missing or misspelt APP_ENV reads as production (`appEnv()`), and staging and production ignore
+ * the parameter and the cookie. Like the edge's country, it only feeds the market suggestion and
+ * the address fields' starting country, never prices, shipping, payment or fraud checks.
+ */
+export const DEV_COUNTRY_PARAM = "visitorCountry";
+export const DEV_COUNTRY_COOKIE = "dev-visitor-country";
+
+/** Whether the test switch may be used in this environment. */
+export function devCountryAllowed(appEnv: string | undefined): boolean {
+  return appEnv === "local" || appEnv === "dev";
+}
+
+/**
+ * The country the test switch gives, and what to do with its cookie.
+ * `cookie`: undefined = leave it, null = delete it, a code = set it.
+ */
+export function devVisitorCountry(input: {
+  appEnv: string | undefined;
+  /** The `visitorCountry` query parameter: null when absent, "" to clear. */
+  param: string | null;
+  /** The switch's cookie the browser sent. */
+  sent: string | null | undefined;
+}): { country: string | null; cookie: string | null | undefined } {
+  if (!devCountryAllowed(input.appEnv)) return { country: null, cookie: undefined };
+  const code = (value: string | null | undefined) => {
+    const upper = value?.trim().toUpperCase() ?? "";
+    return /^[A-Z]{2}$/.test(upper) ? upper : null;
+  };
+  if (input.param !== null) {
+    const asked = code(input.param);
+    return { country: asked, cookie: asked ?? null };
+  }
+  return { country: code(input.sent), cookie: undefined };
+}
