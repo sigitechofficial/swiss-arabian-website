@@ -460,7 +460,7 @@ export function MarketProvider({ children }: { children: ReactNode }) {
     const market = id ? shoppable.find((item) => item.zoneCode === id) : undefined;
     return {
       name: marketName(id),
-      flag: regionOptions.find((option) => option.id === id)?.flag ?? null,
+      countryCode: regionOptions.find((option) => option.id === id)?.countryCode ?? null,
       currency: market?.catalogContext?.currencyCode ?? market?.defaultCurrencyCode ?? null,
     };
   };

@@ -4,12 +4,14 @@ import { DecisionDialog } from "@/components/ui/DecisionDialog";
 import { formatMoney } from "@/lib/format/money";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import { useCartStore } from "@/stores/useCartStore";
+import { MediaImage } from "@/components/ui/MediaImage";
+import { flagImageSrc } from "../utils/flagForMarket";
 
 export type MarketSwitchSide = {
   /** The market's name as the shopper reads it. */
   name: string;
-  /** Its flag (emoji), when known. */
-  flag?: string | null;
+  /** Its country (ISO), for the flag drawn as in the header; null when unknown. */
+  countryCode?: string | null;
   /** The currency its prices are in, when known. */
   currency?: string | null;
 };
@@ -40,21 +42,36 @@ export function MarketSwitchConfirm({
   if (!target) return null;
   const amount = totals?.amountPayable ?? totals?.total ?? null;
   const total = amount != null && amount > 0 ? formatMoney(amount, totals?.currency ?? current.currency ?? null) : null;
-  const named = (side: MarketSwitchSide) => (side.flag ? `${side.flag} ${side.name}` : side.name);
+  // The flag as an image, as in the header: Windows draws flag emoji as two letters ("KW").
+  const flag = target.countryCode ? (
+    <MediaImage
+      src={flagImageSrc(target.countryCode)}
+      width={24}
+      height={18}
+      alt=""
+      aria-hidden="true"
+      className="me-2 inline-block h-[18px] w-6 rounded-[2px] align-[-2px] object-cover"
+    />
+  ) : null;
   return (
     <DecisionDialog
       open
       zIndexClass="z-[1300]"
-      title={t("market.switchConfirm.title", { market: named(target) })}
+      title={
+        <>
+          {flag}
+          {t("market.switchConfirm.title", { market: target.name })}
+        </>
+      }
       intro={
         <>
-          <p className="m-0">
+          <p dir="auto" className="m-0">
             {total
               ? t("market.switchConfirm.bagKept", { count, current: current.name, total })
               : t("market.switchConfirm.body", { current: current.name })}
           </p>
           {target.currency ? (
-            <p className="m-0 mt-2">{t("market.switchConfirm.currency", { market: target.name, currency: target.currency })}</p>
+            <p dir="auto" className="m-0 mt-2">{t("market.switchConfirm.currency", { market: target.name, currency: target.currency })}</p>
           ) : null}
         </>
       }

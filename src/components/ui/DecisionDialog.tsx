@@ -33,7 +33,8 @@ export function DecisionDialog({
   zIndexClass = "z-[1400]",
 }: {
   open: boolean;
-  title: string;
+  /** The question; may carry a small icon (a market's flag) before its words. */
+  title: ReactNode;
   /** One or two sentences under the title, read with it. */
   intro?: ReactNode;
   /** What the shopper decides about (a list of changes, totals …). */
@@ -66,18 +67,21 @@ export function DecisionDialog({
             ref={heading}
             id={titleId}
             tabIndex={-1}
+            dir="auto"
             className="m-0 font-[family-name:var(--brand-font-heading,inherit)] text-title-lg leading-tight font-semibold outline-none"
           >
             {title}
           </h2>
           {intro ? (
-            <div id={introId} className="mt-2 text-body leading-normal text-[var(--brand-muted)]">
+            // Each line takes its direction from its own words: a sentence still in English on an
+            // Arabic page (awaiting translation) reads left to right, not "UAE Stay in" (2026-12-12).
+            <div id={introId} dir="auto" className="mt-2 text-body leading-normal text-[var(--brand-muted)]">
               {intro}
             </div>
           ) : null}
           {children ? <div className="mt-4">{children}</div> : null}
         </div>
-        <div className="flex flex-col gap-3 border-t border-[var(--brand-line)] px-6 pt-4 pb-[max(16px,env(safe-area-inset-bottom))] min-[600px]:flex-row-reverse min-[600px]:pb-6">
+        <div className="flex flex-col gap-3 border-t border-[var(--brand-line)] px-6 pt-4 pb-[max(16px,env(safe-area-inset-bottom))] min-[600px]:flex-row-reverse min-[600px]:flex-wrap min-[600px]:pb-6">
           <DecisionButton kind="primary" action={primary} />
           {secondary ? <DecisionButton kind="secondary" action={secondary} /> : null}
         </div>
@@ -88,13 +92,13 @@ export function DecisionDialog({
 
 function DecisionButton({ kind, action }: { kind: "primary" | "secondary"; action: DecisionAction }) {
   const base =
-    "inline-flex min-h-12 flex-1 cursor-pointer items-center justify-center rounded-[var(--brand-button-radius)] px-5 text-body font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand-accent)]";
+    "inline-flex min-h-12 flex-1 min-[600px]:flex-auto min-[600px]:whitespace-nowrap cursor-pointer items-center justify-center rounded-[var(--brand-button-radius)] px-5 text-body font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand-accent)]";
   const look =
     kind === "primary"
       ? "border-0 bg-[var(--brand-accent)] text-[var(--brand-on-accent)] hover:brightness-110"
       : "border border-[var(--brand-line)] bg-transparent text-[var(--brand-ink)] hover:border-[var(--brand-ink)]";
   return (
-    <button type="button" className={`${base} ${look}`} onClick={action.onClick}>
+    <button type="button" dir="auto" className={`${base} ${look}`} onClick={action.onClick}>
       {action.label}
     </button>
   );
@@ -114,7 +118,7 @@ export function DecisionChangeList({
           key={row.key}
           className="flex items-baseline justify-between gap-4 rounded-[var(--brand-field-radius)] border border-[var(--brand-line)] px-3 py-2 text-body-sm"
         >
-          <span className="min-w-0 [overflow-wrap:anywhere]">{row.text}</span>
+          <span dir="auto" className="min-w-0 [overflow-wrap:anywhere]">{row.text}</span>
           {row.to ? (
             <span className="shrink-0 tabular-nums whitespace-nowrap" dir="ltr">
               {row.from ? <s className="me-2 text-[var(--brand-muted)]">{row.from}</s> : null}
