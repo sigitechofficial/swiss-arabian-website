@@ -12,7 +12,7 @@ import { BagLine, Breadcrumbs, Button, Wrap } from "../../ui";
 import { buttonClass } from "../../ui/Button";
 import { cx } from "../../ui/shared";
 import { useSapilCopy } from "../../i18n/SapilCopy";
-import { bundleOfferCodes, deliveryRowValue, toBagGiftData, toBagLineData, toFreeDelivery } from "../../components/bag/bagData";
+import { deliveryRowValue, toBagGiftData, toBagLineData, toFreeDelivery } from "../../components/bag/bagData";
 import { SapilFreeDeliveryCard } from "../../components/bag/SapilBagDrawerView";
 import { useFreeShippingBar } from "@/features/promotions/hooks/useFreeShippingBar";
 import { useMarketDelivery } from "@/features/markets/hooks/useMarketDelivery";
@@ -259,7 +259,6 @@ export function SapilCartPage() {
                     snapshot={bag.promotions}
                     line={byKey.get(line.key)}
                     currency={bag.currency}
-                    exclude={bundleOfferCodes(bag.promotions, byKey.get(line.key) ?? {})}
                   />
                 </span>
                 {line.stockNote || line.unavailable ? (
