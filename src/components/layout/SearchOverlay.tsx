@@ -110,13 +110,13 @@ export function SearchOverlay() {
           <m.div
             // Phones: the whole screen (a keyboard leaves little room for a floating box), and only as tall as
             // the part above the keyboard (--search-vvh), so its list scrolls in view.
-            className="absolute top-[88px] left-1/2 flex w-[min(720px,calc(100%-32px))] flex-col gap-2.5 will-change-transform max-[640px]:top-0 max-[640px]:h-[var(--search-vvh,100dvh)] max-[640px]:w-full max-[640px]:gap-0 max-[640px]:bg-[var(--white)]"
+            className="absolute top-[88px] left-1/2 flex w-[min(720px,calc(100%-32px))] flex-col gap-2.5 will-change-transform max-[640px]:top-0 max-[640px]:h-[var(--search-vvh,100dvh)] max-[640px]:w-full max-[640px]:gap-0 max-[640px]:bg-[var(--brand-surface)]"
             variants={dockVariants}
             initial="hidden"
             animate="visible"
           >
             <form
-              className="flex h-14 items-center gap-1.5 rounded-full border border-white/12 bg-[var(--ink)] p-1.5 shadow-[0_12px_36px_rgba(0,0,0,0.28)] max-[640px]:h-auto max-[640px]:shrink-0 max-[640px]:gap-3 max-[640px]:rounded-none max-[640px]:border-0 max-[640px]:border-b max-[640px]:border-[var(--line)] max-[640px]:bg-[var(--white)] max-[640px]:px-4 max-[640px]:pt-[max(0.75rem,env(safe-area-inset-top,0px))] max-[640px]:pb-3 max-[640px]:shadow-none"
+              className="flex h-14 items-center gap-1.5 rounded-full border border-white/12 bg-[var(--ink)] p-1.5 shadow-[0_12px_36px_rgba(0,0,0,0.28)] max-[640px]:h-auto max-[640px]:shrink-0 max-[640px]:gap-3 max-[640px]:rounded-none max-[640px]:border-0 max-[640px]:border-b max-[640px]:border-[var(--line)] max-[640px]:bg-[var(--brand-surface)] max-[640px]:px-4 max-[640px]:pt-[max(0.75rem,env(safe-area-inset-top,0px))] max-[640px]:pb-3 max-[640px]:shadow-none"
               autoComplete="off"
               role="search"
               onSubmit={(e) => {
@@ -216,7 +216,7 @@ export function SearchOverlay() {
               onTouchMove={() => {
                 if (document.activeElement === inputRef.current) inputRef.current?.blur();
               }}
-              className="max-h-[min(62vh,480px)] overflow-y-auto overscroll-contain rounded-[20px] border border-[var(--line)] bg-[var(--white)] shadow-[0_16px_48px_rgba(0,0,0,0.14)] [scrollbar-width:none] max-[640px]:max-h-none max-[640px]:min-h-0 max-[640px]:flex-1 max-[640px]:rounded-none max-[640px]:border-0 max-[640px]:shadow-none [&::-webkit-scrollbar]:hidden">
+              className="max-h-[min(62vh,480px)] overflow-y-auto overscroll-contain rounded-[20px] border border-[var(--line)] bg-[var(--white)] shadow-[0_16px_48px_rgba(0,0,0,0.14)] [scrollbar-width:none] max-[640px]:max-h-none max-[640px]:min-h-0 max-[640px]:flex-1 max-[640px]:rounded-none max-[640px]:border-0 max-[640px]:shadow-none max-[640px]:bg-[var(--brand-surface)] [&::-webkit-scrollbar]:hidden">
               {/* An empty field offers the shopper's recent searches and popular ones (UAE-G847). */}
               {hasQuery ? null : <SearchIdle recents={recents} newest={newest} offerOf={newestOffer} onRecent={(q) => goToResults(q)} onLeave={() => setOpen(false)} />}
               <p className="m-0 px-[18px] pt-4 pb-2 text-caption tracking-[0.08em] text-[var(--ink-2)] uppercase" hidden={!hasQuery || hits.length === 0}>

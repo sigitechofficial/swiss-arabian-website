@@ -309,19 +309,23 @@ export function SapilTabbyCard({
   currency: string;
   lang: TabbyLang;
 }) {
-  const { hostRef, fallback } = useTabbyCheckoutCard({ config, total, currency, lang });
-  if (fallback != null) {
-    return (
-      <p className="flex items-center gap-[10px] text-[14px] text-sapil-ink-2" dir={textDirection(lang)}>
-        <span aria-hidden="true" className="shrink-0 rounded-[6px] bg-sapil-p-mint px-[8px] py-[2px] text-[13px] font-[700] tracking-[-.02em] text-sapil-ink">
-          tabby
-        </span>
-        <span>{fallback}</span>
-      </p>
-    );
-  }
-  // Tabby's snippet needs at least 320px; on narrow phones it may use the panel's padding.
-  return <div ref={hostRef} className="min-w-[min(320px,100%)] max-480:-mx-[10px]" dir={textDirection(lang)} />;
+  const { hostRef, wrapRef, fallback } = useTabbyCheckoutCard({ config, total, currency, lang });
+  // On narrow phones the snippet may use the panel's own padding (the wrapper bleeds 10 px into
+  // it); the hook shows Tabby's sentence instead when even that is narrower than the snippet.
+  return (
+    <div ref={wrapRef} className="min-w-0 max-480:-mx-[10px]" dir={textDirection(lang)}>
+      {fallback != null ? (
+        <p className="flex items-center gap-[10px] text-[14px] text-sapil-ink-2 max-480:px-[10px]">
+          <span aria-hidden="true" className="shrink-0 rounded-[6px] bg-sapil-p-mint px-[8px] py-[2px] text-[13px] font-[700] tracking-[-.02em] text-sapil-ink">
+            tabby
+          </span>
+          <span>{fallback}</span>
+        </p>
+      ) : (
+        <div ref={hostRef} />
+      )}
+    </div>
+  );
 }
 
 /* ------------------------------------------------------------------ Tamara */
