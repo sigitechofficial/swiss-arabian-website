@@ -54,7 +54,8 @@ export function SapilAnnouncement({ items, intervalMs }: { items: AnnouncementIt
   if (!rotates) {
     return (
       <AnnouncementBar href={href} LinkComponent={SapilLink}>
-        {emphasized(item.message)}
+        {/* Its own direction: a default-language line on another language's page (owner 2026-12-13). */}
+        <span dir="auto">{emphasized(item.message)}</span>
       </AnnouncementBar>
     );
   }
@@ -68,7 +69,8 @@ export function SapilAnnouncement({ items, intervalMs }: { items: AnnouncementIt
       }}
     >
       <AnnouncementBar href={href} LinkComponent={SapilLink}>
-        {emphasized(item.message)}
+        {/* Its own direction: a default-language line on another language's page (owner 2026-12-13). */}
+        <span dir="auto">{emphasized(item.message)}</span>
       </AnnouncementBar>
     </div>
   );

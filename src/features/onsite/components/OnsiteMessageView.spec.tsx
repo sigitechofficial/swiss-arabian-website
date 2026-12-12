@@ -121,7 +121,10 @@ describe("campaign bars are page chrome (QA-90)", () => {
     );
     expect(screen.getByText("Free delivery over AED 100")).toBeInTheDocument();
     act(() => setOnsiteBar({ message: banner, onDismiss: vi.fn(), onCta: vi.fn() }));
-    expect(screen.queryByText("Free delivery over AED 100")).toBeNull();
+    // Wide screens: the bar takes its place. Phones: it stays beside the switchers (owner 2026-12-13).
+    expect(
+      screen.getByText("Free delivery over AED 100").closest("[data-onsite-slot-announcement]")?.className,
+    ).toContain("min-[601px]:hidden");
     const bar = screen.getByRole("region", { name: "Welcome" });
     // In the header: not fixed over the page.
     expect(bar.className).not.toContain("fixed");
