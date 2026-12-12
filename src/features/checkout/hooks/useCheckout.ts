@@ -3,7 +3,10 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { trackCheckoutStarted } from "@/lib/analytics/siteEvents";
 import { useQueryClient } from "@tanstack/react-query";
-import { clearCartId } from "@/features/cart/utils/guestToken";
+import { clearCartId, getStoredCartId, readGuestToken } from "@/features/cart/utils/guestToken";
+import { hasStoredSession } from "@/lib/auth/token";
+import { useAuthStore } from "@/stores/useAuthStore";
+import { useUiStore } from "@/stores/useUiStore";
 import { getActiveCart } from "@/features/cart/api/cart.service";
 import { loyaltyRedemptionSignature } from "@/features/loyalty/types/loyalty";
 import { appliedCoupon, giftCardSignature, shippingDiscountAmount } from "@/features/promotions/types/promotions";
@@ -173,6 +176,38 @@ async function resolveSession(
 }
 
 /**
+ * The session for this cart as the server has it, asked for before the bag read
+ * answers (QA-123): the stored session when it is still this cart's, else
+ * `from-cart` (which resumes the cart's active session or makes one). Nothing is
+ * cancelled here: whether the session matches the bag is decided once the bag is
+ * known (`settleEarlySession`).
+ */
+async function openSessionEarly(cartId: string): Promise<CheckoutSessionResponse> {
+  const storedId = getStoredCheckoutSessionId();
+  if (storedId) {
+    const existing = await getCheckoutSession(storedId).catch(() => null);
+    if (existing && existing.cartId === cartId && !TERMINAL_SESSION_STATUSES.has(existing.status)) {
+      return existing;
+    }
+  }
+  return createCheckoutFromCart({ cartId });
+}
+
+/** An early session, checked against the bag the server answered with. */
+async function settleEarlySession(
+  cartId: string,
+  lines: CartLine[],
+  early: Promise<CheckoutSessionResponse>,
+): Promise<CheckoutSessionResponse> {
+  const session = await early.catch(() => null);
+  // Refused (a held bag, a cart that is not this visitor's) or gone: the usual way.
+  if (!session || session.cartId !== cartId || TERMINAL_SESSION_STATUSES.has(session.status)) {
+    return resolveSession(cartId, lines);
+  }
+  return sessionMatchesCart(session, lines) === false ? rebuildSession(cartId, session) : session;
+}
+
+/**
  * Which bag the checkout is for: the market and its cart. Each market keeps its own
  * cart, so a market switch is a different checkout, not a change to this one.
  */
@@ -201,6 +236,9 @@ export function useCheckout(
   const bagHeld = useCartStore((s) => s.pendingPayment !== null);
   const zoneCode = useOptionalMarket()?.catalogContext?.zoneCode ?? null;
   const scopeKey = checkoutScopeKey(zoneCode, cartId);
+  const marketConfirmed = useUiStore((s) => s.marketResolution === "confirmed");
+  const authBootstrapped = useAuthStore((s) => s.bootstrapped);
+  const signedIn = useAuthStore((s) => s.user !== null);
   const couponCode = useCartStore((s) => appliedCoupon(s.promotions)?.code ?? "");
   const discountTotal = useCartStore((s) => s.totals?.discount ?? 0);
   const shippingDiscount = useCartStore((s) => shippingDiscountAmount(s.promotions));
@@ -230,6 +268,8 @@ export function useCheckout(
   const lastSubmitRef = useRef<CheckoutSubmitValues | null>(null);
 
   const initCartRef = useRef<string | null>(null);
+  /** The session asked for while the bag was still being read, by checkout scope (QA-123). */
+  const earlyRef = useRef<{ scopeKey: string; session: Promise<CheckoutSessionResponse> } | null>(null);
   const methodsSessionRef = useRef<string | null>(null);
   /** The bag signature the current session was built from. */
   const sessionSigRef = useRef<string | null>(null);
@@ -262,8 +302,15 @@ export function useCheckout(
 
   const start = useCallback(
     async (id: string, currentLines: CartLine[]) => {
+      // The session asked for early is used once, and only for this market's cart.
+      const early = earlyRef.current;
+      earlyRef.current = null;
+      const earlySession =
+        early && early.scopeKey === checkoutScopeKey(zoneCode, id) ? early.session : null;
       try {
-        const next = await resolveSession(id, currentLines);
+        const next = earlySession
+          ? await settleEarlySession(id, currentLines, earlySession)
+          : await resolveSession(id, currentLines);
         sessionSigRef.current = commerceSignature(currentLines);
         adopt(next);
       } catch (e) {
@@ -271,8 +318,26 @@ export function useCheckout(
         setStatus("error");
       }
     },
-    [adopt, copy],
+    [adopt, copy, zoneCode],
   );
+
+  // QA-123: a guest's checkout asks for its session while the bag is still being read
+  // (the bag read and the session were one after the other: ~0.5 s on a new checkout).
+  // The cart id is the one saved for this market; the lines are the ones kept from the
+  // last visit. `start` checks the answer against the bag the server returns. A signed-in
+  // shopper's bag may first be merged with the guest bag, so it waits for the read.
+  useEffect(() => {
+    if (cartId || cartSyncing || bagHeld || !zoneCode || !marketConfirmed || !authBootstrapped) return;
+    if (signedIn || hasStoredSession() || !readGuestToken()) return;
+    if (lines.length === 0 || lines.some((line) => line.isSellable === false)) return;
+    const storedCartId = getStoredCartId();
+    const key = checkoutScopeKey(zoneCode, storedCartId);
+    if (!storedCartId || !key || earlyRef.current?.scopeKey === key) return;
+    const session = openSessionEarly(storedCartId);
+    // Its failure is handled when it is used (the usual way is taken then).
+    session.catch(() => undefined);
+    earlyRef.current = { scopeKey: key, session };
+  }, [authBootstrapped, bagHeld, cartId, cartSyncing, lines, marketConfirmed, signedIn, zoneCode]);
 
   // Market or cart changed (market switch on this page): the current session belongs
   // to the other market's bag. Drop it here (it stays on the server and resumes when
@@ -285,6 +350,7 @@ export function useCheckout(
     if (previous === null || previous === scopeKey) return;
     clearCheckoutSessionId();
     initCartRef.current = null;
+    earlyRef.current = null;
     methodsSessionRef.current = null;
     sessionSigRef.current = null;
     preparedRef.current = null;
