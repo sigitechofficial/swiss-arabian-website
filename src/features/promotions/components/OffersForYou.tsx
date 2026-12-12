@@ -276,6 +276,9 @@ const iconWell: Record<OfferIcon, string> = {
   bank: "bg-[#E7DDD2] text-[#5C4033]",
   clock: "bg-[#F6E1D6] text-[#8A4332]",
   tag: "bg-[#F6E1D6] text-[#8A4332]",
+  // The newer kinds take the brand's accent from its tokens (tester 2026-12-13).
+  tiers: "bg-[color-mix(in_srgb,var(--brand-accent)_14%,transparent)] text-[var(--brand-accent)]",
+  code: "bg-[color-mix(in_srgb,var(--brand-accent)_10%,transparent)] text-[var(--brand-accent)]",
 };
 
 function OfferActionArrow() {
