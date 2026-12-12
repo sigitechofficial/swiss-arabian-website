@@ -122,6 +122,22 @@ function pillOf(row: BundleRow, fact: SetBundleLineFact | null | undefined, prog
 }
 
 /**
+ * The applied bundle offers a line is part of. The line's bundle pill already says it is in the
+ * bundle and what it saves, so its offer tags leave these out: one tag per offer per line
+ * (QA-132, both brands).
+ */
+export function bundleOfferCodesFor(
+  snapshot: PromotionSnapshotV1 | null | undefined,
+  line: { cartItemId?: string | null; sku?: string | null },
+): string[] {
+  const codes: string[] = [];
+  for (const applied of snapshot?.applied ?? []) {
+    if (applied.code && rowFor(asProgress(applied.metadata?.setBundle)?.lines, line)) codes.push(applied.code);
+  }
+  return codes;
+}
+
+/**
  * One pill for a bag line in a bundle, in the shopper's language (QA-122): "Part of a bundle · 15% off"
  * or, while a group is still missing, "Bundle · add 1 Hair mist". It was two pills of the server's
  * English team text ("Bundle item" / "Add 1 more"), the second stretched across the row.

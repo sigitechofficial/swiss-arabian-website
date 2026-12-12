@@ -34,7 +34,6 @@ import { LocaleLink } from "@/lib/i18n/LocaleLink";
 import { TextWithLinks, linkSlots } from "@/lib/i18n/TextWithLinks";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import { usePolicyLinks } from "@/features/site-pages/hooks/usePolicyLinks";
-import { ForwardArrow } from "@/components/ui/ForwardArrow";
 import { BusyLabel, busyButtonProps } from "@/components/ui/BusyContent";
 
 type CheckoutPaymentProps = {
@@ -284,8 +283,8 @@ export function CheckoutPayment({
         {...busyButtonProps(submitting)}
       >
         <BusyLabel fill busy={submitting} status={t("checkout.cta.placing")}>
+          {/* No arrow on the checkout button (owner, 2026-12-11; QA-131: "Continue to payment" kept it). */}
           <span>{ctaLabel}</span>
-          <b aria-hidden="true"><ForwardArrow /></b>
         </BusyLabel>
       </button>
       <CheckoutLegal />
