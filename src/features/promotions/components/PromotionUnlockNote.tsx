@@ -4,6 +4,9 @@ import { useEffect, useRef, useState } from "react";
 import { formatMoney } from "@/lib/format/money";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import { useFreeShippingBar } from "../hooks/useFreeShippingBar";
+import { OfferGlyph } from "./OfferGlyph";
+import { iconWell } from "./OffersForYou";
+import type { ReactNode } from "react";
 import { isFreeShippingOffer } from "../types/promotions";
 import { offerQualificationMessage } from "../utils/qualificationCopy";
 import { setBundleNotes } from "../utils/setBundlePresentation";
@@ -113,13 +116,14 @@ export function PromotionUnlockNote({
     >
       {showBar && progressPercent != null ? (
         // One compact row (QA-76): icon + one line + the threshold at the flag, then a thin track
-        // with a van riding the fill's edge. Never offer notes here (QA-82).
-        <>
+        // with a van riding the fill's edge. Never offer notes here (QA-82). In the offer rail it
+        // reads like the other goals: the delivery icon well and kind (owner 2026-12-13).
+        <BagGoalFrame on={barOnly} label={t("promo.tag.delivery")}>
           <div className="flex items-center gap-2">
             {unlocked ? (
               <span className={`${shipWhoopCheck} shrink-0`} aria-hidden="true" />
             ) : null}
-            <p className={`${shipCopy[variant]} ${unlocked ? shipCopyFree : ""} m-0! min-w-0 flex-1 line-clamp-2 text-label! leading-[18px]! font-normal!`}>
+            <p className={`${shipCopy[variant]} ${unlocked ? shipCopyFree : ""} m-0! min-w-0 flex-1 ${barOnly ? "" : "line-clamp-2"} text-label! leading-[18px]! font-normal!`}>
               {unlocked ? unlockedCopy : barCopy}
             </p>
             {threshold != null && !unlocked ? (
@@ -145,7 +149,7 @@ export function PromotionUnlockNote({
             />
             <DeliveryVan percent={progressPercent} />
           </div>
-        </>
+        </BagGoalFrame>
       ) : null}
       {barOnly ? null : <NoteList notes={notes} className={shipCopy[variant]} t={t} />}
     </div>
@@ -212,5 +216,23 @@ function DeliveryVan({ percent }: { percent: number }) {
         <circle cx="16" cy="11.5" r="1.6" fill="var(--cream)" />
       </svg>
     </span>
+  );
+}
+
+/** In the offer rail: the delivery goal in the goals' own frame (icon well, kind, then its line and bar). */
+function BagGoalFrame({ on, label, children }: { on: boolean; label: string; children: ReactNode }) {
+  if (!on) return <>{children}</>;
+  return (
+    <div className="flex items-start gap-3">
+      <span className={`grid size-10 shrink-0 place-items-center rounded-full ${iconWell.delivery}`} aria-hidden="true">
+        <OfferGlyph icon="delivery" />
+      </span>
+      <div className="min-w-0 flex-1">
+        <span className="mb-0.5 block font-sans text-caption leading-tight font-bold tracking-[0.12em] text-copper uppercase">
+          {label}
+        </span>
+        {children}
+      </div>
+    </div>
   );
 }

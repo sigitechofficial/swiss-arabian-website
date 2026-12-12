@@ -266,7 +266,8 @@ function OffersDialog({
   );
 }
 
-const iconWell: Record<OfferIcon, string> = {
+/** Each offer kind's icon well, shared by the offers sheet and the bag's goals (one look). */
+export const iconWell: Record<OfferIcon, string> = {
   bundle: "bg-[#F6E1D6] text-[#8A4332]",
   gift: "bg-[#F1DFB8] text-[#8A4332]",
   delivery: "bg-[#E7D3C4] text-[#8A4332]",
