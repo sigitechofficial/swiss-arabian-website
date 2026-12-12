@@ -226,6 +226,8 @@ export type ProgressRailLine = {
    * website words it from these facts only when the server sent no sentence.
    */
   quantity?: ProgressQuantityStep;
+  /** What the line unlocks (PERCENTAGE, FIXED_AMOUNT, FREE_GIFT, FREE_SHIPPING), for its icon. */
+  rewardType?: string;
 };
 
 /** Contract C3: one offer counted in items, as the server measured the bag. */
@@ -840,6 +842,7 @@ function readProgressLine(value: unknown, t: Translator): ProgressRailLine | nul
     mechanic: asString(row.mechanic) ?? (quantity ? "QUANTITY" : ""),
     message,
     ...(quantity ? { quantity } : {}),
+    ...(asString(row.rewardType) ? { rewardType: asString(row.rewardType)!.toUpperCase() } : {}),
   };
 }
 

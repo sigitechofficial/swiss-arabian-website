@@ -217,28 +217,27 @@ function OffersDialog({
           if (link instanceof HTMLAnchorElement && (link.getAttribute("href") ?? "").startsWith("#")) requestClose();
         }}
       >
-        <header className="relative bg-[var(--brand-accent)] px-5 pt-5 pe-16 pb-4 text-[var(--brand-on-accent)]">
-          <div className="flex items-start gap-3">
-            <span className="inline-flex min-h-11 shrink-0 items-center rounded-xl bg-[var(--brand-on-accent)] px-3 font-[family-name:var(--brand-font-heading,var(--font-display))] text-body-lg leading-none text-[var(--brand-accent)]">
+        <header className="relative bg-[var(--brand-accent)] px-5 pt-5 pb-4 text-[var(--brand-on-accent)]">
+          {/* Three calm rows (owner 2026-12-13: the stamp, eyebrow, count and product fought for
+              the width at 375). Only the first row sits beside the close button; the count takes
+              the full width with the best saving as a seal at its end, then the product on one line. */}
+          <p className="m-0 min-h-11 pe-14 text-caption leading-[44px] font-bold tracking-[0.16em] uppercase">{t("promo.forYou")}</p>
+          <div className="-mt-1 flex items-center justify-between gap-3">
+            <h2
+              id={titleId}
+              className="m-0 min-w-0 font-[family-name:var(--font-display)] text-title-lg leading-tight max-[480px]:text-title"
+            >
+              {t("promo.waysToSave", { count: offers.length })}
+            </h2>
+            <span className="inline-flex shrink-0 items-center rounded-full bg-[var(--brand-on-accent)] px-2.5 py-1.5 font-[family-name:var(--brand-font-heading,var(--font-display))] text-caption leading-none font-semibold whitespace-nowrap text-[var(--brand-accent)]">
               {stamp
                 ? t(stamp.upTo ? "promo.upToPercentOff" : "promo.percentOff", { percent: stamp.percent })
                 : t("promo.offerCount", { count: offers.length })}
             </span>
-            <div className="min-w-0 flex-1 pt-0.5">
-              <p className="m-0 text-caption font-bold tracking-[0.16em] uppercase">
-                {t("promo.forYou")}
-              </p>
-              <h2
-                id={titleId}
-                className="m-0 mt-1 font-[family-name:var(--font-display)] text-title-lg leading-none"
-              >
-                {t("promo.waysToSave", { count: offers.length })}
-              </h2>
-              <p className="m-0 mt-1 line-clamp-2 text-label opacity-85">
-                {t("promo.onProduct", { title: product.title })}
-              </p>
-            </div>
           </div>
+          <p className="m-0 mt-1 truncate text-label opacity-85" title={product.title}>
+            {t("promo.onProduct", { title: product.title })}
+          </p>
           <span
             aria-hidden="true"
             className="pointer-events-none absolute inset-x-4 bottom-0 border-b border-dashed border-current opacity-80"

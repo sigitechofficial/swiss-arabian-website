@@ -117,11 +117,17 @@
   "promo.buildSet": "اختَر القطع",
   "promo.choosePieces": "اختَر القطع",
   "promo.unlocked": "تم فتح العرض",
-  "promo.plusTwoMore": "بالإضافة إلى {first}، {second} و{more} عروض أخرى.",
+  "promo.plusTwoMore": {
+    "other": "بالإضافة إلى {first}، {second} و{count} عروض أخرى."
+  },
   "promo.plusTwo": "بالإضافة إلى {first}، {second}.",
-  "promo.plusOneMore": "بالإضافة إلى {first} و{more} عروض أخرى.",
+  "promo.plusOneMore": {
+    "other": "بالإضافة إلى {first} و{count} عروض أخرى."
+  },
   "promo.plusOne": "بالإضافة إلى {first}.",
-  "promo.plusMore": "{more} عروض أخرى.",
+  "promo.plusMore": {
+    "other": "{count} عروض أخرى."
+  },
   "promo.offerCount": {
     "other": "{count} عروض"
   },

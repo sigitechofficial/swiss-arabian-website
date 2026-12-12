@@ -1,5 +1,6 @@
 "use client";
 
+import { getBrand } from "@/lib/brand";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
 
 import { useEffect, useRef, useState } from "react";
@@ -263,7 +264,7 @@ export function NavbarSearchDropdown({
             <div className={navSearchDropBlock}>
               <div className={navSearchDropNewHead}>
                 <p className={navSearchDropKicker}>{t("search.newIn")}</p>
-                <LocaleLink href="/collections/new-launches" onClick={close}>
+                <LocaleLink href={`/collections/${getBrand().catalog.newInCollection}`} onClick={close}>
                   {t("search.seeAll")}
                 </LocaleLink>
               </div>

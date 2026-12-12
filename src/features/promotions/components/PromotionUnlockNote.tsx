@@ -9,6 +9,7 @@ import { offerQualificationMessage } from "../utils/qualificationCopy";
 import { setBundleNotes } from "../utils/setBundlePresentation";
 import {
   shipBarClass,
+  shipBarInline,
   shipCopy,
   shipCopyFree,
   shipFill,
@@ -27,7 +28,17 @@ export const VISIBLE_NOTES = 2;
  * not get a list of offers they did not receive (QA-82, the owner: "what shit presentation is
  * this"); the reasons stay in the quote for the team. A typed code is answered at its field.
  */
-export function PromotionUnlockNote({ surface = "cart" }: { surface?: string }) {
+export function PromotionUnlockNote({
+  surface = "cart",
+  barOnly = false,
+}: {
+  surface?: string;
+  /**
+   * Only the free-delivery bar, without notes or the surface's own frame: the offer rail draws it
+   * above its goals (it never hides it) and owns the padding.
+   */
+  barOnly?: boolean;
+}) {
   const {
     freeDelivery,
     showBar,
@@ -65,6 +76,7 @@ export function PromotionUnlockNote({ surface = "cart" }: { surface?: string }) 
     return () => window.clearTimeout(id);
   }, [unlocked]);
 
+  if (barOnly && (!showBar || progressPercent == null)) return null;
   if (
     !showBar &&
     !qualificationNotes.length &&
@@ -76,7 +88,7 @@ export function PromotionUnlockNote({ surface = "cart" }: { surface?: string }) 
   const notes = [...new Set([...extraNotes, ...bundleNotes])];
 
   const variant = shipVariant(surface);
-  const classes = shipBarClass(variant);
+  const classes = barOnly ? shipBarInline : shipBarClass(variant);
 
   // The delivery method's own threshold names the method ("free Standard delivery"): another
   // method may still charge (UAE-G449).
@@ -135,7 +147,7 @@ export function PromotionUnlockNote({ surface = "cart" }: { surface?: string }) 
           </div>
         </>
       ) : null}
-      <NoteList notes={notes} className={shipCopy[variant]} t={t} />
+      {barOnly ? null : <NoteList notes={notes} className={shipCopy[variant]} t={t} />}
     </div>
   );
 }

@@ -255,7 +255,8 @@
       "checkout.pay.cardFormDidNotLoad",
       "promo.tag.tiers",
       "promo.tag.code",
-      "market.countryPrompt.close"
+      "market.countryPrompt.close",
+      "promotions.goals.more"
     ],
     "sapil:account": [
       "authSlide1Kicker",
@@ -376,7 +377,11 @@
     "sapil:shell": [
       "accountLinkSignedIn",
       "accountSignedIn",
-      "freeDeliveryFrom"
+      "freeDeliveryFrom",
+      "searchRecent",
+      "searchPopular",
+      "searchNewIn",
+      "searchSeeAll"
     ],
     "sapil:home": [
       "freeFrom"
@@ -939,7 +944,8 @@
       "checkout.pay.cardFormDidNotLoad",
       "promo.tag.tiers",
       "promo.tag.code",
-      "market.countryPrompt.close"
+      "market.countryPrompt.close",
+      "promotions.goals.more"
     ]
   }
 }

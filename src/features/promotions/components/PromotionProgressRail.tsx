@@ -3,12 +3,15 @@
 import { useGiftAwards } from "../hooks/useGiftAwards";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import { useApplicablePromotions } from "../hooks/useApplicablePromotions";
-import type { ProgressMark } from "../types/promotions";
+import type { ProgressMark, ProgressRailLine } from "../types/promotions";
 import { usePromotionProgressTracking } from "../hooks/usePromotionProgressTracking";
 import { compactProgressView, rewardFill } from "../utils/progressView";
 import { PromotionUnlockNote } from "./PromotionUnlockNote";
 import { useMarketCurrency } from "@/features/markets/hooks/useMarketCurrency";
 import { formatMoney } from "@/lib/format/money";
+import { LocaleLink } from "@/lib/i18n/LocaleLink";
+import { useUiStore } from "@/stores/useUiStore";
+import { ChevronRight } from "lucide-react";
 import {
   promoMark,
   promoMarkComplete,
@@ -80,12 +83,17 @@ export function PromotionProgressRail({
           ? "px-[22px] pt-5 pb-1"
           : "mb-4";
     const view = compactProgressView(progress);
+    // Free delivery is its own goal, drawn above the offers on every compact surface; an offer line
+    // never hides it (owner 2026-12-13: "that free delivery banner line not showing"; Sapil draws both).
+    const delivery = <PromotionUnlockNote surface={surface} barOnly />;
     // No "wasn't applied" notes here (QA-82): the rail shows progress only.
-    if (view.kind === "none") return null;
+    if (view.kind === "none") return delivery;
     if (view.kind === "saved") {
       const headline = view.headline;
       return (
-        <div className={insetClass} aria-live="polite">
+        <>
+        {delivery}
+        <div className={`${insetClass} [:not(:empty)+&]:mt-3`} aria-live="polite">
           <div
             className="flex items-center gap-2.5 rounded-full bg-[#8c4435] px-2.5 py-2 text-white"
             data-bundle-saved
@@ -109,18 +117,27 @@ export function PromotionProgressRail({
             </p>
           </div>
         </div>
+        </>
       );
     }
     const note = view.note;
+    const rewardMarks = progress.marks.some((mark) => mark.rewardType);
+    // The other money goals, each its own way to save (the quantity nudge is the note; conflicts stay out).
+    const moreGoals = progress.secondary.filter(
+      (line) => line.campaignCode && line.mechanic !== "CONFLICT" && line.mechanic !== "QUANTITY",
+    );
     return (
-      <div className={insetClass} aria-live="polite">
+      <>
+      {delivery}
+      <div className={`${insetClass} [:not(:empty)+&]:mt-3`} aria-live="polite">
         {progress.primary ? (
-          progress.marks.some((mark) => mark.rewardType) ? (
+          rewardMarks ? (
             <RewardHeadline message={progress.primary.message} />
           ) : (
-            <p className="m-0 line-clamp-2 font-sans text-label leading-snug text-[#3a342f]">
-              {progress.primary.message}
-            </p>
+            <GoalLine
+              line={progress.primary}
+              meter={progress.marks.length === 0 && meter != null && !methodGap ? meter : null}
+            />
           )
         ) : null}
         {progress.marks.length > 0 &&
@@ -173,22 +190,8 @@ export function PromotionProgressRail({
               );
             })}
           </ol>
-        ) : meter != null && !methodGap ? (
-          <div
-            className={`${shipTrack.drawer} mt-3`}
-            data-ship-track=""
-            role="progressbar"
-            aria-valuemin={0}
-            aria-valuemax={100}
-            aria-valuenow={Math.round(meter)}
-            aria-valuetext={progress.primary?.message}
-          >
-            <div
-              className={shipFill.drawer}
-              style={{ width: `${Math.round(meter)}%` }}
-            />
-          </div>
         ) : null}
+        {moreGoals.length > 0 ? <MoreGoals lines={moreGoals} /> : null}
         {note ? (
           <p className="m-0 mt-2 text-caption text-[#6f6152]">{note}</p>
         ) : null}
@@ -200,6 +203,7 @@ export function PromotionProgressRail({
           </p>
         ) : null}
       </div>
+      </>
     );
   }
 
@@ -257,6 +261,102 @@ export function PromotionProgressRail({
         </p>
       ))}
     </div>
+  );
+}
+
+/** A money amount ("⁦⃃10.00⁩", "AED 10") or a percentage inside a server sentence, set in bold. */
+const AMOUNT_PART = /(\u2066[^\u2069]+\u2069|\b[A-Z]{3}\s[\d,]+(?:\.\d+)?|\d+(?:[.,]\d+)?\s*%)/;
+
+function Emphasised({ message }: { message: string }) {
+  return (
+    <>
+      {message.split(AMOUNT_PART).map((part, index) =>
+        index % 2 === 1 ? (
+          <strong key={index} className="font-semibold text-[var(--ink)]">
+            {part}
+          </strong>
+        ) : (
+          <span key={index}>{part}</span>
+        ),
+      )}
+    </>
+  );
+}
+
+/**
+ * One goal of the bag as something to act on (owner 2026-12-13: "the bag discount line isn't
+ * interactive at all and looks lifeless"): what it unlocks as an icon, the server's sentence with the
+ * amount in bold, its own bar that moves as the bag changes, and the offer's page behind the whole row.
+ */
+function GoalLine({ line, meter, compact = false }: { line: ProgressRailLine; meter: number | null; compact?: boolean }) {
+  const setCartOpen = useUiStore((s) => s.setCartOpen);
+  const body = (
+    <>
+      <span
+        className={`grid shrink-0 place-items-center rounded-full bg-copper/12 text-copper ${compact ? "size-6" : "size-8"}`}
+        aria-hidden="true"
+      >
+        <RewardMarkIcon type={line.rewardType ?? "FIXED_AMOUNT"} done={false} />
+      </span>
+      <span className="min-w-0 flex-1">
+        <span className={`block font-sans leading-snug text-[var(--ink)] ${compact ? "text-caption" : "text-label"}`}>
+          <Emphasised message={line.message} />
+        </span>
+        {meter != null ? (
+          <span
+            className="mt-2 block h-1.5 overflow-hidden rounded-full bg-[var(--line)]"
+            data-ship-track=""
+            role="progressbar"
+            aria-valuemin={0}
+            aria-valuemax={100}
+            aria-valuenow={Math.round(meter)}
+            aria-valuetext={line.message}
+          >
+            <span
+              className="block h-full rounded-full bg-copper transition-[width] duration-700 ease-out motion-reduce:transition-none"
+              style={{ width: `${Math.round(meter)}%` }}
+            />
+          </span>
+        ) : null}
+      </span>
+      {line.campaignCode ? (
+        <ChevronRight
+          size={compact ? 14 : 16}
+          className="shrink-0 text-copper transition-transform group-hover/goal:translate-x-0.5 rtl:-scale-x-100 rtl:group-hover/goal:-translate-x-0.5"
+          aria-hidden="true"
+        />
+      ) : null}
+    </>
+  );
+  const row = `group/goal -mx-2 flex items-center gap-3 rounded-[10px] px-2 ${compact ? "py-1.5" : "py-2"}`;
+  if (!line.campaignCode) return <div className={row}>{body}</div>;
+  return (
+    <LocaleLink
+      href={`/offers/${encodeURIComponent(line.campaignCode)}`}
+      className={`${row} no-underline transition-colors hover:bg-copper/6 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-copper`}
+      onClick={() => setCartOpen(false)}
+      data-goal={line.campaignCode}
+    >
+      {body}
+    </LocaleLink>
+  );
+}
+
+/** The bag's other goals behind one line ("2 more ways to save"), each a link to its offer. */
+function MoreGoals({ lines }: { lines: ProgressRailLine[] }) {
+  const t = useShopCopy();
+  return (
+    <details className="group/more mt-1">
+      <summary className="inline-flex cursor-pointer list-none items-center gap-1 py-1.5 font-sans text-caption font-medium text-copper underline-offset-[3px] hover:underline [&::-webkit-details-marker]:hidden">
+        {t("promotions.goals.more", { count: lines.length })}
+        <ChevronRight size={12} className="rotate-90 transition-transform group-open/more:-rotate-90" aria-hidden="true" />
+      </summary>
+      <div className="mt-1">
+        {lines.map((line) => (
+          <GoalLine key={`${line.campaignCode}:${line.message}`} line={line} meter={null} compact />
+        ))}
+      </div>
+    </details>
   );
 }
 

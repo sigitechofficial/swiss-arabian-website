@@ -269,12 +269,16 @@ function Countdown({
       </div>
     ) : null;
   }
-  const cells: Array<[number, string]> = [
+  const all: Array<[number, string]> = [
     [parts.days, words.days],
     [parts.hours, words.hours],
     [parts.minutes, words.minutes],
     [parts.seconds, words.seconds],
   ];
+  // A phone's bar counts three units: days, hours, minutes while days are left, then hours, minutes,
+  // seconds on the last day. Four units pushed the label onto its own line above the timer at 375px
+  // (owner 2026-12-13: "see the cramped state in mobile header of promotions").
+  const cells = wraps ? (parts.days > 0 ? all.slice(0, 3) : all.slice(1)) : all;
   if (compact) {
     // One line, in the page's own direction: each unit is its own isolated piece ("7 d", "06 h") with
     // a gap, so Arabic units never run into the numbers (QA-109). It never shrinks: on a phone, when it

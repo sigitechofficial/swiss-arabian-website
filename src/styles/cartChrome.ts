@@ -429,6 +429,9 @@ export const shipBarDrawer =
 export const shipBarBanner =
   "group/ship m-0 mb-[18px] rounded-[var(--radius-lg,4px)] border border-[var(--line)] bg-white px-3.5 py-3";
 
+/** The free-delivery bar inside the offer rail: the rail's parent owns the frame and padding. */
+export const shipBarInline = "group/ship relative overflow-visible pt-1";
+
 export const shipBarCheckout =
   "group/ship m-0 mb-4 border-b border-[var(--line)] px-0 pt-0 pb-3.5";
 

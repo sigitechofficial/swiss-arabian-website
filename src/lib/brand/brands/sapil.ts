@@ -40,6 +40,7 @@ export const sapil = defineBrand({
     },
   },
   // TODO(brand): which sections Sapil launches with. The Journal is built from the v9 blog design.
+  catalog: { newInCollection: "new-arrivals" },
   features: {
     storeLocator: false,
     blog: true,
