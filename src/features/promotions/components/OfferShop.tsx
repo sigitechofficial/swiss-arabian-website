@@ -96,16 +96,16 @@ export function OfferShop({ code }: { code: string }) {
                           onClick={offer.openBag}
                           aria-label={`${bagPiece.name ?? bagPiece.sku}, ${t("bundle.inYourBag")}. ${t("bundle.changeInBag")}`}
                         >
-                          <span className="grid size-[5.75rem] place-items-center overflow-hidden rounded-xl border border-[#d8cbbd] bg-[#faf7f2] min-[560px]:size-[7.25rem]">
+                          <span className="grid size-[5.75rem] place-items-center overflow-hidden rounded-xl border border-[var(--line)] bg-[var(--brand-surface)] min-[560px]:size-[7.25rem]">
                             {bagPiece.imageUrl ? (
                               <MediaImage className="h-full w-full object-contain p-1.5" src={bagPiece.imageUrl} alt="" width={96} height={96} />
                             ) : null}
                           </span>
-                          <span className="absolute inset-x-1 bottom-1 rounded-full bg-white/90 px-1.5 py-0.5 text-center text-[11px] leading-tight font-semibold text-[#3d3834]">
+                          <span className="absolute inset-x-1 bottom-1 rounded-full bg-white/90 px-1.5 py-0.5 text-center text-caption leading-tight font-semibold text-[var(--ink)]">
                             {t("bundle.inYourBag")}
                           </span>
                         </button>
-                        <p className="m-0 mt-2 line-clamp-2 min-h-[2lh] text-center text-caption leading-snug text-[#3d3834]">
+                        <p className="m-0 mt-2 line-clamp-2 min-h-[2lh] text-center text-caption leading-snug text-[var(--ink)]">
                           {bagPiece.name ?? bagPiece.sku}
                         </p>
                       </li>

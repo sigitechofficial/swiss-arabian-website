@@ -18,7 +18,7 @@ export function OfferListHeader({ offer, ended }: { offer: OfferHeader | null; e
     <header className="mx-auto mt-6 mb-2 flex max-w-[var(--content-max,80rem)] flex-col gap-2 px-[var(--chrome-edge,1rem)]" data-offer-list={offer?.campaignCode ?? ""}>
       <OfferListNoIndex />
       {ended ? (
-        <h1 className="m-0 font-[family-name:var(--font-display)] text-display leading-none font-medium tracking-[-0.03em] text-[#1a1a1a]">
+        <h1 className="m-0 font-[family-name:var(--font-display)] text-display leading-none font-medium tracking-[-0.03em] text-[var(--ink)]">
           {copy("catalog.offer.ended")}
         </h1>
       ) : offer?.badge ? (
