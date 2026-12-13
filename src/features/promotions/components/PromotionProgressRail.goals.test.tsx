@@ -30,14 +30,15 @@ function bag(freeDelivery: Record<string, unknown>) {
         campaignCode: "GWP_250",
         mechanic: "TIERED_SPEND",
         rewardType: "FREE_GIFT",
+        destination: { kind: "page", path: "/offers/GWP_250" },
         message: "Add \u2066\u20c310.00\u2069 more to unlock Free Gift",
       },
       primaryProgress: 96,
       unlockedSummary: null,
       unlocked: [],
       secondary: [
-        { campaignCode: "OD_300", mechanic: "TIERED_SPEND", rewardType: "PERCENTAGE", message: "Spend \u2066\u20c360.00\u2069 more on eligible items to unlock 10% off" },
-        { campaignCode: "TIER", mechanic: "TIERED_SPEND", message: "\u2066\u20c3160.00\u2069 away from 10% off." },
+        { campaignCode: "OD_300", mechanic: "TIERED_SPEND", rewardType: "PERCENTAGE", destination: { kind: "page", path: "/offers/OD_300" }, message: "Spend \u2066\u20c360.00\u2069 more on eligible items to unlock 10% off" },
+        { campaignCode: "TIER", mechanic: "TIERED_SPEND", destination: { kind: "page", path: "/offers/TIER" }, message: "\u2066\u20c3160.00\u2069 away from 10% off." },
         { campaignCode: "", mechanic: "CONFLICT", message: "Another offer was applied instead." },
       ],
       marks: [],
@@ -101,6 +102,23 @@ describe("bag goals (owner 2026-12-13: free delivery line missing, offer line li
     expect(container.querySelector("a[data-goal=OD_300]")).not.toBeNull();
     expect(container.querySelector("a[data-goal=TIER]")).not.toBeNull();
     expect(screen.queryByText("Another offer was applied instead.")).not.toBeInTheDocument();
+  });
+
+  it("O4: a goal links only where its offer leads; an offer without its own page is not a link", () => {
+    const data = bag(inProgress) as { progress: { primary: Record<string, unknown> } };
+    data.progress.primary = { ...data.progress.primary, destination: { kind: "none", path: null } };
+    api.data = data;
+    const { container } = show("drawer");
+    expect(container.querySelector("a[data-goal=GWP_250]")).toBeNull();
+    expect(screen.getByText(/to unlock Free Gift/)).toBeInTheDocument();
+  });
+
+  it("O4: the link is the server's path for the offer, under the market", () => {
+    const data = bag(inProgress) as { progress: { primary: Record<string, unknown> } };
+    data.progress.primary = { ...data.progress.primary, destination: { kind: "page", path: "/offers/GIFT%20SET" } };
+    api.data = data;
+    const { container } = show("drawer");
+    expect(container.querySelector("a[data-goal=GWP_250]")?.getAttribute("href")).toBe("/~URD1/offers/GIFT%20SET");
   });
 
   it("no free-delivery goal in the market: only the offer goals", () => {

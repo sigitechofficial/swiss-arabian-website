@@ -1,3 +1,4 @@
+import { NO_DESTINATION, readOfferDestination, type OfferDestination } from "./offerDestination";
 import { formatMarketDate } from "@/lib/format/marketDate";
 import { intlLocale } from "@/lib/i18n/locales";
 
@@ -19,6 +20,8 @@ export type DiscoveryOffer = {
   presentationState: string;
   shopOfferAvailable: boolean;
   shopOfferPath: string | null;
+  /** Where this offer sends the shopper (O4); every surface links only here. */
+  destination: OfferDestination;
   detailsAvailable: boolean;
   marketCode: string;
   currencyCode: string | null;
@@ -145,6 +148,7 @@ function offer(value: unknown): DiscoveryOffer | null {
     presentationState: text(row.presentationState),
     shopOfferAvailable: row.shopOfferAvailable === true,
     shopOfferPath: text(row.shopOfferPath) || null,
+    destination: readOfferDestination(row.destination, row) ?? NO_DESTINATION,
     detailsAvailable: row.detailsAvailable !== false,
     marketCode: text(row.marketCode),
     currencyCode: text(row.currencyCode) || null,

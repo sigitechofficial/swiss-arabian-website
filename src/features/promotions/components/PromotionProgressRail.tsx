@@ -317,6 +317,9 @@ function GoalLine({
   compact?: boolean;
 }) {
   const setCartOpen = useUiStore((s) => s.setCartOpen);
+  // O4: where the offer's own setting sends the shopper (the server's destination); an older server
+  // without it: the offers sheet's own link for the same offer. Never a made-up `/offers/<code>`.
+  const target = line.destination ? line.destination.path : offer?.action && "href" in offer.action ? offer.action.href : null;
   const body = (
     <>
       {offer ? (
@@ -369,7 +372,7 @@ function GoalLine({
           </span>
         ) : null}
       </span>
-      {line.campaignCode ? (
+      {target ? (
         <ChevronRight
           size={compact ? 14 : 16}
           className="shrink-0 text-copper transition-transform group-hover/goal:translate-x-0.5 rtl:-scale-x-100 rtl:group-hover/goal:-translate-x-0.5"
@@ -379,10 +382,10 @@ function GoalLine({
     </>
   );
   const row = `group/goal -mx-2 flex items-center gap-3 rounded-[10px] px-2 ${compact ? "py-1.5" : "py-2"}`;
-  if (!line.campaignCode) return <div className={row}>{body}</div>;
+  if (!target) return <div className={row}>{body}</div>;
   return (
     <LocaleLink
-      href={`/offers/${encodeURIComponent(line.campaignCode)}`}
+      href={target}
       className={`${row} no-underline transition-colors hover:bg-copper/6 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-copper`}
       onClick={() => setCartOpen(false)}
       data-goal={line.campaignCode}

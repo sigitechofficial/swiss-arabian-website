@@ -124,6 +124,7 @@ describe("FE-L6 promotion surfaces", () => {
           presentationState: "AVAILABLE",
           shopOfferAvailable: false,
           shopOfferPath: null,
+          destination: { kind: "none", path: null },
           detailsAvailable: true,
           marketCode: "UAE",
           currencyCode: "AED",

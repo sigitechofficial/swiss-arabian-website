@@ -18,6 +18,7 @@ function offer(overrides: Partial<DiscoveryOffer>): DiscoveryOffer {
     presentationState: "AVAILABLE",
     shopOfferAvailable: false,
     shopOfferPath: null,
+    destination: { kind: "none", path: null },
     detailsAvailable: true,
     marketCode: "URD1",
     currencyCode: "AED",
