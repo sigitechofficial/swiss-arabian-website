@@ -39,6 +39,9 @@ import { SapilReviewRequestPage } from "./SapilReviewRequestPage";
 import { SapilOfferPage } from "./SapilOfferPage";
 import { aed } from "@/test/money";
 
+// Prices by the real display rule, without a discovery request (D56: each price asks for itself).
+vi.mock("@/features/promotions/hooks/useProductDisplayPrice", () => import("@/test/displayPriceMock"));
+
 async function renderSapil(node: React.ReactNode) {
   const messages = await loadSapilMessages("en");
   return render(

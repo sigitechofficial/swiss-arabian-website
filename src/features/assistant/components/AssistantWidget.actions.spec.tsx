@@ -9,6 +9,9 @@ const answerText = (pattern: RegExp) => (_: string, el: Element | null) =>
 import type { AssistantChatResponse, AssistantHistory } from "../types";
 import { aed } from "@/test/money";
 
+// Prices by the real display rule, without a discovery request (D56: each price asks for itself).
+vi.mock("@/features/promotions/hooks/useProductDisplayPrice", () => import("@/test/displayPriceMock"));
+
 /** The bag's offer progress, as the bag drawer reads it (the cart quote). */
 const bagProgress = vi.hoisted(() => ({ current: null as unknown }));
 vi.mock("@/features/promotions/hooks/useApplicablePromotions", () => ({

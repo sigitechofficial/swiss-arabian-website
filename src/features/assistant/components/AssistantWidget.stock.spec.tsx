@@ -8,6 +8,9 @@ const answerText = (pattern: RegExp) => (_: string, el: Element | null) =>
   el?.hasAttribute("data-reply-text") === true && pattern.test(el.textContent ?? "");
 import type { AssistantChatResponse, AssistantHistory } from "../types";
 
+// Prices by the real display rule, without a discovery request (D56: each price asks for itself).
+vi.mock("@/features/promotions/hooks/useProductDisplayPrice", () => import("@/test/displayPriceMock"));
+
 /** The bag's offer progress, as the bag drawer reads it (the cart quote). */
 const bagProgress = vi.hoisted(() => ({ current: null as unknown }));
 vi.mock("@/features/promotions/hooks/useApplicablePromotions", () => ({

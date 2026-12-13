@@ -338,11 +338,13 @@ export function promoPriceForProduct(
   return discovery.productBadges.find((item) => item.productId === productId)?.promoPrice ?? null;
 }
 
-/** What a product card shows from discovery: its offer line (with the offer's name) and promo price. */
+/**
+ * What a product card shows from its list's discovery: its offer line (with the offer's name). The
+ * card's PRICE is not here: every price reads it itself through `useProductDisplayPrice` (D56).
+ */
 export type CardOffer = {
   promotionBadge: string | null;
   promotionLabel: string | null;
-  promoPrice: number | null;
 };
 
 /** A card's offer facts; empty badge rows (a promo price only) give no offer line. */
@@ -354,7 +356,6 @@ export function cardOfferFor(
   return {
     promotionBadge: line?.badge || null,
     promotionLabel: line?.title || null,
-    promoPrice: promoPriceForProduct(discovery, productId),
   };
 }
 

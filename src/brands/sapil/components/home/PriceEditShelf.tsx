@@ -10,7 +10,8 @@ import { useMarketSettings } from "@/features/markets/hooks/useMarketSettings";
 import { useSapilCopy } from "../../i18n/SapilCopy";
 import { Button, EYEBROW, Serif, Wrap, cx } from "../../ui";
 import { ArrowIcon } from "../shared/icons";
-import { richText } from "../commerce/shared";
+import { richText, useSapilMoneyParts } from "../commerce/shared";
+import { useProductDisplayPrice } from "@/features/promotions/hooks/useProductDisplayPrice";
 import { SapilLink } from "../shared/SapilLink";
 import { useSapilPrice } from "../shared/useSapilPrice";
 import { currencySign, currencySignPrefix, parseMoney } from "@/lib/format/money";
@@ -65,6 +66,7 @@ const SHELF_HEIGHTS = ["h-[62%]", "h-[70%] z-[2]", "h-[80%] z-[3]", "h-[70%] z-[
 export function PriceEditShelf({ copy }: { copy?: PriceEditCopy } = {}) {
   const t = useSapilCopy();
   const price = useSapilPrice();
+  const parts = useSapilMoneyParts();
   const settings = useMarketSettings();
   const tier = featuredPriceTier(settings.priceEditTiers);
   const currency = settings.currencyCode;
@@ -94,7 +96,9 @@ export function PriceEditShelf({ copy }: { copy?: PriceEditCopy } = {}) {
               aria-hidden="true"
               className="absolute top-[28px] end-[28px] z-[3] w-[96px] h-[96px] rounded-full bg-sapil-p-butter text-sapil-ink grid place-content-center text-center font-[700] text-[12px] leading-[1.15] [transform:rotate(12deg)] shadow-[0_10px_24px_-12px_rgba(120,90,20,.3)] max-900:hidden"
             >
-              <b className="block font-sapil-display font-[400] text-[28px] leading-[1]">{settings.freeDeliveryThreshold}+</b>
+              <b className="block font-sapil-display font-[400] text-[28px] leading-[1]">{/* Written as money is written, never raw or rounded (AUD-07). */}
+                {parts(Number(settings.freeDeliveryThreshold), currency).amount}+
+              </b>
               {t("home.shipsFree")}
             </span>
           ) : null}
@@ -164,41 +168,56 @@ export function PriceEditShelf({ copy }: { copy?: PriceEditCopy } = {}) {
               {tier}
             </span>
             {shelfOrder.map((p, i) => (
-              <SapilLink
-                key={p.id}
-                href={`/products/${p.slug}`}
-                aria-label={t("home.shelfItem", { name: p.title, price: price(p.price, p.currency) })}
-                className={cx(
-                  "group/sb relative z-[1] flex-[1_1_0] min-w-0 block",
-                  SHELF_HEIGHTS[i],
-                  (i === 0 || i === 4) && "max-900:hidden",
-                )}
-              >
-                <span className="absolute bottom-[-10%] left-1/2 h-full aspect-square [transform:translateX(-50%)_scale(1.06)] origin-bottom [filter:drop-shadow(0_16px_16px_rgba(80,40,30,.2))] [transition:transform_.5s_var(--sapil-ease)] group-hover/sb:[transform:translateX(-50%)_scale(1.06)_translateY(-8px)]">
-                  <MediaImage src={p.imageUrl as string} alt={t("product.imageAlt", { name: p.title })} fill sizes="160px" className="!object-contain" />
-                </span>
-                <span
-                  aria-hidden="true"
-                  className="absolute right-[2%] bottom-[24%] z-[2] grid place-items-center min-w-[64px] py-[8px] pr-[10px] pl-[20px] bg-sapil-white text-sapil-ink [clip-path:polygon(12px_0,100%_0,100%_100%,12px_100%,0_50%)] [transform:rotate(-10deg)] origin-[0_50%] shadow-[0_8px_18px_-10px_rgba(0,0,0,.3)] text-center leading-[1] before:content-[''] before:absolute before:left-[8px] before:top-1/2 before:w-[6px] before:h-[6px] before:-mt-[3px] before:rounded-full before:bg-sapil-p-pink group-hover/sb:animate-sapil-swing max-900:min-w-[52px] max-900:py-[6px] max-900:pr-[8px] max-900:pl-[16px]"
-                >
-                  {currencySign(p.currency) ? null : (
-                    <>
-                      <small className="text-[9px] font-[700] tracking-[.14em]">{p.currency}</small>{" "}
-                    </>
-                  )}
-                  <b className="font-sapil-display font-[400] text-[24px] mt-[2px] max-900:text-[19px]">
-                    {/* The currency's sign at the price's size, before it (UAE-G900). */}
-                    <bdi dir="ltr">
-                      {currencySignPrefix(p.currency)}
-                      {Math.round(p.price as number)}
-                    </bdi>
-                  </b>
-                </span>
-              </SapilLink>
+              <ShelfBottle key={p.id} product={p} index={i} />
             ))}
           </div>
         </div>
       </Wrap>
     </HomeSection>
+  );
+}
+
+/**
+ * One bottle on the price shelf with its swinging tag. The tag and its label read this shopper's
+ * price (list, markdown, automatic discount by the one rule, D56), written as money is written.
+ */
+function ShelfBottle({ product: p, index: i }: { product: ProductSummary; index: number }) {
+  const t = useSapilCopy();
+  const price = useSapilPrice();
+  const parts = useSapilMoneyParts();
+  const shown = useProductDisplayPrice(p);
+  if (!shown) return null;
+  return (
+    <SapilLink
+      href={`/products/${p.slug}`}
+      aria-label={t("home.shelfItem", { name: p.title, price: price(shown.now, shown.currency) })}
+      className={cx(
+        "group/sb relative z-[1] flex-[1_1_0] min-w-0 block",
+        SHELF_HEIGHTS[i],
+        (i === 0 || i === 4) && "max-900:hidden",
+      )}
+    >
+      <span className="absolute bottom-[-10%] left-1/2 h-full aspect-square [transform:translateX(-50%)_scale(1.06)] origin-bottom [filter:drop-shadow(0_16px_16px_rgba(80,40,30,.2))] [transition:transform_.5s_var(--sapil-ease)] group-hover/sb:[transform:translateX(-50%)_scale(1.06)_translateY(-8px)]">
+        <MediaImage src={p.imageUrl as string} alt={t("product.imageAlt", { name: p.title })} fill sizes="160px" className="!object-contain" />
+      </span>
+      <span
+        aria-hidden="true"
+        className="absolute right-[2%] bottom-[24%] z-[2] grid place-items-center min-w-[64px] py-[8px] pr-[10px] pl-[20px] bg-sapil-white text-sapil-ink [clip-path:polygon(12px_0,100%_0,100%_100%,12px_100%,0_50%)] [transform:rotate(-10deg)] origin-[0_50%] shadow-[0_8px_18px_-10px_rgba(0,0,0,.3)] text-center leading-[1] before:content-[''] before:absolute before:left-[8px] before:top-1/2 before:w-[6px] before:h-[6px] before:-mt-[3px] before:rounded-full before:bg-sapil-p-pink group-hover/sb:animate-sapil-swing max-900:min-w-[52px] max-900:py-[6px] max-900:pr-[8px] max-900:pl-[16px]"
+      >
+        {currencySign(shown.currency) ? null : (
+          <>
+            <small className="text-[9px] font-[700] tracking-[.14em]">{shown.currency}</small>{" "}
+          </>
+        )}
+        <b className="font-sapil-display font-[400] text-[24px] mt-[2px] max-900:text-[19px]">
+          {/* The currency's sign at the price's size, before it (UAE-G900). */}
+          <bdi dir="ltr">
+            {currencySignPrefix(shown.currency)}
+            {/* The amount as money is written, never rounded (AUD-01: ⃃52.60 read "53"). */}
+            {parts(shown.now, shown.currency).amount}
+          </bdi>
+        </b>
+      </span>
+    </SapilLink>
   );
 }

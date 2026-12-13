@@ -4,7 +4,6 @@ import { useState, type CSSProperties, type ReactNode } from "react";
 import { LocaleLink } from "@/lib/i18n/LocaleLink";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import { AddToBagButton } from "@/features/home/components/landing/AddToBagButton";
-import { formatMoney } from "@/lib/format/money";
 import { WishlistHeartButton } from "@/features/wishlist/components/WishlistHeartButton";
 import { bottle } from "@/styles/landingChrome";
 import {
@@ -38,7 +37,7 @@ import { StockAlertButton } from "../pdp/StockAlertButton";
 import { MediaImage } from "@/components/ui/MediaImage";
 import { optimizedImageUrl } from "@/lib/images/optimizedImageUrl";
 import { OfferLineMark } from "@/features/promotions/components/OfferLineMark";
-import { MarkdownPrice, PromoPrice, promoPriceBelow } from "../MarkdownPrice";
+import { ShopperPrice } from "../ShopperPrice";
 
 export type CardImagePriority = "high" | "eager" | "lazy";
 
@@ -55,7 +54,6 @@ export function CatalogProductCard({
   note,
   promotionBadge,
   promotionLabel,
-  promoPrice,
   dense = true,
   imagePriority = "lazy",
 }: {
@@ -74,8 +72,6 @@ export function CatalogProductCard({
   note?: string;
   promotionBadge?: string | null;
   promotionLabel?: string | null;
-  /** Contract C5 (gap 37): the price after an automatic discount with no condition. */
-  promoPrice?: number | null;
   /** Catalog grids use the tighter name/price scale. Related strips do not. */
   dense?: boolean;
 }) {
@@ -97,8 +93,6 @@ export function CatalogProductCard({
   const loadedImages = useLoadedImages([hover], { hoverOnly: true });
   const hasIngredientsHover = !imageFailed && Boolean(hover && loadedImages.has(hover));
   const waiting = product.price == null || product.isSellable === false || product.inStock === false;
-  const offerPrice = promoPriceBelow(product.price, promoPrice);
-
   return (
     <li
       className={withHoverPicture(dense ? gridCard : productCard, hasIngredientsHover)}
@@ -154,24 +148,15 @@ export function CatalogProductCard({
       <div>
         <p className={dense ? cardNameDense : relatedName}>{product.title}</p>
         <p className={dense ? cardPriceDense : relatedPrice}>
-          {product.price == null ? (
-            t("cart.unavailable.UNAVAILABLE")
-          ) : offerPrice != null ? (
-            <PromoPrice
-              price={product.price}
-              promoPrice={offerPrice}
-              markdown={product.markdown}
-              currency={product.currency}
-              className="ms-[6px]"
-            />
-          ) : (
-            <>
-              {/* One line whenever it fits (UAE-G835); with very large text on a two-column card the
-                  amount may go under the currency rather than push the page sideways (UAE-G873). */}
-              <bdi dir="ltr" className="inline-block max-w-full">{formatMoney(product.price, product.currency)}</bdi>
-              <MarkdownPrice markdown={product.markdown} currency={product.currency} className="ms-[6px]" />
-            </>
-          )}
+          {/* One line whenever it fits (UAE-G835); with very large text on a two-column card the
+              amount may go under the currency rather than push the page sideways (UAE-G873). The
+              price is this shopper's (list, markdown and automatic discount by the one rule, D56). */}
+          <ShopperPrice
+            product={product}
+            unavailable={t("cart.unavailable.UNAVAILABLE")}
+            className="ms-[6px]"
+            nowClassName="inline-block max-w-full"
+          />
         </p>
         {promotionBadge && !waiting ? (
           <p className={cardOfferLine} title={promotionLabel || undefined} data-card-offer-line>

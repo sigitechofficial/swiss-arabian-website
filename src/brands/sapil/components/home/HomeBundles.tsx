@@ -1,6 +1,8 @@
 "use client";
 
 import { ContentText } from "@/lib/i18n/ContentLanguage";
+import { displayPriceTotal } from "@/features/catalog/utils/displayPrice";
+import { useProductDisplayPrices } from "@/features/promotions/hooks/useProductDisplayPrice";
 import { useEffect, useId, useState, type CSSProperties } from "react";
 import { MediaImage } from "@/components/ui/MediaImage";
 import { useAddToCart } from "@/features/cart";
@@ -42,6 +44,21 @@ export function useAddBundle() {
   return { added, add };
 }
 
+/**
+ * What a bundle's bottles cost now for this shopper: each by the one display rule (list, markdown,
+ * automatic discount, D56), summed. A bundle offer's extra saving is taken off in the bag.
+ */
+export function useBundleTotal(products: HomeProduct[]) {
+  return displayPriceTotal(useProductDisplayPrices(products.map(({ product }) => product)));
+}
+
+/** A bundle card's total (a component, so each card in the row asks for its own bottles' prices). */
+function BundleTotal({ products }: { products: HomeProduct[] }) {
+  const price = useSapilPrice();
+  const total = useBundleTotal(products);
+  return <>{total ? price(total.amount, total.currency) : null}</>;
+}
+
 const sellableAll = (products: HomeProduct[]) =>
   products.length > 0 && products.every(({ product: p }) => p.isSellable !== false && p.price != null);
 
@@ -50,7 +67,6 @@ const BUNDLE_TINTS = ["pink", "peach", "sand", "sand"] as const;
 /** v9 `.bundles`: tall pastel cards; the bottles stand together and spread on hover; + adds them all. */
 export function HomeBundles({ bundles }: { bundles: Bundle[] }) {
   const t = useSapilCopy();
-  const price = useSapilPrice();
   const headingId = useId();
   const { added, add } = useAddBundle();
   const first = bundles[0];
@@ -104,7 +120,7 @@ export function HomeBundles({ bundles }: { bundles: Bundle[] }) {
                   <span className="block text-[13px] text-sapil-ink-2 mt-[8px] mb-[16px]">{names}</span>
                   <div className="flex items-center justify-between gap-[12px]">
                     <span className="tabular-nums font-[600] text-[20px]">
-                      {b.total != null && b.currency ? price(b.total, b.currency) : null}
+                      <BundleTotal products={b.products} />
                     </span>
                     {canAdd ? (
                       <button
@@ -136,6 +152,7 @@ export function HeroPromo({ bundle }: { bundle: Bundle }) {
   const price = useSapilPrice();
   const settings = useMarketSettings();
   const { added, add } = useAddBundle();
+  const total = useBundleTotal(bundle.products);
   const tier = featuredPriceTier(settings.priceEditTiers);
   const names = bundle.products.map((p) => p.product.title).join(" · ");
   const tiles = [
@@ -167,8 +184,8 @@ export function HeroPromo({ bundle }: { bundle: Bundle }) {
                   <Button variant="bag" onClick={() => add(bundle.id, bundle.products)}>
                     {added === bundle.id
                       ? t("product.added")
-                      : bundle.total != null && bundle.currency
-                      ? t("home.promoAddPriced", { price: price(bundle.total, bundle.currency) })
+                      : total
+                      ? t("home.promoAddPriced", { price: price(total.amount, total.currency) })
                       : t("home.promoAdd")}
                   </Button>
                 ) : null}

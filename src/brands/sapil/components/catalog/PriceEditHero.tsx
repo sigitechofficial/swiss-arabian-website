@@ -46,7 +46,8 @@ export function TierTabs({
   );
 }
 
-export type ShelfBottle = { name: string; href: string; image: string; price: number; label: string };
+/** `price`: the tag's amount as money is written ("52.60", "63"); the caller reads the shopper price. */
+export type ShelfBottle = { name: string; href: string; image: string; price: string; label: string };
 
 /**
  * v9 `.u99s.u99-hero`: the price-edit banner. Kicker, "Under AED 99.", a line

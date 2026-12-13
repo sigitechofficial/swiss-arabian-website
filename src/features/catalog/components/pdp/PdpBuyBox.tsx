@@ -2,12 +2,10 @@
 
 import { useRef, useState } from "react";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
-import { formatMoney } from "@/lib/format/money";
 import { EarnPreviewNote } from "@/features/loyalty/components/EarnPreviewNote";
 import { useProductEarnPreview } from "@/features/loyalty/hooks/useEarnPreview";
 import { OffersForYou } from "@/features/promotions/components/OffersForYou";
-import { usePromotionDiscovery } from "@/features/promotions/hooks/usePromotionDiscovery";
-import { promoPriceForProduct } from "@/features/promotions/types/discovery";
+import { useProductDisplayPrice } from "@/features/promotions/hooks/useProductDisplayPrice";
 import { stars } from "@/styles/landingChrome";
 import {
   pdpChip,
@@ -30,7 +28,7 @@ import { buyBoxNoteChips } from "../../utils/pdpMetafields";
 import { reviewStarsLabel } from "../../utils/pdpReviews";
 import { PdpScentFamily } from "../PdpScentFamily";
 import { PdpBuyBar } from "./PdpBuyBar";
-import { MarkdownPrice, PromoPrice, promoPriceBelow } from "../MarkdownPrice";
+import { DisplayPriceText } from "../MarkdownPrice";
 import { PdpInstalments } from "./PdpInstalments";
 import { PdpOtherBottles } from "./PdpOtherBottles";
 import { PdpShare } from "./PdpShare";
@@ -81,14 +79,15 @@ export function PdpBuyBox({
   // Same-day dispatch cut-off of the market's delivery, counted live (UAE-G105).
   const cutoffMinutes = useMinutesToCutoff(buyable ? orderCutoff : null);
   const cutoffLine = cutoffMinutes == null ? null : orderCutoffLine(cutoffMinutes, t);
+  // This shopper's unit price (list, markdown, automatic discount: the one rule, D56). The price,
+  // the instalments and the points preview all read it, so none names a price the bag won't charge.
+  const displayPrice = useProductDisplayPrice(product);
   const earnPreview = useProductEarnPreview({
-    unitPrice: product.price,
+    unitPrice: displayPrice?.now ?? null,
     quantity: cartLine?.quantity ?? quantity,
   });
 
   const chips = buyBoxNoteChips(metafields);
-  const discovery = usePromotionDiscovery(product.id ? [product.id] : []).data;
-  const offerPrice = promoPriceBelow(product.price, promoPriceForProduct(discovery, product.id));
 
   return (
     <div className={pdpPanel}>
@@ -123,22 +122,11 @@ export function PdpBuyBox({
       ) : null}
 
       <p className="m-0 text-display-sm font-semibold tracking-[-0.01em] text-[#2a201a]">
-        {!hasProductPrice(product) ? (
-          t("cart.unavailable.UNAVAILABLE")
-        ) : offerPrice != null ? (
-          // Contract C5 (gap 37): an automatic product discount with no condition, before the bag.
-          <PromoPrice
-            price={product.price}
-            promoPrice={offerPrice}
-            markdown={product.markdown}
-            currency={product.currency}
-            className="ms-[10px] text-body-lg"
-          />
+        {/* This shopper's price: list, markdown and automatic discount by the one rule (D56). */}
+        {displayPrice ? (
+          <DisplayPriceText price={displayPrice} className="ms-[10px] text-body-lg" nowClassName="" />
         ) : (
-          <>
-            {formatMoney(product.price, product.currency)}
-            <MarkdownPrice markdown={product.markdown} currency={product.currency} className="ms-[10px] text-body-lg" />
-          </>
+          t("cart.unavailable.UNAVAILABLE")
         )}
       </p>
       {/* No offers on a product that can't be bought right now (gap 32). Right under the price,
@@ -152,8 +140,9 @@ export function PdpBuyBox({
           openerRef={offerOpenerRef}
         />
       ) : null}
-      {hasProductPrice(product) && product.price > 0 ? (
-        <PdpInstalments price={product.price} currency={product.currency} />
+      {/* Instalments split what the bag will charge, not the list price. */}
+      {displayPrice && displayPrice.now > 0 ? (
+        <PdpInstalments price={displayPrice.now} currency={displayPrice.currency} />
       ) : null}
 
       {product.fewLeft && hasProductPrice(product) && product.isSellable !== false ? (
@@ -199,7 +188,7 @@ export function PdpBuyBox({
       ) : null}
 
       <PdpOtherBottles productId={product.id} zoneCode={zoneCode} />
-      <PdpBuyBar product={product} cartLine={cartLine} onQuantityChange={setQuantity} offerPrice={offerPrice} />
+      <PdpBuyBar product={product} cartLine={cartLine} onQuantityChange={setQuantity} />
       <SaInStoreAvailability sku={product.sku} zoneCode={zoneCode} />
       {share ? <PdpShare url={share.url} title={product.title} image={share.image} /> : null}
       <PdpScentFamily current={product} familyCode={familyCode} zoneCode={zoneCode} />

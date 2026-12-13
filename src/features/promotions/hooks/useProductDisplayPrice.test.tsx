@@ -1,0 +1,146 @@
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { render, screen, waitFor } from "@testing-library/react";
+import type { ReactNode } from "react";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { emptyDiscovery, type PromotionDiscovery } from "../types/discovery";
+import { primeProductPromoPrices, useProductDisplayPrice } from "./useProductDisplayPrice";
+import { usePromotionDiscovery } from "./usePromotionDiscovery";
+
+const api = vi.hoisted(() => ({
+  calls: [] as string[][],
+  promo: {} as Record<string, number>,
+  fail: false,
+}));
+
+vi.mock("../api/discovery.service", () => ({
+  fetchPromotionDiscovery: async (ids: string[]) => {
+    api.calls.push(ids);
+    if (api.fail) throw new Error("offline");
+    return {
+      ...emptyDiscovery(),
+      productPromoPrices: ids.map((id) => ({ productId: id, price: null, promoPrice: api.promo[id] ?? null, campaignCode: null })),
+    } as unknown as PromotionDiscovery;
+  },
+}));
+const market = vi.hoisted(() => ({ zoneCode: "URD1" as string | null }));
+vi.mock("@/stores/useUiStore", () => ({
+  useUiStore: (pick: (s: unknown) => unknown) => pick({ catalogContext: market.zoneCode ? { zoneCode: market.zoneCode } : null }),
+}));
+vi.mock("@/stores/useAuthStore", () => ({ useAuthStore: (pick: (s: unknown) => unknown) => pick({ user: null }) }));
+vi.mock("@/lib/i18n/ShopLocaleProvider", () => ({ useShopLocale: () => "en" }));
+
+function Price({ id, price = 180 }: { id: string; price?: number }) {
+  const shown = useProductDisplayPrice({ id, price, currency: "AED", markdown: null });
+  return <span data-testid={id}>{shown ? `${shown.now}${shown.was != null ? ` was ${shown.was}` : ""}` : "none"}</span>;
+}
+
+function wrap(client: QueryClient) {
+  return function Wrapper({ children }: { children: ReactNode }) {
+    return <QueryClientProvider client={client}>{children}</QueryClientProvider>;
+  };
+}
+
+describe("useProductDisplayPrice: each price asks for itself, one request per screen (D56)", () => {
+  let client: QueryClient;
+  beforeEach(() => {
+    api.calls = [];
+    api.promo = {};
+    api.fail = false;
+    market.zoneCode = "URD1";
+    client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  });
+
+  it("gathers every price on the screen into ONE discovery request and shows the shopper price", async () => {
+    api.promo = { a: 162 };
+    const Wrapper = wrap(client);
+    render(
+      <Wrapper>
+        <Price id="a" />
+        <Price id="b" />
+        <Price id="c" />
+      </Wrapper>,
+    );
+    await waitFor(() => expect(screen.getByTestId("a").textContent).toBe("162 was 180"));
+    expect(screen.getByTestId("b").textContent).toBe("180");
+    expect(api.calls).toEqual([["a", "b", "c"]]);
+  });
+
+  it("asks in chunks of the endpoint's 48 products", async () => {
+    const ids = Array.from({ length: 50 }, (_, i) => `p${i}`);
+    const Wrapper = wrap(client);
+    render(
+      <Wrapper>
+        {ids.map((id) => (
+          <Price key={id} id={id} />
+        ))}
+      </Wrapper>,
+    );
+    await waitFor(() => expect(api.calls.length).toBe(2));
+    expect(api.calls.map((c) => c.length)).toEqual([48, 2]);
+  });
+
+  it("reuses an answer a list's discovery already gave (no second request)", async () => {
+    primeProductPromoPrices(client, { zoneCode: "URD1", customerId: null, locale: "en" }, ["a"], {
+      ...emptyDiscovery(),
+      productPromoPrices: [{ productId: "a", price: 180, promoPrice: 150, campaignId: null, campaignCode: null }],
+    } as unknown as PromotionDiscovery);
+    const Wrapper = wrap(client);
+    render(
+      <Wrapper>
+        <Price id="a" />
+      </Wrapper>,
+    );
+    expect(screen.getByTestId("a").textContent).toBe("150 was 180");
+    await new Promise((r) => setTimeout(r, 10));
+    expect(api.calls).toEqual([]);
+  });
+
+  it("a list's own discovery request (its offer labels) also answers its cards' prices: one request in all", async () => {
+    api.promo = { a: 162 };
+    function List() {
+      usePromotionDiscovery(["a", "b"]);
+      return (
+        <>
+          <Price id="a" />
+          <Price id="b" />
+        </>
+      );
+    }
+    const Wrapper = wrap(client);
+    render(
+      <Wrapper>
+        <List />
+      </Wrapper>,
+    );
+    await waitFor(() => expect(screen.getByTestId("a").textContent).toBe("162 was 180"));
+    expect(api.calls).toEqual([["a", "b"]]);
+  });
+
+  it("asks nothing until the shop knows the shopper's market (the list price shows meanwhile)", async () => {
+    market.zoneCode = null;
+    api.promo = { a: 162 };
+    const Wrapper = wrap(client);
+    render(
+      <Wrapper>
+        <Price id="a" />
+      </Wrapper>,
+    );
+    await new Promise((r) => setTimeout(r, 20));
+    expect(api.calls).toEqual([]);
+    expect(screen.getByTestId("a").textContent).toBe("180");
+    market.zoneCode = "URD1";
+  });
+
+  it("shows the list price while waiting and when the request fails (the bag still prices it)", async () => {
+    api.fail = true;
+    const Wrapper = wrap(client);
+    render(
+      <Wrapper>
+        <Price id="a" />
+      </Wrapper>,
+    );
+    expect(screen.getByTestId("a").textContent).toBe("180");
+    await waitFor(() => expect(api.calls.length).toBe(1));
+    expect(screen.getByTestId("a").textContent).toBe("180");
+  });
+});

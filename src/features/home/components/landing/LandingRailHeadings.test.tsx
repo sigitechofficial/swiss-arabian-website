@@ -21,6 +21,9 @@ import { LandingProductsBand } from "./LandingProductsBand";
 import { LandingTrending } from "./LandingTrending";
 import type { ProductSummary } from "@/features/catalog/types/product";
 
+// Prices by the real display rule, without a discovery request (D56: each price asks for itself).
+vi.mock("@/features/promotions/hooks/useProductDisplayPrice", () => import("@/test/displayPriceMock"));
+
 const product = { id: "p1", slug: "oud", title: "Oud", price: 10, currency: "AED" } as unknown as ProductSummary;
 
 /** UAE-G212: rail titles are headings, and two rails on one page never share an id. */

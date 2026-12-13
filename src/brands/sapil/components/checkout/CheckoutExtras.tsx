@@ -2,7 +2,6 @@
 
 import { useState, type FormEvent } from "react";
 import type { CatalogProduct } from "@/features/catalog/constants/catalogProducts";
-import { hasProductPrice } from "@/features/catalog/utils/productPrice";
 import type { CheckoutSessionResponse } from "@/features/checkout/types/checkout";
 import { formatPoints, type LoyaltyEarnPreviewView } from "@/features/loyalty/types/loyalty";
 import { useGiftCardMutations } from "@/features/promotions/hooks/useGiftCardMutations";
@@ -17,6 +16,7 @@ import type { SapilCopyKey } from "../../i18n/catalog";
 import { useSapilMoney } from "../commerce/shared";
 import { RailControls, useRail } from "../home/useRail";
 import { railSourceOf } from "@/features/merchandising/hooks/useBagAddOns";
+import { useProductDisplayPrice } from "@/features/promotions/hooks/useProductDisplayPrice";
 import { useRecommendationTracking } from "@/lib/analytics/useRecommendationTracking";
 
 /* ——— "Don't miss this": add-ons above the form (Swiss `MissThisSwiper`) ——— */
@@ -31,6 +31,34 @@ type MissThisProps = {
   canAdd: (product: CatalogProduct) => boolean;
   onAdd: (product: CatalogProduct) => void;
 };
+
+/**
+ * An add-on's price for this shopper (list, markdown and automatic discount by the one rule, D56),
+ * with what it was struck. Nothing when it has no price.
+ */
+function MissThisPrice({
+  product,
+  money,
+  was,
+}: {
+  product: CatalogProduct;
+  money: (amount: number | null | undefined, currency: string | null | undefined) => string;
+  was: string;
+}) {
+  const price = useProductDisplayPrice(product);
+  if (!price) return null;
+  return (
+    <span className="block text-[13px] text-sapil-ink-2 tabular-nums" data-display-price={price.source}>
+      {money(price.now, price.currency)}
+      {price.was != null ? (
+        <s className="text-sapil-muted ms-[6px]">
+          <span className="sr-only">{was} </span>
+          {money(price.was, price.currency)}
+        </s>
+      ) : null}
+    </span>
+  );
+}
 
 export function MissThisRow(props: MissThisProps) {
   // The add-ons arrive after the page: the rail mounts with them, so it measures the real row.
@@ -82,9 +110,7 @@ function MissThisRail({ products, canAdd, onAdd }: MissThisProps) {
               </span>
               <span className="min-w-0 flex-1">
                 <span className="block text-[14px] font-[600] leading-[1.3] line-clamp-2">{product.title}</span>
-                {hasProductPrice(product) ? (
-                  <span className="block text-[13px] text-sapil-ink-2 tabular-nums">{money(product.price, product.currency)}</span>
-                ) : null}
+                <MissThisPrice product={product} money={money} was={t("product.was")} />
               </span>
               <button
                 type="button"

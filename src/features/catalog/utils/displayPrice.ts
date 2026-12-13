@@ -1,0 +1,65 @@
+import { promoPriceBelow } from "../components/MarkdownPrice";
+import type { Markdown } from "./priceSummary";
+import { productPrice } from "./productPrice";
+
+/**
+ * The one unit price a shopper sees for a product, on every screen of both brands (D56 root fix,
+ * audit AUD-01/02/03/13): the list price, its markdown and the automatic product discount
+ * (contract C5) joined by one rule, so no screen re-derives it.
+ *
+ * - `now`: the price the bag will charge for one unit: the automatic-discount price when the
+ *   server sent one below the price (`promoPriceBelow`), else the price.
+ * - `was`: the price before it, struck: with a discount, the compare-at price when the product is
+ *   also marked down, else the price; with a markdown only, its compare-at price; else null.
+ * - `percentOff`: the server's markdown percentage, only when `now` is the marked-down price (an
+ *   automatic discount carries none: the website never works out a percentage).
+ * - `source`: which of the three `now` is.
+ */
+export type DisplayPrice = {
+  now: number;
+  was: number | null;
+  percentOff: number | null;
+  currency: string;
+  source: "promo" | "markdown" | "list";
+};
+
+/** What a product needs for its display price; every product shape of the storefront has these. */
+export type DisplayPriceInput = {
+  price: number | null | undefined;
+  currency?: string | null;
+  markdown?: Markdown | null;
+};
+
+/** Null when the product has no price in a known currency (it reads "unavailable" instead). */
+export function productDisplayPrice(
+  product: DisplayPriceInput | null | undefined,
+  promoPrice: number | null | undefined,
+): DisplayPrice | null {
+  if (!product) return null;
+  const money = productPrice({ price: product.price ?? null, currency: product.currency ?? null });
+  if (!money) return null;
+  const markdown = product.markdown ?? null;
+  const promo = promoPriceBelow(money.amount, promoPrice);
+  if (promo != null) {
+    return { now: promo, was: markdown?.compareAtPrice ?? money.amount, percentOff: null, currency: money.currency, source: "promo" };
+  }
+  if (markdown) {
+    return {
+      now: money.amount,
+      was: markdown.compareAtPrice,
+      percentOff: markdown.percentOff > 0 ? markdown.percentOff : null,
+      currency: money.currency,
+      source: "markdown",
+    };
+  }
+  return { now: money.amount, was: null, percentOff: null, currency: money.currency, source: "list" };
+}
+
+/** The sum of what each product costs now, or null when any of them has no price (a bundle "Add all"). */
+export function displayPriceTotal(prices: Array<DisplayPrice | null>): { amount: number; currency: string } | null {
+  if (!prices.length || prices.some((price) => price == null)) return null;
+  const known = prices as DisplayPrice[];
+  const currency = known[0].currency;
+  if (known.some((price) => price.currency !== currency)) return null;
+  return { amount: known.reduce((sum, price) => sum + price.now, 0), currency };
+}

@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useRef } from "react";
+import { useProductDisplayPrice } from "@/features/promotions/hooks/useProductDisplayPrice";
 import { useProductDetailPage } from "@/features/catalog/hooks/useProductDetailPage";
 import type { ProductDetail } from "@/features/catalog/types/product";
 import { useMarketMerchSettings } from "@/features/markets/hooks/useMarketMerchSettings";
@@ -52,6 +53,10 @@ export function SapilProductPage({
   const marketCurrency = useMarketCurrency();
   const currency = firstCurrencyCode(product?.currency, marketCurrency);
   const money = useMemo(() => (n: number) => formatSapilPrice(n, currency, locale), [currency, locale]);
+  // This shopper's price, once for the page: the buy box, its instalments and the sticky bar all
+  // read it (list, markdown and automatic discount by the one rule, D56), so they never disagree.
+  const priced = useMemo(() => (product ? { ...product, currency } : null), [product, currency]);
+  const displayPrice = useProductDisplayPrice(priced);
 
   const rail = useMemo(() => {
     const seen = new Set<string>();
@@ -126,6 +131,7 @@ export function SapilProductPage({
             marketDelivery={delivery}
             cartLine={page.cartLine}
             money={money}
+            displayPrice={displayPrice}
             addRowRef={addRowRef}
             concentration={detail?.concentration}
             share={share}
@@ -144,7 +150,7 @@ export function SapilProductPage({
         <StickyBuyBar
           watchRef={addRowRef}
           name={product.title}
-          price={money(product.price as number)}
+          price={displayPrice ? money(displayPrice.now) : t("product.unavailable")}
           image={page.galleryImages[0]}
           tile={tile}
           product={product}

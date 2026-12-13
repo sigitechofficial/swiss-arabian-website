@@ -223,8 +223,6 @@ export type Bundle = {
   description: string | null;
   image: string | null;
   products: HomeProduct[];
-  /** sum of the bottles' prices (the saving, if any, is applied in the bag by promotions) */
-  total: number | null;
   currency: string | null;
   primary: Cta | null;
   secondary: Cta | null;
@@ -235,8 +233,6 @@ export type Bundle = {
 export function parseBundle(id: string, data: Rec, ctx?: CmsLinkContext): Bundle | null {
   const products = homeProducts(data.products);
   if (!products.length && !str(data.heading)) return null;
-  const prices = products.map((p) => p.product.price);
-  const total = prices.length && prices.every((p) => p != null) ? (prices as number[]).reduce((a, b) => a + b, 0) : null;
   return {
     id,
     eyebrow: str(data.eyebrow),
@@ -244,7 +240,6 @@ export function parseBundle(id: string, data: Rec, ctx?: CmsLinkContext): Bundle
     description: str(data.description),
     image: str(data.desktopImage),
     products,
-    total,
     currency: products[0]?.product.currency ?? null,
     primary: cta(data.primaryCtaLabel, data.primaryLink, ctx),
     secondary: cta(data.secondaryCtaLabel, data.secondaryLink, ctx),

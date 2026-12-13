@@ -9,7 +9,7 @@ import type { ProductSummary } from "@/features/catalog/types/product";
 import { chromeNavLinks, useNavigation } from "@/features/navigation";
 import { useMarket } from "@/providers/MarketProvider";
 import { useHomeCollectionProducts } from "../../hooks/useHomeCollectionProducts";
-import { formatMoney } from "@/lib/format/money";
+import { ShopperPrice } from "@/features/catalog/components/ShopperPrice";
 import { giftSetsHref } from "../../utils/giftSetsHref";
 import { pillSolid, visuallyHidden } from "@/styles/siteChrome";
 
@@ -250,7 +250,8 @@ export function LandingBundles({
                     <span className={shopConc} title={shortLabel(product.subtitle) ?? undefined}>{shortLabel(product.subtitle)}</span>
                   ) : null}
                   <span className={shopPrice}>
-                    {product.price == null ? t("cart.unavailable.UNAVAILABLE") : formatMoney(product.price, product.currency)}
+                    {/* This shopper's price (list, markdown, automatic discount: the one rule, D56). */}
+                    <ShopperPrice product={product} unavailable={t("cart.unavailable.UNAVAILABLE")} className="ms-[6px]" />
                   </span>
                 </span>
               </LocaleLink>

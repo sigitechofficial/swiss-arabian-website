@@ -121,6 +121,8 @@ export function OnsiteMessageHost() {
     if (typeof window === "undefined") return;
     let cancelled = false;
     let stop: () => void = () => undefined;
+    // The slots object is never replaced (only its flags change); the cleanup frees this page's popup slot.
+    const slots = open.current;
 
     const context: OnsiteContext = {
       path: withoutMarketSegment(window.location.pathname),
@@ -169,7 +171,7 @@ export function OnsiteMessageHost() {
       cancelled = true;
       stop();
       // A popup belongs to its page; the bar stays until the next page says otherwise.
-      open.current.POPUP = false;
+      slots.POPUP = false;
       setPopup(null);
     };
   }, [pathname, zoneCode, marketing, onsiteOn, localeConfig, place]);

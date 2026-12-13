@@ -4,11 +4,12 @@ import { useRef } from "react";
 
 import { useFailureToast } from "@/components/ui/Toaster";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
+import { formatMoney } from "@/lib/format/money";
 import { LocaleLink } from "@/lib/i18n/LocaleLink";
 import { formatPriceText } from "@/lib/format/money";
 import { BusyAmount } from "@/components/ui/BusyContent";
 import { MediaImage } from "@/components/ui/MediaImage";
-import { offerProductPrice as productPrice, useOfferShop } from "../hooks/useOfferShop";
+import { useOfferProductPrice, useOfferShop, type OfferShopProduct } from "../hooks/useOfferShop";
 import { OfferShopBar } from "./OfferShopBar";
 
 /** Swiss Arabian's offer link page (/offers/[code]); logic in `useOfferShop`. */
@@ -321,11 +322,7 @@ export function OfferShop({ code }: { code: string }) {
                         </div>
                       )}
                       <div className="mt-auto">
-                        {productPrice(product, currency) ? (
-                          <p className="m-0 mt-2 text-label font-semibold text-copper">
-                            {productPrice(product, currency)}
-                          </p>
-                        ) : null}
+                        <OfferPiecePrice product={product} currency={currency} />
                         {repeats ? (
                           // QA-117/QA-116 focus: in a group of several pieces the add button is ONE element
                           // that becomes the stepper's "+" after the first pick, so focus and the reader's
@@ -420,5 +417,28 @@ export function OfferShop({ code }: { code: string }) {
         onAdd={addSelected}
       />
     </article>
+  );
+}
+
+/**
+ * An offer piece's price: this shopper's price by the one rule (D56), with what it was struck, or
+ * the API's own price text when the amount or currency is not known.
+ */
+function OfferPiecePrice({ product, currency }: { product: OfferShopProduct; currency: string | null }) {
+  const t = useShopCopy();
+  const price = useOfferProductPrice(product, currency);
+  if ("text" in price) {
+    return price.text ? <p className="m-0 mt-2 text-label font-semibold text-copper">{price.text}</p> : null;
+  }
+  return (
+    <p className="m-0 mt-2 text-label font-semibold text-copper" data-offer-piece-price>
+      <bdi dir="ltr">{formatMoney(price.now, price.currency)}</bdi>
+      {price.was != null ? (
+        <s className="ms-[6px] font-medium text-[rgb(33_33_33/0.45)]">
+          <span className="sr-only">{t("catalog.markdown.wasPrice")} </span>
+          <bdi dir="ltr">{formatMoney(price.was, price.currency)}</bdi>
+        </s>
+      ) : null}
+    </p>
   );
 }

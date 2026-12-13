@@ -5,6 +5,9 @@ import { contentLangProblems } from "@/test/contentLangGuard";
 import { FIXTURE_HOME_SECTIONS } from "./fixtures";
 import { SapilHomeSections } from "./SapilHomeSections";
 
+// Prices by the real display rule, without a discovery request (D56: each price asks for itself).
+vi.mock("@/features/promotions/hooks/useProductDisplayPrice", () => import("@/test/displayPriceMock"));
+
 const addToCart = vi.hoisted(() => vi.fn());
 const settings = vi.hoisted(() => ({
   value: { zoneCode: "SAPIL_URD1", currencyCode: "AED", freeDeliveryThreshold: null as number | null, cashOnDelivery: null, priceEditTiers: [] as number[] },

@@ -8,6 +8,9 @@ type WidgetProps = React.ComponentProps<typeof AssistantWidget>;
 import type { AssistantChatResponse, AssistantHistory } from "../types";
 import { aed } from "@/test/money";
 
+// Prices by the real display rule, without a discovery request (D56: each price asks for itself).
+vi.mock("@/features/promotions/hooks/useProductDisplayPrice", () => import("@/test/displayPriceMock"));
+
 vi.mock("@/lib/i18n/LocaleLink", () => ({
   LocaleLink: ({ href, children, ...rest }: { href: string; children: React.ReactNode }) => (
     <a href={href} {...rest}>

@@ -2,7 +2,7 @@
 
 import { useState, type Ref } from "react";
 import type { CatalogProduct } from "@/features/catalog/constants/catalogProducts";
-import { hasProductPrice } from "@/features/catalog/utils/productPrice";
+import type { DisplayPrice } from "@/features/catalog/utils/displayPrice";
 import { useProductPurchase } from "@/features/catalog/hooks/useProductPurchase";
 import type { ProductCollectionRef } from "@/features/catalog/types/product";
 import type { StorefrontPdpMetafields } from "@/features/catalog/types/pdpMetafields";
@@ -44,6 +44,7 @@ export function PdpBuyBox({
   marketDelivery,
   cartLine,
   money,
+  displayPrice,
   addRowRef,
   concentration,
   share = null,
@@ -60,6 +61,8 @@ export function PdpBuyBox({
   marketDelivery: MarketDelivery | null;
   cartLine: CartLine | undefined;
   money: (n: number) => string;
+  /** This shopper's price (`useProductDisplayPrice`, the one rule, D56); null: unavailable. */
+  displayPrice: DisplayPrice | null;
   /** the Add to bag row (the sticky bar shows once it scrolls away) */
   addRowRef?: Ref<HTMLDivElement>;
   /** Canonical product address and share image; no share row without it. */
@@ -122,13 +125,14 @@ export function PdpBuyBox({
         </div>
       ) : null}
       <div className="flex items-center flex-wrap gap-[14px] mt-[16px] mb-[14px]">
-        <span className="text-[34px] font-[700] tracking-[-.02em] tabular-nums">
-          {product.price == null ? t("product.unavailable") : money(product.price)}
+        {/* This shopper's price: list, markdown and automatic discount by the one rule (D56). */}
+        <span className="text-[34px] font-[700] tracking-[-.02em] tabular-nums" data-display-price={displayPrice?.source}>
+          {displayPrice ? money(displayPrice.now) : t("product.unavailable")}
         </span>
-        {product.markdown && product.price != null ? (
+        {displayPrice?.was != null ? (
           <s className="text-[20px] text-sapil-muted font-[500]">
             <span className="sr-only">{t("product.was")} </span>
-            {money(product.markdown.compareAtPrice)}
+            {money(displayPrice.was)}
           </s>
         ) : null}
       </div>
@@ -197,8 +201,9 @@ export function PdpBuyBox({
         </p>
       ) : null}
 
-      {hasProductPrice(product) && product.price > 0 && !purchase.needsAlert ? (
-        <PdpInstalments price={product.price} currency={product.currency} money={money} />
+      {/* Instalments split what the bag will charge, not the list price. */}
+      {displayPrice && displayPrice.now > 0 && !purchase.needsAlert ? (
+        <PdpInstalments price={displayPrice.now} currency={displayPrice.currency} money={money} />
       ) : null}
 
       {rows.length ? (

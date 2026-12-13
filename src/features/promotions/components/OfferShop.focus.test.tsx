@@ -35,7 +35,7 @@ vi.mock("../hooks/useOfferShop", async () => {
   );
   const { withSharedOfferState } = await import("../test/offerShopMock");
   return {
-    offerProductPrice: () => null,
+    useOfferProductPrice: () => ({ text: null }),
     useOfferShop: () =>
       withSharedOfferState(actual.offerTrayPlaces, {
         status: "ready",

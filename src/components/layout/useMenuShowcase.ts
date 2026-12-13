@@ -57,6 +57,7 @@ export function useMenuShowcase(href: string, count: number, enabled = true): { 
       slug: p.slug,
       price: p.price,
       currency: p.currency,
+      markdown: p.markdown ?? null,
       image: tileImage(p.imageUrl) as string,
       // The type, not a cut-off description (C62).
       notes: p.concentration ? concentrationLabel(t, p.concentration) : undefined,

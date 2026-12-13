@@ -10,7 +10,7 @@ import { useLoadedImages } from "@/features/catalog/hooks/useLoadedImages";
 import type { ProductSummary } from "@/features/catalog/types/product";
 import { useHomeCollectionProducts } from "../../hooks/useHomeCollectionProducts";
 import { HomeStripSkeleton } from "./HomeStripSkeleton";
-import { formatMoney } from "@/lib/format/money";
+import { ShopperPrice } from "@/features/catalog/components/ShopperPrice";
 import { AddToBagButton } from "./AddToBagButton";
 import { StockAlertButton } from "@/features/catalog/components/pdp/StockAlertButton";
 import { MediaImage } from "@/components/ui/MediaImage";
@@ -193,7 +193,8 @@ export function LandingTrending({
                 <div className={trendBody}>
                   <p className={cardName}>{product.title}</p>
                   <p className={cardPrice}>
-                    {product.price == null ? t("cart.unavailable.UNAVAILABLE") : formatMoney(product.price, product.currency)}
+                    {/* This shopper's price (list, markdown, automatic discount: the one rule, D56). */}
+                    <ShopperPrice product={product} unavailable={t("cart.unavailable.UNAVAILABLE")} className="ms-[6px]" />
                   </p>
                 </div>
               </li>

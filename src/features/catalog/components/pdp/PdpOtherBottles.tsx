@@ -3,9 +3,8 @@
 import { useQuery } from "@tanstack/react-query";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import { LocaleLink } from "@/lib/i18n/LocaleLink";
-import { formatMoney } from "@/lib/format/money";
+import { ShopperPrice } from "@/features/catalog/components/ShopperPrice";
 import { catalogKeys, fetchScentGroup } from "../../api/catalog.service";
-import { hasProductPrice } from "../../utils/productPrice";
 import { bottleLabels } from "../../utils/scentGroup";
 
 /** Most bottles shown; the group holds at most twelve. */
@@ -61,9 +60,7 @@ export function PdpOtherBottles({
               <span className="text-[#6f6152]">
                 {soldOut
                   ? t("pdp.otherBottles.soldOut")
-                  : hasProductPrice(bottle)
-                    ? formatMoney(bottle.price, bottle.currency)
-                    : null}
+                  : <ShopperPrice product={bottle} className="ms-[6px]" />}
               </span>
             </>
           );

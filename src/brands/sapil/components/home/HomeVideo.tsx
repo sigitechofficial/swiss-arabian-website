@@ -7,12 +7,12 @@ import { getBrand } from "@/lib/brand";
 import { resolveCatalogImageUrl } from "@/features/catalog/utils/resolveCatalogImageUrl";
 import { useShopableVideo } from "@/features/merchandising";
 import type { ShopableVideoSlide } from "@/features/merchandising/types/merch";
-import { parseShopablePrice } from "@/features/merchandising/utils/playableShopableSlides";
+import { shopableDisplayInput } from "@/features/merchandising/utils/playableShopableSlides";
+import { SapilShopperPrice } from "../shared/SapilShopperPrice";
 import { useSapilCopy } from "../../i18n/SapilCopy";
 import { Button, EYEBROW, SectionHead, Wrap, cx } from "../../ui";
 import { ArrowIcon, ChatIcon, HeartIcon, InstagramIcon, MutedIcon, PlayIcon, SendIcon, SoundIcon } from "../shared/icons";
 import { SapilLink } from "../shared/SapilLink";
-import { useSapilPrice } from "../shared/useSapilPrice";
 import type { TextPart } from "./cmsSections";
 import { HOME_SECTION_PAD, TitleParts, sectionTitleProps } from "./HomeParts";
 import { RAIL_HEAD_DESKTOP_ONLY, RailControls, RailFooter } from "./useRail";
@@ -62,7 +62,6 @@ function videoOf(slide: ShopableVideoSlide) {
  */
 export function HeroVideo({ heading, title, subtitle }: { heading: string | null; title?: TextPart[]; subtitle?: string | null }) {
   const t = useSapilCopy();
-  const price = useSapilPrice();
   const { slides, isReady } = useShopableVideo();
   const { ref, setRef, inView } = useInView<HTMLDivElement>(0.2);
   const films = slides.filter((s) => videoOf(s)).slice(0, 3);
@@ -130,10 +129,8 @@ export function HeroVideo({ heading, title, subtitle }: { heading: string | null
                       <SapilLink href={`/products/${slide.slug}`} className={cx(SHOP_PILL, "!left-[10px] !right-[10px] !bottom-[10px] !text-[12px]")}>
                         <span>
                           {slide.name}
-                          {(() => {
-                            const p = parseShopablePrice(slide);
-                            return p.price != null ? ` · ${price(p.price, p.currency)}` : "";
-                          })()}
+                          {/* This shopper's price (the one rule, D56). */}
+                          <SapilShopperPrice product={shopableDisplayInput(slide)} prefix=" · " />
                         </span>
                         <span aria-hidden="true" className={SHOP_PILL_GO}>
                           <ArrowIcon strokeWidth={2} />

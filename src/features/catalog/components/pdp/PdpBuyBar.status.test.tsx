@@ -3,6 +3,9 @@ import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import type { CatalogProduct } from "../../constants/catalogProducts";
 import { PdpBuyBar } from "./PdpBuyBar";
 
+// Prices by the real display rule, without a discovery request (D56: each price asks for itself).
+vi.mock("@/features/promotions/hooks/useProductDisplayPrice", () => import("@/test/displayPriceMock"));
+
 const add = vi.hoisted(() => vi.fn());
 vi.mock("../../hooks/useProductPurchase", () => ({
   useProductPurchase: () => ({

@@ -1,6 +1,8 @@
 "use client";
 
 import { ContentText, useContentLang } from "@/lib/i18n/ContentLanguage";
+import { displayPriceTotal } from "@/features/catalog/utils/displayPrice";
+import { useProductDisplayPrices } from "@/features/promotions/hooks/useProductDisplayPrice";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { resolveCatalogImageUrl } from "@/features/catalog/utils/resolveCatalogImageUrl";
 import { useSapilCopy } from "../../i18n/SapilCopy";
@@ -98,8 +100,8 @@ export function MoodWheel({ eyebrow, heading, spinLabel, moods }: { eyebrow: str
 
   const mood = moods[current];
   const sellable = mood.products.filter(({ product: p }) => p.isSellable !== false && p.price != null);
-  const total = sellable.reduce((s, { product: p }) => s + (p.price ?? 0), 0);
-  const currency = sellable[0]?.product.currency;
+  // "Add all" names what the cards show: each bottle's price for this shopper (the one rule, D56).
+  const sum = displayPriceTotal(useProductDisplayPrices(sellable.map(({ product }) => product)));
 
   return (
     <section
@@ -203,9 +205,9 @@ export function MoodWheel({ eyebrow, heading, spinLabel, moods }: { eyebrow: str
                 </li>
               ))}
             </ul>
-            {sellable.length > 1 && currency ? (
+            {sellable.length > 1 && sum ? (
               <Button variant="bag" onClick={() => add(mood.id, sellable)}>
-                {added === mood.id ? t("product.added") : t("home.moodAddAll", { count: sellable.length, price: price(total, currency) })}
+                {added === mood.id ? t("product.added") : t("home.moodAddAll", { count: sellable.length, price: price(sum.amount, sum.currency) })}
               </Button>
             ) : null}
           </div>

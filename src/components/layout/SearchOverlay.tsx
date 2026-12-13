@@ -7,15 +7,13 @@ import { LocaleLink } from "@/lib/i18n/LocaleLink";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import { m, type Variants } from "framer-motion";
 import { useHeaderSearch } from "@/features/search/hooks/useHeaderSearch";
-import { formatMoney } from "@/lib/format/money";
 import { visuallyHidden } from "@/styles/siteChrome";
 import { MediaImage } from "@/components/ui/MediaImage";
 import { ForwardArrow } from "@/components/ui/ForwardArrow";
 import { SEARCH_IDLE_SHORTCUTS } from "@/features/search/constants";
 import { readRecentSearches } from "@/features/search/utils/recentSearches";
 import { useNewLaunchesPreview } from "@/features/search/hooks/useNewLaunchesPreview";
-import { useCardOffers } from "@/features/promotions/hooks/useCardOffers";
-import { MarkdownPrice, PromoPrice, promoPriceBelow } from "@/features/catalog/components/MarkdownPrice";
+import { ShopperPrice } from "@/features/catalog/components/ShopperPrice";
 import { optimizedImageUrl } from "@/lib/images/optimizedImageUrl";
 import type { ProductSummary } from "@/features/catalog/types/product";
 
@@ -70,12 +68,8 @@ export function SearchOverlay() {
   // Read each time the overlay opens, so a search made a moment ago is listed (browser only;
   // the overlay is never server-rendered open).
   const recents = useMemo(() => (open ? readRecentSearches() : []), [open]);
-  // The same offer price the product cards show (an automatic discount), not only the list price:
-  // the suggestions said ⃃49.00 for a product on sale at ⃃24.50.
-  const cardOffer = useCardOffers(hits.map((hit) => hit.id));
   // "New in" when the field is empty, as the desktop search shows.
   const newest = useNewLaunchesPreview(open);
-  const newestOffer = useCardOffers(newest.slice(0, 3).map((product) => product.id));
   // The height left above a phone's keyboard (the visual viewport): the results fit there and
   // scroll, instead of running under the keyboard (the owner: "I can't scroll in it until I close
   // the keyboard").
@@ -219,13 +213,12 @@ export function SearchOverlay() {
               }}
               className="max-h-[min(62vh,480px)] overflow-y-auto overscroll-contain rounded-[20px] border border-[var(--line)] bg-[var(--white)] shadow-[0_16px_48px_rgba(0,0,0,0.14)] [scrollbar-width:none] max-[640px]:max-h-none max-[640px]:min-h-0 max-[640px]:flex-1 max-[640px]:rounded-none max-[640px]:border-0 max-[640px]:shadow-none max-[640px]:bg-[var(--brand-surface)] [&::-webkit-scrollbar]:hidden">
               {/* An empty field offers the shopper's recent searches and popular ones (UAE-G847). */}
-              {hasQuery ? null : <SearchIdle recents={recents} newest={newest} offerOf={newestOffer} onRecent={(q) => goToResults(q)} onLeave={() => setOpen(false)} />}
+              {hasQuery ? null : <SearchIdle recents={recents} newest={newest} onRecent={(q) => goToResults(q)} onLeave={() => setOpen(false)} />}
               <p className="m-0 px-[18px] pt-4 pb-2 text-caption tracking-[0.08em] text-[var(--ink-2)] uppercase" hidden={!hasQuery || hits.length === 0}>
                 {t("search.overlay.suggestions")}
               </p>
               <ul className="m-0 list-none px-2 pt-1 pb-3 max-[640px]:px-4" id="ai-search-results" role="listbox">
                 {hits.map((product, index) => {
-                  const offerPrice = promoPriceBelow(product.price, cardOffer(product.id).promoPrice);
                   return (
                   <li key={product.id} role="presentation" className="max-[640px]:border-b max-[640px]:border-[var(--line)] max-[640px]:last:border-b-0">
                     <LocaleLink
@@ -253,14 +246,7 @@ export function SearchOverlay() {
                         ) : null}
                         {product.price != null ? (
                           <span className="mt-0.5 block text-label font-semibold text-[var(--ink)]">
-                            {offerPrice != null ? (
-                              <PromoPrice price={product.price} promoPrice={offerPrice} markdown={product.markdown} currency={product.currency} />
-                            ) : (
-                              <>
-                                <bdi dir="ltr">{formatMoney(product.price, product.currency)}</bdi>
-                                <MarkdownPrice markdown={product.markdown} currency={product.currency} className="ms-[6px]" />
-                              </>
-                            )}
+                            <ShopperPrice product={product} className="ms-[6px]" nowClassName="" />
                           </span>
                         ) : null}
                       </span>
@@ -317,15 +303,12 @@ export function SearchOverlay() {
 function SearchIdle({
   recents,
   newest,
-  offerOf,
   onRecent,
   onLeave,
 }: {
   recents: string[];
   /** The newest products, as the desktop search's "New in" shows them. */
   newest: ProductSummary[];
-  /** Their offer price, as the product cards show it. */
-  offerOf: (productId: string) => { promoPrice?: number | null };
   onRecent: (query: string) => void;
   onLeave: () => void;
 }) {
@@ -387,7 +370,9 @@ function SearchIdle({
                   ) : null}
                   <span className="line-clamp-2">{product.title}</span>
                   {product.price != null ? (
-                    <NewInPrice product={product} promoPrice={offerOf(product.id).promoPrice} />
+                    <span className="font-semibold">
+                      <ShopperPrice product={product} className="ms-[6px]" nowClassName="" />
+                    </span>
                   ) : null}
                 </LocaleLink>
               </li>
@@ -396,20 +381,5 @@ function SearchIdle({
         </section>
       ) : null}
     </>
-  );
-}
-
-/** A New in tile's price: the offer price with the old one struck out, as the product cards show it. */
-function NewInPrice({ product, promoPrice }: { product: ProductSummary; promoPrice?: number | null }) {
-  if (product.price == null) return null;
-  const offerPrice = promoPriceBelow(product.price, promoPrice);
-  return (
-    <span className="font-semibold">
-      {offerPrice != null ? (
-        <PromoPrice price={product.price} promoPrice={offerPrice} markdown={product.markdown} currency={product.currency} />
-      ) : (
-        <bdi dir="ltr">{formatMoney(product.price, product.currency)}</bdi>
-      )}
-    </span>
   );
 }

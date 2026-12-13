@@ -6,8 +6,8 @@ import { LocaleLink } from "@/lib/i18n/LocaleLink";
 import { resolveCatalogImageUrl } from "@/features/catalog/utils/resolveCatalogImageUrl";
 import { useShopableVideo } from "@/features/merchandising";
 import type { ShopableVideoSlide } from "@/features/merchandising/types/merch";
-import { parseShopablePrice } from "@/features/merchandising/utils/playableShopableSlides";
-import { formatMoney } from "@/lib/format/money";
+import { shopableDisplayInput } from "@/features/merchandising/utils/playableShopableSlides";
+import { ShopperPrice } from "@/features/catalog/components/ShopperPrice";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import { pageContainer } from "@/styles/siteChrome";
 import { useResetOnChange } from "@/hooks/useResetOnChange";
@@ -316,7 +316,6 @@ export function LandingReel({ heading }: LandingReelProps = {}) {
               const isPlaying = Boolean(playing[index]);
               const isMuted = muted[index] !== false;
               const imageUrl = resolveCatalogImageUrl(slide.image);
-              const { price, currency } = parseShopablePrice(slide);
               const href = slide.slug?.trim() ? `/products/${slide.slug.trim()}` : null;
               const videoUrl = slide.video?.url?.trim() ?? "";
               const productInner = (
@@ -328,7 +327,10 @@ export function LandingReel({ heading }: LandingReelProps = {}) {
                   </span>
                   <span className="min-w-0 flex-1">
                     <span className={reelProductTitle}>{slide.name}</span>
-                    <span className={reelProductPrice}>{price == null ? t("cart.unavailable.UNAVAILABLE") : formatMoney(price, currency)}</span>
+                    <span className={reelProductPrice}>
+                      {/* This shopper's price (the one rule, D56). */}
+                      <ShopperPrice product={shopableDisplayInput(slide)} unavailable={t("cart.unavailable.UNAVAILABLE")} className="ms-[6px]" />
+                    </span>
                   </span>
                 </>
               );

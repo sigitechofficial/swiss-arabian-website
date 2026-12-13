@@ -1,7 +1,7 @@
 import type { ShopLocale } from "@/lib/i18n/locales";
 import type { ProductSummary } from "@/features/catalog/types/product";
 import { SAPIL_PASTELS, type SapilPastel } from "../../ui/shared";
-import { productPrice } from "@/features/catalog/utils/productPrice";
+import { productDisplayPrice, type DisplayPrice } from "@/features/catalog/utils/displayPrice";
 import { formatSapilPrice } from "../shared/money";
 import type { SapilTranslator } from "../../i18n/SapilCopy";
 
@@ -90,22 +90,32 @@ export type SapilCardModel = {
   unavailable: boolean;
 };
 
-/** Shared product summary → the design-system `ProductCard`'s values. */
-export function toSapilCardModel(product: ProductSummary, t: SapilTranslator, locale: ShopLocale): SapilCardModel {
+/**
+ * Shared product summary → the design-system `ProductCard`'s values.
+ *
+ * `price`: the product's display price for this shopper (`useProductDisplayPrice`: list, markdown
+ * and automatic discount joined by the one rule, D56). Left out, the card shows the catalogue price
+ * and markdown only. The card never works out a price itself.
+ */
+export function toSapilCardModel(
+  product: ProductSummary,
+  t: SapilTranslator,
+  locale: ShopLocale,
+  price: DisplayPrice | null = productDisplayPrice(product, null),
+): SapilCardModel {
   // No price, or no known currency: the card reads "unavailable", never a price in a guessed currency.
-  const money = productPrice(product);
-  const off = discountPercent(product);
   return {
     name: product.title,
     href: `/products/${product.slug}`,
     image: product.imageUrl ?? product.imageUrls?.[0] ?? null,
     tile: productTile(product),
-    price: money == null ? t("product.unavailable") : formatSapilPrice(money.amount, money.currency, locale),
-    was: product.markdown && money ? formatSapilPrice(product.markdown.compareAtPrice, money.currency, locale) : undefined,
-    discountPercent: off,
+    price: price == null ? t("product.unavailable") : formatSapilPrice(price.now, price.currency, locale),
+    was: price?.was != null ? formatSapilPrice(price.was, price.currency, locale) : undefined,
+    // The badge is the server's markdown percentage, only while the markdown is the price shown.
+    discountPercent: price?.percentOff ?? null,
     tags: productTags(product, t),
     shape: productShape(product),
     outOfStock: isOutOfStock(product),
-    unavailable: money == null,
+    unavailable: price == null,
   };
 }

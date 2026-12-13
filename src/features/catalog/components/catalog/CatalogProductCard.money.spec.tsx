@@ -14,6 +14,9 @@ import type { CatalogProduct } from "../../constants/catalogProducts";
 import { CatalogProductCard } from "./CatalogProductCard";
 import { aed } from "@/test/money";
 
+// Prices by the real display rule, without a discovery request (D56: each price asks for itself).
+vi.mock("@/features/promotions/hooks/useProductDisplayPrice", () => import("@/test/displayPriceMock"));
+
 function product(price: number, currency: string): CatalogProduct {
   return {
     id: "p1",

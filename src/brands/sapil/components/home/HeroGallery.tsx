@@ -4,14 +4,13 @@ import { useEffect, useId, useState, type CSSProperties } from "react";
 import { MediaImage } from "@/components/ui/MediaImage";
 import { useAddToCart } from "@/features/cart";
 import { useCatalogPlp } from "@/features/catalog/hooks/useCatalogPlp";
-import { hasProductPrice } from "@/features/catalog/utils/productPrice";
+import { SapilShopperPrice } from "../shared/SapilShopperPrice";
 import { currencySign, currencySignPrefix, parseMoney } from "@/lib/format/money";
 import { useSapilCopy } from "../../i18n/SapilCopy";
 import { ContentText } from "@/lib/i18n/ContentLanguage";
 import { Button, EYEBROW, cx, tintValue } from "../../ui";
 import { CheckIcon, PlusIcon } from "../shared/icons";
 import { SapilLink } from "../shared/SapilLink";
-import { useSapilPrice } from "../shared/useSapilPrice";
 import { useSapilMoneyParts } from "../commerce/shared";
 import type { HeroGallery as HeroGalleryData } from "./cmsSections";
 import { PartsText } from "./HomeParts";
@@ -50,7 +49,6 @@ const RISE = "animate-sapil-rise";
  */
 export function HeroGallery({ hero }: { hero: HeroGalleryData }) {
   const t = useSapilCopy();
-  const price = useSapilPrice();
   // "AED" in English (v9), the language's own sign elsewhere ("د.إ." in Arabic).
   const moneyParts = useSapilMoneyParts();
   const reduce = useReducedMotion();
@@ -131,7 +129,8 @@ export function HeroGallery({ hero }: { hero: HeroGalleryData }) {
                   {/* The currency's sign belongs on the number, at its size (UAE-G900). */}
                   <bdi dir="ltr">
                     {currencySignPrefix(stats.currency)}
-                    {Math.round(stats.from)}
+                    {/* The amount as money is written (never rounded: ⃃52.60 is not "53"). */}
+                    {moneyParts(stats.from, stats.currency).amount}
                   </bdi>
                 </b>
                 {currencySign(stats.currency)
@@ -235,9 +234,8 @@ export function HeroGallery({ hero }: { hero: HeroGalleryData }) {
                         <small className="block text-[10px] font-[600] tracking-[.2em] uppercase text-sapil-muted">{t("home.heroNowShowing")}</small>
                         <b className="block font-sapil-serif font-[400] text-[24px] leading-[1.1] mt-[4px] whitespace-nowrap overflow-hidden text-ellipsis">{p.title}</b>
                       </div>
-                      {hasProductPrice(p) ? (
-                        <span className="tabular-nums font-[600] text-[17px] whitespace-nowrap">{price(p.price, p.currency)}</span>
-                      ) : null}
+                      {/* This shopper's price (the one rule, D56). */}
+                      <SapilShopperPrice product={p} className="tabular-nums font-[600] text-[17px] whitespace-nowrap" />
                       {p.isSellable !== false && p.price != null ? (
                         <button
                           type="button"

@@ -11,14 +11,13 @@ import type { CartLine } from "@/stores/useCartStore";
 import type { CatalogProduct } from "../../constants/catalogProducts";
 import { useResetOnChange } from "@/hooks/useResetOnChange";
 import { useProductPurchase } from "../../hooks/useProductPurchase";
+import { useProductDisplayPrice } from "@/features/promotions/hooks/useProductDisplayPrice";
 import { setPinnedBottomBarHeight } from "@/lib/layout/bottomBar";
 
 type PdpBuyBarProps = {
   product: CatalogProduct;
   cartLine: CartLine | undefined;
   onQuantityChange?: (quantity: number) => void;
-  /** Price after the product's live offer, shown on the button when lower than the list price. */
-  offerPrice?: number | null;
 };
 
 /**
@@ -39,7 +38,7 @@ export function shouldDockBuyBar(input: {
   return belowFold || scrolledPast;
 }
 
-export function PdpBuyBar({ product, cartLine, onQuantityChange, offerPrice }: PdpBuyBarProps) {
+export function PdpBuyBar({ product, cartLine, onQuantityChange }: PdpBuyBarProps) {
   const copy = useShopCopy();
   const [status, setStatus] = useState("");
   const [buyDocked, setBuyDocked] = useState(false);
@@ -47,6 +46,8 @@ export function PdpBuyBar({ product, cartLine, onQuantityChange, offerPrice }: P
   const buySlotRef = useRef<HTMLDivElement>(null);
   const buyBarRef = useRef<HTMLDivElement>(null);
   const purchase = useProductPurchase(product, cartLine);
+  // This shopper's unit price (list, markdown, automatic discount: the one rule, D56).
+  const unitPrice = useProductDisplayPrice(product);
   const { displayQty, needsAlert } = purchase;
 
   useResetOnChange(product.slug, () => {
@@ -176,12 +177,9 @@ export function PdpBuyBar({ product, cartLine, onQuantityChange, offerPrice }: P
                   ("ADD TO BAG · AED 495.00" wrapped onto two at 375 px). */}
               {/* What this tap adds: the unit price times the quantity chosen (Azure dev QA-11:
                   at 2 the button still read the price of one, while the bag added two). */}
-              {product.price != null ? (
+              {unitPrice ? (
                 <span className="max-[767px]:hidden">
-                  {` · ${formatMoney(
-                    Number(offerPrice ?? product.price) * Math.max(1, Number(displayQty) || 1),
-                    product.currency,
-                  )}`}
+                  {` · ${formatMoney(unitPrice.now * Math.max(1, Number(displayQty) || 1), unitPrice.currency)}`}
                 </span>
               ) : null}
             </button>

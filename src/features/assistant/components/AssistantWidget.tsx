@@ -9,6 +9,7 @@ import { useCartStore } from "@/stores/useCartStore";
 import { ApiClientError, isAbortError } from "@/lib/api/apiError";
 import { resolveCatalogImageUrl } from "@/features/catalog/utils/resolveCatalogImageUrl";
 import { formatMoney } from "@/lib/format/money";
+import { useProductDisplayPrice } from "@/features/promotions/hooks/useProductDisplayPrice";
 import { useAddCatalogProduct } from "@/features/cart/hooks/useAddCatalogProduct";
 import type { CartAddOutcome } from "@/features/cart/api/optimisticCart";
 import { LocaleLink } from "@/lib/i18n/LocaleLink";
@@ -254,6 +255,27 @@ type ProductCardProps = {
 };
 
 /** What a product card and a product row both show: photo, price, sale, stock and the Add state. */
+/**
+ * A product's price in the chat: this shopper's price by the one display rule (list, markdown and
+ * automatic discount, D56), with what it was struck before it, in the chat's own style.
+ */
+function AssistantPrice({ productId, priceSummary }: { productId: string | null | undefined; priceSummary: AssistantCardSize["priceSummary"] }) {
+  const selling = readSellingMoney(priceSummary);
+  const price = useProductDisplayPrice({
+    id: productId,
+    price: selling.price,
+    currency: selling.currency,
+    markdown: selling.price != null ? readMarkdown(priceSummary) : null,
+  });
+  if (!price) return null;
+  return (
+    <>
+      {price.was != null ? <s className="me-1 font-normal opacity-50">{formatMoney(price.was, price.currency)}</s> : null}
+      {formatMoney(price.now, price.currency)}
+    </>
+  );
+}
+
 function useProductView({ card, onAdd }: ProductCardProps) {
   const [state, setState] = useState<"idle" | "adding" | "added">("idle");
   const image = resolveCatalogImageUrl(card.image);
@@ -301,7 +323,6 @@ function SizeChooser({
     <div role="group" aria-label={copy("assistant.chooseSize")} data-assistant-sizes className="sa-assistant-rise flex flex-col gap-1">
       <span className="px-1 text-caption font-semibold opacity-70">{copy("assistant.chooseSize")}</span>
       {sizes.map((size) => {
-        const money = readSellingMoney(size.priceSummary);
         const out = size.available === false;
         return (
           <button
@@ -316,7 +337,7 @@ function SizeChooser({
               <bdi>{size.label}</bdi>
             </span>
             <span className="text-caption tabular-nums leading-tight opacity-75">
-              {out ? copy("assistant.outOfStock") : money.price != null ? formatMoney(money.price, money.currency) : null}
+              {out ? copy("assistant.outOfStock") : <AssistantPrice productId={size.productId} priceSummary={size.priceSummary} />}
             </span>
           </button>
         );
@@ -393,8 +414,7 @@ function ProductRow({ card, rank, onAdd, onNotify }: ProductCardProps & { rank: 
         <span className="mt-0.5 flex items-center gap-1.5 text-caption">
           {view.showPrice ? (
             <span className="font-semibold">
-              {view.markdown ? <s className="me-1 font-normal opacity-50">{formatMoney(view.markdown.compareAtPrice, view.currency)}</s> : null}
-              {formatMoney(view.price, view.currency)}
+              <AssistantPrice productId={card.productId} priceSummary={card.priceSummary} />
             </span>
           ) : null}
           {view.soldOut ? <span className="text-caption opacity-60">{copy("assistant.outOfStock")}</span> : null}
@@ -468,7 +488,7 @@ function ProductRow({ card, rank, onAdd, onNotify }: ProductCardProps & { rank: 
 
 function ProductCard({ card, onAdd, onNotify }: ProductCardProps) {
   const copy = useAssistantCopy();
-  const { state, image, hoverImage, price, markdown, currency, showPrice, soldOut, canAdd, add, sizes, choosing, setChoosing } = useProductView({
+  const { state, image, hoverImage, markdown, showPrice, soldOut, canAdd, add, sizes, choosing, setChoosing } = useProductView({
     card,
     onAdd,
   });
@@ -515,8 +535,7 @@ function ProductCard({ card, onAdd, onNotify }: ProductCardProps) {
       </span>
       {showPrice ? (
         <span className="mt-1 px-0.5 text-caption font-semibold">
-          {markdown ? <s className="me-1.5 font-normal opacity-50">{formatMoney(markdown.compareAtPrice, currency)}</s> : null}
-          {formatMoney(price, currency)}
+          <AssistantPrice productId={card.productId} priceSummary={card.priceSummary} />
         </span>
       ) : null}
       {card.fit ? (

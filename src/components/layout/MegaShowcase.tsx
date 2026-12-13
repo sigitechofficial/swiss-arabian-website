@@ -6,7 +6,7 @@ import { hasProductPrice } from "@/features/catalog/utils/productPrice";
 import type { ChromeMega } from "@/features/home/constants/chromeNav";
 import type { MegaProduct } from "@/features/home/constants/megaProducts";
 import { MENU_SHOWCASE_IMAGE_WIDTH, useMenuShowcase } from "./useMenuShowcase";
-import { formatMoney } from "@/lib/format/money";
+import { ShopperPrice } from "@/features/catalog/components/ShopperPrice";
 import {
   megaProd,
   megaProdMedia,
@@ -45,7 +45,7 @@ function ProductTile({ product }: { product: MegaProduct }) {
       ) : null}
       {hasProductPrice(product) ? (
         <span className={megaProdPrice}>
-          {formatMoney(product.price, product.currency)}
+          <ShopperPrice product={product} className="ms-[6px]" />
         </span>
       ) : null}
     </LocaleLink>

@@ -9,7 +9,7 @@ import { usePinnedCheckoutBar } from "@/hooks/usePinnedCheckoutBar";
 import { BusyAmount, BusyLabel } from "@/components/ui/BusyContent";
 import { MediaImage } from "@/components/ui/MediaImage";
 import { resolveCatalogImageUrl } from "@/features/catalog/utils/resolveCatalogImageUrl";
-import { moneyNumber, useOfferShop } from "@/features/promotions/hooks/useOfferShop";
+import { useOfferProductPrice, useOfferShop, type OfferShopProduct } from "@/features/promotions/hooks/useOfferShop";
 import { useSapilCopy } from "../../i18n/SapilCopy";
 import { Button, EYEBROW, ProductCard, Serif, SummaryRow, Wrap, cx } from "../../ui";
 import { SapilLink, SapilSkeleton, useSapilMoney } from "../../components/commerce/shared";
@@ -286,8 +286,6 @@ export function SapilOfferPage({ code }: { code: string }) {
                   // QA-117 (owner: "Yes, allow repeats"): in a group of several pieces a product can be
                   // picked again; its card shows how many are in the bundle from the first pick, with − and +.
                   const repeats = group.selectionMode === "many" && (group.requiredQuantity ?? 2) > 1;
-                  const amount = moneyNumber(product.amount);
-                  const price = amount == null ? product.price : money(amount, currency);
                   return (
                     <li key={product.sku} className="flex min-w-0 flex-col">
                       <ProductCard
@@ -296,7 +294,7 @@ export function SapilOfferPage({ code }: { code: string }) {
                         image={product.image ? resolveCatalogImageUrl(product.image) : ""}
                         imageAlt=""
                         tile="sand"
-                        price={price ? <span dir="ltr">{price}</span> : ""}
+                        price={<OfferPiecePrice product={product} currency={currency} />}
                         badge={product.inStock ? undefined : t("offers.soldOut")}
                         LinkComponent={SapilLink}
                       />
@@ -397,5 +395,27 @@ export function SapilOfferPage({ code }: { code: string }) {
         </div>
       ) : null}
     </Wrap>
+  );
+}
+
+/**
+ * An offer piece's price in Sapil's money format: this shopper's price by the one rule (D56), with
+ * what it was struck, or the API's own price text when the amount or currency is not known.
+ */
+function OfferPiecePrice({ product, currency }: { product: OfferShopProduct; currency: string | null }) {
+  const t = useSapilCopy();
+  const money = useSapilMoney();
+  const price = useOfferProductPrice(product, currency);
+  if ("text" in price) return price.text ? <span dir="ltr">{price.text}</span> : null;
+  return (
+    <span dir="ltr" data-offer-piece-price>
+      {money(price.now, price.currency)}
+      {price.was != null ? (
+        <s className="text-sapil-muted font-[400] text-[.875em] ms-[6px]">
+          <span className="sr-only">{t("product.was")} </span>
+          {money(price.was, price.currency)}
+        </s>
+      ) : null}
+    </span>
   );
 }

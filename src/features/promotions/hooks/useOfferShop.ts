@@ -1,5 +1,7 @@
 "use client";
 import { useShopLocale } from "@/lib/i18n/ShopLocaleProvider";
+import type { DisplayPriceInput } from "@/features/catalog/utils/displayPrice";
+import { useProductDisplayPrice } from "./useProductDisplayPrice";
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
@@ -7,7 +9,6 @@ import { useMarketCurrency } from "@/features/markets/hooks/useMarketCurrency";
 import { useResetOnChange } from "@/hooks/useResetOnChange";
 import { shopperGet, shopperPost } from "@/lib/api/apiClient";
 import { addCartItems, storefrontCartQuery } from "@/features/cart/api/cart.service";
-import { formatMoney } from "@/lib/format/money";
 import { useCartStore } from "@/stores/useCartStore";
 import { useUiStore } from "@/stores/useUiStore";
 import { promotionKeys } from "../api/promotions.keys";
@@ -170,12 +171,23 @@ export function moneyNumber(value: string | null | undefined): number | null {
 }
 
 /**
- * A product's price in the market currency (the API's amount), else the API's own price text —
- * also when the market's currency is not known, so the amount is never written in a guessed one.
+ * An offer piece as the one display-price rule reads it (D56): its product id and its amount in the
+ * market currency, so the piece shows this shopper's price like every product card. Null when the
+ * amount or the market's currency is not known (the piece then shows the API's own price text).
  */
-export function offerProductPrice(product: OfferShopProduct, currency: string | null) {
+export function offerProductDisplayInput(product: OfferShopProduct, currency: string | null): (DisplayPriceInput & { id: string }) | null {
   const amount = moneyNumber(product.amount);
-  return amount == null || !currency ? product.price : formatMoney(amount, currency);
+  return amount == null || !currency ? null : { id: product.productId, price: amount, currency };
+}
+
+/**
+ * An offer piece's price, by the one rule: this shopper's price now and what it was (struck), or the
+ * API's own price text when the amount or currency is not known (never a guessed currency).
+ */
+export function useOfferProductPrice(product: OfferShopProduct, currency: string | null): { now: number; was: number | null; currency: string } | { text: string | null } {
+  const input = offerProductDisplayInput(product, currency);
+  const shown = useProductDisplayPrice(input);
+  return shown ? { now: shown.now, was: shown.was, currency: shown.currency } : { text: input ? null : product.price };
 }
 
 function storageKey(market: string, code: string) {

@@ -3,6 +3,7 @@
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import { formatMoney } from "@/lib/format/money";
 import type { Markdown } from "../utils/priceSummary";
+import type { DisplayPrice } from "../utils/displayPrice";
 
 /**
  * A product's markdown next to its price (UAE-G450): the was-price struck out and the whole
@@ -84,5 +85,36 @@ export function PromoPrice({
         <bdi dir="ltr">{formatMoney(markdown?.compareAtPrice ?? price, currency)}</bdi>
       </s>
     </span>
+  );
+}
+
+/**
+ * A display price (`productDisplayPrice`, the one shopper-price rule) in Swiss Arabian's style: the
+ * price now, then what it was struck (with the markdown percentage when it is a markdown). Every SA
+ * price of a product renders through this, via `ShopperPrice` (D56 root fix).
+ */
+export function DisplayPriceText({
+  price,
+  className,
+  nowClassName,
+}: {
+  price: DisplayPrice;
+  /** On the was-part's wrapper, as `PromoPrice` / `MarkdownPrice` take it. */
+  className?: string;
+  /** On the price now, when it stands alone (no automatic discount). */
+  nowClassName?: string;
+}) {
+  if (price.source === "promo" && price.was != null) {
+    return <PromoPrice price={price.was} promoPrice={price.now} markdown={null} currency={price.currency} className={className} />;
+  }
+  return (
+    <>
+      <bdi dir="ltr" className={nowClassName ?? "whitespace-nowrap"} data-display-price={price.source}>
+        {formatMoney(price.now, price.currency)}
+      </bdi>
+      {price.source === "markdown" && price.was != null ? (
+        <MarkdownPrice markdown={{ compareAtPrice: price.was, percentOff: price.percentOff ?? 0 }} currency={price.currency} className={className} />
+      ) : null}
+    </>
   );
 }

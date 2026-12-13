@@ -4,7 +4,7 @@ import type { ReactNode } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { useCartStore, type CartLine } from "@/stores/useCartStore";
 import type { CheckoutSessionResponse } from "../types/checkout";
-import { checkoutScopeKey, useCheckout } from "./useCheckout";
+import { useCheckout } from "./useCheckout";
 
 /**
  * Tester 2026-12-12: adding "Don't miss this" on checkout cancelled the session and made a new one,

@@ -10,6 +10,9 @@ vi.mock("../ProductCardTags", () => ({ ProductCardTags: () => null }));
 import type { CatalogProduct } from "../../constants/catalogProducts";
 import { CatalogProductCard } from "./CatalogProductCard";
 
+// Prices by the real display rule, without a discovery request (D56: each price asks for itself).
+vi.mock("@/features/promotions/hooks/useProductDisplayPrice", () => import("@/test/displayPriceMock"));
+
 function product(extra: Partial<CatalogProduct>): CatalogProduct {
   return {
     id: "p1",

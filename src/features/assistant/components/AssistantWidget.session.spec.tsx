@@ -4,6 +4,9 @@ import userEvent from "@testing-library/user-event";
 import { AssistantWidget } from "./AssistantWidget";
 import type { AssistantChatResponse, AssistantHistory } from "../types";
 
+// Prices by the real display rule, without a discovery request (D56: each price asks for itself).
+vi.mock("@/features/promotions/hooks/useProductDisplayPrice", () => import("@/test/displayPriceMock"));
+
 /**
  * UAE-G248 and G249: the chat's session (history, guest key, adding to the bag) and its accessibility
  * (one live region, a modal on small screens, Escape only in the chat).

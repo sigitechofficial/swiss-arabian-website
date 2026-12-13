@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, type ReactNode } from "react";
+import { useProductDisplayPrice, useProductDisplayPrices } from "@/features/promotions/hooks/useProductDisplayPrice";
 import { useSearchParams } from "next/navigation";
 import { useAddToCart } from "@/features/cart";
 import {
@@ -38,7 +39,7 @@ import { PriceEditHero, TierTabs } from "../../components/catalog/PriceEditHero"
 import { GridMessage, ProductGrid } from "../../components/catalog/ProductGrid";
 import { ShopHero } from "../../components/catalog/ShopHero";
 import { SapilStatePanel } from "../../components/states/SapilStatePanel";
-import { SapilLink } from "../../components/commerce/shared";
+import { SapilLink, useSapilMoneyParts } from "../../components/commerce/shared";
 import { useSapilListing } from "../../components/catalog/useSapilListing";
 import { productTile } from "../../components/product/productCardModel";
 import { formatSapilPrice } from "../../components/shared/money";
@@ -311,16 +312,24 @@ function PriceEditView({
   const ceilingLabel = listing.money(ceiling);
   const freeOver = delivery?.freeDeliveryThreshold ? Number(delivery.freeDeliveryThreshold) : NaN;
   const priceFacet = listing.toolbar.facets.find((f) => f.key === "price");
-  const shelf = (listing.products ?? [])
-    .filter((p) => p.price != null && (p.imageUrl || p.imageUrls?.[0]))
-    .slice(0, 5)
-    .map((p) => ({
-      name: p.title,
-      href: `/products/${p.slug}`,
-      image: (p.imageUrl ?? p.imageUrls?.[0]) as string,
-      price: Math.round(p.price as number),
-      label: t("catalog.tierShelfItem", { name: p.title, price: listing.money(p.price as number) }),
-    }));
+  const parts = useSapilMoneyParts();
+  const shelfProducts = (listing.products ?? []).filter((p) => p.price != null && (p.imageUrl || p.imageUrls?.[0])).slice(0, 5);
+  // Each tag is this shopper's price (list, markdown, automatic discount by the one rule, D56),
+  // written as money is written: never rounded (AUD-01: ⃃52.60 read "53").
+  const shelfPrices = useProductDisplayPrices(shelfProducts);
+  const shelf = shelfProducts.flatMap((p, i) => {
+    const shown = shelfPrices[i];
+    if (!shown) return [];
+    return [
+      {
+        name: p.title,
+        href: `/products/${p.slug}`,
+        image: (p.imageUrl ?? p.imageUrls?.[0]) as string,
+        price: parts(shown.now, shown.currency).amount,
+        label: t("catalog.tierShelfItem", { name: p.title, price: listing.money(shown.now) }),
+      },
+    ];
+  });
   // Tallest bottle in the middle of the shelf (v9 order).
   const ordered = shelf.length === 5 ? [shelf[1], shelf[3], shelf[0], shelf[4], shelf[2]] : shelf;
 
@@ -373,7 +382,7 @@ function PriceEditView({
           }
           sticker={
             Number.isFinite(freeOver) && freeOver > 0
-              ? { top: t("catalog.tierStickerTop", { price: String(Math.round(freeOver)) }), bottom: t("catalog.tierStickerBottom") }
+              ? { top: t("catalog.tierStickerTop", { price: parts(freeOver, currency).amount }), bottom: t("catalog.tierStickerBottom") }
               : null
           }
           shelf={ordered}
@@ -444,6 +453,8 @@ function CollectionLikeView({
   const products = listing.products;
   const first = products?.find((p) => p.price != null && p.isSellable !== false && p.inStock !== false);
   const firstImage = first?.imageUrl ?? first?.imageUrls?.[0];
+  // The "Add" button names what the bag will charge: this shopper's price (the one rule, D56).
+  const firstPrice = useProductDisplayPrice(first ?? null);
   const notes = [...(listing.facets?.featuredNote ?? [])]
     .sort((a, b) => b.count - a.count)
     .slice(0, 8)
@@ -486,7 +497,7 @@ function CollectionLikeView({
             products?.length ? (
               <>
                 <Button href="#products">{t("catalog.shopAll", { count: listing.total })}</Button>
-                {first && (products.length > 1) ? (
+                {first && firstPrice && (products.length > 1) ? (
                   <Button
                     variant="line"
                     onClick={() =>
@@ -502,7 +513,7 @@ function CollectionLikeView({
                       })
                     }
                   >
-                    {t("catalog.addHero", { name: first.title, price: listing.money(first.price as number) })}
+                    {t("catalog.addHero", { name: first.title, price: listing.money(firstPrice.now) })}
                   </Button>
                 ) : null}
               </>

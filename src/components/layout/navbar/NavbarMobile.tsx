@@ -5,7 +5,7 @@ import { LocaleLink } from "@/lib/i18n/LocaleLink";
 import { SideSheet } from "@/components/ui/SideSheet";
 import { useSignInLink } from "@/features/auth/hooks/useSignInLink";
 import { SessionSwitch } from "@/features/auth/components/SessionSwitch";
-import { formatMoney } from "@/lib/format/money";
+import { ShopperPrice } from "@/features/catalog/components/ShopperPrice";
 import { hasProductPrice } from "@/features/catalog/utils/productPrice";
 import {
   PRIMARY_NAV,
@@ -95,7 +95,9 @@ function PanelFeatured({ group, onPick }: { group: GroupItem; onPick: () => void
               <span className="text-label font-semibold uppercase">{product.name}</span>
               {product.notes ? <span className="text-caption text-[var(--ink-2)]">{product.notes}</span> : null}
               {hasProductPrice(product) ? (
-                <span className="text-label font-semibold">{formatMoney(product.price, product.currency)}</span>
+                <span className="text-label font-semibold">
+                  <ShopperPrice product={product} className="ms-[6px]" />
+                </span>
               ) : null}
             </LocaleLink>
           </li>

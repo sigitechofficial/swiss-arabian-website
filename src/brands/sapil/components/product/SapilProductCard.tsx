@@ -8,6 +8,7 @@ import { useShopLocale } from "@/lib/i18n/ShopLocaleProvider";
 import { useSapilCopy } from "../../i18n/SapilCopy";
 import { PRODUCT_CARD_ZOOM, ProductCard } from "../../ui";
 import { cx, type SapilTint } from "../../ui/shared";
+import { useProductDisplayPrice } from "@/features/promotions/hooks/useProductDisplayPrice";
 import { toSapilCardModel, type SapilCardModel } from "./productCardModel";
 import { SapilLocaleLink } from "./SapilLocaleLink";
 import { SapilQuickView } from "./SapilQuickView";
@@ -114,7 +115,9 @@ export function SapilProductCard({
 }: SapilProductCardProps) {
   const t = useSapilCopy();
   const locale = useShopLocale();
-  const model = useMemo(() => toSapilCardModel(product, t, locale), [product, t, locale]);
+  // This shopper's price: list, markdown and automatic discount by the one rule (D56).
+  const price = useProductDisplayPrice(product);
+  const model = useMemo(() => toSapilCardModel(product, t, locale, price), [product, t, locale, price]);
   const { add, added } = useSapilCardAdd(product, model);
   const [imageFailed, setImageFailed] = useState(false);
   const [quickOpen, setQuickOpen] = useState(false);
