@@ -1,6 +1,7 @@
 "use client";
 
 import { useResumeHeldBag } from "./useResumeHeldBag";
+import { checkoutContactEmail } from "../utils/checkoutEmail";
 import { useMarketCurrency } from "@/features/markets/hooks/useMarketCurrency";
 import {
   useEffect,
@@ -246,7 +247,9 @@ export function useCheckoutForm() {
       [defaultAddress?.firstName, defaultAddress?.lastName]
         .filter(Boolean)
         .join(" ");
-    setEmail((prev) => (prev || touched.has("email") ? prev : profileEmail));
+    // A signed-in shopper's contact email is their account's (D98): it replaces anything the
+    // shopper did not type here, e.g. the email an earlier checkout saved while they were a guest.
+    setEmail((prev) => checkoutContactEmail({ current: prev, typed: touched.has("email"), accountEmail: profileEmail || null }));
     setShipping((prev) =>
       fillAddress(
         prev,
@@ -273,7 +276,13 @@ export function useCheckoutForm() {
   if (savedAddress && savedAddressKey && savedAddressKey !== savedAddressFor) {
     setSavedAddressFor(savedAddressKey);
     const savedEmail = savedAddress.shipping.email?.trim() ?? "";
-    if (savedEmail && !touched.has("email")) setEmail(savedEmail);
+    // The email saved with this bag's checkout, for a guest only: signed in, the account's email
+    // stands (D98).
+    if (savedEmail) {
+      setEmail((prev) =>
+        checkoutContactEmail({ current: prev, typed: touched.has("email"), accountEmail: user ? user.email : null, savedEmail }),
+      );
+    }
     setShipping((prev) =>
       fillAddress(prev, savedAddressFields(savedAddress.shipping, regionSet), shippingTouched, { replace: true }),
     );
