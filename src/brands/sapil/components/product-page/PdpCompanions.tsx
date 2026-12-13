@@ -1,5 +1,6 @@
 "use client";
 
+import { useCardOffers } from "@/features/promotions/hooks/useCardOffers";
 import { RecommendationSection } from "@/components/shared/RecommendationSection";
 import { useRef } from "react";
 import { MediaImage } from "@/components/ui/MediaImage";
@@ -34,6 +35,8 @@ export function PdpCompanions({
 }) {
   const t = useSapilCopy();
   const c = useProductCompanions({ productId, marketCode, omitGroupIds });
+  // D56: the automatic-discount price on the rails' cards, one discovery request (as SA's companions).
+  const cardOffer = useCardOffers((c.later ?? []).flatMap((group) => group.products.map((product) => product.productId)));
   if (c.pending || c.empty || !c.data) return null;
   const { data } = c;
 
@@ -119,7 +122,9 @@ export function PdpCompanions({
         <CompanionRail key={group.id} products={group.products.map(companionRef)} heading={group.heading} seeAllPath={group.seeAllPath} seeAll={data.copy.seeAll}>
           {group.products.map((product) => {
             const card = companionCard(product, c.currency);
-            return card ? <SapilProductCard key={product.sku} product={card} imageSizes={RAIL_SIZES} /> : null;
+            return card ? (
+              <SapilProductCard key={product.sku} product={card} imageSizes={RAIL_SIZES} promoPrice={cardOffer(product.productId).promoPrice} />
+            ) : null;
           })}
         </CompanionRail>
       ))}

@@ -17,6 +17,10 @@ const settings = vi.hoisted(() => ({
   value: { zoneCode: "SAPIL_URD1", currencyCode: "AED", freeDeliveryThreshold: null as number | null, cashOnDelivery: null as boolean | null, priceEditTiers: [] as number[] },
 }));
 
+// The cards' automatic-discount prices (D56) come from discovery; this test is not about prices.
+vi.mock("@/features/promotions/hooks/useCardOffers", () => ({
+  useCardOffers: () => () => ({ promotionBadge: null, promotionLabel: null, promoPrice: null }),
+}));
 vi.mock("next/navigation", () => ({ usePathname: () => "/blog", useRouter: () => ({ push: vi.fn() }) }));
 vi.mock("@/lib/brand", async (orig) => {
   const actual = await orig<typeof import("@/lib/brand")>();

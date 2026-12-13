@@ -1,5 +1,6 @@
 "use client";
 
+import { useCardOffers } from "@/features/promotions/hooks/useCardOffers";
 import { useMemo, useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -842,6 +843,8 @@ export function SapilAccountWishlistPage() {
   const t = useSapilCopy();
   const wishlist = useAccountWishlist();
   const { remove } = useWishlistMutations();
+  // D56: the automatic-discount price per card, one discovery request for the list (as SA).
+  const cardOffer = useCardOffers(wishlist.cards.map(({ item }) => item.productId));
   return (
     <AccountPage
       crumb={t("account.wishlistTitle")}
@@ -896,6 +899,7 @@ export function SapilAccountWishlistPage() {
                       imagePriority={index < 4 ? "eager" : "lazy"}
                       imageSizes="(max-width: 760px) 50vw, (max-width: 1100px) 33vw, 300px"
                       wishlist={false}
+                      promoPrice={cardOffer(item.productId).promoPrice}
                     />
                   ) : (
                     <p className="text-sapil-ink-2">{t("account.wishlistUnavailable")}</p>

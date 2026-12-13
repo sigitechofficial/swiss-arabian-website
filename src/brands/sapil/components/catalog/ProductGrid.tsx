@@ -99,7 +99,9 @@ export function ProductGrid({
   offers = false,
 }: ProductGridProps) {
   const t = useSapilCopy();
-  const discovery = usePromotionDiscovery(offers ? (products ?? []).map((product) => product.id) : []);
+  // D56: every grid reads its products' discovery for the automatic-discount price (contract C5);
+  // `offers` only decides the offer tiles and labels.
+  const discovery = usePromotionDiscovery((products ?? []).map((product) => product.id));
   const tiles = offers ? (discovery.data?.tiles ?? []) : [];
   if (loading) return <GridSkeleton label={t("catalog.loading")} />;
   if (loadFailed) {
@@ -133,6 +135,7 @@ export function ProductGrid({
               imagePriority={aboveFold ? cardPriority(i) : "lazy"}
               highlightTags={highlightTags?.[product.id]}
               offerLabel={offers ? cardOfferFor(discovery.data, product.id).promotionLabel : null}
+              promoPrice={cardOfferFor(discovery.data, product.id).promoPrice}
             />
           );
           const before = tiles.flatMap((offer, slot) =>

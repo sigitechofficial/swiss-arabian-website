@@ -1,5 +1,6 @@
 "use client";
 
+import { useCardOffers } from "@/features/promotions/hooks/useCardOffers";
 import { useId, type ReactNode } from "react";
 import { useSapilCopy } from "../../i18n/SapilCopy";
 import { Button, SectionHead, Wrap } from "../../ui";
@@ -26,6 +27,8 @@ export const HOME_RAIL_SIZES = "(max-width: 900px) 50vw, (max-width: 1100px) 33v
 
 /** v9 product rail (#new, #bestsellers): section head, arrows, four cards per view (3 ≤1100, 2 ≤900). */
 export function ProductRail({ sectionId, band, eyebrow, title, accent, description, products, viewAll }: ProductRailProps) {
+  // D56: the automatic-discount price per card, one discovery request for the rail (as SA).
+  const cardOffer = useCardOffers(products.map(({ product }) => product.id));
   const t = useSapilCopy();
   const headingId = useId();
   const { railRef, ...rail } = useRail<HTMLDivElement>(24);
@@ -60,7 +63,7 @@ export function ProductRail({ sectionId, band, eyebrow, title, accent, descripti
         >
           {products.map(({ product }) => (
             <div role="listitem" key={product.id} className="snap-start">
-              <SapilProductCard product={product} imageSizes={HOME_RAIL_SIZES} />
+              <SapilProductCard product={product} imageSizes={HOME_RAIL_SIZES} promoPrice={cardOffer(product.id).promoPrice} />
             </div>
           ))}
         </div>

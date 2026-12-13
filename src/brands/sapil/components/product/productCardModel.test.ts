@@ -78,6 +78,18 @@ describe("productCardModel", () => {
     expect(toSapilCardModel({ ...berry, title: "Nancy Pink Gift Set" }, t, "en").shape).toBe("gift");
   });
 
+  it("shows an automatic product discount's price with the price before it struck (D56, as SA)", () => {
+    const amber: ProductSummary = { ...berry, price: 180, compareAtPrice: null, markdown: null };
+    // The 10% automatic discount: 162, was 180 (the bag charges 162).
+    expect(toSapilCardModel(amber, t, "en", 162)).toMatchObject({ price: `${aed("162")}`, was: `${aed("180")}`, discountPercent: null });
+    // Also marked down: the struck price is the compare-at price, as the shared PromoPrice.
+    expect(toSapilCardModel(berry, t, "en", 50)).toMatchObject({ price: `${aed("50")}`, was: `${aed("90")}` });
+    // No offer price: the card is unchanged.
+    expect(toSapilCardModel(amber, t, "en", null)).toMatchObject({ price: `${aed("180")}`, was: undefined });
+    // No price at all: never an offer price.
+    expect(toSapilCardModel({ ...amber, price: null }, t, "en", 162).price).toBe("Unavailable");
+  });
+
   it("shows a Kuwait card in KWD with its three decimals", () => {
     const model = toSapilCardModel({ ...berry, price: 10.12, compareAtPrice: 14.5, markdown: { compareAtPrice: 14.5, percentOff: 30 }, currency: "KWD" }, t, "en");
     expect(model.price).toBe("KWD 10.120");

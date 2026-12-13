@@ -1,5 +1,6 @@
 "use client";
 
+import { useCardOffers } from "@/features/promotions/hooks/useCardOffers";
 import { useEffect, useMemo, useRef, type MouseEvent } from "react";
 import { getBrand } from "@/lib/brand";
 import { SEARCH_MIN_QUERY_LENGTH } from "@/features/search";
@@ -40,6 +41,8 @@ export function SapilSearchDialog({ quickLinks = [] }: SapilSearchDialogProps) {
   // Read each time the sheet opens, so a search made a moment ago is offered (browser only).
   const recents = useMemo(() => (open ? readRecentSearches() : []), [open]);
   const newest = useNewLaunchesPreview(open, NEW_IN);
+  // D56: the automatic-discount price per card, one discovery request for the list (as SA).
+  const cardOffer = useCardOffers([...(hits ?? []).slice(0, LIMIT), ...(newest ?? [])].map((product) => product.id));
   const newInHref = `/collections/${getBrand().catalog.newInCollection}`;
 
   useEffect(() => {
@@ -104,7 +107,7 @@ export function SapilSearchDialog({ quickLinks = [] }: SapilSearchDialogProps) {
             {hits.length ? (
               <div className="grid grid-cols-4 gap-x-[24px] gap-y-[40px] max-900:grid-cols-2 max-900:gap-x-[16px] max-900:gap-y-[32px]">
                 {hits.slice(0, LIMIT).map((p) => (
-                  <SapilProductCard key={p.id} product={p} wishlist={false} quickView={false} imageSizes="(max-width: 900px) 50vw, 25vw" />
+                  <SapilProductCard key={p.id} product={p} wishlist={false} quickView={false} imageSizes="(max-width: 900px) 50vw, 25vw" promoPrice={cardOffer(p.id).promoPrice} />
                 ))}
               </div>
             ) : null}
@@ -165,7 +168,7 @@ export function SapilSearchDialog({ quickLinks = [] }: SapilSearchDialogProps) {
                 </div>
                 <div className="grid grid-cols-4 gap-x-[24px] gap-y-[32px] max-900:grid-cols-2 max-900:gap-x-[16px]">
                   {newest.map((p) => (
-                    <SapilProductCard key={p.id} product={p} wishlist={false} quickView={false} imageSizes="(max-width: 900px) 50vw, 25vw" />
+                    <SapilProductCard key={p.id} product={p} wishlist={false} quickView={false} imageSizes="(max-width: 900px) 50vw, 25vw" promoPrice={cardOffer(p.id).promoPrice} />
                   ))}
                 </div>
               </section>

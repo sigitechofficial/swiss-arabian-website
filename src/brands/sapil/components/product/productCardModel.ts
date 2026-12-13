@@ -90,11 +90,29 @@ export type SapilCardModel = {
   unavailable: boolean;
 };
 
-/** Shared product summary → the design-system `ProductCard`'s values. */
-export function toSapilCardModel(product: ProductSummary, t: SapilTranslator, locale: ShopLocale): SapilCardModel {
+/**
+ * Shared product summary → the design-system `ProductCard`'s values.
+ *
+ * `offerPrice` (D56): the price after an automatic product discount (contract C5), already checked
+ * by the shared `promoPriceBelow` against the product's price, as SA's cards do. The card then
+ * reads that price, with the price before it (the compare-at price when also marked down) struck.
+ */
+export function toSapilCardModel(
+  product: ProductSummary,
+  t: SapilTranslator,
+  locale: ShopLocale,
+  offerPrice?: number | null,
+): SapilCardModel {
   // No price, or no known currency: the card reads "unavailable", never a price in a guessed currency.
   const money = productPrice(product);
   const off = discountPercent(product);
+  if (money != null && offerPrice != null) {
+    return {
+      ...toSapilCardModel(product, t, locale),
+      price: formatSapilPrice(offerPrice, money.currency, locale),
+      was: formatSapilPrice(product.markdown?.compareAtPrice ?? money.amount, money.currency, locale),
+    };
+  }
   return {
     name: product.title,
     href: `/products/${product.slug}`,

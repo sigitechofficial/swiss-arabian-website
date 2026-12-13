@@ -1,5 +1,6 @@
 "use client";
 
+import { useCardOffers } from "@/features/promotions/hooks/useCardOffers";
 import { useRef } from "react";
 import { useRecentlyViewedProducts } from "@/features/promotions/hooks/useRecentlyViewedProducts";
 import { WishlistStatusScope } from "@/features/wishlist/components/WishlistStatusScope";
@@ -20,6 +21,8 @@ export function PdpRecentlyViewed({ excludeProductId }: { excludeProductId: stri
   const t = useSapilCopy();
   const railRef = useRef<HTMLDivElement>(null);
   const { products } = useRecentlyViewedProducts(excludeProductId, 8);
+  // D56: the automatic-discount price per card, one discovery request for the rail (as SA).
+  const cardOffer = useCardOffers(products.map((product) => product.id));
   if (!products.length) return null;
   return (
     <section aria-labelledby="recently-viewed-heading" className={SECTION_PAD}>
@@ -39,7 +42,7 @@ export function PdpRecentlyViewed({ excludeProductId }: { excludeProductId: stri
             className="grid grid-flow-col auto-cols-[calc((100%-72px)/4)] gap-[24px] overflow-x-auto snap-x snap-mandatory [scrollbar-width:none] [&::-webkit-scrollbar]:hidden pb-[4px] [&>*]:snap-start max-1100:auto-cols-[calc((100%-48px)/3)] max-900:auto-cols-[calc(50%-8px)] max-900:gap-[16px]"
           >
             {products.map((product) => (
-              <SapilProductCard key={product.id} product={product} imageSizes={RAIL_SIZES} />
+              <SapilProductCard key={product.id} product={product} imageSizes={RAIL_SIZES} promoPrice={cardOffer(product.id).promoPrice} />
             ))}
           </div>
         </WishlistStatusScope>

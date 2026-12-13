@@ -26,6 +26,9 @@ import { PdpInstalments } from "./PdpInstalments";
 import { PdpOffers } from "./PdpOffers";
 import { PdpShare } from "./PdpShare";
 import { SapilStockAlert } from "./SapilStockAlert";
+import { promoPriceBelow } from "@/features/catalog/components/MarkdownPrice";
+import { usePromotionDiscovery } from "@/features/promotions/hooks/usePromotionDiscovery";
+import { promoPriceForProduct } from "@/features/promotions/types/discovery";
 import { canBuyNow } from "@/features/catalog/utils/productPrice";
 
 /**
@@ -67,6 +70,10 @@ export function PdpBuyBox({
 }) {
   const t = useSapilCopy();
   const purchase = useProductPurchase(product, cartLine);
+  // D56: the price after an automatic product discount (contract C5), from the same discovery query
+  // as the offers card below (cached, no second request), checked by the shared rule as on SA.
+  const discovery = usePromotionDiscovery(product.id ? [product.id] : []).data;
+  const offerPrice = promoPriceBelow(product.price, promoPriceForProduct(discovery, product.id));
   const [status, setStatus] = useState("");
   useResetOnChange(product.slug, () => setStatus(""));
 
@@ -122,13 +129,15 @@ export function PdpBuyBox({
         </div>
       ) : null}
       <div className="flex items-center flex-wrap gap-[14px] mt-[16px] mb-[14px]">
-        <span className="text-[34px] font-[700] tracking-[-.02em] tabular-nums">
-          {product.price == null ? t("product.unavailable") : money(product.price)}
+        <span className="text-[34px] font-[700] tracking-[-.02em] tabular-nums" data-promo-price={offerPrice != null ? "" : undefined}>
+          {product.price == null ? t("product.unavailable") : money(offerPrice ?? product.price)}
         </span>
-        {product.markdown && product.price != null ? (
+        {product.price != null && (offerPrice != null || product.markdown) ? (
+          // With an automatic product discount (D56, contract C5) the price before it is struck: the
+          // compare-at price when also marked down, as the shared PromoPrice does on Swiss Arabian.
           <s className="text-[20px] text-sapil-muted font-[500]">
             <span className="sr-only">{t("product.was")} </span>
-            {money(product.markdown.compareAtPrice)}
+            {money(product.markdown?.compareAtPrice ?? product.price)}
           </s>
         ) : null}
       </div>

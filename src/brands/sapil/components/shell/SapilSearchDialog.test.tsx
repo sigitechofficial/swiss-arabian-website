@@ -15,8 +15,18 @@ vi.mock("@/features/search/hooks/useNewLaunchesPreview", () => ({ useNewLaunches
 vi.mock("@/features/search/hooks/useCatalogSearch", () => ({
   useCatalogSearch: () => ({ items: [], total: 0, isLoading: false, isFetching: false, isError: false, tooShort: false }),
 }));
+// D56: one discovery request for the sheet's cards; each card gets its automatic-discount price.
+const offers = vi.hoisted(() => ({ ids: [] as string[][], promo: {} as Record<string, number> }));
+vi.mock("@/features/promotions/hooks/useCardOffers", () => ({
+  useCardOffers: (ids: string[]) => {
+    offers.ids.push(ids);
+    return (id: string) => ({ promotionBadge: null, promotionLabel: null, promoPrice: offers.promo[id] ?? null });
+  },
+}));
 vi.mock("../product", () => ({
-  SapilProductCard: ({ product }: { product: { title: string } }) => <article>{product.title}</article>,
+  SapilProductCard: ({ product, promoPrice }: { product: { title: string }; promoPrice?: number | null }) => (
+    <article data-promo-price={promoPrice ?? undefined}>{product.title}</article>
+  ),
 }));
 
 const chips = [
@@ -28,6 +38,8 @@ const chips = [
 beforeEach(() => {
   window.localStorage.clear();
   newest.list = [];
+  offers.ids = [];
+  offers.promo = {};
   useUiStore.getState().setSearchOpen(true);
 });
 afterEach(() => {
@@ -62,6 +74,19 @@ describe("Sapil search: an empty field is a place to start (owner 2026-12-13)", 
     const fresh = screen.getByRole("region", { name: "New in" });
     expect(within(fresh).getByText("Rave for Her")).toBeInTheDocument();
     expect(within(fresh).getByRole("link", { name: "See all" })).toHaveAttribute("href", expect.stringContaining("/collections/new-arrivals"));
+  });
+
+  it("passes each card its automatic-discount price from one discovery request (D56)", () => {
+    newest.list = [
+      { id: "1", slug: "rave", title: "Rave for Her", price: 40, currency: "AED" },
+      { id: "2", slug: "amber", title: "Perfume Amber", price: 180, currency: "AED" },
+    ];
+    offers.promo = { "2": 162 };
+    render(<SapilSearchDialog quickLinks={chips} />);
+    const fresh = screen.getByRole("region", { name: "New in" });
+    expect(within(fresh).getByText("Perfume Amber")).toHaveAttribute("data-promo-price", "162");
+    expect(within(fresh).getByText("Rave for Her")).not.toHaveAttribute("data-promo-price");
+    expect(offers.ids.at(-1)).toEqual(["1", "2"]);
   });
 
   it("a market with no quick links and nothing new still gives the hint, nothing empty", () => {

@@ -8,6 +8,7 @@ import { useShopLocale } from "@/lib/i18n/ShopLocaleProvider";
 import { useSapilCopy } from "../../i18n/SapilCopy";
 import { PRODUCT_CARD_ZOOM, ProductCard } from "../../ui";
 import { cx, type SapilTint } from "../../ui/shared";
+import { promoPriceBelow } from "@/features/catalog/components/MarkdownPrice";
 import { toSapilCardModel, type SapilCardModel } from "./productCardModel";
 import { SapilLocaleLink } from "./SapilLocaleLink";
 import { SapilQuickView } from "./SapilQuickView";
@@ -45,6 +46,11 @@ export type SapilProductCardProps = {
   className?: string;
   /** The product's offer line from the grid's discovery answer (QA-103): a filled pill by the price. */
   offerLabel?: string | null;
+  /**
+   * D56: the price after an automatic product discount from the list's discovery
+   * (`useCardOffers(ids)(id).promoPrice`, contract C5); shown only when below the price.
+   */
+  promoPrice?: number | null;
 };
 
 /**
@@ -111,10 +117,12 @@ export function SapilProductCard({
   headingLevel,
   className,
   offerLabel,
+  promoPrice,
 }: SapilProductCardProps) {
   const t = useSapilCopy();
   const locale = useShopLocale();
-  const model = useMemo(() => toSapilCardModel(product, t, locale), [product, t, locale]);
+  const offerPrice = promoPriceBelow(product.price, promoPrice);
+  const model = useMemo(() => toSapilCardModel(product, t, locale, offerPrice), [product, t, locale, offerPrice]);
   const { add, added } = useSapilCardAdd(product, model);
   const [imageFailed, setImageFailed] = useState(false);
   const [quickOpen, setQuickOpen] = useState(false);

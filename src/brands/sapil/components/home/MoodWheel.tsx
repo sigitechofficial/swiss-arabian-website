@@ -1,5 +1,6 @@
 "use client";
 
+import { useCardOffers } from "@/features/promotions/hooks/useCardOffers";
 import { ContentText, useContentLang } from "@/lib/i18n/ContentLanguage";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { resolveCatalogImageUrl } from "@/features/catalog/utils/resolveCatalogImageUrl";
@@ -97,6 +98,8 @@ export function MoodWheel({ eyebrow, heading, spinLabel, moods }: { eyebrow: str
   const spin = () => spinTo(randomOther(current, moods.length), 5, 3.4);
 
   const mood = moods[current];
+  // D56: the automatic-discount price per card, one discovery request for the list (as SA).
+  const cardOffer = useCardOffers(mood.products.slice(0, 3).map(({ product }) => product.id));
   const sellable = mood.products.filter(({ product: p }) => p.isSellable !== false && p.price != null);
   const total = sellable.reduce((s, { product: p }) => s + (p.price ?? 0), 0);
   const currency = sellable[0]?.product.currency;
@@ -191,7 +194,7 @@ export function MoodWheel({ eyebrow, heading, spinLabel, moods }: { eyebrow: str
               {mood.products.slice(0, 3).map(({ product }) => (
                 <div key={product.id} className="max-900:snap-start [&_.sapil-h]:!text-[15px] [&_.tabular-nums]:!text-[15px]">
                   {/* white tiles: the cards sit on the mood's coloured band */}
-                  <SapilProductCard product={product} tile="var(--sapil-card)" quickView={false} imageSizes="(max-width: 900px) 58vw, 16vw" />
+                  <SapilProductCard product={product} tile="var(--sapil-card)" quickView={false} imageSizes="(max-width: 900px) 58vw, 16vw" promoPrice={cardOffer(product.id).promoPrice} />
                 </div>
               ))}
             </div>
@@ -199,7 +202,7 @@ export function MoodWheel({ eyebrow, heading, spinLabel, moods }: { eyebrow: str
             <ul className="hidden max-749:flex flex-col gap-[10px] mb-[24px]">
               {mood.products.slice(0, 3).map(({ product }) => (
                 <li key={product.id} className="bg-sapil-card rounded-[16px] p-[10px] pe-[12px] shadow-sapil">
-                  <SapilProductRow product={product} />
+                  <SapilProductRow product={product} promoPrice={cardOffer(product.id).promoPrice} />
                 </li>
               ))}
             </ul>

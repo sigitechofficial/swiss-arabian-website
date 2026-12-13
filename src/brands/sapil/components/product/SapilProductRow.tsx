@@ -7,6 +7,7 @@ import { useShopLocale } from "@/lib/i18n/ShopLocaleProvider";
 import { useSapilCopy } from "../../i18n/SapilCopy";
 import { Button, PRODUCT_CARD_ZOOM, Price } from "../../ui";
 import { cx, tintValue, type SapilTint } from "../../ui/shared";
+import { promoPriceBelow } from "@/features/catalog/components/MarkdownPrice";
 import { toSapilCardModel } from "./productCardModel";
 import { useSapilCardAdd } from "./SapilProductCard";
 import { SapilLocaleLink } from "./SapilLocaleLink";
@@ -15,10 +16,22 @@ import { SapilLocaleLink } from "./SapilLocaleLink";
  * Compact product row for short lists on phones (e.g. the mood result): small tile,
  * name and price, and a filled "Add" button that adds one to the bag.
  */
-export function SapilProductRow({ product, tile, className }: { product: ProductSummary; tile?: SapilTint; className?: string }) {
+export function SapilProductRow({
+  product,
+  tile,
+  className,
+  promoPrice,
+}: {
+  product: ProductSummary;
+  tile?: SapilTint;
+  className?: string;
+  /** D56: as `SapilProductCard`'s: the automatic product discount's price from the list's discovery. */
+  promoPrice?: number | null;
+}) {
   const t = useSapilCopy();
   const locale = useShopLocale();
-  const model = useMemo(() => toSapilCardModel(product, t, locale), [product, t, locale]);
+  const offerPrice = promoPriceBelow(product.price, promoPrice);
+  const model = useMemo(() => toSapilCardModel(product, t, locale, offerPrice), [product, t, locale, offerPrice]);
   const { add, added } = useSapilCardAdd(product, model);
   const [imageFailed, setImageFailed] = useState(false);
   return (
