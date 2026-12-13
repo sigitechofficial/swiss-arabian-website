@@ -262,7 +262,9 @@
       "bundle.bagPieceGone",
       "catalog.offer.ended",
       "promotions.basis.paid",
-      "promotions.basis.goal"
+      "promotions.basis.goal",
+      "pdp.returns.free",
+      "pdp.returns.window"
     ],
     "sapil:account": [
       "authSlide1Kicker",
@@ -377,7 +379,9 @@
       "cutoffHours",
       "cutoffMinutes",
       "inBag",
-      "perkFreeDeliveryFrom"
+      "perkFreeDeliveryFrom",
+      "perkReturnsFree",
+      "perkReturnsWithin"
     ],
     "sapil:shell": [
       "accountLinkSignedIn",
@@ -956,7 +960,9 @@
       "bundle.bagPieceGone",
       "catalog.offer.ended",
       "promotions.basis.paid",
-      "promotions.basis.goal"
+      "promotions.basis.goal",
+      "pdp.returns.free",
+      "pdp.returns.window"
     ]
   }
 }

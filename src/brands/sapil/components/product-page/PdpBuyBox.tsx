@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, type Ref } from "react";
+import type { ReturnPromise } from "@/features/afterSales/utils/returnPromise";
 import type { CatalogProduct } from "@/features/catalog/constants/catalogProducts";
 import type { DisplayPrice } from "@/features/catalog/utils/displayPrice";
 import { useProductPurchase } from "@/features/catalog/hooks/useProductPurchase";
@@ -45,6 +46,7 @@ export function PdpBuyBox({
   cartLine,
   money,
   displayPrice,
+  returnPromise = null,
   addRowRef,
   concentration,
   share = null,
@@ -63,6 +65,8 @@ export function PdpBuyBox({
   money: (n: number) => string;
   /** This shopper's price (`useProductDisplayPrice`, the one rule, D56); null: unavailable. */
   displayPrice: DisplayPrice | null;
+  /** The market's return promise (`returnPromise`, D133); null: none shown. */
+  returnPromise?: ReturnPromise | null;
   /** the Add to bag row (the sticky bar shows once it scrolls away) */
   addRowRef?: Ref<HTMLDivElement>;
   /** Canonical product address and share image; no share row without it. */
@@ -88,7 +92,7 @@ export function PdpBuyBox({
   const size = metafields?.size?.trim();
   // A product that can't be bought now promises no delivery time (UAE-G846).
   const buyable = canBuyNow(product);
-  const perks = deliveryPerks(shippingPromise, marketDelivery).filter((perk) => buyable || perk.kind !== "days");
+  const perks = deliveryPerks(shippingPromise, marketDelivery, returnPromise).filter((perk) => buyable || perk.kind !== "days");
   // Same-day dispatch cut-off of the market's delivery, counted live (UAE-G105).
   const cutoffMinutes = useMinutesToCutoff(buyable ? shippingPromise?.orderCutoff : null);
   const cutoff = cutoffMinutes == null ? null : cutoffParts(cutoffMinutes);

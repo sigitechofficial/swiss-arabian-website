@@ -1,5 +1,6 @@
 import { serverLocaleConfig } from "@/lib/i18n/serverLocaleConfig";
 import { answerText } from "@/features/seo-faq/seoFaqText";
+import { returnPromise } from "@/features/afterSales/utils/returnPromise";
 import { getTranslator } from "@/lib/i18n/messages";
 import { type ShopLocale, withLocalePrefix } from "@/lib/i18n/localePath";
 import type { OpeningHoursSpecification } from "@/lib/seo/openingHours";
@@ -220,8 +221,10 @@ export function merchantReturnPolicy(
       returnPolicyCategory: "https://schema.org/MerchantReturnNotPermitted",
     };
   }
-  const days = Number(policy.returnWindowDays);
-  if (!Number.isFinite(days) || days <= 0) return undefined;
+  // The same promise the product page shows (D128): one rule for the page and its structured data.
+  const promise = returnPromise(policy);
+  if (!promise) return undefined;
+  const days = promise.days;
   const item = (key: string) => policy.items.find((i) => i.key === key);
   const shippingFee = item("RETURN_SHIPPING_FEE");
   const feeAmount = Number(shippingFee?.values.amount);

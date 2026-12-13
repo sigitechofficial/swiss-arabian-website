@@ -45,6 +45,8 @@ type PdpBuyBoxProps = {
   metafields: StorefrontPdpMetafields | null | undefined;
   daysLine: string | null;
   thresholdLine: string | null;
+  /** The return promise from the market's after-sales policy (D128); null: none. */
+  returnLine?: string | null;
   /** The market delivery's same-day dispatch cut-off (UAE-G105); null = none. */
   orderCutoff?: StorefrontOrderCutoff | null;
   zoneCode: string;
@@ -63,6 +65,7 @@ export function PdpBuyBox({
   metafields,
   daysLine,
   thresholdLine,
+  returnLine = null,
   orderCutoff,
   zoneCode,
   cartLine,
@@ -154,7 +157,7 @@ export function PdpBuyBox({
 
       <EarnPreviewNote preview={earnPreview.preview} />
 
-      {(buyable && daysLine) || thresholdLine || cutoffLine ? (
+      {(buyable && daysLine) || thresholdLine || cutoffLine || returnLine ? (
         <ul className={pdpPromises} role="list">
           {cutoffLine ? (
             <li className={pdpPromise} data-order-cutoff>
@@ -182,6 +185,15 @@ export function PdpBuyBox({
                 <path d="M7.2 10l2 2 3.6-4" />
               </svg>
               <span>{thresholdLine}</span>
+            </li>
+          ) : null}
+          {returnLine ? (
+            <li className={pdpPromise} data-return-promise>
+              <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
+                <path d="M4 8h9a3.5 3.5 0 0 1 0 7H8" />
+                <path d="M7 5 4 8l3 3" />
+              </svg>
+              <span>{returnLine}</span>
             </li>
           ) : null}
         </ul>

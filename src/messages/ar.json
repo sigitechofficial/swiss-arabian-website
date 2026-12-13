@@ -3047,7 +3047,7 @@
   "promotions.companions.summary": "الملخص",
   "pdp.buyBox.notes": "المكونات العطرية المميزة",
   "pdp.shipping.days": "اطلب اليوم — يصلك خلال {days} أيام عمل.",
-  "pdp.shipping.freeOver": "شحن مجاني للطلبات فوق {amount} · إرجاع مجاني خلال 30 يومًا.",
+  "pdp.shipping.freeOver": "شحن مجاني للطلبات فوق {amount}.",
   "promotions.qualify.paymentPending": "اختر طريقة دفع مؤهلة عند الدفع للاستفادة من هذا العرض.",
   "promotions.qualify.shippingPending": "اختر طريقة توصيل مؤهلة عند الدفع للاستفادة من هذا العرض.",
   "promotions.qualify.spendToUnlock": "أنفق {amount} لتحصل على {offer}.",

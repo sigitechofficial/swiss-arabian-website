@@ -132,6 +132,7 @@ export function SapilProductPage({
             cartLine={page.cartLine}
             money={money}
             displayPrice={displayPrice}
+            returnPromise={page.returnPromise}
             addRowRef={addRowRef}
             concentration={detail?.concentration}
             share={share}
