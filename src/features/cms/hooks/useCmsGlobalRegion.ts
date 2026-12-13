@@ -41,6 +41,12 @@ export type AnnouncementItem = { message: string; link: CmsLink | null };
 
 export type AnnouncementBarContent = {
   items: AnnouncementItem[];
+  /**
+   * The language the messages are written in when it is not the page's: the market had no version
+   * in the page's language and the backend served its default language's (owner 2026-12-13).
+   * The line then says so (`lang`), so screen readers read it in that language.
+   */
+  otherLanguage?: string | null;
   rotationIntervalMs: number | null;
   backgroundColor: string | null;
   textColor: string | null;
@@ -88,9 +94,12 @@ export function useAnnouncementBar(): AnnouncementBarContent {
   const threshold = standardFreeOver
     ? formatMoney(standardFreeOver.threshold, currency, { locale, trimWholeAmounts: true })
     : null;
+  const served = data?.page?.locale?.trim().toLowerCase().split(/[-_]/)[0] ?? "";
+  const pageLanguage = locale.trim().toLowerCase().split(/[-_]/)[0] ?? "";
+  const otherLanguage = served && served !== pageLanguage ? served : null;
   return useMemo(
-    () => parseAnnouncementBar(data?.sections ?? [], { freeDeliveryThreshold: threshold }),
-    [data, threshold],
+    () => ({ ...parseAnnouncementBar(data?.sections ?? [], { freeDeliveryThreshold: threshold }), otherLanguage }),
+    [data, threshold, otherLanguage],
   );
 }
 
