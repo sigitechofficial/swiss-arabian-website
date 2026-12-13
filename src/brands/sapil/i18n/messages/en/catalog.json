@@ -77,6 +77,7 @@
   "tierTitle": "Under",
   "tierCount": "{count} real perfumes from {price}. Pick a price and find your next bottle.",
   "tierShopAll": "Shop all {count}",
+  "shopAllPlain": "Shop all",
   "tierDeliveryNoteFrom": "Delivery is free from {price}",
   "tierStickerTop": "{price}+",
   "tierStickerBottom": "ships free",

@@ -340,7 +340,8 @@
     "sapil:catalog": [
       "sortBestMatch",
       "heroEyebrowCategory",
-      "tierDeliveryNoteFrom"
+      "tierDeliveryNoteFrom",
+      "shopAllPlain"
     ],
     "sapil:checkout": [
       "phoneErrorPlain",

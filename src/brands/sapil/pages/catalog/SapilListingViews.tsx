@@ -373,7 +373,8 @@ function PriceEditView({
             listing.toolbar.onToggle("price", value);
             document.querySelector("[data-sapil-toolbar]")?.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
           }}
-          ctaLabel={t("catalog.tierShopAll", { count: listing.total })}
+          // The count only once the list has answered (D107: "Shop all 0" while it loaded).
+          ctaLabel={listing.products ? t("catalog.tierShopAll", { count: listing.total }) : t("catalog.shopAllPlain")}
           ctaHref="#products"
           note={
             Number.isFinite(freeOver) && freeOver > 0
