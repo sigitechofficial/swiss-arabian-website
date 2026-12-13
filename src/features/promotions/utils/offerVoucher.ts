@@ -159,11 +159,25 @@ export function offersLedByProduct(
   return [offers[index], ...offers.slice(0, index), ...offers.slice(index + 1)];
 }
 
+/** The language the "Ends {date}" date is written in: the page's, or English while the sentence is (B15-2). */
+export function endsLineLocale(when: { locale: string; hasOwn?: (key: "promo.endsOn") => boolean }): string {
+  return when.hasOwn && !when.hasOwn("promo.endsOn") ? "en" : when.locale;
+}
+
 export function mapDiscoveryOffers(
   offers: DiscoveryOffer[],
   t: Translator,
   /** The market clock and page language, for each offer's end date (UAE-G103); none, no end date. */
-  when?: { timeZone: string; locale: string },
+  when?: {
+    timeZone: string;
+    locale: string;
+    /**
+     * Whether the page's language has its own "Ends {date}". Without it the line is the English
+     * sentence with the date in English too, whole ("Ends 18 December"), never an Arabic date inside
+     * English (B15-2: "18 ديسمبر Ends").
+     */
+    hasOwn?: (key: "promo.endsOn") => boolean;
+  },
   /** The server's spend-goal progress per offer (UAE-G448) and the money format; none, no bars. */
   spend?: {
     progress: OfferSpendProgress[];
@@ -174,7 +188,7 @@ export function mapDiscoveryOffers(
     (spend?.progress ?? []).map((row) => [row.campaignCode.toUpperCase(), row]),
   );
   return offers.map((offer, index) => {
-    const endDay = when ? offerEndDay(offer.endsAt, when.timeZone, when.locale) : null;
+    const endDay = when ? offerEndDay(offer.endsAt, when.timeZone, endsLineLocale(when)) : null;
     const icon = offerIcon(offer);
     const badge = offer.badge.trim();
     const title = badge || offer.publicTitle.trim();

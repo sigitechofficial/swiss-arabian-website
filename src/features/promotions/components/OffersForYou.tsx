@@ -1,7 +1,7 @@
 "use client";
 
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
-import { useShopLocale } from "@/lib/i18n/ShopLocaleProvider";
+import { useShopHasOwnText, useShopLocale } from "@/lib/i18n/ShopLocaleProvider";
 import { useMarketTimeZone } from "@/lib/storefront/MarketTimeZoneProvider";
 import { dir as textDirection, type ShopLocale } from "@/lib/i18n/locales";
 import { useEffect, useId, useState, type RefObject } from "react";
@@ -39,6 +39,7 @@ export function OffersForYou({
   const t = useShopCopy();
   const locale = useShopLocale();
   const marketZone = useMarketTimeZone();
+  const hasOwn = useShopHasOwnText();
   const hasOffers = Boolean(discovery?.offers.length);
   // The server measures each spend goal on the shopper's bag plus this product (UAE-G448).
   const spend = useOfferSpendProgress(product.sku, Math.max(1, quantity), hasOffers);
@@ -46,7 +47,7 @@ export function OffersForYou({
     ? mapDiscoveryOffers(
         offersLedByProduct(discovery.offers, discovery.productBadges, product.id),
         t,
-        { timeZone: discovery.timeZone ?? marketZone, locale },
+        { timeZone: discovery.timeZone ?? marketZone, locale, hasOwn },
         { progress: spend.data ?? [], fmt: (amount, currency) => formatMoney(amount, currency) },
       )
     : [];

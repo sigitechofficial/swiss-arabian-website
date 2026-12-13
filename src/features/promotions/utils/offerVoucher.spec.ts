@@ -16,6 +16,15 @@ describe("offer end date on the offer cards (UAE-G103)", () => {
     expect(card.ends).toBe("promo.endsOn:8 December");
   });
 
+  it("a language without its own \"Ends {date}\" gets the English sentence with an English date, whole (B15-2)", () => {
+    const at = "2026-12-17T21:30:00.000Z";
+    const without = mapDiscoveryOffers(offer(at), t, { timeZone: "Asia/Dubai", locale: "ar", hasOwn: () => false });
+    expect(without[0].ends).toBe("promo.endsOn:18 December");
+    // A third language that has the sentence: its own date.
+    const own = mapDiscoveryOffers(offer(at), t, { timeZone: "Asia/Dubai", locale: "fr", hasOwn: () => true });
+    expect(own[0].ends).toBe("promo.endsOn:18 décembre");
+  });
+
   it("leaves it out for an offer with no end date, or when no clock is given", () => {
     expect(mapDiscoveryOffers(offer(null), t, { timeZone: "Asia/Dubai", locale: "en" })[0].ends).toBeUndefined();
     expect(mapDiscoveryOffers(offer("2026-12-07T21:30:00.000Z"), t)[0].ends).toBeUndefined();
