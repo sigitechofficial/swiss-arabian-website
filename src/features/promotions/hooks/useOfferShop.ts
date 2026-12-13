@@ -33,7 +33,48 @@ export type OfferShopGroup = {
   requiredQuantity: number | null;
   selectionMode: "replace" | "many";
   products: OfferShopProduct[];
+  /**
+   * O1: the shopper's bag pieces that already count for this group (the server asks the engine).
+   * `filled` counts only pieces that can still be bought; an out-of-stock one has `inStock: false`.
+   */
+  inBag?: OfferShopInBag | null;
 };
+
+export type OfferShopInBagLine = {
+  sku: string;
+  productId: string | null;
+  name: string | null;
+  imageUrl: string | null;
+  quantity: number;
+  inStock: boolean;
+};
+
+export type OfferShopInBag = { filled: number; lines: OfferShopInBagLine[] };
+
+/** How many of the group's places the bag already fills. */
+export function bagFilled(group: OfferShopGroup): number {
+  return Math.max(0, group.inBag?.filled ?? 0);
+}
+
+/**
+ * O1: picks never exceed what a group still needs once its bag pieces count (picks restored from
+ * this session, or made before the bag changed in another tab).
+ */
+export function trimToRoom(groups: OfferShopGroup[], rows: OfferSelection[]): OfferSelection[] {
+  const room = new Map(
+    groups.map((group) => [
+      group.id,
+      group.requiredQuantity == null ? Number.POSITIVE_INFINITY : group.requiredQuantity - bagFilled(group),
+    ]),
+  );
+  return rows.flatMap((row) => {
+    const left = room.get(row.groupId) ?? 0;
+    if (left <= 0) return [];
+    const quantity = Math.min(row.quantity, left);
+    room.set(row.groupId, left - quantity);
+    return [{ ...row, quantity }];
+  });
+}
 
 /** Wording the offer itself carries (set in the admin, in the page's language). */
 export type OfferShopCopy = {
@@ -76,6 +117,8 @@ export type OfferPreview = {
   totalAmount?: string | null;
   message: string;
   readyToAdd: boolean;
+  /** O1: the amounts are the bag plus the picks (the page was asked with the bag). */
+  includesBag?: boolean;
   unavailable: Array<{ groupId: string; sku: string }>;
 };
 
@@ -188,7 +231,9 @@ export type OfferShopState = ReturnType<typeof useOfferShop>;
  * and adding every pick to the bag in one go (then the bag opens).
  */
 export function useOfferShop(code: string) {
-  const [selections, setSelections] = useState<OfferSelection[]>([]);
+  // The shopper's picks as made; `selections` (below) keeps them to what the groups still need once
+  // the bag's pieces count (O1), so a bag re-read trims them without another render.
+  const [rawSelections, setSelections] = useState<OfferSelection[]>([]);
   // QA-116: a quote belongs to the picks it was asked for (`key`). A newer pick makes it stale:
   // its figures stay with a sweep, but its words and "ready" never stand for the new picks, and a
   // late answer for older picks never replaces a newer one.
@@ -200,23 +245,36 @@ export function useOfferShop(code: string) {
   const locale = useShopLocale();
   const setCartFromApi = useCartStore((state) => state.setCartFromApi);
   const cartId = useCartStore((state) => state.cartId);
+  // O1: the bag's contents, so the page re-reads which pieces are already in it when the bag
+  // changes here; another tab's change is read on focus.
+  const bagSignature = useCartStore((state) =>
+    state.lines.map((line) => `${line.variantId}:${line.quantity}`).join(","),
+  );
   const setCartOpen = useUiStore((state) => state.setCartOpen);
   const zoneCode = useUiStore((state) => state.catalogContext?.zoneCode) ?? "";
   const currency = useMarketCurrency();
 
   // Offer page data (market + locale scoped); React Query owns loading/error.
   const shopQuery = useQuery({
-    queryKey: promotionKeys.offerShop(code, zoneCode, locale),
+    queryKey: [...promotionKeys.offerShop(code, zoneCode, locale), cartId ?? "", bagSignature],
     queryFn: () => {
-      const params = storefrontCartQuery();
+      const params = storefrontCartQuery({ cartId });
       params.set("locale", locale);
       return shopperGet<OfferShopPayload | { available: false }>(
         `/storefront/promotions/offers/${encodeURIComponent(code)}?${params.toString()}`,
       );
     },
     enabled: Boolean(zoneCode),
+    // The shopper may have changed the bag in another tab.
+    refetchOnWindowFocus: true,
+    // Keep showing the page while the bag is re-read.
+    placeholderData: (previous) => previous,
   });
   const shop = shopQuery.data && "offer" in shopQuery.data ? shopQuery.data : null;
+  const selections = useMemo(
+    () => (shop ? trimToRoom(shop.groups, rawSelections) : rawSelections),
+    [shop, rawSelections],
+  );
   const missing = shopQuery.isSuccess && !shop;
   const loadError = shopQuery.isError;
 
@@ -224,7 +282,7 @@ export function useOfferShop(code: string) {
   // the offer loads; the query only runs in the browser.
   const selectionsKey = shop ? storageKey(shop.offer.marketCode, code) : "";
   useResetOnChange(selectionsKey, () => {
-    setSelections(shop ? keepSellable(shop.groups, readSelections(selectionsKey)) : []);
+    setSelections(shop ? trimToRoom(shop.groups, keepSellable(shop.groups, readSelections(selectionsKey))) : []);
     setFetchedPreview(null);
   });
 
@@ -254,7 +312,7 @@ export function useOfferShop(code: string) {
     const key = selectionKey(selections);
     latestKey.current = key;
     const handle = window.setTimeout(() => {
-      const params = storefrontCartQuery();
+      const params = storefrontCartQuery({ cartId });
       shopperPost<OfferPreview | { available: false }>(
         `/storefront/promotions/offers/${encodeURIComponent(code)}/preview?${params.toString()}`,
         { locale, selections },
@@ -276,7 +334,7 @@ export function useOfferShop(code: string) {
         });
     }, 350);
     return () => window.clearTimeout(handle);
-  }, [shop, selections, code, locale]);
+  }, [shop, selections, code, locale, cartId]);
 
   // No picks, no price preview (an older preview must not linger). `preview` is the quote for the
   // current picks only; `shownPreview` keeps the last one's figures while a newer one is on its way.
@@ -321,11 +379,13 @@ export function useOfferShop(code: string) {
    */
   function choose(group: OfferShopGroup, product: OfferShopProduct) {
     if (!product.inStock) return;
-    setSelections((current) => {
+    setSelections((raw) => {
+      const current = shop ? trimToRoom(shop.groups, raw) : raw;
       if (group.selectionMode === "replace") {
         return [...current.filter((row) => row.groupId !== group.id), { groupId: group.id, sku: product.sku, quantity: 1 }];
       }
-      const inGroup = current.filter((row) => row.groupId === group.id).reduce((sum, row) => sum + row.quantity, 0);
+      const inGroup =
+        bagFilled(group) + current.filter((row) => row.groupId === group.id).reduce((sum, row) => sum + row.quantity, 0);
       if (group.requiredQuantity != null && inGroup >= group.requiredQuantity) return current;
       const existing = current.find((row) => row.groupId === group.id && row.sku === product.sku);
       return existing
@@ -337,8 +397,8 @@ export function useOfferShop(code: string) {
 
   /** Takes ONE piece of a pick back out (QA-117); the pick goes when none is left. */
   function removeSelection(groupId: string, sku: string) {
-    setSelections((current) =>
-      current.flatMap((item) => {
+    setSelections((raw) =>
+      (shop ? trimToRoom(shop.groups, raw) : raw).flatMap((item) => {
         if (item.groupId !== groupId || item.sku !== sku) return [item];
         return item.quantity > 1 ? [{ ...item, quantity: item.quantity - 1 }] : [];
       }),
@@ -360,6 +420,9 @@ export function useOfferShop(code: string) {
         cartId,
       );
       setCartFromApi(cart);
+      // The picks are in the bag now; the page re-reads them as "In your bag".
+      setSelections([]);
+      setFetchedPreview(null);
       setCartOpen(true);
       track("promotion_multi_add");
     } catch {
@@ -369,10 +432,12 @@ export function useOfferShop(code: string) {
     }
   }
 
+  /** Picks plus the bag's pieces that count (O1). */
+  const groupHave = (group: OfferShopGroup) =>
+    bagFilled(group) +
+    selections.filter((row) => row.groupId === group.id).reduce((sum, row) => sum + row.quantity, 0);
   const groupFilled = (group: OfferShopGroup) => {
-    const have = selections
-      .filter((row) => row.groupId === group.id)
-      .reduce((sum, row) => sum + row.quantity, 0);
+    const have = groupHave(group);
     return group.requiredQuantity ? have >= group.requiredQuantity : have > 0;
   };
   const isSelected = (groupId: string, sku: string) =>
@@ -394,6 +459,10 @@ export function useOfferShop(code: string) {
     pickedCount,
     addSelected,
     groupFilled,
+    groupHave,
+    bagFilled,
+    /** O1: the bag's pieces are changed in the bag, not here. */
+    openBag: () => setCartOpen(true),
     isSelected,
     unfilled,
     activeId,

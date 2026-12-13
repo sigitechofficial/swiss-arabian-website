@@ -114,6 +114,9 @@ describe("SapilOfferPage", () => {
     removeSelection: vi.fn(),
     addSelected: vi.fn(),
     groupFilled: () => false,
+    groupHave: (g: { inBag?: { filled: number } | null }) => g.inBag?.filled ?? 0,
+    bagFilled: (g: { inBag?: { filled: number } | null }) => g.inBag?.filled ?? 0,
+    openBag: vi.fn(),
     isSelected: () => false,
     pickedCount: () => 0,
     unfilled: [group],
@@ -142,6 +145,30 @@ describe("SapilOfferPage", () => {
     await renderSapil(<SapilOfferPage code="TRIO" />);
     expect(screen.getAllByRole("link", { name: /For her/ }).filter((link) => link.getAttribute("href") === "#offer-group-g1")).toHaveLength(3);
     expect(screen.getByText("Add 3 more to unlock: Save 20%")).toBeInTheDocument();
+  });
+
+  it("O1: a piece already in the bag fills its place, and an out-of-stock one asks for another", async () => {
+    const minis = {
+      ...group,
+      requiredQuantity: 3,
+      selectionMode: "many",
+      inBag: {
+        filled: 1,
+        lines: [
+          { sku: "M1", productId: "M1", name: "Mini One", imageUrl: null, quantity: 1, inStock: true },
+          { sku: "GONE", productId: "G", name: "Gone Mini", imageUrl: null, quantity: 1, inStock: false },
+        ],
+      },
+    };
+    const openBag = vi.fn();
+    state.offer = { ...offerBase, openBag, shop: { ...offerBase.shop, groups: [minis] }, unfilled: [minis] };
+    await renderSapil(<SapilOfferPage code="TRIO" />);
+    const tile = screen.getByRole("button", { name: /Mini One, In your bag/ });
+    expect(screen.getByText("Add 2 more to unlock: Save 20%")).toBeInTheDocument();
+    expect(screen.getAllByRole("link", { name: /For her/ }).filter((link) => link.getAttribute("href") === "#offer-group-g1")).toHaveLength(2);
+    expect(screen.getByText(/Gone Mini in your bag is out of stock/)).toBeInTheDocument();
+    tile.click();
+    expect(openBag).toHaveBeenCalled();
   });
 
   it("says when the offer does not run in the market", async () => {
