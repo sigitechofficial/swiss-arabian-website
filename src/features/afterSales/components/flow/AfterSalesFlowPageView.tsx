@@ -1,6 +1,7 @@
 "use client";
 
 import { useFailureToast } from "@/components/ui/Toaster";
+import { afterSalesSentCopy } from "@/features/afterSales/utils/afterSalesSent";
 import { Check, Minus, Plus } from "lucide-react";
 import { useEffect, useRef, type ReactNode } from "react";
 import { PageLoading } from "@/components/ui/PageLoading";
@@ -41,7 +42,7 @@ import { useAfterSalesFlow, useAfterSalesFlowTarget, type AfterSalesFlow } from 
 import type { AfterSalesKind, ExchangeOption } from "../../types/afterSales";
 import { distinctVariantName, lineOptions, reasonCodesFor } from "../../utils/afterSalesFlow";
 import { flowBlockedKey, flowStepKey, unitDifferenceText } from "../../utils/afterSalesFlowCopy";
-import { afterSalesOptionLabel, afterSalesStatusLabel } from "../../utils/eligibility";
+import { afterSalesOptionLabel } from "../../utils/eligibility";
 import { returnEstimateView } from "../../utils/returnEstimateView";
 import { BusyLabel } from "@/components/ui/BusyContent";
 
@@ -169,10 +170,10 @@ function FlowScreen({ target, initialKind }: { target: ReturnOrderTarget; initia
             </span>
             <p className={accountEyebrow}>{t("afterSales.flow.done.number", { number: flow.result.requestNumber })}</p>
             <h1 ref={headingRef} tabIndex={-1} className={`${pageTitle} outline-none`}>
-              {flow.result.kind === "return" ? t("afterSales.flow.done.returnTitle") : t("afterSales.flow.done.exchangeTitle")}
+              {afterSalesSentCopy(flow.result.kind, flow.result.status, t).title}
             </h1>
             <p className={`${accountLede} mx-auto`}>
-              {afterSalesStatusLabel(flow.result.status, t)}. {t("afterSales.flow.done.body")}
+              {afterSalesSentCopy(flow.result.kind, flow.result.status, t).next}
             </p>
             <div className="mt-6 flex flex-wrap justify-center gap-3">
               <LocaleLink href={back} className={accountPrimaryCta}>

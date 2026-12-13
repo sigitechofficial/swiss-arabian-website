@@ -268,7 +268,14 @@
       "checkout.haveAccount",
       "checkout.signIn",
       "auth.bagMerged",
-      "checkout.confirmation.receiptNotEmailed"
+      "checkout.confirmation.receiptNotEmailed",
+      "afterSales.flow.done.returnTitle.approved",
+      "afterSales.flow.done.returnTitle.declined",
+      "afterSales.flow.done.exchangeTitle.approved",
+      "afterSales.flow.done.exchangeTitle.declined",
+      "afterSales.flow.done.next.approved",
+      "afterSales.flow.done.next.review",
+      "afterSales.flow.done.next.declined"
     ],
     "sapil:account": [
       "authSlide1Kicker",
@@ -974,7 +981,14 @@
       "checkout.haveAccount",
       "checkout.signIn",
       "auth.bagMerged",
-      "checkout.confirmation.receiptNotEmailed"
+      "checkout.confirmation.receiptNotEmailed",
+      "afterSales.flow.done.returnTitle.approved",
+      "afterSales.flow.done.returnTitle.declined",
+      "afterSales.flow.done.exchangeTitle.approved",
+      "afterSales.flow.done.exchangeTitle.declined",
+      "afterSales.flow.done.next.approved",
+      "afterSales.flow.done.next.review",
+      "afterSales.flow.done.next.declined"
     ]
   }
 }

@@ -1,6 +1,7 @@
 "use client";
 
 import { useFailureToast } from "@/components/ui/Toaster";
+import { afterSalesSentCopy } from "@/features/afterSales/utils/afterSalesSent";
 import { useEffect, useRef, type ReactNode } from "react";
 import type { ReturnOrderTarget } from "@/features/afterSales/hooks/useAfterSales";
 import {
@@ -11,7 +12,7 @@ import {
 import type { AfterSalesKind, ExchangeOption } from "@/features/afterSales/types/afterSales";
 import { flowBlockedKey, flowStepKey, unitDifferenceText } from "@/features/afterSales/utils/afterSalesFlowCopy";
 import { distinctVariantName, lineOptions, reasonCodesFor } from "@/features/afterSales/utils/afterSalesFlow";
-import { afterSalesOptionLabel, afterSalesStatusLabel } from "@/features/afterSales/utils/eligibility";
+import { afterSalesOptionLabel } from "@/features/afterSales/utils/eligibility";
 import { returnEstimateView } from "@/features/afterSales/utils/returnEstimateView";
 import { useShopLocale } from "@/lib/i18n/ShopLocaleProvider";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
@@ -118,10 +119,10 @@ function FlowScreen({ target, initialKind }: { target: ReturnOrderTarget; initia
             tabIndex={-1}
             className="font-sapil-display font-[400] text-[clamp(34px,4vw,52px)] leading-[1.05] mt-[10px] mb-[12px] outline-none"
           >
-            {flow.result.kind === "return" ? t("afterSales.flow.done.returnTitle") : t("afterSales.flow.done.exchangeTitle")}
+            {afterSalesSentCopy(flow.result.kind, flow.result.status, t).title}
           </h1>
           <p className="text-sapil-ink-2 max-w-[62ch]">
-            {afterSalesStatusLabel(flow.result.status, t)}. {t("afterSales.flow.done.body")}
+            {afterSalesSentCopy(flow.result.kind, flow.result.status, t).next}
           </p>
           <div className="flex flex-wrap gap-[10px] mt-[24px]">
             <Button href={back} LinkComponent={SapilLink}>
