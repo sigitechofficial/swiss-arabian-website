@@ -202,8 +202,8 @@ export function mapDiscoveryOffers(
         .map((line) => line.trim())
         .find((line) => line && !sameOfferCopy(line, title) && !sameOfferCopy(line, headline));
     const spendProgress = progressByCode.get(offer.campaignCode.toUpperCase());
-    const action = offer.shopOfferAvailable && offer.shopOfferPath
-      ? { label: offer.details.ctaLabel || t("promo.buildSet"), href: offer.shopOfferPath }
+    const action = offer.destination.path
+      ? { label: offer.details.ctaLabel || t("promo.buildSet"), href: offer.destination.path }
       : undefined;
     return {
       id: offer.campaignCode,

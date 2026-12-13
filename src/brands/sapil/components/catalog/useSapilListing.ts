@@ -37,7 +37,10 @@ export function useSapilListing({
   initialZoneCode,
   ceiling,
   include,
+  keep: keepExtra,
 }: {
+  /** Address parameters kept on every change (O5: an offer list keeps `offer`). */
+  keep?: Record<string, string>;
   source: CatalogListingSource;
   listingQuery: CatalogListingQuery;
   initialListing?: ProductListResult | null;
@@ -59,7 +62,11 @@ export function useSapilListing({
         : listingQuery,
     [ceiling, listingQuery],
   );
-  const keep = useMemo(() => (ceiling != null ? { under: String(ceiling) } : undefined), [ceiling]);
+  const keepKey = keepExtra ? new URLSearchParams(keepExtra).toString() : "";
+  const keep = useMemo(() => {
+    const kept = { ...Object.fromEntries(new URLSearchParams(keepKey)), ...(ceiling != null ? { under: String(ceiling) } : {}) };
+    return Object.keys(kept).length ? kept : undefined;
+  }, [ceiling, keepKey]);
   const plp = useCatalogPlp(source, query, initialListing, initialZoneCode);
   const nav = useListingNavigation(query, keep);
 

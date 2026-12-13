@@ -96,7 +96,10 @@ export function ProductCatalogView({
   onLoadMore,
   loadFailed = false,
   onRetry,
+  keep,
 }: {
+  /** Address parameters kept on every filter, sort or page change (O5: `offer`). */
+  keep?: Record<string, string>;
   /** The live products could not be loaded (store unreachable): show an error with a retry. */
   loadFailed?: boolean;
   onRetry?: () => void;
@@ -119,7 +122,7 @@ export function ProductCatalogView({
   isFetchingNextPage?: boolean;
   onLoadMore?: () => void;
 }) {
-  const listingNavigation = useListingNavigation(listingQuery);
+  const listingNavigation = useListingNavigation(listingQuery, keep);
   const { pathname } = listingNavigation;
   const copy = useShopCopy();
   const urlDriven = Boolean(listingQuery);

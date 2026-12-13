@@ -314,7 +314,7 @@ describe("P7 stacking presentation", () => {
       promotions: promo,
       offers: [],
       progress: {
-        primary: { campaignCode: "MUSK", mechanic: "QUANTITY", message: "Add 2 more items to get 10% off." },
+        primary: { campaignCode: "MUSK", mechanic: "QUANTITY", destination: { kind: "page", path: "/offers/MUSK" }, message: "Add 2 more items to get 10% off." },
         primaryProgress: null,
         unlockedSummary: null,
         unlocked: [],

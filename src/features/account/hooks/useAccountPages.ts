@@ -111,7 +111,8 @@ export function useChangePassword(
       form.reset();
       setDone(true);
       if (options.onDone) options.onDone();
-      else toast(copy("account.security.updated"), "success");
+      // Read on the sign-in page the shopper is sent to next.
+      else toast(copy("account.security.updated"), "success", undefined, { nextPage: true });
       endSession();
       router.push("/login?returnTo=/account/profile");
     } catch (error) {

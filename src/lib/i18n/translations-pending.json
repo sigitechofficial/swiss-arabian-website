@@ -257,7 +257,10 @@
       "market.countryPrompt.close",
       "promotions.goals.more",
       "promo.unlocksWithThis",
-      "format.dayRange"
+      "format.dayRange",
+      "bundle.inYourBag",
+      "bundle.bagPieceGone",
+      "catalog.offer.ended"
     ],
     "sapil:account": [
       "authSlide1Kicker",
@@ -946,7 +949,10 @@
       "market.countryPrompt.close",
       "promotions.goals.more",
       "promo.unlocksWithThis",
-      "format.dayRange"
+      "format.dayRange",
+      "bundle.inYourBag",
+      "bundle.bagPieceGone",
+      "catalog.offer.ended"
     ]
   }
 }

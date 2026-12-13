@@ -27,7 +27,6 @@ export function OfferShop({ code }: { code: string }) {
   if (offer.status === "missing" || !offer.shop) return <p>This is not available in your market.</p>;
   const shop = offer.shop;
   const {
-    selections,
     productsBySku,
     currency,
     choose,
@@ -35,7 +34,6 @@ export function OfferShop({ code }: { code: string }) {
     addSelected,
     groupFilled,
     unfilled,
-    activeId,
     ready,
     subtotal,
     savingRows,
@@ -54,14 +52,7 @@ export function OfferShop({ code }: { code: string }) {
     .filter((part, index, parts): part is string => Boolean(part) && parts.indexOf(part) === index)
     .map((part, index, parts) => (index < parts.length - 1 ? part.replace(/[.。]$/u, "") : part))
     .join(" · ");
-  // QA-104: progress counts pieces ("Picked 1 of 3"), not the admin's group names in caps.
-  const required = shop.groups.reduce((sum, group) => sum + (group.requiredQuantity ?? 1), 0);
-  const picked = shop.groups.reduce((sum, group) => {
-    const chosen = selections
-      .filter((row) => row.groupId === group.id)
-      .reduce((count, row) => count + row.quantity, 0);
-    return sum + Math.min(chosen, group.requiredQuantity ?? 1);
-  }, 0);
+  const { required, picked, goneFromBag } = offer;
   // QA-108: always say what is left and what it unlocks ("Add 2 more to unlock: Save 15% on the
   // bundle"), whatever other offers show; the disabled button points here.
   // QA-116: our own wording until the quote for these very picks is back; never the last quote's
@@ -92,22 +83,34 @@ export function OfferShop({ code }: { code: string }) {
               {/* QA-104/106: one tile per piece a group needs ("any 3 minis" = 3 tiles; a mixed set =
                   one per group), so every pick shows and each can be removed. */}
               <ol className="m-0 mt-3.5 flex list-none gap-3 overflow-x-auto p-0 pb-1">
-                {shop.groups.flatMap((group) => {
-                  const picks = selections
-                    .filter((row) => row.groupId === group.id)
-                    .flatMap((row) => Array.from({ length: Math.max(1, row.quantity) }, () => row));
-                  const size = Math.max(group.requiredQuantity ?? 1, 1);
-                  return Array.from({ length: size }, (_, index) => ({
-                    group,
-                    chosen: picks[index],
-                    index,
-                    firstEmpty: index === picks.length,
-                  }));
-                }).map(({ group, chosen, index, firstEmpty }) => {
+                {offer.trayPlaces.map(({ group, bagPiece, chosen, index, current }) => {
                   const product = chosen
                     ? productsBySku.get(`${group.id}:${chosen.sku}`)
                     : undefined;
-                  const current = activeId === group.id && !chosen && firstEmpty;
+                  if (bagPiece) {
+                    return (
+                      <li key={`${group.id}:${index}`} className="w-[5.75rem] shrink-0 min-[560px]:w-[7.25rem]" data-in-bag={bagPiece.sku}>
+                        <button
+                          type="button"
+                          className="relative block w-full cursor-pointer border-0 bg-transparent p-0 text-inherit"
+                          onClick={offer.openBag}
+                          aria-label={`${bagPiece.name ?? bagPiece.sku}, ${t("bundle.inYourBag")}. ${t("bundle.changeInBag")}`}
+                        >
+                          <span className="grid size-[5.75rem] place-items-center overflow-hidden rounded-xl border border-[#d8cbbd] bg-[#faf7f2] min-[560px]:size-[7.25rem]">
+                            {bagPiece.imageUrl ? (
+                              <MediaImage className="h-full w-full object-contain p-1.5" src={bagPiece.imageUrl} alt="" width={96} height={96} />
+                            ) : null}
+                          </span>
+                          <span className="absolute inset-x-1 bottom-1 rounded-full bg-white/90 px-1.5 py-0.5 text-center text-[11px] leading-tight font-semibold text-[#3d3834]">
+                            {t("bundle.inYourBag")}
+                          </span>
+                        </button>
+                        <p className="m-0 mt-2 line-clamp-2 min-h-[2lh] text-center text-caption leading-snug text-[#3d3834]">
+                          {bagPiece.name ?? bagPiece.sku}
+                        </p>
+                      </li>
+                    );
+                  }
                   return (
                     <li key={`${group.id}:${index}`} className="w-[5.75rem] shrink-0 min-[560px]:w-[7.25rem]">
                       {chosen ? (
@@ -177,6 +180,18 @@ export function OfferShop({ code }: { code: string }) {
                   );
                 })}
               </ol>
+              {goneFromBag.map((line) => (
+                <p key={line.sku} className="m-0 mt-2 text-label text-copper" role="status">
+                  {t("bundle.bagPieceGone", { name: line.name ?? line.sku })}{" "}
+                  <button
+                    type="button"
+                    className="cursor-pointer border-0 bg-transparent p-0 font-semibold text-inherit underline underline-offset-2"
+                    onClick={offer.openBag}
+                  >
+                    {t("bundle.changeInBag")}
+                  </button>
+                </p>
+              ))}
             </section>
           </div>
           <aside className="flex flex-col rounded-2xl bg-[#f6f1eb] px-4 pt-4 pb-3.5">
@@ -184,7 +199,8 @@ export function OfferShop({ code }: { code: string }) {
                 the first quote, the saving row's place kept, a two-line status), so a pick never changes
                 its height and moves the products under it. */}
             <div className="flex items-baseline justify-between gap-3 text-label text-[#6a625b]">
-              <span>{t("bundle.initialPrice")}</span>
+              {/* O1: with pieces already in the bag, the amounts are the bag plus the picks. */}
+              <span>{preview?.includesBag ? t("bundle.yourBagRow") : t("bundle.initialPrice")}</span>
               <BusyAmount amount={subtotal} currency={currency} busy={pending} />
             </div>
             {savingRows.length > 0 ? (

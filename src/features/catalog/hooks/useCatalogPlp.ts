@@ -98,6 +98,9 @@ export function useCatalogPlp(
   return {
     products,
     facets: firstPage?.facets ?? null,
+    /** O5: the offer an offer list is for (its header), and whether it has ended. */
+    offer: firstPage?.offer ?? null,
+    offerEnded: Boolean(firstPage?.offerEnded),
     pagination: lastPage?.pagination ?? firstPage?.pagination ?? null,
     serverFiltered,
     // Server-rendered products show at once (also before the market is known in the

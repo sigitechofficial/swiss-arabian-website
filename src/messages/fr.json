@@ -154,6 +154,8 @@
   "bundle.add": "Ajouter au lot",
   "bundle.added": "Ajouté",
   "bundle.soldOut": "Rupture de stock",
+  "bundle.changeInBag": "Modifier dans le panier",
+  "bundle.yourBagRow": "Votre panier",
   "bundle.ready": "Votre lot est prêt",
   "bundle.addToComplete": "Ajoutez {groups} pour compléter votre lot.",
   "bundle.listJoiner": " et ",

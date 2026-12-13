@@ -1,3 +1,4 @@
+import { readOfferDestination, type OfferDestination } from "./offerDestination";
 /** Promotion snapshot v1 — render as sent. Do not invent fields or client math. */
 
 import { englishTranslator, type Translator } from "@/lib/i18n/messages";
@@ -228,6 +229,8 @@ export type ProgressRailLine = {
   quantity?: ProgressQuantityStep;
   /** What the line unlocks (PERCENTAGE, FIXED_AMOUNT, FREE_GIFT, FREE_SHIPPING), for its icon. */
   rewardType?: string;
+  /** Where the line leads (O4), from the server; absent from older servers. */
+  destination?: OfferDestination;
 };
 
 /** Contract C3: one offer counted in items, as the server measured the bag. */
@@ -843,6 +846,7 @@ function readProgressLine(value: unknown, t: Translator): ProgressRailLine | nul
     message,
     ...(quantity ? { quantity } : {}),
     ...(asString(row.rewardType) ? { rewardType: asString(row.rewardType)!.toUpperCase() } : {}),
+    ...(readOfferDestination(row.destination) ? { destination: readOfferDestination(row.destination)! } : {}),
   };
 }
 

@@ -2,29 +2,45 @@
 
 import { ProductCatalogView } from "./ProductCatalogView";
 import { useCatalogPlp } from "../hooks/useCatalogPlp";
+import { productsListingMode } from "../hooks/useUrlListingQuery";
+import { OfferListHeader } from "./OfferListHeader";
 import type { CatalogListingQuery } from "../types/catalogFacets";
 import type { ProductListResult } from "../api/catalog.service";
 
-/** All fragrances — `GET /storefront/catalog/products` with listing facets. */
+/**
+ * All fragrances — `GET /storefront/catalog/products` with listing facets. With `offerCode` (O5,
+ * `/products?offer=<code>`): the same listing over an offer's own products, under its header.
+ */
 export function CatalogPageView({
   listingQuery,
   initialListing,
   initialZoneCode,
+  offerCode = null,
 }: {
   listingQuery: CatalogListingQuery;
+  /** O5: the offer whose products this listing shows. */
+  offerCode?: string | null;
   /** Products the server already rendered (crawlable). */
   initialListing?: ProductListResult | null;
   initialZoneCode?: string | null;
 }) {
-  const { products, facets, pagination, serverFiltered, loading, updating, hasNextPage, isFetchingNextPage, fetchNextPage, loadFailed, retry } = useCatalogPlp(
-    { kind: "products" },
+  const mode = productsListingMode(offerCode, initialListing);
+  const { products, facets, pagination, serverFiltered, loading, updating, hasNextPage, isFetchingNextPage, fetchNextPage, loadFailed, retry, offer, offerEnded } = useCatalogPlp(
+    mode.source,
     listingQuery,
-    initialListing,
+    mode.initialListing,
     initialZoneCode,
   );
 
+  if (offerCode && offerEnded) return <OfferListHeader offer={null} ended />;
+
   return (
-    <ProductCatalogView
+    <>
+      {offerCode ? <OfferListHeader offer={offer} ended={false} /> : null}
+      <ProductCatalogView
+      keep={mode.keep}
+      // O5: the listing's own banner says the offer (one heading; the breadcrumb follows it).
+      banner={offer ? { title: offer.publicTitle, description: offer.shortMessage } : undefined}
       products={products}
       listingQuery={listingQuery}
       facets={facets}
@@ -38,5 +54,6 @@ export function CatalogPageView({
       loadFailed={loadFailed}
       onRetry={retry}
     />
+    </>
   );
 }

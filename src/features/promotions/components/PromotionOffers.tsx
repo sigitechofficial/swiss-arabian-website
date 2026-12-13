@@ -67,10 +67,10 @@ function OfferBody({
             {chrome.viewDetails}
           </button>
         ) : null}
-        {offer.shopOfferAvailable && offer.shopOfferPath ? (
+        {offer.destination.path ? (
           <LocaleLink
             className="border border-current px-3 py-2 text-inherit no-underline"
-            href={offer.shopOfferPath}
+            href={offer.destination.path}
             onClick={() =>
               trackPromotion("shop_offer_clicked", {
                 campaignId: offer.campaignId,
@@ -135,11 +135,11 @@ function Details({
           </ul>
         </section>
       ) : null}
-      {offer.shopOfferAvailable && offer.shopOfferPath ? (
+      {offer.destination.path ? (
         <div className="flex flex-wrap gap-2">
           <LocaleLink
             className="border border-current px-3 py-2 text-inherit no-underline"
-            href={offer.shopOfferPath}
+            href={offer.destination.path}
           >
             {offer.details.ctaLabel || t("promo.choosePieces")}
           </LocaleLink>
@@ -557,7 +557,7 @@ export function PdpOffersPanel({
                     copy.support,
                   ]);
                   const canShop = Boolean(
-                    offer.shopOfferAvailable && offer.shopOfferPath,
+                    offer.destination.path,
                   );
                   const canExpand = details.length > 0 || canShop;
                   return (
@@ -608,7 +608,7 @@ export function PdpOffersPanel({
                           {canShop ? (
                             <LocaleLink
                               className="mt-3 inline-flex rounded-full bg-copper px-3.5 py-2 text-caption font-semibold tracking-[0.04em] text-white! no-underline hover:bg-copper-deep"
-                              href={offer.shopOfferPath as string}
+                              href={offer.destination.path as string}
                               onClick={close}
                             >
                               {offer.details.ctaLabel ||
@@ -730,7 +730,7 @@ export function PromotionCampaignTile({ offer }: { offer: DiscoveryOffer & { ima
         <strong className="font-[family-name:var(--font-display)] text-[clamp(2rem,5vw,2.75rem)] leading-none font-medium">{benefit}</strong>
         {rule ? <span className="line-clamp-2 text-body-sm">{rule}</span> : null}
         {automatic ? <span className="text-caption opacity-85">{t("promotions.tile.applied")}</span> : null}
-        {offer.shopOfferPath ? (
+        {offer.destination.path ? (
           <span className="mt-2 inline-flex min-h-11 w-fit items-center rounded-full bg-white px-5 text-label font-semibold tracking-[0.04em] text-[var(--ink)] uppercase">
             {t("promotions.tile.shop")}
           </span>
@@ -740,8 +740,8 @@ export function PromotionCampaignTile({ offer }: { offer: DiscoveryOffer & { ima
   );
   const card =
     "relative flex h-full min-h-[22rem] w-full overflow-hidden rounded-[var(--radius-lg,4px)] bg-[linear-gradient(160deg,var(--copper),var(--copper-deep))] no-underline max-[767px]:min-h-0 max-[767px]:aspect-[1/1.1]";
-  return offer.shopOfferPath ? (
-    <LocaleLink className={card} href={offer.shopOfferPath}>
+  return offer.destination.path ? (
+    <LocaleLink className={card} href={offer.destination.path}>
       {body}
     </LocaleLink>
   ) : (

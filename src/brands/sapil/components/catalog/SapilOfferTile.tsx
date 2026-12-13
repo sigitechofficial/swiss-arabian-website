@@ -39,7 +39,7 @@ export function SapilOfferTile({ offer }: { offer: TileOffer }) {
         </strong>
         {rule ? <span className="line-clamp-2 text-[15px] leading-[1.4]">{rule}</span> : null}
         {automatic ? <span className="text-[13px] opacity-85">{t("promotions.tile.applied")}</span> : null}
-        {offer.shopOfferPath ? (
+        {offer.destination.path ? (
           <span className="mt-[6px] inline-flex h-[44px] w-fit items-center rounded-full bg-sapil-white px-[20px] text-[14px] font-[600] text-sapil-accent">
             {t("promotions.tile.shop")}
           </span>
@@ -49,8 +49,8 @@ export function SapilOfferTile({ offer }: { offer: TileOffer }) {
   );
   const card =
     "relative flex h-full min-h-[22rem] w-full overflow-hidden rounded-[18px] bg-[linear-gradient(160deg,var(--sapil-accent),var(--sapil-accent-2))] max-749:min-h-0 max-749:aspect-[1/1.1] max-749:rounded-[16px]";
-  return offer.shopOfferPath ? (
-    <SapilLocaleLink href={offer.shopOfferPath} className={card}>
+  return offer.destination.path ? (
+    <SapilLocaleLink href={offer.destination.path} className={card}>
       {body}
     </SapilLocaleLink>
   ) : (

@@ -4,14 +4,23 @@ import type { ReactNode } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const api = vi.hoisted(() => ({ shopperGet: vi.fn(), shopperPost: vi.fn() }));
-const cart = vi.hoisted(() => ({ addCartItems: vi.fn() }));
+const cart = vi.hoisted(() => ({
+  addCartItems: vi.fn(),
+  query: vi.fn(),
+  lines: [] as Array<{ variantId: string; quantity: number }>,
+}));
 const ui = vi.hoisted(() => ({ setCartOpen: vi.fn(), zone: "SAPIL_UAE" }));
 
 vi.mock("next/navigation", () => ({ usePathname: () => "/offers/TRIO" }));
 vi.mock("@/lib/api/apiClient", () => api);
 vi.mock("@/features/cart/api/cart.service", () => ({
   addCartItems: cart.addCartItems,
-  storefrontCartQuery: () => new URLSearchParams("zoneCode=SAPIL_UAE"),
+  storefrontCartQuery: (opts: { cartId?: string | null } = {}) => {
+    cart.query(opts);
+    const params = new URLSearchParams("zoneCode=SAPIL_UAE");
+    if (opts.cartId) params.set("cartId", opts.cartId);
+    return params;
+  },
 }));
 vi.mock("@/features/markets/hooks/useMarketCurrency", () => ({ useMarketCurrency: () => "AED" }));
 vi.mock("../utils/promotionAnalytics", () => ({ trackPromotion: vi.fn() }));
@@ -21,10 +30,11 @@ vi.mock("@/stores/useUiStore", () => ({
     pick({ setCartOpen: ui.setCartOpen, catalogContext: ui.zone ? { zoneCode: ui.zone } : null }),
 }));
 vi.mock("@/stores/useCartStore", () => ({
-  useCartStore: (pick: (s: unknown) => unknown) => pick({ setCartFromApi: vi.fn(), cartId: "c1" }),
+  useCartStore: (pick: (s: unknown) => unknown) => pick({ setCartFromApi: vi.fn(), cartId: "c1", lines: cart.lines }),
 }));
 
-import { offerSavingRows, useOfferShop } from "./useOfferShop";
+import { focusManager } from "@tanstack/react-query";
+import { offerSavingRows, trimToRoom, useOfferShop } from "./useOfferShop";
 
 const product = (sku: string, inStock = true) => ({
   productId: sku,
@@ -58,6 +68,8 @@ beforeEach(() => {
   api.shopperGet.mockReset();
   api.shopperPost.mockReset();
   cart.addCartItems.mockReset();
+  cart.query.mockReset();
+  cart.lines = [];
   ui.setCartOpen.mockReset();
 });
 
@@ -244,5 +256,140 @@ describe("offerSavingRows", () => {
   it("has no rows without a saving", () => {
     expect(offerSavingRows(null, null)).toEqual([]);
     expect(offerSavingRows({ ...preview, offerSaving: "AED 0.00" }, 0)).toEqual([]);
+  });
+});
+
+// O1: the offer page starts from the bag.
+const minisWithBag = (filled: number, extra: Array<Record<string, unknown>> = []) => ({
+  ...payload,
+  groups: [
+    {
+      id: "minis",
+      name: "Minis",
+      requiredQuantity: 3,
+      selectionMode: "many",
+      products: [product("M1"), product("M2"), product("M3")],
+      inBag: {
+        filled,
+        lines: [
+          ...(filled
+            ? [{ sku: "M1", productId: "M1", name: "Mini One", imageUrl: null, quantity: filled, inStock: true }]
+            : []),
+          ...extra,
+        ],
+      },
+    },
+  ],
+});
+const readyQuote = {
+  yourTotal: "AED 150",
+  beforeSavings: "AED 150",
+  subtotalAmount: "150",
+  savingsAmount: "0",
+  totalAmount: "150",
+  message: "Ready",
+  readyToAdd: true,
+  includesBag: true,
+  unavailable: [],
+};
+
+describe("useOfferShop with the bag (O1)", () => {
+  it("asks for the offer and the quote with the shopper's bag", async () => {
+    api.shopperGet.mockResolvedValue(minisWithBag(1));
+    api.shopperPost.mockResolvedValue(readyQuote);
+    const { result } = renderHook(() => useOfferShop("TRIO"), { wrapper });
+    await waitFor(() => expect(result.current.status).toBe("ready"));
+    expect(api.shopperGet.mock.calls[0][0]).toContain("cartId=c1");
+    act(() => result.current.choose(result.current.shop!.groups[0], product("M2")));
+    await waitFor(() => expect(api.shopperPost).toHaveBeenCalled());
+    expect(api.shopperPost.mock.calls[0][0]).toContain("cartId=c1");
+  });
+
+  it("a bag piece fills its place: the shopper picks only what is missing, and Add sends only the picks", async () => {
+    api.shopperGet.mockResolvedValue(minisWithBag(1));
+    api.shopperPost.mockResolvedValue(readyQuote);
+    cart.addCartItems.mockResolvedValue({ id: "c1" });
+    const { result } = renderHook(() => useOfferShop("TRIO"), { wrapper });
+    await waitFor(() => expect(result.current.status).toBe("ready"));
+    const group = result.current.shop!.groups[0];
+    expect(result.current.groupHave(group)).toBe(1);
+    act(() => result.current.choose(group, product("M2")));
+    act(() => result.current.choose(group, product("M3")));
+    // The group is full (1 in the bag + 2 picks): a fourth piece is not taken.
+    act(() => result.current.choose(group, product("M2")));
+    expect(result.current.selections).toEqual([
+      { groupId: "minis", sku: "M2", quantity: 1 },
+      { groupId: "minis", sku: "M3", quantity: 1 },
+    ]);
+    await waitFor(() => expect(result.current.ready).toBe(true));
+    await act(() => result.current.addSelected());
+    expect(cart.addCartItems).toHaveBeenCalledWith(
+      [
+        { sku: "M2", quantity: 1 },
+        { sku: "M3", quantity: 1 },
+      ],
+      "c1",
+    );
+    // They are in the bag now; the page reads them back as "In your bag".
+    expect(result.current.selections).toEqual([]);
+  });
+
+  it("trims picks kept from earlier in the session to what the bag leaves open", async () => {
+    sessionStorage.setItem("swiss-offer:SAPIL_UAE:TRIO", JSON.stringify([{ groupId: "minis", sku: "M2", quantity: 3 }]));
+    api.shopperGet.mockResolvedValue(minisWithBag(2));
+    const { result } = renderHook(() => useOfferShop("TRIO"), { wrapper });
+    await waitFor(() => expect(result.current.status).toBe("ready"));
+    await waitFor(() => expect(result.current.selections).toEqual([{ groupId: "minis", sku: "M2", quantity: 1 }]));
+  });
+
+  it("re-reads the bag when the shopper comes back to the page (changed in another tab)", async () => {
+    api.shopperGet.mockResolvedValueOnce(minisWithBag(0)).mockResolvedValue(minisWithBag(2));
+    api.shopperPost.mockResolvedValue({ ...readyQuote, readyToAdd: false });
+    const { result } = renderHook(() => useOfferShop("TRIO"), { wrapper });
+    await waitFor(() => expect(result.current.status).toBe("ready"));
+    const group = result.current.shop!.groups[0];
+    act(() => result.current.choose(group, product("M1")));
+    act(() => result.current.choose(group, product("M2")));
+    act(() => result.current.choose(group, product("M3")));
+    expect(result.current.selections).toHaveLength(3);
+    act(() => {
+      focusManager.setFocused(false);
+      focusManager.setFocused(true);
+    });
+    await waitFor(() => expect(api.shopperGet).toHaveBeenCalledTimes(2));
+    // Two are in the bag now: one pick is left.
+    await waitFor(() => expect(result.current.selections).toEqual([{ groupId: "minis", sku: "M1", quantity: 1 }]));
+    focusManager.setFocused(undefined);
+  });
+
+  it("an out-of-stock bag piece is listed, not counted", async () => {
+    api.shopperGet.mockResolvedValue(
+      minisWithBag(1, [{ sku: "GONE", productId: "G", name: "Gone Mini", imageUrl: null, quantity: 1, inStock: false }]),
+    );
+    const { result } = renderHook(() => useOfferShop("TRIO"), { wrapper });
+    await waitFor(() => expect(result.current.status).toBe("ready"));
+    const group = result.current.shop!.groups[0];
+    expect(result.current.bagFilled(group)).toBe(1);
+    expect(group.inBag?.lines.find((line) => line.sku === "GONE")?.inStock).toBe(false);
+  });
+});
+
+describe("trimToRoom", () => {
+  const group = (filled: number, requiredQuantity: number | null = 3) =>
+    ({ id: "g", name: "G", requiredQuantity, selectionMode: "many", products: [], inBag: { filled, lines: [] } }) as never;
+  it("keeps picks within what the group still needs, earliest first", () => {
+    expect(
+      trimToRoom([group(1)], [
+        { groupId: "g", sku: "A", quantity: 1 },
+        { groupId: "g", sku: "B", quantity: 2 },
+      ]),
+    ).toEqual([
+      { groupId: "g", sku: "A", quantity: 1 },
+      { groupId: "g", sku: "B", quantity: 1 },
+    ]);
+    expect(trimToRoom([group(3)], [{ groupId: "g", sku: "A", quantity: 1 }])).toEqual([]);
+    expect(trimToRoom([group(5, null)], [{ groupId: "g", sku: "A", quantity: 4 }])).toEqual([
+      { groupId: "g", sku: "A", quantity: 4 },
+    ]);
   });
 });

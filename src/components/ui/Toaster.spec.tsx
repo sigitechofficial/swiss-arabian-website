@@ -1,5 +1,14 @@
 import { act, fireEvent, render, renderHook, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
+
+// O3: the route the app is on. Each test moves it as a link or router.push would.
+const route = vi.hoisted(() => ({ path: "/~URD1/products/oud" }));
+vi.mock("next/navigation", () => ({ usePathname: () => route.path }));
+function go(path: string) {
+  route.path = path;
+  window.history.pushState({}, "", path);
+}
+
 import { Toaster, toast, toastFailure, toastSuccess, useFailureToast, useToastFeed } from "./Toaster";
 
 describe("toast hosts", () => {
@@ -82,6 +91,60 @@ describe("U115: the toast rule for what a shopper just did", () => {
     rerender({ message: null });
     rerender({ message: "Declined." });
     expect(result.current.open).toBe(true);
+    unmount();
+  });
+});
+
+describe("O3: a toast belongs to the page that raised it", () => {
+  it("'Added to bag' with 'View bag' closes when the shopper goes to the offer page", () => {
+    go("/~URD1/products/oud");
+    const { rerender } = render(<Toaster />);
+    act(() => toast("Added to your bag", "success", { label: "View bag", onClick: vi.fn() }));
+    expect(screen.getByText("Added to your bag")).toBeInTheDocument();
+    go("/~URD1/offers/MINIS");
+    rerender(<Toaster />);
+    expect(screen.queryByText("Added to your bag")).toBeNull();
+  });
+
+  it("a toast raised on the new page stays there", () => {
+    go("/~URD1/products/oud");
+    const { rerender } = render(<Toaster />);
+    go("/~URD1/offers/MINIS");
+    rerender(<Toaster />);
+    act(() => toast("Added to your bag", "success", { label: "View bag", onClick: vi.fn() }));
+    rerender(<Toaster />);
+    expect(screen.getByText("Added to your bag")).toBeInTheDocument();
+  });
+
+  it("opening the bag drawer or changing a filter (no new page) keeps it", () => {
+    go("/~URD1/collections/oud");
+    const { rerender } = render(<Toaster />);
+    act(() => toast("Added to your bag", "success", { label: "View bag", onClick: vi.fn() }));
+    window.history.pushState({}, "", "/~URD1/collections/oud?sort=price");
+    rerender(<Toaster />);
+    expect(screen.getByText("Added to your bag")).toBeInTheDocument();
+  });
+
+  it("a toast meant for the next page is read there, then belongs to it", () => {
+    go("/~URD1/account/security");
+    const { rerender } = render(<Toaster />);
+    act(() => toast("Password updated", "success", undefined, { nextPage: true }));
+    go("/~URD1/login");
+    rerender(<Toaster />);
+    expect(screen.getByText("Password updated")).toBeInTheDocument();
+    go("/~URD1/");
+    rerender(<Toaster />);
+    expect(screen.queryByText("Password updated")).toBeNull();
+  });
+
+  it("a brand host (Sapil) follows the same rule", () => {
+    go("/~UAE/products/oud");
+    const { result, rerender, unmount } = renderHook(() => useToastFeed());
+    act(() => toast("Added to your bag", "success", { label: "View bag", onClick: vi.fn() }));
+    expect(result.current.open).toBe(true);
+    go("/~UAE/offers/MINIS");
+    rerender();
+    expect(result.current.open).toBe(false);
     unmount();
   });
 });

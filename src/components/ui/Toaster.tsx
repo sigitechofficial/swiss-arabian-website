@@ -1,6 +1,7 @@
 "use client";
 
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
+import { usePathname } from "next/navigation";
 import {
   createContext,
   useCallback,
@@ -20,8 +21,11 @@ export type ToastAction = { label: string; onClick: () => void };
 /**
  * `announce: false` when a line on the page already says the same words (a failed payment's line
  * by the button): the toast shows, but screen readers hear it once, from the page.
+ * `nextPage: true` when the toast is raised just before the shopper is sent to another page and is
+ * meant to be read there ("Password updated" on the way to sign in); otherwise it closes when the
+ * shopper leaves the page that raised it (O3).
  */
-export type ToastOptions = { announce?: boolean };
+export type ToastOptions = { announce?: boolean; nextPage?: boolean };
 
 type ToastState = {
   open: boolean;
@@ -29,7 +33,45 @@ type ToastState = {
   tone: ToastTone;
   action?: ToastAction;
   announce: boolean;
+  /** The page the toast belongs to (O3); null: it travels to the next page. */
+  page: string | null;
 };
+
+const CLOSED: ToastState = { open: false, message: "", tone: "info", announce: true, page: null };
+
+function currentPage(): string {
+  return typeof window === "undefined" ? "" : window.location.pathname;
+}
+
+/** A new toast's state, tied to the page it is raised on. */
+function opened(message: string, tone: ToastTone, action?: ToastAction, options?: ToastOptions): ToastState {
+  return {
+    open: true,
+    message,
+    tone,
+    action,
+    announce: options?.announce !== false,
+    page: options?.nextPage ? null : currentPage(),
+  };
+}
+
+/**
+ * O3: a toast belongs to the page that raised it. When the shopper goes to another page it
+ * closes ("Added to bag" with its "View bag" waiting on the product page no longer follows the
+ * shopper to the offer page). A filter or sort (same page, new query) or opening the bag drawer
+ * (no route change) keeps it. A `nextPage` toast is adopted by the page it arrives on.
+ */
+function useBelongsToPage(setState: (update: (prev: ToastState) => ToastState) => void) {
+  const pathname = usePathname();
+  useEffect(() => {
+    const here = currentPage();
+    setState((prev) => {
+      if (!prev.open) return prev;
+      if (prev.page === null) return { ...prev, page: here };
+      return prev.page === here ? prev : { ...prev, open: false };
+    });
+  }, [pathname, setState]);
+}
 
 type ToastApi = {
   toast: (message: string, tone?: ToastTone, action?: ToastAction, options?: ToastOptions) => void;
@@ -113,10 +155,11 @@ export type ToastFeed = ToastState & { dismiss: () => void };
  * default Toaster, which stays hidden while this hook is mounted).
  */
 export function useToastFeed(): ToastFeed {
-  const [state, setState] = useState<ToastState>({ open: false, message: "", tone: "info", announce: true });
+  const [state, setState] = useState<ToastState>(CLOSED);
+  useBelongsToPage(setState);
   useEffect(() => {
     const show: ToastListener = (message, tone, action, options) =>
-      setState({ open: true, message, tone, action, announce: options?.announce !== false });
+      setState(opened(message, tone, action, options));
     toastListeners.add(show);
     brandHosts += 1;
     hostListeners.forEach((l) => l());
@@ -138,16 +181,12 @@ export function useToastFeed(): ToastFeed {
 export function Toaster() {
   const copy = useShopCopy();
   const claimed = useSyncExternalStore(subscribeHosts, brandHostClaimed, noBrandHost);
-  const [state, setState] = useState<ToastState>({
-    open: false,
-    message: "",
-    tone: "info",
-    announce: true,
-  });
+  const [state, setState] = useState<ToastState>(CLOSED);
+  useBelongsToPage(setState);
 
   const show = useCallback(
     (message: string, tone: ToastTone = "info", action?: ToastAction, options?: ToastOptions) => {
-      setState({ open: true, message, tone, action, announce: options?.announce !== false });
+      setState(opened(message, tone, action, options));
     },
     [],
   );

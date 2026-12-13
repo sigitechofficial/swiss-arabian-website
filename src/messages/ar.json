@@ -155,6 +155,8 @@
   "bundle.add": "أضف إلى الباقة",
   "bundle.added": "تمت الإضافة",
   "bundle.soldOut": "نفد",
+  "bundle.changeInBag": "التغيير في الحقيبة",
+  "bundle.yourBagRow": "حقيبتك",
   "bundle.ready": "الباقة جاهزة",
   "bundle.addToComplete": "أضف {groups} لإكمال الباقة.",
   "bundle.listJoiner": "، ",

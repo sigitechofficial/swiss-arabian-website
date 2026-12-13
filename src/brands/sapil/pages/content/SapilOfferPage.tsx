@@ -93,12 +93,8 @@ export function SapilOfferPage({ code }: { code: string }) {
     .filter((part, index, parts): part is string => Boolean(part) && parts.indexOf(part) === index)
     .map((part, index, parts) => (index < parts.length - 1 ? part.replace(/[.。]$/u, "") : part))
     .join(" · ");
-  // QA-104: progress counts pieces, not the admin's group names.
-  const required = shop.groups.reduce((sum, group) => sum + (group.requiredQuantity ?? 1), 0);
-  const picked = shop.groups.reduce((sum, group) => {
-    const chosen = offer.selections.filter((row) => row.groupId === group.id).reduce((count, row) => count + row.quantity, 0);
-    return sum + Math.min(chosen, group.requiredQuantity ?? 1);
-  }, 0);
+  // QA-104: progress counts pieces, not the admin's group names; O1: the bag's pieces count too.
+  const { required, picked, goneFromBag } = offer;
   // QA-108: always say what is left and what it unlocks; the disabled button points here.
   const progress =
     offer.unfilled.length === 0
@@ -112,13 +108,8 @@ export function SapilOfferPage({ code }: { code: string }) {
     <BusyAmount amount={value} currency={currency} busy={offer.pending} format={(n, c) => money(n, c)} />
   );
   // One tile per piece each group needs ("any 3" = 3 tiles), so every pick shows and can be removed.
-  const tiles = shop.groups.flatMap((group) => {
-    const picks = offer.selections
-      .filter((row) => row.groupId === group.id)
-      .flatMap((row) => Array.from({ length: Math.max(1, row.quantity) }, () => row));
-    const size = Math.max(group.requiredQuantity ?? 1, 1);
-    return Array.from({ length: size }, (_, index) => ({ group, chosen: picks[index], index, firstEmpty: index === picks.length }));
-  });
+  // One tile per piece each group needs (shared with every brand: `offer.trayPlaces`).
+  const tiles = offer.trayPlaces;
 
   return (
     <Wrap as="section" className="w-full pt-[40px] pb-[88px] max-900:pt-[24px]">
@@ -143,10 +134,30 @@ export function SapilOfferPage({ code }: { code: string }) {
             className="rounded-[24px] bg-[linear-gradient(120deg,var(--sapil-p-pink)_0%,var(--sapil-p-peach)_60%,var(--sapil-p-butter)_100%)] px-[20px] py-[18px]"
           >
             <ol className="list-none flex gap-[12px] overflow-x-auto">
-              {tiles.map(({ group, chosen, index, firstEmpty }) => {
+              {tiles.map(({ group, bagPiece, chosen, index, current }) => {
                 const product = chosen ? offer.productsBySku.get(`${group.id}:${chosen.sku}`) : undefined;
-                const current = offer.activeId === group.id && !chosen && firstEmpty;
                 const image = product?.image ? resolveCatalogImageUrl(product.image) : "";
+                if (bagPiece) {
+                  const bagImage = bagPiece.imageUrl ? resolveCatalogImageUrl(bagPiece.imageUrl) : "";
+                  return (
+                    <li key={`${group.id}:${index}`} className="w-[104px] shrink-0 max-[559px]:w-[92px]" data-in-bag={bagPiece.sku}>
+                      <button
+                        type="button"
+                        className="relative block w-full"
+                        onClick={offer.openBag}
+                        aria-label={`${bagPiece.name ?? bagPiece.sku}, ${shared("bundle.inYourBag")}. ${shared("bundle.changeInBag")}`}
+                      >
+                        <span className="relative grid size-[104px] place-items-center overflow-hidden rounded-[16px] border-2 border-sapil-white bg-sapil-white max-[559px]:size-[92px]">
+                          {bagImage ? <MediaImage src={bagImage} alt="" fill sizes="104px" className="object-contain p-[8px]" /> : null}
+                        </span>
+                        <span className="absolute inset-x-[6px] bottom-[6px] rounded-full bg-sapil-accent px-[6px] py-[2px] text-center text-[11px] leading-[1.3] font-[600] text-sapil-white">
+                          {shared("bundle.inYourBag")}
+                        </span>
+                      </button>
+                      <p className="mt-[8px] min-h-[2lh] text-center text-[12px] leading-[1.3] line-clamp-2">{bagPiece.name ?? bagPiece.sku}</p>
+                    </li>
+                  );
+                }
                 return (
                   <li key={`${group.id}:${index}`} className="w-[104px] shrink-0 max-[559px]:w-[92px]">
                     {chosen ? (
@@ -187,12 +198,21 @@ export function SapilOfferPage({ code }: { code: string }) {
                 );
               })}
             </ol>
+            {goneFromBag.map((line) => (
+              <p key={line.sku} className="mt-[10px] text-[13px] text-sapil-ink" role="status">
+                {shared("bundle.bagPieceGone", { name: line.name ?? line.sku })}{" "}
+                <button type="button" className="font-[600] underline underline-offset-2" onClick={offer.openBag}>
+                  {shared("bundle.changeInBag")}
+                </button>
+              </p>
+            ))}
           </section>
           <aside className="flex flex-col rounded-[24px] bg-sapil-white p-[20px] shadow-sapil">
             {/* QA-116b: one shape from the first load (rows with placeholder bars until the first quote,
                 the saving row's place kept, a two-line status), so a pick never changes the box's height
                 and moves the products under it. */}
-            <SummaryRow label={t("offers.initial")} value={amount(offer.subtotal)} />
+            {/* O1: with pieces already in the bag, the amounts are the bag plus the picks. */}
+            <SummaryRow label={offer.preview?.includesBag ? shared("bundle.yourBagRow") : t("offers.initial")} value={amount(offer.subtotal)} />
             {offer.savingRows.length > 0 ? (
               // This offer's own saving only; other offers apply in the bag (QA-108).
               offer.savingRows.map((row) => (
