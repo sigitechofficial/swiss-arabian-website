@@ -80,7 +80,7 @@
   "features/subscriptions/components/FragranceChoiceSheet.tsx": 23,
   "features/subscriptions/components/FragrancePicksSheet.tsx": 28,
   "features/subscriptions/components/PlanProductFilters.tsx": 3,
-  "features/subscriptions/components/SubscriptionCheckoutPageView.tsx": 9,
+  "features/subscriptions/components/SubscriptionCheckoutPageView.tsx": 8,
   "features/subscriptions/components/SubscriptionConsentItem.tsx": 8,
   "features/subscriptions/components/SubscriptionDeliveryAddressSection.tsx": 21,
   "features/subscriptions/components/SubscriptionManageSection.tsx": 16,

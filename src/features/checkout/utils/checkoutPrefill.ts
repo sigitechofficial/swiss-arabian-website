@@ -103,7 +103,7 @@ export function savedAccountAddressFields(
     address1: address.address1 || "",
     address2: address.address2 || "",
     city: address.city || "",
-    emirate: matchCountryRegion(regionSet, address.province, address.city) || address.province || "",
+    emirate: matchCountryRegion(regionSet ?? null, address.province, address.city) || address.province || "",
     postalCode: address.postalCode || "",
   };
 }
