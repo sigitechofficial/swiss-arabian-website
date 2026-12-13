@@ -87,8 +87,8 @@ describe("orderDeliveryLabel", () => {
       displayName: "Express delivery",
       displayNames: { en: "Express delivery", ar: "توصيل سريع" },
     };
-    expect(orderDeliveryLabel(method, undefined, "ar-AE")).toBe("توصيل سريع");
-    expect(orderDeliveryLabel(method, undefined, "en")).toBe("Express delivery");
+    expect(orderDeliveryLabel(method, englishTranslator, "ar-AE")).toBe("توصيل سريع");
+    expect(orderDeliveryLabel(method, englishTranslator, "en")).toBe("Express delivery");
   });
 });
 
