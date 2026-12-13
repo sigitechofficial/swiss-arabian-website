@@ -408,7 +408,6 @@
   "registerConfirm": "تأكيد وإنشاء الحساب",
   "registerConfirming": "جارٍ التأكيد…",
   "registerResendEmail": "إعادة إرسال رمز البريد الإلكتروني",
-  "registerResendSms": "إعادة إرسال رمز الهاتف برسالة نصية",
   "registerResendWhatsApp": "إرسال رمز الهاتف عبر واتساب",
   "registerStartOver": "تعديل بياناتي",
   "authErrEmailOrPhone": "أدخل بريدًا إلكترونيًا أو رقم هاتف محمول صالحًا"

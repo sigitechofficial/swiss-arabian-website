@@ -62,22 +62,28 @@ export const codeRequestSchema = z
   .superRefine((values, ctx) => checkContact(values.method, values.identifier, ctx, "identifier", CONTACT_MESSAGES));
 
 /**
- * Sign-up with the email AND the mobile: the backend sends a code to each and creates the
- * account only once both are proven (identity by proof). Sign-in keeps the Email / Phone tabs.
+ * Sign-up with the email OR the mobile, as the Email / Phone tab says (decided 2026-12-09, D139):
+ * one code, to that contact only. The other can be added and verified later from the account.
+ * Every check is in this one refinement, so all missing fields show at once (D100).
  */
 export const registerSchema = z
   .object({
-    firstName: z.string().trim().min(1, "First name is required"),
+    method: z.enum(AUTH_METHODS),
+    firstName: z.string(),
     /** Optional: some customers have one name only. */
-    lastName: z.string().trim(),
-    // Both are required by the backend (POST /storefront/auth/register): each gets a code. Checked
-    // on the field, so every missing field shows at once (D100).
-    email: z.string().superRefine((value, ctx) => checkContact("email", value, ctx, null, CONTACT_MESSAGES)),
-    phone: z.string().superRefine((value, ctx) => checkContact("phone", value, ctx, null, CONTACT_MESSAGES)),
-    password: z.string().min(8, "Password must be at least 8 characters"),
+    lastName: z.string(),
+    email: z.string(),
+    phone: z.string(),
+    password: z.string(),
     /** Sent with the sign-up (stored as the customer's email / SMS consent). */
     marketingConsent: z.boolean(),
     smsConsent: z.boolean(),
+  })
+  .superRefine((values, ctx) => {
+    if (!values.firstName.trim()) ctx.addIssue({ code: "custom", path: ["firstName"], message: "First name is required" });
+    checkContact(values.method, values.method === "email" ? values.email : values.phone, ctx, values.method, CONTACT_MESSAGES);
+    if (values.password.length < 8)
+      ctx.addIssue({ code: "custom", path: ["password"], message: "Password must be at least 8 characters" });
   });
 
 /** The sign-up codes (each optional once its own code was confirmed, or when not asked). */

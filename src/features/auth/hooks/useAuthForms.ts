@@ -351,6 +351,7 @@ export function useRegisterForm(feedback?: AuthFeedback) {
   const form = useForm<RegisterFormValues>({
     resolver: zodResolver(registerSchema),
     defaultValues: {
+      method: "email",
       firstName: "",
       lastName: "",
       email: "",
@@ -360,6 +361,7 @@ export function useRegisterForm(feedback?: AuthFeedback) {
       smsConsent: false,
     },
   });
+  const method = useWatch({ control: form.control, name: "method" });
   const codesForm = useForm<SignupCodesFormValues>({
     defaultValues: { emailCode: "", phoneCode: "" },
   });
@@ -386,10 +388,11 @@ export function useRegisterForm(feedback?: AuthFeedback) {
       const pending = await registerCustomer({
         zoneCode: context.zoneCode || zoneCode,
         salesChannelCode: context.salesChannelCode || undefined,
-        // Both contacts: the backend sends a code to each (the mobile is E.164 from its field).
-        email: values.email.trim(),
-        phone: values.phone,
-        phoneChannel: "SMS" as const,
+        // The chosen contact only: one code (D139). A mobile code goes by WhatsApp: there is no
+        // SMS gateway yet (decided 2026-12-09); the mobile is E.164 from its field.
+        ...(values.method === "email"
+          ? { email: values.email.trim() }
+          : { phone: values.phone, phoneChannel: "WHATSAPP" as const }),
         password: values.password,
         firstName,
         lastName,
@@ -461,6 +464,12 @@ export function useRegisterForm(feedback?: AuthFeedback) {
     form,
     oauthEnabled: signInOn,
     submit: form.handleSubmit(onSubmit),
+    /** Sign up with the email or the mobile (the Email / Phone tabs): one code, to that one (D139). */
+    method,
+    setMethod: (next: "email" | "phone") => {
+      form.setValue("method", next);
+      form.clearErrors(["email", "phone"]);
+    },
     step,
     codesForm,
     emailCode,

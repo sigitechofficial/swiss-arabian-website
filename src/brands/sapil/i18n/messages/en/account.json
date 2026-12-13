@@ -459,7 +459,6 @@
   "registerConfirm": "Confirm and create account",
   "registerConfirming": "Confirming…",
   "registerResendEmail": "Send the email code again",
-  "registerResendSms": "Send the mobile code again by SMS",
   "registerResendWhatsApp": "Send the mobile code by WhatsApp",
   "registerStartOver": "Change my details",
   "authErrEmailOrPhone": "Enter a valid email or mobile number"

@@ -349,9 +349,6 @@ export function SapilRegisterForm() {
               ) : null}
               {hasPhone && !pending.phoneConfirmed ? (
                 <>
-                  <button type="button" className={linkButton} onClick={() => void register.resend("PHONE", "SMS")}>
-                    {t("account.registerResendSms")}
-                  </button>
                   <button type="button" className={linkButton} onClick={() => void register.resend("PHONE", "WHATSAPP")}>
                     {t("account.registerResendWhatsApp")}
                   </button>
@@ -403,30 +400,35 @@ export function SapilRegisterForm() {
             {...form.register("lastName")}
           />
         </div>
-        <Field
-          id="email"
-          type="email"
-          inputMode="email"
-          autoComplete="email"
-          label={t("account.authEmail")}
-          placeholder={t("account.authEmailPlaceholder")}
-          {...form.register("email")}
-          error={errors.email ? t("account.authErrEmail") : undefined}
-        />
-        <Controller
-          name="phone"
-          control={form.control}
-          render={({ field }) => (
-            <SapilPhoneField
-              id="mobile"
-              autoComplete="tel-national"
-              label={t("account.authMobile")}
-              value={field.value ?? ""}
-              onChange={field.onChange}
-              error={errors.phone ? t("account.authErrMobile") : undefined}
-            />
-          )}
-        />
+        {/* The email OR the mobile: one code, to that one (D139). */}
+        <MethodTabs value={register.method} onChange={register.setMethod} />
+        {register.method === "email" ? (
+          <Field
+            id="email"
+            type="email"
+            inputMode="email"
+            autoComplete="email"
+            label={t("account.authEmail")}
+            placeholder={t("account.authEmailPlaceholder")}
+            {...form.register("email")}
+            error={errors.email ? t("account.authErrEmail") : undefined}
+          />
+        ) : (
+          <Controller
+            name="phone"
+            control={form.control}
+            render={({ field }) => (
+              <SapilPhoneField
+                id="mobile"
+                autoComplete="tel-national"
+                label={t("account.authMobile")}
+                value={field.value ?? ""}
+                onChange={field.onChange}
+                error={errors.phone ? t("account.authErrMobile") : undefined}
+              />
+            )}
+          />
+        )}
         <PasswordField
           id="password"
           autoComplete="new-password"

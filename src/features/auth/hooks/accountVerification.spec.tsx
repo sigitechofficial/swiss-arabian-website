@@ -80,9 +80,11 @@ beforeEach(() => {
 async function startSignup(
   consents = { marketingConsent: true, smsConsent: false },
   contacts: { email?: string; phone?: string } = { email: "a@example.test", phone: "+971501234567" },
+  method: "email" | "phone" = "email",
 ) {
   const { result } = renderHook(() => useRegisterForm(feedback), { wrapper: withVerification(true) });
   act(() => {
+    result.current.setMethod(method);
     result.current.form.setValue("firstName", "QA");
     result.current.form.setValue("lastName", "Shopper");
     result.current.form.setValue("email", contacts.email ?? "");
@@ -97,14 +99,14 @@ async function startSignup(
   return result;
 }
 
-describe("sign-up: a code to the email and the mobile before any account (identity by proof)", () => {
-  it("sends the email and the mobile (E.164, code by SMS) with the names and consents; nothing signs in yet", async () => {
+describe("sign-up: one code, to the chosen contact, before any account (D139, identity by proof)", () => {
+  it("the email tab sends the email only, with the names and consents; nothing signs in yet", async () => {
     const result = await startSignup();
     const payload = api.registerCustomer.mock.calls[0][0] as Record<string, unknown>;
+    expect(payload).not.toHaveProperty("phone");
+    expect(payload).not.toHaveProperty("phoneChannel");
     expect(payload).toMatchObject({
       email: "a@example.test",
-      phone: "+971501234567",
-      phoneChannel: "SMS",
       firstName: "QA",
       lastName: "Shopper",
       marketingConsent: true,
@@ -115,16 +117,19 @@ describe("sign-up: a code to the email and the mobile before any account (identi
     expect(nav.push).not.toHaveBeenCalled();
   });
 
-  it("refuses without a mobile: the backend needs both, so nothing is sent", async () => {
-    const result = await startSignup(undefined, { email: "a@example.test" });
-    expect(api.registerCustomer).not.toHaveBeenCalled();
-    expect(result.current.form.getFieldState("phone").error?.message).toBe("Mobile number is required");
+  it("the phone tab sends the mobile only (E.164), its code by WhatsApp: there is no SMS gateway", async () => {
+    await startSignup(undefined, { phone: "+971501234567" }, "phone");
+    const payload = api.registerCustomer.mock.calls[0][0] as Record<string, unknown>;
+    expect(payload).not.toHaveProperty("email");
+    expect(payload).toMatchObject({ phone: "+971501234567", phoneChannel: "WHATSAPP" });
   });
 
-  it("refuses without an email: the backend needs both, so nothing is sent", async () => {
-    const result = await startSignup(undefined, { phone: "+971501234567" });
+  it("refuses without the chosen contact, so nothing is sent", async () => {
+    const onPhone = await startSignup(undefined, { email: "a@example.test" }, "phone");
+    expect(onPhone.current.form.getFieldState("phone").error?.message).toBe("Mobile number is required");
+    const onEmail = await startSignup(undefined, { phone: "+971501234567" }, "email");
+    expect(onEmail.current.form.getFieldState("email").error?.message).toBe("Enter your email");
     expect(api.registerCustomer).not.toHaveBeenCalled();
-    expect(result.current.form.getFieldState("email").error?.message).toBe("Enter your email");
   });
 
   it("with the email already confirmed, only the mobile code is needed", async () => {

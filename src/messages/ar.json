@@ -3260,7 +3260,6 @@
   "auth.register.confirm": "تأكيد وإنشاء الحساب",
   "auth.register.confirming": "جارٍ التأكيد…",
   "auth.register.resendEmail": "إعادة إرسال رمز البريد الإلكتروني",
-  "auth.register.resendSms": "إعادة إرسال رمز الهاتف برسالة نصية",
   "auth.register.resendWhatsApp": "إرسال رمز الهاتف عبر واتساب",
   "auth.register.startOver": "تعديل بياناتي",
   "auth.login.emailOrPhone": "البريد الإلكتروني أو رقم الهاتف المحمول",

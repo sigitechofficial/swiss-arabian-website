@@ -1,6 +1,7 @@
 "use client";
 
 import { LocaleLink } from "@/lib/i18n/LocaleLink";
+import { AuthMethodTabs } from "./AuthMethodTabs";
 import { formErrorText } from "@/lib/i18n/formErrors";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import { Controller } from "react-hook-form";
@@ -92,9 +93,6 @@ export function RegisterPageView() {
               ) : null}
               {hasPhone && !pending.phoneConfirmed ? (
                 <>
-                  <button type="button" className={linkButtonClass} onClick={() => void register.resend("PHONE", "SMS")}>
-                    {t("auth.register.resendSms")}
-                  </button>
                   <button
                     type="button"
                     className={linkButtonClass}
@@ -128,8 +126,9 @@ export function RegisterPageView() {
           </>
         ) : null}
         <div className="flex w-full flex-col gap-4">
-          {/* Sign up with the email AND the mobile: each gets a code, and the account exists
-              only once both codes are entered. */}
+          {/* Sign up with the email OR the mobile: one code, to that one (D139). The other can be
+              added and verified later from the account. */}
+          <AuthMethodTabs value={register.method} onChange={register.setMethod} />
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <AuthField
               id="firstName"
@@ -148,29 +147,32 @@ export function RegisterPageView() {
               error={formErrorText(t, form.formState.errors.lastName?.message)}
             />
           </div>
-          <AuthField
-            id="email"
-            label={t("email")}
-            type="email"
-            inputMode="email"
-            placeholder="you@example.com"
-            autoComplete="email"
-            {...form.register("email")}
-            error={formErrorText(t, form.formState.errors.email?.message)}
-          />
-          <Controller
-            name="phone"
-            control={form.control}
-            render={({ field }) => (
-              <PhoneNumberField
-                id="mobile"
-                value={field.value ?? ""}
-                onChange={field.onChange}
-                onBlur={field.onBlur}
-                error={formErrorText(t, form.formState.errors.phone?.message)}
-              />
-            )}
-          />
+          {register.method === "email" ? (
+            <AuthField
+              id="email"
+              label={t("email")}
+              type="email"
+              inputMode="email"
+              placeholder="you@example.com"
+              autoComplete="email"
+              {...form.register("email")}
+              error={formErrorText(t, form.formState.errors.email?.message)}
+            />
+          ) : (
+            <Controller
+              name="phone"
+              control={form.control}
+              render={({ field }) => (
+                <PhoneNumberField
+                  id="mobile"
+                  value={field.value ?? ""}
+                  onChange={field.onChange}
+                  onBlur={field.onBlur}
+                  error={formErrorText(t, form.formState.errors.phone?.message)}
+                />
+              )}
+            />
+          )}
           <AuthPasswordField
             id="password"
             label={t("account.password")}

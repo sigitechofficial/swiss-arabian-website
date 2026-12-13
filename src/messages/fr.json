@@ -2753,7 +2753,6 @@
   "auth.register.confirm": "Confirmer et créer le compte",
   "auth.register.confirming": "Confirmation…",
   "auth.register.resendEmail": "Renvoyer le code e-mail",
-  "auth.register.resendSms": "Renvoyer le code mobile par SMS",
   "auth.register.resendWhatsApp": "Envoyer le code mobile par WhatsApp",
   "auth.register.startOver": "Modifier mes informations",
   "auth.login.emailOrPhone": "E-mail ou numéro de mobile",

@@ -3343,7 +3343,6 @@
   "auth.register.confirm": "Confirm and create account",
   "auth.register.confirming": "Confirming…",
   "auth.register.resendEmail": "Send the email code again",
-  "auth.register.resendSms": "Send the mobile code again by SMS",
   "auth.register.resendWhatsApp": "Send the mobile code by WhatsApp",
   "auth.register.startOver": "Change my details",
   "auth.login.emailOrPhone": "Email or mobile number",

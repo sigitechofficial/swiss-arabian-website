@@ -7,6 +7,7 @@ const paths = (result: { success: boolean; error?: { issues: Array<{ path: Prope
 describe("auth forms show every problem at once (D100)", () => {
   it("register: an empty form names every required field in one go", () => {
     const result = registerSchema.safeParse({
+      method: "email",
       firstName: "",
       lastName: "",
       email: "",
@@ -15,11 +16,13 @@ describe("auth forms show every problem at once (D100)", () => {
       marketingConsent: false,
       smsConsent: false,
     });
-    expect(paths(result)).toEqual(["email", "firstName", "password", "phone"]);
+    // Only the chosen contact is asked for (D139): the email tab names the email, not the mobile.
+    expect(paths(result)).toEqual(["email", "firstName", "password"]);
   });
 
-  it("register: a bad email and phone are reported with a short password", () => {
+  it("register: a bad mobile on the phone tab is reported with a short password", () => {
     const result = registerSchema.safeParse({
+      method: "phone",
       firstName: "Sara",
       lastName: "",
       email: "nope",
@@ -28,7 +31,7 @@ describe("auth forms show every problem at once (D100)", () => {
       marketingConsent: false,
       smsConsent: false,
     });
-    expect(paths(result)).toEqual(["email", "password", "phone"]);
+    expect(paths(result)).toEqual(["password", "phone"]);
   });
 
   it("sign-in: the identifier and the password together", () => {
@@ -38,6 +41,7 @@ describe("auth forms show every problem at once (D100)", () => {
   it("valid values pass", () => {
     expect(
       registerSchema.safeParse({
+        method: "email",
         firstName: "Sara",
         lastName: "",
         email: "sara@example.com",
