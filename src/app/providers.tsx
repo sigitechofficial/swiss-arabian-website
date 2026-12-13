@@ -1,6 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
+import { SignInIntentRunner } from "@/features/auth/components/SignInIntentRunner";
 import { LazyMotion, MotionConfig } from "framer-motion";
 import { AuthSessionProvider } from "@/providers/AuthSessionProvider";
 import { CartSessionProvider } from "@/providers/CartSessionProvider";
@@ -69,6 +70,8 @@ export function AppProviders({
                     {children}
                     <Toaster />
                     <CountryMarketPrompt />
+                    {/* Finishes what a guest asked for before signing in (D96). */}
+                    <SignInIntentRunner />
                   </CartSessionProvider>
                 </AuthSessionProvider>
               </MarketProvider>

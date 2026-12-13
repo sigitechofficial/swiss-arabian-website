@@ -2583,6 +2583,8 @@
   "checkout.stripe.error.failed": "Payment failed. Please try another card or contact your bank.",
   "checkout.stripe.secured": "Secured by Stripe — your card details never touch our servers.",
   "checkout.stripe.appleHint": "You’ll confirm the payment with Face ID, Touch ID, or your device passcode.",
+  "checkout.haveAccount": "Have an account?",
+  "checkout.signIn": "Sign in",
   "checkout.stripe.googleHint": "You’ll pick one of the cards saved in your Google account.",
   "checkout.stripe.appleUnavailable": "Apple Pay isn’t available on this device or browser. Choose Card or another way to pay.",
   "checkout.stripe.googleUnavailable": "Google Pay isn’t available in this browser. Add a card to Google Pay in Chrome, or choose Card or another way to pay.",

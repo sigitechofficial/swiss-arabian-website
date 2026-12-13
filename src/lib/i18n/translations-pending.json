@@ -264,7 +264,9 @@
       "promotions.basis.paid",
       "promotions.basis.goal",
       "pdp.returns.free",
-      "pdp.returns.window"
+      "pdp.returns.window",
+      "checkout.haveAccount",
+      "checkout.signIn"
     ],
     "sapil:account": [
       "authSlide1Kicker",
@@ -366,7 +368,9 @@
       "updatingTotal",
       "totalChangedReenter",
       "waitingForCardForm",
-      "cardFormDidNotLoad"
+      "cardFormDidNotLoad",
+      "haveAccount",
+      "signIn"
     ],
     "sapil:offers": [
       "otherSavings"
@@ -963,7 +967,9 @@
       "promotions.basis.paid",
       "promotions.basis.goal",
       "pdp.returns.free",
-      "pdp.returns.window"
+      "pdp.returns.window",
+      "checkout.haveAccount",
+      "checkout.signIn"
     ]
   }
 }
