@@ -50,12 +50,79 @@ export const clearCheckoutSessionId = () => remove("session", CHECKOUT_SESSION_K
 
 // ─── Order (localStorage — survives the gateway redirect) ───────────────────
 
-export const getStoredOrderId = () => read("local", ORDER_ID_KEY);
-export const storeOrderId = (id: string) => write("local", ORDER_ID_KEY, id);
+/**
+ * How long this device keeps a placed order's keys (D148): the server lets the placing device open
+ * a guest order for the same day (`GUEST_ORDER_DEVICE_ACCESS_MS`), long enough to pay, come back
+ * from a payment page and read the confirmation. After that the order opens with the order
+ * email's link or the checkout email / phone, and nothing on the device points at it.
+ */
+export const DEVICE_ORDER_KEEP_MS = 24 * 60 * 60 * 1000;
 
-export const getStoredOrderNumber = () => read("local", ORDER_NUMBER_KEY);
+/** A value kept with the time it was stored; one older than `DEVICE_ORDER_KEEP_MS` is gone. */
+export function writeKept(storage: "local" | "session", key: string, value: string): void {
+  write(storage, key, JSON.stringify({ v: value, at: Date.now() }));
+}
+
+export function readKept(storage: "local" | "session", key: string): string | null {
+  const raw = read(storage, key);
+  if (raw == null) return null;
+  try {
+    const parsed = JSON.parse(raw) as { v?: unknown; at?: unknown };
+    if (
+      typeof parsed.v === "string" &&
+      typeof parsed.at === "number" &&
+      Date.now() - parsed.at <= DEVICE_ORDER_KEEP_MS
+    ) {
+      return parsed.v;
+    }
+  } catch {
+    // A value from an older build (no time kept): treated as expired.
+  }
+  remove(storage, key);
+  return null;
+}
+
+export const getStoredOrderId = () => readKept("local", ORDER_ID_KEY);
+export const storeOrderId = (id: string) => writeKept("local", ORDER_ID_KEY, id);
+
+export const getStoredOrderNumber = () => readKept("local", ORDER_NUMBER_KEY);
 export const storeOrderNumber = (number: string) =>
-  write("local", ORDER_NUMBER_KEY, number);
+  writeKept("local", ORDER_NUMBER_KEY, number);
+
+/** The payment return no longer needs the placed order: forget it on this device (D148). */
+export function clearStoredOrder(): void {
+  remove("local", ORDER_ID_KEY);
+  remove("local", ORDER_NUMBER_KEY);
+}
+
+const ORDER_PROOF_PREFIXES = ["sa_order_proof_", "sa_order_token_", "sa_order_contact_"];
+
+function removeByPrefix(storage: "local" | "session", prefixes: string[]): void {
+  if (typeof window === "undefined") return;
+  try {
+    const store = storage === "local" ? localStorage : sessionStorage;
+    const keys: string[] = [];
+    for (let i = 0; i < store.length; i += 1) {
+      const key = store.key(i);
+      if (key && prefixes.some((prefix) => key.startsWith(prefix))) keys.push(key);
+    }
+    keys.forEach((key) => store.removeItem(key));
+  } catch {
+    // ignore
+  }
+}
+
+/**
+ * Sign-in and sign-out (D148): nothing this device kept about a checkout or a placed order stays
+ * for the next person: the checkout in progress, the order a payment return was waiting for, the
+ * payment attempt and every guest order proof.
+ */
+export function clearDeviceOrderData(): void {
+  remove("session", CHECKOUT_SESSION_KEY);
+  clearPaymentState();
+  removeByPrefix("local", ORDER_PROOF_PREFIXES);
+  removeByPrefix("session", ORDER_PROOF_PREFIXES);
+}
 
 // ─── Payment attempt (sessionStorage) ───────────────────────────────────────
 
@@ -95,7 +162,13 @@ export function incrementPayAttempt(): number {
   return next;
 }
 
+/**
+ * The payment is over (paid and on its way to the confirmation, or back to checkout): its attempt
+ * state goes, and so does the order the payment return was waiting for (D148): the confirmation
+ * page is addressed by the order id, so nothing on the device need point at the order any more.
+ */
 export function clearPaymentState(): void {
+  clearStoredOrder();
   remove("session", ZONE_PAYMENT_METHOD_ID_KEY);
   remove("session", PAYMENT_METHOD_ID_KEY);
   remove("session", PAYMENT_PROVIDER_CODE_KEY);

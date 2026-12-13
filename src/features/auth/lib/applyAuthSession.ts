@@ -1,3 +1,4 @@
+import { clearDeviceOrderData } from "@/features/checkout/utils/checkoutSession";
 import { refreshCustomerScopedCaches } from "@/lib/auth/sessionCache";
 import { setSignedIn } from "@/lib/auth/token";
 import { toast } from "@/components/ui/Toaster";
@@ -38,6 +39,9 @@ export function mapCustomerToStoreUser(
 export function applyAuthResult(result: AuthResult): StoreUser {
   // The refresh token never reaches the page: the website keeps it in an httpOnly cookie.
   setSignedIn(result.token.accessToken);
+  // A guest's checkout and order keys on this device do not carry into the account (D148): a
+  // guest checkout session is not the account's (it answered 403), and guest proofs are not theirs.
+  clearDeviceOrderData();
   const user = mapCustomerToStoreUser(result.customer);
   useAuthStore.getState().setUser(user);
   useAuthStore.getState().setBootstrapped(true);

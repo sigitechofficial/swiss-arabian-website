@@ -1,7 +1,14 @@
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import {
+  clearDeviceOrderData,
+  DEVICE_ORDER_KEEP_MS,
+  getStoredOrderId,
+  storeOrderId,
+} from "@/features/checkout/utils/checkoutSession";
 import { readTrackingProof, storeTrackingProof } from "./trackingProof";
 
 afterEach(() => {
+  vi.useRealTimers();
   window.localStorage.clear();
   window.sessionStorage.clear();
 });
@@ -20,8 +27,40 @@ describe("tracking proof on this device (UAE-G716)", () => {
     expect(readTrackingProof("SA-AE-1002")).toBeNull();
   });
 
-  it("an access token stored by an older build still opens the order", () => {
+  it("a token stored by an older build (kept with no time) no longer opens the order (D148)", () => {
     window.localStorage.setItem("sa_order_token_SA-AE-1001", "tok");
+    window.localStorage.setItem("sa_order_proof_SA-AE-1001", JSON.stringify({ orderAccessToken: "tok" }));
+    expect(readTrackingProof("SA-AE-1001")).toBeNull();
+  });
+});
+
+describe("a placed order's keys on this device (D148)", () => {
+  it("the order access token opens the order for a day, then is gone", () => {
+    vi.useFakeTimers();
+    storeTrackingProof("SA-AE-1001", { orderAccessToken: "tok" });
+    storeOrderId("order-1");
+    vi.advanceTimersByTime(DEVICE_ORDER_KEEP_MS - 1000);
     expect(readTrackingProof("SA-AE-1001")).toEqual({ orderAccessToken: "tok" });
+    expect(getStoredOrderId()).toBe("order-1");
+    vi.advanceTimersByTime(2000);
+    expect(readTrackingProof("SA-AE-1001")).toBeNull();
+    expect(getStoredOrderId()).toBeNull();
+    expect(window.localStorage.getItem("sa_order_proof_SA-AE-1001")).toBeNull();
+  });
+
+  it("sign-in and sign-out leave nothing that points at a checkout or an order", () => {
+    storeTrackingProof("SA-AE-1001", { orderAccessToken: "tok" });
+    storeTrackingProof("SA-AE-1002", { contact: "sara@example.com" });
+    window.localStorage.setItem("sa_order_token_SA-AE-0999", "old");
+    window.sessionStorage.setItem("sa_checkout_session_id", "cs-1");
+    storeOrderId("order-1");
+    window.localStorage.setItem("sa-cart-v2", "bag");
+    clearDeviceOrderData();
+    expect(readTrackingProof("SA-AE-1001")).toBeNull();
+    expect(readTrackingProof("SA-AE-1002")).toBeNull();
+    expect(window.localStorage.getItem("sa_order_token_SA-AE-0999")).toBeNull();
+    expect(window.sessionStorage.getItem("sa_checkout_session_id")).toBeNull();
+    expect(getStoredOrderId()).toBeNull();
+    expect(window.localStorage.getItem("sa-cart-v2")).toBe("bag");
   });
 });

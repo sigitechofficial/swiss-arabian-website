@@ -1,15 +1,17 @@
 import type { TrackingProof } from "../api/orderTracking.service";
 
+import { readKept, writeKept } from "@/features/checkout/utils/checkoutSession";
+
 /**
  * What proves a guest's order on this device (UAE-G716), kept per order number:
- * - the signed link from the order email, or the access token the checkout kept: local storage
- *   (they open only this order and carry nothing personal);
+ * - the signed link from the order email, or the access token the checkout kept: local storage,
+ *   for a day only (D148): they open the order's name, address and items, so a shared device does
+ *   not keep them (the server refuses the device's keys after a day too);
  * - the email or phone the shopper typed: this tab only (session storage), since it is personal.
- * A token stored by an older build (`sa_order_token_<number>`) still counts.
+ * Sign-in and sign-out remove them all (`clearDeviceOrderData`).
  */
 const LOCAL_KEY = (orderNumber: string) => `sa_order_proof_${orderNumber}`;
 const SESSION_KEY = (orderNumber: string) => `sa_order_contact_${orderNumber}`;
-const LEGACY_TOKEN_KEY = (orderNumber: string) => `sa_order_token_${orderNumber}`;
 
 function storage(kind: "local" | "session"): Storage | null {
   if (typeof window === "undefined") return null;
@@ -29,7 +31,7 @@ export function storeTrackingProof(orderNumber: string, proof: TrackingProof): v
   if (!number) return;
   try {
     if ("contact" in proof) storage("session")?.setItem(SESSION_KEY(number), proof.contact);
-    else storage("local")?.setItem(LOCAL_KEY(number), JSON.stringify(proof));
+    else writeKept("local", LOCAL_KEY(number), JSON.stringify(proof));
   } catch {
     // Storage full or blocked: the shopper is asked again next time.
   }
@@ -53,12 +55,8 @@ function parseStored(raw: string | null): TrackingProof | null {
 export function readTrackingProof(orderNumber: string): TrackingProof | null {
   const number = key(orderNumber);
   if (!number) return null;
-  const stored = parseStored(storage("local")?.getItem(LOCAL_KEY(number)) ?? null);
+  const stored = parseStored(readKept("local", LOCAL_KEY(number)));
   if (stored) return stored;
-  const legacy =
-    storage("local")?.getItem(LEGACY_TOKEN_KEY(number)) ??
-    storage("local")?.getItem(LEGACY_TOKEN_KEY(orderNumber.trim()));
-  if (legacy) return { orderAccessToken: legacy };
   const contact = storage("session")?.getItem(SESSION_KEY(number));
   return contact ? { contact } : null;
 }

@@ -5,6 +5,7 @@ import { useAuthStore } from "@/stores/useAuthStore";
 import { useCartStore } from "@/stores/useCartStore";
 import { clearCartId } from "@/features/cart/utils/guestToken";
 import { clearNewAccount } from "@/features/auth/utils/newAccountGreeting";
+import { clearDeviceOrderData } from "@/features/checkout/utils/checkoutSession";
 
 /**
  * Clear tokens, Zustand auth, React Query cache, and local cart on logout. `signedOut`: the shopper
@@ -20,4 +21,6 @@ export function endSession(options?: { signedOut?: boolean }): void {
   useCartStore.getState().setCartId(null);
   clearCartId();
   clearNewAccount();
+  // The checkout, payment return and guest order proofs on this device are not the next person's (D148).
+  clearDeviceOrderData();
 }
