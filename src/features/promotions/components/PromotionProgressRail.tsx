@@ -2,6 +2,8 @@
 
 import { useGiftAwards } from "../hooks/useGiftAwards";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
+import { firstOwnText } from "@/lib/i18n/messages";
+import { useShopHasOwnText } from "@/lib/i18n/ShopLocaleProvider";
 import { useApplicablePromotions } from "../hooks/useApplicablePromotions";
 import type { ProgressMark, ProgressRailLine } from "../types/promotions";
 import { usePromotionProgressTracking } from "../hooks/usePromotionProgressTracking";
@@ -42,6 +44,7 @@ export function PromotionProgressRail({
   const progress = data?.progress;
   usePromotionProgressTracking(progress, data?.promotions.context.zoneCode ?? null, surface);
   const t = useShopCopy();
+  const hasOwn = useShopHasOwnText();
   // QA-128: the free gifts in the bag, by their catalogue names, for "Free gift unlocked: …".
   // The bag's goals read like the offers sheet (owner 2026-12-13: "in offers for you the user has
   // clarity, in the cart none"): each goal is matched to its offer for its kind, icon and name.
@@ -212,7 +215,7 @@ export function PromotionProgressRail({
           // QA-128 (owner: "I got a free gift but the UI or wording didn't reflect it").
           <p className={`m-0 flex items-center gap-1.5 font-sans text-label font-medium text-copper ${progress.primary || note ? "mt-2" : ""}`}>
             <RewardMarkIcon type="FREE_GIFT" done={false} />
-            <span className="min-w-0">{t("promotions.gift.unlockedNamed", { name: giftNames.join(", ") })}</span>
+            <GiftUnlockedLine t={t} hasOwn={hasOwn} names={giftNames} />
           </p>
         ) : null}
       </div>
@@ -552,4 +555,32 @@ function RewardMarkIcon({ type, done }: { type?: string; done: boolean }) {
     );
   }
   return null;
+}
+
+/**
+ * "Free gift unlocked: {name}" where the page's language has that sentence; otherwise its own plain
+ * sentence, whole, with the gift's name on its own line, never an Arabic name inside English (B15-2).
+ */
+export function GiftUnlockedLine({
+  t,
+  hasOwn,
+  names,
+}: {
+  t: ReturnType<typeof useShopCopy>;
+  hasOwn: ReturnType<typeof useShopHasOwnText>;
+  names: string[];
+}) {
+  const name = names.join(", ");
+  const key = firstOwnText(hasOwn, ["promotions.gift.unlockedNamed", "promotions.gift.waiting"] as const);
+  if (key === "promotions.gift.unlockedNamed") {
+    return <span className="min-w-0">{t(key, { name })}</span>;
+  }
+  return (
+    <span className="min-w-0">
+      {t(key)}
+      <span className="block font-normal text-[var(--ink-2)]" data-gift-name="">
+        {name}
+      </span>
+    </span>
+  );
 }

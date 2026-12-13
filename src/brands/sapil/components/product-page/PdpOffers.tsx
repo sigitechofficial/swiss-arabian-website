@@ -17,7 +17,7 @@ import {
 } from "@/features/promotions/utils/offerVoucher";
 import { OtherOffersLine } from "@/features/promotions/components/OtherOffersLine";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
-import { useShopLocale } from "@/lib/i18n/ShopLocaleProvider";
+import { useShopHasOwnText, useShopLocale } from "@/lib/i18n/ShopLocaleProvider";
 import { useMarketTimeZone } from "@/lib/storefront/MarketTimeZoneProvider";
 import { useSapilCopy } from "../../i18n/SapilCopy";
 import { Dialog, cx } from "../../ui";
@@ -44,6 +44,7 @@ export function PdpOffers({
   const [open, setOpen] = useState(false);
   const locale = useShopLocale();
   const marketZone = useMarketTimeZone();
+  const hasOwn = useShopHasOwnText();
   // The server measures each spend goal on the shopper's bag plus this product (UAE-G448).
   const spend = useOfferSpendProgress(
     product.sku,
@@ -58,7 +59,7 @@ export function PdpOffers({
           product.id,
         ),
         shop,
-        { timeZone: query.data.timeZone ?? marketZone, locale },
+        { timeZone: query.data.timeZone ?? marketZone, locale, hasOwn },
         {
           progress: spend.data ?? [],
           fmt: (amount, currency) => formatSapilPrice(amount, currency, locale),

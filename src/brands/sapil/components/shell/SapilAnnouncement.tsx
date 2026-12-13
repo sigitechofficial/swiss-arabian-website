@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
-import { startScrollIfLong } from "@/components/layout/TopbarTicker";
+import { useSlideIfLong } from "@/components/layout/TopbarTicker";
 import type { AnnouncementItem } from "@/features/cms/hooks/useCmsGlobalRegion";
 import { resolveCmsLink } from "@/features/cms/utils/resolveCmsLink";
 import { AnnouncementBar } from "../../ui";
@@ -55,11 +55,9 @@ export function SapilAnnouncement({
   const running = rotates && !reducedMotion && !holding;
 
   const current = items[index] ?? items[0];
-  const [slideMs, setSlideMs] = useState(0);
-  useEffect(() => {
-    // The shown line slides when longer than its cell; the next one waits for the slide.
-    setSlideMs(startScrollIfLong((holder.current?.firstElementChild as HTMLElement | null) ?? null));
-  }, [current?.message]);
+  // The shown line slides when longer than its cell (and again when the bar gets narrower, B14-1);
+  // the next one waits for the slide.
+  const slideMs = useSlideIfLong(holder, current?.message, { firstChild: true });
 
   useEffect(() => {
     if (!running) return;

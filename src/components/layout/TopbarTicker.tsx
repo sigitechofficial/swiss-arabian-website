@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
+import { useEffect, useMemo, useRef, useState, type CSSProperties, type RefObject } from "react";
 import { AnimatePresence, m } from "framer-motion";
 import { CmsCtaLink } from "@/features/cms/components/CmsCtaLink";
 import { useAnnouncementBar } from "@/features/cms/hooks/useCmsGlobalRegion";
@@ -40,6 +40,36 @@ export function startScrollIfLong(line: HTMLElement | null): number {
   return ms;
 }
 
+/**
+ * Slides the line (or, with `firstChild`, the ref's first child) when it is longer than its cell: for
+ * each new message, and again whenever the line's width changes, so a long message still slides after
+ * the bar gets narrower (B14-1: a tablet turned to portrait kept the start cut until a reload).
+ * Returns the slide time (0: it fits, or the shopper asked for less motion).
+ */
+export function useSlideIfLong(
+  ref: RefObject<HTMLElement | null>,
+  message: unknown,
+  options: { firstChild?: boolean } = {},
+): number {
+  const firstChild = options.firstChild ?? false;
+  const [slideMs, setSlideMs] = useState(0);
+  useEffect(() => {
+    const line = firstChild ? ((ref.current?.firstElementChild as HTMLElement | null) ?? null) : ref.current;
+    setSlideMs(startScrollIfLong(line));
+    if (!line || typeof ResizeObserver === "undefined") return undefined;
+    let width = line.clientWidth;
+    const observer = new ResizeObserver(() => {
+      // Width only: the slide itself never changes the line's box.
+      if (line.clientWidth === width) return;
+      width = line.clientWidth;
+      setSlideMs(startScrollIfLong(line));
+    });
+    observer.observe(line);
+    return () => observer.disconnect();
+  }, [ref, message, firstChild]);
+  return slideMs;
+}
+
 export function TopbarTicker() {
   // Messages come only from the market's announcement bar (admin): fixed
   // texts here could promise delivery or returns the market does not offer.
@@ -70,8 +100,8 @@ export function TopbarTicker() {
   // The shown message: slides when longer than its cell, and the next one waits for the slide.
   const lineRef = useRef<HTMLParagraphElement | null>(null);
   const shownMessage = messages[index];
+  const scrollMs = useSlideIfLong(lineRef, shownMessage);
   useEffect(() => {
-    const scrollMs = startScrollIfLong(lineRef.current);
     if (prefersReducedMotion()) return undefined;
     if (messages.length <= 1) {
       // One long message: slide it again after each rest, so its start comes back.
@@ -87,7 +117,7 @@ export function TopbarTicker() {
       Math.max(interval, scrollMs + AFTER_SCROLL_MS),
     );
     return () => window.clearTimeout(timer);
-  }, [shownMessage, messages.length, interval]);
+  }, [scrollMs, shownMessage, messages.length, interval]);
 
   // No announcement for this market: keep the message cell so the market and
   // language menus stay in their place (right edge) instead of sliding into
