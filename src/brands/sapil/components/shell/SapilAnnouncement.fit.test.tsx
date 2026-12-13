@@ -1,7 +1,7 @@
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
-const slide = vi.hoisted(() => vi.fn(() => 0));
+const slide = vi.hoisted(() => vi.fn((_line: HTMLElement | null) => 0));
 vi.mock("@/components/layout/TopbarTicker", () => ({ startScrollIfLong: slide }));
 
 import { SapilAnnouncement } from "./SapilAnnouncement";
@@ -12,7 +12,7 @@ describe("Sapil top bar line (tester B13-2, B13-7)", () => {
   it("asks the shared ticker to slide the line when it is longer than its cell", () => {
     render(<SapilAnnouncement items={items} />);
     expect(slide).toHaveBeenCalled();
-    const line = slide.mock.calls.at(-1)?.[0] as unknown as HTMLElement;
+    const line = slide.mock.calls.at(-1)?.[0] as HTMLElement;
     expect(line.querySelector("[data-ticker-text]")?.textContent).toMatch(/Scent Society/);
   });
 
