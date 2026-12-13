@@ -20,7 +20,7 @@ import {
 } from "./selectStyles";
 
 /** Secondary text (headings, hints, the trailing note): the theme's ink-2, with a fallback where a brand has none. */
-const MUTED_TEXT = "text-[var(--ink-2,#6b5f53)]";
+const MUTED_TEXT = "text-[var(--brand-muted)]";
 
 export type ComboboxOption<T extends string = string> = {
   value: T;
@@ -206,7 +206,7 @@ export function Combobox<T extends string = string>({
   };
 
   const search = (
-    <div className={sheet ? "px-2 pb-2" : "border-b border-[var(--line,#e5dccd)] p-2"}>
+    <div className={sheet ? "px-2 pb-2" : "border-b border-[var(--brand-line)] p-2"}>
       <input
         ref={inputRef}
         type="search"

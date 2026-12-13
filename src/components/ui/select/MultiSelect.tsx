@@ -23,7 +23,7 @@ function Box({ checked }: { checked: boolean }) {
   return (
     <span
       className={`flex size-[18px] shrink-0 items-center justify-center rounded-[5px] border ${
-        checked ? "border-copper bg-copper text-white" : "border-[rgba(36,31,27,0.3)] bg-white"
+        checked ? "border-brand-accent bg-brand-accent text-white" : "border-[var(--brand-line)] bg-white"
       }`}
       aria-hidden="true"
     >
@@ -223,12 +223,12 @@ export function MultiSelect<T extends string = string>({
             <Box checked={checked} />
             {item.leading}
             <span className="min-w-0 flex-1 truncate">{item.label}</span>
-            {item.trailing ? <span className="shrink-0 text-[var(--ink-2,#6b5f53)]">{item.trailing}</span> : null}
+            {item.trailing ? <span className="shrink-0 text-[var(--brand-muted)]">{item.trailing}</span> : null}
           </li>
         );
       })}
       {shown.length === 0 ? (
-        <li role="presentation" className="px-3 py-3 text-body-sm text-[var(--ink-2,#6b5f53)]">
+        <li role="presentation" className="px-3 py-3 text-body-sm text-[var(--brand-muted)]">
           {noMatch ?? t("ui.select.noMatch")}
         </li>
       ) : null}
@@ -236,7 +236,7 @@ export function MultiSelect<T extends string = string>({
   );
 
   const search = searchable ? (
-    <div className={sheet ? "px-2 pb-2" : "border-b border-[var(--line,#e5dccd)] p-2"}>
+    <div className={sheet ? "px-2 pb-2" : "border-b border-[var(--brand-line)] p-2"}>
       <input
         ref={inputRef}
         type="search"
@@ -262,10 +262,10 @@ export function MultiSelect<T extends string = string>({
   ) : null;
 
   const footer = (
-    <div className={`flex items-center justify-between gap-3 ${sheet ? "px-2 pt-3" : "border-t border-[var(--line,#e5dccd)] px-3 py-2"}`}>
+    <div className={`flex items-center justify-between gap-3 ${sheet ? "px-2 pt-3" : "border-t border-[var(--brand-line)] px-3 py-2"}`}>
       <button
         type="button"
-        className="min-h-9 cursor-pointer border-0 bg-transparent px-1 text-label font-semibold text-copper underline underline-offset-2 disabled:cursor-default disabled:opacity-40 disabled:no-underline"
+        className="min-h-9 cursor-pointer border-0 bg-transparent px-1 text-label font-semibold text-brand-accent underline underline-offset-2 disabled:cursor-default disabled:opacity-40 disabled:no-underline"
         disabled={values.length === 0}
         onClick={() => onChange([])}
       >
@@ -273,7 +273,7 @@ export function MultiSelect<T extends string = string>({
       </button>
       <button
         type="button"
-        className="min-h-9 cursor-pointer rounded-full border-0 bg-copper px-4 text-label font-semibold text-white max-[599px]:min-h-11 max-[599px]:px-6"
+        className="min-h-9 cursor-pointer rounded-full border-0 bg-brand-accent px-4 text-label font-semibold text-white max-[599px]:min-h-11 max-[599px]:px-6"
         onClick={() => close(true)}
       >
         {t("ui.select.done")}
@@ -306,7 +306,7 @@ export function MultiSelect<T extends string = string>({
           }
         }}
       >
-        <span className={`truncate ${chosenLabels.length ? "" : "text-[var(--ink-2,#6b5f53)]"}`}>{summary}</span>
+        <span className={`truncate ${chosenLabels.length ? "" : "text-[var(--brand-muted)]"}`}>{summary}</span>
         <SelectChevron open={open} />
       </button>
       {open && !sheet ? (
