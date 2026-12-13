@@ -137,9 +137,12 @@ export function SapilOrderConfirmationPage({ orderId }: { orderId: string }) {
       ? t("account.odFailedBody")
       : state === "pending"
         ? t("account.odNotConfirmedBody")
-        : details.email
-          ? richText(t("account.odReceipt"), { email: <b>{details.email}</b> })
-          : t("account.odReceiptNoEmail");
+        : // "Emailed" only when the platform sends it (D140).
+          details.receipt === "none"
+          ? t("account.odReceiptNotEmailed")
+          : details.email
+            ? richText(t("account.odReceipt"), { email: <b>{details.email}</b> })
+            : t("account.odReceiptNoEmail");
 
   return (
     <SapilOrderView

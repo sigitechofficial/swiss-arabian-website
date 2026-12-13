@@ -320,6 +320,11 @@ export interface GuestTrackingResponse {
 }
 
 export interface OrderResponse {
+  /**
+   * Whether the platform emails this order's confirmation (D140). Absent from older servers (the
+   * page then keeps its earlier wording).
+   */
+  receiptEmail?: { willSend: boolean };
   orderId: string;
   orderNumber: string | null;
   status: string;

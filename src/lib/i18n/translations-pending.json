@@ -267,7 +267,8 @@
       "pdp.returns.window",
       "checkout.haveAccount",
       "checkout.signIn",
-      "auth.bagMerged"
+      "auth.bagMerged",
+      "checkout.confirmation.receiptNotEmailed"
     ],
     "sapil:account": [
       "authSlide1Kicker",
@@ -327,7 +328,8 @@
       "authFirstNamePlaceholder",
       "authLastNamePlaceholder",
       "authErrFirstName",
-      "registerOffersConsent"
+      "registerOffersConsent",
+      "odReceiptNotEmailed"
     ],
     "sapil:bag": [
       "shipAddMethod",
@@ -971,7 +973,8 @@
       "pdp.returns.window",
       "checkout.haveAccount",
       "checkout.signIn",
-      "auth.bagMerged"
+      "auth.bagMerged",
+      "checkout.confirmation.receiptNotEmailed"
     ]
   }
 }
