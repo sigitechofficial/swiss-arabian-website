@@ -97,6 +97,8 @@ export function toFreeDelivery(input: {
   /** The bag's (or market's) currency; null when not known. */
   currency: string | null;
   money: SapilMoney;
+  /** UAE-G1075: offer goals count another total in this bag (`useFreeShippingBar().basesDiffer`). */
+  basesDiffer?: boolean;
 }): SapilFreeDelivery | null {
   const { empty, bag, start, currency, money } = input;
   if (empty) {
@@ -112,6 +114,7 @@ export function toFreeDelivery(input: {
     threshold: money(bag.threshold, shown),
     percent: bag.progressPercent,
     method,
+    ...(input.basesDiffer ? { countsPaid: true } : {}),
   };
 }
 

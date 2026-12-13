@@ -38,3 +38,25 @@ describe("Sapil free-delivery card names the method only where the language has 
     expect(screen.getByText("Free Standard delivery unlocked")).toBeInTheDocument();
   });
 });
+
+describe("Sapil free-delivery card says what it counts only when a code makes the totals differ (UAE-G1075)", () => {
+  const progress = { state: "progress" as const, remaining: "AED 20.00", threshold: "AED 250.00", percent: 92, method: null };
+  it("plain when free delivery and the offer goals count the same total", () => {
+    locale.current = "en";
+    render(
+      <SapilCopyProvider messages={englishFallback}>
+        <SapilFreeDeliveryCard freeDelivery={progress} />
+      </SapilCopyProvider>,
+    );
+    expect(screen.queryByText(/after discount codes/)).toBeNull();
+  });
+  it("names what it counts when they differ", () => {
+    locale.current = "en";
+    render(
+      <SapilCopyProvider messages={englishFallback}>
+        <SapilFreeDeliveryCard freeDelivery={{ ...progress, countsPaid: true }} />
+      </SapilCopyProvider>,
+    );
+    expect(screen.getByText(/\(after discount codes\)/)).toBeInTheDocument();
+  });
+});

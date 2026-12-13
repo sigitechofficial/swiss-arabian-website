@@ -1,5 +1,6 @@
 "use client";
 
+import { GoalBasisNote } from "./GoalBasisNote";
 import { useGiftAwards } from "../hooks/useGiftAwards";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import { firstOwnText } from "@/lib/i18n/messages";
@@ -147,7 +148,10 @@ export function PromotionProgressRail({
       <div className={`${insetClass} [:not(:empty)+&]:mt-3`} aria-live="polite">
         {progress.primary ? (
           rewardMarks ? (
-            <RewardHeadline message={progress.primary.message} />
+            <>
+              <RewardHeadline message={progress.primary.message} />
+              <GoalBasisNote line={progress.primary} />
+            </>
           ) : (
             <GoalLine
               line={progress.primary}
@@ -274,6 +278,7 @@ export function PromotionProgressRail({
           key={`${line.mechanic}:${line.message}`}
         >
           {line.message}
+          <GoalBasisNote line={line} />
         </p>
       ))}
     </div>
@@ -351,6 +356,7 @@ function GoalLine({
           className={`block font-sans leading-snug ${offer ? "text-[var(--ink-2)]" : "text-[var(--ink)]"} ${compact || offer ? "text-caption" : "text-label"} ${offer && meter == null ? "mt-0.5" : ""} ${offer && meter != null ? "order-last mt-1" : ""}`}
         >
           <Emphasised message={line.message} />
+          <GoalBasisNote line={line} />
         </span>
         {meter != null ? (
           <span
