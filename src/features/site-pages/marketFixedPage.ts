@@ -9,11 +9,11 @@ import { applySeoOverrides, loadPublishedPageSeo } from "@/lib/seo/pageSeo";
 import { withLocalePrefix } from "@/lib/i18n/localePath";
 import { isPublishedIn, showInDefaultLanguage } from "@/lib/i18n/defaultLanguageSwitch";
 import {
-  fetchSitePage,
   fetchSitePages,
   type SitePage,
   type SitePageListItem,
 } from "./api/sitePages.service";
+import { fetchFilledSitePage } from "./api/sitePageContent";
 
 type Picker = (pages: readonly SitePageListItem[]) => SitePageListItem | null;
 
@@ -34,7 +34,7 @@ export const loadMarketFixedPage = cache(
     const pages = await fetchSitePages(zoneCode).catch(() => []);
     const chosen = pick(pages);
     const page = chosen
-      ? await fetchSitePage("PAGE", chosen.handle, locale, zoneCode).catch(
+      ? await fetchFilledSitePage("PAGE", chosen.handle, locale, zoneCode).catch(
           () => null,
         )
       : null;

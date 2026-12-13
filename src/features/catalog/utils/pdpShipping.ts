@@ -3,6 +3,8 @@ import type { Translator } from "@/lib/i18n/messages";
 import { pageTranslator } from "@/lib/i18n/pageTranslator";
 import type { StorefrontShippingPromise } from "../types/pdpShipping";
 import { parseOrderCutoff } from "./orderCutoff";
+import { deliveryDaysText } from "@/lib/format/deliveryDays";
+import { DEFAULT_LOCALE } from "@/lib/i18n/locales";
 
 function asInt(value: unknown): number | null {
   if (typeof value === "number" && Number.isFinite(value)) return Math.trunc(value);
@@ -45,19 +47,14 @@ export function parseShippingPromise(raw: unknown): StorefrontShippingPromise | 
   };
 }
 
+/** "Order today — delivered in 2–5 working days.": the method's own estimate (`lib/format/deliveryDays`). */
 export function shippingDaysLine(
   promise: StorefrontShippingPromise,
   t: Translator = pageTranslator(),
+  locale: string = DEFAULT_LOCALE,
 ): string | null {
-  const min = promise.estimatedMinDays;
-  const max = promise.estimatedMaxDays;
-  if (min != null && max != null) {
-    const days = min === max ? String(min) : `${min}–${max}`;
-    return t("pdp.shipping.days", { days });
-  }
-  if (min != null) return t("pdp.shipping.days", { days: String(min) });
-  if (max != null) return t("pdp.shipping.days", { days: String(max) });
-  return null;
+  const days = deliveryDaysText({ min: promise.estimatedMinDays, max: promise.estimatedMaxDays }, locale, t);
+  return days ? t("pdp.shipping.days", { days }) : null;
 }
 
 export function shippingThresholdLine(
@@ -75,9 +72,10 @@ export function shippingThresholdLine(
 export function shippingTabCopy(
   promise: StorefrontShippingPromise | null,
   t: Translator = pageTranslator(),
+  locale: string = DEFAULT_LOCALE,
 ): string | null {
   if (!promise) return null;
-  const days = shippingDaysLine(promise, t);
+  const days = shippingDaysLine(promise, t, locale);
   const free = shippingThresholdLine(promise, t);
   const parts = [days, free].filter(Boolean);
   return parts.length ? parts.join(" ") : null;

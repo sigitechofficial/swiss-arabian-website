@@ -6,6 +6,7 @@ const api = vi.hoisted(() => ({
   fetchSitePagePreview: vi.fn(),
   fetchSitePages: vi.fn(),
 }));
+vi.mock("@/features/cms/utils/serverContentTokens", () => ({ serverContentTokenValues: async () => ({}) }));
 
 vi.mock("@/lib/seo/requestMarket", () => ({
   resolveRequestCatalogMarket: async () => ({ locale: "en", zoneCode: "UAE" }),

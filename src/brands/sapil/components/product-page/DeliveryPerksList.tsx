@@ -3,6 +3,9 @@
 import { useSapilCopy } from "../../i18n/SapilCopy";
 import { cx } from "../../ui/shared";
 import type { DeliveryPerk } from "./deliveryPerks";
+import { deliveryDaysText } from "@/lib/format/deliveryDays";
+import { useShopCopy } from "@/lib/i18n/useShopCopy";
+import { useShopLocale } from "@/lib/i18n/ShopLocaleProvider";
 
 export function BagIcon() {
   return (
@@ -47,6 +50,9 @@ export function DeliveryPerksList({
   className?: string;
 }) {
   const t = useSapilCopy();
+  // Shared wording (the day range) and the page language: `lib/format/deliveryDays` (B13-4).
+  const shared = useShopCopy();
+  const locale = useShopLocale();
   if (!perks.length) return null;
   return (
     <ul className={cx("list-none grid gap-[10px] p-0", stacked ? "grid-cols-1" : "grid-cols-3 max-900:grid-cols-1", className)}>
@@ -60,7 +66,7 @@ export function DeliveryPerksList({
             {perk.kind === "free"
               ? t("product.perkFreeDeliveryFrom", { price: money(perk.threshold) })
               : perk.kind === "days"
-                ? t("product.perkDeliveryDays", { days: perk.min === perk.max ? String(perk.min) : `${perk.min}–${perk.max}` })
+                ? t("product.perkDeliveryDays", { days: deliveryDaysText({ min: perk.min, max: perk.max }, locale, shared) ?? "" })
                 : t("product.perkCod")}
           </span>
         </li>

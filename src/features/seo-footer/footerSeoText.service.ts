@@ -1,3 +1,6 @@
+import { fillContentHtml, fillContentText } from "@/features/cms/utils/contentTokens";
+import { serverContentTokenValues } from "@/features/cms/utils/serverContentTokens";
+import type { ShopLocale } from "@/lib/i18n/locales";
 import { cache } from "react";
 import { apiGet } from "@/lib/api/apiClient";
 import { sanitizePageHtml } from "@/lib/html/sanitizePageHtml";
@@ -45,8 +48,10 @@ export const loadFooterSeoText = cache(
       }>(`/storefront/website/seo/footer-text?${qs.toString()}`, { skipAuth: true });
       const text = data?.text;
       if (!text) return null;
-      const heading = text.heading.trim();
-      const bodyHtml = footerBodyHtml(text.body);
+      // `{deliveryDays}` / `{freeDeliveryThreshold}` filled from the market (B13-4).
+      const tokens = await serverContentTokenValues(locale as ShopLocale, zoneCode);
+      const heading = fillContentText(text.heading.trim(), tokens);
+      const bodyHtml = fillContentHtml(footerBodyHtml(text.body), tokens);
       if (!heading && !bodyHtml) return null;
       return { locale: text.locale, heading, bodyHtml };
     } catch {

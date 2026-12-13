@@ -379,7 +379,7 @@ export function SapilCheckoutPage() {
   const deliveryOptions: RadioCardOption[] = checkout.deliveryMethods.map((method) => ({
     value: method.zoneDeliveryMethodId,
     title: deliveryTitles.get(method.zoneDeliveryMethodId) ?? method.displayName,
-    description: etaText(method, t),
+    description: etaText(method, t, locale),
     fee: feeText(method, currency, money, t),
     disabled: f.submitting,
   }));

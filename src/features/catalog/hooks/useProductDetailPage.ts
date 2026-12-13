@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
+import { useShopLocale } from "@/lib/i18n/ShopLocaleProvider";
 import { useQuery } from "@tanstack/react-query";
 import { trackProductViewed } from "@/lib/analytics/siteEvents";
 import { ensureInsiderProductPage } from "@/lib/insider";
@@ -50,6 +51,7 @@ export type ProductDetailPageInput = {
  */
 export function useProductDetailPage({ product: serverDetail, serverZoneCode = null, slug: routeSlug }: ProductDetailPageInput) {
   const t = useShopCopy();
+  const locale = useShopLocale();
   const { marketId } = useMarket();
   const zoneCode = marketId ?? "";
   // A page may load the product from its own source (a subscriber's early access to a launch).
@@ -81,9 +83,9 @@ export function useProductDetailPage({ product: serverDetail, serverZoneCode = n
   // Stars under the name: the server's rule (Admin → Reviews → Settings), the same one the
   // product's structured data follows (UAE-G459).
   const showReviewRating = Boolean(reviewSummary && pdpReviews?.starsVisible);
-  const daysLine = shippingPromise ? shippingDaysLine(shippingPromise, t) : null;
+  const daysLine = shippingPromise ? shippingDaysLine(shippingPromise, t, locale) : null;
   const thresholdLine = shippingPromise ? shippingThresholdLine(shippingPromise, t) : null;
-  const liveShippingCopy = shippingTabCopy(shippingPromise, t);
+  const liveShippingCopy = shippingTabCopy(shippingPromise, t, locale);
 
   const [failedImages, setFailedImages] = useState<string[]>([]);
   const markFailed = useCallback((src: string) => {

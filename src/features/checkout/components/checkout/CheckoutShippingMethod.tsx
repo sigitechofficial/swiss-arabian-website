@@ -6,6 +6,7 @@ import { cbox, cboxHead, payMockNote, payOpt, payOptActive, payOptNote, payOptTi
 import type { CheckoutStatus } from "../../hooks/useCheckout";
 import type { DeliveryMethodOption } from "../../types/checkout";
 import { deliveryEta, deliveryFeeLabel, deliveryOptionTitles } from "../../utils/methodLabels";
+import { useShopLocale } from "@/lib/i18n/ShopLocaleProvider";
 
 type CheckoutShippingMethodProps = {
   methods: DeliveryMethodOption[];
@@ -25,6 +26,7 @@ export function CheckoutShippingMethod({
   onSelect,
 }: CheckoutShippingMethodProps) {
   const t = useShopCopy();
+  const locale = useShopLocale();
   const titles = deliveryOptionTitles(methods);
   return (
     <section className={cbox}>
@@ -36,7 +38,7 @@ export function CheckoutShippingMethod({
           {methods.map((method) => {
             const title = titles.get(method.zoneDeliveryMethodId) ?? method.displayName;
             const active = method.zoneDeliveryMethodId === selectedId;
-            const eta = deliveryEta(method, t);
+            const eta = deliveryEta(method, t, locale);
             return (
               <label key={method.zoneDeliveryMethodId} className={`${payOpt} ${active ? payOptActive : ""}`}>
                 <input

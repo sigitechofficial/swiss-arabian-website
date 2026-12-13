@@ -46,6 +46,7 @@ import { useSapilCopy, type SapilTranslator } from "../../i18n/SapilCopy";
 import { SapilPhoneField } from "../commerce/SapilPhoneField";
 import { SapilLink, type SapilMoney } from "../commerce/shared";
 import type { AddressErrors } from "./CheckoutParts";
+import { deliveryDaysParts } from "@/lib/format/deliveryDays";
 
 /*
  * Sapil's checkout in Swiss Arabian's layout: one page with Delivery,
@@ -514,18 +515,17 @@ export function QuestionsSection({
 
 /* ——— Shipping method ——— */
 
+/** The method's estimate; numbers formatted by `lib/format/deliveryDays` (B13-4). */
 export function etaText(
   method: DeliveryMethodOption,
   t: SapilTranslator,
+  locale: string,
 ): string | undefined {
-  const min = method.metadata?.estimatedMinDays;
-  const max = method.metadata?.estimatedMaxDays;
-  if (typeof min === "number" && typeof max === "number" && min !== max)
-    return t("checkout.etaRange", { min, max });
-  const days = typeof max === "number" ? max : min;
-  return typeof days === "number"
-    ? t("checkout.etaDays", { count: days })
-    : undefined;
+  const estimate = { min: method.metadata?.estimatedMinDays, max: method.metadata?.estimatedMaxDays };
+  const parts = deliveryDaysParts(estimate, locale);
+  if (!parts) return undefined;
+  if (!parts.single) return t("checkout.etaRange", { min: parts.min, max: parts.max });
+  return t("checkout.etaDays", { count: Math.trunc(Number(estimate.max ?? estimate.min)) });
 }
 
 /** A missing fee means "not priced yet" (backend guide: free / TBD), so no price is shown; only an explicit 0 is "Free". */

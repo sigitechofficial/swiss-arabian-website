@@ -17,7 +17,6 @@ import {
 } from "@/features/catalog/components/CatalogJsonLd";
 import { getTranslator } from "@/lib/i18n/messages";
 import {
-  fetchSitePage,
   fetchSitePagePreview,
   fetchSitePages,
   type SitePage,
@@ -26,6 +25,8 @@ import {
   type SitePagePreviewParams,
 } from "./api/sitePages.service";
 import { fixedPathForPage, isContactHandle } from "./utils/pickMarketPage";
+import { serverContentTokenValues } from "@/features/cms/utils/serverContentTokens";
+import { fetchFilledSitePage, withContentTokens } from "./api/sitePageContent";
 
 /**
  * Shared by /pages/[handle] and /policies/[handle] for every brand: loading,
@@ -59,7 +60,9 @@ async function load(
   const localeConfig = await serverLocaleConfig();
   if (preview) {
     // A saved version from an admin preview link: its own text, never indexed.
-    const page = await fetchSitePagePreview(preview, locale);
+    const saved = await fetchSitePagePreview(preview, locale);
+    // Shown as shoppers will see it: tokens filled from the market (B13-4).
+    const page = saved ? withContentTokens(saved, await serverContentTokenValues(locale, zoneCode)) : saved;
     return { locale, zoneCode, page, preview: page?.preview ?? null };
   }
   if (kind === "PAGE" && zoneCode) {
@@ -68,7 +71,7 @@ async function load(
     const fixedPath = fixedPathForPage(pages, handle);
     if (fixedPath) await permanentPageRedirect(fixedPath, locale, localeConfig);
   }
-  const page = await fetchSitePage(kind, handle, locale, zoneCode);
+  const page = await fetchFilledSitePage(kind, handle, locale, zoneCode);
   // A contact page this market does not publish (old links, other markets' menus): the market's
   // contact address, which always exists (UAE-G832). Temporary: publishing the page changes it.
   if (!page && kind === "PAGE" && isContactHandle(handle)) await temporaryPageRedirect("/contact", locale, localeConfig);
@@ -131,7 +134,7 @@ export async function SitePageRouteBase({
   // shown twice before).
   const contactDetails =
     page.templateSuffix?.includes("contact") && !stripHtml(page.bodyHtml)
-      ? await fetchSitePage(
+      ? await fetchFilledSitePage(
           "POLICY",
           "contact-information",
           locale,
