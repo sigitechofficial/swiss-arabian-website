@@ -1,4 +1,5 @@
 import { Fragment, type ReactNode } from "react";
+import { ContentText } from "@/lib/i18n/ContentLanguage";
 import { SECTION_PAD, Serif, cx } from "../../ui";
 import type { TextPart } from "./cmsSections";
 
@@ -36,7 +37,8 @@ export function TitleParts({ parts }: { parts: TextPart[] }) {
  * else the built-in title and accent, so with no CMS title the markup is unchanged.
  */
 export function sectionTitleProps(parts: TextPart[] | undefined, title: ReactNode, accent: ReactNode): { title: ReactNode; accent?: ReactNode } {
-  return parts?.length ? { title: <TitleParts parts={parts} /> } : { title, accent };
+  // CMS-written parts: their own language inside a fallback block (B18-1); the shop defaults are not.
+  return parts?.length ? { title: <ContentText><TitleParts parts={parts} /></ContentText> } : { title, accent };
 }
 
 /** One vertical rhythm for every home section (desktop / tablet / phone): the shared section padding. */

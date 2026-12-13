@@ -1,5 +1,6 @@
 "use client";
 
+import { contentOr } from "@/lib/i18n/ContentLanguage";
 import { NEWSLETTER_FAILURE_COPY, useNewsletterSignup } from "@/features/newsletter/hooks/useNewsletterSignup";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import { BusyLabel } from "@/components/ui/BusyContent";
@@ -45,15 +46,15 @@ export function NewsletterSection({
       <div className="mx-auto max-w-xl px-4 sm:px-6">
         {eyebrow ? (
           <p className="text-caption font-semibold uppercase tracking-[0.3em] text-gold-text">
-            {eyebrow}
+            {contentOr(eyebrowProp, eyebrow)}
           </p>
         ) : null}
         <h2 className="mt-3 font-sans text-3xl font-medium tracking-tight text-sa-primary lg:text-4xl">
-          {heading}
+          {contentOr(headingProp, heading)}
         </h2>
         {description ? (
           <p className="mx-auto mt-3 max-w-md text-body-sm leading-relaxed text-sa-muted">
-            {description}
+            {contentOr(descriptionProp, description)}
           </p>
         ) : null}
         {outcome ? (

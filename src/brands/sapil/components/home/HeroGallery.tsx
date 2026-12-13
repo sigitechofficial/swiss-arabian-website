@@ -7,6 +7,7 @@ import { useCatalogPlp } from "@/features/catalog/hooks/useCatalogPlp";
 import { hasProductPrice } from "@/features/catalog/utils/productPrice";
 import { currencySign, currencySignPrefix, parseMoney } from "@/lib/format/money";
 import { useSapilCopy } from "../../i18n/SapilCopy";
+import { ContentText } from "@/lib/i18n/ContentLanguage";
 import { Button, EYEBROW, cx, tintValue } from "../../ui";
 import { CheckIcon, PlusIcon } from "../shared/icons";
 import { SapilLink } from "../shared/SapilLink";
@@ -80,7 +81,7 @@ export function HeroGallery({ hero }: { hero: HeroGalleryData }) {
           style={{ "--intro-ps": INTRO_START } as CSSProperties}
           className="flex flex-col justify-center py-[48px] pe-[clamp(28px,3.4vw,56px)] ps-[var(--intro-ps)] max-900:pt-[40px] max-900:pb-[34px] max-900:px-sapil-gut"
         >
-          {hero.eyebrow ? <p className={cx(EYEBROW, RISE)}>{hero.eyebrow}</p> : null}
+          {hero.eyebrow ? <p className={cx(EYEBROW, RISE)}><ContentText>{hero.eyebrow}</ContentText></p> : null}
           {/* Not a heading: the page's one H1 is the SEO title (see app/[site]/[locale]/(shop)/page.tsx). */}
           <p
             className={cx(
@@ -89,23 +90,23 @@ export function HeroGallery({ hero }: { hero: HeroGalleryData }) {
             )}
             style={{ animationDelay: ".08s" }}
           >
-            <PartsText parts={hero.heading} serifClassName="!font-[300]" />
+            <ContentText><PartsText parts={hero.heading} serifClassName="!font-[300]" /></ContentText>
           </p>
           {hero.lead ? (
             <p className={cx("text-[16px] text-sapil-ink-2 max-w-[380px]", RISE)} style={{ animationDelay: ".16s" }}>
-              {hero.lead}
+              <ContentText>{hero.lead}</ContentText>
             </p>
           ) : null}
           {hero.primary || hero.secondary ? (
             <div className={cx("flex gap-[10px] flex-wrap mt-[28px]", RISE)} style={{ animationDelay: ".24s" }}>
               {hero.primary ? (
                 <Button href={hero.primary.href} LinkComponent={SapilLink}>
-                  {hero.primary.label}
+                  <ContentText>{hero.primary.label}</ContentText>
                 </Button>
               ) : null}
               {hero.secondary ? (
                 <Button href={hero.secondary.href} variant="line" LinkComponent={SapilLink}>
-                  {hero.secondary.label}
+                  <ContentText>{hero.secondary.label}</ContentText>
                 </Button>
               ) : null}
             </div>
@@ -199,7 +200,7 @@ export function HeroGallery({ hero }: { hero: HeroGalleryData }) {
                     on ? "opacity-0 pointer-events-none" : "hover:bg-[rgba(255,255,255,.25)]",
                   )}
                 >
-                  <span className="font-sapil-serif italic text-[26px] leading-[1] max-900:text-[22px] max-900:w-[28px]">{room.number}</span>
+                  <span className="font-sapil-serif italic text-[26px] leading-[1] max-900:text-[22px] max-900:w-[28px]"><ContentText>{room.number}</ContentText></span>
                   <span className="[writing-mode:vertical-rl] [transform:rotate(180deg)] text-[11px] font-[600] tracking-[.2em] uppercase whitespace-nowrap bg-[var(--wc)] py-[14px] px-[4px] max-900:[writing-mode:horizontal-tb] max-900:[transform:none] max-900:p-0 max-900:bg-transparent">
                     {room.collection.name}
                   </span>
@@ -225,7 +226,7 @@ export function HeroGallery({ hero }: { hero: HeroGalleryData }) {
                   <div>
                     <p className={cx(EYEBROW, "!text-[11px]")}>{t("home.heroRoom", { number: room.number, name: room.collection.name })}</p>
                     <p role="heading" aria-level={2} className="sapil-h !font-[300] text-[clamp(34px,3vw,46px)] !leading-[1] mt-[10px] whitespace-nowrap max-1100:text-[32px] max-900:text-[34px] max-900:whitespace-normal">
-                      <PartsText parts={room.title} serifClassName="!font-[300]" />
+                      <ContentText><PartsText parts={room.title} serifClassName="!font-[300]" /></ContentText>
                     </p>
                   </div>
                   <div className="bg-[rgba(255,253,250,.92)] rounded-sapil pt-[16px] pe-[16px] pb-[16px] ps-[18px] shadow-sapil">
@@ -265,7 +266,7 @@ export function HeroGallery({ hero }: { hero: HeroGalleryData }) {
                     </div>
                     <div className="flex items-center justify-between gap-[12px] mt-[14px] pt-[12px] border-t border-sapil-line">
                       <Button href={roomHref} LinkComponent={SapilLink} tabIndex={on ? 0 : -1} className="!h-[40px] !px-[18px] !text-[14px]">
-                        {room.ctaLabel ?? t("home.heroEnterRoom", { number: room.number })}
+                        {room.ctaLabel ? <ContentText>{room.ctaLabel}</ContentText> : t("home.heroEnterRoom", { number: room.number })}
                       </Button>
                       <Button href={productHref} variant="link" LinkComponent={SapilLink} tabIndex={on ? 0 : -1} className="!text-[14px] max-480:hidden">
                         {t("home.heroViewPiece")}

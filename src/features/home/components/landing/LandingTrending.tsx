@@ -1,5 +1,6 @@
 "use client";
 
+import { contentOr } from "@/lib/i18n/ContentLanguage";
 import { type CSSProperties, useId, useRef } from "react";
 import { scrollStrip } from "@/lib/layout/stripScroll";
 import { LocaleLink } from "@/lib/i18n/LocaleLink";
@@ -90,7 +91,7 @@ export function LandingTrending({
         <header className={`${sectionHead} flex max-w-none flex-col items-stretch`}>
           <div className={trendTitleRow}>
             <h2 className={`${sectionTitle} ${sectionTitleFlush}`} id={titleId}>
-              {title}
+              {contentOr(titleProp, title)}
             </h2>
             {allHref ? (
               // Named "View all" + the section's heading (UAE-G903).
@@ -100,7 +101,7 @@ export function LandingTrending({
                 id={`${titleId}-all`}
                 aria-labelledby={`${titleId}-all ${titleId}`}
               >
-                {viewAllLabel?.trim() || t("landing.viewAll")}
+                {contentOr(viewAllLabel, t("landing.viewAll"))}
               </LocaleLink>
             ) : null}
           </div>

@@ -1,5 +1,6 @@
 "use client";
 
+import { ContentText, contentOr } from "@/lib/i18n/ContentLanguage";
 import { useId } from "react";
 import type { ReactNode } from "react";
 import { LocaleLink } from "@/lib/i18n/LocaleLink";
@@ -62,17 +63,17 @@ export function LandingStory({
       />
       <div className={storyScrim} aria-hidden="true" />
       <div className={storyInner}>
-        {eyebrow?.trim() ? <p className={storyEyebrow}>{eyebrow}</p> : null}
+        {eyebrow?.trim() ? <p className={storyEyebrow}><ContentText>{eyebrow}</ContentText></p> : null}
         <h2 className={storyTitle} id={titleId}>
-          {heading}
+          <ContentText>{heading}</ContentText>
         </h2>
         {body?.trim() ? (
           // On phones a long text becomes a short teaser when the full story is one tap away.
-          <p className={ctaHref ? `${storyText} ${storyTextTeaser}` : storyText}>{body}</p>
+          <p className={ctaHref ? `${storyText} ${storyTextTeaser}` : storyText}><ContentText>{body}</ContentText></p>
         ) : null}
         {ctaHref ? (
           <LocaleLink className={storyCta} href={ctaHref}>
-            {label}
+            {contentOr(ctaLabel, label)}
             {linkContext ? <span className="sr-only">: {linkContext}</span> : null}
           </LocaleLink>
         ) : null}

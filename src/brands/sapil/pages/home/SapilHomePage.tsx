@@ -1,6 +1,8 @@
 "use client";
 
 import { usePublishedHome, type CmsHomeInitial } from "@/features/cms/hooks/usePublishedHome";
+import { useShopLocale } from "@/lib/i18n/ShopLocaleProvider";
+import { ContentLanguageProvider } from "@/lib/i18n/ContentLanguage";
 import { useSapilCopy } from "../../i18n/SapilCopy";
 import { Button, Wrap } from "../../ui";
 import { SapilHomeSections } from "../../components/home/SapilHomeSections";
@@ -25,6 +27,7 @@ function HomeSkeleton() {
 /** Sapil's `HomePageView`: the market's published CMS homepage, drawn in v9. */
 export function SapilHomePage({ initial }: { initial?: CmsHomeInitial | null }) {
   const t = useSapilCopy();
+  const locale = useShopLocale();
   const home = usePublishedHome(initial);
   // "Shop by" chips such as "/#mood" open the home page at a section.
   useScrollToLocationHash(home.status === "ready");
@@ -61,8 +64,16 @@ export function SapilHomePage({ initial }: { initial?: CmsHomeInitial | null }) 
     );
   }
   return (
-    <div data-cms-home="published" data-zone={home.data.page?.zoneCode} data-locale={home.data.page?.locale}>
-      <SapilHomeSections sections={home.data.sections} />
+    <div
+      data-cms-home="published"
+      data-zone={home.data.page?.zoneCode}
+      data-locale={home.data.page?.locale}
+    >
+      {/* A home served in the CMS fallback language: its own text reads in its own language and
+          direction; the shop's labels inside keep the page's (B18-1). */}
+      <ContentLanguageProvider contentLocale={home.data.page?.locale} pageLocale={locale}>
+        <SapilHomeSections sections={home.data.sections} />
+      </ContentLanguageProvider>
     </div>
   );
 }

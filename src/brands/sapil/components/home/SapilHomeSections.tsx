@@ -1,5 +1,6 @@
 "use client";
 
+import { ContentText } from "@/lib/i18n/ContentLanguage";
 import { useMemo } from "react";
 import type { CmsSection } from "@/features/cms/types/cmsHome.types";
 import { buildLinkContextFromSections } from "@/features/cms/utils/buildLinkContext";
@@ -38,7 +39,7 @@ function Block({ block, occurrence }: { block: HomeBlock; occurrence: number }) 
         <ProductRail
           sectionId={anchor("new", occurrence)}
           band
-          eyebrow={block.rail.heading ?? t("home.newEyebrow")}
+          eyebrow={block.rail.heading ? <ContentText>{block.rail.heading}</ContentText> : t("home.newEyebrow")}
           {...sectionTitleProps(block.rail.title, t("home.newTitle"), t("home.newAccent"))}
           description={block.rail.subtitle ?? undefined}
           products={block.rail.products}
@@ -53,7 +54,7 @@ function Block({ block, occurrence }: { block: HomeBlock; occurrence: number }) 
       return (
         <ProductRail
           sectionId={anchor("bestsellers", occurrence)}
-          eyebrow={block.rail.heading ?? t("home.bestEyebrow")}
+          eyebrow={block.rail.heading ? <ContentText>{block.rail.heading}</ContentText> : t("home.bestEyebrow")}
           {...sectionTitleProps(block.rail.title, t("home.bestTitle"), t("home.bestAccent"))}
           description={block.rail.subtitle ?? undefined}
           products={block.rail.products}

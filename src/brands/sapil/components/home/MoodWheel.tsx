@@ -1,5 +1,6 @@
 "use client";
 
+import { ContentText, useContentLang } from "@/lib/i18n/ContentLanguage";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { resolveCatalogImageUrl } from "@/features/catalog/utils/resolveCatalogImageUrl";
 import { useSapilCopy } from "../../i18n/SapilCopy";
@@ -53,6 +54,7 @@ function reduced() {
  * pick one from the wheel / legend; the result shows its products and "add all".
  */
 export function MoodWheel({ eyebrow, heading, spinLabel, moods }: { eyebrow: string | null; heading: string | null; spinLabel: string | null; moods: Mood[] }) {
+  const content = useContentLang();
   const t = useSapilCopy();
   const price = useSapilPrice();
   const seg = 360 / moods.length;
@@ -156,6 +158,8 @@ export function MoodWheel({ eyebrow, heading, spinLabel, moods }: { eyebrow: str
                         dominantBaseline="middle"
                         transform={`rotate(${flip} ${tx} ${ty})`}
                         className="font-sapil-sans text-[12px] font-[600] tracking-[.06em] uppercase fill-sapil-ink pointer-events-none"
+                        // SVG text takes no HTML span: its own language and direction attributes (B18-1).
+                        {...("lang" in content ? { lang: content.lang, direction: content.dir } : {})}
                       >
                         {m.name}
                       </text>
@@ -177,10 +181,10 @@ export function MoodWheel({ eyebrow, heading, spinLabel, moods }: { eyebrow: str
           </div>
           <div ref={result} className="scroll-mt-[72px]">
           <div key={current} aria-live="polite" className="max-900:text-center">
-            <p className={cx(EYEBROW, "animate-[sapil-rise_.55s_var(--sapil-ease)_both]")}>{eyebrow ?? t("home.moodEyebrow")}</p>
-            <p role="heading" aria-level={2} className="sapil-h text-[clamp(48px,6vw,88px)] mt-[12px] mb-[8px] !tracking-[-.03em] animate-[sapil-rise_.55s_var(--sapil-ease)_both]">{mood.name}</p>
+            <p className={cx(EYEBROW, "animate-[sapil-rise_.55s_var(--sapil-ease)_both]")}>{eyebrow ? <ContentText>{eyebrow}</ContentText> : t("home.moodEyebrow")}</p>
+            <p role="heading" aria-level={2} className="sapil-h text-[clamp(48px,6vw,88px)] mt-[12px] mb-[8px] !tracking-[-.03em] animate-[sapil-rise_.55s_var(--sapil-ease)_both]"><ContentText>{mood.name}</ContentText></p>
             <p className="font-sapil-serif italic text-[22px] text-sapil-ink-2 mb-[28px] animate-[sapil-rise_.55s_var(--sapil-ease)_both]">
-              {mood.line}
+              <ContentText>{mood.line}</ContentText>
               {mood.notes.length ? ` ${t("home.moodNotes", { notes: mood.notes.join(", ").toLowerCase() })}` : null}
             </p>
             <div className="grid grid-cols-3 gap-[16px] mb-[28px] text-start max-900:grid-cols-none max-900:grid-flow-col max-900:auto-cols-[58%] max-900:overflow-x-auto max-900:snap-x max-900:snap-mandatory max-900:scroll-px-sapil-gut max-900:[scrollbar-width:none] max-900:-mx-sapil-gut max-900:mb-[24px] max-900:px-sapil-gut max-749:hidden">
@@ -216,7 +220,7 @@ export function MoodWheel({ eyebrow, heading, spinLabel, moods }: { eyebrow: str
               onClick={() => pick(i)}
               className={i === current ? undefined : "!bg-[rgba(255,253,250,.7)] !border-transparent"}
             >
-              {m.name}
+              <ContentText>{m.name}</ContentText>
             </Chip>
           ))}
         </div>

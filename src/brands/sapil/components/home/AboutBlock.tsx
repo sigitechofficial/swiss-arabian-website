@@ -1,5 +1,6 @@
 "use client";
 
+import { ContentText } from "@/lib/i18n/ContentLanguage";
 import { useId } from "react";
 import { MediaImage } from "@/components/ui/MediaImage";
 import { toast } from "@/components/ui/Toaster";
@@ -24,13 +25,13 @@ export function AboutBlock({ story }: { story: BrandStory }) {
           </div>
         ) : null}
         <div className={story.image ? undefined : "col-span-full max-w-[720px]"}>
-          {story.eyebrow ? <Eyebrow>{story.eyebrow}</Eyebrow> : null}
+          {story.eyebrow ? <Eyebrow><ContentText>{story.eyebrow}</ContentText></Eyebrow> : null}
           <p id={headingId} role="heading" aria-level={2} className="sapil-h text-[clamp(38px,4.4vw,60px)] mt-[14px] mb-[24px]">
-            {story.heading}
+            <ContentText>{story.heading}</ContentText>
           </p>
           {story.paragraphs.map((p, i) => (
             <p key={i} className="text-sapil-ink-2 text-[17px] mb-[16px] max-w-[52ch]">
-              {p}
+              <ContentText>{p}</ContentText>
             </p>
           ))}
           {story.stats.length ? (
@@ -38,14 +39,14 @@ export function AboutBlock({ story }: { story: BrandStory }) {
               {story.stats.map((s) => (
                 <div key={s.id}>
                   <b className="block font-sapil-serif font-[400] text-[40px] leading-[1] mb-[6px] max-900:text-[32px]">{s.value}</b>
-                  <span className="text-[14px] text-sapil-muted">{s.label}</span>
+                  <span className="text-[14px] text-sapil-muted"><ContentText>{s.label}</ContentText></span>
                 </div>
               ))}
             </div>
           ) : null}
           {story.cta ? (
             <Button href={story.cta.href} LinkComponent={SapilLink}>
-              {story.cta.label}
+              <ContentText>{story.cta.label}</ContentText>
             </Button>
           ) : null}
         </div>
@@ -81,9 +82,9 @@ export function HomeNewsletter({ newsletter }: { newsletter: Newsletter }) {
   return (
     <HomeSection labelledBy={`${id}-h`}>
       <Wrap className="text-center max-w-[640px]">
-        {newsletter.eyebrow ? <Eyebrow>{newsletter.eyebrow}</Eyebrow> : null}
+        {newsletter.eyebrow ? <Eyebrow><ContentText>{newsletter.eyebrow}</ContentText></Eyebrow> : null}
         <p id={`${id}-h`} role="heading" aria-level={2} className="sapil-h text-[clamp(34px,4.2vw,56px)] mt-[14px] mb-[12px]">
-          {newsletter.heading}
+          <ContentText>{newsletter.heading}</ContentText>
         </p>
         {newsletter.description ? <p className="text-sapil-ink-2 text-[17px] mb-[24px]">{newsletter.description}</p> : null}
         <form noValidate onSubmit={signup.onSubmit} aria-busy={signup.busy || undefined} className="flex gap-[8px] max-w-[420px] mx-auto">
@@ -103,7 +104,7 @@ export function HomeNewsletter({ newsletter }: { newsletter: Newsletter }) {
             className="flex-1 min-w-0 h-[48px] rounded-full border border-sapil-line-2 bg-sapil-card px-[20px] text-[15px] focus:outline-none focus:border-sapil-ink placeholder:text-[#757575]"
           />
           <Button aria-busy={Boolean(signup.busy) || undefined} type="submit" disabled={signup.busy}>
-            <BusyLabel busy={Boolean(signup.busy)} status={shop("newsletter.sending")}>{(newsletter.buttonLabel ?? t("home.newsletterButton"))}</BusyLabel>
+            <BusyLabel busy={Boolean(signup.busy)} status={shop("newsletter.sending")}>{newsletter.buttonLabel ? <ContentText>{newsletter.buttonLabel}</ContentText> : t("home.newsletterButton")}</BusyLabel>
           </Button>
         </form>
         {error ? (

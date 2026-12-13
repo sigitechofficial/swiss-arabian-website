@@ -1,4 +1,5 @@
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
+import { ContentText } from "@/lib/i18n/ContentLanguage";
 import { pageContainer } from "@/styles/siteChrome";
 import {
   featureCard,
@@ -62,7 +63,9 @@ export function LandingFeatureCards({ items }: LandingFeatureCardsProps = {}) {
               <div className={featureCardBox}>
                 <div className={featureCardCopy}>
                   {/* A label, not a heading (SEO audit); styled via data-feature-title. */}
+                  {/* Claims the CMS wrote: their own language in a fallback block (B18-1). */}
                   <div data-feature-title>
+                    <ContentText>
                     {(() => {
                       const parts = trustTitleParts(
                         card.title[0],
@@ -77,8 +80,9 @@ export function LandingFeatureCards({ items }: LandingFeatureCardsProps = {}) {
                         <strong>{parts.title}</strong>
                       );
                     })()}
+                    </ContentText>
                   </div>
-                  {card.text ? <p>{card.text}</p> : null}
+                  {card.text ? <p><ContentText>{card.text}</ContentText></p> : null}
                 </div>
                 {card.image ? (
                   <div className={featureCardImage}>

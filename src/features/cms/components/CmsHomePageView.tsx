@@ -1,6 +1,8 @@
 "use client";
 
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
+import { useShopLocale } from "@/lib/i18n/ShopLocaleProvider";
+import { ContentLanguageProvider } from "@/lib/i18n/ContentLanguage";
 import { CmsSectionList } from "./CmsSectionList";
 import { LegacyHomeFallback } from "./LegacyHomeFallback";
 import { usePublishedHome, type CmsHomeInitial } from "../hooks/usePublishedHome";
@@ -9,6 +11,7 @@ export type { CmsHomeInitial };
 
 export function CmsHomePageView({ initial }: { initial?: CmsHomeInitial | null } = {}) {
   const t = useShopCopy();
+  const locale = useShopLocale();
   const home = usePublishedHome(initial);
 
   if (home.status === "loading") {
@@ -41,8 +44,16 @@ export function CmsHomePageView({ initial }: { initial?: CmsHomeInitial | null }
 
   const result = home.data;
   return (
-    <div data-cms-home="published" data-zone={result.page?.zoneCode} data-locale={result.page?.locale}>
-      <CmsSectionList sections={result.sections} logUnknown />
+    <div
+      data-cms-home="published"
+      data-zone={result.page?.zoneCode}
+      data-locale={result.page?.locale}
+    >
+      {/* A home served in the CMS fallback language: its own text reads in its own language and
+          direction; the shop's labels inside keep the page's (B18-1). */}
+      <ContentLanguageProvider contentLocale={result.page?.locale} pageLocale={locale}>
+        <CmsSectionList sections={result.sections} logUnknown />
+      </ContentLanguageProvider>
     </div>
   );
 }

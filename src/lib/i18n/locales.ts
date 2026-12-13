@@ -221,3 +221,24 @@ export function localeMeta(locale: ShopLocale): LocaleMeta {
     name: localeDisplayName(locale),
   };
 }
+
+/**
+ * `lang` and `dir` for content written in another language than the page's: a page the CMS serves in
+ * its fallback language, for example (B18-1: Sapil's English home on the Arabic site read
+ * "…or walk .through the whole gallery"). Nothing when it is the page's language or unknown, so the
+ * page's own `<html lang dir>` applies.
+ */
+export function otherLanguageAttrs(
+  contentLocale: string | null | undefined,
+  pageLocale: string | null | undefined,
+): { lang: string; dir: "rtl" | "ltr" } | Record<string, never> {
+  const code = normalizeLocale(contentLocale);
+  if (!code || !baseLanguage(code) || sameLanguage(code, pageLocale)) return {};
+  let lang = code;
+  try {
+    lang = new Intl.Locale(code).toString();
+  } catch {
+    // Not a valid tag: keep the stored code.
+  }
+  return { lang, dir: dir(code) };
+}

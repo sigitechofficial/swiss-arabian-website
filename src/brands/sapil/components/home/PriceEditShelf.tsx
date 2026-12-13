@@ -1,5 +1,6 @@
 "use client";
 
+import { ContentText } from "@/lib/i18n/ContentLanguage";
 import { useMemo } from "react";
 import { MediaImage } from "@/components/ui/MediaImage";
 import type { ProductSummary } from "@/features/catalog/types/product";
@@ -98,7 +99,7 @@ export function PriceEditShelf({ copy }: { copy?: PriceEditCopy } = {}) {
             </span>
           ) : null}
           <div>
-            <p className={cx(EYEBROW, "!text-sapil-rose")}>{copy?.eyebrow ?? t("home.priceEyebrow", { amount: ceiling })}</p>
+            <p className={cx(EYEBROW, "!text-sapil-rose")}>{copy?.eyebrow ? <ContentText>{copy?.eyebrow}</ContentText> : t("home.priceEyebrow", { amount: ceiling })}</p>
             <p role="heading" aria-level={2} className="sapil-h font-sapil-display !font-[400] text-[clamp(48px,5vw,80px)] !leading-[.95] !tracking-[-.01em] mt-[16px] mb-[18px] max-900:text-[46px]">
               {copy?.title.length ? (
                 <TitleParts parts={copy.title} />
