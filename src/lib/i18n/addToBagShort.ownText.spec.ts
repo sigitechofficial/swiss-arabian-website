@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import ar from "../../messages/ar.json";
 import fr from "../../messages/fr.json";
+import sapilBagAr from "../../brands/sapil/i18n/messages/ar/bag.json";
+import sapilProductAr from "../../brands/sapil/i18n/messages/ar/product.json";
 import { hasOwnText, type MessageValue } from "./messages";
 
 type Dict = Record<string, MessageValue | undefined>;
@@ -19,11 +21,10 @@ describe("the short add-to-bag label is each language's own text", () => {
 
 // Sapil's product cards: the same button, Sapil's own wording (B16-1).
 describe("Sapil's card add button is the language's own text", () => {
-  it("ar has its own \"Add\", the owner's word for the bag's add button", async () => {
-    const product = (await import("../../brands/sapil/i18n/messages/ar/product.json")).default as Record<string, string>;
-    const bag = (await import("../../brands/sapil/i18n/messages/ar/bag.json")).default as Record<string, string>;
-    expect(product.add).toBeTruthy();
-    expect(product.add).not.toBe("Add");
-    expect(product.add).toBe(bag.add);
+  it("ar has its own \"Add\", the owner's word for the bag's add button", () => {
+    // Typed by the JSON imports: both keys are plain strings (bag.items is a plural object, untouched).
+    expect(sapilProductAr.add).toBeTruthy();
+    expect(sapilProductAr.add).not.toBe("Add");
+    expect(sapilProductAr.add).toBe(sapilBagAr.add);
   });
 });
