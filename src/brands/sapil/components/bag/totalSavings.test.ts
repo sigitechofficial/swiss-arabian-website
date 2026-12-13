@@ -10,6 +10,6 @@ describe("Total savings (QA-133)", () => {
   it("is an amount saved, shown without a minus, in Sapil's money format", () => {
     const money = (n: number | null | undefined, c: string | null | undefined) => `${c} ${n}`;
     const { result } = renderHook(() => useSapilSavings(null, "AED", money));
-    expect(result.current).toEqual({ label: "Total savings", value: "AED 47.25" });
+    expect(result.current).toEqual({ label: "Total savings", value: "AED 47.25", amount: 47.25 });
   });
 });

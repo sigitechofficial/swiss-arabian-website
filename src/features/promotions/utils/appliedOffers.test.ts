@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import ar from "@/messages/ar.json";
 import { createTranslator } from "@/lib/i18n/messages";
 import type { PromotionApplied, PromotionSnapshotV1 } from "../types/promotions";
-import { appliedOfferRows } from "./appliedOffers";
+import { appliedOfferRows, listedOfferSaving } from "./appliedOffers";
 
 const applied = (over: Partial<PromotionApplied>): PromotionApplied => ({
   kind: "AUTOMATIC",
@@ -79,3 +79,15 @@ describe("appliedOfferRows", () => {
     expect(appliedOfferRows(snapshot([applied({ label: null, amount: "0" })]))[0]).toMatchObject({ label: "Offer", status: "Applied" });
   });
 });
+
+describe("listedOfferSaving (D109)", () => {
+  it("counts the goods offers only: a free-delivery offer's saving is the delivery discount", () => {
+    const data = snapshot([
+      applied({ label: "10% off", amount: "36.00" }),
+      applied({ label: "Free delivery from 250", level: "SHIPPING", discountType: "FREE_SHIPPING", amount: "15.00" }),
+    ]);
+    // The bag's goods discount is 36: the listed offers cover it, so no second "Discount" row.
+    expect(listedOfferSaving(data)).toBe(36);
+  });
+});
+

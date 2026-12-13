@@ -120,6 +120,8 @@ export type ApiCart = {
   totalQuantity: string;
   subtotalEstimate: string;
   discountEstimate: string;
+  /** Goods after merchandise discounts (`paidMerchandise`), D83. Absent from older servers. */
+  merchandiseNetEstimate?: string | null;
   taxEstimate: string;
   shippingEstimate: string;
   /**

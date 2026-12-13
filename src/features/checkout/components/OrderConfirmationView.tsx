@@ -1,6 +1,6 @@
 "use client";
 
-import { TaxSummaryRow } from "@/features/cart/components/TaxSummaryRow";
+import { OrderMoneyRows } from "@/features/orders/components/OrderMoneyRows";
 import { LocaleLink } from "@/lib/i18n/LocaleLink";
 import { intlLocale } from "@/lib/i18n/locales";
 import type { MessageKey } from "@/lib/i18n/messages";
@@ -197,11 +197,9 @@ export function OrderConfirmationView({ orderId }: { orderId: string }) {
     itemCount,
     currentStep,
     showProgress,
-    paidByOtherTenders,
   } = details!;
   const currency = order.currency;
   const totals = order.totals;
-  const shippingTotal = Number(totals.shipping);
 
   return (
     <CheckoutStateShell current={t("checkout.confirmation.crumb")}>
@@ -398,54 +396,17 @@ export function OrderConfirmationView({ orderId }: { orderId: string }) {
           <section className={ocCard} aria-labelledby="order-summary">
             <h2 id="order-summary">{t("orders.summary")}</h2>
             <dl className={checkoutTotals}>
-              <div>
-                <dt>{t("orders.subtotal")}</dt>
-                <dd dir="ltr">{formatMoney(Number(totals.subtotal), currency)}</dd>
-              </div>
-              {Number(totals.discount) > 0 ? (
-                <div>
-                  <dt>{t("orders.discount")}</dt>
-                  <dd dir="ltr">−{formatMoney(Number(totals.discount), currency)}</dd>
-                </div>
-              ) : null}
-              <div>
-                <dt>{t("orders.shipping")}</dt>
-                <dd dir="ltr">{shippingTotal > 0 ? formatMoney(shippingTotal, currency) : t("orders.free")}</dd>
-              </div>
-              <TaxSummaryRow display={order.taxDisplay} amount={totals.tax} currency={currency} />
-              <HistoricalGiftNote snapshot={order.promotionSnapshot} className={ocLineDiscount} />
-              <div className={checkoutTotalsLine}>
-                <dt>{t("orders.total")}</dt>
-                <dd dir="ltr">{formatMoney(Number(totals.total), currency)}</dd>
-              </div>
-              {/* Gift card and reward points are tenders, not discounts: the
-                  total stays the same, but the shopper must see how it was
-                  paid. Without these rows a AED 216 order paid AED 200 by gift
-                  card read as AED 216 charged to the payment method. */}
-              {Number(totals.giftCardApplied ?? 0) > 0 ? (
-                <div>
-                  <dt>{t("checkout.confirmation.paidGiftCard")}</dt>
-                  <dd dir="ltr">−{formatMoney(Number(totals.giftCardApplied), currency)}</dd>
-                </div>
-              ) : null}
-              {Number(totals.loyaltyApplied ?? 0) > 0 ? (
-                <div>
-                  <dt>{t("checkout.confirmation.paidPoints")}</dt>
-                  <dd dir="ltr">−{formatMoney(Number(totals.loyaltyApplied), currency)}</dd>
-                </div>
-              ) : null}
-              {Number(totals.payableRounding ?? 0) < 0 ? (
-                <div>
-                  <dt>{t("promotions.summary.rounding")}</dt>
-                  <dd dir="ltr">−{formatMoney(Math.abs(Number(totals.payableRounding)), currency)}</dd>
-                </div>
-              ) : null}
-              {paidByOtherTenders ? (
-                <div className={checkoutTotalsLine}>
-                  <dt>{orderPaymentLabel(order.selectedPaymentMethod, t, locale)}</dt>
-                  <dd dir="ltr">{formatMoney(Number(totals.amountPayable ?? 0), currency)}</dd>
-                </div>
-              ) : null}
+              {/* The one rule for every money summary (UAE-G1079). Gift card and reward points
+                  are tenders, not discounts: the total stays, and the payment method's row says
+                  what it collected (a AED 216 order paid AED 200 by gift card is not AED 216 charged). */}
+              <OrderMoneyRows
+                totals={totals}
+                taxDisplay={order.taxDisplay}
+                currency={currency}
+                paymentLabel={orderPaymentLabel(order.selectedPaymentMethod, t, locale)}
+                totalClassName={checkoutTotalsLine}
+                beforeTotal={<HistoricalGiftNote snapshot={order.promotionSnapshot} className={ocLineDiscount} />}
+              />
             </dl>
           </section>
 

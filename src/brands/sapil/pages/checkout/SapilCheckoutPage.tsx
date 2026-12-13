@@ -1,6 +1,8 @@
 "use client";
 
 import { listedOfferSaving } from "@/features/promotions/utils/appliedOffers";
+import { moneySummaryRows, offersCoverDiscount, payableDiffers } from "@/features/promotions/utils/moneySummaryRows";
+import { toSapilSummaryRows } from "../../components/checkout/summaryRows";
 import { SapilLineOfferTags, useSapilSavings } from "../../components/bag/SapilOfferTags";
 import { SapilGiftRow } from "../../components/bag/SapilGiftRow";
 import { toBagGiftData } from "../../components/bag/bagData";
@@ -301,62 +303,43 @@ export function SapilCheckoutPage() {
     .map((gift) => <SapilGiftRow key={gift.key} gift={gift} size="summary" />);
 
   const estimate = session?.totalsEstimate;
-  // Amounts only from the checkout session's quote; none until it arrives (UAE-G461).
-  const rows: SummaryTotalRow[] =
-    f.subtotal == null ? [] : [{ key: "sub", label: t("checkout.subtotal"), value: money(f.subtotal, currency) }];
-  // The offer rows above the totals already say what they take off: no second "Discount" row for
-  // the same saving (Swiss Arabian's MoneySummary rule). A coupon still shows its row.
-  const offersListed = Math.abs(listedOfferSaving(f.promoSnapshot) - f.discount) < 0.005;
-  if (f.discount > 0 && !offersListed) {
-    rows.push({ key: "disc", label: t("checkout.discount"), sub: applied?.code, value: `−${money(f.discount, currency)}`, tone: "save" });
-  }
-  if (estimate) {
-    rows.push({
-      key: "ship",
-      label: t("checkout.delivery"),
-      value: f.shippingFee > 0 ? money(f.shippingFee, currency) : t("checkout.deliveryFree"),
-    });
-  }
-  if (f.shipDiscount > 0) {
-    rows.push({ key: "shipdisc", label: t("checkout.deliveryDiscount"), value: `−${money(f.shipDiscount, currency)}`, tone: "save" });
-  }
-  // "Total savings": the offers' share of every line, added up (QA-85).
-  if (savings && f.subtotal != null) rows.push({ key: "savings", label: savings.label, value: savings.value, tone: "save" });
-  const tax = taxSummary(session?.context?.taxDisplay, f.tax, locale, t("account.odTax"));
-  if (tax?.kind === "ADDED") rows.push({ key: "tax", label: tax.name, value: money(tax.amount, currency) });
-  const payable = payableKnown.value;
   // The checkout session's own quote wins over the cart's stored one.
   const sessionPointsQuote = readLoyaltyRedemption(f.promoSnapshot, session?.promotionSnapshot, session?.promotions);
-  const showPayable = f.total != null && f.amountPayable != null && f.amountPayable !== f.total;
-  if (showPayable && f.total != null) {
-    rows.push({ key: "total", label: t("checkout.total"), value: money(f.total, currency) });
-    for (const card of f.giftCards) {
-      const amount = Number(card.amount);
-      if (amount > 0) {
-        rows.push({
-          key: `gc-${card.usageId ?? card.maskedCode}`,
-          label: t("checkout.giftCard", { code: card.maskedCode ?? "" }),
-          value: `−${money(amount, card.currencyCode || currency)}`,
-          tone: "save",
-        });
-      }
-    }
-    // Reward points are a tender too: without this row the gap between the
-    // total and what the payment method collects goes unexplained.
-    const points = loyaltyLineFromQuote(sessionPointsQuote ?? cartLoyalty);
-    if (points && points.amount > 0) {
-      rows.push({
-        key: "points",
-        label: t("checkout.rewardPoints", { points: points.points }),
-        value: `−${money(points.amount, points.currency || currency)}`,
-        tone: "save",
-      });
-    }
-  }
-  // The server rounded what is due down to the market's step (KWD 10.125 -> 10.120).
-  if (showPayable && f.payableRounding != null && f.payableRounding < 0) {
-    rows.push({ key: "rounding", label: t("checkout.rounding"), value: `−${money(Math.abs(f.payableRounding), currency)}` });
-  }
+  const points = loyaltyLineFromQuote(sessionPointsQuote ?? cartLoyalty);
+  const taxDisplay = session?.context?.taxDisplay;
+  // The money rows: the one rule for both brands' bag, checkout and orders (UAE-G1079), in
+  // Sapil's words. Amounts only from the checkout session's quote; none until it arrives (UAE-G461).
+  const rows: SummaryTotalRow[] =
+    f.subtotal == null || f.total == null
+      ? []
+      : toSapilSummaryRows(
+          moneySummaryRows({
+            subtotal: f.subtotal,
+            discount: f.discount,
+            couponCode: applied?.code ?? null,
+            // The offer rows above the totals already say what they take off.
+            offersListed: offersCoverDiscount(listedOfferSaving(f.promoSnapshot), f.discount),
+            // Delivery once the session has priced it (a chosen method), else no row.
+            shipping: estimate ? f.shippingFee : undefined,
+            shippingDiscount: f.shipDiscount,
+            tax: taxDisplay ? { amount: f.tax, pricesIncludeTax: taxDisplay.pricesIncludeTax === true, taxLabel: taxDisplay.taxLabel, taxLabels: taxDisplay.taxLabels } : null,
+            total: f.total,
+            loyalty: points ? { points: points.points, amount: points.amount, currency: points.currency } : null,
+            giftCards: f.giftCards.map((card, index) => ({
+              key: card.usageId ?? card.maskedCode ?? String(index),
+              maskedCode: card.maskedCode ?? null,
+              amount: Number(card.amount),
+              currency: card.currencyCode ?? null,
+            })),
+            payableRounding: f.payableRounding,
+            amountPayable: f.amountPayable,
+            totalSavings: savings?.amount ?? 0,
+          }),
+          { surface: "checkout", t, money, currency, locale, savingsLabel: savings?.label },
+        ).rows;
+  const tax = taxSummary(session?.context?.taxDisplay, f.tax, locale, t("account.odTax"));
+  const payable = payableKnown.value;
+  const showPayable = payableDiffers(f.total, f.amountPayable);
   const grandParts =
     payable == null
       ? { currency: "", amount: "", busy: true }

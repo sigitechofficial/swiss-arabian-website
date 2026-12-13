@@ -1,6 +1,6 @@
 "use client";
 
-import { TaxSummaryRow } from "@/features/cart/components/TaxSummaryRow";
+import { OrderMoneyRows } from "./OrderMoneyRows";
 import { subscriptionBoxLine, subscriptionHref } from "../utils/subscriptionBox";
 import { useFailureToast, useSuccessToast } from "@/components/ui/Toaster";
 import { cardSchemeName, maskedCardDigits } from "@/lib/format/cardScheme";
@@ -558,31 +558,25 @@ export function AccountOrderDetailPageView({ orderId }: { orderId: string }) {
           <aside className={accountCol} aria-label={t("orders.summaryAndDelivery")}>
             <Panel title={t("orders.summary")}>
               <dl className={orderTotals}>
-                <div>
-                  <dt>{t("orders.subtotal")}</dt>
-                  <dd>{formatMoney(Number(order.totals.subtotal), currency)}</dd>
-                </div>
-                {Number(order.totals.discount) > 0 ? (
-                  <div>
-                    <dt>{t("orders.discount")}</dt>
-                    <dd className={orderSave}>−{formatMoney(Number(order.totals.discount), currency)}</dd>
-                  </div>
-                ) : null}
-                <div>
-                  <dt>{t("orders.shipping")}</dt>
-                  <dd>
-                    {Number(order.totals.shipping) > 0 ? formatMoney(Number(order.totals.shipping), currency) : t("orders.free")}
-                  </dd>
-                </div>
-                <TaxSummaryRow display={order.taxDisplay} amount={order.totals.tax} currency={currency} />
-                <HistoricalGiftNote snapshot={order.promotionSnapshot} className={orderLineMeta} />
-                {/* The order's own offers with the names it was placed with (QA-97). It used to
-                    read a snapshot this answer does not carry, so it showed the bag's offers. */}
-                <OrderAppliedOffers offers={order.appliedOffers} currency={currency} amountClassName={orderSave} />
-                <div className={orderTotalRow}>
-                  <dt>{t("orders.total")}</dt>
-                  <dd>{formatMoney(Number(order.totals.total), currency)}</dd>
-                </div>
+                {/* The one rule for every money summary (UAE-G1079): with the gift card, points and
+                    what the payment method collected (D82), and no second "Discount" row for the
+                    offers listed above the total (AUD-05). */}
+                <OrderMoneyRows
+                  totals={order.totals}
+                  taxDisplay={order.taxDisplay}
+                  currency={currency}
+                  paymentLabel={orderPaymentLabel(order.selectedPaymentMethod, t, locale)}
+                  listedOffers={order.appliedOffers}
+                  totalClassName={orderTotalRow}
+                  saveClassName={orderSave}
+                  beforeTotal={
+                    <>
+                      <HistoricalGiftNote snapshot={order.promotionSnapshot} className={orderLineMeta} />
+                      {/* The order's own offers with the names it was placed with (QA-97). */}
+                      <OrderAppliedOffers offers={order.appliedOffers} currency={currency} amountClassName={orderSave} />
+                    </>
+                  }
+                />
               </dl>
             </Panel>
 

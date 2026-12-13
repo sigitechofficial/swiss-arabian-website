@@ -7,6 +7,8 @@ import type { SapilTranslator } from "../../i18n/SapilCopy";
 import type { SapilCopyKey } from "../../i18n/catalog";
 import type { SapilMoney } from "../commerce/shared";
 import type { OrderLineView, OrderStep, OrderTotalRow } from "./SapilOrderView";
+import { moneySummaryRows } from "@/features/promotions/utils/moneySummaryRows";
+import { toSapilSummaryRows } from "../checkout/summaryRows";
 
 /** The five delivery steps; steps up to the current one are done, the next one is highlighted. */
 export function orderSteps(t: SapilTranslator, currentStep: number): OrderStep[] {
@@ -33,6 +35,29 @@ type OrderTotals = {
   payableRounding?: string | null;
 };
 
+/** The order's frozen money through the one rule for every summary (UAE-G1079). */
+function orderRows(totals: OrderTotals, taxDisplay: OrderTaxDisplay | null | undefined) {
+  const total = Number(totals.total);
+  return moneySummaryRows({
+    subtotal: Number(totals.subtotal),
+    discount: Number(totals.discount),
+    shipping: Number(totals.shipping),
+    tax: taxDisplay
+      ? {
+          amount: Number(totals.tax),
+          pricesIncludeTax: taxDisplay.pricesIncludeTax === true,
+          taxLabel: taxDisplay.taxLabel,
+          taxLabels: taxDisplay.taxLabels,
+        }
+      : null,
+    total,
+    loyalty: Number(totals.loyaltyApplied ?? 0) > 0 ? { amount: Number(totals.loyaltyApplied) } : null,
+    giftCards: Number(totals.giftCardApplied ?? 0) > 0 ? [{ key: "gc", amount: Number(totals.giftCardApplied) }] : [],
+    payableRounding: totals.payableRounding != null ? Number(totals.payableRounding) : null,
+    amountPayable: totals.amountPayable != null ? Number(totals.amountPayable) : null,
+  });
+}
+
 /**
  * Gift card and reward points are tenders, not discounts: the total stays the
  * same, but the shopper must see how it was paid, and what the payment method
@@ -44,20 +69,13 @@ export function orderTenders(
   totals: OrderTotals,
   currency: string,
   paymentLabel: ReactNode,
+  taxDisplay?: OrderTaxDisplay | null,
 ): { rows: OrderTotalRow[]; charged: number | null } {
-  const giftCard = Number(totals.giftCardApplied ?? 0);
-  const points = Number(totals.loyaltyApplied ?? 0);
-  const rounding = Number(totals.payableRounding ?? 0);
-  if (totals.amountPayable == null || (giftCard <= 0 && points <= 0 && !(rounding < 0))) {
-    return { rows: [], charged: null };
-  }
-  const charged = Number(totals.amountPayable);
-  const rows: OrderTotalRow[] = [];
-  if (giftCard > 0) rows.push({ key: "gc", label: t("account.odPaidGiftCard"), value: `−${money(giftCard, currency)}`, tone: "save" });
-  if (points > 0) rows.push({ key: "points", label: t("account.odPaidPoints"), value: `−${money(points, currency)}`, tone: "save" });
-  if (rounding < 0) rows.push({ key: "rounding", label: t("account.odRounding"), value: `−${money(Math.abs(rounding), currency)}` });
-  rows.push({ key: "charged", label: paymentLabel, value: money(charged, currency) });
-  return { rows, charged };
+  const rows = orderRows(totals, taxDisplay);
+  const due = rows.find((row) => row.kind === "amountDue");
+  if (!due || due.kind !== "amountDue") return { rows: [], charged: null };
+  const mapped = toSapilSummaryRows(rows, { surface: "order", t, money, currency, locale: "en", paymentLabel });
+  return { rows: mapped.after, charged: due.amount };
 }
 
 /**
@@ -72,22 +90,11 @@ export function orderTotals(
   taxDisplay: OrderTaxDisplay | null | undefined,
   locale: string,
 ) {
-  const subtotal = Number(totals.subtotal);
-  const discount = Number(totals.discount);
-  const shipping = Number(totals.shipping);
-  const total = Number(totals.total);
-  const rows: OrderTotalRow[] = [{ key: "sub", label: t("account.odSubtotal"), value: money(subtotal, currency) }];
-  if (discount > 0) rows.push({ key: "disc", label: t("account.odDiscount"), value: `−${money(discount, currency)}`, tone: "save" });
-  rows.push({ key: "ship", label: t("account.odDelivery"), value: shipping > 0 ? money(shipping, currency) : t("account.odFree") });
-  const tax = taxSummary(taxDisplay, totals.tax, locale, t("account.odTax"));
-  if (tax?.kind === "ADDED") rows.push({ key: "tax", label: tax.name, value: money(tax.amount, currency) });
+  const mapped = toSapilSummaryRows(orderRows(totals, taxDisplay), { surface: "order", t, money, currency, locale });
   return {
-    rows,
-    grandTotal: { label: t("account.odTotal"), value: money(total, currency) },
-    vatNote:
-      tax?.kind === "INCLUDED"
-        ? t("account.odTaxIncludedLabel", { amount: money(tax.amount, currency), label: tax.name })
-        : undefined,
+    rows: mapped.rows,
+    grandTotal: { label: t("account.odTotal"), value: money(Number(totals.total), currency) },
+    vatNote: mapped.taxIncludedNote,
   };
 }
 

@@ -1,6 +1,8 @@
 "use client";
 
 import { useShopLocale } from "@/lib/i18n/ShopLocaleProvider";
+import { moneySummaryRows, offersCoverDiscount, payableDiffers } from "@/features/promotions/utils/moneySummaryRows";
+import { toSapilSummaryRows } from "../../components/checkout/summaryRows";
 import { taxSummary } from "@/features/cart/utils/taxSummary";
 import { TabbyPromoSnippet } from "@/features/payments/tabby/TabbyPromoSnippet";
 import { useBagPage } from "@/features/cart/hooks/useBagPage";
@@ -12,7 +14,7 @@ import { BagLine, Breadcrumbs, Button, Wrap } from "../../ui";
 import { buttonClass } from "../../ui/Button";
 import { cx } from "../../ui/shared";
 import { useSapilCopy } from "../../i18n/SapilCopy";
-import { deliveryRowValue, toBagGiftData, toBagLineData, toFreeDelivery } from "../../components/bag/bagData";
+import { toBagGiftData, toBagLineData, toFreeDelivery } from "../../components/bag/bagData";
 import { SapilFreeDeliveryCard } from "../../components/bag/SapilBagDrawerView";
 import { useFreeShippingBar } from "@/features/promotions/hooks/useFreeShippingBar";
 import { useMarketDelivery } from "@/features/markets/hooks/useMarketDelivery";
@@ -121,39 +123,41 @@ export function SapilCartPage() {
         t("account.odTax"),
       )
     : null;
-  const rows: SummaryTotalRow[] = [];
-  // Amounts only from the server quote: none while the bag waits for one (UAE-G461).
-  if (bag.subtotal != null) {
-    rows.push({ key: "sub", label: t("bag.subtotal"), value: money(bag.subtotal, bag.currency) });
-    // The offers listed above the totals already say what they take off: the same amount again as
-    // "Discount" read as a second saving (Swiss Arabian's MoneySummary rule). A coupon still has its row.
-    const offersListed = Math.abs(listedOfferSaving(bag.promotions) - bag.discount) < 0.005;
-    if (bag.discount > 0 && !offersListed) {
-      rows.push({
-        key: "disc",
-        label: t("bag.discount"),
-        sub: appliedCoupon(bag.promotions)?.code,
-        value: `−${money(bag.discount, bag.currency)}`,
-        tone: "save",
-      });
-    }
-    rows.push({
-      key: "ship",
-      label: bag.shippingEstimated ? t("bag.deliveryStandard") : t("bag.delivery"),
-      value: deliveryRowValue({
-        quoted: bag.shipping,
-        unlocked: ship.unlocked,
-        standardFee: marketDelivery.delivery?.standard?.fee,
-        currency: bag.currency ?? marketDelivery.currency,
-        money,
-        t,
-      }),
-    });
-    if (tax?.kind === "ADDED") rows.push({ key: "tax", label: tax.name, value: money(tax.amount, bag.currency) });
-    // "Total savings": the offers' share of every line, added up (QA-85).
-    if (savings) rows.push({ key: "savings", label: savings.label, value: savings.value, tone: "save" });
-  }
+  // The money rows: the one rule for both brands' bag, checkout and orders (UAE-G1079), in
+  // Sapil's words. Amounts only from the server quote: none while the bag waits for one (UAE-G461).
+  const points = loyaltyLineFromQuote(bag.loyaltyRedemption);
+  const rows: SummaryTotalRow[] =
+    bag.subtotal == null || bag.total == null
+      ? []
+      : toSapilSummaryRows(
+          moneySummaryRows({
+            subtotal: bag.subtotal,
+            discount: bag.discount,
+            couponCode: appliedCoupon(bag.promotions)?.code ?? null,
+            // The offers listed above the totals already say what they take off.
+            offersListed: offersCoverDiscount(listedOfferSaving(bag.promotions), bag.discount),
+            // The bag's delivery: the server's estimate of the standard method (D109), with its
+            // delivery discount; null = the market has no method the bag can price.
+            shipping: bag.shipping,
+            shippingEstimated: bag.shippingEstimated,
+            shippingDiscount: bag.shipDiscount,
+            tax: totals ? { amount: totals.tax, pricesIncludeTax: totals.taxIncluded === true, taxLabel: totals.taxLabel, taxLabels: totals.taxLabels } : null,
+            total: bag.total,
+            loyalty: points ? { points: points.points, amount: points.amount, currency: points.currency } : null,
+            giftCards: bag.giftCards.map((card, index) => ({
+              key: card.usageId ?? card.maskedCode ?? String(index),
+              maskedCode: card.maskedCode ?? null,
+              amount: Number(card.amount),
+              currency: card.currencyCode ?? null,
+            })),
+            payableRounding: bag.payableRounding,
+            amountPayable: bag.amountPayable,
+            totalSavings: savings?.amount ?? 0,
+          }),
+          { surface: "bag", t, money, currency: bag.currency, locale, savingsLabel: savings?.label },
+        ).rows;
   const payable = payableKnown.value;
+  const showPayable = payableDiffers(bag.total, bag.amountPayable);
   const freeDelivery = toFreeDelivery({
     empty: false,
     bag: ship.freeDelivery,
@@ -163,36 +167,6 @@ export function SapilCartPage() {
     basesDiffer: ship.basesDiffer,
   });
   const checkoutBusy = bag.syncing || bag.validating;
-  // Points and gift cards are tenders: show the total, what they cover, then what is left to pay.
-  const showPayable = bag.total != null && bag.amountPayable != null && bag.amountPayable !== bag.total;
-  if (showPayable && bag.total != null) {
-    rows.push({ key: "total", label: t("checkout.total"), value: money(bag.total, bag.currency) });
-    const points = loyaltyLineFromQuote(bag.loyaltyRedemption);
-    if (points && points.amount > 0) {
-      rows.push({
-        key: "points",
-        label: t("checkout.rewardPoints", { points: points.points }),
-        value: `−${money(points.amount, points.currency || bag.currency)}`,
-        tone: "save",
-      });
-    }
-    for (const card of bag.giftCards) {
-      const amount = Number(card.amount);
-      if (amount > 0) {
-        rows.push({
-          key: `gc-${card.usageId ?? card.maskedCode}`,
-          label: t("checkout.giftCard", { code: card.maskedCode ?? "" }),
-          value: `−${money(amount, card.currencyCode || bag.currency)}`,
-          tone: "save",
-        });
-      }
-    }
-  }
-
-  // The server rounded what is due down to the market's step (KWD 10.125 -> 10.120).
-  if (showPayable && bag.payableRounding != null && bag.payableRounding < 0) {
-    rows.push({ key: "rounding", label: t("checkout.rounding"), value: `−${money(Math.abs(bag.payableRounding), bag.currency)}` });
-  }
   return (
     <Wrap className="w-full pt-[32px] pb-[88px] max-900:pt-[20px] max-900:pb-[56px] min-h-[70vh]">
       <Breadcrumbs label={t("content.breadcrumb")} items={crumbs} LinkComponent={SapilLink} />

@@ -49,6 +49,11 @@ type CartTotals = {
   subtotal: number;
   total: number;
   discount: number;
+  /**
+   * The goods after every merchandise discount, as the server worked it out (`merchandiseNetEstimate`,
+   * D83): the bag shows it and never subtracts itself. Null from a server that does not send it.
+   */
+  merchandiseNet?: number | null;
   shipping: number;
   /**
    * True when `shipping` is the server's estimate of the market's standard delivery (already in
@@ -271,6 +276,7 @@ export const useCartStore = create<CartState>()(
             subtotal: Number(cart.subtotalEstimate ?? "0"),
             total: Number(cart.totalEstimate ?? "0"),
             discount: Number(cart.discountEstimate ?? "0"),
+            merchandiseNet: cart.merchandiseNetEstimate != null ? Number(cart.merchandiseNetEstimate) : null,
             shipping: Number(cart.shippingEstimate ?? "0"),
             shippingEstimated: cart.deliveryEstimate != null,
             tax: Number(cart.taxEstimate ?? "0"),

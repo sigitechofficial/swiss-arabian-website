@@ -17,9 +17,10 @@ describe("orderTenders", () => {
   it("lists gift card, points and what the payment method took", () => {
     const out = orderTenders(t, money, { ...base, giftCardApplied: "200", loyaltyApplied: "6", amountPayable: "10" }, "AED", "Card");
     expect(out.charged).toBe(10);
+    // The shared order of every summary (UAE-G1079): points, then gift cards, then what was charged.
     expect(out.rows.map((row) => [row.key, row.label, row.value])).toEqual([
-      ["gc", "account.odPaidGiftCard", "−AED 200.00"],
       ["points", "account.odPaidPoints", "−AED 6.00"],
+      ["gc-gc", "account.odPaidGiftCard", "−AED 200.00"],
       ["charged", "Card", "AED 10.00"],
     ]);
   });

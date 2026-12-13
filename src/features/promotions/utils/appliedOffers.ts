@@ -36,6 +36,8 @@ export type AppliedOfferRow = {
   amount: number;
   tierPercent: string | null;
   status: string | null;
+  /** A delivery offer: what it takes off is the delivery discount, not part of the goods' discount. */
+  delivery: boolean;
 };
 
 /** The applied offers to list (coupons have their own line; checkout lists gifts as lines). */
@@ -68,6 +70,7 @@ export function appliedOfferRows(
           amount: 0,
           tierPercent: null,
           status: t("promotions.applied.freeGift"),
+          delivery: false,
         };
       }
       const quoted = view.amount != null && view.amount > 0;
@@ -81,16 +84,20 @@ export function appliedOfferRows(
         amount: view.amount ?? 0,
         tierPercent: selectedTierPercent(item),
         status: view.status ?? null,
+        delivery: item.level === "SHIPPING",
       };
     });
 }
 
 /**
- * What the offer rows save together (the "−amount" rows). When it equals the bag's discount, the
- * rows already show it and the totals need no second "Discount" row (QA-82).
+ * What the offer rows save on the goods together (the "−amount" rows). When it equals the bag's
+ * discount, the rows already show it and the totals need no second "Discount" row (QA-82). A
+ * delivery offer's saving is the delivery discount, never part of the goods' discount: counting it
+ * made the rows look short of the discount and brought the second "Discount" row back once
+ * free-delivery offers applied in the bag (D109).
  */
 export function listedOfferSaving(data: PromotionSnapshotV1 | null | undefined): number {
   return appliedOfferRows(data, { hideGifts: true })
-    .filter((row) => row.kind === "saving")
+    .filter((row) => row.kind === "saving" && !row.delivery)
     .reduce((sum, row) => sum + row.amount, 0);
 }

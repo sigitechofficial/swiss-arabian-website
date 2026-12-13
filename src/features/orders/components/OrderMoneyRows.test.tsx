@@ -1,0 +1,55 @@
+import { render, screen } from "@testing-library/react";
+import { describe, expect, it } from "vitest";
+import { OrderMoneyRows } from "./OrderMoneyRows";
+
+/** The audit's order URD1-MXM6E7IK-C3DB93 (AUD-05 / D82): ⃃340, offer −⃃34, gift card ⃃50, charged ⃃256. */
+const totals = {
+  subtotal: "340.00",
+  discount: "34.00",
+  shipping: "0.00",
+  tax: "14.57",
+  total: "306.00",
+  giftCardApplied: "50.00",
+  loyaltyApplied: "0.00",
+  amountPayable: "256.00",
+  payableRounding: "0.00",
+};
+const offers = [{ campaignCode: "QA10", title: "QA TEST 10% off gift sets", amount: "34.00", level: "ORDER" }] as never;
+
+function rows(listedOffers: unknown = offers) {
+  render(
+    <dl>
+      <OrderMoneyRows
+        totals={totals}
+        taxDisplay={{ pricesIncludeTax: true, taxLabel: "VAT" }}
+        currency="AED"
+        paymentLabel="Test Payment"
+        listedOffers={listedOffers as never}
+        beforeTotal={<div data-testid="offers-slot" />}
+      />
+    </dl>,
+  );
+  return [...document.querySelectorAll("dl > div")].map((row) => row.textContent?.replace(/\s+/g, " ").trim());
+}
+
+describe("Swiss Arabian order money rows (UAE-G1079)", () => {
+  it("shows the gift card and what the payment method collected after the total (D82)", () => {
+    const text = rows();
+    const total = text.findIndex((row) => row?.startsWith("Total"));
+    expect(total).toBeGreaterThan(-1);
+    expect(text.slice(total + 1).join(" | ")).toMatch(/gift card.*50\.00.*\|.*Test Payment.*256\.00/i);
+  });
+
+  it("does not list the offers' saving twice when they are listed one by one (AUD-05)", () => {
+    expect(rows().some((row) => row?.startsWith("Discount"))).toBe(false);
+  });
+
+  it("keeps the Discount row when no offers are listed (e.g. a code)", () => {
+    expect(rows([]).some((row) => row?.startsWith("Discount"))).toBe(true);
+  });
+
+  it("puts the order's own offers right above the total", () => {
+    rows();
+    expect(screen.getByTestId("offers-slot")).toBeInTheDocument();
+  });
+});

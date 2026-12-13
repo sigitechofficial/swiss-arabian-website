@@ -15,7 +15,9 @@ import { useSapilCopy } from "../../i18n/SapilCopy";
 import { SapilLink, useSapilMoney } from "../commerce/shared";
 import { BusyAmount } from "@/components/ui/BusyContent";
 import { SapilLineOfferTags, useSapilSavings } from "./SapilOfferTags";
-import { toBagGiftData, toBagLineData, toFreeDelivery, deliveryRowValue } from "./bagData";
+import { toBagGiftData, toBagLineData, toFreeDelivery } from "./bagData";
+import { deliveryAfterDiscount } from "@/features/promotions/utils/moneySummaryRows";
+import { shippingDiscountAmount } from "@/features/promotions/types/promotions";
 import { SapilBagDrawerView } from "./SapilBagDrawerView";
 import { SapilPromoProgress } from "./SapilPromoProgress";
 import { SapilAppliedOffers } from "./SapilAppliedOffers";
@@ -74,13 +76,16 @@ export function SapilBagDrawer() {
   const savings = useSapilSavings(bag.promotions, bag.currency, money);
 
   const discount = bag.totals?.discount ?? 0;
-  const shipping = bag.totals?.shipping ?? 0;
-  // Null while the bag waits for a server quote (UAE-G461): the drawer says "updating" then.
-  const subtotalNet = bag.subtotal == null ? null : Math.max(0, bag.subtotal - discount);
-  // Free delivery is the bag quote's own decision (UAE-G449); the market's standard method line
-  // invites an empty bag. The Delivery row: see deliveryRowValue (the standard method's fee or Free).
+  // The goods after discounts as the server worked them out (D83, audit AUD-06): never subtracted
+  // here. Null while the bag waits for a server quote (UAE-G461): the drawer says "updating" then.
+  const subtotalNet = bag.subtotal == null ? null : (bag.totals?.merchandiseNet ?? null);
+  // The market's standard method line invites an empty bag (UAE-G449).
   const market = useMarketDelivery();
-  const deliveryFree = ship.unlocked && ship.freeDelivery.source === "PROMOTION";
+  // Delivery: the server's estimate of the standard method less its delivery discount (D109), in
+  // one figure; no estimate: worked out at checkout.
+  const deliveryNet = bag.totals?.shippingEstimated
+    ? deliveryAfterDiscount(bag.totals.shipping, shippingDiscountAmount(bag.promotions))
+    : null;
 
   return (
     <SapilBagDrawerView
@@ -110,15 +115,7 @@ export function SapilBagDrawer() {
       subtotal={<BusyAmount amount={subtotalNet} currency={bag.currency} busy={bag.syncing} format={money} />}
       subtotalWas={bag.subtotal != null && discount > 0 ? money(bag.subtotal, bag.currency) : undefined}
       deliveryLabel={bag.totals?.shippingEstimated ? t("bag.deliveryStandard") : t("bag.delivery")}
-      delivery={deliveryRowValue({
-        // The server's standard delivery estimate (in the total) when there is one.
-        quoted: bag.totals?.shippingEstimated ? shipping : shipping > 0 ? shipping : deliveryFree ? 0 : null,
-        unlocked: ship.unlocked,
-        standardFee: market.delivery?.standard?.fee,
-        currency: bag.currency ?? market.currency,
-        money,
-        t,
-      })}
+      delivery={deliveryNet == null ? t("bag.deliveryAtCheckout") : deliveryNet > 0 ? money(deliveryNet, bag.currency) : t("bag.deliveryFree")}
       total={
         bag.allUnavailable
           ? t("bag.unavailable")

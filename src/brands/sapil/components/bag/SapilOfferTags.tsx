@@ -42,12 +42,12 @@ export function useSapilSavings(
   snapshot: PromotionSnapshotV1 | null | undefined,
   currency: string | null | undefined,
   money: SapilMoney,
-): { label: string; value: string } | null {
+): { label: string; value: string; amount: number } | null {
   const shop = useShopCopy();
   const saving = useSavingsTotal(snapshot, currency ?? null, linesSaving(snapshot));
   if (saving == null || !currency) return null;
   // No minus: "Total savings ⃃47.25" is an amount saved, not a deduction (QA-133, both brands).
-  return { label: shop("promotions.totalSavings"), value: money(saving, currency) };
+  return { label: shop("promotions.totalSavings"), value: money(saving, currency), amount: saving };
 }
 
 /** A line's bundle pill: the shared wording (QA-122, "Part of a bundle · 15% off"), in Sapil's navy. */

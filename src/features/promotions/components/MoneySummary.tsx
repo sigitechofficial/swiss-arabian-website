@@ -7,6 +7,7 @@ import type { GiftCardTender } from "../types/promotions";
 import { cartTotalsLine } from "@/styles/cartChrome";
 import { checkoutTotalsLine } from "@/styles/checkoutChrome";
 import { BusyAmount } from "@/components/ui/BusyContent";
+import { moneySummaryRows } from "../utils/moneySummaryRows";
 
 export function MoneySummary({
   className,
@@ -77,98 +78,130 @@ export function MoneySummary({
     ? surface === "checkout"
     : className.includes("checkout");
   const totalsLine = checkout ? checkoutTotalsLine : cartTotalsLine;
-  const showPayable =
-    amountPayable != null &&
-    Number.isFinite(amountPayable) &&
-    amountPayable !== total;
+  // Which rows, in which order: the one rule for both brands (UAE-G1079).
+  const rows = moneySummaryRows({
+    subtotal,
+    discount,
+    offersListed,
+    // Here a missing delivery figure means delivery is not part of this total: no row.
+    shipping: shipping == null ? undefined : shipping,
+    shippingDiscount,
+    tax: { amount: tax, pricesIncludeTax: taxIncluded, taxLabel, taxLabels },
+    freeGifts,
+    total,
+    loyalty,
+    giftCards: giftCards.map((card, index) => ({
+      key: card.usageId ?? card.maskedCode ?? String(index),
+      maskedCode: card.maskedCode ?? null,
+      amount: Number(card.amount),
+      currency: card.currencyCode ?? null,
+    })),
+    payableRounding,
+    amountPayable,
+    totalSavings,
+  });
 
   return (
     <dl className={className}>
-      <div>
-        <dt>{t("orders.subtotal")}</dt>
-        <dd dir="ltr">{formatMoney(subtotal, currency)}</dd>
-      </div>
-      {discount > 0 && !offersListed ? (
-        <div>
-          <dt>{t("orders.discount")}</dt>
-          <dd dir="ltr">−{formatMoney(discount, currency)}</dd>
-        </div>
-      ) : null}
-      {shipping != null ? (
-        <div>
-          <dt>{shippingLabel ?? t("orders.shipping")}</dt>
-          <dd dir="ltr">
-            {shipping === 0 ? t("orders.free") : formatMoney(shipping, currency)}
-          </dd>
-        </div>
-      ) : null}
-      {shippingDiscount > 0 ? (
-        <div>
-          <dt>{t("promotions.summary.shippingDiscount")}</dt>
-          <dd dir="ltr">−{formatMoney(shippingDiscount, currency)}</dd>
-        </div>
-      ) : null}
-      <TaxSummaryRow display={{ pricesIncludeTax: taxIncluded, taxLabel, taxLabels }} amount={tax} currency={currency} />
-      {freeGifts.map((gift, index) => (
-        <div key={`${gift.name}-${index}`}>
-          <dt>{t("checkout.confirmation.freeGift")}</dt>
-          <dd dir="ltr">
-            {gift.name}
-            {gift.quantity > 1 ? ` ×${gift.quantity}` : ""}{" "}
-            {formatMoney(0, currency)}
-          </dd>
-        </div>
-      ))}
-      <div className={totalsLine}>
-        <dt>{t("orders.total")}</dt>
-        <dd dir="ltr">
-          <BusyAmount amount={total} currency={currency} busy={busy} />
-        </dd>
-      </div>
-      {loyalty && loyalty.points > 0 ? (
-        <div>
-          <dt>{t("loyalty.redeem.title")}</dt>
-          <dd dir="ltr">
-            −{formatMoney(loyalty.amount, loyalty.currency || currency)}
-          </dd>
-        </div>
-      ) : null}
-      {giftCards.map((card, index) => {
-        const amount = Number(card.amount);
-        if (!(amount > 0)) return null;
-        return (
-          <div key={card.usageId ?? card.maskedCode ?? index}>
-            <dt>
-              {card.maskedCode
-                ? t("promotions.summary.giftCardCode", { code: card.maskedCode })
-                : t("promotions.giftCard.label")}
-            </dt>
-            <dd dir="ltr">
-              −{formatMoney(amount, card.currencyCode || currency)}
-            </dd>
-          </div>
-        );
+      {rows.map((row, index) => {
+        switch (row.kind) {
+          case "subtotal":
+            return (
+              <div key="subtotal">
+                <dt>{t("orders.subtotal")}</dt>
+                <dd dir="ltr">{formatMoney(row.amount, currency)}</dd>
+              </div>
+            );
+          case "discount":
+            return (
+              <div key="discount">
+                <dt>{t("orders.discount")}</dt>
+                <dd dir="ltr">−{formatMoney(row.amount, currency)}</dd>
+              </div>
+            );
+          case "shipping":
+            return (
+              <div key="shipping">
+                <dt>{shippingLabel ?? t("orders.shipping")}</dt>
+                <dd dir="ltr">{row.state === "charged" ? formatMoney(row.amount ?? 0, currency) : t("orders.free")}</dd>
+              </div>
+            );
+          case "shippingDiscount":
+            return (
+              <div key="shippingDiscount">
+                <dt>{t("promotions.summary.shippingDiscount")}</dt>
+                <dd dir="ltr">−{formatMoney(row.amount, currency)}</dd>
+              </div>
+            );
+          case "tax":
+            return (
+              <TaxSummaryRow
+                key="tax"
+                display={{ pricesIncludeTax: row.tax.pricesIncludeTax, taxLabel: row.tax.taxLabel ?? undefined, taxLabels: row.tax.taxLabels }}
+                amount={row.tax.amount}
+                currency={currency}
+              />
+            );
+          case "freeGift":
+            return (
+              <div key={`gift-${row.name}-${index}`}>
+                <dt>{t("checkout.confirmation.freeGift")}</dt>
+                <dd dir="ltr">
+                  {row.name}
+                  {row.quantity > 1 ? ` ×${row.quantity}` : ""} {formatMoney(0, currency)}
+                </dd>
+              </div>
+            );
+          case "total":
+            return (
+              <div key="total" className={totalsLine}>
+                <dt>{t("orders.total")}</dt>
+                <dd dir="ltr">
+                  <BusyAmount amount={row.amount} currency={currency} busy={busy} />
+                </dd>
+              </div>
+            );
+          case "loyalty":
+            return (
+              <div key="loyalty">
+                <dt>{t("loyalty.redeem.title")}</dt>
+                <dd dir="ltr">−{formatMoney(row.amount, row.currency || currency)}</dd>
+              </div>
+            );
+          case "giftCard":
+            return (
+              <div key={`gc-${row.key}`}>
+                <dt>
+                  {row.maskedCode ? t("promotions.summary.giftCardCode", { code: row.maskedCode }) : t("promotions.giftCard.label")}
+                </dt>
+                <dd dir="ltr">−{formatMoney(row.amount, row.currency || currency)}</dd>
+              </div>
+            );
+          case "rounding":
+            return (
+              <div key="rounding">
+                <dt>{t("promotions.summary.rounding")}</dt>
+                <dd dir="ltr">−{formatMoney(row.amount, currency)}</dd>
+              </div>
+            );
+          case "amountDue":
+            return (
+              <div key="amountDue" className={totalsLine}>
+                <dt>{t("promotions.summary.amountDue")}</dt>
+                <dd dir="ltr">
+                  <BusyAmount amount={row.amount} currency={currency} busy={busy} />
+                </dd>
+              </div>
+            );
+          case "savings":
+            return (
+              <div key="savings" className="text-caption font-semibold text-[var(--ink-2)]">
+                <dt>{t("promotions.totalSavings")}</dt>
+                <dd dir="ltr">{formatMoney(row.amount, currency)}</dd>
+              </div>
+            );
+        }
       })}
-      {showPayable && payableRounding != null && payableRounding < 0 ? (
-        <div>
-          <dt>{t("promotions.summary.rounding")}</dt>
-          <dd dir="ltr">−{formatMoney(Math.abs(payableRounding), currency)}</dd>
-        </div>
-      ) : null}
-      {showPayable ? (
-        <div className={totalsLine}>
-          <dt>{t("promotions.summary.amountDue")}</dt>
-          <dd dir="ltr">
-            <BusyAmount amount={amountPayable} currency={currency} busy={busy} />
-          </dd>
-        </div>
-      ) : null}
-      {totalSavings > 0 ? (
-        <div className="text-caption font-semibold text-[var(--ink-2)]">
-          <dt>{t("promotions.totalSavings")}</dt>
-          <dd dir="ltr">{formatMoney(totalSavings, currency)}</dd>
-        </div>
-      ) : null}
     </dl>
   );
 }
