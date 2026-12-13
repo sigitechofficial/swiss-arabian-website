@@ -3,7 +3,7 @@
 import { OrderMoneyRows } from "./OrderMoneyRows";
 import { subscriptionBoxLine, subscriptionHref } from "../utils/subscriptionBox";
 import { useFailureToast, useSuccessToast } from "@/components/ui/Toaster";
-import { cardSchemeName, maskedCardDigits } from "@/lib/format/cardScheme";
+import { orderCardLabel } from "../utils/orderCardLabel";
 import { countryLabel } from "@/features/account/utils/addressDisplay";
 import { LocaleLink } from "@/lib/i18n/LocaleLink";
 import type { Translator } from "@/lib/i18n/messages";
@@ -594,7 +594,7 @@ export function AccountOrderDetailPageView({ orderId }: { orderId: string }) {
                   <dt className={orderFactLabel}>{t("orders.payment")}</dt>
                   <dd className={`${orderDetailText} font-medium text-[var(--ink,#241f1b)]!`}>
                     {/* The card that paid when the order knows it (subscription boxes), else the method's name. */}
-                    {orderCardLabel(order.selectedPaymentMethod?.card, t) ?? orderPaymentLabel(order.selectedPaymentMethod, t, locale)}
+                    {orderCardLabel(order.selectedPaymentMethod?.card, t("subs.card.card")) ?? orderPaymentLabel(order.selectedPaymentMethod, t, locale)}
                   </dd>
                 </div>
               </dl>
@@ -636,11 +636,3 @@ export function AccountOrderDetailPageView({ orderId }: { orderId: string }) {
 }
 
 /** "Visa •••• 4242" for the saved card that paid; null when the order doesn't know one. */
-function orderCardLabel(
-  card: { brand: string | null; last4: string | null } | null | undefined,
-  t: (key: "subs.card.card") => string,
-): string | null {
-  const digits = maskedCardDigits(card?.last4);
-  if (!card || !digits) return null;
-  return `${cardSchemeName(card.brand) ?? t("subs.card.card")} ${digits}`;
-}
