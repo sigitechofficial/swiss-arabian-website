@@ -1,5 +1,6 @@
 "use client";
 
+import { GoalBasisNote } from "@/features/promotions/components/GoalBasisNote";
 import { useApplicablePromotions } from "@/features/promotions/hooks/useApplicablePromotions";
 import { usePromotionProgressTracking } from "@/features/promotions/hooks/usePromotionProgressTracking";
 import type { ProgressMark } from "@/features/promotions/types/promotions";
@@ -46,7 +47,12 @@ export function SapilPromoProgress({ surface, className }: { surface: "drawer" |
 
   return (
     <div aria-live="polite" data-sapil="promo-progress" className={cx("rounded-[14px] bg-[linear-gradient(120deg,var(--sapil-p-pink),var(--sapil-p-peach))] px-[14px] pt-[12px] pb-[14px]", className)}>
-      {view.headline ? <p className="text-[14px] font-[600] leading-[1.35] text-sapil-ink">{view.headline}</p> : null}
+      {view.headline ? (
+        <p className="text-[14px] font-[600] leading-[1.35] text-sapil-ink">
+          {view.headline}
+          <GoalBasisNote line={progress?.primary} />
+        </p>
+      ) : null}
       {view.marks.length ? (
         <Steps marks={view.marks} rewards={view.rewardMarks} />
       ) : view.meter != null ? (

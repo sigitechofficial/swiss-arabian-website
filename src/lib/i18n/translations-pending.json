@@ -259,7 +259,9 @@
       "promo.unlocksWithThis",
       "bundle.inYourBag",
       "bundle.bagPieceGone",
-      "catalog.offer.ended"
+      "catalog.offer.ended",
+      "promotions.basis.paid",
+      "promotions.basis.goal"
     ],
     "sapil:account": [
       "authSlide1Kicker",
@@ -950,7 +952,9 @@
       "promo.unlocksWithThis",
       "bundle.inYourBag",
       "bundle.bagPieceGone",
-      "catalog.offer.ended"
+      "catalog.offer.ended",
+      "promotions.basis.paid",
+      "promotions.basis.goal"
     ]
   }
 }

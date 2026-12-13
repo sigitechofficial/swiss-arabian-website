@@ -1,5 +1,6 @@
 "use client";
 
+import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import type { ReactNode } from "react";
 import { BagLine, Button, Drawer, FreeDeliveryCard, SummaryRow } from "../../ui";
 import { SapilGiftRow } from "./SapilGiftRow";
@@ -48,7 +49,15 @@ export type SapilBagGiftData =
  */
 export type SapilFreeDelivery =
   | { state: "start"; threshold: ReactNode; method: string | null }
-  | { state: "progress"; remaining: ReactNode; threshold: ReactNode; percent: number; method: string | null }
+  | {
+      state: "progress";
+      remaining: ReactNode;
+      threshold: ReactNode;
+      percent: number;
+      method: string | null;
+      /** UAE-G1075: say it counts what is paid (a code makes offer goals count another total). */
+      countsPaid?: boolean;
+    }
   | { state: "unlocked"; method: string | null };
 
 export type SapilBagDrawerViewProps = {
@@ -273,6 +282,7 @@ function LineNotes({ line }: { line: SapilBagLineData }) {
  */
 export function SapilFreeDeliveryCard({ freeDelivery }: { freeDelivery: SapilFreeDelivery }) {
   const t = useSapilCopy();
+  const shopCopy = useShopCopy();
   const hasOwn = useSapilHasOwnText();
   const method = freeDelivery.method;
   // A sentence naming the method only where this language has it: otherwise the plain sentence,
@@ -316,7 +326,13 @@ export function SapilFreeDeliveryCard({ freeDelivery }: { freeDelivery: SapilFre
             ? t("bag.shipAddMethod", { amount: String(freeDelivery.remaining), method: method ?? "" })
             : t("bag.shipAdd", { amount: String(freeDelivery.remaining) })
         }
-        detail={t("bag.shipOnOrdersFrom", { amount: String(freeDelivery.threshold) })}
+        detail={[
+          t("bag.shipOnOrdersFrom", { amount: String(freeDelivery.threshold) }),
+          // UAE-G1075: what the gap counts, only when offer goals count another total.
+          freeDelivery.countsPaid ? shopCopy("promotions.basis.paid") : null,
+        ]
+          .filter(Boolean)
+          .join(" ")}
         progressLabel={t("bag.shipProgress")}
       />
     )

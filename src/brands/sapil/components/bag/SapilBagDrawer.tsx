@@ -93,6 +93,7 @@ export function SapilBagDrawer() {
         start: market.standardFreeOver,
         currency: ship.currency ?? market.currency ?? bag.currency,
         money,
+        basesDiffer: ship.basesDiffer,
       })}
       lines={lineData}
       savings={lines.length ? savings : null}
