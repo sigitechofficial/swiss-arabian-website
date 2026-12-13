@@ -16,7 +16,10 @@ export type MarketDeliveryPromise = {
 
 export type MarketDelivery = {
   currencyCode: string | null;
-  /** Lowest free-delivery threshold of the market's methods; null = none. */
+  /**
+   * Lowest free-delivery threshold of the market's methods; null = none. Not a shopper promise: the
+   * shop shows the standard method's own threshold (`standard.freeDeliveryThreshold`, D87).
+   */
   freeDeliveryThreshold: string | null;
   standard: MarketDeliveryPromise | null;
   express: MarketDeliveryPromise | null;

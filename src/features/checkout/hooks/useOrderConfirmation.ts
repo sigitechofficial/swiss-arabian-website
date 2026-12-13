@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { receiptState } from "../utils/receiptState";
 import { useSearchParams } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
 import { orderProgressStep } from "@/features/orders/utils/orderStatus";
@@ -50,6 +51,8 @@ export function orderConfirmationDetails(order: OrderResponse, state: OrderPayme
     billingSameAsShipping: sameOrderAddress(shippingAddress, billingAddress),
     firstName,
     email: order.customer?.email ?? null,
+    /** What the page says about the receipt (D140): `receiptState`. */
+    receipt: receiptState(order),
     isGuest,
     retryHref: `/checkout/payment/cancel?orderId=${encodeURIComponent(order.orderId)}`,
     trackHref: order.orderNumber

@@ -180,8 +180,10 @@ export function deliveryFeeLabel(
 
 export function orderPaymentLabel(
   method: (OrderMethodSummary & { providerCode: string | null }) | null,
-  t: Translator = pageTranslator(),
-  language?: string | null,
+  // Required (D142): the page's translator and language, so a name is never English on an
+  // Arabic page because a caller left them out.
+  t: Translator,
+  language: string | null,
 ): string {
   if (!method) return "—";
   // The backend sends the method's name in every language; codes are a fallback only.
@@ -199,8 +201,10 @@ export function orderPaymentLabel(
  */
 export function orderDeliveryLabel(
   method: (OrderMethodSummary & { partnerCode: string | null }) | null,
-  t: Translator = pageTranslator(),
-  language?: string | null,
+  // Required (D142): the page's translator and language, so a name is never English on an
+  // Arabic page because a caller left them out.
+  t: Translator,
+  language: string | null,
 ): string {
   const named = method ? nameInLanguage(method.displayNames, language, method.displayName) : "";
   if (named) return named;

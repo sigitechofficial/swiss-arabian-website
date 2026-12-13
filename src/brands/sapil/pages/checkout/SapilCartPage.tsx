@@ -31,7 +31,7 @@ import { loyaltyLineFromQuote } from "@/features/loyalty/hooks/useLoyaltyRedempt
 import { SapilLink, richText, useSapilMoney, useSapilMoneyParts } from "../../components/commerce/shared";
 import { BusyLabel, busyButtonProps, useLastKnown } from "@/components/ui/BusyContent";
 import { useRef } from "react";
-import { listedOfferSaving } from "@/features/promotions/utils/appliedOffers";
+import { listedDeliveryOfferSaving, listedOfferSaving } from "@/features/promotions/utils/appliedOffers";
 import { SapilStickyCheckout } from "../../components/bag/SapilStickyCheckout";
 import { SapilGiftRow } from "../../components/bag/SapilGiftRow";
 import { SapilPageLoading } from "../../components/states/SapilPageLoading";
@@ -136,6 +136,7 @@ export function SapilCartPage() {
             couponCode: appliedCoupon(bag.promotions)?.code ?? null,
             // The offers listed above the totals already say what they take off.
             offersListed: offersCoverDiscount(listedOfferSaving(bag.promotions), bag.discount),
+            deliveryOffersListed: offersCoverDiscount(listedDeliveryOfferSaving(bag.promotions), bag.shipDiscount),
             // The bag's delivery: the server's estimate of the standard method (D109), with its
             // delivery discount; null = the market has no method the bag can price.
             shipping: bag.shipping,

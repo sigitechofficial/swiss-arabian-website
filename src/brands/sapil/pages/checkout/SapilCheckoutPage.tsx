@@ -1,6 +1,7 @@
 "use client";
 
-import { listedOfferSaving } from "@/features/promotions/utils/appliedOffers";
+import { listedDeliveryOfferSaving, listedOfferSaving } from "@/features/promotions/utils/appliedOffers";
+import { SapilNoOptions } from "../../components/checkout/SapilNoOptions";
 import { moneySummaryRows, offersCoverDiscount, payableDiffers } from "@/features/promotions/utils/moneySummaryRows";
 import { toSapilSummaryRows } from "../../components/checkout/summaryRows";
 import { SapilLineOfferTags, useSapilSavings } from "../../components/bag/SapilOfferTags";
@@ -319,6 +320,7 @@ export function SapilCheckoutPage() {
             couponCode: applied?.code ?? null,
             // The offer rows above the totals already say what they take off.
             offersListed: offersCoverDiscount(listedOfferSaving(f.promoSnapshot), f.discount),
+            deliveryOffersListed: offersCoverDiscount(listedDeliveryOfferSaving(f.promoSnapshot), f.shipDiscount),
             // Delivery once the session has priced it (a chosen method), else no row.
             shipping: estimate ? f.shippingFee : undefined,
             shippingDiscount: f.shipDiscount,
@@ -507,7 +509,7 @@ export function SapilCheckoutPage() {
                 options={deliveryOptions}
                 value={checkout.selectedDeliveryId}
                 onChange={(id) => void checkout.chooseDelivery(id)}
-                message={checkout.status === "loading" ? t("checkout.methodLoading") : t("checkout.methodNone")}
+                message={checkout.status === "loading" ? t("checkout.methodLoading") : <SapilNoOptions message={t("checkout.methodNone")} />}
               />
               <BillingSection
                 same={f.billingSame}
@@ -525,7 +527,7 @@ export function SapilCheckoutPage() {
                 panelFor={panelFor}
                 disabled={f.submitting}
                 covered={payment.covered}
-                emptyMessage={checkout.status === "loading" ? t("checkout.paymentLoading") : t("checkout.paymentNone")}
+                emptyMessage={checkout.status === "loading" ? t("checkout.paymentLoading") : <SapilNoOptions message={t("checkout.paymentNone")} />}
                 kindsText={paymentKindsText(payKinds, locale, t)}
                 payNow={
                   payment.selectedOpensHere ? (

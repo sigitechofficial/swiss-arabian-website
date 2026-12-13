@@ -262,7 +262,13 @@
       "bundle.bagPieceGone",
       "catalog.offer.ended",
       "promotions.basis.paid",
-      "promotions.basis.goal"
+      "promotions.basis.goal",
+      "pdp.returns.free",
+      "pdp.returns.window",
+      "checkout.haveAccount",
+      "checkout.signIn",
+      "auth.bagMerged",
+      "checkout.confirmation.receiptNotEmailed"
     ],
     "sapil:account": [
       "authSlide1Kicker",
@@ -322,7 +328,8 @@
       "authFirstNamePlaceholder",
       "authLastNamePlaceholder",
       "authErrFirstName",
-      "registerOffersConsent"
+      "registerOffersConsent",
+      "odReceiptNotEmailed"
     ],
     "sapil:bag": [
       "shipAddMethod",
@@ -338,7 +345,8 @@
     "sapil:catalog": [
       "sortBestMatch",
       "heroEyebrowCategory",
-      "tierDeliveryNoteFrom"
+      "tierDeliveryNoteFrom",
+      "shopAllPlain"
     ],
     "sapil:checkout": [
       "phoneErrorPlain",
@@ -363,7 +371,9 @@
       "updatingTotal",
       "totalChangedReenter",
       "waitingForCardForm",
-      "cardFormDidNotLoad"
+      "cardFormDidNotLoad",
+      "haveAccount",
+      "signIn"
     ],
     "sapil:offers": [
       "otherSavings"
@@ -377,7 +387,9 @@
       "cutoffHours",
       "cutoffMinutes",
       "inBag",
-      "perkFreeDeliveryFrom"
+      "perkFreeDeliveryFrom",
+      "perkReturnsFree",
+      "perkReturnsWithin"
     ],
     "sapil:shell": [
       "accountLinkSignedIn",
@@ -956,7 +968,13 @@
       "bundle.bagPieceGone",
       "catalog.offer.ended",
       "promotions.basis.paid",
-      "promotions.basis.goal"
+      "promotions.basis.goal",
+      "pdp.returns.free",
+      "pdp.returns.window",
+      "checkout.haveAccount",
+      "checkout.signIn",
+      "auth.bagMerged",
+      "checkout.confirmation.receiptNotEmailed"
     ]
   }
 }

@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useRef } from "react";
+import { canBuyNow } from "@/features/catalog/utils/productPrice";
 import { useProductDisplayPrice } from "@/features/promotions/hooks/useProductDisplayPrice";
 import { useProductDetailPage } from "@/features/catalog/hooks/useProductDetailPage";
 import type { ProductDetail } from "@/features/catalog/types/product";
@@ -99,7 +100,7 @@ export function SapilProductPage({
   const tile = productTile(product);
   const rows = noteRows(page.metafields);
   const collection = page.moreFromCollection;
-  const buyable = product.price != null && product.isSellable !== false && product.inStock !== false;
+  const buyable = canBuyNow({ ...product, currency });
 
   return (
     <CatalogRoot>
@@ -132,6 +133,7 @@ export function SapilProductPage({
             cartLine={page.cartLine}
             money={money}
             displayPrice={displayPrice}
+            returnPromise={page.returnPromise}
             addRowRef={addRowRef}
             concentration={detail?.concentration}
             share={share}

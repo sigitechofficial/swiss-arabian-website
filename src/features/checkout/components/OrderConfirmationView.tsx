@@ -191,6 +191,7 @@ export function OrderConfirmationView({ orderId }: { orderId: string }) {
     billingSameAsShipping,
     firstName,
     email,
+    receipt,
     isGuest,
     retryHref,
     trackHref,
@@ -225,11 +226,14 @@ export function OrderConfirmationView({ orderId }: { orderId: string }) {
           {state === "success" ? (
             <>
               {t("checkout.confirmation.preparing")}{" "}
-              {email ? (
+              {/* "Emailed" only when the platform sends it (D140). */}
+              {receipt === "emailed" && email ? (
                 <TextWithLinks
                   text={t("checkout.confirmation.emailSent", linkSlots(["email"]))}
                   links={{ email: <strong>{email}</strong> }}
                 />
+              ) : receipt === "none" ? (
+                t("checkout.confirmation.receiptNotEmailed")
               ) : (
                 t("checkout.confirmation.inboxSent")
               )}

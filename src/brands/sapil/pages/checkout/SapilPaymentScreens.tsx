@@ -161,7 +161,7 @@ export function SapilPaymentCancel() {
   const t = useSapilCopy();
   const searchParams = useSearchParams();
   const hydrated = useHydrated();
-  const { orderId, orderNumber, retrying, error, retry } = usePaymentRetry({
+  const { orderId, orderNumber, retrying, error, retry, canRetry } = usePaymentRetry({
     queryOrderId: searchParams.get("orderId"),
     storedOrderId: storedOrderIdIf(hydrated),
     gatewayReason: searchParams.get("reason") === "gateway",
@@ -197,7 +197,8 @@ export function SapilPaymentCancel() {
           primary={{
             label: t(retrying ? "checkout.payRetrying" : "checkout.payRetry"),
             onClick: () => void retry(),
-            disabled: retrying || other.returning || !hydrated,
+            // Only once the order is known to be unpaid (D135).
+            disabled: retrying || other.returning || !hydrated || !canRetry,
           }}
           secondary={{
             label: t(other.returning ? "checkout.payReturning" : "checkout.payOtherMethod"),

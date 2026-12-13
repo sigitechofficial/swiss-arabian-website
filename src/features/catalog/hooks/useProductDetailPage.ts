@@ -1,6 +1,8 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { useReturnsPolicy } from "@/features/afterSales/hooks/useAfterSales";
+import { returnPromise } from "@/features/afterSales/utils/returnPromise";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import { useShopLocale } from "@/lib/i18n/ShopLocaleProvider";
 import { useQuery } from "@tanstack/react-query";
@@ -16,7 +18,7 @@ import type { CatalogProduct } from "../constants/catalogProducts";
 import type { ProductDetail } from "../types/product";
 import { toCatalogProduct } from "../utils/toCatalogProduct";
 import { pyramidFromMetafields } from "../utils/pdpMetafields";
-import { shippingDaysLine, shippingTabCopy, shippingThresholdLine } from "../utils/pdpShipping";
+import { returnPromiseLine, shippingDaysLine, shippingTabCopy, shippingThresholdLine } from "../utils/pdpShipping";
 import { useMarketDocument } from "./useMarketDocument";
 import { useProductSource } from "./productSource";
 
@@ -85,7 +87,12 @@ export function useProductDetailPage({ product: serverDetail, serverZoneCode = n
   const showReviewRating = Boolean(reviewSummary && pdpReviews?.starsVisible);
   const daysLine = shippingPromise ? shippingDaysLine(shippingPromise, t, locale) : null;
   const thresholdLine = shippingPromise ? shippingThresholdLine(shippingPromise, t) : null;
-  const liveShippingCopy = shippingTabCopy(shippingPromise, t, locale);
+  // The return promise from the market's after-sales policy (D128/D133), both brands: the same rule
+  // as the page's structured data, never a fixed number of days.
+  const returnsPolicy = useReturnsPolicy({ mode: "market", zoneCode }).data;
+  const returnsPromise = useMemo(() => returnPromise(returnsPolicy), [returnsPolicy]);
+  const returnLine = returnPromiseLine(returnsPromise, t);
+  const liveShippingCopy = shippingTabCopy(shippingPromise, t, locale, returnsPromise);
 
   const [failedImages, setFailedImages] = useState<string[]>([]);
   const markFailed = useCallback((src: string) => {
@@ -203,6 +210,10 @@ export function useProductDetailPage({ product: serverDetail, serverZoneCode = n
     showReviewRating,
     daysLine,
     thresholdLine,
+    /** "Free returns within 14 days." (SA wording), from the market's policy; null: none. */
+    returnLine,
+    /** The return promise as facts, for a brand's own wording (Sapil's delivery notes). */
+    returnPromise: returnsPromise,
     liveShippingCopy,
     cartLine,
     galleryImages,

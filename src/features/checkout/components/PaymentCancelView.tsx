@@ -30,7 +30,7 @@ export function PaymentCancelView() {
   const copy = useShopCopy();
   const searchParams = useSearchParams();
   const hydrated = useHydrated();
-  const { orderId, orderNumber, retrying, error: retryError, retry } = usePaymentRetry({
+  const { orderId, orderNumber, retrying, error: retryError, retry, canRetry } = usePaymentRetry({
     queryOrderId: searchParams.get("orderId"),
     storedOrderId: storedOrderIdIf(hydrated),
     // Sent here straight from checkout when the gateway returned no payment page.
@@ -89,7 +89,8 @@ export function PaymentCancelView() {
             type="button"
             className={`${checkoutCta} ${checkoutCtaInline}`}
             onClick={() => void retry()}
-            disabled={retrying || other.returning || !hydrated}
+            // Only once the order is known to be unpaid (D135).
+            disabled={retrying || other.returning || !hydrated || !canRetry}
           >
             <span>{retrying ? copy("checkout.state.openingPayment") : copy("checkout.state.retryPayment")}</span>
             <b aria-hidden="true"><ForwardArrow /></b>

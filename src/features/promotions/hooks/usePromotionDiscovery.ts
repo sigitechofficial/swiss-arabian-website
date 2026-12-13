@@ -25,6 +25,8 @@ export function usePromotionDiscovery(productIds: string[] = []) {
       primeProductPromoPrices(client, { zoneCode: zoneCode ?? null, customerId, locale }, productIds, discovery);
       return discovery;
     },
-    { staleTime: 30_000 },
+    // Only once the shop knows the shopper's market (D106): asked before it, the answer is the
+    // default market's offers, thrown away a moment later when the market is known.
+    { staleTime: 30_000, enabled: zoneCode != null },
   );
 }

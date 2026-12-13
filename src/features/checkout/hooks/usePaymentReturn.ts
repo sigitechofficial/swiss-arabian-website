@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { pollUntilPaymentSettles } from "../api/orders.service";
+import { getPaymentStatus, isPaidStatus, pollUntilPaymentSettles } from "../api/orders.service";
 import { checkoutHref } from "../utils/checkoutLocale";
 import { knownErrorMessage } from "@/lib/api/userFacingErrors";
 import {
@@ -77,9 +77,35 @@ export function usePaymentRetry({
   const orderNumber = isStoredOrder ? getStoredOrderNumber() : null;
   const [retrying, setRetrying] = useState(false);
   const [error, setError] = useState<PaymentRetryError | null>(gatewayReason ? { kind: "gateway" } : null);
+  // Whether this order still has something to pay (D135): the platform's status, asked once. A
+  // paid order is never offered "Retry payment" (the stored order id only says which order this
+  // tab placed, not that it is unpaid): it goes to its confirmation instead.
+  const [payable, setPayable] = useState<"checking" | "yes" | "paid">("checking");
+  useEffect(() => {
+    if (!orderId) return;
+    let cancelled = false;
+    getPaymentStatus(orderId).then(
+      (res) => {
+        if (cancelled) return;
+        if (isPaidStatus(res.orderPaymentStatus)) {
+          setPayable("paid");
+          clearPaymentState();
+          router.replace(checkoutHref(`/order-confirmation/${orderId}`));
+        } else {
+          setPayable("yes");
+        }
+      },
+      // Status unknown (offline, guest proof missing): the retry stays possible; the backend
+      // refuses to take payment twice.
+      () => !cancelled && setPayable("yes"),
+    );
+    return () => {
+      cancelled = true;
+    };
+  }, [orderId, router]);
 
   async function retry() {
-    if (!orderId) return;
+    if (!orderId || payable !== "yes") return;
     setRetrying(true);
     setError(null);
     try {
@@ -112,7 +138,17 @@ export function usePaymentRetry({
     }
   }
 
-  return { orderId, orderNumber, retrying, error, retry };
+  return {
+    orderId,
+    orderNumber,
+    retrying,
+    error,
+    retry,
+    /** "Retry payment" may be offered: the order is known to be unpaid (D135). */
+    canRetry: payable === "yes",
+    /** Still asking the platform whether the order is paid. */
+    checking: Boolean(orderId) && payable === "checking",
+  };
 }
 
 /** The order this browser placed last (null until hydrated). */

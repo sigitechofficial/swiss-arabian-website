@@ -7,20 +7,23 @@ import {
   paymentStepKinds,
 } from "./methodLabels";
 import type { DeliveryMethodOption, PaymentMethodOption } from "../types/checkout";
+import { englishTranslator } from "@/lib/i18n/messages";
+
+const t = englishTranslator;
 
 describe("orderPaymentLabel", () => {
   it("shows the backend display name instead of the provider code", () => {
     expect(
-      orderPaymentLabel({ providerCode: "smoke_payment", methodCode: "test_pay", displayName: "Test Payment (dev only)" }),
+      orderPaymentLabel({ providerCode: "smoke_payment", methodCode: "test_pay", displayName: "Test Payment (dev only)" }, t, "en"),
     ).toBe("Test Payment (dev only)");
   });
 
   it("falls back to codes for older responses without displayName", () => {
-    expect(orderPaymentLabel({ providerCode: "stripe", methodCode: null })).toBe("Card · Stripe");
+    expect(orderPaymentLabel({ providerCode: "stripe", methodCode: null }, t, "en")).toBe("Card · Stripe");
   });
 
   it("renders a dash without a method", () => {
-    expect(orderPaymentLabel(null)).toBe("—");
+    expect(orderPaymentLabel(null, t, "en")).toBe("—");
   });
 
   it("reads the name in the page's language from displayNames", () => {
@@ -30,8 +33,8 @@ describe("orderPaymentLabel", () => {
       displayName: "Cash on Delivery",
       displayNames: { en: "Cash on Delivery", ar: "الدفع عند الاستلام" },
     };
-    expect(orderPaymentLabel(method, undefined, "ar")).toBe("الدفع عند الاستلام");
-    expect(orderPaymentLabel(method, undefined, "fr")).toBe("Cash on Delivery");
+    expect(orderPaymentLabel(method, t, "ar")).toBe("الدفع عند الاستلام");
+    expect(orderPaymentLabel(method, t, "fr")).toBe("Cash on Delivery");
   });
 });
 
@@ -63,18 +66,18 @@ describe("deliveryFeeLabel", () => {
 
 describe("orderDeliveryLabel", () => {
   it("drops every leading word shared with the partner code", () => {
-    expect(orderDeliveryLabel({ partnerCode: "iq_fulfillment", methodCode: "iq_standard" })).toBe("Standard delivery");
-    expect(orderDeliveryLabel({ partnerCode: "smoke_standard", methodCode: "smoke_standard_standard" })).toBe("Standard delivery");
-    expect(orderDeliveryLabel({ partnerCode: "sapil_demo_courier", methodCode: "sapil_demo_express" })).toBe("Express delivery");
+    expect(orderDeliveryLabel({ partnerCode: "iq_fulfillment", methodCode: "iq_standard" }, t, "en")).toBe("Standard delivery");
+    expect(orderDeliveryLabel({ partnerCode: "smoke_standard", methodCode: "smoke_standard_standard" }, t, "en")).toBe("Standard delivery");
+    expect(orderDeliveryLabel({ partnerCode: "sapil_demo_courier", methodCode: "sapil_demo_express" }, t, "en")).toBe("Express delivery");
   });
 
   it("keeps a code that shares nothing with the partner", () => {
-    expect(orderDeliveryLabel({ partnerCode: "iq_fulfillment", methodCode: "standard" })).toBe("Standard delivery");
-    expect(orderDeliveryLabel({ partnerCode: "aramex", methodCode: "click_and_collect" })).toBe("Click And Collect");
+    expect(orderDeliveryLabel({ partnerCode: "iq_fulfillment", methodCode: "standard" }, t, "en")).toBe("Standard delivery");
+    expect(orderDeliveryLabel({ partnerCode: "aramex", methodCode: "click_and_collect" }, t, "en")).toBe("Click And Collect");
   });
 
   it("falls back when there is no method code", () => {
-    expect(orderDeliveryLabel(null)).toBe("Standard delivery");
+    expect(orderDeliveryLabel(null, t, "en")).toBe("Standard delivery");
   });
 
   it("uses the backend's name in the page's language before the code", () => {
@@ -84,8 +87,8 @@ describe("orderDeliveryLabel", () => {
       displayName: "Express delivery",
       displayNames: { en: "Express delivery", ar: "توصيل سريع" },
     };
-    expect(orderDeliveryLabel(method, undefined, "ar-AE")).toBe("توصيل سريع");
-    expect(orderDeliveryLabel(method, undefined, "en")).toBe("Express delivery");
+    expect(orderDeliveryLabel(method, englishTranslator, "ar-AE")).toBe("توصيل سريع");
+    expect(orderDeliveryLabel(method, englishTranslator, "en")).toBe("Express delivery");
   });
 });
 

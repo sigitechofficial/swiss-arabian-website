@@ -1,10 +1,13 @@
 import type { StorefrontShippingPromise } from "@/features/catalog/types/pdpShipping";
 import type { MarketDelivery } from "@/features/markets/utils/marketMerchSettings";
+import type { ReturnPromise } from "@/features/afterSales/utils/returnPromise";
 
 export type DeliveryPerk =
   | { kind: "free"; threshold: number }
   | { kind: "days"; min: number; max: number }
-  | { kind: "cod" };
+  | { kind: "cod" }
+  /** The market's return promise (`returnPromise`, D133): the same rule on both brands. */
+  | { kind: "returns"; days: number; free: boolean };
 
 function amount(value: string | null | undefined): number | null {
   const n = value == null ? NaN : Number(value);
@@ -19,13 +22,16 @@ function amount(value: string | null | undefined): number | null {
 export function deliveryPerks(
   promise: StorefrontShippingPromise | null | undefined,
   market: MarketDelivery | null | undefined,
+  returns: ReturnPromise | null = null,
 ): DeliveryPerk[] {
   const perks: DeliveryPerk[] = [];
-  const threshold = amount(promise?.freeDeliveryThreshold) ?? amount(market?.freeDeliveryThreshold);
+  // The standard method's own threshold (D87), as the bag and checkout apply it.
+  const threshold = amount(promise?.freeDeliveryThreshold) ?? amount(market?.standard?.freeDeliveryThreshold);
   if (threshold != null) perks.push({ kind: "free", threshold });
   const min = promise?.estimatedMinDays ?? market?.standard?.estimatedMinDays ?? null;
   const max = promise?.estimatedMaxDays ?? market?.standard?.estimatedMaxDays ?? null;
   if (min != null || max != null) perks.push({ kind: "days", min: min ?? (max as number), max: max ?? (min as number) });
   if (market?.cashOnDelivery.available) perks.push({ kind: "cod" });
+  if (returns) perks.push({ kind: "returns", days: returns.days, free: returns.free });
   return perks;
 }

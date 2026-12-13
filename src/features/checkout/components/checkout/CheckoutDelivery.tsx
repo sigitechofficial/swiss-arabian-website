@@ -1,6 +1,8 @@
 "use client";
 
 import { countryUsesPostalCode } from "@/lib/address/postalCodes";
+import { LocaleLink } from "@/lib/i18n/LocaleLink";
+import { useCheckoutSignIn } from "../../hooks/useCheckoutSignIn";
 import { Fragment, type ChangeEvent, type ReactNode } from "react";
 import { PhoneNumberField } from "@/components/ui/PhoneNumberField";
 import {
@@ -92,6 +94,7 @@ export function CheckoutDelivery({
   savedAddress,
 }: CheckoutDeliveryProps) {
   const t = useShopCopy();
+  const signIn = useCheckoutSignIn();
   const locale = useShopLocale();
   const region = regionSet ? regionSetLabels(regionSet, t) : null;
   // Fields Place order found incomplete: text under each, tied to its control (UAE-G883).
@@ -226,6 +229,15 @@ export function CheckoutDelivery({
     <section className={cbox}>
       <header className={cboxHead}>
         <h2>{t("orders.delivery")}</h2>
+        {signIn.show ? (
+          // A guest may sign in for their saved details and rewards, and come back here (D97).
+          <p className="m-0 text-body-sm text-[var(--brand-muted)]" data-checkout-sign-in>
+            {t("checkout.haveAccount")}{" "}
+            <LocaleLink href={signIn.href} className="font-semibold text-brand-ink underline underline-offset-2">
+              {t("checkout.signIn")}
+            </LocaleLink>
+          </p>
+        ) : null}
       </header>
       <div className={cboxGrid}>
         {beforeFields}

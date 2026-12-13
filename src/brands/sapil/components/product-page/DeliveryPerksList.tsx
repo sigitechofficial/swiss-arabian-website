@@ -37,6 +37,15 @@ function ClockIcon() {
  * The delivery notes (free delivery over, delivery days, pay on delivery) as
  * tiles: three across on the product page, stacked in the quick view.
  */
+function ReturnIcon() {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M5 10h11a4 4 0 0 1 0 8H10" />
+      <path d="M8.5 6.5 5 10l3.5 3.5" />
+    </svg>
+  );
+}
+
 export function DeliveryPerksList({
   perks,
   money,
@@ -55,19 +64,27 @@ export function DeliveryPerksList({
   const locale = useShopLocale();
   if (!perks.length) return null;
   return (
-    <ul className={cx("list-none grid gap-[10px] p-0", stacked ? "grid-cols-1" : "grid-cols-3 max-900:grid-cols-1", className)}>
+    <ul
+      className={cx(
+        "list-none grid gap-[10px] p-0",
+        stacked ? "grid-cols-1" : "grid-cols-[repeat(auto-fit,minmax(160px,1fr))] max-900:grid-cols-1",
+        className,
+      )}
+    >
       {perks.map((perk) => (
         <li
           key={perk.kind}
           className="flex items-center gap-[10px] bg-sapil-white rounded-[16px] p-[14px] text-[14px] leading-[1.3] text-sapil-ink-2 [&_svg]:w-[22px] [&_svg]:h-[22px] [&_svg]:flex-none [&_svg]:text-sapil-ok"
         >
-          {perk.kind === "free" ? <TruckIcon /> : perk.kind === "days" ? <ClockIcon /> : <BagIcon />}
+          {perk.kind === "free" ? <TruckIcon /> : perk.kind === "days" ? <ClockIcon /> : perk.kind === "returns" ? <ReturnIcon /> : <BagIcon />}
           <span>
             {perk.kind === "free"
               ? t("product.perkFreeDeliveryFrom", { price: money(perk.threshold) })
               : perk.kind === "days"
                 ? t("product.perkDeliveryDays", { days: deliveryDaysText({ min: perk.min, max: perk.max }, locale, shared) ?? "" })
-                : t("product.perkCod")}
+                : perk.kind === "returns"
+                  ? t(perk.free ? "product.perkReturnsFree" : "product.perkReturnsWithin", { days: perk.days })
+                  : t("product.perkCod")}
           </span>
         </li>
       ))}

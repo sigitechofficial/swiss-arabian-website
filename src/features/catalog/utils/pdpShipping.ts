@@ -1,5 +1,6 @@
 import { formatMoney } from "@/lib/format/money";
 import type { Translator } from "@/lib/i18n/messages";
+import type { ReturnPromise } from "@/features/afterSales/utils/returnPromise";
 import { pageTranslator } from "@/lib/i18n/pageTranslator";
 import type { StorefrontShippingPromise } from "../types/pdpShipping";
 import { parseOrderCutoff } from "./orderCutoff";
@@ -69,14 +70,24 @@ export function shippingThresholdLine(
   return t("pdp.shipping.freeOver", { amount: formatMoney(amount, promise.currencyCode, { trimWholeAmounts: true }) });
 }
 
+/**
+ * "Free returns within 14 days." from the market's after-sales policy (`returnPromise`, D128): never
+ * a fixed number. Null when the market takes no returns or the policy is not known.
+ */
+export function returnPromiseLine(promise: ReturnPromise | null, t: Translator = pageTranslator()): string | null {
+  if (!promise) return null;
+  return t(promise.free ? "pdp.returns.free" : "pdp.returns.window", { days: promise.days });
+}
+
 export function shippingTabCopy(
   promise: StorefrontShippingPromise | null,
   t: Translator = pageTranslator(),
   locale: string = DEFAULT_LOCALE,
+  returns: ReturnPromise | null = null,
 ): string | null {
   if (!promise) return null;
   const days = shippingDaysLine(promise, t, locale);
   const free = shippingThresholdLine(promise, t);
-  const parts = [days, free].filter(Boolean);
+  const parts = [days, free, returnPromiseLine(returns, t)].filter(Boolean);
   return parts.length ? parts.join(" ") : null;
 }

@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect } from "react";
+import { rememberSignInIntent } from "@/features/auth/utils/signInIntent";
 import { useLocaleRouter } from "@/lib/i18n/useLocaleRouter";
 import { useAuthBootstrapped, useIsAuthenticated } from "@/hooks/useCurrentUser";
 import { useWishlistStatusScope } from "../components/WishlistStatusScope";
@@ -59,6 +60,8 @@ export function useWishlistToggle(productId: string): WishlistToggleState {
   const toggle = useCallback(() => {
     if (!bootstrapped || pending || !available) return;
     if (!isAuthenticated) {
+      // Saved once they have signed in (D96), then back to this page.
+      if (!inWishlist) rememberSignInIntent({ kind: "wishlistAdd", productId });
       const returnTo = `${window.location.pathname}${window.location.search}`;
       router.push(`/login?returnTo=${encodeURIComponent(returnTo)}`);
       return;

@@ -2655,7 +2655,7 @@
   "promotions.companions.summary": "Récapitulatif",
   "pdp.buyBox.notes": "Notes phares",
   "pdp.shipping.days": "Commandez aujourd’hui — livraison sous {days} jours ouvrés.",
-  "pdp.shipping.freeOver": "Livraison gratuite dès {amount} · retours gratuits sous 30 jours.",
+  "pdp.shipping.freeOver": "Livraison gratuite dès {amount}.",
   "promotions.qualify.paymentPending": "Sélectionnez un moyen de paiement éligible lors du paiement pour profiter de cette offre.",
   "promotions.qualify.shippingPending": "Sélectionnez un mode de livraison éligible lors du paiement pour profiter de cette offre.",
   "promotions.qualify.spendToUnlock": "Dépensez {amount} pour débloquer {offer}.",

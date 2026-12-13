@@ -96,6 +96,16 @@ export function appliedOfferRows(
  * made the rows look short of the discount and brought the second "Discount" row back once
  * free-delivery offers applied in the bag (D109).
  */
+/**
+ * What the listed delivery offers take off delivery (D137): when it equals the summary's delivery
+ * discount, the offer rows already show it and the totals need no "Delivery discount" row.
+ */
+export function listedDeliveryOfferSaving(data: PromotionSnapshotV1 | null | undefined): number {
+  return appliedOfferRows(data, { hideGifts: true })
+    .filter((row) => row.kind === "saving" && row.delivery)
+    .reduce((sum, row) => sum + row.amount, 0);
+}
+
 export function listedOfferSaving(data: PromotionSnapshotV1 | null | undefined): number {
   return appliedOfferRows(data, { hideGifts: true })
     .filter((row) => row.kind === "saving" && !row.delivery)

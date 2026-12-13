@@ -5,6 +5,7 @@ import { useOrderConfirmation } from "@/features/checkout/hooks/useOrderConfirma
 import { orderDeliveryLabel, orderPaymentLabel } from "@/features/checkout/utils/methodLabels";
 import { intlLocale } from "@/lib/i18n/locales";
 import { useShopLocale } from "@/lib/i18n/ShopLocaleProvider";
+import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import { Button, Serif } from "../../ui";
 import { buttonClass } from "../../ui/Button";
 import { cx } from "../../ui/shared";
@@ -76,6 +77,8 @@ export function SapilOrderConfirmationPage({ orderId }: { orderId: string }) {
   const money = useSapilMoney();
   const date = useSapilDate();
   const locale = useShopLocale();
+  // The shared wording (method names, card word) in the page's language (D142).
+  const shop = useShopCopy();
   const { order, loading, polling, failedToLoad, state, payOffline, details, checking, checkAgain } = useOrderConfirmation(orderId);
 
   if (loading) {
@@ -106,8 +109,8 @@ export function SapilOrderConfirmationPage({ orderId }: { orderId: string }) {
   const number = order.orderNumber ?? order.orderId.slice(0, 8).toUpperCase();
   const tone: OrderTone = state === "success" ? "ok" : state === "failed" ? "failed" : "pending";
   const totals = orderTotals(t, money, order.totals, currency, order.taxDisplay, locale);
-  const deliveryLabel = orderDeliveryLabel(order.selectedDeliveryMethod);
-  const paymentLabel = orderPaymentLabel(order.selectedPaymentMethod);
+  const deliveryLabel = orderDeliveryLabel(order.selectedDeliveryMethod, shop, locale);
+  const paymentLabel = orderPaymentLabel(order.selectedPaymentMethod, shop, locale);
   const tenders = orderTenders(t, money, order.totals, currency, paymentLabel);
   // What the payment method itself takes: less than the total when a gift card or points paid part.
   const charged = tenders.charged != null ? money(tenders.charged, currency) : total;
@@ -134,9 +137,12 @@ export function SapilOrderConfirmationPage({ orderId }: { orderId: string }) {
       ? t("account.odFailedBody")
       : state === "pending"
         ? t("account.odNotConfirmedBody")
-        : details.email
-          ? richText(t("account.odReceipt"), { email: <b>{details.email}</b> })
-          : t("account.odReceiptNoEmail");
+        : // "Emailed" only when the platform sends it (D140).
+          details.receipt === "none"
+          ? t("account.odReceiptNotEmailed")
+          : details.email
+            ? richText(t("account.odReceipt"), { email: <b>{details.email}</b> })
+            : t("account.odReceiptNoEmail");
 
   return (
     <SapilOrderView

@@ -278,7 +278,7 @@ export function Select<T extends string = string>({
         onClick={() => (open ? close(false) : openMenu())}
         onKeyDown={onButtonKey}
       >
-        <span className={`truncate ${current ? "" : "text-[var(--ink-2,#6b5f53)]"}`}>
+        <span className={`truncate ${current ? "" : "text-[var(--brand-muted)]"}`}>
           {current ? (renderLabel ? renderLabel(current) : current.label) : (placeholder ?? "")}
         </span>
         <SelectChevron open={open} />

@@ -28,6 +28,8 @@ export type CustomerProfileView = {
 export type AuthResult = {
   token: IssuedCustomerToken;
   customer: CustomerProfileView;
+  /** The guest bag's lines this sign-in added to the account's bag (D99); absent when none. */
+  bag?: { mergedLines: number } | null;
 };
 
 export type EmailVerificationRequired = {

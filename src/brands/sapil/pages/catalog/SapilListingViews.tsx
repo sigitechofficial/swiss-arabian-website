@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, type ReactNode } from "react";
+import { canBuyNow } from "@/features/catalog/utils/productPrice";
 import { useProductDisplayPrice, useProductDisplayPrices } from "@/features/promotions/hooks/useProductDisplayPrice";
 import { useSearchParams } from "next/navigation";
 import { useAddToCart } from "@/features/cart";
@@ -310,7 +311,8 @@ function PriceEditView({
   const { delivery } = useMarketMerchSettings();
   const currency = listing.currency;
   const ceilingLabel = listing.money(ceiling);
-  const freeOver = delivery?.freeDeliveryThreshold ? Number(delivery.freeDeliveryThreshold) : NaN;
+  // The standard method's own threshold (D87), as the bag and checkout apply it.
+  const freeOver = delivery?.standard?.freeDeliveryThreshold ? Number(delivery.standard.freeDeliveryThreshold) : NaN;
   const priceFacet = listing.toolbar.facets.find((f) => f.key === "price");
   const parts = useSapilMoneyParts();
   const shelfProducts = (listing.products ?? []).filter((p) => p.price != null && (p.imageUrl || p.imageUrls?.[0])).slice(0, 5);
@@ -373,7 +375,8 @@ function PriceEditView({
             listing.toolbar.onToggle("price", value);
             document.querySelector("[data-sapil-toolbar]")?.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
           }}
-          ctaLabel={t("catalog.tierShopAll", { count: listing.total })}
+          // The count only once the list has answered (D107: "Shop all 0" while it loaded).
+          ctaLabel={listing.products ? t("catalog.tierShopAll", { count: listing.total }) : t("catalog.shopAllPlain")}
           ctaHref="#products"
           note={
             Number.isFinite(freeOver) && freeOver > 0
@@ -451,7 +454,7 @@ function CollectionLikeView({
   const explore = useKeepExploring({ products: listing.products, excludeSlug: kind === "collection" ? slug : undefined, promos: false });
   const color = pastelFor(slug);
   const products = listing.products;
-  const first = products?.find((p) => p.price != null && p.isSellable !== false && p.inStock !== false);
+  const first = products?.find((p) => canBuyNow(p));
   const firstImage = first?.imageUrl ?? first?.imageUrls?.[0];
   // The "Add" button names what the bag will charge: this shopper's price (the one rule, D56).
   const firstPrice = useProductDisplayPrice(first ?? null);

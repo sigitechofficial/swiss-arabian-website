@@ -2,9 +2,8 @@
 
 import { LocaleLink } from "@/lib/i18n/LocaleLink";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
-import { useSupportContact } from "@/features/support/hooks/useSupportContact";
 import { SupportContactLinks } from "@/features/support/components/SupportContactLinks";
-import { useDestinationCountries } from "@/features/markets/hooks/useDestinationCountries";
+import { useNoOptionsHelp } from "../../hooks/useNoOptionsHelp";
 import { payMockNote } from "@/styles/checkoutChrome";
 
 /**
@@ -20,16 +19,14 @@ export function CheckoutNoOptions({
   message: string;
 }) {
   const t = useShopCopy();
-  // A market that delivers to several countries: another country may have options.
-  const otherCountry = (useDestinationCountries().destinations?.length ?? 0) > 1;
-  const contact = useSupportContact();
+  const { otherCountry, contact, contactHref } = useNoOptionsHelp();
   return (
     <div className={payMockNote} role="status">
       <p>{message}</p>
       {otherCountry ? <p>{t("checkout.noOptions.otherCountry")}</p> : null}
       <SupportContactLinks contact={contact} t={t} className="my-2 not-italic" />
       <p>
-        <LocaleLink href="/contact" className="underline underline-offset-2">
+        <LocaleLink href={contactHref} className="underline underline-offset-2">
           {t("checkout.noOptions.contact")}
         </LocaleLink>
       </p>

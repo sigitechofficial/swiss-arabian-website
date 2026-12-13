@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useId, useState, type CSSProperties } from "react";
+import { canBuyNow } from "@/features/catalog/utils/productPrice";
 import { MediaImage } from "@/components/ui/MediaImage";
 import { useAddToCart } from "@/features/cart";
 import { useCatalogPlp } from "@/features/catalog/hooks/useCatalogPlp";
@@ -236,7 +237,7 @@ export function HeroGallery({ hero }: { hero: HeroGalleryData }) {
                       </div>
                       {/* This shopper's price (the one rule, D56). */}
                       <SapilShopperPrice product={p} className="tabular-nums font-[600] text-[17px] whitespace-nowrap" />
-                      {p.isSellable !== false && p.price != null ? (
+                      {canBuyNow(p) ? (
                         <button
                           type="button"
                           tabIndex={on ? 0 : -1}

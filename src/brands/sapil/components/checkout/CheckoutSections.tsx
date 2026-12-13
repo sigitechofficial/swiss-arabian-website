@@ -1,6 +1,7 @@
 "use client";
 
 import { countryUsesPostalCode } from "@/lib/address/postalCodes";
+import { useCheckoutSignIn } from "@/features/checkout/hooks/useCheckoutSignIn";
 import { useId, type ReactNode } from "react";
 import { regionLabel as regionName } from "@/features/account/utils/addressDisplay";
 import {
@@ -264,8 +265,18 @@ export function DeliverySection({
   before?: ReactNode;
 }) {
   const t = useSapilCopy();
+  const signIn = useCheckoutSignIn();
   return (
     <CheckoutBox title={t("checkout.sectionDelivery")}>
+      {signIn.show ? (
+        // A guest may sign in for their saved details and rewards, and come back here (D97).
+        <p className="text-[14px] text-sapil-ink-2 mb-[14px]" data-checkout-sign-in>
+          {t("checkout.haveAccount")}{" "}
+          <SapilLink href={signIn.href} className={cx(buttonClass("link"), "!text-[14px]")}>
+            {t("checkout.signIn")}
+          </SapilLink>
+        </p>
+      ) : null}
       {before}
       <FieldGrid>
         <Field
@@ -566,9 +577,9 @@ export function ShippingMethodSection({
           onValueChange={onChange}
         />
       ) : (
-        <p className="text-[14px] text-sapil-ink-2" role="status">
+        <div className="text-[14px] text-sapil-ink-2" role="status">
           {message}
-        </p>
+        </div>
       )}
     </CheckoutBox>
   );
@@ -821,9 +832,9 @@ export function PaymentSection({
           {payNow}
         </div>
       ) : (
-        <p className="text-[14px] text-sapil-ink-2" role="status">
+        <div className="text-[14px] text-sapil-ink-2" role="status">
           {emptyMessage}
-        </p>
+        </div>
       )}
     </CheckoutBox>
   );
