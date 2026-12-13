@@ -577,9 +577,9 @@ export function ShippingMethodSection({
           onValueChange={onChange}
         />
       ) : (
-        <p className="text-[14px] text-sapil-ink-2" role="status">
+        <div className="text-[14px] text-sapil-ink-2" role="status">
           {message}
-        </p>
+        </div>
       )}
     </CheckoutBox>
   );
@@ -832,9 +832,9 @@ export function PaymentSection({
           {payNow}
         </div>
       ) : (
-        <p className="text-[14px] text-sapil-ink-2" role="status">
+        <div className="text-[14px] text-sapil-ink-2" role="status">
           {emptyMessage}
-        </p>
+        </div>
       )}
     </CheckoutBox>
   );
