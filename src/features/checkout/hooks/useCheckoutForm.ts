@@ -4,6 +4,7 @@ import { useResumeHeldBag } from "./useResumeHeldBag";
 import { checkoutContactEmail } from "../utils/checkoutEmail";
 import { useMarketCurrency } from "@/features/markets/hooks/useMarketCurrency";
 import {
+  useCallback,
   useEffect,
   useMemo,
   useRef,
@@ -53,7 +54,15 @@ import { useTamaraPrecheck } from "./useTamaraPrecheck";
 import { isTamaraPaymentMethod } from "../utils/tamara";
 import type { AddressFields, AddressParts } from "../utils/addressSnapshot";
 import type { AddressPartKey } from "@/features/account/utils/addressRegions";
-import { fillAddress, savedAddressFields, touchedFieldFor, type TouchedField } from "../utils/checkoutPrefill";
+import {
+  fillAddress,
+  holdsSavedAddress,
+  NEW_ADDRESS_CHOICE,
+  savedAccountAddressFields,
+  savedAddressFields,
+  touchedFieldFor,
+  type TouchedField,
+} from "../utils/checkoutPrefill";
 import { checkoutWarningMessages } from "../utils/checkoutIssues";
 import { isStripePaymentMethod, usesInlineCardForm } from "../utils/methodLabels";
 import type { CheckoutTestData } from "../utils/checkoutTestData";
@@ -211,6 +220,36 @@ export function useCheckoutForm() {
   });
   const defaultAddress =
     savedAddresses?.find((a) => a.isDefaultShipping) ?? savedAddresses?.[0];
+  // The shopper's saved addresses this checkout can deliver to (its country), to choose from (D146).
+  const addressChoices = useMemo(
+    () =>
+      (savedAddresses ?? []).filter(
+        (a) => !a.countryCode || !countryCode || normalizeCountryCode(a.countryCode) === countryCode,
+      ),
+    [savedAddresses, countryCode],
+  );
+  const [chosenAddressId, setChosenAddressId] = useState<string | null>(null);
+  // The saved address the form holds (the default prefilled, or the one given for this bag), so
+  // the chooser and its summary never show one address while another is in the form.
+  const heldAddressId =
+    addressChoices.find((a) => holdsSavedAddress(shipping, savedAccountAddressFields(a, regionSet)))?.id ?? null;
+  const activeAddressId = chosenAddressId ?? heldAddressId;
+  /**
+   * The shopper picked a saved address (or "a new address"): the delivery fields become it. Their
+   * explicit choice wins over anything filled or typed before (D146).
+   */
+  const chooseSavedAddress = useCallback(
+    (id: string) => {
+      setChosenAddressId(id);
+      if (id === NEW_ADDRESS_CHOICE) {
+        setShipping((prev) => ({ ...EMPTY_ADDRESS, fullName: prev.fullName, phone: prev.phone }));
+        return;
+      }
+      const address = addressChoices.find((a) => a.id === id);
+      if (address) setShipping(savedAccountAddressFields(address, regionSet));
+    },
+    [addressChoices, regionSet],
+  );
 
   if (
     shipping.emirate &&
@@ -582,6 +621,18 @@ export function useCheckoutForm() {
     summaryOpen,
     setSummaryOpen,
     savedAddresses,
+    /** Saved addresses for this checkout's country, the one in the form, and how to pick (D146). */
+    addressChoices,
+    activeAddressId,
+    /** The chosen saved address as delivery fields, for its summary; null for a new address. */
+    activeSavedAddress:
+      activeAddressId && activeAddressId !== NEW_ADDRESS_CHOICE
+        ? (() => {
+            const address = addressChoices.find((a) => a.id === activeAddressId);
+            return address ? savedAccountAddressFields(address, regionSet) : null;
+          })()
+        : null,
+    chooseSavedAddress,
     visibleLines,
     orderableLines,
     summaryLines,

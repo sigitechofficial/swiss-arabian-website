@@ -1,6 +1,9 @@
 "use client";
 
 import { LocaleLink } from "@/lib/i18n/LocaleLink";
+import { SavedAddressPicker } from "./SavedAddressPicker";
+import { SavedAddressSummary } from "./SavedAddressSummary";
+import { fldSelectLabel, fldSelectRoot, fldSelectTrigger } from "@/styles/checkoutChrome";
 import { useLocaleRouter } from "@/lib/i18n/useLocaleRouter";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import { MissThisSwiper } from "@/features/cart/components/MissThisSwiper";
@@ -103,6 +106,10 @@ export function CheckoutPageView() {
     handleSubmit,
     fieldErrors,
     fieldLabels,
+    addressChoices,
+    activeAddressId,
+    activeSavedAddress,
+    chooseSavedAddress,
   } = useCheckoutForm();
   const errorNames = Object.keys(fieldErrors);
   // What is due, from the checkout quote; null until it arrives.
@@ -206,6 +213,21 @@ export function CheckoutPageView() {
                     postalRequired={postalRequired}
                     parts={shippingParts}
                     onPart={setShippingPart}
+                    addressPicker={
+                      <SavedAddressPicker
+                        choices={addressChoices}
+                        value={activeAddressId}
+                        onChoose={chooseSavedAddress}
+                        className={`${fldSelectRoot} col-span-full`}
+                        labelClassName={fldSelectLabel}
+                        triggerClassName={fldSelectTrigger}
+                      />
+                    }
+                    savedAddress={
+                      activeSavedAddress ? (
+                        <SavedAddressSummary address={activeSavedAddress} countryCode={countryCode} />
+                      ) : undefined
+                    }
                     beforeFields={
                       testData ? (
                         <div className="col-span-full flex items-center justify-between gap-3 rounded-md border border-dashed border-[var(--line,#d9ccb4)] px-3 py-2 text-label text-[var(--ink-2,#5b5148)]">

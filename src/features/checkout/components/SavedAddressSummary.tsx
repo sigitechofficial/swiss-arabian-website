@@ -1,0 +1,35 @@
+"use client";
+
+import { regionLabel } from "@/features/account/utils/addressDisplay";
+import { useShopCopy } from "@/lib/i18n/useShopCopy";
+import type { AddressFields } from "../utils/addressSnapshot";
+
+/**
+ * The chosen saved address, as the box will be addressed (name, street, city and region, phone),
+ * shown in place of the address fields, which would only repeat it (D146). Every checkout, both
+ * brands: it reads the brand tokens; a brand may add its own card classes.
+ */
+export function SavedAddressSummary({
+  address,
+  countryCode,
+  className = "",
+}: {
+  address: AddressFields;
+  countryCode: string;
+  className?: string;
+}) {
+  const t = useShopCopy();
+  const region = address.emirate ? regionLabel(countryCode, address.emirate, t) : "";
+  return (
+    <div
+      className={`col-span-full rounded-lg px-3.5 py-3 text-body-sm leading-[1.6] text-brand-ink shadow-[inset_0_0_0_0.5px_var(--brand-line)] ${className}`}
+      data-saved-address=""
+    >
+      <p className="m-0 font-semibold">{address.fullName}</p>
+      <p className="m-0">{[address.address1, address.address2].filter(Boolean).join(", ")}</p>
+      {/* "Dubai, Dubai": a city named like its emirate is said once. */}
+      <p className="m-0">{[address.city, region !== address.city ? region : "", address.postalCode].filter(Boolean).join(", ")}</p>
+      {address.phone ? <p className="m-0" dir="ltr">{address.phone}</p> : null}
+    </div>
+  );
+}

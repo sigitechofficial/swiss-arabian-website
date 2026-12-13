@@ -253,6 +253,8 @@ export function DeliverySection({
   onPlace,
   errors,
   before,
+  addressPicker,
+  savedAddress,
   ...region
 }: RegionProps & {
   email: string;
@@ -263,6 +265,10 @@ export function DeliverySection({
   errors: AddressErrors;
   /** test-site "fill test data" bar */
   before?: ReactNode;
+  /** The shared saved-address chooser (D146): right after the email, where the address starts. */
+  addressPicker?: ReactNode;
+  /** The chosen saved address, shown instead of the address fields (they would only repeat it). */
+  savedAddress?: ReactNode;
 }) {
   const t = useSapilCopy();
   const signIn = useCheckoutSignIn();
@@ -292,83 +298,88 @@ export function DeliverySection({
           error={errors.email}
           required
         />
-        <Field
-          id="ship-name"
-          name="delName"
-          wide
-          autoComplete="name"
-          label={t("checkout.fullName")}
-          placeholder={t("checkout.fullNamePlaceholder")}
-          value={address.fullName}
-          onChange={(event) => onField("fullName", event.target.value)}
-          error={errors.fullName}
-          required
-        />
-        <SapilPhoneField
-          id="co-phone"
-          name="delPhone"
-          wide
-          label={t("checkout.phone")}
-          value={address.phone}
-          onChange={(value) => onField("phone", value)}
-          error={errors.phone}
-        />
-        <AddressLineField
-          id="ship-street"
-          name="delAddr1"
-          label={t("checkout.street")}
-          placeholder={t("checkout.streetSearchPlaceholder")}
-          value={address.address1}
-          onChange={(value) => onField("address1", value)}
-          onPlace={onPlace}
-          countryCode={region.countryCode}
-          error={errors.address1}
-          autoComplete="address-line1"
-        />
-        <Field
-          id="ship-apt"
-          name="delAddr2"
-          wide
-          autoComplete="address-line2"
-          label={t("checkout.apartment")}
-          optional={t("checkout.optional")}
-          placeholder={t("checkout.apartmentPlaceholder")}
-          value={address.address2 ?? ""}
-          onChange={(event) => onField("address2", event.target.value)}
-        />
-        <Field
-          id="ship-area"
-          name="delCity"
-          autoComplete="address-level2"
-          label={t("checkout.city")}
-          placeholder={t("checkout.cityPlaceholder")}
-          value={address.city}
-          onChange={(event) => onField("city", event.target.value)}
-          error={errors.city}
-          required
-        />
-        <RegionSelect
-          id="ship-region"
-          name="delEmirate"
-          autoComplete="address-level1"
-          value={address.emirate}
-          onChange={(value) => onField("emirate", value)}
-          error={errors.emirate}
-          {...region}
-        />
-        {countryUsesPostalCode(region.countryCode) ? (
-          <Field
-            id="ship-postal"
-            name="delPostal"
-            wide
-            inputMode="numeric"
-            autoComplete="postal-code"
-            label={t("checkout.postalCode")}
-            optional={t("checkout.optional")}
-            value={address.postalCode ?? ""}
-            onChange={(event) => onField("postalCode", event.target.value)}
-          />
-        ) : null}
+        {addressPicker ? <div className="col-span-full">{addressPicker}</div> : null}
+        {savedAddress ?? (
+          <>
+            <Field
+              id="ship-name"
+              name="delName"
+              wide
+              autoComplete="name"
+              label={t("checkout.fullName")}
+              placeholder={t("checkout.fullNamePlaceholder")}
+              value={address.fullName}
+              onChange={(event) => onField("fullName", event.target.value)}
+              error={errors.fullName}
+              required
+            />
+            <SapilPhoneField
+              id="co-phone"
+              name="delPhone"
+              wide
+              label={t("checkout.phone")}
+              value={address.phone}
+              onChange={(value) => onField("phone", value)}
+              error={errors.phone}
+            />
+            <AddressLineField
+              id="ship-street"
+              name="delAddr1"
+              label={t("checkout.street")}
+              placeholder={t("checkout.streetSearchPlaceholder")}
+              value={address.address1}
+              onChange={(value) => onField("address1", value)}
+              onPlace={onPlace}
+              countryCode={region.countryCode}
+              error={errors.address1}
+              autoComplete="address-line1"
+            />
+            <Field
+              id="ship-apt"
+              name="delAddr2"
+              wide
+              autoComplete="address-line2"
+              label={t("checkout.apartment")}
+              optional={t("checkout.optional")}
+              placeholder={t("checkout.apartmentPlaceholder")}
+              value={address.address2 ?? ""}
+              onChange={(event) => onField("address2", event.target.value)}
+            />
+            <Field
+              id="ship-area"
+              name="delCity"
+              autoComplete="address-level2"
+              label={t("checkout.city")}
+              placeholder={t("checkout.cityPlaceholder")}
+              value={address.city}
+              onChange={(event) => onField("city", event.target.value)}
+              error={errors.city}
+              required
+            />
+            <RegionSelect
+              id="ship-region"
+              name="delEmirate"
+              autoComplete="address-level1"
+              value={address.emirate}
+              onChange={(value) => onField("emirate", value)}
+              error={errors.emirate}
+              {...region}
+            />
+            {countryUsesPostalCode(region.countryCode) ? (
+              <Field
+                id="ship-postal"
+                name="delPostal"
+                wide
+                inputMode="numeric"
+                autoComplete="postal-code"
+                label={t("checkout.postalCode")}
+                optional={t("checkout.optional")}
+                value={address.postalCode ?? ""}
+                onChange={(event) => onField("postalCode", event.target.value)}
+              />
+            ) : null}
+          </>
+        )}
       </FieldGrid>
     </CheckoutBox>
   );

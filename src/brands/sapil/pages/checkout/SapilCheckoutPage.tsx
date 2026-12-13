@@ -1,6 +1,8 @@
 "use client";
 
 import { listedDeliveryOfferSaving, listedOfferSaving } from "@/features/promotions/utils/appliedOffers";
+import { SavedAddressPicker } from "@/features/checkout/components/SavedAddressPicker";
+import { SavedAddressSummary } from "@/features/checkout/components/SavedAddressSummary";
 import { SapilNoOptions } from "../../components/checkout/SapilNoOptions";
 import { moneySummaryRows, offersCoverDiscount, payableDiffers } from "@/features/promotions/utils/moneySummaryRows";
 import { toSapilSummaryRows } from "../../components/checkout/summaryRows";
@@ -475,6 +477,20 @@ export function SapilCheckoutPage() {
                 onField={setShippingField}
                 onPlace={(parsed) => applyGooglePlace(f.setShipping, parsed, f.regionSet)}
                 errors={errors}
+                addressPicker={
+                  f.addressChoices.length ? (
+                    <SavedAddressPicker choices={f.addressChoices} value={f.activeAddressId} onChoose={f.chooseSavedAddress} />
+                  ) : null
+                }
+                savedAddress={
+                  f.activeSavedAddress ? (
+                    <SavedAddressSummary
+                      address={f.activeSavedAddress}
+                      countryCode={f.countryCode}
+                      className="col-span-full rounded-[16px]"
+                    />
+                  ) : undefined
+                }
                 before={
                   <>
                   {f.destinations && f.destinations.length > 0 ? (

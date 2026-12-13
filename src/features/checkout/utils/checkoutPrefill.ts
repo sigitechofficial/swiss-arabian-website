@@ -78,3 +78,51 @@ export function savedAddressFields(
     postalCode: saved.postalCode ?? "",
   };
 }
+
+/** The saved-address chooser's "a new address" option (D146). */
+export const NEW_ADDRESS_CHOICE = "new";
+
+/** A saved account address as the checkout's delivery fields (D146). */
+export function savedAccountAddressFields(
+  address: {
+    fullName?: string | null;
+    firstName?: string | null;
+    lastName?: string | null;
+    phoneE164?: string | null;
+    address1?: string | null;
+    address2?: string | null;
+    city?: string | null;
+    province?: string | null;
+    postalCode?: string | null;
+  },
+  regionSet: CountryRegionSet | null | undefined,
+): AddressFields {
+  return {
+    fullName: address.fullName || [address.firstName, address.lastName].filter(Boolean).join(" "),
+    phone: address.phoneE164 || "",
+    address1: address.address1 || "",
+    address2: address.address2 || "",
+    city: address.city || "",
+    emirate: matchCountryRegion(regionSet, address.province, address.city) || address.province || "",
+    postalCode: address.postalCode || "",
+  };
+}
+
+/** The form holds this saved address (street and city as saved): the chooser shows it as chosen. */
+export function holdsSavedAddress(form: AddressFields, saved: AddressFields): boolean {
+  const same = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLowerCase();
+  return Boolean(saved.address1.trim()) && same(form.address1, saved.address1) && same(form.city, saved.city);
+}
+
+/** How a saved address reads in the chooser: name, street, city (D146). */
+export function savedAddressChoiceLabel(address: {
+  label?: string | null;
+  fullName?: string | null;
+  firstName?: string | null;
+  lastName?: string | null;
+  address1?: string | null;
+  city?: string | null;
+}): string {
+  const name = address.fullName || [address.firstName, address.lastName].filter(Boolean).join(" ");
+  return [address.label, name, address.address1, address.city].filter((part) => part && part.trim()).join(", ");
+}

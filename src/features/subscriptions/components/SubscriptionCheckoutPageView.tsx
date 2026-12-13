@@ -1,6 +1,9 @@
 "use client";
 
 import { getUserFacingErrorMessage } from "@/lib/api/userFacingErrors";
+import { SavedAddressPicker } from "@/features/checkout/components/SavedAddressPicker";
+import { SavedAddressSummary } from "@/features/checkout/components/SavedAddressSummary";
+import { NEW_ADDRESS_CHOICE, savedAccountAddressFields } from "@/features/checkout/utils/checkoutPrefill";
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { usePathname } from "next/navigation";
 import { useLocaleRouter } from "@/lib/i18n/useLocaleRouter";
@@ -15,7 +18,6 @@ import { listCustomerAddresses, createCustomerAddress } from "@/features/account
 import type { StorefrontCustomerAddressView } from "@/features/account/types/customerAccount";
 import { matchCountryRegion, regionSetFor } from "@/features/account/utils/addressRegions";
 import { useRegionSet } from "@/features/account/hooks/useRegionSet";
-import { regionLabel } from "@/features/account/utils/addressDisplay";
 import { CheckoutDelivery } from "@/features/checkout/components/checkout/CheckoutDelivery";
 import { CheckoutShippingMethod } from "@/features/checkout/components/checkout/CheckoutShippingMethod";
 import type { AddressFields } from "@/features/checkout/utils/addressSnapshot";
@@ -74,10 +76,8 @@ import {
 } from "@/styles/checkoutChrome";
 import { checkoutCrumbsList, collectionHeadFlush, crumbs, pageTitle } from "@/styles/shopChrome";
 import { pageContainer } from "@/styles/siteChrome";
-import { Select } from "@/components/ui/select/Select";
 
 /** The saved-address choice that means "type a new address". */
-const NEW_ADDRESS = "__new__";
 
 import {
   beginSubscriptionCheckout,
@@ -237,21 +237,6 @@ type Failure = { error: unknown; fallback: string };
  * U119: the shopper has an unpaid sign-up for another plan that can't be replaced right now (its
  * payment went through or is in flight): which plan, until when, and a way to finish it.
  */
-/** The chosen saved address, as the box will be addressed (name, street, city and region, phone). */
-function SavedAddressSummary({ address, countryCode }: { address: AddressFields; countryCode: string }) {
-  const t = useShopCopy();
-  const region = address.emirate ? regionLabel(countryCode, address.emirate, t) : "";
-  return (
-    <div className="col-span-full rounded-lg px-3.5 py-3 text-body-sm leading-[1.6] text-[var(--ink,#241f1b)] shadow-[inset_0_0_0_0.5px_#8a8a8a]" data-saved-address="">
-      <p className="m-0 font-semibold">{address.fullName}</p>
-      <p className="m-0">{[address.address1, address.address2].filter(Boolean).join(", ")}</p>
-      {/* "Dubai, Dubai": a city named like its emirate is said once. */}
-      <p className="m-0">{[address.city, region !== address.city ? region : "", address.postalCode].filter(Boolean).join(", ")}</p>
-      {address.phone ? <p className="m-0" dir="ltr">{address.phone}</p> : null}
-    </div>
-  );
-}
-
 function OpenSignupNotice({ open }: { open: NonNullable<ReturnType<typeof openSignupLimit>> }) {
   const t = useShopCopy();
   const locale = useShopLocale();
@@ -623,17 +608,9 @@ function SubscriptionCheckout({ planCode, context }: { planCode: string; context
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [agreementId, zoneCode, authed, createdAgreementId, savedAgreement.isFetched, savedAgreement.data?.status]);
 
-  function addressFields(address: StorefrontCustomerAddressView): AddressFields {
-    return {
-      fullName: address.fullName || [address.firstName, address.lastName].filter(Boolean).join(" "),
-      phone: address.phoneE164 || "",
-      address1: address.address1,
-      address2: address.address2 || "",
-      city: address.city || "",
-      emirate: matchCountryRegion(regionSet, address.province, address.city) || address.province || "",
-      postalCode: address.postalCode || "",
-    };
-  }
+  /** A saved address as the delivery fields: the rule every checkout shares (D146). */
+  const addressFields = (address: StorefrontCustomerAddressView): AddressFields =>
+    savedAccountAddressFields(address, regionSet);
 
   function applyPlace(parsed: ParsedStreetAddress) {
     const set = regionSetFor(regionSet, parsed.countryCode || countryCode);
@@ -794,19 +771,12 @@ function SubscriptionCheckout({ planCode, context }: { planCode: string; context
                   countryCode={countryCode}
                   regionSet={regionSet}
                   savedAddress={selectedSaved ? <SavedAddressSummary address={addressFields(selectedSaved)} countryCode={countryCode} /> : undefined}
-                  addressPicker={savedRows.length > 0 && !addressLock.locked ? (
-                    <Select
-                      label={t("subs.checkout.savedAddress")}
-                      value={selectedAddressId || NEW_ADDRESS}
-                      options={[
-                        ...savedRows.map((address) => ({
-                          value: address.id,
-                          label: [address.address1, address.city].filter(Boolean).join(", "),
-                        })),
-                        { value: NEW_ADDRESS, label: t("subs.checkout.newAddress") },
-                      ]}
-                      onChange={(id) => {
-                        const chosen = id === NEW_ADDRESS ? "" : id;
+                  addressPicker={!addressLock.locked ? (
+                    <SavedAddressPicker
+                      choices={savedRows}
+                      value={selectedAddressId || NEW_ADDRESS_CHOICE}
+                      onChoose={(id) => {
+                        const chosen = id === NEW_ADDRESS_CHOICE ? "" : id;
                         setSelectedAddressId(chosen);
                         const address = savedRows.find((item) => item.id === chosen);
                         setShipping(address ? addressFields(address) : EMPTY_ADDRESS);

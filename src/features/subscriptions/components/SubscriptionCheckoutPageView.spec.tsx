@@ -250,7 +250,7 @@ describe("subscription checkout", () => {
     api.beginSubscriptionCheckout.mockResolvedValue({ ...view, subscriptionId: "sub-9", clientSecret: "pi_9_secret" });
     renderPage();
     fireEvent.click(await screen.findByRole("combobox", { name: "Saved address" }));
-    fireEvent.click(screen.getByRole("option", { name: "1 Rose Street, Dubai" }));
+    fireEvent.click(screen.getByRole("option", { name: "A B, 1 Rose Street, Dubai" }));
     for (const box of screen.getAllByRole("checkbox")) fireEvent.click(box);
     const submit = screen.getByRole("button", { name: /Continue/ });
     await waitFor(() => expect(submit).toBeEnabled());
@@ -271,7 +271,7 @@ describe("subscription checkout", () => {
       api.beginSubscriptionCheckout.mockResolvedValue({ ...view, subscriptionId: "sub-free-text", clientSecret: "pi_x" });
       renderPage();
       fireEvent.click(await screen.findByRole("combobox", { name: "Saved address" }));
-      fireEvent.click(screen.getByRole("option", { name: "1 Rose Street, Dubai" }));
+      fireEvent.click(screen.getByRole("option", { name: "A B, 1 Rose Street, Dubai" }));
       for (const box of screen.getAllByRole("checkbox")) fireEvent.click(box);
       const submit = screen.getByRole("button", { name: /Continue/ });
       await waitFor(() => expect(submit).toBeEnabled());
@@ -289,7 +289,7 @@ describe("subscription checkout", () => {
     );
     renderPage();
     fireEvent.click(await screen.findByRole("combobox", { name: "Saved address" }));
-    fireEvent.click(screen.getByRole("option", { name: "1 Rose Street, Dubai" }));
+    fireEvent.click(screen.getByRole("option", { name: "A B, 1 Rose Street, Dubai" }));
     for (const box of screen.getAllByRole("checkbox")) fireEvent.click(box);
     const submit = screen.getByRole("button", { name: /Continue/ });
     await waitFor(() => expect(submit).toBeEnabled());
@@ -314,7 +314,7 @@ describe("subscription checkout", () => {
     api.beginSubscriptionCheckout.mockResolvedValue({ ...view, subscriptionId: "sub-new", clientSecret: "pi_new_secret" });
     renderPage();
     fireEvent.click(await screen.findByRole("combobox", { name: "Saved address" }));
-    fireEvent.click(screen.getByRole("option", { name: "1 Rose Street, Dubai" }));
+    fireEvent.click(screen.getByRole("option", { name: "A B, 1 Rose Street, Dubai" }));
     for (const box of screen.getAllByRole("checkbox")) fireEvent.click(box);
     const submit = screen.getByRole("button", { name: /Continue/ });
     await waitFor(() => expect(submit).toBeEnabled());
@@ -338,7 +338,7 @@ describe("subscription checkout", () => {
     api.beginSubscriptionCheckout.mockResolvedValue({ ...view, subscriptionId: "sub-new", clientSecret: "pi_new_secret" });
     renderPage();
     fireEvent.click(await screen.findByRole("combobox", { name: "Saved address" }));
-    fireEvent.click(screen.getByRole("option", { name: "1 Rose Street, Dubai" }));
+    fireEvent.click(screen.getByRole("option", { name: "A B, 1 Rose Street, Dubai" }));
     for (const box of screen.getAllByRole("checkbox")) fireEvent.click(box);
     const submit = screen.getByRole("button", { name: /Continue/ });
     await waitFor(() => expect(submit).toBeEnabled());
