@@ -275,7 +275,11 @@
       "afterSales.flow.done.exchangeTitle.declined",
       "afterSales.flow.done.next.approved",
       "afterSales.flow.done.next.review",
-      "afterSales.flow.done.next.declined"
+      "afterSales.flow.done.next.declined",
+      "afterSales.emptyAll",
+      "afterSales.filter.kind",
+      "afterSales.filter.status",
+      "afterSales.filter.anyStatus"
     ],
     "sapil:account": [
       "authSlide1Kicker",
@@ -988,7 +992,11 @@
       "afterSales.flow.done.exchangeTitle.declined",
       "afterSales.flow.done.next.approved",
       "afterSales.flow.done.next.review",
-      "afterSales.flow.done.next.declined"
+      "afterSales.flow.done.next.declined",
+      "afterSales.emptyAll",
+      "afterSales.filter.kind",
+      "afterSales.filter.status",
+      "afterSales.filter.anyStatus"
     ]
   }
 }

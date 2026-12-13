@@ -1,6 +1,8 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { useShopCopy } from "@/lib/i18n/useShopCopy";
+import { useAfterSalesList, AFTER_SALES_KIND_FILTERS, AFTER_SALES_STATUS_FILTERS } from "@/features/afterSales/hooks/useAfterSalesList";
 import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useAccountDashboard, useChangePassword } from "@/features/account/hooks/useAccountPages";
@@ -29,7 +31,6 @@ import {
 } from "@/features/account/schemas/addressBook.schema";
 import { profileNameSchema, type ProfileNameFormValues } from "@/features/account/schemas/phoneBook.schema";
 import type { StorefrontCustomerAddressView } from "@/features/account/types/customerAccount";
-import { useCustomerExchangesFeed, useCustomerReturnsFeed } from "@/features/afterSales/hooks/useAfterSales";
 import { orderNeedsPaying, paymentFilterOf, usePaymentHistory, type PaymentFilter } from "@/features/payments/hooks/usePaymentHistory";
 import { useMyReviewsFeed } from "@/features/reviews/hooks/useProductReviews";
 import { useReviewMutations } from "@/features/reviews/hooks/useReviewMutations";
@@ -1022,50 +1023,46 @@ export function SapilAccountReviewsPage() {
 
 export function SapilAccountAfterSalesPage() {
   const t = useSapilCopy();
-  const [kind, setKind] = useState<"returns" | "exchanges">("returns");
-  const returns = useCustomerReturnsFeed(null);
-  const exchanges = useCustomerExchangesFeed(null);
-  const feed = kind === "returns" ? returns : exchanges;
-  const returnItems = useMemo(() => returns.data?.pages.flatMap((p) => p.items) ?? [], [returns.data]);
-  const exchangeItems = useMemo(() => exchanges.data?.pages.flatMap((p) => p.items) ?? [], [exchanges.data]);
-  const empty = kind === "returns" ? !returnItems.length : !exchangeItems.length;
+  const shop = useShopCopy();
+  // One list model with SA (D149): all requests newest first, kind and status filters.
+  const list = useAfterSalesList();
   return (
     <AccountPage crumb={t("account.returnsTitle")} title={t("account.returnsTitle")} lede={t("account.returnsLede")}>
-      <div className="flex gap-[8px] flex-wrap mb-[20px]" role="group" aria-label={t("account.returnsTitle")}>
-        <Chip pressed={kind === "returns"} onClick={() => setKind("returns")}>
-          {t("account.returnsReturns")}
-        </Chip>
-        <Chip pressed={kind === "exchanges"} onClick={() => setKind("exchanges")}>
-          {t("account.returnsExchanges")}
-        </Chip>
+      <div className="flex gap-[8px] flex-wrap mb-[12px]" role="group" aria-label={shop("afterSales.filter.kind")}>
+        {AFTER_SALES_KIND_FILTERS.map((filter) => (
+          <Chip key={filter.value} pressed={list.kind === filter.value} onClick={() => list.setKind(filter.value)}>
+            {shop(filter.label)}
+          </Chip>
+        ))}
       </div>
-      {feed.isLoading ? (
+      <div className="flex gap-[8px] flex-wrap mb-[20px]" role="group" aria-label={shop("afterSales.filter.status")}>
+        {AFTER_SALES_STATUS_FILTERS.map((filter) => (
+          <Chip key={filter.label} pressed={list.status === filter.value} onClick={() => list.setStatus(filter.value)}>
+            {shop(filter.label)}
+          </Chip>
+        ))}
+      </div>
+      {list.loading ? (
         <Loading />
-      ) : feed.isError ? (
-        <LoadError onRetry={() => void feed.refetch()} />
-      ) : empty ? (
+      ) : list.failed ? (
+        <LoadError onRetry={list.retry} />
+      ) : list.empty ? (
         <Card className="text-center">
-          <p className="text-sapil-ink-2">{t("account.returnsEmpty")}</p>
+          <p className="text-sapil-ink-2">{shop(list.emptyKey)}</p>
         </Card>
       ) : (
         // Each request opens its items; an exchange shows its price difference (pay or refund status).
         <ul className="list-none p-0 m-0 grid gap-[12px]">
-          {kind === "returns"
-            ? returnItems.map((item) => (
-                <li key={item.returnRequestId}>
-                  <SapilReturnCard item={item} />
-                </li>
-              ))
-            : exchangeItems.map((item) => (
-                <li key={item.exchangeRequestId}>
-                  <SapilExchangeCard item={item} />
-                </li>
-              ))}
+          {list.rows.map((row) => (
+            <li key={row.key}>
+              {row.type === "return" ? <SapilReturnCard item={row.item} /> : <SapilExchangeCard item={row.item} />}
+            </li>
+          ))}
         </ul>
       )}
-      {feed.hasNextPage ? (
+      {list.hasMore ? (
         <div className="text-center mt-[20px]">
-          <Button variant="line" onClick={() => void feed.fetchNextPage()} disabled={feed.isFetchingNextPage}>
+          <Button variant="line" onClick={list.loadMore} disabled={list.loadingMore}>
             {t("account.returnsMore")}
           </Button>
         </div>
