@@ -9,11 +9,19 @@ import { fallbackLocaleConfig, type LocaleConfig, type ShopLocale } from "./loca
 import {
   createTranslator,
   englishTranslator,
+  hasOwnText,
   type MessageDictionary,
+  type MessageKey,
   type Translator,
 } from "./messages";
 
-type ShopLocaleContextValue = { locale: ShopLocale; t: Translator; localeConfig: LocaleConfig };
+type ShopLocaleContextValue = {
+  locale: ShopLocale;
+  t: Translator;
+  /** Whether the page's language has its own text for a key (not English awaiting translation). */
+  hasOwn: (key: MessageKey) => boolean;
+  localeConfig: LocaleConfig;
+};
 
 const ShopLocaleContext = createContext<ShopLocaleContextValue | null>(null);
 
@@ -39,6 +47,7 @@ export function ShopLocaleProvider({
     () => ({
       locale,
       t: createTranslator(locale, messages),
+      hasOwn: (key: MessageKey) => hasOwnText(locale, messages, key),
       localeConfig: localeConfig ?? fallbackLocaleConfig(),
     }),
     [locale, messages, localeConfig],
@@ -61,6 +70,13 @@ export function useShopLocale(): ShopLocale {
 export function useLocaleConfig(): LocaleConfig {
   return useContext(ShopLocaleContext)?.localeConfig ?? fallbackLocaleConfig();
 }
+
+/** Whether the page's language has its own text for a key (English outside the provider: always). */
+export function useShopHasOwnText(): (key: MessageKey) => boolean {
+  return useContext(ShopLocaleContext)?.hasOwn ?? alwaysOwn;
+}
+
+const alwaysOwn = () => true;
 
 /** `t(key, values?)` in the page's language (English outside the provider). */
 export function useShopTranslator(): Translator {

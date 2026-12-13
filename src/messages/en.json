@@ -1609,7 +1609,10 @@
   "subs.text.delivered": "Delivered",
   "nav.account": "Account",
   "nav.cart": "Cart",
-  "nav.cartCount": "Cart, {count} items",
+  "nav.cartCount": {
+    "one": "Cart, {count} item",
+    "other": "Cart, {count} items"
+  },
   "nav.search": "Search",
   "nav.bag": "Bag",
   "nav.bagCount": "Bag ({count} items)",

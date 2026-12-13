@@ -7,6 +7,11 @@ export type OfferProgress = {
   value: number;
   max: number;
   label: string;
+  /**
+   * Where the bar reaches with the product on the page, when that is more than `value` (the bag's
+   * own): drawn as a lighter part after the bag's (B13-10).
+   */
+  withProduct?: number;
 };
 
 /**

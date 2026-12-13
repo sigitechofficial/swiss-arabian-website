@@ -1,7 +1,7 @@
 "use client";
 
 import { createContext, useContext, useMemo, type ReactNode } from "react";
-import { formatMessage, type MessageValues } from "@/lib/i18n/messages";
+import { formatMessage, hasOwnText, type MessageValues } from "@/lib/i18n/messages";
 import { useShopLocale } from "@/lib/i18n/ShopLocaleProvider";
 import { ENGLISH, type SapilCopyKey } from "./catalog";
 import type { SapilDictionary } from "./load";
@@ -33,6 +33,16 @@ export function useSapilCopy(): SapilTranslator {
   const messages = useContext(SapilCopyContext) ?? englishFallback;
   return useMemo(
     () => (key: SapilCopyKey, values?: MessageValues) => formatMessage(locale, messages, key, values),
+    [locale, messages],
+  );
+}
+
+/** Whether the page's language has Sapil's own text for a key (not English awaiting translation). */
+export function useSapilHasOwnText(): (key: SapilCopyKey) => boolean {
+  const locale = useShopLocale();
+  const messages = useContext(SapilCopyContext) ?? englishFallback;
+  return useMemo(
+    () => (key: SapilCopyKey) => hasOwnText(locale, messages, key, englishFallback),
     [locale, messages],
   );
 }

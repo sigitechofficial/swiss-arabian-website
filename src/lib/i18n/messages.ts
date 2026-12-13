@@ -208,5 +208,32 @@ export async function getTranslator(locale: ShopLocale): Promise<Translator> {
   return createTranslator(locale, await loadMessages(locale));
 }
 
+/**
+ * Whether the served language has its own text for `key`, not the English one waiting for its
+ * translation (translations-pending.json). English (the reference language) always has its own.
+ * `english`: the reference wording these messages fall back to (the site's, or a brand's).
+ */
+export function hasOwnText(
+  locale: ShopLocale,
+  messages: Record<string, MessageValue | undefined>,
+  key: string,
+  english: Record<string, MessageValue | undefined> = ENGLISH,
+): boolean {
+  const own = messages[key];
+  if (own === undefined) return false;
+  if (locale.toLowerCase().split("-")[0] === "en") return true;
+  return !sameValue(own, english[key]);
+}
+
+/**
+ * The first of `keys` the served language has its own text for; else the last one. Put the most
+ * specific sentence first and the plain one last: a specific sentence still in English would carry a
+ * translated value inside it ("Free توصيل عادي unlocked", B13-6), so the plain one is used instead,
+ * whole, in one language.
+ */
+export function firstOwnText<K extends string>(has: (key: K) => boolean, keys: readonly [K, ...K[]]): K {
+  return keys.find((key) => has(key)) ?? keys[keys.length - 1]!;
+}
+
 /** English wording, available synchronously (fallbacks outside a locale route). */
 export const englishTranslator: Translator = createTranslator("en", ENGLISH);

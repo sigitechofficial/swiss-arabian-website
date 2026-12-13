@@ -5,7 +5,8 @@ import { BagLine, Button, Drawer, FreeDeliveryCard, SummaryRow } from "../../ui"
 import { SapilGiftRow } from "./SapilGiftRow";
 import { buttonClass } from "../../ui/Button";
 import { cx, DefaultLink, type SapilLinkComponent } from "../../ui/shared";
-import { useSapilCopy } from "../../i18n/SapilCopy";
+import { useSapilCopy, useSapilHasOwnText } from "../../i18n/SapilCopy";
+import { firstOwnText } from "@/lib/i18n/messages";
 import type { BundleLinePill as BundleLinePillFact } from "@/features/promotions/utils/setBundlePresentation";
 import { SapilBundlePill } from "./SapilOfferTags";
 import { BusyLabel, busyButtonProps } from "@/components/ui/BusyContent";
@@ -272,13 +273,26 @@ function LineNotes({ line }: { line: SapilBagLineData }) {
  */
 export function SapilFreeDeliveryCard({ freeDelivery }: { freeDelivery: SapilFreeDelivery }) {
   const t = useSapilCopy();
+  const hasOwn = useSapilHasOwnText();
+  const method = freeDelivery.method;
+  // A sentence naming the method only where this language has it: otherwise the plain sentence,
+  // whole, and the method's own name as the detail (B13-6: "Free توصيل عادي unlocked").
+  const named = (namedKey: Parameters<typeof hasOwn>[0], plainKey: Parameters<typeof hasOwn>[0]) =>
+    method ? firstOwnText(hasOwn, [namedKey, plainKey] as const) === namedKey : false;
+  const unlockedNamed = named("bag.shipUnlockedMethod", "bag.shipUnlocked");
   return (
     freeDelivery.state === "unlocked" ? (
       <FreeDeliveryCard
         percent={100}
         unlocked
-        title={freeDelivery.method ? t("bag.shipUnlockedMethod", { method: freeDelivery.method }) : t("bag.shipUnlocked")}
-        detail={freeDelivery.method ? t("bag.shipUnlockedMethodDetail") : t("bag.shipUnlockedDetail")}
+        title={unlockedNamed ? t("bag.shipUnlockedMethod", { method: method ?? "" }) : t("bag.shipUnlocked")}
+        detail={
+          unlockedNamed
+            ? t("bag.shipUnlockedMethodDetail")
+            : method
+              ? method
+              : t("bag.shipUnlockedDetail")
+        }
         badge={t("bag.shipFree")}
         progressLabel={t("bag.shipProgress")}
       />
@@ -286,8 +300,8 @@ export function SapilFreeDeliveryCard({ freeDelivery }: { freeDelivery: SapilFre
       <FreeDeliveryCard
         percent={0}
         title={
-          freeDelivery.method
-            ? t("bag.shipFreeFromMethod", { amount: String(freeDelivery.threshold), method: freeDelivery.method })
+          named("bag.shipFreeFromMethod", "bag.shipFreeFrom")
+            ? t("bag.shipFreeFromMethod", { amount: String(freeDelivery.threshold), method: method ?? "" })
             : t("bag.shipFreeFrom", { amount: String(freeDelivery.threshold) })
         }
         detail={t("bag.shipStart")}
@@ -298,8 +312,8 @@ export function SapilFreeDeliveryCard({ freeDelivery }: { freeDelivery: SapilFre
       <FreeDeliveryCard
         percent={freeDelivery.percent}
         title={
-          freeDelivery.method
-            ? t("bag.shipAddMethod", { amount: String(freeDelivery.remaining), method: freeDelivery.method })
+          named("bag.shipAddMethod", "bag.shipAdd")
+            ? t("bag.shipAddMethod", { amount: String(freeDelivery.remaining), method: method ?? "" })
             : t("bag.shipAdd", { amount: String(freeDelivery.remaining) })
         }
         detail={t("bag.shipOnOrdersFrom", { amount: String(freeDelivery.threshold) })}

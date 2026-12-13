@@ -3,6 +3,8 @@
 import { useEffect, useRef, useState } from "react";
 import { formatMoney } from "@/lib/format/money";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
+import { firstOwnText } from "@/lib/i18n/messages";
+import { useShopHasOwnText } from "@/lib/i18n/ShopLocaleProvider";
 import { useFreeShippingBar } from "../hooks/useFreeShippingBar";
 import { OfferGlyph } from "./OfferGlyph";
 import { iconWell } from "./OffersForYou";
@@ -53,6 +55,7 @@ export function PromotionUnlockNote({
     offers,
   } = useFreeShippingBar();
   const t = useShopCopy();
+  const hasOwn = useShopHasOwnText();
   const [whoop, setWhoop] = useState(false);
   const wasFreeRef = useRef<boolean | null>(null);
 
@@ -96,16 +99,26 @@ export function PromotionUnlockNote({
   // The delivery method's own threshold names the method ("free Standard delivery"): another
   // method may still charge (UAE-G449).
   const method = freeDelivery.source === "METHOD_THRESHOLD" ? freeDelivery.method : null;
+  // The sentence naming the method only where this language has it; otherwise the plain sentence,
+  // whole, and the method's name on its own line (B13-6: "توصيل عادي Spend … more for free").
+  const spendKey = method
+    ? firstOwnText(hasOwn, ["promotions.qualify.spendFreeMethod", "promotions.qualify.spendFreeShipping"] as const)
+    : "promotions.qualify.spendFreeShipping";
+  const unlockedKey = method
+    ? firstOwnText(hasOwn, ["promotions.qualify.freeMethodUnlocked", "promotions.qualify.freeShippingUnlocked"] as const)
+    : "promotions.qualify.freeShippingUnlocked";
+  const methodValues = { method: method?.name ?? "" };
   const barCopy = unlocked
     ? null
     : freeDelivery.state === "IN_PROGRESS"
-      ? method
-        ? t("promotions.qualify.spendFreeMethod", { amount: formatMoney(freeDelivery.remaining, currency), method: method.name })
-        : t("promotions.qualify.spendFreeShipping", { amount: formatMoney(freeDelivery.remaining, currency) })
+      ? t(spendKey, { amount: formatMoney(freeDelivery.remaining, currency), ...methodValues })
       : (qualificationNotes[0] ?? null);
-  const unlockedCopy = method
-    ? t("promotions.qualify.freeMethodUnlocked", { method: method.name })
-    : t("promotions.qualify.freeShippingUnlocked");
+  const unlockedCopy = t(unlockedKey, methodValues);
+  const shownKey = unlocked ? unlockedKey : freeDelivery.state === "IN_PROGRESS" ? spendKey : null;
+  const methodNote =
+    method && (shownKey === "promotions.qualify.spendFreeShipping" || shownKey === "promotions.qualify.freeShippingUnlocked")
+      ? method.name
+      : null;
 
   return (
     <div
@@ -125,6 +138,11 @@ export function PromotionUnlockNote({
             ) : null}
             <p className={`${shipCopy[variant]} ${unlocked ? shipCopyFree : ""} m-0! min-w-0 flex-1 ${barOnly ? "" : "line-clamp-2"} text-label! leading-[18px]! font-normal!`}>
               {unlocked ? unlockedCopy : barCopy}
+              {methodNote ? (
+                <span className="block text-caption text-[var(--ink-2)]" data-delivery-method="">
+                  {methodNote}
+                </span>
+              ) : null}
             </p>
             {threshold != null && !unlocked ? (
               <span className="inline-flex shrink-0 items-center gap-1 text-caption text-[var(--ink-2)] tabular-nums" dir="ltr">

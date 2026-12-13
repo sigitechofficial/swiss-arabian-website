@@ -1625,7 +1625,13 @@
   "subs.text.delivered": "تم التوصيل",
   "nav.account": "الحساب",
   "nav.cart": "السلة",
-  "nav.cartCount": "السلة، {count} منتجات",
+  "nav.cartCount": {
+    "one": "السلة، منتج واحد",
+    "two": "السلة، منتجان",
+    "few": "السلة، {count} منتجات",
+    "many": "السلة، {count} منتجًا",
+    "other": "السلة، {count} منتج"
+  },
   "nav.search": "بحث",
   "nav.bag": "السلة",
   "nav.bagCount": "السلة ({count} منتجات)",

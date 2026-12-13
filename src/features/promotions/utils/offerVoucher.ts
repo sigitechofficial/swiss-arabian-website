@@ -82,6 +82,11 @@ export function spendProgressBar(
         : progress.productCounts
           ? t("promo.toGo", { amount: fmt(progress.remaining, progress.currencyCode) })
           : t("promo.toGoProductNotCounted", { amount: fmt(progress.remaining, progress.currencyCode) });
+  // The bag's own part, and the part this product adds (B13-10: a full bar beside "Add this to
+  // unlock it" read as done). Older servers send no bag amount: the bar is the bag plus the product.
+  if (projected && progress.bagSpent != null && progress.bagSpent < progress.spent) {
+    return { value: progress.bagSpent, max: progress.threshold, label, withProduct: progress.spent };
+  }
   return { value: progress.spent, max: progress.threshold, label };
 }
 
