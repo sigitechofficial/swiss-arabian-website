@@ -15,6 +15,8 @@ export type SapilTopBarProps = {
   pending?: boolean;
   /** The "Ship to" and language dropdowns: at the end of the bar (on phones only when there is no message). */
   tools?: ReactNode;
+  /** The messages' language when it is not the page's (a default-language fallback). */
+  lang?: string | null;
 };
 
 /**
@@ -25,7 +27,7 @@ export type SapilTopBarProps = {
  * the announcement when there is one, else the dropdowns, centred (the phone menu
  * has them too). It sits above the sticky header so the dropdown lists open over it.
  */
-export function SapilTopBar({ items, intervalMs, pending = false, tools }: SapilTopBarProps) {
+export function SapilTopBar({ items, intervalMs, lang, pending = false, tools }: SapilTopBarProps) {
   // A campaign bar takes the announcement's place while it shows (QA-90), so it counts as one.
   const campaignBar = useOnsiteBar() !== null;
   const hasMessage = items.length > 0 || campaignBar;
@@ -33,7 +35,9 @@ export function SapilTopBar({ items, intervalMs, pending = false, tools }: Sapil
     <div
       data-sapil-topbar=""
       className={cx(
-        "relative z-[50] bg-sapil-p-mint text-sapil-ink min-h-[41px] grid grid-cols-[minmax(0,1fr)_minmax(0,auto)_minmax(0,1fr)] items-center max-760:grid-cols-1",
+        // The switchers keep their own width and the message gives way (tester B13-1: at 768 the
+        // switchers ran under the centred message). The message stays centred while there is room.
+        "relative z-[50] bg-sapil-p-mint text-sapil-ink min-h-[41px] grid grid-cols-[minmax(0,1fr)_minmax(0,auto)_minmax(max-content,1fr)] items-center max-760:grid-cols-1",
       )}
     >
       <span aria-hidden="true" className="max-760:hidden" />
@@ -42,7 +46,7 @@ export function SapilTopBar({ items, intervalMs, pending = false, tools }: Sapil
           {pending ? (
             <div aria-hidden="true" data-sapil-reserve="announce" className="h-[41px]" />
           ) : items.length > 0 ? (
-            <SapilAnnouncement items={items} intervalMs={intervalMs} />
+            <SapilAnnouncement items={items} intervalMs={intervalMs} lang={lang} />
           ) : null}
         </OnsiteAnnouncementSlot>
       </div>

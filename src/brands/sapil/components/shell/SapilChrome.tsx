@@ -155,6 +155,7 @@ export function SapilChrome({
           <SapilTopBar
             items={announcementPending ? [] : announcement.items}
             intervalMs={announcement.rotationIntervalMs}
+            lang={announcement.otherLanguage}
             pending={announcementPending}
             tools={<SapilMarketMenu compact />}
           />
