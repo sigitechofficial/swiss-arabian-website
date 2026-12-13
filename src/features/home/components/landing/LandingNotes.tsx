@@ -1,5 +1,6 @@
 "use client";
 
+import { contentOr } from "@/lib/i18n/ContentLanguage";
 import { useId, useRef } from "react";
 import { scrollStrip } from "@/lib/layout/stripScroll";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
@@ -48,7 +49,7 @@ export function LandingNotes({ heading }: LandingNotesProps = {}) {
       <div className={pageContainer}>
         <header className={notesHead}>
           <h2 className={`${sectionTitleClass} mt-0`} id={titleId}>
-            {title}
+            {contentOr(heading, title)}
           </h2>
         </header>
 

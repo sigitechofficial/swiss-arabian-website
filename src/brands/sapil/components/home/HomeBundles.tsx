@@ -1,5 +1,6 @@
 "use client";
 
+import { ContentText } from "@/lib/i18n/ContentLanguage";
 import { useEffect, useId, useState, type CSSProperties } from "react";
 import { MediaImage } from "@/components/ui/MediaImage";
 import { useAddToCart } from "@/features/cart";
@@ -59,9 +60,9 @@ export function HomeBundles({ bundles }: { bundles: Bundle[] }) {
         <SectionHead
           as="p"
           id={headingId}
-          eyebrow={first?.row.heading ?? t("home.bundlesEyebrow")}
+          eyebrow={first?.row.heading ? <ContentText>{first.row.heading}</ContentText> : t("home.bundlesEyebrow")}
           {...sectionTitleProps(first?.row.title, t("home.bundlesTitle"), t("home.bundlesAccent"))}
-          actions={<p className="text-sapil-ink-2 max-w-[46ch] mt-[12px]">{first?.row.subtitle ?? first?.description ?? t("home.bundlesText")}</p>}
+          actions={<p className="text-sapil-ink-2 max-w-[46ch] mt-[12px]">{first?.row.subtitle || first?.description ? <ContentText>{first?.row.subtitle ?? first?.description}</ContentText> : t("home.bundlesText")}</p>}
         />
         <div className={cx("grid grid-cols-4 gap-[24px] max-900:grid-cols-none max-900:grid-flow-col", bundles.length > 1 ? "max-900:auto-cols-[78%]" : "max-900:auto-cols-[100%]", "max-900:gap-[14px] max-900:overflow-x-auto max-900:snap-x max-900:snap-mandatory max-900:scroll-px-sapil-gut max-900:[scrollbar-width:none] max-900:-mx-sapil-gut max-900:px-sapil-gut")}>
           {bundles.map((b, bi) => {
@@ -76,7 +77,7 @@ export function HomeBundles({ bundles }: { bundles: Bundle[] }) {
               >
                 <span className="relative z-[2] flex justify-between items-center text-[13px] text-sapil-muted">
                   {b.eyebrow ? (
-                    <span className="bg-sapil-white text-sapil-rose font-[700] text-[12px] tracking-[.04em] rounded-full py-[6px] px-[12px]">{b.eyebrow}</span>
+                    <span className="bg-sapil-white text-sapil-rose font-[700] text-[12px] tracking-[.04em] rounded-full py-[6px] px-[12px]"><ContentText>{b.eyebrow}</ContentText></span>
                   ) : (
                     <span />
                   )}
@@ -99,7 +100,7 @@ export function HomeBundles({ bundles }: { bundles: Bundle[] }) {
                   })}
                 </span>
                 <div className="relative z-[2]">
-                  <span className="block font-sapil-display text-[clamp(30px,2.4vw,38px)] leading-[1]">{b.heading ?? names}</span>
+                  <span className="block font-sapil-display text-[clamp(30px,2.4vw,38px)] leading-[1]">{b.heading ? <ContentText>{b.heading}</ContentText> : names}</span>
                   <span className="block text-[13px] text-sapil-ink-2 mt-[8px] mb-[16px]">{names}</span>
                   <div className="flex items-center justify-between gap-[12px]">
                     <span className="tabular-nums font-[600] text-[20px]">
@@ -156,9 +157,9 @@ export function HeroPromo({ bundle }: { bundle: Bundle }) {
         >
           <article className="relative bg-sapil-p-pink rounded-[32px] py-[48px] pe-[48px] ps-[56px] overflow-hidden flex flex-col max-900:pt-[28px] max-900:px-[20px] max-900:pb-[300px] max-900:rounded-[24px]">
             <div className="relative z-[2] max-w-[52%] max-900:max-w-none">
-              <p className={EYEBROW}>{bundle.eyebrow ?? t("home.promoEyebrow")}</p>
+              <p className={EYEBROW}>{bundle.eyebrow ? <ContentText>{bundle.eyebrow}</ContentText> : t("home.promoEyebrow")}</p>
               <p className="font-sapil-display text-[clamp(48px,5.6vw,92px)] leading-[.98] tracking-[-.01em] mt-[16px] mb-[18px] [text-wrap:balance] max-900:text-[46px]">
-                {bundle.heading ?? names}
+                {bundle.heading ? <ContentText>{bundle.heading}</ContentText> : names}
               </p>
               {bundle.description ? <p className="text-[17px] text-sapil-ink-2 mb-[26px]">{bundle.description}</p> : null}
               <div className="flex gap-[10px] flex-wrap">
@@ -173,7 +174,7 @@ export function HeroPromo({ bundle }: { bundle: Bundle }) {
                 ) : null}
                 {bundle.primary ? (
                   <Button href={bundle.primary.href} variant="line" LinkComponent={SapilLink}>
-                    {bundle.primary.label}
+                    <ContentText>{bundle.primary.label}</ContentText>
                   </Button>
                 ) : null}
               </div>
@@ -202,8 +203,8 @@ export function HeroPromo({ bundle }: { bundle: Bundle }) {
                   className="group/tile relative flex items-center justify-between gap-[16px] bg-[var(--c)] rounded-[28px] p-[32px] overflow-hidden [transition:transform_.4s_var(--sapil-ease)] hover:[transform:translateY(-4px)] max-900:pt-[22px] max-900:px-[20px] max-900:pb-[80px] max-900:rounded-[22px] max-900:min-h-[190px]"
                 >
                   <span>
-                    {tile.eyebrow ? <span className={cx(EYEBROW, "block")}>{tile.eyebrow}</span> : null}
-                    <b className="block font-sapil-display font-[400] text-[clamp(30px,2.7vw,42px)] leading-[1] mt-[10px] mb-[8px] whitespace-nowrap">{tile.title}</b>
+                    {tile.eyebrow ? <span className={cx(EYEBROW, "block")}><ContentText>{tile.eyebrow}</ContentText></span> : null}
+                    <b className="block font-sapil-display font-[400] text-[clamp(30px,2.7vw,42px)] leading-[1] mt-[10px] mb-[8px] whitespace-nowrap"><ContentText>{tile.title}</ContentText></b>
                   </span>
                   {tile.image ? (
                     <span className="relative h-[88%] max-h-[240px] aspect-square [filter:drop-shadow(0_16px_16px_rgba(22,20,15,.18))] [transition:transform_.5s_var(--sapil-ease)] group-hover/tile:[transform:translateY(-6px)_rotate(-3deg)] max-900:h-[150px]">

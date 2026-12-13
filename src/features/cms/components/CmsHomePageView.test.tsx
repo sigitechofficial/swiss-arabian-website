@@ -7,8 +7,13 @@ const home = vi.hoisted(() => ({ state: { status: "loading" } as PublishedHomeSt
 
 vi.mock("../hooks/usePublishedHome", () => ({ usePublishedHome: () => home.state }));
 vi.mock("./LegacyHomeFallback", () => ({ LegacyHomeFallback: () => <div data-testid="legacy-home" /> }));
-vi.mock("./CmsSectionList", () => ({ CmsSectionList: () => <div data-testid="cms-sections" /> }));
+vi.mock("./CmsSectionList", async () => {
+  const { ContentText } = await import("@/lib/i18n/ContentLanguage");
+  return { CmsSectionList: () => <p data-testid="cms-sections"><ContentText>Seven rooms.</ContentText></p> };
+});
 vi.mock("@/lib/i18n/useShopCopy", () => ({ useShopCopy: () => (key: string) => key }));
+const page = vi.hoisted(() => ({ locale: "fr" }));
+vi.mock("@/lib/i18n/ShopLocaleProvider", () => ({ useShopLocale: () => page.locale }));
 
 describe("CmsHomePageView (UAE-G462)", () => {
   beforeEach(() => {
@@ -27,5 +32,33 @@ describe("CmsHomePageView (UAE-G462)", () => {
     home.state = { status: "error" };
     render(<CmsHomePageView />);
     expect(screen.getByTestId("legacy-home")).toBeTruthy();
+  });
+});
+
+describe("a home served in another language reads in its own language and direction (B18-1)", () => {
+  const published = (locale: string): PublishedHomeState => ({
+    status: "ready",
+    data: {
+      page: { type: "HOME", id: "home-1", variantId: "v1", locale, zoneCode: "UAE" },
+      sections: [{ id: "s1", type: "HERO_GALLERY", position: 0, data: {} }],
+    },
+  });
+
+  it("a French page showing the English home: only the editor's text reads English", () => {
+    page.locale = "fr";
+    home.state = published("en-us");
+    const { container } = render(<CmsHomePageView />);
+    // The block keeps the page's language; the editor's text inside reads English, left to right.
+    expect(container.querySelector("[data-cms-home]")).not.toHaveAttribute("lang");
+    const text = container.querySelector("[data-testid=cms-sections] span");
+    expect(text).toHaveAttribute("lang", "en-US");
+    expect(text).toHaveAttribute("dir", "ltr");
+  });
+
+  it("a home in the page's own language gets no attributes (the page's apply)", () => {
+    page.locale = "ar";
+    home.state = published("ar");
+    const { container } = render(<CmsHomePageView />);
+    expect(container.querySelector("[data-cms-home] [lang]")).toBeNull();
   });
 });

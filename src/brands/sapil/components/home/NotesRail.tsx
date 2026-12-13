@@ -1,5 +1,6 @@
 "use client";
 
+import { ContentText } from "@/lib/i18n/ContentLanguage";
 import { useId, type CSSProperties } from "react";
 import { MediaImage } from "@/components/ui/MediaImage";
 import { resolveCatalogImageUrl } from "@/features/catalog/utils/resolveCatalogImageUrl";
@@ -55,11 +56,11 @@ export function NotesRail({
         <SectionHead
           as="p"
           id={headingId}
-          eyebrow={heading ?? t("home.notesEyebrow")}
+          eyebrow={heading ? <ContentText>{heading}</ContentText> : t("home.notesEyebrow")}
           {...sectionTitleProps(title, t("home.notesTitle"), t("home.notesAccent"))}
           actions={
             <div className="flex gap-[24px] items-end flex-wrap">
-              <p className="text-sapil-ink-2 max-w-[46ch] mt-[12px]">{subtitle ?? t("home.notesText")}</p>
+              <p className="text-sapil-ink-2 max-w-[46ch] mt-[12px]">{subtitle ? <ContentText>{subtitle}</ContentText> : t("home.notesText")}</p>
               <div className={RAIL_HEAD_DESKTOP_ONLY}>{controls}</div>
             </div>
           }

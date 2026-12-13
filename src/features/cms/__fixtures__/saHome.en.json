@@ -1,0 +1,1705 @@
+{
+ "page": {
+  "type": "HOME",
+  "id": "19a02e8e-0f31-475c-bbe9-faa6d7410e6d",
+  "variantId": "8e548afc-8a62-4cc9-9a3e-57f2b01551e4",
+  "locale": "en-us",
+  "zoneCode": "URD1"
+ },
+ "sections": [
+  {
+   "id": "edce1c40-e958-4b53-88c4-d15f01d7cc32",
+   "type": "HERO_SLIDER",
+   "position": 1,
+   "data": {
+    "loop": true,
+    "slides": [
+     {
+      "id": "image_DRNMKr",
+      "link": {
+       "type": "COLLECTION",
+       "referenceId": "419e1739-d9f7-451b-a834-099d957ce41d",
+       "href": "/collections/new-launches"
+      },
+      "altText": "Introducing our new winter creations from Swiss Arabian",
+      "heading": null,
+      "ctaLabel": null,
+      "description": null,
+      "mobileImage": "https://stswissarabiandev.blob.core.windows.net/catalog-images/content/SWISS_ARABIAN/e195ec7f-a260-599f-b16b-6d87808a8917/MOBILE_535x690_E_375d123f-b52f-45d6-96bd-cf361493c203.webp",
+      "desktopImage": "https://stswissarabiandev.blob.core.windows.net/catalog-images/content/SWISS_ARABIAN/94c8eda4-cac4-507b-88d0-7a2384abd20f/Desktop_3840_x_1000_E_761be1bf-7a22-4120-aec9-044788658468.webp"
+     },
+     {
+      "id": "slide-g5v0324",
+      "altText": "Enjoy 10% off your first online purchase with code WELCOME10",
+      "mobileImage": "https://stswissarabiandev.blob.core.windows.net/catalog-images/content/SWISS_ARABIAN/15aed67d-f563-4727-8887-4dd4b56ea0b6/MOBILE_535x690_E_d8a5fa04-899d-4909-8837-ce1b3c38269f.jpg",
+      "desktopImage": "https://stswissarabiandev.blob.core.windows.net/catalog-images/content/SWISS_ARABIAN/75329e89-3b01-438a-a99e-607d4cd94d8a/Desktop_3840_x_1000_E_db61ea03-58c9-4bda-8595-a8336aac8fb9.jpg",
+      "desktopImageSize": {
+       "width": 3840,
+       "height": 1001
+      },
+      "mobileImageSize": {
+       "width": 536,
+       "height": 691
+      }
+     },
+     {
+      "id": "image_Ek9mNH",
+      "link": {
+       "type": "COLLECTION",
+       "referenceId": "4798d3cc-f1d2-4af9-a703-43e104ef52e0",
+       "href": "/collections/giftsets-gifts"
+      },
+      "altText": "Unbox happiness: Swiss Arabian gift sets for every occasion",
+      "heading": null,
+      "ctaLabel": null,
+      "description": null,
+      "mobileImage": "https://stswissarabiandev.blob.core.windows.net/catalog-images/content/SWISS_ARABIAN/bfef34ab-849e-57c0-abae-7bd5dacccbba/mobile-SN-E.webp",
+      "desktopImage": "https://stswissarabiandev.blob.core.windows.net/catalog-images/content/SWISS_ARABIAN/eb041e5f-d958-52dd-ad86-6aa579021e65/desktop-SN-E.webp"
+     },
+     {
+      "id": "image_mRPJCJ",
+      "link": {
+       "type": "COLLECTION",
+       "referenceId": "1b18473f-ff9f-415b-a6f8-669d46ae3d57",
+       "href": "/collections/buy-3-get-15-off"
+      },
+      "altText": "Buy 3 Swiss Arabian fragrances and get 15% off",
+      "heading": null,
+      "ctaLabel": null,
+      "description": null,
+      "mobileImage": "https://stswissarabiandev.blob.core.windows.net/catalog-images/content/SWISS_ARABIAN/2955a4da-c77d-5d7f-bf41-3e25d399ddd7/MOBILE_535x690_E_26480bab-f1d4-4a8f-92ec-a50e8b336ec5.webp",
+      "desktopImage": "https://stswissarabiandev.blob.core.windows.net/catalog-images/content/SWISS_ARABIAN/1ff94d1f-8719-5d9d-931f-db2711c0c729/Desktop_3840_x_1000_E_f0ae9b59-7afe-4640-a780-8c7224025e42.webp"
+     }
+    ],
+    "eyebrow": "",
+    "heading": "",
+    "autoplay": true,
+    "ctaLabel": "",
+    "subheading": "",
+    "showNavigation": true,
+    "autoplayIntervalMs": 2500
+   }
+  },
+  {
+   "id": "cde3750b-b320-4fe9-a230-836c42bbf5a9",
+   "type": "TRUST_INDICATORS",
+   "position": 2,
+   "data": {
+    "items": [
+     {
+      "id": "crafted",
+      "text": "Five decades of perfumery.",
+      "headingLine1": "Since",
+      "headingLine2": "1974"
+     },
+     {
+      "id": "returns",
+      "text": "Oriental tradition, Western craft.",
+      "headingLine1": "East",
+      "headingLine2": "meets West"
+     },
+     {
+      "id": "bottles",
+      "text": "Genuine Swiss Arabian fragrances.",
+      "headingLine1": "Official",
+      "headingLine2": "store"
+     },
+     {
+      "id": "reviews",
+      "text": "Safe payment, order tracking.",
+      "headingLine1": "Secure",
+      "headingLine2": "checkout"
+     }
+    ],
+    "layoutVariant": "grid4"
+   }
+  },
+  {
+   "id": "d8009289-4802-4ff2-b7bc-7a722b4658a7",
+   "type": "FEATURED_COLLECTION",
+   "position": 3,
+   "data": {
+    "link": {
+     "type": "COLLECTION",
+     "referenceId": "419e1739-d9f7-451b-a834-099d957ce41d",
+     "href": "/collections/new-launches"
+    },
+    "limit": 5,
+    "heading": "NEW LAUNCHES",
+    "collectionId": "419e1739-d9f7-451b-a834-099d957ce41d",
+    "viewAllLabel": "SHOP NOW",
+    "products": [
+     {
+      "productId": "b8318764-b369-40f2-86a8-03bf812efe0a",
+      "variantId": "b7842074-11f6-43fd-9545-8edb67eac49e",
+      "sku": "GPAC142801",
+      "slug": "the-collectors-edition-iii",
+      "name": "THE COLLECTOR'S EDITION  III",
+      "shortDescription": "<p class=\"x_MsoNormal\">Experience the art of bringing two worlds together with The Collector’s Edition 3, an exclusive duo inspired by the distinct character of Swiss and Arabia.</p>\n<p class=\"x_MsoNormal\">This exclusive set brings together Echoes of St. Moritz from the Cities Collection and Shaghaf Oud Marine from the Shaghaf Collection. From the snow-covered Swiss Alps to the vast Arabian desert, two contrasting worlds come together through the art of perfumery, creating a collection that celebrates the essence of both.</p>\n<p class=\"x_MsoNormal\">Set Includes:</p>\n<p class=\"x_MsoNormal\">Echoes of St. Moritz Extrait De Parfum - 100ml<br>Shaghaf Oud Marine Eau De Parfum - 75ml</p>",
+      "image": "https://stswissarabiandev.blob.core.windows.net/catalog-images/products/b8318764-b369-40f2-86a8-03bf812efe0a/55291919171895.webp",
+      "images": [
+       {
+        "url": "https://stswissarabiandev.blob.core.windows.net/catalog-images/products/b8318764-b369-40f2-86a8-03bf812efe0a/55291919171895.webp",
+        "altText": "THE COLLECTOR'S EDITION III - Swiss Arabian UAE",
+        "sortOrder": 1,
+        "mediaType": "IMAGE"
+       },
+       {
+        "url": "https://stswissarabiandev.blob.core.windows.net/catalog-images/products/b8318764-b369-40f2-86a8-03bf812efe0a/55291919139127.webp",
+        "altText": "THE COLLECTOR'S EDITION III - Swiss Arabian UAE",
+        "sortOrder": 2,
+        "mediaType": "IMAGE"
+       },
+       {
+        "url": "https://stswissarabiandev.blob.core.windows.net/catalog-images/products/b8318764-b369-40f2-86a8-03bf812efe0a/55291919204663.webp",
+        "altText": "THE COLLECTOR'S EDITION III - Swiss Arabian UAE",
+        "sortOrder": 3,
+        "mediaType": "IMAGE"
+       }
+      ],
+      "tags": [
+       "BUY 3 GET 15% OFF",
+       "New Launches",
+       "new launch oct"
+      ],
+      "concentration": null,
+      "houseCollection": null,
+      "featuredNote": null,
+      "fragranceFamilyCodes": [],
+      "wearTime": null,
+      "targetGender": null,
+      "formatLabel": null,
+      "scentGroupCode": null,
+      "priceSummary": {
+       "price": "550.00",
+       "currencyCode": "AED",
+       "hasValidPrice": true,
+       "compareAtPrice": null,
+       "markdown": null
+      },
+      "inventorySummary": {
+       "availableQty": "27",
+       "hasAvailableInventory": true,
+       "fewLeft": null
+      },
+      "tileColor": null,
+      "tileColorSource": null,
+      "bottleColor": null,
+      "isVisible": true,
+      "isSellable": true,
+      "sellabilityStatus": "SELLABLE",
+      "blockReasons": [],
+      "badges": [
+       "SELLABLE"
+      ],
+      "metadata": {
+       "locale": "en",
+       "snapshotSource": "PLATFORM_STOCK",
+       "snapshotStale": false
+      },
+      "merchBadge": "NEW"
+     },
+     {
+      "productId": "a313c2b9-f8b7-4927-90cc-dea853552f23",
+      "variantId": "efe1df25-0682-4ea1-a2e2-90f089a2b773",
+      "sku": "GPAC142703",
+      "slug": "the-collector-s-edition-ii",
+      "name": "THE COLLECTOR’S EDITION II",
+      "shortDescription": "<p>PATCHOULI 01 EDP - 50 ML</p>\n<p>SHAGHAF NECTAR BLUSH EDP - 75 ML</p>",
+      "image": "https://stswissarabiandev.blob.core.windows.net/catalog-images/products/a313c2b9-f8b7-4927-90cc-dea853552f23/52531216580919.webp",
+      "images": [
+       {
+        "url": "https://stswissarabiandev.blob.core.windows.net/catalog-images/products/a313c2b9-f8b7-4927-90cc-dea853552f23/52531216580919.webp",
+        "altText": "THE COLLECTOR’S EDITION II - Swiss Arabian UAE",
+        "sortOrder": 1,
+        "mediaType": "IMAGE"
+       },
+       {
+        "url": "https://stswissarabiandev.blob.core.windows.net/catalog-images/products/a313c2b9-f8b7-4927-90cc-dea853552f23/52531216613687.webp",
+        "altText": "THE COLLECTOR’S EDITION II - Swiss Arabian UAE",
+        "sortOrder": 2,
+        "mediaType": "IMAGE"
+       }
+      ],
+      "tags": [
+       "30%giftset",
+       "BUY 3 GET 15% OFF",
+       "not for sale"
+      ],
+      "concentration": null,
+      "houseCollection": null,
+      "featuredNote": null,
+      "fragranceFamilyCodes": [],
+      "wearTime": null,
+      "targetGender": null,
+      "formatLabel": null,
+      "scentGroupCode": null,
+      "priceSummary": {
+       "price": "400.00",
+       "currencyCode": "AED",
+       "hasValidPrice": true,
+       "compareAtPrice": null,
+       "markdown": null
+      },
+      "inventorySummary": {
+       "availableQty": "59",
+       "hasAvailableInventory": true,
+       "fewLeft": null
+      },
+      "tileColor": null,
+      "tileColorSource": null,
+      "bottleColor": null,
+      "isVisible": true,
+      "isSellable": true,
+      "sellabilityStatus": "SELLABLE",
+      "blockReasons": [],
+      "badges": [
+       "SELLABLE"
+      ],
+      "metadata": {
+       "locale": "en",
+       "snapshotSource": "PLATFORM_STOCK",
+       "snapshotStale": false
+      },
+      "merchBadge": null
+     },
+     {
+      "productId": "0ad79ba2-3baf-4ca6-ba4c-e47e0e15461d",
+      "variantId": "9b90d28b-e525-49f9-90c0-dc9f272f3b25",
+      "sku": "SAIN142001",
+      "slug": "shaghaf-amber-infusion-miniature",
+      "name": "SHAGHAF AMBER INFUSION MINI - 25 ML.",
+      "shortDescription": "<p>Shaghaf Amber Infusion opens with a luminous blend of Dry Amber, Ginger, Cardamom,<br>and the soft sweetness of Apricot and crisp Apple, creating an instantly warm and inviting<br>impression. At its heart, Davana oil-with its naturally boozy, fruity nuance-melds with<br>creamy Vanilla, grounded by Cedar and uplifted with a gentle touch of Lily of the Valley. As<br>the scent settles, it deepens into a sensual blend of Amber, Patchouli, Olibanum, Leather,<br>and Musk, leaving behind a trail that is rich, smooth, and enduring. This fragrance is a golden<br>infusion of warmth and depth-comforting yet bold, sweet yet mysterious. A bold<br>signature for those who command presence and leave a lasting impression.</p>",
+      "image": "https://stswissarabiandev.blob.core.windows.net/catalog-images/products/0ad79ba2-3baf-4ca6-ba4c-e47e0e15461d/54760983462199.jpg",
+      "images": [
+       {
+        "url": "https://stswissarabiandev.blob.core.windows.net/catalog-images/products/0ad79ba2-3baf-4ca6-ba4c-e47e0e15461d/54760983462199.jpg",
+        "altText": "SHAGHAF AMBER INFUSION MINI - 25 ML - Swiss Arabian UAE",
+        "sortOrder": 1,
+        "mediaType": "IMAGE"
+       },
+       {
+        "url": "https://stswissarabiandev.blob.core.windows.net/catalog-images/products/0ad79ba2-3baf-4ca6-ba4c-e47e0e15461d/54760983396663.jpg",
+        "altText": "SHAGHAF AMBER INFUSION MINI - 25 ML - Swiss Arabian UAE",
+        "sortOrder": 2,
+        "mediaType": "IMAGE"
+       },
+       {
+        "url": "https://stswissarabiandev.blob.core.windows.net/catalog-images/products/0ad79ba2-3baf-4ca6-ba4c-e47e0e15461d/54728946745655.webp",
+        "altText": "SHAGHAF AMBER INFUSION MINI - 25 ML - Swiss Arabian UAE",
+        "sortOrder": 3,
+        "mediaType": "IMAGE"
+       },
+       {
+        "url": "https://stswissarabiandev.blob.core.windows.net/catalog-images/products/0ad79ba2-3baf-4ca6-ba4c-e47e0e15461d/54728946843959.webp",
+        "altText": "SHAGHAF AMBER INFUSION MINI - 25 ML - Swiss Arabian UAE",
+        "sortOrder": 4,
+        "mediaType": "IMAGE"
+       },
+       {
+        "url": "https://stswissarabiandev.blob.core.windows.net/catalog-images/products/0ad79ba2-3baf-4ca6-ba4c-e47e0e15461d/54728946778423.webp",
+        "altText": "SHAGHAF AMBER INFUSION MINI - 25 ML - Swiss Arabian UAE",
+        "sortOrder": 5,
+        "mediaType": "IMAGE"
+       },
+       {
+        "url": "https://stswissarabiandev.blob.core.windows.net/catalog-images/products/0ad79ba2-3baf-4ca6-ba4c-e47e0e15461d/54728946811191.webp",
+        "altText": "SHAGHAF AMBER INFUSION MINI - 25 ML - Swiss Arabian UAE",
+        "sortOrder": 6,
+        "mediaType": "IMAGE"
+       },
+       {
+        "url": "https://stswissarabiandev.blob.core.windows.net/catalog-images/products/0ad79ba2-3baf-4ca6-ba4c-e47e0e15461d/54728946712887.webp",
+        "altText": "SHAGHAF AMBER INFUSION MINI - 25 ML - Swiss Arabian UAE",
+        "sortOrder": 7,
+        "mediaType": "IMAGE"
+       }
+      ],
+      "tags": [
+       "50%off",
+       "not for sale"
+      ],
+      "concentration": null,
+      "houseCollection": "shaghaf",
+      "featuredNote": null,
+      "fragranceFamilyCodes": [
+       "amber"
+      ],
+      "wearTime": null,
+      "targetGender": null,
+      "formatLabel": "25 ML",
+      "scentGroupCode": null,
+      "priceSummary": {
+       "price": "110.00",
+       "currencyCode": "AED",
+       "hasValidPrice": true,
+       "compareAtPrice": null,
+       "markdown": null
+      },
+      "inventorySummary": {
+       "availableQty": "163",
+       "hasAvailableInventory": true,
+       "fewLeft": null
+      },
+      "tileColor": null,
+      "tileColorSource": null,
+      "bottleColor": null,
+      "isVisible": true,
+      "isSellable": true,
+      "sellabilityStatus": "SELLABLE",
+      "blockReasons": [],
+      "badges": [
+       "SELLABLE"
+      ],
+      "metadata": {
+       "locale": "en",
+       "snapshotSource": "PLATFORM_STOCK",
+       "snapshotStale": false
+      },
+      "merchBadge": null
+     },
+     {
+      "productId": "ef24e75d-0120-4a33-8294-4a9d358e69af",
+      "variantId": "79afb45c-1680-49a0-a4a2-7ec0c39c627e",
+      "sku": "SOEL142001",
+      "slug": "shaghaf-oud-elixir-miniature",
+      "name": "SHAGHAF OUD ELIXIR MINI - 25 ML.",
+      "shortDescription": "<p>Introducing Shaghaf Oud Elixir, an exquisite fragrance that elevates your senses to new heights. Building upon the foundation of our globally best-selling Shaghaf Oud, this flanker amplifies the allure with an intensified fusion of scents. The journey begins with the captivating top notes of saffron, oud, and pink pepper, creating an immediate and irresistible aura. As the scent evolves, the heart reveals a symphony of rose, praline, oud, and sage, intertwining to captivate the senses with their harmonious blend. The base notes of oud, vanilla, amber, and musk add depth and complexity, leaving a trail that evokes warmth and sensuality. Oud brings an alluring intensity, while vanilla and praline provide a touch of sweetness. Amber and musk envelop you in a comforting embrace. Shaghaf Oud Elixir is a fragrance that transcends expectations, enveloping you in an intoxicating elixir of scents that reflect your unique charm and sophistication.Experience Shaghaf Oud Elixir and elevate your senses to a new realm of allure.</p>",
+      "image": "https://stswissarabiandev.blob.core.windows.net/catalog-images/products/ef24e75d-0120-4a33-8294-4a9d358e69af/54760952168759.jpg",
+      "images": [
+       {
+        "url": "https://stswissarabiandev.blob.core.windows.net/catalog-images/products/ef24e75d-0120-4a33-8294-4a9d358e69af/54760952168759.jpg",
+        "altText": "SHAGHAF OUD ELIXIR MINI - 25 ML - Swiss Arabian UAE",
+        "sortOrder": 1,
+        "mediaType": "IMAGE"
+       },
+       {
+        "url": "https://stswissarabiandev.blob.core.windows.net/catalog-images/products/ef24e75d-0120-4a33-8294-4a9d358e69af/54760952135991.jpg",
+        "altText": "SHAGHAF OUD ELIXIR MINI - 25 ML - Swiss Arabian UAE",
+        "sortOrder": 2,
+        "mediaType": "IMAGE"
+       },
+       {
+        "url": "https://stswissarabiandev.blob.core.windows.net/catalog-images/products/ef24e75d-0120-4a33-8294-4a9d358e69af/54728745550135.webp",
+        "altText": null,
+        "sortOrder": 3,
+        "mediaType": "IMAGE"
+       },
+       {
+        "url": "https://stswissarabiandev.blob.core.windows.net/catalog-images/products/ef24e75d-0120-4a33-8294-4a9d358e69af/54728745517367.webp",
+        "altText": null,
+        "sortOrder": 4,
+        "mediaType": "IMAGE"
+       },
+       {
+        "url": "https://stswissarabiandev.blob.core.windows.net/catalog-images/products/ef24e75d-0120-4a33-8294-4a9d358e69af/54728745484599.webp",
+        "altText": null,
+        "sortOrder": 5,
+        "mediaType": "IMAGE"
+       },
+       {
+        "url": "https://stswissarabiandev.blob.core.windows.net/catalog-images/products/ef24e75d-0120-4a33-8294-4a9d358e69af/54728745582903.webp",
+        "altText": null,
+        "sortOrder": 6,
+        "mediaType": "IMAGE"
+       },
+       {
+        "url": "https://stswissarabiandev.blob.core.windows.net/catalog-images/products/ef24e75d-0120-4a33-8294-4a9d358e69af/54728745451831.webp",
+        "altText": null,
+        "sortOrder": 7,
+        "mediaType": "IMAGE"
+       }
+      ],
+      "tags": [
+       "50%off",
+       "not for sale"
+      ],
+      "concentration": null,
+      "houseCollection": "shaghaf",
+      "featuredNote": null,
+      "fragranceFamilyCodes": [
+       "oud"
+      ],
+      "wearTime": null,
+      "targetGender": null,
+      "formatLabel": "25 ML",
+      "scentGroupCode": null,
+      "priceSummary": {
+       "price": "110.00",
+       "currencyCode": "AED",
+       "hasValidPrice": true,
+       "compareAtPrice": null,
+       "markdown": null
+      },
+      "inventorySummary": {
+       "availableQty": "209",
+       "hasAvailableInventory": true,
+       "fewLeft": null
+      },
+      "tileColor": null,
+      "tileColorSource": null,
+      "bottleColor": null,
+      "isVisible": true,
+      "isSellable": true,
+      "sellabilityStatus": "SELLABLE",
+      "blockReasons": [],
+      "badges": [
+       "SELLABLE"
+      ],
+      "metadata": {
+       "locale": "en",
+       "snapshotSource": "PLATFORM_STOCK",
+       "snapshotStale": false
+      },
+      "merchBadge": null
+     },
+     {
+      "productId": "05aea359-03e4-4ae4-a32e-1de8db7b4d0f",
+      "variantId": "bf2378de-a71a-4752-a920-523e0271ddb2",
+      "sku": "TOB1141901",
+      "slug": "muattar-tobacco",
+      "name": "MUATTAR TOBACCO 01",
+      "shortDescription": "Bold and refined, Tobacco O1 Muattar is an oriental woody blend that whispers strength and charm. It begins with luscious plum, honeyed apple, and golden honey, spiced gently with pink pepper and labdanum. The heart blooms with amber, ylang ylang, and patchouli, adding a touch of exotic allure. As it smolders, layers of musk, cashmere, vanilla, sandalwood, and tobacco linger — creating a deeply rich, timeless experience that defines heritage and luxury.",
+      "image": "https://stswissarabiandev.blob.core.windows.net/catalog-images/products/05aea359-03e4-4ae4-a32e-1de8db7b4d0f/49818878574903.png",
+      "images": [
+       {
+        "url": "https://stswissarabiandev.blob.core.windows.net/catalog-images/products/05aea359-03e4-4ae4-a32e-1de8db7b4d0f/49818878574903.png",
+        "altText": "MUATTAR TOBACCO 01 - Swiss Arabian UAE",
+        "sortOrder": 1,
+        "mediaType": "IMAGE"
+       },
+       {
+        "url": "https://stswissarabiandev.blob.core.windows.net/catalog-images/products/05aea359-03e4-4ae4-a32e-1de8db7b4d0f/49818878542135.png",
+        "altText": "MUATTAR TOBACCO 01 - Swiss Arabian UAE",
+        "sortOrder": 2,
+        "mediaType": "IMAGE"
+       },
+       {
+        "url": "https://stswissarabiandev.blob.core.windows.net/catalog-images/products/05aea359-03e4-4ae4-a32e-1de8db7b4d0f/50119945552183.jpg",
+        "altText": "MUATTAR TOBACCO 01 - Swiss Arabian UAE",
+        "sortOrder": 3,
+        "mediaType": "IMAGE"
+       }
+      ],
+      "tags": [
+       "30%",
+       "BUY 3 GET 15% OFF",
+       "d365-translation-added",
+       "incense",
+       "New Launches",
+       "oud muattar",
+       "sep25"
+      ],
+      "concentration": null,
+      "houseCollection": null,
+      "featuredNote": null,
+      "fragranceFamilyCodes": [
+       "oriental"
+      ],
+      "wearTime": null,
+      "targetGender": "UNISEX",
+      "formatLabel": "220 GRM",
+      "scentGroupCode": null,
+      "priceSummary": {
+       "price": "220.00",
+       "currencyCode": "AED",
+       "hasValidPrice": true,
+       "compareAtPrice": null,
+       "markdown": null
+      },
+      "inventorySummary": {
+       "availableQty": "103",
+       "hasAvailableInventory": true,
+       "fewLeft": null
+      },
+      "tileColor": null,
+      "tileColorSource": null,
+      "bottleColor": null,
+      "isVisible": true,
+      "isSellable": true,
+      "sellabilityStatus": "SELLABLE",
+      "blockReasons": [],
+      "badges": [
+       "SELLABLE"
+      ],
+      "metadata": {
+       "locale": "en",
+       "snapshotSource": "PLATFORM_STOCK",
+       "snapshotStale": false
+      },
+      "merchBadge": "NEW"
+     }
+    ]
+   }
+  },
+  {
+   "id": "df12c36f-efbc-432c-ba97-643a2fbcb0f8",
+   "type": "FEATURED_COLLECTION",
+   "position": 4,
+   "data": {
+    "link": {
+     "type": "COLLECTION",
+     "referenceId": "7abfdd5c-4ba5-4e7b-9923-f6ebae357601",
+     "href": "/collections/best-sellers"
+    },
+    "limit": 5,
+    "heading": "BEST SELLERS",
+    "collectionId": "7abfdd5c-4ba5-4e7b-9923-f6ebae357601",
+    "viewAllLabel": null,
+    "products": [
+     {
+      "productId": "92bf1845-5b11-4383-b18e-de4156ee892a",
+      "variantId": "ef69ec7b-6575-4463-ac4f-952c776c21f6",
+      "sku": "SVTO098501",
+      "slug": "shaghaf-vanilla-toffee",
+      "name": "SHAGHAF VANILLA TOFFEE",
+      "shortDescription": "Shaghaf Vanilla Toffee unfolds with the decadent sweetness of buttery toffee and rich Arabica coffee. The heart reveals a delectable walnut pastry",
+      "image": "https://stswissarabiandev.blob.core.windows.net/catalog-images/products/92bf1845-5b11-4383-b18e-de4156ee892a/58885364973883.webp",
+      "images": [
+       {
+        "url": "https://stswissarabiandev.blob.core.windows.net/catalog-images/products/92bf1845-5b11-4383-b18e-de4156ee892a/58885364973883.webp",
+        "altText": null,
+        "sortOrder": 1,
+        "mediaType": "IMAGE"
+       },
+       {
+        "url": "https://stswissarabiandev.blob.core.windows.net/catalog-images/products/92bf1845-5b11-4383-b18e-de4156ee892a/58885370413371.webp",
+        "altText": null,
+        "sortOrder": 2,
+        "mediaType": "IMAGE"
+       },
+       {
+        "url": "https://stswissarabiandev.blob.core.windows.net/catalog-images/products/92bf1845-5b11-4383-b18e-de4156ee892a/59140759716155.webp",
+        "altText": null,
+        "sortOrder": 3,
+        "mediaType": "IMAGE"
+       },
+       {
+        "url": "https://stswissarabiandev.blob.core.windows.net/catalog-images/products/92bf1845-5b11-4383-b18e-de4156ee892a/54604450365751.webp",
+        "altText": "SHAGHAF VANILLA TOFFEE - Swiss Arabian UAE",
+        "sortOrder": 4,
+        "mediaType": "IMAGE"
+       },
+       {
+        "url": "https://stswissarabiandev.blob.core.windows.net/catalog-images/products/92bf1845-5b11-4383-b18e-de4156ee892a/54604451217719.webp",
+        "altText": "SHAGHAF VANILLA TOFFEE - Swiss Arabian UAE",
+        "sortOrder": 5,
+        "mediaType": "IMAGE"
+       },
+       {
+        "url": "https://stswissarabiandev.blob.core.windows.net/catalog-images/products/92bf1845-5b11-4383-b18e-de4156ee892a/54604451873079.webp",
+        "altText": "SHAGHAF VANILLA TOFFEE - Swiss Arabian UAE",
+        "sortOrder": 6,
+        "mediaType": "IMAGE"
+       },
+       {
+        "url": "https://stswissarabiandev.blob.core.windows.net/catalog-images/products/92bf1845-5b11-4383-b18e-de4156ee892a/59140759748923.webp",
+        "altText": null,
+        "sortOrder": 7,
+        "mediaType": "IMAGE"
+       },
+       {
+        "url": "https://stswissarabiandev.blob.core.windows.net/catalog-images/products/92bf1845-5b11-4383-b18e-de4156ee892a/54605277692215.jpg",
+        "altText": "SHAGHAF VANILLA TOFFEE - Swiss Arabian UAE",
+        "sortOrder": 8,
+        "mediaType": "IMAGE"
+       }
+      ],
+      "tags": [
+       "30%off",
+       "best sellers",
+       "d365-translation-added",
+       "Father's Day Sale 2026",
+       "grade-c",
+       "ramadan sale",
+       "sep25",
+       "shaghaf",
+       "شغف فانيليا توفي"
+      ],
+      "concentration": null,
+      "houseCollection": "shaghaf",
+      "featuredNote": null,
+      "fragranceFamilyCodes": [
+       "gourmand"
+      ],
+      "wearTime": null,
+      "targetGender": "UNISEX",
+      "formatLabel": "EDP - 75ML",
+      "scentGroupCode": null,
+      "priceSummary": {
+       "price": "240.00",
+       "currencyCode": "AED",
+       "hasValidPrice": true,
+       "compareAtPrice": null,
+       "markdown": null
+      },
+      "inventorySummary": {
+       "availableQty": "168",
+       "hasAvailableInventory": true,
+       "fewLeft": null
+      },
+      "tileColor": null,
+      "tileColorSource": null,
+      "bottleColor": null,
+      "isVisible": true,
+      "isSellable": true,
+      "sellabilityStatus": "SELLABLE",
+      "blockReasons": [],
+      "badges": [
+       "SELLABLE"
+      ],
+      "metadata": {
+       "locale": "en",
+       "snapshotSource": "PLATFORM_STOCK",
+       "snapshotStale": false
+      },
+      "merchBadge": "BEST_SELLER"
+     },
+     {
+      "productId": "bf67599d-0838-4099-91a6-ff534977fb83",
+      "variantId": "e2f4644a-e453-43f2-a352-bccb2ba6beb8",
+      "sku": "ECAS107301",
+      "slug": "essence-of-casablanca-cpo",
+      "name": "ESSENCE OF CASABLANCA",
+      "shortDescription": "Essence Of Casablanca was inspired by the breath-taking city that rises from the desert sands of its heritage. When you wear Essence of Casablanca",
+      "image": "https://stswissarabiandev.blob.core.windows.net/catalog-images/products/bf67599d-0838-4099-91a6-ff534977fb83/58909654024507.webp",
+      "images": [
+       {
+        "url": "https://stswissarabiandev.blob.core.windows.net/catalog-images/products/bf67599d-0838-4099-91a6-ff534977fb83/58909654024507.webp",
+        "altText": null,
+        "sortOrder": 1,
+        "mediaType": "IMAGE"
+       },
+       {
+        "url": "https://stswissarabiandev.blob.core.windows.net/catalog-images/products/bf67599d-0838-4099-91a6-ff534977fb83/58909654253883.webp",
+        "altText": null,
+        "sortOrder": 2,
+        "mediaType": "IMAGE"
+       },
+       {
+        "url": "https://stswissarabiandev.blob.core.windows.net/catalog-images/products/bf67599d-0838-4099-91a6-ff534977fb83/46330842546491.png",
+        "altText": "ESSENCE OF CASABLANCA",
+        "sortOrder": 3,
+        "mediaType": "IMAGE"
+       },
+       {
+        "url": "https://stswissarabiandev.blob.core.windows.net/catalog-images/products/bf67599d-0838-4099-91a6-ff534977fb83/47835697971511.jpg",
+        "altText": "ESSENCE OF CASABLANCA - Swiss Arabian UAE",
+        "sortOrder": 4,
+        "mediaType": "IMAGE"
+       },
+       {
+        "url": "https://stswissarabiandev.blob.core.windows.net/catalog-images/products/bf67599d-0838-4099-91a6-ff534977fb83/47835698004279.jpg",
+        "altText": "ESSENCE OF CASABLANCA - Swiss Arabian UAE",
+        "sortOrder": 5,
+        "mediaType": "IMAGE"
+       }
+      ],
+      "tags": [
+       "30%off",
+       "b-grade",
+       "BUY 3 GET 15% OFF",
+       "CONCENTRATED PERFUME OILS",
+       "cpo",
+       "Father's Day Sale 2026",
+       "Private Collection",
+       "ramadan sale",
+       "ramadan special",
+       "sep25",
+       "ايسنس اوف كازابلانكا"
+      ],
+      "concentration": null,
+      "houseCollection": null,
+      "featuredNote": null,
+      "fragranceFamilyCodes": [
+       "fruity"
+      ],
+      "wearTime": null,
+      "targetGender": "UNISEX",
+      "formatLabel": "CPO - 12ML",
+      "scentGroupCode": null,
+      "priceSummary": {
+       "price": "120.00",
+       "currencyCode": "AED",
+       "hasValidPrice": true,
+       "compareAtPrice": null,
+       "markdown": null
+      },
+      "inventorySummary": {
+       "availableQty": "134",
+       "hasAvailableInventory": true,
+       "fewLeft": null
+      },
+      "tileColor": null,
+      "tileColorSource": null,
+      "bottleColor": null,
+      "isVisible": true,
+      "isSellable": true,
+      "sellabilityStatus": "SELLABLE",
+      "blockReasons": [],
+      "badges": [
+       "SELLABLE"
+      ],
+      "metadata": {
+       "locale": "en",
+       "snapshotSource": "PLATFORM_STOCK",
+       "snapshotStale": false
+      },
+      "merchBadge": null
+     },
+     {
+      "productId": "75fbcfd8-e2c6-4c18-940d-aca2bd86d126",
+      "variantId": "b66d6424-a5ef-49ca-83e0-83aa94eda5a4",
+      "sku": "MU74108001N",
+      "slug": "musk-74-poudre",
+      "name": "MUSK 74 POUDRE",
+      "shortDescription": "<p>Musk 74 Poudré is a sensual fragrance that makes a statement as unique as the woman who wears it. A radiant aldehydic opening of blue skies and musk dances in a cloudless sky as creamy ylang melts gently into a classic bouquet. A dazzling heart of iris, heliotrope and bold white florals bursts into life, with layers of white musk drifting round her shoulders like a chiffon cloak. A cascade of warm vanilla blends seamlessly into a dusting of powdery musk with exotic accords of rich balsams. In her wake, a lingering fragrance leaves an imprint of her beauty.</p>",
+      "image": "https://stswissarabiandev.blob.core.windows.net/catalog-images/products/75fbcfd8-e2c6-4c18-940d-aca2bd86d126/54102926131511.webp",
+      "images": [
+       {
+        "url": "https://stswissarabiandev.blob.core.windows.net/catalog-images/products/75fbcfd8-e2c6-4c18-940d-aca2bd86d126/54102926131511.webp",
+        "altText": "MUSK 74 POUDRE - Swiss Arabian UAE",
+        "sortOrder": 1,
+        "mediaType": "IMAGE"
+       },
+       {
+        "url": "https://stswissarabiandev.blob.core.windows.net/catalog-images/products/75fbcfd8-e2c6-4c18-940d-aca2bd86d126/54102927835447.webp",
+        "altText": "MUSK 74 POUDRE - Swiss Arabian UAE",
+        "sortOrder": 2,
+        "mediaType": "IMAGE"
+       },
+       {
+        "url": "https://stswissarabiandev.blob.core.windows.net/catalog-images/products/75fbcfd8-e2c6-4c18-940d-aca2bd86d126/50578574737719.jpg",
+        "altText": "MUSK 74 POUDRE - Swiss Arabian UAE",
+        "sortOrder": 3,
+        "mediaType": "IMAGE"
+       },
+       {
+        "url": "https://stswissarabiandev.blob.core.windows.net/catalog-images/products/75fbcfd8-e2c6-4c18-940d-aca2bd86d126/50578574770487.jpg",
+        "altText": "MUSK 74 POUDRE - Swiss Arabian UAE",
+        "sortOrder": 4,
+        "mediaType": "IMAGE"
+       },
+       {
+        "url": "https://stswissarabiandev.blob.core.windows.net/catalog-images/products/75fbcfd8-e2c6-4c18-940d-aca2bd86d126/50578574803255.jpg",
+        "altText": "MUSK 74 POUDRE - Swiss Arabian UAE",
+        "sortOrder": 5,
+        "mediaType": "IMAGE"
+       },
+       {
+        "url": "https://stswissarabiandev.blob.core.windows.net/catalog-images/products/75fbcfd8-e2c6-4c18-940d-aca2bd86d126/50578574836023.jpg",
+        "altText": "MUSK 74 POUDRE - Swiss Arabian UAE",
+        "sortOrder": 6,
+        "mediaType": "IMAGE"
+       },
+       {
+        "url": "https://stswissarabiandev.blob.core.windows.net/catalog-images/products/75fbcfd8-e2c6-4c18-940d-aca2bd86d126/50578574868791.jpg",
+        "altText": "MUSK 74 POUDRE - Swiss Arabian UAE",
+        "sortOrder": 7,
+        "mediaType": "IMAGE"
+       }
+      ],
+      "tags": [
+       "25%off",
+       "best sellers",
+       "b-grade",
+       "BUY 3 GET 15% OFF",
+       "Flash Sale",
+       "Heritage",
+       "ramadan sale",
+       "unisex",
+       "مسك 74 بودريه"
+      ],
+      "concentration": null,
+      "houseCollection": "heritage",
+      "featuredNote": null,
+      "fragranceFamilyCodes": [
+       "floral"
+      ],
+      "wearTime": null,
+      "targetGender": "UNISEX",
+      "formatLabel": "EDP-50ML",
+      "scentGroupCode": null,
+      "priceSummary": {
+       "price": "230.00",
+       "currencyCode": "AED",
+       "hasValidPrice": true,
+       "compareAtPrice": null,
+       "markdown": null
+      },
+      "inventorySummary": {
+       "availableQty": "249",
+       "hasAvailableInventory": true,
+       "fewLeft": null
+      },
+      "tileColor": null,
+      "tileColorSource": null,
+      "bottleColor": null,
+      "isVisible": true,
+      "isSellable": true,
+      "sellabilityStatus": "SELLABLE",
+      "blockReasons": [],
+      "badges": [
+       "SELLABLE"
+      ],
+      "metadata": {
+       "locale": "en",
+       "snapshotSource": "PLATFORM_STOCK",
+       "snapshotStale": false
+      },
+      "merchBadge": "BEST_SELLER"
+     },
+     {
+      "productId": "c72d6ce6-48f9-43a5-831e-a8708d0b8f22",
+      "variantId": "bef2d7eb-b0af-4521-8ab6-d48b151e7005",
+      "sku": "TOB1108001",
+      "slug": "tobacco-01",
+      "name": "TOBACCO 01",
+      "shortDescription": "Tobacco 01 is the first Extrait De Parfum from the Heritage Collection. This fragrance has an intoxicating sillage and comes in a newly designed packaging that reflects luxury and refined charm. We re-imagined Tobacco to be sweeter",
+      "image": "https://stswissarabiandev.blob.core.windows.net/catalog-images/products/c72d6ce6-48f9-43a5-831e-a8708d0b8f22/54102854336823.webp",
+      "images": [
+       {
+        "url": "https://stswissarabiandev.blob.core.windows.net/catalog-images/products/c72d6ce6-48f9-43a5-831e-a8708d0b8f22/54102854336823.webp",
+        "altText": "TOBACCO 01 - Swiss Arabian UAE",
+        "sortOrder": 1,
+        "mediaType": "IMAGE"
+       },
+       {
+        "url": "https://stswissarabiandev.blob.core.windows.net/catalog-images/products/c72d6ce6-48f9-43a5-831e-a8708d0b8f22/54102854598967.webp",
+        "altText": "TOBACCO 01 - Swiss Arabian UAE",
+        "sortOrder": 2,
+        "mediaType": "IMAGE"
+       },
+       {
+        "url": "https://stswissarabiandev.blob.core.windows.net/catalog-images/products/c72d6ce6-48f9-43a5-831e-a8708d0b8f22/50579110756663.jpg",
+        "altText": "TOBACCO 01 - Swiss Arabian UAE",
+        "sortOrder": 3,
+        "mediaType": "IMAGE"
+       },
+       {
+        "url": "https://stswissarabiandev.blob.core.windows.net/catalog-images/products/c72d6ce6-48f9-43a5-831e-a8708d0b8f22/50579110789431.jpg",
+        "altText": "TOBACCO 01 - Swiss Arabian UAE",
+        "sortOrder": 4,
+        "mediaType": "IMAGE"
+       },
+       {
+        "url": "https://stswissarabiandev.blob.core.windows.net/catalog-images/products/c72d6ce6-48f9-43a5-831e-a8708d0b8f22/50579110822199.jpg",
+        "altText": "TOBACCO 01 - Swiss Arabian UAE",
+        "sortOrder": 5,
+        "mediaType": "IMAGE"
+       },
+       {
+        "url": "https://stswissarabiandev.blob.core.windows.net/catalog-images/products/c72d6ce6-48f9-43a5-831e-a8708d0b8f22/50579110854967.jpg",
+        "altText": "TOBACCO 01 - Swiss Arabian UAE",
+        "sortOrder": 6,
+        "mediaType": "IMAGE"
+       },
+       {
+        "url": "https://stswissarabiandev.blob.core.windows.net/catalog-images/products/c72d6ce6-48f9-43a5-831e-a8708d0b8f22/50579110887735.jpg",
+        "altText": "TOBACCO 01 - Swiss Arabian UAE",
+        "sortOrder": 7,
+        "mediaType": "IMAGE"
+       }
+      ],
+      "tags": [
+       "a-grade",
+       "best sellers",
+       "BUY 3 GET 15% OFF",
+       "d365-translation-added",
+       "Heritage",
+       "ramadan sale",
+       "توباكو 01"
+      ],
+      "concentration": null,
+      "houseCollection": "heritage",
+      "featuredNote": null,
+      "fragranceFamilyCodes": [
+       "oriental"
+      ],
+      "wearTime": null,
+      "targetGender": null,
+      "formatLabel": "Extrait De Parfum - 50ML",
+      "scentGroupCode": null,
+      "priceSummary": {
+       "price": "230.00",
+       "currencyCode": "AED",
+       "hasValidPrice": true,
+       "compareAtPrice": null,
+       "markdown": null
+      },
+      "inventorySummary": {
+       "availableQty": "227",
+       "hasAvailableInventory": true,
+       "fewLeft": null
+      },
+      "tileColor": null,
+      "tileColorSource": null,
+      "bottleColor": null,
+      "isVisible": true,
+      "isSellable": true,
+      "sellabilityStatus": "SELLABLE",
+      "blockReasons": [],
+      "badges": [
+       "SELLABLE"
+      ],
+      "metadata": {
+       "locale": "en",
+       "snapshotSource": "PLATFORM_STOCK",
+       "snapshotStale": false
+      },
+      "merchBadge": "BEST_SELLER"
+     },
+     {
+      "productId": "c5e39adb-908f-4525-86d5-33c8d2fd3e8b",
+      "variantId": "4c4e1f54-a21b-4293-ad06-011a831edab7",
+      "sku": "SOUD107301N",
+      "slug": "secret-oud",
+      "name": "SECRET OUD",
+      "shortDescription": "<p>Secret Oud is like precious nectar melting on to your skin, a golden drop of Secret Oud will captivate all in its wake. Extravagant rose notes fuse magically with warm oud and spicy pepper. The oud weaves ahypnotic path through your day meeting sensual patchouli and amber. A voluptuous finale swathes you in vanilla and musk as oud adds the finishing touch to your secret story.</p>",
+      "image": "https://stswissarabiandev.blob.core.windows.net/catalog-images/products/c5e39adb-908f-4525-86d5-33c8d2fd3e8b/58935927079227.webp",
+      "images": [
+       {
+        "url": "https://stswissarabiandev.blob.core.windows.net/catalog-images/products/c5e39adb-908f-4525-86d5-33c8d2fd3e8b/58935927079227.webp",
+        "altText": null,
+        "sortOrder": 1,
+        "mediaType": "IMAGE"
+       },
+       {
+        "url": "https://stswissarabiandev.blob.core.windows.net/catalog-images/products/c5e39adb-908f-4525-86d5-33c8d2fd3e8b/58935927406907.webp",
+        "altText": null,
+        "sortOrder": 2,
+        "mediaType": "IMAGE"
+       },
+       {
+        "url": "https://stswissarabiandev.blob.core.windows.net/catalog-images/products/c5e39adb-908f-4525-86d5-33c8d2fd3e8b/54954326655291.webp",
+        "altText": null,
+        "sortOrder": 3,
+        "mediaType": "IMAGE"
+       },
+       {
+        "url": "https://stswissarabiandev.blob.core.windows.net/catalog-images/products/c5e39adb-908f-4525-86d5-33c8d2fd3e8b/50563745448247.jpg",
+        "altText": "SECRET OUD - Swiss Arabian UAE",
+        "sortOrder": 4,
+        "mediaType": "IMAGE"
+       }
+      ],
+      "tags": [
+       "30%off",
+       "CONCENTRATED PERFUME OILS",
+       "cpo",
+       "Father's Day Sale 2026",
+       "grade-c",
+       "Private Collection",
+       "ramadan sale",
+       "sep25",
+       "valentine",
+       "سيكرت عود"
+      ],
+      "concentration": null,
+      "houseCollection": null,
+      "featuredNote": null,
+      "fragranceFamilyCodes": [
+       "oriental"
+      ],
+      "wearTime": null,
+      "targetGender": "UNISEX",
+      "formatLabel": "CPO - 12ML",
+      "scentGroupCode": null,
+      "priceSummary": {
+       "price": "100.00",
+       "currencyCode": "AED",
+       "hasValidPrice": true,
+       "compareAtPrice": null,
+       "markdown": null
+      },
+      "inventorySummary": {
+       "availableQty": "188",
+       "hasAvailableInventory": true,
+       "fewLeft": null
+      },
+      "tileColor": null,
+      "tileColorSource": null,
+      "bottleColor": null,
+      "isVisible": true,
+      "isSellable": true,
+      "sellabilityStatus": "SELLABLE",
+      "blockReasons": [],
+      "badges": [
+       "SELLABLE"
+      ],
+      "metadata": {
+       "locale": "en",
+       "snapshotSource": "PLATFORM_STOCK",
+       "snapshotStale": false
+      },
+      "merchBadge": null
+     }
+    ]
+   }
+  },
+  {
+   "id": "2b2266c1-35e3-46bb-839c-f026099658f5",
+   "type": "COLLECTION_SHOWCASE",
+   "position": 5,
+   "data": {
+    "tiles": [
+     {
+      "id": "image_hcmW9J",
+      "link": {
+       "type": "COLLECTION",
+       "referenceId": "7abfdd5c-4ba5-4e7b-9923-f6ebae357601",
+       "href": "/collections/best-sellers"
+      },
+      "title": "Best Sellers",
+      "ctaLabel": "Shop Now",
+      "mobileImage": null,
+      "textInImage": true,
+      "collectionId": "7abfdd5c-4ba5-4e7b-9923-f6ebae357601",
+      "desktopImage": "https://stswissarabiandev.blob.core.windows.net/catalog-images/content/SWISS_ARABIAN/f108aada-8e6f-50b8-ae63-d2f3d8bb7817/BEST_SELLERS-E.webp"
+     },
+     {
+      "id": "image_mGBqzw",
+      "link": {
+       "type": "COLLECTION",
+       "referenceId": "419e1739-d9f7-451b-a834-099d957ce41d",
+       "href": "/collections/new-launches"
+      },
+      "title": "New Launches",
+      "ctaLabel": "Shop Now",
+      "mobileImage": null,
+      "textInImage": true,
+      "collectionId": "419e1739-d9f7-451b-a834-099d957ce41d",
+      "desktopImage": "https://stswissarabiandev.blob.core.windows.net/catalog-images/content/SWISS_ARABIAN/15bf8fb7-ebf2-5c76-8695-f69d96b300f8/New-IN-E_98b0dc6e-a649-415f-9963-4f40bd43b3ef.webp"
+     },
+     {
+      "id": "image_KVeq7i",
+      "link": {
+       "type": "COLLECTION",
+       "referenceId": "f7ff1a96-7a52-4377-9639-55df7610ffa1",
+       "href": "/collections/men"
+      },
+      "title": "Men's Collection",
+      "ctaLabel": "Shop Now",
+      "mobileImage": null,
+      "textInImage": true,
+      "collectionId": "f7ff1a96-7a52-4377-9639-55df7610ffa1",
+      "desktopImage": "https://stswissarabiandev.blob.core.windows.net/catalog-images/content/SWISS_ARABIAN/7934dc28-cf0e-5fb3-b468-82056eb22cb3/FRAGRANCES_FOR_HIM-E.webp"
+     },
+     {
+      "id": "image_8bNnaM",
+      "link": {
+       "type": "COLLECTION",
+       "referenceId": "f08457ee-fb5b-44e2-8379-e82cad5e4b0c",
+       "href": "/collections/women"
+      },
+      "title": "Women's Collection",
+      "ctaLabel": "Shop Now",
+      "mobileImage": null,
+      "textInImage": true,
+      "collectionId": "f08457ee-fb5b-44e2-8379-e82cad5e4b0c",
+      "desktopImage": "https://stswissarabiandev.blob.core.windows.net/catalog-images/content/SWISS_ARABIAN/c257c3bf-8fb9-5f32-9dc1-285fbcdf1806/FRAGRANCES_FOR_HER-E.webp"
+     }
+    ],
+    "source": "MANUAL",
+    "heading": null,
+    "layoutVariant": "grid"
+   }
+  },
+  {
+   "id": "3afc11dc-6eb4-4d57-95ec-a908a69f4f39",
+   "type": "FRAGRANCE_NOTES_SHOWCASE",
+   "position": 6,
+   "data": {
+    "heading": "Shop by Fragrance Notes",
+    "seedKey": "fragrance-notes"
+   }
+  },
+  {
+   "id": "62e531b0-35f1-491c-a426-5f0bd1f2edc5",
+   "type": "FEATURED_COLLECTION",
+   "position": 7,
+   "data": {
+    "link": {
+     "type": "COLLECTION",
+     "referenceId": "7e349429-23c6-4cfb-ad4c-f1f3994d9931",
+     "href": "/collections/trending"
+    },
+    "limit": 5,
+    "heading": "TRENDING",
+    "collectionId": "7e349429-23c6-4cfb-ad4c-f1f3994d9931",
+    "viewAllLabel": null,
+    "products": [
+     {
+      "productId": "b8318764-b369-40f2-86a8-03bf812efe0a",
+      "variantId": "b7842074-11f6-43fd-9545-8edb67eac49e",
+      "sku": "GPAC142801",
+      "slug": "the-collectors-edition-iii",
+      "name": "THE COLLECTOR'S EDITION  III",
+      "shortDescription": "<p class=\"x_MsoNormal\">Experience the art of bringing two worlds together with The Collector’s Edition 3, an exclusive duo inspired by the distinct character of Swiss and Arabia.</p>\n<p class=\"x_MsoNormal\">This exclusive set brings together Echoes of St. Moritz from the Cities Collection and Shaghaf Oud Marine from the Shaghaf Collection. From the snow-covered Swiss Alps to the vast Arabian desert, two contrasting worlds come together through the art of perfumery, creating a collection that celebrates the essence of both.</p>\n<p class=\"x_MsoNormal\">Set Includes:</p>\n<p class=\"x_MsoNormal\">Echoes of St. Moritz Extrait De Parfum - 100ml<br>Shaghaf Oud Marine Eau De Parfum - 75ml</p>",
+      "image": "https://stswissarabiandev.blob.core.windows.net/catalog-images/products/b8318764-b369-40f2-86a8-03bf812efe0a/55291919171895.webp",
+      "images": [
+       {
+        "url": "https://stswissarabiandev.blob.core.windows.net/catalog-images/products/b8318764-b369-40f2-86a8-03bf812efe0a/55291919171895.webp",
+        "altText": "THE COLLECTOR'S EDITION III - Swiss Arabian UAE",
+        "sortOrder": 1,
+        "mediaType": "IMAGE"
+       },
+       {
+        "url": "https://stswissarabiandev.blob.core.windows.net/catalog-images/products/b8318764-b369-40f2-86a8-03bf812efe0a/55291919139127.webp",
+        "altText": "THE COLLECTOR'S EDITION III - Swiss Arabian UAE",
+        "sortOrder": 2,
+        "mediaType": "IMAGE"
+       },
+       {
+        "url": "https://stswissarabiandev.blob.core.windows.net/catalog-images/products/b8318764-b369-40f2-86a8-03bf812efe0a/55291919204663.webp",
+        "altText": "THE COLLECTOR'S EDITION III - Swiss Arabian UAE",
+        "sortOrder": 3,
+        "mediaType": "IMAGE"
+       }
+      ],
+      "tags": [
+       "BUY 3 GET 15% OFF",
+       "New Launches",
+       "new launch oct"
+      ],
+      "concentration": null,
+      "houseCollection": null,
+      "featuredNote": null,
+      "fragranceFamilyCodes": [],
+      "wearTime": null,
+      "targetGender": null,
+      "formatLabel": null,
+      "scentGroupCode": null,
+      "priceSummary": {
+       "price": "550.00",
+       "currencyCode": "AED",
+       "hasValidPrice": true,
+       "compareAtPrice": null,
+       "markdown": null
+      },
+      "inventorySummary": {
+       "availableQty": "27",
+       "hasAvailableInventory": true,
+       "fewLeft": null
+      },
+      "tileColor": null,
+      "tileColorSource": null,
+      "bottleColor": null,
+      "isVisible": true,
+      "isSellable": true,
+      "sellabilityStatus": "SELLABLE",
+      "blockReasons": [],
+      "badges": [
+       "SELLABLE"
+      ],
+      "metadata": {
+       "locale": "en",
+       "snapshotSource": "PLATFORM_STOCK",
+       "snapshotStale": false
+      },
+      "merchBadge": "NEW"
+     },
+     {
+      "productId": "92bf1845-5b11-4383-b18e-de4156ee892a",
+      "variantId": "ef69ec7b-6575-4463-ac4f-952c776c21f6",
+      "sku": "SVTO098501",
+      "slug": "shaghaf-vanilla-toffee",
+      "name": "SHAGHAF VANILLA TOFFEE",
+      "shortDescription": "Shaghaf Vanilla Toffee unfolds with the decadent sweetness of buttery toffee and rich Arabica coffee. The heart reveals a delectable walnut pastry",
+      "image": "https://stswissarabiandev.blob.core.windows.net/catalog-images/products/92bf1845-5b11-4383-b18e-de4156ee892a/58885364973883.webp",
+      "images": [
+       {
+        "url": "https://stswissarabiandev.blob.core.windows.net/catalog-images/products/92bf1845-5b11-4383-b18e-de4156ee892a/58885364973883.webp",
+        "altText": null,
+        "sortOrder": 1,
+        "mediaType": "IMAGE"
+       },
+       {
+        "url": "https://stswissarabiandev.blob.core.windows.net/catalog-images/products/92bf1845-5b11-4383-b18e-de4156ee892a/58885370413371.webp",
+        "altText": null,
+        "sortOrder": 2,
+        "mediaType": "IMAGE"
+       },
+       {
+        "url": "https://stswissarabiandev.blob.core.windows.net/catalog-images/products/92bf1845-5b11-4383-b18e-de4156ee892a/59140759716155.webp",
+        "altText": null,
+        "sortOrder": 3,
+        "mediaType": "IMAGE"
+       },
+       {
+        "url": "https://stswissarabiandev.blob.core.windows.net/catalog-images/products/92bf1845-5b11-4383-b18e-de4156ee892a/54604450365751.webp",
+        "altText": "SHAGHAF VANILLA TOFFEE - Swiss Arabian UAE",
+        "sortOrder": 4,
+        "mediaType": "IMAGE"
+       },
+       {
+        "url": "https://stswissarabiandev.blob.core.windows.net/catalog-images/products/92bf1845-5b11-4383-b18e-de4156ee892a/54604451217719.webp",
+        "altText": "SHAGHAF VANILLA TOFFEE - Swiss Arabian UAE",
+        "sortOrder": 5,
+        "mediaType": "IMAGE"
+       },
+       {
+        "url": "https://stswissarabiandev.blob.core.windows.net/catalog-images/products/92bf1845-5b11-4383-b18e-de4156ee892a/54604451873079.webp",
+        "altText": "SHAGHAF VANILLA TOFFEE - Swiss Arabian UAE",
+        "sortOrder": 6,
+        "mediaType": "IMAGE"
+       },
+       {
+        "url": "https://stswissarabiandev.blob.core.windows.net/catalog-images/products/92bf1845-5b11-4383-b18e-de4156ee892a/59140759748923.webp",
+        "altText": null,
+        "sortOrder": 7,
+        "mediaType": "IMAGE"
+       },
+       {
+        "url": "https://stswissarabiandev.blob.core.windows.net/catalog-images/products/92bf1845-5b11-4383-b18e-de4156ee892a/54605277692215.jpg",
+        "altText": "SHAGHAF VANILLA TOFFEE - Swiss Arabian UAE",
+        "sortOrder": 8,
+        "mediaType": "IMAGE"
+       }
+      ],
+      "tags": [
+       "30%off",
+       "best sellers",
+       "d365-translation-added",
+       "Father's Day Sale 2026",
+       "grade-c",
+       "ramadan sale",
+       "sep25",
+       "shaghaf",
+       "شغف فانيليا توفي"
+      ],
+      "concentration": null,
+      "houseCollection": "shaghaf",
+      "featuredNote": null,
+      "fragranceFamilyCodes": [
+       "gourmand"
+      ],
+      "wearTime": null,
+      "targetGender": "UNISEX",
+      "formatLabel": "EDP - 75ML",
+      "scentGroupCode": null,
+      "priceSummary": {
+       "price": "240.00",
+       "currencyCode": "AED",
+       "hasValidPrice": true,
+       "compareAtPrice": null,
+       "markdown": null
+      },
+      "inventorySummary": {
+       "availableQty": "168",
+       "hasAvailableInventory": true,
+       "fewLeft": null
+      },
+      "tileColor": null,
+      "tileColorSource": null,
+      "bottleColor": null,
+      "isVisible": true,
+      "isSellable": true,
+      "sellabilityStatus": "SELLABLE",
+      "blockReasons": [],
+      "badges": [
+       "SELLABLE"
+      ],
+      "metadata": {
+       "locale": "en",
+       "snapshotSource": "PLATFORM_STOCK",
+       "snapshotStale": false
+      },
+      "merchBadge": "BEST_SELLER"
+     },
+     {
+      "productId": "c997957e-2248-4c72-a499-8bcefb02c095",
+      "variantId": "ceeea38f-04a3-4ed5-a201-9c54ca8b8d04",
+      "sku": "EDGE098401",
+      "slug": "edge-for-men",
+      "name": "EDGE",
+      "shortDescription": "It's a perfect scent for the modern man who dares to be different. It is the fragrance that gives him an invisible aura of self-assurance. He knows who he is and has nothing to prove. Edge for men is a spicy aromatic fragrance that opens with clean",
+      "image": "https://stswissarabiandev.blob.core.windows.net/catalog-images/products/c997957e-2248-4c72-a499-8bcefb02c095/58992553197883.webp",
+      "images": [
+       {
+        "url": "https://stswissarabiandev.blob.core.windows.net/catalog-images/products/c997957e-2248-4c72-a499-8bcefb02c095/58992553197883.webp",
+        "altText": null,
+        "sortOrder": 1,
+        "mediaType": "IMAGE"
+       },
+       {
+        "url": "https://stswissarabiandev.blob.core.windows.net/catalog-images/products/c997957e-2248-4c72-a499-8bcefb02c095/58992554443067.webp",
+        "altText": null,
+        "sortOrder": 2,
+        "mediaType": "IMAGE"
+       },
+       {
+        "url": "https://stswissarabiandev.blob.core.windows.net/catalog-images/products/c997957e-2248-4c72-a499-8bcefb02c095/54922249994555.webp",
+        "altText": null,
+        "sortOrder": 3,
+        "mediaType": "IMAGE"
+       },
+       {
+        "url": "https://stswissarabiandev.blob.core.windows.net/catalog-images/products/c997957e-2248-4c72-a499-8bcefb02c095/47837579084087.jpg",
+        "altText": "EDGE - Swiss Arabian UAE",
+        "sortOrder": 4,
+        "mediaType": "IMAGE"
+       },
+       {
+        "url": "https://stswissarabiandev.blob.core.windows.net/catalog-images/products/c997957e-2248-4c72-a499-8bcefb02c095/54922287186235.webp",
+        "altText": null,
+        "sortOrder": 5,
+        "mediaType": "IMAGE"
+       }
+      ],
+      "tags": [
+       "30%off",
+       "edge",
+       "Father's Day Sale 2026",
+       "grade-c",
+       "ramadan sale",
+       "sep25",
+       "إيدج"
+      ],
+      "concentration": null,
+      "houseCollection": null,
+      "featuredNote": null,
+      "fragranceFamilyCodes": [
+       "fresh"
+      ],
+      "wearTime": "DAY",
+      "targetGender": "MEN",
+      "formatLabel": "EDP - 100ML",
+      "scentGroupCode": null,
+      "priceSummary": {
+       "price": "120.00",
+       "currencyCode": "AED",
+       "hasValidPrice": true,
+       "compareAtPrice": null,
+       "markdown": null
+      },
+      "inventorySummary": {
+       "availableQty": "224",
+       "hasAvailableInventory": true,
+       "fewLeft": null
+      },
+      "tileColor": null,
+      "tileColorSource": null,
+      "bottleColor": null,
+      "isVisible": true,
+      "isSellable": true,
+      "sellabilityStatus": "SELLABLE",
+      "blockReasons": [],
+      "badges": [
+       "SELLABLE"
+      ],
+      "metadata": {
+       "locale": "en",
+       "snapshotSource": "PLATFORM_STOCK",
+       "snapshotStale": false
+      },
+      "merchBadge": null
+     },
+     {
+      "productId": "c72d6ce6-48f9-43a5-831e-a8708d0b8f22",
+      "variantId": "bef2d7eb-b0af-4521-8ab6-d48b151e7005",
+      "sku": "TOB1108001",
+      "slug": "tobacco-01",
+      "name": "TOBACCO 01",
+      "shortDescription": "Tobacco 01 is the first Extrait De Parfum from the Heritage Collection. This fragrance has an intoxicating sillage and comes in a newly designed packaging that reflects luxury and refined charm. We re-imagined Tobacco to be sweeter",
+      "image": "https://stswissarabiandev.blob.core.windows.net/catalog-images/products/c72d6ce6-48f9-43a5-831e-a8708d0b8f22/54102854336823.webp",
+      "images": [
+       {
+        "url": "https://stswissarabiandev.blob.core.windows.net/catalog-images/products/c72d6ce6-48f9-43a5-831e-a8708d0b8f22/54102854336823.webp",
+        "altText": "TOBACCO 01 - Swiss Arabian UAE",
+        "sortOrder": 1,
+        "mediaType": "IMAGE"
+       },
+       {
+        "url": "https://stswissarabiandev.blob.core.windows.net/catalog-images/products/c72d6ce6-48f9-43a5-831e-a8708d0b8f22/54102854598967.webp",
+        "altText": "TOBACCO 01 - Swiss Arabian UAE",
+        "sortOrder": 2,
+        "mediaType": "IMAGE"
+       },
+       {
+        "url": "https://stswissarabiandev.blob.core.windows.net/catalog-images/products/c72d6ce6-48f9-43a5-831e-a8708d0b8f22/50579110756663.jpg",
+        "altText": "TOBACCO 01 - Swiss Arabian UAE",
+        "sortOrder": 3,
+        "mediaType": "IMAGE"
+       },
+       {
+        "url": "https://stswissarabiandev.blob.core.windows.net/catalog-images/products/c72d6ce6-48f9-43a5-831e-a8708d0b8f22/50579110789431.jpg",
+        "altText": "TOBACCO 01 - Swiss Arabian UAE",
+        "sortOrder": 4,
+        "mediaType": "IMAGE"
+       },
+       {
+        "url": "https://stswissarabiandev.blob.core.windows.net/catalog-images/products/c72d6ce6-48f9-43a5-831e-a8708d0b8f22/50579110822199.jpg",
+        "altText": "TOBACCO 01 - Swiss Arabian UAE",
+        "sortOrder": 5,
+        "mediaType": "IMAGE"
+       },
+       {
+        "url": "https://stswissarabiandev.blob.core.windows.net/catalog-images/products/c72d6ce6-48f9-43a5-831e-a8708d0b8f22/50579110854967.jpg",
+        "altText": "TOBACCO 01 - Swiss Arabian UAE",
+        "sortOrder": 6,
+        "mediaType": "IMAGE"
+       },
+       {
+        "url": "https://stswissarabiandev.blob.core.windows.net/catalog-images/products/c72d6ce6-48f9-43a5-831e-a8708d0b8f22/50579110887735.jpg",
+        "altText": "TOBACCO 01 - Swiss Arabian UAE",
+        "sortOrder": 7,
+        "mediaType": "IMAGE"
+       }
+      ],
+      "tags": [
+       "a-grade",
+       "best sellers",
+       "BUY 3 GET 15% OFF",
+       "d365-translation-added",
+       "Heritage",
+       "ramadan sale",
+       "توباكو 01"
+      ],
+      "concentration": null,
+      "houseCollection": "heritage",
+      "featuredNote": null,
+      "fragranceFamilyCodes": [
+       "oriental"
+      ],
+      "wearTime": null,
+      "targetGender": null,
+      "formatLabel": "Extrait De Parfum - 50ML",
+      "scentGroupCode": null,
+      "priceSummary": {
+       "price": "230.00",
+       "currencyCode": "AED",
+       "hasValidPrice": true,
+       "compareAtPrice": null,
+       "markdown": null
+      },
+      "inventorySummary": {
+       "availableQty": "227",
+       "hasAvailableInventory": true,
+       "fewLeft": null
+      },
+      "tileColor": null,
+      "tileColorSource": null,
+      "bottleColor": null,
+      "isVisible": true,
+      "isSellable": true,
+      "sellabilityStatus": "SELLABLE",
+      "blockReasons": [],
+      "badges": [
+       "SELLABLE"
+      ],
+      "metadata": {
+       "locale": "en",
+       "snapshotSource": "PLATFORM_STOCK",
+       "snapshotStale": false
+      },
+      "merchBadge": "BEST_SELLER"
+     },
+     {
+      "productId": "33443185-6289-4dba-a6bc-52b5504e8ab2",
+      "variantId": "a97ee49c-04b4-481b-ad65-6b01d3554f9e",
+      "sku": "ESMO140401",
+      "slug": "echoes-of-st-moritz",
+      "name": "ECHOES OF ST. MORITZ",
+      "shortDescription": "Echoes of St. Moritz captures the exhilarating clarity of the Swiss Alps, where frozen citrus&nbsp;cuts through crisp mountain air and every breath feels impossibly fresh.",
+      "image": "https://stswissarabiandev.blob.core.windows.net/catalog-images/products/33443185-6289-4dba-a6bc-52b5504e8ab2/55291816968503.webp",
+      "images": [
+       {
+        "url": "https://stswissarabiandev.blob.core.windows.net/catalog-images/products/33443185-6289-4dba-a6bc-52b5504e8ab2/55291816968503.webp",
+        "altText": "ECHOES OF ST. MORITZ - Swiss Arabian UAE",
+        "sortOrder": 1,
+        "mediaType": "IMAGE"
+       },
+       {
+        "url": "https://stswissarabiandev.blob.core.windows.net/catalog-images/products/33443185-6289-4dba-a6bc-52b5504e8ab2/55291817001271.webp",
+        "altText": "ECHOES OF ST. MORITZ - Swiss Arabian UAE",
+        "sortOrder": 2,
+        "mediaType": "IMAGE"
+       },
+       {
+        "url": "https://stswissarabiandev.blob.core.windows.net/catalog-images/products/33443185-6289-4dba-a6bc-52b5504e8ab2/55291827683639.jpg",
+        "altText": "ECHOES OF ST. MORITZ - Swiss Arabian UAE",
+        "sortOrder": 3,
+        "mediaType": "IMAGE"
+       },
+       {
+        "url": "https://stswissarabiandev.blob.core.windows.net/catalog-images/products/33443185-6289-4dba-a6bc-52b5504e8ab2/55291827323191.jpg",
+        "altText": "ECHOES OF ST. MORITZ - Swiss Arabian UAE",
+        "sortOrder": 4,
+        "mediaType": "IMAGE"
+       },
+       {
+        "url": "https://stswissarabiandev.blob.core.windows.net/catalog-images/products/33443185-6289-4dba-a6bc-52b5504e8ab2/56409076367671.webp",
+        "altText": "ECHOES OF ST. MORITZ - Swiss Arabian UAE",
+        "sortOrder": 5,
+        "mediaType": "IMAGE"
+       },
+       {
+        "url": "https://stswissarabiandev.blob.core.windows.net/catalog-images/products/33443185-6289-4dba-a6bc-52b5504e8ab2/55398746489143.jpg",
+        "altText": "ECHOES OF ST. MORITZ - Swiss Arabian UAE",
+        "sortOrder": 6,
+        "mediaType": "IMAGE"
+       },
+       {
+        "url": "https://stswissarabiandev.blob.core.windows.net/catalog-images/products/33443185-6289-4dba-a6bc-52b5504e8ab2/55291827454263.jpg",
+        "altText": "ECHOES OF ST. MORITZ - Swiss Arabian UAE",
+        "sortOrder": 7,
+        "mediaType": "IMAGE"
+       },
+       {
+        "url": "https://stswissarabiandev.blob.core.windows.net/catalog-images/products/33443185-6289-4dba-a6bc-52b5504e8ab2/55291827650871.jpg",
+        "altText": "ECHOES OF ST. MORITZ - Swiss Arabian UAE",
+        "sortOrder": 8,
+        "mediaType": "IMAGE"
+       }
+      ],
+      "tags": [
+       "BUY 3 GET 15% OFF",
+       "New Launches",
+       "new launch oct",
+       "uae25%"
+      ],
+      "concentration": null,
+      "houseCollection": null,
+      "featuredNote": null,
+      "fragranceFamilyCodes": [
+       "aromatic-woody"
+      ],
+      "wearTime": null,
+      "targetGender": null,
+      "formatLabel": "100 ML",
+      "scentGroupCode": null,
+      "priceSummary": {
+       "price": "390.00",
+       "currencyCode": "AED",
+       "hasValidPrice": true,
+       "compareAtPrice": null,
+       "markdown": null
+      },
+      "inventorySummary": {
+       "availableQty": "129",
+       "hasAvailableInventory": true,
+       "fewLeft": null
+      },
+      "tileColor": null,
+      "tileColorSource": null,
+      "bottleColor": null,
+      "isVisible": true,
+      "isSellable": true,
+      "sellabilityStatus": "SELLABLE",
+      "blockReasons": [],
+      "badges": [
+       "SELLABLE"
+      ],
+      "metadata": {
+       "locale": "en",
+       "snapshotSource": "PLATFORM_STOCK",
+       "snapshotStale": false
+      },
+      "merchBadge": "NEW"
+     }
+    ]
+   }
+  },
+  {
+   "id": "1ddc5959-2d6f-4ff1-830b-dc00bd385cf1",
+   "type": "BUNDLE_PROMOTION_SHOWCASE",
+   "position": 8,
+   "data": {
+    "limit": 2,
+    "eyebrow": "Exclusive bundle offers",
+    "heading": "Up to 25% off",
+    "seedKey": "bundle-promotion",
+    "panelLink": {
+     "url": "/collections/bundles",
+     "type": "INTERNAL_PATH"
+    },
+    "panelTitle": "Shop this bundle",
+    "productIds": [],
+    "description": "On your favorite fragrances",
+    "mobileImage": "/assets/bundle-mobile-hero.webp",
+    "primaryLink": {
+     "url": "/collections/bundles",
+     "type": "INTERNAL_PATH"
+    },
+    "desktopImage": "/assets/bundles-hero.jpg",
+    "panelEnabled": true,
+    "panelCtaLabel": "Shop This Bundle",
+    "secondaryLink": {
+     "url": "/collections/giftsets-gifts",
+     "type": "INTERNAL_PATH"
+    },
+    "primaryCtaLabel": "Shop Bundles",
+    "secondaryCtaLabel": "Shop Gift Sets",
+    "products": []
+   }
+  },
+  {
+   "id": "c2e8f3fe-4f32-4134-805c-4f45c633b4f9",
+   "type": "SHOPABLE_VIDEO_SHOWCASE",
+   "position": 9,
+   "data": {
+    "seedKey": "shopable-reel"
+   }
+  },
+  {
+   "id": "c62a6f02-435e-48b3-bfc9-284f7cb0b8c0",
+   "type": "TESTIMONIALS",
+   "position": 10,
+   "data": {
+    "items": [
+     {
+      "id": "testimonial_3m97D3",
+      "body": "In love with Swiss Arabian's exceptional quality, they craft nothing but beast mode perfumes!",
+      "rating": 5,
+      "reviewerName": "Zayd",
+      "verifiedBuyer": false
+     },
+     {
+      "id": "testimonial_n6PJcK",
+      "body": "Always choosing Swiss Arabian it’s the only brand that earns me endless compliments very time I wear their perfumes.",
+      "rating": 5,
+      "reviewerName": "Ayesha Khan",
+      "verifiedBuyer": false
+     },
+     {
+      "id": "testimonial_eBDQKF",
+      "body": "The Shaghaf Collection is my absolute favorite from Swiss Arabian, their long lasting perfumes are incredible, and Shaghaf Oud Tonka is my top pick.",
+      "rating": 5,
+      "reviewerName": "Priya Sharma",
+      "verifiedBuyer": false
+     },
+     {
+      "id": "testimonial_AYMcfw",
+      "body": "The confidence I feel when wearing Swiss Arabian perfumes is everything I need",
+      "rating": 5,
+      "reviewerName": "Khalid Al-Rashid",
+      "verifiedBuyer": false
+     }
+    ],
+    "source": "MANUAL",
+    "heading": "OUR HAPPY CUSTOMERS",
+    "displayLimit": 4,
+    "layoutVariant": "grid"
+   }
+  },
+  {
+   "id": "f485d1ae-5c2f-4bcf-b622-6c37e880045d",
+   "type": "BRAND_STORY",
+   "position": 11,
+   "data": {
+    "link": {
+     "url": "/pages/our-story-1",
+     "type": "INTERNAL_PATH"
+    },
+    "image": "https://stswissarabiandev.blob.core.windows.net/catalog-images/content/SWISS_ARABIAN/ae88a68f-3332-599b-a7c3-238ca43abfd2/Our_story_2161fa28-ca46-4122-b455-fc2aa921d7fc.webp",
+    "heading": "Our Story",
+    "ctaLabel": "Read More",
+    "paragraphs": [
+     "Carrying a 50 year legacy rooted in a blend of Western & Oriental craftsmanship, Swiss Arabian is a brand founded on duality that proudly celebrates the space in which two seemingly opposed worlds come together. Born from precious beginnings and built on achievements aplenty, this fusion of creation allows us to transform our local knowledge into a universal quality brand."
+    ],
+    "layoutVariant": "fullBleed"
+   }
+  }
+ ]
+}

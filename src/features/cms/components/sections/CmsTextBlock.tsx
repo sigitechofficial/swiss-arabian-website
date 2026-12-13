@@ -1,4 +1,5 @@
 import { pageContainer } from "@/styles/siteChrome";
+import { ContentText } from "@/lib/i18n/ContentLanguage";
 import {
   lead,
   sectionBlock,
@@ -36,10 +37,10 @@ export function CmsTextBlock({ data }: Props) {
       <div className={`${pageContainer} ${align}`}>
         {heading ? (
           <header className={sectionHead}>
-            <h2 className={sectionTitle}>{heading}</h2>
+            <h2 className={sectionTitle}><ContentText>{heading}</ContentText></h2>
           </header>
         ) : null}
-        <p className={`${lead} whitespace-pre-wrap`}>{body}</p>
+        <p className={`${lead} whitespace-pre-wrap`}><ContentText>{body}</ContentText></p>
       </div>
     </section>
   );

@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   baseLanguage,
+  otherLanguageAttrs,
   DEFAULT_LOCALE,
   dir,
   intlLocale,
@@ -152,5 +153,19 @@ describe("locale metadata", () => {
     expect(localeDisplayName("en")).toBe("English");
     expect(localeDisplayName("ar")).toBe("العربية");
     expect(localeMeta("ar")).toEqual({ code: "ar", dir: "rtl", script: "Arab", intl: "ar", name: "العربية" });
+  });
+});
+
+describe("otherLanguageAttrs (B18-1)", () => {
+  it("marks content in another language with its own lang and direction", () => {
+    expect(otherLanguageAttrs("en-us", "fr")).toEqual({ lang: "en-US", dir: "ltr" });
+    expect(otherLanguageAttrs("ar", "en")).toEqual({ lang: "ar", dir: "rtl" });
+    expect(otherLanguageAttrs("en-us", "ar")).toEqual({ lang: "en-US", dir: "ltr" });
+  });
+
+  it("adds nothing for the page's own language or an unknown one", () => {
+    expect(otherLanguageAttrs("ar-SA", "ar")).toEqual({});
+    expect(otherLanguageAttrs("", "ar")).toEqual({});
+    expect(otherLanguageAttrs(null, "fr")).toEqual({});
   });
 });

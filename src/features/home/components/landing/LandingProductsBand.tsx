@@ -1,5 +1,6 @@
 "use client";
 
+import { contentOr } from "@/lib/i18n/ContentLanguage";
 import { type CSSProperties, type ReactNode, useId, useRef } from "react";
 import { scrollStrip } from "@/lib/layout/stripScroll";
 import { LocaleLink } from "@/lib/i18n/LocaleLink";
@@ -100,7 +101,7 @@ export function LandingProductsBand({
           <div>
             {/* A heading of the page's outline, as the other sections' titles are (UAE-G212). */}
             <h2 className={`${sectionTitle} ${sectionTitleFlush}`} id={titleId}>
-              {heading}
+              {contentOr(title, heading)}
             </h2>
           </div>
           {allHref ? (
@@ -111,7 +112,7 @@ export function LandingProductsBand({
               id={`${titleId}-all`}
               aria-labelledby={`${titleId}-all ${titleId}`}
             >
-              {viewAllLabel?.trim() || t("landing.viewAll")}
+              {contentOr(viewAllLabel, t("landing.viewAll"))}
             </LocaleLink>
           ) : null}
         </header>

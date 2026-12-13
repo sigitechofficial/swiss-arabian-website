@@ -1,5 +1,6 @@
 "use client";
 
+import { ContentText, contentOr } from "@/lib/i18n/ContentLanguage";
 import { useId, type CSSProperties } from "react";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import {
@@ -59,12 +60,9 @@ export function LandingReviews({
       id: item.id,
       body: item.body,
       name: item.reviewerName,
-      product: [
-        item.productLabel,
-        item.verifiedBuyer ? t("landing.reviews.verified") : null,
-      ]
-        .filter(Boolean)
-        .join(" · "),
+      // The product the CMS names, and the shop's own "verified buyer": each in its own language (B18-1).
+      productLabel: item.productLabel?.trim() || null,
+      verified: Boolean(item.verifiedBuyer),
       // A review without a rating shows no stars: never an invented five (UAE-G363).
       rating: typeof item.rating === "number" && item.rating > 0 ? item.rating : null,
     })) ??
@@ -77,9 +75,9 @@ export function LandingReviews({
     <section className={reviewsSection} id="reviews" aria-labelledby={titleId}>
       <div className={pageContainer}>
         <header className={reviewsHead}>
-          {eyebrowText ? <p className={eyebrow}>{eyebrowText}</p> : null}
+          {eyebrowText ? <p className={eyebrow}>{contentOr(eyebrowProp, eyebrowText)}</p> : null}
           <h2 className={sectionTitle} id={titleId}>
-            {heading}
+            {contentOr(headingProp, heading)}
           </h2>
           {summaryLabel ? (
             <p className={reviewsRating}>
@@ -109,11 +107,15 @@ export function LandingReviews({
                   {stars(review.rating)}
                 </span>
               ) : null}
-              <p className={reviewBody}>{review.body}</p>
+              <p className={reviewBody}><ContentText>{review.body}</ContentText></p>
               <div className={reviewFoot}>
-                <span className={reviewName}>{review.name}</span>
-                {review.product ? (
-                  <span className={reviewProduct}>{review.product}</span>
+                <span className={reviewName}><ContentText>{review.name}</ContentText></span>
+                {review.productLabel || review.verified ? (
+                  <span className={reviewProduct}>
+                    {review.productLabel ? <ContentText>{review.productLabel}</ContentText> : null}
+                    {review.productLabel && review.verified ? " · " : null}
+                    {review.verified ? t("landing.reviews.verified") : null}
+                  </span>
                 ) : null}
               </div>
             </li>

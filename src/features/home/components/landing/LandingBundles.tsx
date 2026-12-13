@@ -1,5 +1,6 @@
 "use client";
 
+import { contentOr } from "@/lib/i18n/ContentLanguage";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import { stripHtml } from "@/features/catalog/utils/catalogHtml";
 import { useLayoutEffect, useState } from "react";
@@ -184,20 +185,20 @@ export function LandingBundles({
       </picture>
       <div className={bundleScrim} aria-hidden="true" />
       <div className={bundleContent}>
-        <p className={visuallyHidden}>{eyebrow}</p>
+        <p className={visuallyHidden}>{contentOr(eyebrow, null)}</p>
         <p className={visuallyHidden} id="campaign-heading">
-          {heading}
+          {contentOr(heading, null)}
         </p>
-        <p className={visuallyHidden}>{description}</p>
+        <p className={visuallyHidden}>{contentOr(description, null)}</p>
         <div className={bundleActions} data-campaign-actions>
           {primaryCtaHref ? (
             <LocaleLink className={bundlePillSolid} href={primaryCtaHref}>
-              {primaryCtaLabel || t("landing.bundles.primary")}
+              {contentOr(primaryCtaLabel, t("landing.bundles.primary"))}
             </LocaleLink>
           ) : null}
           {secondaryHref ? (
             <LocaleLink className={bundlePillGhost} href={secondaryHref}>
-              {secondaryCtaLabel || t("landing.bundles.secondary")}
+              {contentOr(secondaryCtaLabel, t("landing.bundles.secondary"))}
             </LocaleLink>
           ) : null}
         </div>
@@ -210,7 +211,7 @@ export function LandingBundles({
         hidden={!open}
       >
         <div className={shopHead}>
-          <span className={shopTitle}>{panelTitle || t("landing.bundles.panelTitle")}</span>
+          <span className={shopTitle}>{contentOr(panelTitle, t("landing.bundles.panelTitle"))}</span>
           <button
             className={shopClose}
             type="button"
@@ -257,7 +258,7 @@ export function LandingBundles({
           ))}
         </ul>
         <LocaleLink className={shopCta} href={panelCtaHref || "/collections/bundles"}>
-          {panelCtaLabel || t("landing.bundles.panelCta")}
+          {contentOr(panelCtaLabel, t("landing.bundles.panelCta"))}
         </LocaleLink>
       </aside>
       ) : null}

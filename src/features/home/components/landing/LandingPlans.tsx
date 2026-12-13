@@ -1,5 +1,6 @@
 "use client";
 
+import { ContentText, contentOr } from "@/lib/i18n/ContentLanguage";
 import { useId } from "react";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import { LocaleLink } from "@/lib/i18n/LocaleLink";
@@ -70,11 +71,11 @@ export function LandingPlans({
     <section className={plansSection} aria-labelledby={titleId}>
       <div className={pageContainer}>
         <header className={sectionHead}>
-          {eyebrowText ? <p className={eyebrow}>{eyebrowText}</p> : null}
+          {eyebrowText ? <p className={eyebrow}>{contentOr(eyebrowProp, eyebrowText)}</p> : null}
           <h2 className={sectionTitle} id={titleId}>
-            {heading}
+            {contentOr(headingProp, heading)}
           </h2>
-          {description ? <p className={lead}>{description}</p> : null}
+          {description ? <p className={lead}><ContentText>{description}</ContentText></p> : null}
           {editorialPricingOnly && plans ? (
             <p className={lead}>
               {t("landing.plans.editorial")}

@@ -1,5 +1,6 @@
 "use client";
 
+import { ContentText } from "@/lib/i18n/ContentLanguage";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import { LocaleLink } from "@/lib/i18n/LocaleLink";
 import { pageContainer } from "@/styles/siteChrome";
@@ -20,7 +21,7 @@ import {
 } from "@/styles/landingChrome";
 import type { HeroSlide } from "../../constants/heroSlides";
 import { HeroSwiper } from "./HeroSwiper";
-import { useId, useState, type CSSProperties } from "react";
+import { useId, useState, type CSSProperties, type ReactNode } from "react";
 import { HeroPicture } from "./HeroPicture";
 
 /** An artwork's pixel size (CMS media library). */
@@ -42,7 +43,7 @@ function HeroCtaLink({
 }: {
   href: string;
   className: string;
-  children: string;
+  children: ReactNode;
 }) {
   if (href.startsWith("#")) {
     return (
@@ -136,6 +137,15 @@ export function LandingHero({
   const shownLead = ownWords ? activeSlide?.lead : lead;
   const shownPrimary = ownWords ? (activeSlide?.cta ?? null) : primaryCta;
   const shownSecondary = ownWords ? null : secondaryCta;
+  // Words the CMS wrote (a slide's own, or a value it set): their own language in a fallback block (B18-1).
+  const cms = {
+    eyebrow: ownWords || eyebrowProp !== undefined,
+    title: ownWords || titleProp !== undefined,
+    lead: ownWords || leadProp !== undefined,
+    primary: ownWords || primaryProp !== undefined,
+    secondary: secondaryProp !== undefined,
+  };
+  const mark = (fromCms: boolean, text: ReactNode) => (fromCms ? <ContentText>{text}</ContentText> : text);
   // Dimmed only under live words: a banner that prints its own words stays as designed (UAE-G826).
   const liveWords = Boolean(shownEyebrow || shownTitle || shownLead || shownPrimary || shownSecondary);
 
@@ -173,28 +183,28 @@ export function LandingHero({
         {liveWords ? <div className={heroGlow} /> : null}
       </div>
       <div className={`${pageContainer} ${heroInner}`}>
-        {shownEyebrow ? <p className={heroEyebrow}>{shownEyebrow}</p> : null}
+        {shownEyebrow ? <p className={heroEyebrow}>{mark(cms.eyebrow, shownEyebrow)}</p> : null}
         {shownTitle ? (
           <Heading className={heroTitle} id={titleId}>
-            {shownTitle}
+            {mark(cms.title, shownTitle)}
           </Heading>
         ) : (
           // No words on a banner that carries its own: the section is still named for screen readers.
           <Heading className="sr-only" id={titleId}>
-            {activeSlide?.alt || t("landing.hero.title")}
+            {activeSlide?.alt ? <ContentText>{activeSlide.alt}</ContentText> : t("landing.hero.title")}
           </Heading>
         )}
-        {shownLead ? <p className={heroLead}>{shownLead}</p> : null}
+        {shownLead ? <p className={heroLead}>{mark(cms.lead, shownLead)}</p> : null}
         {shownPrimary || shownSecondary ? (
           <div className={heroCta}>
             {shownPrimary ? (
               <HeroCtaLink className={heroBtnSolid} href={shownPrimary.href}>
-                {shownPrimary.label}
+                {mark(cms.primary, shownPrimary.label)}
               </HeroCtaLink>
             ) : null}
             {shownSecondary ? (
               <HeroCtaLink className={heroBtnGhost} href={shownSecondary.href}>
-                {shownSecondary.label}
+                {mark(cms.secondary, shownSecondary.label)}
               </HeroCtaLink>
             ) : null}
           </div>

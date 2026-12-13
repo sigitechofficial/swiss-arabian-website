@@ -1,5 +1,6 @@
 "use client";
 
+import { ContentText } from "@/lib/i18n/ContentLanguage";
 import { useId, type CSSProperties } from "react";
 import { MediaImage } from "@/components/ui/MediaImage";
 import { resolveCatalogImageUrl } from "@/features/catalog/utils/resolveCatalogImageUrl";
@@ -50,11 +51,11 @@ export function CollectionsStory({
         <SectionHead
           as="p"
           id={headingId}
-          eyebrow={heading ?? t("home.collectionsEyebrow")}
+          eyebrow={heading ? <ContentText>{heading}</ContentText> : t("home.collectionsEyebrow")}
           {...sectionTitleProps(title, t("home.collectionsTitle"), t("home.collectionsAccent"))}
           actions={
             <div className="flex gap-[24px] items-end flex-wrap">
-              <p className="text-sapil-ink-2 max-w-[46ch] mt-[12px]">{text ?? t("home.collectionsText")}</p>
+              <p className="text-sapil-ink-2 max-w-[46ch] mt-[12px]">{text ? <ContentText>{text}</ContentText> : t("home.collectionsText")}</p>
               <div className={RAIL_HEAD_DESKTOP_ONLY}>{controls}</div>
             </div>
           }
@@ -93,8 +94,8 @@ export function CollectionsStory({
                 })}
               </span>
               <span className="relative z-[2]">
-                <span className="block font-sapil-display text-[clamp(34px,3vw,46px)] leading-[1] tracking-[-.01em]">{c.title}</span>
-                {c.text ? <span className="block text-sapil-muted text-[15px] mt-[8px] pe-[56px]">{c.text}</span> : null}
+                <span className="block font-sapil-display text-[clamp(34px,3vw,46px)] leading-[1] tracking-[-.01em]"><ContentText>{c.title}</ContentText></span>
+                {c.text ? <span className="block text-sapil-muted text-[15px] mt-[8px] pe-[56px]"><ContentText>{c.text}</ContentText></span> : null}
               </span>
               <span
                 aria-hidden="true"
