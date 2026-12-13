@@ -162,4 +162,13 @@ describe("\"Offer unlocked\" is the bag's own state, not the bag plus this produ
     expect(spendProgressBar(row("UNLOCKED"), tr, fmt).label).toBe("promo.unlocked");
     expect(spendProgressBar(row(), tr, fmt).label).toBe("promo.unlocked");
   });
+
+  it("the bar shows the bag's own part and what this product adds, not a full bar (B13-10)", () => {
+    const bar = spendProgressBar({ ...row("IN_PROGRESS"), bagSpent: 240 }, tr, fmt);
+    expect(bar).toEqual({ value: 240, max: 250, label: "promo.unlocksWithThis", withProduct: 250 });
+    // The bag already there: one solid bar.
+    expect(spendProgressBar({ ...row("UNLOCKED"), bagSpent: 250 }, tr, fmt)).not.toHaveProperty("withProduct");
+    // An older server without the bag's amount: the bar as before.
+    expect(spendProgressBar(row("IN_PROGRESS"), tr, fmt)).toEqual({ value: 250, max: 250, label: "promo.unlocksWithThis" });
+  });
 });

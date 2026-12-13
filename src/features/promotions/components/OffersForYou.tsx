@@ -313,6 +313,10 @@ function OfferRow({
   const percent = progress
     ? Math.round((progress.value / progress.max) * 100)
     : 0;
+  const addedPercent =
+    progress?.withProduct != null
+      ? Math.max(0, Math.min(100, Math.round((progress.withProduct / progress.max) * 100)) - percent)
+      : 0;
   const actionClass =
     "mt-2.5 inline-flex min-h-9 items-center gap-1.5 rounded-full border border-[#8A4332]/35 bg-white/70 px-3 text-caption font-bold tracking-[0.08em] text-[#8A4332] uppercase no-underline transition-colors hover:border-[#8A4332] hover:bg-[#8A4332] hover:text-white";
   return (
@@ -346,7 +350,7 @@ function OfferRow({
           {progress ? (
             <div className="mt-2">
               <div
-                className="h-1.5 overflow-hidden rounded-full bg-[#F1DFB8]"
+                className="flex h-1.5 overflow-hidden rounded-full bg-[#F1DFB8]"
                 role="progressbar"
                 aria-valuemin={0}
                 aria-valuemax={progress.max}
@@ -357,6 +361,10 @@ function OfferRow({
                   className="h-full bg-[#8A4332]"
                   style={{ width: `${percent}%` }}
                 />
+                {addedPercent > 0 ? (
+                  // What this product adds: lighter, after the bag's own part.
+                  <div className="h-full bg-copper/40" data-with-product="" style={{ width: `${addedPercent}%` }} />
+                ) : null}
               </div>
               <p className="m-0 mt-1 text-caption text-[#5F534A]">
                 {progress.label}

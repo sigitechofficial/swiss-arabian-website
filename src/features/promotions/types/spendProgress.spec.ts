@@ -35,3 +35,19 @@ describe("bagState (the bag without the product on the page)", () => {
     expect(readOfferSpendProgress({ offers: [base] })[0]).not.toHaveProperty("bagState");
   });
 });
+
+describe("bagSpent (what the bag alone counts toward the goal, B13-10)", () => {
+  const base = {
+    campaignCode: "GIFT250",
+    state: "UNLOCKED",
+    currencyCode: "AED",
+    threshold: "250.00",
+    spent: "250.00",
+    remaining: "0.00",
+    productCounts: true,
+  };
+  it("is read when the server sends it, and left out otherwise", () => {
+    expect(readOfferSpendProgress({ offers: [{ ...base, bagSpent: "240.00" }] })[0].bagSpent).toBe(240);
+    expect(readOfferSpendProgress({ offers: [base] })[0]).not.toHaveProperty("bagSpent");
+  });
+});

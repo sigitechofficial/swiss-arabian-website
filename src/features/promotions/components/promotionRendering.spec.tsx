@@ -11,6 +11,8 @@ import type {
   PromotionSnapshotV1,
 } from "../types/promotions";
 import { aed } from "@/test/money";
+import { ShopLocaleProvider } from "@/lib/i18n/ShopLocaleProvider";
+import en from "@/messages/en.json";
 
 vi.mock("next/navigation", () => ({
   usePathname: () => "/cart",
@@ -484,5 +486,48 @@ describe("promotion rendering", () => {
     useCartStore.setState({ promotions: promo, cartId: "cart-1" });
     render(<PromotionUnlockNote />);
     expect(screen.queryByText(/free shipping/i)).not.toBeInTheDocument();
+  });
+});
+
+describe("free delivery named by its method only in a language that has that sentence (B13-6)", () => {
+  function methodBag() {
+    const promo = snapshot({ applied: [] });
+    applicable.data = {
+      promotions: promo,
+      freeDelivery: {
+        state: "IN_PROGRESS",
+        source: "METHOD_THRESHOLD",
+        campaignCode: null,
+        method: { code: "STANDARD", name: "Livraison standard" },
+        currencyCode: "AED",
+        threshold: 250,
+        spent: 228,
+        remaining: 22,
+        progressPercent: 91,
+      },
+      offers: [],
+    };
+    useCartStore.setState({ promotions: promo, cartId: "cart-1" });
+  }
+
+  it("a language without the method sentence shows its plain sentence, whole, and the method on its own line", () => {
+    methodBag();
+    // A third language: French has the plain sentence but not the one naming the method.
+    const fr = { ...en, "promotions.qualify.spendFreeShipping": "Dépensez {amount} pour débloquer la livraison gratuite" };
+    render(
+      <ShopLocaleProvider locale="fr" messages={fr}>
+        <PromotionUnlockNote />
+      </ShopLocaleProvider>,
+    );
+    expect(screen.getByText(/Dépensez .* pour débloquer la livraison gratuite/)).toBeInTheDocument();
+    expect(screen.queryByText(/more for free/)).not.toBeInTheDocument();
+    expect(screen.getByText("Livraison standard")).toHaveAttribute("data-delivery-method");
+  });
+
+  it("English names the method inside its sentence", () => {
+    methodBag();
+    render(<PromotionUnlockNote />);
+    expect(screen.getByText(/more for free Livraison standard/)).toBeInTheDocument();
+    expect(document.querySelector("[data-delivery-method]")).toBeNull();
   });
 });

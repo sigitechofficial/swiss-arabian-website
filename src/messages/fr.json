@@ -1416,7 +1416,9 @@
   "subs.text.delivered": "Livré",
   "nav.account": "Compte",
   "nav.cart": "Panier",
-  "nav.cartCount": "Panier, {count} articles",
+  "nav.cartCount": {
+    "other": "Panier, {count} articles"
+  },
   "nav.search": "Rechercher",
   "nav.bag": "Panier",
   "nav.bagCount": "Panier ({count} articles)",
