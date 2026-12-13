@@ -56,6 +56,11 @@ export type MoneySummaryInput = {
   /** The delivery figure is the bag's estimate of the standard method, not a chosen method. */
   shippingEstimated?: boolean;
   shippingDiscount?: number;
+  /**
+   * The delivery offers are listed one by one above the totals (D137): delivery then reads what is
+   * left to pay for it ("Free"), with no second "Delivery discount" row for the same saving.
+   */
+  deliveryOffersListed?: boolean;
   tax?: MoneySummaryTax | null;
   freeGifts?: ReadonlyArray<{ name: string; quantity: number }>;
   total: number;
@@ -109,16 +114,19 @@ export function moneySummaryRows(input: MoneySummaryInput): MoneySummaryRow[] {
   if (positive(input.discount) && !input.offersListed) {
     rows.push({ kind: "discount", amount: input.discount, couponCode: input.couponCode?.trim() || null });
   }
+  const netDelivery = input.deliveryOffersListed ? deliveryAfterDiscount(input.shipping, input.shippingDiscount) : null;
   if (input.shipping !== undefined) {
     const estimated = input.shippingEstimated === true;
-    if (input.shipping == null) {
+    const shown = netDelivery ?? input.shipping;
+    if (shown == null) {
       rows.push({ kind: "shipping", state: "atCheckout", amount: null, estimated });
     } else {
-      rows.push({ kind: "shipping", state: input.shipping > 0 ? "charged" : "free", amount: input.shipping, estimated });
+      rows.push({ kind: "shipping", state: shown > 0 ? "charged" : "free", amount: shown, estimated });
     }
   }
-  // A delivery discount is shown only against a delivery the summary charges.
-  if (positive(input.shippingDiscount) && input.shipping != null && input.shipping > 0) {
+  // A delivery discount is shown only against a delivery the summary charges, and only when the
+  // delivery offers are not already listed above (D137).
+  if (!input.deliveryOffersListed && positive(input.shippingDiscount) && input.shipping != null && input.shipping > 0) {
     rows.push({ kind: "shippingDiscount", amount: Math.min(input.shippingDiscount, input.shipping) });
   }
   if (input.tax && positive(input.tax.amount)) rows.push({ kind: "tax", tax: input.tax });

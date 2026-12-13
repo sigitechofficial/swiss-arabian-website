@@ -30,6 +30,7 @@ export function MoneySummary({
   surface,
   busy = false,
   offersListed = false,
+  deliveryOffersListed = false,
   totalSavings = 0,
 }: {
   className: string;
@@ -38,6 +39,8 @@ export function MoneySummary({
   busy?: boolean;
   /** Each offer is already a row right above (checkout): no second "Discount" row with their sum. */
   offersListed?: boolean;
+  /** The delivery offers are listed above too: delivery reads its net, no second row (D137). */
+  deliveryOffersListed?: boolean;
   /**
    * The offers' saving on the bag: the sum of the lines' offer tags (QA-85). Shown under the total
    * so the shopper can add it up from the lines; free items and sale prices are not counted (the
@@ -83,6 +86,7 @@ export function MoneySummary({
     subtotal,
     discount,
     offersListed,
+    deliveryOffersListed,
     // Here a missing delivery figure means delivery is not part of this total: no row.
     shipping: shipping == null ? undefined : shipping,
     shippingDiscount,

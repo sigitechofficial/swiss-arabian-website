@@ -1,6 +1,7 @@
 "use client";
 
 import { useSavingsTotal } from "@/features/promotions/hooks/useGiftAwards";
+import { offersCoverDiscount } from "@/features/promotions/utils/moneySummaryRows";
 import { useRef } from "react";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import { useStickyFit } from "@/hooks/useStickyFit";
@@ -46,7 +47,7 @@ import {
 import type { CheckoutSessionResponse } from "../../types/checkout";
 import { BusyRows } from "@/components/ui/BusyContent";
 import { ScrollMoreList } from "@/components/ui/ScrollMoreList";
-import { listedOfferSaving } from "@/features/promotions/utils/appliedOffers";
+import { listedDeliveryOfferSaving, listedOfferSaving } from "@/features/promotions/utils/appliedOffers";
 import { LineOfferTags, linesSaving } from "@/features/promotions/components/LineOfferTags";
 
 type CheckoutSummaryProps = {
@@ -222,6 +223,7 @@ export function CheckoutSummary({
       <MoneySummary
         // The offer rows above already show the discount when they add up to all of it.
         offersListed={Math.abs(listedOfferSaving(promoSnapshot) - (discount ?? 0)) < 0.005}
+        deliveryOffersListed={offersCoverDiscount(listedDeliveryOfferSaving(promoSnapshot), shipDiscount ?? 0)}
         className={checkoutTotals}
         surface="checkout"
         currency={currency}

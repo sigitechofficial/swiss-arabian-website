@@ -48,6 +48,12 @@ describe("moneySummaryRows: one set of money rows for every summary, both brands
     expect(kinds(moneySummaryRows({ subtotal: 10, discount: 0, total: 10 }))).toEqual(["subtotal", "total"]);
   });
 
+  it("delivery offers listed above: delivery reads its net and no second Delivery discount row (D137)", () => {
+    const rows = moneySummaryRows({ subtotal: 252, discount: 0, shipping: 15, shippingDiscount: 15, deliveryOffersListed: true, total: 252 });
+    expect(kinds(rows)).toEqual(["subtotal", "shipping", "total"]);
+    expect(rows[1]).toMatchObject({ kind: "shipping", state: "free", amount: 0 });
+  });
+
   it("a delivery discount is never more than the delivery charged, and never without one", () => {
     expect(moneySummaryRows({ subtotal: 10, discount: 0, shipping: 15, shippingDiscount: 20, total: 10 })[2]).toEqual({ kind: "shippingDiscount", amount: 15 });
     expect(kinds(moneySummaryRows({ subtotal: 10, discount: 0, shipping: 0, shippingDiscount: 15, total: 10 }))).toEqual(["subtotal", "shipping", "total"]);

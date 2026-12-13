@@ -1,6 +1,6 @@
 "use client";
 
-import { listedOfferSaving } from "@/features/promotions/utils/appliedOffers";
+import { listedDeliveryOfferSaving, listedOfferSaving } from "@/features/promotions/utils/appliedOffers";
 import { moneySummaryRows, offersCoverDiscount, payableDiffers } from "@/features/promotions/utils/moneySummaryRows";
 import { toSapilSummaryRows } from "../../components/checkout/summaryRows";
 import { SapilLineOfferTags, useSapilSavings } from "../../components/bag/SapilOfferTags";
@@ -319,6 +319,7 @@ export function SapilCheckoutPage() {
             couponCode: applied?.code ?? null,
             // The offer rows above the totals already say what they take off.
             offersListed: offersCoverDiscount(listedOfferSaving(f.promoSnapshot), f.discount),
+            deliveryOffersListed: offersCoverDiscount(listedDeliveryOfferSaving(f.promoSnapshot), f.shipDiscount),
             // Delivery once the session has priced it (a chosen method), else no row.
             shipping: estimate ? f.shippingFee : undefined,
             shippingDiscount: f.shipDiscount,

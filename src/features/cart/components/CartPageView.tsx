@@ -1,6 +1,7 @@
 "use client";
 
 import { useSavingsTotal } from "@/features/promotions/hooks/useGiftAwards";
+import { offersCoverDiscount } from "@/features/promotions/utils/moneySummaryRows";
 import { PageLoading } from "@/components/ui/PageLoading";
 import { useRef, useState } from "react";
 import { LocaleLink } from "@/lib/i18n/LocaleLink";
@@ -86,7 +87,7 @@ import { ReturnTermsNote } from "@/features/afterSales/components/ReturnTermsNot
 import { CartPaymentConfirmingNotice } from "./CartPaymentConfirmingNotice";
 import { CartUnavailableItems } from "./CartUnavailableItems";
 import { PopperBurstLayer, useBundleCelebration } from "./BundleCelebration";
-import { listedOfferSaving } from "@/features/promotions/utils/appliedOffers";
+import { listedDeliveryOfferSaving, listedOfferSaving } from "@/features/promotions/utils/appliedOffers";
 import { LineOfferTags, linesSaving } from "@/features/promotions/components/LineOfferTags";
 
 function sizeLabelFor(product: CatalogProduct, t: Translator) {
@@ -386,6 +387,7 @@ export function CartPageView() {
                   <AppliedCampaigns compact />
                   <MoneySummary
                     offersListed={Math.abs(listedOfferSaving(promotions) - (discount ?? 0)) < 0.005}
+                    deliveryOffersListed={offersCoverDiscount(listedDeliveryOfferSaving(promotions), shipDiscount ?? 0)}
                     className={cartTotals}
                     currency={currency}
                     subtotal={subtotal}

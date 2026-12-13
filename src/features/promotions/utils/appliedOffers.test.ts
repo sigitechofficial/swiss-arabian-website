@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import ar from "@/messages/ar.json";
 import { createTranslator } from "@/lib/i18n/messages";
 import type { PromotionApplied, PromotionSnapshotV1 } from "../types/promotions";
-import { appliedOfferRows, listedOfferSaving } from "./appliedOffers";
+import { appliedOfferRows, listedDeliveryOfferSaving, listedOfferSaving } from "./appliedOffers";
 
 const applied = (over: Partial<PromotionApplied>): PromotionApplied => ({
   kind: "AUTOMATIC",
@@ -88,6 +88,8 @@ describe("listedOfferSaving (D109)", () => {
     ]);
     // The bag's goods discount is 36: the listed offers cover it, so no second "Discount" row.
     expect(listedOfferSaving(data)).toBe(36);
+    // …and the delivery offer's saving is the delivery discount it lists (D137).
+    expect(listedDeliveryOfferSaving(data)).toBe(15);
   });
 });
 
