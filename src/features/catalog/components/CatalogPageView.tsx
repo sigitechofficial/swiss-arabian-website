@@ -39,6 +39,8 @@ export function CatalogPageView({
       {offerCode ? <OfferListHeader offer={offer} ended={false} /> : null}
       <ProductCatalogView
       keep={mode.keep}
+      // O5: the listing's own banner says the offer (one heading; the breadcrumb follows it).
+      banner={offer ? { title: offer.publicTitle, description: offer.shortMessage } : undefined}
       products={products}
       listingQuery={listingQuery}
       facets={facets}

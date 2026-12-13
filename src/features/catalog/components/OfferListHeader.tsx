@@ -12,19 +12,18 @@ import { OfferListNoIndex } from "./OfferListNoIndex";
  */
 export function OfferListHeader({ offer, ended }: { offer: OfferHeader | null; ended: boolean }) {
   const copy = useShopCopy();
-  const title = ended ? copy("catalog.offer.ended") : offer?.publicTitle?.trim();
+  // A live offer's title and short message are the listing's own banner (one heading); here only
+  // what it is and the way back. An ended offer has no listing: its sentence is the page heading.
   return (
     <header className="mx-auto mt-6 mb-2 flex max-w-[var(--content-max,80rem)] flex-col gap-2 px-[var(--chrome-edge,1rem)]" data-offer-list={offer?.campaignCode ?? ""}>
       <OfferListNoIndex />
-      {offer?.badge && !ended ? (
+      {ended ? (
+        <h1 className="m-0 font-[family-name:var(--font-display)] text-display leading-none font-medium tracking-[-0.03em] text-[#1a1a1a]">
+          {copy("catalog.offer.ended")}
+        </h1>
+      ) : offer?.badge ? (
         <p className="m-0 text-caption font-semibold tracking-[0.08em] text-copper uppercase">{offer.badge}</p>
       ) : null}
-      {title ? (
-        <h1 className="m-0 font-[family-name:var(--font-display)] text-display leading-none font-medium tracking-[-0.03em] text-[#1a1a1a]">
-          {title}
-        </h1>
-      ) : null}
-      {offer?.shortMessage && !ended ? <p className="m-0 text-body text-[#5e5852]">{offer.shortMessage}</p> : null}
       <LocaleLink className="w-fit text-label font-semibold text-copper underline underline-offset-4" href="/products">
         {copy("browseAll")}
       </LocaleLink>
