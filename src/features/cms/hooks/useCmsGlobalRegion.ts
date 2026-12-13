@@ -12,10 +12,9 @@ import {
   type CmsGlobalRegionSlug,
 } from "../api/cmsGlobalRegion.service";
 import type { CmsLink, CmsSection } from "../types/cmsHome.types";
-import { formatMoney } from "@/lib/format/money";
 import { useShopLocale } from "@/lib/i18n/ShopLocaleProvider";
-import { useMarketDelivery } from "@/features/markets/hooks/useMarketDelivery";
-import { fillAnnouncementTokens, type AnnouncementTokenValues } from "../utils/announcementTokens";
+import { fillContentMessage, type ContentTokenValues } from "../utils/contentTokens";
+import { useContentTokenValues } from "./useContentTokenValues";
 
 /**
  * A site-wide CMS region (announcement bar, footer) for the selected market.
@@ -60,10 +59,10 @@ function asLink(raw: unknown): CmsLink | null {
 
 /**
  * The market's announcement bar: only its messages (fixed texts could promise what it doesn't offer).
- * `{freeDeliveryThreshold}` in a message is the market's own amount (`announcementTokens.ts`); a
- * message naming a value the market lacks is left out.
+ * `{freeDeliveryThreshold}` / `{deliveryDays}` in a message are the market's own values
+ * (`contentTokens.ts`); a message naming a value the market lacks is left out.
  */
-export function parseAnnouncementBar(sections: CmsSection[], tokens: AnnouncementTokenValues = {}): AnnouncementBarContent {
+export function parseAnnouncementBar(sections: CmsSection[], tokens: ContentTokenValues = {}): AnnouncementBarContent {
   const data = (firstSectionOfType(sections, "ANNOUNCEMENT_BAR")?.data ?? {}) as {
     enabled?: boolean;
     messages?: Array<{ message?: string; link?: unknown }>;
@@ -76,7 +75,7 @@ export function parseAnnouncementBar(sections: CmsSection[], tokens: Announcemen
       ? []
       : (data.messages ?? []).flatMap((m) => {
           const written = m?.message?.trim();
-          const message = written ? fillAnnouncementTokens(written, tokens) : null;
+          const message = written ? fillContentMessage(written, tokens) : null;
           return message ? [{ message, link: asLink(m.link) }] : [];
         });
   return {
@@ -90,16 +89,13 @@ export function parseAnnouncementBar(sections: CmsSection[], tokens: Announcemen
 export function useAnnouncementBar(): AnnouncementBarContent {
   const { data } = useCmsGlobalRegion("announcement-bar");
   const locale = useShopLocale();
-  const { standardFreeOver, currency } = useMarketDelivery();
-  const threshold = standardFreeOver
-    ? formatMoney(standardFreeOver.threshold, currency, { locale, trimWholeAmounts: true })
-    : null;
+  const tokens = useContentTokenValues();
   const served = data?.page?.locale?.trim().toLowerCase().split(/[-_]/)[0] ?? "";
   const pageLanguage = locale.trim().toLowerCase().split(/[-_]/)[0] ?? "";
   const otherLanguage = served && served !== pageLanguage ? served : null;
   return useMemo(
-    () => ({ ...parseAnnouncementBar(data?.sections ?? [], { freeDeliveryThreshold: threshold }), otherLanguage }),
-    [data, threshold, otherLanguage],
+    () => ({ ...parseAnnouncementBar(data?.sections ?? [], tokens), otherLanguage }),
+    [data, tokens, otherLanguage],
   );
 }
 

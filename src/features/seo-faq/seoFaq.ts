@@ -1,3 +1,6 @@
+import { fillContentData } from "@/features/cms/utils/contentTokens";
+import { serverContentTokenValues } from "@/features/cms/utils/serverContentTokens";
+import type { ShopLocale } from "@/lib/i18n/locales";
 import { cache } from "react";
 import { apiGet } from "@/lib/api/apiClient";
 import { dir } from "@/lib/i18n/locales";
@@ -39,7 +42,8 @@ export const loadHomeFaq = cache(async (locale: string, zoneCode: string): Promi
       `/storefront/website/seo/home-faq?${qs.toString()}`,
       { skipAuth: true },
     );
-    return data?.faq ?? null;
+    // `{deliveryDays}` / `{freeDeliveryThreshold}` filled from the market (B13-4).
+    return data?.faq ? fillContentData(data.faq, await serverContentTokenValues(locale as ShopLocale, zoneCode)) : null;
   } catch {
     return null;
   }

@@ -6,6 +6,8 @@ import { CmsHomePageView } from "./CmsHomePageView";
 const home = vi.hoisted(() => ({ state: { status: "loading" } as PublishedHomeState }));
 
 vi.mock("../hooks/usePublishedHome", () => ({ usePublishedHome: () => home.state }));
+// The market's token values (B13-4) come from the market providers; none needed here.
+vi.mock("../hooks/useContentTokenValues", () => ({ useContentTokenValues: () => ({}) }));
 vi.mock("./LegacyHomeFallback", () => ({ LegacyHomeFallback: () => <div data-testid="legacy-home" /> }));
 vi.mock("./CmsSectionList", async () => {
   const { ContentText } = await import("@/lib/i18n/ContentLanguage");

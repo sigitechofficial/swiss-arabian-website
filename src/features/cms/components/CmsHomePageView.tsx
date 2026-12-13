@@ -4,6 +4,7 @@ import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import { useShopLocale } from "@/lib/i18n/ShopLocaleProvider";
 import { ContentLanguageProvider } from "@/lib/i18n/ContentLanguage";
 import { CmsSectionList } from "./CmsSectionList";
+import { useContentTokenValues } from "../hooks/useContentTokenValues";
 import { LegacyHomeFallback } from "./LegacyHomeFallback";
 import { usePublishedHome, type CmsHomeInitial } from "../hooks/usePublishedHome";
 
@@ -13,6 +14,7 @@ export function CmsHomePageView({ initial }: { initial?: CmsHomeInitial | null }
   const t = useShopCopy();
   const locale = useShopLocale();
   const home = usePublishedHome(initial);
+  const tokens = useContentTokenValues();
 
   if (home.status === "loading") {
     return (
@@ -52,7 +54,7 @@ export function CmsHomePageView({ initial }: { initial?: CmsHomeInitial | null }
       {/* A home served in the CMS fallback language: its own text reads in its own language and
           direction; the shop's labels inside keep the page's (B18-1). */}
       <ContentLanguageProvider contentLocale={result.page?.locale} pageLocale={locale}>
-        <CmsSectionList sections={result.sections} logUnknown />
+        <CmsSectionList sections={result.sections} logUnknown tokens={tokens} />
       </ContentLanguageProvider>
     </div>
   );

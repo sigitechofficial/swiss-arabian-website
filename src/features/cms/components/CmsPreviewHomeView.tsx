@@ -2,9 +2,10 @@ import { LocaleLink } from "@/lib/i18n/LocaleLink";
 import { routeTranslator } from "@/lib/i18n/routeLocale";
 import { loadCmsPreviewHome } from "../preview/loadPreviewHome";
 import { CmsSectionList } from "./CmsSectionList";
+import { serverContentTokenValues } from "../utils/serverContentTokens";
 
 export async function CmsPreviewHomeView() {
-  const [preview, { t }] = await Promise.all([loadCmsPreviewHome(), routeTranslator()]);
+  const [preview, { t, locale }] = await Promise.all([loadCmsPreviewHome(), routeTranslator()]);
 
   if (preview.status === "expired") {
     return (
@@ -22,6 +23,8 @@ export async function CmsPreviewHomeView() {
     );
   }
 
+  // Shown as shoppers will see it: tokens filled from the previewed market (B13-4).
+  const tokens = await serverContentTokenValues(locale, preview.zoneCode);
   return (
     <div data-cms-home="preview" data-zone={preview.zoneCode} data-locale={preview.languageCode}>
       <div className="sticky top-0 z-50 border-b border-[var(--line,#E7DDCB)] bg-[#2C241D] px-4 py-2 text-center text-sm text-white">
@@ -32,7 +35,7 @@ export async function CmsPreviewHomeView() {
         </LocaleLink>
       </div>
       {preview.status === "ready" ? (
-        <CmsSectionList sections={preview.result.sections} logUnknown />
+        <CmsSectionList sections={preview.result.sections} logUnknown tokens={tokens} />
       ) : (
         <div className="mx-auto max-w-xl px-4 py-16 text-center">
           <h1 className="text-xl font-semibold">{t("cms.preview.empty")}</h1>

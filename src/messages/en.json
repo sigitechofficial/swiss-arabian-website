@@ -2481,6 +2481,7 @@
   "checkout.method.redirectNote": "Completed on the provider’s secure page",
   "checkout.method.cardVia": "Card · {provider}",
   "checkout.delivery.etaRange": "Arrives in {min}–{max} working days",
+  "format.dayRange": "{min}–{max}",
   "checkout.delivery.etaDays": {
     "one": "Arrives in {count} working day",
     "other": "Arrives in {count} working days"

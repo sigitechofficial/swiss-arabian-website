@@ -5,7 +5,10 @@ const api = vi.hoisted(() => ({
   fetchSitePage: vi.fn(),
   fetchSitePagePreview: vi.fn(),
   fetchSitePages: vi.fn(),
+  // Fills {deliveryDays} / {freeDeliveryThreshold} (B13-4): no tokens in these pages.
+  withContentTokens: <P,>(page: P) => page,
 }));
+vi.mock("@/features/cms/utils/serverContentTokens", () => ({ serverContentTokenValues: async () => ({}) }));
 
 vi.mock("@/lib/seo/requestMarket", () => ({
   resolveRequestCatalogMarket: async () => ({ locale: "en", zoneCode: "UAE" }),

@@ -24,8 +24,10 @@ import {
   type SitePageKind,
   type SitePagePreview,
   type SitePagePreviewParams,
+  withContentTokens,
 } from "./api/sitePages.service";
 import { fixedPathForPage, isContactHandle } from "./utils/pickMarketPage";
+import { serverContentTokenValues } from "@/features/cms/utils/serverContentTokens";
 
 /**
  * Shared by /pages/[handle] and /policies/[handle] for every brand: loading,
@@ -59,7 +61,9 @@ async function load(
   const localeConfig = await serverLocaleConfig();
   if (preview) {
     // A saved version from an admin preview link: its own text, never indexed.
-    const page = await fetchSitePagePreview(preview, locale);
+    const saved = await fetchSitePagePreview(preview, locale);
+    // Shown as shoppers will see it: tokens filled from the market (B13-4).
+    const page = saved ? withContentTokens(saved, await serverContentTokenValues(locale, zoneCode)) : saved;
     return { locale, zoneCode, page, preview: page?.preview ?? null };
   }
   if (kind === "PAGE" && zoneCode) {

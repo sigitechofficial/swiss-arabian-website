@@ -256,7 +256,8 @@
       "promo.tag.code",
       "market.countryPrompt.close",
       "promotions.goals.more",
-      "promo.unlocksWithThis"
+      "promo.unlocksWithThis",
+      "format.dayRange"
     ],
     "sapil:account": [
       "authSlide1Kicker",
@@ -944,7 +945,8 @@
       "promo.tag.code",
       "market.countryPrompt.close",
       "promotions.goals.more",
-      "promo.unlocksWithThis"
+      "promo.unlocksWithThis",
+      "format.dayRange"
     ]
   }
 }

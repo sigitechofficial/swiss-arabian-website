@@ -6,6 +6,8 @@ import type { DeliveryMethodOption, OrderMethodSummary, PaymentMethodOption } fr
 import { isTabbyPaymentMethod } from "./tabby";
 import { isTamaraPaymentMethod } from "./tamara";
 import { isAmwalPaymentMethod } from "./amwal";
+import { deliveryDaysParts } from "@/lib/format/deliveryDays";
+import { DEFAULT_LOCALE } from "@/lib/i18n/locales";
 
 function titleCase(value: string): string {
   return value
@@ -145,17 +147,17 @@ export function paymentMethodNote(method: PaymentMethodOption, t: Translator = p
 
 // ─── Delivery ───────────────────────────────────────────────────────────────
 
-export function deliveryEta(method: DeliveryMethodOption, t: Translator = pageTranslator()): string {
-  const min = method.metadata?.estimatedMinDays;
-  const max = method.metadata?.estimatedMaxDays;
-  if (typeof min === "number" && typeof max === "number" && min !== max) {
-    return t("checkout.delivery.etaRange", { min, max });
-  }
-  const days = typeof max === "number" ? max : min;
-  if (typeof days === "number") {
-    return t("checkout.delivery.etaDays", { count: days });
-  }
-  return "";
+/** The method's estimate in the language's own sentence; numbers formatted by `lib/format/deliveryDays`. */
+export function deliveryEta(
+  method: DeliveryMethodOption,
+  t: Translator = pageTranslator(),
+  locale: string = DEFAULT_LOCALE,
+): string {
+  const estimate = { min: method.metadata?.estimatedMinDays, max: method.metadata?.estimatedMaxDays };
+  const parts = deliveryDaysParts(estimate, locale);
+  if (!parts) return "";
+  if (!parts.single) return t("checkout.delivery.etaRange", { min: parts.min, max: parts.max });
+  return t("checkout.delivery.etaDays", { count: Math.trunc(Number(estimate.max ?? estimate.min)) });
 }
 
 /**
