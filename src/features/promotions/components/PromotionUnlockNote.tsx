@@ -53,9 +53,12 @@ export function PromotionUnlockNote({
     currency,
     snapshot,
     offers,
+    basesDiffer,
   } = useFreeShippingBar();
   const t = useShopCopy();
   const hasOwn = useShopHasOwnText();
+  // UAE-G1075: what the gap counts, only when offer goals count another total.
+  const paidNote = basesDiffer ? t("promotions.basis.paid") : null;
   const [whoop, setWhoop] = useState(false);
   const wasFreeRef = useRef<boolean | null>(null);
 
@@ -111,7 +114,9 @@ export function PromotionUnlockNote({
   const barCopy = unlocked
     ? null
     : freeDelivery.state === "IN_PROGRESS"
-      ? t(spendKey, { amount: formatMoney(freeDelivery.remaining, currency), ...methodValues })
+      ? [t(spendKey, { amount: formatMoney(freeDelivery.remaining, currency), ...methodValues }), paidNote]
+          .filter(Boolean)
+          .join(" ")
       : (qualificationNotes[0] ?? null);
   const unlockedCopy = t(unlockedKey, methodValues);
   const shownKey = unlocked ? unlockedKey : freeDelivery.state === "IN_PROGRESS" ? spendKey : null;

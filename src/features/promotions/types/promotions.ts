@@ -334,6 +334,8 @@ export type ApplicablePromotions = {
   progress?: PromotionProgressRail | null;
   recommendations?: PromotionRecommendations | null;
   freeDelivery: BagFreeDelivery;
+  /** UAE-G1075: free delivery and offer goals count different totals in this bag (a code). */
+  basesDiffer?: boolean;
 };
 
 export const NO_FREE_DELIVERY: BagFreeDelivery = {
@@ -777,6 +779,7 @@ export function readApplicablePromotions(raw: unknown): ApplicablePromotions {
     progress: readProgressRail(data.progress),
     recommendations: readRecommendations(data.recommendations),
     freeDelivery: readBagFreeDelivery(data.freeDelivery),
+    basesDiffer: data.basesDiffer === true,
   };
 }
 

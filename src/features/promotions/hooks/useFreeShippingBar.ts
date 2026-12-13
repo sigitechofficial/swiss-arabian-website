@@ -41,5 +41,7 @@ export function useFreeShippingBar() {
     snapshot,
     offers: data?.offers ?? [],
     quotePending,
+    /** UAE-G1075: offer goals count another total in this bag (a code): say what this one counts. */
+    basesDiffer: Boolean(data?.basesDiffer),
   };
 }

@@ -160,6 +160,7 @@ export function SapilCartPage() {
     start: marketDelivery.standardFreeOver,
     currency: ship.currency ?? marketDelivery.currency ?? bag.currency,
     money,
+    basesDiffer: ship.basesDiffer,
   });
   const checkoutBusy = bag.syncing || bag.validating;
   // Points and gift cards are tenders: show the total, what they cover, then what is left to pay.
