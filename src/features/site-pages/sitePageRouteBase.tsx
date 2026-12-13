@@ -17,17 +17,16 @@ import {
 } from "@/features/catalog/components/CatalogJsonLd";
 import { getTranslator } from "@/lib/i18n/messages";
 import {
-  fetchSitePage,
   fetchSitePagePreview,
   fetchSitePages,
   type SitePage,
   type SitePageKind,
   type SitePagePreview,
   type SitePagePreviewParams,
-  withContentTokens,
 } from "./api/sitePages.service";
 import { fixedPathForPage, isContactHandle } from "./utils/pickMarketPage";
 import { serverContentTokenValues } from "@/features/cms/utils/serverContentTokens";
+import { fetchFilledSitePage, withContentTokens } from "./api/sitePageContent";
 
 /**
  * Shared by /pages/[handle] and /policies/[handle] for every brand: loading,
@@ -72,7 +71,7 @@ async function load(
     const fixedPath = fixedPathForPage(pages, handle);
     if (fixedPath) await permanentPageRedirect(fixedPath, locale, localeConfig);
   }
-  const page = await fetchSitePage(kind, handle, locale, zoneCode);
+  const page = await fetchFilledSitePage(kind, handle, locale, zoneCode);
   // A contact page this market does not publish (old links, other markets' menus): the market's
   // contact address, which always exists (UAE-G832). Temporary: publishing the page changes it.
   if (!page && kind === "PAGE" && isContactHandle(handle)) await temporaryPageRedirect("/contact", locale, localeConfig);
@@ -135,7 +134,7 @@ export async function SitePageRouteBase({
   // shown twice before).
   const contactDetails =
     page.templateSuffix?.includes("contact") && !stripHtml(page.bodyHtml)
-      ? await fetchSitePage(
+      ? await fetchFilledSitePage(
           "POLICY",
           "contact-information",
           locale,

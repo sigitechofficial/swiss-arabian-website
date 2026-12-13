@@ -1,9 +1,6 @@
 import { cache } from "react";
 import { apiGet } from "@/lib/api/apiClient";
 import { ApiClientError } from "@/lib/api/apiError";
-import { fillContentHtml, fillContentText, type ContentTokenValues } from "@/features/cms/utils/contentTokens";
-import { serverContentTokenValues } from "@/features/cms/utils/serverContentTokens";
-import type { ShopLocale } from "@/lib/i18n/locales";
 
 export type SitePageKind = "PAGE" | "POLICY";
 
@@ -47,26 +44,16 @@ export const fetchSitePage = cache(
       ...(zoneCode ? { zoneCode } : {}),
     });
     try {
-      const page = await apiGet<SitePage>(
+      return await apiGet<SitePage>(
         `/storefront/website/pages/${kind}/${encodeURIComponent(handle)}?${qs.toString()}`,
         { skipAuth: true },
       );
-      return page ? withContentTokens(page, await serverContentTokenValues(locale as ShopLocale, zoneCode)) : page;
     } catch (error) {
       if (error instanceof ApiClientError && error.status === 404) return null;
       throw error;
     }
   },
 );
-
-/**
- * The page's text with `{deliveryDays}` / `{freeDeliveryThreshold}` filled from its market (B13-4):
- * every page, policy, FAQ and contact details goes through `fetchSitePage`. A sentence naming a
- * value the market lacks is left out (`contentTokens.ts`).
- */
-export function withContentTokens<P extends Pick<SitePage, "title" | "bodyHtml">>(page: P, values: ContentTokenValues): P {
-  return { ...page, title: fillContentText(page.title, values), bodyHtml: fillContentHtml(page.bodyHtml ?? "", values) };
-}
 
 /** A saved version shown from a signed admin preview link (not live). */
 export type SitePagePreview = SitePage & {
