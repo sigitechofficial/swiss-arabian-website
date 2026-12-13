@@ -23,11 +23,32 @@ import {
 export function useUrlListingQuery(serverPage: number): {
   listingQuery: CatalogListingQuery;
   useServerListing: boolean;
+  /** O5: `?offer=<code>`: the product list of an offer without its own page. */
+  offerCode: string | null;
 } {
-  const listingQuery = parseCatalogListingParams(new URLSearchParams(useSearchParams()?.toString() ?? ""));
+  const params = new URLSearchParams(useSearchParams()?.toString() ?? "");
+  const listingQuery = parseCatalogListingParams(params);
+  const offerCode = params.get("offer")?.trim() || null;
   const useServerListing =
+    !offerCode &&
     !catalogListingHasActiveFilters(listingQuery) &&
     !listingQuery.sort &&
     listingQuery.page === serverPage;
-  return { listingQuery, useServerListing };
+  return { listingQuery, useServerListing, offerCode };
+}
+
+/** O5: the address parameters an offer's product list keeps on every filter, sort or page change. */
+export function offerListKeep(offerCode: string | null | undefined): Record<string, string> | undefined {
+  return offerCode ? { offer: offerCode } : undefined;
+}
+
+/**
+ * O5: the shop's product listing, or the product list of an offer (`?offer=<code>`), for every
+ * brand: which listing to load, the parameters it keeps, and whether the server's plain first
+ * page may stand in (never for an offer).
+ */
+export function productsListingMode<T>(offerCode: string | null | undefined, initialListing: T | null | undefined) {
+  return offerCode
+    ? { source: { kind: "offer" as const, code: offerCode }, keep: offerListKeep(offerCode), initialListing: null }
+    : { source: { kind: "products" as const }, keep: undefined, initialListing: initialListing ?? null };
 }

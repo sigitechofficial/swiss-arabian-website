@@ -19,11 +19,12 @@ export function CatalogPageViewFromUrl({
   initialListing,
   ...props
 }: WithServerPage<ComponentProps<typeof CatalogPageView>>) {
-  const { listingQuery, useServerListing } = useUrlListingQuery(serverPage);
+  const { listingQuery, useServerListing, offerCode } = useUrlListingQuery(serverPage);
   return (
     <CatalogPageView
       {...props}
       listingQuery={listingQuery}
+      offerCode={offerCode}
       initialListing={useServerListing ? initialListing : null}
     />
   );

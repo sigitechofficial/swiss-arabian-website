@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 const fetchCollectionProducts = vi.hoisted(() => vi.fn());
 const fetchProducts = vi.hoisted(() => vi.fn());
 const fetchCategoryProducts = vi.hoisted(() => vi.fn());
+const fetchOfferProducts = vi.hoisted(() => vi.fn());
 
 vi.mock("../api/catalog.service", () => ({
   CATALOG_PAGE_SIZE: 24,
@@ -10,6 +11,7 @@ vi.mock("../api/catalog.service", () => ({
   fetchCollectionProducts,
   fetchProducts,
   fetchCategoryProducts,
+  fetchOfferProducts,
 }));
 
 import { fetchCatalogListing } from "./fetchCatalogListing";
@@ -48,5 +50,12 @@ describe("fetchCatalogListing (F53: filters are never dropped)", () => {
     fetchCollectionProducts.mockResolvedValueOnce(listing);
     await fetchCatalogListing({ kind: "collection", slug: "trending" }, "URD1", { fragranceFamily: "rose", page: 1 });
     expect(fetchCollectionProducts.mock.calls[1][2]).toEqual({ fragranceFamily: "rose", page: 1, limit: 24 });
+  });
+
+  it("O5: an offer's product list asks the offer's listing with the same filters", async () => {
+    fetchOfferProducts.mockResolvedValue(listing);
+    await fetchCatalogListing({ kind: "offer", code: "HOME 50" }, "URD1", { sort: "price_asc", page: 1 });
+    expect(fetchOfferProducts).toHaveBeenCalledWith("HOME 50", "URD1", { sort: "price_asc", page: 1, limit: 24 }, undefined);
+    expect(fetchProducts).not.toHaveBeenCalled();
   });
 });

@@ -3,6 +3,7 @@ import {
   catalogKeys,
   fetchCategoryProducts,
   fetchCollectionProducts,
+  fetchOfferProducts,
   fetchProducts,
   type ProductListResult,
 } from "../api/catalog.service";
@@ -12,7 +13,9 @@ import type { CatalogListingFilters } from "../types/catalogFacets";
 export type CatalogListingSource =
   | { kind: "products" }
   | { kind: "collection"; slug: string; fallbackToProducts?: boolean }
-  | { kind: "category"; slug: string };
+  | { kind: "category"; slug: string }
+  /** O5: the product list of an offer without its own page (`/products?offer=<code>`). */
+  | { kind: "offer"; code: string };
 
 function requestListing(
   source: CatalogListingSource,
@@ -25,6 +28,9 @@ function requestListing(
   }
   if (source.kind === "collection") {
     return fetchCollectionProducts(source.slug, zoneCode, options, market);
+  }
+  if (source.kind === "offer") {
+    return fetchOfferProducts(source.code, zoneCode, options, market);
   }
   return fetchCategoryProducts(source.slug, zoneCode, options, market);
 }
@@ -62,7 +68,7 @@ export function catalogListingQueryKey(
   zoneCode: string | null | undefined,
   filters: CatalogListingFilters,
 ) {
-  const slug = source.kind === "products" ? null : source.slug;
+  const slug = source.kind === "products" ? null : source.kind === "offer" ? source.code : source.slug;
   const kind =
     source.kind === "collection" && source.fallbackToProducts
       ? "products"

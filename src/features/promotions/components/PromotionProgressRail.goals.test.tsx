@@ -121,6 +121,14 @@ describe("bag goals (owner 2026-12-13: free delivery line missing, offer line li
     expect(container.querySelector("a[data-goal=GWP_250]")?.getAttribute("href")).toBe("/~URD1/offers/GIFT%20SET");
   });
 
+  it("O5: an offer without its own page leads to its product list, under the market", () => {
+    const data = bag(inProgress) as { progress: { primary: Record<string, unknown> } };
+    data.progress.primary = { ...data.progress.primary, destination: { kind: "list", path: "/products?offer=HOME%2050" } };
+    api.data = data;
+    const { container } = show("drawer");
+    expect(container.querySelector("a[data-goal=GWP_250]")?.getAttribute("href")).toBe("/~URD1/products?offer=HOME%2050");
+  });
+
   it("no free-delivery goal in the market: only the offer goals", () => {
     api.data = bag({ state: "NONE" });
     const { container } = show("drawer");

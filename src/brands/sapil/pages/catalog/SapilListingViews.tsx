@@ -13,7 +13,8 @@ import {
   type ProductListResult,
 } from "@/features/catalog/api/catalog.service";
 import { useMarketDocument } from "@/features/catalog/hooks/useMarketDocument";
-import { useUrlListingQuery } from "@/features/catalog/hooks/useUrlListingQuery";
+import { productsListingMode, useUrlListingQuery } from "@/features/catalog/hooks/useUrlListingQuery";
+import { OfferListNoIndex } from "@/features/catalog/components/OfferListNoIndex";
 import type { CatalogListingQuery } from "@/features/catalog/types/catalogFacets";
 import type { ProductSummary } from "@/features/catalog/types/product";
 import { stripHtml } from "@/features/catalog/utils/catalogHtml";
@@ -36,6 +37,8 @@ import { pastelFor } from "../../components/catalog/listingModel";
 import { PriceEditHero, TierTabs } from "../../components/catalog/PriceEditHero";
 import { GridMessage, ProductGrid } from "../../components/catalog/ProductGrid";
 import { ShopHero } from "../../components/catalog/ShopHero";
+import { SapilStatePanel } from "../../components/states/SapilStatePanel";
+import { SapilLink } from "../../components/commerce/shared";
 import { useSapilListing } from "../../components/catalog/useSapilListing";
 import { productTile } from "../../components/product/productCardModel";
 import { formatSapilPrice } from "../../components/shared/money";
@@ -195,24 +198,48 @@ export function SapilShopView({
   initialListing,
   initialZoneCode,
   priceEdit,
+  offerCode = null,
 }: ListingProps & {
   /** `?under=99`: a price edit capped at this tier. */
   priceEdit?: number;
+  /** O5: `?offer=<code>`: the shop over an offer's own products, under its header. */
+  offerCode?: string | null;
 }) {
   const t = useSapilCopy();
   const { priceEditTiers } = useMarketMerchSettings();
   const ceiling = priceEdit != null && priceEditTiers.includes(priceEdit) ? priceEdit : undefined;
+  const mode = productsListingMode(offerCode, initialListing);
   const listing = useSapilListing({
-    source: { kind: "products" },
+    source: mode.source,
     listingQuery,
-    initialListing,
+    initialListing: mode.initialListing,
     initialZoneCode,
+    keep: mode.keep,
     ceiling,
     include: ceiling != null ? ["price", "collection", "family", "notes"] : undefined,
   });
   const explore = useKeepExploring({ products: listing.products, promos: true });
 
   if (ceiling != null) return <PriceEditView listing={listing} ceiling={ceiling} tiers={priceEditTiers} />;
+  // O5: the offer has ended, is not offered here, or names no product here.
+  if (offerCode && listing.offerEnded) {
+    return (
+      <>
+        <OfferListNoIndex />
+        <SapilStatePanel
+          title={t("offers.missingTitle")}
+          accent={t("offers.missingAccent")}
+          lead={t("offers.missingLead")}
+          actions={
+            <Button href="/products" LinkComponent={SapilLink}>
+              {t("offers.shopAll")}
+            </Button>
+          }
+        />
+      </>
+    );
+  }
+  const offer = offerCode ? listing.offer : null;
 
   // The hero follows the filters: one collection → that collection; otherwise every bottle.
   const collectionFacet = listing.toolbar.facets.find((f) => f.key === "houseCollection");
@@ -222,7 +249,11 @@ export function SapilShopView({
       : null;
   const crumbs: Crumb[] = [
     { label: t("catalog.home"), href: "/" },
-    ...(oneCollection ? [{ label: t("catalog.shop"), href: "/products" }, { label: oneCollection }] : [{ label: t("catalog.shop") }]),
+    ...(offerCode
+      ? [{ label: t("catalog.shop"), href: "/products" }, ...(offer?.publicTitle ? [{ label: offer.publicTitle }] : [])]
+      : oneCollection
+        ? [{ label: t("catalog.shop"), href: "/products" }, { label: oneCollection }]
+        : [{ label: t("catalog.shop") }]),
   ];
   const meta = listing.products
     ? listing.fromPrice != null && listing.total
@@ -237,10 +268,12 @@ export function SapilShopView({
     <CatalogRoot>
       <Wrap>
         <Breadcrumbs label={t("content.breadcrumb")} items={crumbs} LinkComponent={SapilLocaleLink} />
+        {/* O5: an offer's product list is a filter of the shop, not a page of its own. */}
+        {offerCode ? <OfferListNoIndex /> : null}
         <ShopHero
-          kind={oneCollection ? t("catalog.filterCollection") : t("catalog.shopKind")}
-          title={oneCollection ?? t("catalog.shopTitle")}
-          sub={oneCollection ? undefined : t("catalog.shopSub")}
+          kind={offer ? offer.badge || t("catalog.shopKind") : oneCollection ? t("catalog.filterCollection") : t("catalog.shopKind")}
+          title={offer?.publicTitle || (oneCollection ?? t("catalog.shopTitle"))}
+          sub={offer ? offer.shortMessage || undefined : oneCollection ? undefined : t("catalog.shopSub")}
           meta={meta}
           color={oneCollection ? pastelFor(collectionFacet?.selected[0] ?? "") : "butter"}
           images={imagesOf(listing.products)}
@@ -359,7 +392,7 @@ export function SapilShopViewFromUrl({
   initialListing,
   ...props
 }: Omit<ListingProps, "listingQuery"> & { serverPage: number }) {
-  const { listingQuery, useServerListing } = useUrlListingQuery(serverPage);
+  const { listingQuery, useServerListing, offerCode } = useUrlListingQuery(serverPage);
   const under = Number(useSearchParams()?.get("under") ?? "");
   const priceEdit = Number.isFinite(under) && under > 0 ? under : undefined;
   return (
@@ -367,6 +400,7 @@ export function SapilShopViewFromUrl({
       {...props}
       listingQuery={listingQuery}
       priceEdit={priceEdit}
+      offerCode={offerCode}
       // The server rendered the plain listing: never reuse it for a price edit.
       initialListing={useServerListing && priceEdit == null ? initialListing : null}
     />

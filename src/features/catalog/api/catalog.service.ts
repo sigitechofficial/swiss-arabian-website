@@ -1,7 +1,7 @@
 import type { ProductSeoPackage } from "@/lib/seo/productSeo";
 import type { SeoFaqContent } from "@/features/seo-faq/seoFaq";
 import type { CollectionSeoContent } from "@/features/seo-footer/collectionSeoTextView";
-import { apiGet } from "@/lib/api/apiClient";
+import { apiGet, shopperGet } from "@/lib/api/apiClient";
 import { productBadgeFromApi } from "../constants/productBadges";
 import { ApiClientError } from "@/lib/api/apiError";
 import {
@@ -49,6 +49,19 @@ export type ProductListResult = {
   pagination: CatalogPagination;
   /** Present once the listing API ships `data.facets`. */
   facets: StorefrontCatalogFacets | null;
+  /** O5: an offer's product list: the offer's own words for the page header. */
+  offer?: OfferListHeader | null;
+  /** O5: the offer is over, not offered here, or names no product here (the API's 404). */
+  offerEnded?: boolean;
+};
+
+/** O5: what the product list of an offer says about the offer (the server's words, page language). */
+export type OfferListHeader = {
+  campaignCode: string;
+  publicTitle: string;
+  shortMessage: string;
+  badge: string;
+  endsAt: string | null;
 };
 
 export const catalogKeys = {
@@ -80,7 +93,7 @@ export const catalogKeys = {
         : ([page, limit, "all"] as const)),
     ] as const,
   listing: (
-    kind: "products" | "collection" | "category",
+    kind: "products" | "collection" | "category" | "offer",
     slug: string | null,
     zoneCode: string | null | undefined,
     filters: CatalogListingFilters,
@@ -657,6 +670,39 @@ export async function fetchProducts(
     { skipAuth: true },
   );
   return mapProductList(data, page, limit);
+}
+
+/**
+ * O5: the shop's product listing over an offer's own products (same filters, sort, paging and
+ * cards as `fetchProducts`), with the offer's header. The shopper's sign-in is sent: an offer for
+ * members lists its pieces to them. A 404 (ended, not offered here, no product here) is an answer,
+ * not a failure: the page says the offer has ended instead of offering "Try again".
+ */
+export async function fetchOfferProducts(
+  code: string,
+  zoneCode?: string | null,
+  options?: CatalogListingFilters,
+  market?: StorefrontContextInput | null,
+): Promise<ProductListResult> {
+  const page = Math.max(1, options?.page ?? 1);
+  const limit = Math.max(1, options?.limit ?? CATALOG_PAGE_SIZE);
+  const qs = new URLSearchParams(contextQs(zoneCode, market));
+  applyCatalogListingParams(qs, { ...options, page, limit });
+  try {
+    const data = await shopperGet<ApiProductListData & { offer?: OfferListHeader | null }>(
+      `/storefront/promotions/offers/${encodeURIComponent(code)}/products?${qs}`,
+    );
+    return { ...mapProductList(data, page, limit), offer: data.offer ?? null, offerEnded: false };
+  } catch (error) {
+    if (error instanceof ApiClientError && error.status === 404) {
+      return {
+        ...mapProductList({} as ApiProductListData, page, limit),
+        offer: null,
+        offerEnded: true,
+      };
+    }
+    throw error;
+  }
 }
 
 /**
