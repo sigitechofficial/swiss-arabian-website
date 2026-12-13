@@ -25,7 +25,8 @@ export function deliveryPerks(
   returns: ReturnPromise | null = null,
 ): DeliveryPerk[] {
   const perks: DeliveryPerk[] = [];
-  const threshold = amount(promise?.freeDeliveryThreshold) ?? amount(market?.freeDeliveryThreshold);
+  // The standard method's own threshold (D87), as the bag and checkout apply it.
+  const threshold = amount(promise?.freeDeliveryThreshold) ?? amount(market?.standard?.freeDeliveryThreshold);
   if (threshold != null) perks.push({ kind: "free", threshold });
   const min = promise?.estimatedMinDays ?? market?.standard?.estimatedMinDays ?? null;
   const max = promise?.estimatedMaxDays ?? market?.standard?.estimatedMaxDays ?? null;

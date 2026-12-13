@@ -1,6 +1,7 @@
 "use client";
 
 import { ContentText, useContentLang } from "@/lib/i18n/ContentLanguage";
+import { canBuyNow } from "@/features/catalog/utils/productPrice";
 import { displayPriceTotal } from "@/features/catalog/utils/displayPrice";
 import { useProductDisplayPrices } from "@/features/promotions/hooks/useProductDisplayPrice";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
@@ -99,7 +100,8 @@ export function MoodWheel({ eyebrow, heading, spinLabel, moods }: { eyebrow: str
   const spin = () => spinTo(randomOther(current, moods.length), 5, 3.4);
 
   const mood = moods[current];
-  const sellable = mood.products.filter(({ product: p }) => p.isSellable !== false && p.price != null);
+  // What "Add all" adds: what can be bought now, by the shared rule (D85).
+  const sellable = mood.products.filter(({ product: p }) => canBuyNow(p));
   // "Add all" names what the cards show: each bottle's price for this shopper (the one rule, D56).
   const sum = displayPriceTotal(useProductDisplayPrices(sellable.map(({ product }) => product)));
 

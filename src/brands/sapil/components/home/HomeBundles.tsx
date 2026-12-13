@@ -1,6 +1,7 @@
 "use client";
 
 import { ContentText } from "@/lib/i18n/ContentLanguage";
+import { canBuyNow } from "@/features/catalog/utils/productPrice";
 import { displayPriceTotal } from "@/features/catalog/utils/displayPrice";
 import { useProductDisplayPrices } from "@/features/promotions/hooks/useProductDisplayPrice";
 import { useEffect, useId, useState, type CSSProperties } from "react";
@@ -28,7 +29,7 @@ export function useAddBundle() {
   const add = (key: string, products: HomeProduct[]) => {
     setAdded(key);
     for (const { product: p } of products) {
-      if (p.isSellable === false || p.price == null) continue;
+      if (!canBuyNow(p)) continue;
       void addToCart({
         sku: p.sku,
         variantId: p.variantId,
@@ -60,7 +61,7 @@ function BundleTotal({ products }: { products: HomeProduct[] }) {
 }
 
 const sellableAll = (products: HomeProduct[]) =>
-  products.length > 0 && products.every(({ product: p }) => p.isSellable !== false && p.price != null);
+  products.length > 0 && products.every(({ product: p }) => canBuyNow(p));
 
 const BUNDLE_TINTS = ["pink", "peach", "sand", "sand"] as const;
 

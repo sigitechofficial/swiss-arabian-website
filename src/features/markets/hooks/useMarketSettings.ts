@@ -39,7 +39,9 @@ export function marketSettingsOf(market: StorefrontMarket | null | undefined): M
   return {
     zoneCode: market.zoneCode,
     currencyCode: delivery?.currencyCode || market.defaultCurrencyCode || market.catalogContext?.currencyCode || null,
-    freeDeliveryThreshold: positive(delivery?.freeDeliveryThreshold),
+    // The standard delivery method's own "free over" (UAE-G449, D87): the threshold the bag and
+    // checkout apply and Swiss Arabian shows, never the lowest of all the market's methods.
+    freeDeliveryThreshold: positive(delivery?.standard?.freeDeliveryThreshold),
     cashOnDelivery: delivery?.cashOnDelivery ? Boolean(delivery.cashOnDelivery.available) : null,
     priceEditTiers: tiers,
   };

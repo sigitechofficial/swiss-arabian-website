@@ -3,6 +3,7 @@ import type { CmsSection, CmsSectionType } from "../types/cmsHome.types";
 import type { CmsLinkContext } from "../utils/resolveCmsLink";
 import { resolveCmsLink } from "../utils/resolveCmsLink";
 import { mapCmsProducts } from "../utils/mapCmsProduct";
+import { cmsSectionHeading } from "../utils/cmsSectionHeading";
 import { CmsHeroBanner } from "../components/sections/CmsHeroBanner";
 import { CmsHeroSlider } from "../components/sections/CmsHeroSlider";
 import { CmsImageBanner } from "../components/sections/CmsImageBanner";
@@ -122,12 +123,9 @@ export function renderCmsSection(
       case "FEATURED_COLLECTION": {
         const products = mapCmsProducts(data.products);
         if (!products.length) return null;
-        const heading =
-          typeof data.heading === "string" && data.heading.trim()
-            ? data.heading.trim()
-            : type === "FEATURED_COLLECTION"
-              ? "Featured Collection"
-              : "Products";
+        // The section's heading as the admin names it (D114): no English placeholder; with none
+        // written, the strip's own title in the page's language.
+        const heading = cmsSectionHeading(data);
         const viewAllHref =
           resolveCmsLink(asLink(data.link), linkContext) ||
           (type === "FEATURED_COLLECTION" ? "/collections" : "/products");
@@ -148,10 +146,7 @@ export function renderCmsSection(
         const products = mapCmsProducts(data.products);
         if (!products.length) return null;
         // No heading written: the strip's own title in the page's language.
-        const heading =
-          typeof data.heading === "string" && data.heading.trim()
-            ? data.heading.trim()
-            : undefined;
+        const heading = cmsSectionHeading(data);
         const viewAllHref =
           resolveCmsLink(asLink(data.link), linkContext) || "/products";
         return (
