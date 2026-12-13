@@ -32,7 +32,7 @@ describe("returnPromise: one return promise from the market's policy, both brand
   it("the page line and the structured data say the same number of days", () => {
     const facts = returnPromise(policy());
     expect(returnPromiseLine(facts, t as never)).toBe("pdp.returns.free:14");
-    expect(merchantReturnPolicy(policy(), "AE")).toMatchObject({ merchantReturnDays: 14 });
+    expect(merchantReturnPolicy(policy() as unknown as Parameters<typeof merchantReturnPolicy>[0], "AE")).toMatchObject({ merchantReturnDays: 14 });
   });
 
   it("Sapil's delivery notes carry the same promise", () => {

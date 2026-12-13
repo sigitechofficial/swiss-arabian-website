@@ -112,6 +112,11 @@ export async function getPaymentStatus(
 }
 
 const TERMINAL_SUCCESS = new Set(["PAID", "AUTHORIZED"]);
+
+/** The platform says the order is paid (or its payment authorized): nothing is left to pay. */
+export function isPaidStatus(status: string | null | undefined): boolean {
+  return TERMINAL_SUCCESS.has((status ?? "").toUpperCase());
+}
 /** Both payment guides list CANCELLED as terminal; the reference omitted it. */
 const TERMINAL_FAILURE = new Set(["FAILED", "DECLINED", "CANCELLED"]);
 

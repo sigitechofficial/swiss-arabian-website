@@ -7,10 +7,15 @@ const mocks = vi.hoisted(() => ({
   poll: vi.fn(),
   startPayment: vi.fn(),
   clear: vi.fn(),
+  status: vi.fn(),
 }));
 
 vi.mock("next/navigation", () => ({ useRouter: () => ({ replace: mocks.replace, push: mocks.push }) }));
-vi.mock("../api/orders.service", () => ({ pollUntilPaymentSettles: mocks.poll }));
+vi.mock("../api/orders.service", () => ({
+  pollUntilPaymentSettles: mocks.poll,
+  getPaymentStatus: mocks.status,
+  isPaidStatus: (status: string | null | undefined) => ["PAID", "AUTHORIZED"].includes((status ?? "").toUpperCase()),
+}));
 vi.mock("../utils/checkoutSession", () => ({
   clearPaymentState: mocks.clear,
   getStoredOrderId: () => "stored-order",
@@ -58,10 +63,27 @@ describe("useSettlePayment", () => {
 });
 
 describe("usePaymentRetry", () => {
+  beforeEach(() => {
+    mocks.status.mockResolvedValue({ orderPaymentStatus: "PENDING" });
+  });
+
+  it("never offers a retry on an order that is already paid: it goes to its confirmation (D135)", async () => {
+    mocks.status.mockResolvedValue({ orderPaymentStatus: "PAID" });
+    mocks.replace.mockClear();
+    const { result } = renderHook(() => usePaymentRetry({ queryOrderId: null, storedOrderId: "stored-order", gatewayReason: false }));
+    expect(result.current.canRetry).toBe(false);
+    await waitFor(() => expect(mocks.replace).toHaveBeenCalledWith(expect.stringContaining("/order-confirmation/stored-order")));
+    expect(result.current.canRetry).toBe(false);
+    mocks.startPayment.mockClear();
+    await act(() => result.current.retry());
+    expect(mocks.startPayment).not.toHaveBeenCalled();
+  });
+
   it("uses the stored order's methods and its number", async () => {
     mocks.startPayment.mockResolvedValue(undefined);
     const { result } = renderHook(() => usePaymentRetry({ queryOrderId: null, storedOrderId: "stored-order", gatewayReason: false }));
     expect(result.current.orderNumber).toBe("SP-1001");
+    await waitFor(() => expect(result.current.canRetry).toBe(true));
     await act(() => result.current.retry());
     expect(mocks.startPayment).toHaveBeenCalledWith("stored-order", expect.any(Function), {
       zonePaymentMethodId: "zpm",
@@ -74,6 +96,7 @@ describe("usePaymentRetry", () => {
     const { result } = renderHook(() => usePaymentRetry({ queryOrderId: "other", storedOrderId: "stored-order", gatewayReason: true }));
     expect(result.current.error).toEqual({ kind: "gateway" });
     expect(result.current.orderNumber).toBeNull();
+    await waitFor(() => expect(result.current.canRetry).toBe(true));
     mocks.startPayment.mockRejectedValue(new PaymentGatewayError());
     await act(() => result.current.retry());
     expect(mocks.startPayment).toHaveBeenCalledWith("other", expect.any(Function), {});
