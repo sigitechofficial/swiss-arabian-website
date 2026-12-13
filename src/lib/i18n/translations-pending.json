@@ -266,7 +266,8 @@
       "pdp.returns.free",
       "pdp.returns.window",
       "checkout.haveAccount",
-      "checkout.signIn"
+      "checkout.signIn",
+      "auth.bagMerged"
     ],
     "sapil:account": [
       "authSlide1Kicker",
@@ -969,7 +970,8 @@
       "pdp.returns.free",
       "pdp.returns.window",
       "checkout.haveAccount",
-      "checkout.signIn"
+      "checkout.signIn",
+      "auth.bagMerged"
     ]
   }
 }

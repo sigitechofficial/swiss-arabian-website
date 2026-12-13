@@ -1406,6 +1406,10 @@
   "auth.login.requestHeading": "Sign in with a code",
   "auth.login.codeSubtitle": "Enter the code we sent to {email}.",
   "auth.login.requestSubtitle": "We'll send a one-time code to your email or your verified mobile — no password needed.",
+  "auth.bagMerged": {
+    "one": "We added {count} item from before you signed in to your bag.",
+    "other": "We added {count} items from before you signed in to your bag."
+  },
   "auth.login.subtitle": "Sign in for faster checkout, your orders and rewards.",
   "auth.emailOrPhone": "Email or phone",
   "auth.identifierPlaceholder": "you@example.com or +{dial}…",

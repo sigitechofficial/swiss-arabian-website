@@ -1,5 +1,7 @@
 import { refreshCustomerScopedCaches } from "@/lib/auth/sessionCache";
 import { setSignedIn } from "@/lib/auth/token";
+import { toast } from "@/components/ui/Toaster";
+import { pageTranslator } from "@/lib/i18n/pageTranslator";
 import { insiderIdentify } from "@/lib/insider";
 import { useAuthStore, type StoreUser } from "@/stores/useAuthStore";
 import { useUiStore } from "@/stores/useUiStore";
@@ -41,6 +43,9 @@ export function applyAuthResult(result: AuthResult): StoreUser {
   useAuthStore.getState().setBootstrapped(true);
   stitchInsiderSession(result.customer);
   refreshCustomerScopedCaches();
+  // The guest bag was added to the account's bag: say so, never silently (D99).
+  const merged = result.bag?.mergedLines ?? 0;
+  if (merged > 0) toast(pageTranslator()("auth.bagMerged", { count: merged }), "info");
   return user;
 }
 

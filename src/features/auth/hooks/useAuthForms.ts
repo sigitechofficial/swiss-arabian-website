@@ -429,7 +429,7 @@ export function useRegisterForm(feedback?: AuthFeedback) {
       if (isSignupCompleted(result)) {
         // The first dashboard visit says "Welcome", not "Welcome back" (a new account).
         if (!result.claimedExistingAccount) markNewAccount(result.customer.id);
-        applyAuthResult({ token: result.token, customer: result.customer });
+        applyAuthResult({ token: result.token, customer: result.customer, bag: result.bag });
         refreshCustomerScopedCaches();
         say.notice("signedUp");
         router.push(returnTo);
@@ -514,7 +514,7 @@ export function useVerifyForm(feedback?: AuthFeedback) {
       // A valid code also signs in, so nobody types the password twice.
       const result = await confirmEmailVerification(email, values.code, { signIn: true });
       if (result.token && result.customer) {
-        applyAuthResult({ token: result.token, customer: result.customer });
+        applyAuthResult({ token: result.token, customer: result.customer, bag: result.bag });
         refreshCustomerScopedCaches();
         say.notice("emailVerifiedSignedIn");
         router.push(returnTo);
