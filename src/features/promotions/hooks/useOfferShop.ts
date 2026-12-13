@@ -51,6 +51,47 @@ export type OfferShopInBagLine = {
 
 export type OfferShopInBag = { filled: number; lines: OfferShopInBagLine[] };
 
+/**
+ * One place of the offer's tray (one per piece a group needs): a piece already in the bag (O1),
+ * a pick, or an empty place (`current`: the next one to fill). Both brands draw these.
+ */
+export type OfferTrayPlace = {
+  group: OfferShopGroup;
+  index: number;
+  bagPiece?: OfferShopInBagLine;
+  chosen?: OfferSelection;
+  current: boolean;
+};
+
+/** The tray: the bag's pieces take each group's first places, then the picks, then empty places. */
+export function offerTrayPlaces(
+  groups: OfferShopGroup[],
+  selections: OfferSelection[],
+  activeId: string | undefined,
+): OfferTrayPlace[] {
+  return groups.flatMap((group) => {
+    const inBag = (group.inBag?.lines ?? [])
+      .filter((line) => line.inStock)
+      .flatMap((line) => Array.from({ length: Math.max(1, line.quantity) }, () => line))
+      .slice(0, bagFilled(group));
+    const picks = selections
+      .filter((row) => row.groupId === group.id)
+      .flatMap((row) => Array.from({ length: Math.max(1, row.quantity) }, () => row));
+    const size = Math.max(group.requiredQuantity ?? 1, inBag.length, 1);
+    return Array.from({ length: size }, (_, index) => {
+      const bagPiece = inBag[index];
+      const chosen = index >= inBag.length ? picks[index - inBag.length] : undefined;
+      return {
+        group,
+        index,
+        ...(bagPiece ? { bagPiece } : {}),
+        ...(chosen ? { chosen } : {}),
+        current: activeId === group.id && !bagPiece && !chosen && index === inBag.length + picks.length,
+      };
+    });
+  });
+}
+
 /** How many of the group's places the bag already fills. */
 export function bagFilled(group: OfferShopGroup): number {
   return Math.max(0, group.inBag?.filled ?? 0);
@@ -444,6 +485,12 @@ export function useOfferShop(code: string) {
     selections.some((row) => row.groupId === groupId && row.sku === sku);
   const unfilled = shop ? shop.groups.filter((group) => !groupFilled(group)) : [];
   const activeId = unfilled[0]?.id ?? shop?.groups[0]?.id;
+  // QA-104: progress counts pieces ("Picked 1 of 3"); O1: the bag's pieces count like picks.
+  const required = (shop?.groups ?? []).reduce((sum, group) => sum + (group.requiredQuantity ?? 1), 0);
+  const picked = (shop?.groups ?? []).reduce(
+    (sum, group) => sum + Math.min(groupHave(group), group.requiredQuantity ?? 1),
+    0,
+  );
 
   return {
     status,
@@ -466,6 +513,12 @@ export function useOfferShop(code: string) {
     isSelected,
     unfilled,
     activeId,
+    required,
+    picked,
+    /** The tray's places, the same for every brand (O1). */
+    trayPlaces: shop ? offerTrayPlaces(shop.groups, selections, activeId) : [],
+    /** O1: bag pieces that count for the offer but can't be bought now ("Choose another piece"). */
+    goneFromBag: (shop?.groups ?? []).flatMap((group) => (group.inBag?.lines ?? []).filter((line) => !line.inStock)),
     /** Every group filled and the API says the bundle can be added. */
     ready: unfilled.length === 0 && Boolean(preview?.readyToAdd) && !adding,
     /** A newer quote is on its way: figures are the last ones (shown with a sweep). */

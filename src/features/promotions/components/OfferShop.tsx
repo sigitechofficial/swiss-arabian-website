@@ -27,7 +27,6 @@ export function OfferShop({ code }: { code: string }) {
   if (offer.status === "missing" || !offer.shop) return <p>This is not available in your market.</p>;
   const shop = offer.shop;
   const {
-    selections,
     productsBySku,
     currency,
     choose,
@@ -35,7 +34,6 @@ export function OfferShop({ code }: { code: string }) {
     addSelected,
     groupFilled,
     unfilled,
-    activeId,
     ready,
     subtotal,
     savingRows,
@@ -54,17 +52,7 @@ export function OfferShop({ code }: { code: string }) {
     .filter((part, index, parts): part is string => Boolean(part) && parts.indexOf(part) === index)
     .map((part, index, parts) => (index < parts.length - 1 ? part.replace(/[.。]$/u, "") : part))
     .join(" · ");
-  // QA-104: progress counts pieces ("Picked 1 of 3"), not the admin's group names in caps.
-  const required = shop.groups.reduce((sum, group) => sum + (group.requiredQuantity ?? 1), 0);
-  // O1: pieces already in the bag count, like picks.
-  const picked = shop.groups.reduce(
-    (sum, group) => sum + Math.min(offer.groupHave(group), group.requiredQuantity ?? 1),
-    0,
-  );
-  // O1: a bag piece that counts for the offer but can't be bought now.
-  const goneFromBag = shop.groups.flatMap((group) =>
-    (group.inBag?.lines ?? []).filter((line) => !line.inStock),
-  );
+  const { required, picked, goneFromBag } = offer;
   // QA-108: always say what is left and what it unlocks ("Add 2 more to unlock: Save 15% on the
   // bundle"), whatever other offers show; the disabled button points here.
   // QA-116: our own wording until the quote for these very picks is back; never the last quote's
@@ -95,28 +83,10 @@ export function OfferShop({ code }: { code: string }) {
               {/* QA-104/106: one tile per piece a group needs ("any 3 minis" = 3 tiles; a mixed set =
                   one per group), so every pick shows and each can be removed. */}
               <ol className="m-0 mt-3.5 flex list-none gap-3 overflow-x-auto p-0 pb-1">
-                {shop.groups.flatMap((group) => {
-                  // O1: the bag's own pieces take the first places ("In your bag"), then the picks.
-                  const inBag = (group.inBag?.lines ?? [])
-                    .filter((line) => line.inStock)
-                    .flatMap((line) => Array.from({ length: Math.max(1, line.quantity) }, () => line))
-                    .slice(0, offer.bagFilled(group));
-                  const picks = selections
-                    .filter((row) => row.groupId === group.id)
-                    .flatMap((row) => Array.from({ length: Math.max(1, row.quantity) }, () => row));
-                  const size = Math.max(group.requiredQuantity ?? 1, inBag.length, 1);
-                  return Array.from({ length: size }, (_, index) => ({
-                    group,
-                    bagPiece: inBag[index],
-                    chosen: index >= inBag.length ? picks[index - inBag.length] : undefined,
-                    index,
-                    firstEmpty: index === inBag.length + picks.length,
-                  }));
-                }).map(({ group, bagPiece, chosen, index, firstEmpty }) => {
+                {offer.trayPlaces.map(({ group, bagPiece, chosen, index, current }) => {
                   const product = chosen
                     ? productsBySku.get(`${group.id}:${chosen.sku}`)
                     : undefined;
-                  const current = activeId === group.id && !chosen && !bagPiece && firstEmpty;
                   if (bagPiece) {
                     return (
                       <li key={`${group.id}:${index}`} className="w-[5.75rem] shrink-0 min-[560px]:w-[7.25rem]" data-in-bag={bagPiece.sku}>

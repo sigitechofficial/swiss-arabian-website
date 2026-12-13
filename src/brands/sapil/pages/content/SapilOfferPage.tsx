@@ -93,12 +93,8 @@ export function SapilOfferPage({ code }: { code: string }) {
     .filter((part, index, parts): part is string => Boolean(part) && parts.indexOf(part) === index)
     .map((part, index, parts) => (index < parts.length - 1 ? part.replace(/[.。]$/u, "") : part))
     .join(" · ");
-  // QA-104: progress counts pieces, not the admin's group names.
-  const required = shop.groups.reduce((sum, group) => sum + (group.requiredQuantity ?? 1), 0);
-  // O1: pieces already in the bag count, like picks.
-  const picked = shop.groups.reduce((sum, group) => sum + Math.min(offer.groupHave(group), group.requiredQuantity ?? 1), 0);
-  // O1: a bag piece that counts for the offer but can't be bought now.
-  const goneFromBag = shop.groups.flatMap((group) => (group.inBag?.lines ?? []).filter((line) => !line.inStock));
+  // QA-104: progress counts pieces, not the admin's group names; O1: the bag's pieces count too.
+  const { required, picked, goneFromBag } = offer;
   // QA-108: always say what is left and what it unlocks; the disabled button points here.
   const progress =
     offer.unfilled.length === 0
@@ -112,24 +108,8 @@ export function SapilOfferPage({ code }: { code: string }) {
     <BusyAmount amount={value} currency={currency} busy={offer.pending} format={(n, c) => money(n, c)} />
   );
   // One tile per piece each group needs ("any 3" = 3 tiles), so every pick shows and can be removed.
-  // O1: the bag's own pieces take the first places ("In your bag"), then the picks.
-  const tiles = shop.groups.flatMap((group) => {
-    const inBag = (group.inBag?.lines ?? [])
-      .filter((line) => line.inStock)
-      .flatMap((line) => Array.from({ length: Math.max(1, line.quantity) }, () => line))
-      .slice(0, offer.bagFilled(group));
-    const picks = offer.selections
-      .filter((row) => row.groupId === group.id)
-      .flatMap((row) => Array.from({ length: Math.max(1, row.quantity) }, () => row));
-    const size = Math.max(group.requiredQuantity ?? 1, inBag.length, 1);
-    return Array.from({ length: size }, (_, index) => ({
-      group,
-      bagPiece: inBag[index],
-      chosen: index >= inBag.length ? picks[index - inBag.length] : undefined,
-      index,
-      firstEmpty: index === inBag.length + picks.length,
-    }));
-  });
+  // One tile per piece each group needs (shared with every brand: `offer.trayPlaces`).
+  const tiles = offer.trayPlaces;
 
   return (
     <Wrap as="section" className="w-full pt-[40px] pb-[88px] max-900:pt-[24px]">
@@ -154,9 +134,8 @@ export function SapilOfferPage({ code }: { code: string }) {
             className="rounded-[24px] bg-[linear-gradient(120deg,var(--sapil-p-pink)_0%,var(--sapil-p-peach)_60%,var(--sapil-p-butter)_100%)] px-[20px] py-[18px]"
           >
             <ol className="list-none flex gap-[12px] overflow-x-auto">
-              {tiles.map(({ group, bagPiece, chosen, index, firstEmpty }) => {
+              {tiles.map(({ group, bagPiece, chosen, index, current }) => {
                 const product = chosen ? offer.productsBySku.get(`${group.id}:${chosen.sku}`) : undefined;
-                const current = offer.activeId === group.id && !chosen && !bagPiece && firstEmpty;
                 const image = product?.image ? resolveCatalogImageUrl(product.image) : "";
                 if (bagPiece) {
                   const bagImage = bagPiece.imageUrl ? resolveCatalogImageUrl(bagPiece.imageUrl) : "";
