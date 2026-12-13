@@ -2,7 +2,6 @@
   "$comment": "Texts waiting for their translation, per language and message file (\"site\" = src/messages/<lang>.json, \"<brand>:<area>\" = src/brands/<brand>/i18n/messages/<lang>/<area>.json). This is the owner's content list: npm run i18n:check fails on a missing translation that is not listed here, and on a listed one that has been translated (remove it). Never machine-translate shop copy to empty it. Go-live gate: a language served by a production market has an empty list.",
   "ar": {
     "site": [
-      "addToBagShort",
       "pages.title.amwalConfirming",
       "pages.faq.description",
       "promo.toGo",
@@ -364,7 +363,6 @@
       "otherSavings"
     ],
     "sapil:product": [
-      "add",
       "added",
       "fewLeft",
       "lineLimit",
@@ -390,7 +388,6 @@
   },
   "fr": {
     "site": [
-      "addToBagShort",
       "pages.title.amwalConfirming",
       "pages.faq.comingSoon",
       "pages.ourStory.title",
