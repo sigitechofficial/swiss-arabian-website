@@ -89,6 +89,17 @@ describe("Sapil UI kit", () => {
     expect(onAdd).toHaveBeenCalled();
   });
 
+  it("ProductCard: a product without a picture shows the tile, never <img src=\"\"> (D76)", () => {
+    const { container, rerender } = render(<ProductCard name="Mini Rose" href="/p/mini-rose" image="" price="AED 60" />);
+    expect(container.querySelector("img")).toBeNull();
+    expect(container.querySelector("[data-no-image]")).not.toBeNull();
+    expect(screen.getByRole("link", { name: "View Mini Rose" })).toHaveAttribute("href", "/p/mini-rose");
+    rerender(<ProductCard name="Mini Rose" href="/p/mini-rose" image="   " price="AED 60" />);
+    expect(container.querySelector("img")).toBeNull();
+    rerender(<ProductCard name="Mini Rose" href="/p/mini-rose" image="/rose.webp" price="AED 60" />);
+    expect(container.querySelector("img")?.getAttribute("src")).toBe("/rose.webp");
+  });
+
   it("Price reads the was-price", () => {
     render(<Price value="AED 63" was="AED 90" />);
     expect(screen.getByText(/was/)).toBeInTheDocument();

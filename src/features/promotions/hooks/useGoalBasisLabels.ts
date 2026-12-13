@@ -17,7 +17,16 @@ export function useGoalBasisLabels(): { paid: string | null; goal: string | null
   return { paid: t("promotions.basis.paid"), goal: t("promotions.basis.goal") };
 }
 
-/** A goal counted in money (a minimum spend or a ladder step), not in pieces. */
+/**
+ * The progress lines the server measures in money: "spend X more" (a minimum spend or a ladder
+ * step, TIERED_SPEND) and an offer's free delivery (FREE_SHIPPING, which counts the goal basis like
+ * every offer). Bundles, piece counts, gift choices and conflicts count pieces or nothing, so they
+ * never say what money they count (local click-through 2026-12-13: "Add 1 more … (on product
+ * prices after discounts)" on a bundle).
+ */
+const MONEY_GOALS = new Set(["TIERED_SPEND", "FREE_SHIPPING"]);
+
+/** A goal counted in money (a minimum spend, a ladder step, an offer's free delivery). */
 export function isMoneyGoal(line: ProgressRailLine | null | undefined): boolean {
-  return Boolean(line && line.mechanic !== "QUANTITY" && !line.quantity && line.mechanic !== "CONFLICT");
+  return Boolean(line && !line.quantity && MONEY_GOALS.has(line.mechanic));
 }

@@ -13,7 +13,10 @@ import { Price } from "./Typography";
 export type ProductCardProps = {
   name: string;
   href: string;
-  /** image URL (rendered as <img>), or an element such as next/image filling its box */
+  /**
+   * image URL (rendered as <img>), or an element such as next/image filling its box. An empty URL
+   * (a product without a picture) shows the tile in its colour, never `<img src="">`.
+   */
   image: string | ReactNode;
   /** defaults to "{name} bottle" */
   imageAlt?: string;
@@ -122,8 +125,14 @@ export function ProductCard({
           className="absolute inset-0 w-full h-full block [&>img]:w-full [&>img]:h-full [&>img]:object-contain [&>img]:[transition:transform_.45s]"
         >
           {typeof image === "string" ? (
-            // eslint-disable-next-line @next/next/no-img-element -- presentational kit; pages may pass next/image instead
-            <img src={image} alt={imageAlt ?? `${name} bottle`} loading="lazy" className={PRODUCT_CARD_ZOOM[shape]} />
+            image.trim() ? (
+              // eslint-disable-next-line @next/next/no-img-element -- presentational kit; pages may pass next/image instead
+              <img src={image} alt={imageAlt ?? `${name} bottle`} loading="lazy" className={PRODUCT_CARD_ZOOM[shape]} />
+            ) : (
+              // D76: no picture, the tile alone (as the shop card): an empty src made React warn and the
+              // browser could fetch the page again; the link keeps its name from `viewLabel`.
+              <span aria-hidden="true" data-no-image="" />
+            )
           ) : (
             image
           )}
