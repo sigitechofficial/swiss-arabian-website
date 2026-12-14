@@ -8,7 +8,7 @@ import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import { checkoutError, checkoutNote } from "@/styles/checkoutChrome";
 import type { InlinePaymentSession } from "../../utils/startPayment";
 import { stripeCheckoutElementsOptions } from "../../utils/stripeCheckoutAppearance";
-import { submitCheckoutForm, useInlinePaymobCard } from "../../hooks/useInlinePaymobCard";
+import { placeOrderForPayment, submitCheckoutForm, useInlinePaymobCard } from "../../hooks/useInlinePaymobCard";
 import { StripeCardPaymentForm, StripeWalletPaymentForm } from "../StripeCardPaymentForm";
 import { usePaymobThreeDsModal } from "../PaymobThreeDsModal";
 
@@ -80,7 +80,7 @@ export function InlineMethodPayment({
             name={name}
             phone={phone}
             country={country}
-            onNeedOrder={submitCheckoutForm}
+            placeOrder={placeOrderForPayment}
           />
         ) : (
           <StripeCardPaymentForm

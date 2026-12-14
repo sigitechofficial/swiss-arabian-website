@@ -198,3 +198,44 @@ export function submitCheckoutForm() {
   const form = document.getElementById("checkout-form");
   if (form instanceof HTMLFormElement) form.requestSubmit();
 }
+
+/** Sent by the checkout when a submit has finished, whether or not it placed an order. */
+export const CHECKOUT_SUBMIT_ENDED_EVENT = "sa-checkout-submit-ended";
+
+export function announceCheckoutSubmitEnded() {
+  window.dispatchEvent(new CustomEvent(CHECKOUT_SUBMIT_ENDED_EVENT));
+}
+
+/** How long a wallet waits for the order; Apple Pay gives up on its own after about 30 s. */
+export const PLACE_ORDER_FOR_PAYMENT_LIMIT_MS = 25_000;
+
+/**
+ * Places the order from a payment that is already confirmed by the shopper (Apple Pay / Google Pay
+ * (Stripe)) and resolves with the order id to pay, or null when no order was placed (a missing
+ * field, a stock or price change, an error: the checkout shows why). The checkout says "pay now"
+ * with `sa-inline-pay` once the order is placed and its payment opened, and "submit ended" in any
+ * case; a submit that ended without `sa-inline-pay` placed nothing to pay.
+ */
+export function placeOrderForPayment(limitMs = PLACE_ORDER_FOR_PAYMENT_LIMIT_MS): Promise<string | null> {
+  return new Promise((resolve) => {
+    let settled = false;
+    const finish = (orderId: string | null) => {
+      if (settled) return;
+      settled = true;
+      window.removeEventListener("sa-inline-pay", onPay);
+      window.removeEventListener(CHECKOUT_SUBMIT_ENDED_EVENT, onEnded);
+      window.clearTimeout(timer);
+      resolve(orderId);
+    };
+    const onPay = (event: Event) => {
+      const orderId = (event as CustomEvent<{ orderId?: string }>).detail?.orderId;
+      finish(typeof orderId === "string" && orderId ? orderId : null);
+    };
+    // "Pay now" is sent a tick after the order is placed: let it arrive before deciding.
+    const onEnded = () => window.setTimeout(() => finish(null), 0);
+    const timer = window.setTimeout(() => finish(null), limitMs);
+    window.addEventListener("sa-inline-pay", onPay);
+    window.addEventListener(CHECKOUT_SUBMIT_ENDED_EVENT, onEnded);
+    submitCheckoutForm();
+  });
+}

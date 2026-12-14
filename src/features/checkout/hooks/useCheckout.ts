@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { announceCheckoutSubmitEnded } from "./useInlinePaymobCard";
 import { trackCheckoutStarted } from "@/lib/analytics/siteEvents";
 import { useQueryClient } from "@tanstack/react-query";
 import { clearCartId, getStoredCartId, readGuestToken } from "@/features/cart/utils/guestToken";
@@ -653,7 +654,7 @@ export function useCheckout(
   );
 
   // C.4 → C.7 — address, validate, place, pay.
-  const submitCheckout = useCallback(
+  const runSubmitCheckout = useCallback(
     async (values: CheckoutSubmitValues) => {
       if (!session) return;
       // The bag change is still being priced: pay once the new total is in.
@@ -1016,6 +1017,19 @@ export function useCheckout(
     void start(cartId, lines);
   }, [cartId, lines, start]);
 
+
+  // Every submit ends with an announcement, placed order or not, so a payment that waits for the
+  // order (Apple Pay / Google Pay (Stripe), confirmed before the order exists) never waits forever.
+  const submitCheckout = useCallback(
+    async (values: CheckoutSubmitValues) => {
+      try {
+        await runSubmitCheckout(values);
+      } finally {
+        announceCheckoutSubmitEnded();
+      }
+    },
+    [runSubmitCheckout],
+  );
 
   const dismissOrderChanges = useCallback(() => {
     setOrderChanges(null);
