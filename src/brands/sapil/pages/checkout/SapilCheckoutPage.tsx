@@ -77,7 +77,7 @@ import {
   useSapilMoneyParts,
 } from "../../components/commerce/shared";
 import { useLastKnown } from "@/components/ui/BusyContent";
-import { announceCheckoutSubmitEnded } from "@/features/checkout/hooks/useInlinePaymobCard";
+import { CHECKOUT_FORM_ID, WalletOrderPlacementProvider } from "@/features/checkout/context/WalletOrderPlacement";
 
 const EMAIL = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
 
@@ -229,11 +229,15 @@ export function SapilCheckoutPage() {
   function onSubmit(event: FormEvent<HTMLFormElement>) {
     if (!checkFields()) {
       event.preventDefault();
-      // No order: a wallet waiting on this submit (Apple Pay / Google Pay (Stripe)) answers now.
-      announceCheckoutSubmitEnded();
       return;
     }
     f.handleSubmit(event);
+  }
+
+  /** Apple Pay / Google Pay (Stripe) confirmed before the order exists: this page's checks, then the order. */
+  async function placeOrderForWallet(): Promise<string | null> {
+    if (!checkFields()) return null;
+    return f.placeOrderForWallet();
   }
 
   const setShippingField = (field: keyof CheckoutAddress, value: string) => {
@@ -462,13 +466,14 @@ export function SapilCheckoutPage() {
       : null;
 
   return (
-    <>
+    // Apple Pay / Google Pay (Stripe) inside the payment step ask the checkout for their order.
+    <WalletOrderPlacementProvider value={placeOrderForWallet}>
       <CheckoutTop />
       <Wrap className="grid grid-cols-[minmax(0,1.4fr)_minmax(280px,440px)] gap-[clamp(28px,4vw,48px)] items-start pb-[88px] max-900:flex max-900:flex-col max-900:items-stretch max-900:gap-[16px] max-900:pb-[56px]">
         <SummaryToggle open={f.summaryOpen} onToggle={() => f.setSummaryOpen((open) => !open)} total={payableText} />
         <div className="min-w-0 max-900:order-3">
           <GooglePlacesProvider>
-            <form id="checkout-form" noValidate onSubmit={onSubmit} className="flex flex-col gap-[20px]">
+            <form id={CHECKOUT_FORM_ID} noValidate onSubmit={onSubmit} className="flex flex-col gap-[20px]">
               <MissThisRow products={f.missThis} canAdd={f.canAddToOrder} onAdd={(product) => f.addFromCheckout(product)} />
               <DeliverySection
                 email={f.email}
@@ -684,6 +689,6 @@ export function SapilCheckoutPage() {
           }}
         />
       ) : null}
-    </>
+    </WalletOrderPlacementProvider>
   );
 }

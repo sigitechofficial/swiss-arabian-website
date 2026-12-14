@@ -68,7 +68,7 @@ import { isStripePaymentMethod, usesInlineCardForm } from "../utils/methodLabels
 import type { CheckoutTestData } from "../utils/checkoutTestData";
 import { questionSetKey, reconcileAnswers } from "../utils/checkoutQuestions";
 import { fieldControl, fieldLabel, formFieldProblems } from "../utils/fieldErrors";
-import { announceCheckoutSubmitEnded } from "./useInlinePaymobCard";
+import { CHECKOUT_FORM_ID } from "../context/WalletOrderPlacement";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import type { CheckoutAnswers, CheckoutQuestion } from "../types/checkout";
 
@@ -539,23 +539,26 @@ export function useCheckoutForm() {
     });
   }, [email, shipping, shippingParts, billing, billingSame, answers]);
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    // The form is `noValidate`: the browser's checks still decide what is missing, but the page says
-    // it in its own words under each field and in a summary, and moves to the first one (UAE-G883).
-    const form = event.currentTarget;
+  /**
+   * The form is `noValidate`: the browser's checks still decide what is missing, but the page says
+   * it in its own words under each field and in a summary, and moves to the first one (UAE-G883).
+   * True when nothing is missing.
+   */
+  function checkFormFields(form: HTMLFormElement): boolean {
     formRef.current = form;
     const problems = formFieldProblems(form);
     if (problems.length > 0) {
       setFieldErrors(Object.fromEntries(problems.map((problem) => [problem.name, copy(problem.key)])));
       setFieldLabels(Object.fromEntries(problems.map((problem) => [problem.name, fieldLabel(form, problem.name)])));
       fieldControl(form, problems[0]!.name)?.focus();
-      // No order: a wallet waiting on this submit (Apple Pay / Google Pay (Stripe)) answers now.
-      announceCheckoutSubmitEnded();
-      return;
+      return false;
     }
     setFieldErrors({});
-    void checkout.submitCheckout({
+    return true;
+  }
+
+  function submitValues() {
+    return {
       email,
       shipping,
       shippingParts,
@@ -563,7 +566,25 @@ export function useCheckoutForm() {
       // Billing has no phone field of its own — reuse the delivery contact.
       billing: billingSame ? undefined : { ...billing, phone: shipping.phone },
       answers,
-    });
+    };
+  }
+
+  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!checkFormFields(event.currentTarget)) return;
+    void checkout.submitCheckout(submitValues());
+  }
+
+  /**
+   * Places the order for a payment the shopper already confirmed in Apple Pay / Google Pay
+   * (Stripe): the same field checks and order placement as the Pay button, without the card form's
+   * checks (the wallet brings its card). Resolves with the order to pay, or null when none was
+   * placed (the checkout shows why).
+   */
+  async function placeOrderForWallet(): Promise<string | null> {
+    const form = formRef.current ?? document.getElementById(CHECKOUT_FORM_ID);
+    if (!(form instanceof HTMLFormElement) || !checkFormFields(form)) return null;
+    return checkout.submitCheckout(submitValues(), { walletConfirmed: true });
   }
 
   function addFromCheckout(product: CatalogProduct) {
@@ -596,6 +617,8 @@ export function useCheckoutForm() {
   return {
     hydrated,
     checkout,
+    /** Places the order for Apple Pay / Google Pay (Stripe) confirmed before it existed. */
+    placeOrderForWallet,
     /** Fields to fix, by form name (shown under each field and in the summary). */
     fieldErrors,
     fieldLabels,

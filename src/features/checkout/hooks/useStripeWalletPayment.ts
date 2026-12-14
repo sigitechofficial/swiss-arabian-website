@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useCheckoutElements } from "@stripe/react-stripe-js/checkout";
 import type { StripeExpressCheckoutElementConfirmEvent } from "@stripe/stripe-js";
+import { useWalletOrderPlacement, type PlaceWalletOrder } from "../context/WalletOrderPlacement";
 import { clearPaymentState } from "../utils/checkoutSession";
 import { checkoutHref } from "../utils/checkoutLocale";
 import {
@@ -20,19 +21,19 @@ import {
  * with the wallet event, then opens the order confirmation in the shopper's
  * language. The view renders the element and words `error` (a code, like card payments).
  *
- * With no order yet (the wallet confirmed before the order was placed), `placeOrder` places it
- * and the same wallet event pays it: the shopper's confirmation is never dropped. When no order
- * could be placed, the wallet sheet is told the payment failed (it never just times out with
- * "Payment Not Completed", Azure dev 2026-12-14) and the checkout shows why.
+ * With no order yet (the wallet confirmed before the order was placed), the checkout page places
+ * it (`WalletOrderPlacementProvider`) and the same wallet event pays it: the shopper's confirmation
+ * is never dropped. When no order could be placed in time, the wallet sheet is told the payment
+ * failed (it never just times out with "Payment Not Completed", Azure dev 2026-12-14) and the
+ * checkout shows why.
  */
 export function useStripeWalletPayment({
   orderId,
-  placeOrder,
   ...contactProps
 }: StripeContact & {
   orderId: string | null | undefined;
-  placeOrder?: () => Promise<string | null>;
 }) {
+  const placeOrder = useWalletOrderPlacement();
   const checkoutState = useCheckoutElements();
   const [error, setError] = useState<StripePayError | null>(null);
   const [busy, setBusy] = useState(false);
@@ -46,7 +47,7 @@ export function useStripeWalletPayment({
     const contact = resolveStripeContact(contactProps);
     setBusy(true);
     setError(null);
-    const payOrderId = orderId || (placeOrder ? await placeOrder() : null);
+    const payOrderId = orderId || (placeOrder ? await placeOrderInTime(placeOrder) : null);
     if (!payOrderId) {
       event.paymentFailed({ reason: "fail" });
       setBusy(false);
@@ -83,4 +84,27 @@ export function useStripeWalletPayment({
   }
 
   return { error, busy, pay };
+}
+
+/** How long a wallet waits for the order; Apple Pay gives up on its own after about 30 s. */
+export const WALLET_ORDER_LIMIT_MS = 25_000;
+
+/** The placed order, or null when none was placed (or not within the wallet's time). */
+export function placeOrderInTime(
+  placeOrder: PlaceWalletOrder,
+  limitMs = WALLET_ORDER_LIMIT_MS,
+): Promise<string | null> {
+  return new Promise((resolve) => {
+    const timer = window.setTimeout(() => resolve(null), limitMs);
+    placeOrder().then(
+      (orderId) => {
+        window.clearTimeout(timer);
+        resolve(orderId || null);
+      },
+      () => {
+        window.clearTimeout(timer);
+        resolve(null);
+      },
+    );
+  });
 }

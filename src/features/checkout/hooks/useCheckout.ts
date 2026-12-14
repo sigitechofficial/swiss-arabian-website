@@ -1,7 +1,6 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { announceCheckoutSubmitEnded } from "./useInlinePaymobCard";
 import { trackCheckoutStarted } from "@/lib/analytics/siteEvents";
 import { useQueryClient } from "@tanstack/react-query";
 import { clearCartId, getStoredCartId, readGuestToken } from "@/features/cart/utils/guestToken";
@@ -80,7 +79,6 @@ import {
   flagInlineCardIncomplete,
   inlineCardFormStatus,
   inlineCardIncomplete,
-  isWalletSubmit,
   setCheckoutUpdating,
   stripeServerUpdate,
 } from "../utils/inlineCardState";
@@ -103,6 +101,13 @@ const ORDER_CHANGED_CODES: ReadonlySet<string> = new Set([
 const TERMINAL_SESSION_STATUSES = new Set(["COMPLETED", "CANCELLED", "EXPIRED"]);
 
 export type CheckoutStatus = "idle" | "loading" | "ready" | "submitting" | "error";
+
+/**
+ * How a submit was started. `walletConfirmed`: the shopper already confirmed the payment in
+ * Apple Pay / Google Pay (Stripe), which brings its own card, so the card form's checks do not
+ * apply, and the wallet pays the placed order itself (Azure dev 2026-12-14).
+ */
+export type CheckoutSubmitOptions = { walletConfirmed?: boolean };
 
 export type CheckoutSubmitValues = {
   email: string;
@@ -657,7 +662,12 @@ export function useCheckout(
 
   // C.4 → C.7 — address, validate, place, pay.
   const runSubmitCheckout = useCallback(
-    async (values: CheckoutSubmitValues) => {
+    async (
+      values: CheckoutSubmitValues,
+      options: CheckoutSubmitOptions,
+      /** Set to the order whose payment is open on this page, once it is ready to be paid. */
+      outcome: { orderId: string | null },
+    ) => {
       if (!session) return;
       // The bag change is still being priced: pay once the new total is in.
       if (updatingRef.current) return;
@@ -682,6 +692,9 @@ export function useCheckout(
       }
 
       const confirmInlinePay = (orderId: string) => {
+        outcome.orderId = orderId;
+        // A wallet-confirmed submit is paid by the wallet that started it, with the result.
+        if (options.walletConfirmed) return;
         window.setTimeout(() => {
           window.dispatchEvent(new CustomEvent("sa-inline-pay", { detail: { orderId } }));
         }, 0);
@@ -705,7 +718,7 @@ export function useCheckout(
       const cardFormBlock = cardFormBlocksOrder({
         usesCardForm,
         covered,
-        walletConfirmed: isWalletSubmit(),
+        walletConfirmed: options.walletConfirmed === true,
         status: inlineCardFormStatus(),
         incomplete: inlineCardIncomplete(),
       });
@@ -1026,15 +1039,16 @@ export function useCheckout(
   }, [cartId, lines, start]);
 
 
-  // Every submit ends with an announcement, placed order or not, so a payment that waits for the
-  // order (Apple Pay / Google Pay (Stripe), confirmed before the order exists) never waits forever.
+  /**
+   * Places the order and opens its payment. Resolves with the order whose payment is open on this
+   * page (to be paid there), or null when none is: a missing choice, a price or stock change, an
+   * error (the checkout says why), or a payment that left the page (a hosted gateway).
+   */
   const submitCheckout = useCallback(
-    async (values: CheckoutSubmitValues) => {
-      try {
-        await runSubmitCheckout(values);
-      } finally {
-        announceCheckoutSubmitEnded();
-      }
+    async (values: CheckoutSubmitValues, options: CheckoutSubmitOptions = {}): Promise<string | null> => {
+      const outcome: { orderId: string | null } = { orderId: null };
+      await runSubmitCheckout(values, options, outcome);
+      return outcome.orderId;
     },
     [runSubmitCheckout],
   );
