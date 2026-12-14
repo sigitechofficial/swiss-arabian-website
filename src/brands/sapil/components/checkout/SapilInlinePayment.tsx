@@ -1,8 +1,7 @@
 "use client";
 
-import { WALLET_READY_LIMIT_MS } from "@/features/checkout/components/StripeCardPaymentForm";
 import { useFailureToast } from "@/components/ui/Toaster";
-import { useMemo, useEffect, useState } from "react";
+import { useMemo } from "react";
 import {
   CheckoutElementsProvider,
   ExpressCheckoutElement,
@@ -13,6 +12,7 @@ import type { PaymentSurface } from "@/features/checkout/components/checkout/Inl
 import { submitCheckoutForm, useInlinePaymobCard } from "@/features/checkout/hooks/useInlinePaymobCard";
 import { useStripeCardPayment } from "@/features/checkout/hooks/useStripeCardPayment";
 import { useStripeWalletPayment } from "@/features/checkout/hooks/useStripeWalletPayment";
+import { useWalletButton } from "@/features/checkout/hooks/useWalletButton";
 import { useTabbyCheckoutCard } from "@/features/checkout/hooks/useTabbyCheckoutCard";
 import type { InlinePaymentSession } from "@/features/checkout/utils/startPayment";
 import { stripeCheckoutElementsOptions } from "@/features/checkout/utils/stripeCheckoutAppearance";
@@ -141,37 +141,14 @@ function SapilStripeInlineWallet({
   // U115: a failed action is also a toast (the line on the page stays).
   useFailureToast(error ? sapilStripeErrorText(t, error, { inline: true }) : null, { inline: true });
   const apple = wallet === "apple_pay";
-  // Stripe draws no button when the wallet can't run here, and may never report back (Azure dev
-  // QA-3): say so instead of a blank space, as Swiss Arabian does.
-  const [walletReady, setWalletReady] = useState<boolean | null>(null);
-  useEffect(() => {
-    const timer = window.setTimeout(() => {
-      setWalletReady((ready) => (ready === null ? false : ready));
-    }, WALLET_READY_LIMIT_MS);
-    return () => window.clearTimeout(timer);
-  }, []);
+  // Shared with Swiss Arabian: the button's options, and Stripe's answer whether the wallet can run.
+  const { walletReady, options, onReady } = useWalletButton(wallet, 50);
   return (
     <div className="flex flex-col gap-[12px]">
       {error ? <ErrorNote>{sapilStripeErrorText(t, error, { inline: true })}</ErrorNote> : null}
       <ExpressCheckoutElement
-        options={{
-          buttonHeight: 50,
-          buttonType: { applePay: "plain", googlePay: "plain" },
-          buttonTheme: { applePay: "black", googlePay: "white" },
-          layout: { maxColumns: 1, maxRows: 1, overflow: "never" },
-          paymentMethodOrder: apple ? ["apple_pay"] : ["google_pay"],
-          paymentMethods: {
-            applePay: apple ? "always" : "never",
-            googlePay: apple ? "never" : "always",
-            link: "never",
-            paypal: "never",
-            amazonPay: "never",
-          },
-        }}
-        onReady={(event) => {
-          const available = event.availablePaymentMethods;
-          setWalletReady(Boolean(apple ? available?.applePay : available?.googlePay));
-        }}
+        options={options}
+        onReady={onReady}
         onConfirm={(event) => {
           void pay(event);
         }}
