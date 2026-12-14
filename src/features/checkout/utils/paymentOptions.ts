@@ -4,7 +4,12 @@ import { providerTextIn } from "./providerText";
 import type { TabbyPrescore } from "../hooks/useTabbyPrescore";
 import type { TamaraPrecheck } from "../hooks/useTamaraPrecheck";
 import type { PaymentMethodOption } from "../types/checkout";
-import { isStripePaymentMethod, paymentMethodNote } from "./methodLabels";
+import {
+  isPaymobCardMethod,
+  isPaymobWalletMethod,
+  isStripePaymentMethod,
+  paymentMethodNote,
+} from "./methodLabels";
 import {
   isTabbyPaymentMethod,
   tabbySnippetConfig,
@@ -73,9 +78,8 @@ export function paymentGroups(
   wallets: { apple: boolean; google: boolean } = { apple: true, google: true },
 ): PayGroup[] {
   const stripe = methods.find((method) => isStripePaymentMethod(method));
-  const paymob = methods.find(
-    (method) => method.providerCode?.toLowerCase() === "paymob",
-  );
+  // Paymob's card method (its card form); its Apple Pay / Google Pay method is a row of its own.
+  const paymob = methods.find((method) => isPaymobCardMethod(method));
   const used = new Set(
     [stripe?.zonePaymentMethodId, paymob?.zonePaymentMethodId].filter(Boolean),
   );
@@ -143,6 +147,9 @@ export function paymentGroups(
   for (const method of methods.filter(
     (m) => !used.has(m.zonePaymentMethodId),
   )) {
+    // Paymob's Apple Pay / Google Pay (paid on Paymob's page, D195): listed only when this device
+    // can pay with one of them, like Stripe's wallets (QA-57).
+    if (isPaymobWalletMethod(method) && !wallets.apple && !wallets.google) continue;
     otherRows.set(
       method,
       otherRow(method, tabbyPrescore, tabbyLang, tamaraPrecheck, t),
@@ -159,28 +166,37 @@ export function paymentGroups(
     ...methods.filter((m) => m.isDefault),
     ...methods.filter((m) => !m.isDefault),
   ];
+  // A row that offers several ways (Paymob's "Apple Pay / Google Pay") takes all of its slots, or
+  // none when a method ahead of it already offers one of them: a wallet is never listed twice.
   const taken = new Map<string, PayRow>();
   for (const method of priority) {
     for (const row of rowsOf(method)) {
-      const slot = paySlot(row);
-      if (!taken.has(slot)) taken.set(slot, row);
+      const slots = paySlots(row);
+      if (slots.every((slot) => !taken.has(slot))) {
+        for (const slot of slots) taken.set(slot, row);
+      }
     }
   }
   const rows: PayRow[] = [];
+  const listed = new Set<PayRow>();
   for (const slot of SHARED_SLOTS) {
     const row = taken.get(slot);
-    if (row)
+    if (row && !listed.has(row)) {
+      listed.add(row);
       rows.push(
-        row.kind === "method" ? { ...row, title: t("checkout.pay.card") } : row,
+        row.kind === "method" && paySlots(row)[0] === "card"
+          ? { ...row, title: t("checkout.pay.card") }
+          : row,
       );
+    }
   }
   for (const method of methods) {
     for (const row of rowsOf(method)) {
-      if (
-        !SHARED_SLOTS.includes(paySlot(row)) &&
-        taken.get(paySlot(row)) === row
-      )
+      const slots = paySlots(row);
+      if (!listed.has(row) && slots.every((slot) => taken.get(slot) === row)) {
+        listed.add(row);
         rows.push(row);
+      }
     }
   }
   return rows.length ? [{ id: "all", title: null, rows }] : [];
@@ -189,13 +205,14 @@ export function paymentGroups(
 /** Ways to pay that more than one provider can offer; each shows once, first in the list. */
 const SHARED_SLOTS = ["card", "apple_pay", "google_pay"];
 
-function paySlot(row: PayRow): string {
-  if (row.kind !== "method") return row.kind;
+function paySlots(row: PayRow): string[] {
+  if (row.kind !== "method") return [row.kind];
+  if (row.method && isPaymobWalletMethod(row.method)) return ["apple_pay", "google_pay"];
   const type = row.method?.methodType?.toUpperCase();
-  if (type === "CARD") return "card";
-  if (type === "APPLE_PAY") return "apple_pay";
-  if (type === "GOOGLE_PAY") return "google_pay";
-  return row.key;
+  if (type === "CARD") return ["card"];
+  if (type === "APPLE_PAY") return ["apple_pay"];
+  if (type === "GOOGLE_PAY") return ["google_pay"];
+  return [row.key];
 }
 
 function otherRow(
@@ -244,6 +261,6 @@ function otherRow(
 
 export function defaultRowKey(method: PaymentMethodOption): string {
   if (isStripePaymentMethod(method)) return "card@stripe";
-  if (method.providerCode?.toLowerCase() === "paymob") return "card@paymob";
+  if (isPaymobCardMethod(method)) return "card@paymob";
   return method.zonePaymentMethodId;
 }

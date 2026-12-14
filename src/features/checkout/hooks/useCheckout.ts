@@ -53,6 +53,7 @@ import {
   storeZonePaymentMethodId,
 } from "../utils/checkoutSession";
 import {
+  isPaymobCardMethod,
   isStripePaymentMethod,
   pickDefaultPaymentMethod,
   usesHostedRedirect,
@@ -558,8 +559,17 @@ export function useCheckout(
     setInlinePayment(null);
   }, [paymentMethods, selectedPaymentId]);
 
-  // Prepare the inline card form when the session, provider or total changes.
-  const inlineProvider = session?.selectedPaymentMethod?.providerCode?.toLowerCase() ?? "";
+  // Prepare the inline card form when the session, provider or total changes. Only a method with a
+  // card form has one: Paymob's Apple Pay / Google Pay is paid on Paymob's page (D195).
+  const selectedForForm = session?.selectedPaymentMethod ?? null;
+  const inlineProvider =
+    selectedForForm &&
+    usesInlineCardForm({
+      providerCode: selectedForForm.providerCode ?? "",
+      methodCode: selectedForForm.methodCode ?? "",
+    })
+      ? (selectedForForm.providerCode?.toLowerCase() ?? "")
+      : "";
   const inlineTotal = Number(session?.totalsEstimate?.total ?? 0);
   useEffect(() => {
     const provider = inlineProvider;
@@ -732,7 +742,7 @@ export function useCheckout(
         preparedRef.current &&
         payment &&
         ((isStripePaymentMethod(payment) && preparedRef.current.provider === "stripe") ||
-          (payment.providerCode?.toLowerCase() === "paymob" && preparedRef.current.provider === "paymob"))
+          (isPaymobCardMethod(payment) && preparedRef.current.provider === "paymob"))
           ? preparedRef.current
           : null;
 
