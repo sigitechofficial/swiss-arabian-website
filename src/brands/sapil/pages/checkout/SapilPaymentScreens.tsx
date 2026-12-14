@@ -32,7 +32,7 @@ export function SapilCheckoutStateShell({ children }: { current?: string; childr
   );
 }
 
-/** Sapil spinner: navy ring on the paper card, announced politely. */
+/** Sapil spinner: blue ring on the paper card, announced politely. */
 export function SapilCheckoutSpinner({ eyebrow, title, body }: { eyebrow?: string; title: string; body?: string }) {
   return (
     <section className="text-center py-[24px]" aria-live="polite" aria-busy="true">

@@ -889,6 +889,7 @@
       "subs.renewal.held.noSavedCard",
       "subs.auth.hintAmount",
       "subs.auth.alreadySettled",
+      "subs.auth.cannotCompleteHere",
       "landing.hero.previousSlide",
       "landing.hero.slides",
       "landing.hero.goToSlide",

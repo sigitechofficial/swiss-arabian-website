@@ -318,7 +318,7 @@ const CHIP: Partial<Record<OfferIcon, string>> = {
   code: "bg-sapil-p-sage",
 };
 
-/** The navy stamp: "up to 15% off", or the number of offers. On the entry card and in the sheet's band. */
+/** The blue stamp: "up to 15% off", or the number of offers. On the entry card and in the sheet's band. */
 function OfferStamp({
   stamp,
   count,

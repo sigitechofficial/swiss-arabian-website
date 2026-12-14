@@ -32,7 +32,7 @@ export type ProductCardProps = {
   discountPercent?: number;
   /** two pill tags, e.g. ["EDP", "Unisex"] */
   tags?: ReactNode[];
-  /** navy tags (note-search hits, `.card-tags.hit`) */
+  /** blue tags (note-search hits, `.card-tags.hit`) */
   tagsHighlighted?: boolean;
   /** scent family line, e.g. "Fruity · Strawberry · Pineapple" (`.card-fam`) */
   family?: ReactNode;
@@ -157,11 +157,11 @@ export function ProductCard({
               addText
                 ? cx(
                     "absolute end-[12px] bottom-[12px] z-[4] h-[36px] min-w-[64px] px-[16px] rounded-full hidden max-749:inline-flex items-center justify-center text-[13px] font-[600] text-sapil-white shadow-[0_6px_14px_-8px_rgba(20,40,80,.55)] [transition:background_.2s,transform_.18s] active:[transform:scale(.95)]",
-                    "border border-sapil-logo-blue bg-sapil-logo-blue hover:bg-sapil-white hover:text-sapil-logo-blue",
+                    "border border-sapil-accent bg-sapil-accent hover:bg-sapil-white hover:text-sapil-accent",
                   )
                 : cx(
                     "absolute end-[14px] bottom-[14px] z-[4] w-[48px] h-[48px] rounded-full hidden max-749:grid place-items-center [transition:background_.2s,color_.2s] [&_svg]:w-[20px] [&_svg]:h-[20px]",
-                    "bg-sapil-logo-blue text-sapil-white border border-sapil-logo-blue hover:bg-sapil-white hover:text-sapil-logo-blue",
+                    "bg-sapil-accent text-sapil-white border border-sapil-accent hover:bg-sapil-white hover:text-sapil-accent",
                   )
             }
           >

@@ -70,7 +70,7 @@ describe("CMS subscription plans section", () => {
   });
 
   it("shows the live monthly total, the programme name and the editor's wording by plan code", async () => {
-    renderSection({ plans: [{ id: "MONTHLY_65", benefits: ["Free atomizer"], ctaLabel: "Join now" }] });
+    renderSection({ plans: [{ planCode: "MONTHLY_65", benefits: ["Free atomizer"], ctaLabel: "Join now" }] });
     expect(await screen.findByText(`${aed("75.00")}`)).toBeInTheDocument();
     expect(screen.getByText("Scent Club")).toBeInTheDocument();
     expect(screen.getByText("Free atomizer")).toBeInTheDocument();
@@ -91,6 +91,58 @@ describe("CMS subscription plans section", () => {
     const { container } = renderSection();
     expect(container).toBeEmptyDOMElement();
     expect(api.getSubscriptionSettings).not.toHaveBeenCalled();
+  });
+
+  it("shows only the chosen live plans, in the editor's order", async () => {
+    api.listSubscriptionPlans.mockResolvedValue([
+      plan,
+      { ...plan, planCode: "QUARTERLY", name: "Quarterly" },
+      { ...plan, planCode: "YEARLY", name: "Yearly" },
+    ]);
+    renderSection({
+      planSelection: "CHOSEN",
+      plans: [
+        { planCode: "YEARLY", badgeLabel: "Best value" },
+        { planCode: "NOT_LIVE_HERE" },
+        { planCode: "MONTHLY_65" },
+      ],
+    });
+    expect(await screen.findByText("Yearly")).toBeInTheDocument();
+    const names = screen
+      .getAllByRole("link")
+      .map((link) => link.getAttribute("href"));
+    expect(names).toEqual(["/subscriptions/YEARLY", "/subscriptions/MONTHLY_65"]);
+    expect(screen.queryByText("Quarterly")).not.toBeInTheDocument();
+    expect(screen.getByText("Best value")).toBeInTheDocument();
+  });
+
+  it("hides the section when none of the chosen plans is live in the market", async () => {
+    const { container } = renderSection({ planSelection: "CHOSEN", plans: [{ planCode: "NOT_LIVE_HERE" }] });
+    await waitFor(() => expect(api.listSubscriptionPlans).toHaveBeenCalled());
+    await waitFor(() => expect(container).toBeEmptyDOMElement());
+  });
+
+  it("ignores cards saved before plans were picked (no plan code)", () => {
+    const cards = toLandingPlanCards([plan], englishTranslator, [
+      { id: "plan-abc123", name: "Typed name", displayPrice: "AED 1" } as never,
+    ]);
+    expect(cards).toEqual([
+      expect.objectContaining({ id: "MONTHLY_65", name: "Monthly", description: "From the plan" }),
+    ]);
+    expect(toLandingPlanCards([plan], englishTranslator, [{ id: "x" } as never], "CHOSEN")).toEqual([]);
+  });
+
+  it("lists the plan's own box line and highlights unless the editor wrote benefits", () => {
+    const withLines = { ...plan, boxContents: "One 10 ml atomizer", highlights: ["Skip any month"] };
+    expect(toLandingPlanCards([withLines], englishTranslator)[0]?.benefits).toEqual([
+      "One 10 ml atomizer",
+      "Skip any month",
+    ]);
+    expect(
+      toLandingPlanCards([withLines], englishTranslator, [{ planCode: "MONTHLY_65", benefits: ["Free gift"] }])[0]
+        ?.benefits,
+    ).toEqual(["Free gift"]);
+    expect(toLandingPlanCards([plan], englishTranslator)[0]?.benefits).toBeNull();
   });
 
   it("words cards from messages in the page's language", () => {

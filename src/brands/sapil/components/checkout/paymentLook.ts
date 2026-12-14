@@ -6,7 +6,7 @@ export const SAPIL_FIELD = {
   ink2: "#4a443d",
   muted: "#6f665b",
   line: "#d6cdc0",
-  accent: "#16305c",
+  accent: "#005696",
   sale: "#9a3b2a",
   card: "#fffdfa",
 };

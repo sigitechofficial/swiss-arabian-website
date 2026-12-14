@@ -276,11 +276,15 @@ export const storyCta =
 
 export const plansSection = `${sectionBlock} bg-[var(--cream-2,#f3ebda)]`;
 
+/**
+ * Up to three cards a row, centred: one or two plans sit in the middle instead of leaving
+ * empty columns, and a last row of four to six plans is centred too.
+ */
 export const plansGrid =
-  "grid grid-cols-3 items-stretch gap-6 max-[900px]:mx-auto max-[900px]:max-w-[460px] max-[900px]:grid-cols-1";
+  "flex flex-wrap items-stretch justify-center gap-6 max-[900px]:mx-auto max-[900px]:max-w-[460px]";
 
 export const planCard =
-  "flex flex-col gap-2 rounded-[4px] bg-white p-[clamp(1.25rem,2.1vw,1.85rem)] shadow-[0_10px_30px_rgba(60,40,25,0.05)] transition-[transform,box-shadow] duration-300 hover:-translate-y-1 hover:shadow-[0_20px_44px_rgba(60,40,25,0.08)]";
+  "flex basis-[calc((100%-3rem)/3)] flex-col gap-2 rounded-[4px] max-[900px]:basis-full bg-white p-[clamp(1.25rem,2.1vw,1.85rem)] shadow-[0_10px_30px_rgba(60,40,25,0.05)] transition-[transform,box-shadow] duration-300 hover:-translate-y-1 hover:shadow-[0_20px_44px_rgba(60,40,25,0.08)]";
 
 export const planCardFeatured =
   "shadow-[0_24px_56px_rgba(60,40,25,0.1)] max-[900px]:order-first";

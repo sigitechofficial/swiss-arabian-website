@@ -230,6 +230,8 @@ export type SubscriptionPaymentMethod = {
   wallet?: string | null;
   /** D201: the card as every page names it, per language: "Apple Pay · Visa •••• 4242". */
   labels?: Readonly<Record<string, string>> | null;
+  /** The expiry month is over (on the agreement's clock): the card can no longer be charged. */
+  expired?: boolean;
 };
 
 export type PaymentRecoveryStatus =
@@ -249,7 +251,11 @@ export type SubscriptionPaymentRecovery = {
   customerActionRequired: boolean;
   retriesRemaining: number | null;
   nextAutomaticRetryAt: string | null;
+  /** Why the month's last attempt failed (FAILED / RETRY_SCHEDULED), as a code. */
+  failureReason?: PaymentFailureReason | null;
 };
+
+export type PaymentFailureReason = "CARD_EXPIRED" | "CARD_DECLINED" | "INSUFFICIENT_FUNDS" | "CARD_UNAVAILABLE" | "OTHER";
 
 export type RenewalHeldReason =
   | "CARD_UNUSABLE"

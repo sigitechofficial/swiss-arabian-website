@@ -8,7 +8,7 @@ type TileOffer = DiscoveryOffer & { image?: { url: string; alt?: string | null }
 
 /**
  * An offer in the Sapil collection grid (QA-103, the owner: a designed card, not a flat box): the
- * slot and corners of a product card, the offer's picture (or Sapil's navy with a soft pattern), one
+ * slot and corners of a product card, the offer's picture (or the Sapil blue with a soft pattern), one
  * big benefit, the rule in one line, "Applied automatically in your bag" and a solid "Shop the offer"
  * button. The same data and words as Swiss Arabian's PromotionCampaignTile (the server's, in the
  * shopper's language), drawn in Sapil's design. On phones it spans both columns.
