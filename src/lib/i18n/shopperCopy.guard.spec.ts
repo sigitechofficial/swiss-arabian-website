@@ -128,8 +128,7 @@ const PAYMENT_NAMES = [
   "STC Pay",
   "Visa, Mastercard",
   "Visa, Mastercard, Amex",
-  "Stripe · Visa, Mastercard, Amex",
-  "Paymob · Visa, Mastercard, Amex, Jaywan",
+  "Visa, Mastercard, Amex, Jaywan",
 ];
 
 /**

@@ -22,7 +22,7 @@ const split = {
   parts: [
     { type: "card", label: "Card ending 4242", amount: "96.00", currency: "AED", points: null, cardLast4: "4242", giftCardMaskedCode: null, state: "done" },
     { type: "gift_card", label: "Gift card ••••N5D5", amount: "100.00", currency: "AED", points: null, cardLast4: null, giftCardMaskedCode: "••••N5D5", state: "done" },
-    { type: "points", label: "500 reward points", amount: "5.00", currency: "AED", points: "500", cardLast4: null, giftCardMaskedCode: null, state: "pending" },
+    { type: "points", label: "500 reward points", amount: "5.00", currency: "AED", points: "500", cardLast4: null, paidWith: null, giftCardMaskedCode: null, state: "pending" },
   ],
 };
 
@@ -105,7 +105,7 @@ describe("refund points label", () => {
   it("groups thousands", () => {
     expect(
       refundPartText(
-        { type: "points", amount: "10.00", currency: "AED", points: "1000.0000", cardLast4: null, giftCardMaskedCode: null, state: "done" },
+        { type: "points", amount: "10.00", currency: "AED", points: "1000.0000", cardLast4: null, paidWith: null, giftCardMaskedCode: null, state: "done" },
         "AED",
       ),
     ).toBe("1,000 points");
@@ -116,7 +116,7 @@ describe("exchange credit refund part", () => {
   it("names the original order's payment", () => {
     expect(
       refundPartText(
-        { type: "original_order", amount: "80.00", currency: "AED", points: null, cardLast4: null, giftCardMaskedCode: null, state: "pending" },
+        { type: "original_order", amount: "80.00", currency: "AED", points: null, cardLast4: null, paidWith: null, giftCardMaskedCode: null, state: "pending" },
         "AED",
       ),
     ).toMatch(/to how you paid for your original order$/);
