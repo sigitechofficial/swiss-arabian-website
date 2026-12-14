@@ -125,6 +125,8 @@ const PAYMENT_NAMES = [
   "Paymob",
   "Apple Pay",
   "Google Pay",
+  // Paymob's one wallet method (D195): both brand names joined, the same in every language.
+  "Apple Pay / Google Pay",
   "STC Pay",
   "Visa, Mastercard",
   "Visa, Mastercard, Amex",

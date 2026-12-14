@@ -168,7 +168,7 @@ export function CheckoutPayment({
                               aria-label={row.title}
                               aria-describedby={row.sub ? `pay-opt-note-${row.key}` : undefined}
                             />
-                            {row.wallet ? <WalletMark kind={row.wallet} /> : null}
+                            {row.wallets?.map((kind) => <WalletMark key={kind} kind={kind} />)}
                             {row.tabby !== undefined ? <TabbyLogo /> : null}
                             {row.tamara !== undefined ? <span className={pdpPayMarkTamara} aria-hidden="true">tamara</span> : null}
                             <span className="min-w-0 flex-1">
@@ -346,7 +346,8 @@ function CheckoutLegal() {
   );
 }
 
-function WalletMark({ kind }: { kind: "apple" | "google" }) {
+/** Apple Pay's or Google Pay's own mark beside a payment row (both brands). */
+export function WalletMark({ kind }: { kind: "apple" | "google" }) {
   if (kind === "apple") {
     return (
       <span className="grid size-6 shrink-0 place-items-center text-[#111]" aria-hidden="true">

@@ -34,7 +34,11 @@ export type PayRow = {
   title: string;
   sub?: string;
   marks?: PayMark[];
-  wallet?: "apple" | "google";
+  /**
+   * The wallets the row pays with, shown as their marks: one for a Stripe wallet row, both for
+   * Apple Pay / Google Pay (Paymob), paid on Paymob's page (D195).
+   */
+  wallets?: ("apple" | "google")[];
   badge?: string;
   disabled?: boolean;
   zoneId?: string;
@@ -91,7 +95,7 @@ export function paymentGroups(
             key: "apple_pay@stripe",
             kind: "apple_pay",
             title: "Apple Pay",
-            wallet: "apple",
+            wallets: ["apple"],
             zoneId: stripe.zonePaymentMethodId,
             method: stripe,
             surface: "apple_pay",
@@ -101,7 +105,7 @@ export function paymentGroups(
             key: "google_pay@stripe",
             kind: "google_pay",
             title: "Google Pay",
-            wallet: "google",
+            wallets: ["google"],
             zoneId: stripe.zonePaymentMethodId,
             method: stripe,
             surface: "google_pay",
@@ -230,6 +234,8 @@ function otherRow(
     zoneId: method.zonePaymentMethodId,
     method,
   };
+  // Apple Pay / Google Pay (Paymob): both wallets' marks, as on the shop's Paymob option (D195).
+  if (isPaymobWalletMethod(method)) row.wallets = ["apple", "google"];
   if (isTamaraPaymentMethod(method)) {
     // Tamara: its mark, and its own wording when it can't offer this order.
     row.tamara = tamaraPublicKeyFrom(method);
