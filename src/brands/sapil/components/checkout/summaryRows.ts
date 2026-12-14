@@ -36,6 +36,11 @@ export function toSapilSummaryRows(
     paymentLabel?: ReactNode;
     /** "Total savings" in the page's language (the shop's shared word, `useSapilSavings`). */
     savingsLabel?: ReactNode;
+    /**
+     * The goods after discounts as the server worked them out (`merchandiseNetEstimate`, D83): when
+     * below the subtotal, the subtotal reads "<s>⃃316</s> ⃃274" as in the drawer (owner 2026-12-14).
+     */
+    subtotalNet?: number | null;
   },
 ): SapilSummaryRows {
   const { surface, t, money, currency, locale } = ctx;
@@ -62,7 +67,11 @@ export function toSapilSummaryRows(
   for (const row of rows) {
     switch (row.kind) {
       case "subtotal":
-        push({ key: "sub", label: word.subtotal, value: money(row.amount, currency) });
+        push(
+          ctx.subtotalNet != null && ctx.subtotalNet < row.amount
+            ? { key: "sub", label: word.subtotal, value: money(ctx.subtotalNet, currency), was: money(row.amount, currency) }
+            : { key: "sub", label: word.subtotal, value: money(row.amount, currency) },
+        );
         break;
       case "discount":
         push({ key: "disc", label: word.discount, sub: row.couponCode ?? undefined, value: `−${money(row.amount, currency)}`, tone: "save" });

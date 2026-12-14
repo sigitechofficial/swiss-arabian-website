@@ -358,7 +358,15 @@ export type SummaryLine = {
   was?: ReactNode;
 };
 
-export type SummaryTotalRow = { key: string; label: ReactNode; sub?: ReactNode; value: ReactNode; tone?: "save" };
+export type SummaryTotalRow = {
+  key: string;
+  label: ReactNode;
+  sub?: ReactNode;
+  value: ReactNode;
+  /** The figure before discounts, struck before `value` (the bag's subtotal, as in the drawer). */
+  was?: ReactNode;
+  tone?: "save";
+};
 
 export type PromoFormProps = {
   value: string;
@@ -519,13 +527,21 @@ export function OrderSummary({
               {row.sub ? <small className="block text-[12px] text-sapil-muted">{row.sub}</small> : null}
             </dt>
             <dd className={cx("font-[500] tabular-nums whitespace-nowrap", row.tone === "save" ? "text-sapil-ok" : "text-sapil-ink")}>
+              {row.was ? (
+                <s className="me-[6px] text-[13px] font-[400] text-sapil-muted">
+                  <span className="sr-only">{t("bag.was")} </span>
+                  {row.was}
+                </s>
+              ) : null}
               {row.value}
             </dd>
           </div>
         ))}
-        <div className="flex justify-between gap-[16px] border-t border-sapil-line mt-[8px] pt-[14px] pb-[5px] text-[18px] text-sapil-ink font-[600]">
+        {/* The label on the figure's baseline; the big figure's line box no taller than it (owner
+            2026-12-14: no empty band between Total and Checkout). */}
+        <div className="flex items-baseline justify-between gap-[16px] border-t border-sapil-line mt-[8px] pt-[14px] pb-[4px] text-[18px] text-sapil-ink font-[600]">
           <dt>{grand.label}</dt>
-          <dd className="relative overflow-hidden text-[26px] font-[700] tracking-[-.02em] tabular-nums whitespace-nowrap">
+          <dd className="relative overflow-hidden text-[26px] leading-[1.15] font-[700] tracking-[-.02em] tabular-nums whitespace-nowrap">
             {grand.busy ? <BusySweep /> : null}
             {grand.busy && !grand.amount ? (
               <span className="inline-block h-[0.8em] w-[4.5em] rounded-[4px] bg-sapil-sand align-middle" aria-hidden="true" />

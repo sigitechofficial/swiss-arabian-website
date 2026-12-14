@@ -58,4 +58,14 @@ describe("Sapil words for the shared money rows (UAE-G1079)", () => {
     );
     expect(labels(added.rows)).toContain("VAT=AED 5");
   });
+
+  // Owner 2026-12-14: the bag's subtotal shows the old figure struck and the new one after it.
+  it("bag: the subtotal after offers, the old one struck; none struck when nothing is taken off", () => {
+    const rows = moneySummaryRows({ subtotal: 316, discount: 42, shipping: 0, shippingEstimated: true, total: 274 });
+    const sub = toSapilSummaryRows(rows, { surface: "bag", t, money, currency: "AED", locale: "en", subtotalNet: 274 }).rows[0];
+    expect(sub).toMatchObject({ key: "sub", value: "AED 274", was: "AED 316" });
+    const plain = toSapilSummaryRows(rows, { surface: "bag", t, money, currency: "AED", locale: "en", subtotalNet: 316 }).rows[0];
+    expect(plain).toMatchObject({ key: "sub", value: "AED 316" });
+    expect(plain.was).toBeUndefined();
+  });
 });

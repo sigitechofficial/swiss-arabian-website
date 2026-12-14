@@ -155,7 +155,16 @@ export function SapilCartPage() {
             amountPayable: bag.amountPayable,
             totalSavings: savings?.amount ?? 0,
           }),
-          { surface: "bag", t, money, currency: bag.currency, locale, savingsLabel: savings?.label },
+          {
+            surface: "bag",
+            t,
+            money,
+            currency: bag.currency,
+            locale,
+            savingsLabel: savings?.label,
+            // The subtotal after the offers, the old one struck, as in the drawer (owner 2026-12-14).
+            subtotalNet: totals?.merchandiseNet ?? null,
+          },
         ).rows;
   const payable = payableKnown.value;
   const showPayable = payableDiffers(bag.total, bag.amountPayable);
@@ -314,7 +323,7 @@ export function SapilCartPage() {
               : undefined
           }
           notes={
-            <div className="mt-[18px] flex flex-col gap-[10px]">
+            <div className="mt-[14px] flex flex-col gap-[10px]">
               {/* Tabby's official snippet for the amount to pay (Tabby QA); only where checkout offers Tabby. */}
               {payable == null || !bag.currency ? null : <TabbyPromoSnippet amount={payable} currency={bag.currency} source="cart" />}
               {bag.priceChanged ? (
