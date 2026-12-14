@@ -63,7 +63,8 @@ import { crumbsList, pageTitle } from "@/styles/shopChrome";
 import { AfterSalesRequestsPanel, AfterSalesStart } from "@/features/afterSales/components/OrderAfterSalesPanels";
 import { useOrderAfterSales } from "@/features/afterSales/hooks/useOrderAfterSales";
 import { HistoricalGiftNote } from "./HistoricalGiftNote";
-import { HistoricalLineDiscount } from "./HistoricalLineDiscount";
+import { OrderLineOffers, OrderLinePrice } from "./OrderLineOffers";
+import { showsDistinctSize } from "@/features/cart/utils/showsDistinctSize";
 import { trackingSummaryFromDetail } from "../utils/trackingFallback";
 import {
   refundHeadlineAmount,
@@ -383,21 +384,7 @@ export function AccountOrderDetailPageView({ orderId }: { orderId: string }) {
   const itemCount = activeLines.reduce((sum, line) => sum + (Number.parseInt(line.quantity, 10) || 1), 0);
   const cancellableLines = cancellableOrderLines(activeLines);
   const refunds = refundsFromHook;
-  const staffQuote = readEmployeeCheckout(
-    (order as { staffPurchase?: unknown }).staffPurchase ??
-      (
-        order.promotionSnapshot as
-          | { staffPurchase?: unknown; employeeCheckout?: unknown }
-          | null
-          | undefined
-      )?.staffPurchase ??
-      (
-        order.promotionSnapshot as
-          | { staffPurchase?: unknown; employeeCheckout?: unknown }
-          | null
-          | undefined
-      )?.employeeCheckout,
-  );
+  const staffQuote = readEmployeeCheckout((order as { staffPurchase?: unknown }).staffPurchase);
 
   return (
     <AccountPageShell>
@@ -521,12 +508,8 @@ export function AccountOrderDetailPageView({ orderId }: { orderId: string }) {
                         <p className={orderLineName}>{line.productName ?? line.sku}</p>
                         <p className={orderLineMeta}>
                           {[
-                            // "Default Title" is the placeholder a single-variant product carries, not a size.
-                            line.variantName &&
-                            line.variantName !== line.productName &&
-                            line.variantName.trim().toLowerCase() !== "default title"
-                              ? line.variantName
-                              : null,
+                            // The bag's rule: no "Default Title" placeholder, no size that only repeats the name.
+                            showsDistinctSize(line.productName ?? line.sku, line.variantName) ? line.variantName : null,
                             line.cancelled ? t("orders.line.cancelled") : null,
                             line.isGift ? t("orders.freeGift") : null,
                             t("orders.qty", { count: quantity }),
@@ -538,15 +521,16 @@ export function AccountOrderDetailPageView({ orderId }: { orderId: string }) {
                             .filter(Boolean)
                             .join(" · ")}
                         </p>
-                        <HistoricalLineDiscount
-                          snapshot={line.promotionSnapshot}
-                          currency={lineCurrency}
-                          className={orderLineMeta}
-                        />
+                        {/* What the bag showed with the product: bundle pill and offer tags (the bag's own pieces). */}
+                        <OrderLineOffers promotions={order.promotions} line={line} currency={currency} locale={locale} />
                       </div>
-                      <p className={`${orderLinePrice} ${line.cancelled ? "text-sa-muted line-through" : ""}`}>
-                        {line.isGift ? t("orders.free") : formatMoney(Number(line.lineTotal), lineCurrency)}
-                      </p>
+                      {line.isGift || line.cancelled ? (
+                        <p className={`${orderLinePrice} ${line.cancelled ? "text-sa-muted line-through" : ""}`}>
+                          {line.isGift ? t("orders.free") : formatMoney(Number(line.lineTotal), lineCurrency)}
+                        </p>
+                      ) : (
+                        <OrderLinePrice promotions={order.promotions} line={line} currency={currency} className={orderLinePrice} />
+                      )}
                     </li>
                   );
                 })}
@@ -571,7 +555,7 @@ export function AccountOrderDetailPageView({ orderId }: { orderId: string }) {
                   saveClassName={orderSave}
                   beforeTotal={
                     <>
-                      <HistoricalGiftNote snapshot={order.promotionSnapshot} className={orderLineMeta} />
+                      <HistoricalGiftNote snapshot={order.promotions} className={orderLineMeta} />
                       {/* The order's own offers with the names it was placed with (QA-97). */}
                       <OrderAppliedOffers offers={order.appliedOffers} currency={currency} amountClassName={orderSave} />
                     </>

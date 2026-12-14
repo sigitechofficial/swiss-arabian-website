@@ -7,6 +7,10 @@ import type { SapilTranslator } from "../../i18n/SapilCopy";
 import type { SapilCopyKey } from "../../i18n/catalog";
 import type { SapilMoney } from "../commerce/shared";
 import type { OrderLineView, OrderStep, OrderTotalRow } from "./SapilOrderView";
+import type { PromotionSnapshotV1 } from "@/features/promotions/types/promotions";
+import { OrderLineOffers, orderLinePrices } from "@/features/orders/components/OrderLineOffers";
+import { SapilBundlePill, SapilLineOfferTags } from "../bag/SapilOfferTags";
+import { showsDistinctSize } from "@/features/cart/utils/showsDistinctSize";
 import { moneySummaryRows } from "@/features/promotions/utils/moneySummaryRows";
 import { toSapilSummaryRows } from "../checkout/summaryRows";
 
@@ -104,20 +108,36 @@ type OrderLine = {
   productName: string | null;
   variantName: string | null;
   quantity: string;
+  unitPrice: string;
   lineTotal: string;
   currencyCode: string;
   imageUrl?: string | null;
   isGift?: boolean;
+  /** The offer a free gift came from. */
+  giftOfferLabel?: string | null;
   /** Cancelled after ordering (cancel some items): shown struck through, not counted. */
   cancelled?: boolean;
 };
 
-export function orderLines(t: SapilTranslator, money: SapilMoney, lines: OrderLine[], currency: string): OrderLineView[] {
+/**
+ * An order's lines as Sapil shows them, with what the bag showed with each product (bundle pill,
+ * offer tags, the price before offers struck through) read from the order's frozen `promotions`
+ * through the shared order-line pieces, so Sapil and Swiss Arabian order pages match their bags.
+ */
+export function orderLines(
+  t: SapilTranslator,
+  money: SapilMoney,
+  lines: OrderLine[],
+  currency: string,
+  promotions: PromotionSnapshotV1 | null | undefined,
+  locale: string,
+): OrderLineView[] {
   return lines.map((line) => {
+    const lineCurrency = line.currencyCode || currency;
+    const prices = orderLinePrices(promotions, line, currency);
     const name = line.productName ?? line.sku;
     const qty = Number.parseInt(line.quantity, 10) || 1;
-    const variant =
-      line.variantName && line.variantName.trim().toLowerCase() !== name.trim().toLowerCase() ? line.variantName : null;
+    const variant = showsDistinctSize(name, line.variantName) ? line.variantName : null;
     return {
       key: line.orderLineId,
       name,
@@ -133,12 +153,31 @@ export function orderLines(t: SapilTranslator, money: SapilMoney, lines: OrderLi
       price: line.cancelled ? (
         <s className="text-sapil-muted font-[400]">
           <span className="sr-only">{t("account.odLineCancelled")} </span>
-          {money(Number(line.lineTotal), line.currencyCode || currency)}
+          {money(Number(line.lineTotal), lineCurrency)}
         </s>
       ) : line.isGift ? (
         t("account.odFree")
+      ) : prices.sale != null ? (
+        // As in the bag: the price before offers struck through above the price paid.
+        <span className="flex flex-col items-end">
+          <s className="text-[13px] text-sapil-muted font-[400]">
+            <span className="sr-only">{t("bag.was")} </span>
+            {money(prices.list, lineCurrency)}
+          </s>
+          {money(prices.sale, lineCurrency)}
+        </span>
       ) : (
-        money(Number(line.lineTotal), line.currencyCode || currency)
+        money(prices.list, lineCurrency)
+      ),
+      extra: (
+        <OrderLineOffers
+          promotions={promotions}
+          line={line}
+          currency={currency}
+          locale={locale}
+          pill={(fact) => <SapilBundlePill pill={fact} />}
+          tags={(input) => <SapilLineOfferTags {...input} />}
+        />
       ),
     };
   });

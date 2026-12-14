@@ -1,11 +1,11 @@
 import type { PaidWithSummary } from "@/features/orders/utils/paidWithText";
 import type { OrderAppliedOffer } from "@/features/promotions/components/OrderAppliedOffers";
+import type { PromotionSnapshotV1 } from "@/features/promotions/types/promotions";
 import type { CustomerOrderState } from "@/features/orders/utils/orderStatus";
 import type { OrderSubscriptionLink } from "@/features/orders/utils/subscriptionBox";
 import { apiGet, apiPost } from "@/lib/api/apiClient";
 import type { StorefrontTaxDisplay } from "@/features/cart/types/cart";
 import { resolveStorefrontContext } from "@/lib/storefront/context";
-import type { OrderLinePromotionSnapshot } from "@/features/orders/utils/historicalLineDiscount";
 import type { OrderTrackingTimeline } from "@/features/tracking/api/orderTracking.service";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
@@ -163,8 +163,6 @@ export interface CustomerOrderDetailResponse {
       lineTotal: string;
       currencyCode: string;
       imageUrl?: string | null;
-      /** Frozen at purchase. Null on orders placed before line snapshots. */
-      promotionSnapshot?: OrderLinePromotionSnapshot | null;
       /** A free gift (gift with purchase). Older backends omit it. */
       isGift?: boolean;
       giftOfferLabel?: string | null;
@@ -182,10 +180,14 @@ export interface CustomerOrderDetailResponse {
     totals: { subtotal: string; discount: string; shipping: string; tax: string; total: string };
     /** The tax the order was priced with: label in every language, inclusive or added (UAE-G451). */
     taxDisplay: StorefrontTaxDisplay;
-    /** Frozen header snapshot when the order was placed. Not used to recompute totals. */
-    promotionSnapshot?: OrderLinePromotionSnapshot | null;
     /** The offers the order got, named as when it was placed (QA-97). Older backends omit it. */
     appliedOffers?: OrderAppliedOffer[];
+    /**
+     * The order's offers per line in the bag's shape (lines keyed by orderLineId), frozen when it
+     * was placed: an order line shows the bag's offer tags, bundle pill and offer price.
+     * Older backends omit it.
+     */
+    promotions?: PromotionSnapshotV1 | null;
     /** Legacy location of refund records; current backends send top-level `refunds`. */
     refunds?: unknown;
     selectedPaymentMethod: {
