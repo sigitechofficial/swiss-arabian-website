@@ -20,6 +20,7 @@ import { fetchSitePages } from "@/features/site-pages/api/sitePages.service";
 import { fixedPathForPage } from "@/features/site-pages/utils/pickMarketPage";
 import { fetchBlogSlugs } from "@/features/blog/api/blogApi";
 import { fetchStoreSlugs } from "@/features/stores/api/storesApi";
+import { getSubscriptionSettings, listSubscriptionPlans } from "@/features/subscriptions/api/subscription.api";
 import { brandFeatureEnabled } from "@/lib/brand/features";
 import { servedLanguagesPerSite } from "@/lib/seo/catalogPage";
 import {
@@ -149,6 +150,20 @@ export async function siteSitemap(): Promise<MetadataRoute.Sitemap> {
       entries.push({ path: "/store-locator", lastModified: latest || undefined });
       for (const area of stores.areas) entries.push({ path: `/store-locator/${area.slug}`, lastModified: area.updatedAt });
       for (const store of stores.stores) entries.push({ path: `/store-locator/${store.areaSlug}/${store.slug}`, lastModified: store.updatedAt });
+    }
+  }
+
+  // Subscriptions: the page and each live plan's page (every language), only while the market sells
+  // subscriptions and has a live plan (the same rule that shows the page and its menu link).
+  if (brandFeatureEnabled("subscriptions") && resolved.zoneCode) {
+    const settings = await getSubscriptionSettings(resolved.zoneCode, localeConfig.defaultLocale);
+    const plans = settings.enabled ? await listSubscriptionPlans(resolved.zoneCode) : [];
+    if (plans.length) {
+      const latest = plans.reduce((a, plan) => (plan.publishedAt > a ? plan.publishedAt : a), "");
+      entries.push({ path: "/subscriptions", lastModified: latest || undefined });
+      for (const plan of plans) {
+        entries.push({ path: `/subscriptions/${encodeURIComponent(plan.planCode)}`, lastModified: plan.publishedAt || undefined });
+      }
     }
   }
 

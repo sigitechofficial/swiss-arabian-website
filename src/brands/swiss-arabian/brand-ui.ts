@@ -79,3 +79,7 @@ export { NewsletterLinkView } from "@/features/newsletter/components/NewsletterL
 export { EmailLinkRedirect } from "@/features/journeys/components/EmailLinkRedirect";
 export { AccountWishlistPageView } from "@/features/wishlist/components/AccountWishlistPageView";
 export { BrandHead } from "./BrandHead";
+
+/** CMS section types this brand's home shows (reported to the backend: site capabilities). */
+import { CMS_HOME_SECTION_TYPES } from "@/features/cms/registry/homeSectionTypes";
+export const HOME_SECTION_TYPES: readonly string[] = CMS_HOME_SECTION_TYPES;
