@@ -1,6 +1,7 @@
 import type { MessageKey, Translator } from "@/lib/i18n/messages";
 
 import type {
+  PaymentFailureReason,
   PaymentRecoveryStatus,
   RenewalHeldReason,
   SubscriptionPaymentRecovery,
@@ -131,6 +132,14 @@ const RECOVERY_STATUS_LABELS: Record<Exclude<PaymentRecoveryStatus, "NONE" | "RE
   ORDER_RECOVERY: "subs.recovery.orderInProgress",
 };
 
+/** Why the last attempt failed, in the customer's words (OTHER: no reason line). */
+const FAILURE_REASON_LABELS: Partial<Record<PaymentFailureReason, MessageKey>> = {
+  CARD_EXPIRED: "subs.recovery.reason.cardExpired",
+  CARD_DECLINED: "subs.recovery.reason.cardDeclined",
+  INSUFFICIENT_FUNDS: "subs.recovery.reason.insufficientFunds",
+  CARD_UNAVAILABLE: "subs.recovery.reason.cardUnavailable",
+};
+
 /**
  * The payment recovery status in words: one sentence for the status and, for a
  * scheduled automatic retry, when it runs and how many remain.
@@ -141,11 +150,14 @@ export function recoveryStatusLines(
   date: DateWording,
 ): string[] {
   if (recovery.status === "NONE") return [];
+  const reasonKey = recovery.failureReason ? FAILURE_REASON_LABELS[recovery.failureReason] : undefined;
+  const reason = reasonKey ? [t(reasonKey)] : [];
   if (recovery.status === "RETRY_SCHEDULED") {
     const lines = [
       recovery.nextAutomaticRetryAt
         ? t("subs.recovery.status.retryScheduledOn", { date: date(recovery.nextAutomaticRetryAt) })
         : t("subs.recovery.status.retryScheduled"),
+      ...reason,
     ];
     if (recovery.retriesRemaining != null) {
       lines.push(t("subs.recovery.retriesRemaining", { count: recovery.retriesRemaining }));
@@ -153,5 +165,5 @@ export function recoveryStatusLines(
     return lines;
   }
   const key = (RECOVERY_STATUS_LABELS as Record<string, MessageKey | undefined>)[recovery.status];
-  return [t(key ?? "subs.recovery.status.other")];
+  return [t(key ?? "subs.recovery.status.other"), ...(recovery.status === "FAILED" ? reason : [])];
 }

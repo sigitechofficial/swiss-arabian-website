@@ -226,6 +226,8 @@ export type SubscriptionPaymentMethod = {
   expiryMonth: number | null;
   expiryYear: number | null;
   status: string;
+  /** The expiry month is over (on the agreement's clock): the card can no longer be charged. */
+  expired?: boolean;
 };
 
 export type PaymentRecoveryStatus =
@@ -245,7 +247,11 @@ export type SubscriptionPaymentRecovery = {
   customerActionRequired: boolean;
   retriesRemaining: number | null;
   nextAutomaticRetryAt: string | null;
+  /** Why the month's last attempt failed (FAILED / RETRY_SCHEDULED), as a code. */
+  failureReason?: PaymentFailureReason | null;
 };
+
+export type PaymentFailureReason = "CARD_EXPIRED" | "CARD_DECLINED" | "INSUFFICIENT_FUNDS" | "CARD_UNAVAILABLE" | "OTHER";
 
 export type RenewalHeldReason =
   | "CARD_UNUSABLE"
