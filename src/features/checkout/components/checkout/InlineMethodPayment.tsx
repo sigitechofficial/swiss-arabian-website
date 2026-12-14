@@ -151,7 +151,7 @@ function PaymobDrop({ session }: { session: InlinePaymentSession }) {
       {/* Paymob's script and card frame take a moment: the fields' shape shows at once (C104). */}
       {!ready && !failed ? <CardFieldsPlaceholder /> : null}
       <div id={hostId} className={ready ? undefined : "h-0 overflow-hidden"} />
-      <CardSecureNote />
+      <CardSecureNote processor="Paymob" />
       {threeDs.overlay}
     </div>
   );
@@ -175,14 +175,14 @@ function CardFieldsPlaceholder() {
 }
 
 /**
- * That the card payment is secure, never which gateway takes it (D201). No "Save this card" box: it was not connected to anything (no saved
+ * Where the card details go. No "Save this card" box: it was not connected to anything (no saved
  * cards exist, and Paymob's own option is off), so it promised what never happened (QA-40).
  */
-function CardSecureNote() {
+function CardSecureNote({ processor }: { processor: "Paymob" | "Stripe" }) {
   const t = useShopCopy();
   return (
     <p className="m-0 text-caption leading-snug text-[var(--ink-2,#5b5148)]">
-      {t("checkout.pay.secure")}
+      {t("checkout.pay.cardGoesTo", { processor })}
     </p>
   );
 }
