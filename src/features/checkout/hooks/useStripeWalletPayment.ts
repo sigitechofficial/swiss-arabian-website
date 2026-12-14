@@ -18,28 +18,40 @@ import {
  * Apple Pay / Google Pay through Stripe's Express Checkout Element (inside
  * `CheckoutElementsProvider`): sets the contact on the session, confirms
  * with the wallet event, then opens the order confirmation in the shopper's
- * language. With no order yet, `onNeedOrder` places it first. The view
- * renders the element and words `error` (a code, like card payments).
+ * language. The view renders the element and words `error` (a code, like card payments).
+ *
+ * With no order yet (the wallet confirmed before the order was placed), `placeOrder` places it
+ * and the same wallet event pays it: the shopper's confirmation is never dropped. When no order
+ * could be placed, the wallet sheet is told the payment failed (it never just times out with
+ * "Payment Not Completed", Azure dev 2026-12-14) and the checkout shows why.
  */
 export function useStripeWalletPayment({
   orderId,
-  onNeedOrder,
+  placeOrder,
   ...contactProps
-}: StripeContact & { orderId: string | null | undefined; onNeedOrder?: () => void }) {
+}: StripeContact & {
+  orderId: string | null | undefined;
+  placeOrder?: () => Promise<string | null>;
+}) {
   const checkoutState = useCheckoutElements();
   const [error, setError] = useState<StripePayError | null>(null);
   const [busy, setBusy] = useState(false);
 
   async function pay(event: StripeExpressCheckoutElementConfirmEvent) {
-    if (checkoutState.type !== "success" || busy) return;
-    if (!orderId) {
-      onNeedOrder?.();
+    if (checkoutState.type !== "success" || busy) {
+      event.paymentFailed({ reason: "fail" });
       return;
     }
     const { checkout } = checkoutState;
     const contact = resolveStripeContact(contactProps);
     setBusy(true);
     setError(null);
+    const payOrderId = orderId || (placeOrder ? await placeOrder() : null);
+    if (!payOrderId) {
+      event.paymentFailed({ reason: "fail" });
+      setBusy(false);
+      return;
+    }
     try {
       if (contact.phone) {
         await ignoreIfAlreadyOnSession(() => checkout.updatePhoneNumber(contact.phone));
@@ -61,12 +73,13 @@ export function useStripeWalletPayment({
         return;
       }
     } catch (caught) {
+      event.paymentFailed({ reason: "fail" });
       setError(caught instanceof Error ? { code: "message", message: caught.message } : { code: "failed" });
       setBusy(false);
       return;
     }
     clearPaymentState();
-    window.location.replace(checkoutHref(`/order-confirmation/${orderId}`));
+    window.location.replace(checkoutHref(`/order-confirmation/${payOrderId}`));
   }
 
   return { error, busy, pay };

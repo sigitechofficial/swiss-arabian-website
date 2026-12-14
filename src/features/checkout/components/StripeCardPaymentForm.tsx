@@ -203,7 +203,7 @@ export function StripeWalletPaymentForm({
   name,
   phone,
   country,
-  onNeedOrder,
+  placeOrder,
 }: {
   orderId: string;
   wallet: "apple_pay" | "google_pay";
@@ -211,7 +211,8 @@ export function StripeWalletPaymentForm({
   name?: string | null;
   phone?: string | null;
   country?: string | null;
-  onNeedOrder?: () => void;
+  /** Places the order when the wallet is confirmed before there is one (placeOrderForPayment). */
+  placeOrder?: () => Promise<string | null>;
 }) {
   const t = useShopCopy();
   const { error, pay } = useStripeWalletPayment({
@@ -220,7 +221,7 @@ export function StripeWalletPaymentForm({
     name,
     phone,
     country,
-    onNeedOrder,
+    placeOrder,
   });
   const errorMsg = error ? stripePayErrorText(error, t) : null;
   // U115: a failed action is also a toast (the line on the page stays).

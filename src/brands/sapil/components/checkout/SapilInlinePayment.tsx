@@ -9,7 +9,11 @@ import {
 } from "@stripe/react-stripe-js/checkout";
 import { usePaymobThreeDsModal } from "@/features/checkout/components/PaymobThreeDsModal";
 import type { PaymentSurface } from "@/features/checkout/components/checkout/InlineMethodPayment";
-import { submitCheckoutForm, useInlinePaymobCard } from "@/features/checkout/hooks/useInlinePaymobCard";
+import {
+  placeOrderForPayment,
+  submitCheckoutForm,
+  useInlinePaymobCard,
+} from "@/features/checkout/hooks/useInlinePaymobCard";
 import { useStripeCardPayment } from "@/features/checkout/hooks/useStripeCardPayment";
 import { useStripeWalletPayment } from "@/features/checkout/hooks/useStripeWalletPayment";
 import { useWalletButton } from "@/features/checkout/hooks/useWalletButton";
@@ -137,7 +141,7 @@ function SapilStripeInlineWallet({
   contact: Contact;
 }) {
   const t = useSapilCopy();
-  const { error, pay } = useStripeWalletPayment({ orderId, ...contact, onNeedOrder: submitCheckoutForm });
+  const { error, pay } = useStripeWalletPayment({ orderId, ...contact, placeOrder: placeOrderForPayment });
   // U115: a failed action is also a toast (the line on the page stays).
   useFailureToast(error ? sapilStripeErrorText(t, error, { inline: true }) : null, { inline: true });
   const apple = wallet === "apple_pay";
