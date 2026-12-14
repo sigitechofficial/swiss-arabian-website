@@ -20,11 +20,10 @@ vi.mock("@stripe/react-stripe-js/checkout", () => ({
 }));
 const replace = vi.fn();
 
-const inCheckout =
-  (placeOrder: PlaceWalletOrder | null) =>
-  ({ children }: { children: ReactNode }) => (
-    <WalletOrderPlacementProvider value={placeOrder}>{children}</WalletOrderPlacementProvider>
-  );
+const inCheckout = (placeOrder: PlaceWalletOrder | null) =>
+  function CheckoutPage({ children }: { children: ReactNode }) {
+    return <WalletOrderPlacementProvider value={placeOrder}>{children}</WalletOrderPlacementProvider>;
+  };
 const walletEvent = () => ({ paymentFailed: vi.fn() });
 
 describe("useStripeWalletPayment", () => {
