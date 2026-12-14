@@ -1,5 +1,6 @@
 "use client";
 
+import { WalletMark } from "@/features/checkout/components/checkout/CheckoutPayment";
 import { countryUsesPostalCode } from "@/lib/address/postalCodes";
 import { useCheckoutSignIn } from "@/features/checkout/hooks/useCheckoutSignIn";
 import { useId, type ReactNode } from "react";
@@ -820,6 +821,13 @@ export function PaymentSection({
                     </>
                   ) : isTabby ? (
                     <CardLogo kind="tabby" />
+                  ) : row.wallets?.length ? (
+                    // The wallets' own marks: Apple Pay, Google Pay, or both (Paymob, D195).
+                    <>
+                      {row.wallets.map((kind) => (
+                        <WalletMark key={kind} kind={kind} />
+                      ))}
+                    </>
                   ) : undefined,
                 panel: row.key === activeKey ? panelFor(row) : undefined,
                 disabled: disabled || row.disabled,

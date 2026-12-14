@@ -50,6 +50,18 @@ describe("Paymob Apple Pay / Google Pay", () => {
     expect(keys([paymobCard, paymobWallets, cod], { apple: true, google: false })).toContain("z-paymob-wallets");
   });
 
+  it("shows both wallets' marks, as the shop's Paymob option does; Stripe's rows one each", () => {
+    const rows = (methods: PaymentMethodOption[]) =>
+      paymentGroups(methods, { state: "idle" }, "en", { state: "idle" }, undefined, { apple: true, google: true }).flatMap(
+        (group) => group.rows,
+      );
+    expect(rows([paymobCard, paymobWallets]).find((row) => row.key === "z-paymob-wallets")?.wallets).toEqual(["apple", "google"]);
+    expect(rows([paymobCard]).find((row) => row.key === "card@paymob")?.wallets).toBeUndefined();
+    const stripeRows = rows([stripe]);
+    expect(stripeRows.find((row) => row.kind === "apple_pay")?.wallets).toEqual(["apple"]);
+    expect(stripeRows.find((row) => row.kind === "google_pay")?.wallets).toEqual(["google"]);
+  });
+
   it("is not listed on a device without Apple Pay or Google Pay", () => {
     expect(keys([paymobCard, paymobWallets, cod], { apple: false, google: false })).toEqual(["card@paymob", "z-cod"]);
   });
