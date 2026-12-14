@@ -2,7 +2,7 @@
 
 import type { MessageKey } from "@/lib/i18n/messages";
 import { toastSuccess, useFailureToast } from "@/components/ui/Toaster";
-import { useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { usePathname } from "next/navigation";
 import { useQueryClient } from "@tanstack/react-query";
 
@@ -49,6 +49,7 @@ import { subscriptionKeys } from "../api/subscription.keys";
 import { useSubscriptionMarket, useSubscriptionSettings } from "../hooks/useSubscriptionContext";
 import type { SubscriptionDetail } from "../types/subscription.types";
 import { authenticateRenewalPayment } from "../utils/renewalAuthentication";
+import { clearGatewayReturn, gatewayReturnUrl, goToGatewayPage, readGatewayReturn } from "../utils/gatewayPage";
 import { subscriptionCheckoutPath } from "../utils/subscriptionCheckout";
 import { managementErrorMessage, showSubscriptionManagement } from "../utils/subscriptionManagement";
 import {
@@ -143,9 +144,10 @@ function SubscriptionDetailPage({ id, zoneCode, brandCode }: { id: string; zoneC
 
   async function authenticateRenewal() {
     const result = await authenticateRenewalPayment({
-      start: () => startRenewalAuthentication(id, zoneCode),
+      start: () => startRenewalAuthentication(id, zoneCode, gatewayReturnUrl("authentication")),
       complete: () => completeRenewalAuthentication(id, zoneCode),
       loadStripe: (publishableKey) => getStripe(publishableKey),
+      goToGatewayPage: (redirectUrl) => goToGatewayPage(redirectUrl),
     });
     if (result.kind === "completed") {
       queryClient.setQueryData<SubscriptionDetail>(subscriptionKeys.detail(id, zoneCode), result.detail);
@@ -153,6 +155,22 @@ function SubscriptionDetailPage({ id, zoneCode, brandCode }: { id: string; zoneC
     }
     return result;
   }
+
+  // D170: back from the gateway's own bank-check page: the backend reads the payment from the
+  // gateway (the browser's return is never the result) and the page shows where it stands.
+  const bankCheckReturn = useRef(false);
+  useEffect(() => {
+    if (bankCheckReturn.current || !zoneCode) return;
+    if (readGatewayReturn(window.location.search)?.kind !== "authentication") return;
+    bankCheckReturn.current = true;
+    clearGatewayReturn();
+    void completeRenewalAuthentication(id, zoneCode)
+      .then(async (updated) => {
+        queryClient.setQueryData<SubscriptionDetail>(subscriptionKeys.detail(id, zoneCode), updated);
+        await queryClient.invalidateQueries({ queryKey: subscriptionKeys.mine(zoneCode) });
+      })
+      .catch((err: unknown) => setError(managementErrorMessage(err, t)));
+  }, [id, zoneCode, queryClient, t]);
 
   /** U115: a self-service action; on success a toast says what happened (the page also changes). */
   async function runManagement(action: () => Promise<unknown>, success: MessageKey) {

@@ -379,7 +379,11 @@ describe("subscription payment recovery", () => {
     renderPage();
     fireEvent.click(await screen.findByRole("button", { name: "Complete payment" }));
     await waitFor(() => expect(screen.queryByRole("heading", { name: "Payment needed" })).not.toBeInTheDocument());
-    expect(apiPost).toHaveBeenNthCalledWith(1, "/storefront/subscriptions/sub-1/payment/authentication", { zoneCode: "UAE" });
+    expect(apiPost).toHaveBeenNthCalledWith(1, "/storefront/subscriptions/sub-1/payment/authentication", {
+      zoneCode: "UAE",
+      // D170: only a gateway that runs the bank check on its own page uses it; this page, marked.
+      returnUrl: expect.stringContaining("gatewayReturn=authentication") as unknown,
+    });
     // The live key is used as given: no test-key filter.
     expect(getStripe).toHaveBeenCalledWith("pk_live_market");
     expect(handleNextAction).toHaveBeenCalledWith({ clientSecret: "pi_2_secret_x" });

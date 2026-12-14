@@ -4,7 +4,7 @@ import { ConsentItem } from "./SubscriptionConsentItem";
 import { linkSlots } from "@/lib/i18n/TextWithLinks";
 import type { PaymentMethodAgreement } from "../types/subscription.types";
 import { useEmailLinkAnchor } from "../hooks/useEmailLinkAnchor";
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useOptionalMarket } from "@/providers/MarketProvider";
 import { Elements, PaymentElement, useElements, useStripe } from "@stripe/react-stripe-js";
 import { getStripe } from "@/lib/stripe/getStripe";
@@ -26,6 +26,7 @@ import {
   websiteSupportsProvider,
 } from "../utils/cardSetup";
 import { cardFailureNotice } from "../utils/cardFailure";
+import { clearGatewayReturn, gatewayReturnUrl, goToGatewayPage, readGatewayReturn } from "../utils/gatewayPage";
 import {
   cardSchemeName,
   maskedCardLast4,
@@ -174,7 +175,25 @@ export function SubscriptionPaymentMethodSection({
     setBusy(true);
     setMessage(null);
     try {
-      const created = await startSubscriptionPaymentMethod(subscriptionId, body);
+      // D170: a gateway that saves cards on its own page sends the shopper back here; the card it
+      // saves is confirmed on the way back (it is created before the page opens, so its id is known
+      // only after this call: the gateway gets this page, and the id rides along on the return).
+      const created = await startSubscriptionPaymentMethod(subscriptionId, {
+        ...body,
+        returnUrl: gatewayReturnUrl("card"),
+      });
+      if (created.customerPaymentStep === "REDIRECT") {
+        if (!created.instrumentId || !created.redirectUrl) {
+          setMessage(t(CARD_SETUP_COPY.unavailable));
+          return;
+        }
+        rememberGatewayCard(subscriptionId, created.instrumentId);
+        if (!goToGatewayPage(created.redirectUrl)) {
+          forgetGatewayCard(subscriptionId);
+          setMessage(t(CARD_SETUP_COPY.unavailable));
+        }
+        return;
+      }
       // The market's provider and key, as the backend returned them.
       const publishableKey = publishableKeyOf(created.publishableKey);
       // The provider verified the card on the server (test payment): nothing to fill in.
@@ -201,6 +220,26 @@ export function SubscriptionPaymentMethodSection({
       setBusy(false);
     }
   }
+
+  // D170: back from the gateway's own page: the server reads the card from the gateway (the
+  // browser's return is never the result) and puts it on the subscription.
+  const gatewayReturn = useRef(false);
+  useEffect(() => {
+    if (gatewayReturn.current) return;
+    const returned = readGatewayReturn(window.location.search);
+    if (returned?.kind !== "card") return;
+    gatewayReturn.current = true;
+    clearGatewayReturn();
+    const instrumentId = returned.cardId ?? takeGatewayCard(subscriptionId);
+    if (!instrumentId) return;
+    setOpen(true);
+    setBusy(true);
+    void saveReplacement(instrumentId)
+      .catch((err: unknown) => setMessage(paymentMethodErrorMessage(err, t)))
+      .finally(() => setBusy(false));
+    // Once, on the page the gateway sent the shopper back to.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   /** The server reads the verified card and puts it on the subscription. */
   async function saveReplacement(instrumentId: string) {
@@ -344,4 +383,25 @@ export function SubscriptionPaymentMethodSection({
       </div>
     </section>
   );
+}
+
+/**
+ * D170: the card being saved on a gateway's own page, kept for the return (the gateway's return
+ * page is set before the card exists). Session storage of this tab only; the server checks the card
+ * is this customer's and reads it from the gateway before using it.
+ */
+const GATEWAY_CARD_KEY = (subscriptionId: string) => `sa-sub-gateway-card:${subscriptionId}`;
+
+function rememberGatewayCard(subscriptionId: string, instrumentId: string) {
+  window.sessionStorage.setItem(GATEWAY_CARD_KEY(subscriptionId), instrumentId);
+}
+
+function forgetGatewayCard(subscriptionId: string) {
+  window.sessionStorage.removeItem(GATEWAY_CARD_KEY(subscriptionId));
+}
+
+function takeGatewayCard(subscriptionId: string): string | null {
+  const instrumentId = window.sessionStorage.getItem(GATEWAY_CARD_KEY(subscriptionId));
+  forgetGatewayCard(subscriptionId);
+  return instrumentId?.trim() || null;
 }

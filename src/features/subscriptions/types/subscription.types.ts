@@ -341,7 +341,7 @@ export type StorefrontSubscriptionSettings = {
    * How the market's subscription payment provider takes payment, known before a sign-up exists:
    * `CARD_FORM`, or `NONE` (confirmed on the server, e.g. test payment). Null while none is set.
    */
-  customerPaymentStep?: "CARD_FORM" | "NONE" | null;
+  customerPaymentStep?: "CARD_FORM" | "REDIRECT" | "NONE" | null;
 };
 
 /**

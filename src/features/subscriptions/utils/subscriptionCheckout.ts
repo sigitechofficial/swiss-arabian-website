@@ -128,3 +128,16 @@ export function subscriptionCheckoutResultCopy(
   if (view.paymentState === "RECONCILIATION_REQUIRED") return t("subs.checkout.result.review");
   return t("subs.checkout.result.confirmCard");
 }
+
+/**
+ * D170: the first payment is taken on the gateway's own page (customerPaymentStep REDIRECT) and the
+ * shopper has not paid there yet: the page to send them to, else null (paid, failed, being settled,
+ * or a card-form / server-confirmed gateway).
+ */
+export function gatewayPaymentPage(
+  view: Pick<SubscriptionCheckoutView, "customerPaymentStep" | "redirectUrl" | "paymentState"> | null | undefined,
+): string | null {
+  if (view?.customerPaymentStep !== "REDIRECT") return null;
+  if (view.paymentState !== "NOT_STARTED" && view.paymentState !== "REQUIRES_CUSTOMER_ACTION") return null;
+  return view.redirectUrl?.trim() || null;
+}

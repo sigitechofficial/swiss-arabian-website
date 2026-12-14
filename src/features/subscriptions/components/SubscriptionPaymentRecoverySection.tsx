@@ -76,6 +76,9 @@ export function SubscriptionPaymentRecoverySection({ recovery, actions, formatDa
     setAuthNotes([]);
     try {
       const result = await onAuthenticate();
+      // D170: the shopper is on their way to the gateway's own page; this page reads the result
+      // when they come back.
+      if (result.kind === "redirected") return;
       if (result.kind === "provider_unavailable") {
         setAuthNotes([t("subs.payment.providerUnavailable")]);
       } else if (result.bankMessage) {

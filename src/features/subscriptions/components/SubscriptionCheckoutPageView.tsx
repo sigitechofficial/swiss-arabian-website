@@ -105,6 +105,7 @@ import { SubscriptionCheckoutSuccess } from "./SubscriptionCheckoutSuccess";
 import { SubscriptionMonthlyTracker } from "./SubscriptionMonthlyTracker";
 import {
   beginCheckoutBody,
+  gatewayPaymentPage,
   lockedCheckoutAddress,
   shouldBeginSubscriptionCheckout,
   subscriptionCheckoutPath,
@@ -113,6 +114,7 @@ import {
   subscriptionDeliveryChoices,
   subscriptionPayToday,
 } from "../utils/subscriptionCheckout";
+import { clearGatewayReturn, gatewayReturnUrl, goToGatewayPage, readGatewayReturn } from "../utils/gatewayPage";
 import {
   SubscriptionErrorNotice,
   SubscriptionSignupGate,
@@ -319,6 +321,11 @@ function SubscriptionCheckout({ planCode, context }: { planCode: string; context
   useEffect(() => {
     if (!hasDraft && !agreementId) router.replace(`/subscriptions/${encodeURIComponent(planCode)}`);
   }, [hasDraft, agreementId, planCode, router]);
+  // D170: back from the gateway's own payment page. The page's usual reading of the checkout asks
+  // the backend, which reads the payment from the gateway; only the marker is dropped here.
+  useEffect(() => {
+    if (readGatewayReturn(window.location.search)?.kind === "checkout") clearGatewayReturn();
+  }, []);
   const savedAgreement = useApiQuery(
     subscriptionKeys.detail(agreementId, zoneCode),
     () => getMySubscription(agreementId, zoneCode),
@@ -435,7 +442,9 @@ function SubscriptionCheckout({ planCode, context }: { planCode: string; context
         posted.current = true;
         sessionStorage.setItem(postKey, "1");
         try {
-          view = await beginSubscriptionCheckout(id, body);
+          // D170: a gateway that takes the first payment on its own page sends the shopper back
+          // here; this page then reads the payment from the gateway.
+          view = await beginSubscriptionCheckout(id, { ...body, returnUrl: gatewayReturnUrl("checkout") });
         } catch (err) {
           posted.current = false;
           sessionStorage.removeItem(postKey);
@@ -444,6 +453,10 @@ function SubscriptionCheckout({ planCode, context }: { planCode: string; context
       }
       setCheckout(view);
       if (subscriptionCheckoutSucceeded(view)) await savedAgreement.refetch();
+      // D170: the shopper's own submit, on a gateway that takes the payment on its own page: go
+      // there (a page load that only reads the checkout never leaves it).
+      const gatewayPage = allowBegin ? gatewayPaymentPage(view) : null;
+      if (gatewayPage && !goToGatewayPage(gatewayPage)) setFailure({ error: null, fallback: t("subs.payment.providerUnavailable") });
     } finally {
       opening.current = false;
     }

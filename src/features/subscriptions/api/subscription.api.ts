@@ -265,6 +265,8 @@ export type SubscriptionCheckoutView = {
   /** The account's mode, shown to the shopper as a test-payment notice. */
   testMode: boolean;
   clientSecret: string | null;
+  /** The gateway's own page for the first payment (`REDIRECT` only, D170). */
+  redirectUrl?: string | null;
   paymentState: SubscriptionCheckoutState;
   /**
    * The first payment failed before the provider created it (no money could move): the
@@ -285,6 +287,8 @@ export type BeginSubscriptionCheckoutBody = {
   /** Hash of the card authorisation exactly as shown. */
   consentTextHash: string;
   deliveryMethodCode: string;
+  /** D170: where a gateway's own page sends the shopper back (`REDIRECT` gateways). */
+  returnUrl?: string;
 };
 
 export async function listSubscriptionDeliveryMethods(
@@ -378,20 +382,23 @@ export async function confirmSubscriptionPaymentMethod(
 
 /**
  * What the shopper does in the browser to pay or save a card, as the payment provider declares:
- * `CARD_FORM` (the provider's card form, with a client secret) or `NONE` (the provider confirms
- * on the server, e.g. the dev-only test payment; no card form is shown).
+ * `CARD_FORM` (the provider's card form, with a client secret), `REDIRECT` (the provider's own page,
+ * `redirectUrl`, then back to this website, D170) or `NONE` (the provider confirms on the server,
+ * e.g. the dev-only test payment; no card form is shown).
  */
-export type CustomerPaymentStep = "CARD_FORM" | "NONE";
+export type CustomerPaymentStep = "CARD_FORM" | "REDIRECT" | "NONE";
 
 export type SubscriptionPaymentMethodSetup = {
   subscriptionId: string;
   instrumentId: string;
   status: string;
   providerCode: string;
-  /** Null when the provider needs no card form (`customerPaymentStep` NONE). */
+  /** The card form's secret (`CARD_FORM` only). */
   clientSecret: string | null;
   publishableKey: string | null;
   customerPaymentStep?: CustomerPaymentStep;
+  /** The gateway's own page to save the card on (`REDIRECT` only). */
+  redirectUrl?: string | null;
 };
 
 /**
@@ -407,7 +414,14 @@ export async function getPaymentMethodAgreement(id: string, zoneCode: string): P
 
 export async function startSubscriptionPaymentMethod(
   id: string,
-  body: { zoneCode: string; recurringUseAccepted: true; consentTextVersion: string; consentTextHash: string },
+  body: {
+    zoneCode: string;
+    recurringUseAccepted: true;
+    consentTextVersion: string;
+    consentTextHash: string;
+    /** D170: where a gateway's own page sends the shopper back (`REDIRECT` gateways). */
+    returnUrl?: string;
+  },
 ): Promise<SubscriptionPaymentMethodSetup> {
   return apiPost<SubscriptionPaymentMethodSetup>(
     `/storefront/subscriptions/${encodeURIComponent(id)}/payment-method/setup`,
@@ -426,8 +440,12 @@ export async function retrySubscriptionPayment(id: string, zoneCode: string): Pr
 export type RenewalAuthenticationSession = {
   cycleNumber: number;
   providerCode: string;
-  publishableKey: string;
-  clientSecret: string;
+  /** `CARD_FORM` (Stripe.js with the client secret) or `REDIRECT` (the gateway's page). */
+  customerPaymentStep?: CustomerPaymentStep;
+  publishableKey: string | null;
+  clientSecret: string | null;
+  /** The gateway's own page for the bank check (`REDIRECT` only, D170). */
+  redirectUrl?: string | null;
   /**
    * F58: set when the payment is confirmed again with the saved card (Stripe's off-session
    * `authentication_required`); the bank's check shows during that confirmation.
@@ -438,10 +456,12 @@ export type RenewalAuthenticationSession = {
 export async function startRenewalAuthentication(
   id: string,
   zoneCode: string,
+  /** D170: where a gateway's own page sends the shopper back (`REDIRECT` gateways). */
+  returnUrl?: string,
 ): Promise<RenewalAuthenticationSession> {
   return apiPost<RenewalAuthenticationSession>(
     `/storefront/subscriptions/${encodeURIComponent(id)}/payment/authentication`,
-    { zoneCode },
+    returnUrl ? { zoneCode, returnUrl } : { zoneCode },
   );
 }
 

@@ -10,7 +10,9 @@ export type RenewalAuthenticationResult =
   /** The backend reconciled the payment; `detail` is the subscription as it is now. */
   | { kind: "completed"; detail: SubscriptionDetail; bankMessage: string | null }
   /** The market's provider has no authentication step on this website. */
-  | { kind: "provider_unavailable" };
+  | { kind: "provider_unavailable" }
+  /** D170: the shopper went to the gateway's own page; the page handles the return. */
+  | { kind: "redirected" };
 
 /**
  * Renewal bank authentication (3-D Secure) for a payment in ACTION_REQUIRED:
@@ -28,11 +30,18 @@ export type RenewalAuthenticationResult =
 export async function authenticateRenewalPayment(input: {
   start: () => Promise<RenewalAuthenticationSession>;
   complete: () => Promise<SubscriptionDetail>;
+  /** D170: opens the gateway's own page (`REDIRECT` gateways); false when there is none. */
+  goToGatewayPage?: (redirectUrl: string | null | undefined) => boolean;
   loadStripe: (publishableKey: string) => Promise<Pick<Stripe, "handleNextAction" | "confirmPayment"> | null>;
   /** Where Stripe may send the shopper back after a bank page that needs a redirect. */
   returnUrl?: string;
 }): Promise<RenewalAuthenticationResult> {
   const session = await input.start();
+  if (session.customerPaymentStep === "REDIRECT") {
+    // The gateway runs the bank check on its own page and sends the shopper back to this page.
+    if (input.goToGatewayPage?.(session.redirectUrl)) return { kind: "redirected" };
+    throw new KeyedError("subs.auth.unavailable");
+  }
   if (!websiteSupportsProvider(session.providerCode)) return { kind: "provider_unavailable" };
   const publishableKey = publishableKeyOf(session.publishableKey);
   const clientSecret = session.clientSecret?.trim();
