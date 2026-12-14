@@ -10,6 +10,7 @@ import { BusyAmount, BusyLabel } from "@/components/ui/BusyContent";
 import { MediaImage } from "@/components/ui/MediaImage";
 import { resolveCatalogImageUrl } from "@/features/catalog/utils/resolveCatalogImageUrl";
 import { useOfferProductPrice, useOfferShop, type OfferShopProduct } from "@/features/promotions/hooks/useOfferShop";
+import { OfferDetailsView, offerHasPiecesToChoose } from "@/features/promotions/components/OfferDetailsView";
 import { useSapilCopy } from "../../i18n/SapilCopy";
 import { Button, EYEBROW, ProductCard, Serif, SummaryRow, Wrap, cx } from "../../ui";
 import { SapilLink, SapilSkeleton, useSapilMoney } from "../../components/commerce/shared";
@@ -85,6 +86,18 @@ export function SapilOfferPage({ code }: { code: string }) {
   }
 
   const shop = offer.shop;
+  // Nothing to choose (a spend ladder, an order-wide discount): the offer explained, not a builder.
+  if (!offerHasPiecesToChoose(shop.groups)) {
+    return (
+      <Wrap as="section" className="w-full pt-[40px] pb-[88px]">
+        <OfferDetailsView
+          offer={shop.offer}
+          headingClassName="font-sapil-display !font-[400] text-[clamp(40px,5vw,72px)] !leading-[1] !tracking-[-.01em]"
+          buttonClassName={buttonClass("dark")}
+        />
+      </Wrap>
+    );
+  }
   const currency = shop.offer.currencyCode || offer.currency;
   // QA-105: what this offer gives and how to get it, the server's words in the page's language
   // ("15% off · Choose any 3 pieces"); a sentence's full stop goes before the "·".

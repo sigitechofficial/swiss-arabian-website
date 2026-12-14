@@ -279,7 +279,10 @@
       "afterSales.emptyAll",
       "afterSales.filter.kind",
       "afterSales.filter.status",
-      "afterSales.filter.anyStatus"
+      "afterSales.filter.anyStatus",
+      "promo.details.whatYouGet",
+      "promo.details.howToQualify",
+      "promo.details.restrictions"
     ],
     "sapil:account": [
       "authSlide1Kicker",
@@ -996,7 +999,10 @@
       "afterSales.emptyAll",
       "afterSales.filter.kind",
       "afterSales.filter.status",
-      "afterSales.filter.anyStatus"
+      "afterSales.filter.anyStatus",
+      "promo.details.whatYouGet",
+      "promo.details.howToQualify",
+      "promo.details.restrictions"
     ]
   }
 }
