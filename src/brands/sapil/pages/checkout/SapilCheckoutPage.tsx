@@ -77,6 +77,7 @@ import {
   useSapilMoneyParts,
 } from "../../components/commerce/shared";
 import { useLastKnown } from "@/components/ui/BusyContent";
+import { announceCheckoutSubmitEnded } from "@/features/checkout/hooks/useInlinePaymobCard";
 
 const EMAIL = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
 
@@ -228,6 +229,8 @@ export function SapilCheckoutPage() {
   function onSubmit(event: FormEvent<HTMLFormElement>) {
     if (!checkFields()) {
       event.preventDefault();
+      // No order: a wallet waiting on this submit (Apple Pay / Google Pay (Stripe)) answers now.
+      announceCheckoutSubmitEnded();
       return;
     }
     f.handleSubmit(event);

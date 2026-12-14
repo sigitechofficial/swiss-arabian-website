@@ -20,6 +20,41 @@ export function inlineCardIncomplete(): boolean {
   return complete === false;
 }
 
+/**
+ * Set while a submit is placing the order for a payment the shopper already confirmed in their
+ * wallet (Apple Pay / Google Pay (Stripe)). Such a payment carries its own card, so the card form's
+ * checks below do not apply to it (Azure dev 2026-12-14: an empty card form stopped the Apple Pay
+ * order, and the sheet showed "Payment Not Completed").
+ */
+let walletSubmit = false;
+
+export function setWalletSubmit(value: boolean): void {
+  walletSubmit = value;
+}
+
+export function isWalletSubmit(): boolean {
+  return walletSubmit;
+}
+
+/**
+ * Why the card form on this page keeps an order from being placed, or null when it does not:
+ * - `failed` / `loading`: the card form failed or has not loaded (no order without a way to pay);
+ * - `incomplete`: the card details are not filled in.
+ * A wallet-confirmed payment (Apple Pay / Google Pay (Stripe)) and a fully covered order skip both.
+ */
+export function cardFormBlocksOrder(input: {
+  usesCardForm: boolean;
+  covered: boolean;
+  walletConfirmed: boolean;
+  status: InlineCardFormStatus | null;
+  incomplete: boolean;
+}): "failed" | "loading" | "incomplete" | null {
+  if (!input.usesCardForm || input.walletConfirmed) return null;
+  if (!input.covered && input.status !== "ready") return input.status === "failed" ? "failed" : "loading";
+  if (input.incomplete) return "incomplete";
+  return null;
+}
+
 /** Ask the card form to say its details are missing (and keep the order unplaced). */
 export function flagInlineCardIncomplete(): void {
   if (typeof window === "undefined") return;
