@@ -15,7 +15,7 @@ const HELP_LINKS: HelpLink[] = [
   { href: "/account/returns", label: "account.dashReturns", icon: RotateCcw },
 ];
 
-/** Card text: the prose, a little smaller, links in navy. */
+/** Card text: the prose, a little smaller, links in blue. */
 const CARD_PROSE = cx(SAPIL_PROSE, "!text-[14px] !leading-[1.7] [&>*+*]:!mt-[.5em] [&_h3]:!text-[17px] [&_h4]:!text-[15px]");
 
 /**

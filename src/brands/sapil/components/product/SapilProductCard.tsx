@@ -30,7 +30,7 @@ export type SapilProductCardProps = {
   imagePriority?: CardImagePriority;
   /** `sizes` of the card image (default: the shop grid). */
   imageSizes?: string;
-  /** Replace the two pill tags with these, in navy (note-search hits). */
+  /** Replace the two pill tags with these, in blue (note-search hits). */
   highlightTags?: string[];
   /** Show the wishlist heart (default true). */
   wishlist?: boolean;

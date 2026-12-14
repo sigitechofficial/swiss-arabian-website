@@ -46,7 +46,7 @@ describe("brand tokens at the page root (shared widgets)", () => {
     "components/layout/ConsentBanner.tsx",
   ])("%s uses no brand-scoped colour and no copy of a brand's colour", (file) => {
     const code = read(file);
-    expect(code).not.toMatch(/sapil-accent|bg-terra|text-terra|ring-terra|decoration-terra|#16305c|#b46e57/);
+    expect(code).not.toMatch(/sapil-accent|bg-terra|text-terra|ring-terra|decoration-terra|#16305c|#005696|#b46e57/);
   });
 });
 

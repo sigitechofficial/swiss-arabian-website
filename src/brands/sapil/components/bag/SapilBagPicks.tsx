@@ -52,7 +52,8 @@ function PicksRail({
       <p className="text-[12px] font-[700] tracking-[.14em] uppercase text-sapil-muted mb-[10px]">{heading}</p>
       <ul className="list-none p-0 m-0 flex gap-[10px] overflow-x-auto snap-x snap-mandatory [scrollbar-width:none] [&::-webkit-scrollbar]:hidden pb-[2px]">
         {picks.map((pick) => (
-          <li key={pick.sku} className="snap-start shrink-0 w-[min(260px,82%)] flex items-center gap-[12px] bg-sapil-white rounded-[16px] p-[10px] pe-[12px]">
+          // Outlined like checkout's "Don't miss this" cards (owner 2026-12-14): white on the white bag panel needs an edge.
+          <li key={pick.sku} className="snap-start shrink-0 w-[min(260px,82%)] flex items-center gap-[12px] bg-sapil-white border border-sapil-line rounded-[16px] p-[10px] pe-[12px]">
             <span className="relative shrink-0 w-[56px] h-[56px] rounded-[12px] bg-sapil-tile overflow-hidden">
               {pick.image ? <MediaImage src={pick.image} alt={t("product.imageAlt", { name: pick.title })} fill sizes="56px" className="object-contain p-[4px]" /> : null}
             </span>
@@ -71,7 +72,7 @@ function PicksRail({
               disabled={busy === pick.sku}
               aria-label={`${addLabel || t("bag.add")} ${pick.title}`}
               onClick={() => onAdd(pick)}
-              className="shrink-0 w-[34px] h-[34px] rounded-full grid place-items-center bg-sapil-logo-blue text-sapil-white border border-sapil-logo-blue hover:bg-sapil-white hover:text-sapil-logo-blue disabled:opacity-50 disabled:cursor-wait [transition:background_.2s,color_.2s]"
+              className="shrink-0 w-[34px] h-[34px] rounded-full grid place-items-center bg-sapil-accent text-sapil-white border border-sapil-accent hover:bg-sapil-white hover:text-sapil-accent disabled:opacity-50 disabled:cursor-wait [transition:background_.2s,color_.2s]"
             >
               <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">
                 <path d="M12 5v14M5 12h14" />
@@ -168,7 +169,7 @@ function PicksPanel({
                 disabled={busy === pick.sku}
                 aria-label={`${addLabel || t("bag.add")} ${pick.title}`}
                 onClick={() => onAdd(pick)}
-                className="shrink-0 w-[34px] h-[34px] rounded-full grid place-items-center bg-sapil-logo-blue text-sapil-white border border-sapil-logo-blue hover:bg-sapil-white hover:text-sapil-logo-blue disabled:opacity-50 disabled:cursor-wait [transition:background_.2s,color_.2s]"
+                className="shrink-0 w-[34px] h-[34px] rounded-full grid place-items-center bg-sapil-accent text-sapil-white border border-sapil-accent hover:bg-sapil-white hover:text-sapil-accent disabled:opacity-50 disabled:cursor-wait [transition:background_.2s,color_.2s]"
               >
                 <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">
                   <path d="M12 5v14M5 12h14" />

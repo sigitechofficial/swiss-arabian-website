@@ -1,6 +1,6 @@
 /**
  * Blog / policy typography from the v9 system (no v9 article design): Poppins
- * body in ink-2, Fraunces headings, navy links, pastel tables and quotes.
+ * body in ink-2, Fraunces headings, blue links, pastel tables and quotes.
  * Applied to a wrapper around CMS / store HTML.
  */
 export const SAPIL_PROSE = [
