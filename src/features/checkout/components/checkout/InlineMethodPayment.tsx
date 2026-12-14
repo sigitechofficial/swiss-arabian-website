@@ -1,5 +1,6 @@
 "use client";
 
+import { PaymentFormLoading } from "../PaymentFormLoading";
 import { useMemo } from "react";
 import { CheckoutElementsProvider } from "@stripe/react-stripe-js/checkout";
 import type { StripeCheckoutElementsSdkOptions } from "@stripe/stripe-js";
@@ -105,7 +106,7 @@ export function InlineMethodPayment({
     );
   }
 
-  return <InlineLoading />;
+  return <InlineLoading surface={surface} />;
 }
 
 /** The total changed and the card form was opened again: said once, so a typed card isn't lost silently. */
@@ -118,9 +119,9 @@ function ReopenedNote({ session }: { session: InlinePaymentSession }) {
   ) : null;
 }
 
-function InlineLoading() {
+function InlineLoading({ surface }: { surface: PaymentSurface }) {
   const t = useShopCopy();
-  return <p className={checkoutNote}>{t("checkout.pay.loadingSecure")}</p>;
+  return <PaymentFormLoading kind={surface} label={t("checkout.pay.loadingSecure")} />;
 }
 
 function PaymobDrop({ session }: { session: InlinePaymentSession }) {
@@ -148,7 +149,7 @@ function PaymobDrop({ session }: { session: InlinePaymentSession }) {
       ) : null}
       {threeDs.challengeError ? <p className={checkoutError}>{threeDs.challengeError}</p> : null}
       {/* Paymob's script and card frame take a moment: the fields' shape shows at once (C104). */}
-      {!ready && !failed ? <CardFieldsPlaceholder /> : null}
+      {!ready && !failed ? <PaymentFormLoading kind="card" label={t("checkout.pay.loadingCardForm")} /> : null}
       <div id={hostId} className={ready ? undefined : "h-0 overflow-hidden"} />
       <CardSecureNote processor="Paymob" />
       {threeDs.overlay}
@@ -156,22 +157,6 @@ function PaymobDrop({ session }: { session: InlinePaymentSession }) {
   );
 }
 
-/** Card number, then expiry and CVV, then name: the shape of Paymob's form while it loads. */
-function CardFieldsPlaceholder() {
-  const t = useShopCopy();
-  const field = "h-[3rem] rounded-[8px] bg-[length:250%_100%] bg-[linear-gradient(100deg,var(--cream-2)_30%,var(--cream)_50%,var(--cream-2)_70%)] animate-mega-shimmer motion-reduce:animate-none";
-  return (
-    <div role="status" aria-busy="true" className="flex flex-col gap-2">
-      <span className="sr-only">{t("checkout.pay.loadingSecure")}</span>
-      <span aria-hidden="true" className={field} />
-      <span aria-hidden="true" className="grid grid-cols-2 gap-2">
-        <span className={field} />
-        <span className={field} />
-      </span>
-      <span aria-hidden="true" className={field} />
-    </div>
-  );
-}
 
 /**
  * Where the card details go. No "Save this card" box: it was not connected to anything (no saved

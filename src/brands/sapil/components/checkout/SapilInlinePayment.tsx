@@ -1,5 +1,7 @@
 "use client";
 
+import { SAPIL_PAYMENT_LOADING } from "./sapilPaymentLoading";
+import { PaymentFormLoading, PaymentLoadingSpinner } from "@/features/checkout/components/PaymentFormLoading";
 import { useFailureToast } from "@/components/ui/Toaster";
 import { useMemo } from "react";
 import {
@@ -80,7 +82,9 @@ function SapilStripeInlineCard({ orderId, contact, payLabel }: { orderId: string
   if (pay.phase === "polling") {
     return (
       <div className="text-center py-[12px]" aria-live="polite" aria-busy="true">
-        <span aria-hidden="true" className="block mx-auto mb-[12px] w-[28px] h-[28px] rounded-full border-[3px] border-sapil-line border-t-sapil-accent motion-safe:animate-spin" />
+        <span className="mb-[12px] flex justify-center">
+          <PaymentLoadingSpinner palette={SAPIL_PAYMENT_LOADING} size="large" />
+        </span>
         <p className="font-[600]">{t("checkout.paymentConfirming")}</p>
         <p className="text-[14px] text-sapil-ink-2">{t("checkout.paymentConfirmingBody")}</p>
       </div>
@@ -97,7 +101,9 @@ function SapilStripeInlineCard({ orderId, contact, payLabel }: { orderId: string
           </SapilLink>
         </ErrorNote>
       ) : null}
-      {!pay.ready && !pay.loadFailed && !pay.sessionError ? <Status>{t("checkout.cardFormLoading")}</Status> : null}
+      {!pay.ready && !pay.loadFailed && !pay.sessionError ? (
+        <PaymentFormLoading palette={SAPIL_PAYMENT_LOADING} kind="card" label={t("checkout.cardFormLoading")} />
+      ) : null}
       {pay.loadFailed ? <ErrorNote>{t("checkout.cardFormFailed")}</ErrorNote> : null}
       <div className={pay.ready ? undefined : "min-h-[180px]"}>
         <PaymentElement
@@ -146,6 +152,15 @@ function SapilStripeInlineWallet({
   return (
     <div className="flex flex-col gap-[12px]">
       {error ? <ErrorNote>{sapilStripeErrorText(t, error, { inline: true })}</ErrorNote> : null}
+      {walletReady === null ? (
+        // C120: Stripe is still deciding whether the wallet can run here: its button's shape.
+        <PaymentFormLoading
+          palette={SAPIL_PAYMENT_LOADING}
+          kind={wallet}
+          buttonHeight={50}
+          label={t("checkout.walletLoading", { wallet: apple ? "Apple Pay" : "Google Pay" })}
+        />
+      ) : null}
       <ExpressCheckoutElement
         options={options}
         onReady={onReady}
@@ -153,7 +168,7 @@ function SapilStripeInlineWallet({
           void pay(event);
         }}
       />
-      {walletReady === false ? (
+      {walletReady === null ? null : walletReady === false ? (
         <p className="text-[13px] text-sapil-ink-2" role="status" data-wallet-unavailable>
           {t(apple ? "checkout.walletAppleUnavailable" : "checkout.walletGoogleUnavailable")}
         </p>
@@ -191,7 +206,7 @@ function SapilPaymobInline({ session }: { session: InlinePaymentSession }) {
       ) : null}
       {threeDs.challengeErrorCode ? <ErrorNote>{sapilThreeDsErrorText(t, threeDs.challengeErrorCode)}</ErrorNote> : null}
       {/* Paymob's script and card frame take a moment: the fields' shape shows at once (C104). */}
-      {!ready && !failed ? <SapilCardFieldsPlaceholder label={t("checkout.cardFormLoading")} /> : null}
+      {!ready && !failed ? <PaymentFormLoading palette={SAPIL_PAYMENT_LOADING} kind="card" label={t("checkout.cardFormLoading")} /> : null}
       <div id={PAYMOB_INLINE_ID} className={ready ? "w-full" : "h-0 w-full overflow-hidden"} />
       <SecuredNote>{t("checkout.inlineSecuredPaymob")}</SecuredNote>
       {threeDs.overlay}
@@ -199,21 +214,6 @@ function SapilPaymobInline({ session }: { session: InlinePaymentSession }) {
   );
 }
 
-/** Card number, then expiry and CVV, then name: the shape of Paymob's form while it loads. */
-function SapilCardFieldsPlaceholder({ label }: { label: string }) {
-  const field = "h-[3rem] rounded-[8px] bg-[length:250%_100%] bg-[linear-gradient(100deg,var(--sapil-sand)_30%,var(--sapil-card)_50%,var(--sapil-sand)_70%)] animate-mega-shimmer motion-reduce:animate-none";
-  return (
-    <div role="status" aria-busy="true" className="flex flex-col gap-2">
-      <span className="sr-only">{label}</span>
-      <span aria-hidden="true" className={field} />
-      <span aria-hidden="true" className="grid grid-cols-2 gap-2">
-        <span className={field} />
-        <span className={field} />
-      </span>
-      <span aria-hidden="true" className={field} />
-    </div>
-  );
-}
 
 /** Sapil's `InlineMethodPayment`: the selected card or wallet's form in the payment step. */
 export function SapilInlinePayment({
@@ -266,7 +266,7 @@ export function SapilInlinePayment({
       </>
     );
   }
-  return <Status>{t("checkout.cardLoadingPayment")}</Status>;
+  return <PaymentFormLoading palette={SAPIL_PAYMENT_LOADING} kind={surface} buttonHeight={50} label={t("checkout.cardLoadingPayment")} />;
 }
 
 /* ------------------------------------------------------------------- Tabby */

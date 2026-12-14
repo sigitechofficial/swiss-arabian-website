@@ -384,7 +384,8 @@
       "waitingForCardForm",
       "cardFormDidNotLoad",
       "haveAccount",
-      "signIn"
+      "signIn",
+      "walletLoading"
     ],
     "sapil:offers": [
       "otherSavings"

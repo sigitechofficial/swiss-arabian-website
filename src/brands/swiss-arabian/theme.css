@@ -8,6 +8,13 @@
  * this file).
  */
 :root {
+  /* C120: the wallets' own button colours (Apple Pay black, Google Pay white), the same in both
+     brands (Sapil's build imports this file too), for the button's shape while the wallet loads. */
+  --wallet-apple: #1d1d1f;
+  --wallet-apple-shine: #3a3a3c;
+  --wallet-google: #ffffff;
+  --wallet-google-shine: #f1f3f4;
+  --wallet-google-line: #dadce0;
   --copper: #8c4435;
   --copper-deep: #6d3428;
   --copper-soft: #a75a49;

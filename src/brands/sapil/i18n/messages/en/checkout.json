@@ -81,6 +81,7 @@
   "payCashNote": "Pay the courier in cash or by card.",
   "payRedirectNote": "You’ll finish paying on the provider’s secure page.",
   "cardFormLoading": "Loading secure card form…",
+  "walletLoading": "Loading {wallet}…",
   "billingSame": "Billing address is the same as delivery",
   "billing": "Billing address",
   "payAmount": "Pay {amount}",

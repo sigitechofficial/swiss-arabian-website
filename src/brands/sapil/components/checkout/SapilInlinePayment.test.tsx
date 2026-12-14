@@ -23,6 +23,7 @@ vi.mock("@stripe/react-stripe-js/checkout", () => ({
   CheckoutElementsProvider: ({ children }: { children: React.ReactNode }) => <>{children}</>,
   PaymentElement: () => <div data-testid="stripe-element" />,
   ExpressCheckoutElement: () => <div data-testid="stripe-express" />,
+  useCheckoutElements: () => ({ type: "loading" }),
 }));
 vi.mock("@/lib/stripe/getStripe", () => ({ getStripe: () => null }));
 vi.mock("@/features/checkout/hooks/useStripeCardPayment", async (importOriginal) => ({
@@ -98,6 +99,22 @@ describe("Sapil inline payment", () => {
     fireEvent.click(screen.getByRole("button", { name: "Pay AED 30" }));
     expect(state.confirm).toHaveBeenCalledWith("");
     expect(document.body.textContent).not.toMatch(/Pay now|Secured by Stripe —/);
+  });
+
+  it("C120: while Stripe decides on Apple Pay, its black button's shape and a spinner show", async () => {
+    await renderIn(
+      "en",
+      <SapilInlinePayment
+        session={{ provider: "stripe", orderId: "o-1", clientSecret: "x", publishableKey: "pk_test_x" }}
+        surface="apple_pay"
+      />,
+    );
+    const status = screen.getByRole("status");
+    expect(status).toHaveTextContent("Loading Apple Pay…");
+    expect(status.querySelector("[data-payment-loading]") ?? status).toHaveAttribute("data-payment-loading", "apple_pay");
+    expect((status.querySelector("[style]") as HTMLElement).style.height).toBe("50px");
+    // The wallet's own note waits until Stripe has answered.
+    expect(document.body.textContent).not.toMatch(/isn.t available/);
   });
 
   it("a session without keys shows Sapil's loading line", async () => {
