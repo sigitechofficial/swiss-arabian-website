@@ -1,5 +1,6 @@
 "use client";
 
+import { PaymentFormLoading, PaymentOptionsLoading } from "@/features/checkout/components/PaymentFormLoading";
 import { listedDeliveryOfferSaving, listedOfferSaving } from "@/features/promotions/utils/appliedOffers";
 import { SavedAddressPicker } from "@/features/checkout/components/SavedAddressPicker";
 import { SavedAddressSummary } from "@/features/checkout/components/SavedAddressSummary";
@@ -402,9 +403,17 @@ export function SapilCheckoutPage() {
           </button>
         </div>
       ) : (
-        <p className="text-[14px] text-sapil-ink-2" role="status">
-          {t("checkout.cardFormLoading")}
-        </p>
+        // C120: the spinner and the shape of what is coming (card fields, or the wallet's button).
+        <PaymentFormLoading
+          palette="sapil"
+          kind={row.surface}
+          buttonHeight={50}
+          label={
+            row.surface === "card"
+              ? t("checkout.cardFormLoading")
+              : t("checkout.walletLoading", { wallet: row.surface === "apple_pay" ? "Apple Pay" : "Google Pay" })
+          }
+        />
       );
     }
     // The instalment cards quote the amount in its currency: without a known one they stay hidden.
@@ -551,7 +560,13 @@ export function SapilCheckoutPage() {
                 panelFor={panelFor}
                 disabled={f.submitting}
                 covered={payment.covered}
-                emptyMessage={checkout.status === "loading" ? t("checkout.paymentLoading") : <SapilNoOptions message={t("checkout.paymentNone")} />}
+                emptyMessage={
+                  checkout.status === "loading" ? (
+                    <PaymentOptionsLoading palette="sapil" announce={false} label={t("checkout.paymentLoading")} />
+                  ) : (
+                    <SapilNoOptions message={t("checkout.paymentNone")} />
+                  )
+                }
                 kindsText={paymentKindsText(payKinds, locale, t)}
                 payNow={
                   payment.selectedOpensHere ? (

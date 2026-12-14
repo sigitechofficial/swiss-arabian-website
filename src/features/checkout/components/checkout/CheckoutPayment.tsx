@@ -1,5 +1,11 @@
 "use client";
 
+import {
+  PaymentFormLoading,
+  PaymentLoadingSpinner,
+  PaymentOptionsLoading,
+  type PaymentFormLoadingKind,
+} from "../PaymentFormLoading";
 import { useCallback, useEffect, useState } from "react";
 
 import { CheckoutNoOptions } from "./CheckoutNoOptions";
@@ -204,6 +210,7 @@ export function CheckoutPayment({
                                 <FormWaitNote
                                   wait={formWait}
                                   rowKey={row.key}
+                                  kind={row.surface}
                                   text={
                                     row.surface === "apple_pay" || row.surface === "google_pay"
                                       ? t("checkout.pay.loadingWallet", { wallet: row.title })
@@ -242,7 +249,7 @@ export function CheckoutPayment({
             </div>
             {!methods.length ? (
               status === "loading" ? (
-                <p className={payMockNote}>{t("checkout.pay.loadingOptions")}</p>
+                <PaymentOptionsLoading label={t("checkout.pay.loadingOptions")} />
               ) : (
                 <CheckoutNoOptions message={t("checkout.pay.noOptions")} />
               )
@@ -263,8 +270,9 @@ export function CheckoutPayment({
             ) : null}
             {selectedOpensHere && payWait ? (
               // A greyed Pay says why (tester 2026-12-12).
-              <p id="pay-wait-note" className={`${payMockNote} m-0 mt-2 text-center`}>
-                {t(payWait === "failed" ? "checkout.pay.cardFormDidNotLoad" : "checkout.pay.waitingForCardForm")}
+              <p id="pay-wait-note" className={`${payMockNote} m-0 mt-2 flex items-center justify-center gap-2 text-center`}>
+                {payWait === "loading" ? <PaymentLoadingSpinner /> : null}
+                <span>{t(payWait === "failed" ? "checkout.pay.cardFormDidNotLoad" : "checkout.pay.waitingForCardForm")}</span>
               </p>
             ) : null}
           </>
@@ -414,10 +422,13 @@ function usePaymentFormWait() {
 function FormWaitNote({
   wait,
   rowKey,
+  kind,
   text,
 }: {
   wait: ReturnType<typeof usePaymentFormWait>;
   rowKey: string;
+  /** What is coming: the card form, or the wallet's button (C120: its shape shows meanwhile). */
+  kind: PaymentFormLoadingKind;
   text: string;
 }) {
   const { markLate, round } = wait;
@@ -425,6 +436,6 @@ function FormWaitNote({
     const timer = window.setTimeout(() => markLate(rowKey, round), PAYMENT_FORM_WAIT_LIMIT_MS);
     return () => window.clearTimeout(timer);
   }, [markLate, rowKey, round]);
-  return <p className={payMockNote}>{text}</p>;
+  return <PaymentFormLoading kind={kind} label={text} />;
 }
 

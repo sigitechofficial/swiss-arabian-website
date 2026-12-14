@@ -1,11 +1,11 @@
 "use client";
 
+import { PaymentFormLoading, PaymentLoadingSpinner } from "./PaymentFormLoading";
 import { useFailureToast } from "@/components/ui/Toaster";
 import {
   ExpressCheckoutElement,
   PaymentElement,
 } from "@stripe/react-stripe-js/checkout";
-import { SkeletonBlock } from "@/components/ui/Skeleton";
 import {
   checkoutCta,
   checkoutError,
@@ -107,7 +107,9 @@ export function StripeCardPaymentForm({
 
       {phase === "polling" ? (
         <div className={stripePayState} aria-live="polite" aria-busy="true">
-          <SkeletonBlock className="mx-auto mb-5 h-1 w-40 rounded-full" />
+          <span className="mb-4 flex justify-center">
+            <PaymentLoadingSpinner size="large" />
+          </span>
           <p className={stripePayStateTitle}>
             {t("checkout.state.confirmingTitle")}
           </p>
@@ -116,12 +118,7 @@ export function StripeCardPaymentForm({
       ) : (
         <>
           {!ready && !loadFailed && checkoutState.type !== "error" ? (
-            <div className={stripePayState} role="status" aria-live="polite">
-              <SkeletonBlock className="mx-auto mb-5 h-1 w-40 rounded-full" />
-              <p className={checkoutNote}>
-                {t("checkout.pay.loadingCardForm")}
-              </p>
-            </div>
+            <PaymentFormLoading kind="card" label={t("checkout.pay.loadingCardForm")} />
           ) : null}
 
           {loadFailed ? (
@@ -233,6 +230,13 @@ export function StripeWalletPaymentForm({
           {errorMsg}
         </p>
       ) : null}
+      {walletReady === null ? (
+        // C120: Stripe is still deciding whether the wallet can run here: its button's shape.
+        <PaymentFormLoading
+          kind={wallet}
+          label={t("checkout.pay.loadingWallet", { wallet: apple ? "Apple Pay" : "Google Pay" })}
+        />
+      ) : null}
       <ExpressCheckoutElement
         options={options}
         onReady={onReady}
@@ -240,7 +244,7 @@ export function StripeWalletPaymentForm({
           void pay(event);
         }}
       />
-      {walletReady === false ? (
+      {walletReady === null ? null : walletReady === false ? (
         <p className={checkoutError} role="status" data-wallet-unavailable>
           {apple
             ? t("checkout.stripe.appleUnavailable")
