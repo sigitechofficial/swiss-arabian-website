@@ -1,6 +1,5 @@
 "use client";
 
-import { useState, useEffect } from "react";
 import { useFailureToast } from "@/components/ui/Toaster";
 import {
   ExpressCheckoutElement,
@@ -27,6 +26,7 @@ import {
   useStripeCardPayment,
 } from "../hooks/useStripeCardPayment";
 import { useStripeWalletPayment } from "../hooks/useStripeWalletPayment";
+import { useWalletButton } from "../hooks/useWalletButton";
 import { ForwardArrow } from "@/components/ui/ForwardArrow";
 import { BusyLabel } from "@/components/ui/BusyContent";
 
@@ -62,9 +62,6 @@ function LockIcon() {
  * Same Stripe Payment Element as `/checkout/payment/stripe`:
  * accordion, wallets, Pay now, then confirmation.
  */
-
-/** How long Stripe gets to say whether the wallet can run here. */
-export const WALLET_READY_LIMIT_MS = 6000;
 export function StripeCardPaymentForm({
   orderId,
   email,
@@ -229,17 +226,8 @@ export function StripeWalletPaymentForm({
   // U115: a failed action is also a toast (the line on the page stays).
   useFailureToast(errorMsg, { inline: true });
   const apple = wallet === "apple_pay";
-  // Stripe draws no button when the wallet can't run here (no Apple Pay in this browser, no card in
-  // Google Pay, or this web address not registered with Stripe). Say so, instead of a blank space.
-  const [walletReady, setWalletReady] = useState<boolean | null>(null);
-  // Stripe may never report back when no wallet can run here (Azure dev QA-3: no button and no
-  // message, the shopper was stuck). Past the limit the panel says the wallet isn't available.
-  useEffect(() => {
-    const timer = window.setTimeout(() => {
-      setWalletReady((ready) => (ready === null ? false : ready));
-    }, WALLET_READY_LIMIT_MS);
-    return () => window.clearTimeout(timer);
-  }, []);
+  // Shared with Sapil: the button's options, and Stripe's answer whether the wallet can run here.
+  const { walletReady, options, onReady } = useWalletButton(wallet, 48);
 
   return (
     <div className="flex flex-col gap-3">
@@ -249,26 +237,8 @@ export function StripeWalletPaymentForm({
         </p>
       ) : null}
       <ExpressCheckoutElement
-        options={{
-          buttonHeight: 48,
-          buttonType: { applePay: "plain", googlePay: "plain" },
-          buttonTheme: { applePay: "black", googlePay: "white" },
-          layout: { maxColumns: 1, maxRows: 1, overflow: "never" },
-          paymentMethodOrder: apple ? ["apple_pay"] : ["google_pay"],
-          paymentMethods: {
-            applePay: apple ? "always" : "never",
-            googlePay: apple ? "never" : "always",
-            link: "never",
-            paypal: "never",
-            amazonPay: "never",
-          },
-        }}
-        onReady={(event) => {
-          const available = event.availablePaymentMethods;
-          setWalletReady(
-            Boolean(apple ? available?.applePay : available?.googlePay),
-          );
-        }}
+        options={options}
+        onReady={onReady}
         onConfirm={(event) => {
           void pay(event);
         }}
