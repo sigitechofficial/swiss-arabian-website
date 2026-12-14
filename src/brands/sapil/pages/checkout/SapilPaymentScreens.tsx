@@ -348,7 +348,7 @@ export function SapilAmwalReturn() {
 
   let body: ReactNode;
   if (!hydrated || (orderId && !settlement)) {
-    body = <SapilCheckoutSpinner eyebrow={t("checkout.payPendingEyebrow")} title={t("checkout.payAmwalConfirming")} body={t("checkout.payDontClose")} />;
+    body = <SapilCheckoutSpinner eyebrow={t("checkout.payPendingEyebrow")} title={t("checkout.paymentConfirming")} body={t("checkout.payDontClose")} />;
   } else if (settlement?.kind === "paid") {
     body = <SapilCheckoutSpinner eyebrow={t("checkout.payment")} title={t("checkout.payConfirmed")} body={t("checkout.payConfirmedBody")} />;
   } else if (!orderId) {

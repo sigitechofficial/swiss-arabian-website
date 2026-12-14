@@ -74,7 +74,9 @@ describe("Sapil inline payment", () => {
     expect(alerts).toContain("Your card was declined. Please try another card.");
     expect(alerts.some((a) => a?.startsWith("The card form didn’t load"))).toBe(true);
     expect(document.body.textContent).not.toMatch(/SWISS ARABIAN SENTENCE|Save this card/);
-    expect(screen.getByText(/Card details go straight to Paymob/)).toBeTruthy();
+    // D201: the payment provider is never named to shoppers.
+    expect(screen.getByText(/Card details go straight to the payment provider/)).toBeTruthy();
+    expect(document.body.textContent).not.toMatch(/Paymob/);
     expect(document.getElementById("paymob-elements-inline")).not.toBeNull();
   });
 
@@ -84,7 +86,8 @@ describe("Sapil inline payment", () => {
     expect(screen.getByRole("alert").textContent).toBe(
       "أُلغي التحقق من البطاقة. يمكنك المحاولة مرة أخرى بالبطاقة نفسها.",
     );
-    expect(screen.getByText(/تذهب بيانات بطاقتك مباشرة إلى Paymob/)).toBeTruthy();
+    expect(screen.getByText(/تذهب بيانات البطاقة مباشرة/)).toBeTruthy();
+    expect(document.body.textContent).not.toMatch(/Paymob/);
   });
 
   it("Stripe card: v9 Pay button with the amount, inline wording for a missing phone", async () => {

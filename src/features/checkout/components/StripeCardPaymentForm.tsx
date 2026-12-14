@@ -187,7 +187,7 @@ export function StripeCardPaymentForm({
       )}
       <p className={stripePayTrust}>
         <LockIcon />
-        <span>{t("checkout.stripe.secured")}</span>
+        <span>{t("payments.secureNote")}</span>
       </p>
     </div>
   );
