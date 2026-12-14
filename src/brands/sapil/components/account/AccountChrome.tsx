@@ -103,7 +103,7 @@ export const SAPIL_ACCOUNT_ICONS: Record<string, LucideIcon> = {
 
 /**
  * Account page frame, laid out like Swiss Arabian's account area: a row of section tabs
- * (icon + label, the current one filled navy), then breadcrumbs, a small eyebrow, the title
+ * (icon + label, the current one filled blue), then breadcrumbs, a small eyebrow, the title
  * and the page actions. The whole area sits on a sand band that ends in a hairline, so it
  * stands apart from the footer (which sits on the page's paper colour).
  */
@@ -201,8 +201,8 @@ function AccountTabs() {
                 className={cx(
                   "inline-flex h-[36px] shrink-0 items-center gap-[6px] rounded-full px-[11px] text-[12px] whitespace-nowrap [transition:background-color_.2s,color_.2s]",
                   current
-                    ? "bg-sapil-accent px-[14px] font-[600] text-sapil-white shadow-[0_4px_12px_rgba(22,48,92,.22)]"
-                    : "text-sapil-ink-2 hover:bg-[rgba(22,48,92,.08)] hover:text-sapil-ink [&_svg]:text-sapil-accent",
+                    ? "bg-sapil-accent px-[14px] font-[600] text-sapil-white shadow-[0_4px_12px_rgba(0,86,150,.22)]"
+                    : "text-sapil-ink-2 hover:bg-[rgba(0,86,150,.08)] hover:text-sapil-ink [&_svg]:text-sapil-accent",
                 )}
               >
                 {Icon ? <Icon size={14} strokeWidth={1.8} aria-hidden="true" className="shrink-0" /> : null}

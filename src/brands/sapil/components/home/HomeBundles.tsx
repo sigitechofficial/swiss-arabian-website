@@ -130,7 +130,7 @@ export function HomeBundles({ bundles }: { bundles: Bundle[] }) {
                         aria-label={t("home.bundleAdd", { name: b.heading ?? names })}
                         className={cx(
                           "w-[52px] h-[52px] rounded-full grid place-items-center flex-none shadow-[0_6px_16px_-10px_rgba(0,0,0,.3)] [transition:background_.2s,color_.2s,transform_.3s_var(--sapil-ease)] [&_svg]:w-[22px] [&_svg]:h-[22px]",
-                          "bg-sapil-logo-blue text-sapil-white border border-sapil-logo-blue hover:bg-sapil-white hover:text-sapil-logo-blue", added !== b.id && "hover:[transform:rotate(90deg)]",
+                          "bg-sapil-accent text-sapil-white border border-sapil-accent hover:bg-sapil-white hover:text-sapil-accent", added !== b.id && "hover:[transform:rotate(90deg)]",
                         )}
                       >
                         {added === b.id ? <CheckIcon /> : <PlusIcon />}

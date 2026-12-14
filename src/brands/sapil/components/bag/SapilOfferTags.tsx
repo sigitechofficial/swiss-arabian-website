@@ -50,7 +50,7 @@ export function useSapilSavings(
   return { label: shop("promotions.totalSavings"), value: money(saving, currency), amount: saving };
 }
 
-/** A line's bundle pill: the shared wording (QA-122, "Part of a bundle · 15% off"), in Sapil's navy. */
+/** A line's bundle pill: the shared wording (QA-122, "Part of a bundle · 15% off"), in the Sapil blue. */
 export function SapilBundlePill({ pill }: { pill: BundleLinePillFact | null | undefined }) {
   if (!pill) return null;
   return (
