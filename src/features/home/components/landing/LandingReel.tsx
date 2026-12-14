@@ -52,10 +52,12 @@ const reelSlider =
  * insta reels shows"; the 720x1280 videos were drawn at 5:6, a third cut away). Sized so the
  * section title, the reel (grown 1.1x / 1.14x when centred) and its product card fit one screen
  * under the header: phones the width (74%) or the screen's height, whichever is smaller; from 750px
- * at most 270px wide.
+ * at most 270px wide. Never narrower than its product card can be read at (phones 190px, from
+ * 750px 200px): a short or zoomed-in window shrank reels to 118px and cut the card's name and price
+ * (owner, Azure dev 2026-12-14); such a window scrolls a little instead.
  */
 const reelCard =
-  "group/card w-[min(74%,calc((100svh-var(--site-header-h,6rem)-9rem)*0.5625/1.1))] shrink-0 snap-center overflow-visible min-[750px]:w-[min(270px,calc((100svh-var(--site-header-h,9.25rem)-11rem)*0.5625/1.14))]";
+  "group/card w-[max(min(74%,190px),min(74%,calc((100svh-var(--site-header-h,6rem)-9rem)*0.5625/1.1)))] shrink-0 snap-center overflow-visible min-[750px]:w-[max(200px,min(270px,calc((100svh-var(--site-header-h,9.25rem)-11rem)*0.5625/1.14)))]";
 
 const reelMedia =
   "relative aspect-[9/16] w-full origin-bottom scale-100 overflow-hidden rounded-2xl bg-[#f5f2ec] transition-transform duration-[450ms] ease-[ease] group-data-[active=true]/card:scale-110 min-[750px]:rounded-[18px] min-[750px]:group-data-[active=true]/card:scale-[1.14] motion-reduce:transition-none";
@@ -69,16 +71,19 @@ const reelControl =
   "inline-flex size-8 cursor-pointer items-center justify-center rounded-full border border-white/35 bg-white/92 p-0 text-[#202124] shadow-[0_12px_26px_rgba(0,0,0,0.16)] min-[750px]:size-[34px] [&_svg]:size-[46%]";
 
 const reelProduct =
-  "mt-2 flex items-center gap-2 rounded-[14px] border border-[#e2e2e2] bg-white px-2.5 py-1.5 text-start text-[var(--ink,#241f1b)] no-underline transition-[transform,border-color] duration-300 hover:-translate-y-[3px] hover:border-copper min-[750px]:mt-2.5 min-[750px]:gap-2.5 min-[750px]:px-3 min-[750px]:py-2 motion-reduce:transition-none";
+  "@container mt-2 flex items-center gap-2 rounded-[14px] border border-[#e2e2e2] bg-white px-2.5 py-1.5 text-start text-[var(--ink,#241f1b)] no-underline transition-[transform,border-color] duration-300 hover:-translate-y-[3px] hover:border-copper min-[750px]:mt-2.5 min-[750px]:gap-2.5 min-[750px]:px-3 min-[750px]:py-2 motion-reduce:transition-none";
 
+// A narrow card (under 13rem) gives the name and price its room: no thumbnail.
 const reelProductImg =
-  "size-10 shrink-0 overflow-hidden rounded-full bg-[#f5f2ec] min-[750px]:size-11 [&_img]:block [&_img]:size-full [&_img]:object-contain";
+  "size-10 shrink-0 @max-[13rem]:hidden overflow-hidden rounded-full bg-[#f5f2ec] min-[750px]:size-11 [&_img]:block [&_img]:size-full [&_img]:object-contain";
 
+// Up to two lines at every width, so a name is read whole (not "S…" or "SHAGHAF VANILLA T…").
 const reelProductTitle =
-  "block truncate text-label leading-[1.15] font-semibold min-[750px]:text-body-sm";
+  "block line-clamp-2 [overflow-wrap:anywhere] text-label leading-[1.15] font-semibold min-[750px]:text-body-sm";
 
+// The price is always whole: never shortened or cut off.
 const reelProductPrice =
-  "block text-caption leading-[1.15] text-[var(--ink-2,#5b5148)] min-[750px]:text-label";
+  "block whitespace-nowrap text-caption leading-[1.15] text-[var(--ink-2,#5b5148)] min-[750px]:text-label";
 
 export type LandingReelProps = {
   /** Optional CMS heading override; falls back to merchandising section title. */

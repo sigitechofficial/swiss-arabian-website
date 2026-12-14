@@ -11,6 +11,7 @@ import { BusyAmount } from "@/components/ui/BusyContent";
 import { MediaImage } from "@/components/ui/MediaImage";
 import { useOfferProductPrice, useOfferShop, type OfferShopProduct } from "../hooks/useOfferShop";
 import { OfferShopBar } from "./OfferShopBar";
+import { OfferDetailsView, offerHasPiecesToChoose } from "./OfferDetailsView";
 
 /** Swiss Arabian's offer link page (/offers/[code]); logic in `useOfferShop`. */
 /** A product card's pick button, unavailable and available (one style for both card layouts). */
@@ -27,6 +28,16 @@ export function OfferShop({ code }: { code: string }) {
   if (offer.status === "error") return <p>We could not load this page.</p>;
   if (offer.status === "missing" || !offer.shop) return <p>This is not available in your market.</p>;
   const shop = offer.shop;
+  // Nothing to choose (a spend ladder, an order-wide discount): the offer explained, not a builder.
+  if (!offerHasPiecesToChoose(shop.groups)) {
+    return (
+      <OfferDetailsView
+        offer={shop.offer}
+        headingClassName="[overflow-wrap:anywhere] font-[family-name:var(--font-display)] text-display leading-none font-medium tracking-[-0.03em] text-[#1a1a1a]"
+        buttonClassName="inline-flex min-h-11 items-center justify-center rounded-full bg-copper px-6 text-label font-semibold tracking-[0.04em] text-white uppercase no-underline hover:bg-copper-deep"
+      />
+    );
+  }
   const {
     productsBySku,
     currency,

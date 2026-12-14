@@ -282,7 +282,10 @@
       "afterSales.filter.anyStatus",
       "checkout.method.paymobWalletNote",
       "checkout.method.hostedCardNote",
-      "orders.refund.part.paidWith"
+      "orders.refund.part.paidWith",
+      "promo.details.whatYouGet",
+      "promo.details.howToQualify",
+      "promo.details.restrictions"
     ],
     "sapil:account": [
       "authSlide1Kicker",
@@ -1003,7 +1006,10 @@
       "afterSales.filter.anyStatus",
       "checkout.method.paymobWalletNote",
       "checkout.method.hostedCardNote",
-      "orders.refund.part.paidWith"
+      "orders.refund.part.paidWith",
+      "promo.details.whatYouGet",
+      "promo.details.howToQualify",
+      "promo.details.restrictions"
     ]
   }
 }
