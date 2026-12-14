@@ -56,6 +56,7 @@ import {
 } from "@/styles/checkoutChrome";
 import { HistoricalGiftNote } from "@/features/orders/components/HistoricalGiftNote";
 import { OrderLineOffers, OrderLinePrice } from "@/features/orders/components/OrderLineOffers";
+import { showsDistinctSize } from "@/features/cart/utils/showsDistinctSize";
 import { ORDER_PROGRESS_STEPS, ORDER_PROGRESS_STEP_KEYS, formatOrderDate } from "@/features/orders/utils/orderStatus";
 import type { OrderAddressSummary } from "../types/checkout";
 import { useOrderConfirmation, type OrderPaymentState } from "../hooks/useOrderConfirmation";
@@ -352,10 +353,7 @@ export function OrderConfirmationView({ orderId }: { orderId: string }) {
               {order.lines.map((line) => {
                 const name = line.productName ?? line.sku;
                 const qty = Number.parseInt(line.quantity, 10) || 1;
-                const variant =
-                  line.variantName && line.variantName.trim().toLowerCase() !== name.trim().toLowerCase()
-                    ? line.variantName
-                    : null;
+                const variant = showsDistinctSize(name, line.variantName) ? line.variantName : null;
                 const thumb = line.imageUrl?.startsWith("http") ? line.imageUrl : null;
                 return (
                   <li className={ocLine} key={line.orderLineId}>

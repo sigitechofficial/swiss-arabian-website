@@ -10,6 +10,7 @@ import type { OrderLineView, OrderStep, OrderTotalRow } from "./SapilOrderView";
 import type { PromotionSnapshotV1 } from "@/features/promotions/types/promotions";
 import { OrderLineOffers, orderLinePrices } from "@/features/orders/components/OrderLineOffers";
 import { SapilBundlePill, SapilLineOfferTags } from "../bag/SapilOfferTags";
+import { showsDistinctSize } from "@/features/cart/utils/showsDistinctSize";
 import { moneySummaryRows } from "@/features/promotions/utils/moneySummaryRows";
 import { toSapilSummaryRows } from "../checkout/summaryRows";
 
@@ -136,8 +137,7 @@ export function orderLines(
     const prices = orderLinePrices(promotions, line, currency);
     const name = line.productName ?? line.sku;
     const qty = Number.parseInt(line.quantity, 10) || 1;
-    const variant =
-      line.variantName && line.variantName.trim().toLowerCase() !== name.trim().toLowerCase() ? line.variantName : null;
+    const variant = showsDistinctSize(name, line.variantName) ? line.variantName : null;
     return {
       key: line.orderLineId,
       name,

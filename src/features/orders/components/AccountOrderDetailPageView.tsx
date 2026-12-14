@@ -64,6 +64,7 @@ import { AfterSalesRequestsPanel, AfterSalesStart } from "@/features/afterSales/
 import { useOrderAfterSales } from "@/features/afterSales/hooks/useOrderAfterSales";
 import { HistoricalGiftNote } from "./HistoricalGiftNote";
 import { OrderLineOffers, OrderLinePrice } from "./OrderLineOffers";
+import { showsDistinctSize } from "@/features/cart/utils/showsDistinctSize";
 import { trackingSummaryFromDetail } from "../utils/trackingFallback";
 import {
   refundHeadlineAmount,
@@ -507,12 +508,8 @@ export function AccountOrderDetailPageView({ orderId }: { orderId: string }) {
                         <p className={orderLineName}>{line.productName ?? line.sku}</p>
                         <p className={orderLineMeta}>
                           {[
-                            // "Default Title" is the placeholder a single-variant product carries, not a size.
-                            line.variantName &&
-                            line.variantName !== line.productName &&
-                            line.variantName.trim().toLowerCase() !== "default title"
-                              ? line.variantName
-                              : null,
+                            // The bag's rule: no "Default Title" placeholder, no size that only repeats the name.
+                            showsDistinctSize(line.productName ?? line.sku, line.variantName) ? line.variantName : null,
                             line.cancelled ? t("orders.line.cancelled") : null,
                             line.isGift ? t("orders.freeGift") : null,
                             t("orders.qty", { count: quantity }),
