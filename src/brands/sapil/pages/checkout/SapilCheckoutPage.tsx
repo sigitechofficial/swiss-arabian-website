@@ -1,5 +1,6 @@
 "use client";
 
+import { SAPIL_PAYMENT_LOADING } from "@/brands/sapil/components/checkout/sapilPaymentLoading";
 import { PaymentFormLoading, PaymentOptionsLoading } from "@/features/checkout/components/PaymentFormLoading";
 import { listedDeliveryOfferSaving, listedOfferSaving } from "@/features/promotions/utils/appliedOffers";
 import { SavedAddressPicker } from "@/features/checkout/components/SavedAddressPicker";
@@ -405,7 +406,7 @@ export function SapilCheckoutPage() {
       ) : (
         // C120: the spinner and the shape of what is coming (card fields, or the wallet's button).
         <PaymentFormLoading
-          palette="sapil"
+          palette={SAPIL_PAYMENT_LOADING}
           kind={row.surface}
           buttonHeight={50}
           label={
@@ -562,7 +563,7 @@ export function SapilCheckoutPage() {
                 covered={payment.covered}
                 emptyMessage={
                   checkout.status === "loading" ? (
-                    <PaymentOptionsLoading palette="sapil" announce={false} label={t("checkout.paymentLoading")} />
+                    <PaymentOptionsLoading palette={SAPIL_PAYMENT_LOADING} announce={false} label={t("checkout.paymentLoading")} />
                   ) : (
                     <SapilNoOptions message={t("checkout.paymentNone")} />
                   )

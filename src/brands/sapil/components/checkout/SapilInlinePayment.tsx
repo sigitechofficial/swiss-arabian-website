@@ -1,5 +1,6 @@
 "use client";
 
+import { SAPIL_PAYMENT_LOADING } from "./sapilPaymentLoading";
 import { PaymentFormLoading, PaymentLoadingSpinner } from "@/features/checkout/components/PaymentFormLoading";
 import { useFailureToast } from "@/components/ui/Toaster";
 import { useMemo } from "react";
@@ -82,7 +83,7 @@ function SapilStripeInlineCard({ orderId, contact, payLabel }: { orderId: string
     return (
       <div className="text-center py-[12px]" aria-live="polite" aria-busy="true">
         <span className="mb-[12px] flex justify-center">
-          <PaymentLoadingSpinner palette="sapil" size="large" />
+          <PaymentLoadingSpinner palette={SAPIL_PAYMENT_LOADING} size="large" />
         </span>
         <p className="font-[600]">{t("checkout.paymentConfirming")}</p>
         <p className="text-[14px] text-sapil-ink-2">{t("checkout.paymentConfirmingBody")}</p>
@@ -101,7 +102,7 @@ function SapilStripeInlineCard({ orderId, contact, payLabel }: { orderId: string
         </ErrorNote>
       ) : null}
       {!pay.ready && !pay.loadFailed && !pay.sessionError ? (
-        <PaymentFormLoading palette="sapil" kind="card" label={t("checkout.cardFormLoading")} />
+        <PaymentFormLoading palette={SAPIL_PAYMENT_LOADING} kind="card" label={t("checkout.cardFormLoading")} />
       ) : null}
       {pay.loadFailed ? <ErrorNote>{t("checkout.cardFormFailed")}</ErrorNote> : null}
       <div className={pay.ready ? undefined : "min-h-[180px]"}>
@@ -154,7 +155,7 @@ function SapilStripeInlineWallet({
       {walletReady === null ? (
         // C120: Stripe is still deciding whether the wallet can run here: its button's shape.
         <PaymentFormLoading
-          palette="sapil"
+          palette={SAPIL_PAYMENT_LOADING}
           kind={wallet}
           buttonHeight={50}
           label={t("checkout.walletLoading", { wallet: apple ? "Apple Pay" : "Google Pay" })}
@@ -205,7 +206,7 @@ function SapilPaymobInline({ session }: { session: InlinePaymentSession }) {
       ) : null}
       {threeDs.challengeErrorCode ? <ErrorNote>{sapilThreeDsErrorText(t, threeDs.challengeErrorCode)}</ErrorNote> : null}
       {/* Paymob's script and card frame take a moment: the fields' shape shows at once (C104). */}
-      {!ready && !failed ? <PaymentFormLoading palette="sapil" kind="card" label={t("checkout.cardFormLoading")} /> : null}
+      {!ready && !failed ? <PaymentFormLoading palette={SAPIL_PAYMENT_LOADING} kind="card" label={t("checkout.cardFormLoading")} /> : null}
       <div id={PAYMOB_INLINE_ID} className={ready ? "w-full" : "h-0 w-full overflow-hidden"} />
       <SecuredNote>{t("checkout.inlineSecuredPaymob")}</SecuredNote>
       {threeDs.overlay}
@@ -265,7 +266,7 @@ export function SapilInlinePayment({
       </>
     );
   }
-  return <PaymentFormLoading palette="sapil" kind={surface} buttonHeight={50} label={t("checkout.cardLoadingPayment")} />;
+  return <PaymentFormLoading palette={SAPIL_PAYMENT_LOADING} kind={surface} buttonHeight={50} label={t("checkout.cardLoadingPayment")} />;
 }
 
 /* ------------------------------------------------------------------- Tabby */

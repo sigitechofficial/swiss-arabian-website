@@ -1,6 +1,7 @@
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { PaymentFormLoading, PaymentOptionsLoading } from "./PaymentFormLoading";
+import { SAPIL_PAYMENT_LOADING } from "@/brands/sapil/components/checkout/sapilPaymentLoading";
 
 /**
  * C120 (owner, 2026-12-14): a payment form that is loading shows that it is working (a spinner
@@ -24,16 +25,16 @@ describe("PaymentFormLoading", () => {
     const apple = render(<PaymentFormLoading kind="apple_pay" label="Loading Apple Pay…" buttonHeight={50} />);
     const appleButton = apple.container.querySelector("[style]") as HTMLElement;
     expect(appleButton.style.height).toBe("50px");
-    expect(appleButton.className).toContain("#1d1d1f");
+    expect(appleButton.className).toContain("var(--wallet-apple)");
     apple.unmount();
     const google = render(<PaymentFormLoading kind="google_pay" label="Loading Google Pay…" />);
     const googleButton = google.container.querySelector("[style]") as HTMLElement;
     expect(googleButton.style.height).toBe("48px");
-    expect(googleButton.className).toContain("border-[#dadce0]");
+    expect(googleButton.className).toContain("border-[var(--wallet-google-line)]");
   });
 
   it("stays still when the shopper asks for less motion (the shapes and words stay)", () => {
-    const { container } = render(<PaymentFormLoading kind="card" label="Loading" palette="sapil" />);
+    const { container } = render(<PaymentFormLoading kind="card" label="Loading" palette={SAPIL_PAYMENT_LOADING} />);
     for (const shape of container.querySelectorAll(".animate-mega-shimmer")) {
       expect(shape.className).toContain("motion-reduce:animate-none");
     }
