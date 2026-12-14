@@ -227,7 +227,7 @@ export function PaymobPaymentFormView() {
                   </button>
                   <p className={stripePayTrust}>
                     <LockIcon />
-                    <span>{t("checkout.paymob.secured")}</span>
+                    <span>{t("payments.secureNote")}</span>
                   </p>
                 </>
               )}

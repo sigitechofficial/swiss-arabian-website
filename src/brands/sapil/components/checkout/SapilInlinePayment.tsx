@@ -128,7 +128,7 @@ function SapilStripeInlineCard({ orderId, contact, payLabel }: { orderId: string
       >
         {pay.phase === "confirming" ? t("checkout.cardProcessing") : payLabel}
       </Button>
-      <SecuredNote>{t("checkout.inlineSecuredStripe")}</SecuredNote>
+      <SecuredNote>{t("checkout.paymentNote")}</SecuredNote>
     </div>
   );
 }
@@ -208,7 +208,7 @@ function SapilPaymobInline({ session }: { session: InlinePaymentSession }) {
       {/* Paymob's script and card frame take a moment: the fields' shape shows at once (C104). */}
       {!ready && !failed ? <PaymentFormLoading palette={SAPIL_PAYMENT_LOADING} kind="card" label={t("checkout.cardFormLoading")} /> : null}
       <div id={PAYMOB_INLINE_ID} className={ready ? "w-full" : "h-0 w-full overflow-hidden"} />
-      <SecuredNote>{t("checkout.inlineSecuredPaymob")}</SecuredNote>
+      <SecuredNote>{t("checkout.paymentNote")}</SecuredNote>
       {threeDs.overlay}
     </div>
   );

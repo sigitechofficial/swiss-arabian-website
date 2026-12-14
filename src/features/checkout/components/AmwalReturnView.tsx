@@ -62,7 +62,7 @@ export function AmwalReturnView() {
       <CheckoutStateShell current={t("checkout.state.payment")}>
         <CheckoutSpinnerState
           eyebrow={t("checkout.state.verificationPending")}
-          title={t("checkout.amwal.confirming")}
+          title={t("checkout.state.pendingTitle")}
           body={t("checkout.state.dontClose")}
         />
       </CheckoutStateShell>

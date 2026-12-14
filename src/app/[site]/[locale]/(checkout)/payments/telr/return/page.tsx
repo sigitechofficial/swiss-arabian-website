@@ -7,7 +7,7 @@ import { CheckoutSpinnerState, CheckoutStateShell, TelrReturnView } from "@brand
 export async function generateMetadata(): Promise<Metadata> {
   const { t } = await routeTranslator();
   return {
-    title: t("pages.title.telrConfirming"),
+    title: t("checkout.paymob.threeDs.title"),
     robots: { index: false, follow: false },
   };
 }

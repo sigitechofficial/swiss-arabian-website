@@ -204,7 +204,7 @@ function SapilStripeForm({ orderId, order }: { orderId: string; order: OrderResp
     <CardPaymentLayout
       order={order}
       brands={t("checkout.cardStripeBrands")}
-      secured={t("checkout.cardSecuredStripe")}
+      secured={t("checkout.paymentNote")}
       summary={<PaidOrderSummary order={order} payable={payable} />}
     >
       {pay.sessionError ? (
@@ -313,7 +313,7 @@ export function SapilPaymobPaymentForm() {
         <CardPaymentLayout
           order={order}
           brands={t("checkout.cardPaymobBrands")}
-          secured={t("checkout.cardSecuredPaymob")}
+          secured={t("checkout.paymentNote")}
           summary={<PaidOrderSummary order={order} />}
         >
           {card.phase === "polling" ? (

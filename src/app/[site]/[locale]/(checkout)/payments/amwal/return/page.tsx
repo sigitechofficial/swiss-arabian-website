@@ -7,7 +7,7 @@ import { AmwalReturnView, CheckoutSpinnerState, CheckoutStateShell } from "@bran
 export async function generateMetadata(): Promise<Metadata> {
   const { t } = await routeTranslator();
   return {
-    title: t("pages.title.amwalConfirming"),
+    title: t("checkout.paymob.threeDs.title"),
     robots: { index: false, follow: false },
   };
 }
@@ -18,7 +18,7 @@ function AmwalReturnFallback({ t }: { t: Translator }) {
     <CheckoutStateShell current={t("checkout.state.payment")}>
       <CheckoutSpinnerState
         eyebrow={t("checkout.state.verificationPending")}
-        title={t("checkout.amwal.confirming")}
+        title={t("checkout.state.pendingTitle")}
         body={t("checkout.state.dontClose")}
       />
     </CheckoutStateShell>
