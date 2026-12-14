@@ -33,7 +33,7 @@ export function OfferShop({ code }: { code: string }) {
     return (
       <OfferDetailsView
         offer={shop.offer}
-        headingClassName="[overflow-wrap:anywhere] font-[family-name:var(--font-display)] text-display leading-none font-medium tracking-[-0.03em] text-[#1a1a1a]"
+        headingClassName="[overflow-wrap:anywhere] font-[family-name:var(--font-display)] text-display leading-none font-medium tracking-[-0.03em] text-[var(--ink)]"
         buttonClassName="inline-flex min-h-11 items-center justify-center rounded-full bg-copper px-6 text-label font-semibold tracking-[0.04em] text-white uppercase no-underline hover:bg-copper-deep"
       />
     );
