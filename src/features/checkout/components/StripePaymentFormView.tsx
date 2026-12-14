@@ -171,7 +171,7 @@ function StripeCheckoutLayout({
             <span className={`${cboxNum} ${stripePayNum}`}>
               <StripePayLockIcon />
             </span>
-            <h2 id="card-payment-heading">{t("checkout.pay.withStripe")}</h2>
+            <h2 id="card-payment-heading">{t("checkout.pay.card")}</h2>
             <span className={stripePayBrands} aria-label={t("checkout.pay.stripeBrands")}>
               Visa · Mastercard · Amex
             </span>
