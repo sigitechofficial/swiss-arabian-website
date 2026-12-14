@@ -55,7 +55,7 @@ import {
   ocSteps,
 } from "@/styles/checkoutChrome";
 import { HistoricalGiftNote } from "@/features/orders/components/HistoricalGiftNote";
-import { HistoricalLineDiscount } from "@/features/orders/components/HistoricalLineDiscount";
+import { OrderLineOffers, OrderLinePrice } from "@/features/orders/components/OrderLineOffers";
 import { ORDER_PROGRESS_STEPS, ORDER_PROGRESS_STEP_KEYS, formatOrderDate } from "@/features/orders/utils/orderStatus";
 import type { OrderAddressSummary } from "../types/checkout";
 import { useOrderConfirmation, type OrderPaymentState } from "../hooks/useOrderConfirmation";
@@ -380,15 +380,16 @@ export function OrderConfirmationView({ orderId }: { orderId: string }) {
                           .filter(Boolean)
                           .join(" · ")}
                       </span>
-                      <HistoricalLineDiscount
-                        snapshot={line.promotionSnapshot}
-                        currency={line.currencyCode || currency}
-                        className={ocLineDiscount}
-                      />
+                      {/* What the bag showed with the product: bundle pill and offer tags (the bag's own pieces). */}
+                      <OrderLineOffers promotions={order.promotions} line={line} currency={currency} locale={locale} />
                     </span>
-                    <span className={ocLinePrice} dir="ltr">
-                      {line.isGift ? t("orders.free") : formatMoney(Number(line.lineTotal), line.currencyCode || currency)}
-                    </span>
+                    {line.isGift ? (
+                      <span className={ocLinePrice} dir="ltr">
+                        {t("orders.free")}
+                      </span>
+                    ) : (
+                      <OrderLinePrice promotions={order.promotions} line={line} currency={currency} className={ocLinePrice} />
+                    )}
                   </li>
                 );
               })}
@@ -409,7 +410,7 @@ export function OrderConfirmationView({ orderId }: { orderId: string }) {
                 currency={currency}
                 paymentLabel={orderPaymentLabel(order.selectedPaymentMethod, t, locale)}
                 totalClassName={checkoutTotalsLine}
-                beforeTotal={<HistoricalGiftNote snapshot={order.promotionSnapshot} className={ocLineDiscount} />}
+                beforeTotal={<HistoricalGiftNote snapshot={order.promotions} className={ocLineDiscount} />}
               />
             </dl>
           </section>

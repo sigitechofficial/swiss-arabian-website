@@ -2,7 +2,6 @@
 
 import type { CustomerOrderState } from "@/features/orders/utils/orderStatus";
 import type { PromotionSnapshotV1 } from "@/features/promotions/types/promotions";
-import type { OrderLinePromotionSnapshot } from "@/features/orders/utils/historicalLineDiscount";
 import type { StorefrontTaxDisplay } from "@/features/cart/types/cart";
 
 // ─── Checkout session ────────────────────────────────────────────────────────
@@ -265,8 +264,6 @@ export interface OrderLineSummary {
   lineTotal: string;
   currencyCode: string;
   imageUrl?: string | null;
-  /** Frozen at purchase. Null on orders placed before line snapshots. */
-  promotionSnapshot?: OrderLinePromotionSnapshot | null;
   /** A free gift (gift with purchase). Older backends omit it. */
   isGift?: boolean;
   giftOfferLabel?: string | null;
@@ -350,8 +347,12 @@ export interface OrderResponse {
     | null;
   selectedDeliveryMethod: OrderMethodSummary & { partnerCode: string | null } | null;
   timeline: OrderTimelineEvent[];
-  /** Frozen header snapshot when the order was placed. Not used to recompute totals. */
-  promotionSnapshot?: OrderLinePromotionSnapshot | null;
+  /**
+   * The order's offers per line in the bag's shape (lines keyed by orderLineId), frozen when it was
+   * placed: an order line shows the bag's offer tags, bundle pill and offer price. Older backends
+   * omit it.
+   */
+  promotions?: PromotionSnapshotV1 | null;
   /** `false` on an idempotent replay of an order that already existed. */
   created: boolean;
   createdAt: string;

@@ -163,7 +163,7 @@ export function SapilOrderConfirmationPage({ orderId }: { orderId: string }) {
       highlight={{ label: t("account.odTotalLabel"), value: total, detail: paymentLabel }}
       steps={details.showProgress ? orderSteps(t, details.currentStep) : undefined}
       itemsTitle={t("account.odItems", { count: details.itemCount })}
-      lines={orderLines(t, money, order.lines, currency)}
+      lines={orderLines(t, money, order.lines, currency, order.promotions, locale)}
       totals={totals.rows}
       grandTotal={totals.grandTotal}
       tenders={tenders.rows}

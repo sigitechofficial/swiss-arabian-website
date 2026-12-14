@@ -1,7 +1,5 @@
 import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { HistoricalLineDiscount } from "@/features/orders/components/HistoricalLineDiscount";
-import { historicalLineDiscount } from "@/features/orders/utils/historicalLineDiscount";
 import { useCartStore } from "@/stores/useCartStore";
 import { AppliedCampaigns } from "./AppliedCampaigns";
 import { GiftWithPurchase } from "./GiftWithPurchase";
@@ -296,30 +294,5 @@ describe("BXGY fixed amount presentation", () => {
     const quoted = checkoutQuoteSnapshot({ promotions: snap }, null);
     expect(quoted?.totals.discountTotal).toBe("20.00");
     expect(amountPayableFrom(quoted, ["180.00"])).toBe(180);
-  });
-
-  it("keeps a historical fixed-amount line on the stored total", () => {
-    const snapshot = {
-      v: 1,
-      discountTotal: "20.00",
-      allocations: [
-        {
-          kind: "AUTOMATIC",
-          code: "BXGY",
-          discountType: "BUY_X_GET_Y",
-          amount: "30.00",
-        },
-      ],
-    };
-    expect(historicalLineDiscount(snapshot)).toBe(20);
-    render(
-      <HistoricalLineDiscount
-        snapshot={snapshot}
-        currency="AED"
-        className="line-discount"
-      />,
-    );
-    expect(screen.getByText(`−${aed("20.00")}`)).toBeInTheDocument();
-    expect(screen.queryByText(`−${aed("30.00")}`)).not.toBeInTheDocument();
   });
 });
