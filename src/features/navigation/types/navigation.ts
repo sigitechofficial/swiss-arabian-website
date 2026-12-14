@@ -3,7 +3,9 @@ export type NavItemType =
   | "CATEGORY"
   | "PRODUCT"
   | "URL"
-  | "GROUP_HEADER";
+  | "GROUP_HEADER"
+  /** A named site page (e.g. /subscriptions); the backend leaves it out while that page is off in the market. */
+  | "SITE_PAGE";
 
 export type NavItem = {
   id: string;
