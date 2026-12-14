@@ -27,11 +27,15 @@ vi.mock("@/features/catalog/api/catalog.service", () => ({
 vi.mock("@/features/site-pages/api/sitePages.service", () => ({ fetchSitePages: read("pages", []) }));
 vi.mock("@/features/blog/api/blogApi", () => ({ fetchBlogSlugs: read("blog", []) }));
 vi.mock("@/features/stores/api/storesApi", () => ({ fetchStoreSlugs: read("stores", { stores: [], areas: [] }) }));
+vi.mock("@/features/subscriptions/api/subscription.api", () => ({
+  getSubscriptionSettings: read("subscription settings", { enabled: true }),
+  listSubscriptionPlans: read("subscription plans", [{ planCode: "GOLD", publishedAt: "2026-12-01T00:00:00Z" }]),
+}));
 
 import { siteSitemap } from "./siteSitemap";
 
 describe("siteSitemap read failures (UAE-G370)", () => {
-  it.each(["catalog", "pages", "stores", "blog"])("fails when the %s read fails", async (name) => {
+  it.each(["catalog", "pages", "stores", "blog", "subscription settings", "subscription plans"])("fails when the %s read fails", async (name) => {
     reads.failing = name;
     await expect(siteSitemap()).rejects.toThrow(`${name} 503`);
   });

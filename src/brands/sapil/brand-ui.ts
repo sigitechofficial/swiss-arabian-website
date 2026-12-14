@@ -110,3 +110,7 @@ export {
   SapilAccountWishlistPage as AccountWishlistPageView,
   SapilPaymentsPage as PaymentsPageView,
 } from "./pages/account/SapilAccountPages";
+
+/** CMS section types this brand's home shows (reported to the backend: site capabilities). */
+import { SAPIL_HOME_SECTION_TYPES } from "./components/home/cmsSections";
+export const HOME_SECTION_TYPES: readonly string[] = SAPIL_HOME_SECTION_TYPES;
