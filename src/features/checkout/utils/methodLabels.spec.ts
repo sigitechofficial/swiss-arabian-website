@@ -3,40 +3,12 @@ import {
   deliveryFeeLabel,
   deliveryOptionTitles,
   orderDeliveryLabel,
-  orderPaymentLabel,
   paymentStepKinds,
 } from "./methodLabels";
 import type { DeliveryMethodOption, PaymentMethodOption } from "../types/checkout";
 import { englishTranslator } from "@/lib/i18n/messages";
 
 const t = englishTranslator;
-
-describe("orderPaymentLabel", () => {
-  it("shows the backend display name instead of the provider code", () => {
-    expect(
-      orderPaymentLabel({ providerCode: "smoke_payment", methodCode: "test_pay", displayName: "Test Payment (dev only)" }, t, "en"),
-    ).toBe("Test Payment (dev only)");
-  });
-
-  it("falls back to codes for older responses without displayName", () => {
-    expect(orderPaymentLabel({ providerCode: "stripe", methodCode: null }, t, "en")).toBe("Card · Stripe");
-  });
-
-  it("renders a dash without a method", () => {
-    expect(orderPaymentLabel(null, t, "en")).toBe("—");
-  });
-
-  it("reads the name in the page's language from displayNames", () => {
-    const method = {
-      providerCode: "cod",
-      methodCode: "cash_on_delivery",
-      displayName: "Cash on Delivery",
-      displayNames: { en: "Cash on Delivery", ar: "الدفع عند الاستلام" },
-    };
-    expect(orderPaymentLabel(method, t, "ar")).toBe("الدفع عند الاستلام");
-    expect(orderPaymentLabel(method, t, "fr")).toBe("Cash on Delivery");
-  });
-});
 
 describe("deliveryFeeLabel", () => {
   const method = (estimatedFee: string | null): DeliveryMethodOption => ({

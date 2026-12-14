@@ -280,7 +280,9 @@
       "afterSales.filter.kind",
       "afterSales.filter.status",
       "afterSales.filter.anyStatus",
-      "checkout.method.paymobWalletNote"
+      "checkout.method.paymobWalletNote",
+      "checkout.method.hostedCardNote",
+      "orders.refund.part.paidWith"
     ],
     "sapil:account": [
       "authSlide1Kicker",
@@ -999,7 +1001,9 @@
       "afterSales.filter.kind",
       "afterSales.filter.status",
       "afterSales.filter.anyStatus",
-      "checkout.method.paymobWalletNote"
+      "checkout.method.paymobWalletNote",
+      "checkout.method.hostedCardNote",
+      "orders.refund.part.paidWith"
     ]
   }
 }

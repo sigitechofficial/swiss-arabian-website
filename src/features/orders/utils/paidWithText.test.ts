@@ -1,0 +1,82 @@
+import { describe, expect, it } from "vitest";
+import { createTranslator, englishTranslator } from "@/lib/i18n/messages";
+import ar from "@/messages/ar.json";
+import { orderPaidWithText } from "./paidWithText";
+import { paymentMethodNote } from "@/features/checkout/utils/methodLabels";
+
+const t = englishTranslator;
+const GATEWAY = /stripe|paymob|telr/i;
+
+describe("orderPaidWithText (D201)", () => {
+  const applePay = {
+    kind: "APPLE_PAY",
+    brand: "visa",
+    last4: "4242",
+    label: "Apple Pay · Visa •••• 4242",
+    labels: { en: "Apple Pay · Visa •••• 4242", ar: "Apple Pay · Visa •••• 4242" },
+  };
+
+  it("says how the order was paid, before the option's name", () => {
+    expect(
+      orderPaidWithText(
+        { providerCode: "stripe", methodCode: "stripe_card", displayName: "Card (Stripe)", paidWith: applePay },
+        t,
+        "ar",
+      ),
+    ).toBe("Apple Pay · Visa •••• 4242");
+    expect(
+      orderPaidWithText(
+        {
+          providerCode: "tabby",
+          methodCode: "tabby_installments",
+          paidWith: { kind: "TABBY", brand: null, last4: null, label: "Tabby", labels: { en: "Tabby", ar: "تابي" } },
+        },
+        t,
+        "ar",
+      ),
+    ).toBe("تابي");
+  });
+
+  it("falls back to the card that paid, then the option's name in the page's language", () => {
+    expect(
+      orderPaidWithText({ providerCode: "stripe", methodCode: null, card: { brand: "visa", last4: "4242" } }, t, "en"),
+    ).toBe("Visa •••• 4242");
+    const cod = {
+      providerCode: "cod",
+      methodCode: "cash_on_delivery",
+      displayName: "Cash on Delivery",
+      displayNames: { en: "Cash on Delivery", ar: "الدفع عند الاستلام" },
+    };
+    expect(orderPaidWithText(cod, t, "ar")).toBe("الدفع عند الاستلام");
+    expect(orderPaidWithText(cod, t, "fr")).toBe("Cash on Delivery");
+    expect(
+      orderPaidWithText({ providerCode: "smoke_payment", methodCode: "test_pay", displayName: "Test Payment (dev only)" }, t, "en"),
+    ).toBe("Test Payment (dev only)");
+  });
+
+  it("never names a gateway: an unnamed card option reads Card", () => {
+    for (const providerCode of ["stripe", "paymob", "telr"]) {
+      const text = orderPaidWithText({ providerCode, methodCode: null }, t, "en");
+      expect(text).toBe("Card");
+      expect(GATEWAY.test(text)).toBe(false);
+    }
+    expect(orderPaidWithText({ providerCode: null, methodCode: "telr_card" }, createTranslator("ar", ar), "ar")).toBe("بطاقة");
+  });
+
+  it("renders a dash without a method", () => {
+    expect(orderPaidWithText(null, t, "en")).toBe("—");
+  });
+
+  it("shows the cards a checkout option takes, not its gateway", () => {
+    const option = (providerCode: string, methodCode: string) =>
+      ({ providerCode, methodCode, displayName: "Card" }) as Parameters<typeof paymentMethodNote>[0];
+    for (const note of [
+      paymentMethodNote(option("stripe", "stripe_card"), t),
+      paymentMethodNote(option("paymob", "card"), t),
+      paymentMethodNote(option("telr", "telr_card"), t),
+    ]) {
+      expect(GATEWAY.test(note)).toBe(false);
+      expect(note).not.toBe("");
+    }
+  });
+});

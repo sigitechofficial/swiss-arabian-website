@@ -59,7 +59,8 @@ import { HistoricalLineDiscount } from "@/features/orders/components/HistoricalL
 import { ORDER_PROGRESS_STEPS, ORDER_PROGRESS_STEP_KEYS, formatOrderDate } from "@/features/orders/utils/orderStatus";
 import type { OrderAddressSummary } from "../types/checkout";
 import { useOrderConfirmation, type OrderPaymentState } from "../hooks/useOrderConfirmation";
-import { orderDeliveryLabel, orderPaymentLabel } from "../utils/methodLabels";
+import { orderDeliveryLabel } from "../utils/methodLabels";
+import { orderPaidWithText } from "@/features/orders/utils/paidWithText";
 import { CheckoutSpinnerState, CheckoutStateShell } from "./CheckoutStateShell";
 import { EM_SLOT, EmphasisCopy } from "./EmphasisCopy";
 import { linkSlots, TextWithLinks } from "@/lib/i18n/TextWithLinks";
@@ -265,7 +266,7 @@ export function OrderConfirmationView({ orderId }: { orderId: string }) {
           </div>
           <div>
             <dt>{t("orders.payment")}</dt>
-            <dd>{orderPaymentLabel(order.selectedPaymentMethod, t, locale)}</dd>
+            <dd>{orderPaidWithText(order.selectedPaymentMethod, t, locale)}</dd>
           </div>
         </dl>
 
@@ -407,7 +408,7 @@ export function OrderConfirmationView({ orderId }: { orderId: string }) {
                 totals={totals}
                 taxDisplay={order.taxDisplay}
                 currency={currency}
-                paymentLabel={orderPaymentLabel(order.selectedPaymentMethod, t, locale)}
+                paymentLabel={orderPaidWithText(order.selectedPaymentMethod, t, locale)}
                 totalClassName={checkoutTotalsLine}
                 beforeTotal={<HistoricalGiftNote snapshot={order.promotionSnapshot} className={ocLineDiscount} />}
               />
@@ -440,7 +441,7 @@ export function OrderConfirmationView({ orderId }: { orderId: string }) {
               </div>
               <div>
                 <dt>{t("orders.payment")}</dt>
-                <dd>{orderPaymentLabel(order.selectedPaymentMethod, t, locale)}</dd>
+                <dd>{orderPaidWithText(order.selectedPaymentMethod, t, locale)}</dd>
               </div>
             </dl>
           </section>

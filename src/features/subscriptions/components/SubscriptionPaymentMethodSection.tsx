@@ -34,6 +34,8 @@ import {
   paymentMethodStatusLabel,
 } from "../utils/subscriptionManagement";
 import { BusyLabel } from "@/components/ui/BusyContent";
+import { nameInLanguage } from "@/lib/i18n/nameByLanguage";
+import { useShopLocale } from "@/lib/i18n/ShopLocaleProvider";
 
 
 type Session = {
@@ -160,6 +162,7 @@ export function SubscriptionPaymentMethodSection({
   const [session, setSession] = useState<Session | null>(null);
   const [message, setMessage] = useState<string | null>(null);
   const last4 = maskedCardLast4(paymentMethod?.last4);
+  const locale = useShopLocale();
   const stripePromise = useMemo(
     () => (session ? getStripe(session.publishableKey) : null),
     [session],
@@ -260,7 +263,10 @@ export function SubscriptionPaymentMethodSection({
     }
   }
 
-  const cardName = `${cardSchemeName(paymentMethod?.brand) ?? t("subs.card.card")}${last4 ? ` · ${last4}` : ""}`;
+  // D201: named as every page names it ("Apple Pay · Visa •••• 4242") when the backend says so.
+  const cardName =
+    nameInLanguage(paymentMethod?.labels ?? null, locale, null) ||
+    `${cardSchemeName(paymentMethod?.brand) ?? t("subs.card.card")}${last4 ? ` · ${last4}` : ""}`;
   // Expiry and state, without the card's name (U103: the embedded block names it in its title).
   const cardDetail = paymentMethod
     ? [

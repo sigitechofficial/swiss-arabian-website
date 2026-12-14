@@ -136,18 +136,19 @@ export function pickDefaultPaymentMethod(
 }
 
 export function paymentMethodNote(method: PaymentMethodOption, t: Translator = pageTranslator()): string {
-  // Provider and card scheme names are the same in every language.
+  // Card scheme names are the same in every language. D201: shoppers never see the gateway
+  // (Stripe, Paymob, Telr) that takes the payment, only the cards it accepts.
   if (isStripePaymentMethod(method)) {
-    return "Stripe · Visa, Mastercard, Amex";
+    return "Visa, Mastercard, Amex";
   }
   if (isPaymobWalletMethod(method)) {
     return t("checkout.method.paymobWalletNote");
   }
   if (method.providerCode?.toLowerCase() === "paymob") {
-    return "Paymob · Visa, Mastercard, Amex, Jaywan";
+    return "Visa, Mastercard, Amex, Jaywan";
   }
   if (isTelrPaymentMethod(method)) {
-    return t("checkout.method.telrNote");
+    return t("checkout.method.hostedCardNote");
   }
   if (isTabbyPaymentMethod(method)) {
     // Tabby QA: no plan caption. Tabby offers more plans than Pay in 4 (some
@@ -198,25 +199,7 @@ export function deliveryFeeLabel(
 }
 
 // ─── Order summaries (confirmation page) ────────────────────────────────────
-
-export function orderPaymentLabel(
-  method: (OrderMethodSummary & { providerCode: string | null }) | null,
-  // Required (D142): the page's translator and language, so a name is never English on an
-  // Arabic page because a caller left them out.
-  t: Translator,
-  language: string | null,
-): string {
-  if (!method) return "—";
-  // The backend sends the method's name in every language; codes are a fallback only.
-  const displayName = nameInLanguage(method.displayNames, language, method.displayName);
-  if (displayName) return displayName;
-  const provider = method.providerCode?.toLowerCase();
-  // Brand names, the same in every language.
-  if (isPaymobWalletMethod(method)) return "Apple Pay / Google Pay";
-  if (provider === "paymob") return t("checkout.method.cardVia", { provider: "Paymob" });
-  if (provider === "stripe") return t("checkout.method.cardVia", { provider: "Stripe" });
-  return titleCase(method.methodCode ?? method.providerCode ?? "") || "—";
-}
+// How an order was paid: `orderPaidWithText` (features/orders/utils/paidWithText, D201).
 
 /**
  * The order's delivery method in the page's language (the backend's names);

@@ -2,7 +2,8 @@
 
 import { useEffect, useState } from "react";
 import { useOrderConfirmation } from "@/features/checkout/hooks/useOrderConfirmation";
-import { orderDeliveryLabel, orderPaymentLabel } from "@/features/checkout/utils/methodLabels";
+import { orderDeliveryLabel } from "@/features/checkout/utils/methodLabels";
+import { orderPaidWithText } from "@/features/orders/utils/paidWithText";
 import { intlLocale } from "@/lib/i18n/locales";
 import { useShopLocale } from "@/lib/i18n/ShopLocaleProvider";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
@@ -110,7 +111,7 @@ export function SapilOrderConfirmationPage({ orderId }: { orderId: string }) {
   const tone: OrderTone = state === "success" ? "ok" : state === "failed" ? "failed" : "pending";
   const totals = orderTotals(t, money, order.totals, currency, order.taxDisplay, locale);
   const deliveryLabel = orderDeliveryLabel(order.selectedDeliveryMethod, shop, locale);
-  const paymentLabel = orderPaymentLabel(order.selectedPaymentMethod, shop, locale);
+  const paymentLabel = orderPaidWithText(order.selectedPaymentMethod, shop, locale);
   const tenders = orderTenders(t, money, order.totals, currency, paymentLabel);
   // What the payment method itself takes: less than the total when a gift card or points paid part.
   const charged = tenders.charged != null ? money(tenders.charged, currency) : total;

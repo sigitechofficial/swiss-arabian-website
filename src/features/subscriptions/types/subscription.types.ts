@@ -226,6 +226,10 @@ export type SubscriptionPaymentMethod = {
   expiryMonth: number | null;
   expiryYear: number | null;
   status: string;
+  /** D201: the wallet the card was saved through (APPLE_PAY…); null for a card typed in. */
+  wallet?: string | null;
+  /** D201: the card as every page names it, per language: "Apple Pay · Visa •••• 4242". */
+  labels?: Readonly<Record<string, string>> | null;
 };
 
 export type PaymentRecoveryStatus =
