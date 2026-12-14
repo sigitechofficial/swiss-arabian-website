@@ -47,7 +47,7 @@ export function OfferDetailsView({
     : { href: "/products", label: t("nav.shopAll") };
 
   return (
-    <article className={`flex max-w-[720px] flex-col gap-5 text-[var(--brand-ink,#1c1917)] ${className ?? ""}`}>
+    <article className={`flex max-w-[720px] flex-col gap-5 text-[var(--brand-ink)] ${className ?? ""}`}>
       <header className="flex flex-col gap-2">
         {offer.badge && offer.badge !== offer.publicTitle ? (
           <p className="m-0 text-label font-semibold tracking-[0.08em] uppercase opacity-70">{offer.badge}</p>
@@ -60,7 +60,7 @@ export function OfferDetailsView({
           {steps.map((step) => (
             <li
               key={step}
-              className="rounded-2xl bg-[color-mix(in_srgb,var(--brand-ink,#1c1917)_6%,transparent)] px-4 py-3 text-body font-medium [overflow-wrap:anywhere]"
+              className="rounded-2xl bg-[color-mix(in_srgb,var(--brand-ink)_6%,transparent)] px-4 py-3 text-body font-medium [overflow-wrap:anywhere]"
             >
               <bdi>{step}</bdi>
             </li>
