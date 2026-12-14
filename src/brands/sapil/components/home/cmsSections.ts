@@ -13,6 +13,9 @@ import type { CmsLink, CmsProductCard, CmsSection } from "@/features/cms/types/c
 import { mapCmsProduct } from "@/features/cms/utils/mapCmsProduct";
 import { resolveCmsLink, type CmsLinkContext } from "@/features/cms/utils/resolveCmsLink";
 import { SAPIL_PASTELS, type SapilPastel } from "../../ui/shared";
+import { SAPIL_HOME_SECTION_TYPES } from "../../homeSectionTypes";
+
+export { SAPIL_HOME_SECTION_TYPES };
 import { parseMoney } from "@/lib/format/money";
 
 /* ——— primitives ——— */
@@ -398,26 +401,6 @@ export function parseNewsletter(data: Rec): Newsletter | null {
 /* ——— the page plan ——— */
 
 /** First-section types that become the hero (one of v9's four layouts). */
-/**
- * The CMS section types Sapil's home shows (`planHome` below); every other type is skipped. Reported to
- * the backend in the site's capability report, so the admin offers Sapil staff only these sections.
- * `cmsSections.sectionTypes.test.ts` keeps it equal to `planHome`'s cases.
- */
-export const SAPIL_HOME_SECTION_TYPES = [
-  "HERO_GALLERY",
-  "HERO_SLIDER",
-  "HERO_BANNER",
-  "SHOPABLE_VIDEO_SHOWCASE",
-  "BUNDLE_PROMOTION_SHOWCASE",
-  "PRODUCT_CAROUSEL",
-  "FEATURED_COLLECTION",
-  "COLLECTION_SHOWCASE",
-  "TRENDING_PRODUCTS",
-  "MOOD_PICKER",
-  "FRAGRANCE_NOTES_SHOWCASE",
-  "BRAND_STORY",
-  "NEWSLETTER_SIGNUP",
-] as const;
 
 export const HERO_TYPES = new Set(["HERO_GALLERY", "SHOPABLE_VIDEO_SHOWCASE", "HERO_SLIDER", "HERO_BANNER", "BUNDLE_PROMOTION_SHOWCASE"]);
 

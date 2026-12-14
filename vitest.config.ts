@@ -32,6 +32,7 @@ export default defineConfig({
       "@": path.resolve(__dirname, "./src"),
       // Tests run against Swiss Arabian's UI unless BRAND_UI_THEME is set (see src/brands/README.md).
       "@brand-ui/client": path.resolve(__dirname, `./src/brands/${BRAND_UI_THEME}/brand-ui.client.ts`),
+      "@brand-ui/home-sections": path.resolve(__dirname, `./src/brands/${BRAND_UI_THEME}/homeSectionTypes.ts`),
       "@brand-ui": path.resolve(__dirname, `./src/brands/${BRAND_UI_THEME}/brand-ui.ts`),
       // The page's one Tailwind entry (next.config.ts); tests do not process CSS.
       "@brand-styles": path.resolve(__dirname, `./src/brands/${BRAND_UI_THEME}/styles.css`),

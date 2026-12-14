@@ -1,5 +1,6 @@
 import { createHmac } from "node:crypto";
-import { HOME_SECTION_TYPES } from "@brand-ui";
+// Constants only (never "@brand-ui", which loads every brand component into instrumentation).
+import { HOME_SECTION_TYPES } from "@brand-ui/home-sections";
 import { brandFeatureEnabled, brandFeatures, featureForPath } from "@/lib/brand/features";
 import { buildBrandCode } from "@/lib/brand/publicEnv";
 import { getDeploymentMeta } from "@/lib/config/deploymentMeta";

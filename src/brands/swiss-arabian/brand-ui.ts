@@ -81,5 +81,4 @@ export { AccountWishlistPageView } from "@/features/wishlist/components/AccountW
 export { BrandHead } from "./BrandHead";
 
 /** CMS section types this brand's home shows (reported to the backend: site capabilities). */
-import { CMS_HOME_SECTION_TYPES } from "@/features/cms/registry/homeSectionTypes";
-export const HOME_SECTION_TYPES: readonly string[] = CMS_HOME_SECTION_TYPES;
+export { HOME_SECTION_TYPES } from "./homeSectionTypes";

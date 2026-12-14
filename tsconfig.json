@@ -21,7 +21,8 @@
     "paths": {
       "@/*": ["./src/*"],
       "@brand-ui": ["./src/brands/swiss-arabian/brand-ui.ts"],
-      "@brand-ui/client": ["./src/brands/swiss-arabian/brand-ui.client.ts"]
+      "@brand-ui/client": ["./src/brands/swiss-arabian/brand-ui.client.ts"],
+      "@brand-ui/home-sections": ["./src/brands/swiss-arabian/homeSectionTypes.ts"]
     }
   },
   "include": [

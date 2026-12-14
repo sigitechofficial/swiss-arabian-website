@@ -70,6 +70,7 @@ const nextConfig = (phase: string): NextConfig => ({
     ...(process.env.TURBOPACK_ROOT ? { root: process.env.TURBOPACK_ROOT } : {}),
     resolveAlias: {
       "@brand-ui/client": `./src/brands/${BRAND_UI_THEME}/brand-ui.client.ts`,
+      "@brand-ui/home-sections": `./src/brands/${BRAND_UI_THEME}/homeSectionTypes.ts`,
       "@brand-ui": `./src/brands/${BRAND_UI_THEME}/brand-ui.ts`,
       "@brand-styles": brandStyles(phase),
     },
