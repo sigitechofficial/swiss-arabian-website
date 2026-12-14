@@ -461,12 +461,13 @@ export function OrderSummary({
               style={line.tile ? ({ "--sapil-tile": `var(--sapil-p-${line.tile})` } as CSSProperties) : undefined}
               className="grid grid-cols-[68px_minmax(0,1fr)_auto] gap-[14px] items-center py-[12px] border-b border-sapil-line"
             >
+              {/* The count badge in the logo blue, as every Sapil count (owner 2026-12-14; was ink). */}
               <span className="relative aspect-square rounded-[14px] bg-sapil-tile grid place-items-center">
                 {line.imageSrc ? (
                   // eslint-disable-next-line @next/next/no-img-element -- cart images come from the API as-is
                   <img src={line.imageSrc} alt="" className="h-[86%] object-contain" />
                 ) : null}
-                <b className="absolute top-[-7px] end-[-7px] min-w-[22px] h-[22px] rounded-[11px] bg-sapil-ink-2 text-sapil-white text-[12px] grid place-items-center px-[6px]">
+                <b className="absolute top-[-7px] end-[-7px] min-w-[22px] h-[22px] rounded-[11px] bg-sapil-accent text-sapil-white text-[12px] grid place-items-center px-[6px]">
                   <span className="sr-only">{t("checkout.lineQty", { count: line.quantity })}</span>
                   <span aria-hidden="true">{line.quantity}</span>
                 </b>
