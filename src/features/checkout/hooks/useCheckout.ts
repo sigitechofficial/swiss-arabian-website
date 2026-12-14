@@ -76,9 +76,11 @@ import { isTamaraPaymentMethod, tamaraStartFailureMessage } from "../utils/tamar
 import { clearDeclinedPayments, offeredPaymentMethods, returnToCheckout } from "../utils/returnToCheckout";
 import { checkoutHref } from "../utils/checkoutLocale";
 import {
+  cardFormBlocksOrder,
   flagInlineCardIncomplete,
   inlineCardFormStatus,
   inlineCardIncomplete,
+  isWalletSubmit,
   setCheckoutUpdating,
   stripeServerUpdate,
 } from "../utils/inlineCardState";
@@ -696,14 +698,20 @@ export function useCheckout(
 
       const usesCardForm = Boolean(payment && usesInlineCardForm(payment));
       // Paid in a card form on this page that has not loaded (or failed): no order is placed, so
-      // an order never exists without a way to pay it (tester HIGH 1, 2026-12-12).
-      if (usesCardForm && !covered && inlineCardFormStatus() !== "ready") {
-        if (inlineCardFormStatus() === "failed") setErrorMsg(copy("checkout.pay.cardFormFailed"));
-        return;
-      }
-      // A card paid on this page with its details not filled in: no order is placed (tester
-      // 2026-12-12: empty card fields placed an unpaid order, then "contact your bank").
-      if (usesCardForm && inlineCardIncomplete()) {
+      // an order never exists without a way to pay it (tester HIGH 1, 2026-12-12). A card paid on
+      // this page with its details not filled in: no order is placed either (tester 2026-12-12:
+      // empty card fields placed an unpaid order). Neither applies to a payment the shopper
+      // already confirmed in Apple Pay / Google Pay (Stripe): it brings its own card.
+      const cardFormBlock = cardFormBlocksOrder({
+        usesCardForm,
+        covered,
+        walletConfirmed: isWalletSubmit(),
+        status: inlineCardFormStatus(),
+        incomplete: inlineCardIncomplete(),
+      });
+      if (cardFormBlock === "failed") return setErrorMsg(copy("checkout.pay.cardFormFailed"));
+      if (cardFormBlock === "loading") return;
+      if (cardFormBlock === "incomplete") {
         flagInlineCardIncomplete();
         return;
       }

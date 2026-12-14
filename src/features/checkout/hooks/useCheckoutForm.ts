@@ -68,6 +68,7 @@ import { isStripePaymentMethod, usesInlineCardForm } from "../utils/methodLabels
 import type { CheckoutTestData } from "../utils/checkoutTestData";
 import { questionSetKey, reconcileAnswers } from "../utils/checkoutQuestions";
 import { fieldControl, fieldLabel, formFieldProblems } from "../utils/fieldErrors";
+import { announceCheckoutSubmitEnded } from "./useInlinePaymobCard";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import type { CheckoutAnswers, CheckoutQuestion } from "../types/checkout";
 
@@ -549,6 +550,8 @@ export function useCheckoutForm() {
       setFieldErrors(Object.fromEntries(problems.map((problem) => [problem.name, copy(problem.key)])));
       setFieldLabels(Object.fromEntries(problems.map((problem) => [problem.name, fieldLabel(form, problem.name)])));
       fieldControl(form, problems[0]!.name)?.focus();
+      // No order: a wallet waiting on this submit (Apple Pay / Google Pay (Stripe)) answers now.
+      announceCheckoutSubmitEnded();
       return;
     }
     setFieldErrors({});

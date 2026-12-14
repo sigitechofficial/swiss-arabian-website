@@ -4,7 +4,7 @@ import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { pollUntilPaymentSettles } from "../api/orders.service";
 import { loadPaymobPixel, resetPaymobPixel } from "../utils/paymobPixel";
 import { finishPaidCheckout } from "../utils/paymobThreeDs";
-import { setInlineCardFormStatus } from "../utils/inlineCardState";
+import { setInlineCardFormStatus, setWalletSubmit } from "../utils/inlineCardState";
 
 /**
  * Paymob Pixel card form inside the checkout's payment step. Mounts the SDK
@@ -199,7 +199,10 @@ export function submitCheckoutForm() {
   if (form instanceof HTMLFormElement) form.requestSubmit();
 }
 
-/** Sent by the checkout when a submit has finished, whether or not it placed an order. */
+/**
+ * Sent by the checkout when a submit has finished, whether or not it placed an order: also when
+ * the form stopped it for a missing or wrong field, so a waiting wallet answers at once.
+ */
 export const CHECKOUT_SUBMIT_ENDED_EVENT = "sa-checkout-submit-ended";
 
 export function announceCheckoutSubmitEnded() {
@@ -222,6 +225,7 @@ export function placeOrderForPayment(limitMs = PLACE_ORDER_FOR_PAYMENT_LIMIT_MS)
     const finish = (orderId: string | null) => {
       if (settled) return;
       settled = true;
+      setWalletSubmit(false);
       window.removeEventListener("sa-inline-pay", onPay);
       window.removeEventListener(CHECKOUT_SUBMIT_ENDED_EVENT, onEnded);
       window.clearTimeout(timer);
@@ -236,6 +240,8 @@ export function placeOrderForPayment(limitMs = PLACE_ORDER_FOR_PAYMENT_LIMIT_MS)
     const timer = window.setTimeout(() => finish(null), limitMs);
     window.addEventListener("sa-inline-pay", onPay);
     window.addEventListener(CHECKOUT_SUBMIT_ENDED_EVENT, onEnded);
+    // The shopper confirmed in their wallet: the card form's checks do not apply to this submit.
+    setWalletSubmit(true);
     submitCheckoutForm();
   });
 }
