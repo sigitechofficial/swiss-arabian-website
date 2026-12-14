@@ -22,7 +22,6 @@ import { SapilPromoProgress } from "../../components/bag/SapilPromoProgress";
 import { SapilAppliedOffers } from "../../components/bag/SapilAppliedOffers";
 import { SapilEmptyBagPicks, SapilQuickAdd } from "../../components/bag/SapilBagPicks";
 import { SapilPaymentConfirming } from "../../components/bag/SapilPaymentConfirming";
-import { ReturnTermsNote } from "@/features/afterSales/components/ReturnTermsNote";
 import { OrderSummary, type SummaryTotalRow } from "../../components/checkout/CheckoutParts";
 import { EmptyStatePanel, HelpLinksPanel, type HelpLink } from "../../components/account/AccountChrome";
 import { CircleHelp, MessageCircle, ShoppingBag, Truck } from "lucide-react";
@@ -353,10 +352,7 @@ export function SapilCartPage() {
               <SapilLink href="/products" className={cx(buttonClass("link"), "self-center !text-[14px]")}>
                 {t("bag.continueShopping")}
               </SapilLink>
-              <ReturnTermsNote
-                className="text-[12px] leading-[1.5] text-sapil-muted text-center"
-                linkClassName="font-[600] text-sapil-accent underline underline-offset-[3px]"
-              />
+              {/* No return-terms line on the bag (owner 2026-12-14, as in the drawer since QA-59). */}
             </div>
           }
           // No "Secure checkout" line (owner, 2026-12-11).
