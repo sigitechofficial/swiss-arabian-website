@@ -18,11 +18,14 @@ export function LineOfferTags({
   line,
   currency,
   className,
+  format = formatMoney,
 }: {
   snapshot: PromotionSnapshotV1 | null | undefined;
   line: { cartItemId?: string | null; sku?: string | null };
   currency: string | null;
   className?: string;
+  /** The brand's money format (Sapil passes its own, which drops ".00" like every Sapil price). */
+  format?: (amount: number, currency: string) => string;
 }) {
   const t = useShopCopy();
   const locale = useShopLocale();
@@ -41,7 +44,7 @@ export function LineOfferTags({
   return (
     <ul className={`m-0 flex list-none flex-col gap-0.5 p-0 text-caption text-[var(--ink-2)] ${className ?? ""}`}>
       {shown.map((part) => {
-        const amount = formatMoney(Number(part.amount), currency);
+        const amount = format(Number(part.amount), currency);
         // The offer's name in the page's language (QA-97), isolated so an English or Arabic
         // name never reorders the amount beside it.
         const name = shopperLabel(part, locale) || part.code;

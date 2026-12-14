@@ -42,6 +42,14 @@ describe("a bag line's offer tags", () => {
     expect(bundleOfferCodesFor(snapshot, { cartItemId: "l2" })).toEqual([]);
   });
 
+  // Sapil drops ".00" from every price; its offer tags read "−AED 10", not "−AED 10.00" (owner 2026-12-14).
+  it("write the amount in the brand's money format when one is given", () => {
+    const { container } = render(
+      <LineOfferTags snapshot={snapshot} line={{ cartItemId: "l2" }} currency="AED" format={(amount, currency) => `${currency}~${amount}`} />,
+    );
+    expect(container.textContent).toContain("−AED~10");
+  });
+
   it("still count the bundle in the lines' saving", () => {
     expect(linesSaving(snapshot)).toBeCloseTo(30.75);
   });
