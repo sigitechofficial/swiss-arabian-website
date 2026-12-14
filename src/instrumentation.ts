@@ -10,5 +10,8 @@ export async function register() {
     const { assertSharedCacheConfigured } = await import("./lib/site/sharedCache");
     assertSharedCacheConfigured();
     await import("./lib/api/registerStorefrontHost");
+    // Tell the backend what this build carries (admin offers only what this website shows).
+    const { startSiteCapabilityReports } = await import("./lib/site/siteCapabilities");
+    startSiteCapabilityReports();
   }
 }
