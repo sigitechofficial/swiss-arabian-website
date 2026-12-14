@@ -3,7 +3,6 @@
 import { OrderMoneyRows } from "./OrderMoneyRows";
 import { subscriptionBoxLine, subscriptionHref } from "../utils/subscriptionBox";
 import { useFailureToast, useSuccessToast } from "@/components/ui/Toaster";
-import { orderCardLabel } from "../utils/orderCardLabel";
 import { countryLabel } from "@/features/account/utils/addressDisplay";
 import { LocaleLink } from "@/lib/i18n/LocaleLink";
 import type { Translator } from "@/lib/i18n/messages";
@@ -21,7 +20,8 @@ import { cancellableOrderLines, cancellableUnits, type CancellableLine } from ".
 import { AccountPageShell } from "@/features/account/components/AccountPageShell";
 import { AccountStatusPill } from "@/features/account/components/AccountStatus";
 import { accountContainer } from "@/features/account/constants/accountLayout";
-import { orderDeliveryLabel, orderPaymentLabel } from "@/features/checkout/utils/methodLabels";
+import { orderDeliveryLabel } from "@/features/checkout/utils/methodLabels";
+import { orderPaidWithText } from "../utils/paidWithText";
 import { formatMoney } from "@/lib/format/money";
 import { OrderTrackingPanel } from "@/features/tracking/components/OrderTrackingPanel";
 import { formatOrderDate, orderStatusDisplay } from "../utils/orderStatus";
@@ -565,7 +565,7 @@ export function AccountOrderDetailPageView({ orderId }: { orderId: string }) {
                   totals={order.totals}
                   taxDisplay={order.taxDisplay}
                   currency={currency}
-                  paymentLabel={orderPaymentLabel(order.selectedPaymentMethod, t, locale)}
+                  paymentLabel={orderPaidWithText(order.selectedPaymentMethod, t, locale)}
                   listedOffers={order.appliedOffers}
                   totalClassName={orderTotalRow}
                   saveClassName={orderSave}
@@ -594,7 +594,7 @@ export function AccountOrderDetailPageView({ orderId }: { orderId: string }) {
                   <dt className={orderFactLabel}>{t("orders.payment")}</dt>
                   <dd className={`${orderDetailText} font-medium text-[var(--ink,#241f1b)]!`}>
                     {/* The card that paid when the order knows it (subscription boxes), else the method's name. */}
-                    {orderCardLabel(order.selectedPaymentMethod?.card, t("subs.card.card")) ?? orderPaymentLabel(order.selectedPaymentMethod, t, locale)}
+                    {orderPaidWithText(order.selectedPaymentMethod, t, locale)}
                   </dd>
                 </div>
               </dl>

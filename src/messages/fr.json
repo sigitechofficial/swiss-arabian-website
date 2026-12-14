@@ -2184,10 +2184,8 @@
   "checkout.confirmation.deliveryPayment": "Livraison et paiement",
   "checkout.confirmation.billTo": "Facturer à",
   "checkout.confirmation.sameAsShipping": "Identique à l’adresse de livraison",
-  "checkout.method.telrNote": "Telr · paiement sécurisé hébergé",
   "checkout.method.tamaraNote": "Payez en 4 fois, sans intérêts",
   "checkout.method.redirectNote": "Finalisé sur la page sécurisée du prestataire",
-  "checkout.method.cardVia": "Carte · {provider}",
   "checkout.delivery.etaRange": "Livraison sous {min} à {max} jours ouvrés",
   "checkout.delivery.etaDays": {
     "one": "Livraison sous {count} jour ouvré",

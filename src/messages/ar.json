@@ -2506,10 +2506,8 @@
   "checkout.confirmation.deliveryPayment": "التوصيل والدفع",
   "checkout.confirmation.billTo": "عنوان الفاتورة",
   "checkout.confirmation.sameAsShipping": "نفس عنوان الشحن",
-  "checkout.method.telrNote": "Telr · صفحة دفع آمنة",
   "checkout.method.tamaraNote": "قسّمها على 4 دفعات بدون فوائد",
   "checkout.method.redirectNote": "يكتمل الدفع على الصفحة الآمنة لمزوّد الخدمة",
-  "checkout.method.cardVia": "بطاقة · {provider}",
   "checkout.delivery.etaRange": "يصل خلال {min}–{max} أيام عمل",
   "checkout.delivery.etaDays": {
     "one": "يصل خلال يوم عمل واحد",

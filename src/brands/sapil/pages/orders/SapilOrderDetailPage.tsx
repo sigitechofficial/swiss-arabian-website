@@ -1,9 +1,9 @@
 "use client";
 
 import { SapilAfterSalesRequests, SapilAfterSalesStart } from "../../components/afterSales/SapilAfterSales";
-import { orderCardLabel } from "@/features/orders/utils/orderCardLabel";
 import { useOrderAfterSales } from "@/features/afterSales/hooks/useOrderAfterSales";
-import { orderDeliveryLabel, orderPaymentLabel } from "@/features/checkout/utils/methodLabels";
+import { orderDeliveryLabel } from "@/features/checkout/utils/methodLabels";
+import { orderPaidWithText } from "@/features/orders/utils/paidWithText";
 import { useCustomerOrderDetail, type OrderCancelError } from "@/features/orders/hooks/useCustomerOrders";
 import { cancellableOrderLines } from "@/features/orders/utils/cancelItems";
 import { orderProgressStep } from "@/features/orders/utils/orderStatus";
@@ -70,7 +70,7 @@ export function SapilOrderDetailPage({ orderId }: { orderId: string }) {
   const delivery = deliveryHighlight(tracking ?? { status: order.status, deliveredAt: null, estimatedDeliveryAt: null });
   const statusLabel = statusText(t, order.status);
   const total = money(Number(order.totals.total), currency);
-  const tenders = orderTenders(t, money, order.totals, currency, orderPaymentLabel(order.selectedPaymentMethod, shop, locale));
+  const tenders = orderTenders(t, money, order.totals, currency, orderPaidWithText(order.selectedPaymentMethod, shop, locale));
   // What the payment method itself takes: less than the total when a gift card or points paid part.
   const charged = tenders.charged != null ? money(tenders.charged, currency) : total;
   const activeLines = order.lines.filter((line) => !line.cancelled);
@@ -101,7 +101,7 @@ export function SapilOrderDetailPage({ orderId }: { orderId: string }) {
       highlight={
         delivery
           ? { ...delivery, detail: orderDeliveryLabel(order.selectedDeliveryMethod, shop, locale) }
-          : { label: t("account.odTotalLabel"), value: total, detail: orderPaymentLabel(order.selectedPaymentMethod, shop, locale) }
+          : { label: t("account.odTotalLabel"), value: total, detail: orderPaidWithText(order.selectedPaymentMethod, shop, locale) }
       }
       steps={step >= 0 ? orderSteps(t, step) : undefined}
       stopped={step < 0 ? stoppedText(t, order.customerState) : undefined}
@@ -147,7 +147,7 @@ export function SapilOrderDetailPage({ orderId }: { orderId: string }) {
           <OrderSideCard title={t("account.odPaymentCard")}>
             <p>
               {/* The card when the order has one ("Visa •••• 4242"), as on Swiss Arabian (D144). */}
-              {orderCardLabel(order.selectedPaymentMethod?.card, shop("subs.card.card")) ?? orderPaymentLabel(order.selectedPaymentMethod, shop, locale)}
+              {orderPaidWithText(order.selectedPaymentMethod, shop, locale)}
               <br />
               <small className="text-[13px] text-sapil-ink-2">
                 {detail.payable ? t("account.odPayPending", { amount: charged }) : t("account.odPaid", { amount: charged })}

@@ -19,6 +19,8 @@ export type CustomerRefundPart = {
   currency: string | null;
   points: string | null;
   cardLast4: string | null;
+  /** D201: how the original payment was made ("Apple Pay · Visa •••• 4242"); null when unknown. */
+  paidWith: string | null;
   giftCardMaskedCode: string | null;
   state: CustomerRefundPartState;
 };
@@ -83,6 +85,7 @@ function readPart(raw: unknown, currency: string | null): CustomerRefundPart | n
     currency: text(row.currency) ?? currency,
     points: text(row.points),
     cardLast4: last4 && /^\d{4}$/.test(last4) ? last4 : null,
+    paidWith: text(row.paidWith),
     giftCardMaskedCode: text(row.giftCardMaskedCode),
     state: row.state === "done" ? "done" : "pending",
   };
@@ -179,6 +182,8 @@ export function refundPartText(
     case "original_order":
       return t("orders.refund.part.originalOrder", { amount });
     default:
+      // D201: "to Apple Pay · Visa •••• 4242" when the payment recorded how it was made.
+      if (part.paidWith) return t("orders.refund.part.paidWith", { amount, paidWith: part.paidWith });
       return part.cardLast4
         ? t("orders.refund.part.card", { amount, last4: part.cardLast4 })
         : t("orders.refund.part.original", { amount });

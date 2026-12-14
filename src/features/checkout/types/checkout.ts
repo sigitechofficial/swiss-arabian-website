@@ -1,4 +1,5 @@
 /** Checkout + orders API types — mirrors `/storefront/checkout` and `/storefront/orders`. */
+import type { PaidWithSummary } from "@/features/orders/utils/paidWithText";
 
 import type { CustomerOrderState } from "@/features/orders/utils/orderStatus";
 import type { PromotionSnapshotV1 } from "@/features/promotions/types/promotions";
@@ -344,8 +345,10 @@ export interface OrderResponse {
   selectedPaymentMethod:
     | (OrderMethodSummary & {
         providerCode: string | null;
-        /** The saved card that paid (scheme code, last four digits), when one did. */
+        /** The card that paid (scheme code, last four digits), when known. */
         card?: { brand: string | null; last4: string | null } | null;
+        /** D201: how the order was paid, worded for shoppers; never the gateway. */
+        paidWith?: PaidWithSummary | null;
       })
     | null;
   selectedDeliveryMethod: OrderMethodSummary & { partnerCode: string | null } | null;

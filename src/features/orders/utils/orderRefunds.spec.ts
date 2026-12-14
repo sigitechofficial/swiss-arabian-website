@@ -122,3 +122,27 @@ describe("exchange credit refund part", () => {
     ).toMatch(/to how you paid for your original order$/);
   });
 });
+
+describe("D201: refund lines say how the payment was made", () => {
+  it("names the wallet and card the payment recorded, never the gateway", () => {
+    const [refund] = readCustomerRefunds([{
+      refundId: "rf-1",
+      state: "completed",
+      requestedAmount: "96.00",
+      currency: "AED",
+      parts: [
+        {
+          type: "card",
+          amount: "96.00",
+          currency: "AED",
+          cardLast4: "4242",
+          paidWith: "Apple Pay · Visa •••• 4242",
+          state: "done",
+        },
+      ],
+    }]);
+    const text = refundPartText(refund.parts[0], "AED");
+    expect(text).toContain("Apple Pay · Visa •••• 4242");
+    expect(text).not.toMatch(/stripe|paymob|telr/i);
+  });
+});

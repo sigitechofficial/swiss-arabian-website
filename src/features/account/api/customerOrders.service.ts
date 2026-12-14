@@ -1,3 +1,4 @@
+import type { PaidWithSummary } from "@/features/orders/utils/paidWithText";
 import type { OrderAppliedOffer } from "@/features/promotions/components/OrderAppliedOffers";
 import type { CustomerOrderState } from "@/features/orders/utils/orderStatus";
 import type { OrderSubscriptionLink } from "@/features/orders/utils/subscriptionBox";
@@ -191,8 +192,11 @@ export interface CustomerOrderDetailResponse {
       providerCode: string | null;
       methodCode: string | null;
       displayName?: string | null;
-      /** The saved card that paid (scheme code, last four digits), when one did. */
+      displayNames?: Readonly<Record<string, string>> | null;
+      /** The card that paid (scheme code, last four digits), when known. */
       card?: { brand: string | null; last4: string | null } | null;
+      /** D201: how the order was paid, worded for shoppers; never the gateway. */
+      paidWith?: PaidWithSummary | null;
     } | null;
     selectedDeliveryMethod: { partnerCode: string | null; methodCode: string | null } | null;
     timeline: { eventType: string; title: string | null; occurredAt: string }[];
