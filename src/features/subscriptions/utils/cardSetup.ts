@@ -34,20 +34,25 @@ export function websiteSupportsProvider(providerCode: string | null | undefined)
   return CARD_FORM_PROVIDERS.has(providerCode?.trim().toLowerCase() ?? "");
 }
 
+/** True when the gateway takes the step on its own page (D170): the shopper is sent there and back. */
+export function usesGatewayPage(input: { customerPaymentStep?: CustomerPaymentStep | null } | null | undefined): boolean {
+  return input?.customerPaymentStep === "REDIRECT";
+}
+
 /** True when the provider confirms on the server: no card form is shown (e.g. test payment). */
 export function needsNoCardForm(input: { customerPaymentStep?: CustomerPaymentStep | null } | null | undefined): boolean {
   return input?.customerPaymentStep === "NONE";
 }
 
 /**
- * Whether this website can take the payment: the provider needs no card form, or it is one
- * whose card form the website has.
+ * Whether this website can take the payment: the provider needs no card form, takes it on its own
+ * page (any gateway, D170), or is one whose card form the website has.
  */
 export function websiteCanCollectPayment(
   input: { providerCode: string | null | undefined; customerPaymentStep?: CustomerPaymentStep | null } | null | undefined,
 ): boolean {
   if (!input) return false;
-  return needsNoCardForm(input) || websiteSupportsProvider(input.providerCode);
+  return needsNoCardForm(input) || usesGatewayPage(input) || websiteSupportsProvider(input.providerCode);
 }
 
 /**

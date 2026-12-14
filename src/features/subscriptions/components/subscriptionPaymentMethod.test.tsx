@@ -108,6 +108,8 @@ describe("subscription payment method replacement", () => {
       recurringUseAccepted: true,
       consentTextVersion: "s6b4-e765649c",
       consentTextHash: "h".repeat(64),
+      // D170: only a gateway that saves cards on its own page uses it; this page, with the marker.
+      returnUrl: expect.stringContaining("gatewayReturn=card") as unknown,
     });
     fireEvent.click(screen.getByRole("button", { name: "Save replacement card" }));
     await waitFor(() => expect(onSaved).toHaveBeenCalledTimes(1));
@@ -120,6 +122,53 @@ describe("subscription payment method replacement", () => {
     });
     expect(JSON.stringify(apiPost.mock.calls)).not.toMatch(/payment-intents|payment_intents|\/checkout|charge|set-default/);
     expect(screen.getByText(/•••• 4242/)).toBeInTheDocument();
+  });
+
+  it("D170: a gateway that saves cards on its own page: the shopper goes there, no card form", async () => {
+    const assign = vi.fn();
+    const original = window.location;
+    Object.defineProperty(window, "location", { configurable: true, value: { ...original, href: original.href, search: "", assign } });
+    try {
+      apiPost.mockResolvedValueOnce({
+        instrumentId: "inst-gw",
+        clientSecret: null,
+        publishableKey: null,
+        providerCode: "paymob",
+        customerPaymentStep: "REDIRECT",
+        redirectUrl: "https://accept.gateway.test/save/abc",
+      });
+      renderCard();
+      fireEvent.click(screen.getByRole("button", { name: "Change Payment Method" }));
+      fireEvent.click(screen.getByRole("checkbox", { name: /^Charge this subscription to the new card, as set out in my subscription agreement/ }));
+      fireEvent.click(screen.getByRole("button", { name: "Continue to card" }));
+      await waitFor(() => expect(assign).toHaveBeenCalledWith("https://accept.gateway.test/save/abc"));
+      expect(window.sessionStorage.getItem("sa-sub-gateway-card:sub-a")).toBe("inst-gw");
+      expect(screen.queryByText("Card element")).not.toBeInTheDocument();
+      expect(apiPost).not.toHaveBeenCalledWith(expect.stringContaining("/confirm"), expect.anything());
+    } finally {
+      Object.defineProperty(window, "location", { configurable: true, value: original });
+      window.sessionStorage.clear();
+    }
+  });
+
+  it("D170: back from the gateway's page, the server confirms the card it saved (read from the gateway)", async () => {
+    window.sessionStorage.setItem("sa-sub-gateway-card:sub-a", "inst-gw");
+    window.history.replaceState(null, "", "/account/subscription/sub-a?gatewayReturn=card");
+    apiPost.mockResolvedValueOnce({});
+    try {
+      const { onSaved } = renderCard();
+      await waitFor(() => expect(onSaved).toHaveBeenCalledTimes(1));
+      expect(apiPost).toHaveBeenCalledWith("/storefront/subscriptions/sub-a/payment-method/confirm", {
+        zoneCode: "UAE",
+        instrumentId: "inst-gw",
+      });
+      // The marker is dropped (a reload does not confirm twice) and the kept card id is used once.
+      expect(window.location.search).toBe("");
+      expect(window.sessionStorage.getItem("sa-sub-gateway-card:sub-a")).toBeNull();
+    } finally {
+      window.history.replaceState(null, "", "/");
+      window.sessionStorage.clear();
+    }
   });
 
   it("saves a card the provider verified on the server (test payment) without a card form", async () => {
