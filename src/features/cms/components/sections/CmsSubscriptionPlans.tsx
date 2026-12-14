@@ -22,26 +22,29 @@ import { pageContainer } from "@/styles/siteChrome";
 
 import type { CmsLinkContext } from "../../utils/resolveCmsLink";
 
-type CmsPlanOverride = {
-  id?: string;
-  name?: string;
-  displayPrice?: string;
-  billingIntervalLabel?: string | null;
+/** Editor wording for one plan's card, matched to the live plan by its plan code. */
+type CmsPlanPick = {
+  planCode?: string;
   description?: string | null;
   benefits?: string[] | null;
   featured?: boolean;
   badgeLabel?: string | null;
   ctaLabel?: string | null;
-  link?: { type?: string; url?: string | null } | null;
 };
+
+/** Every live plan of the market, or only the chosen ones in the chosen order. */
+export type CmsPlanSelection = "ALL_LIVE" | "CHOSEN";
 
 export type CmsSubscriptionPlansData = {
   eyebrow?: string | null;
   heading?: string | null;
   description?: string | null;
-  editorialPricingOnly?: boolean;
-  /** Editor wording per plan, matched to the live plans by plan code (`id`). Prices always come from the plan. */
-  plans?: CmsPlanOverride[];
+  planSelection?: CmsPlanSelection;
+  /**
+   * ALL_LIVE: optional wording for some plans. CHOSEN: the plans to show, in order.
+   * Names, prices and links always come from the plan.
+   */
+  plans?: CmsPlanPick[];
 };
 
 type Props = {
@@ -59,6 +62,28 @@ function text(value: string | null | undefined): string | null {
   return trimmed ? trimmed : null;
 }
 
+function codeOf(pick: CmsPlanPick): string | null {
+  return text(pick.planCode);
+}
+
+/**
+ * The live plans the section shows, in order: all of them (ALL_LIVE), or only the chosen
+ * ones that are live in this market, in the editor's order (CHOSEN).
+ */
+function plansToShow(
+  plans: PublicSubscriptionPlan[],
+  picks: readonly CmsPlanPick[],
+  selection: CmsPlanSelection,
+): PublicSubscriptionPlan[] {
+  if (selection !== "CHOSEN") return plans;
+  const byCode = new Map(plans.map((plan) => [plan.planCode, plan]));
+  return picks.flatMap((pick) => {
+    const code = codeOf(pick);
+    const plan = code ? byCode.get(code) : undefined;
+    return plan ? [plan] : [];
+  });
+}
+
 /**
  * Live plan cards for the market: the price is the monthly total the
  * subscription pages charge (fragrance plus shipping), never an editor's
@@ -68,28 +93,33 @@ function text(value: string | null | undefined): string | null {
 export function toLandingPlanCards(
   plans: PublicSubscriptionPlan[],
   t: Translator,
-  overrides: readonly CmsPlanOverride[] = [],
+  picks: readonly CmsPlanPick[] = [],
+  selection: CmsPlanSelection = "ALL_LIVE",
 ): LandingPlanCard[] {
-  return plans.flatMap((plan, index) => {
+  const shown = plansToShow(plans, picks, selection).flatMap((plan) => {
     const price = subscriptionPriceLines(plan, t);
-    if (!price.available) return [];
-    const cms = overrides.find((item) => item.id?.trim() === plan.planCode);
-    const featured = cms?.featured ?? (plans.length > 2 && index === 1);
-    const benefits = (cms?.benefits ?? []).map((item) => item.trim()).filter(Boolean);
-    return [
-      {
-        id: plan.planCode,
-        name: plan.name,
-        displayPrice: formatMoney(price.totalAmount, plan.currencyCode),
-        billingIntervalLabel: intervalLabel(plan.intervalUnit, t),
-        description: text(cms?.description) ?? plan.description,
-        benefits: benefits.length ? benefits : null,
-        featured,
-        badgeLabel: featured ? text(cms?.badgeLabel) ?? t("landing.plans.popular") : text(cms?.badgeLabel),
-        ctaLabel: text(cms?.ctaLabel) ?? t("landing.plans.start"),
-        href: `/subscriptions/${encodeURIComponent(plan.planCode)}`,
-      },
-    ];
+    return price.available ? [{ plan, price }] : [];
+  });
+  return shown.map(({ plan, price }, index) => {
+    const cms = picks.find((item) => codeOf(item) === plan.planCode);
+    const featured = cms?.featured ?? (shown.length > 2 && index === 1);
+    // The editor's benefits replace the plan's own box line and highlights (what the plan
+    // pages list); without them the card says only what the plan really gives.
+    const editorBenefits = (cms?.benefits ?? []).map((item) => item.trim()).filter(Boolean);
+    const planLines = [plan.boxContents ?? "", ...(plan.highlights ?? [])].map((item) => item.trim()).filter(Boolean);
+    const benefits = editorBenefits.length ? editorBenefits : planLines;
+    return {
+      id: plan.planCode,
+      name: plan.name,
+      displayPrice: formatMoney(price.totalAmount, plan.currencyCode),
+      billingIntervalLabel: intervalLabel(plan.intervalUnit, t),
+      description: text(cms?.description) ?? plan.description,
+      benefits: benefits.length ? benefits : null,
+      featured,
+      badgeLabel: featured ? text(cms?.badgeLabel) ?? t("landing.plans.popular") : text(cms?.badgeLabel),
+      ctaLabel: text(cms?.ctaLabel) ?? t("landing.plans.start"),
+      href: `/subscriptions/${encodeURIComponent(plan.planCode)}`,
+    };
   });
 }
 
@@ -117,7 +147,7 @@ function LiveSubscriptionPlans({ data }: { data: CmsSubscriptionPlansData }) {
     );
   }
   if (!open || !plans.isSuccess) return null;
-  const cards = toLandingPlanCards(plans.data, t, data.plans ?? []);
+  const cards = toLandingPlanCards(plans.data, t, data.plans ?? [], data.planSelection ?? "ALL_LIVE");
   if (!cards.length) return null;
 
   return (
