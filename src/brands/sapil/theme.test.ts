@@ -8,7 +8,7 @@ const css = fs.readFileSync(path.join(__dirname, "theme.css"), "utf8");
 const V9: Record<string, string> = {
   paper: "#f7f3ee", sand: "#efe8de", card: "#fffdfa", ink: "#1e1b18", "ink-2": "#4a443d",
   muted: "#6f665b" /* v9 #7a7166, darkened for contrast (see below) */, line: "#e4ddd2", "line-2": "#d6cdc0",
-  accent: "#16305c", "accent-2": "#22447d", "accent-soft": "#e7ebf3",
+  accent: "#005696" /* the logo blue, not v9 navy (owner 2026-12-14) */, "accent-2": "#00477c", "accent-soft": "#e3eef7",
   "p-pink": "#fbe5ee", "p-peach": "#fdebe1", "p-butter": "#fff3d4", "p-mint": "#dff3ea", "p-sky": "#e2edfb",
   "p-lilac": "#eee6fb", "p-sand": "#f4ece1", "p-sage": "#e9efe1", "p-lime": "#f0f7d4",
   ok: "#1f7a4d", "ok-2": "#2bb58a", "ok-soft": "#d9f2e6", star: "#b8790f", rose: "#a8476f",

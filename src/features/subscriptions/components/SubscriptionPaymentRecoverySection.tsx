@@ -38,11 +38,14 @@ export function SubscriptionPaymentRecoverySection({ recovery, actions, formatDa
   const [error, setError] = useState<string | null>(null);
   const [authFailure, setAuthFailure] = useState<unknown>(null);
   const [authNotes, setAuthNotes] = useState<string[]>([]);
+  // The customer's retry was sent and the month is still unpaid: say so (the page alone did not change).
+  const [retried, setRetried] = useState(false);
   const submitting = useRef(false);
   const retryVisible = actions.canRetryPayment;
   const statusLines = recoveryStatusLines(recovery, t, formatDate);
   const attention = recovery.status === "FAILED" || recovery.status === "ACTION_REQUIRED";
   const offerCardChange = actions.canReplacePaymentMethod && attention;
+  const retryFailed = retried && (recovery.status === "FAILED" || recovery.status === "RETRY_SCHEDULED");
 
   async function confirm() {
     if (!retryVisible || submitting.current) return;
@@ -51,6 +54,7 @@ export function SubscriptionPaymentRecoverySection({ recovery, actions, formatDa
     setError(null);
     try {
       await onRetry();
+      setRetried(true);
       setConfirming(false);
     } catch (err) {
       const parsed = paymentRetryError(err, t);
@@ -95,6 +99,9 @@ export function SubscriptionPaymentRecoverySection({ recovery, actions, formatDa
           // The note below still says what happened; the next load shows the state.
         }
         setAuthNotes([t("subs.auth.alreadySettled")]);
+      } else if (err instanceof ApiClientError && err.code === "SUB_PAYMENT_AUTHENTICATION_UNAVAILABLE") {
+        // Still waiting on the bank, but the approval can't be done on this site: say so plainly.
+        setAuthNotes([t("subs.auth.cannotCompleteHere")]);
       } else {
         setAuthFailure(err);
       }
@@ -151,8 +158,16 @@ export function SubscriptionPaymentRecoverySection({ recovery, actions, formatDa
           </div>
         ) : null}
         {authFailure ? <SubscriptionErrorNotice error={authFailure} fallback={t("subs.auth.failed")} /> : null}
+        {retryFailed ? (
+          <p className={`${orderNotice} ${orderNoticeTone.error}`} role="alert">
+            {t("subs.recovery.retryFailed")}
+          </p>
+        ) : null}
         {offerCardChange ? (
-          <p className="m-0 text-body-sm">{t("subs.recovery.changeCardHint")}</p>
+          <p className="m-0 text-body-sm">
+            {/* No retry offered (the card cannot be charged): changing the card is what pays the month. */}
+            {retryVisible ? t("subs.recovery.changeCardHint") : t("subs.recovery.changeCardNoRetry")}
+          </p>
         ) : null}
         {confirming && retryVisible ? (
           <div>

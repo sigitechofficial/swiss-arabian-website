@@ -83,12 +83,12 @@
   --sapil-muted: #6f665b;
   --sapil-line: #e4ddd2;
   --sapil-line-2: #d6cdc0;
-  /* one accent: Sapil navy */
-  --sapil-accent: #16305c;
-  --sapil-accent-2: #22447d;
-  --sapil-accent-soft: #e7ebf3;
-  /* the Sapil logo blue: every add-to-bag button (white on it is 7:1) */
-  --sapil-logo-blue: #005696;
+  /* one accent: the Sapil logo blue (owner 2026-12-14; was v9 navy #16305c). 6.2:1 or more on paper,
+     sand and every pastel; white on it is 7.6:1. accent-2 is the same blue, darker, for gradients and
+     map pins only; accent-soft is its tint. */
+  --sapil-accent: #005696;
+  --sapil-accent-2: #00477c;
+  --sapil-accent-soft: #e3eef7;
   /* nine pastels */
   --sapil-p-pink: #fbe5ee;
   --sapil-p-peach: #fdebe1;
@@ -150,7 +150,6 @@
   --color-sapil-accent: var(--sapil-accent);
   --color-sapil-accent-2: var(--sapil-accent-2);
   --color-sapil-accent-soft: var(--sapil-accent-soft);
-  --color-sapil-logo-blue: var(--sapil-logo-blue);
   --color-sapil-p-pink: var(--sapil-p-pink);
   --color-sapil-p-peach: var(--sapil-p-peach);
   --color-sapil-p-butter: var(--sapil-p-butter);

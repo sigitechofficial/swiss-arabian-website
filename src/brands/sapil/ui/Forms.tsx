@@ -251,7 +251,7 @@ export type CheckboxProps = Omit<InputHTMLAttributes<HTMLInputElement>, "type" |
   className?: string;
 };
 
-/** v9 `.check`: 18px native checkbox in navy with a label. */
+/** v9 `.check`: 18px native checkbox in blue with a label. */
 export function Checkbox({ children, className, ...input }: CheckboxProps) {
   return (
     <label className={cx("flex items-center gap-[10px] mt-[16px] text-[14px] text-sapil-ink-2 cursor-pointer", className)}>

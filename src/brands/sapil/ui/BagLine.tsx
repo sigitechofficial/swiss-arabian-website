@@ -25,7 +25,9 @@ export type BagLineProps = {
   extra?: ReactNode;
   /** translated wording (no English default: every page passes its language's words) */
   labels: {
+    /** the bin's tooltip ("Remove") */
     remove: string;
+    /** the bin's name for screen readers ("Remove Mystic Elixir") */
     removeItem: string;
     /** read before the struck-out price by screen readers ("was ⃃396"); not shown */
     was: string;
@@ -34,7 +36,7 @@ export type BagLineProps = {
   LinkComponent?: SapilLinkComponent;
 };
 
-/** v9 `.bline`: one bag line in the drawer (tile, serif name, tinted stepper, total, Remove). */
+/** v9 `.bline`: one bag line in the drawer (tile, serif name, tinted stepper, total, remove bin). */
 export function BagLine({
   name,
   href,
@@ -96,13 +98,23 @@ export function BagLine({
             </s>
           )}
         </span>
+        {/* A bin instead of the word (owner 2026-12-14): its lid lifts on hover or keyboard focus
+            and it presses in on click; still named "Remove <product>" for screen readers. */}
         <button
           type="button"
           onClick={onRemove}
           aria-label={labels.removeItem}
-          className="block ms-auto mt-[6px] text-[13px] text-sapil-muted underline"
+          title={labels.remove}
+          className="group/bin ms-auto mt-[6px] me-[-8px] grid size-[40px] place-items-center rounded-full text-sapil-muted [transition:color_.18s,background-color_.18s,transform_.12s] hover:bg-sapil-sale/10 hover:text-sapil-sale focus-visible:bg-sapil-sale/10 focus-visible:text-sapil-sale focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sapil-accent active:scale-90 motion-reduce:transition-none motion-reduce:active:scale-100"
         >
-          {labels.remove}
+          <svg viewBox="0 0 24 24" className="size-[20px] overflow-visible" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <g className="origin-[19px_6px] [transition:transform_.2s_ease] group-hover/bin:-translate-y-[1.5px] group-hover/bin:-rotate-[14deg] group-focus-visible/bin:-translate-y-[1.5px] group-focus-visible/bin:-rotate-[14deg] motion-reduce:transition-none">
+              <path d="M4 6h16" />
+              <path d="M9.5 6V4.5c0-.6.4-1 1-1h3c.6 0 1 .4 1 1V6" />
+            </g>
+            <path d="M6 6.5l.9 12.6c.1 1 .9 1.9 2 1.9h6.2c1.1 0 1.9-.9 2-1.9L18 6.5" />
+            <path d="M10 10.5v6M14 10.5v6" />
+          </svg>
         </button>
       </div>
     </div>

@@ -23,6 +23,15 @@ export function paymentMethodStatusLabel(status: string, t: Translator = pageTra
   return key ? t(key) : status;
 }
 
+/** "Expires 12/2026 · Active", or "Expired 12/2026" once the card can no longer be charged. */
+export function paymentMethodStateParts(card: SubscriptionPaymentMethod, t: Translator = pageTranslator()): string[] {
+  const expiry = card.expiryMonth && card.expiryYear ? `${card.expiryMonth}/${card.expiryYear}` : null;
+  if (card.expired) return [expiry ? t("subs.card.expired", { expiry }) : t("subs.card.status.expired")];
+  return [expiry ? t("subs.card.expires", { expiry }) : null, paymentMethodStatusLabel(card.status, t)].filter(
+    (part): part is string => Boolean(part),
+  );
+}
+
 export function paymentMethodSummary(
   card: SubscriptionPaymentMethod | null | undefined,
   t: Translator = pageTranslator(),
@@ -30,10 +39,7 @@ export function paymentMethodSummary(
   if (!card) return null;
   const last4 = maskedCardLast4(card.last4);
   const brand = cardSchemeName(card.brand) ?? t("subs.card.card");
-  const expiry = card.expiryMonth && card.expiryYear ? `${card.expiryMonth}/${card.expiryYear}` : null;
-  return [brand, last4, expiry ? t("subs.card.expires", { expiry }) : null, paymentMethodStatusLabel(card.status, t)]
-    .filter(Boolean)
-    .join(" · ");
+  return [brand, last4, ...paymentMethodStateParts(card, t)].filter(Boolean).join(" · ");
 }
 
 /**

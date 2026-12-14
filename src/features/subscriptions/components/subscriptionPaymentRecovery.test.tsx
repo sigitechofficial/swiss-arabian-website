@@ -142,7 +142,7 @@ describe("subscription payment recovery", () => {
   it("shows Retry Payment when the failed cycle is eligible", async () => {
     renderPage();
     expect(await screen.findByRole("heading", { name: "Payment needed" })).toBeInTheDocument();
-    expect(screen.getByText("This month’s payment didn’t go through. This month hasn’t moved forward.")).toBeInTheDocument();
+    expect(screen.getByText("This month’s payment didn’t go through, so this month’s box is on hold.")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Retry Payment" })).toBeEnabled();
     expect(trackerMonth(2)).toBeInTheDocument();
   });
@@ -323,7 +323,7 @@ describe("subscription payment recovery", () => {
     });
     renderPage();
     expect(await screen.findByRole("button", { name: "Change Payment Method" })).toBeInTheDocument();
-    expect(screen.getByText("Change Payment Method is available below before you retry.")).toBeInTheDocument();
+    expect(screen.getByText("To pay with another card, change it under Payment Method above first.")).toBeInTheDocument();
     expect(apiPost).not.toHaveBeenCalled();
     cleanup();
 
@@ -338,8 +338,39 @@ describe("subscription payment recovery", () => {
     renderPage();
     expect(await screen.findByText("Payment processing.")).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Change Payment Method" })).not.toBeInTheDocument();
-    expect(screen.queryByText("Change Payment Method is available below before you retry.")).not.toBeInTheDocument();
+    expect(screen.queryByText("To pay with another card, change it under Payment Method above first.")).not.toBeInTheDocument();
     expect(apiPost).not.toHaveBeenCalled();
+  });
+
+  it("an expired card: shown as expired, the reason given, and changing the card offered instead of a retry", async () => {
+    current = agreement({
+      paymentMethod: { brand: null, last4: "0000", expiryMonth: 12, expiryYear: 2026, status: "ACTIVE", expired: true },
+      paymentRecovery: recovery({ failureReason: "CARD_EXPIRED" }),
+      actions: { ...noActions(), canCancel: true, canReplacePaymentMethod: true, canRetryPayment: false },
+    });
+    renderPage();
+    expect(await screen.findByText("Your saved card has expired.")).toBeInTheDocument();
+    expect(screen.getByText(/Expired 12\/2026/)).toBeInTheDocument();
+    expect(screen.queryByText(/· Active/)).not.toBeInTheDocument();
+    expect(
+      screen.getByText("Change the card under Payment Method above; this month’s payment is then taken from the new card."),
+    ).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Retry Payment" })).not.toBeInTheDocument();
+  });
+
+  it("says when the customer's retry did not go through (the page alone would not change)", async () => {
+    current = agreement({
+      paymentMethod: { brand: "visa", last4: "4242", expiryMonth: 12, expiryYear: 2030, status: "ACTIVE" },
+      paymentRecovery: recovery({ failureReason: "CARD_DECLINED" }),
+      actions: { ...noActions(), canCancel: true, canReplacePaymentMethod: true, canRetryPayment: true },
+    });
+    apiPost.mockResolvedValue(current);
+    renderPage();
+    expect(await screen.findByText("Your bank declined the saved card.")).toBeInTheDocument();
+    expect(screen.queryByText("This retry didn’t go through.")).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Retry Payment" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Confirm retry" }));
+    expect(await screen.findByText("This retry didn’t go through.")).toBeInTheDocument();
   });
 
   it("words a scheduled automatic retry with its date and the retries left", async () => {
@@ -447,5 +478,19 @@ describe("subscription payment recovery", () => {
     fireEvent.click(await screen.findByRole("button", { name: "Complete payment" }));
     expect(await screen.findByText(/no longer needs your bank/)).toBeInTheDocument();
     expect(screen.queryByText("This payment doesn't need to be confirmed.")).not.toBeInTheDocument();
+  });
+
+  it("a bank approval this site cannot run is said plainly, never 'no longer needs your bank'", async () => {
+    current = agreement({
+      paymentRecovery: recovery({ status: "ACTION_REQUIRED", customerActionRequired: true }),
+      actions: { ...noActions(), canAuthenticatePayment: true },
+    });
+    apiPost.mockRejectedValue(
+      new ApiClientError(422, { code: "SUB_PAYMENT_AUTHENTICATION_UNAVAILABLE", message: "unavailable" }),
+    );
+    renderPage();
+    fireEvent.click(await screen.findByRole("button", { name: "Complete payment" }));
+    expect(await screen.findByText(/can’t be completed on this site/)).toBeInTheDocument();
+    expect(screen.queryByText(/no longer needs your bank/)).not.toBeInTheDocument();
   });
 });

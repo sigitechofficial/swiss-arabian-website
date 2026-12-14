@@ -30,7 +30,7 @@ import {
   cardSchemeName,
   maskedCardLast4,
   paymentMethodErrorMessage,
-  paymentMethodStatusLabel,
+  paymentMethodStateParts,
 } from "../utils/subscriptionManagement";
 import { BusyLabel } from "@/components/ui/BusyContent";
 
@@ -227,16 +227,7 @@ export function SubscriptionPaymentMethodSection({
 
   const cardName = `${cardSchemeName(paymentMethod?.brand) ?? t("subs.card.card")}${last4 ? ` · ${last4}` : ""}`;
   // Expiry and state, without the card's name (U103: the embedded block names it in its title).
-  const cardDetail = paymentMethod
-    ? [
-        paymentMethod.expiryMonth && paymentMethod.expiryYear
-          ? t("subs.card.expires", { expiry: `${paymentMethod.expiryMonth}/${paymentMethod.expiryYear}` })
-          : null,
-        paymentMethodStatusLabel(paymentMethod.status, t),
-      ]
-        .filter(Boolean)
-        .join(" · ")
-    : "";
+  const cardDetail = paymentMethod ? paymentMethodStateParts(paymentMethod, t).join(" · ") : "";
   const cardSummary = paymentMethod ? (
     <p className="m-0 text-body-sm">
       <bdi>{cardName}</bdi> · {cardDetail}

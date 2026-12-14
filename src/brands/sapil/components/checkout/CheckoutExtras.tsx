@@ -14,7 +14,7 @@ import { cx } from "../../ui/shared";
 import { useSapilCopy, type SapilTranslator } from "../../i18n/SapilCopy";
 import type { SapilCopyKey } from "../../i18n/catalog";
 import { useSapilMoney } from "../commerce/shared";
-import { RailControls, useRail } from "../home/useRail";
+import { RAIL_HEAD_DESKTOP_ONLY, RailControls, useRail } from "../home/useRail";
 import { railSourceOf } from "@/features/merchandising/hooks/useBagAddOns";
 import { useProductDisplayPrice } from "@/features/promotions/hooks/useProductDisplayPrice";
 import { useRecommendationTracking } from "@/lib/analytics/useRecommendationTracking";
@@ -24,7 +24,7 @@ import { useRecommendationTracking } from "@/lib/analytics/useRecommendationTrac
 /**
  * One row of add-ons that scrolls sideways when they do not fit. Like every Sapil rail it shows no
  * scrollbar: touch screens swipe, and the previous / next arrows (shown only while some add-ons are
- * out of view) reach the rest with a mouse or keyboard.
+ * out of view, and not on phones) reach the rest with a mouse or keyboard.
  */
 type MissThisProps = {
   products: CatalogProduct[];
@@ -88,7 +88,12 @@ function MissThisRail({ products, canAdd, onAdd }: MissThisProps) {
         <h2 id="checkout-miss-heading" className="font-sapil-sans font-[700] text-[17px] tracking-[-.01em]">
           {t("checkout.missThis")}
         </h2>
-        {overflows ? <RailControls atStart={rail.atStart} atEnd={rail.atEnd} prev={rail.prev} next={rail.next} /> : null}
+        {/* Phones swipe the row: no arrows there (owner 2026-12-14); tablets and desktops keep them. */}
+        {overflows ? (
+          <div className={RAIL_HEAD_DESKTOP_ONLY}>
+            <RailControls atStart={rail.atStart} atEnd={rail.atEnd} prev={rail.prev} next={rail.next} />
+          </div>
+        ) : null}
       </div>
       <ul
         ref={railRef}

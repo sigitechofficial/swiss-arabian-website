@@ -57,7 +57,7 @@ const METHOD_TABS_LOOK: AuthMethodTabsLook = {
   group: "grid w-full grid-cols-2 gap-[4px] rounded-full border border-sapil-line-2 bg-sapil-paper p-[4px]",
   option:
     "h-[40px] cursor-pointer rounded-full text-[14px] [transition:all_.18s_var(--sapil-ease)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-sapil-accent disabled:cursor-default disabled:opacity-60",
-  selected: "bg-sapil-card font-[600] text-sapil-ink shadow-[0_1px_2px_rgba(22,48,92,0.12)]",
+  selected: "bg-sapil-card font-[600] text-sapil-ink shadow-[0_1px_2px_rgba(0,86,150,0.12)]",
   unselected: "font-[500] text-sapil-ink-2 hover:text-sapil-ink",
 };
 
