@@ -15,7 +15,7 @@ import type {
   DeliveryMethodOption,
 } from "@/features/checkout/types/checkout";
 import type { PaymentStepKind } from "@/features/checkout/utils/methodLabels";
-import { usesHostedRedirect } from "@/features/checkout/utils/methodLabels";
+import { isPaymobWalletMethod, usesHostedRedirect } from "@/features/checkout/utils/methodLabels";
 import {
   TEXT_ANSWER_MAX,
   countryQuestionOptions,
@@ -735,6 +735,9 @@ export function payNote(row: PayRow, t: SapilTranslator): string | undefined {
     return t("checkout.payTamaraNote");
   }
   if (isCashMethod(method)) return t("checkout.payCashNote");
+  // Apple Pay / Google Pay paid on the gateway's own page (D195): the same line as Swiss Arabian's
+  // (owner, 2026-12-14), never the gateway's name.
+  if (isPaymobWalletMethod(method)) return t("checkout.payWalletPageNote");
   if (usesHostedRedirect(method)) return t("checkout.payRedirectNote");
   return undefined;
 }

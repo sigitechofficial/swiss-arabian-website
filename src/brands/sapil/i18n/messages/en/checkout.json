@@ -80,6 +80,7 @@
   "payTamaraNote": "4 interest-free payments. No fees.",
   "payCashNote": "Pay the courier in cash or by card.",
   "payRedirectNote": "You’ll finish paying on the provider’s secure page.",
+  "payWalletPageNote": "You’ll pay with Apple Pay or Google Pay on a secure payment page",
   "cardFormLoading": "Loading secure card form…",
   "walletLoading": "Loading {wallet}…",
   "billingSame": "Billing address is the same as delivery",

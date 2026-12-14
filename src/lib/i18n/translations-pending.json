@@ -388,7 +388,8 @@
       "cardFormDidNotLoad",
       "haveAccount",
       "signIn",
-      "walletLoading"
+      "walletLoading",
+      "payWalletPageNote"
     ],
     "sapil:offers": [
       "otherSavings"
