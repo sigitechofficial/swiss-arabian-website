@@ -18,7 +18,6 @@ vi.mock("next/navigation", () => ({
 vi.mock("@/features/checkout/hooks/useInlinePaymobCard", () => ({
   useInlinePaymobCard: () => ({ failed: state.paymobFailed, ready: false, retry: () => undefined }),
   submitCheckoutForm: vi.fn(),
-  placeOrderForPayment: vi.fn(),
 }));
 vi.mock("@stripe/react-stripe-js/checkout", () => ({
   CheckoutElementsProvider: ({ children }: { children: React.ReactNode }) => <>{children}</>,
