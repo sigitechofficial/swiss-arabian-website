@@ -42,7 +42,9 @@ describe("Paymob Apple Pay / Google Pay", () => {
     expect(usesHostedRedirect(paymobWallets)).toBe(true);
     expect(defaultRowKey(paymobWallets)).toBe("z-paymob-wallets");
     expect(defaultRowKey(paymobCard)).toBe("card@paymob");
-    expect(paymentMethodNote(paymobWallets)).toMatch(/Apple Pay or Google Pay on Paymob/);
+    // D201: shoppers never see the gateway that takes the payment.
+    expect(paymentMethodNote(paymobWallets)).toMatch(/Apple Pay or Google Pay/);
+    expect(paymentMethodNote(paymobWallets)).not.toMatch(/Paymob/i);
   });
 
   it("one row after the card, as on Shopify, when this device has a wallet", () => {
