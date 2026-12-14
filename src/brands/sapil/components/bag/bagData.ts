@@ -41,8 +41,9 @@ export function toBagLineData(input: {
   return lines.map((line) => {
     const prices = linePriceParts(line, promotions);
     const unavailable = line.isSellable === false;
-    const unit = money(line.unitPrice, line.currency);
-    const each = line.quantity > 1 ? t("bag.each", { price: unit }) : unit;
+    // The unit price only as "⃃105 each" when there are several: for one, the line's own price (and
+    // its struck "was") already says it (owner 2026-12-14: "no need to show the price twice").
+    const each = line.quantity > 1 ? t("bag.each", { price: money(line.unitPrice, line.currency) }) : null;
     return {
       key: line.cartItemId ?? line.variantId,
       name: line.title,
