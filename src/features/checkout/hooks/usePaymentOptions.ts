@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import type { PaymentMethodOption } from "../types/checkout";
 import type { InlinePaymentSession } from "../utils/startPayment";
-import { isStripePaymentMethod } from "../utils/methodLabels";
+import { isPaymobCardMethod, isPaymobWalletMethod, isStripePaymentMethod } from "../utils/methodLabels";
 import { defaultRowKey, paymentGroups, type PayRow } from "../utils/paymentOptions";
 import { loadPaymobPixel } from "../utils/paymobPixel";
 import { useWalletAvailability } from "./useWalletAvailability";
@@ -47,7 +47,7 @@ export function usePaymentOptions(input: {
   const t = useShopCopy();
   // A Paymob card is on offer: fetch Paymob's script now, so its card form is quick to appear
   // when the shopper picks it (C104). Added once; a later mount reuses it.
-  const offersPaymob = methods.some((method) => method.providerCode?.toLowerCase() === "paymob");
+  const offersPaymob = methods.some((method) => isPaymobCardMethod(method));
   useEffect(() => {
     if (!offersPaymob) return;
     const pixel = loadPaymobPixel();
@@ -55,8 +55,11 @@ export function usePaymentOptions(input: {
     return pixel.cancel;
   }, [offersPaymob]);
 
-  // Apple Pay / Google Pay only when this device can pay with them (QA-57).
-  const wallets = useWalletAvailability(methods.some((method) => isStripePaymentMethod(method)));
+  // Apple Pay / Google Pay only when this device can pay with them (QA-57), through Stripe or
+  // Paymob's own page (D195).
+  const wallets = useWalletAvailability(
+    methods.some((method) => isStripePaymentMethod(method) || isPaymobWalletMethod(method)),
+  );
   const groups = paymentGroups(methods, tabbyPrescore, tabbyLang, tamaraPrecheck, t, wallets);
   const rows = groups.flatMap((group) => group.rows);
   const selected = methods.find((method) => method.zonePaymentMethodId === selectedId) ?? null;

@@ -2499,6 +2499,7 @@
   "checkout.method.tamaraNote": "Split in 4, interest-free",
   "checkout.method.amwalNote": "Card or 0% bank instalments",
   "checkout.method.redirectNote": "Completed on the provider’s secure page",
+  "checkout.method.paymobWalletNote": "You’ll pay with Apple Pay or Google Pay on Paymob’s secure page",
   "checkout.method.cardVia": "Card · {provider}",
   "checkout.delivery.etaRange": "Arrives in {min}–{max} working days",
   "format.dayRange": "{min}–{max}",

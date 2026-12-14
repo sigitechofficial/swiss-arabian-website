@@ -28,6 +28,24 @@ export function isStripePaymentMethod(
   );
 }
 
+/** Paymob's Apple Pay / Google Pay method (D195): paid on Paymob's checkout page, as on Shopify. */
+export const PAYMOB_WALLET_METHOD_CODE = "apple_google_pay";
+
+/** A method, an order's method summary, or a checkout session's selection (codes may be null). */
+type MethodCodes = { providerCode?: string | null; methodCode?: string | null };
+
+export function isPaymobWalletMethod(method: MethodCodes): boolean {
+  return (
+    method.providerCode?.toLowerCase() === "paymob" &&
+    method.methodCode?.toLowerCase() === PAYMOB_WALLET_METHOD_CODE
+  );
+}
+
+/** Paymob's card method: its card form (Pixel) on our checkout. Every Paymob method but the wallets. */
+export function isPaymobCardMethod(method: MethodCodes): boolean {
+  return method.providerCode?.toLowerCase() === "paymob" && !isPaymobWalletMethod(method);
+}
+
 /**
  * Methods are told apart by their codes and `methodType`, never by their
  * name: names follow the shopper's language (and admins can rename them).
@@ -72,7 +90,7 @@ export function usesInlineCardForm(
   method: Pick<PaymentMethodOption, "providerCode" | "methodCode">,
 ): boolean {
   if (isSmokePaymentMethod(method)) return false;
-  return isStripePaymentMethod(method) || method.providerCode?.toLowerCase() === "paymob";
+  return isStripePaymentMethod(method) || isPaymobCardMethod(method);
 }
 
 /** Hosted redirect gateways (Telr HPP, Tabby, Tamara, Amwal, and any method flagged `requiresRedirect`). */
@@ -121,6 +139,9 @@ export function paymentMethodNote(method: PaymentMethodOption, t: Translator = p
   // Provider and card scheme names are the same in every language.
   if (isStripePaymentMethod(method)) {
     return "Stripe · Visa, Mastercard, Amex";
+  }
+  if (isPaymobWalletMethod(method)) {
+    return t("checkout.method.paymobWalletNote");
   }
   if (method.providerCode?.toLowerCase() === "paymob") {
     return "Paymob · Visa, Mastercard, Amex, Jaywan";
@@ -190,6 +211,8 @@ export function orderPaymentLabel(
   const displayName = nameInLanguage(method.displayNames, language, method.displayName);
   if (displayName) return displayName;
   const provider = method.providerCode?.toLowerCase();
+  // Brand names, the same in every language.
+  if (isPaymobWalletMethod(method)) return "Apple Pay / Google Pay";
   if (provider === "paymob") return t("checkout.method.cardVia", { provider: "Paymob" });
   if (provider === "stripe") return t("checkout.method.cardVia", { provider: "Stripe" });
   return titleCase(method.methodCode ?? method.providerCode ?? "") || "—";
