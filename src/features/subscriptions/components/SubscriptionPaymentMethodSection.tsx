@@ -149,12 +149,14 @@ export function SubscriptionPaymentMethodSection({
   nextChargeLabel = null,
 }: Props) {
   const t = useShopCopy();
-  const [open, setOpen] = useState(false);
+  // D170: the card saved on a gateway's own page, when the gateway just sent the shopper back here.
+  const [returnedCardId] = useState(() => gatewayReturnCard(subscriptionId));
+  const [open, setOpen] = useState(Boolean(returnedCardId));
   // F66: the emails' "Update your card" (#payment-method) opens the card change here, in view.
   const anchorRef = useRef<HTMLDivElement>(null);
   useEmailLinkAnchor("payment-method", canReplace, () => setOpen(true), anchorRef);
   const [accepted, setAccepted] = useState(false);
-  const [busy, setBusy] = useState(false);
+  const [busy, setBusy] = useState(Boolean(returnedCardId));
   const [session, setSession] = useState<Session | null>(null);
   const [message, setMessage] = useState<string | null>(null);
   const last4 = maskedCardLast4(paymentMethod?.last4);
@@ -225,16 +227,10 @@ export function SubscriptionPaymentMethodSection({
   // browser's return is never the result) and puts it on the subscription.
   const gatewayReturn = useRef(false);
   useEffect(() => {
-    if (gatewayReturn.current) return;
-    const returned = readGatewayReturn(window.location.search);
-    if (returned?.kind !== "card") return;
+    if (gatewayReturn.current || !returnedCardId) return;
     gatewayReturn.current = true;
     clearGatewayReturn();
-    const instrumentId = returned.cardId ?? takeGatewayCard(subscriptionId);
-    if (!instrumentId) return;
-    setOpen(true);
-    setBusy(true);
-    void saveReplacement(instrumentId)
+    void saveReplacement(returnedCardId)
       .catch((err: unknown) => setMessage(paymentMethodErrorMessage(err, t)))
       .finally(() => setBusy(false));
     // Once, on the page the gateway sent the shopper back to.
@@ -404,4 +400,12 @@ function takeGatewayCard(subscriptionId: string): string | null {
   const instrumentId = window.sessionStorage.getItem(GATEWAY_CARD_KEY(subscriptionId));
   forgetGatewayCard(subscriptionId);
   return instrumentId?.trim() || null;
+}
+
+/** The card to confirm when the gateway's page sent the shopper back here (step `card`), else null. */
+function gatewayReturnCard(subscriptionId: string): string | null {
+  if (typeof window === "undefined") return null;
+  const returned = readGatewayReturn(window.location.search);
+  if (returned?.kind !== "card") return null;
+  return returned.cardId ?? takeGatewayCard(subscriptionId);
 }
