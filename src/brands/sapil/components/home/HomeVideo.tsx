@@ -362,7 +362,7 @@ export function HomeReels({ heading, title, subtitle }: { heading: string | null
                     } else v.pause();
                   }}
                   className={cx(
-                    "absolute left-1/2 top-[44%] w-[60px] h-[60px] -mt-[30px] -ml-[30px] rounded-full bg-[rgba(255,255,255,.9)] grid place-items-center z-[4] shadow-[0_10px_24px_-10px_rgba(0,0,0,.4)] [transition:opacity_.3s,transform_.3s_var(--sapil-ease)] [&_svg]:w-[22px] [&_svg]:h-[22px] [&_svg]:ml-[3px]",
+                    "absolute left-1/2 top-[44%] w-[60px] h-[60px] -mt-[30px] -ml-[30px] rounded-full bg-[rgba(255,255,255,.9)] text-sapil-accent grid place-items-center z-[4] shadow-[0_10px_24px_-10px_rgba(0,0,0,.4)] [transition:opacity_.3s,transform_.3s_var(--sapil-ease)] [&_svg]:w-[22px] [&_svg]:h-[22px] [&_svg]:ml-[3px]",
                     on && playing && "opacity-0 [transform:scale(.6)] focus-visible:opacity-100",
                   )}
                 >

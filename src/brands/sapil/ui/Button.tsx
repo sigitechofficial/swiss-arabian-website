@@ -11,7 +11,7 @@ const VARIANT: Record<ButtonVariant, string> = {
   // .btn.btn-dark
   dark: `${BTN} border border-sapil-accent bg-sapil-accent text-sapil-white hover:bg-sapil-white hover:text-sapil-accent`,
   // .btn.btn-line
-  line: `${BTN} border border-sapil-line-2 bg-sapil-card hover:border-sapil-ink`,
+  line: `${BTN} border border-sapil-line-2 bg-sapil-card hover:border-sapil-accent`,
   // .link
   link: "font-[600] text-[15px] border-b border-current pb-[2px] [transition:color_.18s] hover:text-sapil-accent",
   // Full-size add-to-bag: the Sapil logo blue, white on hover; never black or green.

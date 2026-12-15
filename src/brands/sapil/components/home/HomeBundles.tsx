@@ -229,7 +229,7 @@ export function HeroPromo({ bundle }: { bundle: Bundle }) {
                       <MediaImage src={tile.image} alt={tile.title} fill sizes="120px" className="!object-contain" />
                     </span>
                   ) : null}
-                  <span aria-hidden="true" className="absolute start-[32px] bottom-[26px] w-[44px] h-[44px] rounded-full bg-sapil-white grid place-items-center [&_svg]:w-[18px] [&_svg]:h-[18px] rtl:[&_svg]:[transform:scaleX(-1)] max-900:start-[20px] max-900:bottom-[20px]">
+                  <span aria-hidden="true" className="absolute start-[32px] bottom-[26px] w-[44px] h-[44px] rounded-full bg-sapil-white text-sapil-accent grid place-items-center [&_svg]:w-[18px] [&_svg]:h-[18px] rtl:[&_svg]:[transform:scaleX(-1)] max-900:start-[20px] max-900:bottom-[20px]">
                     <ArrowIcon />
                   </span>
                 </SapilLink>

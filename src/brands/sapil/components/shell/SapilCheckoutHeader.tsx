@@ -22,7 +22,7 @@ export function SapilCheckoutHeader({ logo }: { logo: SapilLogo }) {
           aria-label={t("checkout.backToBag")}
           className="inline-flex items-center gap-[6px] justify-self-start min-h-[44px] whitespace-nowrap text-[14px] font-[500] text-sapil-ink-2 [transition:color_.18s] hover:text-sapil-accent"
         >
-          <PrevIcon className="w-[18px] h-[18px] shrink-0 rtl:-scale-x-100" aria-hidden="true" />
+          <PrevIcon className="w-[18px] h-[18px] shrink-0 text-sapil-accent rtl:-scale-x-100" aria-hidden="true" />
           {/* Phones: the short "Bag" so the label stays on one line in Arabic too. */}
           <span className="max-900:hidden">{t("checkout.backToBag")}</span>
           <span className="hidden max-900:inline">{t("checkout.crumbBag")}</span>

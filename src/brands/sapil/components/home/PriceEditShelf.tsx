@@ -122,7 +122,7 @@ export function PriceEditShelf({ copy }: { copy?: PriceEditCopy } = {}) {
                   <SapilLink
                     key={b.key}
                     href={`/products?${b.min ? `minPrice=${b.min}&` : ""}maxPrice=${b.max}`}
-                    className="group/pc inline-flex items-center gap-[8px] h-[44px] px-[18px] rounded-full bg-sapil-white font-[600] text-[15px] shadow-[0_6px_16px_-10px_rgba(150,60,90,.35)] [transition:background_.2s,color_.2s,transform_.2s_var(--sapil-ease)] hover:bg-sapil-ink hover:text-sapil-white hover:[transform:translateY(-2px)]"
+                    className="group/pc inline-flex items-center gap-[8px] h-[44px] px-[18px] rounded-full bg-sapil-white font-[600] text-[15px] shadow-[0_6px_16px_-10px_rgba(150,60,90,.35)] [transition:background_.2s,color_.2s,transform_.2s_var(--sapil-ease)] hover:bg-sapil-accent hover:text-sapil-white hover:[transform:translateY(-2px)]"
                   >
                     {b.min ? t("home.priceBand", { min: price(b.min, currency), max: price(b.max, currency) }) : t("home.underPrice", { amount: price(b.max + 1, currency) })}
                     <small className="text-[12px] font-[500] text-sapil-muted group-hover/pc:text-sapil-on-dark">{b.count}</small>
