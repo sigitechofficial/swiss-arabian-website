@@ -92,13 +92,10 @@ export const drawerLineMeta =
 
 export const drawerLineNote = "contents";
 
-/** One segment of a bundle label ("Part of bundle"). */
+/** A small light tag on a line ("Free gift"). */
 export const drawerLineTag =
   "inline-flex items-center justify-center justify-self-stretch rounded-full bg-[rgb(140_68_53/0.1)] px-2 py-0.5 text-caption leading-[1.4] font-semibold tracking-[0.02em] text-[var(--copper,#8c4435)]";
 
-/** The discount segment of a bundle label ("25% off"). */
-export const drawerLineTagStrong =
-  "inline-flex items-center justify-self-start rounded-full bg-[var(--copper,#8c4435)] px-2 py-0.5 text-caption leading-[1.4] font-semibold tracking-[0.02em] text-white";
 
 export const drawerLineActions = "contents";
 
@@ -316,8 +313,12 @@ export const couponBox = "mb-[18px] min-w-0 border-b border-[var(--line)] pb-4";
 export const couponLabel =
   "m-0 mb-2 font-sans text-caption font-semibold tracking-[0.08em] text-[var(--ink)] uppercase";
 
+/**
+ * Promo code, gift card and points: the site's one text field (field-box / field-text, QA-51), as
+ * the delivery fields use it (user, 2026-12-15: the code fields had their own 0.5px grey edge).
+ */
 export const couponForm =
-  "flex min-w-0 items-stretch gap-2 [&_button]:min-h-[46px] [&_button]:shrink-0 [&_button]:cursor-pointer [&_button]:rounded-full [&_button]:border-0 [&_button]:bg-[var(--copper)]! [&_button]:px-4 [&_button]:py-0 [&_button]:font-sans! [&_button]:text-caption! [&_button]:leading-none! [&_button]:font-semibold! [&_button]:tracking-[0.06em] [&_button]:whitespace-nowrap [&_button]:text-white! [&_button]:uppercase [&_button:disabled]:cursor-not-allowed [&_button:disabled]:opacity-55 [&_input]:box-border [&_input]:h-auto [&_input]:min-h-[46px] [&_input]:w-auto [&_input]:min-w-0 [&_input]:flex-1 [&_input]:rounded-lg [&_input]:border-0 [&_input]:bg-transparent [&_input]:shadow-[inset_0_0_0_0.5px_#8a8a8a] [&_input]:px-3.5 [&_input]:text-body-sm [&_input]:text-[var(--ink)] [&_input]:[font:inherit] [&_input]:outline-none focus:[&_input]:shadow-[inset_0_0_0_0.5px_#8a8a8a] [&_input[aria-invalid=true]]:shadow-[inset_0_0_0_0.5px_#b42318] max-[767px]:[&_input]:text-body-lg";
+  "flex min-w-0 items-stretch gap-2 [&_button]:min-h-[46px] [&_button]:shrink-0 [&_button]:cursor-pointer [&_button]:rounded-full [&_button]:border-0 [&_button]:bg-[var(--copper)]! [&_button]:px-4 [&_button]:py-0 [&_button]:font-sans! [&_button]:text-caption! [&_button]:leading-none! [&_button]:font-semibold! [&_button]:tracking-[0.06em] [&_button]:whitespace-nowrap [&_button]:text-white! [&_button]:uppercase [&_button:disabled]:cursor-not-allowed [&_button:disabled]:opacity-55 [&_input]:w-auto [&_input]:min-w-0 [&_input]:flex-1 [&_input]:field-box [&_input]:field-text";
 
 export const couponApplied =
   "mb-2.5 grid grid-cols-[1fr_auto] items-center gap-x-2.5 gap-y-1.5";

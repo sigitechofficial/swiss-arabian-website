@@ -20,20 +20,23 @@ import {
   PromoLinePrice,
   PromotionProgressRail,
   bundleLinesFirst,
-  setBundleLineLabel,
   visibleGiftCards,
   type PromotionSnapshotV1,
 } from "@/features/promotions";
 import { showsDistinctSize } from "@/features/cart/utils/showsDistinctSize";
 import { useCartStore, type CartLine } from "@/stores/useCartStore";
-import { drawerLineTag, drawerLineTagStrong } from "@/styles/cartChrome";
+import { BundleLinePill } from "@/features/promotions/components/BundleLinePill";
+import { setBundleLinePill } from "@/features/promotions/utils/setBundlePresentation";
+import { useShopLocale } from "@/lib/i18n/ShopLocaleProvider";
 import {
   checkoutLines,
   checkoutLinesFrame,
   checkoutNote,
   checkoutSummary,
   checkoutSummaryNote,
-  checkoutSummaryOpen,
+  checkoutSummaryCodesClosed,
+  checkoutSummaryFold,
+  checkoutSummaryShown,
   checkoutTotals,
   coline,
   colineBody,
@@ -41,7 +44,6 @@ import {
   colineMeta,
   colineName,
   colinePrice,
-  colineTags,
   colineTop,
 } from "@/styles/checkoutChrome";
 import type { CheckoutSessionResponse } from "../../types/checkout";
@@ -97,6 +99,7 @@ export function CheckoutSummary({
   earnPreview,
 }: CheckoutSummaryProps) {
   const t = useShopCopy();
+  const locale = useShopLocale();
   const cartPromotions = useCartStore((state) => state.promotions);
   const cartLoyalty = useCartStore((state) => state.loyaltyRedemption);
   const cartEmployeeCheckout = useCartStore((state) => state.employeeCheckout);
@@ -115,12 +118,14 @@ export function CheckoutSummary({
   return (
     <aside
       ref={summaryRef}
-      className={`${checkoutSummary} ${open ? checkoutSummaryOpen : ""}`}
+      className={`${checkoutSummary} ${checkoutSummaryShown}`}
       // Sticks at the top when it fits the window, else by its bottom so the total stays in view.
       style={stickyTop != null ? { top: stickyTop } : undefined}
       id="checkout-summary"
       aria-label={t("orders.summary")}
     >
+      {/* Phones, summary closed: the items and totals fold; the code fields stay (user, 2026-12-15). */}
+      <div className={open ? undefined : checkoutSummaryFold} data-summary-fold={open ? undefined : ""}>
       <h2>{t("subs.checkout.yourOrder")}</h2>
       <ScrollMoreList
         label={t("checkout.summary.itemsRegion")}
@@ -132,8 +137,9 @@ export function CheckoutSummary({
       <div className={checkoutLines} id="checkout-lines">
         {bundleLinesFirst(orderableLines, cartPromotions, promoSnapshot).map((line) => {
           const thumb = line.imageUrl;
+          // The bag's own bundle pill, as on the bag page, drawer, chat and order pages (user, 2026-12-15).
           const bundle =
-            setBundleLineLabel(cartPromotions, line) ?? setBundleLineLabel(promoSnapshot, line);
+            setBundleLinePill(cartPromotions, line, null, locale) ?? setBundleLinePill(promoSnapshot, line, null, locale);
           return (
             <article className={coline} key={line.cartItemId ?? line.variantId}>
               <div className={colineMedia}>
@@ -163,19 +169,7 @@ export function CheckoutSummary({
                   <p className={colineMeta}><bdi>{line.sizeLabel}</bdi></p>
                 ) : null}
                 <LineOfferTags snapshot={promoSnapshot} line={line} currency={currency} />
-                {bundle ? (
-                  <p className={colineTags}>
-                    {bundle
-                      .split("·")
-                      .map((part) => part.trim())
-                      .filter(Boolean)
-                      .map((part) => (
-                        <span className={/%|off/i.test(part) ? drawerLineTagStrong : drawerLineTag} key={part}>
-                          {part}
-                        </span>
-                      ))}
-                  </p>
-                ) : null}
+                <BundleLinePill pill={bundle} className="mt-1" />
               </div>
             </article>
           );
@@ -197,7 +191,10 @@ export function CheckoutSummary({
           orderableLines.flatMap((line) => (line.cartItemId ? [[line.cartItemId, line.title]] : [])),
         )}
       />
-      {/* Open from the start (owner, 2026-12-11). */}
+      </div>
+      {/* Open from the start (owner, 2026-12-11), and never folded with the summary on phones; with
+          the totals folded, the last field drops its divider (nothing follows it). */}
+      <div className={open ? undefined : checkoutSummaryCodesClosed}>
       <CouponForm />
       <LoyaltyCheckoutReservation quoteOverride={loyaltyQuote} />
       <GiftCardForm
@@ -211,6 +208,8 @@ export function CheckoutSummary({
           {t("checkout.summary.staffBlocked")}
         </p>
       ) : null}
+      </div>
+      <div className={open ? undefined : checkoutSummaryFold} data-summary-fold={open ? undefined : ""}>
       {subtotal == null || total == null ? (
         <BusyRows className={checkoutTotals} rows={4} status={t("cart.drawer.updating")} />
       ) : (
@@ -254,6 +253,7 @@ export function CheckoutSummary({
           {warning}
         </p>
       ))}
+      </div>
     </aside>
   );
 }

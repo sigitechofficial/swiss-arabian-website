@@ -113,6 +113,24 @@ export const checkoutSummary =
 export const checkoutSummaryOpen =
   "max-[860px]:mt-0 max-[860px]:mb-5 max-[860px]:block! max-[860px]:rounded-t-none max-[860px]:border-t-0";
 
+/**
+ * Bag checkout on phones: the summary card is always shown under its toggle, so the promo code and
+ * gift card fields are never folded away (user, 2026-12-15); only the items and totals fold
+ * (checkoutSummaryFold).
+ */
+export const checkoutSummaryShown =
+  "max-[860px]:mt-0 max-[860px]:mb-5 max-[860px]:block! max-[860px]:rounded-t-none max-[860px]:border-t-0";
+
+/** The toggle sits on the always-shown summary card, open or not. */
+export const checkoutSummaryToggleAttached = "max-[860px]:mb-0! max-[860px]:rounded-b-none";
+
+/** What folds on phones while the summary is closed: the items and the totals. */
+export const checkoutSummaryFold = "max-[860px]:hidden";
+
+/** The code fields while the rest is folded: the last one ends the card, without its divider. */
+export const checkoutSummaryCodesClosed =
+  "max-[860px]:[&>*:last-child]:mb-0 max-[860px]:[&>*:last-child]:border-b-0 max-[860px]:[&>*:last-child]:pb-0";
+
 /** Stripe payment shows the summary under the form; it is not collapsible. */
 export const stripePaySummary = "max-[860px]:mt-5 max-[860px]:block!";
 
@@ -141,7 +159,6 @@ export const colineMeta = "m-0 text-caption leading-snug text-[rgb(33_33_33/0.55
 export const colineNote = "m-0 text-caption leading-snug text-[var(--copper,#8c4435)]";
 
 /** Bundle label as tags, same as the bag drawer. */
-export const colineTags = "m-0 flex flex-wrap items-center gap-1.5";
 
 export const colinePrice =
   "m-0 shrink-0 text-body-sm leading-none font-semibold whitespace-nowrap text-[var(--copper,#8c4435)]";

@@ -26,6 +26,7 @@ import {
   checkoutLayout,
   checkoutSummaryChevron,
   checkoutSummaryToggle,
+  checkoutSummaryToggleAttached,
   checkoutSummaryToggleTotal,
 } from "@/styles/checkoutChrome";
 import { GooglePlacesProvider } from "@/lib/google/GooglePlacesProvider";
@@ -150,7 +151,7 @@ export function CheckoutPageView() {
             <div className={checkoutLayout}>
               <button
                 type="button"
-                className={checkoutSummaryToggle}
+                className={`${checkoutSummaryToggle} ${checkoutSummaryToggleAttached}`}
                 aria-expanded={summaryOpen}
                 aria-controls="checkout-summary"
                 onClick={() => setSummaryOpen((v) => !v)}
