@@ -4,6 +4,7 @@ import { useId, useState } from "react";
 import { SideSheet } from "@/components/ui/SideSheet";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import { TextWithLinks } from "@/lib/i18n/TextWithLinks";
+import { surfaceCard } from "@/styles/shopChrome";
 
 /** URLs in legal text become links; everything else stays plain text. */
 function LinkedText({ text }: { text: string }) {
@@ -94,7 +95,9 @@ export function ConsentItem({
         </span>
       </label>
       <SideSheet open={open} onClose={() => setOpen(false)} labelledBy={headingId}>
-        <div className="flex h-full w-[min(100vw,480px)] flex-col bg-white">
+        {/* The page's cream with the wording in the shop's content card, as the return terms and
+            the policy pages show legal text. */}
+        <div className="flex h-full w-[min(100vw,480px)] flex-col bg-page">
           <div className="flex items-center justify-between gap-3 border-b border-[#E6DCCB] px-5 py-4">
             <h2 id={headingId} className="m-0 text-body-lg font-semibold text-[#2B1D17]">
               {title}
@@ -107,14 +110,16 @@ export function ConsentItem({
               {t("subs.checkout.closeDocument")}
             </button>
           </div>
-          <div
-            className="min-h-0 flex-1 overflow-y-auto px-5 py-4 text-body-sm leading-[1.6] text-[#5A463C]"
-            lang={textLanguage ?? undefined}
-            dir="auto"
-          >
-            <p className="m-0 whitespace-pre-line break-words">
-              <LinkedText text={text} />
-            </p>
+          <div className="min-h-0 flex-1 overflow-y-auto p-4">
+            <div
+              className={`${surfaceCard} p-5 text-body-sm leading-[1.6] text-[#5A463C]`}
+              lang={textLanguage ?? undefined}
+              dir="auto"
+            >
+              <p className="m-0 whitespace-pre-line break-words">
+                <LinkedText text={text} />
+              </p>
+            </div>
           </div>
         </div>
       </SideSheet>

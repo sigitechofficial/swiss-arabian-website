@@ -1,6 +1,7 @@
 import { sanitizePageHtml } from "@/lib/html/sanitizePageHtml";
 import type { SitePage } from "../api/sitePages.service";
 import type { ShopLocale } from "@/lib/i18n/locales";
+import { surfaceCard } from "@/styles/shopChrome";
 
 /**
  * A text page or policy. The body is the market's HTML, cleaned before it is
@@ -13,12 +14,15 @@ export function SitePageView({
   contactDetails,
   locale: _locale,
   contactDetailsLabel = "Contact details",
+  isPolicy = page.kind === "POLICY",
 }: {
   page: SitePage;
   contactDetails?: SitePage | null;
   locale: ShopLocale;
   /** Heading of the contact details block, in the page's language. */
   contactDetailsLabel?: string;
+  /** A legal text: its body sits in the shop's content card. */
+  isPolicy?: boolean;
 }) {
   // The page title below is the page's one H1.
   const body = sanitizePageHtml(page.bodyHtml, { demoteH1: true });
@@ -32,7 +36,9 @@ export function SitePageView({
       </h1>
       {body ? (
         <div
-          className="site-page-body mt-8"
+          // A policy (terms, privacy, refunds…) sits in the shop's content card, as the return
+          // terms do; a plain page (our story, contact) keeps the page's own open layout.
+          className={isPolicy ? `site-page-body mt-8 ${surfaceCard} p-5 sm:p-7` : "site-page-body mt-8"}
           dangerouslySetInnerHTML={{ __html: body }}
         />
       ) : null}

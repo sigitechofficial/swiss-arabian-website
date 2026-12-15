@@ -17,6 +17,7 @@ import {
 } from "@/features/catalog/components/CatalogJsonLd";
 import { getTranslator } from "@/lib/i18n/messages";
 import {
+  fetchMarketPolicies,
   fetchSitePagePreview,
   fetchSitePages,
   type SitePage,
@@ -40,6 +41,11 @@ export type SitePageViewProps = {
   contactDetails?: SitePage | null;
   locale: ShopLocale;
   contactDetailsLabel?: string;
+  /**
+   * A legal text (terms, privacy, refunds…): a policy, or a page the market names as one of its
+   * policies (imported shops keep e.g. /pages/privacy-policy as a page with a policy type).
+   */
+  isPolicy?: boolean;
 };
 
 /** The saved version an admin preview link shows. */
@@ -141,6 +147,8 @@ export async function SitePageRouteBase({
           zoneCode,
         ).catch(() => null)
       : null;
+  const marketPolicies = kind === "POLICY" || !zoneCode ? {} : await fetchMarketPolicies(zoneCode).catch(() => ({}));
+  const isPolicy = kind === "POLICY" || Object.values(marketPolicies).includes(page.path);
   return (
     <>
       {preview ? <PreviewNotice preview={preview} /> : null}
@@ -157,6 +165,7 @@ export async function SitePageRouteBase({
         page={page}
         contactDetails={contactDetails}
         locale={locale}
+        isPolicy={isPolicy}
         contactDetailsLabel={(await getTranslator(locale))("sitePage.contactDetails")}
       />
     </>

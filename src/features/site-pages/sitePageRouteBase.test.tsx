@@ -5,6 +5,7 @@ const api = vi.hoisted(() => ({
   fetchSitePage: vi.fn(),
   fetchSitePagePreview: vi.fn(),
   fetchSitePages: vi.fn(),
+  fetchMarketPolicies: vi.fn(),
 }));
 vi.mock("@/features/cms/utils/serverContentTokens", () => ({ serverContentTokenValues: async () => ({}) }));
 
@@ -38,9 +39,9 @@ const page = {
   templateSuffix: null,
 };
 
-function View({ page: p, locale, contactDetailsLabel }: SitePageViewProps) {
+function View({ page: p, locale, contactDetailsLabel, isPolicy }: SitePageViewProps) {
   return (
-    <p data-testid="view">
+    <p data-testid="view" data-policy={isPolicy ? "" : undefined}>
       {p.title} · {locale} · {contactDetailsLabel}
     </p>
   );
@@ -53,6 +54,7 @@ beforeEach(() => {
   api.fetchSitePage.mockReset();
   api.fetchSitePagePreview.mockReset();
   api.fetchSitePages.mockReset().mockResolvedValue([]);
+  api.fetchMarketPolicies.mockReset().mockResolvedValue({});
 });
 
 describe("SitePageRouteBase", () => {
@@ -95,6 +97,20 @@ describe("SitePageRouteBase", () => {
     });
     render(await SitePageRouteBase({ kind: "PAGE", handle: "contact-us", View, PreviewNotice: Notice }));
     expect(api.fetchSitePage).toHaveBeenCalledTimes(1);
+  });
+
+  it("a page the market names as one of its policies is shown as a legal text", async () => {
+    api.fetchMarketPolicies.mockResolvedValue({ PRIVACY: "/pages/privacy-policy" });
+    api.fetchSitePage.mockResolvedValue({ ...page, path: "/pages/privacy-policy" });
+    render(await SitePageRouteBase({ kind: "PAGE", handle: "privacy-policy", View, PreviewNotice: Notice }));
+    expect(screen.getByTestId("view")).toHaveAttribute("data-policy");
+  });
+
+  it("a plain page is not a legal text, and a failed policy list changes nothing", async () => {
+    api.fetchMarketPolicies.mockRejectedValue(new Error("down"));
+    api.fetchSitePage.mockResolvedValue({ ...page, title: "Our story", path: "/pages/our-story" });
+    render(await SitePageRouteBase({ kind: "PAGE", handle: "our-story", View, PreviewNotice: Notice }));
+    expect(screen.getByTestId("view")).not.toHaveAttribute("data-policy");
   });
 
   it("answers not found for an unknown page", async () => {
