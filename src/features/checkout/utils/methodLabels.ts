@@ -6,6 +6,7 @@ import type { DeliveryMethodOption, OrderMethodSummary, PaymentMethodOption } fr
 import { isTabbyPaymentMethod } from "./tabby";
 import { isTamaraPaymentMethod } from "./tamara";
 import { isAmwalPaymentMethod } from "./amwal";
+import { acceptedCardsLine } from "./acceptedCards";
 import { deliveryDaysParts } from "@/lib/format/deliveryDays";
 import { DEFAULT_LOCALE } from "@/lib/i18n/locales";
 
@@ -136,16 +137,15 @@ export function pickDefaultPaymentMethod(
 }
 
 export function paymentMethodNote(method: PaymentMethodOption, t: Translator = pageTranslator()): string {
-  // Card scheme names are the same in every language. D201: shoppers never see the gateway
-  // (Stripe, Paymob, Telr) that takes the payment, only the cards it accepts.
-  if (isStripePaymentMethod(method)) {
-    return "Visa, Mastercard, Amex";
-  }
+  // D218: the cards the market's account takes, as set in the admin (scheme names are the same in
+  // every language). D201: shoppers never see the gateway that takes the payment.
+  const cards = acceptedCardsLine(method);
+  if (cards) return cards;
   if (isPaymobWalletMethod(method)) {
     return t("checkout.method.paymobWalletNote");
   }
-  if (method.providerCode?.toLowerCase() === "paymob") {
-    return "Visa, Mastercard, Amex, Jaywan";
+  if (isStripePaymentMethod(method) || method.providerCode?.toLowerCase() === "paymob") {
+    return "";
   }
   if (isTelrPaymentMethod(method)) {
     return t("checkout.method.hostedCardNote");

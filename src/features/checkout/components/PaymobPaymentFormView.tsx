@@ -1,5 +1,6 @@
 "use client";
 
+import { acceptedCardsLine, cardBrandName } from "@/features/checkout/utils/acceptedCards";
 import { useFailureToast } from "@/components/ui/Toaster";
 import { LocaleLink } from "@/lib/i18n/LocaleLink";
 import type { MessageKey } from "@/lib/i18n/messages";
@@ -155,9 +156,12 @@ export function PaymobPaymentFormView() {
                 <LockIcon />
               </span>
               <h2 id="card-payment-heading">{t("checkout.paymob.title")}</h2>
-              <span className={stripePayBrands} aria-label={t("checkout.paymob.brands")}>
-                Visa · Mastercard
-              </span>
+              {/* D218: the cards the order's method takes in its market, as set in the admin. */}
+              {acceptedCardsLine(session.order?.selectedPaymentMethod) ? (
+                <span className={stripePayBrands}>
+                  {acceptedCardsLine(session.order?.selectedPaymentMethod, cardBrandName, " · ")}
+                </span>
+              ) : null}
             </div>
             <div className={cboxBody}>
               {phase === "polling" ? (

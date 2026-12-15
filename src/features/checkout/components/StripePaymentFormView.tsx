@@ -1,5 +1,6 @@
 "use client";
 
+import { acceptedCardsLine, cardBrandName } from "@/features/checkout/utils/acceptedCards";
 import { TaxSummaryRow } from "@/features/cart/components/TaxSummaryRow";
 import { LocaleLink } from "@/lib/i18n/LocaleLink";
 import { linkSlots, TextWithLinks } from "@/lib/i18n/TextWithLinks";
@@ -170,9 +171,12 @@ function StripeCheckoutLayout({
               <StripePayLockIcon />
             </span>
             <h2 id="card-payment-heading">{t("checkout.pay.card")}</h2>
-            <span className={stripePayBrands} aria-label={t("checkout.pay.stripeBrands")}>
-              Visa · Mastercard · Amex
-            </span>
+            {/* D218: the cards the order's method takes in its market, as set in the admin. */}
+            {acceptedCardsLine(order?.selectedPaymentMethod) ? (
+              <span className={stripePayBrands}>
+                {acceptedCardsLine(order?.selectedPaymentMethod, cardBrandName, " · ")}
+              </span>
+            ) : null}
           </div>
           <div className={cboxBody}>
             <StripeCardPaymentForm

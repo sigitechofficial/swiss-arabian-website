@@ -17,11 +17,13 @@ import {
   TABBY_METHOD_TITLE,
 } from "./tabby";
 import { isTamaraPaymentMethod, tamaraPublicKeyFrom } from "./tamara";
+import { acceptedCardBrands, acceptedCardsLine } from "./acceptedCards";
 
 /** Where the card / wallet form for an option opens inside checkout. */
 export type PaymentSurface = "card" | "apple_pay" | "google_pay";
 
-export type PayMark = "visa" | "mc" | "amex";
+/** A card scheme code the row shows as a mark (D218: the method's own cards, `acceptedCards`). */
+export type PayMark = string;
 
 /**
  * One payment choice as the shopper sees it. Stripe and Paymob each expand into
@@ -115,8 +117,9 @@ export function paymentGroups(
             key: "card@stripe",
             kind: "card",
             title: t("checkout.pay.card"),
-            sub: "Visa, Mastercard, Amex",
-            marks: ["visa", "mc", "amex"],
+            // D218: the cards this market's account takes, as set in the admin.
+            sub: acceptedCardsLine(stripe) || undefined,
+            marks: acceptedCardBrands(stripe),
             zoneId: stripe.zonePaymentMethodId,
             method: stripe,
             surface: "card",
@@ -132,9 +135,10 @@ export function paymentGroups(
             key: "card@paymob",
             kind: "card",
             title: t("checkout.pay.card"),
-            // What Paymob's own card field shows it takes (QA-40: the row said less than the field).
-            sub: "Visa, Mastercard, Amex",
-            marks: ["visa", "mc", "amex"],
+            // D218: the cards this market's account takes, as set in the admin (QA-40: the row
+            // must not say less than Paymob's own card field).
+            sub: acceptedCardsLine(paymob) || undefined,
+            marks: acceptedCardBrands(paymob),
             zoneId: paymob.zonePaymentMethodId,
             method: paymob,
             surface: "card",

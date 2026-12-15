@@ -215,6 +215,11 @@
             "description": "Customer accepts recurring off-session charges for this agreement.",
             "type": "boolean"
           },
+          "returnUrl": {
+            "description": "Website page the gateway sends the shopper back to (REDIRECT gateways only). Same market website only.",
+            "example": "https://www.example.com/account/subscriptions/0d6c",
+            "type": "string"
+          },
           "zoneCode": {
             "example": "URD1",
             "type": "string"
@@ -938,6 +943,10 @@
         "properties": {},
         "type": "object"
       },
+      "OnsitePageBodyDto": {
+        "properties": {},
+        "type": "object"
+      },
       "OpenInlineFormDto": {
         "properties": {
           "returnUrl": {
@@ -1457,6 +1466,20 @@
         ],
         "type": "object"
       },
+      "SelectCheckoutMethodsDto": {
+        "properties": {
+          "deliveryMethodId": {
+            "type": "string"
+          },
+          "metadata": {
+            "type": "object"
+          },
+          "paymentMethodId": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
       "SelectCheckoutPaymentMethodDto": {
         "properties": {
           "metadata": {
@@ -1659,7 +1682,19 @@
       },
       "SiteTabbyPromoDto": {
         "properties": {
+          "maxAmount": {
+            "description": "Largest order amount the market method accepts; null = no limit",
+            "example": "5000.00",
+            "nullable": true,
+            "type": "object"
+          },
           "merchantCode": {
+            "nullable": true,
+            "type": "object"
+          },
+          "minAmount": {
+            "description": "Smallest order amount the market method accepts (QA-77); null = no limit",
+            "example": "100.00",
             "nullable": true,
             "type": "object"
           },
@@ -1673,7 +1708,19 @@
       },
       "SiteTamaraPromoDto": {
         "properties": {
+          "maxAmount": {
+            "description": "Largest order amount the market method accepts; null = no limit",
+            "example": "5000.00",
+            "nullable": true,
+            "type": "object"
+          },
           "merchantCode": {
+            "nullable": true,
+            "type": "object"
+          },
+          "minAmount": {
+            "description": "Smallest order amount the market method accepts (QA-77); null = no limit",
+            "example": "100.00",
             "nullable": true,
             "type": "object"
           },
@@ -1716,6 +1763,11 @@
             "description": "Customer accepts off-session card charging. Must be true.",
             "example": true,
             "type": "boolean"
+          },
+          "returnUrl": {
+            "description": "Website page the gateway sends the shopper back to (REDIRECT gateways only). Same market website only.",
+            "example": "https://www.example.com/account/subscriptions/0d6c",
+            "type": "string"
           },
           "zoneCode": {
             "example": "URD1",
@@ -3724,6 +3776,23 @@
       },
       "StorefrontSubscriptionContextDto": {
         "properties": {
+          "zoneCode": {
+            "example": "URD1",
+            "type": "string"
+          }
+        },
+        "required": [
+          "zoneCode"
+        ],
+        "type": "object"
+      },
+      "StorefrontSubscriptionReturnDto": {
+        "properties": {
+          "returnUrl": {
+            "description": "Website page the gateway sends the shopper back to (REDIRECT gateways only). Same market website only.",
+            "example": "https://www.example.com/account/subscriptions/0d6c",
+            "type": "string"
+          },
           "zoneCode": {
             "example": "URD1",
             "type": "string"
@@ -6222,6 +6291,135 @@
         "summary": "Send a code to verify one of your own mobile numbers (signed in)",
         "tags": [
           "Storefront — Verification"
+        ]
+      }
+    },
+    "/storefront/bag-add-ons": {
+      "get": {
+        "description": "Public. Cards for the bag page and checkout, each tagged railSource: pinned (the market’s chosen collection, in its order), together (bought in the same orders as the bag’s products in this market), addon (best sellers at or under min(market cap, 30% of bagSubtotal); the ones that close freeDeliveryRemaining first). Never a product in the bag, unsellable or out of stock; at most the market’s max count. Names in the request language. Settings: admin → Markets → Bag & checkout add-ons. `available: false` = hide the rail.",
+        "operationId": "StorefrontBagAddOnsController_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "zoneId",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Preferred: resolve market context from zone code",
+            "in": "query",
+            "name": "zoneCode",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "salesChannelId",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "salesChannelCode",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "countryCode",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Locale / language code (e.g. en-AE)",
+            "in": "query",
+            "name": "languageCode",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Display currency override when allowed",
+            "in": "query",
+            "name": "currencyCode",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Optional shop domain for channel resolution (not Shopify-root)",
+            "in": "query",
+            "name": "shopDomain",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "The bag's product ids, comma-separated (the current market's bag only). Left out of the rail.",
+            "in": "query",
+            "name": "productIds",
+            "required": false,
+            "schema": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            }
+          },
+          {
+            "description": "Products another list on the same page already shows (the offer quick-add picks), comma-separated product UUIDs, at most 24: left out like bag items, and the rail is filled from the next candidates. A bad id or more than 24 → 400.",
+            "in": "query",
+            "name": "excludeProductIds",
+            "required": false,
+            "schema": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            }
+          },
+          {
+            "description": "The bag's merchandise subtotal in the market currency: an add-on costs at most 30% of it (and the market's cap).",
+            "in": "query",
+            "name": "bagSubtotal",
+            "required": false,
+            "schema": {
+              "example": "450.00",
+              "type": "string"
+            }
+          },
+          {
+            "description": "What the bag still needs for free delivery (the bag's freeDelivery.remaining): add-ons that close it come first.",
+            "in": "query",
+            "name": "freeDeliveryRemaining",
+            "required": false,
+            "schema": {
+              "example": "50.00",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "The bag and checkout \"Don't miss this\" rail for a bag",
+        "tags": [
+          "Storefront Merchandising"
         ]
       }
     },
@@ -12837,6 +13035,155 @@
           }
         ],
         "summary": "Open the card form for the selected payment method",
+        "tags": [
+          "Storefront — Checkout"
+        ]
+      }
+    },
+    "/storefront/checkout/{checkoutSessionId}/methods": {
+      "post": {
+        "description": "For the first choices on the checkout page: saves the delivery method (and its quoted fee) and the payment method, then rebuilds price/inventory/promotion snapshots once. Either may be omitted, not both. The single-method endpoints are for later changes.",
+        "operationId": "StorefrontCheckoutController_selectMethods",
+        "parameters": [
+          {
+            "description": "W1. Browser origin host when FE origin ≠ API Host. Must match an active StorefrontDomain. Unknown host does not fall back to Swiss Arabian.",
+            "in": "header",
+            "name": "x-storefront-host",
+            "required": false,
+            "schema": {
+              "example": "uae.swissarabian.com",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Mobile (and optional W2 web) storefront client id. Must match an active StorefrontAppClient.",
+            "in": "header",
+            "name": "x-storefront-client-id",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "checkoutSessionId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "zoneId",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "zoneCode",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "salesChannelId",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "salesChannelCode",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "countryCode",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "languageCode",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "currencyCode",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "shopDomain",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Deprecated when Authorization Bearer is sent — JWT customerId is authoritative",
+            "in": "query",
+            "name": "customerId",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Guest cart token (maps to anonymousId)",
+            "in": "query",
+            "name": "guestToken",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "cartId",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SelectCheckoutMethodsDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "customer-bearer": []
+          }
+        ],
+        "summary": "Select the delivery and payment methods together",
         "tags": [
           "Storefront — Checkout"
         ]
@@ -20803,7 +21150,7 @@
     },
     "/storefront/merchandising/fragrance-notes": {
       "get": {
-        "description": "Public. Returns market-scoped curated tiles from the enabled `shop-by-fragrance-notes` collection (metadata.custom.fragrance_notes_tiles). Each tile includes `fragranceFamily` for PLP deep-link. `available: false` when missing/empty — hide UI; do not hardcode.",
+        "description": "Public. The brand’s `shop-by-fragrance-notes` tiles (or the market’s own list), shown in every market of the brand unless the market hides it; a tile whose family the market does not sell is left out. Each tile includes `fragranceFamily` for PLP deep-link. `available: false` when nothing to show — hide UI; do not hardcode.",
         "operationId": "StorefrontMerchandisingController_getFragranceNotes",
         "parameters": [
           {
@@ -20924,7 +21271,7 @@
     },
     "/storefront/merchandising/shopable-video": {
       "get": {
-        "description": "Public. Returns market-scoped slides for the enabled `shopable-video` collection. Each slide includes zone `pr_video` + product card fields. `available: false` (empty slides) when the market has no curated section — hide UI; do not hardcode.",
+        "description": "Public. The brand’s `shopable-video` slides (or the market’s own list), shown in every market of the brand unless the market hides it. A slide shows when its product is sold in the market and has a video (the product’s, or the market’s own). Title = the section’s name in the language. `available: false` when nothing to show — hide UI; do not hardcode.",
         "operationId": "StorefrontMerchandisingController_getShopableVideo",
         "parameters": [
           {
@@ -21579,6 +21926,52 @@
           }
         },
         "summary": "Send the email form of a campaign",
+        "tags": [
+          "Storefront — On-site messaging"
+        ]
+      }
+    },
+    "/storefront/onsite/no-consent": {
+      "post": {
+        "description": "Campaigns are on for the market but the shopper has not allowed marketing. Counted once per visit and day for the campaign results; nothing personal is kept.",
+        "operationId": "StorefrontOnsiteController_noConsent",
+        "parameters": [
+          {
+            "description": "W1. Browser origin host when FE origin ≠ API Host. Must match an active StorefrontDomain. Unknown host does not fall back to Swiss Arabian.",
+            "in": "header",
+            "name": "x-storefront-host",
+            "required": false,
+            "schema": {
+              "example": "uae.swissarabian.com",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Mobile (and optional W2 web) storefront client id. Must match an active StorefrontAppClient.",
+            "in": "header",
+            "name": "x-storefront-client-id",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OnsitePageBodyDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "description": ""
+          }
+        },
+        "summary": "Count a visit that cannot see campaigns",
         "tags": [
           "Storefront — On-site messaging"
         ]
@@ -23732,6 +24125,7 @@
     },
     "/storefront/promotions/offers/{code}": {
       "get": {
+        "description": "With `cartId` (the shopper's own bag in this market), each group's `inBag` lists the bag pieces that already count for it: `filled` is how many (only pieces that can still be bought, never more than the group needs); an out-of-stock piece is listed with `inStock: false`. A bundle counts its open set only.",
         "operationId": "StorefrontPromotionsController_shop",
         "parameters": [
           {
@@ -23868,6 +24262,7 @@
     },
     "/storefront/promotions/offers/{code}/preview": {
       "post": {
+        "description": "With `cartId`, the quote is the shopper's bag plus the selection (`includesBag: true`), and each pick only fills what the bag's pieces leave open.",
         "operationId": "StorefrontPromotionsController_preview",
         "parameters": [
           {
@@ -23995,6 +24390,310 @@
         ]
       }
     },
+    "/storefront/promotions/offers/{code}/products": {
+      "get": {
+        "description": "For an offer without its own page that names its products: the product listing (same filters, sort, paging and cards as GET /storefront/catalog/products) over exactly the products the offer applies to in this market, by checkout's own target rule, with `offer` (its public title and short message in the shopper's language) for the page header. 404 when the shopper is not offered it, it has its own page, or it names no product here.",
+        "operationId": "StorefrontPromotionsController_offerProducts",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "code",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "zoneId",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Preferred: resolve market context from zone code",
+            "in": "query",
+            "name": "zoneCode",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "salesChannelId",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "salesChannelCode",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "countryCode",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Locale / language code (e.g. en-AE)",
+            "in": "query",
+            "name": "languageCode",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Display currency override when allowed",
+            "in": "query",
+            "name": "currencyCode",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Optional shop domain for channel resolution (not Shopify-root)",
+            "in": "query",
+            "name": "shopDomain",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "page",
+            "required": false,
+            "schema": {
+              "default": 1,
+              "type": "number"
+            }
+          },
+          {
+            "description": "Alternative to page; converted as page = floor(offset/limit)+1",
+            "in": "query",
+            "name": "offset",
+            "required": false,
+            "schema": {
+              "type": "number"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 20,
+              "type": "number"
+            }
+          },
+          {
+            "in": "query",
+            "name": "sort",
+            "required": false,
+            "schema": {
+              "enum": [
+                "bestselling",
+                "relevance",
+                "newest",
+                "price_asc",
+                "price_desc",
+                "name_asc",
+                "name_desc",
+                "availability",
+                "sort_order"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "categoryId",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "categorySlug",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "collectionId",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "collectionSlug",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "brand",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "search",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "sku",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "minPrice",
+            "required": false,
+            "schema": {
+              "type": "number"
+            }
+          },
+          {
+            "in": "query",
+            "name": "maxPrice",
+            "required": false,
+            "schema": {
+              "type": "number"
+            }
+          },
+          {
+            "description": "When true, only sellable products are returned",
+            "in": "query",
+            "name": "onlySellable",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "description": "When true, include out-of-stock browsable products",
+            "in": "query",
+            "name": "includeOutOfStock",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "description": "PLP Filter-by concentration code",
+            "in": "query",
+            "name": "concentration",
+            "required": false,
+            "schema": {
+              "enum": [
+                "extrait",
+                "edp"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "description": "PLP Filter-by brand house (not merchandising collectionSlug of the URL)",
+            "in": "query",
+            "name": "houseCollection",
+            "required": false,
+            "schema": {
+              "enum": [
+                "heritage",
+                "shaghaf"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "description": "PLP Filter-by primary featured note code",
+            "in": "query",
+            "name": "featuredNote",
+            "required": false,
+            "schema": {
+              "enum": [
+                "oud",
+                "rose",
+                "vanilla",
+                "patchouli",
+                "tobacco",
+                "incense"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "description": "PLP Filter-by fragrance family token from fragrance_family_text (e.g. woody). Same codes as Shop by Fragrance Notes tiles.",
+            "in": "query",
+            "name": "fragranceFamily",
+            "required": false,
+            "schema": {
+              "example": "woody",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Guest cart token (maps to anonymousId)",
+            "in": "query",
+            "name": "guestToken",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "customerId",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "customer-bearer": []
+          }
+        ],
+        "summary": "An offer's products, as the shop's product listing (O5)",
+        "tags": [
+          "Storefront — Promotions"
+        ]
+      }
+    },
     "/storefront/promotions/out-of-stock": {
       "get": {
         "description": "Notify me is not offered because no restock list exists. When the product belongs to a set slot or a specific offer pool, in-stock alternatives from that same slot or pool are returned.",
@@ -24117,7 +24816,7 @@
     },
     "/storefront/promotions/spend-progress": {
       "get": {
-        "description": "For each offer this shopper may be shown that has a minimum spend, how far the shopper's bag (cartId, when it is theirs and in this market) plus `quantity` of `sku` is from it, by checkout's own rules. Amounts are in the market currency's minor units. Does not change the bag.",
+        "description": "For each offer this shopper may be shown that has a minimum spend, how far the shopper's bag (cartId, when it is theirs and in this market) plus `quantity` of `sku` is from it, by checkout's own rules. `state` is that bag plus the product; `bagState` is the bag on its own (an offer is unlocked only when `bagState` is UNLOCKED; otherwise adding the product unlocks it); `bagSpent` is what the bag alone counts toward the same goal (\"0.00\" with no bag). Amounts are in the market currency's minor units. Does not change the bag.",
         "operationId": "StorefrontPromotionsController_spendProgress",
         "parameters": [
           {
@@ -25231,6 +25930,22 @@
         ]
       }
     },
+    "/storefront/site-capabilities": {
+      "post": {
+        "description": "Sent by each website build on start and every 6 hours: { brandCode, buildId, reportedAt, features, homeSectionTypes, sitePages }, signed with SITE_REVALIDATE_SECRET (x-site-timestamp, x-site-signature = v1=HMAC-SHA256 of \"capabilities.<timestamp>.<body>\"). The admin offers staff only what the brand website carries.",
+        "operationId": "StorefrontSiteCapabilitiesController_receive",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "{ received: true, brandCode }"
+          }
+        },
+        "summary": "A brand website build reports what it carries",
+        "tags": [
+          "Storefront — Site capabilities"
+        ]
+      }
+    },
     "/storefront/site/integrations": {
       "get": {
         "description": "Public (ADR-005 phase E). For the market the address shows (its own market; on an address that serves several markets, `market` (the market the page is drawn for), else the brand's default): analytics ids, Insider's website tag, pay-later promos the market's checkout offers, and the Google Maps browser key — each only when switched on for that market on the switchboard. Only public fields; unknown addresses are 404. The website caches it per address and is told to refresh when a setting changes.",
@@ -25695,6 +26410,218 @@
         "summary": "One store page (with nearby stores)",
         "tags": [
           "Storefront Store locator"
+        ]
+      }
+    },
+    "/storefront/subscriber-benefits/early-access": {
+      "get": {
+        "description": "Early access (subscriber benefits): the launches whose early-access window is open in this market, each with its product as the product page shows it. Empty unless the shopper holds an ACTIVE subscription here and Early access is on in the market.",
+        "operationId": "StorefrontSubscriberBenefitsController_earlyAccessList",
+        "parameters": [
+          {
+            "description": "W1. Browser origin host when FE origin ≠ API Host. Must match an active StorefrontDomain. Unknown host does not fall back to Swiss Arabian.",
+            "in": "header",
+            "name": "x-storefront-host",
+            "required": false,
+            "schema": {
+              "example": "uae.swissarabian.com",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Mobile (and optional W2 web) storefront client id. Must match an active StorefrontAppClient.",
+            "in": "header",
+            "name": "x-storefront-client-id",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "zoneCode",
+            "required": true,
+            "schema": {
+              "example": "URD1",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "locale",
+            "required": false,
+            "schema": {
+              "example": "ar",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "{ zoneCode, items: [{ launchId, publicAt, earlyAccessFrom, product }] }"
+          },
+          "401": {
+            "description": "Missing or invalid authentication"
+          },
+          "403": {
+            "description": "RBAC denial, STEP_UP_REQUIRED, MFA_SETUP_REQUIRED, or zone scope violation"
+          },
+          "429": {
+            "description": "Auth rate limit exceeded"
+          }
+        },
+        "security": [
+          {
+            "customer-bearer": []
+          },
+          {
+            "customer-bearer": []
+          }
+        ],
+        "summary": "Launches the shopper may buy before their public date (subscribers)",
+        "tags": [
+          "Storefront — Subscriber benefits"
+        ]
+      }
+    },
+    "/storefront/subscriber-benefits/early-access/products/{slug}": {
+      "get": {
+        "description": "Same payload as GET storefront/catalog/products/:slug, plus earlyAccess { launchId, publicAt, earlyAccessFrom }. 404 EARLY_ACCESS_NOT_OPEN for anyone who may not buy it early (not a subscriber here, benefit off, window not open, or the product is public).",
+        "operationId": "StorefrontSubscriberBenefitsController_earlyAccessProduct",
+        "parameters": [
+          {
+            "description": "W1. Browser origin host when FE origin ≠ API Host. Must match an active StorefrontDomain. Unknown host does not fall back to Swiss Arabian.",
+            "in": "header",
+            "name": "x-storefront-host",
+            "required": false,
+            "schema": {
+              "example": "uae.swissarabian.com",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Mobile (and optional W2 web) storefront client id. Must match an active StorefrontAppClient.",
+            "in": "header",
+            "name": "x-storefront-client-id",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "slug",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "zoneCode",
+            "required": true,
+            "schema": {
+              "example": "URD1",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "locale",
+            "required": false,
+            "schema": {
+              "example": "ar",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Product page payload with earlyAccess"
+          },
+          "401": {
+            "description": "Missing or invalid authentication"
+          },
+          "403": {
+            "description": "RBAC denial, STEP_UP_REQUIRED, MFA_SETUP_REQUIRED, or zone scope violation"
+          },
+          "429": {
+            "description": "Auth rate limit exceeded"
+          }
+        },
+        "security": [
+          {
+            "customer-bearer": []
+          },
+          {
+            "customer-bearer": []
+          }
+        ],
+        "summary": "The product page of a launch, for a subscriber in its early-access window",
+        "tags": [
+          "Storefront — Subscriber benefits"
+        ]
+      }
+    },
+    "/storefront/subscriber-benefits/me": {
+      "get": {
+        "description": "subscriber: isSubscriber (an ACTIVE subscription in this market), status (ACTIVE, PAUSED, CANCELLED or NONE), plans, since. benefits: the benefits switched on in this market with their customer-facing terms, listed for every shopper (non-subscribers see what they would get).",
+        "operationId": "StorefrontSubscriberBenefitsController_me",
+        "parameters": [
+          {
+            "description": "W1. Browser origin host when FE origin ≠ API Host. Must match an active StorefrontDomain. Unknown host does not fall back to Swiss Arabian.",
+            "in": "header",
+            "name": "x-storefront-host",
+            "required": false,
+            "schema": {
+              "example": "uae.swissarabian.com",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Mobile (and optional W2 web) storefront client id. Must match an active StorefrontAppClient.",
+            "in": "header",
+            "name": "x-storefront-client-id",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "zoneCode",
+            "required": true,
+            "schema": {
+              "example": "URD1",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "{ zoneCode, subscriber, benefits }"
+          },
+          "401": {
+            "description": "Missing or invalid authentication"
+          },
+          "403": {
+            "description": "RBAC denial, STEP_UP_REQUIRED, MFA_SETUP_REQUIRED, or zone scope violation"
+          },
+          "429": {
+            "description": "Auth rate limit exceeded"
+          }
+        },
+        "security": [
+          {
+            "customer-bearer": []
+          },
+          {
+            "customer-bearer": []
+          }
+        ],
+        "summary": "The shopper's subscriber status and the subscriber benefits of the market",
+        "tags": [
+          "Storefront — Subscriber benefits"
         ]
       }
     },
@@ -26925,7 +27852,7 @@
     },
     "/storefront/subscriptions/{id}/payment/authentication": {
       "post": {
-        "description": "For a month in ACTION_REQUIRED: returns { cycleNumber, providerCode, publishableKey, clientSecret } for the browser to finish the authentication (Stripe.js handleNextAction). SUB_PAYMENT_AUTHENTICATION_NOT_NEEDED when no month waits on the bank.",
+        "description": "For a month in ACTION_REQUIRED: returns { cycleNumber, providerCode, customerPaymentStep, publishableKey, clientSecret, redirectUrl } for the browser to finish the authentication: the card form (Stripe.js handleNextAction) for CARD_FORM, or the gateway's own page (redirectUrl, back to body.returnUrl) for REDIRECT. SUB_PAYMENT_AUTHENTICATION_NOT_NEEDED when no month waits on the bank.",
         "operationId": "StorefrontSubscriptionsController_startPaymentAuthentication",
         "parameters": [
           {
@@ -26960,7 +27887,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/StorefrontSubscriptionContextDto"
+                "$ref": "#/components/schemas/StorefrontSubscriptionReturnDto"
               }
             }
           },
@@ -27483,6 +28410,61 @@
         "summary": "Resolve the pinned Surprise variant for a future month",
         "tags": [
           "Storefront — Subscriptions"
+        ]
+      }
+    },
+    "/storefront/support-contact": {
+      "get": {
+        "description": "`contact` is null when the market has none set. `whatsappUrl` / `phoneUrl` / `emailUrl` are ready-made links; the other values are shown exactly as entered.",
+        "operationId": "StorefrontSupportContactController_get",
+        "parameters": [
+          {
+            "description": "W1. Browser origin host when FE origin ≠ API Host. Must match an active StorefrontDomain. Unknown host does not fall back to Swiss Arabian.",
+            "in": "header",
+            "name": "x-storefront-host",
+            "required": false,
+            "schema": {
+              "example": "uae.swissarabian.com",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Mobile (and optional W2 web) storefront client id. Must match an active StorefrontAppClient.",
+            "in": "header",
+            "name": "x-storefront-client-id",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "zoneCode",
+            "required": false,
+            "schema": {
+              "example": "KWT",
+              "type": "string"
+            }
+          },
+          {
+            "description": "The page's language (hours and address); the market's default when missing.",
+            "in": "query",
+            "name": "locale",
+            "required": false,
+            "schema": {
+              "example": "ar",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "The market's customer-care channels (WhatsApp, phone, email, hours)",
+        "tags": [
+          "Storefront — Website"
         ]
       }
     },

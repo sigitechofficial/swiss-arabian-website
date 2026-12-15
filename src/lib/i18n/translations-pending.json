@@ -390,7 +390,15 @@
       "haveAccount",
       "signIn",
       "walletLoading",
-      "payWalletPageNote"
+      "payWalletPageNote",
+      "cardBrandJaywan",
+      "cardBrandMada",
+      "cardBrandOmannet",
+      "cardBrandMaestro",
+      "cardBrandJcb",
+      "cardBrandUnionpay",
+      "cardBrandDiscover",
+      "cardBrandDiners"
     ],
     "sapil:offers": [
       "otherSavings"
