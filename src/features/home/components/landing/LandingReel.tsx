@@ -9,6 +9,7 @@ import type { ShopableVideoSlide } from "@/features/merchandising/types/merch";
 import { shopableDisplayInput } from "@/features/merchandising/utils/playableShopableSlides";
 import { ShopperPrice } from "@/features/catalog/components/ShopperPrice";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
+import { homeSectionSpace } from "@/styles/landingChrome";
 import { pageContainer } from "@/styles/siteChrome";
 import { useResetOnChange } from "@/hooks/useResetOnChange";
 import { isRestingCopy, recentreIndex, reelCopies, reelStartIndex, reelStepTarget } from "./reelLoop";
@@ -26,7 +27,7 @@ function slideKey(slide: ShopableVideoSlide, index: number): string {
 }
 
 const reelSection =
-  "overflow-hidden bg-[var(--cream,#faf6ee)] pt-[clamp(2.75rem,6vw,4.5rem)] pb-2 min-[750px]:pb-3";
+  `overflow-hidden bg-[var(--cream,#faf6ee)] ${homeSectionSpace}`;
 
 const reelHeading =
   "m-0 font-display text-[clamp(1.6rem,3vw,2.35rem)] leading-[1.12] font-medium tracking-[0.005em] text-[var(--ink,#241f1b)]";

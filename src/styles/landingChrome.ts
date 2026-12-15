@@ -102,7 +102,15 @@ export const featureCardImage =
 export const featureCardCopy =
   "min-w-0 flex-1 rtl:text-right [&_[data-feature-title]]:m-0 [&_[data-feature-title]]:mb-[3px] [&_[data-feature-title]]:font-[family-name:var(--font-display)] [&_[data-feature-title]]:text-sm [&_[data-feature-title]]:leading-5 [&_[data-feature-title]]:font-normal [&_[data-feature-title]]:tracking-[0.02em] [&_[data-feature-title]]:text-[var(--ink,#241f1b)] max-[767px]:[&_[data-feature-title]]:mb-1 max-[767px]:[&_[data-feature-title]]:text-label max-[767px]:[&_[data-feature-title]]:leading-[18px] [&_strong]:font-semibold [&_p]:m-0 [&_p]:text-caption [&_p]:leading-[15px] max-[767px]:[&_p]:text-caption [&_p]:tracking-[0.02em] [&_p]:text-[var(--ink-2,#5b5148)]";
 
-export const sectionBlock = "py-[clamp(3.5rem,8vw,7rem)]";
+/**
+ * The home page's one vertical rhythm: every standard home section keeps this same space
+ * above and below its content, so the gap between any two sections is always the same.
+ * Full-width banners (hero, bundle campaign, story) carry no space of their own, and the
+ * thin "why choose us" strip keeps its compact band.
+ */
+export const homeSectionSpace = "py-[clamp(2rem,4vw,3rem)]";
+
+export const sectionBlock = homeSectionSpace;
 
 export const sectionHead = "mb-[clamp(2rem,5vw,3.5rem)] max-w-[60ch]";
 
@@ -167,7 +175,7 @@ export const collectionTitle =
   "text-[clamp(1.2rem,1.8vw,1.55rem)]! leading-[1.05] font-medium";
 
 export const notesShop =
-  "bg-[var(--cream,#faf6ee)] pt-[clamp(1.25rem,3vw,2rem)] pb-[clamp(2.5rem,5vw,4rem)]";
+  `bg-[var(--cream,#faf6ee)] ${homeSectionSpace}`;
 
 export const notesHead = "mb-[clamp(1.25rem,3vw,2rem)] max-w-none";
 
@@ -207,14 +215,14 @@ export const trendTitleRow =
   "flex flex-row items-center justify-between gap-4 rtl:flex-row-reverse";
 
 export const productsBand =
-  "bg-transparent pt-[clamp(2.25rem,5vw,3.5rem)] pb-[clamp(1rem,2.5vw,1.5rem)]";
+  `bg-transparent ${homeSectionSpace}`;
 
 export const productsBandHead = `${sectionHead} ${sectionHeadRow} mb-[clamp(1.25rem,3vw,2rem)]`;
 
 export const productsBandTitleEm = "text-inherit not-italic";
 
 export const reviewsSection =
-  "bg-[var(--cream,#faf6ee)] pt-[clamp(1.25rem,3vw,2rem)] pb-[clamp(3.5rem,8vw,7rem)] text-center";
+  `bg-[var(--cream,#faf6ee)] ${homeSectionSpace} text-center`;
 
 export const reviewsHead = "mx-auto mb-[clamp(2rem,5vw,3rem)] max-w-[640px]";
 

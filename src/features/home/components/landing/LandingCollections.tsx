@@ -18,6 +18,7 @@ import {
   collectionGridArtwork,
   collectionTitle,
   collectionsSection,
+  homeSectionSpace,
   lead,
   linkUnderline,
   linkUnderlineLight,
@@ -86,7 +87,7 @@ export function LandingCollections({
 
   return (
     <section
-      className={`${collectionsSection} pt-[clamp(1.25rem,3vw,2rem)] pb-[clamp(3.5rem,8vw,7rem)]`}
+      className={`${collectionsSection} ${homeSectionSpace}`}
       aria-labelledby={titleId}
       aria-busy={!fromCms && isLoading && items.length === 0}
     >
