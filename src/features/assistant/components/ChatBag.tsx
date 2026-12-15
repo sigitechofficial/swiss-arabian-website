@@ -1,21 +1,45 @@
 "use client";
 
+import { Minus, Plus } from "lucide-react";
 import type { AccentClass } from "./accentClass";
 import { useBag } from "@/features/cart/hooks/useBag";
 import { showsDistinctSize } from "@/features/cart/utils/showsDistinctSize";
+import { atLineLimit, lineLimitNote } from "@/features/cart/utils/lineLimit";
 import { resolveCatalogImageUrl } from "@/features/catalog/utils/resolveCatalogImageUrl";
+import { BundleLinePill } from "@/features/promotions/components/BundleLinePill";
+import { GiftWithPurchase } from "@/features/promotions/components/GiftWithPurchase";
+import { LineOfferTags } from "@/features/promotions/components/LineOfferTags";
+import { PromoLinePrice } from "@/features/promotions/components/PromoLinePrice";
 import { formatMoney } from "@/lib/format/money";
 import { LocaleLink } from "@/lib/i18n/LocaleLink";
+import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import { useAssistantCopy } from "@/features/assistant/assistantCopy";
-import { displayProductName } from "./productName";
+import {
+  cartQtyLimit,
+  drawerLine,
+  drawerLineActions,
+  drawerLineBody,
+  drawerLineImg,
+  drawerLineMeta,
+  drawerLineName,
+  drawerLinePrice,
+  drawerLineQty,
+  drawerLineRemove,
+  drawerLineTop,
+} from "@/styles/cartChrome";
 
 /**
- * The shopper's bag inside the chat: the same lines, quantities and amount as the bag drawer, with
- * the same actions (the shop's own `useBag`), so a change here is a change to the real bag.
+ * The shopper's bag inside the chat, line for line as the bag shows it (user, 2026-12-15): the
+ * bag drawer's compact line built from the bag's own pieces — the price before offers struck and
+ * the price after (PromoLinePrice), offer tags, the bundle pill, "Unavailable", the size rule, the
+ * quantity limit and the free gift — as the order pages do since D199. The shop's own `useBag`
+ * acts on the real bag, so a change here is a change to the bag.
  */
 export function ChatBag({ accent }: { accent: AccentClass }) {
   const copy = useAssistantCopy();
-  const { orderedLines, setLineQuantity, removeLine, amountDue, currency, checkoutBlocked, syncing } = useBag();
+  const t = useShopCopy();
+  const { orderedLines, bundlePill, promotions, setLineQuantity, removeLine, amountDue, currency, checkoutBlocked, syncing } =
+    useBag();
 
   if (orderedLines.length === 0) {
     return (
@@ -26,84 +50,108 @@ export function ChatBag({ accent }: { accent: AccentClass }) {
   }
 
   return (
-    <div data-assistant-bag className="space-y-2 rounded-xl border border-black/10 bg-white p-3 text-xs">
-      <ul className="m-0 list-none space-y-2 p-0">
+    <div data-assistant-bag className="overflow-hidden rounded-xl border border-black/10 bg-white text-xs">
+      {/* The drawer's line in a narrower card (about 300px on a phone): less inset and a 60px photo,
+          so the name, prices and bundle pill keep their room. */}
+      <div className="[&>article]:grid-cols-[60px_minmax(0,1fr)] [&>article]:gap-3 [&>article]:px-3 [&>article]:py-3 [&>article:last-of-type]:border-b-0 [&>article>div:first-child]:size-[60px]">
         {orderedLines.map((line) => {
           const image = resolveCatalogImageUrl(line.imageUrl ?? null);
+          const href = line.slug ? `/products/${line.slug}` : null;
+          const limit = lineLimitNote(line, t);
           return (
-            <li key={line.variantId} className="flex items-start gap-2">
-              {image ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img src={image} alt="" className="size-10 shrink-0 rounded-md bg-black/5 object-contain" />
-              ) : null}
-              <div className="min-w-0 flex-1">
-                <p dir="auto" className="m-0 line-clamp-2 font-medium leading-snug">
-                  {displayProductName(line.title)}
-                </p>
-                <p className="m-0 opacity-70">
-                  {/* The bag drawer's rule: no size that is a placeholder or repeats the product name. */}
-                  {showsDistinctSize(line.title, line.sizeLabel) ? (
-                    <>
-                      <bdi>{line.sizeLabel}</bdi>
-                      {" · "}
-                    </>
-                  ) : null}
-                  {formatMoney(line.unitPrice * line.quantity, line.currency || currency)}
-                </p>
+            <article key={line.cartItemId ?? line.variantId} className={drawerLine} data-assistant-bag-line>
+              <div className={drawerLineImg}>
+                {image ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={image} alt="" />
+                ) : null}
               </div>
-              {/* Quantity on top, Remove under it: the name keeps the row's width. */}
-              <div className="flex shrink-0 flex-col items-end gap-1">
-                <div className="flex items-center gap-1">
-                <button
-                  type="button"
-                  aria-label={copy("assistant.bag.less", { name: line.title })}
-                  disabled={line.quantity <= 1}
-                  onClick={() => setLineQuantity(line, line.quantity - 1)}
-                  className="flex size-6 cursor-pointer items-center justify-center rounded-full border border-black/15 disabled:opacity-40"
-                >
-                  −
-                </button>
-                <span className="w-5 text-center" aria-live="polite">
-                  {line.quantity}
-                </span>
-                <button
-                  type="button"
-                  aria-label={copy("assistant.bag.more", { name: line.title })}
-                  disabled={line.maxQuantity != null && line.quantity >= line.maxQuantity}
-                  onClick={() => setLineQuantity(line, line.quantity + 1)}
-                  className="flex size-6 cursor-pointer items-center justify-center rounded-full border border-black/15 disabled:opacity-40"
-                >
-                  +
-                </button>
+              <div className={drawerLineBody}>
+                <div className={drawerLineTop}>
+                  <p className={drawerLineName}>
+                    {href ? (
+                      <LocaleLink href={href} className="text-inherit no-underline hover:text-[var(--copper,#8c4435)]">
+                        {line.title}
+                      </LocaleLink>
+                    ) : (
+                      line.title
+                    )}
+                  </p>
+                  {line.isSellable === false ? (
+                    <p className={drawerLinePrice}>{t("cart.unavailable.UNAVAILABLE")}</p>
+                  ) : (
+                    <PromoLinePrice className={drawerLinePrice} snapshot={promotions} line={line} />
+                  )}
                 </div>
-                <button
-                  type="button"
-                  aria-label={copy("assistant.bag.remove", { name: line.title })}
-                  onClick={() => removeLine(line)}
-                  className="cursor-pointer rounded-md px-1 py-0.5 underline underline-offset-2 opacity-70 hover:opacity-100"
-                >
-                  {copy("assistant.bag.removeShort")}
-                </button>
+                {showsDistinctSize(line.title, line.sizeLabel) ? (
+                  <p className={drawerLineMeta}>
+                    <bdi>{line.sizeLabel}</bdi>
+                  </p>
+                ) : null}
+                <LineOfferTags snapshot={promotions} line={line} currency={currency} className="col-span-2 mt-1" />
+                <BundleLinePill pill={bundlePill(line)} className="col-span-2 mt-1" />
+                <div className={drawerLineActions}>
+                  <div className={drawerLineQty}>
+                    <button
+                      type="button"
+                      onClick={() => setLineQuantity(line, Math.max(1, line.quantity - 1))}
+                      aria-label={t("cart.line.decreaseNamed", { name: line.title })}
+                      disabled={line.isSellable === false || line.quantity <= 1}
+                    >
+                      <Minus size={13} />
+                    </button>
+                    <span dir="ltr" aria-live="polite">
+                      {line.quantity}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => setLineQuantity(line, line.quantity + 1)}
+                      aria-label={t("cart.line.increaseNamed", { name: line.title })}
+                      disabled={line.isSellable === false || atLineLimit(line)}
+                    >
+                      <Plus size={13} />
+                    </button>
+                  </div>
+                  <button
+                    type="button"
+                    className={drawerLineRemove}
+                    onClick={() => removeLine(line)}
+                    aria-label={t("cart.line.removeNamed", { name: line.title })}
+                  >
+                    {t("account.remove")}
+                  </button>
+                </div>
+                {limit ? (
+                  <p className={cartQtyLimit} role="status">
+                    {limit}
+                  </p>
+                ) : null}
               </div>
-            </li>
+            </article>
           );
         })}
-      </ul>
-      {amountDue != null ? (
-        <p className="m-0 flex justify-between border-t border-black/10 pt-2 font-medium">
-          <span>{copy("assistant.bag.total")}</span>
-          <span>{formatMoney(amountDue, currency)}</span>
-        </p>
-      ) : null}
-      <div className="flex flex-wrap gap-2 pt-1">
-        <LocaleLink href="/cart" className="rounded-full border border-black/15 bg-white px-3.5 py-1.5 font-medium text-brand-ink no-underline hover:border-black/40">
-          {copy("assistant.viewBag")}
-        </LocaleLink>
-        {checkoutBlocked || syncing ? null : (
-          <LocaleLink href="/checkout" className={`rounded-full px-3.5 py-1.5 font-medium text-white no-underline ${accent}`}>
-            {copy("assistant.checkout")}
+        <GiftWithPurchase currency={currency} surface="drawer" />
+      </div>
+      <div className="space-y-2 border-t border-black/10 p-3">
+        {amountDue != null ? (
+          <p className="m-0 flex justify-between font-medium">
+            <span>{copy("assistant.bag.total")}</span>
+            <span dir="ltr">{formatMoney(amountDue, currency)}</span>
+          </p>
+        ) : null}
+        <div className="flex flex-wrap gap-2">
+          <LocaleLink
+            href="/cart"
+            className="rounded-full border border-black/15 bg-white px-3.5 py-1.5 font-medium text-brand-ink no-underline hover:border-black/40"
+          >
+            {copy("assistant.viewBag")}
           </LocaleLink>
-        )}
+          {checkoutBlocked || syncing ? null : (
+            <LocaleLink href="/checkout" className={`rounded-full px-3.5 py-1.5 font-medium text-white no-underline ${accent}`}>
+              {copy("assistant.checkout")}
+            </LocaleLink>
+          )}
+        </div>
       </div>
     </div>
   );

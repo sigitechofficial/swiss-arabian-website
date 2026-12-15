@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { render, screen, waitFor } from "@testing-library/react";
+import { cardOfferLine } from "@/styles/productCard";
 import userEvent from "@testing-library/user-event";
 import { AssistantWidget } from "./AssistantWidget";
 
@@ -111,10 +112,10 @@ describe("assistant actions", () => {
     await type(user, "oil");
     const text = await screen.findByText("Buy 3, 15% off");
     const line = text.closest("[data-assistant-offer-tag]");
-    // A line of text, read as it is written (its condition included), never a price badge.
+    // The shop card's own offer line (cardOfferLine), read as it is written (its condition included).
     expect(line).toHaveAttribute("title", "Any 3 oils");
     expect(line).not.toHaveAttribute("aria-label");
-    expect(line?.className).not.toMatch(/rounded-full/);
+    expect(line).toHaveClass(...cardOfferLine.split(" "));
     expect(line?.querySelector("svg")).toHaveAttribute("aria-hidden", "true");
     // The photo badge stays for a compare-at sale only: this card has none.
     expect(document.querySelector("[data-assistant-badge]")).toBeNull();

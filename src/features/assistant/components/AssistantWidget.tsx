@@ -2,13 +2,12 @@
 
 import type { AccentClass } from "./accentClass";
 import { containWheel } from "./containWheel";
-import { useCallback, useEffect, useId, useRef, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useId, useRef, useState, type CSSProperties, type FormEvent } from "react";
 import { getBrandConfig } from "@/lib/brand";
 import { useAuthStore } from "@/stores/useAuthStore";
 import { useCartStore } from "@/stores/useCartStore";
 import { ApiClientError, isAbortError } from "@/lib/api/apiError";
 import { resolveCatalogImageUrl } from "@/features/catalog/utils/resolveCatalogImageUrl";
-import { formatMoney } from "@/lib/format/money";
 import { useProductDisplayPrice } from "@/features/promotions/hooks/useProductDisplayPrice";
 import { useAddCatalogProduct } from "@/features/cart/hooks/useAddCatalogProduct";
 import type { CartAddOutcome } from "@/features/cart/api/optimisticCart";
@@ -53,6 +52,28 @@ import type {
   AssistantHistory,
 } from "../types";
 import { readMarkdown, readSellingMoney, type Markdown } from "@/features/catalog/utils/priceSummary";
+import { DisplayPriceText } from "@/features/catalog/components/MarkdownPrice";
+import {
+  cardAddButton,
+  cardAddCheck,
+  cardAddPlus,
+  cardAddSlot,
+  cardFewLeft,
+  cardImg,
+  cardImgSwap,
+  cardLink,
+  cardMedia,
+  cardMediaLink,
+  cardMediaLinkSwap,
+  cardMediaSwap,
+  cardNameDense,
+  cardOfferLine,
+  cardPriceDense,
+  cardStockChip,
+  cardTagStack,
+  gridCard,
+  withHoverPicture,
+} from "@/styles/productCard";
 import { usePathname } from "next/navigation";
 import { ChatBag } from "./ChatBag";
 import { ChatBagNext } from "./ChatBagNext";
@@ -268,12 +289,8 @@ function AssistantPrice({ productId, priceSummary }: { productId: string | null 
     markdown: selling.price != null ? readMarkdown(priceSummary) : null,
   });
   if (!price) return null;
-  return (
-    <>
-      {price.was != null ? <s className="me-1 font-normal opacity-50">{formatMoney(price.was, price.currency)}</s> : null}
-      {formatMoney(price.now, price.currency)}
-    </>
-  );
+  // The shop card’s own price markup: the struck price and "20% off" by the price, as on the grid.
+  return <DisplayPriceText price={price} className="ms-[6px]" nowClassName="inline-block max-w-full" />;
 }
 
 function useProductView({ card, onAdd }: ProductCardProps) {
@@ -362,14 +379,23 @@ function NoPhoto({ size }: { size: number }) {
 
 /**
  * The live offer the shop shows on a product, in the shop's own words with its condition or code
- * ("Buy 3, 15% off"), as the line under the price on the shop's own product cards: text with a tag
- * mark, never a pill, so it does not read as a price badge. Left off when the card is on a
+ * ("Buy 3, 15% off"), under the price. On a grid card it is the shop card's own offer line; in a
+ * ranked row, text with a tag mark. Left off when the card is on a
  * compare-at sale and the offer names a different percentage (never two percentages on a card).
  * Inside the card's link: the card opens the product.
  */
-function OfferLine({ offer, markdown }: { offer: NonNullable<AssistantCard["offer"]>; markdown: Markdown | null }) {
+function OfferLine({ offer, markdown, card = false }: { offer: NonNullable<AssistantCard["offer"]>; markdown: Markdown | null; card?: boolean }) {
   const line = offerLineForCard({ ...offer, percent: offer.percent ?? null }, markdown);
   if (!line) return null;
+  if (card) {
+    // On a grid card: the shop card’s own offer line (cardOfferLine), as the collection pages show it.
+    return (
+      <p className={cardOfferLine} title={offer.title || undefined} data-assistant-offer-tag>
+        <OfferLineMark />
+        <span dir="auto">{offer.badge}</span>
+      </p>
+    );
+  }
   return (
     <span
       data-assistant-offer-tag
@@ -486,121 +512,100 @@ function ProductRow({ card, rank, onAdd, onNotify }: ProductCardProps & { rank: 
   );
 }
 
+/**
+ * A product in the chat as the shop's own grid card draws it (user, 2026-12-15): the same photo
+ * frame, merch-style pills (out of stock, only a few left), name, price markup (the shop's
+ * DisplayPriceText: "20% off" by the price, never a photo badge) and offer line, with the round
+ * Add / Notify me button on the photo. The chat keeps what only it does: a size chooser under the
+ * card, its own add (which also answers in the chat) and why the product fits the request.
+ */
 function ProductCard({ card, onAdd, onNotify }: ProductCardProps) {
   const copy = useAssistantCopy();
   const { state, image, hoverImage, markdown, showPrice, soldOut, canAdd, add, sizes, choosing, setChoosing } = useProductView({
     card,
     onAdd,
   });
-
-  const body = (
-    <>
-      {/* Every card has the same photo area, so names, prices and buttons line up across the grid. */}
-      <span className="relative flex aspect-square w-full items-center justify-center overflow-hidden rounded-xl bg-[#faf7f2]">
-        {image ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img
-            src={image}
-            alt=""
-            loading="lazy"
-            className={`h-full w-full object-contain transition-[transform,opacity] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.06] ${soldOut ? "opacity-55" : ""} ${hoverImage && !soldOut ? "group-hover:opacity-0" : ""}`}
-          />
-        ) : (
-          <NoPhoto size={34} />
-        )}
-        {image && hoverImage && !soldOut ? (
-          // The second photo, as on the shop's own cards: it fades in over the first on hover.
-          // eslint-disable-next-line @next/next/no-img-element
-          <img
-            src={hoverImage}
-            alt=""
-            loading="lazy"
-            data-assistant-hover-image
-            className="absolute inset-0 h-full w-full object-contain opacity-0 transition-opacity duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:opacity-100"
-          />
-        ) : null}
-        {markdown && markdown.percentOff >= 1 && !soldOut ? (
-          <span data-assistant-badge className="absolute start-1.5 top-1.5 rounded-full bg-brand-accent px-1.5 py-0.5 text-caption font-semibold text-white">
-            {copy("assistant.percentOff", { percent: String(markdown.percentOff) })}
-          </span>
-        ) : null}
-        {soldOut ? (
-          <span data-assistant-sold-out className="absolute start-1.5 top-1.5 rounded-full bg-white/95 px-1.5 py-0.5 text-caption font-semibold text-brand-ink shadow-sm">
-            {copy("assistant.outOfStock")}
-          </span>
-        ) : null}
-      </span>
-      <span dir="auto" className="mt-2.5 line-clamp-2 min-h-[2.5em] px-0.5 text-caption font-medium leading-[1.25]" title={card.name}>
-        {displayProductName(card.name)}
-      </span>
-      {showPrice ? (
-        <span className="mt-1 px-0.5 text-caption font-semibold">
-          <AssistantPrice productId={card.productId} priceSummary={card.priceSummary} />
-        </span>
-      ) : null}
-      {card.fit ? (
-        <span data-assistant-fit dir="auto" className="mt-1 line-clamp-2 px-0.5 text-caption leading-snug opacity-70" title={card.fit}>
-          {card.fit}
-        </span>
-      ) : null}
-      {card.offer && !soldOut ? (
-        <span className="mt-1 block px-0.5">
-          <OfferLine offer={card.offer} markdown={markdown} />
-        </span>
-      ) : null}
-      {card.fewLeft && !soldOut ? (
-        <span data-assistant-few-left className="mt-0.5 px-0.5 text-caption font-semibold text-brand-accent">
-          {copy("assistant.fewLeft", { count: card.fewLeft })}
-        </span>
-      ) : null}
-    </>
+  const swap = Boolean(image && hoverImage && !soldOut);
+  const photo = image ? (
+    // eslint-disable-next-line @next/next/no-img-element
+    <img src={image} alt="" loading="lazy" className={swap ? cardImgSwap : cardImg} />
+  ) : (
+    <span className="flex h-full w-full items-center justify-center">
+      <NoPhoto size={40} />
+    </span>
   );
-  const linkClass = "flex flex-col text-start text-brand-ink no-underline";
-  const button = "mt-auto h-8 w-full cursor-pointer rounded-full text-caption font-semibold tracking-wide transition-[background-color,color,border-color,opacity] duration-200 disabled:cursor-default";
   return (
-    <div className="group flex h-full min-w-0 flex-col rounded-2xl border border-black/[0.07] bg-white p-2 text-start text-brand-ink shadow-[0_1px_2px_rgba(0,0,0,0.04)] transition-[transform,box-shadow,border-color] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-0.5 hover:border-black/[0.12] hover:shadow-[0_12px_24px_-12px_rgba(44,36,29,0.35)] motion-reduce:hover:translate-y-0">
-      {card.slug ? (
-        <LocaleLink
-          href={`/products/${card.slug}`}
-          className={linkClass}
-          aria-label={copy("assistant.viewProduct", { name: card.name })}
-        >
-          {body}
-        </LocaleLink>
-      ) : (
-        <div className={linkClass}>{body}</div>
-      )}
-      {/* The button sits at the bottom of the card, whatever the length of the name. */}
-      <div className="mt-2 flex flex-1 flex-col">
-        {canAdd && choosing && sizes ? (
-          <div className="mt-auto">
-            <SizeChooser sizes={sizes} onPick={(size) => void add(size)} onCancel={() => setChoosing(false)} />
-          </div>
-        ) : canAdd ? (
-          <button
-            type="button"
-            data-assistant-add
-            onClick={() => void add()}
-            disabled={state === "adding"}
-            className={`${button} ${
-              state === "added"
-                ? "border border-emerald-700/30 bg-emerald-50 text-emerald-800"
-                : "bg-brand-ink text-white hover:opacity-90 disabled:opacity-60"
-            }`}
-          >
-            {copy(state === "adding" ? "assistant.adding" : state === "added" ? "assistant.addedShort" : "assistant.add")}
-          </button>
-        ) : soldOut && onNotify && card.slug ? (
-          <button
-            type="button"
-            data-assistant-notify
-            onClick={() => onNotify(card)}
-            className={`${button} border border-brand-ink/25 bg-white text-brand-ink hover:border-brand-ink hover:bg-brand-ink hover:text-white`}
-          >
-            {copy("stockAlert.notifyMe")}
-          </button>
+    <div className="flex min-w-0 flex-col text-start text-brand-ink">
+      <div
+        className={withHoverPicture(gridCard, swap)}
+        style={swap ? ({ "--ingredients-bg": `url(${hoverImage})` } as CSSProperties) : undefined}
+      >
+        {card.slug ? (
+          <LocaleLink className={cardLink} href={`/products/${card.slug}`} aria-label={copy("assistant.viewProduct", { name: card.name })} />
         ) : null}
+        <div className={swap ? `${cardMedia} ${cardMediaSwap}` : cardMedia}>
+          <span className={swap ? cardMediaLinkSwap : cardMediaLink}>{photo}</span>
+        </div>
+        {canAdd && !choosing ? (
+          <div className={cardAddSlot}>
+            <button
+              type="button"
+              data-assistant-add
+              className={cardAddButton}
+              aria-pressed={state === "added"}
+              onClick={() => void add()}
+              disabled={state === "adding"}
+            >
+              <svg className={cardAddPlus} viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
+                <path d="M10 4v12M4 10h12" />
+              </svg>
+              <svg className={cardAddCheck} viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+                <path d="M4 10.5l4 4 8-9.5" />
+              </svg>
+              <span>{copy(state === "adding" ? "assistant.adding" : state === "added" ? "assistant.addedShort" : "assistant.add")}</span>
+            </button>
+          </div>
+        ) : soldOut && onNotify && card.slug ? (
+          <div className={cardAddSlot}>
+            <button type="button" data-assistant-notify className={cardAddButton} onClick={() => onNotify(card)}>
+              {copy("stockAlert.notifyMe")}
+            </button>
+          </div>
+        ) : null}
+        <div className={cardTagStack}>
+          {soldOut ? (
+            <p className={cardStockChip} data-assistant-sold-out>
+              <span>{copy("assistant.outOfStock")}</span>
+            </p>
+          ) : null}
+          {card.fewLeft && !soldOut ? (
+            <p className={cardFewLeft} data-assistant-few-left>
+              <span>{copy("assistant.fewLeft", { count: card.fewLeft })}</span>
+            </p>
+          ) : null}
+        </div>
+        <div>
+          <p dir="auto" className={cardNameDense} title={card.name}>
+            {displayProductName(card.name)}
+          </p>
+          {showPrice ? (
+            <p className={`m-0 ${cardPriceDense}`}>
+              <AssistantPrice productId={card.productId} priceSummary={card.priceSummary} />
+            </p>
+          ) : null}
+          {card.offer && !soldOut ? <OfferLine offer={card.offer} markdown={markdown} card /> : null}
+          {card.fit ? (
+            <p data-assistant-fit dir="auto" className="mt-1 mb-0 line-clamp-2 text-caption leading-snug opacity-70" title={card.fit}>
+              {card.fit}
+            </p>
+          ) : null}
+        </div>
       </div>
+      {canAdd && choosing && sizes ? (
+        <div className="mt-2">
+          <SizeChooser sizes={sizes} onPick={(size) => void add(size)} onCancel={() => setChoosing(false)} />
+        </div>
+      ) : null}
     </div>
   );
 }

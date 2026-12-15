@@ -139,8 +139,10 @@ describe("AssistantWidget", () => {
     await user.click(await screen.findByRole("button", { name: "Track my order" }));
     const link = await screen.findByRole("link", { name: "View Oud Royale" });
     expect(link).toHaveAttribute("href", "/products/oud-royale");
-    expect(link).toHaveTextContent(`${aed("250.00")}`);
-    expect(link).toHaveTextContent(`${aed("300.00")}`);
+    // The shop card's layout: a link over the whole card, the price beside it (CatalogProductCard).
+    const card = link.parentElement as HTMLElement;
+    expect(card).toHaveTextContent(`${aed("250.00")}`);
+    expect(card).toHaveTextContent(`${aed("300.00")}`);
     expect(screen.getByText("No price perfume")).toBeInTheDocument();
     expect(screen.queryByText(/AED NaN/)).toBeNull();
   });
