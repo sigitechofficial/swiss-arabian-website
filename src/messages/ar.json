@@ -1090,6 +1090,8 @@
   "exchangeMoney.dueBody": "سعر البديل أعلى من سعر المنتج الذي تُرجعه. ادفع الفرق لمتابعة الاستبدال.",
   "exchangeMoney.receivedTitle": "تم استلام المبلغ الإضافي",
   "exchangeMoney.receivedBody": "شكرًا لك، استلمنا فرق السعر الخاص بالاستبدال.",
+  "exchangeMoney.onDeliveryTitle": "الدفع عند الاستلام",
+  "exchangeMoney.onDeliveryBody": "تدفع فرق السعر نقدًا عند استلام المنتج البديل. لا حاجة لأي إجراء الآن.",
   "exchangeMoney.refundTitle": "الاسترداد قيد المعالجة:",
   "exchangeMoney.refundBody": "جارٍ معالجة استرداد فرق السعر، ولا تحتاج إلى دفع أي مبلغ.",
   "exchangeMoney.refundedTitle": "تم استرداد الفرق:",

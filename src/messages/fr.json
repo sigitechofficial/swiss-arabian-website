@@ -1046,6 +1046,8 @@
   "exchangeMoney.dueBody": "Votre article de remplacement coûte plus cher que celui que vous retournez. Réglez la différence pour poursuivre votre échange.",
   "exchangeMoney.receivedTitle": "Paiement complémentaire reçu",
   "exchangeMoney.receivedBody": "Merci — nous avons bien reçu la différence pour votre échange.",
+  "exchangeMoney.onDeliveryTitle": "Paiement à la livraison",
+  "exchangeMoney.onDeliveryBody": "Vous payez la différence en espèces à la livraison de votre article de remplacement. Rien à faire pour l'instant.",
   "exchangeMoney.refundTitle": "Remboursement en cours :",
   "exchangeMoney.refundBody": "Un remboursement de la différence de prix est en cours de traitement. Vous n’avez rien à payer.",
   "exchangeMoney.refundedTitle": "Différence remboursée :",
