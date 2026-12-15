@@ -57,6 +57,14 @@ function brandStyles(phase: string): string {
   return `./src/brands/${theme}/styles.css`;
 }
 
+/** NEXT_PUBLIC_LOCAL_DEV_HOSTS: comma-separated tunnel names, e.g. name.ngrok-free.dev. */
+function localDevHosts(): string[] {
+  return (process.env.NEXT_PUBLIC_LOCAL_DEV_HOSTS ?? "")
+    .split(",")
+    .map((host) => host.trim().toLowerCase())
+    .filter(Boolean);
+}
+
 const nextConfig = (phase: string): NextConfig => ({
   // The languages this brand's website can show: its message files (src/lib/i18n/messageLocaleFiles.ts).
   // Which of them a market serves is the market's language list in the admin.
@@ -98,8 +106,9 @@ const nextConfig = (phase: string): NextConfig => ({
     // Local brand aliases: sp.localhost (Sapil), sa.localhost (Swiss Arabian).
     "*.localhost",
     "uae.swissarabian.com",
-    "barbra-beneficent-jannette.ngrok-free.dev",
-    "unprolifically-unsuggestible-zackary.ngrok-free.dev",
+    // This machine's tunnel names for phone testing, from the same setting the shop reads to
+    // treat them as local (src/lib/api/storefrontHost.ts). Dev server only; never in code.
+    ...localDevHosts(),
   ],
   // Stripe Elements renders in a js.stripe.com iframe and fetches our brand
   // font cross-origin, which browsers only allow with a CORS header.
