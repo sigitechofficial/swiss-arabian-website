@@ -1114,6 +1114,8 @@
   "exchangeMoney.dueBody": "Your replacement costs more than the item you’re returning. Pay the difference to continue your exchange.",
   "exchangeMoney.receivedTitle": "Additional payment received",
   "exchangeMoney.receivedBody": "Thank you — we’ve received the difference for your exchange.",
+  "exchangeMoney.onDeliveryTitle": "Pay on delivery",
+  "exchangeMoney.onDeliveryBody": "You pay the difference in cash when your replacement is delivered. Nothing to do now.",
   "exchangeMoney.refundTitle": "Refund in progress:",
   "exchangeMoney.refundBody": "A refund for the price difference is being processed. You do not need to pay anything.",
   "exchangeMoney.refundedTitle": "Difference refunded:",

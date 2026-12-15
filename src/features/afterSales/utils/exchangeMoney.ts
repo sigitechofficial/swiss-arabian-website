@@ -37,6 +37,14 @@ export function exchangeMoneyCopy(
         amount: payable,
         canPay: true,
       };
+    case "PAY_ON_DELIVERY":
+      // Cash on delivery of the replacement: nothing to pay now, so no Pay button.
+      return {
+        title: t("exchangeMoney.onDeliveryTitle"),
+        body: t("exchangeMoney.onDeliveryBody"),
+        amount: payable,
+        canPay: false,
+      };
     case "PAYMENT_COMPLETE":
       return {
         title: t("exchangeMoney.receivedTitle"),
