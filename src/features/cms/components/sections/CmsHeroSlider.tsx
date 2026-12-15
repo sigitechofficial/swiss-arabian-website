@@ -18,6 +18,8 @@ type Slide = {
   mobileImageSize?: HeroArtSize | null;
   altText?: string | null;
   objectPosition?: string | null;
+  /** The phone image's crop, from its Media Library focal point. */
+  mobileObjectPosition?: string | null;
   eyebrow?: string | null;
   heading?: string | null;
   description?: string | null;
@@ -61,6 +63,7 @@ export function CmsHeroSlider({ data, linkContext }: Props) {
       mobileImage: s.mobileImage?.trim() || undefined,
       alt: s.altText?.trim() || s.heading?.trim() || "",
       objectPosition: s.objectPosition?.trim() || "50% 50%",
+      mobileObjectPosition: s.mobileObjectPosition?.trim() || undefined,
       // The slide's own words (a discount's slide); the hero shows them while it is on screen.
       eyebrow: s.eyebrow?.trim() || undefined,
       title: s.heading?.trim() || undefined,
