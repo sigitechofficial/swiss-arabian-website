@@ -1,4 +1,4 @@
-import { sanitizePageHtml } from "@/lib/html/sanitizePageHtml";
+import { sanitizePageHtml, withoutRepeatedTitle } from "@/lib/html/sanitizePageHtml";
 import type { SitePage } from "../api/sitePages.service";
 import type { ShopLocale } from "@/lib/i18n/locales";
 import { surfaceCard } from "@/styles/shopChrome";
@@ -24,8 +24,9 @@ export function SitePageView({
   /** A legal text: its body sits in the shop's content card. */
   isPolicy?: boolean;
 }) {
-  // The page title below is the page's one H1.
-  const body = sanitizePageHtml(page.bodyHtml, { demoteH1: true });
+  // The page title below is the page's one H1; a body that opens with the same title again
+  // (imported pages often do) does not show it twice.
+  const body = withoutRepeatedTitle(sanitizePageHtml(page.bodyHtml, { demoteH1: true }), page.title);
   const contact = contactDetails
     ? sanitizePageHtml(contactDetails.bodyHtml, { demoteH1: true })
     : "";
