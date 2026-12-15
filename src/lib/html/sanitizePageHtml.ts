@@ -96,14 +96,18 @@ export function sanitizePageHtml(
 
 const ENTITIES: Record<string, string> = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", nbsp: " ", "#39": "'" };
 
-/** A heading's text compared as a reader sees it: no tags, entities read, case and spaces ignored. */
-function headingText(html: string): string {
+/** The text of a cleaned HTML fragment as a reader sees it: no tags, entities read, spaces collapsed. */
+export function readableText(html: string): string {
   return html
-    .replace(/<[^>]*>/g, "")
+    .replace(/<[^>]*>/g, " ")
     .replace(/&(#39|[a-z]+);/gi, (match, name: string) => ENTITIES[name.toLowerCase()] ?? match)
     .replace(/\s+/g, " ")
-    .trim()
-    .toLocaleLowerCase();
+    .trim();
+}
+
+/** A heading's text compared as a reader sees it (case aside). */
+function headingText(html: string): string {
+  return readableText(html).toLocaleLowerCase();
 }
 
 /**
