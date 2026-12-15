@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useRef, type ReactNode, type Ref } from "react";
+import { useId, useRef, type ReactNode, type Ref, type TouchEvent } from "react";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import { ModalDialog } from "./ModalDialog";
 
@@ -28,61 +28,83 @@ export function BottomSheet({
   /** The sheet's heading; with `bare`, only its accessible name. */
   title: string;
   /**
-   * Content that brings its own heading (an on-site campaign, QA-88): no title row, only the grab
-   * handle and the close button over the content's top corner, and no side padding.
+   * Content that brings its own heading (an on-site campaign, QA-88): no title row and no grab
+   * handle, only a light close button in its own row above the content (never over the content's
+   * heading), and no side padding.
    */
   bare?: boolean;
   children: ReactNode;
   /** Kept in view under the scrolling content (an Apply button). */
   footer?: ReactNode;
+  /** The panel element, for a titled sheet (a bare sheet keeps it to move focus to itself). */
   panelRef?: Ref<HTMLDivElement>;
 }) {
   const t = useShopCopy();
   const titleId = useId();
   const startY = useRef<number | null>(null);
+  // A bare sheet focuses its own panel when it opens; a titled one hands the panel to `panelRef`.
+  const ownPanel = useRef<HTMLDivElement | null>(null);
+  // A downward swipe closes the sheet: on the grab handle, or on a bare sheet's close row.
+  const swipe = {
+    onTouchStart: (event: TouchEvent<HTMLDivElement>) => {
+      startY.current = event.touches[0]?.clientY ?? null;
+    },
+    onTouchEnd: (event: TouchEvent<HTMLDivElement>) => {
+      const from = startY.current;
+      const to = event.changedTouches[0]?.clientY;
+      startY.current = null;
+      if (from != null && to != null && to - from > 40) onClose();
+    },
+  };
 
   return (
-    <ModalDialog open={open} onClose={onClose} labelledBy={bare ? undefined : titleId} label={bare ? title : undefined} className="z-[1300]">
+    <ModalDialog
+      open={open}
+      onClose={onClose}
+      labelledBy={bare ? undefined : titleId}
+      label={bare ? title : undefined}
+      // A bare sheet opens by itself (a campaign on page load): focus goes to the sheet, which
+      // screen readers announce by name, not to the close button, so iOS does not ring a button
+      // nobody touched. Tab reaches the close button first.
+      initialFocus={bare ? ownPanel : undefined}
+      className="z-[1300]"
+    >
       <div
         className="absolute inset-0 bg-[var(--brand-overlay-scrim)] transition-opacity duration-200 starting:opacity-0 motion-reduce:transition-none"
         aria-hidden="true"
         onClick={onClose}
       />
       <div
-        ref={panelRef}
+        ref={bare ? ownPanel : panelRef}
+        tabIndex={bare ? -1 : undefined}
         // Its own ink on its own surface (the brand's: cream on Swiss Arabian, paper on Sapil): the
         // sheet opens inside whatever control asked for it (the copper top bar's light text made the
         // "Ship to" sheet's title faint), so it inherits no colour.
-        className="absolute inset-x-0 bottom-0 flex max-h-[min(85vh,640px)] flex-col overflow-hidden rounded-t-[var(--brand-panel-radius)] border border-b-0 border-[var(--brand-line)] bg-[var(--brand-surface)] text-brand-ink shadow-[var(--brand-shadow-overlay)] transition-transform duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] starting:translate-y-full motion-reduce:transition-none"
+        className="absolute inset-x-0 bottom-0 flex max-h-[min(85vh,640px)] outline-none flex-col overflow-hidden rounded-t-[var(--brand-panel-radius)] border border-b-0 border-[var(--brand-line)] bg-[var(--brand-surface)] text-brand-ink shadow-[var(--brand-shadow-overlay)] transition-transform duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] starting:translate-y-full motion-reduce:transition-none"
       >
-        {/* Grab handle: a downward swipe on it closes the sheet. */}
-        <div
-          className="flex shrink-0 justify-center pt-2 pb-1"
-          aria-hidden="true"
-          onTouchStart={(event) => {
-            startY.current = event.touches[0]?.clientY ?? null;
-          }}
-          onTouchEnd={(event) => {
-            const from = startY.current;
-            const to = event.changedTouches[0]?.clientY;
-            startY.current = null;
-            if (from != null && to != null && to - from > 40) onClose();
-          }}
-        >
-          <span className="h-1.5 w-10 rounded-full bg-[color-mix(in_srgb,var(--brand-ink)_22%,transparent)]" />
-        </div>
         {bare ? (
-          <button
-            type="button"
-            className="absolute end-3 top-3 z-[1] inline-flex size-11 cursor-pointer items-center justify-center rounded-full border border-[var(--brand-line)] bg-[var(--brand-surface)] p-0 text-[var(--brand-ink)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand-accent)]"
-            aria-label={t("ui.sheet.close")}
-            onClick={onClose}
-          >
-            <svg viewBox="0 0 20 20" className="size-[18px]" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
-              <path d="M5 5l10 10M15 5L5 15" />
-            </svg>
-          </button>
+          // Its own row above the content, so the close never sits on the content's heading. No
+          // grab handle: the close is the one visible way out (a swipe down on this row still
+          // closes). A light × on a 44px touch target, not a bordered disc.
+          <div className="flex shrink-0 justify-end px-2 pt-2" {...swipe} data-sheet-close-row>
+            <button
+              type="button"
+              className="inline-flex size-11 cursor-pointer items-center justify-center rounded-full border-0 bg-transparent p-0 text-[var(--brand-ink)] transition-colors hover:bg-[color-mix(in_srgb,var(--brand-ink)_8%,transparent)] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[var(--brand-accent)]"
+              aria-label={t("ui.sheet.close")}
+              onClick={onClose}
+            >
+              <svg viewBox="0 0 20 20" className="size-4" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
+                <path d="M5 5l10 10M15 5L5 15" />
+              </svg>
+            </button>
+          </div>
         ) : (
+          /* Grab handle: a downward swipe on it closes the sheet. */
+          <div className="flex shrink-0 justify-center pt-2 pb-1" aria-hidden="true" {...swipe}>
+            <span className="h-1.5 w-10 rounded-full bg-[color-mix(in_srgb,var(--brand-ink)_22%,transparent)]" />
+          </div>
+        )}
+        {bare ? null : (
           <div className="flex shrink-0 items-center justify-between gap-3 border-b border-[var(--brand-line)] px-5 pt-1 pb-[0.85rem]">
             <p id={titleId} dir="auto" className="m-0 font-[family-name:var(--brand-font-heading,var(--font-display))] text-title-sm font-medium">
               {title}

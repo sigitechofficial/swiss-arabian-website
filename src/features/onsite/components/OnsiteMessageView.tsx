@@ -78,11 +78,15 @@ function useDesignWords(): OnsiteDesignWords {
 
 /**
  * A campaign designed in the admin playground. On a phone a popup or slide-in opens as the site's
- * bottom sheet (grab handle, 44px close; QA-88); elsewhere it is drawn as designed.
+ * bottom sheet (a light 44px close in its own row above the content; QA-88); elsewhere it is drawn
+ * as designed.
  */
 function DesignedMessage({ message, onDismiss, onCta, onLead }: Props) {
   const device = useDevice();
-  const words = useDesignWords();
+  const shared = useDesignWords();
+  // Named by the campaign's own headline in the shopper's language, as bars are (QA-134); the
+  // generic "Message" only when the campaign has no title.
+  const words = { ...shared, message: message.title.trim() || shared.message };
   const design = useLocalLinks().design(message.design!);
   if (device === "mobile" && design.layout.type !== "bar") {
     return (

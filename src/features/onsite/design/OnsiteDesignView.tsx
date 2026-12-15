@@ -205,6 +205,8 @@ const TOUCH = 44;
 
 /** Space between a bar's last item and its close button, so a near miss never closes the bar. */
 const CLOSE_GAP = 8;
+/** A popup's × sits this far in from its top corner. */
+const CLOSE_INSET = 4;
 const BUTTON_PADDING = { sm: "8px 16px", md: "11px 22px", lg: "14px 30px" } as const;
 const BUTTON_FONT = { sm: 13, md: 14, lg: 16 } as const;
 const Z_INDEX = 220;
@@ -991,6 +993,15 @@ export function OnsiteDesignView({
     backgroundPosition: "center",
   };
 
+  // A popup or slide-in's × sits in the top corner (4px in, 44px): the first text starts below it,
+  // so a long headline never runs under it (it did at 360px wide). Not when a picture on top or
+  // beside the text takes that corner.
+  const closeOverText =
+    layout.showClose &&
+    !isBar &&
+    !inSheet &&
+    !(media && media.position === "top" && (media.src || isEditing)) &&
+    !(split && media?.position === "right");
   const content: CSSProperties = {
     padding: inSlot
       ? "0 4px"
@@ -998,7 +1009,9 @@ export function OnsiteDesignView({
         ? `${Math.min(layout.padding, 16)}px ${Math.max(layout.padding, 16)}px`
         : inSheet
           ? `4px 20px max(20px, env(safe-area-inset-bottom))`
-          : layout.padding,
+          : closeOverText
+            ? `${Math.max(layout.padding, TOUCH + CLOSE_INSET)}px ${layout.padding}px ${layout.padding}px`
+            : layout.padding,
     display: "flex",
     // In the slot a bar is a row on every screen (a phone shows the rest under the chevron).
     flexDirection: inSlot ? (expanded ? "column" : "row") : isBar && !mobile ? "row" : "column",
@@ -1055,8 +1068,8 @@ export function OnsiteDesignView({
       }}
       style={{
         position: "absolute",
-        top: inSlot ? "50%" : 4,
-        insetInlineEnd: inSlot ? 0 : 4,
+        top: inSlot ? "50%" : CLOSE_INSET,
+        insetInlineEnd: inSlot ? 0 : CLOSE_INSET,
         transform: inSlot ? "translateY(-50%)" : undefined,
         zIndex: 1,
         // 44px touch target (QA-88: the 32px close was too small on phones).
@@ -1096,10 +1109,10 @@ export function OnsiteDesignView({
 
   const boxView = (
     <div
-      // In the slot the host already names the bar as its own region; a second "Message" region
-      // inside it made screen readers announce the bar twice.
-      role={isModal || inSlot ? undefined : isPopup ? "dialog" : "region"}
-      aria-label={isModal || inSlot ? undefined : words.message}
+      // In the slot the host already names the bar as its own region, and on a phone the website's
+      // bottom sheet is the dialog; a second one inside made screen readers announce it twice.
+      role={isModal || inSlot || inSheet ? undefined : isPopup ? "dialog" : "region"}
+      aria-label={isModal || inSlot || inSheet ? undefined : words.message}
       dir={design.rtl ? "rtl" : "ltr"}
       lang={design.language}
       data-onsite-box

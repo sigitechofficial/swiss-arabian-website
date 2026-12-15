@@ -44,6 +44,36 @@ const message: OnsiteMessage = {
   design: resolveDesign(design, "en"),
 };
 
+describe("popup close button and text", () => {
+  const content = (container: HTMLElement) =>
+    (container.querySelector("[data-onsite-box]") as HTMLElement).lastElementChild as HTMLElement;
+
+  it("the text starts below the corner close, so a long headline never runs under it", () => {
+    const { container } = render(
+      <OnsiteDesignView design={resolveDesign(design, "en")} device="desktop" frame="canvas" onClose={vi.fn()} />,
+    );
+    // 44px close, 4px in from the corner.
+    expect(content(container).style.padding).toBe("48px 24px 24px");
+  });
+
+  it("keeps the design's own padding when there is no close, or a picture on top takes the corner", () => {
+    const noClose = { ...design, layout: { ...design.layout, showClose: false } };
+    const { container, unmount } = render(
+      <OnsiteDesignView design={resolveDesign(noClose, "en")} device="desktop" frame="canvas" onClose={vi.fn()} />,
+    );
+    expect(content(container).style.padding).toBe("24px");
+    unmount();
+    const picture = {
+      ...design,
+      layout: { ...design.layout, media: { src: "https://cdn.example/top.jpg", position: "top" as const, size: 150, fit: "cover" as const } },
+    };
+    const second = render(
+      <OnsiteDesignView design={resolveDesign(picture, "en")} device="desktop" frame="canvas" onClose={vi.fn()} />,
+    );
+    expect(content(second.container).style.padding).toBe("24px");
+  });
+});
+
 describe("OnsiteMessageView with a design", () => {
   it("draws the design instead of the plain message", () => {
     render(<OnsiteMessageView message={message} onDismiss={vi.fn()} onCta={vi.fn()} />);
@@ -61,6 +91,37 @@ describe("OnsiteMessageView with a design", () => {
     await userEvent.click(screen.getByRole("button", { name: "Maybe later" }));
     await userEvent.click(screen.getByRole("button", { name: "Close" }));
     expect(onDismiss).toHaveBeenCalledTimes(2);
+  });
+
+  it("is named by the campaign's headline, not a generic 'Message' (QA-134)", () => {
+    render(<OnsiteMessageView message={message} onDismiss={vi.fn()} onCta={vi.fn()} />);
+    expect(screen.getByRole("dialog", { name: "Plain title" })).toBeInTheDocument();
+  });
+
+  it("on a phone: one close in its own row above the heading, no grab handle, focus on the sheet", () => {
+    const matchMedia = window.matchMedia;
+    window.matchMedia = ((query: string) => ({
+      matches: true,
+      media: query,
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+    })) as unknown as typeof window.matchMedia;
+    try {
+      render(<OnsiteMessageView message={message} onDismiss={vi.fn()} onCta={vi.fn()} />);
+      // One dialog: the sheet. The design inside is not a second one.
+      const sheet = screen.getByRole("dialog", { name: "Plain title" });
+      expect(screen.getAllByRole("dialog")).toHaveLength(1);
+      expect(sheet.querySelector('[data-onsite-message="SHEET"]')).not.toBeNull();
+      const closes = screen.getAllByRole("button", { name: "Close" });
+      expect(closes).toHaveLength(1);
+      const row = closes[0].closest("[data-sheet-close-row]");
+      expect(row).not.toBeNull();
+      expect(row?.contains(screen.getByText("Big sale"))).toBe(false);
+      expect(sheet.querySelector("span.rounded-full")).toBeNull();
+      expect(closes[0]).not.toHaveFocus();
+    } finally {
+      window.matchMedia = matchMedia;
+    }
   });
 });
 
