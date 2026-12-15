@@ -93,3 +93,33 @@ export function sanitizePageHtml(
       frame.tag === "a" && !frame.attribs.href && !frame.text.trim(),
   });
 }
+
+const ENTITIES: Record<string, string> = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", nbsp: " ", "#39": "'" };
+
+/** The text of a cleaned HTML fragment as a reader sees it: no tags, entities read, spaces collapsed. */
+export function readableText(html: string): string {
+  return html
+    .replace(/<[^>]*>/g, " ")
+    .replace(/&(#39|[a-z]+);/gi, (match, name: string) => ENTITIES[name.toLowerCase()] ?? match)
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+/** A heading's text compared as a reader sees it (case aside). */
+function headingText(html: string): string {
+  return readableText(html).toLocaleLowerCase();
+}
+
+/**
+ * A cleaned body (from `sanitizePageHtml`) without an opening heading that only repeats the page's
+ * own title, shown just above it. Imported pages often begin with their title again
+ * ("Privacy Policy" twice). Only an exact match (case, spaces and entities aside) at the very start,
+ * inside wrapper divs at most, is removed: a heading that says anything else stays.
+ */
+export function withoutRepeatedTitle(html: string, title: string | null | undefined): string {
+  const wanted = headingText(title ?? "");
+  if (!wanted) return html;
+  const opening = /^(\s*(?:<div(?:\s[^>]*)?>\s*)*)<h([1-6])(?:\s[^>]*)?>([\s\S]*?)<\/h\2>\s*/i.exec(html);
+  if (!opening || headingText(opening[3]) !== wanted) return html;
+  return opening[1] + html.slice(opening[0].length);
+}

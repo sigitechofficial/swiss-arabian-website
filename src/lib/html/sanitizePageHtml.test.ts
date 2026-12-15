@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { sanitizePageHtml } from "./sanitizePageHtml";
+import { sanitizePageHtml, withoutRepeatedTitle } from "./sanitizePageHtml";
 
 describe("sanitizePageHtml", () => {
   it("keeps headings, lists, tables, images and site links", () => {
@@ -45,5 +45,25 @@ describe("sanitizePageHtml", () => {
   it("returns nothing for empty text", () => {
     expect(sanitizePageHtml("  ")).toBe("");
     expect(sanitizePageHtml(null)).toBe("");
+  });
+});
+
+describe("withoutRepeatedTitle: a body does not repeat the page title shown above it", () => {
+  it("drops an opening heading that only repeats the title (imported pages)", () => {
+    const html = sanitizePageHtml("<div><h2>Privacy Policy</h2><h3>Information we collect</h3><p>Name.</p></div>");
+    expect(withoutRepeatedTitle(html, "Privacy Policy")).toBe("<div><h3>Information we collect</h3><p>Name.</p></div>");
+  });
+
+  it("matches as a reader sees it: case, spaces, entities and inline tags aside; any script", () => {
+    expect(withoutRepeatedTitle("<h2> <strong>SHIPPING &amp; Delivery</strong> </h2><p>x</p>", "Shipping & delivery")).toBe("<p>x</p>");
+    expect(withoutRepeatedTitle("<div><h2>سياسة الخصوصية</h2><p>نص</p></div>", "سياسة الخصوصية")).toBe("<div><p>نص</p></div>");
+  });
+
+  it("keeps a heading that says anything else, and one that is not at the start", () => {
+    const other = "<div><h2>GET IN TOUCH</h2><p>WhatsApp us.</p></div>";
+    expect(withoutRepeatedTitle(other, "Contact us")).toBe(other);
+    const later = "<p>Intro.</p><h2>Privacy Policy</h2>";
+    expect(withoutRepeatedTitle(later, "Privacy Policy")).toBe(later);
+    expect(withoutRepeatedTitle("<h2>Shipping &amp; Delivery</h2>", "Shipping & Delivery Policy")).toBe("<h2>Shipping &amp; Delivery</h2>");
   });
 });

@@ -5,7 +5,9 @@ import {
   marketFixedPageMetadata,
 } from "@/features/site-pages/marketFixedPage";
 import { pickFaqPage } from "@/features/site-pages/utils/pickMarketPage";
-import { sanitizePageHtml } from "@/lib/html/sanitizePageHtml";
+import { sanitizePageHtml, withoutRepeatedTitle } from "@/lib/html/sanitizePageHtml";
+import { MarketFaqView } from "@/features/faq/components/MarketFaqView";
+import { faqSectionsFromHtml } from "@/features/faq/utils/faqSections";
 import { getTranslator } from "@/lib/i18n/messages";
 import { brandDisplayName } from "@/lib/brand";
 import { faqEntriesFromHtml } from "@/lib/seo/faqContent";
@@ -36,12 +38,23 @@ export default async function FaqPage() {
   const { locale, page } = await loadMarketFaq();
   if (page) {
     // The same questions and answers the page shows (its cleaned HTML), as plain text.
-    const entries = faqEntriesFromHtml(sanitizePageHtml(page.bodyHtml));
+    const body = sanitizePageHtml(page.bodyHtml, { demoteH1: true });
+    const entries = faqEntriesFromHtml(body);
+    // Read as topics and questions; a text that is not shaped as an FAQ is shown as it is.
+    const content = faqSectionsFromHtml(withoutRepeatedTitle(body, page.title));
     return (
       <>
         <CatalogJsonLd data={await pageBreadcrumbJsonLd(locale, { name: page.title, path: "/faq" })} />
         {entries.length ? <CatalogJsonLd data={faqPageJsonLd(entries)} /> : null}
-        <SitePageView page={page} locale={locale} />
+        {content ? (
+          <MarketFaqView
+            title={page.title}
+            intro={(await getTranslator(locale))("pages.faq.description", { brand: brandDisplayName(locale) })}
+            content={content}
+          />
+        ) : (
+          <SitePageView page={page} locale={locale} />
+        )}
       </>
     );
   }

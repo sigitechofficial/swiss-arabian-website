@@ -5,6 +5,9 @@ import {
   marketFixedPageMetadata,
 } from "@/features/site-pages/marketFixedPage";
 import { pickStoryPage } from "@/features/site-pages/utils/pickMarketPage";
+import { storySectionsFromHtml } from "@/features/site-pages/utils/storySections";
+import { StoryPageView } from "@/features/site-pages/components/StoryPageView";
+import { sanitizePageHtml, withoutRepeatedTitle } from "@/lib/html/sanitizePageHtml";
 import { CatalogJsonLd, OurStoryFallbackView, SitePageView } from "@brand-ui";
 
 const loadStory = () => loadMarketFixedPage("/our-story", pickStoryPage);
@@ -19,10 +22,12 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function OurStoryPage() {
   const { locale, page } = await loadStory();
   if (page) {
+    // Read as a banner and chapters; a text not shaped that way is shown as it is.
+    const story = storySectionsFromHtml(withoutRepeatedTitle(sanitizePageHtml(page.bodyHtml, { demoteH1: true }), page.title));
     return (
       <>
         <CatalogJsonLd data={await pageBreadcrumbJsonLd(locale, { name: page.title, path: "/our-story" })} />
-        <SitePageView page={page} locale={locale} />
+        {story ? <StoryPageView title={page.title} content={story} /> : <SitePageView page={page} locale={locale} />}
       </>
     );
   }

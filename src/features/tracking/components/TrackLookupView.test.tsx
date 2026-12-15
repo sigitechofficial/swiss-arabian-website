@@ -11,6 +11,8 @@ vi.mock("next/navigation", () => ({
 }));
 
 import { TrackLookupView } from "./TrackLookupView";
+import { surfaceCard } from "@/styles/shopChrome";
+import { trackEyebrow } from "@/styles/trackChrome";
 
 describe("order tracking asks for what a shopper has (UAE-G716)", () => {
   it("the lookup form asks for the order number and the email or phone used at checkout", () => {
@@ -22,6 +24,22 @@ describe("order tracking asks for what a shopper has (UAE-G716)", () => {
     const contact = screen.getByRole("textbox", { name: /email or phone used at checkout/i });
     expect(contact).toHaveAttribute("autocomplete", "email");
     expect(document.body.textContent ?? "").not.toMatch(/token/i);
+  });
+
+  it("reads clearly: copper eyebrow (not faded beige), the form in the shop's content card", () => {
+    const { container } = render(
+      <QueryClientProvider client={new QueryClient()}>
+        <TrackLookupView />
+      </QueryClientProvider>,
+    );
+    expect(screen.getByText(en["track.eyebrow"])).toHaveClass(...trackEyebrow.split(" "));
+    expect(trackEyebrow).not.toMatch(/beige/);
+    expect(container.querySelector("form")).toHaveClass(...surfaceCard.split(" "));
+    // The example fits a phone-width field; the label above says the rest.
+    expect(screen.getByRole("textbox", { name: /email or phone used at checkout/i })).toHaveAttribute(
+      "placeholder",
+      en["track.contactPlaceholder"],
+    );
   });
 
   it("no tracking, return or chat text asks a shopper for a token or an email code", () => {

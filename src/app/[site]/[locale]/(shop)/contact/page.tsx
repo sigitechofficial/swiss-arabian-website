@@ -3,13 +3,11 @@ import { pageBreadcrumbJsonLd } from "@/features/catalog/components/CatalogJsonL
 import { loadMarketFixedPage, marketFixedPageMetadata } from "@/features/site-pages/marketFixedPage";
 import { pickContactPage } from "@/features/site-pages/utils/pickMarketPage";
 import { fetchSupportContact } from "@/features/support/api/supportContact.service";
-import { SupportContactLinks } from "@/features/support/components/SupportContactLinks";
+import { ContactPageView } from "@/features/support/components/ContactPageView";
 import { getTranslator } from "@/lib/i18n/messages";
-import { LocaleLink } from "@/lib/i18n/LocaleLink";
 import { resolveRequestCatalogMarket } from "@/lib/seo/requestMarket";
 import { pageMetadata } from "@/lib/seo/pageSeo";
-import { pageContainer } from "@/styles/siteChrome";
-import { CatalogJsonLd, SitePageView } from "@brand-ui";
+import { CatalogJsonLd } from "@brand-ui";
 
 /**
  * Contact (UAE-G832): one address in every market and language. The market's customer-care
@@ -34,52 +32,20 @@ async function loadContact() {
 
 export async function generateMetadata(): Promise<Metadata> {
   const { locale, page } = await loadContact();
-  if (page) return marketFixedPageMetadata("/contact", locale, page);
   const t = await getTranslator(locale);
-  return pageMetadata({ path: "/contact", title: t("support.title"), description: t("support.intro") });
+  // SEO settings and the page's own SEO title still win; the imported page title is not used
+  // (an old store's page was titled "contact us page update").
+  if (page) return marketFixedPageMetadata("/contact", locale, { ...page, title: t("contact") });
+  return pageMetadata({ path: "/contact", title: t("contact"), description: t("support.intro") });
 }
 
 export default async function ContactPage() {
   const { locale, page, contact } = await loadContact();
   const t = await getTranslator(locale);
-  const channels = (
-    <section className={`${pageContainer} pt-8 pb-2`} aria-labelledby="support-channels">
-      <h2 id="support-channels" className="m-0 mb-3 text-title-sm font-semibold">
-        {t("support.channels")}
-      </h2>
-      {contact ? (
-        <SupportContactLinks contact={contact} t={t} />
-      ) : (
-        <p className="m-0 text-body text-[var(--ink-2)]">
-          {t("support.none")}{" "}
-          <LocaleLink href="/track" className="underline underline-offset-2">
-            {t("support.trackOrder")}
-          </LocaleLink>{" "}
-          ·{" "}
-          <LocaleLink href="/faq" className="underline underline-offset-2">
-            {t("support.faq")}
-          </LocaleLink>
-        </p>
-      )}
-    </section>
-  );
-  if (page) {
-    return (
-      <>
-        <CatalogJsonLd data={await pageBreadcrumbJsonLd(locale, { name: page.title, path: "/contact" })} />
-        {channels}
-        <SitePageView page={page} locale={locale} />
-      </>
-    );
-  }
   return (
     <>
-      <CatalogJsonLd data={await pageBreadcrumbJsonLd(locale, { name: t("support.title"), path: "/contact" })} />
-      <div className={`${pageContainer} pt-10`}>
-        <h1 className="m-0 text-title-lg font-medium">{t("support.title")}</h1>
-        <p className="mt-2 mb-0 text-body-lg text-[var(--ink-2)]">{t("support.intro")}</p>
-      </div>
-      {channels}
+      <CatalogJsonLd data={await pageBreadcrumbJsonLd(locale, { name: t("contact"), path: "/contact" })} />
+      <ContactPageView t={t} contact={contact} bodyHtml={page?.bodyHtml} />
     </>
   );
 }

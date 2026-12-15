@@ -55,9 +55,6 @@ export const collectionHeroPanel =
 export const collectionEyebrow =
   "m-0 mb-3 text-[length:var(--fs-eyebrow,0.68rem)] font-semibold tracking-[var(--tracking-wide,0.18em)] text-[var(--beige,#e8d8bb)] uppercase";
 
-export const checkoutEyebrow =
-  "m-0 mb-3 text-caption font-medium tracking-[0.08em] text-[var(--beige,#e8d8bb)] uppercase";
-
 export const cartEyebrow =
   "m-0 mb-[0.85rem] text-caption font-medium tracking-[0.08em] text-[var(--ink,#241f1b)] uppercase";
 
