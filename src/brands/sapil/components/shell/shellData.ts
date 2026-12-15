@@ -122,9 +122,13 @@ export function footerColumnsFromNav(items: readonly NavItem[]): FooterColumn[] 
   return columns;
 }
 
-/** Is `href` the page at `pathname` (locale prefix already stripped)? Query strings are ignored. */
+/**
+ * Is `href` the page at `pathname` (locale prefix already stripped)? Query strings are ignored. A link
+ * to a section ("/#collections", "#her") is never "this page": the admin's "Collections" → "/#collections"
+ * and "Shop by Mood" → "/#mood" both lit up beige on the home page (owner 2026-12-15).
+ */
 export function isCurrentHref(href: string, pathname: string): boolean {
-  if (/^https?:/i.test(href) || href.startsWith("#")) return false;
+  if (/^https?:/i.test(href) || href.includes("#")) return false;
   const path = href.split(/[?#]/)[0] || "/";
   return path === pathname;
 }
