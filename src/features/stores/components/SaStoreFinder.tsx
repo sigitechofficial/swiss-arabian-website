@@ -1,6 +1,7 @@
 "use client";
 
 import { Select } from "@/components/ui/select/Select";
+import { checkoutCta, checkoutCtaGhost } from "@/styles/checkoutChrome";
 import { useEffect, useMemo, type FormEvent } from "react";
 import { brandDisplayName } from "@/lib/brand";
 import { LocaleLink } from "@/lib/i18n/LocaleLink";
@@ -133,13 +134,14 @@ export function SaStoreFinder({
   const geoMessage =
     f.geo === "denied" ? t("stores.locationDenied") : f.geo === "unavailable" ? t("stores.locationUnavailable") : null;
   const select =
-    "inline-flex min-h-10 cursor-pointer items-center justify-between gap-2 border border-sa-input bg-page px-3 text-label text-sa-primary outline-none focus-visible:border-terra aria-expanded:border-terra dark:bg-surface";
+    "inline-flex min-h-10 cursor-pointer items-center justify-between gap-2 rounded-[10px] border border-sa-input bg-white px-3.5 text-label text-sa-primary outline-none focus-visible:border-terra aria-expanded:border-terra dark:bg-surface";
   const selectRoot = "flex items-center gap-2 text-caption text-sa-muted";
 
   return (
     <div>
       <form onSubmit={submit} className="flex flex-col gap-3 sm:flex-row sm:items-stretch" role="search">
-        <label className="flex min-w-0 flex-1 items-center gap-3 border border-sa-input bg-page px-4 py-3 dark:bg-surface">
+        {/* The shop's text field (rounded, white) and pill buttons, as checkout and tracking. */}
+        <label className="field-box flex min-w-0 flex-1 items-center gap-3 px-4 focus-within:border-terra dark:bg-surface">
           <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden className="shrink-0 text-sa-muted">
             <circle cx="8" cy="8" r="5.25" stroke="currentColor" strokeWidth="1.4" />
             <path d="M12.2 12.2 15.5 15.5" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" />
@@ -157,13 +159,13 @@ export function SaStoreFinder({
           type="button"
           onClick={f.locate}
           disabled={f.geo === "locating"}
-          className="border border-sa-primary px-6 py-3 text-label font-semibold text-sa-primary transition-colors hover:border-terra hover:text-terra disabled:opacity-60"
+          className={`${checkoutCtaGhost} min-h-[46px]! sm:w-auto! sm:px-6`}
         >
           {f.geo === "locating" ? t("stores.locating") : t("stores.useLocation")}
         </button>
         <button
           type="submit"
-          className="bg-terra px-8 py-3 text-label font-semibold text-white transition-colors hover:bg-[var(--sa-action-primary-hover)]"
+          className={`${checkoutCta} min-h-[46px]! sm:w-auto! sm:px-9`}
         >
           {t("stores.search")}
         </button>
@@ -236,7 +238,7 @@ export function SaStoreFinder({
         </div>
         <div className="order-1 lg:order-2">
           <StoreMap
-            className="h-[360px] w-full overflow-hidden border border-sa-border lg:sticky lg:top-28 lg:h-[600px]"
+            className="h-[360px] w-full overflow-hidden rounded-[var(--radius-lg,4px)] border border-sa-border lg:sticky lg:top-28 lg:h-[600px]"
             pins={pins}
             activeId={f.selected}
             onSelect={f.setSelected}
