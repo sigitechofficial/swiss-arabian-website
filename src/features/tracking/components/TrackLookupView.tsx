@@ -3,17 +3,19 @@
 import { LocaleLink } from "@/lib/i18n/LocaleLink";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import { CheckoutStateShell } from "@/features/checkout/components/CheckoutStateShell";
-import { checkoutEyebrow, pageTitle } from "@/styles/shopChrome";
+import { checkoutCta, checkoutError, fldFull, fldHint } from "@/styles/checkoutChrome";
 import {
-  cbox,
-  cboxBody,
-  checkoutCta,
-  checkoutError,
-  checkoutLegal,
-  checkoutNote,
-  fldFull,
-  fldHint,
-} from "@/styles/checkoutChrome";
+  trackBadge,
+  trackCard,
+  trackCardBody,
+  trackColumn,
+  trackEyebrow,
+  trackFootnote,
+  trackHeader,
+  trackIntro,
+  trackTitle,
+} from "@/styles/trackChrome";
+import { PackageSearch } from "lucide-react";
 import { useTrackLookup } from "../hooks/useOrderTrackingLookup";
 import { useTrackRecentOrders } from "../hooks/useTrackRecentOrders";
 import { useShopLocale } from "@/lib/i18n/ShopLocaleProvider";
@@ -41,22 +43,23 @@ export function TrackLookupView() {
 
   return (
     <CheckoutStateShell current={t("track.trackOrder")}>
-      <div className="mx-auto w-full max-w-md pb-16">
-        <header className="text-center">
-          <p className={checkoutEyebrow}>{t("track.eyebrow")}</p>
-          <h1 className={pageTitle}>{t("track.title")}</h1>
-          <p className={checkoutNote}>
-            {t("track.lookupIntroContact")}
-          </p>
+      <div className={trackColumn}>
+        <header className={trackHeader}>
+          <span className={trackBadge} aria-hidden="true">
+            <PackageSearch strokeWidth={1.5} />
+          </span>
+          <p className={trackEyebrow}>{t("track.eyebrow")}</p>
+          <h1 className={trackTitle}>{t("track.title")}</h1>
+          <p className={trackIntro}>{t("track.lookupIntroContact")}</p>
         </header>
 
         {recent.orders.length ? (
-          <section className={`${cbox} mb-5`} aria-labelledby="track-recent-title">
-            <div className={cboxBody}>
+          <section className={trackCard} aria-labelledby="track-recent-title">
+            <div className={trackCardBody}>
               <h2 id="track-recent-title" className="text-body font-semibold">
                 {t("track.recentOrders")}
               </h2>
-              <ul className="mt-2 divide-y divide-[var(--line)]" role="list">
+              <ul className="m-0 list-none divide-y divide-[var(--line)]" role="list">
                 {recent.orders.map((order) => (
                   <li key={order.orderId}>
                     <LocaleLink
@@ -64,10 +67,8 @@ export function TrackLookupView() {
                       className="flex items-center justify-between gap-3 py-3 text-body-sm hover:underline"
                     >
                       <span>
-                        <span className="font-semibold" dir="ltr">
-                          {orderDisplayNumber(order)}
-                        </span>
-                        <span className="block text-label opacity-75">
+                        <bdi className="font-semibold">{orderDisplayNumber(order)}</bdi>
+                        <span className="block text-label text-[var(--ink-2)]">
                           {formatOrderDate(order.createdAt, { locale, timeZone })} ·{" "}
                           {orderStatusDisplay(order.status, t).label}
                         </span>
@@ -81,8 +82,8 @@ export function TrackLookupView() {
           </section>
         ) : null}
 
-        <form className={cbox} onSubmit={submit} noValidate>
-          <div className={cboxBody}>
+        <form className={trackCard} onSubmit={submit} noValidate>
+          <div className={trackCardBody}>
             {error ? (
               <p className={checkoutError} role="alert">
                 {error}
@@ -124,7 +125,7 @@ export function TrackLookupView() {
           </div>
         </form>
 
-        <p className={`${checkoutLegal} mt-4`}>
+        <p className={`${trackFootnote} mt-1`}>
           {isAuthenticated ? (
             <>
               {t("track.allOrdersIn")} <LocaleLink href="/account/orders">{t("account.tab.orders")}</LocaleLink>

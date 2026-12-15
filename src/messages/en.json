@@ -585,7 +585,7 @@
   "track.orderNumber": "Order number",
   "track.lookupIntroContact": "Enter your order number with the email address or phone number you used at checkout. Your order number is in your order confirmation.",
   "track.contact": "Email or phone used at checkout",
-  "track.contactPlaceholder": "Email address or phone number",
+  "track.contactPlaceholder": "Email or phone number",
   "track.contactOwnHint": " (not needed for your own orders)",
   "track.errContact": "Enter the email address or phone number you used at checkout.",
   "track.contactRejected": "We couldn’t find an order with that number and contact. Check the order number and use the email or phone you gave at checkout.",

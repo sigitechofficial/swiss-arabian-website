@@ -143,8 +143,9 @@ export const orderFacts =
 
 export const orderFact = "bg-white px-6 py-4 max-[599px]:px-5";
 
+/** Secondary ink, not 50% black: that grey on white is under the 4.5:1 small-text contrast. */
 export const orderFactLabel =
-  "m-0 text-caption font-semibold tracking-[0.12em] text-[rgb(33_33_33/0.5)] uppercase";
+  "m-0 text-caption font-semibold tracking-[0.12em] text-[var(--ink-2)] uppercase";
 
 export const orderFactValue = "m-0 mt-1.5 text-body-sm font-semibold text-[var(--ink,#241f1b)]";
 

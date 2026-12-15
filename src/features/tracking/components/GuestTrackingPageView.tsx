@@ -10,19 +10,29 @@ import {
 } from "@/features/checkout/components/CheckoutStateShell";
 import { formatMoney } from "@/lib/format/money";
 import { formatOrderDate, orderStatusDisplay, trackingUnitCount } from "@/features/orders/utils/orderStatus";
-import { checkoutEyebrow, pageTitle } from "@/styles/shopChrome";
 import {
-  cbox,
-  cboxBody,
   checkoutCta,
   checkoutCtaInline,
   checkoutDoneActions,
   checkoutError,
-  checkoutLegal,
   checkoutLink,
   checkoutNote,
   fldFull,
 } from "@/styles/checkoutChrome";
+import {
+  trackBadge,
+  trackCard,
+  trackCardBody,
+  trackColumn,
+  trackEyebrow,
+  trackFootnote,
+  trackHeader,
+  trackIntro,
+  trackNumberTitle,
+  trackResultColumn,
+  trackTitle,
+} from "@/styles/trackChrome";
+import { PackageSearch } from "lucide-react";
 import { AfterSalesRequestsPanel, AfterSalesStart } from "@/features/afterSales/components/OrderAfterSalesPanels";
 import { useGuestOrderAfterSales } from "@/features/afterSales/hooks/useOrderAfterSales";
 import { useGuestTracking } from "../hooks/useOrderTrackingLookup";
@@ -79,11 +89,13 @@ export function GuestTrackingPageView({ orderNumber }: { orderNumber: string }) 
     const units = trackingUnitCount(summary);
     return (
       <CheckoutStateShell current={t("track.trackOrder")}>
-        <div className="mx-auto flex w-full max-w-3xl flex-col gap-5 pb-16">
-          <header className="text-center">
-            <p className={checkoutEyebrow}>{t("track.eyebrow")}</p>
-            <h1 className={pageTitle}>{orderDisplayNumber(summary)}</h1>
-            <p className={checkoutNote}>
+        <div className={trackResultColumn}>
+          <header className={trackHeader}>
+            <p className={trackEyebrow}>{t("track.eyebrow")}</p>
+            <h1 className={trackNumberTitle}>
+              <bdi>{orderDisplayNumber(summary)}</bdi>
+            </h1>
+            <p className={trackIntro}>
               {t("orders.placedOn", { date: formatOrderDate(summary.createdAt, { long: true, locale, timeZone }) })} ·{" "}
               {t("account.itemCount", { count: units })} ·{" "}
               {formatMoney(Number(summary.total), summary.currency)}
@@ -133,25 +145,28 @@ export function GuestTrackingPageView({ orderNumber }: { orderNumber: string }) 
 
   return (
     <CheckoutStateShell current={t("track.trackOrder")}>
-      <div className="mx-auto w-full max-w-md pb-16">
-        <header className="text-center">
-          <p className={checkoutEyebrow}>{t("track.eyebrow")}</p>
-          <h1 className={pageTitle}>{t("track.title")}</h1>
-          <p className={checkoutNote}>
+      <div className={trackColumn}>
+        <header className={trackHeader}>
+          <span className={trackBadge} aria-hidden="true">
+            <PackageSearch strokeWidth={1.5} />
+          </span>
+          <p className={trackEyebrow}>{t("track.eyebrow")}</p>
+          <h1 className={trackTitle}>{t("track.title")}</h1>
+          <p className={trackIntro}>
             {t("track.enterContactFor")}{" "}
-            <span className="font-mono text-sa-primary">{orderNumber}</span>
+            <bdi className="font-semibold text-[var(--ink)]">{orderNumber}</bdi>
             {t("orders.guestEnd")}
           </p>
         </header>
 
         {notInAccount && !hasProof ? (
-          <p className={`${checkoutNote} mb-4 text-center`}>
+          <p className={`${checkoutNote} text-center`}>
             {t("track.notInAccountContact")}
           </p>
         ) : null}
 
-        <form className={cbox} onSubmit={lookup} noValidate>
-          <div className={cboxBody}>
+        <form className={trackCard} onSubmit={lookup} noValidate>
+          <div className={trackCardBody}>
             {proofRejected || formError ? (
               <p className={checkoutError} role="alert">
                 {formError ?? t("track.contactRejected")}
@@ -178,7 +193,7 @@ export function GuestTrackingPageView({ orderNumber }: { orderNumber: string }) 
           </div>
         </form>
 
-        <p className={`${checkoutLegal} mt-4`}>
+        <p className={`${trackFootnote} mt-1`}>
           {isAuthenticated ? (
             <>
               {t("track.signedInAll")} <LocaleLink href="/account/orders">{t("account.tab.orders")}</LocaleLink>
