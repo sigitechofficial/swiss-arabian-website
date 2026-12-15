@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useCallback, useEffect, useRef } from "react";
 import { useMutation } from "@tanstack/react-query";
 
 import { useLocaleRouter } from "@/lib/i18n/useLocaleRouter";
@@ -16,6 +16,7 @@ import { useHydrated } from "@/hooks/useHydrated";
 import { useCartStore } from "@/stores/useCartStore";
 import { getActiveCart } from "../api/cart.service";
 import { applyServerCart } from "../api/applyServerCart";
+import { markQuoteFailedIfUnpriced, runQueuedCart } from "../api/optimisticCart";
 import { PRICE_CHANGED } from "../constants/validationMessages";
 import { cartCurrency } from "../utils/cartCurrency";
 import { quotedCartTotal } from "../utils/insiderCartItem";
@@ -59,7 +60,9 @@ export function useBagPage() {
     onSuccess: (cart) => {
       applyServerCart(cart);
     },
-    // On failure the bag on screen stays; "Checkout" checks it again before going on.
+    // On failure the bag on screen stays; "Checkout" checks it again before going on. A bag
+    // without totals says it could not be priced, with "Try again" (retryQuote).
+    onError: () => markQuoteFailedIfUnpriced(),
   });
   const { mutate: checkOnOpen } = openCheck;
   useEffect(() => {
@@ -89,6 +92,14 @@ export function useBagPage() {
   const applicable = useApplicablePromotions();
   // No server quote for these lines (sync in flight, reload, failed sync): "updating", no amounts.
   const quotePending = lines.length > 0 && totals == null;
+  const quoteFailed = useCartStore((s) => s.quoteFailed);
+  /** "Try again" after a failed pricing: read the bag again, after any bag edits in flight. */
+  const retryQuote = useCallback(() => {
+    const id = useCartStore.getState().cartId;
+    if (!id) return;
+    useCartStore.getState().setQuoteFailed(false);
+    void runQueuedCart(() => getActiveCart(id)).catch(() => markQuoteFailedIfUnpriced());
+  }, []);
   const quotedShip = Number(totals?.shipping ?? 0);
   const discount = totals?.discount ?? 0;
   const shipDiscount = shippingDiscountAmount(promotions);
@@ -184,6 +195,9 @@ export function useBagPage() {
     loyaltyRedemption,
     syncing,
     quotePending,
+    /** No totals and nothing on its way: the pricing failed (show "Try again"). */
+    quoteFailed: quotePending && quoteFailed && !syncing,
+    retryQuote,
     discount,
     shipDiscount,
     shipping,

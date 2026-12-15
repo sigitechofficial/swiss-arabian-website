@@ -283,7 +283,8 @@
       "orders.refund.part.paidWith",
       "promo.details.whatYouGet",
       "promo.details.howToQualify",
-      "promo.details.restrictions"
+      "promo.details.restrictions",
+      "cart.page.quoteFailed"
     ],
     "sapil:account": [
       "authSlide1Kicker",
@@ -1006,7 +1007,8 @@
       "orders.refund.part.paidWith",
       "promo.details.whatYouGet",
       "promo.details.howToQualify",
-      "promo.details.restrictions"
+      "promo.details.restrictions",
+      "cart.page.quoteFailed"
     ]
   }
 }

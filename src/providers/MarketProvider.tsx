@@ -32,6 +32,7 @@ import {
   readGuestToken,
 } from "@/features/cart/utils/guestToken";
 import { applyServerCart } from "@/features/cart/api/applyServerCart";
+import { markQuoteFailedIfUnpriced } from "@/features/cart/api/optimisticCart";
 import { useStorefrontMarkets } from "@/features/markets";
 import { fallbackCatalogContext } from "@/features/markets/utils/fallbackCatalogContext";
 import { marketContentLanguage } from "@/features/markets/utils/marketContentLanguage";
@@ -247,7 +248,8 @@ export function MarketProvider({ children }: { children: ReactNode }) {
                 void load()
                   .then(apply)
                   .catch(() => {
-                    // Soft failure: the next page load reads the cart again.
+                    // The bag page says the prices could not be loaded and offers to try again.
+                    markQuoteFailedIfUnpriced();
                   })
                   .finally(resolve);
               }, 3000);

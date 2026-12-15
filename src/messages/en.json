@@ -2717,6 +2717,7 @@
     "other": "{count} items"
   },
   "cart.page.updatingOffers": "Updating offers…",
+  "cart.page.quoteFailed": "We couldn’t update your bag’s prices.",
   "cart.page.updating": "Updating bag…",
   "cart.page.checking": "Checking availability…",
   "cart.page.checkout": "Proceed to checkout",

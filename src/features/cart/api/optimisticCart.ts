@@ -89,6 +89,7 @@ function finishOne() {
 
   if (!failed) {
     if (cart) applyServerCart(cart);
+    else markQuoteFailedIfUnpriced();
     return;
   }
   // Something failed: trust the server's copy of the cart over our guesses.
@@ -96,7 +97,17 @@ function finishOne() {
     .then(applyServerCart)
     .catch(() => {
       if (cart) applyServerCart(cart);
+      else markQuoteFailedIfUnpriced();
     });
+}
+
+/**
+ * The tries ended without a server cart: a bag with lines and no totals has nothing more on its
+ * way, so it is marked failed (the bag page offers "Try again") rather than left "updating".
+ */
+export function markQuoteFailedIfUnpriced() {
+  const state = useCartStore.getState();
+  if (state.lines.length > 0 && state.totals == null) state.setQuoteFailed(true);
 }
 
 /** Queues one cart write. Resolves true when the server accepted it, false when it refused. */

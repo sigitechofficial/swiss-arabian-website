@@ -3,6 +3,7 @@
 import { useSavingsTotal } from "@/features/promotions/hooks/useGiftAwards";
 import { offersCoverDiscount } from "@/features/promotions/utils/moneySummaryRows";
 import { PageLoading } from "@/components/ui/PageLoading";
+import { BusyRows } from "@/components/ui/BusyContent";
 import { useRef, useState } from "react";
 import { LocaleLink } from "@/lib/i18n/LocaleLink";
 import { Minus, Plus, ShoppingBag } from "lucide-react";
@@ -117,6 +118,8 @@ export function CartPageView() {
     cartId,
     syncing,
     quotePending,
+    quoteFailed,
+    retryQuote,
     discount,
     shipDiscount,
     shipping,
@@ -368,20 +371,25 @@ export function CartPageView() {
                     ),
                   )}
                 />
-                {quotePending ? (
-                  <p className={cartHint} role="status">
-                    {copy("cart.page.updatingOffers")}
-                  </p>
-                ) : (
-                  <>
-                    <OnSaleNote />
-                  </>
-                )}
+                {quotePending ? null : <OnSaleNote />}
                 {/* Open from the start (owner, 2026-12-11: "yes"): the code fields are visible, not one folded line. */}
                 <CouponForm />
                 {quotePending ? null : <LoyaltyRedemptionEditor />}
                 <GiftCardForm />
-                {subtotal == null || total == null ? null : (
+                {subtotal == null || total == null ? (
+                  // No totals yet: a moving placeholder while the bag is priced, never a frozen
+                  // line; when pricing failed, say so and offer to try again (user, 2026-12-15).
+                  quoteFailed ? (
+                    <div className={cartHint} role="alert" data-quote-failed>
+                      <p className="m-0">{copy("cart.page.quoteFailed")}</p>
+                      <button type="button" className="mt-1 cursor-pointer border-0 bg-transparent p-0 font-semibold text-[var(--ink)] underline [font:inherit]" onClick={retryQuote}>
+                        {copy("tryAgain")}
+                      </button>
+                    </div>
+                  ) : quotePending ? (
+                    <BusyRows className={cartTotals} rows={4} status={copy("cart.page.updatingOffers")} />
+                  ) : null
+                ) : (
                   <>
                   {/* No end dates in the summary rows (owner): the totals read cleaner. */}
                   <AppliedCampaigns compact />

@@ -117,6 +117,14 @@ type CartState = {
   /** Optimistic edits are still being written to the API in the background. */
   syncing: boolean;
   setSyncing: (syncing: boolean) => void;
+  /**
+   * The last try to price the bag ended without a server cart (no connection, a server error), so
+   * the bag has lines but no totals and nothing more is on its way: the bag page says so and
+   * offers to try again, instead of "updating" for ever (user, 2026-12-15). Cleared by the next
+   * try and by any server cart. Never persisted.
+   */
+  quoteFailed: boolean;
+  setQuoteFailed: (failed: boolean) => void;
   addLine: (line: Omit<CartLine, "quantity"> & { quantity?: number }) => void;
   updateQuantity: (variantId: string, quantity: number) => void;
   removeLine: (variantId: string) => void;
@@ -158,8 +166,10 @@ export const useCartStore = create<CartState>()(
       pendingPayment: null,
       checkedAt: null,
       syncing: false,
+      quoteFailed: false,
 
-      setSyncing: (syncing) => set({ syncing }),
+      setSyncing: (syncing) => set(syncing ? { syncing, quoteFailed: false } : { syncing }),
+      setQuoteFailed: (quoteFailed) => set({ quoteFailed }),
 
       // Local edits clear the server `totals`: they're stale the moment a
       // line changes. Counts fall back to the lines; money waits for the next
@@ -335,6 +345,7 @@ export const useCartStore = create<CartState>()(
             validation: cart.validation ?? null,
             pendingPayment: cart.pendingPayment ?? null,
             checkedAt: Date.now(),
+            quoteFailed: false,
           };
         }),
 
