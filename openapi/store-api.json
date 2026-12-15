@@ -248,7 +248,11 @@
             "type": "array"
           },
           "inventorySummary": {
-            "additionalProperties": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/StorefrontInventorySummaryDto"
+              }
+            ],
             "nullable": true,
             "type": "object"
           },
@@ -267,7 +271,11 @@
             "type": "string"
           },
           "metadata": {
-            "additionalProperties": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/StorefrontCardMetadataDto"
+              }
+            ],
             "nullable": true,
             "type": "object"
           },
@@ -276,8 +284,12 @@
             "type": "string"
           },
           "priceSummary": {
-            "additionalProperties": true,
-            "description": "Prices in the market currency (offer price included)",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/StorefrontPriceSummaryDto"
+              }
+            ],
+            "description": "The price in the market currency, with its was-price and markdown",
             "nullable": true,
             "type": "object"
           },
@@ -1030,16 +1042,14 @@
           },
           "categories": {
             "items": {
-              "additionalProperties": true,
-              "type": "object"
+              "$ref": "#/components/schemas/StorefrontProductCategoryChipDto"
             },
             "nullable": true,
             "type": "array"
           },
           "collections": {
             "items": {
-              "additionalProperties": true,
-              "type": "object"
+              "$ref": "#/components/schemas/StorefrontProductCollectionChipDto"
             },
             "nullable": true,
             "type": "array"
@@ -1051,7 +1061,11 @@
             "$ref": "#/components/schemas/EarlyAccessWindowDto"
           },
           "inventorySummary": {
-            "additionalProperties": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/StorefrontInventorySummaryDto"
+              }
+            ],
             "nullable": true,
             "type": "object"
           },
@@ -1063,13 +1077,16 @@
           },
           "media": {
             "items": {
-              "additionalProperties": true,
-              "type": "object"
+              "$ref": "#/components/schemas/StorefrontProductMediaDto"
             },
             "type": "array"
           },
           "priceSummary": {
-            "additionalProperties": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/StorefrontPriceSummaryDto"
+              }
+            ],
             "nullable": true,
             "type": "object"
           },
@@ -1105,8 +1122,7 @@
           },
           "translations": {
             "items": {
-              "additionalProperties": true,
-              "type": "object"
+              "$ref": "#/components/schemas/StorefrontProductTranslationDto"
             },
             "type": "array"
           },
@@ -2724,6 +2740,16 @@
         ],
         "type": "object"
       },
+      "StorefrontCardMetadataDto": {
+        "properties": {
+          "locale": {
+            "example": "en",
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
       "StorefrontCatalogContextSummaryDto": {
         "properties": {
           "brandCode": {
@@ -3720,6 +3746,29 @@
         ],
         "type": "object"
       },
+      "StorefrontInventorySummaryDto": {
+        "properties": {
+          "availableQty": {
+            "description": "Null when unknown",
+            "nullable": true,
+            "type": "string"
+          },
+          "fewLeft": {
+            "description": "\"Only N left\" from the market's exact stock, else null",
+            "nullable": true,
+            "type": "number"
+          },
+          "hasAvailableInventory": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "availableQty",
+          "hasAvailableInventory",
+          "fewLeft"
+        ],
+        "type": "object"
+      },
       "StorefrontListingFiltersDto": {
         "properties": {
           "brand": {
@@ -3864,6 +3913,24 @@
         "required": [
           "field",
           "direction"
+        ],
+        "type": "object"
+      },
+      "StorefrontMarkdownDto": {
+        "properties": {
+          "compareAtPrice": {
+            "example": "300.00",
+            "type": "string"
+          },
+          "percentOff": {
+            "description": "Whole percent off",
+            "example": 20,
+            "type": "number"
+          }
+        },
+        "required": [
+          "compareAtPrice",
+          "percentOff"
         ],
         "type": "object"
       },
@@ -4630,6 +4697,46 @@
         },
         "type": "object"
       },
+      "StorefrontPriceSummaryDto": {
+        "properties": {
+          "compareAtPrice": {
+            "description": "The market's was-price, only when above the price",
+            "nullable": true,
+            "type": "string"
+          },
+          "currencyCode": {
+            "example": "AED",
+            "nullable": true,
+            "type": "string"
+          },
+          "hasValidPrice": {
+            "type": "boolean"
+          },
+          "markdown": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/StorefrontMarkdownDto"
+              }
+            ],
+            "nullable": true,
+            "type": "object"
+          },
+          "price": {
+            "description": "In the market currency; null when the SKU has no valid price",
+            "example": "240.00",
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "required": [
+          "price",
+          "currencyCode",
+          "hasValidPrice",
+          "compareAtPrice",
+          "markdown"
+        ],
+        "type": "object"
+      },
       "StorefrontProductCardDto": {
         "properties": {
           "badges": {
@@ -4700,7 +4807,11 @@
             "type": "array"
           },
           "inventorySummary": {
-            "additionalProperties": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/StorefrontInventorySummaryDto"
+              }
+            ],
             "nullable": true,
             "type": "object"
           },
@@ -4719,7 +4830,11 @@
             "type": "string"
           },
           "metadata": {
-            "additionalProperties": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/StorefrontCardMetadataDto"
+              }
+            ],
             "nullable": true,
             "type": "object"
           },
@@ -4728,8 +4843,12 @@
             "type": "string"
           },
           "priceSummary": {
-            "additionalProperties": true,
-            "description": "Prices in the market currency (offer price included)",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/StorefrontPriceSummaryDto"
+              }
+            ],
+            "description": "The price in the market currency, with its was-price and markdown",
             "nullable": true,
             "type": "object"
           },
@@ -4859,6 +4978,68 @@
         ],
         "type": "object"
       },
+      "StorefrontProductCategoryChipDto": {
+        "properties": {
+          "categoryId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "code": {
+            "type": "string"
+          },
+          "isPrimary": {
+            "description": "The product's main category",
+            "type": "boolean"
+          },
+          "name": {
+            "nullable": true,
+            "type": "string"
+          },
+          "slug": {
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "required": [
+          "categoryId",
+          "code",
+          "name",
+          "slug",
+          "isPrimary"
+        ],
+        "type": "object"
+      },
+      "StorefrontProductCollectionChipDto": {
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "collectionId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "isFeatured": {
+            "type": "boolean"
+          },
+          "name": {
+            "description": "In the requested language (else the default name)",
+            "nullable": true,
+            "type": "string"
+          },
+          "slug": {
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "required": [
+          "collectionId",
+          "code",
+          "name",
+          "slug",
+          "isFeatured"
+        ],
+        "type": "object"
+      },
       "StorefrontProductDetailPayloadDto": {
         "properties": {
           "bottleColor": {
@@ -4874,7 +5055,9 @@
             "type": "string"
           },
           "customMetafields": {
-            "additionalProperties": true,
+            "additionalProperties": {
+              "type": "string"
+            },
             "description": "Same map as pdpMetafields",
             "type": "object"
           },
@@ -4892,11 +5075,6 @@
             "description": "Kept out of search and the sitemap (noindex,follow)",
             "type": "boolean"
           },
-          "metadata": {
-            "additionalProperties": true,
-            "nullable": true,
-            "type": "object"
-          },
           "name": {
             "description": "In the request's language",
             "type": "string"
@@ -4905,8 +5083,10 @@
             "$ref": "#/components/schemas/StorefrontOfferBannersDto"
           },
           "pdpMetafields": {
-            "additionalProperties": true,
-            "description": "Product page metafields",
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "Product page metafields, all text (a JSON metafield is JSON text)",
             "type": "object"
           },
           "prVideo": {
@@ -5048,6 +5228,42 @@
         ],
         "type": "object"
       },
+      "StorefrontProductMediaDto": {
+        "properties": {
+          "altText": {
+            "nullable": true,
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "mediaType": {
+            "enum": [
+              "IMAGE",
+              "VIDEO",
+              "DOCUMENT",
+              "OTHER"
+            ],
+            "type": "string"
+          },
+          "sortOrder": {
+            "type": "number"
+          },
+          "url": {
+            "description": "Public address",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "url",
+          "altText",
+          "sortOrder",
+          "mediaType"
+        ],
+        "type": "object"
+      },
       "StorefrontProductPageDto": {
         "properties": {
           "blockReasons": {
@@ -5064,16 +5280,14 @@
           },
           "categories": {
             "items": {
-              "additionalProperties": true,
-              "type": "object"
+              "$ref": "#/components/schemas/StorefrontProductCategoryChipDto"
             },
             "nullable": true,
             "type": "array"
           },
           "collections": {
             "items": {
-              "additionalProperties": true,
-              "type": "object"
+              "$ref": "#/components/schemas/StorefrontProductCollectionChipDto"
             },
             "nullable": true,
             "type": "array"
@@ -5082,7 +5296,11 @@
             "$ref": "#/components/schemas/StorefrontCatalogContextSummaryDto"
           },
           "inventorySummary": {
-            "additionalProperties": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/StorefrontInventorySummaryDto"
+              }
+            ],
             "nullable": true,
             "type": "object"
           },
@@ -5094,13 +5312,16 @@
           },
           "media": {
             "items": {
-              "additionalProperties": true,
-              "type": "object"
+              "$ref": "#/components/schemas/StorefrontProductMediaDto"
             },
             "type": "array"
           },
           "priceSummary": {
-            "additionalProperties": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/StorefrontPriceSummaryDto"
+              }
+            ],
             "nullable": true,
             "type": "object"
           },
@@ -5136,8 +5357,7 @@
           },
           "translations": {
             "items": {
-              "additionalProperties": true,
-              "type": "object"
+              "$ref": "#/components/schemas/StorefrontProductTranslationDto"
             },
             "type": "array"
           },
@@ -5182,8 +5402,7 @@
           },
           "customSections": {
             "items": {
-              "additionalProperties": true,
-              "type": "object"
+              "$ref": "#/components/schemas/StorefrontSeoCustomSectionDto"
             },
             "type": "array"
           },
@@ -5192,10 +5411,9 @@
           },
           "marketOverrides": {
             "additionalProperties": {
-              "additionalProperties": true,
-              "type": "object"
+              "$ref": "#/components/schemas/StorefrontSeoFieldBagDto"
             },
-            "description": "Market code → its SEO overrides",
+            "description": "Market id → its SEO overrides",
             "type": "object"
           },
           "ogDescription": {
@@ -5224,13 +5442,13 @@
             "type": "boolean"
           },
           "schemaOverride": {
+            "description": "Full JSON-LD text that replaces the generated data",
             "type": "string"
           },
           "schemas": {
             "description": "JSON-LD blocks",
             "items": {
-              "additionalProperties": true,
-              "type": "object"
+              "$ref": "#/components/schemas/StorefrontSeoSchemaEntryDto"
             },
             "type": "array"
           },
@@ -5256,6 +5474,50 @@
             "type": "string"
           }
         },
+        "required": [
+          "marketOverrides"
+        ],
+        "type": "object"
+      },
+      "StorefrontProductTranslationDto": {
+        "properties": {
+          "description": {
+            "nullable": true,
+            "type": "string"
+          },
+          "locale": {
+            "example": "en",
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "seoDescription": {
+            "nullable": true,
+            "type": "string"
+          },
+          "seoTitle": {
+            "nullable": true,
+            "type": "string"
+          },
+          "shortDescription": {
+            "nullable": true,
+            "type": "string"
+          },
+          "slug": {
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "required": [
+          "locale",
+          "name",
+          "shortDescription",
+          "description",
+          "slug",
+          "seoTitle",
+          "seoDescription"
+        ],
         "type": "object"
       },
       "StorefrontRangeCollectionDto": {
@@ -5421,6 +5683,179 @@
           "variantId",
           "variantName",
           "sku"
+        ],
+        "type": "object"
+      },
+      "StorefrontSeoCustomFieldDto": {
+        "properties": {
+          "fieldType": {
+            "example": "short_text",
+            "type": "string"
+          },
+          "helpText": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "key": {
+            "description": "Machine key",
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "outputMapping": {
+            "example": "extension",
+            "type": "string"
+          },
+          "selectOptions": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "value": {
+            "description": "Stored as text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "key",
+          "value"
+        ],
+        "type": "object"
+      },
+      "StorefrontSeoCustomSectionDto": {
+        "properties": {
+          "fields": {
+            "items": {
+              "$ref": "#/components/schemas/StorefrontSeoCustomFieldDto"
+            },
+            "type": "array"
+          },
+          "id": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "fields"
+        ],
+        "type": "object"
+      },
+      "StorefrontSeoFieldBagDto": {
+        "properties": {
+          "canonicalUrl": {
+            "type": "string"
+          },
+          "customSections": {
+            "items": {
+              "$ref": "#/components/schemas/StorefrontSeoCustomSectionDto"
+            },
+            "type": "array"
+          },
+          "description": {
+            "type": "string"
+          },
+          "ogDescription": {
+            "type": "string"
+          },
+          "ogImage": {
+            "type": "string"
+          },
+          "ogImageAlt": {
+            "type": "string"
+          },
+          "ogTitle": {
+            "type": "string"
+          },
+          "ogType": {
+            "type": "string"
+          },
+          "ogUrl": {
+            "type": "string"
+          },
+          "robots": {
+            "example": "index,follow",
+            "type": "string"
+          },
+          "schemaEnabled": {
+            "type": "boolean"
+          },
+          "schemaOverride": {
+            "description": "Full JSON-LD text that replaces the generated data",
+            "type": "string"
+          },
+          "schemas": {
+            "description": "JSON-LD blocks",
+            "items": {
+              "$ref": "#/components/schemas/StorefrontSeoSchemaEntryDto"
+            },
+            "type": "array"
+          },
+          "slug": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "twitterCard": {
+            "type": "string"
+          },
+          "twitterDescription": {
+            "type": "string"
+          },
+          "twitterImage": {
+            "type": "string"
+          },
+          "twitterImageAlt": {
+            "type": "string"
+          },
+          "twitterTitle": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "StorefrontSeoSchemaEntryDto": {
+        "properties": {
+          "data": {
+            "additionalProperties": true,
+            "description": "The JSON-LD body (any JSON object)",
+            "type": "object"
+          },
+          "enabled": {
+            "type": "boolean"
+          },
+          "id": {
+            "type": "string"
+          },
+          "mode": {
+            "description": "guided or json editor",
+            "example": "guided",
+            "type": "string"
+          },
+          "source": {
+            "description": "generated, default or custom",
+            "example": "custom",
+            "type": "string"
+          },
+          "type": {
+            "description": "schema.org type",
+            "example": "Product",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "type",
+          "enabled"
         ],
         "type": "object"
       },
@@ -6233,7 +6668,11 @@
             "type": "array"
           },
           "inventorySummary": {
-            "additionalProperties": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/StorefrontInventorySummaryDto"
+              }
+            ],
             "nullable": true,
             "type": "object"
           },
@@ -6246,13 +6685,12 @@
           "isVisible": {
             "type": "boolean"
           },
-          "metadata": {
-            "additionalProperties": true,
-            "nullable": true,
-            "type": "object"
-          },
           "priceSummary": {
-            "additionalProperties": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/StorefrontPriceSummaryDto"
+              }
+            ],
             "nullable": true,
             "type": "object"
           },
