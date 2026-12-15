@@ -410,7 +410,7 @@ function BrandMark({ code }: { code: string }) {
     );
   }
   return (
-    <span className="grid h-5 min-w-8 place-items-center rounded-[3px] border border-[#e4e0d8] bg-white px-1 text-caption font-semibold text-[var(--ink-2,#5b5148)]" dir="ltr">
+    <span className="grid h-5 min-w-8 place-items-center rounded-[3px] border border-[var(--line)] bg-white px-1 text-caption font-semibold text-[var(--ink-2)]" dir="ltr">
       {cardBrandName(code)}
     </span>
   );
