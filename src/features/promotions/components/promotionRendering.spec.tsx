@@ -530,4 +530,30 @@ describe("free delivery named by its method only in a language that has that sen
     expect(screen.getByText(/more for free Livraison standard/)).toBeInTheDocument();
     expect(document.querySelector("[data-delivery-method]")).toBeNull();
   });
+
+  it("free delivery on the market's standard method (the bag's estimate) is not named: \"free shipping\"", () => {
+    methodBag();
+    const store = useCartStore.getState();
+    useCartStore.setState({ totals: { ...(store.totals ?? {}), shippingMethodCode: "STANDARD" } as typeof store.totals });
+    const block = applicable.data as { freeDelivery: Record<string, unknown> };
+    block.freeDelivery = { ...block.freeDelivery, state: "UNLOCKED", remaining: 0, spent: 260, progressPercent: 100 };
+    render(<PromotionUnlockNote />);
+    expect(screen.getByText("You've unlocked free shipping")).toBeInTheDocument();
+    expect(screen.queryByText(/Livraison standard/)).toBeNull();
+    useCartStore.setState({ totals: store.totals });
+  });
+
+  it("unlocked in English, with the messages the browser gets (none): one sentence, no tick, no second line", () => {
+    methodBag();
+    const block = applicable.data as { freeDelivery: Record<string, unknown> };
+    block.freeDelivery = { ...block.freeDelivery, state: "UNLOCKED", remaining: 0, spent: 260, progressPercent: 100 };
+    render(
+      <ShopLocaleProvider locale="en" messages={{}}>
+        <PromotionUnlockNote />
+      </ShopLocaleProvider>,
+    );
+    expect(screen.getByText("You've unlocked free Livraison standard")).toBeInTheDocument();
+    expect(document.querySelector("[data-delivery-method]")).toBeNull();
+    expect(document.querySelector("[data-free] .inline-grid")).toBeNull();
+  });
 });

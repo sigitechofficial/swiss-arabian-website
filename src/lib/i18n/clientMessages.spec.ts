@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import en from "@/messages/en.json";
-import { createTranslator, loadClientMessages, loadMessages } from "./messages";
+import { createTranslator, hasOwnText, loadClientMessages, loadMessages } from "./messages";
 
 describe("wording sent to the browser (UAE-G841)", () => {
   it("sends nothing for English: the browser has English in its bundle", async () => {
@@ -20,5 +20,19 @@ describe("wording sent to the browser (UAE-G841)", () => {
         server(key as keyof typeof en, { count: 2, name: "x", label: "y" }),
       );
     }
+  });
+});
+
+describe("hasOwnText with the browser's messages (user, 2026-12-15)", () => {
+  it("English has its own sentences although the browser is sent none", async () => {
+    const sent = await loadClientMessages("en");
+    expect(hasOwnText("en", sent, "promotions.qualify.freeMethodUnlocked")).toBe(true);
+    expect(hasOwnText("en", sent, "no.such.key")).toBe(false);
+  });
+
+  it("another language has its own text only where it was translated", async () => {
+    const sent = await loadClientMessages("ar");
+    expect(hasOwnText("ar", sent, "promotions.qualify.freeShippingUnlocked")).toBe(true);
+    expect(hasOwnText("ar", sent, "promotions.qualify.freeMethodUnlocked")).toBe(false);
   });
 });

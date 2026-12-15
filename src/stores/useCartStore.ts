@@ -60,6 +60,12 @@ type CartTotals = {
    * `total`): the bag names it "Standard delivery". False: no estimate (delivery at checkout).
    */
   shippingEstimated?: boolean;
+  /**
+   * The code of the market's standard delivery method the estimate prices (the server's
+   * `deliveryEstimate.methodCode`); null without an estimate. Free delivery on this method needs
+   * no method name (user, 2026-12-15).
+   */
+  shippingMethodCode?: string | null;
   tax: number;
   /**
    * Market tax label (VAT) and whether prices already include it. Optional:
@@ -279,6 +285,7 @@ export const useCartStore = create<CartState>()(
             merchandiseNet: cart.merchandiseNetEstimate != null ? Number(cart.merchandiseNetEstimate) : null,
             shipping: Number(cart.shippingEstimate ?? "0"),
             shippingEstimated: cart.deliveryEstimate != null,
+            shippingMethodCode: cart.deliveryEstimate?.methodCode ?? null,
             tax: Number(cart.taxEstimate ?? "0"),
             // No English fallback here: the summary words "VAT" in the page's language.
             taxLabel: cart.context?.taxDisplay?.taxLabel || undefined,

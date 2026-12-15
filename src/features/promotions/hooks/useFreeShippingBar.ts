@@ -40,6 +40,8 @@ export function useFreeShippingBar() {
     currency,
     snapshot,
     offers: data?.offers ?? [],
+    /** The market's standard delivery method (the bag's estimate), when the server sent it. */
+    standardMethodCode: totals?.shippingMethodCode ?? null,
     quotePending,
     /** UAE-G1075: offer goals count another total in this bag (a code): say what this one counts. */
     basesDiffer: Boolean(data?.basesDiffer),

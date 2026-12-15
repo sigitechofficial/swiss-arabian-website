@@ -22,7 +22,6 @@ import {
   shipMoreSummary,
   shipTrack,
   shipVariant,
-  shipWhoopCheck,
 } from "@/styles/cartChrome";
 
 /** Notes shown before "Show N more notes". */
@@ -54,6 +53,7 @@ export function PromotionUnlockNote({
     snapshot,
     offers,
     basesDiffer,
+    standardMethodCode,
   } = useFreeShippingBar();
   const t = useShopCopy();
   const hasOwn = useShopHasOwnText();
@@ -99,9 +99,11 @@ export function PromotionUnlockNote({
   const variant = shipVariant(surface);
   const classes = barOnly ? shipBarInline : shipBarClass(variant);
 
-  // The delivery method's own threshold names the method ("free Standard delivery"): another
-  // method may still charge (UAE-G449).
-  const method = freeDelivery.source === "METHOD_THRESHOLD" ? freeDelivery.method : null;
+  // The delivery method's own threshold names the method ("free Express delivery"): another
+  // method may still charge (UAE-G449). Not the market's standard method, the one the bag already
+  // prices: "free shipping" says it (user, 2026-12-15: "don't need to say standard").
+  const thresholdMethod = freeDelivery.source === "METHOD_THRESHOLD" ? freeDelivery.method : null;
+  const method = thresholdMethod && thresholdMethod.code !== standardMethodCode ? thresholdMethod : null;
   // The sentence naming the method only where this language has it; otherwise the plain sentence,
   // whole, and the method's name on its own line (B13-6: "توصيل عادي Spend … more for free").
   const spendKey = method
@@ -138,9 +140,6 @@ export function PromotionUnlockNote({
         // reads like the other goals: the delivery icon well and kind (owner 2026-12-13).
         <BagGoalFrame on={barOnly} label={t("promo.tag.delivery")}>
           <div className="flex items-center gap-2">
-            {unlocked ? (
-              <span className={`${shipWhoopCheck} shrink-0`} aria-hidden="true" />
-            ) : null}
             <p className={`${shipCopy[variant]} ${unlocked ? shipCopyFree : ""} m-0! min-w-0 flex-1 ${barOnly ? "" : "line-clamp-2"} text-label! leading-[18px]! font-normal!`}>
               {unlocked ? unlockedCopy : barCopy}
               {methodNote ? (

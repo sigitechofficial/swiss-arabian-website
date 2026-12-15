@@ -458,15 +458,13 @@ export const shipTrack = {
 
 export const shipFill = {
   drawer:
-    "relative h-full w-0 origin-left rounded-[inherit] bg-[var(--copper,#8c4435)] transition-[width,background-color] duration-[350ms] ease-[ease] group-data-[free]/ship:bg-[linear-gradient(to_right,#1e6a3c_0%,#3aa05a_48%,#c9a227_78%,#2f7d4a_100%)] rtl:group-data-[free]/ship:bg-[linear-gradient(to_left,#1e6a3c_0%,#3aa05a_48%,#c9a227_78%,#2f7d4a_100%)] group-data-[whoop]/ship:animate-ship-whoop-bar group-data-[whoop]/ship:after:absolute group-data-[whoop]/ship:after:inset-0 group-data-[whoop]/ship:after:animate-ship-whoop-shine group-data-[whoop]/ship:after:rounded-[inherit] group-data-[whoop]/ship:after:bg-[linear-gradient(105deg,transparent_28%,rgba(255,248,230,0.7)_50%,transparent_72%)] motion-reduce:animate-none motion-reduce:after:hidden",
+    "relative h-full w-0 origin-left rounded-[inherit] bg-[var(--copper,#8c4435)] transition-[width,background-color] duration-[350ms] ease-[ease] group-data-[free]/ship:bg-[#2f7d4a] group-data-[whoop]/ship:animate-ship-whoop-bar group-data-[whoop]/ship:after:absolute group-data-[whoop]/ship:after:inset-0 group-data-[whoop]/ship:after:animate-ship-whoop-shine group-data-[whoop]/ship:after:rounded-[inherit] group-data-[whoop]/ship:after:bg-[linear-gradient(105deg,transparent_28%,rgba(255,248,230,0.7)_50%,transparent_72%)] motion-reduce:animate-none motion-reduce:after:hidden",
   banner:
     "h-full w-0 rounded-[inherit] bg-[var(--copper)] transition-[width] duration-[350ms] ease-[var(--ease,ease)] group-data-[free]/ship:bg-[#2f7d4a]",
   checkout:
     "h-full rounded-[inherit] bg-[var(--copper)] transition-[width,background-color] duration-[350ms] ease-[var(--ease,ease)] group-data-[free]/ship:bg-[#2f7d4a]",
 } as const;
 
-export const shipWhoopCheck =
-  "inline-grid size-[18px] shrink-0 place-items-center rounded-full bg-[#2f7d4a] text-white shadow-[0_0_0_3px_rgba(47,125,74,0.16)] before:h-1 before:w-2 before:translate-x-px before:-translate-y-px before:-rotate-45 before:border-b-2 before:border-l-2 before:border-white before:content-[''] group-data-[whoop]/ship:animate-ship-whoop-check motion-reduce:animate-none";
 
 export type ShipVariant = keyof typeof shipCopy;
 

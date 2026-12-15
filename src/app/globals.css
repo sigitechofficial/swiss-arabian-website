@@ -261,7 +261,6 @@ html[data-script="Arab"] {
   --animate-cart-confetti: cart-confetti-fly 1.55s cubic-bezier(0.16, 0.72, 0.28, 1) forwards;
   --animate-cart-popper: cart-popper-pop 1.9s cubic-bezier(0.22, 1.4, 0.36, 1) forwards;
   --animate-ship-whoop-msg: ship-whoop-msg 0.9s cubic-bezier(0.22, 1.55, 0.36, 1);
-  --animate-ship-whoop-check: ship-whoop-check 0.7s cubic-bezier(0.22, 1.65, 0.36, 1);
   --animate-ship-whoop-bar: ship-whoop-bar 1.05s cubic-bezier(0.18, 1.4, 0.32, 1);
   --animate-ship-whoop-shine: ship-whoop-shine 1.15s ease;
   --animate-ship-whoop-track: ship-whoop-track 1.05s ease;
@@ -365,11 +364,6 @@ html[data-script="Arab"] {
   42% { transform: translateY(-5px) scale(1.14); opacity: 1; color: var(--sa-celebrate-green); filter: brightness(1.2); }
   68% { transform: translateY(1px) scale(0.98); }
   100% { transform: none; opacity: 1; color: var(--sa-celebrate-green); filter: none; }
-}
-@keyframes ship-whoop-check {
-  0% { transform: scale(0.2); opacity: 0; }
-  55% { transform: scale(1.28); opacity: 1; }
-  100% { transform: none; opacity: 1; }
 }
 @keyframes ship-whoop-bar {
   0% { filter: brightness(1); transform: scaleX(0.9); }

@@ -219,9 +219,12 @@ export function hasOwnText(
   key: string,
   english: Record<string, MessageValue | undefined> = ENGLISH,
 ): boolean {
+  // English first: the browser is sent no English messages (its bundle has them, UAE-G841), so an
+  // empty dictionary must not read as "English lacks this sentence" (user, 2026-12-15: "You've
+  // unlocked free shipping" with the method on a second line, in English).
+  if (locale.toLowerCase().split("-")[0] === "en") return english[key] !== undefined || messages[key] !== undefined;
   const own = messages[key];
   if (own === undefined) return false;
-  if (locale.toLowerCase().split("-")[0] === "en") return true;
   return !sameValue(own, english[key]);
 }
 
