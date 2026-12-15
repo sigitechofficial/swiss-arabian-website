@@ -64,6 +64,8 @@ export function usePaymobCardForm({
             disablePay: true,
             showSaveCard: false,
             forceSaveCard: false,
+            // No "Powered by paymob" under the form: shoppers never see the gateway (D201).
+            showPaymobLogo: false,
             cardValidationChanged: (isValid) => {
               if (!cancelled) setCardValid(isValid);
             },

@@ -9,3 +9,6 @@
 
 # Binary assets
 *.{png,jpg,jpeg,gif,ico,webp,avif,pdf,woff,woff2,eot,ttf,otf,mp4,webm} binary
+
+# Third-party files kept byte for byte: the page checks them against a pinned hash (D217)
+public/assets/payments/paymob-pixel/** -text

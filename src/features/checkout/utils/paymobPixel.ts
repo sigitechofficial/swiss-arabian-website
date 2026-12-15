@@ -1,7 +1,22 @@
 /** Paymob Pixel (the card form Paymob draws into an element of ours). */
 
-/** Pinned so a floating @latest release cannot change checkout under us. */
-export const PAYMOB_PIXEL_SRC = "https://cdn.jsdelivr.net/npm/paymob-pixel@1.2.10/main.js";
+/**
+ * The Pixel release checkout uses. Pinned, so a new release cannot change checkout under us.
+ * To move to another release: `node scripts/vendor-paymob-pixel.mjs <version>`, then update both
+ * constants below (the script prints them).
+ */
+export const PAYMOB_PIXEL_VERSION = "1.2.10";
+
+/**
+ * Served from our own site (public/assets/payments/paymob-pixel), not a public CDN (D217). The file
+ * is 1.9 MB; from cdn.jsdelivr.net it once took 62 s and checkout showed "the card form didn't
+ * load". Our own address is the same host as the page, so its speed and uptime are ours. Copied
+ * unchanged from Paymob's npm package (registry integrity checked by the script).
+ */
+export const PAYMOB_PIXEL_SRC = `/assets/payments/paymob-pixel/${PAYMOB_PIXEL_VERSION}/main.js`;
+
+/** Subresource integrity of that file: the browser refuses it if a single byte differs. */
+export const PAYMOB_PIXEL_INTEGRITY = "sha384-F6sDU0VqY19wOdum9m+x9Lu0Oofjx2ax27IPa0oqPYGRQutGaPhkF53XjJmu/aWm";
 
 export interface PaymobPixelOptions {
   publicKey: string;
@@ -11,6 +26,12 @@ export interface PaymobPixelOptions {
   disablePay?: boolean;
   showSaveCard?: boolean;
   forceSaveCard?: boolean;
+  /**
+   * Pixel's own "Powered by paymob" line under the card form; on unless false. Not in Paymob's
+   * README, read from the 1.2.10 source (`showPaymobLogo: e.showPaymobLogo ?? true`). Always
+   * false: shoppers never see the gateway (D201).
+   */
+  showPaymobLogo?: boolean;
   cardValidationChanged?: (isValid: boolean) => void;
   beforePaymentComplete?: () => Promise<boolean>;
   afterPaymentComplete?: (response: unknown) => Promise<void> | void;
@@ -29,46 +50,52 @@ export function resetPaymobPixel(): void {
   document.querySelector("script[data-paymob-pixel]")?.remove();
 }
 
-/** Adds the Pixel script once and waits (15 s at most) for `window.Pixel`. */
+/**
+ * Adds the Pixel script once and waits for it. Resolves when the script has run and
+ * `window.Pixel` exists; rejects only when the script cannot load (network error, wrong file).
+ * No deadline: a slow download still arrives, and the card form then appears by itself. Before,
+ * a 15 s deadline turned a slow download into a failure for good (D217). The page's own limit
+ * (CARD_FORM_LIMIT_MS) tells the shopper it is taking long, without stopping the load.
+ */
 export function loadPaymobPixel(): { promise: Promise<void>; cancel: () => void } {
   if (typeof window === "undefined" || window.Pixel) {
     return { promise: Promise.resolve(), cancel: () => undefined };
   }
 
-  let existing = document.querySelector<HTMLScriptElement>("script[data-paymob-pixel]");
-  if (!existing) {
-    const script = document.createElement("script");
+  let script = document.querySelector<HTMLScriptElement>("script[data-paymob-pixel]");
+  if (!script) {
+    script = document.createElement("script");
     script.src = PAYMOB_PIXEL_SRC;
+    script.integrity = PAYMOB_PIXEL_INTEGRITY;
     script.type = "module";
     script.async = true;
-    script.dataset.paymobPixel = "true";
-    document.head.appendChild(script);
-    existing = script;
+    script.dataset.paymobPixel = "loading";
+    const tag = script;
+    tag.addEventListener("load", () => (tag.dataset.paymobPixel = "loaded"), { once: true });
+    tag.addEventListener("error", () => (tag.dataset.paymobPixel = "failed"), { once: true });
+    document.head.appendChild(tag);
   }
 
-  let timer = 0;
-  const cancel = () => window.clearInterval(timer);
+  const tag = script;
+  let stop = () => undefined as void;
   const promise = new Promise<void>((resolve, reject) => {
-    const started = Date.now();
-    existing?.addEventListener(
-      "error",
-      () => {
-        cancel();
-        reject(new Error("Paymob Pixel did not load"));
-      },
-      { once: true },
-    );
-    timer = window.setInterval(() => {
-      if (window.Pixel) {
-        cancel();
-        resolve();
-        return;
-      }
-      if (Date.now() - started > 15_000) {
-        cancel();
-        reject(new Error("Paymob Pixel did not load"));
-      }
-    }, 50);
+    const settle = () => {
+      if (tag.dataset.paymobPixel === "loading") return false;
+      if (tag.dataset.paymobPixel === "loaded" && window.Pixel) resolve();
+      else reject(new Error("Paymob Pixel did not load"));
+      return true;
+    };
+    if (settle()) return;
+    const onDone = () => {
+      stop();
+      settle();
+    };
+    tag.addEventListener("load", onDone);
+    tag.addEventListener("error", onDone);
+    stop = () => {
+      tag.removeEventListener("load", onDone);
+      tag.removeEventListener("error", onDone);
+    };
   });
-  return { promise, cancel };
+  return { promise, cancel: () => stop() };
 }

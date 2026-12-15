@@ -13,7 +13,8 @@ import { setInlineCardFormStatus } from "../utils/inlineCardState";
  * the checkout's submit places the order, then fires `sa-inline-pay`, which
  * this hook turns into Pixel's `payFromOutside`). When Pixel reports the
  * payment complete, the platform is polled and a paid order opens the
- * confirmation. `failed`: the SDK could not load or start. `ready`: Pixel's card
+ * confirmation. `failed`: the SDK could not load or start, or is not ready after
+ * CARD_FORM_LIMIT_MS (it clears when a late form arrives). `ready`: Pixel's card
  * form has loaded in `elementId` (until then the page shows placeholder fields).
  */
 export function useInlinePaymobCard({
@@ -68,6 +69,8 @@ export function useInlinePaymobCard({
             disablePay: true,
             showSaveCard: false,
             forceSaveCard: false,
+            // No "Powered by paymob" under the form: shoppers never see the gateway (D201).
+            showPaymobLogo: false,
             beforePaymentComplete: async () => true,
             afterPaymentComplete: async () => {
               const id = currentOrderId();
@@ -103,12 +106,17 @@ export function useInlinePaymobCard({
   }, [orderId]);
 
   const ready = readyKey === formKey;
-  // Still not ready after the limit: it failed, and says so (the form sat on "Loading" for 20 s on dev).
+  // Still not ready after the limit: say so, with a way on (the form sat on "Loading" for 20 s on
+  // dev). The load goes on: a slow script that arrives later still shows the form, and the
+  // message goes away (D217: it took 62 s once, and the page stayed "didn't load" for good).
+  // Which form went over the limit: a new form (Try again, another session) starts its own count.
+  const [overLimitKey, setOverLimitKey] = useState<string | null>(null);
   useEffect(() => {
-    if (ready || failed) return;
-    const timer = window.setTimeout(() => setFailed(true), CARD_FORM_LIMIT_MS);
+    if (ready) return;
+    const timer = window.setTimeout(() => setOverLimitKey(formKey), CARD_FORM_LIMIT_MS);
     return () => window.clearTimeout(timer);
-  }, [ready, failed, formKey]);
+  }, [ready, formKey]);
+  const shownFailed = !ready && (failed || overLimitKey === formKey);
   const retry = () => {
     resetPaymobPixel();
     setFailed(false);
@@ -117,14 +125,17 @@ export function useInlinePaymobCard({
   };
   // The page's Pay and the order placement wait for this form (tester HIGH 1, 2026-12-12).
   useEffect(() => {
-    setInlineCardFormStatus(failed ? "failed" : ready ? "ready" : "loading");
-  }, [failed, ready]);
+    setInlineCardFormStatus(shownFailed ? "failed" : ready ? "ready" : "loading");
+  }, [shownFailed, ready]);
   useEffect(() => () => setInlineCardFormStatus(null), []);
 
-  return { failed, ready, retry };
+  return { failed: shownFailed, ready, retry };
 }
 
-/** Longest the card form may take to load before it counts as failed (tester 2026-12-12). */
+/**
+ * How long the card form may take before the shopper is told it did not load, with Try again and
+ * the other ways to pay (tester 2026-12-12). The load itself goes on (D217).
+ */
 export const CARD_FORM_LIMIT_MS = 15_000;
 
 /** Longest the real card form stays hidden behind the placeholder, whatever the signals say. */
