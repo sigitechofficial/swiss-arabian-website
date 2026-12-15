@@ -70,7 +70,7 @@ export function ChatBag({ accent }: { accent: AccentClass }) {
                 <div className={drawerLineTop}>
                   <p className={drawerLineName}>
                     {href ? (
-                      <LocaleLink href={href} className="text-inherit no-underline hover:text-[var(--copper,#8c4435)]">
+                      <LocaleLink href={href} className="text-inherit no-underline hover:text-copper">
                         {line.title}
                       </LocaleLink>
                     ) : (

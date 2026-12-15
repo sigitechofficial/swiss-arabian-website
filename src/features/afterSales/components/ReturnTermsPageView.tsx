@@ -3,7 +3,7 @@
 import { CheckoutStateShell } from "@/features/checkout/components/CheckoutStateShell";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import { checkoutNote } from "@/styles/checkoutChrome";
-import { pageTitle } from "@/styles/shopChrome";
+import { pageTitle, surfaceCard } from "@/styles/shopChrome";
 import { useMarketReturnTerms } from "../hooks/useMarketReturnTerms";
 import { ReturnsPolicyList } from "./ReturnsPolicySummary";
 
@@ -28,7 +28,8 @@ export function ReturnTermsPageView() {
         </header>
         <section
           aria-busy={policy.isLoading}
-          className="border border-sa-border bg-section-soft p-4 sm:p-6"
+          // The shop's content card (white, rounded, soft shadow), as the bag and checkout summaries.
+          className={`${surfaceCard} p-5 sm:p-7`}
         >
           {policy.data ? (
             <ReturnsPolicyList policy={policy.data} />

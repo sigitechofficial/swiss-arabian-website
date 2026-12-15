@@ -114,3 +114,10 @@ export const catalogOfferTile =
 export const searchProductGrid = `${productGrid} ![grid-template-columns:repeat(4,minmax(0,1fr))] max-[1080px]:![grid-template-columns:repeat(3,minmax(0,1fr))] max-[720px]:![grid-template-columns:repeat(2,minmax(0,1fr))]`;
 
 export const offerProductGrid = `${productGrid} ![grid-template-columns:repeat(auto-fill,minmax(min(100%,200px),1fr))]`;
+
+/**
+ * The shop's content card: white on the cream page, the large corner radius and the soft shadow of
+ * the bag and checkout summaries, so a block of content reads apart from the page (user,
+ * 2026-12-15: return terms "exact same as we have on other pages").
+ */
+export const surfaceCard = "rounded-[var(--radius-lg,4px)] bg-white shadow-[0_8px_28px_rgba(0,0,0,0.04)]";
