@@ -109,6 +109,12 @@ const nextConfig = (phase: string): NextConfig => ({
         source: "/fonts/:path*",
         headers: [{ key: "Access-Control-Allow-Origin", value: "*" }],
       },
+      // Paymob's card script, served by us (D217). Its folder is its version and the page checks
+      // its hash, so browsers may keep it for a year: a new release is a new address.
+      {
+        source: "/assets/payments/paymob-pixel/:version/:file*",
+        headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }],
+      },
     ];
   },
   images: {
