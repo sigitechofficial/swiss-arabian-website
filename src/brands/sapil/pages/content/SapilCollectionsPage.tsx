@@ -83,7 +83,7 @@ export function SapilCollectionsPage({
                 </span>
                 <span
                   aria-hidden="true"
-                  className="absolute end-[22px] bottom-[22px] w-[48px] h-[48px] rounded-full bg-sapil-white grid place-items-center text-[18px] [transition:transform_.4s_var(--sapil-ease)] group-hover/col:[transform:rotate(-45deg)] rtl:[transform:scaleX(-1)]"
+                  className="absolute end-[22px] bottom-[22px] w-[48px] h-[48px] rounded-full bg-sapil-white text-sapil-accent grid place-items-center text-[18px] [transition:transform_.4s_var(--sapil-ease)] group-hover/col:[transform:rotate(-45deg)] rtl:[transform:scaleX(-1)]"
                 >
                   →
                 </span>

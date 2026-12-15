@@ -117,7 +117,7 @@ export function PriceEditHero({
                 key={chip.value}
                 type="button"
                 onClick={() => onChip(chip.value)}
-                className="group/chip inline-flex items-center gap-[8px] h-[44px] px-[18px] rounded-full bg-sapil-white font-[600] text-[15px] shadow-[0_6px_16px_-10px_rgba(150,60,90,.35)] [transition:background_.2s,color_.2s,transform_.2s_var(--sapil-ease)] hover:bg-sapil-ink hover:text-sapil-white hover:[transform:translateY(-2px)]"
+                className="group/chip inline-flex items-center gap-[8px] h-[44px] px-[18px] rounded-full bg-sapil-white font-[600] text-[15px] shadow-[0_6px_16px_-10px_rgba(150,60,90,.35)] [transition:background_.2s,color_.2s,transform_.2s_var(--sapil-ease)] hover:bg-sapil-accent hover:text-sapil-white hover:[transform:translateY(-2px)]"
               >
                 {chip.label}
                 {chip.count != null ? (

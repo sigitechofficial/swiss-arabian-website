@@ -148,7 +148,7 @@ export function SapilProductCard({
             aria-haspopup="dialog"
             aria-label={t("product.quickViewOf", { name: model.name })}
             onClick={() => setQuickOpen(true)}
-            className="grid place-items-center w-[40px] h-[40px] rounded-full bg-sapil-white text-sapil-accent [&_svg]:w-[20px] [&_svg]:h-[20px] [transition:background_.2s,color_.2s] hover:bg-sapil-ink hover:text-sapil-white max-749:hidden"
+            className="grid place-items-center w-[40px] h-[40px] rounded-full bg-sapil-white text-sapil-accent [&_svg]:w-[20px] [&_svg]:h-[20px] [transition:background_.2s,color_.2s] hover:bg-sapil-accent hover:text-sapil-white max-749:hidden"
           >
             <EyeIcon />
           </button>

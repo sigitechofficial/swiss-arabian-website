@@ -3,13 +3,16 @@ import { cx, DefaultLink, type SapilLinkComponent } from "./shared";
 
 export type IconButtonVariant = "plain" | "outlined";
 
+// Icons are the logo blue on white and turn white on the logo blue when hovered, nothing else
+// (owner 2026-12-15: "keep them blue and white only, even on hover"; were ink, with a sand hover).
 const BASE =
-  "relative w-[44px] h-[44px] grid place-items-center rounded-full [transition:background_.18s] [&_svg]:w-[22px] [&_svg]:h-[22px]";
+  "relative w-[44px] h-[44px] grid place-items-center rounded-full text-sapil-accent [transition:background_.18s,color_.18s,border-color_.18s] [&_svg]:w-[22px] [&_svg]:h-[22px]";
 const VARIANT: Record<IconButtonVariant, string> = {
   // .icon-btn
-  plain: "hover:bg-sapil-sand",
-  // .rail-ctrl .icon-btn
-  outlined: "border border-sapil-line-2 bg-sapil-card disabled:opacity-[.35] disabled:cursor-default",
+  plain: "hover:bg-sapil-accent hover:text-sapil-white",
+  // .rail-ctrl .icon-btn: a blue ring; a disabled arrow stays faded, never turns blue.
+  outlined:
+    "border border-sapil-accent bg-sapil-white not-disabled:hover:bg-sapil-accent not-disabled:hover:text-sapil-white disabled:opacity-[.35] disabled:cursor-default",
 };
 
 type Common = {
@@ -38,7 +41,7 @@ function Badge({ n, bump }: { n: number; bump?: boolean }) {
     <span
       aria-hidden="true"
       className={cx(
-        "absolute top-[4px] end-[2px] min-w-[18px] h-[18px] px-[5px] rounded-[9px] bg-sapil-accent text-sapil-white text-[11px] font-[700] grid place-items-center tabular-nums",
+        "absolute top-[4px] end-[2px] min-w-[18px] h-[18px] px-[5px] rounded-[9px] bg-sapil-accent text-sapil-white ring-2 ring-sapil-white text-[11px] font-[700] grid place-items-center tabular-nums",
         bump && "animate-sapil-bump",
       )}
     >

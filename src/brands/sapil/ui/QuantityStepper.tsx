@@ -41,9 +41,9 @@ export function QuantityStepper({
 }: QuantityStepperProps) {
   const big = variant === "big";
   const btn = cx(
-    "grid place-items-center",
+    // − and + in the logo blue, like every Sapil icon (owner 2026-12-15; were ink).
+    "grid place-items-center text-sapil-accent",
     big ? "w-[46px] h-[56px] text-[20px]" : variant === "compact" ? "w-[28px] h-[28px] text-[16px]" : "w-[32px] h-[32px] text-[16px]",
-    variant === "tinted" && "hover:text-sapil-accent",
     "disabled:opacity-40 disabled:cursor-not-allowed",
   );
   const atMin = value <= min;

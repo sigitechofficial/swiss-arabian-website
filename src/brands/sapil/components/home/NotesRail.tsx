@@ -105,7 +105,7 @@ export function NotesRail({
                       <span className="block font-sapil-sans font-[700] text-[32px] leading-[1.05] tracking-[-.03em] text-sapil-ink max-900:text-[22px]">{tile.name}</span>
                       <span
                         aria-hidden="true"
-                        className="w-[56px] h-[56px] rounded-full bg-sapil-white grid place-items-center flex-none [transition:transform_.35s_var(--sapil-ease)] group-hover/n:[transform:translateX(4px)] rtl:group-hover/n:[transform:translateX(-4px)] [&_svg]:w-[22px] [&_svg]:h-[22px] rtl:[&_svg]:[transform:scaleX(-1)] max-900:w-[40px] max-900:h-[40px] max-900:[&_svg]:w-[18px] max-900:[&_svg]:h-[18px]"
+                        className="w-[56px] h-[56px] rounded-full bg-sapil-white text-sapil-accent grid place-items-center flex-none [transition:transform_.35s_var(--sapil-ease)] group-hover/n:[transform:translateX(4px)] rtl:group-hover/n:[transform:translateX(-4px)] [&_svg]:w-[22px] [&_svg]:h-[22px] rtl:[&_svg]:[transform:scaleX(-1)] max-900:w-[40px] max-900:h-[40px] max-900:[&_svg]:w-[18px] max-900:[&_svg]:h-[18px]"
                       >
                         <ArrowIcon />
                       </span>
