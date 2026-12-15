@@ -178,6 +178,8 @@ export type CampaignSlide = {
   mobileImage: string | null;
   alt: string;
   objectPosition: string | null;
+  /** The phone image's crop, from its Media Library focal point. */
+  mobileObjectPosition: string | null;
   eyebrow: string | null;
   heading: string | null;
   text: string | null;
@@ -201,6 +203,7 @@ export function parseHeroCampaign(type: string, data: Rec, ctx?: CmsLinkContext)
         mobileImage: str(s.mobileImage),
         alt: str(s.altText) ?? heading ?? "",
         objectPosition: str(s.objectPosition),
+        mobileObjectPosition: str(s.mobileObjectPosition),
         eyebrow: str(s.eyebrow) ?? str(data.eyebrow),
         heading,
         text: str(s.description) ?? str(s.subheading) ?? str(data.subheading),
