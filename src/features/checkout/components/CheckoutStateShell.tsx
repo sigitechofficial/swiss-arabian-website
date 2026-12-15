@@ -15,7 +15,12 @@ import {
 import { checkoutDone, checkoutLoading } from "@/styles/checkoutChrome";
 import { pageContainer } from "@/styles/siteChrome";
 
-type ShellProps = { current: string; children: ReactNode };
+type ShellProps = {
+  current: string;
+  /** Crumbs between Home and the current page (the payment step: Bag). */
+  trail?: { href: string; label: string }[];
+  children: ReactNode;
+};
 type SpinnerProps = { eyebrow?: string; title: string; body?: string };
 
 /**
@@ -32,10 +37,10 @@ export function CheckoutStateUiProvider({ ui, children }: { ui: CheckoutStateUi;
 }
 
 /** Page chrome for the post-checkout screens — same head band as `/checkout`. */
-export function CheckoutStateShell({ current, children }: ShellProps) {
+export function CheckoutStateShell({ current, trail = [], children }: ShellProps) {
   const Brand = useContext(CheckoutStateUiContext)?.Shell;
   const t = useShopCopy();
-  if (Brand) return <Brand current={current}>{children}</Brand>;
+  if (Brand) return <Brand current={current} trail={trail}>{children}</Brand>;
   return (
     <div>
       <section className={collectionHeadFlush}>
@@ -45,6 +50,11 @@ export function CheckoutStateShell({ current, children }: ShellProps) {
               <li>
                 <LocaleLink href="/">{t("home")}</LocaleLink>
               </li>
+              {trail.map((crumb) => (
+                <li key={crumb.href}>
+                  <LocaleLink href={crumb.href}>{crumb.label}</LocaleLink>
+                </li>
+              ))}
               <li aria-current="page">{current}</li>
             </ol>
           </nav>

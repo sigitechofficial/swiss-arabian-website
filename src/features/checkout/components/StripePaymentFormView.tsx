@@ -27,8 +27,6 @@ import {
   checkoutLayout,
   checkoutLegal,
   checkoutLines,
-  checkoutStepCurrent,
-  checkoutSteps,
   checkoutSummary,
   checkoutTotals,
   checkoutTotalsLine,
@@ -231,18 +229,10 @@ export function StripePaymentFormView() {
   }
 
   return (
-    <CheckoutStateShell current={t("checkout.state.payment")}>
+    <CheckoutStateShell current={t("checkout.state.payment")} trail={[{ href: "/cart", label: t("nav.bag") }]}>
+      {/* The site's breadcrumb (Home / Bag / Payment) above, as on every page: no second step line. */}
       <header className={checkoutHead}>
         <h1 className={pageTitle}>{t("checkout.state.payment")}</h1>
-        <ol className={checkoutSteps}>
-          <li>
-            <LocaleLink href="/cart">{t("nav.bag")}</LocaleLink>
-          </li>
-          <li aria-hidden="true">·</li>
-          <li>{t("checkout.pay.detailsStep")}</li>
-          <li aria-hidden="true">·</li>
-          <li className={checkoutStepCurrent}>{t("checkout.state.payment")}</li>
-        </ol>
       </header>
 
       <CheckoutElementsProvider stripe={stripePromise} options={options}>

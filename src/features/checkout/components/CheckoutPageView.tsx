@@ -7,10 +7,11 @@ import { fldSelectLabel, fldSelectRoot, fldSelectTrigger } from "@/styles/checko
 import { useLocaleRouter } from "@/lib/i18n/useLocaleRouter";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import { MissThisSwiper } from "@/features/cart/components/MissThisSwiper";
-import { formatMoney } from "@/lib/format/money";
 import { FieldErrorsProvider, fieldErrorId } from "./checkout/FieldErrors";
 import {
+  checkoutCrumbsList,
   collectionHeadFlush,
+  crumbs,
   doneTitle,
   pageTitle,
   stateEyebrow,
@@ -23,8 +24,6 @@ import {
   checkoutForm,
   checkoutHead,
   checkoutLayout,
-  checkoutStepCurrent,
-  checkoutSteps,
   checkoutSummaryChevron,
   checkoutSummaryToggle,
   checkoutSummaryToggleTotal,
@@ -41,6 +40,7 @@ import { useCheckoutForm } from "../hooks/useCheckoutForm";
 import { CHECKOUT_FORM_ID, WalletOrderPlacementProvider } from "../context/WalletOrderPlacement";
 import { ForwardArrow } from "@/components/ui/ForwardArrow";
 import { BusyAmount } from "@/components/ui/BusyContent";
+import { checkoutCtaLabel } from "../utils/checkoutCtaLabel";
 
 export function CheckoutPageView() {
   const t = useShopCopy();
@@ -116,14 +116,7 @@ export function CheckoutPageView() {
   const errorNames = Object.keys(fieldErrors);
   // What is due, from the checkout quote; null until it arrives.
   const amountShown = amountPayable ?? total;
-  // "submitting" keeps the place-order label (the button sweeps, QA-72).
-  const ctaLabel =
-    ctaKind === "continue"
-        ? t("checkout.cta.continue")
-        : amountShown == null
-          ? t("checkout.cta.place")
-          : // What the shopper is about to pay, on the button itself (UAE-G854).
-            t("checkout.cta.placeAmount", { amount: formatMoney(amountShown, currency) });
+  const ctaLabel = checkoutCtaLabel({ kind: ctaKind, updating, amount: amountShown, currency, t });
 
   return (
     // Apple Pay / Google Pay (Stripe) inside the payment step ask the checkout for their order.
@@ -134,19 +127,23 @@ export function CheckoutPageView() {
         aria-labelledby="checkout-heading"
       >
         <div className={pageContainer}>
-          {/* No "Home / Bag" trail: the checkout header and the steps below lead back to the bag,
-              and a Home link invited shoppers out of checkout (C115). */}
+          {/* The site's breadcrumb, as on collection, product and bag pages (user, 2026-12-15;
+              replaces C115's step line under the title). */}
+          <nav className={crumbs} aria-label={t("account.breadcrumbNav")}>
+            <ol className={checkoutCrumbsList} role="list">
+              <li>
+                <LocaleLink href="/">{t("home")}</LocaleLink>
+              </li>
+              <li>
+                <LocaleLink href="/cart">{t("nav.bag")}</LocaleLink>
+              </li>
+              <li aria-current="page">{t("pages.title.checkout")}</li>
+            </ol>
+          </nav>
           <header className={checkoutHead}>
             <h1 className={pageTitle} id="checkout-heading">
               {t("pages.title.checkout")}
             </h1>
-            <ol className={checkoutSteps}>
-              <li>
-                <LocaleLink href="/cart">{t("nav.bag")}</LocaleLink>
-              </li>
-              <li aria-hidden="true">·</li>
-              <li className={checkoutStepCurrent}>{t("subs.checkout.detailsStep")}</li>
-            </ol>
           </header>
 
           {showLayout ? (
@@ -160,7 +157,7 @@ export function CheckoutPageView() {
               >
                 <span>{t("orders.summary")}</span>
                 <span className={checkoutSummaryToggleTotal} dir="ltr">
-                  <BusyAmount amount={amountShown} currency={currency} />
+                  <BusyAmount amount={amountShown} currency={currency} busy={updating} />
                   <i className={checkoutSummaryChevron} aria-hidden="true" />
                 </span>
               </button>

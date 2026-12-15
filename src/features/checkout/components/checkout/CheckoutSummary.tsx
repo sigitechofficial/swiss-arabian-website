@@ -215,12 +215,15 @@ export function CheckoutSummary({
         <BusyRows className={checkoutTotals} rows={4} status={t("cart.drawer.updating")} />
       ) : (
       <>
-      <AppliedCampaigns snapshot={promoSnapshot} hideGifts compact />
+      <AppliedCampaigns snapshot={promoSnapshot} hideGifts compact busy={updating} />
       <p className="sr-only" role="status">
         {updating ? t("checkout.summary.updatingTotal") : ""}
       </p>
-      <div aria-busy={updating || undefined} className={updating ? "opacity-60 transition-opacity" : undefined}>
+      {/* While a bag change is worked out the figures keep their colour under the moving sweep,
+          not faded: they read as "recalculating", not as disabled. */}
+      <div aria-busy={updating || undefined}>
       <MoneySummary
+        busy={updating}
         // The offer rows above already show the discount when they add up to all of it.
         offersListed={Math.abs(listedOfferSaving(promoSnapshot) - (discount ?? 0)) < 0.005}
         deliveryOffersListed={offersCoverDiscount(listedDeliveryOfferSaving(promoSnapshot), shipDiscount ?? 0)}

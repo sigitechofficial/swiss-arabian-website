@@ -46,8 +46,6 @@ import {
   checkoutLayout,
   checkoutLegal,
   checkoutLines,
-  checkoutStepCurrent,
-  checkoutSteps,
   checkoutSummary,
   checkoutSummaryChevron,
   checkoutSummaryOpen,
@@ -717,11 +715,6 @@ function SubscriptionCheckout({ planCode, context }: { planCode: string; context
           </nav>
           <header className={checkoutHead}>
             <h1 className={pageTitle} id="checkout-heading">{t("pages.title.checkout")}</h1>
-            <ol className={checkoutSteps}>
-              <li><LocaleLink href={`/subscriptions/${encodeURIComponent(planCode)}`}><bdi>{programName}</bdi></LocaleLink></li>
-              <li aria-hidden="true">·</li>
-              <li className={checkoutStepCurrent}>{t("subs.checkout.detailsStep")}</li>
-            </ol>
           </header>
           {checkout && subscriptionCheckoutSucceeded(checkout) ? (
             <div className={checkoutSuccessLayout}>

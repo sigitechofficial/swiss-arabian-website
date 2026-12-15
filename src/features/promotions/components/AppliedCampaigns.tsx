@@ -2,6 +2,7 @@
 
 import { useMarketCurrency } from "@/features/markets/hooks/useMarketCurrency";
 import { formatMoney } from "@/lib/format/money";
+import { BusySweep } from "@/components/ui/BusyContent";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import { useShopLocale } from "@/lib/i18n/ShopLocaleProvider";
 import { useCartStore } from "@/stores/useCartStore";
@@ -18,6 +19,7 @@ export function AppliedCampaigns({
   hideGifts = false,
   showEnds = false,
   compact = false,
+  busy = false,
 }: {
   snapshot?: PromotionSnapshotV1 | null;
   /** Checkout lists the free gift as an order line, so its "Applied" row would repeat it. */
@@ -32,11 +34,13 @@ export function AppliedCampaigns({
    * checkout summary, where the totals must stay in view (QA-73, QA-82).
    */
   compact?: boolean;
+  /** The totals are being worked out again (checkout): each offer's figure sweeps (QA-72). */
+  busy?: boolean;
 }) {
   return showEnds ? (
-    <AppliedWithEnds snapshot={snapshot} hideGifts={hideGifts} compact={compact} />
+    <AppliedWithEnds snapshot={snapshot} hideGifts={hideGifts} compact={compact} busy={busy} />
   ) : (
-    <AppliedList snapshot={snapshot} hideGifts={hideGifts} endsOf={() => null} compact={compact} />
+    <AppliedList snapshot={snapshot} hideGifts={hideGifts} endsOf={() => null} compact={compact} busy={busy} />
   );
 }
 
@@ -45,13 +49,15 @@ function AppliedWithEnds({
   snapshot,
   hideGifts,
   compact,
+  busy,
 }: {
   snapshot?: PromotionSnapshotV1 | null;
   hideGifts: boolean;
   compact: boolean;
+  busy: boolean;
 }) {
   const endsOf = useOfferEnds();
-  return <AppliedList snapshot={snapshot} hideGifts={hideGifts} endsOf={endsOf} compact={compact} />;
+  return <AppliedList snapshot={snapshot} hideGifts={hideGifts} endsOf={endsOf} compact={compact} busy={busy} />;
 }
 
 function AppliedList({
@@ -59,11 +65,13 @@ function AppliedList({
   hideGifts,
   endsOf,
   compact = false,
+  busy = false,
 }: {
   snapshot?: PromotionSnapshotV1 | null;
   hideGifts: boolean;
   endsOf: EndsOf;
   compact?: boolean;
+  busy?: boolean;
 }) {
   const t = useShopCopy();
   const marketCurrency = useMarketCurrency();
@@ -86,8 +94,9 @@ function AppliedList({
               <bdi>{row.label}</bdi>
               {ends ? <span className="text-caption text-[var(--ink-2)]"> · {ends}</span> : null}
             </span>
-            <span className="shrink-0 tabular-nums" dir="ltr">
+            <span className={`shrink-0 tabular-nums ${busy ? "relative overflow-hidden" : ""}`} dir="ltr" data-busy-figure={busy || undefined}>
               {row.kind === "status" ? (row.status ?? t("promotions.applied.status")) : `−${formatMoney(row.amount, currency)}`}
+              {busy ? <BusySweep /> : null}
             </span>
           </li>
           );

@@ -2,11 +2,6 @@
 
 export const checkoutHead = "mt-5 mb-6";
 
-export const checkoutSteps =
-  "m-0 flex list-none flex-wrap gap-3 pt-3.5 pb-0 text-caption font-normal tracking-[0.04em] text-[var(--ink-2,#5b5148)] uppercase [&_a]:text-inherit [&_a]:no-underline [&_a]:transition-colors [&_a]:hover:text-copper";
-
-export const checkoutStepCurrent = "font-medium text-copper";
-
 export const checkoutSummaryToggle =
   "group mb-4 hidden w-full cursor-pointer items-center justify-between gap-3 rounded-[var(--radius-lg,4px)] border border-[var(--line,#d9ccb4)] bg-white px-4 py-3.5 text-label! font-medium! text-[var(--ink,#241f1b)]! aria-expanded:mb-0 aria-expanded:rounded-b-none aria-expanded:border-copper max-[860px]:flex max-[860px]:order-1 max-[860px]:box-border";
 

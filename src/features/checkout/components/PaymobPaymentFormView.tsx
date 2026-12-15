@@ -28,8 +28,6 @@ import {
   checkoutLegal,
   checkoutLink,
   checkoutNote,
-  checkoutStepCurrent,
-  checkoutSteps,
   stripePayBrands,
   stripePayCta,
   stripePayForm,
@@ -143,18 +141,10 @@ export function PaymobPaymentFormView() {
     : null;
 
   return (
-    <CheckoutStateShell current={t("checkout.state.payment")}>
+    <CheckoutStateShell current={t("checkout.state.payment")} trail={[{ href: "/cart", label: t("nav.bag") }]}>
+      {/* The site's breadcrumb (Home / Bag / Payment) above, as on every page: no second step line. */}
       <header className={checkoutHead}>
         <h1 className={pageTitle}>{t("checkout.state.payment")}</h1>
-        <ol className={checkoutSteps}>
-          <li>
-            <LocaleLink href="/cart">{t("nav.bag")}</LocaleLink>
-          </li>
-          <li aria-hidden="true">·</li>
-          <li>{t("checkout.pay.detailsStep")}</li>
-          <li aria-hidden="true">·</li>
-          <li className={checkoutStepCurrent}>{t("checkout.state.payment")}</li>
-        </ol>
       </header>
 
       <div className={checkoutLayout}>

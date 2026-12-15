@@ -1,13 +1,28 @@
 "use client";
 
+import type { ReactNode } from "react";
 import { formatMoney } from "@/lib/format/money";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import { TaxSummaryRow } from "@/features/cart/components/TaxSummaryRow";
 import type { GiftCardTender } from "../types/promotions";
 import { cartTotalsLine } from "@/styles/cartChrome";
 import { checkoutTotalsLine } from "@/styles/checkoutChrome";
-import { BusyAmount } from "@/components/ui/BusyContent";
+import { BusyAmount, BusySweep } from "@/components/ui/BusyContent";
 import { moneySummaryRows } from "../utils/moneySummaryRows";
+
+/**
+ * While the totals are worked out again (a bag change at checkout, QA-72) every figure keeps its
+ * last value under the moving sweep, not faded: the shopper sees it is being recalculated.
+ */
+function Shimmer({ busy, children }: { busy: boolean; children: ReactNode }) {
+  if (!busy) return <>{children}</>;
+  return (
+    <span className="relative inline-block overflow-hidden tabular-nums" data-busy-figure>
+      {children}
+      <BusySweep />
+    </span>
+  );
+}
 
 export function MoneySummary({
   className,
@@ -113,28 +128,28 @@ export function MoneySummary({
             return (
               <div key="subtotal">
                 <dt>{t("orders.subtotal")}</dt>
-                <dd dir="ltr">{formatMoney(row.amount, currency)}</dd>
+                <dd dir="ltr"><Shimmer busy={busy}>{formatMoney(row.amount, currency)}</Shimmer></dd>
               </div>
             );
           case "discount":
             return (
               <div key="discount">
                 <dt>{t("orders.discount")}</dt>
-                <dd dir="ltr">−{formatMoney(row.amount, currency)}</dd>
+                <dd dir="ltr"><Shimmer busy={busy}>−{formatMoney(row.amount, currency)}</Shimmer></dd>
               </div>
             );
           case "shipping":
             return (
               <div key="shipping">
                 <dt>{shippingLabel ?? t("orders.shipping")}</dt>
-                <dd dir="ltr">{row.state === "charged" ? formatMoney(row.amount ?? 0, currency) : t("orders.free")}</dd>
+                <dd dir="ltr"><Shimmer busy={busy}>{row.state === "charged" ? formatMoney(row.amount ?? 0, currency) : t("orders.free")}</Shimmer></dd>
               </div>
             );
           case "shippingDiscount":
             return (
               <div key="shippingDiscount">
                 <dt>{t("promotions.summary.shippingDiscount")}</dt>
-                <dd dir="ltr">−{formatMoney(row.amount, currency)}</dd>
+                <dd dir="ltr"><Shimmer busy={busy}>−{formatMoney(row.amount, currency)}</Shimmer></dd>
               </div>
             );
           case "tax":
@@ -144,16 +159,17 @@ export function MoneySummary({
                 display={{ pricesIncludeTax: row.tax.pricesIncludeTax, taxLabel: row.tax.taxLabel ?? undefined, taxLabels: row.tax.taxLabels }}
                 amount={row.tax.amount}
                 currency={currency}
+                busy={busy}
               />
             );
           case "freeGift":
             return (
               <div key={`gift-${row.name}-${index}`}>
                 <dt>{t("checkout.confirmation.freeGift")}</dt>
-                <dd dir="ltr">
+                <dd dir="ltr"><Shimmer busy={busy}>
                   {row.name}
                   {row.quantity > 1 ? ` ×${row.quantity}` : ""} {formatMoney(0, currency)}
-                </dd>
+                </Shimmer></dd>
               </div>
             );
           case "total":
@@ -169,7 +185,7 @@ export function MoneySummary({
             return (
               <div key="loyalty">
                 <dt>{t("loyalty.redeem.title")}</dt>
-                <dd dir="ltr">−{formatMoney(row.amount, row.currency || currency)}</dd>
+                <dd dir="ltr"><Shimmer busy={busy}>−{formatMoney(row.amount, row.currency || currency)}</Shimmer></dd>
               </div>
             );
           case "giftCard":
@@ -178,14 +194,14 @@ export function MoneySummary({
                 <dt>
                   {row.maskedCode ? t("promotions.summary.giftCardCode", { code: row.maskedCode }) : t("promotions.giftCard.label")}
                 </dt>
-                <dd dir="ltr">−{formatMoney(row.amount, row.currency || currency)}</dd>
+                <dd dir="ltr"><Shimmer busy={busy}>−{formatMoney(row.amount, row.currency || currency)}</Shimmer></dd>
               </div>
             );
           case "rounding":
             return (
               <div key="rounding">
                 <dt>{t("promotions.summary.rounding")}</dt>
-                <dd dir="ltr">−{formatMoney(row.amount, currency)}</dd>
+                <dd dir="ltr"><Shimmer busy={busy}>−{formatMoney(row.amount, currency)}</Shimmer></dd>
               </div>
             );
           case "amountDue":
@@ -201,7 +217,7 @@ export function MoneySummary({
             return (
               <div key="savings" className="text-caption font-semibold text-[var(--ink-2)]">
                 <dt>{t("promotions.totalSavings")}</dt>
-                <dd dir="ltr">{formatMoney(row.amount, currency)}</dd>
+                <dd dir="ltr"><Shimmer busy={busy}>{formatMoney(row.amount, currency)}</Shimmer></dd>
               </div>
             );
         }
