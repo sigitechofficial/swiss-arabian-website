@@ -51,7 +51,7 @@ function PasswordField({
           shown={visible}
           onToggle={() => setVisible((v) => !v)}
           controls={id}
-          className="absolute inset-y-0 end-0 w-11"
+          placement="overlay"
         />
       </span>
       {error ? (
