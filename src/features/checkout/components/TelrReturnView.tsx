@@ -91,8 +91,6 @@ export function TelrReturnView() {
   );
   const paymentTransactionId = searchParams.get("paymentTransactionId");
   const paymentAttemptId = searchParams.get("paymentAttemptId");
-  const provider = searchParams.get("provider");
-  const zone = searchParams.get("zone");
 
   const orderId = hydrated ? getStoredOrderId() : null;
   const storedTxnId = hydrated ? getStoredPaymentTransactionId() : null;
@@ -165,8 +163,6 @@ export function TelrReturnView() {
           <MetaNote
             paymentTransactionId={paymentTransactionId ?? storedTxnId}
             paymentAttemptId={paymentAttemptId}
-            provider={provider}
-            zone={zone}
           />
           <div className={checkoutDoneActions}>
             {outcome.orderId ? (
@@ -220,8 +216,6 @@ export function TelrReturnView() {
           <MetaNote
             paymentTransactionId={paymentTransactionId ?? storedTxnId}
             paymentAttemptId={paymentAttemptId}
-            provider={provider}
-            zone={zone}
           />
           <div className={checkoutDoneActions}>
             <LocaleLink
@@ -256,8 +250,6 @@ export function TelrReturnView() {
         <MetaNote
           paymentTransactionId={paymentTransactionId ?? storedTxnId}
           paymentAttemptId={paymentAttemptId}
-          provider={provider}
-          zone={zone}
         />
         {!orderId ? (
           <section className={checkoutEmpty} style={{ marginTop: "1.5rem", padding: 0 }}>
@@ -304,18 +296,12 @@ export function TelrReturnView() {
 function MetaNote({
   paymentTransactionId,
   paymentAttemptId,
-  provider,
-  zone,
 }: {
   paymentTransactionId: string | null;
   paymentAttemptId: string | null;
-  provider: string | null;
-  zone: string | null;
 }) {
   const t = useShopCopy();
   const bits = [
-    provider ? t("checkout.telr.meta.provider", { provider }) : null,
-    zone ? t("checkout.telr.meta.zone", { zone }) : null,
     paymentTransactionId ? t("checkout.telr.meta.transaction", { id: paymentTransactionId.slice(0, 8) }) : null,
     paymentAttemptId ? t("checkout.telr.meta.attempt", { id: paymentAttemptId.slice(0, 8) }) : null,
   ].filter(Boolean);
