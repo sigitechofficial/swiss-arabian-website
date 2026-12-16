@@ -4,12 +4,12 @@
 // tile is 4:5). Before, the main photo used object-cover and the hover photo was drawn 126% wide,
 // so wide shots (a box beside the bottle) lost their sides.
 const ingredients =
-  "before:pointer-events-none before:absolute before:top-0 before:start-0 before:z-[4] before:aspect-[4/5] before:w-full before:origin-center before:scale-100 before:rounded-[4px] before:bg-center before:bg-no-repeat before:opacity-0 before:transition-[opacity,transform] before:duration-[0.6s] before:ease-[ease] before:will-change-[opacity,transform] before:content-[''] before:[background-image:var(--ingredients-bg)] before:bg-white before:[background-size:contain] motion-reduce:before:transition-none [@media(hover:hover)_and_(pointer:fine)]:hover:before:opacity-100";
+  "before:pointer-events-none before:absolute before:top-0 before:start-0 before:z-[4] before:aspect-[4/5] before:w-full before:origin-center before:scale-100 before:rounded-[4px] before:bg-center before:bg-no-repeat before:opacity-0 before:transition-[opacity,transform] before:duration-[0.6s] before:ease-[ease] before:will-change-[opacity,transform] before:content-[''] before:[background-image:var(--ingredients-bg),var(--tile-ground,var(--tile-product,none))] before:bg-white before:bg-blend-multiply before:[background-size:contain,cover] motion-reduce:before:transition-none [@media(hover:hover)_and_(pointer:fine)]:hover:before:opacity-100";
 
 export const productCard = "group relative overflow-hidden";
 
 /**
- * The second picture fading in on hover (a white layer with the picture on it). Only for a card
+ * The second picture fading in on hover (the tile's ground with the picture on it). Only for a card
  * whose hover picture has loaded: on every card it turned one-picture cards white on hover (C61).
  */
 export function withHoverPicture(cardClass: string, hoverLoaded: boolean): string {
@@ -29,10 +29,13 @@ const railCard =
 
 export const stripCard = `${productCard} ${railCard} snap-start motion-reduce:transform-none!`;
 
-export const trendCard = `group relative flex ${railCard} snap-start flex-col overflow-hidden motion-reduce:transform-none!`;
+export const trendCard = `group relative [--tile-ground:var(--tile-trend)] flex ${railCard} snap-start flex-col overflow-hidden motion-reduce:transform-none!`;
 
+// The design's tile: a soft gradient behind the bottle (--tile-product, --tile-trend: the brand's
+// root-tokens.css; a brand without them keeps a plain white tile). Catalogue photos are on white, so
+// every photo is multiplied onto the tile, or its white square would cover the gradient.
 const mediaFrame =
-  "relative mb-4 aspect-[4/5] overflow-hidden rounded-[4px] bg-white shadow-[0_6px_20px_rgba(60,40,25,0.06)]";
+  "relative isolate mb-4 aspect-[4/5] overflow-hidden rounded-[4px] bg-white bg-[image:var(--tile-product,none)] shadow-[0_6px_20px_rgba(60,40,25,0.06)]";
 
 export const cardMedia = `${mediaFrame} p-0`;
 
@@ -41,7 +44,7 @@ export const cardMediaInset = `${mediaFrame} p-[20%]`;
 export const cardMediaSwap = "isolate";
 
 export const trendMedia =
-  "relative block aspect-[4/5] overflow-hidden rounded-[4px] bg-[linear-gradient(180deg,#ffffff_0%,#ece0c9_100%)] p-[20%]";
+  "relative isolate block aspect-[4/5] overflow-hidden rounded-[4px] bg-white bg-[image:var(--tile-trend,none)] p-[20%]";
 
 // Touch screens and phone widths show the Add to bag button on the photo all the time. The square
 // catalogue photo is drawn at the top of the 4:5 tile at full width, so the free strip under it holds
@@ -52,12 +55,12 @@ export const cardMediaLink = "block h-full w-full";
 
 export const cardMediaLinkSwap = "relative block h-full w-full overflow-hidden";
 
-export const cardImg = `h-full w-full object-contain p-0 mix-blend-normal transition-transform duration-[0.6s] ease-[var(--ease,ease)] ${photoOnTop}`;
+export const cardImg = `h-full w-full object-contain p-0 mix-blend-multiply transition-transform duration-[0.6s] ease-[var(--ease,ease)] ${photoOnTop}`;
 
-export const cardImgSwap = `relative z-[1] h-full w-full object-contain bg-white p-0 mix-blend-normal transition-opacity duration-[0.6s] ease-[ease] will-change-[opacity] motion-reduce:transition-none [@media(hover:hover)_and_(pointer:fine)]:group-hover:opacity-0 ${photoOnTop}`;
+export const cardImgSwap = `relative z-[1] h-full w-full object-contain p-0 mix-blend-multiply transition-opacity duration-[0.6s] ease-[ease] will-change-[opacity] motion-reduce:transition-none [@media(hover:hover)_and_(pointer:fine)]:group-hover:opacity-0 ${photoOnTop}`;
 
 export const trendImg =
-  "h-full w-full object-contain p-0 mix-blend-normal transition-transform duration-500 ease-[var(--ease,ease)] group-hover:scale-110 group-focus-within:scale-110";
+  "h-full w-full object-contain p-0 mix-blend-multiply transition-transform duration-500 ease-[var(--ease,ease)] group-hover:scale-110 group-focus-within:scale-110";
 
 export const trendImgSwap = cardImgSwap;
 

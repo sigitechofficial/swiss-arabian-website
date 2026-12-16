@@ -26,4 +26,8 @@
   --brand-overlay-scrim: color-mix(in srgb, var(--sa-text-primary) 46%, transparent);
   --brand-shadow-overlay: 0 16px 48px rgba(44, 36, 29, 0.22);
   --brand-font-heading: var(--font-display, var(--font-site));
+  /* Product tiles: the design's soft gradient behind the bottle, on cards and on the trending rail
+     (styles/productCard.ts). Set only here, so a brand without them keeps plain white tiles. */
+  --tile-product: linear-gradient(180deg, #ffffff 0%, #f1e7d4 100%);
+  --tile-trend: linear-gradient(180deg, #ffffff 0%, #ece0c9 100%);
 }
