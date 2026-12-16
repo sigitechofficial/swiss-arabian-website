@@ -5,7 +5,7 @@ import { tapAreaOverlay } from "@/styles/tapArea";
 const play = "group-data-[reveal=play]:";
 
 /** The design's stage behind the product (`--pdp-stage`); a brand without it keeps the page's own colour. */
-export const pdpHero = "group relative flex items-start bg-(image:--pdp-stage) pt-3 pb-0";
+export const pdpHero = "group relative flex items-start bg-(image:--pdp-stage) pt-3 pb-[clamp(2rem,3.5vw,3rem)]";
 
 export const pdpSplit =
   "grid w-full grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] items-start gap-[clamp(1.5rem,4vw,4rem)] max-[1023px]:grid-cols-1 max-[1023px]:gap-8";
@@ -81,8 +81,9 @@ export const thumbImg = "block h-full w-full object-cover";
 export const thumbsNext =
   "mt-[-0.35rem] flex size-7 flex-none cursor-pointer items-center justify-center rounded-full border border-[rgb(36_31_27/0.12)] bg-[rgb(255_252_247/0.72)] p-0 text-[var(--ink,#241f1b)]! shadow-[0_4px_12px_rgb(70_45_25/0.08)] hover:border-copper! hover:text-copper! focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-copper [&_svg]:size-4";
 
+/** Short laptop screens: slightly tighter down to the buy row, so "Add to bag" shows when the page opens. */
 export const pdpPanel =
-  "relative z-[3] flex max-w-[34rem] flex-col gap-4 text-[#2a201a] max-[1023px]:max-w-none";
+  "relative z-[3] flex max-w-[34rem] flex-col gap-4 [@media_(min-width:1024px)_and_(max-height:700px)]:gap-3 text-[#2a201a] max-[1023px]:max-w-none";
 
 const pdpNameSize =
   "m-0 text-[clamp(1.5rem,2.4vw,2rem)] leading-[1.08] font-normal tracking-[-0.01em] text-[#2a201a]";
@@ -92,7 +93,7 @@ export const pdpName = `${pdpNameSize} font-[family-name:var(--font-display)]`;
 export const pdpFormat = "m-0 text-body text-[#6f6152]";
 
 export const pdpRating =
-  "mb-[0.7rem] inline-flex items-center gap-2 text-caption text-[#6f6152] no-underline hover:text-copper [&_strong]:font-semibold [&_strong]:text-[#2a201a]";
+  "mb-[0.7rem] [@media_(min-width:1024px)_and_(max-height:700px)]:mb-0 inline-flex items-center gap-2 text-caption text-[#6f6152] no-underline hover:text-copper [&_strong]:font-semibold [&_strong]:text-[#2a201a]";
 
 export const pdpChips = "m-0 flex list-none flex-wrap gap-2 p-0";
 
@@ -104,7 +105,7 @@ export const pdpDot = "size-[9px] flex-none rounded-full";
 export const pdpPromises = "m-0 list-none p-0";
 
 export const pdpPromise =
-  "flex items-start gap-[0.625rem] py-[0.45rem] text-label text-[#6f6152] [&_strong]:text-[#2a201a] [&_svg]:size-5 [&_svg]:shrink-0 [&_svg]:text-copper";
+  "flex items-start gap-[0.625rem] py-[0.45rem] [@media_(min-width:1024px)_and_(max-height:700px)]:py-1 text-label text-[#6f6152] [&_strong]:text-[#2a201a] [&_svg]:size-5 [&_svg]:shrink-0 [&_svg]:text-copper";
 
 export const pdpStatus = "m-0 min-h-5 text-label text-copper";
 

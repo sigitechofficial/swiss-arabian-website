@@ -132,30 +132,12 @@ export function PdpBuyBox({
           t("cart.unavailable.UNAVAILABLE")
         )}
       </p>
-      {/* No offers on a product that can't be bought right now (gap 32). Right under the price,
-          where the shopper decides (QA-78: it sat under the scent family, ~800px lower). */}
-      {buyable ? (
-        <OffersForYou
-          product={product}
-          quantity={quantity}
-          open={offersOpen}
-          onOpenChange={setOffersOpen}
-          openerRef={offerOpenerRef}
-        />
-      ) : null}
-      {/* Instalments split what the bag will charge, not the list price. */}
-      {displayPrice && displayPrice.now > 0 ? (
-        <PdpInstalments price={displayPrice.now} currency={displayPrice.currency} />
-      ) : null}
-
       {product.fewLeft && hasProductPrice(product) && product.isSellable !== false ? (
         // The market's real stock at or under its own number (UAE-G103): a fact, never a timer.
         <p className="m-0 mt-1 text-body-sm font-semibold text-copper" data-few-left>
           {t("pdp.fewLeft", { count: product.fewLeft })}
         </p>
       ) : null}
-
-      <EarnPreviewNote preview={earnPreview.preview} />
 
       {(buyable && daysLine) || thresholdLine || cutoffLine || returnLine ? (
         <ul className={pdpPromises} role="list">
@@ -201,6 +183,22 @@ export function PdpBuyBox({
 
       <PdpOtherBottles productId={product.id} zoneCode={zoneCode} />
       <PdpBuyBar product={product} cartLine={cartLine} onQuantityChange={setQuantity} />
+      {/* No offers on a product that can't be bought right now (gap 32). Right under the buy row, so
+          "Add to bag" shows as soon as the page opens (owner 2026-12-16; QA-78 had them above it). */}
+      {buyable ? (
+        <OffersForYou
+          product={product}
+          quantity={quantity}
+          open={offersOpen}
+          onOpenChange={setOffersOpen}
+          openerRef={offerOpenerRef}
+        />
+      ) : null}
+      {/* Instalments split what the bag will charge, not the list price. */}
+      {displayPrice && displayPrice.now > 0 ? (
+        <PdpInstalments price={displayPrice.now} currency={displayPrice.currency} />
+      ) : null}
+      <EarnPreviewNote preview={earnPreview.preview} />
       <SaInStoreAvailability sku={product.sku} zoneCode={zoneCode} />
       {share ? <PdpShare url={share.url} title={product.title} image={share.image} /> : null}
       <PdpScentFamily current={product} familyCode={familyCode} zoneCode={zoneCode} />
