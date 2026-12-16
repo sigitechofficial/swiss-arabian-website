@@ -246,7 +246,7 @@ export function SearchOverlay() {
                         ) : null}
                         {product.price != null ? (
                           <span className="mt-0.5 block text-label font-semibold text-[var(--ink)]">
-                            <ShopperPrice product={product} className="ms-[6px]" nowClassName="" />
+                            <ShopperPrice product={product} nowClassName="" />
                           </span>
                         ) : null}
                       </span>
@@ -371,7 +371,7 @@ function SearchIdle({
                   <span className="line-clamp-2">{product.title}</span>
                   {product.price != null ? (
                     <span className="font-semibold">
-                      <ShopperPrice product={product} className="ms-[6px]" nowClassName="" />
+                      <ShopperPrice product={product} nowClassName="" />
                     </span>
                   ) : null}
                 </LocaleLink>

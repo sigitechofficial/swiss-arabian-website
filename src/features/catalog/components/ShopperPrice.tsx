@@ -15,14 +15,17 @@ export function ShopperPrice({
   unavailable = null,
   className,
   nowClassName,
+  showPercent,
 }: {
   product: DisplayPriceInput & { id?: string | null };
   /** Shown when the product has no price in a known currency. */
   unavailable?: ReactNode;
   className?: string;
   nowClassName?: string;
+  /** False where the card shows the percentage on its photo (`CardCorner`). */
+  showPercent?: boolean;
 }) {
   const price = useProductDisplayPrice(product);
   if (!price) return <>{unavailable}</>;
-  return <DisplayPriceText price={price} className={className} nowClassName={nowClassName} />;
+  return <DisplayPriceText price={price} className={className} nowClassName={nowClassName} showPercent={showPercent} />;
 }

@@ -8,6 +8,8 @@ import { LandingProductsBand } from "./LandingProductsBand";
 vi.mock("@/providers/MarketProvider", () => ({
   useMarket: () => ({ marketId: "m1", zoneCode: "KWT" }),
 }));
+// The heart has its own tests; here only the buy button matters.
+vi.mock("@/features/wishlist/components/WishlistHeartButton", () => ({ WishlistHeartButton: () => null }));
 vi.mock("./AddToBagButton", () => ({
   AddToBagButton: () => <button type="button">add-to-bag</button>,
 }));

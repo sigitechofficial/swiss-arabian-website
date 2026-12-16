@@ -253,7 +253,7 @@ export function LandingBundles({
                   ) : null}
                   <span className={shopPrice}>
                     {/* This shopper's price (list, markdown, automatic discount: the one rule, D56). */}
-                    <ShopperPrice product={product} unavailable={t("cart.unavailable.UNAVAILABLE")} className="ms-[6px]" />
+                    <ShopperPrice product={product} unavailable={t("cart.unavailable.UNAVAILABLE")} />
                   </span>
                 </span>
               </LocaleLink>

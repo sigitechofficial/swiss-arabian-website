@@ -14,10 +14,13 @@ export function MarkdownPrice({
   markdown,
   currency,
   className,
+  showPercent = true,
 }: {
   markdown: Markdown | null | undefined;
   currency: string | null | undefined;
   className?: string;
+  /** False where the card shows the percentage on its photo (`CardCorner`). */
+  showPercent?: boolean;
 }) {
   const t = useShopCopy();
   if (!markdown || !currency) return null;
@@ -30,7 +33,7 @@ export function MarkdownPrice({
         <span className="sr-only">{t("catalog.markdown.wasPrice")} </span>
         <bdi dir="ltr">{formatMoney(markdown.compareAtPrice, currency)}</bdi>
       </s>
-      {markdown.percentOff > 0 ? (
+      {showPercent && markdown.percentOff > 0 ? (
         <span className="font-semibold whitespace-nowrap text-[var(--copper,#8c4435)]">
           {t("promo.percentOff", { percent: markdown.percentOff })}
         </span>
@@ -97,12 +100,17 @@ export function DisplayPriceText({
   price,
   className,
   nowClassName,
+  showPercent,
 }: {
   price: DisplayPrice;
-  /** On the was-part's wrapper, as `PromoPrice` / `MarkdownPrice` take it. */
+  /**
+   * On the was-part's wrapper, as `PromoPrice` / `MarkdownPrice` take it. No margin: the space
+   * before the was-part is an ordinary space, so a was-price on its own line is not indented.
+   */
   className?: string;
   /** On the price now, when it stands alone (no automatic discount). */
   nowClassName?: string;
+  showPercent?: boolean;
 }) {
   if (price.source === "promo" && price.was != null) {
     return <PromoPrice price={price.was} promoPrice={price.now} markdown={null} currency={price.currency} className={className} />;
@@ -113,7 +121,15 @@ export function DisplayPriceText({
         {formatMoney(price.now, price.currency)}
       </bdi>
       {price.source === "markdown" && price.was != null ? (
-        <MarkdownPrice markdown={{ compareAtPrice: price.was, percentOff: price.percentOff ?? 0 }} currency={price.currency} className={className} />
+        <>
+          {" "}
+          <MarkdownPrice
+            markdown={{ compareAtPrice: price.was, percentOff: price.percentOff ?? 0 }}
+            currency={price.currency}
+            className={className}
+            showPercent={showPercent}
+          />
+        </>
       ) : null}
     </>
   );

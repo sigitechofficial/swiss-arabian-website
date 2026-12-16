@@ -60,7 +60,7 @@ export function PdpOtherBottles({
               <span className="text-[#6f6152]">
                 {soldOut
                   ? t("pdp.otherBottles.soldOut")
-                  : <ShopperPrice product={bottle} className="ms-[6px]" />}
+                  : <ShopperPrice product={bottle} />}
               </span>
             </>
           );

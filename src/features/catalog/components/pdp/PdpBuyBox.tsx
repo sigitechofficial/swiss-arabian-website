@@ -127,7 +127,7 @@ export function PdpBuyBox({
       <p className="m-0 text-display-sm font-semibold tracking-[-0.01em] text-[#2a201a]">
         {/* This shopper's price: list, markdown and automatic discount by the one rule (D56). */}
         {displayPrice ? (
-          <DisplayPriceText price={displayPrice} className="ms-[10px] text-body-lg" nowClassName="" />
+          <DisplayPriceText price={displayPrice} className="text-body-lg" nowClassName="" />
         ) : (
           t("cart.unavailable.UNAVAILABLE")
         )}

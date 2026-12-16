@@ -5,11 +5,13 @@ import { type CSSProperties, useId, useRef } from "react";
 import { scrollStrip } from "@/lib/layout/stripScroll";
 import { LocaleLink } from "@/lib/i18n/LocaleLink";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
-import { ProductCardTags } from "@/features/catalog/components/ProductCardTags";
 import { useLoadedImages } from "@/features/catalog/hooks/useLoadedImages";
 import type { ProductSummary } from "@/features/catalog/types/product";
 import { useHomeCollectionProducts } from "../../hooks/useHomeCollectionProducts";
 import { HomeStripSkeleton } from "./HomeStripSkeleton";
+import { CardCorner } from "@/features/catalog/components/CardCorner";
+import { ProductCardTags } from "@/features/catalog/components/ProductCardTags";
+import { WishlistStatusScope } from "@/features/wishlist/components/WishlistStatusScope";
 import { ShopperPrice } from "@/features/catalog/components/ShopperPrice";
 import { AddToBagButton } from "./AddToBagButton";
 import { CardScent } from "./CardScent";
@@ -31,6 +33,7 @@ import {
   withHoverPicture,
   trendImg,
   trendMedia,
+  railTagStack,
 } from "@/styles/productCard";
 import {
   arrowOutline,
@@ -120,6 +123,8 @@ export function LandingTrending({
           ref={stripRef}
         >
           {pending ? <HomeStripSkeleton /> : null}
+          {/* One wishlist request for the whole rail. */}
+          <WishlistStatusScope>
           {products.map((product) => {
             const hover = hoverImageUrl(product);
             const hasIngredientsHover = Boolean(hover && loadedHovers.has(hover));
@@ -141,7 +146,10 @@ export function LandingTrending({
                   href={`/products/${product.slug}`}
                   aria-label={product.title}
                 />
-                <ProductCardTags badge={live ? product.merchBadge : null} />
+                <div className={railTagStack}>
+                  <ProductCardTags badge={live ? product.merchBadge : null} />
+                </div>
+                <CardCorner product={product} tagged={Boolean(live && product.merchBadge)} rail />
                 {/* Ingredients hover art — a ::before background pseudo-
                     element on `.trend-card`, not `.trend-card__media`
                     (which has overflow:hidden for the bottle crop), so it
@@ -200,12 +208,13 @@ export function LandingTrending({
                   <p className={cardName}>{product.title}</p>
                   <p className={cardPrice}>
                     {/* This shopper's price (list, markdown, automatic discount: the one rule, D56). */}
-                    <ShopperPrice product={product} unavailable={t("cart.unavailable.UNAVAILABLE")} className="ms-[6px]" />
+                    <ShopperPrice product={product} unavailable={t("cart.unavailable.UNAVAILABLE")} showPercent={false} />
                   </p>
                 </div>
               </li>
             );
           })}
+          </WishlistStatusScope>
         </ul>
 
         <div className={stripControls}>
