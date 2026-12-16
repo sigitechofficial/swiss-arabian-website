@@ -289,7 +289,8 @@
       "promo.details.restrictions",
       "cart.page.quoteFailed",
       "orders.status.NOT_DELIVERED",
-      "orders.headline.notDelivered"
+      "orders.headline.notDelivered",
+      "orders.headline.shipped"
     ],
     "sapil:account": [
       "authSlide1Kicker",
@@ -1027,7 +1028,8 @@
       "promo.details.restrictions",
       "cart.page.quoteFailed",
       "orders.status.NOT_DELIVERED",
-      "orders.headline.notDelivered"
+      "orders.headline.notDelivered",
+      "orders.headline.shipped"
     ]
   }
 }
