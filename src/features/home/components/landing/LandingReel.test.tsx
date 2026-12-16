@@ -54,6 +54,14 @@ describe("LandingReel: three at a time, the centre one large and playing", () =>
     expect(slider.className).toContain("min-[750px]:max-w-[calc(var(--reel-w)*3+var(--reel-gap)*2)]");
   });
 
+  it("has the design's size from tablets up: 306px beside, as tall as the screen allows, at most 9:16", () => {
+    const { container } = render(<LandingReel />);
+    const slider = reels(container)[0]!.parentElement!;
+    expect(slider.parentElement!.className).toContain("min-[750px]:[--reel-w:min(306px,");
+    expect(slider.parentElement!.className).toContain("min(calc((100svh-8.45rem)/1.28),calc(var(--reel-w)*16/9))");
+    expect(reels(container)[0]!.firstElementChild!.className).toContain("min-[750px]:h-[var(--reel-h)]");
+  });
+
   it("a reel at the side shows its film's opening frame, not the product photo", () => {
     const { container } = render(<LandingReel />);
     const ready = films(container).filter((film) => film.preload === "metadata");

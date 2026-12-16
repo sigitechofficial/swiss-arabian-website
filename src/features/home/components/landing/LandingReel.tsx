@@ -55,27 +55,28 @@ const reelMarkPath =
  * slider is exactly three reels wide, so the others only come in with the arrows or a swipe; on
  * phones the centre reel takes most of the width and its two neighbours show at the edges.
  *
- * A side reel's width: the centre reel and its product card fit one screen under the title (QA-63).
- * Never so narrow that its product card cannot be read (owner, Azure dev 2026-12-14): a short or
- * zoomed-in window scrolls a little instead.
+ * From 750px the sizes are the design's (owner, 2026-12-16): side reels up to 306px wide, the centre
+ * one 392px, as tall as the screen leaves under the title (8.45rem) and never taller than 9:16. On a
+ * short screen the film's top and bottom are trimmed, as in the design, instead of the reel shrinking.
+ * On phones a reel is the whole 9:16 film, and never too narrow to read its product card.
  */
 const reelWrap =
-  "relative mx-auto [--reel-gap:calc(var(--reel-w)*0.14+10px)] [--reel-w:max(min(56%,190px),min(56%,calc((100svh-var(--site-header-h,6rem)-9rem)*0.5625/1.28)))] min-[750px]:[--reel-gap:calc(var(--reel-w)*0.14+18px)] min-[750px]:[--reel-w:max(200px,min(270px,calc((100vw-6.5rem)/3.28),calc((100svh-var(--site-header-h,9.25rem)-11rem)*0.5625/1.28)))] min-[1000px]:max-w-[calc(var(--reel-w)*3+var(--reel-gap)*2+10rem)]";
+  "relative mx-auto [--reel-gap:calc(var(--reel-w)*0.14+10px)] [--reel-w:max(min(56%,190px),min(56%,calc((100svh-var(--site-header-h,6rem)-9rem)*0.5625/1.28)))] min-[750px]:[--reel-gap:calc(var(--reel-w)*0.14+18px)] min-[750px]:[--reel-h:max(17rem,min(calc((100svh-8.45rem)/1.28),calc(var(--reel-w)*16/9)))] min-[750px]:[--reel-w:min(306px,calc((100vw-6.5rem)/3.28))] min-[1000px]:max-w-[calc(var(--reel-w)*3+var(--reel-gap)*2+10rem)]";
 
 const reelArrow =
   "absolute top-[55%] z-[5] flex size-12 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border border-white/55 bg-white p-0 text-[#202124] shadow-[0_12px_30px_rgba(0,0,0,0.12)] min-[750px]:size-[54px] [&_svg]:block [&_svg]:size-[48%] rtl:[&_svg]:-scale-x-100";
 
-// The space above is what the centre reel grows into (0.28 of a 9:16 reel's height, about half its width).
+// The space above is what the centre reel grows into: 0.28 of a side reel's height.
 const reelSlider =
-  "group/reel mx-auto flex w-full touch-pan-x items-start gap-[var(--reel-gap)] overflow-x-auto overflow-y-hidden overscroll-x-contain px-0 pt-[calc(var(--reel-w)*0.5+4px)] pb-2 [scrollbar-width:none] snap-x snap-mandatory scroll-smooth min-[750px]:max-w-[calc(var(--reel-w)*3+var(--reel-gap)*2)] motion-reduce:scroll-auto [&::-webkit-scrollbar]:hidden";
+  "group/reel mx-auto flex w-full touch-pan-x items-start gap-[var(--reel-gap)] overflow-x-auto overflow-y-hidden overscroll-x-contain px-0 pt-[calc(var(--reel-w)*0.5+4px)] pb-2 [scrollbar-width:none] min-[750px]:pt-[calc(var(--reel-h)*0.28+4px)] snap-x snap-mandatory scroll-smooth min-[750px]:max-w-[calc(var(--reel-w)*3+var(--reel-gap)*2)] motion-reduce:scroll-auto [&::-webkit-scrollbar]:hidden";
 
-/** A reel at its own 9:16 shape, never cropped (QA-63, the owner: "this needs to be vertical… how insta reels shows"). */
 const reelCard =
   "group/card relative w-[var(--reel-w)] shrink-0 snap-center overflow-visible data-[active=true]:z-[1]";
 
+// 20px corners on all three: the centre one's 15.6px grow with it.
 // `data-jump`: the loop's unseen swap to the same slide in the middle copy, so nothing grows twice.
 const reelMedia =
-  "relative aspect-[9/16] w-full origin-bottom scale-100 overflow-hidden rounded-2xl bg-[#f5f2ec] transition-transform duration-[450ms] ease-[ease] group-data-[active=true]/card:scale-[1.28] group-data-[jump]/reel:transition-none min-[750px]:rounded-[18px] motion-reduce:transition-none";
+  "relative aspect-[9/16] w-full origin-bottom scale-100 min-[750px]:aspect-auto min-[750px]:h-[var(--reel-h)] overflow-hidden rounded-2xl bg-[#f5f2ec] transition-[scale,border-radius] duration-[450ms] ease-[ease] group-data-[active=true]/card:scale-[1.28] group-data-[jump]/reel:transition-none min-[750px]:rounded-[20px] min-[750px]:group-data-[active=true]/card:rounded-[15.6px] motion-reduce:transition-none";
 
 const reelVideo = "block size-full object-cover";
 
