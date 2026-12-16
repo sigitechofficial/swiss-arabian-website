@@ -24,10 +24,12 @@ export function paymentFilterOf(status: string): PaymentFilter {
   }
 }
 
-/** Placed but unpaid (pending or failed): offer "Pay now". */
+/**
+ * Placed but unpaid: offer "Pay now". The backend decides it from the order state (the same
+ * answer the orders list's Pay button uses); this page keeps no status rule of its own.
+ */
 export function orderNeedsPaying(order: OrderSummaryApi): boolean {
-  const pay = order.paymentStatus.toUpperCase();
-  return order.status === "PAYMENT_PENDING" && (pay === "PENDING" || pay === "FAILED");
+  return order.customerState.payable;
 }
 
 /** Payment history from the shopper's orders (the storefront has no saved-card API). */
