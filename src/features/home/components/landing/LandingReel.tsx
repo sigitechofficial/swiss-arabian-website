@@ -9,7 +9,7 @@ import type { ShopableVideoSlide } from "@/features/merchandising/types/merch";
 import { shopableDisplayInput } from "@/features/merchandising/utils/playableShopableSlides";
 import { ShopperPrice } from "@/features/catalog/components/ShopperPrice";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
-import { homeSectionSpace } from "@/styles/landingChrome";
+import { homeSectionSpace, homeTone } from "@/styles/landingChrome";
 import { pageContainer } from "@/styles/siteChrome";
 import { useResetOnChange } from "@/hooks/useResetOnChange";
 import { isRestingCopy, recentreIndex, reelCopies, reelStartIndex, reelStepTarget } from "./reelLoop";
@@ -27,7 +27,7 @@ function slideKey(slide: ShopableVideoSlide, index: number): string {
 }
 
 const reelSection =
-  `overflow-hidden bg-[var(--cream,#faf6ee)] ${homeSectionSpace}`;
+  `overflow-hidden ${homeTone} ${homeSectionSpace}`;
 
 const reelHeading =
   "m-0 font-display text-[clamp(1.6rem,3vw,2.35rem)] leading-[1.12] font-medium tracking-[0.005em] text-[var(--ink,#241f1b)]";
@@ -40,7 +40,7 @@ const reelMarkPath =
   "fill-none stroke-[var(--gold,#b98a4b)] [stroke-width:3] [stroke-linecap:round] [stroke-miterlimit:10] [stroke-dasharray:1000] [stroke-dashoffset:1000] animate-[csDrawLine_1s_ease_0.3s_forwards] min-[750px]:[stroke-width:4] motion-reduce:animate-none";
 
 const reelWrap =
-  "relative overflow-visible before:pointer-events-none before:absolute before:inset-y-0 before:left-0 before:z-[4] before:w-[clamp(20px,3vw,36px)] before:bg-[linear-gradient(to_right,var(--cream,#faf6ee)_0%,rgb(250_246_238/0.35)_45%,rgb(250_246_238/0)_100%)] before:content-[''] after:pointer-events-none after:absolute after:inset-y-0 after:right-0 after:z-[4] after:w-[clamp(20px,3vw,36px)] after:bg-[linear-gradient(to_left,var(--cream,#faf6ee)_0%,rgb(250_246_238/0.35)_45%,rgb(250_246_238/0)_100%)] after:content-['']";
+  "relative overflow-visible before:pointer-events-none before:absolute before:inset-y-0 before:left-0 before:z-[4] before:w-[clamp(20px,3vw,36px)] before:bg-[linear-gradient(to_right,var(--home-tone)_0%,color-mix(in_srgb,var(--home-tone)_35%,transparent)_45%,transparent_100%)] before:content-[''] after:pointer-events-none after:absolute after:inset-y-0 after:right-0 after:z-[4] after:w-[clamp(20px,3vw,36px)] after:bg-[linear-gradient(to_left,var(--home-tone)_0%,color-mix(in_srgb,var(--home-tone)_35%,transparent)_45%,transparent_100%)] after:content-['']";
 
 const reelArrow =
   "absolute top-[42%] z-[5] flex size-12 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border border-white/55 bg-white p-0 text-[#202124] shadow-[0_12px_30px_rgba(0,0,0,0.12)] min-[750px]:size-[54px] [&_svg]:block [&_svg]:size-[48%] rtl:[&_svg]:-scale-x-100";

@@ -2,6 +2,7 @@ import { pageContainer } from "@/styles/siteChrome";
 import { ContentText } from "@/lib/i18n/ContentLanguage";
 import {
   lead,
+  homeTone,
   sectionBlock,
   sectionHead,
   sectionTitle,
@@ -33,7 +34,7 @@ export function CmsTextBlock({ data }: Props) {
         : "text-start";
 
   return (
-    <section className={`${sectionBlock} bg-[var(--cream,#faf6ee)]`}>
+    <section className={`${homeTone} ${sectionBlock}`}>
       <div className={`${pageContainer} ${align}`}>
         {heading ? (
           <header className={sectionHead}>
