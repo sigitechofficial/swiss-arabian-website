@@ -13,7 +13,7 @@ import {
   type CountryCode,
 } from "libphonenumber-js";
 import { intlLocale } from "@/lib/i18n/locales";
-import { useShopLocale } from "@/lib/i18n/ShopLocaleProvider";
+import { useShopHasOwnText, useShopLocale } from "@/lib/i18n/ShopLocaleProvider";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import { useMarket } from "@/providers/MarketProvider";
 import { useDestinationCountries } from "@/features/markets/hooks/useDestinationCountries";
@@ -90,6 +90,12 @@ export function exampleNationalNumber(country: CountryCode): string {
   return example ? new AsYouType(country).input(example.nationalNumber) : "";
 }
 
+/** The same example spaced for reading in a sentence ("50 123 4567"), without the dial code the picker shows. */
+export function readableExampleNumber(country: CountryCode): string {
+  const example = getExampleNumber(country, examples);
+  return example ? example.formatInternational().replace(`+${example.countryCallingCode}`, "").trim() : "";
+}
+
 /**
  * The example for the country a (possibly unfinished) number was typed for, so
  * an error message matches the picker: "+974 12" → Qatar's "3312 3456". A dial
@@ -141,6 +147,7 @@ export function usePhoneNumberField({
   defaultCountry?: string | null;
 }) {
   const t = useShopCopy();
+  const hasOwn = useShopHasOwnText();
   const locale = useShopLocale();
   const parsed = value ? parsePhoneNumberFromString(value) : undefined;
   const market = useMarket();
@@ -198,18 +205,28 @@ export function usePhoneNumberField({
     if (repaired !== value && isValidPhoneNumber(repaired)) onChange(repaired);
   }, [value, activeCountry, national, onChange]);
 
-  // Forms that call `reportValidity()` (checkout) must not submit a number the
-  // payment providers will reject (Tabby fails the whole session on it).
+  // The field's own check, for forms that read the browser's validity (checkout shows this text
+  // under the field): a number the payment providers will reject must not be submitted (Tabby
+  // fails the whole session on it). It says which country's number is expected, with an example; a
+  // number begun with "+" whose country isn't known yet is incomplete too.
+  const incomplete = Boolean(value ? !isValidPhoneNumber(value) : draft);
+  const example = activeCountry ? exampleNationalNumber(activeCountry) : "";
+  const invalidText = !incomplete
+    ? ""
+    : // A language without this sentence yet gets its own plain one, never half English.
+      activeCountry && example && !draft && hasOwn("phone.invalidFor")
+      ? t("phone.invalidFor", { country: countryName(activeCountry, locale), example: readableExampleNumber(activeCountry) })
+      : t("phone.invalid");
   useEffect(() => {
-    inputRef.current?.setCustomValidity(value && !isValidPhoneNumber(value) ? t("phone.invalid") : "");
-  }, [value, t]);
+    inputRef.current?.setCustomValidity(invalidText);
+  }, [invalidText]);
 
   return {
     /** The chosen country; null while neither the number nor the market names one. */
     country: activeCountry,
     countryLabel: activeCountry ? countryName(activeCountry, locale) : "",
     /** The number box's example, for the chosen country ("" without one). */
-    example: activeCountry ? exampleNationalNumber(activeCountry) : "",
+    example,
     dial,
     /** What the number box shows: the national number, or an international one being typed. */
     national: draft ?? national,

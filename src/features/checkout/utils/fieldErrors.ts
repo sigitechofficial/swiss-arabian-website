@@ -1,7 +1,14 @@
-import type { MessageKey } from "@/lib/i18n/messages";
+import type { MessageKey, Translator } from "@/lib/i18n/messages";
 
-/** A field the shopper still has to fix: its form name and the message key saying what is wrong. */
-export type FieldProblem = { name: string; key: MessageKey };
+/**
+ * A field the shopper still has to fix: its form name and what to do about it. `text` is a message
+ * the field wrote itself, already in the page's language (the phone field names the country and
+ * gives an example); else `key` says it, with the field's own name where the message has a place for it.
+ */
+export type FieldProblem = { name: string; key: MessageKey; text?: string };
+
+/** The problem in words, and whether those words already say which field they are about. */
+export type FieldProblemText = { text: string; namesField: boolean };
 
 type Control = HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement;
 
@@ -13,17 +20,70 @@ function isControl(element: Element): element is Control {
   );
 }
 
+/** What to say when one of the checkout's own fields is empty. */
+const MISSING: Readonly<Record<string, MessageKey>> = {
+  email: "formError.emailEnter",
+  delName: "formError.fullNameEnter",
+  delPhone: "formError.phoneRequired",
+  delCountry: "formError.countryRequired",
+  delAddr1: "formError.addressRequired",
+  delCity: "formError.cityRequired",
+  billName: "formError.fullNameEnter",
+  billAddr1: "formError.addressRequired",
+  billCity: "formError.cityRequired",
+};
+
+/** Messages that don't say which field they are about (the summary adds the field's name). */
+const UNNAMED: Partial<Record<MessageKey, true>> = {
+  "formError.required": true,
+  "formError.choose": true,
+  "formError.tick": true,
+  "formError.date": true,
+};
+
+/** The market's checkout questions: a whole sentence as label, so it can't be put inside a message. */
+const isQuestion = (name: string) => name.startsWith("question-");
+
 /** What is wrong with a control, in the page's language (not the browser's, UAE-G883). */
 export function problemKey(control: Control): MessageKey {
-  const validity = control.validity;
+  const { validity, name } = control;
+  // Before valueMissing: a half-typed date is also "missing" to the browser.
+  if (validity.badInput && control.type === "date") return "formError.date";
   if (validity.valueMissing) {
-    return control instanceof HTMLSelectElement || control.type === "radio" || control.type === "checkbox"
-      ? "formError.choose"
-      : "formError.required";
+    if (control.type === "checkbox") return "formError.tick";
+    if (control.type === "radio") return "formError.choose";
+    if (isQuestion(name)) return control instanceof HTMLSelectElement ? "formError.choose" : "formError.required";
+    return MISSING[name] ?? "formError.requiredNamed";
   }
-  if (validity.typeMismatch && control.type === "email") return "formError.email";
-  if (validity.tooShort) return "formError.tooShort";
-  return "formError.invalid";
+  if (validity.typeMismatch && control.type === "email") return "formError.emailInvalidAddress";
+  if (validity.tooShort && (name === "delAddr1" || name === "billAddr1")) return "formError.addressTooShort";
+  return "formError.invalidNamed";
+}
+
+/**
+ * A problem as the shopper reads it. `hasOwn`: whether the page's language has its own text for a
+ * message; one that is still English is not used around a translated field name.
+ */
+export function problemText(
+  form: HTMLFormElement,
+  problem: FieldProblem,
+  t: Translator,
+  hasOwn: (key: MessageKey) => boolean,
+): FieldProblemText {
+  if (problem.text) return { text: problem.text, namesField: true };
+  if (problem.key === "formError.requiredNamed" || problem.key === "formError.invalidNamed") {
+    if (!hasOwn(problem.key)) {
+      // An empty dropdown shows its own prompt in the page's language ("Select emirate").
+      const control = problem.key === "formError.requiredNamed" ? fieldControl(form, problem.name) : null;
+      const prompt = control?.getAttribute("role") === "combobox" ? control.textContent?.trim() : "";
+      return prompt ? { text: prompt, namesField: true } : { text: t("formError.required"), namesField: false };
+    }
+    return { text: t(problem.key, { field: fieldLabel(form, problem.name) }), namesField: true };
+  }
+  if (problem.key === "formError.addressTooShort" && !hasOwn(problem.key)) {
+    return { text: t("formError.addressRequired"), namesField: true };
+  }
+  return { text: t(problem.key), namesField: !UNNAMED[problem.key] };
 }
 
 /**
@@ -38,7 +98,9 @@ export function formFieldProblems(form: HTMLFormElement): FieldProblem[] {
     if (!isControl(element) || !element.name || !element.willValidate) continue;
     if (element.validity.valid || seen.has(element.name)) continue;
     seen.add(element.name);
-    out.push({ name: element.name, key: problemKey(element) });
+    // A message the field wrote itself says it best (e.g. the phone number's country and example).
+    const own = element.validity.customError ? element.validationMessage : "";
+    out.push({ name: element.name, key: problemKey(element), ...(own ? { text: own } : {}) });
   }
   return out;
 }
