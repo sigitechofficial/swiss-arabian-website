@@ -345,7 +345,8 @@
       "authLastNamePlaceholder",
       "authErrFirstName",
       "registerOffersConsent",
-      "odReceiptNotEmailed"
+      "odReceiptNotEmailed",
+      "statusNOT_DELIVERED"
     ],
     "sapil:bag": [
       "shipAddMethod",
