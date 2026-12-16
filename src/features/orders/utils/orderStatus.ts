@@ -31,49 +31,65 @@ export type CustomerOrderState = {
   primaryAction: "PAY" | "TRACK" | "VIEW";
 };
 
-const STOPPED_DISPLAY: Record<StoppedOrderKind, { key: MessageKey; tone: StatusDisplay["tone"]; headline: MessageKey }> = {
-  CANCELLED: { key: "orders.status.CANCELLED", tone: "danger", headline: "orders.headline.CANCELLED" },
-  REFUND_PENDING: { key: "orders.status.REFUND_PENDING", tone: "warning", headline: "orders.headline.REFUND_PENDING" },
-  REFUNDED: { key: "orders.status.REFUNDED", tone: "muted", headline: "orders.headline.REFUNDED" },
-  REVIEW: { key: "orders.status.MANUAL_REVIEW", tone: "warning", headline: "orders.headline.MANUAL_REVIEW" },
-  FAILED: { key: "orders.status.FAILED", tone: "danger", headline: "orders.headline.FAILED" },
-  OTHER: { key: "orders.status.NOT_DELIVERED", tone: "muted", headline: "orders.headline.notDelivered" },
-};
-
-const STEP_DISPLAY: Array<{ tone: StatusDisplay["tone"]; headline: MessageKey }> = [
-  { tone: "muted", headline: "orders.headline.preparing" },
-  { tone: "accent", headline: "orders.headline.preparing" },
-  { tone: "accent", headline: "orders.headline.preparing" },
-  { tone: "accent", headline: "orders.headline.onTheWay" },
-  { tone: "success", headline: "orders.headline.DELIVERED" },
-];
+/** Why an order left the delivery path; an unexplained stop reads as "not delivered" (`OTHER`). */
+export function stoppedOrderKind(state: Pick<CustomerOrderState, "stopped">): StoppedOrderKind {
+  return state.stopped ?? "OTHER";
+}
 
 /**
- * An order's label, tone and headline from the state the server decided for the customer
- * (`customerState`, order state split): awaiting payment, the tracker step, or why it left the
- * delivery path. Every surface uses this instead of the raw order status.
+ * What an order's status pill says, before any wording: awaiting payment first, then why it left
+ * the delivery path, then the tracker step. Every brand words `kind` in its own copy.
+ */
+export type CustomerOrderStatusKind = "PAYMENT_PENDING" | StoppedOrderKind | OrderProgressStepName;
+
+const STOPPED_TONE: Record<StoppedOrderKind, AccountStatusTone> = {
+  CANCELLED: "danger",
+  REFUND_PENDING: "warning",
+  REFUNDED: "muted",
+  REVIEW: "warning",
+  FAILED: "danger",
+  OTHER: "muted",
+};
+
+const STEP_TONE: readonly AccountStatusTone[] = ["muted", "accent", "accent", "accent", "success"];
+
+/** The order's status and its tone, from the state the server decided for the customer. */
+export function customerOrderStatus(state: CustomerOrderState): { kind: CustomerOrderStatusKind; tone: AccountStatusTone } {
+  if (state.payable) return { kind: "PAYMENT_PENDING", tone: "warning" };
+  if (state.progressStep == null) {
+    const stopped = stoppedOrderKind(state);
+    return { kind: stopped, tone: STOPPED_TONE[stopped] };
+  }
+  return { kind: ORDER_PROGRESS_STEPS[state.progressStep], tone: STEP_TONE[state.progressStep] };
+}
+
+/** Swiss Arabian's words for each status: the pill label and the order card's headline. */
+const STATUS_WORDS: Record<CustomerOrderStatusKind, { label: MessageKey; headline: MessageKey }> = {
+  PAYMENT_PENDING: { label: "orders.status.PAYMENT_PENDING", headline: "orders.headline.PAYMENT_PENDING" },
+  CANCELLED: { label: "orders.status.CANCELLED", headline: "orders.headline.CANCELLED" },
+  REFUND_PENDING: { label: "orders.status.REFUND_PENDING", headline: "orders.headline.REFUND_PENDING" },
+  REFUNDED: { label: "orders.status.REFUNDED", headline: "orders.headline.REFUNDED" },
+  REVIEW: { label: "orders.status.MANUAL_REVIEW", headline: "orders.headline.MANUAL_REVIEW" },
+  FAILED: { label: "orders.status.FAILED", headline: "orders.headline.FAILED" },
+  OTHER: { label: "orders.status.NOT_DELIVERED", headline: "orders.headline.notDelivered" },
+  Placed: { label: "orders.step.placed", headline: "orders.headline.preparing" },
+  Confirmed: { label: "orders.step.confirmed", headline: "orders.headline.preparing" },
+  Preparing: { label: "orders.step.preparing", headline: "orders.headline.preparing" },
+  Shipped: { label: "orders.step.shipped", headline: "orders.headline.onTheWay" },
+  Delivered: { label: "orders.step.delivered", headline: "orders.headline.DELIVERED" },
+};
+
+/**
+ * An order's label, tone and headline in Swiss Arabian's words (`customerOrderStatus`). Every
+ * surface uses this instead of the raw order status.
  */
 export function customerOrderStatusDisplay(
   state: CustomerOrderState,
   t: Translator = englishTranslator,
 ): StatusDisplay & { headline: string } {
-  if (state.payable) {
-    return {
-      label: t("orders.status.PAYMENT_PENDING"),
-      tone: "warning",
-      headline: t("orders.headline.PAYMENT_PENDING"),
-    };
-  }
-  if (state.progressStep == null) {
-    const stopped = STOPPED_DISPLAY[state.stopped ?? "OTHER"];
-    return { label: t(stopped.key), tone: stopped.tone, headline: t(stopped.headline) };
-  }
-  const step = STEP_DISPLAY[state.progressStep];
-  return {
-    label: t(ORDER_PROGRESS_STEP_KEYS[state.progressStep]),
-    tone: step.tone,
-    headline: t(step.headline),
-  };
+  const { kind, tone } = customerOrderStatus(state);
+  const words = STATUS_WORDS[kind];
+  return { label: t(words.label), tone, headline: t(words.headline) };
 }
 
 // ─── Delivery progress ───────────────────────────────────────────────────────
@@ -85,6 +101,8 @@ export const ORDER_PROGRESS_STEPS = [
   "Shipped",
   "Delivered",
 ] as const;
+
+export type OrderProgressStepName = (typeof ORDER_PROGRESS_STEPS)[number];
 
 /** `ORDER_PROGRESS_STEPS` in `src/messages/*.json`. */
 export const ORDER_PROGRESS_STEP_KEYS: readonly MessageKey[] = [
@@ -98,6 +116,23 @@ export const ORDER_PROGRESS_STEP_KEYS: readonly MessageKey[] = [
 /** The tracker step, or -1 once the order has left the delivery path. */
 export function orderProgressStep(state: Pick<CustomerOrderState, "progressStep">): number {
   return state.progressStep ?? -1;
+}
+
+/** A tracker step's state: passed, the one the order is at now, or still ahead. */
+export type OrderProgressStepState = "done" | "current" | "upcoming";
+
+/**
+ * Each tracker step's state for an order at `currentStep` (`orderProgressStep`): the steps before
+ * it are done, the step itself is current (the order is at it, not past it), the rest are ahead.
+ * Both brands draw their trackers from this.
+ */
+export function orderProgressStepStates(
+  currentStep: number,
+): Array<{ step: OrderProgressStepName; state: OrderProgressStepState }> {
+  return ORDER_PROGRESS_STEPS.map((step, index) => ({
+    step,
+    state: index < currentStep ? "done" : index === currentStep ? "current" : "upcoming",
+  }));
 }
 
 // Calm wording: a review is usually a routine check, not a problem with the order.
@@ -115,7 +150,7 @@ export function stoppedOrderMessage(
   state: Pick<CustomerOrderState, "stopped">,
   t: Translator = englishTranslator,
 ): string {
-  return t(STOPPED_MESSAGE[state.stopped ?? "OTHER"]);
+  return t(STOPPED_MESSAGE[stoppedOrderKind(state)]);
 }
 
 /**

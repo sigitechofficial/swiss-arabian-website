@@ -300,7 +300,7 @@ export const ocStepDot =
   "relative z-[1] mb-1.5 size-[18px] rounded-full border-2 border-[var(--line,#d9ccb4)] bg-white group-data-[status=current]/step:border-copper group-data-[status=current]/step:shadow-[0_0_0_4px_rgba(140,68,53,0.14)] group-data-[status=current]/step:after:absolute group-data-[status=current]/step:after:inset-[3px] group-data-[status=current]/step:after:rounded-full group-data-[status=current]/step:after:bg-copper group-data-[status=current]/step:after:content-[''] group-data-[status=done]/step:border-copper group-data-[status=done]/step:bg-copper group-data-[status=done]/step:bg-[length:12px] group-data-[status=done]/step:bg-center group-data-[status=done]/step:bg-no-repeat group-data-[status=done]/step:bg-[url('data:image/svg+xml,%3Csvg_xmlns=%27http://www.w3.org/2000/svg%27_viewBox=%270_0_16_16%27_fill=%27none%27_stroke=%27white%27_stroke-width=%272.4%27_stroke-linecap=%27round%27_stroke-linejoin=%27round%27%3E%3Cpath_d=%27M4_8.5l2.5_2.5L12_5.5%27/%3E%3C/svg%3E')] max-[640px]:row-span-2 max-[640px]:m-0";
 
 export const ocStepLabel =
-  "text-caption font-medium text-[var(--ink,#241f1b)] group-data-[status=todo]/step:text-[var(--ink-2,#5b5148)]";
+  "text-caption font-medium text-[var(--ink,#241f1b)] group-data-[status=upcoming]/step:text-[var(--ink-2,#5b5148)]";
 
 export const ocStepHint =
   "text-caption leading-[1.4] text-[var(--ink-2,#5b5148)] max-[640px]:col-start-2";

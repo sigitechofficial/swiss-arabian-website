@@ -3,6 +3,7 @@
 import {
   deliveryDateFact,
   orderProgressStep,
+  stoppedOrderKind,
   trackingHistory,
   trackingStatusKey,
   type CustomerOrderState,
@@ -49,9 +50,9 @@ const STOPPED_KEY: Record<StoppedOrderKind, SapilCopyKey> = {
   OTHER: "account.stoppedOther",
 };
 
-/** Why an order has no delivery progress, calmly (the server says why, UAE-G460). */
+/** Why an order has no delivery progress, calmly, in Sapil's words (the shared `stoppedOrderKind`). */
 export function stoppedText(t: SapilTranslator, state: Pick<CustomerOrderState, "stopped">): string {
-  return t(STOPPED_KEY[state.stopped ?? "OTHER"]);
+  return t(STOPPED_KEY[stoppedOrderKind(state)]);
 }
 
 /** "Delivered on …" once delivered, else the estimated date; none once delivered without a date. */

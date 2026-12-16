@@ -1,6 +1,13 @@
 import { describe, expect, it } from "vitest";
 import type { MessageKey, Translator } from "@/lib/i18n/messages";
-import { customerOrderStatusDisplay, type CustomerOrderState } from "./orderStatus";
+import {
+  customerOrderStatus,
+  customerOrderStatusDisplay,
+  orderProgressStepStates,
+  stoppedOrderKind,
+  stoppedOrderMessage,
+  type CustomerOrderState,
+} from "./orderStatus";
 
 // The key stands in for the words: the test checks which wording each state picks.
 const t = ((key: MessageKey) => key) as unknown as Translator;
@@ -44,5 +51,55 @@ describe("customerOrderStatusDisplay (order state split: the server's customer s
       label: "orders.status.NOT_DELIVERED",
       headline: "orders.headline.notDelivered",
     });
+  });
+});
+
+describe("customerOrderStatus (the one status decision both brands word)", () => {
+  it("puts payment first, then why it stopped, then the step", () => {
+    expect(customerOrderStatus(state({ progressStep: 2, payable: true }))).toEqual({ kind: "PAYMENT_PENDING", tone: "warning" });
+    expect(customerOrderStatus(state({ stopped: "CANCELLED", payable: true })).kind).toBe("PAYMENT_PENDING");
+    expect(customerOrderStatus(state({ stopped: "REFUND_PENDING" }))).toEqual({ kind: "REFUND_PENDING", tone: "warning" });
+    expect(customerOrderStatus(state({ stopped: "CANCELLED" }))).toEqual({ kind: "CANCELLED", tone: "danger" });
+    expect(customerOrderStatus(state({}))).toEqual({ kind: "OTHER", tone: "muted" });
+  });
+
+  it("names each tracker step with its tone", () => {
+    expect([0, 1, 2, 3, 4].map((step) => customerOrderStatus(state({ progressStep: step as 0 })))).toEqual([
+      { kind: "Placed", tone: "muted" },
+      { kind: "Confirmed", tone: "accent" },
+      { kind: "Preparing", tone: "accent" },
+      { kind: "Shipped", tone: "accent" },
+      { kind: "Delivered", tone: "success" },
+    ]);
+  });
+});
+
+describe("orderProgressStepStates (the one tracker rule both brands draw)", () => {
+  it("marks the step the order is at as current, not done, and the next one as upcoming", () => {
+    // An order at Preparing: Preparing is in progress, Shipped has not started.
+    expect(orderProgressStepStates(2)).toEqual([
+      { step: "Placed", state: "done" },
+      { step: "Confirmed", state: "done" },
+      { step: "Preparing", state: "current" },
+      { step: "Shipped", state: "upcoming" },
+      { step: "Delivered", state: "upcoming" },
+    ]);
+  });
+
+  it("starts at Placed and ends at Delivered", () => {
+    expect(orderProgressStepStates(0).map((s) => s.state)).toEqual(["current", "upcoming", "upcoming", "upcoming", "upcoming"]);
+    expect(orderProgressStepStates(4).map((s) => s.state)).toEqual(["done", "done", "done", "done", "current"]);
+  });
+
+  it("has no current step once the order left the delivery path", () => {
+    expect(orderProgressStepStates(-1).every((s) => s.state === "upcoming")).toBe(true);
+  });
+});
+
+describe("stoppedOrderKind", () => {
+  it("reads an unexplained stop as OTHER", () => {
+    expect(stoppedOrderKind({ stopped: "REFUNDED" })).toBe("REFUNDED");
+    expect(stoppedOrderKind({ stopped: null })).toBe("OTHER");
+    expect(stoppedOrderMessage({ stopped: null }, t)).toBe("orders.stopped.other");
   });
 });

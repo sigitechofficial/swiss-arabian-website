@@ -22,7 +22,11 @@ import { useSapilCopy, type SapilTranslator } from "../../i18n/SapilCopy";
 import type { SapilCopyKey } from "../../i18n/catalog";
 import { SapilLink } from "../commerce/shared";
 import type { AccountStatusTone } from "@/features/account/components/AccountStatus";
-import type { CustomerOrderState, StoppedOrderKind } from "@/features/orders/utils/orderStatus";
+import {
+  customerOrderStatus,
+  type CustomerOrderState,
+  type CustomerOrderStatusKind,
+} from "@/features/orders/utils/orderStatus";
 
 /**
  * Account sections Sapil links to. Loyalty / rewards, subscriptions, employee
@@ -75,38 +79,32 @@ const SHARED_TONE: Record<AccountStatusTone, string> = {
   muted: "bg-sapil-paper text-sapil-ink-2",
 };
 
-const STOPPED_PILL: Record<StoppedOrderKind, [SapilCopyKey, AccountStatusTone]> = {
-  CANCELLED: ["account.statusCANCELLED", "danger"],
-  REFUND_PENDING: ["account.statusREFUND_PENDING", "warning"],
-  REFUNDED: ["account.statusREFUNDED", "muted"],
-  REVIEW: ["account.statusMANUAL_REVIEW", "warning"],
-  FAILED: ["account.statusFAILED", "danger"],
-  OTHER: ["account.statusNOT_DELIVERED", "muted"],
+/** Sapil's words for each order status; which status and tone is the shared rule (`customerOrderStatus`). */
+const ORDER_STATUS_WORDS: Record<CustomerOrderStatusKind, SapilCopyKey> = {
+  PAYMENT_PENDING: "account.statusPAYMENT_PENDING",
+  CANCELLED: "account.statusCANCELLED",
+  REFUND_PENDING: "account.statusREFUND_PENDING",
+  REFUNDED: "account.statusREFUNDED",
+  REVIEW: "account.statusMANUAL_REVIEW",
+  FAILED: "account.statusFAILED",
+  OTHER: "account.statusNOT_DELIVERED",
+  Placed: "account.stepPlaced",
+  Confirmed: "account.stepConfirmed",
+  Preparing: "account.stepPreparing",
+  Shipped: "account.stepShipped",
+  Delivered: "account.stepDelivered",
 };
 
-const STEP_PILL: Array<[SapilCopyKey, AccountStatusTone]> = [
-  ["account.stepPlaced", "muted"],
-  ["account.stepConfirmed", "accent"],
-  ["account.stepPreparing", "accent"],
-  ["account.stepShipped", "accent"],
-  ["account.stepDelivered", "success"],
-];
-
 /**
- * An order's pill, from the state the server decided for the customer (`customerState`, the
- * order state split): awaiting payment, the tracker step, or why it left the delivery path. Never
- * the raw order status, so Sapil says what Swiss Arabian's tracker says.
+ * An order's pill from the state the server decided for the customer (`customerState`): the shared
+ * `customerOrderStatus` picks the status and tone, so Sapil says what Swiss Arabian says.
  */
 export function orderStatusPill(
   t: SapilTranslator,
   state: CustomerOrderState,
 ): { label: string; tone: AccountStatusTone } {
-  if (state.payable) return { label: t("account.statusPAYMENT_PENDING"), tone: "warning" };
-  const [key, tone] =
-    state.progressStep == null
-      ? STOPPED_PILL[state.stopped ?? "OTHER"]
-      : STEP_PILL[state.progressStep];
-  return { label: t(key), tone };
+  const { kind, tone } = customerOrderStatus(state);
+  return { label: t(ORDER_STATUS_WORDS[kind]), tone };
 }
 
 /** A status in a pill: coloured by `tone` when given, else by the order / request status. */

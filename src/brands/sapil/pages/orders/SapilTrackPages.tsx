@@ -12,7 +12,7 @@ import { useSapilCopy } from "../../i18n/SapilCopy";
 import { SapilLink, richText, useSapilDate, useSapilMoney } from "../../components/commerce/shared";
 import { AccountPanel, HelpLinksPanel, StatusPill, orderStatusPill, type HelpLink } from "../../components/account/AccountChrome";
 import { FormMessage } from "../../components/account/FormCard";
-import { OrderStateCard, SapilOrderView } from "../../components/orders/SapilOrderView";
+import { OrderStateCard, SapilOrderView, orderHeroTone } from "../../components/orders/SapilOrderView";
 import { orderSteps } from "../../components/orders/orderParts";
 import { trackingUnitCount } from "@/features/orders/utils/orderStatus";
 import { TrackingDetails, stoppedText, trackingStep, useDeliveryHighlight } from "../../components/orders/TrackingDetails";
@@ -160,7 +160,7 @@ export function SapilGuestTrackingPage({ orderNumber }: { orderNumber: string })
     return (
       <SapilOrderView
         crumbs={[{ label: t("account.home"), href: "/" }, { label: t("account.trackEyebrow"), href: "/track" }, { label: orderDisplayNumber(summary) ?? summary.orderNumber }]}
-        tone={pill.tone === "danger" ? "failed" : step >= 4 ? "ok" : "info"}
+        tone={orderHeroTone(pill.tone)}
         eyebrow={t("account.trackEyebrow")}
         headline={
           <span dir="ltr" className="order-ref">

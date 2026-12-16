@@ -86,6 +86,26 @@ describe("OrderTrackingPanel (Swiss Arabian)", () => {
     expect(container.querySelector('[aria-current="step"]')?.textContent).toMatch(/Shipped/);
   });
 
+  it("shows Preparing as the current step for an order at Preparing, with Shipped still ahead", () => {
+    const { container } = render(
+      <OrderTrackingPanel
+        summary={{
+          ...delivered,
+          status: "PROCESSING",
+          customerState: { progressStep: 2, stopped: null, active: true, payable: false, primaryAction: "TRACK" },
+        }}
+        timeline={null}
+      />,
+    );
+    const current = container.querySelectorAll('[aria-current="step"]');
+    expect(current).toHaveLength(1);
+    expect(current[0]?.textContent).toMatch(/Preparing/);
+    const states = [...container.querySelectorAll("[data-state]")]
+      .filter((el) => el.tagName === "SPAN" && el.textContent && !/^\d$/.test(el.textContent))
+      .map((el) => el.getAttribute("data-state"));
+    expect(states).toEqual(["done", "done", "current", "upcoming", "upcoming"]);
+  });
+
   it("uses calm wording for an order under review", () => {
     const { container } = render(
       <OrderTrackingPanel summary={{ ...delivered, status: "MANUAL_REVIEW", customerState: { progressStep: null, stopped: "REVIEW", active: false, payable: false, primaryAction: "VIEW" }, shipments: [] }} timeline={null} />,
