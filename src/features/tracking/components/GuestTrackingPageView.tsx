@@ -9,7 +9,7 @@ import {
   CheckoutStateShell,
 } from "@/features/checkout/components/CheckoutStateShell";
 import { formatMoney } from "@/lib/format/money";
-import { formatOrderDate, orderStatusDisplay, trackingUnitCount } from "@/features/orders/utils/orderStatus";
+import { customerOrderStatusDisplay, formatOrderDate, trackingUnitCount } from "@/features/orders/utils/orderStatus";
 import {
   checkoutCta,
   checkoutCtaInline,
@@ -70,8 +70,7 @@ export function GuestTrackingPageView({ orderNumber }: { orderNumber: string }) 
   const afterSales = useGuestOrderAfterSales({
     orderNumber: guestProof ? (summary?.orderNumber ?? orderNumber) : "",
     proof: guestProof,
-    status: summary?.status ?? "",
-    fulfillmentStatus: summary?.fulfillmentStatus,
+    customerState: summary?.customerState,
   });
   const formError =
     formErrorKind === "empty" ? t("track.errContact") : null;
@@ -85,7 +84,7 @@ export function GuestTrackingPageView({ orderNumber }: { orderNumber: string }) 
   }
 
   if (summary) {
-    const { label, tone } = orderStatusDisplay(summary.status, t);
+    const { label, tone } = customerOrderStatusDisplay(summary.customerState, t);
     const units = trackingUnitCount(summary);
     return (
       <CheckoutStateShell current={t("track.trackOrder")}>

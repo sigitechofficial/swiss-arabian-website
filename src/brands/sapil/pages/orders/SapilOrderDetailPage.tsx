@@ -44,8 +44,7 @@ export function SapilOrderDetailPage({ orderId }: { orderId: string }) {
   const { order } = detail;
   const afterSales = useOrderAfterSales({
     orderId,
-    status: order?.status ?? "",
-    fulfillmentStatus: order?.fulfillmentStatus,
+    customerState: order?.customerState,
   });
 
   if (detail.loading) return <OrderStateCard busy title={t("account.odLoading")} />;

@@ -10,41 +10,11 @@ import { intlLocale } from "@/lib/i18n/locales";
 
 type StatusDisplay = { label: string; tone: AccountStatusTone };
 
-const ORDER_STATUS: Record<string, { key: MessageKey; tone: AccountStatusTone }> = {
-  DRAFT: { key: "orders.status.DRAFT", tone: "muted" },
-  PAYMENT_PENDING: { key: "orders.status.PAYMENT_PENDING", tone: "warning" },
-  PAYMENT_AUTHORIZED: { key: "orders.status.PAYMENT_AUTHORIZED", tone: "accent" },
-  PAID: { key: "orders.status.PAID", tone: "success" },
-  CANCELLATION_WINDOW: { key: "orders.status.CANCELLATION_WINDOW", tone: "accent" },
-  READY_FOR_FULFILLMENT: { key: "orders.status.READY_FOR_FULFILLMENT", tone: "accent" },
-  FULFILLMENT_QUEUED: { key: "orders.status.FULFILLMENT_QUEUED", tone: "accent" },
-  SHIPMENT_CREATED: { key: "orders.status.SHIPMENT_CREATED", tone: "accent" },
-  IN_TRANSIT: { key: "orders.status.IN_TRANSIT", tone: "accent" },
-  DELIVERED: { key: "orders.status.DELIVERED", tone: "success" },
-  CANCELLED: { key: "orders.status.CANCELLED", tone: "danger" },
-  REFUND_PENDING: { key: "orders.status.REFUND_PENDING", tone: "warning" },
-  REFUNDED: { key: "orders.status.REFUNDED", tone: "muted" },
-  MANUAL_REVIEW: { key: "orders.status.MANUAL_REVIEW", tone: "warning" },
-  FAILED: { key: "orders.status.FAILED", tone: "danger" },
-};
-
-function titleCase(value: string): string {
-  return value
-    .toLowerCase()
-    .replace(/[_-]+/g, " ")
-    .trim()
-    .replace(/\b\w/g, (c) => c.toUpperCase());
-}
-
 function sentenceCase(value: string): string {
   const cleaned = value.replace(/_/g, " ").trim();
   return cleaned.charAt(0).toUpperCase() + cleaned.slice(1);
 }
 
-export function orderStatusDisplay(status: string, t: Translator = englishTranslator): StatusDisplay {
-  const known = ORDER_STATUS[status];
-  return known ? { label: t(known.key), tone: known.tone } : { label: titleCase(status), tone: "muted" };
-}
 
 /**
  * Where an order is for its customer, as the server decides it for every surface (UAE-G460):
@@ -60,6 +30,51 @@ export type CustomerOrderState = {
   payable: boolean;
   primaryAction: "PAY" | "TRACK" | "VIEW";
 };
+
+const STOPPED_DISPLAY: Record<StoppedOrderKind, { key: MessageKey; tone: StatusDisplay["tone"]; headline: MessageKey }> = {
+  CANCELLED: { key: "orders.status.CANCELLED", tone: "danger", headline: "orders.headline.CANCELLED" },
+  REFUND_PENDING: { key: "orders.status.REFUND_PENDING", tone: "warning", headline: "orders.headline.REFUND_PENDING" },
+  REFUNDED: { key: "orders.status.REFUNDED", tone: "muted", headline: "orders.headline.REFUNDED" },
+  REVIEW: { key: "orders.status.MANUAL_REVIEW", tone: "warning", headline: "orders.headline.MANUAL_REVIEW" },
+  FAILED: { key: "orders.status.FAILED", tone: "danger", headline: "orders.headline.FAILED" },
+  OTHER: { key: "orders.status.NOT_DELIVERED", tone: "muted", headline: "orders.headline.notDelivered" },
+};
+
+const STEP_DISPLAY: Array<{ tone: StatusDisplay["tone"]; headline: MessageKey }> = [
+  { tone: "muted", headline: "orders.headline.preparing" },
+  { tone: "accent", headline: "orders.headline.preparing" },
+  { tone: "accent", headline: "orders.headline.preparing" },
+  { tone: "accent", headline: "orders.headline.onTheWay" },
+  { tone: "success", headline: "orders.headline.DELIVERED" },
+];
+
+/**
+ * An order's label, tone and headline from the state the server decided for the customer
+ * (`customerState`, order state split): awaiting payment, the tracker step, or why it left the
+ * delivery path. Every surface uses this instead of the raw order status.
+ */
+export function customerOrderStatusDisplay(
+  state: CustomerOrderState,
+  t: Translator = englishTranslator,
+): StatusDisplay & { headline: string } {
+  if (state.payable) {
+    return {
+      label: t("orders.status.PAYMENT_PENDING"),
+      tone: "warning",
+      headline: t("orders.headline.PAYMENT_PENDING"),
+    };
+  }
+  if (state.progressStep == null) {
+    const stopped = STOPPED_DISPLAY[state.stopped ?? "OTHER"];
+    return { label: t(stopped.key), tone: stopped.tone, headline: t(stopped.headline) };
+  }
+  const step = STEP_DISPLAY[state.progressStep];
+  return {
+    label: t(ORDER_PROGRESS_STEP_KEYS[state.progressStep]),
+    tone: step.tone,
+    headline: t(step.headline),
+  };
+}
 
 // ─── Delivery progress ───────────────────────────────────────────────────────
 

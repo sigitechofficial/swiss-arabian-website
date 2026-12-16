@@ -16,6 +16,7 @@ import {
 } from "./useAfterSales";
 import { useLastDayFormat } from "./useRequestDate";
 import type { TrackingProof } from "@/features/tracking/api/orderTracking.service";
+import type { CustomerOrderState } from "@/features/orders/utils/orderStatus";
 
 /** The later of the return / exchange deadlines among those offered. */
 function lastDayToAsk(options: AfterSalesOptions | undefined): string | null {
@@ -35,16 +36,15 @@ function lastDayToAsk(options: AfterSalesOptions | undefined): string | null {
  */
 export function useOrderAfterSales({
   orderId,
-  status,
-  fulfillmentStatus,
+  customerState,
 }: {
   orderId: string;
-  status: string;
-  fulfillmentStatus?: string | null;
+  /** The order's customer state from the server (order state split). */
+  customerState: Pick<CustomerOrderState, "progressStep"> | null | undefined;
 }) {
   const t = useShopCopy();
   const lastDay = useLastDayFormat();
-  const eligible = isOrderEligibleForAfterSales(status, fulfillmentStatus);
+  const eligible = isOrderEligibleForAfterSales(customerState);
   const returns = useCustomerReturnsFeed(null, orderId);
   const exchanges = useCustomerExchangesFeed(null, orderId);
   const options = useCustomerAfterSalesOptions(orderId);
@@ -69,18 +69,17 @@ export function useOrderAfterSales({
 export function useGuestOrderAfterSales({
   orderNumber,
   proof,
-  status,
-  fulfillmentStatus,
+  customerState,
 }: {
   orderNumber: string;
   /** Null until the guest has opened the order (nothing is loaded). */
   proof: TrackingProof | null;
-  status: string;
-  fulfillmentStatus?: string | null;
+  /** The order's customer state from the server (order state split). */
+  customerState: Pick<CustomerOrderState, "progressStep"> | null | undefined;
 }) {
   const t = useShopCopy();
   const lastDay = useLastDayFormat();
-  const eligible = isOrderEligibleForAfterSales(status, fulfillmentStatus);
+  const eligible = isOrderEligibleForAfterSales(customerState);
   const returns = useGuestReturns(orderNumber, proof);
   const exchanges = useGuestExchanges(orderNumber, proof);
   const options = useGuestAfterSalesOptions(orderNumber, proof);

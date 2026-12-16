@@ -284,7 +284,9 @@
       "promo.details.whatYouGet",
       "promo.details.howToQualify",
       "promo.details.restrictions",
-      "cart.page.quoteFailed"
+      "cart.page.quoteFailed",
+      "orders.status.NOT_DELIVERED",
+      "orders.headline.notDelivered"
     ],
     "sapil:account": [
       "authSlide1Kicker",
@@ -1017,7 +1019,9 @@
       "promo.details.whatYouGet",
       "promo.details.howToQualify",
       "promo.details.restrictions",
-      "cart.page.quoteFailed"
+      "cart.page.quoteFailed",
+      "orders.status.NOT_DELIVERED",
+      "orders.headline.notDelivered"
     ]
   }
 }

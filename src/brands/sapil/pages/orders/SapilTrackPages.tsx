@@ -149,8 +149,7 @@ export function SapilGuestTrackingPage({ orderNumber }: { orderNumber: string })
   const afterSales = useGuestOrderAfterSales({
     orderNumber: guestProof ? (summary?.orderNumber ?? orderNumber) : "",
     proof: guestProof,
-    status: summary?.status ?? "",
-    fulfillmentStatus: summary?.fulfillmentStatus,
+    customerState: summary?.customerState,
   });
 
   if (tracking.loading) return <OrderStateCard busy title={t("account.trackLookup")} />;

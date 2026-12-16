@@ -1,35 +1,16 @@
 import { englishTranslator, type MessageKey, type Translator } from "@/lib/i18n/messages";
+import type { CustomerOrderState } from "@/features/orders/utils/orderStatus";
 
-const BLOCKED = new Set([
-  "DRAFT",
-  "CHECKOUT_STARTED",
-  "CANCELLED",
-  "FAILED",
-]);
-
-const ELIGIBLE = new Set([
-  "SHIPMENT_CREATED",
-  "IN_TRANSIT",
-  "DELIVERED",
-  "PARTIALLY_SHIPPED",
-]);
-
-const ELIGIBLE_FULFILLMENT = new Set([
-  "FULFILLED",
-  "PARTIALLY_FULFILLED",
-]);
-
-/** Show Request return/exchange only when the order looks shipped or delivered. */
+/**
+ * Show "Request return / exchange" once the order has shipped: the tracker step the server decided
+ * for the customer (`customerState`, order state split) is Shipped or Delivered. The server's
+ * after-sales options still decide what may be asked; this only keeps the buttons off orders that
+ * have not left the warehouse or left the delivery path (cancelled, refunded, not delivered).
+ */
 export function isOrderEligibleForAfterSales(
-  status: string,
-  fulfillmentStatus?: string | null,
+  state: Pick<CustomerOrderState, "progressStep"> | null | undefined,
 ): boolean {
-  const s = status?.toUpperCase() ?? "";
-  const f = fulfillmentStatus?.toUpperCase() ?? "";
-  if (BLOCKED.has(s)) return false;
-  if (ELIGIBLE.has(s)) return true;
-  if (ELIGIBLE_FULFILLMENT.has(f)) return true;
-  return false;
+  return state?.progressStep != null && state.progressStep >= 3;
 }
 
 export const RETURN_REASON_LABELS: Record<string, string> = {
