@@ -14,7 +14,7 @@ import { useProductDetailPage } from "../hooks/useProductDetailPage";
 import type { ProductDetail } from "../types/product";
 import { concentrationLabel } from "../constants/catalogProducts";
 import type { ProductDetailContent } from "../constants/productDetailContent";
-import { notesSectionTitle } from "../utils/pdpMetafields";
+import { notesBlurb, notesSectionTitle } from "../utils/pdpMetafields";
 import { PdpReviews } from "./PdpReviews";
 import { PdpBuyBox } from "./pdp/PdpBuyBox";
 import { PdpComposition } from "./pdp/PdpComposition";
@@ -201,9 +201,8 @@ export function ProductDetailPageView({
         collectionName={moreFromCollection?.name ?? null}
         notesHeading={notesHeading}
         notesRows={notesRows}
-        notesBlurb={metafields?.fragrance_notes?.trim()}
+        notesBlurb={notesBlurb(metafields)}
         showNotes={livePyramid.length > 0}
-        showLongevityBars={false}
         shippingCopy={liveShippingCopy ?? ""}
         resetKey={slug}
       />

@@ -54,7 +54,6 @@ function renderComposition(
       notesHeading="Notes"
       notesRows={[]}
       showNotes={false}
-      showLongevityBars={false}
       shippingCopy=""
       resetKey="gharam"
     />,
@@ -159,5 +158,33 @@ describe("PdpComposition tabs (UAE-G216)", () => {
       item: toCatalogProduct({ id: "p2", slug: "turbo-lighter", title: "Turbo Lighter", price: 10, currency: "AED" }),
     });
     expect(screen.queryByText(/Product code/)).toBeNull();
+  });
+});
+
+describe("PdpComposition notes", () => {
+  beforeEach(() => vi.unstubAllGlobals());
+
+  it("shows each layer with the design's bar and says what the bars mean", () => {
+    stubMatchMedia(false);
+    const { container } = render(
+      <PdpComposition
+        product={product}
+        content={{ story: "", notes: [], wear: "", shipping: "", authenticity: "" }}
+        metafields={null}
+        formatLabel=""
+        notesHeading="Notes"
+        notesRows={[
+          { level: "Top", names: "Bergamot, Iris" },
+          { level: "Base", names: "Vanilla" },
+        ]}
+        showNotes
+        shippingCopy=""
+        resetKey="gharam"
+      />,
+    );
+    expect(screen.getByText("Bergamot · Iris")).toBeInTheDocument();
+    const bars = [...container.querySelectorAll<HTMLElement>("li > [aria-hidden]")];
+    expect(bars.map((bar) => bar.style.getPropertyValue("--bar"))).toEqual(["42%", "92%"]);
+    expect(screen.getByText(/Bar length/)).toBeInTheDocument();
   });
 });

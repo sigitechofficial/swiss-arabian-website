@@ -182,12 +182,15 @@ export const compMark =
   "w-[1em] flex-none text-body-lg leading-none font-normal text-[var(--ink,#241f1b)] before:content-['+'] group-aria-expanded:before:content-['-']";
 
 export const compPanel =
-  "block max-[767px]:pb-4 [&_p]:m-0 [&_p]:text-base [&_p]:leading-[1.75] [&_p]:text-[var(--ink-2,#5b5148)]";
+  "block max-[767px]:pb-4 [&>p]:m-0 [&>p]:text-base [&>p]:leading-[1.75] [&>p]:text-[var(--ink-2,#5b5148)]";
+
+/** The design's notes: level, names and a bar per layer; on phones the level sits above the names. */
+export const notesBlock = "mb-4 last:mb-0";
 
 export const notes = "m-0 list-none p-0";
 
 export const notesRow =
-  "grid grid-cols-[5rem_minmax(0,1fr)] items-baseline gap-x-6 gap-y-1 border-t border-[var(--line,#d9ccb4)] py-3 first:border-t-0 [&_p]:m-0";
+  "grid grid-cols-[5rem_minmax(0,1fr)] items-baseline gap-x-6 gap-y-1 border-t border-[var(--line,#d9ccb4)] py-4 max-[767px]:grid-cols-1 max-[767px]:first:border-t-0 [&_p]:m-0";
 
 export const notesLevel =
   "text-caption font-semibold tracking-[0.16em] text-copper uppercase";
@@ -196,7 +199,7 @@ export const notesNames =
   "font-[family-name:var(--font-display)] text-[clamp(1.125rem,1.7vw,1.5rem)] tracking-[-0.01em] text-[var(--ink,#241f1b)]";
 
 export const notesBar =
-  "relative col-start-2 mt-2 h-0.5 bg-[rgb(27_22_16/0.1)] after:absolute after:inset-y-0 after:start-0 after:w-[var(--bar,50%)] after:bg-copper after:content-['']";
+  "relative col-start-2 mt-2 h-0.5 max-[767px]:col-start-1 bg-[rgb(27_22_16/0.1)] after:absolute after:inset-y-0 after:start-0 after:w-[var(--bar,50%)] after:bg-copper after:content-['']";
 
 export const notesKey = "mt-3 text-caption text-[var(--ink-2,#5b5148)]";
 

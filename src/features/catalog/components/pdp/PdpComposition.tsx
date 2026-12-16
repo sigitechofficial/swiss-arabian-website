@@ -5,12 +5,6 @@ import type { MessageKey } from "@/lib/i18n/messages";
 import { linkSlots, TextWithLinks } from "@/lib/i18n/TextWithLinks";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
 
-/** The fragrance pyramid tiers, worded per language. */
-const NOTE_LEVEL = {
-  Top: "pdp.notes.level.Top",
-  Heart: "pdp.notes.level.Heart",
-  Base: "pdp.notes.level.Base",
-} as const;
 import { pageContainer } from "@/styles/siteChrome";
 import {
   compAccBtn,
@@ -29,6 +23,7 @@ import {
   compositionTitle,
   notes,
   notesBar,
+  notesBlock,
   notesKey,
   notesLevel,
   notesNames,
@@ -39,7 +34,18 @@ import {
 } from "@/styles/pdpChrome";
 import type { CatalogProduct } from "../../constants/catalogProducts";
 import type { ProductDetailContent } from "../../constants/productDetailContent";
-import type { StorefrontPdpMetafields } from "../../types/pdpMetafields";
+import type { PdpNoteRow, StorefrontPdpMetafields } from "../../types/pdpMetafields";
+import { noteNames } from "../../utils/pdpMetafields";
+
+/**
+ * The fragrance pyramid tiers, worded per language, with the design's bar lengths in percent: top
+ * notes fade first, base notes stay longest. The same for every scent, never a measured time.
+ */
+const NOTE_LEVEL = {
+  Top: { label: "pdp.notes.level.Top", bar: 42 },
+  Heart: { label: "pdp.notes.level.Heart", bar: 68 },
+  Base: { label: "pdp.notes.level.Base", bar: 92 },
+} as const satisfies Record<PdpNoteRow["level"], { label: MessageKey; bar: number }>;
 
 /** Composition tabs; `label` is a message key. */
 const TABS = [
@@ -53,12 +59,6 @@ const TABS = [
 
 type TabId = (typeof TABS)[number]["id"];
 
-export type CompositionNote = {
-  level: string;
-  names: string;
-  bar?: number;
-};
-
 type PdpCompositionProps = {
   product: CatalogProduct;
   content: ProductDetailContent;
@@ -67,10 +67,9 @@ type PdpCompositionProps = {
   /** The product's own collection in this market (its "More from" collection), if any. */
   collectionName?: string | null;
   notesHeading: string;
-  notesRows: CompositionNote[];
+  notesRows: PdpNoteRow[];
   notesBlurb?: string;
   showNotes: boolean;
-  showLongevityBars: boolean;
   shippingCopy: string;
   resetKey: string;
 };
@@ -119,7 +118,6 @@ export function PdpComposition({
   notesRows,
   notesBlurb,
   showNotes,
-  showLongevityBars,
   shippingCopy,
   resetKey,
 }: PdpCompositionProps) {
@@ -231,25 +229,23 @@ export function PdpComposition({
               {tab.id === "story" ? <p className={compositionIntro}>{content.story}</p> : null}
               {tab.id === "notes" ? (
                 <>
-                  <ul className={notes} role="list">
-                    {notesRows.map((row) => (
-                      <li className={notesRow} key={row.level}>
-                        <p className={notesLevel}>{row.level in NOTE_LEVEL ? t(NOTE_LEVEL[row.level as keyof typeof NOTE_LEVEL]) : row.level}</p>
-                        <p className={notesNames}>{row.names}</p>
-                        {showLongevityBars && row.bar != null ? (
+                  <div className={notesBlock}>
+                    <ul className={notes} role="list">
+                      {notesRows.map((row) => (
+                        <li className={notesRow} key={row.level}>
+                          <p className={notesLevel}>{t(NOTE_LEVEL[row.level].label)}</p>
+                          <p className={notesNames}>{noteNames(row.names).join(" · ")}</p>
                           <div
                             className={notesBar}
                             aria-hidden="true"
-                            style={{ "--bar": `${row.bar}%` } as CSSProperties}
+                            style={{ "--bar": `${NOTE_LEVEL[row.level].bar}%` } as CSSProperties}
                           />
-                        ) : null}
-                      </li>
-                    ))}
-                  </ul>
-                  {notesBlurb ? <p className={compositionIntro}>{notesBlurb}</p> : null}
-                  {showLongevityBars ? (
+                        </li>
+                      ))}
+                    </ul>
                     <p className={notesKey}>{t("pdp.composition.barKey")}</p>
-                  ) : null}
+                  </div>
+                  {notesBlurb ? <p className={compositionIntro}>{notesBlurb}</p> : null}
                 </>
               ) : null}
               {tab.id === "details" ? (
