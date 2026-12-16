@@ -148,11 +148,12 @@ export function OrderTrackingPanel({
             <div className={orderFacts}>
               <div className={orderFact}>
                 <p className={orderFactLabel}>
-                  {summary.deliveredAt
-                    ? t("track.deliveredOn")
-                    : summary.status === "DELIVERED"
-                      ? t("orders.delivery")
-                      : t("track.estimated")}
+                  {/* The same rule as the date below (deliveryDateFact): the server's step, never the raw status. */}
+                  {summary.customerState.progressStep === 4
+                    ? summary.deliveredAt
+                      ? t("track.deliveredOn")
+                      : t("orders.delivery")
+                    : t("track.estimated")}
                 </p>
                 <DeliveryEstimate summary={summary} />
               </div>
@@ -220,7 +221,7 @@ export function OrderTrackingPanel({
                     {shipment.estimatedDeliveryAt &&
                     !shipment.deliveredAt &&
                     shipment.status !== "DELIVERED" &&
-                    summary.status !== "DELIVERED" ? (
+                    summary.customerState.progressStep !== 4 ? (
                       <p className={orderLineMeta}>
                         {t("track.arrivingBy", { date: formatOrderDate(shipment.estimatedDeliveryAt, { long: true, locale, timeZone }) })}
                       </p>
