@@ -1051,8 +1051,8 @@
     "one": "You can request an exchange within {count} day of delivery.",
     "other": "You can request an exchange within {count} days of delivery."
   },
-  "returnsPolicy.EXCHANGE_PRICE.LIST_PRICE": "Exchanging for the same item is an even swap. For a different item you pay today's price and get back what you paid for the old item; if your order had an offer that the items you keep no longer qualify for, that is taken into account as in a return. A free gift can only be exchanged for the same item.",
-  "returnsPolicy.EXCHANGE_PRICE.LIVE_OFFER_PRICE": "Exchanging for the same item is an even swap. For a different item you pay today's price with any offers running today, and get back what you paid for the old item; if your order had an offer that the items you keep no longer qualify for, that is taken into account as in a return. A free gift can only be exchanged for the same item.",
+  "returnsPolicy.EXCHANGE_PRICE.LIST_PRICE": "Exchanging for the same item is an even swap. For another size or type of the same product you keep the discount you had: you pay today's price less that discount, and get back what you paid for the old item. A free gift can only be exchanged for the same item.",
+  "returnsPolicy.EXCHANGE_PRICE.LIVE_OFFER_PRICE": "Exchanging for the same item is an even swap. For another size or type of the same product you keep the discount you had: you pay today's price less that discount, or with the offers running today if that is lower, and get back what you paid for the old item. A free gift can only be exchanged for the same item.",
   "returnsPolicy.EXCHANGES.DISABLED": "Online exchanges aren't available. Please contact customer service and we will help you.",
   "returnsPolicy.REFUND_TIMING.ON_INSPECTION": "Your refund is issued once the returned items arrive and pass inspection.",
   "returnsPolicy.REFUND_TIMING.STAFF_REQUEST": "Your refund is issued after the returned items arrive, pass inspection and our team confirms it.",
