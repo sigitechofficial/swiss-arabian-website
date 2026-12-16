@@ -64,4 +64,10 @@ describe("the design's gradient behind product photos", () => {
     expect(tokens("swiss-arabian")).toMatch(/--tile-trend: linear-gradient/);
     expect(tokens("sapil")).not.toContain("--tile-");
   });
+
+  it("every card keeps its labels and heart in its own layer, under a page's docked bar", () => {
+    for (const card of [productCard, gridCard, stripCard, trendCard]) {
+      expect(card.split(" ")).toContain("isolate");
+    }
+  });
 });

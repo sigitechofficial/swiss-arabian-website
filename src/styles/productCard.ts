@@ -6,7 +6,9 @@
 const ingredients =
   "before:pointer-events-none before:absolute before:top-0 before:start-0 before:z-[4] before:aspect-[4/5] max-[767px]:before:aspect-[5/7] before:w-full before:origin-center before:scale-100 before:rounded-[4px] before:bg-center before:bg-no-repeat before:opacity-0 before:transition-[opacity,transform] before:duration-[0.6s] before:ease-[ease] before:will-change-[opacity,transform] before:content-[''] before:[background-image:var(--ingredients-bg),var(--tile-ground,var(--tile-product,none))] before:bg-white before:bg-blend-multiply before:[background-size:contain,cover] motion-reduce:before:transition-none [@media(hover:hover)_and_(pointer:fine)]:hover:before:opacity-100";
 
-export const productCard = "group relative overflow-hidden";
+// `isolate`: the labels, heart and button stack inside their own card, never over a page bar (the
+// product page's docked "Add" bar) that the card scrolls under.
+export const productCard = "group relative isolate overflow-hidden";
 
 /**
  * The second picture fading in on hover (the tile's ground with the picture on it). Only for a card
@@ -29,7 +31,7 @@ const railCard =
 
 export const stripCard = `${productCard} ${railCard} snap-start motion-reduce:transform-none!`;
 
-export const trendCard = `group relative [--tile-ground:var(--tile-trend)] flex ${railCard} snap-start flex-col overflow-hidden motion-reduce:transform-none!`;
+export const trendCard = `group relative isolate [--tile-ground:var(--tile-trend)] flex ${railCard} snap-start flex-col overflow-hidden motion-reduce:transform-none!`;
 
 // The design's tile: a soft gradient behind the bottle (--tile-product, --tile-trend: the brand's
 // root-tokens.css; a brand without them keeps a plain white tile). Catalogue photos are on white, so
