@@ -1305,6 +1305,339 @@
         },
         "type": "object"
       },
+      "GuestDeliveryMethodDto": {
+        "properties": {
+          "displayName": {
+            "description": "The name in the order's language.",
+            "nullable": true,
+            "type": "string"
+          },
+          "displayNames": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "The name in every language it can be read in ({ en, ar, … }).",
+            "type": "object"
+          },
+          "estimatedMaxDays": {
+            "nullable": true,
+            "type": "number"
+          },
+          "estimatedMinDays": {
+            "nullable": true,
+            "type": "number"
+          },
+          "methodCode": {
+            "type": "string"
+          },
+          "methodType": {
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "required": [
+          "methodCode",
+          "displayName",
+          "displayNames",
+          "methodType",
+          "estimatedMinDays",
+          "estimatedMaxDays"
+        ],
+        "type": "object"
+      },
+      "GuestOrderTrackingSummaryDto": {
+        "properties": {
+          "cancellationWindow": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/StorefrontCancellationWindowDto"
+              }
+            ],
+            "nullable": true,
+            "type": "object"
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "currency": {
+            "type": "string"
+          },
+          "customerState": {
+            "$ref": "#/components/schemas/StorefrontCustomerOrderStateDto"
+          },
+          "deliveredAt": {
+            "description": "The order's own delivery fact: set once every shipped unit was delivered.",
+            "format": "date-time",
+            "nullable": true,
+            "type": "string"
+          },
+          "displayNumber": {
+            "description": "The number to show the shopper: the Shopify order name for imported orders, else orderNumber.",
+            "nullable": true,
+            "type": "string"
+          },
+          "estimatedDeliveryAt": {
+            "format": "date-time",
+            "nullable": true,
+            "type": "string"
+          },
+          "fulfillmentStatus": {
+            "deprecated": true,
+            "description": "Old fulfilment status; use customerState.",
+            "type": "string"
+          },
+          "isGuestOrder": {
+            "type": "boolean"
+          },
+          "itemCount": {
+            "type": "number"
+          },
+          "latestTrackingEventTime": {
+            "format": "date-time",
+            "nullable": true,
+            "type": "string"
+          },
+          "latestTrackingStatus": {
+            "nullable": true,
+            "type": "string"
+          },
+          "orderId": {
+            "type": "string"
+          },
+          "orderNumber": {
+            "type": "string"
+          },
+          "paymentStatus": {
+            "type": "string"
+          },
+          "shipments": {
+            "items": {
+              "$ref": "#/components/schemas/GuestShipmentSummaryDto"
+            },
+            "type": "array"
+          },
+          "status": {
+            "deprecated": true,
+            "description": "Old order status; use customerState.",
+            "type": "string"
+          },
+          "timeline": {
+            "items": {
+              "$ref": "#/components/schemas/GuestTimelineEntryDto"
+            },
+            "type": "array"
+          },
+          "total": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "orderId",
+          "orderNumber",
+          "displayNumber",
+          "status",
+          "paymentStatus",
+          "fulfillmentStatus",
+          "customerState",
+          "createdAt",
+          "currency",
+          "total",
+          "itemCount",
+          "isGuestOrder",
+          "shipments",
+          "latestTrackingStatus",
+          "latestTrackingEventTime",
+          "estimatedDeliveryAt",
+          "deliveredAt",
+          "cancellationWindow",
+          "timeline"
+        ],
+        "type": "object"
+      },
+      "GuestPartnerDto": {
+        "properties": {
+          "displayName": {
+            "nullable": true,
+            "type": "string"
+          },
+          "partnerCode": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "partnerCode",
+          "displayName"
+        ],
+        "type": "object"
+      },
+      "GuestShipmentItemDto": {
+        "properties": {
+          "productName": {
+            "nullable": true,
+            "type": "string"
+          },
+          "quantity": {
+            "type": "string"
+          },
+          "sku": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "sku",
+          "productName",
+          "quantity"
+        ],
+        "type": "object"
+      },
+      "GuestShipmentSummaryDto": {
+        "properties": {
+          "deliveredAt": {
+            "format": "date-time",
+            "nullable": true,
+            "type": "string"
+          },
+          "deliveryMethod": {
+            "$ref": "#/components/schemas/GuestDeliveryMethodDto"
+          },
+          "estimatedDeliveryAt": {
+            "format": "date-time",
+            "nullable": true,
+            "type": "string"
+          },
+          "itemCount": {
+            "type": "number"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/GuestShipmentItemDto"
+            },
+            "type": "array"
+          },
+          "latestTrackingEvent": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/GuestTrackingEventDto"
+              }
+            ],
+            "nullable": true,
+            "type": "object"
+          },
+          "shipmentId": {
+            "type": "string"
+          },
+          "shipmentNumber": {
+            "type": "string"
+          },
+          "shippedAt": {
+            "format": "date-time",
+            "nullable": true,
+            "type": "string"
+          },
+          "shippingPartner": {
+            "$ref": "#/components/schemas/GuestPartnerDto"
+          },
+          "status": {
+            "type": "string"
+          },
+          "trackingNumber": {
+            "nullable": true,
+            "type": "string"
+          },
+          "trackingUrl": {
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "required": [
+          "shipmentId",
+          "shipmentNumber",
+          "status",
+          "deliveryMethod",
+          "shippingPartner",
+          "trackingNumber",
+          "trackingUrl",
+          "shippedAt",
+          "estimatedDeliveryAt",
+          "deliveredAt",
+          "itemCount",
+          "items",
+          "latestTrackingEvent"
+        ],
+        "type": "object"
+      },
+      "GuestTimelineEntryDto": {
+        "properties": {
+          "description": {
+            "nullable": true,
+            "type": "string"
+          },
+          "eventType": {
+            "type": "string"
+          },
+          "occurredAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "title": {
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "required": [
+          "eventType",
+          "title",
+          "description",
+          "occurredAt"
+        ],
+        "type": "object"
+      },
+      "GuestTrackingEventDto": {
+        "properties": {
+          "countryCode": {
+            "nullable": true,
+            "type": "string"
+          },
+          "description": {
+            "nullable": true,
+            "type": "string"
+          },
+          "eventStatus": {
+            "type": "string"
+          },
+          "eventTime": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "location": {
+            "nullable": true,
+            "type": "string"
+          },
+          "partnerCode": {
+            "type": "string"
+          },
+          "title": {
+            "nullable": true,
+            "type": "string"
+          },
+          "trackingNumber": {
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "required": [
+          "eventStatus",
+          "eventTime",
+          "title",
+          "description",
+          "location",
+          "countryCode",
+          "partnerCode",
+          "trackingNumber"
+        ],
+        "type": "object"
+      },
       "InitiateOrderPaymentDto": {
         "properties": {
           "cancelUrl": {
@@ -2740,6 +3073,65 @@
         ],
         "type": "object"
       },
+      "StorefrontCancellationBlockedCode": {
+        "enum": [
+          "ALREADY_CANCELLED",
+          "NOT_ELIGIBLE",
+          "SHIPMENT_EXISTS",
+          "SUBSCRIPTION_BOX",
+          "CUSTOMER_CANCEL_DISABLED",
+          "FULFILLMENT_STARTED",
+          "WINDOW_NOT_STARTED",
+          "WINDOW_CLOSED"
+        ],
+        "type": "string"
+      },
+      "StorefrontCancellationWindowDto": {
+        "properties": {
+          "blockedCode": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/StorefrontCancellationBlockedCode"
+              }
+            ],
+            "nullable": true
+          },
+          "canCancel": {
+            "description": "The customer may cancel online now (policy + window).",
+            "type": "boolean"
+          },
+          "canCancelItems": {
+            "description": "…and may cancel some items only.",
+            "type": "boolean"
+          },
+          "endsAt": {
+            "format": "date-time",
+            "nullable": true,
+            "type": "string"
+          },
+          "isInsideWindow": {
+            "type": "boolean"
+          },
+          "reason": {
+            "nullable": true,
+            "type": "string"
+          },
+          "remainingSeconds": {
+            "nullable": true,
+            "type": "number"
+          }
+        },
+        "required": [
+          "isInsideWindow",
+          "canCancel",
+          "canCancelItems",
+          "remainingSeconds",
+          "endsAt",
+          "blockedCode",
+          "reason"
+        ],
+        "type": "object"
+      },
       "StorefrontCardMetadataDto": {
         "properties": {
           "locale": {
@@ -3167,6 +3559,132 @@
         "required": [
           "subject",
           "message"
+        ],
+        "type": "object"
+      },
+      "StorefrontCustomerOrderStateDto": {
+        "properties": {
+          "active": {
+            "description": "Still under way (the orders list \"active\" group).",
+            "type": "boolean"
+          },
+          "payable": {
+            "description": "Placed and waiting for the customer's payment.",
+            "type": "boolean"
+          },
+          "primaryAction": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/StorefrontOrderAction"
+              }
+            ]
+          },
+          "progressStep": {
+            "description": "Tracker step: 0 Placed, 1 Confirmed, 2 Preparing, 3 Shipped, 4 Delivered. Null once the order left the delivery path (`stopped` says why).",
+            "enum": [
+              0,
+              1,
+              2,
+              3,
+              4
+            ],
+            "nullable": true,
+            "type": "number"
+          },
+          "stopped": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/StorefrontOrderStopped"
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "required": [
+          "progressStep",
+          "stopped",
+          "active",
+          "payable",
+          "primaryAction"
+        ],
+        "type": "object"
+      },
+      "StorefrontCustomerOrderSummaryDto": {
+        "properties": {
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "currency": {
+            "type": "string"
+          },
+          "customerState": {
+            "$ref": "#/components/schemas/StorefrontCustomerOrderStateDto"
+          },
+          "displayNumber": {
+            "description": "The number to show the shopper: the Shopify order name for imported orders, else orderNumber.",
+            "nullable": true,
+            "type": "string"
+          },
+          "fulfillmentStatus": {
+            "deprecated": true,
+            "description": "Old fulfilment status; use customerState.",
+            "type": "string"
+          },
+          "itemCount": {
+            "type": "number"
+          },
+          "orderId": {
+            "type": "string"
+          },
+          "orderNumber": {
+            "nullable": true,
+            "type": "string"
+          },
+          "paymentStatus": {
+            "type": "string"
+          },
+          "shipment": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/StorefrontOrderShipmentBriefDto"
+              }
+            ],
+            "nullable": true,
+            "type": "object"
+          },
+          "status": {
+            "deprecated": true,
+            "description": "Old order status; use customerState.",
+            "type": "string"
+          },
+          "subscription": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/StorefrontOrderSubscriptionDto"
+              }
+            ],
+            "nullable": true,
+            "type": "object"
+          },
+          "total": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "orderId",
+          "orderNumber",
+          "displayNumber",
+          "createdAt",
+          "status",
+          "paymentStatus",
+          "fulfillmentStatus",
+          "customerState",
+          "total",
+          "currency",
+          "itemCount",
+          "shipment",
+          "subscription"
         ],
         "type": "object"
       },
@@ -4509,6 +5027,14 @@
         ],
         "type": "object"
       },
+      "StorefrontOrderAction": {
+        "enum": [
+          "PAY",
+          "TRACK",
+          "VIEW"
+        ],
+        "type": "string"
+      },
       "StorefrontOrderCutoffDto": {
         "properties": {
           "time": {
@@ -4532,6 +5058,96 @@
           "time",
           "weekdays",
           "timeZone"
+        ],
+        "type": "object"
+      },
+      "StorefrontOrderShipmentBriefDto": {
+        "properties": {
+          "status": {
+            "type": "string"
+          },
+          "trackingNumber": {
+            "nullable": true,
+            "type": "string"
+          },
+          "trackingUrl": {
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "required": [
+          "status",
+          "trackingNumber",
+          "trackingUrl"
+        ],
+        "type": "object"
+      },
+      "StorefrontOrderStopped": {
+        "enum": [
+          "CANCELLED",
+          "REFUND_PENDING",
+          "REFUNDED",
+          "REVIEW",
+          "FAILED",
+          "OTHER"
+        ],
+        "type": "string"
+      },
+      "StorefrontOrderSubscriptionDto": {
+        "properties": {
+          "cycleNumber": {
+            "description": "Which box of the plan this order is (1 = the first month).",
+            "type": "number"
+          },
+          "periodStart": {
+            "format": "date-time",
+            "nullable": true,
+            "type": "string"
+          },
+          "planName": {
+            "description": "The plan's name in the shopper's language.",
+            "type": "string"
+          },
+          "subscriptionId": {
+            "type": "string"
+          },
+          "timeZone": {
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "required": [
+          "subscriptionId",
+          "planName",
+          "cycleNumber",
+          "periodStart",
+          "timeZone"
+        ],
+        "type": "object"
+      },
+      "StorefrontPaginatedOrdersDto": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/StorefrontCustomerOrderSummaryDto"
+            },
+            "type": "array"
+          },
+          "limit": {
+            "type": "number"
+          },
+          "offset": {
+            "type": "number"
+          },
+          "total": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "items",
+          "total",
+          "limit",
+          "offset"
         ],
         "type": "object"
       },
@@ -18061,6 +18677,13 @@
         ],
         "responses": {
           "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StorefrontPaginatedOrdersDto"
+                }
+              }
+            },
             "description": ""
           }
         },
@@ -25267,6 +25890,13 @@
         ],
         "responses": {
           "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GuestOrderTrackingSummaryDto"
+                }
+              }
+            },
             "description": ""
           }
         },

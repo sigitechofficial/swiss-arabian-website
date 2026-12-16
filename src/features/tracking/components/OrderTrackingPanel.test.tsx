@@ -7,6 +7,7 @@ import { MarketTimeZoneProvider } from "@/lib/storefront/MarketTimeZoneProvider"
 const delivered: OrderTrackingSummary = {
   orderId: "o-1",
   orderNumber: "SA-1",
+  displayNumber: null,
   status: "DELIVERED",
   paymentStatus: "PAID",
   fulfillmentStatus: "FULFILLED",
@@ -21,7 +22,7 @@ const delivered: OrderTrackingSummary = {
       shipmentId: "s-1",
       shipmentNumber: "SHP-1",
       status: "CREATE_QUEUED",
-      deliveryMethod: { methodCode: "std", displayName: "Standard", estimatedMinDays: 1, estimatedMaxDays: 3 },
+      deliveryMethod: { methodCode: "std", displayName: "Standard", displayNames: {}, methodType: null, estimatedMinDays: 1, estimatedMaxDays: 3 },
       shippingPartner: { partnerCode: "demo", displayName: "Demo Courier" },
       trackingNumber: null,
       trackingUrl: null,

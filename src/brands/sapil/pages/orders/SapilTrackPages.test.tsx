@@ -27,6 +27,7 @@ function summary(overrides: Partial<OrderTrackingSummary> = {}): OrderTrackingSu
   return {
     orderId: "o-1",
     orderNumber: "SP-1",
+    displayNumber: null,
     status: "DELIVERED",
     paymentStatus: "PENDING",
     fulfillmentStatus: "FULFILLED",
@@ -41,7 +42,7 @@ function summary(overrides: Partial<OrderTrackingSummary> = {}): OrderTrackingSu
         shipmentId: "s-1",
         shipmentNumber: "SHP-1",
         status: "CREATE_QUEUED",
-        deliveryMethod: { methodCode: "std", displayName: "Standard", estimatedMinDays: 1, estimatedMaxDays: 3 },
+        deliveryMethod: { methodCode: "std", displayName: "Standard", displayNames: {}, methodType: null, estimatedMinDays: 1, estimatedMaxDays: 3 },
         shippingPartner: { partnerCode: "sapil_demo_courier", displayName: "Sapil Demo Courier" },
         trackingNumber: null,
         trackingUrl: null,

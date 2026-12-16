@@ -5729,6 +5729,100 @@ export interface components {
             fullName?: string;
             phone?: string;
         };
+        GuestDeliveryMethodDto: {
+            /** @description The name in the order's language. */
+            displayName: string | null;
+            /** @description The name in every language it can be read in ({ en, ar, … }). */
+            displayNames: {
+                [key: string]: string;
+            };
+            estimatedMaxDays: number | null;
+            estimatedMinDays: number | null;
+            methodCode: string;
+            methodType: string | null;
+        };
+        GuestOrderTrackingSummaryDto: {
+            cancellationWindow: components["schemas"]["StorefrontCancellationWindowDto"] | null;
+            /** Format: date-time */
+            createdAt: string;
+            currency: string;
+            customerState: components["schemas"]["StorefrontCustomerOrderStateDto"];
+            /**
+             * Format: date-time
+             * @description The order's own delivery fact: set once every shipped unit was delivered.
+             */
+            deliveredAt: string | null;
+            /** @description The number to show the shopper: the Shopify order name for imported orders, else orderNumber. */
+            displayNumber: string | null;
+            /** Format: date-time */
+            estimatedDeliveryAt: string | null;
+            /**
+             * @deprecated
+             * @description Old fulfilment status; use customerState.
+             */
+            fulfillmentStatus: string;
+            isGuestOrder: boolean;
+            itemCount: number;
+            /** Format: date-time */
+            latestTrackingEventTime: string | null;
+            latestTrackingStatus: string | null;
+            orderId: string;
+            orderNumber: string;
+            paymentStatus: string;
+            shipments: components["schemas"]["GuestShipmentSummaryDto"][];
+            /**
+             * @deprecated
+             * @description Old order status; use customerState.
+             */
+            status: string;
+            timeline: components["schemas"]["GuestTimelineEntryDto"][];
+            total: string;
+        };
+        GuestPartnerDto: {
+            displayName: string | null;
+            partnerCode: string;
+        };
+        GuestShipmentItemDto: {
+            productName: string | null;
+            quantity: string;
+            sku: string;
+        };
+        GuestShipmentSummaryDto: {
+            /** Format: date-time */
+            deliveredAt: string | null;
+            deliveryMethod: components["schemas"]["GuestDeliveryMethodDto"];
+            /** Format: date-time */
+            estimatedDeliveryAt: string | null;
+            itemCount: number;
+            items: components["schemas"]["GuestShipmentItemDto"][];
+            latestTrackingEvent: components["schemas"]["GuestTrackingEventDto"] | null;
+            shipmentId: string;
+            shipmentNumber: string;
+            /** Format: date-time */
+            shippedAt: string | null;
+            shippingPartner: components["schemas"]["GuestPartnerDto"];
+            status: string;
+            trackingNumber: string | null;
+            trackingUrl: string | null;
+        };
+        GuestTimelineEntryDto: {
+            description: string | null;
+            eventType: string;
+            /** Format: date-time */
+            occurredAt: string;
+            title: string | null;
+        };
+        GuestTrackingEventDto: {
+            countryCode: string | null;
+            description: string | null;
+            eventStatus: string;
+            /** Format: date-time */
+            eventTime: string;
+            location: string | null;
+            partnerCode: string;
+            title: string | null;
+            trackingNumber: string | null;
+        };
         InitiateOrderPaymentDto: {
             /**
              * @description Storefront URL if the customer cancels hosted checkout.
@@ -6293,6 +6387,20 @@ export interface components {
             /** @enum {string} */
             valueStatus: "SAVING" | "NO_SAVING" | "UNKNOWN";
         };
+        /** @enum {string} */
+        StorefrontCancellationBlockedCode: "ALREADY_CANCELLED" | "NOT_ELIGIBLE" | "SHIPMENT_EXISTS" | "SUBSCRIPTION_BOX" | "CUSTOMER_CANCEL_DISABLED" | "FULFILLMENT_STARTED" | "WINDOW_NOT_STARTED" | "WINDOW_CLOSED";
+        StorefrontCancellationWindowDto: {
+            blockedCode: components["schemas"]["StorefrontCancellationBlockedCode"] | null;
+            /** @description The customer may cancel online now (policy + window). */
+            canCancel: boolean;
+            /** @description …and may cancel some items only. */
+            canCancelItems: boolean;
+            /** Format: date-time */
+            endsAt: string | null;
+            isInsideWindow: boolean;
+            reason: string | null;
+            remainingSeconds: number | null;
+        };
         StorefrontCardMetadataDto: {
             /** @example en */
             locale?: string | null;
@@ -6408,6 +6516,44 @@ export interface components {
             salesChannelCode?: string;
             subject: string;
             zoneCode?: string;
+        };
+        StorefrontCustomerOrderStateDto: {
+            /** @description Still under way (the orders list "active" group). */
+            active: boolean;
+            /** @description Placed and waiting for the customer's payment. */
+            payable: boolean;
+            primaryAction: components["schemas"]["StorefrontOrderAction"];
+            /**
+             * @description Tracker step: 0 Placed, 1 Confirmed, 2 Preparing, 3 Shipped, 4 Delivered. Null once the order left the delivery path (`stopped` says why).
+             * @enum {number|null}
+             */
+            progressStep: 0 | 1 | 2 | 3 | 4 | null;
+            stopped: components["schemas"]["StorefrontOrderStopped"] | null;
+        };
+        StorefrontCustomerOrderSummaryDto: {
+            /** Format: date-time */
+            createdAt: string;
+            currency: string;
+            customerState: components["schemas"]["StorefrontCustomerOrderStateDto"];
+            /** @description The number to show the shopper: the Shopify order name for imported orders, else orderNumber. */
+            displayNumber: string | null;
+            /**
+             * @deprecated
+             * @description Old fulfilment status; use customerState.
+             */
+            fulfillmentStatus: string;
+            itemCount: number;
+            orderId: string;
+            orderNumber: string | null;
+            paymentStatus: string;
+            shipment: components["schemas"]["StorefrontOrderShipmentBriefDto"] | null;
+            /**
+             * @deprecated
+             * @description Old order status; use customerState.
+             */
+            status: string;
+            subscription: components["schemas"]["StorefrontOrderSubscriptionDto"] | null;
+            total: string;
         };
         StorefrontExchangeDifferencePaymentDto: {
             /** @description Cancel URL. Same rule as returnUrl. */
@@ -6875,6 +7021,8 @@ export interface components {
             /** @enum {string} */
             status: "QUEUED" | "ALREADY_QUEUED" | "THROTTLED" | "NOT_READY" | "DISABLED";
         };
+        /** @enum {string} */
+        StorefrontOrderAction: "PAY" | "TRACK" | "VIEW";
         StorefrontOrderCutoffDto: {
             /**
              * @description 24-hour, the market clock
@@ -6885,6 +7033,29 @@ export interface components {
             timeZone: string;
             /** @description ISO weekdays (1 = Monday); empty = every day */
             weekdays: number[];
+        };
+        StorefrontOrderShipmentBriefDto: {
+            status: string;
+            trackingNumber: string | null;
+            trackingUrl: string | null;
+        };
+        /** @enum {string} */
+        StorefrontOrderStopped: "CANCELLED" | "REFUND_PENDING" | "REFUNDED" | "REVIEW" | "FAILED" | "OTHER";
+        StorefrontOrderSubscriptionDto: {
+            /** @description Which box of the plan this order is (1 = the first month). */
+            cycleNumber: number;
+            /** Format: date-time */
+            periodStart: string | null;
+            /** @description The plan's name in the shopper's language. */
+            planName: string;
+            subscriptionId: string;
+            timeZone: string | null;
+        };
+        StorefrontPaginatedOrdersDto: {
+            items: components["schemas"]["StorefrontCustomerOrderSummaryDto"][];
+            limit: number;
+            offset: number;
+            total: number;
         };
         StorefrontPdpReviewItemDto: {
             body?: Record<string, never> | null;
@@ -11899,7 +12070,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["StorefrontPaginatedOrdersDto"];
+                };
             };
         };
     };
@@ -15201,7 +15374,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["GuestOrderTrackingSummaryDto"];
+                };
             };
         };
     };

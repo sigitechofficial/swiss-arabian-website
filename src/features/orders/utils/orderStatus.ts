@@ -1,3 +1,4 @@
+import type { StoreSchema } from "@/lib/api/storeApi";
 import type { AccountStatusTone } from "@/features/account/components/AccountStatus";
 import { englishTranslator, type MessageKey, type Translator } from "@/lib/i18n/messages";
 import { intlLocale } from "@/lib/i18n/locales";
@@ -21,15 +22,10 @@ function sentenceCase(value: string): string {
  * the tracker step (null once it left the delivery path, `stopped` says why), whether it is still
  * under way, whether it waits for payment, and its card's one button. No status table here.
  */
-export type StoppedOrderKind = "CANCELLED" | "REFUND_PENDING" | "REFUNDED" | "REVIEW" | "FAILED" | "OTHER";
+export type StoppedOrderKind = StoreSchema<"StorefrontOrderStopped">;
 
-export type CustomerOrderState = {
-  progressStep: 0 | 1 | 2 | 3 | 4 | null;
-  stopped: StoppedOrderKind | null;
-  active: boolean;
-  payable: boolean;
-  primaryAction: "PAY" | "TRACK" | "VIEW";
-};
+/** Generated from the backend's OpenAPI document (verification V12): never kept by hand. */
+export type CustomerOrderState = StoreSchema<"StorefrontCustomerOrderStateDto">;
 
 /** Why an order left the delivery path; an unexplained stop reads as "not delivered" (`OTHER`). */
 export function stoppedOrderKind(state: Pick<CustomerOrderState, "stopped">): StoppedOrderKind {
