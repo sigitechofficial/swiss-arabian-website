@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState, type CSSProperties, type ReactNode } from "react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
 import type { MessageKey } from "@/lib/i18n/messages";
 import { linkSlots, TextWithLinks } from "@/lib/i18n/TextWithLinks";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
@@ -22,9 +22,6 @@ import {
   compositionIntro,
   compositionTitle,
   notes,
-  notesBar,
-  notesBlock,
-  notesKey,
   notesLevel,
   notesNames,
   notesRow,
@@ -38,14 +35,14 @@ import type { PdpNoteRow, StorefrontPdpMetafields } from "../../types/pdpMetafie
 import { noteNames } from "../../utils/pdpMetafields";
 
 /**
- * The fragrance pyramid tiers, worded per language, with the design's bar lengths in percent: top
- * notes fade first, base notes stay longest. The same for every scent, never a measured time.
+ * The fragrance pyramid tiers, worded per language. No longevity bars (the owner, 2026-12-16): the
+ * store has no real lasting time per scent.
  */
 const NOTE_LEVEL = {
-  Top: { label: "pdp.notes.level.Top", bar: 42 },
-  Heart: { label: "pdp.notes.level.Heart", bar: 68 },
-  Base: { label: "pdp.notes.level.Base", bar: 92 },
-} as const satisfies Record<PdpNoteRow["level"], { label: MessageKey; bar: number }>;
+  Top: "pdp.notes.level.Top",
+  Heart: "pdp.notes.level.Heart",
+  Base: "pdp.notes.level.Base",
+} as const satisfies Record<PdpNoteRow["level"], MessageKey>;
 
 /** Composition tabs; `label` is a message key. */
 const TABS = [
@@ -229,22 +226,14 @@ export function PdpComposition({
               {tab.id === "story" ? <p className={compositionIntro}>{content.story}</p> : null}
               {tab.id === "notes" ? (
                 <>
-                  <div className={notesBlock}>
-                    <ul className={notes} role="list">
-                      {notesRows.map((row) => (
-                        <li className={notesRow} key={row.level}>
-                          <p className={notesLevel}>{t(NOTE_LEVEL[row.level].label)}</p>
-                          <p className={notesNames}>{noteNames(row.names).join(" · ")}</p>
-                          <div
-                            className={notesBar}
-                            aria-hidden="true"
-                            style={{ "--bar": `${NOTE_LEVEL[row.level].bar}%` } as CSSProperties}
-                          />
-                        </li>
-                      ))}
-                    </ul>
-                    <p className={notesKey}>{t("pdp.composition.barKey")}</p>
-                  </div>
+                  <ul className={notes} role="list">
+                    {notesRows.map((row) => (
+                      <li className={notesRow} key={row.level}>
+                        <p className={notesLevel}>{t(NOTE_LEVEL[row.level])}</p>
+                        <p className={notesNames}>{noteNames(row.names).join(" · ")}</p>
+                      </li>
+                    ))}
+                  </ul>
                   {notesBlurb ? <p className={compositionIntro}>{notesBlurb}</p> : null}
                 </>
               ) : null}

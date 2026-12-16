@@ -184,9 +184,7 @@ export const compMark =
 export const compPanel =
   "block max-[767px]:pb-4 [&>p]:m-0 [&>p]:text-base [&>p]:leading-[1.75] [&>p]:text-[var(--ink-2,#5b5148)]";
 
-/** The design's notes: level, names and a bar per layer; on phones the level sits above the names. */
-export const notesBlock = "mb-4 last:mb-0";
-
+/** The design's notes: level and names per layer; on phones the level sits above the names. */
 export const notes = "m-0 list-none p-0";
 
 export const notesRow =
@@ -197,11 +195,6 @@ export const notesLevel =
 
 export const notesNames =
   "font-[family-name:var(--font-display)] text-[clamp(1.125rem,1.7vw,1.5rem)] tracking-[-0.01em] text-[var(--ink,#241f1b)]";
-
-export const notesBar =
-  "relative col-start-2 mt-2 h-0.5 max-[767px]:col-start-1 bg-[rgb(27_22_16/0.1)] after:absolute after:inset-y-0 after:start-0 after:w-[var(--bar,50%)] after:bg-copper after:content-['']";
-
-export const notesKey = "mt-3 text-caption text-[var(--ink-2,#5b5148)]";
 
 export const specs =
   "m-0 p-0 [&_dt]:m-0 [&_dt]:text-caption [&_dt]:font-semibold [&_dt]:tracking-[0.14em] [&_dt]:text-copper [&_dt]:uppercase [&_dd]:m-0 [&_dd]:text-end [&_dd]:text-body [&_dd]:text-[var(--ink,#241f1b)]";

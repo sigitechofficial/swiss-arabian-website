@@ -164,9 +164,9 @@ describe("PdpComposition tabs (UAE-G216)", () => {
 describe("PdpComposition notes", () => {
   beforeEach(() => vi.unstubAllGlobals());
 
-  it("shows each layer with the design's bar and says what the bars mean", () => {
+  it("lists each layer's notes, with no longevity claim", () => {
     stubMatchMedia(false);
-    const { container } = render(
+    render(
       <PdpComposition
         product={product}
         content={{ story: "", notes: [], wear: "", shipping: "", authenticity: "" }}
@@ -183,8 +183,7 @@ describe("PdpComposition notes", () => {
       />,
     );
     expect(screen.getByText("Bergamot · Iris")).toBeInTheDocument();
-    const bars = [...container.querySelectorAll<HTMLElement>("li > [aria-hidden]")];
-    expect(bars.map((bar) => bar.style.getPropertyValue("--bar"))).toEqual(["42%", "92%"]);
-    expect(screen.getByText(/Bar length/)).toBeInTheDocument();
+    expect(screen.getByText("Vanilla")).toBeInTheDocument();
+    expect(screen.queryByText(/stays on skin/)).toBeNull();
   });
 });
