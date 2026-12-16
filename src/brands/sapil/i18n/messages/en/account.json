@@ -433,6 +433,7 @@
   "statusREFUNDED": "Refunded",
   "statusMANUAL_REVIEW": "Under review",
   "statusFAILED": "Failed",
+  "statusNOT_DELIVERED": "Not delivered",
   "noticeSignupCodesSent": "We sent a code to your email and one to your mobile.",
   "noticeAccountFound": "We found your account. Enter the codes we sent to finish.",
   "noticeSignedUp": "Your account is ready. You're signed in.",

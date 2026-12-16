@@ -284,7 +284,9 @@
       "promo.details.whatYouGet",
       "promo.details.howToQualify",
       "promo.details.restrictions",
-      "cart.page.quoteFailed"
+      "cart.page.quoteFailed",
+      "orders.status.NOT_DELIVERED",
+      "orders.headline.notDelivered"
     ],
     "sapil:account": [
       "authSlide1Kicker",
@@ -345,7 +347,8 @@
       "authLastNamePlaceholder",
       "authErrFirstName",
       "registerOffersConsent",
-      "odReceiptNotEmailed"
+      "odReceiptNotEmailed",
+      "statusNOT_DELIVERED"
     ],
     "sapil:bag": [
       "shipAddMethod",
@@ -390,7 +393,15 @@
       "haveAccount",
       "signIn",
       "walletLoading",
-      "payWalletPageNote"
+      "payWalletPageNote",
+      "cardBrandJaywan",
+      "cardBrandMada",
+      "cardBrandOmannet",
+      "cardBrandMaestro",
+      "cardBrandJcb",
+      "cardBrandUnionpay",
+      "cardBrandDiscover",
+      "cardBrandDiners"
     ],
     "sapil:offers": [
       "otherSavings"
@@ -1008,7 +1019,9 @@
       "promo.details.whatYouGet",
       "promo.details.howToQualify",
       "promo.details.restrictions",
-      "cart.page.quoteFailed"
+      "cart.page.quoteFailed",
+      "orders.status.NOT_DELIVERED",
+      "orders.headline.notDelivered"
     ]
   }
 }

@@ -126,7 +126,7 @@ export function useAfterSalesFlow({
     const choice = (kind: AfterSalesKind, option: AfterSalesOption | undefined): AfterSalesChoice => ({
       kind,
       allowed: option?.allowed ?? false,
-      note: option ? afterSalesOptionNote(option, kind, true, t, lastDay) : null,
+      note: option ? afterSalesOptionNote(option, kind, "SHIPPED", t, lastDay) : null,
       eligibleUntil: option?.eligibleUntil ?? null,
     });
     return [choice("return", options.data?.returns), choice("exchange", options.data?.exchanges)];

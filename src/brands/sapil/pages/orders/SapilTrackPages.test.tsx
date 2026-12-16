@@ -146,6 +146,23 @@ describe("Sapil tracking page", () => {
     expect(document.body.textContent).not.toMatch(/has stopped/);
   });
 
+  it("shows Preparing as the current step for an order at Preparing, not Shipped", async () => {
+    state.tracking = {
+      loading: false,
+      summary: summary({
+        status: "PROCESSING",
+        customerState: { progressStep: 2, stopped: null, active: true, payable: false, primaryAction: "TRACK" },
+        deliveredAt: null,
+      }),
+      timeline: null,
+      ownOrder: false,
+    };
+    await renderIn("en");
+    const current = document.querySelectorAll('[aria-current="step"]');
+    expect(current).toHaveLength(1);
+    expect(current[0]?.textContent).toMatch(/^Preparing/);
+  });
+
   it("words shipment statuses in Arabic", async () => {
     await renderIn("ar");
     const text = document.body.textContent ?? "";

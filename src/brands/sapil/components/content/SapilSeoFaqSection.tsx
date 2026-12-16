@@ -26,7 +26,7 @@ export async function SapilSeoFaqSection({ faq }: { faq: SeoFaqView }) {
                 <span>{entry.question}</span>
                 <span
                   aria-hidden="true"
-                  className="grid place-items-center w-[28px] h-[28px] shrink-0 rounded-full bg-sapil-paper text-[18px] leading-none [transition:transform_.25s] group-open:rotate-45"
+                  className="grid place-items-center w-[28px] h-[28px] shrink-0 rounded-full bg-sapil-paper text-sapil-accent text-[18px] leading-none [transition:transform_.25s] group-open:rotate-45"
                 >
                   +
                 </span>

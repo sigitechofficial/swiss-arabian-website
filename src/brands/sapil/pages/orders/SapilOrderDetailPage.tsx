@@ -14,8 +14,8 @@ import { Button } from "../../ui";
 import { buttonClass } from "../../ui/Button";
 import { useSapilCopy, type SapilTranslator } from "../../i18n/SapilCopy";
 import { SapilLink, richText, useSapilDate, useSapilMoney } from "../../components/commerce/shared";
-import { StatusPill, statusText } from "../../components/account/AccountChrome";
-import { OrderSideCard, OrderStateCard, SapilOrderView } from "../../components/orders/SapilOrderView";
+import { StatusPill, orderStatusPill } from "../../components/account/AccountChrome";
+import { OrderSideCard, OrderStateCard, SapilOrderView, orderHeroTone } from "../../components/orders/SapilOrderView";
 import { SapilCancelPanel, SapilRefunds } from "../../components/orders/SapilOrderAftercare";
 import { AddressLines, itemCountOf, orderLines, orderSteps, orderTenders, orderTotals } from "../../components/orders/orderParts";
 import { TrackingDetails, stoppedText, trackingStep, useDeliveryHighlight } from "../../components/orders/TrackingDetails";
@@ -44,8 +44,7 @@ export function SapilOrderDetailPage({ orderId }: { orderId: string }) {
   const { order } = detail;
   const afterSales = useOrderAfterSales({
     orderId,
-    status: order?.status ?? "",
-    fulfillmentStatus: order?.fulfillmentStatus,
+    customerState: order?.customerState,
   });
 
   if (detail.loading) return <OrderStateCard busy title={t("account.odLoading")} />;
@@ -67,8 +66,8 @@ export function SapilOrderDetailPage({ orderId }: { orderId: string }) {
   const tracking = detail.trackingSummary;
   // The server's tracker step: the tracking answer's, else the order's own (UAE-G460).
   const step = tracking ? trackingStep(tracking) : orderProgressStep(order.customerState);
-  const delivery = deliveryHighlight(tracking ?? { status: order.status, deliveredAt: null, estimatedDeliveryAt: null });
-  const statusLabel = statusText(t, order.status);
+  const delivery = deliveryHighlight(tracking ?? null);
+  const pill = orderStatusPill(t, order.customerState);
   const total = money(Number(order.totals.total), currency);
   const tenders = orderTenders(t, money, order.totals, currency, orderPaidWithText(order.selectedPaymentMethod, shop, locale));
   // What the payment method itself takes: less than the total when a gift card or points paid part.
@@ -87,7 +86,7 @@ export function SapilOrderDetailPage({ orderId }: { orderId: string }) {
         { label: t("account.ordersTitle"), href: "/account/orders" },
         { label: detail.reference },
       ]}
-      tone={order.status === "CANCELLED" || order.status === "FAILED" ? "failed" : detail.payable ? "pending" : step >= 4 ? "ok" : "info"}
+      tone={orderHeroTone(pill.tone)}
       eyebrow={<span dir="ltr">{t("account.odEyebrow", { number: detail.reference, date: date(order.createdAt) })}</span>}
       headline={
         <>
@@ -97,7 +96,7 @@ export function SapilOrderDetailPage({ orderId }: { orderId: string }) {
           </span>
         </>
       }
-      intro={<StatusPill status={order.status} label={statusLabel} />}
+      intro={<StatusPill {...pill} />}
       highlight={
         delivery
           ? { ...delivery, detail: orderDeliveryLabel(order.selectedDeliveryMethod, shop, locale) }

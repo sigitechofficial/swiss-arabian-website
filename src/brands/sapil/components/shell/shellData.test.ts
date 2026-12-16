@@ -132,5 +132,9 @@ describe("isCurrentHref", () => {
     expect(isCurrentHref("https://x.test/blog", "/blog")).toBe(false);
     // in-page anchors are never the current page (they marked every chip current on /)
     expect(isCurrentHref("#her", "/")).toBe(false);
+    // A section link is not the page it sits on (owner 2026-12-15: two menu items beige on home).
+    expect(isCurrentHref("/#collections", "/")).toBe(false);
+    expect(isCurrentHref("/#mood", "/")).toBe(false);
+    expect(isCurrentHref("/products", "/products")).toBe(true);
   });
 });

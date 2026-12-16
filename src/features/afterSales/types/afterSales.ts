@@ -117,6 +117,8 @@ export type ExchangeMoneyAction =
   | "PAY_DIFFERENCE"
   | "AWAITING_PAYMENT"
   | "PAYMENT_COMPLETE"
+  /** Cash on delivery of the replacement (original order was cash on delivery). */
+  | "PAY_ON_DELIVERY"
   | "REFUND_PENDING"
   | "REFUND_COMPLETE"
   | "CONTACT_SUPPORT";

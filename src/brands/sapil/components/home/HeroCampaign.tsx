@@ -1,5 +1,6 @@
 "use client";
 
+import type { CSSProperties } from "react";
 import { getImageProps } from "next/image";
 import { useEffect, useState } from "react";
 import { isOptimizableImageSrc } from "@/lib/images/remoteImagePatterns";
@@ -23,8 +24,18 @@ function SlidePicture({ slide, first }: { slide: CampaignSlide; first: boolean }
         alt={slide.alt}
         loading={first ? "eager" : "lazy"}
         fetchPriority={first ? "high" : undefined}
-        style={{ ...desktop.style, objectPosition: slide.objectPosition ?? "60% 50%" }}
-        className="w-full h-full object-cover max-900:!static max-900:aspect-[7/5] max-900:!h-auto"
+        style={
+          {
+            ...desktop.style,
+            objectPosition: slide.objectPosition ?? "60% 50%",
+            ...(mobile && slide.mobileObjectPosition ? { "--hero-op-m": slide.mobileObjectPosition } : {}),
+          } as CSSProperties
+        }
+        className={cx(
+          "w-full h-full object-cover max-900:!static max-900:aspect-[7/5] max-900:!h-auto",
+          // The phone image keeps its own focal point (Media Library) in view.
+          mobile && slide.mobileObjectPosition ? "max-[760px]:[object-position:var(--hero-op-m)]!" : null,
+        )}
       />
     </picture>
   );

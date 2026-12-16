@@ -68,15 +68,21 @@ describe("orderPaidWithText (D201)", () => {
   });
 
   it("shows the cards a checkout option takes, not its gateway", () => {
-    const option = (providerCode: string, methodCode: string) =>
-      ({ providerCode, methodCode, displayName: "Card" }) as Parameters<typeof paymentMethodNote>[0];
+    const option = (providerCode: string, methodCode: string, acceptedCardBrands?: string[]) =>
+      ({ providerCode, methodCode, displayName: "Card", acceptedCardBrands }) as Parameters<
+        typeof paymentMethodNote
+      >[0];
     for (const note of [
-      paymentMethodNote(option("stripe", "stripe_card"), t),
-      paymentMethodNote(option("paymob", "card"), t),
+      paymentMethodNote(option("stripe", "stripe_card", ["VISA", "MASTERCARD", "AMEX"]), t),
+      paymentMethodNote(option("paymob", "card", ["VISA", "MASTERCARD", "AMEX", "JAYWAN"]), t),
       paymentMethodNote(option("telr", "telr_card"), t),
     ]) {
       expect(GATEWAY.test(note)).toBe(false);
       expect(note).not.toBe("");
     }
+    // D218: the market's own cards, in the admin's order.
+    expect(paymentMethodNote(option("paymob", "card", ["MADA", "VISA"]), t)).toBe("mada, Visa");
+    // A card method listing no cards names none (never a guessed list).
+    expect(paymentMethodNote(option("stripe", "stripe_card", []), t)).toBe("");
   });
 });

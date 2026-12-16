@@ -7,7 +7,7 @@ import { buttonClass } from "../../ui/Button";
 import { cx } from "../../ui/shared";
 import { useSapilCopy } from "../../i18n/SapilCopy";
 import { SapilLink, SapilSkeleton, richText, useSapilDate, useSapilMoney } from "../../components/commerce/shared";
-import { AccountPage, LoadError, StatusPill, statusText } from "../../components/account/AccountChrome";
+import { AccountPage, LoadError, StatusPill, orderStatusPill } from "../../components/account/AccountChrome";
 import { CheckoutEmptyCard } from "../../components/checkout/CheckoutParts";
 import { orderDisplayNumber } from "@/features/orders/utils/orderDisplayNumber";
 
@@ -34,7 +34,7 @@ function OrderList({ title, orders }: { title: string; orders: OrderSummaryApi[]
                 <span className="text-sapil-ink-2">{date(order.createdAt, { day: "numeric", month: "short", year: "numeric" })}</span>
                 <span className="flex items-center gap-[8px] flex-wrap">
                   <span className="text-sapil-ink-2">{t("account.ordersItems", { count: order.itemCount })}</span>
-                  <StatusPill status={order.status} label={statusText(t, order.status)} />
+                  <StatusPill {...orderStatusPill(t, order.customerState)} />
                 </span>
                 <span className="text-end font-[600] tabular-nums">
                   {money(Number(order.total), order.currency)}

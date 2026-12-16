@@ -20,7 +20,7 @@ import { useTrackLookup } from "../hooks/useOrderTrackingLookup";
 import { useTrackRecentOrders } from "../hooks/useTrackRecentOrders";
 import { useShopLocale } from "@/lib/i18n/ShopLocaleProvider";
 import { useMarketTimeZone } from "@/lib/storefront/MarketTimeZoneProvider";
-import { formatOrderDate, orderStatusDisplay } from "@/features/orders/utils/orderStatus";
+import { customerOrderStatusDisplay, formatOrderDate } from "@/features/orders/utils/orderStatus";
 import { orderDisplayNumber } from "@/features/orders/utils/orderDisplayNumber";
 import { ForwardArrow } from "@/components/ui/ForwardArrow";
 
@@ -70,7 +70,7 @@ export function TrackLookupView() {
                         <bdi className="font-semibold">{orderDisplayNumber(order)}</bdi>
                         <span className="block text-label text-[var(--ink-2)]">
                           {formatOrderDate(order.createdAt, { locale, timeZone })} ·{" "}
-                          {orderStatusDisplay(order.status, t).label}
+                          {customerOrderStatusDisplay(order.customerState, t).label}
                         </span>
                       </span>
                       <span aria-hidden="true"><ForwardArrow /></span>

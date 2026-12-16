@@ -11,6 +11,7 @@ import {
   deliveryDateFact,
   formatOrderDate,
   orderProgressStep,
+  orderProgressStepStates,
   shipmentStatusLabel,
   stoppedOrderMessage,
   trackingHistory,
@@ -75,17 +76,17 @@ function ProgressStepper({ step }: { step: number }) {
   const last = ORDER_PROGRESS_STEP_KEYS.length - 1;
   return (
     <ol className={orderSteps} aria-label={t("track.progress")}>
-      {ORDER_PROGRESS_STEP_KEYS.map((key, idx) => {
+      {orderProgressStepStates(step).map(({ step: name, state }, idx) => {
+        const key = ORDER_PROGRESS_STEP_KEYS[idx];
         const label = t(key);
-        const state = idx < step ? "done" : idx === step ? "current" : "next";
         return (
-          <li key={key} className={orderStep} aria-current={state === "current" ? "step" : undefined}>
+          <li key={name} className={orderStep} aria-current={state === "current" ? "step" : undefined}>
             <div className={orderStepRail} aria-hidden="true">
-              <span className={orderStepLine} data-on={idx <= step} data-edge={idx === 0} />
+              <span className={orderStepLine} data-on={state !== "upcoming"} data-edge={idx === 0} />
               <span className={orderStepDot} data-state={state}>
                 {state === "done" ? <Check size={14} strokeWidth={2.2} /> : idx + 1}
               </span>
-              <span className={orderStepLine} data-on={idx < step} data-edge={idx === last} />
+              <span className={orderStepLine} data-on={state === "done"} data-edge={idx === last} />
             </div>
             <span className={orderStepLabel} data-state={state}>
               {label}

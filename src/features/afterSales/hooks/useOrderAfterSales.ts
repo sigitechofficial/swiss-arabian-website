@@ -5,7 +5,7 @@ import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import type { AfterSalesOptions } from "../types/afterSales";
 import { afterSalesFlowHref } from "../utils/afterSalesFlow";
 import { resolveAfterSalesActions } from "../utils/afterSalesOptions";
-import { isOrderEligibleForAfterSales } from "../utils/eligibility";
+import { afterSalesShipping, isOrderEligibleForAfterSales } from "../utils/eligibility";
 import {
   useCustomerAfterSalesOptions,
   useCustomerExchangesFeed,
@@ -16,6 +16,7 @@ import {
 } from "./useAfterSales";
 import { useLastDayFormat } from "./useRequestDate";
 import type { TrackingProof } from "@/features/tracking/api/orderTracking.service";
+import type { CustomerOrderState } from "@/features/orders/utils/orderStatus";
 
 /** The later of the return / exchange deadlines among those offered. */
 function lastDayToAsk(options: AfterSalesOptions | undefined): string | null {
@@ -35,20 +36,19 @@ function lastDayToAsk(options: AfterSalesOptions | undefined): string | null {
  */
 export function useOrderAfterSales({
   orderId,
-  status,
-  fulfillmentStatus,
+  customerState,
 }: {
   orderId: string;
-  status: string;
-  fulfillmentStatus?: string | null;
+  /** The order's customer state from the server (order state split). */
+  customerState: Pick<CustomerOrderState, "progressStep"> | null | undefined;
 }) {
   const t = useShopCopy();
   const lastDay = useLastDayFormat();
-  const eligible = isOrderEligibleForAfterSales(status, fulfillmentStatus);
+  const eligible = isOrderEligibleForAfterSales(customerState);
   const returns = useCustomerReturnsFeed(null, orderId);
   const exchanges = useCustomerExchangesFeed(null, orderId);
   const options = useCustomerAfterSalesOptions(orderId);
-  const actions = resolveAfterSalesActions(options.data, eligible, t, lastDay);
+  const actions = resolveAfterSalesActions(options.data, afterSalesShipping(customerState), t, lastDay);
   const returnItems = useMemo(() => returns.data?.pages.flatMap((page) => page.items) ?? [], [returns.data]);
   const exchangeItems = useMemo(() => exchanges.data?.pages.flatMap((page) => page.items) ?? [], [exchanges.data]);
 
@@ -69,22 +69,21 @@ export function useOrderAfterSales({
 export function useGuestOrderAfterSales({
   orderNumber,
   proof,
-  status,
-  fulfillmentStatus,
+  customerState,
 }: {
   orderNumber: string;
   /** Null until the guest has opened the order (nothing is loaded). */
   proof: TrackingProof | null;
-  status: string;
-  fulfillmentStatus?: string | null;
+  /** The order's customer state from the server (order state split). */
+  customerState: Pick<CustomerOrderState, "progressStep"> | null | undefined;
 }) {
   const t = useShopCopy();
   const lastDay = useLastDayFormat();
-  const eligible = isOrderEligibleForAfterSales(status, fulfillmentStatus);
+  const eligible = isOrderEligibleForAfterSales(customerState);
   const returns = useGuestReturns(orderNumber, proof);
   const exchanges = useGuestExchanges(orderNumber, proof);
   const options = useGuestAfterSalesOptions(orderNumber, proof);
-  const actions = resolveAfterSalesActions(options.data, eligible, t, lastDay);
+  const actions = resolveAfterSalesActions(options.data, afterSalesShipping(customerState), t, lastDay);
 
   return {
     eligible,

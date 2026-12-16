@@ -119,10 +119,8 @@ const SCOPE = [
   "features/site-pages/components/OurStoryFallbackView.tsx",
 ];
 
-/** Brand and payment scheme names: written the same in every language. */
+/** Wallet and card scheme names: written the same in every language. Never a gateway (D201). */
 const PAYMENT_NAMES = [
-  "Stripe",
-  "Paymob",
   "Apple Pay",
   "Google Pay",
   // Paymob's one wallet method (D195): both brand names joined, the same in every language.
@@ -169,8 +167,8 @@ const ALLOWED: Record<string, string[]> = {
   "features/checkout/utils/paymentOptions.ts": PAYMENT_NAMES,
   // Card scheme marks and the Tamara wordmark (logos drawn as text).
   "features/checkout/components/checkout/CheckoutPayment.tsx": ["tamara", "VISA", "AMEX"],
-  // Processor name; "Pay" is part of the Apple Pay / Google Pay marks.
-  "features/checkout/components/checkout/InlineMethodPayment.tsx": ["Paymob", "Pay"],
+  // "Pay" is part of the Apple Pay / Google Pay marks.
+  "features/checkout/components/checkout/InlineMethodPayment.tsx": ["Pay"],
   // Tailwind class lists the scan reads as words; the concentration term is product data.
   "features/home/components/landing/LandingBundles.tsx": [
     "group/campaign relative grid min-h-[clamp(440px,46vw,620px)] place-items-center overflow-hidden max-[1023px]:block max-[1023px]:min-h-0 max-[1023px]:data-[open=true]:[&_[data-campaign-actions]]:pointer-events-none max-[1023px]:data-[open=true]:[&_[data-campaign-actions]]:invisible max-[767px]:aspect-[535/690] max-[767px]:max-h-[min(68vh,620px)] min-[768px]:max-[1023px]:aspect-[16/10] min-[1024px]:place-items-end min-[1024px]:bg-[#e6c9a8]",
@@ -219,6 +217,18 @@ const ALLOWED: Record<string, string[]> = {
 };
 
 const root = path.resolve(__dirname, "../..");
+
+/** The payment gateways. Shoppers see how they pay, never who processes it (D201, owner 2026-12-14). */
+const GATEWAY_NAME = /\b(stripe|paymob|telr|amwal)\b/i;
+
+describe("shopper pages never show a payment gateway (D201)", () => {
+  it("allows no gateway name in the source of a shopper page", () => {
+    const allowedGateways = Object.entries(ALLOWED).flatMap(([file, texts]) =>
+      texts.filter((text) => GATEWAY_NAME.test(text)).map((text) => `${file} ${JSON.stringify(text)}`),
+    );
+    expect(allowedGateways).toEqual([]);
+  });
+});
 
 describe("shopper pages have no hard-coded English", () => {
   it.each(SCOPE)("%s", (file) => {

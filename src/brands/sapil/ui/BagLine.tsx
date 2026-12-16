@@ -99,13 +99,14 @@ export function BagLine({
           )}
         </span>
         {/* A bin instead of the word (owner 2026-12-14): its lid lifts on hover or keyboard focus
-            and it presses in on click; still named "Remove <product>" for screen readers. */}
+            and it presses in on click; still named "Remove <product>" for screen readers. Blue on
+            white, white on blue when hovered, like every Sapil icon (owner 2026-12-15). */}
         <button
           type="button"
           onClick={onRemove}
           aria-label={labels.removeItem}
           title={labels.remove}
-          className="group/bin ms-auto mt-[6px] me-[-8px] grid size-[40px] place-items-center rounded-full text-sapil-muted [transition:color_.18s,background-color_.18s,transform_.12s] hover:bg-sapil-sale/10 hover:text-sapil-sale focus-visible:bg-sapil-sale/10 focus-visible:text-sapil-sale focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sapil-accent active:scale-90 motion-reduce:transition-none motion-reduce:active:scale-100"
+          className="group/bin ms-auto mt-[6px] me-[-8px] grid size-[40px] place-items-center rounded-full text-sapil-accent [transition:color_.18s,background-color_.18s,transform_.12s] hover:bg-sapil-accent hover:text-sapil-white focus-visible:bg-sapil-accent focus-visible:text-sapil-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sapil-accent active:scale-90 motion-reduce:transition-none motion-reduce:active:scale-100"
         >
           <svg viewBox="0 0 24 24" className="size-[20px] overflow-visible" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
             <g className="origin-[19px_6px] [transition:transform_.2s_ease] group-hover/bin:-translate-y-[1.5px] group-hover/bin:-rotate-[14deg] group-focus-visible/bin:-translate-y-[1.5px] group-focus-visible/bin:-rotate-[14deg] motion-reduce:transition-none">

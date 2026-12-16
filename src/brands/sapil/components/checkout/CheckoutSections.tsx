@@ -45,6 +45,7 @@ import {
 import { buttonClass } from "../../ui/Button";
 import { cx } from "../../ui/shared";
 import { useSapilCopy, type SapilTranslator } from "../../i18n/SapilCopy";
+import { sapilCardsLine } from "./cardBrands";
 import { SapilPhoneField } from "../commerce/SapilPhoneField";
 import { SapilLink, type SapilMoney } from "../commerce/shared";
 import type { AddressErrors } from "./CheckoutParts";
@@ -715,10 +716,8 @@ export function isCashMethod(method: PayRow["method"]): boolean {
 }
 
 export function payNote(row: PayRow, t: SapilTranslator): string | undefined {
-  if (row.kind === "card")
-    return row.marks?.includes("amex")
-      ? t("checkout.payCardBrands")
-      : t("checkout.payCardBrandsShort");
+  // D218: the cards this market's account takes, as set in the admin.
+  if (row.kind === "card") return sapilCardsLine(row.method, t) || undefined;
   if (row.kind === "apple_pay") return t("checkout.payAppleNote");
   if (row.kind === "google_pay") return t("checkout.payGoogleNote");
   const method = row.method;

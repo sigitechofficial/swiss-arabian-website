@@ -55,6 +55,7 @@ import {
   SAPIL_ACCOUNT_NAV,
   SignOutButton,
   StatusPill,
+  orderStatusPill,
   statusText,
   type HelpLink,
 } from "../../components/account/AccountChrome";
@@ -170,7 +171,7 @@ export function SapilAccountPage() {
                     <span>{money(Number(recentOrder.total), recentOrder.currency)}</span>
                   </p>
                   <p className="mt-[10px]">
-                    <StatusPill status={recentOrder.status} label={statusText(t, recentOrder.status)} />
+                    <StatusPill {...orderStatusPill(t, recentOrder.customerState)} />
                   </p>
                 </div>
                 <SapilLink href={orderHref} className={outlineCta}>

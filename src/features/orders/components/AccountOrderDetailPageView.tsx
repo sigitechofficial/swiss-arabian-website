@@ -24,7 +24,7 @@ import { orderDeliveryLabel } from "@/features/checkout/utils/methodLabels";
 import { orderPaidWithText } from "../utils/paidWithText";
 import { formatMoney } from "@/lib/format/money";
 import { OrderTrackingPanel } from "@/features/tracking/components/OrderTrackingPanel";
-import { formatOrderDate, orderStatusDisplay } from "../utils/orderStatus";
+import { formatOrderDate, customerOrderStatusDisplay } from "../utils/orderStatus";
 import { OrderAppliedOffers } from "@/features/promotions/components/OrderAppliedOffers";
 import { hasOrderLoyaltySection, OrderRewardNote } from "@/features/loyalty/components/OrderRewardNote";
 import { useOrderReward } from "@/features/loyalty/hooks/useOrderReward";
@@ -335,8 +335,7 @@ export function AccountOrderDetailPageView({ orderId }: { orderId: string }) {
   const orderReward = useOrderReward(orderId);
   const afterSales = useOrderAfterSales({
     orderId,
-    status: detailQuery.data?.order.status ?? "",
-    fulfillmentStatus: detailQuery.data?.order.fulfillmentStatus,
+    customerState: detailQuery.data?.order.customerState,
   });
   const feedback: Feedback | null = cancelResult
     ? cancelResult
@@ -372,14 +371,14 @@ export function AccountOrderDetailPageView({ orderId }: { orderId: string }) {
   }
 
   const { order, cancellationWindow } = data;
-  const { label, tone } = orderStatusDisplay(order.status, t);
+  const { label, tone } = customerOrderStatusDisplay(order.customerState, t);
   const currency = order.currency;
   const reference = orderDisplayNumber(order) ?? orderId.slice(0, 8).toUpperCase();
   const shippingAddress = order.addresses.find((a) => a.addressType === "SHIPPING");
   const billingAddress = order.addresses.find((a) => a.addressType === "BILLING");
   const trackingSummary = trackingFromHook ?? trackingSummaryFromDetail(data);
   const payable = order.customerState.payable;
-  const needsSupport = order.status === "FAILED" || order.status === "MANUAL_REVIEW";
+  const needsSupport = order.customerState.stopped === "FAILED" || order.customerState.stopped === "REVIEW";
   const activeLines = order.lines.filter((line) => !line.cancelled);
   const itemCount = activeLines.reduce((sum, line) => sum + (Number.parseInt(line.quantity, 10) || 1), 0);
   const cancellableLines = cancellableOrderLines(activeLines);
@@ -443,7 +442,7 @@ export function AccountOrderDetailPageView({ orderId }: { orderId: string }) {
             </h2>
             {/* Once it has shipped, there is no box to stop: only the coming months can change. */}
             <p className="m-0 text-label leading-relaxed text-sa-secondary">
-              {t(order.shipments.length > 0 || order.status === "DELIVERED" ? "orders.subBox.helpShipped" : "orders.subBox.help")}
+              {t(order.shipments.length > 0 || (order.customerState.progressStep ?? 0) >= 3 ? "orders.subBox.helpShipped" : "orders.subBox.help")}
             </p>
             <LocaleLink href={subscriptionHref(data.subscription)} className="w-fit text-label font-semibold text-terra underline underline-offset-2">
               {t("orders.subBox.manage")}

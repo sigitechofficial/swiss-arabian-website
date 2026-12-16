@@ -57,7 +57,12 @@ import {
 import { HistoricalGiftNote } from "@/features/orders/components/HistoricalGiftNote";
 import { OrderLineOffers, OrderLinePrice } from "@/features/orders/components/OrderLineOffers";
 import { showsDistinctSize } from "@/features/cart/utils/showsDistinctSize";
-import { ORDER_PROGRESS_STEPS, ORDER_PROGRESS_STEP_KEYS, formatOrderDate } from "@/features/orders/utils/orderStatus";
+import {
+  ORDER_PROGRESS_STEP_KEYS,
+  formatOrderDate,
+  orderProgressStepStates,
+  type OrderProgressStepName,
+} from "@/features/orders/utils/orderStatus";
 import type { OrderAddressSummary } from "../types/checkout";
 import { useOrderConfirmation, type OrderPaymentState } from "../hooks/useOrderConfirmation";
 import { orderDeliveryLabel } from "../utils/methodLabels";
@@ -70,7 +75,7 @@ import { ForwardArrow } from "@/components/ui/ForwardArrow";
 
 type PaymentState = OrderPaymentState;
 
-const STEP_HINTS: Record<(typeof ORDER_PROGRESS_STEPS)[number], MessageKey> = {
+const STEP_HINTS: Record<OrderProgressStepName, MessageKey> = {
   Placed: "checkout.confirmation.step.placed",
   Confirmed: "checkout.confirmation.step.confirmed",
   Preparing: "checkout.confirmation.step.preparing",
@@ -326,9 +331,8 @@ export function OrderConfirmationView({ orderId }: { orderId: string }) {
             <section className={ocCard} aria-labelledby="order-progress">
               <h2 id="order-progress">{t("checkout.confirmation.next")}</h2>
               <ol className={ocSteps}>
-                {ORDER_PROGRESS_STEPS.map((step, index) => {
+                {orderProgressStepStates(currentStep).map(({ step, state: status }, index) => {
                   const label = ORDER_PROGRESS_STEP_KEYS[index];
-                  const status = index < currentStep ? "done" : index === currentStep ? "current" : "todo";
                   return (
                     <li
                       key={step}

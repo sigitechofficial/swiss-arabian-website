@@ -161,6 +161,7 @@ export function HeroSwiper({
               mobile={current.mobileImage}
               alt={current.alt}
               objectPosition={current.objectPosition}
+              mobileObjectPosition={current.mobileObjectPosition}
               fetchPriority={index === 0 ? "high" : "auto"}
             />
           ) : (

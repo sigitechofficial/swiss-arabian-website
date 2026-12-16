@@ -778,6 +778,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/storefront/bag-add-ons": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The bag and checkout "Don't miss this" rail for a bag
+         * @description Public. Cards for the bag page and checkout, each tagged railSource: pinned (the market’s chosen collection, in its order), together (bought in the same orders as the bag’s products in this market), addon (best sellers at or under min(market cap, 30% of bagSubtotal); the ones that close freeDeliveryRemaining first). Never a product in the bag, unsellable or out of stock; at most the market’s max count. Names in the request language. Settings: admin → Markets → Bag & checkout add-ons. `available: false` = hide the rail.
+         */
+        get: operations["StorefrontBagAddOnsController_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/storefront/blog/posts": {
         parameters: {
             query?: never;
@@ -1579,6 +1599,26 @@ export interface paths {
         put?: never;
         /** Open the card form for the selected payment method */
         post: operations["StorefrontCheckoutController_openInlineForm"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/storefront/checkout/{checkoutSessionId}/methods": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Select the delivery and payment methods together
+         * @description For the first choices on the checkout page: saves the delivery method (and its quoted fee) and the payment method, then rebuilds price/inventory/promotion snapshots once. Either may be omitted, not both. The single-method endpoints are for later changes.
+         */
+        post: operations["StorefrontCheckoutController_selectMethods"];
         delete?: never;
         options?: never;
         head?: never;
@@ -3395,7 +3435,7 @@ export interface paths {
         };
         /**
          * Shop by Fragrance Notes tiles for the market
-         * @description Public. Returns market-scoped curated tiles from the enabled `shop-by-fragrance-notes` collection (metadata.custom.fragrance_notes_tiles). Each tile includes `fragranceFamily` for PLP deep-link. `available: false` when missing/empty — hide UI; do not hardcode.
+         * @description Public. The brand’s `shop-by-fragrance-notes` tiles (or the market’s own list), shown in every market of the brand unless the market hides it; a tile whose family the market does not sell is left out. Each tile includes `fragranceFamily` for PLP deep-link. `available: false` when nothing to show — hide UI; do not hardcode.
          */
         get: operations["StorefrontMerchandisingController_getFragranceNotes"];
         put?: never;
@@ -3415,7 +3455,7 @@ export interface paths {
         };
         /**
          * Watch & Shop (Shopable Video) carousel for the market
-         * @description Public. Returns market-scoped slides for the enabled `shopable-video` collection. Each slide includes zone `pr_video` + product card fields. `available: false` (empty slides) when the market has no curated section — hide UI; do not hardcode.
+         * @description Public. The brand’s `shopable-video` slides (or the market’s own list), shown in every market of the brand unless the market hides it. A slide shows when its product is sold in the market and has a video (the product’s, or the market’s own). Title = the section’s name in the language. `available: false` when nothing to show — hide UI; do not hardcode.
          */
         get: operations["StorefrontMerchandisingController_getShopableVideo"];
         put?: never;
@@ -3591,6 +3631,26 @@ export interface paths {
          * @description Saves the email (one per campaign and email) after checking consent and the form fields. For a wheel campaign the prize is drawn here and returned.
          */
         post: operations["StorefrontOnsiteController_lead"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/storefront/onsite/no-consent": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Count a visit that cannot see campaigns
+         * @description Campaigns are on for the market but the shopper has not allowed marketing. Counted once per visit and day for the campaign results; nothing personal is kept.
+         */
+        post: operations["StorefrontOnsiteController_noConsent"];
         delete?: never;
         options?: never;
         head?: never;
@@ -3969,7 +4029,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Shop an offer: server product groups for the current brand and market */
+        /**
+         * Shop an offer: server product groups for the current brand and market
+         * @description With `cartId` (the shopper's own bag in this market), each group's `inBag` lists the bag pieces that already count for it: `filled` is how many (only pieces that can still be bought, never more than the group needs); an out-of-stock piece is listed with `inStock: false`. A bundle counts its open set only.
+         */
         get: operations["StorefrontPromotionsController_shop"];
         put?: never;
         post?: never;
@@ -3988,8 +4051,31 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Preview the server quote for a selection. Does not change the bag. */
+        /**
+         * Preview the server quote for a selection. Does not change the bag.
+         * @description With `cartId`, the quote is the shopper's bag plus the selection (`includesBag: true`), and each pick only fills what the bag's pieces leave open.
+         */
         post: operations["StorefrontPromotionsController_preview"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/storefront/promotions/offers/{code}/products": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * An offer's products, as the shop's product listing (O5)
+         * @description For an offer without its own page that names its products: the product listing (same filters, sort, paging and cards as GET /storefront/catalog/products) over exactly the products the offer applies to in this market, by checkout's own target rule, with `offer` (its public title and short message in the shopper's language) for the page header. 404 when the shopper is not offered it, it has its own page, or it names no product here.
+         */
+        get: operations["StorefrontPromotionsController_offerProducts"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -4025,7 +4111,7 @@ export interface paths {
         };
         /**
          * Spend-goal progress for the product page
-         * @description For each offer this shopper may be shown that has a minimum spend, how far the shopper's bag (cartId, when it is theirs and in this market) plus `quantity` of `sku` is from it, by checkout's own rules. Amounts are in the market currency's minor units. Does not change the bag.
+         * @description For each offer this shopper may be shown that has a minimum spend, how far the shopper's bag (cartId, when it is theirs and in this market) plus `quantity` of `sku` is from it, by checkout's own rules. `state` is that bag plus the product; `bagState` is the bag on its own (an offer is unlocked only when `bagState` is UNLOCKED; otherwise adding the product unlocks it); `bagSpent` is what the bag alone counts toward the same goal ("0.00" with no bag). Amounts are in the market currency's minor units. Does not change the bag.
          */
         get: operations["StorefrontPromotionsController_spendProgress"];
         put?: never;
@@ -4231,6 +4317,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/storefront/site-capabilities": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * A brand website build reports what it carries
+         * @description Sent by each website build on start and every 6 hours: { brandCode, buildId, reportedAt, features, homeSectionTypes, sitePages }, signed with SITE_REVALIDATE_SECRET (x-site-timestamp, x-site-signature = v1=HMAC-SHA256 of "capabilities.<timestamp>.<body>"). The admin offers staff only what the brand website carries.
+         */
+        post: operations["StorefrontSiteCapabilitiesController_receive"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/storefront/site/integrations": {
         parameters: {
             query?: never;
@@ -4328,6 +4434,66 @@ export interface paths {
         };
         /** One store page (with nearby stores) */
         get: operations["StorefrontStoreLocatorController_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/storefront/subscriber-benefits/early-access": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Launches the shopper may buy before their public date (subscribers)
+         * @description Early access (subscriber benefits): the launches whose early-access window is open in this market, each with its product as the product page shows it. Empty unless the shopper holds an ACTIVE subscription here and Early access is on in the market.
+         */
+        get: operations["StorefrontSubscriberBenefitsController_earlyAccessList"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/storefront/subscriber-benefits/early-access/products/{slug}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The product page of a launch, for a subscriber in its early-access window
+         * @description Same payload as GET storefront/catalog/products/:slug, plus earlyAccess { launchId, publicAt, earlyAccessFrom }. 404 EARLY_ACCESS_NOT_OPEN for anyone who may not buy it early (not a subscriber here, benefit off, window not open, or the product is public).
+         */
+        get: operations["StorefrontSubscriberBenefitsController_earlyAccessProduct"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/storefront/subscriber-benefits/me": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The shopper's subscriber status and the subscriber benefits of the market
+         * @description subscriber: isSubscriber (an ACTIVE subscription in this market), status (ACTIVE, PAUSED, CANCELLED or NONE), plans, since. benefits: the benefits switched on in this market with their customer-facing terms, listed for every shopper (non-subscribers see what they would get).
+         */
+        get: operations["StorefrontSubscriberBenefitsController_me"];
         put?: never;
         post?: never;
         delete?: never;
@@ -4725,7 +4891,7 @@ export interface paths {
         put?: never;
         /**
          * Start the bank authentication (3-D Secure) of a renewal payment
-         * @description For a month in ACTION_REQUIRED: returns { cycleNumber, providerCode, publishableKey, clientSecret } for the browser to finish the authentication (Stripe.js handleNextAction). SUB_PAYMENT_AUTHENTICATION_NOT_NEEDED when no month waits on the bank.
+         * @description For a month in ACTION_REQUIRED: returns { cycleNumber, providerCode, customerPaymentStep, publishableKey, clientSecret, redirectUrl } for the browser to finish the authentication: the card form (Stripe.js handleNextAction) for CARD_FORM, or the gateway's own page (redirectUrl, back to body.returnUrl) for REDIRECT. SUB_PAYMENT_AUTHENTICATION_NOT_NEEDED when no month waits on the bank.
          */
         post: operations["StorefrontSubscriptionsController_startPaymentAuthentication"];
         delete?: never;
@@ -4867,6 +5033,26 @@ export interface paths {
          * @description Months are 1 through 12. This does not allocate stock, create an order, or repeat the schedule after month 12. allocated is always false.
          */
         get: operations["StorefrontSubscriptionsController_surpriseCycle"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/storefront/support-contact": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The market's customer-care channels (WhatsApp, phone, email, hours)
+         * @description `contact` is null when the market has none set. `whatsappUrl` / `phoneUrl` / `emailUrl` are ready-made links; the other values are shown exactly as entered.
+         */
+        get: operations["StorefrontSupportContactController_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -5211,6 +5397,71 @@ export interface components {
             transcript?: string[];
         };
         AssistantMemoryBodyDto: Record<string, never>;
+        BagAddOnCardDto: {
+            badges: string[] | null;
+            blockReasons: string[];
+            /** @example #c9a56b */
+            bottleColor?: string | null;
+            /** @enum {string|null} */
+            concentration?: "extrait" | "edp" | null;
+            /** @enum {string|null} */
+            featuredNote?: "oud" | "rose" | "vanilla" | "patchouli" | "tobacco" | "incense" | null;
+            /** @example EDP - 75ML */
+            formatLabel?: string | null;
+            fragranceFamilyCodes?: string[];
+            /** @enum {string|null} */
+            houseCollection?: "heritage" | "shaghaf" | null;
+            image: string | null;
+            images: components["schemas"]["StorefrontProductCardImageDto"][];
+            inventorySummary: components["schemas"]["StorefrontInventorySummaryDto"] | null;
+            isSellable: boolean;
+            isVisible: boolean;
+            /** @enum {string|null} */
+            merchBadge?: "NEW" | "BEST_SELLER" | null;
+            metadata?: components["schemas"]["StorefrontCardMetadataDto"] | null;
+            /** @description In the request's language */
+            name: string;
+            /** @description The price in the market currency, with its was-price and markdown */
+            priceSummary: components["schemas"]["StorefrontPriceSummaryDto"] | null;
+            /** Format: uuid */
+            productId: string;
+            /**
+             * @description pinned (the market collection), together (bought together), addon (best seller under the cap)
+             * @enum {string}
+             */
+            railSource: "pinned" | "together" | "addon";
+            /** @description One fragrance in other bottles or sizes shares this code */
+            scentGroupCode?: string | null;
+            sellabilityStatus: string | null;
+            shortDescription: string | null;
+            sku: string | null;
+            slug: string | null;
+            /** @description Platform product tags */
+            tags: string[];
+            /** @enum {string|null} */
+            targetGender?: "MEN" | "WOMEN" | "UNISEX" | null;
+            /** @enum {string|null} */
+            tileColor?: "pink" | "peach" | "butter" | "mint" | "sky" | "lilac" | "sand" | "sage" | "lime" | null;
+            /** @enum {string|null} */
+            tileColorSource?: "SET" | "BOTTLE_COLOR" | null;
+            /** Format: uuid */
+            variantId: string | null;
+            /** @enum {string|null} */
+            wearTime?: "DAY" | "NIGHT" | "ALL_DAY" | null;
+        };
+        BagAddOnsContextDto: {
+            currencyCode: string | null;
+            languageCode: string | null;
+            zoneCode: string | null;
+            /** Format: uuid */
+            zoneId: string | null;
+        };
+        BagAddOnsPinnedDto: {
+            /** @description The pinned collection handle */
+            collection: string | null;
+            /** @enum {string} */
+            status: "OK" | "NOT_SET" | "MISSING" | "EMPTY";
+        };
         BatchCartItemDto: {
             quantity: number;
             sku?: string;
@@ -5225,6 +5476,11 @@ export interface components {
             deliveryMethodCode: string;
             /** @description Customer accepts recurring off-session charges for this agreement. */
             recurringUseAccepted: boolean;
+            /**
+             * @description Website page the gateway sends the shopper back to (REDIRECT gateways only). Same market website only.
+             * @example https://www.example.com/account/subscriptions/0d6c
+             */
+            returnUrl?: string;
             /** @example URD1 */
             zoneCode: string;
         };
@@ -5233,6 +5489,27 @@ export interface components {
             consentStatus?: "GRANTED" | "DENIED" | "UNKNOWN" | "NOT_REQUIRED";
             event?: Record<string, never>;
             events?: Record<string, never>[];
+        };
+        BirthdayCodeDto: {
+            code: string;
+            /**
+             * Format: date
+             * @description Last day it works, on the market calendar
+             */
+            endsOn: string;
+        };
+        BirthdayCouponTermsDto: {
+            currencyCode: string;
+            /** @enum {string} */
+            discountType: "PERCENTAGE" | "FIXED_AMOUNT";
+            /** @description A percentage ("15") or an amount ("50.00") */
+            discountValue: string | null;
+            /** @description Sent this many days before the birthday */
+            leadDays: number;
+            maxDiscountAmount: string | null;
+            minOrderAmount: string | null;
+            /** @description Valid this many days */
+            validDays: number;
         };
         CancelCheckoutDto: {
             reason?: string;
@@ -5368,6 +5645,53 @@ export interface components {
             /** @enum {string} */
             usage?: "PRIMARY" | "SHIPPING" | "BILLING" | "WHATSAPP" | "OTHER";
         };
+        EarlyAccessItemDto: {
+            /** Format: date-time */
+            earlyAccessFrom: string;
+            /** Format: uuid */
+            launchId: string;
+            product: components["schemas"]["StorefrontProductPageDto"];
+            /** Format: date-time */
+            publicAt: string;
+        };
+        EarlyAccessListDto: {
+            items: components["schemas"]["EarlyAccessItemDto"][];
+            zoneCode: string;
+        };
+        EarlyAccessProductPageDto: {
+            blockReasons: string[];
+            bundles: components["schemas"]["StorefrontBundleValueDto"][];
+            categories: components["schemas"]["StorefrontProductCategoryChipDto"][] | null;
+            collections: components["schemas"]["StorefrontProductCollectionChipDto"][] | null;
+            context: components["schemas"]["StorefrontCatalogContextSummaryDto"];
+            earlyAccess: components["schemas"]["EarlyAccessWindowDto"];
+            inventorySummary: components["schemas"]["StorefrontInventorySummaryDto"] | null;
+            isSellable: boolean;
+            isVisible: boolean;
+            media: components["schemas"]["StorefrontProductMediaDto"][];
+            priceSummary: components["schemas"]["StorefrontPriceSummaryDto"] | null;
+            product: components["schemas"]["StorefrontProductDetailPayloadDto"];
+            rangeCollection: components["schemas"]["StorefrontRangeCollectionDto"] | null;
+            /** @description Approved reviews: summary and newest */
+            reviews: components["schemas"]["StorefrontPdpReviewsDto"];
+            /** @description The market's default delivery method; null when none is on */
+            shippingPromise: components["schemas"]["StorefrontShippingPromiseDto"] | null;
+            translations: components["schemas"]["StorefrontProductTranslationDto"][];
+            variants: components["schemas"]["StorefrontVariantSummaryDto"][];
+            warnings: string[];
+        };
+        EarlyAccessTermsDto: {
+            /** @description New launches open this many days before everyone else */
+            windowDays: number;
+        };
+        EarlyAccessWindowDto: {
+            /** Format: date-time */
+            earlyAccessFrom: string;
+            /** Format: uuid */
+            launchId: string;
+            /** Format: date-time */
+            publicAt: string;
+        };
         FlowConfirmDto: Record<string, never>;
         FlowScopeDto: Record<string, never>;
         FlowStartDto: Record<string, never>;
@@ -5375,6 +5699,20 @@ export interface components {
         ForgotPasswordDto: {
             /** @description Email or phone number for the account */
             identifier: string;
+        };
+        FreeDeliveryTermsDto: {
+            /** @description False: only when the bag holds one of the chosen products */
+            allProducts: boolean;
+            /** @example AED */
+            currencyCode: string;
+            /** @example 99.50 */
+            minOrderAmount: string | null;
+        };
+        FreeSamplesTermsDto: {
+            currencyCode: string;
+            minOrderAmount: string | null;
+            /** @description Units added to each order */
+            quantity: number;
         };
         GoogleLoginDto: {
             /** @description Guest cart token to merge on login (merge deferred to a later phase) */
@@ -5496,9 +5834,64 @@ export interface components {
             zoneCode?: string;
         };
         OfferPreviewDto: Record<string, never>;
-        OnsiteDecideBodyDto: Record<string, never>;
-        OnsiteEventBodyDto: Record<string, never>;
-        OnsiteLeadBodyDto: Record<string, never>;
+        OnsiteDecideBodyDto: {
+            /** @example en */
+            locale?: string;
+            /**
+             * @description The page address
+             * @example /collections/oud
+             */
+            path?: string;
+            /** @description The browser's anonymous visitor id */
+            visitorId?: string;
+            /** @example UAE */
+            zoneCode?: string;
+        };
+        OnsiteEventBodyDto: {
+            /** @example en */
+            locale?: string;
+            /**
+             * @description The page address
+             * @example /collections/oud
+             */
+            path?: string;
+            /** @description The browser's anonymous visitor id */
+            visitorId?: string;
+            /** @example UAE */
+            zoneCode?: string;
+        };
+        OnsiteLeadBodyDto: {
+            /** @example en */
+            locale?: string;
+            /**
+             * @description The page address
+             * @example /collections/oud
+             */
+            path?: string;
+            /** @description The browser's anonymous visitor id */
+            visitorId?: string;
+            /** @example UAE */
+            zoneCode?: string;
+        };
+        OnsiteNoConsentCountedDto: {
+            /** @description False when onsite messages are off in the market */
+            counted: boolean;
+        };
+        OnsitePageBodyDto: {
+            /** @example en */
+            locale?: string;
+            /**
+             * @description The page address
+             * @example /collections/oud
+             */
+            path?: string;
+            /** @description The visit */
+            sessionId?: string;
+            /** @description The browser's anonymous visitor id */
+            visitorId?: string;
+            /** @example UAE */
+            zoneCode?: string;
+        };
         OpenInlineFormDto: {
             returnUrl?: string;
         };
@@ -5541,6 +5934,12 @@ export interface components {
             planCode: string;
             /** @example URD1 */
             zoneCode: string;
+        };
+        PublicBenefitViewDto: {
+            /** @enum {string} */
+            benefit: "FREE_DELIVERY" | "FREE_SAMPLES" | "BIRTHDAY_COUPON" | "EARLY_ACCESS";
+            /** @description The benefit's terms, in the shape of its `benefit` */
+            terms: components["schemas"]["FreeDeliveryTermsDto"] | components["schemas"]["FreeSamplesTermsDto"] | components["schemas"]["BirthdayCouponTermsDto"] | components["schemas"]["EarlyAccessTermsDto"];
         };
         RefreshTokenDto: {
             /** @description Opaque refresh token issued at login/refresh */
@@ -5708,6 +6107,11 @@ export interface components {
             deliveryMethodId: string;
             metadata?: Record<string, never>;
         };
+        SelectCheckoutMethodsDto: {
+            deliveryMethodId?: string;
+            metadata?: Record<string, never>;
+            paymentMethodId?: string;
+        };
         SelectCheckoutPaymentMethodDto: {
             metadata?: Record<string, never>;
             paymentMethodId: string;
@@ -5752,6 +6156,12 @@ export interface components {
             /** @example GTM-ABC1234 */
             gtmContainerId?: Record<string, never> | null;
         };
+        SiteCapabilitiesReceivedDto: {
+            /** @example SWISS_ARABIAN */
+            brandCode: string;
+            /** @enum {boolean} */
+            received: true;
+        };
         SiteGoogleMapsDto: {
             /** @description Browser key, restricted to the website addresses */
             browserKey: string;
@@ -5776,12 +6186,32 @@ export interface components {
             google?: components["schemas"]["SiteSignInClientDto"] | null;
         };
         SiteTabbyPromoDto: {
+            /**
+             * @description Largest order amount the market method accepts; null = no limit
+             * @example 5000.00
+             */
+            maxAmount?: Record<string, never> | null;
             merchantCode?: Record<string, never> | null;
+            /**
+             * @description Smallest order amount the market method accepts (QA-77); null = no limit
+             * @example 100.00
+             */
+            minAmount?: Record<string, never> | null;
             /** @example pk_test_… */
             publicKey?: Record<string, never> | null;
         };
         SiteTamaraPromoDto: {
+            /**
+             * @description Largest order amount the market method accepts; null = no limit
+             * @example 5000.00
+             */
+            maxAmount?: Record<string, never> | null;
             merchantCode?: Record<string, never> | null;
+            /**
+             * @description Smallest order amount the market method accepts (QA-77); null = no limit
+             * @example 100.00
+             */
+            minAmount?: Record<string, never> | null;
             publicKey?: Record<string, never> | null;
         };
         SkipSubscriptionMonthDto: {
@@ -5806,12 +6236,96 @@ export interface components {
              * @example true
              */
             recurringUseAccepted: boolean;
+            /**
+             * @description Website page the gateway sends the shopper back to (REDIRECT gateways only). Same market website only.
+             * @example https://www.example.com/account/subscriptions/0d6c
+             */
+            returnUrl?: string;
             /** @example URD1 */
             zoneCode: string;
         };
         StorefrontAcquisitionDto: Record<string, never>;
         StorefrontAddWishlistItemDto: {
             productId: string;
+        };
+        StorefrontBagAddOnsViewDto: {
+            /** @description The most an add-on may cost for this bag; null = no add-ons */
+            addOnPriceCeiling: string | null;
+            autoEnabled: boolean;
+            /** @description False when there is nothing to show: the rail is hidden */
+            available: boolean;
+            context: components["schemas"]["BagAddOnsContextDto"];
+            pinned: components["schemas"]["BagAddOnsPinnedDto"];
+            products: components["schemas"]["BagAddOnCardDto"][];
+        };
+        StorefrontBundleComponentProductDto: {
+            image: string | null;
+            name: string;
+            slug: string | null;
+        };
+        StorefrontBundleComponentValueDto: {
+            isSellable: boolean;
+            isShown: boolean;
+            lineTotal: string | null;
+            product: components["schemas"]["StorefrontBundleComponentProductDto"] | null;
+            /** Format: uuid */
+            productId: string | null;
+            quantity: number;
+            sku: string | null;
+            /** @example 120.00 */
+            unitPrice: string | null;
+            /** Format: uuid */
+            variantId: string;
+        };
+        StorefrontBundleValueDto: {
+            bundlePrice: string | null;
+            bundleSku: string;
+            /** Format: uuid */
+            bundleVariantId: string;
+            components: components["schemas"]["StorefrontBundleComponentValueDto"][];
+            componentsTotal: string | null;
+            currencyCode: string;
+            saving: string | null;
+            savingPercent: number | null;
+            /** @example ADMIN */
+            source: string;
+            unknownReasons: ("BUNDLE_NOT_SELLABLE" | "BUNDLE_PRICE_MISSING" | "COMPONENT_NOT_SHOWN" | "COMPONENT_NOT_SELLABLE" | "COMPONENT_PRICE_MISSING" | "CURRENCY_MISMATCH")[];
+            /** @enum {string} */
+            valueStatus: "SAVING" | "NO_SAVING" | "UNKNOWN";
+        };
+        StorefrontCardMetadataDto: {
+            /** @example en */
+            locale?: string | null;
+        };
+        StorefrontCatalogContextSummaryDto: {
+            /** @example SWISS_ARABIAN */
+            brandCode: string | null;
+            /** Format: uuid */
+            brandId: string | null;
+            /** @example AED */
+            currencyCode: string | null;
+            isResolved: boolean;
+            /** @example en */
+            languageCode: string | null;
+            /** @example URD1 */
+            legalEntityCode: string;
+            missingParts: string[];
+            salesChannelCode: string | null;
+            taxDisplay: components["schemas"]["StorefrontTaxDisplayDto"];
+            warnings: string[];
+            /** @example UAE */
+            zoneCode: string;
+            /** Format: uuid */
+            zoneId: string;
+        };
+        StorefrontCatalogFacetsDto: {
+            allCounts?: components["schemas"]["StorefrontFacetAllCountsDto"];
+            concentration: components["schemas"]["StorefrontFacetOptionDto"][];
+            featuredNote: components["schemas"]["StorefrontFacetOptionDto"][];
+            fragranceFamily: components["schemas"]["StorefrontFacetOptionDto"][];
+            houseCollection: components["schemas"]["StorefrontFacetOptionDto"][];
+            price: components["schemas"]["StorefrontFacetPriceDto"] | null;
+            priceTiers?: components["schemas"]["StorefrontFacetPriceTierDto"][];
         };
         StorefrontCreateExchangeItemDto: {
             orderLineId: string;
@@ -5910,6 +6424,30 @@ export interface components {
             items: components["schemas"]["StorefrontCreateExchangeItemDto"][];
             /** @enum {string} */
             reasonCode?: "WRONG_ITEM" | "WRONG_VARIANT" | "DAMAGED_ITEM" | "DEFECTIVE_ITEM" | "CUSTOMER_PREFERENCE" | "ADMIN_DECISION" | "OTHER";
+        };
+        StorefrontFacetAllCountsDto: {
+            concentration: number;
+            featuredNote: number;
+            fragranceFamily: number;
+            houseCollection: number;
+        };
+        StorefrontFacetOptionDto: {
+            code: string;
+            count: number;
+            /** @description In the shopper's language */
+            label: string;
+        };
+        StorefrontFacetPriceDto: {
+            /** @example AED */
+            currencyCode: string;
+            /** @example 1200.00 */
+            max: string;
+            /** @example 45.00 */
+            min: string;
+        };
+        StorefrontFacetPriceTierDto: {
+            count: number;
+            maxPrice: number;
         };
         StorefrontGiftCardBalanceDto: {
             /** @example AB3K7N2PQ9XM */
@@ -6060,6 +6598,61 @@ export interface components {
             reasonCode?: "DAMAGED_ITEM" | "WRONG_ITEM" | "DEFECTIVE_ITEM" | "SIZE_OR_VARIANT_ISSUE" | "NOT_AS_DESCRIBED" | "CUSTOMER_CHANGED_MIND" | "LATE_DELIVERY" | "DUPLICATE_ORDER" | "ALLERGY_OR_SAFETY_CONCERN" | "OTHER";
             /** @description Alias of orderAccessToken. */
             trackingToken?: string;
+        };
+        StorefrontInventorySummaryDto: {
+            /** @description Null when unknown */
+            availableQty: string | null;
+            /** @description "Only N left" from the market's exact stock, else null */
+            fewLeft: number | null;
+            hasAvailableInventory: boolean;
+        };
+        StorefrontListingFiltersDto: {
+            brand?: string | null;
+            categoryId?: string | null;
+            categorySlug?: string | null;
+            collectionId?: string | null;
+            collectionSlug?: string | null;
+            concentration?: string | null;
+            featuredNote?: string | null;
+            fragranceFamily?: string | null;
+            houseCollection?: string | null;
+            includeOutOfStock?: boolean | null;
+            maxPrice?: number | null;
+            minPrice?: number | null;
+            onlySellable?: boolean | null;
+            search?: string | null;
+            sku?: string | null;
+        };
+        StorefrontListingOfferDto: {
+            badge: string;
+            /** @example SUMMER25 */
+            campaignCode: string;
+            /** Format: date-time */
+            endsAt: string | null;
+            /** @description In the shopper's language */
+            publicTitle: string;
+            shortMessage: string;
+        };
+        StorefrontListingPaginationDto: {
+            limit: number;
+            page: number;
+            total: number;
+            totalPages: number;
+        };
+        StorefrontListingSortDto: {
+            /** @enum {string} */
+            direction: "asc" | "desc";
+            /** @enum {string} */
+            field: "newest" | "name" | "price" | "availability" | "sortOrder" | "relevance" | "bestselling";
+        };
+        StorefrontMarkdownDto: {
+            /** @example 300.00 */
+            compareAtPrice: string;
+            /**
+             * @description Whole percent off
+             * @example 20
+             */
+            percentOff: number;
         };
         StorefrontMarketCashOnDeliveryDto: {
             /** @description COD enabled for the market (products in no-cod-products still block it at checkout). */
@@ -6256,6 +6849,24 @@ export interface components {
              */
             siteMarketCode?: Record<string, never> | null;
         };
+        StorefrontNamedFileDto: {
+            name: string;
+            url: string;
+        };
+        StorefrontOfferBannersDto: {
+            ar: components["schemas"]["StorefrontNamedFileDto"] | null;
+            en: components["schemas"]["StorefrontNamedFileDto"] | null;
+        };
+        StorefrontOfferProductListingDto: {
+            context: components["schemas"]["StorefrontCatalogContextSummaryDto"];
+            facets: components["schemas"]["StorefrontCatalogFacetsDto"] | null;
+            filters: components["schemas"]["StorefrontListingFiltersDto"] | null;
+            offer: components["schemas"]["StorefrontListingOfferDto"];
+            pagination: components["schemas"]["StorefrontListingPaginationDto"];
+            products: components["schemas"]["StorefrontProductCardDto"][];
+            sort: components["schemas"]["StorefrontListingSortDto"] | null;
+            warnings: string[];
+        };
         StorefrontOmnichannelRefreshResponseDto: {
             /** @example 2026-10-15T12:00:00.000Z */
             refreshRequestedAt: string;
@@ -6264,27 +6875,48 @@ export interface components {
             /** @enum {string} */
             status: "QUEUED" | "ALREADY_QUEUED" | "THROTTLED" | "NOT_READY" | "DISABLED";
         };
+        StorefrontOrderCutoffDto: {
+            /**
+             * @description 24-hour, the market clock
+             * @example 14:00
+             */
+            time: string;
+            /** @example Asia/Dubai */
+            timeZone: string;
+            /** @description ISO weekdays (1 = Monday); empty = every day */
+            weekdays: number[];
+        };
         StorefrontPdpReviewItemDto: {
             body?: Record<string, never> | null;
             createdAt: string;
             displayName?: Record<string, never> | null;
             helpfulCount: number;
+            photos: components["schemas"]["StorefrontReviewPhotoDto"][];
             rating: number;
+            reply: components["schemas"]["StorefrontReviewReplyDto"] | null;
             reviewId: string;
             title?: Record<string, never> | null;
+            variant: components["schemas"]["StorefrontReviewVariantDto"] | null;
             verifiedPurchase: boolean;
         };
         StorefrontPdpReviewSummaryDto: {
             /** @description 0 when reviewCount is 0; one decimal otherwise */
             averageRating: number;
             productId: string;
+            /** @description Reviews per star */
+            ratingBreakdown: components["schemas"]["StorefrontReviewRatingBreakdownDto"];
             reviewCount: number;
             verifiedPurchaseCount: number;
         };
         StorefrontPdpReviewsDto: {
+            display: components["schemas"]["StorefrontReviewDisplayDto"];
             items: components["schemas"]["StorefrontPdpReviewItemDto"][];
             limit: number;
             offset: number;
+            /** @enum {string} */
+            sort: "useful" | "newest" | "rating_high" | "rating_low";
+            /** @description Enough reviews to show the stars */
+            starsVisible: boolean;
             summary: components["schemas"]["StorefrontPdpReviewSummaryDto"];
             total: number;
         };
@@ -6292,6 +6924,208 @@ export interface components {
             currencyCode?: string;
             max?: number;
             min?: number;
+        };
+        StorefrontPriceSummaryDto: {
+            /** @description The market's was-price, only when above the price */
+            compareAtPrice: string | null;
+            /** @example AED */
+            currencyCode: string | null;
+            hasValidPrice: boolean;
+            markdown: components["schemas"]["StorefrontMarkdownDto"] | null;
+            /**
+             * @description In the market currency; null when the SKU has no valid price
+             * @example 240.00
+             */
+            price: string | null;
+        };
+        StorefrontProductCardDto: {
+            badges: string[] | null;
+            blockReasons: string[];
+            /** @example #c9a56b */
+            bottleColor?: string | null;
+            /** @enum {string|null} */
+            concentration?: "extrait" | "edp" | null;
+            /** @enum {string|null} */
+            featuredNote?: "oud" | "rose" | "vanilla" | "patchouli" | "tobacco" | "incense" | null;
+            /** @example EDP - 75ML */
+            formatLabel?: string | null;
+            fragranceFamilyCodes?: string[];
+            /** @enum {string|null} */
+            houseCollection?: "heritage" | "shaghaf" | null;
+            image: string | null;
+            images: components["schemas"]["StorefrontProductCardImageDto"][];
+            inventorySummary: components["schemas"]["StorefrontInventorySummaryDto"] | null;
+            isSellable: boolean;
+            isVisible: boolean;
+            /** @enum {string|null} */
+            merchBadge?: "NEW" | "BEST_SELLER" | null;
+            metadata?: components["schemas"]["StorefrontCardMetadataDto"] | null;
+            /** @description In the request's language */
+            name: string;
+            /** @description The price in the market currency, with its was-price and markdown */
+            priceSummary: components["schemas"]["StorefrontPriceSummaryDto"] | null;
+            /** Format: uuid */
+            productId: string;
+            /** @description One fragrance in other bottles or sizes shares this code */
+            scentGroupCode?: string | null;
+            sellabilityStatus: string | null;
+            shortDescription: string | null;
+            sku: string | null;
+            slug: string | null;
+            /** @description Platform product tags */
+            tags: string[];
+            /** @enum {string|null} */
+            targetGender?: "MEN" | "WOMEN" | "UNISEX" | null;
+            /** @enum {string|null} */
+            tileColor?: "pink" | "peach" | "butter" | "mint" | "sky" | "lilac" | "sand" | "sage" | "lime" | null;
+            /** @enum {string|null} */
+            tileColorSource?: "SET" | "BOTTLE_COLOR" | null;
+            /** Format: uuid */
+            variantId: string | null;
+            /** @enum {string|null} */
+            wearTime?: "DAY" | "NIGHT" | "ALL_DAY" | null;
+        };
+        StorefrontProductCardImageDto: {
+            altText: string | null;
+            /** @example IMAGE */
+            mediaType: string | null;
+            sortOrder: number | null;
+            url: string;
+        };
+        StorefrontProductCategoryChipDto: {
+            /** Format: uuid */
+            categoryId: string;
+            code: string;
+            /** @description The product's main category */
+            isPrimary: boolean;
+            name: string | null;
+            slug: string | null;
+        };
+        StorefrontProductCollectionChipDto: {
+            code: string;
+            /** Format: uuid */
+            collectionId: string;
+            isFeatured: boolean;
+            /** @description In the requested language (else the default name) */
+            name: string | null;
+            slug: string | null;
+        };
+        StorefrontProductDetailPayloadDto: {
+            bottleColor?: string | null;
+            brandCode: string | null;
+            brandName: string | null;
+            /** @description Same map as pdpMetafields */
+            customMetafields?: {
+                [key: string]: string;
+            };
+            description: string | null;
+            fragranceFamilyCodes: string[];
+            /** @description Kept out of search and the sitemap (noindex,follow) */
+            hiddenFromSearch?: boolean;
+            /** @description In the request's language */
+            name: string;
+            offerBanners?: components["schemas"]["StorefrontOfferBannersDto"];
+            /** @description Product page metafields, all text (a JSON metafield is JSON text) */
+            pdpMetafields?: {
+                [key: string]: string;
+            };
+            prVideo?: components["schemas"]["StorefrontNamedFileDto"] | null;
+            productCode: string | null;
+            /** Format: uuid */
+            productId: string;
+            seo?: components["schemas"]["StorefrontProductSeoDto"];
+            seoDescription?: string | null;
+            seoTitle?: string | null;
+            shortDescription: string | null;
+            slug: string | null;
+            tags: string[];
+            /** @enum {string|null} */
+            tileColor?: "pink" | "peach" | "butter" | "mint" | "sky" | "lilac" | "sand" | "sage" | "lime" | null;
+            /** @enum {string|null} */
+            tileColorSource?: "SET" | "BOTTLE_COLOR" | null;
+        };
+        StorefrontProductListingDto: {
+            context: components["schemas"]["StorefrontCatalogContextSummaryDto"];
+            facets: components["schemas"]["StorefrontCatalogFacetsDto"] | null;
+            filters: components["schemas"]["StorefrontListingFiltersDto"] | null;
+            pagination: components["schemas"]["StorefrontListingPaginationDto"];
+            products: components["schemas"]["StorefrontProductCardDto"][];
+            sort: components["schemas"]["StorefrontListingSortDto"] | null;
+            warnings: string[];
+        };
+        StorefrontProductMediaDto: {
+            altText: string | null;
+            /** Format: uuid */
+            id: string;
+            /** @enum {string} */
+            mediaType: "IMAGE" | "VIDEO" | "DOCUMENT" | "OTHER";
+            sortOrder: number;
+            /** @description Public address */
+            url: string;
+        };
+        StorefrontProductPageDto: {
+            blockReasons: string[];
+            bundles: components["schemas"]["StorefrontBundleValueDto"][];
+            categories: components["schemas"]["StorefrontProductCategoryChipDto"][] | null;
+            collections: components["schemas"]["StorefrontProductCollectionChipDto"][] | null;
+            context: components["schemas"]["StorefrontCatalogContextSummaryDto"];
+            inventorySummary: components["schemas"]["StorefrontInventorySummaryDto"] | null;
+            isSellable: boolean;
+            isVisible: boolean;
+            media: components["schemas"]["StorefrontProductMediaDto"][];
+            priceSummary: components["schemas"]["StorefrontPriceSummaryDto"] | null;
+            product: components["schemas"]["StorefrontProductDetailPayloadDto"];
+            rangeCollection: components["schemas"]["StorefrontRangeCollectionDto"] | null;
+            /** @description Approved reviews: summary and newest */
+            reviews: components["schemas"]["StorefrontPdpReviewsDto"];
+            /** @description The market's default delivery method; null when none is on */
+            shippingPromise: components["schemas"]["StorefrontShippingPromiseDto"] | null;
+            translations: components["schemas"]["StorefrontProductTranslationDto"][];
+            variants: components["schemas"]["StorefrontVariantSummaryDto"][];
+            warnings: string[];
+        };
+        StorefrontProductSeoDto: {
+            canonicalUrl?: string;
+            customSections?: components["schemas"]["StorefrontSeoCustomSectionDto"][];
+            description?: string;
+            /** @description Market id → its SEO overrides */
+            marketOverrides: {
+                [key: string]: components["schemas"]["StorefrontSeoFieldBagDto"];
+            };
+            ogDescription?: string;
+            ogImage?: string;
+            ogImageAlt?: string;
+            ogTitle?: string;
+            ogType?: string;
+            ogUrl?: string;
+            /** @example index,follow */
+            robots?: string;
+            schemaEnabled?: boolean;
+            /** @description Full JSON-LD text that replaces the generated data */
+            schemaOverride?: string;
+            /** @description JSON-LD blocks */
+            schemas?: components["schemas"]["StorefrontSeoSchemaEntryDto"][];
+            slug?: string;
+            title?: string;
+            twitterCard?: string;
+            twitterDescription?: string;
+            twitterImage?: string;
+            twitterImageAlt?: string;
+            twitterTitle?: string;
+        };
+        StorefrontProductTranslationDto: {
+            description: string | null;
+            /** @example en */
+            locale: string;
+            name: string;
+            seoDescription: string | null;
+            seoTitle: string | null;
+            shortDescription: string | null;
+            slug: string | null;
+        };
+        StorefrontRangeCollectionDto: {
+            name: string;
+            slug: string;
         };
         StorefrontRecordRecentlyViewedDto: {
             productId: string;
@@ -6301,11 +7135,114 @@ export interface components {
             /** @enum {string} */
             reasonCode?: "DAMAGED_ITEM" | "WRONG_ITEM" | "DEFECTIVE_ITEM" | "SIZE_OR_VARIANT_ISSUE" | "NOT_AS_DESCRIBED" | "CUSTOMER_CHANGED_MIND" | "LATE_DELIVERY" | "DUPLICATE_ORDER" | "ALLERGY_OR_SAFETY_CONCERN" | "OTHER";
         };
+        StorefrontReviewDisplayDto: {
+            /** @description Only this market's reviews are shown */
+            marketOnly: boolean;
+            minReviewsToShowStars: number;
+            showReplies: boolean;
+            showVerifiedBadge: boolean;
+        };
+        StorefrontReviewPhotoDto: {
+            alt: string | null;
+            /** Format: uuid */
+            id: string;
+            url: string;
+        };
+        StorefrontReviewRatingBreakdownDto: {
+            1: number;
+            2: number;
+            3: number;
+            4: number;
+            5: number;
+        };
+        StorefrontReviewReplyDto: {
+            /** Format: date-time */
+            repliedAt: string | null;
+            text: string;
+        };
+        StorefrontReviewVariantDto: {
+            sku: string | null;
+            /** Format: uuid */
+            variantId: string;
+            variantName: string | null;
+        };
+        StorefrontSeoCustomFieldDto: {
+            /** @example short_text */
+            fieldType?: string;
+            helpText?: string;
+            id: string;
+            /** @description Machine key */
+            key: string;
+            label?: string;
+            /** @example extension */
+            outputMapping?: string;
+            selectOptions?: string[];
+            /** @description Stored as text */
+            value: string;
+        };
+        StorefrontSeoCustomSectionDto: {
+            fields: components["schemas"]["StorefrontSeoCustomFieldDto"][];
+            id: string;
+            title: string;
+        };
+        StorefrontSeoFieldBagDto: {
+            canonicalUrl?: string;
+            customSections?: components["schemas"]["StorefrontSeoCustomSectionDto"][];
+            description?: string;
+            ogDescription?: string;
+            ogImage?: string;
+            ogImageAlt?: string;
+            ogTitle?: string;
+            ogType?: string;
+            ogUrl?: string;
+            /** @example index,follow */
+            robots?: string;
+            schemaEnabled?: boolean;
+            /** @description Full JSON-LD text that replaces the generated data */
+            schemaOverride?: string;
+            /** @description JSON-LD blocks */
+            schemas?: components["schemas"]["StorefrontSeoSchemaEntryDto"][];
+            slug?: string;
+            title?: string;
+            twitterCard?: string;
+            twitterDescription?: string;
+            twitterImage?: string;
+            twitterImageAlt?: string;
+            twitterTitle?: string;
+        };
+        StorefrontSeoSchemaEntryDto: {
+            /** @description The JSON-LD body (any JSON object) */
+            data?: {
+                [key: string]: unknown;
+            };
+            enabled: boolean;
+            id: string;
+            /**
+             * @description guided or json editor
+             * @example guided
+             */
+            mode?: string;
+            /**
+             * @description generated, default or custom
+             * @example custom
+             */
+            source?: string;
+            /**
+             * @description schema.org type
+             * @example Product
+             */
+            type: string;
+        };
         StorefrontShippingPromiseDto: {
             /** @description Paid delivery fee when order is below freeDeliveryThreshold */
             baseDeliveryFee?: Record<string, never> | null;
             currencyCode: string;
+            /** @description In the page's language */
             displayName: string;
+            /** @description The name in every language it can be read in (`{ en, ar, … }`) */
+            displayNames: {
+                [key: string]: string;
+            };
             estimatedMaxDays?: number | null;
             estimatedMinDays?: number | null;
             /** @description Show “Free shipping over {currency} {amount}” when set */
@@ -6327,7 +7264,7 @@ export interface components {
              *       ]
              *     }
              */
-            orderCutoff?: Record<string, never> | null;
+            orderCutoff?: components["schemas"]["StorefrontOrderCutoffDto"] | null;
             partnerCode: string;
             zoneDeliveryMethodId: string;
         };
@@ -6528,7 +7465,23 @@ export interface components {
             /** @enum {string} */
             retailMirror: "READY" | "UNAVAILABLE";
         };
+        StorefrontSubscriberBenefitsViewDto: {
+            benefits: components["schemas"]["PublicBenefitViewDto"][];
+            /** @description Null when the birthday coupon is off */
+            birthday: components["schemas"]["SubscriberBirthdayViewDto"] | null;
+            subscriber: components["schemas"]["SubscriberStatusViewDto"];
+            zoneCode: string;
+        };
         StorefrontSubscriptionContextDto: {
+            /** @example URD1 */
+            zoneCode: string;
+        };
+        StorefrontSubscriptionReturnDto: {
+            /**
+             * @description Website page the gateway sends the shopper back to (REDIRECT gateways only). Same market website only.
+             * @example https://www.example.com/account/subscriptions/0d6c
+             */
+            returnUrl?: string;
             /** @example URD1 */
             zoneCode: string;
         };
@@ -6546,6 +7499,23 @@ export interface components {
             subject: string;
             zoneCode?: string;
         };
+        StorefrontTaxDisplayDto: {
+            /** @description The product price shown already includes VAT */
+            pdpShowsTaxInclusive: boolean;
+            pricesIncludeTax: boolean;
+            shippingTaxed: boolean;
+            /**
+             * @description In the shopper's language
+             * @example VAT
+             */
+            taxLabel: string;
+            /** @description The label in every language it can be read in (`{ en, ar, … }`) */
+            taxLabels: {
+                [key: string]: string;
+            };
+            /** @example 5.00 */
+            taxRatePercent: string;
+        };
         StorefrontUpdateProductPreferencesDto: {
             dislikedNotes?: string[];
             favoriteBrands?: string[];
@@ -6559,6 +7529,19 @@ export interface components {
             displayName?: string;
             rating?: number;
             title?: string;
+        };
+        StorefrontVariantSummaryDto: {
+            blockReasons: string[];
+            inventorySummary: components["schemas"]["StorefrontInventorySummaryDto"] | null;
+            isDefault: boolean;
+            isSellable: boolean;
+            isVisible: boolean;
+            priceSummary: components["schemas"]["StorefrontPriceSummaryDto"] | null;
+            sellabilityStatus: string | null;
+            sku: string;
+            /** Format: uuid */
+            variantId: string;
+            variantName: string | null;
         };
         SubmitTokenReviewDto: {
             body?: string;
@@ -6581,6 +7564,45 @@ export interface components {
              * @description The size (variant) the shopper waits for.
              */
             variantId?: string;
+        };
+        SubscriberBirthdayViewDto: {
+            coupon: components["schemas"]["BirthdayCodeDto"] | null;
+            /** @description False: the shopper is asked to add a date of birth */
+            dateOfBirthSet: boolean;
+        };
+        SubscriberPlanRefDto: {
+            code: string;
+            /** Format: uuid */
+            id: string;
+        };
+        SubscriberStatusViewDto: {
+            isSubscriber: boolean;
+            plans: components["schemas"]["SubscriberPlanRefDto"][];
+            /** Format: date-time */
+            since: string | null;
+            /** @enum {string} */
+            status: "ACTIVE" | "PAUSED" | "CANCELLED" | "NONE";
+        };
+        SupportContactResponseDto: {
+            contact: components["schemas"]["SupportContactViewDto"] | null;
+            /** @example UAE */
+            zoneCode: string | null;
+        };
+        SupportContactViewDto: {
+            address: string | null;
+            email: string | null;
+            /** @description mailto: link */
+            emailUrl: string | null;
+            /** @description In the requested language (else the market default) */
+            hours: string | null;
+            /** @description Exactly as entered */
+            phone: string | null;
+            /** @description tel: link; null without digits */
+            phoneUrl: string | null;
+            /** @description Exactly as entered: a number or a wa.me / api.whatsapp.com link */
+            whatsapp: string | null;
+            /** @example https://wa.me/971500000000 */
+            whatsappUrl: string | null;
         };
         SwaggerCustomerAuthResultDto: {
             customer: components["schemas"]["SwaggerCustomerProfileDto"];
@@ -8017,6 +9039,46 @@ export interface operations {
             };
         };
     };
+    StorefrontBagAddOnsController_get: {
+        parameters: {
+            query?: {
+                zoneId?: string;
+                /** @description Preferred: resolve market context from zone code */
+                zoneCode?: string;
+                salesChannelId?: string;
+                salesChannelCode?: string;
+                countryCode?: string;
+                /** @description Locale / language code (e.g. en-AE) */
+                languageCode?: string;
+                /** @description Display currency override when allowed */
+                currencyCode?: string;
+                /** @description Optional shop domain for channel resolution (not Shopify-root) */
+                shopDomain?: string;
+                /** @description The bag's product ids, comma-separated (the current market's bag only). Left out of the rail. */
+                productIds?: string[];
+                /** @description Products another list on the same page already shows (the offer quick-add picks), comma-separated product UUIDs, at most 24: left out like bag items, and the rail is filled from the next candidates. A bad id or more than 24 → 400. */
+                excludeProductIds?: string[];
+                /** @description The bag's merchandise subtotal in the market currency: an add-on costs at most 30% of it (and the market's cap). */
+                bagSubtotal?: string;
+                /** @description What the bag still needs for free delivery (the bag's freeDelivery.remaining): add-ons that close it come first. */
+                freeDeliveryRemaining?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StorefrontBagAddOnsViewDto"];
+                };
+            };
+        };
+    };
     StorefrontBlogController_list: {
         parameters: {
             query?: {
@@ -8835,7 +9897,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["StorefrontProductListingDto"];
+                };
             };
         };
     };
@@ -8970,7 +10034,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["StorefrontProductListingDto"];
+                };
             };
         };
     };
@@ -9094,7 +10160,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["StorefrontProductListingDto"];
+                };
             };
         };
     };
@@ -9127,16 +10195,13 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description PDP payload plus shippingPromise (nullable) and reviews preview. Envelope is global. */
+            /** @description The product page with shippingPromise (nullable) and a reviews preview */
             200: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        reviews?: components["schemas"]["StorefrontPdpReviewsDto"];
-                        shippingPromise?: components["schemas"]["StorefrontShippingPromiseDto"] | null;
-                    };
+                    "application/json": components["schemas"]["StorefrontProductPageDto"];
                 };
             };
         };
@@ -9934,6 +10999,54 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    StorefrontCheckoutController_selectMethods: {
+        parameters: {
+            query?: {
+                zoneId?: string;
+                zoneCode?: string;
+                salesChannelId?: string;
+                salesChannelCode?: string;
+                countryCode?: string;
+                languageCode?: string;
+                currencyCode?: string;
+                shopDomain?: string;
+                /** @description Deprecated when Authorization Bearer is sent — JWT customerId is authoritative */
+                customerId?: string;
+                /** @description Guest cart token (maps to anonymousId) */
+                guestToken?: string;
+                cartId?: string;
+            };
+            header?: {
+                /** @description W1. Browser origin host when FE origin ≠ API Host. Must match an active StorefrontDomain. Unknown host does not fall back to Swiss Arabian. */
+                "x-storefront-host"?: string;
+                /** @description Mobile (and optional W2 web) storefront client id. Must match an active StorefrontAppClient. */
+                "x-storefront-client-id"?: string;
+            };
+            path: {
+                checkoutSessionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SelectCheckoutMethodsDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        staffPurchase?: components["schemas"]["StorefrontStaffPurchaseDto"] | null;
+                    } & {
+                        [key: string]: unknown;
+                    };
+                };
             };
         };
     };
@@ -13965,9 +15078,44 @@ export interface operations {
             };
         };
     };
-    StorefrontOnsiteController_preview: {
+    StorefrontOnsiteController_noConsent: {
         parameters: {
             query?: never;
+            header?: {
+                /** @description W1. Browser origin host when FE origin ≠ API Host. Must match an active StorefrontDomain. Unknown host does not fall back to Swiss Arabian. */
+                "x-storefront-host"?: string;
+                /** @description Mobile (and optional W2 web) storefront client id. Must match an active StorefrontAppClient. */
+                "x-storefront-client-id"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OnsitePageBodyDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OnsiteNoConsentCountedDto"];
+                };
+            };
+        };
+    };
+    StorefrontOnsiteController_preview: {
+        parameters: {
+            query?: {
+                /** @description The page address */
+                path?: string;
+                locale?: string;
+                zoneCode?: string;
+                /** @description The browser's anonymous visitor id */
+                visitorId?: string;
+            };
             header?: {
                 /** @description W1. Browser origin host when FE origin ≠ API Host. Must match an active StorefrontDomain. Unknown host does not fall back to Swiss Arabian. */
                 "x-storefront-host"?: string;
@@ -13989,7 +15137,14 @@ export interface operations {
     };
     StorefrontOnsiteController_triggers: {
         parameters: {
-            query?: never;
+            query?: {
+                /** @description The page address */
+                path?: string;
+                locale?: string;
+                zoneCode?: string;
+                /** @description The browser's anonymous visitor id */
+                visitorId?: string;
+            };
             header?: {
                 /** @description W1. Browser origin host when FE origin ≠ API Host. Must match an active StorefrontDomain. Unknown host does not fall back to Swiss Arabian. */
                 "x-storefront-host"?: string;
@@ -14737,6 +15892,69 @@ export interface operations {
             };
         };
     };
+    StorefrontPromotionsController_offerProducts: {
+        parameters: {
+            query?: {
+                zoneId?: string;
+                /** @description Preferred: resolve market context from zone code */
+                zoneCode?: string;
+                salesChannelId?: string;
+                salesChannelCode?: string;
+                countryCode?: string;
+                /** @description Locale / language code (e.g. en-AE) */
+                languageCode?: string;
+                /** @description Display currency override when allowed */
+                currencyCode?: string;
+                /** @description Optional shop domain for channel resolution (not Shopify-root) */
+                shopDomain?: string;
+                page?: number;
+                /** @description Alternative to page; converted as page = floor(offset/limit)+1 */
+                offset?: number;
+                limit?: number;
+                sort?: "bestselling" | "relevance" | "newest" | "price_asc" | "price_desc" | "name_asc" | "name_desc" | "availability" | "sort_order";
+                categoryId?: string;
+                categorySlug?: string;
+                collectionId?: string;
+                collectionSlug?: string;
+                brand?: string;
+                search?: string;
+                sku?: string;
+                minPrice?: number;
+                maxPrice?: number;
+                /** @description When true, only sellable products are returned */
+                onlySellable?: boolean;
+                /** @description When true, include out-of-stock browsable products */
+                includeOutOfStock?: boolean;
+                /** @description PLP Filter-by concentration code */
+                concentration?: "extrait" | "edp";
+                /** @description PLP Filter-by brand house (not merchandising collectionSlug of the URL) */
+                houseCollection?: "heritage" | "shaghaf";
+                /** @description PLP Filter-by primary featured note code */
+                featuredNote?: "oud" | "rose" | "vanilla" | "patchouli" | "tobacco" | "incense";
+                /** @description PLP Filter-by fragrance family token from fragrance_family_text (e.g. woody). Same codes as Shop by Fragrance Notes tiles. */
+                fragranceFamily?: string;
+                /** @description Guest cart token (maps to anonymousId) */
+                guestToken?: string;
+                customerId?: string;
+            };
+            header?: never;
+            path: {
+                code: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StorefrontOfferProductListingDto"];
+                };
+            };
+        };
+    };
     StorefrontPromotionsController_outOfStock: {
         parameters: {
             query?: {
@@ -15164,6 +16382,25 @@ export interface operations {
             };
         };
     };
+    StorefrontSiteCapabilitiesController_receive: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SiteCapabilitiesReceivedDto"];
+                };
+            };
+        };
+    };
     StorefrontSiteController_getSiteIntegrations: {
         parameters: {
             query?: {
@@ -15317,6 +16554,151 @@ export interface operations {
         requestBody?: never;
         responses: {
             200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    StorefrontSubscriberBenefitsController_earlyAccessList: {
+        parameters: {
+            query: {
+                zoneCode: string;
+                locale?: string;
+            };
+            header?: {
+                /** @description W1. Browser origin host when FE origin ≠ API Host. Must match an active StorefrontDomain. Unknown host does not fall back to Swiss Arabian. */
+                "x-storefront-host"?: string;
+                /** @description Mobile (and optional W2 web) storefront client id. Must match an active StorefrontAppClient. */
+                "x-storefront-client-id"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EarlyAccessListDto"];
+                };
+            };
+            /** @description Missing or invalid authentication */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description RBAC denial, STEP_UP_REQUIRED, MFA_SETUP_REQUIRED, or zone scope violation */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Auth rate limit exceeded */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    StorefrontSubscriberBenefitsController_earlyAccessProduct: {
+        parameters: {
+            query: {
+                zoneCode: string;
+                locale?: string;
+            };
+            header?: {
+                /** @description W1. Browser origin host when FE origin ≠ API Host. Must match an active StorefrontDomain. Unknown host does not fall back to Swiss Arabian. */
+                "x-storefront-host"?: string;
+                /** @description Mobile (and optional W2 web) storefront client id. Must match an active StorefrontAppClient. */
+                "x-storefront-client-id"?: string;
+            };
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EarlyAccessProductPageDto"];
+                };
+            };
+            /** @description Missing or invalid authentication */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description RBAC denial, STEP_UP_REQUIRED, MFA_SETUP_REQUIRED, or zone scope violation */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Auth rate limit exceeded */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    StorefrontSubscriberBenefitsController_me: {
+        parameters: {
+            query: {
+                zoneCode: string;
+            };
+            header?: {
+                /** @description W1. Browser origin host when FE origin ≠ API Host. Must match an active StorefrontDomain. Unknown host does not fall back to Swiss Arabian. */
+                "x-storefront-host"?: string;
+                /** @description Mobile (and optional W2 web) storefront client id. Must match an active StorefrontAppClient. */
+                "x-storefront-client-id"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StorefrontSubscriberBenefitsViewDto"];
+                };
+            };
+            /** @description Missing or invalid authentication */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description RBAC denial, STEP_UP_REQUIRED, MFA_SETUP_REQUIRED, or zone scope violation */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Auth rate limit exceeded */
+            429: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -15927,7 +17309,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["StorefrontSubscriptionContextDto"];
+                "application/json": components["schemas"]["StorefrontSubscriptionReturnDto"];
             };
         };
         responses: {
@@ -16157,6 +17539,34 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    StorefrontSupportContactController_get: {
+        parameters: {
+            query?: {
+                zoneCode?: string;
+                /** @description The page's language (hours and address); the market's default when missing. */
+                locale?: string;
+            };
+            header?: {
+                /** @description W1. Browser origin host when FE origin ≠ API Host. Must match an active StorefrontDomain. Unknown host does not fall back to Swiss Arabian. */
+                "x-storefront-host"?: string;
+                /** @description Mobile (and optional W2 web) storefront client id. Must match an active StorefrontAppClient. */
+                "x-storefront-client-id"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SupportContactResponseDto"];
+                };
             };
         };
     };

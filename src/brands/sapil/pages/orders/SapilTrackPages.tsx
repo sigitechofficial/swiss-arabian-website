@@ -10,9 +10,9 @@ import { Breadcrumbs, Button, Field, Wrap } from "../../ui";
 import { buttonClass } from "../../ui/Button";
 import { useSapilCopy } from "../../i18n/SapilCopy";
 import { SapilLink, richText, useSapilDate, useSapilMoney } from "../../components/commerce/shared";
-import { AccountPanel, HelpLinksPanel, StatusPill, statusText, type HelpLink } from "../../components/account/AccountChrome";
+import { AccountPanel, HelpLinksPanel, StatusPill, orderStatusPill, type HelpLink } from "../../components/account/AccountChrome";
 import { FormMessage } from "../../components/account/FormCard";
-import { OrderStateCard, SapilOrderView } from "../../components/orders/SapilOrderView";
+import { OrderStateCard, SapilOrderView, orderHeroTone } from "../../components/orders/SapilOrderView";
 import { orderSteps } from "../../components/orders/orderParts";
 import { trackingUnitCount } from "@/features/orders/utils/orderStatus";
 import { TrackingDetails, stoppedText, trackingStep, useDeliveryHighlight } from "../../components/orders/TrackingDetails";
@@ -90,7 +90,7 @@ export function SapilTrackLookupPage() {
                   <span>
                     <b dir="ltr">{orderDisplayNumber(order)}</b>
                     <span className="block text-[12px] opacity-75">
-                      {date(order.createdAt)} · {statusText(t, order.status)}
+                      {date(order.createdAt)} · {orderStatusPill(t, order.customerState).label}
                     </span>
                   </span>
                   <span aria-hidden="true">→</span>
@@ -149,19 +149,18 @@ export function SapilGuestTrackingPage({ orderNumber }: { orderNumber: string })
   const afterSales = useGuestOrderAfterSales({
     orderNumber: guestProof ? (summary?.orderNumber ?? orderNumber) : "",
     proof: guestProof,
-    status: summary?.status ?? "",
-    fulfillmentStatus: summary?.fulfillmentStatus,
+    customerState: summary?.customerState,
   });
 
   if (tracking.loading) return <OrderStateCard busy title={t("account.trackLookup")} />;
 
   if (summary) {
     const step = trackingStep(summary);
-    const status = statusText(t, summary.status);
+    const pill = orderStatusPill(t, summary.customerState);
     return (
       <SapilOrderView
         crumbs={[{ label: t("account.home"), href: "/" }, { label: t("account.trackEyebrow"), href: "/track" }, { label: orderDisplayNumber(summary) ?? summary.orderNumber }]}
-        tone={summary.status === "CANCELLED" || summary.status === "FAILED" ? "failed" : step >= 4 ? "ok" : "info"}
+        tone={orderHeroTone(pill.tone)}
         eyebrow={t("account.trackEyebrow")}
         headline={
           <span dir="ltr" className="order-ref">
@@ -176,7 +175,7 @@ export function SapilGuestTrackingPage({ orderNumber }: { orderNumber: string })
               total: money(Number(summary.total), summary.currency),
             })}
             <span className="block mt-[10px]">
-              <StatusPill status={summary.status} label={status} />
+              <StatusPill {...pill} />
             </span>
           </>
         }

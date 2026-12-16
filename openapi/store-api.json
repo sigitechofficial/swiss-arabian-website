@@ -178,6 +178,281 @@
         "properties": {},
         "type": "object"
       },
+      "BagAddOnCardDto": {
+        "properties": {
+          "badges": {
+            "items": {
+              "type": "string"
+            },
+            "nullable": true,
+            "type": "array"
+          },
+          "blockReasons": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "bottleColor": {
+            "example": "#c9a56b",
+            "nullable": true,
+            "type": "string"
+          },
+          "concentration": {
+            "enum": [
+              "extrait",
+              "edp"
+            ],
+            "nullable": true,
+            "type": "string"
+          },
+          "featuredNote": {
+            "enum": [
+              "oud",
+              "rose",
+              "vanilla",
+              "patchouli",
+              "tobacco",
+              "incense"
+            ],
+            "nullable": true,
+            "type": "string"
+          },
+          "formatLabel": {
+            "example": "EDP - 75ML",
+            "nullable": true,
+            "type": "string"
+          },
+          "fragranceFamilyCodes": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "houseCollection": {
+            "enum": [
+              "heritage",
+              "shaghaf"
+            ],
+            "nullable": true,
+            "type": "string"
+          },
+          "image": {
+            "nullable": true,
+            "type": "string"
+          },
+          "images": {
+            "items": {
+              "$ref": "#/components/schemas/StorefrontProductCardImageDto"
+            },
+            "type": "array"
+          },
+          "inventorySummary": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/StorefrontInventorySummaryDto"
+              }
+            ],
+            "nullable": true,
+            "type": "object"
+          },
+          "isSellable": {
+            "type": "boolean"
+          },
+          "isVisible": {
+            "type": "boolean"
+          },
+          "merchBadge": {
+            "enum": [
+              "NEW",
+              "BEST_SELLER"
+            ],
+            "nullable": true,
+            "type": "string"
+          },
+          "metadata": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/StorefrontCardMetadataDto"
+              }
+            ],
+            "nullable": true,
+            "type": "object"
+          },
+          "name": {
+            "description": "In the request's language",
+            "type": "string"
+          },
+          "priceSummary": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/StorefrontPriceSummaryDto"
+              }
+            ],
+            "description": "The price in the market currency, with its was-price and markdown",
+            "nullable": true,
+            "type": "object"
+          },
+          "productId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "railSource": {
+            "description": "pinned (the market collection), together (bought together), addon (best seller under the cap)",
+            "enum": [
+              "pinned",
+              "together",
+              "addon"
+            ],
+            "type": "string"
+          },
+          "scentGroupCode": {
+            "description": "One fragrance in other bottles or sizes shares this code",
+            "nullable": true,
+            "type": "string"
+          },
+          "sellabilityStatus": {
+            "nullable": true,
+            "type": "string"
+          },
+          "shortDescription": {
+            "nullable": true,
+            "type": "string"
+          },
+          "sku": {
+            "nullable": true,
+            "type": "string"
+          },
+          "slug": {
+            "nullable": true,
+            "type": "string"
+          },
+          "tags": {
+            "description": "Platform product tags",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "targetGender": {
+            "enum": [
+              "MEN",
+              "WOMEN",
+              "UNISEX"
+            ],
+            "nullable": true,
+            "type": "string"
+          },
+          "tileColor": {
+            "enum": [
+              "pink",
+              "peach",
+              "butter",
+              "mint",
+              "sky",
+              "lilac",
+              "sand",
+              "sage",
+              "lime"
+            ],
+            "nullable": true,
+            "type": "string"
+          },
+          "tileColorSource": {
+            "enum": [
+              "SET",
+              "BOTTLE_COLOR"
+            ],
+            "nullable": true,
+            "type": "string"
+          },
+          "variantId": {
+            "format": "uuid",
+            "nullable": true,
+            "type": "string"
+          },
+          "wearTime": {
+            "enum": [
+              "DAY",
+              "NIGHT",
+              "ALL_DAY"
+            ],
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "required": [
+          "productId",
+          "variantId",
+          "sku",
+          "slug",
+          "name",
+          "shortDescription",
+          "image",
+          "images",
+          "tags",
+          "priceSummary",
+          "inventorySummary",
+          "isVisible",
+          "isSellable",
+          "sellabilityStatus",
+          "blockReasons",
+          "badges",
+          "railSource"
+        ],
+        "type": "object"
+      },
+      "BagAddOnsContextDto": {
+        "properties": {
+          "currencyCode": {
+            "nullable": true,
+            "type": "string"
+          },
+          "languageCode": {
+            "nullable": true,
+            "type": "string"
+          },
+          "zoneCode": {
+            "nullable": true,
+            "type": "string"
+          },
+          "zoneId": {
+            "format": "uuid",
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "required": [
+          "zoneId",
+          "zoneCode",
+          "languageCode",
+          "currencyCode"
+        ],
+        "type": "object"
+      },
+      "BagAddOnsPinnedDto": {
+        "properties": {
+          "collection": {
+            "description": "The pinned collection handle",
+            "nullable": true,
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "OK",
+              "NOT_SET",
+              "MISSING",
+              "EMPTY"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "collection",
+          "status"
+        ],
+        "type": "object"
+      },
       "BatchCartItemDto": {
         "properties": {
           "quantity": {
@@ -215,6 +490,11 @@
             "description": "Customer accepts recurring off-session charges for this agreement.",
             "type": "boolean"
           },
+          "returnUrl": {
+            "description": "Website page the gateway sends the shopper back to (REDIRECT gateways only). Same market website only.",
+            "example": "https://www.example.com/account/subscriptions/0d6c",
+            "type": "string"
+          },
           "zoneCode": {
             "example": "URD1",
             "type": "string"
@@ -251,6 +531,68 @@
             "type": "array"
           }
         },
+        "type": "object"
+      },
+      "BirthdayCodeDto": {
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "endsOn": {
+            "description": "Last day it works, on the market calendar",
+            "format": "date",
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "endsOn"
+        ],
+        "type": "object"
+      },
+      "BirthdayCouponTermsDto": {
+        "properties": {
+          "currencyCode": {
+            "type": "string"
+          },
+          "discountType": {
+            "enum": [
+              "PERCENTAGE",
+              "FIXED_AMOUNT"
+            ],
+            "type": "string"
+          },
+          "discountValue": {
+            "description": "A percentage (\"15\") or an amount (\"50.00\")",
+            "nullable": true,
+            "type": "string"
+          },
+          "leadDays": {
+            "description": "Sent this many days before the birthday",
+            "type": "number"
+          },
+          "maxDiscountAmount": {
+            "nullable": true,
+            "type": "string"
+          },
+          "minOrderAmount": {
+            "nullable": true,
+            "type": "string"
+          },
+          "validDays": {
+            "description": "Valid this many days",
+            "type": "number"
+          }
+        },
+        "required": [
+          "discountType",
+          "discountValue",
+          "maxDiscountAmount",
+          "minOrderAmount",
+          "leadDays",
+          "validDays",
+          "currencyCode"
+        ],
         "type": "object"
       },
       "CancelCheckoutDto": {
@@ -640,6 +982,219 @@
         ],
         "type": "object"
       },
+      "EarlyAccessItemDto": {
+        "properties": {
+          "earlyAccessFrom": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "launchId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "product": {
+            "$ref": "#/components/schemas/StorefrontProductPageDto"
+          },
+          "publicAt": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "launchId",
+          "publicAt",
+          "earlyAccessFrom",
+          "product"
+        ],
+        "type": "object"
+      },
+      "EarlyAccessListDto": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/EarlyAccessItemDto"
+            },
+            "type": "array"
+          },
+          "zoneCode": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "zoneCode",
+          "items"
+        ],
+        "type": "object"
+      },
+      "EarlyAccessProductPageDto": {
+        "properties": {
+          "blockReasons": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "bundles": {
+            "items": {
+              "$ref": "#/components/schemas/StorefrontBundleValueDto"
+            },
+            "type": "array"
+          },
+          "categories": {
+            "items": {
+              "$ref": "#/components/schemas/StorefrontProductCategoryChipDto"
+            },
+            "nullable": true,
+            "type": "array"
+          },
+          "collections": {
+            "items": {
+              "$ref": "#/components/schemas/StorefrontProductCollectionChipDto"
+            },
+            "nullable": true,
+            "type": "array"
+          },
+          "context": {
+            "$ref": "#/components/schemas/StorefrontCatalogContextSummaryDto"
+          },
+          "earlyAccess": {
+            "$ref": "#/components/schemas/EarlyAccessWindowDto"
+          },
+          "inventorySummary": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/StorefrontInventorySummaryDto"
+              }
+            ],
+            "nullable": true,
+            "type": "object"
+          },
+          "isSellable": {
+            "type": "boolean"
+          },
+          "isVisible": {
+            "type": "boolean"
+          },
+          "media": {
+            "items": {
+              "$ref": "#/components/schemas/StorefrontProductMediaDto"
+            },
+            "type": "array"
+          },
+          "priceSummary": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/StorefrontPriceSummaryDto"
+              }
+            ],
+            "nullable": true,
+            "type": "object"
+          },
+          "product": {
+            "$ref": "#/components/schemas/StorefrontProductDetailPayloadDto"
+          },
+          "rangeCollection": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/StorefrontRangeCollectionDto"
+              }
+            ],
+            "nullable": true,
+            "type": "object"
+          },
+          "reviews": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/StorefrontPdpReviewsDto"
+              }
+            ],
+            "description": "Approved reviews: summary and newest"
+          },
+          "shippingPromise": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/StorefrontShippingPromiseDto"
+              }
+            ],
+            "description": "The market's default delivery method; null when none is on",
+            "nullable": true,
+            "type": "object"
+          },
+          "translations": {
+            "items": {
+              "$ref": "#/components/schemas/StorefrontProductTranslationDto"
+            },
+            "type": "array"
+          },
+          "variants": {
+            "items": {
+              "$ref": "#/components/schemas/StorefrontVariantSummaryDto"
+            },
+            "type": "array"
+          },
+          "warnings": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "product",
+          "variants",
+          "media",
+          "translations",
+          "categories",
+          "collections",
+          "rangeCollection",
+          "priceSummary",
+          "inventorySummary",
+          "isVisible",
+          "isSellable",
+          "blockReasons",
+          "bundles",
+          "context",
+          "warnings",
+          "shippingPromise",
+          "reviews",
+          "earlyAccess"
+        ],
+        "type": "object"
+      },
+      "EarlyAccessTermsDto": {
+        "properties": {
+          "windowDays": {
+            "description": "New launches open this many days before everyone else",
+            "type": "number"
+          }
+        },
+        "required": [
+          "windowDays"
+        ],
+        "type": "object"
+      },
+      "EarlyAccessWindowDto": {
+        "properties": {
+          "earlyAccessFrom": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "launchId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "publicAt": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "launchId",
+          "publicAt",
+          "earlyAccessFrom"
+        ],
+        "type": "object"
+      },
       "FlowConfirmDto": {
         "properties": {},
         "type": "object"
@@ -665,6 +1220,50 @@
         },
         "required": [
           "identifier"
+        ],
+        "type": "object"
+      },
+      "FreeDeliveryTermsDto": {
+        "properties": {
+          "allProducts": {
+            "description": "False: only when the bag holds one of the chosen products",
+            "type": "boolean"
+          },
+          "currencyCode": {
+            "example": "AED",
+            "type": "string"
+          },
+          "minOrderAmount": {
+            "example": "99.50",
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "required": [
+          "allProducts",
+          "minOrderAmount",
+          "currencyCode"
+        ],
+        "type": "object"
+      },
+      "FreeSamplesTermsDto": {
+        "properties": {
+          "currencyCode": {
+            "type": "string"
+          },
+          "minOrderAmount": {
+            "nullable": true,
+            "type": "string"
+          },
+          "quantity": {
+            "description": "Units added to each order",
+            "type": "number"
+          }
+        },
+        "required": [
+          "quantity",
+          "minOrderAmount",
+          "currencyCode"
         ],
         "type": "object"
       },
@@ -927,15 +1526,124 @@
         "type": "object"
       },
       "OnsiteDecideBodyDto": {
-        "properties": {},
+        "properties": {
+          "locale": {
+            "example": "en",
+            "maxLength": 12,
+            "type": "string"
+          },
+          "path": {
+            "description": "The page address",
+            "example": "/collections/oud",
+            "maxLength": 300,
+            "type": "string"
+          },
+          "visitorId": {
+            "description": "The browser's anonymous visitor id",
+            "maxLength": 64,
+            "type": "string"
+          },
+          "zoneCode": {
+            "example": "UAE",
+            "maxLength": 12,
+            "type": "string"
+          }
+        },
         "type": "object"
       },
       "OnsiteEventBodyDto": {
-        "properties": {},
+        "properties": {
+          "locale": {
+            "example": "en",
+            "maxLength": 12,
+            "type": "string"
+          },
+          "path": {
+            "description": "The page address",
+            "example": "/collections/oud",
+            "maxLength": 300,
+            "type": "string"
+          },
+          "visitorId": {
+            "description": "The browser's anonymous visitor id",
+            "maxLength": 64,
+            "type": "string"
+          },
+          "zoneCode": {
+            "example": "UAE",
+            "maxLength": 12,
+            "type": "string"
+          }
+        },
         "type": "object"
       },
       "OnsiteLeadBodyDto": {
-        "properties": {},
+        "properties": {
+          "locale": {
+            "example": "en",
+            "maxLength": 12,
+            "type": "string"
+          },
+          "path": {
+            "description": "The page address",
+            "example": "/collections/oud",
+            "maxLength": 300,
+            "type": "string"
+          },
+          "visitorId": {
+            "description": "The browser's anonymous visitor id",
+            "maxLength": 64,
+            "type": "string"
+          },
+          "zoneCode": {
+            "example": "UAE",
+            "maxLength": 12,
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "OnsiteNoConsentCountedDto": {
+        "properties": {
+          "counted": {
+            "description": "False when onsite messages are off in the market",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "counted"
+        ],
+        "type": "object"
+      },
+      "OnsitePageBodyDto": {
+        "properties": {
+          "locale": {
+            "example": "en",
+            "maxLength": 12,
+            "type": "string"
+          },
+          "path": {
+            "description": "The page address",
+            "example": "/collections/oud",
+            "maxLength": 300,
+            "type": "string"
+          },
+          "sessionId": {
+            "description": "The visit",
+            "maxLength": 64,
+            "type": "string"
+          },
+          "visitorId": {
+            "description": "The browser's anonymous visitor id",
+            "maxLength": 64,
+            "type": "string"
+          },
+          "zoneCode": {
+            "example": "UAE",
+            "maxLength": 12,
+            "type": "string"
+          }
+        },
         "type": "object"
       },
       "OpenInlineFormDto": {
@@ -1038,6 +1746,41 @@
           "zoneCode",
           "planCode",
           "code"
+        ],
+        "type": "object"
+      },
+      "PublicBenefitViewDto": {
+        "properties": {
+          "benefit": {
+            "enum": [
+              "FREE_DELIVERY",
+              "FREE_SAMPLES",
+              "BIRTHDAY_COUPON",
+              "EARLY_ACCESS"
+            ],
+            "type": "string"
+          },
+          "terms": {
+            "description": "The benefit's terms, in the shape of its `benefit`",
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/FreeDeliveryTermsDto"
+              },
+              {
+                "$ref": "#/components/schemas/FreeSamplesTermsDto"
+              },
+              {
+                "$ref": "#/components/schemas/BirthdayCouponTermsDto"
+              },
+              {
+                "$ref": "#/components/schemas/EarlyAccessTermsDto"
+              }
+            ]
+          }
+        },
+        "required": [
+          "benefit",
+          "terms"
         ],
         "type": "object"
       },
@@ -1457,6 +2200,20 @@
         ],
         "type": "object"
       },
+      "SelectCheckoutMethodsDto": {
+        "properties": {
+          "deliveryMethodId": {
+            "type": "string"
+          },
+          "metadata": {
+            "type": "object"
+          },
+          "paymentMethodId": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
       "SelectCheckoutPaymentMethodDto": {
         "properties": {
           "metadata": {
@@ -1566,6 +2323,25 @@
         },
         "type": "object"
       },
+      "SiteCapabilitiesReceivedDto": {
+        "properties": {
+          "brandCode": {
+            "example": "SWISS_ARABIAN",
+            "type": "string"
+          },
+          "received": {
+            "enum": [
+              true
+            ],
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "received",
+          "brandCode"
+        ],
+        "type": "object"
+      },
       "SiteGoogleMapsDto": {
         "properties": {
           "browserKey": {
@@ -1659,7 +2435,19 @@
       },
       "SiteTabbyPromoDto": {
         "properties": {
+          "maxAmount": {
+            "description": "Largest order amount the market method accepts; null = no limit",
+            "example": "5000.00",
+            "nullable": true,
+            "type": "object"
+          },
           "merchantCode": {
+            "nullable": true,
+            "type": "object"
+          },
+          "minAmount": {
+            "description": "Smallest order amount the market method accepts (QA-77); null = no limit",
+            "example": "100.00",
             "nullable": true,
             "type": "object"
           },
@@ -1673,7 +2461,19 @@
       },
       "SiteTamaraPromoDto": {
         "properties": {
+          "maxAmount": {
+            "description": "Largest order amount the market method accepts; null = no limit",
+            "example": "5000.00",
+            "nullable": true,
+            "type": "object"
+          },
           "merchantCode": {
+            "nullable": true,
+            "type": "object"
+          },
+          "minAmount": {
+            "description": "Smallest order amount the market method accepts (QA-77); null = no limit",
+            "example": "100.00",
             "nullable": true,
             "type": "object"
           },
@@ -1717,6 +2517,11 @@
             "example": true,
             "type": "boolean"
           },
+          "returnUrl": {
+            "description": "Website page the gateway sends the shopper back to (REDIRECT gateways only). Same market website only.",
+            "example": "https://www.example.com/account/subscriptions/0d6c",
+            "type": "string"
+          },
           "zoneCode": {
             "example": "URD1",
             "type": "string"
@@ -1742,6 +2547,333 @@
         },
         "required": [
           "productId"
+        ],
+        "type": "object"
+      },
+      "StorefrontBagAddOnsViewDto": {
+        "properties": {
+          "addOnPriceCeiling": {
+            "description": "The most an add-on may cost for this bag; null = no add-ons",
+            "nullable": true,
+            "type": "string"
+          },
+          "autoEnabled": {
+            "type": "boolean"
+          },
+          "available": {
+            "description": "False when there is nothing to show: the rail is hidden",
+            "type": "boolean"
+          },
+          "context": {
+            "$ref": "#/components/schemas/BagAddOnsContextDto"
+          },
+          "pinned": {
+            "$ref": "#/components/schemas/BagAddOnsPinnedDto"
+          },
+          "products": {
+            "items": {
+              "$ref": "#/components/schemas/BagAddOnCardDto"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "context",
+          "available",
+          "products",
+          "addOnPriceCeiling",
+          "pinned",
+          "autoEnabled"
+        ],
+        "type": "object"
+      },
+      "StorefrontBundleComponentProductDto": {
+        "properties": {
+          "image": {
+            "nullable": true,
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "slug": {
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "slug",
+          "image"
+        ],
+        "type": "object"
+      },
+      "StorefrontBundleComponentValueDto": {
+        "properties": {
+          "isSellable": {
+            "type": "boolean"
+          },
+          "isShown": {
+            "type": "boolean"
+          },
+          "lineTotal": {
+            "nullable": true,
+            "type": "string"
+          },
+          "product": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/StorefrontBundleComponentProductDto"
+              }
+            ],
+            "nullable": true,
+            "type": "object"
+          },
+          "productId": {
+            "format": "uuid",
+            "nullable": true,
+            "type": "string"
+          },
+          "quantity": {
+            "type": "number"
+          },
+          "sku": {
+            "nullable": true,
+            "type": "string"
+          },
+          "unitPrice": {
+            "example": "120.00",
+            "nullable": true,
+            "type": "string"
+          },
+          "variantId": {
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "variantId",
+          "productId",
+          "sku",
+          "quantity",
+          "unitPrice",
+          "lineTotal",
+          "isShown",
+          "isSellable",
+          "product"
+        ],
+        "type": "object"
+      },
+      "StorefrontBundleValueDto": {
+        "properties": {
+          "bundlePrice": {
+            "nullable": true,
+            "type": "string"
+          },
+          "bundleSku": {
+            "type": "string"
+          },
+          "bundleVariantId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "components": {
+            "items": {
+              "$ref": "#/components/schemas/StorefrontBundleComponentValueDto"
+            },
+            "type": "array"
+          },
+          "componentsTotal": {
+            "nullable": true,
+            "type": "string"
+          },
+          "currencyCode": {
+            "type": "string"
+          },
+          "saving": {
+            "nullable": true,
+            "type": "string"
+          },
+          "savingPercent": {
+            "nullable": true,
+            "type": "number"
+          },
+          "source": {
+            "example": "ADMIN",
+            "type": "string"
+          },
+          "unknownReasons": {
+            "items": {
+              "enum": [
+                "BUNDLE_NOT_SELLABLE",
+                "BUNDLE_PRICE_MISSING",
+                "COMPONENT_NOT_SHOWN",
+                "COMPONENT_NOT_SELLABLE",
+                "COMPONENT_PRICE_MISSING",
+                "CURRENCY_MISMATCH"
+              ],
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "valueStatus": {
+            "enum": [
+              "SAVING",
+              "NO_SAVING",
+              "UNKNOWN"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "bundleVariantId",
+          "bundleSku",
+          "source",
+          "valueStatus",
+          "currencyCode",
+          "bundlePrice",
+          "componentsTotal",
+          "saving",
+          "savingPercent",
+          "unknownReasons",
+          "components"
+        ],
+        "type": "object"
+      },
+      "StorefrontCardMetadataDto": {
+        "properties": {
+          "locale": {
+            "example": "en",
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "StorefrontCatalogContextSummaryDto": {
+        "properties": {
+          "brandCode": {
+            "example": "SWISS_ARABIAN",
+            "nullable": true,
+            "type": "string"
+          },
+          "brandId": {
+            "format": "uuid",
+            "nullable": true,
+            "type": "string"
+          },
+          "currencyCode": {
+            "example": "AED",
+            "nullable": true,
+            "type": "string"
+          },
+          "isResolved": {
+            "type": "boolean"
+          },
+          "languageCode": {
+            "example": "en",
+            "nullable": true,
+            "type": "string"
+          },
+          "legalEntityCode": {
+            "example": "URD1",
+            "type": "string"
+          },
+          "missingParts": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "salesChannelCode": {
+            "nullable": true,
+            "type": "string"
+          },
+          "taxDisplay": {
+            "$ref": "#/components/schemas/StorefrontTaxDisplayDto"
+          },
+          "warnings": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "zoneCode": {
+            "example": "UAE",
+            "type": "string"
+          },
+          "zoneId": {
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "zoneId",
+          "zoneCode",
+          "brandId",
+          "brandCode",
+          "legalEntityCode",
+          "salesChannelCode",
+          "currencyCode",
+          "languageCode",
+          "isResolved",
+          "missingParts",
+          "warnings",
+          "taxDisplay"
+        ],
+        "type": "object"
+      },
+      "StorefrontCatalogFacetsDto": {
+        "properties": {
+          "allCounts": {
+            "$ref": "#/components/schemas/StorefrontFacetAllCountsDto"
+          },
+          "concentration": {
+            "items": {
+              "$ref": "#/components/schemas/StorefrontFacetOptionDto"
+            },
+            "type": "array"
+          },
+          "featuredNote": {
+            "items": {
+              "$ref": "#/components/schemas/StorefrontFacetOptionDto"
+            },
+            "type": "array"
+          },
+          "fragranceFamily": {
+            "items": {
+              "$ref": "#/components/schemas/StorefrontFacetOptionDto"
+            },
+            "type": "array"
+          },
+          "houseCollection": {
+            "items": {
+              "$ref": "#/components/schemas/StorefrontFacetOptionDto"
+            },
+            "type": "array"
+          },
+          "price": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/StorefrontFacetPriceDto"
+              }
+            ],
+            "nullable": true,
+            "type": "object"
+          },
+          "priceTiers": {
+            "items": {
+              "$ref": "#/components/schemas/StorefrontFacetPriceTierDto"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "price",
+          "concentration",
+          "houseCollection",
+          "featuredNote",
+          "fragranceFamily"
         ],
         "type": "object"
       },
@@ -2087,6 +3219,86 @@
         },
         "required": [
           "items"
+        ],
+        "type": "object"
+      },
+      "StorefrontFacetAllCountsDto": {
+        "properties": {
+          "concentration": {
+            "type": "number"
+          },
+          "featuredNote": {
+            "type": "number"
+          },
+          "fragranceFamily": {
+            "type": "number"
+          },
+          "houseCollection": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "concentration",
+          "houseCollection",
+          "featuredNote",
+          "fragranceFamily"
+        ],
+        "type": "object"
+      },
+      "StorefrontFacetOptionDto": {
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "count": {
+            "type": "number"
+          },
+          "label": {
+            "description": "In the shopper's language",
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "label",
+          "count"
+        ],
+        "type": "object"
+      },
+      "StorefrontFacetPriceDto": {
+        "properties": {
+          "currencyCode": {
+            "example": "AED",
+            "type": "string"
+          },
+          "max": {
+            "example": "1200.00",
+            "type": "string"
+          },
+          "min": {
+            "example": "45.00",
+            "type": "string"
+          }
+        },
+        "required": [
+          "min",
+          "max",
+          "currencyCode"
+        ],
+        "type": "object"
+      },
+      "StorefrontFacetPriceTierDto": {
+        "properties": {
+          "count": {
+            "type": "number"
+          },
+          "maxPrice": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "maxPrice",
+          "count"
         ],
         "type": "object"
       },
@@ -2534,6 +3746,194 @@
         ],
         "type": "object"
       },
+      "StorefrontInventorySummaryDto": {
+        "properties": {
+          "availableQty": {
+            "description": "Null when unknown",
+            "nullable": true,
+            "type": "string"
+          },
+          "fewLeft": {
+            "description": "\"Only N left\" from the market's exact stock, else null",
+            "nullable": true,
+            "type": "number"
+          },
+          "hasAvailableInventory": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "availableQty",
+          "hasAvailableInventory",
+          "fewLeft"
+        ],
+        "type": "object"
+      },
+      "StorefrontListingFiltersDto": {
+        "properties": {
+          "brand": {
+            "nullable": true,
+            "type": "string"
+          },
+          "categoryId": {
+            "nullable": true,
+            "type": "string"
+          },
+          "categorySlug": {
+            "nullable": true,
+            "type": "string"
+          },
+          "collectionId": {
+            "nullable": true,
+            "type": "string"
+          },
+          "collectionSlug": {
+            "nullable": true,
+            "type": "string"
+          },
+          "concentration": {
+            "nullable": true,
+            "type": "string"
+          },
+          "featuredNote": {
+            "nullable": true,
+            "type": "string"
+          },
+          "fragranceFamily": {
+            "nullable": true,
+            "type": "string"
+          },
+          "houseCollection": {
+            "nullable": true,
+            "type": "string"
+          },
+          "includeOutOfStock": {
+            "nullable": true,
+            "type": "boolean"
+          },
+          "maxPrice": {
+            "nullable": true,
+            "type": "number"
+          },
+          "minPrice": {
+            "nullable": true,
+            "type": "number"
+          },
+          "onlySellable": {
+            "nullable": true,
+            "type": "boolean"
+          },
+          "search": {
+            "nullable": true,
+            "type": "string"
+          },
+          "sku": {
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "StorefrontListingOfferDto": {
+        "properties": {
+          "badge": {
+            "type": "string"
+          },
+          "campaignCode": {
+            "example": "SUMMER25",
+            "type": "string"
+          },
+          "endsAt": {
+            "format": "date-time",
+            "nullable": true,
+            "type": "string"
+          },
+          "publicTitle": {
+            "description": "In the shopper's language",
+            "type": "string"
+          },
+          "shortMessage": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "campaignCode",
+          "publicTitle",
+          "shortMessage",
+          "badge",
+          "endsAt"
+        ],
+        "type": "object"
+      },
+      "StorefrontListingPaginationDto": {
+        "properties": {
+          "limit": {
+            "type": "number"
+          },
+          "page": {
+            "type": "number"
+          },
+          "total": {
+            "type": "number"
+          },
+          "totalPages": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "page",
+          "limit",
+          "total",
+          "totalPages"
+        ],
+        "type": "object"
+      },
+      "StorefrontListingSortDto": {
+        "properties": {
+          "direction": {
+            "enum": [
+              "asc",
+              "desc"
+            ],
+            "type": "string"
+          },
+          "field": {
+            "enum": [
+              "newest",
+              "name",
+              "price",
+              "availability",
+              "sortOrder",
+              "relevance",
+              "bestselling"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "field",
+          "direction"
+        ],
+        "type": "object"
+      },
+      "StorefrontMarkdownDto": {
+        "properties": {
+          "compareAtPrice": {
+            "example": "300.00",
+            "type": "string"
+          },
+          "percentOff": {
+            "description": "Whole percent off",
+            "example": 20,
+            "type": "number"
+          }
+        },
+        "required": [
+          "compareAtPrice",
+          "percentOff"
+        ],
+        "type": "object"
+      },
       "StorefrontMarketCashOnDeliveryDto": {
         "properties": {
           "available": {
@@ -2976,6 +4376,111 @@
         ],
         "type": "object"
       },
+      "StorefrontNamedFileDto": {
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "url",
+          "name"
+        ],
+        "type": "object"
+      },
+      "StorefrontOfferBannersDto": {
+        "properties": {
+          "ar": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/StorefrontNamedFileDto"
+              }
+            ],
+            "nullable": true,
+            "type": "object"
+          },
+          "en": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/StorefrontNamedFileDto"
+              }
+            ],
+            "nullable": true,
+            "type": "object"
+          }
+        },
+        "required": [
+          "en",
+          "ar"
+        ],
+        "type": "object"
+      },
+      "StorefrontOfferProductListingDto": {
+        "properties": {
+          "context": {
+            "$ref": "#/components/schemas/StorefrontCatalogContextSummaryDto"
+          },
+          "facets": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/StorefrontCatalogFacetsDto"
+              }
+            ],
+            "nullable": true,
+            "type": "object"
+          },
+          "filters": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/StorefrontListingFiltersDto"
+              }
+            ],
+            "nullable": true,
+            "type": "object"
+          },
+          "offer": {
+            "$ref": "#/components/schemas/StorefrontListingOfferDto"
+          },
+          "pagination": {
+            "$ref": "#/components/schemas/StorefrontListingPaginationDto"
+          },
+          "products": {
+            "items": {
+              "$ref": "#/components/schemas/StorefrontProductCardDto"
+            },
+            "type": "array"
+          },
+          "sort": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/StorefrontListingSortDto"
+              }
+            ],
+            "nullable": true,
+            "type": "object"
+          },
+          "warnings": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "products",
+          "pagination",
+          "context",
+          "filters",
+          "facets",
+          "sort",
+          "warnings",
+          "offer"
+        ],
+        "type": "object"
+      },
       "StorefrontOmnichannelRefreshResponseDto": {
         "properties": {
           "refreshRequestedAt": {
@@ -3004,6 +4509,32 @@
         ],
         "type": "object"
       },
+      "StorefrontOrderCutoffDto": {
+        "properties": {
+          "time": {
+            "description": "24-hour, the market clock",
+            "example": "14:00",
+            "type": "string"
+          },
+          "timeZone": {
+            "example": "Asia/Dubai",
+            "type": "string"
+          },
+          "weekdays": {
+            "description": "ISO weekdays (1 = Monday); empty = every day",
+            "items": {
+              "type": "number"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "time",
+          "weekdays",
+          "timeZone"
+        ],
+        "type": "object"
+      },
       "StorefrontPdpReviewItemDto": {
         "properties": {
           "body": {
@@ -3020,13 +4551,37 @@
           "helpfulCount": {
             "type": "number"
           },
+          "photos": {
+            "items": {
+              "$ref": "#/components/schemas/StorefrontReviewPhotoDto"
+            },
+            "type": "array"
+          },
           "rating": {
             "type": "number"
+          },
+          "reply": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/StorefrontReviewReplyDto"
+              }
+            ],
+            "nullable": true,
+            "type": "object"
           },
           "reviewId": {
             "type": "string"
           },
           "title": {
+            "nullable": true,
+            "type": "object"
+          },
+          "variant": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/StorefrontReviewVariantDto"
+              }
+            ],
             "nullable": true,
             "type": "object"
           },
@@ -3039,7 +4594,10 @@
           "rating",
           "verifiedPurchase",
           "createdAt",
-          "helpfulCount"
+          "helpfulCount",
+          "reply",
+          "photos",
+          "variant"
         ],
         "type": "object"
       },
@@ -3052,6 +4610,14 @@
           "productId": {
             "type": "string"
           },
+          "ratingBreakdown": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/StorefrontReviewRatingBreakdownDto"
+              }
+            ],
+            "description": "Reviews per star"
+          },
           "reviewCount": {
             "type": "number"
           },
@@ -3063,12 +4629,16 @@
           "productId",
           "averageRating",
           "reviewCount",
+          "ratingBreakdown",
           "verifiedPurchaseCount"
         ],
         "type": "object"
       },
       "StorefrontPdpReviewsDto": {
         "properties": {
+          "display": {
+            "$ref": "#/components/schemas/StorefrontReviewDisplayDto"
+          },
           "items": {
             "items": {
               "$ref": "#/components/schemas/StorefrontPdpReviewItemDto"
@@ -3080,6 +4650,19 @@
           },
           "offset": {
             "type": "number"
+          },
+          "sort": {
+            "enum": [
+              "useful",
+              "newest",
+              "rating_high",
+              "rating_low"
+            ],
+            "type": "string"
+          },
+          "starsVisible": {
+            "description": "Enough reviews to show the stars",
+            "type": "boolean"
           },
           "summary": {
             "$ref": "#/components/schemas/StorefrontPdpReviewSummaryDto"
@@ -3093,7 +4676,10 @@
           "items",
           "total",
           "limit",
-          "offset"
+          "offset",
+          "sort",
+          "display",
+          "starsVisible"
         ],
         "type": "object"
       },
@@ -3109,6 +4695,844 @@
             "type": "number"
           }
         },
+        "type": "object"
+      },
+      "StorefrontPriceSummaryDto": {
+        "properties": {
+          "compareAtPrice": {
+            "description": "The market's was-price, only when above the price",
+            "nullable": true,
+            "type": "string"
+          },
+          "currencyCode": {
+            "example": "AED",
+            "nullable": true,
+            "type": "string"
+          },
+          "hasValidPrice": {
+            "type": "boolean"
+          },
+          "markdown": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/StorefrontMarkdownDto"
+              }
+            ],
+            "nullable": true,
+            "type": "object"
+          },
+          "price": {
+            "description": "In the market currency; null when the SKU has no valid price",
+            "example": "240.00",
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "required": [
+          "price",
+          "currencyCode",
+          "hasValidPrice",
+          "compareAtPrice",
+          "markdown"
+        ],
+        "type": "object"
+      },
+      "StorefrontProductCardDto": {
+        "properties": {
+          "badges": {
+            "items": {
+              "type": "string"
+            },
+            "nullable": true,
+            "type": "array"
+          },
+          "blockReasons": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "bottleColor": {
+            "example": "#c9a56b",
+            "nullable": true,
+            "type": "string"
+          },
+          "concentration": {
+            "enum": [
+              "extrait",
+              "edp"
+            ],
+            "nullable": true,
+            "type": "string"
+          },
+          "featuredNote": {
+            "enum": [
+              "oud",
+              "rose",
+              "vanilla",
+              "patchouli",
+              "tobacco",
+              "incense"
+            ],
+            "nullable": true,
+            "type": "string"
+          },
+          "formatLabel": {
+            "example": "EDP - 75ML",
+            "nullable": true,
+            "type": "string"
+          },
+          "fragranceFamilyCodes": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "houseCollection": {
+            "enum": [
+              "heritage",
+              "shaghaf"
+            ],
+            "nullable": true,
+            "type": "string"
+          },
+          "image": {
+            "nullable": true,
+            "type": "string"
+          },
+          "images": {
+            "items": {
+              "$ref": "#/components/schemas/StorefrontProductCardImageDto"
+            },
+            "type": "array"
+          },
+          "inventorySummary": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/StorefrontInventorySummaryDto"
+              }
+            ],
+            "nullable": true,
+            "type": "object"
+          },
+          "isSellable": {
+            "type": "boolean"
+          },
+          "isVisible": {
+            "type": "boolean"
+          },
+          "merchBadge": {
+            "enum": [
+              "NEW",
+              "BEST_SELLER"
+            ],
+            "nullable": true,
+            "type": "string"
+          },
+          "metadata": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/StorefrontCardMetadataDto"
+              }
+            ],
+            "nullable": true,
+            "type": "object"
+          },
+          "name": {
+            "description": "In the request's language",
+            "type": "string"
+          },
+          "priceSummary": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/StorefrontPriceSummaryDto"
+              }
+            ],
+            "description": "The price in the market currency, with its was-price and markdown",
+            "nullable": true,
+            "type": "object"
+          },
+          "productId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "scentGroupCode": {
+            "description": "One fragrance in other bottles or sizes shares this code",
+            "nullable": true,
+            "type": "string"
+          },
+          "sellabilityStatus": {
+            "nullable": true,
+            "type": "string"
+          },
+          "shortDescription": {
+            "nullable": true,
+            "type": "string"
+          },
+          "sku": {
+            "nullable": true,
+            "type": "string"
+          },
+          "slug": {
+            "nullable": true,
+            "type": "string"
+          },
+          "tags": {
+            "description": "Platform product tags",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "targetGender": {
+            "enum": [
+              "MEN",
+              "WOMEN",
+              "UNISEX"
+            ],
+            "nullable": true,
+            "type": "string"
+          },
+          "tileColor": {
+            "enum": [
+              "pink",
+              "peach",
+              "butter",
+              "mint",
+              "sky",
+              "lilac",
+              "sand",
+              "sage",
+              "lime"
+            ],
+            "nullable": true,
+            "type": "string"
+          },
+          "tileColorSource": {
+            "enum": [
+              "SET",
+              "BOTTLE_COLOR"
+            ],
+            "nullable": true,
+            "type": "string"
+          },
+          "variantId": {
+            "format": "uuid",
+            "nullable": true,
+            "type": "string"
+          },
+          "wearTime": {
+            "enum": [
+              "DAY",
+              "NIGHT",
+              "ALL_DAY"
+            ],
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "required": [
+          "productId",
+          "variantId",
+          "sku",
+          "slug",
+          "name",
+          "shortDescription",
+          "image",
+          "images",
+          "tags",
+          "priceSummary",
+          "inventorySummary",
+          "isVisible",
+          "isSellable",
+          "sellabilityStatus",
+          "blockReasons",
+          "badges"
+        ],
+        "type": "object"
+      },
+      "StorefrontProductCardImageDto": {
+        "properties": {
+          "altText": {
+            "nullable": true,
+            "type": "string"
+          },
+          "mediaType": {
+            "example": "IMAGE",
+            "nullable": true,
+            "type": "string"
+          },
+          "sortOrder": {
+            "nullable": true,
+            "type": "number"
+          },
+          "url": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "url",
+          "altText",
+          "sortOrder",
+          "mediaType"
+        ],
+        "type": "object"
+      },
+      "StorefrontProductCategoryChipDto": {
+        "properties": {
+          "categoryId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "code": {
+            "type": "string"
+          },
+          "isPrimary": {
+            "description": "The product's main category",
+            "type": "boolean"
+          },
+          "name": {
+            "nullable": true,
+            "type": "string"
+          },
+          "slug": {
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "required": [
+          "categoryId",
+          "code",
+          "name",
+          "slug",
+          "isPrimary"
+        ],
+        "type": "object"
+      },
+      "StorefrontProductCollectionChipDto": {
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "collectionId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "isFeatured": {
+            "type": "boolean"
+          },
+          "name": {
+            "description": "In the requested language (else the default name)",
+            "nullable": true,
+            "type": "string"
+          },
+          "slug": {
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "required": [
+          "collectionId",
+          "code",
+          "name",
+          "slug",
+          "isFeatured"
+        ],
+        "type": "object"
+      },
+      "StorefrontProductDetailPayloadDto": {
+        "properties": {
+          "bottleColor": {
+            "nullable": true,
+            "type": "string"
+          },
+          "brandCode": {
+            "nullable": true,
+            "type": "string"
+          },
+          "brandName": {
+            "nullable": true,
+            "type": "string"
+          },
+          "customMetafields": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "Same map as pdpMetafields",
+            "type": "object"
+          },
+          "description": {
+            "nullable": true,
+            "type": "string"
+          },
+          "fragranceFamilyCodes": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "hiddenFromSearch": {
+            "description": "Kept out of search and the sitemap (noindex,follow)",
+            "type": "boolean"
+          },
+          "name": {
+            "description": "In the request's language",
+            "type": "string"
+          },
+          "offerBanners": {
+            "$ref": "#/components/schemas/StorefrontOfferBannersDto"
+          },
+          "pdpMetafields": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "Product page metafields, all text (a JSON metafield is JSON text)",
+            "type": "object"
+          },
+          "prVideo": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/StorefrontNamedFileDto"
+              }
+            ],
+            "nullable": true,
+            "type": "object"
+          },
+          "productCode": {
+            "nullable": true,
+            "type": "string"
+          },
+          "productId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "seo": {
+            "$ref": "#/components/schemas/StorefrontProductSeoDto"
+          },
+          "seoDescription": {
+            "nullable": true,
+            "type": "string"
+          },
+          "seoTitle": {
+            "nullable": true,
+            "type": "string"
+          },
+          "shortDescription": {
+            "nullable": true,
+            "type": "string"
+          },
+          "slug": {
+            "nullable": true,
+            "type": "string"
+          },
+          "tags": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "tileColor": {
+            "enum": [
+              "pink",
+              "peach",
+              "butter",
+              "mint",
+              "sky",
+              "lilac",
+              "sand",
+              "sage",
+              "lime"
+            ],
+            "nullable": true,
+            "type": "string"
+          },
+          "tileColorSource": {
+            "enum": [
+              "SET",
+              "BOTTLE_COLOR"
+            ],
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "required": [
+          "productId",
+          "productCode",
+          "slug",
+          "name",
+          "shortDescription",
+          "description",
+          "brandCode",
+          "brandName",
+          "tags",
+          "fragranceFamilyCodes"
+        ],
+        "type": "object"
+      },
+      "StorefrontProductListingDto": {
+        "properties": {
+          "context": {
+            "$ref": "#/components/schemas/StorefrontCatalogContextSummaryDto"
+          },
+          "facets": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/StorefrontCatalogFacetsDto"
+              }
+            ],
+            "nullable": true,
+            "type": "object"
+          },
+          "filters": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/StorefrontListingFiltersDto"
+              }
+            ],
+            "nullable": true,
+            "type": "object"
+          },
+          "pagination": {
+            "$ref": "#/components/schemas/StorefrontListingPaginationDto"
+          },
+          "products": {
+            "items": {
+              "$ref": "#/components/schemas/StorefrontProductCardDto"
+            },
+            "type": "array"
+          },
+          "sort": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/StorefrontListingSortDto"
+              }
+            ],
+            "nullable": true,
+            "type": "object"
+          },
+          "warnings": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "products",
+          "pagination",
+          "context",
+          "filters",
+          "facets",
+          "sort",
+          "warnings"
+        ],
+        "type": "object"
+      },
+      "StorefrontProductMediaDto": {
+        "properties": {
+          "altText": {
+            "nullable": true,
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "mediaType": {
+            "enum": [
+              "IMAGE",
+              "VIDEO",
+              "DOCUMENT",
+              "OTHER"
+            ],
+            "type": "string"
+          },
+          "sortOrder": {
+            "type": "number"
+          },
+          "url": {
+            "description": "Public address",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "url",
+          "altText",
+          "sortOrder",
+          "mediaType"
+        ],
+        "type": "object"
+      },
+      "StorefrontProductPageDto": {
+        "properties": {
+          "blockReasons": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "bundles": {
+            "items": {
+              "$ref": "#/components/schemas/StorefrontBundleValueDto"
+            },
+            "type": "array"
+          },
+          "categories": {
+            "items": {
+              "$ref": "#/components/schemas/StorefrontProductCategoryChipDto"
+            },
+            "nullable": true,
+            "type": "array"
+          },
+          "collections": {
+            "items": {
+              "$ref": "#/components/schemas/StorefrontProductCollectionChipDto"
+            },
+            "nullable": true,
+            "type": "array"
+          },
+          "context": {
+            "$ref": "#/components/schemas/StorefrontCatalogContextSummaryDto"
+          },
+          "inventorySummary": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/StorefrontInventorySummaryDto"
+              }
+            ],
+            "nullable": true,
+            "type": "object"
+          },
+          "isSellable": {
+            "type": "boolean"
+          },
+          "isVisible": {
+            "type": "boolean"
+          },
+          "media": {
+            "items": {
+              "$ref": "#/components/schemas/StorefrontProductMediaDto"
+            },
+            "type": "array"
+          },
+          "priceSummary": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/StorefrontPriceSummaryDto"
+              }
+            ],
+            "nullable": true,
+            "type": "object"
+          },
+          "product": {
+            "$ref": "#/components/schemas/StorefrontProductDetailPayloadDto"
+          },
+          "rangeCollection": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/StorefrontRangeCollectionDto"
+              }
+            ],
+            "nullable": true,
+            "type": "object"
+          },
+          "reviews": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/StorefrontPdpReviewsDto"
+              }
+            ],
+            "description": "Approved reviews: summary and newest"
+          },
+          "shippingPromise": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/StorefrontShippingPromiseDto"
+              }
+            ],
+            "description": "The market's default delivery method; null when none is on",
+            "nullable": true,
+            "type": "object"
+          },
+          "translations": {
+            "items": {
+              "$ref": "#/components/schemas/StorefrontProductTranslationDto"
+            },
+            "type": "array"
+          },
+          "variants": {
+            "items": {
+              "$ref": "#/components/schemas/StorefrontVariantSummaryDto"
+            },
+            "type": "array"
+          },
+          "warnings": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "product",
+          "variants",
+          "media",
+          "translations",
+          "categories",
+          "collections",
+          "rangeCollection",
+          "priceSummary",
+          "inventorySummary",
+          "isVisible",
+          "isSellable",
+          "blockReasons",
+          "bundles",
+          "context",
+          "warnings",
+          "shippingPromise",
+          "reviews"
+        ],
+        "type": "object"
+      },
+      "StorefrontProductSeoDto": {
+        "properties": {
+          "canonicalUrl": {
+            "type": "string"
+          },
+          "customSections": {
+            "items": {
+              "$ref": "#/components/schemas/StorefrontSeoCustomSectionDto"
+            },
+            "type": "array"
+          },
+          "description": {
+            "type": "string"
+          },
+          "marketOverrides": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/StorefrontSeoFieldBagDto"
+            },
+            "description": "Market id → its SEO overrides",
+            "type": "object"
+          },
+          "ogDescription": {
+            "type": "string"
+          },
+          "ogImage": {
+            "type": "string"
+          },
+          "ogImageAlt": {
+            "type": "string"
+          },
+          "ogTitle": {
+            "type": "string"
+          },
+          "ogType": {
+            "type": "string"
+          },
+          "ogUrl": {
+            "type": "string"
+          },
+          "robots": {
+            "example": "index,follow",
+            "type": "string"
+          },
+          "schemaEnabled": {
+            "type": "boolean"
+          },
+          "schemaOverride": {
+            "description": "Full JSON-LD text that replaces the generated data",
+            "type": "string"
+          },
+          "schemas": {
+            "description": "JSON-LD blocks",
+            "items": {
+              "$ref": "#/components/schemas/StorefrontSeoSchemaEntryDto"
+            },
+            "type": "array"
+          },
+          "slug": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "twitterCard": {
+            "type": "string"
+          },
+          "twitterDescription": {
+            "type": "string"
+          },
+          "twitterImage": {
+            "type": "string"
+          },
+          "twitterImageAlt": {
+            "type": "string"
+          },
+          "twitterTitle": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "marketOverrides"
+        ],
+        "type": "object"
+      },
+      "StorefrontProductTranslationDto": {
+        "properties": {
+          "description": {
+            "nullable": true,
+            "type": "string"
+          },
+          "locale": {
+            "example": "en",
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "seoDescription": {
+            "nullable": true,
+            "type": "string"
+          },
+          "seoTitle": {
+            "nullable": true,
+            "type": "string"
+          },
+          "shortDescription": {
+            "nullable": true,
+            "type": "string"
+          },
+          "slug": {
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "required": [
+          "locale",
+          "name",
+          "shortDescription",
+          "description",
+          "slug",
+          "seoTitle",
+          "seoDescription"
+        ],
+        "type": "object"
+      },
+      "StorefrontRangeCollectionDto": {
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "slug": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "slug",
+          "name"
+        ],
         "type": "object"
       },
       "StorefrontRecordRecentlyViewedDto": {
@@ -3151,6 +5575,290 @@
         ],
         "type": "object"
       },
+      "StorefrontReviewDisplayDto": {
+        "properties": {
+          "marketOnly": {
+            "description": "Only this market's reviews are shown",
+            "type": "boolean"
+          },
+          "minReviewsToShowStars": {
+            "type": "number"
+          },
+          "showReplies": {
+            "type": "boolean"
+          },
+          "showVerifiedBadge": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "marketOnly",
+          "showVerifiedBadge",
+          "showReplies",
+          "minReviewsToShowStars"
+        ],
+        "type": "object"
+      },
+      "StorefrontReviewPhotoDto": {
+        "properties": {
+          "alt": {
+            "nullable": true,
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "url": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "url",
+          "alt"
+        ],
+        "type": "object"
+      },
+      "StorefrontReviewRatingBreakdownDto": {
+        "properties": {
+          "1": {
+            "type": "number"
+          },
+          "2": {
+            "type": "number"
+          },
+          "3": {
+            "type": "number"
+          },
+          "4": {
+            "type": "number"
+          },
+          "5": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "1",
+          "2",
+          "3",
+          "4",
+          "5"
+        ],
+        "type": "object"
+      },
+      "StorefrontReviewReplyDto": {
+        "properties": {
+          "repliedAt": {
+            "format": "date-time",
+            "nullable": true,
+            "type": "string"
+          },
+          "text": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "text",
+          "repliedAt"
+        ],
+        "type": "object"
+      },
+      "StorefrontReviewVariantDto": {
+        "properties": {
+          "sku": {
+            "nullable": true,
+            "type": "string"
+          },
+          "variantId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "variantName": {
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "required": [
+          "variantId",
+          "variantName",
+          "sku"
+        ],
+        "type": "object"
+      },
+      "StorefrontSeoCustomFieldDto": {
+        "properties": {
+          "fieldType": {
+            "example": "short_text",
+            "type": "string"
+          },
+          "helpText": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "key": {
+            "description": "Machine key",
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "outputMapping": {
+            "example": "extension",
+            "type": "string"
+          },
+          "selectOptions": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "value": {
+            "description": "Stored as text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "key",
+          "value"
+        ],
+        "type": "object"
+      },
+      "StorefrontSeoCustomSectionDto": {
+        "properties": {
+          "fields": {
+            "items": {
+              "$ref": "#/components/schemas/StorefrontSeoCustomFieldDto"
+            },
+            "type": "array"
+          },
+          "id": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "fields"
+        ],
+        "type": "object"
+      },
+      "StorefrontSeoFieldBagDto": {
+        "properties": {
+          "canonicalUrl": {
+            "type": "string"
+          },
+          "customSections": {
+            "items": {
+              "$ref": "#/components/schemas/StorefrontSeoCustomSectionDto"
+            },
+            "type": "array"
+          },
+          "description": {
+            "type": "string"
+          },
+          "ogDescription": {
+            "type": "string"
+          },
+          "ogImage": {
+            "type": "string"
+          },
+          "ogImageAlt": {
+            "type": "string"
+          },
+          "ogTitle": {
+            "type": "string"
+          },
+          "ogType": {
+            "type": "string"
+          },
+          "ogUrl": {
+            "type": "string"
+          },
+          "robots": {
+            "example": "index,follow",
+            "type": "string"
+          },
+          "schemaEnabled": {
+            "type": "boolean"
+          },
+          "schemaOverride": {
+            "description": "Full JSON-LD text that replaces the generated data",
+            "type": "string"
+          },
+          "schemas": {
+            "description": "JSON-LD blocks",
+            "items": {
+              "$ref": "#/components/schemas/StorefrontSeoSchemaEntryDto"
+            },
+            "type": "array"
+          },
+          "slug": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "twitterCard": {
+            "type": "string"
+          },
+          "twitterDescription": {
+            "type": "string"
+          },
+          "twitterImage": {
+            "type": "string"
+          },
+          "twitterImageAlt": {
+            "type": "string"
+          },
+          "twitterTitle": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "StorefrontSeoSchemaEntryDto": {
+        "properties": {
+          "data": {
+            "additionalProperties": true,
+            "description": "The JSON-LD body (any JSON object)",
+            "type": "object"
+          },
+          "enabled": {
+            "type": "boolean"
+          },
+          "id": {
+            "type": "string"
+          },
+          "mode": {
+            "description": "guided or json editor",
+            "example": "guided",
+            "type": "string"
+          },
+          "source": {
+            "description": "generated, default or custom",
+            "example": "custom",
+            "type": "string"
+          },
+          "type": {
+            "description": "schema.org type",
+            "example": "Product",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "type",
+          "enabled"
+        ],
+        "type": "object"
+      },
       "StorefrontShippingPromiseDto": {
         "properties": {
           "baseDeliveryFee": {
@@ -3162,7 +5870,15 @@
             "type": "string"
           },
           "displayName": {
+            "description": "In the page's language",
             "type": "string"
+          },
+          "displayNames": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "The name in every language it can be read in (`{ en, ar, … }`)",
+            "type": "object"
           },
           "estimatedMaxDays": {
             "nullable": true,
@@ -3184,6 +5900,11 @@
             "type": "string"
           },
           "orderCutoff": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/StorefrontOrderCutoffDto"
+              }
+            ],
             "description": "Orders placed before `time` (24-hour, the market clock `timeZone`) leave the same day, on `weekdays` (ISO, 1 = Monday; empty = every day). Null = no cut-off promised (UAE-G105).",
             "example": {
               "time": "14:00",
@@ -3212,6 +5933,7 @@
           "partnerCode",
           "methodCode",
           "displayName",
+          "displayNames",
           "isDefault",
           "currencyCode"
         ],
@@ -3722,8 +6444,58 @@
         ],
         "type": "object"
       },
+      "StorefrontSubscriberBenefitsViewDto": {
+        "properties": {
+          "benefits": {
+            "items": {
+              "$ref": "#/components/schemas/PublicBenefitViewDto"
+            },
+            "type": "array"
+          },
+          "birthday": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SubscriberBirthdayViewDto"
+              }
+            ],
+            "description": "Null when the birthday coupon is off",
+            "nullable": true,
+            "type": "object"
+          },
+          "subscriber": {
+            "$ref": "#/components/schemas/SubscriberStatusViewDto"
+          },
+          "zoneCode": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "zoneCode",
+          "subscriber",
+          "benefits",
+          "birthday"
+        ],
+        "type": "object"
+      },
       "StorefrontSubscriptionContextDto": {
         "properties": {
+          "zoneCode": {
+            "example": "URD1",
+            "type": "string"
+          }
+        },
+        "required": [
+          "zoneCode"
+        ],
+        "type": "object"
+      },
+      "StorefrontSubscriptionReturnDto": {
+        "properties": {
+          "returnUrl": {
+            "description": "Website page the gateway sends the shopper back to (REDIRECT gateways only). Same market website only.",
+            "example": "https://www.example.com/account/subscriptions/0d6c",
+            "type": "string"
+          },
           "zoneCode": {
             "example": "URD1",
             "type": "string"
@@ -3794,6 +6566,45 @@
         ],
         "type": "object"
       },
+      "StorefrontTaxDisplayDto": {
+        "properties": {
+          "pdpShowsTaxInclusive": {
+            "description": "The product price shown already includes VAT",
+            "type": "boolean"
+          },
+          "pricesIncludeTax": {
+            "type": "boolean"
+          },
+          "shippingTaxed": {
+            "type": "boolean"
+          },
+          "taxLabel": {
+            "description": "In the shopper's language",
+            "example": "VAT",
+            "type": "string"
+          },
+          "taxLabels": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "The label in every language it can be read in (`{ en, ar, … }`)",
+            "type": "object"
+          },
+          "taxRatePercent": {
+            "example": "5.00",
+            "type": "string"
+          }
+        },
+        "required": [
+          "pricesIncludeTax",
+          "taxRatePercent",
+          "shippingTaxed",
+          "taxLabel",
+          "taxLabels",
+          "pdpShowsTaxInclusive"
+        ],
+        "type": "object"
+      },
       "StorefrontUpdateProductPreferencesDto": {
         "properties": {
           "dislikedNotes": {
@@ -3846,6 +6657,71 @@
             "type": "string"
           }
         },
+        "type": "object"
+      },
+      "StorefrontVariantSummaryDto": {
+        "properties": {
+          "blockReasons": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "inventorySummary": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/StorefrontInventorySummaryDto"
+              }
+            ],
+            "nullable": true,
+            "type": "object"
+          },
+          "isDefault": {
+            "type": "boolean"
+          },
+          "isSellable": {
+            "type": "boolean"
+          },
+          "isVisible": {
+            "type": "boolean"
+          },
+          "priceSummary": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/StorefrontPriceSummaryDto"
+              }
+            ],
+            "nullable": true,
+            "type": "object"
+          },
+          "sellabilityStatus": {
+            "nullable": true,
+            "type": "string"
+          },
+          "sku": {
+            "type": "string"
+          },
+          "variantId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "variantName": {
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "required": [
+          "variantId",
+          "sku",
+          "variantName",
+          "isDefault",
+          "isVisible",
+          "isSellable",
+          "sellabilityStatus",
+          "priceSummary",
+          "inventorySummary",
+          "blockReasons"
+        ],
         "type": "object"
       },
       "SubmitTokenReviewDto": {
@@ -3909,6 +6785,154 @@
           "sku",
           "productName",
           "email"
+        ],
+        "type": "object"
+      },
+      "SubscriberBirthdayViewDto": {
+        "properties": {
+          "coupon": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/BirthdayCodeDto"
+              }
+            ],
+            "nullable": true,
+            "type": "object"
+          },
+          "dateOfBirthSet": {
+            "description": "False: the shopper is asked to add a date of birth",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "dateOfBirthSet",
+          "coupon"
+        ],
+        "type": "object"
+      },
+      "SubscriberPlanRefDto": {
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "code"
+        ],
+        "type": "object"
+      },
+      "SubscriberStatusViewDto": {
+        "properties": {
+          "isSubscriber": {
+            "type": "boolean"
+          },
+          "plans": {
+            "items": {
+              "$ref": "#/components/schemas/SubscriberPlanRefDto"
+            },
+            "type": "array"
+          },
+          "since": {
+            "format": "date-time",
+            "nullable": true,
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "ACTIVE",
+              "PAUSED",
+              "CANCELLED",
+              "NONE"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "isSubscriber",
+          "status",
+          "plans",
+          "since"
+        ],
+        "type": "object"
+      },
+      "SupportContactResponseDto": {
+        "properties": {
+          "contact": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SupportContactViewDto"
+              }
+            ],
+            "nullable": true,
+            "type": "object"
+          },
+          "zoneCode": {
+            "example": "UAE",
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "required": [
+          "zoneCode",
+          "contact"
+        ],
+        "type": "object"
+      },
+      "SupportContactViewDto": {
+        "properties": {
+          "address": {
+            "nullable": true,
+            "type": "string"
+          },
+          "email": {
+            "nullable": true,
+            "type": "string"
+          },
+          "emailUrl": {
+            "description": "mailto: link",
+            "nullable": true,
+            "type": "string"
+          },
+          "hours": {
+            "description": "In the requested language (else the market default)",
+            "nullable": true,
+            "type": "string"
+          },
+          "phone": {
+            "description": "Exactly as entered",
+            "nullable": true,
+            "type": "string"
+          },
+          "phoneUrl": {
+            "description": "tel: link; null without digits",
+            "nullable": true,
+            "type": "string"
+          },
+          "whatsapp": {
+            "description": "Exactly as entered: a number or a wa.me / api.whatsapp.com link",
+            "nullable": true,
+            "type": "string"
+          },
+          "whatsappUrl": {
+            "example": "https://wa.me/971500000000",
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "required": [
+          "phone",
+          "phoneUrl",
+          "whatsapp",
+          "whatsappUrl",
+          "email",
+          "emailUrl",
+          "hours",
+          "address"
         ],
         "type": "object"
       },
@@ -6222,6 +9246,142 @@
         "summary": "Send a code to verify one of your own mobile numbers (signed in)",
         "tags": [
           "Storefront — Verification"
+        ]
+      }
+    },
+    "/storefront/bag-add-ons": {
+      "get": {
+        "description": "Public. Cards for the bag page and checkout, each tagged railSource: pinned (the market’s chosen collection, in its order), together (bought in the same orders as the bag’s products in this market), addon (best sellers at or under min(market cap, 30% of bagSubtotal); the ones that close freeDeliveryRemaining first). Never a product in the bag, unsellable or out of stock; at most the market’s max count. Names in the request language. Settings: admin → Markets → Bag & checkout add-ons. `available: false` = hide the rail.",
+        "operationId": "StorefrontBagAddOnsController_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "zoneId",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Preferred: resolve market context from zone code",
+            "in": "query",
+            "name": "zoneCode",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "salesChannelId",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "salesChannelCode",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "countryCode",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Locale / language code (e.g. en-AE)",
+            "in": "query",
+            "name": "languageCode",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Display currency override when allowed",
+            "in": "query",
+            "name": "currencyCode",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Optional shop domain for channel resolution (not Shopify-root)",
+            "in": "query",
+            "name": "shopDomain",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "The bag's product ids, comma-separated (the current market's bag only). Left out of the rail.",
+            "in": "query",
+            "name": "productIds",
+            "required": false,
+            "schema": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            }
+          },
+          {
+            "description": "Products another list on the same page already shows (the offer quick-add picks), comma-separated product UUIDs, at most 24: left out like bag items, and the rail is filled from the next candidates. A bad id or more than 24 → 400.",
+            "in": "query",
+            "name": "excludeProductIds",
+            "required": false,
+            "schema": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            }
+          },
+          {
+            "description": "The bag's merchandise subtotal in the market currency: an add-on costs at most 30% of it (and the market's cap).",
+            "in": "query",
+            "name": "bagSubtotal",
+            "required": false,
+            "schema": {
+              "example": "450.00",
+              "type": "string"
+            }
+          },
+          {
+            "description": "What the bag still needs for free delivery (the bag's freeDelivery.remaining): add-ons that close it come first.",
+            "in": "query",
+            "name": "freeDeliveryRemaining",
+            "required": false,
+            "schema": {
+              "example": "50.00",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StorefrontBagAddOnsViewDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "summary": "The bag and checkout \"Don't miss this\" rail for a bag",
+        "tags": [
+          "Storefront Merchandising"
         ]
       }
     },
@@ -9136,6 +12296,13 @@
         ],
         "responses": {
           "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StorefrontProductListingDto"
+                }
+              }
+            },
             "description": ""
           }
         },
@@ -9653,6 +12820,13 @@
         ],
         "responses": {
           "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StorefrontProductListingDto"
+                }
+              }
+            },
             "description": ""
           }
         },
@@ -10121,6 +13295,13 @@
         ],
         "responses": {
           "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StorefrontProductListingDto"
+                }
+              }
+            },
             "description": ""
           }
         },
@@ -10236,25 +13417,11 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "properties": {
-                    "reviews": {
-                      "$ref": "#/components/schemas/StorefrontPdpReviewsDto"
-                    },
-                    "shippingPromise": {
-                      "oneOf": [
-                        {
-                          "$ref": "#/components/schemas/StorefrontShippingPromiseDto"
-                        },
-                        {
-                          "type": "null"
-                        }
-                      ]
-                    }
-                  }
+                  "$ref": "#/components/schemas/StorefrontProductPageDto"
                 }
               }
             },
-            "description": "PDP payload plus shippingPromise (nullable) and reviews preview. Envelope is global."
+            "description": "The product page with shippingPromise (nullable) and a reviews preview"
           }
         },
         "summary": "Get product detail (PDP)",
@@ -12837,6 +16004,173 @@
           }
         ],
         "summary": "Open the card form for the selected payment method",
+        "tags": [
+          "Storefront — Checkout"
+        ]
+      }
+    },
+    "/storefront/checkout/{checkoutSessionId}/methods": {
+      "post": {
+        "description": "For the first choices on the checkout page: saves the delivery method (and its quoted fee) and the payment method, then rebuilds price/inventory/promotion snapshots once. Either may be omitted, not both. The single-method endpoints are for later changes.",
+        "operationId": "StorefrontCheckoutController_selectMethods",
+        "parameters": [
+          {
+            "description": "W1. Browser origin host when FE origin ≠ API Host. Must match an active StorefrontDomain. Unknown host does not fall back to Swiss Arabian.",
+            "in": "header",
+            "name": "x-storefront-host",
+            "required": false,
+            "schema": {
+              "example": "uae.swissarabian.com",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Mobile (and optional W2 web) storefront client id. Must match an active StorefrontAppClient.",
+            "in": "header",
+            "name": "x-storefront-client-id",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "checkoutSessionId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "zoneId",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "zoneCode",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "salesChannelId",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "salesChannelCode",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "countryCode",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "languageCode",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "currencyCode",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "shopDomain",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Deprecated when Authorization Bearer is sent — JWT customerId is authoritative",
+            "in": "query",
+            "name": "customerId",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Guest cart token (maps to anonymousId)",
+            "in": "query",
+            "name": "guestToken",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "cartId",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SelectCheckoutMethodsDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "properties": {
+                    "staffPurchase": {
+                      "allOf": [
+                        {
+                          "$ref": "#/components/schemas/StorefrontStaffPurchaseDto"
+                        }
+                      ],
+                      "nullable": true
+                    }
+                  },
+                  "type": "object"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "customer-bearer": []
+          }
+        ],
+        "summary": "Select the delivery and payment methods together",
         "tags": [
           "Storefront — Checkout"
         ]
@@ -20803,7 +24137,7 @@
     },
     "/storefront/merchandising/fragrance-notes": {
       "get": {
-        "description": "Public. Returns market-scoped curated tiles from the enabled `shop-by-fragrance-notes` collection (metadata.custom.fragrance_notes_tiles). Each tile includes `fragranceFamily` for PLP deep-link. `available: false` when missing/empty — hide UI; do not hardcode.",
+        "description": "Public. The brand’s `shop-by-fragrance-notes` tiles (or the market’s own list), shown in every market of the brand unless the market hides it; a tile whose family the market does not sell is left out. Each tile includes `fragranceFamily` for PLP deep-link. `available: false` when nothing to show — hide UI; do not hardcode.",
         "operationId": "StorefrontMerchandisingController_getFragranceNotes",
         "parameters": [
           {
@@ -20924,7 +24258,7 @@
     },
     "/storefront/merchandising/shopable-video": {
       "get": {
-        "description": "Public. Returns market-scoped slides for the enabled `shopable-video` collection. Each slide includes zone `pr_video` + product card fields. `available: false` (empty slides) when the market has no curated section — hide UI; do not hardcode.",
+        "description": "Public. The brand’s `shopable-video` slides (or the market’s own list), shown in every market of the brand unless the market hides it. A slide shows when its product is sold in the market and has a video (the product’s, or the market’s own). Title = the section’s name in the language. `available: false` when nothing to show — hide UI; do not hardcode.",
         "operationId": "StorefrontMerchandisingController_getShopableVideo",
         "parameters": [
           {
@@ -21584,6 +24918,59 @@
         ]
       }
     },
+    "/storefront/onsite/no-consent": {
+      "post": {
+        "description": "Campaigns are on for the market but the shopper has not allowed marketing. Counted once per visit and day for the campaign results; nothing personal is kept.",
+        "operationId": "StorefrontOnsiteController_noConsent",
+        "parameters": [
+          {
+            "description": "W1. Browser origin host when FE origin ≠ API Host. Must match an active StorefrontDomain. Unknown host does not fall back to Swiss Arabian.",
+            "in": "header",
+            "name": "x-storefront-host",
+            "required": false,
+            "schema": {
+              "example": "uae.swissarabian.com",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Mobile (and optional W2 web) storefront client id. Must match an active StorefrontAppClient.",
+            "in": "header",
+            "name": "x-storefront-client-id",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OnsitePageBodyDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OnsiteNoConsentCountedDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "summary": "Count a visit that cannot see campaigns",
+        "tags": [
+          "Storefront — On-site messaging"
+        ]
+      }
+    },
     "/storefront/onsite/preview": {
       "get": {
         "description": "For testing from the admin: shows a saved campaign whatever its status or rules. Null when the token is invalid or expired.",
@@ -21605,6 +24992,47 @@
             "name": "x-storefront-client-id",
             "required": false,
             "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "The page address",
+            "in": "query",
+            "name": "path",
+            "required": false,
+            "schema": {
+              "example": "/collections/oud",
+              "maxLength": 300,
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "locale",
+            "required": false,
+            "schema": {
+              "example": "en",
+              "maxLength": 12,
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "zoneCode",
+            "required": false,
+            "schema": {
+              "example": "UAE",
+              "maxLength": 12,
+              "type": "string"
+            }
+          },
+          {
+            "description": "The browser's anonymous visitor id",
+            "in": "query",
+            "name": "visitorId",
+            "required": false,
+            "schema": {
+              "maxLength": 64,
               "type": "string"
             }
           }
@@ -21641,6 +25069,47 @@
             "name": "x-storefront-client-id",
             "required": false,
             "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "The page address",
+            "in": "query",
+            "name": "path",
+            "required": false,
+            "schema": {
+              "example": "/collections/oud",
+              "maxLength": 300,
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "locale",
+            "required": false,
+            "schema": {
+              "example": "en",
+              "maxLength": 12,
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "zoneCode",
+            "required": false,
+            "schema": {
+              "example": "UAE",
+              "maxLength": 12,
+              "type": "string"
+            }
+          },
+          {
+            "description": "The browser's anonymous visitor id",
+            "in": "query",
+            "name": "visitorId",
+            "required": false,
+            "schema": {
+              "maxLength": 64,
               "type": "string"
             }
           }
@@ -23732,6 +27201,7 @@
     },
     "/storefront/promotions/offers/{code}": {
       "get": {
+        "description": "With `cartId` (the shopper's own bag in this market), each group's `inBag` lists the bag pieces that already count for it: `filled` is how many (only pieces that can still be bought, never more than the group needs); an out-of-stock piece is listed with `inStock: false`. A bundle counts its open set only.",
         "operationId": "StorefrontPromotionsController_shop",
         "parameters": [
           {
@@ -23868,6 +27338,7 @@
     },
     "/storefront/promotions/offers/{code}/preview": {
       "post": {
+        "description": "With `cartId`, the quote is the shopper's bag plus the selection (`includesBag: true`), and each pick only fills what the bag's pieces leave open.",
         "operationId": "StorefrontPromotionsController_preview",
         "parameters": [
           {
@@ -23995,6 +27466,317 @@
         ]
       }
     },
+    "/storefront/promotions/offers/{code}/products": {
+      "get": {
+        "description": "For an offer without its own page that names its products: the product listing (same filters, sort, paging and cards as GET /storefront/catalog/products) over exactly the products the offer applies to in this market, by checkout's own target rule, with `offer` (its public title and short message in the shopper's language) for the page header. 404 when the shopper is not offered it, it has its own page, or it names no product here.",
+        "operationId": "StorefrontPromotionsController_offerProducts",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "code",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "zoneId",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Preferred: resolve market context from zone code",
+            "in": "query",
+            "name": "zoneCode",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "salesChannelId",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "salesChannelCode",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "countryCode",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Locale / language code (e.g. en-AE)",
+            "in": "query",
+            "name": "languageCode",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Display currency override when allowed",
+            "in": "query",
+            "name": "currencyCode",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Optional shop domain for channel resolution (not Shopify-root)",
+            "in": "query",
+            "name": "shopDomain",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "page",
+            "required": false,
+            "schema": {
+              "default": 1,
+              "type": "number"
+            }
+          },
+          {
+            "description": "Alternative to page; converted as page = floor(offset/limit)+1",
+            "in": "query",
+            "name": "offset",
+            "required": false,
+            "schema": {
+              "type": "number"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 20,
+              "type": "number"
+            }
+          },
+          {
+            "in": "query",
+            "name": "sort",
+            "required": false,
+            "schema": {
+              "enum": [
+                "bestselling",
+                "relevance",
+                "newest",
+                "price_asc",
+                "price_desc",
+                "name_asc",
+                "name_desc",
+                "availability",
+                "sort_order"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "categoryId",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "categorySlug",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "collectionId",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "collectionSlug",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "brand",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "search",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "sku",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "minPrice",
+            "required": false,
+            "schema": {
+              "type": "number"
+            }
+          },
+          {
+            "in": "query",
+            "name": "maxPrice",
+            "required": false,
+            "schema": {
+              "type": "number"
+            }
+          },
+          {
+            "description": "When true, only sellable products are returned",
+            "in": "query",
+            "name": "onlySellable",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "description": "When true, include out-of-stock browsable products",
+            "in": "query",
+            "name": "includeOutOfStock",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "description": "PLP Filter-by concentration code",
+            "in": "query",
+            "name": "concentration",
+            "required": false,
+            "schema": {
+              "enum": [
+                "extrait",
+                "edp"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "description": "PLP Filter-by brand house (not merchandising collectionSlug of the URL)",
+            "in": "query",
+            "name": "houseCollection",
+            "required": false,
+            "schema": {
+              "enum": [
+                "heritage",
+                "shaghaf"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "description": "PLP Filter-by primary featured note code",
+            "in": "query",
+            "name": "featuredNote",
+            "required": false,
+            "schema": {
+              "enum": [
+                "oud",
+                "rose",
+                "vanilla",
+                "patchouli",
+                "tobacco",
+                "incense"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "description": "PLP Filter-by fragrance family token from fragrance_family_text (e.g. woody). Same codes as Shop by Fragrance Notes tiles.",
+            "in": "query",
+            "name": "fragranceFamily",
+            "required": false,
+            "schema": {
+              "example": "woody",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Guest cart token (maps to anonymousId)",
+            "in": "query",
+            "name": "guestToken",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "customerId",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StorefrontOfferProductListingDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "customer-bearer": []
+          }
+        ],
+        "summary": "An offer's products, as the shop's product listing (O5)",
+        "tags": [
+          "Storefront — Promotions"
+        ]
+      }
+    },
     "/storefront/promotions/out-of-stock": {
       "get": {
         "description": "Notify me is not offered because no restock list exists. When the product belongs to a set slot or a specific offer pool, in-stock alternatives from that same slot or pool are returned.",
@@ -24117,7 +27899,7 @@
     },
     "/storefront/promotions/spend-progress": {
       "get": {
-        "description": "For each offer this shopper may be shown that has a minimum spend, how far the shopper's bag (cartId, when it is theirs and in this market) plus `quantity` of `sku` is from it, by checkout's own rules. Amounts are in the market currency's minor units. Does not change the bag.",
+        "description": "For each offer this shopper may be shown that has a minimum spend, how far the shopper's bag (cartId, when it is theirs and in this market) plus `quantity` of `sku` is from it, by checkout's own rules. `state` is that bag plus the product; `bagState` is the bag on its own (an offer is unlocked only when `bagState` is UNLOCKED; otherwise adding the product unlocks it); `bagSpent` is what the bag alone counts toward the same goal (\"0.00\" with no bag). Amounts are in the market currency's minor units. Does not change the bag.",
         "operationId": "StorefrontPromotionsController_spendProgress",
         "parameters": [
           {
@@ -25231,6 +29013,29 @@
         ]
       }
     },
+    "/storefront/site-capabilities": {
+      "post": {
+        "description": "Sent by each website build on start and every 6 hours: { brandCode, buildId, reportedAt, features, homeSectionTypes, sitePages }, signed with SITE_REVALIDATE_SECRET (x-site-timestamp, x-site-signature = v1=HMAC-SHA256 of \"capabilities.<timestamp>.<body>\"). The admin offers staff only what the brand website carries.",
+        "operationId": "StorefrontSiteCapabilitiesController_receive",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteCapabilitiesReceivedDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "summary": "A brand website build reports what it carries",
+        "tags": [
+          "Storefront — Site capabilities"
+        ]
+      }
+    },
     "/storefront/site/integrations": {
       "get": {
         "description": "Public (ADR-005 phase E). For the market the address shows (its own market; on an address that serves several markets, `market` (the market the page is drawn for), else the brand's default): analytics ids, Insider's website tag, pay-later promos the market's checkout offers, and the Google Maps browser key — each only when switched on for that market on the switchboard. Only public fields; unknown addresses are 404. The website caches it per address and is told to refresh when a setting changes.",
@@ -25695,6 +29500,239 @@
         "summary": "One store page (with nearby stores)",
         "tags": [
           "Storefront Store locator"
+        ]
+      }
+    },
+    "/storefront/subscriber-benefits/early-access": {
+      "get": {
+        "description": "Early access (subscriber benefits): the launches whose early-access window is open in this market, each with its product as the product page shows it. Empty unless the shopper holds an ACTIVE subscription here and Early access is on in the market.",
+        "operationId": "StorefrontSubscriberBenefitsController_earlyAccessList",
+        "parameters": [
+          {
+            "description": "W1. Browser origin host when FE origin ≠ API Host. Must match an active StorefrontDomain. Unknown host does not fall back to Swiss Arabian.",
+            "in": "header",
+            "name": "x-storefront-host",
+            "required": false,
+            "schema": {
+              "example": "uae.swissarabian.com",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Mobile (and optional W2 web) storefront client id. Must match an active StorefrontAppClient.",
+            "in": "header",
+            "name": "x-storefront-client-id",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "zoneCode",
+            "required": true,
+            "schema": {
+              "example": "URD1",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "locale",
+            "required": false,
+            "schema": {
+              "example": "ar",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EarlyAccessListDto"
+                }
+              }
+            },
+            "description": ""
+          },
+          "401": {
+            "description": "Missing or invalid authentication"
+          },
+          "403": {
+            "description": "RBAC denial, STEP_UP_REQUIRED, MFA_SETUP_REQUIRED, or zone scope violation"
+          },
+          "429": {
+            "description": "Auth rate limit exceeded"
+          }
+        },
+        "security": [
+          {
+            "customer-bearer": []
+          },
+          {
+            "customer-bearer": []
+          }
+        ],
+        "summary": "Launches the shopper may buy before their public date (subscribers)",
+        "tags": [
+          "Storefront — Subscriber benefits"
+        ]
+      }
+    },
+    "/storefront/subscriber-benefits/early-access/products/{slug}": {
+      "get": {
+        "description": "Same payload as GET storefront/catalog/products/:slug, plus earlyAccess { launchId, publicAt, earlyAccessFrom }. 404 EARLY_ACCESS_NOT_OPEN for anyone who may not buy it early (not a subscriber here, benefit off, window not open, or the product is public).",
+        "operationId": "StorefrontSubscriberBenefitsController_earlyAccessProduct",
+        "parameters": [
+          {
+            "description": "W1. Browser origin host when FE origin ≠ API Host. Must match an active StorefrontDomain. Unknown host does not fall back to Swiss Arabian.",
+            "in": "header",
+            "name": "x-storefront-host",
+            "required": false,
+            "schema": {
+              "example": "uae.swissarabian.com",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Mobile (and optional W2 web) storefront client id. Must match an active StorefrontAppClient.",
+            "in": "header",
+            "name": "x-storefront-client-id",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "slug",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "zoneCode",
+            "required": true,
+            "schema": {
+              "example": "URD1",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "locale",
+            "required": false,
+            "schema": {
+              "example": "ar",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EarlyAccessProductPageDto"
+                }
+              }
+            },
+            "description": ""
+          },
+          "401": {
+            "description": "Missing or invalid authentication"
+          },
+          "403": {
+            "description": "RBAC denial, STEP_UP_REQUIRED, MFA_SETUP_REQUIRED, or zone scope violation"
+          },
+          "429": {
+            "description": "Auth rate limit exceeded"
+          }
+        },
+        "security": [
+          {
+            "customer-bearer": []
+          },
+          {
+            "customer-bearer": []
+          }
+        ],
+        "summary": "The product page of a launch, for a subscriber in its early-access window",
+        "tags": [
+          "Storefront — Subscriber benefits"
+        ]
+      }
+    },
+    "/storefront/subscriber-benefits/me": {
+      "get": {
+        "description": "subscriber: isSubscriber (an ACTIVE subscription in this market), status (ACTIVE, PAUSED, CANCELLED or NONE), plans, since. benefits: the benefits switched on in this market with their customer-facing terms, listed for every shopper (non-subscribers see what they would get).",
+        "operationId": "StorefrontSubscriberBenefitsController_me",
+        "parameters": [
+          {
+            "description": "W1. Browser origin host when FE origin ≠ API Host. Must match an active StorefrontDomain. Unknown host does not fall back to Swiss Arabian.",
+            "in": "header",
+            "name": "x-storefront-host",
+            "required": false,
+            "schema": {
+              "example": "uae.swissarabian.com",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Mobile (and optional W2 web) storefront client id. Must match an active StorefrontAppClient.",
+            "in": "header",
+            "name": "x-storefront-client-id",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "zoneCode",
+            "required": true,
+            "schema": {
+              "example": "URD1",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StorefrontSubscriberBenefitsViewDto"
+                }
+              }
+            },
+            "description": ""
+          },
+          "401": {
+            "description": "Missing or invalid authentication"
+          },
+          "403": {
+            "description": "RBAC denial, STEP_UP_REQUIRED, MFA_SETUP_REQUIRED, or zone scope violation"
+          },
+          "429": {
+            "description": "Auth rate limit exceeded"
+          }
+        },
+        "security": [
+          {
+            "customer-bearer": []
+          },
+          {
+            "customer-bearer": []
+          }
+        ],
+        "summary": "The shopper's subscriber status and the subscriber benefits of the market",
+        "tags": [
+          "Storefront — Subscriber benefits"
         ]
       }
     },
@@ -26925,7 +30963,7 @@
     },
     "/storefront/subscriptions/{id}/payment/authentication": {
       "post": {
-        "description": "For a month in ACTION_REQUIRED: returns { cycleNumber, providerCode, publishableKey, clientSecret } for the browser to finish the authentication (Stripe.js handleNextAction). SUB_PAYMENT_AUTHENTICATION_NOT_NEEDED when no month waits on the bank.",
+        "description": "For a month in ACTION_REQUIRED: returns { cycleNumber, providerCode, customerPaymentStep, publishableKey, clientSecret, redirectUrl } for the browser to finish the authentication: the card form (Stripe.js handleNextAction) for CARD_FORM, or the gateway's own page (redirectUrl, back to body.returnUrl) for REDIRECT. SUB_PAYMENT_AUTHENTICATION_NOT_NEEDED when no month waits on the bank.",
         "operationId": "StorefrontSubscriptionsController_startPaymentAuthentication",
         "parameters": [
           {
@@ -26960,7 +30998,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/StorefrontSubscriptionContextDto"
+                "$ref": "#/components/schemas/StorefrontSubscriptionReturnDto"
               }
             }
           },
@@ -27483,6 +31521,68 @@
         "summary": "Resolve the pinned Surprise variant for a future month",
         "tags": [
           "Storefront — Subscriptions"
+        ]
+      }
+    },
+    "/storefront/support-contact": {
+      "get": {
+        "description": "`contact` is null when the market has none set. `whatsappUrl` / `phoneUrl` / `emailUrl` are ready-made links; the other values are shown exactly as entered.",
+        "operationId": "StorefrontSupportContactController_get",
+        "parameters": [
+          {
+            "description": "W1. Browser origin host when FE origin ≠ API Host. Must match an active StorefrontDomain. Unknown host does not fall back to Swiss Arabian.",
+            "in": "header",
+            "name": "x-storefront-host",
+            "required": false,
+            "schema": {
+              "example": "uae.swissarabian.com",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Mobile (and optional W2 web) storefront client id. Must match an active StorefrontAppClient.",
+            "in": "header",
+            "name": "x-storefront-client-id",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "zoneCode",
+            "required": false,
+            "schema": {
+              "example": "KWT",
+              "type": "string"
+            }
+          },
+          {
+            "description": "The page's language (hours and address); the market's default when missing.",
+            "in": "query",
+            "name": "locale",
+            "required": false,
+            "schema": {
+              "example": "ar",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SupportContactResponseDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "summary": "The market's customer-care channels (WhatsApp, phone, email, hours)",
+        "tags": [
+          "Storefront — Website"
         ]
       }
     },

@@ -51,8 +51,8 @@ function OrderCard({
       returns: order.returns,
       exchanges: order.exchanges,
     },
-    // The chat does not know the page's own status check, so the neutral wording is used.
-    true,
+    // The chat does not know where the order is, so the neutral wording is used.
+    "SHIPPED",
     copy,
     lastDay,
   );

@@ -61,7 +61,7 @@ function CollectionCard({ item, LinkComponent }: { item: CollectionCardItem; Lin
       </span>
       <span
         aria-hidden="true"
-        className="absolute end-[22px] bottom-[22px] w-[48px] h-[48px] rounded-full bg-sapil-white grid place-items-center text-[18px] z-[2] [transition:transform_.4s_var(--sapil-ease)] group-hover:[transform:rotate(-45deg)] rtl:-scale-x-100"
+        className="absolute end-[22px] bottom-[22px] w-[48px] h-[48px] rounded-full bg-sapil-white text-sapil-accent grid place-items-center text-[18px] z-[2] [transition:transform_.4s_var(--sapil-ease)] group-hover:[transform:rotate(-45deg)] rtl:-scale-x-100"
       >
         →
       </span>
@@ -93,7 +93,7 @@ function PromoTile({ item, LinkComponent }: { item: PromoTileItem; LinkComponent
       ) : null}
       <span
         aria-hidden="true"
-        className="absolute start-[28px] bottom-[24px] w-[44px] h-[44px] rounded-full bg-sapil-white grid place-items-center max-900:start-[22px] max-900:bottom-[18px] rtl:-scale-x-100"
+        className="absolute start-[28px] bottom-[24px] w-[44px] h-[44px] rounded-full bg-sapil-white text-sapil-accent grid place-items-center max-900:start-[22px] max-900:bottom-[18px] rtl:-scale-x-100"
       >
         →
       </span>

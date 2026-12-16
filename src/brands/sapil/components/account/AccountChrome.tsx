@@ -22,6 +22,11 @@ import { useSapilCopy, type SapilTranslator } from "../../i18n/SapilCopy";
 import type { SapilCopyKey } from "../../i18n/catalog";
 import { SapilLink } from "../commerce/shared";
 import type { AccountStatusTone } from "@/features/account/components/AccountStatus";
+import {
+  customerOrderStatus,
+  type CustomerOrderState,
+  type CustomerOrderStatusKind,
+} from "@/features/orders/utils/orderStatus";
 
 /**
  * Account sections Sapil links to. Loyalty / rewards, subscriptions, employee
@@ -73,6 +78,34 @@ const SHARED_TONE: Record<AccountStatusTone, string> = {
   accent: "bg-sapil-accent-soft text-sapil-accent",
   muted: "bg-sapil-paper text-sapil-ink-2",
 };
+
+/** Sapil's words for each order status; which status and tone is the shared rule (`customerOrderStatus`). */
+const ORDER_STATUS_WORDS: Record<CustomerOrderStatusKind, SapilCopyKey> = {
+  PAYMENT_PENDING: "account.statusPAYMENT_PENDING",
+  CANCELLED: "account.statusCANCELLED",
+  REFUND_PENDING: "account.statusREFUND_PENDING",
+  REFUNDED: "account.statusREFUNDED",
+  REVIEW: "account.statusMANUAL_REVIEW",
+  FAILED: "account.statusFAILED",
+  OTHER: "account.statusNOT_DELIVERED",
+  Placed: "account.stepPlaced",
+  Confirmed: "account.stepConfirmed",
+  Preparing: "account.stepPreparing",
+  Shipped: "account.stepShipped",
+  Delivered: "account.stepDelivered",
+};
+
+/**
+ * An order's pill from the state the server decided for the customer (`customerState`): the shared
+ * `customerOrderStatus` picks the status and tone, so Sapil says what Swiss Arabian says.
+ */
+export function orderStatusPill(
+  t: SapilTranslator,
+  state: CustomerOrderState,
+): { label: string; tone: AccountStatusTone } {
+  const { kind, tone } = customerOrderStatus(state);
+  return { label: t(ORDER_STATUS_WORDS[kind]), tone };
+}
 
 /** A status in a pill: coloured by `tone` when given, else by the order / request status. */
 export function StatusPill({ status, label, tone }: { status?: string; label: string; tone?: AccountStatusTone }) {

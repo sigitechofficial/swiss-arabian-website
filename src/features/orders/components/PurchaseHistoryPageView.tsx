@@ -13,7 +13,7 @@ import type { OrderSummaryApi } from "@/features/account/api/customerOrders.serv
 import { formatMoney } from "@/lib/format/money";
 import {
   formatOrderDate,
-  orderStatusDisplay,
+  customerOrderStatusDisplay,
   shipmentStatusLabel,
 } from "../utils/orderStatus";
 import { useCustomerOrders } from "../hooks/useCustomerOrders";
@@ -28,7 +28,7 @@ function OrderRow({ order }: { order: OrderSummaryApi }) {
   const t = useShopCopy();
   const locale = useShopLocale();
   const timeZone = useMarketTimeZone();
-  const { label, tone } = orderStatusDisplay(order.status, t);
+  const { label, tone } = customerOrderStatusDisplay(order.customerState, t);
   // The server's one button for the order: pay, track or view (UAE-G460).
   const action = order.customerState.primaryAction;
   const detailHref = `/account/orders/${order.orderId}`;

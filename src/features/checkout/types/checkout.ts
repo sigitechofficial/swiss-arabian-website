@@ -211,6 +211,12 @@ export interface PaymentMethodOption {
   requiresRedirect?: boolean;
   isEnabled?: boolean;
   isTestMode?: boolean | null;
+  /**
+   * D218: the cards a card method takes in this market, as scheme codes (VISA, MASTERCARD, AMEX,
+   * JAYWAN, MADA, OMANNET, …) in the order to show them; set in the admin. Read through
+   * `utils/acceptedCards`.
+   */
+  acceptedCardBrands?: string[];
   metadata?: Record<string, unknown> | null;
 }
 
@@ -346,6 +352,8 @@ export interface OrderResponse {
         card?: { brand: string | null; last4: string | null } | null;
         /** D201: how the order was paid, worded for shoppers; never the gateway. */
         paidWith?: PaidWithSummary | null;
+        /** D218: the cards the method takes in the order's market (scheme codes), for the card page. */
+        acceptedCardBrands?: string[];
       })
     | null;
   selectedDeliveryMethod: OrderMethodSummary & { partnerCode: string | null } | null;

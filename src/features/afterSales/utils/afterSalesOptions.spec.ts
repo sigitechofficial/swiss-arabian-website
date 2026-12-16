@@ -22,18 +22,18 @@ const opts = (
 
 describe("resolveAfterSalesActions", () => {
   it("falls back to the order status while the answer is loading", () => {
-    expect(resolveAfterSalesActions(undefined, true)).toEqual({
+    expect(resolveAfterSalesActions(undefined, "SHIPPED")).toEqual({
       canReturn: true,
       canExchange: true,
       notes: [],
     });
-    expect(resolveAfterSalesActions(undefined, false).notes).toEqual([NOT_SHIPPED_MESSAGE]);
+    expect(resolveAfterSalesActions(undefined, "NOT_YET").notes).toEqual([NOT_SHIPPED_MESSAGE]);
   });
 
   it("shows only what the market allows, with the reason for the other", () => {
     const r = resolveAfterSalesActions(
       opts(ok, no("EXCHANGES_DISABLED", "Online exchanges aren't available.")),
-      true,
+      "SHIPPED",
     );
     expect(r).toEqual({
       canReturn: true,
@@ -46,7 +46,7 @@ describe("resolveAfterSalesActions", () => {
     const msg = "Sign in to your account.";
     const r = resolveAfterSalesActions(
       opts(no("AFTER_SALES_SIGN_IN_REQUIRED", msg), no("AFTER_SALES_SIGN_IN_REQUIRED", msg)),
-      true,
+      "SHIPPED",
     );
     expect(r).toEqual({
       canReturn: false,
@@ -58,14 +58,14 @@ describe("resolveAfterSalesActions", () => {
   it("uses friendly wording for order-state blocks", () => {
     const r = resolveAfterSalesActions(
       opts(no("ORDER_NOT_ELIGIBLE", "Order is not eligible…"), no("ORDER_NOT_ELIGIBLE", "x")),
-      false,
+      "NOT_YET",
     );
     expect(r.notes).toEqual([NOT_SHIPPED_MESSAGE]);
   });
 
   it("words every reason in the shopper's language by its code, with the last day when closed", () => {
     const closed = { ...no("RETURN_WINDOW_CLOSED", "The return period ended on 2026-12-04."), eligibleUntil: "2026-12-04T19:59:59.000Z" };
-    const r = resolveAfterSalesActions(opts(closed, ok), true, undefined, () => "4 December 2026");
+    const r = resolveAfterSalesActions(opts(closed, ok), "SHIPPED", undefined, () => "4 December 2026");
     expect(r.notes).toEqual([
       "The return period for this order ended on 4 December 2026. Please contact customer service and we'll help you.",
     ]);
@@ -74,7 +74,7 @@ describe("resolveAfterSalesActions", () => {
   it("says when everything is already in a return or exchange", () => {
     const r = resolveAfterSalesActions(
       opts(no("NOTHING_LEFT_TO_REQUEST", "x"), no("NOTHING_LEFT_TO_REQUEST", "x")),
-      true,
+      "SHIPPED",
     );
     expect(r).toEqual({
       canReturn: false,
@@ -84,6 +84,21 @@ describe("resolveAfterSalesActions", () => {
   });
 
   it("falls back to the backend's sentence for a code it does not know yet", () => {
-    expect(resolveAfterSalesActions(opts(no("SOMETHING_NEW", "A new reason."), ok), true).notes).toEqual(["A new reason."]);
+    expect(resolveAfterSalesActions(opts(no("SOMETHING_NEW", "A new reason."), ok), "SHIPPED").notes).toEqual(["A new reason."]);
+  });
+
+  it("never says 'after this order ships' for an order that will not ship", () => {
+    const notEligible = no("ORDER_NOT_ELIGIBLE", "Not eligible.");
+    // Cancelled, refunded or not delivered: the plain "not available" sentence.
+    expect(resolveAfterSalesActions(opts(notEligible, notEligible), "OFF_PATH").notes).toEqual([
+      "Return and exchange requests aren't available for this order.",
+    ]);
+    expect(resolveAfterSalesActions(undefined, "OFF_PATH")).toEqual({
+      canReturn: false,
+      canExchange: false,
+      notes: ["Return and exchange requests aren't available for this order."],
+    });
+    // Not shipped yet, but it will: the "after this order ships" sentence.
+    expect(resolveAfterSalesActions(opts(notEligible, notEligible), "NOT_YET").notes).toEqual([NOT_SHIPPED_MESSAGE]);
   });
 });

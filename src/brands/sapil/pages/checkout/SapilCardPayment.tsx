@@ -14,6 +14,7 @@ import { useStripePromise, useStripeSessionOptions } from "@/features/checkout/h
 import { usePaymobThreeDsModal } from "@/features/checkout/components/PaymobThreeDsModal";
 import { showsDistinctSize } from "@/features/cart/utils/showsDistinctSize";
 import { useSapilCopy, type SapilTranslator } from "../../i18n/SapilCopy";
+import { sapilCardsLine } from "../../components/checkout/cardBrands";
 import { Button, Eyebrow, Serif } from "../../ui";
 import type { SapilLinkProps } from "../../ui/shared";
 import { OrderSummary, type SummaryLine, type SummaryTotalRow } from "../../components/checkout/CheckoutParts";
@@ -133,7 +134,9 @@ function CardPaymentLayout({
             <h2 id="card-payment-heading" className="!font-sapil-sans !font-[700] !text-[18px] !tracking-[-.01em]">
               {t("checkout.cardDetails")}
             </h2>
-            <span className="ms-auto text-[13px] text-sapil-muted">{t("checkout.cardBrandsAccepted", { brands })}</span>
+            {brands ? (
+              <span className="ms-auto text-[13px] text-sapil-muted">{t("checkout.cardBrandsAccepted", { brands })}</span>
+            ) : null}
           </div>
           <div className="flex flex-col gap-[14px]">{children}</div>
           <p className="mt-[16px] flex items-start gap-[8px] text-[13px] text-sapil-muted">
@@ -203,7 +206,7 @@ function SapilStripeForm({ orderId, order }: { orderId: string; order: OrderResp
   return (
     <CardPaymentLayout
       order={order}
-      brands={t("checkout.cardStripeBrands")}
+      brands={sapilCardsLine(order?.selectedPaymentMethod, t)}
       secured={t("checkout.paymentNote")}
       summary={<PaidOrderSummary order={order} payable={payable} />}
     >
@@ -312,7 +315,7 @@ export function SapilPaymobPaymentForm() {
       <>
         <CardPaymentLayout
           order={order}
-          brands={t("checkout.cardPaymobBrands")}
+          brands={sapilCardsLine(order?.selectedPaymentMethod, t)}
           secured={t("checkout.paymentNote")}
           summary={<PaidOrderSummary order={order} />}
         >

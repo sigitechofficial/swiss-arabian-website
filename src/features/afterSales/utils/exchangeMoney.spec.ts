@@ -38,7 +38,7 @@ describe("exchangeMoneyCopy", () => {
   });
 
   it("never offers Pay when a refund is due or the difference is already paid", () => {
-    for (const action of ["REFUND_PENDING", "REFUND_COMPLETE", "PAYMENT_COMPLETE", "CONTACT_SUPPORT"] as const) {
+    for (const action of ["REFUND_PENDING", "REFUND_COMPLETE", "PAYMENT_COMPLETE", "PAY_ON_DELIVERY", "CONTACT_SUPPORT"] as const) {
       const copy = exchangeMoneyCopy({
         ...base,
         customerPayableAmount: "40.00",
