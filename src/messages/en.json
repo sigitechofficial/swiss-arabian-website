@@ -415,6 +415,7 @@
   "orders.tracking.update": "Shipment update",
   "orders.headline.PAYMENT_PENDING": "Your order is waiting for payment.",
   "orders.headline.onTheWay": "Your order is on its way.",
+  "orders.headline.shipped": "Your order was shipped.",
   "orders.headline.DELIVERED": "Your order has been delivered.",
   "orders.headline.CANCELLED": "This order was cancelled.",
   "orders.headline.REFUND_PENDING": "This order is being refunded.",

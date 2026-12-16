@@ -89,7 +89,10 @@ export function customerOrderStatusDisplay(
 ): StatusDisplay & { headline: string } {
   const { kind, tone } = customerOrderStatus(state);
   const words = STATUS_WORDS[kind];
-  return { label: t(words.label), tone, headline: t(words.headline) };
+  // A closed order that was shipped with no proof of delivery (verification V1): it is not on its
+  // way any more, it was shipped.
+  const headline = kind === "Shipped" && !state.active ? "orders.headline.shipped" : words.headline;
+  return { label: t(words.label), tone, headline: t(headline) };
 }
 
 // ─── Delivery progress ───────────────────────────────────────────────────────
@@ -154,17 +157,18 @@ export function stoppedOrderMessage(
 }
 
 /**
- * The delivery date to show: "Delivered on" once delivered, else the estimate.
- * Never an estimate for an order that has already arrived.
+ * The delivery date to show, from the server's customer state (verification V6): "Delivered on"
+ * only for an order at the Delivered step (its date is the order's own delivery fact), the
+ * estimate only while the order is still on its way, nothing otherwise. Never the raw status.
  */
 export function deliveryDateFact(summary: {
-  status: string;
+  customerState: Pick<CustomerOrderState, "progressStep" | "active">;
   deliveredAt: string | null;
   estimatedDeliveryAt: string | null;
 }): { kind: "delivered"; at: string } | { kind: "estimate"; at: string } | null {
-  if (summary.deliveredAt) return { kind: "delivered", at: summary.deliveredAt };
-  if (summary.status === "DELIVERED") return null;
-  if (summary.estimatedDeliveryAt) return { kind: "estimate", at: summary.estimatedDeliveryAt };
+  const { progressStep, active } = summary.customerState;
+  if (progressStep === 4) return summary.deliveredAt ? { kind: "delivered", at: summary.deliveredAt } : null;
+  if (active && summary.estimatedDeliveryAt) return { kind: "estimate", at: summary.estimatedDeliveryAt };
   return null;
 }
 

@@ -112,7 +112,7 @@ function DeliveryEstimate({ summary }: { summary: OrderTrackingSummary }) {
   if (fact?.kind === "estimate") {
     return <p className={orderFactValue}>{t("track.byDate", { date: formatOrderDate(fact.at, { long: true, locale, timeZone }) })}</p>;
   }
-  if (summary.status === "DELIVERED") {
+  if (summary.customerState.progressStep === 4) {
     return <p className={orderFactValue}>{t("orders.tracking.delivered")}</p>;
   }
   return <p className={orderFactNote}>{t("track.dateLater")}</p>;
