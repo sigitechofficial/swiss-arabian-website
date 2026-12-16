@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { SapilTranslator } from "../../i18n/SapilCopy";
 import type { SapilMoney } from "../commerce/shared";
-import { orderTenders, orderTotals } from "./orderParts";
+import { orderSteps, orderTenders, orderTotals } from "./orderParts";
 
 const t = ((key: string, values?: Record<string, unknown>) =>
   values ? `${key} ${JSON.stringify(values)}` : key) as unknown as SapilTranslator;
@@ -48,5 +48,17 @@ describe("orderTotals tax (UAE-G451)", () => {
     const out = orderTotals(t, money, totals, "USD", { pricesIncludeTax: false, taxLabel: "Sales tax", taxLabels: { en: "Sales tax" } }, "en");
     expect(out.rows.find((row) => row.key === "tax")).toMatchObject({ label: "Sales tax", value: "USD 5.00" });
     expect(out.vatNote).toBeUndefined();
+  });
+});
+
+describe("orderSteps (the shared tracker rule in Sapil's words)", () => {
+  it("marks Preparing current for an order at Preparing, with Shipped upcoming", () => {
+    expect(orderSteps(t, 2).map((step) => [step.label, step.state])).toEqual([
+      ["account.stepPlaced", "done"],
+      ["account.stepConfirmed", "done"],
+      ["account.stepPreparing", "current"],
+      ["account.stepShipped", "upcoming"],
+      ["account.stepDelivered", "upcoming"],
+    ]);
   });
 });

@@ -2,7 +2,7 @@
 
 import { taxSummary } from "@/features/cart/utils/taxSummary";
 import type { ReactNode } from "react";
-import { ORDER_PROGRESS_STEPS } from "@/features/orders/utils/orderStatus";
+import { orderProgressStepStates } from "@/features/orders/utils/orderStatus";
 import type { SapilTranslator } from "../../i18n/SapilCopy";
 import type { SapilCopyKey } from "../../i18n/catalog";
 import type { SapilMoney } from "../commerce/shared";
@@ -14,13 +14,13 @@ import { showsDistinctSize } from "@/features/cart/utils/showsDistinctSize";
 import { moneySummaryRows } from "@/features/promotions/utils/moneySummaryRows";
 import { toSapilSummaryRows } from "../checkout/summaryRows";
 
-/** The five delivery steps; steps up to the current one are done, the next one is highlighted. */
+/** The five delivery steps in Sapil's words; which are done, current or ahead is the shared rule. */
 export function orderSteps(t: SapilTranslator, currentStep: number): OrderStep[] {
-  return ORDER_PROGRESS_STEPS.map((step, index) => ({
+  return orderProgressStepStates(currentStep).map(({ step, state }) => ({
     key: step,
     label: t(`account.step${step}` as SapilCopyKey),
     detail: t(`account.step${step}Hint` as SapilCopyKey),
-    state: index <= currentStep ? "done" : index === currentStep + 1 ? "next" : "todo",
+    state,
   }));
 }
 

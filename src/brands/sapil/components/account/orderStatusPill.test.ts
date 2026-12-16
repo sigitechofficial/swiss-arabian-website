@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { CustomerOrderState } from "@/features/orders/utils/orderStatus";
 import type { SapilTranslator } from "../../i18n/SapilCopy";
 import { orderStatusPill } from "./AccountChrome";
+import { orderHeroTone } from "../orders/SapilOrderView";
 
 // The key itself stands in for the words: the test checks which wording each state picks.
 const t = ((key: string) => key) as unknown as SapilTranslator;
@@ -42,5 +43,13 @@ describe("orderStatusPill (order state split: Sapil shows the server's customer 
     expect(orderStatusPill(t, state({ stopped: "CANCELLED" })).tone).toBe("danger");
     expect(orderStatusPill(t, state({ stopped: "OTHER" })).label).toBe("account.statusNOT_DELIVERED");
     expect(orderStatusPill(t, state({})).label).toBe("account.statusNOT_DELIVERED");
+  });
+
+  it("gives the order hero the look of the shared tone", () => {
+    expect(orderHeroTone(orderStatusPill(t, state({ progressStep: 2, payable: true })).tone)).toBe("pending");
+    expect(orderHeroTone(orderStatusPill(t, state({ progressStep: 2 })).tone)).toBe("info");
+    expect(orderHeroTone(orderStatusPill(t, state({ progressStep: 4 })).tone)).toBe("ok");
+    expect(orderHeroTone(orderStatusPill(t, state({ stopped: "CANCELLED" })).tone)).toBe("failed");
+    expect(orderHeroTone(orderStatusPill(t, state({ stopped: "REFUND_PENDING" })).tone)).toBe("pending");
   });
 });

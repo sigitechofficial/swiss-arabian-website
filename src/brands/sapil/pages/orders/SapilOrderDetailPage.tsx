@@ -15,7 +15,7 @@ import { buttonClass } from "../../ui/Button";
 import { useSapilCopy, type SapilTranslator } from "../../i18n/SapilCopy";
 import { SapilLink, richText, useSapilDate, useSapilMoney } from "../../components/commerce/shared";
 import { StatusPill, orderStatusPill } from "../../components/account/AccountChrome";
-import { OrderSideCard, OrderStateCard, SapilOrderView } from "../../components/orders/SapilOrderView";
+import { OrderSideCard, OrderStateCard, SapilOrderView, orderHeroTone } from "../../components/orders/SapilOrderView";
 import { SapilCancelPanel, SapilRefunds } from "../../components/orders/SapilOrderAftercare";
 import { AddressLines, itemCountOf, orderLines, orderSteps, orderTenders, orderTotals } from "../../components/orders/orderParts";
 import { TrackingDetails, stoppedText, trackingStep, useDeliveryHighlight } from "../../components/orders/TrackingDetails";
@@ -86,7 +86,7 @@ export function SapilOrderDetailPage({ orderId }: { orderId: string }) {
         { label: t("account.ordersTitle"), href: "/account/orders" },
         { label: detail.reference },
       ]}
-      tone={pill.tone === "danger" ? "failed" : detail.payable ? "pending" : step >= 4 ? "ok" : "info"}
+      tone={orderHeroTone(pill.tone)}
       eyebrow={<span dir="ltr">{t("account.odEyebrow", { number: detail.reference, date: date(order.createdAt) })}</span>}
       headline={
         <>

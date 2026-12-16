@@ -5,10 +5,25 @@ import { Breadcrumbs, Eyebrow, Wrap, type Crumb } from "../../ui";
 import { CheckIcon, cx } from "../../ui/shared";
 import { useSapilCopy } from "../../i18n/SapilCopy";
 import { DEFAULT_TILE, SapilLink } from "../commerce/shared";
+import type { OrderProgressStepState } from "@/features/orders/utils/orderStatus";
+import type { AccountStatusTone } from "@/features/account/components/AccountStatus";
 
 export type OrderTone = "ok" | "pending" | "failed" | "info";
 
-export type OrderStep = { key: string; label: string; detail?: string; state: "done" | "next" | "todo" };
+const HERO_TONE: Record<AccountStatusTone, OrderTone> = {
+  success: "ok",
+  warning: "pending",
+  danger: "failed",
+  accent: "info",
+  muted: "info",
+};
+
+/** The order hero's look for the shared status tone (`customerOrderStatus`), in Sapil's styles. */
+export function orderHeroTone(tone: AccountStatusTone): OrderTone {
+  return HERO_TONE[tone];
+}
+
+export type OrderStep = { key: string; label: string; detail?: string; state: OrderProgressStepState };
 
 export type OrderLineView = {
   key: string;
@@ -156,7 +171,7 @@ export function SapilOrderView({
           {steps.map((step, index) => (
             <li
               key={step.key}
-              aria-current={step.state === "next" ? "step" : undefined}
+              aria-current={step.state === "current" ? "step" : undefined}
               className={cx(
                 "relative flex flex-col gap-[4px] pt-[42px] max-900:pt-0 max-900:pb-[22px] max-900:ps-[46px] max-900:min-h-[52px]",
                 // the line to the next step (horizontal on desktop, vertical on phones)
@@ -173,12 +188,16 @@ export function SapilOrderView({
                   "absolute top-0 start-0 w-[29px] h-[29px] rounded-full grid place-items-center z-[1] border-2 not-italic [&_svg]:w-[15px] [&_svg]:h-[15px]",
                   step.state === "done"
                     ? "bg-sapil-ok-2 border-sapil-ok-2 text-sapil-white"
-                    : step.state === "next"
+                    : step.state === "current"
                       ? "bg-sapil-white border-sapil-ok-2 shadow-[0_0_0_5px_var(--sapil-ok-soft)]"
                       : "bg-sapil-white border-sapil-line-2",
                 )}
               >
-                {step.state === "done" ? <CheckIcon /> : null}
+                {step.state === "done" ? (
+                  <CheckIcon />
+                ) : step.state === "current" ? (
+                  <span className="w-[11px] h-[11px] rounded-full bg-sapil-ok-2" />
+                ) : null}
               </i>
               <b className="text-[15px] font-[600]">{step.label}</b>
               {step.detail ? <small className="text-[13px] text-sapil-muted">{step.detail}</small> : null}
