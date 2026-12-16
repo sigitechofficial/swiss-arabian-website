@@ -88,9 +88,9 @@ export const cardAddCheck = "hidden group-aria-pressed/add:inline";
 export const cardAction =
   "absolute top-[10px] inset-e-[10px] z-[6] [&_button]:border-[var(--line,#d9ccb4)]! [&_button]:bg-[rgba(255,255,255,0.92)]! [&_button]:text-[var(--ink-2,#5b5148)]! [&_button:hover]:border-[var(--copper,#8c4435)]! [&_button:hover]:text-[var(--copper,#8c4435)]! [&_button[aria-pressed=true]]:border-[var(--copper,#8c4435)]! [&_button[aria-pressed=true]]:text-[var(--copper,#8c4435)]!";
 
-/** The merch pill ("Best seller"); a label longer than its card wraps inside the pill, never past it. */
+/** The merch label ("New", "Best seller"): the design's square sand label; a long one wraps inside it, never past its card. */
 export const cardTags =
-  "pointer-events-none absolute top-3 z-[5] m-0 text-caption inset-s-3 [&>span]:inline-block [&>span]:max-w-full [&>span]:rounded-[0.9em] [&>span]:bg-copper [&>span]:px-[0.72em] [&>span]:py-[0.34em] [&>span]:leading-[1.2] [&>span]:font-normal [&>span]:tracking-[0.12em] [&>span]:text-white [&>span]:uppercase [&>span]:[overflow-wrap:anywhere] max-[767px]:text-micro max-[767px]:[&>span]:px-[0.6em] max-[767px]:[&>span]:py-[0.3em] max-[767px]:[&>span]:tracking-[0.04em]";
+  "pointer-events-none absolute top-3 z-[5] m-0 text-caption inset-s-3 [&>span]:inline-block [&>span]:max-w-full [&>span]:bg-[var(--beige)] [&>span]:px-2.5 [&>span]:py-1 [&>span]:leading-normal [&>span]:font-semibold [&>span]:tracking-[0.12em] [&>span]:text-[var(--ink)] [&>span]:uppercase [&>span]:[overflow-wrap:anywhere] max-[767px]:text-micro max-[767px]:[&>span]:px-1.5 max-[767px]:[&>span]:py-[0.3em] max-[767px]:[&>span]:tracking-normal";
 
 /**
  * The collection card's pills (merch badge, stock chip, "Only 3 left"), on the photo's top-start
@@ -112,8 +112,6 @@ export const cardStockChip =
  */
 export const cardOfferLine =
   "mt-1.5 mb-0 inline-flex w-fit max-w-full items-start gap-[0.35em] rounded-full bg-copper px-2.5 py-1 text-caption leading-[1.3] font-semibold text-white [&>svg]:mt-[0.18em] [&>svg]:size-[0.9em] [&>svg]:shrink-0";
-
-export const cardTagsNew = "[&>span]:bg-[#4c1d0d]";
 
 /** "Only 3 left" (UAE-G103): the offer tag's shape, in the copper of urgency, never a timer. */
 export const cardFewLeft =

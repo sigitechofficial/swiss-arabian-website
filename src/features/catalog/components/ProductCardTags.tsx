@@ -1,4 +1,4 @@
-import { cardTags, cardTagsNew } from "@/styles/productCard";
+import { cardTags } from "@/styles/productCard";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import { PRODUCT_BADGE_LABEL, type ProductBadge } from "../constants/productBadges";
 
@@ -8,7 +8,7 @@ export function ProductCardTags({ badge }: { badge?: ProductBadge | null }) {
   if (!badge) return null;
 
   return (
-    <p className={badge === "new" ? `${cardTags} ${cardTagsNew}` : cardTags}>
+    <p className={cardTags}>
       <span>{t(PRODUCT_BADGE_LABEL[badge])}</span>
     </p>
   );
