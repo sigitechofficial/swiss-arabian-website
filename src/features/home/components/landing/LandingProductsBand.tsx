@@ -45,6 +45,7 @@ import {
   stripArrows,
   stripControls,
 } from "@/styles/landingChrome";
+import { revealOnScroll } from "@/lib/motion/revealOnScroll";
 import { pageContainer, visuallyHidden } from "@/styles/siteChrome";
 
 export type LandingProductsBandProps = {
@@ -95,9 +96,9 @@ export function LandingProductsBand({
   const scrollBy = (direction: 1 | -1) => scrollStrip(stripRef.current, direction, 280);
 
   return (
-    <section className={productsBand} aria-labelledby={titleId}>
+    <section ref={revealOnScroll} className={productsBand} aria-labelledby={titleId}>
       <div className={pageContainer}>
-        <header className={productsBandHead}>
+        <header className={productsBandHead} data-reveal>
           <div>
             {/* A heading of the page's outline, as the other sections' titles are (UAE-G212). */}
             <h2 className={`${sectionTitle} ${sectionTitleFlush}`} id={titleId}>

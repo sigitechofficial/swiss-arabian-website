@@ -24,6 +24,7 @@ import {
   stripArrows,
   stripControls,
 } from "@/styles/landingChrome";
+import { revealOnScroll } from "@/lib/motion/revealOnScroll";
 import { pageContainer, visuallyHidden } from "@/styles/siteChrome";
 
 export type LandingNotesProps = {
@@ -45,9 +46,9 @@ export function LandingNotes({ heading }: LandingNotesProps = {}) {
   if (!isReady || !tiles.length) return null;
 
   return (
-    <section className={notesShop} aria-labelledby={titleId}>
+    <section ref={revealOnScroll} className={notesShop} aria-labelledby={titleId}>
       <div className={pageContainer}>
-        <header className={notesHead}>
+        <header className={notesHead} data-reveal>
           <h2 className={`${sectionTitleClass} mt-0`} id={titleId}>
             {contentOr(heading, title)}
           </h2>

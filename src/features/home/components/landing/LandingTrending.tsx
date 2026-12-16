@@ -43,6 +43,7 @@ import {
   trendTitleRow,
   trendingSection,
 } from "@/styles/landingChrome";
+import { revealOnScroll } from "@/lib/motion/revealOnScroll";
 import { pageContainer, visuallyHidden } from "@/styles/siteChrome";
 
 export type LandingTrendingProps = {
@@ -86,9 +87,9 @@ export function LandingTrending({
   const scrollBy = (direction: 1 | -1) => scrollStrip(stripRef.current, direction, 280);
 
   return (
-    <section className={trendingSection} aria-labelledby={titleId}>
+    <section ref={revealOnScroll} className={trendingSection} aria-labelledby={titleId}>
       <div className={pageContainer}>
-        <header className={`${sectionHead} flex max-w-none flex-col items-stretch`}>
+        <header className={`${sectionHead} flex max-w-none flex-col items-stretch`} data-reveal>
           <div className={trendTitleRow}>
             <h2 className={`${sectionTitle} ${sectionTitleFlush}`} id={titleId}>
               {contentOr(titleProp, title)}
@@ -108,6 +109,7 @@ export function LandingTrending({
         </header>
         <ul
           className={productStrip}
+          data-reveal="row"
           role="list"
           tabIndex={0}
           aria-label={t("landing.trending.strip")}

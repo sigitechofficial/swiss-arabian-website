@@ -41,8 +41,9 @@ export const heroGlow =
   "pointer-events-none absolute inset-0 z-[2] bg-[radial-gradient(40%_50%_at_78%_62%,rgba(255,190,120,0.45),transparent_70%),linear-gradient(0deg,rgba(20,14,10,0.66),rgba(20,14,10,0.05)_55%)]";
 
 // Clicks pass through the words layer to the slide's picture link (C64); its buttons still take them.
+/** The hero's words rise in as the page opens (CSS only, so nothing waits for JavaScript). */
 export const heroInner =
-  "pointer-events-none relative z-[2] w-full py-[clamp(1.75rem,5vh,3.25rem)] [&_a]:pointer-events-auto [&_button]:pointer-events-auto";
+  "animate-home-rise motion-reduce:animate-none pointer-events-none relative z-[2] w-full py-[clamp(1.75rem,5vh,3.25rem)] [&_a]:pointer-events-auto [&_button]:pointer-events-auto";
 
 export const heroEyebrow =
   "m-0 inline-flex items-center gap-3 text-caption! font-semibold! tracking-[0.26em] text-[#f0c4ad]! uppercase before:h-px before:w-7 before:bg-current before:opacity-70 before:content-['']";

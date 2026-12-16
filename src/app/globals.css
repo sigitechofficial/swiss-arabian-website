@@ -267,6 +267,7 @@ html[data-script="Arab"] {
   --animate-gift-choice-rise: gift-choice-rise 0.62s cubic-bezier(0.22, 1, 0.36, 1);
   --animate-gift-choice-card: gift-choice-card 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
   --animate-oc-draw: oc-draw 0.55s 0.2s cubic-bezier(0.65, 0, 0.35, 1) forwards;
+  --animate-home-rise: home-rise 0.7s cubic-bezier(0.22, 0.61, 0.36, 1) backwards;
   --animate-mega-shimmer: mega-shimmer 1.4s ease-in-out infinite;
   /* Reduced-motion stand-in for the loading sweep (QA-72): a slow fade, no movement. */
   --animate-busy-pulse: busy-pulse 1.6s ease-in-out infinite;
@@ -456,6 +457,13 @@ html:has([data-navbar][data-topbar-hidden="true"]) .bundle-dock {
 @keyframes busy-pulse {
   0%, 100% { opacity: 0.35; }
   50% { opacity: 1; }
+}
+/* The home page's words and cards rising in (lib/motion/revealOnScroll.ts moves the rest). */
+@keyframes home-rise {
+  from { opacity: 0; transform: translateY(22px); }
+}
+[data-reveal-waiting] {
+  opacity: 0;
 }
 @keyframes mega-shimmer {
   from { background-position: 100% 0; }
