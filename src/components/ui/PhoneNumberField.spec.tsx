@@ -82,3 +82,23 @@ describe("PhoneNumberField reads a number however it is typed or pasted", () => 
     expect(enter("+971 50 123 4567")).toBe("+971501234567");
   });
 });
+
+describe("PhoneNumberField says what is wrong with a number (checkout shows it under the field)", () => {
+  it.each([
+    ["AE", "8476356", /valid United Arab Emirates phone number\. Example: .*50 123 4567/],
+    ["KW", "123", /valid Kuwait phone number\. Example: /],
+  ])("%s: %s", (country, typed, message) => {
+    marketCountry = country;
+    enter(typed);
+    expect((screen.getByRole("textbox") as HTMLInputElement).validationMessage).toMatch(message);
+    marketCountry = "AE";
+  });
+
+  it("a number begun with + and left unfinished is not accepted; a full one is", () => {
+    enter("+");
+    const box = screen.getByRole("textbox") as HTMLInputElement;
+    expect(box.validity.valid).toBe(false);
+    fireEvent.change(box, { target: { value: "+971 50 123 4567" } });
+    expect(box.validity.valid).toBe(true);
+  });
+});

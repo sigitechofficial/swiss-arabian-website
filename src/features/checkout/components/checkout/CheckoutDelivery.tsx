@@ -160,7 +160,7 @@ export function CheckoutDelivery({
   // region as optional text, so its addresses can always be completed.
   const regionField = (
     regionSet ? (
-              <>
+              <div className="flex min-w-0 flex-col gap-1.5">
               <Select
                 label={region?.label ?? t("address.kind.region")}
                 placeholder={
@@ -183,8 +183,8 @@ export function CheckoutDelivery({
                 invalid={Boolean(regionError.error)}
                 describedBy={regionError.error ? regionError.errorId : undefined}
               />
-              <FieldErrorText name="delEmirate" className="col-span-full -mt-2" />
-              </>
+              <FieldErrorText name="delEmirate" />
+              </div>
             ) : (
               <label className={fld}>
                 <span>
