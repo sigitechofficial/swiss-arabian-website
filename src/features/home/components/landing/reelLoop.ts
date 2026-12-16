@@ -52,3 +52,13 @@ export function reelStepTarget(from: number, direction: -1 | 1, setSize: number,
   const highest = Math.min(last - 1, settled + (setSize - 1));
   return Math.min(highest, Math.max(lowest, from + direction));
 }
+
+/**
+ * True for the centred slide and the two beside it, in every copy: their films are the ones made
+ * ready, so the loop's move between copies never shows one that is not.
+ */
+export function isBesideOrAt(index: number, centred: number, setSize: number): boolean {
+  if (setSize <= 3) return true;
+  const apart = (((index - centred) % setSize) + setSize) % setSize;
+  return apart <= 1 || apart === setSize - 1;
+}
