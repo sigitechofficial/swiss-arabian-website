@@ -18,7 +18,7 @@ const slides = ["A", "B", "C", "D", "E"].map((name, i) => ({
 vi.mock("@/features/merchandising", () => ({
   useShopableVideo: () => ({ slides, sectionTitle: "Watch & Shop!", isReady: true }),
 }));
-vi.mock("@/features/catalog/components/ShopperPrice", () => ({ ShopperPrice: () => null }));
+vi.mock("@/features/catalog/components/ShopperPrice", () => ({ ShopperPrice: () => <span data-testid="price" /> }));
 vi.mock("next/navigation", () => ({ usePathname: () => "/", useRouter: () => ({}) }));
 
 const play = vi.fn(async () => {});
@@ -60,6 +60,13 @@ describe("LandingReel: three at a time, the centre one large and playing", () =>
     expect(slider.parentElement!.className).toContain("min-[750px]:[--reel-w:min(306px,");
     expect(slider.parentElement!.className).toContain("min(calc((100svh-8.45rem)/1.28),calc(var(--reel-w)*16/9))");
     expect(reels(container)[0]!.firstElementChild!.className).toContain("min-[750px]:h-[var(--reel-h)]");
+  });
+
+  it("lets a long old price go to the next line instead of out of the card", () => {
+    render(<LandingReel />);
+    const line = screen.getAllByTestId("price")[0]!.parentElement!;
+    expect(line.className).toContain("flex-wrap");
+    expect(line.className).not.toContain("whitespace-nowrap");
   });
 
   it("a reel at the side shows its film's opening frame, not the product photo", () => {

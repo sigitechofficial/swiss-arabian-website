@@ -97,9 +97,10 @@ const reelProductImg =
 const reelProductTitle =
   "block line-clamp-2 [overflow-wrap:anywhere] text-label leading-[1.15] font-semibold min-[750px]:text-body-sm";
 
-// The price is always whole: never shortened or cut off.
+// Each price is always whole. When both do not fit on one line (Kuwait's "KWD 30.000"), the old price
+// and its "30% off" go to the next line, never out of the card.
 const reelProductPrice =
-  "block whitespace-nowrap text-caption leading-[1.15] text-[var(--ink-2,#5b5148)] min-[750px]:text-label";
+  "flex flex-wrap items-baseline gap-x-1.5 gap-y-0.5 text-caption leading-[1.15] text-[var(--ink-2,#5b5148)] min-[750px]:text-label";
 
 export type LandingReelProps = {
   /** Optional CMS heading override; falls back to merchandising section title. */
@@ -371,7 +372,7 @@ export function LandingReel({ heading }: LandingReelProps = {}) {
                     <span className={reelProductTitle}>{slide.name}</span>
                     <span className={reelProductPrice}>
                       {/* This shopper's price (the one rule, D56). */}
-                      <ShopperPrice product={shopableDisplayInput(slide)} unavailable={t("cart.unavailable.UNAVAILABLE")} className="ms-[6px]" />
+                      <ShopperPrice product={shopableDisplayInput(slide)} unavailable={t("cart.unavailable.UNAVAILABLE")} />
                     </span>
                   </span>
                 </>
