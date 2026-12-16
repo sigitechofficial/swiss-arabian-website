@@ -5,7 +5,7 @@ import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import type { AfterSalesOptions } from "../types/afterSales";
 import { afterSalesFlowHref } from "../utils/afterSalesFlow";
 import { resolveAfterSalesActions } from "../utils/afterSalesOptions";
-import { isOrderEligibleForAfterSales } from "../utils/eligibility";
+import { afterSalesShipping, isOrderEligibleForAfterSales } from "../utils/eligibility";
 import {
   useCustomerAfterSalesOptions,
   useCustomerExchangesFeed,
@@ -48,7 +48,7 @@ export function useOrderAfterSales({
   const returns = useCustomerReturnsFeed(null, orderId);
   const exchanges = useCustomerExchangesFeed(null, orderId);
   const options = useCustomerAfterSalesOptions(orderId);
-  const actions = resolveAfterSalesActions(options.data, eligible, t, lastDay);
+  const actions = resolveAfterSalesActions(options.data, afterSalesShipping(customerState), t, lastDay);
   const returnItems = useMemo(() => returns.data?.pages.flatMap((page) => page.items) ?? [], [returns.data]);
   const exchangeItems = useMemo(() => exchanges.data?.pages.flatMap((page) => page.items) ?? [], [exchanges.data]);
 
@@ -83,7 +83,7 @@ export function useGuestOrderAfterSales({
   const returns = useGuestReturns(orderNumber, proof);
   const exchanges = useGuestExchanges(orderNumber, proof);
   const options = useGuestAfterSalesOptions(orderNumber, proof);
-  const actions = resolveAfterSalesActions(options.data, eligible, t, lastDay);
+  const actions = resolveAfterSalesActions(options.data, afterSalesShipping(customerState), t, lastDay);
 
   return {
     eligible,

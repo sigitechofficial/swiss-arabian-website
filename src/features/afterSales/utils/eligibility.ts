@@ -13,6 +13,20 @@ export function isOrderEligibleForAfterSales(
   return state?.progressStep != null && state.progressStep >= 3;
 }
 
+/**
+ * Where the order is for the after-sales wording: shipped (Shipped or Delivered), not shipped yet
+ * (it still will), or off the delivery path (cancelled, refunded, not delivered): it never will.
+ */
+export type AfterSalesShipping = "SHIPPED" | "NOT_YET" | "OFF_PATH";
+
+export function afterSalesShipping(
+  state: Pick<CustomerOrderState, "progressStep"> | null | undefined,
+): AfterSalesShipping {
+  if (!state) return "NOT_YET";
+  if (state.progressStep == null) return "OFF_PATH";
+  return state.progressStep >= 3 ? "SHIPPED" : "NOT_YET";
+}
+
 export const RETURN_REASON_LABELS: Record<string, string> = {
   DAMAGED_ITEM: "Damaged item",
   WRONG_ITEM: "Wrong item received",
