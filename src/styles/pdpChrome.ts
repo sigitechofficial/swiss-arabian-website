@@ -4,7 +4,8 @@ import { tapAreaOverlay } from "@/styles/tapArea";
 
 const play = "group-data-[reveal=play]:";
 
-export const pdpHero = "group relative flex items-start pt-3 pb-0";
+/** The design's stage behind the product (`--pdp-stage`); a brand without it keeps the page's own colour. */
+export const pdpHero = "group relative flex items-start bg-(image:--pdp-stage) pt-3 pb-0";
 
 export const pdpSplit =
   "grid w-full grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] items-start gap-[clamp(1.5rem,4vw,4rem)] max-[1023px]:grid-cols-1 max-[1023px]:gap-8";
