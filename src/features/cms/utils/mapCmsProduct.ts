@@ -3,6 +3,7 @@ import { resolveCatalogImageUrl } from "@/features/catalog/utils/resolveCatalogI
 import { stripHtml } from "@/features/catalog/utils/catalogHtml";
 import type { CmsProductCard } from "../types/cmsHome.types";
 import { parseMoney } from "@/lib/format/money";
+import { readFragranceFamilyCodes } from "@/features/catalog/utils/fragranceFamilyCodes";
 import { readFewLeft } from "@/features/catalog/utils/fewLeft";
 import { readInStock } from "@/features/catalog/utils/inStock";
 import { readMarkdown, readSellingMoney } from "@/features/catalog/utils/priceSummary";
@@ -58,6 +59,8 @@ export function mapCmsProduct(raw: CmsProductCard): ProductSummary | null {
     fewLeft: readFewLeft(raw.inventorySummary),
     blockReasons: raw.blockReasons,
     tags: Array.isArray(raw.tags) ? raw.tags : undefined,
+    // The scent's main notes on the homepage cards.
+    fragranceFamilyCodes: readFragranceFamilyCodes(raw.fragranceFamilyCodes),
     markdown,
     compareAtPrice: markdown?.compareAtPrice ?? null,
   };

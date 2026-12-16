@@ -119,6 +119,10 @@ export const cardTagsNew = "[&>span]:bg-[#4c1d0d]";
 export const cardFewLeft =
   "m-0 max-w-full text-caption [&>span]:inline-block [&>span]:rounded-full [&>span]:bg-[#fffdf8] [&>span]:px-[0.75em] [&>span]:py-[0.4em] [&>span]:leading-[1.25] [&>span]:font-semibold [&>span]:text-copper [&>span]:ring-1 [&>span]:ring-copper/40";
 
+/** The scent's main notes above the name: small copper capitals, as in the design. */
+export const cardScent =
+  "m-0 min-h-[1lh] text-caption leading-normal tracking-[0.08em] text-copper uppercase";
+
 export const cardName =
   "my-1 font-[family-name:var(--font-display)] text-body-lg text-[var(--ink,#241f1b)]";
 

@@ -13,6 +13,7 @@ import { useHomeCollectionProducts } from "../../hooks/useHomeCollectionProducts
 import { HomeStripSkeleton } from "./HomeStripSkeleton";
 import { ShopperPrice } from "@/features/catalog/components/ShopperPrice";
 import { AddToBagButton } from "./AddToBagButton";
+import { CardScent } from "./CardScent";
 import { StockAlertButton } from "@/features/catalog/components/pdp/StockAlertButton";
 import { MediaImage } from "@/components/ui/MediaImage";
 import { hoverImageUrl, STRIP_IMAGE_SIZES } from "../../utils/stripImages";
@@ -91,6 +92,8 @@ export function LandingProductsBand({
 
   // Nothing real to show (empty collection or the request failed): no strip.
   if (!pending && products.length === 0) return null;
+
+  const namesScents = products.some((product) => Boolean(product.fragranceFamilyCodes?.length));
 
   // Towards later / earlier items in either reading direction (UAE-G872).
   const scrollBy = (direction: 1 | -1) => scrollStrip(stripRef.current, direction, 280);
@@ -208,6 +211,7 @@ export function LandingProductsBand({
                   )}
                 </div>
                 <div>
+                  <CardScent codes={product.fragranceFamilyCodes} reserve={namesScents} />
                   <p className={cardName}>{product.title}</p>
                   <p className={cardPrice}>
                     {/* This shopper's price (list, markdown, automatic discount: the one rule, D56). */}

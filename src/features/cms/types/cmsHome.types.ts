@@ -51,6 +51,7 @@ export type CmsProductCard = {
     mediaType?: string | null;
   }>;
   tags?: string[];
+  fragranceFamilyCodes?: string[] | null;
   priceSummary?: {
     price?: number | string | null;
     currencyCode?: string | null;
