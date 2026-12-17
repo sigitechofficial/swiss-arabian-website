@@ -159,7 +159,7 @@ export function SapilGuestTrackingPage({ orderNumber }: { orderNumber: string })
     const pill = orderStatusPill(t, summary.customerState);
     return (
       <SapilOrderView
-        crumbs={[{ label: t("account.home"), href: "/" }, { label: t("account.trackEyebrow"), href: "/track" }, { label: orderDisplayNumber(summary) ?? summary.orderNumber }]}
+        crumbs={[{ label: t("account.home"), href: "/" }, { label: t("account.trackEyebrow"), href: "/track" }, { label: <bdi dir="ltr">{orderDisplayNumber(summary) ?? summary.orderNumber}</bdi> }]}
         tone={orderHeroTone(pill.tone)}
         eyebrow={t("account.trackEyebrow")}
         headline={
@@ -180,7 +180,7 @@ export function SapilGuestTrackingPage({ orderNumber }: { orderNumber: string })
           </>
         }
         highlight={deliveryHighlight(summary) ?? undefined}
-        steps={step >= 0 ? orderSteps(t, step) : undefined}
+        steps={step >= 0 ? orderSteps(t, step, !summary.customerState.active) : undefined}
         stopped={step < 0 ? stoppedText(t, summary.customerState) : undefined}
         notices={
           <>

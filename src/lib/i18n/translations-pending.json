@@ -293,7 +293,10 @@
       "orders.headline.shipped",
       "subs.text.boxCancelled",
       "subs.text.boxRefunded",
-      "subs.text.boxNotDelivered"
+      "subs.text.boxNotDelivered",
+      "track.dateFromCourier",
+      "track.deliveryNotConfirmed",
+      "track.noCourierUpdates"
     ],
     "sapil:account": [
       "authSlide1Kicker",
@@ -355,7 +358,8 @@
       "authErrFirstName",
       "registerOffersConsent",
       "odReceiptNotEmailed",
-      "statusNOT_DELIVERED"
+      "statusNOT_DELIVERED",
+      "stepShippedClosedHint"
     ],
     "sapil:bag": [
       "shipAddMethod",
@@ -1035,7 +1039,10 @@
       "orders.headline.shipped",
       "subs.text.boxCancelled",
       "subs.text.boxRefunded",
-      "subs.text.boxNotDelivered"
+      "subs.text.boxNotDelivered",
+      "track.dateFromCourier",
+      "track.deliveryNotConfirmed",
+      "track.noCourierUpdates"
     ]
   }
 }

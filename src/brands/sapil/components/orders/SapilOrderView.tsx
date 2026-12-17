@@ -62,6 +62,12 @@ function HeroMark({ tone }: { tone: OrderTone }) {
           <circle cx="12" cy="12" r="8" />
           <path d="M12 8v4.5l3 2" />
         </svg>
+      ) : tone === "info" ? (
+        // Under way (shipped, preparing): moving forward, not done; a check would read as finished (V26).
+        // Forward is the reading direction: the mark turns round in Arabic.
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" className="rtl:rotate-180">
+          <path d="M5 12h12M13 7l5 5-5 5" />
+        </svg>
       ) : (
         <CheckIcon />
       )}

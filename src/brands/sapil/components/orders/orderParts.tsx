@@ -14,12 +14,19 @@ import { showsDistinctSize } from "@/features/cart/utils/showsDistinctSize";
 import { moneySummaryRows } from "@/features/promotions/utils/moneySummaryRows";
 import { toSapilSummaryRows } from "../checkout/summaryRows";
 
-/** The five delivery steps in Sapil's words; which are done, current or ahead is the shared rule. */
-export function orderSteps(t: SapilTranslator, currentStep: number): OrderStep[] {
+/**
+ * The five delivery steps in Sapil's words; which are done, current or ahead is the shared rule.
+ * `closed`: the order is over (not active) while it stands at Shipped, so the courier never
+ * confirmed delivery; "On its way to you" would promise a parcel that is no longer coming (V25).
+ */
+export function orderSteps(t: SapilTranslator, currentStep: number, closed = false): OrderStep[] {
   return orderProgressStepStates(currentStep).map(({ step, state }) => ({
     key: step,
     label: t(`account.step${step}` as SapilCopyKey),
-    detail: t(`account.step${step}Hint` as SapilCopyKey),
+    detail:
+      closed && step === "Shipped" && state === "current"
+        ? t("account.stepShippedClosedHint")
+        : t(`account.step${step}Hint` as SapilCopyKey),
     state,
   }));
 }

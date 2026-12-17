@@ -315,6 +315,7 @@
   "stepConfirmedHint": "We’ve accepted your order",
   "stepPreparingHint": "Packed with care",
   "stepShippedHint": "On its way to you",
+  "stepShippedClosedHint": "The courier didn’t confirm delivery",
   "stepDeliveredHint": "Enjoy your fragrance",
   "odItems": {
     "one": "{count} item",
