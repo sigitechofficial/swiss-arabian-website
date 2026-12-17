@@ -1,3 +1,4 @@
+import { readFragranceFamilyCodes } from "../utils/fragranceFamilyCodes";
 import type { ProductSeoPackage } from "@/lib/seo/productSeo";
 import type { SeoFaqContent } from "@/features/seo-faq/seoFaq";
 import type { CollectionSeoContent } from "@/features/seo-footer/collectionSeoTextView";
@@ -385,15 +386,9 @@ function mapListingFacetFields(
     const code = raw.featuredNote?.trim().toLowerCase() || null;
     fields.featuredNote = code;
   }
-  const familyCodes = fragranceFamilyCodes(raw.fragranceFamilyCodes);
+  const familyCodes = readFragranceFamilyCodes(raw.fragranceFamilyCodes);
   if (familyCodes) fields.fragranceFamilyCodes = familyCodes;
   return fields;
-}
-
-/** The backend's family codes as they are (never rebuilt here from the family text). */
-function fragranceFamilyCodes(raw: unknown): string[] | undefined {
-  if (!Array.isArray(raw)) return undefined;
-  return raw.map((code) => String(code).trim().toLowerCase()).filter(Boolean);
 }
 
 function pickDefaultVariant(
@@ -479,7 +474,7 @@ export function mapProductDetail(raw: ApiProductDetailData): ProductDetail | nul
     collections,
     rangeCollection,
     tileColor: tileColorKey(product.tileColor),
-    fragranceFamilyCodes: fragranceFamilyCodes(product.fragranceFamilyCodes),
+    fragranceFamilyCodes: readFragranceFamilyCodes(product.fragranceFamilyCodes),
     // Variants may not carry the markdown; the product-level summary does.
     ...markdownFields(
       readMarkdown(priceSummary) ? priceSummary : raw.priceSummary,

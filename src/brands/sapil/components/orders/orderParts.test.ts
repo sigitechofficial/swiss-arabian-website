@@ -62,3 +62,13 @@ describe("orderSteps (the shared tracker rule in Sapil's words)", () => {
     ]);
   });
 });
+
+describe("orderSteps for a closed order at Shipped (V25)", () => {
+  it("does not promise a parcel on its way once the order is over", () => {
+    const shipped = orderSteps(t, 3, true).find((step) => step.key === "Shipped");
+    expect(shipped).toMatchObject({ state: "current", detail: "account.stepShippedClosedHint" });
+    expect(orderSteps(t, 3).find((step) => step.key === "Shipped")?.detail).toBe("account.stepShippedHint");
+    // A delivered order keeps every hint as it is.
+    expect(orderSteps(t, 4, true).find((step) => step.key === "Shipped")?.detail).toBe("account.stepShippedHint");
+  });
+});

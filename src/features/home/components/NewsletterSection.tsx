@@ -1,5 +1,6 @@
 "use client";
 
+import { homeTone } from "@/styles/landingChrome";
 import { contentOr } from "@/lib/i18n/ContentLanguage";
 import { NEWSLETTER_FAILURE_COPY, useNewsletterSignup } from "@/features/newsletter/hooks/useNewsletterSignup";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
@@ -40,7 +41,7 @@ export function NewsletterSection({
 
   return (
     <section
-      className="bg-cream py-20 text-center dark:bg-section-soft"
+      className={`${homeTone} py-20 text-center dark:bg-section-soft`}
       aria-label={t("newsletter.label")}
     >
       <div className="mx-auto max-w-xl px-4 sm:px-6">

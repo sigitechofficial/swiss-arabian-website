@@ -3,6 +3,7 @@
 import { NEWSLETTER_FAILURE_COPY, useNewsletterSignup } from "@/features/newsletter/hooks/useNewsletterSignup";
 import { LocaleLink } from "@/lib/i18n/LocaleLink";
 import { CookieSettingsLink } from "@/components/layout/CookieSettingsLink";
+import { FloatingButtonSpace } from "@/components/layout/FloatingButtonSpace";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import { useShopLocale } from "@/lib/i18n/ShopLocaleProvider";
 import { getBrand, localized } from "@/lib/brand";
@@ -318,6 +319,7 @@ export function SiteFooter() {
           )}
         </div>
       </div>
+      <FloatingButtonSpace />
     </footer>
   );
 }

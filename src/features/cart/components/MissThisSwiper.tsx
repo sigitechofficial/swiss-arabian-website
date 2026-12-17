@@ -58,7 +58,7 @@ export function CheckoutAddonRow({
         <p className={checkoutAddonName}>{product.title}</p>
         <p className={checkoutAddonPrice}>
           {/* This shopper's price (D56); no price reads nothing, never "0.00". */}
-          <ShopperPrice product={product} className="ms-[6px]" nowClassName="" />
+          <ShopperPrice product={product} nowClassName="" />
         </p>
       </div>
       <button

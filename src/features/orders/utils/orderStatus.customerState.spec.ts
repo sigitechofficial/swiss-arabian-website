@@ -34,7 +34,9 @@ describe("customerOrderStatusDisplay (order state split: the server's customer s
       label: "orders.step.preparing",
       headline: "orders.headline.preparing",
     });
-    expect(customerOrderStatusDisplay(state({ progressStep: 3 }), t).headline).toBe("orders.headline.onTheWay");
+    expect(customerOrderStatusDisplay(state({ progressStep: 3, active: true }), t).headline).toBe("orders.headline.onTheWay");
+    // A closed order shipped with no proof of delivery (verification V1): shipped, not on its way.
+    expect(customerOrderStatusDisplay(state({ progressStep: 3, active: false }), t).headline).toBe("orders.headline.shipped");
     expect(customerOrderStatusDisplay(state({ progressStep: 4 }), t)).toMatchObject({
       label: "orders.step.delivered",
       tone: "success",

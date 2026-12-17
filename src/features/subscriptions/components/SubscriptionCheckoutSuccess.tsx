@@ -4,7 +4,7 @@ import { LocaleLink } from "@/lib/i18n/LocaleLink";
 import { useShopLocale } from "@/lib/i18n/ShopLocaleProvider";
 import { linkSlots, TextWithLinks } from "@/lib/i18n/TextWithLinks";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
-import { formatOrderDate } from "@/features/orders/utils/orderStatus";
+import { formatOrderDate, type CustomerOrderState } from "@/features/orders/utils/orderStatus";
 import {
   checkoutCta,
   checkoutCtaGhost,
@@ -20,6 +20,7 @@ import {
 } from "@/styles/checkoutChrome";
 import { ocEm, ocEyebrow, ocTitle } from "@/styles/shopChrome";
 import { subscriptionCheckoutOrderPresentation } from "../utils/subscriptionMonthlyTracker";
+import { formatMoney } from "@/lib/format/money";
 import { useMarketTimeZone } from "@/lib/storefront/MarketTimeZoneProvider";
 import { ForwardArrow } from "@/components/ui/ForwardArrow";
 
@@ -34,8 +35,7 @@ type Props = {
   orderState?: "CONFIRMED" | "PENDING" | "NONE" | null;
   orderNumber?: string | null;
   orderId?: string | null;
-  orderStatus?: string | null;
-  fulfillmentStatus?: string | null;
+  customerState?: CustomerOrderState | null;
   shipmentStatus?: string | null;
 };
 
@@ -49,8 +49,7 @@ export function SubscriptionCheckoutSuccess({
   orderState,
   orderNumber,
   orderId,
-  orderStatus,
-  fulfillmentStatus,
+  customerState,
   shipmentStatus,
 }: Props) {
   const t = useShopCopy();
@@ -61,8 +60,7 @@ export function SubscriptionCheckoutSuccess({
       orderState,
       orderId,
       orderNumber,
-      orderStatus,
-      fulfillmentStatus,
+      customerState,
       shipmentStatus,
     },
     t,
@@ -96,7 +94,7 @@ export function SubscriptionCheckoutSuccess({
         </div>
         <div>
           <dt>{t("subs.detail.monthlyTotal")}</dt>
-          <dd dir="ltr">{currencyCode} {monthlyTotal}</dd>
+          <dd dir="ltr">{formatMoney(monthlyTotal, currencyCode)}</dd>
         </div>
         {/* U10: four equal items (the shared grid has four columns), so no row is left half empty. */}
         <div>
@@ -110,7 +108,7 @@ export function SubscriptionCheckoutSuccess({
           <dt>{t("subs.success.nextPayment")}</dt>
           <dd>
             {billingLabel}
-            {nextBillingAt ? <span className="mt-1 block text-label font-normal" dir="ltr">{currencyCode} {nextChargeAmount || monthlyTotal}</span> : null}
+            {nextBillingAt ? <span className="mt-1 block text-label font-normal" dir="ltr">{formatMoney(nextChargeAmount || monthlyTotal, currencyCode)}</span> : null}
           </dd>
         </div>
       </dl>

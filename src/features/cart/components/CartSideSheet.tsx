@@ -404,7 +404,7 @@ export function CartSideSheet() {
                       <div className={cartRecCopy}>
                         <p className={cartRecName}>{product.title}</p>
                         <p className={cartRecPrice}>
-                          <ShopperPrice product={product} unavailable={copy("cart.unavailable.UNAVAILABLE")} className="ms-[6px]" nowClassName="" />
+                          <ShopperPrice product={product} unavailable={copy("cart.unavailable.UNAVAILABLE")} nowClassName="" />
                         </p>
                         <p className={cartRecSize}>{copy("cart.drawer.recSize")}</p>
                       </div>

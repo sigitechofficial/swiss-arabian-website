@@ -13,6 +13,10 @@ vi.mock("../../hooks/useHomeCollectionProducts", () => ({
 vi.mock("@/features/catalog/hooks/useLoadedImages", () => ({
   useLoadedImages: () => new Set<string>(),
 }));
+vi.mock("@/features/wishlist/components/WishlistStatusScope", () => ({
+  WishlistStatusScope: ({ children }: { children: React.ReactNode }) => children,
+}));
+vi.mock("@/features/wishlist/components/WishlistHeartButton", () => ({ WishlistHeartButton: () => null }));
 vi.mock("./AddToBagButton", () => ({ AddToBagButton: () => null }));
 vi.mock("@/features/catalog/components/ProductCardTags", () => ({ ProductCardTags: () => null }));
 vi.mock("@/components/ui/MediaImage", () => ({ MediaImage: () => null }));

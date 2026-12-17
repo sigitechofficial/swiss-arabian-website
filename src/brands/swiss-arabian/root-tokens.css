@@ -26,4 +26,20 @@
   --brand-overlay-scrim: color-mix(in srgb, var(--sa-text-primary) 46%, transparent);
   --brand-shadow-overlay: 0 16px 48px rgba(44, 36, 29, 0.22);
   --brand-font-heading: var(--font-display, var(--font-site));
+  /* Product tiles: the design's soft gradient behind the bottle, on cards and on the trending rail
+     (styles/productCard.ts). Set only here, so a brand without them keeps plain white tiles. */
+  --tile-product: linear-gradient(180deg, #ffffff 0%, #f1e7d4 100%);
+  --tile-trend: linear-gradient(180deg, #ffffff 0%, #ece0c9 100%);
+  /* The product page's first section: the design's sand stage with a soft light behind the bottle
+     (styles/pdpChrome.ts pdpHero), above it on phones and tablets, beside the details from 1024px. */
+  --pdp-stage: radial-gradient(90% 45% at 50% 30%, #f1e6d1 0%, #eaddc6 48%, #e6d7bf 75%);
+}
+
+@media (min-width: 1024px) {
+  :root {
+    --pdp-stage: radial-gradient(62% 62% at 30% 50%, #f1e6d1 0%, #eaddc6 45%, #e6d7bf 72%);
+  }
+  :root[dir="rtl"] {
+    --pdp-stage: radial-gradient(62% 62% at 70% 50%, #f1e6d1 0%, #eaddc6 45%, #e6d7bf 72%);
+  }
 }

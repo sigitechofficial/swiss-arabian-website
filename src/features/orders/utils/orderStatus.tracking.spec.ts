@@ -1,12 +1,9 @@
 import { describe, expect, it } from "vitest";
 import {
   deliveryDateFact,
-  formatOrderDate,
   shipmentStatusLabel,
-  stoppedOrderMessage,
   trackingHistory,
   trackingStatusKey,
-  trackingUnitCount,
 } from "./orderStatus";
 
 function event(
@@ -86,35 +83,22 @@ describe("trackingHistory", () => {
 });
 
 describe("delivery date", () => {
+  const at = (progressStep: 0 | 1 | 2 | 3 | 4 | null, active: boolean) => ({ progressStep, active });
   it("shows the delivery date once delivered, never the estimate", () => {
     expect(
-      deliveryDateFact({ status: "DELIVERED", deliveredAt: "2026-11-13T08:00:00Z", estimatedDeliveryAt: "2026-11-15T00:00:00Z" }),
+      deliveryDateFact({ customerState: at(4, false), deliveredAt: "2026-11-13T08:00:00Z", estimatedDeliveryAt: "2026-11-15T00:00:00Z" }),
     ).toEqual({ kind: "delivered", at: "2026-11-13T08:00:00Z" });
-    expect(deliveryDateFact({ status: "DELIVERED", deliveredAt: null, estimatedDeliveryAt: "2026-11-15T00:00:00Z" })).toBeNull();
-    expect(deliveryDateFact({ status: "IN_TRANSIT", deliveredAt: null, estimatedDeliveryAt: "2026-11-15T00:00:00Z" })).toEqual({
+    expect(deliveryDateFact({ customerState: at(4, false), deliveredAt: null, estimatedDeliveryAt: "2026-11-15T00:00:00Z" })).toBeNull();
+    expect(deliveryDateFact({ customerState: at(3, true), deliveredAt: null, estimatedDeliveryAt: "2026-11-15T00:00:00Z" })).toEqual({
       kind: "estimate",
       at: "2026-11-15T00:00:00Z",
     });
   });
-});
 
-describe("trackingUnitCount", () => {
-  it("counts bottles, not order lines", () => {
-    expect(trackingUnitCount({ itemCount: 1, shipments: [{ items: [{ quantity: "2" }] }] })).toBe(2);
-    expect(trackingUnitCount({ itemCount: 2, shipments: [] })).toBe(2);
-  });
-});
-
-describe("stopped order wording", () => {
-  it("is calm for an order under review", () => {
-    expect(stoppedOrderMessage({ stopped: "REVIEW" })).toBe("We’re checking a detail on your order. We’ll update you soon.");
-  });
-});
-
-describe("formatOrderDate", () => {
-  it("formats in the market time zone it is given", () => {
-    expect(formatOrderDate("2026-11-13T08:00:00Z", { time: true, timeZone: "Asia/Dubai" })).toMatch(/12:00/);
-    expect(formatOrderDate("2026-11-13T21:00:00Z", { timeZone: "Asia/Dubai" })).toMatch(/14/);
-    expect(formatOrderDate("2026-11-13T08:00:00Z", { time: true, timeZone: "Asia/Riyadh" })).toMatch(/11:00/);
+  // Verification V6: a parcel's date never makes an order "Delivered on".
+  it("gives no date to an order that is not at the Delivered step, and no estimate to a closed one", () => {
+    expect(deliveryDateFact({ customerState: at(3, true), deliveredAt: "2026-11-13T08:00:00Z", estimatedDeliveryAt: null })).toBeNull();
+    expect(deliveryDateFact({ customerState: at(null, false), deliveredAt: "2025-12-01T00:00:00Z", estimatedDeliveryAt: null })).toBeNull();
+    expect(deliveryDateFact({ customerState: at(3, false), deliveredAt: null, estimatedDeliveryAt: "2024-01-01T00:00:00Z" })).toBeNull();
   });
 });

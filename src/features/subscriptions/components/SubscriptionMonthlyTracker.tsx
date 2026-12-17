@@ -7,6 +7,8 @@ import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import { formatOrderDate } from "@/features/orders/utils/orderStatus";
 import type { SubscriptionDetail } from "../types/subscription.types";
 import {
+  boxStage,
+  boxStageLabelKey,
   monthsFromAgreement,
   TRACKER_DELIVERY_LABEL,
   TRACKER_PAYMENT_LABEL,
@@ -16,12 +18,14 @@ import {
 import { MediaImage } from "@/components/ui/MediaImage";
 import { useMarketTimeZone } from "@/lib/storefront/MarketTimeZoneProvider";
 
+/** A month that is not going ahead (skipped, paused, or its box off the delivery path). */
+const MUTED_CHIP = "bg-[#F3EEE6] text-[#6E5A50]";
+
 function monthStatusChip(row: SubscriptionMonthRow, t: Translator): { label: string; className: string } {
-  if (row.payment === "SKIPPED") return { label: t("subs.text.skipped"), className: "bg-[#F3EEE6] text-[#6E5A50]" };
-  if (row.payment === "PAUSED") return { label: t("subs.text.pausedMonth"), className: "bg-[#F3EEE6] text-[#6E5A50]" };
-  if (row.delivery === "DELIVERED") return { label: t("subs.text.delivered"), className: "bg-[#E3F1E6] text-[#1F5B30]" };
-  if (row.delivery === "SHIPPED") return { label: t("subs.text.shipped"), className: "bg-[#F6E7D4] text-[#7A4B0B]" };
-  if (row.orderNumber) return { label: t("subs.tracker.notDelivered"), className: "bg-[#F6E7D4] text-[#7A4B0B]" };
+  if (row.payment === "SKIPPED") return { label: t("subs.text.skipped"), className: MUTED_CHIP };
+  if (row.payment === "PAUSED") return { label: t("subs.text.pausedMonth"), className: MUTED_CHIP };
+  const stage = boxStage(row);
+  if (stage) return { label: t(boxStageLabelKey(row, stage)), className: stage === "DELIVERED" ? "bg-[#E3F1E6] text-[#1F5B30]" : stage === "OFF_PATH" ? MUTED_CHIP : "bg-[#F6E7D4] text-[#7A4B0B]" };
   if (row.payment !== "UPCOMING") return { label: t(TRACKER_PAYMENT_LABEL[row.payment]), className: "bg-[#F6E7D4] text-[#7A4B0B]" };
   return { label: t("subs.text.upcoming"), className: "bg-[#FBF8F2] text-[#6E5A50]" };
 }
@@ -44,7 +48,7 @@ export function SubscriptionMonthlyTracker({
 }: {
   detail: Pick<
     SubscriptionDetail,
-    "selectionMode" | "status" | "billingEnabled" | "nextBillingAt" | "registeredAt" | "queue" | "surpriseSchedule" | "billingCycles" | "upcomingMonths" | "planYear"
+    "selectionMode" | "status" | "billingEnabled" | "nextBillingAt" | "nextChargeAt" | "registeredAt" | "queue" | "surpriseSchedule" | "billingCycles" | "upcomingMonths" | "planYear"
   >;
   cycles?: SubscriptionCycleSnapshot[];
 }) {
@@ -61,14 +65,17 @@ export function SubscriptionMonthlyTracker({
   );
   // U137: one line for where the year stands (each month's chip says the rest); paid months are
   // counted in the plan-progress tile, so they aren't repeated here.
-  const delivered = months.filter((row) => row.delivery === "DELIVERED").length;
-  const onTheWay = months.filter(
-    (row) => (row.payment === "PAID" || row.payment === "PROCESSING") && row.delivery !== "DELIVERED",
-  ).length;
+  // The counts read each box's stage, the same one its chip shows (J-UX3): "on their way" is only
+  // what the courier has; a box still being prepared is counted as that.
+  const stages = months.map((row) => boxStage(row));
+  const delivered = stages.filter((stage) => stage === "DELIVERED").length;
+  const onTheWay = stages.filter((stage) => stage === "WITH_COURIER").length;
+  const preparing = stages.filter((stage) => stage === "PREPARING").length;
   const skipped = months.filter((row) => row.payment === "SKIPPED").length;
   const toCome = detail.status === "CANCELLED" ? 0 : months.filter((row) => row.payment === "UPCOMING").length;
   const summary = [
     delivered ? t("subs.tracker.countDelivered", { count: delivered }) : null,
+    preparing ? t("subs.tracker.countPreparing", { count: preparing }) : null,
     onTheWay ? t("subs.tracker.countOnTheWay", { count: onTheWay }) : null,
     skipped ? t("subs.tracker.countSkipped", { count: skipped }) : null,
     toCome ? t("subs.tracker.countToCome", { count: toCome }) : null,

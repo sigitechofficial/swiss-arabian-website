@@ -47,6 +47,7 @@ import { trackPromotion } from "@/features/promotions/utils/promotionAnalytics";
 import { env } from "@/lib/config/env";
 import { usePayState } from "./usePayState";
 import { useCheckout } from "./useCheckout";
+import { useShopHasOwnText } from "@/lib/i18n/ShopLocaleProvider";
 import { useTabbyPrescore } from "./useTabbyPrescore";
 import { useTabbyLang } from "./useTabbyLang";
 import { isTabbyPaymentMethod } from "../utils/tabby";
@@ -67,7 +68,7 @@ import { checkoutWarningMessages } from "../utils/checkoutIssues";
 import { isStripePaymentMethod, usesInlineCardForm } from "../utils/methodLabels";
 import type { CheckoutTestData } from "../utils/checkoutTestData";
 import { questionSetKey, reconcileAnswers } from "../utils/checkoutQuestions";
-import { fieldControl, fieldLabel, formFieldProblems } from "../utils/fieldErrors";
+import { fieldControl, fieldLabel, formFieldProblems, problemText } from "../utils/fieldErrors";
 import { CHECKOUT_FORM_ID } from "../context/WalletOrderPlacement";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import type { CheckoutAnswers, CheckoutQuestion } from "../types/checkout";
@@ -520,24 +521,28 @@ export function useCheckoutForm() {
   });
 
   const copy = useShopCopy();
+  const hasOwnText = useShopHasOwnText();
   /** Fields the last Place order found incomplete, by form name, in the page's language (UAE-G883). */
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
-  /** The names of those fields as the shopper reads them, for the summary. */
+  /** The names of those fields as the shopper reads them, for the summary (absent: the message names its field). */
   const [fieldLabels, setFieldLabels] = useState<Record<string, string>>({});
   const formRef = useRef<HTMLFormElement | null>(null);
-  // A field the shopper has fixed loses its message (dropdowns change their value without an input
-  // event, so this runs after any change of the form's values).
+  // A field the shopper has fixed loses its message, and one still wrong says what is wrong now
+  // (dropdowns change their value without an input event, so this runs after any change of the
+  // form's values).
   useEffect(() => {
     const form = formRef.current;
     if (!form) return;
     setFieldErrors((current) => {
       const names = Object.keys(current);
       if (names.length === 0) return current;
-      const stillWrong = new Set(formFieldProblems(form).map((problem) => problem.name));
-      const kept = names.filter((name) => stillWrong.has(name));
-      return kept.length === names.length ? current : Object.fromEntries(kept.map((name) => [name, current[name]!]));
+      const kept = formFieldProblems(form)
+        .filter((problem) => problem.name in current)
+        .map((problem) => [problem.name, problemText(form, problem, copy, hasOwnText).text] as const);
+      const same = kept.length === names.length && kept.every(([name, text]) => current[name] === text);
+      return same ? current : Object.fromEntries(kept);
     });
-  }, [email, shipping, shippingParts, billing, billingSame, answers]);
+  }, [email, shipping, shippingParts, billing, billingSame, answers, copy, hasOwnText]);
 
   /**
    * The form is `noValidate`: the browser's checks still decide what is missing, but the page says
@@ -548,8 +553,11 @@ export function useCheckoutForm() {
     formRef.current = form;
     const problems = formFieldProblems(form);
     if (problems.length > 0) {
-      setFieldErrors(Object.fromEntries(problems.map((problem) => [problem.name, copy(problem.key)])));
-      setFieldLabels(Object.fromEntries(problems.map((problem) => [problem.name, fieldLabel(form, problem.name)])));
+      const said = problems.map((problem) => ({ name: problem.name, ...problemText(form, problem, copy, hasOwnText) }));
+      setFieldErrors(Object.fromEntries(said.map(({ name, text }) => [name, text])));
+      setFieldLabels(
+        Object.fromEntries(said.filter((one) => !one.namesField).map(({ name }) => [name, fieldLabel(form, name)])),
+      );
       fieldControl(form, problems[0]!.name)?.focus();
       return false;
     }

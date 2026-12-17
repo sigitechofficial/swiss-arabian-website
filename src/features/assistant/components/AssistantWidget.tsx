@@ -52,6 +52,7 @@ import type {
   AssistantHistory,
 } from "../types";
 import { readMarkdown, readSellingMoney, type Markdown } from "@/features/catalog/utils/priceSummary";
+import { CardCorner } from "@/features/catalog/components/CardCorner";
 import { DisplayPriceText } from "@/features/catalog/components/MarkdownPrice";
 import {
   cardAddButton,
@@ -280,17 +281,31 @@ type ProductCardProps = {
  * A product's price in the chat: this shopper's price by the one display rule (list, markdown and
  * automatic discount, D56), with what it was struck before it, in the chat's own style.
  */
-function AssistantPrice({ productId, priceSummary }: { productId: string | null | undefined; priceSummary: AssistantCardSize["priceSummary"] }) {
+function AssistantPrice({
+  productId,
+  priceSummary,
+  showPercent,
+}: {
+  productId: string | null | undefined;
+  priceSummary: AssistantCardSize["priceSummary"];
+  /** False on a grid card: its corner shows the percentage, as on the shop's cards. */
+  showPercent?: boolean;
+}) {
+  const price = useProductDisplayPrice(pricedProduct(productId, priceSummary));
+  if (!price) return null;
+  // The shop card’s own price markup: the struck price and "20% off" by the price, as on the grid.
+  return <DisplayPriceText price={price} nowClassName="inline-block max-w-full" showPercent={showPercent} />;
+}
+
+/** What the one display rule needs, from a chat card's price summary. */
+function pricedProduct(productId: string | null | undefined, priceSummary: AssistantCardSize["priceSummary"]) {
   const selling = readSellingMoney(priceSummary);
-  const price = useProductDisplayPrice({
-    id: productId,
+  return {
+    id: productId ?? "",
     price: selling.price,
     currency: selling.currency,
     markdown: selling.price != null ? readMarkdown(priceSummary) : null,
-  });
-  if (!price) return null;
-  // The shop card’s own price markup: the struck price and "20% off" by the price, as on the grid.
-  return <DisplayPriceText price={price} className="ms-[6px]" nowClassName="inline-block max-w-full" />;
+  };
 }
 
 function useProductView({ card, onAdd }: ProductCardProps) {
@@ -584,13 +599,21 @@ function ProductCard({ card, onAdd, onNotify }: ProductCardProps) {
             </p>
           ) : null}
         </div>
+        {/* The shop card's corner; the chat has no wishlist heart. */}
+        {showPrice ? (
+          <CardCorner
+            product={{ ...pricedProduct(card.productId, card.priceSummary), title: card.name }}
+            heart={false}
+            tagged={soldOut || Boolean(card.fewLeft)}
+          />
+        ) : null}
         <div>
           <p dir="auto" className={cardNameDense} title={card.name}>
             {displayProductName(card.name)}
           </p>
           {showPrice ? (
             <p className={`m-0 ${cardPriceDense}`}>
-              <AssistantPrice productId={card.productId} priceSummary={card.priceSummary} />
+              <AssistantPrice productId={card.productId} priceSummary={card.priceSummary} showPercent={false} />
             </p>
           ) : null}
           {card.offer && !soldOut ? <OfferLine offer={card.offer} markdown={markdown} card /> : null}

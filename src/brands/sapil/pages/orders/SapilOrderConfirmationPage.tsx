@@ -150,7 +150,8 @@ export function SapilOrderConfirmationPage({ orderId }: { orderId: string }) {
       crumbs={[
         { label: t("account.home"), href: "/" },
         details.isGuest ? { label: t("account.ordersTitle") } : { label: t("account.ordersTitle"), href: "/account/orders" },
-        { label: number },
+        // An order number reads left to right in every language (V24).
+        { label: <bdi dir="ltr">{number}</bdi> },
       ]}
       tone={tone}
       eyebrow={

@@ -328,6 +328,7 @@ export function AccountOrderDetailPageView({ orderId }: { orderId: string }) {
     cancelFailure,
     refreshOrder,
     customerRefunds: refundsFromHook,
+    promotions,
   } = useCustomerOrderDetail(orderId);
   const t = useShopCopy();
   const locale = useShopLocale();
@@ -521,14 +522,14 @@ export function AccountOrderDetailPageView({ orderId }: { orderId: string }) {
                             .join(" · ")}
                         </p>
                         {/* What the bag showed with the product: bundle pill and offer tags (the bag's own pieces). */}
-                        <OrderLineOffers promotions={order.promotions} line={line} currency={currency} locale={locale} />
+                        <OrderLineOffers promotions={promotions} line={line} currency={currency} locale={locale} />
                       </div>
                       {line.isGift || line.cancelled ? (
                         <p className={`${orderLinePrice} ${line.cancelled ? "text-sa-muted line-through" : ""}`}>
                           {line.isGift ? t("orders.free") : formatMoney(Number(line.lineTotal), lineCurrency)}
                         </p>
                       ) : (
-                        <OrderLinePrice promotions={order.promotions} line={line} currency={currency} className={orderLinePrice} />
+                        <OrderLinePrice promotions={promotions} line={line} currency={currency} className={orderLinePrice} />
                       )}
                     </li>
                   );
@@ -554,7 +555,7 @@ export function AccountOrderDetailPageView({ orderId }: { orderId: string }) {
                   saveClassName={orderSave}
                   beforeTotal={
                     <>
-                      <HistoricalGiftNote snapshot={order.promotions} className={orderLineMeta} />
+                      <HistoricalGiftNote snapshot={promotions} className={orderLineMeta} />
                       {/* The order's own offers with the names it was placed with (QA-97). */}
                       <OrderAppliedOffers offers={order.appliedOffers} currency={currency} amountClassName={orderSave} />
                     </>

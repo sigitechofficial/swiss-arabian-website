@@ -17,6 +17,7 @@ export function trackingSummaryFromDetail(
   return {
     orderId: order.orderId,
     orderNumber: order.orderNumber ?? "",
+    displayNumber: order.displayNumber ?? null,
     status: order.status,
     paymentStatus: order.paymentStatus,
     fulfillmentStatus: order.fulfillmentStatus,
@@ -35,6 +36,8 @@ export function trackingSummaryFromDetail(
       deliveryMethod: {
         methodCode: order.selectedDeliveryMethod?.methodCode ?? "",
         displayName: null,
+        displayNames: {},
+        methodType: null,
         estimatedMinDays: null,
         estimatedMaxDays: null,
       },
@@ -65,8 +68,19 @@ export function trackingSummaryFromDetail(
     latestTrackingStatus: latest?.status ?? null,
     latestTrackingEventTime: latest?.occurredAt ?? null,
     estimatedDeliveryAt: null,
-    deliveredAt: shipments.find((s) => s.deliveredAt)?.deliveredAt ?? null,
-    cancellationWindow,
+    // "Delivered on": the order's own delivery fact from the server, the tracking answer's rule
+    // (V6); never worked out here from the shipments (second verification pass J8).
+    deliveredAt: order.customerState.progressStep === 4 ? order.deliveredAt : null,
+    // The account detail's window, in the tracking answer's shape (an older backend left the
+    // last three out: no partial cancel, no reason).
+    cancellationWindow: cancellationWindow
+      ? {
+          ...cancellationWindow,
+          canCancelItems: cancellationWindow.canCancelItems ?? false,
+          blockedCode: cancellationWindow.blockedCode ?? null,
+          reason: cancellationWindow.reason ?? null,
+        }
+      : null,
     timeline: (order.timeline ?? []).map((event) => ({ ...event, description: null })),
   };
 }

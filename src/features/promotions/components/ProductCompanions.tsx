@@ -133,7 +133,7 @@ export function ProductCompanions({
                       alt=""
                       width={240}
                       height={240}
-                      className="aspect-square w-full object-contain p-3"
+                      className="aspect-square w-full object-contain p-3 mix-blend-multiply"
                     />
                   ) : (
                     <span
@@ -167,13 +167,13 @@ export function ProductCompanions({
                       {product.slug ? (
                         <LocaleLink
                           href={`/products/${product.slug}`}
-                          className="mx-1 block overflow-hidden rounded-xl bg-[linear-gradient(180deg,#ffffff_0%,#f1e7d4_100%)]"
+                          className="isolate mx-1 block overflow-hidden rounded-xl bg-white bg-[image:var(--tile-product,none)]"
                           aria-label={product.title}
                         >
                           {media}
                         </LocaleLink>
                       ) : (
-                        <span className="mx-1 block overflow-hidden rounded-xl bg-[linear-gradient(180deg,#ffffff_0%,#f1e7d4_100%)]">
+                        <span className="isolate mx-1 block overflow-hidden rounded-xl bg-white bg-[image:var(--tile-product,none)]">
                           {media}
                         </span>
                       )}

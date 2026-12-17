@@ -1,9 +1,13 @@
-/** REPLENISHMENT was removed 2026-11-29 (not offered). */
-export type SubscriptionSelectionMode = "QUEUE" | "SURPRISE";
+import type { StoreSchema } from "@/lib/api/storeApi";
 
-export type SubscriptionAudience = "MEN" | "WOMEN";
-
-export type SubscriptionStatus = "PENDING_ACTIVATION" | "ACTIVE" | "PAUSED" | "CANCELLED";
+/*
+ * The customer's subscription answers (`/storefront/subscriptions/me`, `/{id}`, `/{id}/checkout`)
+ * are read from the backend's published types (second verification J7): when the backend changes
+ * a field, `npm run openapi:generate` updates these and the compiler shows every reader.
+ */
+export type SubscriptionSelectionMode = StoreSchema<"StorefrontSubscriptionSelectionMode">;
+export type SubscriptionAudience = StoreSchema<"StorefrontSubscriptionAudience">;
+export type SubscriptionStatus = StoreSchema<"StorefrontSubscriptionStatus">;
 
 /** Public plan card. Prices come from the published plan response. */
 export type PublicSubscriptionPlan = {
@@ -42,49 +46,11 @@ export type PlanProduct = {
   addedAt?: string | null;
 };
 
-export type SubscriptionSummary = {
-  id: string;
-  planId: string;
-  planCode: string;
-  planVersionId: string;
-  versionNumber: number;
-  amount: string;
-  shippingMode?: "INCLUDED" | "EXTRA_FIXED";
-  shippingAmount?: string;
-  monthlyTotal?: string;
-  currencyCode: string;
-  intervalUnit: string;
-  intervalCount: number;
-  selectionMode: SubscriptionSelectionMode;
-  audience?: SubscriptionAudience | null;
-  status: SubscriptionStatus;
-  billingEnabled: boolean;
-  nextBillingAt: string | null;
-  /** The next charge to show: while paused, the first billing day after the pause (null when open-ended). */
-  nextChargeAt?: string | null;
-  /** When it was cancelled or expired (null while open). */
-  cancelledAt?: string | null;
-  registeredAt: string;
-  planStatus: string;
-  /** The plan name the customer subscribed to (its version). */
-  planName?: string | null;
-  imageUrl?: string | null;
-  /** The subscription discount code given at sign-up (2026-12-01); null when none. */
-  discount?: SubscriptionDiscountTerms | null;
-  /** The next payment: its amount (after any discount still running) and which box it pays. */
-  nextCharge?: { amount: string; discountAmount: string; boxNumber: number } | null;
-};
+/** One subscription as the customer's list shows it (`/storefront/subscriptions/me` items). */
+export type SubscriptionSummary = StoreSchema<"StorefrontMySubscriptionDto">;
 
 /** A subscription discount code's terms: off the plan price of the first `boxCount` boxes. */
-export type SubscriptionDiscountTerms = {
-  code: string;
-  discountType: "PERCENTAGE" | "FIXED_AMOUNT";
-  discountValue: string;
-  maxDiscountAmount?: string | null;
-  boxCount: number;
-  /** Discounted boxes still to be paid. */
-  boxesLeft: number;
-};
+export type SubscriptionDiscountTerms = StoreSchema<"StorefrontSubscriptionDiscountDto">;
 
 /** What a subscription discount code gives on a plan (nothing is reserved until sign-up). */
 export type SubscriptionDiscountPreview = {
@@ -102,7 +68,7 @@ export type SubscriptionQueueItem = {
   variantId: string;
   productId?: string;
   sku: string;
-  name?: string;
+  name?: string | null;
   position: number;
   quantity: number;
   available?: boolean;
@@ -118,96 +84,18 @@ export type SubscriptionQueueView = {
   lockedThroughCycle: number;
 };
 
-export type ProvisionalPreview = {
-  provisional: boolean;
-  allocated: boolean;
-  source?: "SCHEDULE" | "PROVISIONAL_POOL";
-  variant: {
-    variantId: string;
-    productId: string;
-    sku: string;
-    name: string | null;
-  } | null;
-};
+export type ProvisionalPreview = StoreSchema<"StorefrontSubscriptionProvisionalPreviewDto">;
 
-export type SurpriseScheduleSnapshot = {
-  scheduleVersionId: string;
-  versionNumber: number;
-  audience: SubscriptionAudience | null;
-  pinned: boolean;
-  allocated: false;
-  provisional: true;
-  repeatsAfterMonth12: false;
-  months: Array<{
-    position: number;
-    variantId: string;
-    productId: string;
-    sku: string;
-    name?: string | null;
-    imageUrl?: string | null;
-  }>;
-};
+export type SurpriseScheduleSnapshot = StoreSchema<"StorefrontSubscriptionSurpriseScheduleDto">;
 
-export type SubscriptionBillingCycleView = {
-  cycleNumber: number;
-  status: string;
-  periodStart?: string | null;
-  periodEnd?: string | null;
-  dueAt?: string | null;
-  planAmount?: string;
-  shippingAmount?: string;
-  totalAmount?: string;
-  currencyCode?: string;
-  variantId?: string | null;
-  sku?: string | null;
-  /** The name of what this month held (the catalogue's; U127: also a fragrance from the wider pool). */
-  name?: string | null;
-  /** The photo of what this month held (from the backend; a fallback may not be in the year). */
-  imageUrl?: string | null;
-  /** The free gift this paid box carried (null: none). Upcoming months never carry one. */
-  gift?: { sku: string; name: string; reason?: string | null } | null;
-  orderId?: string | null;
-  orderNumber?: string | null;
-  orderStatus?: string | null;
-  fulfillmentStatus?: string | null;
-  shipmentStatus?: string | null;
-  trackingNumber?: string | null;
-  trackingUrl?: string | null;
-};
+/** One month of the agreement: what it held, its money and its box order's state (V23). */
+export type SubscriptionBillingCycleView = StoreSchema<"StorefrontSubscriptionCycleDto">;
 
 /** What the shopper may do now. The website shows each control from its flag only. */
-export type SubscriptionManagementActions = {
-  canPause: boolean;
-  canResume: boolean;
-  canSkip: boolean;
-  canCancel: boolean;
-  /** Send later boxes to another saved address (absent from an older backend: not offered). */
-  canChangeAddress?: boolean;
-  canReplacePaymentMethod: boolean;
-  canEditQueue: boolean;
-  canChangeMode: boolean;
-  canRetryPayment: boolean;
-  canAuthenticatePayment: boolean;
-  canContinueCheckout: boolean;
-  /**
-   * N5: what the customer may do themselves in this market (subscription settings). Absent from an
-   * older backend: pause and skip then work as before (next month, open-ended pause).
-   */
-  selfService?: SubscriptionSelfService | null;
-};
+export type SubscriptionManagementActions = StoreSchema<"StorefrontSubscriptionActionsDto">;
 
-/** N5: the customer's own actions and their limits; an action that is off shows "contact us". */
-export type SubscriptionSelfService = {
-  /**
-   * `options`: when each pause length would end, worked out by the backend on the subscription's
-   * own clock (a test clock's time in QA). The website never uses the browser's clock for these.
-   */
-  pause: { allowed: boolean; maxMonths: number; options?: { months: number; until: string }[] };
-  /** The months that can be skipped now, with the date each would have been charged. */
-  skip: { allowed: boolean; months: { cycleNumber: number; chargeAt: string }[] };
-  /** Day offsets the next charge may move by now (both 0 when it cannot move). */
-  moveDate: { allowed: boolean; minDays: number; maxDays: number };
-};
+/** N5: the customer's own actions and their limits, on the subscription's own clock. */
+export type SubscriptionSelfService = StoreSchema<"StorefrontSubscriptionSelfServiceDto">;
 
 /** N3: why the customer cancels (optional; the shopper may also write their own words). */
 export const SUBSCRIPTION_CANCEL_REASONS = [
@@ -220,126 +108,31 @@ export const SUBSCRIPTION_CANCEL_REASONS = [
 ] as const;
 export type SubscriptionCancelReason = (typeof SUBSCRIPTION_CANCEL_REASONS)[number];
 
-export type SubscriptionPaymentMethod = {
-  brand: string | null;
-  last4: string | null;
-  expiryMonth: number | null;
-  expiryYear: number | null;
-  status: string;
-  /** D201: the wallet the card was saved through (APPLE_PAY…); null for a card typed in. */
-  wallet?: string | null;
-  /** D201: the card as every page names it, per language: "Apple Pay · Visa •••• 4242". */
-  labels?: Readonly<Record<string, string>> | null;
-  /** The expiry month is over (on the agreement's clock): the card can no longer be charged. */
-  expired?: boolean;
-};
+export type SubscriptionPaymentMethod = StoreSchema<"StorefrontSubscriptionPaymentMethodDto">;
 
-export type PaymentRecoveryStatus =
-  | "NONE"
-  | "FAILED"
-  | "ACTION_REQUIRED"
-  | "PROCESSING"
-  | "RECONCILIATION_REQUIRED"
-  | "ORDER_RECOVERY"
-  | "RETRY_SCHEDULED";
+export type PaymentRecoveryStatus = StoreSchema<"StorefrontSubscriptionRecoveryStatus">;
 
 /** Codes only: the website words each status itself (no server prose). */
-export type SubscriptionPaymentRecovery = {
-  cycleNumber: number | null;
-  status: PaymentRecoveryStatus;
-  retryEligible: boolean;
-  customerActionRequired: boolean;
-  retriesRemaining: number | null;
-  nextAutomaticRetryAt: string | null;
-  /** Why the month's last attempt failed (FAILED / RETRY_SCHEDULED), as a code. */
-  failureReason?: PaymentFailureReason | null;
-};
+export type SubscriptionPaymentRecovery = StoreSchema<"StorefrontSubscriptionPaymentRecoveryDto">;
 
-export type PaymentFailureReason = "CARD_EXPIRED" | "CARD_DECLINED" | "INSUFFICIENT_FUNDS" | "CARD_UNAVAILABLE" | "OTHER";
+export type PaymentFailureReason = StoreSchema<"StorefrontSubscriptionFailureReason">;
 
-export type RenewalHeldReason =
-  | "CARD_UNUSABLE"
-  | "PRICE_SNAPSHOT_INVALID"
-  | "NO_ELIGIBLE_FRAGRANCE"
-  | "PAYMENT_ACTION_REQUIRED"
-  | "RETRIES_EXHAUSTED"
-  | "PAYMENT_PROVIDER_UNAVAILABLE"
-  /** D49: month 1 paid without a reusable card. */
-  | "NO_SAVED_CARD";
+export type RenewalHeldReason = StoreSchema<"StorefrontSubscriptionRenewalHeldReason">;
 
-export type SubscriptionRenewal = {
-  state: "SCHEDULED" | "RETRYING" | "HELD" | "NONE";
-  heldReason: string | null;
-  nextAttemptAt: string | null;
-};
+export type SubscriptionRenewal = StoreSchema<"StorefrontSubscriptionRenewalDto">;
 
-export type SubscriptionEvent = {
-  id: string;
-  eventType: string;
-  fromStatus: string | null;
-  toStatus: string | null;
-  /** Free text the actor typed: shown as text, never looked up as a key. */
-  reason: string | null;
-  createdAt: string;
-};
+/** D15: a box still to come, as the renewal engine will meet it. */
+export type SubscriptionUpcomingMonth = StoreSchema<"StorefrontSubscriptionUpcomingMonthDto">;
 
-/** D15: a box still to come, as the renewal engine will meet it (backend `upcomingMonths`). */
-export type SubscriptionUpcomingMonth = {
-  status: "UPCOMING" | "SKIPPED" | "PAUSED";
-  cycleNumber: number | null;
-  date: string;
-  /** The box's own photo from the backend (pool picks included). */
-  fragrance: { variantId: string; productId: string; sku: string; name: string | null; imageUrl?: string | null } | null;
-};
-
-export type SubscriptionDetail = SubscriptionSummary & {
-  billable: boolean;
-  queue: SubscriptionQueueItem[] | SubscriptionQueueView;
-  consent: { consentTextVersion: string; acceptedAt: string } | null;
-  customerAddressId?: string;
-  surpriseSchedule?: SurpriseScheduleSnapshot | null;
-  provisionalPreview?: ProvisionalPreview | null;
-  billingCycles?: SubscriptionBillingCycleView[];
-  /** D15: the coming boxes (dates, fragrance, paused or skipped), from the backend. */
-  upcomingMonths?: SubscriptionUpcomingMonth[];
-  /**
-   * F74: the agreement year the account shows (year 2 = months 13–24): the year of the next box,
-   * or of the last month recorded when none is to come.
-   */
-  planYear?: { number: number; firstCycle: number; lastCycle: number };
-  pausedAt?: string | null;
-  pauseReason?: string | null;
-  /** N5: when a customer pause ends by itself (null = open-ended). */
-  pauseUntil?: string | null;
-  resumedAt?: string | null;
-  renewalChargePending?: boolean;
-  paymentMethod?: SubscriptionPaymentMethod | null;
-  paymentRecovery?: SubscriptionPaymentRecovery | null;
-  renewal?: SubscriptionRenewal | null;
-  actions: SubscriptionManagementActions;
-  events?: SubscriptionEvent[];
-  /** "Now" for this subscription on the server (its test clock in QA): date rules use this. */
-  clockNow?: string | null;
-  /** QA test clocks only (never in production): the clock this subscription runs on. */
-  testClock?: SubscriptionTestClock | null;
-};
+/** One subscription on the account page (`/storefront/subscriptions/{id}`). */
+export type SubscriptionDetail = StoreSchema<"StorefrontSubscriptionAgreementDto">;
 
 /** A QA test clock: every date shown for the subscription is on this clock, not real time. */
-export type SubscriptionTestClock = {
-  id: string;
-  name: string;
-  /** The clock's time (ISO). */
-  at: string;
-};
+export type SubscriptionTestClock = StoreSchema<"StorefrontSubscriptionTestClockDto">;
 
 /** `GET /storefront/subscriptions/me` with the customer's clock. */
-export type MySubscriptionsView = {
-  items: SubscriptionSummary[];
-  clockNow?: string | null;
-  testClock?: SubscriptionTestClock | null;
-};
+export type MySubscriptionsView = StoreSchema<"StorefrontMySubscriptionsDto">;
 
-/** `GET /storefront/subscription-settings`: the effective settings of the market this address serves. */
 export type StorefrontSubscriptionSettings = {
   /** New sign-ups (plans, consent, register, checkout). Existing subscribers keep managing when off. */
   enabled: boolean;

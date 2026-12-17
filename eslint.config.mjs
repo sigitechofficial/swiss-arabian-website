@@ -14,6 +14,8 @@ const eslintConfig = defineConfig([
     "next-env.d.ts",
     "v5/**",
     "scripts/**",
+    // Other companies' own scripts, kept exactly as they ship them (Paymob Pixel).
+    "public/assets/payments/**",
   ]),
   {
     rules: {

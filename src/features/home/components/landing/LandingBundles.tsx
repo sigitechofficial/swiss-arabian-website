@@ -1,5 +1,6 @@
 "use client";
 
+import { revealOnScroll } from "@/lib/motion/revealOnScroll";
 import { contentOr } from "@/lib/i18n/ContentLanguage";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import { stripHtml } from "@/features/catalog/utils/catalogHtml";
@@ -162,6 +163,7 @@ export function LandingBundles({
 
   return (
     <section
+      ref={revealOnScroll}
       className={bundleSection}
       id="campaign"
       data-open={open ? "true" : "false"}
@@ -184,7 +186,7 @@ export function LandingBundles({
         />
       </picture>
       <div className={bundleScrim} aria-hidden="true" />
-      <div className={bundleContent}>
+      <div className={bundleContent} data-reveal>
         <p className={visuallyHidden}>{contentOr(eyebrow, null)}</p>
         <p className={visuallyHidden} id="campaign-heading">
           {contentOr(heading, null)}
@@ -251,7 +253,7 @@ export function LandingBundles({
                   ) : null}
                   <span className={shopPrice}>
                     {/* This shopper's price (list, markdown, automatic discount: the one rule, D56). */}
-                    <ShopperPrice product={product} unavailable={t("cart.unavailable.UNAVAILABLE")} className="ms-[6px]" />
+                    <ShopperPrice product={product} unavailable={t("cart.unavailable.UNAVAILABLE")} />
                   </span>
                 </span>
               </LocaleLink>

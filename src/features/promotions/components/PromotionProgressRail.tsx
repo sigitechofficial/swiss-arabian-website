@@ -217,7 +217,7 @@ export function PromotionProgressRail({
         ) : null}
         {view.giftUnlocked && giftNames.length > 0 ? (
           // QA-128 (owner: "I got a free gift but the UI or wording didn't reflect it").
-          <p className={`m-0 flex items-center gap-1.5 font-sans text-label font-medium text-copper ${progress.primary || note ? "mt-2" : ""}`}>
+          <p className={`m-0 flex items-start gap-2 font-sans text-label font-medium text-copper [&_svg]:mt-[0.12em] [&_svg]:size-4 ${progress.primary || note ? "mt-2" : ""}`}>
             <RewardMarkIcon type="FREE_GIFT" done={false} />
             <GiftUnlockedLine t={t} hasOwn={hasOwn} names={giftNames} />
           </p>
@@ -513,7 +513,7 @@ function RewardMarkIcon({ type, done }: { type?: string; done: boolean }) {
   const stroke = done ? "#fff" : "currentColor";
   if (type === "FREE_GIFT") {
     return (
-      <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true">
+      <svg className="shrink-0" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true">
         <rect
           x="1.5"
           y="5"
@@ -535,7 +535,7 @@ function RewardMarkIcon({ type, done }: { type?: string; done: boolean }) {
   }
   if (type === "FREE_SHIPPING") {
     return (
-      <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true">
+      <svg className="shrink-0" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true">
         <path
           d="M1 7.5V4.5h6.2v3M7.2 5.2h2.1L11 7.2v1.8H1"
           fill="none"
@@ -552,7 +552,7 @@ function RewardMarkIcon({ type, done }: { type?: string; done: boolean }) {
   }
   if (type === "FIXED_AMOUNT") {
     return (
-      <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true">
+      <svg className="shrink-0" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true">
         <path
           d="M2 7.2 7.2 2l2.6 2.6L4.6 9.8 2 7.2z"
           fill="none"

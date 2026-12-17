@@ -728,8 +728,7 @@ function SubscriptionCheckout({ planCode, context }: { planCode: string; context
                 orderState={checkout.orderState}
                 orderNumber={checkout.orderNumber}
                 orderId={checkout.orderId}
-                orderStatus={checkout.orderStatus}
-                fulfillmentStatus={checkout.fulfillmentStatus}
+                customerState={checkout.customerState}
               />
               {savedAgreement.data ? <SubscriptionMonthlyTracker detail={savedAgreement.data} /> : null}
             </div>

@@ -13,6 +13,7 @@ import { SapilLink } from "../shared/SapilLink";
 import type { SapilLogo } from "./SapilHeader";
 import type { FooterColumn } from "./shellData";
 import { BusyLabel } from "@/components/ui/BusyContent";
+import { FloatingButtonSpace } from "@/components/layout/FloatingButtonSpace";
 
 export type SapilFooterViewProps = {
   logo: SapilLogo;
@@ -161,6 +162,7 @@ export function SapilFooterView({
           {legalEnd}
         </div>
       </Wrap>
+      <FloatingButtonSpace />
     </footer>
   );
 }

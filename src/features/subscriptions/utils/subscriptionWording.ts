@@ -18,60 +18,6 @@ import type {
 /** Formats an ISO date the way the page shows dates (market time zone, page language). */
 export type DateWording = (iso: string) => string;
 
-export const SUBSCRIPTION_EVENT_TYPES = [
-  "REGISTERED",
-  "SELECTION_UPDATED",
-  "MODE_CHANGED",
-  "QUEUE_UPDATED",
-  "CANCELLED",
-  "ACTIVATED",
-  "PAUSED",
-  "RESUMED",
-  "SKIPPED",
-  "PAYMENT_SUCCEEDED",
-  "PAYMENT_FAILED",
-  "PAYMENT_ACTION_REQUIRED",
-  "PAYMENT_METHOD_CHANGED",
-  "RETRY_SCHEDULED",
-  "RETRIES_EXHAUSTED",
-  "RENEWAL_HELD",
-  "RENEWAL_RELEASED",
-  "ADMIN_ORDER_PLACED",
-  "EXPIRED",
-] as const;
-
-export type SubscriptionEventType = (typeof SUBSCRIPTION_EVENT_TYPES)[number];
-
-const EVENT_LABELS: Record<SubscriptionEventType, MessageKey> = {
-  REGISTERED: "subs.event.registered",
-  SELECTION_UPDATED: "subs.event.selectionUpdated",
-  MODE_CHANGED: "subs.event.modeChanged",
-  QUEUE_UPDATED: "subs.event.queueUpdated",
-  CANCELLED: "subs.event.cancelled",
-  ACTIVATED: "subs.event.activated",
-  PAUSED: "subs.event.paused",
-  RESUMED: "subs.event.resumed",
-  SKIPPED: "subs.event.skipped",
-  PAYMENT_SUCCEEDED: "subs.event.paymentSucceeded",
-  PAYMENT_FAILED: "subs.event.paymentFailed",
-  PAYMENT_ACTION_REQUIRED: "subs.event.paymentActionRequired",
-  PAYMENT_METHOD_CHANGED: "subs.event.paymentMethodChanged",
-  RETRY_SCHEDULED: "subs.event.retryScheduled",
-  RETRIES_EXHAUSTED: "subs.event.retriesExhausted",
-  RENEWAL_HELD: "subs.event.renewalHeld",
-  RENEWAL_RELEASED: "subs.event.renewalReleased",
-  ADMIN_ORDER_PLACED: "subs.event.adminOrderPlaced",
-  EXPIRED: "subs.event.expired",
-};
-
-function isEventType(value: string): value is SubscriptionEventType {
-  return Object.hasOwn(EVENT_LABELS, value);
-}
-
-export function subscriptionEventLabel(eventType: string, t: Translator): string {
-  return t(isEventType(eventType) ? EVENT_LABELS[eventType] : "subs.event.other");
-}
-
 export const RENEWAL_HELD_REASONS = [
   "CARD_UNUSABLE",
   "PRICE_SNAPSHOT_INVALID",

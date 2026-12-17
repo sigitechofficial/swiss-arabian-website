@@ -1,3 +1,4 @@
+import type { StoreSchema } from "@/lib/api/storeApi";
 import { apiGet, apiPost, apiPut } from "@/lib/api/apiClient";
 import { ApiClientError, CLIENT_ERROR_CODES } from "@/lib/api/apiError";
 import type { DeliveryMethodOption } from "@/features/checkout/types/checkout";
@@ -236,49 +237,10 @@ export async function changeSelectionMode(
   );
 }
 
-export type SubscriptionCheckoutState =
-  | "NOT_STARTED"
-  | "PROCESSING"
-  | "REQUIRES_CUSTOMER_ACTION"
-  | "FAILED"
-  | "RECONCILIATION_REQUIRED"
-  | "SUCCESS";
+export type SubscriptionCheckoutState = StoreSchema<"StorefrontSubscriptionPaymentState">;
 
-export type SubscriptionCheckoutView = {
-  subscriptionId: string;
-  cycleReference: string | null;
-  chargeMode: string | null;
-  status: string;
-  billingEnabled: boolean;
-  currencyCode: string;
-  amount: string;
-  shippingAmount: string;
-  monthlyTotal: string;
-  /** The discount code's amount off the first box (null until the first month is claimed). */
-  discountAmount?: string | null;
-  /** The market payment account's key, whatever its mode. Used as given (never filtered by prefix). */
-  publishableKey: string | null;
-  /** The provider of the market's subscription payment account. */
-  providerCode: string;
-  /** What the shopper does to pay (see `CustomerPaymentStep`). */
-  customerPaymentStep?: CustomerPaymentStep;
-  /** The account's mode, shown to the shopper as a test-payment notice. */
-  testMode: boolean;
-  clientSecret: string | null;
-  /** The gateway's own page for the first payment (`REDIRECT` only, D170). */
-  redirectUrl?: string | null;
-  paymentState: SubscriptionCheckoutState;
-  /**
-   * The first payment failed before the provider created it (no money could move): the
-   * shopper's next submit starts it again. Absent on an older backend (treated as false).
-   */
-  canRetryPayment?: boolean;
-  orderId?: string | null;
-  orderNumber?: string | null;
-  orderStatus?: string | null;
-  fulfillmentStatus?: string | null;
-  orderState?: "CONFIRMED" | "PENDING" | "NONE" | null;
-};
+/** The first subscription checkout (`/storefront/subscriptions/{id}/checkout`), as the backend publishes it (J7). */
+export type SubscriptionCheckoutView = StoreSchema<"StorefrontSubscriptionCheckoutDto">;
 
 export type BeginSubscriptionCheckoutBody = {
   zoneCode: string;
@@ -386,7 +348,7 @@ export async function confirmSubscriptionPaymentMethod(
  * `redirectUrl`, then back to this website, D170) or `NONE` (the provider confirms on the server,
  * e.g. the dev-only test payment; no card form is shown).
  */
-export type CustomerPaymentStep = "CARD_FORM" | "REDIRECT" | "NONE";
+export type CustomerPaymentStep = StoreSchema<"StorefrontSubscriptionPaymentStep">;
 
 export type SubscriptionPaymentMethodSetup = {
   subscriptionId: string;

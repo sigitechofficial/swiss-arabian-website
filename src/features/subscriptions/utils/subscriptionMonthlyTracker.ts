@@ -7,6 +7,7 @@ import type {
 import { DEFAULT_LOCALE, intlLocale } from "@/lib/i18n/locales";
 import { englishTranslator, type MessageKey, type Translator } from "@/lib/i18n/messages";
 import { queueRows } from "./subscriptionRules";
+import type { CustomerOrderState } from "@/features/orders/utils/orderStatus";
 
 export type TrackerPaymentStatus =
   | "UPCOMING"
@@ -24,7 +25,10 @@ export type TrackerDeliveryStatus =
   | "MANUAL_REVIEW"
   | "PROCESSING"
   | "SHIPPED"
-  | "DELIVERED";
+  | "DELIVERED"
+  | "CANCELLED"
+  | "REFUNDED"
+  | "NOT_DELIVERED";
 
 export type SubscriptionCycleSnapshot = {
   cycleNumber: number;
@@ -38,8 +42,8 @@ export type SubscriptionCycleSnapshot = {
   gift?: { sku: string; name: string } | null;
   orderId?: string | null;
   orderNumber?: string | null;
-  orderStatus?: string | null;
-  fulfillmentStatus?: string | null;
+  /** Where the box's order is for its customer (server's shared rule, verification V23). */
+  customerState?: CustomerOrderState | null;
   shipmentStatus?: string | null;
   trackingNumber?: string | null;
   trackingUrl?: string | null;
@@ -75,6 +79,45 @@ export const TRACKER_PAYMENT_LABEL: Record<TrackerPaymentStatus, MessageKey> = {
   PAUSED: "subs.text.pausedMonth",
 };
 
+/** A box whose order left the delivery path (cancelled, refunded, never delivered): not on its way (V23). */
+export const BOX_OFF_DELIVERY_PATH: ReadonlySet<TrackerDeliveryStatus> = new Set([
+  "CANCELLED",
+  "REFUNDED",
+  "NOT_DELIVERED",
+]);
+
+/**
+ * Where an ordered box is, read only from its delivery (the order's customer state, V23): the
+ * month list, the current-box card and the year's counts all use this, so they never disagree
+ * (J-UX3). `PREPARING`: ordered, not yet with the courier. `WITH_COURIER`: handed over, not
+ * delivered. `null`: no order yet (a month still to come, skipped or paused).
+ */
+export type BoxStage = "PREPARING" | "WITH_COURIER" | "DELIVERED" | "OFF_PATH";
+
+export function boxStage(row: { orderId?: string | null; delivery: TrackerDeliveryStatus }): BoxStage | null {
+  if (row.delivery === "DELIVERED") return "DELIVERED";
+  if (BOX_OFF_DELIVERY_PATH.has(row.delivery)) return "OFF_PATH";
+  if (row.delivery === "SHIPPED") return "WITH_COURIER";
+  return row.orderId ? "PREPARING" : null;
+}
+
+/**
+ * The words for an ordered box's stage: the month's chip and the current-box card say the same
+ * thing (J-UX3). A box off the delivery path says why (V23).
+ */
+export function boxStageLabelKey(row: { delivery: TrackerDeliveryStatus }, stage: BoxStage): MessageKey {
+  if (stage === "DELIVERED") return "subs.text.delivered";
+  if (stage === "WITH_COURIER") return "subs.text.shipped";
+  if (stage === "OFF_PATH") return TRACKER_DELIVERY_LABEL[row.delivery];
+  return "subs.tracker.notDelivered";
+}
+
+/** The box still coming (being prepared or with the courier): the account's current-box card. */
+export function boxStillComing(row: { orderId?: string | null; delivery: TrackerDeliveryStatus }): boolean {
+  const stage = boxStage(row);
+  return stage === "PREPARING" || stage === "WITH_COURIER";
+}
+
 /** Message keys for each month's delivery state. */
 export const TRACKER_DELIVERY_LABEL: Record<TrackerDeliveryStatus, MessageKey> = {
   NOT_CREATED: "subs.text.orderNotCreated",
@@ -83,6 +126,9 @@ export const TRACKER_DELIVERY_LABEL: Record<TrackerDeliveryStatus, MessageKey> =
   PROCESSING: "subs.text.processing",
   SHIPPED: "subs.text.shipped",
   DELIVERED: "subs.text.delivered",
+  CANCELLED: "subs.text.boxCancelled",
+  REFUNDED: "subs.text.boxRefunded",
+  NOT_DELIVERED: "subs.text.boxNotDelivered",
 };
 
 const PAYMENT_FROM_CYCLE: Record<string, TrackerPaymentStatus> = {
@@ -108,8 +154,7 @@ export function subscriptionCheckoutOrderPresentation(
     orderState?: "CONFIRMED" | "PENDING" | "NONE" | null;
     orderId?: string | null;
     orderNumber?: string | null;
-    orderStatus?: string | null;
-    fulfillmentStatus?: string | null;
+    customerState?: CustomerOrderState | null;
     shipmentStatus?: string | null;
   },
   t: Translator = englishTranslator,
@@ -128,8 +173,7 @@ export function subscriptionCheckoutOrderPresentation(
     status: "PAID",
     orderId,
     orderNumber,
-    orderStatus: input.orderStatus,
-    fulfillmentStatus: input.fulfillmentStatus,
+    customerState: input.customerState,
     shipmentStatus: input.shipmentStatus,
   });
   return {
@@ -176,7 +220,7 @@ function fragranceName(item: SubscriptionQueueItem | undefined): string | null {
 function plannedMonth(
   mode: SubscriptionSelectionMode,
   queue: SubscriptionQueueItem[],
-  schedule: SubscriptionDetail["surpriseSchedule"],
+  schedule: SubscriptionDetail["surpriseSchedule"] | undefined,
   month: number,
 ): { fragrance: string | null; imageUrl: string | null } {
   if (mode === "QUEUE") {
@@ -203,21 +247,33 @@ function deliveryFromCycle(cycle: SubscriptionCycleSnapshot | undefined): Tracke
     const payment = paymentFromCycle(cycle?.status);
     return cycle && payment === "PAID" ? "ORDER_PENDING" : "NOT_CREATED";
   }
-  const order = cycle?.orderStatus?.toUpperCase() ?? "";
-  const fulfillment = cycle?.fulfillmentStatus?.toUpperCase() ?? "";
-  const shipment = cycle?.shipmentStatus?.toUpperCase() ?? "";
-  if (order === "MANUAL_REVIEW") return "MANUAL_REVIEW";
-  if (order === "DELIVERED" || fulfillment === "FULFILLED" || shipment === "DELIVERED") return "DELIVERED";
-  if (
-    order === "SHIPMENT_CREATED" ||
-    order === "IN_TRANSIT" ||
-    shipment === "IN_TRANSIT" ||
-    shipment === "SHIPPED" ||
-    shipment === "OUT_FOR_DELIVERY" ||
-    shipment === "PICKED_UP"
-  ) {
-    return "SHIPPED";
+  return deliveryFromCustomerState(cycle?.customerState);
+}
+
+/**
+ * The box's delivery from the server's customer view of its order (verification V23): the same
+ * rule as every order page. Handed to the courier is "Shipped"; "Delivered" only when the courier
+ * proved it (step 4). An order that left the delivery path says why.
+ */
+function deliveryFromCustomerState(state: CustomerOrderState | null | undefined): TrackerDeliveryStatus {
+  if (!state) return "PROCESSING";
+  switch (state.stopped) {
+    // Refunded only once the money is back; while the refund is still to come, the box is cancelled.
+    case "CANCELLED":
+    case "FAILED":
+    case "REFUND_PENDING":
+      return "CANCELLED";
+    case "REFUNDED":
+      return "REFUNDED";
+    case "REVIEW":
+      return "MANUAL_REVIEW";
+    case "OTHER":
+      return "NOT_DELIVERED";
+    default:
+      break;
   }
+  if (state.progressStep === 4) return "DELIVERED";
+  if (state.progressStep === 3) return "SHIPPED";
   return "PROCESSING";
 }
 
@@ -282,7 +338,7 @@ export function monthNameOf(iso: string, locale: string = DEFAULT_LOCALE, timeZo
 
 function catalogueItem(
   queue: SubscriptionQueueItem[],
-  schedule: SubscriptionDetail["surpriseSchedule"],
+  schedule: SubscriptionDetail["surpriseSchedule"] | undefined,
   ref: { variantId?: string | null; sku?: string | null },
 ): { name: string | null; imageUrl: string | null } | null {
   const match = (item: { variantId?: string | null; sku?: string | null }) =>
@@ -372,11 +428,16 @@ export function buildMonthsFromUpcoming(input: {
   return [...recorded, ...coming].map((row, index) => ({ month: index + 1, ...row }));
 }
 
+/** What the month list reads of an agreement; its months may come from a fresher read (the tracker's). */
+export type AgreementMonthsInput = Pick<
+  SubscriptionDetail,
+  "selectionMode" | "status" | "billingEnabled" | "nextBillingAt" | "nextChargeAt" | "registeredAt" | "queue" | "surpriseSchedule" | "upcomingMonths" | "planYear"
+> & {
+  billingCycles?: Array<SubscriptionCycleSnapshot & { periodStart?: string | null; variantId?: string | null }>;
+};
+
 export function monthsFromAgreement(
-  detail: Pick<
-    SubscriptionDetail,
-    "selectionMode" | "status" | "billingEnabled" | "nextBillingAt" | "nextChargeAt" | "registeredAt" | "queue" | "surpriseSchedule" | "billingCycles" | "upcomingMonths" | "planYear"
-  >,
+  detail: AgreementMonthsInput,
   locale: string,
   /** The market's time zone (F69: required, so a caller can't fall back to UTC month names). */
   timeZone: string,
@@ -397,8 +458,9 @@ export function monthsFromAgreement(
     mode: detail.selectionMode,
     status: detail.status,
     billingEnabled: detail.billingEnabled,
-    // The next charge (after the pause, while paused), not the stored billing day.
-    nextBillingAt: detail.nextChargeAt !== undefined ? detail.nextChargeAt : detail.nextBillingAt,
+    // The next charge (after the pause, while paused), not the stored billing day; the agreement
+    // answer always carries it (J7).
+    nextBillingAt: detail.nextChargeAt,
     registeredAt: detail.registeredAt,
     queue: queueRows(detail.queue),
     surpriseSchedule: detail.surpriseSchedule,

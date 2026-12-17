@@ -4,7 +4,8 @@ import { tapAreaOverlay } from "@/styles/tapArea";
 
 const play = "group-data-[reveal=play]:";
 
-export const pdpHero = "group relative flex items-start pt-3 pb-0";
+/** The design's stage behind the product (`--pdp-stage`); a brand without it keeps the page's own colour. */
+export const pdpHero = "group relative flex items-start bg-(image:--pdp-stage) pt-3 pb-[clamp(2rem,3.5vw,3rem)]";
 
 export const pdpSplit =
   "grid w-full grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] items-start gap-[clamp(1.5rem,4vw,4rem)] max-[1023px]:grid-cols-1 max-[1023px]:gap-8";
@@ -80,8 +81,9 @@ export const thumbImg = "block h-full w-full object-cover";
 export const thumbsNext =
   "mt-[-0.35rem] flex size-7 flex-none cursor-pointer items-center justify-center rounded-full border border-[rgb(36_31_27/0.12)] bg-[rgb(255_252_247/0.72)] p-0 text-[var(--ink,#241f1b)]! shadow-[0_4px_12px_rgb(70_45_25/0.08)] hover:border-copper! hover:text-copper! focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-copper [&_svg]:size-4";
 
+/** Short laptop screens: slightly tighter down to the buy row, so "Add to bag" shows when the page opens. */
 export const pdpPanel =
-  "relative z-[3] flex max-w-[34rem] flex-col gap-4 text-[#2a201a] max-[1023px]:max-w-none";
+  "relative z-[3] flex max-w-[34rem] flex-col gap-4 [@media_(min-width:1024px)_and_(max-height:700px)]:gap-3 text-[#2a201a] max-[1023px]:max-w-none";
 
 const pdpNameSize =
   "m-0 text-[clamp(1.5rem,2.4vw,2rem)] leading-[1.08] font-normal tracking-[-0.01em] text-[#2a201a]";
@@ -91,7 +93,7 @@ export const pdpName = `${pdpNameSize} font-[family-name:var(--font-display)]`;
 export const pdpFormat = "m-0 text-body text-[#6f6152]";
 
 export const pdpRating =
-  "mb-[0.7rem] inline-flex items-center gap-2 text-caption text-[#6f6152] no-underline hover:text-copper [&_strong]:font-semibold [&_strong]:text-[#2a201a]";
+  "mb-[0.7rem] [@media_(min-width:1024px)_and_(max-height:700px)]:mb-0 inline-flex items-center gap-2 text-caption text-[#6f6152] no-underline hover:text-copper [&_strong]:font-semibold [&_strong]:text-[#2a201a]";
 
 export const pdpChips = "m-0 flex list-none flex-wrap gap-2 p-0";
 
@@ -103,7 +105,7 @@ export const pdpDot = "size-[9px] flex-none rounded-full";
 export const pdpPromises = "m-0 list-none p-0";
 
 export const pdpPromise =
-  "flex items-start gap-[0.625rem] py-[0.45rem] text-label text-[#6f6152] [&_strong]:text-[#2a201a] [&_svg]:size-5 [&_svg]:shrink-0 [&_svg]:text-copper";
+  "flex items-start gap-[0.625rem] py-[0.45rem] [@media_(min-width:1024px)_and_(max-height:700px)]:py-1 text-label text-[#6f6152] [&_strong]:text-[#2a201a] [&_svg]:size-5 [&_svg]:shrink-0 [&_svg]:text-copper";
 
 export const pdpStatus = "m-0 min-h-5 text-label text-copper";
 
@@ -180,23 +182,19 @@ export const compMark =
   "w-[1em] flex-none text-body-lg leading-none font-normal text-[var(--ink,#241f1b)] before:content-['+'] group-aria-expanded:before:content-['-']";
 
 export const compPanel =
-  "block max-[767px]:pb-4 [&_p]:m-0 [&_p]:text-base [&_p]:leading-[1.75] [&_p]:text-[var(--ink-2,#5b5148)]";
+  "block max-[767px]:pb-4 [&>p]:m-0 [&>p]:text-base [&>p]:leading-[1.75] [&>p]:text-[var(--ink-2,#5b5148)]";
 
+/** The design's notes: level and names per layer; on phones the level sits above the names. */
 export const notes = "m-0 list-none p-0";
 
 export const notesRow =
-  "grid grid-cols-[5rem_minmax(0,1fr)] items-baseline gap-x-6 gap-y-1 border-t border-[var(--line,#d9ccb4)] py-3 first:border-t-0 [&_p]:m-0";
+  "grid grid-cols-[5rem_minmax(0,1fr)] items-baseline gap-x-6 gap-y-1 border-t border-[var(--line,#d9ccb4)] py-4 max-[767px]:grid-cols-1 max-[767px]:first:border-t-0 [&_p]:m-0";
 
 export const notesLevel =
   "text-caption font-semibold tracking-[0.16em] text-copper uppercase";
 
 export const notesNames =
   "font-[family-name:var(--font-display)] text-[clamp(1.125rem,1.7vw,1.5rem)] tracking-[-0.01em] text-[var(--ink,#241f1b)]";
-
-export const notesBar =
-  "relative col-start-2 mt-2 h-0.5 bg-[rgb(27_22_16/0.1)] after:absolute after:inset-y-0 after:start-0 after:w-[var(--bar,50%)] after:bg-copper after:content-['']";
-
-export const notesKey = "mt-3 text-caption text-[var(--ink-2,#5b5148)]";
 
 export const specs =
   "m-0 p-0 [&_dt]:m-0 [&_dt]:text-caption [&_dt]:font-semibold [&_dt]:tracking-[0.14em] [&_dt]:text-copper [&_dt]:uppercase [&_dd]:m-0 [&_dd]:text-end [&_dd]:text-body [&_dd]:text-[var(--ink,#241f1b)]";
@@ -313,40 +311,11 @@ export const videoExpand = `${videoBtn} bottom-1.5 start-1.5`;
 /* ── Pay-in-4 boxes (Tabby, Tamara) and their dialog ───────────────────────── */
 
 /** One card: the offer and its four-step schedule on top, a button per provider underneath. */
-export const pdpPay =
-  "overflow-hidden rounded-[14px] border border-[var(--line,#d9ccb4)] bg-white";
+/** One provider's line above the buy row, the same box as Tabby's own snippet. */
+export const pdpPayLine =
+  "flex min-h-14 w-full cursor-pointer items-center gap-4 rounded-[8px] border border-[var(--line,#d9ccb4)] bg-white px-4 py-3 text-start text-label leading-[1.4] text-[#2a201a] transition-colors duration-200 hover:border-[var(--copper,#8c4435)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--copper,#8c4435)]";
 
-export const pdpPayHead =
-  "flex flex-col gap-4 px-[18px] pt-4 pb-[18px] max-[380px]:px-3.5";
-
-export const pdpPayTop = "flex items-start justify-between gap-3";
-
-export const pdpPayEyebrow =
-  "m-0 text-caption leading-none font-semibold tracking-[0.18em] text-[var(--copper,#8c4435)] uppercase";
-
-export const pdpPayOffer =
-  "m-0 mt-2 text-body-sm leading-[1.3] text-[#6f6152] [&_strong]:text-title-sm [&_strong]:font-semibold [&_strong]:text-[#2a201a]";
-
-export const pdpPayBadge =
-  "shrink-0 rounded-full bg-[rgb(140_68_53/0.09)] px-2.5 py-[5px] text-caption leading-none font-semibold tracking-[0.04em] whitespace-nowrap text-[var(--copper-deep,#6d3428)]";
-
-/** Four steps on a hairline: the ring fills a quarter at a time, today's step is in ink. */
-export const pdpPayTrack = "m-0 grid list-none grid-cols-4 p-0";
-
-export const pdpPayTrackStep =
-  "relative flex flex-col items-start gap-2 text-caption leading-none whitespace-nowrap text-[#6f6152] after:absolute after:start-[26px] after:end-1.5 after:top-[10px] after:h-px after:bg-[var(--line,#d9ccb4)] last:after:hidden data-[now=true]:font-semibold data-[now=true]:text-[#2a201a] max-[380px]:text-caption";
-
-export const pdpPayTrackRing = "size-5 rounded-full";
-
-export const pdpPayFoot =
-  "grid grid-cols-2 border-t border-[var(--line,#d9ccb4)] bg-[#fbf7f0] max-[380px]:grid-cols-1";
-
-/** One provider: its mark, then the way into its dialog. */
-export const pdpPayBtn =
-  "group/pay flex cursor-pointer items-center justify-between gap-2 border-0 bg-transparent px-[18px] py-3 transition-colors duration-200 hover:bg-[rgb(140_68_53/0.07)] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[var(--copper,#8c4435)] max-[380px]:px-3.5 [&+&]:border-s [&+&]:border-[var(--line,#d9ccb4)] max-[380px]:[&+&]:border-s-0 max-[380px]:[&+&]:border-t";
-
-export const pdpPayBtnMore =
-  "inline-flex items-center gap-0.5 text-caption leading-none font-medium whitespace-nowrap text-[var(--copper,#8c4435)] underline-offset-[3px] group-hover/pay:text-[var(--copper-deep,#6d3428)] group-hover/pay:underline [&_svg]:transition-transform [&_svg]:duration-200 group-hover/pay:[&_svg]:translate-x-0.5 rtl:[&_svg]:rotate-180";
+export const pdpPayLineMore = "whitespace-nowrap underline underline-offset-[3px]";
 
 const pdpPayMark =
   "inline-flex h-7 shrink-0 items-center justify-center rounded-md px-2.5 text-body-sm leading-none font-extrabold tracking-[-0.02em] lowercase select-none";

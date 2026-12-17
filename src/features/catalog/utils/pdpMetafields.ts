@@ -46,6 +46,21 @@ export function pyramidFromMetafields(
   return rows;
 }
 
+/**
+ * The product's notes text, unless it only lists the pyramid's notes again (imported products
+ * carry "Top Note: … Base Note: …" there): the rows above already say it.
+ */
+export function notesBlurb(
+  metafields: StorefrontPdpMetafields | null | undefined,
+): string | undefined {
+  const blurb = text(metafields?.fragrance_notes);
+  if (!blurb) return undefined;
+  const rows = pyramidFromMetafields(metafields);
+  const plain = (value: string) => value.toLowerCase().replace(/\s+/g, " ");
+  const repeats = rows.length > 0 && rows.every((row) => plain(blurb).includes(plain(row.names)));
+  return repeats ? undefined : blurb;
+}
+
 export function familyChips(
   metafields: StorefrontPdpMetafields | null | undefined,
 ): string[] {
@@ -63,7 +78,7 @@ export function noteNames(value: string | null | undefined): string[] {
   const raw = text(value);
   if (!raw) return [];
   return raw
-    .split(/[,/|·•]/)
+    .split(/[,،/|·•]/)
     .map((part) => part.trim())
     .filter(Boolean);
 }

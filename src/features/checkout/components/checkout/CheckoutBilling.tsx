@@ -8,6 +8,7 @@ import { PlacesAddressInput } from "@/lib/google/PlacesAddressInput";
 import type { ParsedStreetAddress } from "@/lib/google/parseGooglePlace";
 import {cbox, cboxBody, cboxGrid, cboxHead, fld, fldCheck, fldFull, fldHint, fldSelectLabel, fldSelectRoot, fldSelectTrigger} from "@/styles/checkoutChrome";
 import { Select } from "@/components/ui/select/Select";
+import { FieldErrorText, fieldErrorId, fieldErrorProps, useFieldErrorMap } from "./FieldErrors";
 import type { AddressFields } from "../../utils/addressSnapshot";
 
 type FieldBind = {
@@ -41,6 +42,9 @@ export function CheckoutBilling({
 }: CheckoutBillingProps) {
   const t = useShopCopy();
   const region = regionSet ? regionSetLabels(regionSet, t) : null;
+  // Fields Place order found incomplete: text under each, tied to its control (as in delivery).
+  const errorsByName = useFieldErrorMap();
+  const err = (name: string) => fieldErrorProps(errorsByName, name);
   return (
     <section className={cbox}>
       <header className={cboxHead}>
@@ -61,7 +65,8 @@ export function CheckoutBilling({
           <div className={cboxGrid} id="billing-fields">
             <label className={fldFull}>
               <span>{t("checkout.form.billingName")}</span>
-              <input type="text" name="billName" required autoComplete="billing name" {...bind("fullName")} />
+              <input type="text" name="billName" required autoComplete="billing name" {...bind("fullName")} {...err("billName")} />
+              <FieldErrorText name="billName" />
             </label>
             <label className={fldFull}>
               <span>{t("checkout.form.billingAddress1")}</span>
@@ -69,12 +74,14 @@ export function CheckoutBilling({
                 name="billAddr1"
                 required
                 minLength={3}
+                {...err("billAddr1")}
                 placeholder={t("address.streetPlaceholder")}
                 value={billing.address1}
                 countryCode={countryCode}
                 onChange={onAddress1}
                 onResolved={onPlace}
               />
+              <FieldErrorText name="billAddr1" />
             </label>
             <label className={fldFull}>
               <span>
@@ -84,9 +91,11 @@ export function CheckoutBilling({
             </label>
             <label className={fld}>
               <span>{t("address.city")}</span>
-              <input type="text" name="billCity" required autoComplete="billing address-level2" {...bind("city")} />
+              <input type="text" name="billCity" required autoComplete="billing address-level2" {...bind("city")} {...err("billCity")} />
+              <FieldErrorText name="billCity" />
             </label>
             {regionSet ? (
+              <div className="flex min-w-0 flex-col gap-1.5">
               <Select
                 label={region?.label ?? t("address.kind.region")}
                 placeholder={region?.placeholder ?? t("address.kind.regionSelect")}
@@ -102,7 +111,11 @@ export function CheckoutBilling({
                 className={fldSelectRoot}
                 labelClassName={fldSelectLabel}
                 triggerClassName={fldSelectTrigger}
+                invalid={Boolean(errorsByName["billEmirate"])}
+                describedBy={errorsByName["billEmirate"] ? fieldErrorId("billEmirate") : undefined}
               />
+              <FieldErrorText name="billEmirate" />
+              </div>
             ) : (
               <label className={fld}>
                 <span>

@@ -51,4 +51,10 @@ describe("mapCmsProduct", () => {
     } as never);
     expect(mapped?.subtitle).toBe("Three fragrances & a pouch.");
   });
+
+  it("keeps the scent's family codes for the homepage cards", () => {
+    const card = { productId: "p1", slug: "rose-01", name: "ROSE 01" };
+    expect(mapCmsProduct({ ...card, fragranceFamilyCodes: ["Rose", "floral"] })?.fragranceFamilyCodes).toEqual(["rose", "floral"]);
+    expect(mapCmsProduct(card)?.fragranceFamilyCodes).toBeUndefined();
+  });
 });

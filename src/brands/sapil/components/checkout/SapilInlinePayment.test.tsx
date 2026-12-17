@@ -1,3 +1,4 @@
+import { formatMoney } from "@/lib/format/money";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { loadSapilMessages } from "../../i18n/load";
@@ -129,12 +130,12 @@ describe("Sapil inline payment", () => {
 describe("SapilTabbyCard", () => {
   it("shows Tabby's standard wording when the market has no snippet settings", async () => {
     await renderIn("en", <SapilTabbyCard config={null} total={200} currency="AED" lang="en" />);
-    expect(document.body.textContent).toContain("4 payments of AED 50.75/mo or up to 12 months.");
+    expect(document.body.textContent).toContain(`4 payments of ${formatMoney(50.75, "AED")}/mo or up to 12 months.`);
   });
 
   it("keeps Tabby's Arabic wording, right to left", async () => {
     await renderIn("ar", <SapilTabbyCard config={null} total={200} currency="AED" lang="ar" />);
-    const line = screen.getByText(/4 دفعات بقيمة 50.75 AED/);
+    const line = screen.getByText((text) => text.includes(`4 دفعات بقيمة ${formatMoney(50.75, "AED")}`));
     expect(line.closest("[dir]")?.getAttribute("dir")).toBe("rtl");
   });
 });

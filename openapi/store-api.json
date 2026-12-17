@@ -1305,6 +1305,339 @@
         },
         "type": "object"
       },
+      "GuestDeliveryMethodDto": {
+        "properties": {
+          "displayName": {
+            "description": "The name in the order's language.",
+            "nullable": true,
+            "type": "string"
+          },
+          "displayNames": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "The name in every language it can be read in ({ en, ar, … }).",
+            "type": "object"
+          },
+          "estimatedMaxDays": {
+            "nullable": true,
+            "type": "number"
+          },
+          "estimatedMinDays": {
+            "nullable": true,
+            "type": "number"
+          },
+          "methodCode": {
+            "type": "string"
+          },
+          "methodType": {
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "required": [
+          "methodCode",
+          "displayName",
+          "displayNames",
+          "methodType",
+          "estimatedMinDays",
+          "estimatedMaxDays"
+        ],
+        "type": "object"
+      },
+      "GuestOrderTrackingSummaryDto": {
+        "properties": {
+          "cancellationWindow": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/StorefrontCancellationWindowDto"
+              }
+            ],
+            "nullable": true,
+            "type": "object"
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "currency": {
+            "type": "string"
+          },
+          "customerState": {
+            "$ref": "#/components/schemas/StorefrontCustomerOrderStateDto"
+          },
+          "deliveredAt": {
+            "description": "The order's own delivery fact: set once every shipped unit was delivered.",
+            "format": "date-time",
+            "nullable": true,
+            "type": "string"
+          },
+          "displayNumber": {
+            "description": "The number to show the shopper: the Shopify order name for imported orders, else orderNumber.",
+            "nullable": true,
+            "type": "string"
+          },
+          "estimatedDeliveryAt": {
+            "format": "date-time",
+            "nullable": true,
+            "type": "string"
+          },
+          "fulfillmentStatus": {
+            "deprecated": true,
+            "description": "Old fulfilment status; use customerState.",
+            "type": "string"
+          },
+          "isGuestOrder": {
+            "type": "boolean"
+          },
+          "itemCount": {
+            "type": "number"
+          },
+          "latestTrackingEventTime": {
+            "format": "date-time",
+            "nullable": true,
+            "type": "string"
+          },
+          "latestTrackingStatus": {
+            "nullable": true,
+            "type": "string"
+          },
+          "orderId": {
+            "type": "string"
+          },
+          "orderNumber": {
+            "type": "string"
+          },
+          "paymentStatus": {
+            "type": "string"
+          },
+          "shipments": {
+            "items": {
+              "$ref": "#/components/schemas/GuestShipmentSummaryDto"
+            },
+            "type": "array"
+          },
+          "status": {
+            "deprecated": true,
+            "description": "Old order status; use customerState.",
+            "type": "string"
+          },
+          "timeline": {
+            "items": {
+              "$ref": "#/components/schemas/GuestTimelineEntryDto"
+            },
+            "type": "array"
+          },
+          "total": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "orderId",
+          "orderNumber",
+          "displayNumber",
+          "status",
+          "paymentStatus",
+          "fulfillmentStatus",
+          "customerState",
+          "createdAt",
+          "currency",
+          "total",
+          "itemCount",
+          "isGuestOrder",
+          "shipments",
+          "latestTrackingStatus",
+          "latestTrackingEventTime",
+          "estimatedDeliveryAt",
+          "deliveredAt",
+          "cancellationWindow",
+          "timeline"
+        ],
+        "type": "object"
+      },
+      "GuestPartnerDto": {
+        "properties": {
+          "displayName": {
+            "nullable": true,
+            "type": "string"
+          },
+          "partnerCode": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "partnerCode",
+          "displayName"
+        ],
+        "type": "object"
+      },
+      "GuestShipmentItemDto": {
+        "properties": {
+          "productName": {
+            "nullable": true,
+            "type": "string"
+          },
+          "quantity": {
+            "type": "string"
+          },
+          "sku": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "sku",
+          "productName",
+          "quantity"
+        ],
+        "type": "object"
+      },
+      "GuestShipmentSummaryDto": {
+        "properties": {
+          "deliveredAt": {
+            "format": "date-time",
+            "nullable": true,
+            "type": "string"
+          },
+          "deliveryMethod": {
+            "$ref": "#/components/schemas/GuestDeliveryMethodDto"
+          },
+          "estimatedDeliveryAt": {
+            "format": "date-time",
+            "nullable": true,
+            "type": "string"
+          },
+          "itemCount": {
+            "type": "number"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/GuestShipmentItemDto"
+            },
+            "type": "array"
+          },
+          "latestTrackingEvent": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/GuestTrackingEventDto"
+              }
+            ],
+            "nullable": true,
+            "type": "object"
+          },
+          "shipmentId": {
+            "type": "string"
+          },
+          "shipmentNumber": {
+            "type": "string"
+          },
+          "shippedAt": {
+            "format": "date-time",
+            "nullable": true,
+            "type": "string"
+          },
+          "shippingPartner": {
+            "$ref": "#/components/schemas/GuestPartnerDto"
+          },
+          "status": {
+            "type": "string"
+          },
+          "trackingNumber": {
+            "nullable": true,
+            "type": "string"
+          },
+          "trackingUrl": {
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "required": [
+          "shipmentId",
+          "shipmentNumber",
+          "status",
+          "deliveryMethod",
+          "shippingPartner",
+          "trackingNumber",
+          "trackingUrl",
+          "shippedAt",
+          "estimatedDeliveryAt",
+          "deliveredAt",
+          "itemCount",
+          "items",
+          "latestTrackingEvent"
+        ],
+        "type": "object"
+      },
+      "GuestTimelineEntryDto": {
+        "properties": {
+          "description": {
+            "nullable": true,
+            "type": "string"
+          },
+          "eventType": {
+            "type": "string"
+          },
+          "occurredAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "title": {
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "required": [
+          "eventType",
+          "title",
+          "description",
+          "occurredAt"
+        ],
+        "type": "object"
+      },
+      "GuestTrackingEventDto": {
+        "properties": {
+          "countryCode": {
+            "nullable": true,
+            "type": "string"
+          },
+          "description": {
+            "nullable": true,
+            "type": "string"
+          },
+          "eventStatus": {
+            "type": "string"
+          },
+          "eventTime": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "location": {
+            "nullable": true,
+            "type": "string"
+          },
+          "partnerCode": {
+            "type": "string"
+          },
+          "title": {
+            "nullable": true,
+            "type": "string"
+          },
+          "trackingNumber": {
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "required": [
+          "eventStatus",
+          "eventTime",
+          "title",
+          "description",
+          "location",
+          "countryCode",
+          "partnerCode",
+          "trackingNumber"
+        ],
+        "type": "object"
+      },
       "InitiateOrderPaymentDto": {
         "properties": {
           "cancelUrl": {
@@ -2550,6 +2883,39 @@
         ],
         "type": "object"
       },
+      "StorefrontAppliedOfferDto": {
+        "properties": {
+          "amount": {
+            "description": "What it took off (merchandise or delivery); \"0.00\" for a gift.",
+            "type": "string"
+          },
+          "code": {
+            "type": "string"
+          },
+          "label": {
+            "description": "The name in the answer's language.",
+            "type": "string"
+          },
+          "labels": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "The name in every language (`{ en, ar, … }`).",
+            "type": "object"
+          },
+          "level": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "label",
+          "labels",
+          "amount",
+          "level"
+        ],
+        "type": "object"
+      },
       "StorefrontBagAddOnsViewDto": {
         "properties": {
           "addOnPriceCeiling": {
@@ -2737,6 +3103,65 @@
           "savingPercent",
           "unknownReasons",
           "components"
+        ],
+        "type": "object"
+      },
+      "StorefrontCancellationBlockedCode": {
+        "enum": [
+          "ALREADY_CANCELLED",
+          "NOT_ELIGIBLE",
+          "SHIPMENT_EXISTS",
+          "SUBSCRIPTION_BOX",
+          "CUSTOMER_CANCEL_DISABLED",
+          "FULFILLMENT_STARTED",
+          "WINDOW_NOT_STARTED",
+          "WINDOW_CLOSED"
+        ],
+        "type": "string"
+      },
+      "StorefrontCancellationWindowDto": {
+        "properties": {
+          "blockedCode": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/StorefrontCancellationBlockedCode"
+              }
+            ],
+            "nullable": true
+          },
+          "canCancel": {
+            "description": "The customer may cancel online now (policy + window).",
+            "type": "boolean"
+          },
+          "canCancelItems": {
+            "description": "…and may cancel some items only.",
+            "type": "boolean"
+          },
+          "endsAt": {
+            "format": "date-time",
+            "nullable": true,
+            "type": "string"
+          },
+          "isInsideWindow": {
+            "type": "boolean"
+          },
+          "reason": {
+            "nullable": true,
+            "type": "string"
+          },
+          "remainingSeconds": {
+            "nullable": true,
+            "type": "number"
+          }
+        },
+        "required": [
+          "isInsideWindow",
+          "canCancel",
+          "canCancelItems",
+          "remainingSeconds",
+          "endsAt",
+          "blockedCode",
+          "reason"
         ],
         "type": "object"
       },
@@ -3167,6 +3592,466 @@
         "required": [
           "subject",
           "message"
+        ],
+        "type": "object"
+      },
+      "StorefrontCustomerOrderDetailDto": {
+        "properties": {
+          "cancellationWindow": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/StorefrontCancellationWindowDto"
+              }
+            ],
+            "nullable": true,
+            "type": "object"
+          },
+          "order": {
+            "$ref": "#/components/schemas/StorefrontCustomerOrderDto"
+          },
+          "refunds": {
+            "description": "The order's refunds, newest first.",
+            "items": {
+              "$ref": "#/components/schemas/StorefrontCustomerRefundDto"
+            },
+            "type": "array"
+          },
+          "subscription": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/StorefrontOrderSubscriptionDto"
+              }
+            ],
+            "description": "D51: the subscription this order is a box of (null for shop orders).",
+            "nullable": true,
+            "type": "object"
+          }
+        },
+        "required": [
+          "order",
+          "subscription",
+          "cancellationWindow",
+          "refunds"
+        ],
+        "type": "object"
+      },
+      "StorefrontCustomerOrderDto": {
+        "properties": {
+          "addresses": {
+            "items": {
+              "$ref": "#/components/schemas/StorefrontOrderAddressDto"
+            },
+            "type": "array"
+          },
+          "appliedOffers": {
+            "description": "The offers the order got, named as when it was placed.",
+            "items": {
+              "$ref": "#/components/schemas/StorefrontAppliedOfferDto"
+            },
+            "type": "array"
+          },
+          "cartId": {
+            "nullable": true,
+            "type": "string"
+          },
+          "checkoutSessionId": {
+            "nullable": true,
+            "type": "string"
+          },
+          "created": {
+            "type": "boolean"
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "currency": {
+            "type": "string"
+          },
+          "customer": {
+            "$ref": "#/components/schemas/StorefrontOrderCustomerDto"
+          },
+          "customerState": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/StorefrontCustomerOrderStateDto"
+              }
+            ],
+            "description": "Where the order is for its customer, its parcels included (UAE-G460)."
+          },
+          "deliveredAt": {
+            "description": "\"Delivered on\": the order's own delivery fact; null until delivered (J8).",
+            "format": "date-time",
+            "nullable": true,
+            "type": "string"
+          },
+          "displayNumber": {
+            "description": "The number to show: the Shopify order name for imported orders, else orderNumber.",
+            "nullable": true,
+            "type": "string"
+          },
+          "fulfillmentStatus": {
+            "deprecated": true,
+            "description": "Old fulfilment status; use customerState.",
+            "type": "string"
+          },
+          "guestTracking": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/StorefrontOrderGuestTrackingDto"
+              }
+            ],
+            "nullable": true,
+            "type": "object"
+          },
+          "lines": {
+            "items": {
+              "$ref": "#/components/schemas/StorefrontOrderLineDto"
+            },
+            "type": "array"
+          },
+          "metadata": {
+            "additionalProperties": true,
+            "nullable": true,
+            "type": "object"
+          },
+          "orderId": {
+            "type": "string"
+          },
+          "orderNumber": {
+            "nullable": true,
+            "type": "string"
+          },
+          "paymentStatus": {
+            "type": "string"
+          },
+          "promotions": {
+            "additionalProperties": true,
+            "description": "The order's offers per line in the bag's promotion snapshot shape (lineAllocations keyed by orderLineId), frozen when it was placed. The bag's own snapshot type describes it.",
+            "type": "object"
+          },
+          "receiptEmail": {
+            "description": "Whether the order confirmation is emailed (D140). Absent when not asked.",
+            "properties": {
+              "willSend": {
+                "type": "boolean"
+              }
+            },
+            "type": "object"
+          },
+          "selectedDeliveryMethod": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/StorefrontOrderDeliveryMethodDto"
+              }
+            ],
+            "nullable": true,
+            "type": "object"
+          },
+          "selectedPaymentMethod": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/StorefrontOrderPaymentMethodDto"
+              }
+            ],
+            "nullable": true,
+            "type": "object"
+          },
+          "shipments": {
+            "items": {
+              "$ref": "#/components/schemas/StorefrontOrderShipmentDto"
+            },
+            "type": "array"
+          },
+          "staffPurchase": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/StorefrontStaffPurchaseDto"
+              }
+            ],
+            "description": "Present only when the stored snapshot proves a verified employee purchase.",
+            "nullable": true,
+            "type": "object"
+          },
+          "status": {
+            "deprecated": true,
+            "description": "Old order status; use customerState.",
+            "type": "string"
+          },
+          "taxDisplay": {
+            "$ref": "#/components/schemas/StorefrontTaxDisplayDto"
+          },
+          "timeline": {
+            "items": {
+              "$ref": "#/components/schemas/StorefrontOrderTimelineDto"
+            },
+            "type": "array"
+          },
+          "totals": {
+            "$ref": "#/components/schemas/StorefrontOrderTotalsDto"
+          }
+        },
+        "required": [
+          "orderId",
+          "orderNumber",
+          "displayNumber",
+          "status",
+          "paymentStatus",
+          "fulfillmentStatus",
+          "customerState",
+          "checkoutSessionId",
+          "cartId",
+          "customer",
+          "lines",
+          "addresses",
+          "totals",
+          "taxDisplay",
+          "appliedOffers",
+          "promotions",
+          "currency",
+          "selectedPaymentMethod",
+          "selectedDeliveryMethod",
+          "timeline",
+          "created",
+          "createdAt",
+          "deliveredAt",
+          "shipments"
+        ],
+        "type": "object"
+      },
+      "StorefrontCustomerOrderStateDto": {
+        "properties": {
+          "active": {
+            "description": "Still under way (the orders list \"active\" group).",
+            "type": "boolean"
+          },
+          "payable": {
+            "description": "Placed and waiting for the customer's payment.",
+            "type": "boolean"
+          },
+          "primaryAction": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/StorefrontOrderAction"
+              }
+            ]
+          },
+          "progressStep": {
+            "description": "Tracker step: 0 Placed, 1 Confirmed, 2 Preparing, 3 Shipped, 4 Delivered. Null once the order left the delivery path (`stopped` says why).",
+            "enum": [
+              0,
+              1,
+              2,
+              3,
+              4
+            ],
+            "nullable": true,
+            "type": "number"
+          },
+          "stopped": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/StorefrontOrderStopped"
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "required": [
+          "progressStep",
+          "stopped",
+          "active",
+          "payable",
+          "primaryAction"
+        ],
+        "type": "object"
+      },
+      "StorefrontCustomerOrderSummaryDto": {
+        "properties": {
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "currency": {
+            "type": "string"
+          },
+          "customerState": {
+            "$ref": "#/components/schemas/StorefrontCustomerOrderStateDto"
+          },
+          "displayNumber": {
+            "description": "The number to show the shopper: the Shopify order name for imported orders, else orderNumber.",
+            "nullable": true,
+            "type": "string"
+          },
+          "fulfillmentStatus": {
+            "deprecated": true,
+            "description": "Old fulfilment status; use customerState.",
+            "type": "string"
+          },
+          "itemCount": {
+            "type": "number"
+          },
+          "orderId": {
+            "type": "string"
+          },
+          "orderNumber": {
+            "nullable": true,
+            "type": "string"
+          },
+          "paymentStatus": {
+            "type": "string"
+          },
+          "shipment": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/StorefrontOrderShipmentBriefDto"
+              }
+            ],
+            "nullable": true,
+            "type": "object"
+          },
+          "status": {
+            "deprecated": true,
+            "description": "Old order status; use customerState.",
+            "type": "string"
+          },
+          "subscription": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/StorefrontOrderSubscriptionDto"
+              }
+            ],
+            "nullable": true,
+            "type": "object"
+          },
+          "total": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "orderId",
+          "orderNumber",
+          "displayNumber",
+          "createdAt",
+          "status",
+          "paymentStatus",
+          "fulfillmentStatus",
+          "customerState",
+          "total",
+          "currency",
+          "itemCount",
+          "shipment",
+          "subscription"
+        ],
+        "type": "object"
+      },
+      "StorefrontCustomerRefundDto": {
+        "properties": {
+          "completedAt": {
+            "format": "date-time",
+            "nullable": true,
+            "type": "string"
+          },
+          "currency": {
+            "type": "string"
+          },
+          "parts": {
+            "items": {
+              "$ref": "#/components/schemas/StorefrontCustomerRefundPartDto"
+            },
+            "type": "array"
+          },
+          "refundId": {
+            "type": "string"
+          },
+          "refundNumber": {
+            "type": "string"
+          },
+          "refundedAmount": {
+            "type": "string"
+          },
+          "requestedAmount": {
+            "type": "string"
+          },
+          "requestedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "state": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/StorefrontRefundState"
+              }
+            ]
+          }
+        },
+        "required": [
+          "refundId",
+          "refundNumber",
+          "state",
+          "requestedAmount",
+          "refundedAmount",
+          "currency",
+          "requestedAt",
+          "completedAt",
+          "parts"
+        ],
+        "type": "object"
+      },
+      "StorefrontCustomerRefundPartDto": {
+        "properties": {
+          "amount": {
+            "type": "string"
+          },
+          "cardLast4": {
+            "nullable": true,
+            "type": "string"
+          },
+          "currency": {
+            "type": "string"
+          },
+          "giftCardMaskedCode": {
+            "nullable": true,
+            "type": "string"
+          },
+          "label": {
+            "description": "Label in the order's language.",
+            "type": "string"
+          },
+          "paidWith": {
+            "description": "D201: how the original payment was made; never a gateway.",
+            "nullable": true,
+            "type": "string"
+          },
+          "points": {
+            "nullable": true,
+            "type": "string"
+          },
+          "state": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/StorefrontRefundPartState"
+              }
+            ]
+          },
+          "type": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/StorefrontRefundPartType"
+              }
+            ]
+          }
+        },
+        "required": [
+          "type",
+          "label",
+          "amount",
+          "currency",
+          "points",
+          "cardLast4",
+          "paidWith",
+          "giftCardMaskedCode",
+          "state"
         ],
         "type": "object"
       },
@@ -4376,6 +5261,181 @@
         ],
         "type": "object"
       },
+      "StorefrontMySubscriptionDto": {
+        "properties": {
+          "amount": {
+            "example": "199.00",
+            "type": "string"
+          },
+          "audience": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/StorefrontSubscriptionAudience"
+              }
+            ],
+            "nullable": true
+          },
+          "billingEnabled": {
+            "type": "boolean"
+          },
+          "cancelledAt": {
+            "description": "When the agreement was cancelled or expired.",
+            "format": "date-time",
+            "nullable": true,
+            "type": "string"
+          },
+          "currencyCode": {
+            "type": "string"
+          },
+          "customerAddressId": {
+            "description": "The customer address the boxes go to.",
+            "nullable": true,
+            "type": "string"
+          },
+          "discount": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/StorefrontSubscriptionDiscountDto"
+              }
+            ],
+            "nullable": true,
+            "type": "object"
+          },
+          "id": {
+            "type": "string"
+          },
+          "imageUrl": {
+            "nullable": true,
+            "type": "string"
+          },
+          "intervalCount": {
+            "type": "number"
+          },
+          "intervalUnit": {
+            "type": "string"
+          },
+          "monthlyTotal": {
+            "example": "199.00",
+            "type": "string"
+          },
+          "nextBillingAt": {
+            "description": "The billing day; while paused it keeps the day only. Show nextChargeAt.",
+            "format": "date-time",
+            "nullable": true,
+            "type": "string"
+          },
+          "nextChargeAt": {
+            "description": "What screens show as the next charge (after a pause ends; null for an open-ended pause).",
+            "format": "date-time",
+            "nullable": true,
+            "type": "string"
+          },
+          "planCode": {
+            "type": "string"
+          },
+          "planId": {
+            "type": "string"
+          },
+          "planName": {
+            "description": "The plan's name in the page's language, else English.",
+            "nullable": true,
+            "type": "string"
+          },
+          "planStatus": {
+            "type": "string"
+          },
+          "planVersionId": {
+            "type": "string"
+          },
+          "registeredAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "selectionMode": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/StorefrontSubscriptionSelectionMode"
+              }
+            ]
+          },
+          "shippingAmount": {
+            "example": "199.00",
+            "type": "string"
+          },
+          "shippingMode": {
+            "type": "string"
+          },
+          "status": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/StorefrontSubscriptionStatus"
+              }
+            ]
+          },
+          "versionNumber": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "id",
+          "planId",
+          "planCode",
+          "planName",
+          "planVersionId",
+          "versionNumber",
+          "customerAddressId",
+          "amount",
+          "shippingMode",
+          "shippingAmount",
+          "monthlyTotal",
+          "currencyCode",
+          "intervalUnit",
+          "intervalCount",
+          "selectionMode",
+          "audience",
+          "status",
+          "billingEnabled",
+          "nextBillingAt",
+          "nextChargeAt",
+          "registeredAt",
+          "cancelledAt",
+          "planStatus",
+          "discount",
+          "imageUrl"
+        ],
+        "type": "object"
+      },
+      "StorefrontMySubscriptionsDto": {
+        "properties": {
+          "clockNow": {
+            "description": "\"Now\" for this customer (their clock): \"next charge in N days\" is measured from it.",
+            "format": "date-time",
+            "type": "string"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/StorefrontMySubscriptionDto"
+            },
+            "type": "array"
+          },
+          "testClock": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/StorefrontSubscriptionTestClockDto"
+              }
+            ],
+            "description": "QA test clocks: the customer's clock (null on real time).",
+            "nullable": true,
+            "type": "object"
+          }
+        },
+        "required": [
+          "items",
+          "testClock",
+          "clockNow"
+        ],
+        "type": "object"
+      },
       "StorefrontNamedFileDto": {
         "properties": {
           "name": {
@@ -4509,6 +5569,93 @@
         ],
         "type": "object"
       },
+      "StorefrontOrderAction": {
+        "enum": [
+          "PAY",
+          "TRACK",
+          "VIEW"
+        ],
+        "type": "string"
+      },
+      "StorefrontOrderAddressDto": {
+        "properties": {
+          "address1": {
+            "nullable": true,
+            "type": "string"
+          },
+          "addressType": {
+            "type": "string"
+          },
+          "city": {
+            "nullable": true,
+            "type": "string"
+          },
+          "countryCode": {
+            "nullable": true,
+            "type": "string"
+          },
+          "fullName": {
+            "nullable": true,
+            "type": "string"
+          },
+          "postalCode": {
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "required": [
+          "addressType",
+          "fullName",
+          "address1",
+          "city",
+          "countryCode",
+          "postalCode"
+        ],
+        "type": "object"
+      },
+      "StorefrontOrderCardDto": {
+        "properties": {
+          "brand": {
+            "nullable": true,
+            "type": "string"
+          },
+          "last4": {
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "required": [
+          "brand",
+          "last4"
+        ],
+        "type": "object"
+      },
+      "StorefrontOrderCustomerDto": {
+        "properties": {
+          "customerId": {
+            "nullable": true,
+            "type": "string"
+          },
+          "email": {
+            "nullable": true,
+            "type": "string"
+          },
+          "fullName": {
+            "nullable": true,
+            "type": "string"
+          },
+          "isGuest": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "customerId",
+          "email",
+          "fullName",
+          "isGuest"
+        ],
+        "type": "object"
+      },
       "StorefrontOrderCutoffDto": {
         "properties": {
           "time": {
@@ -4534,6 +5681,468 @@
           "timeZone"
         ],
         "type": "object"
+      },
+      "StorefrontOrderDeliveryMethodDto": {
+        "properties": {
+          "displayName": {
+            "nullable": true,
+            "type": "string"
+          },
+          "displayNames": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object"
+          },
+          "methodCode": {
+            "nullable": true,
+            "type": "string"
+          },
+          "partnerCode": {
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "required": [
+          "partnerCode",
+          "methodCode",
+          "displayName",
+          "displayNames"
+        ],
+        "type": "object"
+      },
+      "StorefrontOrderGuestTrackingDto": {
+        "properties": {
+          "message": {
+            "type": "string"
+          },
+          "orderAccessToken": {
+            "nullable": true,
+            "type": "string"
+          },
+          "orderNumber": {
+            "nullable": true,
+            "type": "string"
+          },
+          "previouslyIssued": {
+            "type": "boolean"
+          },
+          "trackingToken": {
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "required": [
+          "orderNumber",
+          "orderAccessToken",
+          "trackingToken",
+          "previouslyIssued",
+          "message"
+        ],
+        "type": "object"
+      },
+      "StorefrontOrderLineDto": {
+        "properties": {
+          "cancelled": {
+            "description": "Units cancelled before shipping (a cancelled line holds only those).",
+            "type": "boolean"
+          },
+          "currencyCode": {
+            "type": "string"
+          },
+          "giftOfferLabel": {
+            "nullable": true,
+            "type": "string"
+          },
+          "imageUrl": {
+            "nullable": true,
+            "type": "string"
+          },
+          "isGift": {
+            "description": "A free gift (gift with purchase): discounted in full.",
+            "type": "boolean"
+          },
+          "lineNumber": {
+            "type": "number"
+          },
+          "lineTotal": {
+            "type": "string"
+          },
+          "orderLineId": {
+            "type": "string"
+          },
+          "productId": {
+            "nullable": true,
+            "type": "string"
+          },
+          "productName": {
+            "description": "In the answer's language when the product has a name in it, else as stored.",
+            "nullable": true,
+            "type": "string"
+          },
+          "quantity": {
+            "type": "string"
+          },
+          "sku": {
+            "type": "string"
+          },
+          "unitPrice": {
+            "type": "string"
+          },
+          "variantId": {
+            "nullable": true,
+            "type": "string"
+          },
+          "variantName": {
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "required": [
+          "orderLineId",
+          "lineNumber",
+          "productId",
+          "variantId",
+          "sku",
+          "productName",
+          "variantName",
+          "quantity",
+          "unitPrice",
+          "lineTotal",
+          "currencyCode",
+          "isGift",
+          "giftOfferLabel",
+          "imageUrl",
+          "cancelled"
+        ],
+        "type": "object"
+      },
+      "StorefrontOrderPaymentMethodDto": {
+        "properties": {
+          "acceptedCardBrands": {
+            "description": "D218: the cards this method takes in the order's market (VISA, MASTERCARD, …).",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "card": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/StorefrontOrderCardDto"
+              }
+            ],
+            "nullable": true,
+            "type": "object"
+          },
+          "displayName": {
+            "description": "Shopper-facing name in the order's language. Show this, never providerCode.",
+            "nullable": true,
+            "type": "string"
+          },
+          "displayNames": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object"
+          },
+          "methodCode": {
+            "nullable": true,
+            "type": "string"
+          },
+          "paidWith": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/StorefrontPaidWithDto"
+              }
+            ],
+            "nullable": true,
+            "type": "object"
+          },
+          "providerCode": {
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "required": [
+          "providerCode",
+          "methodCode",
+          "displayName",
+          "displayNames",
+          "card",
+          "paidWith",
+          "acceptedCardBrands"
+        ],
+        "type": "object"
+      },
+      "StorefrontOrderShipmentBriefDto": {
+        "properties": {
+          "status": {
+            "type": "string"
+          },
+          "trackingNumber": {
+            "nullable": true,
+            "type": "string"
+          },
+          "trackingUrl": {
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "required": [
+          "status",
+          "trackingNumber",
+          "trackingUrl"
+        ],
+        "type": "object"
+      },
+      "StorefrontOrderShipmentDto": {
+        "properties": {
+          "deliveredAt": {
+            "format": "date-time",
+            "nullable": true,
+            "type": "string"
+          },
+          "events": {
+            "items": {
+              "$ref": "#/components/schemas/StorefrontOrderShipmentEventDto"
+            },
+            "type": "array"
+          },
+          "shipmentId": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "trackingNumber": {
+            "nullable": true,
+            "type": "string"
+          },
+          "trackingUrl": {
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "required": [
+          "shipmentId",
+          "status",
+          "trackingNumber",
+          "trackingUrl",
+          "deliveredAt",
+          "events"
+        ],
+        "type": "object"
+      },
+      "StorefrontOrderShipmentEventDto": {
+        "properties": {
+          "description": {
+            "nullable": true,
+            "type": "string"
+          },
+          "occurredAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "status",
+          "description",
+          "occurredAt"
+        ],
+        "type": "object"
+      },
+      "StorefrontOrderStopped": {
+        "enum": [
+          "CANCELLED",
+          "REFUND_PENDING",
+          "REFUNDED",
+          "REVIEW",
+          "FAILED",
+          "OTHER"
+        ],
+        "type": "string"
+      },
+      "StorefrontOrderSubscriptionDto": {
+        "properties": {
+          "cycleNumber": {
+            "description": "Which box of the plan this order is (1 = the first month).",
+            "type": "number"
+          },
+          "periodStart": {
+            "format": "date-time",
+            "nullable": true,
+            "type": "string"
+          },
+          "planName": {
+            "description": "The plan's name in the shopper's language.",
+            "type": "string"
+          },
+          "subscriptionId": {
+            "type": "string"
+          },
+          "timeZone": {
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "required": [
+          "subscriptionId",
+          "planName",
+          "cycleNumber",
+          "periodStart",
+          "timeZone"
+        ],
+        "type": "object"
+      },
+      "StorefrontOrderTimelineDto": {
+        "properties": {
+          "eventType": {
+            "type": "string"
+          },
+          "occurredAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "title": {
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "required": [
+          "eventType",
+          "title",
+          "occurredAt"
+        ],
+        "type": "object"
+      },
+      "StorefrontOrderTotalsDto": {
+        "properties": {
+          "amountPayable": {
+            "type": "string"
+          },
+          "commerceTotal": {
+            "type": "string"
+          },
+          "discount": {
+            "type": "string"
+          },
+          "giftCardApplied": {
+            "type": "string"
+          },
+          "loyaltyApplied": {
+            "type": "string"
+          },
+          "payableRounding": {
+            "description": "amountPayable minus the exact amount left to pay (≤ 0): the payable rounding.",
+            "type": "string"
+          },
+          "shipping": {
+            "type": "string"
+          },
+          "subtotal": {
+            "type": "string"
+          },
+          "tax": {
+            "type": "string"
+          },
+          "taxIncluded": {
+            "type": "boolean"
+          },
+          "total": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "subtotal",
+          "discount",
+          "shipping",
+          "tax",
+          "total"
+        ],
+        "type": "object"
+      },
+      "StorefrontPaginatedOrdersDto": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/StorefrontCustomerOrderSummaryDto"
+            },
+            "type": "array"
+          },
+          "limit": {
+            "type": "number"
+          },
+          "offset": {
+            "type": "number"
+          },
+          "total": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "items",
+          "total",
+          "limit",
+          "offset"
+        ],
+        "type": "object"
+      },
+      "StorefrontPaidWithDto": {
+        "properties": {
+          "brand": {
+            "nullable": true,
+            "type": "string"
+          },
+          "kind": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/StorefrontPaidWithKind"
+              }
+            ]
+          },
+          "label": {
+            "description": "In the answer's language.",
+            "type": "string"
+          },
+          "labels": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "In every language (`{ en, ar, … }`).",
+            "type": "object"
+          },
+          "last4": {
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "brand",
+          "last4",
+          "label",
+          "labels"
+        ],
+        "type": "object"
+      },
+      "StorefrontPaidWithKind": {
+        "enum": [
+          "CARD",
+          "APPLE_PAY",
+          "GOOGLE_PAY",
+          "SAMSUNG_PAY",
+          "STRIPE_LINK",
+          "TABBY",
+          "TAMARA",
+          "CASH_ON_DELIVERY",
+          "TEST",
+          "OTHER"
+        ],
+        "type": "string"
       },
       "StorefrontPdpReviewItemDto": {
         "properties": {
@@ -5546,6 +7155,34 @@
         ],
         "type": "object"
       },
+      "StorefrontRefundPartState": {
+        "enum": [
+          "pending",
+          "done"
+        ],
+        "type": "string"
+      },
+      "StorefrontRefundPartType": {
+        "enum": [
+          "card",
+          "gift_card",
+          "points",
+          "cash_on_delivery",
+          "original_order"
+        ],
+        "type": "string"
+      },
+      "StorefrontRefundState": {
+        "enum": [
+          "processing",
+          "waiting_for_review",
+          "manual_payout",
+          "completed",
+          "not_approved",
+          "cancelled"
+        ],
+        "type": "string"
+      },
       "StorefrontReturnEstimateRequestDto": {
         "properties": {
           "items": {
@@ -5685,6 +7322,16 @@
           "sku"
         ],
         "type": "object"
+      },
+      "StorefrontSavedPaymentStatus": {
+        "enum": [
+          "ACTIVE",
+          "PENDING_SETUP",
+          "EXPIRED",
+          "REVOKED",
+          "FAILED_VERIFICATION"
+        ],
+        "type": "string"
       },
       "StorefrontSeoCustomFieldDto": {
         "properties": {
@@ -6477,6 +8124,552 @@
         ],
         "type": "object"
       },
+      "StorefrontSubscriptionActionsDto": {
+        "properties": {
+          "canAuthenticatePayment": {
+            "description": "F56: the month waits on the bank's check; the page offers \"Confirm with your bank\".",
+            "type": "boolean"
+          },
+          "canCancel": {
+            "type": "boolean"
+          },
+          "canChangeAddress": {
+            "type": "boolean"
+          },
+          "canChangeMode": {
+            "type": "boolean"
+          },
+          "canContinueCheckout": {
+            "type": "boolean"
+          },
+          "canEditQueue": {
+            "type": "boolean"
+          },
+          "canPause": {
+            "type": "boolean"
+          },
+          "canReplacePaymentMethod": {
+            "type": "boolean"
+          },
+          "canResume": {
+            "type": "boolean"
+          },
+          "canRetryPayment": {
+            "type": "boolean"
+          },
+          "canSkip": {
+            "type": "boolean"
+          },
+          "selfService": {
+            "$ref": "#/components/schemas/StorefrontSubscriptionSelfServiceDto"
+          }
+        },
+        "required": [
+          "canPause",
+          "canResume",
+          "canSkip",
+          "canCancel",
+          "canChangeAddress",
+          "canReplacePaymentMethod",
+          "canEditQueue",
+          "canChangeMode",
+          "canRetryPayment",
+          "canAuthenticatePayment",
+          "canContinueCheckout",
+          "selfService"
+        ],
+        "type": "object"
+      },
+      "StorefrontSubscriptionAgreementDto": {
+        "properties": {
+          "actions": {
+            "$ref": "#/components/schemas/StorefrontSubscriptionActionsDto"
+          },
+          "amount": {
+            "example": "199.00",
+            "type": "string"
+          },
+          "audience": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/StorefrontSubscriptionAudience"
+              }
+            ],
+            "nullable": true
+          },
+          "billable": {
+            "type": "boolean"
+          },
+          "billingCycles": {
+            "items": {
+              "$ref": "#/components/schemas/StorefrontSubscriptionCycleDto"
+            },
+            "type": "array"
+          },
+          "billingEnabled": {
+            "type": "boolean"
+          },
+          "cancelledAt": {
+            "description": "When the agreement was cancelled or expired.",
+            "format": "date-time",
+            "nullable": true,
+            "type": "string"
+          },
+          "clockNow": {
+            "description": "\"Now\" for this agreement (its clock): every date rule on the page is measured from it.",
+            "format": "date-time",
+            "type": "string"
+          },
+          "consent": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/StorefrontSubscriptionConsentDto"
+              }
+            ],
+            "nullable": true,
+            "type": "object"
+          },
+          "currencyCode": {
+            "type": "string"
+          },
+          "customerAddressId": {
+            "description": "The customer address the boxes go to.",
+            "nullable": true,
+            "type": "string"
+          },
+          "discount": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/StorefrontSubscriptionDiscountDto"
+              }
+            ],
+            "nullable": true,
+            "type": "object"
+          },
+          "id": {
+            "type": "string"
+          },
+          "imageUrl": {
+            "nullable": true,
+            "type": "string"
+          },
+          "intervalCount": {
+            "type": "number"
+          },
+          "intervalUnit": {
+            "type": "string"
+          },
+          "monthlyTotal": {
+            "example": "199.00",
+            "type": "string"
+          },
+          "nextBillingAt": {
+            "description": "The billing day; while paused it keeps the day only. Show nextChargeAt.",
+            "format": "date-time",
+            "nullable": true,
+            "type": "string"
+          },
+          "nextCharge": {
+            "$ref": "#/components/schemas/StorefrontSubscriptionNextChargeDto"
+          },
+          "nextChargeAt": {
+            "description": "What screens show as the next charge (after a pause ends; null for an open-ended pause).",
+            "format": "date-time",
+            "nullable": true,
+            "type": "string"
+          },
+          "pauseReason": {
+            "nullable": true,
+            "type": "string"
+          },
+          "pauseUntil": {
+            "format": "date-time",
+            "nullable": true,
+            "type": "string"
+          },
+          "pausedAt": {
+            "format": "date-time",
+            "nullable": true,
+            "type": "string"
+          },
+          "paymentMethod": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/StorefrontSubscriptionPaymentMethodDto"
+              }
+            ],
+            "nullable": true,
+            "type": "object"
+          },
+          "paymentRecovery": {
+            "$ref": "#/components/schemas/StorefrontSubscriptionPaymentRecoveryDto"
+          },
+          "planCode": {
+            "type": "string"
+          },
+          "planId": {
+            "type": "string"
+          },
+          "planName": {
+            "description": "The plan's name in the page's language, else English.",
+            "nullable": true,
+            "type": "string"
+          },
+          "planStatus": {
+            "type": "string"
+          },
+          "planVersionId": {
+            "type": "string"
+          },
+          "planYear": {
+            "$ref": "#/components/schemas/StorefrontSubscriptionPlanYearDto"
+          },
+          "provisionalPreview": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/StorefrontSubscriptionProvisionalPreviewDto"
+              }
+            ],
+            "nullable": true,
+            "type": "object"
+          },
+          "queue": {
+            "items": {
+              "$ref": "#/components/schemas/StorefrontSubscriptionQueueItemDto"
+            },
+            "type": "array"
+          },
+          "registeredAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "renewal": {
+            "$ref": "#/components/schemas/StorefrontSubscriptionRenewalDto"
+          },
+          "renewalChargePending": {
+            "description": "A renewal charge is with the bank: the card cannot change.",
+            "type": "boolean"
+          },
+          "resumedAt": {
+            "format": "date-time",
+            "nullable": true,
+            "type": "string"
+          },
+          "selectionMode": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/StorefrontSubscriptionSelectionMode"
+              }
+            ]
+          },
+          "shippingAmount": {
+            "example": "199.00",
+            "type": "string"
+          },
+          "shippingMode": {
+            "type": "string"
+          },
+          "status": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/StorefrontSubscriptionStatus"
+              }
+            ]
+          },
+          "surpriseSchedule": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/StorefrontSubscriptionSurpriseScheduleDto"
+              }
+            ],
+            "nullable": true,
+            "type": "object"
+          },
+          "testClock": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/StorefrontSubscriptionTestClockDto"
+              }
+            ],
+            "nullable": true,
+            "type": "object"
+          },
+          "upcomingMonths": {
+            "items": {
+              "$ref": "#/components/schemas/StorefrontSubscriptionUpcomingMonthDto"
+            },
+            "type": "array"
+          },
+          "versionNumber": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "id",
+          "planId",
+          "planCode",
+          "planName",
+          "planVersionId",
+          "versionNumber",
+          "customerAddressId",
+          "amount",
+          "shippingMode",
+          "shippingAmount",
+          "monthlyTotal",
+          "currencyCode",
+          "intervalUnit",
+          "intervalCount",
+          "selectionMode",
+          "audience",
+          "status",
+          "billingEnabled",
+          "nextBillingAt",
+          "nextChargeAt",
+          "registeredAt",
+          "cancelledAt",
+          "planStatus",
+          "discount",
+          "pausedAt",
+          "pauseReason",
+          "pauseUntil",
+          "resumedAt",
+          "renewalChargePending",
+          "renewal",
+          "actions",
+          "testClock",
+          "clockNow",
+          "paymentMethod",
+          "paymentRecovery",
+          "upcomingMonths",
+          "nextCharge",
+          "planYear",
+          "provisionalPreview",
+          "imageUrl",
+          "billingCycles",
+          "queue",
+          "surpriseSchedule",
+          "billable",
+          "consent"
+        ],
+        "type": "object"
+      },
+      "StorefrontSubscriptionAudience": {
+        "enum": [
+          "MEN",
+          "WOMEN",
+          "UNISEX"
+        ],
+        "type": "string"
+      },
+      "StorefrontSubscriptionChargeMode": {
+        "enum": [
+          "OFF_SESSION",
+          "CUSTOMER_PRESENT"
+        ],
+        "type": "string"
+      },
+      "StorefrontSubscriptionCheckoutDto": {
+        "properties": {
+          "amount": {
+            "example": "199.00",
+            "type": "string"
+          },
+          "billingEnabled": {
+            "type": "boolean"
+          },
+          "canRetryPayment": {
+            "type": "boolean"
+          },
+          "chargeAmount": {
+            "description": "What the first payment charges.",
+            "nullable": true,
+            "type": "string"
+          },
+          "chargeMode": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/StorefrontSubscriptionChargeMode"
+              }
+            ],
+            "nullable": true
+          },
+          "clientSecret": {
+            "nullable": true,
+            "type": "string"
+          },
+          "currencyCode": {
+            "type": "string"
+          },
+          "customerPaymentStep": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/StorefrontSubscriptionPaymentStep"
+              }
+            ]
+          },
+          "customerState": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/StorefrontCustomerOrderStateDto"
+              }
+            ],
+            "description": "The first box's order for its customer, the shared rule (V23); null until it exists.",
+            "nullable": true,
+            "type": "object"
+          },
+          "cycleReference": {
+            "nullable": true,
+            "type": "string"
+          },
+          "discountAmount": {
+            "description": "Discount code taken off the first box's plan price; null until the month is claimed.",
+            "nullable": true,
+            "type": "string"
+          },
+          "fulfillmentStatus": {
+            "deprecated": true,
+            "description": "Old fulfilment status; read customerState.",
+            "nullable": true,
+            "type": "string"
+          },
+          "monthlyTotal": {
+            "example": "199.00",
+            "type": "string"
+          },
+          "orderId": {
+            "nullable": true,
+            "type": "string"
+          },
+          "orderNumber": {
+            "nullable": true,
+            "type": "string"
+          },
+          "orderState": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/StorefrontSubscriptionCheckoutOrderState"
+              }
+            ],
+            "description": "NONE: no order yet; PENDING: the first box order waits for payment; CONFIRMED: paid."
+          },
+          "orderStatus": {
+            "deprecated": true,
+            "description": "Old order status; read customerState.",
+            "nullable": true,
+            "type": "string"
+          },
+          "paymentState": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/StorefrontSubscriptionPaymentState"
+              }
+            ]
+          },
+          "pricesIncludeVat": {
+            "nullable": true,
+            "type": "boolean"
+          },
+          "providerCode": {
+            "type": "string"
+          },
+          "publishableKey": {
+            "nullable": true,
+            "type": "string"
+          },
+          "redirectUrl": {
+            "description": "The provider's own page (REDIRECT only).",
+            "nullable": true,
+            "type": "string"
+          },
+          "shippingAmount": {
+            "example": "199.00",
+            "type": "string"
+          },
+          "status": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/StorefrontSubscriptionStatus"
+              }
+            ]
+          },
+          "subscriptionId": {
+            "type": "string"
+          },
+          "taxAmount": {
+            "description": "VAT of the first month (null until the month is claimed).",
+            "nullable": true,
+            "type": "string"
+          },
+          "testMode": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "subscriptionId",
+          "cycleReference",
+          "chargeMode",
+          "status",
+          "billingEnabled",
+          "currencyCode",
+          "amount",
+          "shippingAmount",
+          "monthlyTotal",
+          "taxAmount",
+          "discountAmount",
+          "pricesIncludeVat",
+          "chargeAmount",
+          "publishableKey",
+          "clientSecret",
+          "redirectUrl",
+          "providerCode",
+          "customerPaymentStep",
+          "testMode",
+          "paymentState",
+          "canRetryPayment",
+          "orderId",
+          "orderNumber",
+          "customerState",
+          "orderStatus",
+          "fulfillmentStatus",
+          "orderState"
+        ],
+        "type": "object"
+      },
+      "StorefrontSubscriptionCheckoutOrderState": {
+        "description": "NONE: no order yet; PENDING: the first box order waits for payment; CONFIRMED: paid.",
+        "enum": [
+          "NONE",
+          "PENDING",
+          "CONFIRMED"
+        ],
+        "type": "string"
+      },
+      "StorefrontSubscriptionConsentDto": {
+        "properties": {
+          "acceptedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "consentTextVersion": {
+            "type": "string"
+          },
+          "disclosureVersionId": {
+            "nullable": true,
+            "type": "string"
+          },
+          "registrationConsentVersionId": {
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "required": [
+          "consentTextVersion",
+          "registrationConsentVersionId",
+          "disclosureVersionId",
+          "acceptedAt"
+        ],
+        "type": "object"
+      },
       "StorefrontSubscriptionContextDto": {
         "properties": {
           "zoneCode": {
@@ -6488,6 +8681,677 @@
           "zoneCode"
         ],
         "type": "object"
+      },
+      "StorefrontSubscriptionCycleDto": {
+        "properties": {
+          "currencyCode": {
+            "type": "string"
+          },
+          "customerState": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/StorefrontCustomerOrderStateDto"
+              }
+            ],
+            "description": "The box order's state for its customer, the shared rule (V23); null before the month has an order.",
+            "nullable": true,
+            "type": "object"
+          },
+          "cycleNumber": {
+            "type": "number"
+          },
+          "discountAmount": {
+            "example": "199.00",
+            "type": "string"
+          },
+          "dueAt": {
+            "format": "date-time",
+            "nullable": true,
+            "type": "string"
+          },
+          "fulfillmentStatus": {
+            "deprecated": true,
+            "description": "Old fulfilment status; use customerState.",
+            "nullable": true,
+            "type": "string"
+          },
+          "gift": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/StorefrontSubscriptionGiftDto"
+              }
+            ],
+            "nullable": true,
+            "type": "object"
+          },
+          "giftSkipReason": {
+            "nullable": true,
+            "type": "string"
+          },
+          "imageUrl": {
+            "nullable": true,
+            "type": "string"
+          },
+          "name": {
+            "description": "What the month held, also a fragrance from the wider pool.",
+            "nullable": true,
+            "type": "string"
+          },
+          "orderId": {
+            "nullable": true,
+            "type": "string"
+          },
+          "orderNumber": {
+            "nullable": true,
+            "type": "string"
+          },
+          "orderStatus": {
+            "deprecated": true,
+            "description": "Old order status; use customerState.",
+            "nullable": true,
+            "type": "string"
+          },
+          "periodEnd": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "periodStart": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "planAmount": {
+            "example": "199.00",
+            "type": "string"
+          },
+          "pricesIncludeVat": {
+            "nullable": true,
+            "type": "boolean"
+          },
+          "shipmentStatus": {
+            "nullable": true,
+            "type": "string"
+          },
+          "shippingAmount": {
+            "example": "199.00",
+            "type": "string"
+          },
+          "sku": {
+            "nullable": true,
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "taxAmount": {
+            "example": "199.00",
+            "type": "string"
+          },
+          "totalAmount": {
+            "example": "199.00",
+            "type": "string"
+          },
+          "trackingNumber": {
+            "nullable": true,
+            "type": "string"
+          },
+          "trackingUrl": {
+            "nullable": true,
+            "type": "string"
+          },
+          "variantId": {
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "imageUrl",
+          "cycleNumber",
+          "status",
+          "periodStart",
+          "periodEnd",
+          "dueAt",
+          "planAmount",
+          "discountAmount",
+          "shippingAmount",
+          "totalAmount",
+          "taxAmount",
+          "pricesIncludeVat",
+          "currencyCode",
+          "variantId",
+          "sku",
+          "gift",
+          "giftSkipReason",
+          "orderId",
+          "orderNumber",
+          "customerState",
+          "orderStatus",
+          "fulfillmentStatus",
+          "shipmentStatus",
+          "trackingNumber",
+          "trackingUrl"
+        ],
+        "type": "object"
+      },
+      "StorefrontSubscriptionDiscountDto": {
+        "properties": {
+          "boxCount": {
+            "type": "number"
+          },
+          "boxesLeft": {
+            "description": "Discounted boxes still to come.",
+            "type": "number"
+          },
+          "code": {
+            "type": "string"
+          },
+          "discountType": {
+            "type": "string"
+          },
+          "discountValue": {
+            "example": "199.00",
+            "type": "string"
+          },
+          "maxDiscountAmount": {
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "discountType",
+          "discountValue",
+          "maxDiscountAmount",
+          "boxCount",
+          "boxesLeft"
+        ],
+        "type": "object"
+      },
+      "StorefrontSubscriptionFailureReason": {
+        "enum": [
+          "CARD_EXPIRED",
+          "CARD_DECLINED",
+          "INSUFFICIENT_FUNDS",
+          "CARD_UNAVAILABLE",
+          "OTHER"
+        ],
+        "type": "string"
+      },
+      "StorefrontSubscriptionFragranceDto": {
+        "properties": {
+          "imageUrl": {
+            "nullable": true,
+            "type": "string"
+          },
+          "name": {
+            "nullable": true,
+            "type": "string"
+          },
+          "productId": {
+            "type": "string"
+          },
+          "sku": {
+            "type": "string"
+          },
+          "variantId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "variantId",
+          "productId",
+          "sku",
+          "name",
+          "imageUrl"
+        ],
+        "type": "object"
+      },
+      "StorefrontSubscriptionGiftDto": {
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "reason": {
+            "nullable": true,
+            "type": "string"
+          },
+          "sku": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "sku",
+          "name",
+          "reason"
+        ],
+        "type": "object"
+      },
+      "StorefrontSubscriptionMoveDateRuleDto": {
+        "properties": {
+          "allowed": {
+            "type": "boolean"
+          },
+          "maxDays": {
+            "type": "number"
+          },
+          "minDays": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "allowed",
+          "minDays",
+          "maxDays"
+        ],
+        "type": "object"
+      },
+      "StorefrontSubscriptionNextChargeDto": {
+        "properties": {
+          "amount": {
+            "example": "199.00",
+            "type": "string"
+          },
+          "boxNumber": {
+            "type": "number"
+          },
+          "discountAmount": {
+            "example": "199.00",
+            "type": "string"
+          }
+        },
+        "required": [
+          "amount",
+          "discountAmount",
+          "boxNumber"
+        ],
+        "type": "object"
+      },
+      "StorefrontSubscriptionPauseOptionDto": {
+        "properties": {
+          "months": {
+            "type": "number"
+          },
+          "until": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "months",
+          "until"
+        ],
+        "type": "object"
+      },
+      "StorefrontSubscriptionPauseRuleDto": {
+        "properties": {
+          "allowed": {
+            "type": "boolean"
+          },
+          "maxMonths": {
+            "type": "number"
+          },
+          "options": {
+            "items": {
+              "$ref": "#/components/schemas/StorefrontSubscriptionPauseOptionDto"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "allowed",
+          "maxMonths",
+          "options"
+        ],
+        "type": "object"
+      },
+      "StorefrontSubscriptionPaymentMethodDto": {
+        "properties": {
+          "brand": {
+            "nullable": true,
+            "type": "string"
+          },
+          "expired": {
+            "type": "boolean"
+          },
+          "expiryMonth": {
+            "nullable": true,
+            "type": "number"
+          },
+          "expiryYear": {
+            "nullable": true,
+            "type": "number"
+          },
+          "labels": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "The saved method worded in every language (`{ en, ar, … }`).",
+            "type": "object"
+          },
+          "last4": {
+            "nullable": true,
+            "type": "string"
+          },
+          "status": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/StorefrontSavedPaymentStatus"
+              }
+            ]
+          },
+          "wallet": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/StorefrontPaidWithKind"
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "required": [
+          "brand",
+          "last4",
+          "expiryMonth",
+          "expiryYear",
+          "status",
+          "expired",
+          "wallet",
+          "labels"
+        ],
+        "type": "object"
+      },
+      "StorefrontSubscriptionPaymentRecoveryDto": {
+        "properties": {
+          "customerActionRequired": {
+            "type": "boolean"
+          },
+          "cycleNumber": {
+            "nullable": true,
+            "type": "number"
+          },
+          "failureReason": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/StorefrontSubscriptionFailureReason"
+              }
+            ],
+            "nullable": true
+          },
+          "nextAutomaticRetryAt": {
+            "format": "date-time",
+            "nullable": true,
+            "type": "string"
+          },
+          "retriesRemaining": {
+            "nullable": true,
+            "type": "number"
+          },
+          "retryEligible": {
+            "type": "boolean"
+          },
+          "status": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/StorefrontSubscriptionRecoveryStatus"
+              }
+            ]
+          }
+        },
+        "required": [
+          "cycleNumber",
+          "status",
+          "retryEligible",
+          "customerActionRequired",
+          "retriesRemaining",
+          "nextAutomaticRetryAt",
+          "failureReason"
+        ],
+        "type": "object"
+      },
+      "StorefrontSubscriptionPaymentState": {
+        "enum": [
+          "NOT_STARTED",
+          "PROCESSING",
+          "REQUIRES_CUSTOMER_ACTION",
+          "FAILED",
+          "RECONCILIATION_REQUIRED",
+          "SUCCESS"
+        ],
+        "type": "string"
+      },
+      "StorefrontSubscriptionPaymentStep": {
+        "enum": [
+          "CARD_FORM",
+          "REDIRECT",
+          "NONE"
+        ],
+        "type": "string"
+      },
+      "StorefrontSubscriptionPlanYearDto": {
+        "properties": {
+          "firstCycle": {
+            "type": "number"
+          },
+          "lastCycle": {
+            "type": "number"
+          },
+          "number": {
+            "description": "Year 2 = months 13–24.",
+            "type": "number"
+          }
+        },
+        "required": [
+          "number",
+          "firstCycle",
+          "lastCycle"
+        ],
+        "type": "object"
+      },
+      "StorefrontSubscriptionPreviewSource": {
+        "enum": [
+          "SCHEDULE",
+          "PROVISIONAL_POOL"
+        ],
+        "type": "string"
+      },
+      "StorefrontSubscriptionPreviewVariantDto": {
+        "properties": {
+          "addedAt": {
+            "format": "date-time",
+            "nullable": true,
+            "type": "string"
+          },
+          "audience": {
+            "nullable": true,
+            "type": "string"
+          },
+          "audienceSource": {
+            "type": "string"
+          },
+          "catalogAudience": {
+            "nullable": true,
+            "type": "string"
+          },
+          "catalogAudienceStatus": {
+            "type": "string"
+          },
+          "families": {
+            "items": {
+              "properties": {
+                "code": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                }
+              },
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "imageUrl": {
+            "nullable": true,
+            "type": "string"
+          },
+          "name": {
+            "nullable": true,
+            "type": "string"
+          },
+          "productId": {
+            "type": "string"
+          },
+          "sku": {
+            "type": "string"
+          },
+          "variantId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "variantId",
+          "productId",
+          "sku",
+          "name",
+          "imageUrl"
+        ],
+        "type": "object"
+      },
+      "StorefrontSubscriptionProvisionalPreviewDto": {
+        "properties": {
+          "allocated": {
+            "type": "boolean"
+          },
+          "cycleNumber": {
+            "description": "The Surprise month (SCHEDULE only).",
+            "type": "number"
+          },
+          "provisional": {
+            "type": "boolean"
+          },
+          "source": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/StorefrontSubscriptionPreviewSource"
+              }
+            ]
+          },
+          "variant": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/StorefrontSubscriptionPreviewVariantDto"
+              }
+            ],
+            "nullable": true,
+            "type": "object"
+          }
+        },
+        "required": [
+          "provisional",
+          "allocated",
+          "source",
+          "variant"
+        ],
+        "type": "object"
+      },
+      "StorefrontSubscriptionQueueItemDto": {
+        "properties": {
+          "imageUrl": {
+            "nullable": true,
+            "type": "string"
+          },
+          "name": {
+            "nullable": true,
+            "type": "string"
+          },
+          "position": {
+            "type": "number"
+          },
+          "productId": {
+            "type": "string"
+          },
+          "quantity": {
+            "type": "number"
+          },
+          "sku": {
+            "type": "string"
+          },
+          "variantId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "imageUrl",
+          "variantId",
+          "productId",
+          "sku",
+          "position",
+          "quantity"
+        ],
+        "type": "object"
+      },
+      "StorefrontSubscriptionRecoveryStatus": {
+        "enum": [
+          "NONE",
+          "PROCESSING",
+          "ACTION_REQUIRED",
+          "FAILED",
+          "RECONCILIATION_REQUIRED",
+          "RETRY_SCHEDULED",
+          "ORDER_RECOVERY"
+        ],
+        "type": "string"
+      },
+      "StorefrontSubscriptionRenewalDto": {
+        "properties": {
+          "heldReason": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/StorefrontSubscriptionRenewalHeldReason"
+              }
+            ],
+            "nullable": true
+          },
+          "nextAttemptAt": {
+            "format": "date-time",
+            "nullable": true,
+            "type": "string"
+          },
+          "state": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/StorefrontSubscriptionRenewalState"
+              }
+            ]
+          }
+        },
+        "required": [
+          "state",
+          "heldReason",
+          "nextAttemptAt"
+        ],
+        "type": "object"
+      },
+      "StorefrontSubscriptionRenewalHeldReason": {
+        "enum": [
+          "CARD_UNUSABLE",
+          "PRICE_SNAPSHOT_INVALID",
+          "NO_ELIGIBLE_FRAGRANCE",
+          "PAYMENT_ACTION_REQUIRED",
+          "RETRIES_EXHAUSTED",
+          "PAYMENT_PROVIDER_UNAVAILABLE",
+          "NO_SAVED_CARD"
+        ],
+        "type": "string"
+      },
+      "StorefrontSubscriptionRenewalState": {
+        "enum": [
+          "NONE",
+          "SCHEDULED",
+          "RETRYING",
+          "HELD"
+        ],
+        "type": "string"
       },
       "StorefrontSubscriptionReturnDto": {
         "properties": {
@@ -6503,6 +9367,206 @@
         },
         "required": [
           "zoneCode"
+        ],
+        "type": "object"
+      },
+      "StorefrontSubscriptionSelectionMode": {
+        "enum": [
+          "QUEUE",
+          "SURPRISE"
+        ],
+        "type": "string"
+      },
+      "StorefrontSubscriptionSelfServiceDto": {
+        "properties": {
+          "moveDate": {
+            "$ref": "#/components/schemas/StorefrontSubscriptionMoveDateRuleDto"
+          },
+          "pause": {
+            "$ref": "#/components/schemas/StorefrontSubscriptionPauseRuleDto"
+          },
+          "skip": {
+            "$ref": "#/components/schemas/StorefrontSubscriptionSkipRuleDto"
+          }
+        },
+        "required": [
+          "pause",
+          "skip",
+          "moveDate"
+        ],
+        "type": "object"
+      },
+      "StorefrontSubscriptionSkipMonthDto": {
+        "properties": {
+          "chargeAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "cycleNumber": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "cycleNumber",
+          "chargeAt"
+        ],
+        "type": "object"
+      },
+      "StorefrontSubscriptionSkipRuleDto": {
+        "properties": {
+          "allowed": {
+            "type": "boolean"
+          },
+          "months": {
+            "items": {
+              "$ref": "#/components/schemas/StorefrontSubscriptionSkipMonthDto"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "allowed",
+          "months"
+        ],
+        "type": "object"
+      },
+      "StorefrontSubscriptionStatus": {
+        "enum": [
+          "PENDING_ACTIVATION",
+          "ACTIVE",
+          "PAUSED",
+          "CANCELLED"
+        ],
+        "type": "string"
+      },
+      "StorefrontSubscriptionSurpriseMonthDto": {
+        "properties": {
+          "imageUrl": {
+            "nullable": true,
+            "type": "string"
+          },
+          "name": {
+            "nullable": true,
+            "type": "string"
+          },
+          "position": {
+            "type": "number"
+          },
+          "productId": {
+            "type": "string"
+          },
+          "sku": {
+            "type": "string"
+          },
+          "variantId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "imageUrl",
+          "position",
+          "variantId",
+          "productId",
+          "sku"
+        ],
+        "type": "object"
+      },
+      "StorefrontSubscriptionSurpriseScheduleDto": {
+        "properties": {
+          "allocated": {
+            "type": "boolean"
+          },
+          "audience": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/StorefrontSubscriptionAudience"
+              }
+            ],
+            "nullable": true
+          },
+          "months": {
+            "items": {
+              "$ref": "#/components/schemas/StorefrontSubscriptionSurpriseMonthDto"
+            },
+            "type": "array"
+          },
+          "pinned": {
+            "type": "boolean"
+          },
+          "provisional": {
+            "type": "boolean"
+          },
+          "repeatsAfterMonth12": {
+            "type": "boolean"
+          },
+          "scheduleVersionId": {
+            "type": "string"
+          },
+          "versionNumber": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "months",
+          "scheduleVersionId",
+          "versionNumber",
+          "audience",
+          "pinned",
+          "allocated",
+          "provisional",
+          "repeatsAfterMonth12"
+        ],
+        "type": "object"
+      },
+      "StorefrontSubscriptionTestClockDto": {
+        "properties": {
+          "at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "at"
+        ],
+        "type": "object"
+      },
+      "StorefrontSubscriptionUpcomingMonthDto": {
+        "properties": {
+          "cycleNumber": {
+            "nullable": true,
+            "type": "number"
+          },
+          "date": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "fragrance": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/StorefrontSubscriptionFragranceDto"
+              }
+            ],
+            "nullable": true,
+            "type": "object"
+          },
+          "status": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "status",
+          "cycleNumber",
+          "date",
+          "fragrance"
         ],
         "type": "object"
       },
@@ -18061,6 +21125,13 @@
         ],
         "responses": {
           "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StorefrontPaginatedOrdersDto"
+                }
+              }
+            },
             "description": ""
           }
         },
@@ -18134,6 +21205,13 @@
         ],
         "responses": {
           "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StorefrontCustomerOrderDetailDto"
+                }
+              }
+            },
             "description": ""
           }
         },
@@ -25267,6 +28345,13 @@
         ],
         "responses": {
           "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GuestOrderTrackingSummaryDto"
+                }
+              }
+            },
             "description": ""
           }
         },
@@ -30269,6 +33354,13 @@
         ],
         "responses": {
           "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StorefrontMySubscriptionsDto"
+                }
+              }
+            },
             "description": ""
           }
         },
@@ -30329,6 +33421,13 @@
         ],
         "responses": {
           "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StorefrontSubscriptionAgreementDto"
+                }
+              }
+            },
             "description": ""
           }
         },
@@ -30575,6 +33674,13 @@
         ],
         "responses": {
           "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StorefrontSubscriptionCheckoutDto"
+                }
+              }
+            },
             "description": ""
           }
         },

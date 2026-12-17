@@ -34,6 +34,8 @@ import {
   type SubscriptionSignupContext,
 } from "./SubscriptionStates";
 
+/** The list to pick fragrances from: also the address (`#favourite-12`) sign-in returns to with none picked. */
+const PICKER_ID = "favourite-12";
 const SECTION_SCROLL = "scroll-mt-[calc(var(--site-header-h,9.25rem)+1rem)]";
 const STICKY_TOP = "top-[calc(var(--site-header-h,9.25rem)+1rem)]";
 const PANEL_MAX = "max-h-[calc(100vh-var(--site-header-h,9.25rem)-2rem)]";
@@ -165,9 +167,18 @@ function SubscriptionsPage({
   const [audienceRemoved, setAudienceRemoved] = useState(0);
   const [scrollNonce, setScrollNonce] = useState(0);
   const pendingScroll = useRef<string | null>(null);
+  const plans = useApiQuery(subscriptionKeys.plans(zoneCode), () => listSubscriptionPlans(zoneCode), {
+    enabled: Boolean(zoneCode),
+  });
+  const published = plans.data ?? [];
+  const active = lockedPlanCode
+    ? published.find((plan) => plan.planCode === lockedPlanCode) ?? null
+    : published.find((plan) => plan.planCode === pickedCode) ?? published[0];
+  const activePlanCode = active?.planCode ?? "";
+  // The unpaid sign-up this tab already started for the plan: both pages continue it.
   const storedAgreementId = useSyncExternalStore(
     () => () => {},
-    () => (lockedPlanCode ? sessionStorage.getItem(`sa-sub-agreement:${lockedPlanCode}`) ?? "" : ""),
+    () => (activePlanCode ? sessionStorage.getItem(`sa-sub-agreement:${activePlanCode}`) ?? "" : ""),
     () => "",
   );
   const [releasedAgreement, setReleasedAgreement] = useState(false);
@@ -180,22 +191,14 @@ function SubscriptionsPage({
     releasedAgreement || (authed && savedAgreement.data?.status !== "PENDING_ACTIVATION")
       ? ""
       : storedAgreementId;
-
-  const plans = useApiQuery(subscriptionKeys.plans(zoneCode), () => listSubscriptionPlans(zoneCode), {
-    enabled: Boolean(zoneCode),
-  });
-  const published = plans.data ?? [];
-  const active = lockedPlanCode
-    ? published.find((plan) => plan.planCode === lockedPlanCode) ?? null
-    : published.find((plan) => plan.planCode === pickedCode) ?? published[0];
-  const activePlanCode = active?.planCode ?? "";
   const storedDraft = useSyncExternalStore(
     () => () => {},
     () => (activePlanCode ? sessionStorage.getItem(`sa-sub-draft:${activePlanCode}`) ?? "" : ""),
     () => "",
   );
   const storedGender = genderFromDraft(storedDraft);
-  const restored = lockedPlanCode ? draftChoices(storedDraft) : { mode: "surprise" as const, selected: [] as string[] };
+  // Both pages continue straight to checkout, so Back from it finds the mode and picks again here.
+  const restored = draftChoices(storedDraft);
   const queue = queueChoice ?? restored.selected;
   const gender =
     genderChoice && choicePlan === activePlanCode ? genderChoice : (storedGender ?? "men");
@@ -207,15 +210,15 @@ function SubscriptionsPage({
   // Release a stored agreement the server no longer has pending (decided
   // during render; the flag keeps the decision once the query is disabled).
   const agreementFinished =
-    Boolean(lockedPlanCode && storedAgreementId && authed) &&
+    Boolean(storedAgreementId && authed) &&
     (savedAgreement.isError ||
       (savedAgreement.isSuccess && savedAgreement.data.status !== "PENDING_ACTIVATION"));
   if (agreementFinished && !releasedAgreement) setReleasedAgreement(true);
   useEffect(() => {
-    if (releasedAgreement && lockedPlanCode) {
-      sessionStorage.removeItem(`sa-sub-agreement:${lockedPlanCode}`);
+    if (releasedAgreement && activePlanCode) {
+      sessionStorage.removeItem(`sa-sub-agreement:${activePlanCode}`);
     }
-  }, [releasedAgreement, lockedPlanCode]);
+  }, [releasedAgreement, activePlanCode]);
 
   const products = useApiQuery(
     subscriptionKeys.products(active?.planCode ?? "", zoneCode, audience),
@@ -250,13 +253,24 @@ function SubscriptionsPage({
     document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
   }, [mode, scrollNonce]);
 
+  // Back from sign-in with nothing picked (`#favourite-12`): the list shows only after the plans
+  // load, too late for the browser's own jump to it.
+  const openedAtPicker = useRef(false);
+  const pickerOnScreen = Boolean(active) && mode === "choose" && !agreementId;
+  useEffect(() => {
+    if (!pickerOnScreen || openedAtPicker.current) return;
+    openedAtPicker.current = true;
+    if (window.location.hash !== `#${PICKER_ID}`) return;
+    document.getElementById(PICKER_ID)?.scrollIntoView({ block: "start" });
+  }, [pickerOnScreen]);
+
   function scrollToSection(id: string) {
     pendingScroll.current = id;
     setScrollNonce((current) => current + 1);
   }
 
   function pickMode(value: "choose" | "surprise") {
-    if (value === "choose") pendingScroll.current = "favourite-12";
+    if (value === "choose") pendingScroll.current = PICKER_ID;
     setModeChoice(value);
     if (value === "choose") setScrollNonce((current) => current + 1);
   }
@@ -299,21 +313,28 @@ function SubscriptionsPage({
   const activePrice = active ? subscriptionPriceLines(active, t) : null;
   const price = active && activePrice?.available ? formatMoney(activePrice.totalAmount, active.currencyCode) : "";
 
+  // Continue waits for what decides where it goes and what it carries: the sign-in (else a signed-in
+  // shopper is sent to the login form), an unpaid sign-up to continue, and the audience's list (else
+  // picks this audience may not have are sent).
+  const canContinue =
+    Boolean(activePrice?.available) &&
+    bootstrapped &&
+    !(authed && savedAgreement.isLoading) &&
+    (Boolean(agreementId) || mode === "surprise" || shownQueue.length === 0 || products.isSuccess);
+
   function continueWithPlan() {
-    if (!active || !activePrice?.available) return;
-    const eligible = new Set((products.data ?? []).map((item) => item.variantId));
-    const selected = mode === "surprise" ? [] : queue.filter((id) => eligible.has(id));
+    if (!active || !canContinue) return;
+    const selected = mode === "surprise" ? [] : shownQueue;
     rememberDraft(active.planCode, selected);
-    if (!lockedPlanCode) {
-      router.push(`/subscriptions/${encodeURIComponent(active.planCode)}`);
-      return;
-    }
     const checkoutPath = subscriptionCheckoutPath(active.planCode, agreementId || null);
+    const nothingPicked = !agreementId && mode === "choose" && selected.length < 1;
     if (!authed) {
-      router.push(`/login?returnTo=${encodeURIComponent(localizeHref(checkoutPath, pathname))}`);
+      // Checkout has no list to pick from, so with nothing picked sign-in returns to the plan's list.
+      const returnPath = nothingPicked ? `/subscriptions/${encodeURIComponent(active.planCode)}#${PICKER_ID}` : checkoutPath;
+      router.push(`/login?returnTo=${encodeURIComponent(localizeHref(returnPath, pathname))}`);
       return;
     }
-    if (!agreementId && mode === "choose" && selected.length < 1) {
+    if (nothingPicked) {
       setError(t("subs.rule.addOne"));
       return;
     }
@@ -537,6 +558,7 @@ function SubscriptionsPage({
                 <button
                   type="button"
                   onClick={continueWithPlan}
+                  disabled={!canContinue}
                   className="mt-2 flex min-h-14 items-center justify-center rounded-full bg-[var(--gold,#b98a4b)] text-[length:var(--fs-body-lg)] font-semibold text-[var(--ink,#241f1b)]"
                 >
                   {t("subs.club.signIn")}
@@ -550,12 +572,12 @@ function SubscriptionsPage({
                   type="button"
                   onClick={() => {
                     if (!agreementId && mode === "choose" && shownQueue.length === 0) {
-                      scrollToSection("favourite-12");
+                      scrollToSection(PICKER_ID);
                       return;
                     }
                     continueWithPlan();
                   }}
-                  disabled={!activePrice?.available}
+                  disabled={!canContinue}
                   className="mt-2 flex min-h-14 items-center justify-center rounded-full bg-[var(--gold,#b98a4b)] text-[length:var(--fs-body-lg)] font-semibold whitespace-nowrap text-[var(--ink,#241f1b)] disabled:opacity-50"
                 >
                   {agreementId ? t("subs.club.continueCheckout") : mode === "choose" && shownQueue.length === 0 ? t("subs.club.chooseYour12", { limit: QUEUE_LIMIT }) : t("subs.club.subscribeNow")}
@@ -568,7 +590,7 @@ function SubscriptionsPage({
       </section>
 
       {active && mode === "choose" && !agreementId ? (
-        <section id="favourite-12" className={`mx-auto max-w-[1240px] px-6 py-24 pb-36 lg:pb-24 ${SECTION_SCROLL}`} aria-labelledby="pick-h">
+        <section id={PICKER_ID} className={`mx-auto max-w-[1240px] px-6 py-24 pb-36 lg:pb-24 ${SECTION_SCROLL}`} aria-labelledby="pick-h">
           <div className="mb-9 flex flex-wrap items-end justify-between gap-6">
             <div className="flex flex-col gap-3">
               <p className="text-[length:var(--fs-eyebrow)] font-semibold tracking-[var(--tracking-wide)] text-[var(--copper,#8c4435)] uppercase">{t("subs.club.queueEyebrow")}</p>
@@ -692,7 +714,7 @@ function SubscriptionsPage({
                   })}
                 </ol>
                 <div className="shrink-0">
-                  <button type="button" onClick={continueWithPlan} disabled={shownQueue.length === 0} className="flex min-h-11 w-full items-center justify-center whitespace-nowrap rounded-full bg-[var(--ink,#241f1b)] px-3 text-label font-semibold text-[var(--cream,#faf6ee)] disabled:cursor-not-allowed disabled:opacity-50">
+                  <button type="button" onClick={continueWithPlan} disabled={!canContinue || shownQueue.length === 0} className="flex min-h-11 w-full items-center justify-center whitespace-nowrap rounded-full bg-[var(--ink,#241f1b)] px-3 text-label font-semibold text-[var(--cream,#faf6ee)] disabled:cursor-not-allowed disabled:opacity-50">
                     {continueLabel}
                   </button>
                   <p className="m-0 mt-2 text-center text-caption text-[var(--ink-2,#5b5148)]">{t("subs.club.emptyMonthsNote")}</p>
@@ -708,7 +730,7 @@ function SubscriptionsPage({
             onClose={() => setMonthsOpen(false)}
             title={t("subs.club.monthsInQueue")}
             footer={
-              <button type="button" onClick={continueWithPlan} disabled={shownQueue.length === 0} className="flex min-h-11 w-full items-center justify-center whitespace-nowrap rounded-full bg-[var(--brand-ink)] px-4 text-body-sm font-semibold text-[var(--brand-surface)] disabled:opacity-50">
+              <button type="button" onClick={continueWithPlan} disabled={!canContinue || shownQueue.length === 0} className="flex min-h-11 w-full items-center justify-center whitespace-nowrap rounded-full bg-[var(--brand-ink)] px-4 text-body-sm font-semibold text-[var(--brand-surface)] disabled:opacity-50">
                 {continueLabel}
               </button>
             }
@@ -750,7 +772,7 @@ function SubscriptionsPage({
               </button>
             </div>
             <div className="flex justify-center px-4 pt-2 pb-3">
-              <button type="button" onClick={continueWithPlan} disabled={shownQueue.length === 0} className="flex min-h-11 w-full max-w-[18rem] items-center justify-center whitespace-nowrap rounded-full bg-[var(--ink,#241f1b)] px-4 text-body-sm font-semibold text-[var(--cream,#faf6ee)] disabled:opacity-50">
+              <button type="button" onClick={continueWithPlan} disabled={!canContinue || shownQueue.length === 0} className="flex min-h-11 w-full max-w-[18rem] items-center justify-center whitespace-nowrap rounded-full bg-[var(--ink,#241f1b)] px-4 text-body-sm font-semibold text-[var(--cream,#faf6ee)] disabled:opacity-50">
                 {continueLabel}
               </button>
             </div>

@@ -1,7 +1,8 @@
 "use client";
 
 import { contentOr } from "@/lib/i18n/ContentLanguage";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, type SyntheticEvent } from "react";
+import { flushSync } from "react-dom";
 import { LocaleLink } from "@/lib/i18n/LocaleLink";
 import { resolveCatalogImageUrl } from "@/features/catalog/utils/resolveCatalogImageUrl";
 import { useShopableVideo } from "@/features/merchandising";
@@ -9,10 +10,10 @@ import type { ShopableVideoSlide } from "@/features/merchandising/types/merch";
 import { shopableDisplayInput } from "@/features/merchandising/utils/playableShopableSlides";
 import { ShopperPrice } from "@/features/catalog/components/ShopperPrice";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
-import { homeSectionSpace } from "@/styles/landingChrome";
+import { homeSectionSpace, homeTone } from "@/styles/landingChrome";
 import { pageContainer } from "@/styles/siteChrome";
 import { useResetOnChange } from "@/hooks/useResetOnChange";
-import { isRestingCopy, recentreIndex, reelCopies, reelStartIndex, reelStepTarget } from "./reelLoop";
+import { isBesideOrAt, isRestingCopy, recentreIndex, reelCopies, reelStartIndex, reelStepTarget } from "./reelLoop";
 import { centredScrollLeft } from "@/lib/layout/stripScroll";
 
 /** Browsers without `scrollend` treat the strip as settled this long after the last scroll event. */
@@ -22,12 +23,21 @@ function prefersReducedMotion(): boolean {
   return typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 }
 
+/**
+ * A reel waiting at the side shows its own film, as in the design, not the product photo (the
+ * poster stays until the frame is there, and for a film that cannot load).
+ */
+function showOpeningFrame(event: SyntheticEvent<HTMLVideoElement>): void {
+  const video = event.currentTarget;
+  if (video.paused && video.currentTime === 0) video.currentTime = 0.1;
+}
+
 function slideKey(slide: ShopableVideoSlide, index: number): string {
   return `${slide.productId}-${slide.sku ?? slide.slug ?? "slide"}-${index}`;
 }
 
 const reelSection =
-  `overflow-hidden bg-[var(--cream,#faf6ee)] ${homeSectionSpace}`;
+  `overflow-hidden ${homeTone} ${homeSectionSpace}`;
 
 const reelHeading =
   "m-0 font-display text-[clamp(1.6rem,3vw,2.35rem)] leading-[1.12] font-medium tracking-[0.005em] text-[var(--ink,#241f1b)]";
@@ -39,29 +49,34 @@ const reelMarkSvg = "ms-auto block w-40 max-w-[70%] overflow-visible min-[750px]
 const reelMarkPath =
   "fill-none stroke-[var(--gold,#b98a4b)] [stroke-width:3] [stroke-linecap:round] [stroke-miterlimit:10] [stroke-dasharray:1000] [stroke-dashoffset:1000] animate-[csDrawLine_1s_ease_0.3s_forwards] min-[750px]:[stroke-width:4] motion-reduce:animate-none";
 
+/**
+ * The design's stage: three reels on one line, the centre one 1.28x the other two. `--reel-w` is a
+ * side reel's width and `--reel-gap` leaves room for the centre one to grow into. From 750px the
+ * slider is exactly three reels wide, so the others only come in with the arrows or a swipe; on
+ * phones the centre reel takes most of the width and its two neighbours show at the edges.
+ *
+ * From 750px the sizes are the design's (owner, 2026-12-16): side reels up to 306px wide, the centre
+ * one 392px, as tall as the screen leaves under the title (8.45rem) and never taller than 9:16. On a
+ * short screen the film's top and bottom are trimmed, as in the design, instead of the reel shrinking.
+ * On phones a reel is the whole 9:16 film, and never too narrow to read its product card.
+ */
 const reelWrap =
-  "relative overflow-visible before:pointer-events-none before:absolute before:inset-y-0 before:left-0 before:z-[4] before:w-[clamp(20px,3vw,36px)] before:bg-[linear-gradient(to_right,var(--cream,#faf6ee)_0%,rgb(250_246_238/0.35)_45%,rgb(250_246_238/0)_100%)] before:content-[''] after:pointer-events-none after:absolute after:inset-y-0 after:right-0 after:z-[4] after:w-[clamp(20px,3vw,36px)] after:bg-[linear-gradient(to_left,var(--cream,#faf6ee)_0%,rgb(250_246_238/0.35)_45%,rgb(250_246_238/0)_100%)] after:content-['']";
+  "relative mx-auto [--reel-gap:calc(var(--reel-w)*0.14+10px)] [--reel-w:max(min(56%,190px),min(56%,calc((100svh-var(--site-header-h,6rem)-9rem)*0.5625/1.28)))] min-[750px]:[--reel-gap:calc(var(--reel-w)*0.14+18px)] min-[750px]:[--reel-h:max(17rem,min(calc((100svh-8.45rem)/1.28),calc(var(--reel-w)*16/9)))] min-[750px]:[--reel-w:min(306px,calc((100vw-6.5rem)/3.28))] min-[1000px]:max-w-[calc(var(--reel-w)*3+var(--reel-gap)*2+10rem)]";
 
 const reelArrow =
-  "absolute top-[42%] z-[5] flex size-12 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border border-white/55 bg-white p-0 text-[#202124] shadow-[0_12px_30px_rgba(0,0,0,0.12)] min-[750px]:size-[54px] [&_svg]:block [&_svg]:size-[48%] rtl:[&_svg]:-scale-x-100";
+  "absolute top-[55%] z-[5] flex size-12 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border border-white/55 bg-white p-0 text-[#202124] shadow-[0_12px_30px_rgba(0,0,0,0.12)] min-[750px]:size-[54px] [&_svg]:block [&_svg]:size-[48%] rtl:[&_svg]:-scale-x-100";
 
+// The space above is what the centre reel grows into: 0.28 of a side reel's height.
 const reelSlider =
-  "flex w-full touch-pan-x items-end gap-[18px] overflow-x-auto overflow-y-hidden overscroll-x-contain px-0 pt-9 pb-7 [scrollbar-width:none] snap-x snap-mandatory scroll-smooth min-[750px]:gap-7 min-[750px]:pt-10 min-[750px]:pb-5 motion-reduce:scroll-auto [&::-webkit-scrollbar]:hidden";
+  "group/reel mx-auto flex w-full touch-pan-x items-start gap-[var(--reel-gap)] overflow-x-auto overflow-y-hidden overscroll-x-contain px-0 pt-[calc(var(--reel-w)*0.5+4px)] pb-2 [scrollbar-width:none] min-[750px]:pt-[calc(var(--reel-h)*0.28+4px)] snap-x snap-mandatory scroll-smooth min-[750px]:max-w-[calc(var(--reel-w)*3+var(--reel-gap)*2)] motion-reduce:scroll-auto [&::-webkit-scrollbar]:hidden";
 
-/**
- * A reel at its own 9:16 shape, never cropped (QA-63, the owner: "this needs to be vertical… how
- * insta reels shows"; the 720x1280 videos were drawn at 5:6, a third cut away). Sized so the
- * section title, the reel (grown 1.1x / 1.14x when centred) and its product card fit one screen
- * under the header: phones the width (74%) or the screen's height, whichever is smaller; from 750px
- * at most 270px wide. Never narrower than its product card can be read at (phones 190px, from
- * 750px 200px): a short or zoomed-in window shrank reels to 118px and cut the card's name and price
- * (owner, Azure dev 2026-12-14); such a window scrolls a little instead.
- */
 const reelCard =
-  "group/card w-[max(min(74%,190px),min(74%,calc((100svh-var(--site-header-h,6rem)-9rem)*0.5625/1.1)))] shrink-0 snap-center overflow-visible min-[750px]:w-[max(200px,min(270px,calc((100svh-var(--site-header-h,9.25rem)-11rem)*0.5625/1.14)))]";
+  "group/card relative w-[var(--reel-w)] shrink-0 snap-center overflow-visible data-[active=true]:z-[1]";
 
+// 20px corners on all three: the centre one's 15.6px grow with it.
+// `data-jump`: the loop's unseen swap to the same slide in the middle copy, so nothing grows twice.
 const reelMedia =
-  "relative aspect-[9/16] w-full origin-bottom scale-100 overflow-hidden rounded-2xl bg-[#f5f2ec] transition-transform duration-[450ms] ease-[ease] group-data-[active=true]/card:scale-110 min-[750px]:rounded-[18px] min-[750px]:group-data-[active=true]/card:scale-[1.14] motion-reduce:transition-none";
+  "relative aspect-[9/16] w-full origin-bottom scale-100 min-[750px]:aspect-auto min-[750px]:h-[var(--reel-h)] overflow-hidden rounded-2xl bg-[#f5f2ec] transition-[scale,border-radius] duration-[450ms] ease-[ease] group-data-[active=true]/card:scale-[1.28] group-data-[jump]/reel:transition-none min-[750px]:rounded-[20px] min-[750px]:group-data-[active=true]/card:rounded-[15.6px] motion-reduce:transition-none";
 
 const reelVideo = "block size-full object-cover";
 
@@ -72,7 +87,7 @@ const reelControl =
   "inline-flex size-8 cursor-pointer items-center justify-center rounded-full border border-white/35 bg-white/92 p-0 text-[#202124] shadow-[0_12px_26px_rgba(0,0,0,0.16)] min-[750px]:size-[34px] [&_svg]:size-[46%]";
 
 const reelProduct =
-  "@container mt-2 flex items-center gap-2 rounded-[14px] border border-[#e2e2e2] bg-white px-2.5 py-1.5 text-start text-[var(--ink,#241f1b)] no-underline transition-[transform,border-color] duration-300 hover:-translate-y-[3px] hover:border-copper min-[750px]:mt-2.5 min-[750px]:gap-2.5 min-[750px]:px-3 min-[750px]:py-2 motion-reduce:transition-none";
+  "@container mt-2 flex group-data-[active=true]/card:-mx-[14%] items-center gap-2 rounded-[14px] border border-[#e2e2e2] bg-white px-2.5 py-1.5 text-start text-[var(--ink,#241f1b)] no-underline transition-[transform,border-color] duration-300 hover:-translate-y-[3px] hover:border-copper min-[750px]:mt-2.5 min-[750px]:gap-2.5 min-[750px]:px-3 min-[750px]:py-2 motion-reduce:transition-none";
 
 // A narrow card (under 13rem) gives the name and price its room: no thumbnail.
 const reelProductImg =
@@ -82,9 +97,10 @@ const reelProductImg =
 const reelProductTitle =
   "block line-clamp-2 [overflow-wrap:anywhere] text-label leading-[1.15] font-semibold min-[750px]:text-body-sm";
 
-// The price is always whole: never shortened or cut off.
+// Each price is always whole. When both do not fit on one line (Kuwait's "KWD 30.000"), the old price
+// and its "30% off" go to the next line, never out of the card.
 const reelProductPrice =
-  "block whitespace-nowrap text-caption leading-[1.15] text-[var(--ink-2,#5b5148)] min-[750px]:text-label";
+  "flex flex-wrap items-baseline gap-x-1.5 gap-y-0.5 text-caption leading-[1.15] text-[var(--ink-2,#5b5148)] min-[750px]:text-label";
 
 export type LandingReelProps = {
   /** Optional CMS heading override; falls back to merchandising section title. */
@@ -186,7 +202,12 @@ export function LandingReel({ heading }: LandingReelProps = {}) {
         to.currentTime = from.currentTime;
       }
       if (playingRef.current === index) playingRef.current = null;
+      // The same slide in the middle copy is drawn large at once, then scrolled to: nothing is seen.
+      const slider = sliderRef.current;
+      slider?.setAttribute("data-jump", "");
+      flushSync(() => setActive(resting));
       scrollToIndex(resting, "instant");
+      requestAnimationFrame(() => requestAnimationFrame(() => slider?.removeAttribute("data-jump")));
       index = resting;
     }
     settledRef.current = index;
@@ -249,6 +270,22 @@ export function LandingReel({ heading }: LandingReelProps = {}) {
     };
   }, [settle, trackCount]);
 
+  // The reel nearest the centre grows while the strip is still moving, as it arrives.
+  useEffect(() => {
+    const slider = sliderRef.current;
+    if (!slider || !trackCount) return;
+    let frame = 0;
+    const onScroll = () => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => setActive(nearestIndex()));
+    };
+    slider.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      cancelAnimationFrame(frame);
+      slider.removeEventListener("scroll", onScroll);
+    };
+  }, [nearestIndex, trackCount]);
+
   if (!isReady || !slides.length) return null;
 
   const step = (direction: -1 | 1) => {
@@ -306,7 +343,7 @@ export function LandingReel({ heading }: LandingReelProps = {}) {
 
         <div className={reelWrap}>
           {slides.length > 1 ? (
-            <button className={`${reelArrow} start-2 min-[750px]:start-9`} type="button" onClick={() => step(-1)} aria-label={t("landing.reel.previous")}>
+            <button className={`${reelArrow} start-2 min-[1000px]:start-0`} type="button" onClick={() => step(-1)} aria-label={t("landing.reel.previous")}>
               <svg viewBox="0 0 24 24" aria-hidden="true">
                 <path d="M15 18L9 12L15 6" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
               </svg>
@@ -335,7 +372,7 @@ export function LandingReel({ heading }: LandingReelProps = {}) {
                     <span className={reelProductTitle}>{slide.name}</span>
                     <span className={reelProductPrice}>
                       {/* This shopper's price (the one rule, D56). */}
-                      <ShopperPrice product={shopableDisplayInput(slide)} unavailable={t("cart.unavailable.UNAVAILABLE")} className="ms-[6px]" />
+                      <ShopperPrice product={shopableDisplayInput(slide)} unavailable={t("cart.unavailable.UNAVAILABLE")} />
                     </span>
                   </span>
                 </>
@@ -360,9 +397,10 @@ export function LandingReel({ heading }: LandingReelProps = {}) {
                       muted
                       loop
                       playsInline
-                      preload={index === startIndex ? "metadata" : "none"}
+                      preload={isBesideOrAt(index, active, setSize) ? "metadata" : "none"}
                       poster={imageUrl ?? undefined}
                       src={videoUrl}
+                      onLoadedMetadata={showOpeningFrame}
                       onPlay={() => setPlaying((prev) => ({ ...prev, [index]: true }))}
                       onPause={() => setPlaying((prev) => ({ ...prev, [index]: false }))}
                     />
@@ -412,7 +450,7 @@ export function LandingReel({ heading }: LandingReelProps = {}) {
           </div>
 
           {slides.length > 1 ? (
-            <button className={`${reelArrow} end-2 min-[750px]:end-9`} type="button" onClick={() => step(1)} aria-label={t("landing.reel.next")}>
+            <button className={`${reelArrow} end-2 min-[1000px]:end-0`} type="button" onClick={() => step(1)} aria-label={t("landing.reel.next")}>
               <svg viewBox="0 0 24 24" aria-hidden="true">
                 <path d="M9 6L15 12L9 18" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
               </svg>

@@ -2,6 +2,8 @@ import { describe, expect, it } from "vitest";
 import {
   buyBoxNoteChips,
   familyChips,
+  noteNames,
+  notesBlurb,
   notesSectionTitle,
   pickPdpMetafields,
   pyramidFromMetafields,
@@ -21,6 +23,20 @@ describe("pdpMetafields", () => {
       { level: "Heart", names: "Iris" },
       { level: "Base", names: "Musk" },
     ]);
+  });
+
+  it("drops a notes text that only lists the pyramid again, keeps one that says more", () => {
+    const notes = { top_note: "Saffron, Oud", middle_note: "Rose", base_note: "Vanilla" };
+    expect(
+      notesBlurb({ ...notes, fragrance_notes: "Top Note: Saffron,  Oud\nMiddle Note: rose\nBase Note: Vanilla" }),
+    ).toBeUndefined();
+    expect(notesBlurb({ ...notes, fragrance_notes: "Opens bright, then warms up." })).toBe("Opens bright, then warms up.");
+    expect(notesBlurb({ fragrance_notes: "A soft musk." })).toBe("A soft musk.");
+    expect(notesBlurb(undefined)).toBeUndefined();
+  });
+
+  it("splits notes on the Arabic comma too", () => {
+    expect(noteNames("برغموت، سوسن")).toEqual(["برغموت", "سوسن"]);
   });
 
   it("hides the pyramid when notes are empty", () => {
