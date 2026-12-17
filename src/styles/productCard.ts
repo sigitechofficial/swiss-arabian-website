@@ -137,9 +137,10 @@ export const cardStockChip =
  * The offer under a card's price ("Buy 3, 15% off"): a filled copper pill with a small tag mark
  * (QA-103, the owner approved the pill after comparing a reference grid: the offer must be seen at a
  * glance). White on copper, 6.9:1. Wraps inside the pill on narrow cards, never cut.
+ * Medium weight (owner, 2026-12-17): bold, it shouted over the product's name.
  */
 export const cardOfferLine =
-  "mt-1.5 mb-0 inline-flex w-fit max-w-full items-start gap-[0.35em] rounded-full bg-copper px-2.5 py-1 text-caption leading-[1.3] font-semibold text-white [&>svg]:mt-[0.18em] [&>svg]:size-[0.9em] [&>svg]:shrink-0";
+  "mt-1.5 mb-0 inline-flex w-fit max-w-full items-start gap-[0.35em] rounded-full bg-copper px-2.5 py-1 text-caption leading-[1.3] font-medium text-white [&>svg]:mt-[0.18em] [&>svg]:size-[0.9em] [&>svg]:shrink-0";
 
 /** "Only 3 left" (UAE-G103): the offer tag's shape, in the copper of urgency, never a timer. */
 export const cardFewLeft =
