@@ -195,6 +195,22 @@ export function withOnlyOptionsPicked(
   return replacements === draft.replacements ? draft : { ...draft, replacements };
 }
 
+/**
+ * With one item to choose from, it is ticked for the shopper (one unit). Unticking it counts: only a
+ * line they have not touched is filled in.
+ */
+export function withOnlyLinePicked(draft: FlowDraft, lines: AfterSalesEligibilityLine[]): FlowDraft {
+  const pickable = lines.filter(isPickable);
+  if (pickable.length !== 1 || pickable[0].orderLineId in draft.quantities) return draft;
+  return { ...draft, quantities: { ...draft.quantities, [pickable[0].orderLineId]: 1 } };
+}
+
+/** Nothing to decide on the items step: one item, one unit. */
+export function itemsStepIsSettled(lines: AfterSalesEligibilityLine[]): boolean {
+  const pickable = lines.filter(isPickable);
+  return pickable.length === 1 && pickable[0].returnableQty === 1;
+}
+
 /** `?type=return|exchange` on the flow page: start with that choice made. */
 export function flowKindParam(value: string | null | undefined): AfterSalesKind | null {
   return value === "return" || value === "exchange" ? value : null;

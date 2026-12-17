@@ -296,7 +296,12 @@
       "subs.text.boxNotDelivered",
       "track.dateFromCourier",
       "track.deliveryNotConfirmed",
-      "track.noCourierUpdates"
+      "track.noCourierUpdates",
+      "afterSales.cancel.button",
+      "afterSales.cancel.confirm",
+      "afterSales.cancel.yes",
+      "afterSales.cancel.keep",
+      "afterSales.flow.reason.perRequest"
     ],
     "sapil:account": [
       "authSlide1Kicker",
@@ -1042,7 +1047,12 @@
       "subs.text.boxNotDelivered",
       "track.dateFromCourier",
       "track.deliveryNotConfirmed",
-      "track.noCourierUpdates"
+      "track.noCourierUpdates",
+      "afterSales.cancel.button",
+      "afterSales.cancel.confirm",
+      "afterSales.cancel.yes",
+      "afterSales.cancel.keep",
+      "afterSales.flow.reason.perRequest"
     ]
   }
 }

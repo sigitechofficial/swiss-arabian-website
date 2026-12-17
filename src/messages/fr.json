@@ -879,8 +879,6 @@
   "afterSales.status.exchangePending": "Échange en cours",
   "afterSales.notAvailable": "Les demandes de retour et d’échange ne sont pas disponibles pour cette commande.",
   "afterSales.notShipped": "Les demandes de retour et d’échange seront disponibles après l’expédition de cette commande.",
-  "afterSales.hideDetails": "Masquer les détails",
-  "afterSales.viewDetails": "Voir les détails",
   "afterSales.note": "Remarque : {note}",
   "afterSales.viewReplacement": "Voir la commande de remplacement",
   "afterSales.returns": "Retours",

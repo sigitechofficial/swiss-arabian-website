@@ -27,8 +27,6 @@ import {
   getCustomerOrderReturnsPolicy,
   getGuestOrderReturnsPolicy,
   getMarketReturnsPolicy,
-  getCustomerExchange,
-  getCustomerReturn,
   getGuestAfterSalesOptions,
   listCustomerExchanges,
   listCustomerReturns,
@@ -89,28 +87,6 @@ export function useCustomerExchangesFeed(
     },
     retry: retryTransientTwice,
   });
-}
-
-export function useCustomerReturnDetail(returnRequestId: string | null) {
-  return useApiQuery(
-    afterSalesKeys.returnDetail(returnRequestId ?? ""),
-    () => getCustomerReturn(returnRequestId!),
-    {
-      enabled: Boolean(returnRequestId),
-      retry: retryTransientTwice,
-    },
-  );
-}
-
-export function useCustomerExchangeDetail(exchangeRequestId: string | null) {
-  return useApiQuery(
-    afterSalesKeys.exchangeDetail(exchangeRequestId ?? ""),
-    () => getCustomerExchange(exchangeRequestId!),
-    {
-      enabled: Boolean(exchangeRequestId),
-      retry: retryTransientTwice,
-    },
-  );
 }
 
 export function useGuestReturns(orderNumber: string, proof: TrackingProof | null) {
