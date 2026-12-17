@@ -17,7 +17,6 @@
   "unavailable": "غير متوفر",
   "discount": "−{percent}%",
   "was": "السعر السابق",
-
   "kindEdp": "EDP",
   "kindExtrait": "Extrait",
   "kindEdpLong": "أو دو بارفان",
@@ -28,10 +27,16 @@
   "forHer": "لها",
   "forHim": "له",
   "forEveryone": "للجميع",
-
   "gallery": "صور المنتج",
   "imageN": "الصورة {n}",
-  "reviewsCount": { "zero": "(لا تقييمات)", "one": "(تقييم واحد)", "two": "(تقييمان)", "few": "({count} تقييمات)", "many": "({count} تقييمًا)", "other": "({count} تقييم)" },
+  "reviewsCount": {
+    "zero": "(لا تقييمات)",
+    "one": "(تقييم واحد)",
+    "two": "(تقييمان)",
+    "few": "({count} تقييمات)",
+    "many": "({count} تقييمًا)",
+    "other": "({count} تقييم)"
+  },
   "quantity": "الكمية",
   "addToBag": "أضف إلى الحقيبة",
   "notifyMe": "أبلغني عند توفره",
@@ -49,7 +54,6 @@
   "perkDeliveryDays": "التوصيل خلال {days} أيام عمل",
   "perkCod": "الدفع عند الاستلام",
   "perkReturns": "إرجاع سهل",
-
   "payInFour": "ادفع على 4",
   "payInFourOffer": "4 دفعات بقيمة {amount}",
   "zeroInterest": "بدون فوائد",
@@ -59,11 +63,16 @@
   "payLede": "قسّم {price} على 4 دفعات مع {name}. بدون فوائد.",
   "paySchedule": "جدول الدفعات",
   "payToday": "اليوم",
-  "payInMonths": { "one": "بعد شهر", "two": "بعد شهرين", "few": "بعد {count} أشهر", "many": "بعد {count} شهرًا", "other": "بعد {count} شهر" },
+  "payInMonths": {
+    "one": "بعد شهر",
+    "two": "بعد شهرين",
+    "few": "بعد {count} أشهر",
+    "many": "بعد {count} شهرًا",
+    "other": "بعد {count} شهر"
+  },
   "paySoon": "{name} قريبًا في صفحة الدفع.",
   "payNote": "{name} تقرر الموافقة وشروط الدفع. الجدول لهذا المنتج بسعر اليوم؛ قد يختلف إجمالي حقيبتك.",
   "payDone": "حسنًا",
-
   "journeyTitle": "اكتشف النوتات",
   "journeySub": "رحلة العطر من القمة إلى القاعدة",
   "journeyTop": "نوتات الافتتاح",
@@ -72,32 +81,40 @@
   "journeyTopSub": "الرشة الأولى",
   "journeyHeartSub": "بعد 20 دقيقة",
   "journeyBaseSub": "ما يبقى على البشرة",
-
   "reviewsPill": "آراء المتسوقين",
   "reviewsTitle": "التقييمات",
   "writeReview": "اكتب تقييمًا",
   "outOf5": "من 5",
-  "basedOn": { "zero": "لا توجد تقييمات", "one": "بناءً على تقييم واحد", "two": "بناءً على تقييمين", "few": "بناءً على {count} تقييمات", "many": "بناءً على {count} تقييمًا", "other": "بناءً على {count} تقييم" },
-  "starsRow": { "one": "نجمة واحدة", "two": "نجمتان", "few": "{count} نجوم", "many": "{count} نجمة", "other": "{count} نجمة" },
+  "basedOn": {
+    "zero": "لا توجد تقييمات",
+    "one": "بناءً على تقييم واحد",
+    "two": "بناءً على تقييمين",
+    "few": "بناءً على {count} تقييمات",
+    "many": "بناءً على {count} تقييمًا",
+    "other": "بناءً على {count} تقييم"
+  },
+  "starsRow": {
+    "one": "نجمة واحدة",
+    "two": "نجمتان",
+    "few": "{count} نجوم",
+    "many": "{count} نجمة",
+    "other": "{count} نجمة"
+  },
   "verifiedBuyer": "مشترٍ موثّق",
   "customer": "عميل",
   "moreReviews": "المزيد من التقييمات",
   "noReviews": "لا توجد تقييمات بعد. كن أول من يشارك تجربته.",
   "reviewsFailed": "تعذّر تحميل المزيد من التقييمات.",
-
   "faqTitle": "الأسئلة الشائعة",
-
   "youMayAlsoLike": "قد يعجبك أيضًا",
   "moreToFallFor": "المزيد",
   "moreToFallForAccent": "لتقع في حبه.",
   "previous": "السابق",
   "next": "التالي",
-
   "loadFailed": "تعذّر تحميل هذه العبوة.",
   "missingTitle": "هذه العبوة غير موجودة.",
   "missingBody": "ربما نُقلت أو نفدت نهائيًا.",
   "backToShop": "العودة إلى المتجر",
-
   "share": "مشاركة",
   "shareOn": "مشاركة على {network} (تفتح في علامة تبويب جديدة)",
   "shareNative": "مشاركة",
@@ -108,8 +125,13 @@
   "recentlyTitle": "ما زالت",
   "recentlyAccent": "في بالك.",
   "offersEyebrow": "عروض لك",
-  "offersCount": { "one": "عرض واحد", "other": "{count} عروض" },
-  "offersWord": { "other": "عروض" },
+  "offersCount": {
+    "one": "عرض واحد",
+    "other": "{count} عروض"
+  },
+  "offersWord": {
+    "other": "عروض"
+  },
   "offersOff": "خصم",
   "offersSeeAll": "عرض الكل",
   "offersTitle": "طرق للتوفير",
@@ -117,5 +139,8 @@
   "offersCodeCopied": "تم نسخ الرمز {code}.",
   "offersCopyFailed": "تعذّر نسخ الرمز.",
   "companionsEyebrow": "غالبًا ما تُشترى معًا",
-  "companionsSummary": "مجموعتك"
+  "companionsSummary": "مجموعتك",
+  "companionsAdd": "إضافة",
+  "companionsAdded": "مُضاف",
+  "companionsView": "عرض المنتج"
 }
