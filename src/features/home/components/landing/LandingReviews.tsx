@@ -1,9 +1,11 @@
 "use client";
 
 import { ContentText, contentOr } from "@/lib/i18n/ContentLanguage";
-import { useId, type CSSProperties } from "react";
+import { useId, useRef } from "react";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
+import { RailArrows } from "./RailArrows";
 import {
+  cardRail,
   eyebrow,
   reviewBody,
   reviewCard,
@@ -12,7 +14,6 @@ import {
   reviewName,
   reviewProduct,
   reviewStars,
-  reviewsGrid,
   reviewsHead,
   reviewsRating,
   reviewsSection,
@@ -52,6 +53,7 @@ export function LandingReviews({
 }: LandingReviewsProps = {}) {
   // One id per section instance: a page may show the same section twice (UAE-G880).
   const titleId = useId();
+  const railRef = useRef<HTMLUListElement>(null);
   const t = useShopCopy();
   // Not set by the CMS (undefined): the house wording in the page's language.
   const eyebrowText = eyebrowProp === undefined ? t("landing.reviews.eyebrow") : eyebrowProp;
@@ -86,14 +88,14 @@ export function LandingReviews({
             </p>
           ) : null}
         </header>
-        {/* A swipe row on phones: focusable so a keyboard can scroll it too. */}
+        {/* A scrolling row: focusable so a keyboard can scroll it too. */}
         <ul
-          className={reviewsGrid}
+          className={cardRail}
+          ref={railRef}
           data-reveal="row"
           role="list"
           aria-labelledby={titleId}
           tabIndex={0}
-          style={{ "--review-cols": reviewColumns(reviews.length) } as CSSProperties}
         >
           {reviews.map((review) => (
             <li className={reviewCard} key={review.id}>
@@ -123,17 +125,12 @@ export function LandingReviews({
             </li>
           ))}
         </ul>
+        <RailArrows
+          railRef={railRef}
+          previousLabel={t("landing.reviews.previous")}
+          nextLabel={t("landing.reviews.next")}
+        />
       </div>
     </section>
   );
-}
-
-/**
- * Desktop columns for `count` review cards, so no card is left alone on the last row (Azure dev,
- * 2026-12-11: 4 reviews in 3 fixed columns left one orphan card). Up to 4 cards share one row;
- * more use 3 columns, or 4 when 3 would leave a single card (7, 10, ...).
- */
-export function reviewColumns(count: number): number {
-  if (count <= 4) return Math.max(1, count);
-  return count % 3 === 1 ? 4 : 3;
 }

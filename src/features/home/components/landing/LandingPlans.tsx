@@ -1,10 +1,12 @@
 "use client";
 
 import { ContentText, contentOr } from "@/lib/i18n/ContentLanguage";
-import { useId } from "react";
+import { useId, useRef } from "react";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import { LocaleLink } from "@/lib/i18n/LocaleLink";
+import { RailArrows } from "./RailArrows";
 import {
+  cardRail,
   eyebrow,
   lead,
   planAmount,
@@ -20,7 +22,6 @@ import {
   planPer,
   planPrice,
   planRule,
-  plansGrid,
   plansSection,
   sectionHead,
   sectionTitle,
@@ -58,6 +59,7 @@ export function LandingPlans({
 }: LandingPlansProps = {}) {
   // One id per section instance: a page may show the same section twice (UAE-G880).
   const titleId = useId();
+  const railRef = useRef<HTMLUListElement>(null);
   const t = useShopCopy();
   // Not set by the CMS (undefined): the house wording in the page's language.
   const eyebrowText = eyebrowProp === undefined ? t("landing.plans.eyebrow") : eyebrowProp;
@@ -84,12 +86,20 @@ export function LandingPlans({
           ) : null}
         </header>
 
-        <div className={plansGrid} data-reveal="items">
+        {/* A scrolling row: focusable so a keyboard can scroll it too. */}
+        <ul
+          className={cardRail}
+          ref={railRef}
+          data-reveal="row"
+          role="list"
+          aria-labelledby={titleId}
+          tabIndex={0}
+        >
           {cards.map((plan) => {
             const benefits = plan.benefits ?? [];
             const href = plan.href?.trim() || "/subscriptions";
             return (
-              <article
+              <li
                 key={plan.id}
                 className={
                   plan.featured ? `${planCard} ${planCardFeatured}` : planCard
@@ -124,10 +134,15 @@ export function LandingPlans({
                 >
                   {plan.ctaLabel?.trim() || t("landing.plans.start")}
                 </LocaleLink>
-              </article>
+              </li>
             );
           })}
-        </div>
+        </ul>
+        <RailArrows
+          railRef={railRef}
+          previousLabel={t("landing.plans.previous")}
+          nextLabel={t("landing.plans.next")}
+        />
       </div>
     </section>
   );

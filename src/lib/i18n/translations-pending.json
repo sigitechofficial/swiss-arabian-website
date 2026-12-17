@@ -296,7 +296,11 @@
       "subs.text.boxNotDelivered",
       "track.dateFromCourier",
       "track.deliveryNotConfirmed",
-      "track.noCourierUpdates"
+      "track.noCourierUpdates",
+      "landing.reviews.previous",
+      "landing.reviews.next",
+      "landing.plans.previous",
+      "landing.plans.next"
     ],
     "sapil:account": [
       "authSlide1Kicker",
@@ -1042,7 +1046,11 @@
       "subs.text.boxNotDelivered",
       "track.dateFromCourier",
       "track.deliveryNotConfirmed",
-      "track.noCourierUpdates"
+      "track.noCourierUpdates",
+      "landing.reviews.previous",
+      "landing.reviews.next",
+      "landing.plans.previous",
+      "landing.plans.next"
     ]
   }
 }
