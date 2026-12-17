@@ -162,7 +162,7 @@ export function PdpBuyBar({ product, cartLine, onQuantityChange }: PdpBuyBarProp
             <StockAlertButton product={product} />
           ) : (
             <button
-              className={pdpAdd}
+              className={`${pdpAdd} @container`}
               type="button"
               onClick={() => {
                 const result = purchase.add();
@@ -173,7 +173,7 @@ export function PdpBuyBar({ product, cartLine, onQuantityChange }: PdpBuyBarProp
               }}
             >
               {/* Phones: "Add", as on the product cards; a screen reader still hears the whole name. */}
-              <span className="max-[767px]:sr-only">{copy("addToBag")}</span>
+              <span className="whitespace-nowrap max-[767px]:sr-only">{copy("addToBag")}</span>
               <span className="hidden max-[767px]:inline" aria-hidden="true">
                 {copy("addToBagShort")}
               </span>
@@ -181,9 +181,15 @@ export function PdpBuyBar({ product, cartLine, onQuantityChange }: PdpBuyBarProp
                   ("ADD TO BAG · AED 495.00" wrapped onto two at 375 px). */}
               {/* What this tap adds: the unit price times the quantity chosen (Azure dev QA-11:
                   at 2 the button still read the price of one, while the bag added two). */}
+              {/* One line when the button has room ("ADD TO BAG · ⃃390.00"); in a narrower button
+                  (a container query on the button itself, not the screen) the price is its own,
+                  smaller second line, never a "· price" broken across two (seen at 343 px). */}
               {unitPrice ? (
-                <span className="max-[767px]:hidden">
-                  {` · ${formatMoney(unitPrice.now * Math.max(1, Number(displayQty) || 1), unitPrice.currency)}`}
+                <span className="whitespace-nowrap max-[767px]:hidden @max-[24rem]:basis-full @max-[24rem]:text-center @max-[24rem]:text-caption @max-[24rem]:tracking-normal @max-[24rem]:normal-case">
+                  <span className="@max-[24rem]:hidden" aria-hidden="true">
+                    {" · "}
+                  </span>
+                  {formatMoney(unitPrice.now * Math.max(1, Number(displayQty) || 1), unitPrice.currency)}
                 </span>
               ) : null}
             </button>
