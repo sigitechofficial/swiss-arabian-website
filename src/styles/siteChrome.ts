@@ -122,7 +122,7 @@ export const bagCountInButton = "top-1 inset-e-1";
 export const bagCountOnTool = "top-[-7px] inset-e-[-8px] leading-none";
 
 export const navTool =
-  "inline-flex min-w-[58px] cursor-pointer flex-col items-center justify-center gap-[0.22rem] overflow-visible border-0 bg-transparent px-[0.4rem] py-[0.15rem] text-caption! leading-none font-normal! tracking-[0.08em] text-[#241f1b]! uppercase no-underline [font-family:inherit]! max-[1200px]:min-w-0 max-[1200px]:gap-0 max-[1200px]:px-[5px] max-[767px]:min-h-[44px] max-[767px]:min-w-[44px] [&_svg]:block [&_svg]:size-[22px] [&_svg]:text-[#241f1b]";
+  "inline-flex min-w-[58px] cursor-pointer flex-col items-center justify-center gap-[0.22rem] overflow-visible border-0 bg-transparent px-[0.4rem] py-[0.15rem] text-micro! leading-none font-normal! tracking-[0.08em] text-[#241f1b]! uppercase no-underline [font-family:inherit]! max-[1200px]:min-w-0 max-[1200px]:gap-0 max-[1200px]:px-[5px] max-[767px]:min-h-[44px] max-[767px]:min-w-[44px] [&_svg]:block [&_svg]:size-[22px] [&_svg]:text-[#241f1b]";
 
 /**
  * Account and wishlist step out of the phone header when it has no room (UAE-G873: at 200% text the
@@ -132,7 +132,7 @@ export const navTool =
 export const navToolOptional = "@max-[20rem]/navshell:hidden";
 
 export const navToolLabel =
-  "text-caption leading-none font-normal tracking-[0.08em] uppercase max-[1200px]:hidden";
+  "text-micro leading-none font-normal tracking-[0.08em] uppercase max-[1200px]:hidden";
 
 export const navToolIcon =
   "relative inline-flex size-6 items-center justify-center overflow-visible";
@@ -146,7 +146,7 @@ export const navSearchMinimal =
   "min-[1201px]:col-start-1 min-[1201px]:justify-self-start";
 
 export const navSearchField =
-  "inline-flex min-h-[42px] w-[min(42vw,420px)] cursor-text items-center gap-[0.55rem] overflow-visible rounded-full border border-[#d4c7b2] bg-white px-[1.05rem] py-[0.35rem] text-caption text-[#6f6152] origin-left [transform:translateZ(0)_scale(1)] [backface-visibility:hidden] transition-transform duration-[0.45s] ease-[cubic-bezier(0.22,1,0.36,1)] hover:border-copper hover:text-[#241f1b] focus-within:border-copper focus-within:text-[#241f1b] motion-reduce:transform-none motion-reduce:transition-none [&_input]:min-h-[1.4em] [&_input]:min-w-0 [&_input]:flex-1 [&_input]:appearance-none [&_input]:border-0 [&_input]:bg-transparent [&_input]:p-0 [&_input]:text-caption [&_input]:leading-[1.4] [&_input]:text-inherit [&_input]:shadow-none [&_input]:outline-none [&_input]:[font:inherit] [&_input]:focus:border-0 [&_input]:focus:shadow-none [&_input]:placeholder:text-[#9a8d7c] [&_svg]:shrink-0 [&_svg]:text-[#241f1b]";
+  "inline-flex min-h-[42px] w-[min(42vw,420px)] cursor-text items-center gap-[0.55rem] overflow-visible rounded-full border border-[#d4c7b2] bg-white px-[1.05rem] py-[0.35rem] text-micro text-[#6f6152] origin-left [transform:translateZ(0)_scale(1)] [backface-visibility:hidden] transition-transform duration-[0.45s] ease-[cubic-bezier(0.22,1,0.36,1)] hover:border-copper hover:text-[#241f1b] focus-within:border-copper focus-within:text-[#241f1b] motion-reduce:transform-none motion-reduce:transition-none [&_input]:min-h-[1.4em] [&_input]:min-w-0 [&_input]:flex-1 [&_input]:appearance-none [&_input]:border-0 [&_input]:bg-transparent [&_input]:p-0 [&_input]:text-micro [&_input]:leading-[1.4] [&_input]:text-inherit [&_input]:shadow-none [&_input]:outline-none [&_input]:[font:inherit] [&_input]:focus:border-0 [&_input]:focus:shadow-none [&_input]:placeholder:text-[#9a8d7c] [&_svg]:shrink-0 [&_svg]:text-[#241f1b]";
 
 /**
  * The "Shop by" chip row under the header, phones and tablets (NavbarShopBy, QA-62). One line that
@@ -171,14 +171,21 @@ export const primaryNav =
  * Desktop menu row. Its items come from the CMS, so their number and length vary: the row wraps
  * onto a second line instead of running past the edge (2026-12-11, Azure dev: Swiss Arabian's 10
  * items pushed "Home Fragrances" off the right edge at 1440px). The row may be wider than the page
- * content (up to 85rem, still inside the page edges) and the items spread across it with a small
- * minimum gap, so a full menu stays on one line at 1280px and up; wrapping is only the fallback.
+ * content (up to 85rem, still inside the page edges). The items sit centred with a fixed 28px gap
+ * (owner, 2026-12-18: "close the gap between them"; spread across the row, the gap was whatever was
+ * left over, 43px at 1507px), so a full menu stays on one line at 1280px and up; wrapping is only
+ * the fallback.
+ *
+ * The header's words (menu, Account / Wishlist / Cart, the search field) are 10px (text-micro),
+ * the owner's choice on 2026-12-18 ("make it 2 points smaller"): an exception to the 12px floor of
+ * the type scale, allowed in this file by the type-scale guard. Desktop only: phones and tablets
+ * show icons, and the phone menu keeps its own size.
  */
 export const primaryNavList =
-  "m-0 mx-auto flex list-none flex-wrap items-center justify-between gap-x-[0.6rem] gap-y-0 px-[var(--chrome-edge,1rem)] py-0 min-[1200px]:max-w-[min(100%,85rem)]";
+  "m-0 mx-auto flex list-none flex-wrap items-center justify-center gap-x-7 gap-y-0 px-[var(--chrome-edge,1rem)] py-0 min-[1200px]:max-w-[min(100%,85rem)]";
 
 export const primaryNavLink =
-  "inline-block py-[0.85rem] font-[family-name:var(--font-sans)] text-caption! font-medium! tracking-[0.08em] whitespace-nowrap text-[#241f1b] uppercase no-underline transition-colors duration-300 hover:text-copper aria-[current=page]:text-copper group-data-[open]/nav:text-copper";
+  "inline-block py-[0.85rem] font-[family-name:var(--font-sans)] text-micro! font-medium! tracking-[0.08em] whitespace-nowrap text-[#241f1b] uppercase no-underline transition-colors duration-300 hover:text-copper aria-[current=page]:text-copper group-data-[open]/nav:text-copper";
 
 export const primaryNavLinkAccent = "text-copper";
 
