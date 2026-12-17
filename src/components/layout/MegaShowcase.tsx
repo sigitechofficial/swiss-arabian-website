@@ -45,7 +45,7 @@ function ProductTile({ product }: { product: MegaProduct }) {
       ) : null}
       {hasProductPrice(product) ? (
         <span className={megaProdPrice}>
-          <ShopperPrice product={product} className="ms-[6px]" />
+          <ShopperPrice product={product} />
         </span>
       ) : null}
     </LocaleLink>

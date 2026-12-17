@@ -15,6 +15,20 @@ export const heroArtShaped =
 export const heroArtShapedWide =
   "relative flex w-full items-center overflow-hidden text-white [overflow-anchor:none] min-[701px]:aspect-[var(--hero-art-wide)] max-[700px]:h-[calc(80dvh-var(--site-header-h,9.25rem))]";
 
+/**
+ * The home page's two backgrounds, taking turns down the page as in the design: cream, then the
+ * deeper cream. Counted over the toned sections really on the page, so any order the admin sets (or
+ * a section with nothing to show) keeps them alternating. Picture sections (hero, bundle offer,
+ * story, image banner) keep their picture and are not counted. `--home-tone` is the section's own
+ * colour, for edges that fade into it.
+ */
+export const homeTone =
+  "home-tone bg-[var(--home-tone)] [--home-tone:var(--cream)] nth-[even_of_.home-tone]:[--home-tone:var(--cream-2)]";
+
+/** A section straight after the home sections (the FAQ): the tone the last of them did not use. */
+export const homeToneNext =
+  "[:has(>.home-tone:nth-child(odd_of_.home-tone):nth-last-child(1_of_.home-tone))~&]:bg-[var(--cream-2)]";
+
 /** The hero's media box (the dimming gradient is added only under live words, UAE-G826). */
 const heroMediaBase = "absolute inset-0 isolate overflow-hidden bg-[#14100c]";
 
@@ -27,8 +41,9 @@ export const heroGlow =
   "pointer-events-none absolute inset-0 z-[2] bg-[radial-gradient(40%_50%_at_78%_62%,rgba(255,190,120,0.45),transparent_70%),linear-gradient(0deg,rgba(20,14,10,0.66),rgba(20,14,10,0.05)_55%)]";
 
 // Clicks pass through the words layer to the slide's picture link (C64); its buttons still take them.
+/** The hero's words rise in as the page opens (CSS only, so nothing waits for JavaScript). */
 export const heroInner =
-  "pointer-events-none relative z-[2] w-full py-[clamp(1.75rem,5vh,3.25rem)] [&_a]:pointer-events-auto [&_button]:pointer-events-auto";
+  "animate-home-rise motion-reduce:animate-none pointer-events-none relative z-[2] w-full py-[clamp(1.75rem,5vh,3.25rem)] [&_a]:pointer-events-auto [&_button]:pointer-events-auto";
 
 export const heroEyebrow =
   "m-0 inline-flex items-center gap-3 text-caption! font-semibold! tracking-[0.26em] text-[#f0c4ad]! uppercase before:h-px before:w-7 before:bg-current before:opacity-70 before:content-['']";
@@ -83,8 +98,7 @@ export const heroArrowNext = "end-[var(--chrome-edge,1.5rem)] rtl:[&_svg]:-scale
 export const heroPlayToggle =
   "grid h-11 w-10 cursor-pointer place-items-center border-0 bg-transparent p-0 text-white! drop-shadow-[0_0_1px_rgba(0,0,0,0.6)] focus-visible:outline-2 focus-visible:-outline-offset-8 focus-visible:outline-white [&_svg]:size-3.5";
 
-export const featureCards =
-  "bg-[var(--cream,#faf6ee)] py-[clamp(1.25rem,3vw,2rem)]";
+export const featureCards = `${homeTone} py-[clamp(1.25rem,3vw,2rem)]`;
 
 export const featureCardsList =
   "flex gap-4 max-[1180px]:flex-wrap max-[767px]:gap-2";
@@ -140,7 +154,7 @@ export const linkUnderline =
 
 export const linkUnderlineLight = "text-white! after:bg-[var(--beige,#e8d8bb)]";
 
-export const collectionsSection = "bg-[var(--cream,#faf6ee)]";
+export const collectionsSection = homeTone;
 
 export const collectionGrid =
   "grid auto-rows-[calc(600px+1rem)] grid-cols-4 gap-4 max-[1100px]:auto-rows-[420px] max-[1100px]:grid-cols-2 max-[760px]:auto-rows-[280px] max-[480px]:auto-rows-[320px] max-[480px]:grid-cols-1";
@@ -155,14 +169,15 @@ export const collectionArtProduct =
   "origin-[center_18%] scale-[1.04] object-[center_18%] group-hover/card:scale-110 max-[1100px]:scale-[1.02] max-[1100px]:group-hover/card:scale-[1.08]";
 
 /**
- * Tiles whose picture carries its own words (UAE C83): the picture's portrait shape, shown
- * whole (no zoom crop), two across on phones and tablets, four on desktop.
+ * Tiles whose picture carries its own words (UAE C83): two across on phones and tablets, in the
+ * picture's own portrait shape (9:13), shown whole; four on desktop, taller (8:15, the owner's
+ * choice), which trims only the picture's sides. Not taller: the printed words reach the edge then.
  */
 export const collectionGridArtwork =
   "grid grid-cols-4 gap-4 max-[1100px]:grid-cols-2 max-[480px]:gap-3";
 
 export const collectionCardArtwork =
-  "group/card relative isolate flex aspect-[9/13] items-end justify-center overflow-hidden rounded-[4px] bg-[var(--cream-2)] text-white";
+  "group/card relative isolate flex aspect-[8/15] items-end justify-center overflow-hidden rounded-[4px] bg-[var(--cream-2)] text-white max-[1100px]:aspect-[9/13]";
 
 export const collectionArtWhole =
   "absolute inset-0 -z-[2] size-full object-cover object-center transition-transform duration-[800ms] ease-[cubic-bezier(0.22,0.61,0.36,1)] group-hover/card:scale-[1.03] motion-reduce:transition-none";
@@ -174,8 +189,7 @@ export const collectionBody = "grid gap-2 p-8";
 export const collectionTitle =
   "text-[clamp(1.2rem,1.8vw,1.55rem)]! leading-[1.05] font-medium";
 
-export const notesShop =
-  `bg-[var(--cream,#faf6ee)] ${homeSectionSpace}`;
+export const notesShop = `${homeTone} ${homeSectionSpace}`;
 
 export const notesHead = "mb-[clamp(1.25rem,3vw,2rem)] max-w-none";
 
@@ -209,20 +223,19 @@ export const arrowOutline =
 export const eyebrow =
   "text-caption! font-semibold! tracking-[0.18em] text-copper uppercase";
 
-export const trendingSection = `${sectionBlock} bg-[var(--cream-2,#f3ebda)]`;
+export const trendingSection = `${homeTone} ${sectionBlock}`;
 
 export const trendTitleRow =
   "flex flex-row items-center justify-between gap-4 rtl:flex-row-reverse";
 
-export const productsBand =
-  `bg-transparent ${homeSectionSpace}`;
+export const productsBand = `${homeTone} ${homeSectionSpace}`;
 
 export const productsBandHead = `${sectionHead} ${sectionHeadRow} mb-[clamp(1.25rem,3vw,2rem)]`;
 
 export const productsBandTitleEm = "text-inherit not-italic";
 
 export const reviewsSection =
-  `bg-[var(--cream,#faf6ee)] ${homeSectionSpace} text-center`;
+  `${homeTone} ${homeSectionSpace} text-center`;
 
 export const reviewsHead = "mx-auto mb-[clamp(2rem,5vw,3rem)] max-w-[640px]";
 
@@ -282,7 +295,7 @@ export const storyText =
 export const storyCta =
   "inline-flex min-h-12 items-center justify-center rounded-full bg-copper px-[1.6rem] text-caption! font-medium! tracking-[0.12em] text-white! uppercase no-underline transition-[background,transform] duration-250 hover:-translate-y-px hover:bg-copper-deep hover:text-white!";
 
-export const plansSection = `${sectionBlock} bg-[var(--cream-2,#f3ebda)]`;
+export const plansSection = `${homeTone} ${sectionBlock}`;
 
 /**
  * Up to three cards a row, centred: one or two plans sit in the middle instead of leaving

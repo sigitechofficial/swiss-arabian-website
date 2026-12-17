@@ -7,6 +7,7 @@ import type {
 import { DEFAULT_LOCALE, intlLocale } from "@/lib/i18n/locales";
 import { englishTranslator, type MessageKey, type Translator } from "@/lib/i18n/messages";
 import { queueRows } from "./subscriptionRules";
+import type { CustomerOrderState } from "@/features/orders/utils/orderStatus";
 
 export type TrackerPaymentStatus =
   | "UPCOMING"
@@ -24,7 +25,10 @@ export type TrackerDeliveryStatus =
   | "MANUAL_REVIEW"
   | "PROCESSING"
   | "SHIPPED"
-  | "DELIVERED";
+  | "DELIVERED"
+  | "CANCELLED"
+  | "REFUNDED"
+  | "NOT_DELIVERED";
 
 export type SubscriptionCycleSnapshot = {
   cycleNumber: number;
@@ -38,8 +42,8 @@ export type SubscriptionCycleSnapshot = {
   gift?: { sku: string; name: string } | null;
   orderId?: string | null;
   orderNumber?: string | null;
-  orderStatus?: string | null;
-  fulfillmentStatus?: string | null;
+  /** Where the box's order is for its customer (server's shared rule, verification V23). */
+  customerState?: CustomerOrderState | null;
   shipmentStatus?: string | null;
   trackingNumber?: string | null;
   trackingUrl?: string | null;
@@ -75,6 +79,18 @@ export const TRACKER_PAYMENT_LABEL: Record<TrackerPaymentStatus, MessageKey> = {
   PAUSED: "subs.text.pausedMonth",
 };
 
+/** A box whose order left the delivery path (cancelled, refunded, never delivered): not on its way (V23). */
+export const BOX_OFF_DELIVERY_PATH: ReadonlySet<TrackerDeliveryStatus> = new Set([
+  "CANCELLED",
+  "REFUNDED",
+  "NOT_DELIVERED",
+]);
+
+/** The box is ordered and still coming: not delivered and not off the delivery path. */
+export function boxOnItsWay(row: { orderId?: string | null; delivery: TrackerDeliveryStatus }): boolean {
+  return Boolean(row.orderId) && row.delivery !== "DELIVERED" && !BOX_OFF_DELIVERY_PATH.has(row.delivery);
+}
+
 /** Message keys for each month's delivery state. */
 export const TRACKER_DELIVERY_LABEL: Record<TrackerDeliveryStatus, MessageKey> = {
   NOT_CREATED: "subs.text.orderNotCreated",
@@ -83,6 +99,9 @@ export const TRACKER_DELIVERY_LABEL: Record<TrackerDeliveryStatus, MessageKey> =
   PROCESSING: "subs.text.processing",
   SHIPPED: "subs.text.shipped",
   DELIVERED: "subs.text.delivered",
+  CANCELLED: "subs.text.boxCancelled",
+  REFUNDED: "subs.text.boxRefunded",
+  NOT_DELIVERED: "subs.text.boxNotDelivered",
 };
 
 const PAYMENT_FROM_CYCLE: Record<string, TrackerPaymentStatus> = {
@@ -108,8 +127,7 @@ export function subscriptionCheckoutOrderPresentation(
     orderState?: "CONFIRMED" | "PENDING" | "NONE" | null;
     orderId?: string | null;
     orderNumber?: string | null;
-    orderStatus?: string | null;
-    fulfillmentStatus?: string | null;
+    customerState?: CustomerOrderState | null;
     shipmentStatus?: string | null;
   },
   t: Translator = englishTranslator,
@@ -128,8 +146,7 @@ export function subscriptionCheckoutOrderPresentation(
     status: "PAID",
     orderId,
     orderNumber,
-    orderStatus: input.orderStatus,
-    fulfillmentStatus: input.fulfillmentStatus,
+    customerState: input.customerState,
     shipmentStatus: input.shipmentStatus,
   });
   return {
@@ -203,21 +220,33 @@ function deliveryFromCycle(cycle: SubscriptionCycleSnapshot | undefined): Tracke
     const payment = paymentFromCycle(cycle?.status);
     return cycle && payment === "PAID" ? "ORDER_PENDING" : "NOT_CREATED";
   }
-  const order = cycle?.orderStatus?.toUpperCase() ?? "";
-  const fulfillment = cycle?.fulfillmentStatus?.toUpperCase() ?? "";
-  const shipment = cycle?.shipmentStatus?.toUpperCase() ?? "";
-  if (order === "MANUAL_REVIEW") return "MANUAL_REVIEW";
-  if (order === "DELIVERED" || fulfillment === "FULFILLED" || shipment === "DELIVERED") return "DELIVERED";
-  if (
-    order === "SHIPMENT_CREATED" ||
-    order === "IN_TRANSIT" ||
-    shipment === "IN_TRANSIT" ||
-    shipment === "SHIPPED" ||
-    shipment === "OUT_FOR_DELIVERY" ||
-    shipment === "PICKED_UP"
-  ) {
-    return "SHIPPED";
+  return deliveryFromCustomerState(cycle?.customerState);
+}
+
+/**
+ * The box's delivery from the server's customer view of its order (verification V23): the same
+ * rule as every order page. Handed to the courier is "Shipped"; "Delivered" only when the courier
+ * proved it (step 4). An order that left the delivery path says why.
+ */
+function deliveryFromCustomerState(state: CustomerOrderState | null | undefined): TrackerDeliveryStatus {
+  if (!state) return "PROCESSING";
+  switch (state.stopped) {
+    // Refunded only once the money is back; while the refund is still to come, the box is cancelled.
+    case "CANCELLED":
+    case "FAILED":
+    case "REFUND_PENDING":
+      return "CANCELLED";
+    case "REFUNDED":
+      return "REFUNDED";
+    case "REVIEW":
+      return "MANUAL_REVIEW";
+    case "OTHER":
+      return "NOT_DELIVERED";
+    default:
+      break;
   }
+  if (state.progressStep === 4) return "DELIVERED";
+  if (state.progressStep === 3) return "SHIPPED";
   return "PROCESSING";
 }
 

@@ -96,7 +96,7 @@ function PanelFeatured({ group, onPick }: { group: GroupItem; onPick: () => void
               {product.notes ? <span className="text-caption text-[var(--ink-2)]">{product.notes}</span> : null}
               {hasProductPrice(product) ? (
                 <span className="text-label font-semibold">
-                  <ShopperPrice product={product} className="ms-[6px]" />
+                  <ShopperPrice product={product} />
                 </span>
               ) : null}
             </LocaleLink>

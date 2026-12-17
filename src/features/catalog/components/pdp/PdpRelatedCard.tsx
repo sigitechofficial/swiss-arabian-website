@@ -20,12 +20,14 @@ import {
   productCard,
   relatedName,
   relatedPrice,
+  cardTagStack,
 } from "@/styles/productCard";
 import type { CatalogProduct } from "../../constants/catalogProducts";
 import { useLoadedImages } from "../../hooks/useLoadedImages";
 import { hoverImageUrl } from "@/features/home/utils/stripImages";
-import { ProductCardTags } from "../ProductCardTags";
 import { MediaImage } from "@/components/ui/MediaImage";
+import { CardCorner } from "@/features/catalog/components/CardCorner";
+import { ProductCardTags } from "@/features/catalog/components/ProductCardTags";
 import { ShopperPrice } from "../ShopperPrice";
 import { OfferLineMark } from "@/features/promotions/components/OfferLineMark";
 
@@ -57,7 +59,10 @@ export function PdpRelatedCard({
       }
     >
       <LocaleLink className={cardLink} href={`/products/${product.slug}`} aria-label={product.title} />
-      <ProductCardTags badge={product.merchBadge} />
+      <div className={cardTagStack}>
+        <ProductCardTags badge={product.merchBadge} />
+      </div>
+      <CardCorner product={product} tagged={Boolean(product.merchBadge)} />
       <div className={hasIngredientsHover ? `${cardMedia} ${cardMediaSwap}` : cardMedia}>
         <LocaleLink
           className={hasIngredientsHover ? cardMediaLinkSwap : cardMediaLink}
@@ -87,7 +92,7 @@ export function PdpRelatedCard({
         <p className={relatedName}>{product.title}</p>
         <p className={relatedPrice}>
           {/* One unit: never broken between currency and amount (UAE-G835); this shopper's price (D56). */}
-          <ShopperPrice product={product} unavailable={t("cart.unavailable.UNAVAILABLE")} className="ms-[6px]" />
+          <ShopperPrice product={product} unavailable={t("cart.unavailable.UNAVAILABLE")} showPercent={false} />
         </p>
         {promotionBadge && !waiting ? (
           <p className={cardOfferLine} title={promotionLabel || undefined} data-card-offer-line>

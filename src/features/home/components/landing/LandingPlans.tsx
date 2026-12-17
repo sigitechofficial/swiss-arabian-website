@@ -25,6 +25,7 @@ import {
   sectionHead,
   sectionTitle,
 } from "@/styles/landingChrome";
+import { revealOnScroll } from "@/lib/motion/revealOnScroll";
 import { pageContainer } from "@/styles/siteChrome";
 
 export type LandingPlanCard = {
@@ -68,9 +69,9 @@ export function LandingPlans({
   if (!cards.length) return null;
 
   return (
-    <section className={plansSection} aria-labelledby={titleId}>
+    <section ref={revealOnScroll} className={plansSection} aria-labelledby={titleId}>
       <div className={pageContainer}>
-        <header className={sectionHead}>
+        <header className={sectionHead} data-reveal>
           {eyebrowText ? <p className={eyebrow}>{contentOr(eyebrowProp, eyebrowText)}</p> : null}
           <h2 className={sectionTitle} id={titleId}>
             {contentOr(headingProp, heading)}
@@ -83,7 +84,7 @@ export function LandingPlans({
           ) : null}
         </header>
 
-        <div className={plansGrid}>
+        <div className={plansGrid} data-reveal="items">
           {cards.map((plan) => {
             const benefits = plan.benefits ?? [];
             const href = plan.href?.trim() || "/subscriptions";

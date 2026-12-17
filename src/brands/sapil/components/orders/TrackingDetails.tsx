@@ -59,7 +59,7 @@ export function stoppedText(t: SapilTranslator, state: Pick<CustomerOrderState, 
 export function useDeliveryHighlight() {
   const t = useSapilCopy();
   const date = useSapilDate();
-  return (summary: Pick<OrderTrackingSummary, "status" | "deliveredAt" | "estimatedDeliveryAt"> | null) => {
+  return (summary: Pick<OrderTrackingSummary, "customerState" | "deliveredAt" | "estimatedDeliveryAt"> | null) => {
     const fact = summary ? deliveryDateFact(summary) : null;
     if (!fact) return null;
     return {

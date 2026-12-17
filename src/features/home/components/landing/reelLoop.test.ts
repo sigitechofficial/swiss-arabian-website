@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { isRestingCopy, recentreIndex, reelCopies, reelStartIndex, reelStepTarget } from "./reelLoop";
+import { isBesideOrAt, isRestingCopy, recentreIndex, reelCopies, reelStartIndex, reelStepTarget } from "./reelLoop";
 
 describe("reel loop maths (UAE C79)", () => {
   it("draws three copies only when there is something to loop", () => {
@@ -62,5 +62,11 @@ describe("reel loop maths (UAE C79)", () => {
     expect(reelStepTarget(0, -1, 1)).toBe(0);
     expect(reelStepTarget(0, 1, 1)).toBe(0);
     expect(recentreIndex(0, 1)).toBe(0);
+  });
+
+  it("makes ready the centred film and the two beside it, in every copy", () => {
+    const ready = Array.from({ length: 15 }, (_, i) => i).filter((i) => isBesideOrAt(i, 5, 5));
+    expect(ready).toEqual([0, 1, 4, 5, 6, 9, 10, 11, 14]);
+    expect(isBesideOrAt(2, 0, 3)).toBe(true);
   });
 });

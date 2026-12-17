@@ -84,7 +84,8 @@ export function SapilOrderDetailPage({ orderId }: { orderId: string }) {
       crumbs={[
         { label: t("account.home"), href: "/" },
         { label: t("account.ordersTitle"), href: "/account/orders" },
-        { label: detail.reference },
+        // An order number reads left to right in every language (V24).
+        { label: <bdi dir="ltr">{detail.reference}</bdi> },
       ]}
       tone={orderHeroTone(pill.tone)}
       eyebrow={<span dir="ltr">{t("account.odEyebrow", { number: detail.reference, date: date(order.createdAt) })}</span>}
@@ -102,7 +103,7 @@ export function SapilOrderDetailPage({ orderId }: { orderId: string }) {
           ? { ...delivery, detail: orderDeliveryLabel(order.selectedDeliveryMethod, shop, locale) }
           : { label: t("account.odTotalLabel"), value: total, detail: orderPaidWithText(order.selectedPaymentMethod, shop, locale) }
       }
-      steps={step >= 0 ? orderSteps(t, step) : undefined}
+      steps={step >= 0 ? orderSteps(t, step, !order.customerState.active) : undefined}
       stopped={step < 0 ? stoppedText(t, order.customerState) : undefined}
       notices={
         <>

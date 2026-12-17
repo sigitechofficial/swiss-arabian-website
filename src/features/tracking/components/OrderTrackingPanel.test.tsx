@@ -7,6 +7,7 @@ import { MarketTimeZoneProvider } from "@/lib/storefront/MarketTimeZoneProvider"
 const delivered: OrderTrackingSummary = {
   orderId: "o-1",
   orderNumber: "SA-1",
+  displayNumber: null,
   status: "DELIVERED",
   paymentStatus: "PAID",
   fulfillmentStatus: "FULFILLED",
@@ -21,7 +22,7 @@ const delivered: OrderTrackingSummary = {
       shipmentId: "s-1",
       shipmentNumber: "SHP-1",
       status: "CREATE_QUEUED",
-      deliveryMethod: { methodCode: "std", displayName: "Standard", estimatedMinDays: 1, estimatedMaxDays: 3 },
+      deliveryMethod: { methodCode: "std", displayName: "Standard", displayNames: {}, methodType: null, estimatedMinDays: 1, estimatedMaxDays: 3 },
       shippingPartner: { partnerCode: "demo", displayName: "Demo Courier" },
       trackingNumber: null,
       trackingUrl: null,
@@ -111,5 +112,32 @@ describe("OrderTrackingPanel (Swiss Arabian)", () => {
       <OrderTrackingPanel summary={{ ...delivered, status: "MANUAL_REVIEW", customerState: { progressStep: null, stopped: "REVIEW", active: false, payable: false, primaryAction: "VIEW" }, shipments: [] }} timeline={null} />,
     );
     expect(container.textContent).toContain("We’re checking a detail on your order. We’ll update you soon.");
+  });
+
+  it("says what a shipped order without a date is waiting for, never \"once your order ships\" (V28)", () => {
+    const shipped = (active: boolean) =>
+      render(
+        <OrderTrackingPanel
+          summary={{
+            ...delivered,
+            customerState: { progressStep: 3, stopped: null, active, payable: false, primaryAction: active ? "TRACK" : "VIEW" },
+            shipments: delivered.shipments.map((row) => ({ ...row, estimatedDeliveryAt: null })),
+            estimatedDeliveryAt: null,
+            latestTrackingStatus: null,
+            latestTrackingEventTime: null,
+          }}
+        />,
+      ).container.textContent ?? "";
+
+    const moving = shipped(true);
+    expect(moving).toContain("Estimated delivery");
+    expect(moving).toContain("The courier hasn’t shared a delivery date yet.");
+    expect(moving).toContain("No update from the courier yet.");
+    expect(moving).not.toContain("once your order ships");
+    expect(moving).not.toContain("leaves our warehouse");
+
+    const closed = shipped(false);
+    expect(closed).not.toContain("Estimated delivery");
+    expect(closed).toContain("The courier didn’t confirm delivery.");
   });
 });

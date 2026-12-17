@@ -25,6 +25,7 @@ import {
   sectionHead,
   sectionTitle,
 } from "@/styles/landingChrome";
+import { revealOnScroll } from "@/lib/motion/revealOnScroll";
 import { pageContainer } from "@/styles/siteChrome";
 
 export type LandingCollectionItem = {
@@ -87,19 +88,20 @@ export function LandingCollections({
 
   return (
     <section
+      ref={revealOnScroll}
       className={`${collectionsSection} ${homeSectionSpace}`}
       aria-labelledby={titleId}
       aria-busy={!fromCms && isLoading && items.length === 0}
     >
       <div className={pageContainer}>
-        <header className={sectionHead}>
+        <header className={sectionHead} data-reveal>
           <h2 className={sectionTitle} id={titleId}>
             {contentOr(heading, title)}
           </h2>
           {leadText ? <p className={lead}>{contentOr(subtitle, leadText)}</p> : null}
         </header>
 
-        <div className={listClass}>
+        <div className={listClass} data-reveal={variant === "carousel" ? "row" : "items"}>
           {!fromCms && isLoading && items.length === 0
             ? Array.from({ length: 4 }, (_, index) => (
                 <span

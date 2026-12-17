@@ -10,7 +10,7 @@ const start = vi.hoisted(() => ({ country: "US" as string | null }));
 vi.mock("@/features/markets/hooks/useDestinationCountries", () => ({
   useDestinationCountries: () => ({ destinations: null, startCountry: start.country }),
 }));
-vi.mock("@/lib/i18n/ShopLocaleProvider", () => ({ useShopLocale: () => "en" }));
+vi.mock("@/lib/i18n/ShopLocaleProvider", () => ({ useShopLocale: () => "en", useShopHasOwnText: () => () => true }));
 vi.mock("@/lib/i18n/useShopCopy", () => ({ useShopCopy: () => (key: string) => key }));
 
 const { usePhoneNumberField } = await import("./usePhoneNumberField");

@@ -4,10 +4,8 @@ import { useState, type CSSProperties, type ReactNode } from "react";
 import { LocaleLink } from "@/lib/i18n/LocaleLink";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import { AddToBagButton } from "@/features/home/components/landing/AddToBagButton";
-import { WishlistHeartButton } from "@/features/wishlist/components/WishlistHeartButton";
 import { bottle } from "@/styles/landingChrome";
 import {
-  cardAction,
   cardAddSlot,
   cardBottle,
   cardImg,
@@ -37,6 +35,7 @@ import { StockAlertButton } from "../pdp/StockAlertButton";
 import { MediaImage } from "@/components/ui/MediaImage";
 import { optimizedImageUrl } from "@/lib/images/optimizedImageUrl";
 import { OfferLineMark } from "@/features/promotions/components/OfferLineMark";
+import { CardCorner } from "@/features/catalog/components/CardCorner";
 import { ShopperPrice } from "../ShopperPrice";
 
 export type CardImagePriority = "high" | "eager" | "lazy";
@@ -123,7 +122,11 @@ export function CatalogProductCard({
           )}
         </LocaleLink>
       </div>
-      <div className={cardAction}>{action ?? <WishlistHeartButton productId={product.id} productName={product.title} />}</div>
+      <CardCorner
+        product={product}
+        heart={action}
+        tagged={Boolean(product.merchBadge)}
+      />
       {waiting ? (
         <div className={cardAddSlot}>
           <StockAlertButton product={product} appearance="card" />
@@ -154,8 +157,8 @@ export function CatalogProductCard({
           <ShopperPrice
             product={product}
             unavailable={t("cart.unavailable.UNAVAILABLE")}
-            className="ms-[6px]"
             nowClassName="inline-block max-w-full"
+            showPercent={false}
           />
         </p>
         {promotionBadge && !waiting ? (

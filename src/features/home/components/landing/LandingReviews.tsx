@@ -18,6 +18,7 @@ import {
   reviewsSection,
   sectionTitle,
 } from "@/styles/landingChrome";
+import { revealOnScroll } from "@/lib/motion/revealOnScroll";
 import { pageContainer } from "@/styles/siteChrome";
 
 export type LandingReviewItem = {
@@ -72,9 +73,9 @@ export function LandingReviews({
   if (!reviews.length) return null;
 
   return (
-    <section className={reviewsSection} id="reviews" aria-labelledby={titleId}>
+    <section ref={revealOnScroll} className={reviewsSection} id="reviews" aria-labelledby={titleId}>
       <div className={pageContainer}>
-        <header className={reviewsHead}>
+        <header className={reviewsHead} data-reveal>
           {eyebrowText ? <p className={eyebrow}>{contentOr(eyebrowProp, eyebrowText)}</p> : null}
           <h2 className={sectionTitle} id={titleId}>
             {contentOr(headingProp, heading)}
@@ -88,6 +89,7 @@ export function LandingReviews({
         {/* A swipe row on phones: focusable so a keyboard can scroll it too. */}
         <ul
           className={reviewsGrid}
+          data-reveal="row"
           role="list"
           aria-labelledby={titleId}
           tabIndex={0}

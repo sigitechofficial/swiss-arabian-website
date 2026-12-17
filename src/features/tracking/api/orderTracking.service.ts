@@ -1,91 +1,24 @@
-import type { CustomerOrderState } from "@/features/orders/utils/orderStatus";
-import type { CancellationBlockedCode } from "@/features/account/api/customerOrders.service";
+import type { StoreSchema } from "@/lib/api/storeApi";
 import { apiGet } from "@/lib/api/apiClient";
 import { storefrontContextQuery } from "@/lib/storefront/context";
 
 /**
- * `/storefront/order-tracking/:orderNumber` — shapes verified against the live
- * API. Proof is either the one-time `orderAccessToken` (guests) or the
+ * `/storefront/order-tracking/:orderNumber`: the answer's types are generated from the backend's
+ * OpenAPI document (verification V12). Proof is either the one-time `orderAccessToken` (guests) or the
  * customer's JWT for their own order; the order number alone is refused (422).
  */
 
-export interface TrackingEvent {
-  eventStatus: string;
-  eventTime: string;
-  title: string | null;
-  description: string | null;
-  location: string | null;
-  countryCode: string | null;
-  partnerCode: string;
-  trackingNumber: string | null;
-}
+export type TrackingEvent = StoreSchema<"GuestTrackingEventDto">;
 
-export interface TrackingDeliveryMethod {
-  methodCode: string;
-  /** In the order's language. */
-  displayName: string | null;
-  /** Every language (`{ en, ar, … }`): pick the page's with `nameInLanguage`. */
-  displayNames?: Readonly<Record<string, string>> | null;
-  methodType?: string | null;
-  estimatedMinDays: number | null;
-  estimatedMaxDays: number | null;
-}
+/** Pick the page's language from `displayNames` with `nameInLanguage`. */
+export type TrackingDeliveryMethod = StoreSchema<"GuestDeliveryMethodDto">;
 
-export interface TrackingShipment {
-  shipmentId: string;
-  shipmentNumber: string;
-  status: string;
-  deliveryMethod: TrackingDeliveryMethod;
-  shippingPartner: { partnerCode: string; displayName: string | null };
-  trackingNumber: string | null;
-  /** Third-party carrier page — open in a new tab, never route to it. */
-  trackingUrl: string | null;
-  shippedAt: string | null;
-  estimatedDeliveryAt: string | null;
-  deliveredAt: string | null;
-  itemCount: number;
-  items: { sku: string; productName: string | null; quantity: string }[];
-  latestTrackingEvent: TrackingEvent | null;
-}
+/** `trackingUrl` is a third-party carrier page: open it in a new tab, never route to it. */
+export type TrackingShipment = StoreSchema<"GuestShipmentSummaryDto">;
 
-export interface TrackingCancellationWindow {
-  isInsideWindow: boolean;
-  canCancel: boolean;
-  remainingSeconds: number | null;
-  endsAt: string | null;
-  /** Why online cancel is unavailable; older backends omit it. */
-  blockedCode?: CancellationBlockedCode | null;
-  reason?: string | null;
-}
+export type TrackingCancellationWindow = StoreSchema<"StorefrontCancellationWindowDto">;
 
-export interface OrderTrackingSummary {
-  orderId: string;
-  orderNumber: string;
-  /** The number to show: the Shopify number for orders from the old store, else orderNumber (UAE-G191). */
-  displayNumber?: string | null;
-  status: string;
-  paymentStatus: string;
-  fulfillmentStatus: string;
-  /** Where the order is for its customer, as the server decides it (UAE-G460). */
-  customerState: CustomerOrderState;
-  createdAt: string;
-  currency: string;
-  total: string;
-  itemCount: number;
-  isGuestOrder: boolean;
-  shipments: TrackingShipment[];
-  latestTrackingStatus: string | null;
-  latestTrackingEventTime: string | null;
-  estimatedDeliveryAt: string | null;
-  deliveredAt: string | null;
-  cancellationWindow: TrackingCancellationWindow | null;
-  timeline: {
-    eventType: string;
-    title: string | null;
-    description: string | null;
-    occurredAt: string;
-  }[];
-}
+export type OrderTrackingSummary = StoreSchema<"GuestOrderTrackingSummaryDto">;
 
 export interface OrderTrackingTimeline {
   orderNumber: string;

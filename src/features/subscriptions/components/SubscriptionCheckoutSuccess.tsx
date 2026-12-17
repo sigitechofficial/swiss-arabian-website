@@ -4,7 +4,7 @@ import { LocaleLink } from "@/lib/i18n/LocaleLink";
 import { useShopLocale } from "@/lib/i18n/ShopLocaleProvider";
 import { linkSlots, TextWithLinks } from "@/lib/i18n/TextWithLinks";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
-import { formatOrderDate } from "@/features/orders/utils/orderStatus";
+import { formatOrderDate, type CustomerOrderState } from "@/features/orders/utils/orderStatus";
 import {
   checkoutCta,
   checkoutCtaGhost,
@@ -35,8 +35,7 @@ type Props = {
   orderState?: "CONFIRMED" | "PENDING" | "NONE" | null;
   orderNumber?: string | null;
   orderId?: string | null;
-  orderStatus?: string | null;
-  fulfillmentStatus?: string | null;
+  customerState?: CustomerOrderState | null;
   shipmentStatus?: string | null;
 };
 
@@ -50,8 +49,7 @@ export function SubscriptionCheckoutSuccess({
   orderState,
   orderNumber,
   orderId,
-  orderStatus,
-  fulfillmentStatus,
+  customerState,
   shipmentStatus,
 }: Props) {
   const t = useShopCopy();
@@ -62,8 +60,7 @@ export function SubscriptionCheckoutSuccess({
       orderState,
       orderId,
       orderNumber,
-      orderStatus,
-      fulfillmentStatus,
+      customerState,
       shipmentStatus,
     },
     t,

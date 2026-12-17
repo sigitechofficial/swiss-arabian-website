@@ -1,16 +1,10 @@
 "use client";
 
-import { useEffect, useMemo, useState, type CSSProperties, type ReactNode } from "react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
 import type { MessageKey } from "@/lib/i18n/messages";
 import { linkSlots, TextWithLinks } from "@/lib/i18n/TextWithLinks";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
 
-/** The fragrance pyramid tiers, worded per language. */
-const NOTE_LEVEL = {
-  Top: "pdp.notes.level.Top",
-  Heart: "pdp.notes.level.Heart",
-  Base: "pdp.notes.level.Base",
-} as const;
 import { pageContainer } from "@/styles/siteChrome";
 import {
   compAccBtn,
@@ -28,8 +22,6 @@ import {
   compositionIntro,
   compositionTitle,
   notes,
-  notesBar,
-  notesKey,
   notesLevel,
   notesNames,
   notesRow,
@@ -39,7 +31,18 @@ import {
 } from "@/styles/pdpChrome";
 import type { CatalogProduct } from "../../constants/catalogProducts";
 import type { ProductDetailContent } from "../../constants/productDetailContent";
-import type { StorefrontPdpMetafields } from "../../types/pdpMetafields";
+import type { PdpNoteRow, StorefrontPdpMetafields } from "../../types/pdpMetafields";
+import { noteNames } from "../../utils/pdpMetafields";
+
+/**
+ * The fragrance pyramid tiers, worded per language. No longevity bars (the owner, 2026-12-16): the
+ * store has no real lasting time per scent.
+ */
+const NOTE_LEVEL = {
+  Top: "pdp.notes.level.Top",
+  Heart: "pdp.notes.level.Heart",
+  Base: "pdp.notes.level.Base",
+} as const satisfies Record<PdpNoteRow["level"], MessageKey>;
 
 /** Composition tabs; `label` is a message key. */
 const TABS = [
@@ -53,12 +56,6 @@ const TABS = [
 
 type TabId = (typeof TABS)[number]["id"];
 
-export type CompositionNote = {
-  level: string;
-  names: string;
-  bar?: number;
-};
-
 type PdpCompositionProps = {
   product: CatalogProduct;
   content: ProductDetailContent;
@@ -67,10 +64,9 @@ type PdpCompositionProps = {
   /** The product's own collection in this market (its "More from" collection), if any. */
   collectionName?: string | null;
   notesHeading: string;
-  notesRows: CompositionNote[];
+  notesRows: PdpNoteRow[];
   notesBlurb?: string;
   showNotes: boolean;
-  showLongevityBars: boolean;
   shippingCopy: string;
   resetKey: string;
 };
@@ -119,7 +115,6 @@ export function PdpComposition({
   notesRows,
   notesBlurb,
   showNotes,
-  showLongevityBars,
   shippingCopy,
   resetKey,
 }: PdpCompositionProps) {
@@ -234,22 +229,12 @@ export function PdpComposition({
                   <ul className={notes} role="list">
                     {notesRows.map((row) => (
                       <li className={notesRow} key={row.level}>
-                        <p className={notesLevel}>{row.level in NOTE_LEVEL ? t(NOTE_LEVEL[row.level as keyof typeof NOTE_LEVEL]) : row.level}</p>
-                        <p className={notesNames}>{row.names}</p>
-                        {showLongevityBars && row.bar != null ? (
-                          <div
-                            className={notesBar}
-                            aria-hidden="true"
-                            style={{ "--bar": `${row.bar}%` } as CSSProperties}
-                          />
-                        ) : null}
+                        <p className={notesLevel}>{t(NOTE_LEVEL[row.level])}</p>
+                        <p className={notesNames}>{noteNames(row.names).join(" · ")}</p>
                       </li>
                     ))}
                   </ul>
                   {notesBlurb ? <p className={compositionIntro}>{notesBlurb}</p> : null}
-                  {showLongevityBars ? (
-                    <p className={notesKey}>{t("pdp.composition.barKey")}</p>
-                  ) : null}
                 </>
               ) : null}
               {tab.id === "details" ? (

@@ -4,12 +4,14 @@
 // tile is 4:5). Before, the main photo used object-cover and the hover photo was drawn 126% wide,
 // so wide shots (a box beside the bottle) lost their sides.
 const ingredients =
-  "before:pointer-events-none before:absolute before:top-0 before:start-0 before:z-[4] before:aspect-[4/5] before:w-full before:origin-center before:scale-100 before:rounded-[4px] before:bg-center before:bg-no-repeat before:opacity-0 before:transition-[opacity,transform] before:duration-[0.6s] before:ease-[ease] before:will-change-[opacity,transform] before:content-[''] before:[background-image:var(--ingredients-bg)] before:bg-white before:[background-size:contain] motion-reduce:before:transition-none [@media(hover:hover)_and_(pointer:fine)]:hover:before:opacity-100";
+  "before:pointer-events-none before:absolute before:top-0 before:start-0 before:z-[4] before:aspect-[4/5] max-[767px]:before:aspect-[5/7] before:w-full before:origin-center before:scale-100 before:rounded-[4px] before:bg-center before:bg-no-repeat before:opacity-0 before:transition-[opacity,transform] before:duration-[0.6s] before:ease-[ease] before:will-change-[opacity,transform] before:content-[''] before:[background-image:var(--ingredients-bg),var(--tile-ground,var(--tile-product,none))] before:bg-white before:bg-blend-multiply before:[background-size:contain,cover] motion-reduce:before:transition-none [@media(hover:hover)_and_(pointer:fine)]:hover:before:opacity-100";
 
-export const productCard = "group relative overflow-hidden";
+// `isolate`: the labels, heart and button stack inside their own card, never over a page bar (the
+// product page's docked "Add" bar) that the card scrolls under.
+export const productCard = "group relative isolate overflow-hidden";
 
 /**
- * The second picture fading in on hover (a white layer with the picture on it). Only for a card
+ * The second picture fading in on hover (the tile's ground with the picture on it). Only for a card
  * whose hover picture has loaded: on every card it turned one-picture cards white on hover (C61).
  */
 export function withHoverPicture(cardClass: string, hoverLoaded: boolean): string {
@@ -29,10 +31,13 @@ const railCard =
 
 export const stripCard = `${productCard} ${railCard} snap-start motion-reduce:transform-none!`;
 
-export const trendCard = `group relative flex ${railCard} snap-start flex-col overflow-hidden motion-reduce:transform-none!`;
+export const trendCard = `group relative isolate [--tile-ground:var(--tile-trend)] flex ${railCard} snap-start flex-col overflow-hidden motion-reduce:transform-none!`;
 
+// The design's tile: a soft gradient behind the bottle (--tile-product, --tile-trend: the brand's
+// root-tokens.css; a brand without them keeps a plain white tile). Catalogue photos are on white, so
+// every photo is multiplied onto the tile, or its white square would cover the gradient.
 const mediaFrame =
-  "relative mb-4 aspect-[4/5] overflow-hidden rounded-[4px] bg-white shadow-[0_6px_20px_rgba(60,40,25,0.06)]";
+  "relative isolate mb-4 aspect-[4/5] max-[767px]:aspect-[5/7] overflow-hidden rounded-[4px] bg-white bg-[image:var(--tile-product,none)] shadow-[0_6px_20px_rgba(60,40,25,0.06)]";
 
 export const cardMedia = `${mediaFrame} p-0`;
 
@@ -41,23 +46,25 @@ export const cardMediaInset = `${mediaFrame} p-[20%]`;
 export const cardMediaSwap = "isolate";
 
 export const trendMedia =
-  "relative block aspect-[4/5] overflow-hidden rounded-[4px] bg-[linear-gradient(180deg,#ffffff_0%,#ece0c9_100%)] p-[20%]";
+  "relative isolate block aspect-[4/5] max-[767px]:aspect-[5/7] overflow-hidden rounded-[4px] bg-white bg-[image:var(--tile-trend,none)] p-[20%]";
 
 // Touch screens and phone widths show the Add to bag button on the photo all the time. The square
 // catalogue photo is drawn at the top of the 4:5 tile at full width, so the free strip under it holds
 // the button and the bottle shows whole, at full size (shrinking the photo made it look small).
-const photoOnTop = "[@media(hover:none)]:object-top max-[767px]:object-top";
+// On phones the tile is a little taller (5:7) and the photo starts lower, so the bottle is under the
+// label and the heart, not behind them.
+const photoOnTop = "[@media(hover:none)]:object-top max-[767px]:object-top max-[767px]:pt-6!";
 
 export const cardMediaLink = "block h-full w-full";
 
 export const cardMediaLinkSwap = "relative block h-full w-full overflow-hidden";
 
-export const cardImg = `h-full w-full object-contain p-0 mix-blend-normal transition-transform duration-[0.6s] ease-[var(--ease,ease)] ${photoOnTop}`;
+export const cardImg = `h-full w-full object-contain p-0 mix-blend-multiply transition-transform duration-[0.6s] ease-[var(--ease,ease)] ${photoOnTop}`;
 
-export const cardImgSwap = `relative z-[1] h-full w-full object-contain bg-white p-0 mix-blend-normal transition-opacity duration-[0.6s] ease-[ease] will-change-[opacity] motion-reduce:transition-none [@media(hover:hover)_and_(pointer:fine)]:group-hover:opacity-0 ${photoOnTop}`;
+export const cardImgSwap = `relative z-[1] h-full w-full object-contain p-0 mix-blend-multiply transition-opacity duration-[0.6s] ease-[ease] will-change-[opacity] motion-reduce:transition-none [@media(hover:hover)_and_(pointer:fine)]:group-hover:opacity-0 ${photoOnTop}`;
 
 export const trendImg =
-  "h-full w-full object-contain p-0 mix-blend-normal transition-transform duration-500 ease-[var(--ease,ease)] group-hover:scale-110 group-focus-within:scale-110";
+  "h-full w-full object-contain p-0 mix-blend-multiply transition-transform duration-500 ease-[var(--ease,ease)] group-hover:scale-110 group-focus-within:scale-110";
 
 export const trendImgSwap = cardImgSwap;
 
@@ -67,7 +74,7 @@ export const cardBottle = "aspect-auto! h-full! bg-none! after:w-[58%]! after:op
 export const cardLink =
   "absolute inset-0 z-[1] rounded-[4px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-copper";
 
-export const cardAddSlot = "pointer-events-none absolute top-0 left-0 aspect-[4/5] w-full";
+export const cardAddSlot = "pointer-events-none absolute top-0 left-0 aspect-[4/5] max-[767px]:aspect-[5/7] w-full";
 
 // Touch screens and phone-width windows: the button is always shown, in its hover colours (copper).
 export const cardAddButton =
@@ -82,12 +89,20 @@ export const cardAddLabelShort = "hidden [@media(hover:none)]:inline max-[767px]
 
 export const cardAddCheck = "hidden group-aria-pressed/add:inline";
 
-export const cardAction =
-  "absolute top-[10px] inset-e-[10px] z-[6] [&_button]:border-[var(--line,#d9ccb4)]! [&_button]:bg-[rgba(255,255,255,0.92)]! [&_button]:text-[var(--ink-2,#5b5148)]! [&_button:hover]:border-[var(--copper,#8c4435)]! [&_button:hover]:text-[var(--copper,#8c4435)]! [&_button[aria-pressed=true]]:border-[var(--copper,#8c4435)]! [&_button[aria-pressed=true]]:text-[var(--copper,#8c4435)]!";
+/** Heart, then "30% off" (CardCorner). Only the heart takes clicks: the badge leaves them to the card's link. */
+export const cardCorner =
+  "pointer-events-none absolute top-[10px] inset-e-[10px] z-[6] flex flex-col items-end gap-1.5 [&_button]:pointer-events-auto [&_button]:border-[var(--line,#d9ccb4)]! [&_button]:bg-[rgba(255,255,255,0.92)]! [&_button]:text-[var(--ink-2,#5b5148)]! [&_button:hover]:border-[var(--copper,#8c4435)]! [&_button:hover]:text-[var(--copper,#8c4435)]! [&_button[aria-pressed=true]]:border-[var(--copper,#8c4435)]! [&_button[aria-pressed=true]]:text-[var(--copper,#8c4435)]!";
 
-/** The merch pill ("Best seller"); a label longer than its card wraps inside the pill, never past it. */
+/** A collection card whose product has no heart: the badge goes under the label's line. */
+export const cardCornerUnderTag = "not-has-[button]:top-11";
+
+/** "30% off": the merch label's square shape, in copper. */
+export const cardSaleTag =
+  "bg-copper px-2.5 py-1 text-caption leading-normal font-semibold whitespace-nowrap text-white max-[767px]:px-1.5 max-[767px]:py-[0.3em] max-[767px]:text-micro";
+
+/** The merch label ("New", "Best seller"): the design's square sand label; a long one wraps inside it, never past its card. */
 export const cardTags =
-  "pointer-events-none absolute top-3 z-[5] m-0 text-caption inset-s-3 [&>span]:inline-block [&>span]:max-w-full [&>span]:rounded-[0.9em] [&>span]:bg-copper [&>span]:px-[0.72em] [&>span]:py-[0.34em] [&>span]:leading-[1.2] [&>span]:font-normal [&>span]:tracking-[0.12em] [&>span]:text-white [&>span]:uppercase [&>span]:[overflow-wrap:anywhere] max-[767px]:text-micro max-[767px]:[&>span]:px-[0.6em] max-[767px]:[&>span]:py-[0.3em] max-[767px]:[&>span]:tracking-[0.04em]";
+  "pointer-events-none absolute top-3 z-[5] m-0 text-caption inset-s-3 [&>span]:inline-block [&>span]:max-w-full [&>span]:bg-[var(--beige)] [&>span]:px-2.5 [&>span]:py-1 [&>span]:leading-normal [&>span]:font-semibold [&>span]:tracking-[0.12em] [&>span]:text-[var(--ink)] [&>span]:uppercase [&>span]:[overflow-wrap:anywhere] max-[767px]:text-micro max-[767px]:[&>span]:px-1.5 max-[767px]:[&>span]:py-[0.3em] max-[767px]:[&>span]:tracking-normal";
 
 /**
  * The collection card's pills (merch badge, stock chip, "Only 3 left"), on the photo's top-start
@@ -95,9 +110,18 @@ export const cardTags =
  * 10px plus a 4px gap; UAE-G865). On a two-column phone card the pills are smaller (text-micro, 10px,
  * tighter letters: the owner's choice) so "BEST SELLER" fits on one line beside the heart (~101px of ~106px at 375). Under the
  * photo they pushed that card's name and price ~37px below the row's other cards (QA-38).
+ * From the second pill down they also end before the "30% off" badge under the heart (phones).
  */
 export const cardTagStack =
-  "pointer-events-none absolute top-3 z-[5] flex flex-col items-start gap-1.5 inset-s-3 inset-e-[2.875rem] [&_p]:static [&_p]:inset-auto [&_p]:top-auto empty:hidden";
+  "pointer-events-none absolute top-3 z-[5] flex flex-col items-start gap-1.5 inset-s-3 inset-e-[2.875rem] [&_p]:static [&_p]:inset-auto [&_p]:top-auto empty:hidden max-[767px]:group-has-[[data-sale-tag]]:[&>p:nth-child(n+2)]:max-w-[calc(100%-1rem)]";
+
+/**
+ * A rail card (home) on a phone is ~147px wide, 17px less than a collection card: label and heart sit
+ * 6px from the edges there, so "BEST SELLER" still fits on one line beside the heart.
+ */
+export const railTagStack = `${cardTagStack} max-[767px]:top-2.5 max-[767px]:inset-s-1.5 max-[767px]:inset-e-[2.625rem] max-[767px]:[&_p>span]:px-1 max-[767px]:[&_p>span]:tracking-[-0.03em]`;
+
+export const railCorner = "max-[767px]:top-1.5 max-[767px]:inset-e-1.5";
 
 export const cardStockChip =
   "m-0 text-caption [&>span]:inline-block [&>span]:max-w-full [&>span]:rounded-[0.9em] [&>span]:bg-[#716960] [&>span]:px-[0.75em] [&>span]:py-[0.4em] [&>span]:leading-[1.25] [&>span]:font-semibold [&>span]:tracking-[0.08em] [&>span]:text-white [&>span]:uppercase [&>span]:[overflow-wrap:anywhere] max-[767px]:text-micro max-[767px]:[&>span]:px-[0.6em] max-[767px]:[&>span]:py-[0.3em] max-[767px]:[&>span]:tracking-[0.04em]";
@@ -110,11 +134,13 @@ export const cardStockChip =
 export const cardOfferLine =
   "mt-1.5 mb-0 inline-flex w-fit max-w-full items-start gap-[0.35em] rounded-full bg-copper px-2.5 py-1 text-caption leading-[1.3] font-semibold text-white [&>svg]:mt-[0.18em] [&>svg]:size-[0.9em] [&>svg]:shrink-0";
 
-export const cardTagsNew = "[&>span]:bg-[#4c1d0d]";
-
 /** "Only 3 left" (UAE-G103): the offer tag's shape, in the copper of urgency, never a timer. */
 export const cardFewLeft =
-  "m-0 max-w-full text-caption [&>span]:inline-block [&>span]:rounded-full [&>span]:bg-[#fffdf8] [&>span]:px-[0.75em] [&>span]:py-[0.4em] [&>span]:leading-[1.25] [&>span]:font-semibold [&>span]:text-copper [&>span]:ring-1 [&>span]:ring-copper/40";
+  "m-0 max-w-full text-caption [&>span]:inline-block [&>span]:rounded-full [&>span]:bg-[#fffdf8] [&>span]:px-[0.75em] [&>span]:py-[0.4em] [&>span]:leading-[1.25] [&>span]:font-semibold [&>span]:text-copper [&>span]:ring-1 [&>span]:ring-copper/40 max-[767px]:text-micro max-[767px]:[&>span]:px-[0.6em] max-[767px]:[&>span]:py-[0.3em]";
+
+/** The scent's main notes above the name: small copper capitals, as in the design. */
+export const cardScent =
+  "m-0 min-h-[1lh] text-caption leading-normal tracking-[0.08em] text-copper uppercase";
 
 export const cardName =
   "my-1 font-[family-name:var(--font-display)] text-body-lg text-[var(--ink,#241f1b)]";

@@ -115,6 +115,16 @@ export function CheckoutPageView() {
     chooseSavedAddress,
   } = useCheckoutForm();
   const errorNames = Object.keys(fieldErrors);
+  /** One line of the summary: the problem, with its field's name where it doesn't say it. Billing has
+   * the same fields as delivery, so its lines say which section they are in. */
+  const errorItem = (name: string): string => {
+    const label = fieldLabels[name];
+    const problem = fieldErrors[name] ?? "";
+    const line = label ? t("checkout.errors.item", { field: label, problem }) : problem;
+    return name.startsWith("bill")
+      ? t("checkout.errors.item", { field: t("checkout.form.billingTitle"), problem: line })
+      : line;
+  };
   // What is due, from the checkout quote; null until it arrives.
   const amountShown = amountPayable ?? total;
   const ctaLabel = checkoutCtaLabel({ kind: ctaKind, updating, amount: amountShown, currency, t });
@@ -179,7 +189,7 @@ export function CheckoutPageView() {
                         {errorNames.map((name) => (
                           <li key={name}>
                             <a href={`#${fieldErrorId(name)}`} className="text-[var(--ink)] underline underline-offset-2">
-                              {t("checkout.errors.item", { field: fieldLabels[name] ?? name, problem: fieldErrors[name] ?? "" })}
+                              {errorItem(name)}
                             </a>
                           </li>
                         ))}

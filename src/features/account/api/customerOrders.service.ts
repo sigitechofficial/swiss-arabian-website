@@ -1,3 +1,4 @@
+import type { StoreSchema } from "@/lib/api/storeApi";
 import type { PaidWithSummary } from "@/features/orders/utils/paidWithText";
 import type { OrderAppliedOffer } from "@/features/promotions/components/OrderAppliedOffers";
 import type { PromotionSnapshotV1 } from "@/features/promotions/types/promotions";
@@ -24,35 +25,10 @@ export type OrderFulfillmentStatus =
   | "NOT_READY" | "READY" | "QUEUED"
   | "PARTIALLY_FULFILLED" | "FULFILLED" | "CANCELLED";
 
-export interface OrderSummaryApi {
-  orderId: string;
-  orderNumber: string | null;
-  /** The number to show: the Shopify number for orders from the old store, else orderNumber (UAE-G191). */
-  displayNumber?: string | null;
-  createdAt: string;
-  status: OrderStatus;
-  paymentStatus: OrderPaymentStatus;
-  fulfillmentStatus: OrderFulfillmentStatus;
-  /** Where the order is for its customer, as the server decides it (UAE-G460). */
-  customerState: CustomerOrderState;
-  total: string;
-  currency: string;
-  itemCount: number;
-  shipment: {
-    status: string;
-    trackingNumber: string | null;
-    trackingUrl: string | null;
-  } | null;
-  /** D51: the subscription this order is a box of (absent or null for shop orders). */
-  subscription?: OrderSubscriptionLink | null;
-}
+/** One order in the account list: generated from the backend (verification V12). */
+export type OrderSummaryApi = StoreSchema<"StorefrontCustomerOrderSummaryDto">;
 
-export interface PaginatedOrdersResponse {
-  items: OrderSummaryApi[];
-  total: number;
-  limit: number;
-  offset: number;
-}
+export type PaginatedOrdersResponse = StoreSchema<"StorefrontPaginatedOrdersDto">;
 
 /** Shipment event as embedded in the account order detail (newest first). */
 export interface ShipmentDetailEvent {
@@ -149,6 +125,8 @@ export interface CustomerOrderDetailResponse {
     fulfillmentStatus: OrderFulfillmentStatus;
     /** Where the order is for its customer, its parcels included, as the server decides it (UAE-G460). */
     customerState: CustomerOrderState;
+    /** The order's own delivery fact (`carrierDeliveredAt`); null until delivered (J8). */
+    deliveredAt: string | null;
     currency: string;
     createdAt: string;
     customer: { customerId: string | null; email: string | null; fullName: string | null; isGuest: boolean };

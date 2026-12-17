@@ -1,6 +1,6 @@
 import { DEFAULT_LOCALE, matchLocale } from "@/lib/i18n/locales";
 import { getTranslator } from "@/lib/i18n/messages";
-import { sectionTitle } from "@/styles/landingChrome";
+import { homeToneNext, sectionTitle } from "@/styles/landingChrome";
 import type { SeoFaqView } from "./seoFaq";
 import { answerHtml } from "./seoFaqText";
 
@@ -19,7 +19,7 @@ export async function SeoFaqSection({ faq }: { faq: SeoFaqView }) {
       lang={faq.lang}
       dir={faq.dir}
       data-seo-faq
-      className="border-t border-[var(--line,rgba(0,0,0,0.08))] bg-page"
+      className={`border-t border-[var(--line,rgba(0,0,0,0.08))] bg-page ${homeToneNext}`}
     >
       <div className="mx-auto w-full max-w-4xl px-4 py-10 sm:px-6 lg:py-14">
         <h2 id="seo-faq-heading" className={`${sectionTitle} mt-0 mb-7! text-center text-[var(--ink)]`}>

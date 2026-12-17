@@ -1,11 +1,15 @@
+"use client";
+
 import { pageContainer } from "@/styles/siteChrome";
 import { ContentText } from "@/lib/i18n/ContentLanguage";
 import {
   lead,
+  homeTone,
   sectionBlock,
   sectionHead,
   sectionTitle,
 } from "@/styles/landingChrome";
+import { revealOnScroll } from "@/lib/motion/revealOnScroll";
 
 export type CmsTextBlockData = {
   heading?: string | null;
@@ -33,10 +37,10 @@ export function CmsTextBlock({ data }: Props) {
         : "text-start";
 
   return (
-    <section className={`${sectionBlock} bg-[var(--cream,#faf6ee)]`}>
+    <section ref={revealOnScroll} className={`${homeTone} ${sectionBlock}`}>
       <div className={`${pageContainer} ${align}`}>
         {heading ? (
-          <header className={sectionHead}>
+          <header className={sectionHead} data-reveal>
             <h2 className={sectionTitle}><ContentText>{heading}</ContentText></h2>
           </header>
         ) : null}

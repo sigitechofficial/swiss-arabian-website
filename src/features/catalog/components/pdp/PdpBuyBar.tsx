@@ -172,7 +172,11 @@ export function PdpBuyBar({ product, cartLine, onQuantityChange }: PdpBuyBarProp
                 setStatus(result.status === "full" ? fullLineMessage(result, copy) : "");
               }}
             >
-              {copy("addToBag")}
+              {/* Phones: "Add", as on the product cards; a screen reader still hears the whole name. */}
+              <span className="max-[767px]:sr-only">{copy("addToBag")}</span>
+              <span className="hidden max-[767px]:inline" aria-hidden="true">
+                {copy("addToBagShort")}
+              </span>
               {/* Phones: the price shows just above the bar, so the button stays on one line
                   ("ADD TO BAG · AED 495.00" wrapped onto two at 375 px). */}
               {/* What this tap adds: the unit price times the quantity chosen (Azure dev QA-11:

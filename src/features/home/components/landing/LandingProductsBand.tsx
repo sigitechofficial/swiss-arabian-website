@@ -6,13 +6,16 @@ import { scrollStrip } from "@/lib/layout/stripScroll";
 import { LocaleLink } from "@/lib/i18n/LocaleLink";
 import { linkSlots, TextWithLinks } from "@/lib/i18n/TextWithLinks";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
-import { ProductCardTags } from "@/features/catalog/components/ProductCardTags";
 import { useLoadedImages } from "@/features/catalog/hooks/useLoadedImages";
 import type { ProductSummary } from "@/features/catalog/types/product";
 import { useHomeCollectionProducts } from "../../hooks/useHomeCollectionProducts";
 import { HomeStripSkeleton } from "./HomeStripSkeleton";
+import { CardCorner } from "@/features/catalog/components/CardCorner";
+import { ProductCardTags } from "@/features/catalog/components/ProductCardTags";
+import { WishlistStatusScope } from "@/features/wishlist/components/WishlistStatusScope";
 import { ShopperPrice } from "@/features/catalog/components/ShopperPrice";
 import { AddToBagButton } from "./AddToBagButton";
+import { CardScent } from "./CardScent";
 import { StockAlertButton } from "@/features/catalog/components/pdp/StockAlertButton";
 import { MediaImage } from "@/components/ui/MediaImage";
 import { hoverImageUrl, STRIP_IMAGE_SIZES } from "../../utils/stripImages";
@@ -32,6 +35,7 @@ import {
   cardPrice,
   productStrip,
   stripCard,
+  railTagStack,
 } from "@/styles/productCard";
 import {
   arrowOutline,
@@ -45,6 +49,7 @@ import {
   stripArrows,
   stripControls,
 } from "@/styles/landingChrome";
+import { revealOnScroll } from "@/lib/motion/revealOnScroll";
 import { pageContainer, visuallyHidden } from "@/styles/siteChrome";
 
 export type LandingProductsBandProps = {
@@ -91,13 +96,15 @@ export function LandingProductsBand({
   // Nothing real to show (empty collection or the request failed): no strip.
   if (!pending && products.length === 0) return null;
 
+  const namesScents = products.some((product) => Boolean(product.fragranceFamilyCodes?.length));
+
   // Towards later / earlier items in either reading direction (UAE-G872).
   const scrollBy = (direction: 1 | -1) => scrollStrip(stripRef.current, direction, 280);
 
   return (
-    <section className={productsBand} aria-labelledby={titleId}>
+    <section ref={revealOnScroll} className={productsBand} aria-labelledby={titleId}>
       <div className={pageContainer}>
-        <header className={productsBandHead}>
+        <header className={productsBandHead} data-reveal>
           <div>
             {/* A heading of the page's outline, as the other sections' titles are (UAE-G212). */}
             <h2 className={`${sectionTitle} ${sectionTitleFlush}`} id={titleId}>
@@ -126,6 +133,8 @@ export function LandingProductsBand({
           ref={stripRef}
         >
           {pending ? <HomeStripSkeleton /> : null}
+          {/* One wishlist request for the whole rail. */}
+          <WishlistStatusScope>
           {products.map((product) => {
             const hover = hoverImageUrl(product);
             const hasIngredientsHover = Boolean(hover && loadedHovers.has(hover));
@@ -149,7 +158,10 @@ export function LandingProductsBand({
                   href={`/products/${product.slug}`}
                   aria-label={product.title}
                 />
-                <ProductCardTags badge={live ? product.merchBadge : null} />
+                <div className={railTagStack}>
+                  <ProductCardTags badge={live ? product.merchBadge : null} />
+                </div>
+                <CardCorner product={product} tagged={Boolean(live && product.merchBadge)} rail />
                 {/* Ingredients hover art — rendered as a ::before background
                     on `.product-card` (not `.product-card__media`, which
                     has overflow:hidden for the rounded-corner bottle crop),
@@ -207,15 +219,17 @@ export function LandingProductsBand({
                   )}
                 </div>
                 <div>
+                  <CardScent codes={product.fragranceFamilyCodes} reserve={namesScents} />
                   <p className={cardName}>{product.title}</p>
                   <p className={cardPrice}>
                     {/* This shopper's price (list, markdown, automatic discount: the one rule, D56). */}
-                    <ShopperPrice product={product} unavailable={t("cart.unavailable.UNAVAILABLE")} className="ms-[6px]" />
+                    <ShopperPrice product={product} unavailable={t("cart.unavailable.UNAVAILABLE")} showPercent={false} />
                   </p>
                 </div>
               </li>
             );
           })}
+          </WishlistStatusScope>
         </ul>
 
         <div className={stripControls}>
