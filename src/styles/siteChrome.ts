@@ -91,8 +91,13 @@ export const navStartSearch = "hidden max-[1200px]:inline-grid";
 export const brandLink =
   "me-auto inline-flex min-w-0 items-center justify-self-start overflow-visible bg-transparent no-underline max-[1200px]:col-start-2 max-[1200px]:m-0 max-[1200px]:justify-self-center [&_img]:block [&_img]:h-auto [&_img]:max-h-[40px] [&_img]:w-auto [&_img]:max-w-[min(160px,100%)] [&_img]:origin-center [&_img]:bg-transparent [&_img]:object-contain [&_img]:transition-transform [&_img]:duration-[0.45s] [&_img]:ease-[cubic-bezier(0.22,1,0.36,1)] [&_img]:[transform:translateZ(0)_scale(1)] max-[767px]:[&_img]:max-h-8 max-[767px]:[&_img]:max-w-[min(120px,40vw)] max-[1200px]:[&_img]:max-h-8 max-[1200px]:[&_img]:max-w-[min(128px,42vw)]";
 
+/**
+ * Centred logo (the "minimal" header). Desktop: up to 72px tall (owner, 2026-12-18: "increase the
+ * size of logo a bit in a way that header size remains the same"; it was 58px). The logo row is
+ * 92px with 8px padding, so 72px fits without the header growing.
+ */
 export const brandLinkMinimal =
-  "min-[1201px]:col-start-2 min-[1201px]:m-0 min-[1201px]:justify-self-center min-[1201px]:[&_img]:max-h-[58px]";
+  "min-[1201px]:col-start-2 min-[1201px]:m-0 min-[1201px]:justify-self-center min-[1201px]:[&_img]:max-h-[72px]";
 
 export const brandWordmark =
   "w-auto items-baseline font-['Cormorant_Garamond',Georgia,serif] text-[clamp(1.45rem,2.4vw,1.9rem)]! leading-none font-semibold! tracking-[0.34em]! text-[#4c1d0d]! uppercase whitespace-nowrap pl-[0.34em]";
