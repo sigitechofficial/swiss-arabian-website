@@ -22,7 +22,7 @@ const full = {
   marketCode: "URD1",
   analytics: { gtmContainerId: "GTM-ABC1234", ga4MeasurementId: null },
   insiderTag: { accountId: "10015366", scriptHost: "swissarabianuatnew.api.useinsider.com" },
-  paymentPromos: { tabby: { merchantCode: "SAUAE", publicKey: "pk_test_abc" }, tamara: null },
+  paymentPromos: { tabby: { merchantCode: "SAUAE", publicKey: "pk_test_abc", minAmount: "10.00", maxAmount: "5000" }, tamara: null },
   googleMaps: { browserKey: "AIzaSyTestKeyForSpecs-123", mapId: null },
   signIn: { google: { clientId: "123-abc.apps.googleusercontent.com" }, apple: null },
   accountVerification: true,
@@ -65,12 +65,23 @@ describe("parseSiteIntegrations (backend answer → what the page may load)", ()
 
   it("reads Tamara's promo with or without a widget key (backend sends only the merchant code today)", () => {
     const withoutKey = parseSiteIntegrations({ ...full, paymentPromos: { tabby: null, tamara: { merchantCode: "TMUAE" } } });
-    expect(withoutKey.paymentPromos.tamara).toEqual({ merchantCode: "TMUAE", publicKey: null });
+    expect(withoutKey.paymentPromos.tamara).toEqual({ merchantCode: "TMUAE", publicKey: null, minAmount: null, maxAmount: null });
     const withKey = parseSiteIntegrations({
       ...full,
       paymentPromos: { tabby: null, tamara: { merchantCode: null, publicKey: "tamara-public-key" } },
     });
-    expect(withKey.paymentPromos.tamara).toEqual({ merchantCode: null, publicKey: "tamara-public-key" });
+    expect(withKey.paymentPromos.tamara).toEqual({
+      merchantCode: null,
+      publicKey: "tamara-public-key",
+      minAmount: null,
+      maxAmount: null,
+    });
+  });
+
+  it("keeps the order amounts a method accepts; a malformed limit is no limit, never no method", () => {
+    const tamara = { merchantCode: null, publicKey: null, minAmount: "100", maxAmount: "lots" };
+    const parsed = parseSiteIntegrations({ ...full, paymentPromos: { tabby: null, tamara } });
+    expect(parsed.paymentPromos.tamara).toEqual({ ...tamara, maxAmount: null });
   });
 
   it("takes customer email verification from the backend; anything but true is off", () => {
