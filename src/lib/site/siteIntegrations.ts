@@ -17,6 +17,8 @@ const FETCH_TIMEOUT_MS = 3_000;
 
 const id = (pattern: RegExp) => z.string().trim().regex(pattern);
 const optionalText = z.string().trim().min(1).max(200).nullable();
+/** The order amounts a payment method accepts. Missing or malformed: no limit, the method itself stays. */
+const amountLimit = z.string().trim().regex(/^\d+(\.\d+)?$/).nullable().catch(null);
 
 /** The backend answer, checked: a malformed value is dropped, never rendered into a tag. */
 const responseSchema = z.object({
@@ -38,6 +40,8 @@ const responseSchema = z.object({
       .object({
         merchantCode: optionalText,
         publicKey: id(/^pk_[A-Za-z0-9_-]+$/).nullable(),
+        minAmount: amountLimit,
+        maxAmount: amountLimit,
       })
       .nullable(),
     tamara: z
@@ -45,6 +49,8 @@ const responseSchema = z.object({
         merchantCode: optionalText,
         // Optional in the answer: without it the website shows plain wording, not Tamara's widget.
         publicKey: optionalText.optional().transform((value) => value ?? null),
+        minAmount: amountLimit,
+        maxAmount: amountLimit,
       })
       .nullable(),
   }),

@@ -20,9 +20,9 @@ vi.mock("./PdpOtherBottles", () => ({ PdpOtherBottles: () => null }));
 import type { CatalogProduct } from "../../constants/catalogProducts";
 import { PdpBuyBox } from "./PdpBuyBox";
 
-/** "Add to bag" shows when the page opens: nothing tall sits between the price and the buy row. */
+/** "Add to bag" shows when the page opens: only the slim pay-later lines sit above the buy row. */
 describe("PdpBuyBox order", () => {
-  it("shows price, delivery lines and the buy row, then offers and instalments", () => {
+  it("shows price, pay-later lines and the buy row, then delivery lines and offers", () => {
     render(
       <PdpBuyBox
         product={{ id: "p1", sku: "S1", title: "Scent" } as unknown as CatalogProduct}
@@ -41,11 +41,11 @@ describe("PdpBuyBox order", () => {
     );
     const order = [
       screen.getByTestId("price"),
+      screen.getByTestId("instalments"),
+      screen.getByTestId("buy"),
       screen.getByText("days"),
       screen.getByText("returns"),
-      screen.getByTestId("buy"),
       screen.getByTestId("offers"),
-      screen.getByTestId("instalments"),
     ];
     for (let i = 1; i < order.length; i += 1) {
       expect(order[i - 1].compareDocumentPosition(order[i]) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();

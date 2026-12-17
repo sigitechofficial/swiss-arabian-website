@@ -311,40 +311,11 @@ export const videoExpand = `${videoBtn} bottom-1.5 start-1.5`;
 /* ── Pay-in-4 boxes (Tabby, Tamara) and their dialog ───────────────────────── */
 
 /** One card: the offer and its four-step schedule on top, a button per provider underneath. */
-export const pdpPay =
-  "overflow-hidden rounded-[14px] border border-[var(--line,#d9ccb4)] bg-white";
+/** One provider's line above the buy row, the same box as Tabby's own snippet. */
+export const pdpPayLine =
+  "flex min-h-14 w-full cursor-pointer items-center gap-4 rounded-[8px] border border-[var(--line,#d9ccb4)] bg-white px-4 py-3 text-start text-label leading-[1.4] text-[#2a201a] transition-colors duration-200 hover:border-[var(--copper,#8c4435)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--copper,#8c4435)]";
 
-export const pdpPayHead =
-  "flex flex-col gap-4 px-[18px] pt-4 pb-[18px] max-[380px]:px-3.5";
-
-export const pdpPayTop = "flex items-start justify-between gap-3";
-
-export const pdpPayEyebrow =
-  "m-0 text-caption leading-none font-semibold tracking-[0.18em] text-[var(--copper,#8c4435)] uppercase";
-
-export const pdpPayOffer =
-  "m-0 mt-2 text-body-sm leading-[1.3] text-[#6f6152] [&_strong]:text-title-sm [&_strong]:font-semibold [&_strong]:text-[#2a201a]";
-
-export const pdpPayBadge =
-  "shrink-0 rounded-full bg-[rgb(140_68_53/0.09)] px-2.5 py-[5px] text-caption leading-none font-semibold tracking-[0.04em] whitespace-nowrap text-[var(--copper-deep,#6d3428)]";
-
-/** Four steps on a hairline: the ring fills a quarter at a time, today's step is in ink. */
-export const pdpPayTrack = "m-0 grid list-none grid-cols-4 p-0";
-
-export const pdpPayTrackStep =
-  "relative flex flex-col items-start gap-2 text-caption leading-none whitespace-nowrap text-[#6f6152] after:absolute after:start-[26px] after:end-1.5 after:top-[10px] after:h-px after:bg-[var(--line,#d9ccb4)] last:after:hidden data-[now=true]:font-semibold data-[now=true]:text-[#2a201a] max-[380px]:text-caption";
-
-export const pdpPayTrackRing = "size-5 rounded-full";
-
-export const pdpPayFoot =
-  "grid grid-cols-2 border-t border-[var(--line,#d9ccb4)] bg-[#fbf7f0] max-[380px]:grid-cols-1";
-
-/** One provider: its mark, then the way into its dialog. */
-export const pdpPayBtn =
-  "group/pay flex cursor-pointer items-center justify-between gap-2 border-0 bg-transparent px-[18px] py-3 transition-colors duration-200 hover:bg-[rgb(140_68_53/0.07)] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[var(--copper,#8c4435)] max-[380px]:px-3.5 [&+&]:border-s [&+&]:border-[var(--line,#d9ccb4)] max-[380px]:[&+&]:border-s-0 max-[380px]:[&+&]:border-t";
-
-export const pdpPayBtnMore =
-  "inline-flex items-center gap-0.5 text-caption leading-none font-medium whitespace-nowrap text-[var(--copper,#8c4435)] underline-offset-[3px] group-hover/pay:text-[var(--copper-deep,#6d3428)] group-hover/pay:underline [&_svg]:transition-transform [&_svg]:duration-200 group-hover/pay:[&_svg]:translate-x-0.5 rtl:[&_svg]:rotate-180";
+export const pdpPayLineMore = "whitespace-nowrap underline underline-offset-[3px]";
 
 const pdpPayMark =
   "inline-flex h-7 shrink-0 items-center justify-center rounded-md px-2.5 text-body-sm leading-none font-extrabold tracking-[-0.02em] lowercase select-none";
