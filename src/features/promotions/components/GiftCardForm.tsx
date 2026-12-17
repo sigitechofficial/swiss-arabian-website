@@ -128,7 +128,7 @@ export function GiftCardForm({
           >
             <div>
               <p className={couponAppliedName}>
-                {card.maskedCode || t("promotions.giftCard.label")}
+                {card.maskedCode ? <bdi>{card.maskedCode}</bdi> : t("promotions.giftCard.label")}
               </p>
               <p className={couponAppliedCode}>{t("promotions.giftCard.appliedAsPayment")}</p>
             </div>
