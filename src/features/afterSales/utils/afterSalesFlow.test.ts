@@ -15,6 +15,8 @@ import {
   visibleLines,
   withOnlyOptionsPicked,
   type FlowDraft,
+  itemsStepIsSettled,
+  withOnlyLinePicked,
 } from "./afterSalesFlow";
 
 function line(over: Partial<AfterSalesEligibilityLine> = {}): AfterSalesEligibilityLine {
@@ -135,5 +137,26 @@ describe("guided return / exchange", () => {
     expect(distinctVariantName("Berry Crush", " berry crush ")).toBeNull();
     expect(distinctVariantName("Oud", "Default Title")).toBeNull();
     expect(distinctVariantName("Oud", "100 ml")).toBe("100 ml");
+  });
+});
+
+describe("one item on the order", () => {
+  const only = { orderLineId: "only", sku: "S1", orderedQty: 1, returnableQty: 1 } as Parameters<typeof itemsStepIsSettled>[0][number];
+  const taken = { ...only, orderLineId: "taken", returnableQty: 0 };
+
+  it("is ticked for the shopper, and stays unticked once they untick it", () => {
+    const fresh = { ...EMPTY_DRAFT, kind: "return" as const };
+    expect(withOnlyLinePicked(fresh, [only, taken]).quantities).toEqual({ only: 1 });
+    const unticked = { ...fresh, quantities: { only: 0 } };
+    expect(withOnlyLinePicked(unticked, [only])).toBe(unticked);
+  });
+
+  it("leaves the choice to the shopper with two items, or several units", () => {
+    const fresh = { ...EMPTY_DRAFT, kind: "return" as const };
+    const two = [only, { ...only, orderLineId: "second" }];
+    expect(withOnlyLinePicked(fresh, two)).toBe(fresh);
+    expect(itemsStepIsSettled(two)).toBe(false);
+    expect(itemsStepIsSettled([{ ...only, returnableQty: 3 }])).toBe(false);
+    expect(itemsStepIsSettled([only, taken])).toBe(true);
   });
 });

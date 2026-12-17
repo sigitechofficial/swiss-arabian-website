@@ -16,12 +16,7 @@ import {
 import type { ReturnsPolicySource } from "../hooks/useAfterSales";
 import type { useOrderAfterSales } from "../hooks/useOrderAfterSales";
 import type { StorefrontExchangeSummaryView, StorefrontReturnSummaryView } from "../types/afterSales";
-import {
-  ExchangeRequestCard,
-  GuestExchangeRequestCard,
-  GuestReturnRequestCard,
-  ReturnRequestCard,
-} from "./AfterSalesRequestCards";
+import { ExchangeRequestCard, ReturnRequestCard } from "./AfterSalesRequestCards";
 import { ReturnsPolicySummary } from "./ReturnsPolicySummary";
 
 /** What the order pages know about returns and exchanges (signed-in or guest). */
@@ -70,7 +65,7 @@ export function AfterSalesRequestsPanel({
   const t = useShopCopy();
   const hasRequests = state.returnItems.length + state.exchangeItems.length > 0;
   if (!state.eligible && !hasRequests && state.notes.length === 0) return null;
-  const guest = source.mode === "guest" ? source : null;
+  const guest = source.mode === "guest" ? { orderNumber: source.orderNumber, proof: source.proof } : undefined;
   return (
     <section className={accountPanel}>
       <header className={accountPanelHead}>
@@ -92,21 +87,16 @@ export function AfterSalesRequestsPanel({
             <p className="m-0 text-caption font-semibold tracking-[0.1em] text-[var(--ink-2,#5b5148)] uppercase">
               {t("afterSales.flow.entry.requests")}
             </p>
-            {state.returnItems.map((item) =>
-              guest ? <GuestReturnRequestCard key={item.returnRequestId} item={item} /> : <ReturnRequestCard key={item.returnRequestId} item={item} />,
-            )}
-            {state.exchangeItems.map((item) =>
-              guest ? (
-                <GuestExchangeRequestCard
-                  key={item.exchangeRequestId}
-                  item={item}
-                  orderNumber={guest.orderNumber}
-                  proof={guest.proof}
-                />
-              ) : (
-                <ExchangeRequestCard key={item.exchangeRequestId} item={item} />
-              ),
-            )}
+            {state.returnItems.map((item) => (
+              <ReturnRequestCard key={item.returnRequestId} item={item} guest={guest} />
+            ))}
+            {state.exchangeItems.map((item) => (
+              <ExchangeRequestCard
+                key={item.exchangeRequestId}
+                item={item}
+                guest={guest}
+              />
+            ))}
           </div>
         ) : null}
         {state.eligible ? <ReturnsPolicySummary source={source} /> : null}
