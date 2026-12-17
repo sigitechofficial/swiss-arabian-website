@@ -86,9 +86,36 @@ export const BOX_OFF_DELIVERY_PATH: ReadonlySet<TrackerDeliveryStatus> = new Set
   "NOT_DELIVERED",
 ]);
 
-/** The box is ordered and still coming: not delivered and not off the delivery path. */
-export function boxOnItsWay(row: { orderId?: string | null; delivery: TrackerDeliveryStatus }): boolean {
-  return Boolean(row.orderId) && row.delivery !== "DELIVERED" && !BOX_OFF_DELIVERY_PATH.has(row.delivery);
+/**
+ * Where an ordered box is, read only from its delivery (the order's customer state, V23): the
+ * month list, the current-box card and the year's counts all use this, so they never disagree
+ * (J-UX3). `PREPARING`: ordered, not yet with the courier. `WITH_COURIER`: handed over, not
+ * delivered. `null`: no order yet (a month still to come, skipped or paused).
+ */
+export type BoxStage = "PREPARING" | "WITH_COURIER" | "DELIVERED" | "OFF_PATH";
+
+export function boxStage(row: { orderId?: string | null; delivery: TrackerDeliveryStatus }): BoxStage | null {
+  if (row.delivery === "DELIVERED") return "DELIVERED";
+  if (BOX_OFF_DELIVERY_PATH.has(row.delivery)) return "OFF_PATH";
+  if (row.delivery === "SHIPPED") return "WITH_COURIER";
+  return row.orderId ? "PREPARING" : null;
+}
+
+/**
+ * The words for an ordered box's stage: the month's chip and the current-box card say the same
+ * thing (J-UX3). A box off the delivery path says why (V23).
+ */
+export function boxStageLabelKey(row: { delivery: TrackerDeliveryStatus }, stage: BoxStage): MessageKey {
+  if (stage === "DELIVERED") return "subs.text.delivered";
+  if (stage === "WITH_COURIER") return "subs.text.shipped";
+  if (stage === "OFF_PATH") return TRACKER_DELIVERY_LABEL[row.delivery];
+  return "subs.tracker.notDelivered";
+}
+
+/** The box still coming (being prepared or with the courier): the account's current-box card. */
+export function boxStillComing(row: { orderId?: string | null; delivery: TrackerDeliveryStatus }): boolean {
+  const stage = boxStage(row);
+  return stage === "PREPARING" || stage === "WITH_COURIER";
 }
 
 /** Message keys for each month's delivery state. */
@@ -193,7 +220,7 @@ function fragranceName(item: SubscriptionQueueItem | undefined): string | null {
 function plannedMonth(
   mode: SubscriptionSelectionMode,
   queue: SubscriptionQueueItem[],
-  schedule: SubscriptionDetail["surpriseSchedule"],
+  schedule: SubscriptionDetail["surpriseSchedule"] | undefined,
   month: number,
 ): { fragrance: string | null; imageUrl: string | null } {
   if (mode === "QUEUE") {
@@ -311,7 +338,7 @@ export function monthNameOf(iso: string, locale: string = DEFAULT_LOCALE, timeZo
 
 function catalogueItem(
   queue: SubscriptionQueueItem[],
-  schedule: SubscriptionDetail["surpriseSchedule"],
+  schedule: SubscriptionDetail["surpriseSchedule"] | undefined,
   ref: { variantId?: string | null; sku?: string | null },
 ): { name: string | null; imageUrl: string | null } | null {
   const match = (item: { variantId?: string | null; sku?: string | null }) =>
@@ -401,11 +428,16 @@ export function buildMonthsFromUpcoming(input: {
   return [...recorded, ...coming].map((row, index) => ({ month: index + 1, ...row }));
 }
 
+/** What the month list reads of an agreement; its months may come from a fresher read (the tracker's). */
+export type AgreementMonthsInput = Pick<
+  SubscriptionDetail,
+  "selectionMode" | "status" | "billingEnabled" | "nextBillingAt" | "nextChargeAt" | "registeredAt" | "queue" | "surpriseSchedule" | "upcomingMonths" | "planYear"
+> & {
+  billingCycles?: Array<SubscriptionCycleSnapshot & { periodStart?: string | null; variantId?: string | null }>;
+};
+
 export function monthsFromAgreement(
-  detail: Pick<
-    SubscriptionDetail,
-    "selectionMode" | "status" | "billingEnabled" | "nextBillingAt" | "nextChargeAt" | "registeredAt" | "queue" | "surpriseSchedule" | "billingCycles" | "upcomingMonths" | "planYear"
-  >,
+  detail: AgreementMonthsInput,
   locale: string,
   /** The market's time zone (F69: required, so a caller can't fall back to UTC month names). */
   timeZone: string,
@@ -426,8 +458,9 @@ export function monthsFromAgreement(
     mode: detail.selectionMode,
     status: detail.status,
     billingEnabled: detail.billingEnabled,
-    // The next charge (after the pause, while paused), not the stored billing day.
-    nextBillingAt: detail.nextChargeAt !== undefined ? detail.nextChargeAt : detail.nextBillingAt,
+    // The next charge (after the pause, while paused), not the stored billing day; the agreement
+    // answer always carries it (J7).
+    nextBillingAt: detail.nextChargeAt,
     registeredAt: detail.registeredAt,
     queue: queueRows(detail.queue),
     surpriseSchedule: detail.surpriseSchedule,

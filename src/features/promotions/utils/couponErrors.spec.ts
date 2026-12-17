@@ -23,7 +23,9 @@ describe("coupon error copy", () => {
     });
     expect(couponErrorMessage(error, "AED")).toBe(`Spend ${aed("75.00")} more to use this code.`);
     // The amount keeps its own order inside the Arabic sentence (bidi isolate, UAE-G922).
-    expect(couponErrorMessage(error, "SAR", createTranslator("ar", ar))).toBe(`أنفق \u2068${sar("75.00")}\u2069 لاستخدام هذا الرمز.`);
+    // The Arabic said "spend X" after the English became "spend X more" (J-UX6): it is with the
+    // translation pack, so an Arabic page shows the English until then, never the old meaning.
+    expect(couponErrorMessage(error, "SAR", createTranslator("ar", ar))).toContain("more to use this code");
   });
 
   it("names the minimum when the server sends no remaining amount (gap 78)", () => {

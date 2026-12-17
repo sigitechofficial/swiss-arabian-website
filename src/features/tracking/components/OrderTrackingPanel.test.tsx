@@ -1,4 +1,4 @@
-import { render } from "@testing-library/react";
+import { cleanup, render } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import type { OrderTrackingSummary, OrderTrackingTimeline } from "../api/orderTracking.service";
 import { OrderTrackingPanel } from "./OrderTrackingPanel";
@@ -69,6 +69,31 @@ describe("OrderTrackingPanel (Swiss Arabian)", () => {
     expect(text).toContain("Preparing your shipment");
     // Newest first, in Dubai time.
     expect(text.indexOf("12:00")).toBeLessThan(text.indexOf("11:55"));
+  });
+
+  it("says nothing about courier updates under a delivered order the courier sent nothing about (J-UX1)", () => {
+    const deliveredQuietly = {
+      ...delivered,
+      latestTrackingStatus: null,
+      latestTrackingEventTime: null,
+      deliveredAt: "2026-12-15T06:00:00Z",
+      customerState: { progressStep: 4, stopped: null, active: false, payable: false, primaryAction: "VIEW" },
+    } as typeof delivered;
+    const { container } = render(<OrderTrackingPanel summary={deliveredQuietly} timeline={null} />);
+    const text = container.textContent ?? "";
+    expect(text).toContain("Delivered on");
+    expect(text).not.toContain("Latest update");
+    expect(text).not.toContain("No update from the courier yet");
+
+    // Still on its way, the line stays: the next word is the courier's.
+    cleanup();
+    const shippedQuietly = {
+      ...deliveredQuietly,
+      deliveredAt: null,
+      customerState: { progressStep: 3, stopped: null, active: true, payable: false, primaryAction: "TRACK" },
+    } as typeof delivered;
+    const { container: shipped } = render(<OrderTrackingPanel summary={shippedQuietly} timeline={null} />);
+    expect(shipped.textContent).toContain("No update from the courier yet");
   });
 
   it("follows the server's tracker, not a status table of its own (UAE-G460)", () => {

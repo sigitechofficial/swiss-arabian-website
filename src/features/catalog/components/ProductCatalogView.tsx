@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { PageLoading } from "@/components/ui/PageLoading";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
-import { firstCurrencyCode } from "@/lib/format/money";
+import { firstCurrencyCode, formatMoney } from "@/lib/format/money";
 import { useMarketCurrency } from "@/features/markets/hooks/useMarketCurrency";
 import { usePromotionDiscovery } from "@/features/promotions/hooks/usePromotionDiscovery";
 import { pageContainer, visuallyHidden } from "@/styles/siteChrome";
@@ -358,6 +358,10 @@ export function ProductCatalogView({
     setPriceMin(PRICE_FLOOR);
     setPriceMax(PRICE_CEIL);
   };
+  // The site's money format (the dirham / riyal sign), like the price slider; an unknown currency is
+  // left out, never guessed.
+  const chipPrice = (value: string) =>
+    (currency && formatMoney(value, currency, { trimWholeAmounts: true })) || value;
   const activeChips: ActiveFilterChip[] =
     urlDriven && listingQuery
       ? [
@@ -374,17 +378,10 @@ export function ProductCatalogView({
           listingQuery.minPrice || listingQuery.maxPrice
             ? {
                 key: "price",
-                // An unknown currency is left out, never guessed.
-                label: currency
-                  ? copy("catalog.filters.priceChip", {
-                      currency,
-                      min: listingQuery.minPrice ?? String(PRICE_FLOOR),
-                      max: listingQuery.maxPrice ?? String(PRICE_CEIL),
-                    })
-                  : copy("catalog.filters.priceChipNoCurrency", {
-                      min: listingQuery.minPrice ?? String(PRICE_FLOOR),
-                      max: listingQuery.maxPrice ?? String(PRICE_CEIL),
-                    }),
+                label: copy("catalog.filters.priceChipNoCurrency", {
+                  min: chipPrice(listingQuery.minPrice ?? String(PRICE_FLOOR)),
+                  max: chipPrice(listingQuery.maxPrice ?? String(PRICE_CEIL)),
+                }),
               }
             : null,
         ].filter((chip): chip is ActiveFilterChip => chip !== null)

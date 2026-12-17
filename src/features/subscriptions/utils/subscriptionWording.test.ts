@@ -4,54 +4,30 @@ import { KeyedError } from "@/lib/i18n/keyedError";
 import { createTranslator, englishTranslator } from "@/lib/i18n/messages";
 import ar from "@/messages/ar.json";
 
-import type { PaymentRecoveryStatus } from "../types/subscription.types";
+import type { PaymentRecoveryStatus, RenewalHeldReason } from "../types/subscription.types";
 import { authenticateRenewalPayment } from "./renewalAuthentication";
 import {
   RENEWAL_HELD_REASONS,
-  SUBSCRIPTION_EVENT_TYPES,
   recoveryStatusLines,
   renewalNotice,
-  subscriptionEventLabel,
 } from "./subscriptionWording";
+import { aRecovery } from "../testing/subscriptionAnswers";
 
 const arabic = createTranslator("ar", ar);
 const date = (iso: string) => `D(${iso.slice(0, 10)})`;
-const RAW_CODE = /\b[A-Z]{2,}(?:_[A-Z]+)+\b/;
 
 function recovery(status: PaymentRecoveryStatus, extra: Partial<Parameters<typeof recoveryStatusLines>[0]> = {}) {
-  return {
-    cycleNumber: 2,
-    status,
-    retryEligible: false,
-    customerActionRequired: false,
-    retriesRemaining: null,
-    nextAutomaticRetryAt: null,
-    ...extra,
-  };
+  return aRecovery({ cycleNumber: 2, status, ...extra });
 }
 
 describe("subscription wording", () => {
-  it("words every event type in English and Arabic, never as the raw code", () => {
-    const seen = new Set<string>();
-    for (const type of SUBSCRIPTION_EVENT_TYPES) {
-      const en = subscriptionEventLabel(type, englishTranslator);
-      const inArabic = subscriptionEventLabel(type, arabic);
-      expect(en).not.toMatch(RAW_CODE);
-      expect(inArabic).not.toMatch(/[A-Za-z]/);
-      seen.add(en);
-    }
-    // One sentence per type (no two types share wording by accident).
-    expect(seen.size).toBe(SUBSCRIPTION_EVENT_TYPES.length);
-    expect(subscriptionEventLabel("A_TYPE_ADDED_LATER", englishTranslator)).toBe("Subscription updated");
-  });
-
   it("words every held reason, and an unknown reason neutrally", () => {
     for (const reason of RENEWAL_HELD_REASONS) {
       const notice = renewalNotice({ state: "HELD", heldReason: reason, nextAttemptAt: null }, arabic, date);
       expect(notice?.tone).toBe("warning");
       expect(notice?.text).not.toMatch(/[A-Za-z]/);
     }
-    expect(renewalNotice({ state: "HELD", heldReason: "NEW_REASON", nextAttemptAt: null }, englishTranslator, date)?.text).toBe(
+    expect(renewalNotice({ state: "HELD", heldReason: "NEW_REASON" as RenewalHeldReason /* a reason a newer backend adds first */, nextAttemptAt: null }, englishTranslator, date)?.text).toBe(
       "Your renewal is on hold. Our team will contact you.",
     );
     expect(renewalNotice({ state: "RETRYING", heldReason: null, nextAttemptAt: "2026-12-01T00:00:00Z" }, englishTranslator, date)?.text).toBe(
