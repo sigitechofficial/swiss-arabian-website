@@ -879,8 +879,6 @@
   "afterSales.status.exchangePending": "Échange en cours",
   "afterSales.notAvailable": "Les demandes de retour et d’échange ne sont pas disponibles pour cette commande.",
   "afterSales.notShipped": "Les demandes de retour et d’échange seront disponibles après l’expédition de cette commande.",
-  "afterSales.hideDetails": "Masquer les détails",
-  "afterSales.viewDetails": "Voir les détails",
   "afterSales.note": "Remarque : {note}",
   "afterSales.viewReplacement": "Voir la commande de remplacement",
   "afterSales.returns": "Retours",
@@ -2894,5 +2892,9 @@
   "cart.line.increaseNamed": "Augmenter la quantité de {name}",
   "cart.line.removeNamed": "Supprimer {name}",
   "cart.page.checkoutShort": "Paiement",
-  "account.verifyPhoneNamed": "Vérifier {name}"
+  "account.verifyPhoneNamed": "Vérifier {name}",
+  "landing.reviews.previous": "Avis précédent",
+  "landing.reviews.next": "Avis suivant",
+  "landing.plans.previous": "Formule précédente",
+  "landing.plans.next": "Formule suivante"
 }

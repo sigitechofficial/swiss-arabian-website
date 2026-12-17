@@ -45,6 +45,14 @@ export const EXCHANGE_TYPES = [
 
 export type ExchangeType = (typeof EXCHANGE_TYPES)[number];
 
+/** One item of a request, with what is sent instead on an exchange. */
+export type RequestLineView = {
+  name: string;
+  variantName: string | null;
+  quantity: number;
+  replacement: { name: string; variantName: string | null; sameItem: boolean } | null;
+};
+
 export type StorefrontReturnSummaryView = {
   returnRequestId: string;
   returnNumber: string;
@@ -62,6 +70,17 @@ export type StorefrontReturnSummaryView = {
   createdAt: string;
   updatedAt: string;
   latestStatusMessage: string;
+  /** The items, by name (older APIs: absent, like the fields below). */
+  lines?: RequestLineView[];
+  customerNote?: string | null;
+  /** The customer can still cancel it themselves. */
+  canCancel?: boolean;
+  /** Why the request was refused. */
+  declinedReason?: string | null;
+  /** The parcel coming back to us. */
+  trackingNumber?: string | null;
+  /** Once the items are checked: what is being refunded, then what was. */
+  refund?: { amount: string; currencyCode: string; completed: boolean } | null;
 };
 
 export type StorefrontReturnItemView = {
@@ -166,18 +185,29 @@ export type StorefrontExchangeSummaryView = {
   createdAt: string;
   updatedAt: string;
   latestStatusMessage: string;
+  /** The items, by name (older APIs: absent, like the fields below). */
+  lines?: RequestLineView[];
+  customerNote?: string | null;
+  /** The customer can still cancel it themselves. */
+  canCancel?: boolean;
+  /** Why the request was refused. */
+  declinedReason?: string | null;
+  /** The parcel with the replacement. */
+  trackingNumber?: string | null;
+  replacementOrderId?: string | null;
+  replacementOrderNumber?: string | null;
   money?: ExchangeMoneyView | null;
 };
 
 export type StorefrontExchangeItemView = {
   itemId: string;
   orderLineId: string | null;
-  sku: string;
-  productName: string | null;
-  variantName: string | null;
+  originalSku: string;
+  originalProductName: string | null;
+  originalVariantName: string | null;
   requestedQty: number;
   replacementSku: string;
-  replacementSize: string | null;
+  replacementVariantName: string | null;
   reasonCode: string;
 };
 

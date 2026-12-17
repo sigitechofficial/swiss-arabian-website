@@ -13,11 +13,13 @@ import {
   exchangeRequestDto,
   flowSteps,
   isPickable,
+  itemsStepIsSettled,
   pickedLines,
   returnEstimateBody,
   returnRequestDto,
   stepComplete,
   visibleLines,
+  withOnlyLinePicked,
   withOnlyOptionsPicked,
   type FlowDraft,
   type FlowStep,
@@ -90,20 +92,22 @@ export function useAfterSalesFlow({
     const saved = readSavedFlow(orderRef);
     return saved && (!initialKind || saved.draft.kind === initialKind) ? saved : null;
   });
-  const [draft, setDraft] = useState<FlowDraft>(restored?.draft ?? { ...EMPTY_DRAFT, kind: initialKind });
+  const [storedDraft, setDraft] = useState<FlowDraft>(restored?.draft ?? { ...EMPTY_DRAFT, kind: initialKind });
   const [savedStep, setStepIndex] = useState(restored?.stepIndex ?? (initialKind ? 1 : 0));
   const [result, setResult] = useState<AfterSalesFlowResult | null>(null);
   const [submitError, setSubmitError] = useState<string | null>(null);
   // The id the request was last sent with (survives a reload with the draft): UAE-G379.
   const [sent, setSent] = useState<SentRequestKey | undefined>(restored?.sent);
   useEffect(() => {
-    if (result || !draft.kind) return;
-    saveFlow(orderRef, { draft, stepIndex: savedStep, sent });
-  }, [draft, orderRef, result, savedStep, sent]);
+    if (result || !storedDraft.kind) return;
+    saveFlow(orderRef, { draft: storedDraft, stepIndex: savedStep, sent });
+  }, [storedDraft, orderRef, result, savedStep, sent]);
 
-  const eligibility = useAfterSalesEligibility(target, draft.kind);
-  const exchangeOptions = useExchangeOptions(target, locale, draft.kind === "exchange");
+  const eligibility = useAfterSalesEligibility(target, storedDraft.kind);
+  const exchangeOptions = useExchangeOptions(target, locale, storedDraft.kind === "exchange");
   const lines = useMemo(() => visibleLines(eligibility.data?.lines ?? []), [eligibility.data]);
+  // The only item on the order is picked for the shopper.
+  const draft = useMemo(() => withOnlyLinePicked(storedDraft, lines), [storedDraft, lines]);
   const replacementOptions = exchangeOptions.data?.lines;
 
   const steps = flowSteps(draft.kind);
@@ -191,8 +195,10 @@ export function useAfterSalesFlow({
   const next = useCallback(() => {
     if (!stepComplete(step, draft, lines, replacementOptions)) return;
     const following = steps[stepIndex + 1];
-    if (following === "replacement") setDraft((current) => withOnlyOptionsPicked(current, lines, replacementOptions));
-    setStepIndex(Math.min(stepIndex + 1, steps.length - 1));
+    if (following === "replacement") setDraft((current) => withOnlyOptionsPicked(withOnlyLinePicked(current, lines), lines, replacementOptions));
+    // One item, one unit: nothing to choose, so on to the reason (going back still shows it).
+    const skip = step === "choose" && itemsStepIsSettled(lines) ? 2 : 1;
+    setStepIndex(Math.min(stepIndex + skip, steps.length - 1));
   }, [draft, lines, replacementOptions, step, stepIndex, steps]);
 
   const back = useCallback(() => setStepIndex(Math.max(0, stepIndex - 1)), [stepIndex]);

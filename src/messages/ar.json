@@ -907,8 +907,6 @@
   "afterSales.status.exchangePending": "الاستبدال قيد التنفيذ",
   "afterSales.notAvailable": "طلبات الإرجاع والاستبدال غير متاحة لهذا الطلب.",
   "afterSales.notShipped": "تتوفر طلبات الإرجاع والاستبدال بعد شحن هذا الطلب.",
-  "afterSales.hideDetails": "إخفاء التفاصيل",
-  "afterSales.viewDetails": "عرض التفاصيل",
   "afterSales.note": "ملاحظة: {note}",
   "afterSales.viewReplacement": "عرض طلب البديل",
   "afterSales.returns": "الإرجاع",
@@ -3387,5 +3385,9 @@
   "cart.line.increaseNamed": "زيادة كمية {name}",
   "cart.line.removeNamed": "حذف {name}",
   "cart.page.checkoutShort": "الدفع",
-  "account.verifyPhoneNamed": "توثيق {name}"
+  "account.verifyPhoneNamed": "توثيق {name}",
+  "landing.reviews.previous": "المراجعة السابقة",
+  "landing.reviews.next": "المراجعة التالية",
+  "landing.plans.previous": "الخطة السابقة",
+  "landing.plans.next": "الخطة التالية"
 }
