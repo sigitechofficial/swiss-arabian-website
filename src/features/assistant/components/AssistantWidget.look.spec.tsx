@@ -62,6 +62,29 @@ describe("AssistantWidget: how it looks", () => {
     expect(panel.querySelectorAll("[data-chat-bag]")).toHaveLength(1);
   });
 
+  it("brings the bag down into view every time the bag icon is tapped, after a message was sent too", async () => {
+    const scrollTo = vi.fn();
+    const original = HTMLElement.prototype.scrollTo;
+    HTMLElement.prototype.scrollTo = scrollTo as never;
+    try {
+      const { user } = setup();
+      const panel = await open(user);
+      const input = within(panel).getByRole("textbox");
+      await user.type(input, "where do you ship{Enter}");
+      await within(panel).findByText("Here is how to reach us.");
+      const bagButton = panel.querySelector("[data-assistant-bag-button]") as HTMLElement;
+      scrollTo.mockClear();
+      await user.click(bagButton);
+      expect(within(panel).getAllByText("Your bag")).toHaveLength(1);
+      expect(scrollTo).toHaveBeenCalled();
+      scrollTo.mockClear();
+      await user.click(bagButton);
+      expect(scrollTo).toHaveBeenCalled();
+    } finally {
+      HTMLElement.prototype.scrollTo = original;
+    }
+  });
+
   it("greets with the suggestions as tiles the shopper can tap", async () => {
     const { send, user } = setup();
     const panel = await open(user);
