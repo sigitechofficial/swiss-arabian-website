@@ -89,7 +89,7 @@ export const iconBtn =
 export const navStartSearch = "hidden max-[1200px]:inline-grid";
 
 export const brandLink =
-  "me-auto inline-flex min-w-0 items-center justify-self-start overflow-visible bg-transparent no-underline max-[1200px]:col-start-2 max-[1200px]:m-0 max-[1200px]:justify-self-center [&_img]:block [&_img]:h-auto [&_img]:max-h-[40px] [&_img]:w-auto [&_img]:max-w-[min(160px,100%)] [&_img]:origin-center [&_img]:bg-transparent [&_img]:object-contain [&_img]:transition-transform [&_img]:duration-[0.45s] [&_img]:ease-[cubic-bezier(0.22,1,0.36,1)] [&_img]:[transform:translateZ(0)_scale(1)] max-[767px]:[&_img]:max-h-8 max-[767px]:[&_img]:max-w-[min(120px,40vw)] max-[1200px]:[&_img]:max-h-8 max-[1200px]:[&_img]:max-w-[min(128px,42vw)]";
+  "me-auto inline-flex min-w-0 items-center justify-self-start overflow-visible bg-transparent no-underline max-[1200px]:col-start-2 max-[1200px]:m-0 max-[1200px]:justify-self-center [&_img]:block [&_img]:h-auto [&_img]:max-h-[40px] [&_img]:w-auto [&_img]:max-w-[min(160px,100%)] [&_img]:bg-transparent [&_img]:object-contain max-[767px]:[&_img]:max-h-8 max-[767px]:[&_img]:max-w-[min(120px,40vw)] max-[1200px]:[&_img]:max-h-8 max-[1200px]:[&_img]:max-w-[min(128px,42vw)]";
 
 /**
  * Centred logo (the "minimal" header). Desktop: up to 72px tall (owner, 2026-12-18: "increase the
@@ -176,10 +176,11 @@ export const primaryNav =
  * Desktop menu row. Its items come from the CMS, so their number and length vary: the row wraps
  * onto a second line instead of running past the edge (2026-12-11, Azure dev: Swiss Arabian's 10
  * items pushed "Home Fragrances" off the right edge at 1440px). The row may be wider than the page
- * content (up to 85rem, still inside the page edges). The items sit centred with a fixed 28px gap
- * (owner, 2026-12-18: "close the gap between them"; spread across the row, the gap was whatever was
- * left over, 43px at 1507px), so a full menu stays on one line at 1280px and up; wrapping is only
- * the fallback.
+ * The row is the header's own content box (pageContainer, 1200px), so the menu starts under the
+ * search field and ends under Cart (owner, 2026-12-18: "things going out of view, search ended
+ * early, but menu items going further": a wider 85rem row let the menu run past both). The items
+ * spread edge to edge inside it with at least 16px between them (about 21px for Swiss Arabian at
+ * 11px; it was 43px across the wider row at 12px); wrapping is only the fallback.
  *
  * The header's small words (Account / Wishlist / Cart, the search field) are 10px (text-micro) and
  * the menu items 11px (text-menu), the owner's choices on 2026-12-18 ("make it 2 points smaller",
@@ -188,7 +189,7 @@ export const primaryNav =
  * show icons, and the phone menu keeps its own size.
  */
 export const primaryNavList =
-  "m-0 mx-auto flex list-none flex-wrap items-center justify-center gap-x-7 gap-y-0 px-[var(--chrome-edge,1rem)] py-0 min-[1200px]:max-w-[min(100%,85rem)]";
+  `${pageContainer} m-0 flex list-none flex-wrap items-center justify-between gap-x-4 gap-y-0 py-0`;
 
 export const primaryNavLink =
   "inline-block py-[0.85rem] font-[family-name:var(--font-sans)] text-menu! font-medium! tracking-[0.08em] whitespace-nowrap text-[#241f1b] uppercase no-underline transition-colors duration-300 hover:text-copper aria-[current=page]:text-copper group-data-[open]/nav:text-copper";
