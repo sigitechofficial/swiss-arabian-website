@@ -206,9 +206,12 @@ html[data-script="Arab"] {
    them: src/styles/typeScale.guard.test.ts). Hero-sized headings may still use clamp().
    One exception: text-micro (10px) is only for the pills on a product photo on phones (Best Seller,
    stock), the owner's choice on 2026-12-11 (QA-38: "you could have made it smaller"), so the pill
-   fits beside the heart on a two-column card. The guard allows it only in styles/productCard.ts. */
+   fits beside the heart on a two-column card. The guard allows it only in styles/productCard.ts.
+   text-micro is also the desktop header's small words, and text-menu (11px) its menu items, the
+   owner's choice on 2026-12-18; the guard allows both in styles/siteChrome.ts only. */
 @theme {
   --text-micro: 0.625rem;
+  --text-menu: 0.6875rem;
   --text-caption: 0.75rem;
   --text-label: 0.8125rem;
   --text-body-sm: 0.875rem;

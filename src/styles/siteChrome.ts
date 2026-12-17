@@ -176,16 +176,17 @@ export const primaryNav =
  * left over, 43px at 1507px), so a full menu stays on one line at 1280px and up; wrapping is only
  * the fallback.
  *
- * The header's words (menu, Account / Wishlist / Cart, the search field) are 10px (text-micro),
- * the owner's choice on 2026-12-18 ("make it 2 points smaller"): an exception to the 12px floor of
- * the type scale, allowed in this file by the type-scale guard. Desktop only: phones and tablets
+ * The header's small words (Account / Wishlist / Cart, the search field) are 10px (text-micro) and
+ * the menu items 11px (text-menu), the owner's choices on 2026-12-18 ("make it 2 points smaller",
+ * then "increase the menu font size by 1px"): exceptions to the 12px floor of the type scale,
+ * allowed in this file by the type-scale guard. Desktop only: phones and tablets
  * show icons, and the phone menu keeps its own size.
  */
 export const primaryNavList =
   "m-0 mx-auto flex list-none flex-wrap items-center justify-center gap-x-7 gap-y-0 px-[var(--chrome-edge,1rem)] py-0 min-[1200px]:max-w-[min(100%,85rem)]";
 
 export const primaryNavLink =
-  "inline-block py-[0.85rem] font-[family-name:var(--font-sans)] text-micro! font-medium! tracking-[0.08em] whitespace-nowrap text-[#241f1b] uppercase no-underline transition-colors duration-300 hover:text-copper aria-[current=page]:text-copper group-data-[open]/nav:text-copper";
+  "inline-block py-[0.85rem] font-[family-name:var(--font-sans)] text-menu! font-medium! tracking-[0.08em] whitespace-nowrap text-[#241f1b] uppercase no-underline transition-colors duration-300 hover:text-copper aria-[current=page]:text-copper group-data-[open]/nav:text-copper";
 
 export const primaryNavLinkAccent = "text-copper";
 
