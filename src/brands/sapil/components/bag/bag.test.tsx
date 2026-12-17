@@ -94,7 +94,7 @@ describe("SapilBagDrawerView", () => {
     expect(screen.getByText(`Add ${aed("37")} for free delivery`)).toBeTruthy();
     expect(screen.getByRole("progressbar").getAttribute("aria-valuenow")).toBe("63");
     // The line's one bundle pill, in the shared wording (QA-122/QA-132).
-    expect(screen.getByText("Part of a bundle · 20% off")).toBeTruthy();
+    expect(screen.getByText("Bundle · 20% off")).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Increase Berry Crush" }));
     expect(props.onQuantityChange).toHaveBeenCalledWith("l1", 3);
     fireEvent.click(screen.getByRole("button", { name: "Remove Berry Crush" }));

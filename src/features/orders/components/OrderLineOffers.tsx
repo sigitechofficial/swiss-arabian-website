@@ -30,7 +30,7 @@ export function orderLineRef(line: Pick<OrderLineForOffers, "orderLineId" | "sku
   return { cartItemId: line.orderLineId, sku: line.sku };
 }
 
-/** The line's bundle pill, as the bag words it ("Part of a bundle · 15% off"). */
+/** The line's bundle pill, as the bag words it ("Bundle · 15% off"). */
 export function orderLinePill(
   promotions: PromotionSnapshotV1 | null | undefined,
   line: Pick<OrderLineForOffers, "orderLineId" | "sku">,

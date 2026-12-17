@@ -43,7 +43,7 @@ function setBag(overrides: Record<string, unknown> = {}) {
   bag.current = {
     orderedLines: [rose],
     promotions: { v: 1 },
-    completedBundlePill: () => ({ label: "Part of a bundle · 20% off" }),
+    completedBundlePill: () => ({ label: "Bundle · 20% off" }),
     setLineQuantity,
     removeLine,
     amountDue: 192,
@@ -66,7 +66,7 @@ describe("ChatBag: the bag's lines in the chat (user, 2026-12-15)", () => {
     const line = document.querySelector("[data-assistant-bag-line]") as HTMLElement;
     expect(line.querySelector("[data-promo-line-price='ROSE01']")).toHaveAttribute("data-snapshot", "yes");
     expect(line.querySelector("[data-line-offer-tags='ROSE01']")).not.toBeNull();
-    expect(within(line).getByText("Part of a bundle · 20% off")).toBeInTheDocument();
+    expect(within(line).getByText("Bundle · 20% off")).toBeInTheDocument();
     expect(within(line).getByText("CPO - 12 ML")).toBeInTheDocument();
     expect(within(line).getByRole("link", { name: "ROSE 01" })).toHaveAttribute("href", expect.stringContaining("/products/rose-01"));
     expect(document.querySelector("[data-gift='drawer']")).not.toBeNull();
