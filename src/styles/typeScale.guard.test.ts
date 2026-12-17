@@ -47,4 +47,10 @@ describe("text sizes come from the type scale (UAE-G838)", () => {
       "styles/siteChrome.ts",
     ]);
   });
+
+  // text-menu (11px) is only the desktop menu items (2026-12-18, the owner's choice).
+  it("keeps text-menu to the header", () => {
+    const uses = files(SRC).filter((file) => /\btext-menu\b/.test(readFileSync(file, "utf8")));
+    expect(uses.map((file) => path.relative(SRC, file).split(path.sep).join("/"))).toEqual(["styles/siteChrome.ts"]);
+  });
 });
