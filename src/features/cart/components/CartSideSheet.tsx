@@ -94,8 +94,7 @@ export function CartSideSheet() {
   const {
     lines,
     orderedLines,
-    bundleLabel,
-    bundlePill,
+    completedBundlePill,
     linesInPageLanguage,
     itemCount,
     syncing,
@@ -301,7 +300,6 @@ export function CartSideSheet() {
                 ? // QA-115: the kept lines are in the other language until this language's answer lands.
                   lines.map((line) => <SkeletonBagLine key={line.variantId} />)
                 : orderedLines.map((line) => {
-                  const bundle = bundleLabel(line);
                   return (
                     <article
                       className={drawerLine}
@@ -331,7 +329,7 @@ export function CartSideSheet() {
                         ) : null}
                         <LineOfferTags snapshot={promotions} line={line} currency={currency} className="col-span-2 mt-1" />
                         {/* QA-122: one pill in the page language, sized to its words. */}
-                        {bundle ? <BundleLinePill pill={bundlePill(line)} className="col-span-2 mt-1" /> : null}
+                        <BundleLinePill pill={completedBundlePill(line)} className="col-span-2 mt-1" />
                         <div className={drawerLineActions}>
                           <div className={drawerLineQty}>
                             <button

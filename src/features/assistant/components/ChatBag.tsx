@@ -38,7 +38,7 @@ import {
 export function ChatBag({ accent }: { accent: AccentClass }) {
   const copy = useAssistantCopy();
   const t = useShopCopy();
-  const { orderedLines, bundlePill, promotions, setLineQuantity, removeLine, amountDue, currency, checkoutBlocked, syncing } =
+  const { orderedLines, completedBundlePill, promotions, setLineQuantity, removeLine, amountDue, currency, checkoutBlocked, syncing } =
     useBag();
 
   if (orderedLines.length === 0) {
@@ -89,7 +89,7 @@ export function ChatBag({ accent }: { accent: AccentClass }) {
                   </p>
                 ) : null}
                 <LineOfferTags snapshot={promotions} line={line} currency={currency} className="col-span-2 mt-1" />
-                <BundleLinePill pill={bundlePill(line)} className="col-span-2 mt-1" />
+                <BundleLinePill pill={completedBundlePill(line)} className="col-span-2 mt-1" />
                 <div className={drawerLineActions}>
                   <div className={drawerLineQty}>
                     <button

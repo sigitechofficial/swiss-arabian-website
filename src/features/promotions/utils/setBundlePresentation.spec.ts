@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { setBundleLineLabel, setBundleNotes } from "./setBundlePresentation";
+import { setBundleLineLabel, setBundleLinePill, setBundleNotes } from "./setBundlePresentation";
 import type { PromotionOffer, PromotionSnapshotV1 } from "../types/promotions";
 
 const snapshot = {
@@ -86,5 +86,14 @@ describe("set bundle presentation", () => {
         { setBundle: { pendingLines: [{ ref: "p1", sku: "VAN", label: "Part of bundle" }] } },
       ]),
     ).toBe("Part of set · 25% off");
+  });
+
+  it("gives a line no pill for an unfinished set without the offers, and keeps the finished set's (owner 2026-12-17)", () => {
+    const offers: PromotionOffer[] = [
+      { applied: false, setBundle: { completedSets: 0, pendingLines: [{ ref: "p2", sku: "OUD", label: "Add 1 more" }] } },
+    ];
+    expect(setBundleLinePill(null, { cartItemId: "p2", sku: "OUD" }, offers, "en")).not.toBeNull();
+    expect(setBundleLinePill(null, { cartItemId: "p2", sku: "OUD" }, null, "en")).toBeNull();
+    expect(setBundleLinePill(snapshot, { cartItemId: "p1", sku: "VAN" }, null, "en")).not.toBeNull();
   });
 });

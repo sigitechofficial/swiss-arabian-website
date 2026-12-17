@@ -174,7 +174,7 @@ export function useBagPage() {
     totals,
     lines,
     orderedLines: mounted ? bag.orderedLines : [],
-    bundleLabel: bag.bundleLabel,
+    completedBundlePill: bag.completedBundlePill,
     bundlePill: bag.bundlePill,
     setLineQuantity: bag.setLineQuantity,
     removeLine: bag.removeLine,

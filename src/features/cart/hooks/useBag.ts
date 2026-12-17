@@ -2,7 +2,7 @@
 
 import { useCallback } from "react";
 import { useSelectedCatalogMarket } from "@/features/markets/hooks/useSelectedCatalogMarket";
-import { amountPayableFrom, bundleLinesFirst, setBundleLineLabel } from "@/features/promotions";
+import { amountPayableFrom, bundleLinesFirst } from "@/features/promotions";
 import { setBundleLinePill } from "@/features/promotions/utils/setBundlePresentation";
 import { useShopLocale } from "@/lib/i18n/ShopLocaleProvider";
 import { useApplicablePromotions } from "@/features/promotions/hooks/useApplicablePromotions";
@@ -70,7 +70,6 @@ export function useBag() {
   );
 
   const orderedLines = lines.length ? bundleLinesFirst(lines, promotions) : [];
-  const bundleLabel = (line: CartLine) => setBundleLineLabel(promotions, line, offers);
   const locale = useShopLocale();
   const linesLanguage = useCartStore((state) => state.linesLanguage);
   /**
@@ -82,12 +81,18 @@ export function useBag() {
     !linesLanguage || linesLanguage === locale.trim().toLowerCase().split("-")[0];
   /** QA-122: the line's one bundle pill, in the page language. */
   const bundlePill = (line: CartLine) => setBundleLinePill(promotions, line, offers, locale);
+  /**
+   * The pill only once the line's bundle is complete (owner, 2026-12-17). What is still missing is
+   * said once, by the bag's bundle goal above the lines: on the line it repeated it, and could name
+   * another group than the goal did. As checkout does.
+   */
+  const completedBundlePill = (line: CartLine) => setBundleLinePill(promotions, line, null, locale);
 
   return {
     cartId,
     lines,
     orderedLines,
-    bundleLabel,
+    completedBundlePill,
     bundlePill,
     linesInPageLanguage,
     totals,

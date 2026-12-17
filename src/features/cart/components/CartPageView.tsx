@@ -102,8 +102,7 @@ export function CartPageView() {
   const {
     totals,
     orderedLines,
-    bundleLabel,
-    bundlePill,
+    completedBundlePill,
     setLineQuantity,
     removeLine,
     isEmpty,
@@ -264,7 +263,6 @@ export function CartPageView() {
                   className={`${cartLinesCard} ${linesFlash ? drawerPanelFlash : ""}`}
                 >
                   {orderedLines.map((line) => {
-                    const bundle = bundleLabel(line);
                     return (
                       <article
                         className={cartRow}
@@ -312,7 +310,7 @@ export function CartPageView() {
                           <LineOfferTags snapshot={promotions} line={line} currency={currency ?? null} className="col-span-2 mt-1" />
                           {/* QA-122: one pill in the page language, sized to its words (was two, the second
                               stretched across the stepper's column). */}
-                          {bundle ? <BundleLinePill pill={bundlePill(line)} className="col-span-2 mt-1" /> : null}
+                          <BundleLinePill pill={completedBundlePill(line)} className="col-span-2 mt-1" />
                           <div className={cartRowActions}>
                             <span className={cartRowQty}>
                               {/* Named after the line's product (UAE-G903: every line had the same three buttons). */}

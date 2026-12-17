@@ -43,7 +43,7 @@ function setBag(overrides: Record<string, unknown> = {}) {
   bag.current = {
     orderedLines: [rose],
     promotions: { v: 1 },
-    bundlePill: () => ({ label: "Part of a bundle · 20% off" }),
+    completedBundlePill: () => ({ label: "Part of a bundle · 20% off" }),
     setLineQuantity,
     removeLine,
     amountDue: 192,
