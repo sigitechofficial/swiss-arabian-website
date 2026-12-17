@@ -286,7 +286,11 @@
       "promo.details.restrictions",
       "cart.page.quoteFailed",
       "orders.status.NOT_DELIVERED",
-      "orders.headline.notDelivered"
+      "orders.headline.notDelivered",
+      "subs.emptyActive",
+      "subs.emptyPending",
+      "subs.emptyPaused",
+      "subs.emptyCancelled"
     ],
     "sapil:account": [
       "authSlide1Kicker",
@@ -1020,7 +1024,11 @@
       "promo.details.restrictions",
       "cart.page.quoteFailed",
       "orders.status.NOT_DELIVERED",
-      "orders.headline.notDelivered"
+      "orders.headline.notDelivered",
+      "subs.emptyActive",
+      "subs.emptyPending",
+      "subs.emptyPaused",
+      "subs.emptyCancelled"
     ]
   }
 }
