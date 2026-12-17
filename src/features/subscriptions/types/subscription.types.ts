@@ -1,3 +1,4 @@
+import type { CustomerOrderState } from "@/features/orders/utils/orderStatus";
 /** REPLENISHMENT was removed 2026-11-29 (not offered). */
 export type SubscriptionSelectionMode = "QUEUE" | "SURPRISE";
 
@@ -168,8 +169,11 @@ export type SubscriptionBillingCycleView = {
   gift?: { sku: string; name: string; reason?: string | null } | null;
   orderId?: string | null;
   orderNumber?: string | null;
-  orderStatus?: string | null;
-  fulfillmentStatus?: string | null;
+  /**
+   * Where the box's order is for its customer, from the server's shared rule (verification V23):
+   * the tracker reads its step, never the old order status.
+   */
+  customerState?: CustomerOrderState | null;
   shipmentStatus?: string | null;
   trackingNumber?: string | null;
   trackingUrl?: string | null;

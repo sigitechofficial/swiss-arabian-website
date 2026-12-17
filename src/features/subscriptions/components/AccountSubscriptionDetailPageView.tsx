@@ -19,7 +19,7 @@ import { customerAccountKeys } from "@/features/account/api/customerAccount.keys
 import { AccountPageShell } from "@/features/account/components/AccountPageShell";
 import { accountContainer } from "@/features/account/constants/accountLayout";
 import { accountPrimaryCta, orderNotice, orderNoticeTone } from "@/styles/accountChrome";
-import { monthNameOf, monthsFromAgreement, TRACKER_DELIVERY_LABEL, TRACKER_PAYMENT_LABEL, type SubscriptionMonthRow } from "../utils/subscriptionMonthlyTracker";
+import { boxOnItsWay, monthNameOf, monthsFromAgreement, TRACKER_DELIVERY_LABEL, TRACKER_PAYMENT_LABEL, type SubscriptionMonthRow } from "../utils/subscriptionMonthlyTracker";
 import { FragranceChoiceSheet } from "./FragranceChoiceSheet";
 import { FragrancePicksSheet } from "./FragrancePicksSheet";
 import { SubscriptionMonthlyTracker } from "./SubscriptionMonthlyTracker";
@@ -204,7 +204,7 @@ function SubscriptionDetailPage({ id, zoneCode, brandCode }: { id: string; zoneC
   const ownPicks = Math.max(0, savedQueue.length - lockedThrough);
   // U137: the shipment card only while a box is on its way (ordered, not yet delivered); the plan
   // below keeps every month's status and Track order.
-  const onItsWay = [...months].reverse().find((row) => row.orderId && row.delivery !== "DELIVERED") ?? null;
+  const onItsWay = [...months].reverse().find((row) => boxOnItsWay(row)) ?? null;
   const price = detail.data ? subscriptionPriceLines(detail.data, t) : null;
   // J9 (2026-12-01): the next payment as it will be charged (a discount code's boxes cost less);
   // the monthly total when the server gives none.

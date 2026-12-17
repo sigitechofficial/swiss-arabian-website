@@ -3,11 +3,18 @@ import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 
 import {
+  boxOnItsWay,
   buildSubscriptionMonths,
   subscriptionCheckoutOrderPresentation,
   subscriptionCheckoutShowsPaymentForm,
   subscriptionOrderTrackHref,
 } from "./subscriptionMonthlyTracker";
+
+/** The server's customer view of a box's order (verification V23). */
+const cs = (
+  progressStep: 0 | 1 | 2 | 3 | 4 | null,
+  stopped: "CANCELLED" | "REFUND_PENDING" | "REFUNDED" | "REVIEW" | "FAILED" | "OTHER" | null = null,
+) => ({ progressStep, stopped, active: progressStep !== null && progressStep < 4, payable: false, primaryAction: "VIEW" as const });
 
 const queue = [
   { variantId: "v1", sku: "VPEA107501", name: "First", position: 1, quantity: 1 },
@@ -49,7 +56,7 @@ describe("subscription monthly tracker", () => {
       nextBillingAt: "2026-11-23T06:03:16.354Z",
       queue,
       cycles: [
-        { cycleNumber: 1, status: "PAID", orderId: "order-1", orderNumber: "UAE-1", orderStatus: "PAID", fulfillmentStatus: "NOT_READY" },
+        { cycleNumber: 1, status: "PAID", orderId: "order-1", orderNumber: "UAE-1", customerState: cs(1) },
       ],
     });
     expect(months[0]?.orderNumber).toBe("UAE-1");
@@ -110,7 +117,7 @@ describe("subscription monthly tracker", () => {
       billingEnabled: true,
       nextBillingAt: null,
       queue,
-      cycles: [{ cycleNumber: 1, status: "PAID", orderId: "order-1", orderNumber: "UAE-1", orderStatus: "PAID", fulfillmentStatus: "NOT_READY" }],
+      cycles: [{ cycleNumber: 1, status: "PAID", orderId: "order-1", orderNumber: "UAE-1", customerState: cs(1) }],
     });
     expect(paid[0]?.delivery).not.toBe("SHIPPED");
     expect(paid[0]?.delivery).not.toBe("DELIVERED");
@@ -121,7 +128,7 @@ describe("subscription monthly tracker", () => {
       billingEnabled: true,
       nextBillingAt: null,
       queue,
-      cycles: [{ cycleNumber: 1, status: "PAID", orderId: "order-1", orderNumber: "UAE-1", orderStatus: "IN_TRANSIT" }],
+      cycles: [{ cycleNumber: 1, status: "PAID", orderId: "order-1", orderNumber: "UAE-1", customerState: cs(3) }],
     });
     expect(shipped[0]?.delivery).toBe("SHIPPED");
     expect(shipped[0]?.payment).toBe("PAID");
@@ -132,10 +139,43 @@ describe("subscription monthly tracker", () => {
       billingEnabled: true,
       nextBillingAt: null,
       queue,
-      cycles: [{ cycleNumber: 1, status: "PAID", orderId: "order-1", orderNumber: "UAE-1", orderStatus: "DELIVERED", fulfillmentStatus: "FULFILLED", shipmentStatus: "DELIVERED" }],
+      cycles: [{ cycleNumber: 1, status: "PAID", orderId: "order-1", orderNumber: "UAE-1", customerState: cs(4), shipmentStatus: "DELIVERED" }],
     });
     expect(delivered[0]?.delivery).toBe("DELIVERED");
     expect(paid[0]?.delivery).toBe("PROCESSING");
+  });
+
+  it("says Delivered only when the courier delivered the box, and says why a box left the path (V23)", () => {
+    const delivery = (customerState: ReturnType<typeof cs>, shipmentStatus: string | null = null) =>
+      buildSubscriptionMonths({
+        mode: "QUEUE",
+        status: "ACTIVE",
+        billingEnabled: true,
+        nextBillingAt: null,
+        queue,
+        cycles: [{ cycleNumber: 1, status: "PAID", orderId: "order-1", orderNumber: "UAE-1", customerState, shipmentStatus }],
+      })[0]?.delivery;
+
+    // Handed to the courier (the old rule read fulfilled as delivered).
+    expect(delivery(cs(3), "IN_TRANSIT")).toBe("SHIPPED");
+    expect(delivery(cs(4), "DELIVERED")).toBe("DELIVERED");
+    expect(delivery(cs(null, "CANCELLED"))).toBe("CANCELLED");
+    expect(delivery(cs(null, "REFUNDED"))).toBe("REFUNDED");
+    expect(delivery(cs(null, "REFUND_PENDING"))).toBe("CANCELLED");
+    expect(delivery(cs(null, "OTHER"))).toBe("NOT_DELIVERED");
+    expect(delivery(cs(null, "REVIEW"))).toBe("MANUAL_REVIEW");
+    // A parcel status alone never makes a box delivered: only the order's state does.
+    expect(delivery(cs(3), "DELIVERED")).toBe("SHIPPED");
+  });
+
+  it("never shows a cancelled, refunded or undelivered box as on its way (V23)", () => {
+    expect(boxOnItsWay({ orderId: "o1", delivery: "SHIPPED" })).toBe(true);
+    expect(boxOnItsWay({ orderId: "o1", delivery: "PROCESSING" })).toBe(true);
+    expect(boxOnItsWay({ orderId: "o1", delivery: "DELIVERED" })).toBe(false);
+    expect(boxOnItsWay({ orderId: "o1", delivery: "CANCELLED" })).toBe(false);
+    expect(boxOnItsWay({ orderId: "o1", delivery: "REFUNDED" })).toBe(false);
+    expect(boxOnItsWay({ orderId: "o1", delivery: "NOT_DELIVERED" })).toBe(false);
+    expect(boxOnItsWay({ orderId: null, delivery: "PROCESSING" })).toBe(false);
   });
 
   it("names a charged month by what it held, also a fragrance from the wider pool (U127)", () => {
@@ -168,8 +208,7 @@ describe("subscription monthly tracker", () => {
         sku: "SAVED-SKU",
         orderId: "order-1",
         orderNumber: "UAE-MVKKD8WD-8EA655",
-        orderStatus: "PAID",
-        fulfillmentStatus: "NOT_READY",
+        customerState: cs(1),
         trackingNumber: "TRK1",
         trackingUrl: "https://track.example/TRK1",
       }],
@@ -185,7 +224,7 @@ describe("subscription monthly tracker", () => {
       orderState: "CONFIRMED",
       orderId: "order-1",
       orderNumber: "UAE-MVKKD8WD-8EA655",
-      fulfillmentStatus: "NOT_READY",
+      customerState: cs(1),
     })).toEqual({
       orderLabel: "UAE-MVKKD8WD-8EA655",
       fulfillmentLabel: "Processing",

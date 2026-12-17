@@ -1,3 +1,4 @@
+import type { CustomerOrderState } from "@/features/orders/utils/orderStatus";
 import { apiGet, apiPost, apiPut } from "@/lib/api/apiClient";
 import { ApiClientError, CLIENT_ERROR_CODES } from "@/lib/api/apiError";
 import type { DeliveryMethodOption } from "@/features/checkout/types/checkout";
@@ -275,8 +276,11 @@ export type SubscriptionCheckoutView = {
   canRetryPayment?: boolean;
   orderId?: string | null;
   orderNumber?: string | null;
-  orderStatus?: string | null;
-  fulfillmentStatus?: string | null;
+  /**
+   * Where the first box's order is for its customer, from the server's shared rule (verification V23):
+   * the tracker reads its step, never the old order status.
+   */
+  customerState?: CustomerOrderState | null;
   orderState?: "CONFIRMED" | "PENDING" | "NONE" | null;
 };
 

@@ -1625,6 +1625,9 @@
   "subs.text.underReview": "Under review",
   "subs.text.shipped": "Shipped",
   "subs.text.delivered": "Delivered",
+  "subs.text.boxCancelled": "Cancelled",
+  "subs.text.boxRefunded": "Refunded",
+  "subs.text.boxNotDelivered": "Not delivered",
   "nav.account": "Account",
   "nav.cart": "Cart",
   "nav.cartCount": {

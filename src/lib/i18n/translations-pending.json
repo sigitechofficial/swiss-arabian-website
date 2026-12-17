@@ -290,7 +290,10 @@
       "cart.page.quoteFailed",
       "orders.status.NOT_DELIVERED",
       "orders.headline.notDelivered",
-      "orders.headline.shipped"
+      "orders.headline.shipped",
+      "subs.text.boxCancelled",
+      "subs.text.boxRefunded",
+      "subs.text.boxNotDelivered"
     ],
     "sapil:account": [
       "authSlide1Kicker",
@@ -1029,7 +1032,10 @@
       "cart.page.quoteFailed",
       "orders.status.NOT_DELIVERED",
       "orders.headline.notDelivered",
-      "orders.headline.shipped"
+      "orders.headline.shipped",
+      "subs.text.boxCancelled",
+      "subs.text.boxRefunded",
+      "subs.text.boxNotDelivered"
     ]
   }
 }
