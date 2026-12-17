@@ -31,7 +31,7 @@ import type { TabbyPrescore } from "../../hooks/useTabbyPrescore";
 import type { TabbyLang } from "../../utils/tabby";
 import { usePaymentOptions } from "../../hooks/usePaymentOptions";
 import type { PayMark } from "../../utils/paymentOptions";
-import { cardBrandName } from "../../utils/acceptedCards";
+import { PaymentBadge } from "@/components/payments/PaymentBadge";
 import { TabbyLogo } from "@/components/payments/TabbyLogo";
 import { TamaraCheckoutCard } from "./TamaraCheckoutCard";
 import type { TamaraPrecheck } from "../../hooks/useTamaraPrecheck";
@@ -373,45 +373,16 @@ export function WalletMark({ kind }: { kind: "apple" | "google" }) {
 /**
  * The method's cards as chips, from tablets (D218: the market's own list, set in the admin). On
  * phones the option's own line already names them ("Visa, Mastercard, Amex"), and chips beside the
- * radio squeezed "Credit or debit card" onto two lines (QA-40 follow-up). Visa, Mastercard and Amex
- * have their marks; other schemes show their name in the same chip.
+ * radio squeezed "Credit or debit card" onto two lines (QA-40 follow-up). The badges
+ * are the footer's (PaymentBadge).
  */
 function BrandMarks({ marks }: { marks: PayMark[] }) {
   if (!marks.length) return null;
   return (
     <span className="flex max-w-[50%] shrink-0 flex-wrap items-center justify-end gap-1 max-[767px]:hidden" aria-hidden="true">
       {marks.map((code) => (
-        <BrandMark key={code} code={code} />
+        <PaymentBadge key={code} code={code} decorative className="h-5" />
       ))}
-    </span>
-  );
-}
-
-function BrandMark({ code }: { code: string }) {
-  if (code === "VISA") {
-    return (
-      <span className="grid h-5 min-w-8 place-items-center rounded-[3px] border border-[#1a1f71] bg-white px-1 text-caption font-bold tracking-wide text-[#1a1f71]">VISA</span>
-    );
-  }
-  if (code === "MASTERCARD") {
-    return (
-      <span className="grid h-5 w-7 place-items-center rounded-[3px] border border-[#e4e0d8] bg-white">
-        <svg width="16" height="10" viewBox="0 0 16 10">
-          <circle cx="6" cy="5" r="4" fill="#eb001b" />
-          <circle cx="10" cy="5" r="4" fill="#f79e1b" />
-          <path d="M8 2.2a4 4 0 0 1 0 5.6 4 4 0 0 1 0-5.6z" fill="#ff5f00" />
-        </svg>
-      </span>
-    );
-  }
-  if (code === "AMEX") {
-    return (
-      <span className="grid h-5 min-w-8 place-items-center rounded-[3px] border border-[#2e77bc] bg-white px-1 text-caption font-bold tracking-wide text-[#2e77bc]">AMEX</span>
-    );
-  }
-  return (
-    <span className="grid h-5 min-w-8 place-items-center rounded-[3px] border border-[var(--line)] bg-white px-1 text-caption font-semibold text-[var(--ink-2)]" dir="ltr">
-      {cardBrandName(code)}
     </span>
   );
 }

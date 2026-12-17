@@ -54,6 +54,7 @@ const responseSchema = z.object({
       })
       .nullable(),
   }),
+  paymentBadges: z.array(id(/^[A-Z0-9_]{2,30}$/)).max(30),
   googleMaps: z
     .object({
       browserKey: id(/^[A-Za-z0-9_-]{20,120}$/),
@@ -97,6 +98,7 @@ export function parseSiteIntegrations(raw: unknown): SiteIntegrations {
       tabby: pick(promoShape.tabby, promos.tabby, null),
       tamara: pick(promoShape.tamara, promos.tamara, null),
     },
+    paymentBadges: pick(shape.paymentBadges, data.paymentBadges, []),
     googleMaps: pick(shape.googleMaps, data.googleMaps, null),
     signIn: {
       google: pick(signInShape.google, signIn.google, null),
@@ -147,7 +149,8 @@ export async function loadSiteIntegrations(
   try {
     return await unstable_cache(
       () => fetchSiteIntegrations(host, market),
-      ["site-integrations", host, market ?? ""],
+      // "v2": the answer gained paymentBadges; a kept answer without it is never read as the new shape.
+      ["site-integrations", "v2", host, market ?? ""],
       {
         revalidate: SITE_INTEGRATIONS_REVALIDATE_SECONDS,
         tags: [siteIntegrationsTag(host)],

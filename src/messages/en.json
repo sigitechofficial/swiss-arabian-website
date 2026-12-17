@@ -3129,6 +3129,7 @@
   "promotions.qualify.rewardsStatus": "This offer isn’t available with your current Rewards status.",
   "promotions.qualify.spendFreeShipping": "Spend {amount} to unlock free shipping",
   "promotions.basis.paid": "(after discount codes)",
+  "promotions.basis.afterDiscounts": "(after discounts)",
   "promotions.basis.goal": "(on product prices after discounts)",
   "promotions.qualify.freeShippingUnlocked": "You've unlocked free shipping",
   "promotions.qualify.spendFreeMethod": "Spend {amount} more for free {method}",

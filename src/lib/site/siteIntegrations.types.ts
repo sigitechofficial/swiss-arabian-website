@@ -31,6 +31,8 @@ export type SiteIntegrations = {
       maxAmount?: string | null;
     } | null;
   };
+  /** What the market's checkout accepts (VISA, APPLE_PAY, TABBY, CASH…); empty when not known. */
+  paymentBadges: string[];
   googleMaps: { browserKey: string; mapId: string | null } | null;
   /** Social sign-in on for the market: the website's client id per provider (ADR-005 phase G). */
   signIn: {
@@ -68,6 +70,7 @@ export const SITE_INTEGRATIONS_OFF: SiteIntegrations = {
   analytics: null,
   insiderTag: null,
   paymentPromos: { tabby: null, tamara: null },
+  paymentBadges: [],
   googleMaps: null,
   signIn: { google: null, apple: null },
   accountVerification: false,

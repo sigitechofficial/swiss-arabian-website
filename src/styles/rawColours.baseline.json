@@ -11,7 +11,6 @@
   "brands/sapil/pages/content/SapilReviewRequestPage.tsx": 1,
   "brands/sapil/ui/Forms.tsx": 1,
   "brands/sapil/ui/shared.tsx": 1,
-  "components/layout/SiteFooter.tsx": 10,
   "components/ui/select/selectStyles.ts": 1,
   "features/account/components/AccountAddressesPageView.tsx": 2,
   "features/account/components/AccountStatus.tsx": 10,
@@ -39,7 +38,7 @@
   "features/catalog/components/ProductCatalogView.tsx": 1,
   "features/catalog/components/ProductDetailPageView.tsx": 1,
   "features/catalog/constants/productDetailContent.ts": 15,
-  "features/checkout/components/checkout/CheckoutPayment.tsx": 18,
+  "features/checkout/components/checkout/CheckoutPayment.tsx": 10,
   "features/checkout/components/checkout/InlineMethodPayment.tsx": 18,
   "features/checkout/components/CheckoutPageView.tsx": 2,
   "features/checkout/components/PaymobPaymentFormView.tsx": 10,
@@ -101,6 +100,6 @@
   "styles/pdpReviewsChrome.ts": 48,
   "styles/productCard.ts": 15,
   "styles/shopChrome.ts": 25,
-  "styles/siteChrome.ts": 49,
+  "styles/siteChrome.ts": 46,
   "test/rawColours.ts": 3
 }

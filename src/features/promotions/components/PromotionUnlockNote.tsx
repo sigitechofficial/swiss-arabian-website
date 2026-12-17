@@ -56,7 +56,7 @@ export function PromotionUnlockNote({
   const t = useShopCopy();
   const hasOwn = useShopHasOwnText();
   // UAE-G1075: what the gap counts, only when offer goals count another total.
-  const paidNote = basesDiffer ? t("promotions.basis.paid") : null;
+  const paidNote = basesDiffer ? t("promotions.basis.afterDiscounts") : null;
   const [whoop, setWhoop] = useState(false);
   const wasFreeRef = useRef<boolean | null>(null);
 
