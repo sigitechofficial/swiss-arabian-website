@@ -161,18 +161,14 @@ export function PromotionProgressRail({
       {delivery}
       <div className={`${insetClass} [:not(:empty)+&]:mt-3`} aria-live="polite">
         {progress.primary ? (
-          rewardMarks ? (
-            <>
-              <RewardHeadline message={progress.primary.message} />
-              <GoalBasisNote line={progress.primary} />
-            </>
-          ) : (
-            <GoalLine
-              line={progress.primary}
-              offer={offerOf(progress.primary.campaignCode)}
-              meter={progress.marks.length === 0 && meter != null && !methodGap ? meter : null}
-            />
-          )
+          // A spend ladder too has its icon and kind (owner, 2026-12-17: without them its steps read as
+          // part of the delivery line above).
+          <GoalLine
+            line={progress.primary}
+            offer={offerOf(progress.primary.campaignCode)}
+            meter={progress.marks.length === 0 && meter != null && !methodGap ? meter : null}
+            ladder={rewardMarks}
+          />
         ) : null}
         {progress.marks.length > 0 &&
         progress.marks.some((mark) => mark.rewardType) ? (
@@ -335,25 +331,32 @@ function GoalLine({
   offer,
   meter,
   compact = false,
+  ladder = false,
 }: {
   line: ProgressRailLine;
   /** The offer this goal belongs to (kind, icon, name), as the offers sheet shows it. */
   offer?: PdpOffer;
   meter: number | null;
   compact?: boolean;
+  /** A spend ladder (its steps are drawn under the line): keeps its kind when its offer is not known. */
+  ladder?: boolean;
 }) {
+  const t = useShopCopy();
+  const hasOwn = useShopHasOwnText();
+  const icon = offer?.icon ?? (ladder ? "tiers" : null);
+  const tag = offer?.tag ?? (ladder ? t(firstOwnText(hasOwn, ["promo.tag.tiers", "promo.tag.tag"] as const)) : null);
   const setCartOpen = useUiStore((s) => s.setCartOpen);
   // O4: where the offer's own setting sends the shopper (the server's destination); an older server
   // without it: the offers sheet's own link for the same offer. Never a made-up `/offers/<code>`.
   const target = line.destination ? line.destination.path : offer?.action && "href" in offer.action ? offer.action.href : null;
   const body = (
     <>
-      {offer ? (
+      {icon ? (
         <span
-          className={`grid shrink-0 place-items-center rounded-full ${iconWell[offer.icon]} ${compact ? "size-8 [&_svg]:size-3.5" : "size-10"}`}
+          className={`grid shrink-0 place-items-center rounded-full ${iconWell[icon]} ${compact ? "size-8 [&_svg]:size-3.5" : "size-10"}`}
           aria-hidden="true"
         >
-          <OfferGlyph icon={offer.icon} />
+          <OfferGlyph icon={icon} />
         </span>
       ) : (
         <span
@@ -364,20 +367,20 @@ function GoalLine({
         </span>
       )}
       <span className="flex min-w-0 flex-1 flex-col">
-        {offer ? (
+        {tag ? (
           // What it is, then what to do: kind and name as on the offers sheet, the server's next
           // step under the bar ("Add ⃃10 more to unlock Free Gift").
           <>
             <span className="block font-sans text-caption leading-tight font-bold tracking-[0.12em] text-copper uppercase">
-              {offer.tag}
+              {tag}
             </span>
-            <span className={`mt-0.5 block font-sans leading-snug font-semibold text-[var(--ink)] ${compact ? "text-label" : "text-body-sm"}`}>
+            {offer ? <span className={`mt-0.5 block font-sans leading-snug font-semibold text-[var(--ink)] ${compact ? "text-label" : "text-body-sm"}`}>
               {offer.title}
-            </span>
+            </span> : null}
           </>
         ) : null}
         <span
-          className={`block font-sans leading-snug ${offer ? "text-[var(--ink-2)]" : "text-[var(--ink)]"} ${compact || offer ? "text-caption" : "text-label"} ${offer && meter == null ? "mt-0.5" : ""} ${offer && meter != null ? "order-last mt-1" : ""}`}
+          className={`block font-sans leading-snug ${offer ? "text-[var(--ink-2)]" : "text-[var(--ink)]"} ${compact || offer ? "text-caption" : "text-label"} ${tag && meter == null ? "mt-0.5" : ""} ${offer && meter != null ? "order-last mt-1" : ""}`}
         >
           <Emphasised message={line.message} />
           <GoalBasisNote line={line} />
@@ -402,13 +405,14 @@ function GoalLine({
       {target ? (
         <ChevronRight
           size={compact ? 14 : 16}
-          className="shrink-0 text-copper transition-transform group-hover/goal:translate-x-0.5 rtl:-scale-x-100 rtl:group-hover/goal:-translate-x-0.5"
+          className="shrink-0 self-center text-copper transition-transform group-hover/goal:translate-x-0.5 rtl:-scale-x-100 rtl:group-hover/goal:-translate-x-0.5"
           aria-hidden="true"
         />
       ) : null}
     </>
   );
-  const row = `group/goal -mx-2 flex items-center gap-3 rounded-[10px] px-2 ${compact ? "py-1.5" : "py-2"}`;
+  // The icon stands at the top, level with the kind, as on the delivery and gift lines (owner, 2026-12-17).
+  const row = `group/goal -mx-2 flex items-start gap-3 rounded-[10px] px-2 ${compact ? "py-1.5" : "py-2"}`;
   if (!target) return <div className={row}>{body}</div>;
   return (
     <LocaleLink
@@ -443,23 +447,6 @@ function MoreGoals({
         ))}
       </div>
     </details>
-  );
-}
-
-function RewardHeadline({ message }: { message: string }) {
-  const parts = message.split(/(\b[A-Z]{3}\s[\d,]+(?:\.\d+)?)/);
-  return (
-    <p className="m-0 font-sans text-body-sm leading-snug text-[#2c241c]">
-      {parts.map((part, index) =>
-        /^[A-Z]{3}\s[\d,]+/.test(part) ? (
-          <strong key={index} className="font-semibold">
-            {part}
-          </strong>
-        ) : (
-          <span key={index}>{part}</span>
-        ),
-      )}
-    </p>
   );
 }
 

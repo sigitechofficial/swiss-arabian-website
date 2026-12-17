@@ -8,7 +8,9 @@ import { useUiStore } from "@/stores/useUiStore";
 import { useGiftChoiceStore } from "../giftChoiceStore";
 import { readGiftAwards } from "../types/promotions";
 import {
+  CHANGE_GIFT_HASH,
   awaitingGiftChoice,
+  canChangeGift,
   giftAwardCode,
   nextGiftReveal,
   readGiftRevealSeen,
@@ -31,6 +33,7 @@ export function GiftChoiceHost({
   const celebrate = useGiftChoiceStore((s) => s.celebrate);
   const flashing = useGiftChoiceStore((s) => s.flashing);
   const seenRef = useRef<Set<string> | null>(null);
+  const changeHandled = useRef(false);
 
   const awards = readGiftAwards(promotions);
   const surface = cartSurface(pathname, cartOpen);
@@ -63,6 +66,17 @@ export function GiftChoiceHost({
       typeof window.matchMedia === "function" &&
       window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     useGiftChoiceStore.getState().open(next.openCode, { celebrate: !reduce });
+  }, [signature, surface]);
+
+  // Checkout's "Change gift" leads here: the choices open once the bag knows its gifts, one time only.
+  useEffect(() => {
+    if (!surface || changeHandled.current || window.location.hash !== CHANGE_GIFT_HASH) return;
+    const changeable = readGiftAwards(useCartStore.getState().promotions).find((item) => canChangeGift(item) || awaitingGiftChoice(item));
+    if (!changeable) return;
+    changeHandled.current = true;
+    // A null state: the router takes the new address too (with its own state kept it puts the marker back).
+    window.history.replaceState(null, "", window.location.pathname + window.location.search);
+    useGiftChoiceStore.getState().open(giftAwardCode(changeable));
   }, [signature, surface]);
 
   useEffect(() => {

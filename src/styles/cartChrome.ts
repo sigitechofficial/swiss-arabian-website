@@ -392,16 +392,18 @@ export const giftChoiceKicker =
 export const giftChoiceLede = "mt-2 mb-4 text-body-sm text-[rgba(33,33,33,0.72)]";
 
 /**
- * The gifts as a grid, two across on phones like the collection pages (owner, 2026-12-17): every gift
- * in view, more rows scroll with the sheet. The gift already chosen carries the accent edge.
+ * The gifts as a grid of the collection pages' cards (owner, 2026-12-17): the same tile, name and
+ * button on the photo, two across on phones; more rows scroll with the sheet.
  */
 export const giftChoiceList =
-  "m-0 grid list-none grid-cols-[repeat(auto-fit,minmax(160px,1fr))] gap-3 p-0 max-[599px]:grid-cols-2 [&_button]:mt-auto [&_button]:w-full [&_button]:cursor-pointer [&_button]:rounded-full [&_button]:border-0 [&_button]:bg-[#8c4435]! [&_button]:px-[0.85rem] [&_button]:py-2.5 [&_button]:text-label [&_button]:font-[650]! [&_button]:text-white! [&_button]:[font:inherit]! [&_button:disabled]:cursor-not-allowed [&_button:disabled]:opacity-55 [&_img]:aspect-square [&_img]:w-full [&_img]:max-w-[128px] [&_img]:rounded-[12px] [&_img]:object-contain [&_li]:flex [&_li]:animate-gift-choice-card [&_li]:min-w-0 [&_li]:flex-col [&_li]:items-center [&_li]:gap-3 [&_li]:rounded-[14px] [&_li]:border [&_li]:border-[rgba(33,33,33,0.08)] [&_li]:bg-white [&_li]:p-3.5 [&_li]:text-center [&_li[data-chosen]]:border-copper [&_li[data-chosen]]:ring-1 [&_li[data-chosen]]:ring-copper motion-reduce:[&_li]:animate-none";
+  "m-0 grid list-none grid-cols-[repeat(auto-fit,minmax(160px,1fr))] gap-x-4 gap-y-5 p-0 max-[599px]:grid-cols-2 max-[599px]:gap-x-3 [&_li]:relative [&_li]:min-w-0 [&_li]:animate-gift-choice-card motion-reduce:[&_li]:animate-none";
 
-export const giftChoicePh = "block aspect-square w-full max-w-[128px] rounded-[12px] bg-[rgba(33,33,33,0.04)]";
+/** The gift the bag has now: the accent edge on its tile. */
+export const giftChoiceChosen = "ring-2 ring-copper";
 
-export const giftChoiceName =
-  "flex w-full min-w-0 flex-col items-center gap-1 text-body-sm [overflow-wrap:anywhere] leading-[1.3] font-[650] [&_small]:text-caption [&_small]:font-medium [&_small]:text-[rgba(33,33,33,0.55)]";
+/** On the photo, always shown: choosing is what this sheet is for. */
+export const giftChoiceSelect =
+  "absolute inset-x-3 bottom-3 z-[2] mx-auto inline-flex min-h-11 w-fit cursor-pointer items-center justify-center gap-1.5 rounded-full border-0 bg-copper! px-5 py-2.5 text-caption! font-semibold! tracking-[0.055em] whitespace-nowrap text-white! shadow-[0_10px_28px_rgba(42,28,16,0.14)] hover:bg-copper-deep! disabled:cursor-not-allowed disabled:opacity-55 [&_svg]:size-4 [&_svg]:shrink-0";
 
 export const giftChoiceLater =
   "mx-auto mt-4 block cursor-pointer border-0 bg-transparent text-label text-[rgba(33,33,33,0.66)] underline [font:inherit]!";

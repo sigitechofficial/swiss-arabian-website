@@ -72,6 +72,9 @@ export function isCustomerChoice(award: PromotionGiftAward): boolean {
   return awaitingGiftChoice(award);
 }
 
+/** On the bag page's address: open the gift choices (checkout's "Change gift"). */
+export const CHANGE_GIFT_HASH = "#change-gift";
+
 export function canChangeGift(award: PromotionGiftAward): boolean {
   return (
     award.selectionMode === "CUSTOMER_CHOICE" &&

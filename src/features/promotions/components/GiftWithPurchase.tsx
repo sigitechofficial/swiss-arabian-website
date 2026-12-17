@@ -5,6 +5,7 @@ import { useGiftAwards } from "../hooks/useGiftAwards";
 import { useGiftChoiceStore } from "../giftChoiceStore";
 import type { PromotionSnapshotV1 } from "../types/promotions";
 import {
+  CHANGE_GIFT_HASH,
   awaitingGiftChoice,
   canChangeGift,
   giftAwardCode,
@@ -31,7 +32,7 @@ export function GiftWithPurchase({
   snapshot?: PromotionSnapshotV1 | null;
   /** The bag's currency; null when not known. */
   currency: string | null;
-  /** Checkout shows the awarded gift. Choice and change stay on the bag. */
+  /** Checkout shows the awarded gift; its "Change gift" goes back to the bag, where the choice is made. */
   selectable?: boolean;
   /** The bag drawer gets compact gift rows. */
   surface?: "page" | "drawer";
@@ -89,6 +90,9 @@ export function GiftWithPurchase({
                   selectable && canChangeGift(award) && giftIndex === award.giftItems.length - 1
                     ? () => useGiftChoiceStore.getState().open(giftAwardCode(award))
                     : null
+                }
+                changeHref={
+                  !selectable && canChangeGift(award) && giftIndex === award.giftItems.length - 1 ? `/cart${CHANGE_GIFT_HASH}` : null
                 }
               />
             ))}

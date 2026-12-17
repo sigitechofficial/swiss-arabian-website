@@ -2,6 +2,7 @@ import { cleanup, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { useCartStore } from "@/stores/useCartStore";
+import { useUiStore } from "@/stores/useUiStore";
 import { AppliedCampaigns } from "./AppliedCampaigns";
 import { GiftChoiceHost } from "./GiftChoiceHost";
 import { GiftWithPurchase } from "./GiftWithPurchase";
@@ -210,12 +211,12 @@ describe("gift with purchase", () => {
       </>,
     );
     expect(screen.getByText("Choose your free gift")).toBeInTheDocument();
-    expect(screen.getByRole("img", { name: "Rose Sample" })).toHaveAttribute(
-      "src",
-      "/rose.jpg",
-    );
-    expect(screen.getByText("SAMPLE-A")).toBeInTheDocument();
-    await user.click(screen.getByRole("button", { name: "Select" }));
+    // The collection pages' card: photo, name and what it costs the shopper; never the product code.
+    const card = screen.getByText("Rose Sample").closest("li")!;
+    expect(card.querySelector("img")).toHaveAttribute("src", "/rose.jpg");
+    expect(card).toHaveTextContent("Free");
+    expect(screen.queryByText("SAMPLE-A")).not.toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Select", description: "Rose Sample" }));
     expect(select).toHaveBeenCalledWith({
       sku: "SAMPLE-A",
       promotionCode: "GWP-CHOICE",
@@ -298,6 +299,43 @@ describe("gift with purchase", () => {
     expect(
       screen.queryByRole("button", { name: "Select" }),
     ).not.toBeInTheDocument();
+  });
+
+  describe("checkout's Change gift (owner 2026-12-17: no hint where to change it)", () => {
+    const chosen = (choices: Array<{ sku: string; quantity: number; name: string; imageUrl: string | null }>) =>
+      snapshot({
+        gifts: [
+          {
+            type: "CUSTOMER_CHOICE",
+            promotionCode: "GWP-CHOICE",
+            status: null,
+            message: null,
+            selectionMode: "CUSTOMER_CHOICE",
+            giftItems: [{ sku: "SAMPLE-A", quantity: 1, name: "Rose Sample", imageUrl: null }],
+            choices,
+          },
+        ],
+      });
+    const choice = { sku: "SAMPLE-B", quantity: 1, name: "Oud Sample", imageUrl: null };
+
+    it("leads back to the bag when the shopper may choose, and is absent for an automatic gift", () => {
+      render(<GiftWithPurchase currency="AED" snapshot={chosen([choice])} selectable={false} />);
+      expect(screen.getByRole("link", { name: "Change gift" }).getAttribute("href")).toMatch(/\/cart#change-gift$/);
+      cleanup();
+      render(<GiftWithPurchase currency="AED" snapshot={chosen([])} selectable={false} />);
+      expect(screen.queryByRole("link", { name: "Change gift" })).toBeNull();
+    });
+
+    it("opens the gift choices on the bag, once", () => {
+      window.history.replaceState(null, "", "/cart#change-gift");
+      useCartStore.setState({ promotions: chosen([choice]), cartId: "cart-1" });
+      useUiStore.getState().setCartOpen(true);
+      render(<GiftChoiceHost />);
+      expect(screen.getByText("Oud Sample")).toBeInTheDocument();
+      expect(window.location.hash).toBe("");
+      useUiStore.getState().setCartOpen(false);
+      useGiftChoiceStore.getState().close();
+    });
   });
 
   it("shows a removed gift instead of adding it", () => {

@@ -208,6 +208,20 @@ describe("bag goals (owner 2026-12-13: free delivery line missing, offer line li
     expect(container.querySelector("a[data-goal=GWP_250]")?.getAttribute("href")).toBe("/~URD1/products?offer=HOME%2050");
   });
 
+  it("a spend ladder has its own kind above its steps, never a bare sentence under delivery (owner 2026-12-17)", () => {
+    const data = bag(inProgress) as { progress: { primary: Record<string, unknown>; marks: unknown[] } };
+    data.progress.primary = { ...data.progress.primary, campaignCode: "LADDER", rewardType: "PERCENTAGE", message: "Spend \u2066\u20c3175.50\u2069 more to unlock 5% off" };
+    data.progress.marks = [
+      { label: "5% off", detail: "200", state: "current", rewardType: "PERCENTAGE", threshold: "200" },
+      { label: "10% off", detail: "400", state: "next", rewardType: "PERCENTAGE", threshold: "400" },
+    ];
+    api.data = data;
+    show("cart");
+    expect(screen.getByText("Spend more")).toBeInTheDocument();
+    expect(screen.getByText("\u2066\u20c3175.50\u2069").tagName).toBe("STRONG");
+    expect(screen.getByLabelText(/^5% off/)).toHaveAttribute("aria-current", "step");
+  });
+
   it("no free-delivery goal in the market: only the offer goals", () => {
     api.data = bag({ state: "NONE" });
     const { container } = show("drawer");

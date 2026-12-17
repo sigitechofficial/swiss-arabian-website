@@ -62,6 +62,7 @@ export function GiftCartItem({
   currency,
   variant = "checkout",
   onChange = null,
+  changeHref = null,
 }: {
   line: PromotionGiftLine;
   product?: GiftCatalogHit | null;
@@ -71,6 +72,8 @@ export function GiftCartItem({
   variant?: "checkout" | "cart" | "drawer";
   /** Opens the gift choices; null when the shopper has no choice. */
   onChange?: (() => void) | null;
+  /** Checkout: where the gift is changed (the bag, with its choices open); null when there is no choice. */
+  changeHref?: string | null;
 }) {
   const t = useShopCopy();
   const title = giftCardTitle(line, product, t);
@@ -141,7 +144,19 @@ export function GiftCartItem({
             <h3 className={colineName}>{name}</h3>
             <GiftPrice list={list} currency={money} className={colinePrice} />
           </div>
-          {meta}
+          {changeHref ? (
+            <div className="flex flex-wrap items-center justify-between gap-x-3">
+              {meta}
+              <LocaleLink
+                href={changeHref}
+                className="relative ms-auto text-caption text-[rgb(33_33_33/0.55)] underline after:absolute after:inset-x-0 after:-inset-y-2.5 after:content-[''] hover:text-[var(--ink)]"
+              >
+                {t("promotions.gift.change")}
+              </LocaleLink>
+            </div>
+          ) : (
+            meta
+          )}
         </div>
       </article>
     );

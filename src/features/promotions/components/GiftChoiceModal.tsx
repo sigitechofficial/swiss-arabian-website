@@ -14,10 +14,13 @@ import {
   giftChoiceLater,
   giftChoiceLede,
   giftChoiceList,
-  giftChoiceName,
-  giftChoicePh,
+  giftChoiceChosen,
   giftChoiceReveal,
+  giftChoiceSelect,
 } from "@/styles/cartChrome";
+import { cardImg, cardMedia, cardNameDense, cardPrice } from "@/styles/productCard";
+import { formatMoney } from "@/lib/format/money";
+import { Check } from "lucide-react";
 
 export type GiftChoiceModalProps = {
   award: PromotionGiftAward;
@@ -50,37 +53,36 @@ export function GiftChoiceModal({ award, celebrate, onClose }: GiftChoiceModalPr
           {t("promotions.gift.chooseOne")}
         </p>
         <ul className={giftChoiceList} aria-label={t("promotions.gift.choices")}>
-          {dialog.gifts.map((gift, index) => {
-            const { title, image } = gift;
-            return (
-              <li
-                key={gift.sku}
-                data-chosen={gift.chosen ? "" : undefined}
-                style={{ animationDelay: `${80 + index * 70}ms` }}
-              >
-                {image ? (
+          {dialog.gifts.map((gift, index) => (
+            <li key={gift.sku} data-chosen={gift.chosen ? "" : undefined} style={{ animationDelay: `${80 + index * 70}ms` }}>
+              <div className={`${cardMedia} mb-2.5! ${gift.chosen ? giftChoiceChosen : ""}`}>
+                {gift.image ? (
                   // eslint-disable-next-line @next/next/no-img-element
-                  <img src={image} alt={title} width={128} height={128} />
-                ) : (
-                  <span className={giftChoicePh} aria-hidden="true" />
-                )}
-                <span className={giftChoiceName}>
-                  {title}
-                  {gift.showSku ? (
-                    <small>{gift.sku}</small>
-                  ) : null}
-                </span>
+                  <img src={gift.image} alt="" className={`${cardImg} object-top! pt-4!`} />
+                ) : null}
                 <button
                   type="button"
+                  className={giftChoiceSelect}
                   disabled={dialog.pending}
                   aria-pressed={gift.chosen}
+                  aria-describedby={`${titleId}-${index}`}
                   onClick={() => (gift.chosen ? onClose() : void dialog.select(gift.sku))}
                 >
+                  {gift.chosen ? <Check aria-hidden="true" /> : null}
                   {t(gift.chosen ? "subs.plan.selected" : "subs.plan.select")}
                 </button>
-              </li>
-            );
-          })}
+              </div>
+              <p id={`${titleId}-${index}`} className={`m-0! ${cardNameDense}`}>{gift.title}</p>
+              <p className={`m-0 mt-1 flex flex-wrap items-baseline gap-x-2 ${cardPrice}`}>
+                {gift.price != null && gift.currency ? (
+                  <s className="text-caption font-medium text-[rgb(33_33_33/0.5)]" dir="ltr">
+                    {formatMoney(gift.price, gift.currency)}
+                  </s>
+                ) : null}
+                <span>{t("orders.free")}</span>
+              </p>
+            </li>
+          ))}
         </ul>
         {error ? (
           <p className={cartHint} role="alert">
