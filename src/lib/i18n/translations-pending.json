@@ -722,7 +722,6 @@
       "ui.select.selectedCount",
       "catalog.filters.remove",
       "catalog.filters.clearAll",
-      "catalog.filters.priceChip",
       "catalog.filters.onePrice",
       "catalog.filters.onePriceNoCurrency",
       "catalog.filters.priceChipNoCurrency",

@@ -2914,7 +2914,6 @@
   },
   "catalog.filters.remove": "إزالة عامل التصفية: {filter}",
   "catalog.filters.clearAll": "مسح الكل",
-  "catalog.filters.priceChip": "{currency} {min} – {max}",
   "catalog.filters.onePrice": "الكل بسعر {currency} {price}",
   "catalog.filters.onePriceNoCurrency": "الكل بسعر {price}",
   "catalog.filters.priceChipNoCurrency": "{min} – {max}",

@@ -1,3 +1,4 @@
+import { formatMoney } from "@/lib/format/money";
 import { describe, expect, it } from "vitest";
 import { paymentMethodNote, usesHostedRedirect } from "./methodLabels";
 import { paymentGroups } from "./paymentOptions";
@@ -104,8 +105,10 @@ describe("tamara helpers", () => {
   });
 
   it("splits the total in four for the fallback wording", () => {
-    expect(tamaraFallbackText(400, "AED", "en")).toBe("Split into 4 interest-free payments of AED 100.00 with Tamara.");
-    expect(tamaraFallbackText(400, "SAR", "ar")).toContain("100.00");
+    expect(tamaraFallbackText(400, "AED", "en")).toBe(`Split into 4 interest-free payments of ${formatMoney(100, "AED")} with Tamara.`);
+    expect(tamaraFallbackText(400, "AED", "en")).not.toContain("AED");
+    expect(tamaraFallbackText(400, "SAR", "ar")).toContain(formatMoney(100, "SAR"));
+    expect(tamaraFallbackText(40, "KWD", "en")).toContain("KWD 10.000");
   });
 
   it("names the detail Tamara could not accept", () => {

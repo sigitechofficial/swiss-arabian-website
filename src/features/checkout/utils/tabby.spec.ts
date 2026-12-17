@@ -1,3 +1,4 @@
+import { formatMoney } from "@/lib/format/money";
 import { describe, expect, it } from "vitest";
 import { paymentMethodNote, usesHostedRedirect } from "./methodLabels";
 import { paymentGroups } from "./paymentOptions";
@@ -79,8 +80,8 @@ describe("tabby helpers", () => {
   });
 
   it("builds Tabby's fallback wording (total × 1.015 / 4)", () => {
-    expect(tabbyFallbackText(400, "AED", "en")).toBe("4 payments of AED 101.50/mo or up to 12 months.");
-    expect(tabbyFallbackText(400, "AED", "ar")).toContain("101.50");
+    expect(tabbyFallbackText(400, "AED", "en")).toBe(`4 payments of ${formatMoney(101.5, "AED")}/mo or up to 12 months.`);
+    expect(tabbyFallbackText(400, "AED", "ar")).toContain(formatMoney(101.5, "AED"));
   });
 
   it("maps page language to Tabby language", () => {

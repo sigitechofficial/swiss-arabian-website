@@ -2931,7 +2931,6 @@
   },
   "catalog.filters.remove": "Remove filter: {filter}",
   "catalog.filters.clearAll": "Clear all",
-  "catalog.filters.priceChip": "{currency} {min} – {max}",
   "catalog.filters.onePrice": "All at {currency} {price}",
   "catalog.filters.onePriceNoCurrency": "All at {price}",
   "catalog.filters.priceChipNoCurrency": "{min} – {max}",
