@@ -11,19 +11,9 @@ import type { OrderTrackingTimeline } from "@/features/tracking/api/orderTrackin
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
-export type OrderStatus =
-  | "DRAFT" | "PAYMENT_PENDING" | "PAYMENT_AUTHORIZED" | "PAID"
-  | "CANCELLATION_WINDOW" | "READY_FOR_FULFILLMENT" | "FULFILLMENT_QUEUED"
-  | "SHIPMENT_CREATED" | "IN_TRANSIT" | "DELIVERED" | "CANCELLED"
-  | "REFUND_PENDING" | "REFUNDED" | "MANUAL_REVIEW" | "FAILED";
-
 export type OrderPaymentStatus =
   | "PENDING" | "AUTHORIZED" | "PAID" | "FAILED"
   | "REFUNDED" | "PARTIALLY_REFUNDED" | "NOT_REQUIRED";
-
-export type OrderFulfillmentStatus =
-  | "NOT_READY" | "READY" | "QUEUED"
-  | "PARTIALLY_FULFILLED" | "FULFILLED" | "CANCELLED";
 
 /** One order in the account list: generated from the backend (verification V12). */
 export type OrderSummaryApi = StoreSchema<"StorefrontCustomerOrderSummaryDto">;
@@ -120,9 +110,13 @@ export interface CustomerOrderDetailResponse {
     orderNumber: string | null;
     /** The number to show: the Shopify number for orders from the old store, else orderNumber (UAE-G191). */
     displayNumber?: string | null;
-    status: OrderStatus;
+    /**
+     * Deprecated old status fields: no screen reads them (P8-V7); passed through only because the
+     * generated tracking summary still lists them. They go with the API fields in P8 stage 4.
+     */
+    status: string;
     paymentStatus: OrderPaymentStatus;
-    fulfillmentStatus: OrderFulfillmentStatus;
+    fulfillmentStatus: string;
     /** Where the order is for its customer, its parcels included, as the server decides it (UAE-G460). */
     customerState: CustomerOrderState;
     currency: string;
@@ -219,7 +213,6 @@ export interface CancelOrderResponse {
  */
 export type CustomerOrderTrackingResponse = OrderTrackingTimeline & {
   orderId: string;
-  fulfillmentStatus: string;
 };
 
 // ─── Service functions ────────────────────────────────────────────────────────
@@ -227,9 +220,7 @@ export type CustomerOrderTrackingResponse = OrderTrackingTimeline & {
 export interface ListOrdersParams {
   limit?: number;
   offset?: number;
-  status?: string;
   paymentStatus?: string;
-  fulfillmentStatus?: string;
   from?: string;
   to?: string;
 }
@@ -252,9 +243,7 @@ export async function listOrders(params: ListOrdersParams = {}): Promise<Paginat
     limit: String(params.limit ?? 20),
     offset: String(params.offset ?? 0),
   }));
-  if (params.status) q.set("status", params.status);
   if (params.paymentStatus) q.set("paymentStatus", params.paymentStatus);
-  if (params.fulfillmentStatus) q.set("fulfillmentStatus", params.fulfillmentStatus);
   if (params.from) q.set("from", params.from);
   if (params.to) q.set("to", params.to);
   return apiGet<PaginatedOrdersResponse>(`/storefront/customer/orders?${q}`);
