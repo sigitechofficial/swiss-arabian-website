@@ -132,25 +132,27 @@ export function ConsentBanner() {
           {managing ? null : (
             // Reject all and Accept all side by side at equal width, one above the other when large text
             // needs it (UAE-G873); Manage choices under them at every width (owner, 2026-12-17).
-            <div className="shrink-0 gap-x-2 gap-y-1 [display:grid] [grid-template-columns:repeat(auto-fit,minmax(min(100%,9rem),1fr))] [width:100%] max-sm:gap-y-0 sm:[grid-template-columns:repeat(2,minmax(max-content,1fr))] sm:[width:auto]">
-              <button
-                type="button"
-                onClick={() => save({ analytics: false, marketing: false })}
-                className={secondary}
-              >
-                {copy("consentDecline")}
-              </button>
-              <button
-                type="button"
-                onClick={() => save({ analytics: used.analytics, marketing: used.marketing })}
-                className={primary}
-              >
-                {copy("consentAccept")}
-              </button>
+            <div className="shrink-0 [width:100%] sm:[width:auto]">
+              <div className="gap-2 [display:grid] [grid-template-columns:repeat(auto-fit,minmax(min(100%,9rem),1fr))] sm:[grid-template-columns:repeat(2,minmax(max-content,1fr))]">
+                <button
+                  type="button"
+                  onClick={() => save({ analytics: false, marketing: false })}
+                  className={secondary}
+                >
+                  {copy("consentDecline")}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => save({ analytics: used.analytics, marketing: used.marketing })}
+                  className={primary}
+                >
+                  {copy("consentAccept")}
+                </button>
+              </div>
               <button
                 type="button"
                 onClick={openChoices}
-                className="min-h-11 cursor-pointer px-3 text-center font-medium underline underline-offset-4 [grid-column:1/-1] [justify-self:center]"
+                className="mx-auto min-h-11 cursor-pointer px-3 text-center font-medium underline underline-offset-4 [display:block]"
               >
                 {copy("consentManage")}
               </button>
