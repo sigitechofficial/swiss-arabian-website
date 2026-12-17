@@ -262,6 +262,56 @@ describe("subscription landing", () => {
     expect(routerPush).toHaveBeenCalledWith("/login?returnTo=%2Fsubscriptions%2FA%2Fcheckout");
   });
 
+  describe("signed out on the plan's own page", () => {
+    const signIn = async () => {
+      const button = await screen.findByRole("button", { name: "Sign in to subscribe" });
+      await waitFor(() => expect(button).toBeEnabled());
+      fireEvent.click(button);
+      expect(routerPush).toHaveBeenCalledTimes(1);
+      return new URLSearchParams(String(routerPush.mock.calls[0][0]).split("?")[1]).get("returnTo");
+    };
+    beforeEach(() => {
+      useAuthStore.getState().setBootstrapped(true);
+      confirmTestMarket();
+      listSubscriptionPlans.mockResolvedValue([onePlan]);
+      listPlanProducts.mockResolvedValue([{ variantId: "v1", sku: "S1", name: "Oud One", audience: "MEN" }]);
+    });
+
+    it("returns from sign-in to the plan's list when nothing is picked (BUG-005)", async () => {
+      sessionStorage.setItem("sa-sub-draft:A", JSON.stringify({ mode: "QUEUE", selected: [], audience: "MEN" }));
+      renderPage("A");
+      expect(await signIn()).toBe("/subscriptions/A#favourite-12");
+    });
+
+    it("returns from sign-in to checkout with a pick", async () => {
+      sessionStorage.setItem("sa-sub-draft:A", JSON.stringify({ mode: "QUEUE", selected: ["v1"], audience: "MEN" }));
+      renderPage("A");
+      expect(await signIn()).toBe("/subscriptions/A/checkout");
+    });
+
+    it("returns from sign-in to checkout for Surprise me", async () => {
+      renderPage("A");
+      expect(await signIn()).toBe("/subscriptions/A/checkout");
+    });
+
+    it.each([
+      ["#favourite-12", 1],
+      ["", 0],
+    ])("opened at %j, it scrolls to the list %i time(s)", async (hash, times) => {
+      const scroll = vi.spyOn(Element.prototype, "scrollIntoView").mockImplementation(() => {});
+      window.history.replaceState(null, "", `/subscriptions/A${hash}`);
+      sessionStorage.setItem("sa-sub-draft:A", JSON.stringify({ mode: "QUEUE", selected: [], audience: "MEN" }));
+      try {
+        renderPage("A");
+        await screen.findByText("Oud One");
+        expect(scroll).toHaveBeenCalledTimes(times);
+      } finally {
+        scroll.mockRestore();
+        window.history.replaceState(null, "", "/");
+      }
+    });
+  });
+
   it("finds the picks again on the plans page after Back from checkout", async () => {
     useAuthStore.setState({ isAuthenticated: true, bootstrapped: true, user: { id: "c", email: "a@b.c" } });
     confirmTestMarket();
