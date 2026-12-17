@@ -2883,6 +2883,36 @@
         ],
         "type": "object"
       },
+      "StorefrontAfterSalesOrderSummaryDto": {
+        "properties": {
+          "displayNumber": {
+            "description": "The number to show the shopper: the Shopify order name for imported orders, else orderNumber.",
+            "nullable": true,
+            "type": "string"
+          },
+          "fulfillmentStatus": {
+            "type": "string"
+          },
+          "orderId": {
+            "type": "string"
+          },
+          "orderNumber": {
+            "nullable": true,
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "orderId",
+          "orderNumber",
+          "displayNumber",
+          "status",
+          "fulfillmentStatus"
+        ],
+        "type": "object"
+      },
       "StorefrontAppliedOfferDto": {
         "properties": {
           "amount": {
@@ -4055,6 +4085,155 @@
         ],
         "type": "object"
       },
+      "StorefrontExchangeDetailDto": {
+        "properties": {
+          "additionalPaymentRequired": {
+            "type": "boolean"
+          },
+          "canCancel": {
+            "description": "The customer can still cancel it themselves.",
+            "type": "boolean"
+          },
+          "createdAt": {
+            "type": "string"
+          },
+          "customerNote": {
+            "nullable": true,
+            "type": "string"
+          },
+          "customerPayableAmount": {
+            "type": "string"
+          },
+          "declinedReason": {
+            "nullable": true,
+            "type": "string"
+          },
+          "displayNumber": {
+            "nullable": true,
+            "type": "string"
+          },
+          "exchangeNumber": {
+            "type": "string"
+          },
+          "exchangeRequestId": {
+            "type": "string"
+          },
+          "exchangeType": {
+            "type": "string"
+          },
+          "itemCount": {
+            "type": "number"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/StorefrontExchangeItemDto"
+            },
+            "type": "array"
+          },
+          "latestStatusMessage": {
+            "type": "string"
+          },
+          "lines": {
+            "items": {
+              "$ref": "#/components/schemas/StorefrontRequestLineDto"
+            },
+            "type": "array"
+          },
+          "money": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/StorefrontExchangeMoneyDetailDto"
+              }
+            ],
+            "description": "Full money block, with the pay link when payable."
+          },
+          "order": {
+            "$ref": "#/components/schemas/StorefrontAfterSalesOrderSummaryDto"
+          },
+          "orderId": {
+            "type": "string"
+          },
+          "orderNumber": {
+            "nullable": true,
+            "type": "string"
+          },
+          "originalReceived": {
+            "type": "boolean"
+          },
+          "reasonCode": {
+            "type": "string"
+          },
+          "reasonText": {
+            "nullable": true,
+            "type": "string"
+          },
+          "refundDifferenceRequired": {
+            "type": "boolean"
+          },
+          "refundId": {
+            "nullable": true,
+            "type": "string"
+          },
+          "refundableDifferenceAmount": {
+            "type": "string"
+          },
+          "replacementOrderId": {
+            "nullable": true,
+            "type": "string"
+          },
+          "replacementOrderNumber": {
+            "nullable": true,
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "trackingNumber": {
+            "nullable": true,
+            "type": "string"
+          },
+          "unitCount": {
+            "description": "Units asked for across the lines.",
+            "type": "number"
+          },
+          "updatedAt": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "exchangeRequestId",
+          "exchangeNumber",
+          "orderId",
+          "orderNumber",
+          "displayNumber",
+          "status",
+          "exchangeType",
+          "reasonCode",
+          "reasonText",
+          "originalReceived",
+          "replacementOrderId",
+          "replacementOrderNumber",
+          "additionalPaymentRequired",
+          "customerPayableAmount",
+          "refundDifferenceRequired",
+          "refundableDifferenceAmount",
+          "refundId",
+          "itemCount",
+          "unitCount",
+          "createdAt",
+          "updatedAt",
+          "latestStatusMessage",
+          "lines",
+          "canCancel",
+          "customerNote",
+          "declinedReason",
+          "trackingNumber",
+          "money",
+          "items",
+          "order"
+        ],
+        "type": "object"
+      },
       "StorefrontExchangeDifferencePaymentDto": {
         "properties": {
           "cancelUrl": {
@@ -4104,6 +4283,412 @@
         },
         "required": [
           "items"
+        ],
+        "type": "object"
+      },
+      "StorefrontExchangeItemDto": {
+        "properties": {
+          "itemId": {
+            "type": "string"
+          },
+          "orderLineId": {
+            "nullable": true,
+            "type": "string"
+          },
+          "originalProductName": {
+            "nullable": true,
+            "type": "string"
+          },
+          "originalSku": {
+            "type": "string"
+          },
+          "originalVariantName": {
+            "nullable": true,
+            "type": "string"
+          },
+          "reasonCode": {
+            "type": "string"
+          },
+          "reasonText": {
+            "nullable": true,
+            "type": "string"
+          },
+          "replacementIntent": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/StorefrontExchangeReplacementIntentDto"
+              }
+            ],
+            "nullable": true,
+            "type": "object"
+          },
+          "replacementSku": {
+            "type": "string"
+          },
+          "replacementVariantName": {
+            "nullable": true,
+            "type": "string"
+          },
+          "requestedQty": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "itemId",
+          "orderLineId",
+          "originalSku",
+          "originalProductName",
+          "originalVariantName",
+          "replacementSku",
+          "replacementVariantName",
+          "requestedQty",
+          "reasonCode",
+          "reasonText",
+          "replacementIntent"
+        ],
+        "type": "object"
+      },
+      "StorefrontExchangeMoneyDetailDto": {
+        "properties": {
+          "action": {
+            "enum": [
+              "NONE",
+              "PAY_DIFFERENCE",
+              "AWAITING_PAYMENT",
+              "PAYMENT_COMPLETE",
+              "PAY_ON_DELIVERY",
+              "REFUND_PENDING",
+              "REFUND_COMPLETE",
+              "CONTACT_SUPPORT"
+            ],
+            "type": "string"
+          },
+          "additionalPaymentRequired": {
+            "type": "boolean"
+          },
+          "currencyCode": {
+            "type": "string"
+          },
+          "customerPayUrl": {
+            "nullable": true,
+            "type": "string"
+          },
+          "customerPayableAmount": {
+            "type": "string"
+          },
+          "note": {
+            "description": "What happens next, in words.",
+            "nullable": true,
+            "type": "string"
+          },
+          "offerAdjustmentAmount": {
+            "description": "Part of the money above that is an offer the kept items no longer earn (+ paid, - credited back).",
+            "type": "string"
+          },
+          "payment": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/StorefrontExchangePaymentDto"
+              }
+            ],
+            "nullable": true,
+            "type": "object"
+          },
+          "refund": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/StorefrontExchangeRefundDto"
+              }
+            ],
+            "nullable": true,
+            "type": "object"
+          },
+          "refundDifferenceRequired": {
+            "type": "boolean"
+          },
+          "refundableDifferenceAmount": {
+            "type": "string"
+          },
+          "replacementOrderId": {
+            "nullable": true,
+            "type": "string"
+          },
+          "replacementOrderNumber": {
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "required": [
+          "currencyCode",
+          "additionalPaymentRequired",
+          "refundDifferenceRequired",
+          "customerPayableAmount",
+          "refundableDifferenceAmount",
+          "offerAdjustmentAmount",
+          "action",
+          "customerPayUrl",
+          "payment",
+          "refund",
+          "replacementOrderId",
+          "replacementOrderNumber"
+        ],
+        "type": "object"
+      },
+      "StorefrontExchangeMoneySummaryDto": {
+        "properties": {
+          "action": {
+            "enum": [
+              "NONE",
+              "PAY_DIFFERENCE",
+              "AWAITING_PAYMENT",
+              "PAYMENT_COMPLETE",
+              "PAY_ON_DELIVERY",
+              "REFUND_PENDING",
+              "REFUND_COMPLETE",
+              "CONTACT_SUPPORT"
+            ],
+            "type": "string"
+          },
+          "additionalPaymentRequired": {
+            "type": "boolean"
+          },
+          "currencyCode": {
+            "type": "string"
+          },
+          "customerPayableAmount": {
+            "type": "string"
+          },
+          "note": {
+            "description": "What happens next, in words.",
+            "nullable": true,
+            "type": "string"
+          },
+          "offerAdjustmentAmount": {
+            "description": "Part of the money above that is an offer the kept items no longer earn (+ paid, - credited back).",
+            "type": "string"
+          },
+          "refundDifferenceRequired": {
+            "type": "boolean"
+          },
+          "refundableDifferenceAmount": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "currencyCode",
+          "additionalPaymentRequired",
+          "refundDifferenceRequired",
+          "customerPayableAmount",
+          "refundableDifferenceAmount",
+          "offerAdjustmentAmount",
+          "action"
+        ],
+        "type": "object"
+      },
+      "StorefrontExchangePaymentDto": {
+        "properties": {
+          "amount": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "settled": {
+            "type": "boolean"
+          },
+          "status": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "status",
+          "amount",
+          "settled"
+        ],
+        "type": "object"
+      },
+      "StorefrontExchangeRefundDto": {
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "refundNumber": {
+            "nullable": true,
+            "type": "string"
+          },
+          "settled": {
+            "type": "boolean"
+          },
+          "status": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "status",
+          "refundNumber",
+          "settled"
+        ],
+        "type": "object"
+      },
+      "StorefrontExchangeReplacementIntentDto": {
+        "properties": {
+          "replacementAttributeText": {
+            "nullable": true,
+            "type": "string"
+          },
+          "replacementColor": {
+            "nullable": true,
+            "type": "string"
+          },
+          "replacementSize": {
+            "nullable": true,
+            "type": "string"
+          },
+          "replacementVariantId": {
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "required": [
+          "replacementVariantId",
+          "replacementSize",
+          "replacementColor",
+          "replacementAttributeText"
+        ],
+        "type": "object"
+      },
+      "StorefrontExchangeSummaryDto": {
+        "properties": {
+          "additionalPaymentRequired": {
+            "type": "boolean"
+          },
+          "canCancel": {
+            "description": "The customer can still cancel it themselves.",
+            "type": "boolean"
+          },
+          "createdAt": {
+            "type": "string"
+          },
+          "customerNote": {
+            "nullable": true,
+            "type": "string"
+          },
+          "customerPayableAmount": {
+            "type": "string"
+          },
+          "declinedReason": {
+            "nullable": true,
+            "type": "string"
+          },
+          "displayNumber": {
+            "nullable": true,
+            "type": "string"
+          },
+          "exchangeNumber": {
+            "type": "string"
+          },
+          "exchangeRequestId": {
+            "type": "string"
+          },
+          "exchangeType": {
+            "type": "string"
+          },
+          "itemCount": {
+            "type": "number"
+          },
+          "latestStatusMessage": {
+            "type": "string"
+          },
+          "lines": {
+            "items": {
+              "$ref": "#/components/schemas/StorefrontRequestLineDto"
+            },
+            "type": "array"
+          },
+          "money": {
+            "$ref": "#/components/schemas/StorefrontExchangeMoneySummaryDto"
+          },
+          "orderId": {
+            "type": "string"
+          },
+          "orderNumber": {
+            "nullable": true,
+            "type": "string"
+          },
+          "originalReceived": {
+            "type": "boolean"
+          },
+          "reasonCode": {
+            "type": "string"
+          },
+          "reasonText": {
+            "nullable": true,
+            "type": "string"
+          },
+          "refundDifferenceRequired": {
+            "type": "boolean"
+          },
+          "refundId": {
+            "nullable": true,
+            "type": "string"
+          },
+          "refundableDifferenceAmount": {
+            "type": "string"
+          },
+          "replacementOrderId": {
+            "nullable": true,
+            "type": "string"
+          },
+          "replacementOrderNumber": {
+            "nullable": true,
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "trackingNumber": {
+            "nullable": true,
+            "type": "string"
+          },
+          "unitCount": {
+            "description": "Units asked for across the lines.",
+            "type": "number"
+          },
+          "updatedAt": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "exchangeRequestId",
+          "exchangeNumber",
+          "orderId",
+          "orderNumber",
+          "displayNumber",
+          "status",
+          "exchangeType",
+          "reasonCode",
+          "reasonText",
+          "originalReceived",
+          "replacementOrderId",
+          "replacementOrderNumber",
+          "additionalPaymentRequired",
+          "customerPayableAmount",
+          "refundDifferenceRequired",
+          "refundableDifferenceAmount",
+          "refundId",
+          "itemCount",
+          "unitCount",
+          "createdAt",
+          "updatedAt",
+          "latestStatusMessage",
+          "lines",
+          "canCancel",
+          "customerNote",
+          "declinedReason",
+          "trackingNumber",
+          "money"
         ],
         "type": "object"
       },
@@ -6065,11 +6650,63 @@
         ],
         "type": "object"
       },
+      "StorefrontPaginatedExchangesDto": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/StorefrontExchangeSummaryDto"
+            },
+            "type": "array"
+          },
+          "limit": {
+            "type": "number"
+          },
+          "offset": {
+            "type": "number"
+          },
+          "total": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "items",
+          "total",
+          "limit",
+          "offset"
+        ],
+        "type": "object"
+      },
       "StorefrontPaginatedOrdersDto": {
         "properties": {
           "items": {
             "items": {
               "$ref": "#/components/schemas/StorefrontCustomerOrderSummaryDto"
+            },
+            "type": "array"
+          },
+          "limit": {
+            "type": "number"
+          },
+          "offset": {
+            "type": "number"
+          },
+          "total": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "items",
+          "total",
+          "limit",
+          "offset"
+        ],
+        "type": "object"
+      },
+      "StorefrontPaginatedReturnsDto": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/StorefrontReturnSummaryDto"
             },
             "type": "array"
           },
@@ -7183,6 +7820,199 @@
         ],
         "type": "string"
       },
+      "StorefrontRequestLineDto": {
+        "properties": {
+          "name": {
+            "description": "In the shopper's language; the SKU only when the item has no name.",
+            "type": "string"
+          },
+          "quantity": {
+            "type": "number"
+          },
+          "replacement": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/StorefrontRequestLineReplacementDto"
+              }
+            ],
+            "description": "Exchanges: what is sent instead.",
+            "nullable": true,
+            "type": "object"
+          },
+          "variantName": {
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "variantName",
+          "quantity",
+          "replacement"
+        ],
+        "type": "object"
+      },
+      "StorefrontRequestLineReplacementDto": {
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "sameItem": {
+            "type": "boolean"
+          },
+          "variantName": {
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "variantName",
+          "sameItem"
+        ],
+        "type": "object"
+      },
+      "StorefrontReturnDetailDto": {
+        "properties": {
+          "approvedAt": {
+            "nullable": true,
+            "type": "string"
+          },
+          "approvedRefundAmount": {
+            "nullable": true,
+            "type": "string"
+          },
+          "canCancel": {
+            "description": "The customer can still cancel it themselves.",
+            "type": "boolean"
+          },
+          "createdAt": {
+            "type": "string"
+          },
+          "customerNote": {
+            "nullable": true,
+            "type": "string"
+          },
+          "declinedReason": {
+            "description": "Why the request was refused, as the email says it.",
+            "nullable": true,
+            "type": "string"
+          },
+          "displayNumber": {
+            "nullable": true,
+            "type": "string"
+          },
+          "inspectedAt": {
+            "nullable": true,
+            "type": "string"
+          },
+          "itemCount": {
+            "type": "number"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/StorefrontReturnItemDto"
+            },
+            "type": "array"
+          },
+          "latestStatusMessage": {
+            "type": "string"
+          },
+          "lines": {
+            "items": {
+              "$ref": "#/components/schemas/StorefrontRequestLineDto"
+            },
+            "type": "array"
+          },
+          "order": {
+            "$ref": "#/components/schemas/StorefrontAfterSalesOrderSummaryDto"
+          },
+          "orderId": {
+            "type": "string"
+          },
+          "orderNumber": {
+            "nullable": true,
+            "type": "string"
+          },
+          "reasonCode": {
+            "type": "string"
+          },
+          "reasonText": {
+            "nullable": true,
+            "type": "string"
+          },
+          "receivedAt": {
+            "nullable": true,
+            "type": "string"
+          },
+          "refund": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/StorefrontReturnRefundDto"
+              }
+            ],
+            "nullable": true,
+            "type": "object"
+          },
+          "refundId": {
+            "nullable": true,
+            "type": "string"
+          },
+          "requestedResolution": {
+            "type": "string"
+          },
+          "returnNumber": {
+            "type": "string"
+          },
+          "returnRequestId": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "trackingNumber": {
+            "nullable": true,
+            "type": "string"
+          },
+          "unitCount": {
+            "description": "Units asked for across the lines.",
+            "type": "number"
+          },
+          "updatedAt": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "returnRequestId",
+          "returnNumber",
+          "orderId",
+          "orderNumber",
+          "displayNumber",
+          "status",
+          "reasonCode",
+          "reasonText",
+          "requestedResolution",
+          "receivedAt",
+          "inspectedAt",
+          "approvedAt",
+          "approvedRefundAmount",
+          "refundId",
+          "itemCount",
+          "unitCount",
+          "createdAt",
+          "updatedAt",
+          "latestStatusMessage",
+          "lines",
+          "canCancel",
+          "customerNote",
+          "declinedReason",
+          "trackingNumber",
+          "refund",
+          "items",
+          "order"
+        ],
+        "type": "object"
+      },
       "StorefrontReturnEstimateRequestDto": {
         "properties": {
           "items": {
@@ -7209,6 +8039,198 @@
         },
         "required": [
           "items"
+        ],
+        "type": "object"
+      },
+      "StorefrontReturnItemDto": {
+        "properties": {
+          "itemId": {
+            "type": "string"
+          },
+          "orderLineId": {
+            "nullable": true,
+            "type": "string"
+          },
+          "productName": {
+            "nullable": true,
+            "type": "string"
+          },
+          "reasonCode": {
+            "type": "string"
+          },
+          "reasonText": {
+            "nullable": true,
+            "type": "string"
+          },
+          "requestedQty": {
+            "type": "number"
+          },
+          "sku": {
+            "type": "string"
+          },
+          "variantName": {
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "required": [
+          "itemId",
+          "orderLineId",
+          "sku",
+          "productName",
+          "variantName",
+          "requestedQty",
+          "reasonCode",
+          "reasonText"
+        ],
+        "type": "object"
+      },
+      "StorefrontReturnRefundDto": {
+        "properties": {
+          "amount": {
+            "type": "string"
+          },
+          "completed": {
+            "type": "boolean"
+          },
+          "currencyCode": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "amount",
+          "currencyCode",
+          "completed"
+        ],
+        "type": "object"
+      },
+      "StorefrontReturnSummaryDto": {
+        "properties": {
+          "approvedAt": {
+            "nullable": true,
+            "type": "string"
+          },
+          "approvedRefundAmount": {
+            "nullable": true,
+            "type": "string"
+          },
+          "canCancel": {
+            "description": "The customer can still cancel it themselves.",
+            "type": "boolean"
+          },
+          "createdAt": {
+            "type": "string"
+          },
+          "customerNote": {
+            "nullable": true,
+            "type": "string"
+          },
+          "declinedReason": {
+            "description": "Why the request was refused, as the email says it.",
+            "nullable": true,
+            "type": "string"
+          },
+          "displayNumber": {
+            "nullable": true,
+            "type": "string"
+          },
+          "inspectedAt": {
+            "nullable": true,
+            "type": "string"
+          },
+          "itemCount": {
+            "type": "number"
+          },
+          "latestStatusMessage": {
+            "type": "string"
+          },
+          "lines": {
+            "items": {
+              "$ref": "#/components/schemas/StorefrontRequestLineDto"
+            },
+            "type": "array"
+          },
+          "orderId": {
+            "type": "string"
+          },
+          "orderNumber": {
+            "nullable": true,
+            "type": "string"
+          },
+          "reasonCode": {
+            "type": "string"
+          },
+          "reasonText": {
+            "nullable": true,
+            "type": "string"
+          },
+          "receivedAt": {
+            "nullable": true,
+            "type": "string"
+          },
+          "refund": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/StorefrontReturnRefundDto"
+              }
+            ],
+            "nullable": true,
+            "type": "object"
+          },
+          "refundId": {
+            "nullable": true,
+            "type": "string"
+          },
+          "requestedResolution": {
+            "type": "string"
+          },
+          "returnNumber": {
+            "type": "string"
+          },
+          "returnRequestId": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "trackingNumber": {
+            "nullable": true,
+            "type": "string"
+          },
+          "unitCount": {
+            "description": "Units asked for across the lines.",
+            "type": "number"
+          },
+          "updatedAt": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "returnRequestId",
+          "returnNumber",
+          "orderId",
+          "orderNumber",
+          "displayNumber",
+          "status",
+          "reasonCode",
+          "reasonText",
+          "requestedResolution",
+          "receivedAt",
+          "inspectedAt",
+          "approvedAt",
+          "approvedRefundAmount",
+          "refundId",
+          "itemCount",
+          "unitCount",
+          "createdAt",
+          "updatedAt",
+          "latestStatusMessage",
+          "lines",
+          "canCancel",
+          "customerNote",
+          "declinedReason",
+          "trackingNumber",
+          "refund"
         ],
         "type": "object"
       },
@@ -20640,6 +21662,16 @@
           }
         ],
         "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StorefrontPaginatedExchangesDto"
+                }
+              }
+            },
+            "description": ""
+          },
           "401": {
             "description": "Missing or invalid authentication"
           },
@@ -20719,6 +21751,16 @@
           }
         ],
         "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StorefrontExchangeDetailDto"
+                }
+              }
+            },
+            "description": ""
+          },
           "401": {
             "description": "Missing or invalid authentication"
           },
@@ -20738,6 +21780,55 @@
           }
         ],
         "summary": "Get an exchange request owned by the authenticated customer",
+        "tags": [
+          "Storefront Returns & Exchanges"
+        ]
+      }
+    },
+    "/storefront/customer/exchanges/{exchangeRequestId}/cancel": {
+      "post": {
+        "description": "JWT-only with ownership check. Only while `canCancel` is true on the request; later → 409 AFTER_SALES_CANNOT_CANCEL. Sending it again returns the cancelled request.",
+        "operationId": "StorefrontCustomerReturnsExchangesController_cancelExchange",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "exchangeRequestId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StorefrontExchangeDetailDto"
+                }
+              }
+            },
+            "description": ""
+          },
+          "401": {
+            "description": "Missing or invalid authentication"
+          },
+          "403": {
+            "description": "RBAC denial, STEP_UP_REQUIRED, MFA_SETUP_REQUIRED, or zone scope violation"
+          },
+          "429": {
+            "description": "Auth rate limit exceeded"
+          }
+        },
+        "security": [
+          {
+            "customer-bearer": []
+          },
+          {
+            "customer-bearer": []
+          }
+        ],
+        "summary": "Cancel an own exchange request",
         "tags": [
           "Storefront Returns & Exchanges"
         ]
@@ -20768,6 +21859,16 @@
           "required": true
         },
         "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StorefrontExchangeDetailDto"
+                }
+              }
+            },
+            "description": ""
+          },
           "401": {
             "description": "Missing or invalid authentication"
           },
@@ -21722,6 +22823,16 @@
           "required": true
         },
         "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StorefrontReturnDetailDto"
+                }
+              }
+            },
+            "description": ""
+          },
           "401": {
             "description": "Missing or invalid authentication"
           },
@@ -22787,6 +23898,16 @@
           }
         ],
         "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StorefrontPaginatedReturnsDto"
+                }
+              }
+            },
+            "description": ""
+          },
           "401": {
             "description": "Missing or invalid authentication"
           },
@@ -22866,6 +23987,16 @@
           }
         ],
         "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StorefrontReturnDetailDto"
+                }
+              }
+            },
+            "description": ""
+          },
           "401": {
             "description": "Missing or invalid authentication"
           },
@@ -22885,6 +24016,55 @@
           }
         ],
         "summary": "Get a return request owned by the authenticated customer",
+        "tags": [
+          "Storefront Returns & Exchanges"
+        ]
+      }
+    },
+    "/storefront/customer/returns/{returnRequestId}/cancel": {
+      "post": {
+        "description": "JWT-only with ownership check. Only while `canCancel` is true on the request; later → 409 AFTER_SALES_CANNOT_CANCEL. Sending it again returns the cancelled request.",
+        "operationId": "StorefrontCustomerReturnsExchangesController_cancelReturn",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "returnRequestId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StorefrontReturnDetailDto"
+                }
+              }
+            },
+            "description": ""
+          },
+          "401": {
+            "description": "Missing or invalid authentication"
+          },
+          "403": {
+            "description": "RBAC denial, STEP_UP_REQUIRED, MFA_SETUP_REQUIRED, or zone scope violation"
+          },
+          "429": {
+            "description": "Auth rate limit exceeded"
+          }
+        },
+        "security": [
+          {
+            "customer-bearer": []
+          },
+          {
+            "customer-bearer": []
+          }
+        ],
+        "summary": "Cancel an own return request",
         "tags": [
           "Storefront Returns & Exchanges"
         ]
@@ -24408,6 +25588,13 @@
         ],
         "responses": {
           "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StorefrontPaginatedExchangesDto"
+                }
+              }
+            },
             "description": ""
           }
         },
@@ -24446,6 +25633,13 @@
         },
         "responses": {
           "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StorefrontExchangeDetailDto"
+                }
+              }
+            },
             "description": ""
           }
         },
@@ -24985,6 +26179,61 @@
         ]
       }
     },
+    "/storefront/exchanges/order/{orderNumber}/{exchangeRequestId}/cancel": {
+      "post": {
+        "description": "Proof in body, as for creating one. Only while `canCancel` is true on the request; later → 409 AFTER_SALES_CANNOT_CANCEL.",
+        "operationId": "StorefrontGuestExchangesController_cancelExchange",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "orderNumber",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "exchangeRequestId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StorefrontGuestOrderProofDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StorefrontExchangeDetailDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "customer-bearer": []
+          }
+        ],
+        "summary": "Guest: cancel an exchange request",
+        "tags": [
+          "Storefront Returns & Exchanges"
+        ]
+      }
+    },
     "/storefront/exchanges/order/{orderNumber}/{exchangeRequestId}/difference-payment": {
       "post": {
         "description": "Proof in body. Only when customer owes a difference. Returns customerPayUrl.",
@@ -25019,6 +26268,13 @@
         },
         "responses": {
           "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StorefrontExchangeDetailDto"
+                }
+              }
+            },
             "description": ""
           }
         },
@@ -31263,6 +32519,13 @@
         ],
         "responses": {
           "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StorefrontPaginatedReturnsDto"
+                }
+              }
+            },
             "description": ""
           }
         },
@@ -31320,6 +32583,13 @@
         },
         "responses": {
           "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StorefrontReturnDetailDto"
+                }
+              }
+            },
             "description": ""
           }
         },
@@ -31913,6 +33183,80 @@
           }
         ],
         "summary": "Returns policy that applies to a verified guest/owned order",
+        "tags": [
+          "Storefront Returns & Exchanges"
+        ]
+      }
+    },
+    "/storefront/returns/order/{orderNumber}/{returnRequestId}/cancel": {
+      "post": {
+        "description": "Proof in body, as for creating one. Only while `canCancel` is true on the request; later → 409 AFTER_SALES_CANNOT_CANCEL.",
+        "operationId": "StorefrontGuestReturnsController_cancelReturn",
+        "parameters": [
+          {
+            "description": "W1. Browser origin host when FE origin ≠ API Host. Must match an active StorefrontDomain. Unknown host does not fall back to Swiss Arabian.",
+            "in": "header",
+            "name": "x-storefront-host",
+            "required": false,
+            "schema": {
+              "example": "uae.swissarabian.com",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Mobile (and optional W2 web) storefront client id. Must match an active StorefrontAppClient.",
+            "in": "header",
+            "name": "x-storefront-client-id",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "orderNumber",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "returnRequestId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StorefrontGuestOrderProofDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StorefrontReturnDetailDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "customer-bearer": []
+          }
+        ],
+        "summary": "Guest: cancel a return request",
         "tags": [
           "Storefront Returns & Exchanges"
         ]

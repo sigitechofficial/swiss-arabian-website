@@ -1929,6 +1929,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/storefront/customer/exchanges/{exchangeRequestId}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Cancel an own exchange request
+         * @description JWT-only with ownership check. Only while `canCancel` is true on the request; later → 409 AFTER_SALES_CANNOT_CANCEL. Sending it again returns the cancelled request.
+         */
+        post: operations["StorefrontCustomerReturnsExchangesController_cancelExchange"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/storefront/customer/exchanges/{exchangeRequestId}/difference-payment": {
         parameters: {
             query?: never;
@@ -2499,6 +2519,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/storefront/customer/returns/{returnRequestId}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Cancel an own return request
+         * @description JWT-only with ownership check. Only while `canCancel` is true on the request; later → 409 AFTER_SALES_CANNOT_CANCEL. Sending it again returns the cancelled request.
+         */
+        post: operations["StorefrontCustomerReturnsExchangesController_cancelReturn"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/storefront/customer/reviews": {
         parameters: {
             query?: never;
@@ -2986,6 +3026,26 @@ export interface paths {
         get: operations["StorefrontGuestExchangesController_getExchange"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/storefront/exchanges/order/{orderNumber}/{exchangeRequestId}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Guest: cancel an exchange request
+         * @description Proof in body, as for creating one. Only while `canCancel` is true on the request; later → 409 AFTER_SALES_CANNOT_CANCEL.
+         */
+        post: operations["StorefrontGuestExchangesController_cancelExchange"];
         delete?: never;
         options?: never;
         head?: never;
@@ -4220,6 +4280,26 @@ export interface paths {
         get: operations["StorefrontGuestReturnsController_orderPolicy"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/storefront/returns/order/{orderNumber}/{returnRequestId}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Guest: cancel a return request
+         * @description Proof in body, as for creating one. Only while `canCancel` is true on the request; later → 409 AFTER_SALES_CANNOT_CANCEL.
+         */
+        post: operations["StorefrontGuestReturnsController_cancelReturn"];
         delete?: never;
         options?: never;
         head?: never;
@@ -6342,6 +6422,14 @@ export interface components {
         StorefrontAddWishlistItemDto: {
             productId: string;
         };
+        StorefrontAfterSalesOrderSummaryDto: {
+            /** @description The number to show the shopper: the Shopify order name for imported orders, else orderNumber. */
+            displayNumber: string | null;
+            fulfillmentStatus: string;
+            orderId: string;
+            orderNumber: string | null;
+            status: string;
+        };
         StorefrontAppliedOfferDto: {
             /** @description What it took off (merchandise or delivery); "0.00" for a gift. */
             amount: string;
@@ -6656,6 +6744,41 @@ export interface components {
             state: components["schemas"]["StorefrontRefundPartState"];
             type: components["schemas"]["StorefrontRefundPartType"];
         };
+        StorefrontExchangeDetailDto: {
+            additionalPaymentRequired: boolean;
+            /** @description The customer can still cancel it themselves. */
+            canCancel: boolean;
+            createdAt: string;
+            customerNote: string | null;
+            customerPayableAmount: string;
+            declinedReason: string | null;
+            displayNumber: string | null;
+            exchangeNumber: string;
+            exchangeRequestId: string;
+            exchangeType: string;
+            itemCount: number;
+            items: components["schemas"]["StorefrontExchangeItemDto"][];
+            latestStatusMessage: string;
+            lines: components["schemas"]["StorefrontRequestLineDto"][];
+            /** @description Full money block, with the pay link when payable. */
+            money: components["schemas"]["StorefrontExchangeMoneyDetailDto"];
+            order: components["schemas"]["StorefrontAfterSalesOrderSummaryDto"];
+            orderId: string;
+            orderNumber: string | null;
+            originalReceived: boolean;
+            reasonCode: string;
+            reasonText: string | null;
+            refundDifferenceRequired: boolean;
+            refundId: string | null;
+            refundableDifferenceAmount: string;
+            replacementOrderId: string | null;
+            replacementOrderNumber: string | null;
+            status: string;
+            trackingNumber: string | null;
+            /** @description Units asked for across the lines. */
+            unitCount: number;
+            updatedAt: string;
+        };
         StorefrontExchangeDifferencePaymentDto: {
             /** @description Cancel URL. Same rule as returnUrl. */
             cancelUrl?: string;
@@ -6671,6 +6794,100 @@ export interface components {
             items: components["schemas"]["StorefrontCreateExchangeItemDto"][];
             /** @enum {string} */
             reasonCode?: "WRONG_ITEM" | "WRONG_VARIANT" | "DAMAGED_ITEM" | "DEFECTIVE_ITEM" | "CUSTOMER_PREFERENCE" | "ADMIN_DECISION" | "OTHER";
+        };
+        StorefrontExchangeItemDto: {
+            itemId: string;
+            orderLineId: string | null;
+            originalProductName: string | null;
+            originalSku: string;
+            originalVariantName: string | null;
+            reasonCode: string;
+            reasonText: string | null;
+            replacementIntent: components["schemas"]["StorefrontExchangeReplacementIntentDto"] | null;
+            replacementSku: string;
+            replacementVariantName: string | null;
+            requestedQty: number;
+        };
+        StorefrontExchangeMoneyDetailDto: {
+            /** @enum {string} */
+            action: "NONE" | "PAY_DIFFERENCE" | "AWAITING_PAYMENT" | "PAYMENT_COMPLETE" | "PAY_ON_DELIVERY" | "REFUND_PENDING" | "REFUND_COMPLETE" | "CONTACT_SUPPORT";
+            additionalPaymentRequired: boolean;
+            currencyCode: string;
+            customerPayUrl: string | null;
+            customerPayableAmount: string;
+            /** @description What happens next, in words. */
+            note?: string | null;
+            /** @description Part of the money above that is an offer the kept items no longer earn (+ paid, - credited back). */
+            offerAdjustmentAmount: string;
+            payment: components["schemas"]["StorefrontExchangePaymentDto"] | null;
+            refund: components["schemas"]["StorefrontExchangeRefundDto"] | null;
+            refundDifferenceRequired: boolean;
+            refundableDifferenceAmount: string;
+            replacementOrderId: string | null;
+            replacementOrderNumber: string | null;
+        };
+        StorefrontExchangeMoneySummaryDto: {
+            /** @enum {string} */
+            action: "NONE" | "PAY_DIFFERENCE" | "AWAITING_PAYMENT" | "PAYMENT_COMPLETE" | "PAY_ON_DELIVERY" | "REFUND_PENDING" | "REFUND_COMPLETE" | "CONTACT_SUPPORT";
+            additionalPaymentRequired: boolean;
+            currencyCode: string;
+            customerPayableAmount: string;
+            /** @description What happens next, in words. */
+            note?: string | null;
+            /** @description Part of the money above that is an offer the kept items no longer earn (+ paid, - credited back). */
+            offerAdjustmentAmount: string;
+            refundDifferenceRequired: boolean;
+            refundableDifferenceAmount: string;
+        };
+        StorefrontExchangePaymentDto: {
+            amount: string;
+            id: string;
+            settled: boolean;
+            status: string;
+        };
+        StorefrontExchangeRefundDto: {
+            id: string;
+            refundNumber: string | null;
+            settled: boolean;
+            status: string;
+        };
+        StorefrontExchangeReplacementIntentDto: {
+            replacementAttributeText: string | null;
+            replacementColor: string | null;
+            replacementSize: string | null;
+            replacementVariantId: string | null;
+        };
+        StorefrontExchangeSummaryDto: {
+            additionalPaymentRequired: boolean;
+            /** @description The customer can still cancel it themselves. */
+            canCancel: boolean;
+            createdAt: string;
+            customerNote: string | null;
+            customerPayableAmount: string;
+            declinedReason: string | null;
+            displayNumber: string | null;
+            exchangeNumber: string;
+            exchangeRequestId: string;
+            exchangeType: string;
+            itemCount: number;
+            latestStatusMessage: string;
+            lines: components["schemas"]["StorefrontRequestLineDto"][];
+            money: components["schemas"]["StorefrontExchangeMoneySummaryDto"];
+            orderId: string;
+            orderNumber: string | null;
+            originalReceived: boolean;
+            reasonCode: string;
+            reasonText: string | null;
+            refundDifferenceRequired: boolean;
+            refundId: string | null;
+            refundableDifferenceAmount: string;
+            replacementOrderId: string | null;
+            replacementOrderNumber: string | null;
+            status: string;
+            trackingNumber: string | null;
+            /** @description Units asked for across the lines. */
+            unitCount: number;
+            updatedAt: string;
         };
         StorefrontFacetAllCountsDto: {
             concentration: number;
@@ -7308,8 +7525,20 @@ export interface components {
             taxIncluded?: boolean;
             total: string;
         };
+        StorefrontPaginatedExchangesDto: {
+            items: components["schemas"]["StorefrontExchangeSummaryDto"][];
+            limit: number;
+            offset: number;
+            total: number;
+        };
         StorefrontPaginatedOrdersDto: {
             items: components["schemas"]["StorefrontCustomerOrderSummaryDto"][];
+            limit: number;
+            offset: number;
+            total: number;
+        };
+        StorefrontPaginatedReturnsDto: {
+            items: components["schemas"]["StorefrontReturnSummaryDto"][];
             limit: number;
             offset: number;
             total: number;
@@ -7577,10 +7806,100 @@ export interface components {
         StorefrontRefundPartType: "card" | "gift_card" | "points" | "cash_on_delivery" | "original_order";
         /** @enum {string} */
         StorefrontRefundState: "processing" | "waiting_for_review" | "manual_payout" | "completed" | "not_approved" | "cancelled";
+        StorefrontRequestLineDto: {
+            /** @description In the shopper's language; the SKU only when the item has no name. */
+            name: string;
+            quantity: number;
+            /** @description Exchanges: what is sent instead. */
+            replacement: components["schemas"]["StorefrontRequestLineReplacementDto"] | null;
+            variantName: string | null;
+        };
+        StorefrontRequestLineReplacementDto: {
+            name: string;
+            sameItem: boolean;
+            variantName: string | null;
+        };
+        StorefrontReturnDetailDto: {
+            approvedAt: string | null;
+            approvedRefundAmount: string | null;
+            /** @description The customer can still cancel it themselves. */
+            canCancel: boolean;
+            createdAt: string;
+            customerNote: string | null;
+            /** @description Why the request was refused, as the email says it. */
+            declinedReason: string | null;
+            displayNumber: string | null;
+            inspectedAt: string | null;
+            itemCount: number;
+            items: components["schemas"]["StorefrontReturnItemDto"][];
+            latestStatusMessage: string;
+            lines: components["schemas"]["StorefrontRequestLineDto"][];
+            order: components["schemas"]["StorefrontAfterSalesOrderSummaryDto"];
+            orderId: string;
+            orderNumber: string | null;
+            reasonCode: string;
+            reasonText: string | null;
+            receivedAt: string | null;
+            refund: components["schemas"]["StorefrontReturnRefundDto"] | null;
+            refundId: string | null;
+            requestedResolution: string;
+            returnNumber: string;
+            returnRequestId: string;
+            status: string;
+            trackingNumber: string | null;
+            /** @description Units asked for across the lines. */
+            unitCount: number;
+            updatedAt: string;
+        };
         StorefrontReturnEstimateRequestDto: {
             items: components["schemas"]["StorefrontCreateReturnItemDto"][];
             /** @enum {string} */
             reasonCode?: "DAMAGED_ITEM" | "WRONG_ITEM" | "DEFECTIVE_ITEM" | "SIZE_OR_VARIANT_ISSUE" | "NOT_AS_DESCRIBED" | "CUSTOMER_CHANGED_MIND" | "LATE_DELIVERY" | "DUPLICATE_ORDER" | "ALLERGY_OR_SAFETY_CONCERN" | "OTHER";
+        };
+        StorefrontReturnItemDto: {
+            itemId: string;
+            orderLineId: string | null;
+            productName: string | null;
+            reasonCode: string;
+            reasonText: string | null;
+            requestedQty: number;
+            sku: string;
+            variantName: string | null;
+        };
+        StorefrontReturnRefundDto: {
+            amount: string;
+            completed: boolean;
+            currencyCode: string;
+        };
+        StorefrontReturnSummaryDto: {
+            approvedAt: string | null;
+            approvedRefundAmount: string | null;
+            /** @description The customer can still cancel it themselves. */
+            canCancel: boolean;
+            createdAt: string;
+            customerNote: string | null;
+            /** @description Why the request was refused, as the email says it. */
+            declinedReason: string | null;
+            displayNumber: string | null;
+            inspectedAt: string | null;
+            itemCount: number;
+            latestStatusMessage: string;
+            lines: components["schemas"]["StorefrontRequestLineDto"][];
+            orderId: string;
+            orderNumber: string | null;
+            reasonCode: string;
+            reasonText: string | null;
+            receivedAt: string | null;
+            refund: components["schemas"]["StorefrontReturnRefundDto"] | null;
+            refundId: string | null;
+            requestedResolution: string;
+            returnNumber: string;
+            returnRequestId: string;
+            status: string;
+            trackingNumber: string | null;
+            /** @description Units asked for across the lines. */
+            unitCount: number;
+            updatedAt: string;
         };
         StorefrontReviewDisplayDto: {
             /** @description Only this market's reviews are shown */
@@ -12425,6 +12744,14 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StorefrontPaginatedExchangesDto"];
+                };
+            };
             /** @description Missing or invalid authentication */
             401: {
                 headers: {
@@ -12468,6 +12795,56 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StorefrontExchangeDetailDto"];
+                };
+            };
+            /** @description Missing or invalid authentication */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description RBAC denial, STEP_UP_REQUIRED, MFA_SETUP_REQUIRED, or zone scope violation */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Auth rate limit exceeded */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    StorefrontCustomerReturnsExchangesController_cancelExchange: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                exchangeRequestId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StorefrontExchangeDetailDto"];
+                };
+            };
             /** @description Missing or invalid authentication */
             401: {
                 headers: {
@@ -12506,6 +12883,14 @@ export interface operations {
             };
         };
         responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StorefrontExchangeDetailDto"];
+                };
+            };
             /** @description Missing or invalid authentication */
             401: {
                 headers: {
@@ -13033,6 +13418,14 @@ export interface operations {
             };
         };
         responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StorefrontReturnDetailDto"];
+                };
+            };
             /** @description Missing or invalid authentication */
             401: {
                 headers: {
@@ -13649,6 +14042,14 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StorefrontPaginatedReturnsDto"];
+                };
+            };
             /** @description Missing or invalid authentication */
             401: {
                 headers: {
@@ -13692,6 +14093,56 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StorefrontReturnDetailDto"];
+                };
+            };
+            /** @description Missing or invalid authentication */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description RBAC denial, STEP_UP_REQUIRED, MFA_SETUP_REQUIRED, or zone scope violation */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Auth rate limit exceeded */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    StorefrontCustomerReturnsExchangesController_cancelReturn: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                returnRequestId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StorefrontReturnDetailDto"];
+                };
+            };
             /** @description Missing or invalid authentication */
             401: {
                 headers: {
@@ -14511,7 +14962,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["StorefrontPaginatedExchangesDto"];
+                };
             };
         };
     };
@@ -14534,7 +14987,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["StorefrontExchangeDetailDto"];
+                };
             };
         };
     };
@@ -14686,6 +15141,32 @@ export interface operations {
             };
         };
     };
+    StorefrontGuestExchangesController_cancelExchange: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orderNumber: string;
+                exchangeRequestId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StorefrontGuestOrderProofDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StorefrontExchangeDetailDto"];
+                };
+            };
+        };
+    };
     StorefrontGuestExchangesController_requestDifferencePayment: {
         parameters: {
             query?: never;
@@ -14706,7 +15187,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["StorefrontExchangeDetailDto"];
+                };
             };
         };
     };
@@ -16888,7 +17371,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["StorefrontPaginatedReturnsDto"];
+                };
             };
         };
     };
@@ -16916,7 +17401,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["StorefrontReturnDetailDto"];
+                };
             };
         };
     };
@@ -17083,6 +17570,37 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    StorefrontGuestReturnsController_cancelReturn: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description W1. Browser origin host when FE origin ≠ API Host. Must match an active StorefrontDomain. Unknown host does not fall back to Swiss Arabian. */
+                "x-storefront-host"?: string;
+                /** @description Mobile (and optional W2 web) storefront client id. Must match an active StorefrontAppClient. */
+                "x-storefront-client-id"?: string;
+            };
+            path: {
+                orderNumber: string;
+                returnRequestId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StorefrontGuestOrderProofDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StorefrontReturnDetailDto"];
+                };
             };
         };
     };
