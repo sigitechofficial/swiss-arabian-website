@@ -8098,6 +8098,17 @@ export interface components {
              * @example true
              */
             onsiteMessages: boolean;
+            /**
+             * @description What the market's checkout accepts, for payment badges
+             * @example [
+             *       "VISA",
+             *       "MASTERCARD",
+             *       "APPLE_PAY",
+             *       "TABBY",
+             *       "CASH"
+             *     ]
+             */
+            paymentBadges: string[];
             paymentPromos: components["schemas"]["SitePaymentPromosDto"];
             signIn: components["schemas"]["SiteSignInDto"];
         };
