@@ -275,8 +275,15 @@ export const mobileNavTrack =
 
 export const mobileNavPane = "h-full w-1/2 shrink-0";
 
+/**
+ * The menu panes scroll without a visible scrollbar (owner, 2026-12-18: "this scrollbar looks very
+ * bad"); phones already hide it, desktop browsers in a narrow window and tablets did not. Same
+ * rule as the search results list.
+ */
+const mobileNavScroll = "[scrollbar-width:none] [&::-webkit-scrollbar]:hidden";
+
 export const mobileNav =
-  "flex h-full flex-col overflow-y-auto overscroll-contain bg-[var(--cream)] px-[clamp(1.25rem,4vw,2rem)] pt-[max(0.5rem,env(safe-area-inset-top,0px))] pb-[max(1.5rem,env(safe-area-inset-bottom,0px))]";
+  `${mobileNavScroll} flex h-full flex-col overflow-y-auto overscroll-contain bg-[var(--cream)] px-[clamp(1.25rem,4vw,2rem)] pt-[max(0.5rem,env(safe-area-inset-top,0px))] pb-[max(1.5rem,env(safe-area-inset-bottom,0px))]`;
 
 export const mobileNavHead =
   "sticky top-0 z-[1] -mx-[clamp(1.25rem,4vw,2rem)] mb-2 flex min-h-16 shrink-0 items-center gap-2 bg-[var(--cream)] px-[clamp(1.25rem,4vw,2rem)]";
@@ -291,7 +298,7 @@ export const mobileNavLink =
 
 /** A category's own panel (the second pane of mobileNavTrack). */
 export const mobileNavPanel =
-  "flex h-full flex-col overflow-y-auto overscroll-contain bg-[var(--cream)] px-[clamp(1.25rem,4vw,2rem)] pb-[max(1.5rem,env(safe-area-inset-bottom,0px))]";
+  `${mobileNavScroll} flex h-full flex-col overflow-y-auto overscroll-contain bg-[var(--cream)] px-[clamp(1.25rem,4vw,2rem)] pb-[max(1.5rem,env(safe-area-inset-bottom,0px))]`;
 
 /** The search field at the top of the menu, on one line with the close button (owner, 2026-12-17): opens the search screen. */
 export const mobileNavSearch =
