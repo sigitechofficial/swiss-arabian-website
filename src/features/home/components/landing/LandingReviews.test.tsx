@@ -1,6 +1,6 @@
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
-import { LandingReviews, reviewColumns } from "./LandingReviews";
+import { LandingReviews } from "./LandingReviews";
 
 describe("LandingReviews (UAE-G363)", () => {
   it("shows no stars for a review without a rating, and no fixed five-star summary", () => {
@@ -21,16 +21,12 @@ describe("LandingReviews (UAE-G363)", () => {
   });
 });
 
-// Azure dev (2026-12-11): 4 reviews in 3 fixed columns left one card alone on the last row.
-describe("review columns", () => {
-  it("never leaves a single card on the last row", () => {
-    for (let count = 1; count <= 12; count += 1) {
-      const cols = reviewColumns(count);
-      const last = count % cols;
-      expect(last === 1 && count > 1).toBe(false);
-    }
-    expect(reviewColumns(4)).toBe(4);
-    expect(reviewColumns(3)).toBe(3);
-    expect(reviewColumns(7)).toBe(4);
+describe("the reviews row", () => {
+  it("keeps every review in one scrolling row", () => {
+    const items = Array.from({ length: 6 }, (_, i) => ({ id: `r${i}`, body: `Review ${i}`, reviewerName: "Sara" }));
+    render(<LandingReviews items={items} />);
+    const list = screen.getByRole("list");
+    expect(list.children).toHaveLength(6);
+    expect(list.className).toContain("overflow-x-auto");
   });
 });
