@@ -61,7 +61,7 @@ import {
   statusLabel,
   subscriptionPriceLines,
 } from "../utils/subscriptionRules";
-import { renewalNotice, subscriptionEventLabel } from "../utils/subscriptionWording";
+import { renewalNotice } from "../utils/subscriptionWording";
 import { MediaImage } from "@/components/ui/MediaImage";
 import { useMarketTimeZone } from "@/lib/storefront/MarketTimeZoneProvider";
 import { formatMarketDate } from "@/lib/format/marketDate";
@@ -509,24 +509,6 @@ function SubscriptionDetailPage({ id, zoneCode, brandCode }: { id: string; zoneC
                       if (detail.data?.planCode) sessionStorage.removeItem(`sa-sub-agreement:${detail.data.planCode}`);
                     }, "subs.toast.cancelled")}
                   />
-                ) : null}
-                {detail.data.events && detail.data.events.length > 0 ? (
-                  <section aria-labelledby="subscription-history" className="flex flex-col gap-2">
-                    <h2 id="subscription-history" className="m-0 text-sm font-semibold">{t("subs.event.title")}</h2>
-                    <ul className="m-0 flex list-none flex-col gap-2 p-0 text-label text-[#6E5A50]">
-                      {detail.data.events.map((event) => (
-                        <li key={event.id} className="flex flex-col">
-                          <span>
-                            <span className="font-semibold text-[#2B1D17]">{subscriptionEventLabel(event.eventType, t)}</span>
-                            {" · "}
-                            <time dateTime={event.createdAt}>{shortDate(event.createdAt)}</time>
-                          </span>
-                          {/* Free text the actor typed, shown as written. */}
-                          {event.reason ? <span className="break-words">{event.reason}</span> : null}
-                        </li>
-                      ))}
-                    </ul>
-                  </section>
                 ) : null}
               </aside>
             </div>

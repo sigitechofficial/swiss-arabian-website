@@ -308,24 +308,17 @@ describe("account subscriptions", () => {
     expect(screen.queryByRole("button", { name: "Save card" })).not.toBeInTheDocument();
   });
 
-  it("words events, never showing the raw type, and shows the actor's reason as text", async () => {
+  it("words a held renewal, never showing the raw reason code", async () => {
     getMySubscription.mockResolvedValue(
       agreement({
-        events: [
-          { id: "e1", eventType: "RENEWAL_HELD", fromStatus: null, toStatus: null, reason: "Card expired", createdAt: "2026-11-01T10:00:00.000Z" },
-          { id: "e2", eventType: "SOMETHING_NEW", fromStatus: null, toStatus: null, reason: null, createdAt: "2026-11-02T10:00:00.000Z" },
-        ],
         renewal: { state: "HELD", heldReason: "CARD_UNUSABLE", nextAttemptAt: null },
       }),
     );
     renderWith(<AccountSubscriptionDetailPageView id="sub-1" />);
-    expect(await screen.findByText("Renewal on hold")).toBeInTheDocument();
-    expect(screen.getByText("Card expired")).toBeInTheDocument();
-    expect(screen.getByText("Subscription updated")).toBeInTheDocument();
     expect(
-      screen.getByText("Your renewal is on hold: the saved card can’t be used. Please change your payment card."),
+      await screen.findByText("Your renewal is on hold: the saved card can’t be used. Please change your payment card."),
     ).toBeInTheDocument();
-    expect(screen.queryByText(/RENEWAL_HELD|SOMETHING_NEW|CARD_UNUSABLE/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/CARD_UNUSABLE/)).not.toBeInTheDocument();
   });
 
   it("renders a legacy agreement without an audience or pinned schedule", async () => {

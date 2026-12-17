@@ -18,6 +18,7 @@ import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import { cancelItemsOutcome, cancelOutcome } from "../utils/orderAftercare";
 import { readCustomerRefunds, toOrderRefundView } from "../utils/orderRefunds";
 import { trackingSummaryFromDetail } from "../utils/trackingFallback";
+import { readPromotionSnapshot } from "@/features/promotions/types/promotions";
 
 export const ORDERS_PAGE_SIZE = 20;
 
@@ -176,7 +177,10 @@ export function useCustomerOrderDetail(orderId: string) {
   const data = detailQuery.data;
   const order = data?.order;
   const cancellationWindow = data?.cancellationWindow ?? null;
-  const customerRefunds = data ? readCustomerRefunds(data.refunds ?? order?.refunds) : [];
+  const customerRefunds = data ? readCustomerRefunds(data.refunds) : [];
+  // The order's offers in the bag's snapshot shape: the answer publishes it as an open object (the
+  // bag's snapshot type describes it), so it is read once here through the bag's own reader (J7).
+  const promotions = readPromotionSnapshot(order?.promotions);
   return {
     detailQuery,
     data,
@@ -189,6 +193,7 @@ export function useCustomerOrderDetail(orderId: string) {
     trackingSummary: trackingQuery.data ?? (data ? trackingSummaryFromDetail(data) : null),
     timeline: timelineQuery.data,
     payable: order ? order.customerState.payable : false,
+    promotions,
     cancellationWindow,
     fetchedAt: detailQuery.dataUpdatedAt,
     showCancel:

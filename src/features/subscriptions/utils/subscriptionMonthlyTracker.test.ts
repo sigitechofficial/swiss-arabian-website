@@ -9,6 +9,7 @@ import {
   subscriptionCheckoutShowsPaymentForm,
   subscriptionOrderTrackHref,
 } from "./subscriptionMonthlyTracker";
+import { aCycle } from "../testing/subscriptionAnswers";
 
 /** The server's customer view of a box's order (verification V23). */
 const cs = (
@@ -56,7 +57,7 @@ describe("subscription monthly tracker", () => {
       nextBillingAt: "2026-11-23T06:03:16.354Z",
       queue,
       cycles: [
-        { cycleNumber: 1, status: "PAID", orderId: "order-1", orderNumber: "UAE-1", customerState: cs(1) },
+        aCycle({ cycleNumber: 1, status: "PAID", orderId: "order-1", orderNumber: "UAE-1", customerState: cs(1) }),
       ],
     });
     expect(months[0]?.orderNumber).toBe("UAE-1");
@@ -102,7 +103,7 @@ describe("subscription monthly tracker", () => {
         allocated: false,
         provisional: true,
         repeatsAfterMonth12: false,
-        months: [{ position: 1, variantId: "v1", productId: "p1", sku: "MONTH-1" }],
+        months: [{ position: 1, variantId: "v1", productId: "p1", sku: "MONTH-1", name: null, imageUrl: null }],
       },
     });
     expect(surprise[0]?.fragrance).toBe("MONTH-1");
@@ -117,7 +118,7 @@ describe("subscription monthly tracker", () => {
       billingEnabled: true,
       nextBillingAt: null,
       queue,
-      cycles: [{ cycleNumber: 1, status: "PAID", orderId: "order-1", orderNumber: "UAE-1", customerState: cs(1) }],
+      cycles: [aCycle({ cycleNumber: 1, status: "PAID", orderId: "order-1", orderNumber: "UAE-1", customerState: cs(1) })],
     });
     expect(paid[0]?.delivery).not.toBe("SHIPPED");
     expect(paid[0]?.delivery).not.toBe("DELIVERED");
@@ -128,7 +129,7 @@ describe("subscription monthly tracker", () => {
       billingEnabled: true,
       nextBillingAt: null,
       queue,
-      cycles: [{ cycleNumber: 1, status: "PAID", orderId: "order-1", orderNumber: "UAE-1", customerState: cs(3) }],
+      cycles: [aCycle({ cycleNumber: 1, status: "PAID", orderId: "order-1", orderNumber: "UAE-1", customerState: cs(3) })],
     });
     expect(shipped[0]?.delivery).toBe("SHIPPED");
     expect(shipped[0]?.payment).toBe("PAID");
@@ -139,7 +140,7 @@ describe("subscription monthly tracker", () => {
       billingEnabled: true,
       nextBillingAt: null,
       queue,
-      cycles: [{ cycleNumber: 1, status: "PAID", orderId: "order-1", orderNumber: "UAE-1", customerState: cs(4), shipmentStatus: "DELIVERED" }],
+      cycles: [aCycle({ cycleNumber: 1, status: "PAID", orderId: "order-1", orderNumber: "UAE-1", customerState: cs(4), shipmentStatus: "DELIVERED" })],
     });
     expect(delivered[0]?.delivery).toBe("DELIVERED");
     expect(paid[0]?.delivery).toBe("PROCESSING");
@@ -153,7 +154,7 @@ describe("subscription monthly tracker", () => {
         billingEnabled: true,
         nextBillingAt: null,
         queue,
-        cycles: [{ cycleNumber: 1, status: "PAID", orderId: "order-1", orderNumber: "UAE-1", customerState, shipmentStatus }],
+        cycles: [aCycle({ cycleNumber: 1, status: "PAID", orderId: "order-1", orderNumber: "UAE-1", customerState, shipmentStatus })],
       })[0]?.delivery;
 
     // Handed to the courier (the old rule read fulfilled as delivered).
@@ -186,8 +187,8 @@ describe("subscription monthly tracker", () => {
       nextBillingAt: null,
       queue,
       cycles: [
-        { cycleNumber: 1, status: "PAID", sku: "MOUD104403", name: "MANGO OUD" },
-        { cycleNumber: 2, status: "PAID", sku: "NO-NAME" },
+        aCycle({ cycleNumber: 1, status: "PAID", sku: "MOUD104403", name: "MANGO OUD" }),
+        aCycle({ cycleNumber: 2, status: "PAID", sku: "NO-NAME" }),
       ],
     });
     expect(months[0]?.fragrance).toBe("MANGO OUD");

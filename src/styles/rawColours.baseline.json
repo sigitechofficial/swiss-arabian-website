@@ -74,7 +74,7 @@
   "features/stores/components/map/LeafletStoreMap.tsx": 2,
   "features/stores/components/SaInStoreAvailability.tsx": 1,
   "features/stores/components/SaStoreFinder.tsx": 2,
-  "features/subscriptions/components/AccountSubscriptionDetailPageView.tsx": 48,
+  "features/subscriptions/components/AccountSubscriptionDetailPageView.tsx": 46,
   "features/subscriptions/components/AccountSubscriptionsPageView.tsx": 37,
   "features/subscriptions/components/FragranceChoiceSheet.tsx": 23,
   "features/subscriptions/components/FragrancePicksSheet.tsx": 28,

@@ -193,7 +193,7 @@ function fragranceName(item: SubscriptionQueueItem | undefined): string | null {
 function plannedMonth(
   mode: SubscriptionSelectionMode,
   queue: SubscriptionQueueItem[],
-  schedule: SubscriptionDetail["surpriseSchedule"],
+  schedule: SubscriptionDetail["surpriseSchedule"] | undefined,
   month: number,
 ): { fragrance: string | null; imageUrl: string | null } {
   if (mode === "QUEUE") {
@@ -311,7 +311,7 @@ export function monthNameOf(iso: string, locale: string = DEFAULT_LOCALE, timeZo
 
 function catalogueItem(
   queue: SubscriptionQueueItem[],
-  schedule: SubscriptionDetail["surpriseSchedule"],
+  schedule: SubscriptionDetail["surpriseSchedule"] | undefined,
   ref: { variantId?: string | null; sku?: string | null },
 ): { name: string | null; imageUrl: string | null } | null {
   const match = (item: { variantId?: string | null; sku?: string | null }) =>
@@ -401,11 +401,16 @@ export function buildMonthsFromUpcoming(input: {
   return [...recorded, ...coming].map((row, index) => ({ month: index + 1, ...row }));
 }
 
+/** What the month list reads of an agreement; its months may come from a fresher read (the tracker's). */
+export type AgreementMonthsInput = Pick<
+  SubscriptionDetail,
+  "selectionMode" | "status" | "billingEnabled" | "nextBillingAt" | "nextChargeAt" | "registeredAt" | "queue" | "surpriseSchedule" | "upcomingMonths" | "planYear"
+> & {
+  billingCycles?: Array<SubscriptionCycleSnapshot & { periodStart?: string | null; variantId?: string | null }>;
+};
+
 export function monthsFromAgreement(
-  detail: Pick<
-    SubscriptionDetail,
-    "selectionMode" | "status" | "billingEnabled" | "nextBillingAt" | "nextChargeAt" | "registeredAt" | "queue" | "surpriseSchedule" | "billingCycles" | "upcomingMonths" | "planYear"
-  >,
+  detail: AgreementMonthsInput,
   locale: string,
   /** The market's time zone (F69: required, so a caller can't fall back to UTC month names). */
   timeZone: string,
@@ -426,8 +431,9 @@ export function monthsFromAgreement(
     mode: detail.selectionMode,
     status: detail.status,
     billingEnabled: detail.billingEnabled,
-    // The next charge (after the pause, while paused), not the stored billing day.
-    nextBillingAt: detail.nextChargeAt !== undefined ? detail.nextChargeAt : detail.nextBillingAt,
+    // The next charge (after the pause, while paused), not the stored billing day; the agreement
+    // answer always carries it (J7).
+    nextBillingAt: detail.nextChargeAt,
     registeredAt: detail.registeredAt,
     queue: queueRows(detail.queue),
     surpriseSchedule: detail.surpriseSchedule,
