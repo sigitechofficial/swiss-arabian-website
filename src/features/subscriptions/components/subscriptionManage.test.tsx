@@ -266,6 +266,18 @@ describe("subscription management controls", () => {
     expect(billing).not.toHaveTextContent("AED");
   });
 
+  it("lists the box's steps down the card when the card is narrow, as columns when it has room (J-UX5)", async () => {
+    current = agreement({
+      billingCycles: [aCycle({ cycleNumber: 1, status: "PAID", sku: "VPEA107501", orderId: "order-1", orderNumber: "UAE-PAID" })],
+    });
+    renderPage();
+    const steps = await screen.findByTestId("box-steps");
+    // The card's own width decides (a container query on the card's text column), not the screen's.
+    expect(steps.parentElement).toHaveClass("@container");
+    expect(steps).toHaveClass("grid-cols-1", "@min-[24rem]:grid-cols-4");
+    expect(within(steps).getAllByRole("listitem")).toHaveLength(4);
+  });
+
   it("maps a skipped cycle without an order and keeps the paid cycle", () => {
     const months = buildSubscriptionMonths({
       mode: "QUEUE",

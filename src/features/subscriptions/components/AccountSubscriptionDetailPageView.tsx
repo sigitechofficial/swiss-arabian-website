@@ -584,7 +584,7 @@ function MonthHero({ month }: { month: SubscriptionMonthRow }) {
         {month.imageUrl ? <MediaImage src={month.imageUrl} alt="" width={480} height={480} className="h-full w-full object-contain p-6" /> : <BottleMark large />}
       </div>
       {/* Text beside the photo when there is room, below it on phones (never squeezed beside it). */}
-      <div className="flex min-w-0 flex-[1_1_260px] flex-col gap-3">
+      <div className="@container flex min-w-0 flex-[1_1_260px] flex-col gap-3">
         {/* The box's stage in the same words as its month in the list (J-UX3): being prepared is never "on its way". */}
         <span className="text-xs font-medium uppercase tracking-[0.08em] text-[#6E5A50]">
           {t(boxStageLabelKey(month, boxStage(month) ?? "PREPARING"))}
@@ -606,18 +606,21 @@ function MonthHero({ month }: { month: SubscriptionMonthRow }) {
             </span>
           ) : null}
         </div>
-        {/* U99/U101: four equal columns that always fit the card (no line running off the edge), a
-            drawn check mark, and the current step marked for screen readers. Logical sides for RTL. */}
-        <ol className="m-0 grid max-w-[460px] list-none grid-cols-4 p-0 text-caption">
+        {/* U99/U101: four equal columns when the card has room for them, a drawn check mark, and the
+            current step marked for screen readers. Logical sides for RTL. J-UX5: in a narrow card
+            (a phone) the four labels collided, so there the steps are a list down the card's start
+            side, at full size; the card's own width decides, not the screen's. */}
+        <ol data-testid="box-steps" className="m-0 grid max-w-[460px] list-none grid-cols-1 gap-2 p-0 text-caption @min-[24rem]:grid-cols-4 @min-[24rem]:gap-0">
           {steps.map((step, index) => {
             const current = step.on && !steps[index + 1]?.on;
             return (
-              <li key={step.label} aria-current={current ? "step" : undefined} className="relative flex min-w-0 flex-col items-center gap-1.5 text-center">
-                {/* From this circle's edge to the next one's (each label sits centred under its circle). */}
+              <li key={step.label} aria-current={current ? "step" : undefined} className="relative flex min-w-0 items-center gap-2.5 @min-[24rem]:flex-col @min-[24rem]:gap-1.5 @min-[24rem]:text-center">
+                {/* From this circle's edge to the next one's: down the list in a narrow card, across
+                    under the labels when the steps are columns. */}
                 {index < steps.length - 1 ? (
-                  <span aria-hidden="true" className={`absolute top-2.5 start-[calc(50%+14px)] end-[calc(-50%+14px)] h-px ${steps[index + 1]!.on ? "bg-[#8E4636]" : "bg-[#E6DCCB]"}`} />
+                  <span aria-hidden="true" className={`absolute start-2.5 top-[calc(50%+12px)] h-[calc(100%-16px)] w-px @min-[24rem]:top-2.5 @min-[24rem]:start-[calc(50%+14px)] @min-[24rem]:end-[calc(-50%+14px)] @min-[24rem]:h-px @min-[24rem]:w-auto ${steps[index + 1]!.on ? "bg-[#8E4636]" : "bg-[#E6DCCB]"}`} />
                 ) : null}
-                <span aria-hidden="true" className={`flex size-5 items-center justify-center rounded-full border ${step.on ? "border-[#8E4636] bg-[#8E4636] text-white" : "border-[#D9CBB6] bg-white"}`}>
+                <span aria-hidden="true" className={`flex size-5 shrink-0 items-center justify-center rounded-full border ${step.on ? "border-[#8E4636] bg-[#8E4636] text-white" : "border-[#D9CBB6] bg-white"}`}>
                   {step.on ? (
                     <svg viewBox="0 0 12 12" className="size-3" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                       <path d="M2.5 6.2 5 8.5l4.5-5" />

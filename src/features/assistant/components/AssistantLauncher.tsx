@@ -1,7 +1,7 @@
 "use client";
 
-import type { Ref } from "react";
-import { ABOVE_BOTTOM_BAR } from "@/lib/layout/bottomBar";
+import { useEffect, type Ref } from "react";
+import { ABOVE_BOTTOM_BAR, setFloatingButtonSpace } from "@/lib/layout/bottomBar";
 import { useShopTranslator } from "@/lib/i18n/ShopLocaleProvider";
 
 type LauncherButtonProps = {
@@ -36,6 +36,9 @@ export type AssistantLauncherVariant = "icon" | "pill";
  * 6,000 lines with its cards and flows) only when the shopper opens the chat. The window draws the
  * same button once it is there.
  */
+/** The launcher's offset from the bottom (0.75rem), its height (h-14) and a 12px gap. */
+const LAUNCHER_SPACE_PX = 12 + 56 + 12;
+
 export function AssistantLauncherButton({
   open,
   label,
@@ -49,6 +52,12 @@ export function AssistantLauncherButton({
   variant = "icon",
 }: LauncherButtonProps) {
   const labelShown = open || variant === "pill";
+  // The room the button takes (its 0.75rem offset, its 56px height and a 12px gap), reserved once at
+  // the end of the page while it shows, so a page's last line scrolls clear of it (J-UX5).
+  useEffect(() => {
+    setFloatingButtonSpace(LAUNCHER_SPACE_PX);
+    return () => setFloatingButtonSpace(0);
+  }, []);
   return (
     <button
       type="button"
