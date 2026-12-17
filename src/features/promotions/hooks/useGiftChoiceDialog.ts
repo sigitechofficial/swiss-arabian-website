@@ -27,6 +27,8 @@ export function useGiftChoiceDialog(award: PromotionGiftAward, onClose: () => vo
     return {
       sku: gift.sku,
       title: product?.title || giftDisplayName(gift, t),
+      /** The gift the bag has now (the dialog opened again to change it). */
+      chosen: award.giftItems.some((given) => given.sku === gift.sku),
       image: product?.imageUrl || gift.imageUrl || null,
       /** A readable SKU is shown under the name; generated ids are not. */
       showSku: !gift.sku.includes(":") && gift.sku.length <= 48,

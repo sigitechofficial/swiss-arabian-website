@@ -77,7 +77,6 @@
       "checkout.header.secureShort",
       "pdpVideo.open",
       "pdpVideo.pictureInPicture",
-      "promotions.applied.freeGift",
       "error.lineLimit",
       "cart.lineLimitNote",
       "error.coupon.minOrder",
@@ -317,7 +316,8 @@
       "subs.emptyActive",
       "subs.emptyPending",
       "subs.emptyPaused",
-      "subs.emptyCancelled"
+      "subs.emptyCancelled",
+      "promotions.giftCard.redeem"
     ],
     "sapil:account": [
       "authSlide1Kicker",
@@ -661,7 +661,6 @@
       "checkout.header.secureShort",
       "pdpVideo.open",
       "pdpVideo.pictureInPicture",
-      "promotions.applied.freeGift",
       "error.lineLimit",
       "cart.lineLimitNote",
       "error.coupon.minOrder",
@@ -1090,7 +1089,8 @@
       "subs.emptyActive",
       "subs.emptyPending",
       "subs.emptyPaused",
-      "subs.emptyCancelled"
+      "subs.emptyCancelled",
+      "promotions.giftCard.redeem"
     ]
   }
 }

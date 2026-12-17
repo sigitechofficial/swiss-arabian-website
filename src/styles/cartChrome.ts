@@ -172,20 +172,18 @@ export const cartPageHead = "mt-3 mb-6 flex flex-wrap items-baseline gap-x-3 gap
 export const cartPageCount = "text-label text-[var(--ink-2,#5b5148)]";
 
 export const cartLayout =
-  "grid grid-cols-[minmax(0,1fr)_minmax(300px,360px)] min-[861px]:grid-rows-[auto_1fr] items-start gap-[clamp(20px,3vw,32px)] pb-[clamp(2.5rem,5vw,4rem)] max-[860px]:grid-cols-1 [body[data-gift-reveal]_&]:animate-cart-whoop-flash motion-reduce:[body[data-gift-reveal]_&]:animate-none";
+  "grid grid-cols-[minmax(0,1fr)_minmax(300px,360px)] items-start gap-[clamp(20px,3vw,32px)] pb-[clamp(2.5rem,5vw,4rem)] max-[860px]:grid-cols-1 [body[data-gift-reveal]_&]:animate-cart-whoop-flash motion-reduce:[body[data-gift-reveal]_&]:animate-none";
 
 /** min-w-0 so the sideways product rails scroll instead of widening the page. */
 export const cartItemsCol = "relative flex min-w-0 flex-col gap-6 min-[861px]:col-start-1 min-[861px]:row-start-1";
 
-/** The bag page's summary place: right column, beside both the bag and the suggestions (C52). */
-export const cartSummaryPlace = "min-[861px]:col-start-2 min-[861px]:row-span-2 min-[861px]:row-start-1";
+/** The bag page's summary place: right column, beside the bag. */
+export const cartSummaryPlace = "min-[861px]:col-start-2 min-[861px]:row-start-1";
 
 /** Suggestions (Bestsellers, quick-add offers): under the bag on desktop, after the summary on phones (C52). */
 export const cartExtrasCol =
   "flex min-w-0 flex-col gap-6 empty:hidden max-[860px]:order-last min-[861px]:col-start-1 min-[861px]:row-start-2";
 
-/** Suggestions (Bestsellers, quick adds): under the bag lines on wide screens, after the summary on phones. */
-export const cartRails = "flex min-w-0 flex-col gap-6 empty:hidden min-[861px]:col-start-1 min-[861px]:row-start-2";
 
 /** Bag lines in one card — same row rhythm as the drawer and checkout summary. */
 export const cartLinesCard =
@@ -314,6 +312,10 @@ export const couponBox = "mb-[18px] min-w-0 border-b border-[var(--line)] pb-4";
 export const couponLabel =
   "m-0 mb-2 font-sans text-caption font-semibold tracking-[0.08em] text-[var(--ink)] uppercase";
 
+/** "+ Redeem a gift card": the line that opens its field (a full touch target). */
+export const couponOpenLink =
+  "flex min-h-11 w-fit cursor-pointer list-none items-center gap-2 font-sans text-body-sm font-semibold text-copper [&::-webkit-details-marker]:hidden";
+
 /**
  * Promo code, gift card and points: the site's one text field (field-box / field-text, QA-51), as
  * the delivery fields use it (user, 2026-12-15: the code fields had their own 0.5px grey edge).
@@ -354,6 +356,9 @@ export const promoGifts = "mt-1 mb-2 flex flex-col gap-3";
 
 export const promoGiftsAwarded = "flex flex-col";
 
+/** On the bag page "Change gift" starts where the lines do. */
+export const promoGiftsChangePage = "mx-[22px]";
+
 /** Bag drawer: gifts sit in the line gutter instead of the full cart-page card. */
 export const promoGiftsDrawer = "flex flex-col gap-2 px-[22px] py-3";
 
@@ -376,7 +381,7 @@ export const promoGiftsChoose =
   "cursor-pointer rounded-full border-0 bg-[#8c4435]! px-[0.9rem] py-[0.45rem] font-sans! text-caption! font-[650]! text-white!";
 
 export const promoGiftsChange =
-  "mt-[0.35rem] cursor-pointer self-start border-0 bg-transparent px-0 py-[0.2rem] text-caption font-[650] text-[#8c4435] [font:inherit]!";
+  "inline-flex min-h-11 cursor-pointer items-center self-start border-0 bg-transparent px-0 py-0 text-caption font-[650] text-[#8c4435] [font:inherit]!";
 
 
 
@@ -392,14 +397,17 @@ export const giftChoiceKicker =
 
 export const giftChoiceLede = "mt-2 mb-4 text-body-sm text-[rgba(33,33,33,0.72)]";
 
-/** The gifts side by side: one card each, image on top, Select at the bottom. More than fit scroll sideways. */
+/**
+ * The gifts as a grid, two across on phones like the collection pages (owner, 2026-12-17): every gift
+ * in view, more rows scroll with the sheet. The gift already chosen carries the accent edge.
+ */
 export const giftChoiceList =
-  "m-0 grid list-none auto-cols-[minmax(160px,1fr)] grid-flow-col gap-3 overflow-x-auto overscroll-x-contain p-0 pb-1.5 [scrollbar-width:thin] snap-x snap-mandatory max-[599px]:auto-cols-[68%] [&_button]:mt-auto [&_button]:w-full [&_button]:cursor-pointer [&_button]:rounded-full [&_button]:border-0 [&_button]:bg-[#8c4435]! [&_button]:px-[0.85rem] [&_button]:py-2.5 [&_button]:text-label [&_button]:font-[650]! [&_button]:text-white! [&_button]:[font:inherit]! [&_button:disabled]:cursor-not-allowed [&_button:disabled]:opacity-55 [&_img]:aspect-square [&_img]:w-full [&_img]:max-w-[128px] [&_img]:rounded-[12px] [&_img]:object-contain [&_li]:flex [&_li]:animate-gift-choice-card [&_li]:snap-start [&_li]:flex-col [&_li]:items-center [&_li]:gap-3 [&_li]:rounded-[14px] [&_li]:border [&_li]:border-[rgba(33,33,33,0.08)] [&_li]:bg-white [&_li]:p-3.5 [&_li]:text-center motion-reduce:[&_li]:animate-none";
+  "m-0 grid list-none grid-cols-[repeat(auto-fit,minmax(160px,1fr))] gap-3 p-0 max-[599px]:grid-cols-2 [&_button]:mt-auto [&_button]:w-full [&_button]:cursor-pointer [&_button]:rounded-full [&_button]:border-0 [&_button]:bg-[#8c4435]! [&_button]:px-[0.85rem] [&_button]:py-2.5 [&_button]:text-label [&_button]:font-[650]! [&_button]:text-white! [&_button]:[font:inherit]! [&_button:disabled]:cursor-not-allowed [&_button:disabled]:opacity-55 [&_img]:aspect-square [&_img]:w-full [&_img]:max-w-[128px] [&_img]:rounded-[12px] [&_img]:object-contain [&_li]:flex [&_li]:animate-gift-choice-card [&_li]:min-w-0 [&_li]:flex-col [&_li]:items-center [&_li]:gap-3 [&_li]:rounded-[14px] [&_li]:border [&_li]:border-[rgba(33,33,33,0.08)] [&_li]:bg-white [&_li]:p-3.5 [&_li]:text-center [&_li[data-chosen]]:border-copper [&_li[data-chosen]]:ring-1 [&_li[data-chosen]]:ring-copper motion-reduce:[&_li]:animate-none";
 
 export const giftChoicePh = "block aspect-square w-full max-w-[128px] rounded-[12px] bg-[rgba(33,33,33,0.04)]";
 
 export const giftChoiceName =
-  "flex flex-col items-center gap-1 text-body-sm leading-[1.3] font-[650] [&_small]:text-caption [&_small]:font-medium [&_small]:text-[rgba(33,33,33,0.55)]";
+  "flex w-full min-w-0 flex-col items-center gap-1 text-body-sm [overflow-wrap:anywhere] leading-[1.3] font-[650] [&_small]:text-caption [&_small]:font-medium [&_small]:text-[rgba(33,33,33,0.55)]";
 
 export const giftChoiceLater =
   "mx-auto mt-4 block cursor-pointer border-0 bg-transparent text-label text-[rgba(33,33,33,0.66)] underline [font:inherit]!";

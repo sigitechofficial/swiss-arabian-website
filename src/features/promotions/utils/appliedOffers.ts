@@ -69,7 +69,7 @@ export function appliedOfferRows(
           kind: "status" as const,
           amount: 0,
           tierPercent: null,
-          status: t("promotions.applied.freeGift"),
+          status: t("checkout.confirmation.freeGift"),
           delivery: false,
         };
       }

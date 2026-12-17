@@ -3,7 +3,9 @@
 import { useMarketCurrency } from "@/features/markets/hooks/useMarketCurrency";
 import { useState, type FormEvent } from "react";
 import { formatMoney } from "@/lib/format/money";
+import { firstOwnText } from "@/lib/i18n/messages";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
+import { useShopHasOwnText } from "@/lib/i18n/ShopLocaleProvider";
 import { useCartStore } from "@/stores/useCartStore";
 import type { CheckoutSessionResponse } from "@/features/checkout/types/checkout";
 import { useGiftCardMutations } from "../hooks/useGiftCardMutations";
@@ -31,10 +33,7 @@ export function GiftCardForm({
   extraGiftCards,
   checkoutSessionId,
   onCheckoutSession,
-  foldable = false,
 }: {
-  /** One line until opened (desktop checkout summary, QA-73). */
-  foldable?: boolean;
   snapshot?: PromotionSnapshotV1 | null;
   extraGiftCards?: unknown;
   checkoutSessionId?: string | null;
@@ -61,6 +60,9 @@ export function GiftCardForm({
   });
 
   const t = useShopCopy();
+  const hasOwn = useShopHasOwnText();
+  // "Redeem a gift card" where this language has it; until it is translated, the plain "Gift card".
+  const openLabel = t(firstOwnText(hasOwn, ["promotions.giftCard.redeem", "promotions.giftCard.label"] as const));
   const [code, setCode] = useState("");
   const [fieldError, setFieldError] = useState<string | null>(null);
   const [balanceNote, setBalanceNote] = useState<string | null>(null);
@@ -118,7 +120,7 @@ export function GiftCardForm({
   }
 
   return (
-    <CouponFold label={t("promotions.giftCard.label")} foldable={foldable} open={cards.length > 0}>
+    <CouponFold label={openLabel} asLink open={cards.length > 0}>
       {cards.map((card, index) => {
         const amount = Number(card.amount);
         return (

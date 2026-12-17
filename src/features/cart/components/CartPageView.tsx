@@ -32,7 +32,6 @@ import {
   cartEmptyState,
   cartHint,
   cartItemsCol,
-  cartRails,
   cartLayout,
   cartLinesCard,
   cartPageCount,
@@ -233,7 +232,6 @@ export function CartPageView() {
             <div className={cartLayout} id="cart-page-layout">
               <div
                 className={cartItemsCol}
-                aria-live="polite"
                 ref={itemsColRef}
               >
                 <div
@@ -250,7 +248,19 @@ export function CartPageView() {
                   <PromotionProgressRail surface="cart" inset={false} />
                   <PromotionQuickAdd surface="cart" />
                 </div>
+                {/* "Don't miss this" sits above the bag items (owner, 2026-12-17). */}
+                {missThis.length ? (
+                  <MissThisSwiper
+                    products={missThis}
+                    addingSlug={null}
+                    onAdd={(p) => addFromCart(p)}
+                  />
+                ) : missThisLoading ? (
+                  // The rail's place while its first answer loads: nothing below jumps when it lands.
+                  <MissThisSlot />
+                ) : null}
                 <div
+                  aria-live="polite"
                   className={`${cartLinesCard} ${linesFlash ? drawerPanelFlash : ""}`}
                 >
                   {orderedLines.map((line) => {
@@ -468,20 +478,6 @@ export function CartPageView() {
                     fixed promise): how offers, gifts and delivery work on a return. */}
                 <ReturnTermsNote className="mt-3 text-center text-caption leading-relaxed text-sa-muted" />
               </aside>
-              {/* Suggestions come after the summary: on phones the Checkout button is no longer pushed
-                  below them (UAE-G852); on wider screens they stay under the bag lines. */}
-              <div className={cartRails}>
-                {missThis.length ? (
-                  <MissThisSwiper
-                    products={missThis}
-                    addingSlug={null}
-                    onAdd={(p) => addFromCart(p)}
-                  />
-                ) : missThisLoading ? (
-                  // The rail's place while its first answer loads: nothing below jumps when it lands.
-                  <MissThisSlot />
-                ) : null}
-              </div>
               <CartStickyCheckout
                 total={amountPayable ?? total ?? null}
                 currency={currency ?? null}

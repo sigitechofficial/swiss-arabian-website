@@ -6,14 +6,11 @@ import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import { firstOwnText } from "@/lib/i18n/messages";
 import { useShopHasOwnText } from "@/lib/i18n/ShopLocaleProvider";
 import { useFreeShippingBar } from "../hooks/useFreeShippingBar";
-import { OfferGlyph } from "./OfferGlyph";
-import { iconWell } from "./OffersForYou";
-import type { ReactNode } from "react";
+import { BagGoalFrame } from "./BagGoalFrame";
 import { isFreeShippingOffer } from "../types/promotions";
 import { offerQualificationMessage } from "../utils/qualificationCopy";
 import { setBundleNotes } from "../utils/setBundlePresentation";
 import {
-  shipBarClass,
   shipBarInline,
   shipCopy,
   shipCopyFree,
@@ -38,8 +35,9 @@ export function PromotionUnlockNote({
 }: {
   surface?: string;
   /**
-   * Only the free-delivery bar, without notes or the surface's own frame: the offer rail draws it
-   * above its goals (it never hides it) and owns the padding.
+   * Only the free-delivery bar, without notes: the offer rail draws it above its goals (it never
+   * hides it). The bar looks the same with or without goals (owner, 2026-12-17: with no offer in
+   * progress it fell back to an older boxed bar); the parent owns the padding.
    */
   barOnly?: boolean;
 }) {
@@ -97,7 +95,6 @@ export function PromotionUnlockNote({
   const notes = [...new Set([...extraNotes, ...bundleNotes])];
 
   const variant = shipVariant(surface);
-  const classes = barOnly ? shipBarInline : shipBarClass(variant);
 
   // The delivery method's own threshold names the method ("free Express delivery"): another
   // method may still charge (UAE-G449). Not the market's standard method, the one the bag already
@@ -127,53 +124,61 @@ export function PromotionUnlockNote({
       ? method.name
       : null;
 
+  // One compact row (QA-76): one line + the threshold at the flag, then a thin track with a van
+  // riding the fill's edge. Never offer notes here (QA-82).
+  const bar = progressPercent == null ? null : (
+    <>
+      <div className="flex items-center gap-2">
+        <p className={`${shipCopy[variant]} ${unlocked ? shipCopyFree : ""} m-0! min-w-0 flex-1 text-label! leading-[18px]! font-normal!`}>
+          {unlocked ? unlockedCopy : barCopy}
+          {methodNote ? (
+            <span className="block text-caption text-[var(--ink-2)]" data-delivery-method="">
+              {methodNote}
+            </span>
+          ) : null}
+        </p>
+        {threshold != null && !unlocked ? (
+          <span className="inline-flex shrink-0 items-center gap-1 text-caption text-[var(--ink-2)] tabular-nums" dir="ltr">
+            <svg viewBox="0 0 12 14" className="size-3" fill="none" stroke="currentColor" strokeWidth="1.3" aria-hidden="true">
+              <path d="M2 13V1.5M2 2h7.5L8 4.5 9.5 7H2" />
+            </svg>
+            {formatMoney(threshold, currency, { trimWholeAmounts: true })}
+          </span>
+        ) : null}
+      </div>
+      <div
+        className={`${shipTrack[variant]} relative mt-3 overflow-visible`}
+        data-ship-track=""
+        role="progressbar"
+        aria-valuemin={0}
+        aria-valuemax={100}
+        aria-valuenow={progressPercent}
+      >
+        <div
+          className={`${shipFill[variant]} transition-[width] duration-700 ease-out motion-reduce:transition-none`}
+          style={{ width: `${progressPercent}%` }}
+        />
+        <DeliveryVan percent={progressPercent} />
+      </div>
+    </>
+  );
+
   return (
     <div
-      className={classes}
+      className={shipBarInline}
       data-free={unlocked ? "" : undefined}
       data-whoop={whoop ? "" : undefined}
       aria-live="polite"
     >
-      {showBar && progressPercent != null ? (
-        // One compact row (QA-76): icon + one line + the threshold at the flag, then a thin track
-        // with a van riding the fill's edge. Never offer notes here (QA-82). In the offer rail it
-        // reads like the other goals: the delivery icon well and kind (owner 2026-12-13).
-        <BagGoalFrame on={barOnly} label={t("promo.tag.delivery")}>
-          <div className="flex items-center gap-2">
-            <p className={`${shipCopy[variant]} ${unlocked ? shipCopyFree : ""} m-0! min-w-0 flex-1 ${barOnly ? "" : "line-clamp-2"} text-label! leading-[18px]! font-normal!`}>
-              {unlocked ? unlockedCopy : barCopy}
-              {methodNote ? (
-                <span className="block text-caption text-[var(--ink-2)]" data-delivery-method="">
-                  {methodNote}
-                </span>
-              ) : null}
-            </p>
-            {threshold != null && !unlocked ? (
-              <span className="inline-flex shrink-0 items-center gap-1 text-caption text-[var(--ink-2)] tabular-nums" dir="ltr">
-                <svg viewBox="0 0 12 14" className="size-3" fill="none" stroke="currentColor" strokeWidth="1.3" aria-hidden="true">
-                  <path d="M2 13V1.5M2 2h7.5L8 4.5 9.5 7H2" />
-                </svg>
-                {formatMoney(threshold, currency, { trimWholeAmounts: true })}
-              </span>
-            ) : null}
-          </div>
-          <div
-            className={`${shipTrack[variant]} relative mt-5 overflow-visible`}
-            data-ship-track=""
-            role="progressbar"
-            aria-valuemin={0}
-            aria-valuemax={100}
-            aria-valuenow={progressPercent}
-          >
-            <div
-              className={`${shipFill[variant]} transition-[width] duration-700 ease-out motion-reduce:transition-none`}
-              style={{ width: `${progressPercent}%` }}
-            />
-            <DeliveryVan percent={progressPercent} />
-          </div>
-        </BagGoalFrame>
+      {showBar && bar ? (
+        // In the offer rail it reads like the other goals: icon well and kind (owner 2026-12-13).
+        <BagGoalFrame icon="delivery" label={t("promo.tag.delivery")}>{bar}</BagGoalFrame>
       ) : null}
-      {barOnly ? null : <NoteList notes={notes} className={shipCopy[variant]} t={t} />}
+      {barOnly || !notes.length ? null : (
+        <div className={showBar ? "mt-3" : ""}>
+          <NoteList notes={notes} className={shipCopy[variant]} t={t} />
+        </div>
+      )}
     </div>
   );
 }
@@ -229,32 +234,14 @@ function DeliveryVan({ percent }: { percent: number }) {
   return (
     <span
       className="pointer-events-none absolute bottom-full mb-px transition-[inset-inline-start] duration-700 ease-out motion-reduce:transition-none"
-      style={{ insetInlineStart: `clamp(0px, calc(${at}% - 22px), calc(100% - 22px))` }}
+      style={{ insetInlineStart: `clamp(0px, calc(${at}% - 19px), calc(100% - 19px))` }}
       aria-hidden="true"
     >
-      <svg viewBox="0 0 22 14" className="block h-3.5 w-[22px] text-[var(--ink)] rtl:-scale-x-100" fill="none" stroke="currentColor" strokeWidth="1.2" strokeLinejoin="round">
+      <svg viewBox="0 0 22 14" className="block h-3 w-[19px] text-[var(--ink)] rtl:-scale-x-100" fill="none" stroke="currentColor" strokeWidth="1.2" strokeLinejoin="round">
         <path d="M1.5 1.5h11v8h-11zM12.5 4.5h4l3.5 3.5v1.5h-7.5z" fill="var(--cream)" />
         <circle cx="5" cy="11.5" r="1.6" fill="var(--cream)" />
         <circle cx="16" cy="11.5" r="1.6" fill="var(--cream)" />
       </svg>
     </span>
-  );
-}
-
-/** In the offer rail: the delivery goal in the goals' own frame (icon well, kind, then its line and bar). */
-function BagGoalFrame({ on, label, children }: { on: boolean; label: string; children: ReactNode }) {
-  if (!on) return <>{children}</>;
-  return (
-    <div className="flex items-start gap-3">
-      <span className={`grid size-10 shrink-0 place-items-center rounded-full ${iconWell.delivery}`} aria-hidden="true">
-        <OfferGlyph icon="delivery" />
-      </span>
-      <div className="min-w-0 flex-1">
-        <span className="mb-0.5 block font-sans text-caption leading-tight font-bold tracking-[0.12em] text-copper uppercase">
-          {label}
-        </span>
-        {children}
-      </div>
-    </div>
   );
 }

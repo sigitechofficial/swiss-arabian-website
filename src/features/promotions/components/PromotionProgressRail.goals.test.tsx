@@ -15,6 +15,8 @@ const api = vi.hoisted(() => ({ data: null as unknown }));
 vi.mock("../hooks/useApplicablePromotions", () => ({
   useApplicablePromotions: () => ({ data: api.data }),
 }));
+const gifts = vi.hoisted(() => ({ views: [] as unknown[] }));
+vi.mock("../hooks/useGiftAwards", () => ({ useGiftAwards: () => ({ awards: [], catalog: new Map(), views: gifts.views }) }));
 const discovery = vi.hoisted(() => ({ data: null as unknown }));
 vi.mock("../hooks/usePromotionDiscovery", () => ({
   usePromotionDiscovery: () => ({ data: discovery.data }),
@@ -69,6 +71,83 @@ afterEach(() => {
   cleanup();
   api.data = null;
   discovery.data = null;
+  gifts.views = [];
+});
+
+describe("free delivery with no offer in progress (owner 2026-12-17: the look changed)", () => {
+  it.each(["drawer", "cart", "checkout"] as const)("%s: keeps the Delivery line, never the old boxed bar", (surface) => {
+    api.data = readApplicablePromotions({ offers: [], freeDelivery: inProgress, progress: null });
+    const { container } = show(surface);
+    expect(screen.getByText("Delivery")).toBeInTheDocument();
+    expect(screen.getByRole("progressbar")).toBeInTheDocument();
+    expect(container.innerHTML).not.toContain("border-[var(--line)] bg-white");
+  });
+
+  it("draws nothing at all when there is nothing to say, so the bag's card hides", () => {
+    api.data = readApplicablePromotions({ offers: [], freeDelivery: null, progress: null });
+    expect(show("cart").container.innerHTML).toBe("");
+  });
+});
+
+describe("the free gift line (owner 2026-12-17: drawn like Delivery; the shopper can choose)", () => {
+  const withGift = () =>
+    readApplicablePromotions({
+      offers: [],
+      freeDelivery: null,
+      progress: {
+        primary: null,
+        primaryProgress: null,
+        unlockedSummary: null,
+        unlocked: [{ campaignCode: "GWP", mechanic: "GWP", message: "Free gift unlocked" }],
+        secondary: [],
+        marks: [],
+      },
+    });
+  const awarded = (change: (() => void) | null) => ({ kind: "awarded", key: "g", gifts: [{ title: "Mini Oud" }], change });
+
+  it("names the gift under its kind, with nothing to press when the gift is added automatically", () => {
+    api.data = withGift();
+    gifts.views = [awarded(null)];
+    show("cart");
+    expect(screen.getByText("Gift")).toBeInTheDocument();
+    expect(screen.getByText("Free gift unlocked: Mini Oud")).toBeInTheDocument();
+    expect(screen.queryByRole("button")).toBeNull();
+  });
+
+  it("opens the gift choices when the shopper has to choose, and to change it after", () => {
+    const open = vi.fn();
+    api.data = withGift();
+    gifts.views = [{ kind: "choose", key: "g", open }];
+    show("drawer");
+    expect(screen.getByText("A free gift is waiting")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Choose your free gift" }));
+    expect(open).toHaveBeenCalledTimes(1);
+    cleanup();
+    gifts.views = [awarded(open)];
+    show("cart");
+    fireEvent.click(screen.getByRole("button", { name: "Change gift" }));
+    expect(open).toHaveBeenCalledTimes(2);
+  });
+
+  it("keeps an unchosen gift on the bag when nothing else is in progress", () => {
+    api.data = readApplicablePromotions({
+      offers: [],
+      freeDelivery: null,
+      progress: { primary: null, primaryProgress: null, unlockedSummary: null, unlocked: [], secondary: [{ campaignCode: "GWP", mechanic: "GWP", message: "Choose your gift" }], marks: [] },
+    });
+    gifts.views = [{ kind: "choose", key: "g", open: vi.fn() }];
+    show("cart");
+    expect(screen.getByRole("button", { name: "Choose your free gift" })).toBeInTheDocument();
+    expect(screen.queryByText(/more way/)).toBeNull();
+  });
+
+  it("only names the gift at checkout: choosing stays on the bag", () => {
+    api.data = withGift();
+    gifts.views = [awarded(vi.fn())];
+    show("checkout");
+    expect(screen.getByText("Free gift unlocked: Mini Oud")).toBeInTheDocument();
+    expect(screen.queryByRole("button")).toBeNull();
+  });
 });
 
 describe("bag goals (owner 2026-12-13: free delivery line missing, offer line lifeless)", () => {

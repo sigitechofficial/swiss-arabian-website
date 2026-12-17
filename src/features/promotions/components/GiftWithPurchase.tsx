@@ -17,6 +17,7 @@ import {
   promoGifts,
   promoGiftsAwarded,
   promoGiftsChange,
+  promoGiftsChangePage,
   promoGiftsChoose,
   promoGiftsDrawer,
   promoGiftsPrompt,
@@ -90,7 +91,7 @@ export function GiftWithPurchase({
             {selectable && canChangeGift(award) ? (
               <button
                 type="button"
-                className={promoGiftsChange}
+                className={`${promoGiftsChange} ${surface === "page" ? promoGiftsChangePage : ""}`}
                 onClick={() =>
                   useGiftChoiceStore.getState().open(giftAwardCode(award))
                 }

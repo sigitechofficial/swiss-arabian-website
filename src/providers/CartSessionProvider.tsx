@@ -7,6 +7,7 @@ import { useUiStore } from "@/stores/useUiStore";
 import { createOrResolveCart, getActiveCart } from "@/features/cart/api/cart.service";
 import { ApiClientError } from "@/lib/api/apiError";
 import { hasStoredSession } from "@/lib/auth/token";
+import { useBagRefreshOnReturn } from "@/features/cart/hooks/useBagRefreshOnReturn";
 import { applyServerCart } from "@/features/cart/api/applyServerCart";
 import {
   getStoredCartId,
@@ -16,6 +17,7 @@ import {
 } from "@/features/cart/utils/guestToken";
 
 export function CartSessionProvider({ children }: { children: ReactNode }) {
+  useBagRefreshOnReturn();
   const bootstrapped = useAuthStore((s) => s.bootstrapped);
   const user = useAuthStore((s) => s.user);
   const setCartId = useCartStore((s) => s.setCartId);

@@ -103,3 +103,14 @@ These exist only in the local database (`sapil_brand_main`), not on Azure:
 - Do not change `src/brands/sapil`; that work runs in other branches.
 - All shopper text goes in `src/messages`. Run `npm run i18n:check` before committing. Do not machine-translate.
 - Production is not part of any of this.
+
+## Later on 17 Dec: local only, not on GitHub or Azure
+
+Website branch `fix/swiss-ui-fixes`; backend branch `fix/market-scent-notes-on-cards` (also in local backend main). Push and release only after the owner says yes.
+
+- **Delivery "Free" under the limit:** a signed-in shopper's page load answered with saved totals. The backend now re-totals the bag (`createCart`), and the website keeps the bar and the delivery price on one reading of the bag. Both parts are needed.
+- **Admin "Paid with: Not recorded" (Paymob):** the reader missed the stored message's wrapper. New payments also keep the last 4 digits. "Fee unknown" no longer shows for a gateway that never reports a fee. Older payments can be filled with `src/modules/payments/paid-with/ops/paid-with-backfill.cli.ts` (card type only, no digits).
+- **Free gift:** drawn like the Delivery line; "Choose your free gift" / "Change gift" opens a grid. The offers answer now reads the chosen gift. Admin setting: the offer's "Gift selection mode".
+- **Bag:** gift card opens from "+ Redeem a gift card"; "Don't miss this" sits above the items; one look for the delivery line.
+- **Payment badges:** `public/assets/payments/badges/` (MIT, activemerchant/payment_icons). Not placed on any page yet.
+- **Content needed:** Arabic and French for `promotions.giftCard.redeem`.

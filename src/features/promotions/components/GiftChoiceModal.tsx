@@ -55,6 +55,7 @@ export function GiftChoiceModal({ award, celebrate, onClose }: GiftChoiceModalPr
             return (
               <li
                 key={gift.sku}
+                data-chosen={gift.chosen ? "" : undefined}
                 style={{ animationDelay: `${80 + index * 70}ms` }}
               >
                 {image ? (
@@ -72,9 +73,10 @@ export function GiftChoiceModal({ award, celebrate, onClose }: GiftChoiceModalPr
                 <button
                   type="button"
                   disabled={dialog.pending}
-                  onClick={() => void dialog.select(gift.sku)}
+                  aria-pressed={gift.chosen}
+                  onClick={() => (gift.chosen ? onClose() : void dialog.select(gift.sku))}
                 >
-                  {t("subs.plan.select")}
+                  {t(gift.chosen ? "subs.plan.selected" : "subs.plan.select")}
                 </button>
               </li>
             );
