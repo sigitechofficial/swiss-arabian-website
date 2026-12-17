@@ -13,12 +13,15 @@ import { productPrice } from "./productPrice";
  *   also marked down, else the price; with a markdown only, its compare-at price; else null.
  * - `percentOff`: the server's markdown percentage, only when `now` is the marked-down price (an
  *   automatic discount carries none: the website never works out a percentage).
+ * - `promoPercent`: the server's percentage of the automatic discount behind `now` ("50% off"), only
+ *   when it is exactly what took `was` to `now`; never another offer's (a bundle's 20%).
  * - `source`: which of the three `now` is.
  */
 export type DisplayPrice = {
   now: number;
   was: number | null;
   percentOff: number | null;
+  promoPercent?: number | null;
   currency: string;
   source: "promo" | "markdown" | "list";
 };
@@ -34,6 +37,7 @@ export type DisplayPriceInput = {
 export function productDisplayPrice(
   product: DisplayPriceInput | null | undefined,
   promoPrice: number | null | undefined,
+  promoPercent: number | null = null,
 ): DisplayPrice | null {
   if (!product) return null;
   const money = productPrice({ price: product.price ?? null, currency: product.currency ?? null });
@@ -41,7 +45,11 @@ export function productDisplayPrice(
   const markdown = product.markdown ?? null;
   const promo = promoPriceBelow(money.amount, promoPrice);
   if (promo != null) {
-    return { now: promo, was: markdown?.compareAtPrice ?? money.amount, percentOff: null, currency: money.currency, source: "promo" };
+    const was = markdown?.compareAtPrice ?? money.amount;
+    const price: DisplayPrice = { now: promo, was, percentOff: null, currency: money.currency, source: "promo" };
+    // Within a minor unit: the server rounds the price, never the percentage.
+    const exact = promoPercent != null && promoPercent > 0 && Math.abs(was * (1 - promoPercent / 100) - promo) < 0.01;
+    return exact ? { ...price, promoPercent } : price;
   }
   if (markdown) {
     return {

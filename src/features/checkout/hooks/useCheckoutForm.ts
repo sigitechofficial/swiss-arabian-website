@@ -16,7 +16,7 @@ import { useQuery } from "@tanstack/react-query";
 import { listCustomerAddresses } from "@/features/account/api/customerAccount.service";
 import { addItemOptimistic } from "@/features/cart/api/optimisticCart";
 import { type CatalogProduct } from "@/features/catalog/constants/catalogProducts";
-import { railSourceOf, useBagAddOns } from "@/features/merchandising";
+import { railSourceOf, useBagAddOnsState } from "@/features/merchandising";
 import {
   amountPayableFrom,
   payableRoundingFrom,
@@ -140,7 +140,7 @@ export function useCheckoutForm() {
   // platform releases it and the bag comes back first.
   const resumingPayment = useResumeHeldBag();
   // The market's "Don't miss this" rail for this bag: pinned, bought together, add-ons (QA-70).
-  const dontMissRail = useBagAddOns();
+  const { products: dontMissRail, loading: missThisLoading } = useBagAddOnsState();
   const { catalogContext } = useMarket();
   // The market's country (the checkout session's when the market is not loaded yet); empty while
   // neither is known — the session then keeps its own market's country (never a default one).
@@ -674,6 +674,7 @@ export function useCheckoutForm() {
     /** The order total is being brought up to date after a bag change (summary busy, Pay waits). */
     updating: checkout.updating,
     missThis,
+    missThisLoading,
     canAddToOrder,
     addFromCheckout,
     currency,

@@ -74,9 +74,9 @@ export function GiftChoiceModal({ award, celebrate, onClose }: GiftChoiceModalPr
               </div>
               <p id={`${titleId}-${index}`} className={`m-0! ${cardNameDense}`}>{gift.title}</p>
               <p className={`m-0 mt-1 flex flex-wrap items-baseline gap-x-2 ${cardPrice}`}>
-                {gift.price != null && gift.currency ? (
+                {gift.worth != null && gift.currency ? (
                   <s className="text-caption font-medium text-[rgb(33_33_33/0.5)]" dir="ltr">
-                    {formatMoney(gift.price, gift.currency)}
+                    {formatMoney(gift.worth, gift.currency)}
                   </s>
                 ) : null}
                 <span>{t("orders.free")}</span>

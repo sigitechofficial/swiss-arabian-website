@@ -28,10 +28,10 @@ export const pdpProduct =
  * The main image box is square, as the catalogue's product images are (bottle shots and the
  * lifestyle / banner images alike), filling its column (see pdpProduct), so it never grows
  * taller than --bottle-h allows. A box of another shape cropped every photo (the sides on phones,
- * the top and bottom on tablets and laptops).
+ * the top and bottom on tablets and laptops). No border at any width (owner, 2026-12-17).
  */
 export const pdpFrame =
-  "relative z-[1] aspect-square w-full overflow-hidden rounded-[4px] border-[0.5px] border-[var(--line,#d9ccb4)] max-[767px]:rounded-none max-[767px]:border-0";
+  "relative z-[1] aspect-square w-full overflow-hidden rounded-[4px] max-[767px]:rounded-none";
 
 export const pdpStockChip =
   "pointer-events-none absolute top-3 start-3 z-[3] rounded-full bg-[#716960] px-3 py-1.5 text-caption font-semibold tracking-[0.12em] text-white uppercase";

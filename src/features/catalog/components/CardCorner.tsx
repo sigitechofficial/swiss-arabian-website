@@ -9,7 +9,8 @@ import type { DisplayPriceInput } from "../utils/displayPrice";
 
 /**
  * A product card's top-end corner, the same on every card: the wishlist heart, then "30% off" under
- * it when this shopper's price is a markdown (the server's percentage). One column, so the badge
+ * it when this shopper's price is a markdown or an automatic discount (the server's percentage; owner,
+ * 2026-12-17: an offer's "50% off" stood under the price, a markdown's in the corner). One column, so the badge
  * takes the corner itself on a product that has no heart.
  */
 export function CardCorner({
@@ -27,7 +28,8 @@ export function CardCorner({
   rail?: boolean;
 }) {
   const t = useShopCopy();
-  const percentOff = useProductDisplayPrice(product)?.percentOff ?? 0;
+  const price = useProductDisplayPrice(product);
+  const percentOff = price?.percentOff ?? price?.promoPercent ?? 0;
   return (
     <div className={[cardCorner, tagged && cardCornerUnderTag, rail && railCorner].filter(Boolean).join(" ")}>
       {heart ?? <WishlistHeartButton productId={product.id} productName={product.title} />}

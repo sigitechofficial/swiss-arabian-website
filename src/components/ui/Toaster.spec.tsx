@@ -78,6 +78,25 @@ describe("U115: the toast rule for what a shopper just did", () => {
     }
   });
 
+  it("one with a button leaves by itself too, after 6 seconds (owner 2026-12-17: it stayed for good)", () => {
+    vi.useFakeTimers();
+    try {
+      render(<Toaster />);
+      act(() => toastSuccess("Added to your bag", { label: "View bag", onClick: vi.fn() }));
+      act(() => vi.advanceTimersByTime(5500));
+      expect(screen.getByText("Added to your bag")).toBeInTheDocument();
+      act(() => vi.advanceTimersByTime(1000));
+      expect(screen.queryByText("Added to your bag")).toBeNull();
+      // Held while the shopper points at it.
+      act(() => toastSuccess("Added to your bag", { label: "View bag", onClick: vi.fn() }));
+      fireEvent.mouseEnter(screen.getByText("Added to your bag").parentElement!);
+      act(() => vi.advanceTimersByTime(20000));
+      expect(screen.getByText("Added to your bag")).toBeInTheDocument();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it("useFailureToast toasts each new failure once, and again after the form clears it", () => {
     const { result, unmount } = renderHook(() => useToastFeed());
     const { rerender } = renderHook(({ message }: { message: string | null }) => useFailureToast(message, { inline: true }), {

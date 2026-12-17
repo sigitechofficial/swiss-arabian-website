@@ -78,6 +78,7 @@ import {
   PromotionQuickAdd,
 } from "@/features/promotions";
 import { MissThisSlot, MissThisSwiper } from "./MissThisSwiper";
+import { BagGoalsLoading } from "@/features/promotions/components/BagGoalsLoading";
 import { OnSaleNote } from "@/features/promotions/components/OnSaleNote";
 import { CartTabbyPromo } from "./CartTabbyPromo";
 import { CartTamaraPromo } from "./CartTamaraPromo";
@@ -244,8 +245,10 @@ export function CartPageView() {
                     complete it right under it, in a card of its own (owner); hidden when there is
                     nothing to say. The 22px inset keeps the first pick off the card's edge. */}
                 <div className={`${cartLinesCard} mb-4 px-[22px] pt-5 pb-4 empty:hidden`}>
-                  <PromotionProgressRail surface="cart" inset={false} />
-                  <PromotionQuickAdd surface="cart" />
+                  <BagGoalsLoading>
+                    <PromotionProgressRail surface="cart" inset={false} />
+                    <PromotionQuickAdd surface="cart" />
+                  </BagGoalsLoading>
                 </div>
                 {/* "Don't miss this" sits above the bag items (owner, 2026-12-17). */}
                 {missThis.length ? (

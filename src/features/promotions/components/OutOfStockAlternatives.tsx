@@ -5,7 +5,7 @@ import { itemPrice } from "../utils/itemPrice";
 
 import { useState } from "react";
 import { LocaleLink } from "@/lib/i18n/LocaleLink";
-import { Plus } from "lucide-react";
+import { AddIcon } from "@/components/ui/AddIcon";
 import { useApiQuery } from "@/lib/api/queryHooks";
 import { addCartItem } from "@/features/cart/api/cart.service";
 import { useCartStore } from "@/stores/useCartStore";
@@ -80,6 +80,7 @@ export function OutOfStockAlternatives({ productId }: { productId: string }) {
                   type="button"
                   className={cartRecAdd}
                   disabled={busy === product.sku}
+                  aria-busy={busy === product.sku || undefined}
                   aria-label={`${state.addLabel} ${product.title}`}
                   onClick={() => {
                     if (busy) return;
@@ -97,7 +98,7 @@ export function OutOfStockAlternatives({ productId }: { productId: string }) {
                       .finally(() => setBusy(null));
                   }}
                 >
-                  <Plus size={14} strokeWidth={1.6} />
+                  <AddIcon busy={busy === product.sku} />
                 </button>
               </article>
             ))}

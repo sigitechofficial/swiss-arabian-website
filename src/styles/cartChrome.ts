@@ -146,8 +146,14 @@ export const cartRecPrice = "mt-1 mb-0 text-caption font-normal text-[var(--ink,
 export const cartRecSize =
   "mt-auto pt-2 text-caption tracking-[0.08em] text-[rgb(33_33_33/0.55)] uppercase";
 
-export const cartRecAdd =
-  "absolute inset-e-2 bottom-2 grid size-11 cursor-pointer place-items-center border border-[var(--ink,#241f1b)] bg-transparent p-0 text-[var(--ink,#241f1b)]! hover:bg-[var(--ink,#241f1b)]! hover:text-white! aria-pressed:border-[var(--copper,#8c4435)] aria-pressed:bg-[var(--copper,#8c4435)]! aria-pressed:text-white!";
+/**
+ * The round "+" that adds a suggested product, the same on every row of the bag and checkout (owner,
+ * 2026-12-17: one was an outline, the other copper). 32px with a 44px touch area.
+ */
+export const roundAdd =
+  "relative grid size-8 shrink-0 cursor-pointer place-items-center rounded-full border-0! bg-copper! p-0! text-white! after:absolute after:-inset-1.5 after:rounded-full after:content-[''] hover:bg-copper-deep! disabled:cursor-not-allowed disabled:opacity-50 aria-busy:cursor-wait aria-busy:opacity-100 [&_svg]:size-4";
+
+export const cartRecAdd = `${roundAdd} absolute! inset-e-3 bottom-3`;
 
 export const drawerFoot =
   "shrink-0 border-t border-[rgb(33_33_33/0.08)] bg-[var(--cream,#faf6ee)] px-[22px] pt-3 pb-[max(16px,env(safe-area-inset-bottom))]";
@@ -312,9 +318,12 @@ export const couponBox = "mb-[18px] min-w-0 border-b border-[var(--line)] pb-4";
 export const couponLabel =
   "m-0 mb-2 font-sans text-caption font-semibold tracking-[0.08em] text-[var(--ink)] uppercase";
 
-/** "+ Redeem a gift card": the line that opens its field (a full touch target). */
+/**
+ * "+ Redeem a gift card": the line that opens its field (a full touch target). Open, it is the field's
+ * heading, as "Promo code" is, with no symbol (owner, 2026-12-17).
+ */
 export const couponOpenLink =
-  "flex min-h-11 w-fit cursor-pointer list-none items-center gap-2 font-sans text-body-sm font-semibold text-copper [&::-webkit-details-marker]:hidden";
+  "flex min-h-11 w-fit cursor-pointer list-none items-center gap-2 font-sans text-body-sm font-semibold text-copper [&::-webkit-details-marker]:hidden group-open/fold:mb-2 group-open/fold:min-h-0 group-open/fold:text-caption group-open/fold:tracking-[0.08em] group-open/fold:text-[var(--ink)] group-open/fold:uppercase";
 
 /**
  * Promo code, gift card and points: the site's one text field (field-box / field-text, QA-51), as

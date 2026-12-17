@@ -32,6 +32,8 @@ import { atLineLimit, lineLimitNote } from "../utils/lineLimit";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import { useAddToCart } from "../hooks/useAddToCart";
 import { useBag } from "../hooks/useBag";
+import { AddIcon } from "@/components/ui/AddIcon";
+import { BagGoalsLoading } from "@/features/promotions/components/BagGoalsLoading";
 import { BundleLinePill } from "@/features/promotions/components/BundleLinePill";
 import {
   CONFETTI_COLORS,
@@ -263,7 +265,9 @@ export function CartSideSheet() {
             // QA-114: the frame shows only around something. With every offer and free delivery
             // reached the rail draws nothing, and the bordered padding stood alone under the title.
             <div className="border-b border-[var(--line)] px-5 py-3 empty:hidden max-[767px]:px-4">
-              <PromotionProgressRail surface="drawer" inset={false} />
+              <BagGoalsLoading>
+                <PromotionProgressRail surface="drawer" inset={false} />
+              </BagGoalsLoading>
             </div>
           ) : null}
           {/* QA-118: the products that complete the offer sit right under the progress steps that ask
@@ -434,7 +438,7 @@ export function CartSideSheet() {
                         {pressed ? (
                           <span aria-hidden="true">✓</span>
                         ) : (
-                          <Plus size={14} strokeWidth={1.6} />
+                          <AddIcon />
                         )}
                       </button>
                     </article>

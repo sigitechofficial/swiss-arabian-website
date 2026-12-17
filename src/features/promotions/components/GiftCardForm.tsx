@@ -95,11 +95,7 @@ export function GiftCardForm({
 
   async function onCheck() {
     const next = code.trim();
-    if (!next) {
-      setBalanceNote(null);
-      setFieldError(t("promotions.giftCard.enterFirst"));
-      return;
-    }
+    if (!next) return;
     setFieldError(null);
     try {
       const result = await balance.mutateAsync(next);
@@ -174,14 +170,13 @@ export function GiftCardForm({
           <BusyLabel busy={Boolean(apply.isPending)} status={t("loyalty.redeem.applying")}>{t("loyalty.redeem.apply")}</BusyLabel>
         </button>
       </form>
-      <button
-        type="button"
-        className={couponCheck}
-        onClick={() => void onCheck()}
-        disabled={busy}
-      >
-        {balance.isPending ? t("checkout.confirmation.checking") : t("promotions.giftCard.checkBalance")}
-      </button>
+      {/* What is left on the card, without using it. Only with a code to check (owner, 2026-12-17: alone
+          under an empty field it said nothing, and answered a tap with an error). */}
+      {code.trim() ? (
+        <button type="button" className={couponCheck} onClick={() => void onCheck()} disabled={busy}>
+          {balance.isPending ? t("checkout.confirmation.checking") : t("promotions.giftCard.checkBalance")}
+        </button>
+      ) : null}
       {balanceNote ? <p className={couponHint}>{balanceNote}</p> : null}
       {fieldError ? (
         <p className={couponError} role="alert">

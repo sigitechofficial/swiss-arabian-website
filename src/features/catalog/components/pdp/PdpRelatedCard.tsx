@@ -3,6 +3,7 @@
 import { useState, type CSSProperties } from "react";
 import { LocaleLink } from "@/lib/i18n/LocaleLink";
 import { AddToBagButton } from "@/features/home/components/landing/AddToBagButton";
+import { useProductDisplayPrice } from "@/features/promotions/hooks/useProductDisplayPrice";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import { bottle } from "@/styles/landingChrome";
 import {
@@ -35,13 +36,18 @@ export function PdpRelatedCard({
   product,
   promotionBadge,
   promotionLabel,
+  promotionPercent,
 }: {
   product: CatalogProduct;
   /** The offer line under the price (discovery `productBadges`), as on collection cards. */
   promotionBadge?: string | null;
   promotionLabel?: string | null;
+  promotionPercent?: number | null;
 }) {
   const t = useShopCopy();
+  // "50% off" on this very price is in the photo's corner (CardCorner): said once.
+  const cornerPercent = useProductDisplayPrice(product)?.promoPercent ?? null;
+  const inCorner = cornerPercent != null && cornerPercent === promotionPercent;
   const [imageFailed, setImageFailed] = useState(false);
   const showImage = Boolean(product.imageUrl) && !imageFailed;
 
@@ -94,7 +100,7 @@ export function PdpRelatedCard({
           {/* One unit: never broken between currency and amount (UAE-G835); this shopper's price (D56). */}
           <ShopperPrice product={product} unavailable={t("cart.unavailable.UNAVAILABLE")} showPercent={false} />
         </p>
-        {promotionBadge && !waiting ? (
+        {promotionBadge && !waiting && !inCorner ? (
           <p className={cardOfferLine} title={promotionLabel || undefined} data-card-offer-line>
             <OfferLineMark />
             <span dir="auto">{promotionBadge}</span>

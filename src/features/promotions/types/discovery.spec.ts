@@ -138,10 +138,10 @@ describe("promo price on cards and the product page (C5 final)", () => {
   });
 
   it("card offer facts for any card list (search, related rows, bag suggestions; gap 37)", () => {
-    expect(cardOfferFor(discovery, "dukhoon")).toEqual({ promotionBadge: "30% off", promotionLabel: "Sale" });
-    expect(cardOfferFor(discovery, "plain")).toEqual({ promotionBadge: null, promotionLabel: "Sale" });
-    expect(cardOfferFor(discovery, "wajd")).toEqual({ promotionBadge: null, promotionLabel: null });
-    expect(cardOfferFor(null, "dukhoon")).toEqual({ promotionBadge: null, promotionLabel: null });
+    expect(cardOfferFor(discovery, "dukhoon")).toEqual({ promotionBadge: "30% off", promotionLabel: "Sale", promotionPercent: 30 });
+    expect(cardOfferFor(discovery, "plain")).toEqual({ promotionBadge: null, promotionLabel: "Sale", promotionPercent: null });
+    expect(cardOfferFor(discovery, "wajd")).toEqual({ promotionBadge: null, promotionLabel: null, promotionPercent: null });
+    expect(cardOfferFor(null, "dukhoon")).toEqual({ promotionBadge: null, promotionLabel: null, promotionPercent: null });
   });
 
   it("C8: a tier badge is shown as the server wrote it", () => {

@@ -4,13 +4,14 @@ import { useMarketCurrency } from "@/features/markets/hooks/useMarketCurrency";
 import { itemPrice } from "../utils/itemPrice";
 
 import { LocaleLink } from "@/lib/i18n/LocaleLink";
-import { Plus } from "lucide-react";
+import { AddIcon } from "@/components/ui/AddIcon";
 import { usePromotionQuickAdd } from "../hooks/usePromotionQuickAdd";
 import {
   cartRecPrice,
   cartRecs,
   cartRecsSwiper,
   cartRecsTitle,
+  roundAdd,
 } from "@/styles/cartChrome";
 
 export function PromotionQuickAdd({
@@ -87,12 +88,13 @@ export function PromotionQuickAdd({
             </div>
             <button
               type="button"
-              className="absolute top-1/2 inset-e-3 z-[1] grid size-8 -translate-y-1/2 cursor-pointer after:absolute after:-inset-1.5 after:rounded-full after:content-[''] place-items-center rounded-full border border-[var(--ink,#241f1b)] bg-white p-0 text-[var(--ink,#241f1b)]! hover:bg-[var(--ink,#241f1b)]! hover:text-white! disabled:cursor-wait disabled:opacity-50"
+              className={`${roundAdd} absolute! top-1/2 inset-e-3 z-[1] -translate-y-1/2`}
               disabled={busy === product.sku}
+              aria-busy={busy === product.sku || undefined}
               aria-label={`${addLabel} ${product.title}`}
               onClick={() => add(product)}
             >
-              <Plus size={14} strokeWidth={1.6} />
+              <AddIcon busy={busy === product.sku} />
             </button>
           </article>
         ))}

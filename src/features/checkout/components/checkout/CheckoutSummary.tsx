@@ -25,6 +25,7 @@ import {
 } from "@/features/promotions";
 import { showsDistinctSize } from "@/features/cart/utils/showsDistinctSize";
 import { useCartStore, type CartLine } from "@/stores/useCartStore";
+import { BagGoalsLoading } from "@/features/promotions/components/BagGoalsLoading";
 import { BundleLinePill } from "@/features/promotions/components/BundleLinePill";
 import { setBundleLinePill } from "@/features/promotions/utils/setBundlePresentation";
 import { useShopLocale } from "@/lib/i18n/ShopLocaleProvider";
@@ -177,7 +178,11 @@ export function CheckoutSummary({
         <GiftWithPurchase snapshot={promoSnapshot} currency={currency} selectable={false} />
       </div>
       </ScrollMoreList>
-      {subtotal != null && subtotal > 0 ? <PromotionProgressRail surface="checkout" /> : null}
+      {subtotal != null && subtotal > 0 ? (
+        <BagGoalsLoading>
+          <PromotionProgressRail surface="checkout" />
+        </BagGoalsLoading>
+      ) : null}
       {leftOutCount > 0 ? (
         <p className={`${checkoutNote} ${checkoutSummaryNote}`}>
           {t("checkout.summary.leftOut", { count: leftOutCount })}

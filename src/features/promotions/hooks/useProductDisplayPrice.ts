@@ -8,7 +8,7 @@ import { useAuthStore } from "@/stores/useAuthStore";
 import { useUiStore } from "@/stores/useUiStore";
 import { promotionKeys } from "../api/promotions.keys";
 import { fetchPromotionDiscovery } from "../api/discovery.service";
-import { promoPriceForProduct, type PromotionDiscovery } from "../types/discovery";
+import { promoForProduct, type ProductPromo, type PromotionDiscovery } from "../types/discovery";
 
 /**
  * Each product's automatic-discount price (contract C5) for THIS shopper, asked for by the product
@@ -25,7 +25,7 @@ import { promoPriceForProduct, type PromotionDiscovery } from "../types/discover
 const DISCOVERY_MAX_PRODUCTS = 48;
 const STALE_MS = 30_000;
 
-type Waiter = { resolve: (promo: number | null) => void; reject: (error: unknown) => void };
+type Waiter = { resolve: (promo: ProductPromo | null) => void; reject: (error: unknown) => void };
 type ShopperContext = { zoneCode: string | null; customerId: string | null; locale: string; contextKey: string };
 type Batch = { client: QueryClient; context: ShopperContext; waiters: Map<string, Waiter[]> };
 
@@ -35,7 +35,7 @@ function settle(batch: Batch, ids: string[], answer: Promise<PromotionDiscovery>
   answer.then(
     (discovery) => {
       for (const id of ids) {
-        const promo = promoPriceForProduct(discovery, id);
+        const promo = promoForProduct(discovery, id);
         for (const waiter of batch.waiters.get(id) ?? []) waiter.resolve(promo);
       }
     },
@@ -93,7 +93,7 @@ function flush(contextKey: string) {
 }
 
 /** One product's promo price, joined with the other products asked for in the same render pass. */
-export function loadProductPromoPrice(client: QueryClient, context: ShopperContext, productId: string): Promise<number | null> {
+export function loadProductPromoPrice(client: QueryClient, context: ShopperContext, productId: string): Promise<ProductPromo | null> {
   return new Promise((resolve, reject) => {
     let batch = batches.get(context.contextKey);
     if (!batch) {
@@ -143,7 +143,7 @@ export function primeProductPromoPrices(
   for (const id of sent) {
     const key = promotionKeys.promoPrice(context.zoneCode, context.customerId, context.locale, id);
     if (client.getQueryState(key)?.status === "success") continue;
-    client.setQueryData(key, promoPriceForProduct(discovery, id));
+    client.setQueryData(key, promoForProduct(discovery, id));
   }
 }
 
@@ -151,15 +151,17 @@ export function primeProductPromoPrices(
 export function useProductPromoPrice(productId: string | null | undefined): number | null {
   const client = useQueryClient();
   const context = useShopperContext();
-  return useQuery(promoQuery(client, context, productId)).data ?? null;
+  return useQuery(promoQuery(client, context, productId)).data?.price ?? null;
 }
 
 /** The price a product shows: list, markdown and automatic discount joined by the one rule. */
 export function useProductDisplayPrice(
   product: (DisplayPriceInput & { id?: string | null }) | null | undefined,
 ): DisplayPrice | null {
-  const promo = useProductPromoPrice(product?.id);
-  return useMemo(() => productDisplayPrice(product, promo), [product, promo]);
+  const client = useQueryClient();
+  const context = useShopperContext();
+  const promo = useQuery(promoQuery(client, context, product?.id)).data ?? null;
+  return useMemo(() => productDisplayPrice(product, promo?.price, promo?.percent), [product, promo]);
 }
 
 /** The display prices of several products (a bundle or mood total), in the same order. */
@@ -169,5 +171,5 @@ export function useProductDisplayPrices(
   const client = useQueryClient();
   const context = useShopperContext();
   const results = useQueries({ queries: products.map((product) => promoQuery(client, context, product?.id)) });
-  return products.map((product, index) => productDisplayPrice(product, results[index]?.data ?? null));
+  return products.map((product, index) => productDisplayPrice(product, results[index]?.data?.price, results[index]?.data?.percent));
 }

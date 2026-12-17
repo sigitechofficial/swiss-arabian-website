@@ -39,7 +39,7 @@ export function StorefrontShell({
           {children}
         </main>
         <SiteFooter />
-        <GiftChoiceHost />
+        <GiftChoiceHost revealOverBag={false} />
       </div>
     );
   }
@@ -56,7 +56,7 @@ export function StorefrontShell({
       </main>
       {beforeFooter}
       <SiteFooter />
-      <GiftChoiceHost />
+      <GiftChoiceHost revealOverBag={false} />
       {/* The bag drawer and search, loaded when first opened (UAE-G840). */}
       <LazyOverlays />
     </div>

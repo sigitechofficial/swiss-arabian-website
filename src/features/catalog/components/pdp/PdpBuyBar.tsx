@@ -38,6 +38,23 @@ export function shouldDockBuyBar(input: {
   return belowFold || scrolledPast;
 }
 
+/**
+ * When the price leaves the button's one line for its own smaller line: by the room inside the button.
+ * A dirham price in English needs about 250px, so it stays on the line (owner, 2026-12-17: it stood
+ * under "Add to bag" in a 344px button); a longer label or price ("Ajouter au panier", "AED 1,250.00") more.
+ */
+const LONG_ADD_LABEL = 24;
+const PRICE_ROW = {
+  short: {
+    price: "@max-[17rem]:basis-full @max-[17rem]:text-center @max-[17rem]:text-caption @max-[17rem]:tracking-normal @max-[17rem]:normal-case",
+    dot: "@max-[17rem]:hidden",
+  },
+  long: {
+    price: "@max-[24rem]:basis-full @max-[24rem]:text-center @max-[24rem]:text-caption @max-[24rem]:tracking-normal @max-[24rem]:normal-case",
+    dot: "@max-[24rem]:hidden",
+  },
+} as const;
+
 export function PdpBuyBar({ product, cartLine, onQuantityChange }: PdpBuyBarProps) {
   const copy = useShopCopy();
   const [status, setStatus] = useState("");
@@ -49,6 +66,8 @@ export function PdpBuyBar({ product, cartLine, onQuantityChange }: PdpBuyBarProp
   // This shopper's unit price (list, markdown, automatic discount: the one rule, D56).
   const unitPrice = useProductDisplayPrice(product);
   const { displayQty, needsAlert } = purchase;
+  const addPrice = unitPrice ? formatMoney(unitPrice.now * Math.max(1, Number(displayQty) || 1), unitPrice.currency) : null;
+  const priceRow = addPrice && copy("addToBag").length + addPrice.length > LONG_ADD_LABEL ? PRICE_ROW.long : PRICE_ROW.short;
 
   useResetOnChange(product.slug, () => {
     setStatus("");
@@ -184,12 +203,12 @@ export function PdpBuyBar({ product, cartLine, onQuantityChange }: PdpBuyBarProp
               {/* One line when the button has room ("ADD TO BAG · ⃃390.00"); in a narrower button
                   (a container query on the button itself, not the screen) the price is its own,
                   smaller second line, never a "· price" broken across two (seen at 343 px). */}
-              {unitPrice ? (
-                <span className="whitespace-nowrap max-[767px]:hidden @max-[24rem]:basis-full @max-[24rem]:text-center @max-[24rem]:text-caption @max-[24rem]:tracking-normal @max-[24rem]:normal-case">
-                  <span className="@max-[24rem]:hidden" aria-hidden="true">
+              {addPrice ? (
+                <span className={`whitespace-nowrap max-[767px]:hidden ${priceRow.price}`}>
+                  <span className={priceRow.dot} aria-hidden="true">
                     {" · "}
                   </span>
-                  {formatMoney(unitPrice.now * Math.max(1, Number(displayQty) || 1), unitPrice.currency)}
+                  {addPrice}
                 </span>
               ) : null}
             </button>

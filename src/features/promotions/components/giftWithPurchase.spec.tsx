@@ -338,6 +338,31 @@ describe("gift with purchase", () => {
     });
   });
 
+  it("never opens by itself with the side bag when the bag offers the gift (owner 2026-12-17: it opened behind it)", () => {
+    const waiting = snapshot({
+      gifts: [
+        {
+          type: "CUSTOMER_CHOICE",
+          promotionCode: "GWP-BAG",
+          status: null,
+          message: null,
+          giftItems: [],
+          choices: [{ sku: "SAMPLE-A", quantity: 1, name: "Rose Sample", imageUrl: null }],
+        },
+      ],
+    });
+    useCartStore.setState({ promotions: waiting, cartId: "cart-1" });
+    useUiStore.getState().setCartOpen(true);
+    const view = render(<GiftChoiceHost revealOverBag={false} />);
+    expect(screen.queryByText("Rose Sample")).toBeNull();
+    view.unmount();
+    // A brand that keeps the reveal over its bag still gets it.
+    render(<GiftChoiceHost />);
+    expect(screen.getByText("Rose Sample")).toBeInTheDocument();
+    useUiStore.getState().setCartOpen(false);
+    useGiftChoiceStore.getState().close();
+  });
+
   it("shows a removed gift instead of adding it", () => {
     render(
       <GiftWithPurchase currency="AED"

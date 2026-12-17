@@ -26,10 +26,10 @@ export function CouponFold({
     return (
       <details className={`${couponBox} group/fold`} data-coupon="" open={open || undefined}>
         <summary className={couponOpenLink}>
-          <span aria-hidden="true" className="text-title leading-none font-light group-open/fold:rotate-45 transition-transform motion-reduce:transition-none">
+          <span aria-hidden="true" className="text-title leading-none font-light group-open/fold:hidden">
             +
           </span>
-          <span className="underline underline-offset-4">{label}</span>
+          <span className="underline underline-offset-4 group-open/fold:no-underline">{label}</span>
         </summary>
         {children}
       </details>

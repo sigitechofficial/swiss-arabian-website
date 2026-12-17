@@ -6,7 +6,7 @@ import { SavedAddressSummary } from "./SavedAddressSummary";
 import { fldSelectLabel, fldSelectRoot, fldSelectTrigger } from "@/styles/checkoutChrome";
 import { useLocaleRouter } from "@/lib/i18n/useLocaleRouter";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
-import { MissThisSwiper } from "@/features/cart/components/MissThisSwiper";
+import { MissThisSlot, MissThisSwiper } from "@/features/cart/components/MissThisSwiper";
 import { FieldErrorsProvider, fieldErrorId } from "./checkout/FieldErrors";
 import {
   checkoutCrumbsList,
@@ -31,6 +31,7 @@ import {
 } from "@/styles/checkoutChrome";
 import { GooglePlacesProvider } from "@/lib/google/GooglePlacesProvider";
 import { CheckoutBilling } from "./checkout/CheckoutBilling";
+import { CheckoutLoading } from "./CheckoutLoading";
 import { CheckoutDelivery } from "./checkout/CheckoutDelivery";
 import { CheckoutPayment } from "./checkout/CheckoutPayment";
 import { CheckoutQuestions } from "./checkout/CheckoutQuestions";
@@ -75,6 +76,7 @@ export function CheckoutPageView() {
     leftOutCount,
     updating,
     missThis,
+    missThisLoading,
     canAddToOrder,
     addFromCheckout,
     currency,
@@ -203,6 +205,8 @@ export function CheckoutPageView() {
                       onAdd={(p) => void addFromCheckout(p)}
                       canAdd={canAddToOrder}
                     />
+                  ) : missThisLoading ? (
+                    <MissThisSlot />
                   ) : null}
 
                   <CheckoutDelivery
@@ -336,6 +340,8 @@ export function CheckoutPageView() {
               />
             </div>
           ) : null}
+
+          {!showLayout && !hasUnavailable && !nothingOrderable && !isEmpty ? <CheckoutLoading /> : null}
 
           {hasUnavailable ? (
             <section className={checkoutEmpty}>

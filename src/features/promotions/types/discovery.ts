@@ -338,6 +338,18 @@ export function promoPriceForProduct(
   return discovery.productBadges.find((item) => item.productId === productId)?.promoPrice ?? null;
 }
 
+/** A product's automatic-discount price with the percentage its offer names (null: no plain percentage). */
+export type ProductPromo = { price: number; percent: number | null };
+
+export function promoForProduct(
+  discovery: PromotionDiscovery | null | undefined,
+  productId: string | null | undefined,
+): ProductPromo | null {
+  const price = promoPriceForProduct(discovery, productId);
+  if (price == null) return null;
+  return { price, percent: discovery?.productBadges.find((item) => item.productId === productId)?.percent ?? null };
+}
+
 /**
  * What a product card shows from its list's discovery: its offer line (with the offer's name). The
  * card's PRICE is not here: every price reads it itself through `useProductDisplayPrice` (D56).
@@ -345,6 +357,8 @@ export function promoPriceForProduct(
 export type CardOffer = {
   promotionBadge: string | null;
   promotionLabel: string | null;
+  /** The percentage the line names; the card leaves the line off when its corner already says it. */
+  promotionPercent?: number | null;
 };
 
 /** A card's offer facts; empty badge rows (a promo price only) give no offer line. */
@@ -356,6 +370,7 @@ export function cardOfferFor(
   return {
     promotionBadge: line?.badge || null,
     promotionLabel: line?.title || null,
+    promotionPercent: line?.percent ?? null,
   };
 }
 
