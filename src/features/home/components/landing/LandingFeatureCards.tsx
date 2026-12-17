@@ -5,6 +5,7 @@ import {
   featureCard,
   featureCardBox,
   featureCardCopy,
+  featureCardCopyBesidePhoto,
   featureCardImage,
   featureCards,
   featureCardsList,
@@ -23,8 +24,9 @@ export type LandingFeatureCardsProps = {
 };
 
 /**
- * A trust box's title (C42). "Since / 1974" is a label and a value: two lines, the value bold.
- * Anything else ("East" + "meets West") is one title in one weight, on one line where it fits.
+ * A trust box's title. Every box has the same shape (owner, 2026-12-18; replaces C42's
+ * "numbers only" rule, which put "Since / 1974" on two lines but "East meets West" on one):
+ * line 1 regular, line 2 bold, each on its own line. A box with one line is one bold title.
  */
 export function trustTitleParts(
   line1: string,
@@ -32,9 +34,8 @@ export function trustTitleParts(
 ): { label: string; value: string } | { title: string } {
   const first = line1.trim();
   const second = (line2 ?? "").trim();
-  if (second && /^[\d.,+%]/.test(second))
-    return { label: first, value: second };
-  return { title: [first, second].filter(Boolean).join(" ") };
+  if (first && second) return { label: first, value: second };
+  return { title: first || second };
 }
 
 export function LandingFeatureCards({ items }: LandingFeatureCardsProps = {}) {
@@ -61,7 +62,12 @@ export function LandingFeatureCards({ items }: LandingFeatureCardsProps = {}) {
           {cards.map((card) => (
             <article key={card.id} className={featureCard}>
               <div className={featureCardBox}>
-                <div className={featureCardCopy}>
+                {/* With a photo the text keeps to its own column, so it never runs under the picture. */}
+                <div
+                  className={
+                    card.image ? featureCardCopyBesidePhoto : featureCardCopy
+                  }
+                >
                   {/* A label, not a heading (SEO audit); styled via data-feature-title. */}
                   {/* Claims the CMS wrote: their own language in a fallback block (B18-1). */}
                   <div data-feature-title>
@@ -73,11 +79,11 @@ export function LandingFeatureCards({ items }: LandingFeatureCardsProps = {}) {
                       );
                       return "value" in parts ? (
                         <>
-                          {parts.label} <br />
-                          <strong>{parts.value}</strong>
+                          <span data-feature-line>{parts.label}</span>
+                          <strong data-feature-line>{parts.value}</strong>
                         </>
                       ) : (
-                        <strong>{parts.title}</strong>
+                        <strong data-feature-line>{parts.title}</strong>
                       );
                     })()}
                     </ContentText>

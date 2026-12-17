@@ -100,21 +100,44 @@ export const heroPlayToggle =
 
 export const featureCards = `${homeTone} py-[clamp(1.25rem,3vw,2rem)]`;
 
+/**
+ * The trust boxes line up as a grid: each box spans two rows (title, text) that it shares with the
+ * boxes beside it (subgrid), so in a row every title starts level and every text starts level,
+ * whichever title or text wraps (owner, 2026-12-18: "this looks uneven").
+ */
 export const featureCardsList =
-  "flex gap-4 max-[1180px]:flex-wrap max-[767px]:gap-2";
+  "grid grid-cols-4 gap-4 max-[1180px]:grid-cols-2 max-[767px]:gap-2";
 
+/*
+ * Trust boxes, design "B2" (owner, 2026-12-18): a warm card with the ingredient photo in its top
+ * end corner, fading into the card in a quarter circle, on every screen size (the owner asked for
+ * the phone's corner on desktop too). Every box has the same shape: line 1 regular, line 2 bold,
+ * then the text; the grid above keeps titles and texts level across a row. The text never runs
+ * under the photo: beside a photo it keeps clear of the corner
+ * (featureCardCopyBesidePhoto).
+ */
 export const featureCard =
-  "w-1/4 rounded-lg bg-[#f7f5f4] max-[1180px]:w-[calc(50%-8px)] max-[767px]:w-[calc(50%-4px)]";
+  "relative row-span-2 grid grid-rows-subgrid gap-y-0 overflow-hidden rounded-lg bg-[#f7f5f4]";
 
 export const featureCardBox =
-  "flex h-full min-h-24 items-center gap-3 rounded-lg px-4 py-3.5 max-[767px]:gap-2.5 max-[767px]:px-3 max-[767px]:py-3";
+  "row-span-2 grid grid-rows-subgrid gap-y-0 px-[18px] py-4 max-[767px]:p-3";
 
-/** Card image: a square thumbnail beside the text, cropped to fill (photo or cut-out). */
+/**
+ * Card photo: a square in the top end corner (88px; 58px on phones), cropped to fill, its white
+ * background melted into the card (multiply) and faded in a quarter circle towards the text.
+ * Right to left, the photo is mirrored so the ingredient still runs off the card's outer edge.
+ */
 export const featureCardImage =
-  "size-[84px] shrink-0 overflow-hidden rounded-md bg-[#efe9e2] max-[767px]:size-14 [&_img]:block [&_img]:size-full [&_img]:object-cover";
+  "pointer-events-none absolute top-0 end-0 size-[88px] max-[767px]:size-[58px] [&_img]:block [&_img]:size-full [&_img]:object-cover [&_img]:object-right [&_img]:mix-blend-multiply [&_img]:[mask-image:radial-gradient(circle_at_100%_0,#000_52%,transparent_76%)] rtl:[&_img]:-scale-x-100";
 
 export const featureCardCopy =
-  "min-w-0 flex-1 rtl:text-right [&_[data-feature-title]]:m-0 [&_[data-feature-title]]:mb-[3px] [&_[data-feature-title]]:font-[family-name:var(--font-display)] [&_[data-feature-title]]:text-sm [&_[data-feature-title]]:leading-5 [&_[data-feature-title]]:font-normal [&_[data-feature-title]]:tracking-[0.02em] [&_[data-feature-title]]:text-[var(--ink,#241f1b)] max-[767px]:[&_[data-feature-title]]:mb-1 max-[767px]:[&_[data-feature-title]]:text-label max-[767px]:[&_[data-feature-title]]:leading-[18px] [&_strong]:font-semibold [&_p]:m-0 [&_p]:text-caption [&_p]:leading-[15px] max-[767px]:[&_p]:text-caption [&_p]:tracking-[0.02em] [&_p]:text-[var(--ink-2,#5b5148)]";
+  "row-span-2 grid min-w-0 grid-rows-subgrid gap-y-1 text-start max-[767px]:gap-y-2 [&_[data-feature-title]]:m-0 [&_[data-feature-title]]:font-[family-name:var(--font-display)] [&_[data-feature-title]]:text-body-sm [&_[data-feature-title]]:leading-5 [&_[data-feature-title]]:font-normal [&_[data-feature-title]]:tracking-[0.02em] [&_[data-feature-title]]:text-[var(--ink,#241f1b)] [&_[data-feature-line]]:block [&_strong]:font-semibold [&_strong]:text-body-lg [&_strong]:leading-6 max-[767px]:[&_strong]:text-body-sm max-[767px]:[&_strong]:leading-5 [&_p]:m-0 [&_p]:text-caption [&_p]:leading-[15px] [&_p]:tracking-[0.02em] [&_p]:text-[var(--ink-2,#5b5148)]";
+
+/**
+ * Text beside a corner photo. Desktop: all of it keeps clear of the 88px corner. Phones: only the
+ * title does; the shorter 58px corner ends above the line of text, which then uses the full width.
+ */
+export const featureCardCopyBesidePhoto = `${featureCardCopy} relative z-10 pe-[66px] max-[767px]:pe-0 max-[767px]:[&_[data-feature-title]]:pe-11`;
 
 /**
  * The home page's one vertical rhythm: every standard home section keeps this same space

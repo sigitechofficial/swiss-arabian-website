@@ -18,7 +18,6 @@
   "components/layout/SearchOverlay.tsx": 1,
   "features/promotions/components/PromotionProgressRail.tsx": 3,
   "styles/cartChrome.ts": 4,
-  "styles/landingChrome.ts": 1,
   "styles/pdpChrome.ts": 7,
   "styles/productCard.ts": 2,
   "styles/siteChrome.ts": 4
