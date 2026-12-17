@@ -29,14 +29,14 @@ import {
 import { MediaImage } from "@/components/ui/MediaImage";
 
 function pieceCardClass(on: boolean, inStock: boolean) {
-  const base =
+  const baseClass =
     "group relative flex h-full flex-col overflow-hidden rounded-2xl border bg-white p-2 transition-[border-color,box-shadow,background-color] duration-200 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-copper/35";
   if (!inStock)
-    return `${base} cursor-not-allowed border-[#241f1b]/10 opacity-50`;
+    return `${baseClass} cursor-not-allowed border-ink/10 opacity-50`;
   if (on) {
-    return `${base} border-copper bg-[#fffaf6] shadow-[0_0_0_1px_#8c4435,0_16px_36px_rgba(140,68,53,0.16)]`;
+    return `${baseClass} border-copper bg-sand shadow-[0_0_0_1px_var(--color-copper),0_16px_36px_rgba(140,68,53,0.16)]`;
   }
-  return `${base} border-[#241f1b]/10 shadow-[0_8px_22px_rgba(60,40,25,0.05)] hover:border-copper/45 hover:shadow-[0_14px_30px_rgba(140,68,53,0.12)]`;
+  return `${baseClass} border-ink/10 shadow-[0_8px_22px_rgba(60,40,25,0.05)] hover:border-copper/45 hover:shadow-[0_14px_30px_rgba(140,68,53,0.12)]`;
 }
 
 /** The card's tick: filled when the card is selected (drawn from the state, not a sibling input). */
@@ -44,7 +44,7 @@ function SelectMark({ on }: { on: boolean }) {
   return (
     <span
       aria-hidden="true"
-      className={`grid size-7 shrink-0 place-items-center rounded-full border shadow-[0_1px_2px_rgba(36,31,27,0.06)] transition-colors ${on ? "border-copper bg-copper text-white" : "border-[#241f1b]/18 bg-white text-transparent"}`}
+      className={`grid size-7 shrink-0 place-items-center rounded-full border shadow-[0_1px_2px_rgba(36,31,27,0.06)] transition-colors ${on ? "border-copper bg-copper text-white" : "border-ink/18 bg-white text-transparent"}`}
     >
       <svg
         viewBox="0 0 16 16"
@@ -151,7 +151,7 @@ export function ProductCompanions({
                         />
                         <span className="flex items-center justify-between gap-2 px-1.5 py-1">
                           <span
-                            className={`text-caption font-bold tracking-[0.08em] uppercase transition-colors ${on ? "text-copper" : "text-[#6f6152]"}`}
+                            className={`text-caption font-bold tracking-[0.08em] uppercase transition-colors ${on ? "text-copper" : "text-sa-secondary"}`}
                           >
                             {label}
                           </span>
@@ -171,7 +171,7 @@ export function ProductCompanions({
                           )}
                         </span>
                         <span className="flex flex-1 flex-col gap-1 px-2 pt-3">
-                          <span className="font-[family-name:var(--font-display)] text-body-lg leading-snug text-[#2a201a]">
+                          <span className="font-[family-name:var(--font-display)] text-body-lg leading-snug text-ink">
                             {product.title}
                           </span>
                           {itemPrice(product, currency) ? (
@@ -184,7 +184,7 @@ export function ProductCompanions({
                       {product.slug ? (
                         <LocaleLink
                           href={`/products/${product.slug}`}
-                          className="mx-2 mt-1.5 mb-1 w-fit text-caption text-[#6f6152] underline underline-offset-[3px] hover:text-copper"
+                          className="mx-2 mt-1.5 mb-1 w-fit text-caption text-sa-secondary underline underline-offset-[3px] hover:text-copper"
                         >
                           {t("promotions.companions.view")}
                         </LocaleLink>

@@ -28,7 +28,7 @@ export function OfferUnavailableView({ unavailable }: { unavailable: OfferUnavai
         </h1>
         {view.redirecting ? null : (
           <>
-            <p className="m-0 text-body text-[var(--ink-2,#5b5148)]">{view.lead}</p>
+            <p className="m-0 text-body text-[var(--ink-2)]">{view.lead}</p>
             <LocaleLink
               className="mt-2 inline-flex min-h-11 w-fit items-center justify-center rounded-full bg-copper px-6 text-label font-semibold tracking-[0.04em] text-white uppercase no-underline hover:bg-copper-deep"
               href="/products"

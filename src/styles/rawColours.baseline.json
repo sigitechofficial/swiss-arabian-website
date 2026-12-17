@@ -60,7 +60,6 @@
   "features/payments/components/PaymentsPageView.tsx": 2,
   "features/promotions/components/OffersForYou.tsx": 41,
   "features/promotions/components/OfferShop.tsx": 22,
-  "features/promotions/components/ProductCompanions.tsx": 6,
   "features/promotions/components/PromotionOffers.tsx": 6,
   "features/promotions/components/PromotionProgressRail.tsx": 22,
   "features/promotions/components/PromotionQuickAdd.tsx": 4,
