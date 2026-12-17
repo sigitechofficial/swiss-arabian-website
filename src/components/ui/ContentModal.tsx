@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useRef, type ReactNode, type RefObject } from "react";
+import { useId, type ReactNode, type RefObject } from "react";
 import { ModalDialog } from "./ModalDialog";
 
 export type ContentModalSize = "sm" | "md" | "lg" | "xl" | "full";
@@ -75,7 +75,6 @@ export function ContentModal({
   children: ReactNode;
 }) {
   const titleId = useId();
-  const closeRef = useRef<HTMLButtonElement>(null);
   const full = size === "full";
   return (
     <ModalDialog
@@ -84,7 +83,7 @@ export function ContentModal({
       dismissible={dismissible}
       labelledBy={title ? titleId : undefined}
       label={title ? undefined : label}
-      initialFocus={initialFocus ?? (dismissible ? closeRef : undefined)}
+      initialFocus={initialFocus ?? (dismissible ? "dialog" : undefined)}
       className={zIndexClass}
     >
       <div
@@ -126,7 +125,6 @@ export function ContentModal({
             )}
             {dismissible ? (
               <button
-                ref={closeRef}
                 type="button"
                 aria-label={closeLabel}
                 onClick={onClose}
@@ -147,7 +145,6 @@ export function ContentModal({
         ) : null}
         {bare && dismissible ? (
           <button
-            ref={closeRef}
             type="button"
             aria-label={closeLabel}
             onClick={onClose}

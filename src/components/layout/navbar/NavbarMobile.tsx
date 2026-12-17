@@ -2,6 +2,7 @@
 
 import { Fragment, useRef, useState, type TransitionEvent } from "react";
 import { LocaleLink } from "@/lib/i18n/LocaleLink";
+import { RoundCloseIcon } from "@/components/ui/RoundCloseIcon";
 import { SideSheet } from "@/components/ui/SideSheet";
 import { useSignInLink } from "@/features/auth/hooks/useSignInLink";
 import { SessionSwitch } from "@/features/auth/components/SessionSwitch";
@@ -33,6 +34,7 @@ import {
   mobileNavTrack,
   primaryNavLinkAccent,
 } from "@/styles/siteChrome";
+import { productTile } from "@/styles/productCard";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import { NavbarMobileFooter } from "./NavbarMobileFooter";
 import { useMenuShowcase } from "../useMenuShowcase";
@@ -45,14 +47,6 @@ function ChevronIcon() {
   return (
     <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
       <path d="M7.5 4.5 13 10l-5.5 5.5" />
-    </svg>
-  );
-}
-
-function CloseIcon() {
-  return (
-    <svg viewBox="0 0 20 20" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
-      <path d="M5 5l10 10M15 5L5 15" />
     </svg>
   );
 }
@@ -90,8 +84,10 @@ function PanelFeatured({ group, onPick }: { group: GroupItem; onPick: () => void
         {products.map((product) => (
           <li key={product.id}>
             <LocaleLink className={mobileNavFeaturedItem} href={`/products/${product.slug}`} onClick={onPick}>
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={product.image} alt="" width={152} height={152} decoding="async" />
+              <span className={`${productTile} aspect-square`}>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={product.image} alt="" width={152} height={152} decoding="async" />
+              </span>
               <span className="text-label font-semibold uppercase">{product.name}</span>
               {product.notes ? <span className="text-caption text-[var(--ink-2)]">{product.notes}</span> : null}
               {hasProductPrice(product) ? (
@@ -108,7 +104,7 @@ function PanelFeatured({ group, onPick }: { group: GroupItem; onPick: () => void
 }
 
 /**
- * The phone menu (the owner, 2026-12-11; desktop's mega menu, made for one hand): close at the top, a search field and the
+ * The phone menu (the owner, 2026-12-11; desktop's mega menu, made for one hand): search and close on one line, the
  * account line, the categories, a category's own panel (back, title, "Shop all", its groups and its
  * best sellers), "Discover", then a quiet block of wishlist, help and the shop's settings.
  */
@@ -157,23 +153,21 @@ export function NavbarMobile({
               <h2 id="mobile-nav-title" className="sr-only">
                 {t("nav.menu")}
               </h2>
-              <span aria-hidden="true" />
+              <button
+                type="button"
+                className={mobileNavSearch}
+                onClick={() => {
+                  close();
+                  chrome.setSearchOpen(true);
+                }}
+              >
+                <SearchIcon />
+                <span className="min-w-0 truncate">{t("search.overlay.placeholder")}</span>
+              </button>
               <button ref={closeRef} type="button" className={mobileNavClose} aria-label={t("nav.closeMenu")} onClick={close}>
-                <CloseIcon />
+                <RoundCloseIcon />
               </button>
             </div>
-
-            <button
-              type="button"
-              className={mobileNavSearch}
-              onClick={() => {
-                close();
-                chrome.setSearchOpen(true);
-              }}
-            >
-              <SearchIcon />
-              <span className="min-w-0 truncate">{t("search.overlay.placeholder")}</span>
-            </button>
 
             <p className={mobileNavAccount}>
               <SessionSwitch
@@ -285,7 +279,7 @@ export function NavbarMobile({
                   </button>
                   <h3 id={`mlabel-${panelGroup.id}`}>{panelGroup.label}</h3>
                   <button type="button" className={mobileNavClose} aria-label={t("nav.closeMenu")} onClick={close}>
-                    <CloseIcon />
+                    <RoundCloseIcon />
                   </button>
                 </div>
                 <ul className={mobileNavSub} role="list">

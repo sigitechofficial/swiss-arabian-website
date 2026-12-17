@@ -1080,11 +1080,15 @@ export function OnsiteDesignView({
         cursor: "pointer",
         background: "transparent",
         color: palette.custom ? layout.closeColor : "currentColor",
-        fontSize: 22,
-        lineHeight: 1,
+        display: "grid",
+        placeItems: "center",
+        padding: 0,
       }}
     >
-      ×
+      {/* Drawn, not the "×" letter: a wide shop font squashed it (owner, 2026-12-17). */}
+      <svg viewBox="0 0 20 20" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" aria-hidden="true">
+        <path d="M5 5l10 10M15 5L5 15" />
+      </svg>
     </button>
   ) : null;
 

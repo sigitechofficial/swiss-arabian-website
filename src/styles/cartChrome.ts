@@ -356,8 +356,11 @@ export const promoGifts = "mt-1 mb-2 flex flex-col gap-3";
 
 export const promoGiftsAwarded = "flex flex-col";
 
-/** Bag drawer: gifts sit in the line gutter instead of the full cart-page card. */
-export const promoGiftsDrawer = "flex flex-col gap-2 px-[22px] py-3";
+/** Bag drawer and the chat's bag: a gift is a bag line and has its own gutter, like the lines above it. */
+export const promoGiftsDrawer = "flex flex-col";
+
+/** A gift notice or "choose your gift" among the bag's lines: in the lines' gutter. */
+export const promoGiftsGutter = "mx-[22px] my-3";
 
 export const giftDrawerLine =
   "grid min-w-0 grid-cols-[56px_minmax(0,1fr)] items-center gap-3 rounded-[12px] border border-[rgb(33_33_33/0.08)] bg-white p-2.5";

@@ -39,6 +39,13 @@ export const trendCard = `group relative isolate [--tile-ground:var(--tile-trend
 const mediaFrame =
   "relative isolate mb-4 aspect-[4/5] max-[767px]:aspect-[5/7] overflow-hidden rounded-[4px] bg-white bg-[image:var(--tile-product,none)] shadow-[0_6px_20px_rgba(60,40,25,0.06)]";
 
+/**
+ * The cards' tile for a small product picture outside a card grid (the menus, search's "New in"): the
+ * same gradient, never a plain white square (owner, 2026-12-17). Give it its own aspect ratio.
+ */
+export const productTile =
+  "relative isolate block overflow-hidden rounded-[4px] bg-white bg-[image:var(--tile-product,none)] [&_img]:size-full [&_img]:object-contain [&_img]:mix-blend-multiply";
+
 export const cardMedia = `${mediaFrame} p-0`;
 
 export const cardMediaInset = `${mediaFrame} p-[20%]`;

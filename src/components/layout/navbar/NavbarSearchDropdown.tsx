@@ -5,6 +5,7 @@ import { useShopCopy } from "@/lib/i18n/useShopCopy";
 
 import { useEffect, useRef, useState } from "react";
 import { LocaleLink } from "@/lib/i18n/LocaleLink";
+import { productTile } from "@/styles/productCard";
 import { optimizedImageUrl } from "@/lib/images/optimizedImageUrl";
 import { usePathname, useRouter } from "next/navigation";
 import { localizeHref } from "@/lib/i18n/localePath";
@@ -276,13 +277,10 @@ export function NavbarSearchDropdown({
                       onClick={close}
                     >
                       {product.imageUrl ? (
-                        // eslint-disable-next-line @next/next/no-img-element
-                        <img
-                          src={optimizedImageUrl(product.imageUrl, 120)}
-                          alt={product.title}
-                          width={120}
-                          height={150}
-                        />
+                        <span className={`${productTile} aspect-[4/5]`}>
+                          {/* eslint-disable-next-line @next/next/no-img-element */}
+                          <img src={optimizedImageUrl(product.imageUrl, 120)} alt="" width={120} height={150} />
+                        </span>
                       ) : null}
                       <span>{product.title}</span>
                     </LocaleLink>

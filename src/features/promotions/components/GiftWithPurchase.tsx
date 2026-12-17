@@ -19,6 +19,7 @@ import {
   promoGiftsAwarded,
   promoGiftsChoose,
   promoGiftsDrawer,
+  promoGiftsGutter,
   promoGiftsPrompt,
   promoGiftsTitle,
 } from "@/styles/cartChrome";
@@ -41,6 +42,8 @@ export function GiftWithPurchase({
   const { awards, catalog } = useGiftAwards(snapshot, currency);
 
   if (!awards.length) return null;
+  // The checkout summary pads its own lines.
+  const gutter = selectable ? promoGiftsGutter : "";
 
   return (
     <div className={surface === "drawer" ? promoGiftsDrawer : promoGifts}>
@@ -49,14 +52,14 @@ export function GiftWithPurchase({
         const key = `${award.promotionCode ?? "gift"}-${index}`;
         if (notice) {
           return (
-            <p className={cartHint} role="status" key={key}>
+            <p className={`${cartHint} ${gutter}`} role="status" key={key}>
               {notice}
             </p>
           );
         }
         if (awaitingGiftChoice(award)) {
           return (
-            <div className={promoGiftsPrompt} key={key}>
+            <div className={`${promoGiftsPrompt} ${gutter}`} key={key}>
               <p className={promoGiftsTitle}>{t("promotions.gift.waiting")}</p>
               <button
                 type="button"

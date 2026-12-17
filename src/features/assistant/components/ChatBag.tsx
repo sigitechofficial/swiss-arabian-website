@@ -52,8 +52,8 @@ export function ChatBag({ accent }: { accent: AccentClass }) {
   return (
     <div data-assistant-bag className="overflow-hidden rounded-xl border border-black/10 bg-white text-xs">
       {/* The drawer's line in a narrower card (about 300px on a phone): less inset and a 60px photo,
-          so the name, prices and bundle pill keep their room. */}
-      <div className="[&>article]:grid-cols-[60px_minmax(0,1fr)] [&>article]:gap-3 [&>article]:px-3 [&>article]:py-3 [&>article:last-of-type]:border-b-0 [&>article>div:first-child]:size-[60px]">
+          so the name, prices and bundle pill keep their room. The free gift too (it sits a level deeper). */}
+      <div className="[&_article]:grid-cols-[60px_minmax(0,1fr)] [&_article]:gap-3 [&_article]:px-3 [&_article]:py-3 [&>article:last-child]:border-b-0 [&>div:last-child_article:last-child]:border-b-0 [&_article>div:first-child]:size-[60px]">
         {orderedLines.map((line) => {
           const image = resolveCatalogImageUrl(line.imageUrl ?? null);
           const href = line.slug ? `/products/${line.slug}` : null;

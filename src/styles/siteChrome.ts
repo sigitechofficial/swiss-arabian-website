@@ -1,4 +1,5 @@
 /** Tailwind stand-ins for the fixed header, mega menu, and footer. */
+import { productTile } from "./productCard";
 
 export const pageContainer =
   "mx-auto w-full max-w-[var(--chrome-content-max,1200px)] px-[var(--chrome-edge,1rem)] min-[1200px]:px-0";
@@ -212,7 +213,8 @@ export const megaProd =
   "group/prod flex min-w-0 flex-col text-inherit no-underline";
 
 export const megaProdMedia =
-  "mb-3 flex aspect-[4/5] items-center justify-center overflow-hidden rounded-[4px] bg-white [&_img]:size-full [&_img]:object-contain [&_img]:object-center [&_img]:transition-transform [&_img]:duration-[350ms] [&_img]:ease-linear group-hover/prod:[&_img]:-translate-y-1";
+  `${productTile} ` +
+  "mb-3 aspect-[4/5] [&_img]:transition-transform [&_img]:duration-[350ms] [&_img]:ease-linear group-hover/prod:[&_img]:-translate-y-1";
 
 export const megaProdName =
   "text-body-sm font-semibold tracking-[0.01em] text-[#241f1b] transition-colors duration-200 group-hover/prod:text-copper";
@@ -277,7 +279,7 @@ export const mobileNav =
   "flex h-full flex-col overflow-y-auto overscroll-contain bg-[var(--cream)] px-[clamp(1.25rem,4vw,2rem)] pt-[max(0.5rem,env(safe-area-inset-top,0px))] pb-[max(1.5rem,env(safe-area-inset-bottom,0px))]";
 
 export const mobileNavHead =
-  "sticky top-0 z-[1] -mx-[clamp(1.25rem,4vw,2rem)] mb-2 flex min-h-14 items-center justify-between bg-[var(--cream)] px-[clamp(1.25rem,4vw,2rem)]";
+  "sticky top-0 z-[1] -mx-[clamp(1.25rem,4vw,2rem)] mb-2 flex min-h-16 shrink-0 items-center gap-2 bg-[var(--cream)] px-[clamp(1.25rem,4vw,2rem)]";
 
 export const mobileNavClose =
   "-me-2.5 inline-flex size-11 cursor-pointer items-center justify-center rounded-full border-0 bg-transparent p-0 text-[var(--ink)] hover:bg-[rgba(42,32,26,0.06)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-copper";
@@ -291,9 +293,9 @@ export const mobileNavLink =
 export const mobileNavPanel =
   "flex h-full flex-col overflow-y-auto overscroll-contain bg-[var(--cream)] px-[clamp(1.25rem,4vw,2rem)] pb-[max(1.5rem,env(safe-area-inset-bottom,0px))]";
 
-/** The search field at the top of the menu: opens the search screen. */
+/** The search field at the top of the menu, on one line with the close button (owner, 2026-12-17): opens the search screen. */
 export const mobileNavSearch =
-  "mt-1 mb-3 flex min-h-11 w-full cursor-pointer items-center gap-2.5 rounded-full border border-[var(--line)] bg-white px-4 text-start text-body-sm text-[var(--ink-2)] [&_svg]:size-4 [&_svg]:shrink-0";
+  "flex min-h-11 min-w-0 flex-1 cursor-pointer items-center gap-2.5 rounded-full border border-[var(--line)] bg-white px-4 text-start text-body-sm text-[var(--ink-2)] [&_svg]:size-4 [&_svg]:shrink-0";
 
 /** Log in · Create account, or Hello, name · My orders. */
 export const mobileNavAccount =
@@ -307,7 +309,7 @@ export const mobileNavFeatured =
   "mt-6 border-t border-[var(--line)] pt-5 [&_h4]:m-0 [&_h4]:mb-3 [&_h4]:text-caption [&_h4]:font-semibold [&_h4]:tracking-[0.1em] [&_h4]:uppercase";
 export const mobileNavFeaturedList = "m-0 grid list-none grid-cols-2 gap-3 p-0";
 export const mobileNavFeaturedItem =
-  "flex flex-col gap-1 text-[var(--ink)] no-underline [&_img]:aspect-square [&_img]:w-full [&_img]:rounded-md [&_img]:bg-white [&_img]:object-contain";
+  "flex flex-col gap-1 text-[var(--ink)] no-underline";
 
 export const mobileNavPanelHead =
   "sticky top-0 z-[1] -mx-[clamp(1.25rem,4vw,2rem)] mb-1 grid min-h-14 grid-cols-[2.75rem_1fr_2.75rem] items-center border-b border-[var(--line)] bg-[var(--cream)] px-[clamp(0.5rem,2vw,1rem)] pt-[env(safe-area-inset-top,0px)] [&_h3]:m-0 [&_h3]:text-center [&_h3]:text-label [&_h3]:font-semibold [&_h3]:tracking-[0.1em] [&_h3]:uppercase";

@@ -192,7 +192,9 @@ export function OnsiteBarView({
         aria-label={t("promo.close")}
         className="absolute end-0 top-1/2 flex size-11 -translate-y-1/2 cursor-pointer items-center justify-center text-lg leading-none"
       >
-        ×
+        <svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" aria-hidden="true">
+          <path d="M5 5l10 10M15 5L5 15" />
+        </svg>
       </button>
     </div>
   );
@@ -257,7 +259,7 @@ function PlainMessage({ message, onDismiss, onCta }: Props) {
 /** A campaign popup in the site's one modal dialog: the design draws its own backdrop and panel. */
 function CampaignModal({ label, onClose, children }: { label: string; onClose: () => void; children: ReactNode }) {
   return (
-    <ModalDialog open onClose={onClose} label={label} className="z-[220]">
+    <ModalDialog open onClose={onClose} label={label} initialFocus="dialog" className="z-[220]">
       {children}
     </ModalDialog>
   );

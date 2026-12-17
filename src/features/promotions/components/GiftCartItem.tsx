@@ -10,14 +10,12 @@ import {
   cartRowMedia,
   cartRowName,
   cartRowPrice,
-  cartRowRemove,
   cartRowTop,
   drawerLine,
   drawerLineBody,
   drawerLineImg,
   drawerLineName,
   drawerLinePrice,
-  drawerLineRemove,
   drawerLineTag,
   drawerLineTop,
 } from "@/styles/cartChrome";
@@ -97,17 +95,29 @@ export function GiftCartItem({
   // bag line like the others on each surface (that surface's own row), with the same parts everywhere:
   // the struck value and "Free", the "Free gift" pill and the quantity.
   const meta = (
-    <p className={`m-0 ${onChange ? "" : "col-span-2"} flex items-center gap-2 text-caption text-[rgb(33_33_33/0.55)]`}>
+    <p className="m-0 flex items-center gap-2 text-caption text-[rgb(33_33_33/0.55)]">
       <span className={drawerLineTag}>{t("checkout.confirmation.freeGift")}</span>
       <span>{t("checkout.confirmation.qty", { qty: line.quantity })}</span>
     </p>
   );
-  // In the gift's own row, where the other lines have "Remove" (owner, 2026-12-17).
-  const change = onChange ? (
-    <button type="button" className={variant === "drawer" ? drawerLineRemove : cartRowRemove} onClick={onChange}>
-      {t("promotions.gift.change")}
-    </button>
-  ) : null;
+  // In the gift's own row, where the other lines have "Remove" (owner, 2026-12-17). One wrapping row: in
+  // a narrow bag (the chat's) the link goes under the quantity, never over it.
+  const changeClass =
+    "relative ms-auto cursor-pointer border-0 bg-transparent p-0 text-caption whitespace-nowrap text-[rgb(33_33_33/0.55)] underline after:absolute after:inset-x-0 after:-inset-y-2.5 after:content-[''] hover:text-[var(--ink)]";
+  const details = (
+    <div className="col-span-2 flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1">
+      {meta}
+      {onChange ? (
+        <button type="button" className={changeClass} onClick={onChange}>
+          {t("promotions.gift.change")}
+        </button>
+      ) : changeHref ? (
+        <LocaleLink href={changeHref} className={changeClass}>
+          {t("promotions.gift.change")}
+        </LocaleLink>
+      ) : null}
+    </div>
+  );
   const image = imageUrl ? (
     // eslint-disable-next-line @next/next/no-img-element
     <img
@@ -128,8 +138,7 @@ export function GiftCartItem({
             <p className={drawerLineName}>{name}</p>
             <GiftPrice list={list} currency={money} className={drawerLinePrice} />
           </div>
-          {meta}
-          {change}
+          {details}
         </div>
       </article>
     );
@@ -144,19 +153,7 @@ export function GiftCartItem({
             <h3 className={colineName}>{name}</h3>
             <GiftPrice list={list} currency={money} className={colinePrice} />
           </div>
-          {changeHref ? (
-            <div className="flex flex-wrap items-center justify-between gap-x-3">
-              {meta}
-              <LocaleLink
-                href={changeHref}
-                className="relative ms-auto text-caption text-[rgb(33_33_33/0.55)] underline after:absolute after:inset-x-0 after:-inset-y-2.5 after:content-[''] hover:text-[var(--ink)]"
-              >
-                {t("promotions.gift.change")}
-              </LocaleLink>
-            </div>
-          ) : (
-            meta
-          )}
+          {details}
         </div>
       </article>
     );
@@ -170,8 +167,7 @@ export function GiftCartItem({
           <h3 className={cartRowName}>{name}</h3>
           <GiftPrice list={list} currency={money} className={cartRowPrice} />
         </div>
-        {meta}
-        {change}
+        {details}
       </div>
     </article>
   );
