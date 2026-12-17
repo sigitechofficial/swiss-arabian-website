@@ -356,9 +356,6 @@ export const promoGifts = "mt-1 mb-2 flex flex-col gap-3";
 
 export const promoGiftsAwarded = "flex flex-col";
 
-/** On the bag page "Change gift" starts where the lines do. */
-export const promoGiftsChangePage = "mx-[22px]";
-
 /** Bag drawer: gifts sit in the line gutter instead of the full cart-page card. */
 export const promoGiftsDrawer = "flex flex-col gap-2 px-[22px] py-3";
 
@@ -379,9 +376,6 @@ export const promoGiftsPrompt =
 
 export const promoGiftsChoose =
   "cursor-pointer rounded-full border-0 bg-[#8c4435]! px-[0.9rem] py-[0.45rem] font-sans! text-caption! font-[650]! text-white!";
-
-export const promoGiftsChange =
-  "inline-flex min-h-11 cursor-pointer items-center self-start border-0 bg-transparent px-0 py-0 text-caption font-[650] text-[#8c4435] [font:inherit]!";
 
 
 

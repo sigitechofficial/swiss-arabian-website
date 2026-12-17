@@ -94,7 +94,7 @@
   "lib/format/marketDate.ts": 1,
   "lib/storefront/MarketTimeZoneProvider.tsx": 1,
   "styles/accountChrome.ts": 72,
-  "styles/cartChrome.ts": 59,
+  "styles/cartChrome.ts": 58,
   "styles/checkoutChrome.ts": 84,
   "styles/landingChrome.ts": 34,
   "styles/pdpChrome.ts": 94,

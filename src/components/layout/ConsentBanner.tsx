@@ -128,32 +128,11 @@ export function ConsentBanner() {
                 </LocaleLink>
               </>
             ) : null}
-            {managing ? null : (
-              <>
-                {" "}
-                {/* Phones: on the words' line, so the two choices share one row (UAE-G833). */}
-                <button
-                  type="button"
-                  onClick={openChoices}
-                  className="inline-flex min-h-11 max-w-full cursor-pointer items-center px-1 text-start align-middle font-medium underline underline-offset-4 sm:hidden"
-                >
-                  {copy("consentManage")}
-                </button>
-              </>
-            )}
           </p>
           {managing ? null : (
-            // Phone: Reject all and Accept all side by side at equal width (Manage choices is on the
-            // words' line above), one above the other when large text needs it (UAE-G873); wider
-            // screens: all three in a row.
-            <div className="shrink-0 gap-2 [display:grid] [grid-template-columns:repeat(auto-fit,minmax(min(100%,9rem),1fr))] [width:100%] sm:items-center sm:[display:flex] sm:[width:auto]">
-              <button
-                type="button"
-                onClick={openChoices}
-                className={`${buttonBase} underline underline-offset-4 max-sm:hidden`}
-              >
-                {copy("consentManage")}
-              </button>
+            // Reject all and Accept all side by side at equal width, one above the other when large text
+            // needs it (UAE-G873); Manage choices under them at every width (owner, 2026-12-17).
+            <div className="shrink-0 gap-x-2 gap-y-1 [display:grid] [grid-template-columns:repeat(auto-fit,minmax(min(100%,9rem),1fr))] [width:100%] max-sm:gap-y-0 sm:[grid-template-columns:repeat(2,minmax(max-content,1fr))] sm:[width:auto]">
               <button
                 type="button"
                 onClick={() => save({ analytics: false, marketing: false })}
@@ -167,6 +146,13 @@ export function ConsentBanner() {
                 className={primary}
               >
                 {copy("consentAccept")}
+              </button>
+              <button
+                type="button"
+                onClick={openChoices}
+                className="min-h-11 cursor-pointer px-3 text-center font-medium underline underline-offset-4 [grid-column:1/-1] [justify-self:center]"
+              >
+                {copy("consentManage")}
               </button>
             </div>
           )}

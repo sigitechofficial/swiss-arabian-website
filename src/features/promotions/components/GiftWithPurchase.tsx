@@ -16,8 +16,6 @@ import {
   cartHint,
   promoGifts,
   promoGiftsAwarded,
-  promoGiftsChange,
-  promoGiftsChangePage,
   promoGiftsChoose,
   promoGiftsDrawer,
   promoGiftsPrompt,
@@ -73,7 +71,7 @@ export function GiftWithPurchase({
         }
         return (
           <div className={promoGiftsAwarded} aria-label={t("promotions.gift.awarded")} key={key}>
-            {award.giftItems.map((gift) => (
+            {award.giftItems.map((gift, giftIndex) => (
               <GiftCartItem
                 key={`${gift.tierId ?? "gift"}-${gift.sku}`}
                 line={gift}
@@ -86,19 +84,14 @@ export function GiftWithPurchase({
                       ? "cart"
                       : "checkout"
                 }
+                // One choice per offer, so one button: on its last gift.
+                onChange={
+                  selectable && canChangeGift(award) && giftIndex === award.giftItems.length - 1
+                    ? () => useGiftChoiceStore.getState().open(giftAwardCode(award))
+                    : null
+                }
               />
             ))}
-            {selectable && canChangeGift(award) ? (
-              <button
-                type="button"
-                className={`${promoGiftsChange} ${surface === "page" ? promoGiftsChangePage : ""}`}
-                onClick={() =>
-                  useGiftChoiceStore.getState().open(giftAwardCode(award))
-                }
-              >
-                {t("promotions.gift.change")}
-              </button>
-            ) : null}
           </div>
         );
       })}

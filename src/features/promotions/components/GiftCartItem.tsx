@@ -10,12 +10,14 @@ import {
   cartRowMedia,
   cartRowName,
   cartRowPrice,
+  cartRowRemove,
   cartRowTop,
   drawerLine,
   drawerLineBody,
   drawerLineImg,
   drawerLineName,
   drawerLinePrice,
+  drawerLineRemove,
   drawerLineTag,
   drawerLineTop,
 } from "@/styles/cartChrome";
@@ -59,6 +61,7 @@ export function GiftCartItem({
   product,
   currency,
   variant = "checkout",
+  onChange = null,
 }: {
   line: PromotionGiftLine;
   product?: GiftCatalogHit | null;
@@ -66,6 +69,8 @@ export function GiftCartItem({
   currency: string | null;
   /** Checkout summary uses the bag-drawer row; cart page uses full `cline`; the bag drawer a compact row. */
   variant?: "checkout" | "cart" | "drawer";
+  /** Opens the gift choices; null when the shopper has no choice. */
+  onChange?: (() => void) | null;
 }) {
   const t = useShopCopy();
   const title = giftCardTitle(line, product, t);
@@ -89,11 +94,17 @@ export function GiftCartItem({
   // bag line like the others on each surface (that surface's own row), with the same parts everywhere:
   // the struck value and "Free", the "Free gift" pill and the quantity.
   const meta = (
-    <p className="m-0 col-span-2 flex items-center gap-2 text-caption text-[rgb(33_33_33/0.55)]">
+    <p className={`m-0 ${onChange ? "" : "col-span-2"} flex items-center gap-2 text-caption text-[rgb(33_33_33/0.55)]`}>
       <span className={drawerLineTag}>{t("checkout.confirmation.freeGift")}</span>
       <span>{t("checkout.confirmation.qty", { qty: line.quantity })}</span>
     </p>
   );
+  // In the gift's own row, where the other lines have "Remove" (owner, 2026-12-17).
+  const change = onChange ? (
+    <button type="button" className={variant === "drawer" ? drawerLineRemove : cartRowRemove} onClick={onChange}>
+      {t("promotions.gift.change")}
+    </button>
+  ) : null;
   const image = imageUrl ? (
     // eslint-disable-next-line @next/next/no-img-element
     <img
@@ -115,6 +126,7 @@ export function GiftCartItem({
             <GiftPrice list={list} currency={money} className={drawerLinePrice} />
           </div>
           {meta}
+          {change}
         </div>
       </article>
     );
@@ -144,6 +156,7 @@ export function GiftCartItem({
           <GiftPrice list={list} currency={money} className={cartRowPrice} />
         </div>
         {meta}
+        {change}
       </div>
     </article>
   );
