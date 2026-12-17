@@ -9,6 +9,9 @@ import { LocaleLink } from "@/lib/i18n/LocaleLink";
 import { formatPriceText } from "@/lib/format/money";
 import { BusyAmount } from "@/components/ui/BusyContent";
 import { MediaImage } from "@/components/ui/MediaImage";
+import { useTakeOneFromBag } from "@/features/cart/hooks/useRemoveBagLine";
+import { useCartStore } from "@/stores/useCartStore";
+import { cardImg, cardMedia, productTile } from "@/styles/productCard";
 import { useOfferProductPrice, useOfferShop, type OfferShopProduct } from "../hooks/useOfferShop";
 import { OfferShopBar } from "./OfferShopBar";
 import { OfferDetailsView, offerHasPiecesToChoose } from "./OfferDetailsView";
@@ -22,6 +25,8 @@ export function OfferShop({ code }: { code: string }) {
   const t = useShopCopy();
   const offer = useOfferShop(code);
   const summaryButtonRef = useRef<HTMLButtonElement | null>(null);
+  const bagLines = useCartStore((state) => state.lines);
+  const takeOneFromBag = useTakeOneFromBag();
   // U115: a failed "add to bag" is also a toast (the line on the page stays). Before the early returns.
   useFailureToast(offer.status === "ready" && offer.addFailed ? offer.shop?.copy.add : null, { inline: true });
   if (offer.status === "loading") return <p>Loading.</p>;
@@ -101,22 +106,39 @@ export function OfferShop({ code }: { code: string }) {
                     : undefined;
                   if (bagPiece) {
                     return (
-                      <li key={`${group.id}:${index}`} className="w-[5.75rem] shrink-0 min-[560px]:w-[7.25rem]" data-in-bag={bagPiece.sku}>
+                      <li key={`${group.id}:${index}`} className="relative w-[5.75rem] shrink-0 min-[560px]:w-[7.25rem]" data-in-bag={bagPiece.sku}>
                         <button
                           type="button"
                           className="relative block w-full cursor-pointer border-0 bg-transparent p-0 text-inherit"
                           onClick={offer.openBag}
                           aria-label={`${bagPiece.name ?? bagPiece.sku}, ${t("bundle.inYourBag")}. ${t("bundle.changeInBag")}`}
                         >
-                          <span className="grid size-[5.75rem] place-items-center overflow-hidden rounded-xl border border-[var(--line)] bg-[var(--brand-surface)] min-[560px]:size-[7.25rem]">
+                          <span className={`${productTile} grid size-[5.75rem] place-items-center min-[560px]:size-[7.25rem]`}>
                             {bagPiece.imageUrl ? (
-                              <MediaImage className="h-full w-full object-contain p-1.5" src={bagPiece.imageUrl} alt="" width={96} height={96} />
+                              <MediaImage className="h-full w-full object-contain" src={bagPiece.imageUrl} alt="" width={96} height={96} />
                             ) : null}
                           </span>
                           <span className="absolute inset-x-1 bottom-1 rounded-full bg-white/90 px-1.5 py-0.5 text-center text-caption leading-tight font-semibold text-[var(--ink)]">
                             {t("bundle.inYourBag")}
                           </span>
                         </button>
+                        {/* A piece already in the bag counts towards the set; it can be taken out here too,
+                            like a chosen piece (owner, 2026-12-18: "no way to remove it"). */}
+                        {bagLineOf(bagLines, bagPiece) ? (
+                          <button
+                            type="button"
+                            className="absolute top-1 end-1 z-[1] grid size-5 cursor-pointer place-items-center rounded-full border-0 bg-white/90 p-0 text-[#1c1917]"
+                            aria-label={t("bundle.removeOne", { name: bagPiece.name ?? bagPiece.sku })}
+                            onClick={() => {
+                              const line = bagLineOf(bagLines, bagPiece);
+                              if (line) takeOneFromBag(line);
+                            }}
+                          >
+                            <svg viewBox="0 0 20 20" className="size-2.5" fill="none" aria-hidden="true">
+                              <path d="M5 5l10 10M15 5 5 15" stroke="currentColor" strokeWidth="1.8" />
+                            </svg>
+                          </button>
+                        ) : null}
                         <p className="m-0 mt-2 line-clamp-2 min-h-[2lh] text-center text-caption leading-snug text-[var(--ink)]">
                           {bagPiece.name ?? bagPiece.sku}
                         </p>
@@ -127,10 +149,10 @@ export function OfferShop({ code }: { code: string }) {
                     <li key={`${group.id}:${index}`} className="w-[5.75rem] shrink-0 min-[560px]:w-[7.25rem]">
                       {chosen ? (
                         <div className="relative">
-                          <span className="grid size-[5.75rem] place-items-center min-[560px]:size-[7.25rem] overflow-hidden rounded-xl bg-[#faf7f2]">
+                          <span className={`${productTile} grid size-[5.75rem] place-items-center min-[560px]:size-[7.25rem]`}>
                             {product?.image ? (
                               <MediaImage
-                                className="h-full w-full object-contain p-1.5"
+                                className="h-full w-full object-contain"
                                 src={product.image}
                                 alt=""
                                 width={96}
@@ -299,10 +321,10 @@ export function OfferShop({ code }: { code: string }) {
                           className="text-inherit no-underline"
                           href={`/products/${product.slug}`}
                         >
-                          <span className="grid aspect-square place-items-center overflow-hidden rounded-2xl bg-white">
+                          <span className={`${cardMedia} block`}>
                             {product.image ? (
                               <MediaImage
-                                className="h-full w-full object-contain p-3"
+                                className={cardImg}
                                 src={product.image}
                                 alt=""
                                 width={240}
@@ -316,10 +338,10 @@ export function OfferShop({ code }: { code: string }) {
                         </LocaleLink>
                       ) : (
                         <div>
-                          <span className="grid aspect-square place-items-center overflow-hidden rounded-2xl bg-white">
+                          <span className={`${cardMedia} block`}>
                             {product.image ? (
                               <MediaImage
-                                className="h-full w-full object-contain p-3"
+                                className={cardImg}
                                 src={product.image}
                                 alt=""
                                 width={240}
@@ -451,5 +473,18 @@ function OfferPiecePrice({ product, currency }: { product: OfferShopProduct; cur
         </s>
       ) : null}
     </p>
+  );
+}
+
+/** The bag line of a piece the offer counts as already in the bag: by its sku (a server line's
+ * variant id), else by its product. */
+function bagLineOf<L extends { variantId: string; productId?: string }>(
+  lines: L[],
+  piece: { sku: string; productId: string | null },
+): L | undefined {
+  const sku = piece.sku.trim().toUpperCase();
+  return (
+    lines.find((line) => line.variantId.trim().toUpperCase() === sku) ??
+    (piece.productId ? lines.find((line) => line.productId === piece.productId) : undefined)
   );
 }

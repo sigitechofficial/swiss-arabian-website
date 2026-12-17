@@ -202,9 +202,15 @@ export function mapDiscoveryOffers(
         .map((line) => line.trim())
         .find((line) => line && !sameOfferCopy(line, title) && !sameOfferCopy(line, headline));
     const spendProgress = progressByCode.get(offer.campaignCode.toUpperCase());
-    const action = offer.destination.path
-      ? { label: offer.details.ctaLabel || t("promo.buildSet"), href: offer.destination.path }
-      : undefined;
+    // The button says where it goes: an offer's own page is where its pieces are chosen (the
+    // server's "Build your bundle" / "Choose your pieces"); a list is its products to shop. Never
+    // "Build a set" for a plain discount (owner, 2026-12-18).
+    const action =
+      offer.destination.kind === "page"
+        ? { label: offer.details.ctaLabel || t("promo.buildSet"), href: offer.destination.path }
+        : offer.destination.kind === "list"
+          ? { label: t("promo.shopOffer"), href: offer.destination.path }
+          : undefined;
     return {
       id: offer.campaignCode,
       tag: t(TAGS[icon]),

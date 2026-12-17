@@ -115,6 +115,7 @@
   "promo.tag.bank": "البنك",
   "promo.tag.clock": "ادفع لاحقاً",
   "promo.buildSet": "اختَر القطع",
+  "promo.shopOffer": "تسوّق العرض",
   "promo.choosePieces": "اختَر القطع",
   "promo.unlocked": "تم فتح العرض",
   "promo.plusTwoMore": {
@@ -3389,5 +3390,6 @@
   "landing.reviews.previous": "المراجعة السابقة",
   "landing.reviews.next": "المراجعة التالية",
   "landing.plans.previous": "الخطة السابقة",
-  "landing.plans.next": "الخطة التالية"
+  "landing.plans.next": "الخطة التالية",
+  "promo.tag.tiers": "أنفق ووفّر"
 }

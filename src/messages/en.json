@@ -113,6 +113,7 @@
   "promo.tag.bank": "Bank",
   "promo.tag.clock": "Pay later",
   "promo.buildSet": "Build a set",
+  "promo.shopOffer": "Shop the offer",
   "promo.choosePieces": "Choose your pieces",
   "promo.toGo": "{amount} to go",
   "promo.toGoProductNotCounted": "{amount} to go. This product does not count toward this offer.",
@@ -3537,7 +3538,7 @@
   "account.verifyPhoneNamed": "Verify {name}",
   "checkout.pay.waitingForCardForm": "Pay is ready once the secure card form has loaded.",
   "checkout.pay.cardFormDidNotLoad": "The card form didn’t load. Try again, or choose another way to pay.",
-  "promo.tag.tiers": "Spend more",
+  "promo.tag.tiers": "Spend & save",
   "promo.tag.code": "Code",
   "market.countryPrompt.close": "Close",
   "promotions.goals.more": {

@@ -217,7 +217,7 @@ describe("bag goals (owner 2026-12-13: free delivery line missing, offer line li
     ];
     api.data = data;
     show("cart");
-    expect(screen.getByText("Spend more")).toBeInTheDocument();
+    expect(screen.getByText("Spend & save")).toBeInTheDocument();
     expect(screen.getByText("\u2066\u20c3175.50\u2069").tagName).toBe("STRONG");
     expect(screen.getByLabelText(/^5% off/)).toHaveAttribute("aria-current", "step");
   });

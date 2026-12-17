@@ -7,13 +7,11 @@ import { setBundleLinePill } from "@/features/promotions/utils/setBundlePresenta
 import { useShopLocale } from "@/lib/i18n/ShopLocaleProvider";
 import { useApplicablePromotions } from "@/features/promotions/hooks/useApplicablePromotions";
 import { useCartStore, type CartLine } from "@/stores/useCartStore";
-import { removeItemOptimistic, setQuantityOptimistic } from "../api/optimisticCart";
+import { setQuantityOptimistic } from "../api/optimisticCart";
+import { isRemoteLine, useRemoveBagLine } from "./useRemoveBagLine";
 import { cartCurrency } from "../utils/cartCurrency";
 
-/** Whether a line is backed by the server cart (edits sync to the API). */
-export function isRemoteLine(line: Pick<CartLine, "remote" | "cartItemId">): boolean {
-  return Boolean(line.remote || line.cartItemId);
-}
+export { isRemoteLine } from "./useRemoveBagLine";
 
 /**
  * The bag as the drawer shows it: lines (bundle sets first), counts, the
@@ -30,7 +28,6 @@ export function useBag() {
   const promotions = useCartStore((s) => s.promotions);
   const cartId = useCartStore((s) => s.cartId);
   const updateLocalQuantity = useCartStore((s) => s.updateQuantity);
-  const removeLocalLine = useCartStore((s) => s.removeLine);
   const offers = useApplicablePromotions().data?.offers ?? [];
 
   // No server quote for these lines yet (a sync in flight, a reload, or a sync that failed): the
@@ -61,13 +58,7 @@ export function useBag() {
     [updateLocalQuantity],
   );
 
-  const removeLine = useCallback(
-    (line: CartLine) => {
-      if (isRemoteLine(line)) removeItemOptimistic(line.variantId);
-      else removeLocalLine(line.variantId);
-    },
-    [removeLocalLine],
-  );
+  const removeLine = useRemoveBagLine();
 
   const orderedLines = lines.length ? bundleLinesFirst(lines, promotions) : [];
   const locale = useShopLocale();

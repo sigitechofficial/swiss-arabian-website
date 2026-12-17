@@ -110,6 +110,7 @@
   "promo.tag.bank": "Banque",
   "promo.tag.clock": "Paiement différé",
   "promo.buildSet": "Composez un coffret",
+  "promo.shopOffer": "Voir l'offre",
   "promo.choosePieces": "Choisissez vos pièces",
   "promo.toGo": "Plus que {amount}",
   "promo.unlocked": "Offre débloquée",
@@ -2896,5 +2897,6 @@
   "landing.reviews.previous": "Avis précédent",
   "landing.reviews.next": "Avis suivant",
   "landing.plans.previous": "Formule précédente",
-  "landing.plans.next": "Formule suivante"
+  "landing.plans.next": "Formule suivante",
+  "promo.tag.tiers": "Dépensez et économisez"
 }
