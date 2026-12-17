@@ -367,6 +367,9 @@ function ReasonStep({ flow }: { flow: AfterSalesFlow }) {
   const group = kind === "return" ? "returnReason" : "exchangeReason";
   return (
     <>
+      {flow.picked.length > 1 ? (
+        <p className="m-0 mb-[16px] text-[14px] leading-[1.5] text-sapil-ink-2">{t("afterSales.flow.reason.perRequest")}</p>
+      ) : null}
       <RadioCardGroup
         name="after-sales-reason"
         aria-labelledby="flow-step-title"

@@ -38,14 +38,6 @@ export async function listCustomerReturns(opts: {
   );
 }
 
-export async function getCustomerReturn(
-  returnRequestId: string,
-): Promise<StorefrontReturnDetailView> {
-  return apiGet<StorefrontReturnDetailView>(
-    `/storefront/customer/returns/${encodeURIComponent(returnRequestId)}`,
-  );
-}
-
 export async function createCustomerReturn(
   orderId: string,
   dto: CreateReturnDto,
@@ -69,14 +61,6 @@ export async function listCustomerExchanges(opts: {
   if (opts.orderId?.trim()) params.set("orderId", opts.orderId.trim());
   return apiGet<StorefrontExchangeListView>(
     `/storefront/customer/exchanges?${params.toString()}`,
-  );
-}
-
-export async function getCustomerExchange(
-  exchangeRequestId: string,
-): Promise<StorefrontExchangeDetailView> {
-  return apiGet<StorefrontExchangeDetailView>(
-    `/storefront/customer/exchanges/${encodeURIComponent(exchangeRequestId)}`,
   );
 }
 
@@ -328,5 +312,25 @@ export async function estimateGuestExchange(
   return apiPost<ExchangeEstimate>(
     `/storefront/exchanges/order/${encodeURIComponent(orderNumber)}/estimate`,
     dto,
+  );
+}
+
+/**
+ * Cancel an own request (while it says `canCancel`). A guest sends the order's proof, as for
+ * creating one.
+ */
+export async function cancelAfterSalesRequest(request: {
+  kind: "return" | "exchange";
+  id: string;
+  guest?: { orderNumber: string; proof: TrackingProof };
+}): Promise<StorefrontReturnDetailView | StorefrontExchangeDetailView> {
+  const id = encodeURIComponent(request.id);
+  if (!request.guest) {
+    return apiPost(`/storefront/customer/${request.kind}s/${id}/cancel`, {});
+  }
+  return apiPost(
+    `/storefront/${request.kind}s/order/${encodeURIComponent(request.guest.orderNumber)}/${id}/cancel`,
+    { ...request.guest.proof },
+    { skipAuth: true },
   );
 }

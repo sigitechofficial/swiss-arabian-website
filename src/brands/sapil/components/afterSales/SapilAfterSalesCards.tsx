@@ -1,8 +1,7 @@
 "use client";
 
 import { useFailureToast } from "@/components/ui/Toaster";
-import { useState } from "react";
-import { useCustomerExchangeDetail, useCustomerReturnDetail } from "@/features/afterSales/hooks/useAfterSales";
+import { useCancelRequest } from "@/features/afterSales/hooks/useCancelRequest";
 import { useExchangeMoney, type ExchangeGuestProof } from "@/features/afterSales/hooks/useExchangeMoney";
 import { useRequestDate } from "@/features/afterSales/hooks/useRequestDate";
 import type {
@@ -15,6 +14,8 @@ import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import { Button, cx } from "../../ui";
 import { StatusPill } from "../account/AccountChrome";
 import { SapilLink } from "../shared/SapilLink";
+import { requestCardFacts, requestCardItems } from "@/features/afterSales/utils/requestCard";
+import { requestProgress } from "@/features/afterSales/utils/requestProgress";
 import { requestUnitCount } from "@/features/afterSales/utils/requestUnits";
 import { orderDisplayNumber } from "@/features/orders/utils/orderDisplayNumber";
 
@@ -106,11 +107,131 @@ function OrderMeta({ orderId, orderNumber, createdAt, itemCount }: { orderId?: s
   );
 }
 
-/** A return request (signed-in customer): status, reason, the latest message, and its items on demand. */
-export function SapilReturnCard({ item, showOrder = true }: { item: StorefrontReturnSummaryView; showOrder?: boolean }) {
+/** Requested → … → refunded / completed (shared requestProgress). Phones name only the current step. */
+function SapilProgress({ request }: { request: StorefrontReturnSummaryView | StorefrontExchangeSummaryView }) {
   const t = useShopCopy();
-  const [open, setOpen] = useState(false);
-  const detail = useCustomerReturnDetail(open ? item.returnRequestId : null);
+  const steps = requestProgress(request);
+  if (!steps) return null;
+  return (
+    <ol className="relative m-0 mt-[16px] flex list-none gap-[6px] p-0 max-600:pb-[24px]" aria-label={t("afterSales.flow.progressLabel")}>
+      {steps.map((step) => (
+        <li key={step.label} className="min-w-0 flex-1" aria-current={step.state === "current" ? "step" : undefined}>
+          <span aria-hidden="true" className={cx("block h-[5px] rounded-full", step.state === "next" ? "bg-sapil-line" : "bg-sapil-accent")} />
+          <span
+            className={cx(
+              "mt-[6px] block text-[12px] leading-[1.3]",
+              step.state === "current" ? "font-[600] text-sapil-ink max-600:absolute max-600:inset-x-0 max-600:bottom-0" : "text-sapil-ink-2 max-600:sr-only",
+            )}
+          >
+            {t(step.label)}
+          </span>
+        </li>
+      ))}
+    </ol>
+  );
+}
+
+function SapilCancelRequest({
+  request,
+  guest,
+}: {
+  request: StorefrontReturnSummaryView | StorefrontExchangeSummaryView;
+  guest?: ExchangeGuestProof;
+}) {
+  const t = useShopCopy();
+  const cancel = useCancelRequest(request, guest);
+  const link = cx(LINK, "min-h-[44px] text-[14px] disabled:opacity-60");
+  return (
+    <>
+      {cancel.error ? (
+        <p role="alert" className="mt-[8px] leading-[1.5] text-sapil-sale">
+          {cancel.error}
+        </p>
+      ) : null}
+      {!cancel.offered ? null : cancel.asking ? (
+        <div role="group" aria-label={t("afterSales.cancel.confirm")} className="mt-[4px] flex flex-wrap items-center gap-x-[20px]">
+          <b className="font-[600] text-sapil-ink">{t("afterSales.cancel.confirm")}</b>
+          <button type="button" className={link} onClick={cancel.confirm} disabled={cancel.cancelling}>
+            {cancel.cancelling ? t("orders.cancel.cancelling") : t("afterSales.cancel.yes")}
+          </button>
+          <button type="button" className={link} onClick={cancel.keep} disabled={cancel.cancelling}>
+            {t("afterSales.cancel.keep")}
+          </button>
+        </div>
+      ) : (
+        <button type="button" className={cx(link, "mt-[4px]")} onClick={cancel.ask}>
+          {t("afterSales.cancel.button")}
+        </button>
+      )}
+    </>
+  );
+}
+
+/** Items, the refusal reason, tracking number and refund: the shared card content (requestCard). */
+function RequestBody({
+  request,
+  about,
+  guest,
+  children,
+}: {
+  request: StorefrontReturnSummaryView | StorefrontExchangeSummaryView;
+  /** Why it was asked and what for. */
+  about: string;
+  guest?: ExchangeGuestProof;
+  children?: React.ReactNode;
+}) {
+  const t = useShopCopy();
+  const items = requestCardItems(request, t);
+  const facts = requestCardFacts(request, t);
+  return (
+    <>
+      <SapilProgress request={request} />
+      {request.latestStatusMessage ? <p className="mt-[10px] text-[14px] leading-[1.5]">{request.latestStatusMessage}</p> : null}
+      {facts.length > 0 ? (
+        <dl className="mt-[6px] flex flex-col gap-[4px] text-[14px]">
+          {facts.map((fact) => (
+            <div key={fact.key} className="flex flex-wrap gap-x-[8px]">
+              <dt className="text-sapil-ink-2">{fact.label}</dt>
+              <dd dir={fact.code ? "ltr" : undefined} className="m-0 min-w-0 font-[600] [overflow-wrap:anywhere]">
+                {fact.value}
+              </dd>
+            </div>
+          ))}
+        </dl>
+      ) : null}
+      {children}
+      <div className="mt-[12px] border-t border-sapil-line pt-[12px] text-[14px] text-sapil-ink-2">
+        {items.length > 0 ? (
+          <ul className="list-none p-0 m-0 mb-[8px] flex flex-col gap-[8px]">
+            {items.map((line) => (
+              <li key={line.key}>
+                <b className="block font-[600] text-sapil-ink">{line.name}</b>
+                {line.detail}
+              </li>
+            ))}
+          </ul>
+        ) : null}
+        <p>{about}</p>
+        {request.customerNote ? (
+          <p className="mt-[4px] [overflow-wrap:anywhere]">{t("afterSales.note", { note: request.customerNote })}</p>
+        ) : null}
+        <SapilCancelRequest request={request} guest={guest} />
+      </div>
+    </>
+  );
+}
+
+/** A return request: status, what there is to tell and its items. `showOrder`: link its order (not on the order's own page). */
+export function SapilReturnCard({
+  item,
+  showOrder = true,
+  guest,
+}: {
+  item: StorefrontReturnSummaryView;
+  showOrder?: boolean;
+  guest?: ExchangeGuestProof;
+}) {
+  const t = useShopCopy();
   return (
     <article className={CARD} data-sapil="return-request">
       <CardHead
@@ -118,38 +239,26 @@ export function SapilReturnCard({ item, showOrder = true }: { item: StorefrontRe
         status={item.status}
         meta={<OrderMeta orderId={showOrder ? item.orderId : undefined} orderNumber={orderDisplayNumber(item)} createdAt={item.createdAt} itemCount={requestUnitCount(item)} />}
       />
-      <p className="mt-[10px] text-[14px]">
-        {afterSalesOptionLabel("returnReason", item.reasonCode, t)} · {afterSalesOptionLabel("returnResolution", item.requestedResolution, t)}
-      </p>
-      {item.latestStatusMessage ? <p className="mt-[4px] text-[14px] leading-[1.5] text-sapil-ink-2">{item.latestStatusMessage}</p> : null}
-      <button type="button" aria-expanded={open} className={cx(LINK, "mt-[12px] text-[14px]")} onClick={() => setOpen((value) => !value)}>
-        {open ? t("afterSales.hideDetails") : t("afterSales.viewDetails")}
-      </button>
-      {open && detail.data ? (
-        <ul className="list-none p-0 mt-[12px] border-t border-sapil-line">
-          {detail.data.items.map((line) => (
-            <li key={line.itemId} className="py-[10px] border-b border-sapil-line last:border-b-0 text-[14px]">
-              <b className="font-[600]">{line.productName ?? line.sku}</b>
-              <span className="block text-sapil-ink-2">
-                {t("orders.qty", { count: line.requestedQty })}
-                {line.variantName ? ` · ${line.variantName}` : ""}
-              </span>
-            </li>
-          ))}
-          {detail.data.customerNote ? (
-            <li className="py-[10px] text-[14px] text-sapil-ink-2">{t("afterSales.note", { note: detail.data.customerNote })}</li>
-          ) : null}
-        </ul>
-      ) : null}
+      <RequestBody
+        request={item}
+        guest={guest}
+        about={`${afterSalesOptionLabel("returnReason", item.reasonCode, t)} · ${afterSalesOptionLabel("returnResolution", item.requestedResolution, t)}`}
+      />
     </article>
   );
 }
 
-/** An exchange request (signed-in customer): as a return, plus the price difference and the replacement order. */
-export function SapilExchangeCard({ item, showOrder = true }: { item: StorefrontExchangeSummaryView; showOrder?: boolean }) {
+/** An exchange request: as a return, plus the price difference and the replacement order. `guest`: the order's proof (tracking page). */
+export function SapilExchangeCard({
+  item,
+  showOrder = true,
+  guest,
+}: {
+  item: StorefrontExchangeSummaryView;
+  showOrder?: boolean;
+  guest?: ExchangeGuestProof;
+}) {
   const t = useShopCopy();
-  const [open, setOpen] = useState(false);
-  const detail = useCustomerExchangeDetail(open ? item.exchangeRequestId : null);
   return (
     <article className={CARD} data-sapil="exchange-request">
       <CardHead
@@ -157,60 +266,18 @@ export function SapilExchangeCard({ item, showOrder = true }: { item: Storefront
         status={item.status}
         meta={<OrderMeta orderId={showOrder ? item.orderId : undefined} orderNumber={orderDisplayNumber(item)} createdAt={item.createdAt} itemCount={requestUnitCount(item)} />}
       />
-      <p className="mt-[10px] text-[14px]">
-        {afterSalesOptionLabel("exchangeReason", item.reasonCode, t)} · {afterSalesOptionLabel("exchangeType", item.exchangeType, t)}
-      </p>
-      {item.latestStatusMessage ? <p className="mt-[4px] text-[14px] leading-[1.5] text-sapil-ink-2">{item.latestStatusMessage}</p> : null}
-      <SapilExchangeMoney exchangeRequestId={item.exchangeRequestId} money={detail.data?.money ?? item.money} />
-      <button type="button" aria-expanded={open} className={cx(LINK, "mt-[12px] text-[14px]")} onClick={() => setOpen((value) => !value)}>
-        {open ? t("afterSales.hideDetails") : t("afterSales.viewDetails")}
-      </button>
-      {open && detail.data ? (
-        <ul className="list-none p-0 mt-[12px] border-t border-sapil-line">
-          {detail.data.items.map((line) => (
-            <li key={line.itemId} className="py-[10px] border-b border-sapil-line last:border-b-0 text-[14px]">
-              <b className="font-[600]">{line.productName ?? line.sku}</b>
-              <span className="block text-sapil-ink-2">
-                {t("orders.qty", { count: line.requestedQty })} → <span dir="ltr">{line.replacementSku}</span>
-                {line.replacementSize ? ` (${line.replacementSize})` : ""}
-              </span>
-            </li>
-          ))}
-          {detail.data.customerNote ? (
-            <li className="py-[10px] border-b border-sapil-line last:border-b-0 text-[14px] text-sapil-ink-2">
-              {t("afterSales.note", { note: detail.data.customerNote })}
-            </li>
-          ) : null}
-          {detail.data.money?.replacementOrderId ? (
-            <li className="py-[10px] text-[14px]">
-              <SapilLink href={`/account/orders/${encodeURIComponent(detail.data.money.replacementOrderId)}`} className={LINK}>
-                {detail.data.money.replacementOrderNumber ?? t("afterSales.viewReplacement")}
-              </SapilLink>
-            </li>
-          ) : null}
-        </ul>
-      ) : null}
-    </article>
-  );
-}
-
-/** A guest's return request (tracking page). */
-export function SapilGuestReturnCard({ item }: { item: StorefrontReturnSummaryView }) {
-  return (
-    <article className={CARD} data-sapil="return-request">
-      <CardHead number={item.returnNumber} status={item.status} meta={<OrderMeta createdAt={item.createdAt} itemCount={requestUnitCount(item)} />} />
-      {item.latestStatusMessage ? <p className="mt-[8px] text-[14px] leading-[1.5] text-sapil-ink-2">{item.latestStatusMessage}</p> : null}
-    </article>
-  );
-}
-
-/** A guest's exchange request, with its price difference (paid with the order's access token). */
-export function SapilGuestExchangeCard({ item, guest }: { item: StorefrontExchangeSummaryView; guest: ExchangeGuestProof }) {
-  return (
-    <article className={CARD} data-sapil="exchange-request">
-      <CardHead number={item.exchangeNumber} status={item.status} meta={<OrderMeta createdAt={item.createdAt} itemCount={requestUnitCount(item)} />} />
-      {item.latestStatusMessage ? <p className="mt-[8px] text-[14px] leading-[1.5] text-sapil-ink-2">{item.latestStatusMessage}</p> : null}
-      <SapilExchangeMoney exchangeRequestId={item.exchangeRequestId} money={item.money} guest={guest} />
+      <RequestBody
+        request={item}
+        guest={guest}
+        about={`${afterSalesOptionLabel("exchangeReason", item.reasonCode, t)} · ${afterSalesOptionLabel("exchangeType", item.exchangeType, t)}`}
+      >
+        <SapilExchangeMoney exchangeRequestId={item.exchangeRequestId} money={item.money} guest={guest} />
+        {!guest && item.replacementOrderId ? (
+          <SapilLink href={`/account/orders/${encodeURIComponent(item.replacementOrderId)}`} className={cx(LINK, "mt-[12px] inline-block text-[14px]")}>
+            {t("afterSales.viewReplacement")}
+          </SapilLink>
+        ) : null}
+      </RequestBody>
     </article>
   );
 }
