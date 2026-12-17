@@ -3,15 +3,15 @@ import { useShopLocale } from "@/lib/i18n/ShopLocaleProvider";
 
 import { useId } from "react";
 import { ContentModal } from "@/components/ui/ContentModal";
-import { ChevronRight } from "lucide-react";
 import { formatMoney } from "@/lib/format/money";
 import { TamaraWidget } from "@/features/checkout/components/TamaraWidget";
-import { tamaraCountry, tamaraLang } from "@/features/checkout/utils/tamara";
+import { tamaraCountry, tamaraFallbackText, tamaraLang } from "@/features/checkout/utils/tamara";
 import type { Translator } from "@/lib/i18n/messages";
 import { linkSlots, TextWithLinks } from "@/lib/i18n/TextWithLinks";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import { useInstalmentPlan, type CustomInstalmentProvider } from "../../hooks/useInstalmentPlan";
 import { TabbyPromoSnippet } from "@/features/payments/tabby/TabbyPromoSnippet";
+import { withinLimits } from "@/features/payments/tabby/tabbyPromo";
 import { useSiteIntegrations } from "@/lib/site/SiteIntegrationsProvider";
 import { useOptionalMarket } from "@/providers/MarketProvider";
 import {
@@ -20,30 +20,20 @@ import {
   payInFour,
 } from "../../utils/instalments";
 import {
-  pdpPay,
   pdpPayAmount,
-  pdpPayBadge,
-  pdpPayBtn,
-  pdpPayBtnMore,
   pdpPayDone,
-  pdpPayEyebrow,
-  pdpPayFoot,
-  pdpPayHead,
   pdpPayHeading,
   pdpPayLede,
+  pdpPayLine,
+  pdpPayLineMore,
   pdpPayMarkTamara,
   pdpPayNote,
-  pdpPayOffer,
   pdpPayPlan,
   pdpPayRing,
   pdpPaySoon,
   pdpPayStep,
   pdpPaySteps,
   pdpPayTitle,
-  pdpPayTop,
-  pdpPayTrack,
-  pdpPayTrackRing,
-  pdpPayTrackStep,
   pdpPayWhen,
 } from "@/styles/pdpChrome";
 
@@ -169,102 +159,67 @@ function PayDialog({
 }
 
 /**
- * Instalments under the price: Tabby's official snippet (only where this
- * market's checkout offers Tabby), then our pay-in-4 card for the other
- * providers the market offers (Tamara). Tamara shows its own widget v2 when it
- * can (see `usesTamaraWidget`), otherwise our schedule dialog.
+ * Pay later, one slim line per provider right above the buy row (owner 2026-12-17): Tabby's official
+ * snippet, then Tamara. Each shows only where this market's checkout offers it.
  */
 export function PdpInstalments({ price, currency }: { price: number; currency: string }) {
   return (
     <>
-      <TabbyPromoSnippet amount={price} currency={currency} source="product" className="mb-3" />
-      <CustomInstalments price={price} currency={currency} />
+      <TabbyPromoSnippet amount={price} currency={currency} source="product" />
+      <TamaraLine price={price} currency={currency} />
     </>
   );
 }
 
-function CustomInstalments({ price, currency }: { price: number; currency: string }) {
+/** Tamara's own widget v2; our matching line, opening our schedule, without a key or when it can't load. */
+function TamaraLine({ price, currency }: { price: number; currency: string }) {
   const t = useShopCopy();
   const plan = useInstalmentPlan(price, currency);
-  const { open, close } = plan;
-  const each = formatMoney(plan.each, currency);
-  const locale = useShopLocale();
+  const lang = tamaraLang(useShopLocale());
   const tamara = useSiteIntegrations().paymentPromos.tamara;
-  const tamaraKey = tamara?.publicKey ?? "";
-  const marketCountry = useOptionalMarket()?.catalogContext?.countryCode;
-  const tamaraWidget = usesTamaraWidget(marketCountry, Boolean(tamara), tamaraKey);
+  const countryCode = useOptionalMarket()?.catalogContext?.countryCode;
+  const publicKey = tamara?.publicKey ?? "";
 
-  // Only providers this market's checkout offers; no row when there are none.
-  if (!plan.available) return null;
+  // Only for amounts the market's Tamara method accepts, as in the bag (QA-77).
+  if (!tamara || !(price > 0) || !withinLimits(price, tamara.minAmount, tamara.maxAmount)) return null;
+
+  const { name, mark } = PROVIDERS.tamara;
+  const line = (
+    <button
+      type="button"
+      className={pdpPayLine}
+      aria-haspopup="dialog"
+      onClick={(event) => plan.openProvider("tamara", event.currentTarget)}
+    >
+      <span className="min-w-0 flex-1">
+        {tamaraFallbackText(price, currency, lang)}{" "}
+        <span className={pdpPayLineMore}>
+          {t("pdp.pay.learnMore")}
+          <span className="sr-only"> {t("pdp.pay.learnMoreAbout", { provider: name })}</span>
+        </span>
+      </span>
+      <span className={mark} aria-hidden="true">{name}</span>
+    </button>
+  );
 
   return (
     <>
-      <section className={pdpPay} aria-label={t("pdp.pay.section")}>
-        <div className={pdpPayHead}>
-          <div className={pdpPayTop}>
-            <div className="min-w-0">
-              <p className={pdpPayEyebrow}>{t("pdp.pay.eyebrow")}</p>
-              <p className={pdpPayOffer}>
-                <TextWithLinks
-                  text={t("pdp.pay.offer", linkSlots(["amount"]))}
-                  links={{ amount: <strong>{each}</strong> }}
-                />
-              </p>
-            </div>
-            <span className={pdpPayBadge}>{t("pdp.pay.zeroInterest")}</span>
-          </div>
-          <ol className={pdpPayTrack} aria-label={t("pdp.pay.schedule")}>
-            {WHEN.map((months, index) => {
-              const { prefix, rest } = whenParts(months, t);
-              return (
-                <li className={pdpPayTrackStep} data-now={index === 0} key={months}>
-                  <PayRing quarters={index + 1} className={pdpPayTrackRing} />
-                  {/* The narrowest phones drop "In" so four labels still fit side by side. */}
-                  <span>
-                    {prefix ? <span className="max-[380px]:hidden">{prefix} </span> : null}
-                    {rest}
-                  </span>
-                </li>
-              );
-            })}
-          </ol>
-        </div>
-        <div className={pdpPayFoot}>
-          {plan.providers.map(({ id: provider }) => {
-            const { name, mark } = PROVIDERS[provider];
-            const button = (
-              <button
-                type="button"
-                className={pdpPayBtn}
-                aria-haspopup="dialog"
-                key={provider}
-                onClick={(event) => plan.openProvider(provider, event.currentTarget)}
-              >
-                <span className={mark}>{name}</span>
-                <span className={pdpPayBtnMore}>
-                  {t("pdp.pay.learnMore")}
-                  {/* Visible text stays in the accessible name ("Tabby Learn more about paying with Tabby"). */}
-                  <span className="sr-only"> {t("pdp.pay.learnMoreAbout", { provider: name })}</span>
-                  <ChevronRight size={14} aria-hidden="true" />
-                </span>
-              </button>
-            );
-            if (provider !== "tamara" || !tamaraWidget) return button;
-            return (
-              <TamaraWidget
-                key={provider}
-                amount={price}
-                currency={currency}
-                lang={tamaraLang(locale)}
-                publicKey={tamaraKey}
-                className="min-w-0 flex-1"
-                fallback={button}
-              />
-            );
-          })}
-        </div>
-      </section>
-      {open ? <PayDialog provider={open} price={price} currency={currency} onClose={close} /> : null}
+      {usesTamaraWidget(countryCode, true, publicKey) ? (
+        // Its height is kept while it loads, so the buy row under it does not move.
+        <TamaraWidget
+          amount={price}
+          currency={currency}
+          lang={lang}
+          publicKey={publicKey}
+          className="min-h-14"
+          fallback={line}
+        />
+      ) : (
+        line
+      )}
+      {plan.open ? (
+        <PayDialog provider={plan.open} price={price} currency={currency} onClose={plan.close} />
+      ) : null}
     </>
   );
 }

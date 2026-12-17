@@ -11,6 +11,7 @@ import { AccountSubscriptionDetailPageView } from "./AccountSubscriptionDetailPa
 import { PAYMENT_RETRY_UNCONFIRMED } from "../utils/subscriptionManagement";
 import { buildSubscriptionMonths } from "../utils/subscriptionMonthlyTracker";
 import type { SubscriptionDetail, SubscriptionPaymentRecovery } from "../types/subscription.types";
+import { aCycle, anAgreement, aPaymentMethod, aQueueItem, aRecovery } from "../testing/subscriptionAnswers";
 
 const apiGet = vi.hoisted(() => vi.fn());
 const apiPost = vi.hoisted(() => vi.fn());
@@ -41,19 +42,11 @@ vi.mock("next/link", () => ({
 }));
 
 function recovery(overrides: Partial<SubscriptionPaymentRecovery> = {}): SubscriptionPaymentRecovery {
-  return {
-    cycleNumber: 2,
-    status: "FAILED",
-    retryEligible: true,
-    customerActionRequired: false,
-    retriesRemaining: null,
-    nextAutomaticRetryAt: null,
-    ...overrides,
-  };
+  return aRecovery({ cycleNumber: 2, status: "FAILED", retryEligible: true, ...overrides });
 }
 
 function agreement(overrides: Partial<SubscriptionDetail> = {}): SubscriptionDetail {
-  return {
+  return anAgreement({
     id: "sub-1",
     planId: "plan",
     planCode: "MONTHLY_65",
@@ -76,14 +69,14 @@ function agreement(overrides: Partial<SubscriptionDetail> = {}): SubscriptionDet
     planStatus: "PUBLISHED",
     billable: true,
     queue: [
-      { variantId: "a", sku: "VPEA107501", position: 1, quantity: 1 },
-      { variantId: "b", sku: "VORA141201", position: 2, quantity: 1 },
+      aQueueItem({ variantId: "a", sku: "VPEA107501", position: 1 }),
+      aQueueItem({ variantId: "b", sku: "VORA141201", position: 2 }),
     ],
     consent: null,
     billingCycles: [
-      { cycleNumber: 1, status: "PAID", sku: "VPEA107501", orderId: "order-1", orderNumber: "UAE-PAID" },
-      { cycleNumber: 2, status: "FAILED", sku: "VORA141201" },
-      { cycleNumber: 3, status: "SKIPPED", sku: "VORA141201" },
+      aCycle({ cycleNumber: 1, status: "PAID", sku: "VPEA107501", orderId: "order-1", orderNumber: "UAE-PAID" }),
+      aCycle({ cycleNumber: 2, status: "FAILED", sku: "VORA141201" }),
+      aCycle({ cycleNumber: 3, status: "SKIPPED", sku: "VORA141201" }),
     ],
     paymentRecovery: recovery(),
     ...overrides,
@@ -96,7 +89,7 @@ function agreement(overrides: Partial<SubscriptionDetail> = {}): SubscriptionDet
       canRetryPayment: retryOffered(overrides.paymentRecovery === undefined ? recovery() : overrides.paymentRecovery),
       ...(overrides.actions ?? {}),
     },
-  };
+  });
 }
 
 function retryOffered(value: SubscriptionPaymentRecovery | null | undefined): boolean {
@@ -141,7 +134,7 @@ describe("subscription payment recovery", () => {
 
   it("shows Retry Payment when the failed cycle is eligible", async () => {
     renderPage();
-    expect(await screen.findByRole("heading", { name: "Payment needed" })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "November payment" })).toBeInTheDocument();
     expect(screen.getByText("This month’s payment didn’t go through, so this month’s box is on hold.")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Retry Payment" })).toBeEnabled();
     expect(trackerMonth(2)).toBeInTheDocument();
@@ -150,13 +143,13 @@ describe("subscription payment recovery", () => {
   it("hides Retry Payment when the backend says it is not eligible", async () => {
     current = agreement({ paymentRecovery: recovery({ retryEligible: false }) });
     renderPage();
-    expect(await screen.findByRole("heading", { name: "Payment needed" })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "November payment" })).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Retry Payment" })).not.toBeInTheDocument();
     cleanup();
     current = agreement({ paymentRecovery: recovery({ status: "NONE", retryEligible: false, cycleNumber: null }) });
     renderPage();
     await screen.findByRole("heading", { name: "Scent Club Monthly" });
-    expect(screen.queryByRole("heading", { name: "Payment needed" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("heading", { name: "November payment" })).not.toBeInTheDocument();
   });
 
   it("words action-required and offers bank authentication only from canAuthenticatePayment", async () => {
@@ -166,8 +159,8 @@ describe("subscription payment recovery", () => {
         customerActionRequired: true,
       }),
       billingCycles: [
-        { cycleNumber: 1, status: "PAID", sku: "VPEA107501", orderId: "order-1", orderNumber: "UAE-PAID" },
-        { cycleNumber: 2, status: "ACTION_REQUIRED", sku: "VORA141201" },
+        aCycle({ cycleNumber: 1, status: "PAID", sku: "VPEA107501", orderId: "order-1", orderNumber: "UAE-PAID" }),
+        aCycle({ cycleNumber: 2, status: "ACTION_REQUIRED", sku: "VORA141201" }),
       ],
     });
     renderPage();
@@ -183,8 +176,8 @@ describe("subscription payment recovery", () => {
         retryEligible: false,
       }),
       billingCycles: [
-        { cycleNumber: 1, status: "PAID", sku: "VPEA107501", orderId: "order-1", orderNumber: "UAE-PAID" },
-        { cycleNumber: 2, status: "PROCESSING", sku: "VORA141201" },
+        aCycle({ cycleNumber: 1, status: "PAID", sku: "VPEA107501", orderId: "order-1", orderNumber: "UAE-PAID" }),
+        aCycle({ cycleNumber: 2, status: "PROCESSING", sku: "VORA141201" }),
       ],
     });
     renderPage();
@@ -200,8 +193,8 @@ describe("subscription payment recovery", () => {
         retryEligible: false,
       }),
       billingCycles: [
-        { cycleNumber: 1, status: "PAID", sku: "VPEA107501", orderId: "order-1", orderNumber: "UAE-PAID" },
-        { cycleNumber: 2, status: "RECONCILIATION_REQUIRED", sku: "VORA141201" },
+        aCycle({ cycleNumber: 1, status: "PAID", sku: "VPEA107501", orderId: "order-1", orderNumber: "UAE-PAID" }),
+        aCycle({ cycleNumber: 2, status: "RECONCILIATION_REQUIRED", sku: "VORA141201" }),
       ],
     });
     renderPage();
@@ -218,8 +211,8 @@ describe("subscription payment recovery", () => {
         retryEligible: false,
       }),
       billingCycles: [
-        { cycleNumber: 1, status: "PAID", sku: "VPEA107501", orderId: "order-1", orderNumber: "UAE-PAID" },
-        { cycleNumber: 2, status: "PAID", sku: "VORA141201" },
+        aCycle({ cycleNumber: 1, status: "PAID", sku: "VPEA107501", orderId: "order-1", orderNumber: "UAE-PAID" }),
+        aCycle({ cycleNumber: 2, status: "PAID", sku: "VORA141201" }),
       ],
     });
     renderPage();
@@ -287,9 +280,9 @@ describe("subscription payment recovery", () => {
     const updated = agreement({
       paymentRecovery: recovery({ status: "NONE", retryEligible: false, cycleNumber: null }),
       billingCycles: [
-        { cycleNumber: 1, status: "PAID", sku: "VPEA107501", orderId: "order-1", orderNumber: "UAE-PAID" },
-        { cycleNumber: 2, status: "PAID", sku: "VORA141201", orderId: "order-2", orderNumber: "UAE-ORDER-2" },
-        { cycleNumber: 3, status: "SKIPPED", sku: "VORA141201" },
+        aCycle({ cycleNumber: 1, status: "PAID", sku: "VPEA107501", orderId: "order-1", orderNumber: "UAE-PAID" }),
+        aCycle({ cycleNumber: 2, status: "PAID", sku: "VORA141201", orderId: "order-2", orderNumber: "UAE-ORDER-2" }),
+        aCycle({ cycleNumber: 3, status: "SKIPPED", sku: "VORA141201" }),
       ],
     });
     apiPost.mockImplementation(async () => {
@@ -297,7 +290,7 @@ describe("subscription payment recovery", () => {
       return updated;
     });
     renderPage();
-    expect(await screen.findByRole("heading", { name: "Payment needed" })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "November payment" })).toBeInTheDocument();
     expect(trackerMonth(2)).toHaveTextContent("Payment failed");
     await confirmRetry();
     await waitFor(() => expect(trackerMonth(2)).toHaveTextContent("UAE-ORDER-2"));
@@ -305,20 +298,20 @@ describe("subscription payment recovery", () => {
     expect(trackerMonth(2)).not.toHaveTextContent("Payment failed");
     expect(trackerMonth(1)).toHaveTextContent("UAE-PAID");
     expect(trackerMonth(3)).toHaveTextContent("Skipped");
-    expect(screen.queryByRole("heading", { name: "Payment needed" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("heading", { name: "November payment" })).not.toBeInTheDocument();
     expect(buildSubscriptionMonths({
       mode: "QUEUE",
       status: "ACTIVE",
       billingEnabled: true,
       nextBillingAt: null,
       queue: [],
-      cycles: [{ cycleNumber: 2, status: "PROCESSING" }],
+      cycles: [aCycle({ cycleNumber: 2, status: "PROCESSING" })],
     })[1]?.payment).toBe("PROCESSING");
   });
 
   it("follows the backend card-replacement permission", async () => {
     current = agreement({
-      paymentMethod: { brand: "visa", last4: "4242", expiryMonth: 12, expiryYear: 2030, status: "ACTIVE" },
+      paymentMethod: aPaymentMethod({ brand: "visa", last4: "4242", expiryMonth: 12, expiryYear: 2030, status: "ACTIVE" }),
       actions: { ...noActions(), canPause: true, canCancel: true, canReplacePaymentMethod: true, canRetryPayment: true },
     });
     renderPage();
@@ -328,7 +321,7 @@ describe("subscription payment recovery", () => {
     cleanup();
 
     current = agreement({
-      paymentMethod: { brand: "visa", last4: "4242", expiryMonth: 12, expiryYear: 2030, status: "ACTIVE" },
+      paymentMethod: aPaymentMethod({ brand: "visa", last4: "4242", expiryMonth: 12, expiryYear: 2030, status: "ACTIVE" }),
       paymentRecovery: recovery({
         status: "PROCESSING",
         retryEligible: false,
@@ -344,7 +337,7 @@ describe("subscription payment recovery", () => {
 
   it("an expired card: shown as expired, the reason given, and changing the card offered instead of a retry", async () => {
     current = agreement({
-      paymentMethod: { brand: null, last4: "0000", expiryMonth: 12, expiryYear: 2026, status: "ACTIVE", expired: true },
+      paymentMethod: aPaymentMethod({ brand: null, last4: "0000", expiryMonth: 12, expiryYear: 2026, status: "ACTIVE", expired: true }),
       paymentRecovery: recovery({ failureReason: "CARD_EXPIRED" }),
       actions: { ...noActions(), canCancel: true, canReplacePaymentMethod: true, canRetryPayment: false },
     });
@@ -360,7 +353,7 @@ describe("subscription payment recovery", () => {
 
   it("says when the customer's retry did not go through (the page alone would not change)", async () => {
     current = agreement({
-      paymentMethod: { brand: "visa", last4: "4242", expiryMonth: 12, expiryYear: 2030, status: "ACTIVE" },
+      paymentMethod: aPaymentMethod({ brand: "visa", last4: "4242", expiryMonth: 12, expiryYear: 2030, status: "ACTIVE" }),
       paymentRecovery: recovery({ failureReason: "CARD_DECLINED" }),
       actions: { ...noActions(), canCancel: true, canReplacePaymentMethod: true, canRetryPayment: true },
     });
@@ -409,7 +402,7 @@ describe("subscription payment recovery", () => {
     });
     renderPage();
     fireEvent.click(await screen.findByRole("button", { name: "Complete payment" }));
-    await waitFor(() => expect(screen.queryByRole("heading", { name: "Payment needed" })).not.toBeInTheDocument());
+    await waitFor(() => expect(screen.queryByRole("heading", { name: "November payment" })).not.toBeInTheDocument());
     expect(apiPost).toHaveBeenNthCalledWith(1, "/storefront/subscriptions/sub-1/payment/authentication", {
       zoneCode: "UAE",
       // D170: only a gateway that runs the bank check on its own page uses it; this page, marked.

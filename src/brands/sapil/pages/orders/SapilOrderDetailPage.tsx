@@ -133,7 +133,7 @@ export function SapilOrderDetailPage({ orderId }: { orderId: string }) {
         </>
       }
       itemsTitle={t("account.odItems", { count: itemCountOf(order.lines) })}
-      lines={orderLines(t, money, order.lines, currency, order.promotions, locale)}
+      lines={orderLines(t, money, order.lines, currency, detail.promotions, locale)}
       totals={totals.rows}
       grandTotal={totals.grandTotal}
       tenders={tenders.rows}

@@ -1,5 +1,5 @@
 {
-  "$comment": "Texts waiting for their translation, per language and message file (\"site\" = src/messages/<lang>.json, \"<brand>:<area>\" = src/brands/<brand>/i18n/messages/<lang>/<area>.json). This is the owner's content list: npm run i18n:check fails on a missing translation that is not listed here, and on a listed one that has been translated (remove it). Never machine-translate shop copy to empty it. Go-live gate: a language served by a production market has an empty list.",
+  "$comment": "Texts waiting for their translation, per language and message file (\"site\" = src/messages/<lang>.json, \"<brand>:<area>\" = src/brands/<brand>/i18n/messages/<lang>/<area>.json). This is the owner's content list: npm run i18n:check fails on a missing translation that is not listed here, and on a listed one that has been translated (remove it). Translations are written with the change that adds or rewords the English (owner, 2026-12-17) and handed to the owner in a review file; a text still waiting is listed here. Go-live gate: a language served by a production market has an empty list.",
   "ar": {
     "site": [
       "pages.faq.description",
@@ -301,7 +301,11 @@
       "afterSales.cancel.confirm",
       "afterSales.cancel.yes",
       "afterSales.cancel.keep",
-      "afterSales.flow.reason.perRequest"
+      "afterSales.flow.reason.perRequest",
+      "subs.emptyActive",
+      "subs.emptyPending",
+      "subs.emptyPaused",
+      "subs.emptyCancelled"
     ],
     "sapil:account": [
       "authSlide1Kicker",
@@ -570,12 +574,6 @@
       "subs.detail.picksHint",
       "subs.detail.surpriseValue",
       "subs.detail.surpriseHint",
-      "subs.detail.onItsWay",
-      "subs.tracker.countDelivered",
-      "subs.tracker.countOnTheWay",
-      "subs.tracker.countSkipped",
-      "subs.tracker.countToCome",
-      "subs.tracker.partSeparator",
       "subs.picks.title",
       "subs.picks.intro",
       "subs.picks.boxesTitle",
@@ -638,7 +636,6 @@
       "subs.card.agreementMissing",
       "subs.card.acceptAgreement",
       "subs.card.agreementDoc",
-      "subs.recovery.titleMonth",
       "subs.payFail.authentication",
       "subs.payFail.declined",
       "subs.payFail.insufficientFunds",
@@ -648,9 +645,6 @@
       "subs.cardFail.authentication",
       "subs.cardFail.declined",
       "subs.cardFail.generic",
-      "subs.tracker.titleYear",
-      "subs.tracker.nothingSent",
-      "subs.tracker.stockNote",
       "subs.manage.skipDateOption",
       "subs.checkout.openSignup",
       "subs.checkout.openSignupUntil",
@@ -738,7 +732,6 @@
       "ui.select.selectedCount",
       "catalog.filters.remove",
       "catalog.filters.clearAll",
-      "catalog.filters.priceChip",
       "catalog.filters.onePrice",
       "catalog.filters.onePriceNoCurrency",
       "catalog.filters.priceChipNoCurrency",
@@ -1052,7 +1045,11 @@
       "afterSales.cancel.confirm",
       "afterSales.cancel.yes",
       "afterSales.cancel.keep",
-      "afterSales.flow.reason.perRequest"
+      "afterSales.flow.reason.perRequest",
+      "subs.emptyActive",
+      "subs.emptyPending",
+      "subs.emptyPaused",
+      "subs.emptyCancelled"
     ]
   }
 }

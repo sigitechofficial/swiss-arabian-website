@@ -516,7 +516,9 @@ export function parseGiftCardTender(raw: unknown): GiftCardTender | null {
   if (!row) return null;
   const maskedCode = asString(row.maskedCode) ?? asString(row.masked_code);
   const usageId = asString(row.usageId) ?? asString(row.usage_id);
+  // The store API names the tendered amount `applied` (GiftCardSnapshotRow).
   const amount =
+    asString(row.applied) ??
     asString(row.amount) ??
     asString(row.appliedAmount) ??
     asString(row.giftCardApplied) ??

@@ -8,6 +8,7 @@ import {
   confirmSubscriptionPaymentMethod,
   startSubscriptionPaymentMethod,
 } from "../api/subscription.api";
+import { aPaymentMethod } from "../testing/subscriptionAnswers";
 
 const apiPost = vi.hoisted(() => vi.fn());
 const confirmSetup = vi.hoisted(() => vi.fn());
@@ -29,13 +30,7 @@ vi.mock("@stripe/react-stripe-js", () => ({
   useElements: () => ({}),
 }));
 
-const current = {
-  brand: "visa",
-  last4: "4242",
-  expiryMonth: 12,
-  expiryYear: 2030,
-  status: "ACTIVE",
-};
+const current = aPaymentMethod();
 
 const agreement = {
   source: "ACCEPTED" as const,

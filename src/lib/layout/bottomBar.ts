@@ -58,3 +58,26 @@ export const ON_BOTTOM_BARS = (base: string) =>
 /** For CSS: a bottom offset that clears the pinned bar, a campaign bar and a card asking on them. */
 export const ABOVE_BOTTOM_BAR = (base: string) =>
   `calc(${base} + var(${VARIABLE}, 0px) + var(${CAMPAIGN_VARIABLE}, 0px) + var(${CARD_VARIABLE}, 0px))`;
+
+/**
+ * The room the floating buttons (the shopping assistant launcher) take at the bottom of the screen,
+ * reported by the launcher while it shows (J-UX5). The page reserves it once, at its end
+ * ({@link FloatingButtonSpace} in each site footer), so the last thing on a page can always be
+ * scrolled clear of the button; no card adds a margin of its own for it.
+ */
+const FLOATING_VARIABLE = "--sa-floating-space";
+
+/** Sets (or clears, with 0) the room the floating buttons take above the bottom of the screen. */
+export function setFloatingButtonSpace(px: number): void {
+  if (typeof document === "undefined") return;
+  const root = document.documentElement;
+  if (px > 0) root.style.setProperty(FLOATING_VARIABLE, `${Math.ceil(px)}px`);
+  else root.style.removeProperty(FLOATING_VARIABLE);
+}
+
+/**
+ * For CSS: the room to keep free at the end of a page: the floating buttons' own room on top of
+ * whatever sits below them (a pinned bar, a campaign bar, a card that asks), the same sum the
+ * button uses to place itself. 0 when nothing floats at the bottom.
+ */
+export const FLOATING_SPACE = ABOVE_BOTTOM_BAR(`var(${FLOATING_VARIABLE}, 0px)`);

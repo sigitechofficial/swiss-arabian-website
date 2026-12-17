@@ -1,3 +1,4 @@
+import { formatMoney } from "@/lib/format/money";
 import { render, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -61,7 +62,7 @@ describe("CartTamaraPromo", () => {
 
   it("shows plain pay-in-4 wording when no public key is set", () => {
     const { container } = renderPromo(252, "AED", tamaraOffered(null));
-    expect(container.textContent).toContain("4 interest-free payments of AED 63.00");
+    expect(container.textContent).toContain(`4 interest-free payments of ${formatMoney(63, "AED")}`);
     expect(document.head.querySelector("script[data-tamara-widget]")).toBeNull();
   });
 
@@ -73,7 +74,7 @@ describe("CartTamaraPromo", () => {
   it("without a known market country, shows the plain wording and loads no widget", () => {
     marketCountry = null;
     const { container } = renderPromo(252, "AED");
-    expect(container.textContent).toContain("4 interest-free payments of AED 63.00");
+    expect(container.textContent).toContain(`4 interest-free payments of ${formatMoney(63, "AED")}`);
     expect(document.head.querySelector("script[data-tamara-widget]")).toBeNull();
   });
 

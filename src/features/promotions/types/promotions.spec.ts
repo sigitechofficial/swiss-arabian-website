@@ -35,6 +35,12 @@ describe("server money formatting", () => {
 });
 
 describe("gift card snapshot helpers", () => {
+  it("reads a gift card's amount as the store API sends it (`applied`)", () => {
+    expect(
+      parseGiftCardTender({ usageId: "u1", maskedCode: "••••G3N4", applied: "100.00", remainingBalance: "0.00" }),
+    ).toMatchObject({ maskedCode: "••••G3N4", amount: "100.00", remainingBalance: "0.00" });
+  });
+
   it("reads tender rows and skips empty objects", () => {
     expect(visibleGiftCards(snapshot)).toEqual([
       {

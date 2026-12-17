@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { buildMonthsFromUpcoming } from "./subscriptionMonthlyTracker";
+import { aCycle } from "../testing/subscriptionAnswers";
 
 const schedule = {
   months: [
@@ -16,14 +17,14 @@ describe("buildMonthsFromUpcoming (D15)", () => {
       queue: [],
       surpriseSchedule: schedule,
       cycles: [
-        { cycleNumber: 1, status: "PAID", periodStart: "2026-11-29T15:30:00.000Z", variantId: "v-abyad", sku: "ABRA040101", orderId: "o1", orderNumber: "URD1-1" },
+        aCycle({ cycleNumber: 1, status: "PAID", periodStart: "2026-11-29T15:30:00.000Z", variantId: "v-abyad", sku: "ABRA040101", orderId: "o1", orderNumber: "URD1-1" }),
         // A skip the backend also lists as upcoming: shown once, from the upcoming list.
-        { cycleNumber: 3, status: "SKIPPED", periodStart: "2027-01-20T15:30:00.000Z" },
+        aCycle({ cycleNumber: 3, status: "SKIPPED", periodStart: "2027-01-20T15:30:00.000Z" }),
       ],
       upcoming: [
         { status: "PAUSED", cycleNumber: null, date: "2026-12-20T15:30:00.000Z", fragrance: null },
         { status: "PAUSED", cycleNumber: null, date: "2027-01-20T15:30:00.000Z", fragrance: null },
-        { status: "UPCOMING", cycleNumber: 2, date: "2027-02-20T15:30:00.000Z", fragrance: { variantId: "v-amaani", productId: "p2", sku: "AMAA107301", name: null } },
+        { status: "UPCOMING", cycleNumber: 2, date: "2027-02-20T15:30:00.000Z", fragrance: { variantId: "v-amaani", productId: "p2", sku: "AMAA107301", name: null, imageUrl: null } },
       ],
       locale: "en",
       timeZone: "Asia/Dubai",
@@ -42,8 +43,8 @@ describe("buildMonthsFromUpcoming (D15)", () => {
     const months = buildMonthsFromUpcoming({
       queue: [],
       surpriseSchedule: schedule,
-      cycles: [{ cycleNumber: 1, status: "PAID", periodStart: "2027-03-31T21:00:00.000Z", variantId: "v-abyad", sku: "ABRA040101", orderId: "o1", orderNumber: "URD1-1" }],
-      upcoming: [{ status: "UPCOMING", cycleNumber: 2, date: "2027-04-30T21:00:00.000Z", fragrance: { variantId: "v-amaani", productId: "p2", sku: "AMAA107301", name: null } }],
+      cycles: [aCycle({ cycleNumber: 1, status: "PAID", periodStart: "2027-03-31T21:00:00.000Z", variantId: "v-abyad", sku: "ABRA040101", orderId: "o1", orderNumber: "URD1-1" })],
+      upcoming: [{ status: "UPCOMING", cycleNumber: 2, date: "2027-04-30T21:00:00.000Z", fragrance: { variantId: "v-amaani", productId: "p2", sku: "AMAA107301", name: null, imageUrl: null } }],
       locale: "en",
       timeZone: "Asia/Dubai",
     });
@@ -54,10 +55,10 @@ describe("buildMonthsFromUpcoming (D15)", () => {
     const months = buildMonthsFromUpcoming({
       queue: [],
       surpriseSchedule: schedule,
-      cycles: [{ cycleNumber: 3, status: "SKIPPED", periodStart: "2027-01-20T15:30:00.000Z" }],
+      cycles: [aCycle({ cycleNumber: 3, status: "SKIPPED", periodStart: "2027-01-20T15:30:00.000Z" })],
       upcoming: [
         { status: "SKIPPED", cycleNumber: 3, date: "2027-01-20T15:30:00.000Z", fragrance: null },
-        { status: "UPCOMING", cycleNumber: 4, date: "2027-02-20T15:30:00.000Z", fragrance: { variantId: "v-amber01", productId: "p3", sku: "AMB1108001", name: null } },
+        { status: "UPCOMING", cycleNumber: 4, date: "2027-02-20T15:30:00.000Z", fragrance: { variantId: "v-amber01", productId: "p3", sku: "AMB1108001", name: null, imageUrl: null } },
       ],
       locale: "en",
       timeZone: "Asia/Dubai",
@@ -76,12 +77,12 @@ describe("box photos (pool picks and fallbacks are not in the plan year)", () =>
       surpriseSchedule: schedule,
       cycles: [
         // Month 1 shipped a fallback that isn't in the year.
-        { cycleNumber: 1, status: "PAID", periodStart: "2026-11-29T15:30:00.000Z", variantId: "v-pool-1", sku: "POOL000001", imageUrl: "https://img/pool-1.png", orderId: "o1", orderNumber: "URD1-1" },
+        aCycle({ cycleNumber: 1, status: "PAID", periodStart: "2026-11-29T15:30:00.000Z", variantId: "v-pool-1", sku: "POOL000001", imageUrl: "https://img/pool-1.png", orderId: "o1", orderNumber: "URD1-1" }),
       ],
       upcoming: [
         { status: "UPCOMING", cycleNumber: 2, date: "2026-12-29T15:30:00.000Z", fragrance: { variantId: "v-pool-2", productId: "pp2", sku: "POOL000002", name: "Oud 07", imageUrl: "https://img/pool-2.png" } },
         // An older backend without photos: the year's photo when the box is in the year.
-        { status: "UPCOMING", cycleNumber: 3, date: "2027-01-29T15:30:00.000Z", fragrance: { variantId: "v-amaani", productId: "p2", sku: "AMAA107301", name: null } },
+        { status: "UPCOMING", cycleNumber: 3, date: "2027-01-29T15:30:00.000Z", fragrance: { variantId: "v-amaani", productId: "p2", sku: "AMAA107301", name: null, imageUrl: null } },
       ],
       locale: "en",
       timeZone: "Asia/Dubai",
@@ -112,7 +113,7 @@ describe("free gift with each box", () => {
         },
       ],
       upcoming: [
-        { status: "UPCOMING", cycleNumber: 2, date: "2026-12-29T15:30:00.000Z", fragrance: { variantId: "v-amaani", productId: "p2", sku: "AMAA107301", name: null } },
+        { status: "UPCOMING", cycleNumber: 2, date: "2026-12-29T15:30:00.000Z", fragrance: { variantId: "v-amaani", productId: "p2", sku: "AMAA107301", name: null, imageUrl: null } },
       ],
       locale: "en",
       timeZone: "Asia/Dubai",
@@ -137,7 +138,7 @@ describe("free gift with each box", () => {
       surpriseSchedule: schedule,
       cycles,
       upcoming: [
-        { status: "UPCOMING", cycleNumber: 14, date: "2028-01-29T20:38:00.000Z", fragrance: { variantId: "v-amaani", productId: "p2", sku: "AMAA107301", name: "Amaani" } },
+        { status: "UPCOMING", cycleNumber: 14, date: "2028-01-29T20:38:00.000Z", fragrance: { variantId: "v-amaani", productId: "p2", sku: "AMAA107301", name: "Amaani", imageUrl: null } },
       ],
       locale: "en",
       timeZone: "Asia/Dubai",
