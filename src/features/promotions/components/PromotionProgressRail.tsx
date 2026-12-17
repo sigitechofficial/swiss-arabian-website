@@ -8,7 +8,7 @@ import { useShopHasOwnText } from "@/lib/i18n/ShopLocaleProvider";
 import { useApplicablePromotions } from "../hooks/useApplicablePromotions";
 import type { ProgressMark, ProgressRailLine } from "../types/promotions";
 import { usePromotionProgressTracking } from "../hooks/usePromotionProgressTracking";
-import { compactProgressView, rewardFill } from "../utils/progressView";
+import { compactProgressView, railTrack, rewardFill } from "../utils/progressView";
 import { PromotionUnlockNote } from "./PromotionUnlockNote";
 import { useMarketCurrency } from "@/features/markets/hooks/useMarketCurrency";
 import { formatMoney } from "@/lib/format/money";
@@ -459,15 +459,18 @@ function RewardRange({
       : mark.detail;
   };
   const idle = tone === "cream" ? "bg-[var(--cream,#faf6ee)]" : "bg-white";
+  // The track runs between the first and last circle centres; the fill is a share of it (R-L31).
+  const track = railTrack(marks.length);
   return (
     <div className="relative mt-3.5 font-sans">
       <span
-        className="absolute top-3 inset-x-0 h-0.5 -translate-y-1/2 rounded-full bg-[#eadfd2]"
+        className="absolute top-[13px] h-0.5 -translate-y-1/2 rounded-full bg-[#eadfd2]"
+        style={{ insetInlineStart: `${track.edge}%`, insetInlineEnd: `${track.edge}%` }}
         aria-hidden="true"
       />
       <span
-        className="absolute top-3 inset-s-0 h-0.5 -translate-y-1/2 rounded-full bg-[#8c4435] transition-[width] duration-500 ease-out"
-        style={{ width: `${fill}%` }}
+        className="absolute top-[13px] h-0.5 -translate-y-1/2 rounded-full bg-[#8c4435] transition-[width] duration-500 ease-out"
+        style={{ insetInlineStart: `${track.edge}%`, width: `${(track.span * fill) / 100}%` }}
         aria-hidden="true"
       />
       <ol className="relative m-0 flex list-none p-0">

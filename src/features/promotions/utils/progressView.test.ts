@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { ProgressMark, PromotionProgressRail } from "../types/promotions";
-import { compactProgressView, rewardFill } from "./progressView";
+import { compactProgressView, railTrack, rewardFill } from "./progressView";
 
 const rail = (patch: Partial<PromotionProgressRail>): PromotionProgressRail => ({
   primary: null,
@@ -77,10 +77,29 @@ describe("an unlocked free gift (QA-128)", () => {
 });
 
 describe("rewardFill", () => {
-  it("moves between mark centres in step with the amount spent", () => {
-    const marks = [mark("current", { threshold: "100", amountRemaining: "50" }), mark("next", { threshold: "200" })];
-    expect(rewardFill(marks)).toBe(12.5);
-    expect(rewardFill([mark("complete", { threshold: "100" }), mark("complete", { threshold: "200" })])).toBe(100);
+  const tiers = (states: Array<ProgressMark["state"]>, remaining?: string) =>
+    states.map((state, index) =>
+      mark(state, { threshold: String((index + 1) * 100), ...(state === "current" && remaining ? { amountRemaining: remaining } : {}) }),
+    );
+
+  it("is 0 before the first step and at its end once every step is reached", () => {
+    expect(rewardFill(tiers(["current", "next"], "50"))).toBe(0);
+    expect(rewardFill(tiers(["complete", "complete"]))).toBe(100);
     expect(rewardFill([mark("current")])).toBe(0);
+  });
+
+  it("stops at the circle reached, never past it (review R-L31), for 2, 3 and 4 steps", () => {
+    // Step 1 just reached: the fill ends on circle 1 exactly.
+    expect(rewardFill(tiers(["complete", "current"], "100"))).toBe(0);
+    expect(rewardFill(tiers(["complete", "current", "next"], "100"))).toBe(0);
+    // Halfway from step 2 to step 3 of 3: halfway along the second gap.
+    expect(rewardFill(tiers(["complete", "complete", "current"], "50"))).toBe(75);
+    // Step 2 of 4 reached exactly: one third of the track.
+    expect(rewardFill(tiers(["complete", "complete", "current", "next"], "100"))).toBeCloseTo(100 / 3);
+  });
+
+  it("puts the track between the first and last circle centres", () => {
+    expect(railTrack(2)).toEqual({ edge: 25, span: 50 });
+    expect(railTrack(4)).toEqual({ edge: 12.5, span: 75 });
   });
 });

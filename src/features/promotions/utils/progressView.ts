@@ -67,15 +67,26 @@ export function compactProgressView(progress: PromotionProgressRail | null | und
 }
 
 /**
- * Where the reward range's fill ends (0–100): each mark sits at the centre of
- * its slot (the last at the end), and the fill moves between them in step with
- * the amount spent towards the next one.
+ * Where a rail's track starts and ends, in percent of the row: each step is an equal column with
+ * its circle centred, so the track runs from the first circle's centre to the last one's and never
+ * past them (one shared rule for both brands, review R-L31/R-L32).
+ */
+export function railTrack(count: number): { edge: number; span: number } {
+  const steps = Math.max(1, count);
+  const edge = 50 / steps;
+  return { edge, span: 100 - 2 * edge };
+}
+
+/**
+ * How far along the track (0–100) the shopper is: step i sits at i / (steps − 1) of the track, the
+ * last step at its end, and the fill moves between them in step with the amount spent towards the
+ * next one. Before the first step it is 0 (the first circle is marked current).
  */
 export function rewardFill(marks: ProgressMark[]): number {
   const thresholds = marks.map((mark) => Number(mark.threshold));
   const count = marks.length;
-  if (!count || thresholds.some((value) => !Number.isFinite(value) || value <= 0)) return 0;
-  const center = (index: number) => ((index + 0.5) / count) * 100;
+  if (count < 2 || thresholds.some((value) => !Number.isFinite(value) || value <= 0)) return 0;
+  const at = (index: number) => (index / (count - 1)) * 100;
   const next = marks.find((mark) => mark.state === "current" && mark.threshold != null && mark.amountRemaining != null);
   let current = 0;
   if (next) {
@@ -86,19 +97,14 @@ export function rewardFill(marks: ProgressMark[]): number {
     const done = [...marks].reverse().find((mark) => mark.state === "complete");
     current = Number(done?.threshold) || 0;
   }
-  if (!Number.isFinite(current) || current <= 0) return 0;
+  if (!Number.isFinite(current) || current <= thresholds[0]) return 0;
   if (current >= thresholds[count - 1]) return 100;
-  let previousAmount = 0;
-  let previousAt = 0;
-  for (let index = 0; index < count; index += 1) {
-    const at = index === count - 1 ? 100 : center(index);
+  for (let index = 1; index < count; index += 1) {
     if (current <= thresholds[index]) {
-      const span = thresholds[index] - previousAmount;
-      const ratio = span <= 0 ? 1 : (current - previousAmount) / span;
-      return previousAt + (at - previousAt) * ratio;
+      const span = thresholds[index] - thresholds[index - 1];
+      const ratio = span <= 0 ? 1 : (current - thresholds[index - 1]) / span;
+      return at(index - 1) + (at(index) - at(index - 1)) * ratio;
     }
-    previousAmount = thresholds[index];
-    previousAt = at;
   }
   return 100;
 }
