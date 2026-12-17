@@ -6342,6 +6342,18 @@ export interface components {
         StorefrontAddWishlistItemDto: {
             productId: string;
         };
+        StorefrontAppliedOfferDto: {
+            /** @description What it took off (merchandise or delivery); "0.00" for a gift. */
+            amount: string;
+            code: string;
+            /** @description The name in the answer's language. */
+            label: string;
+            /** @description The name in every language (`{ en, ar, … }`). */
+            labels: {
+                [key: string]: string;
+            };
+            level: string;
+        };
         StorefrontBagAddOnsViewDto: {
             /** @description The most an add-on may cost for this bag; null = no add-ons */
             addOnPriceCeiling: string | null;
@@ -6517,6 +6529,69 @@ export interface components {
             subject: string;
             zoneCode?: string;
         };
+        StorefrontCustomerOrderDetailDto: {
+            cancellationWindow: components["schemas"]["StorefrontCancellationWindowDto"] | null;
+            order: components["schemas"]["StorefrontCustomerOrderDto"];
+            /** @description The order's refunds, newest first. */
+            refunds: components["schemas"]["StorefrontCustomerRefundDto"][];
+            /** @description D51: the subscription this order is a box of (null for shop orders). */
+            subscription: components["schemas"]["StorefrontOrderSubscriptionDto"] | null;
+        };
+        StorefrontCustomerOrderDto: {
+            addresses: components["schemas"]["StorefrontOrderAddressDto"][];
+            /** @description The offers the order got, named as when it was placed. */
+            appliedOffers: components["schemas"]["StorefrontAppliedOfferDto"][];
+            cartId: string | null;
+            checkoutSessionId: string | null;
+            created: boolean;
+            /** Format: date-time */
+            createdAt: string;
+            currency: string;
+            customer: components["schemas"]["StorefrontOrderCustomerDto"];
+            /** @description Where the order is for its customer, its parcels included (UAE-G460). */
+            customerState: components["schemas"]["StorefrontCustomerOrderStateDto"];
+            /**
+             * Format: date-time
+             * @description "Delivered on": the order's own delivery fact; null until delivered (J8).
+             */
+            deliveredAt: string | null;
+            /** @description The number to show: the Shopify order name for imported orders, else orderNumber. */
+            displayNumber: string | null;
+            /**
+             * @deprecated
+             * @description Old fulfilment status; use customerState.
+             */
+            fulfillmentStatus: string;
+            guestTracking?: components["schemas"]["StorefrontOrderGuestTrackingDto"] | null;
+            lines: components["schemas"]["StorefrontOrderLineDto"][];
+            metadata?: {
+                [key: string]: unknown;
+            } | null;
+            orderId: string;
+            orderNumber: string | null;
+            paymentStatus: string;
+            /** @description The order's offers per line in the bag's promotion snapshot shape (lineAllocations keyed by orderLineId), frozen when it was placed. The bag's own snapshot type describes it. */
+            promotions: {
+                [key: string]: unknown;
+            };
+            /** @description Whether the order confirmation is emailed (D140). Absent when not asked. */
+            receiptEmail?: {
+                willSend?: boolean;
+            };
+            selectedDeliveryMethod: components["schemas"]["StorefrontOrderDeliveryMethodDto"] | null;
+            selectedPaymentMethod: components["schemas"]["StorefrontOrderPaymentMethodDto"] | null;
+            shipments: components["schemas"]["StorefrontOrderShipmentDto"][];
+            /** @description Present only when the stored snapshot proves a verified employee purchase. */
+            staffPurchase?: components["schemas"]["StorefrontStaffPurchaseDto"] | null;
+            /**
+             * @deprecated
+             * @description Old order status; use customerState.
+             */
+            status: string;
+            taxDisplay: components["schemas"]["StorefrontTaxDisplayDto"];
+            timeline: components["schemas"]["StorefrontOrderTimelineDto"][];
+            totals: components["schemas"]["StorefrontOrderTotalsDto"];
+        };
         StorefrontCustomerOrderStateDto: {
             /** @description Still under way (the orders list "active" group). */
             active: boolean;
@@ -6554,6 +6629,32 @@ export interface components {
             status: string;
             subscription: components["schemas"]["StorefrontOrderSubscriptionDto"] | null;
             total: string;
+        };
+        StorefrontCustomerRefundDto: {
+            /** Format: date-time */
+            completedAt: string | null;
+            currency: string;
+            parts: components["schemas"]["StorefrontCustomerRefundPartDto"][];
+            refundId: string;
+            refundNumber: string;
+            refundedAmount: string;
+            requestedAmount: string;
+            /** Format: date-time */
+            requestedAt: string;
+            state: components["schemas"]["StorefrontRefundState"];
+        };
+        StorefrontCustomerRefundPartDto: {
+            amount: string;
+            cardLast4: string | null;
+            currency: string;
+            giftCardMaskedCode: string | null;
+            /** @description Label in the order's language. */
+            label: string;
+            /** @description D201: how the original payment was made; never a gateway. */
+            paidWith: string | null;
+            points: string | null;
+            state: components["schemas"]["StorefrontRefundPartState"];
+            type: components["schemas"]["StorefrontRefundPartType"];
         };
         StorefrontExchangeDifferencePaymentDto: {
             /** @description Cancel URL. Same rule as returnUrl. */
@@ -6995,6 +7096,61 @@ export interface components {
              */
             siteMarketCode?: Record<string, never> | null;
         };
+        StorefrontMySubscriptionDto: {
+            /** @example 199.00 */
+            amount: string;
+            audience: components["schemas"]["StorefrontSubscriptionAudience"] | null;
+            billingEnabled: boolean;
+            /**
+             * Format: date-time
+             * @description When the agreement was cancelled or expired.
+             */
+            cancelledAt: string | null;
+            currencyCode: string;
+            /** @description The customer address the boxes go to. */
+            customerAddressId: string | null;
+            discount: components["schemas"]["StorefrontSubscriptionDiscountDto"] | null;
+            id: string;
+            imageUrl: string | null;
+            intervalCount: number;
+            intervalUnit: string;
+            /** @example 199.00 */
+            monthlyTotal: string;
+            /**
+             * Format: date-time
+             * @description The billing day; while paused it keeps the day only. Show nextChargeAt.
+             */
+            nextBillingAt: string | null;
+            /**
+             * Format: date-time
+             * @description What screens show as the next charge (after a pause ends; null for an open-ended pause).
+             */
+            nextChargeAt: string | null;
+            planCode: string;
+            planId: string;
+            /** @description The plan's name in the page's language, else English. */
+            planName: string | null;
+            planStatus: string;
+            planVersionId: string;
+            /** Format: date-time */
+            registeredAt: string;
+            selectionMode: components["schemas"]["StorefrontSubscriptionSelectionMode"];
+            /** @example 199.00 */
+            shippingAmount: string;
+            shippingMode: string;
+            status: components["schemas"]["StorefrontSubscriptionStatus"];
+            versionNumber: number;
+        };
+        StorefrontMySubscriptionsDto: {
+            /**
+             * Format: date-time
+             * @description "Now" for this customer (their clock): "next charge in N days" is measured from it.
+             */
+            clockNow: string;
+            items: components["schemas"]["StorefrontMySubscriptionDto"][];
+            /** @description QA test clocks: the customer's clock (null on real time). */
+            testClock: components["schemas"]["StorefrontSubscriptionTestClockDto"] | null;
+        };
         StorefrontNamedFileDto: {
             name: string;
             url: string;
@@ -7023,6 +7179,24 @@ export interface components {
         };
         /** @enum {string} */
         StorefrontOrderAction: "PAY" | "TRACK" | "VIEW";
+        StorefrontOrderAddressDto: {
+            address1: string | null;
+            addressType: string;
+            city: string | null;
+            countryCode: string | null;
+            fullName: string | null;
+            postalCode: string | null;
+        };
+        StorefrontOrderCardDto: {
+            brand: string | null;
+            last4: string | null;
+        };
+        StorefrontOrderCustomerDto: {
+            customerId: string | null;
+            email: string | null;
+            fullName: string | null;
+            isGuest: boolean;
+        };
         StorefrontOrderCutoffDto: {
             /**
              * @description 24-hour, the market clock
@@ -7034,10 +7208,73 @@ export interface components {
             /** @description ISO weekdays (1 = Monday); empty = every day */
             weekdays: number[];
         };
+        StorefrontOrderDeliveryMethodDto: {
+            displayName: string | null;
+            displayNames: {
+                [key: string]: string;
+            };
+            methodCode: string | null;
+            partnerCode: string | null;
+        };
+        StorefrontOrderGuestTrackingDto: {
+            message: string;
+            orderAccessToken: string | null;
+            orderNumber: string | null;
+            previouslyIssued: boolean;
+            trackingToken: string | null;
+        };
+        StorefrontOrderLineDto: {
+            /** @description Units cancelled before shipping (a cancelled line holds only those). */
+            cancelled: boolean;
+            currencyCode: string;
+            giftOfferLabel: string | null;
+            imageUrl: string | null;
+            /** @description A free gift (gift with purchase): discounted in full. */
+            isGift: boolean;
+            lineNumber: number;
+            lineTotal: string;
+            orderLineId: string;
+            productId: string | null;
+            /** @description In the answer's language when the product has a name in it, else as stored. */
+            productName: string | null;
+            quantity: string;
+            sku: string;
+            unitPrice: string;
+            variantId: string | null;
+            variantName: string | null;
+        };
+        StorefrontOrderPaymentMethodDto: {
+            /** @description D218: the cards this method takes in the order's market (VISA, MASTERCARD, …). */
+            acceptedCardBrands: string[];
+            card: components["schemas"]["StorefrontOrderCardDto"] | null;
+            /** @description Shopper-facing name in the order's language. Show this, never providerCode. */
+            displayName: string | null;
+            displayNames: {
+                [key: string]: string;
+            };
+            methodCode: string | null;
+            paidWith: components["schemas"]["StorefrontPaidWithDto"] | null;
+            providerCode: string | null;
+        };
         StorefrontOrderShipmentBriefDto: {
             status: string;
             trackingNumber: string | null;
             trackingUrl: string | null;
+        };
+        StorefrontOrderShipmentDto: {
+            /** Format: date-time */
+            deliveredAt: string | null;
+            events: components["schemas"]["StorefrontOrderShipmentEventDto"][];
+            shipmentId: string;
+            status: string;
+            trackingNumber: string | null;
+            trackingUrl: string | null;
+        };
+        StorefrontOrderShipmentEventDto: {
+            description: string | null;
+            /** Format: date-time */
+            occurredAt: string;
+            status: string;
         };
         /** @enum {string} */
         StorefrontOrderStopped: "CANCELLED" | "REFUND_PENDING" | "REFUNDED" | "REVIEW" | "FAILED" | "OTHER";
@@ -7051,12 +7288,45 @@ export interface components {
             subscriptionId: string;
             timeZone: string | null;
         };
+        StorefrontOrderTimelineDto: {
+            eventType: string;
+            /** Format: date-time */
+            occurredAt: string;
+            title: string | null;
+        };
+        StorefrontOrderTotalsDto: {
+            amountPayable?: string;
+            commerceTotal?: string;
+            discount: string;
+            giftCardApplied?: string;
+            loyaltyApplied?: string;
+            /** @description amountPayable minus the exact amount left to pay (≤ 0): the payable rounding. */
+            payableRounding?: string;
+            shipping: string;
+            subtotal: string;
+            tax: string;
+            taxIncluded?: boolean;
+            total: string;
+        };
         StorefrontPaginatedOrdersDto: {
             items: components["schemas"]["StorefrontCustomerOrderSummaryDto"][];
             limit: number;
             offset: number;
             total: number;
         };
+        StorefrontPaidWithDto: {
+            brand: string | null;
+            kind: components["schemas"]["StorefrontPaidWithKind"];
+            /** @description In the answer's language. */
+            label: string;
+            /** @description In every language (`{ en, ar, … }`). */
+            labels: {
+                [key: string]: string;
+            };
+            last4: string | null;
+        };
+        /** @enum {string} */
+        StorefrontPaidWithKind: "CARD" | "APPLE_PAY" | "GOOGLE_PAY" | "SAMSUNG_PAY" | "STRIPE_LINK" | "TABBY" | "TAMARA" | "CASH_ON_DELIVERY" | "TEST" | "OTHER";
         StorefrontPdpReviewItemDto: {
             body?: Record<string, never> | null;
             createdAt: string;
@@ -7301,6 +7571,12 @@ export interface components {
         StorefrontRecordRecentlyViewedDto: {
             productId: string;
         };
+        /** @enum {string} */
+        StorefrontRefundPartState: "pending" | "done";
+        /** @enum {string} */
+        StorefrontRefundPartType: "card" | "gift_card" | "points" | "cash_on_delivery" | "original_order";
+        /** @enum {string} */
+        StorefrontRefundState: "processing" | "waiting_for_review" | "manual_payout" | "completed" | "not_approved" | "cancelled";
         StorefrontReturnEstimateRequestDto: {
             items: components["schemas"]["StorefrontCreateReturnItemDto"][];
             /** @enum {string} */
@@ -7337,6 +7613,8 @@ export interface components {
             variantId: string;
             variantName: string | null;
         };
+        /** @enum {string} */
+        StorefrontSavedPaymentStatus: "ACTIVE" | "PENDING_SETUP" | "EXPIRED" | "REVOKED" | "FAILED_VERIFICATION";
         StorefrontSeoCustomFieldDto: {
             /** @example short_text */
             fieldType?: string;
@@ -7643,10 +7921,333 @@ export interface components {
             subscriber: components["schemas"]["SubscriberStatusViewDto"];
             zoneCode: string;
         };
+        StorefrontSubscriptionActionsDto: {
+            /** @description F56: the month waits on the bank's check; the page offers "Confirm with your bank". */
+            canAuthenticatePayment: boolean;
+            canCancel: boolean;
+            canChangeAddress: boolean;
+            canChangeMode: boolean;
+            canContinueCheckout: boolean;
+            canEditQueue: boolean;
+            canPause: boolean;
+            canReplacePaymentMethod: boolean;
+            canResume: boolean;
+            canRetryPayment: boolean;
+            canSkip: boolean;
+            selfService: components["schemas"]["StorefrontSubscriptionSelfServiceDto"];
+        };
+        StorefrontSubscriptionAgreementDto: {
+            actions: components["schemas"]["StorefrontSubscriptionActionsDto"];
+            /** @example 199.00 */
+            amount: string;
+            audience: components["schemas"]["StorefrontSubscriptionAudience"] | null;
+            billable: boolean;
+            billingCycles: components["schemas"]["StorefrontSubscriptionCycleDto"][];
+            billingEnabled: boolean;
+            /**
+             * Format: date-time
+             * @description When the agreement was cancelled or expired.
+             */
+            cancelledAt: string | null;
+            /**
+             * Format: date-time
+             * @description "Now" for this agreement (its clock): every date rule on the page is measured from it.
+             */
+            clockNow: string;
+            consent: components["schemas"]["StorefrontSubscriptionConsentDto"] | null;
+            currencyCode: string;
+            /** @description The customer address the boxes go to. */
+            customerAddressId: string | null;
+            discount: components["schemas"]["StorefrontSubscriptionDiscountDto"] | null;
+            id: string;
+            imageUrl: string | null;
+            intervalCount: number;
+            intervalUnit: string;
+            /** @example 199.00 */
+            monthlyTotal: string;
+            /**
+             * Format: date-time
+             * @description The billing day; while paused it keeps the day only. Show nextChargeAt.
+             */
+            nextBillingAt: string | null;
+            nextCharge: components["schemas"]["StorefrontSubscriptionNextChargeDto"];
+            /**
+             * Format: date-time
+             * @description What screens show as the next charge (after a pause ends; null for an open-ended pause).
+             */
+            nextChargeAt: string | null;
+            pauseReason: string | null;
+            /** Format: date-time */
+            pauseUntil: string | null;
+            /** Format: date-time */
+            pausedAt: string | null;
+            paymentMethod: components["schemas"]["StorefrontSubscriptionPaymentMethodDto"] | null;
+            paymentRecovery: components["schemas"]["StorefrontSubscriptionPaymentRecoveryDto"];
+            planCode: string;
+            planId: string;
+            /** @description The plan's name in the page's language, else English. */
+            planName: string | null;
+            planStatus: string;
+            planVersionId: string;
+            planYear: components["schemas"]["StorefrontSubscriptionPlanYearDto"];
+            provisionalPreview: components["schemas"]["StorefrontSubscriptionProvisionalPreviewDto"] | null;
+            queue: components["schemas"]["StorefrontSubscriptionQueueItemDto"][];
+            /** Format: date-time */
+            registeredAt: string;
+            renewal: components["schemas"]["StorefrontSubscriptionRenewalDto"];
+            /** @description A renewal charge is with the bank: the card cannot change. */
+            renewalChargePending: boolean;
+            /** Format: date-time */
+            resumedAt: string | null;
+            selectionMode: components["schemas"]["StorefrontSubscriptionSelectionMode"];
+            /** @example 199.00 */
+            shippingAmount: string;
+            shippingMode: string;
+            status: components["schemas"]["StorefrontSubscriptionStatus"];
+            surpriseSchedule: components["schemas"]["StorefrontSubscriptionSurpriseScheduleDto"] | null;
+            testClock: components["schemas"]["StorefrontSubscriptionTestClockDto"] | null;
+            upcomingMonths: components["schemas"]["StorefrontSubscriptionUpcomingMonthDto"][];
+            versionNumber: number;
+        };
+        /** @enum {string} */
+        StorefrontSubscriptionAudience: "MEN" | "WOMEN" | "UNISEX";
+        /** @enum {string} */
+        StorefrontSubscriptionChargeMode: "OFF_SESSION" | "CUSTOMER_PRESENT";
+        StorefrontSubscriptionCheckoutDto: {
+            /** @example 199.00 */
+            amount: string;
+            billingEnabled: boolean;
+            canRetryPayment: boolean;
+            /** @description What the first payment charges. */
+            chargeAmount: string | null;
+            chargeMode: components["schemas"]["StorefrontSubscriptionChargeMode"] | null;
+            clientSecret: string | null;
+            currencyCode: string;
+            customerPaymentStep: components["schemas"]["StorefrontSubscriptionPaymentStep"];
+            /** @description The first box's order for its customer, the shared rule (V23); null until it exists. */
+            customerState: components["schemas"]["StorefrontCustomerOrderStateDto"] | null;
+            cycleReference: string | null;
+            /** @description Discount code taken off the first box's plan price; null until the month is claimed. */
+            discountAmount: string | null;
+            /**
+             * @deprecated
+             * @description Old fulfilment status; read customerState.
+             */
+            fulfillmentStatus: string | null;
+            /** @example 199.00 */
+            monthlyTotal: string;
+            orderId: string | null;
+            orderNumber: string | null;
+            /** @description NONE: no order yet; PENDING: the first box order waits for payment; CONFIRMED: paid. */
+            orderState: components["schemas"]["StorefrontSubscriptionCheckoutOrderState"];
+            /**
+             * @deprecated
+             * @description Old order status; read customerState.
+             */
+            orderStatus: string | null;
+            paymentState: components["schemas"]["StorefrontSubscriptionPaymentState"];
+            pricesIncludeVat: boolean | null;
+            providerCode: string;
+            publishableKey: string | null;
+            /** @description The provider's own page (REDIRECT only). */
+            redirectUrl: string | null;
+            /** @example 199.00 */
+            shippingAmount: string;
+            status: components["schemas"]["StorefrontSubscriptionStatus"];
+            subscriptionId: string;
+            /** @description VAT of the first month (null until the month is claimed). */
+            taxAmount: string | null;
+            testMode: boolean;
+        };
+        /**
+         * @description NONE: no order yet; PENDING: the first box order waits for payment; CONFIRMED: paid.
+         * @enum {string}
+         */
+        StorefrontSubscriptionCheckoutOrderState: "NONE" | "PENDING" | "CONFIRMED";
+        StorefrontSubscriptionConsentDto: {
+            /** Format: date-time */
+            acceptedAt: string;
+            consentTextVersion: string;
+            disclosureVersionId: string | null;
+            registrationConsentVersionId: string | null;
+        };
         StorefrontSubscriptionContextDto: {
             /** @example URD1 */
             zoneCode: string;
         };
+        StorefrontSubscriptionCycleDto: {
+            currencyCode: string;
+            /** @description The box order's state for its customer, the shared rule (V23); null before the month has an order. */
+            customerState: components["schemas"]["StorefrontCustomerOrderStateDto"] | null;
+            cycleNumber: number;
+            /** @example 199.00 */
+            discountAmount: string;
+            /** Format: date-time */
+            dueAt: string | null;
+            /**
+             * @deprecated
+             * @description Old fulfilment status; use customerState.
+             */
+            fulfillmentStatus: string | null;
+            gift: components["schemas"]["StorefrontSubscriptionGiftDto"] | null;
+            giftSkipReason: string | null;
+            imageUrl: string | null;
+            /** @description What the month held, also a fragrance from the wider pool. */
+            name: string | null;
+            orderId: string | null;
+            orderNumber: string | null;
+            /**
+             * @deprecated
+             * @description Old order status; use customerState.
+             */
+            orderStatus: string | null;
+            /** Format: date-time */
+            periodEnd: string;
+            /** Format: date-time */
+            periodStart: string;
+            /** @example 199.00 */
+            planAmount: string;
+            pricesIncludeVat: boolean | null;
+            shipmentStatus: string | null;
+            /** @example 199.00 */
+            shippingAmount: string;
+            sku: string | null;
+            status: string;
+            /** @example 199.00 */
+            taxAmount: string;
+            /** @example 199.00 */
+            totalAmount: string;
+            trackingNumber: string | null;
+            trackingUrl: string | null;
+            variantId: string | null;
+        };
+        StorefrontSubscriptionDiscountDto: {
+            boxCount: number;
+            /** @description Discounted boxes still to come. */
+            boxesLeft: number;
+            code: string;
+            discountType: string;
+            /** @example 199.00 */
+            discountValue: string;
+            maxDiscountAmount: string | null;
+        };
+        /** @enum {string} */
+        StorefrontSubscriptionFailureReason: "CARD_EXPIRED" | "CARD_DECLINED" | "INSUFFICIENT_FUNDS" | "CARD_UNAVAILABLE" | "OTHER";
+        StorefrontSubscriptionFragranceDto: {
+            imageUrl: string | null;
+            name: string | null;
+            productId: string;
+            sku: string;
+            variantId: string;
+        };
+        StorefrontSubscriptionGiftDto: {
+            name: string;
+            reason: string | null;
+            sku: string;
+        };
+        StorefrontSubscriptionMoveDateRuleDto: {
+            allowed: boolean;
+            maxDays: number;
+            minDays: number;
+        };
+        StorefrontSubscriptionNextChargeDto: {
+            /** @example 199.00 */
+            amount: string;
+            boxNumber: number;
+            /** @example 199.00 */
+            discountAmount: string;
+        };
+        StorefrontSubscriptionPauseOptionDto: {
+            months: number;
+            /** Format: date-time */
+            until: string;
+        };
+        StorefrontSubscriptionPauseRuleDto: {
+            allowed: boolean;
+            maxMonths: number;
+            options: components["schemas"]["StorefrontSubscriptionPauseOptionDto"][];
+        };
+        StorefrontSubscriptionPaymentMethodDto: {
+            brand: string | null;
+            expired: boolean;
+            expiryMonth: number | null;
+            expiryYear: number | null;
+            /** @description The saved method worded in every language (`{ en, ar, … }`). */
+            labels: {
+                [key: string]: string;
+            };
+            last4: string | null;
+            status: components["schemas"]["StorefrontSavedPaymentStatus"];
+            wallet: components["schemas"]["StorefrontPaidWithKind"] | null;
+        };
+        StorefrontSubscriptionPaymentRecoveryDto: {
+            customerActionRequired: boolean;
+            cycleNumber: number | null;
+            failureReason: components["schemas"]["StorefrontSubscriptionFailureReason"] | null;
+            /** Format: date-time */
+            nextAutomaticRetryAt: string | null;
+            retriesRemaining: number | null;
+            retryEligible: boolean;
+            status: components["schemas"]["StorefrontSubscriptionRecoveryStatus"];
+        };
+        /** @enum {string} */
+        StorefrontSubscriptionPaymentState: "NOT_STARTED" | "PROCESSING" | "REQUIRES_CUSTOMER_ACTION" | "FAILED" | "RECONCILIATION_REQUIRED" | "SUCCESS";
+        /** @enum {string} */
+        StorefrontSubscriptionPaymentStep: "CARD_FORM" | "REDIRECT" | "NONE";
+        StorefrontSubscriptionPlanYearDto: {
+            firstCycle: number;
+            lastCycle: number;
+            /** @description Year 2 = months 13–24. */
+            number: number;
+        };
+        /** @enum {string} */
+        StorefrontSubscriptionPreviewSource: "SCHEDULE" | "PROVISIONAL_POOL";
+        StorefrontSubscriptionPreviewVariantDto: {
+            /** Format: date-time */
+            addedAt?: string | null;
+            audience?: string | null;
+            audienceSource?: string;
+            catalogAudience?: string | null;
+            catalogAudienceStatus?: string;
+            families?: {
+                code?: string;
+                name?: string;
+            }[];
+            imageUrl: string | null;
+            name: string | null;
+            productId: string;
+            sku: string;
+            variantId: string;
+        };
+        StorefrontSubscriptionProvisionalPreviewDto: {
+            allocated: boolean;
+            /** @description The Surprise month (SCHEDULE only). */
+            cycleNumber?: number;
+            provisional: boolean;
+            source: components["schemas"]["StorefrontSubscriptionPreviewSource"];
+            variant: components["schemas"]["StorefrontSubscriptionPreviewVariantDto"] | null;
+        };
+        StorefrontSubscriptionQueueItemDto: {
+            imageUrl: string | null;
+            name: string | null;
+            position: number;
+            productId: string;
+            quantity: number;
+            sku: string;
+            variantId: string;
+        };
+        /** @enum {string} */
+        StorefrontSubscriptionRecoveryStatus: "NONE" | "PROCESSING" | "ACTION_REQUIRED" | "FAILED" | "RECONCILIATION_REQUIRED" | "RETRY_SCHEDULED" | "ORDER_RECOVERY";
+        StorefrontSubscriptionRenewalDto: {
+            heldReason: components["schemas"]["StorefrontSubscriptionRenewalHeldReason"] | null;
+            /** Format: date-time */
+            nextAttemptAt: string | null;
+            state: components["schemas"]["StorefrontSubscriptionRenewalState"];
+        };
+        /** @enum {string} */
+        StorefrontSubscriptionRenewalHeldReason: "CARD_UNUSABLE" | "PRICE_SNAPSHOT_INVALID" | "NO_ELIGIBLE_FRAGRANCE" | "PAYMENT_ACTION_REQUIRED" | "RETRIES_EXHAUSTED" | "PAYMENT_PROVIDER_UNAVAILABLE" | "NO_SAVED_CARD";
+        /** @enum {string} */
+        StorefrontSubscriptionRenewalState: "NONE" | "SCHEDULED" | "RETRYING" | "HELD";
         StorefrontSubscriptionReturnDto: {
             /**
              * @description Website page the gateway sends the shopper back to (REDIRECT gateways only). Same market website only.
@@ -7655,6 +8256,55 @@ export interface components {
             returnUrl?: string;
             /** @example URD1 */
             zoneCode: string;
+        };
+        /** @enum {string} */
+        StorefrontSubscriptionSelectionMode: "QUEUE" | "SURPRISE";
+        StorefrontSubscriptionSelfServiceDto: {
+            moveDate: components["schemas"]["StorefrontSubscriptionMoveDateRuleDto"];
+            pause: components["schemas"]["StorefrontSubscriptionPauseRuleDto"];
+            skip: components["schemas"]["StorefrontSubscriptionSkipRuleDto"];
+        };
+        StorefrontSubscriptionSkipMonthDto: {
+            /** Format: date-time */
+            chargeAt: string;
+            cycleNumber: number;
+        };
+        StorefrontSubscriptionSkipRuleDto: {
+            allowed: boolean;
+            months: components["schemas"]["StorefrontSubscriptionSkipMonthDto"][];
+        };
+        /** @enum {string} */
+        StorefrontSubscriptionStatus: "PENDING_ACTIVATION" | "ACTIVE" | "PAUSED" | "CANCELLED";
+        StorefrontSubscriptionSurpriseMonthDto: {
+            imageUrl: string | null;
+            name: string | null;
+            position: number;
+            productId: string;
+            sku: string;
+            variantId: string;
+        };
+        StorefrontSubscriptionSurpriseScheduleDto: {
+            allocated: boolean;
+            audience: components["schemas"]["StorefrontSubscriptionAudience"] | null;
+            months: components["schemas"]["StorefrontSubscriptionSurpriseMonthDto"][];
+            pinned: boolean;
+            provisional: boolean;
+            repeatsAfterMonth12: boolean;
+            scheduleVersionId: string;
+            versionNumber: number;
+        };
+        StorefrontSubscriptionTestClockDto: {
+            /** Format: date-time */
+            at: string;
+            id: string;
+            name: string;
+        };
+        StorefrontSubscriptionUpcomingMonthDto: {
+            cycleNumber: number | null;
+            /** Format: date-time */
+            date: string;
+            fragrance: components["schemas"]["StorefrontSubscriptionFragranceDto"] | null;
+            status: string;
         };
         StorefrontSupportContactDto: {
             /** @enum {string} */
@@ -12100,7 +12750,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["StorefrontCustomerOrderDetailDto"];
+                };
             };
         };
     };
@@ -17164,7 +17816,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["StorefrontMySubscriptionsDto"];
+                };
             };
         };
     };
@@ -17190,7 +17844,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["StorefrontSubscriptionAgreementDto"];
+                };
             };
         };
     };
@@ -17298,7 +17954,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["StorefrontSubscriptionCheckoutDto"];
+                };
             };
         };
     };

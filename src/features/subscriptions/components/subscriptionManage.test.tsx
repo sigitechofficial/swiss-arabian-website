@@ -6,12 +6,14 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { ApiClientError } from "@/lib/api/apiError";
 import { englishTranslator } from "@/lib/i18n/messages";
+import { formatMoney } from "@/lib/format/money";
 import { confirmTestMarket, resetTestMarket, testSubscriptionSettings } from "../testing/subscriptionMarket";
 import { AccountSubscriptionDetailPageView } from "./AccountSubscriptionDetailPageView";
 import { RENEWAL_CHARGE_PENDING_WARNING, SubscriptionManageSection } from "./SubscriptionManageSection";
 import { SubscriptionMonthlyTracker } from "./SubscriptionMonthlyTracker";
 import type { SubscriptionDetail, SubscriptionManagementActions } from "../types/subscription.types";
 import { buildSubscriptionMonths } from "../utils/subscriptionMonthlyTracker";
+import { aCycle, anAgreement, aQueueItem, someActions } from "../testing/subscriptionAnswers";
 
 const apiGet = vi.hoisted(() => vi.fn());
 const apiPost = vi.hoisted(() => vi.fn());
@@ -35,21 +37,10 @@ vi.mock("next/link", () => ({
   default: ({ children, href }: { children: ReactNode; href: string }) => <a href={href}>{children}</a>,
 }));
 
-const none: SubscriptionManagementActions = {
-  canPause: false,
-  canResume: false,
-  canSkip: false,
-  canCancel: false,
-  canReplacePaymentMethod: false,
-  canEditQueue: false,
-  canChangeMode: false,
-  canRetryPayment: false,
-  canAuthenticatePayment: false,
-  canContinueCheckout: false,
-};
+const none: SubscriptionManagementActions = someActions();
 
 function agreement(overrides: Partial<SubscriptionDetail> = {}): SubscriptionDetail {
-  return {
+  return anAgreement({
     id: "sub-1",
     planId: "plan",
     planCode: "MONTHLY_65",
@@ -71,23 +62,17 @@ function agreement(overrides: Partial<SubscriptionDetail> = {}): SubscriptionDet
     planStatus: "PUBLISHED",
     billable: true,
     queue: [
-      { variantId: "a", sku: "VPEA107501", position: 1, quantity: 1 },
-      { variantId: "b", sku: "VORA141201", position: 2, quantity: 1 },
+      aQueueItem({ variantId: "a", sku: "VPEA107501", position: 1 }),
+      aQueueItem({ variantId: "b", sku: "VORA141201", position: 2 }),
     ],
     consent: null,
     billingCycles: [
-      {
-        cycleNumber: 1,
-        status: "PAID",
-        sku: "VPEA107501",
-        orderId: "order-1",
-        orderNumber: "UAE-PAID",
-      },
+      aCycle({ cycleNumber: 1, status: "PAID", sku: "VPEA107501", orderId: "order-1", orderNumber: "UAE-PAID" }),
     ],
     actions: { ...none, canPause: true, canSkip: true, canCancel: true },
     renewalChargePending: false,
     ...overrides,
-  };
+  });
 }
 
 let current = agreement();
@@ -160,6 +145,9 @@ describe("subscription management controls", () => {
     fireEvent.click(await screen.findByRole("button", { name: "Pause Subscription" }));
     expect(screen.getByText(/Future renewals will pause/)).toBeInTheDocument();
     expect(screen.getByText(/already paid stay as they are/)).toBeInTheDocument();
+    // The market lets customers pause up to 3 months: nothing is sent until a length is chosen.
+    expect(screen.getByRole("button", { name: "Confirm pause" })).toBeDisabled();
+    fireEvent.click(screen.getByRole("radio", { name: "1 month" }));
     fireEvent.click(screen.getByRole("button", { name: "Confirm pause" }));
     await waitFor(() => expect(screen.getByRole("button", { name: "Confirm pause" })).toBeDisabled());
     expect(screen.getByText("Active")).toBeInTheDocument();
@@ -169,7 +157,7 @@ describe("subscription management controls", () => {
     expect(apiPost).toHaveBeenCalledTimes(1);
     expect(apiPost).toHaveBeenCalledWith("/storefront/subscriptions/sub-1/pause", {
       zoneCode: "UAE",
-      reason: undefined,
+      months: 1,
     });
     current = agreement({
       status: "PAUSED",
@@ -220,14 +208,8 @@ describe("subscription management controls", () => {
       if (attempts === 1) throw new TypeError("Failed to fetch");
       current = agreement({
         billingCycles: [
-          {
-            cycleNumber: 1,
-            status: "PAID",
-            sku: "VPEA107501",
-            orderId: "order-1",
-            orderNumber: "UAE-PAID",
-          },
-          { cycleNumber: 2, status: "SKIPPED", sku: "VORA141201", orderId: "should-not-link", orderNumber: "SHOULD-NOT-SHOW" },
+          aCycle({ cycleNumber: 1, status: "PAID", sku: "VPEA107501", orderId: "order-1", orderNumber: "UAE-PAID" }),
+          aCycle({ cycleNumber: 2, status: "SKIPPED", sku: "VORA141201", orderId: "should-not-link", orderNumber: "SHOULD-NOT-SHOW" }),
         ],
       });
       return current;
@@ -244,7 +226,6 @@ describe("subscription management controls", () => {
     const secondKey = (apiPost.mock.calls[1]?.[2] as { headers: { "Idempotency-Key": string } }).headers["Idempotency-Key"];
     expect(secondKey).toBe(firstKey);
     await waitFor(() => expect(trackerMonth(2)).toHaveTextContent("Skipped"));
-    expect(trackerMonth(2)).toHaveTextContent("VORA141201");
     expect(trackerMonth(2)).not.toHaveTextContent("SHOULD-NOT-SHOW");
     expect(trackerMonth(1)).toHaveTextContent("UAE-PAID");
     // The paid month links to tracking (its card and the latest-shipment card); a skipped month never does.
@@ -258,6 +239,45 @@ describe("subscription management controls", () => {
     expect(apiPost.mock.calls[0]?.[0]).toBe("/storefront/subscriptions/sub-1/skip");
   });
 
+  it("says the same thing about a box in its month, the top card and the year's counts (J-UX3)", async () => {
+    const preparing = { progressStep: 2 as const, stopped: null, active: true, payable: false, primaryAction: "TRACK" as const };
+    const shipped = { progressStep: 3 as const, stopped: null, active: true, payable: false, primaryAction: "TRACK" as const };
+    current = agreement({
+      billingCycles: [
+        aCycle({ cycleNumber: 1, status: "PAID", sku: "VPEA107501", orderId: "order-1", orderNumber: "UAE-SHIPPED", customerState: shipped }),
+        aCycle({ cycleNumber: 2, status: "PAID", sku: "VORA141201", orderId: "order-2", orderNumber: "UAE-PREPARING", customerState: preparing }),
+      ],
+    });
+    renderPage();
+    // The newest box still coming is being prepared: the top card says so, never "on its way".
+    const hero = (await screen.findByRole("heading", { name: "VORA141201" })).closest("section") as HTMLElement;
+    expect(hero).toHaveTextContent("Being prepared");
+    expect(hero).not.toHaveTextContent(/on its way/i);
+    expect(trackerMonth(2)).toHaveTextContent("Being prepared");
+    // Only the box the courier has is "on its way"; the other is counted as being prepared.
+    expect(screen.getByText(/1 being prepared · 1 on its way/)).toBeInTheDocument();
+    expect(trackerMonth(1)).toHaveTextContent("Shipped");
+  });
+
+  it("writes the billing card's prices with the dirham sign, never AED beside an amount (J-UX4)", async () => {
+    renderPage();
+    const billing = (await screen.findByRole("heading", { name: "Billing" })).closest("section") as HTMLElement;
+    expect(within(billing).getByText("Monthly price").nextElementSibling).toHaveTextContent(formatMoney("60.00", "AED"));
+    expect(billing).not.toHaveTextContent("AED");
+  });
+
+  it("lists the box's steps down the card when the card is narrow, as columns when it has room (J-UX5)", async () => {
+    current = agreement({
+      billingCycles: [aCycle({ cycleNumber: 1, status: "PAID", sku: "VPEA107501", orderId: "order-1", orderNumber: "UAE-PAID" })],
+    });
+    renderPage();
+    const steps = await screen.findByTestId("box-steps");
+    // The card's own width decides (a container query on the card's text column), not the screen's.
+    expect(steps.parentElement).toHaveClass("@container");
+    expect(steps).toHaveClass("grid-cols-1", "@min-[24rem]:grid-cols-4");
+    expect(within(steps).getAllByRole("listitem")).toHaveLength(4);
+  });
+
   it("maps a skipped cycle without an order and keeps the paid cycle", () => {
     const months = buildSubscriptionMonths({
       mode: "QUEUE",
@@ -265,13 +285,13 @@ describe("subscription management controls", () => {
       billingEnabled: true,
       nextBillingAt: "2026-12-22T12:30:20.177Z",
       queue: [
-        { variantId: "a", sku: "VPEA107501", position: 1, quantity: 1 },
-        { variantId: "b", sku: "VORA141201", position: 2, quantity: 1 },
-        { variantId: "c", sku: "PLANNED-3", position: 3, quantity: 1 },
+        aQueueItem({ variantId: "a", sku: "VPEA107501", position: 1 }),
+        aQueueItem({ variantId: "b", sku: "VORA141201", position: 2 }),
+        aQueueItem({ variantId: "c", sku: "PLANNED-3", position: 3 }),
       ],
       cycles: [
-        { cycleNumber: 1, status: "PAID", sku: "VPEA107501", orderId: "order-1", orderNumber: "UAE-PAID" },
-        { cycleNumber: 2, status: "SKIPPED", sku: "VORA141201", orderId: "should-not-link", orderNumber: "SHOULD-NOT-SHOW" },
+        aCycle({ cycleNumber: 1, status: "PAID", sku: "VPEA107501", orderId: "order-1", orderNumber: "UAE-PAID" }),
+        aCycle({ cycleNumber: 2, status: "SKIPPED", sku: "VORA141201", orderId: "should-not-link", orderNumber: "SHOULD-NOT-SHOW" }),
       ],
     });
     expect(months[1]).toMatchObject({
@@ -289,14 +309,16 @@ describe("subscription management controls", () => {
       <SubscriptionMonthlyTracker
         detail={agreement({
           billingCycles: [
-            { cycleNumber: 1, status: "PAID", sku: "VPEA107501", orderId: "order-1", orderNumber: "UAE-PAID" },
-            { cycleNumber: 2, status: "SKIPPED", sku: "VORA141201", orderId: "should-not-link", orderNumber: "SHOULD-NOT-SHOW" },
+            aCycle({ cycleNumber: 1, status: "PAID", sku: "VPEA107501", orderId: "order-1", orderNumber: "UAE-PAID" }),
+            aCycle({ cycleNumber: 2, status: "SKIPPED", sku: "VORA141201", orderId: "should-not-link", orderNumber: "SHOULD-NOT-SHOW" }),
           ],
         })}
       />,
     );
-    const skippedMonth = screen.getByText(/VORA141201/).closest("li");
+    // The account's months come from the backend's upcoming list: a skipped month names no fragrance.
+    const skippedMonth = trackerMonth(2);
     expect(skippedMonth).toHaveTextContent("Skipped");
+    expect(skippedMonth).not.toHaveTextContent("VORA141201");
     expect(skippedMonth).not.toHaveTextContent("SHOULD-NOT-SHOW");
     expect(screen.getByText(/UAE-PAID/)).toBeInTheDocument();
     expect(within(skippedMonth as HTMLElement).queryByRole("link", { name: "Track order" })).toBeNull();
@@ -315,9 +337,10 @@ describe("subscription management controls", () => {
     });
     renderPage();
     fireEvent.click(await screen.findByRole("button", { name: "Cancel Subscription" }));
-    // N3: the optional reason comes first; without self-service facts there is no pause offer.
+    // N3: the optional reason comes first, then a pause is offered (the market allows it).
     expect(screen.getByText("Why are you cancelling? (optional)")).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Continue" }));
+    fireEvent.click(screen.getByRole("button", { name: "Continue to cancel" }));
     // U96: plain words, naming the payment that won't be taken, what still arrives, and that it's final.
     expect(screen.getByText(/Your payment on .*2026 won't be taken, and no later ones\./)).toBeInTheDocument();
     expect(screen.getByText(/Boxes you've already paid for still arrive\./)).toBeInTheDocument();
@@ -343,6 +366,7 @@ describe("subscription management controls", () => {
     renderPage();
     expect(await screen.findByText(englishTranslator(RENEWAL_CHARGE_PENDING_WARNING))).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Pause Subscription" }));
+    fireEvent.click(screen.getByRole("radio", { name: "1 month" }));
     fireEvent.click(screen.getByRole("button", { name: "Confirm pause" }));
     expect(await screen.findByRole("alert")).toHaveTextContent("A renewal charge is already in progress.");
     expect(screen.getByText("Active")).toBeInTheDocument();
@@ -351,7 +375,7 @@ describe("subscription management controls", () => {
 
   describe("customer self-service (N5) and the cancel flow (N3)", () => {
     const selfService = {
-      pause: { allowed: true, maxMonths: 3 },
+      pause: { allowed: true, maxMonths: 3, options: [] },
       skip: {
         allowed: true,
         months: [
@@ -433,7 +457,7 @@ describe("subscription management controls", () => {
         actions: {
           ...actions,
           selfService: {
-            pause: { allowed: false, maxMonths: 3 },
+            pause: { allowed: false, maxMonths: 3, options: [] },
             skip: { allowed: false, months: [] },
             moveDate: { allowed: false, minDays: 0, maxDays: 0 },
           },

@@ -167,24 +167,27 @@ export function OrderTrackingPanel({
                 </p>
                 <DeliveryEstimate summary={summary} />
               </div>
-              <div className={orderFact}>
-                <p className={orderFactLabel}>{t("track.latest")}</p>
-                {summary.latestTrackingStatus ? (
-                  <>
-                    <p className={orderFactValue}>{shipmentStatusLabel(summary.latestTrackingStatus, t)}</p>
-                    {summary.latestTrackingEventTime ? (
-                      <p className={orderFactNote}>
-                        {formatOrderDate(summary.latestTrackingEventTime, { time: true, locale, timeZone })}
-                      </p>
-                    ) : null}
-                  </>
-                ) : (
-                  <p className={orderFactNote}>
-                    {/* After handing over, the next word is the courier's, not the warehouse's (V28). */}
-                    {(summary.customerState.progressStep ?? 0) >= 3 ? t("track.noCourierUpdates") : t("track.noUpdates")}
-                  </p>
-                )}
-              </div>
+              {/* A delivered order the courier sent nothing about has nothing to add after "Delivered on" (J-UX1). */}
+              {summary.latestTrackingStatus || summary.customerState.progressStep !== 4 ? (
+                <div className={orderFact}>
+                  <p className={orderFactLabel}>{t("track.latest")}</p>
+                  {summary.latestTrackingStatus ? (
+                    <>
+                      <p className={orderFactValue}>{shipmentStatusLabel(summary.latestTrackingStatus, t)}</p>
+                      {summary.latestTrackingEventTime ? (
+                        <p className={orderFactNote}>
+                          {formatOrderDate(summary.latestTrackingEventTime, { time: true, locale, timeZone })}
+                        </p>
+                      ) : null}
+                    </>
+                  ) : (
+                    <p className={orderFactNote}>
+                      {/* After handing over, the next word is the courier's, not the warehouse's (V28). */}
+                      {(summary.customerState.progressStep ?? 0) >= 3 ? t("track.noCourierUpdates") : t("track.noUpdates")}
+                    </p>
+                  )}
+                </div>
+              ) : null}
             </div>
           </>
         ) : (
