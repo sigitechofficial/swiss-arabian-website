@@ -3,7 +3,11 @@ import type { CustomerOrderDetailResponse } from "@/features/account/api/custome
 import { trackingSummaryFromDetail } from "./trackingFallback";
 
 /** The tracking summary built from the account order page (verification V6, V12). */
-function detail(progressStep: 0 | 1 | 2 | 3 | 4 | null, shipments: Array<{ status: string; deliveredAt: string | null }>) {
+function detail(
+  progressStep: 0 | 1 | 2 | 3 | 4 | null,
+  shipments: Array<{ status: string; deliveredAt: string | null }>,
+  orderDeliveredAt: string | null = null,
+) {
   return {
     cancellationWindow: null,
     order: {
@@ -13,6 +17,7 @@ function detail(progressStep: 0 | 1 | 2 | 3 | 4 | null, shipments: Array<{ statu
       paymentStatus: "PAID",
       fulfillmentStatus: "FULFILLED",
       customerState: { progressStep, stopped: null, active: progressStep !== 4, payable: false, primaryAction: "VIEW" },
+      deliveredAt: orderDeliveredAt,
       createdAt: "2026-12-01T00:00:00Z",
       currency: "AED",
       totals: { total: "100.00" },
@@ -43,14 +48,19 @@ describe("trackingSummaryFromDetail delivery date", () => {
     expect(summary.deliveredAt).toBeNull();
   });
 
-  it("gives a delivered order its last parcel's date, never a cancelled shipment's", () => {
+  // Second verification pass J8: the order's own delivery fact from the server, never a shipment date.
+  it("gives a delivered order the server's delivery date, not one worked out from its parcels", () => {
     const summary = trackingSummaryFromDetail(
-      detail(4, [
-        { status: "DELIVERED", deliveredAt: "2026-12-05T10:00:00Z" },
-        { status: "DELIVERED", deliveredAt: "2026-12-07T10:00:00Z" },
-        { status: "CANCELLED", deliveredAt: "2026-12-09T10:00:00Z" },
-      ]),
+      detail(
+        4,
+        [
+          { status: "DELIVERED", deliveredAt: "2026-12-05T10:00:00Z" },
+          { status: "DELIVERED", deliveredAt: "2026-12-07T10:00:00Z" },
+          { status: "CANCELLED", deliveredAt: "2026-12-09T10:00:00Z" },
+        ],
+        "2026-12-06T08:00:00Z",
+      ),
     );
-    expect(summary.deliveredAt).toBe("2026-12-07T10:00:00Z");
+    expect(summary.deliveredAt).toBe("2026-12-06T08:00:00Z");
   });
 });

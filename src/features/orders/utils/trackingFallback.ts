@@ -68,17 +68,9 @@ export function trackingSummaryFromDetail(
     latestTrackingStatus: latest?.status ?? null,
     latestTrackingEventTime: latest?.occurredAt ?? null,
     estimatedDeliveryAt: null,
-    // "Delivered on" only for a delivered order: when its last parcel arrived (verification V6:
-    // never the date of one parcel of a partly delivered order, nor of a cancelled shipment).
-    deliveredAt:
-      order.customerState.progressStep === 4
-        ? (shipments
-            .filter((s) => s.status !== "CANCELLED")
-            .map((s) => s.deliveredAt)
-            .filter((at): at is string => Boolean(at))
-            .sort()
-            .at(-1) ?? null)
-        : null,
+    // "Delivered on": the order's own delivery fact from the server, the tracking answer's rule
+    // (V6); never worked out here from the shipments (second verification pass J8).
+    deliveredAt: order.customerState.progressStep === 4 ? order.deliveredAt : null,
     // The account detail's window, in the tracking answer's shape (an older backend left the
     // last three out: no partial cancel, no reason).
     cancellationWindow: cancellationWindow

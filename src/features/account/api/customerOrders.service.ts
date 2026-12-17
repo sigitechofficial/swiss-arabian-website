@@ -125,6 +125,8 @@ export interface CustomerOrderDetailResponse {
     fulfillmentStatus: OrderFulfillmentStatus;
     /** Where the order is for its customer, its parcels included, as the server decides it (UAE-G460). */
     customerState: CustomerOrderState;
+    /** The order's own delivery fact (`carrierDeliveredAt`); null until delivered (J8). */
+    deliveredAt: string | null;
     currency: string;
     createdAt: string;
     customer: { customerId: string | null; email: string | null; fullName: string | null; isGuest: boolean };
