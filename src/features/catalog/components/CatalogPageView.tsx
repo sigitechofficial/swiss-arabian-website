@@ -4,6 +4,7 @@ import { ProductCatalogView } from "./ProductCatalogView";
 import { useCatalogPlp } from "../hooks/useCatalogPlp";
 import { productsListingMode } from "../hooks/useUrlListingQuery";
 import { OfferListHeader } from "./OfferListHeader";
+import { OfferUnavailableView } from "./OfferUnavailableView";
 import type { CatalogListingQuery } from "../types/catalogFacets";
 import type { ProductListResult } from "../api/catalog.service";
 
@@ -25,18 +26,18 @@ export function CatalogPageView({
   initialZoneCode?: string | null;
 }) {
   const mode = productsListingMode(offerCode, initialListing);
-  const { products, facets, pagination, serverFiltered, loading, updating, hasNextPage, isFetchingNextPage, fetchNextPage, loadFailed, retry, offer, offerEnded } = useCatalogPlp(
+  const { products, facets, pagination, serverFiltered, loading, updating, hasNextPage, isFetchingNextPage, fetchNextPage, loadFailed, retry, offer, offerEnded, offerUnavailable } = useCatalogPlp(
     mode.source,
     listingQuery,
     mode.initialListing,
     initialZoneCode,
   );
 
-  if (offerCode && offerEnded) return <OfferListHeader offer={null} ended />;
+  if (offerCode && offerEnded) return <OfferUnavailableView unavailable={offerUnavailable} />;
 
   return (
     <>
-      {offerCode ? <OfferListHeader offer={offer} ended={false} /> : null}
+      {offerCode ? <OfferListHeader offer={offer} /> : null}
       <ProductCatalogView
       keep={mode.keep}
       // O5: the listing's own banner says the offer (one heading; the breadcrumb follows it).

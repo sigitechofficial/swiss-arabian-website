@@ -8,7 +8,14 @@
   "loading": "Loading fragrances…",
   "empty": "No fragrances here yet",
   "browseAll": "Browse all fragrances",
-  "catalog.offer.ended": "This offer has ended.",
+  "catalog.offer.endedOn": "{offer} ended on {date}.",
+  "catalog.offer.endedNoDate": "{offer} has ended.",
+  "catalog.offer.notInMarket": "{offer} isn't available in your market.",
+  "catalog.offer.notFound": "We couldn't find this offer.",
+  "catalog.offer.thisOffer": "This offer",
+  "catalog.offer.moving": "Taking you to the offer…",
+  "catalog.offer.lead": "Browse every fragrance, or try one of the offers running now.",
+  "catalog.offer.runningNow": "Offers running now",
   "addToBag": "Add to bag",
   "addToBagShort": "Add",
   "allProducts": "All products",
@@ -112,7 +119,6 @@
   "promo.tag.gift": "Gift",
   "promo.tag.bank": "Bank",
   "promo.tag.clock": "Pay later",
-  "promo.buildSet": "Build a set",
   "promo.shopOffer": "Shop the offer",
   "promo.choosePieces": "Choose your pieces",
   "promo.toGo": "{amount} to go",
@@ -3513,7 +3519,6 @@
   "checkout.frame.backToBag": "Back to bag",
   "promotions.line.tag": "{offer}, minus {amount}",
   "promotions.tile.applied": "Applied automatically in your bag",
-  "promotions.tile.shop": "Shop the offer",
   "promotions.gift.unlockedNamed": "Free gift unlocked: {name}",
   "promotions.totalSavings": "Total savings",
   "checkout.summary.itemsRegion": "Items in your order",
@@ -3545,5 +3550,8 @@
     "one": "{count} more way to save",
     "other": "{count} more ways to save"
   },
-  "promo.unlocksWithThis": "Add this to unlock it"
+  "promo.unlocksWithThis": "Add this to unlock it",
+  "promotions.companions.add": "Add",
+  "promotions.companions.added": "Added",
+  "promotions.companions.view": "View product"
 }

@@ -26,3 +26,20 @@ export function readOfferDestination(
   }
   return null;
 }
+
+/**
+ * The words on an offer's shop button, one rule for every surface in both brands (2026-12-18):
+ * its own page is where the pieces are put together (the server's "Build your bundle" / "Choose
+ * your pieces"); a list (its products, or a collection) is "Shop the offer"; no destination, no
+ * button. Before, each surface had its own fallback ("Build a set", "Choose your pieces", "Shop
+ * the offer") for the same offer.
+ */
+export function offerButtonLabel(
+  destination: OfferDestination,
+  serverLabel: string | null | undefined,
+  t: (key: "promo.choosePieces" | "promo.shopOffer") => string,
+): string | null {
+  if (destination.kind === "page") return serverLabel?.trim() || t("promo.choosePieces");
+  if (destination.kind === "list") return t("promo.shopOffer");
+  return null;
+}

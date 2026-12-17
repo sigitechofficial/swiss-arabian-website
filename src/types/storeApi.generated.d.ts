@@ -4131,7 +4131,7 @@ export interface paths {
         };
         /**
          * An offer's products, as the shop's product listing (O5)
-         * @description For an offer without its own page that names its products: the product listing (same filters, sort, paging and cards as GET /storefront/catalog/products) over exactly the products the offer applies to in this market, by checkout's own target rule, with `offer` (its public title and short message in the shopper's language) for the page header. 404 when the shopper is not offered it, it has its own page, or it names no product here.
+         * @description For an offer whose shop button is its product list: the product listing (same filters, sort, paging and cards as GET /storefront/catalog/products) over exactly the products the offer applies to in this market, by checkout's own target rule, with `offer` (its public title and short message in the shopper's language) for the page header. When they cannot be listed: no products, `offer` null and `unavailable` saying why (ended, not offered here, shopped elsewhere, not found).
          */
         get: operations["StorefrontPromotionsController_offerProducts"];
         put?: never;
@@ -7376,14 +7376,25 @@ export interface components {
             ar: components["schemas"]["StorefrontNamedFileDto"] | null;
             en: components["schemas"]["StorefrontNamedFileDto"] | null;
         };
+        StorefrontOfferListUnavailableDto: {
+            /** Format: date-time */
+            endsAt: string | null;
+            /** @description ELSEWHERE: where the offer is shopped instead */
+            path: string | null;
+            /** @description The offer's name in the shopper's language, when it is known */
+            publicTitle: string | null;
+            /** @enum {string} */
+            reason: "ENDED" | "NOT_IN_MARKET" | "ELSEWHERE" | "NOT_FOUND";
+        };
         StorefrontOfferProductListingDto: {
             context: components["schemas"]["StorefrontCatalogContextSummaryDto"];
             facets: components["schemas"]["StorefrontCatalogFacetsDto"] | null;
             filters: components["schemas"]["StorefrontListingFiltersDto"] | null;
-            offer: components["schemas"]["StorefrontListingOfferDto"];
+            offer: components["schemas"]["StorefrontListingOfferDto"] | null;
             pagination: components["schemas"]["StorefrontListingPaginationDto"];
             products: components["schemas"]["StorefrontProductCardDto"][];
             sort: components["schemas"]["StorefrontListingSortDto"] | null;
+            unavailable: components["schemas"]["StorefrontOfferListUnavailableDto"] | null;
             warnings: string[];
         };
         StorefrontOmnichannelRefreshResponseDto: {

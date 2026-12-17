@@ -1,4 +1,5 @@
 import { linkSlots } from "@/lib/i18n/TextWithLinks";
+import { offerButtonLabel } from "../types/offerDestination";
 import { offerEndDay, type DiscoveryOffer } from "../types/discovery";
 import type { OfferIcon, OfferProgress, PdpOffer } from "../types/offerVoucher";
 import type { OfferSpendProgress } from "../types/spendProgress";
@@ -205,12 +206,9 @@ export function mapDiscoveryOffers(
     // The button says where it goes: an offer's own page is where its pieces are chosen (the
     // server's "Build your bundle" / "Choose your pieces"); a list is its products to shop. Never
     // "Build a set" for a plain discount (owner, 2026-12-18).
+    const label = offerButtonLabel(offer.destination, offer.details.ctaLabel, t);
     const action =
-      offer.destination.kind === "page"
-        ? { label: offer.details.ctaLabel || t("promo.buildSet"), href: offer.destination.path }
-        : offer.destination.kind === "list"
-          ? { label: t("promo.shopOffer"), href: offer.destination.path }
-          : undefined;
+      label && offer.destination.path ? { label, href: offer.destination.path } : undefined;
     return {
       id: offer.campaignCode,
       tag: t(TAGS[icon]),

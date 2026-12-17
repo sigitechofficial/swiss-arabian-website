@@ -54,6 +54,8 @@ export type ProductListResult = {
   offer?: OfferListHeader | null;
   /** O5: the offer is over, not offered here, or names no product here (the API's 404). */
   offerEnded?: boolean;
+  /** O5: why the offer's products cannot be listed (the page explains it); null when they can. */
+  offerUnavailable?: OfferUnavailable | null;
 };
 
 /** O5: what the product list of an offer says about the offer (the server's words, page language). */
@@ -684,16 +686,24 @@ export async function fetchOfferProducts(
   const qs = new URLSearchParams(contextQs(zoneCode, market));
   applyCatalogListingParams(qs, { ...options, page, limit });
   try {
-    const data = await shopperGet<ApiProductListData & { offer?: OfferListHeader | null }>(
-      `/storefront/promotions/offers/${encodeURIComponent(code)}/products?${qs}`,
-    );
-    return { ...mapProductList(data, page, limit), offer: data.offer ?? null, offerEnded: false };
+    const data = await shopperGet<
+      ApiProductListData & { offer?: OfferListHeader | null; unavailable?: unknown }
+    >(`/storefront/promotions/offers/${encodeURIComponent(code)}/products?${qs}`);
+    const unavailable = readOfferUnavailable(data.unavailable);
+    return {
+      ...mapProductList(data, page, limit),
+      offer: unavailable ? null : (data.offer ?? null),
+      offerEnded: unavailable != null,
+      offerUnavailable: unavailable,
+    };
   } catch (error) {
+    // An older server answered 404 for every offer it could not list.
     if (error instanceof ApiClientError && error.status === 404) {
       return {
         ...mapProductList({} as ApiProductListData, page, limit),
         offer: null,
         offerEnded: true,
+        offerUnavailable: { reason: "NOT_FOUND", publicTitle: null, endsAt: null, path: null },
       };
     }
     throw error;
@@ -1098,4 +1108,32 @@ export async function fetchCollectionProducts(
     { skipAuth: true },
   );
   return mapProductList(data, page, limit);
+}
+
+/**
+ * Why an offer's products cannot be listed (O5): it ENDED (on `endsAt`), is NOT_IN_MARKET, is
+ * shopped ELSEWHERE (`path`: a bundle's build page or a collection), or there is NOT_FOUND such offer.
+ */
+export type OfferUnavailable = {
+  reason: "ENDED" | "NOT_IN_MARKET" | "ELSEWHERE" | "NOT_FOUND";
+  publicTitle: string | null;
+  endsAt: string | null;
+  path: string | null;
+};
+
+const OFFER_UNAVAILABLE_REASONS = new Set(["ENDED", "NOT_IN_MARKET", "ELSEWHERE", "NOT_FOUND"]);
+
+function readOfferUnavailable(raw: unknown): OfferUnavailable | null {
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) return null;
+  const row = raw as Record<string, unknown>;
+  const reason = typeof row.reason === "string" && OFFER_UNAVAILABLE_REASONS.has(row.reason) ? row.reason : "NOT_FOUND";
+  const text = (value: unknown) => (typeof value === "string" && value.trim() ? value.trim() : null);
+  const path = text(row.path);
+  return {
+    reason: reason as OfferUnavailable["reason"],
+    publicTitle: text(row.publicTitle),
+    endsAt: text(row.endsAt),
+    // Only an address on this site.
+    path: path && path.startsWith("/") && !path.startsWith("//") ? path : null,
+  };
 }

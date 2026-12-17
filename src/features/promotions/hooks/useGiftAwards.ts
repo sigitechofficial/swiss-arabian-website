@@ -80,9 +80,11 @@ export function useGiftAwards(snapshot: PromotionSnapshotV1 | null | undefined, 
   const awards = readGiftAwards(data);
   const catalog = useGiftCatalogMap(
     awards.flatMap((award) => [
-      ...[...award.giftItems, ...award.choices].map((gift) => gift.sku),
+      ...award.giftItems,
+      ...award.choices,
       ...(award.unavailableSkus ?? []),
     ]),
+    currency,
   );
   return {
     awards,

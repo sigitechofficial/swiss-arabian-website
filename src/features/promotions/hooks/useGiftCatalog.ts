@@ -5,6 +5,7 @@ import { useQueries } from "@tanstack/react-query";
 import { catalogKeys, fetchCatalogSearch } from "@/features/catalog/api/catalog.service";
 import { productPrice } from "@/features/catalog/utils/productPrice";
 import { useUiStore } from "@/stores/useUiStore";
+import type { PromotionGiftLine } from "../types/promotions";
 
 export type GiftCatalogHit = {
   title: string;
@@ -49,9 +50,33 @@ export function matchGiftProduct(
   };
 }
 
-export function useGiftCatalogMap(skus: string[]): Map<string, GiftCatalogHit> {
+/**
+ * Each gift's name, picture and usual price, by SKU. The bag answer describes its gifts (name,
+ * picture, price: owner, Azure dev 2026-12-18, a gift shown as its code); a gift it did not
+ * describe (an older answer, a checkout or order page) is looked up in the shop's search.
+ */
+export function useGiftCatalogMap(
+  lines: Array<Pick<PromotionGiftLine, "sku" | "name" | "imageUrl" | "price"> | string>,
+  currency: string | null = null,
+): Map<string, GiftCatalogHit> {
   const zoneCode = useUiStore((s) => s.catalogContext?.zoneCode);
-  const skuKey = skus.map((sku) => sku.trim()).filter(Boolean).join("|");
+  const described = new Map<string, GiftCatalogHit>();
+  const asked: string[] = [];
+  for (const line of lines) {
+    const sku = (typeof line === "string" ? line : line.sku).trim();
+    if (!sku) continue;
+    if (typeof line !== "string" && line.name?.trim()) {
+      described.set(sku, {
+        title: line.name.trim(),
+        imageUrl: line.imageUrl ?? null,
+        sku,
+        slug: null,
+        price: line.price ?? null,
+        currency: line.price != null ? currency : null,
+      });
+    } else asked.push(sku);
+  }
+  const skuKey = asked.filter((sku) => !described.has(sku)).join("|");
   const unique = useMemo(
     () => [...new Set(skuKey.split("|").filter(Boolean))],
     [skuKey],
@@ -65,7 +90,7 @@ export function useGiftCatalogMap(skus: string[]): Map<string, GiftCatalogHit> {
     })),
   });
 
-  const map = new Map<string, GiftCatalogHit>();
+  const map = new Map<string, GiftCatalogHit>(described);
   unique.forEach((sku, index) => {
     const hit = results[index]?.data;
     if (hit) map.set(sku, hit);

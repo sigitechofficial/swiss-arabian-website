@@ -62,7 +62,9 @@ describe("an offer with nothing to choose", () => {
       details: { ...ladder.details, ctaLabel: "Shop gift sets" },
     } as unknown as DiscoveryOffer;
     render(<OfferDetailsView offer={listed} />);
-    expect(screen.getByRole("link", { name: "Shop gift sets" }).getAttribute("href")).toBe("/collections/gift-sets");
+    // A list (its products, a collection) is "Shop the offer" on every surface; only an own page
+    // uses the server's words (offerButtonLabel, 2026-12-18).
+    expect(screen.getByRole("link", { name: "promo.shopOffer" }).getAttribute("href")).toBe("/collections/gift-sets");
   });
 
   it("keeps the bundle builder for offers with pieces to choose", () => {

@@ -8,6 +8,7 @@ import { giftDisplayName } from "../utils/giftWithPurchase";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import { useGiftCatalogMap } from "./useGiftCatalog";
 import { useGiftChoice } from "./useGiftChoice";
+import { useCartStore } from "@/stores/useCartStore";
 
 export type GiftChoiceError = { code: string | null; message: string | null };
 
@@ -19,7 +20,8 @@ export type GiftChoiceError = { code: string | null; message: string | null };
 export function useGiftChoiceDialog(award: PromotionGiftAward, onClose: () => void) {
   const t = useShopCopy();
   const choice = useGiftChoice();
-  const catalog = useGiftCatalogMap(award.choices.map((gift) => gift.sku));
+  const currency = useCartStore((s) => s.totals?.currency ?? null);
+  const catalog = useGiftCatalogMap(award.choices, currency);
   const [error, setError] = useState<GiftChoiceError | null>(null);
 
   const gifts = award.choices.map((gift) => {

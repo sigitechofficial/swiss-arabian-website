@@ -1,5 +1,6 @@
 "use client";
 
+import { offerButtonLabel } from "@/features/promotions/types/offerDestination";
 import type { DiscoveryOffer } from "@/features/promotions/types/discovery";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import { SapilLocaleLink } from "../product/SapilLocaleLink";
@@ -41,7 +42,7 @@ export function SapilOfferTile({ offer }: { offer: TileOffer }) {
         {automatic ? <span className="text-[13px] opacity-85">{t("promotions.tile.applied")}</span> : null}
         {offer.destination.path ? (
           <span className="mt-[6px] inline-flex h-[44px] w-fit items-center rounded-full bg-sapil-white px-[20px] text-[14px] font-[600] text-sapil-accent">
-            {t("promotions.tile.shop")}
+            {offerButtonLabel(offer.destination, offer.details.ctaLabel, t)}
           </span>
         ) : null}
       </span>

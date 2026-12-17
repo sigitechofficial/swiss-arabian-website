@@ -109,7 +109,6 @@
   "promo.tag.gift": "Cadeau",
   "promo.tag.bank": "Banque",
   "promo.tag.clock": "Paiement différé",
-  "promo.buildSet": "Composez un coffret",
   "promo.shopOffer": "Voir l'offre",
   "promo.choosePieces": "Choisissez vos pièces",
   "promo.toGo": "Plus que {amount}",
@@ -2898,5 +2897,16 @@
   "landing.reviews.next": "Avis suivant",
   "landing.plans.previous": "Formule précédente",
   "landing.plans.next": "Formule suivante",
-  "promo.tag.tiers": "Dépensez et économisez"
+  "promo.tag.tiers": "Dépensez et économisez",
+  "catalog.offer.endedOn": "{offer} s’est terminée le {date}.",
+  "catalog.offer.endedNoDate": "{offer} est terminée.",
+  "catalog.offer.notInMarket": "{offer} n’est pas disponible dans votre pays.",
+  "catalog.offer.notFound": "Nous n’avons pas trouvé cette offre.",
+  "catalog.offer.thisOffer": "Cette offre",
+  "catalog.offer.moving": "Redirection vers l’offre…",
+  "catalog.offer.lead": "Parcourez tous nos parfums ou découvrez les offres en cours.",
+  "catalog.offer.runningNow": "Offres en cours",
+  "promotions.companions.add": "Ajouter",
+  "promotions.companions.added": "Ajouté",
+  "promotions.companions.view": "Voir le produit"
 }

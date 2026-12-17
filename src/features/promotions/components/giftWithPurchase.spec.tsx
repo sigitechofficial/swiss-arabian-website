@@ -24,7 +24,8 @@ vi.mock("../hooks/useGiftCatalog", async () => {
   >("../hooks/useGiftCatalog");
   return {
     ...actual,
-    useGiftCatalogMap: (skus: string[]) => {
+    useGiftCatalogMap: (lines: Array<string | { sku: string }>) => {
+      const skus = lines.map((line) => (typeof line === "string" ? line : line.sku));
       const map = new Map();
       for (const sku of skus) {
         if (sku.startsWith("shopify:")) {

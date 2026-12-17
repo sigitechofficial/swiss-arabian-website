@@ -1,5 +1,6 @@
 "use client";
 
+import { offerButtonLabel } from "../types/offerDestination";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import {
   useEffect,
@@ -82,7 +83,7 @@ function OfferBody({
               })
             }
           >
-            {offer.details.ctaLabel || t("promo.choosePieces")}
+            {offerButtonLabel(offer.destination, offer.details.ctaLabel, t)}
           </LocaleLink>
         ) : null}
       </div>
@@ -141,7 +142,7 @@ function Details({
             className="border border-current px-3 py-2 text-inherit no-underline"
             href={offer.destination.path}
           >
-            {offer.details.ctaLabel || t("promo.choosePieces")}
+            {offerButtonLabel(offer.destination, offer.details.ctaLabel, t)}
           </LocaleLink>
         </div>
       ) : null}
@@ -611,8 +612,11 @@ export function PdpOffersPanel({
                               href={offer.destination.path as string}
                               onClick={close}
                             >
-                              {offer.details.ctaLabel ||
-                                t("promo.choosePieces")}
+                              {offerButtonLabel(
+                                offer.destination,
+                                offer.details.ctaLabel,
+                                t,
+                              )}
                             </LocaleLink>
                           ) : null}
                         </div>
@@ -732,7 +736,7 @@ export function PromotionCampaignTile({ offer }: { offer: DiscoveryOffer & { ima
         {automatic ? <span className="text-caption opacity-85">{t("promotions.tile.applied")}</span> : null}
         {offer.destination.path ? (
           <span className="mt-2 inline-flex min-h-11 w-fit items-center rounded-full bg-white px-5 text-label font-semibold tracking-[0.04em] text-[var(--ink)] uppercase">
-            {t("promotions.tile.shop")}
+            {offerButtonLabel(offer.destination, offer.details.ctaLabel, t)}
           </span>
         ) : null}
       </span>

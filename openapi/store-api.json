@@ -6063,6 +6063,41 @@
         ],
         "type": "object"
       },
+      "StorefrontOfferListUnavailableDto": {
+        "properties": {
+          "endsAt": {
+            "format": "date-time",
+            "nullable": true,
+            "type": "string"
+          },
+          "path": {
+            "description": "ELSEWHERE: where the offer is shopped instead",
+            "nullable": true,
+            "type": "string"
+          },
+          "publicTitle": {
+            "description": "The offer's name in the shopper's language, when it is known",
+            "nullable": true,
+            "type": "string"
+          },
+          "reason": {
+            "enum": [
+              "ENDED",
+              "NOT_IN_MARKET",
+              "ELSEWHERE",
+              "NOT_FOUND"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "reason",
+          "publicTitle",
+          "endsAt",
+          "path"
+        ],
+        "type": "object"
+      },
       "StorefrontOfferProductListingDto": {
         "properties": {
           "context": {
@@ -6087,7 +6122,13 @@
             "type": "object"
           },
           "offer": {
-            "$ref": "#/components/schemas/StorefrontListingOfferDto"
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/StorefrontListingOfferDto"
+              }
+            ],
+            "nullable": true,
+            "type": "object"
           },
           "pagination": {
             "$ref": "#/components/schemas/StorefrontListingPaginationDto"
@@ -6102,6 +6143,15 @@
             "allOf": [
               {
                 "$ref": "#/components/schemas/StorefrontListingSortDto"
+              }
+            ],
+            "nullable": true,
+            "type": "object"
+          },
+          "unavailable": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/StorefrontOfferListUnavailableDto"
               }
             ],
             "nullable": true,
@@ -6122,7 +6172,8 @@
           "facets",
           "sort",
           "warnings",
-          "offer"
+          "offer",
+          "unavailable"
         ],
         "type": "object"
       },
@@ -31824,7 +31875,7 @@
     },
     "/storefront/promotions/offers/{code}/products": {
       "get": {
-        "description": "For an offer without its own page that names its products: the product listing (same filters, sort, paging and cards as GET /storefront/catalog/products) over exactly the products the offer applies to in this market, by checkout's own target rule, with `offer` (its public title and short message in the shopper's language) for the page header. 404 when the shopper is not offered it, it has its own page, or it names no product here.",
+        "description": "For an offer whose shop button is its product list: the product listing (same filters, sort, paging and cards as GET /storefront/catalog/products) over exactly the products the offer applies to in this market, by checkout's own target rule, with `offer` (its public title and short message in the shopper's language) for the page header. When they cannot be listed: no products, `offer` null and `unavailable` saying why (ended, not offered here, shopped elsewhere, not found).",
         "operationId": "StorefrontPromotionsController_offerProducts",
         "parameters": [
           {

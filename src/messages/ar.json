@@ -114,7 +114,6 @@
   "promo.tag.gift": "هدية",
   "promo.tag.bank": "البنك",
   "promo.tag.clock": "ادفع لاحقاً",
-  "promo.buildSet": "اختَر القطع",
   "promo.shopOffer": "تسوّق العرض",
   "promo.choosePieces": "اختَر القطع",
   "promo.unlocked": "تم فتح العرض",
@@ -3391,5 +3390,16 @@
   "landing.reviews.next": "المراجعة التالية",
   "landing.plans.previous": "الخطة السابقة",
   "landing.plans.next": "الخطة التالية",
-  "promo.tag.tiers": "أنفق ووفّر"
+  "promo.tag.tiers": "أنفق ووفّر",
+  "catalog.offer.endedOn": "انتهى {offer} في {date}.",
+  "catalog.offer.endedNoDate": "انتهى {offer}.",
+  "catalog.offer.notInMarket": "{offer} غير متاح في سوقك.",
+  "catalog.offer.notFound": "لم نعثر على هذا العرض.",
+  "catalog.offer.thisOffer": "هذا العرض",
+  "catalog.offer.moving": "ننقلك إلى العرض…",
+  "catalog.offer.lead": "تصفّح كل العطور، أو جرّب أحد العروض المتاحة الآن.",
+  "catalog.offer.runningNow": "عروض متاحة الآن",
+  "promotions.companions.add": "إضافة",
+  "promotions.companions.added": "مُضاف",
+  "promotions.companions.view": "عرض المنتج"
 }

@@ -142,8 +142,13 @@ export type PromotionSnapshotV1 = {
 export type PromotionGiftLine = {
   sku: string;
   quantity: number;
+  /** The gift's product name in the page's language, from the bag answer (else an older answer's name). */
   name: string | null;
   imageUrl: string | null;
+  /** The gift's usual price in the market, from the bag answer; null when not sent. */
+  price?: number | null;
+  /** Its size as the product page shows it ("EDP - 75ML"); null when not sent. */
+  sizeLabel?: string | null;
   tierId?: string | null;
 };
 
@@ -675,8 +680,10 @@ function readGiftLine(raw: unknown): PromotionGiftLine | null {
   return {
     sku,
     quantity: Number.isFinite(quantity) && quantity > 0 ? quantity : 1,
-    name: asString(row.name) ?? asString(row.productName),
+    name: asString(row.title) ?? asString(row.name) ?? asString(row.productName),
     imageUrl: asString(row.imageUrl) ?? asString(row.image),
+    price: positiveAmount(row.price),
+    sizeLabel: asString(row.sizeLabel),
     tierId: asString(row.tierId),
   };
 }
@@ -896,4 +903,10 @@ function readProgressRail(value: unknown, t: Translator = pageTranslator()): Pro
         })
       : [],
   };
+}
+
+/** A price sent as a number or a decimal string; null when missing or not above zero. */
+function positiveAmount(value: unknown): number | null {
+  const amount = typeof value === "number" ? value : typeof value === "string" ? Number(value) : NaN;
+  return Number.isFinite(amount) && amount > 0 ? amount : null;
 }

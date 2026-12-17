@@ -17,6 +17,9 @@ import {
 import { useMarketDocument } from "@/features/catalog/hooks/useMarketDocument";
 import { productsListingMode, useUrlListingQuery } from "@/features/catalog/hooks/useUrlListingQuery";
 import { OfferListNoIndex } from "@/features/catalog/components/OfferListNoIndex";
+import { useOfferUnavailable } from "@/features/catalog/hooks/useOfferUnavailable";
+import type { OfferUnavailable } from "@/features/catalog/api/catalog.service";
+import { SapilOfferTile } from "../../components/catalog/SapilOfferTile";
 import type { CatalogListingQuery } from "@/features/catalog/types/catalogFacets";
 import type { ProductSummary } from "@/features/catalog/types/product";
 import { stripHtml } from "@/features/catalog/utils/catalogHtml";
@@ -223,23 +226,10 @@ export function SapilShopView({
   const explore = useKeepExploring({ products: listing.products, promos: true });
 
   if (ceiling != null) return <PriceEditView listing={listing} ceiling={ceiling} tiers={priceEditTiers} />;
-  // O5: the offer has ended, is not offered here, or names no product here.
+  // O5: the offer's products cannot be listed: why (ended on a date, not here, not found), the way
+  // to every fragrance and the offers running now; an offer shopped elsewhere moves there.
   if (offerCode && listing.offerEnded) {
-    return (
-      <>
-        <OfferListNoIndex />
-        <SapilStatePanel
-          title={t("offers.missingTitle")}
-          accent={t("offers.missingAccent")}
-          lead={t("offers.missingLead")}
-          actions={
-            <Button href="/products" LinkComponent={SapilLink}>
-              {t("offers.shopAll")}
-            </Button>
-          }
-        />
-      </>
-    );
+    return <SapilOfferUnavailable unavailable={listing.offerUnavailable} />;
   }
   const offer = offerCode ? listing.offer : null;
 
@@ -626,4 +616,38 @@ export function SapilCategoryViewFromUrl({
 }: Omit<ListingProps, "listingQuery"> & { serverPage: number; slug: string; category: CatalogCategory | null }) {
   const { listingQuery, useServerListing } = useUrlListingQuery(serverPage);
   return <SapilCategoryView {...props} listingQuery={listingQuery} initialListing={useServerListing ? initialListing : null} />;
+}
+
+/** Sapil's page for an offer whose products cannot be listed (same reasons and words as Swiss Arabian's). */
+function SapilOfferUnavailable({ unavailable }: { unavailable: OfferUnavailable | null }) {
+  const t = useSapilCopy();
+  const view = useOfferUnavailable(unavailable);
+  return (
+    <>
+      <OfferListNoIndex />
+      <SapilStatePanel
+        title={view.heading ?? t("offers.missingTitle")}
+        lead={view.redirecting ? undefined : view.lead}
+        actions={
+          view.redirecting ? undefined : (
+            <Button href="/products" LinkComponent={SapilLink}>
+              {t("offers.shopAll")}
+            </Button>
+          )
+        }
+      />
+      {!view.redirecting && view.running.length > 0 ? (
+        <section className="mx-auto flex w-full max-w-[1200px] flex-col gap-4 px-[var(--chrome-edge,1rem)] pb-16">
+          <h2 className="m-0 text-[22px] font-[600]">{view.runningTitle}</h2>
+          <ul className="m-0 grid list-none grid-cols-1 gap-4 p-0 min-[750px]:grid-cols-2 min-[1100px]:grid-cols-3">
+            {view.running.map((offer) => (
+              <li key={offer.campaignCode} className="min-w-0">
+                <SapilOfferTile offer={offer} />
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
+    </>
+  );
 }
