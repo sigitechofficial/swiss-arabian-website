@@ -1,6 +1,7 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
+import { createPortal } from "react-dom";
 import { formatMoney } from "@/lib/format/money";
 
 /**
@@ -48,6 +49,76 @@ export function busyButtonProps(busy: boolean) {
 export const busyButtonClass = "relative overflow-hidden";
 
 /**
+ * One polite live region per page (J-UX7): a busy button's status is spoken from there, outside every
+ * button. In ARIA a button's children are presentational, so a live region inside a button is
+ * pruned by some screen readers and its status never heard. A button inside a modal dialog
+ * (`<dialog>.showModal()` makes the rest of the page inert, a live region there included) speaks
+ * from that dialog's own region instead. Each region exists while a busy label uses it.
+ */
+export const BUSY_STATUS_ATTRIBUTE = "data-busy-status";
+const REGION_SELECTOR = `:scope > [${BUSY_STATUS_ATTRIBUTE}]`;
+
+const regionUsers = new WeakMap<Element, number>();
+const regionListeners = new Set<() => void>();
+
+function regionChanged(): void {
+  for (const listener of regionListeners) listener();
+}
+
+/** Where a busy label's status is spoken from: its modal dialog, or the page. */
+function regionHost(anchor: Element): Element {
+  return anchor.closest("dialog") ?? document.body;
+}
+
+function claimBusyStatusRegion(host: Element): void {
+  regionUsers.set(host, (regionUsers.get(host) ?? 0) + 1);
+  if (host.querySelector(REGION_SELECTOR)) return;
+  const region = document.createElement("div");
+  region.setAttribute(BUSY_STATUS_ATTRIBUTE, "");
+  region.className = "sr-only";
+  // role="status" is a polite live region on its own.
+  region.setAttribute("role", "status");
+  host.appendChild(region);
+  regionChanged();
+}
+
+function releaseBusyStatusRegion(host: Element): void {
+  const users = Math.max(0, (regionUsers.get(host) ?? 0) - 1);
+  regionUsers.set(host, users);
+  if (users > 0) return;
+  host.querySelector(REGION_SELECTOR)?.remove();
+  regionChanged();
+}
+
+function subscribeToRegion(listener: () => void): () => void {
+  regionListeners.add(listener);
+  return () => regionListeners.delete(listener);
+}
+
+/** Says `status` from the label's region while `busy`; nothing inside the button itself. */
+function BusyStatus({ busy, status }: { busy: boolean; status: string }) {
+  // A hidden anchor finds the label's host (a modal dialog or the page); it adds nothing to the
+  // button's name. The region exists before the first status, so the first one is announced too.
+  const anchor = useRef<HTMLSpanElement>(null);
+  useEffect(() => {
+    const host = anchor.current ? regionHost(anchor.current) : document.body;
+    claimBusyStatusRegion(host);
+    return () => releaseBusyStatusRegion(host);
+  }, []);
+  const region = useSyncExternalStore(
+    subscribeToRegion,
+    () => (anchor.current ? regionHost(anchor.current).querySelector(REGION_SELECTOR) : null),
+    () => null,
+  );
+  return (
+    <>
+      <span ref={anchor} hidden />
+      {region && busy ? createPortal(<span>{status}</span>, region) : null}
+    </>
+  );
+}
+
+/**
  * A button's own label (unchanged while busy) with a moving sweep. `fill`: the sweep crosses the
  * whole button (the button carries `busyButtonClass` or is otherwise `relative overflow-hidden`);
  * otherwise it crosses the label only, tinted from the text colour, so it suits any button.
@@ -66,11 +137,7 @@ export function BusyLabel({
   className?: string;
   fill?: boolean;
 }) {
-  const statusLine = (
-    <span className="sr-only" role="status">
-      {busy ? status : ""}
-    </span>
-  );
+  const statusLine = <BusyStatus busy={busy} status={status} />;
   if (fill) {
     return (
       <>
