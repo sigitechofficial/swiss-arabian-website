@@ -107,7 +107,7 @@ export function ConsentBanner() {
       aria-labelledby={titleId}
       data-consent-banner
       // Above the on-site banner (z-210) and popup backdrop (z-220): this choice comes first.
-      // Phones: one line of words and one row of buttons, at most about 120px tall, so the page keeps
+      // Phones: one line of words, one row of buttons and Manage choices, kept low so the page keeps
       // its first screen (UAE-G833); the full explanation is read out and shown under Manage choices.
       className="fixed inset-x-0 bottom-0 z-[230] max-h-[85dvh] overflow-y-auto border-t border-black/10 bg-brand-surface px-4 pt-4 pb-[max(1rem,env(safe-area-inset-bottom))] text-sm text-brand-ink shadow-[0_-4px_16px_rgba(0,0,0,0.08)] max-sm:px-3 max-sm:pt-2.5 max-sm:pb-[max(0.625rem,env(safe-area-inset-bottom))] max-sm:text-label"
     >
