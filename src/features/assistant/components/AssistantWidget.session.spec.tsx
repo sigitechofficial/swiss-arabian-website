@@ -68,7 +68,7 @@ function setup(
 }
 
 /** The chat's messages (the live region repeats the last answer for screen readers). */
-const chatList = () => within(document.querySelector<HTMLElement>(".sa-assistant-scroll")!);
+const chatList = () => within(document.querySelector<HTMLElement>(".sa-quiet-scroll")!);
 
 const openChat = (user: ReturnType<typeof userEvent.setup>) =>
   user.click(screen.getByRole("button", { name: /chat with our shopping assistant/i }));
@@ -131,7 +131,7 @@ describe("the chat for screen readers and keyboards (UAE-G249)", () => {
   it("the message list is not live; one live region gets each finished answer once", async () => {
     const { user } = setup({ send: async () => answer("Here you are.") });
     await openChat(user);
-    const list = document.querySelector(".sa-assistant-scroll");
+    const list = document.querySelector(".sa-quiet-scroll");
     expect(list?.getAttribute("aria-live")).toBeNull();
     await user.type(await screen.findByLabelText("Your message"), "oud{enter}");
     const live = document.querySelector("[data-assistant-live]");

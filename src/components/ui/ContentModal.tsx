@@ -156,7 +156,9 @@ export function ContentModal({
             </svg>
           </button>
         ) : null}
-        <div className={`min-h-0 flex-1 overflow-y-auto ${bare || flush ? "" : "px-6 pb-6"} ${bodyClassName}`}>{children}</div>
+        {/* Bare: a column, so content that scrolls its own part (a fixed header over a list) gets the
+            body's height; anything else still scrolls the body. The quiet hairline bar, never the browser's. */}
+        <div className={`sa-quiet-scroll min-h-0 flex-1 overflow-y-auto ${bare ? "flex flex-col" : ""} ${bare || flush ? "" : "px-6 pb-6"} ${bodyClassName}`}>{children}</div>
         {footer ? (
           <footer className="shrink-0 border-t border-[var(--brand-line)] px-6 pt-4 pb-[max(16px,env(safe-area-inset-bottom))]">
             {footer}
