@@ -2,7 +2,7 @@
 
 import type { AccentClass } from "./accentClass";
 import { containWheel } from "./containWheel";
-import { useCallback, useEffect, useId, useRef, useState, type CSSProperties, type FormEvent } from "react";
+import { useCallback, useEffect, useId, useRef, useState, type CSSProperties, type FormEvent, type MouseEvent } from "react";
 import { getBrandConfig } from "@/lib/brand";
 import { useAuthStore } from "@/stores/useAuthStore";
 import { useCartStore } from "@/stores/useCartStore";
@@ -751,6 +751,9 @@ export function AssistantWidget({
   /** The shopper's message just sent: it moves to the top of the chat and its answer grows below it. */
   const sentId = useRef<string | null>(null);
   const placedId = useRef<string | null>(null);
+  // A bubble the shopper asked for with a tap (the bag): brought into view, and kept there while it loads.
+  const revealId = useRef<string | null>(null);
+  const revealWatch = useRef<ResizeObserver | null>(null);
   /** Room under the latest exchange, so the shopper's message can sit at the top while the answer is short. */
   const tailRef = useRef<HTMLDivElement>(null);
   const [showJump, setShowJump] = useState(false);
@@ -925,6 +928,32 @@ export function AssistantWidget({
     const list = listRef.current;
     if (!list || typeof list.scrollTo !== "function") return;
     const behavior: ScrollBehavior = window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches ? "auto" : "smooth";
+    const wanted = revealId.current;
+    if (wanted) {
+      revealId.current = null;
+      const target = list.querySelector<HTMLElement>(`[data-bubble-id="${wanted}"]`);
+      if (target) {
+        revealWatch.current?.disconnect();
+        const go = (how: ScrollBehavior) => list.scrollTo({ top: Math.max(0, topInList(list, target) - 12), behavior: how });
+        go(behavior);
+        // The bag draws its lines after it appears, so the bubble grows: stay on its top for a moment, until the
+        // shopper scrolls by hand.
+        if (typeof ResizeObserver === "function") {
+          const watch = new ResizeObserver(() => go("auto"));
+          watch.observe(target);
+          revealWatch.current = watch;
+          const stop = () => {
+            watch.disconnect();
+            list.removeEventListener("wheel", stop);
+            list.removeEventListener("touchmove", stop);
+          };
+          list.addEventListener("wheel", stop, { once: true });
+          list.addEventListener("touchmove", stop, { once: true });
+          window.setTimeout(stop, 2500);
+        }
+        return;
+      }
+    }
     const sent = sentId.current;
     const row = sent ? list.querySelector<HTMLElement>(`[data-bubble-id="${sent}"]`) : null;
     if (!row) {
@@ -944,6 +973,8 @@ export function AssistantWidget({
     }
     setShowJump(hiddenContentBelow(list, contentEndIn(list)) > 120);
   }, [bubbles, busy, flow]);
+
+  useEffect(() => () => revealWatch.current?.disconnect(), []);
 
   /** The answer's bubble is on screen and its wording is still being written: its own dots show that. */
   const writing = busy && bubbles.some((b) => b.drafting);
@@ -1322,11 +1353,29 @@ export function AssistantWidget({
    * The bag icon in the header: the shopper's bag, drawn in the chat. The bag is live (it follows the cart), so
    * it is shown once: tapping again brings that one down to the latest message instead of adding another.
    */
-  const showBag = () =>
+  const showBag = () => {
+    const id = nextId();
+    revealId.current = id;
     setBubbles((current) => [
       ...current.filter((b) => !b.actions?.some((a) => a.type === "SHOW_BAG")),
-      { id: nextId(), role: "assistant", text: copy("assistant.bag.title"), actions: [{ type: "SHOW_BAG" }] },
+      { id, role: "assistant", text: copy("assistant.bag.title"), actions: [{ type: "SHOW_BAG" }] },
     ]);
+  };
+
+  /**
+   * On a phone the chat covers the page, so a link that leaves it (the bag, checkout, a product, a policy) closes it:
+   * the shopper arrives on the page, not behind the chat. Links to other sites, new tabs, downloads, mail and
+   * phone links, in-page anchors and clicks with a modifier key stay as they are. The link itself does the
+   * navigating; this only closes the chat.
+   */
+  const closeWhenLeaving = (event: MouseEvent<HTMLElement>) => {
+    if (!phone || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    const link = (event.target as HTMLElement).closest?.("a[href]") as HTMLAnchorElement | null;
+    if (!link || link.target === "_blank" || link.hasAttribute("download")) return;
+    const href = link.getAttribute("href") ?? "";
+    if (href.startsWith("#") || !/^https?:$/.test(link.protocol) || link.origin !== window.location.origin) return;
+    setOpen(false);
+  };
 
   const onSubmit = (event: FormEvent) => {
     event.preventDefault();
@@ -1344,6 +1393,7 @@ export function AssistantWidget({
           role={phone ? undefined : "dialog"}
           aria-labelledby={phone ? undefined : titleId}
           onKeyDown={phone ? undefined : closeOnEscape(() => setOpen(false))}
+          onClick={closeWhenLeaving}
           data-assistant-panel
           // Above the fixed site header (z-200), below on-site pop-ups (z-210/220).
           className={`fixed inset-x-0 bottom-0 z-[205] flex h-[88dvh] flex-col overflow-hidden rounded-t-[1.25rem] border border-black/[0.08] bg-cream text-brand-ink shadow-[0_30px_80px_-20px_rgba(40,20,10,0.35)] sm:inset-x-auto sm:bottom-[calc(4.75rem+var(--sa-bottom-bar,0px)+var(--sa-campaign-bar,0px))] sm:end-4 sm:h-[min(calc(100dvh-11rem),46rem)] sm:w-[26rem] sm:rounded-[1.25rem] sa-assistant-pop sa-assistant-font ${assistantFont.variable}`}
