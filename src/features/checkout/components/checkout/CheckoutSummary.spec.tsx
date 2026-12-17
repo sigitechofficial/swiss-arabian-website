@@ -20,6 +20,7 @@ vi.mock("@/features/promotions/utils/setBundlePresentation", async (importOrigin
   ...(await importOriginal<typeof import("@/features/promotions/utils/setBundlePresentation")>()),
   setBundleLinePill: () => ({ kind: "part", percentOff: 20 }),
 }));
+vi.mock("@/features/promotions/components/BagGoalsLoading", () => ({ BagGoalsLoading: () => null }));
 vi.mock("@/features/promotions/components/BundleLinePill", () => ({
   BundleLinePill: ({ pill }: { pill: unknown }) => (pill ? <p data-bundle-line-pill /> : null),
 }));

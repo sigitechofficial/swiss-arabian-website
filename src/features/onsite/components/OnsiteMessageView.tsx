@@ -217,7 +217,7 @@ type Props = {
 };
 
 /**
- * Renders a popup or slide-in the backend chose. A popup is a dialog (focus moves to Close, Escape
+ * Renders a popup or slide-in the backend chose. A popup is a dialog (focus moves into it, Escape
  * and a click outside dismiss it); bars are drawn by OnsiteBarView. No rule logic lives here.
  */
 export function OnsiteMessageView(props: Props) {
@@ -245,7 +245,7 @@ function PlainMessage({ message, onDismiss, onCta }: Props) {
   if (!isPopup) return <OnsiteBarView message={message} onDismiss={onDismiss} onCta={onCta} placement="bottom" />;
 
   return (
-    // The site's one content modal (owner 2026-12-12): focus on Close, Escape and Back dismiss.
+    // The site's one content modal (owner 2026-12-12): focus moves into it, Escape and Back dismiss.
     // Above the fixed site header (z-200) so the backdrop covers the whole page.
     <ContentModal onClose={onDismiss} title={message.title} size="sm" closeLabel={t("promo.close")} zIndexClass="z-[220]">
       <div data-onsite-message="POPUP" className="text-center">
