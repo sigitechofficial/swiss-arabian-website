@@ -1,7 +1,7 @@
 "use client";
 
 import { useSavingsTotal } from "@/features/promotions/hooks/useGiftAwards";
-import { offersCoverDiscount } from "@/features/promotions/utils/moneySummaryRows";
+import { deliverySaving, offersCoverDiscount } from "@/features/promotions/utils/moneySummaryRows";
 import { useRef } from "react";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import { useStickyFit } from "@/hooks/useStickyFit";
@@ -114,7 +114,15 @@ export function CheckoutSummary({
   const summaryRef = useRef<HTMLElement | null>(null);
   const stickyTop = useStickyFit(summaryRef);
   // Total savings: the line offers plus each free gift's value (owner: "Count the gift").
-  const savingsTotal = useSavingsTotal(promoSnapshot, currency ?? null, linesSaving(promoSnapshot));
+  // and what free delivery saves on the chosen method.
+  const listFee = Number(session?.selectedDeliveryMethod?.listFee ?? "");
+  const deliveryListFee = Number.isFinite(listFee) && listFee > 0 ? listFee : null;
+  const savingsTotal = useSavingsTotal(
+    promoSnapshot,
+    currency ?? null,
+    linesSaving(promoSnapshot),
+    deliverySaving(deliveryListFee, shippingFee, shipDiscount),
+  );
 
   return (
     <aside
@@ -238,6 +246,7 @@ export function CheckoutSummary({
         discount={discount}
         shipping={shippingFee}
         shippingDiscount={shipDiscount}
+        deliveryListFee={deliveryListFee}
         tax={tax}
         taxLabel={session?.context?.taxDisplay?.taxLabel}
         taxLabels={session?.context?.taxDisplay?.taxLabels}

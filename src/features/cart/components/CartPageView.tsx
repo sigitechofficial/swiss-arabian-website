@@ -1,7 +1,7 @@
 "use client";
 
 import { useSavingsTotal } from "@/features/promotions/hooks/useGiftAwards";
-import { offersCoverDiscount } from "@/features/promotions/utils/moneySummaryRows";
+import { deliverySaving, offersCoverDiscount } from "@/features/promotions/utils/moneySummaryRows";
 import { PageLoading } from "@/components/ui/PageLoading";
 import { BusyRows } from "@/components/ui/BusyContent";
 import { useRef, useState } from "react";
@@ -123,6 +123,7 @@ export function CartPageView() {
     shipDiscount,
     shipping,
     shippingEstimated,
+    deliveryListFee,
     giftCards,
     total,
     amountPayable,
@@ -175,7 +176,12 @@ export function CartPageView() {
   // Never a product the offer quick-add list below shows: one product, one list.
   const { products: missThis, loading: missThisLoading } = useBagAddOnsState({ excludeQuickAdd: true });
   // Total savings: the line offers plus each free gift's value (owner: "Count the gift").
-  const savingsTotal = useSavingsTotal(promotions, currency ?? null, linesSaving(promotions));
+  const savingsTotal = useSavingsTotal(
+    promotions,
+    currency ?? null,
+    linesSaving(promotions),
+    deliverySaving(deliveryListFee, shipping, shipDiscount),
+  );
 
   // Instant: the line lands in the bag now; the API sync runs behind.
   function addFromCart(product: CatalogProduct) {
@@ -414,6 +420,7 @@ export function CartPageView() {
                     shipping={shipping}
                     shippingLabel={shippingEstimated ? copy("cart.standardDelivery") : undefined}
                     shippingDiscount={shipDiscount}
+                    deliveryListFee={deliveryListFee}
                     tax={totals?.tax ?? 0}
                     taxLabel={totals?.taxLabel}
                     taxLabels={totals?.taxLabels}

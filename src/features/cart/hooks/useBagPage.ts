@@ -201,6 +201,8 @@ export function useBagPage() {
     shipping,
     /** `shipping` is the standard delivery estimate (in the total): "Standard delivery". */
     shippingEstimated,
+    /** The standard delivery's own fee, before free delivery; null when not known. */
+    deliveryListFee: shippingEstimated ? (totals?.shippingListFee ?? null) : null,
     giftCards,
     total,
     amountPayable,

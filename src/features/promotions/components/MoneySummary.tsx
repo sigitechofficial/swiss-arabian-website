@@ -1,5 +1,6 @@
 "use client";
 
+import { WasAmount } from "./WasAmount";
 import type { ReactNode } from "react";
 import { formatMoney } from "@/lib/format/money";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
@@ -47,6 +48,7 @@ export function MoneySummary({
   offersListed = false,
   deliveryOffersListed = false,
   totalSavings = 0,
+  deliveryListFee = null,
 }: {
   className: string;
   currency: string | null;
@@ -66,6 +68,8 @@ export function MoneySummary({
   discount: number;
   /** Omit the row when delivery is not part of this total. */
   shipping?: number | null;
+  /** The method's own fee before free delivery (server): struck out beside what is charged. */
+  deliveryListFee?: number | null;
   /** The delivery row's name (the bag's "Standard delivery" estimate); default "Shipping". */
   shippingLabel?: string;
   shippingDiscount: number;
@@ -105,6 +109,7 @@ export function MoneySummary({
     // Here a missing delivery figure means delivery is not part of this total: no row.
     shipping: shipping == null ? undefined : shipping,
     shippingDiscount,
+    deliveryListFee,
     tax: { amount: tax, pricesIncludeTax: taxIncluded, taxLabel, taxLabels },
     freeGifts,
     total,
@@ -142,7 +147,7 @@ export function MoneySummary({
             return (
               <div key="shipping">
                 <dt>{shippingLabel ?? t("orders.shipping")}</dt>
-                <dd dir="ltr"><Shimmer busy={busy}>{row.state === "charged" ? formatMoney(row.amount ?? 0, currency) : t("orders.free")}</Shimmer></dd>
+                <dd dir="ltr"><Shimmer busy={busy}>{row.was != null ? <WasAmount>{formatMoney(row.was, currency)}</WasAmount> : null}{row.state === "charged" ? formatMoney(row.amount ?? 0, currency) : t("orders.free")}</Shimmer></dd>
               </div>
             );
           case "shippingDiscount":

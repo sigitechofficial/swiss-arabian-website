@@ -66,6 +66,8 @@ type CartTotals = {
    * no method name (user, 2026-12-15).
    */
   shippingMethodCode?: string | null;
+  /** That method's own fee before free delivery (`deliveryEstimate.listFee`); null: none or not known. */
+  shippingListFee?: number | null;
   tax: number;
   /**
    * Market tax label (VAT) and whether prices already include it. Optional:
@@ -296,6 +298,7 @@ export const useCartStore = create<CartState>()(
             shipping: Number(cart.shippingEstimate ?? "0"),
             shippingEstimated: cart.deliveryEstimate != null,
             shippingMethodCode: cart.deliveryEstimate?.methodCode ?? null,
+            shippingListFee: cart.deliveryEstimate?.listFee != null ? Number(cart.deliveryEstimate.listFee) : null,
             tax: Number(cart.taxEstimate ?? "0"),
             // No English fallback here: the summary words "VAT" in the page's language.
             taxLabel: cart.context?.taxDisplay?.taxLabel || undefined,

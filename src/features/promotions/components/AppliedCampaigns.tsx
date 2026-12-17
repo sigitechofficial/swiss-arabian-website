@@ -6,6 +6,8 @@ import { BusySweep } from "@/components/ui/BusyContent";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import { useShopLocale } from "@/lib/i18n/ShopLocaleProvider";
 import { useCartStore } from "@/stores/useCartStore";
+import { useGiftOfferWorth } from "../hooks/useGiftAwards";
+import { WasAmount } from "./WasAmount";
 import { useOfferEnds } from "../hooks/useOfferEnds";
 import type { PromotionSnapshotV1 } from "../types/promotions";
 import { appliedOfferRows } from "../utils/appliedOffers";
@@ -41,6 +43,30 @@ export function AppliedCampaigns({
     <AppliedWithEnds snapshot={snapshot} hideGifts={hideGifts} compact={compact} busy={busy} />
   ) : (
     <AppliedList snapshot={snapshot} hideGifts={hideGifts} endsOf={() => null} compact={compact} busy={busy} />
+  );
+}
+
+/** A free gift's row: its value struck out, then "Free", so the savings below add up from the rows. */
+function GiftRowValue({
+  snapshot,
+  currency,
+  code,
+  fallback,
+}: {
+  snapshot: PromotionSnapshotV1 | null | undefined;
+  currency: string | null;
+  code: string | null;
+  /** When the gift's value is not known. */
+  fallback: string;
+}) {
+  const t = useShopCopy();
+  const worth = useGiftOfferWorth(snapshot, currency, code);
+  if (worth == null) return <>{fallback}</>;
+  return (
+    <>
+      <WasAmount>{formatMoney(worth, currency)}</WasAmount>
+      {t("orders.free")}
+    </>
   );
 }
 
@@ -95,7 +121,9 @@ function AppliedList({
               {ends ? <span className="text-caption text-[var(--ink-2)]"> · {ends}</span> : null}
             </span>
             <span className={`shrink-0 tabular-nums ${busy ? "relative overflow-hidden" : ""}`} dir="ltr" data-busy-figure={busy || undefined}>
-              {row.kind === "status" ? (row.status ?? t("promotions.applied.status")) : `−${formatMoney(row.amount, currency)}`}
+              {row.gift ? (
+                <GiftRowValue snapshot={data} currency={currency} code={row.code} fallback={row.status ?? t("promotions.applied.status")} />
+              ) : row.kind === "status" ? (row.status ?? t("promotions.applied.status")) : `−${formatMoney(row.amount, currency)}`}
               {busy ? <BusySweep /> : null}
             </span>
           </li>

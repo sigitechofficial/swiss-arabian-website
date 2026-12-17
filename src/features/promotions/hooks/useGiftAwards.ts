@@ -91,24 +91,43 @@ export function useGiftAwards(snapshot: PromotionSnapshotV1 | null | undefined, 
   };
 }
 
+/** What an award's gifts cost in the shop; 0 when the catalogue has no price for them. */
+function giftWorth(award: PromotionGiftAward, catalog: Map<string, GiftCatalogHit>): number {
+  let worth = 0;
+  for (const line of award.giftItems) {
+    const price = catalog.get(line.sku)?.price;
+    if (price != null && price > 0) worth += price * line.quantity;
+  }
+  return worth;
+}
+
+/** The catalogue value of one offer's free gift, for its row in the summary; null when not known. */
+export function useGiftOfferWorth(
+  snapshot: PromotionSnapshotV1 | null | undefined,
+  currency: string | null,
+  code: string | null,
+): number | null {
+  const { awards, catalog } = useGiftAwards(snapshot, currency);
+  const wanted = code?.trim().toUpperCase() ?? "";
+  const award = awards.find((item) => giftAwardCode(item).toUpperCase() === wanted);
+  const worth = award ? giftWorth(award, catalog) : 0;
+  return worth > 0 ? worth : null;
+}
+
 /**
  * Total savings shown under the total (owner, 2026-12-11: "Count the gift"): the line offer savings plus
  * each free gift's catalogue value (the struck-out price on its gift line). Sale "was" prices are not
- * counted. Null while nothing is saved.
+ * counted. `delivery`: what free delivery saves (`deliverySaving`), where its fee is struck out too.
+ * Null while nothing is saved.
  */
 export function useSavingsTotal(
   snapshot: PromotionSnapshotV1 | null | undefined,
   currency: string | null,
   linesSaving: number,
+  delivery = 0,
 ): number | null {
   const { awards, catalog } = useGiftAwards(snapshot, currency);
-  let gifts = 0;
-  for (const award of awards) {
-    for (const line of award.giftItems) {
-      const price = catalog.get(line.sku)?.price;
-      if (price != null && price > 0) gifts += price * line.quantity;
-    }
-  }
-  const total = Math.round((linesSaving + gifts) * 1000) / 1000;
+  const gifts = awards.reduce((sum, award) => sum + giftWorth(award, catalog), 0);
+  const total = Math.round((linesSaving + gifts + delivery) * 1000) / 1000;
   return total > 0 ? total : null;
 }

@@ -77,6 +77,8 @@ export interface SelectedDeliveryMethod {
   partnerCode: string | null;
   methodCode: string | null;
   estimatedFee: string | null;
+  /** The method's own fee before free delivery; null or absent (older server): not known. */
+  listFee?: string | null;
 }
 
 export interface CheckoutValidationIssue {

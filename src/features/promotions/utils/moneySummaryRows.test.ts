@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { deliveryAfterDiscount, moneySummaryRows, offersCoverDiscount, payableDiffers } from "./moneySummaryRows";
+import { deliverySaving, deliveryAfterDiscount, moneySummaryRows, offersCoverDiscount, payableDiffers } from "./moneySummaryRows";
 
 const kinds = (rows: ReturnType<typeof moneySummaryRows>) => rows.map((row) => row.kind);
 
@@ -95,5 +95,26 @@ describe("helpers", () => {
     expect(deliveryAfterDiscount(15, 5)).toBe(10);
     expect(deliveryAfterDiscount(15, 20)).toBe(0);
     expect(deliveryAfterDiscount(null, 5)).toBeNull();
+  });
+});
+
+describe("free delivery's own fee (owner 2026-12-17: struck out and counted)", () => {
+  const base = { subtotal: 300, discount: 0, total: 300 };
+  const shippingRow = (input: object) => moneySummaryRows({ ...base, ...input }).find((row) => row.kind === "shipping");
+
+  it("is struck out beside Free, and saves the whole fee", () => {
+    expect(shippingRow({ shipping: 0, deliveryListFee: 16 })).toMatchObject({ state: "free", was: 16 });
+    expect(deliverySaving(16, 0, 0)).toBe(16);
+    // A delivery offer listed above the totals takes the fee off.
+    expect(shippingRow({ shipping: 16, shippingDiscount: 16, deliveryOffersListed: true, deliveryListFee: 16 })).toMatchObject({ state: "free", was: 16 });
+    expect(deliverySaving(16, 16, 16)).toBe(16);
+  });
+
+  it("claims nothing when delivery is charged in full, or its fee is not known", () => {
+    expect(shippingRow({ shipping: 16, deliveryListFee: 16 })).not.toHaveProperty("was");
+    expect(shippingRow({ shipping: 0, deliveryListFee: null })).not.toHaveProperty("was");
+    expect(deliverySaving(16, 16, 0)).toBe(0);
+    expect(deliverySaving(null, 0, 0)).toBe(0);
+    expect(deliverySaving(16, null, 0)).toBe(0);
   });
 });
