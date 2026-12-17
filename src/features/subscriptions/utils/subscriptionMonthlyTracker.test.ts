@@ -3,7 +3,9 @@ import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 
 import {
-  boxOnItsWay,
+  boxStage,
+  boxStageLabelKey,
+  boxStillComing,
   buildSubscriptionMonths,
   subscriptionCheckoutOrderPresentation,
   subscriptionCheckoutShowsPaymentForm,
@@ -169,14 +171,28 @@ describe("subscription monthly tracker", () => {
     expect(delivery(cs(3), "DELIVERED")).toBe("SHIPPED");
   });
 
+  it("reads a box's stage from its customer state alone: being prepared is never with the courier (J-UX3)", () => {
+    expect(boxStage({ orderId: "o1", delivery: "PROCESSING" })).toBe("PREPARING");
+    expect(boxStage({ orderId: "o1", delivery: "ORDER_PENDING" })).toBe("PREPARING");
+    expect(boxStage({ orderId: "o1", delivery: "MANUAL_REVIEW" })).toBe("PREPARING");
+    expect(boxStage({ orderId: "o1", delivery: "SHIPPED" })).toBe("WITH_COURIER");
+    expect(boxStage({ orderId: "o1", delivery: "DELIVERED" })).toBe("DELIVERED");
+    expect(boxStage({ orderId: "o1", delivery: "REFUNDED" })).toBe("OFF_PATH");
+    expect(boxStage({ orderId: null, delivery: "NOT_CREATED" })).toBeNull();
+    // The chip and the current-box card take their words from the same stage.
+    expect(boxStageLabelKey({ delivery: "PROCESSING" }, "PREPARING")).toBe("subs.tracker.notDelivered");
+    expect(boxStageLabelKey({ delivery: "SHIPPED" }, "WITH_COURIER")).toBe("subs.text.shipped");
+    expect(boxStageLabelKey({ delivery: "REFUNDED" }, "OFF_PATH")).toBe("subs.text.boxRefunded");
+  });
+
   it("never shows a cancelled, refunded or undelivered box as on its way (V23)", () => {
-    expect(boxOnItsWay({ orderId: "o1", delivery: "SHIPPED" })).toBe(true);
-    expect(boxOnItsWay({ orderId: "o1", delivery: "PROCESSING" })).toBe(true);
-    expect(boxOnItsWay({ orderId: "o1", delivery: "DELIVERED" })).toBe(false);
-    expect(boxOnItsWay({ orderId: "o1", delivery: "CANCELLED" })).toBe(false);
-    expect(boxOnItsWay({ orderId: "o1", delivery: "REFUNDED" })).toBe(false);
-    expect(boxOnItsWay({ orderId: "o1", delivery: "NOT_DELIVERED" })).toBe(false);
-    expect(boxOnItsWay({ orderId: null, delivery: "PROCESSING" })).toBe(false);
+    expect(boxStillComing({ orderId: "o1", delivery: "SHIPPED" })).toBe(true);
+    expect(boxStillComing({ orderId: "o1", delivery: "PROCESSING" })).toBe(true);
+    expect(boxStillComing({ orderId: "o1", delivery: "DELIVERED" })).toBe(false);
+    expect(boxStillComing({ orderId: "o1", delivery: "CANCELLED" })).toBe(false);
+    expect(boxStillComing({ orderId: "o1", delivery: "REFUNDED" })).toBe(false);
+    expect(boxStillComing({ orderId: "o1", delivery: "NOT_DELIVERED" })).toBe(false);
+    expect(boxStillComing({ orderId: null, delivery: "PROCESSING" })).toBe(false);
   });
 
   it("names a charged month by what it held, also a fragrance from the wider pool (U127)", () => {

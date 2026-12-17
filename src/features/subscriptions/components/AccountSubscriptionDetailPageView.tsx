@@ -19,7 +19,7 @@ import { customerAccountKeys } from "@/features/account/api/customerAccount.keys
 import { AccountPageShell } from "@/features/account/components/AccountPageShell";
 import { accountContainer } from "@/features/account/constants/accountLayout";
 import { accountPrimaryCta, orderNotice, orderNoticeTone } from "@/styles/accountChrome";
-import { boxOnItsWay, monthNameOf, monthsFromAgreement, TRACKER_DELIVERY_LABEL, TRACKER_PAYMENT_LABEL, type SubscriptionMonthRow } from "../utils/subscriptionMonthlyTracker";
+import { boxStillComing, boxStage, boxStageLabelKey, monthNameOf, monthsFromAgreement, TRACKER_DELIVERY_LABEL, TRACKER_PAYMENT_LABEL, type SubscriptionMonthRow } from "../utils/subscriptionMonthlyTracker";
 import { FragranceChoiceSheet } from "./FragranceChoiceSheet";
 import { FragrancePicksSheet } from "./FragrancePicksSheet";
 import { SubscriptionMonthlyTracker } from "./SubscriptionMonthlyTracker";
@@ -204,7 +204,7 @@ function SubscriptionDetailPage({ id, zoneCode, brandCode }: { id: string; zoneC
   const ownPicks = Math.max(0, savedQueue.length - lockedThrough);
   // U137: the shipment card only while a box is on its way (ordered, not yet delivered); the plan
   // below keeps every month's status and Track order.
-  const onItsWay = [...months].reverse().find((row) => boxOnItsWay(row)) ?? null;
+  const onItsWay = [...months].reverse().find((row) => boxStillComing(row)) ?? null;
   const price = detail.data ? subscriptionPriceLines(detail.data, t) : null;
   // J9 (2026-12-01): the next payment as it will be charged (a discount code's boxes cost less);
   // the monthly total when the server gives none.
@@ -585,7 +585,11 @@ function MonthHero({ month }: { month: SubscriptionMonthRow }) {
       </div>
       {/* Text beside the photo when there is room, below it on phones (never squeezed beside it). */}
       <div className="flex min-w-0 flex-[1_1_260px] flex-col gap-3">
-        <span className="text-xs font-medium tracking-[0.08em] text-[#6E5A50]">{t("subs.detail.onItsWay")}{when ? ` · ${when}` : ""}</span>
+        {/* The box's stage in the same words as its month in the list (J-UX3): being prepared is never "on its way". */}
+        <span className="text-xs font-medium uppercase tracking-[0.08em] text-[#6E5A50]">
+          {t(boxStageLabelKey(month, boxStage(month) ?? "PREPARING"))}
+          {when ? ` · ${when}` : ""}
+        </span>
         <h2 className="m-0 text-display-sm font-semibold">{month.fragrance ?? t("subs.detail.noFragrance")}</h2>
         {/* U100: the steps below already say paid / processing / shipped / delivered; a chip is only
             for what they can't (a failed or skipped payment, an order under review), plus the order number. */}

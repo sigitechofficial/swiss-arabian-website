@@ -1535,7 +1535,6 @@
   "subs.detail.picksHint": "يمكنك تغيير الترتيب أو العطور حتى يُخصم مبلغ كل صندوق.",
   "subs.detail.surpriseValue": "نختاره لك",
   "subs.detail.surpriseHint": "عطر مختلف كل شهر، نختاره لك.",
-  "subs.detail.onItsWay": "في الطريق",
   "subs.tracker.countDelivered": {
     "zero": "لم يُسلَّم أي صندوق",
     "one": "صندوق واحد تم تسليمه",

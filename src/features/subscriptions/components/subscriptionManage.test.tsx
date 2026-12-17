@@ -6,6 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { ApiClientError } from "@/lib/api/apiError";
 import { englishTranslator } from "@/lib/i18n/messages";
+import { formatMoney } from "@/lib/format/money";
 import { confirmTestMarket, resetTestMarket, testSubscriptionSettings } from "../testing/subscriptionMarket";
 import { AccountSubscriptionDetailPageView } from "./AccountSubscriptionDetailPageView";
 import { RENEWAL_CHARGE_PENDING_WARNING, SubscriptionManageSection } from "./SubscriptionManageSection";
@@ -236,6 +237,33 @@ describe("subscription management controls", () => {
     const thirdKey = (apiPost.mock.calls[2]?.[2] as { headers: { "Idempotency-Key": string } }).headers["Idempotency-Key"];
     expect(thirdKey).not.toBe(firstKey);
     expect(apiPost.mock.calls[0]?.[0]).toBe("/storefront/subscriptions/sub-1/skip");
+  });
+
+  it("says the same thing about a box in its month, the top card and the year's counts (J-UX3)", async () => {
+    const preparing = { progressStep: 2 as const, stopped: null, active: true, payable: false, primaryAction: "TRACK" as const };
+    const shipped = { progressStep: 3 as const, stopped: null, active: true, payable: false, primaryAction: "TRACK" as const };
+    current = agreement({
+      billingCycles: [
+        aCycle({ cycleNumber: 1, status: "PAID", sku: "VPEA107501", orderId: "order-1", orderNumber: "UAE-SHIPPED", customerState: shipped }),
+        aCycle({ cycleNumber: 2, status: "PAID", sku: "VORA141201", orderId: "order-2", orderNumber: "UAE-PREPARING", customerState: preparing }),
+      ],
+    });
+    renderPage();
+    // The newest box still coming is being prepared: the top card says so, never "on its way".
+    const hero = (await screen.findByRole("heading", { name: "VORA141201" })).closest("section") as HTMLElement;
+    expect(hero).toHaveTextContent("Being prepared");
+    expect(hero).not.toHaveTextContent(/on its way/i);
+    expect(trackerMonth(2)).toHaveTextContent("Being prepared");
+    // Only the box the courier has is "on its way"; the other is counted as being prepared.
+    expect(screen.getByText(/1 being prepared · 1 on its way/)).toBeInTheDocument();
+    expect(trackerMonth(1)).toHaveTextContent("Shipped");
+  });
+
+  it("writes the billing card's prices with the dirham sign, never AED beside an amount (J-UX4)", async () => {
+    renderPage();
+    const billing = (await screen.findByRole("heading", { name: "Billing" })).closest("section") as HTMLElement;
+    expect(within(billing).getByText("Monthly price").nextElementSibling).toHaveTextContent(formatMoney("60.00", "AED"));
+    expect(billing).not.toHaveTextContent("AED");
   });
 
   it("maps a skipped cycle without an order and keeps the paid cycle", () => {

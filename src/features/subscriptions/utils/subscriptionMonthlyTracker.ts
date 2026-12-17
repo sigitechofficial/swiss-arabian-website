@@ -86,9 +86,36 @@ export const BOX_OFF_DELIVERY_PATH: ReadonlySet<TrackerDeliveryStatus> = new Set
   "NOT_DELIVERED",
 ]);
 
-/** The box is ordered and still coming: not delivered and not off the delivery path. */
-export function boxOnItsWay(row: { orderId?: string | null; delivery: TrackerDeliveryStatus }): boolean {
-  return Boolean(row.orderId) && row.delivery !== "DELIVERED" && !BOX_OFF_DELIVERY_PATH.has(row.delivery);
+/**
+ * Where an ordered box is, read only from its delivery (the order's customer state, V23): the
+ * month list, the current-box card and the year's counts all use this, so they never disagree
+ * (J-UX3). `PREPARING`: ordered, not yet with the courier. `WITH_COURIER`: handed over, not
+ * delivered. `null`: no order yet (a month still to come, skipped or paused).
+ */
+export type BoxStage = "PREPARING" | "WITH_COURIER" | "DELIVERED" | "OFF_PATH";
+
+export function boxStage(row: { orderId?: string | null; delivery: TrackerDeliveryStatus }): BoxStage | null {
+  if (row.delivery === "DELIVERED") return "DELIVERED";
+  if (BOX_OFF_DELIVERY_PATH.has(row.delivery)) return "OFF_PATH";
+  if (row.delivery === "SHIPPED") return "WITH_COURIER";
+  return row.orderId ? "PREPARING" : null;
+}
+
+/**
+ * The words for an ordered box's stage: the month's chip and the current-box card say the same
+ * thing (J-UX3). A box off the delivery path says why (V23).
+ */
+export function boxStageLabelKey(row: { delivery: TrackerDeliveryStatus }, stage: BoxStage): MessageKey {
+  if (stage === "DELIVERED") return "subs.text.delivered";
+  if (stage === "WITH_COURIER") return "subs.text.shipped";
+  if (stage === "OFF_PATH") return TRACKER_DELIVERY_LABEL[row.delivery];
+  return "subs.tracker.notDelivered";
+}
+
+/** The box still coming (being prepared or with the courier): the account's current-box card. */
+export function boxStillComing(row: { orderId?: string | null; delivery: TrackerDeliveryStatus }): boolean {
+  const stage = boxStage(row);
+  return stage === "PREPARING" || stage === "WITH_COURIER";
 }
 
 /** Message keys for each month's delivery state. */

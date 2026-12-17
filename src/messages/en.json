@@ -1560,10 +1560,13 @@
   "subs.detail.picksHint": "Change the order or the fragrances until each box is charged.",
   "subs.detail.surpriseValue": "Chosen for you",
   "subs.detail.surpriseHint": "A different fragrance each month, picked by us.",
-  "subs.detail.onItsWay": "ON ITS WAY",
   "subs.tracker.countDelivered": {
     "one": "{count} delivered",
     "other": "{count} delivered"
+  },
+  "subs.tracker.countPreparing": {
+    "one": "{count} being prepared",
+    "other": "{count} being prepared"
   },
   "subs.tracker.countOnTheWay": {
     "one": "{count} on its way",
