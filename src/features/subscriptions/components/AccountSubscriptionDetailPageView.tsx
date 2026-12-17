@@ -408,7 +408,7 @@ function SubscriptionDetailPage({ id, zoneCode, brandCode }: { id: string; zoneC
                 <section className="flex flex-col gap-3.5 rounded-[20px] border border-[#E6DCCB] bg-white p-[22px]">
                   <h2 className="m-0 text-lg font-semibold">{t("subs.detail.billing")}</h2>
                   <dl className="m-0 flex flex-col gap-2.5 text-sm">
-                    <div className="flex justify-between"><dt className="text-[#6E5A50]">{t("subs.planPrice")}</dt><dd className="m-0 font-semibold">{detail.data.currencyCode} {detail.data.amount}</dd></div>
+                    <div className="flex justify-between"><dt className="text-[#6E5A50]">{t("subs.planPrice")}</dt><dd className="m-0 font-semibold">{formatMoney(detail.data.amount, detail.data.currencyCode)}</dd></div>
                     <div className="flex justify-between"><dt className="text-[#6E5A50]">{t("orders.shipping")}</dt><dd className="m-0 font-semibold">{detail.data.shippingMode === "EXTRA_FIXED" ? formatMoney(detail.data.shippingAmount ?? "", detail.data.currencyCode) : t("subs.included")}</dd></div>
                     <div className="h-px bg-[#EDE4D6]" />
                     <div className="flex justify-between text-base"><dt className="font-semibold">{t("subs.detail.monthlyTotal")}</dt><dd className="m-0 font-semibold">{price?.available ? formatMoney(price.totalAmount, detail.data.currencyCode) : "—"}</dd></div>

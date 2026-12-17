@@ -9,6 +9,8 @@ import { useAuthStore } from "@/stores/useAuthStore";
 import { useUiStore } from "@/stores/useUiStore";
 import { AccountSubscriptionDetailPageView } from "./AccountSubscriptionDetailPageView";
 import { AccountSubscriptionsPageView } from "./AccountSubscriptionsPageView";
+import { SubscriptionCheckoutSuccess } from "./SubscriptionCheckoutSuccess";
+import { formatMoney } from "@/lib/format/money";
 import {
   confirmTestMarket,
   noActions,
@@ -132,12 +134,81 @@ describe("account subscriptions", () => {
     ]);
     renderWith(<AccountSubscriptionsPageView />);
     expect(await screen.findByText("Pending activation")).toBeInTheDocument();
-    expect(screen.getByText("Cancelled")).toBeInTheDocument();
+    expect(within(screen.getAllByRole("listitem")[1]!).getByText("Cancelled")).toBeInTheDocument();
     // Cards show the plan name, never the internal code.
     expect(screen.getAllByText("Scent Club Monthly")).toHaveLength(2);
     expect(screen.queryByText("MONTHLY_65")).not.toBeInTheDocument();
     expect(listMySubscriptions).toHaveBeenCalledWith("UAE");
     expect(screen.getByRole("link", { name: "New subscription" })).toBeInTheDocument();
+  });
+
+  it("says only the chosen tab is empty when the customer has other subscriptions", async () => {
+    listMySubscriptions.mockResolvedValue([{ ...shared, id: "one", selectionMode: "QUEUE", status: "ACTIVE" }]);
+    renderWith(<AccountSubscriptionsPageView />);
+    fireEvent.click(await screen.findByRole("tab", { name: /Pending/ }));
+    expect(screen.getByText(/You have no pending subscriptions in this market\./)).toBeInTheDocument();
+    expect(screen.queryByText(/You have no subscriptions in this market\./)).not.toBeInTheDocument();
+
+    cleanup();
+    listMySubscriptions.mockResolvedValue([{ ...shared, id: "one", selectionMode: "QUEUE", status: "CANCELLED" }]);
+    renderWith(<AccountSubscriptionsPageView />);
+    fireEvent.click(await screen.findByRole("tab", { name: /Active/ }));
+    expect(screen.getByText(/You have no active subscriptions in this market\./)).toBeInTheDocument();
+  });
+
+  it("has a tab for every status, so the numbers add up to All", async () => {
+    listMySubscriptions.mockResolvedValue([
+      { ...shared, id: "one", planName: "Running box", selectionMode: "QUEUE", status: "ACTIVE" },
+      { ...shared, id: "two", planName: "Resting box", selectionMode: "QUEUE", status: "PAUSED" },
+      { ...shared, id: "three", planName: "Old box", selectionMode: "QUEUE", status: "CANCELLED" },
+      { ...shared, id: "four", planName: "Older box", selectionMode: "QUEUE", status: "CANCELLED" },
+    ]);
+    renderWith(<AccountSubscriptionsPageView />);
+    await screen.findByText("Running box");
+    expect(screen.getAllByRole("tab").map((tab) => tab.textContent)).toEqual([
+      "All 4",
+      "Active 1",
+      "Pending 0",
+      "Paused 1",
+      "Cancelled 2",
+    ]);
+    fireEvent.click(screen.getByRole("tab", { name: /Cancelled/ }));
+    expect(screen.getByText("Old box")).toBeInTheDocument();
+    expect(screen.getByText("Older box")).toBeInTheDocument();
+    expect(screen.queryByText("Running box")).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("tab", { name: /Paused/ }));
+    expect(screen.getByText("Resting box")).toBeInTheDocument();
+    expect(screen.queryByText("Old box")).not.toBeInTheDocument();
+  });
+
+  it("writes every price with the dirham sign, never AED beside it", async () => {
+    listMySubscriptions.mockResolvedValue([{ ...shared, id: "one", selectionMode: "QUEUE", status: "ACTIVE" }]);
+    renderWith(<AccountSubscriptionsPageView />);
+    const card = (await screen.findAllByRole("listitem"))[0]!;
+    expect(within(card).getByText("Monthly price").nextElementSibling).toHaveTextContent(formatMoney(shared.amount, "AED"));
+    expect(card).not.toHaveTextContent("AED");
+    cleanup();
+    renderWith(
+      <SubscriptionCheckoutSuccess
+        planName="Scent Club Monthly"
+        currencyCode="AED"
+        monthlyTotal="65.00"
+        nextChargeAmount="60.00"
+        nextBillingAt="2027-01-16T00:00:00.000Z"
+        subscriptionId="one"
+      />,
+    );
+    expect(screen.getByText(formatMoney("65.00", "AED"))).toBeInTheDocument();
+    expect(screen.getByText(formatMoney("60.00", "AED"))).toBeInTheDocument();
+    expect(screen.queryByText(/AED/)).not.toBeInTheDocument();
+  });
+
+  it("says there are no subscriptions on every tab when the customer has none", async () => {
+    listMySubscriptions.mockResolvedValue([]);
+    renderWith(<AccountSubscriptionsPageView />);
+    expect(await screen.findByText(/You have no subscriptions in this market\./)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("tab", { name: /Pending/ }));
+    expect(screen.getByText(/You have no subscriptions in this market\./)).toBeInTheDocument();
   });
 
   it("shows the test clock banner only when the subscription runs on a QA test clock", async () => {

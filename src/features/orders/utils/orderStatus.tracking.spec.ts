@@ -1,12 +1,9 @@
 import { describe, expect, it } from "vitest";
 import {
   deliveryDateFact,
-  formatOrderDate,
   shipmentStatusLabel,
-  stoppedOrderMessage,
   trackingHistory,
   trackingStatusKey,
-  trackingUnitCount,
 } from "./orderStatus";
 
 function event(

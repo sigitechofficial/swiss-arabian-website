@@ -296,7 +296,11 @@
       "subs.text.boxNotDelivered",
       "track.dateFromCourier",
       "track.deliveryNotConfirmed",
-      "track.noCourierUpdates"
+      "track.noCourierUpdates",
+      "subs.emptyActive",
+      "subs.emptyPending",
+      "subs.emptyPaused",
+      "subs.emptyCancelled"
     ],
     "sapil:account": [
       "authSlide1Kicker",
@@ -733,7 +737,6 @@
       "ui.select.selectedCount",
       "catalog.filters.remove",
       "catalog.filters.clearAll",
-      "catalog.filters.priceChip",
       "catalog.filters.onePrice",
       "catalog.filters.onePriceNoCurrency",
       "catalog.filters.priceChipNoCurrency",
@@ -1042,7 +1045,11 @@
       "subs.text.boxNotDelivered",
       "track.dateFromCourier",
       "track.deliveryNotConfirmed",
-      "track.noCourierUpdates"
+      "track.noCourierUpdates",
+      "subs.emptyActive",
+      "subs.emptyPending",
+      "subs.emptyPaused",
+      "subs.emptyCancelled"
     ]
   }
 }
