@@ -193,14 +193,16 @@ export const collectionArtProduct =
 
 /**
  * Tiles whose picture carries its own words (UAE C83): two across on phones and tablets, in the
- * picture's own portrait shape (9:13), shown whole; four on desktop, taller (8:15, the owner's
- * choice), which trims only the picture's sides. Not taller: the printed words reach the edge then.
+ * picture's own portrait shape (9:13), shown whole; four on desktop, taller (7:15, about 616px in
+ * the 1200px container: the height the tiles had before C83; the owner's choice on 2026-12-18 over
+ * 8:15 and over a whole picture on a blurred fill). It trims the picture's sides, so a banner made
+ * for these tiles keeps its printed words and products inside the middle 70% of its width.
  */
 export const collectionGridArtwork =
   "grid grid-cols-4 gap-4 max-[1100px]:grid-cols-2 max-[480px]:gap-3";
 
 export const collectionCardArtwork =
-  "group/card relative isolate flex aspect-[8/15] items-end justify-center overflow-hidden rounded-[4px] bg-[var(--cream-2)] text-white max-[1100px]:aspect-[9/13]";
+  "group/card relative isolate flex aspect-[7/15] items-end justify-center overflow-hidden rounded-[4px] bg-[var(--cream-2)] text-white max-[1100px]:aspect-[9/13]";
 
 export const collectionArtWhole =
   "absolute inset-0 -z-[2] size-full object-cover object-center transition-transform duration-[800ms] ease-[cubic-bezier(0.22,0.61,0.36,1)] group-hover/card:scale-[1.03] motion-reduce:transition-none";
