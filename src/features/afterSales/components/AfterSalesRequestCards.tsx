@@ -52,7 +52,7 @@ function ProgressLine({ request }: { request: StorefrontReturnSummaryView | Stor
           <div className={orderStepRail} aria-hidden="true">
             <span className={orderStepLine} data-on={step.state !== "next"} data-edge={index === 0} />
             <span
-              className="grid size-5 shrink-0 place-items-center rounded-full border border-[var(--line)] bg-white data-[state=current]:border-[var(--copper,#8c4435)] data-[state=current]:bg-[var(--copper,#8c4435)] data-[state=done]:border-[var(--copper,#8c4435)] data-[state=done]:text-[var(--copper,#8c4435)]"
+              className="grid size-5 shrink-0 place-items-center rounded-full border border-[var(--line)] bg-white data-[state=current]:border-copper data-[state=current]:bg-copper data-[state=done]:border-copper data-[state=done]:text-copper"
               data-state={step.state}
             >
               {step.state === "done" ? <Check size={11} strokeWidth={2.4} /> : null}
