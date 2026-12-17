@@ -34,6 +34,8 @@ import {
   type SubscriptionSignupContext,
 } from "./SubscriptionStates";
 
+/** The list to pick fragrances from: also the address (`#favourite-12`) sign-in returns to with none picked. */
+const PICKER_ID = "favourite-12";
 const SECTION_SCROLL = "scroll-mt-[calc(var(--site-header-h,9.25rem)+1rem)]";
 const STICKY_TOP = "top-[calc(var(--site-header-h,9.25rem)+1rem)]";
 const PANEL_MAX = "max-h-[calc(100vh-var(--site-header-h,9.25rem)-2rem)]";
@@ -251,13 +253,24 @@ function SubscriptionsPage({
     document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
   }, [mode, scrollNonce]);
 
+  // Back from sign-in with nothing picked (`#favourite-12`): the list shows only after the plans
+  // load, too late for the browser's own jump to it.
+  const openedAtPicker = useRef(false);
+  const pickerOnScreen = Boolean(active) && mode === "choose" && !agreementId;
+  useEffect(() => {
+    if (!pickerOnScreen || openedAtPicker.current) return;
+    openedAtPicker.current = true;
+    if (window.location.hash !== `#${PICKER_ID}`) return;
+    document.getElementById(PICKER_ID)?.scrollIntoView({ block: "start" });
+  }, [pickerOnScreen]);
+
   function scrollToSection(id: string) {
     pendingScroll.current = id;
     setScrollNonce((current) => current + 1);
   }
 
   function pickMode(value: "choose" | "surprise") {
-    if (value === "choose") pendingScroll.current = "favourite-12";
+    if (value === "choose") pendingScroll.current = PICKER_ID;
     setModeChoice(value);
     if (value === "choose") setScrollNonce((current) => current + 1);
   }
@@ -314,11 +327,14 @@ function SubscriptionsPage({
     const selected = mode === "surprise" ? [] : shownQueue;
     rememberDraft(active.planCode, selected);
     const checkoutPath = subscriptionCheckoutPath(active.planCode, agreementId || null);
+    const nothingPicked = !agreementId && mode === "choose" && selected.length < 1;
     if (!authed) {
-      router.push(`/login?returnTo=${encodeURIComponent(localizeHref(checkoutPath, pathname))}`);
+      // Checkout has no list to pick from, so with nothing picked sign-in returns to the plan's list.
+      const returnPath = nothingPicked ? `/subscriptions/${encodeURIComponent(active.planCode)}#${PICKER_ID}` : checkoutPath;
+      router.push(`/login?returnTo=${encodeURIComponent(localizeHref(returnPath, pathname))}`);
       return;
     }
-    if (!agreementId && mode === "choose" && selected.length < 1) {
+    if (nothingPicked) {
       setError(t("subs.rule.addOne"));
       return;
     }
@@ -556,7 +572,7 @@ function SubscriptionsPage({
                   type="button"
                   onClick={() => {
                     if (!agreementId && mode === "choose" && shownQueue.length === 0) {
-                      scrollToSection("favourite-12");
+                      scrollToSection(PICKER_ID);
                       return;
                     }
                     continueWithPlan();
@@ -574,7 +590,7 @@ function SubscriptionsPage({
       </section>
 
       {active && mode === "choose" && !agreementId ? (
-        <section id="favourite-12" className={`mx-auto max-w-[1240px] px-6 py-24 pb-36 lg:pb-24 ${SECTION_SCROLL}`} aria-labelledby="pick-h">
+        <section id={PICKER_ID} className={`mx-auto max-w-[1240px] px-6 py-24 pb-36 lg:pb-24 ${SECTION_SCROLL}`} aria-labelledby="pick-h">
           <div className="mb-9 flex flex-wrap items-end justify-between gap-6">
             <div className="flex flex-col gap-3">
               <p className="text-[length:var(--fs-eyebrow)] font-semibold tracking-[var(--tracking-wide)] text-[var(--copper,#8c4435)] uppercase">{t("subs.club.queueEyebrow")}</p>
