@@ -1,3 +1,4 @@
+import { inEnglish } from "@/test/inEnglish";
 import { describe, expect, it } from "vitest";
 import {
   hasHistoricalRewards,
@@ -24,7 +25,7 @@ describe("L4.1 disabled-history wallet reader", () => {
     expect(wallet.hasServerWallet).toBe(true);
     expect(wallet.availablePoints).toBe(5420);
     expect(wallet.availableValue).toBe(54.2);
-    expect(wallet.unavailableMessage).toBe(
+    expect(inEnglish(wallet.unavailableMessage)).toBe(
       "Rewards are currently unavailable for new earning or redemption.",
     );
     expect(hasHistoricalRewards(wallet)).toBe(true);
@@ -38,7 +39,7 @@ describe("L4.1 disabled-history wallet reader", () => {
     });
     expect(wallet.availability).toBe("DISABLED");
     expect(wallet.availablePoints).toBe(5420);
-    expect(wallet.unavailableMessage).toBe(
+    expect(inEnglish(wallet.unavailableMessage)).toBe(
       "Rewards are currently unavailable for new earning or redemption in this market.",
     );
   });
@@ -56,7 +57,7 @@ describe("L4.1 disabled-history wallet reader", () => {
     expect(wallet.availableValue).toBeNull();
     expect(hasHistoricalRewards(wallet)).toBe(false);
     expect(hasRewardsFigures(wallet)).toBe(false);
-    expect(wallet.unavailableMessage).toBe("Swiss Arabian Rewards is not currently available.");
+    expect(inEnglish(wallet.unavailableMessage)).toBe("Swiss Arabian Rewards is not currently available.");
   });
 
   it("reads a disabled wallet debt without subtracting it from available", () => {
@@ -112,10 +113,10 @@ describe("L4.1 disabled-history wallet reader", () => {
         { id: "b", type: "POINTS_ADJUSTED_AFTER_REFUND", points: -475 },
       ],
     });
-    expect(rows.map((row) => row.label)).toEqual([
+    expect(rows.map((row) => inEnglish(row.label))).toEqual([
       "Points earned",
       "Points adjusted after refund",
     ]);
-    expect(rows[0]?.label).not.toBe("EARN_REVERSAL");
+    expect(inEnglish(rows[0]?.label)).not.toBe("EARN_REVERSAL");
   });
 });

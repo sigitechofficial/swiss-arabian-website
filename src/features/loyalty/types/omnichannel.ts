@@ -1,3 +1,5 @@
+import type { MessageKey } from "@/lib/i18n/messages";
+
 /** Additive D365 omnichannel Loyalty read. Display only — never website redemption. */
 
 export type OmnichannelLoyaltyStatus =
@@ -458,49 +460,54 @@ export const EMPTY_EXTERNAL_PAGE_INFO: LoyaltyPageInfoView = {
   hasMore: false,
 };
 
-export function externalActivityLabel(row: ExternalLoyaltyActivityView): string {
-  if (row.category === "EARN") return "Store points earned";
-  if (row.category === "REDEEM") return "Store points redeemed";
-  return "Store reward activity";
+/** A store (D365) activity row's label, by message key. */
+export function externalActivityLabel(row: ExternalLoyaltyActivityView): MessageKey {
+  if (row.category === "EARN") return "loyalty.text.storeEarned";
+  if (row.category === "REDEEM") return "loyalty.text.storeRedeemed";
+  return "loyalty.text.storeActivity";
 }
 
-export function formatExternalActivityPoints(row: ExternalLoyaltyActivityView): string {
+/** A store activity row's points, signed (+ earned, − redeemed); the page words "{points} points". */
+export function externalActivityPoints(row: ExternalLoyaltyActivityView): string {
   const formatted = formatPointQuantity(row.points);
-  if (row.category === "EARN") {
-    return formatted.startsWith("−") ? `${formatted} points` : `+${formatted} points`;
-  }
-  if (row.category === "REDEEM") {
-    return formatted.startsWith("−") ? `${formatted} points` : `−${formatted} points`;
-  }
-  return `${formatted} points`;
+  if (formatted.startsWith("−")) return formatted;
+  if (row.category === "EARN") return `+${formatted}`;
+  if (row.category === "REDEEM") return `−${formatted}`;
+  return formatted;
 }
 
-export const OMNICHANNEL_COPY = {
-  eyebrow: "Store rewards",
-  linkedHint: "Synced with Swiss Arabian stores",
-  lastKnownHint: "Last known store balance. A newer balance was not confirmed.",
-  lastKnownHeading: "Last known active points",
-  balanceUnavailable: "Store point balance is not available yet.",
-  stale: "Balance may be delayed",
-  lastSynced: "Last synced",
-  notEnrolled: "No store loyalty membership linked yet",
-  unavailable: "Store rewards are temporarily unavailable.",
-  actionRequired: "We couldn’t link your store rewards to this account.",
-  contact: "Contact us",
-  activityHeading: "Store activity",
-  activityEmpty: "No store reward activity yet.",
-  activityStale: "Store activity may be delayed.",
-  activityLoading: "Loading store activity…",
-  activityError: "We couldn’t load store activity right now.",
-  loadMore: "Load more store activity",
-  onlineEyebrow: "Online rewards",
-  onlineActivity: "Online activity",
-  onlineEmpty: "No reward activity yet.",
-  loadMoreOnline: "Load more",
-  refresh: "Check for updates",
-  refreshing: "Refreshing…",
-  throttled: "You can refresh again shortly.",
-  notReady: "Store rewards can’t be refreshed right now.",
-  refreshFailed: "We couldn’t refresh store rewards.",
-  updated: "Store rewards updated.",
-} as const;
+/**
+ * The store rewards card's texts, by name: `loyalty.omni.<name>` in `src/messages` (the English
+ * lives there only; `useOmnichannelCopy` says them in the page's language).
+ */
+export const OMNICHANNEL_COPY_NAMES = [
+  "eyebrow",
+  "linkedHint",
+  "lastKnownHint",
+  "lastKnownHeading",
+  "balanceUnavailable",
+  "stale",
+  "lastSynced",
+  "notEnrolled",
+  "unavailable",
+  "actionRequired",
+  "contact",
+  "activityHeading",
+  "activityEmpty",
+  "activityStale",
+  "activityLoading",
+  "activityError",
+  "loadMore",
+  "onlineEyebrow",
+  "onlineActivity",
+  "onlineEmpty",
+  "loadMoreOnline",
+  "refresh",
+  "refreshing",
+  "throttled",
+  "notReady",
+  "refreshFailed",
+  "updated",
+] as const;
+
+export type OmnichannelCopyName = (typeof OMNICHANNEL_COPY_NAMES)[number];

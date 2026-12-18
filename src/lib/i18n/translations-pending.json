@@ -70,7 +70,6 @@
       "shipUnlockedMethod",
       "shipUnlockedMethodDetail",
       "lineLimit",
-      "titleWithCount",
       "shipFreeFrom",
       "shipFreeFromMethod",
       "shipOnOrdersFrom",
@@ -135,7 +134,6 @@
     ],
     "sapil:shell": [
       "accountLinkSignedIn",
-      "accountSignedIn",
       "freeDeliveryFrom",
       "searchRecent",
       "searchPopular",
@@ -149,7 +147,6 @@
   "fr": {
     "site": [
       "pages.faq.comingSoon",
-      "pages.ourStory.title",
       "pages.ourStory.comingSoon",
       "promo.toGoProductNotCounted",
       "promo.spendGoalMet",
@@ -716,9 +713,6 @@
       "checkout.method.paymobWalletNote",
       "checkout.method.hostedCardNote",
       "orders.refund.part.paidWith",
-      "promo.details.whatYouGet",
-      "promo.details.howToQualify",
-      "promo.details.restrictions",
       "cart.page.quoteFailed",
       "orders.status.NOT_DELIVERED",
       "orders.headline.notDelivered",

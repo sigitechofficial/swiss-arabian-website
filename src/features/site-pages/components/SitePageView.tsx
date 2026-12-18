@@ -13,13 +13,13 @@ export function SitePageView({
   page,
   contactDetails,
   locale: _locale,
-  contactDetailsLabel = "Contact details",
+  contactDetailsLabel,
   isPolicy = page.kind === "POLICY",
 }: {
   page: SitePage;
   contactDetails?: SitePage | null;
   locale: ShopLocale;
-  /** Heading of the contact details block, in the page's language. */
+  /** Heading of the contact details block, in the page's language: pass it with `contactDetails`. */
   contactDetailsLabel?: string;
   /** A legal text: its body sits in the shop's content card. */
   isPolicy?: boolean;

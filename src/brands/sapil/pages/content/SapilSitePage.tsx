@@ -21,11 +21,12 @@ import { SapilContactPage } from "./SapilContactPage";
 export function SapilSitePage({
   page,
   contactDetails,
-  contactDetailsLabel = "Contact details",
+  contactDetailsLabel,
 }: {
   page: SitePage;
   contactDetails?: SitePage | null;
   locale: ShopLocale;
+  /** Heading of the contact details block, in the page's language: pass it with `contactDetails`. */
   contactDetailsLabel?: string;
 }) {
   // The page title below is the page's one H1; a first heading that repeats it is dropped.
@@ -35,7 +36,7 @@ export function SapilSitePage({
   if (page.kind === "PAGE" && isContactPage(page)) {
     const content = contactBlocks(linkContactDetails(body));
     if (contact) {
-      content.blocks.push({ title: contactDetailsLabel, icon: null, html: linkContactDetails(contact) });
+      content.blocks.push({ title: contactDetailsLabel ?? "", icon: null, html: linkContactDetails(contact) });
     }
     if (content.blocks.length) return <SapilContactPage title={page.title} content={content} />;
   }

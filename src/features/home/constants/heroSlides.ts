@@ -1,3 +1,5 @@
+import type { MessageKey, Translator } from "@/lib/i18n/messages";
+
 export type HeroSlide = {
   id: string;
   image: string;
@@ -20,17 +22,23 @@ export type HeroSlide = {
   href?: string;
 };
 
-export const HERO_SLIDES: HeroSlide[] = [
+/** The house banners shown while the market's home has no hero slides of its own. */
+const FALLBACK_SLIDES: ReadonlyArray<Omit<HeroSlide, "alt"> & { altKey: MessageKey }> = [
   {
     id: "shaghaf-powder",
     image: "/assets/storefront/banner-shaghaf-powder.jpg",
-    alt: "Shaghaf Oud Marine and St. Moritz bottles with gold and white powder clouds",
+    altKey: "home.heroFallback.powderAlt",
     objectPosition: "70% 62%",
   },
   {
     id: "shaghaf-splash",
     image: "/assets/storefront/banner-shaghaf-splash.jpg",
-    alt: "Shaghaf Oud Marine and St. Moritz bottles in a splash of water",
+    altKey: "home.heroFallback.splashAlt",
     objectPosition: "55% 48%",
   },
 ];
+
+/** The house banners, described in the page's language. */
+export function fallbackHeroSlides(t: Translator): HeroSlide[] {
+  return FALLBACK_SLIDES.map(({ altKey, ...slide }) => ({ ...slide, alt: t(altKey) }));
+}

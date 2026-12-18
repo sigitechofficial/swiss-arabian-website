@@ -1,9 +1,9 @@
 "use client";
 
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, m, useReducedMotion } from "framer-motion";
-import { HERO_SLIDES, type HeroSlide } from "../../constants/heroSlides";
+import { fallbackHeroSlides, type HeroSlide } from "../../constants/heroSlides";
 import {
   heroArrow,
   heroDot,
@@ -38,7 +38,7 @@ export type HeroSwiperProps = {
 };
 
 export function HeroSwiper({
-  slides = HERO_SLIDES,
+  slides,
   autoplay = true,
   autoplayIntervalMs = DEFAULT_AUTOPLAY_MS,
   showNavigation = true,
@@ -51,7 +51,7 @@ export function HeroSwiper({
   const [stopped, setStopped] = useState(false);
   const prefersReducedMotion = useReducedMotion();
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
-  const slideList = slides.length ? slides : HERO_SLIDES;
+  const slideList = useMemo(() => (slides?.length ? slides : fallbackHeroSlides(copy)), [slides, copy]);
   const slideCount = slideList.length;
   const interval = Math.min(30000, Math.max(2000, autoplayIntervalMs));
 

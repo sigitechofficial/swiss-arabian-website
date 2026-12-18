@@ -22,7 +22,8 @@ export function useShopableVideo() {
   const slides = playableShopableSlides(query.data);
   return {
     slides,
-    sectionTitle: query.data?.sectionTitle?.trim() || "Watch & Shop!",
+    // The admin's own title; empty: the page words it in its language.
+    sectionTitle: query.data?.sectionTitle?.trim() || "",
     isReady: !query.isPending,
   };
 }

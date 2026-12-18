@@ -15,7 +15,7 @@ export type Step = {
 };
 
 /** v9 `.steps`: checkout progress tracker. The line after a done step fills blue. */
-export function Steps({ steps, label = "Checkout progress", className }: { steps: Step[]; label?: string; className?: string }) {
+export function Steps({ steps, label, className }: { steps: Step[]; /** accessible name, in the page's language */ label: string; className?: string }) {
   return (
     <ol
       aria-label={label}

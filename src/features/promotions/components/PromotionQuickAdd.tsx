@@ -4,6 +4,7 @@ import { useMarketCurrency } from "@/features/markets/hooks/useMarketCurrency";
 import { itemPrice } from "../utils/itemPrice";
 
 import { LocaleLink } from "@/lib/i18n/LocaleLink";
+import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import { AddIcon } from "@/components/ui/AddIcon";
 import { usePromotionQuickAdd } from "../hooks/usePromotionQuickAdd";
 import {
@@ -23,6 +24,7 @@ export function PromotionQuickAdd({
   holdPosition?: boolean;
 }) {
   // Picks, add, analytics and the drawer scroll hold: shared with every brand.
+  const t = useShopCopy();
   const { show, heading, headingVisible, addLabel, products, busy, add, rootRef, trackClick } = usePromotionQuickAdd({ surface, holdPosition });
   const currency = useMarketCurrency();
   if (!show) return null;
@@ -91,7 +93,7 @@ export function PromotionQuickAdd({
               className={`${roundAdd} absolute! top-1/2 inset-e-3 z-[1] -translate-y-1/2`}
               disabled={busy === product.sku}
               aria-busy={busy === product.sku || undefined}
-              aria-label={`${addLabel} ${product.title}`}
+              aria-label={addLabel ? `${addLabel} ${product.title}` : t("promo.addToBagNamed", { name: product.title })}
               onClick={() => add(product)}
             >
               <AddIcon busy={busy === product.sku} />

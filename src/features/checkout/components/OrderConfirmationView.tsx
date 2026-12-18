@@ -413,7 +413,7 @@ export function OrderConfirmationView({ orderId }: { orderId: string }) {
                 currency={currency}
                 paymentLabel={orderPaidWithText(order.selectedPaymentMethod, t, locale)}
                 totalClassName={checkoutTotalsLine}
-                beforeTotal={<HistoricalGiftNote snapshot={order.promotions} className={ocLineDiscount} />}
+                beforeTotal={<HistoricalGiftNote snapshot={order.promotions} lines={order.lines} className={ocLineDiscount} />}
               />
             </dl>
           </section>
