@@ -1,4 +1,5 @@
 import { storefrontBrand } from "@/lib/storefront/brand";
+import { localized } from "./localized";
 import { resolveBrand } from "./registry";
 import type { ActiveBrand, BrandConfig } from "./types";
 
@@ -26,15 +27,7 @@ export function getBrand(host?: string | null): ActiveBrand {
   return getBrandConfig(host);
 }
 
-/** Text for a locale, falling back to the brand's default locale, then English. */
-export function localized(
-  text: Readonly<Record<string, string>>,
-  locale: string,
-  fallbackLocale = "en",
-): string {
-  const base = locale.split("-")[0];
-  return text[locale] ?? text[base] ?? text[fallbackLocale] ?? text.en ?? "";
-}
+export { localized };
 
 /** This deployment's brand name in a language ("Swiss Arabian" / "سويس أرابيان"). */
 export function brandDisplayName(locale: string, host?: string | null): string {
