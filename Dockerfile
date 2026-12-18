@@ -36,7 +36,7 @@ FROM node:22-bookworm-slim AS runner
 WORKDIR /app
 
 # The brand again at runtime: cache-handler.cjs is loaded by the server, not compiled, and keys
-# every shared cache entry by it (web:<BRAND>:<BUILD_ID>:). Without it both brands' servers
+# every shared cache entry by it (web:<BRAND>:<RELEASE>:). Without it both brands' servers
 # wrote under SWISS_ARABIAN and were kept apart only by their random build ids.
 ARG NEXT_PUBLIC_STOREFRONT_BRAND_CODE
 ENV NODE_ENV=production \

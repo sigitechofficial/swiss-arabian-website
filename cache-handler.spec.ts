@@ -1,5 +1,8 @@
 // @vitest-environment node
+import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 
 const require = createRequire(import.meta.url);
@@ -91,6 +94,34 @@ describe("shared server cache across replicas (deployment plan W1)", () => {
       }))({});
     await make("SWISS_ARABIAN").set("/home", page(""), {});
     expect(await make("SAPIL").get("/home", { kind: "APP_PAGE" })).toBeNull();
+  });
+
+  it("keeps releases apart although Next.js gives every build with a deployment id the same BUILD_ID", async () => {
+    const store = handler.memoryStore();
+    const release = (deploymentId: string) => {
+      const dist = mkdtempSync(join(tmpdir(), "next-dist-"));
+      mkdirSync(join(dist, "server"));
+      writeFileSync(join(dist, "BUILD_ID"), "build-TfctsWXpff2fKS");
+      writeFileSync(join(dist, "required-server-files.json"), JSON.stringify({ config: { deploymentId } }));
+      return new (handler.createCacheHandler({
+        store,
+        manifest: new Map(),
+        env: { NEXT_PUBLIC_STOREFRONT_BRAND_CODE: "SWISS_ARABIAN" },
+      }))({ serverDistDir: join(dist, "server") });
+    };
+    await release("4d2ab72").set("/home", page(""), {});
+    // The next release renders its own page instead of serving the old one, whose scripts are gone.
+    expect(await release("c410ae8").get("/home", { kind: "APP_PAGE" })).toBeNull();
+    // Replicas of one release still share it.
+    expect(await release("4d2ab72").get("/home", { kind: "APP_PAGE" })).not.toBeNull();
+  });
+
+  it("names the release by its build id when the build has no deployment id, and dev without a build", () => {
+    const dist = mkdtempSync(join(tmpdir(), "next-dist-"));
+    mkdirSync(join(dist, "server"));
+    writeFileSync(join(dist, "BUILD_ID"), "abc123");
+    expect(handler.readReleaseId(join(dist, "server"))).toBe("abc123");
+    expect(handler.readReleaseId(undefined)).toBe("dev");
   });
 
   it("a store outage never serves a wrong page: reads miss, writes are skipped, revalidation fails", async () => {
