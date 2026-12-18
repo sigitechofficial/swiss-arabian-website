@@ -268,6 +268,13 @@ function HandoffForm({
   );
 }
 
+/** The message box grows with its text up to about five lines, with no scrollbar until it needs one. */
+function fitInput(el: HTMLTextAreaElement) {
+  el.style.height = "auto";
+  el.style.height = `${Math.min(el.scrollHeight, 120)}px`;
+  el.style.overflowY = el.scrollHeight > 120 ? "auto" : "hidden";
+}
+
 type ProductCardProps = {
   card: AssistantCard;
   /** Adds this product to the bag. Resolves false when it could not. Without it the card has no button. */
@@ -465,11 +472,6 @@ function ProductRow({ card, rank, onAdd, onNotify }: ProductCardProps & { rank: 
             </span>
           ) : null}
         </span>
-        {card.fit ? (
-          <span data-assistant-fit dir="auto" className="mt-0.5 line-clamp-1 block text-caption leading-snug opacity-70" title={card.fit}>
-            {card.fit}
-          </span>
-        ) : null}
         {card.offer && !view.soldOut ? (
           <span className="mt-0.5 block">
             <OfferLine offer={card.offer} markdown={view.markdown} />
@@ -617,11 +619,6 @@ function ProductCard({ card, onAdd, onNotify }: ProductCardProps) {
             </p>
           ) : null}
           {card.offer && !soldOut ? <OfferLine offer={card.offer} markdown={markdown} card /> : null}
-          {card.fit ? (
-            <p data-assistant-fit dir="auto" className="mt-1 mb-0 line-clamp-2 text-caption leading-snug opacity-70" title={card.fit}>
-              {card.fit}
-            </p>
-          ) : null}
         </div>
       </div>
       {canAdd && choosing && sizes ? (
@@ -745,6 +742,10 @@ export function AssistantWidget({
     return containWheel(panelRef.current);
   }, [open, phone]);
   const inputRef = useRef<HTMLTextAreaElement>(null);
+  // Up and Down in the message box step through what the shopper sent before (newest first), like a
+  // terminal: `recall` is how far back they are (null: not stepping), `unsent` what they had typed.
+  const recall = useRef<number | null>(null);
+  const unsent = useRef("");
   // Scrolling: whether the shopper is at the end of the chat, and whether an answer arrived while
   // they were reading higher up (then the view stays put and a "New reply" button shows).
   const nearBottom = useRef(true);
@@ -1182,6 +1183,7 @@ export function AssistantWidget({
       if (!text || busy || sending.current) return;
       sending.current = true;
       setDraft("");
+      recall.current = null;
       nearBottom.current = true;
       setUnseenReply(false);
       const userId = nextId();
@@ -1834,13 +1836,31 @@ export function AssistantWidget({
                 rows={1}
                 onChange={(event) => {
                   setDraft(event.target.value);
-                  const el = event.target;
-                  el.style.height = "auto";
-                  el.style.height = `${Math.min(el.scrollHeight, 120)}px`;
-                  // No scrollbar (or its arrows) until the message is longer than the box can show.
-                  el.style.overflowY = el.scrollHeight > 120 ? "auto" : "hidden";
+                  recall.current = null;
+                  fitInput(event.target);
                 }}
                 onKeyDown={(event) => {
+                  if ((event.key === "ArrowUp" || event.key === "ArrowDown") && !event.shiftKey && !event.altKey && !event.ctrlKey && !event.metaKey && !event.nativeEvent.isComposing) {
+                    const el = event.currentTarget;
+                    const up = event.key === "ArrowUp";
+                    // Only from the first line (Up) or the last line (Down), so moving inside a long message still works.
+                    const onEdge = up ? !el.value.slice(0, el.selectionStart).includes("\n") : !el.value.slice(el.selectionEnd).includes("\n");
+                    const sent = bubbles.filter((bubble) => bubble.role === "user" && bubble.text.trim()).map((bubble) => bubble.text);
+                    if (!onEdge || sent.length === 0 || (!up && recall.current === null)) return;
+                    const at = recall.current;
+                    const next = up ? Math.min((at ?? -1) + 1, sent.length - 1) : (at ?? 0) - 1;
+                    if (at === null) unsent.current = draft;
+                    if (next === at) return;
+                    event.preventDefault();
+                    recall.current = next < 0 ? null : next;
+                    const value = next < 0 ? unsent.current : sent[sent.length - 1 - next];
+                    setDraft(value);
+                    window.requestAnimationFrame(() => {
+                      fitInput(el);
+                      el.setSelectionRange(value.length, value.length);
+                    });
+                    return;
+                  }
                   if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) {
                     event.preventDefault();
                     void submit(draft);
@@ -1850,7 +1870,7 @@ export function AssistantWidget({
                 maxLength={1000}
                 aria-label={copy("assistant.inputLabel")}
                 placeholder={copy("assistant.placeholder")}
-                className="sa-assistant-text sa-quiet-scroll block max-h-[120px] min-h-12 w-full overflow-y-hidden min-w-0 resize-none rounded-3xl border border-black/[0.1] bg-white py-3 ps-4 pe-14 text-body-sm leading-6 shadow-[0_2px_10px_-6px_rgba(0,0,0,0.25)] outline-none transition placeholder:text-brand-ink/40 focus:border-black/30 focus:shadow-[0_4px_16px_-8px_rgba(0,0,0,0.3)]"
+                className="sa-assistant-text sa-quiet-scroll block max-h-[120px] min-h-12 w-full overflow-y-hidden min-w-0 resize-none rounded-3xl border border-black/[0.1] bg-white py-3 ps-4 pe-14 text-body-sm leading-6 shadow-[0_2px_10px_-6px_rgba(0,0,0,0.25)] outline-none transition placeholder:text-brand-ink/40 placeholder:overflow-hidden placeholder:text-ellipsis placeholder:whitespace-nowrap focus:border-black/30 focus:shadow-[0_4px_16px_-8px_rgba(0,0,0,0.3)]"
               />
               <button
                 type="submit"

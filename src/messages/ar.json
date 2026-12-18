@@ -3408,7 +3408,7 @@
   "assistant.close": "إغلاق المحادثة",
   "assistant.welcome": "أهلاً بك! يمكنني مساعدتك في اختيار العطر، أو الإجابة عن أسئلة التوصيل والإرجاع وطلباتك.",
   "assistant.welcomeNamed": "مرحبًا {name}! يمكنني مساعدتك في اختيار العطر، أو الإجابة عن أسئلة التوصيل والإرجاع وطلباتك.",
-  "assistant.placeholder": "اسأل عن عطر أو التوصيل أو طلبك",
+  "assistant.placeholder": "اسأل بلغتك",
   "assistant.inputLabel": "رسالتك",
   "assistant.send": "إرسال",
   "assistant.error": "عذراً، حدث خطأ. يُرجى المحاولة مرة أخرى.",
