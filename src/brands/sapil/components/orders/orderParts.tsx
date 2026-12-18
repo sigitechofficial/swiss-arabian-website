@@ -183,7 +183,7 @@ export function orderLines(
           currency={currency}
           locale={locale}
           pill={(fact) => <SapilBundlePill pill={fact} />}
-          tags={(input) => <SapilLineOfferTags {...input} notAdded={false} />}
+          tags={(input) => <SapilLineOfferTags {...input} />}
         />
       ),
     };

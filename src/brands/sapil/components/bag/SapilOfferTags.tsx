@@ -18,13 +18,10 @@ export function SapilLineOfferTags({
   snapshot,
   line,
   currency,
-  notAdded = true,
 }: {
   snapshot: PromotionSnapshotV1 | null | undefined;
   line: { cartItemId?: string | null; sku?: string | null } | undefined;
   currency: string | null | undefined;
-  /** As LineOfferTags: the line's product discount this bag did not add (bag and checkout only). */
-  notAdded?: boolean;
 }) {
   const money = useSapilMoney();
   if (!line) return null;
@@ -34,8 +31,6 @@ export function SapilLineOfferTags({
       line={line}
       currency={currency ?? null}
       format={money}
-      notAdded={notAdded}
-      notAddedClassName="!text-sapil-muted !font-[400]"
       className="mb-[4px] !text-[12px] !leading-[1.4] !text-sapil-ok font-[500] font-sapil-sans"
     />
   );

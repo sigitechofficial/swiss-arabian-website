@@ -5,7 +5,7 @@ import { bundleOfferCodesFor } from "../utils/setBundlePresentation";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import { useShopLocale } from "@/lib/i18n/ShopLocaleProvider";
 import { shopperLabel } from "../utils/shopperLabel";
-import { productNotAddedNotes, type PromotionSnapshotV1 } from "../types/promotions";
+import type { PromotionSnapshotV1 } from "../types/promotions";
 
 /**
  * Which offer changed a line's price, under the line's name (QA-85, the owner: "see the promotion
@@ -19,8 +19,6 @@ export function LineOfferTags({
   currency,
   className,
   format = formatMoney,
-  notAdded = true,
-  notAddedClassName,
 }: {
   snapshot: PromotionSnapshotV1 | null | undefined;
   line: { cartItemId?: string | null; sku?: string | null };
@@ -28,17 +26,6 @@ export function LineOfferTags({
   className?: string;
   /** The brand's money format (Sapil passes its own, which drops ".00" like every Sapil price). */
   format?: (amount: number, currency: string) => string;
-  /**
-   * Also say which of the line's own product discounts this bag did not add, and why (the price its
-   * product page showed lost to a bigger offer: one price from product page to bag). Bag and
-   * checkout only; an order shows what it got.
-   */
-  notAdded?: boolean;
-  /**
-   * On each "not added" line: a brand whose tags are coloured as applied (Sapil's green) sets a muted
-   * colour, so a discount that was not given never reads as one that was.
-   */
-  notAddedClassName?: string;
 }) {
   const t = useShopCopy();
   const locale = useShopLocale();
@@ -51,8 +38,7 @@ export function LineOfferTags({
   const parts = (allocation?.parts ?? []).filter(
     (part) => Number(part.amount) > 0 && !bundleCodes.includes(part.code),
   );
-  const notes = notAdded ? productNotAddedNotes(snapshot, line) : [];
-  if (!parts.length && !notes.length) return null;
+  if (!parts.length) return null;
   const shown = parts.slice(0, 2);
   const more = parts.length - shown.length;
   return (
@@ -76,16 +62,6 @@ export function LineOfferTags({
         );
       })}
       {more > 0 ? <li aria-hidden="true" className="ps-[18px]">+{more}</li> : null}
-      {notes.map((note) => (
-        // The server's sentence, in the page's language, naming both offers and both savings.
-        <li
-          key={`not-added-${note.code}`}
-          className={`ps-[18px] italic [overflow-wrap:anywhere] ${notAddedClassName ?? ""}`}
-          data-offer-not-added={note.code}
-        >
-          {note.message}
-        </li>
-      ))}
     </ul>
   );
 }
