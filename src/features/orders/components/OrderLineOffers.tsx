@@ -91,7 +91,7 @@ export function OrderLineOffers({
       {tags ? (
         tags({ snapshot: promotions, line: ref, currency: lineCurrency })
       ) : (
-        <LineOfferTags snapshot={promotions} line={ref} currency={lineCurrency} className="mt-1" />
+        <LineOfferTags snapshot={promotions} line={ref} currency={lineCurrency} className="mt-1" notAdded={false} />
       )}
     </div>
   );

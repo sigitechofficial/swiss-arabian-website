@@ -86,7 +86,7 @@ export function PdpBuyBox({
   // the instalments and the points preview all read it, so none names a price the bag won't charge.
   const displayPrice = useProductDisplayPrice(product);
   const earnPreview = useProductEarnPreview({
-    unitPrice: displayPrice?.now ?? null,
+    unitPrice: displayPrice && !displayPrice.pending ? displayPrice.now : null,
     quantity: cartLine?.quantity ?? quantity,
   });
 
@@ -142,7 +142,7 @@ export function PdpBuyBox({
       <PdpOtherBottles productId={product.id} zoneCode={zoneCode} />
       {/* Instalments split what the bag will charge, not the list price. Pay-later lines sit right
           above the buy row, the delivery promises right under it (owner 2026-12-17). */}
-      {displayPrice && displayPrice.now > 0 ? (
+      {displayPrice && !displayPrice.pending && displayPrice.now > 0 ? (
         <PdpInstalments price={displayPrice.now} currency={displayPrice.currency} />
       ) : null}
       <PdpBuyBar product={product} cartLine={cartLine} onQuantityChange={setQuantity} />

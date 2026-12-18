@@ -1,5 +1,6 @@
 "use client";
 
+import { PendingPrice } from "@/features/catalog/components/MarkdownPrice";
 import { useRef } from "react";
 import { useFailureToast } from "@/components/ui/Toaster";
 import { formatPriceText } from "@/lib/format/money";
@@ -423,8 +424,8 @@ function OfferPiecePrice({ product, currency }: { product: OfferShopProduct; cur
   if ("text" in price) return price.text ? <span dir="ltr">{price.text}</span> : null;
   return (
     <span dir="ltr" data-offer-piece-price>
-      {money(price.now, price.currency)}
-      {price.was != null ? (
+      {price.pending ? <PendingPrice text={money(price.now, price.currency)} /> : money(price.now, price.currency)}
+      {price.was != null && !price.pending ? (
         <s className="text-sapil-muted font-[400] text-[.875em] ms-[6px]">
           <span className="sr-only">{t("product.was")} </span>
           {money(price.was, price.currency)}

@@ -1,5 +1,6 @@
 "use client";
 
+import { PendingPrice } from "@/features/catalog/components/MarkdownPrice";
 import { useMemo, useState } from "react";
 import { MediaImage } from "@/components/ui/MediaImage";
 import { useMarketCurrency } from "@/features/markets/hooks/useMarketCurrency";
@@ -88,7 +89,7 @@ export function SapilQuickView({
             <p className="font-sapil-serif italic text-[19px] text-sapil-ink-2 mb-[18px]">{tagline}</p>
           ) : null}
           <div className="flex items-center gap-[16px] flex-wrap mt-[18px]">
-            <Price value={model.price} was={model.was} wasLabel={t("product.was")} className="text-[24px]" />
+            <Price value={(model.pricePending ? <PendingPrice text={model.price} /> : model.price)} was={model.was} wasLabel={t("product.was")} className="text-[24px]" />
             {onAdd ? (
               <Button
                 variant="bag"

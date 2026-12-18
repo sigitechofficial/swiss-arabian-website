@@ -89,7 +89,35 @@ export type PromotionRejected = {
   offerSaving?: string | null;
   /** True for a code the shopper typed; false for an automatic offer (QA-82). Older servers omit it. */
   fromCode?: boolean | null;
+  /**
+   * An automatic product discount this bag did not add because an offer it cannot combine with saves
+   * more: the bag lines it would have discounted. Its `message` is the server's sentence for them, in
+   * the shopper's language (one price from product page to bag, 2026-12-19). Older servers omit it.
+   */
+  lineRefs?: string[] | null;
 };
+
+/**
+ * The sentences a bag line shows for its own product discounts the bag did not add (the price its
+ * product page showed lost to a bigger offer on this bag). Server words only; none for a typed code
+ * (the code field says that) or an automatic offer with no lines (QA-82: never every skipped offer).
+ */
+export function productNotAddedNotes(
+  snapshot: Pick<PromotionSnapshotV1, "rejected"> | null | undefined,
+  line: { cartItemId?: string | null } | null | undefined,
+): Array<{ code: string; message: string }> {
+  const ref = line?.cartItemId?.trim();
+  if (!ref) return [];
+  const notes: Array<{ code: string; message: string }> = [];
+  for (const row of snapshot?.rejected ?? []) {
+    if (row.fromCode === true || !Array.isArray(row.lineRefs) || !row.lineRefs.includes(ref)) continue;
+    const message = row.message?.trim();
+    const code = row.code?.trim();
+    if (!message || !code || notes.some((note) => note.code === code)) continue;
+    notes.push({ code, message });
+  }
+  return notes;
+}
 
 /** Optional near-miss metadata. Present fields are read; unknown keys are ignored. */
 export type PromotionEligibilityHint = {

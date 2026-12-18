@@ -2,6 +2,7 @@
 
 import type { DisplayPriceInput } from "@/features/catalog/utils/displayPrice";
 import { useProductDisplayPrice } from "@/features/promotions/hooks/useProductDisplayPrice";
+import { PendingPrice } from "@/features/catalog/components/MarkdownPrice";
 import { useSapilCopy } from "../../i18n/SapilCopy";
 import { useSapilPrice } from "./useSapilPrice";
 
@@ -26,6 +27,14 @@ export function SapilShopperPrice({
   const money = useSapilPrice();
   const price = useProductDisplayPrice(product);
   if (!price) return null;
+  if (price.pending) {
+    return (
+      <span className={className}>
+        {prefix}
+        <PendingPrice price={price} text={money(price.now, price.currency)} />
+      </span>
+    );
+  }
   return (
     <span className={className} data-display-price={price.source}>
       {prefix}

@@ -1,5 +1,6 @@
 "use client";
 
+import { PendingPrice } from "@/features/catalog/components/MarkdownPrice";
 import { useEffect, useMemo, useState, type ElementType } from "react";
 import { MediaImage } from "@/components/ui/MediaImage";
 import { useAddToCart } from "@/features/cart";
@@ -163,7 +164,7 @@ export function SapilProductCard({
         href={model.href}
         image={image}
         tile={tile ?? model.tile}
-        price={model.price}
+        price={(model.pricePending ? <PendingPrice text={model.price} /> : model.price)}
         was={model.was}
         wasLabel={t("product.was")}
         discountPercent={model.discountPercent != null && model.discountPercent >= 1 ? model.discountPercent : undefined}
