@@ -81,7 +81,8 @@ export async function cancelOrderAsGuest(
 ): Promise<CancelOrderResponse> {
   return apiPost<CancelOrderResponse>(
     `/storefront/order-tracking/${encodeURIComponent(orderNumber)}/cancel`,
-    { ...proof, reason: "Cancelled by customer", idempotencyKey },
+    // No reason text: the backend records its own staff reason.
+    { ...proof, idempotencyKey },
     { skipAuth: true },
   );
 }

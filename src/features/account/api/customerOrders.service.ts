@@ -181,21 +181,20 @@ export async function cancelOrderItems(
 ): Promise<CancelOrderResponse> {
   return apiPost<CancelOrderResponse>(
     `/storefront/customer/orders/${orderId}/cancel?${withMarket(new URLSearchParams()).toString()}`,
-    { reason: "Customer cancelled some items", items, idempotencyKey },
+    // No reason text: the backend records its own staff reason (never shopper-language English).
+    { items, idempotencyKey },
   );
 }
 
 /**
  * POST /storefront/customer/orders/:orderId/cancel
- * JWT required. Only call when cancellationWindow.canCancel === true.
+ * JWT required. Only call when cancellationWindow.canCancel === true. The backend records the
+ * staff reason itself, so the website sends none.
  */
-export async function cancelOrder(
-  orderId: string,
-  reason = "Customer request",
-): Promise<CancelOrderResponse> {
+export async function cancelOrder(orderId: string): Promise<CancelOrderResponse> {
   return apiPost<CancelOrderResponse>(
     `/storefront/customer/orders/${orderId}/cancel?${withMarket(new URLSearchParams()).toString()}`,
-    { reason, idempotencyKey: `cancel-${orderId}` },
+    { idempotencyKey: `cancel-${orderId}` },
   );
 }
 
