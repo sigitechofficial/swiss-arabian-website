@@ -37,6 +37,7 @@ import { AfterSalesRequestsPanel, AfterSalesStart } from "@/features/afterSales/
 import { useGuestOrderAfterSales } from "@/features/afterSales/hooks/useOrderAfterSales";
 import { useGuestTracking } from "../hooks/useOrderTrackingLookup";
 import { OrderTrackingPanel } from "./OrderTrackingPanel";
+import { GuestCancelBlock } from "./GuestCancelBlock";
 import { useMarketTimeZone } from "@/lib/storefront/MarketTimeZoneProvider";
 import { orderDisplayNumber } from "@/features/orders/utils/orderDisplayNumber";
 import { ForwardArrow } from "@/components/ui/ForwardArrow";
@@ -52,6 +53,7 @@ export function GuestTrackingPageView({ orderNumber }: { orderNumber: string }) 
     isAuthenticated,
     loading,
     summary,
+    summaryUpdatedAt,
     timeline,
     guestProof,
     hasProof,
@@ -108,6 +110,8 @@ export function GuestTrackingPageView({ orderNumber }: { orderNumber: string }) 
               </div>
             ) : null}
           </header>
+
+          {guestProof ? <GuestCancelBlock summary={summary} proof={guestProof} fetchedAt={summaryUpdatedAt} /> : null}
 
           <OrderTrackingPanel summary={summary} timeline={timeline} />
 

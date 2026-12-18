@@ -82,7 +82,7 @@ import { BusyLabel } from "@/components/ui/BusyContent";
 
 type Feedback = { tone: keyof typeof orderNoticeTone; text: string };
 
-function cancelErrorText(error: OrderCancelError, t: Translator): string {
+export function cancelErrorText(error: OrderCancelError, t: Translator): string {
   if (error === "closed") return t("orders.cancel.closed");
   if (error === "notFound") return t("orders.notFound");
   if (error === "failed") return t("orders.cancel.failed");
@@ -199,7 +199,7 @@ function RefundEntry({
  * `remainingSeconds` at fetch time rather than `endsAt`, so a skewed device
  * clock can't show a window that's already closed.
  */
-function CancelOrderPanel({
+export function CancelOrderPanel({
   orderId,
   window: cw,
   fetchedAt,

@@ -471,6 +471,7 @@
   "orders.cancel.refundDoneAmount": "Your order has been cancelled and we've sent your refund of {amount}. Card refunds can take 5–10 business days to show on your statement.",
   "orders.cancel.closed": "This order can no longer be cancelled.",
   "orders.cancel.disabled": "Online cancellation isn’t available for this order. Please contact our customer care team.",
+  "orders.cancel.signInRequired": "Sign in to your account to cancel this order online, or contact our customer care team.",
   "orders.cancel.preparing": "We’ve started preparing this order, so it can no longer be cancelled online. Please contact our customer care team.",
   "orders.cancel.failed": "We couldn’t cancel this order. Please try again.",
   "orders.cancel.stillCan": "You can still cancel this order",
@@ -1093,6 +1094,10 @@
   "returnsPolicy.CANCELLATION.WINDOW": {
     "one": "You can cancel online within {count} minute of ordering for a full refund, delivery included. Any coupon, gift card or points you used are given back.",
     "other": "You can cancel online within {count} minutes of ordering for a full refund, delivery included. Any coupon, gift card or points you used are given back."
+  },
+  "returnsPolicy.CANCELLATION.WINDOW_SIGNED_IN": {
+    "one": "Signed in to your account, you can cancel online within {count} minute of ordering for a full refund, delivery included. Any coupon, gift card or points you used are given back.",
+    "other": "Signed in to your account, you can cancel online within {count} minutes of ordering for a full refund, delivery included. Any coupon, gift card or points you used are given back."
   },
   "returnsPolicy.CANCELLATION.CONTACT": "To cancel an order before it ships, please contact customer service. Any coupon, gift card or points you used are given back.",
   "returnsPolicy.CANCEL_ITEMS.ALLOWED": "In the same time you can cancel just some items: you get back what they cost. If what you keep no longer qualifies for an offer, a free gift or free delivery, that is taken into account as in a return, and a free gift that no longer applies is removed.",
