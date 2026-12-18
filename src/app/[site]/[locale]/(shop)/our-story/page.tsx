@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { getTranslator } from "@/lib/i18n/messages";
 import { pageBreadcrumbJsonLd } from "@/features/catalog/components/CatalogJsonLd";
 import {
   loadMarketFixedPage,
@@ -16,7 +17,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const { locale, page } = await loadStory();
   if (page) return marketFixedPageMetadata("/our-story", locale, page);
   // No story page published for the market yet: kept out of search.
-  return { title: "Our story", robots: { index: false, follow: true } };
+  return { title: (await getTranslator(locale))("pages.ourStory.title"), robots: { index: false, follow: true } };
 }
 
 export default async function OurStoryPage() {

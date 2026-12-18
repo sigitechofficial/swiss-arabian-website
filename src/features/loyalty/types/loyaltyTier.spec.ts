@@ -1,3 +1,4 @@
+import { inEnglish } from "@/test/inEnglish";
 import { describe, expect, it } from "vitest";
 import { readLoyaltyTierHistory, readLoyaltyWallet } from "./loyalty";
 
@@ -119,14 +120,14 @@ describe("L5.1 live /me.tier contract", () => {
         },
       ],
     });
-    expect(rows.map((row) => row.label)).toEqual([
+    expect(rows.map((row) => inEnglish(row.label))).toEqual([
       "Reached after a qualifying purchase",
       "Adjusted after a refund",
       "Updated after an exchange adjustment",
     ]);
     expect(rows.map((row) => row.tierName)).toEqual(["Gold", "Silver", "Gold"]);
     for (const row of rows) {
-      expect(row.label).not.toMatch(/^[A-Z0-9]+(?:_[A-Z0-9]+)+$/);
+      expect(inEnglish(row.label)).not.toMatch(/^[A-Z0-9]+(?:_[A-Z0-9]+)+$/);
     }
   });
 

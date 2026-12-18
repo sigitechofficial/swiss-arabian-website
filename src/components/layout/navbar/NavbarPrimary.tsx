@@ -4,7 +4,7 @@ import { useShopCopy } from "@/lib/i18n/useShopCopy";
 
 import { LocaleLink } from "@/lib/i18n/LocaleLink";
 import { AnimatePresence, m, type Variants } from "framer-motion";
-import { PRIMARY_NAV, type ChromeNavItem } from "@/features/home/constants/chromeNav";
+import type { ChromeNavItem } from "@/features/home/constants/chromeNav";
 import { mega, megaCols, megaHeading, megaInner, megaList, primaryNav, primaryNavCaret, primaryNavItem, primaryNavLink, primaryNavLinkAccent, primaryNavList, visuallyHidden } from "@/styles/siteChrome";
 import { MegaShowcase } from "../MegaShowcase";
 import { CaretIcon } from "./NavbarIcons";
@@ -31,10 +31,10 @@ const megaItemVariants: Variants = {
 
 export function NavbarPrimary({
   chrome,
-  items = PRIMARY_NAV,
+  items,
 }: {
   chrome: NavbarChrome;
-  items?: readonly ChromeNavItem[];
+  items: readonly ChromeNavItem[];
 }) {
   const t = useShopCopy();
   return (

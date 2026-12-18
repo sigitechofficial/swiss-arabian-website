@@ -173,7 +173,7 @@ export type DialogProps = {
   label: string;
   /** 1440px sheet (search) instead of 960px */
   wide?: boolean;
-  closeLabel?: string;
+  closeLabel: string;
   children: ReactNode;
   className?: string;
 };
@@ -184,7 +184,7 @@ export type DialogProps = {
  * from its brand tokens (paper, 24px corners). Pops in; close button top-end; the content draws its
  * own heading and padding.
  */
-export function Dialog({ open, onClose, label, wide, closeLabel = "Close", children, className }: DialogProps) {
+export function Dialog({ open, onClose, label, wide, closeLabel, children, className }: DialogProps) {
   return (
     <ContentModal
       open={open}
@@ -249,11 +249,11 @@ export type FreeDeliveryCardProps = {
   unlocked?: boolean;
   title: ReactNode;
   detail?: ReactNode;
-  /** badge text; defaults to "Free" when unlocked, else "{percent}%" */
+  /** badge text, in the page's language ("Free" when unlocked); default "{percent}%" */
   badge?: ReactNode;
   icon?: ReactNode;
   /** translated accessible name of the bar; default "Progress to free delivery" */
-  progressLabel?: string;
+  progressLabel: string;
 };
 
 const TRUCK = (
@@ -270,7 +270,7 @@ const TICK = (
 );
 
 /** v9 `.ship-card`: progress to free delivery (blue), green once unlocked. */
-export function FreeDeliveryCard({ percent, unlocked, title, detail, badge, icon, progressLabel = "Progress to free delivery" }: FreeDeliveryCardProps) {
+export function FreeDeliveryCard({ percent, unlocked, title, detail, badge, icon, progressLabel }: FreeDeliveryCardProps) {
   const p = Math.max(0, Math.min(100, Math.round(percent)));
   return (
     <div
@@ -299,7 +299,7 @@ export function FreeDeliveryCard({ percent, unlocked, title, detail, badge, icon
           unlocked ? "bg-sapil-ok text-sapil-white" : "bg-sapil-white text-sapil-accent",
         )}
       >
-        {badge ?? (unlocked ? "Free" : `${p}%`)}
+        {badge ?? `${p}%`}
       </span>
       <span
         role="progressbar"

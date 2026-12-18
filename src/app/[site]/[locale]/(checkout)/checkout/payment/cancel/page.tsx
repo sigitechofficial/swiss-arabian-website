@@ -13,7 +13,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default function PaymentCancelPage() {
   return (
-    <Suspense fallback={<PageLoading label="Loading…" fill />}>
+    <Suspense fallback={<PageLoading fill />}>
       <PaymentCancelView />
     </Suspense>
   );

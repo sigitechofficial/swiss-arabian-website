@@ -1,6 +1,6 @@
 "use client";
 
-import { PRIMARY_NAV, type ChromeNavItem } from "@/features/home/constants/chromeNav";
+import { DESIGN_PREVIEW_NAV, DESIGN_SHELL_HIDDEN_MENUS } from "@/features/landing-pages/designNav";
 import { useNavigation } from "@/features/navigation";
 import { useMarket } from "@/providers/MarketProvider";
 import { siteHeader } from "@/styles/siteChrome";
@@ -12,15 +12,6 @@ import { NavbarShopBy } from "./NavbarShopBy";
 import { NavbarShell } from "./NavbarShell";
 import { NavbarTopbar } from "./NavbarTopbar";
 
-const LP2_HIDDEN_MENUS = new Set(["Minis"]);
-
-const LP5_NAV: ChromeNavItem[] = [
-  ...PRIMARY_NAV.map((item) =>
-    item.type === "link" && item.label === "Gift Sets" ? { ...item, accent: false } : item,
-  ),
-  { type: "link", label: "Offers", href: "/collections/best-sellers", accent: true },
-];
-
 export function Navbar({ variant = "classic" }: { variant?: NavbarVariant }) {
   const { headerRef, chrome } = useNavbarChrome();
   // Selected country → its own menu (refetches when the country changes).
@@ -30,14 +21,11 @@ export function Navbar({ variant = "classic" }: { variant?: NavbarVariant }) {
   const navInShell = variant === "inline" || variant === "inline-locale";
   const designPreview = variant !== "minimal" && variant !== "classic";
 
-  const base = designPreview
-    ? boutique
-      ? LP5_NAV
-      : PRIMARY_NAV
-    : chromeItems;
+  // The header design comparisons (/lp/*) draw a fixed menu; the shop draws the market's.
+  const base = designPreview ? DESIGN_PREVIEW_NAV : chromeItems;
 
   const navItems = navInShell
-    ? base.filter((item) => !LP2_HIDDEN_MENUS.has(item.label))
+    ? base.filter((item) => !DESIGN_SHELL_HIDDEN_MENUS.has(item.label))
     : base;
 
   return (

@@ -1,4 +1,4 @@
-import type { ProductCardModel } from "@/features/home/components/ProductCard";
+import type { ProductCardModel } from "../types/wishlistCard";
 import type { CatalogProduct } from "@/features/catalog/constants/catalogProducts";
 import { toCatalogProduct } from "@/features/catalog/utils/toCatalogProduct";
 import { resolveCatalogImageUrl } from "@/features/catalog/utils/resolveCatalogImageUrl";
@@ -46,7 +46,6 @@ export function toWishlistProductCard(
   return {
     id: product.productId,
     name: product.name,
-    family: product.sku || "Swiss Arabian",
     price,
     image,
     images: image ? [image] : [],

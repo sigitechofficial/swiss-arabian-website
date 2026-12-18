@@ -8,10 +8,7 @@ import { useSignInLink } from "@/features/auth/hooks/useSignInLink";
 import { SessionSwitch } from "@/features/auth/components/SessionSwitch";
 import { ShopperPrice } from "@/features/catalog/components/ShopperPrice";
 import { hasProductPrice } from "@/features/catalog/utils/productPrice";
-import {
-  PRIMARY_NAV,
-  type ChromeNavItem,
-} from "@/features/home/constants/chromeNav";
+import type { ChromeNavItem } from "@/features/home/constants/chromeNav";
 import { useAuthStore } from "@/stores/useAuthStore";
 import {
   mobileNav,
@@ -110,10 +107,10 @@ function PanelFeatured({ group, onPick }: { group: GroupItem; onPick: () => void
  */
 export function NavbarMobile({
   chrome,
-  items = PRIMARY_NAV,
+  items,
 }: {
   chrome: NavbarChrome;
-  items?: readonly ChromeNavItem[];
+  items: readonly ChromeNavItem[];
 }) {
   const t = useShopCopy();
   const signIn = useSignInLink();

@@ -4,6 +4,7 @@ import { useMarketCurrency } from "@/features/markets/hooks/useMarketCurrency";
 import { itemPrice } from "../utils/itemPrice";
 
 import { LocaleLink } from "@/lib/i18n/LocaleLink";
+import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import { Plus } from "lucide-react";
 import { railHeading, useEmptyBagRecovery } from "../hooks/useEmptyBagRecovery";
 import {
@@ -26,6 +27,7 @@ export function EmptyBagRecovery({
   /** Bag drawer: size cards so two fit across instead of clipping the second. */
   fit?: boolean;
 }) {
+  const t = useShopCopy();
   // Suggestions, add and analytics: shared with every brand.
   const { groups, addLabel, busy, add, trackClick } = useEmptyBagRecovery(surface);
   const currency = useMarketCurrency();
@@ -72,7 +74,7 @@ export function EmptyBagRecovery({
                   type="button"
                   className={emptyBagAdd}
                   disabled={busy === product.sku}
-                  aria-label={`${addLabel} ${product.title}`}
+                  aria-label={addLabel ? `${addLabel} ${product.title}` : t("promo.addToBagNamed", { name: product.title })}
                   onClick={() => add(group, product)}
                 >
                   <Plus size={14} strokeWidth={1.6} />

@@ -1,3 +1,4 @@
+import { englishTranslator } from "@/lib/i18n/messages";
 import { describe, expect, it } from "vitest";
 import {
   acceptInvitationMessage,
@@ -123,11 +124,13 @@ describe("employee benefits readers", () => {
     });
   });
 
-  it("maps invitation errors without leaking HR internals", () => {
-    expect(acceptInvitationMessage("Invitation cannot be accepted")).toBe(
-      "This invitation cannot be accepted with this account.",
-    );
-    expect(acceptInvitationMessage("Invitation is not active")).toMatch(/expired|used/i);
-    expect(acceptInvitationMessage("Employee is not eligible for a new link")).not.toMatch(/personnel|email|phone/i);
+  it("maps invitation errors to our own sentences, without leaking HR internals", () => {
+    expect(acceptInvitationMessage("Invitation cannot be accepted")).toEqual({ key: "employee.invite.cannotAccept" });
+    expect(acceptInvitationMessage("Invitation is not active")).toEqual({ key: "employee.invite.notActive" });
+    expect(englishTranslator("employee.invite.notActive")).toMatch(/expired|used/i);
+    expect(englishTranslator("employee.invite.notEligible")).not.toMatch(/personnel|email|phone/i);
+    expect(acceptInvitationMessage(undefined)).toEqual({ key: "employee.invite.failed" });
+    // A sentence the server wrote for the shopper is shown as it is.
+    expect(acceptInvitationMessage("Ce lien a déjà été utilisé.")).toEqual({ text: "Ce lien a déjà été utilisé." });
   });
 });

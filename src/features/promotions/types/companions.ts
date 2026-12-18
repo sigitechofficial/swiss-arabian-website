@@ -1,3 +1,5 @@
+import type { MessageKey, Translator } from "@/lib/i18n/messages";
+
 export type CompanionProduct = {
   productId: string;
   sku: string;
@@ -16,20 +18,33 @@ export type CompanionGroup = {
   products: CompanionProduct[];
 };
 
-export type CompanionCopy = {
-  addSelected: string;
-  before: string;
-  saving: string;
-  total: string;
-  thisProduct: string;
-  seeAll: string;
-};
+export type CompanionCopyName = "addSelected" | "before" | "saving" | "total" | "thisProduct" | "seeAll";
+
+/** The companions block's texts, in the page's language. */
+export type CompanionCopy = Record<CompanionCopyName, string>;
 
 export type ProductCompanions = {
   current: CompanionProduct | null;
   groups: CompanionGroup[];
-  copy: CompanionCopy;
+  /** The texts the server sent (an admin's own wording); `companionCopy` words the rest. */
+  copy: Partial<CompanionCopy>;
 };
+
+const COMPANION_COPY_KEYS: Record<CompanionCopyName, MessageKey> = {
+  addSelected: "promo.companions.addSelected",
+  before: "promo.companions.before",
+  saving: "promo.companions.saving",
+  total: "promo.companions.total",
+  thisProduct: "promo.companions.thisProduct",
+  seeAll: "search.seeAll",
+};
+
+/** The server's texts, each missing one in the language of `t`. */
+export function companionCopy(server: Partial<CompanionCopy>, t: Translator): CompanionCopy {
+  return Object.fromEntries(
+    (Object.keys(COMPANION_COPY_KEYS) as CompanionCopyName[]).map((name) => [name, server[name] || t(COMPANION_COPY_KEYS[name])]),
+  ) as CompanionCopy;
+}
 
 export type CompanionPreview = {
   beforeSavings: string | null;
@@ -90,14 +105,12 @@ export function readProductCompanions(value: unknown): ProductCompanions {
   return {
     current: readProduct(row?.current),
     groups,
-    copy: {
-      addSelected: asString(copy?.addSelected) ?? "Add selected",
-      before: asString(copy?.before) ?? "Before savings",
-      saving: asString(copy?.saving) ?? "Promotion saving",
-      total: asString(copy?.total) ?? "Your total",
-      thisProduct: asString(copy?.thisProduct) ?? "This product",
-      seeAll: asString(copy?.seeAll) ?? "See all",
-    },
+    copy: Object.fromEntries(
+      (Object.keys(COMPANION_COPY_KEYS) as CompanionCopyName[]).flatMap((name) => {
+        const text = asString(copy?.[name]);
+        return text ? [[name, text]] : [];
+      }),
+    ),
   };
 }
 

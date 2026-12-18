@@ -73,30 +73,37 @@ describe("Sapil UI kit", () => {
         discountPercent={30}
         tags={["EDP", "Unisex"]}
         onAdd={onAdd}
+        // The page's words, in its language (French here): the card has none of its own.
+        quickLabel="Découvrir"
+        viewLabel="Voir Berry Crush"
+        addLabel="Ajouter Berry Crush au panier"
       />,
     );
     expect(screen.getByRole("article")).toBeInTheDocument();
     // Product names are plain text, not headings (SEO audit p10, p12).
     expect(screen.getByRole("article").querySelector("p.sapil-h")?.textContent).toContain("Berry Crush");
     expect(screen.queryByRole("heading", { name: "Berry Crush" })).toBeNull();
-    expect(screen.getByRole("link", { name: "View Berry Crush" })).toHaveAttribute("href", "/p/berry-crush");
+    expect(screen.getByRole("link", { name: "Voir Berry Crush" })).toHaveAttribute("href", "/p/berry-crush");
     // the hover "Shop Now" pill is hidden from AT and the tab order, as in v9
-    expect(screen.queryByRole("link", { name: "Shop Now" })).toBeNull();
+    expect(screen.queryByRole("link", { name: "Découvrir" })).toBeNull();
+    expect(screen.getByText("Découvrir")).toBeInTheDocument();
     expect(screen.getByText("−30%")).toBeInTheDocument();
     expect(screen.getByText("AED 90").closest("s")).not.toBeNull();
-    expect(screen.getByAltText("Berry Crush bottle")).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: "Add Berry Crush to bag" }));
+    // The picture is decorative: the link around it carries the product's name.
+    expect(screen.getByRole("article").querySelector("img")?.getAttribute("alt")).toBe("");
+    expect(screen.queryByText(/bottle|View |Add .* to bag|Shop Now/)).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Ajouter Berry Crush au panier" }));
     expect(onAdd).toHaveBeenCalled();
   });
 
   it("ProductCard: a product without a picture shows the tile, never <img src=\"\"> (D76)", () => {
-    const { container, rerender } = render(<ProductCard name="Mini Rose" href="/p/mini-rose" image="" price="AED 60" />);
+    const { container, rerender } = render(<ProductCard name="Mini Rose" href="/p/mini-rose" image="" price="AED 60" quickLabel="Shop Now" viewLabel="View Mini Rose" />);
     expect(container.querySelector("img")).toBeNull();
     expect(container.querySelector("[data-no-image]")).not.toBeNull();
     expect(screen.getByRole("link", { name: "View Mini Rose" })).toHaveAttribute("href", "/p/mini-rose");
-    rerender(<ProductCard name="Mini Rose" href="/p/mini-rose" image="   " price="AED 60" />);
+    rerender(<ProductCard name="Mini Rose" href="/p/mini-rose" image="   " price="AED 60" quickLabel="Shop Now" viewLabel="View Mini Rose" />);
     expect(container.querySelector("img")).toBeNull();
-    rerender(<ProductCard name="Mini Rose" href="/p/mini-rose" image="/rose.webp" price="AED 60" />);
+    rerender(<ProductCard name="Mini Rose" href="/p/mini-rose" image="/rose.webp" price="AED 60" quickLabel="Shop Now" viewLabel="View Mini Rose" />);
     expect(container.querySelector("img")?.getAttribute("src")).toBe("/rose.webp");
   });
 
@@ -106,13 +113,13 @@ describe("Sapil UI kit", () => {
   });
 
   it("Stars is one labelled image", () => {
-    render(<Stars rating={4} />);
-    expect(screen.getByRole("img", { name: "4 out of 5 stars" })).toBeInTheDocument();
+    render(<Stars rating={4} label="Noté 4 sur 5" />);
+    expect(screen.getByRole("img", { name: "Noté 4 sur 5" })).toBeInTheDocument();
   });
 
   it("Breadcrumbs marks the current page", () => {
-    render(<Breadcrumbs items={[{ label: "Home", href: "/" }, { label: "Blogs" }]} />);
-    const nav = screen.getByRole("navigation", { name: "Breadcrumb" });
+    render(<Breadcrumbs label="Fil d’Ariane" items={[{ label: "Home", href: "/" }, { label: "Blogs" }]} />);
+    const nav = screen.getByRole("navigation", { name: "Fil d’Ariane" });
     expect(nav).toHaveTextContent("Home / Blogs");
     expect(screen.getByText("Blogs")).toHaveAttribute("aria-current", "page");
   });
@@ -167,6 +174,7 @@ describe("Sapil UI kit", () => {
     const onSelect = vi.fn();
     render(
       <Steps
+        label="Checkout progress"
         steps={[
           { label: "Bag", state: "done", onSelect, selectLabel: "Bag, done. Open your bag" },
           { label: "Delivery", state: "current" },
@@ -274,7 +282,7 @@ describe("Sapil UI kit", () => {
   it("Dialog and Toast render accessible containers", () => {
     render(
       <>
-        <Dialog open onClose={() => {}} label="Details">
+        <Dialog open onClose={() => {}} label="Details" closeLabel="Close">
           <p>Body</p>
         </Dialog>
         <Toast open message="Added to your bag" action={{ label: "View bag", onClick: () => {} }} />
