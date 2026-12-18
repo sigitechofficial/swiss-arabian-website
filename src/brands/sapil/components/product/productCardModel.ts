@@ -80,6 +80,8 @@ export type SapilCardModel = {
   image: string | null;
   tile: SapilPastel;
   price: string;
+  /** The shopper's price is not known yet (`DisplayPrice.pending`): the card shows a placeholder the size of `price`. */
+  pricePending?: boolean;
   was?: string;
   /** The server's markdown percentage; null: not marked down (no badge). */
   discountPercent: number | null;
@@ -110,9 +112,10 @@ export function toSapilCardModel(
     image: product.imageUrl ?? product.imageUrls?.[0] ?? null,
     tile: productTile(product),
     price: price == null ? t("product.unavailable") : formatSapilPrice(price.now, price.currency, locale),
-    was: price?.was != null ? formatSapilPrice(price.was, price.currency, locale) : undefined,
+    pricePending: price?.pending === true,
+    was: price?.was != null && !price.pending ? formatSapilPrice(price.was, price.currency, locale) : undefined,
     // The badge is the server's markdown percentage, only while the markdown is the price shown.
-    discountPercent: price?.percentOff ?? null,
+    discountPercent: price?.pending ? null : (price?.percentOff ?? null),
     tags: productTags(product, t),
     shape: productShape(product),
     outOfStock: isOutOfStock(product),

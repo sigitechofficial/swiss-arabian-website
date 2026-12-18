@@ -17,6 +17,7 @@
   "fromWord": "From",
   "shopAll": "Shop all {count}",
   "addHero": "Add {name} · {price}",
+  "addHeroPlain": "Add {name}",
   "signatureNotes": "Signature notes",
   "collectionCampaignAlt": "{name} campaign photograph",
 

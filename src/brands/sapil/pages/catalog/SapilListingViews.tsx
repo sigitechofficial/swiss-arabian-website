@@ -311,7 +311,8 @@ function PriceEditView({
   const shelfPrices = useProductDisplayPrices(shelfProducts);
   const shelf = shelfProducts.flatMap((p, i) => {
     const shown = shelfPrices[i];
-    if (!shown) return [];
+    // Not known yet: the bottle waits for its price rather than showing one the bag may not charge.
+    if (!shown || shown.pending) return [];
     return [
       {
         name: p.title,
@@ -506,7 +507,9 @@ function CollectionLikeView({
                       })
                     }
                   >
-                    {t("catalog.addHero", { name: first.title, price: listing.money(firstPrice.now) })}
+                    {firstPrice.pending
+                      ? t("catalog.addHeroPlain", { name: first.title })
+                      : t("catalog.addHero", { name: first.title, price: listing.money(firstPrice.now) })}
                   </Button>
                 ) : null}
               </>

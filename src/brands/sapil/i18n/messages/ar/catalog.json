@@ -17,6 +17,7 @@
   "fromWord": "ابتداءً من",
   "shopAll": "تسوّق الكل ({count})",
   "addHero": "أضف {name} · {price}",
+  "addHeroPlain": "أضف {name}",
   "signatureNotes": "النوتات المميزة",
   "collectionCampaignAlt": "صورة حملة {name}",
 

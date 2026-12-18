@@ -1,5 +1,6 @@
 "use client";
 
+import { PendingPrice } from "@/features/catalog/components/MarkdownPrice";
 import { useMemo, useState } from "react";
 import { MediaImage } from "@/components/ui/MediaImage";
 import type { ProductSummary } from "@/features/catalog/types/product";
@@ -49,7 +50,7 @@ export function SapilProductRow({ product, tile, className }: { product: Product
           {model.name}
         </SapilLocaleLink>
         <div className="mt-[4px]">
-          <Price variant="card" value={model.price} was={model.was} wasLabel={t("product.was")} />
+          <Price variant="card" value={(model.pricePending ? <PendingPrice text={model.price} /> : model.price)} was={model.was} wasLabel={t("product.was")} />
         </div>
       </div>
       {add ? (

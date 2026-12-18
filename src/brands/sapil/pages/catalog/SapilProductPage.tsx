@@ -1,5 +1,6 @@
 "use client";
 
+import { PendingPrice } from "@/features/catalog/components/MarkdownPrice";
 import { useMemo, useRef } from "react";
 import { canBuyNow } from "@/features/catalog/utils/productPrice";
 import { useProductDisplayPrice } from "@/features/promotions/hooks/useProductDisplayPrice";
@@ -152,7 +153,15 @@ export function SapilProductPage({
         <StickyBuyBar
           watchRef={addRowRef}
           name={product.title}
-          price={displayPrice ? money(displayPrice.now) : t("product.unavailable")}
+          price={
+            displayPrice?.pending ? (
+              <PendingPrice text={money(displayPrice.now)} />
+            ) : displayPrice ? (
+              money(displayPrice.now)
+            ) : (
+              t("product.unavailable")
+            )
+          }
           image={page.galleryImages[0]}
           tile={tile}
           product={product}

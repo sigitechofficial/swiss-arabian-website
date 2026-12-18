@@ -2980,5 +2980,6 @@
   "merch.notes.title": "Acheter par notes olfactives",
   "merch.reels.title": "Regarder et acheter",
   "home.heroFallback.powderAlt": "Flacons Shaghaf Oud Marine et St. Moritz dans des nuages de poudre dorée et blanche",
-  "home.heroFallback.splashAlt": "Flacons Shaghaf Oud Marine et St. Moritz dans une éclaboussure d’eau"
+  "home.heroFallback.splashAlt": "Flacons Shaghaf Oud Marine et St. Moritz dans une éclaboussure d’eau",
+  "price.pending": "Calcul de votre prix…"
 }
