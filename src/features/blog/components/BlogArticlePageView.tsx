@@ -1,8 +1,7 @@
 import { MediaImage } from "@/components/ui/MediaImage";
 import { LocaleLink } from "@/lib/i18n/LocaleLink";
 import { routeTranslator } from "@/lib/i18n/routeLocale";
-import { localeDisplayName } from "@/lib/i18n/locales";
-import { NewsletterSection } from "@/features/home/components/NewsletterSection";
+import { languageNameIn } from "@/lib/i18n/locales";
 import { CatalogEmptyState } from "@/features/catalog/components/CatalogEmptyState";
 import type { BlogArticleDetail } from "../data/blogContent";
 import { articleDate } from "../utils/blogDates";
@@ -10,7 +9,8 @@ import { responsiveArticleHtml } from "../utils/articleImages";
 import { BlogArticleHero } from "./BlogArticleHero";
 import { BlogNoteTable } from "./BlogNoteTable";
 import { BlogRelatedArticles } from "./BlogRelatedArticles";
-import { BlogShareLinks, SHARE_NETWORKS } from "./BlogShareLinks";
+import { BlogShareLinks } from "./BlogShareLinks";
+import { SHARE_NETWORK_NAMES } from "../utils/shareNetworks";
 
 /**
  * Figma 915:7094 — Blog Article detail. A server component (UAE-G377): the article is static text,
@@ -49,7 +49,7 @@ export async function BlogArticlePageView({ article }: { article: BlogArticleDet
       <article lang={article.fallback ? lang : undefined} className="mx-auto w-full max-w-[720px] px-4 py-10 sm:px-6 sm:py-12 lg:py-14">
         {article.fallback ? (
           <p className="mb-6 border border-sa-border px-4 py-3 text-label text-sa-muted" lang={locale}>
-            {t("blog.fallbackNotice", { language: localeDisplayName(lang) })}
+            {t("blog.fallbackNotice", { language: languageNameIn(lang, locale) })}
           </p>
         ) : null}
 
@@ -155,7 +155,7 @@ export async function BlogArticlePageView({ article }: { article: BlogArticleDet
             sharePath={`/blog/${article.slug}`}
             label={t("blog.share")}
             title={article.heroTitle}
-            shareOn={Object.fromEntries(SHARE_NETWORKS.map((n) => [n, t("blog.shareOn", { network: n })]))}
+            shareOn={Object.fromEntries(SHARE_NETWORK_NAMES.map((n) => [n, t("blog.shareOn", { network: n })]))}
           />
         </div>
 
@@ -189,7 +189,6 @@ export async function BlogArticlePageView({ article }: { article: BlogArticleDet
       </article>
 
       <BlogRelatedArticles items={article.related} />
-      <NewsletterSection />
     </div>
   );
 }

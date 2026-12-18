@@ -183,7 +183,7 @@ const ALLOWED: Record<string, string[]> = {
   "features/blog/components/BlogArticlePageView.tsx": ["&ldquo;", "&rdquo;"],
   // Social network names.
   // Share networks' own names (not translated anywhere).
-  "features/blog/components/BlogShareLinks.tsx": ["Facebook", "Pinterest", "WhatsApp"],
+  "features/blog/utils/shareNetworks.ts": ["Facebook", "Pinterest", "WhatsApp"],
   // Inline CSS / class values the scan reads as words.
   "features/catalog/components/pdp/PdpInstalments.tsx": [
     "conic-gradient(var(--copper, #8c4435) {} deg, rgb(140 68 53 / 0.14) 0)",

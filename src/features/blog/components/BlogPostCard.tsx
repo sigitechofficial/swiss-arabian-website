@@ -23,7 +23,7 @@ export async function BlogPostCard({ post }: { post: BlogPost }) {
             src={post.image}
             alt=""
             fill
-            className="object-cover transition-transform duration-500 hover:scale-[1.02]"
+            className="object-contain transition-transform duration-500 hover:scale-[1.02]"
             sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 405px"
           />
         ) : null}

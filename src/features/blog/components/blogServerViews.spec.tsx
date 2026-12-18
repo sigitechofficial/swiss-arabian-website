@@ -19,9 +19,6 @@ vi.mock("@/lib/i18n/routeLocale", () => ({
       values ? `[${key} ${JSON.stringify(values)}]` : `[${key}]`,
   }),
 }));
-vi.mock("@/features/home/components/NewsletterSection", () => ({
-  NewsletterSection: () => <aside>newsletter</aside>,
-}));
 vi.mock("@/components/motion", () => ({
   Reveal: ({ children }: { children: React.ReactNode }) => <>{children}</>,
   InViewItem: ({ children }: { children: React.ReactNode }) => <>{children}</>,

@@ -3,10 +3,11 @@
 import { useSyncExternalStore } from "react";
 import { MediaImage } from "@/components/ui/MediaImage";
 import { useShopLocale } from "@/lib/i18n/ShopLocaleProvider";
-import { localeDisplayName } from "@/lib/i18n/locales";
+import { languageNameIn } from "@/lib/i18n/locales";
 import type { BlogArticleDetail } from "@/features/blog/data/blogContent";
 import { articleDate } from "@/features/blog/utils/blogDates";
 import { responsiveArticleHtml } from "@/features/blog/utils/articleImages";
+import { SHARE_NETWORKS } from "@/features/blog/utils/shareNetworks";
 import { useSapilCopy } from "../../i18n/SapilCopy";
 import { Breadcrumbs, Button, EYEBROW, SectionHead, Wrap, cx } from "../../ui";
 import { SapilBlogPostCard } from "../../components/content/BlogPostCard";
@@ -45,12 +46,7 @@ export function SapilBlogArticlePage({ article }: { article: BlogArticleDetail |
   }
 
   const title = article.heroTitle;
-  const share = [
-    { label: "Facebook", href: `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(shareUrl)}` },
-    { label: "X", href: `https://x.com/intent/post?url=${encodeURIComponent(shareUrl)}&text=${encodeURIComponent(title)}` },
-    { label: "Pinterest", href: `https://www.pinterest.com/pin/create/button/?url=${encodeURIComponent(shareUrl)}&description=${encodeURIComponent(title)}` },
-    { label: "WhatsApp", href: `https://wa.me/?text=${encodeURIComponent(`${title} ${shareUrl}`)}` },
-  ];
+  const share = SHARE_NETWORKS.map((n) => ({ label: n.label, href: n.href(shareUrl, title) }));
   const published = articleDate(article.publishedAt, locale);
   const updated = articleDate(article.updatedAt, locale);
   const lang = article.fallback ? article.language : undefined;
@@ -111,7 +107,7 @@ export function SapilBlogArticlePage({ article }: { article: BlogArticleDetail |
         <div className={cx("max-w-[720px] mx-auto px-sapil-gut mt-[48px]", SAPIL_PROSE)}>
           {article.fallback ? (
             <p className="rounded-sapil border border-sapil-line-2 bg-sapil-card px-[16px] py-[12px] !text-[14px] text-sapil-ink-2" lang={locale}>
-              {t("content.fallbackNotice", { language: localeDisplayName(article.language) })}
+              {t("content.fallbackNotice", { language: languageNameIn(article.language, locale) })}
             </p>
           ) : null}
           {article.body.map((block, index) => {

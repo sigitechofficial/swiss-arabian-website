@@ -68,7 +68,7 @@ export function SapilBlogPostCard({ post, big, eager }: { post: SapilPostCardDat
             sizes={big ? "(max-width: 900px) 100vw, 60vw" : "(max-width: 900px) 100vw, 33vw"}
             preload={eager}
             loading={eager ? "eager" : "lazy"}
-            className="object-cover [transition:transform_.6s_var(--sapil-ease)] group-hover/post:[transform:scale(1.04)]"
+            className="object-contain [transition:transform_.6s_var(--sapil-ease)] group-hover/post:[transform:scale(1.04)]"
           />
         ) : (
           <PostCover slug={post.slug} />

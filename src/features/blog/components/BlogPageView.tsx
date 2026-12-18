@@ -2,7 +2,6 @@ import { Reveal, InViewItem } from "@/components/motion";
 import { MediaImage } from "@/components/ui/MediaImage";
 import { LocaleLink } from "@/lib/i18n/LocaleLink";
 import { routeTranslator } from "@/lib/i18n/routeLocale";
-import { NewsletterSection } from "@/features/home/components/NewsletterSection";
 import type { BlogListPage } from "../data/blogContent";
 import { BlogHero } from "./BlogHero";
 import { BlogPagination } from "./BlogPagination";
@@ -91,7 +90,6 @@ export async function BlogPageView(props: BlogListPage) {
       </section>
 
       <Reveal>
-        <NewsletterSection />
       </Reveal>
     </div>
   );
