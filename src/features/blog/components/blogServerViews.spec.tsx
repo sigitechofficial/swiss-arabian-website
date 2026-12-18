@@ -6,8 +6,8 @@ import { render, screen } from "@testing-library/react";
 
 /**
  * The Journal's static views are server components (UAE-G377): their text is rendered on the
- * server with the route's translator, and only the small interactive parts (share links,
- * newsletter form, motion wrappers, localised links) ship code to the browser.
+ * server with the route's translator, and only the small interactive parts (the share row,
+ * motion wrappers, localised links) ship code to the browser.
  */
 vi.mock("next/navigation", () => ({ usePathname: () => "/ar/blog" }));
 vi.mock("next/image", () => ({ default: () => null }));
@@ -18,6 +18,11 @@ vi.mock("@/lib/i18n/routeLocale", () => ({
     t: (key: string, values?: Record<string, unknown>) =>
       values ? `[${key} ${JSON.stringify(values)}]` : `[${key}]`,
   }),
+}));
+vi.mock("@/features/catalog/components/pdp/PdpShare", () => ({
+  PdpShare: ({ url, title, image }: { url: string; title: string; image?: string | null }) => (
+    <span data-testid="share">{`${url}|${title}|${image}`}</span>
+  ),
 }));
 vi.mock("@/components/motion", () => ({
   Reveal: ({ children }: { children: React.ReactNode }) => <>{children}</>,
@@ -160,7 +165,7 @@ describe("Journal views are server components (UAE-G377)", () => {
     expect(screen.getByRole("link").getAttribute("href")).toBe("/ar/blog/a");
   });
 
-  it("the article renders on the server; only the share links read the browser address", async () => {
+  it("the article renders on the server, with the product share row for its canonical address", async () => {
     const article = {
       slug: "oud-notes",
       heroImage: "/h.jpg",
@@ -175,12 +180,10 @@ describe("Journal views are server components (UAE-G377)", () => {
       author: null,
       readingMinutes: 2,
     } as unknown as BlogArticleDetail;
-    await renderServer(BlogArticlePageView({ article }));
+    const share = { url: "https://example.test/ar/blog/oud-notes", image: "https://example.test/h.jpg" };
+    await renderServer(BlogArticlePageView({ article, share }));
     expect(screen.getByText("First paragraph")).toBeTruthy();
-    expect(screen.getByText("[blog.share]")).toBeTruthy();
-    const whatsapp =
-      screen.getByRole("link", { name: '[blog.shareOn {"network":"WhatsApp"}]' }).getAttribute("href") ?? "";
-    expect(decodeURIComponent(whatsapp)).toContain(window.location.href);
+    expect(screen.getByTestId("share").textContent).toBe(`${share.url}|Oud notes|${share.image}`);
     expect(
       screen.getByRole("link", { name: "[blog.back]" }).getAttribute("href"),
     ).toBe("/ar/blog");

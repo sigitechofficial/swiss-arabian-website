@@ -21,7 +21,6 @@
   "backToBlog": "العودة إلى المجلة →",
   "wearItWhen": "تعطّر به عندما",
   "tags": "المواضيع",
-  "share": "مشاركة",
   "relatedEyebrow": "تابع القراءة",
   "relatedTitle": "المزيد من",
   "relatedAccent": "المجلة.",
@@ -75,6 +74,5 @@
   "fallbackNotice": "هذا المقال غير متوفر بلغتك بعد، ويُعرض باللغة {language}.",
   "previewBanner": "معاينة: هذا المقال غير منشور في الموقع بعد.",
   "backToSection": "← العودة إلى {section}",
-  "shareOn": "شارك على {network}",
   "pageNumber": "الصفحة {page}"
 }

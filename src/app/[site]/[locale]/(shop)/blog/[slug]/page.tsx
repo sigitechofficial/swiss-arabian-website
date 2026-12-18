@@ -9,6 +9,7 @@ import { requireBrandFeature } from "@/lib/brand/featureGate";
 import { routeTranslator } from "@/lib/i18n/routeLocale";
 import { serverLocaleConfig } from "@/lib/i18n/serverLocaleConfig";
 import { withLocalePrefix } from "@/lib/i18n/localePath";
+import { absoluteUrl, requestOrigin, requestSiteBase } from "@/lib/seo/requestOrigin";
 
 /** A Journal article. Kept 5 minutes; a publish, edit or unpublish refreshes it at once (G1132). */
 export const revalidate = 300;
@@ -44,6 +45,13 @@ export default async function BlogArticlePage({ params }: Props) {
   const { locale } = await routeTranslator();
   const config = await serverLocaleConfig();
   const url = articlePath(article.slug, article.language, config) ?? withLocalePrefix(`/blog/${article.slug}`, locale, config);
+  // The same share row as a product page (icons, copy link, the phone's share sheet): the
+  // article's canonical address and its cover.
+  const [origin, base] = await Promise.all([requestOrigin(), requestSiteBase()]);
+  const share = {
+    url: absoluteUrl(base, url),
+    image: article.heroImage ? absoluteUrl(origin, article.heroImage) : null,
+  };
   return (
     <>
       <CatalogJsonLd data={await blogBreadcrumbs({ title: article.heroTitle, slug: article.slug, section: article.section })} />
@@ -55,7 +63,7 @@ export default async function BlogArticlePage({ params }: Props) {
           authorUrl: article.author ? withLocalePrefix(`/blog/author/${article.author.slug}`, locale, config) : null,
         })}
       />
-      <BlogArticlePageView article={article} />
+      <BlogArticlePageView article={article} share={share} />
     </>
   );
 }

@@ -3201,7 +3201,6 @@
   "blog.notFound.title": "لم يتم العثور على المقال",
   "blog.notFound.body": "هذا المقال غير متاح. تصفّح جميع المقالات في المجلة.",
   "blog.wearItWhen": "متى تتعطّر به",
-  "blog.share": "مشاركة",
   "blog.back": "→ العودة إلى المجلة",
   "blog.related.label": "مقالات ذات صلة",
   "blog.related.title": "قد يعجبك أيضًا",
@@ -3809,7 +3808,6 @@
   "blog.updatedOn": "حُدّث في {date}",
   "blog.fallbackNotice": "هذا المقال غير متوفر بلغتك بعد، ويُعرض باللغة {language}.",
   "blog.preview.banner": "معاينة: هذا المقال غير منشور في الموقع بعد.",
-  "blog.shareOn": "شارك على {network}",
   "blog.backToSection": "← العودة إلى {section}",
   "blog.feed.title": "مدونة {brand}"
 }

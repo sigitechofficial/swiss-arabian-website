@@ -9,17 +9,23 @@ import { responsiveArticleHtml } from "../utils/articleImages";
 import { BlogArticleHero } from "./BlogArticleHero";
 import { BlogNoteTable } from "./BlogNoteTable";
 import { BlogRelatedArticles } from "./BlogRelatedArticles";
-import { BlogShareLinks } from "./BlogShareLinks";
-import { SHARE_NETWORK_NAMES } from "../utils/shareNetworks";
+import { PdpShare } from "@/features/catalog/components/pdp/PdpShare";
+import type { ArticleShare } from "../data/blogContent";
 
 /**
  * Figma 915:7094 — Blog Article detail. A server component (UAE-G377): the article is static text,
- * so none of it is sent to the browser as code; only the share links (BlogShareLinks) and the
+ * so none of it is sent to the browser as code; only the share row (PdpShare) and the
  * newsletter form run there. Byline, dates and reading time under the title; section and tags link
  * to their lists; the author's card closes the article (G1128, G1135). An article shown in another
  * language than the page's (no translation yet) says so and carries its own language (G1139).
  */
-export async function BlogArticlePageView({ article }: { article: BlogArticleDetail | null }) {
+export async function BlogArticlePageView({
+  article,
+  share,
+}: {
+  article: BlogArticleDetail | null;
+  share?: ArticleShare | null;
+}) {
   const { t, locale } = await routeTranslator();
 
   if (!article) {
@@ -151,12 +157,7 @@ export async function BlogArticlePageView({ article }: { article: BlogArticleDet
           ) : (
             <span />
           )}
-          <BlogShareLinks
-            sharePath={`/blog/${article.slug}`}
-            label={t("blog.share")}
-            title={article.heroTitle}
-            shareOn={Object.fromEntries(SHARE_NETWORK_NAMES.map((n) => [n, t("blog.shareOn", { network: n })]))}
-          />
+          {share ? <PdpShare url={share.url} title={article.heroTitle} image={share.image} /> : null}
         </div>
 
         {article.author && (article.author.bio || article.author.avatar) ? (

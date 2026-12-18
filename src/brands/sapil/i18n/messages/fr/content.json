@@ -21,7 +21,6 @@
   "backToBlog": "← Retour au journal",
   "wearItWhen": "À porter quand",
   "tags": "Thèmes",
-  "share": "Partager",
   "relatedEyebrow": "Continuer la lecture",
   "relatedTitle": "Plus d’articles",
   "relatedAccent": "du journal.",
@@ -67,6 +66,5 @@
   "fallbackNotice": "Cet article n’est pas encore disponible dans votre langue. Il est affiché en {language}.",
   "previewBanner": "Aperçu : cet article n’est pas encore en ligne.",
   "backToSection": "← Retour à {section}",
-  "shareOn": "Partager sur {network}",
   "pageNumber": "Page {page}"
 }

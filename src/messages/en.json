@@ -3011,7 +3011,6 @@
   "blog.notFound.title": "Article not found",
   "blog.notFound.body": "This journal entry isn’t available. Browse all articles from The Journal.",
   "blog.wearItWhen": "Wear it when",
-  "blog.share": "Share",
   "blog.back": "← Back to The Journal",
   "blog.related.label": "Related articles",
   "blog.related.title": "You may also like",
@@ -3575,7 +3574,6 @@
   "blog.updatedOn": "Updated {date}",
   "blog.fallbackNotice": "This article is not yet available in your language. It is shown in {language}.",
   "blog.preview.banner": "Preview: this article is not live on the website yet.",
-  "blog.shareOn": "Share on {network}",
   "blog.backToSection": "← Back to {section}",
   "blog.feed.title": "{brand} Journal"
 }

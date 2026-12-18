@@ -2612,7 +2612,6 @@
   "blog.notFound.title": "Article introuvable",
   "blog.notFound.body": "Cet article du Journal n’est pas disponible. Parcourez tous les articles du Journal.",
   "blog.wearItWhen": "À porter quand",
-  "blog.share": "Partager",
   "blog.back": "← Retour au Journal",
   "blog.related.label": "Articles associés",
   "blog.related.title": "Vous aimerez aussi",
@@ -2936,7 +2935,6 @@
   "blog.updatedOn": "Mis à jour le {date}",
   "blog.fallbackNotice": "Cet article n’est pas encore disponible dans votre langue. Il est affiché en {language}.",
   "blog.preview.banner": "Aperçu : cet article n’est pas encore en ligne.",
-  "blog.shareOn": "Partager sur {network}",
   "blog.backToSection": "← Retour à {section}",
   "blog.feed.title": "Journal {brand}"
 }

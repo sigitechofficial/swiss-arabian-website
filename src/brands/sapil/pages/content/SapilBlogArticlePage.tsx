@@ -1,13 +1,12 @@
 "use client";
 
-import { useSyncExternalStore } from "react";
 import { MediaImage } from "@/components/ui/MediaImage";
 import { useShopLocale } from "@/lib/i18n/ShopLocaleProvider";
 import { languageNameIn } from "@/lib/i18n/locales";
-import type { BlogArticleDetail } from "@/features/blog/data/blogContent";
+import type { ArticleShare, BlogArticleDetail } from "@/features/blog/data/blogContent";
 import { articleDate } from "@/features/blog/utils/blogDates";
 import { responsiveArticleHtml } from "@/features/blog/utils/articleImages";
-import { SHARE_NETWORKS } from "@/features/blog/utils/shareNetworks";
+import { PdpShare } from "../../components/product-page/PdpShare";
 import { useSapilCopy } from "../../i18n/SapilCopy";
 import { Breadcrumbs, Button, EYEBROW, SectionHead, Wrap, cx } from "../../ui";
 import { SapilBlogPostCard } from "../../components/content/BlogPostCard";
@@ -15,19 +14,20 @@ import { SAPIL_PROSE } from "../../components/content/prose";
 import { SapilLink } from "../../components/shared/SapilLink";
 import { SapilStatePanel } from "../../components/states/SapilStatePanel";
 
-const noSubscribe = () => () => {};
-
 /**
  * Sapil's `BlogArticlePageView` (system design): header with byline, date and reading time, picture,
  * article typography, topics (links), share, the author's card, related posts. An article shown in
  * another language than the page's says so and carries its own language (G1139).
  */
-export function SapilBlogArticlePage({ article }: { article: BlogArticleDetail | null }) {
+export function SapilBlogArticlePage({
+  article,
+  share,
+}: {
+  article: BlogArticleDetail | null;
+  share?: ArticleShare | null;
+}) {
   const t = useSapilCopy();
   const locale = useShopLocale();
-  const sharePath = article ? `/blog/${article.slug}` : "/blog";
-  // Full address in the browser; the path while rendering on the server (no mismatch).
-  const shareUrl = useSyncExternalStore(noSubscribe, () => window.location.href.split("?")[0], () => sharePath);
 
   if (!article) {
     return (
@@ -46,7 +46,6 @@ export function SapilBlogArticlePage({ article }: { article: BlogArticleDetail |
   }
 
   const title = article.heroTitle;
-  const share = SHARE_NETWORKS.map((n) => ({ label: n.label, href: n.href(shareUrl, title) }));
   const published = articleDate(article.publishedAt, locale);
   const updated = articleDate(article.updatedAt, locale);
   const lang = article.fallback ? article.language : undefined;
@@ -177,21 +176,7 @@ export function SapilBlogArticlePage({ article }: { article: BlogArticleDetail |
             ) : (
               <span />
             )}
-            <div className="flex flex-wrap items-center gap-[14px] text-[14px]">
-              <span className="font-[600] text-sapil-ink">{t("content.share")}</span>
-              {share.map((s) => (
-                <a
-                  key={s.label}
-                  href={s.href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label={t("content.shareOn", { network: s.label })}
-                  className="!no-underline !font-[500] !text-sapil-ink-2 hover:!text-sapil-accent"
-                >
-                  {s.label}
-                </a>
-              ))}
-            </div>
+            {share ? <PdpShare url={share.url} title={title} image={share.image} /> : null}
           </div>
           {article.author && (article.author.bio || article.author.avatar) ? (
             <aside className="!mt-[32px] flex gap-[16px] rounded-sapil bg-sapil-card p-[20px]" aria-label={t("content.aboutAuthor")} lang={locale}>

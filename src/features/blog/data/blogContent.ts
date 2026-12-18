@@ -133,3 +133,6 @@ export type BlogListPage = {
   /** Home › Journal › … (the last one is this page). */
   breadcrumbs: { label: string; href?: string }[];
 };
+
+/** What the article's share row shares: its canonical address (absolute) and cover. */
+export type ArticleShare = { url: string; image: string | null };
