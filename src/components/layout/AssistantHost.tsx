@@ -31,11 +31,12 @@ const AssistantWidget = dynamic(() => loadWidget(), {
 });
 
 /**
- * Pages where a chat window would get in the way: paying, and the sign-in, sign-up, one-time-code and
- * password pages, where it would cover the form and a customer is in the middle of proving who they are.
+ * Pages where a chat window would get in the way: paying, the sign-in, sign-up, one-time-code and
+ * password pages, where it would cover the form and a customer is in the middle of proving who they are,
+ * and the return / exchange form, where the floating button sat on its Continue button.
  */
 const HIDDEN_ON =
-  /\/(checkout|payment|login|register|signup|sign-up|verify|otp|forgot-password|reset-password)(\/|$)/;
+  /\/(checkout|payment|login|register|signup|sign-up|verify|otp|forgot-password|reset-password|return)(\/|$)/;
 
 /**
  * Shows the shopping assistant window when the backend has switched it on for this brand and market

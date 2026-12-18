@@ -11,7 +11,12 @@ import {
   type CancelOrderResponse,
   type CancellationWindow,
 } from "@/features/account/api/customerOrders.service";
-import { getOrderTracking, getOrderTrackingTimeline } from "@/features/tracking/api/orderTracking.service";
+import {
+  cancelOrderAsGuest,
+  getOrderTracking,
+  getOrderTrackingTimeline,
+  type TrackingProof,
+} from "@/features/tracking/api/orderTracking.service";
 import { ApiClientError } from "@/lib/api/apiError";
 import { knownErrorMessage } from "@/lib/api/userFacingErrors";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
@@ -67,11 +72,13 @@ export type OrderCancelError = "closed" | "notFound" | "failed" | { message: str
  */
 const CANCEL_REFUSALS: Record<
   string,
-  "closed" | "orders.cancel.disabled" | "orders.cancel.preparing" | "orders.cancel.partialDisabled" | "orders.cancel.notPaid" | "orders.subBox.help"
+  "closed" | "orders.cancel.disabled" | "orders.cancel.signInRequired" | "orders.cancel.preparing" | "orders.cancel.partialDisabled" | "orders.cancel.notPaid" | "orders.subBox.help"
 > = {
   ORDER_PARTIAL_CANCEL_DISABLED: "orders.cancel.partialDisabled",
   ORDER_PARTIAL_CANCEL_NOT_PAID: "orders.cancel.notPaid",
   CUSTOMER_CANCELLATION_DISABLED: "orders.cancel.disabled",
+  CUSTOMER_CANCELLATION_STAFF_ONLY: "orders.cancel.disabled",
+  CUSTOMER_CANCELLATION_SIGN_IN_REQUIRED: "orders.cancel.signInRequired",
   CUSTOMER_CANCELLATION_FULFILLMENT_STARTED: "orders.cancel.preparing",
   CUSTOMER_CANCELLATION_SHIPMENT_EXISTS: "orders.cancel.preparing",
   CUSTOMER_CANCELLATION_WINDOW_CLOSED: "closed",
@@ -94,6 +101,45 @@ function cancelError(error: unknown, copy: ReturnType<typeof useShopCopy>): Orde
     return said ? { message: said } : "failed";
   }
   return "failed";
+}
+
+/**
+ * A guest cancelling the whole order from order tracking (the market lets everyone cancel online).
+ * Same messages as the account page; the tracking page reloads after.
+ */
+export function useGuestOrderCancel(orderNumber: string, proof: TrackingProof | null) {
+  const queryClient = useQueryClient();
+  const copy = useShopCopy();
+  const [result, setResult] = useState<OrderCancelFeedback | null>(null);
+  const [failure, setFailure] = useState<OrderCancelError | null>(null);
+  const key = useRef<string | null>(null);
+  const mutation = useMutation({
+    mutationFn: () => {
+      if (!proof) throw new Error("No proof for this order");
+      key.current ??= `guest-cancel-${orderNumber}-${newRequestId()}`;
+      return cancelOrderAsGuest(orderNumber, proof, key.current);
+    },
+    onSuccess: (response: CancelOrderResponse) => {
+      key.current = null;
+      setFailure(null);
+      setResult(cancelOutcome(response, copy));
+    },
+    onError: (error) => {
+      setResult(null);
+      setFailure(cancelError(error, copy));
+    },
+    onSettled: () => {
+      void queryClient.invalidateQueries({ queryKey: ["order-tracking"] });
+      void queryClient.invalidateQueries({ queryKey: ["order-tracking-timeline"] });
+    },
+  });
+  return {
+    cancel: () => mutation.mutate(),
+    cancelling: mutation.isPending,
+    result,
+    failure,
+    refresh: () => void queryClient.invalidateQueries({ queryKey: ["order-tracking"] }),
+  };
 }
 
 /**

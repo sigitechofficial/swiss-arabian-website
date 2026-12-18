@@ -243,6 +243,8 @@ function orderEventKey(eventType: string, title: string | null): MessageKey | nu
     case "CANCELLATION_WINDOW_ENDED":
       return "orders.event.confirmed";
     case "FULFILLMENT_STATUS_CHANGED":
+      // A cancel stops fulfilment ("Fulfillment readiness blocked"): not news, and never "preparing".
+      if (t.includes("blocked") || t.includes("cancel")) return null;
       if (t.includes("deliver")) return "orders.event.delivered";
       if (t.includes("ship")) return "orders.event.shipped";
       return "orders.event.preparing";
@@ -268,7 +270,7 @@ function orderEventLabel(eventType: string, title: string | null, translate: Tra
   const key = orderEventKey(eventType, title);
   if (key) return translate(key);
   // STATUS_CHANGED and unknown events carry the backend's own title.
-  if (eventType === "PAYMENT_STATUS_CHANGED") return null;
+  if (eventType === "PAYMENT_STATUS_CHANGED" || eventType === "FULFILLMENT_STATUS_CHANGED") return null;
   return title ? sentenceCase(title) : null;
 }
 

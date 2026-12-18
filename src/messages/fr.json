@@ -442,6 +442,7 @@
   "orders.cancel.refundDoneAmount": "Votre commande a été annulée et nous avons envoyé votre remboursement de {amount}. Les remboursements par carte peuvent mettre 5 à 10 jours ouvrés à apparaître sur votre relevé.",
   "orders.cancel.closed": "Cette commande ne peut plus être annulée.",
   "orders.cancel.disabled": "L’annulation en ligne n’est pas disponible pour cette commande. Veuillez contacter notre service client.",
+  "orders.cancel.signInRequired": "Connectez-vous à votre compte pour annuler cette commande en ligne, ou contactez notre service client.",
   "orders.cancel.preparing": "Nous avons commencé à préparer cette commande, elle ne peut donc plus être annulée en ligne. Veuillez contacter notre service client.",
   "orders.cancel.failed": "Nous n’avons pas pu annuler cette commande. Veuillez réessayer.",
   "orders.cancel.stillCan": "Vous pouvez encore annuler cette commande",
@@ -1018,6 +1019,10 @@
   "returnsPolicy.CANCELLATION.WINDOW": {
     "one": "Vous pouvez annuler en ligne dans un délai de {count} minute après votre commande pour un remboursement intégral, livraison comprise. Les codes promo, cartes cadeaux ou points utilisés vous sont restitués.",
     "other": "Vous pouvez annuler en ligne dans un délai de {count} minutes après votre commande pour un remboursement intégral, livraison comprise. Les codes promo, cartes cadeaux ou points utilisés vous sont restitués."
+  },
+  "returnsPolicy.CANCELLATION.WINDOW_SIGNED_IN": {
+    "one": "Connecté(e) à votre compte, vous pouvez annuler en ligne dans un délai de {count} minute après votre commande pour un remboursement intégral, livraison comprise. Les codes promo, cartes cadeaux ou points utilisés vous sont restitués.",
+    "other": "Connecté(e) à votre compte, vous pouvez annuler en ligne dans un délai de {count} minutes après votre commande pour un remboursement intégral, livraison comprise. Les codes promo, cartes cadeaux ou points utilisés vous sont restitués."
   },
   "returnsPolicy.CANCELLATION.CONTACT": "Pour annuler une commande avant son expédition, veuillez contacter notre service client. Les codes promo, cartes cadeaux ou points utilisés vous sont restitués.",
   "returnsPolicy.CANCEL_ITEMS.ALLOWED": "Dans ce même délai, vous pouvez annuler seulement certains articles : vous êtes remboursé(e) de leur prix. Si ce que vous conservez ne remplit plus les conditions d’une offre, d’un cadeau offert ou de la livraison gratuite, cela est pris en compte comme pour un retour, et un cadeau offert qui ne s’applique plus est retiré.",

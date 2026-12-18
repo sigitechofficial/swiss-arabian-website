@@ -135,6 +135,8 @@ export function useGuestTracking(orderNumber: string) {
     isAuthenticated,
     loading,
     summary,
+    /** When the summary was read (the cancel countdown runs from it). */
+    summaryUpdatedAt: accountQuery.data ? accountQuery.dataUpdatedAt : guestQuery.dataUpdatedAt,
     timeline: timelineQuery.data,
     /** The proof that opened the order for a guest (returns and exchanges use it too). */
     guestProof: viaGuestProof ? proof : null,
