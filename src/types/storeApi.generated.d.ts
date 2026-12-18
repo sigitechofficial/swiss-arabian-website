@@ -3862,26 +3862,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/storefront/order-tracking/{orderNumber}/cancel": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Guest: cancel the order inside its cancellation window
-         * @description Proof in body, as for tracking. Whole order only. Allowed while cancellationWindow.canCancel is true on the summary: the market lets everyone cancel online (Who can cancel online), the window is open and nothing has shipped. Otherwise refused with a code (CANCEL_SIGN_IN_REQUIRED, CANCEL_STAFF_ONLY, WINDOW_CLOSED, …).
-         */
-        post: operations["StorefrontOrderTrackingController_cancelOrder"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/storefront/order-tracking/{orderNumber}/shipments": {
         parameters: {
             query?: never;
@@ -5926,47 +5906,6 @@ export interface components {
             methodCode: string;
             methodType: string | null;
         };
-        GuestOrderCancelDto: {
-            cartId?: string;
-            /** @description The email address or phone number given at checkout (UAE-G716): what a guest knows. Matched against the checkout contact of the order; a wrong one answers like an unknown order. */
-            contact?: string;
-            countryCode?: string;
-            currencyCode?: string;
-            /** @description Deprecated when Authorization Bearer is sent — JWT customerId is authoritative */
-            customerId?: string;
-            /** @description Guest cart token (maps to anonymousId) */
-            guestToken?: string;
-            /** @description Same key on a retry returns the first answer. */
-            idempotencyKey?: string;
-            languageCode?: string;
-            /** @description The signed value of the "view your order" link in the order emails (UAE-G716). Opens only the order it was signed for. */
-            link?: string;
-            /** @description Preferred: one-time orderAccessToken from guest order creation (hashed on order.metadata.guestAccess). */
-            orderAccessToken?: string;
-            reason?: string;
-            salesChannelCode?: string;
-            salesChannelId?: string;
-            shopDomain?: string;
-            /** @description Alias of orderAccessToken from guest order creation. Preferred over legacy guestToken. */
-            trackingToken?: string;
-            zoneCode?: string;
-            zoneId?: string;
-        };
-        GuestOrderCancelRefundDto: {
-            blockedCode: string | null;
-            blockedReason: string | null;
-            refundId: string | null;
-            resultState: string;
-            status: string | null;
-        };
-        GuestOrderCancelResultDto: {
-            cancellationAccepted: boolean;
-            orderCancelled: boolean;
-            orderId: string;
-            refund: components["schemas"]["GuestOrderCancelRefundDto"] | null;
-            requiresManualReview: boolean;
-            requiresRefund: boolean;
-        };
         GuestOrderTrackingSummaryDto: {
             cancellationWindow: components["schemas"]["StorefrontCancellationWindowDto"] | null;
             /** Format: date-time */
@@ -6709,7 +6648,7 @@ export interface components {
             valueStatus: "SAVING" | "NO_SAVING" | "UNKNOWN";
         };
         /** @enum {string} */
-        StorefrontCancellationBlockedCode: "ALREADY_CANCELLED" | "NOT_ELIGIBLE" | "SHIPMENT_EXISTS" | "SUBSCRIPTION_BOX" | "CUSTOMER_CANCEL_DISABLED" | "CANCEL_STAFF_ONLY" | "CANCEL_SIGN_IN_REQUIRED" | "FULFILLMENT_STARTED" | "WINDOW_NOT_STARTED" | "WINDOW_CLOSED";
+        StorefrontCancellationBlockedCode: "ALREADY_CANCELLED" | "NOT_ELIGIBLE" | "SHIPMENT_EXISTS" | "SUBSCRIPTION_BOX" | "CUSTOMER_CANCEL_DISABLED" | "FULFILLMENT_STARTED" | "WINDOW_NOT_STARTED" | "WINDOW_CLOSED";
         StorefrontCancellationWindowDto: {
             blockedCode: components["schemas"]["StorefrontCancellationBlockedCode"] | null;
             /** @description The customer may cancel online now (policy + window). */
@@ -16967,31 +16906,6 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["GuestOrderTrackingSummaryDto"];
-                };
-            };
-        };
-    };
-    StorefrontOrderTrackingController_cancelOrder: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                orderNumber: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["GuestOrderCancelDto"];
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["GuestOrderCancelResultDto"];
                 };
             };
         };
