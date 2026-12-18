@@ -158,7 +158,7 @@ export function SapilBlogArticlePage({
                 return (
                   <div
                     key={key}
-                    className="[&>*+*]:mt-[1em] [&_img]:h-auto [&_img]:max-w-full [&_img]:rounded-[16px]"
+                    className="rich-body [&>*+*]:mt-[1em] [&_img]:h-auto [&_img]:max-w-full [&_img]:rounded-[16px]"
                     dangerouslySetInnerHTML={{ __html: responsiveArticleHtml(localizeArticleLinks(block.html, pagePath, localeConfig)) }}
                   />
                 );

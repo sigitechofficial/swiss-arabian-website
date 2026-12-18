@@ -625,6 +625,17 @@ html:has([data-navbar][data-topbar-hidden="true"]) .bundle-dock {
 .site-page-body td { border: 1px solid rgba(0, 0, 0, 0.12); padding: 0.5em 0.75em; text-align: start; vertical-align: top; }
 .site-page-body hr { border: 0; border-top: 1px solid rgba(0, 0, 0, 0.12); }
 
+/* Admin rich text (UAE-G1152): named tones and highlight, in the brand's own colours (light or
+   dark), so an article never carries a colour off the brand. Pages, policies and articles. */
+:where(.site-page-body, .rich-body) .tone-accent { color: var(--brand-accent); }
+:where(.site-page-body, .rich-body) .tone-muted { color: var(--brand-muted); }
+:where(.site-page-body, .rich-body) mark {
+  background: color-mix(in srgb, var(--brand-accent) 14%, transparent);
+  color: inherit;
+  padding: 0 0.12em;
+  border-radius: 2px;
+}
+
 /* Shopping assistant: the window opens with a short rise, and each message eases in. */
 @keyframes sa-assistant-pop {
   from {

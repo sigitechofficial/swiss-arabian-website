@@ -6,6 +6,10 @@ import sanitizeHtml from "sanitize-html";
  * videos are kept; scripts, styles, forms, event handlers and other sites'
  * frames are removed. Links to other sites open in a new tab.
  *
+ * Of inline styles only `text-align` is kept (centred text from Shopify and the admin), and of
+ * classes only the admin's named tones (`tone-accent`, `tone-muted`), which each brand colours
+ * itself; `<mark>` is a highlight (UAE-G1152).
+ *
  * `demoteH1`: for a body shown under the page's own H1 (pages and policies),
  * a heading 1 in the text becomes a heading 2, so the page keeps one H1.
  */
@@ -36,6 +40,7 @@ export function sanitizePageHtml(
       "sub",
       "sup",
       "span",
+      "mark",
       "div",
       "ul",
       "ol",
@@ -63,8 +68,12 @@ export function sanitizePageHtml(
       iframe: ["src", "title", "width", "height", "allow", "allowfullscreen"],
       td: ["colspan", "rowspan"],
       th: ["colspan", "rowspan", "scope"],
-      "*": ["dir", "lang"],
+      "*": ["dir", "lang", "style"],
     },
+    allowedStyles: {
+      "*": { "text-align": [/^(?:start|end|left|right|center|justify)$/] },
+    },
+    allowedClasses: { span: ["tone-accent", "tone-muted"] },
     allowedSchemes: ["http", "https", "mailto", "tel"],
     allowedSchemesAppliedToAttributes: ["href", "src"],
     allowProtocolRelative: false,
