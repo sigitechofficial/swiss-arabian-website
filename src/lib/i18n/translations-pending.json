@@ -70,7 +70,6 @@
       "shipUnlockedMethod",
       "shipUnlockedMethodDetail",
       "lineLimit",
-      "titleWithCount",
       "shipFreeFrom",
       "shipFreeFromMethod",
       "shipOnOrdersFrom",
@@ -135,7 +134,6 @@
     ],
     "sapil:shell": [
       "accountLinkSignedIn",
-      "accountSignedIn",
       "freeDeliveryFrom",
       "searchRecent",
       "searchPopular",
