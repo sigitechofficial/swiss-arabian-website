@@ -184,7 +184,7 @@ export function useCustomerOrderDetail(orderId: string) {
   };
 
   const cancelMutation = useMutation({
-    mutationFn: () => cancelOrder(orderId, "Cancelled by customer"),
+    mutationFn: () => cancelOrder(orderId),
     onSuccess: (result: CancelOrderResponse) => {
       setCancelFailure(null);
       setCancelResult(cancelOutcome(result, copy));
