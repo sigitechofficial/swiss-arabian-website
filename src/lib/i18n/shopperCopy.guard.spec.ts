@@ -43,14 +43,13 @@ const EXCLUDED: ReadonlyArray<{ pattern: RegExp; reason: string }> = [
   { pattern: /^components\/layout\/InsiderScripts\.tsx$/, reason: "analytics names" },
   // Rewritten without English on feat/blog-enterprise (blogs worker, 2026-12-18, unmerged). The
   // test below fails once the file is clean: remove this line in that merge.
-  { pattern: /^features\/blog\/data\/blogContent\.ts$/, reason: "pending feat/blog-enterprise" },
 ];
 
 /** Excluded modules that must never ship: no scanned file may import them. */
 const DEV_ONLY = [/^brands\/sapil\/kit\//, /^brands\/sapil\/components\/home\/fixtures$/, /^app\/\[site\]\/\[locale\]\/\(dev\)\//];
 
 /** Excluded until another branch merges: fails once the file has no hard-coded copy left. */
-const PENDING_ELSEWHERE = ["features/blog/data/blogContent.ts"];
+const PENDING_ELSEWHERE: string[] = [];
 
 /**
  * Text allowed to stay in the source, by file, each with its reason. Anything
@@ -106,7 +105,6 @@ const ALLOWED: Record<string, string[]> = {
   // Social network names.
   "features/catalog/components/pdp/PdpShare.tsx": ["Facebook", "Pinterest"],
   "brands/sapil/components/product-page/PdpShare.tsx": ["Facebook", "Pinterest"],
-  "brands/sapil/pages/content/SapilBlogArticlePage.tsx": ["Facebook"],
   "lib/social/socialNetworks.tsx": ["Facebook", "Instagram", "Snapchat", "Pinterest"],
   // Brand names in the brand's configuration (its per-language texts are checked by brandTextLanguages.spec.ts).
   "lib/brand/brands/swiss-arabian.ts": [
