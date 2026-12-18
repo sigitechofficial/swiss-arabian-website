@@ -155,7 +155,8 @@ function PaymobDrop({ session }: { session: InlinePaymentSession }) {
       {/* Paymob's script and card frame take a moment: the fields' shape shows at once (C104). */}
       {!ready && !failed ? <PaymentFormLoading kind="card" label={t("checkout.pay.loadingCardForm")} /> : null}
       <div id={hostId} className={ready ? undefined : "h-0 overflow-hidden"} />
-      <CardSecureNote />
+      {/* About the card form: not said while the form is not there (owner, 2026-12-19). */}
+      {failed ? null : <CardSecureNote />}
       {threeDs.overlay}
     </div>
   );
