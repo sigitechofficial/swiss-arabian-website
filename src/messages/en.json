@@ -1604,7 +1604,10 @@
   "subs.choice.title": "How your fragrances are chosen",
   "subs.choice.current": "Current",
   "subs.choice.surpriseText": "Our perfumers pick a new fragrance for you each month, from this year’s plan.",
-  "subs.choice.queueText": "You choose up to {limit} fragrances, and we send them in your order, one a month.",
+  "subs.choice.queueText": {
+    "one": "You choose {count} fragrance, and we send it in your next box.",
+    "other": "You choose up to {count} fragrances, and we send them in your order, one a month."
+  },
   "subs.choice.startsOn": "The change starts with your box on {date}. Boxes already paid for stay as they are.",
   "subs.choice.startsNext": "The change starts with your next box. Boxes already paid for stay as they are.",
   "subs.choice.pickTitle": "Choose your fragrances",

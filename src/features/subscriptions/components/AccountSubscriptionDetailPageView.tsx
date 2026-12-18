@@ -196,12 +196,17 @@ function SubscriptionDetailPage({ id, zoneCode, brandCode }: { id: string; zoneC
   const sentFragrances = lockedCycles.flatMap((cycle) =>
     cycle.variantId && cycle.periodStart ? [{ variantId: cycle.variantId, month: monthNameOf(cycle.periodStart, locale, timeZone) }] : [],
   );
-  // U137: the plan months in list order (month N is list position N; paused billing days aren't months).
+  // U137: the plan months in order (paused billing days aren't months).
   const planRows = months.filter((row) => row.payment !== "PAUSED");
-  const positionMonths = planRows.map((row) => row.label);
-  const lockedLabels = planRows.slice(0, lockedThrough).map((row) => t(TRACKER_PAYMENT_LABEL[row.payment]));
+  // A skipped month sends nothing and takes no place in the list: its fragrance goes in the next
+  // box. List position N is the Nth month that sends a box, so skipped months get no position.
+  const boxRows = planRows.filter((row) => row.payment !== "SKIPPED");
+  const positionMonths = boxRows.map((row) => row.label);
+  // Positions that can't change: one for each locked month (charged or paid) that used a fragrance.
+  const lockedPositions = planRows.slice(0, lockedThrough).filter((row) => row.payment !== "SKIPPED").length;
+  const lockedLabels = boxRows.slice(0, lockedPositions).map((row) => t(TRACKER_PAYMENT_LABEL[row.payment]));
   // Picks for the months left: list positions after the locked ones, out of the months still to come.
-  const ownPicks = Math.max(0, savedQueue.length - lockedThrough);
+  const ownPicks = Math.max(0, savedQueue.length - lockedPositions);
   // U137: the shipment card only while a box is on its way (ordered, not yet delivered); the plan
   // below keeps every month's status and Track order.
   const onItsWay = [...months].reverse().find((row) => boxStillComing(row)) ?? null;
@@ -525,7 +530,7 @@ function SubscriptionDetailPage({ id, zoneCode, brandCode }: { id: string; zoneC
             planCode={detail.data.planCode}
             audience={isSubscriptionAudience(detail.data.audience) ? detail.data.audience : null}
             queueLimit={queueLimit}
-            lockedThrough={lockedThrough}
+            lockedThrough={lockedPositions}
             saved={savedQueue}
             positionMonths={positionMonths}
             lockedLabels={lockedLabels}
