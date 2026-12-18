@@ -1345,6 +1345,137 @@
         ],
         "type": "object"
       },
+      "GuestOrderCancelDto": {
+        "properties": {
+          "cartId": {
+            "type": "string"
+          },
+          "contact": {
+            "description": "The email address or phone number given at checkout (UAE-G716): what a guest knows. Matched against the checkout contact of the order; a wrong one answers like an unknown order.",
+            "type": "string"
+          },
+          "countryCode": {
+            "type": "string"
+          },
+          "currencyCode": {
+            "type": "string"
+          },
+          "customerId": {
+            "description": "Deprecated when Authorization Bearer is sent — JWT customerId is authoritative",
+            "type": "string"
+          },
+          "guestToken": {
+            "description": "Guest cart token (maps to anonymousId)",
+            "type": "string"
+          },
+          "idempotencyKey": {
+            "description": "Same key on a retry returns the first answer.",
+            "type": "string"
+          },
+          "languageCode": {
+            "type": "string"
+          },
+          "link": {
+            "description": "The signed value of the \"view your order\" link in the order emails (UAE-G716). Opens only the order it was signed for.",
+            "type": "string"
+          },
+          "orderAccessToken": {
+            "description": "Preferred: one-time orderAccessToken from guest order creation (hashed on order.metadata.guestAccess).",
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          },
+          "salesChannelCode": {
+            "type": "string"
+          },
+          "salesChannelId": {
+            "type": "string"
+          },
+          "shopDomain": {
+            "type": "string"
+          },
+          "trackingToken": {
+            "description": "Alias of orderAccessToken from guest order creation. Preferred over legacy guestToken.",
+            "type": "string"
+          },
+          "zoneCode": {
+            "type": "string"
+          },
+          "zoneId": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "GuestOrderCancelRefundDto": {
+        "properties": {
+          "blockedCode": {
+            "nullable": true,
+            "type": "string"
+          },
+          "blockedReason": {
+            "nullable": true,
+            "type": "string"
+          },
+          "refundId": {
+            "nullable": true,
+            "type": "string"
+          },
+          "resultState": {
+            "description": "How far the refund got (started, blocked, not needed, …).",
+            "type": "string"
+          },
+          "status": {
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "required": [
+          "refundId",
+          "status",
+          "resultState",
+          "blockedCode",
+          "blockedReason"
+        ],
+        "type": "object"
+      },
+      "GuestOrderCancelResponseDto": {
+        "properties": {
+          "cancellationAccepted": {
+            "type": "boolean"
+          },
+          "orderCancelled": {
+            "type": "boolean"
+          },
+          "orderId": {
+            "type": "string"
+          },
+          "refund": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/GuestOrderCancelRefundDto"
+              }
+            ],
+            "nullable": true,
+            "type": "object"
+          },
+          "requiresManualReview": {
+            "type": "boolean"
+          },
+          "requiresRefund": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "orderId",
+          "cancellationAccepted",
+          "orderCancelled",
+          "requiresRefund",
+          "requiresManualReview"
+        ],
+        "type": "object"
+      },
       "GuestOrderTrackingSummaryDto": {
         "properties": {
           "cancellationWindow": {
@@ -3143,6 +3274,8 @@
           "SHIPMENT_EXISTS",
           "SUBSCRIPTION_BOX",
           "CUSTOMER_CANCEL_DISABLED",
+          "CANCEL_STAFF_ONLY",
+          "CANCEL_SIGN_IN_REQUIRED",
           "FULFILLMENT_STARTED",
           "WINDOW_NOT_STARTED",
           "WINDOW_CLOSED"
@@ -29683,6 +29816,53 @@
           }
         ],
         "summary": "Guest order tracking summary",
+        "tags": [
+          "Storefront Order Tracking"
+        ]
+      }
+    },
+    "/storefront/order-tracking/{orderNumber}/cancel": {
+      "post": {
+        "description": "Proof in body, as for tracking. Whole order only. Allowed while cancellationWindow.canCancel is true on the summary: the market lets everyone cancel online (Who can cancel online), the window is open and nothing has shipped. Otherwise refused with a code (CANCEL_SIGN_IN_REQUIRED, CANCEL_STAFF_ONLY, WINDOW_CLOSED, …).",
+        "operationId": "StorefrontOrderTrackingController_cancelOrder",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "orderNumber",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GuestOrderCancelDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GuestOrderCancelResponseDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "customer-bearer": []
+          }
+        ],
+        "summary": "Guest: cancel the order inside its cancellation window",
         "tags": [
           "Storefront Order Tracking"
         ]
