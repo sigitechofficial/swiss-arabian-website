@@ -66,7 +66,7 @@ import {
 import type { OrderAddressSummary } from "../types/checkout";
 import { useOrderConfirmation, type OrderPaymentState } from "../hooks/useOrderConfirmation";
 import { orderDeliveryLabel } from "../utils/methodLabels";
-import { orderPaidWithText } from "@/features/orders/utils/paidWithText";
+import { orderPaymentText } from "@/features/orders/utils/paidWithText";
 import { CheckoutSpinnerState, CheckoutStateShell } from "./CheckoutStateShell";
 import { EM_SLOT, EmphasisCopy } from "./EmphasisCopy";
 import { linkSlots, TextWithLinks } from "@/lib/i18n/TextWithLinks";
@@ -272,7 +272,7 @@ export function OrderConfirmationView({ orderId }: { orderId: string }) {
           </div>
           <div>
             <dt>{t("orders.payment")}</dt>
-            <dd>{orderPaidWithText(order.selectedPaymentMethod, t, locale)}</dd>
+            <dd>{orderPaymentText(order, t, locale)}</dd>
           </div>
         </dl>
 
@@ -411,7 +411,7 @@ export function OrderConfirmationView({ orderId }: { orderId: string }) {
                 totals={totals}
                 taxDisplay={order.taxDisplay}
                 currency={currency}
-                paymentLabel={orderPaidWithText(order.selectedPaymentMethod, t, locale)}
+                paymentLabel={orderPaymentText(order, t, locale)}
                 totalClassName={checkoutTotalsLine}
                 beforeTotal={<HistoricalGiftNote snapshot={order.promotions} lines={order.lines} className={ocLineDiscount} />}
               />
@@ -444,7 +444,7 @@ export function OrderConfirmationView({ orderId }: { orderId: string }) {
               </div>
               <div>
                 <dt>{t("orders.payment")}</dt>
-                <dd>{orderPaidWithText(order.selectedPaymentMethod, t, locale)}</dd>
+                <dd>{orderPaymentText(order, t, locale)}</dd>
               </div>
             </dl>
           </section>

@@ -21,7 +21,7 @@ import { AccountPageShell } from "@/features/account/components/AccountPageShell
 import { AccountStatusPill } from "@/features/account/components/AccountStatus";
 import { accountContainer } from "@/features/account/constants/accountLayout";
 import { orderDeliveryLabel } from "@/features/checkout/utils/methodLabels";
-import { orderPaidWithText } from "../utils/paidWithText";
+import { orderPaymentText } from "../utils/paidWithText";
 import { formatMoney } from "@/lib/format/money";
 import { OrderTrackingPanel } from "@/features/tracking/components/OrderTrackingPanel";
 import { formatOrderDate, customerOrderStatusDisplay } from "../utils/orderStatus";
@@ -549,7 +549,7 @@ export function AccountOrderDetailPageView({ orderId }: { orderId: string }) {
                   totals={order.totals}
                   taxDisplay={order.taxDisplay}
                   currency={currency}
-                  paymentLabel={orderPaidWithText(order.selectedPaymentMethod, t, locale)}
+                  paymentLabel={orderPaymentText(order, t, locale)}
                   listedOffers={order.appliedOffers}
                   totalClassName={orderTotalRow}
                   saveClassName={orderSave}
@@ -578,7 +578,7 @@ export function AccountOrderDetailPageView({ orderId }: { orderId: string }) {
                   <dt className={orderFactLabel}>{t("orders.payment")}</dt>
                   <dd className={`${orderDetailText} font-medium text-[var(--ink,#241f1b)]!`}>
                     {/* The card that paid when the order knows it (subscription boxes), else the method's name. */}
-                    {orderPaidWithText(order.selectedPaymentMethod, t, locale)}
+                    {orderPaymentText(order, t, locale)}
                   </dd>
                 </div>
               </dl>
