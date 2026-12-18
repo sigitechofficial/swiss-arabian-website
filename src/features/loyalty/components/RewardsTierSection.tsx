@@ -2,7 +2,6 @@
 
 import { useMarketCurrency } from "@/features/markets/hooks/useMarketCurrency";
 import { formatMoney } from "@/lib/format/money";
-import { knownText } from "@/lib/i18n/formErrors";
 import type { Translator } from "@/lib/i18n/messages";
 import { isRtl } from "@/lib/i18n/locales";
 import { useShopLocale } from "@/lib/i18n/ShopLocaleProvider";
@@ -396,7 +395,7 @@ export function RewardsTierHistory({
               </p>
             ) : null}
             <p className="mt-0.5 break-words text-caption text-sa-secondary">
-              {knownText(t, "loyalty.text.", row.label)}
+              {t(row.label)}
             </p>
             {rewardsDate(row.occurredAt, locale, timeZone) ? (
               <p className="mt-1 text-caption text-sa-muted">

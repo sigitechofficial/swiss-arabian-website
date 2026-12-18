@@ -11,7 +11,6 @@ import { DATE_OF_BIRTH_ID } from "@/features/account/components/AccountDateOfBir
 import { useLoyaltyAccount } from "../hooks/useLoyaltyAccount";
 import { useOmnichannelRefresh } from "../hooks/useOmnichannelRefresh";
 import {
-  DEFAULT_DEBT_COPY,
   formatPoints,
   hasHistoricalRewards,
   hasRewardsFigures,
@@ -19,7 +18,7 @@ import {
   type LoyaltyWalletView,
 } from "../types/loyalty";
 import { useOmnichannelCopy } from "./useOmnichannelCopy";
-import { knownText } from "@/lib/i18n/formErrors";
+import { wordingText } from "@/lib/i18n/wording";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import { OmnichannelRewardsCard } from "./OmnichannelRewardsCard";
 import { RewardsActivitySections } from "./RewardsActivitySections";
@@ -136,7 +135,7 @@ function RewardsSummary({ wallet }: { wallet: LoyaltyWalletView }) {
             {t("loyalty.points", { points: formatPoints(wallet.debtPoints) })}
           </p>
           <p className="mt-2 text-label leading-relaxed text-sa-secondary">
-            {knownText(t, "loyalty.text.", wallet.debtLabel ?? DEFAULT_DEBT_COPY)}
+            {wallet.debtLabel ? wordingText(t, wallet.debtLabel) : t("loyalty.text.debt")}
           </p>
         </div>
       ) : null}
@@ -229,14 +228,14 @@ export function RewardsAccountView() {
               <RewardsSummary wallet={wallet.data} />
               {wallet.data.unavailableMessage ? (
                 <p className="mt-5 max-w-[520px] text-label leading-relaxed text-sa-secondary">
-                  {knownText(t, "loyalty.text.", wallet.data.unavailableMessage)}
+                  {wordingText(t, wallet.data.unavailableMessage)}
                 </p>
               ) : null}
             </div>
           </div>
         ) : wallet.data.unavailableMessage ? (
           <p className="max-w-[520px] text-label leading-relaxed text-sa-secondary">
-            {knownText(t, "loyalty.text.", wallet.data.unavailableMessage)}
+            {wordingText(t, wallet.data.unavailableMessage)}
           </p>
         ) : null}
         <OmnichannelRewardsCard
@@ -255,7 +254,7 @@ export function RewardsAccountView() {
       <div className="flex flex-col gap-10">
         <div className="rounded-lg border border-sa-border bg-section-soft px-6 py-10">
           <p className="max-w-[520px] text-body-sm leading-relaxed text-sa-primary">
-            {knownText(t, "loyalty.text.", wallet.data.unavailableMessage)}
+            {wallet.data.unavailableMessage ? wordingText(t, wallet.data.unavailableMessage) : null}
           </p>
         </div>
         <OmnichannelRewardsCard

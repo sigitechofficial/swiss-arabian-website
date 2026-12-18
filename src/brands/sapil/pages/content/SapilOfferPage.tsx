@@ -305,8 +305,9 @@ export function SapilOfferPage({ code }: { code: string }) {
                         name={product.title}
                         href={product.slug ? `/products/${product.slug}` : `#offer-group-${group.id}`}
                         image={product.image ? resolveCatalogImageUrl(product.image) : ""}
-                        imageAlt=""
                         tile="sand"
+                        quickLabel={t("product.shopNow")}
+                        viewLabel={t("product.viewProduct", { name: product.title })}
                         price={<OfferPiecePrice product={product} currency={currency} />}
                         badge={product.inStock ? undefined : t("offers.soldOut")}
                         LinkComponent={SapilLink}

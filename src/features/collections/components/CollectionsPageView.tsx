@@ -2,6 +2,7 @@
 
 import { LocaleLink } from "@/lib/i18n/LocaleLink";
 import { PageLoading } from "@/components/ui";
+import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import { stripHtml } from "@/features/catalog/utils/catalogHtml";
 import type { CatalogCollection } from "@/features/catalog/api/catalog.service";
 import { useCatalogCollections } from "../hooks/useCatalogCollections";
@@ -12,18 +13,20 @@ import { useCatalogCollections } from "../hooks/useCatalogCollections";
  */
 export function CollectionsPageView({
   initial,
-  title = "Collections",
+  title,
 }: {
   initial?: { zoneCode: string; collections: CatalogCollection[] } | null;
+  /** The page's own heading (the admin's page title); default: "Collections" in the page's language. */
   title?: string;
 }) {
+  const t = useShopCopy();
   const { collections: data, loading } = useCatalogCollections(initial);
 
-  if (loading) return <PageLoading shape="grid" label="Loading collections…" fill />;
+  if (loading) return <PageLoading shape="grid" label={t("loadingLabel.collections")} fill />;
 
   return (
     <section className="mx-auto w-full max-w-6xl px-4 py-12">
-      <h1 className="font-display text-4xl text-sa-primary">{title}</h1>
+      <h1 className="font-display text-4xl text-sa-primary">{title || t("pages.collections.heading")}</h1>
       <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {(data ?? []).map((collection) => (
           <LocaleLink
@@ -38,7 +41,7 @@ export function CollectionsPageView({
                 {stripHtml(collection.description)}
               </p>
             ) : null}
-            <p className="mt-3 text-sm text-sa-muted">{collection.productCount ?? 0} products</p>
+            <p className="mt-3 text-sm text-sa-muted">{t("catalog.productCount", { count: collection.productCount ?? 0 })}</p>
           </LocaleLink>
         ))}
       </div>

@@ -83,7 +83,7 @@ export function PdpReviews({
                 <b className="font-[700] text-[68px] leading-[1] tracking-[-.04em] max-900:text-[56px]">{summary.averageRating.toFixed(1)}</b>
                 <span className="text-[17px] text-sapil-ink-2">{t("product.outOf5")}</span>
               </p>
-              <Stars rating={summary.averageRating} size={22} className="my-[12px]" />
+              <Stars rating={summary.averageRating} label={rc.rated(summary.averageRating)} size={22} className="my-[12px]" />
               <p className="text-sapil-ink-2 text-[15px]">{t("product.basedOn", { count })}</p>
               {/* A star row filters the reviews to that rating (as on Swiss Arabian). */}
               <ul className="list-none grid gap-[6px] mt-[18px] p-0" aria-label={rc.filter}>
@@ -180,7 +180,7 @@ export function PdpReviews({
                           {review.variant?.variantName ? <small className="text-[14px] text-sapil-muted">{review.variant.variantName}</small> : null}
                         </div>
                       </div>
-                      <Stars rating={review.rating} size={16} className="my-[12px]" />
+                      <Stars rating={review.rating} label={rc.rated(review.rating)} size={16} className="my-[12px]" />
                       {review.title ? (
                         <p className="sapil-h font-sapil-sans font-[700] text-[18px] leading-[1.3] tracking-[-.01em] mb-[8px]">{review.title}</p>
                       ) : null}

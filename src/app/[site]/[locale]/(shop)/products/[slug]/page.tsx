@@ -206,7 +206,7 @@ export default async function ProductDetailPage({
               : null,
             reviews: (product?.reviews?.items ?? []).map((r) => ({
               rating: r.rating,
-              author: r.displayName,
+              author: r.displayName?.trim() || t("reviews.customer"),
               title: r.title,
               body: r.body,
               date: r.createdAt,

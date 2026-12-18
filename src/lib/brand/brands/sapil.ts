@@ -10,8 +10,8 @@ export const sapil = defineBrand({
   themeKey: "sapil",
   defaultLocale: "en",
   // TODO(brand): confirm the Arabic brand name with Sapil.
-  name: { en: "Sapil", ar: "سابيل" },
-  siteName: { en: "Sapil", ar: "سابيل" },
+  name: { en: "Sapil", ar: "سابيل", fr: "Sapil" },
+  siteName: { en: "Sapil", ar: "سابيل", fr: "Sapil" },
   hosts: {
     // TODO(brand): Gulf shop domains. sapil.com is Sapil's international Shopify store, not this site.
     production: [],
@@ -20,7 +20,7 @@ export const sapil = defineBrand({
   },
   logo: {
     src: "/assets/sapil-online-perfume-store.png",
-    alt: { en: "Sapil Online Perfume Store", ar: "متجر عطور سابيل أونلاين" },
+    alt: { en: "Sapil Online Perfume Store", ar: "متجر عطور سابيل أونلاين", fr: "Sapil, parfumerie en ligne" },
     width: 195,
     height: 80,
   },
@@ -37,6 +37,7 @@ export const sapil = defineBrand({
     defaultDescription: {
       en: "Shop Sapil perfumes online.",
       ar: "تسوّق عطور سابيل أونلاين.",
+      fr: "Achetez en ligne les parfums Sapil.",
     },
   },
   // TODO(brand): which sections Sapil launches with. The Journal is built from the v9 blog design.

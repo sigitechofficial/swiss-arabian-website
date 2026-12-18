@@ -1,5 +1,8 @@
 /** Storefront Employee Benefits — identity link + read-only D365 staff-discount view. */
 
+import type { MessageKey } from "@/lib/i18n/messages";
+import type { Wording } from "@/lib/i18n/wording";
+
 export type EmployeeLinkStatus = "ACTIVE" | "SUSPENDED" | "REVOKED";
 
 export type EmployeeLinkView = {
@@ -201,68 +204,68 @@ export function readAcceptInvitationResult(raw: unknown): AcceptEmployeeInvitati
   };
 }
 
-export const EMPLOYEE_BENEFITS_COPY = {
-  title: "Employee Benefits",
-  eyebrow: "Staff affiliation",
-  intro:
-    "Employee Benefits are shown when this customer account has a verified active staff link in the current market.",
-  adminLink:
-    "Employee account linking for this market can be completed through Swiss Arabian Admin verification.",
-  loyaltyBalance: "Online rewards",
-  loyaltyUnavailable: "Online rewards aren’t available for this account.",
-  loyaltyUnchanged:
-    "This figure is the website rewards wallet. It is not the store loyalty balance and it is not the staff allowance.",
-  connected: "Connected",
-  connectedHint: "This Storefront account is linked to a verified employee record. Figures below are read-only.",
-  notConnected: "Not connected",
-  unavailable: "Employee Benefits are currently unavailable for this account.",
-  ineligible: "This linked account is not eligible for staff benefits right now.",
-  emptyBenefits: "No staff benefit record is available for this affiliation yet.",
-  loadError: "We couldn’t load Employee Benefits right now.",
-  websiteAccountingUnavailable:
-    "Your D365 employee benefit information is available. Website allowance tracking is temporarily unavailable.",
-  retry: "Try again",
-  limit: "Amount limit",
-  used: "Amount used in D365",
-  remaining: "Balance remaining in D365",
-  provisionalUse: "Website provisional consumption",
-  projectedRemaining: "Projected remaining. Not yet deducted in D365",
-  affiliation: "Staff Affiliation",
-  lastSynced: "Last Synced from D365",
-  unitsUnverified: "D365 units — not verified",
-  authority: "Source authority",
-  employeeRef: "Personnel number",
-  employeeName: "Employee name",
-  designation: "Designation",
-  legalEntity: "Legal entity",
-  notSpendable: "These are the D365 figures. Purchases made on the website are not included until D365 records them.",
-  support: "If you believe this is a mistake, contact HR or store support through the approved process.",
-  rewardsSeparate: "Customer Rewards",
-  waitingMarket: "Waiting for the current market…",
-  acceptTitle: "Have an invitation?",
-  acceptHint: "If HR gave you an invitation ID and claim code for this account, enter them here to connect your employee record.",
-  invitationId: "Invitation ID",
-  claimSecret: "Claim code",
-  acceptSubmit: "Connect employee account",
-  acceptSubmitting: "Connecting\u2026",
-  acceptSuccess: "Your employee account is now connected.",
-  acceptAlready: "This invitation was already accepted. Your employee account is connected.",
-} as const;
+/**
+ * The employee benefits page's texts, by name: `employee.copy.<name>` in `src/messages` (the
+ * English lives there only; `useEmployeeBenefitsCopy` says them in the page's language).
+ */
+export const EMPLOYEE_BENEFITS_COPY_NAMES = [
+  "title",
+  "eyebrow",
+  "intro",
+  "adminLink",
+  "loyaltyBalance",
+  "loyaltyUnavailable",
+  "loyaltyUnchanged",
+  "connected",
+  "connectedHint",
+  "notConnected",
+  "unavailable",
+  "ineligible",
+  "emptyBenefits",
+  "loadError",
+  "websiteAccountingUnavailable",
+  "retry",
+  "limit",
+  "used",
+  "remaining",
+  "provisionalUse",
+  "projectedRemaining",
+  "affiliation",
+  "lastSynced",
+  "unitsUnverified",
+  "authority",
+  "employeeRef",
+  "employeeName",
+  "designation",
+  "legalEntity",
+  "notSpendable",
+  "support",
+  "rewardsSeparate",
+  "waitingMarket",
+  "acceptTitle",
+  "acceptHint",
+  "invitationId",
+  "claimSecret",
+  "acceptSubmit",
+  "acceptSubmitting",
+  "acceptSuccess",
+  "acceptAlready",
+] as const;
 
-export function acceptInvitationMessage(message: string | undefined): string {
+export type EmployeeBenefitsCopyName = (typeof EMPLOYEE_BENEFITS_COPY_NAMES)[number];
+
+/** The backend's reason an invitation could not be accepted, as the shopper reads it. */
+const INVITATION_REASONS: Record<string, MessageKey> = {
+  "Invitation is not active": "employee.invite.notActive",
+  "An active employee link already exists": "employee.invite.alreadyLinked",
+  "Employee is not eligible for a new link": "employee.invite.notEligible",
+  "Invitation cannot be accepted": "employee.invite.cannotAccept",
+};
+
+/** Why accepting failed: our sentence for a known reason, else the server's own sentence. */
+export function acceptInvitationMessage(message: string | undefined): Wording {
   const text = message?.trim() ?? "";
-  if (text === "Invitation is not active") {
-    return "This invitation is expired or has already been used.";
-  }
-  if (text === "An active employee link already exists") {
-    return "This customer account is already linked to an employee.";
-  }
-  if (text === "Employee is not eligible for a new link") {
-    return "Employee Benefits are currently unavailable for this invitation.";
-  }
-  if (text === "Invitation cannot be accepted") {
-    return "This invitation cannot be accepted with this account.";
-  }
-  if (!text) return "This invitation cannot be accepted right now.";
-  return text;
+  const key = INVITATION_REASONS[text];
+  if (key) return { key };
+  return text ? { text } : { key: "employee.invite.failed" };
 }

@@ -2,16 +2,17 @@ import { z } from "zod";
 import { isValidPhoneNumber } from "libphonenumber-js";
 import type { CreateCustomerAddressDto } from "../types/customerAccount";
 import { countryLabel } from "../utils/addressDisplay";
+import { formError } from "@/lib/i18n/formErrors";
 
 
 export const addressBookSchema = z.object({
   firstName: z.string().trim().max(100).optional().or(z.literal("")),
   lastName: z.string().trim().max(100).optional().or(z.literal("")),
-  address1: z.string().trim().min(1, "Address is required").max(255),
+  address1: z.string().trim().min(1, formError("formError.addressRequired")).max(255),
   address2: z.string().trim().max(255).optional().or(z.literal("")),
-  city: z.string().trim().min(1, "City is required").max(100),
+  city: z.string().trim().min(1, formError("formError.cityRequired")).max(100),
   province: z.string().trim().max(100).optional().or(z.literal("")),
-  countryCode: z.string().min(2, "Country is required"),
+  countryCode: z.string().min(2, formError("formError.countryRequired")),
   // Optional, but a typed number must be a real one for its country.
   phone: z
     .string()
@@ -19,7 +20,7 @@ export const addressBookSchema = z.object({
     .max(32)
     .optional()
     .or(z.literal(""))
-    .refine((value) => !value || isValidPhoneNumber(value), "Enter a valid phone number"),
+    .refine((value) => !value || isValidPhoneNumber(value), formError("formError.phoneInvalid")),
   isDefaultShipping: z.boolean(),
   isDefaultBilling: z.boolean(),
 });

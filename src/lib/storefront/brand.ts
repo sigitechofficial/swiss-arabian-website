@@ -1,3 +1,4 @@
+import { localized } from "@/lib/brand/localized";
 import { resolveBrand } from "@/lib/brand/registry";
 import { buildBrandCode } from "@/lib/brand/publicEnv";
 import { localStorefrontHost } from "@/lib/config/runtime";
@@ -112,8 +113,9 @@ export function isSapilStorefront(host?: string | null): boolean {
 
 export type StorefrontLogo = {
   src: string;
-  /** Descriptive alt text (SEO audit): "<brand> Online Perfume Store". */
+  /** Descriptive alt text (SEO audit): "<brand> Online Perfume Store", in the page's language. */
   alt: string;
+  /** The brand's name as the house writes it in its default language (structured data compares it). */
   name: string;
   width: number;
   height: number;
@@ -123,12 +125,13 @@ export type StorefrontLogo = {
  * The brand's logo. File names describe the image for search engines; the old
  * files (sa-logo-clear.png, sapil-logo.png) stay so existing links keep working.
  */
-export function storefrontLogo(host?: string | null): StorefrontLogo {
-  const { logo, name } = brandConfigFor(host);
+export function storefrontLogo(host?: string | null, locale?: string): StorefrontLogo {
+  const { logo, name, defaultLocale } = brandConfigFor(host);
   return {
     src: logo.src,
-    alt: logo.alt.en,
-    name: name.en,
+    // Before 2026-12-18 always the English text, so Arabic and French pages described the logo in English.
+    alt: localized(logo.alt, locale ?? defaultLocale, defaultLocale),
+    name: localized(name, defaultLocale, defaultLocale),
     width: logo.width,
     height: logo.height,
   };

@@ -10,6 +10,7 @@ import { bottle } from "@/styles/landingChrome";
 import { pageContainer } from "@/styles/siteChrome";
 import { CatalogProductCard } from "@/features/catalog/components/catalog/CatalogProductCard";
 import { MoneySummary } from "./MoneySummary";
+import { companionCopy } from "../types/companions";
 import { companionCard, companionRef, useProductCompanions } from "../hooks/useProductCompanions";
 import { useCardOffers } from "../hooks/useCardOffers";
 import {
@@ -97,6 +98,7 @@ export function ProductCompanions({
     ready,
     addSelected,
   } = useProductCompanions({ productId, marketCode, omitGroupIds, omitCollectionSlugs });
+  const copy = companionCopy(data?.copy ?? {}, t);
   // Gap 37: related rows show the same offer line and promo price as the collection grid.
   const cardOffer = useCardOffers((later ?? []).flatMap((group) => group.products.map((product) => product.productId)));
   if (pending) return null;
@@ -127,7 +129,7 @@ export function ProductCompanions({
                   const on = selected.includes(product.sku);
                   // The card's own words: "Add" / "Added" ("This product" for the one on the page).
                   const label = current
-                    ? data.copy.thisProduct
+                    ? copy.thisProduct
                     : on
                       ? t("promotions.companions.added")
                       : t("promotions.companions.add");
@@ -214,7 +216,7 @@ export function ProductCompanions({
                   disabled={!ready}
                   onClick={addSelected}
                 >
-                  {data.copy.addSelected}
+                  {copy.addSelected}
                 </button>
               </aside>
             </div>
@@ -233,7 +235,7 @@ export function ProductCompanions({
               <p className={relatedTitle}>{group.heading}</p>
               {group.seeAllPath ? (
                 <LocaleLink className={relatedAll} href={group.seeAllPath}>
-                  {data.copy.seeAll}
+                  {copy.seeAll}
                 </LocaleLink>
               ) : null}
             </div>

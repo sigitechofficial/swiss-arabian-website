@@ -1,5 +1,6 @@
 "use client";
 
+import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import { LandingHero } from "@/features/home/components/landing/LandingHero";
 import type { CmsLink } from "../../types/cmsHome.types";
 import {
@@ -25,6 +26,7 @@ type Props = {
 };
 
 export function CmsHeroBanner({ data, linkContext }: Props) {
+  const t = useShopCopy();
   const desktop = data.desktopImage?.trim();
   if (!desktop) return null;
 
@@ -46,7 +48,7 @@ export function CmsHeroBanner({ data, linkContext }: Props) {
         primaryHref
           ? {
               href: primaryHref,
-              label: data.ctaLabel?.trim() || "Shop now",
+              label: data.ctaLabel?.trim() || t("cms.hero.shopNow"),
             }
           : null
       }
@@ -54,7 +56,7 @@ export function CmsHeroBanner({ data, linkContext }: Props) {
         secondaryHref
           ? {
               href: secondaryHref,
-              label: data.secondaryCtaLabel?.trim() || "Learn more",
+              label: data.secondaryCtaLabel?.trim() || t("cms.hero.learnMore"),
             }
           : null
       }

@@ -126,9 +126,9 @@ describe("sign-up: one code, to the chosen contact, before any account (D139, id
 
   it("refuses without the chosen contact, so nothing is sent", async () => {
     const onPhone = await startSignup(undefined, { email: "a@example.test" }, "phone");
-    expect(onPhone.current.form.getFieldState("phone").error?.message).toBe("Mobile number is required");
+    expect(onPhone.current.form.getFieldState("phone").error?.message).toBe("formError.mobileRequired");
     const onEmail = await startSignup(undefined, { phone: "+971501234567" }, "email");
-    expect(onEmail.current.form.getFieldState("email").error?.message).toBe("Enter your email");
+    expect(onEmail.current.form.getFieldState("email").error?.message).toBe("formError.emailEnter");
     expect(api.registerCustomer).not.toHaveBeenCalled();
   });
 

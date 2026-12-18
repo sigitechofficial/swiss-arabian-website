@@ -71,7 +71,7 @@ export function readEmptyBag(raw: unknown): EmptyBag {
       })
     : [];
   return {
-    addLabel: text(data.addLabel) || "Add",
+    addLabel: text(data.addLabel),
     groups,
   };
 }

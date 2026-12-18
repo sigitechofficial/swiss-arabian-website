@@ -9,9 +9,9 @@ export const swissArabian = defineBrand({
   code: "SWISS_ARABIAN",
   themeKey: "swiss-arabian",
   defaultLocale: "en",
-  name: { en: "Swiss Arabian", ar: "سويس أرابيان" },
+  name: { en: "Swiss Arabian", ar: "سويس أرابيان", fr: "Swiss Arabian" },
   // The brand, never one market: the 404 and other pages without brand identity read it.
-  siteName: { en: "Swiss Arabian", ar: "سويس أرابيان" },
+  siteName: { en: "Swiss Arabian", ar: "سويس أرابيان", fr: "Swiss Arabian" },
   hosts: {
     production: [
       "uae.swissarabian.com",
@@ -32,6 +32,7 @@ export const swissArabian = defineBrand({
     alt: {
       en: "Swiss Arabian Online Perfume Store",
       ar: "متجر عطور سويس أرابيان أونلاين",
+      fr: "Swiss Arabian, parfumerie en ligne",
     },
     width: 428,
     height: 218,
@@ -48,6 +49,7 @@ export const swissArabian = defineBrand({
     defaultDescription: {
       en: "Shop Swiss Arabian perfumes, oud, attars and gift sets online.",
       ar: "تسوّق عطور سويس أرابيان والعود ودهن العود وأطقم الهدايا أونلاين.",
+      fr: "Achetez en ligne les parfums, l’oud, les attars et les coffrets cadeaux Swiss Arabian.",
     },
   },
   catalog: { newInCollection: "new-launches" },

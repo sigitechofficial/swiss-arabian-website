@@ -207,19 +207,19 @@ describe("L5.1 live Rewards tier presentation", () => {
       {
         id: "1",
         tierName: "Gold",
-        label: "Reached after a qualifying purchase",
+        label: "loyalty.text.tierPurchase",
         occurredAt: "2026-10-08T00:00:00.000Z",
       },
       {
         id: "2",
         tierName: "Silver",
-        label: "Adjusted after a refund",
+        label: "loyalty.text.tierRefund",
         occurredAt: "2026-10-08T01:00:00.000Z",
       },
       {
         id: "3",
         tierName: "Gold",
-        label: "Updated after an exchange adjustment",
+        label: "loyalty.text.tierExchange",
         occurredAt: "2026-10-08T02:00:00.000Z",
       },
     ]);
