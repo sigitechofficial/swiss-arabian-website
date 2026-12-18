@@ -109,6 +109,16 @@ export const pdpPromise =
 
 export const pdpStatus = "m-0 min-h-5 text-label text-copper";
 
+/** Above the buy bar: what the picker means ("Quantity to add") and what the bag holds already
+ * ("In your bag: 5 · View bag"), so the picker's 1 never reads as the bag's count (2.6, 2026-12-18). */
+export const pdpQtyHead =
+  "mb-2 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 text-label text-[var(--ink-2)]";
+
+export const pdpQtyHeadLabel = "font-medium text-[var(--ink)]";
+
+export const pdpViewBag =
+  "cursor-pointer border-0 bg-transparent p-0 text-label text-copper underline underline-offset-[3px] hover:text-copper-deep";
+
 export const buySlot = "max-[767px]:block";
 
 /**

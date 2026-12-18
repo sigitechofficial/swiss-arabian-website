@@ -1,12 +1,13 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { fullLineMessage } from "@/features/cart/utils/lineLimit";
 import { formatMoney } from "@/lib/format/money";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import { WishlistHeartButton } from "@/features/wishlist/components/WishlistHeartButton";
 import { StockAlertButton } from "./StockAlertButton";
-import { buySlot, pdpAdd, pdpBuy, pdpBuyDocked, pdpBuyInline, pdpQty, pdpQtyBtn, pdpQtyValue, pdpStatus, pdpWish } from "@/styles/pdpChrome";
+import { buySlot, pdpAdd, pdpBuy, pdpBuyDocked, pdpBuyInline, pdpQty, pdpQtyBtn, pdpQtyHead, pdpQtyHeadLabel, pdpQtyValue, pdpStatus, pdpViewBag, pdpWish } from "@/styles/pdpChrome";
+import { useUiStore } from "@/stores/useUiStore";
 import type { CartLine } from "@/stores/useCartStore";
 import type { CatalogProduct } from "../../constants/catalogProducts";
 import { useResetOnChange } from "@/hooks/useResetOnChange";
@@ -58,6 +59,8 @@ const PRICE_ROW = {
 export function PdpBuyBar({ product, cartLine, onQuantityChange }: PdpBuyBarProps) {
   const copy = useShopCopy();
   const [status, setStatus] = useState("");
+  const qtyLabelId = useId();
+  const setCartOpen = useUiStore((s) => s.setCartOpen);
   const [buyDocked, setBuyDocked] = useState(false);
   const [buyBarHeight, setBuyBarHeight] = useState<number | null>(null);
   const buySlotRef = useRef<HTMLDivElement>(null);
@@ -138,6 +141,25 @@ export function PdpBuyBar({ product, cartLine, onQuantityChange }: PdpBuyBarProp
 
   return (
     <>
+      {!needsAlert ? (
+        // The picker is how many Add to bag adds (owner, 2026-12-11), so it says so; the bag's own
+        // count sits beside it with a way to the bag (2.6, 2026-12-18: "count is 1 on product page
+        // but 5 in cart").
+        <div className={pdpQtyHead}>
+          <span id={qtyLabelId} className={pdpQtyHeadLabel}>
+            {copy("pdp.quantityToAdd")}
+          </span>
+          {purchase.inBag > 0 ? (
+            <span data-in-bag>
+              {copy("pdp.inBagCount", { count: purchase.inBag })}
+              <span aria-hidden="true">{" · "}</span>
+              <button type="button" className={pdpViewBag} onClick={() => setCartOpen(true)}>
+                {copy("pdp.viewBag")}
+              </button>
+            </span>
+          ) : null}
+        </div>
+      ) : null}
       <div
         ref={buySlotRef}
         data-pdp-buy-slot
@@ -160,7 +182,7 @@ export function PdpBuyBar({ product, cartLine, onQuantityChange }: PdpBuyBarProp
                 <path d="M4 10h12" />
               </svg>
             </button>
-            <span className={pdpQtyValue} aria-live="polite" aria-label={copy("pdp.quantity")}>
+            <span className={pdpQtyValue} aria-live="polite" aria-labelledby={qtyLabelId}>
               {displayQty}
             </span>
             <button
@@ -222,12 +244,6 @@ export function PdpBuyBar({ product, cartLine, onQuantityChange }: PdpBuyBarProp
       {status ? (
         <p className={pdpStatus} role="status">
           {status}
-        </p>
-      ) : null}
-      {purchase.inBag > 0 && !needsAlert ? (
-        // The picker is what Add to bag adds; how many the bag holds already is said here.
-        <p className={pdpStatus} data-in-bag>
-          {copy("pdp.inBag", { count: purchase.inBag })}
         </p>
       ) : null}
     </>

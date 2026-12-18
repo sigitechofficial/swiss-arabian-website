@@ -2908,5 +2908,8 @@
   "catalog.offer.runningNow": "Offres en cours",
   "promotions.companions.add": "Ajouter",
   "promotions.companions.added": "Ajouté",
-  "promotions.companions.view": "Voir le produit"
+  "promotions.companions.view": "Voir le produit",
+  "pdp.quantityToAdd": "Quantité à ajouter",
+  "pdp.inBagCount": "Dans votre panier : {count}",
+  "pdp.viewBag": "Voir le panier"
 }

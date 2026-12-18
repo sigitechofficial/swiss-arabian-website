@@ -129,7 +129,6 @@
       "cutoffHoursMinutes",
       "cutoffHours",
       "cutoffMinutes",
-      "inBag",
       "perkFreeDeliveryFrom",
       "perkReturnsFree",
       "perkReturnsWithin"
@@ -642,7 +641,6 @@
       "market.switchConfirm.cancel",
       "checkout.frame.back",
       "checkout.cta.placeAmount",
-      "pdp.inBag",
       "nav.menuBack",
       "nav.hello",
       "nav.myOrders",

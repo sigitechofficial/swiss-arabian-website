@@ -38,6 +38,9 @@
     "other": "({count} تقييم)"
   },
   "quantity": "الكمية",
+  "quantityToAdd": "الكمية التي تُضاف",
+  "inBagCount": "في حقيبتك: {count}",
+  "viewBag": "عرض الحقيبة",
   "addToBag": "أضف إلى الحقيبة",
   "notifyMe": "أبلغني عند توفره",
   "fullLine": "حقيبتك تحتوي بالفعل على كل الكمية المتوفرة ({count}).",

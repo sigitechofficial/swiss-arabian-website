@@ -3676,14 +3676,9 @@
   "catalog.filters.noMatches": "لا توجد منتجات تطابق هذه الفلاتر.",
   "landing.featureCards.label": "لماذا تختارنا",
   "pdp.quantity": "الكمية",
-  "pdp.inBag": {
-    "one": "قطعة واحدة في حقيبتك",
-    "other": "{count} قطعة في حقيبتك",
-    "zero": "لا شيء في حقيبتك بعد",
-    "two": "قطعتان في حقيبتك",
-    "few": "{count} قطع في حقيبتك",
-    "many": "{count} قطعة في حقيبتك"
-  },
+  "pdp.quantityToAdd": "الكمية التي تُضاف",
+  "pdp.inBagCount": "في حقيبتك: {count}",
+  "pdp.viewBag": "عرض الحقيبة",
   "pdp.unavailable": "غير متاح",
   "pdp.addedNamed": "أُضيف {name} إلى حقيبتك.",
   "nav.breadcrumb": "مسار التنقل",

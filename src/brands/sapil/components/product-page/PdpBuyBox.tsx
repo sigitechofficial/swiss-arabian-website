@@ -12,6 +12,7 @@ import type { StorefrontShippingPromise } from "@/features/catalog/types/pdpShip
 import type { MarketDelivery } from "@/features/markets/utils/marketMerchSettings";
 import { useResetOnChange } from "@/hooks/useResetOnChange";
 import type { CartLine } from "@/stores/useCartStore";
+import { useUiStore } from "@/stores/useUiStore";
 import { useSapilCopy } from "../../i18n/SapilCopy";
 import { QuantityStepper, Stars } from "../../ui";
 import { buttonClass } from "../../ui/Button";
@@ -74,6 +75,7 @@ export function PdpBuyBox({
 }) {
   const t = useSapilCopy();
   const purchase = useProductPurchase(product, cartLine);
+  const setCartOpen = useUiStore((s) => s.setCartOpen);
   const [status, setStatus] = useState("");
   useResetOnChange(product.slug, () => setStatus(""));
 
@@ -151,8 +153,35 @@ export function PdpBuyBox({
       ) : null}
       {description ? <p className="text-[17px] leading-[1.6] text-sapil-ink-2 max-w-[56ch] whitespace-pre-line">{description}</p> : null}
 
+      {!purchase.needsAlert ? (
+        // The picker is how many Add to bag adds (owner, 2026-12-11), so it says so; the bag's own
+        // count sits beside it with a way to the bag (2.6, 2026-12-18).
+        <div
+          className={cx(
+            "flex flex-wrap items-baseline justify-between gap-x-[16px] gap-y-[4px] text-[14px] text-sapil-ink-2",
+            description ? "mt-[24px] mb-[8px]" : "mb-[8px]",
+          )}
+        >
+          <span className="font-[600] text-sapil-ink">
+            {t("product.quantityToAdd")}
+          </span>
+          {purchase.inBag > 0 ? (
+            <span data-in-bag>
+              {t("product.inBagCount", { count: purchase.inBag })}
+              <span aria-hidden="true">{" · "}</span>
+              <button
+                type="button"
+                onClick={() => setCartOpen(true)}
+                className="cursor-pointer border-0 bg-transparent p-0 text-[14px] text-sapil-ink underline underline-offset-[3px] hover:text-sapil-accent"
+              >
+                {t("product.viewBag")}
+              </button>
+            </span>
+          ) : null}
+        </div>
+      ) : null}
       {/* The button keeps its label on one line: below ~200px of room it moves to its own row (SE-7). */}
-      <div ref={addRowRef} data-sapil="buy-row" className={cx("flex flex-wrap gap-[12px] items-center", description && "mt-[24px]")}>
+      <div ref={addRowRef} data-sapil="buy-row" className={cx("flex flex-wrap gap-[12px] items-center", description && purchase.needsAlert && "mt-[24px]")}>
         {purchase.needsAlert && purchase.unavailable ? (
           <button type="button" disabled className={cx(buttonClass("dark"), "flex-[1_1_200px] whitespace-nowrap !h-[58px] !text-[17px] !rounded-[18px] max-900:!text-[15px]")}>
             {t("product.unavailable")}
@@ -198,12 +227,6 @@ export function PdpBuyBox({
       <p role="status" className="text-[14px] text-sapil-ink-2 mt-[8px] empty:hidden">
         {status}
       </p>
-      {purchase.inBag > 0 && !purchase.needsAlert ? (
-        // The picker is what Add to bag adds; how many the bag holds already is said here.
-        <p data-in-bag className="text-[14px] text-sapil-ink-2 mt-[8px]">
-          {t("product.inBag", { count: purchase.inBag })}
-        </p>
-      ) : null}
 
       {/* Instalments split what the bag will charge, not the list price. */}
       {displayPrice && displayPrice.now > 0 && !purchase.needsAlert ? (
