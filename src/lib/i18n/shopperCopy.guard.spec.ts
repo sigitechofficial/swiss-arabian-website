@@ -83,6 +83,7 @@ const SCOPE = [
   "features/catalog/components/catalog/CatalogCollectionEmpty.tsx",
   "features/catalog/components/catalog/CatalogProductCard.tsx",
   "features/catalog/components/CatalogEmptyState.tsx",
+  "features/catalog/components/ProductCatalogView.tsx",
   "features/catalog/components/CatalogInfiniteSentinel.tsx",
   "features/catalog/components/ProductDetailPageView.tsx",
   "features/catalog/components/pdp/PdpGallery.tsx",

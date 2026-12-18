@@ -2903,6 +2903,7 @@
   "catalog.offer.notInMarket": "{offer} n’est pas disponible dans votre pays.",
   "catalog.offer.notFound": "Nous n’avons pas trouvé cette offre.",
   "catalog.offer.thisOffer": "Cette offre",
+  "catalog.gridHeading": "Produits",
   "catalog.offer.moving": "Redirection vers l’offre…",
   "catalog.offer.lead": "Parcourez tous nos parfums ou découvrez les offres en cours.",
   "catalog.offer.runningNow": "Offres en cours",

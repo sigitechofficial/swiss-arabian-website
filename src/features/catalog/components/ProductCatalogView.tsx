@@ -462,7 +462,7 @@ export function ProductCatalogView({
 
       <section className={gridBand} aria-labelledby="grid-heading">
         <p className={visuallyHidden} id="grid-heading">
-          Products
+          {copy("catalog.gridHeading")}
         </p>
 
         {loading ? (
