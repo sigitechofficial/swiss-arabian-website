@@ -38,7 +38,6 @@ import {
   getPaymentMethodAgreement,
   getSubscriptionConsent,
   getSubscriptionQueue,
-  moveSubscriptionChargeDate,
   pauseSubscription,
   resumeSubscription,
   retrySubscriptionPayment,
@@ -509,7 +508,8 @@ function SubscriptionDetailPage({ id, zoneCode, brandCode }: { id: string; zoneC
                     onSkip={(idempotencyKey, cycleNumber) =>
                       runManagement(() => skipSubscriptionMonth(id, zoneCode, idempotencyKey, cycleNumber ?? undefined), "subs.toast.skipped")
                     }
-                    onMoveDate={(days) => runManagement(() => moveSubscriptionChargeDate(id, zoneCode, days), "subs.toast.dateMoved")}
+                    // Change payment date is hidden for now (product decision, 18 Dec 2026): without
+                    // onMoveDate the Manage card shows neither the button nor a "contact us" line.
                     onCancel={(answer) => runManagement(async () => {
                       await cancelSubscription(id, zoneCode, answer);
                       if (detail.data?.planCode) sessionStorage.removeItem(`sa-sub-agreement:${detail.data.planCode}`);

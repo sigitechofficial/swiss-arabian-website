@@ -452,6 +452,14 @@ describe("subscription management controls", () => {
       await waitFor(() => expect(onMoveDate).toHaveBeenCalledWith(3));
     });
 
+    it("hides Change payment date completely when the page gives no move action (hidden for now)", () => {
+      renderSection({ actions, nextBillingAt: "2026-11-22T12:30:20.177Z" });
+      expect(screen.queryByRole("button", { name: "Change Payment Date" })).not.toBeInTheDocument();
+      expect(screen.queryByText("Change payment date")).not.toBeInTheDocument();
+      expect(screen.queryByRole("link", { name: "Contact us to change this" })).not.toBeInTheDocument();
+      expect(screen.getByRole("button", { name: "Skip Next Month" })).toBeInTheDocument();
+    });
+
     it("shows contact us for actions the market keeps for its team; cancel stays open", () => {
       renderSection({
         actions: {
