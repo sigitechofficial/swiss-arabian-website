@@ -136,8 +136,6 @@ const ALLOWED: Record<string, string[]> = {
   // ISO 15924 script codes.
   "lib/i18n/locales.ts": ["Arab", "Hebr", "Thaa", "Syrc", "Nkoo", "Adlm", "Rohg", "Mand", "Samr", "Mend"],
   // Sent to the backend for staff, D365 and couriers (one language, like the backend writes them).
-  "features/account/api/customerOrders.service.ts": ["Customer cancelled some items", "Customer request"],
-  "features/orders/hooks/useCustomerOrders.ts": ["Cancelled by customer"],
   "features/checkout/hooks/useCheckout.ts": ["Bag changed during checkout"],
   "features/account/utils/addressRegions.ts": ["Block", "Street", "Avenue", "Building", "Floor", "Flat"],
   // The QA "Fill test data" button's test-order address (AE/SA test markets; a tester's data, not wording).
