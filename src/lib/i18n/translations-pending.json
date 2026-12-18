@@ -1191,7 +1191,6 @@
     ],
     "sapil:bag": [
       "title",
-      "titleWithCount",
       "items",
       "close",
       "emptyTitle",
@@ -2023,7 +2022,6 @@
       "close",
       "account",
       "accountLink",
-      "accountSignedIn",
       "accountLinkSignedIn",
       "bagLabel",
       "shopBy",
