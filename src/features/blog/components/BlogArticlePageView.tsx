@@ -1,72 +1,99 @@
+import { MediaImage } from "@/components/ui/MediaImage";
 import { LocaleLink } from "@/lib/i18n/LocaleLink";
 import { routeTranslator } from "@/lib/i18n/routeLocale";
+import { localeDisplayName } from "@/lib/i18n/locales";
 import { NewsletterSection } from "@/features/home/components/NewsletterSection";
 import { CatalogEmptyState } from "@/features/catalog/components/CatalogEmptyState";
 import type { BlogArticleDetail } from "../data/blogContent";
+import { articleDate } from "../utils/blogDates";
+import { responsiveArticleHtml } from "../utils/articleImages";
 import { BlogArticleHero } from "./BlogArticleHero";
 import { BlogNoteTable } from "./BlogNoteTable";
 import { BlogRelatedArticles } from "./BlogRelatedArticles";
-import { BlogShareLinks } from "./BlogShareLinks";
+import { BlogShareLinks, SHARE_NETWORKS } from "./BlogShareLinks";
 
 /**
  * Figma 915:7094 — Blog Article detail. A server component (UAE-G377): the article is static text,
  * so none of it is sent to the browser as code; only the share links (BlogShareLinks) and the
- * newsletter form run there.
+ * newsletter form run there. Byline, dates and reading time under the title; section and tags link
+ * to their lists; the author's card closes the article (G1128, G1135). An article shown in another
+ * language than the page's (no translation yet) says so and carries its own language (G1139).
  */
-export async function BlogArticlePageView({
-  article,
-}: {
-  article: BlogArticleDetail | null;
-}) {
-  const { t } = await routeTranslator();
+export async function BlogArticlePageView({ article }: { article: BlogArticleDetail | null }) {
+  const { t, locale } = await routeTranslator();
 
   if (!article) {
-    return (
-      <CatalogEmptyState
-        title={t("blog.notFound.title")}
-        description={t("blog.notFound.body")}
-      />
-    );
+    return <CatalogEmptyState title={t("blog.notFound.title")} description={t("blog.notFound.body")} />;
   }
+
+  const published = articleDate(article.publishedAt, locale);
+  const updated = articleDate(article.updatedAt, locale);
+  const lang = article.language;
 
   return (
     <div className="bg-page">
+      {article.preview ? (
+        <p role="status" className="bg-terra px-4 py-2 text-center text-caption font-semibold text-white">
+          {t("blog.preview.banner")}
+        </p>
+      ) : null}
       <BlogArticleHero
         image={article.heroImage}
+        imageAlt={article.heroImageAlt}
         eyebrow={article.heroEyebrow}
         title={article.heroTitle}
         subtitle={article.heroSubtitle}
+        lang={article.fallback ? lang : undefined}
       />
 
-      <article className="mx-auto w-full max-w-[720px] px-4 py-10 sm:px-6 sm:py-12 lg:py-14">
+      <article lang={article.fallback ? lang : undefined} className="mx-auto w-full max-w-[720px] px-4 py-10 sm:px-6 sm:py-12 lg:py-14">
+        {article.fallback ? (
+          <p className="mb-6 border border-sa-border px-4 py-3 text-label text-sa-muted" lang={locale}>
+            {t("blog.fallbackNotice", { language: localeDisplayName(lang) })}
+          </p>
+        ) : null}
+
+        <p className="mb-8 flex flex-wrap items-center gap-x-2 gap-y-1 text-label text-sa-muted" lang={locale}>
+          {article.author ? (
+            <LocaleLink href={`/blog/author/${article.author.slug}`} className="font-semibold text-sa-primary hover:text-terra">
+              {t("blog.byline", { author: article.author.name })}
+            </LocaleLink>
+          ) : null}
+          {published ? (
+            <>
+              {article.author ? <span aria-hidden>·</span> : null}
+              <time dateTime={article.publishedAt ?? undefined}>{t("blog.publishedOn", { date: published })}</time>
+            </>
+          ) : null}
+          <span aria-hidden>·</span>
+          <span>{t("blog.readingTime", { count: article.readingMinutes })}</span>
+          {updated && updated !== published ? (
+            <>
+              <span aria-hidden>·</span>
+              <time dateTime={article.updatedAt ?? undefined}>{t("blog.updatedOn", { date: updated })}</time>
+            </>
+          ) : null}
+        </p>
+
         <div className="flex flex-col">
           {article.body.map((block, index) => {
             const key = `${block.type}-${index}`;
             switch (block.type) {
               case "lead":
                 return (
-                  <p
-                    key={key}
-                    className="text-title-sm font-medium leading-[1.7] text-sa-primary sm:text-title"
-                  >
+                  <p key={key} className="text-title-sm font-medium leading-[1.7] text-sa-primary sm:text-title">
                     {block.text}
                   </p>
                 );
               case "p":
                 return (
-                  <p
-                    key={key}
-                    className={`${index === 0 ? "" : "mt-6"} text-body leading-[1.85] text-sa-primary sm:text-title-sm`}
-                  >
+                  <p key={key} className={`${index === 0 ? "" : "mt-6"} text-body leading-[1.85] text-sa-primary sm:text-title-sm`}>
                     {block.text}
                   </p>
                 );
               case "h2":
                 return (
-                  <h2
-                    key={key}
-                    className={`${index === 0 ? "" : "mt-11"} font-sans text-title-lg font-bold text-sa-primary sm:text-display-sm`}
-                  >
+                  <h2 key={key} className={`${index === 0 ? "" : "mt-11"} font-sans text-title-lg font-bold text-sa-primary sm:text-display-sm`}>
                     {block.text}
                   </h2>
                 );
@@ -79,20 +106,13 @@ export async function BlogArticlePageView({
               case "wear":
                 return (
                   <div key={key} className="mt-7">
-                    <p className="text-caption font-bold uppercase tracking-[0.22em] text-gold-text sm:text-caption">
-                      {t("blog.wearItWhen")}
-                    </p>
-                    <p className="mt-2.5 text-body leading-[1.85] text-sa-primary sm:text-title-sm">
-                      {block.text}
-                    </p>
+                    <p className="text-caption font-bold uppercase tracking-[0.22em] text-gold-text">{t("blog.wearItWhen")}</p>
+                    <p className="mt-2.5 text-body leading-[1.85] text-sa-primary sm:text-title-sm">{block.text}</p>
                   </div>
                 );
               case "quote":
                 return (
-                  <blockquote
-                    key={key}
-                    className="mt-10 border-s-[3px] border-terra py-1.5 ps-6 sm:ps-7"
-                  >
+                  <blockquote key={key} className="mt-10 border-s-[3px] border-terra py-1.5 ps-6 sm:ps-7">
                     <p className="font-sans text-title-sm font-medium italic leading-[1.45] text-sa-primary sm:text-title-lg">
                       &ldquo;{block.text}&rdquo;
                     </p>
@@ -102,8 +122,8 @@ export async function BlogArticlePageView({
                 return (
                   <div
                     key={key}
-                    className={`${index === 0 ? "" : "mt-6"} site-page-body text-body leading-[1.85] text-sa-primary sm:text-title-sm`}
-                    dangerouslySetInnerHTML={{ __html: block.html }}
+                    className={`${index === 0 ? "" : "mt-6"} site-page-body text-body leading-[1.85] text-sa-primary sm:text-title-sm [&_img]:h-auto [&_img]:max-w-full`}
+                    dangerouslySetInnerHTML={{ __html: responsiveArticleHtml(block.html) }}
                   />
                 );
               default:
@@ -114,29 +134,56 @@ export async function BlogArticlePageView({
 
         <div className="mt-10 border-t border-sa-border pt-5" />
 
-        <div className="mt-5 flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
-          <div className="flex flex-wrap gap-2">
-            {article.tags.map((tag) => (
-              <span
-                key={tag}
-                className="border border-sa-border px-3 py-1 text-caption tracking-[0.04em] text-sa-muted"
-              >
-                {tag}
-              </span>
-            ))}
-          </div>
+        <div className="mt-5 flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between" lang={locale}>
+          {article.tags.length ? (
+            <ul className="flex flex-wrap gap-2" aria-label={t("blog.tags.label")}>
+              {article.tags.map((tag) => (
+                <li key={tag}>
+                  <LocaleLink
+                    href={`/blog/tag/${encodeURIComponent(tag)}`}
+                    className="inline-flex border border-sa-border px-3 py-1 text-caption tracking-[0.04em] text-sa-muted transition-colors hover:border-sa-primary hover:text-sa-primary"
+                  >
+                    {tag}
+                  </LocaleLink>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <span />
+          )}
           <BlogShareLinks
             sharePath={`/blog/${article.slug}`}
             label={t("blog.share")}
+            title={article.heroTitle}
+            shareOn={Object.fromEntries(SHARE_NETWORKS.map((n) => [n, t("blog.shareOn", { network: n })]))}
           />
         </div>
 
-        <div className="mt-10">
+        {article.author && (article.author.bio || article.author.avatar) ? (
+          <aside className="mt-10 flex gap-4 border border-sa-border p-5" aria-label={t("blog.author.about")} lang={locale}>
+            {article.author.avatar ? (
+              <span className="relative block h-14 w-14 shrink-0 overflow-hidden rounded-full bg-sa-surface">
+                <MediaImage src={article.author.avatar} alt={article.author.avatarAlt} fill className="object-cover" sizes="56px" />
+              </span>
+            ) : null}
+            <div className="min-w-0">
+              <p className="text-caption font-bold uppercase tracking-[0.14em] text-gold-text">{t("blog.author.about")}</p>
+              <p className="mt-1 font-semibold text-sa-primary">{article.author.name}</p>
+              {article.author.role ? <p className="text-label text-sa-muted">{article.author.role}</p> : null}
+              {article.author.bio ? <p className="mt-2 text-label leading-[1.7] text-sa-muted">{article.author.bio}</p> : null}
+              <LocaleLink href={`/blog/author/${article.author.slug}`} className="mt-3 inline-flex text-caption font-bold uppercase tracking-[0.12em] text-terra hover:opacity-80">
+                {t("blog.author.allArticles", { name: article.author.name })}
+              </LocaleLink>
+            </div>
+          </aside>
+        ) : null}
+
+        <div className="mt-10" lang={locale}>
           <LocaleLink
-            href="/blog"
+            href={article.section ? `/blog/topic/${article.section.handle}` : "/blog"}
             className="inline-flex text-caption font-bold uppercase tracking-[0.12em] text-terra transition-opacity hover:opacity-80"
           >
-            {t("blog.back")}
+            {article.section ? t("blog.backToSection", { section: article.section.title }) : t("blog.back")}
           </LocaleLink>
         </div>
       </article>

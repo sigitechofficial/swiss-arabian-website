@@ -6,7 +6,19 @@ import { useSapilCopy } from "../../i18n/SapilCopy";
 import { SAPIL_PASTELS, cx, tintValue, type SapilPastel } from "../../ui";
 import { SapilLink } from "../shared/SapilLink";
 
-export type SapilPostCardData = { slug: string; title: string; category?: string | null; excerpt?: string | null; image?: string | null };
+export type SapilPostCardData = {
+  slug: string;
+  title: string;
+  category?: string | null;
+  excerpt?: string | null;
+  image?: string | null;
+  /** The post's language when it is not the page's (no translation yet). */
+  language?: string;
+  fallback?: boolean;
+  author?: { name: string } | null;
+  publishedAt?: string | null;
+  readingMinutes?: number;
+};
 
 /**
  * The cover colour of a post without a picture: one of the nine v9 pastels, picked from its
@@ -41,6 +53,7 @@ export function SapilBlogPostCard({ post, big, eager }: { post: SapilPostCardDat
   return (
     <SapilLink
       href={`/blog/${post.slug}`}
+      lang={post.fallback ? post.language : undefined}
       className={cx(
         "group/post flex flex-col bg-sapil-white rounded-[24px] overflow-hidden [transition:transform_.4s_var(--sapil-ease),box-shadow_.4s_var(--sapil-ease)] hover:[transform:translateY(-4px)] hover:shadow-sapil",
         big && "!grid grid-cols-[minmax(0,7fr)_minmax(0,5fr)] mb-[24px] max-900:grid-cols-1",
@@ -78,6 +91,13 @@ export function SapilBlogPostCard({ post, big, eager }: { post: SapilPostCardDat
           {post.title}
         </span>
         {big && post.excerpt ? <span className="text-sapil-ink-2 text-[15px]">{post.excerpt}</span> : null}
+        {post.author || post.readingMinutes ? (
+          <span className="text-[13px] text-sapil-muted">
+            {[post.author ? t("content.byline", { author: post.author.name }) : null, post.readingMinutes ? t("content.readingTime", { count: post.readingMinutes }) : null]
+              .filter(Boolean)
+              .join(" · ")}
+          </span>
+        ) : null}
         <span className="text-[14px] font-[600] text-sapil-accent mt-auto">
           {t("content.readArticle")} <span aria-hidden="true">→</span>
         </span>

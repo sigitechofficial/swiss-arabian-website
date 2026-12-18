@@ -38,7 +38,10 @@
   "collectionsErrorTitle": "We couldn’t load the collections",
   "collectionsEmptyTitle": "No collections yet.",
   "collectionsEmptyText": "Every fragrance is still in the shop.",
-  "collectionCount": { "one": "{count} fragrance", "other": "{count} fragrances" },
+  "collectionCount": {
+    "one": "{count} fragrance",
+    "other": "{count} fragrances"
+  },
   "previewVersion": "Preview of version {number}: “{label}”",
   "previewScheduled": "scheduled for {date}",
   "previewLive": "live now",
@@ -48,5 +51,22 @@
   "storyTitle": "Our story",
   "storyAccent": "is on its way.",
   "storyLead": "We’re writing it down. Meanwhile, every fragrance is waiting in the shop.",
-  "storyCta": "Shop all fragrances"
+  "storyCta": "Shop all fragrances",
+  "byline": "By {author}",
+  "readingTime": {
+    "one": "1 min read",
+    "other": "{count} min read"
+  },
+  "publishedOn": "Published {date}",
+  "updatedOn": "Updated {date}",
+  "sections": "Journal sections",
+  "tagTitle": "Articles about {tag}",
+  "authorTitle": "Articles by {name}",
+  "aboutAuthor": "About the author",
+  "allByAuthor": "All articles by {name}",
+  "fallbackNotice": "This article is not yet available in your language. It is shown in {language}.",
+  "previewBanner": "Preview: this article is not live on the website yet.",
+  "backToSection": "← Back to {section}",
+  "shareOn": "Share on {network}",
+  "pageNumber": "Page {page}"
 }

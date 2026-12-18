@@ -31,15 +31,41 @@ import { BlogPageView } from "./BlogPageView";
 import { BlogPagination } from "./BlogPagination";
 import { BlogRelatedArticles } from "./BlogRelatedArticles";
 import { BlogArticlePageView } from "./BlogArticlePageView";
-import type { BlogArticleDetail, BlogPost } from "../data/blogContent";
+import type { BlogArticleDetail, BlogListPage, BlogPost } from "../data/blogContent";
 
 const post: BlogPost = {
   slug: "oud-notes",
+  language: "ar",
+  fallback: false,
   title: "Oud notes",
   excerpt: "About oud",
   image: "/img.jpg",
+  imageAlt: "",
   category: "Guides",
-} as BlogPost;
+  section: { handle: "guides", title: "Guides" },
+  author: { slug: "iqra", name: "Iqra", role: "", avatar: "", avatarAlt: "" },
+  publishedAt: "2026-03-01T10:00:00Z",
+  readingMinutes: 3,
+};
+
+const listPage = (over: Partial<BlogListPage> = {}): BlogListPage => ({
+  kind: "journal",
+  posts: [post],
+  page: 1,
+  totalPages: 1,
+  total: 1,
+  basePath: "/blog",
+  heading: { eyebrow: "E", title: "Journal", subtitle: "S", image: "", imageAlt: "" },
+  headingFromAdmin: false,
+  sections: [
+    { handle: "guides", title: "Guides", posts: 1 },
+    { handle: "news", title: "News", posts: 2 },
+  ],
+  activeSection: null,
+  author: null,
+  breadcrumbs: [],
+  ...over,
+});
 
 /** Resolves async (server) components in a tree, as the server does before sending it. */
 async function resolveServer(node: React.ReactNode): Promise<React.ReactNode> {
@@ -79,9 +105,7 @@ describe("Journal views are server components (UAE-G377)", () => {
   });
 
   it("the listing renders its wording on the server, in the route's language", async () => {
-    await renderServer(
-      BlogPageView({ posts: [post], page: 1, totalPages: 1, total: 1 }),
-    );
+    await renderServer(BlogPageView(listPage()));
     expect(
       screen.getByRole("heading", { level: 2, name: "[blog.all.title]" }),
     ).toBeTruthy();
@@ -92,6 +116,16 @@ describe("Journal views are server components (UAE-G377)", () => {
       .map((a) => a.getAttribute("href"));
     expect(links).toContain("/ar/blog/oud-notes");
     expect(links).not.toContain("/blog/oud-notes");
+    // Sections are real addresses (crawlable), the section and author of a card too (G1135).
+    expect(links).toContain("/ar/blog/topic/news");
+    expect(links).toContain("/ar/blog/topic/guides");
+    expect(screen.getByText(/\[blog.byline/)).toBeTruthy();
+  });
+
+  it("a section page marks its own section link as the current page", async () => {
+    await renderServer(BlogPageView(listPage({ kind: "section", activeSection: "news", basePath: "/blog/topic/news" })));
+    const current = screen.getAllByRole("link").find((a) => a.getAttribute("aria-current") === "page");
+    expect(current?.getAttribute("href")).toBe("/ar/blog/topic/news");
   });
 
   it("pagination: translated, and every link keeps the page's language", async () => {
@@ -139,16 +173,44 @@ describe("Journal views are server components (UAE-G377)", () => {
       body: [{ type: "p", text: "First paragraph" }],
       tags: ["oud"],
       related: [],
+      alternates: [],
+      section: null,
+      author: null,
+      readingMinutes: 2,
     } as unknown as BlogArticleDetail;
     await renderServer(BlogArticlePageView({ article }));
     expect(screen.getByText("First paragraph")).toBeTruthy();
     expect(screen.getByText("[blog.share]")).toBeTruthy();
     const whatsapp =
-      screen.getByRole("link", { name: "WhatsApp" }).getAttribute("href") ?? "";
+      screen.getByRole("link", { name: '[blog.shareOn {"network":"WhatsApp"}]' }).getAttribute("href") ?? "";
     expect(decodeURIComponent(whatsapp)).toContain(window.location.href);
     expect(
       screen.getByRole("link", { name: "[blog.back]" }).getAttribute("href"),
     ).toBe("/ar/blog");
+    // Tags lead to their lists.
+    expect(screen.getByRole("link", { name: "oud" }).getAttribute("href")).toBe("/ar/blog/tag/oud");
+  });
+
+  it("an article without a version in the page's language says so and carries its own language", async () => {
+    const article = {
+      slug: "oud-notes",
+      language: "en",
+      fallback: true,
+      heroImage: "",
+      heroTitle: "Oud notes",
+      heroSubtitle: "",
+      heroEyebrow: "",
+      body: [{ type: "p", text: "English text" }],
+      tags: [],
+      related: [],
+      alternates: [],
+      section: null,
+      author: null,
+      readingMinutes: 1,
+    } as unknown as BlogArticleDetail;
+    await renderServer(BlogArticlePageView({ article }));
+    expect(screen.getByText(/\[blog.fallbackNotice/)).toBeTruthy();
+    expect(screen.getByText("English text").closest("article")?.getAttribute("lang")).toBe("en");
   });
 
   it("a missing article shows the translated not-found state", async () => {

@@ -2911,5 +2911,32 @@
   "promotions.companions.view": "Voir le produit",
   "pdp.quantityToAdd": "Quantité à ajouter",
   "pdp.inBagCount": "Dans votre panier : {count}",
-  "pdp.viewBag": "Voir le panier"
+  "pdp.viewBag": "Voir le panier",
+  "blog.readArticle": "Lire l’article",
+  "blog.pagination.label": "Pages du journal",
+  "blog.pagination.page": "Page {page}",
+  "pagination.previous": "Préc.",
+  "blog.hero.eyebrow": "{brand} · Journal",
+  "blog.byline": "Par {author}",
+  "blog.readingTime": {
+    "one": "{count} min de lecture",
+    "other": "{count} min de lecture"
+  },
+  "blog.readArticleNamed": "Lire l’article : {title}",
+  "blog.sections.label": "Rubriques du journal",
+  "blog.sections.all": "Tout",
+  "blog.section.description": "Articles de la rubrique {section} par {brand}.",
+  "blog.tag.title": "Articles sur {tag}",
+  "blog.tag.description": "Tous les articles de {brand} sur {tag}.",
+  "blog.tags.label": "Mots-clés de l’article",
+  "blog.author.title": "Articles de {name}",
+  "blog.author.about": "À propos de l’auteur",
+  "blog.author.allArticles": "Tous les articles de {name}",
+  "blog.publishedOn": "Publié le {date}",
+  "blog.updatedOn": "Mis à jour le {date}",
+  "blog.fallbackNotice": "Cet article n’est pas encore disponible dans votre langue. Il est affiché en {language}.",
+  "blog.preview.banner": "Aperçu : cet article n’est pas encore en ligne.",
+  "blog.shareOn": "Partager sur {network}",
+  "blog.backToSection": "← Retour à {section}",
+  "blog.feed.title": "Journal {brand}"
 }

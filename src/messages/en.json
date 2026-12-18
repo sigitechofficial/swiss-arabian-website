@@ -3552,5 +3552,30 @@
   "promo.unlocksWithThis": "Add this to unlock it",
   "promotions.companions.add": "Add",
   "promotions.companions.added": "Added",
-  "promotions.companions.view": "View product"
+  "promotions.companions.view": "View product",
+  "blog.pagination.page": "Page {page}",
+  "pagination.previous": "Previous",
+  "blog.hero.eyebrow": "{brand} · Journal",
+  "blog.byline": "By {author}",
+  "blog.readingTime": {
+    "one": "1 min read",
+    "other": "{count} min read"
+  },
+  "blog.readArticleNamed": "Read the article: {title}",
+  "blog.sections.label": "Journal sections",
+  "blog.sections.all": "All",
+  "blog.section.description": "Articles in {section} from {brand}.",
+  "blog.tag.title": "Articles about {tag}",
+  "blog.tag.description": "Every {brand} article about {tag}.",
+  "blog.tags.label": "Article tags",
+  "blog.author.title": "Articles by {name}",
+  "blog.author.about": "About the author",
+  "blog.author.allArticles": "All articles by {name}",
+  "blog.publishedOn": "Published {date}",
+  "blog.updatedOn": "Updated {date}",
+  "blog.fallbackNotice": "This article is not yet available in your language. It is shown in {language}.",
+  "blog.preview.banner": "Preview: this article is not live on the website yet.",
+  "blog.shareOn": "Share on {network}",
+  "blog.backToSection": "← Back to {section}",
+  "blog.feed.title": "{brand} Journal"
 }

@@ -28,8 +28,11 @@ export type LocaleRouting =
   | { type: "redirect"; pathname: string; search?: string; temporary?: boolean };
 
 /** Listing addresses whose page 2+ is served by a `/p/[page]` route. */
-const LISTING = /^\/(?:products|blog|collections\/[^/]+|categories\/[^/]+)$/;
-const INTERNAL_PAGE = /^(\/(?:products|blog|collections\/[^/]+|categories\/[^/]+))\/p\/(\d+)$/;
+// The Journal's section, tag and author lists page the same way as /blog (G1135).
+const LISTING =
+  /^\/(?:products|blog|blog\/(?:topic|tag|author)\/[^/]+|collections\/[^/]+|categories\/[^/]+)$/;
+const INTERNAL_PAGE =
+  /^(\/(?:products|blog|blog\/(?:topic|tag|author)\/[^/]+|collections\/[^/]+|categories\/[^/]+))\/p\/(\d+)$/;
 
 export const LISTING_PAGE_SEGMENT = "p";
 
