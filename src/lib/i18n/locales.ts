@@ -203,6 +203,21 @@ export function localeDisplayName(locale: string): string {
   return locale.toUpperCase();
 }
 
+/**
+ * A language named in the reader's language, for use inside a sentence ("affiché en anglais",
+ * "shown in English"): Intl's own casing, never capitalised. `localeDisplayName` is the
+ * language's own name, for language switchers.
+ */
+export function languageNameIn(code: string, readerLocale: string): string {
+  try {
+    const name = new Intl.DisplayNames([readerLocale], { type: "language" }).of(code);
+    if (name && name.toLowerCase() !== code.toLowerCase()) return name;
+  } catch {
+    // Unknown tag: fall through.
+  }
+  return code.toUpperCase();
+}
+
 export type LocaleMeta = {
   code: ShopLocale;
   dir: "rtl" | "ltr";

@@ -798,6 +798,57 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/storefront/blog/authors/{slug}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** An author's profile (404 when they have no live post here) */
+        get: operations["StorefrontBlogController_author"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/storefront/blog/feed": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The newest live posts in one language (Atom feed) */
+        get: operations["StorefrontBlogController_feed"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/storefront/blog/journal": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The Journal page's hero and text in the visitor's language */
+        get: operations["StorefrontBlogController_journal"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/storefront/blog/posts": {
         parameters: {
             query?: never;
@@ -805,7 +856,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Published Journal posts for the market and language (no sign-in) */
+        /** Live Journal posts for the market and language (no sign-in); section, tag or author narrow it */
         get: operations["StorefrontBlogController_list"];
         put?: never;
         post?: never;
@@ -822,8 +873,25 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** One published post */
+        /** One live post (or, with a signed preview link, a draft or scheduled one) */
         get: operations["StorefrontBlogController_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/storefront/blog/sections/{handle}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** A section page's heading and text (404 when it has no live post here) */
+        get: operations["StorefrontBlogController_section"];
         put?: never;
         post?: never;
         delete?: never;
@@ -839,8 +907,25 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Published post addresses for the sitemap */
+        /** Live post addresses in one language, with their other language versions (sitemap) */
         get: operations["StorefrontBlogController_slugs"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/storefront/blog/tags": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Tags of the live posts, most used first */
+        get: operations["StorefrontBlogController_tags"];
         put?: never;
         post?: never;
         delete?: never;
@@ -6514,6 +6599,81 @@ export interface components {
             pinned: components["schemas"]["BagAddOnsPinnedDto"];
             products: components["schemas"]["BagAddOnCardDto"][];
         };
+        StorefrontBlogAuthorInfoDto: {
+            avatar: string;
+            avatarAlt: string;
+            bio: string;
+            links: string[];
+            name: string;
+            posts: number;
+            role: string;
+            slug: string;
+        };
+        StorefrontBlogCardAuthorDto: {
+            avatar: string;
+            avatarAlt: string;
+            name: string;
+            role: string;
+            slug: string;
+        };
+        StorefrontBlogCardDto: {
+            author: components["schemas"]["StorefrontBlogCardAuthorDto"] | null;
+            /** @description Section title (kept for older website builds) */
+            category: string;
+            excerpt: string;
+            /** @description Shown in another language than the visitor's (no translation yet) */
+            fallback: boolean;
+            image: string;
+            imageAlt: string;
+            language: string;
+            /** Format: date-time */
+            publishedAt: string | null;
+            readingMinutes: number;
+            section: components["schemas"]["StorefrontBlogCardSectionDto"] | null;
+            slug: string;
+            tags: string[];
+            title: string;
+            /**
+             * Format: date-time
+             * @description When the readable content last changed
+             */
+            updatedAt: string;
+        };
+        StorefrontBlogCardSectionDto: {
+            handle: string;
+            title: string;
+        };
+        StorefrontBlogFeedDto: {
+            items: components["schemas"]["StorefrontBlogCardDto"][];
+            language: string | null;
+        };
+        StorefrontBlogJournalDto: {
+            /** @description Empty when not written in the visitor's language */
+            eyebrow: string;
+            heroImage: string;
+            heroImageAlt: string;
+            seoDescription: string;
+            seoTitle: string;
+            subtitle: string;
+            title: string;
+        };
+        StorefrontBlogSectionInfoDto: {
+            description: string;
+            handle: string;
+            heroImage: string;
+            heroImageAlt: string;
+            /** @description Languages the section has a title in */
+            languages: string[];
+            /** @description Live posts of the section here */
+            posts: number;
+            seoDescription: string;
+            seoTitle: string;
+            title: string;
+        };
+        StorefrontBlogTagDto: {
+            posts: number;
+            tag: string;
+        };
         StorefrontBundleComponentProductDto: {
             image: string | null;
             name: string;
@@ -10303,6 +10463,119 @@ export interface operations {
             };
         };
     };
+    StorefrontBlogController_author: {
+        parameters: {
+            query?: {
+                zoneCode?: string;
+                zoneId?: string;
+                languageCode?: string;
+                page?: number;
+                limit?: number;
+                /** @description Section handle */
+                section?: string;
+                tag?: string;
+                /** @description Author address */
+                author?: string;
+                /** @description Preview: the post id the link was made for */
+                previewId?: string;
+                previewExp?: number;
+                previewToken?: string;
+            };
+            header: {
+                "x-storefront-host": string;
+                "x-storefront-client-id": string;
+            };
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StorefrontBlogAuthorInfoDto"];
+                };
+            };
+        };
+    };
+    StorefrontBlogController_feed: {
+        parameters: {
+            query?: {
+                zoneCode?: string;
+                zoneId?: string;
+                languageCode?: string;
+                page?: number;
+                limit?: number;
+                /** @description Section handle */
+                section?: string;
+                tag?: string;
+                /** @description Author address */
+                author?: string;
+                /** @description Preview: the post id the link was made for */
+                previewId?: string;
+                previewExp?: number;
+                previewToken?: string;
+            };
+            header: {
+                "x-storefront-host": string;
+                "x-storefront-client-id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StorefrontBlogFeedDto"];
+                };
+            };
+        };
+    };
+    StorefrontBlogController_journal: {
+        parameters: {
+            query?: {
+                zoneCode?: string;
+                zoneId?: string;
+                languageCode?: string;
+                page?: number;
+                limit?: number;
+                /** @description Section handle */
+                section?: string;
+                tag?: string;
+                /** @description Author address */
+                author?: string;
+                /** @description Preview: the post id the link was made for */
+                previewId?: string;
+                previewExp?: number;
+                previewToken?: string;
+            };
+            header: {
+                "x-storefront-host": string;
+                "x-storefront-client-id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StorefrontBlogJournalDto"];
+                };
+            };
+        };
+    };
     StorefrontBlogController_list: {
         parameters: {
             query?: {
@@ -10311,7 +10584,15 @@ export interface operations {
                 languageCode?: string;
                 page?: number;
                 limit?: number;
-                category?: string;
+                /** @description Section handle */
+                section?: string;
+                tag?: string;
+                /** @description Author address */
+                author?: string;
+                /** @description Preview: the post id the link was made for */
+                previewId?: string;
+                previewExp?: number;
+                previewToken?: string;
             };
             header: {
                 "x-storefront-host": string;
@@ -10338,7 +10619,15 @@ export interface operations {
                 languageCode?: string;
                 page?: number;
                 limit?: number;
-                category?: string;
+                /** @description Section handle */
+                section?: string;
+                tag?: string;
+                /** @description Author address */
+                author?: string;
+                /** @description Preview: the post id the link was made for */
+                previewId?: string;
+                previewExp?: number;
+                previewToken?: string;
             };
             header: {
                 "x-storefront-host": string;
@@ -10359,6 +10648,45 @@ export interface operations {
             };
         };
     };
+    StorefrontBlogController_section: {
+        parameters: {
+            query?: {
+                zoneCode?: string;
+                zoneId?: string;
+                languageCode?: string;
+                page?: number;
+                limit?: number;
+                /** @description Section handle */
+                section?: string;
+                tag?: string;
+                /** @description Author address */
+                author?: string;
+                /** @description Preview: the post id the link was made for */
+                previewId?: string;
+                previewExp?: number;
+                previewToken?: string;
+            };
+            header: {
+                "x-storefront-host": string;
+                "x-storefront-client-id": string;
+            };
+            path: {
+                handle: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StorefrontBlogSectionInfoDto"];
+                };
+            };
+        };
+    };
     StorefrontBlogController_slugs: {
         parameters: {
             query?: {
@@ -10367,7 +10695,15 @@ export interface operations {
                 languageCode?: string;
                 page?: number;
                 limit?: number;
-                category?: string;
+                /** @description Section handle */
+                section?: string;
+                tag?: string;
+                /** @description Author address */
+                author?: string;
+                /** @description Preview: the post id the link was made for */
+                previewId?: string;
+                previewExp?: number;
+                previewToken?: string;
             };
             header: {
                 "x-storefront-host": string;
@@ -10383,6 +10719,43 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    StorefrontBlogController_tags: {
+        parameters: {
+            query?: {
+                zoneCode?: string;
+                zoneId?: string;
+                languageCode?: string;
+                page?: number;
+                limit?: number;
+                /** @description Section handle */
+                section?: string;
+                tag?: string;
+                /** @description Author address */
+                author?: string;
+                /** @description Preview: the post id the link was made for */
+                previewId?: string;
+                previewExp?: number;
+                previewToken?: string;
+            };
+            header: {
+                "x-storefront-host": string;
+                "x-storefront-client-id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StorefrontBlogTagDto"][];
+                };
             };
         };
     };

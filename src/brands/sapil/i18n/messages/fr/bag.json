@@ -1,0 +1,7 @@
+{
+  "titleWithCount": {
+    "one": "Votre panier, {count} article",
+    "many": "Votre panier, {count} d’articles",
+    "other": "Votre panier, {count} articles"
+  }
+}

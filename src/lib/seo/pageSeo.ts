@@ -120,6 +120,8 @@ export async function pageMetadata(input: {
   servedLanguages?: ServedLanguagesFor;
   /** The page exists in its own language only (see `catalogMetadata`). */
   singleLanguage?: boolean;
+  /** The page's own share picture (a blog article's cover); the admin's SEO image still wins. */
+  image?: string | null;
 }): Promise<Metadata> {
   const { locale, seo } = await loadPublishedPageSeo(input.path);
   const localeConfig = await serverLocaleConfig();
@@ -130,7 +132,7 @@ export async function pageMetadata(input: {
     path: withLocalePrefix(input.path, locale, localeConfig),
     title: seo?.title || fallbackTitle,
     description: seo?.description || fallbackDescription,
-    image: seo?.ogImage || null,
+    image: seo?.ogImage || input.image || null,
     listing: input.listing,
     servedLanguages: input.servedLanguages,
     singleLanguage: input.singleLanguage,

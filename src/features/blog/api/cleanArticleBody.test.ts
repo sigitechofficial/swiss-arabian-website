@@ -16,3 +16,10 @@ describe("blog rich-text blocks", () => {
     expect(rich.html).not.toMatch(/script|onclick/);
   });
 });
+
+describe("empty spacing paragraphs", () => {
+  it("are dropped; real paragraphs stay", () => {
+    const body = cleanArticleBody([{ type: "rich", html: "<p>Oud</p><p>&nbsp;</p><p><br></p><p>Amber</p>" }]);
+    expect(body).toEqual([{ type: "rich", html: "<p>Oud</p><p>Amber</p>" }]);
+  });
+});
