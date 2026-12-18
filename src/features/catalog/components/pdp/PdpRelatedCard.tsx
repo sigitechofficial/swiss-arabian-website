@@ -1,5 +1,6 @@
 "use client";
 
+import { CardScent } from "@/features/home/components/landing/CardScent";
 import { useState, type CSSProperties } from "react";
 import { LocaleLink } from "@/lib/i18n/LocaleLink";
 import { AddToBagButton } from "@/features/home/components/landing/AddToBagButton";
@@ -95,6 +96,9 @@ export function PdpRelatedCard({
         <AddToBagButton product={product} variant="product" />
       </div>
       <div>
+        {/* The scent's two main notes above the name, as on the homepage cards (owner 2026-12-18); the
+            line is kept for a product without any, so a row's names and prices stay level. */}
+        <CardScent codes={product.fragranceFamilyCodes} reserve />
         <p className={relatedName}>{product.title}</p>
         <p className={relatedPrice}>
           {/* One unit: never broken between currency and amount (UAE-G835); this shopper's price (D56). */}
