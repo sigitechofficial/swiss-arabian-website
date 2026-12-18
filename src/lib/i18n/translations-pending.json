@@ -683,8 +683,6 @@
       "catalog.banner.goTo",
       "catalog.banner.pause",
       "catalog.banner.play",
-      "checkout.pay.waitingForCardForm",
-      "checkout.pay.cardFormDidNotLoad",
       "promo.tag.code",
       "market.countryPrompt.close",
       "promotions.goals.more",
