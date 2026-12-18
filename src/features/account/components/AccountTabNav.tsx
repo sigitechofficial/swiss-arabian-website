@@ -17,7 +17,6 @@ import {
 } from "lucide-react";
 
 import { LocaleLink } from "@/lib/i18n/LocaleLink";
-import type { MessageKey } from "@/lib/i18n/messages";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import { stripLocalePrefix } from "@/lib/i18n/localePath";
 import { useEmployeeBenefitsAccount } from "@/features/employeeBenefits/hooks/useEmployeeBenefitsAccount";
@@ -40,20 +39,6 @@ const TAB_ICONS: Record<string, LucideIcon> = {
   "/account/membership": Crown,
   "/account/wishlist": Heart,
   "/account/subscription": Repeat,
-};
-
-/** Tab wording by link (English in `accountTabNav` matches `en.json`). */
-const TAB_LABELS: Record<string, MessageKey> = {
-  "/account": "account.tab.dashboard",
-  "/account/orders": "account.tab.orders",
-  "/account/profile": "account.tab.profile",
-  "/account/addresses": "account.tab.addresses",
-  "/account/payments": "account.tab.payments",
-  "/account/rewards": "account.tab.rewards",
-  "/account/subscription": "account.tab.subscriptions",
-  "/account/employee-benefits": "account.tab.employeeBenefits",
-  "/account/membership": "account.tab.membership",
-  "/account/wishlist": "account.tab.wishlist",
 };
 
 /**
@@ -145,7 +130,7 @@ export function AccountTabNav() {
               aria-current={active ? "page" : undefined}
             >
               {Icon ? <Icon size={14} strokeWidth={1.8} aria-hidden="true" /> : null}
-              {TAB_LABELS[item.href] ? t(TAB_LABELS[item.href]) : item.label}
+              {t(item.labelKey)}
             </LocaleLink>
           );
         })}

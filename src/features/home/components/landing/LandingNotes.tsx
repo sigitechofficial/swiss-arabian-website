@@ -38,7 +38,7 @@ export function LandingNotes({ heading }: LandingNotesProps = {}) {
   const t = useShopCopy();
   const stripRef = useRef<HTMLUListElement>(null);
   const { tiles, sectionTitle, isReady } = useFragranceNotes();
-  const title = heading?.trim() || sectionTitle;
+  const title = heading?.trim() || sectionTitle || t("merch.notes.title");
 
   // Towards later / earlier items in either reading direction (UAE-G872).
   const scrollBy = (direction: 1 | -1) => scrollStrip(stripRef.current, direction, 160);

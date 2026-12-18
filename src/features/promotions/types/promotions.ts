@@ -814,7 +814,7 @@ function readRecommendations(value: unknown): PromotionRecommendations | null {
   }) : [];
   return {
     heading: asString(row.heading),
-    addLabel: asString(row.addLabel) ?? "Add",
+    addLabel: asString(row.addLabel) ?? "",
     products,
   };
 }

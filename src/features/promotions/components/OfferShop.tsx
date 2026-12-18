@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef } from "react";
+import { PageLoading } from "@/components/ui/PageLoading";
 
 import { useFailureToast } from "@/components/ui/Toaster";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
@@ -29,9 +30,9 @@ export function OfferShop({ code }: { code: string }) {
   const takeOneFromBag = useTakeOneFromBag();
   // U115: a failed "add to bag" is also a toast (the line on the page stays). Before the early returns.
   useFailureToast(offer.status === "ready" && offer.addFailed ? offer.shop?.copy.add : null, { inline: true });
-  if (offer.status === "loading") return <p>Loading.</p>;
-  if (offer.status === "error") return <p>We could not load this page.</p>;
-  if (offer.status === "missing" || !offer.shop) return <p>This is not available in your market.</p>;
+  if (offer.status === "loading") return <PageLoading shape="grid" />;
+  if (offer.status === "error") return <p>{t("promo.shop.loadFailed")}</p>;
+  if (offer.status === "missing" || !offer.shop) return <p>{t("promo.chrome.unavailable")}</p>;
   const shop = offer.shop;
   // Nothing to choose (a spend ladder, an order-wide discount): the offer explained, not a builder.
   if (!offerHasPiecesToChoose(shop.groups)) {

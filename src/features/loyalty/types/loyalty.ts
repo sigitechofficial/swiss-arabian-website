@@ -9,6 +9,7 @@ import {
   type LoyaltyPageInfoView,
 } from "./omnichannel";
 import { formatMoney } from "@/lib/format/money";
+import type { Wording } from "@/lib/i18n/wording";
 
 /** Customer rewards facts returned by Backend L1. Display only. */
 
@@ -16,8 +17,8 @@ export type LoyaltyAvailability = "ACTIVE" | "DISABLED";
 
 export type LoyaltyWalletView = {
   availability: LoyaltyAvailability;
-  /** Customer sentence when the program is off for this market. */
-  unavailableMessage: string | null;
+  /** Customer sentence when the program is off for this market (the server's, or ours by key). */
+  unavailableMessage: Wording | null;
   /** Server `member`. True when this customer already has a Loyalty account. */
   member: boolean;
   /** True only when the server sent a wallet object. Never invented. */
@@ -34,8 +35,8 @@ export type LoyaltyWalletView = {
   availableValue: number | null;
   /** Server wallet debt. Never derived from available or pending. */
   debtPoints: number;
-  /** Customer-safe note. Raw ledger language is dropped. */
-  debtLabel: string | null;
+  /** Customer-safe note (the server's, or ours by key). Raw ledger language is dropped. */
+  debtLabel: Wording | null;
   /** Server L5 tier snapshot. Null when the program has no tiers or none were sent. */
   tier: LoyaltyTierView | null;
   /**
@@ -55,8 +56,8 @@ export type LoyaltyBirthdayBonusView = {
   dateOfBirthOnFile: boolean;
 };
 
-/** Lifecycle word shown next to a row. Server-supplied, never inferred. */
-export type LoyaltyActivityState = "Pending" | "Available" | "Expired";
+/** Lifecycle of a row (the page words it). Server-supplied, never inferred. */
+export type LoyaltyActivityState = "PENDING" | "AVAILABLE" | "EXPIRED";
 
 /** One named Rewards tier. The display name is whatever the server sent. */
 export type LoyaltyTierNameView = {
@@ -85,14 +86,16 @@ export type LoyaltyTierView = {
 export type LoyaltyTierHistoryView = {
   id: string;
   tierName: string | null;
-  label: string;
+  /** Why the tier changed, by message key. */
+  label: MessageKey;
   occurredAt: string | null;
 };
 
 export type LoyaltyTransactionView = {
   id: string;
   occurredAt: string | null;
-  label: string;
+  /** The server's own label, or ours by key. */
+  label: Wording;
   /** The server's own detail text, when it sends one. */
   detail: string | null;
   /** The order the activity belongs to (the page words "Order {number}"). */
@@ -184,8 +187,7 @@ export const EMPTY_ORDER_REWARD: LoyaltyOrderRewardView = {
 };
 
 /** Shown when the server reports debt without its own customer sentence. */
-export const DEFAULT_DEBT_COPY =
-  "Future reward points will first be applied to this adjustment before becoming available.";
+const DEBT_WORDING: Wording = { key: "loyalty.text.debt" };
 
 const DISABLED = new Set([
   "DISABLED",
@@ -198,39 +200,28 @@ const DISABLED = new Set([
 /** Internal ledger codes are not customer copy. */
 const RAW_ENUM = /^[A-Z0-9]+(?:_[A-Z0-9]+)+$/;
 
-const PROGRAM_UNAVAILABLE = "Swiss Arabian Rewards is not currently available.";
-
-const DEFAULT_UNAVAILABLE =
-  "Swiss Arabian Rewards is not currently available in this market.";
-
-const OPERATIONS_UNAVAILABLE =
-  "Rewards are currently unavailable for new earning or redemption.";
-
-const OPERATIONS_UNAVAILABLE_MARKET =
-  "Rewards are currently unavailable for new earning or redemption in this market.";
-
 /**
  * Server reason codes for a disabled program or market. The copy is deliberately
  * coarse, matching the backend, and never names which switch is off.
  */
-const UNAVAILABLE_COPY: Record<string, string> = {
-  LOYALTY_NOT_AVAILABLE: PROGRAM_UNAVAILABLE,
-  LOYALTY_NOT_AVAILABLE_IN_THIS_MARKET: DEFAULT_UNAVAILABLE,
+const UNAVAILABLE_KEYS: Record<string, MessageKey> = {
+  LOYALTY_NOT_AVAILABLE: "loyalty.text.programUnavailable",
+  LOYALTY_NOT_AVAILABLE_IN_THIS_MARKET: "loyalty.text.marketUnavailable",
 };
 
 /** Shown when a historical wallet remains visible but new actions are off. */
-const OPERATIONS_COPY: Record<string, string> = {
-  LOYALTY_NOT_AVAILABLE: OPERATIONS_UNAVAILABLE,
-  LOYALTY_NOT_AVAILABLE_IN_THIS_MARKET: OPERATIONS_UNAVAILABLE_MARKET,
+const OPERATIONS_KEYS: Record<string, MessageKey> = {
+  LOYALTY_NOT_AVAILABLE: "loyalty.text.operationsUnavailable",
+  LOYALTY_NOT_AVAILABLE_IN_THIS_MARKET: "loyalty.text.operationsUnavailableMarket",
 };
 
-const TIER_HISTORY_COPY: Record<string, string> = {
-  TIER_STARTED: "Your Rewards tier started",
-  PURCHASE: "Reached after a qualifying purchase",
-  REFUND: "Adjusted after a refund",
-  EXCHANGE: "Updated after an exchange adjustment",
-  QUALIFICATION_EXPIRED: "Updated after the qualification period",
-  PROGRAM_UPDATE: "Updated after a program change",
+const TIER_HISTORY_KEYS: Record<string, MessageKey> = {
+  TIER_STARTED: "loyalty.text.tierStarted",
+  PURCHASE: "loyalty.text.tierPurchase",
+  REFUND: "loyalty.text.tierRefund",
+  EXCHANGE: "loyalty.text.tierExchange",
+  QUALIFICATION_EXPIRED: "loyalty.text.tierExpired",
+  PROGRAM_UPDATE: "loyalty.text.tierProgram",
 };
 
 /** Temporary reservation chatter is hidden unless the server marks the row visible. */
@@ -253,40 +244,37 @@ const REDEMPTION_REASON_KEYS: Record<string, MessageKey> = {
  * Backend presentation keys for a ledger row. These are stable display keys,
  * not the internal ledger enum, so they are mapped to customer copy here.
  */
-const ACTIVITY_COPY: Record<string, string> = {
-  POINTS_PENDING: "Points pending",
+const ACTIVITY_KEYS: Record<string, MessageKey> = {
+  POINTS_PENDING: "loyalty.text.pointsPending",
   /** Sent for a vested earn. */
-  POINTS_AVAILABLE: "Points available",
-  POINTS_EARNED: "Points earned",
-  POINTS_ADJUSTMENT: "Points adjustment",
-  POINTS_RESERVED: "Points reserved",
-  POINTS_RELEASED: "Points released",
-  POINTS_REDEEMED: "Points redeemed",
-  POINTS_EXPIRED: "Points expired",
-  REFUND_ADJUSTMENT: "Refund adjustment",
-  POINTS_ADJUSTED_AFTER_REFUND: "Points adjusted after refund",
-  REWARD_POINTS_RETURNED: "Reward points returned",
-  POINTS_RETURNED: "Reward points returned",
-  REDEMPTION_RETURN: "Reward points returned",
-  REDEMPTION_REFUND: "Reward points returned",
-  REDEMPTION_REVERSAL: "Reward points returned",
-  EARN_REVERSAL: "Points adjusted after refund",
-  DEBT_REPAYMENT: "Points applied to previous adjustment",
-  POINTS_APPLIED_TO_ADJUSTMENT: "Points applied to previous adjustment",
-  MANUAL_CREDIT: "Manual points credit",
-  MANUAL_DEBIT: "Manual points adjustment",
-  CUSTOMER_CARE: "Customer care points",
-  CUSTOMER_CARE_POINTS: "Customer care points",
+  POINTS_AVAILABLE: "loyalty.text.pointsAvailable",
+  POINTS_EARNED: "loyalty.text.pointsEarned",
+  POINTS_ADJUSTMENT: "loyalty.text.pointsAdjustment",
+  POINTS_RESERVED: "loyalty.text.pointsReserved",
+  POINTS_RELEASED: "loyalty.text.pointsReleased",
+  POINTS_REDEEMED: "loyalty.text.pointsRedeemed",
+  POINTS_EXPIRED: "loyalty.text.pointsExpired",
+  REFUND_ADJUSTMENT: "loyalty.text.refundAdjustment",
+  POINTS_ADJUSTED_AFTER_REFUND: "loyalty.text.adjustedAfterRefund",
+  REWARD_POINTS_RETURNED: "loyalty.text.returned",
+  POINTS_RETURNED: "loyalty.text.returned",
+  REDEMPTION_RETURN: "loyalty.text.returned",
+  REDEMPTION_REFUND: "loyalty.text.returned",
+  REDEMPTION_REVERSAL: "loyalty.text.returned",
+  EARN_REVERSAL: "loyalty.text.adjustedAfterRefund",
+  DEBT_REPAYMENT: "loyalty.text.appliedToAdjustment",
+  POINTS_APPLIED_TO_ADJUSTMENT: "loyalty.text.appliedToAdjustment",
+  MANUAL_CREDIT: "loyalty.text.manualCredit",
+  MANUAL_DEBIT: "loyalty.text.manualDebit",
+  CUSTOMER_CARE: "loyalty.text.customerCare",
+  CUSTOMER_CARE_POINTS: "loyalty.text.customerCare",
   /** UAE-G659: the yearly birthday-month points. */
-  POINTS_BIRTHDAY_BONUS: "Birthday bonus",
+  POINTS_BIRTHDAY_BONUS: "loyalty.text.birthdayBonus",
 };
 
-/** Server lifecycle state keys. Pending and Available stay explicit words. */
-const ACTIVITY_STATE_COPY: Record<string, LoyaltyActivityState> = {
-  PENDING: "Pending",
-  AVAILABLE: "Available",
-  EXPIRED: "Expired",
-};
+/** Server lifecycle states shown next to a row. */
+const ACTIVITY_STATES: ReadonlySet<string> = new Set<LoyaltyActivityState>(["PENDING", "AVAILABLE", "EXPIRED"]);
+
 
 /** Reasons that mean loyalty is live but earning is switched off. */
 const EARNING_DISABLED_REASONS = new Set(["EARNING_DISABLED"]);
@@ -331,6 +319,11 @@ function readMoney(source: Record<string, unknown>, keys: string[]): number | nu
     if (amount != null) return amount;
   }
   return null;
+}
+
+/** A sentence the server wrote for the shopper, as a view model's wording. */
+function serverText(text: string | null): Wording | null {
+  return text ? { text } : null;
 }
 
 function readText(source: Record<string, unknown>, keys: string[]): string | null {
@@ -392,10 +385,13 @@ export function readLoyaltyWallet(raw: unknown): LoyaltyWalletView {
   return {
     availability: disabled ? "DISABLED" : "ACTIVE",
     unavailableMessage: disabled
-      ? backendMessage ??
-        (historical ? OPERATIONS_COPY[reason] ?? OPERATIONS_UNAVAILABLE_MARKET : null) ??
-        UNAVAILABLE_COPY[reason] ??
-        DEFAULT_UNAVAILABLE
+      ? backendMessage
+        ? { text: backendMessage }
+        : {
+            key: historical
+              ? OPERATIONS_KEYS[reason] ?? "loyalty.text.operationsUnavailableMarket"
+              : UNAVAILABLE_KEYS[reason] ?? "loyalty.text.marketUnavailable",
+          }
       : null,
     member,
     hasServerWallet,
@@ -415,10 +411,10 @@ export function readLoyaltyWallet(raw: unknown): LoyaltyWalletView {
         : readMoney(equivalent, ["available", "amount", "value"]) ??
           readMoney(wallet, ["availableValue", "monetaryEquivalent", "worth"]),
     debtPoints: Math.max(0, readPoints(pointsSource, ["debtPoints", "debt"])),
-    debtLabel:
+    debtLabel: serverText(
       readText(wallet, ["debtLabel", "debtMessage", "customerDebtMessage"]) ??
-      readText(row, ["debtLabel", "debtMessage", "customerDebtMessage"]) ??
-      (readPoints(pointsSource, ["debtPoints", "debt"]) > 0 ? DEFAULT_DEBT_COPY : null),
+        readText(row, ["debtLabel", "debtMessage", "customerDebtMessage"]),
+    ) ?? (readPoints(pointsSource, ["debtPoints", "debt"]) > 0 ? DEBT_WORDING : null),
     tier: readLoyaltyTier(row),
     omnichannel: readOmnichannelLoyalty(row.omnichannel),
     birthdayBonus: disabled ? null : readBirthdayBonus(row.birthdayBonus),
@@ -474,8 +470,8 @@ function tierHistoryList(raw: unknown): unknown[] {
   return [];
 }
 
-function tierHistoryLabel(reason: string): string {
-  return TIER_HISTORY_COPY[reason] ?? "Tier update";
+function tierHistoryLabel(reason: string): MessageKey {
+  return TIER_HISTORY_KEYS[reason] ?? "loyalty.text.tierUpdate";
 }
 
 export function readLoyaltyTierHistory(raw: unknown): LoyaltyTierHistoryView[] {
@@ -563,12 +559,12 @@ function activityDetail(
   return { detail: null, orderNumber: readText(row, ["orderNumber"]), amount };
 }
 
-function activityCopy(presentationKey: string, points: number | null): string | null {
+function activityKey(presentationKey: string, points: number | null): MessageKey | null {
   if (presentationKey === "REFUND_ADJUSTMENT") {
-    if (points != null && points > 0) return "Reward points returned";
-    if (points != null && points < 0) return "Points adjusted after refund";
+    if (points != null && points > 0) return "loyalty.text.returned";
+    if (points != null && points < 0) return "loyalty.text.adjustedAfterRefund";
   }
-  return ACTIVITY_COPY[presentationKey] ?? null;
+  return ACTIVITY_KEYS[presentationKey] ?? null;
 }
 
 /**
@@ -642,10 +638,10 @@ export function readLoyaltyTransactions(raw: unknown): LoyaltyTransactionView[] 
     // sign is never decided here from the activity's name.
     const points =
       readNumber(row.points) ?? readNumber(row.pointsDelta) ?? readNumber(row.pointDelta);
-    const label =
-      readText(row, ["label", "displayLabel", "title", "description"]) ??
-      activityCopy(presentationKey, points) ??
-      "Reward activity";
+    const own = readText(row, ["label", "displayLabel", "title", "description"]);
+    const label: Wording = own
+      ? { text: own }
+      : { key: activityKey(presentationKey, points) ?? "loyalty.text.activity" };
     const id = readText(row, ["id"]) ?? `activity-${index}`;
     const stateKey = typeof row.state === "string" ? row.state.trim().toUpperCase() : "";
     return [
@@ -656,7 +652,7 @@ export function readLoyaltyTransactions(raw: unknown): LoyaltyTransactionView[] 
         label,
         ...activityDetail(row, presentationKey),
         points,
-        state: ACTIVITY_STATE_COPY[stateKey] ?? null,
+        state: ACTIVITY_STATES.has(stateKey) ? (stateKey as LoyaltyActivityState) : null,
       },
     ];
   });

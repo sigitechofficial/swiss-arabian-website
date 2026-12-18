@@ -13,6 +13,7 @@ import type { MarketDelivery } from "@/features/markets/utils/marketMerchSetting
 import { useResetOnChange } from "@/hooks/useResetOnChange";
 import type { CartLine } from "@/stores/useCartStore";
 import { useUiStore } from "@/stores/useUiStore";
+import { useReviewsCopy } from "@/features/catalog/i18n/reviewsCopy";
 import { useSapilCopy } from "../../i18n/SapilCopy";
 import { QuantityStepper, Stars } from "../../ui";
 import { buttonClass } from "../../ui/Button";
@@ -74,6 +75,7 @@ export function PdpBuyBox({
   share?: { url: string; image?: string | null } | null;
 }) {
   const t = useSapilCopy();
+  const reviewsCopy = useReviewsCopy();
   const purchase = useProductPurchase(product, cartLine);
   const setCartOpen = useUiStore((s) => s.setCartOpen);
   const [status, setStatus] = useState("");
@@ -123,7 +125,7 @@ export function PdpBuyBox({
       </h1>
       {showReviewRating && reviewSummary ? (
         <div className="flex items-center gap-[10px] text-[15px]">
-          <Stars rating={reviewSummary.averageRating} size={18} />
+          <Stars rating={reviewSummary.averageRating} label={reviewsCopy.rated(reviewSummary.averageRating)} size={18} />
           <b>{reviewSummary.averageRating.toFixed(1)}</b>
           <a href="#reviews" className="underline underline-offset-[3px]">
             {t("product.reviewsCount", { count: reviewSummary.reviewCount })}

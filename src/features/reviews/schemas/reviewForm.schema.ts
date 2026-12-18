@@ -1,15 +1,16 @@
 import { z } from "zod";
 import type { CreateReviewDto, UpdateReviewDto } from "../types/reviews";
+import { formError } from "@/lib/i18n/formErrors";
 
 export const reviewFormSchema = z.object({
   rating: z
-    .number({ error: "Choose a rating" })
+    .number({ error: formError("formError.chooseRating") })
     .int()
-    .min(1, "Choose a rating")
+    .min(1, formError("formError.chooseRating"))
     .max(5),
-  title: z.string().max(120, "Title is too long"),
-  body: z.string().max(4000, "Review is too long"),
-  displayName: z.string().max(80, "Name is too long"),
+  title: z.string().max(120, formError("formError.titleTooLong")),
+  body: z.string().max(4000, formError("formError.reviewTooLong")),
+  displayName: z.string().max(80, formError("formError.nameTooLong")),
 });
 
 export type ReviewFormValues = z.infer<typeof reviewFormSchema>;

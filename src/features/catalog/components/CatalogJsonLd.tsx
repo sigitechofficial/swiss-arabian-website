@@ -90,7 +90,8 @@ export function productJsonLd(input: {
   /** Approved customer reviews shown on the page (newest first). */
   reviews?: Array<{
     rating: number;
-    author?: string | null;
+    /** The reviewer's shown name; the page passes its own word ("Customer") in its language when there is none. */
+    author: string;
     title?: string | null;
     body?: string | null;
     date?: string | null;
@@ -154,7 +155,7 @@ export function productJsonLd(input: {
       ? reviews.map((r) => ({
           "@type": "Review",
           reviewRating: { "@type": "Rating", ratingValue: r.rating, bestRating: 5, worstRating: 1 },
-          author: { "@type": "Person", name: r.author?.trim() || "Customer" },
+          author: { "@type": "Person", name: r.author.trim() },
           ...(r.title?.trim() ? { name: plainSchemaText(r.title) } : {}),
           ...(plainSchemaText(r.body) ? { reviewBody: plainSchemaText(r.body) } : {}),
           ...(r.date ? { datePublished: r.date.slice(0, 10) } : {}),

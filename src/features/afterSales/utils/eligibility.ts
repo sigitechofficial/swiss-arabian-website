@@ -27,50 +27,17 @@ export function afterSalesShipping(
   return state.progressStep >= 3 ? "SHIPPED" : "NOT_YET";
 }
 
-export const RETURN_REASON_LABELS: Record<string, string> = {
-  DAMAGED_ITEM: "Damaged item",
-  WRONG_ITEM: "Wrong item received",
-  DEFECTIVE_ITEM: "Defective item",
-  SIZE_OR_VARIANT_ISSUE: "Size or variant issue",
-  NOT_AS_DESCRIBED: "Not as described",
-  CUSTOMER_CHANGED_MIND: "Changed my mind",
-  LATE_DELIVERY: "Late delivery",
-  DUPLICATE_ORDER: "Duplicate order",
-  ALLERGY_OR_SAFETY_CONCERN: "Allergy or safety concern",
-  OTHER: "Other",
-};
-
-export const RETURN_RESOLUTION_LABELS: Record<string, string> = {
-  REFUND: "Refund",
-  EXCHANGE: "Exchange",
-  STORE_CREDIT: "Store credit",
-  OTHER: "Other",
-};
-
-export const EXCHANGE_REASON_LABELS: Record<string, string> = {
-  WRONG_ITEM: "Wrong item received",
-  WRONG_VARIANT: "Wrong variant / size",
-  DAMAGED_ITEM: "Damaged item",
-  DEFECTIVE_ITEM: "Defective item",
-  CUSTOMER_PREFERENCE: "Preference change",
-  OTHER: "Other",
-};
-
-export const EXCHANGE_TYPE_LABELS: Record<string, string> = {
-  SAME_ITEM: "Same item",
-  DIFFERENT_VARIANT: "Different variant",
-  DIFFERENT_PRODUCT: "Different product",
-  SIZE_OR_COLOR_CHANGE: "Size or colour change",
-  OTHER: "Other",
-};
-
 export type AfterSalesOptionGroup = "returnReason" | "returnResolution" | "exchangeReason" | "exchangeType";
 
-const OPTION_GROUPS: Record<AfterSalesOptionGroup, Record<string, string>> = {
-  returnReason: RETURN_REASON_LABELS,
-  returnResolution: RETURN_RESOLUTION_LABELS,
-  exchangeReason: EXCHANGE_REASON_LABELS,
-  exchangeType: EXCHANGE_TYPE_LABELS,
+/**
+ * The codes of each group, in display order. Each is worded by `afterSales.<group>.<CODE>` in
+ * `src/messages` (the English lives there only).
+ */
+const OPTION_GROUPS: Record<AfterSalesOptionGroup, readonly string[]> = {
+  returnReason: ["DAMAGED_ITEM", "WRONG_ITEM", "DEFECTIVE_ITEM", "SIZE_OR_VARIANT_ISSUE", "NOT_AS_DESCRIBED", "CUSTOMER_CHANGED_MIND", "LATE_DELIVERY", "DUPLICATE_ORDER", "ALLERGY_OR_SAFETY_CONCERN", "OTHER"],
+  returnResolution: ["REFUND", "EXCHANGE", "STORE_CREDIT", "OTHER"],
+  exchangeReason: ["WRONG_ITEM", "WRONG_VARIANT", "DAMAGED_ITEM", "DEFECTIVE_ITEM", "CUSTOMER_PREFERENCE", "OTHER"],
+  exchangeType: ["SAME_ITEM", "DIFFERENT_VARIANT", "DIFFERENT_PRODUCT", "SIZE_OR_COLOR_CHANGE", "OTHER"],
 };
 
 /** A reason / resolution / exchange type in the translator's language (`afterSales.<group>.<CODE>`). */
@@ -79,13 +46,13 @@ export function afterSalesOptionLabel(
   code: string,
   t: Translator = englishTranslator,
 ): string {
-  if (!(code in OPTION_GROUPS[group])) return code;
+  if (!OPTION_GROUPS[group].includes(code)) return code;
   return t(`afterSales.${group}.${code}` as MessageKey);
 }
 
 /** The codes of a group, in display order. */
 export function afterSalesOptionCodes(group: AfterSalesOptionGroup): string[] {
-  return Object.keys(OPTION_GROUPS[group]);
+  return [...OPTION_GROUPS[group]];
 }
 
 const STATUS_KEY: Record<string, MessageKey> = {

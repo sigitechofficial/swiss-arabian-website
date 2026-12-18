@@ -1,6 +1,6 @@
 "use client";
 
-import { PRIMARY_NAV, type ChromeNavItem } from "@/features/home/constants/chromeNav";
+import type { ChromeNavItem } from "@/features/home/constants/chromeNav";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import { navShell, navShellMinimal, pageContainer } from "@/styles/siteChrome";
 import type { NavbarVariant } from "./types";
@@ -15,11 +15,11 @@ import { NavbarStart } from "./NavbarStart";
 export function NavbarShell({
   chrome,
   variant,
-  items = PRIMARY_NAV,
+  items,
 }: {
   chrome: NavbarChrome;
   variant: NavbarVariant;
-  items?: readonly ChromeNavItem[];
+  items: readonly ChromeNavItem[];
 }) {
   const copy = useShopCopy();
   const showSplitSearch = variant === "split";
