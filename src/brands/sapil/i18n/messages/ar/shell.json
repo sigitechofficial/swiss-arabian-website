@@ -10,10 +10,12 @@
   "account": "تسجيل الدخول وطلباتك",
   "accountLink": "تسجيل الدخول · طلباتك",
   "accountSignedIn": "حسابك وطلباتك",
+  "accountLinkSignedIn": "حسابك · طلباتك",
   "bagLabel": { "zero": "الحقيبة فارغة", "one": "الحقيبة، منتج واحد", "two": "الحقيبة، منتجان", "few": "الحقيبة، {count} منتجات", "many": "الحقيبة، {count} منتجًا", "other": "الحقيبة، {count} منتج" },
   "shopBy": "تسوّق حسب",
   "quickLinks": "روابط سريعة",
   "underPrice": "أقل من {amount}",
+  "freeDeliveryFrom": "توصيل مجاني للطلبات من {amount}",
   "payOnDelivery": "الدفع عند الاستلام",
   "country": "الدولة",
   "language": "اللغة",
@@ -48,5 +50,9 @@
   "unavailableEyebrow": "المتجر غير متاح",
   "unavailableTitle": "نعود",
   "unavailableAccent": "خلال لحظات.",
-  "unavailableLead": "تعذّر تحميل المتجر الآن. يرجى المحاولة بعد قليل."
+  "unavailableLead": "تعذّر تحميل المتجر الآن. يرجى المحاولة بعد قليل.",
+  "searchRecent": "عمليات البحث الأخيرة",
+  "searchPopular": "الأكثر رواجًا الآن",
+  "searchNewIn": "وصل حديثًا",
+  "searchSeeAll": "عرض الكل"
 }
