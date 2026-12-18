@@ -1160,6 +1160,7 @@
       "fromWord",
       "shopAll",
       "addHero",
+      "addHeroPlain",
       "signatureNotes",
       "collectionCampaignAlt",
       "filterFor",
