@@ -1,6 +1,10 @@
 import { MediaImage } from "@/components/ui/MediaImage";
 import { LocaleLink } from "@/lib/i18n/LocaleLink";
 import { routeTranslator } from "@/lib/i18n/routeLocale";
+import { serverLocaleConfig } from "@/lib/i18n/serverLocaleConfig";
+import { withLocalePrefix } from "@/lib/i18n/localePath";
+import { sharedAddressMarketCode } from "@/lib/seo/serverMarket";
+import { localizeArticleLinks } from "../utils/articleLinks";
 import { languageNameIn } from "@/lib/i18n/locales";
 import { CatalogEmptyState } from "@/features/catalog/components/CatalogEmptyState";
 import type { BlogArticleDetail } from "../data/blogContent";
@@ -27,6 +31,9 @@ export async function BlogArticlePageView({
   share?: ArticleShare | null;
 }) {
   const { t, locale } = await routeTranslator();
+  // Links inside the article follow this page's language and market (G1147).
+  const [config, sharedMarket] = await Promise.all([serverLocaleConfig(), sharedAddressMarketCode()]);
+  const pagePath = `${sharedMarket ? `/~${sharedMarket}` : ""}${withLocalePrefix(`/blog/${article?.slug ?? ""}`, locale, config)}`;
 
   if (!article) {
     return <CatalogEmptyState title={t("blog.notFound.title")} description={t("blog.notFound.body")} />;
@@ -129,7 +136,7 @@ export async function BlogArticlePageView({
                   <div
                     key={key}
                     className={`${index === 0 ? "" : "mt-6"} site-page-body text-body leading-[1.85] text-sa-primary sm:text-title-sm [&_img]:h-auto [&_img]:max-w-full`}
-                    dangerouslySetInnerHTML={{ __html: responsiveArticleHtml(block.html) }}
+                    dangerouslySetInnerHTML={{ __html: responsiveArticleHtml(localizeArticleLinks(block.html, pagePath, config)) }}
                   />
                 );
               default:

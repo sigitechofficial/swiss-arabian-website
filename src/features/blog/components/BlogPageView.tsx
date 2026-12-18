@@ -1,4 +1,4 @@
-import { Reveal, InViewItem } from "@/components/motion";
+import { InViewItem } from "@/components/motion";
 import { MediaImage } from "@/components/ui/MediaImage";
 import { LocaleLink } from "@/lib/i18n/LocaleLink";
 import { routeTranslator } from "@/lib/i18n/routeLocale";
@@ -89,8 +89,6 @@ export async function BlogPageView(props: BlogListPage) {
         ) : null}
       </section>
 
-      <Reveal>
-      </Reveal>
     </div>
   );
 }

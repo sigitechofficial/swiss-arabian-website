@@ -6,6 +6,9 @@ import { languageNameIn } from "@/lib/i18n/locales";
 import type { ArticleShare, BlogArticleDetail } from "@/features/blog/data/blogContent";
 import { articleDate } from "@/features/blog/utils/blogDates";
 import { responsiveArticleHtml } from "@/features/blog/utils/articleImages";
+import { localizeArticleLinks } from "@/features/blog/utils/articleLinks";
+import { usePathname } from "next/navigation";
+import { useLocaleConfig } from "@/lib/i18n/ShopLocaleProvider";
 import { PdpShare } from "../../components/product-page/PdpShare";
 import { useSapilCopy } from "../../i18n/SapilCopy";
 import { Breadcrumbs, Button, EYEBROW, SectionHead, Wrap, cx } from "../../ui";
@@ -28,6 +31,9 @@ export function SapilBlogArticlePage({
 }) {
   const t = useSapilCopy();
   const locale = useShopLocale();
+  // Links inside the article follow this page's language and market (G1147).
+  const pagePath = usePathname() ?? "/";
+  const localeConfig = useLocaleConfig();
 
   if (!article) {
     return (
@@ -153,7 +159,7 @@ export function SapilBlogArticlePage({
                   <div
                     key={key}
                     className="[&>*+*]:mt-[1em] [&_img]:h-auto [&_img]:max-w-full [&_img]:rounded-[16px]"
-                    dangerouslySetInnerHTML={{ __html: responsiveArticleHtml(block.html) }}
+                    dangerouslySetInnerHTML={{ __html: responsiveArticleHtml(localizeArticleLinks(block.html, pagePath, localeConfig)) }}
                   />
                 );
               default:

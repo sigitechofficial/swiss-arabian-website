@@ -1,3 +1,5 @@
+import { blogArticleHreflang, marketSites } from "@/lib/seo/marketAlternates";
+import { loadServerMarkets, pageOwnMarketCode } from "@/lib/seo/serverMarket";
 import type { Metadata } from "next";
 import { pageMetadata } from "@/lib/seo/pageSeo";
 import { serverLocaleConfig } from "@/lib/i18n/serverLocaleConfig";
@@ -42,6 +44,9 @@ export async function blogArticleMetadata(article: BlogArticleDetail): Promise<M
     if (path && locale) languages[locale] = path;
   }
   const defaultVersion = languages[config.defaultLocale] ?? Object.values(languages)[0];
+  // Published in several markets: hreflang names each market's address (en-AE, en-SA, …),
+  // in the languages the article is written in there (G1149). A fallback page is not named.
+  const acrossMarkets = article.fallback ? null : await articleMarketHreflang(article);
   const original = articlePath(article.slug, article.language, config);
   const feedLocale = localeForLanguage(article.language, config) ?? config.defaultLocale;
   return {
@@ -50,9 +55,11 @@ export async function blogArticleMetadata(article: BlogArticleDetail): Promise<M
       ...metadata.alternates,
       types: { "application/atom+xml": withLocalePrefix("/blog/feed", feedLocale, config) },
       ...(article.fallback && original ? { canonical: original } : {}),
-      ...(Object.keys(languages).length > 1
-        ? { languages: { ...languages, ...(defaultVersion ? { "x-default": defaultVersion } : {}) } }
-        : {}),
+      ...(acrossMarkets
+        ? { languages: acrossMarkets }
+        : Object.keys(languages).length > 1
+          ? { languages: { ...languages, ...(defaultVersion ? { "x-default": defaultVersion } : {}) } }
+          : {}),
     },
     openGraph: {
       ...metadata.openGraph,
@@ -65,6 +72,19 @@ export async function blogArticleMetadata(article: BlogArticleDetail): Promise<M
     },
     ...(article.preview ? { robots: { index: false, follow: false } } : {}),
   };
+}
+
+/** hreflang across the brand's market websites for an article, or null (one market only). */
+async function articleMarketHreflang(article: BlogArticleDetail): Promise<Record<string, string> | null> {
+  const [list, ownZoneCode] = await Promise.all([loadServerMarkets(), pageOwnMarketCode()]);
+  if (!ownZoneCode) return null;
+  return blogArticleHreflang({
+    slug: article.slug,
+    ownZoneCode,
+    defaultZoneCode: list?.brandDefaultMarketCode ?? null,
+    sites: marketSites(list),
+    ownLanguages: article.alternates.map((a) => a.language),
+  });
 }
 
 /** Structured data of an article: BlogPosting with its author and the brand as publisher. */

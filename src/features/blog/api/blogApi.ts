@@ -173,7 +173,11 @@ export async function fetchBlogFeed(input: Market): Promise<BlogPost[]> {
 export function cleanArticleBody(body: ArticleBlock[]): ArticleBlock[] {
   return body.flatMap((block): ArticleBlock[] => {
     if (block.type !== "rich") return [block];
-    const html = sanitizePageHtml(block.html, { demoteH1: true });
-    return html ? [{ type: "rich" as const, html }] : [];
+    // Imported articles carry empty paragraphs as spacing: the page's own spacing replaces them.
+    const html = sanitizePageHtml(block.html, { demoteH1: true }).replace(
+      /<p\b[^>]*>(?:\s|&nbsp;|&#160;|\u00a0|<br\s*\/?>)*<\/p>/gi,
+      "",
+    );
+    return html.trim() ? [{ type: "rich" as const, html }] : [];
   });
 }
