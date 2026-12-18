@@ -107,7 +107,7 @@ describe("AssistantWidget: wording in the chat's language", () => {
     );
     expect(within(panel).getByRole("textbox")).toHaveAttribute(
       "placeholder",
-      "اسأل عن عطر أو التوصيل أو طلبك",
+      "اسأل بلغتك",
     );
     expect(screen.queryByText(/AI advisor\. It can make mistakes/)).toBeNull();
   });

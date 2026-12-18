@@ -20,6 +20,7 @@ vi.mock("@/lib/i18n/LocaleLink", () => ({
 vi.mock("@/features/catalog/api/catalog.service", () => ({ fetchProductBySlug: vi.fn() }));
 vi.mock("@/lib/api/apiClient", () => ({ apiPost: vi.fn() }));
 
+// An old saved chat (or an older server) may still send a "why it fits" line on a card.
 const card = (id: string, fit?: string): AssistantCard => ({
   productId: id,
   slug: id,
@@ -27,7 +28,7 @@ const card = (id: string, fit?: string): AssistantCard => ({
   image: null,
   shortDescription: null,
   priceSummary: { price: 250, currencyCode: "AED", hasValidPrice: true },
-  ...(fit ? { fit } : {}),
+  ...(fit ? ({ fit } as Partial<AssistantCard>) : {}),
 });
 
 async function show(cards: AssistantCard[]) {
@@ -55,18 +56,17 @@ async function show(cards: AssistantCard[]) {
   await waitFor(() => expect(document.querySelector("[data-assistant-cards]")).not.toBeNull());
 }
 
-/** UAE-G70: each product says why it fits the request, as the server wrote it. */
-describe("why a product fits", () => {
-  it("a card shows its fit line; a card without one shows none", async () => {
+/** No "why it fits" tag under a product ("Within your AED 400", "Amber, as you asked"): the cards show none. */
+describe("no fit tag on product cards", () => {
+  it("a card shows no fit line, even when one is sent", async () => {
     await show([card("p1", "Oud, as you asked · Within your AED 400.00"), card("p2")]);
-    const lines = [...document.querySelectorAll("[data-assistant-fit]")].map((el) => el.textContent);
-    expect(lines).toEqual(["Oud, as you asked · Within your AED 400.00"]);
+    expect(document.querySelectorAll("[data-assistant-fit]")).toHaveLength(0);
+    expect(screen.queryByText(/as you asked|Within your/)).toBeNull();
   });
 
-  it("a ranked list shows it too", async () => {
-    await show(Array.from({ length: 8 }, (_, i) => card(`p${i}`, i === 0 ? "Made for evenings" : undefined)));
+  it("a ranked list shows none either", async () => {
+    await show(Array.from({ length: 8 }, (_, i) => card(`p${i}`, i === 0 ? "Within your AED 99.00" : undefined)));
     expect(document.querySelector("[data-assistant-ranked]")).not.toBeNull();
-    const lines = [...document.querySelectorAll("[data-assistant-fit]")].map((el) => el.textContent);
-    expect(lines).toEqual(["Made for evenings"]);
+    expect(screen.queryByText(/Within your/)).toBeNull();
   });
 });
