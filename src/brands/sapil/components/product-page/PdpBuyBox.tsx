@@ -135,7 +135,7 @@ export function PdpBuyBox({
       ) : null}
       <div className="flex items-center flex-wrap gap-[14px] mt-[16px] mb-[14px]">
         {/* This shopper's price: list, markdown and automatic discount by the one rule (D56). */}
-        <span className="text-[34px] font-[700] tracking-[-.02em] tabular-nums" data-display-price={displayPrice?.source}>
+        <span className="text-[34px] font-[700] tracking-[-.02em] tabular-nums" data-display-price={displayPrice?.pending ? undefined : displayPrice?.source}>
           {displayPrice?.pending ? (
             <PendingPrice text={money(displayPrice.now)} />
           ) : displayPrice ? (
