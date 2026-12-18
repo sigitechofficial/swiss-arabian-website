@@ -185,7 +185,8 @@ export function ProductCard({
             ))}
           </div>
         )}
-        <H className="sapil-h m-0 mb-[6px] font-sapil-sans font-[400] text-[16px] leading-[1] tracking-[-.6px] text-sapil-ink max-749:text-[14px]">
+        {/* The name at 18px (16px on phones), was 16/14px: too small under the card (owner 2026-12-18). */}
+        <H className="sapil-h m-0 mb-[6px] font-sapil-sans font-[500] text-[18px] leading-[1] tracking-[-.4px] text-sapil-ink max-749:text-[16px]">
           <LinkComponent href={href} className="leading-[1.3] hover:text-sapil-accent">
             {name}
           </LinkComponent>
