@@ -436,6 +436,34 @@ describe("gift with purchase", () => {
     expect(screen.getByText("Free gift included")).toBeInTheDocument();
   });
 
+  // QA 18 Dec: a "choose your gift" offer the shopper skipped gave no gift, yet the order page said
+  // "Free gift included". The order's own lines decide.
+  it("says a gift is included only when a gift line is on the order", () => {
+    const offered = {
+      v: 1,
+      applied: [
+        {
+          code: "GWP_CHOICE",
+          type: "GIFT_WITH_PURCHASE",
+          giftSelectionMode: "CUSTOMER_CHOICE",
+          giftItems: [],
+          giftOptions: [{ sku: "ZAHRA", quantity: 1 }, { sku: "OUD", quantity: 1 }],
+        },
+      ],
+    };
+    const { rerender } = render(
+      <HistoricalGiftNote className="note" snapshot={offered} lines={[{ isGift: false }]} />,
+    );
+    expect(screen.queryByText("Free gift included")).not.toBeInTheDocument();
+    // A gift line on the order (and an older answer without isGift that names the given gift).
+    rerender(
+      <HistoricalGiftNote className="note" snapshot={offered} lines={[{ isGift: false }, { isGift: true }]} />,
+    );
+    expect(screen.getByText("Free gift included")).toBeInTheDocument();
+    rerender(<HistoricalGiftNote className="note" snapshot={offered} lines={[{}]} />);
+    expect(screen.queryByText("Free gift included")).not.toBeInTheDocument();
+  });
+
   // Tester 2026-12-12: an earned gift that is out of stock vanished with no word. The quote
   // rejects it with its own reason (nothing is given); the shop says the gift is unavailable.
   it("tells the shopper an earned gift is out of stock", () => {
