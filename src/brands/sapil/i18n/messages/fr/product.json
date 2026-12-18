@@ -1,0 +1,8 @@
+{
+  "share": "Partager",
+  "shareOn": "Partager sur {network} (s’ouvre dans un nouvel onglet)",
+  "shareNative": "Partager",
+  "shareCopy": "Copier le lien",
+  "shareCopied": "Lien copié.",
+  "shareCopyFailed": "Impossible de copier le lien."
+}

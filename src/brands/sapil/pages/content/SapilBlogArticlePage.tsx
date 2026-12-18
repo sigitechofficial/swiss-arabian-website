@@ -98,8 +98,9 @@ export function SapilBlogArticlePage({
         </header>
         {article.heroImage ? (
           <Wrap>
-            <div className="relative aspect-[16/7] rounded-[32px] overflow-hidden bg-sapil-sand max-900:aspect-[4/3] max-900:rounded-[24px]">
-              <MediaImage src={article.heroImage} alt={article.heroImageAlt} fill preload sizes="(max-width: 1440px) 100vw, 1440px" className="object-cover" />
+            {/* The picture is shown whole: covers can carry words and a logo (decision D26). */}
+            <div className="relative aspect-[3/2] rounded-[32px] overflow-hidden bg-sapil-sand max-900:rounded-[24px]">
+              <MediaImage src={article.heroImage} alt={article.heroImageAlt} fill preload sizes="(max-width: 1440px) 100vw, 1440px" className="object-contain" />
             </div>
           </Wrap>
         ) : null}

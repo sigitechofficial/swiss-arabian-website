@@ -10,30 +10,40 @@ type BlogArticleHeroProps = {
   lang?: string;
 };
 
-/** Figma Page Hero — overlay + live text (915:7181). The cover is the page's largest picture: loaded first. */
+/**
+ * The article's head: section, title and summary on the page colour, then the cover shown whole.
+ * Swiss Arabian covers are brand graphics with the logo and words inside the picture, in 4:3, 3:2
+ * and 16:9, so the cover is never cropped or put behind text (decision D26). The frame keeps one
+ * shape so nothing moves while the picture loads; the cover is the page's largest picture and
+ * loads first.
+ */
 export function BlogArticleHero({ image, imageAlt, eyebrow, title, subtitle, lang }: BlogArticleHeroProps) {
   return (
-    <section
-      lang={lang}
-      className="relative flex min-h-[300px] w-full flex-col items-center justify-center gap-3 overflow-hidden px-4 py-10 sm:min-h-[360px] sm:gap-4 lg:min-h-[420px]"
-    >
+    <header lang={lang} className="w-full">
+      <div className="mx-auto flex max-w-[900px] flex-col items-center gap-3 px-4 pt-10 pb-6 text-center sm:gap-4 sm:pt-14 sm:pb-8">
+        {eyebrow ? (
+          <p className="text-caption font-semibold uppercase tracking-[0.36em] text-terra sm:tracking-[0.42em]">{eyebrow}</p>
+        ) : null}
+        <h1 className="font-sans text-[clamp(1.5rem,4.2vw,2.75rem)] font-normal leading-tight tracking-[0.04em] text-sa-primary">
+          {title}
+        </h1>
+        {subtitle ? <p className="max-w-[720px] text-label leading-[1.6] text-sa-muted sm:text-body">{subtitle}</p> : null}
+      </div>
       {image ? (
-        <MediaImage src={image} alt={imageAlt} fill preload quality={75} className="object-cover object-center" sizes="100vw" />
-      ) : (
-        <div className="absolute inset-0 bg-sa-primary" aria-hidden />
-      )}
-      <div className="absolute inset-0 bg-[rgba(44,36,29,0.62)]" aria-hidden />
-      {eyebrow ? (
-        <p className="relative z-[1] text-center text-caption font-semibold uppercase tracking-[0.36em] text-gold-light sm:tracking-[0.42em]">
-          {eyebrow}
-        </p>
+        <figure className="mx-auto w-full max-w-[1080px] px-4 sm:px-6">
+          <div className="relative aspect-[3/2] w-full overflow-hidden bg-sa-surface">
+            <MediaImage
+              src={image}
+              alt={imageAlt}
+              fill
+              preload
+              quality={80}
+              className="object-contain"
+              sizes="(max-width: 1080px) 100vw, 1080px"
+            />
+          </div>
+        </figure>
       ) : null}
-      <h1 className="relative z-[1] max-w-[min(90vw,1000px)] text-center font-sans text-[clamp(1.35rem,4.2vw,3rem)] font-normal uppercase leading-tight tracking-[0.12em] text-white sm:tracking-[0.18em]">
-        {title}
-      </h1>
-      {subtitle ? (
-        <p className="relative z-[1] max-w-[720px] text-center text-label leading-[1.6] text-white/85 sm:text-body">{subtitle}</p>
-      ) : null}
-    </section>
+    </header>
   );
 }
