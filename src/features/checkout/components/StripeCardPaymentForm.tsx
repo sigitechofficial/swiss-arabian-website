@@ -1,6 +1,7 @@
 "use client";
 
 import { PaymentFormLoading, PaymentLoadingSpinner } from "./PaymentFormLoading";
+import type { StripeFormRounds } from "../hooks/useStripeFormRounds";
 import { useFailureToast } from "@/components/ui/Toaster";
 import {
   ExpressCheckoutElement,
@@ -69,6 +70,7 @@ export function StripeCardPaymentForm({
   phone,
   country,
   onNeedOrder,
+  rounds,
   cancelHref = "/checkout/payment/cancel",
 }: {
   orderId: string;
@@ -77,6 +79,8 @@ export function StripeCardPaymentForm({
   phone?: string | null;
   country?: string | null;
   onNeedOrder?: () => void;
+  /** Try again / automatic retries of this form (useStripeFormRounds). */
+  rounds?: StripeFormRounds;
   cancelHref?: string;
 }) {
   const t = useShopCopy();
@@ -87,6 +91,7 @@ export function StripeCardPaymentForm({
     phone,
     country,
     onNeedOrder,
+    rounds,
   });
   const { checkoutState, ready, loadFailed, phase } = pay;
   const errorMsg = pay.error ? stripePayErrorText(pay.error, t) : null;
@@ -133,6 +138,14 @@ export function StripeCardPaymentForm({
                   ),
                 }}
               />
+              {pay.retry ? (
+                <>
+                  {" "}
+                  <button type="button" className="text-label underline underline-offset-4" onClick={pay.retry}>
+                    {t("tryAgain")}
+                  </button>
+                </>
+              ) : null}
             </p>
           ) : null}
 

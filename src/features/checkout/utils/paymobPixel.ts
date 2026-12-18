@@ -99,3 +99,40 @@ export function loadPaymobPixel(): { promise: Promise<void>; cancel: () => void 
   });
   return { promise, cancel: () => stop() };
 }
+
+/**
+ * What Pixel 1.2.10 keeps per form (read from its source; the release is pinned, PAYMOB_PIXEL_VERSION):
+ * `Pixel._instances[elementId]` with `_error` (its intention request was refused: it then draws its
+ * own English error box) and `_root` (the React root it drew into our element).
+ */
+type PixelInstanceInternals = { _error?: unknown; _root?: { unmount?: () => void } | null };
+type PixelInternals = { _instances?: Record<string, PixelInstanceInternals | undefined> };
+
+function pixelInstance(elementId: string): PixelInstanceInternals | undefined {
+  if (typeof window === "undefined" || !window.Pixel) return undefined;
+  return (window.Pixel as unknown as PixelInternals)._instances?.[elementId];
+}
+
+/** Pixel's own failure for this form (its request for the payment was refused), or null. */
+export function paymobPixelError(elementId: string): string | null {
+  const error = pixelInstance(elementId)?._error;
+  return error ? String(error) : null;
+}
+
+/**
+ * Takes the form in `elementId` down: unmounts Pixel's React root (its listeners, `payFromOutside`
+ * included, go with it), forgets the instance and empties the element. Before, a retry only
+ * emptied the element and the old form's root stayed alive behind the new one.
+ */
+export function disposePaymobPixel(elementId: string): void {
+  if (typeof window === "undefined") return;
+  const instance = pixelInstance(elementId);
+  try {
+    instance?._root?.unmount?.();
+  } catch {
+    // Already gone: nothing to take down.
+  }
+  const instances = (window.Pixel as unknown as PixelInternals | undefined)?._instances;
+  if (instances && instances[elementId] === instance) delete instances[elementId];
+  document.getElementById(elementId)?.replaceChildren();
+}

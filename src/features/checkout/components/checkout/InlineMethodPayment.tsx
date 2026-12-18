@@ -12,6 +12,7 @@ import { stripeCheckoutElementsOptions } from "../../utils/stripeCheckoutAppeara
 import { submitCheckoutForm, useInlinePaymobCard } from "../../hooks/useInlinePaymobCard";
 import { StripeCardPaymentForm, StripeWalletPaymentForm } from "../StripeCardPaymentForm";
 import { usePaymobThreeDsModal } from "../PaymobThreeDsModal";
+import { useStripeFormRounds } from "../../hooks/useStripeFormRounds";
 
 /** Swiss Arabian's look for the Paymob Pixel card fields. */
 const PAYMOB_INLINE_STYLE = {
@@ -67,12 +68,14 @@ export function InlineMethodPayment({
       }),
     [session.clientSecret, email, phone, name, country],
   );
+  const stripeRounds = useStripeFormRounds(session.provider === "stripe" ? session.publishableKey : null);
 
   if (session.provider === "stripe" && session.publishableKey) {
     return (
       <>
       <ReopenedNote session={session} />
-      <CheckoutElementsProvider stripe={getStripe(session.publishableKey)} options={stripeOptions}>
+      {/* A new round (Try again, automatic retry) mounts a fresh provider with a freshly loaded Stripe.js. */}
+      <CheckoutElementsProvider key={stripeRounds.key} stripe={getStripe(session.publishableKey)} options={stripeOptions}>
         {surface === "apple_pay" || surface === "google_pay" ? (
           <StripeWalletPaymentForm
             orderId={session.orderId}
@@ -90,6 +93,7 @@ export function InlineMethodPayment({
             phone={phone}
             country={country}
             onNeedOrder={submitCheckoutForm}
+            rounds={stripeRounds}
           />
         )}
       </CheckoutElementsProvider>

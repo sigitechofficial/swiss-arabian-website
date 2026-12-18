@@ -301,6 +301,7 @@ export function CheckoutPageView() {
                     currency={currency}
                     inlinePayment={checkout.inlinePayment}
                     inlineFormFailed={checkout.inlineFormFailed}
+                    inlineFormIssue={checkout.inlineFormIssue}
                     onRetryInlineForm={checkout.retryInlineForm}
                     shopperEmail={email}
                     shopperName={shipping.fullName}

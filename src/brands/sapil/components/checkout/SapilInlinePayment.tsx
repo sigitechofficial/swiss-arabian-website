@@ -16,6 +16,7 @@ import { useStripeCardPayment } from "@/features/checkout/hooks/useStripeCardPay
 import { useStripeWalletPayment } from "@/features/checkout/hooks/useStripeWalletPayment";
 import { useWalletButton } from "@/features/checkout/hooks/useWalletButton";
 import { useTabbyCheckoutCard } from "@/features/checkout/hooks/useTabbyCheckoutCard";
+import { useStripeFormRounds, type StripeFormRounds } from "@/features/checkout/hooks/useStripeFormRounds";
 import type { InlinePaymentSession } from "@/features/checkout/utils/startPayment";
 import { stripeCheckoutElementsOptions } from "@/features/checkout/utils/stripeCheckoutAppearance";
 import type { TabbyLang, TabbySnippetConfig } from "@/features/checkout/utils/tabby";
@@ -73,9 +74,19 @@ function Status({ children }: { children: string }) {
 
 /* ------------------------------------------------------------------ Stripe */
 
-function SapilStripeInlineCard({ orderId, contact, payLabel }: { orderId: string; contact: Contact; payLabel: string }) {
+function SapilStripeInlineCard({
+  orderId,
+  contact,
+  payLabel,
+  rounds,
+}: {
+  orderId: string;
+  contact: Contact;
+  payLabel: string;
+  rounds: StripeFormRounds;
+}) {
   const t = useSapilCopy();
-  const pay = useStripeCardPayment({ orderId, ...contact, onNeedOrder: submitCheckoutForm });
+  const pay = useStripeCardPayment({ orderId, ...contact, onNeedOrder: submitCheckoutForm, rounds });
   // U115: a failed action is also a toast (the line on the page stays).
   useFailureToast(pay.error ? sapilStripeErrorText(t, pay.error, { inline: true }) : null, { inline: true });
 
@@ -104,7 +115,16 @@ function SapilStripeInlineCard({ orderId, contact, payLabel }: { orderId: string
       {!pay.ready && !pay.loadFailed && !pay.sessionError ? (
         <PaymentFormLoading palette={SAPIL_PAYMENT_LOADING} kind="card" label={t("checkout.cardFormLoading")} />
       ) : null}
-      {pay.loadFailed ? <ErrorNote>{t("checkout.cardFormFailed")}</ErrorNote> : null}
+      {pay.loadFailed ? (
+        <div className="flex flex-col items-start gap-[6px]">
+          <ErrorNote>{t("checkout.cardFormFailed")}</ErrorNote>
+          {pay.retry ? (
+            <button type="button" onClick={pay.retry} className={cx(buttonClass("link"), "!text-[13px]")}>
+              {t("checkout.tryAgain")}
+            </button>
+          ) : null}
+        </div>
+      ) : null}
       <div className={pay.ready ? undefined : "min-h-[180px]"}>
         <PaymentElement
           options={{
@@ -241,6 +261,7 @@ export function SapilInlinePayment({
     [session.clientSecret, email, phone, name, country],
   );
   const contact: Contact = { email, name, phone, country };
+  const stripeRounds = useStripeFormRounds(session.provider === "stripe" ? session.publishableKey : null);
 
   // The total changed and the card form was opened again: said once (a typed card isn't lost silently).
   const reopened = session.reopenedForNewTotal ? <Status>{t("checkout.totalChangedReenter")}</Status> : null;
@@ -248,11 +269,17 @@ export function SapilInlinePayment({
     return (
       <>
       {reopened}
-      <CheckoutElementsProvider stripe={getStripe(session.publishableKey)} options={stripeOptions}>
+      {/* A new round (Try again, automatic retry) mounts a fresh provider with a freshly loaded Stripe.js. */}
+      <CheckoutElementsProvider key={stripeRounds.key} stripe={getStripe(session.publishableKey)} options={stripeOptions}>
         {surface === "apple_pay" || surface === "google_pay" ? (
           <SapilStripeInlineWallet orderId={session.orderId} wallet={surface} contact={contact} />
         ) : (
-          <SapilStripeInlineCard orderId={session.orderId} contact={contact} payLabel={payLabel ?? t("checkout.cardPayNow")} />
+          <SapilStripeInlineCard
+            orderId={session.orderId}
+            contact={contact}
+            payLabel={payLabel ?? t("checkout.cardPayNow")}
+            rounds={stripeRounds}
+          />
         )}
       </CheckoutElementsProvider>
       </>

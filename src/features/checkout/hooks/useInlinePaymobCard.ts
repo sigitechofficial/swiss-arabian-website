@@ -2,10 +2,19 @@
 
 import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { pollUntilPaymentSettles } from "../api/orders.service";
-import { loadPaymobPixel, resetPaymobPixel } from "../utils/paymobPixel";
+import { disposePaymobPixel, loadPaymobPixel, paymobPixelError, resetPaymobPixel } from "../utils/paymobPixel";
 import { finishPaidCheckout } from "../utils/paymobThreeDs";
 import { CHECKOUT_FORM_ID } from "../context/WalletOrderPlacement";
 import { setInlineCardFormStatus } from "../utils/inlineCardState";
+import {
+  autoRetryDelay,
+  CARD_FORM_LIMIT_MS,
+  cardFormIssue,
+  reportCardFormEvent,
+  type CardFormIssue,
+  type CardFormIssueReason,
+  type CardFormStage,
+} from "../utils/cardFormIssue";
 
 /**
  * Paymob Pixel card form inside the checkout's payment step. Mounts the SDK
@@ -13,9 +22,14 @@ import { setInlineCardFormStatus } from "../utils/inlineCardState";
  * the checkout's submit places the order, then fires `sa-inline-pay`, which
  * this hook turns into Pixel's `payFromOutside`). When Pixel reports the
  * payment complete, the platform is polled and a paid order opens the
- * confirmation. `failed`: the SDK could not load or start, or is not ready after
- * CARD_FORM_LIMIT_MS (it clears when a late form arrives). `ready`: Pixel's card
- * form has loaded in `elementId` (until then the page shows placeholder fields).
+ * confirmation.
+ *
+ * `ready`: Pixel shows its card frame (watchPixelForm). Until then the page shows our placeholder.
+ * `failed` / `issue`: the form is not there and the shopper is told why, with Try again (owner,
+ * Azure dev 2026-12-18: Pixel's own grey bars stayed for good with nothing said). A failure that is
+ * safe to repeat (the script, starting Pixel, Pixel's own request refused) is repeated by itself
+ * first (CARD_FORM_AUTO_RETRY_MS); past CARD_FORM_LIMIT_MS the message shows whatever is still on
+ * its way, and the load goes on: a late form still appears and the message goes (D217).
  */
 export function useInlinePaymobCard({
   orderId,
@@ -30,36 +44,40 @@ export function useInlinePaymobCard({
   elementId: string;
   customStyle: Record<string, unknown>;
 }) {
-  const [failed, setFailed] = useState(false);
-  // "Try again" after a failed load starts the form again (tester 2026-12-12: a disabled Pay alone
-  // was a dead end).
-  const [attempt, setAttempt] = useState(0);
-  // Which card form has loaded: a new session (another key) is not ready until its own form is.
-  const formKey = `${publicKey ?? ""}|${clientSecret}|${elementId}|${attempt}`;
+  // A round: one load from the start or from the shopper's Try again (tester 2026-12-12: a
+  // disabled Pay alone was a dead end). Inside a round, automatic retries.
+  const [round, setRound] = useState(0);
+  const chainKey = `${publicKey ?? ""}|${clientSecret}|${elementId}|${round}`;
+  const [auto, setAuto] = useState({ chain: chainKey, used: 0 });
+  const autoRetries = auto.chain === chainKey ? auto.used : 0;
+  // Which card form this is: a new session, round or retry is not ready until its own form is.
+  const formKey = `${chainKey}|${autoRetries}`;
   const [readyKey, setReadyKey] = useState<string | null>(null);
-  const mounted = useRef(false);
+  const [failure, setFailure] = useState<PixelFailure | null>(null);
+  const startedAt = useRef(0);
   // SDK callbacks registered in the effect below read the latest values.
   const currentOrderId = useEffectEvent(() => orderId);
   const currentStyle = useEffectEvent(() => customStyle);
 
   useEffect(() => {
+    startedAt.current = Date.now();
+  }, [chainKey]);
+
+  useEffect(() => {
     if (!publicKey) return;
     let cancelled = false;
     let watcher: { disconnect: () => void } | null = null;
-    mounted.current = false;
-    const key = `${publicKey}|${clientSecret}|${elementId}|${attempt}`;
+    const key = `${publicKey}|${clientSecret}|${elementId}|${round}|${autoRetries}`;
+    const fail = (stage: CardFormStage, reason: CardFormIssueReason) => {
+      if (!cancelled) setFailure({ key, stage, reason });
+    };
     const pixelScript = loadPaymobPixel();
     pixelScript.promise
       .then(() => {
-        if (cancelled || !window.Pixel || mounted.current) return;
+        if (cancelled || !window.Pixel) return;
         const host = document.getElementById(elementId);
         if (!host) return;
-        host.replaceChildren();
-        mounted.current = true;
-        // Pixel draws its card form in a frame (inside a shadow root): ready once it has loaded.
-        watcher = watchPixelForm(host, () => {
-          if (!cancelled) setReadyKey(key);
-        });
+        disposePaymobPixel(elementId);
         try {
           new window.Pixel({
             publicKey,
@@ -81,19 +99,25 @@ export function useInlinePaymobCard({
             customStyle: currentStyle(),
           });
         } catch {
-          if (!cancelled) setFailed(true);
+          fail("mount", "mount_failed");
+          return;
         }
+        watcher = watchPixelForm(host, {
+          onReady: () => {
+            if (!cancelled) setReadyKey(key);
+          },
+          error: () => paymobPixelError(elementId),
+          onError: () => fail("provider", "provider_error"),
+        });
       })
-      .catch(() => {
-        if (!cancelled) setFailed(true);
-      });
+      .catch(() => fail("script", "script_failed"));
     return () => {
       cancelled = true;
       watcher?.disconnect();
       pixelScript.cancel();
-      document.getElementById(elementId)?.replaceChildren();
+      disposePaymobPixel(elementId);
     };
-  }, [clientSecret, publicKey, elementId, attempt]);
+  }, [clientSecret, publicKey, elementId, round, autoRetries]);
 
   useEffect(() => {
     function pay(event: Event) {
@@ -106,22 +130,80 @@ export function useInlinePaymobCard({
   }, [orderId]);
 
   const ready = readyKey === formKey;
+  const currentFailure = !ready && failure?.key === formKey ? failure : null;
+  const retryDelay = currentFailure ? autoRetryDelay(autoRetries) : null;
+
+  // A failure of this form: retried by itself while retries are left, else said (and reported).
+  useEffect(() => {
+    if (!currentFailure) return;
+    reportCardFormEvent({
+      provider: "paymob",
+      stage: currentFailure.stage,
+      reason: currentFailure.reason,
+      outcome: retryDelay == null ? "failed" : "retrying",
+      attempt: autoRetries,
+      elapsedMs: Date.now() - startedAt.current,
+    });
+    if (retryDelay == null) return;
+    const timer = window.setTimeout(() => {
+      if (currentFailure.stage === "script") resetPaymobPixel();
+      setAuto({ chain: chainKey, used: autoRetries + 1 });
+    }, retryDelay);
+    return () => window.clearTimeout(timer);
+  }, [currentFailure, retryDelay, autoRetries, chainKey]);
+
   // Still not ready after the limit: say so, with a way on (the form sat on "Loading" for 20 s on
   // dev). The load goes on: a slow script that arrives later still shows the form, and the
   // message goes away (D217: it took 62 s once, and the page stayed "didn't load" for good).
-  // Which form went over the limit: a new form (Try again, another session) starts its own count.
+  // Pixel's own request that never answers (it has no timeout) is started once more.
   const [overLimitKey, setOverLimitKey] = useState<string | null>(null);
+  const overLimit = overLimitKey === chainKey;
+  const onLimit = useEffectEvent(() => {
+    setOverLimitKey(chainKey);
+    const scriptHere = typeof window !== "undefined" && Boolean(window.Pixel);
+    reportCardFormEvent({
+      provider: "paymob",
+      stage: scriptHere ? "frame" : "script",
+      reason: "frame_timeout",
+      outcome: "failed",
+      attempt: autoRetries,
+      elapsedMs: Date.now() - startedAt.current,
+    });
+    // Only Pixel is started again (its own request has no timeout and may hang for good); a
+    // script still downloading is left to finish (D217).
+    if (scriptHere && !currentFailure && autoRetries === 0) setAuto({ chain: chainKey, used: 1 });
+  });
   useEffect(() => {
     if (ready) return;
-    const timer = window.setTimeout(() => setOverLimitKey(formKey), CARD_FORM_LIMIT_MS);
+    const timer = window.setTimeout(onLimit, CARD_FORM_LIMIT_MS);
     return () => window.clearTimeout(timer);
-  }, [ready, formKey]);
-  const shownFailed = !ready && (failed || overLimitKey === formKey);
+  }, [ready, chainKey]);
+
+  // A form that came after a failure or the limit: said in the log too.
+  const onRecovered = useEffectEvent(() => {
+    if (autoRetries === 0 && !overLimit) return;
+    reportCardFormEvent({
+      provider: "paymob",
+      stage: "frame",
+      reason: failure?.reason ?? "frame_timeout",
+      outcome: "recovered",
+      attempt: autoRetries,
+      elapsedMs: Date.now() - startedAt.current,
+    });
+  });
+  useEffect(() => {
+    if (ready) onRecovered();
+  }, [ready]);
+
+  const shownFailed = !ready && ((currentFailure !== null && retryDelay == null) || overLimit);
+  const issue: CardFormIssue | null = shownFailed
+    ? cardFormIssue(currentFailure?.reason ?? failure?.reason ?? "frame_timeout")
+    : null;
   const retry = () => {
     resetPaymobPixel();
-    setFailed(false);
+    setFailure(null);
     setReadyKey(null);
-    setAttempt((n) => n + 1);
+    setRound((n) => n + 1);
   };
   // The page's Pay and the order placement wait for this form (tester HIGH 1, 2026-12-12).
   useEffect(() => {
@@ -129,19 +211,15 @@ export function useInlinePaymobCard({
   }, [shownFailed, ready]);
   useEffect(() => () => setInlineCardFormStatus(null), []);
 
-  return { failed: shownFailed, ready, retry };
+  return { failed: shownFailed, issue, ready, retry };
 }
 
-/**
- * How long the card form may take before the shopper is told it did not load, with Try again and
- * the other ways to pay (tester 2026-12-12). The load itself goes on (D217).
- */
-export const CARD_FORM_LIMIT_MS = 15_000;
+type PixelFailure = { key: string; stage: CardFormStage; reason: CardFormIssueReason };
 
-/** Longest the real card form stays hidden behind the placeholder, whatever the signals say. */
-export const PIXEL_READY_LIMIT_MS = 8000;
-/** A frame found already in place may have loaded before we listened: show it after this. */
-const FRAME_SETTLE_MS = 1500;
+export { CARD_FORM_LIMIT_MS };
+
+/** How often the watcher looks again (Pixel draws inside a shadow root no observer of ours sees). */
+const PIXEL_WATCH_EVERY_MS = 200;
 
 /** The first match in `root` or in any open shadow root under it (Pixel draws in one). */
 function findDeep(root: ParentNode, selector: string): Element | null {
@@ -156,45 +234,54 @@ function findDeep(root: ParentNode, selector: string): Element | null {
   return null;
 }
 
+/** Pixel shows its card frame: it keeps it `display: none` until the frame says it is ready. */
+function frameShown(frame: Element): boolean {
+  if (!frame.isConnected) return false;
+  if (frame instanceof HTMLElement && frame.style.display === "none") return false;
+  return window.getComputedStyle(frame).display !== "none";
+}
+
 /**
- * Calls `onReady` once the card form Pixel adds to `host` has loaded. Pixel (1.2.x) draws the
- * form inside an open shadow root, which neither `host.querySelector` nor a MutationObserver on
- * `host` can see, so this looks through shadow roots and re-checks on a short timer. Ready on the
- * frame's `load`, shortly after the frame appears (its load may have passed already), at once
- * when the form is drawn without a frame, and in any case after PIXEL_READY_LIMIT_MS: the real
- * form must never stay hidden behind the placeholder. Returns a handle to stop watching.
+ * Calls `onReady` once Pixel **shows** its card form in `host`. Pixel (1.2.x) draws inside an open
+ * shadow root (neither `host.querySelector` nor a MutationObserver on `host` sees it), first its
+ * own grey bars, with the card frame added but kept `display: none` until the frame posts
+ * `isIframeLoaded` and the card token exists. So neither the frame being there nor its `load` event
+ * means the shopper can type a card (owner, Azure dev 2026-12-18: our placeholder was taken away on
+ * those, and Pixel's bars stayed for good). Ready: the frame is shown, or a form is drawn without a
+ * frame. `error` (Pixel's own refusal) ends the watch with `onError`. Never ready by a timer: the
+ * caller's limit says it did not load instead. Returns a handle to stop watching.
  */
-export function watchPixelForm(host: HTMLElement, onReady: () => void): { disconnect: () => void } {
+export function watchPixelForm(
+  host: HTMLElement,
+  handlers: { onReady: () => void; error?: () => string | null; onError?: (message: string) => void },
+): { disconnect: () => void } {
   let done = false;
-  let frameSeen = false;
-  const timers: ReturnType<typeof setTimeout>[] = [];
-  const finish = () => {
+  const finish = (then: () => void) => {
     if (done) return;
     done = true;
     stop();
-    onReady();
+    then();
   };
   const check = () => {
     if (done) return;
-    const frame = findDeep(host, "iframe");
-    if (frame) {
-      if (!frameSeen) {
-        frameSeen = true;
-        frame.addEventListener("load", finish, { once: true });
-        timers.push(setTimeout(finish, FRAME_SETTLE_MS));
-      }
+    const message = handlers.error?.();
+    if (message) {
+      finish(() => handlers.onError?.(message));
       return;
     }
-    if (findDeep(host, "input, form")) finish();
+    const frame = findDeep(host, "iframe");
+    if (frame) {
+      if (frameShown(frame)) finish(handlers.onReady);
+      return;
+    }
+    if (findDeep(host, "input, form")) finish(handlers.onReady);
   };
   const observer = new MutationObserver(check);
-  observer.observe(host, { childList: true, subtree: true });
-  const poll = setInterval(check, 200);
-  timers.push(setTimeout(finish, PIXEL_READY_LIMIT_MS));
+  observer.observe(host, { childList: true, subtree: true, attributes: true, attributeFilter: ["style"] });
+  const poll = setInterval(check, PIXEL_WATCH_EVERY_MS);
   function stop() {
     observer.disconnect();
     clearInterval(poll);
-    timers.forEach(clearTimeout);
   }
   check();
   return {
