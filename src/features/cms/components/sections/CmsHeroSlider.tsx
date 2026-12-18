@@ -1,5 +1,6 @@
 "use client";
 
+import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import { LandingHero } from "@/features/home/components/landing/LandingHero";
 import type { HeroSlide } from "@/features/home/constants/heroSlides";
 import type { HeroArtSize } from "@/features/home/components/landing/LandingHero";
@@ -47,12 +48,13 @@ type Props = {
 };
 
 export function CmsHeroSlider({ data, linkContext }: Props) {
+  const t = useShopCopy();
   const slideCta = (s: Slide) => {
     const href = resolveCmsLink(s.link, linkContext);
     if (!href) return null;
     return {
       href,
-      label: s.ctaLabel?.trim() || data.ctaLabel?.trim() || "Shop now",
+      label: s.ctaLabel?.trim() || data.ctaLabel?.trim() || t("cms.hero.shopNow"),
     };
   };
   const slides: HeroSlide[] = (data.slides ?? [])
@@ -106,7 +108,7 @@ export function CmsHeroSlider({ data, linkContext }: Props) {
         primaryHref
           ? {
               href: primaryHref,
-              label: data.ctaLabel?.trim() || "Shop now",
+              label: data.ctaLabel?.trim() || t("cms.hero.shopNow"),
             }
           : null
       }
@@ -114,7 +116,7 @@ export function CmsHeroSlider({ data, linkContext }: Props) {
         secondaryHref
           ? {
               href: secondaryHref,
-              label: data.secondaryCtaLabel?.trim() || "Learn more",
+              label: data.secondaryCtaLabel?.trim() || t("cms.hero.learnMore"),
             }
           : null
       }

@@ -40,7 +40,7 @@ export type SitePageViewProps = {
   page: SitePage;
   contactDetails?: SitePage | null;
   locale: ShopLocale;
-  contactDetailsLabel?: string;
+  contactDetailsLabel: string;
   /**
    * A legal text (terms, privacy, refunds…): a policy, or a page the market names as one of its
    * policies (imported shops keep e.g. /pages/privacy-policy as a page with a policy type).
@@ -97,7 +97,7 @@ export async function sitePageMetadata(
   if (!page) notFound();
   if (preview) {
     return {
-      title: `Preview · ${page.title}`,
+      title: (await getTranslator(locale))("sitePage.previewTitle", { title: page.title }),
       robots: { index: false, follow: false },
     };
   }

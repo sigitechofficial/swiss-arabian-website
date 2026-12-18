@@ -5152,7 +5152,7 @@ export interface paths {
         put?: never;
         /**
          * Public contact / support form
-         * @description Public route — no JWT required. Creates a support ticket with guest/contact metadata only. Does not create a Customer record. Optional orderNumber is stored as a contact hint only (not linked as orderId without proof). Prefer POST /order/:orderNumber/contact with a tracking token to link an order. No email/WhatsApp/SMS/AI is sent.
+         * @description Public route — no JWT required. Creates a support ticket with guest/contact metadata only. Does not create a Customer record. Optional orderNumber is stored as a contact hint only (not linked as orderId without proof). Prefer POST /order/:orderNumber/contact with a tracking token to link an order. An email or a phone number is required so we can reply; the market defaults to the storefront host (an unknown zoneCode is 404 MARKET_NOT_FOUND). The same message from the same sender within 10 minutes returns the existing ticket. A "we received your request" email is sent when an email is given.
          */
         post: operations["StorefrontSupportController_submitContact"];
         delete?: never;

@@ -5,9 +5,11 @@ import { related, relatedGrid, relatedHead, relatedTitle } from "@/styles/pdpChr
 import { pageContainer } from "@/styles/siteChrome";
 import { useRecentlyViewedProducts } from "../hooks/useRecentlyViewedProducts";
 import { useCardOffers } from "../hooks/useCardOffers";
+import { useShopCopy } from "@/lib/i18n/useShopCopy";
 
 /** Swiss Arabian's "Recently viewed" row on the product page (data: useRecentlyViewedProducts). */
 export function RecentlyViewed({ excludeProductId }: { excludeProductId: string }) {
+  const t = useShopCopy();
   const { products, heading } = useRecentlyViewedProducts(excludeProductId);
   const cardOffer = useCardOffers(products.map((product) => product.id));
   if (products.length === 0) return null;
@@ -17,7 +19,7 @@ export function RecentlyViewed({ excludeProductId }: { excludeProductId: string 
       <div className={pageContainer}>
         <div className={relatedHead}>
           <h2 className={relatedTitle} id="recently-viewed-heading">
-            {heading || "Recently viewed."}
+            {heading || t("promo.recentlyViewed")}
           </h2>
         </div>
         <ul className={relatedGrid} role="list">

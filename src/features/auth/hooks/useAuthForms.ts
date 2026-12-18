@@ -55,8 +55,8 @@ import {
 import { markNewAccount } from "../utils/newAccountGreeting";
 import { clearResetIdentifier, readResetIdentifier, storeResetIdentifier } from "../utils/resetIdentifier";
 import { authHrefKeepingReturn, safeReturnPath } from "../utils/safeReturnPath";
-import en from "@/messages/en.json";
 import { ApiClientError } from "@/lib/api/apiError";
+import { formError } from "@/lib/i18n/formErrors";
 
 /**
  * Auth form logic shared by every brand. Each hook reports what happened as a
@@ -131,7 +131,7 @@ const codeSchema = z.object({
   code: z
     .string()
     .trim()
-    .regex(/^\d{6}$/, "Enter the 6-digit code we emailed you"),
+    .regex(/^\d{6}$/, formError("formError.code6Emailed")),
 });
 type CodeValues = z.infer<typeof codeSchema>;
 
@@ -235,7 +235,7 @@ export function useLoginFlow(feedback?: AuthFeedback) {
         // A line under the password that stays until the next try, with the pop-up (U115), not
         // only a pop-up that closes by itself (C75). A brand with its own message line (Sapil)
         // shows it there instead.
-        form.setError("password", { type: "server", message: en["formError.signInWrong"] });
+        form.setError("password", { type: "server", message: formError("formError.signInWrong") });
         toastFailure(copy("formError.signInWrong"), { inline: true });
         return;
       }
@@ -415,11 +415,11 @@ export function useRegisterForm(feedback?: AuthFeedback) {
     const needPhone = !pending.phoneConfirmed;
     let invalid = false;
     if (needEmail && !SIX_DIGITS.test(values.emailCode)) {
-      codesForm.setError("emailCode", { message: "Enter the 6-digit code we sent you" });
+      codesForm.setError("emailCode", { message: formError("formError.code6Sent") });
       invalid = true;
     }
     if (needPhone && !SIX_DIGITS.test(values.phoneCode)) {
-      codesForm.setError("phoneCode", { message: "Enter the 6-digit code we sent you" });
+      codesForm.setError("phoneCode", { message: formError("formError.code6Sent") });
       invalid = true;
     }
     if (invalid) return;
@@ -491,7 +491,7 @@ export function useRegisterForm(feedback?: AuthFeedback) {
 }
 
 const verifySchema = z.object({
-  code: z.string().regex(/^\d{6}$/, "Enter the 6-digit code we sent you"),
+  code: z.string().regex(/^\d{6}$/, formError("formError.code6Sent")),
 });
 type VerifyFormValues = z.infer<typeof verifySchema>;
 

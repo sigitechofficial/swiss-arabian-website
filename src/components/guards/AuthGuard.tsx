@@ -53,11 +53,11 @@ export function AuthGuard({
 
   if (!bootstrapped) {
     if (storedSession) return children;
-    return checking ?? <PageLoading label="Checking session…" labelKey="session" fill />;
+    return checking ?? <PageLoading labelKey="session" fill />;
   }
 
   if (requireAuth && !isAuthenticated) {
-    return redirecting ?? <PageLoading label="Redirecting…" labelKey="redirecting" fill />;
+    return redirecting ?? <PageLoading labelKey="redirecting" fill />;
   }
 
   return children;

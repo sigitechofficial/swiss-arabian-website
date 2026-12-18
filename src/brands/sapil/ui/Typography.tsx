@@ -99,18 +99,20 @@ const STAR_PATH = "m12 2.8 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 16.8l-5.4 2.9 1-6.1-4.
 export type StarsProps = {
   /** 0–5; rounded to whole stars like v9 */
   rating: number;
+  /** accessible name ("4.5 out of 5 stars"), in the page's language */
+  label: string;
   /** 16 (review card), 18 (product page), 22 (reviews summary) */
   size?: 16 | 18 | 22;
   className?: string;
 };
 
-/** v9 `.stars`: filled + outlined stars in --star. Exposed as one image with a text label. */
-export function Stars({ rating, size = 18, className }: StarsProps) {
+/** v9 `.stars`: filled + outlined stars in --star. Exposed as one image named by `label`. */
+export function Stars({ rating, label, size = 18, className }: StarsProps) {
   const n = Math.max(0, Math.min(5, Math.round(rating)));
   return (
     <span
       role="img"
-      aria-label={`${rating} out of 5 stars`}
+      aria-label={label}
       className={cx(
         "flex text-sapil-star",
         size === 22 ? "gap-[4px] [&_svg]:w-[22px] [&_svg]:h-[22px]" : "gap-[3px]",
@@ -139,13 +141,13 @@ export function Breadcrumbs({
   items,
   LinkComponent = DefaultLink,
   className,
-  label = "Breadcrumb",
+  label,
 }: {
   items: Crumb[];
   LinkComponent?: SapilLinkComponent;
   className?: string;
-  /** accessible name of the trail (translate it) */
-  label?: string;
+  /** accessible name of the trail, in the page's language */
+  label: string;
 }) {
   return (
     <nav aria-label={label} className={cx("text-[14px] text-sapil-muted pt-[24px]", className)}>

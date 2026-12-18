@@ -150,8 +150,9 @@ export const cardFewLeft =
 export const cardScent =
   "m-0 min-h-[1lh] text-caption leading-normal tracking-[0.08em] text-copper uppercase";
 
+/** Always two lines tall, so the prices of one row sit level whether a name takes one line or two. */
 export const cardName =
-  "my-1 font-[family-name:var(--font-display)] text-body-lg text-[var(--ink,#241f1b)]";
+  "my-1 min-h-[2lh] font-[family-name:var(--font-display)] text-body-lg leading-[1.35] text-[var(--ink,#241f1b)] line-clamp-2";
 
 export const cardNameDense =
   "my-1 min-h-[2lh] font-[family-name:var(--font-display)] text-body-sm leading-[1.35] text-[var(--ink,#241f1b)] line-clamp-2";

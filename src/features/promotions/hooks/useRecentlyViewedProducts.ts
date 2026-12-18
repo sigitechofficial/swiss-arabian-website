@@ -28,6 +28,7 @@ function asCatalog(product: EmptyBagProduct, currency: string | null): CatalogPr
     concentration: null,
     houseCollection: null,
     featuredNote: null,
+    fragranceFamilyCodes: product.fragranceFamilyCodes,
   });
 }
 

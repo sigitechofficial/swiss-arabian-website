@@ -1,3 +1,5 @@
+import { englishTranslator } from "@/lib/i18n/messages";
+import { inEnglish } from "@/test/inEnglish";
 import { describe, expect, it } from "vitest";
 import { readLoyaltyActivityPage, readLoyaltyWallet } from "./loyalty";
 import {
@@ -226,7 +228,7 @@ describe("external activity reader", () => {
       activityIsFresh: false,
     });
     expect(page.platformActivity).toHaveLength(1);
-    expect(page.platformActivity[0]?.label).toBe("Points adjustment");
+    expect(inEnglish(page.platformActivity[0]?.label)).toBe("Points adjustment");
     expect(page.externalActivity).toHaveLength(1);
     expect(page.externalActivity[0]?.points).toBe("95.24");
     expect(page.externalActivity[0]?.origin).toBe("STORE");
@@ -247,8 +249,8 @@ describe("external activity reader", () => {
         origin: "UNKNOWN",
       },
     ]);
-    expect(externalActivityLabel(rows[0]!)).toBe("Store reward activity");
-    expect(externalActivityLabel(rows[0]!)).not.toMatch(/earn/i);
+    expect(englishTranslator(externalActivityLabel(rows[0]!))).toBe("Store reward activity");
+    expect(englishTranslator(externalActivityLabel(rows[0]!))).not.toMatch(/earn/i);
     expect(rows[0]?.points).toBe("20.5");
   });
 });

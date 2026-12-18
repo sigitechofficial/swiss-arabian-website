@@ -14,7 +14,8 @@ import {
 
 /**
  * What a route is loading, so the loading line reads in the page's language
- * (`loadingLabel.<key>` in `src/messages`). Without a key, `label` is shown.
+ * (`loadingLabel.<key>` in `src/messages`). `label`: a text the page already worded; without
+ * either, the general "Loading…" in the page's language.
  */
 export type PageLoadingLabelKey =
   | "page"
@@ -46,10 +47,10 @@ type PageLoadingProps = {
  * states load no content, so they show one quiet status line instead of a skeleton. After 8 s a calm
  * "Try again" line.
  */
-export function PageLoading({ label = "Loading…", labelKey, fill = false, shape = "page", lines }: PageLoadingProps) {
+export function PageLoading({ label, labelKey, fill = false, shape = "page", lines }: PageLoadingProps) {
   const t = useShopCopy();
   const slow = useSlowLoad();
-  const text = labelKey ? t(`loadingLabel.${labelKey}` as MessageKey) : label;
+  const text = labelKey ? t(`loadingLabel.${labelKey}` as MessageKey) : label ?? t("loadingLabel.page");
   const status = labelKey === "session" || labelKey === "redirecting";
   const retry = slow ? (
     <p className="m-0 mt-4 text-body-sm text-[var(--ink-2)]">

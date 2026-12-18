@@ -17,7 +17,7 @@ import type {
   DiscoveryOffer,
   PromotionDiscovery,
 } from "../types/discovery";
-import { badgeForProduct } from "../types/discovery";
+import { badgeForProduct, discoveryChrome } from "../types/discovery";
 import { trackPromotion } from "../utils/promotionAnalytics";
 
 function OfferBody({
@@ -158,6 +158,7 @@ export function PromotionOfferHub({
   surface: string;
 }) {
   const t = useShopCopy();
+  const chrome = discoveryChrome(discovery.chrome, t);
   const [open, setOpen] = useState(false);
   const [details, setDetails] = useState<DiscoveryOffer | null>(null);
   const [showAll, setShowAll] = useState(false);
@@ -209,7 +210,7 @@ export function PromotionOfferHub({
               type="button"
               onClick={() => setOpen(false)}
             >
-              {discovery.chrome.close}
+              {chrome.close}
             </button>
             <h2 className="m-0 font-medium" id={titleId}>
               {discovery.entryLabel}
@@ -226,7 +227,7 @@ export function PromotionOfferHub({
                 surface={surface}
                 market={discovery.marketCode}
                 brand={discovery.brandCode}
-                chrome={discovery.chrome}
+                chrome={chrome}
                 onDetails={(offer) => {
                   setOpen(false);
                   setDetails(offer);
@@ -240,7 +241,7 @@ export function PromotionOfferHub({
                 surface={surface}
                 market={discovery.marketCode}
                 brand={discovery.brandCode}
-                chrome={discovery.chrome}
+                chrome={chrome}
                 onDetails={(next) => {
                   setOpen(false);
                   setDetails(next);
@@ -255,7 +256,7 @@ export function PromotionOfferHub({
                   onClick={() => setShowAll(true)}
                 >
                   {t("promo.viewAllBenefits", {
-                    label: discovery.chrome.viewAll,
+                    label: chrome.viewAll,
                     count: discovery.offers.length,
                   })}
                 </button>
@@ -268,7 +269,7 @@ export function PromotionOfferHub({
         <SideSheet open onClose={() => setDetails(null)} labelledBy={detailsTitleId} bottomOnPhones>
           <Details
             offer={details}
-            chrome={discovery.chrome}
+            chrome={chrome}
             titleId={detailsTitleId}
             onClose={() => setDetails(null)}
           />

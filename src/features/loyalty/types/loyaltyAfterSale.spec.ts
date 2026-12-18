@@ -1,6 +1,6 @@
+import { inEnglish } from "@/test/inEnglish";
 import { describe, expect, it } from "vitest";
 import {
-  DEFAULT_DEBT_COPY,
   hasRewardsFigures,
   isEmptyRewardsWallet,
   readLoyaltyTransactions,
@@ -22,7 +22,7 @@ describe("L4 wallet and debt", () => {
   it("hides a debt card when debt is zero", () => {
     const wallet = readLoyaltyWallet(uaeWallet);
     expect(wallet.debtPoints).toBe(0);
-    expect(wallet.debtLabel).toBeNull();
+    expect(inEnglish(wallet.debtLabel)).toBeNull();
     expect(isEmptyRewardsWallet({ ...wallet, availablePoints: 0 })).toBe(true);
   });
 
@@ -34,7 +34,7 @@ describe("L4 wallet and debt", () => {
     });
     expect(wallet.debtPoints).toBe(400);
     expect(wallet.availablePoints).toBe(0);
-    expect(wallet.debtLabel).toBe(DEFAULT_DEBT_COPY);
+    expect(wallet.debtLabel).toEqual({ key: "loyalty.text.debt" });
     expect(hasRewardsFigures(wallet)).toBe(true);
     expect(isEmptyRewardsWallet(wallet)).toBe(false);
   });
@@ -74,7 +74,7 @@ describe("L4 activity labels", () => {
         { id: "ret", type: "REFUND_ADJUSTMENT", points: 1000 },
       ],
     });
-    expect(rows.map((row) => row.label)).toEqual([
+    expect(rows.map((row) => inEnglish(row.label))).toEqual([
       "Points earned",
       "Points adjusted after refund",
       "Reward points returned",
@@ -87,19 +87,19 @@ describe("L4 activity labels", () => {
     const rows = readLoyaltyTransactions({
       items: [{ id: "r1", type: "EARN_REVERSAL", points: -475, state: "PENDING" }],
     });
-    expect(rows[0]?.label).toBe("Points adjusted after refund");
-    expect(rows[0]?.state).toBe("Pending");
-    expect(rows[0]?.label).not.toMatch(/Expired|Redeemed/i);
-    expect(rows[0]?.label).not.toBe("EARN_REVERSAL");
+    expect(inEnglish(rows[0]?.label)).toBe("Points adjusted after refund");
+    expect(rows[0]?.state).toBe("PENDING");
+    expect(inEnglish(rows[0]?.label)).not.toMatch(/Expired|Redeemed/i);
+    expect(inEnglish(rows[0]?.label)).not.toBe("EARN_REVERSAL");
   });
 
   it("maps a redemption refund return", () => {
     const rows = readLoyaltyTransactions({
       items: [{ id: "r1", type: "REDEMPTION_REVERSAL", points: 1000 }],
     });
-    expect(rows[0]?.label).toBe("Reward points returned");
-    expect(rows[0]?.label).not.toBe("REDEMPTION_REFUND");
-    expect(rows[0]?.label).not.toBe("REDEMPTION_REVERSAL");
+    expect(inEnglish(rows[0]?.label)).toBe("Reward points returned");
+    expect(inEnglish(rows[0]?.label)).not.toBe("REDEMPTION_REFUND");
+    expect(inEnglish(rows[0]?.label)).not.toBe("REDEMPTION_REVERSAL");
   });
 
   it("maps manual credit and debit from server keys", () => {
@@ -109,23 +109,23 @@ describe("L4 activity labels", () => {
         { id: "d", type: "MANUAL_DEBIT", points: -200 },
       ],
     });
-    expect(rows[0]?.label).toBe("Manual points credit");
-    expect(rows[1]?.label).toBe("Manual points adjustment");
+    expect(inEnglish(rows[0]?.label)).toBe("Manual points credit");
+    expect(inEnglish(rows[1]?.label)).toBe("Manual points adjustment");
   });
 
   it("maps debt repayment without exposing the ledger enum", () => {
     const rows = readLoyaltyTransactions({
       items: [{ id: "pay", type: "DEBT_REPAYMENT", points: -300 }],
     });
-    expect(rows[0]?.label).toBe("Points applied to previous adjustment");
-    expect(rows[0]?.label).not.toBe("DEBT_REPAYMENT");
+    expect(inEnglish(rows[0]?.label)).toBe("Points applied to previous adjustment");
+    expect(inEnglish(rows[0]?.label)).not.toBe("DEBT_REPAYMENT");
   });
 
   it("uses a server-provided customer label for customer care", () => {
     const rows = readLoyaltyTransactions({
       items: [{ id: "care", type: "POINTS_ADJUSTMENT", label: "Customer care points", points: 500 }],
     });
-    expect(rows[0]?.label).toBe("Customer care points");
+    expect(inEnglish(rows[0]?.label)).toBe("Customer care points");
   });
 
   it("maps live Backend L4 presentation keys", () => {
@@ -137,7 +137,7 @@ describe("L4 activity labels", () => {
         { id: "d", type: "POINTS_ADJUSTMENT", points: 500 },
       ],
     });
-    expect(rows.map((row) => row.label)).toEqual([
+    expect(rows.map((row) => inEnglish(row.label))).toEqual([
       "Points adjusted after refund",
       "Reward points returned",
       "Points applied to previous adjustment",
@@ -152,7 +152,7 @@ describe("L4 activity labels", () => {
       reason: "LOYALTY_NOT_AVAILABLE",
       items: [{ id: "a", type: "POINTS_ADJUSTED_AFTER_REFUND", points: -40 }],
     });
-    expect(rows[0]?.label).toBe("Points adjusted after refund");
+    expect(inEnglish(rows[0]?.label)).toBe("Points adjusted after refund");
   });
 
   it("never prints raw L4 ledger enums", () => {
@@ -164,7 +164,7 @@ describe("L4 activity labels", () => {
       ],
     });
     for (const row of rows) {
-      expect(row.label).not.toMatch(/^[A-Z0-9]+(?:_[A-Z0-9]+)+$/);
+      expect(inEnglish(row.label)).not.toMatch(/^[A-Z0-9]+(?:_[A-Z0-9]+)+$/);
     }
   });
 });

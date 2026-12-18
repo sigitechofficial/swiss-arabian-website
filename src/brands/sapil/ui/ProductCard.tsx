@@ -18,7 +18,7 @@ export type ProductCardProps = {
    * (a product without a picture) shows the tile in its colour, never `<img src="">`.
    */
   image: string | ReactNode;
-  /** defaults to "{name} bottle" */
+  /** the picture's own description; default none (the image link is named by `viewLabel`) */
   imageAlt?: string;
   /** media tile colour (v9 tint() → one of the pastels) */
   tile?: SapilTint;
@@ -42,14 +42,14 @@ export type ProductCardProps = {
   shape?: "bottle" | "gift" | "deo";
   /** adds the round + button (shown at ≤749px, as v9) */
   onAdd?: () => void;
+  /** accessible name of the + button ("Add {name} to bag"), in the page's language; pass it with `onAdd` */
+  addLabel?: string;
   /** "added" state of the + button (stays Sapil blue; the pill shows `addedText`) */
   added?: boolean;
-  /** "Shop Now" pill that rises on hover */
-  quickLabel?: string;
-  /** accessible name of the image link; defaults to "View {name}" */
-  viewLabel?: string;
-  /** accessible name of the + button; defaults to "Add {name} to bag" */
-  addLabel?: string;
+  /** "Shop Now" pill that rises on hover, in the page's language */
+  quickLabel: string;
+  /** accessible name of the image link ("View {name}"), in the page's language */
+  viewLabel: string;
   /** visible word on the phone add button ("Add"): a filled pill instead of the round + */
   addText?: ReactNode;
   /** word shown on that pill while `added` ("Added") */
@@ -92,7 +92,7 @@ export function ProductCard({
   shape = "bottle",
   onAdd,
   added,
-  quickLabel = "Shop Now",
+  quickLabel,
   viewLabel,
   addLabel,
   addText,
@@ -121,13 +121,13 @@ export function ProductCard({
         ) : null}
         <LinkComponent
           href={href}
-          aria-label={viewLabel ?? `View ${name}`}
+          aria-label={viewLabel}
           className="absolute inset-0 w-full h-full block [&>img]:w-full [&>img]:h-full [&>img]:object-contain [&>img]:[transition:transform_.45s]"
         >
           {typeof image === "string" ? (
             image.trim() ? (
               // eslint-disable-next-line @next/next/no-img-element -- presentational kit; pages may pass next/image instead
-              <img src={image} alt={imageAlt ?? `${name} bottle`} loading="lazy" className={PRODUCT_CARD_ZOOM[shape]} />
+              <img src={image} alt={imageAlt ?? ""} loading="lazy" className={PRODUCT_CARD_ZOOM[shape]} />
             ) : (
               // D76: no picture, the tile alone (as the shop card): an empty src made React warn and the
               // browser could fetch the page again; the link keeps its name from `viewLabel`.
@@ -152,7 +152,7 @@ export function ProductCard({
           <button
             type="button"
             onClick={onAdd}
-            aria-label={addLabel ?? `Add ${name} to bag`}
+            aria-label={addLabel}
             className={
               addText
                 ? cx(

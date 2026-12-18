@@ -123,8 +123,7 @@ describe("L4 rewards debt presentation", () => {
       wallet({
         availablePoints: 0,
         debtPoints: 400,
-        debtLabel:
-          "Future reward points will first be applied to this adjustment before becoming available.",
+        debtLabel: { text: "Future reward points will first be applied to this adjustment before becoming available." },
       }),
     );
     renderRewards();

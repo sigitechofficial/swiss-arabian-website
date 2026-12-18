@@ -555,7 +555,7 @@ export function AccountOrderDetailPageView({ orderId }: { orderId: string }) {
                   saveClassName={orderSave}
                   beforeTotal={
                     <>
-                      <HistoricalGiftNote snapshot={promotions} className={orderLineMeta} />
+                      <HistoricalGiftNote snapshot={promotions} lines={activeLines} className={orderLineMeta} />
                       {/* The order's own offers with the names it was placed with (QA-97). */}
                       <OrderAppliedOffers offers={order.appliedOffers} currency={currency} amountClassName={orderSave} />
                     </>
