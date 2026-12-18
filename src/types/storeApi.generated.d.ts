@@ -5910,6 +5910,22 @@ export interface components {
             zoneCode?: string;
             zoneId?: string;
         };
+        GuestOrderCancelRefundDto: {
+            blockedCode: string | null;
+            blockedReason: string | null;
+            refundId: string | null;
+            /** @description How far the refund got (started, blocked, not needed, …). */
+            resultState: string;
+            status: string | null;
+        };
+        GuestOrderCancelResponseDto: {
+            cancellationAccepted: boolean;
+            orderCancelled: boolean;
+            orderId: string;
+            refund?: components["schemas"]["GuestOrderCancelRefundDto"] | null;
+            requiresManualReview: boolean;
+            requiresRefund: boolean;
+        };
         GuestOrderTrackingSummaryDto: {
             cancellationWindow: components["schemas"]["StorefrontCancellationWindowDto"] | null;
             /** Format: date-time */
@@ -16713,7 +16729,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["GuestOrderCancelResponseDto"];
+                };
             };
         };
     };

@@ -1487,6 +1487,74 @@
         },
         "type": "object"
       },
+      "GuestOrderCancelRefundDto": {
+        "properties": {
+          "blockedCode": {
+            "nullable": true,
+            "type": "string"
+          },
+          "blockedReason": {
+            "nullable": true,
+            "type": "string"
+          },
+          "refundId": {
+            "nullable": true,
+            "type": "string"
+          },
+          "resultState": {
+            "description": "How far the refund got (started, blocked, not needed, …).",
+            "type": "string"
+          },
+          "status": {
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "required": [
+          "refundId",
+          "status",
+          "resultState",
+          "blockedCode",
+          "blockedReason"
+        ],
+        "type": "object"
+      },
+      "GuestOrderCancelResponseDto": {
+        "properties": {
+          "cancellationAccepted": {
+            "type": "boolean"
+          },
+          "orderCancelled": {
+            "type": "boolean"
+          },
+          "orderId": {
+            "type": "string"
+          },
+          "refund": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/GuestOrderCancelRefundDto"
+              }
+            ],
+            "nullable": true,
+            "type": "object"
+          },
+          "requiresManualReview": {
+            "type": "boolean"
+          },
+          "requiresRefund": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "orderId",
+          "cancellationAccepted",
+          "orderCancelled",
+          "requiresRefund",
+          "requiresManualReview"
+        ],
+        "type": "object"
+      },
       "GuestOrderTrackingSummaryDto": {
         "properties": {
           "cancellationWindow": {
@@ -30079,6 +30147,13 @@
         },
         "responses": {
           "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GuestOrderCancelResponseDto"
+                }
+              }
+            },
             "description": ""
           }
         },
