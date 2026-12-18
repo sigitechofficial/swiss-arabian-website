@@ -35,6 +35,7 @@ export function SapilLineOfferTags({
       currency={currency ?? null}
       format={money}
       notAdded={notAdded}
+      notAddedClassName="!text-sapil-muted !font-[400]"
       className="mb-[4px] !text-[12px] !leading-[1.4] !text-sapil-ok font-[500] font-sapil-sans"
     />
   );

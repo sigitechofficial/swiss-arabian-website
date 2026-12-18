@@ -20,6 +20,7 @@ export function LineOfferTags({
   className,
   format = formatMoney,
   notAdded = true,
+  notAddedClassName,
 }: {
   snapshot: PromotionSnapshotV1 | null | undefined;
   line: { cartItemId?: string | null; sku?: string | null };
@@ -33,6 +34,11 @@ export function LineOfferTags({
    * checkout only; an order shows what it got.
    */
   notAdded?: boolean;
+  /**
+   * On each "not added" line: a brand whose tags are coloured as applied (Sapil's green) sets a muted
+   * colour, so a discount that was not given never reads as one that was.
+   */
+  notAddedClassName?: string;
 }) {
   const t = useShopCopy();
   const locale = useShopLocale();
@@ -72,7 +78,11 @@ export function LineOfferTags({
       {more > 0 ? <li aria-hidden="true" className="ps-[18px]">+{more}</li> : null}
       {notes.map((note) => (
         // The server's sentence, in the page's language, naming both offers and both savings.
-        <li key={`not-added-${note.code}`} className="ps-[18px] italic [overflow-wrap:anywhere]" data-offer-not-added={note.code}>
+        <li
+          key={`not-added-${note.code}`}
+          className={`ps-[18px] italic [overflow-wrap:anywhere] ${notAddedClassName ?? ""}`}
+          data-offer-not-added={note.code}
+        >
           {note.message}
         </li>
       ))}
