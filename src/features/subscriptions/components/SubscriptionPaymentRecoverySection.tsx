@@ -24,6 +24,11 @@ type Props = {
   monthLabel?: string | null;
   /** The amount of that payment ("AED 249.00"). */
   amountLabel?: string | null;
+  /**
+   * The subscription paused after every try failed: a new card takes nothing now, and resuming
+   * closes this month unpaid (no box), so only the next month is charged.
+   */
+  paused?: boolean;
 };
 
 /**
@@ -31,7 +36,7 @@ type Props = {
  * controls the backend allows (`actions`): authenticate with the bank, retry,
  * or change the card (in the billing panel).
  */
-export function SubscriptionPaymentRecoverySection({ recovery, actions, formatDate, onRetry, onRefresh, onAuthenticate, monthLabel = null, amountLabel = null }: Props) {
+export function SubscriptionPaymentRecoverySection({ recovery, actions, formatDate, onRetry, onRefresh, onAuthenticate, monthLabel = null, amountLabel = null, paused = false }: Props) {
   const t = useShopCopy();
   const [confirming, setConfirming] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -168,8 +173,13 @@ export function SubscriptionPaymentRecoverySection({ recovery, actions, formatDa
         ) : null}
         {offerCardChange ? (
           <p className="m-0 text-body-sm">
-            {/* No retry offered (the card cannot be charged): changing the card is what pays the month. */}
-            {retryVisible ? t("subs.recovery.changeCardHint") : t("subs.recovery.changeCardNoRetry")}
+            {/* No retry offered (the card cannot be charged): changing the card is what pays the month,
+                unless the subscription paused: then the card is changed and the subscription resumed. */}
+            {paused
+              ? t("subs.recovery.changeCardPaused")
+              : retryVisible
+                ? t("subs.recovery.changeCardHint")
+                : t("subs.recovery.changeCardNoRetry")}
           </p>
         ) : null}
         {confirming && retryVisible ? (

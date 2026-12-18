@@ -2372,6 +2372,7 @@
   "subs.recovery.reason.insufficientFunds": "لم يكن في البطاقة المحفوظة رصيد كافٍ.",
   "subs.recovery.reason.cardUnavailable": "لم يعد بالإمكان استخدام البطاقة المحفوظة لهذا الاشتراك.",
   "subs.recovery.changeCardNoRetry": "غيّر البطاقة في قسم طريقة الدفع أعلاه، وستُخصم دفعة هذا الشهر من البطاقة الجديدة.",
+  "subs.recovery.changeCardPaused": "غيّر البطاقة في قسم طريقة الدفع أعلاه، ثم استأنف اشتراكك. لن يُخصم هذا الشهر، وستُخصم علبتك التالية في يوم الفوترة التالي.",
   "subs.recovery.retryFailed": "لم تنجح إعادة المحاولة هذه.",
   "subs.recovery.confirmText": "هل تريد إعادة محاولة دفعة هذا الشهر؟ المبلغ هو المبلغ المحفوظ مسبقًا لهذا الاشتراك.",
   "subs.recovery.confirm": "تأكيد إعادة المحاولة",

@@ -1984,6 +1984,7 @@
   "subs.recovery.reason.insufficientFunds": "La carte enregistrée n’avait pas assez de fonds.",
   "subs.recovery.reason.cardUnavailable": "La carte enregistrée ne peut plus être utilisée pour cet abonnement.",
   "subs.recovery.changeCardNoRetry": "Changez la carte dans Moyen de paiement ci-dessus : le paiement de ce mois sera alors prélevé sur la nouvelle carte.",
+  "subs.recovery.changeCardPaused": "Changez la carte dans Moyen de paiement ci-dessus, puis reprenez votre abonnement. Ce mois n’est pas prélevé ; votre prochaine box est prélevée à votre prochaine date de facturation.",
   "subs.recovery.retryFailed": "Cette nouvelle tentative n’a pas abouti.",
   "subs.recovery.confirmText": "Relancer le paiement de ce mois ? Le montant est celui déjà enregistré pour cet abonnement.",
   "subs.recovery.confirm": "Confirmer la nouvelle tentative",

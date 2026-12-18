@@ -2246,6 +2246,7 @@
   "subs.recovery.reason.insufficientFunds": "The saved card didn’t have enough funds.",
   "subs.recovery.reason.cardUnavailable": "The saved card can no longer be used for this subscription.",
   "subs.recovery.changeCardNoRetry": "Change the card under Payment Method above; this month’s payment is then taken from the new card.",
+  "subs.recovery.changeCardPaused": "Change the card under Payment Method above, then resume your subscription. This month is not charged; your next box is charged on your next billing day.",
   "subs.recovery.retryFailed": "This retry didn’t go through.",
   "subs.recovery.confirmText": "Retry this month's payment? The amount is the one already stored for this subscription.",
   "subs.recovery.confirm": "Confirm retry",

@@ -476,6 +476,7 @@ function SubscriptionDetailPage({ id, zoneCode, brandCode }: { id: string; zoneC
                     actions={detail.data.actions}
                     monthLabel={recoveryMonth}
                     amountLabel={nextAmountLabel || null}
+                    paused={detail.data.status === "PAUSED"}
                     formatDate={shortDate}
                     onAuthenticate={authenticateRenewal}
                     onRetry={async () => {
