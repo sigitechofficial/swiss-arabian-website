@@ -142,9 +142,6 @@ export function PdpBuyBox({
           </s>
         ) : null}
       </div>
-      {/* The product's campaigns (bundles, free delivery, codes) right under the price, where the
-          saving is read with it (QA-78 on Swiss Arabian; it sat under Add to bag). */}
-      <PdpOffers product={product} quantity={purchase.displayQty} />
       {product.fewLeft && product.price != null && product.isSellable !== false ? (
         // The market's real stock at or under its own number (UAE-G103): a fact, never a timer.
         <p data-few-left className="m-0 mb-[12px] text-[15px] font-[600] text-sapil-sale">
@@ -152,6 +149,11 @@ export function PdpBuyBox({
         </p>
       ) : null}
       {description ? <p className="text-[17px] leading-[1.6] text-sapil-ink-2 max-w-[56ch] whitespace-pre-line">{description}</p> : null}
+      {/* Tabby (instalments) right above the quantity and Add to bag (owner 2026-12-18; it sat under
+          them). Instalments split what the bag will charge, not the list price. */}
+      {displayPrice && displayPrice.now > 0 && !purchase.needsAlert ? (
+        <PdpInstalments price={displayPrice.now} currency={displayPrice.currency} money={money} />
+      ) : null}
 
       {!purchase.needsAlert ? (
         // The picker is how many Add to bag adds (owner, 2026-12-11), so it says so; the bag's own
@@ -227,11 +229,9 @@ export function PdpBuyBox({
       <p role="status" className="text-[14px] text-sapil-ink-2 mt-[8px] empty:hidden">
         {status}
       </p>
+      {/* "Offers for you" right under Add to bag (owner 2026-12-18; it sat under the price). */}
+      <PdpOffers product={product} quantity={purchase.displayQty} />
 
-      {/* Instalments split what the bag will charge, not the list price. */}
-      {displayPrice && displayPrice.now > 0 && !purchase.needsAlert ? (
-        <PdpInstalments price={displayPrice.now} currency={displayPrice.currency} money={money} />
-      ) : null}
 
       {rows.length ? (
         <>
