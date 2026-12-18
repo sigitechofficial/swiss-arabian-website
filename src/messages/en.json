@@ -3419,6 +3419,7 @@
   "subs.renewal.retrying": "We’re retrying your renewal payment.",
   "subs.renewal.retryingOn": "We’ll retry your renewal payment on {date}.",
   "subs.recovery.status.failed": "This month’s payment didn’t go through, so this month’s box is on hold.",
+  "subs.recovery.status.failedPaused": "This month’s payment didn’t go through on any try, so this month’s box will not be sent and nothing is charged for it.",
   "subs.recovery.status.actionRequired": "Your bank needs you to confirm this month’s payment.",
   "subs.recovery.status.retryScheduled": "We’ll try this payment again automatically.",
   "subs.recovery.status.retryScheduledOn": "We’ll try this payment again on {date}.",

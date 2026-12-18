@@ -47,7 +47,7 @@ export function SubscriptionPaymentRecoverySection({ recovery, actions, formatDa
   const [retried, setRetried] = useState(false);
   const submitting = useRef(false);
   const retryVisible = actions.canRetryPayment;
-  const statusLines = recoveryStatusLines(recovery, t, formatDate);
+  const statusLines = recoveryStatusLines(recovery, t, formatDate, paused);
   const attention = recovery.status === "FAILED" || recovery.status === "ACTION_REQUIRED";
   const offerCardChange = actions.canReplacePaymentMethod && attention;
   const retryFailed = retried && (recovery.status === "FAILED" || recovery.status === "RETRY_SCHEDULED");

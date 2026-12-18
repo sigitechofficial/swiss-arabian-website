@@ -3633,6 +3633,7 @@
   "subs.renewal.retrying": "نعيد محاولة دفعة التجديد.",
   "subs.renewal.retryingOn": "سنعيد محاولة دفعة التجديد في {date}.",
   "subs.recovery.status.failed": "لم تنجح دفعة هذا الشهر، لذلك صندوق هذا الشهر معلّق.",
+  "subs.recovery.status.failedPaused": "لم تنجح دفعة هذا الشهر في أي محاولة، لذلك لن تُرسل علبة هذا الشهر ولن يُخصم أي مبلغ مقابلها.",
   "subs.recovery.status.actionRequired": "يحتاج البنك إلى تأكيدك لدفعة هذا الشهر.",
   "subs.recovery.status.retryScheduled": "سنعيد محاولة هذه الدفعة تلقائيًا.",
   "subs.recovery.status.retryScheduledOn": "سنعيد محاولة هذه الدفعة في {date}.",

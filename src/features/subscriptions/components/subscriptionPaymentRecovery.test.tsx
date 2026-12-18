@@ -364,6 +364,12 @@ describe("subscription payment recovery", () => {
       ),
     ).toBeInTheDocument();
     expect(screen.queryByText(/this month’s payment is then taken from the new card/)).not.toBeInTheDocument();
+    expect(
+      screen.getByText(
+        "This month’s payment didn’t go through on any try, so this month’s box will not be sent and nothing is charged for it.",
+      ),
+    ).toBeInTheDocument();
+    expect(screen.queryByText(/box is on hold/)).not.toBeInTheDocument();
   });
 
   it("says when the customer's retry did not go through (the page alone would not change)", async () => {
