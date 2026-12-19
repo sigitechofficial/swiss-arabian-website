@@ -30,7 +30,6 @@ import { SapilLink } from "../commerce/shared";
 import { SAPIL_PAYMOB_STYLE, SAPIL_STRIPE_LOOK } from "./paymentLook";
 import {
   ErrorNote,
-  LockIcon,
   SapilThreeDsModal,
   sapilStripeErrorText,
   sapilThreeDsErrorText,
@@ -54,15 +53,6 @@ type Contact = {
   phone?: string | null;
   country?: string | null;
 };
-
-function SecuredNote({ children }: { children: string }) {
-  return (
-    <p className="flex items-start gap-[8px] text-[13px] text-sapil-muted">
-      <LockIcon />
-      <span>{children}</span>
-    </p>
-  );
-}
 
 function Status({ children }: { children: string }) {
   return (
@@ -148,7 +138,6 @@ function SapilStripeInlineCard({
       >
         {pay.phase === "confirming" ? t("checkout.cardProcessing") : payLabel}
       </Button>
-      <SecuredNote>{t("checkout.paymentNote")}</SecuredNote>
     </div>
   );
 }
@@ -228,8 +217,6 @@ function SapilPaymobInline({ session }: { session: InlinePaymentSession }) {
       {/* Paymob's script and card frame take a moment: the fields' shape shows at once (C104). */}
       {!ready && !failed ? <PaymentFormLoading palette={SAPIL_PAYMENT_LOADING} kind="card" label={t("checkout.cardFormLoading")} /> : null}
       <div id={PAYMOB_INLINE_ID} className={ready ? "w-full" : "h-0 w-full overflow-hidden"} />
-      {/* About the card form: not said while the form is not there (owner, 2026-12-19). */}
-      {failed ? null : <SecuredNote>{t("checkout.paymentNote")}</SecuredNote>}
       {threeDs.overlay}
     </div>
   );

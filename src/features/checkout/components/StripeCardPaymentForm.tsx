@@ -71,6 +71,7 @@ export function StripeCardPaymentForm({
   country,
   onNeedOrder,
   rounds,
+  secureNote = true,
   cancelHref = "/checkout/payment/cancel",
 }: {
   orderId: string;
@@ -81,6 +82,11 @@ export function StripeCardPaymentForm({
   onNeedOrder?: () => void;
   /** Try again / automatic retries of this form (useStripeFormRounds). */
   rounds?: StripeFormRounds;
+  /**
+   * The "card details are encrypted…" line under the form. Off inside checkout's payment step,
+   * which already says payments are secure (owner, 2026-12-19); on for the page of its own.
+   */
+  secureNote?: boolean;
   cancelHref?: string;
 }) {
   const t = useShopCopy();
@@ -198,10 +204,12 @@ export function StripeCardPaymentForm({
           </button>
         </>
       )}
-      <p className={stripePayTrust}>
-        <LockIcon />
-        <span>{t("payments.secureNote")}</span>
-      </p>
+      {secureNote ? (
+        <p className={stripePayTrust}>
+          <LockIcon />
+          <span>{t("payments.secureNote")}</span>
+        </p>
+      ) : null}
     </div>
   );
 }

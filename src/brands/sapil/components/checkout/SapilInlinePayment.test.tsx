@@ -75,15 +75,15 @@ describe("Sapil inline payment", () => {
     expect(alerts).toContain("Your card was declined. Please try another card.");
     expect(alerts.some((a) => a?.startsWith("The card form didn’t load"))).toBe(true);
     expect(document.body.textContent).not.toMatch(/SWISS ARABIAN SENTENCE|Save this card/);
-    // No note about card details while the form is not there (owner, 2026-12-19).
     expect(screen.queryByText(/Card details go straight to the payment provider/)).toBeNull();
     expect(document.body.textContent).not.toMatch(/Paymob/);
     expect(document.getElementById("paymob-elements-inline")).not.toBeNull();
   });
 
-  it("Paymob card on its way: the secure note, never the provider's name (D201)", async () => {
+  it("Paymob card on its way: no second secure line (the payment step says it), never the provider's name (D201)", async () => {
     await renderIn("en", <SapilInlinePayment session={paymob} />);
-    expect(screen.getByText(/Card details go straight to the payment provider/)).toBeTruthy();
+    // Owner, 2026-12-19: the step's "All transactions are secure and encrypted." is enough.
+    expect(screen.queryByText(/Card details go straight to the payment provider/)).toBeNull();
     expect(document.body.textContent).not.toMatch(/Paymob/);
   });
 
@@ -93,7 +93,7 @@ describe("Sapil inline payment", () => {
     expect(screen.getByRole("alert").textContent).toBe(
       "أُلغي التحقق من البطاقة. يمكنك المحاولة مرة أخرى بالبطاقة نفسها.",
     );
-    expect(screen.getByText(/تذهب بيانات البطاقة مباشرة/)).toBeTruthy();
+    expect(screen.queryByText(/تذهب بيانات البطاقة مباشرة/)).toBeNull();
     expect(document.body.textContent).not.toMatch(/Paymob/);
   });
 
