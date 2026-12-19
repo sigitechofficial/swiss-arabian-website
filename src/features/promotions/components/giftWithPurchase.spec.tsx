@@ -344,6 +344,12 @@ describe("gift with purchase", () => {
       expect(screen.queryByRole("link", { name: "Change gift" })).toBeNull();
     });
 
+    // UAE-G1179: the bag's one "Change gift" is on the gift's own row (the offer line above only names it).
+    it.each(["drawer", "page"] as const)("%s: the chosen gift's row has the bag's Change gift", (surface) => {
+      render(<GiftWithPurchase currency="AED" snapshot={chosen([choice])} surface={surface} chooser={false} />);
+      expect(screen.getAllByRole("button", { name: "Change gift" })).toHaveLength(1);
+    });
+
     it("opens the gift choices on the bag, once", () => {
       window.history.replaceState(null, "", "/cart#change-gift");
       useCartStore.setState({ promotions: chosen([choice]), cartId: "cart-1" });

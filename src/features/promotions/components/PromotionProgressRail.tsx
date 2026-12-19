@@ -58,13 +58,13 @@ export function PromotionProgressRail({
   );
   const giftViews = useGiftAwards(data?.promotions ?? null, data?.promotions.context.currencyCode ?? null).views;
   const giftNames = giftViews.flatMap((view) => (view.kind === "awarded" ? view.gifts.map((gift) => gift.title) : []));
-  // The gift the shopper still has to choose, or may swap (the offer's "Customer chooses" setting).
-  // The chooser belongs to the bag: checkout only says what the gift is.
+  // The gift the shopper still has to choose (the offer's "Customer chooses" setting). The chooser
+  // belongs to the bag: checkout only says what the gift is. Swapping a chosen gift is the gift row's
+  // "Change gift", next to it like Remove on other lines (owner 2026-12-17), never this line as well.
   const choose = surface === "checkout" ? undefined : giftViews.find((view) => view.kind === "choose")?.open;
   // A gift waits to be chosen: its offer's goal is met, and the bag's gift line (checkout: the gift
   // section) asks for it, so the offer is never shown as a goal as well.
   const giftToChoose = giftViews.some((view) => view.kind === "choose");
-  const change = surface === "checkout" ? null : (giftViews.flatMap((view) => (view.kind === "awarded" && view.change ? [view.change] : []))[0] ?? null);
 
   // The bag asks for a gift still to choose in one place only: this line. The gift section under the
   // items and the gift offer's own goal leave it out (owner 2026-12-19: three prompts for one gift).
@@ -72,7 +72,7 @@ export function PromotionProgressRail({
   const choosePrompt =
     compact && choose ? (
       <div className={`${railInset(surface, inset)} [:not(:empty)+&]:mt-3`} data-gift-goal="">
-        <GiftGoal names={[]} choose={choose} change={null} t={t} hasOwn={hasOwn} />
+        <GiftGoal names={[]} choose={choose} t={t} hasOwn={hasOwn} />
       </div>
     ) : null;
 
@@ -123,7 +123,7 @@ export function PromotionProgressRail({
         <>
           {deliveryLine}
           <div className={`${inset ? insetClass : ""} [:not(:empty)+&]:mt-3`} data-gift-goal="">
-            <GiftGoal names={giftNames} choose={choose ?? null} change={change} t={t} hasOwn={hasOwn} />
+            <GiftGoal names={giftNames} choose={choose ?? null} t={t} hasOwn={hasOwn} />
           </div>
         </>
       ) : (
@@ -607,33 +607,33 @@ function RewardMarkIcon({ type, done }: { type?: string; done: boolean }) {
   return null;
 }
 
-/** The bag's free gift, like the other goals; the line opens the gift choices when there is a choice. */
+/**
+ * The bag's free gift, like the other goals: it names the gift, or opens the choices while one is still to be chosen.
+ * A chosen gift is changed from its own row (UAE-G1179: the bag showed "Change gift" here and on the row).
+ */
 function GiftGoal({
   names,
   choose,
-  change,
   t,
   hasOwn,
 }: {
   names: string[];
   choose: (() => void) | null;
-  change: (() => void) | null;
   t: ReturnType<typeof useShopCopy>;
   hasOwn: ReturnType<typeof useShopHasOwnText>;
 }) {
-  const act = choose ?? change;
   return (
     <BagGoalFrame icon="gift" label={t("promo.tag.gift")}>
       <p className="m-0 font-sans text-label leading-[18px] text-[var(--ink)]">
         {!choose && names.length > 0 ? <GiftUnlockedLine t={t} hasOwn={hasOwn} names={names} /> : t("promotions.gift.waiting")}
       </p>
-      {act ? (
+      {choose ? (
         <button
           type="button"
-          onClick={act}
+          onClick={choose}
           className="-mb-2 inline-flex min-h-11 cursor-pointer items-center gap-1 border-0 bg-transparent p-0 font-sans text-label font-semibold text-copper underline underline-offset-4"
         >
-          {choose ? t("promotions.gift.choose") : t("promotions.gift.change")}
+          {t("promotions.gift.choose")}
           <ChevronRight size={14} className="shrink-0 rtl:-scale-x-100" aria-hidden="true" />
         </button>
       ) : null}
