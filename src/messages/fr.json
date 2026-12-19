@@ -120,14 +120,17 @@
   "promo.toGo": "Plus que {amount}",
   "promo.unlocked": "Offre débloquée",
   "promo.plusTwoMore": {
+    "one": "Et aussi {first}, {second} et {count} autre.",
     "other": "Et aussi {first}, {second} et {count} autres."
   },
   "promo.plusTwo": "Et aussi {first} et {second}.",
   "promo.plusOneMore": {
+    "one": "Et aussi {first} et {count} autre.",
     "other": "Et aussi {first} et {count} autres."
   },
   "promo.plusOne": "Et aussi {first}.",
   "promo.plusMore": {
+    "one": "Et {count} autre.",
     "other": "Et {count} autres."
   },
   "promo.offerCount": {
@@ -137,6 +140,7 @@
   "promo.upTo": "Jusqu’à",
   "promo.off": "de remise",
   "promo.offerWord": {
+    "one": "Offre",
     "other": "Offres"
   },
   "promo.percentOff": "-{percent} %",
@@ -1451,6 +1455,7 @@
   "nav.account": "Compte",
   "nav.cart": "Panier",
   "nav.cartCount": {
+    "one": "Panier, {count} article",
     "other": "Panier, {count} articles"
   },
   "nav.search": "Rechercher",
@@ -2979,5 +2984,6 @@
   "merch.reels.title": "Regarder et acheter",
   "home.heroFallback.powderAlt": "Flacons Shaghaf Oud Marine et St. Moritz dans des nuages de poudre dorée et blanche",
   "home.heroFallback.splashAlt": "Flacons Shaghaf Oud Marine et St. Moritz dans une éclaboussure d’eau",
-  "price.pending": "Calcul de votre prix…"
+  "price.pending": "Calcul de votre prix…",
+  "promotions.gift.unlockedNamed": "Cadeau offert débloqué : {name}"
 }
