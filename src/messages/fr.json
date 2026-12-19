@@ -2304,7 +2304,7 @@
   "checkout.pay.noOptions": "Aucune option de paiement n’est disponible pour le moment.",
   "checkout.pay.cardFormFailed": "Nous n’avons pas pu charger le formulaire de carte sécurisé. Réessayez ou choisissez un autre moyen de paiement.",
   "checkout.pay.cardUnavailable": "Le paiement par carte n’est pas disponible pour le moment. Choisissez un autre moyen de paiement ou réessayez dans un instant.",
-  "checkout.haveAccount": "Vous avez un compte ?",
+  "checkout.haveAccount": "Vous avez un compte ?",
   "checkout.signIn": "Se connecter",
   "checkout.pay.waitingForCardForm": "Le paiement sera possible dès que le formulaire de carte sécurisé sera chargé.",
   "checkout.pay.cardFormDidNotLoad": "Le formulaire de carte ne s’est pas chargé. Réessayez ou choisissez un autre moyen de paiement.",
