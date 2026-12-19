@@ -102,8 +102,6 @@
       "cardErrIncomplete",
       "updatingTotal",
       "totalChangedReenter",
-      "waitingForCardForm",
-      "cardFormDidNotLoad",
       "walletLoading",
       "payWalletPageNote",
       "cardBrandJaywan",
