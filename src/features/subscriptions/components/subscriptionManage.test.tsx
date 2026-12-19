@@ -267,6 +267,9 @@ describe("subscription management controls", () => {
     // A refund still to come says so, as on the order page (it read "Cancelled" before).
     expect(trackerMonth(1)).toHaveTextContent(orderWord(refundPending));
     expect(trackerMonth(1)).not.toHaveTextContent("Cancelled");
+    // Not framed as a box still coming (amber): it left the delivery path.
+    expect(trackerMonth(1).closest("li")).not.toHaveClass("border-[#C9842A]");
+    expect(trackerMonth(2).closest("li")).toHaveClass("border-[#C9842A]");
   });
 
   it("names a box under review once, in its status, and keeps it as the box still coming (S4)", async () => {

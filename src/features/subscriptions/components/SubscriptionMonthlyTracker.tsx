@@ -98,9 +98,12 @@ export function SubscriptionMonthlyTracker({
           const idle = row.payment === "PAUSED" || row.payment === "SKIPPED";
           const upNext = !chosen && Boolean(row.billingDate);
           const chip = monthStatusChip(row, t);
-          const border = boxStage(row) === "DELIVERED"
+          // The frame follows the box's stage: green once delivered, amber while still coming; a box
+          // off the delivery path (cancelled, refunded) is framed like any other month, not "in progress".
+          const stage = boxStage(row);
+          const border = stage === "DELIVERED"
             ? "border-2 border-[#2E7D45]"
-            : row.orderNumber
+            : stage && stage !== "OFF_PATH"
               ? "border-2 border-[#C9842A]"
               : upNext
                 ? "border border-[#D9B8AA]"
