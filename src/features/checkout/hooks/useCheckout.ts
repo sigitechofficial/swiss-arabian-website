@@ -3,13 +3,21 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { trackCheckoutStarted } from "@/lib/analytics/siteEvents";
 import { useQueryClient } from "@tanstack/react-query";
-import { clearCartId, getStoredCartId, readGuestToken } from "@/features/cart/utils/guestToken";
+import {
+  clearCartId,
+  getStoredCartId,
+  readGuestToken,
+} from "@/features/cart/utils/guestToken";
 import { hasStoredSession } from "@/lib/auth/token";
 import { useAuthStore } from "@/stores/useAuthStore";
 import { useUiStore } from "@/stores/useUiStore";
 import { getActiveCart } from "@/features/cart/api/cart.service";
 import { loyaltyRedemptionSignature } from "@/features/loyalty/types/loyalty";
-import { appliedCoupon, giftCardSignature, shippingDiscountAmount } from "@/features/promotions/types/promotions";
+import {
+  appliedCoupon,
+  giftCardSignature,
+  shippingDiscountAmount,
+} from "@/features/promotions/types/promotions";
 import { useCartStore, type CartLine } from "@/stores/useCartStore";
 import { useOptionalMarket } from "@/providers/MarketProvider";
 import {
@@ -28,7 +36,10 @@ import {
   validateCheckout,
   type SetAddressDto,
 } from "../api/checkout.service";
-import { readEmployeeCheckout, staffDiscountPaymentBlocked } from "@/features/employeeBenefits/types/employeeCheckout";
+import {
+  readEmployeeCheckout,
+  staffDiscountPaymentBlocked,
+} from "@/features/employeeBenefits/types/employeeCheckout";
 import { placeOrder } from "../api/orders.service";
 import {
   autoRetryDelay,
@@ -37,6 +48,7 @@ import {
   reportCardFormEvent,
   requestFailureReason,
   retriesBySelf,
+  setCardFormPickedAt,
   setCardFormReportCheckout,
   type CardFormEventOutcome,
   type CardFormIssue,
@@ -49,10 +61,17 @@ import type {
   DeliveryMethodOption,
   PaymentMethodOption,
 } from "../types/checkout";
-import { buildAddressSnapshot, type AddressFields, type AddressParts } from "../utils/addressSnapshot";
+import {
+  buildAddressSnapshot,
+  type AddressFields,
+  type AddressParts,
+} from "../utils/addressSnapshot";
 import { answersForSubmit } from "../utils/checkoutQuestions";
 import { ApiClientError } from "@/lib/api/apiError";
-import { checkoutErrorMessage, checkoutIssueMessage } from "../utils/checkoutIssues";
+import {
+  checkoutErrorMessage,
+  checkoutIssueMessage,
+} from "../utils/checkoutIssues";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import {
   clearCheckoutSessionId,
@@ -84,9 +103,20 @@ import {
   type InlinePaymentSession,
   type PreparedInlinePayment,
 } from "../utils/startPayment";
-import { isTabbyPaymentMethod, tabbyLang, tabbyStartFailureMessage } from "../utils/tabby";
-import { isTamaraPaymentMethod, tamaraStartFailureMessage } from "../utils/tamara";
-import { clearDeclinedPayments, offeredPaymentMethods, returnToCheckout } from "../utils/returnToCheckout";
+import {
+  isTabbyPaymentMethod,
+  tabbyLang,
+  tabbyStartFailureMessage,
+} from "../utils/tabby";
+import {
+  isTamaraPaymentMethod,
+  tamaraStartFailureMessage,
+} from "../utils/tamara";
+import {
+  clearDeclinedPayments,
+  offeredPaymentMethods,
+  returnToCheckout,
+} from "../utils/returnToCheckout";
 import { checkoutHref } from "../utils/checkoutLocale";
 import { warmUpPaymob } from "../utils/paymobPixel";
 import {
@@ -113,9 +143,14 @@ const ORDER_CHANGED_CODES: ReadonlySet<string> = new Set([
  * states instead of requiring a live one (requiring `ACTIVE`, as the reference
  * does, throws the session away and rebuilds it on every page load).
  */
-const TERMINAL_SESSION_STATUSES = new Set(["COMPLETED", "CANCELLED", "EXPIRED"]);
+const TERMINAL_SESSION_STATUSES = new Set([
+  "COMPLETED",
+  "CANCELLED",
+  "EXPIRED",
+]);
 
-export type CheckoutStatus = "idle" | "loading" | "ready" | "submitting" | "error";
+export type CheckoutStatus =
+  "idle" | "loading" | "ready" | "submitting" | "error";
 
 /**
  * How a submit was started. `walletConfirmed`: the shopper already confirmed the payment in
@@ -155,7 +190,9 @@ function sessionMatchesCart(
   const items = session.items ?? [];
   if (items.some((i) => !i.cartItemId)) return null;
   const sessionSig = items
-    .map((i) => `${i.cartItemId}:${Number.parseInt(i.quantity ?? "0", 10) || 0}`)
+    .map(
+      (i) => `${i.cartItemId}:${Number.parseInt(i.quantity ?? "0", 10) || 0}`,
+    )
     .sort()
     .join("|");
   return sessionSig === checkoutLineSignature(lines);
@@ -175,7 +212,9 @@ async function rebuildSession(
   lines?: CartLine[],
 ): Promise<CheckoutSessionResponse> {
   if (stale && lines) {
-    const refreshed = await createCheckoutFromCart({ cartId }).catch(() => null);
+    const refreshed = await createCheckoutFromCart({ cartId }).catch(
+      () => null,
+    );
     if (
       refreshed &&
       refreshed.checkoutSessionId === stale.checkoutSessionId &&
@@ -187,7 +226,10 @@ async function rebuildSession(
   }
   if (stale) {
     try {
-      await cancelCheckout(stale.checkoutSessionId, "Bag changed during checkout");
+      await cancelCheckout(
+        stale.checkoutSessionId,
+        "Bag changed during checkout",
+      );
     } catch {
       // Already expired/cancelled — nothing to release.
     }
@@ -205,8 +247,10 @@ async function resolveSession(
     try {
       const existing = await getCheckoutSession(storedId);
       const live =
-        existing.cartId === cartId && !TERMINAL_SESSION_STATUSES.has(existing.status);
-      if (live && sessionMatchesCart(existing, lines) !== false) return existing;
+        existing.cartId === cartId &&
+        !TERMINAL_SESSION_STATUSES.has(existing.status);
+      if (live && sessionMatchesCart(existing, lines) !== false)
+        return existing;
       if (live) return rebuildSession(cartId, existing, lines);
     } catch {
       // Stale id — fall through and start fresh.
@@ -228,11 +272,17 @@ async function resolveSession(
  * cancelled here: whether the session matches the bag is decided once the bag is
  * known (`settleEarlySession`).
  */
-async function openSessionEarly(cartId: string): Promise<CheckoutSessionResponse> {
+async function openSessionEarly(
+  cartId: string,
+): Promise<CheckoutSessionResponse> {
   const storedId = getStoredCheckoutSessionId();
   if (storedId) {
     const existing = await getCheckoutSession(storedId).catch(() => null);
-    if (existing && existing.cartId === cartId && !TERMINAL_SESSION_STATUSES.has(existing.status)) {
+    if (
+      existing &&
+      existing.cartId === cartId &&
+      !TERMINAL_SESSION_STATUSES.has(existing.status)
+    ) {
       return existing;
     }
   }
@@ -247,10 +297,16 @@ async function settleEarlySession(
 ): Promise<CheckoutSessionResponse> {
   const session = await early.catch(() => null);
   // Refused (a held bag, a cart that is not this visitor's) or gone: the usual way.
-  if (!session || session.cartId !== cartId || TERMINAL_SESSION_STATUSES.has(session.status)) {
+  if (
+    !session ||
+    session.cartId !== cartId ||
+    TERMINAL_SESSION_STATUSES.has(session.status)
+  ) {
     return resolveSession(cartId, lines);
   }
-  return sessionMatchesCart(session, lines) === false ? rebuildSession(cartId, session, lines) : session;
+  return sessionMatchesCart(session, lines) === false
+    ? rebuildSession(cartId, session, lines)
+    : session;
 }
 
 /**
@@ -270,9 +326,10 @@ export function checkoutScopeKey(
  * shopper chose (null: none yet). `destinationRequired`: the market is such a market; its delivery
  * and payment methods are listed only once the session is for the chosen country.
  */
-export function useCheckout(
-  { destination = null, destinationRequired = false }: { destination?: string | null; destinationRequired?: boolean } = {},
-) {
+export function useCheckout({
+  destination = null,
+  destinationRequired = false,
+}: { destination?: string | null; destinationRequired?: boolean } = {}) {
   const copy = useShopCopy();
   const cartId = useCartStore((s) => s.cartId);
   const lines = useCartStore((s) => s.lines);
@@ -285,28 +342,46 @@ export function useCheckout(
   const marketConfirmed = useUiStore((s) => s.marketResolution === "confirmed");
   const authBootstrapped = useAuthStore((s) => s.bootstrapped);
   const signedIn = useAuthStore((s) => s.user !== null);
-  const couponCode = useCartStore((s) => appliedCoupon(s.promotions)?.code ?? "");
+  const couponCode = useCartStore(
+    (s) => appliedCoupon(s.promotions)?.code ?? "",
+  );
   const discountTotal = useCartStore((s) => s.totals?.discount ?? 0);
-  const shippingDiscount = useCartStore((s) => shippingDiscountAmount(s.promotions));
+  const shippingDiscount = useCartStore((s) =>
+    shippingDiscountAmount(s.promotions),
+  );
   const giftCardsSig = useCartStore((s) => giftCardSignature(s.promotions));
-  const loyaltySig = useCartStore((s) => loyaltyRedemptionSignature(s.loyaltyRedemption));
+  const loyaltySig = useCartStore((s) =>
+    loyaltyRedemptionSignature(s.loyaltyRedemption),
+  );
   const clearCart = useCartStore((s) => s.clear);
   const setCartId = useCartStore((s) => s.setCartId);
   const setCartFromApi = useCartStore((s) => s.setCartFromApi);
   const queryClient = useQueryClient();
 
   const [session, setSession] = useState<CheckoutSessionResponse | null>(null);
-  const [deliveryMethods, setDeliveryMethods] = useState<DeliveryMethodOption[]>([]);
-  const [paymentMethods, setPaymentMethods] = useState<PaymentMethodOption[]>([]);
-  const [inlinePayment, setInlinePayment] = useState<InlinePaymentSession | null>(null);
+  const [deliveryMethods, setDeliveryMethods] = useState<
+    DeliveryMethodOption[]
+  >([]);
+  const [paymentMethods, setPaymentMethods] = useState<PaymentMethodOption[]>(
+    [],
+  );
+  const [inlinePayment, setInlinePayment] =
+    useState<InlinePaymentSession | null>(null);
   // The card form could not be opened (the backend answered ready:false or the call failed):
   // the shopper sees that and can try again, instead of "Loading…" forever (Azure dev, QA-2).
   const [inlineFormAttempt, setInlineFormAttempt] = useState(0);
   // Which attempt failed (session, provider, total, attempt) and why: a new attempt is not failed yet.
-  const [inlineFormIssue, setInlineFormIssue] = useState<{ key: string; issue: CardFormIssue } | null>(null);
+  const [inlineFormIssue, setInlineFormIssue] = useState<{
+    key: string;
+    issue: CardFormIssue;
+  } | null>(null);
   const preparedRef = useRef<PreparedInlinePayment | null>(null);
-  const [selectedDeliveryId, setSelectedDeliveryId] = useState<string | null>(null);
-  const [selectedPaymentId, setSelectedPaymentId] = useState<string | null>(null);
+  const [selectedDeliveryId, setSelectedDeliveryId] = useState<string | null>(
+    null,
+  );
+  const [selectedPaymentId, setSelectedPaymentId] = useState<string | null>(
+    null,
+  );
   const [status, setStatus] = useState<CheckoutStatus>("loading");
   /** The session is being brought up to date with a changed bag (same session, new lines/totals). */
   const [refreshing, setRefreshing] = useState(false);
@@ -322,7 +397,10 @@ export function useCheckout(
 
   const initCartRef = useRef<string | null>(null);
   /** The session asked for while the bag was still being read, by checkout scope (QA-123). */
-  const earlyRef = useRef<{ scopeKey: string; session: Promise<CheckoutSessionResponse> } | null>(null);
+  const earlyRef = useRef<{
+    scopeKey: string;
+    session: Promise<CheckoutSessionResponse>;
+  } | null>(null);
   const methodsSessionRef = useRef<string | null>(null);
   /** The bag signature the current session was built from. */
   const sessionSigRef = useRef<string | null>(null);
@@ -359,7 +437,9 @@ export function useCheckout(
       const early = earlyRef.current;
       earlyRef.current = null;
       const earlySession =
-        early && early.scopeKey === checkoutScopeKey(zoneCode, id) ? early.session : null;
+        early && early.scopeKey === checkoutScopeKey(zoneCode, id)
+          ? early.session
+          : null;
       try {
         const next = earlySession
           ? await settleEarlySession(id, currentLines, earlySession)
@@ -380,9 +460,18 @@ export function useCheckout(
   // last visit. `start` checks the answer against the bag the server returns. A signed-in
   // shopper's bag may first be merged with the guest bag, so it waits for the read.
   useEffect(() => {
-    if (cartId || cartSyncing || bagHeld || !zoneCode || !marketConfirmed || !authBootstrapped) return;
+    if (
+      cartId ||
+      cartSyncing ||
+      bagHeld ||
+      !zoneCode ||
+      !marketConfirmed ||
+      !authBootstrapped
+    )
+      return;
     if (signedIn || hasStoredSession() || !readGuestToken()) return;
-    if (lines.length === 0 || lines.some((line) => line.isSellable === false)) return;
+    if (lines.length === 0 || lines.some((line) => line.isSellable === false))
+      return;
     const storedCartId = getStoredCartId();
     const key = checkoutScopeKey(zoneCode, storedCartId);
     if (!storedCartId || !key || earlyRef.current?.scopeKey === key) return;
@@ -390,7 +479,16 @@ export function useCheckout(
     // Its failure is handled when it is used (the usual way is taken then).
     session.catch(() => undefined);
     earlyRef.current = { scopeKey: key, session };
-  }, [authBootstrapped, bagHeld, cartId, cartSyncing, lines, marketConfirmed, signedIn, zoneCode]);
+  }, [
+    authBootstrapped,
+    bagHeld,
+    cartId,
+    cartSyncing,
+    lines,
+    marketConfirmed,
+    signedIn,
+    zoneCode,
+  ]);
 
   // Market or cart changed (market switch on this page): the current session belongs
   // to the other market's bag. Drop it here (it stays on the server and resumes when
@@ -420,7 +518,8 @@ export function useCheckout(
   // C.1 — create or resume the session, once per market + cart. Waits while the bag
   // is switching markets, and an empty bag has nothing to check out.
   useEffect(() => {
-    if (cartSyncing || bagHeld || !cartId || !scopeKey || lines.length === 0) return;
+    if (cartSyncing || bagHeld || !cartId || !scopeKey || lines.length === 0)
+      return;
     if (lines.some((line) => line.isSellable === false)) return;
     if (scopeRef.current !== scopeKey) return;
     if (initCartRef.current === scopeKey) return;
@@ -431,7 +530,8 @@ export function useCheckout(
   // Bag changed after the session was built (an add-on, a quantity change in
   // another tab…). Rebuild it so the placed order matches what's on screen.
   useEffect(() => {
-    if (cartSyncing || !cartId || !session || sessionSigRef.current === null) return;
+    if (cartSyncing || !cartId || !session || sessionSigRef.current === null)
+      return;
     // A session of another cart (market switch in progress) is replaced above, not rebuilt.
     if (session.cartId !== cartId || scopeRef.current !== scopeKey) return;
     if (lines.length === 0) return;
@@ -452,7 +552,8 @@ export function useCheckout(
       try {
         const next = await rebuildSession(cartId, stale, changedLines);
         // A new session (the live one could not be refreshed) lists its methods again.
-        if (next.checkoutSessionId !== stale.checkoutSessionId) setStatus("loading");
+        if (next.checkoutSessionId !== stale.checkoutSessionId)
+          setStatus("loading");
         adopt(next);
       } catch (e) {
         setErrorMsg(checkoutErrorMessage(e));
@@ -460,15 +561,29 @@ export function useCheckout(
         setRefreshing(false);
       }
     })();
-  }, [cartId, cartSyncing, scopeKey, lines, couponCode, discountTotal, shippingDiscount, giftCardsSig, loyaltySig, session, adopt]);
+  }, [
+    cartId,
+    cartSyncing,
+    scopeKey,
+    lines,
+    couponCode,
+    discountTotal,
+    shippingDiscount,
+    giftCardsSig,
+    loyaltySig,
+    session,
+    adopt,
+  ]);
 
   // C.2 + C.3 — load both method lists; keep the shopper's choice, else the default.
   const sessionId = session?.checkoutSessionId ?? null;
-  const sessionCountry = session?.context?.countryCode?.trim().toUpperCase() ?? "";
+  const sessionCountry =
+    session?.context?.countryCode?.trim().toUpperCase() ?? "";
   // The methods depend on the session's country: listed again when it changes (UAE-G825).
   const methodsKey = sessionId ? `${sessionId}|${sessionCountry}` : null;
   // A market that delivers to several countries waits for the shopper's country.
-  const awaitingDestination = destinationRequired && (!destination || destination !== sessionCountry);
+  const awaitingDestination =
+    destinationRequired && (!destination || destination !== sessionCountry);
 
   // The chosen country goes on the session at once: its methods, tax and duties follow it.
   const destinationSentRef = useRef<string | null>(null);
@@ -518,10 +633,14 @@ export function useCheckout(
         ]);
         setDeliveryMethods(delivery);
         // A bag Tabby or Tamara declined is not offered that provider again (Tabby QA, Nov 2026).
-        setPaymentMethods(offeredPaymentMethods(payment, useCartStore.getState().cartId));
+        setPaymentMethods(
+          offeredPaymentMethods(payment, useCartStore.getState().cartId),
+        );
 
         const deliveryPick =
-          delivery.find((d) => d.zoneDeliveryMethodId === deliveryChoiceRef.current) ??
+          delivery.find(
+            (d) => d.zoneDeliveryMethodId === deliveryChoiceRef.current,
+          ) ??
           delivery.find((d) => d.isDefault) ??
           delivery[0];
         if (deliveryPick) {
@@ -532,8 +651,9 @@ export function useCheckout(
         // (CheckoutNoOptions, UAE-G824), not a toast over the header.
 
         const paymentPick =
-          payment.find((p) => p.zonePaymentMethodId === paymentChoiceRef.current) ??
-          pickDefaultPaymentMethod(payment);
+          payment.find(
+            (p) => p.zonePaymentMethodId === paymentChoiceRef.current,
+          ) ?? pickDefaultPaymentMethod(payment);
         if (paymentPick) {
           paymentChoiceRef.current = paymentPick.zonePaymentMethodId;
           setSelectedPaymentId(paymentPick.zonePaymentMethodId);
@@ -556,33 +676,59 @@ export function useCheckout(
           }
         }
       } catch (e) {
-        setErrorMsg(
-          checkoutErrorMessage(e, copy("checkout.err.options")),
-        );
+        setErrorMsg(checkoutErrorMessage(e, copy("checkout.err.options")));
       } finally {
         setStatus("ready");
       }
     })();
-  }, [sessionId, methodsKey, sessionCountry, awaitingDestination, destination, copy]);
+  }, [
+    sessionId,
+    methodsKey,
+    sessionCountry,
+    awaitingDestination,
+    destination,
+    copy,
+  ]);
 
   useEffect(() => {
-    const selected = paymentMethods.find((method) => method.zonePaymentMethodId === selectedPaymentId);
+    const selected = paymentMethods.find(
+      (method) => method.zonePaymentMethodId === selectedPaymentId,
+    );
     const provider = selected?.providerCode?.toLowerCase() ?? "";
-    if (!preparedRef.current || !provider || preparedRef.current.provider === provider) return;
+    if (
+      !preparedRef.current ||
+      !provider ||
+      preparedRef.current.provider === provider
+    )
+      return;
     preparedRef.current = null;
     setInlinePayment(null);
   }, [paymentMethods, selectedPaymentId]);
 
   // A Paymob card is offered: its script and connections start now, while the address is filled in,
   // not when the card form mounts (UAE-G1181).
-  const offersPaymobCard = paymentMethods.some((method) => isPaymobCardMethod(method));
+  const offersPaymobCard = paymentMethods.some((method) =>
+    isPaymobCardMethod(method),
+  );
   useEffect(() => {
     if (offersPaymobCard) warmUpPaymob(sessionCountry);
   }, [offersPaymobCard, sessionCountry]);
 
   // Prepare the inline card form when the session, provider or total changes. Only a method with a
   // card form has one: Paymob's Apple Pay / Google Pay is paid on Paymob's page (D195).
-  const selectedForForm = session?.selectedPaymentMethod ?? null;
+  // The form follows the shopper's pick, not the method the server has saved: it is prepared while the
+  // save (which re-prices the checkout) runs, instead of after it (UAE-G1181 part 2). The backend checks
+  // the pick as the save does; a total the save changes goes through the amount update (card kept).
+  const pickedForForm =
+    paymentMethods.find(
+      (method) => method.zonePaymentMethodId === selectedPaymentId,
+    ) ?? null;
+  const selectedForForm =
+    pickedForForm ?? session?.selectedPaymentMethod ?? null;
+  // Same id whether it comes from the pick or the saved method: a pick restored on load that the server
+  // already holds does not ask for the form twice.
+  const inlineZonePaymentMethodId =
+    selectedForForm?.zonePaymentMethodId ?? null;
   const inlineProvider =
     selectedForForm &&
     usesInlineCardForm({
@@ -595,7 +741,12 @@ export function useCheckout(
   useEffect(() => {
     const provider = inlineProvider;
     const total = inlineTotal;
-    if (!sessionId || (provider !== "paymob" && provider !== "stripe") || !(total > 0)) return;
+    if (
+      !sessionId ||
+      (provider !== "paymob" && provider !== "stripe") ||
+      !(total > 0)
+    )
+      return;
     let cancelled = false;
     let wake: (() => void) | null = null;
     const attemptKey = `${sessionId}|${provider}|${total}|${inlineFormAttempt}`;
@@ -608,6 +759,7 @@ export function useCheckout(
       const callStarted = Date.now();
       const form = await openInlineForm(sessionId, returnUrl, {
         signal: AbortSignal.timeout(INLINE_FORM_REQUEST_TIMEOUT_MS),
+        zonePaymentMethodId: inlineZonePaymentMethodId,
       });
       sessionMs = Date.now() - callStarted;
       return form;
@@ -620,8 +772,19 @@ export function useCheckout(
           resolve();
         };
       });
-    const report = (reason: CardFormIssueReason, outcome: CardFormEventOutcome, attempt: number) =>
-      reportCardFormEvent({ provider, stage: "session", reason, outcome, attempt, elapsedMs: Date.now() - startedAt });
+    const report = (
+      reason: CardFormIssueReason,
+      outcome: CardFormEventOutcome,
+      attempt: number,
+    ) =>
+      reportCardFormEvent({
+        provider,
+        stage: "session",
+        reason,
+        outcome,
+        attempt,
+        elapsedMs: Date.now() - startedAt,
+      });
 
     void (async () => {
       let lastReason: CardFormIssueReason | null = null;
@@ -633,12 +796,16 @@ export function useCheckout(
           // the new total inside Stripe's runServerUpdate, so the card the shopper typed stays
           // (tester 2026-12-12). Otherwise, or when the provider cannot, a new form is prepared.
           const prepared = preparedRef.current;
-          const update = provider === "stripe" && prepared?.provider === "stripe" ? stripeServerUpdate() : null;
+          const update =
+            provider === "stripe" && prepared?.provider === "stripe"
+              ? stripeServerUpdate()
+              : null;
           let form: Awaited<ReturnType<typeof openInlineForm>> | null = null;
           if (update) {
             const kept = await update(async () => {
               form = await open();
-              if (!form.amountUpdated) throw new Error("A new payment session was opened.");
+              if (!form.amountUpdated)
+                throw new Error("A new payment session was opened.");
             });
             if (cancelled) return;
             if (kept && form) return;
@@ -652,9 +819,16 @@ export function useCheckout(
             form.provider &&
             // The form cannot be drawn without the provider's own key (it stayed on "Loading" for good).
             (form.provider === "paymob" ? form.publicKey : form.publishableKey);
-          if (usable && form.clientSecret && form.correlationId && form.provider) {
+          if (
+            usable &&
+            form.clientSecret &&
+            form.correlationId &&
+            form.provider
+          ) {
             // A form of the same provider was open for another total: this one replaces it.
-            const reopened = prepared?.provider === form.provider && prepared.clientSecret !== form.clientSecret;
+            const reopened =
+              prepared?.provider === form.provider &&
+              prepared.clientSecret !== form.clientSecret;
             preparedRef.current = {
               provider: form.provider,
               correlationId: form.correlationId,
@@ -679,13 +853,17 @@ export function useCheckout(
             if (lastReason) report(lastReason, "recovered", retriesUsed);
             return;
           }
-          reason = form.ready ? "provider_error" : (form.reason ?? "provider_error");
+          reason = form.ready
+            ? "provider_error"
+            : (form.reason ?? "provider_error");
         } catch (error) {
           if (cancelled) return;
           reason = requestFailureReason(error);
         }
         lastReason = reason;
-        const delay = retriesBySelf(reason) ? autoRetryDelay(retriesUsed) : null;
+        const delay = retriesBySelf(reason)
+          ? autoRetryDelay(retriesUsed)
+          : null;
         report(reason, delay == null ? "failed" : "retrying", retriesUsed);
         if (delay == null) {
           setInlineFormIssue({ key: attemptKey, issue: cardFormIssue(reason) });
@@ -699,30 +877,44 @@ export function useCheckout(
       cancelled = true;
       wake?.();
     };
-  }, [sessionId, inlineProvider, inlineTotal, inlineFormAttempt]);
+  }, [
+    sessionId,
+    inlineProvider,
+    inlineTotal,
+    inlineFormAttempt,
+    inlineZonePaymentMethodId,
+  ]);
 
   // Card-form failures and recoveries are filed under this checkout (backend log, card_form_event).
   useEffect(() => {
     setCardFormReportCheckout(sessionId);
   }, [sessionId]);
 
-  const retryInlineForm = useCallback(() => setInlineFormAttempt((attempt) => attempt + 1), []);
+  const retryInlineForm = useCallback(
+    () => setInlineFormAttempt((attempt) => attempt + 1),
+    [],
+  );
   const inlineFormIssueNow =
-    inlineFormIssue?.key === `${sessionId}|${inlineProvider}|${inlineTotal}|${inlineFormAttempt}`
+    inlineFormIssue?.key ===
+    `${sessionId}|${inlineProvider}|${inlineTotal}|${inlineFormAttempt}`
       ? inlineFormIssue.issue
       : null;
   const inlineFormFailed = inlineFormIssueNow !== null;
 
   const chooseDelivery = useCallback(
     async (zoneDeliveryMethodId: string) => {
-      const method = deliveryMethods.find((d) => d.zoneDeliveryMethodId === zoneDeliveryMethodId);
+      const method = deliveryMethods.find(
+        (d) => d.zoneDeliveryMethodId === zoneDeliveryMethodId,
+      );
       if (!method || !sessionId) return;
       const previous = deliveryChoiceRef.current;
       deliveryChoiceRef.current = zoneDeliveryMethodId;
       setSelectedDeliveryId(zoneDeliveryMethodId);
       try {
         // The response is the server re-quote, including P6 promotion eligibility.
-        setSession(await selectDeliveryMethod(sessionId, method.deliveryMethodId));
+        setSession(
+          await selectDeliveryMethod(sessionId, method.deliveryMethodId),
+        );
       } catch (e) {
         deliveryChoiceRef.current = previous;
         setSelectedDeliveryId(previous);
@@ -734,16 +926,22 @@ export function useCheckout(
 
   const choosePayment = useCallback(
     async (zonePaymentMethodId: string) => {
-      const method = paymentMethods.find((p) => p.zonePaymentMethodId === zonePaymentMethodId);
+      const method = paymentMethods.find(
+        (p) => p.zonePaymentMethodId === zonePaymentMethodId,
+      );
       if (!method || !sessionId) return;
       paymentChoiceRef.current = zonePaymentMethodId;
       setSelectedPaymentId(zonePaymentMethodId);
+      // The card form's `loaded` report says how long the shopper waited from this tap (UAE-G1181).
+      setCardFormPickedAt(usesInlineCardForm(method) ? Date.now() : null);
       storeZonePaymentMethodId(method.zonePaymentMethodId);
       storePaymentMethodId(method.paymentMethodId);
       storePaymentProviderCode(method.providerCode ?? "");
       try {
         // The response is the server re-quote, including P6 promotion eligibility.
-        setSession(await selectPaymentMethod(sessionId, method.paymentMethodId));
+        setSession(
+          await selectPaymentMethod(sessionId, method.paymentMethodId),
+        );
       } catch (e) {
         setErrorMsg(checkoutErrorMessage(e));
       }
@@ -765,20 +963,32 @@ export function useCheckout(
       // The session the order is placed from: a new one when a held order is released below.
       let active = session;
       const delivery = deliveryMethods.find(
-        (d) => d.zoneDeliveryMethodId === (deliveryChoiceRef.current ?? selectedDeliveryId),
+        (d) =>
+          d.zoneDeliveryMethodId ===
+          (deliveryChoiceRef.current ?? selectedDeliveryId),
       );
       const payment = paymentMethods.find(
-        (p) => p.zonePaymentMethodId === (paymentChoiceRef.current ?? selectedPaymentId),
+        (p) =>
+          p.zonePaymentMethodId ===
+          (paymentChoiceRef.current ?? selectedPaymentId),
       );
       const payableRaw =
         session.totalsEstimate?.amountPayable ??
         session.promotions?.totals?.amountPayable ??
         session.promotionSnapshot?.totals?.amountPayable;
-      const payable = payableRaw == null || payableRaw === "" ? null : Number(payableRaw);
+      const payable =
+        payableRaw == null || payableRaw === "" ? null : Number(payableRaw);
       const covered = payable === 0;
       if (!delivery) return setErrorMsg(copy("checkout.err.chooseShipping"));
-      if (!covered && !payment) return setErrorMsg(copy("checkout.err.choosePayment"));
-      if (staffDiscountPaymentBlocked(readEmployeeCheckout(session.staffPurchase ?? session.employeeCheckout))) {
+      if (!covered && !payment)
+        return setErrorMsg(copy("checkout.err.choosePayment"));
+      if (
+        staffDiscountPaymentBlocked(
+          readEmployeeCheckout(
+            session.staffPurchase ?? session.employeeCheckout,
+          ),
+        )
+      ) {
         return setErrorMsg(copy("checkout.err.staffPreview"));
       }
 
@@ -787,7 +997,9 @@ export function useCheckout(
         // A wallet-confirmed submit is paid by the wallet that started it, with the result.
         if (options.walletConfirmed) return;
         window.setTimeout(() => {
-          window.dispatchEvent(new CustomEvent("sa-inline-pay", { detail: { orderId } }));
+          window.dispatchEvent(
+            new CustomEvent("sa-inline-pay", { detail: { orderId } }),
+          );
         }, 0);
       };
 
@@ -813,7 +1025,8 @@ export function useCheckout(
         status: inlineCardFormStatus(),
         incomplete: inlineCardIncomplete(),
       });
-      if (cardFormBlock === "failed") return setErrorMsg(copy("checkout.pay.cardFormFailed"));
+      if (cardFormBlock === "failed")
+        return setErrorMsg(copy("checkout.pay.cardFormFailed"));
       if (cardFormBlock === "loading") return;
       if (cardFormBlock === "incomplete") {
         flagInlineCardIncomplete();
@@ -822,8 +1035,10 @@ export function useCheckout(
       const preparedForMethod =
         preparedRef.current &&
         payment &&
-        ((isStripePaymentMethod(payment) && preparedRef.current.provider === "stripe") ||
-          (isPaymobCardMethod(payment) && preparedRef.current.provider === "paymob"))
+        ((isStripePaymentMethod(payment) &&
+          preparedRef.current.provider === "stripe") ||
+          (isPaymobCardMethod(payment) &&
+            preparedRef.current.provider === "paymob"))
           ? preparedRef.current
           : null;
 
@@ -839,7 +1054,8 @@ export function useCheckout(
           return e.messages[tabbyLang(document.documentElement.lang)];
         }
         if (e instanceof PaymentGatewayError) {
-          if (payment && isTamaraPaymentMethod(payment)) return tamaraStartFailureMessage(e.warnings, copy);
+          if (payment && isTamaraPaymentMethod(payment))
+            return tamaraStartFailureMessage(e.warnings, copy);
           return payment && isTabbyPaymentMethod(payment)
             ? tabbyStartFailureMessage(e.warnings, copy)
             : gatewayFallback;
@@ -861,7 +1077,10 @@ export function useCheckout(
           // with a different one (e.g. the market's payment account changed),
           // confirming now would pay a session no payment points to: show the new
           // form and let the shopper enter the card again.
-          if (preparedForMethod && started.inline.clientSecret !== preparedForMethod.clientSecret) {
+          if (
+            preparedForMethod &&
+            started.inline.clientSecret !== preparedForMethod.clientSecret
+          ) {
             preparedRef.current = null;
             setErrorMsg(copy("checkout.err.cardAgain"));
             return started;
@@ -871,7 +1090,11 @@ export function useCheckout(
         return started;
       };
 
-      if (placedOrderIdRef.current && payment && payment.zonePaymentMethodId !== placedMethodRef.current) {
+      if (
+        placedOrderIdRef.current &&
+        payment &&
+        payment.zonePaymentMethodId !== placedMethodRef.current
+      ) {
         // The order on this page was placed with another method (its card was declined) and
         // the shopper now pays another way. That order can only be paid the way it was placed:
         // release it, take its bag back and place the order again with the new method.
@@ -883,7 +1106,9 @@ export function useCheckout(
         try {
           released = await returnToCheckout(heldId, { provider: null });
         } catch (e) {
-          setErrorMsg(checkoutErrorMessage(e, copy("checkout.err.retryPayment")));
+          setErrorMsg(
+            checkoutErrorMessage(e, copy("checkout.err.retryPayment")),
+          );
           setStatus("ready");
           return;
         }
@@ -908,7 +1133,9 @@ export function useCheckout(
         }
         try {
           active = await createCheckoutFromCart({ cartId: reopenedCartId });
-          sessionSigRef.current = commerceSignature(useCartStore.getState().lines);
+          sessionSigRef.current = commerceSignature(
+            useCartStore.getState().lines,
+          );
           adopt(active);
         } catch (e) {
           setErrorMsg(checkoutErrorMessage(e, copy("checkout.err.start")));
@@ -976,7 +1203,10 @@ export function useCheckout(
         // Only this session's questions are sent (the backend refuses others).
         const questions = active.questions ?? [];
         if (questions.length > 0) {
-          await setCheckoutAnswers(id, answersForSubmit(questions, values.answers));
+          await setCheckoutAnswers(
+            id,
+            answersForSubmit(questions, values.answers),
+          );
         }
 
         // Re-assert both choices right before validating: the background
@@ -1021,7 +1251,9 @@ export function useCheckout(
           !tracking.previouslyIssued
         ) {
           // The guest opens this order's tracking page from this device with it (UAE-G716).
-          storeTrackingProof(order.orderNumber, { orderAccessToken: tracking.orderAccessToken });
+          storeTrackingProof(order.orderNumber, {
+            orderAccessToken: tracking.orderAccessToken,
+          });
         }
         resetPayAttempt();
         void queryClient.invalidateQueries({ queryKey: ["customer-orders"] });
@@ -1066,9 +1298,7 @@ export function useCheckout(
         return;
       } catch (e) {
         if (placedOrderId) {
-          setErrorMsg(
-            paymentStartError(e, copy("checkout.err.cardStart")),
-          );
+          setErrorMsg(paymentStartError(e, copy("checkout.err.cardStart")));
           setStatus("ready");
           return;
         }
@@ -1087,8 +1317,14 @@ export function useCheckout(
           try {
             cart = await getActiveCart(cartId);
             setCartFromApi(cart);
-            next = await rebuildSession(cartId, active, useCartStore.getState().lines);
-            sessionSigRef.current = commerceSignature(useCartStore.getState().lines);
+            next = await rebuildSession(
+              cartId,
+              active,
+              useCartStore.getState().lines,
+            );
+            sessionSigRef.current = commerceSignature(
+              useCartStore.getState().lines,
+            );
             adopt(next);
           } catch {
             // No orderable item left: `next` stays null.
@@ -1129,14 +1365,16 @@ export function useCheckout(
     void start(cartId, lines);
   }, [cartId, lines, start]);
 
-
   /**
    * Places the order and opens its payment. Resolves with the order whose payment is open on this
    * page (to be paid there), or null when none is: a missing choice, a price or stock change, an
    * error (the checkout says why), or a payment that left the page (a hosted gateway).
    */
   const submitCheckout = useCallback(
-    async (values: CheckoutSubmitValues, options: CheckoutSubmitOptions = {}): Promise<string | null> => {
+    async (
+      values: CheckoutSubmitValues,
+      options: CheckoutSubmitOptions = {},
+    ): Promise<string | null> => {
       const outcome: { orderId: string | null } = { orderId: null };
       await runSubmitCheckout(values, options, outcome);
       return outcome.orderId;
@@ -1176,12 +1414,16 @@ export function useCheckout(
     selectedPaymentId,
     // No cart means nothing to check out — unless an order was just placed
     // and consumed it, in which case we're mid-redirect to payment.
-    status: cartId || status === "submitting" || inlinePayment
-      ? // A multi-country market waiting for the shopper's country is ready for it (UAE-G825).
-        status === "loading" && sessionId && destinationRequired && !destination
-        ? ("ready" as CheckoutStatus)
-        : status
-      : ("idle" as CheckoutStatus),
+    status:
+      cartId || status === "submitting" || inlinePayment
+        ? // A multi-country market waiting for the shopper's country is ready for it (UAE-G825).
+          status === "loading" &&
+          sessionId &&
+          destinationRequired &&
+          !destination
+          ? ("ready" as CheckoutStatus)
+          : status
+        : ("idle" as CheckoutStatus),
     errorMsg,
     /** What changed when the order was placed; shown in the order-changed step. */
     orderChanges,
@@ -1202,13 +1444,20 @@ export function useCheckout(
   };
 }
 
-const REDIRECT_PROVIDERS = new Set<RedirectProvider>(["telr", "tabby", "tamara", "amwal"]);
+const REDIRECT_PROVIDERS = new Set<RedirectProvider>([
+  "telr",
+  "tabby",
+  "tamara",
+  "amwal",
+]);
 
 /**
  * The redirect to a payment gateway's own page, with how long our start-payment call took reported
  * first (UAE-G1181: the wait a shopper sees before the gateway's page, for every redirect gateway).
  */
-function timedRedirect(providerCode: string | null | undefined): (href: string) => void {
+function timedRedirect(
+  providerCode: string | null | undefined,
+): (href: string) => void {
   const startedAt = Date.now();
   const provider = (providerCode ?? "").toLowerCase() as RedirectProvider;
   return (href) => {

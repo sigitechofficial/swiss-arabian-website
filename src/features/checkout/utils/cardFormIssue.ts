@@ -1,5 +1,8 @@
 import { ApiClientError } from "@/lib/api/apiError";
-import { sendCardFormEvent, type InlineFormNotReadyReason } from "../api/checkout.service";
+import {
+  sendCardFormEvent,
+  type InlineFormNotReadyReason,
+} from "../api/checkout.service";
 
 /**
  * Why a card form (Paymob Pixel or Stripe) is not on the page, and what checkout does about it
@@ -14,7 +17,8 @@ export type CardFormProvider = "paymob" | "stripe";
 export type RedirectProvider = "telr" | "tabby" | "tamara" | "amwal";
 
 /** Where it failed: preparing the session (our backend), the provider's script, mounting it, the provider's own answer, or its card frame. */
-export type CardFormStage = "session" | "script" | "mount" | "provider" | "frame" | "redirect";
+export type CardFormStage =
+  "session" | "script" | "mount" | "provider" | "frame" | "redirect";
 
 export type CardFormIssueReason =
   | InlineFormNotReadyReason
@@ -38,7 +42,10 @@ export type CardFormIssueReason =
 /** What the shopper is told: the form failed (Try again helps), or card payment is not available now (choose another way). */
 export type CardFormIssueKind = "failed" | "unavailable";
 
-export type CardFormIssue = { reason: CardFormIssueReason; kind: CardFormIssueKind };
+export type CardFormIssue = {
+  reason: CardFormIssueReason;
+  kind: CardFormIssueKind;
+};
 
 /**
  * Waits before each automatic retry. Two retries, then the shopper's Try again. Short: a failed
@@ -70,7 +77,10 @@ export function autoRetryDelay(retriesUsed: number): number | null {
 
 /** A failed inline-form request, by cause. */
 export function requestFailureReason(error: unknown): CardFormIssueReason {
-  if (error instanceof DOMException && (error.name === "TimeoutError" || error.name === "AbortError")) {
+  if (
+    error instanceof DOMException &&
+    (error.name === "TimeoutError" || error.name === "AbortError")
+  ) {
     return "timeout";
   }
   if (error instanceof ApiClientError) {
@@ -103,7 +113,10 @@ export function retriesBySelf(reason: CardFormIssueReason): boolean {
 
 /** Card payment cannot work here now (no account in this market): say so, rather than "try again". */
 export function issueKind(reason: CardFormIssueReason): CardFormIssueKind {
-  return reason === "no_account" ? "unavailable" : "failed";
+  // The picked method cannot be used for this checkout (over its limit, off in the market): another way.
+  return reason === "no_account" || reason === "method_unavailable"
+    ? "unavailable"
+    : "failed";
 }
 
 export function cardFormIssue(reason: CardFormIssueReason): CardFormIssue {
@@ -113,7 +126,8 @@ export function cardFormIssue(reason: CardFormIssueReason): CardFormIssue {
 /* ------------------------------------------------------------------ reporting */
 
 /** `loaded`: the form showed (or a redirect started), once per checkout, with its step times (UAE-G1181). */
-export type CardFormEventOutcome = "failed" | "retrying" | "recovered" | "loaded";
+export type CardFormEventOutcome =
+  "failed" | "retrying" | "recovered" | "loaded";
 
 export type CardFormEvent = {
   provider: CardFormProvider | RedirectProvider;
@@ -128,15 +142,29 @@ export type CardFormEvent = {
   scriptMs?: number;
   sessionMs?: number;
   frameMs?: number;
+  /** The frame shown, ms from the shopper picking the card method: the whole wait (set by the reporter). */
+  pickedMs?: number;
 };
 
 let reportCheckoutId: string | null = null;
+/** When the shopper picked a card-form method; the next `loaded` report says how long ago (then cleared). */
+let pickedAt: number | null = null;
 const sent = new Set<string>();
 /** At most this many events per page: a form failing in a loop must not flood the log. */
 const MAX_EVENTS_PER_PAGE = 30;
 
+/**
+ * The shopper picked a method at this time: a card-form method (Paymob card, Stripe) with the time, any
+ * other with null. The next `loaded` report carries `pickedMs` (UAE-G1181).
+ */
+export function setCardFormPickedAt(at: number | null): void {
+  pickedAt = at;
+}
+
 /** The checkout the card form belongs to (set by useCheckout): events are filed under it. */
-export function setCardFormReportCheckout(checkoutSessionId: string | null): void {
+export function setCardFormReportCheckout(
+  checkoutSessionId: string | null,
+): void {
   reportCheckoutId = checkoutSessionId;
 }
 
@@ -146,9 +174,15 @@ export function setCardFormReportCheckout(checkoutSessionId: string | null): voi
  */
 export function reportCardFormEvent(event: CardFormEvent): void {
   if (typeof window === "undefined") return;
+  if (event.outcome === "loaded" && pickedAt != null) {
+    event = { ...event, pickedMs: Date.now() - pickedAt };
+    pickedAt = null;
+  }
   const detail = { ...event, elapsedMs: Math.round(event.elapsedMs) };
-  if (event.outcome === "loaded") console.info("[checkout] card form loaded", detail);
-  else if (event.outcome === "recovered") console.info("[checkout] card form recovered", detail);
+  if (event.outcome === "loaded")
+    console.info("[checkout] card form loaded", detail);
+  else if (event.outcome === "recovered")
+    console.info("[checkout] card form recovered", detail);
   else console.warn("[checkout] card form issue", detail);
   const checkoutSessionId = reportCheckoutId;
   if (!checkoutSessionId) return;
@@ -157,13 +191,16 @@ export function reportCardFormEvent(event: CardFormEvent): void {
   sent.add(key);
   try {
     const ms = (value: number | undefined) =>
-      value == null ? undefined : Math.max(0, Math.min(Math.round(value), 3_600_000));
+      value == null
+        ? undefined
+        : Math.max(0, Math.min(Math.round(value), 3_600_000));
     void sendCardFormEvent(checkoutSessionId, {
       ...event,
       elapsedMs: ms(event.elapsedMs) ?? 0,
       scriptMs: ms(event.scriptMs),
       sessionMs: ms(event.sessionMs),
       frameMs: ms(event.frameMs),
+      pickedMs: ms(event.pickedMs),
     }).catch(() => undefined);
   } catch {
     // Reporting must never break the card form.
@@ -174,4 +211,5 @@ export function reportCardFormEvent(event: CardFormEvent): void {
 export function resetCardFormReports(): void {
   sent.clear();
   reportCheckoutId = null;
+  pickedAt = null;
 }

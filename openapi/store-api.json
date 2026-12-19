@@ -706,6 +706,12 @@
             ],
             "type": "string"
           },
+          "pickedMs": {
+            "description": "The provider's card frame shown, ms from the shopper picking the method (the whole wait).",
+            "maximum": 3600000,
+            "minimum": 0,
+            "type": "number"
+          },
           "provider": {
             "enum": [
               "paymob",
@@ -724,6 +730,7 @@
               "zero_total",
               "no_account",
               "provider_error",
+              "method_unavailable",
               "timeout",
               "network",
               "server",
@@ -1960,7 +1967,8 @@
               "wallet_method",
               "zero_total",
               "no_account",
-              "provider_error"
+              "provider_error",
+              "method_unavailable"
             ],
             "type": "string"
           }
@@ -2274,6 +2282,10 @@
       "OpenInlineFormDto": {
         "properties": {
           "returnUrl": {
+            "type": "string"
+          },
+          "zonePaymentMethodId": {
+            "description": "The payment method the shopper picked (zone payment method id), sent while its save may still be running: the card form is prepared for it after the same checks as the save. Without it, the method saved on the checkout. A method that cannot be chosen gives ready:false, reason method_unavailable.",
             "type": "string"
           }
         },

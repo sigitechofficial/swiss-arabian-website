@@ -5755,10 +5755,12 @@ export interface components {
             frameMs?: number;
             /** @enum {string} */
             outcome: "failed" | "retrying" | "recovered" | "loaded";
+            /** @description The provider's card frame shown, ms from the shopper picking the method (the whole wait). */
+            pickedMs?: number;
             /** @enum {string} */
             provider: "paymob" | "stripe" | "telr" | "tabby" | "tamara" | "amwal";
             /** @enum {string} */
-            reason: "no_provider_selected" | "wallet_method" | "zero_total" | "no_account" | "provider_error" | "timeout" | "network" | "server" | "refused" | "script_failed" | "mount_failed" | "frame_timeout" | "ok";
+            reason: "no_provider_selected" | "wallet_method" | "zero_total" | "no_account" | "provider_error" | "method_unavailable" | "timeout" | "network" | "server" | "refused" | "script_failed" | "mount_failed" | "frame_timeout" | "ok";
             /** @description Provider script, ms from the form starting to load. */
             scriptMs?: number;
             /** @description Our payment session (inline-form call), ms. */
@@ -6144,7 +6146,7 @@ export interface components {
              * @description Set when ready is false: why no card form could be opened (no card-form provider chosen, Paymob wallet method, zero total, no payment account in this market, provider error).
              * @enum {string}
              */
-            reason?: "no_provider_selected" | "wallet_method" | "zero_total" | "no_account" | "provider_error";
+            reason?: "no_provider_selected" | "wallet_method" | "zero_total" | "no_account" | "provider_error" | "method_unavailable";
         };
         LinkProviderDto: {
             /** @description Provider ID token (JWT) */
@@ -6286,6 +6288,8 @@ export interface components {
         };
         OpenInlineFormDto: {
             returnUrl?: string;
+            /** @description The payment method the shopper picked (zone payment method id), sent while its save may still be running: the card form is prepared for it after the same checks as the save. Without it, the method saved on the checkout. A method that cannot be chosen gives ready:false, reason method_unavailable. */
+            zonePaymentMethodId?: string;
         };
         OpenLinkBodyDto: Record<string, never>;
         PauseSubscriptionDto: {

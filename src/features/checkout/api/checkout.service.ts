@@ -78,13 +78,20 @@ export async function selectDeliveryMethod(
  */
 export async function selectCheckoutMethods(
   checkoutSessionId: string,
-  methods: { deliveryMethodId?: string | null; paymentMethodId?: string | null },
+  methods: {
+    deliveryMethodId?: string | null;
+    paymentMethodId?: string | null;
+  },
 ): Promise<CheckoutSessionResponse> {
   return shopperPost<CheckoutSessionResponse>(
     `/storefront/checkout/${checkoutSessionId}/methods?${buildGuestParam().toString()}`,
     {
-      ...(methods.deliveryMethodId ? { deliveryMethodId: methods.deliveryMethodId } : {}),
-      ...(methods.paymentMethodId ? { paymentMethodId: methods.paymentMethodId } : {}),
+      ...(methods.deliveryMethodId
+        ? { deliveryMethodId: methods.deliveryMethodId }
+        : {}),
+      ...(methods.paymentMethodId
+        ? { paymentMethodId: methods.paymentMethodId }
+        : {}),
     },
   );
 }
@@ -269,7 +276,9 @@ export type InlineFormNotReadyReason =
   | "wallet_method"
   | "zero_total"
   | "no_account"
-  | "provider_error";
+  | "provider_error"
+  /** The method the shopper picked cannot be chosen for this checkout (same checks as saving the pick). */
+  | "method_unavailable";
 
 export type InlineFormResponse = {
   ready: boolean;
@@ -290,17 +299,32 @@ export type InlineFormResponse = {
 export async function openInlineForm(
   checkoutSessionId: string,
   returnUrl: string,
-  options: { signal?: AbortSignal } = {},
+  options: {
+    signal?: AbortSignal;
+    /**
+     * The method the shopper picked: the form is prepared for it while its save is still running
+     * (UAE-G1181), after the same checks. Without it, the method saved on the checkout.
+     */
+    zonePaymentMethodId?: string | null;
+  } = {},
 ): Promise<InlineFormResponse> {
   return shopperPost<InlineFormResponse>(
     `/storefront/checkout/${checkoutSessionId}/inline-form?${buildGuestParam().toString()}`,
-    { returnUrl },
+    {
+      returnUrl,
+      ...(options.zonePaymentMethodId
+        ? { zonePaymentMethodId: options.zonePaymentMethodId }
+        : {}),
+    },
     options.signal ? { signal: options.signal } : undefined,
   );
 }
 
 /** A card form failure, automatic retry or recovery, for the backend log (no card or personal data). */
-export async function sendCardFormEvent(checkoutSessionId: string, event: CardFormEvent): Promise<void> {
+export async function sendCardFormEvent(
+  checkoutSessionId: string,
+  event: CardFormEvent,
+): Promise<void> {
   await shopperPost<unknown>(
     `/storefront/checkout/${checkoutSessionId}/card-form-events?${buildGuestParam().toString()}`,
     event,
