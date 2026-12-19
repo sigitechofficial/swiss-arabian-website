@@ -13,6 +13,8 @@ import { useHomeCollectionProducts } from "../../hooks/useHomeCollectionProducts
 import { ShopperPrice } from "@/features/catalog/components/ShopperPrice";
 import { giftSetsHref } from "../../utils/giftSetsHref";
 import { pillSolid, visuallyHidden } from "@/styles/siteChrome";
+import { SizedImage } from "@/components/ui/SizedImage";
+import { optimizedImageUrl } from "@/lib/images/optimizedImageUrl";
 
 /** Shop-this-bundle switches from a corner card to a fixed bottom sheet. */
 const MOBILE_SHEET_BREAKPOINT = "(max-width: 1023px)";
@@ -172,14 +174,14 @@ export function LandingBundles({
       <picture className={bundlePicture}>
         <source
           media="(max-width: 767px)"
-          srcSet={mobileImage || desktopImage || undefined}
-          type="image/webp"
+          srcSet={mobileImage || desktopImage ? optimizedImageUrl(mobileImage || desktopImage, 768) : undefined}
         />
-        <img
+        <SizedImage
           className={bundleMedia}
           src={desktopImage || "/assets/bundles-hero.jpg"}
           alt={heading || t("landing.bundles.alt")}
           width={2048}
+          sizes="100vw"
           height={1152}
           loading="lazy"
           decoding="async"
@@ -238,13 +240,11 @@ export function LandingBundles({
                 className={shopItem}
                 href={`/products/${product.slug}`}
               >
-                <img
+                <SizedImage
                   className={shopThumb}
                   src={product.imageUrl ?? `/assets/collection-${index + 1}.jpg`}
                   alt=""
-                  width={600}
-                  height={600}
-                  loading="lazy"
+                  width={60}
                 />
                 <span className="min-w-0 flex-1">
                   <span className={shopName} title={product.title}>{product.title}</span>

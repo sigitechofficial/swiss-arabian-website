@@ -15,6 +15,7 @@ import { pageContainer } from "@/styles/siteChrome";
 import { useResetOnChange } from "@/hooks/useResetOnChange";
 import { isBesideOrAt, isRestingCopy, recentreIndex, reelCopies, reelStartIndex, reelStepTarget } from "./reelLoop";
 import { centredScrollLeft } from "@/lib/layout/stripScroll";
+import { SizedImage } from "@/components/ui/SizedImage";
 
 /** Browsers without `scrollend` treat the strip as settled this long after the last scroll event. */
 const SETTLE_FALLBACK_MS = 140;
@@ -365,7 +366,7 @@ export function LandingReel({ heading }: LandingReelProps = {}) {
                 <>
                   <span className={reelProductImg}>
                     {imageUrl ? (
-                      <img src={imageUrl} alt="" width={66} height={66} />
+                      <SizedImage width={44} height={44} src={imageUrl} alt="" />
                     ) : null}
                   </span>
                   <span className="min-w-0 flex-1">
