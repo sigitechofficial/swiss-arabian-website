@@ -8,6 +8,8 @@ import type { DisplayPrice } from "@/features/catalog/utils/displayPrice";
 import { useProductPurchase } from "@/features/catalog/hooks/useProductPurchase";
 import type { ProductCollectionRef } from "@/features/catalog/types/product";
 import type { StorefrontPdpMetafields } from "@/features/catalog/types/pdpMetafields";
+import type { StorefrontMetafield } from "@/features/catalog/types/storefrontMetafields";
+import { MoreDetailsRows } from "@/features/catalog/components/moreDetails/ProductMoreDetails";
 import type { StorefrontReviewSummary } from "@/features/catalog/types/pdpReviews";
 import type { StorefrontShippingPromise } from "@/features/catalog/types/pdpShipping";
 import type { MarketDelivery } from "@/features/markets/utils/marketMerchSettings";
@@ -25,6 +27,7 @@ import { SapilWishlistButton } from "../product/SapilWishlistButton";
 import { deliveryPerks } from "./deliveryPerks";
 import { BagIcon, DeliveryPerksList } from "./DeliveryPerksList";
 import { cutoffParts, useMinutesToCutoff } from "@/features/catalog/hooks/useOrderCutoff";
+import { SAPIL_MORE_DETAILS_CLASSES, useSapilMoreDetailsWords } from "./moreDetails";
 import { noteRows, noteTone } from "./notes";
 import { PdpInstalments } from "./PdpInstalments";
 import { PdpOffers } from "./PdpOffers";
@@ -53,6 +56,7 @@ export function PdpBuyBox({
   addRowRef,
   concentration,
   share = null,
+  moreDetails = [],
 }: {
   product: CatalogProduct;
   /** "edp" / "extrait" as the API sends it (none: no kind shown) */
@@ -74,8 +78,11 @@ export function PdpBuyBox({
   addRowRef?: Ref<HTMLDivElement>;
   /** Canonical product address and share image; no share row without it. */
   share?: { url: string; image?: string | null } | null;
+  /** Website-visible fields without a layout of their own: more rows of the details card. */
+  moreDetails?: readonly StorefrontMetafield[];
 }) {
   const t = useSapilCopy();
+  const moreDetailsWords = useSapilMoreDetailsWords();
   const reviewsCopy = useReviewsCopy();
   const purchase = useProductPurchase(product, cartLine);
   const setCartOpen = useUiStore((s) => s.setCartOpen);
@@ -278,7 +285,7 @@ export function PdpBuyBox({
         </>
       ) : null}
 
-      {size || collection || family ? (
+      {size || collection || family || moreDetails.length ? (
         <dl className="my-[20px] bg-sapil-white rounded-[24px] px-[20px] py-[4px] shadow-[0_1px_2px_rgba(60,45,30,.05)]">
           {[
             size ? { k: t("product.specSize"), v: size } : null,
@@ -304,6 +311,8 @@ export function PdpBuyBox({
                 <dd className="font-[600] text-[16px]">{r.v}</dd>
               </div>
             ))}
+          {/* Fields the admin adds (Settings → Metafields, website can read it), in the same rows. */}
+          <MoreDetailsRows fields={moreDetails} words={moreDetailsWords} classes={SAPIL_MORE_DETAILS_CLASSES} />
         </dl>
       ) : null}
 

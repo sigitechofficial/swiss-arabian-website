@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useMemo } from "react";
 import { rememberBrowsedCollection } from "@/features/merchandising/utils/browsedCollection";
 import { ProductCatalogView } from "@/features/catalog/components/ProductCatalogView";
 import type { CatalogCollection, ProductListResult } from "@/features/catalog/api/catalog.service";
@@ -10,6 +10,8 @@ import { metafieldMediaUrl } from "@/features/catalog/utils/collectionMetafields
 import { useMarketDocument } from "@/features/catalog/hooks/useMarketDocument";
 import { catalogKeys, fetchCollectionBySlug } from "@/features/catalog/api/catalog.service";
 import { usePromotionPreview } from "@/features/promotions/utils/usePromotionPreview";
+import { ShopCollectionMoreDetails } from "@/features/catalog/components/moreDetails/ShopMoreDetails";
+import { moreDetailsFields } from "@/features/catalog/utils/storefrontMetafields";
 
 /** Slugs the collections API doesn't carry — these read the full catalog. */
 const CATALOG_FALLBACK_SLUGS = new Set(["minis", "bundles"]);
@@ -61,6 +63,9 @@ export function CollectionDetailPageView({
     }
   }, [collection?.slug, collection?.name]);
 
+  // Website-visible fields without a layout of their own (UAE-G1145).
+  const moreDetails = useMemo(() => moreDetailsFields(collection?.metafields, "COLLECTION"), [collection?.metafields]);
+
   const metafieldImage = metafieldMediaUrl(
     collection?.customMetafields?.collection_banner,
   );
@@ -111,6 +116,7 @@ export function CollectionDetailPageView({
       onLoadMore={fetchNextPage}
       loadFailed={loadFailed}
       onRetry={retry}
+      details={moreDetails.length ? <ShopCollectionMoreDetails fields={moreDetails} /> : null}
     />
   );
 }
