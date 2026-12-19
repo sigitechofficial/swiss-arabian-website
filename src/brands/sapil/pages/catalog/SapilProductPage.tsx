@@ -138,6 +138,7 @@ export function SapilProductPage({
             addRowRef={addRowRef}
             concentration={detail?.concentration}
             share={share}
+            moreDetails={page.moreDetails}
           />
         </div>
       </Wrap>

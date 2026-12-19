@@ -212,6 +212,35 @@ export const specs =
 export const specsRow =
   "flex items-baseline justify-between gap-4 border-t border-[var(--line,#d9ccb4)] py-[0.875rem] first:border-t-0";
 
+/**
+ * "More details" (UAE-G1145): the Details tab's rows (`specs`), for fields the admin adds. A value
+ * may be long (an address, a paragraph): it wraps under its own name instead of pushing it away.
+ */
+export const moreDetailsList = specs;
+
+export const moreDetailsRow =
+  "flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 border-t border-[var(--line)] py-[0.875rem] first:border-t-0";
+
+export const moreDetailsTerm = "max-w-full";
+
+export const moreDetailsValue =
+  "min-w-0 max-w-full whitespace-pre-line [overflow-wrap:anywhere] max-[767px]:basis-full max-[767px]:text-start!";
+
+export const moreDetailsLink =
+  "text-copper underline underline-offset-[3px] hover:text-copper-deep focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-copper";
+
+export const moreDetailsImages = "m-0 flex list-none flex-wrap justify-end gap-3 p-0 max-[767px]:justify-start";
+
+export const moreDetailsImage = "block h-auto max-w-[10rem] rounded-[6px] border border-[var(--line)] bg-cream object-contain";
+
+export const moreDetailsItems = "m-0 flex list-none flex-wrap justify-end gap-x-4 gap-y-1 p-0 max-[767px]:justify-start";
+
+/** The block on a collection page, under the collection's description: a short band of its own. */
+export const moreDetailsBlock = "max-w-[48rem] pt-2 pb-8";
+
+export const moreDetailsHeading =
+  "m-0 mb-2 text-caption font-semibold tracking-[var(--tracking-wide,0.18em)] text-copper uppercase";
+
 export const pdpCode = "mt-8 text-caption text-[var(--ink-2,#5b5148)]";
 
 // Straight after another cream band (the composition) the reviews carry on in the same band: only

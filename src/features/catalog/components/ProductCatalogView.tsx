@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { PageLoading } from "@/components/ui/PageLoading";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import { firstCurrencyCode, formatMoney } from "@/lib/format/money";
@@ -97,7 +97,10 @@ export function ProductCatalogView({
   loadFailed = false,
   onRetry,
   keep,
+  details,
 }: {
+  /** Drawn under the hero (the collection's description): the collection's "More details". */
+  details?: ReactNode;
   /** Address parameters kept on every filter, sort or page change (O5: `offer`). */
   keep?: Record<string, string>;
   /** The live products could not be loaded (store unreachable): show an error with a retry. */
@@ -459,6 +462,7 @@ export function ProductCatalogView({
   return (
     <div>
       <CatalogHero meta={meta} heroAlt={heroAlt} />
+      {details}
 
       <section className={gridBand} aria-labelledby="grid-heading">
         <p className={visuallyHidden} id="grid-heading">

@@ -18,6 +18,7 @@ import type { CatalogProduct } from "../constants/catalogProducts";
 import type { ProductDetail } from "../types/product";
 import { toCatalogProduct } from "../utils/toCatalogProduct";
 import { pyramidFromMetafields } from "../utils/pdpMetafields";
+import { moreDetailsFields } from "../utils/storefrontMetafields";
 import { returnPromiseLine, shippingDaysLine, shippingTabCopy, shippingThresholdLine } from "../utils/pdpShipping";
 import { useMarketDocument } from "./useMarketDocument";
 import { useProductSource } from "./productSource";
@@ -79,6 +80,8 @@ export function useProductDetailPage({ product: serverDetail, serverZoneCode = n
 
   const livePyramid = useMemo(() => pyramidFromMetafields(apiProduct?.pdpMetafields), [apiProduct]);
   const metafields = apiProduct?.pdpMetafields;
+  // "More details": website-visible fields with no layout of their own (UAE-G1145).
+  const moreDetails = useMemo(() => moreDetailsFields(apiProduct?.metafields, "PRODUCT"), [apiProduct]);
   const shippingPromise = apiProduct?.shippingPromise ?? null;
   const pdpReviews = apiProduct?.reviews ?? null;
   const reviewSummary = pdpReviews?.summary;
@@ -203,6 +206,8 @@ export function useProductDetailPage({ product: serverDetail, serverZoneCode = n
     slug,
     zoneCode,
     metafields,
+    /** Fields for the brand's "More details" block (none: nothing drawn). */
+    moreDetails,
     livePyramid,
     shippingPromise,
     pdpReviews,

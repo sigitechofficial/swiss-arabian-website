@@ -6438,6 +6438,144 @@
         ],
         "type": "object"
       },
+      "StorefrontMetafieldDisplayDto": {
+        "properties": {
+          "alt": {
+            "nullable": true,
+            "type": "string"
+          },
+          "handle": {
+            "description": "reference: the record's handle in this market",
+            "type": "string"
+          },
+          "height": {
+            "nullable": true,
+            "type": "number"
+          },
+          "items": {
+            "description": "list: the items",
+            "items": {
+              "$ref": "#/components/schemas/StorefrontMetafieldDisplayDto"
+            },
+            "type": "array"
+          },
+          "kind": {
+            "enum": [
+              "text",
+              "number",
+              "boolean",
+              "date",
+              "url",
+              "file",
+              "reference",
+              "list"
+            ],
+            "type": "string"
+          },
+          "mimeType": {
+            "nullable": true,
+            "type": "string"
+          },
+          "ownerType": {
+            "enum": [
+              "PRODUCT",
+              "COLLECTION"
+            ],
+            "type": "string"
+          },
+          "text": {
+            "description": "text: the text (a choice: its label in the language)",
+            "type": "string"
+          },
+          "title": {
+            "description": "reference: the record's name",
+            "type": "string"
+          },
+          "unit": {
+            "description": "number: the weight unit (g, kg, oz, lb) or null",
+            "nullable": true,
+            "type": "string"
+          },
+          "url": {
+            "description": "url / file: the address",
+            "type": "string"
+          },
+          "value": {
+            "description": "number: the number; boolean: true/false; date: ISO date or date-time",
+            "oneOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "string"
+              }
+            ]
+          },
+          "width": {
+            "nullable": true,
+            "type": "number"
+          },
+          "withTime": {
+            "description": "date: a date and time (else a date only)",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "kind"
+        ],
+        "type": "object"
+      },
+      "StorefrontMetafieldDto": {
+        "properties": {
+          "display": {
+            "$ref": "#/components/schemas/StorefrontMetafieldDisplayDto"
+          },
+          "group": {
+            "nullable": true,
+            "type": "string"
+          },
+          "isList": {
+            "type": "boolean"
+          },
+          "key": {
+            "type": "string"
+          },
+          "label": {
+            "description": "The field's name in the shopper's language",
+            "type": "string"
+          },
+          "type": {
+            "enum": [
+              "SINGLE_LINE_TEXT",
+              "MULTI_LINE_TEXT",
+              "CHOICE",
+              "INTEGER",
+              "DECIMAL",
+              "BOOLEAN",
+              "DATE",
+              "DATE_TIME",
+              "URL",
+              "FILE",
+              "WEIGHT",
+              "PRODUCT_REFERENCE",
+              "COLLECTION_REFERENCE"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "type",
+          "isList",
+          "label",
+          "group",
+          "display"
+        ],
+        "type": "object"
+      },
       "StorefrontMySubscriptionDto": {
         "properties": {
           "amount": {
@@ -7963,6 +8101,13 @@
           "hiddenFromSearch": {
             "description": "Kept out of search and the sitemap (noindex,follow)",
             "type": "boolean"
+          },
+          "metafields": {
+            "description": "Website-visible metafields, typed, in the shopper's language, in the brand's order (UAE-G1145)",
+            "items": {
+              "$ref": "#/components/schemas/StorefrontMetafieldDto"
+            },
+            "type": "array"
           },
           "name": {
             "description": "In the request's language",
