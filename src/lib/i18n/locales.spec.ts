@@ -8,6 +8,7 @@ import {
   isLocale,
   isRtl,
   localeDisplayName,
+  languageNameIn,
   localeMeta,
   localeScript,
   LOCALES,
@@ -167,5 +168,17 @@ describe("otherLanguageAttrs (B18-1)", () => {
     expect(otherLanguageAttrs("ar-SA", "ar")).toEqual({});
     expect(otherLanguageAttrs("", "ar")).toEqual({});
     expect(otherLanguageAttrs(null, "fr")).toEqual({});
+  });
+});
+
+describe("languageNameIn", () => {
+  it("names a language in the reader's language, as written inside a sentence", () => {
+    expect(languageNameIn("en", "fr")).toBe("anglais");
+    expect(languageNameIn("en", "ar")).toBe("الإنجليزية");
+    expect(languageNameIn("fr", "en")).toBe("French");
+  });
+
+  it("falls back to the code for an unknown tag", () => {
+    expect(languageNameIn("zz-invalid-tag!", "en")).toBe("ZZ-INVALID-TAG!");
   });
 });

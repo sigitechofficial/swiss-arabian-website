@@ -280,7 +280,7 @@ export function DeliverySection({
         // A guest may sign in for their saved details and rewards, and come back here (D97).
         <p className="text-[14px] text-sapil-ink-2 mb-[14px]" data-checkout-sign-in>
           {t("checkout.haveAccount")}{" "}
-          <SapilLink href={signIn.href} className={cx(buttonClass("link"), "!text-[14px]")}>
+          <SapilLink href={signIn.href} className={cx(buttonClass("link"), "!text-[14px] whitespace-nowrap")}>
             {t("checkout.signIn")}
           </SapilLink>
         </p>

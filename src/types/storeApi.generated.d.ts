@@ -798,6 +798,57 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/storefront/blog/authors/{slug}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** An author's profile (404 when they have no live post here) */
+        get: operations["StorefrontBlogController_author"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/storefront/blog/feed": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The newest live posts in one language (Atom feed) */
+        get: operations["StorefrontBlogController_feed"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/storefront/blog/journal": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The Journal page's hero and text in the visitor's language */
+        get: operations["StorefrontBlogController_journal"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/storefront/blog/posts": {
         parameters: {
             query?: never;
@@ -805,7 +856,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Published Journal posts for the market and language (no sign-in) */
+        /** Live Journal posts for the market and language (no sign-in); section, tag or author narrow it */
         get: operations["StorefrontBlogController_list"];
         put?: never;
         post?: never;
@@ -822,8 +873,25 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** One published post */
+        /** One live post (or, with a signed preview link, a draft or scheduled one) */
         get: operations["StorefrontBlogController_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/storefront/blog/sections/{handle}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** A section page's heading and text (404 when it has no live post here) */
+        get: operations["StorefrontBlogController_section"];
         put?: never;
         post?: never;
         delete?: never;
@@ -839,8 +907,25 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Published post addresses for the sitemap */
+        /** Live post addresses in one language, with their other language versions (sitemap) */
         get: operations["StorefrontBlogController_slugs"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/storefront/blog/tags": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Tags of the live posts, most used first */
+        get: operations["StorefrontBlogController_tags"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1514,6 +1599,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/storefront/checkout/{checkoutSessionId}/card-form-events": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Report a card form failure, automatic retry or recovery
+         * @description From the checkout page: the card form (Paymob Pixel, Stripe) could not be shown, was retried, or came after a failure. Written to the server log as card_form_event for this checkout; no card or personal data, nothing stored.
+         */
+        post: operations["StorefrontCheckoutController_reportCardFormEvent"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/storefront/checkout/{checkoutSessionId}/delivery-method": {
         parameters: {
             query?: never;
@@ -1597,7 +1702,10 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Open the card form for the selected payment method */
+        /**
+         * Open the card form for the selected payment method
+         * @description ready:false comes with a reason (no_provider_selected, wallet_method, zero_total, no_account, provider_error), also logged as inline_form_not_ready.
+         */
         post: operations["StorefrontCheckoutController_openInlineForm"];
         delete?: never;
         options?: never;
@@ -5638,6 +5746,26 @@ export interface components {
             /** @example URD1 */
             zoneCode: string;
         };
+        CardFormEventDto: {
+            /** @description Automatic retries used so far (0 = first try). */
+            attempt: number;
+            /** @description Milliseconds since the card form started loading. */
+            elapsedMs: number;
+            /** @enum {string} */
+            outcome: "failed" | "retrying" | "recovered";
+            /** @enum {string} */
+            provider: "paymob" | "stripe";
+            /** @enum {string} */
+            reason: "no_provider_selected" | "wallet_method" | "zero_total" | "no_account" | "provider_error" | "timeout" | "network" | "server" | "refused" | "script_failed" | "mount_failed" | "frame_timeout";
+            /**
+             * @description Preparing the session, the provider script, mounting it, the provider answer, or its card frame.
+             * @enum {string}
+             */
+            stage: "session" | "script" | "mount" | "provider" | "frame";
+        };
+        CardFormEventResponseDto: {
+            recorded: boolean;
+        };
         ChangePasswordDto: {
             currentPassword: string;
             newPassword: string;
@@ -5989,6 +6117,28 @@ export interface components {
             returnUrl?: string;
             /** @description Zone payment method UUID selected during checkout. Required when multiple payment methods are available. */
             zonePaymentMethodId?: string;
+        };
+        InlineFormResponseDto: {
+            /** @description Integration account the session was opened with; sent back with the order. */
+            accountId?: string | null;
+            /** @description The open session took the new total (same client secret): the card form keeps what was typed. */
+            amountUpdated?: boolean;
+            clientSecret?: string;
+            correlationId?: string;
+            /** @enum {string} */
+            provider?: "paymob" | "stripe";
+            providerReference?: string | null;
+            /** @description Paymob's public key. */
+            publicKey?: string;
+            /** @description Stripe's publishable key. */
+            publishableKey?: string;
+            /** @description A card form can be shown with the fields below. */
+            ready: boolean;
+            /**
+             * @description Set when ready is false: why no card form could be opened (no card-form provider chosen, Paymob wallet method, zero total, no payment account in this market, provider error).
+             * @enum {string}
+             */
+            reason?: "no_provider_selected" | "wallet_method" | "zero_total" | "no_account" | "provider_error";
         };
         LinkProviderDto: {
             /** @description Provider ID token (JWT) */
@@ -6513,6 +6663,81 @@ export interface components {
             context: components["schemas"]["BagAddOnsContextDto"];
             pinned: components["schemas"]["BagAddOnsPinnedDto"];
             products: components["schemas"]["BagAddOnCardDto"][];
+        };
+        StorefrontBlogAuthorInfoDto: {
+            avatar: string;
+            avatarAlt: string;
+            bio: string;
+            links: string[];
+            name: string;
+            posts: number;
+            role: string;
+            slug: string;
+        };
+        StorefrontBlogCardAuthorDto: {
+            avatar: string;
+            avatarAlt: string;
+            name: string;
+            role: string;
+            slug: string;
+        };
+        StorefrontBlogCardDto: {
+            author: components["schemas"]["StorefrontBlogCardAuthorDto"] | null;
+            /** @description Section title (kept for older website builds) */
+            category: string;
+            excerpt: string;
+            /** @description Shown in another language than the visitor's (no translation yet) */
+            fallback: boolean;
+            image: string;
+            imageAlt: string;
+            language: string;
+            /** Format: date-time */
+            publishedAt: string | null;
+            readingMinutes: number;
+            section: components["schemas"]["StorefrontBlogCardSectionDto"] | null;
+            slug: string;
+            tags: string[];
+            title: string;
+            /**
+             * Format: date-time
+             * @description When the readable content last changed
+             */
+            updatedAt: string;
+        };
+        StorefrontBlogCardSectionDto: {
+            handle: string;
+            title: string;
+        };
+        StorefrontBlogFeedDto: {
+            items: components["schemas"]["StorefrontBlogCardDto"][];
+            language: string | null;
+        };
+        StorefrontBlogJournalDto: {
+            /** @description Empty when not written in the visitor's language */
+            eyebrow: string;
+            heroImage: string;
+            heroImageAlt: string;
+            seoDescription: string;
+            seoTitle: string;
+            subtitle: string;
+            title: string;
+        };
+        StorefrontBlogSectionInfoDto: {
+            description: string;
+            handle: string;
+            heroImage: string;
+            heroImageAlt: string;
+            /** @description Languages the section has a title in */
+            languages: string[];
+            /** @description Live posts of the section here */
+            posts: number;
+            seoDescription: string;
+            seoTitle: string;
+            title: string;
+        };
+        StorefrontBlogTagDto: {
+            posts: number;
+            tag: string;
         };
         StorefrontBundleComponentProductDto: {
             image: string | null;
@@ -10303,6 +10528,119 @@ export interface operations {
             };
         };
     };
+    StorefrontBlogController_author: {
+        parameters: {
+            query?: {
+                zoneCode?: string;
+                zoneId?: string;
+                languageCode?: string;
+                page?: number;
+                limit?: number;
+                /** @description Section handle */
+                section?: string;
+                tag?: string;
+                /** @description Author address */
+                author?: string;
+                /** @description Preview: the post id the link was made for */
+                previewId?: string;
+                previewExp?: number;
+                previewToken?: string;
+            };
+            header: {
+                "x-storefront-host": string;
+                "x-storefront-client-id": string;
+            };
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StorefrontBlogAuthorInfoDto"];
+                };
+            };
+        };
+    };
+    StorefrontBlogController_feed: {
+        parameters: {
+            query?: {
+                zoneCode?: string;
+                zoneId?: string;
+                languageCode?: string;
+                page?: number;
+                limit?: number;
+                /** @description Section handle */
+                section?: string;
+                tag?: string;
+                /** @description Author address */
+                author?: string;
+                /** @description Preview: the post id the link was made for */
+                previewId?: string;
+                previewExp?: number;
+                previewToken?: string;
+            };
+            header: {
+                "x-storefront-host": string;
+                "x-storefront-client-id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StorefrontBlogFeedDto"];
+                };
+            };
+        };
+    };
+    StorefrontBlogController_journal: {
+        parameters: {
+            query?: {
+                zoneCode?: string;
+                zoneId?: string;
+                languageCode?: string;
+                page?: number;
+                limit?: number;
+                /** @description Section handle */
+                section?: string;
+                tag?: string;
+                /** @description Author address */
+                author?: string;
+                /** @description Preview: the post id the link was made for */
+                previewId?: string;
+                previewExp?: number;
+                previewToken?: string;
+            };
+            header: {
+                "x-storefront-host": string;
+                "x-storefront-client-id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StorefrontBlogJournalDto"];
+                };
+            };
+        };
+    };
     StorefrontBlogController_list: {
         parameters: {
             query?: {
@@ -10311,7 +10649,15 @@ export interface operations {
                 languageCode?: string;
                 page?: number;
                 limit?: number;
-                category?: string;
+                /** @description Section handle */
+                section?: string;
+                tag?: string;
+                /** @description Author address */
+                author?: string;
+                /** @description Preview: the post id the link was made for */
+                previewId?: string;
+                previewExp?: number;
+                previewToken?: string;
             };
             header: {
                 "x-storefront-host": string;
@@ -10338,7 +10684,15 @@ export interface operations {
                 languageCode?: string;
                 page?: number;
                 limit?: number;
-                category?: string;
+                /** @description Section handle */
+                section?: string;
+                tag?: string;
+                /** @description Author address */
+                author?: string;
+                /** @description Preview: the post id the link was made for */
+                previewId?: string;
+                previewExp?: number;
+                previewToken?: string;
             };
             header: {
                 "x-storefront-host": string;
@@ -10359,6 +10713,45 @@ export interface operations {
             };
         };
     };
+    StorefrontBlogController_section: {
+        parameters: {
+            query?: {
+                zoneCode?: string;
+                zoneId?: string;
+                languageCode?: string;
+                page?: number;
+                limit?: number;
+                /** @description Section handle */
+                section?: string;
+                tag?: string;
+                /** @description Author address */
+                author?: string;
+                /** @description Preview: the post id the link was made for */
+                previewId?: string;
+                previewExp?: number;
+                previewToken?: string;
+            };
+            header: {
+                "x-storefront-host": string;
+                "x-storefront-client-id": string;
+            };
+            path: {
+                handle: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StorefrontBlogSectionInfoDto"];
+                };
+            };
+        };
+    };
     StorefrontBlogController_slugs: {
         parameters: {
             query?: {
@@ -10367,7 +10760,15 @@ export interface operations {
                 languageCode?: string;
                 page?: number;
                 limit?: number;
-                category?: string;
+                /** @description Section handle */
+                section?: string;
+                tag?: string;
+                /** @description Author address */
+                author?: string;
+                /** @description Preview: the post id the link was made for */
+                previewId?: string;
+                previewExp?: number;
+                previewToken?: string;
             };
             header: {
                 "x-storefront-host": string;
@@ -10383,6 +10784,43 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    StorefrontBlogController_tags: {
+        parameters: {
+            query?: {
+                zoneCode?: string;
+                zoneId?: string;
+                languageCode?: string;
+                page?: number;
+                limit?: number;
+                /** @description Section handle */
+                section?: string;
+                tag?: string;
+                /** @description Author address */
+                author?: string;
+                /** @description Preview: the post id the link was made for */
+                previewId?: string;
+                previewExp?: number;
+                previewToken?: string;
+            };
+            header: {
+                "x-storefront-host": string;
+                "x-storefront-client-id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StorefrontBlogTagDto"][];
+                };
             };
         };
     };
@@ -12023,6 +12461,50 @@ export interface operations {
             };
         };
     };
+    StorefrontCheckoutController_reportCardFormEvent: {
+        parameters: {
+            query?: {
+                zoneId?: string;
+                zoneCode?: string;
+                salesChannelId?: string;
+                salesChannelCode?: string;
+                countryCode?: string;
+                languageCode?: string;
+                currencyCode?: string;
+                shopDomain?: string;
+                /** @description Deprecated when Authorization Bearer is sent — JWT customerId is authoritative */
+                customerId?: string;
+                /** @description Guest cart token (maps to anonymousId) */
+                guestToken?: string;
+                cartId?: string;
+            };
+            header?: {
+                /** @description W1. Browser origin host when FE origin ≠ API Host. Must match an active StorefrontDomain. Unknown host does not fall back to Swiss Arabian. */
+                "x-storefront-host"?: string;
+                /** @description Mobile (and optional W2 web) storefront client id. Must match an active StorefrontAppClient. */
+                "x-storefront-client-id"?: string;
+            };
+            path: {
+                checkoutSessionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CardFormEventDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CardFormEventResponseDto"];
+                };
+            };
+        };
+    };
     StorefrontCheckoutController_selectDeliveryMethod: {
         parameters: {
             query?: {
@@ -12218,11 +12700,13 @@ export interface operations {
             };
         };
         responses: {
-            201: {
+            200: {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["InlineFormResponseDto"];
+                };
             };
         };
     };

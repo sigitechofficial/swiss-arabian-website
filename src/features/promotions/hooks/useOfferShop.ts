@@ -184,10 +184,15 @@ export function offerProductDisplayInput(product: OfferShopProduct, currency: st
  * An offer piece's price, by the one rule: this shopper's price now and what it was (struck), or the
  * API's own price text when the amount or currency is not known (never a guessed currency).
  */
-export function useOfferProductPrice(product: OfferShopProduct, currency: string | null): { now: number; was: number | null; currency: string } | { text: string | null } {
+export function useOfferProductPrice(
+  product: OfferShopProduct,
+  currency: string | null,
+): { now: number; was: number | null; currency: string; pending: boolean } | { text: string | null } {
   const input = offerProductDisplayInput(product, currency);
   const shown = useProductDisplayPrice(input);
-  return shown ? { now: shown.now, was: shown.was, currency: shown.currency } : { text: input ? null : product.price };
+  return shown
+    ? { now: shown.now, was: shown.was, currency: shown.currency, pending: shown.pending === true }
+    : { text: input ? null : product.price };
 }
 
 function storageKey(market: string, code: string) {

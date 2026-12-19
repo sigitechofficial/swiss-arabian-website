@@ -68,4 +68,21 @@ describe("one shopper price (D56)", () => {
     });
     expect(offences).toEqual([]);
   });
+
+  // One price from product page to bag (2026-12-19): before this shopper's answer arrives a display
+  // price is `pending`, and its `now` is the list price, which the bag may not charge. A file that
+  // reads a display price's amount itself (not through DisplayPriceText / ShopperPrice /
+  // SapilShopperPrice / the Sapil card model) must say what it shows while it is pending.
+  it("every file that reads a display price's amount handles the pending price", () => {
+    const readsDisplayPrice = /useProductDisplayPrices?\(|useOfferProductPrice\(|: DisplayPrice\b|DisplayPrice \| null/;
+    const readsAmount = /\b(?!Date\b|performance\b|f\b)[A-Za-z_$][\w$]*\??\.now\b/;
+    const offences = storefrontFiles(SRC).flatMap((file) => {
+      const rel = path.relative(SRC, file).split(path.sep).join("/");
+      if (ALLOWED[rel]) return [];
+      const text = readFileSync(file, "utf8");
+      if (!readsDisplayPrice.test(text) || !readsAmount.test(text)) return [];
+      return /\bpending\b|PendingPrice/.test(text) ? [] : [rel];
+    });
+    expect(offences).toEqual([]);
+  });
 });

@@ -30,6 +30,18 @@ import {
 } from "../api/checkout.service";
 import { readEmployeeCheckout, staffDiscountPaymentBlocked } from "@/features/employeeBenefits/types/employeeCheckout";
 import { placeOrder } from "../api/orders.service";
+import {
+  autoRetryDelay,
+  cardFormIssue,
+  INLINE_FORM_REQUEST_TIMEOUT_MS,
+  reportCardFormEvent,
+  requestFailureReason,
+  retriesBySelf,
+  setCardFormReportCheckout,
+  type CardFormEventOutcome,
+  type CardFormIssue,
+  type CardFormIssueReason,
+} from "../utils/cardFormIssue";
 import type {
   CheckoutAnswers,
   CheckoutSessionResponse,
@@ -288,8 +300,8 @@ export function useCheckout(
   // The card form could not be opened (the backend answered ready:false or the call failed):
   // the shopper sees that and can try again, instead of "Loading…" forever (Azure dev, QA-2).
   const [inlineFormAttempt, setInlineFormAttempt] = useState(0);
-  // Which attempt failed (session, provider, total, attempt): a new attempt is not failed yet.
-  const [inlineFormFailedKey, setInlineFormFailedKey] = useState<string | null>(null);
+  // Which attempt failed (session, provider, total, attempt) and why: a new attempt is not failed yet.
+  const [inlineFormIssue, setInlineFormIssue] = useState<{ key: string; issue: CardFormIssue } | null>(null);
   const preparedRef = useRef<PreparedInlinePayment | null>(null);
   const [selectedDeliveryId, setSelectedDeliveryId] = useState<string | null>(null);
   const [selectedPaymentId, setSelectedPaymentId] = useState<string | null>(null);
@@ -576,61 +588,110 @@ export function useCheckout(
     const total = inlineTotal;
     if (!sessionId || (provider !== "paymob" && provider !== "stripe") || !(total > 0)) return;
     let cancelled = false;
+    let wake: (() => void) | null = null;
     const attemptKey = `${sessionId}|${provider}|${total}|${inlineFormAttempt}`;
     const returnUrl = `${window.location.origin}/checkout`;
+    const startedAt = Date.now();
+    // Our call may hang (a replica going away, a dropped connection): given up after the timeout.
+    const open = () =>
+      openInlineForm(sessionId, returnUrl, { signal: AbortSignal.timeout(INLINE_FORM_REQUEST_TIMEOUT_MS) });
+    const sleep = (ms: number) =>
+      new Promise<void>((resolve) => {
+        const timer = window.setTimeout(resolve, ms);
+        wake = () => {
+          window.clearTimeout(timer);
+          resolve();
+        };
+      });
+    const report = (reason: CardFormIssueReason, outcome: CardFormEventOutcome, attempt: number) =>
+      reportCardFormEvent({ provider, stage: "session", reason, outcome, attempt, elapsedMs: Date.now() - startedAt });
+
     void (async () => {
-      try {
-        // A card form for this provider is open and only the total changed: the open session takes
-        // the new total inside Stripe's runServerUpdate, so the card the shopper typed stays
-        // (tester 2026-12-12). Otherwise, or when the provider cannot, a new form is prepared.
-        const prepared = preparedRef.current;
-        const update = provider === "stripe" && prepared?.provider === "stripe" ? stripeServerUpdate() : null;
-        let form: Awaited<ReturnType<typeof openInlineForm>> | null = null;
-        if (update) {
-          const kept = await update(async () => {
-            form = await openInlineForm(sessionId, returnUrl);
-            if (!form.amountUpdated) throw new Error("A new payment session was opened.");
-          });
+      let lastReason: CardFormIssueReason | null = null;
+      // One attempt, then automatic retries while the failure is safe to repeat (cardFormIssue.ts).
+      for (let retriesUsed = 0; ; retriesUsed += 1) {
+        let reason: CardFormIssueReason;
+        try {
+          // A card form for this provider is open and only the total changed: the open session takes
+          // the new total inside Stripe's runServerUpdate, so the card the shopper typed stays
+          // (tester 2026-12-12). Otherwise, or when the provider cannot, a new form is prepared.
+          const prepared = preparedRef.current;
+          const update = provider === "stripe" && prepared?.provider === "stripe" ? stripeServerUpdate() : null;
+          let form: Awaited<ReturnType<typeof openInlineForm>> | null = null;
+          if (update) {
+            const kept = await update(async () => {
+              form = await open();
+              if (!form.amountUpdated) throw new Error("A new payment session was opened.");
+            });
+            if (cancelled) return;
+            if (kept && form) return;
+          }
+          form ??= await open();
           if (cancelled) return;
-          if (kept && form) return;
+          const usable =
+            form.ready &&
+            form.clientSecret &&
+            form.correlationId &&
+            form.provider &&
+            // The form cannot be drawn without the provider's own key (it stayed on "Loading" for good).
+            (form.provider === "paymob" ? form.publicKey : form.publishableKey);
+          if (usable && form.clientSecret && form.correlationId && form.provider) {
+            // A form of the same provider was open for another total: this one replaces it.
+            const reopened = prepared?.provider === form.provider && prepared.clientSecret !== form.clientSecret;
+            preparedRef.current = {
+              provider: form.provider,
+              correlationId: form.correlationId,
+              clientSecret: form.clientSecret,
+              publicKey: form.publicKey,
+              publishableKey: form.publishableKey,
+              providerReference: form.providerReference,
+              accountId: form.accountId,
+            };
+            setInlineFormIssue(null);
+            setInlinePayment({
+              provider: form.provider,
+              orderId: "",
+              clientSecret: form.clientSecret,
+              publicKey: form.publicKey,
+              publishableKey: form.publishableKey,
+              ...(reopened ? { reopenedForNewTotal: true } : {}),
+            });
+            if (lastReason) report(lastReason, "recovered", retriesUsed);
+            return;
+          }
+          reason = form.ready ? "provider_error" : (form.reason ?? "provider_error");
+        } catch (error) {
+          if (cancelled) return;
+          reason = requestFailureReason(error);
         }
-        form ??= await openInlineForm(sessionId, returnUrl);
-        if (cancelled) return;
-        if (!form.ready || !form.clientSecret || !form.correlationId || !form.provider) {
-          setInlineFormFailedKey(attemptKey);
+        lastReason = reason;
+        const delay = retriesBySelf(reason) ? autoRetryDelay(retriesUsed) : null;
+        report(reason, delay == null ? "failed" : "retrying", retriesUsed);
+        if (delay == null) {
+          setInlineFormIssue({ key: attemptKey, issue: cardFormIssue(reason) });
           return;
         }
-        // A form of the same provider was open for another total: this one replaces it.
-        const reopened = prepared?.provider === form.provider && prepared.clientSecret !== form.clientSecret;
-        preparedRef.current = {
-          provider: form.provider,
-          correlationId: form.correlationId,
-          clientSecret: form.clientSecret,
-          publicKey: form.publicKey,
-          publishableKey: form.publishableKey,
-          providerReference: form.providerReference,
-          accountId: form.accountId,
-        };
-        setInlinePayment({
-          provider: form.provider,
-          orderId: "",
-          clientSecret: form.clientSecret,
-          publicKey: form.publicKey,
-          publishableKey: form.publishableKey,
-          ...(reopened ? { reopenedForNewTotal: true } : {}),
-        });
-      } catch {
-        if (!cancelled) setInlineFormFailedKey(attemptKey);
+        await sleep(delay);
+        if (cancelled) return;
       }
     })();
     return () => {
       cancelled = true;
+      wake?.();
     };
   }, [sessionId, inlineProvider, inlineTotal, inlineFormAttempt]);
 
+  // Card-form failures and recoveries are filed under this checkout (backend log, card_form_event).
+  useEffect(() => {
+    setCardFormReportCheckout(sessionId);
+  }, [sessionId]);
+
   const retryInlineForm = useCallback(() => setInlineFormAttempt((attempt) => attempt + 1), []);
-  const inlineFormFailed =
-    inlineFormFailedKey === `${sessionId}|${inlineProvider}|${inlineTotal}|${inlineFormAttempt}`;
+  const inlineFormIssueNow =
+    inlineFormIssue?.key === `${sessionId}|${inlineProvider}|${inlineTotal}|${inlineFormAttempt}`
+      ? inlineFormIssue.issue
+      : null;
+  const inlineFormFailed = inlineFormIssueNow !== null;
 
   const chooseDelivery = useCallback(
     async (zoneDeliveryMethodId: string) => {
@@ -1115,6 +1176,8 @@ export function useCheckout(
     adoptSession,
     inlinePayment,
     inlineFormFailed,
+    /** Why the card form could not be opened (what the panel says), or null. */
+    inlineFormIssue: inlineFormIssueNow,
     retryInlineForm,
   };
 }

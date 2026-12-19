@@ -1,5 +1,6 @@
 "use client";
 
+import { PendingPrice } from "@/features/catalog/components/MarkdownPrice";
 import { useRef } from "react";
 import { PageLoading } from "@/components/ui/PageLoading";
 
@@ -466,8 +467,8 @@ function OfferPiecePrice({ product, currency }: { product: OfferShopProduct; cur
   }
   return (
     <p className="m-0 mt-2 text-label font-semibold text-copper" data-offer-piece-price>
-      <bdi dir="ltr">{formatMoney(price.now, price.currency)}</bdi>
-      {price.was != null ? (
+      {price.pending ? <PendingPrice text={formatMoney(price.now, price.currency)} /> : <bdi dir="ltr">{formatMoney(price.now, price.currency)}</bdi>}
+      {price.was != null && !price.pending ? (
         <s className="ms-[6px] font-medium text-[rgb(33_33_33/0.45)]">
           <span className="sr-only">{t("catalog.markdown.wasPrice")} </span>
           <bdi dir="ltr">{formatMoney(price.was, price.currency)}</bdi>

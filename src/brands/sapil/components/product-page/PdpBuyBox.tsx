@@ -1,5 +1,6 @@
 "use client";
 
+import { PendingPrice } from "@/features/catalog/components/MarkdownPrice";
 import { useState, type Ref } from "react";
 import type { ReturnPromise } from "@/features/afterSales/utils/returnPromise";
 import type { CatalogProduct } from "@/features/catalog/constants/catalogProducts";
@@ -134,10 +135,16 @@ export function PdpBuyBox({
       ) : null}
       <div className="flex items-center flex-wrap gap-[14px] mt-[16px] mb-[14px]">
         {/* This shopper's price: list, markdown and automatic discount by the one rule (D56). */}
-        <span className="text-[34px] font-[700] tracking-[-.02em] tabular-nums" data-display-price={displayPrice?.source}>
-          {displayPrice ? money(displayPrice.now) : t("product.unavailable")}
+        <span className="text-[34px] font-[700] tracking-[-.02em] tabular-nums" data-display-price={displayPrice?.pending ? undefined : displayPrice?.source}>
+          {displayPrice?.pending ? (
+            <PendingPrice text={money(displayPrice.now)} />
+          ) : displayPrice ? (
+            money(displayPrice.now)
+          ) : (
+            t("product.unavailable")
+          )}
         </span>
-        {displayPrice?.was != null ? (
+        {displayPrice?.was != null && !displayPrice.pending ? (
           <s className="text-[20px] text-sapil-muted font-[500]">
             <span className="sr-only">{t("product.was")} </span>
             {money(displayPrice.was)}
@@ -231,7 +238,7 @@ export function PdpBuyBox({
       </p>
 
       {/* Instalments split what the bag will charge, not the list price. */}
-      {displayPrice && displayPrice.now > 0 && !purchase.needsAlert ? (
+      {displayPrice && !displayPrice.pending && displayPrice.now > 0 && !purchase.needsAlert ? (
         <PdpInstalments price={displayPrice.now} currency={displayPrice.currency} money={money} />
       ) : null}
 

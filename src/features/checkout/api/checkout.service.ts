@@ -1,4 +1,5 @@
 import type { ProviderText } from "../utils/providerText";
+import type { CardFormEvent } from "../utils/cardFormIssue";
 import { shopperGet, shopperPost, shopperDelete } from "@/lib/api/apiClient";
 import { storefrontContextQuery } from "@/lib/storefront/context";
 import type {
@@ -258,8 +259,22 @@ export async function removeCheckoutGiftCard(
   );
 }
 
+/**
+ * Why the backend could not open the card form (`ready: false`), so the page can say why and staff
+ * can see it: no card-form provider chosen on the session, Paymob's wallet method (paid on
+ * Paymob's page), a zero total, no payment account for this market, or the provider refused.
+ */
+export type InlineFormNotReadyReason =
+  | "no_provider_selected"
+  | "wallet_method"
+  | "zero_total"
+  | "no_account"
+  | "provider_error";
+
 export type InlineFormResponse = {
   ready: boolean;
+  /** Set when `ready` is false. */
+  reason?: InlineFormNotReadyReason;
   provider?: "paymob" | "stripe";
   correlationId?: string;
   clientSecret?: string;
@@ -272,9 +287,22 @@ export type InlineFormResponse = {
   amountUpdated?: boolean;
 };
 
-export async function openInlineForm(checkoutSessionId: string, returnUrl: string): Promise<InlineFormResponse> {
+export async function openInlineForm(
+  checkoutSessionId: string,
+  returnUrl: string,
+  options: { signal?: AbortSignal } = {},
+): Promise<InlineFormResponse> {
   return shopperPost<InlineFormResponse>(
     `/storefront/checkout/${checkoutSessionId}/inline-form?${buildGuestParam().toString()}`,
     { returnUrl },
+    options.signal ? { signal: options.signal } : undefined,
+  );
+}
+
+/** A card form failure, automatic retry or recovery, for the backend log (no card or personal data). */
+export async function sendCardFormEvent(checkoutSessionId: string, event: CardFormEvent): Promise<void> {
+  await shopperPost<unknown>(
+    `/storefront/checkout/${checkoutSessionId}/card-form-events?${buildGuestParam().toString()}`,
+    event,
   );
 }

@@ -246,8 +246,9 @@ export function CheckoutPageView() {
                     }
                     beforeFields={
                       testData ? (
-                        <div className="col-span-full flex items-center justify-between gap-3 rounded-md border border-dashed border-[var(--line,#d9ccb4)] px-3 py-2 text-label text-[var(--ink-2,#5b5148)]">
-                          <span>{t("checkout.testData.note")}</span>
+                        <div className="col-span-full flex flex-wrap items-center justify-between gap-x-3 gap-y-2 rounded-md border border-dashed border-[var(--line,#d9ccb4)] px-3 py-2 text-label text-[var(--ink-2,#5b5148)]">
+                          {/* Longer languages wrap the button under the words, never past the card (owner, FR 375, 2026-12-19). */}
+                          <span className="min-w-0 flex-[1_1_12rem]">{t("checkout.testData.note")}</span>
                           <button
                             type="button"
                             className="shrink-0 rounded-full border border-copper px-3 py-1 font-medium text-copper hover:bg-[rgba(140,68,53,0.06)]"
@@ -301,6 +302,7 @@ export function CheckoutPageView() {
                     currency={currency}
                     inlinePayment={checkout.inlinePayment}
                     inlineFormFailed={checkout.inlineFormFailed}
+                    inlineFormIssue={checkout.inlineFormIssue}
                     onRetryInlineForm={checkout.retryInlineForm}
                     shopperEmail={email}
                     shopperName={shipping.fullName}

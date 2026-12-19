@@ -22,15 +22,17 @@ vi.mock("../api/discovery.service", () => ({
     } as unknown as PromotionDiscovery;
   },
 }));
-const market = vi.hoisted(() => ({ zoneCode: "URD1" as string | null }));
+const market = vi.hoisted(() => ({ zoneCode: "URD1" as string | null, resolution: "confirmed" as string }));
 vi.mock("@/stores/useUiStore", () => ({
-  useUiStore: (pick: (s: unknown) => unknown) => pick({ catalogContext: market.zoneCode ? { zoneCode: market.zoneCode } : null }),
+  useUiStore: (pick: (s: unknown) => unknown) =>
+    pick({ catalogContext: market.zoneCode ? { zoneCode: market.zoneCode } : null, marketResolution: market.resolution }),
 }));
 vi.mock("@/stores/useAuthStore", () => ({ useAuthStore: (pick: (s: unknown) => unknown) => pick({ user: null }) }));
 vi.mock("@/lib/i18n/ShopLocaleProvider", () => ({ useShopLocale: () => "en" }));
 
 function Price({ id, price = 180 }: { id: string; price?: number }) {
   const shown = useProductDisplayPrice({ id, price, currency: "AED", markdown: null });
+  if (shown?.pending) return <span data-testid={id}>pending</span>;
   return <span data-testid={id}>{shown ? `${shown.now}${shown.was != null ? ` was ${shown.was}` : ""}` : "none"}</span>;
 }
 
@@ -47,6 +49,7 @@ describe("useProductDisplayPrice: each price asks for itself, one request per sc
     api.promo = {};
     api.fail = false;
     market.zoneCode = "URD1";
+    market.resolution = "confirmed";
     client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   });
 
@@ -116,7 +119,7 @@ describe("useProductDisplayPrice: each price asks for itself, one request per sc
     expect(api.calls).toEqual([["a", "b"]]);
   });
 
-  it("asks nothing until the shop knows the shopper's market (the list price shows meanwhile)", async () => {
+  it("asks nothing until the shop knows the shopper's market (the price is pending meanwhile)", async () => {
     market.zoneCode = null;
     api.promo = { a: 162 };
     const Wrapper = wrap(client);
@@ -127,11 +130,11 @@ describe("useProductDisplayPrice: each price asks for itself, one request per sc
     );
     await new Promise((r) => setTimeout(r, 20));
     expect(api.calls).toEqual([]);
-    expect(screen.getByTestId("a").textContent).toBe("180");
+    expect(screen.getByTestId("a").textContent).toBe("pending");
     market.zoneCode = "URD1";
   });
 
-  it("shows the list price while waiting and when the request fails (the bag still prices it)", async () => {
+  it("is pending while waiting, and shows the list price when the request fails (the bag still prices it)", async () => {
     api.fail = true;
     const Wrapper = wrap(client);
     render(
@@ -139,8 +142,53 @@ describe("useProductDisplayPrice: each price asks for itself, one request per sc
         <Price id="a" />
       </Wrapper>,
     );
-    expect(screen.getByTestId("a").textContent).toBe("180");
+    expect(screen.getByTestId("a").textContent).toBe("pending");
     await waitFor(() => expect(api.calls.length).toBe(1));
-    expect(screen.getByTestId("a").textContent).toBe("180");
+    await waitFor(() => expect(screen.getByTestId("a").textContent).toBe("180"));
+  });
+
+  // One price from product page to bag (Azure dev 2026-12-18: the product page said 40.00 on load,
+  // the bag charged 32.00): until this shopper's answer arrives the price is pending, never the list
+  // price shown as the price.
+  it("is pending, not the list price, until the shopper's answer arrives", async () => {
+    api.promo = { a: 32 };
+    let release: () => void = () => {};
+    const gate = new Promise<void>((resolve) => (release = resolve));
+    const { fetchPromotionDiscovery } = await import("../api/discovery.service");
+    const spy = vi.spyOn(await import("../api/discovery.service"), "fetchPromotionDiscovery");
+    spy.mockImplementationOnce(async (ids: string[], locale: string) => {
+      await gate;
+      return fetchPromotionDiscovery(ids, locale);
+    });
+    const Wrapper = wrap(client);
+    render(
+      <Wrapper>
+        <Price id="a" price={40} />
+      </Wrapper>,
+    );
+    expect(screen.getByTestId("a").textContent).toBe("pending");
+    release();
+    await waitFor(() => expect(screen.getByTestId("a").textContent).toBe("32 was 40"));
+    spy.mockRestore();
+  });
+
+  it("is pending while the market is not known, and settles on the list price when it cannot be", async () => {
+    market.zoneCode = null;
+    market.resolution = "pending";
+    const Wrapper = wrap(client);
+    const view = render(
+      <Wrapper>
+        <Price id="a" price={40} />
+      </Wrapper>,
+    );
+    expect(screen.getByTestId("a").textContent).toBe("pending");
+    market.resolution = "failed";
+    view.rerender(
+      <Wrapper>
+        <Price id="a" price={40} />
+      </Wrapper>,
+    );
+    expect(screen.getByTestId("a").textContent).toBe("40");
+    expect(api.calls).toEqual([]);
   });
 });

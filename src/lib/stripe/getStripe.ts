@@ -36,3 +36,15 @@ export function getStripe(
   cache().set(cacheKey, created);
   return created;
 }
+
+/**
+ * Drops this key's Stripe.js instances, so the next getStripe loads again. For the card form's
+ * Try again after Stripe did not load: a failed or never-answered load must not be served from
+ * the cache for the rest of the page's life.
+ */
+export function forgetStripe(publishableKey: string): void {
+  const key = publishableKey.trim();
+  for (const cacheKey of [...cache().keys()]) {
+    if (cacheKey.startsWith(`${key}|`)) cache().delete(cacheKey);
+  }
+}

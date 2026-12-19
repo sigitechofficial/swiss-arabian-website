@@ -1,5 +1,6 @@
 "use client";
 
+import { PendingPrice } from "@/features/catalog/components/MarkdownPrice";
 import { useState, type FormEvent } from "react";
 import type { CatalogProduct } from "@/features/catalog/constants/catalogProducts";
 import type { CheckoutSessionResponse } from "@/features/checkout/types/checkout";
@@ -47,6 +48,13 @@ function MissThisPrice({
 }) {
   const price = useProductDisplayPrice(product);
   if (!price) return null;
+  if (price.pending) {
+    return (
+      <span className="block text-[13px] text-sapil-ink-2 tabular-nums">
+        <PendingPrice text={money(price.now, price.currency)} />
+      </span>
+    );
+  }
   return (
     <span className="block text-[13px] text-sapil-ink-2 tabular-nums" data-display-price={price.source}>
       {money(price.now, price.currency)}

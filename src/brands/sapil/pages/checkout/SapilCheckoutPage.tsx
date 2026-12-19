@@ -27,6 +27,7 @@ import { SapilInlinePayment, SapilTabbyCard, SapilTamaraCard } from "../../compo
 import { SapilPointsBox } from "../../components/checkout/SapilPointsBox";
 import { applyGooglePlace, useCheckoutForm } from "@/features/checkout/hooks/useCheckoutForm";
 import { usePaymentOptions } from "@/features/checkout/hooks/usePaymentOptions";
+import { usePaymentFormWait } from "@/features/checkout/hooks/usePaymentFormWait";
 import type { CheckoutAnswers, CheckoutQuestion } from "@/features/checkout/types/checkout";
 import { isAnswerMissing } from "@/features/checkout/utils/checkoutQuestions";
 import { deliveryOptionTitles, paymentStepKinds } from "@/features/checkout/utils/methodLabels";
@@ -201,6 +202,15 @@ export function SapilCheckoutPage() {
     tabbyLang: f.payLang,
     tamaraPrecheck: f.tamaraPrecheck,
   });
+  // The chosen option's form, timed while it has not come: never "Loading…" for good (same rule as
+  // Swiss Arabian, usePaymentFormWait; Sapil had no limit before 2026-12-19).
+  const [formWaitRound, setFormWaitRound] = useState(0);
+  const payActive = payment.activeRow;
+  const formOverLimit = usePaymentFormWait(
+    payActive?.surface && !(payment.formReady(payActive) && checkout.inlinePayment)
+      ? `${payActive.key}|${formWaitRound}`
+      : null,
+  );
   // Tamara widget key: the method's own (backend metadata), else the address's promo key.
   const tamaraSiteKey = useSiteIntegrations().paymentPromos.tamara?.publicKey ?? "";
 
@@ -396,10 +406,22 @@ export function SapilCheckoutPage() {
           country={f.countryCode}
           payLabel={t("checkout.payAmount", { amount: payableText })}
         />
-      ) : checkout.inlineFormFailed && !checkout.inlinePayment ? (
+      ) : (checkout.inlineFormFailed && !checkout.inlinePayment) || formOverLimit ? (
         <div className="flex flex-col items-start gap-2" role="alert">
-          <p className="text-[14px] text-sapil-ink-2">{t("checkout.cardFormFailed")}</p>
-          <button type="button" className="text-[14px] underline underline-offset-4" onClick={checkout.retryInlineForm}>
+          <p className="text-[14px] text-sapil-ink-2">
+            {t(checkout.inlineFormIssue?.kind === "unavailable" ? "checkout.cardUnavailable" : "checkout.cardFormFailed")}
+          </p>
+          <button
+            type="button"
+            className="text-[14px] underline underline-offset-4"
+            // Ask for the form again, and send the choice again: the wait can be for the server to
+            // take the chosen method (QA-55, as on Swiss Arabian).
+            onClick={() => {
+              setFormWaitRound((value) => value + 1);
+              checkout.retryInlineForm();
+              if (row.zoneId) void checkout.choosePayment(row.zoneId);
+            }}
+          >
             {t("checkout.tryAgain")}
           </button>
         </div>
@@ -527,8 +549,8 @@ export function SapilCheckoutPage() {
                     </div>
                   ) : null}
                   {f.testData ? (
-                    <p className="flex items-center justify-between gap-[12px] mb-[16px] py-[8px] px-[12px] rounded-[12px] border border-dashed border-sapil-line-2 text-[13px] text-sapil-ink-2">
-                      <span>{t("checkout.testData")}</span>
+                    <p className="flex flex-wrap items-center justify-between gap-x-[12px] gap-y-[6px] mb-[16px] py-[8px] px-[12px] rounded-[12px] border border-dashed border-sapil-line-2 text-[13px] text-sapil-ink-2">
+                      <span className="min-w-0 flex-[1_1_12rem]">{t("checkout.testData")}</span>
                       <button type="button" onClick={f.fillTestData} className={cx(buttonClass("link"), "!text-[13px] shrink-0")}>
                         {t("checkout.testDataFill")}
                       </button>

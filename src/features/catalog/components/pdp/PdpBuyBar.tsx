@@ -69,7 +69,8 @@ export function PdpBuyBar({ product, cartLine, onQuantityChange }: PdpBuyBarProp
   // This shopper's unit price (list, markdown, automatic discount: the one rule, D56).
   const unitPrice = useProductDisplayPrice(product);
   const { displayQty, needsAlert } = purchase;
-  const addPrice = unitPrice ? formatMoney(unitPrice.now * Math.max(1, Number(displayQty) || 1), unitPrice.currency) : null;
+  // Not known yet: the button names no price rather than one the bag may not charge.
+  const addPrice = unitPrice && !unitPrice.pending ? formatMoney(unitPrice.now * Math.max(1, Number(displayQty) || 1), unitPrice.currency) : null;
   const priceRow = addPrice && copy("addToBag").length + addPrice.length > LONG_ADD_LABEL ? PRICE_ROW.long : PRICE_ROW.short;
 
   useResetOnChange(product.slug, () => {

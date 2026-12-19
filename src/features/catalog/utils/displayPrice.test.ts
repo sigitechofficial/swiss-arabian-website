@@ -53,3 +53,23 @@ describe("displayPriceTotal", () => {
     expect(displayPriceTotal([])).toBeNull();
   });
 });
+
+// One price from product page to bag (2026-12-19): before this shopper's answer, no amount.
+describe("a pending display price", () => {
+  it("keeps the list price only to size the slot, with no was-price or percentage", () => {
+    const pending = productDisplayPrice(
+      { price: 40, currency: "AED", markdown: { compareAtPrice: 50, percentOff: 20 } },
+      32,
+      20,
+      true,
+    );
+    expect(pending).toEqual({ now: 40, was: null, percentOff: null, currency: "AED", source: "list", pending: true });
+  });
+
+  it("gives no total while any part is pending", () => {
+    const known = productDisplayPrice({ price: 40, currency: "AED" }, null);
+    const pending = productDisplayPrice({ price: 40, currency: "AED" }, null, null, true);
+    expect(displayPriceTotal([known, pending])).toBeNull();
+    expect(displayPriceTotal([known, known])).toEqual({ amount: 80, currency: "AED" });
+  });
+});
