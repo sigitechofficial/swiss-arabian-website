@@ -162,6 +162,8 @@ export function LandingBundles({
     mq.addEventListener("change", sync);
     return () => mq.removeEventListener("change", sync);
   }, []);
+  // The phone's picture, at the phone's width (UAE-G1173).
+  const phoneImage = mobileImage || desktopImage || null;
 
   return (
     <section
@@ -174,7 +176,7 @@ export function LandingBundles({
       <picture className={bundlePicture}>
         <source
           media="(max-width: 767px)"
-          srcSet={mobileImage || desktopImage ? optimizedImageUrl(mobileImage || desktopImage, 768) : undefined}
+          srcSet={phoneImage ? optimizedImageUrl(phoneImage, 768) : undefined}
         />
         <SizedImage
           className={bundleMedia}
