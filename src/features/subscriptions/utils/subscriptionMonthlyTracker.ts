@@ -7,7 +7,14 @@ import type {
 import { DEFAULT_LOCALE, intlLocale } from "@/lib/i18n/locales";
 import { englishTranslator, type MessageKey, type Translator } from "@/lib/i18n/messages";
 import { queueRows } from "./subscriptionRules";
-import type { CustomerOrderState } from "@/features/orders/utils/orderStatus";
+import {
+  customerOrderStatus,
+  customerOrderStatusDisplay,
+  ORDER_PROGRESS_STEP_KEYS,
+  type CustomerOrderState,
+  type CustomerOrderStatusKind,
+  type StatusDisplay,
+} from "@/features/orders/utils/orderStatus";
 
 export type TrackerPaymentStatus =
   | "UPCOMING"
@@ -19,16 +26,13 @@ export type TrackerPaymentStatus =
   | "SKIPPED"
   | "PAUSED";
 
-export type TrackerDeliveryStatus =
-  | "NOT_CREATED"
-  | "ORDER_PENDING"
-  | "MANUAL_REVIEW"
-  | "PROCESSING"
-  | "SHIPPED"
-  | "DELIVERED"
-  | "CANCELLED"
-  | "REFUNDED"
-  | "NOT_DELIVERED";
+/**
+ * Where a month's box is in the ordering flow, before its order speaks for itself: no order (a
+ * month to come, skipped, or unpaid), paid with its order still being created, or ordered. Once
+ * ordered, the box's status is its order's (`orderState`, the shared rule): never a second
+ * vocabulary here (J-UX3 root, subscription-jux-2026-12-19 S1).
+ */
+export type TrackerDeliveryStatus = "NOT_CREATED" | "ORDER_PENDING" | "ORDERED";
 
 export type SubscriptionCycleSnapshot = {
   cycleNumber: number;
@@ -61,6 +65,8 @@ export type SubscriptionMonthRow = {
   orderNumber: string | null;
   orderId: string | null;
   delivery: TrackerDeliveryStatus;
+  /** The server's state of the box's order (null with no order): the box's status, as on its order page. */
+  orderState: CustomerOrderState | null;
   trackHref: string | null;
   shipmentStatus: string | null;
   trackingNumber: string | null;
@@ -79,56 +85,77 @@ export const TRACKER_PAYMENT_LABEL: Record<TrackerPaymentStatus, MessageKey> = {
   PAUSED: "subs.text.pausedMonth",
 };
 
-/** A box whose order left the delivery path (cancelled, refunded, never delivered): not on its way (V23). */
-export const BOX_OFF_DELIVERY_PATH: ReadonlySet<TrackerDeliveryStatus> = new Set([
-  "CANCELLED",
-  "REFUNDED",
-  "NOT_DELIVERED",
-]);
-
 /**
- * Where an ordered box is, read only from its delivery (the order's customer state, V23): the
- * month list, the current-box card and the year's counts all use this, so they never disagree
- * (J-UX3). `PREPARING`: ordered, not yet with the courier. `WITH_COURIER`: handed over, not
- * delivered. `null`: no order yet (a month still to come, skipped or paused).
+ * Where an ordered box is, read only from its order's state through the shared order status
+ * (`customerOrderStatus`): the month chip, the current-box card and the year's counts all use
+ * this, and so does the box's order page, so none of them disagree (J-UX3, S1).
+ * `PREPARING`: ordered, not yet with the courier. `WITH_COURIER`: handed over, not delivered.
+ * `ON_HOLD`: under review (still coming, not "being prepared"). `OFF_PATH`: cancelled, refunded,
+ * failed or not delivered. `null`: no order yet (a month to come, skipped, paused, unpaid).
  */
-export type BoxStage = "PREPARING" | "WITH_COURIER" | "DELIVERED" | "OFF_PATH";
+export type BoxStage = "PREPARING" | "WITH_COURIER" | "DELIVERED" | "ON_HOLD" | "OFF_PATH";
 
-export function boxStage(row: { orderId?: string | null; delivery: TrackerDeliveryStatus }): BoxStage | null {
-  if (row.delivery === "DELIVERED") return "DELIVERED";
-  if (BOX_OFF_DELIVERY_PATH.has(row.delivery)) return "OFF_PATH";
-  if (row.delivery === "SHIPPED") return "WITH_COURIER";
-  return row.orderId ? "PREPARING" : null;
+const STAGE_OF_KIND: Record<CustomerOrderStatusKind, BoxStage> = {
+  PAYMENT_PENDING: "PREPARING",
+  Placed: "PREPARING",
+  Confirmed: "PREPARING",
+  Preparing: "PREPARING",
+  Shipped: "WITH_COURIER",
+  Delivered: "DELIVERED",
+  REVIEW: "ON_HOLD",
+  CANCELLED: "OFF_PATH",
+  REFUND_PENDING: "OFF_PATH",
+  REFUNDED: "OFF_PATH",
+  FAILED: "OFF_PATH",
+  OTHER: "OFF_PATH",
+};
+
+type BoxRow = Pick<SubscriptionMonthRow, "delivery" | "orderState">;
+
+export function boxStage(row: BoxRow): BoxStage | null {
+  if (row.delivery !== "ORDERED") return null;
+  // Ordered, and the answer carried no state for it: nothing is known past "placed".
+  if (!row.orderState) return "PREPARING";
+  return STAGE_OF_KIND[customerOrderStatus(row.orderState).kind];
 }
 
 /**
- * The words for an ordered box's stage: the month's chip and the current-box card say the same
- * thing (J-UX3). A box off the delivery path says why (V23).
+ * An ordered box's status words and tone: its order's own (`customerOrderStatusDisplay`), so the
+ * month chip, the card and the order page say the same thing in every language. Null with no order.
  */
-export function boxStageLabelKey(row: { delivery: TrackerDeliveryStatus }, stage: BoxStage): MessageKey {
-  if (stage === "DELIVERED") return "subs.text.delivered";
-  if (stage === "WITH_COURIER") return "subs.text.shipped";
-  if (stage === "OFF_PATH") return TRACKER_DELIVERY_LABEL[row.delivery];
-  return "subs.tracker.notDelivered";
+export function boxStatus(row: BoxRow, t: Translator = englishTranslator): StatusDisplay | null {
+  if (row.delivery !== "ORDERED") return null;
+  if (!row.orderState) return { label: t(ORDER_PROGRESS_STEP_KEYS[0]!), tone: "muted" };
+  const { label, tone } = customerOrderStatusDisplay(row.orderState, t);
+  return { label, tone };
 }
 
-/** The box still coming (being prepared or with the courier): the account's current-box card. */
-export function boxStillComing(row: { orderId?: string | null; delivery: TrackerDeliveryStatus }): boolean {
+/** The box still coming (being prepared, held for review, or with the courier): the current-box card. */
+export function boxStillComing(row: BoxRow): boolean {
   const stage = boxStage(row);
-  return stage === "PREPARING" || stage === "WITH_COURIER";
+  return stage === "PREPARING" || stage === "WITH_COURIER" || stage === "ON_HOLD";
 }
 
-/** Message keys for each month's delivery state. */
-export const TRACKER_DELIVERY_LABEL: Record<TrackerDeliveryStatus, MessageKey> = {
+/**
+ * The current-box card's four steps: the month's payment, then the order tracker's own last three
+ * steps in its own words (`ORDER_PROGRESS_STEP_KEYS`), each lit from the order's tracker step. The
+ * card keeps four columns (J-UX5); "Placed" and "Confirmed" say nothing for a box that renews itself.
+ */
+export function boxSteps(row: Pick<SubscriptionMonthRow, "payment" | "delivery" | "orderState">): Array<{ key: MessageKey; on: boolean }> {
+  const step = row.orderState?.progressStep ?? (row.delivery === "ORDERED" && !row.orderState ? 0 : -1);
+  const paid = row.payment === "PAID" || row.delivery !== "NOT_CREATED";
+  return [
+    { key: "subs.step.paid", on: paid },
+    { key: ORDER_PROGRESS_STEP_KEYS[2]!, on: step >= 2 },
+    { key: ORDER_PROGRESS_STEP_KEYS[3]!, on: step >= 3 },
+    { key: ORDER_PROGRESS_STEP_KEYS[4]!, on: step >= 4 },
+  ];
+}
+
+/** Message keys for a month's place before its order exists. */
+export const TRACKER_PRE_ORDER_LABEL: Record<Exclude<TrackerDeliveryStatus, "ORDERED">, MessageKey> = {
   NOT_CREATED: "subs.text.orderNotCreated",
   ORDER_PENDING: "subs.text.orderPending",
-  MANUAL_REVIEW: "subs.text.underReview",
-  PROCESSING: "subs.text.processing",
-  SHIPPED: "subs.text.shipped",
-  DELIVERED: "subs.text.delivered",
-  CANCELLED: "subs.text.boxCancelled",
-  REFUNDED: "subs.text.boxRefunded",
-  NOT_DELIVERED: "subs.text.boxNotDelivered",
 };
 
 const PAYMENT_FROM_CYCLE: Record<string, TrackerPaymentStatus> = {
@@ -168,17 +195,10 @@ export function subscriptionCheckoutOrderPresentation(
   if (state !== "CONFIRMED" || !orderNumber) {
     return { orderLabel: t("subs.success.orderNotConfirmed"), fulfillmentLabel: null, trackHref: null };
   }
-  const delivery = deliveryFromCycle({
-    cycleNumber: 1,
-    status: "PAID",
-    orderId,
-    orderNumber,
-    customerState: input.customerState,
-    shipmentStatus: input.shipmentStatus,
-  });
+  const status = boxStatus({ delivery: "ORDERED", orderState: input.customerState ?? null }, t);
   return {
     orderLabel: orderNumber,
-    fulfillmentLabel: t(TRACKER_DELIVERY_LABEL[delivery]),
+    fulfillmentLabel: status?.label ?? null,
     trackHref: orderId ? subscriptionOrderTrackHref({ orderId }) : null,
   };
 }
@@ -240,41 +260,16 @@ function deliveryFromCycle(cycle: SubscriptionCycleSnapshot | undefined): Tracke
   if (cycle?.status?.toUpperCase() === "SKIPPED") return "NOT_CREATED";
   const orderId = cycle?.orderId?.trim() || "";
   const orderNumber = cycle?.orderNumber?.trim() || "";
-  if (!orderId && !orderNumber) {
-    if (cycle?.status?.toUpperCase() === "SKIPPED") return "NOT_CREATED";
-    // An order is on its way only once the month is paid; an unpaid month (bank check, failed
-    // payment) has none coming yet.
-    const payment = paymentFromCycle(cycle?.status);
-    return cycle && payment === "PAID" ? "ORDER_PENDING" : "NOT_CREATED";
-  }
-  return deliveryFromCustomerState(cycle?.customerState);
+  if (orderId || orderNumber) return "ORDERED";
+  // An order is on its way only once the month is paid; an unpaid month (bank check, failed
+  // payment) has none coming yet.
+  return cycle && paymentFromCycle(cycle.status) === "PAID" ? "ORDER_PENDING" : "NOT_CREATED";
 }
 
-/**
- * The box's delivery from the server's customer view of its order (verification V23): the same
- * rule as every order page. Handed to the courier is "Shipped"; "Delivered" only when the courier
- * proved it (step 4). An order that left the delivery path says why.
- */
-function deliveryFromCustomerState(state: CustomerOrderState | null | undefined): TrackerDeliveryStatus {
-  if (!state) return "PROCESSING";
-  switch (state.stopped) {
-    // Refunded only once the money is back; while the refund is still to come, the box is cancelled.
-    case "CANCELLED":
-    case "FAILED":
-    case "REFUND_PENDING":
-      return "CANCELLED";
-    case "REFUNDED":
-      return "REFUNDED";
-    case "REVIEW":
-      return "MANUAL_REVIEW";
-    case "OTHER":
-      return "NOT_DELIVERED";
-    default:
-      break;
-  }
-  if (state.progressStep === 4) return "DELIVERED";
-  if (state.progressStep === 3) return "SHIPPED";
-  return "PROCESSING";
+/** The box's order state as the server sent it; none for a skipped month or one with no order. */
+function orderStateOf(cycle: SubscriptionCycleSnapshot | undefined, skipped: boolean): CustomerOrderState | null {
+  if (skipped || deliveryFromCycle(cycle) !== "ORDERED") return null;
+  return cycle?.customerState ?? null;
 }
 
 export function buildSubscriptionMonths(input: {
@@ -319,6 +314,7 @@ export function buildSubscriptionMonths(input: {
       orderNumber,
       orderId,
       delivery: deliveryFromCycle(cycle),
+      orderState: orderStateOf(cycle, skipped),
       trackHref: skipped || !orderId ? null : subscriptionOrderTrackHref({ orderId }),
       shipmentStatus: skipped ? null : cycle?.shipmentStatus?.trim() || null,
       trackingNumber: skipped ? null : cycle?.trackingNumber?.trim() || null,
@@ -399,6 +395,7 @@ export function buildMonthsFromUpcoming(input: {
         orderNumber: skipped ? null : cycle.orderNumber?.trim() || null,
         orderId,
         delivery: deliveryFromCycle(cycle),
+        orderState: orderStateOf(cycle, skipped),
         trackHref: skipped || !orderId ? null : subscriptionOrderTrackHref({ orderId }),
         shipmentStatus: skipped ? null : cycle.shipmentStatus?.trim() || null,
         trackingNumber: skipped ? null : cycle.trackingNumber?.trim() || null,
@@ -419,6 +416,7 @@ export function buildMonthsFromUpcoming(input: {
       orderNumber: null,
       orderId: null,
       delivery: "NOT_CREATED" as TrackerDeliveryStatus,
+      orderState: null,
       trackHref: null,
       shipmentStatus: null,
       trackingNumber: null,

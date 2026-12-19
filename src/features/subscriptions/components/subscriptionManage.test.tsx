@@ -7,6 +7,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ApiClientError } from "@/lib/api/apiError";
 import { englishTranslator } from "@/lib/i18n/messages";
 import { formatMoney } from "@/lib/format/money";
+import { customerOrderStatusDisplay } from "@/features/orders/utils/orderStatus";
 import { confirmTestMarket, resetTestMarket, testSubscriptionSettings } from "../testing/subscriptionMarket";
 import { AccountSubscriptionDetailPageView } from "./AccountSubscriptionDetailPageView";
 import { RENEWAL_CHARGE_PENDING_WARNING, SubscriptionManageSection } from "./SubscriptionManageSection";
@@ -239,24 +240,46 @@ describe("subscription management controls", () => {
     expect(apiPost.mock.calls[0]?.[0]).toBe("/storefront/subscriptions/sub-1/skip");
   });
 
-  it("says the same thing about a box in its month, the top card and the year's counts (J-UX3)", async () => {
+  it("says the same thing about a box in its month, the top card, the year's counts and its order page (J-UX3, S1)", async () => {
     const preparing = { progressStep: 2 as const, stopped: null, active: true, payable: false, primaryAction: "TRACK" as const };
     const shipped = { progressStep: 3 as const, stopped: null, active: true, payable: false, primaryAction: "TRACK" as const };
+    const refundPending = { progressStep: null, stopped: "REFUND_PENDING" as const, active: false, payable: false, primaryAction: "VIEW" as const };
     current = agreement({
       billingCycles: [
-        aCycle({ cycleNumber: 1, status: "PAID", sku: "VPEA107501", orderId: "order-1", orderNumber: "UAE-SHIPPED", customerState: shipped }),
-        aCycle({ cycleNumber: 2, status: "PAID", sku: "VORA141201", orderId: "order-2", orderNumber: "UAE-PREPARING", customerState: preparing }),
+        aCycle({ cycleNumber: 1, status: "PAID", sku: "VPEA107501", orderId: "order-0", orderNumber: "UAE-REFUND", customerState: refundPending }),
+        aCycle({ cycleNumber: 2, status: "PAID", sku: "VPEA107502", orderId: "order-1", orderNumber: "UAE-SHIPPED", customerState: shipped }),
+        aCycle({ cycleNumber: 3, status: "PAID", sku: "VORA141201", orderId: "order-2", orderNumber: "UAE-PREPARING", customerState: preparing }),
       ],
     });
     renderPage();
+    // Each box in its order page's own words (the orders list and order page read the same rule).
+    const orderWord = (state: Parameters<typeof customerOrderStatusDisplay>[0]) => customerOrderStatusDisplay(state).label;
     // The newest box still coming is being prepared: the top card says so, never "on its way".
     const hero = (await screen.findByRole("heading", { name: "VORA141201" })).closest("section") as HTMLElement;
-    expect(hero).toHaveTextContent("Being prepared");
+    expect(hero).toHaveTextContent(orderWord(preparing));
     expect(hero).not.toHaveTextContent(/on its way/i);
-    expect(trackerMonth(2)).toHaveTextContent("Being prepared");
+    // Its steps: paid and preparing done, preparing current, in the order tracker's words.
+    expect(within(hero).getByRole("listitem", { current: "step" })).toHaveTextContent("Preparing");
+    expect(trackerMonth(3)).toHaveTextContent(orderWord(preparing));
     // Only the box the courier has is "on its way"; the other is counted as being prepared.
     expect(screen.getByText(/1 being prepared · 1 on its way/)).toBeInTheDocument();
-    expect(trackerMonth(1)).toHaveTextContent("Shipped");
+    expect(trackerMonth(2)).toHaveTextContent(orderWord(shipped));
+    // A refund still to come says so, as on the order page (it read "Cancelled" before).
+    expect(trackerMonth(1)).toHaveTextContent(orderWord(refundPending));
+    expect(trackerMonth(1)).not.toHaveTextContent("Cancelled");
+  });
+
+  it("names a box under review once, in its status, and keeps it as the box still coming (S4)", async () => {
+    const review = { progressStep: null, stopped: "REVIEW" as const, active: true, payable: false, primaryAction: "VIEW" as const };
+    current = agreement({
+      billingCycles: [aCycle({ cycleNumber: 1, status: "PAID", sku: "VPEA107501", orderId: "order-1", orderNumber: "UAE-REVIEW", customerState: review })],
+    });
+    renderPage();
+    const hero = (await screen.findByRole("heading", { name: "VPEA107501" })).closest("section") as HTMLElement;
+    expect(within(hero).getAllByText(customerOrderStatusDisplay(review).label, { exact: false })).toHaveLength(1);
+    expect(trackerMonth(1)).toHaveTextContent(customerOrderStatusDisplay(review).label);
+    // Neither being prepared nor on its way: the year line counts neither.
+    expect(screen.queryByText(/being prepared|on its way/)).not.toBeInTheDocument();
   });
 
   it("writes the billing card's prices with the dirham sign, never AED beside an amount (J-UX4)", async () => {

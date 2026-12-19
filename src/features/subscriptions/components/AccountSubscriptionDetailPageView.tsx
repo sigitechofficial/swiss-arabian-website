@@ -19,7 +19,7 @@ import { customerAccountKeys } from "@/features/account/api/customerAccount.keys
 import { AccountPageShell } from "@/features/account/components/AccountPageShell";
 import { accountContainer } from "@/features/account/constants/accountLayout";
 import { accountPrimaryCta, orderNotice, orderNoticeTone } from "@/styles/accountChrome";
-import { boxStillComing, boxStage, boxStageLabelKey, monthNameOf, monthsFromAgreement, TRACKER_DELIVERY_LABEL, TRACKER_PAYMENT_LABEL, type SubscriptionMonthRow } from "../utils/subscriptionMonthlyTracker";
+import { boxStatus, boxSteps, boxStillComing, monthNameOf, monthsFromAgreement, TRACKER_PAYMENT_LABEL, type SubscriptionMonthRow } from "../utils/subscriptionMonthlyTracker";
 import { FragranceChoiceSheet } from "./FragranceChoiceSheet";
 import { FragrancePicksSheet } from "./FragrancePicksSheet";
 import { SubscriptionMonthlyTracker } from "./SubscriptionMonthlyTracker";
@@ -560,16 +560,8 @@ function MonthHero({ month }: { month: SubscriptionMonthRow }) {
   const t = useShopCopy();
   const locale = useShopLocale();
   const timeZone = useMarketTimeZone();
-  const paid = month.payment === "PAID" || month.delivery === "SHIPPED" || month.delivery === "DELIVERED";
-  const processing = month.payment === "PROCESSING" || month.delivery === "PROCESSING" || month.delivery === "ORDER_PENDING";
-  const shipped = month.delivery === "SHIPPED" || month.delivery === "DELIVERED";
-  const delivered = month.delivery === "DELIVERED";
-  const steps = [
-    { label: t("subs.step.paid"), on: paid },
-    { label: t("subs.step.processing"), on: processing || shipped },
-    { label: t("subs.step.shipped"), on: shipped },
-    { label: t("subs.step.delivered"), on: delivered },
-  ];
+  // The month's payment, then its order's own tracker steps in the order page's words (S2).
+  const steps = boxSteps(month).map((step) => ({ label: t(step.key), on: step.on }));
   const when = month.billingDate
     ? formatMarketDate(month.billingDate, locale === "en" ? "en-GB" : intlLocale(locale), timeZone, {
         month: "short",
@@ -585,20 +577,17 @@ function MonthHero({ month }: { month: SubscriptionMonthRow }) {
       </div>
       {/* Text beside the photo when there is room, below it on phones (never squeezed beside it). */}
       <div className="@container flex min-w-0 flex-[1_1_260px] flex-col gap-3">
-        {/* The box's stage in the same words as its month in the list (J-UX3): being prepared is never "on its way". */}
+        {/* The box's status in its order's words, as in its month chip and on its order page (J-UX3, S1). */}
         <span className="text-xs font-medium uppercase tracking-[0.08em] text-[#6E5A50]">
-          {t(boxStageLabelKey(month, boxStage(month) ?? "PREPARING"))}
+          {boxStatus(month, t)?.label ?? t(TRACKER_PAYMENT_LABEL[month.payment])}
           {when ? ` · ${when}` : ""}
         </span>
         <h2 className="m-0 text-display-sm font-semibold">{month.fragrance ?? t("subs.detail.noFragrance")}</h2>
-        {/* U100: the steps below already say paid / processing / shipped / delivered; a chip is only
-            for what they can't (a failed or skipped payment, an order under review), plus the order number. */}
+        {/* U100: the label above says the order's status and the steps below its progress; a chip is
+            only for what they can't (a failed or skipped payment), plus the order number. */}
         <div className="flex flex-wrap gap-2">
           {EXCEPTION_PAYMENTS.has(month.payment) ? (
             <span className="rounded-full bg-[#FBE9E4] px-3 py-1 text-label font-medium text-[#8E2F1F]">{t(TRACKER_PAYMENT_LABEL[month.payment])}</span>
-          ) : null}
-          {month.delivery === "MANUAL_REVIEW" ? (
-            <span className="rounded-full bg-[#F6E7D4] px-3 py-1 text-label font-medium text-[#7A4B0B]">{t(TRACKER_DELIVERY_LABEL[month.delivery])}</span>
           ) : null}
           {month.orderNumber ? (
             <span className="rounded-full bg-[#F3EEE6] px-3 py-1 text-label font-medium text-[#5A463C]">

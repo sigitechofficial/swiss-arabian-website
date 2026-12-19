@@ -9,7 +9,7 @@ import { intlLocale } from "@/lib/i18n/locales";
  * translator (English by default).
  */
 
-type StatusDisplay = { label: string; tone: AccountStatusTone };
+export type StatusDisplay = { label: string; tone: AccountStatusTone };
 
 function sentenceCase(value: string): string {
   const cleaned = value.replace(/_/g, " ").trim();

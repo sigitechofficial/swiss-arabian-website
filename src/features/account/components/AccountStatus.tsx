@@ -50,6 +50,11 @@ const PILL: Record<AccountStatusTone, string> = {
   muted: "bg-section-soft text-sa-secondary",
 };
 
+/** A status pill's colours (background and text) for `tone`: for a pill drawn by its own component. */
+export function accountStatusPillClass(tone: AccountStatusTone): string {
+  return PILL[tone];
+}
+
 /** Rounded status pill */
 export function AccountStatusPill({ label, tone }: AccountStatusLabelProps) {
   const dot = tone === "success" ? accountAssets.dots.active : DOT[tone];

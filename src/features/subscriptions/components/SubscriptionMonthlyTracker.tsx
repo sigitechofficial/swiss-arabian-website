@@ -6,26 +6,28 @@ import { useShopLocale } from "@/lib/i18n/ShopLocaleProvider";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import { formatOrderDate } from "@/features/orders/utils/orderStatus";
 import type { SubscriptionDetail } from "../types/subscription.types";
+import { accountStatusPillClass } from "@/features/account/components/AccountStatus";
 import {
   boxStage,
-  boxStageLabelKey,
+  boxStatus,
   monthsFromAgreement,
-  TRACKER_DELIVERY_LABEL,
   TRACKER_PAYMENT_LABEL,
+  TRACKER_PRE_ORDER_LABEL,
   type SubscriptionCycleSnapshot,
   type SubscriptionMonthRow,
 } from "../utils/subscriptionMonthlyTracker";
 import { MediaImage } from "@/components/ui/MediaImage";
 import { useMarketTimeZone } from "@/lib/storefront/MarketTimeZoneProvider";
 
-/** A month that is not going ahead (skipped, paused, or its box off the delivery path). */
+/** A month that is not going ahead (skipped or paused). */
 const MUTED_CHIP = "bg-[#F3EEE6] text-[#6E5A50]";
 
 function monthStatusChip(row: SubscriptionMonthRow, t: Translator): { label: string; className: string } {
   if (row.payment === "SKIPPED") return { label: t("subs.text.skipped"), className: MUTED_CHIP };
   if (row.payment === "PAUSED") return { label: t("subs.text.pausedMonth"), className: MUTED_CHIP };
-  const stage = boxStage(row);
-  if (stage) return { label: t(boxStageLabelKey(row, stage)), className: stage === "DELIVERED" ? "bg-[#E3F1E6] text-[#1F5B30]" : stage === "OFF_PATH" ? MUTED_CHIP : "bg-[#F6E7D4] text-[#7A4B0B]" };
+  // An ordered box: its order's status and tone, the words and colour of its order page (J-UX3, S1).
+  const status = boxStatus(row, t);
+  if (status) return { label: status.label, className: accountStatusPillClass(status.tone) };
   if (row.payment !== "UPCOMING") return { label: t(TRACKER_PAYMENT_LABEL[row.payment]), className: "bg-[#F6E7D4] text-[#7A4B0B]" };
   return { label: t("subs.text.upcoming"), className: "bg-[#FBF8F2] text-[#6E5A50]" };
 }
@@ -37,7 +39,7 @@ function monthStatusChip(row: SubscriptionMonthRow, t: Translator): { label: str
  */
 function orderLine(row: SubscriptionMonthRow, t: Translator): string | null {
   if (row.orderNumber) return row.orderNumber;
-  if (row.delivery === "ORDER_PENDING") return t(TRACKER_DELIVERY_LABEL.ORDER_PENDING);
+  if (row.delivery === "ORDER_PENDING") return t(TRACKER_PRE_ORDER_LABEL.ORDER_PENDING);
   if (row.payment === "PAID") return t("subs.tracker.noReference");
   return null;
 }
@@ -96,7 +98,7 @@ export function SubscriptionMonthlyTracker({
           const idle = row.payment === "PAUSED" || row.payment === "SKIPPED";
           const upNext = !chosen && Boolean(row.billingDate);
           const chip = monthStatusChip(row, t);
-          const border = row.delivery === "DELIVERED"
+          const border = boxStage(row) === "DELIVERED"
             ? "border-2 border-[#2E7D45]"
             : row.orderNumber
               ? "border-2 border-[#C9842A]"
