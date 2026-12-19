@@ -1456,6 +1456,7 @@
       "cardBrandsAccepted",
       "cardLoadingPayment",
       "cardFormFailed",
+      "cardUnavailable",
       "cardPayNow",
       "cardProcessing",
       "cardChangedMind",
