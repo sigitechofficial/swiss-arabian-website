@@ -224,6 +224,26 @@ describe("gift with purchase", () => {
     });
   });
 
+  it("leaves its waiting box out where the bag's offer rail asks for the gift (owner 2026-12-19)", () => {
+    const promo = snapshot({
+      gifts: [
+        {
+          type: "CUSTOMER_CHOICE",
+          promotionCode: "GWP-CHOICE",
+          status: null,
+          message: null,
+          giftItems: [],
+          choices: [{ sku: "SAMPLE-A", quantity: 1, name: "Rose Sample", imageUrl: "/rose.jpg" }],
+        },
+      ],
+    });
+    useCartStore.setState({ promotions: promo, cartId: "cart-1" });
+    const { container } = render(<GiftWithPurchase currency="AED" snapshot={promo} chooser={false} />);
+    expect(screen.queryByText("A free gift is waiting")).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Choose your free gift" })).not.toBeInTheDocument();
+    expect(container.textContent).toBe("");
+  });
+
   it("prices the gift at zero and leaves discount totals unchanged", () => {
     const promo = snapshot({
       gifts: [

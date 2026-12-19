@@ -2,9 +2,10 @@
 
 import { GoalBasisNote } from "@/features/promotions/components/GoalBasisNote";
 import { useApplicablePromotions } from "@/features/promotions/hooks/useApplicablePromotions";
+import { hasGiftToChoose } from "@/features/promotions/utils/giftWithPurchase";
 import { usePromotionProgressTracking } from "@/features/promotions/hooks/usePromotionProgressTracking";
 import type { ProgressMark } from "@/features/promotions/types/promotions";
-import { compactProgressView, railTrack, rewardFill } from "@/features/promotions/utils/progressView";
+import { compactProgressView, goalPrimary, railTrack, rewardFill } from "@/features/promotions/utils/progressView";
 import { cx } from "../../ui";
 import { useMarketCurrency } from "@/features/markets/hooks/useMarketCurrency";
 import { useSapilMoney } from "../commerce/shared";
@@ -19,7 +20,9 @@ export function SapilPromoProgress({ surface, className }: { surface: "drawer" |
   const { data } = useApplicablePromotions();
   const progress = data?.progress;
   usePromotionProgressTracking(progress, data?.promotions.context.zoneCode ?? null, surface);
-  const view = compactProgressView(progress);
+  // A gift still to choose is asked for by the bag's gift row; its offer is not a goal here as well.
+  const giftToChoose = hasGiftToChoose(data?.promotions);
+  const view = compactProgressView(progress, { giftToChoose });
   if (view.kind === "none") return null;
 
   if (view.kind === "saved") {
@@ -50,7 +53,7 @@ export function SapilPromoProgress({ surface, className }: { surface: "drawer" |
       {view.headline ? (
         <p className="text-[14px] font-[600] leading-[1.35] text-sapil-ink">
           {view.headline}
-          <GoalBasisNote line={progress?.primary} />
+          <GoalBasisNote line={goalPrimary(progress, { giftToChoose })} />
         </p>
       ) : null}
       {view.marks.length ? (

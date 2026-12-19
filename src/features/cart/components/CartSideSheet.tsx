@@ -379,7 +379,7 @@ export function CartSideSheet() {
                   );
                 })}
             {lines.length > 0 ? (
-              <GiftWithPurchase currency={currency} surface="drawer" />
+              <GiftWithPurchase currency={currency} surface="drawer" chooser={false} />
             ) : null}
           </div>
 

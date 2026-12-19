@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { ProgressMark, PromotionProgressRail } from "../types/promotions";
-import { compactProgressView, railTrack, rewardFill } from "./progressView";
+import { compactProgressView, goalPrimary, railTrack, rewardFill } from "./progressView";
 
 const rail = (patch: Partial<PromotionProgressRail>): PromotionProgressRail => ({
   primary: null,
@@ -28,6 +28,17 @@ describe("compactProgressView (bag, bag page, checkout rail for every brand)", (
     // A step still open, or 'add 1 more', keeps the steps.
     expect(compactProgressView(rail({ primary: line("You saved 20%"), marks: [mark("complete"), mark("current")] })).kind).toBe("rail");
     expect(compactProgressView(rail({ primary: line("You saved 10%. Add 1 more to save 20%") })).kind).toBe("rail");
+  });
+
+  // Owner 2026-12-19: the SA bag asked for one gift three times; the Sapil card repeated it too.
+  it("a gift offer whose gift waits to be chosen is not a goal: the bag's gift prompt asks for it", () => {
+    const gift = line("Choose your free gift.", "GWP");
+    expect(compactProgressView(rail({ primary: gift }), { giftToChoose: true })).toEqual({ kind: "none" });
+    expect(goalPrimary(rail({ primary: gift }), { giftToChoose: true })).toBeNull();
+    // Another offer's goal stays, and so does the gift offer while its gift is still to be earned.
+    expect(compactProgressView(rail({ primary: line("Spend AED 50 more") }), { giftToChoose: true })).toMatchObject({ headline: "Spend AED 50 more" });
+    expect(compactProgressView(rail({ primary: gift }))).toMatchObject({ kind: "rail", headline: "Choose your free gift." });
+    expect(goalPrimary(rail({ primary: gift }))).toBe(gift);
   });
 
   it("C8: the next quantity tier in the secondary lines is the note, and keeps the saved banner off", () => {

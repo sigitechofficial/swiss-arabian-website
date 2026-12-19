@@ -369,7 +369,7 @@ export function CartPageView() {
                     );
                   })}
                   {quotePending ? null : (
-                    <GiftWithPurchase snapshot={promotions} currency={currency} surface="page" />
+                    <GiftWithPurchase snapshot={promotions} currency={currency} surface="page" chooser={false} />
                   )}
                 </div>
               </div>

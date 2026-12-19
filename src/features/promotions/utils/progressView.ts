@@ -27,8 +27,25 @@ export type CompactProgressView =
       giftUnlocked: boolean;
     };
 
-export function compactProgressView(progress: PromotionProgressRail | null | undefined): CompactProgressView {
-  if (!progress) return { kind: "none" };
+/**
+ * The offer the bag shows as its main goal. A free gift offer whose gift waits to be chosen has met its
+ * goal, and the bag's own gift line asks for the choice, so it is not a goal any more: shown, the same
+ * gift was asked for twice (owner 2026-12-19, SA and Sapil bags).
+ */
+export function goalPrimary(
+  progress: PromotionProgressRail | null | undefined,
+  options: { giftToChoose?: boolean } = {},
+): PromotionProgressRail["primary"] | null {
+  const primary = progress?.primary ?? null;
+  return primary && options.giftToChoose && primary.mechanic === "GWP" ? null : primary;
+}
+
+export function compactProgressView(
+  rail: PromotionProgressRail | null | undefined,
+  options: { giftToChoose?: boolean } = {},
+): CompactProgressView {
+  if (!rail) return { kind: "none" };
+  const progress = { ...rail, primary: goalPrimary(rail, options) };
   if (
     !progress.primary &&
     !progress.unlockedSummary &&

@@ -141,6 +141,54 @@ describe("the free gift line (owner 2026-12-17: drawn like Delivery; the shopper
     expect(screen.queryByText(/more way/)).toBeNull();
   });
 
+  // Owner 2026-12-19 (SA dev bag): one gift to choose showed three prompts — this line, the gift
+  // offer's own goal ("Free gift · Choose your free gift.") and the box under the items.
+  it.each(["drawer", "cart"] as const)("%s: a gift to choose is asked for once, never again as its offer's goal", (surface) => {
+    api.data = readApplicablePromotions({
+      offers: [],
+      freeDelivery: inProgress,
+      progress: {
+        primary: { campaignCode: "GWP_CHOICE", mechanic: "GWP", message: "Choose your free gift." },
+        primaryProgress: null,
+        unlockedSummary: null,
+        unlocked: [],
+        secondary: [],
+        marks: [],
+      },
+    });
+    gifts.views = [{ kind: "choose", key: "g", open: vi.fn() }];
+    show(surface);
+    expect(screen.getAllByText(/choose your free gift/i)).toHaveLength(1);
+    expect(screen.getAllByRole("button", { name: "Choose your free gift" })).toHaveLength(1);
+    expect(screen.getAllByText("Gift")).toHaveLength(1);
+    expect(screen.getByText("Delivery")).toBeInTheDocument();
+  });
+
+  it("asks for a gift to choose even when no offer is in progress", () => {
+    api.data = readApplicablePromotions({ offers: [], freeDelivery: inProgress, progress: null });
+    gifts.views = [{ kind: "choose", key: "g", open: vi.fn() }];
+    show("drawer");
+    expect(screen.getByRole("button", { name: "Choose your free gift" })).toBeInTheDocument();
+    expect(screen.getByText("Delivery")).toBeInTheDocument();
+  });
+
+  it("keeps the gift offer's goal while the gift is still to be earned", () => {
+    api.data = readApplicablePromotions({
+      offers: [],
+      freeDelivery: null,
+      progress: {
+        primary: { campaignCode: "GWP_250", mechanic: "GWP", message: "Add \u2066\u20c310.00\u2069 more to unlock Free Gift" },
+        primaryProgress: 96,
+        unlockedSummary: null,
+        unlocked: [],
+        secondary: [],
+        marks: [],
+      },
+    });
+    show("drawer");
+    expect(screen.getByText(/more to unlock Free Gift/)).toBeInTheDocument();
+  });
+
   it("only names the gift at checkout: choosing stays on the bag", () => {
     api.data = withGift();
     gifts.views = [awarded(vi.fn())];

@@ -29,6 +29,7 @@ export function GiftWithPurchase({
   currency,
   selectable = true,
   surface = "page",
+  chooser = true,
 }: {
   snapshot?: PromotionSnapshotV1 | null;
   /** The bag's currency; null when not known. */
@@ -37,6 +38,11 @@ export function GiftWithPurchase({
   selectable?: boolean;
   /** The bag drawer gets compact gift rows. */
   surface?: "page" | "drawer";
+  /**
+   * Its own "A free gift is waiting" box. The bag drawer and bag page leave it out: the offer rail at
+   * the top of the bag is their one prompt for a gift still to choose (owner 2026-12-19).
+   */
+  chooser?: boolean;
 }) {
   const t = useShopCopy();
   const { awards, catalog } = useGiftAwards(snapshot, currency);
@@ -58,6 +64,7 @@ export function GiftWithPurchase({
           );
         }
         if (awaitingGiftChoice(award)) {
+          if (!chooser) return null;
           return (
             <div className={`${promoGiftsPrompt} ${gutter}`} key={key}>
               <p className={promoGiftsTitle}>{t("promotions.gift.waiting")}</p>
