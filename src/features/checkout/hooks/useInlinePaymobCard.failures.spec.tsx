@@ -55,7 +55,14 @@ class FakePixel {
   }
 }
 
-const props = { orderId: null, clientSecret: "secret", publicKey: "pk", elementId: "fail-host", customStyle: {} };
+const props: {
+  orderId: null;
+  clientSecret: string;
+  publicKey: string;
+  elementId: string;
+  customStyle: Record<string, unknown>;
+  amountUpdatedAt?: number;
+} = { orderId: null, clientSecret: "secret", publicKey: "pk", elementId: "fail-host", customStyle: {} };
 
 async function settle(index: number, how: "resolve" | "reject") {
   await act(async () => {
