@@ -18,6 +18,7 @@ import {
   emptyBagName,
   emptyBagPh,
 } from "@/styles/cartChrome";
+import { SizedImage } from "@/components/ui/SizedImage";
 
 export function EmptyBagRecovery({
   surface = "empty-cart",
@@ -47,8 +48,7 @@ export function EmptyBagRecovery({
                 role="listitem"
               >
                 {product.image ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img src={product.image} alt="" />
+                  <SizedImage width={92} src={product.image} alt="" />
                 ) : (
                   <span className={emptyBagPh} aria-hidden="true" />
                 )}

@@ -14,6 +14,7 @@ import {
   cartRecsTitle,
   roundAdd,
 } from "@/styles/cartChrome";
+import { SizedImage } from "@/components/ui/SizedImage";
 
 export function PromotionQuickAdd({
   surface = "cart",
@@ -59,8 +60,8 @@ export function PromotionQuickAdd({
           >
             <span className="grid size-16 shrink-0 place-items-center overflow-hidden rounded-lg bg-[#f3ebe0]">
               {product.image ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img
+                <SizedImage
+                  width={64}
                   className="size-full object-contain"
                   src={product.image}
                   alt=""

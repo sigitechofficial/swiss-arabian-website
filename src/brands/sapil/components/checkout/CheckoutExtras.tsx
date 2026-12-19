@@ -19,6 +19,7 @@ import { RAIL_HEAD_DESKTOP_ONLY, RailControls, useRail } from "../home/useRail";
 import { railSourceOf } from "@/features/merchandising/hooks/useBagAddOns";
 import { useProductDisplayPrice } from "@/features/promotions/hooks/useProductDisplayPrice";
 import { useRecommendationTracking } from "@/lib/analytics/useRecommendationTracking";
+import { SizedImage } from "@/components/ui/SizedImage";
 
 /* ——— "Don't miss this": add-ons above the form (Swiss `MissThisSwiper`) ——— */
 
@@ -117,8 +118,7 @@ function MissThisRail({ products, canAdd, onAdd }: MissThisProps) {
             >
               <span className="w-[56px] h-[56px] shrink-0 rounded-[12px] bg-sapil-tile grid place-items-center overflow-hidden">
                 {product.imageUrl ? (
-                  // eslint-disable-next-line @next/next/no-img-element -- catalogue images come from the API as-is
-                  <img src={product.imageUrl} alt="" className="h-[86%] object-contain" />
+                  <SizedImage width={56} src={product.imageUrl} alt="" className="h-[86%] object-contain" />
                 ) : null}
               </span>
               <span className="min-w-0 flex-1">

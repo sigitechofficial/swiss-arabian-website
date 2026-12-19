@@ -23,6 +23,7 @@ import {
   megaSkel,
   megaSkelName,
 } from "@/styles/siteChrome";
+import { SizedImage } from "@/components/ui/SizedImage";
 
 const MEGA_PRODUCT_COUNT = 4;
 
@@ -30,11 +31,10 @@ function ProductTile({ product }: { product: MegaProduct }) {
   return (
     <LocaleLink className={megaProd} href={`/products/${product.slug}`}>
       <span className={megaProdMedia}>
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
+        <SizedImage
+          width={MENU_SHOWCASE_IMAGE_WIDTH}
           src={product.image}
           alt={product.name}
-          width={MENU_SHOWCASE_IMAGE_WIDTH}
           height={190}
           decoding="async"
         />
@@ -107,8 +107,7 @@ export function MegaShowcase({
             : megaPromoMedia
         }
       >
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={item.promo.image} alt="" loading="lazy" />
+        <SizedImage width={320} src={item.promo.image} alt="" loading="lazy" />
       </div>
       <p className={megaPromoCopy}>{item.promo.copy}</p>
       <LocaleLink className={megaPromoCta} href={item.promo.href}>

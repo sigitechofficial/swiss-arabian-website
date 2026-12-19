@@ -5,6 +5,7 @@ import { toast } from "@/components/ui/Toaster";
 import { removeCartItem } from "@/features/cart/api/cart.service";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import { useCartStore, type CartLine } from "@/stores/useCartStore";
+import { SizedImage } from "@/components/ui/SizedImage";
 
 /**
  * Items held in the bag because they are out of stock or unavailable right now.
@@ -51,8 +52,8 @@ export function CartUnavailableItems() {
         {held.map((line) => (
           <li key={line.cartItemId ?? line.variantId} className="flex items-center gap-3">
             {line.imageUrl ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img
+              <SizedImage
+                width={56}
                 src={line.imageUrl}
                 alt=""
                 className="h-14 w-14 shrink-0 rounded object-cover opacity-60"

@@ -49,6 +49,7 @@ import {
 } from "@/styles/checkoutChrome";
 import { StripeCardPaymentForm, StripePayLockIcon } from "./StripeCardPaymentForm";
 import { ForwardArrow } from "@/components/ui/ForwardArrow";
+import { SizedImage } from "@/components/ui/SizedImage";
 
 export function OrderSummary({
   order,
@@ -96,8 +97,8 @@ export function OrderSummary({
             <article className={coline} key={line.orderLineId}>
               <div className={colineMedia}>
                 {thumb ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img
+                  <SizedImage
+                    width={76}
                     src={thumb}
                     alt=""
                     onError={(e) => {

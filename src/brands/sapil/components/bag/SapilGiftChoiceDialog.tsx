@@ -5,6 +5,7 @@ import type { GiftChoiceModalProps } from "@/features/promotions/components/Gift
 import { useGiftChoiceDialog, type GiftChoiceError } from "@/features/promotions/hooks/useGiftChoiceDialog";
 import { useSapilCopy, type SapilTranslator } from "../../i18n/SapilCopy";
 import { Button, Dialog, EYEBROW, Serif, cx } from "../../ui";
+import { SizedImage } from "@/components/ui/SizedImage";
 
 function errorText(t: SapilTranslator, error: GiftChoiceError): string {
   switch (error.code) {
@@ -44,8 +45,7 @@ export function SapilGiftChoiceDialog({ award, celebrate, onClose }: GiftChoiceM
             <li key={gift.sku} className="flex flex-col items-center text-center gap-[8px]">
               <span className="grid aspect-square w-full place-items-center overflow-hidden rounded-[16px] bg-sapil-p-butter">
                 {gift.image ? (
-                  // eslint-disable-next-line @next/next/no-img-element -- gift images come from the cart API (any host)
-                  <img src={gift.image} alt="" width={128} height={128} className="h-full w-full object-contain p-[10px]" />
+                  <SizedImage width={128} src={gift.image} alt="" height={128} className="h-full w-full object-contain p-[10px]" />
                 ) : null}
               </span>
               <span className="text-[14px] font-[600] leading-[1.3]">{gift.title}</span>

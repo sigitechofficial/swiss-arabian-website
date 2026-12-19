@@ -25,6 +25,7 @@ import {
   cartRecsSwiper,
   cartRecsTitle,
 } from "@/styles/cartChrome";
+import { SizedImage } from "@/components/ui/SizedImage";
 
 export function OutOfStockAlternatives({ productId }: { productId: string }) {
   const t = useShopCopy();
@@ -52,8 +53,7 @@ export function OutOfStockAlternatives({ productId }: { productId: string }) {
             {state.products.map((product) => (
               <article className={cartRec} key={product.sku} role="listitem">
                 {product.image ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img src={product.image} alt="" />
+                  <SizedImage width={92} src={product.image} alt="" />
                 ) : (
                   <span className={cartRecPh} aria-hidden="true" />
                 )}

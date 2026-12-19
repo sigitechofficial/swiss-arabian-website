@@ -52,6 +52,7 @@ import { BusyRows } from "@/components/ui/BusyContent";
 import { ScrollMoreList } from "@/components/ui/ScrollMoreList";
 import { listedDeliveryOfferSaving, listedOfferSaving } from "@/features/promotions/utils/appliedOffers";
 import { LineOfferTags, linesSaving } from "@/features/promotions/components/LineOfferTags";
+import { SizedImage } from "@/components/ui/SizedImage";
 
 type CheckoutSummaryProps = {
   open: boolean;
@@ -153,8 +154,8 @@ export function CheckoutSummary({
             <article className={coline} key={line.cartItemId ?? line.variantId}>
               <div className={colineMedia}>
                 {thumb ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img
+                  <SizedImage
+                    width={76}
                     src={thumb}
                     alt=""
                     onError={(event) => {

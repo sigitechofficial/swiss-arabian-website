@@ -27,6 +27,7 @@ import {
   colinePrice,
   colineTop,
 } from "@/styles/checkoutChrome";
+import { SizedImage } from "@/components/ui/SizedImage";
 
 function isSourceSku(value: string): boolean {
   return value.includes(":") || value.length > 48;
@@ -119,8 +120,8 @@ export function GiftCartItem({
     </div>
   );
   const image = imageUrl ? (
-    // eslint-disable-next-line @next/next/no-img-element
-    <img
+    <SizedImage
+      width={120}
       src={imageUrl}
       alt=""
       onError={(e) => {

@@ -45,6 +45,7 @@ import { flowBlockedKey, flowStepKey, unitDifferenceText } from "../../utils/aft
 import { afterSalesOptionLabel } from "../../utils/eligibility";
 import { returnEstimateView } from "../../utils/returnEstimateView";
 import { BusyLabel } from "@/components/ui/BusyContent";
+import { SizedImage } from "@/components/ui/SizedImage";
 
 type Translator = ReturnType<typeof useShopCopy>;
 
@@ -394,8 +395,7 @@ function ChooseStep({ flow }: { flow: AfterSalesFlow }) {
 
 function Thumb({ src }: { src: string | null }) {
   return src ? (
-    // eslint-disable-next-line @next/next/no-img-element -- catalogue images come from the CDN as-is
-    <img src={src} alt="" className="size-16 shrink-0 rounded-[var(--radius-lg,4px)] bg-[var(--cream-2,#f3ebda)] object-cover" />
+    <SizedImage width={64} src={src} alt="" className="size-16 shrink-0 rounded-[var(--radius-lg,4px)] bg-[var(--cream-2,#f3ebda)] object-cover" />
   ) : (
     <span aria-hidden="true" className="size-16 shrink-0 rounded-[var(--radius-lg,4px)] bg-[var(--cream-2,#f3ebda)]" />
   );

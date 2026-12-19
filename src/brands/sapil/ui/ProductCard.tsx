@@ -9,6 +9,7 @@ import {
   type SapilTint,
 } from "./shared";
 import { Price } from "./Typography";
+import { SizedImage } from "@/components/ui/SizedImage";
 
 export type ProductCardProps = {
   name: string;
@@ -126,8 +127,7 @@ export function ProductCard({
         >
           {typeof image === "string" ? (
             image.trim() ? (
-              // eslint-disable-next-line @next/next/no-img-element -- presentational kit; pages may pass next/image instead
-              <img src={image} alt={imageAlt ?? ""} loading="lazy" className={PRODUCT_CARD_ZOOM[shape]} />
+              <SizedImage width={480} sizes="(max-width: 767px) 50vw, (max-width: 1279px) 33vw, 25vw" src={image} alt={imageAlt ?? ""} loading="lazy" className={PRODUCT_CARD_ZOOM[shape]} />
             ) : (
               // D76: no picture, the tile alone (as the shop card): an empty src made React warn and the
               // browser could fetch the page again; the link keeps its name from `viewLabel`.

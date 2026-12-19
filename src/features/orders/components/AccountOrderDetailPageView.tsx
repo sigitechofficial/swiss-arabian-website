@@ -79,6 +79,7 @@ import { useMarketTimeZone } from "@/lib/storefront/MarketTimeZoneProvider";
 import { orderDisplayNumber } from "@/features/orders/utils/orderDisplayNumber";
 import { NotFoundState } from "@/components/ui/NotFoundState";
 import { BusyLabel } from "@/components/ui/BusyContent";
+import { SizedImage } from "@/components/ui/SizedImage";
 
 type Feedback = { tone: keyof typeof orderNoticeTone; text: string };
 
@@ -498,8 +499,7 @@ export function AccountOrderDetailPageView({ orderId }: { orderId: string }) {
                     <li key={line.orderLineId} className={orderLine}>
                       <span className={orderLineThumb} aria-hidden="true">
                         {line.imageUrl ? (
-                          // eslint-disable-next-line @next/next/no-img-element
-                          <img src={line.imageUrl} alt="" loading="lazy" />
+                          <SizedImage width={56} src={line.imageUrl} alt="" loading="lazy" />
                         ) : (
                           <Package size={20} strokeWidth={1.6} />
                         )}

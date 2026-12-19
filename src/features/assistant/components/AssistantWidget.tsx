@@ -85,6 +85,7 @@ import { AssistantPanelFrame } from "./AssistantPanelFrame";
 import { closeOnEscape } from "./chatPanelKeys";
 import { useMediaQuery } from "@/hooks/useMediaQuery";
 import { BusyLabel } from "@/components/ui/BusyContent";
+import { SizedImage } from "@/components/ui/SizedImage";
 
 /** The product page the shopper is on ("/products/<handle>", with or without a language prefix). */
 function productSlugFrom(pathname: string | null): string | null {
@@ -149,8 +150,8 @@ function BrowseTiles({ tiles, disabled, onAsk }: { tiles: AssistantBrowseTile[];
             onClick={() => onAsk(tile.label)}
             className="group relative aspect-[4/3] cursor-pointer overflow-hidden rounded-xl bg-[#f3ece1] text-start focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black/40 disabled:cursor-default disabled:opacity-60"
           >
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
+            <SizedImage
+              width={240}
               src={tile.image}
               alt=""
               loading="lazy"
@@ -444,8 +445,8 @@ function ProductRow({ card, rank, onAdd, onNotify }: ProductCardProps & { rank: 
       <span className="w-5 shrink-0 text-center text-caption font-semibold tabular-nums text-brand-accent">{rank}</span>
       <span className="relative flex size-12 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-[#faf7f2]">
         {view.image ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img
+          <SizedImage
+            width={48}
             src={view.image}
             alt=""
             loading="lazy"
@@ -544,8 +545,7 @@ function ProductCard({ card, onAdd, onNotify }: ProductCardProps) {
   });
   const swap = Boolean(image && hoverImage && !soldOut);
   const photo = image ? (
-    // eslint-disable-next-line @next/next/no-img-element
-    <img src={image} alt="" loading="lazy" className={swap ? cardImgSwap : cardImg} />
+    <SizedImage width={200} src={image} alt="" loading="lazy" className={swap ? cardImgSwap : cardImg} />
   ) : (
     <span className="flex h-full w-full items-center justify-center">
       <NoPhoto size={40} />

@@ -5,6 +5,7 @@ import { cx } from "../../ui/shared";
 import { useSapilCopy } from "../../i18n/SapilCopy";
 import { SapilLink } from "../commerce/shared";
 import type { SapilBagGiftData } from "./SapilBagDrawerView";
+import { SizedImage } from "@/components/ui/SizedImage";
 
 /**
  * A free gift as a line of the surface it sits in (owner, 2026-12-11: "why is the free gift block
@@ -46,8 +47,7 @@ export function SapilGiftRow({ gift, size = "bag" }: { gift: SapilBagGiftData; s
         >
           <span className={cx("aspect-square bg-sapil-p-mint grid place-items-center", size === "bag" ? "rounded-sapil-sm" : "rounded-[14px]")}>
             {item.imageSrc ? (
-              // eslint-disable-next-line @next/next/no-img-element -- gift thumbnails come from the catalog search
-              <img src={item.imageSrc} alt="" className="h-[84%] object-contain" />
+              <SizedImage width={80} src={item.imageSrc} alt="" className="h-[84%] object-contain" />
             ) : null}
           </span>
           <span className="min-w-0">

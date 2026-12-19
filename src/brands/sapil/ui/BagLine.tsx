@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { DefaultLink, tintStyle, type SapilLinkComponent, type SapilTint } from "./shared";
 import { QuantityStepper } from "./QuantityStepper";
+import { SizedImage } from "@/components/ui/SizedImage";
 
 export type BagLineProps = {
   name: string;
@@ -66,8 +67,7 @@ export function BagLine({
         className="aspect-square rounded-sapil-sm bg-sapil-tile grid place-items-center"
       >
         {imageSrc ? (
-          // eslint-disable-next-line @next/next/no-img-element -- presentational kit
-          <img src={imageSrc} alt="" className="h-[84%] object-contain" />
+          <SizedImage width={96} src={imageSrc} alt="" className="h-[84%] object-contain" />
         ) : null}
       </LinkComponent>
       <div>

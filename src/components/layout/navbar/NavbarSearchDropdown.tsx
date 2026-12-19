@@ -6,7 +6,6 @@ import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import { useEffect, useRef, useState } from "react";
 import { LocaleLink } from "@/lib/i18n/LocaleLink";
 import { productTile } from "@/styles/productCard";
-import { optimizedImageUrl } from "@/lib/images/optimizedImageUrl";
 import { usePathname, useRouter } from "next/navigation";
 import { localizeHref } from "@/lib/i18n/localePath";
 import {
@@ -34,6 +33,7 @@ import {
   navSearchMinimal,
   visuallyHidden,
 } from "@/styles/siteChrome";
+import { SizedImage } from "@/components/ui/SizedImage";
 
 function SearchGlyph() {
   return (
@@ -80,11 +80,10 @@ function ProductRow({
       <LocaleLink href={`/products/${product.slug}`} onClick={onPick}>
         <span className={navSearchDropThumb} aria-hidden="true">
           {product.imageUrl ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img
-              src={optimizedImageUrl(product.imageUrl, 44)}
-              alt=""
+            <SizedImage
               width={44}
+              src={product.imageUrl}
+              alt=""
               height={44}
               loading="lazy"
               onError={(event) => {
@@ -278,8 +277,7 @@ export function NavbarSearchDropdown({
                     >
                       {product.imageUrl ? (
                         <span className={`${productTile} aspect-[4/5]`}>
-                          {/* eslint-disable-next-line @next/next/no-img-element */}
-                          <img src={optimizedImageUrl(product.imageUrl, 120)} alt="" width={120} height={150} />
+                          <SizedImage width={120} src={product.imageUrl} alt="" height={150} />
                         </span>
                       ) : null}
                       <span>{product.title}</span>

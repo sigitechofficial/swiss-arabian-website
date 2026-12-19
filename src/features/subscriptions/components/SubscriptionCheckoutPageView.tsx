@@ -121,6 +121,7 @@ import {
 } from "./SubscriptionStates";
 import { ForwardArrow } from "@/components/ui/ForwardArrow";
 import { BusyLabel } from "@/components/ui/BusyContent";
+import { SizedImage } from "@/components/ui/SizedImage";
 
 const EMPTY_ADDRESS: AddressFields = {
   fullName: "",
@@ -922,8 +923,7 @@ function SubscriptionCheckout({ planCode, context }: { planCode: string; context
                 <article className={coline}>
                   <div className={colineMedia}>
                     {orderImage ? (
-                      // eslint-disable-next-line @next/next/no-img-element
-                      <img src={orderImage} alt="" />
+                      <SizedImage width={76} src={orderImage} alt="" />
                     ) : null}
                     <b>1</b>
                   </div>

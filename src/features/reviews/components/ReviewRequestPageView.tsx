@@ -15,6 +15,7 @@ import { useReviewsCopy } from "@/features/catalog/i18n/reviewsCopy";
 import { useMarketTimeZone } from "@/lib/storefront/MarketTimeZoneProvider";
 import { formatMarketDate } from "@/lib/format/marketDate";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
+import { SizedImage } from "@/components/ui/SizedImage";
 
 
 /**
@@ -130,8 +131,7 @@ function ProductReviewCard({
     <article className="rounded-lg border border-[#e6dccb] bg-[#fffdf8] p-5">
       <div className="flex items-center gap-4">
         {image ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img src={image} alt="" className="size-20 flex-none bg-white object-cover" />
+          <SizedImage width={80} src={image} alt="" className="size-20 flex-none bg-white object-cover" />
         ) : null}
         <div className="min-w-0">
           {product.slug ? (

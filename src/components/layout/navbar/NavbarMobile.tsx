@@ -36,6 +36,7 @@ import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import { NavbarMobileFooter } from "./NavbarMobileFooter";
 import { useMenuShowcase } from "../useMenuShowcase";
 import type { NavbarChrome } from "./useNavbarChrome";
+import { SizedImage } from "@/components/ui/SizedImage";
 
 type GroupItem = Exclude<ChromeNavItem, { type: "link" }>;
 
@@ -82,8 +83,7 @@ function PanelFeatured({ group, onPick }: { group: GroupItem; onPick: () => void
           <li key={product.id}>
             <LocaleLink className={mobileNavFeaturedItem} href={`/products/${product.slug}`} onClick={onPick}>
               <span className={`${productTile} aspect-square`}>
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={product.image} alt="" width={152} height={152} decoding="async" />
+                <SizedImage width={152} src={product.image} alt="" height={152} decoding="async" />
               </span>
               <span className="text-label font-semibold uppercase">{product.name}</span>
               {product.notes ? <span className="text-caption text-[var(--ink-2)]">{product.notes}</span> : null}

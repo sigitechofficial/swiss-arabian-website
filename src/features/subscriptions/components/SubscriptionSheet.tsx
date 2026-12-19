@@ -5,6 +5,7 @@ import { BottomSheet } from "@/components/ui/BottomSheet";
 import { SideSheet } from "@/components/ui/SideSheet";
 import { SHEET_QUERY, useMediaQuery } from "@/components/ui/select/useMediaQuery";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
+import { SizedImage } from "@/components/ui/SizedImage";
 
 /**
  * A subscription task in a sheet: from the bottom on phones, from the side on larger screens,
@@ -57,8 +58,7 @@ export function FragranceThumb({ imageUrl, size = "md" }: { imageUrl?: string | 
   return (
     <span className={`grid shrink-0 place-items-center overflow-hidden rounded-[10px] bg-[#F3EBDA] ${size === "sm" ? "size-11" : "size-14"}`}>
       {imageUrl ? (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img src={imageUrl} alt="" className="size-full object-contain p-1" />
+        <SizedImage width={56} src={imageUrl} alt="" className="size-full object-contain p-1" />
       ) : null}
     </span>
   );

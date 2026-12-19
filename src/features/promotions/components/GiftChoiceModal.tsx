@@ -21,6 +21,7 @@ import {
 import { cardImg, cardMedia, cardNameDense, cardPrice } from "@/styles/productCard";
 import { formatMoney } from "@/lib/format/money";
 import { Check } from "lucide-react";
+import { SizedImage } from "@/components/ui/SizedImage";
 
 export type GiftChoiceModalProps = {
   award: PromotionGiftAward;
@@ -57,8 +58,7 @@ export function GiftChoiceModal({ award, celebrate, onClose }: GiftChoiceModalPr
             <li key={gift.sku} data-chosen={gift.chosen ? "" : undefined} style={{ animationDelay: `${80 + index * 70}ms` }}>
               <div className={`${cardMedia} mb-2.5! ${gift.chosen ? giftChoiceChosen : ""}`}>
                 {gift.image ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img src={gift.image} alt="" className={`${cardImg} object-top! pt-4!`} />
+                  <SizedImage width={240} src={gift.image} alt="" className={`${cardImg} object-top! pt-4!`} />
                 ) : null}
                 <button
                   type="button"

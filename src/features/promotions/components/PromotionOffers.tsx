@@ -19,6 +19,7 @@ import type {
 } from "../types/discovery";
 import { badgeForProduct, discoveryChrome } from "../types/discovery";
 import { trackPromotion } from "../utils/promotionAnalytics";
+import { SizedImage } from "@/components/ui/SizedImage";
 
 function OfferBody({
   offer,
@@ -718,8 +719,7 @@ export function PromotionCampaignTile({ offer }: { offer: DiscoveryOffer & { ima
     <>
       {offer.image?.url ? (
         <>
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={offer.image.url} alt={offer.image.alt ?? ""} className="absolute inset-0 size-full object-cover" loading="lazy" />
+          <SizedImage width={640} sizes="(max-width: 767px) 100vw, 50vw" src={offer.image.url} alt={offer.image.alt ?? ""} className="absolute inset-0 size-full object-cover" loading="lazy" />
           <span className="absolute inset-0 bg-[linear-gradient(to_top,rgb(24_20_17/0.78),rgb(24_20_17/0.25)_55%,transparent)]" aria-hidden="true" />
         </>
       ) : (

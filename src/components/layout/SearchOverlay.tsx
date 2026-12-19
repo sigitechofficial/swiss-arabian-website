@@ -15,9 +15,9 @@ import { SEARCH_IDLE_SHORTCUTS } from "@/features/search/constants";
 import { readRecentSearches } from "@/features/search/utils/recentSearches";
 import { useNewLaunchesPreview } from "@/features/search/hooks/useNewLaunchesPreview";
 import { ShopperPrice } from "@/features/catalog/components/ShopperPrice";
-import { optimizedImageUrl } from "@/lib/images/optimizedImageUrl";
 import { productTile } from "@/styles/productCard";
 import type { ProductSummary } from "@/features/catalog/types/product";
+import { SizedImage } from "@/components/ui/SizedImage";
 
 // Same eased, no-slam entrance language as the mega menu (`SiteHeader`'s
 // `megaPanelVariants`) — scrim fades while the dock scales/drops in from a
@@ -365,8 +365,7 @@ function SearchIdle({
                 <LocaleLink href={`/products/${product.slug}`} onClick={onLeave} className="flex flex-col gap-1.5 text-caption text-[var(--ink)] no-underline">
                   {product.imageUrl ? (
                     <span className={`${productTile} aspect-[4/5]`}>
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img src={optimizedImageUrl(product.imageUrl, 120)} alt="" width={120} height={150} />
+                      <SizedImage width={120} src={product.imageUrl} alt="" height={150} />
                     </span>
                   ) : null}
                   <span className="line-clamp-2">{product.title}</span>

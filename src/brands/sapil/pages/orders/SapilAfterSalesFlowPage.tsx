@@ -33,6 +33,7 @@ import { useSapilCopy } from "../../i18n/SapilCopy";
 import { SapilLink, useSapilDate, useSapilMoney } from "../../components/commerce/shared";
 import { OrderStateCard } from "../../components/orders/SapilOrderView";
 import { BusyLabel } from "@/components/ui/BusyContent";
+import { SizedImage } from "@/components/ui/SizedImage";
 
 type Props = {
   /** Signed-in customer's order (`/account/orders/[id]/return`). */
@@ -278,8 +279,7 @@ function ChooseStep({ flow }: { flow: AfterSalesFlow }) {
 
 function ItemImage({ src, alt }: { src: string | null; alt: string }) {
   return src ? (
-    // eslint-disable-next-line @next/next/no-img-element -- catalogue images come from the CDN as-is
-    <img src={src} alt={alt} className="w-[64px] h-[64px] rounded-[14px] object-cover bg-sapil-paper flex-none" />
+    <SizedImage width={64} src={src} alt={alt} className="w-[64px] h-[64px] rounded-[14px] object-cover bg-sapil-paper flex-none" />
   ) : (
     <span aria-hidden="true" className="w-[64px] h-[64px] rounded-[14px] bg-sapil-paper flex-none" />
   );

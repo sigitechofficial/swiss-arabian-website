@@ -72,6 +72,7 @@ import { EM_SLOT, EmphasisCopy } from "./EmphasisCopy";
 import { linkSlots, TextWithLinks } from "@/lib/i18n/TextWithLinks";
 import { useMarketTimeZone } from "@/lib/storefront/MarketTimeZoneProvider";
 import { ForwardArrow } from "@/components/ui/ForwardArrow";
+import { SizedImage } from "@/components/ui/SizedImage";
 
 type PaymentState = OrderPaymentState;
 
@@ -364,8 +365,8 @@ export function OrderConfirmationView({ orderId }: { orderId: string }) {
                   <li className={ocLine} key={line.orderLineId}>
                     <span className={ocLineMedia}>
                       {thumb ? (
-                        // eslint-disable-next-line @next/next/no-img-element
-                        <img
+                        <SizedImage
+                          width={56}
                           src={thumb}
                           alt=""
                           onError={(e) => {
