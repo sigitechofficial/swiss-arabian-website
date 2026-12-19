@@ -1599,6 +1599,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/storefront/checkout/{checkoutSessionId}/card-form-events": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Report a card form failure, automatic retry or recovery
+         * @description From the checkout page: the card form (Paymob Pixel, Stripe) could not be shown, was retried, or came after a failure. Written to the server log as card_form_event for this checkout; no card or personal data, nothing stored.
+         */
+        post: operations["StorefrontCheckoutController_reportCardFormEvent"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/storefront/checkout/{checkoutSessionId}/delivery-method": {
         parameters: {
             query?: never;
@@ -1682,7 +1702,10 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Open the card form for the selected payment method */
+        /**
+         * Open the card form for the selected payment method
+         * @description ready:false comes with a reason (no_provider_selected, wallet_method, zero_total, no_account, provider_error), also logged as inline_form_not_ready.
+         */
         post: operations["StorefrontCheckoutController_openInlineForm"];
         delete?: never;
         options?: never;
@@ -5723,6 +5746,26 @@ export interface components {
             /** @example URD1 */
             zoneCode: string;
         };
+        CardFormEventDto: {
+            /** @description Automatic retries used so far (0 = first try). */
+            attempt: number;
+            /** @description Milliseconds since the card form started loading. */
+            elapsedMs: number;
+            /** @enum {string} */
+            outcome: "failed" | "retrying" | "recovered";
+            /** @enum {string} */
+            provider: "paymob" | "stripe";
+            /** @enum {string} */
+            reason: "no_provider_selected" | "wallet_method" | "zero_total" | "no_account" | "provider_error" | "timeout" | "network" | "server" | "refused" | "script_failed" | "mount_failed" | "frame_timeout";
+            /**
+             * @description Preparing the session, the provider script, mounting it, the provider answer, or its card frame.
+             * @enum {string}
+             */
+            stage: "session" | "script" | "mount" | "provider" | "frame";
+        };
+        CardFormEventResponseDto: {
+            recorded: boolean;
+        };
         ChangePasswordDto: {
             currentPassword: string;
             newPassword: string;
@@ -6074,6 +6117,28 @@ export interface components {
             returnUrl?: string;
             /** @description Zone payment method UUID selected during checkout. Required when multiple payment methods are available. */
             zonePaymentMethodId?: string;
+        };
+        InlineFormResponseDto: {
+            /** @description Integration account the session was opened with; sent back with the order. */
+            accountId?: string | null;
+            /** @description The open session took the new total (same client secret): the card form keeps what was typed. */
+            amountUpdated?: boolean;
+            clientSecret?: string;
+            correlationId?: string;
+            /** @enum {string} */
+            provider?: "paymob" | "stripe";
+            providerReference?: string | null;
+            /** @description Paymob's public key. */
+            publicKey?: string;
+            /** @description Stripe's publishable key. */
+            publishableKey?: string;
+            /** @description A card form can be shown with the fields below. */
+            ready: boolean;
+            /**
+             * @description Set when ready is false: why no card form could be opened (no card-form provider chosen, Paymob wallet method, zero total, no payment account in this market, provider error).
+             * @enum {string}
+             */
+            reason?: "no_provider_selected" | "wallet_method" | "zero_total" | "no_account" | "provider_error";
         };
         LinkProviderDto: {
             /** @description Provider ID token (JWT) */
@@ -12396,6 +12461,50 @@ export interface operations {
             };
         };
     };
+    StorefrontCheckoutController_reportCardFormEvent: {
+        parameters: {
+            query?: {
+                zoneId?: string;
+                zoneCode?: string;
+                salesChannelId?: string;
+                salesChannelCode?: string;
+                countryCode?: string;
+                languageCode?: string;
+                currencyCode?: string;
+                shopDomain?: string;
+                /** @description Deprecated when Authorization Bearer is sent — JWT customerId is authoritative */
+                customerId?: string;
+                /** @description Guest cart token (maps to anonymousId) */
+                guestToken?: string;
+                cartId?: string;
+            };
+            header?: {
+                /** @description W1. Browser origin host when FE origin ≠ API Host. Must match an active StorefrontDomain. Unknown host does not fall back to Swiss Arabian. */
+                "x-storefront-host"?: string;
+                /** @description Mobile (and optional W2 web) storefront client id. Must match an active StorefrontAppClient. */
+                "x-storefront-client-id"?: string;
+            };
+            path: {
+                checkoutSessionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CardFormEventDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CardFormEventResponseDto"];
+                };
+            };
+        };
+    };
     StorefrontCheckoutController_selectDeliveryMethod: {
         parameters: {
             query?: {
@@ -12591,11 +12700,13 @@ export interface operations {
             };
         };
         responses: {
-            201: {
+            200: {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["InlineFormResponseDto"];
+                };
             };
         };
     };

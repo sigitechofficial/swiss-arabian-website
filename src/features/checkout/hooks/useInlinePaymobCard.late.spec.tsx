@@ -4,7 +4,8 @@ import { inlineCardFormStatus } from "../utils/inlineCardState";
 
 // The script arrives only when the test says so (a slow download, D217).
 let arrive: () => void = () => undefined;
-vi.mock("../utils/paymobPixel", () => ({
+vi.mock("../utils/paymobPixel", async (original) => ({
+  ...(await original<typeof import("../utils/paymobPixel")>()),
   loadPaymobPixel: () => ({
     promise: new Promise<void>((resolve) => {
       arrive = resolve;

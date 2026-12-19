@@ -3,7 +3,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { inlineCardFormStatus } from "../utils/inlineCardState";
 
 const reset = vi.fn();
-vi.mock("../utils/paymobPixel", () => ({
+vi.mock("../utils/paymobPixel", async (original) => ({
+  ...(await original<typeof import("../utils/paymobPixel")>()),
   // The script never arrives (blocked by the browser, a filtering network …).
   loadPaymobPixel: () => ({ promise: new Promise<void>(() => undefined), cancel: () => undefined }),
   resetPaymobPixel: () => reset(),

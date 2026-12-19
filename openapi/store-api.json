@@ -677,6 +677,85 @@
         ],
         "type": "object"
       },
+      "CardFormEventDto": {
+        "properties": {
+          "attempt": {
+            "description": "Automatic retries used so far (0 = first try).",
+            "maximum": 20,
+            "minimum": 0,
+            "type": "number"
+          },
+          "elapsedMs": {
+            "description": "Milliseconds since the card form started loading.",
+            "maximum": 3600000,
+            "minimum": 0,
+            "type": "number"
+          },
+          "outcome": {
+            "enum": [
+              "failed",
+              "retrying",
+              "recovered"
+            ],
+            "type": "string"
+          },
+          "provider": {
+            "enum": [
+              "paymob",
+              "stripe"
+            ],
+            "type": "string"
+          },
+          "reason": {
+            "enum": [
+              "no_provider_selected",
+              "wallet_method",
+              "zero_total",
+              "no_account",
+              "provider_error",
+              "timeout",
+              "network",
+              "server",
+              "refused",
+              "script_failed",
+              "mount_failed",
+              "frame_timeout"
+            ],
+            "type": "string"
+          },
+          "stage": {
+            "description": "Preparing the session, the provider script, mounting it, the provider answer, or its card frame.",
+            "enum": [
+              "session",
+              "script",
+              "mount",
+              "provider",
+              "frame"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "provider",
+          "stage",
+          "reason",
+          "outcome",
+          "attempt",
+          "elapsedMs"
+        ],
+        "type": "object"
+      },
+      "CardFormEventResponseDto": {
+        "properties": {
+          "recorded": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "recorded"
+        ],
+        "type": "object"
+      },
       "ChangePasswordDto": {
         "properties": {
           "currentPassword": {
@@ -1807,6 +1886,63 @@
             "type": "string"
           }
         },
+        "type": "object"
+      },
+      "InlineFormResponseDto": {
+        "properties": {
+          "accountId": {
+            "description": "Integration account the session was opened with; sent back with the order.",
+            "nullable": true,
+            "type": "string"
+          },
+          "amountUpdated": {
+            "description": "The open session took the new total (same client secret): the card form keeps what was typed.",
+            "type": "boolean"
+          },
+          "clientSecret": {
+            "type": "string"
+          },
+          "correlationId": {
+            "type": "string"
+          },
+          "provider": {
+            "enum": [
+              "paymob",
+              "stripe"
+            ],
+            "type": "string"
+          },
+          "providerReference": {
+            "nullable": true,
+            "type": "string"
+          },
+          "publicKey": {
+            "description": "Paymob's public key.",
+            "type": "string"
+          },
+          "publishableKey": {
+            "description": "Stripe's publishable key.",
+            "type": "string"
+          },
+          "ready": {
+            "description": "A card form can be shown with the fields below.",
+            "type": "boolean"
+          },
+          "reason": {
+            "description": "Set when ready is false: why no card form could be opened (no card-form provider chosen, Paymob wallet method, zero total, no payment account in this market, provider error).",
+            "enum": [
+              "no_provider_selected",
+              "wallet_method",
+              "zero_total",
+              "no_account",
+              "provider_error"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "ready"
+        ],
         "type": "object"
       },
       "LinkProviderDto": {
@@ -20753,6 +20889,162 @@
         ]
       }
     },
+    "/storefront/checkout/{checkoutSessionId}/card-form-events": {
+      "post": {
+        "description": "From the checkout page: the card form (Paymob Pixel, Stripe) could not be shown, was retried, or came after a failure. Written to the server log as card_form_event for this checkout; no card or personal data, nothing stored.",
+        "operationId": "StorefrontCheckoutController_reportCardFormEvent",
+        "parameters": [
+          {
+            "description": "W1. Browser origin host when FE origin ≠ API Host. Must match an active StorefrontDomain. Unknown host does not fall back to Swiss Arabian.",
+            "in": "header",
+            "name": "x-storefront-host",
+            "required": false,
+            "schema": {
+              "example": "uae.swissarabian.com",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Mobile (and optional W2 web) storefront client id. Must match an active StorefrontAppClient.",
+            "in": "header",
+            "name": "x-storefront-client-id",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "checkoutSessionId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "zoneId",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "zoneCode",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "salesChannelId",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "salesChannelCode",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "countryCode",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "languageCode",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "currencyCode",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "shopDomain",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Deprecated when Authorization Bearer is sent — JWT customerId is authoritative",
+            "in": "query",
+            "name": "customerId",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Guest cart token (maps to anonymousId)",
+            "in": "query",
+            "name": "guestToken",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "cartId",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CardFormEventDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CardFormEventResponseDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "customer-bearer": []
+          }
+        ],
+        "summary": "Report a card form failure, automatic retry or recovery",
+        "tags": [
+          "Storefront — Checkout"
+        ]
+      }
+    },
     "/storefront/checkout/{checkoutSessionId}/delivery-method": {
       "post": {
         "description": "Persists the delivery method and quoted shipping fee, then rebuilds snapshots so free-shipping and other shipping-gated promotions re-evaluate.",
@@ -21337,6 +21629,7 @@
     },
     "/storefront/checkout/{checkoutSessionId}/inline-form": {
       "post": {
+        "description": "ready:false comes with a reason (no_provider_selected, wallet_method, zero_total, no_account, provider_error), also logged as inline_form_not_ready.",
         "operationId": "StorefrontCheckoutController_openInlineForm",
         "parameters": [
           {
@@ -21468,7 +21761,14 @@
           "required": true
         },
         "responses": {
-          "201": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InlineFormResponseDto"
+                }
+              }
+            },
             "description": ""
           }
         },
