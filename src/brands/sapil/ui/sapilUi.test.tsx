@@ -104,7 +104,8 @@ describe("Sapil UI kit", () => {
     rerender(<ProductCard name="Mini Rose" href="/p/mini-rose" image="   " price="AED 60" quickLabel="Shop Now" viewLabel="View Mini Rose" />);
     expect(container.querySelector("img")).toBeNull();
     rerender(<ProductCard name="Mini Rose" href="/p/mini-rose" image="/rose.webp" price="AED 60" quickLabel="Shop Now" viewLabel="View Mini Rose" />);
-    expect(container.querySelector("img")?.getAttribute("src")).toBe("/rose.webp");
+    // The photo, through the image optimiser at the card's size (UAE-G1173).
+    expect(container.querySelector("img")?.getAttribute("src")).toContain("url=%2Frose.webp");
   });
 
   it("Price reads the was-price", () => {

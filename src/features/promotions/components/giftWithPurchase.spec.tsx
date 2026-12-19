@@ -171,10 +171,7 @@ describe("gift with purchase", () => {
     expect(
       screen.getByRole("heading", { name: "ROSE 01" }),
     ).toBeInTheDocument();
-    expect(document.querySelector("article img")).toHaveAttribute(
-      "src",
-      "/rose.png",
-    );
+    expect(document.querySelector("article img")?.getAttribute("src")).toContain("url=%2Frose.png");
     expect(screen.getByText(`${aed("17.00")}`)).toBeInTheDocument();
     expect(screen.getByText("Free")).toBeInTheDocument();
     expect(screen.queryByText(sourceSku)).not.toBeInTheDocument();
@@ -214,7 +211,7 @@ describe("gift with purchase", () => {
     expect(screen.getByText("Choose your free gift")).toBeInTheDocument();
     // The collection pages' card: photo, name and what it costs the shopper; never the product code.
     const card = screen.getByText("Rose Sample").closest("li")!;
-    expect(card.querySelector("img")).toHaveAttribute("src", "/rose.jpg");
+    expect(card.querySelector("img")?.getAttribute("src")).toContain("url=%2Frose.jpg");
     expect(card).toHaveTextContent("Free");
     expect(screen.queryByText("SAMPLE-A")).not.toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Select", description: "Rose Sample" }));
