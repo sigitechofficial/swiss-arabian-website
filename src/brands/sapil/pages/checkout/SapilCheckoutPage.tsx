@@ -549,8 +549,8 @@ export function SapilCheckoutPage() {
                     </div>
                   ) : null}
                   {f.testData ? (
-                    <p className="flex items-center justify-between gap-[12px] mb-[16px] py-[8px] px-[12px] rounded-[12px] border border-dashed border-sapil-line-2 text-[13px] text-sapil-ink-2">
-                      <span>{t("checkout.testData")}</span>
+                    <p className="flex flex-wrap items-center justify-between gap-x-[12px] gap-y-[6px] mb-[16px] py-[8px] px-[12px] rounded-[12px] border border-dashed border-sapil-line-2 text-[13px] text-sapil-ink-2">
+                      <span className="min-w-0 flex-[1_1_12rem]">{t("checkout.testData")}</span>
                       <button type="button" onClick={f.fillTestData} className={cx(buttonClass("link"), "!text-[13px] shrink-0")}>
                         {t("checkout.testDataFill")}
                       </button>
