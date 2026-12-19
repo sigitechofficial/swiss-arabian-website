@@ -1,24 +1,17 @@
+import type { components } from "@/types/storeApi.generated";
+
 /**
  * The shop answer's typed metafield list (`metafields`, plan 11.3, UAE-G1145): only active fields
  * the admin lets the website read, with a value in this market, in the definition's order. Product,
  * collection and category detail answers carry it; older backends leave it out.
  *
- * replace with generated storeApi types when backend feat/g1143-metafield-values lands
+ * The generated `StorefrontMetafieldDto` (storeApi.generated.d.ts) describes the same object, but
+ * OpenAPI gives `display` as one flat object with every field optional; the union below is its
+ * precise form, and `readStorefrontMetafields` checks every item against it at runtime. The field
+ * types come from the generated answer, so a new type in the backend shows up here.
  */
 export type StorefrontMetafieldType =
-  | "SINGLE_LINE_TEXT"
-  | "MULTI_LINE_TEXT"
-  | "CHOICE"
-  | "INTEGER"
-  | "DECIMAL"
-  | "BOOLEAN"
-  | "DATE"
-  | "DATE_TIME"
-  | "URL"
-  | "FILE"
-  | "WEIGHT"
-  | "PRODUCT_REFERENCE"
-  | "COLLECTION_REFERENCE";
+  components["schemas"]["StorefrontMetafieldDto"]["type"];
 
 /** The value ready to show; the website formats numbers, dates and yes/no in the shopper's language. */
 export type StorefrontMetafieldDisplay =

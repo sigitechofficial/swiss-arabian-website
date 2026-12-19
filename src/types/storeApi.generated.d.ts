@@ -7600,6 +7600,42 @@ export interface components {
              */
             siteMarketCode?: Record<string, never> | null;
         };
+        StorefrontMetafieldDisplayDto: {
+            alt?: string | null;
+            /** @description reference: the record's handle in this market */
+            handle?: string;
+            height?: number | null;
+            /** @description list: the items */
+            items?: components["schemas"]["StorefrontMetafieldDisplayDto"][];
+            /** @enum {string} */
+            kind: "text" | "number" | "boolean" | "date" | "url" | "file" | "reference" | "list";
+            mimeType?: string | null;
+            /** @enum {string} */
+            ownerType?: "PRODUCT" | "COLLECTION";
+            /** @description text: the text (a choice: its label in the language) */
+            text?: string;
+            /** @description reference: the record's name */
+            title?: string;
+            /** @description number: the weight unit (g, kg, oz, lb) or null */
+            unit?: string | null;
+            /** @description url / file: the address */
+            url?: string;
+            /** @description number: the number; boolean: true/false; date: ISO date or date-time */
+            value?: number | boolean | string;
+            width?: number | null;
+            /** @description date: a date and time (else a date only) */
+            withTime?: boolean;
+        };
+        StorefrontMetafieldDto: {
+            display: components["schemas"]["StorefrontMetafieldDisplayDto"];
+            group: string | null;
+            isList: boolean;
+            key: string;
+            /** @description The field's name in the shopper's language */
+            label: string;
+            /** @enum {string} */
+            type: "SINGLE_LINE_TEXT" | "MULTI_LINE_TEXT" | "CHOICE" | "INTEGER" | "DECIMAL" | "BOOLEAN" | "DATE" | "DATE_TIME" | "URL" | "FILE" | "WEIGHT" | "PRODUCT_REFERENCE" | "COLLECTION_REFERENCE";
+        };
         StorefrontMySubscriptionDto: {
             /** @example 199.00 */
             amount: string;
@@ -7990,6 +8026,8 @@ export interface components {
             fragranceFamilyCodes: string[];
             /** @description Kept out of search and the sitemap (noindex,follow) */
             hiddenFromSearch?: boolean;
+            /** @description Website-visible metafields, typed, in the shopper's language, in the brand's order (UAE-G1145) */
+            metafields?: components["schemas"]["StorefrontMetafieldDto"][];
             /** @description In the request's language */
             name: string;
             offerBanners?: components["schemas"]["StorefrontOfferBannersDto"];
