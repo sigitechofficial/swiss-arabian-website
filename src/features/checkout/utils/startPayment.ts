@@ -29,6 +29,13 @@ export type InlinePaymentSession = {
    * open session's amount): the form says so once, so a typed card is not lost silently.
    */
   reopenedForNewTotal?: boolean;
+  /**
+   * The open session took a new total at this time, same client secret (UAE-G1181): the card form reads
+   * the session again (Paymob `Pixel.updateIntentionData`) and keeps the card the shopper typed.
+   */
+  amountUpdatedAt?: number;
+  /** How long our session call took, ms (reported with the card form's step times). */
+  sessionMs?: number;
 };
 
 /**

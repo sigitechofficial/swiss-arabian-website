@@ -5751,17 +5751,23 @@ export interface components {
             attempt: number;
             /** @description Milliseconds since the card form started loading. */
             elapsedMs: number;
+            /** @description The provider's card frame shown, ms from the form starting to load. */
+            frameMs?: number;
             /** @enum {string} */
-            outcome: "failed" | "retrying" | "recovered";
+            outcome: "failed" | "retrying" | "recovered" | "loaded";
             /** @enum {string} */
-            provider: "paymob" | "stripe";
+            provider: "paymob" | "stripe" | "telr" | "tabby" | "tamara" | "amwal";
             /** @enum {string} */
-            reason: "no_provider_selected" | "wallet_method" | "zero_total" | "no_account" | "provider_error" | "timeout" | "network" | "server" | "refused" | "script_failed" | "mount_failed" | "frame_timeout";
+            reason: "no_provider_selected" | "wallet_method" | "zero_total" | "no_account" | "provider_error" | "timeout" | "network" | "server" | "refused" | "script_failed" | "mount_failed" | "frame_timeout" | "ok";
+            /** @description Provider script, ms from the form starting to load. */
+            scriptMs?: number;
+            /** @description Our payment session (inline-form call), ms. */
+            sessionMs?: number;
             /**
              * @description Preparing the session, the provider script, mounting it, the provider answer, or its card frame.
              * @enum {string}
              */
-            stage: "session" | "script" | "mount" | "provider" | "frame";
+            stage: "session" | "script" | "mount" | "provider" | "frame" | "redirect";
         };
         CardFormEventResponseDto: {
             recorded: boolean;

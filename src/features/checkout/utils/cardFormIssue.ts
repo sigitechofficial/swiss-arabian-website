@@ -10,8 +10,11 @@ import { sendCardFormEvent, type InlineFormNotReadyReason } from "../api/checkou
  */
 export type CardFormProvider = "paymob" | "stripe";
 
+/** Redirect gateways: only their start-payment call is timed (UAE-G1181). */
+export type RedirectProvider = "telr" | "tabby" | "tamara" | "amwal";
+
 /** Where it failed: preparing the session (our backend), the provider's script, mounting it, the provider's own answer, or its card frame. */
-export type CardFormStage = "session" | "script" | "mount" | "provider" | "frame";
+export type CardFormStage = "session" | "script" | "mount" | "provider" | "frame" | "redirect";
 
 export type CardFormIssueReason =
   | InlineFormNotReadyReason
@@ -28,7 +31,9 @@ export type CardFormIssueReason =
   /** The provider's script loaded but could not start the form. */
   | "mount_failed"
   /** The card form did not show within CARD_FORM_LIMIT_MS. */
-  | "frame_timeout";
+  | "frame_timeout"
+  /** Nothing went wrong (a `loaded` event, UAE-G1181). */
+  | "ok";
 
 /** What the shopper is told: the form failed (Try again helps), or card payment is not available now (choose another way). */
 export type CardFormIssueKind = "failed" | "unavailable";
@@ -46,6 +51,14 @@ export const CARD_FORM_AUTO_RETRY_MS = [1000, 4000] as const;
  * with Try again and the other ways to pay (tester 2026-12-12). The load itself goes on (D217).
  */
 export const CARD_FORM_LIMIT_MS = 15_000;
+
+/**
+ * A card form still not shown this long after it started is started once more (its provider's own
+ * request may hang with no timeout). Before this, at CARD_FORM_LIMIT_MS, only the message shows and the
+ * load goes on: restarting at 15 s threw away loads that were about to finish (owner, Azure dev
+ * 2026-12-19: 15 s became 30 s; UAE-G1181).
+ */
+export const CARD_FORM_RESTART_MS = 45_000;
 
 /** Longest our inline-form request may take before it is given up (then retried, see above). */
 export const INLINE_FORM_REQUEST_TIMEOUT_MS = 12_000;
@@ -99,10 +112,11 @@ export function cardFormIssue(reason: CardFormIssueReason): CardFormIssue {
 
 /* ------------------------------------------------------------------ reporting */
 
-export type CardFormEventOutcome = "failed" | "retrying" | "recovered";
+/** `loaded`: the form showed (or a redirect started), once per checkout, with its step times (UAE-G1181). */
+export type CardFormEventOutcome = "failed" | "retrying" | "recovered" | "loaded";
 
 export type CardFormEvent = {
-  provider: CardFormProvider;
+  provider: CardFormProvider | RedirectProvider;
   stage: CardFormStage;
   reason: CardFormIssueReason;
   outcome: CardFormEventOutcome;
@@ -110,6 +124,10 @@ export type CardFormEvent = {
   attempt: number;
   /** Time since this card form started loading. */
   elapsedMs: number;
+  /** Step times, ms since the form started loading: the provider script, our session call, the frame shown. */
+  scriptMs?: number;
+  sessionMs?: number;
+  frameMs?: number;
 };
 
 let reportCheckoutId: string | null = null;
@@ -129,7 +147,8 @@ export function setCardFormReportCheckout(checkoutSessionId: string | null): voi
 export function reportCardFormEvent(event: CardFormEvent): void {
   if (typeof window === "undefined") return;
   const detail = { ...event, elapsedMs: Math.round(event.elapsedMs) };
-  if (event.outcome === "recovered") console.info("[checkout] card form recovered", detail);
+  if (event.outcome === "loaded") console.info("[checkout] card form loaded", detail);
+  else if (event.outcome === "recovered") console.info("[checkout] card form recovered", detail);
   else console.warn("[checkout] card form issue", detail);
   const checkoutSessionId = reportCheckoutId;
   if (!checkoutSessionId) return;
@@ -137,9 +156,14 @@ export function reportCardFormEvent(event: CardFormEvent): void {
   if (sent.has(key) || sent.size >= MAX_EVENTS_PER_PAGE) return;
   sent.add(key);
   try {
+    const ms = (value: number | undefined) =>
+      value == null ? undefined : Math.max(0, Math.min(Math.round(value), 3_600_000));
     void sendCardFormEvent(checkoutSessionId, {
       ...event,
-      elapsedMs: Math.max(0, Math.min(Math.round(event.elapsedMs), 3_600_000)),
+      elapsedMs: ms(event.elapsedMs) ?? 0,
+      scriptMs: ms(event.scriptMs),
+      sessionMs: ms(event.sessionMs),
+      frameMs: ms(event.frameMs),
     }).catch(() => undefined);
   } catch {
     // Reporting must never break the card form.

@@ -304,5 +304,7 @@ export async function sendCardFormEvent(checkoutSessionId: string, event: CardFo
   await shopperPost<unknown>(
     `/storefront/checkout/${checkoutSessionId}/card-form-events?${buildGuestParam().toString()}`,
     event,
+    // Sent even when the page leaves right after (a redirect to a payment gateway).
+    { keepalive: true },
   );
 }

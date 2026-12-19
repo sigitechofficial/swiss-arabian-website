@@ -38,9 +38,47 @@ export interface PaymobPixelOptions {
   customStyle?: Record<string, unknown>;
 }
 
+/** Pixel's constructor and the static calls we use (Pixel README: `updateIntentionData(elementId)`). */
+export type PaymobPixelStatic = {
+  new (options: PaymobPixelOptions): unknown;
+  /** Reads the intention again after it was changed through the API (its amount, UAE-G1181). */
+  updateIntentionData?: (elementId?: string) => Promise<unknown>;
+};
+
 declare global {
   interface Window {
-    Pixel?: new (options: PaymobPixelOptions) => unknown;
+    Pixel?: PaymobPixelStatic;
+  }
+}
+
+/**
+ * Paymob's API and card-frame addresses for a market's country, as Pixel picks them from the public
+ * key's region (`are_` → UAE, `sau_` → KSA, `omn_` → Oman, `egy_` → Egypt). Used only to open the
+ * connections early (preconnect), before the checkout has the key.
+ */
+const PAYMOB_ORIGINS_BY_COUNTRY: Record<string, readonly string[]> = {
+  AE: ["https://uae.paymob.com", "https://uae.checkout.paymob.com"],
+  SA: ["https://ksa.paymob.com", "https://ksa.checkout.paymob.com"],
+  OM: ["https://oman.paymob.com", "https://om.checkout.paymob.com"],
+  EG: ["https://accept.paymob.com", "https://eg.checkout.paymob.com"],
+};
+
+/**
+ * The checkout offers a Paymob card: Pixel's script starts loading and the connections to Paymob open
+ * now, while the shopper fills in the address, not when the card form mounts (UAE-G1181). Safe to call
+ * again: the script and each preconnect are added once.
+ */
+export function warmUpPaymob(countryCode: string | null | undefined): void {
+  if (typeof document === "undefined") return;
+  // A failure here is handled where the card form waits for the script (it retries and says so).
+  loadPaymobPixel().promise.catch(() => undefined);
+  for (const origin of PAYMOB_ORIGINS_BY_COUNTRY[(countryCode ?? "").toUpperCase()] ?? []) {
+    if (document.head.querySelector(`link[rel="preconnect"][href="${origin}"]`)) continue;
+    const link = document.createElement("link");
+    link.rel = "preconnect";
+    link.href = origin;
+    link.crossOrigin = "anonymous";
+    document.head.appendChild(link);
   }
 }
 

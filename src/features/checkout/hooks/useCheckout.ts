@@ -41,6 +41,7 @@ import {
   type CardFormEventOutcome,
   type CardFormIssue,
   type CardFormIssueReason,
+  type RedirectProvider,
 } from "../utils/cardFormIssue";
 import type {
   CheckoutAnswers,
@@ -87,6 +88,7 @@ import { isTabbyPaymentMethod, tabbyLang, tabbyStartFailureMessage } from "../ut
 import { isTamaraPaymentMethod, tamaraStartFailureMessage } from "../utils/tamara";
 import { clearDeclinedPayments, offeredPaymentMethods, returnToCheckout } from "../utils/returnToCheckout";
 import { checkoutHref } from "../utils/checkoutLocale";
+import { warmUpPaymob } from "../utils/paymobPixel";
 import {
   cardFormBlocksOrder,
   flagInlineCardIncomplete,
@@ -571,6 +573,13 @@ export function useCheckout(
     setInlinePayment(null);
   }, [paymentMethods, selectedPaymentId]);
 
+  // A Paymob card is offered: its script and connections start now, while the address is filled in,
+  // not when the card form mounts (UAE-G1181).
+  const offersPaymobCard = paymentMethods.some((method) => isPaymobCardMethod(method));
+  useEffect(() => {
+    if (offersPaymobCard) warmUpPaymob(sessionCountry);
+  }, [offersPaymobCard, sessionCountry]);
+
   // Prepare the inline card form when the session, provider or total changes. Only a method with a
   // card form has one: Paymob's Apple Pay / Google Pay is paid on Paymob's page (D195).
   const selectedForForm = session?.selectedPaymentMethod ?? null;
@@ -593,8 +602,16 @@ export function useCheckout(
     const returnUrl = `${window.location.origin}/checkout`;
     const startedAt = Date.now();
     // Our call may hang (a replica going away, a dropped connection): given up after the timeout.
-    const open = () =>
-      openInlineForm(sessionId, returnUrl, { signal: AbortSignal.timeout(INLINE_FORM_REQUEST_TIMEOUT_MS) });
+    // How long our session call took (the card form reports it with its other step times, UAE-G1181).
+    let sessionMs: number | undefined;
+    const open = async () => {
+      const callStarted = Date.now();
+      const form = await openInlineForm(sessionId, returnUrl, {
+        signal: AbortSignal.timeout(INLINE_FORM_REQUEST_TIMEOUT_MS),
+      });
+      sessionMs = Date.now() - callStarted;
+      return form;
+    };
     const sleep = (ms: number) =>
       new Promise<void>((resolve) => {
         const timer = window.setTimeout(resolve, ms);
@@ -655,6 +672,9 @@ export function useCheckout(
               publicKey: form.publicKey,
               publishableKey: form.publishableKey,
               ...(reopened ? { reopenedForNewTotal: true } : {}),
+              // Same session, new total: the card form reads it again and keeps the card (UAE-G1181).
+              ...(form.amountUpdated ? { amountUpdatedAt: Date.now() } : {}),
+              ...(sessionMs != null ? { sessionMs } : {}),
             });
             if (lastReason) report(lastReason, "recovered", retriesUsed);
             return;
@@ -908,7 +928,7 @@ export function useCheckout(
           try {
             await startPayment(
               placedOrderIdRef.current,
-              (href) => window.location.assign(checkoutHref(href)),
+              timedRedirect(payment.providerCode),
               paymentMethodArg,
             );
           } catch (e) {
@@ -1017,7 +1037,7 @@ export function useCheckout(
           // Do not land on confirmation first — that looked like a paid order.
           const started = await startPayment(
             order.orderId,
-            (href) => window.location.assign(checkoutHref(href)),
+            timedRedirect(payment.providerCode),
             paymentMethodArg,
           );
           if (started.kind !== "redirect") {
@@ -1179,5 +1199,29 @@ export function useCheckout(
     /** Why the card form could not be opened (what the panel says), or null. */
     inlineFormIssue: inlineFormIssueNow,
     retryInlineForm,
+  };
+}
+
+const REDIRECT_PROVIDERS = new Set<RedirectProvider>(["telr", "tabby", "tamara", "amwal"]);
+
+/**
+ * The redirect to a payment gateway's own page, with how long our start-payment call took reported
+ * first (UAE-G1181: the wait a shopper sees before the gateway's page, for every redirect gateway).
+ */
+function timedRedirect(providerCode: string | null | undefined): (href: string) => void {
+  const startedAt = Date.now();
+  const provider = (providerCode ?? "").toLowerCase() as RedirectProvider;
+  return (href) => {
+    if (REDIRECT_PROVIDERS.has(provider)) {
+      reportCardFormEvent({
+        provider,
+        stage: "redirect",
+        reason: "ok",
+        outcome: "loaded",
+        attempt: 0,
+        elapsedMs: Date.now() - startedAt,
+      });
+    }
+    window.location.assign(checkoutHref(href));
   };
 }

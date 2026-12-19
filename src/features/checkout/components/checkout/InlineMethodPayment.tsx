@@ -140,6 +140,8 @@ function PaymobDrop({ session }: { session: InlinePaymentSession }) {
     publicKey: session.publicKey,
     elementId: hostId,
     customStyle: PAYMOB_INLINE_STYLE,
+    amountUpdatedAt: session.amountUpdatedAt,
+    sessionMs: session.sessionMs,
   });
 
   return (

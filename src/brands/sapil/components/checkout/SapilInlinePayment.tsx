@@ -201,6 +201,8 @@ function SapilPaymobInline({ session }: { session: InlinePaymentSession }) {
     publicKey: session.publicKey,
     elementId: PAYMOB_INLINE_ID,
     customStyle: SAPIL_PAYMOB_STYLE,
+    amountUpdatedAt: session.amountUpdatedAt,
+    sessionMs: session.sessionMs,
   });
   return (
     <div className="flex flex-col gap-[14px]">

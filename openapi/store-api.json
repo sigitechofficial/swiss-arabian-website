@@ -691,18 +691,29 @@
             "minimum": 0,
             "type": "number"
           },
+          "frameMs": {
+            "description": "The provider's card frame shown, ms from the form starting to load.",
+            "maximum": 3600000,
+            "minimum": 0,
+            "type": "number"
+          },
           "outcome": {
             "enum": [
               "failed",
               "retrying",
-              "recovered"
+              "recovered",
+              "loaded"
             ],
             "type": "string"
           },
           "provider": {
             "enum": [
               "paymob",
-              "stripe"
+              "stripe",
+              "telr",
+              "tabby",
+              "tamara",
+              "amwal"
             ],
             "type": "string"
           },
@@ -719,9 +730,22 @@
               "refused",
               "script_failed",
               "mount_failed",
-              "frame_timeout"
+              "frame_timeout",
+              "ok"
             ],
             "type": "string"
+          },
+          "scriptMs": {
+            "description": "Provider script, ms from the form starting to load.",
+            "maximum": 3600000,
+            "minimum": 0,
+            "type": "number"
+          },
+          "sessionMs": {
+            "description": "Our payment session (inline-form call), ms.",
+            "maximum": 3600000,
+            "minimum": 0,
+            "type": "number"
           },
           "stage": {
             "description": "Preparing the session, the provider script, mounting it, the provider answer, or its card frame.",
@@ -730,7 +754,8 @@
               "script",
               "mount",
               "provider",
-              "frame"
+              "frame",
+              "redirect"
             ],
             "type": "string"
           }

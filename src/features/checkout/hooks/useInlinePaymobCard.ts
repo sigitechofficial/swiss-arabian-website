@@ -9,6 +9,7 @@ import { setInlineCardFormStatus } from "../utils/inlineCardState";
 import {
   autoRetryDelay,
   CARD_FORM_LIMIT_MS,
+  CARD_FORM_RESTART_MS,
   cardFormIssue,
   reportCardFormEvent,
   type CardFormIssue,
@@ -37,12 +38,21 @@ export function useInlinePaymobCard({
   publicKey,
   elementId,
   customStyle,
+  amountUpdatedAt,
+  sessionMs,
 }: {
   orderId: string | null;
   clientSecret: string;
   publicKey: string | null | undefined;
   elementId: string;
   customStyle: Record<string, unknown>;
+  /**
+   * The open intention took a new total at this time (same client secret, UAE-G1181): Pixel reads the
+   * intention again (`Pixel.updateIntentionData`) instead of being started again, so the card stays.
+   */
+  amountUpdatedAt?: number;
+  /** How long our session call took (for the `loaded` report). */
+  sessionMs?: number;
 }) {
   // A round: one load from the start or from the shopper's Try again (tester 2026-12-12: a
   // disabled Pay alone was a dead end). Inside a round, automatic retries.
@@ -55,12 +65,15 @@ export function useInlinePaymobCard({
   const [readyKey, setReadyKey] = useState<string | null>(null);
   const [failure, setFailure] = useState<PixelFailure | null>(null);
   const startedAt = useRef(0);
+  // When the provider script was there, ms after the form started (for the `loaded` report).
+  const scriptAt = useRef<number | null>(null);
   // SDK callbacks registered in the effect below read the latest values.
   const currentOrderId = useEffectEvent(() => orderId);
   const currentStyle = useEffectEvent(() => customStyle);
 
   useEffect(() => {
     startedAt.current = Date.now();
+    scriptAt.current = null;
   }, [chainKey]);
 
   useEffect(() => {
@@ -74,6 +87,7 @@ export function useInlinePaymobCard({
     const pixelScript = loadPaymobPixel();
     pixelScript.promise
       .then(() => {
+        if (scriptAt.current == null) scriptAt.current = Date.now() - startedAt.current;
         if (cancelled || !window.Pixel) return;
         const host = document.getElementById(elementId);
         if (!host) return;
@@ -169,16 +183,39 @@ export function useInlinePaymobCard({
       attempt: autoRetries,
       elapsedMs: Date.now() - startedAt.current,
     });
-    // Only Pixel is started again (its own request has no timeout and may hang for good); a
-    // script still downloading is left to finish (D217).
+    // The load goes on: restarting here threw away loads that were about to finish (UAE-G1181).
+  });
+  // Still nothing long after the limit: Pixel's own request (it has no timeout) may hang for good,
+  // so Pixel is started once more; a script still downloading is left to finish (D217).
+  const onRestart = useEffectEvent(() => {
+    const scriptHere = typeof window !== "undefined" && Boolean(window.Pixel);
     if (scriptHere && !currentFailure && autoRetries === 0) setAuto({ chain: chainKey, used: 1 });
   });
   useEffect(() => {
     if (ready) return;
-    const timer = window.setTimeout(onLimit, CARD_FORM_LIMIT_MS);
-    return () => window.clearTimeout(timer);
+    const limit = window.setTimeout(onLimit, CARD_FORM_LIMIT_MS);
+    const restart = window.setTimeout(onRestart, CARD_FORM_RESTART_MS);
+    return () => {
+      window.clearTimeout(limit);
+      window.clearTimeout(restart);
+    };
   }, [ready, chainKey]);
 
+  // Every form that shows: once, with how long each step took (UAE-G1181), so a slow load shows where.
+  const onLoaded = useEffectEvent(() => {
+    const elapsed = Date.now() - startedAt.current;
+    reportCardFormEvent({
+      provider: "paymob",
+      stage: "frame",
+      reason: "ok",
+      outcome: "loaded",
+      attempt: autoRetries,
+      elapsedMs: elapsed,
+      ...(scriptAt.current != null ? { scriptMs: scriptAt.current } : {}),
+      ...(sessionMs != null ? { sessionMs } : {}),
+      frameMs: elapsed,
+    });
+  });
   // A form that came after a failure or the limit: said in the log too.
   const onRecovered = useEffectEvent(() => {
     if (autoRetries === 0 && !overLimit) return;
@@ -192,8 +229,27 @@ export function useInlinePaymobCard({
     });
   });
   useEffect(() => {
-    if (ready) onRecovered();
+    if (!ready) return;
+    onLoaded();
+    onRecovered();
   }, [ready]);
+
+  // The open intention took a new total (UAE-G1181): Pixel reads it again and keeps the typed card. A
+  // form still loading reads it once it shows. If Pixel cannot, the form is started again (correct amount
+  // before anything else).
+  const appliedUpdate = useRef<number | undefined>(undefined);
+  const onAmountUpdated = useEffectEvent(async () => {
+    if (amountUpdatedAt == null || appliedUpdate.current === amountUpdatedAt || !ready) return;
+    appliedUpdate.current = amountUpdatedAt;
+    try {
+      await window.Pixel?.updateIntentionData?.(elementId);
+    } catch {
+      retry();
+    }
+  });
+  useEffect(() => {
+    void onAmountUpdated();
+  }, [amountUpdatedAt, ready]);
 
   const shownFailed = !ready && ((currentFailure !== null && retryDelay == null) || overLimit);
   const issue: CardFormIssue | null = shownFailed

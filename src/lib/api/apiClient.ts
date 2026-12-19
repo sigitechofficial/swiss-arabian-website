@@ -40,6 +40,11 @@ type RequestOptions = {
    * the guest and the backend refused the customer's own order (403).
    */
   shopper?: boolean;
+  /**
+   * The request outlives the page (fetch `keepalive`): for small reports sent just before the page
+   * leaves, e.g. a redirect to a payment gateway (UAE-G1181).
+   */
+  keepalive?: boolean;
 };
 
 /**
@@ -203,6 +208,7 @@ async function request<T>(
     headers,
     body: body === undefined ? undefined : JSON.stringify(body),
     signal: options.signal,
+    ...(options.keepalive ? { keepalive: true } : {}),
     ...serverPageTags(method, headers),
   });
 

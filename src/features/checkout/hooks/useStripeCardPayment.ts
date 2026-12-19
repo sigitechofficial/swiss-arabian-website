@@ -181,9 +181,16 @@ export function useStripeCardPayment({
   // with Try again; Stripe's form that still comes clears it. A load error is retried by itself first.
   const [overLimit, setOverLimit] = useState(false);
   const startedAt = useRef(0);
+  // When Stripe.js had loaded the checkout, ms after the form started (for the `loaded` report).
+  const scriptAt = useRef<number | null>(null);
   useEffect(() => {
     startedAt.current = Date.now();
   }, []);
+  useEffect(() => {
+    if (checkoutState.type !== "loading" && scriptAt.current == null) {
+      scriptAt.current = Date.now() - startedAt.current;
+    }
+  }, [checkoutState.type]);
   const onLimit = useEffectEvent(() => {
     setOverLimit(true);
     reportCardFormEvent({
@@ -229,8 +236,24 @@ export function useStripeCardPayment({
       elapsedMs: Date.now() - startedAt.current,
     });
   });
+  // Every form that shows: once, with how long each step took (UAE-G1181).
+  const onLoaded = useEffectEvent(() => {
+    const elapsed = Date.now() - startedAt.current;
+    reportCardFormEvent({
+      provider: "stripe",
+      stage: "frame",
+      reason: "ok",
+      outcome: "loaded",
+      attempt: rounds?.autoRetriesUsed ?? 0,
+      elapsedMs: elapsed,
+      ...(scriptAt.current != null ? { scriptMs: scriptAt.current } : {}),
+      frameMs: elapsed,
+    });
+  });
   useEffect(() => {
-    if (ready) onRecovered();
+    if (!ready) return;
+    onLoaded();
+    onRecovered();
   }, [ready]);
   const shownLoadFailed = !ready && ((loadFailed && retryDelay == null) || overLimit);
   // The page's Pay and the order placement wait for this form (tester HIGH 1, 2026-12-12).
