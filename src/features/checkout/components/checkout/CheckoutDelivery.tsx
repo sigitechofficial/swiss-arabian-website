@@ -233,7 +233,8 @@ export function CheckoutDelivery({
           // A guest may sign in for their saved details and rewards, and come back here (D97).
           <p className="m-0 text-body-sm text-[var(--brand-muted)]" data-checkout-sign-in>
             {t("checkout.haveAccount")}{" "}
-            <LocaleLink href={signIn.href} className="font-semibold text-brand-ink underline underline-offset-2">
+            {/* "Sign in" never splits over two lines; the sentence may wrap before it (owner, 2026-12-19). */}
+            <LocaleLink href={signIn.href} className="whitespace-nowrap font-semibold text-brand-ink underline underline-offset-2">
               {t("checkout.signIn")}
             </LocaleLink>
           </p>
