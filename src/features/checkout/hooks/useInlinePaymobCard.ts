@@ -2,7 +2,12 @@
 
 import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { pollUntilPaymentSettles } from "../api/orders.service";
-import { disposePaymobPixel, loadPaymobPixel, paymobPixelError, resetPaymobPixel } from "../utils/paymobPixel";
+import {
+  disposePaymobPixel,
+  loadPaymobPixel,
+  paymobPixelError,
+  resetPaymobPixel,
+} from "../utils/paymobPixel";
 import { finishPaidCheckout } from "../utils/paymobThreeDs";
 import { CHECKOUT_FORM_ID } from "../context/WalletOrderPlacement";
 import { setInlineCardFormStatus } from "../utils/inlineCardState";
@@ -87,7 +92,8 @@ export function useInlinePaymobCard({
     const pixelScript = loadPaymobPixel();
     pixelScript.promise
       .then(() => {
-        if (scriptAt.current == null) scriptAt.current = Date.now() - startedAt.current;
+        if (scriptAt.current == null)
+          scriptAt.current = Date.now() - startedAt.current;
         if (cancelled || !window.Pixel) return;
         const host = document.getElementById(elementId);
         if (!host) return;
@@ -135,7 +141,8 @@ export function useInlinePaymobCard({
 
   useEffect(() => {
     function pay(event: Event) {
-      const id = (event as CustomEvent<{ orderId?: string }>).detail?.orderId || orderId;
+      const id =
+        (event as CustomEvent<{ orderId?: string }>).detail?.orderId || orderId;
       if (!id) return;
       window.dispatchEvent(new Event("payFromOutside"));
     }
@@ -189,7 +196,8 @@ export function useInlinePaymobCard({
   // so Pixel is started once more; a script still downloading is left to finish (D217).
   const onRestart = useEffectEvent(() => {
     const scriptHere = typeof window !== "undefined" && Boolean(window.Pixel);
-    if (scriptHere && !currentFailure && autoRetries === 0) setAuto({ chain: chainKey, used: 1 });
+    if (scriptHere && !currentFailure && autoRetries === 0)
+      setAuto({ chain: chainKey, used: 1 });
   });
   useEffect(() => {
     if (ready) return;
@@ -234,26 +242,12 @@ export function useInlinePaymobCard({
     onRecovered();
   }, [ready]);
 
-  // The open intention took a new total (UAE-G1181): Pixel reads it again and keeps the typed card. A
-  // form still loading reads it once it shows. If Pixel cannot, the form is started again (correct amount
-  // before anything else).
-  const appliedUpdate = useRef<number | undefined>(undefined);
-  const onAmountUpdated = useEffectEvent(async () => {
-    if (amountUpdatedAt == null || appliedUpdate.current === amountUpdatedAt || !ready) return;
-    appliedUpdate.current = amountUpdatedAt;
-    try {
-      await window.Pixel?.updateIntentionData?.(elementId);
-    } catch {
-      retry();
-    }
-  });
-  useEffect(() => {
-    void onAmountUpdated();
-  }, [amountUpdatedAt, ready]);
-
-  const shownFailed = !ready && ((currentFailure !== null && retryDelay == null) || overLimit);
+  const shownFailed =
+    !ready && ((currentFailure !== null && retryDelay == null) || overLimit);
   const issue: CardFormIssue | null = shownFailed
-    ? cardFormIssue(currentFailure?.reason ?? failure?.reason ?? "frame_timeout")
+    ? cardFormIssue(
+        currentFailure?.reason ?? failure?.reason ?? "frame_timeout",
+      )
     : null;
   const retry = () => {
     resetPaymobPixel();
@@ -261,16 +255,42 @@ export function useInlinePaymobCard({
     setReadyKey(null);
     setRound((n) => n + 1);
   };
+  // The open intention took a new total (UAE-G1181): Pixel reads it again and keeps the typed card. A
+  // form still loading reads it once it shows. If Pixel cannot, the form is started again (correct amount
+  // before anything else).
+  const appliedUpdate = useRef<number | undefined>(undefined);
+  const onUpdateFailed = useEffectEvent(() => retry());
+  useEffect(() => {
+    if (
+      amountUpdatedAt == null ||
+      appliedUpdate.current === amountUpdatedAt ||
+      !ready
+    )
+      return;
+    appliedUpdate.current = amountUpdatedAt;
+    // A Pixel without updateIntentionData counts as a failed read: the form is started again.
+    const reading =
+      window.Pixel?.updateIntentionData?.(elementId) ??
+      Promise.reject(new Error("no updateIntentionData"));
+    reading.catch(() => onUpdateFailed());
+  }, [amountUpdatedAt, ready, elementId]);
+
   // The page's Pay and the order placement wait for this form (tester HIGH 1, 2026-12-12).
   useEffect(() => {
-    setInlineCardFormStatus(shownFailed ? "failed" : ready ? "ready" : "loading");
+    setInlineCardFormStatus(
+      shownFailed ? "failed" : ready ? "ready" : "loading",
+    );
   }, [shownFailed, ready]);
   useEffect(() => () => setInlineCardFormStatus(null), []);
 
   return { failed: shownFailed, issue, ready, retry };
 }
 
-type PixelFailure = { key: string; stage: CardFormStage; reason: CardFormIssueReason };
+type PixelFailure = {
+  key: string;
+  stage: CardFormStage;
+  reason: CardFormIssueReason;
+};
 
 export { CARD_FORM_LIMIT_MS };
 
@@ -293,7 +313,8 @@ function findDeep(root: ParentNode, selector: string): Element | null {
 /** Pixel shows its card frame: it keeps it `display: none` until the frame says it is ready. */
 function frameShown(frame: Element): boolean {
   if (!frame.isConnected) return false;
-  if (frame instanceof HTMLElement && frame.style.display === "none") return false;
+  if (frame instanceof HTMLElement && frame.style.display === "none")
+    return false;
   return window.getComputedStyle(frame).display !== "none";
 }
 
@@ -309,7 +330,11 @@ function frameShown(frame: Element): boolean {
  */
 export function watchPixelForm(
   host: HTMLElement,
-  handlers: { onReady: () => void; error?: () => string | null; onError?: (message: string) => void },
+  handlers: {
+    onReady: () => void;
+    error?: () => string | null;
+    onError?: (message: string) => void;
+  },
 ): { disconnect: () => void } {
   let done = false;
   const finish = (then: () => void) => {
@@ -333,7 +358,12 @@ export function watchPixelForm(
     if (findDeep(host, "input, form")) finish(handlers.onReady);
   };
   const observer = new MutationObserver(check);
-  observer.observe(host, { childList: true, subtree: true, attributes: true, attributeFilter: ["style"] });
+  observer.observe(host, {
+    childList: true,
+    subtree: true,
+    attributes: true,
+    attributeFilter: ["style"],
+  });
   const poll = setInterval(check, PIXEL_WATCH_EVERY_MS);
   function stop() {
     observer.disconnect();
