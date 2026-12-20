@@ -15,7 +15,11 @@ vi.mock("@/features/promotions", async (importOriginal) => ({
 }));
 vi.mock("@/features/loyalty/components/LoyaltyCheckoutReservation", () => ({ LoyaltyCheckoutReservation: () => null }));
 vi.mock("@/features/employeeBenefits/components/StaffDiscountSummary", () => ({ StaffDiscountSummary: () => null }));
-vi.mock("@/features/promotions/hooks/useGiftAwards", () => ({ useSavingsTotal: () => 0 }));
+const gifts = vi.hoisted(() => ({ views: [] as Array<{ kind: string; key: string; open?: () => void }> }));
+vi.mock("@/features/promotions/hooks/useGiftAwards", () => ({
+  useSavingsTotal: () => 0,
+  useGiftAwards: () => ({ views: gifts.views, awards: [], catalog: new Map() }),
+}));
 vi.mock("@/features/promotions/utils/setBundlePresentation", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/features/promotions/utils/setBundlePresentation")>()),
   setBundleLinePill: () => ({ kind: "part", percentOff: 20 }),
@@ -79,5 +83,32 @@ describe("CheckoutSummary (user, 2026-12-15)", () => {
   it("a bundle line carries the bag's one bundle pill, not its own split tags", () => {
     renderSummary(true);
     expect(document.querySelectorAll("[data-bundle-line-pill]")).toHaveLength(1);
+  });
+});
+
+// 2026-12-20 (local SA checkout at 375): the gift row asking for a gift to choose sat in the folded part.
+describe("a gift still to choose on phones", () => {
+  it("is asked for in the part that stays open while the summary is folded", () => {
+    const open = vi.fn();
+    gifts.views = [{ kind: "choose", key: "g", open }];
+    renderSummary(false);
+    const row = document.querySelector("[data-summary-gift]") as HTMLElement;
+    expect(row).not.toBeNull();
+    expect(row.closest("[data-summary-fold]")).toBeNull();
+    screen.getByRole("button", { name: "Choose your free gift" }).click();
+    expect(open).toHaveBeenCalled();
+    gifts.views = [];
+  });
+
+  it("is not repeated there once the summary is open (the offer rail asks)", () => {
+    gifts.views = [{ kind: "choose", key: "g", open: vi.fn() }];
+    renderSummary(true);
+    expect(document.querySelector("[data-summary-gift]")).toBeNull();
+    gifts.views = [];
+  });
+
+  it("is not shown when no gift waits", () => {
+    renderSummary(false);
+    expect(document.querySelector("[data-summary-gift]")).toBeNull();
   });
 });
