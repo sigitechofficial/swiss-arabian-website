@@ -363,8 +363,16 @@ export function track(
   queue.push(event);
   if (queue.length > MAX_QUEUE) queue = queue.slice(queue.length - MAX_QUEUE);
   bindListeners();
-  scheduleFlush();
+  // A page being left sends at once: a timer would never fire. Core Web Vitals (CLS, INP, a late
+  // LCP) are handed over exactly then, often after this tracker's own "hidden" flush has run.
+  if (pageHidden()) void flushNow();
+  else scheduleFlush();
   return true;
+}
+
+/** The page is hidden: being left, closed, or put in the background (it may never come back). */
+function pageHidden(): boolean {
+  return typeof document !== "undefined" && document.visibilityState === "hidden";
 }
 
 function scheduleFlush(): void {
@@ -403,12 +411,28 @@ export async function flushNow(): Promise<void> {
     queue = [];
     return;
   }
-  while (queue.length > 0) {
-    // A batch holds events of one kind: anonymous (recorded before a choice) or with consent.
+  // A batch holds events of one kind: anonymous (recorded before a choice) or with consent.
+  const nextBatch = () => {
     const anonymous = anonymousEvents.has(queue[0]);
     let size = 0;
     while (size < queue.length && size < BATCH_SIZE && anonymousEvents.has(queue[size]) === anonymous) size += 1;
-    const batch = queue.splice(0, size);
+    return { batch: queue.splice(0, size), anonymous };
+  };
+  if (pageHidden()) {
+    // Leaving the page: every batch starts now (keepalive), none waits for another's answer, which
+    // an unloading page never gets. What fails is kept for a page that comes back (bfcache).
+    const batches: Array<{ batch: BehaviorEventV1[]; anonymous: boolean }> = [];
+    while (queue.length > 0) batches.push(nextBatch());
+    const outcomes = await Promise.all(batches.map(({ batch, anonymous }) => sendBatch(batch, anonymous)));
+    const failed = batches.filter((_, i) => outcomes[i] === "retry").flatMap(({ batch }) => batch);
+    if (failed.length > 0) {
+      queue = [...failed, ...queue].slice(-MAX_QUEUE);
+      scheduleFlush();
+    }
+    return;
+  }
+  while (queue.length > 0) {
+    const { batch, anonymous } = nextBatch();
     const outcome = await sendBatch(batch, anonymous);
     if (outcome === "retry") {
       queue = [...batch, ...queue].slice(-MAX_QUEUE);
