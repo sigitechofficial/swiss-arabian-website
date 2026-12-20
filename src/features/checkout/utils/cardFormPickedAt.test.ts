@@ -60,6 +60,45 @@ describe("pickedMs on the card form's loaded report", () => {
   });
 });
 
+// Dev 2026-12-20: only the first form of a page reached the log; later picks were dropped as repeats.
+describe("every form shown is reported", () => {
+  it("sends a loaded line per form, each later pick with its own pickedMs", () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(1_000);
+    setCardFormReportCheckout("sess-1");
+    reportCardFormEvent(loaded()); // opened with the card saved: no pick
+    setCardFormPickedAt(Date.now());
+    vi.setSystemTime(1_950);
+    reportCardFormEvent(loaded()); // first pick
+    setCardFormPickedAt(Date.now());
+    vi.setSystemTime(3_450);
+    reportCardFormEvent(loaded()); // second pick
+    expect(sendCardFormEvent).toHaveBeenCalledTimes(3);
+    expect(
+      sendCardFormEvent.mock.calls.map((call) => (call as unknown[])[1]),
+    ).toEqual([
+      expect.objectContaining({ pickedMs: undefined }),
+      expect.objectContaining({ pickedMs: 950 }),
+      expect.objectContaining({ pickedMs: 1500 }),
+    ]);
+  });
+
+  it("still says a failure only once per page", () => {
+    setCardFormReportCheckout("sess-1");
+    const failed = {
+      provider: "paymob",
+      stage: "frame",
+      reason: "frame_timeout",
+      outcome: "failed",
+      attempt: 0,
+      elapsedMs: 15000,
+    } as const;
+    reportCardFormEvent(failed);
+    reportCardFormEvent(failed);
+    expect(sendCardFormEvent).toHaveBeenCalledTimes(1);
+  });
+});
+
 describe("a pick the backend refuses (method_unavailable)", () => {
   it("tells the shopper to choose another way, like no account", () => {
     expect(issueKind("method_unavailable")).toBe("unavailable");

@@ -150,6 +150,8 @@ let reportCheckoutId: string | null = null;
 /** When the shopper picked a card-form method; the next `loaded` report says how long ago (then cleared). */
 let pickedAt: number | null = null;
 const sent = new Set<string>();
+/** Forms shown on this page so far: each `loaded` report is its own event (UAE-G1181, dev 2026-12-20). */
+let loadedCount = 0;
 /** At most this many events per page: a form failing in a loop must not flood the log. */
 const MAX_EVENTS_PER_PAGE = 30;
 
@@ -186,7 +188,10 @@ export function reportCardFormEvent(event: CardFormEvent): void {
   else console.warn("[checkout] card form issue", detail);
   const checkoutSessionId = reportCheckoutId;
   if (!checkoutSessionId) return;
-  const key = `${checkoutSessionId}|${event.provider}|${event.stage}|${event.reason}|${event.outcome}|${event.attempt}`;
+  // A failure or retry is said once per page; every form that shows is reported, so each pick's
+  // `pickedMs` reaches the log (only the first did: the key was the same for every form).
+  const shown = event.outcome === "loaded" ? `|${(loadedCount += 1)}` : "";
+  const key = `${checkoutSessionId}|${event.provider}|${event.stage}|${event.reason}|${event.outcome}|${event.attempt}${shown}`;
   if (sent.has(key) || sent.size >= MAX_EVENTS_PER_PAGE) return;
   sent.add(key);
   try {
@@ -212,4 +217,5 @@ export function resetCardFormReports(): void {
   sent.clear();
   reportCheckoutId = null;
   pickedAt = null;
+  loadedCount = 0;
 }
