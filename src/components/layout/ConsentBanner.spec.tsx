@@ -27,7 +27,7 @@ vi.mock("@/features/site-pages/hooks/usePolicyLinks", () => ({
 
 import { ConsentBanner } from "./ConsentBanner";
 import { CookieSettingsLink } from "./CookieSettingsLink";
-import { getTrackingConsent } from "@/lib/analytics/tracker";
+import { getTrackingConsent, trackingMode } from "@/lib/analytics/tracker";
 import { getConsent, getConsentDecision, resetConsentCacheForTests, setConsent } from "@/lib/consent/consent";
 import { ShopLocaleProvider } from "@/lib/i18n/ShopLocaleProvider";
 import { loadMessages } from "@/lib/i18n/messages";
@@ -163,9 +163,11 @@ describe("ConsentBanner", () => {
     first.unmount();
 
     // Tracking is switched on later: analytics is asked, and the answer is kept with marketing's.
+    // Until the shopper answers, the tracker records anonymously (never as refused).
     trackingEnabled = true;
     render(<ConsentBanner />);
     expect(screen.getByRole("region")).toBeTruthy();
+    expect(trackingMode()).toBe("ANONYMOUS");
     await user.click(screen.getByRole("button", { name: "Accept all" }));
     expect(getConsent()).toEqual({ analytics: true, marketing: true });
     expect(getTrackingConsent()).toBe("GRANTED");
