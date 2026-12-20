@@ -115,6 +115,7 @@ export function trackScrollDepth(percent: number): void {
 const PAGE_PAGES = new Set([
   "pages",
   "policies",
+  "contact",
   "faq",
   "our-story",
   "return-terms",
@@ -123,7 +124,11 @@ const PAGE_PAGES = new Set([
   "store-locator",
   "lp",
 ]);
-const CHECKOUT_PAGES = new Set(["checkout", "order-confirmation", "payments", "subscriptions"]);
+const CHECKOUT_PAGES = new Set(["checkout", "order-confirmation", "payments"]);
+// Shopify's customers/* templates (sign-in included) are one page type here: Account.
+const ACCOUNT_PAGES = new Set(["account", "login", "register", "forgot-password", "reset-password", "verify"]);
+// Blog lists under the blog (Shopify's blog template): by page, author, tag or topic.
+const BLOG_LISTS = new Set(["p", "author", "tag", "topic"]);
 
 /**
  * Shopify's page type for the web performance reports (Index, Product, Collection, …). `path` is
@@ -138,10 +143,14 @@ export function pageTypeForPath(path: string): string {
   if (first === "categories") return "Collection";
   if (first === "cart") return "Cart";
   if (first === "search") return "Search";
-  if (first === "blog") return second && second !== "p" ? "Article" : "Blog";
+  if (first === "blog") return second && !BLOG_LISTS.has(second) ? "Article" : "Blog";
+  // An offer's page lists the products it covers, as a collection does.
+  if (first === "offers") return second ? "Collection" : "Other";
+  // Subscription plans are shown like products; their checkout is a checkout.
+  if (first === "subscriptions") return parts[2] === "checkout" ? "Checkout" : second ? "Product" : "List collections";
   if (PAGE_PAGES.has(first)) return "Page";
   if (CHECKOUT_PAGES.has(first)) return "Checkout";
-  if (first === "account") return "Account";
+  if (ACCOUNT_PAGES.has(first)) return "Account";
   return "Other";
 }
 
@@ -158,16 +167,30 @@ export type WebVitalMetric = {
 
 // Next can report a metric more than once, even under a new id (development re-mounts, a callback
 // registered again). Each metric is measured once per page load, so its first report is recorded.
-// This module lives as long as the page load (client navigations are not measured again).
+// A page load is the document's first load, or each time the browser shows it again from its
+// back/forward cache (web-vitals then measures it again, `navigationType: "back-forward-cache"`, as
+// CrUX counts it): the key carries which of those it is. In-site page changes (Next.js client
+// navigations) are not page loads and are not measured (see the reports' note).
 const sentWebVitals = new Set<string>();
+let pageRestores = 0;
+if (typeof window !== "undefined") {
+  window.addEventListener("pageshow", (event) => {
+    if (event.persisted) pageRestores += 1;
+  });
+}
+
+/** Which page load of this document a metric belongs to: 0 = the load, n = the n-th cache restore. */
+function pageLoadIndex(metric: WebVitalMetric): number {
+  return metric.navigationType === "back-forward-cache" ? Math.max(1, pageRestores) : 0;
+}
 
 /**
- * One Core Web Vital of this page load (Largest Contentful Paint, Interaction to Next Paint,
- * Cumulative Layout Shift). `path` is the page the load started on (without a language prefix).
+ * One Core Web Vital of a page load (Largest Contentful Paint, Interaction to Next Paint,
+ * Cumulative Layout Shift). `path` is the page that load showed (without a language prefix).
  */
 export function trackWebVital(metric: WebVitalMetric, path: string): void {
   if (!REPORTED_WEB_VITALS.has(metric.name) || !Number.isFinite(metric.value)) return;
-  const once = metric.name;
+  const once = `${metric.name}:${pageLoadIndex(metric)}`;
   if (sentWebVitals.has(once)) return;
   const value =
     metric.name === "CLS" ? Math.round(metric.value * 10_000) / 10_000 : Math.round(metric.value);
@@ -223,6 +246,12 @@ export function trackRecommendationImpression(
     dedupeKey: `${surface}:${product.id ?? product.slug ?? position}`,
   });
   if (sent) shownRecommendations.add(once);
+}
+
+/** Tests only. */
+export function resetWebVitalsForTests(): void {
+  sentWebVitals.clear();
+  pageRestores = 0;
 }
 
 /** Tests only. */

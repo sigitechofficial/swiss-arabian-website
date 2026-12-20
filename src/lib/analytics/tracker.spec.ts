@@ -150,6 +150,37 @@ describe("tracker", () => {
     expect(getTrackingConsent()).toBe("GRANTED");
   });
 
+  it("a stored choice that never showed analytics is not a refusal: anonymous, with the tab's ids", () => {
+    localStorage.clear();
+    sessionStorage.clear();
+    resetConsentCacheForTests();
+    // Marketing refused while analytics was not offered (tracking off then): analytics unanswered.
+    setConsent({ analytics: false, marketing: false }, ["marketing"]);
+    expect(getTrackingConsent()).toBe("UNKNOWN");
+    expect(trackingMode()).toBe("ANONYMOUS");
+    expect(track("page_viewed")).toBe(true);
+    expect(localStorage.getItem("sa_visitor_id")).toBeNull();
+    expect(sessionStorage.getItem("sa_anon_visitor")).toBe(queuedEventsForTests()[0].visitorId);
+    // Answering analytics later keeps the marketing answer.
+    setTrackingConsent("granted");
+    expect(getTrackingConsent()).toBe("GRANTED");
+    expect(JSON.parse(localStorage.getItem("sa_cookie_consent") ?? "{}")).toMatchObject({
+      analytics: true,
+      marketing: false,
+      asked: ["analytics", "marketing"],
+    });
+  });
+
+  it("setTrackingConsent answers analytics only: marketing stays unanswered", () => {
+    localStorage.clear();
+    resetConsentCacheForTests();
+    setTrackingConsent("denied");
+    const stored = JSON.parse(localStorage.getItem("sa_cookie_consent") ?? "{}");
+    expect(stored).toMatchObject({ analytics: false, asked: ["analytics"] });
+    expect(stored).not.toHaveProperty("marketing");
+    expect(getTrackingConsent()).toBe("DENIED");
+  });
+
   it("before a choice: records anonymously with the tab's ids, kept in sessionStorage only", () => {
     localStorage.clear();
     sessionStorage.clear();

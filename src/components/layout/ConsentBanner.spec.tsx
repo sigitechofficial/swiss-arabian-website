@@ -28,7 +28,7 @@ vi.mock("@/features/site-pages/hooks/usePolicyLinks", () => ({
 import { ConsentBanner } from "./ConsentBanner";
 import { CookieSettingsLink } from "./CookieSettingsLink";
 import { getTrackingConsent } from "@/lib/analytics/tracker";
-import { getConsent, resetConsentCacheForTests, setConsent } from "@/lib/consent/consent";
+import { getConsent, getConsentDecision, resetConsentCacheForTests, setConsent } from "@/lib/consent/consent";
 import { ShopLocaleProvider } from "@/lib/i18n/ShopLocaleProvider";
 import { loadMessages } from "@/lib/i18n/messages";
 
@@ -146,6 +146,51 @@ describe("ConsentBanner", () => {
     await user.click(screen.getByRole("button", { name: "Accept all" }));
     expect(getConsent()).toEqual({ analytics: true, marketing: true });
     expect(screen.queryByRole("region")).toBeNull();
+  });
+
+  it("Accept all with only marketing shown leaves analytics unanswered, not refused", async () => {
+    // First-party tracking off for the market: the banner shows marketing only.
+    trackingEnabled = false;
+    const user = userEvent.setup();
+    const first = render(<ConsentBanner />);
+    expect(screen.queryByRole("switch", { name: "Analytics" })).toBeNull();
+    await user.click(screen.getByRole("button", { name: "Accept all" }));
+    const stored = JSON.parse(window.localStorage.getItem("sa_cookie_consent") ?? "{}");
+    expect(stored).toMatchObject({ marketing: true, asked: ["marketing"] });
+    expect(stored).not.toHaveProperty("analytics");
+    // Before the shopper answers about analytics, the tracker runs as with no choice (anonymous).
+    expect(getTrackingConsent()).toBe("UNKNOWN");
+    first.unmount();
+
+    // Tracking is switched on later: analytics is asked, and the answer is kept with marketing's.
+    trackingEnabled = true;
+    render(<ConsentBanner />);
+    expect(screen.getByRole("region")).toBeTruthy();
+    await user.click(screen.getByRole("button", { name: "Accept all" }));
+    expect(getConsent()).toEqual({ analytics: true, marketing: true });
+    expect(getTrackingConsent()).toBe("GRANTED");
+  });
+
+  it("Reject all with only marketing shown refuses marketing only", async () => {
+    trackingEnabled = false;
+    const user = userEvent.setup();
+    render(<ConsentBanner />);
+    await user.click(screen.getByRole("button", { name: "Reject all" }));
+    expect(getConsentDecision("marketing")).toBe(false);
+    expect(getConsentDecision("analytics")).toBeNull();
+    expect(getTrackingConsent()).toBe("UNKNOWN");
+  });
+
+  it("a refusal stored for a category never shown (saved before 2026-12-20) counts as unanswered", () => {
+    // What "Accept all" wrote while tracking was off (seen on dev, 2026-12-20).
+    window.localStorage.setItem(
+      "sa_cookie_consent",
+      JSON.stringify({ analytics: false, marketing: true, version: 1, decidedAt: "2026-12-20T15:00:00.000Z", asked: ["marketing"] }),
+    );
+    expect(getConsentDecision("analytics")).toBeNull();
+    expect(getTrackingConsent()).toBe("UNKNOWN");
+    render(<ConsentBanner />);
+    expect(screen.getByRole("region")).toBeTruthy();
   });
 
   it("asks once more about refusals in an answer saved before the asked list existed", () => {

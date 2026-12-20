@@ -3,7 +3,7 @@ import { withoutMarketSegment } from "@/lib/site/marketLink";
 import { resolveStorefrontHost } from "@/lib/api/storefrontHost";
 import { env } from "@/lib/config/env";
 import { storefrontContextQuery } from "@/lib/storefront/context";
-import { getConsent, hasConsent, isMarketConsentRequired, setConsent } from "@/lib/consent/consent";
+import { getConsentDecision, hasConsent, isMarketConsentRequired, setConsent } from "@/lib/consent/consent";
 import { readAcquisition, type AcquisitionContext } from "./acquisition";
 
 /**
@@ -110,25 +110,22 @@ export function trackingMode(): TrackingMode {
 }
 
 /**
- * The shopper's analytics choice from the cookie banner (`@/lib/consent`); with no choice, what the
- * market's rule says (NOT_REQUIRED where it does not ask, UNKNOWN where it does).
+ * The shopper's analytics answer from the cookie banner (`@/lib/consent`). With no answer for
+ * analytics (nothing chosen, or a stored choice that never showed analytics, e.g. made while the
+ * tracker was off), what the market's rule says: NOT_REQUIRED where it does not ask, UNKNOWN where it
+ * does. Only a refusal the shopper gave is DENIED.
  */
 export function getTrackingConsent(): TrackingConsent {
-  const choices = getConsent();
-  if (!choices) return isMarketConsentRequired() ? "UNKNOWN" : "NOT_REQUIRED";
-  return choices.analytics ? "GRANTED" : "DENIED";
+  const decision = getConsentDecision("analytics");
+  if (decision === null) return isMarketConsentRequired() ? "UNKNOWN" : "NOT_REQUIRED";
+  return decision ? "GRANTED" : "DENIED";
 }
 
 /** Sets only the analytics choice, keeping marketing as it was. Denying also clears anything not yet sent. */
 export function setTrackingConsent(value: "granted" | "denied"): void {
   if (typeof window === "undefined") return;
-  setConsent(
-    {
-      analytics: value === "granted",
-      marketing: getConsent()?.marketing === true,
-    },
-    ["analytics"],
-  );
+  // Only analytics is answered here; marketing keeps its own answer (or stays unanswered).
+  setConsent({ analytics: value === "granted" }, ["analytics"]);
   if (value === "denied") queue = [];
 }
 
@@ -142,7 +139,7 @@ export function clearTrackingQueue(): void {
  * - LASTING: analytics or marketing allowed: the visitor id and the session id in localStorage, shared
  *   by every tab like Shopify's visitor and session cookies (a returning visitor is known; a session
  *   is 30 minutes rolling across all tabs; on-site messages need the visitor id).
- * - TAB: no choice made yet: both in sessionStorage only, so they last for this tab (through
+ * - TAB: no analytics answer yet: both in sessionStorage only, so they last for this tab (through
  *   refreshes and full page loads) and go when the tab closes; nothing in localStorage, no cookie.
  * - MEMORY: analytics refused: per-page ids that are never stored (nothing is sent then anyway).
  */
@@ -150,7 +147,8 @@ type IdStore = "LASTING" | "TAB" | "MEMORY";
 
 function idStore(): IdStore {
   if (hasConsent("analytics") || hasConsent("marketing")) return "LASTING";
-  return getConsent() === null ? "TAB" : "MEMORY";
+  // No analytics answer yet (nothing chosen, or analytics never shown): this tab's ids, as before a choice.
+  return getConsentDecision("analytics") === null ? "TAB" : "MEMORY";
 }
 
 /** The anonymous visitor id of this tab before any choice (sessionStorage; removed on refusal). */
