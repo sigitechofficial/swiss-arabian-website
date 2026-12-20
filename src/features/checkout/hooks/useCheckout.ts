@@ -16,6 +16,7 @@ import { loyaltyRedemptionSignature } from "@/features/loyalty/types/loyalty";
 import {
   appliedCoupon,
   giftCardSignature,
+  giftSelectionSignature,
   shippingDiscountAmount,
 } from "@/features/promotions/types/promotions";
 import { useCartStore, type CartLine } from "@/stores/useCartStore";
@@ -179,6 +180,7 @@ function commerceSignature(lines: CartLine[]): string {
     shippingDiscount: shippingDiscountAmount(state.promotions),
     giftCards: giftCardSignature(state.promotions),
     loyalty: loyaltyRedemptionSignature(state.loyaltyRedemption),
+    gifts: giftSelectionSignature(state.promotions),
   });
 }
 
@@ -350,6 +352,8 @@ export function useCheckout({
     shippingDiscountAmount(s.promotions),
   );
   const giftCardsSig = useCartStore((s) => giftCardSignature(s.promotions));
+  // A gift chosen on checkout rebuilds the session too, so its line shows without a reload.
+  const giftsSig = useCartStore((s) => giftSelectionSignature(s.promotions));
   const loyaltySig = useCartStore((s) =>
     loyaltyRedemptionSignature(s.loyaltyRedemption),
   );
@@ -542,6 +546,7 @@ export function useCheckout({
       shippingDiscount,
       giftCards: giftCardsSig,
       loyalty: loyaltySig,
+      gifts: giftsSig,
     });
     if (!checkoutSignatureChanged(sessionSigRef.current, sig)) return;
     sessionSigRef.current = sig;
@@ -571,6 +576,7 @@ export function useCheckout({
     shippingDiscount,
     giftCardsSig,
     loyaltySig,
+    giftsSig,
     session,
     adopt,
   ]);

@@ -20,6 +20,8 @@ export function promotionCheckoutSignature(input: {
   shippingDiscount?: number;
   giftCards?: string;
   loyalty?: string;
+  /** Free gifts chosen per offer (giftSelectionSignature). */
+  gifts?: string;
 }): string {
   return [
     checkoutLineSignature(input.lines),
@@ -28,6 +30,7 @@ export function promotionCheckoutSignature(input: {
     `s:${input.shippingDiscount ?? 0}`,
     `g:${input.giftCards ?? ""}`,
     `l:${input.loyalty ?? ""}`,
+    `w:${input.gifts ?? ""}`,
   ].join("|");
 }
 

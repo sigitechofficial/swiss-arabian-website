@@ -551,6 +551,24 @@ export function visibleGiftCards(
     .filter((item): item is GiftCardTender => Boolean(item));
 }
 
+/**
+ * The free gifts the bag holds, per offer (chosen SKUs and quantities). A gift chosen on checkout
+ * changes no line, discount or tender, so without this the checkout kept its old order lines
+ * until a reload (2026-12-20).
+ */
+export function giftSelectionSignature(snapshot: PromotionSnapshotV1 | null | undefined): string {
+  return (snapshot?.gifts ?? [])
+    .map(
+      (award) =>
+        `${award.promotionCode ?? ""}:${(award.giftItems ?? [])
+          .map((gift) => `${gift.sku}*${gift.quantity ?? 1}`)
+          .sort()
+          .join(",")}`,
+    )
+    .sort()
+    .join("|");
+}
+
 export function giftCardSignature(
   snapshot: PromotionSnapshotV1 | null | undefined,
   extra?: unknown,

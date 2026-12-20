@@ -2389,7 +2389,7 @@
   "promotions.summary.rounding": "Arrondi",
   "promotions.gift.close": "Fermer le choix des cadeaux",
   "promotions.gift.yours": "Un cadeau vous attend",
-  "promotions.gift.chooseOne": "Choisissez-en un. Vous pourrez le changer avant le paiement.",
+  "promotions.gift.chooseOne": "Choisissez-en un. Vous pourrez le changer jusqu'à la validation de votre commande.",
   "promotions.gift.choices": "Choix de cadeaux offerts",
   "promotions.gift.notNow": "Pas maintenant",
   "promotions.gift.removed": "Ce cadeau offert a été retiré.",
