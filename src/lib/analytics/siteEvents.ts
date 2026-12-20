@@ -154,6 +154,20 @@ export function pageTypeForPath(path: string): string {
   return "Other";
 }
 
+// Pages this document showed as "not found" (the route's not-found view), by path without a language
+// prefix: Shopify files their page loads under the page type "404", whatever the address looks like.
+const notFoundPaths = new Set<string>();
+
+/** The not-found view is showing for `path` (without a language prefix): its page type is "404". */
+export function markPageNotFound(path: string): void {
+  notFoundPaths.add(path);
+}
+
+/** The page type of a page load: "404" when the page was not found, else from its route. */
+export function pageTypeForLoad(path: string): string {
+  return notFoundPaths.has(path) ? "404" : pageTypeForPath(path);
+}
+
 /** The Core Web Vitals Shopify reports on. */
 export const REPORTED_WEB_VITALS = new Set(["LCP", "INP", "CLS"]);
 
@@ -201,7 +215,7 @@ export function trackWebVital(metric: WebVitalMetric, path: string): void {
       value,
       rating: metric.rating,
       navigationType: metric.navigationType,
-      pageType: pageTypeForPath(path),
+      pageType: pageTypeForLoad(path),
       pagePath: path,
     },
     { dedupeKey: once },
@@ -251,6 +265,7 @@ export function trackRecommendationImpression(
 /** Tests only. */
 export function resetWebVitalsForTests(): void {
   sentWebVitals.clear();
+  notFoundPaths.clear();
   pageRestores = 0;
 }
 

@@ -9,6 +9,7 @@ vi.mock("@/lib/storefront/context", () => ({ storefrontContextQuery: () => "" })
 
 import { resetConsentCacheForTests } from "@/lib/consent/consent";
 import {
+  markPageNotFound,
   pageTypeForPath,
   resetRecommendationEventsForTests,
   resetWebVitalsForTests,
@@ -139,6 +140,15 @@ describe("trackWebVital", () => {
     trackWebVital({ id: "v9", name: "INP", value: 120 }, "/cart");
     trackWebVital({ id: "v10", name: "INP", value: 120 }, "/cart");
     expect(queuedEventsForTests()).toHaveLength(1);
+  });
+
+  it("a page shown as not found is Shopify's 404, whatever its address looks like", () => {
+    markPageNotFound("/collections/gone");
+    trackWebVital({ id: "v1", name: "LCP", value: 900 }, "/collections/gone");
+    trackWebVital({ id: "v2", name: "CLS", value: 0 }, "/collections/oud");
+    const events = queuedEventsForTests();
+    expect(events[0].properties).toMatchObject({ pageType: "404", pagePath: "/collections/gone" });
+    expect(events[1].properties).toMatchObject({ pageType: "Collection" });
   });
 
   it("a back/forward-cache restore is a page load of its own: measured again, once", () => {
