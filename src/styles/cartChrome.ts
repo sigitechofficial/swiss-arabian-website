@@ -381,14 +381,6 @@ export const giftDrawerBody = "flex min-w-0 flex-col gap-1.5";
 
 export const giftDrawerMeta = "flex items-center gap-2 text-caption text-[rgb(33_33_33/0.55)]";
 
-export const promoGiftsTitle = "m-0 mb-[0.35rem] text-label font-semibold text-[var(--ink)]";
-
-export const promoGiftsPrompt =
-  "flex items-center justify-between gap-3 rounded-[var(--radius-lg,4px)] border border-[rgba(201,162,39,0.45)] bg-[#fffdf8] px-4 py-[0.85rem]";
-
-export const promoGiftsChoose =
-  "cursor-pointer rounded-full border-0 bg-[#8c4435]! px-[0.9rem] py-[0.45rem] font-sans! text-caption! font-[650]! text-white!";
-
 
 
 /** The gift choice's content inside the shared content modal (its panel is ContentModal's). */

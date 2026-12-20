@@ -318,11 +318,12 @@ export function SapilCheckoutPage() {
       was: prices.sale != null ? money(prices.list, line.currency) : undefined,
     };
   });
-  // Gifts as summary lines, the same row as the bag and drawer (owner, 2026-12-11); choosing a gift
-  // happens in the bag.
-  const giftLines: ReactNode[] = toBagGiftData(gifts.views, money)
-    .filter((gift) => gift.kind !== "choose")
-    .map((gift) => <SapilGiftRow key={gift.key} gift={gift} size="summary" />);
+  // Gifts as summary lines, the same row as the bag and drawer (owner, 2026-12-11). A gift still to
+  // choose is asked for here too, in the bag's own row: a silent checkout let a shopper pay without
+  // choosing it (2026-12-20, both brands ask at checkout).
+  const giftLines: ReactNode[] = toBagGiftData(gifts.views, money).map((gift) => (
+    <SapilGiftRow key={gift.key} gift={gift} size="summary" />
+  ));
 
   const estimate = session?.totalsEstimate;
   // The checkout session's own quote wins over the cart's stored one.

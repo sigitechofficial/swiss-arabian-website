@@ -148,7 +148,8 @@ describe("the free gift line (owner 2026-12-17: drawn like Delivery; the shopper
 
   // Owner 2026-12-19 (SA dev bag): one gift to choose showed three prompts — this line, the gift
   // offer's own goal ("Free gift · Choose your free gift.") and the box under the items.
-  it.each(["drawer", "cart"] as const)("%s: a gift to choose is asked for once, never again as its offer's goal", (surface) => {
+  // Checkout too (owner 2026-12-20: checkout still drew the old box for a gift to choose).
+  it.each(["drawer", "cart", "checkout"] as const)("%s: a gift to choose is asked for once, never again as its offer's goal", (surface) => {
     api.data = readApplicablePromotions({
       offers: [],
       freeDelivery: inProgress,

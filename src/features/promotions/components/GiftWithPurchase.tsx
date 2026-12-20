@@ -1,6 +1,8 @@
 "use client";
 
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
+import { useShopHasOwnText } from "@/lib/i18n/ShopLocaleProvider";
+import { GiftGoal } from "./GiftGoal";
 import { useGiftAwards } from "../hooks/useGiftAwards";
 import { useGiftChoiceStore } from "../giftChoiceStore";
 import type { PromotionSnapshotV1 } from "../types/promotions";
@@ -17,11 +19,8 @@ import {
   cartHint,
   promoGifts,
   promoGiftsAwarded,
-  promoGiftsChoose,
   promoGiftsDrawer,
   promoGiftsGutter,
-  promoGiftsPrompt,
-  promoGiftsTitle,
 } from "@/styles/cartChrome";
 
 export function GiftWithPurchase({
@@ -39,12 +38,14 @@ export function GiftWithPurchase({
   /** The bag drawer gets compact gift rows. */
   surface?: "page" | "drawer";
   /**
-   * Its own "A free gift is waiting" box. The bag drawer and bag page leave it out: the offer rail at
-   * the top of the bag is their one prompt for a gift still to choose (owner 2026-12-19).
+   * Ask for a gift still to choose here, in the offer rail's gift row. Surfaces with the offer rail
+   * (bag drawer, bag page, checkout) leave it out: the rail is their one prompt (owner 2026-12-19); a
+   * surface without it (the assistant's bag) asks here, in the same row (2026-12-20).
    */
   chooser?: boolean;
 }) {
   const t = useShopCopy();
+  const hasOwn = useShopHasOwnText();
   const { awards, catalog } = useGiftAwards(snapshot, currency);
 
   if (!awards.length) return null;
@@ -66,17 +67,13 @@ export function GiftWithPurchase({
         if (awaitingGiftChoice(award)) {
           if (!chooser) return null;
           return (
-            <div className={`${promoGiftsPrompt} ${gutter}`} key={key}>
-              <p className={promoGiftsTitle}>{t("promotions.gift.waiting")}</p>
-              <button
-                type="button"
-                className={promoGiftsChoose}
-                onClick={() =>
-                  useGiftChoiceStore.getState().open(giftAwardCode(award))
-                }
-              >
-                {t("promotions.gift.choose")}
-              </button>
+            <div className={gutter} key={key} data-gift-goal="">
+              <GiftGoal
+                names={[]}
+                choose={() => useGiftChoiceStore.getState().open(giftAwardCode(award))}
+                t={t}
+                hasOwn={hasOwn}
+              />
             </div>
           );
         }

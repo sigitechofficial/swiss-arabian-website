@@ -11,7 +11,7 @@ import { useApplicablePromotions } from "../hooks/useApplicablePromotions";
 import type { ProgressMark, ProgressRailLine } from "../types/promotions";
 import { usePromotionProgressTracking } from "../hooks/usePromotionProgressTracking";
 import { compactProgressView, goalPrimary, railTrack, rewardFill } from "../utils/progressView";
-import { BagGoalFrame } from "./BagGoalFrame";
+import { GiftGoal } from "./GiftGoal";
 import { PromotionUnlockNote } from "./PromotionUnlockNote";
 import { useMarketCurrency } from "@/features/markets/hooks/useMarketCurrency";
 import { formatMoney } from "@/lib/format/money";
@@ -61,7 +61,9 @@ export function PromotionProgressRail({
   // The gift the shopper still has to choose (the offer's "Customer chooses" setting). The chooser
   // belongs to the bag: checkout only says what the gift is. Swapping a chosen gift is the gift row's
   // "Change gift", next to it like Remove on other lines (owner 2026-12-17), never this line as well.
-  const choose = surface === "checkout" ? undefined : giftViews.find((view) => view.kind === "choose")?.open;
+  // Every surface asks in this one row, checkout included: the gift chooser is mounted there too
+  // (CheckoutShell), and the row turns into "Free gift unlocked" in the same place once chosen.
+  const choose = giftViews.find((view) => view.kind === "choose")?.open;
   // A gift waits to be chosen: its offer's goal is met, and the bag's gift line (checkout: the gift
   // section) asks for it, so the offer is never shown as a goal as well.
   const giftToChoose = giftViews.some((view) => view.kind === "choose");
@@ -607,64 +609,4 @@ function RewardMarkIcon({ type, done }: { type?: string; done: boolean }) {
   return null;
 }
 
-/**
- * The bag's free gift, like the other goals: it names the gift, or opens the choices while one is still to be chosen.
- * A chosen gift is changed from its own row (UAE-G1179: the bag showed "Change gift" here and on the row).
- */
-function GiftGoal({
-  names,
-  choose,
-  t,
-  hasOwn,
-}: {
-  names: string[];
-  choose: (() => void) | null;
-  t: ReturnType<typeof useShopCopy>;
-  hasOwn: ReturnType<typeof useShopHasOwnText>;
-}) {
-  return (
-    <BagGoalFrame icon="gift" label={t("promo.tag.gift")}>
-      <p className="m-0 font-sans text-label leading-[18px] text-[var(--ink)]">
-        {!choose && names.length > 0 ? <GiftUnlockedLine t={t} hasOwn={hasOwn} names={names} /> : t("promotions.gift.waiting")}
-      </p>
-      {choose ? (
-        <button
-          type="button"
-          onClick={choose}
-          className="-mb-2 inline-flex min-h-11 cursor-pointer items-center gap-1 border-0 bg-transparent p-0 font-sans text-label font-semibold text-copper underline underline-offset-4"
-        >
-          {t("promotions.gift.choose")}
-          <ChevronRight size={14} className="shrink-0 rtl:-scale-x-100" aria-hidden="true" />
-        </button>
-      ) : null}
-    </BagGoalFrame>
-  );
-}
-
-/**
- * "Free gift unlocked: {name}" where the page's language has that sentence; otherwise its own plain
- * sentence, whole, with the gift's name on its own line, never an Arabic name inside English (B15-2).
- */
-export function GiftUnlockedLine({
-  t,
-  hasOwn,
-  names,
-}: {
-  t: ReturnType<typeof useShopCopy>;
-  hasOwn: ReturnType<typeof useShopHasOwnText>;
-  names: string[];
-}) {
-  const name = names.join(", ");
-  const key = firstOwnText(hasOwn, ["promotions.gift.unlockedNamed", "promotions.gift.waiting"] as const);
-  if (key === "promotions.gift.unlockedNamed") {
-    return <span className="min-w-0">{t(key, { name })}</span>;
-  }
-  return (
-    <span className="min-w-0">
-      {t(key)}
-      <span className="block font-normal text-[var(--ink-2)]" data-gift-name="">
-        {name}
-      </span>
-    </span>
-  );
-}
+export { GiftUnlockedLine } from "./GiftGoal";

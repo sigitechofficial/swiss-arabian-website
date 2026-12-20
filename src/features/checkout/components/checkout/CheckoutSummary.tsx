@@ -184,7 +184,8 @@ export function CheckoutSummary({
             </article>
           );
         })}
-        <GiftWithPurchase snapshot={promoSnapshot} currency={currency} selectable={false} />
+        {/* A gift still to choose is asked for in the offer rail below, as in the bag (one prompt, one design). */}
+        <GiftWithPurchase snapshot={promoSnapshot} currency={currency} selectable={false} chooser={false} />
       </div>
       </ScrollMoreList>
       {subtotal != null && subtotal > 0 ? (

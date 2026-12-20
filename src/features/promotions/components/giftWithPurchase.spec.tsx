@@ -241,6 +241,33 @@ describe("gift with purchase", () => {
     expect(container.textContent).toBe("");
   });
 
+  // Owner 2026-12-20 (SA dev checkout): a gift to choose drew the old cream box with a filled pill; every
+  // surface now asks in the offer rail's gift row (circled icon, GIFT, "Choose your free gift").
+  it("asks for a gift to choose in the gift row, never the old box", async () => {
+    const promo = snapshot({
+      gifts: [
+        {
+          type: "CUSTOMER_CHOICE",
+          promotionCode: "GWP-CHOICE",
+          status: null,
+          message: null,
+          giftItems: [],
+          choices: [{ sku: "SAMPLE-A", quantity: 1, name: "Rose Sample", imageUrl: "/rose.jpg" }],
+        },
+      ],
+    });
+    useCartStore.setState({ promotions: promo, cartId: "cart-1" });
+    const { container } = render(<GiftWithPurchase currency="AED" snapshot={promo} surface="drawer" />);
+    const row = container.querySelector("[data-gift-goal]")!;
+    expect(row).not.toBeNull();
+    expect(row.querySelector(".rounded-full[aria-hidden=true]")).not.toBeNull();
+    expect(row.textContent).toContain("A free gift is waiting");
+    const choose = screen.getByRole("button", { name: "Choose your free gift" });
+    expect(choose.className).not.toMatch(/bg-\[#8c4435\]/);
+    await userEvent.click(choose);
+    expect(useGiftChoiceStore.getState().openCode).toBe("GWP-CHOICE");
+  });
+
   it("prices the gift at zero and leaves discount totals unchanged", () => {
     const promo = snapshot({
       gifts: [
