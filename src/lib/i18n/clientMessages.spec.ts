@@ -35,8 +35,9 @@ describe("hasOwnText with the browser's messages (user, 2026-12-15)", () => {
     const sent = await loadClientMessages("ar");
     expect(hasOwnText("ar", sent, "promotions.qualify.freeShippingUnlocked")).toBe(true);
     // A text still waiting for its translation (the owner's list) has no text of its own.
+    // The list may be empty once every text is translated (French site, 2026-12-20): then there is
+    // nothing waiting to check.
     const waiting = pendingList.fr.site;
-    expect(waiting.length).toBeGreaterThan(0);
     const french = await loadClientMessages("fr");
     for (const key of waiting) expect(hasOwnText("fr", french, key), key).toBe(false);
   });

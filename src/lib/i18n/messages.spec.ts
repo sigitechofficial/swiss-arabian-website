@@ -91,7 +91,7 @@ describe("loading and formatting", () => {
     const waiting = Object.entries(PENDING).flatMap(([locale, files]) =>
       (files.site ?? []).map((key) => ({ locale, key })),
     );
-    expect(waiting.length).toBeGreaterThan(0);
+    // The lists may be empty once every text is translated (2026-12-20): then nothing waits.
     for (const { locale, key } of waiting) {
       expect((await loadMessages(locale))[key], `${locale}: ${key}`).toEqual(english[key]);
     }
