@@ -93,6 +93,11 @@ const nextConfig = (phase: string): NextConfig => ({
     "uae.swissarabian.com",
     "barbra-beneficent-jannette.ngrok-free.dev",
     "unprolifically-unsuggestible-zackary.ngrok-free.dev",
+    // This machine's tunnel names for phone testing (see isLoopbackHost).
+    ...(process.env.NEXT_PUBLIC_LOCAL_DEV_HOSTS ?? "")
+      .split(",")
+      .map((host) => host.trim())
+      .filter(Boolean),
   ],
   // Stripe Elements renders in a js.stripe.com iframe and fetches our brand
   // font cross-origin, which browsers only allow with a CORS header.
