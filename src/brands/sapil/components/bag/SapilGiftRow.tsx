@@ -25,9 +25,11 @@ export function SapilGiftRow({ gift, size = "bag" }: { gift: SapilBagGiftData; s
   }
   if (gift.kind === "choose") {
     return (
-      <div className="flex items-center justify-between gap-[12px] my-[12px] py-[12px] px-[14px] rounded-[14px] bg-sapil-p-mint">
-        <b className="text-[14px] font-[600]">{t("bag.giftWaiting")}</b>
-        <button type="button" onClick={gift.onChoose} className={cx(buttonClass("add"), "!h-[36px]")}>
+      // Wraps instead of squeezing: on a narrow summary the button drops under the line, its text on one
+      // line (2026-12-20, Sapil checkout at 375: "Choose your free gift" broke out of the 36px button).
+      <div className="flex flex-wrap items-center justify-between gap-[12px] my-[12px] py-[12px] px-[14px] rounded-[14px] bg-sapil-p-mint">
+        <b className="min-w-0 text-[14px] font-[600]">{t("bag.giftWaiting")}</b>
+        <button type="button" onClick={gift.onChoose} className={cx(buttonClass("add"), "!h-[36px] shrink-0 whitespace-nowrap")}>
           {t("bag.giftChoose")}
         </button>
       </div>

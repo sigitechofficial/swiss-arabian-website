@@ -321,9 +321,11 @@ export function SapilCheckoutPage() {
   // Gifts as summary lines, the same row as the bag and drawer (owner, 2026-12-11). A gift still to
   // choose is asked for here too, in the bag's own row: a silent checkout let a shopper pay without
   // choosing it (2026-12-20, both brands ask at checkout).
-  const giftLines: ReactNode[] = toBagGiftData(gifts.views, money).map((gift) => (
-    <SapilGiftRow key={gift.key} gift={gift} size="summary" />
-  ));
+  const giftData = toBagGiftData(gifts.views, money);
+  const giftLines: ReactNode[] = giftData.map((gift) => <SapilGiftRow key={gift.key} gift={gift} size="summary" />);
+  // On phones the summary folds behind its toggle: a gift still to choose is asked for under the toggle
+  // too, so it is never hidden (2026-12-20, both brands).
+  const giftToChoose = giftData.find((gift) => gift.kind === "choose");
 
   const estimate = session?.totalsEstimate;
   // The checkout session's own quote wins over the cart's stored one.
@@ -504,6 +506,11 @@ export function SapilCheckoutPage() {
       <CheckoutTop />
       <Wrap className="grid grid-cols-[minmax(0,1.4fr)_minmax(280px,440px)] gap-[clamp(28px,4vw,48px)] items-start pb-[88px] max-900:flex max-900:flex-col max-900:items-stretch max-900:gap-[16px] max-900:pb-[56px]">
         <SummaryToggle open={f.summaryOpen} onToggle={() => f.setSummaryOpen((open) => !open)} total={payableText} />
+        {!f.summaryOpen && giftToChoose ? (
+          <div className="hidden max-900:block order-[-1]" data-summary-gift="">
+            <SapilGiftRow gift={giftToChoose} size="summary" />
+          </div>
+        ) : null}
         <div className="min-w-0 max-900:order-3">
           <GooglePlacesProvider>
             <form id={CHECKOUT_FORM_ID} noValidate onSubmit={onSubmit} className="flex flex-col gap-[20px]">
