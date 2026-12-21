@@ -1884,6 +1884,30 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/storefront/customer/account-deletion": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Can I delete my account now?
+         * @description My Account -> Delete account. `canDelete` false while anything of the shopper is still open, with the open kinds and how many: orders, returns, refunds, exchanges, cancellations, subscriptions, employeeLink. The account page words each kind.
+         */
+        get: operations["StorefrontCustomerAccountController_accountDeletionCheck"];
+        put?: never;
+        /**
+         * Delete my account (irreversible)
+         * @description The shop's anonymisation (UAE-G672) on the shopper's own request: name, email, phones, addresses, saved cards, sign-in methods and sessions are cleared or removed; orders, money, loyalty and sales history stay with the anonymous id. Body `{ confirm: true }`. 409 ACCOUNT_DELETION_BLOCKED with `blockers` while anything is open. Audited as the customer's own action.
+         */
+        post: operations["StorefrontCustomerAccountController_deleteMyAccount"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/storefront/customer/addresses": {
         parameters: {
             query?: never;
@@ -5881,6 +5905,13 @@ export interface components {
             /** @enum {string} */
             usage?: "PRIMARY" | "SHIPPING" | "BILLING" | "WHATSAPP" | "OTHER";
         };
+        DeleteMyAccountDto: {
+            /**
+             * @description Must be true: the shopper confirmed in the account page.
+             * @enum {boolean}
+             */
+            confirm: true;
+        };
         EarlyAccessItemDto: {
             /** Format: date-time */
             earlyAccessFrom: string;
@@ -6639,6 +6670,32 @@ export interface components {
             returnUrl?: string;
             /** @example URD1 */
             zoneCode: string;
+        };
+        StorefrontAccountDeletedDto: {
+            /**
+             * Format: date-time
+             * @description When the account was anonymised (ISO 8601, UTC).
+             */
+            anonymizedAt: string;
+            /** @enum {boolean} */
+            deleted: true;
+        };
+        StorefrontAccountDeletionBlockerDto: {
+            /** @description How many of this kind are open. */
+            count: number;
+            /** @description The kind of open record. The account page words each kind. */
+            kind: components["schemas"]["StorefrontAccountDeletionBlockerKind"];
+        };
+        /**
+         * @description The kind of open record. The account page words each kind.
+         * @enum {string}
+         */
+        StorefrontAccountDeletionBlockerKind: "orders" | "returns" | "refunds" | "exchanges" | "cancellations" | "subscriptions" | "employeeLink";
+        StorefrontAccountDeletionCheckDto: {
+            /** @description What is still open, by kind; empty when canDelete is true. */
+            blockers: components["schemas"]["StorefrontAccountDeletionBlockerDto"][];
+            /** @description True when nothing of the shopper is open (blockers is empty). */
+            canDelete: boolean;
         };
         StorefrontAcquisitionDto: Record<string, never>;
         StorefrontAddWishlistItemDto: {
@@ -13094,6 +13151,48 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    StorefrontCustomerAccountController_accountDeletionCheck: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StorefrontAccountDeletionCheckDto"];
+                };
+            };
+        };
+    };
+    StorefrontCustomerAccountController_deleteMyAccount: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DeleteMyAccountDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StorefrontAccountDeletedDto"];
+                };
             };
         };
     };

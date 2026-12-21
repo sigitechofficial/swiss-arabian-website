@@ -1093,6 +1093,21 @@
         ],
         "type": "object"
       },
+      "DeleteMyAccountDto": {
+        "properties": {
+          "confirm": {
+            "description": "Must be true: the shopper confirmed in the account page.",
+            "enum": [
+              true
+            ],
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "confirm"
+        ],
+        "type": "object"
+      },
       "EarlyAccessItemDto": {
         "properties": {
           "earlyAccessFrom": {
@@ -3169,6 +3184,81 @@
           "recurringUseAccepted",
           "consentTextVersion",
           "consentTextHash"
+        ],
+        "type": "object"
+      },
+      "StorefrontAccountDeletedDto": {
+        "properties": {
+          "anonymizedAt": {
+            "description": "When the account was anonymised (ISO 8601, UTC).",
+            "format": "date-time",
+            "type": "string"
+          },
+          "deleted": {
+            "enum": [
+              true
+            ],
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "deleted",
+          "anonymizedAt"
+        ],
+        "type": "object"
+      },
+      "StorefrontAccountDeletionBlockerDto": {
+        "properties": {
+          "count": {
+            "description": "How many of this kind are open.",
+            "minimum": 1,
+            "type": "number"
+          },
+          "kind": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/StorefrontAccountDeletionBlockerKind"
+              }
+            ],
+            "description": "The kind of open record. The account page words each kind."
+          }
+        },
+        "required": [
+          "kind",
+          "count"
+        ],
+        "type": "object"
+      },
+      "StorefrontAccountDeletionBlockerKind": {
+        "description": "The kind of open record. The account page words each kind.",
+        "enum": [
+          "orders",
+          "returns",
+          "refunds",
+          "exchanges",
+          "cancellations",
+          "subscriptions",
+          "employeeLink"
+        ],
+        "type": "string"
+      },
+      "StorefrontAccountDeletionCheckDto": {
+        "properties": {
+          "blockers": {
+            "description": "What is still open, by kind; empty when canDelete is true.",
+            "items": {
+              "$ref": "#/components/schemas/StorefrontAccountDeletionBlockerDto"
+            },
+            "type": "array"
+          },
+          "canDelete": {
+            "description": "True when nothing of the shopper is open (blockers is empty).",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "canDelete",
+          "blockers"
         ],
         "type": "object"
       },
@@ -23121,6 +23211,76 @@
         "summary": "Get published global CMS region (announcement-bar / footer)",
         "tags": [
           "Storefront Content"
+        ]
+      }
+    },
+    "/storefront/customer/account-deletion": {
+      "get": {
+        "description": "My Account -> Delete account. `canDelete` false while anything of the shopper is still open, with the open kinds and how many: orders, returns, refunds, exchanges, cancellations, subscriptions, employeeLink. The account page words each kind.",
+        "operationId": "StorefrontCustomerAccountController_accountDeletionCheck",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StorefrontAccountDeletionCheckDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "customer-bearer": []
+          },
+          {
+            "customer-bearer": []
+          }
+        ],
+        "summary": "Can I delete my account now?",
+        "tags": [
+          "Storefront — Customer"
+        ]
+      },
+      "post": {
+        "description": "The shop's anonymisation (UAE-G672) on the shopper's own request: name, email, phones, addresses, saved cards, sign-in methods and sessions are cleared or removed; orders, money, loyalty and sales history stay with the anonymous id. Body `{ confirm: true }`. 409 ACCOUNT_DELETION_BLOCKED with `blockers` while anything is open. Audited as the customer's own action.",
+        "operationId": "StorefrontCustomerAccountController_deleteMyAccount",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DeleteMyAccountDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StorefrontAccountDeletedDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "customer-bearer": []
+          },
+          {
+            "customer-bearer": []
+          }
+        ],
+        "summary": "Delete my account (irreversible)",
+        "tags": [
+          "Storefront — Customer"
         ]
       }
     },
