@@ -3,10 +3,8 @@
 import { useState } from "react";
 import type { ProductSummary } from "@/features/catalog/types/product";
 import { useAddToCart } from "@/features/cart";
-import { lineFullNote, lineRoom } from "@/features/cart/utils/lineLimit";
-import { cartLineForProduct } from "@/features/catalog/hooks/useProductDetailPage";
-import { useMarketMerchSettings } from "@/features/markets/hooks/useMarketMerchSettings";
-import { useCartStore } from "@/stores/useCartStore";
+import { useBagLineRoom } from "@/features/cart/hooks/useBagLineRoom";
+import { lineFullNote } from "@/features/cart/utils/lineLimit";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import {
   cardAddButton,
@@ -27,11 +25,9 @@ export function AddToBagButton({
   const copy = useShopCopy();
   const { addToCart } = useAddToCart();
   const [pressed, setPressed] = useState(false);
-  const { maxQuantityPerLine } = useMarketMerchSettings();
-  const cartLine = useCartStore((state) => cartLineForProduct(state.lines, product));
   // The bag line already holds its limit (the market's per-order limit, or every unit in stock):
   // the button is off and says why, so a shopper is stopped before the bag refuses (owner, 2026-12-21).
-  const room = lineRoom(cartLine, maxQuantityPerLine);
+  const room = useBagLineRoom(product);
   const fullNote = lineFullNote(room, copy);
 
   return (

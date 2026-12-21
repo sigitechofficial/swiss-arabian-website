@@ -6,9 +6,6 @@ import { AddToBagButton } from "./AddToBagButton";
 
 const addToCart = vi.hoisted(() => vi.fn());
 vi.mock("@/features/cart", () => ({ useAddToCart: () => ({ addToCart }) }));
-vi.mock("@/features/markets/hooks/useMarketMerchSettings", () => ({
-  useMarketMerchSettings: () => ({ maxQuantityPerLine: 9, isLoading: false }),
-}));
 
 const product = {
   id: "p1",
@@ -22,7 +19,7 @@ const product = {
 
 function bagWith(quantity: number) {
   useCartStore.setState({
-    lines: [{ variantId: "v1", slug: "shaghaf-oud", quantity, title: "SHAGHAF OUD" } as never],
+    lines: [{ variantId: "v1", slug: "shaghaf-oud", quantity, maxQuantity: 9, limitedBy: "LINE_LIMIT", title: "SHAGHAF OUD" } as never],
   });
 }
 

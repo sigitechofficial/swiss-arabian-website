@@ -65,3 +65,15 @@ export function lineFullNote(
     ? t("cart.lineLimitInBag", { count: room.limit })
     : t("cart.stockLimitNote", { count: room.limit });
 }
+
+/** The bag line of a product: by variant, SKU or slug. */
+export function cartLineForProduct(
+  lines: CartLine[],
+  product: { variantId?: string | null; sku?: string | null; slug?: string | null },
+): CartLine | undefined {
+  const keys = [product.variantId, product.sku, product.slug].filter((key): key is string =>
+    Boolean(key?.trim()),
+  );
+  return lines.find((line) => keys.includes(line.variantId) || (Boolean(product.slug) && line.slug === product.slug));
+}
+
