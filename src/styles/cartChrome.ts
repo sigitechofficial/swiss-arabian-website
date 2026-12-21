@@ -435,7 +435,7 @@ export const giftChoiceSelect =
 
 /** "Not now": the sheet's footer button, an outline pill (full width on phones, as "Apply filters"). */
 export const giftChoiceLater =
-  "mx-auto flex min-h-12 w-full max-w-[320px] cursor-pointer items-center justify-center rounded-full border border-solid border-[var(--ink,#1a1512)] bg-transparent px-6 text-label! font-semibold! tracking-[0.08em] text-[var(--ink,#1a1512)] uppercase hover:bg-[rgba(33,33,33,0.05)] max-[599px]:max-w-none";
+  "mx-auto flex min-h-12 w-full max-w-[320px] cursor-pointer items-center justify-center rounded-full border border-solid border-current bg-transparent px-6 text-label! font-semibold! tracking-[0.08em] text-[var(--ink,#1a1512)] uppercase hover:bg-[rgba(33,33,33,0.05)] max-[599px]:max-w-none";
 
 export const promoMarks =
   "m-0 mb-2.5 flex list-none gap-2 overflow-x-auto p-0";
