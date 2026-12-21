@@ -687,7 +687,14 @@ function FlowSummary({ flow }: { flow: AfterSalesFlow }) {
         )}
         {kind === "return" && flow.returnEstimate.data && !flow.returnEstimate.empty ? <ReturnMoney flow={flow} /> : null}
         {kind === "exchange" && flow.exchangeEstimate.data && !flow.exchangeEstimate.empty ? <ExchangeMoney flow={flow} /> : null}
-        {flow.estimateError ? <p className={`${hint} text-[#8c3a2b]`}>{flow.estimateError}</p> : null}
+        {flow.estimateError ? (
+          <div role="alert">
+            <p className={`${hint} text-[#8c3a2b]`}>{flow.estimateError}</p>
+            <button type="button" onClick={flow.retryEstimate} className="mt-1 cursor-pointer text-label font-semibold underline underline-offset-4">
+              {t("tryAgain")}
+            </button>
+          </div>
+        ) : null}
         {(kind === "return" ? flow.returnEstimate.updating : flow.exchangeEstimate.updating) ? (
           <p className={hint} role="status">
             {t("afterSales.flow.summary.updating")}

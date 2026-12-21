@@ -580,7 +580,14 @@ function FlowSummary({ flow }: { flow: AfterSalesFlow }) {
       {kind === "exchange" && flow.exchangeEstimate.data && !flow.exchangeEstimate.empty ? (
         <ExchangeMoney flow={flow} money={(amount) => money(Number(amount), flow.exchangeEstimate.data!.currencyCode)} />
       ) : null}
-      {flow.estimateError ? <p className="text-[13px] text-sapil-sale mt-[8px]">{flow.estimateError}</p> : null}
+      {flow.estimateError ? (
+        <div role="alert" className="mt-[8px]">
+          <p className="text-[13px] text-sapil-sale">{flow.estimateError}</p>
+          <button type="button" onClick={flow.retryEstimate} className="mt-[4px] cursor-pointer text-[13px] font-semibold text-sapil-ink underline underline-offset-4">
+            {t("tryAgain")}
+          </button>
+        </div>
+      ) : null}
       {(kind === "return" ? flow.returnEstimate.updating : flow.exchangeEstimate.updating) ? (
         <p className="text-[13px] text-sapil-muted mt-[8px]" role="status">
           {t("afterSales.flow.summary.updating")}

@@ -351,6 +351,8 @@ export function useAfterSalesFlow({
       (draft.kind === "return" ? returnEstimate.error : exchangeEstimate.error)
         ? afterSalesErrorMessage(draft.kind === "return" ? returnEstimate.error : exchangeEstimate.error, t)
         : null,
+    /** Asks for the estimate again after it failed (the panel's Try again). */
+    retryEstimate: () => void (draft.kind === "return" ? returnEstimate : exchangeEstimate).refetch(),
     submit,
     submitting,
     submitError,
