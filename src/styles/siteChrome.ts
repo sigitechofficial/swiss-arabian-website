@@ -1,4 +1,5 @@
 /** Tailwind stand-ins for the fixed header, mega menu, and footer. */
+import { productTile } from "./productCard";
 
 export const pageContainer =
   "mx-auto w-full max-w-[var(--chrome-content-max,1200px)] px-[var(--chrome-edge,1rem)] min-[1200px]:px-0";
@@ -88,10 +89,15 @@ export const iconBtn =
 export const navStartSearch = "hidden max-[1200px]:inline-grid";
 
 export const brandLink =
-  "me-auto inline-flex min-w-0 items-center justify-self-start overflow-visible bg-transparent no-underline max-[1200px]:col-start-2 max-[1200px]:m-0 max-[1200px]:justify-self-center [&_img]:block [&_img]:h-auto [&_img]:max-h-[40px] [&_img]:w-auto [&_img]:max-w-[min(160px,100%)] [&_img]:origin-center [&_img]:bg-transparent [&_img]:object-contain [&_img]:transition-transform [&_img]:duration-[0.45s] [&_img]:ease-[cubic-bezier(0.22,1,0.36,1)] [&_img]:[transform:translateZ(0)_scale(1)] max-[767px]:[&_img]:max-h-8 max-[767px]:[&_img]:max-w-[min(120px,40vw)] max-[1200px]:[&_img]:max-h-8 max-[1200px]:[&_img]:max-w-[min(128px,42vw)]";
+  "me-auto inline-flex min-w-0 items-center justify-self-start overflow-visible bg-transparent no-underline max-[1200px]:col-start-2 max-[1200px]:m-0 max-[1200px]:justify-self-center [&_img]:block [&_img]:h-auto [&_img]:max-h-[40px] [&_img]:w-auto [&_img]:max-w-[min(160px,100%)] [&_img]:bg-transparent [&_img]:object-contain max-[767px]:[&_img]:max-h-8 max-[767px]:[&_img]:max-w-[min(120px,40vw)] max-[1200px]:[&_img]:max-h-8 max-[1200px]:[&_img]:max-w-[min(128px,42vw)]";
 
+/**
+ * Centred logo (the "minimal" header). Desktop: up to 72px tall (owner, 2026-12-18: "increase the
+ * size of logo a bit in a way that header size remains the same"; it was 58px). The logo row is
+ * 92px with 8px padding, so 72px fits without the header growing.
+ */
 export const brandLinkMinimal =
-  "min-[1201px]:col-start-2 min-[1201px]:m-0 min-[1201px]:justify-self-center min-[1201px]:[&_img]:max-h-[58px]";
+  "min-[1201px]:col-start-2 min-[1201px]:m-0 min-[1201px]:justify-self-center min-[1201px]:[&_img]:max-h-[72px]";
 
 export const brandWordmark =
   "w-auto items-baseline font-['Cormorant_Garamond',Georgia,serif] text-[clamp(1.45rem,2.4vw,1.9rem)]! leading-none font-semibold! tracking-[0.34em]! text-[#4c1d0d]! uppercase whitespace-nowrap pl-[0.34em]";
@@ -121,7 +127,7 @@ export const bagCountInButton = "top-1 inset-e-1";
 export const bagCountOnTool = "top-[-7px] inset-e-[-8px] leading-none";
 
 export const navTool =
-  "inline-flex min-w-[58px] cursor-pointer flex-col items-center justify-center gap-[0.22rem] overflow-visible border-0 bg-transparent px-[0.4rem] py-[0.15rem] text-caption! leading-none font-normal! tracking-[0.08em] text-[#241f1b]! uppercase no-underline [font-family:inherit]! max-[1200px]:min-w-0 max-[1200px]:gap-0 max-[1200px]:px-[5px] max-[767px]:min-h-[44px] max-[767px]:min-w-[44px] [&_svg]:block [&_svg]:size-[22px] [&_svg]:text-[#241f1b]";
+  "inline-flex min-w-[58px] cursor-pointer flex-col items-center justify-center gap-[0.22rem] overflow-visible border-0 bg-transparent px-[0.4rem] py-[0.15rem] text-micro! leading-none font-normal! tracking-[0.08em] text-[#241f1b]! uppercase no-underline [font-family:inherit]! max-[1200px]:min-w-0 max-[1200px]:gap-0 max-[1200px]:px-[5px] max-[767px]:min-h-[44px] max-[767px]:min-w-[44px] [&_svg]:block [&_svg]:size-[22px] [&_svg]:text-[#241f1b]";
 
 /**
  * Account and wishlist step out of the phone header when it has no room (UAE-G873: at 200% text the
@@ -131,7 +137,7 @@ export const navTool =
 export const navToolOptional = "@max-[20rem]/navshell:hidden";
 
 export const navToolLabel =
-  "text-caption leading-none font-normal tracking-[0.08em] uppercase max-[1200px]:hidden";
+  "text-micro leading-none font-normal tracking-[0.08em] uppercase max-[1200px]:hidden";
 
 export const navToolIcon =
   "relative inline-flex size-6 items-center justify-center overflow-visible";
@@ -145,7 +151,7 @@ export const navSearchMinimal =
   "min-[1201px]:col-start-1 min-[1201px]:justify-self-start";
 
 export const navSearchField =
-  "inline-flex min-h-[42px] w-[min(42vw,420px)] cursor-text items-center gap-[0.55rem] overflow-visible rounded-full border border-[#d4c7b2] bg-white px-[1.05rem] py-[0.35rem] text-caption text-[#6f6152] origin-left [transform:translateZ(0)_scale(1)] [backface-visibility:hidden] transition-transform duration-[0.45s] ease-[cubic-bezier(0.22,1,0.36,1)] hover:border-copper hover:text-[#241f1b] focus-within:border-copper focus-within:text-[#241f1b] motion-reduce:transform-none motion-reduce:transition-none [&_input]:min-h-[1.4em] [&_input]:min-w-0 [&_input]:flex-1 [&_input]:appearance-none [&_input]:border-0 [&_input]:bg-transparent [&_input]:p-0 [&_input]:text-caption [&_input]:leading-[1.4] [&_input]:text-inherit [&_input]:shadow-none [&_input]:outline-none [&_input]:[font:inherit] [&_input]:focus:border-0 [&_input]:focus:shadow-none [&_input]:placeholder:text-[#9a8d7c] [&_svg]:shrink-0 [&_svg]:text-[#241f1b]";
+  "inline-flex min-h-[42px] w-[min(42vw,420px)] cursor-text items-center gap-[0.55rem] overflow-visible rounded-full border border-[#d4c7b2] bg-white px-[1.05rem] py-[0.35rem] text-micro text-[#6f6152] origin-left [transform:translateZ(0)_scale(1)] [backface-visibility:hidden] transition-transform duration-[0.45s] ease-[cubic-bezier(0.22,1,0.36,1)] hover:border-copper hover:text-[#241f1b] focus-within:border-copper focus-within:text-[#241f1b] motion-reduce:transform-none motion-reduce:transition-none [&_input]:min-h-[1.4em] [&_input]:min-w-0 [&_input]:flex-1 [&_input]:appearance-none [&_input]:border-0 [&_input]:bg-transparent [&_input]:p-0 [&_input]:text-micro [&_input]:leading-[1.4] [&_input]:text-inherit [&_input]:shadow-none [&_input]:outline-none [&_input]:[font:inherit] [&_input]:focus:border-0 [&_input]:focus:shadow-none [&_input]:placeholder:text-[#9a8d7c] [&_svg]:shrink-0 [&_svg]:text-[#241f1b]";
 
 /**
  * The "Shop by" chip row under the header, phones and tablets (NavbarShopBy, QA-62). One line that
@@ -170,14 +176,23 @@ export const primaryNav =
  * Desktop menu row. Its items come from the CMS, so their number and length vary: the row wraps
  * onto a second line instead of running past the edge (2026-12-11, Azure dev: Swiss Arabian's 10
  * items pushed "Home Fragrances" off the right edge at 1440px). The row may be wider than the page
- * content (up to 85rem, still inside the page edges) and the items spread across it with a small
- * minimum gap, so a full menu stays on one line at 1280px and up; wrapping is only the fallback.
+ * The row is the header's own content box (pageContainer, 1200px), so the menu starts under the
+ * search field and ends under Cart (owner, 2026-12-18: "things going out of view, search ended
+ * early, but menu items going further": a wider 85rem row let the menu run past both). The items
+ * spread edge to edge inside it with at least 16px between them (about 21px for Swiss Arabian at
+ * 11px; it was 43px across the wider row at 12px); wrapping is only the fallback.
+ *
+ * The header's small words (Account / Wishlist / Cart, the search field) are 10px (text-micro) and
+ * the menu items 11px (text-menu), the owner's choices on 2026-12-18 ("make it 2 points smaller",
+ * then "increase the menu font size by 1px"): exceptions to the 12px floor of the type scale,
+ * allowed in this file by the type-scale guard. Desktop only: phones and tablets
+ * show icons, and the phone menu keeps its own size.
  */
 export const primaryNavList =
-  "m-0 mx-auto flex list-none flex-wrap items-center justify-between gap-x-[0.6rem] gap-y-0 px-[var(--chrome-edge,1rem)] py-0 min-[1200px]:max-w-[min(100%,85rem)]";
+  `${pageContainer} m-0 flex list-none flex-wrap items-center justify-between gap-x-4 gap-y-0 py-0`;
 
 export const primaryNavLink =
-  "inline-block py-[0.85rem] font-[family-name:var(--font-sans)] text-caption! font-medium! tracking-[0.08em] whitespace-nowrap text-[#241f1b] uppercase no-underline transition-colors duration-300 hover:text-copper aria-[current=page]:text-copper group-data-[open]/nav:text-copper";
+  "inline-block py-[0.85rem] font-[family-name:var(--font-sans)] text-menu! font-medium! tracking-[0.08em] whitespace-nowrap text-[#241f1b] uppercase no-underline transition-colors duration-300 hover:text-copper aria-[current=page]:text-copper group-data-[open]/nav:text-copper";
 
 export const primaryNavLinkAccent = "text-copper";
 
@@ -212,10 +227,15 @@ export const megaProd =
   "group/prod flex min-w-0 flex-col text-inherit no-underline";
 
 export const megaProdMedia =
-  "mb-3 flex aspect-[4/5] items-center justify-center overflow-hidden rounded-[4px] bg-white [&_img]:size-full [&_img]:object-contain [&_img]:object-center [&_img]:transition-transform [&_img]:duration-[350ms] [&_img]:ease-linear group-hover/prod:[&_img]:-translate-y-1";
+  `${productTile} ` +
+  "mb-3 aspect-[4/5] [&_img]:transition-transform [&_img]:duration-[350ms] [&_img]:ease-linear group-hover/prod:[&_img]:-translate-y-1";
 
+/**
+ * Medium weight, and always two lines tall (owner, 2026-12-21): a name that wraps (ATTAR MUBAKHAR)
+ * pushed its price below its neighbours'; a longer one stops at two lines.
+ */
 export const megaProdName =
-  "text-body-sm font-semibold tracking-[0.01em] text-[#241f1b] transition-colors duration-200 group-hover/prod:text-copper";
+  "line-clamp-2 min-h-[2lh] text-body-sm font-medium tracking-[0.01em] text-[#241f1b] transition-colors duration-200 group-hover/prod:text-copper";
 
 export const megaProdMeta =
   "mt-[0.2rem] truncate text-caption text-[#8a7a68]";
@@ -273,14 +293,24 @@ export const mobileNavTrack =
 
 export const mobileNavPane = "h-full w-1/2 shrink-0";
 
+/**
+ * The menu panes scroll without a visible scrollbar (owner, 2026-12-18: "this scrollbar looks very
+ * bad"); phones already hide it, desktop browsers in a narrow window and tablets did not. Same
+ * rule as the search results list.
+ */
+const mobileNavScroll = "[scrollbar-width:none] [&::-webkit-scrollbar]:hidden";
+
 export const mobileNav =
-  "flex h-full flex-col overflow-y-auto overscroll-contain bg-[var(--cream)] px-[clamp(1.25rem,4vw,2rem)] pt-[max(0.5rem,env(safe-area-inset-top,0px))] pb-[max(1.5rem,env(safe-area-inset-bottom,0px))]";
+  `${mobileNavScroll} flex h-full flex-col overflow-y-auto overscroll-contain bg-[var(--cream)] px-[clamp(1.25rem,4vw,2rem)] pt-[max(0.5rem,env(safe-area-inset-top,0px))] pb-[max(1.5rem,env(safe-area-inset-bottom,0px))]`;
 
 export const mobileNavHead =
-  "sticky top-0 z-[1] -mx-[clamp(1.25rem,4vw,2rem)] mb-2 flex min-h-14 items-center justify-between bg-[var(--cream)] px-[clamp(1.25rem,4vw,2rem)]";
+  "sticky top-0 z-[1] -mx-[clamp(1.25rem,4vw,2rem)] mb-2 flex min-h-16 shrink-0 items-center gap-2 bg-[var(--cream)] px-[clamp(1.25rem,4vw,2rem)]";
 
-export const mobileNavClose =
-  "-me-2.5 inline-flex size-11 cursor-pointer items-center justify-center rounded-full border-0 bg-transparent p-0 text-[var(--ink)] hover:bg-[rgba(42,32,26,0.06)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-copper";
+/** The site's round close button: a light ring on the surface, the cross in the text colour (the sheets' close). */
+export const roundCloseButton =
+  "inline-flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-full border border-solid border-[var(--brand-line)] bg-[var(--brand-surface)] p-0 text-[var(--brand-ink)] hover:bg-[color-mix(in_srgb,var(--brand-ink)_8%,transparent)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-copper";
+
+export const mobileNavClose = roundCloseButton;
 
 export const mobileNavList = "m-0 flex list-none flex-col p-0 pb-4";
 
@@ -289,11 +319,11 @@ export const mobileNavLink =
 
 /** A category's own panel (the second pane of mobileNavTrack). */
 export const mobileNavPanel =
-  "flex h-full flex-col overflow-y-auto overscroll-contain bg-[var(--cream)] px-[clamp(1.25rem,4vw,2rem)] pb-[max(1.5rem,env(safe-area-inset-bottom,0px))]";
+  `${mobileNavScroll} flex h-full flex-col overflow-y-auto overscroll-contain bg-[var(--cream)] px-[clamp(1.25rem,4vw,2rem)] pb-[max(1.5rem,env(safe-area-inset-bottom,0px))]`;
 
-/** The search field at the top of the menu: opens the search screen. */
+/** The search field at the top of the menu, on one line with the close button (owner, 2026-12-17): opens the search screen. */
 export const mobileNavSearch =
-  "mt-1 mb-3 flex min-h-11 w-full cursor-pointer items-center gap-2.5 rounded-full border border-[var(--line)] bg-white px-4 text-start text-body-sm text-[var(--ink-2)] [&_svg]:size-4 [&_svg]:shrink-0";
+  "flex min-h-11 min-w-0 flex-1 cursor-pointer items-center gap-2.5 rounded-full border border-[var(--line)] bg-white px-4 text-start text-body-sm text-[var(--ink-2)] [&_svg]:size-4 [&_svg]:shrink-0";
 
 /** Log in · Create account, or Hello, name · My orders. */
 export const mobileNavAccount =
@@ -307,7 +337,7 @@ export const mobileNavFeatured =
   "mt-6 border-t border-[var(--line)] pt-5 [&_h4]:m-0 [&_h4]:mb-3 [&_h4]:text-caption [&_h4]:font-semibold [&_h4]:tracking-[0.1em] [&_h4]:uppercase";
 export const mobileNavFeaturedList = "m-0 grid list-none grid-cols-2 gap-3 p-0";
 export const mobileNavFeaturedItem =
-  "flex flex-col gap-1 text-[var(--ink)] no-underline [&_img]:aspect-square [&_img]:w-full [&_img]:rounded-md [&_img]:bg-white [&_img]:object-contain";
+  "flex flex-col gap-1 text-[var(--ink)] no-underline";
 
 export const mobileNavPanelHead =
   "sticky top-0 z-[1] -mx-[clamp(1.25rem,4vw,2rem)] mb-1 grid min-h-14 grid-cols-[2.75rem_1fr_2.75rem] items-center border-b border-[var(--line)] bg-[var(--cream)] px-[clamp(0.5rem,2vw,1rem)] pt-[env(safe-area-inset-top,0px)] [&_h3]:m-0 [&_h3]:text-center [&_h3]:text-label [&_h3]:font-semibold [&_h3]:tracking-[0.1em] [&_h3]:uppercase";
@@ -390,16 +420,6 @@ export const footerLegal =
 
 export const footerPayments =
   "m-0 flex list-none flex-wrap items-center justify-center gap-[0.45rem] p-0";
-
-/** No background here: each mark sets its own, so a brand colour is never overridden by white. */
-export const payMark =
-  "inline-flex h-[26px] min-w-[42px] items-center justify-center rounded px-[0.35rem] text-caption leading-none font-extrabold tracking-[0.04em] shadow-[0_0_0_1px_rgba(60,40,25,0.08)] [&_svg]:block [&_svg]:h-4 [&_svg]:w-10";
-
-export const payMarkAmex = "min-w-12 bg-[#006fcf] text-white";
-export const payMarkApple = "bg-white px-[0.2rem] text-[#111]";
-export const payMarkGpay = "min-w-14 bg-white px-1 [&_svg]:w-[52px]";
-export const payMarkMc = "min-w-10 bg-white p-0 [&_svg]:h-5 [&_svg]:w-[34px]";
-export const payMarkVisa = "bg-[#1a1f71] text-white italic tracking-[0.12em]";
 
 /** Desktop layouts for /lp navbar variants. Live storefront uses minimal, which is on the shell itself. */
 const navbarLayouts = [

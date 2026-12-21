@@ -20,6 +20,7 @@ import {
 } from "@/styles/checkoutChrome";
 import { ocEm, ocEyebrow, ocTitle } from "@/styles/shopChrome";
 import { subscriptionCheckoutOrderPresentation } from "../utils/subscriptionMonthlyTracker";
+import { formatMoney } from "@/lib/format/money";
 import { useMarketTimeZone } from "@/lib/storefront/MarketTimeZoneProvider";
 import { ForwardArrow } from "@/components/ui/ForwardArrow";
 
@@ -93,7 +94,7 @@ export function SubscriptionCheckoutSuccess({
         </div>
         <div>
           <dt>{t("subs.detail.monthlyTotal")}</dt>
-          <dd dir="ltr">{currencyCode} {monthlyTotal}</dd>
+          <dd dir="ltr">{formatMoney(monthlyTotal, currencyCode)}</dd>
         </div>
         {/* U10: four equal items (the shared grid has four columns), so no row is left half empty. */}
         <div>
@@ -107,7 +108,7 @@ export function SubscriptionCheckoutSuccess({
           <dt>{t("subs.success.nextPayment")}</dt>
           <dd>
             {billingLabel}
-            {nextBillingAt ? <span className="mt-1 block text-label font-normal" dir="ltr">{currencyCode} {nextChargeAmount || monthlyTotal}</span> : null}
+            {nextBillingAt ? <span className="mt-1 block text-label font-normal" dir="ltr">{formatMoney(nextChargeAmount || monthlyTotal, currencyCode)}</span> : null}
           </dd>
         </div>
       </dl>

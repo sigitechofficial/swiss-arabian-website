@@ -1,5 +1,6 @@
 "use client";
 
+import { offerButtonLabel } from "../types/offerDestination";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import {
   useEffect,
@@ -16,8 +17,9 @@ import type {
   DiscoveryOffer,
   PromotionDiscovery,
 } from "../types/discovery";
-import { badgeForProduct } from "../types/discovery";
+import { badgeForProduct, discoveryChrome } from "../types/discovery";
 import { trackPromotion } from "../utils/promotionAnalytics";
+import { SizedImage } from "@/components/ui/SizedImage";
 
 function OfferBody({
   offer,
@@ -82,7 +84,7 @@ function OfferBody({
               })
             }
           >
-            {offer.details.ctaLabel || t("promo.choosePieces")}
+            {offerButtonLabel(offer.destination, offer.details.ctaLabel, t)}
           </LocaleLink>
         ) : null}
       </div>
@@ -141,7 +143,7 @@ function Details({
             className="border border-current px-3 py-2 text-inherit no-underline"
             href={offer.destination.path}
           >
-            {offer.details.ctaLabel || t("promo.choosePieces")}
+            {offerButtonLabel(offer.destination, offer.details.ctaLabel, t)}
           </LocaleLink>
         </div>
       ) : null}
@@ -157,6 +159,7 @@ export function PromotionOfferHub({
   surface: string;
 }) {
   const t = useShopCopy();
+  const chrome = discoveryChrome(discovery.chrome, t);
   const [open, setOpen] = useState(false);
   const [details, setDetails] = useState<DiscoveryOffer | null>(null);
   const [showAll, setShowAll] = useState(false);
@@ -208,7 +211,7 @@ export function PromotionOfferHub({
               type="button"
               onClick={() => setOpen(false)}
             >
-              {discovery.chrome.close}
+              {chrome.close}
             </button>
             <h2 className="m-0 font-medium" id={titleId}>
               {discovery.entryLabel}
@@ -225,7 +228,7 @@ export function PromotionOfferHub({
                 surface={surface}
                 market={discovery.marketCode}
                 brand={discovery.brandCode}
-                chrome={discovery.chrome}
+                chrome={chrome}
                 onDetails={(offer) => {
                   setOpen(false);
                   setDetails(offer);
@@ -239,7 +242,7 @@ export function PromotionOfferHub({
                 surface={surface}
                 market={discovery.marketCode}
                 brand={discovery.brandCode}
-                chrome={discovery.chrome}
+                chrome={chrome}
                 onDetails={(next) => {
                   setOpen(false);
                   setDetails(next);
@@ -254,7 +257,7 @@ export function PromotionOfferHub({
                   onClick={() => setShowAll(true)}
                 >
                   {t("promo.viewAllBenefits", {
-                    label: discovery.chrome.viewAll,
+                    label: chrome.viewAll,
                     count: discovery.offers.length,
                   })}
                 </button>
@@ -267,7 +270,7 @@ export function PromotionOfferHub({
         <SideSheet open onClose={() => setDetails(null)} labelledBy={detailsTitleId} bottomOnPhones>
           <Details
             offer={details}
-            chrome={discovery.chrome}
+            chrome={chrome}
             titleId={detailsTitleId}
             onClose={() => setDetails(null)}
           />
@@ -611,8 +614,11 @@ export function PdpOffersPanel({
                               href={offer.destination.path as string}
                               onClick={close}
                             >
-                              {offer.details.ctaLabel ||
-                                t("promo.choosePieces")}
+                              {offerButtonLabel(
+                                offer.destination,
+                                offer.details.ctaLabel,
+                                t,
+                              )}
                             </LocaleLink>
                           ) : null}
                         </div>
@@ -713,8 +719,7 @@ export function PromotionCampaignTile({ offer }: { offer: DiscoveryOffer & { ima
     <>
       {offer.image?.url ? (
         <>
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={offer.image.url} alt={offer.image.alt ?? ""} className="absolute inset-0 size-full object-cover" loading="lazy" />
+          <SizedImage width={640} sizes="(max-width: 767px) 100vw, 50vw" src={offer.image.url} alt={offer.image.alt ?? ""} className="absolute inset-0 size-full object-cover" loading="lazy" />
           <span className="absolute inset-0 bg-[linear-gradient(to_top,rgb(24_20_17/0.78),rgb(24_20_17/0.25)_55%,transparent)]" aria-hidden="true" />
         </>
       ) : (
@@ -732,7 +737,7 @@ export function PromotionCampaignTile({ offer }: { offer: DiscoveryOffer & { ima
         {automatic ? <span className="text-caption opacity-85">{t("promotions.tile.applied")}</span> : null}
         {offer.destination.path ? (
           <span className="mt-2 inline-flex min-h-11 w-fit items-center rounded-full bg-white px-5 text-label font-semibold tracking-[0.04em] text-[var(--ink)] uppercase">
-            {t("promotions.tile.shop")}
+            {offerButtonLabel(offer.destination, offer.details.ctaLabel, t)}
           </span>
         ) : null}
       </span>

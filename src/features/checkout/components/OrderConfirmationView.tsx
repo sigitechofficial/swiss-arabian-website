@@ -66,12 +66,13 @@ import {
 import type { OrderAddressSummary } from "../types/checkout";
 import { useOrderConfirmation, type OrderPaymentState } from "../hooks/useOrderConfirmation";
 import { orderDeliveryLabel } from "../utils/methodLabels";
-import { orderPaidWithText } from "@/features/orders/utils/paidWithText";
+import { orderPaymentText } from "@/features/orders/utils/paidWithText";
 import { CheckoutSpinnerState, CheckoutStateShell } from "./CheckoutStateShell";
 import { EM_SLOT, EmphasisCopy } from "./EmphasisCopy";
 import { linkSlots, TextWithLinks } from "@/lib/i18n/TextWithLinks";
 import { useMarketTimeZone } from "@/lib/storefront/MarketTimeZoneProvider";
 import { ForwardArrow } from "@/components/ui/ForwardArrow";
+import { SizedImage } from "@/components/ui/SizedImage";
 
 type PaymentState = OrderPaymentState;
 
@@ -272,7 +273,7 @@ export function OrderConfirmationView({ orderId }: { orderId: string }) {
           </div>
           <div>
             <dt>{t("orders.payment")}</dt>
-            <dd>{orderPaidWithText(order.selectedPaymentMethod, t, locale)}</dd>
+            <dd>{orderPaymentText(order, t, locale)}</dd>
           </div>
         </dl>
 
@@ -364,8 +365,8 @@ export function OrderConfirmationView({ orderId }: { orderId: string }) {
                   <li className={ocLine} key={line.orderLineId}>
                     <span className={ocLineMedia}>
                       {thumb ? (
-                        // eslint-disable-next-line @next/next/no-img-element
-                        <img
+                        <SizedImage
+                          width={56}
                           src={thumb}
                           alt=""
                           onError={(e) => {
@@ -411,9 +412,9 @@ export function OrderConfirmationView({ orderId }: { orderId: string }) {
                 totals={totals}
                 taxDisplay={order.taxDisplay}
                 currency={currency}
-                paymentLabel={orderPaidWithText(order.selectedPaymentMethod, t, locale)}
+                paymentLabel={orderPaymentText(order, t, locale)}
                 totalClassName={checkoutTotalsLine}
-                beforeTotal={<HistoricalGiftNote snapshot={order.promotions} className={ocLineDiscount} />}
+                beforeTotal={<HistoricalGiftNote snapshot={order.promotions} lines={order.lines} className={ocLineDiscount} />}
               />
             </dl>
           </section>
@@ -444,7 +445,7 @@ export function OrderConfirmationView({ orderId }: { orderId: string }) {
               </div>
               <div>
                 <dt>{t("orders.payment")}</dt>
-                <dd>{orderPaidWithText(order.selectedPaymentMethod, t, locale)}</dd>
+                <dd>{orderPaymentText(order, t, locale)}</dd>
               </div>
             </dl>
           </section>

@@ -4,14 +4,18 @@ import { useMarketCurrency } from "@/features/markets/hooks/useMarketCurrency";
 import { itemPrice } from "../utils/itemPrice";
 
 import { LocaleLink } from "@/lib/i18n/LocaleLink";
-import { Plus } from "lucide-react";
+import { useShopCopy } from "@/lib/i18n/useShopCopy";
+import { AddIcon } from "@/components/ui/AddIcon";
 import { usePromotionQuickAdd } from "../hooks/usePromotionQuickAdd";
 import {
   cartRecPrice,
   cartRecs,
   cartRecsSwiper,
   cartRecsTitle,
+  roundAdd,
 } from "@/styles/cartChrome";
+import { SizedImage } from "@/components/ui/SizedImage";
+import { tileGround } from "@/styles/productCard";
 
 export function PromotionQuickAdd({
   surface = "cart",
@@ -22,6 +26,7 @@ export function PromotionQuickAdd({
   holdPosition?: boolean;
 }) {
   // Picks, add, analytics and the drawer scroll hold: shared with every brand.
+  const t = useShopCopy();
   const { show, heading, headingVisible, addLabel, products, busy, add, rootRef, trackClick } = usePromotionQuickAdd({ surface, holdPosition });
   const currency = useMarketCurrency();
   if (!show) return null;
@@ -54,10 +59,10 @@ export function PromotionQuickAdd({
             key={product.sku}
             role="listitem"
           >
-            <span className="grid size-16 shrink-0 place-items-center overflow-hidden rounded-lg bg-[#f3ebe0]">
+            <span className={`${tileGround} grid size-16 shrink-0 place-items-center overflow-hidden rounded-lg bg-[#f3ebe0]`}>
               {product.image ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img
+                <SizedImage
+                  width={64}
                   className="size-full object-contain"
                   src={product.image}
                   alt=""
@@ -87,12 +92,13 @@ export function PromotionQuickAdd({
             </div>
             <button
               type="button"
-              className="absolute top-1/2 inset-e-3 z-[1] grid size-8 -translate-y-1/2 cursor-pointer after:absolute after:-inset-1.5 after:rounded-full after:content-[''] place-items-center rounded-full border border-[var(--ink,#241f1b)] bg-white p-0 text-[var(--ink,#241f1b)]! hover:bg-[var(--ink,#241f1b)]! hover:text-white! disabled:cursor-wait disabled:opacity-50"
+              className={`${roundAdd} absolute! top-1/2 inset-e-3 z-[1] -translate-y-1/2`}
               disabled={busy === product.sku}
-              aria-label={`${addLabel} ${product.title}`}
+              aria-busy={busy === product.sku || undefined}
+              aria-label={addLabel ? `${addLabel} ${product.title}` : t("promo.addToBagNamed", { name: product.title })}
               onClick={() => add(product)}
             >
-              <Plus size={14} strokeWidth={1.6} />
+              <AddIcon busy={busy === product.sku} />
             </button>
           </article>
         ))}

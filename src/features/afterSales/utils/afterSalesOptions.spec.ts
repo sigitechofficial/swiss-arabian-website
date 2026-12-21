@@ -1,6 +1,9 @@
 import { describe, expect, it } from "vitest";
 import type { AfterSalesOptions } from "../types/afterSales";
-import { NOT_SHIPPED_MESSAGE, resolveAfterSalesActions } from "./afterSalesOptions";
+import { englishTranslator } from "@/lib/i18n/messages";
+import { resolveAfterSalesActions } from "./afterSalesOptions";
+
+const NOT_SHIPPED_MESSAGE = englishTranslator("afterSales.notShipped");
 
 const ok = { allowed: true, code: null, message: null, eligibleUntil: null };
 const no = (code: string, message: string) => ({

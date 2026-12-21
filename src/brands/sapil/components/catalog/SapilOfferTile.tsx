@@ -1,8 +1,10 @@
 "use client";
 
+import { offerButtonLabel } from "@/features/promotions/types/offerDestination";
 import type { DiscoveryOffer } from "@/features/promotions/types/discovery";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import { SapilLocaleLink } from "../product/SapilLocaleLink";
+import { SizedImage } from "@/components/ui/SizedImage";
 
 type TileOffer = DiscoveryOffer & { image?: { url: string; alt?: string | null } | null };
 
@@ -22,8 +24,7 @@ export function SapilOfferTile({ offer }: { offer: TileOffer }) {
     <>
       {offer.image?.url ? (
         <>
-          {/* eslint-disable-next-line @next/next/no-img-element -- the promotion's own picture, as sent */}
-          <img src={offer.image.url} alt={offer.image.alt ?? ""} className="absolute inset-0 size-full object-cover" loading="lazy" />
+          <SizedImage width={640} sizes="(max-width: 767px) 100vw, 50vw" src={offer.image.url} alt={offer.image.alt ?? ""} className="absolute inset-0 size-full object-cover" loading="lazy" />
           <span className="absolute inset-0 bg-[linear-gradient(to_top,rgba(22,20,15,.8),rgba(22,20,15,.25)_55%,transparent)]" aria-hidden="true" />
         </>
       ) : (
@@ -41,7 +42,7 @@ export function SapilOfferTile({ offer }: { offer: TileOffer }) {
         {automatic ? <span className="text-[13px] opacity-85">{t("promotions.tile.applied")}</span> : null}
         {offer.destination.path ? (
           <span className="mt-[6px] inline-flex h-[44px] w-fit items-center rounded-full bg-sapil-white px-[20px] text-[14px] font-[600] text-sapil-accent">
-            {t("promotions.tile.shop")}
+            {offerButtonLabel(offer.destination, offer.details.ctaLabel, t)}
           </span>
         ) : null}
       </span>

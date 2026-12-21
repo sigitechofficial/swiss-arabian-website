@@ -88,6 +88,7 @@ import {
   registerSubscription,
   type SubscriptionCheckoutView,
 } from "../api/subscription.api";
+import { acceptedCardsLine } from "@/features/checkout/utils/acceptedCards";
 import { subscriptionKeys } from "../api/subscription.keys";
 import { needsNoCardForm, publishableKeyOf, websiteCanCollectPayment } from "../utils/cardSetup";
 import { cardFailureNotice } from "../utils/cardFailure";
@@ -121,6 +122,7 @@ import {
 } from "./SubscriptionStates";
 import { ForwardArrow } from "@/components/ui/ForwardArrow";
 import { BusyLabel } from "@/components/ui/BusyContent";
+import { SizedImage } from "@/components/ui/SizedImage";
 
 const EMPTY_ADDRESS: AddressFields = {
   fullName: "",
@@ -815,7 +817,13 @@ function SubscriptionCheckout({ planCode, context }: { planCode: string; context
                       <input type="radio" name="subscriptionPay" checked onChange={() => undefined} />
                       <span>
                         <span className={payOptTitle}>{t("subs.card.card")}</span>
-                        <span className={payOptNote}>{t(noCardForm ? "subs.checkout.noCardForm" : "subs.checkout.cardBrands")}</span>
+                        {/* UAE-G1230: the cards the market's card method takes, named by the backend's card
+                            catalogue; no fixed card list. */}
+                        {noCardForm ? (
+                          <span className={payOptNote}>{t("subs.checkout.noCardForm")}</span>
+                        ) : acceptedCardsLine(checkout, t("checkout.pay.cardSeparator")) ? (
+                          <span className={payOptNote}>{acceptedCardsLine(checkout, t("checkout.pay.cardSeparator"))}</span>
+                        ) : null}
                       </span>
                     </label>
                   </div>
@@ -922,8 +930,7 @@ function SubscriptionCheckout({ planCode, context }: { planCode: string; context
                 <article className={coline}>
                   <div className={colineMedia}>
                     {orderImage ? (
-                      // eslint-disable-next-line @next/next/no-img-element
-                      <img src={orderImage} alt="" />
+                      <SizedImage width={76} src={orderImage} alt="" />
                     ) : null}
                     <b>1</b>
                   </div>

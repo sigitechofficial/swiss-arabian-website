@@ -35,7 +35,9 @@ describe("LandingCollections: tiles whose picture shows the title (UAE C83)", ()
     const link = screen.getByRole("link");
     expect(link).toHaveAccessibleName(/Best Sellers/);
     expect(screen.getByText("Best Sellers").className).toContain("sr-only");
-    expect(link.className).toContain("aspect-[9/13]");
+    // Taller on desktop; the picture's own shape on phones and tablets.
+    expect(link.className).toContain(" aspect-[7/15]");
+    expect(link.className).toContain("max-[1100px]:aspect-[9/13]");
     const img = container.querySelector("img");
     expect(img?.className).not.toContain("scale-[1.38]");
     expect(screen.getByText("Shop Now")).toBeInTheDocument();
@@ -48,6 +50,6 @@ describe("LandingCollections: tiles whose picture shows the title (UAE C83)", ()
       />,
     );
     expect(screen.getByText("For Him").className).not.toContain("sr-only");
-    expect(screen.getByRole("link").className).not.toContain("aspect-[9/13]");
+    expect(screen.getByRole("link").className).not.toContain("aspect-[");
   });
 });

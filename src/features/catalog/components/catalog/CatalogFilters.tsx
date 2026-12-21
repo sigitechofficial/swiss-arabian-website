@@ -1,6 +1,6 @@
 "use client";
 
-import type { ReactNode } from "react";
+import { useRef, type PointerEvent, type ReactNode } from "react";
 import { formatMoney } from "@/lib/format/money";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import { useMediaQuery } from "@/hooks/useMediaQuery";
@@ -27,6 +27,7 @@ import {
 } from "../../catalogChrome";
 import { CatalogFilterChoices } from "./CatalogFilterChoices";
 import { currencySign } from "@/lib/format/money";
+import { nearerHandle, priceAtPoint } from "../../utils/priceTrackPick";
 
 type CatalogFiltersProps = {
   open: boolean;
@@ -109,6 +110,32 @@ export function CatalogFilters({
   // (Azure dev QA-16).
   const priceText = (value: number) =>
     currency ? formatMoney(Math.round(value), currency, { trimWholeAmounts: true }) : value.toFixed(0);
+  // A press anywhere on the bar moves the nearer handle there, and a drag goes on with it (owner,
+  // 2026-12-21); the handles themselves still drag natively and answer the keyboard.
+  const pressedHandle = useRef<"min" | "max" | null>(null);
+  const priceFromPointer = (event: PointerEvent<HTMLDivElement>) => {
+    const bar = event.currentTarget.getBoundingClientRect();
+    const rtl = getComputedStyle(event.currentTarget).direction === "rtl";
+    return priceAtPoint(event.clientX, bar, priceFloor, priceCeil, rtl);
+  };
+  const movePressedHandle = (price: number) => {
+    if (pressedHandle.current === "min") onPriceMin(Math.min(price, priceMax));
+    else if (pressedHandle.current === "max") onPriceMax(Math.max(price, priceMin));
+  };
+  const onBarDown = (event: PointerEvent<HTMLDivElement>) => {
+    // A handle's own press is the range input's (its target); only the bar around them lands here.
+    if (event.target !== event.currentTarget || event.button !== 0) return;
+    const price = priceFromPointer(event);
+    pressedHandle.current = nearerHandle(price, priceMin, priceMax);
+    event.currentTarget.setPointerCapture(event.pointerId);
+    movePressedHandle(price);
+  };
+  const onBarMove = (event: PointerEvent<HTMLDivElement>) => {
+    if (pressedHandle.current) movePressedHandle(priceFromPointer(event));
+  };
+  const onBarUp = () => {
+    pressedHandle.current = null;
+  };
   const body = (
         <div className={filtersBody}>
           {showPrice ? (
@@ -130,7 +157,13 @@ export function CatalogFilters({
                     <strong>{priceText(priceMax)}</strong>
                   </span>
                 </div>
-                <div className={priceSlider}>
+                <div
+                  className={priceSlider}
+                  onPointerDown={onBarDown}
+                  onPointerMove={onBarMove}
+                  onPointerUp={onBarUp}
+                  onPointerCancel={onBarUp}
+                >
                   <div className={priceTrack} />
                   <div
                     className={priceFill}

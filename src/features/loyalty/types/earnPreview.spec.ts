@@ -1,3 +1,4 @@
+import { inEnglish } from "@/test/inEnglish";
 import { describe, expect, it } from "vitest";
 import {
   readEarnPreview,
@@ -221,7 +222,7 @@ describe("transaction lifecycle state", () => {
         },
       ],
     });
-    expect(rows[0]).toMatchObject({ label: "Points pending", state: "Pending", points: 1625 });
+    expect(rows[0]).toMatchObject({ label: { key: "loyalty.text.pointsPending" }, state: "PENDING", points: 1625 });
   });
 
   it("reads a vested earn row as available", () => {
@@ -230,9 +231,9 @@ describe("transaction lifecycle state", () => {
         { id: "ledger-2", type: "POINTS_AVAILABLE", state: "AVAILABLE", points: 1625 },
       ],
     });
-    expect(rows[0]).toMatchObject({ label: "Points available", state: "Available" });
-    expect(rows[0]?.label).not.toBe("EARN_VEST");
-    expect(rows[0]?.label).not.toBe("POINTS_AVAILABLE");
+    expect(rows[0]).toMatchObject({ label: { key: "loyalty.text.pointsAvailable" }, state: "AVAILABLE" });
+    expect(inEnglish(rows[0]?.label)).not.toBe("EARN_VEST");
+    expect(inEnglish(rows[0]?.label)).not.toBe("POINTS_AVAILABLE");
   });
 
   it("reads an expiry row only from the server state", () => {
@@ -242,7 +243,7 @@ describe("transaction lifecycle state", () => {
         { id: "ledger-4", type: "POINTS_ADJUSTMENT", points: 10 },
       ],
     });
-    expect(rows[0]).toMatchObject({ label: "Points expired", state: "Expired", points: -250 });
+    expect(rows[0]).toMatchObject({ label: { key: "loyalty.text.pointsExpired" }, state: "EXPIRED", points: -250 });
     expect(rows[1]?.state).toBeNull();
   });
 });

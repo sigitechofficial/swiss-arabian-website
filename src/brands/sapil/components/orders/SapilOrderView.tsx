@@ -7,6 +7,7 @@ import { useSapilCopy } from "../../i18n/SapilCopy";
 import { DEFAULT_TILE, SapilLink } from "../commerce/shared";
 import type { OrderProgressStepState } from "@/features/orders/utils/orderStatus";
 import type { AccountStatusTone } from "@/features/account/components/AccountStatus";
+import { SizedImage } from "@/components/ui/SizedImage";
 
 export type OrderTone = "ok" | "pending" | "failed" | "info";
 
@@ -61,6 +62,12 @@ function HeroMark({ tone }: { tone: OrderTone }) {
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round">
           <circle cx="12" cy="12" r="8" />
           <path d="M12 8v4.5l3 2" />
+        </svg>
+      ) : tone === "info" ? (
+        // Under way (shipped, preparing): moving forward, not done; a check would read as finished (V26).
+        // Forward is the reading direction: the mark turns round in Arabic.
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" className="rtl:rotate-180">
+          <path d="M5 12h12M13 7l5 5-5 5" />
         </svg>
       ) : (
         <CheckIcon />
@@ -226,8 +233,7 @@ export function SapilOrderView({
                     className="aspect-square rounded-[16px] bg-sapil-tile grid place-items-center"
                   >
                     {line.imageSrc ? (
-                      // eslint-disable-next-line @next/next/no-img-element -- order images come from the API as-is
-                      <img src={line.imageSrc} alt="" className="h-[86%] object-contain" />
+                      <SizedImage width={96} src={line.imageSrc} alt="" className="h-[86%] object-contain" />
                     ) : null}
                   </span>
                 );

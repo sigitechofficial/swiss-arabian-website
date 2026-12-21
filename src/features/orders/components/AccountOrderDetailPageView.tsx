@@ -21,7 +21,7 @@ import { AccountPageShell } from "@/features/account/components/AccountPageShell
 import { AccountStatusPill } from "@/features/account/components/AccountStatus";
 import { accountContainer } from "@/features/account/constants/accountLayout";
 import { orderDeliveryLabel } from "@/features/checkout/utils/methodLabels";
-import { orderPaidWithText } from "../utils/paidWithText";
+import { orderPaymentText } from "../utils/paidWithText";
 import { formatMoney } from "@/lib/format/money";
 import { OrderTrackingPanel } from "@/features/tracking/components/OrderTrackingPanel";
 import { formatOrderDate, customerOrderStatusDisplay } from "../utils/orderStatus";
@@ -79,10 +79,11 @@ import { useMarketTimeZone } from "@/lib/storefront/MarketTimeZoneProvider";
 import { orderDisplayNumber } from "@/features/orders/utils/orderDisplayNumber";
 import { NotFoundState } from "@/components/ui/NotFoundState";
 import { BusyLabel } from "@/components/ui/BusyContent";
+import { SizedImage } from "@/components/ui/SizedImage";
 
 type Feedback = { tone: keyof typeof orderNoticeTone; text: string };
 
-function cancelErrorText(error: OrderCancelError, t: Translator): string {
+export function cancelErrorText(error: OrderCancelError, t: Translator): string {
   if (error === "closed") return t("orders.cancel.closed");
   if (error === "notFound") return t("orders.notFound");
   if (error === "failed") return t("orders.cancel.failed");
@@ -199,7 +200,7 @@ function RefundEntry({
  * `remainingSeconds` at fetch time rather than `endsAt`, so a skewed device
  * clock can't show a window that's already closed.
  */
-function CancelOrderPanel({
+export function CancelOrderPanel({
   orderId,
   window: cw,
   fetchedAt,
@@ -328,6 +329,7 @@ export function AccountOrderDetailPageView({ orderId }: { orderId: string }) {
     cancelFailure,
     refreshOrder,
     customerRefunds: refundsFromHook,
+    promotions,
   } = useCustomerOrderDetail(orderId);
   const t = useShopCopy();
   const locale = useShopLocale();
@@ -497,8 +499,7 @@ export function AccountOrderDetailPageView({ orderId }: { orderId: string }) {
                     <li key={line.orderLineId} className={orderLine}>
                       <span className={orderLineThumb} aria-hidden="true">
                         {line.imageUrl ? (
-                          // eslint-disable-next-line @next/next/no-img-element
-                          <img src={line.imageUrl} alt="" loading="lazy" />
+                          <SizedImage width={56} src={line.imageUrl} alt="" loading="lazy" />
                         ) : (
                           <Package size={20} strokeWidth={1.6} />
                         )}
@@ -521,14 +522,14 @@ export function AccountOrderDetailPageView({ orderId }: { orderId: string }) {
                             .join(" · ")}
                         </p>
                         {/* What the bag showed with the product: bundle pill and offer tags (the bag's own pieces). */}
-                        <OrderLineOffers promotions={order.promotions} line={line} currency={currency} locale={locale} />
+                        <OrderLineOffers promotions={promotions} line={line} currency={currency} locale={locale} />
                       </div>
                       {line.isGift || line.cancelled ? (
                         <p className={`${orderLinePrice} ${line.cancelled ? "text-sa-muted line-through" : ""}`}>
                           {line.isGift ? t("orders.free") : formatMoney(Number(line.lineTotal), lineCurrency)}
                         </p>
                       ) : (
-                        <OrderLinePrice promotions={order.promotions} line={line} currency={currency} className={orderLinePrice} />
+                        <OrderLinePrice promotions={promotions} line={line} currency={currency} className={orderLinePrice} />
                       )}
                     </li>
                   );
@@ -548,13 +549,13 @@ export function AccountOrderDetailPageView({ orderId }: { orderId: string }) {
                   totals={order.totals}
                   taxDisplay={order.taxDisplay}
                   currency={currency}
-                  paymentLabel={orderPaidWithText(order.selectedPaymentMethod, t, locale)}
+                  paymentLabel={orderPaymentText(order, t, locale)}
                   listedOffers={order.appliedOffers}
                   totalClassName={orderTotalRow}
                   saveClassName={orderSave}
                   beforeTotal={
                     <>
-                      <HistoricalGiftNote snapshot={order.promotions} className={orderLineMeta} />
+                      <HistoricalGiftNote snapshot={promotions} lines={activeLines} className={orderLineMeta} />
                       {/* The order's own offers with the names it was placed with (QA-97). */}
                       <OrderAppliedOffers offers={order.appliedOffers} currency={currency} amountClassName={orderSave} />
                     </>
@@ -577,7 +578,7 @@ export function AccountOrderDetailPageView({ orderId }: { orderId: string }) {
                   <dt className={orderFactLabel}>{t("orders.payment")}</dt>
                   <dd className={`${orderDetailText} font-medium text-[var(--ink,#241f1b)]!`}>
                     {/* The card that paid when the order knows it (subscription boxes), else the method's name. */}
-                    {orderPaidWithText(order.selectedPaymentMethod, t, locale)}
+                    {orderPaymentText(order, t, locale)}
                   </dd>
                 </div>
               </dl>

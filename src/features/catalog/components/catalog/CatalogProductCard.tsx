@@ -1,7 +1,9 @@
 "use client";
 
+import { CardScent } from "@/features/home/components/landing/CardScent";
 import { useState, type CSSProperties, type ReactNode } from "react";
 import { LocaleLink } from "@/lib/i18n/LocaleLink";
+import { useProductDisplayPrice } from "@/features/promotions/hooks/useProductDisplayPrice";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import { AddToBagButton } from "@/features/home/components/landing/AddToBagButton";
 import { bottle } from "@/styles/landingChrome";
@@ -53,6 +55,7 @@ export function CatalogProductCard({
   note,
   promotionBadge,
   promotionLabel,
+  promotionPercent,
   dense = true,
   imagePriority = "lazy",
 }: {
@@ -71,10 +74,14 @@ export function CatalogProductCard({
   note?: string;
   promotionBadge?: string | null;
   promotionLabel?: string | null;
+  promotionPercent?: number | null;
   /** Catalog grids use the tighter name/price scale. Related strips do not. */
   dense?: boolean;
 }) {
   const t = useShopCopy();
+  // "50% off" on this very price is in the photo's corner (CardCorner): said once.
+  const cornerPercent = useProductDisplayPrice(product)?.promoPercent ?? null;
+  const inCorner = cornerPercent != null && cornerPercent === promotionPercent;
   // Live catalog media 404s for some products, which would otherwise render a
   // broken-image icon and its alt text. Fall back to the same bottle
   // placeholder the card already uses when a product has no image at all.
@@ -149,6 +156,9 @@ export function CatalogProductCard({
         ) : null}
       </div>
       <div>
+        {/* The scent's two main notes above the name, as on the homepage cards (owner 2026-12-18); the
+            line is kept for a product without any, so a row's names and prices stay level. */}
+        <CardScent codes={product.fragranceFamilyCodes} reserve />
         <p className={dense ? cardNameDense : relatedName}>{product.title}</p>
         <p className={dense ? cardPriceDense : relatedPrice}>
           {/* One line whenever it fits (UAE-G835); with very large text on a two-column card the
@@ -161,7 +171,7 @@ export function CatalogProductCard({
             showPercent={false}
           />
         </p>
-        {promotionBadge && !waiting ? (
+        {promotionBadge && !waiting && !inCorner ? (
           <p className={cardOfferLine} title={promotionLabel || undefined} data-card-offer-line>
             <OfferLineMark />
             <span dir="auto">{promotionBadge}</span>

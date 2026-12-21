@@ -100,21 +100,44 @@ export const heroPlayToggle =
 
 export const featureCards = `${homeTone} py-[clamp(1.25rem,3vw,2rem)]`;
 
+/**
+ * The trust boxes line up as a grid: each box spans two rows (title, text) that it shares with the
+ * boxes beside it (subgrid), so in a row every title starts level and every text starts level,
+ * whichever title or text wraps (owner, 2026-12-18: "this looks uneven").
+ */
 export const featureCardsList =
-  "flex gap-4 max-[1180px]:flex-wrap max-[767px]:gap-2";
+  "grid grid-cols-4 gap-4 max-[1180px]:grid-cols-2 max-[767px]:gap-2";
 
+/*
+ * Trust boxes, design "B2" (owner, 2026-12-18): a warm card with the ingredient photo in its top
+ * end corner, fading into the card in a quarter circle, on every screen size (the owner asked for
+ * the phone's corner on desktop too). Every box has the same shape: line 1 regular, line 2 bold,
+ * then the text; the grid above keeps titles and texts level across a row. The text never runs
+ * under the photo: beside a photo it keeps clear of the corner
+ * (featureCardCopyBesidePhoto).
+ */
 export const featureCard =
-  "w-1/4 rounded-lg bg-[#f7f5f4] max-[1180px]:w-[calc(50%-8px)] max-[767px]:w-[calc(50%-4px)]";
+  "relative row-span-2 grid grid-rows-subgrid gap-y-0 overflow-hidden rounded-lg bg-[#f7f5f4]";
 
 export const featureCardBox =
-  "flex h-full min-h-24 items-center gap-3 rounded-lg px-4 py-3.5 max-[767px]:gap-2.5 max-[767px]:px-3 max-[767px]:py-3";
+  "row-span-2 grid grid-rows-subgrid gap-y-0 px-[18px] py-4 max-[767px]:p-3";
 
-/** Card image: a square thumbnail beside the text, cropped to fill (photo or cut-out). */
+/**
+ * Card photo: a square in the top end corner (88px; 58px on phones), cropped to fill, its white
+ * background melted into the card (multiply) and faded in a quarter circle towards the text.
+ * Right to left, the photo is mirrored so the ingredient still runs off the card's outer edge.
+ */
 export const featureCardImage =
-  "size-[84px] shrink-0 overflow-hidden rounded-md bg-[#efe9e2] max-[767px]:size-14 [&_img]:block [&_img]:size-full [&_img]:object-cover";
+  "pointer-events-none absolute top-0 end-0 size-[88px] max-[767px]:size-[58px] [&_img]:block [&_img]:size-full [&_img]:object-cover [&_img]:object-right [&_img]:mix-blend-multiply [&_img]:[mask-image:radial-gradient(circle_at_100%_0,#000_52%,transparent_76%)] rtl:[&_img]:-scale-x-100";
 
 export const featureCardCopy =
-  "min-w-0 flex-1 rtl:text-right [&_[data-feature-title]]:m-0 [&_[data-feature-title]]:mb-[3px] [&_[data-feature-title]]:font-[family-name:var(--font-display)] [&_[data-feature-title]]:text-sm [&_[data-feature-title]]:leading-5 [&_[data-feature-title]]:font-normal [&_[data-feature-title]]:tracking-[0.02em] [&_[data-feature-title]]:text-[var(--ink,#241f1b)] max-[767px]:[&_[data-feature-title]]:mb-1 max-[767px]:[&_[data-feature-title]]:text-label max-[767px]:[&_[data-feature-title]]:leading-[18px] [&_strong]:font-semibold [&_p]:m-0 [&_p]:text-caption [&_p]:leading-[15px] max-[767px]:[&_p]:text-caption [&_p]:tracking-[0.02em] [&_p]:text-[var(--ink-2,#5b5148)]";
+  "row-span-2 grid min-w-0 grid-rows-subgrid gap-y-1 text-start max-[767px]:gap-y-2 [&_[data-feature-title]]:m-0 [&_[data-feature-title]]:font-[family-name:var(--font-display)] [&_[data-feature-title]]:text-body-sm [&_[data-feature-title]]:leading-5 [&_[data-feature-title]]:font-normal [&_[data-feature-title]]:tracking-[0.02em] [&_[data-feature-title]]:text-[var(--ink,#241f1b)] [&_[data-feature-line]]:block [&_strong]:font-semibold [&_strong]:text-body-lg [&_strong]:leading-6 max-[767px]:[&_strong]:text-body-sm max-[767px]:[&_strong]:leading-5 [&_p]:m-0 [&_p]:text-caption [&_p]:leading-[15px] [&_p]:tracking-[0.02em] [&_p]:text-[var(--ink-2,#5b5148)]";
+
+/**
+ * Text beside a corner photo. Desktop: all of it keeps clear of the 88px corner. Phones: only the
+ * title does; the shorter 58px corner ends above the line of text, which then uses the full width.
+ */
+export const featureCardCopyBesidePhoto = `${featureCardCopy} relative z-10 pe-[66px] max-[767px]:pe-0 max-[767px]:[&_[data-feature-title]]:pe-11`;
 
 /**
  * The home page's one vertical rhythm: every standard home section keeps this same space
@@ -169,14 +192,17 @@ export const collectionArtProduct =
   "origin-[center_18%] scale-[1.04] object-[center_18%] group-hover/card:scale-110 max-[1100px]:scale-[1.02] max-[1100px]:group-hover/card:scale-[1.08]";
 
 /**
- * Tiles whose picture carries its own words (UAE C83): the picture's portrait shape, shown
- * whole (no zoom crop), two across on phones and tablets, four on desktop.
+ * Tiles whose picture carries its own words (UAE C83): two across on phones and tablets, in the
+ * picture's own portrait shape (9:13), shown whole; four on desktop, taller (7:15, about 616px in
+ * the 1200px container: the height the tiles had before C83; the owner's choice on 2026-12-18 over
+ * 8:15 and over a whole picture on a blurred fill). It trims the picture's sides, so a banner made
+ * for these tiles keeps its printed words and products inside the middle 70% of its width.
  */
 export const collectionGridArtwork =
   "grid grid-cols-4 gap-4 max-[1100px]:grid-cols-2 max-[480px]:gap-3";
 
 export const collectionCardArtwork =
-  "group/card relative isolate flex aspect-[9/13] items-end justify-center overflow-hidden rounded-[4px] bg-[var(--cream-2)] text-white";
+  "group/card relative isolate flex aspect-[7/15] items-end justify-center overflow-hidden rounded-[4px] bg-[var(--cream-2)] text-white max-[1100px]:aspect-[9/13]";
 
 export const collectionArtWhole =
   "absolute inset-0 -z-[2] size-full object-cover object-center transition-transform duration-[800ms] ease-[cubic-bezier(0.22,0.61,0.36,1)] group-hover/card:scale-[1.03] motion-reduce:transition-none";
@@ -214,6 +240,9 @@ export const notesLabel =
 export const stripControls =
   "mt-6 flex items-center justify-end max-[767px]:mt-2 max-[767px]:[&_button]:size-11";
 
+/** Above the row, whose room for the card shadows reaches under the arrows. */
+export const railControls = `${stripControls} relative z-[1]`;
+
 export const stripArrows = "flex gap-2";
 
 export const arrowOutline =
@@ -243,12 +272,19 @@ export const reviewsRating =
 
 export const stars = "leading-none tracking-[0.1em] text-[var(--gold,#b98a4b)]";
 
-/** Three across; below 900 px one swipe row with the next card peeking in (UAE C84). */
-export const reviewsGrid =
-  "grid grid-cols-[repeat(var(--review-cols,3),minmax(0,1fr))] items-stretch gap-6 max-[900px]:-mx-[var(--gutter,1.5rem)] max-[900px]:flex max-[900px]:snap-x max-[900px]:snap-mandatory max-[900px]:gap-4 max-[900px]:overflow-x-auto max-[900px]:scroll-px-[var(--gutter,1.5rem)] max-[900px]:px-[var(--gutter,1.5rem)] max-[900px]:pb-2 max-[900px]:[scrollbar-width:none] max-[900px]:[&::-webkit-scrollbar]:hidden";
+/**
+ * One row of cards for reviews and plans: three across on desktop, one with the next peeking in
+ * from 900px down (UAE C84). More cards scroll (swipe, trackpad, keyboard or `RailArrows`); fewer
+ * sit in the middle. The padding leaves room for the cards' shadows, which scrolling would cut.
+ */
+export const cardRail =
+  "-mx-4 -mt-8 -mb-10 flex list-none snap-x snap-mandatory items-stretch gap-6 overflow-x-auto overscroll-x-contain scroll-px-4 px-4 pt-8 pb-14 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden max-[900px]:-mx-[var(--gutter,1.5rem)] max-[900px]:gap-4 max-[900px]:scroll-px-[var(--gutter,1.5rem)] max-[900px]:px-[var(--gutter,1.5rem)]";
+
+const railCard =
+  "w-[calc((100%-3rem)/3)] shrink-0 snap-start first:ms-auto last:me-auto max-[900px]:w-[85%] max-[900px]:max-w-[420px] max-[900px]:only:w-full";
 
 export const reviewCard =
-  "relative flex flex-col gap-3 rounded-[4px] bg-white p-[clamp(1.5rem,3vw,2.25rem)] text-start shadow-[0_10px_30px_rgba(60,40,25,0.05)] max-[900px]:w-[85%] max-[900px]:max-w-[420px] max-[900px]:shrink-0 max-[900px]:snap-start";
+  `${railCard} relative flex flex-col gap-3 rounded-[4px] bg-white p-[clamp(1.5rem,3vw,2.25rem)] text-start shadow-[0_10px_30px_rgba(60,40,25,0.05)]`;
 
 export const reviewMark =
   "absolute top-[0.35rem] end-5 font-[family-name:var(--font-display)] text-[4rem] leading-none text-[var(--sand,#ece0c9)]";
@@ -296,18 +332,14 @@ export const storyCta =
 
 export const plansSection = `${homeTone} ${sectionBlock}`;
 
-/**
- * Up to three cards a row, centred: one or two plans sit in the middle instead of leaving
- * empty columns, and a last row of four to six plans is centred too.
- */
-export const plansGrid =
-  "flex flex-wrap items-stretch justify-center gap-6 max-[900px]:mx-auto max-[900px]:max-w-[460px]";
-
 export const planCard =
-  "flex basis-[calc((100%-3rem)/3)] flex-col gap-2 rounded-[4px] max-[900px]:basis-full bg-white p-[clamp(1.25rem,2.1vw,1.85rem)] shadow-[0_10px_30px_rgba(60,40,25,0.05)] transition-[transform,box-shadow] duration-300 hover:-translate-y-1 hover:shadow-[0_20px_44px_rgba(60,40,25,0.08)]";
+  `${railCard} flex flex-col gap-2 rounded-[4px] bg-white p-[clamp(1.25rem,2.1vw,1.85rem)] shadow-[0_10px_30px_rgba(60,40,25,0.05)] transition-[transform,box-shadow] duration-300 hover:-translate-y-1 hover:shadow-[0_20px_44px_rgba(60,40,25,0.08)]`;
 
-export const planCardFeatured =
-  "shadow-[0_24px_56px_rgba(60,40,25,0.1)] max-[900px]:order-first";
+/**
+ * The highlighted plan ("Most popular"): a dark 2px line like the chosen plan on the subscriptions
+ * page (owner 2026-12-18), drawn inside the card so its size and contents do not move.
+ */
+export const planCardFeatured = "shadow-[0_24px_56px_rgba(60,40,25,0.1)] ring-2 ring-inset ring-[var(--ink)]";
 
 export const planHead =
   "flex min-h-[1.6rem] items-center justify-between gap-2";
@@ -330,7 +362,7 @@ export const planRule =
   "my-2 h-0 w-full border-0 border-t border-[var(--line,#d9ccb4)]";
 
 export const planFeatures =
-  "grid flex-1 list-none gap-2 p-0 [&_li]:relative [&_li]:ps-[1.45rem] [&_li]:text-label [&_li]:text-[var(--ink,#241f1b)] [&_li]:before:absolute [&_li]:before:start-0 [&_li]:before:top-[0.22em] [&_li]:before:h-[6px] [&_li]:before:w-[11px] [&_li]:before:-rotate-45 [&_li]:before:border-b-[1.6px] [&_li]:before:border-s-[1.6px] [&_li]:before:border-copper [&_li]:before:content-['']";
+  "grid flex-1 content-start list-none gap-2 p-0 [&_li]:relative [&_li]:ps-[1.45rem] [&_li]:text-label [&_li]:text-[var(--ink,#241f1b)] [&_li]:before:absolute [&_li]:before:start-0 [&_li]:before:top-[0.22em] [&_li]:before:h-[6px] [&_li]:before:w-[11px] [&_li]:before:-rotate-45 [&_li]:before:border-b-[1.6px] [&_li]:before:border-s-[1.6px] rtl:[&_li]:before:border-s-0 rtl:[&_li]:before:border-e-[1.6px] [&_li]:before:border-copper [&_li]:before:content-['']";
 
 const planBtn =
   "mt-2 inline-flex min-h-12 w-full cursor-pointer items-center justify-center border px-8 text-label! font-semibold! tracking-[0.08em] uppercase no-underline transition-[background,color,border-color] duration-300";

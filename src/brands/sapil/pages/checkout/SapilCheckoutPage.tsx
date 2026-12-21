@@ -27,6 +27,7 @@ import { SapilInlinePayment, SapilTabbyCard, SapilTamaraCard } from "../../compo
 import { SapilPointsBox } from "../../components/checkout/SapilPointsBox";
 import { applyGooglePlace, useCheckoutForm } from "@/features/checkout/hooks/useCheckoutForm";
 import { usePaymentOptions } from "@/features/checkout/hooks/usePaymentOptions";
+import { usePaymentFormWait } from "@/features/checkout/hooks/usePaymentFormWait";
 import type { CheckoutAnswers, CheckoutQuestion } from "@/features/checkout/types/checkout";
 import { isAnswerMissing } from "@/features/checkout/utils/checkoutQuestions";
 import { deliveryOptionTitles, paymentStepKinds } from "@/features/checkout/utils/methodLabels";
@@ -79,7 +80,7 @@ import {
   useSapilMoneyParts,
 } from "../../components/commerce/shared";
 import { useLastKnown } from "@/components/ui/BusyContent";
-import { CHECKOUT_FORM_ID, WalletOrderPlacementProvider } from "@/features/checkout/context/WalletOrderPlacement";
+import { CHECKOUT_FORM_ID, WalletFieldsCheckProvider, WalletOrderPlacementProvider } from "@/features/checkout/context/WalletOrderPlacement";
 
 const EMAIL = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
 
@@ -201,6 +202,15 @@ export function SapilCheckoutPage() {
     tabbyLang: f.payLang,
     tamaraPrecheck: f.tamaraPrecheck,
   });
+  // The chosen option's form, timed while it has not come: never "Loading…" for good (same rule as
+  // Swiss Arabian, usePaymentFormWait; Sapil had no limit before 2026-12-19).
+  const [formWaitRound, setFormWaitRound] = useState(0);
+  const payActive = payment.activeRow;
+  const formOverLimit = usePaymentFormWait(
+    payActive?.surface && !(payment.formReady(payActive) && checkout.inlinePayment)
+      ? `${payActive.key}|${formWaitRound}`
+      : null,
+  );
   // Tamara widget key: the method's own (backend metadata), else the address's promo key.
   const tamaraSiteKey = useSiteIntegrations().paymentPromos.tamara?.publicKey ?? "";
 
@@ -237,6 +247,21 @@ export function SapilCheckoutPage() {
   }
 
   /** Apple Pay / Google Pay (Stripe) confirmed before the order exists: this page's checks, then the order. */
+  /** For Apple Pay / Google Pay: Sapil's own checks and the shared ones, silent or marking. */
+  const walletFieldsCheck = {
+    isComplete: (): boolean => {
+      const requiredRegion = f.regionSet ? regionKey : null;
+      const ship = validateAddress(f.email, f.shipping, t, requiredRegion, f.countryCode);
+      const bill = f.billingSame
+        ? {}
+        : validateAddress(f.email, { ...f.billing, phone: f.shipping.phone }, t, requiredRegion, f.countryCode, false);
+      const questions = validateQuestions(f.questions, f.answers, t);
+      const none = (found: object) => Object.values(found).every((value) => !value);
+      return none(ship) && none(bill) && none(questions) && f.walletFieldsCheck.isComplete();
+    },
+    check: (): boolean => checkFields() && f.walletFieldsCheck.check(),
+  };
+
   async function placeOrderForWallet(): Promise<string | null> {
     if (!checkFields()) return null;
     return f.placeOrderForWallet();
@@ -308,11 +333,14 @@ export function SapilCheckoutPage() {
       was: prices.sale != null ? money(prices.list, line.currency) : undefined,
     };
   });
-  // Gifts as summary lines, the same row as the bag and drawer (owner, 2026-12-11); choosing a gift
-  // happens in the bag.
-  const giftLines: ReactNode[] = toBagGiftData(gifts.views, money)
-    .filter((gift) => gift.kind !== "choose")
-    .map((gift) => <SapilGiftRow key={gift.key} gift={gift} size="summary" />);
+  // Gifts as summary lines, the same row as the bag and drawer (owner, 2026-12-11). A gift still to
+  // choose is asked for here too, in the bag's own row: a silent checkout let a shopper pay without
+  // choosing it (2026-12-20, both brands ask at checkout).
+  const giftData = toBagGiftData(gifts.views, money);
+  const giftLines: ReactNode[] = giftData.map((gift) => <SapilGiftRow key={gift.key} gift={gift} size="summary" />);
+  // On phones the summary folds behind its toggle: a gift still to choose is asked for under the toggle
+  // too, so it is never hidden (2026-12-20, both brands).
+  const giftToChoose = giftData.find((gift) => gift.kind === "choose");
 
   const estimate = session?.totalsEstimate;
   // The checkout session's own quote wins over the cart's stored one.
@@ -396,10 +424,22 @@ export function SapilCheckoutPage() {
           country={f.countryCode}
           payLabel={t("checkout.payAmount", { amount: payableText })}
         />
-      ) : checkout.inlineFormFailed && !checkout.inlinePayment ? (
+      ) : (checkout.inlineFormFailed && !checkout.inlinePayment) || formOverLimit ? (
         <div className="flex flex-col items-start gap-2" role="alert">
-          <p className="text-[14px] text-sapil-ink-2">{t("checkout.cardFormFailed")}</p>
-          <button type="button" className="text-[14px] underline underline-offset-4" onClick={checkout.retryInlineForm}>
+          <p className="text-[14px] text-sapil-ink-2">
+            {t(checkout.inlineFormIssue?.kind === "unavailable" ? "checkout.cardUnavailable" : "checkout.cardFormFailed")}
+          </p>
+          <button
+            type="button"
+            className="text-[14px] underline underline-offset-4"
+            // Ask for the form again, and send the choice again: the wait can be for the server to
+            // take the chosen method (QA-55, as on Swiss Arabian).
+            onClick={() => {
+              setFormWaitRound((value) => value + 1);
+              checkout.retryInlineForm();
+              if (row.zoneId) void checkout.choosePayment(row.zoneId);
+            }}
+          >
             {t("checkout.tryAgain")}
           </button>
         </div>
@@ -478,9 +518,15 @@ export function SapilCheckoutPage() {
   return (
     // Apple Pay / Google Pay (Stripe) inside the payment step ask the checkout for their order.
     <WalletOrderPlacementProvider value={placeOrderForWallet}>
+    <WalletFieldsCheckProvider value={walletFieldsCheck}>
       <CheckoutTop />
       <Wrap className="grid grid-cols-[minmax(0,1.4fr)_minmax(280px,440px)] gap-[clamp(28px,4vw,48px)] items-start pb-[88px] max-900:flex max-900:flex-col max-900:items-stretch max-900:gap-[16px] max-900:pb-[56px]">
         <SummaryToggle open={f.summaryOpen} onToggle={() => f.setSummaryOpen((open) => !open)} total={payableText} />
+        {!f.summaryOpen && giftToChoose ? (
+          <div className="hidden max-900:block order-[-1]" data-summary-gift="">
+            <SapilGiftRow gift={giftToChoose} size="summary" />
+          </div>
+        ) : null}
         <div className="min-w-0 max-900:order-3">
           <GooglePlacesProvider>
             <form id={CHECKOUT_FORM_ID} noValidate onSubmit={onSubmit} className="flex flex-col gap-[20px]">
@@ -527,8 +573,8 @@ export function SapilCheckoutPage() {
                     </div>
                   ) : null}
                   {f.testData ? (
-                    <p className="flex items-center justify-between gap-[12px] mb-[16px] py-[8px] px-[12px] rounded-[12px] border border-dashed border-sapil-line-2 text-[13px] text-sapil-ink-2">
-                      <span>{t("checkout.testData")}</span>
+                    <p className="flex flex-wrap items-center justify-between gap-x-[12px] gap-y-[6px] mb-[16px] py-[8px] px-[12px] rounded-[12px] border border-dashed border-sapil-line-2 text-[13px] text-sapil-ink-2">
+                      <span className="min-w-0 flex-[1_1_12rem]">{t("checkout.testData")}</span>
                       <button type="button" onClick={f.fillTestData} className={cx(buttonClass("link"), "!text-[13px] shrink-0")}>
                         {t("checkout.testDataFill")}
                       </button>
@@ -705,6 +751,7 @@ export function SapilCheckoutPage() {
           }}
         />
       ) : null}
+    </WalletFieldsCheckProvider>
     </WalletOrderPlacementProvider>
   );
 }

@@ -1,4 +1,5 @@
 import type { ProviderText } from "../utils/providerText";
+import type { CardFormEvent } from "../utils/cardFormIssue";
 import { shopperGet, shopperPost, shopperDelete } from "@/lib/api/apiClient";
 import { storefrontContextQuery } from "@/lib/storefront/context";
 import type {
@@ -77,13 +78,20 @@ export async function selectDeliveryMethod(
  */
 export async function selectCheckoutMethods(
   checkoutSessionId: string,
-  methods: { deliveryMethodId?: string | null; paymentMethodId?: string | null },
+  methods: {
+    deliveryMethodId?: string | null;
+    paymentMethodId?: string | null;
+  },
 ): Promise<CheckoutSessionResponse> {
   return shopperPost<CheckoutSessionResponse>(
     `/storefront/checkout/${checkoutSessionId}/methods?${buildGuestParam().toString()}`,
     {
-      ...(methods.deliveryMethodId ? { deliveryMethodId: methods.deliveryMethodId } : {}),
-      ...(methods.paymentMethodId ? { paymentMethodId: methods.paymentMethodId } : {}),
+      ...(methods.deliveryMethodId
+        ? { deliveryMethodId: methods.deliveryMethodId }
+        : {}),
+      ...(methods.paymentMethodId
+        ? { paymentMethodId: methods.paymentMethodId }
+        : {}),
     },
   );
 }
@@ -258,8 +266,24 @@ export async function removeCheckoutGiftCard(
   );
 }
 
+/**
+ * Why the backend could not open the card form (`ready: false`), so the page can say why and staff
+ * can see it: no card-form provider chosen on the session, Paymob's wallet method (paid on
+ * Paymob's page), a zero total, no payment account for this market, or the provider refused.
+ */
+export type InlineFormNotReadyReason =
+  | "no_provider_selected"
+  | "wallet_method"
+  | "zero_total"
+  | "no_account"
+  | "provider_error"
+  /** The method the shopper picked cannot be chosen for this checkout (same checks as saving the pick). */
+  | "method_unavailable";
+
 export type InlineFormResponse = {
   ready: boolean;
+  /** Set when `ready` is false. */
+  reason?: InlineFormNotReadyReason;
   provider?: "paymob" | "stripe";
   correlationId?: string;
   clientSecret?: string;
@@ -272,9 +296,39 @@ export type InlineFormResponse = {
   amountUpdated?: boolean;
 };
 
-export async function openInlineForm(checkoutSessionId: string, returnUrl: string): Promise<InlineFormResponse> {
+export async function openInlineForm(
+  checkoutSessionId: string,
+  returnUrl: string,
+  options: {
+    signal?: AbortSignal;
+    /**
+     * The method the shopper picked: the form is prepared for it while its save is still running
+     * (UAE-G1181), after the same checks. Without it, the method saved on the checkout.
+     */
+    zonePaymentMethodId?: string | null;
+  } = {},
+): Promise<InlineFormResponse> {
   return shopperPost<InlineFormResponse>(
     `/storefront/checkout/${checkoutSessionId}/inline-form?${buildGuestParam().toString()}`,
-    { returnUrl },
+    {
+      returnUrl,
+      ...(options.zonePaymentMethodId
+        ? { zonePaymentMethodId: options.zonePaymentMethodId }
+        : {}),
+    },
+    options.signal ? { signal: options.signal } : undefined,
+  );
+}
+
+/** A card form failure, automatic retry or recovery, for the backend log (no card or personal data). */
+export async function sendCardFormEvent(
+  checkoutSessionId: string,
+  event: CardFormEvent,
+): Promise<void> {
+  await shopperPost<unknown>(
+    `/storefront/checkout/${checkoutSessionId}/card-form-events?${buildGuestParam().toString()}`,
+    event,
+    // Sent even when the page leaves right after (a redirect to a payment gateway).
+    { keepalive: true },
   );
 }

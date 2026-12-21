@@ -187,3 +187,47 @@ describe("PdpComposition notes", () => {
     expect(screen.queryByText(/stays on skin/)).toBeNull();
   });
 });
+
+describe("PdpComposition More details (UAE-G1145)", () => {
+  beforeEach(() => vi.unstubAllGlobals());
+
+  const longevity = {
+    key: "longevity_hours",
+    type: "INTEGER",
+    isList: false,
+    label: "Longevity (hours)",
+    group: null,
+    display: { kind: "number", value: 8, unit: null },
+  } as const;
+
+  it("a tab of its own after Details, listing the fields with no layout of their own", () => {
+    stubMatchMedia(false);
+    render(
+      <PdpComposition
+        product={product}
+        content={{ story: "", notes: [], wear: "", shipping: "", authenticity: "" }}
+        metafields={metafields}
+        formatLabel="50 ML"
+        notesHeading="Notes"
+        notesRows={[]}
+        showNotes={false}
+        shippingCopy=""
+        resetKey="gharam"
+        moreDetails={[longevity]}
+      />,
+    );
+    expect(screen.getAllByRole("tab").map((tab) => tab.textContent)).toEqual(["Details", "More details"]);
+    fireEvent.click(screen.getByRole("tab", { name: "More details" }));
+    const list = document.querySelector("[data-more-details]")!;
+    const panel = list.closest("[role=tabpanel]") as HTMLElement;
+    expect(panel.hidden).toBe(false);
+    expect(within(panel).getByText("Longevity (hours)", { selector: "dt" }).nextElementSibling).toHaveTextContent("8");
+  });
+
+  it("no such fields: no tab", () => {
+    stubMatchMedia(false);
+    renderComposition();
+    expect(screen.queryByRole("tab", { name: "More details" })).toBeNull();
+    expect(document.querySelector("[data-more-details]")).toBeNull();
+  });
+});

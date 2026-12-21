@@ -4,6 +4,9 @@ import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import type { CatalogProduct } from "@/features/catalog/constants/catalogProducts";
 import { railSourceOf } from "@/features/merchandising/hooks/useBagAddOns";
 import { ShopperPrice } from "@/features/catalog/components/ShopperPrice";
+import { AddIcon } from "@/components/ui/AddIcon";
+import { SkeletonBlock, SkeletonLine } from "@/components/ui/Skeleton";
+import { roundAdd } from "@/styles/cartChrome";
 import { useRecommendationTracking } from "@/lib/analytics/useRecommendationTracking";
 import {
   checkoutAddon,
@@ -17,6 +20,7 @@ import {
   checkoutMissList,
   checkoutMissTitle,
 } from "@/styles/checkoutChrome";
+import { SizedImage } from "@/components/ui/SizedImage";
 
 export function CheckoutAddonRow({
   product,
@@ -44,8 +48,9 @@ export function CheckoutAddonRow({
       data-rec-index={recIndex}
     >
       {product.imageUrl ? (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img className={checkoutAddonMedia} src={product.imageUrl} alt="" />
+        <span className={checkoutAddonMedia}>
+          <SizedImage width={44} src={product.imageUrl} alt="" />
+        </span>
       ) : (
         <span
           className={checkoutAddonMedia}
@@ -63,8 +68,9 @@ export function CheckoutAddonRow({
       </div>
       <button
         type="button"
-        className={checkoutAddonAdd}
+        className={compact ? roundAdd : checkoutAddonAdd}
         disabled={adding || disabled}
+        aria-busy={adding || undefined}
         onClick={() => onAdd(product)}
         title={disabled ? unavailableLabel : undefined}
         aria-label={
@@ -75,7 +81,7 @@ export function CheckoutAddonRow({
               : t("cart.addon.add", { name: product.title })
         }
       >
-        {compact ? (adding ? "…" : "+") : adding ? t("cart.addon.addingShort") : t("cart.addon.addShort")}
+        {compact ? <AddIcon busy={adding} /> : adding ? t("cart.addon.addingShort") : t("cart.addon.addShort")}
       </button>
     </article>
   );
@@ -137,7 +143,26 @@ export function MissThisSwiper({
 /**
  * The rail's place while its first answer loads (QA-70): the rail's own frame at its height
  * (101px at every width: title row and one row of cards), so nothing under it jumps when it lands.
+ * Drawn as grey cards: left blank, the page looked broken while it loaded (owner, 2026-12-17).
  */
 export function MissThisSlot() {
-  return <div className={`${checkoutMiss} min-h-[101px]`} aria-hidden="true" data-testid="miss-this-slot" />;
+  return (
+    <div className={`${checkoutMiss} min-h-[101px]`} aria-hidden="true" data-testid="miss-this-slot">
+      <div className={checkoutMissHead}>
+        <SkeletonLine className="w-32 text-caption" />
+      </div>
+      <div className={`${checkoutMissList} overflow-hidden!`}>
+        {[0, 1, 2, 3].map((card) => (
+          <div key={card} className={checkoutMissCard}>
+            <SkeletonBlock className="size-9" />
+            <span className="grid gap-1.5">
+              <SkeletonLine className="w-full text-caption" />
+              <SkeletonLine className="w-1/2 text-caption" />
+            </span>
+            <SkeletonBlock className="size-8 rounded-full" />
+          </div>
+        ))}
+      </div>
+    </div>
+  );
 }

@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -224,6 +224,175 @@ describe("subscription landing", () => {
     await waitFor(() =>
       expect(screen.getByRole("button", { name: "Women" })).toHaveAttribute("aria-pressed", "true"),
     );
+  });
+
+  const onePlan = {
+    planCode: "A",
+    name: "One",
+    description: null,
+    amount: "65.00",
+    currencyCode: "AED",
+    shippingMode: "EXTRA_FIXED",
+    shippingAmount: "10.00",
+    monthlyTotal: "75.00",
+    intervalUnit: "MONTH",
+    intervalCount: 1,
+    versionNumber: 1,
+    publishedAt: "2026-10-19T00:00:00.000Z",
+    surpriseAudiences: ["MEN", "WOMEN"],
+  };
+
+  it("opens checkout on the first tap from the plans page, not the plan's own page", async () => {
+    useAuthStore.setState({ isAuthenticated: true, bootstrapped: true, user: { id: "c", email: "a@b.c" } });
+    confirmTestMarket();
+    listSubscriptionPlans.mockResolvedValue([onePlan]);
+    renderPage();
+    fireEvent.click(await screen.findByRole("button", { name: "Subscribe now" }));
+    expect(routerPush).toHaveBeenCalledTimes(1);
+    expect(routerPush).toHaveBeenCalledWith("/subscriptions/A/checkout");
+  });
+
+  it("asks a signed-out shopper on the plans page to sign in, then go to checkout", async () => {
+    useAuthStore.getState().setBootstrapped(true);
+    confirmTestMarket();
+    listSubscriptionPlans.mockResolvedValue([onePlan]);
+    renderPage();
+    fireEvent.click(await screen.findByRole("button", { name: "Subscribe now" }));
+    expect(routerPush).toHaveBeenCalledTimes(1);
+    expect(routerPush).toHaveBeenCalledWith("/login?returnTo=%2Fsubscriptions%2FA%2Fcheckout");
+  });
+
+  describe("signed out on the plan's own page", () => {
+    const signIn = async () => {
+      const button = await screen.findByRole("button", { name: "Sign in to subscribe" });
+      await waitFor(() => expect(button).toBeEnabled());
+      fireEvent.click(button);
+      expect(routerPush).toHaveBeenCalledTimes(1);
+      return new URLSearchParams(String(routerPush.mock.calls[0][0]).split("?")[1]).get("returnTo");
+    };
+    beforeEach(() => {
+      useAuthStore.getState().setBootstrapped(true);
+      confirmTestMarket();
+      listSubscriptionPlans.mockResolvedValue([onePlan]);
+      listPlanProducts.mockResolvedValue([{ variantId: "v1", sku: "S1", name: "Oud One", audience: "MEN" }]);
+    });
+
+    it("returns from sign-in to the plan's list when nothing is picked (BUG-005)", async () => {
+      sessionStorage.setItem("sa-sub-draft:A", JSON.stringify({ mode: "QUEUE", selected: [], audience: "MEN" }));
+      renderPage("A");
+      expect(await signIn()).toBe("/subscriptions/A#favourite-12");
+    });
+
+    it("returns from sign-in to checkout with a pick", async () => {
+      sessionStorage.setItem("sa-sub-draft:A", JSON.stringify({ mode: "QUEUE", selected: ["v1"], audience: "MEN" }));
+      renderPage("A");
+      expect(await signIn()).toBe("/subscriptions/A/checkout");
+    });
+
+    it("returns from sign-in to checkout for Surprise me", async () => {
+      renderPage("A");
+      expect(await signIn()).toBe("/subscriptions/A/checkout");
+    });
+
+    it.each([
+      ["#favourite-12", 1],
+      ["", 0],
+    ])("opened at %j, it scrolls to the list %i time(s)", async (hash, times) => {
+      const scroll = vi.spyOn(Element.prototype, "scrollIntoView").mockImplementation(() => {});
+      window.history.replaceState(null, "", `/subscriptions/A${hash}`);
+      sessionStorage.setItem("sa-sub-draft:A", JSON.stringify({ mode: "QUEUE", selected: [], audience: "MEN" }));
+      try {
+        renderPage("A");
+        await screen.findByText("Oud One");
+        expect(scroll).toHaveBeenCalledTimes(times);
+      } finally {
+        scroll.mockRestore();
+        window.history.replaceState(null, "", "/");
+      }
+    });
+  });
+
+  it("finds the picks again on the plans page after Back from checkout", async () => {
+    useAuthStore.setState({ isAuthenticated: true, bootstrapped: true, user: { id: "c", email: "a@b.c" } });
+    confirmTestMarket();
+    listSubscriptionPlans.mockResolvedValue([onePlan]);
+    listPlanProducts.mockResolvedValue([
+      { variantId: "v1", sku: "S1", name: "Oud One", audience: "MEN" },
+      { variantId: "v2", sku: "S2", name: "Oud Two", audience: "MEN" },
+    ]);
+    sessionStorage.setItem("sa-sub-draft:A", JSON.stringify({ mode: "QUEUE", selected: ["v1", "v2"], audience: "MEN" }));
+    renderPage();
+    const subscribe = await screen.findByRole("button", { name: "Subscribe now" });
+    await waitFor(() => expect(subscribe).toBeEnabled());
+    fireEvent.click(subscribe);
+    expect(JSON.parse(sessionStorage.getItem("sa-sub-draft:A")!).selected).toEqual(["v1", "v2"]);
+    expect(routerPush).toHaveBeenCalledWith("/subscriptions/A/checkout");
+  });
+
+  it("with two plans, continues to checkout for the plan on screen", async () => {
+    useAuthStore.setState({ isAuthenticated: true, bootstrapped: true, user: { id: "c", email: "a@b.c" } });
+    confirmTestMarket();
+    listSubscriptionPlans.mockResolvedValue([onePlan, { ...onePlan, planCode: "B", name: "Two" }]);
+    const first = renderPage();
+    const subscribe = await screen.findByRole("button", { name: "Subscribe now" });
+    await waitFor(() => expect(subscribe).toBeEnabled());
+    fireEvent.click(subscribe);
+    expect(routerPush).toHaveBeenLastCalledWith("/subscriptions/A/checkout");
+    // The other plan's card opens that plan, and its own button goes to its checkout.
+    fireEvent.click(screen.getByRole("button", { name: /^Two/ }));
+    expect(routerPush).toHaveBeenLastCalledWith("/subscriptions/B");
+    first.unmount();
+    renderPage("B");
+    const subscribeB = await screen.findByRole("button", { name: "Subscribe now" });
+    await waitFor(() => expect(subscribeB).toBeEnabled());
+    fireEvent.click(subscribeB);
+    expect(routerPush).toHaveBeenLastCalledWith("/subscriptions/B/checkout");
+  });
+
+  it("continues an unpaid sign-up from the plans page instead of offering picks it would not use", async () => {
+    useAuthStore.setState({ isAuthenticated: true, bootstrapped: true, user: { id: "c", email: "a@b.c" } });
+    confirmTestMarket();
+    sessionStorage.setItem("sa-sub-agreement:A", "unpaid");
+    sessionStorage.setItem("sa-sub-draft:A", JSON.stringify({ mode: "QUEUE", selected: ["v1"], audience: "MEN" }));
+    getMySubscription.mockResolvedValue({ id: "unpaid", status: "PENDING_ACTIVATION", planCode: "A" });
+    listSubscriptionPlans.mockResolvedValue([onePlan]);
+    listPlanProducts.mockResolvedValue([{ variantId: "v1", productId: "p", sku: "S1", name: "Oud One" }]);
+    renderPage();
+    const button = await screen.findByRole("button", { name: "Continue to checkout" });
+    expect(screen.queryByRole("heading", { name: "Choose your favourite 12" })).not.toBeInTheDocument();
+    fireEvent.click(button);
+    expect(routerPush).toHaveBeenCalledWith("/subscriptions/A/checkout?agreement=unpaid");
+  });
+
+  it("waits for the sign-in before it continues, so a signed-in shopper never gets the login form", async () => {
+    confirmTestMarket();
+    listSubscriptionPlans.mockResolvedValue([onePlan]);
+    renderPage();
+    const button = await screen.findByRole("button", { name: "Subscribe now" });
+    expect(button).toBeDisabled();
+    act(() => useAuthStore.setState({ isAuthenticated: true, bootstrapped: true, user: { id: "c", email: "a@b.c" } }));
+    await waitFor(() => expect(button).toBeEnabled());
+    fireEvent.click(button);
+    expect(routerPush).toHaveBeenCalledWith("/subscriptions/A/checkout");
+  });
+
+  it("does not continue with the other audience's picks while the new list loads", async () => {
+    useAuthStore.setState({ isAuthenticated: true, bootstrapped: true, user: { id: "c", email: "a@b.c" } });
+    confirmTestMarket();
+    listSubscriptionPlans.mockResolvedValue([onePlan]);
+    listPlanProducts.mockImplementation((_plan: string, _zone: string, audience: string) =>
+      audience === "WOMEN"
+        ? new Promise(() => {})
+        : Promise.resolve([{ variantId: "men", productId: "p", sku: "MEN", name: "Vetiver" }]),
+    );
+    sessionStorage.setItem("sa-sub-draft:A", JSON.stringify({ mode: "QUEUE", selected: ["men"], audience: "MEN" }));
+    renderPage();
+    const button = await screen.findByRole("button", { name: "Subscribe now" });
+    await waitFor(() => expect(button).toBeEnabled());
+    fireEvent.click(screen.getByRole("button", { name: "Women" }));
+    expect(button).toBeDisabled();
+    fireEvent.click(button);
+    expect(routerPush).not.toHaveBeenCalled();
   });
 
   it("opens one plan on the new design and does not offer another plan", async () => {

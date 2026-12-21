@@ -9,6 +9,7 @@ import {
   type SapilTint,
 } from "./shared";
 import { Price } from "./Typography";
+import { SizedImage } from "@/components/ui/SizedImage";
 
 export type ProductCardProps = {
   name: string;
@@ -18,7 +19,7 @@ export type ProductCardProps = {
    * (a product without a picture) shows the tile in its colour, never `<img src="">`.
    */
   image: string | ReactNode;
-  /** defaults to "{name} bottle" */
+  /** the picture's own description; default none (the image link is named by `viewLabel`) */
   imageAlt?: string;
   /** media tile colour (v9 tint() → one of the pastels) */
   tile?: SapilTint;
@@ -42,18 +43,20 @@ export type ProductCardProps = {
   shape?: "bottle" | "gift" | "deo";
   /** adds the round + button (shown at ≤749px, as v9) */
   onAdd?: () => void;
+  /** accessible name of the + button ("Add {name} to bag"), in the page's language; pass it with `onAdd` */
+  addLabel?: string;
   /** "added" state of the + button (stays Sapil blue; the pill shows `addedText`) */
   added?: boolean;
-  /** "Shop Now" pill that rises on hover */
-  quickLabel?: string;
-  /** accessible name of the image link; defaults to "View {name}" */
-  viewLabel?: string;
-  /** accessible name of the + button; defaults to "Add {name} to bag" */
-  addLabel?: string;
+  /** "Shop Now" pill that rises on hover, in the page's language */
+  quickLabel: string;
+  /** accessible name of the image link ("View {name}"), in the page's language */
+  viewLabel: string;
   /** visible word on the phone add button ("Add"): a filled pill instead of the round + */
   addText?: ReactNode;
   /** word shown on that pill while `added` ("Added") */
   addedText?: ReactNode;
+  /** The bag already holds the most one order can have ("Max 9 in bag"): the pill is off and says so. */
+  fullText?: ReactNode;
   /** a status pill in the badge spot (e.g. "Out of stock"); wins over the −% badge */
   badge?: ReactNode;
   /** small round controls at the tile's top end corner (wishlist, quick view) */
@@ -92,11 +95,12 @@ export function ProductCard({
   shape = "bottle",
   onAdd,
   added,
-  quickLabel = "Shop Now",
+  quickLabel,
   viewLabel,
   addLabel,
   addText,
   addedText,
+  fullText,
   badge,
   actions,
   footer,
@@ -121,13 +125,12 @@ export function ProductCard({
         ) : null}
         <LinkComponent
           href={href}
-          aria-label={viewLabel ?? `View ${name}`}
+          aria-label={viewLabel}
           className="absolute inset-0 w-full h-full block [&>img]:w-full [&>img]:h-full [&>img]:object-contain [&>img]:[transition:transform_.45s]"
         >
           {typeof image === "string" ? (
             image.trim() ? (
-              // eslint-disable-next-line @next/next/no-img-element -- presentational kit; pages may pass next/image instead
-              <img src={image} alt={imageAlt ?? `${name} bottle`} loading="lazy" className={PRODUCT_CARD_ZOOM[shape]} />
+              <SizedImage width={480} sizes="(max-width: 767px) 50vw, (max-width: 1279px) 33vw, 25vw" src={image} alt={imageAlt ?? ""} loading="lazy" className={PRODUCT_CARD_ZOOM[shape]} />
             ) : (
               // D76: no picture, the tile alone (as the shop card): an empty src made React warn and the
               // browser could fetch the page again; the link keeps its name from `viewLabel`.
@@ -152,12 +155,15 @@ export function ProductCard({
           <button
             type="button"
             onClick={onAdd}
-            aria-label={addLabel ?? `Add ${name} to bag`}
+            disabled={Boolean(fullText)}
+            aria-label={addLabel}
             className={
               addText
                 ? cx(
                     "absolute end-[12px] bottom-[12px] z-[4] h-[36px] min-w-[64px] px-[16px] rounded-full hidden max-749:inline-flex items-center justify-center text-[13px] font-[600] text-sapil-white shadow-[0_6px_14px_-8px_rgba(20,40,80,.55)] [transition:background_.2s,transform_.18s] active:[transform:scale(.95)]",
-                    "border border-sapil-accent bg-sapil-accent hover:bg-sapil-white hover:text-sapil-accent",
+                    fullText
+                      ? "cursor-not-allowed border border-sapil-line-2 !bg-sapil-white !text-sapil-ink-2 !shadow-none active:[transform:none]"
+                      : "border border-sapil-accent bg-sapil-accent hover:bg-sapil-white hover:text-sapil-accent",
                   )
                 : cx(
                     "absolute end-[14px] bottom-[14px] z-[4] w-[48px] h-[48px] rounded-full hidden max-749:grid place-items-center [transition:background_.2s,color_.2s] [&_svg]:w-[20px] [&_svg]:h-[20px]",
@@ -165,7 +171,7 @@ export function ProductCard({
                   )
             }
           >
-            {addText ? (added && addedText ? addedText : addText) : added ? <CheckIcon /> : <PlusIcon />}
+            {fullText && addText ? fullText : addText ? (added && addedText ? addedText : addText) : added ? <CheckIcon /> : <PlusIcon />}
           </button>
         )}
       </div>
@@ -185,7 +191,8 @@ export function ProductCard({
             ))}
           </div>
         )}
-        <H className="sapil-h m-0 mb-[6px] font-sapil-sans font-[400] text-[16px] leading-[1] tracking-[-.6px] text-sapil-ink max-749:text-[14px]">
+        {/* The name at 18px (16px on phones), was 16/14px: too small under the card (owner 2026-12-18). */}
+        <H className="sapil-h m-0 mb-[6px] font-sapil-sans font-[500] text-[18px] leading-[1] tracking-[-.4px] text-sapil-ink max-749:text-[16px]">
           <LinkComponent href={href} className="leading-[1.3] hover:text-sapil-accent">
             {name}
           </LinkComponent>

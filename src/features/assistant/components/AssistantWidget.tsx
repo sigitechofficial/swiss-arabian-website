@@ -2,7 +2,7 @@
 
 import type { AccentClass } from "./accentClass";
 import { containWheel } from "./containWheel";
-import { useCallback, useEffect, useId, useRef, useState, type CSSProperties, type FormEvent } from "react";
+import { useCallback, useEffect, useId, useRef, useState, type CSSProperties, type FormEvent, type MouseEvent } from "react";
 import { getBrandConfig } from "@/lib/brand";
 import { useAuthStore } from "@/stores/useAuthStore";
 import { useCartStore } from "@/stores/useCartStore";
@@ -85,6 +85,7 @@ import { AssistantPanelFrame } from "./AssistantPanelFrame";
 import { closeOnEscape } from "./chatPanelKeys";
 import { useMediaQuery } from "@/hooks/useMediaQuery";
 import { BusyLabel } from "@/components/ui/BusyContent";
+import { SizedImage } from "@/components/ui/SizedImage";
 
 /** The product page the shopper is on ("/products/<handle>", with or without a language prefix). */
 function productSlugFrom(pathname: string | null): string | null {
@@ -149,8 +150,8 @@ function BrowseTiles({ tiles, disabled, onAsk }: { tiles: AssistantBrowseTile[];
             onClick={() => onAsk(tile.label)}
             className="group relative aspect-[4/3] cursor-pointer overflow-hidden rounded-xl bg-[#f3ece1] text-start focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black/40 disabled:cursor-default disabled:opacity-60"
           >
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
+            <SizedImage
+              width={240}
               src={tile.image}
               alt=""
               loading="lazy"
@@ -266,6 +267,13 @@ function HandoffForm({
       </div>
     </form>
   );
+}
+
+/** The message box grows with its text up to about five lines, with no scrollbar until it needs one. */
+function fitInput(el: HTMLTextAreaElement) {
+  el.style.height = "auto";
+  el.style.height = `${Math.min(el.scrollHeight, 120)}px`;
+  el.style.overflowY = el.scrollHeight > 120 ? "auto" : "hidden";
 }
 
 type ProductCardProps = {
@@ -437,8 +445,8 @@ function ProductRow({ card, rank, onAdd, onNotify }: ProductCardProps & { rank: 
       <span className="w-5 shrink-0 text-center text-caption font-semibold tabular-nums text-brand-accent">{rank}</span>
       <span className="relative flex size-12 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-[#faf7f2]">
         {view.image ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img
+          <SizedImage
+            width={48}
             src={view.image}
             alt=""
             loading="lazy"
@@ -465,11 +473,6 @@ function ProductRow({ card, rank, onAdd, onNotify }: ProductCardProps & { rank: 
             </span>
           ) : null}
         </span>
-        {card.fit ? (
-          <span data-assistant-fit dir="auto" className="mt-0.5 line-clamp-1 block text-caption leading-snug opacity-70" title={card.fit}>
-            {card.fit}
-          </span>
-        ) : null}
         {card.offer && !view.soldOut ? (
           <span className="mt-0.5 block">
             <OfferLine offer={card.offer} markdown={view.markdown} />
@@ -542,8 +545,7 @@ function ProductCard({ card, onAdd, onNotify }: ProductCardProps) {
   });
   const swap = Boolean(image && hoverImage && !soldOut);
   const photo = image ? (
-    // eslint-disable-next-line @next/next/no-img-element
-    <img src={image} alt="" loading="lazy" className={swap ? cardImgSwap : cardImg} />
+    <SizedImage width={200} src={image} alt="" loading="lazy" className={swap ? cardImgSwap : cardImg} />
   ) : (
     <span className="flex h-full w-full items-center justify-center">
       <NoPhoto size={40} />
@@ -617,11 +619,6 @@ function ProductCard({ card, onAdd, onNotify }: ProductCardProps) {
             </p>
           ) : null}
           {card.offer && !soldOut ? <OfferLine offer={card.offer} markdown={markdown} card /> : null}
-          {card.fit ? (
-            <p data-assistant-fit dir="auto" className="mt-1 mb-0 line-clamp-2 text-caption leading-snug opacity-70" title={card.fit}>
-              {card.fit}
-            </p>
-          ) : null}
         </div>
       </div>
       {canAdd && choosing && sizes ? (
@@ -745,12 +742,19 @@ export function AssistantWidget({
     return containWheel(panelRef.current);
   }, [open, phone]);
   const inputRef = useRef<HTMLTextAreaElement>(null);
+  // Up and Down in the message box step through what the shopper sent before (newest first), like a
+  // terminal: `recall` is how far back they are (null: not stepping), `unsent` what they had typed.
+  const recall = useRef<number | null>(null);
+  const unsent = useRef("");
   // Scrolling: whether the shopper is at the end of the chat, and whether an answer arrived while
   // they were reading higher up (then the view stays put and a "New reply" button shows).
   const nearBottom = useRef(true);
   /** The shopper's message just sent: it moves to the top of the chat and its answer grows below it. */
   const sentId = useRef<string | null>(null);
   const placedId = useRef<string | null>(null);
+  // A bubble the shopper asked for with a tap (the bag): brought into view, and kept there while it loads.
+  const revealId = useRef<string | null>(null);
+  const revealWatch = useRef<ResizeObserver | null>(null);
   /** Room under the latest exchange, so the shopper's message can sit at the top while the answer is short. */
   const tailRef = useRef<HTMLDivElement>(null);
   const [showJump, setShowJump] = useState(false);
@@ -925,6 +929,32 @@ export function AssistantWidget({
     const list = listRef.current;
     if (!list || typeof list.scrollTo !== "function") return;
     const behavior: ScrollBehavior = window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches ? "auto" : "smooth";
+    const wanted = revealId.current;
+    if (wanted) {
+      revealId.current = null;
+      const target = list.querySelector<HTMLElement>(`[data-bubble-id="${wanted}"]`);
+      if (target) {
+        revealWatch.current?.disconnect();
+        const go = (how: ScrollBehavior) => list.scrollTo({ top: Math.max(0, topInList(list, target) - 12), behavior: how });
+        go(behavior);
+        // The bag draws its lines after it appears, so the bubble grows: stay on its top for a moment, until the
+        // shopper scrolls by hand.
+        if (typeof ResizeObserver === "function") {
+          const watch = new ResizeObserver(() => go("auto"));
+          watch.observe(target);
+          revealWatch.current = watch;
+          const stop = () => {
+            watch.disconnect();
+            list.removeEventListener("wheel", stop);
+            list.removeEventListener("touchmove", stop);
+          };
+          list.addEventListener("wheel", stop, { once: true });
+          list.addEventListener("touchmove", stop, { once: true });
+          window.setTimeout(stop, 2500);
+        }
+        return;
+      }
+    }
     const sent = sentId.current;
     const row = sent ? list.querySelector<HTMLElement>(`[data-bubble-id="${sent}"]`) : null;
     if (!row) {
@@ -944,6 +974,8 @@ export function AssistantWidget({
     }
     setShowJump(hiddenContentBelow(list, contentEndIn(list)) > 120);
   }, [bubbles, busy, flow]);
+
+  useEffect(() => () => revealWatch.current?.disconnect(), []);
 
   /** The answer's bubble is on screen and its wording is still being written: its own dots show that. */
   const writing = busy && bubbles.some((b) => b.drafting);
@@ -1151,6 +1183,7 @@ export function AssistantWidget({
       if (!text || busy || sending.current) return;
       sending.current = true;
       setDraft("");
+      recall.current = null;
       nearBottom.current = true;
       setUnseenReply(false);
       const userId = nextId();
@@ -1322,11 +1355,29 @@ export function AssistantWidget({
    * The bag icon in the header: the shopper's bag, drawn in the chat. The bag is live (it follows the cart), so
    * it is shown once: tapping again brings that one down to the latest message instead of adding another.
    */
-  const showBag = () =>
+  const showBag = () => {
+    const id = nextId();
+    revealId.current = id;
     setBubbles((current) => [
       ...current.filter((b) => !b.actions?.some((a) => a.type === "SHOW_BAG")),
-      { id: nextId(), role: "assistant", text: copy("assistant.bag.title"), actions: [{ type: "SHOW_BAG" }] },
+      { id, role: "assistant", text: copy("assistant.bag.title"), actions: [{ type: "SHOW_BAG" }] },
     ]);
+  };
+
+  /**
+   * On a phone the chat covers the page, so a link that leaves it (the bag, checkout, a product, a policy) closes it:
+   * the shopper arrives on the page, not behind the chat. Links to other sites, new tabs, downloads, mail and
+   * phone links, in-page anchors and clicks with a modifier key stay as they are. The link itself does the
+   * navigating; this only closes the chat.
+   */
+  const closeWhenLeaving = (event: MouseEvent<HTMLElement>) => {
+    if (!phone || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    const link = (event.target as HTMLElement).closest?.("a[href]") as HTMLAnchorElement | null;
+    if (!link || link.target === "_blank" || link.hasAttribute("download")) return;
+    const href = link.getAttribute("href") ?? "";
+    if (href.startsWith("#") || !/^https?:$/.test(link.protocol) || link.origin !== window.location.origin) return;
+    setOpen(false);
+  };
 
   const onSubmit = (event: FormEvent) => {
     event.preventDefault();
@@ -1344,6 +1395,7 @@ export function AssistantWidget({
           role={phone ? undefined : "dialog"}
           aria-labelledby={phone ? undefined : titleId}
           onKeyDown={phone ? undefined : closeOnEscape(() => setOpen(false))}
+          onClick={closeWhenLeaving}
           data-assistant-panel
           // Above the fixed site header (z-200), below on-site pop-ups (z-210/220).
           className={`fixed inset-x-0 bottom-0 z-[205] flex h-[88dvh] flex-col overflow-hidden rounded-t-[1.25rem] border border-black/[0.08] bg-cream text-brand-ink shadow-[0_30px_80px_-20px_rgba(40,20,10,0.35)] sm:inset-x-auto sm:bottom-[calc(4.75rem+var(--sa-bottom-bar,0px)+var(--sa-campaign-bar,0px))] sm:end-4 sm:h-[min(calc(100dvh-11rem),46rem)] sm:w-[26rem] sm:rounded-[1.25rem] sa-assistant-pop sa-assistant-font ${assistantFont.variable}`}
@@ -1429,7 +1481,7 @@ export function AssistantWidget({
             </div>
           ) : null}
 
-          <div ref={listRef} onScroll={onListScroll} className="sa-assistant-scroll flex-1 space-y-5 overflow-y-auto overscroll-contain px-4 pb-5 pt-4 text-label leading-[1.6]">
+          <div ref={listRef} onScroll={onListScroll} className="sa-quiet-scroll flex-1 space-y-5 overflow-y-auto overscroll-contain px-4 pb-5 pt-4 text-label leading-[1.6]">
             {/* The guest note scrolls with the chat (it used to sit on top as a banner). */}
             {historyLoaded && !signedIn ? (
               <p className="m-0 text-center text-caption leading-snug text-brand-ink/50" data-assistant-guest-note>
@@ -1784,13 +1836,31 @@ export function AssistantWidget({
                 rows={1}
                 onChange={(event) => {
                   setDraft(event.target.value);
-                  const el = event.target;
-                  el.style.height = "auto";
-                  el.style.height = `${Math.min(el.scrollHeight, 120)}px`;
-                  // No scrollbar (or its arrows) until the message is longer than the box can show.
-                  el.style.overflowY = el.scrollHeight > 120 ? "auto" : "hidden";
+                  recall.current = null;
+                  fitInput(event.target);
                 }}
                 onKeyDown={(event) => {
+                  if ((event.key === "ArrowUp" || event.key === "ArrowDown") && !event.shiftKey && !event.altKey && !event.ctrlKey && !event.metaKey && !event.nativeEvent.isComposing) {
+                    const el = event.currentTarget;
+                    const up = event.key === "ArrowUp";
+                    // Only from the first line (Up) or the last line (Down), so moving inside a long message still works.
+                    const onEdge = up ? !el.value.slice(0, el.selectionStart).includes("\n") : !el.value.slice(el.selectionEnd).includes("\n");
+                    const sent = bubbles.filter((bubble) => bubble.role === "user" && bubble.text.trim()).map((bubble) => bubble.text);
+                    if (!onEdge || sent.length === 0 || (!up && recall.current === null)) return;
+                    const at = recall.current;
+                    const next = up ? Math.min((at ?? -1) + 1, sent.length - 1) : (at ?? 0) - 1;
+                    if (at === null) unsent.current = draft;
+                    if (next === at) return;
+                    event.preventDefault();
+                    recall.current = next < 0 ? null : next;
+                    const value = next < 0 ? unsent.current : sent[sent.length - 1 - next];
+                    setDraft(value);
+                    window.requestAnimationFrame(() => {
+                      fitInput(el);
+                      el.setSelectionRange(value.length, value.length);
+                    });
+                    return;
+                  }
                   if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) {
                     event.preventDefault();
                     void submit(draft);
@@ -1800,7 +1870,7 @@ export function AssistantWidget({
                 maxLength={1000}
                 aria-label={copy("assistant.inputLabel")}
                 placeholder={copy("assistant.placeholder")}
-                className="sa-assistant-text sa-assistant-scroll block max-h-[120px] min-h-12 w-full overflow-y-hidden min-w-0 resize-none rounded-3xl border border-black/[0.1] bg-white py-3 ps-4 pe-14 text-body-sm leading-6 shadow-[0_2px_10px_-6px_rgba(0,0,0,0.25)] outline-none transition placeholder:text-brand-ink/40 focus:border-black/30 focus:shadow-[0_4px_16px_-8px_rgba(0,0,0,0.3)]"
+                className="sa-assistant-text sa-quiet-scroll block max-h-[120px] min-h-12 w-full overflow-y-hidden min-w-0 resize-none rounded-3xl border border-black/[0.1] bg-white py-3 ps-4 pe-14 text-body-sm leading-6 shadow-[0_2px_10px_-6px_rgba(0,0,0,0.25)] outline-none transition placeholder:text-brand-ink/40 placeholder:overflow-hidden placeholder:text-ellipsis placeholder:whitespace-nowrap focus:border-black/30 focus:shadow-[0_4px_16px_-8px_rgba(0,0,0,0.3)]"
               />
               <button
                 type="submit"

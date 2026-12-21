@@ -16,6 +16,7 @@ import {
   subscriptionPayToday,
 } from "./subscriptionCheckout";
 import { aed } from "@/test/money";
+import { aCheckout } from "../testing/subscriptionAnswers";
 
 vi.mock("@/lib/api/apiClient", () => ({
   apiGet: vi.fn(),
@@ -23,22 +24,14 @@ vi.mock("@/lib/api/apiClient", () => ({
   apiPut: vi.fn(),
 }));
 
-const view = {
-  subscriptionId: "sub-1",
+const view = aCheckout({
   cycleReference: "sub:sub-1:cycle:1",
-  chargeMode: "CUSTOMER_PRESENT",
-  status: "PENDING_ACTIVATION",
-  billingEnabled: false,
-  currencyCode: "AED",
   amount: "65.00",
   shippingAmount: "10.00",
   monthlyTotal: "75.00",
   publishableKey: "pk_test_swiss",
   providerCode: "stripe",
-  testMode: true,
-  clientSecret: null,
-  paymentState: "NOT_STARTED" as const,
-};
+});
 
 describe("subscription checkout", () => {
   it("shows the backend shipping total and pay-today amount", () => {
@@ -98,7 +91,6 @@ describe("subscription checkout", () => {
     const refused = { ...view, paymentState: "FAILED" as const, canRetryPayment: true };
     expect(shouldBeginSubscriptionCheckout({ alreadyPosted: true, view: refused })).toBe(true);
     expect(shouldBeginSubscriptionCheckout({ alreadyPosted: true, view: { ...refused, canRetryPayment: false } })).toBe(false);
-    expect(shouldBeginSubscriptionCheckout({ alreadyPosted: false, view: { ...refused, canRetryPayment: undefined } })).toBe(false);
     expect(shouldBeginSubscriptionCheckout({ alreadyPosted: false, view: { ...refused, clientSecret: "pi_1_secret_a" } })).toBe(false);
     expect(shouldBeginSubscriptionCheckout({ alreadyPosted: false, view: { ...refused, status: "ACTIVE" } })).toBe(false);
     expect(subscriptionCheckoutResultCopy(refused)).toBe("We couldn’t start the payment. No money was taken. Continue to payment to try again.");

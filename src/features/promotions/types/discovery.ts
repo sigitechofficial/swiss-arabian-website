@@ -1,3 +1,4 @@
+import type { MessageKey, Translator } from "@/lib/i18n/messages";
 import { NO_DESTINATION, readOfferDestination, type OfferDestination } from "./offerDestination";
 import { formatMarketDate } from "@/lib/format/marketDate";
 import { intlLocale } from "@/lib/i18n/locales";
@@ -37,27 +38,40 @@ export type DiscoveryOffer = {
   };
 };
 
-export type DiscoveryChrome = {
-  viewDetails: string;
-  close: string;
-  viewAll: string;
-  whatYouGet: string;
-  howToQualify: string;
-  restrictions: string;
-  loading: string;
-  unavailable: string;
+export type DiscoveryChromeName =
+  | "viewDetails"
+  | "close"
+  | "viewAll"
+  | "whatYouGet"
+  | "howToQualify"
+  | "restrictions"
+  | "loading"
+  | "unavailable";
+
+/** The offer panels' texts, in the page's language. */
+export type DiscoveryChrome = Record<DiscoveryChromeName, string>;
+
+/** The texts the server sent (an admin's own wording); a missing one is worded by the page. */
+export type DiscoveryServerChrome = Partial<DiscoveryChrome>;
+
+/** The page's own wording for a text the server left out. */
+const CHROME_KEYS: Record<DiscoveryChromeName, MessageKey> = {
+  viewDetails: "promo.chrome.viewDetails",
+  close: "promo.close",
+  viewAll: "promo.chrome.viewAll",
+  whatYouGet: "promo.details.whatYouGet",
+  howToQualify: "promo.details.howToQualify",
+  restrictions: "promo.details.restrictions",
+  loading: "loadingLabel.page",
+  unavailable: "promo.chrome.unavailable",
 };
 
-const ENGLISH_CHROME: DiscoveryChrome = {
-  viewDetails: "View details",
-  close: "Close",
-  viewAll: "View all benefits",
-  whatYouGet: "What you get",
-  howToQualify: "How to qualify",
-  restrictions: "Important restrictions",
-  loading: "Loading.",
-  unavailable: "This is not available in your market.",
-};
+/** The server's texts, each missing one in the language of `t`. */
+export function discoveryChrome(server: DiscoveryServerChrome | undefined, t: Translator): DiscoveryChrome {
+  return Object.fromEntries(
+    (Object.keys(CHROME_KEYS) as DiscoveryChromeName[]).map((name) => [name, server?.[name] || t(CHROME_KEYS[name])]),
+  ) as DiscoveryChrome;
+}
 
 export type PromotionDiscovery = {
   brandCode: string | null;
@@ -73,7 +87,7 @@ export type PromotionDiscovery = {
   tiles: DiscoveryOffer[];
   /** The market's time zone, to show `endsAt` as the shopper's local date; null = unknown. */
   timeZone: string | null;
-  chrome: DiscoveryChrome;
+  chrome: DiscoveryServerChrome;
   /**
    * The offer line under a product card's price, one per product, as the shop writes it with its
    * condition or code ("Buy 3, 15% off", "20% off with code WINTER10"). `percent` is the
@@ -180,26 +194,22 @@ export function emptyDiscovery(): PromotionDiscovery {
     nextBestAction: null,
     tiles: [],
     timeZone: null,
-    chrome: ENGLISH_CHROME,
+    chrome: {},
     productBadges: [],
     productPromoPrices: [],
   };
 }
 
-function chromeFrom(value: unknown): DiscoveryChrome {
+function chromeFrom(value: unknown): DiscoveryServerChrome {
   const row = value && typeof value === "object" && !Array.isArray(value)
     ? (value as Record<string, unknown>)
     : {};
-  return {
-    viewDetails: text(row.viewDetails) || ENGLISH_CHROME.viewDetails,
-    close: text(row.close) || ENGLISH_CHROME.close,
-    viewAll: text(row.viewAll) || ENGLISH_CHROME.viewAll,
-    whatYouGet: text(row.whatYouGet) || ENGLISH_CHROME.whatYouGet,
-    howToQualify: text(row.howToQualify) || ENGLISH_CHROME.howToQualify,
-    restrictions: text(row.restrictions) || ENGLISH_CHROME.restrictions,
-    loading: text(row.loading) || ENGLISH_CHROME.loading,
-    unavailable: text(row.unavailable) || ENGLISH_CHROME.unavailable,
-  };
+  const own: DiscoveryServerChrome = {};
+  for (const name of Object.keys(CHROME_KEYS) as DiscoveryChromeName[]) {
+    const value = text(row[name]);
+    if (value) own[name] = value;
+  }
+  return own;
 }
 
 export function readPromotionDiscovery(raw: unknown): PromotionDiscovery {
@@ -338,6 +348,18 @@ export function promoPriceForProduct(
   return discovery.productBadges.find((item) => item.productId === productId)?.promoPrice ?? null;
 }
 
+/** A product's automatic-discount price with the percentage its offer names (null: no plain percentage). */
+export type ProductPromo = { price: number; percent: number | null };
+
+export function promoForProduct(
+  discovery: PromotionDiscovery | null | undefined,
+  productId: string | null | undefined,
+): ProductPromo | null {
+  const price = promoPriceForProduct(discovery, productId);
+  if (price == null) return null;
+  return { price, percent: discovery?.productBadges.find((item) => item.productId === productId)?.percent ?? null };
+}
+
 /**
  * What a product card shows from its list's discovery: its offer line (with the offer's name). The
  * card's PRICE is not here: every price reads it itself through `useProductDisplayPrice` (D56).
@@ -345,6 +367,8 @@ export function promoPriceForProduct(
 export type CardOffer = {
   promotionBadge: string | null;
   promotionLabel: string | null;
+  /** The percentage the line names; the card leaves the line off when its corner already says it. */
+  promotionPercent?: number | null;
 };
 
 /** A card's offer facts; empty badge rows (a promo price only) give no offer line. */
@@ -356,6 +380,7 @@ export function cardOfferFor(
   return {
     promotionBadge: line?.badge || null,
     promotionLabel: line?.title || null,
+    promotionPercent: line?.percent ?? null,
   };
 }
 

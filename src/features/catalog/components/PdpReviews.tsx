@@ -16,7 +16,11 @@ import type {
   StorefrontPdpReviews,
   StorefrontPublicReview,
 } from "../types/pdpReviews";
-import { DEFAULT_REVIEW_DISPLAY, reviewDate, reviewStarsLabel } from "../utils/pdpReviews";
+import {
+  DEFAULT_REVIEW_DISPLAY,
+  reviewDate,
+  reviewStarsLabel,
+} from "../utils/pdpReviews";
 import {
   compositionEm,
   compositionEyebrow,
@@ -30,6 +34,7 @@ import { fld, fldFull } from "@/styles/checkoutChrome";
 import { stars } from "@/styles/landingChrome";
 import { pageContainer } from "@/styles/siteChrome";
 import { useMarketTimeZone } from "@/lib/storefront/MarketTimeZoneProvider";
+import { SizedImage } from "@/components/ui/SizedImage";
 
 const FIRST_ROW = 3;
 const NEXT_ROW = 4;
@@ -38,13 +43,24 @@ const SORTS: ReviewSort[] = ["useful", "newest", "rating_high", "rating_low"];
 function Stars({ rating, size = "0.7rem" }: { rating: number; size?: string }) {
   const t = useReviewsCopy();
   return (
-    <span className={stars} style={{ fontSize: size }} role="img" aria-label={t.rated(rating)}>
+    <span
+      className={stars}
+      style={{ fontSize: size }}
+      role="img"
+      aria-label={t.rated(rating)}
+    >
       {reviewStarsLabel(rating)}
     </span>
   );
 }
 
-function Who({ review, showBadge }: { review: StorefrontPublicReview; showBadge: boolean }) {
+function Who({
+  review,
+  showBadge,
+}: {
+  review: StorefrontPublicReview;
+  showBadge: boolean;
+}) {
   const t = useReviewsCopy();
   return (
     <div className={c.rvWho}>
@@ -53,7 +69,14 @@ function Who({ review, showBadge }: { review: StorefrontPublicReview; showBadge:
         <span className={c.rvVerified}>
           {/* A drawn tick: the "✓" character came out lopsided in the small circle. */}
           <span className={c.rvVerifiedDot} aria-hidden="true">
-            <svg viewBox="0 0 10 10" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
+            <svg
+              viewBox="0 0 10 10"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.6"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
               <path d="M2.2 5.3l1.9 1.9 3.8-4.2" />
             </svg>
           </span>
@@ -70,7 +93,16 @@ function Who({ review, showBadge }: { review: StorefrontPublicReview; showBadge:
  */
 function ReviewActions({ review }: { review: StorefrontPublicReview }) {
   const t = useReviewsCopy();
-  const { count, marked, reported, confirming, setConfirming, busy, toggleHelpful, sendReport } = useReviewActions(review, {
+  const {
+    count,
+    marked,
+    reported,
+    confirming,
+    setConfirming,
+    busy,
+    toggleHelpful,
+    sendReport,
+  } = useReviewActions(review, {
     anchor: "pdp-reviews",
     onError: toastApiError,
     onReported: () => toast(t.reportThanks, "success"),
@@ -85,22 +117,36 @@ function ReviewActions({ review }: { review: StorefrontPublicReview }) {
         disabled={busy}
         onClick={() => void toggleHelpful()}
       >
-        {t.helpful}{count > 0 ? ` (${count})` : ""}
+        {t.helpful}
+        {count > 0 ? ` (${count})` : ""}
       </button>
       {reported ? (
         <span>{t.reported}</span>
       ) : confirming ? (
         <span className="inline-flex items-center gap-2">
           {t.reportAsk}
-          <button type="button" className={`${c.rvAction} ${c.rvActionOn}`} disabled={busy} onClick={() => void sendReport()}>
+          <button
+            type="button"
+            className={`${c.rvAction} ${c.rvActionOn}`}
+            disabled={busy}
+            onClick={() => void sendReport()}
+          >
             {t.yes}
           </button>
-          <button type="button" className={c.rvAction} onClick={() => setConfirming(false)}>
+          <button
+            type="button"
+            className={c.rvAction}
+            onClick={() => setConfirming(false)}
+          >
             {t.no}
           </button>
         </span>
       ) : (
-        <button type="button" className={c.rvAction} onClick={() => setConfirming(true)}>
+        <button
+          type="button"
+          className={c.rvAction}
+          onClick={() => setConfirming(true)}
+        >
           {t.report}
         </button>
       )}
@@ -132,21 +178,39 @@ export function PdpReviews({
   const display = reviews?.display ?? DEFAULT_REVIEW_DISPLAY;
   const reviewCount = summary?.reviewCount ?? 0;
 
-  const list = usePdpReviewList(productId, reviews, { firstRow: FIRST_ROW, nextRow: NEXT_ROW });
-  const { sort, verifiedOnly, starFilter, total, shown, loading, applyFilters, viewMore, visible } = list;
+  const list = usePdpReviewList(productId, reviews, {
+    firstRow: FIRST_ROW,
+    nextRow: NEXT_ROW,
+  });
+  const {
+    sort,
+    verifiedOnly,
+    starFilter,
+    total,
+    shown,
+    loading,
+    applyFilters,
+    viewMore,
+    visible,
+  } = list;
   const [reading, setReading] = useState<StorefrontPublicReview | null>(null);
   const [writing, setWriting] = useState(false);
   const breakdown = summary?.ratingBreakdown;
 
   return (
-    <section className={reviewsSection} id="pdp-reviews" aria-labelledby="pdp-reviews-heading">
+    <section
+      className={reviewsSection}
+      id="pdp-reviews"
+      aria-labelledby="pdp-reviews-heading"
+    >
       <div className={pageContainer}>
         <header className={reviewsHead}>
           <div className={reviewsCopy}>
             <p className={compositionEyebrow}>{t.eyebrow}</p>
             {/* Not a heading: SEO keeps headings to the product's own content (audit p12). */}
             <p className={reviewsTitle} id="pdp-reviews-heading">
-              {t.titleA}<em className={compositionEm}>{t.titleB}</em>
+              {t.titleA}
+              <em className={compositionEm}>{t.titleB}</em>
             </p>
           </div>
         </header>
@@ -154,7 +218,11 @@ export function PdpReviews({
         {reviewCount === 0 ? (
           <div className={c.rvEmpty}>
             <p className="m-0 mb-4">{t.none}</p>
-            <button type="button" className={c.rvBtnLine} onClick={() => setWriting(true)}>
+            <button
+              type="button"
+              className={c.rvBtnLine}
+              onClick={() => setWriting(true)}
+            >
               {t.writeFirst}
             </button>
           </div>
@@ -162,13 +230,16 @@ export function PdpReviews({
           <div className={c.rvGrid}>
             <aside className={c.rvSummary} aria-label={t.overall}>
               <div className={c.rvAvg}>
-                <span className={c.rvAvgNum}>{summary!.averageRating.toFixed(1)}</span>
+                <span className={c.rvAvgNum}>
+                  {summary!.averageRating.toFixed(1)}
+                </span>
                 <Stars rating={summary!.averageRating} size="1rem" />
               </div>
               <p className={c.rvCount}>
                 {t.count(reviewCount)}
                 {display.marketOnly ? t.inMarket : ""}
-                {display.showVerifiedBadge && summary!.verifiedPurchaseCount > 0 ? (
+                {display.showVerifiedBadge &&
+                summary!.verifiedPurchaseCount > 0 ? (
                   <>
                     <br />
                     {t.fromVerified(summary!.verifiedPurchaseCount)}
@@ -191,14 +262,21 @@ export function PdpReviews({
                     >
                       <span>{n} ★</span>
                       <span className={c.rvBarTrack}>
-                        <span className={c.rvBarFill} style={{ width: `${(count / reviewCount) * 100}%` }} />
+                        <span
+                          className={c.rvBarFill}
+                          style={{ width: `${(count / reviewCount) * 100}%` }}
+                        />
                       </span>
                       <span className={c.rvBarN}>{count}</span>
                     </button>
                   );
                 })}
               </div>
-              <button type="button" className={c.rvBtn} onClick={() => setWriting(true)}>
+              <button
+                type="button"
+                className={c.rvBtn}
+                onClick={() => setWriting(true)}
+              >
                 {t.write}
               </button>
               <p className={c.rvNote}>
@@ -207,98 +285,143 @@ export function PdpReviews({
               </p>
             </aside>
 
-            <div className={c.rvTools}>
-              <div className={c.rvChips} role="group" aria-label={t.filter}>
-                <button
-                  type="button"
-                  className={`${c.rvChip} ${!verifiedOnly && starFilter === null ? c.rvChipOn : ""}`}
-                  onClick={() => applyFilters({ verified: false, rating: null })}
-                >
-                  {t.all(reviewCount)}
-                </button>
-                {display.showVerifiedBadge && summary!.verifiedPurchaseCount > 0 ? (
+            <div className={c.rvMain}>
+              <div className={c.rvTools}>
+                <div className={c.rvChips} role="group" aria-label={t.filter}>
                   <button
                     type="button"
-                    className={`${c.rvChip} ${verifiedOnly ? c.rvChipOn : ""}`}
-                    onClick={() => applyFilters({ verified: !verifiedOnly })}
+                    className={`${c.rvChip} ${!verifiedOnly && starFilter === null ? c.rvChipOn : ""}`}
+                    onClick={() =>
+                      applyFilters({ verified: false, rating: null })
+                    }
                   >
-                    {t.verified(summary!.verifiedPurchaseCount)}
+                    {t.all(reviewCount)}
                   </button>
-                ) : null}
-                {starFilter !== null ? (
+                  {display.showVerifiedBadge &&
+                  summary!.verifiedPurchaseCount > 0 ? (
+                    <button
+                      type="button"
+                      className={`${c.rvChip} ${verifiedOnly ? c.rvChipOn : ""}`}
+                      onClick={() => applyFilters({ verified: !verifiedOnly })}
+                    >
+                      {t.verified(summary!.verifiedPurchaseCount)}
+                    </button>
+                  ) : null}
+                  {starFilter !== null ? (
+                    <button
+                      type="button"
+                      className={`${c.rvChip} ${c.rvChipOn}`}
+                      onClick={() => applyFilters({ rating: null })}
+                      aria-label={t.removeStars(starFilter)}
+                    >
+                      {starFilter} ★ ✕
+                    </button>
+                  ) : null}
+                </div>
+                <Select
+                  label={t.sort}
+                  value={sort}
+                  options={SORTS.map((value) => ({
+                    value,
+                    label: t.sorts[value],
+                  }))}
+                  onChange={(next) => applyFilters({ sort: next })}
+                  className={c.rvSort}
+                  triggerClassName={c.rvSortTrigger}
+                />
+              </div>
+
+              <div className={c.rvCards}>
+                {visible.map((review) => {
+                  const long = (review.body?.length ?? 0) > 220;
+                  const hasReply = display.showReplies && review.reply;
+                  return (
+                    <article key={review.reviewId} className={c.rvCard}>
+                      <div className={c.rvCardTop}>
+                        <Stars rating={review.rating} />
+                        <span className={c.rvDate}>
+                          {reviewDate(
+                            review.createdAt,
+                            intlLocale(t.locale),
+                            timeZone,
+                          )}
+                        </span>
+                      </div>
+                      {review.title ? (
+                        <p className={c.rvTitle}>{review.title}</p>
+                      ) : null}
+                      {review.body ? (
+                        <p className={c.rvBody}>{review.body}</p>
+                      ) : null}
+                      {review.photos.length ? (
+                        <ReviewPhotoThumbs
+                          review={review}
+                          onOpen={() => setReading(review)}
+                        />
+                      ) : null}
+                      {hasReply ? (
+                        <div className={c.rvReply}>
+                          <span className={c.rvReplyLabel}>{t.replied}</span>
+                          <span className={c.rvReplyText}>
+                            {review.reply!.text}
+                          </span>
+                        </div>
+                      ) : null}
+                      {long || hasReply ? (
+                        <button
+                          type="button"
+                          className={c.rvMore}
+                          onClick={() => setReading(review)}
+                        >
+                          {t.readMore}
+                        </button>
+                      ) : null}
+                      <Who
+                        review={review}
+                        showBadge={display.showVerifiedBadge}
+                      />
+                      <ReviewActions review={review} />
+                    </article>
+                  );
+                })}
+              </div>
+
+              {!visible.length && !loading ? (
+                <p className="m-0 text-label text-[var(--ink-2,#5b5148)]">
+                  {t.noMatch}
+                </p>
+              ) : null}
+
+              <div className={c.rvFoot}>
+                <p className={c.rvFootCount} aria-live="polite">
+                  {loading
+                    ? t.loading
+                    : t.showing(Math.min(shown, total), total)}
+                </p>
+                {shown < total ? (
                   <button
                     type="button"
-                    className={`${c.rvChip} ${c.rvChipOn}`}
-                    onClick={() => applyFilters({ rating: null })}
-                    aria-label={t.removeStars(starFilter)}
+                    className={c.rvBtnLine}
+                    disabled={loading}
+                    onClick={() => void viewMore()}
                   >
-                    {starFilter} ★ ✕
+                    {t.viewMore}
                   </button>
                 ) : null}
               </div>
-              <Select
-                label={t.sort}
-                value={sort}
-                options={SORTS.map((value) => ({ value, label: t.sorts[value] }))}
-                onChange={(next) => applyFilters({ sort: next })}
-                className={c.rvSort}
-                triggerClassName={c.rvSortTrigger}
-              />
-            </div>
-
-            {visible.map((review) => {
-              const long = (review.body?.length ?? 0) > 220;
-              const hasReply = display.showReplies && review.reply;
-              return (
-                <article key={review.reviewId} className={c.rvCard}>
-                  <div className={c.rvCardTop}>
-                    <Stars rating={review.rating} />
-                    <span className={c.rvDate}>{reviewDate(review.createdAt, intlLocale(t.locale), timeZone)}</span>
-                  </div>
-                  {review.title ? <p className={c.rvTitle}>{review.title}</p> : null}
-                  {review.body ? <p className={c.rvBody}>{review.body}</p> : null}
-                  {review.photos.length ? (
-                    <ReviewPhotoThumbs review={review} onOpen={() => setReading(review)} />
-                  ) : null}
-                  {hasReply ? (
-                    <div className={c.rvReply}>
-                      <span className={c.rvReplyLabel}>{t.replied}</span>
-                      <span className={c.rvReplyText}>{review.reply!.text}</span>
-                    </div>
-                  ) : null}
-                  {long || hasReply ? (
-                    <button type="button" className={c.rvMore} onClick={() => setReading(review)}>
-                      {t.readMore}
-                    </button>
-                  ) : null}
-                  <Who review={review} showBadge={display.showVerifiedBadge} />
-                  <ReviewActions review={review} />
-                </article>
-              );
-            })}
-
-            {!visible.length && !loading ? (
-              <p className="m-0 text-label text-[var(--ink-2,#5b5148)] min-[900px]:col-span-3">
-                {t.noMatch}
-              </p>
-            ) : null}
-
-            <div className={c.rvFoot}>
-              <p className={c.rvFootCount} aria-live="polite">
-                {loading ? t.loading : t.showing(Math.min(shown, total), total)}
-              </p>
-              {shown < total ? (
-                <button type="button" className={c.rvBtnLine} disabled={loading} onClick={() => void viewMore()}>
-                  {t.viewMore}
-                </button>
-              ) : null}
             </div>
           </div>
         )}
       </div>
 
       {reading ? (
-        <ReadReview review={reading} productTitle={productTitle} showBadge={display.showVerifiedBadge} showReply={display.showReplies} onClose={() => setReading(null)} />
+        <ReadReview
+          review={reading}
+          productTitle={productTitle}
+          showBadge={display.showVerifiedBadge}
+          showReply={display.showReplies}
+          onClose={() => setReading(null)}
+        />
       ) : null}
 
       <WriteReviewPanel
@@ -326,7 +449,11 @@ function ReviewPhotoThumbs({
   const shown = photos.slice(0, 3);
   const extra = photos.length - shown.length;
   return (
-    <div className={c.rvPhotos} role="group" aria-label={t.openPhotos(photos.length)}>
+    <div
+      className={c.rvPhotos}
+      role="group"
+      aria-label={t.openPhotos(photos.length)}
+    >
       {shown.map((p, i) => (
         <button
           key={p.id}
@@ -335,8 +462,7 @@ function ReviewPhotoThumbs({
           onClick={onOpen}
           aria-label={t.photoOf(i + 1, photos.length)}
         >
-          {/* eslint-disable-next-line @next/next/no-img-element -- customer photos come from the review host as-is */}
-          <img src={p.url} alt="" className={c.rvPhotoImg} loading="lazy" />
+          <SizedImage width={120} src={p.url} alt="" className={c.rvPhotoImg} loading="lazy" />
           {i === shown.length - 1 && extra > 0 ? (
             <span className={c.rvPhotoMore} aria-hidden>
               {t.morePhotos(extra)}
@@ -366,22 +492,34 @@ function ReadReview({
   const titleId = useId();
   return (
     // The site's one content modal (owner 2026-12-12): each brand's look, one behaviour.
-    <ContentModal onClose={onClose} label={t.reviewOf(productTitle)} size="md" closeLabel={t.close} bare>
+    <ContentModal
+      onClose={onClose}
+      label={t.reviewOf(productTitle)}
+      size="md"
+      closeLabel={t.close}
+      bare
+    >
       <div aria-labelledby={titleId} className="px-6 pt-7 pe-16 pb-6">
         <p className={`${compositionEyebrow} m-0 mb-2.5`} id={titleId}>
           {t.reviewOf(productTitle)}
         </p>
         <div className="mb-2.5 flex items-center gap-3">
           <Stars rating={review.rating} size="0.85rem" />
-          <span className={c.rvDate}>{reviewDate(review.createdAt, intlLocale(t.locale), timeZone)}</span>
+          <span className={c.rvDate}>
+            {reviewDate(review.createdAt, intlLocale(t.locale), timeZone)}
+          </span>
         </div>
-        {review.title ? <h3 className="m-0 mb-2 text-body-lg font-semibold">{review.title}</h3> : null}
+        {review.title ? (
+          <h3 className="m-0 mb-2 text-body-lg font-semibold">
+            {review.title}
+          </h3>
+        ) : null}
         {review.body ? <p className={c.rvDialogBody}>{review.body}</p> : null}
         {review.photos.length ? (
           <div className={c.rvDialogPhotos}>
             {review.photos.map((p, i) => (
-              // eslint-disable-next-line @next/next/no-img-element -- customer photos come from the review host as-is
-              <img
+              <SizedImage
+                width={480}
                 key={p.id}
                 src={p.url}
                 alt={p.alt ?? t.photoOf(i + 1, review.photos.length)}
@@ -423,7 +561,16 @@ function WriteReviewPanel({
   productImage?: string | null;
   variantId?: string;
 }) {
-  const { t, form, rating, bodyLength, setRating, submit, submitting, canWrite } = useWriteReview({
+  const {
+    t,
+    form,
+    rating,
+    bodyLength,
+    setRating,
+    submit,
+    submitting,
+    canWrite,
+  } = useWriteReview({
     open,
     onClose,
     productId,
@@ -436,21 +583,34 @@ function WriteReviewPanel({
       <form className={c.rvPanel} noValidate onSubmit={submit}>
         <div className={c.rvPanelHead}>
           {productImage ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img src={productImage} alt="" className="size-16 flex-none bg-white object-cover" />
+            <SizedImage
+              width={64}
+              src={productImage}
+              alt=""
+              className="size-16 flex-none bg-white object-cover"
+            />
           ) : null}
           <div className="min-w-0 flex-1">
             <p className={`${compositionEyebrow} m-0`}>{t.write}</p>
             <p className={c.rvPanelTitle}>{productTitle}</p>
           </div>
-          <button type="button" className="cursor-pointer border-0 bg-transparent text-title-lg leading-none text-[var(--ink-2,#5b5148)]" onClick={onClose} aria-label={t.close}>
+          <button
+            type="button"
+            className="cursor-pointer border-0 bg-transparent text-title-lg leading-none text-[var(--ink-2,#5b5148)]"
+            onClick={onClose}
+            aria-label={t.close}
+          >
             ×
           </button>
         </div>
         <div className={c.rvPanelBody}>
           <div className={fld}>
             <span>{t.yourRating}</span>
-            <div className={c.rvPick} role="radiogroup" aria-label={t.yourRating}>
+            <div
+              className={c.rvPick}
+              role="radiogroup"
+              aria-label={t.yourRating}
+            >
               {[1, 2, 3, 4, 5].map((value) => (
                 <button
                   key={value}
@@ -469,7 +629,11 @@ function WriteReviewPanel({
           </div>
           <label className={fld}>
             <span>{t.titleOptional}</span>
-            <input type="text" placeholder={t.titleExample} {...form.register("title")} />
+            <input
+              type="text"
+              placeholder={t.titleExample}
+              {...form.register("title")}
+            />
           </label>
           <label className={fldFull}>
             <span>{t.yourReview}</span>
@@ -486,22 +650,33 @@ function WriteReviewPanel({
           </label>
           <label className={fld}>
             <span>{t.shownAs}</span>
-            <input type="text" autoComplete="name" aria-invalid={Boolean(form.formState.errors.name)} {...form.register("name")} />
+            <input
+              type="text"
+              autoComplete="name"
+              aria-invalid={Boolean(form.formState.errors.name)}
+              {...form.register("name")}
+            />
             <span className={c.rvSmall}>
               {form.formState.errors.name?.message ?? t.nameHint}
             </span>
           </label>
           <label className="flex items-start gap-2.5 text-caption leading-[1.55] text-[var(--ink-2,#5b5148)]">
-            <input type="checkbox" className="mt-0.5 accent-copper" {...form.register("honest")} />
+            <input
+              type="checkbox"
+              className="mt-0.5 accent-copper"
+              {...form.register("honest")}
+            />
             <span>{t.honest}</span>
           </label>
-          {form.formState.errors.honest ? <span className={c.rvErr}>{form.formState.errors.honest.message}</span> : null}
+          {form.formState.errors.honest ? (
+            <span className={c.rvErr}>
+              {form.formState.errors.honest.message}
+            </span>
+          ) : null}
           <button className={c.rvBtn} type="submit" disabled={submitting}>
             {submitting ? t.posting : t.post}
           </button>
-          <p className={c.rvSmall}>
-            {t.panelNote}
-          </p>
+          <p className={c.rvSmall}>{t.panelNote}</p>
         </div>
       </form>
     </SideSheet>

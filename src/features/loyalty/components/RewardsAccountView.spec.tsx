@@ -189,7 +189,7 @@ describe("rewards account", () => {
     const rows: LoyaltyTransactionView[] = [
       {
         id: "tx-1",
-        label: "Order earned",
+        label: { text: "Order earned" },
         detail: null,
         orderNumber: "10842",
         amount: null,
@@ -215,8 +215,7 @@ describe("rewards account", () => {
         availability: "DISABLED",
         member: false,
         hasServerWallet: false,
-        unavailableMessage:
-          "Swiss Arabian Rewards is not currently available in this market.",
+        unavailableMessage: { key: "loyalty.text.marketUnavailable" },
       }),
     );
     renderRewards();
@@ -387,7 +386,7 @@ describe("rewards account", () => {
     fetchLoyaltyTransactions.mockResolvedValue([
       {
         id: "tx-redeem",
-        label: "Points redeemed",
+        label: { key: "loyalty.text.pointsRedeemed" },
         detail: null,
         points: -200,
         occurredAt: "2026-10-06T00:00:00.000Z",

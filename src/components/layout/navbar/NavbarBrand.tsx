@@ -46,7 +46,8 @@ export function NavbarBrand({
       href="/"
       aria-label={t("auth.homeAria", { brand: locale === "en" ? logo.name : brandDisplayName(locale) })}
     >
-      <MediaImage src={logo.src} alt={logo.alt} width={logo.width} height={logo.height} loading="eager" />
+      {/* The logo file as it is (a small PNG): the optimizer's lossy re-encode blurred its fine lettering. */}
+      <MediaImage src={logo.src} alt={logo.alt} width={logo.width} height={logo.height} loading="eager" unoptimized />
     </LocaleLink>
   );
 }

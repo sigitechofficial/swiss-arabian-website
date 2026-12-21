@@ -6,7 +6,7 @@ import { SavedAddressSummary } from "./SavedAddressSummary";
 import { fldSelectLabel, fldSelectRoot, fldSelectTrigger } from "@/styles/checkoutChrome";
 import { useLocaleRouter } from "@/lib/i18n/useLocaleRouter";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
-import { MissThisSwiper } from "@/features/cart/components/MissThisSwiper";
+import { MissThisSlot, MissThisSwiper } from "@/features/cart/components/MissThisSwiper";
 import { FieldErrorsProvider, fieldErrorId } from "./checkout/FieldErrors";
 import {
   checkoutCrumbsList,
@@ -31,6 +31,7 @@ import {
 } from "@/styles/checkoutChrome";
 import { GooglePlacesProvider } from "@/lib/google/GooglePlacesProvider";
 import { CheckoutBilling } from "./checkout/CheckoutBilling";
+import { CheckoutLoading } from "./CheckoutLoading";
 import { CheckoutDelivery } from "./checkout/CheckoutDelivery";
 import { CheckoutPayment } from "./checkout/CheckoutPayment";
 import { CheckoutQuestions } from "./checkout/CheckoutQuestions";
@@ -38,7 +39,7 @@ import { OrderChangedModal } from "./OrderChangedModal";
 import { CheckoutShippingMethod } from "./checkout/CheckoutShippingMethod";
 import { CheckoutSummary } from "./checkout/CheckoutSummary";
 import { useCheckoutForm } from "../hooks/useCheckoutForm";
-import { CHECKOUT_FORM_ID, WalletOrderPlacementProvider } from "../context/WalletOrderPlacement";
+import { CHECKOUT_FORM_ID, WalletFieldsCheckProvider, WalletOrderPlacementProvider } from "../context/WalletOrderPlacement";
 import { ForwardArrow } from "@/components/ui/ForwardArrow";
 import { BusyAmount } from "@/components/ui/BusyContent";
 import { checkoutCtaLabel } from "../utils/checkoutCtaLabel";
@@ -75,6 +76,7 @@ export function CheckoutPageView() {
     leftOutCount,
     updating,
     missThis,
+    missThisLoading,
     canAddToOrder,
     addFromCheckout,
     currency,
@@ -107,6 +109,7 @@ export function CheckoutPageView() {
     applyPlaceToBilling,
     handleSubmit,
     placeOrderForWallet,
+    walletFieldsCheck,
     fieldErrors,
     fieldLabels,
     addressChoices,
@@ -132,6 +135,7 @@ export function CheckoutPageView() {
   return (
     // Apple Pay / Google Pay (Stripe) inside the payment step ask the checkout for their order.
     <WalletOrderPlacementProvider value={placeOrderForWallet}>
+    <WalletFieldsCheckProvider value={walletFieldsCheck}>
     <div>
       <section
         className={collectionHeadFlush}
@@ -203,6 +207,8 @@ export function CheckoutPageView() {
                       onAdd={(p) => void addFromCheckout(p)}
                       canAdd={canAddToOrder}
                     />
+                  ) : missThisLoading ? (
+                    <MissThisSlot />
                   ) : null}
 
                   <CheckoutDelivery
@@ -242,8 +248,9 @@ export function CheckoutPageView() {
                     }
                     beforeFields={
                       testData ? (
-                        <div className="col-span-full flex items-center justify-between gap-3 rounded-md border border-dashed border-[var(--line,#d9ccb4)] px-3 py-2 text-label text-[var(--ink-2,#5b5148)]">
-                          <span>{t("checkout.testData.note")}</span>
+                        <div className="col-span-full flex flex-wrap items-center justify-between gap-x-3 gap-y-2 rounded-md border border-dashed border-[var(--line,#d9ccb4)] px-3 py-2 text-label text-[var(--ink-2,#5b5148)]">
+                          {/* Longer languages wrap the button under the words, never past the card (owner, FR 375, 2026-12-19). */}
+                          <span className="min-w-0 flex-[1_1_12rem]">{t("checkout.testData.note")}</span>
                           <button
                             type="button"
                             className="shrink-0 rounded-full border border-copper px-3 py-1 font-medium text-copper hover:bg-[rgba(140,68,53,0.06)]"
@@ -297,6 +304,7 @@ export function CheckoutPageView() {
                     currency={currency}
                     inlinePayment={checkout.inlinePayment}
                     inlineFormFailed={checkout.inlineFormFailed}
+                    inlineFormIssue={checkout.inlineFormIssue}
                     onRetryInlineForm={checkout.retryInlineForm}
                     shopperEmail={email}
                     shopperName={shipping.fullName}
@@ -336,6 +344,8 @@ export function CheckoutPageView() {
               />
             </div>
           ) : null}
+
+          {!showLayout && !hasUnavailable && !nothingOrderable && !isEmpty ? <CheckoutLoading /> : null}
 
           {hasUnavailable ? (
             <section className={checkoutEmpty}>
@@ -398,6 +408,7 @@ export function CheckoutPageView() {
         />
       ) : null}
     </div>
+    </WalletFieldsCheckProvider>
     </WalletOrderPlacementProvider>
   );
 }

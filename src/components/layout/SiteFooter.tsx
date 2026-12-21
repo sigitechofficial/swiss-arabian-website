@@ -1,8 +1,10 @@
 "use client";
 
 import { NEWSLETTER_FAILURE_COPY, useNewsletterSignup } from "@/features/newsletter/hooks/useNewsletterSignup";
+import { NewsletterResult } from "@/features/newsletter/components/NewsletterResult";
 import { LocaleLink } from "@/lib/i18n/LocaleLink";
 import { CookieSettingsLink } from "@/components/layout/CookieSettingsLink";
+import { FloatingButtonSpace } from "@/components/layout/FloatingButtonSpace";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import { useShopLocale } from "@/lib/i18n/ShopLocaleProvider";
 import { getBrand, localized } from "@/lib/brand";
@@ -26,34 +28,18 @@ import {
   footerPayments,
   footerSocial,
   pageContainer,
-  payMark,
-  payMarkAmex,
-  payMarkApple,
-  payMarkGpay,
-  payMarkMc,
-  payMarkVisa,
   siteFooter,
   socialLink,
   visuallyHidden,
 } from "@/styles/siteChrome";
+import { PaymentBadge } from "@/components/payments/PaymentBadge";
+import { useSiteIntegrations } from "@/lib/site/SiteIntegrationsProvider";
 import { BusyLabel } from "@/components/ui/BusyContent";
 
 type FooterLink = { label: string; href: string };
 type FooterColumn = { id: string; heading: string; links: FooterLink[] };
 
 /** The market's footer menu: each heading with links becomes a column. */
-/**
- * Accessible names of the payment marks: the schemes' own trade names, shown exactly as they are
- * in every language (identifiers, never translated).
- */
-const PAYMENT_MARK_NAMES = {
-  amex: "American Express",
-  applePay: "Apple Pay",
-  googlePay: "Google Pay",
-  mastercard: "Mastercard",
-  visa: "Visa",
-} as const;
-
 export function footerColumns(items: readonly NavItem[]): FooterColumn[] {
   const columns: FooterColumn[] = [];
   const loose: FooterLink[] = [];
@@ -110,6 +96,12 @@ function FooterNewsletter() {
       ? NEWSLETTER_FAILURE_COPY[signup.failure]
       : null;
   return (
+    <>
+    <NewsletterResult
+      outcome={signup.outcome}
+      email={signup.email}
+      failureText={signup.failure ? copy(NEWSLETTER_FAILURE_COPY[signup.failure]) : null}
+    />
     <form className={footerNewsletter} onSubmit={signup.onSubmit} noValidate aria-busy={signup.busy || undefined}>
       <p className={footerNewsletterTitle}>{cms.newsletterHeading?.trim() || copy("newsletter")}</p>
       {signup.outcome ? (
@@ -150,6 +142,7 @@ function FooterNewsletter() {
         </>
       )}
     </form>
+    </>
   );
 }
 
@@ -160,6 +153,7 @@ export function SiteFooter() {
   const { footerItems, isLoading } = useNavigation(marketId || undefined);
   const columns = footerColumns(footerItems);
   const cms = useFooterContent();
+  const { paymentBadges, paymentBadgeNames } = useSiteIntegrations();
   // The brand's profiles from SEO Management → Brand identity (UAE-G456).
   const socialLinks = useBrandSocialLinks();
   // The market's customer-care channels (UAE-G832): WhatsApp, call, email, and the contact page.
@@ -260,64 +254,20 @@ export function SiteFooter() {
             })}
             <CookieSettingsLink className="ms-2 before:me-2 before:content-['·'] before:no-underline before:inline-block" />
           </p>
-          {cms.showPaymentBadges === false ? null : (
-          // Each mark is drawn left to right in every language (UAE-G874: its text came out
-          // reordered on Arabic pages); the row keeps the page's order.
-          <ul className={footerPayments} aria-label={copy("footer.payments")}>
-            <li>
-              <span className={`${payMark} ${payMarkAmex}`} dir="ltr" role="img" aria-label={PAYMENT_MARK_NAMES.amex}>
-                AMEX
-              </span>
-            </li>
-            <li>
-              <span className={`${payMark} ${payMarkApple}`} dir="ltr" role="img" aria-label={PAYMENT_MARK_NAMES.applePay}>
-                <svg viewBox="0 0 40 16" aria-hidden="true">
-                  <path
-                    fill="currentColor"
-                    d="M8.1 3.5c.5-.6.9-1.5.8-2.4-.8 0-1.7.5-2.2 1.2-.5.6-.9 1.5-.8 2.3.9.1 1.7-.4 2.2-1.1zM10.4 4.7c-1.2 0-2.1.7-2.7.7s-1.4-.7-2.4-.7c-1.2 0-2.4.7-3 1.8-1.3 2.2-.3 5.5.9 7.3.6.9 1.3 1.8 2.2 1.8s1.2-.6 2.3-.6 1.4.6 2.3.6 1.5-.9 2.1-1.8c.7-1 1-1.9 1-2 0 0-1.9-.7-1.9-2.8 0-1.8 1.4-2.5 1.5-2.6-.9-1.3-2.2-1.3-2.6-1.3z"
-                  />
-                  <text x="16" y="12.2" fill="currentColor" fontSize="8.5" fontWeight="600" fontFamily="Arial, sans-serif">
-                    Pay
-                  </text>
-                </svg>
-              </span>
-            </li>
-            <li>
-              <span className={`${payMark} ${payMarkGpay}`} dir="ltr" role="img" aria-label={PAYMENT_MARK_NAMES.googlePay}>
-                <svg viewBox="0 0 48 16" aria-hidden="true">
-                  <text x="0" y="12.4" fontSize="9" fontWeight="700" fontFamily="Arial, sans-serif">
-                    <tspan fill="#4285F4">G</tspan>
-                    <tspan fill="#EA4335">o</tspan>
-                    <tspan fill="#FBBC05">o</tspan>
-                    <tspan fill="#4285F4">g</tspan>
-                    <tspan fill="#34A853">l</tspan>
-                    <tspan fill="#EA4335">e</tspan>
-                    <tspan fill="#5F6368"> Pay</tspan>
-                  </text>
-                </svg>
-              </span>
-            </li>
-            <li>
-              <span className={`${payMark} ${payMarkMc}`} dir="ltr" role="img" aria-label={PAYMENT_MARK_NAMES.mastercard}>
-                <svg viewBox="0 0 32 20" aria-hidden="true">
-                  <circle cx="12.5" cy="10" r="7.2" fill="#eb001b" />
-                  <circle cx="19.5" cy="10" r="7.2" fill="#f79e1b" />
-                  <path
-                    fill="#ff5f00"
-                    d="M16 4.8a7.2 7.2 0 0 1 0 10.4 7.2 7.2 0 0 1 0-10.4z"
-                  />
-                </svg>
-              </span>
-            </li>
-            <li>
-              <span className={`${payMark} ${payMarkVisa}`} dir="ltr" role="img" aria-label={PAYMENT_MARK_NAMES.visa}>
-                VISA
-              </span>
-            </li>
-          </ul>
+          {/* What this market's checkout accepts, from its own payment setup (owner, 2026-12-17: the
+              same five showed in every country). Nothing known: no row. */}
+          {cms.showPaymentBadges === false || paymentBadges.length === 0 ? null : (
+            <ul className={footerPayments} aria-label={copy("footer.payments")}>
+              {paymentBadges.map((code) => (
+                <li key={code}>
+                  <PaymentBadge code={code} name={paymentBadgeNames[code]} cashLabel={copy("payments.cod")} />
+                </li>
+              ))}
+            </ul>
           )}
         </div>
       </div>
+      <FloatingButtonSpace />
     </footer>
   );
 }

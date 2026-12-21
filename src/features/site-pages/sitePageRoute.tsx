@@ -1,3 +1,6 @@
+import { intlLocale } from "@/lib/i18n/locales";
+import { getTranslator } from "@/lib/i18n/messages";
+import { routeLocale } from "@/lib/i18n/routeLocale";
 import { SitePageView } from "./components/SitePageView";
 import {
   SitePageRouteBase,
@@ -7,20 +10,29 @@ import {
 
 export { sitePageMetadata } from "./sitePageRouteBase";
 
-/** Admin preview banner (Swiss Arabian). */
-function SitePagePreviewNotice({ preview }: { preview: SitePagePreviewInfo }) {
+/** Admin preview banner (Swiss Arabian), in the page's language (staff read it on the shopper page). */
+async function SitePagePreviewNotice({ preview }: { preview: SitePagePreviewInfo }) {
+  const locale = await routeLocale();
+  const t = await getTranslator(locale);
+  const state =
+    preview.status === "SCHEDULED" && preview.effectiveFrom
+      ? t("sitePage.previewScheduled", {
+          date: new Date(preview.effectiveFrom).toLocaleString(intlLocale(locale), {
+            dateStyle: "medium",
+            timeStyle: "short",
+            timeZone: "UTC",
+          }),
+        })
+      : preview.status === "ACTIVE"
+        ? t("sitePage.previewLive")
+        : t("sitePage.previewNotLive");
   return (
     <div
       role="status"
       className="bg-amber-100 px-4 py-2 text-center text-sm text-amber-900"
     >
-      Preview of version {preview.number} “{preview.label}”
-      {preview.status === "SCHEDULED" && preview.effectiveFrom
-        ? `, scheduled for ${new Date(preview.effectiveFrom).toUTCString()}`
-        : preview.status === "ACTIVE"
-          ? " (live now)"
-          : ` (${preview.status.toLowerCase()}, not live)`}
-      . Shoppers do not see this link.
+      {t("sitePage.previewVersion", { number: preview.number, label: preview.label })} · {state}.{" "}
+      {t("sitePage.previewHidden")}
     </div>
   );
 }

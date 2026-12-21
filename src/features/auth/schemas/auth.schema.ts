@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { isValidPhoneNumber } from "libphonenumber-js";
+import { formError } from "@/lib/i18n/formErrors";
 
 /**
  * How the shopper identifies themselves on sign-in and sign-up: the Email / Phone tabs.
@@ -29,15 +30,15 @@ function checkContact(
   if (method === "email") {
     if (!trimmed) ctx.addIssue({ code: "custom", path: at, message: messages.emailMissing });
     else if (!z.email().safeParse(trimmed).success)
-      ctx.addIssue({ code: "custom", path: at, message: "Enter a valid email" });
+      ctx.addIssue({ code: "custom", path: at, message: formError("formError.emailInvalid") });
     return;
   }
   if (!trimmed) ctx.addIssue({ code: "custom", path: at, message: messages.phoneMissing });
   else if (!isValidPhoneNumber(trimmed))
-    ctx.addIssue({ code: "custom", path: at, message: "Enter a valid mobile number" });
+    ctx.addIssue({ code: "custom", path: at, message: formError("formError.mobileInvalid") });
 }
 
-const CONTACT_MESSAGES = { emailMissing: "Enter your email", phoneMissing: "Mobile number is required" };
+const CONTACT_MESSAGES = { emailMissing: formError("formError.emailEnter"), phoneMissing: formError("formError.mobileRequired") };
 
 /** Password sign-in: the email, or the mobile (E.164), as the selected tab says. */
 export const loginSchema = z
@@ -50,7 +51,7 @@ export const loginSchema = z
   .superRefine((values, ctx) => {
     // Both fields in this one check, so both errors show together (D100).
     checkContact(values.method, values.identifier, ctx, "identifier", CONTACT_MESSAGES);
-    if (!values.password) ctx.addIssue({ code: "custom", path: ["password"], message: "Password is required" });
+    if (!values.password) ctx.addIssue({ code: "custom", path: ["password"], message: formError("formError.passwordRequired") });
   });
 
 /** One-time code sign-in: where the code goes (the email, or a verified mobile). */
@@ -80,10 +81,10 @@ export const registerSchema = z
     smsConsent: z.boolean(),
   })
   .superRefine((values, ctx) => {
-    if (!values.firstName.trim()) ctx.addIssue({ code: "custom", path: ["firstName"], message: "First name is required" });
+    if (!values.firstName.trim()) ctx.addIssue({ code: "custom", path: ["firstName"], message: formError("formError.firstNameRequired") });
     checkContact(values.method, values.method === "email" ? values.email : values.phone, ctx, values.method, CONTACT_MESSAGES);
     if (values.password.length < 8)
-      ctx.addIssue({ code: "custom", path: ["password"], message: "Password must be at least 8 characters" });
+      ctx.addIssue({ code: "custom", path: ["password"], message: formError("formError.passwordMin8") });
   });
 
 /** The sign-up codes (each optional once its own code was confirmed, or when not asked). */
@@ -93,13 +94,13 @@ export const signupCodesSchema = z.object({
 });
 
 export const forgotPasswordSchema = z.object({
-  identifier: z.string().min(1, "Email or phone is required"),
+  identifier: z.string().min(1, formError("formError.identifierRequired")),
 });
 
 export const resetPasswordSchema = z.object({
-  identifier: z.string().min(1, "Email or phone is required"),
-  code: z.string().regex(/^\d{6}$/, "Enter the 6-digit reset code"),
-  newPassword: z.string().min(8, "Password must be at least 8 characters"),
+  identifier: z.string().min(1, formError("formError.identifierRequired")),
+  code: z.string().regex(/^\d{6}$/, formError("formError.resetCode")),
+  newPassword: z.string().min(8, formError("formError.passwordMin8")),
 });
 
 export type LoginFormValues = z.infer<typeof loginSchema>;

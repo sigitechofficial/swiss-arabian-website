@@ -68,3 +68,15 @@ describe("remotePatternFromBaseUrl", () => {
     expect(remotePatternFromBaseUrl("ftp://host", "/x/**")).toBeNull();
   });
 });
+
+describe("isOptimizableImageSrc: an optimiser URL is never resized again", () => {
+  it("shows an already-resized picture as it is (the optimiser refuses its own output with 400)", () => {
+    expect(
+      isOptimizableImageSrc(
+        "/_next/image?url=https%3A%2F%2Fstswissarabiandev.blob.core.windows.net%2Fcatalog-images%2Fp.webp&w=384&q=75",
+      ),
+    ).toBe(false);
+    expect(isOptimizableImageSrc("/images/bottle.png")).toBe(true);
+  });
+});
+

@@ -4,10 +4,10 @@ import { describe, expect, it, vi } from "vitest";
 vi.mock("@/lib/i18n/useShopCopy", () => ({
   useShopCopy: () => (key: string, values?: { percent?: number }) => (key === "promo.percentOff" ? `${values?.percent}% off` : key),
 }));
-const promo = vi.hoisted(() => ({ price: null as number | null }));
+const promo = vi.hoisted(() => ({ price: null as number | null, percent: null as number | null }));
 vi.mock("@/features/promotions/hooks/useProductDisplayPrice", async () => {
   const { productDisplayPrice } = await import("../utils/displayPrice");
-  return { useProductDisplayPrice: (product: never) => productDisplayPrice(product, promo.price) };
+  return { useProductDisplayPrice: (product: never) => productDisplayPrice(product, promo.price, promo.percent) };
 });
 vi.mock("@/features/wishlist/components/WishlistHeartButton", () => ({
   WishlistHeartButton: ({ productId }: { productId: string }) => <button type="button">heart {productId}</button>,
@@ -40,7 +40,25 @@ describe("CardCorner: the heart, then the percentage off, on every product card"
     expect(screen.getByRole("button")).toBeInTheDocument();
   });
 
-  it("shows no percentage when an automatic offer sets the price (the server sends none for it)", () => {
+  it("puts an automatic offer's own percentage there too, as a markdown's (owner 2026-12-17)", () => {
+    promo.price = 24.5;
+    promo.percent = 50;
+    render(<CardCorner product={{ id: "p2", title: "Oud & Raspberry", price: 49, currency: "AED", markdown: null }} />);
+    promo.price = null;
+    promo.percent = null;
+    expect(screen.getByText("50% off").closest("[data-sale-tag]")).not.toBeNull();
+  });
+
+  it("never shows another offer's percentage (a bundle's 20%) as this price's", () => {
+    promo.price = 216;
+    promo.percent = 20;
+    const { container } = render(<CardCorner product={{ id: "p3", title: "Amber", price: 240, currency: "AED", markdown: null }} />);
+    promo.price = null;
+    promo.percent = null;
+    expect(container.querySelector("[data-sale-tag]")).toBeNull();
+  });
+
+  it("shows no percentage when an automatic offer sets the price and the server names none", () => {
     promo.price = 18;
     const { container } = render(<CardCorner product={sale} />);
     promo.price = null;

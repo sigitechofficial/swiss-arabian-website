@@ -25,9 +25,9 @@ export type MoneySummaryRow =
   /**
    * Delivery. `charged`: the fee (> 0). `free`: 0. `atCheckout`: no delivery figure yet (the market
    * has no delivery method the bag can price): the surface says it is worked out at checkout, or
-   * leaves the row out.
+   * leaves the row out. `was`: the method's own fee, above what is charged (struck out beside it).
    */
-  | { kind: "shipping"; state: "charged" | "free" | "atCheckout"; amount: number | null; estimated: boolean }
+  | { kind: "shipping"; state: "charged" | "free" | "atCheckout"; amount: number | null; estimated: boolean; was?: number }
   | { kind: "shippingDiscount"; amount: number }
   | { kind: "tax"; tax: MoneySummaryTax }
   | { kind: "freeGift"; name: string; quantity: number }
@@ -53,6 +53,8 @@ export type MoneySummaryInput = {
    * part of this summary at all (no row).
    */
   shipping?: number | null;
+  /** The delivery method's own fee before free delivery, from the server; null or absent: not known. */
+  deliveryListFee?: number | null;
   /** The delivery figure is the bag's estimate of the standard method, not a chosen method. */
   shippingEstimated?: boolean;
   shippingDiscount?: number;
@@ -109,6 +111,20 @@ export function deliveryAfterDiscount(shipping: number | null | undefined, shipp
   return Math.max(0, shipping - off);
 }
 
+/**
+ * What free or reduced delivery saves (owner, 2026-12-17: a fee that is struck out is counted): the
+ * method's own fee less what delivery costs after its discount. 0 when the fee is not known, so a
+ * market that never charges for delivery claims no saving.
+ */
+export function deliverySaving(
+  listFee: number | null | undefined,
+  shipping: number | null | undefined,
+  shippingDiscount: number | null | undefined,
+): number {
+  const net = deliveryAfterDiscount(shipping, shippingDiscount);
+  return positive(listFee) && net != null ? Math.max(0, listFee - net) : 0;
+}
+
 export function moneySummaryRows(input: MoneySummaryInput): MoneySummaryRow[] {
   const rows: MoneySummaryRow[] = [{ kind: "subtotal", amount: input.subtotal }];
   if (positive(input.discount) && !input.offersListed) {
@@ -121,7 +137,13 @@ export function moneySummaryRows(input: MoneySummaryInput): MoneySummaryRow[] {
     if (shown == null) {
       rows.push({ kind: "shipping", state: "atCheckout", amount: null, estimated });
     } else {
-      rows.push({ kind: "shipping", state: shown > 0 ? "charged" : "free", amount: shown, estimated });
+      rows.push({
+        kind: "shipping",
+        state: shown > 0 ? "charged" : "free",
+        amount: shown,
+        estimated,
+        ...(positive(input.deliveryListFee) && input.deliveryListFee > shown ? { was: input.deliveryListFee } : {}),
+      });
     }
   }
   // A delivery discount is shown only against a delivery the summary charges, and only when the

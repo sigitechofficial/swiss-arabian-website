@@ -5,7 +5,8 @@ import { itemPrice } from "../utils/itemPrice";
 
 import { useState } from "react";
 import { LocaleLink } from "@/lib/i18n/LocaleLink";
-import { Plus } from "lucide-react";
+import { useShopCopy } from "@/lib/i18n/useShopCopy";
+import { AddIcon } from "@/components/ui/AddIcon";
 import { useApiQuery } from "@/lib/api/queryHooks";
 import { addCartItem } from "@/features/cart/api/cart.service";
 import { useCartStore } from "@/stores/useCartStore";
@@ -15,6 +16,7 @@ import { trackPromotion } from "../utils/promotionAnalytics";
 import { pdpOos, pdpOosMessage } from "@/styles/pdpChrome";
 import {
   cartRec,
+  cartRecMedia,
   cartRecAdd,
   cartRecCopy,
   cartRecName,
@@ -24,8 +26,10 @@ import {
   cartRecsSwiper,
   cartRecsTitle,
 } from "@/styles/cartChrome";
+import { SizedImage } from "@/components/ui/SizedImage";
 
 export function OutOfStockAlternatives({ productId }: { productId: string }) {
+  const t = useShopCopy();
   const zoneCode = useUiStore((state) => state.catalogContext?.zoneCode) ?? "";
   const currency = useMarketCurrency();
   const cartId = useCartStore((state) => state.cartId);
@@ -50,8 +54,9 @@ export function OutOfStockAlternatives({ productId }: { productId: string }) {
             {state.products.map((product) => (
               <article className={cartRec} key={product.sku} role="listitem">
                 {product.image ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img src={product.image} alt="" />
+                  <span className={cartRecMedia}>
+                    <SizedImage width={92} src={product.image} alt="" />
+                  </span>
                 ) : (
                   <span className={cartRecPh} aria-hidden="true" />
                 )}
@@ -80,7 +85,8 @@ export function OutOfStockAlternatives({ productId }: { productId: string }) {
                   type="button"
                   className={cartRecAdd}
                   disabled={busy === product.sku}
-                  aria-label={`${state.addLabel} ${product.title}`}
+                  aria-busy={busy === product.sku || undefined}
+                  aria-label={state.addLabel ? `${state.addLabel} ${product.title}` : t("promo.addToBagNamed", { name: product.title })}
                   onClick={() => {
                     if (busy) return;
                     setBusy(product.sku);
@@ -97,7 +103,7 @@ export function OutOfStockAlternatives({ productId }: { productId: string }) {
                       .finally(() => setBusy(null));
                   }}
                 >
-                  <Plus size={14} strokeWidth={1.6} />
+                  <AddIcon busy={busy === product.sku} />
                 </button>
               </article>
             ))}

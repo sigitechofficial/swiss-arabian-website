@@ -3,10 +3,15 @@
 import { LocaleLink } from "@/lib/i18n/LocaleLink";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import { useQuery } from "@tanstack/react-query";
-import { catalogKeys, fetchProducts, fetchScentGroup } from "../api/catalog.service";
+import {
+  catalogKeys,
+  fetchProducts,
+  fetchScentGroup,
+} from "../api/catalog.service";
 import type { CatalogProduct } from "../constants/catalogProducts";
 import { toCatalogProduct } from "../utils/toCatalogProduct";
 import { MediaImage } from "@/components/ui/MediaImage";
+import { tileGround } from "@/styles/productCard";
 
 /**
  * Other perfumes of the product's fragrance family (UAE-G201 decision): a suggestion, not a
@@ -51,11 +56,15 @@ export function PdpScentFamily({
   // product's scents (UAE-G183: gift sets and unrelated perfumes were listed). Other scents only:
   // this one and its bottles and sizes are PdpOtherBottles (UAE-G201, UAE-G859: this looked like a
   // picker of the current scent). A product with no photo is left out, never a blank tile.
-  const seen = new Set<string>([current.id, ...(bottles.data ?? []).map((bottle) => bottle.id)]);
+  const seen = new Set<string>([
+    current.id,
+    ...(bottles.data ?? []).map((bottle) => bottle.id),
+  ]);
   const items = (query.data?.products ?? [])
     .map((product) => toCatalogProduct(product))
     .filter((product) => {
-      if (!product.slug || !product.imageUrl || seen.has(product.id)) return false;
+      if (!product.slug || !product.imageUrl || seen.has(product.id))
+        return false;
       seen.add(product.id);
       return true;
     })
@@ -87,16 +96,22 @@ export function PdpScentFamily({
                 className="group grid min-w-0 gap-1.5 text-xs leading-snug text-inherit no-underline transition-opacity duration-150 [overflow-wrap:anywhere] active:opacity-60 motion-reduce:transition-none"
                 href={`/products/${product.slug}`}
               >
-                <MediaImage
-                  className="aspect-square w-full rounded-lg border border-[#241f1b]/12 bg-white object-contain group-active:border-copper"
-                  src={product.imageUrl!}
-                  alt=""
-                  width={240}
-                  height={240}
-                />
+                <span
+                  className={`${tileGround} block aspect-square w-full overflow-hidden rounded-lg border border-[#241f1b]/12 bg-white group-active:border-copper`}
+                >
+                  <MediaImage
+                    className="size-full object-contain"
+                    src={product.imageUrl!}
+                    alt=""
+                    width={240}
+                    height={240}
+                  />
+                </span>
                 <span>{product.title}</span>
                 {sharedTitles.has(titleKey(product)) && product.formatLabel ? (
-                  <span className="text-[var(--ink-2)]">{product.formatLabel}</span>
+                  <span className="text-[var(--ink-2)]">
+                    {product.formatLabel}
+                  </span>
                 ) : null}
               </LocaleLink>
             </li>

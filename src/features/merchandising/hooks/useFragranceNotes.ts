@@ -25,7 +25,8 @@ export function useFragranceNotes() {
 
   return {
     tiles: visibleFragranceNoteTiles(query.data),
-    sectionTitle: query.data?.sectionTitle?.trim() || "Shop by Fragrance Notes",
+    // The admin's own title; empty: the page words it in its language.
+    sectionTitle: query.data?.sectionTitle?.trim() || "",
     isReady: !query.isPending,
   };
 }

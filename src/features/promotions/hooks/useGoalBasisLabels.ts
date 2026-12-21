@@ -14,7 +14,7 @@ export function useGoalBasisLabels(): { paid: string | null; goal: string | null
   const { data } = useApplicablePromotions();
   const t = useShopCopy();
   if (!data?.basesDiffer) return { paid: null, goal: null };
-  return { paid: t("promotions.basis.paid"), goal: t("promotions.basis.goal") };
+  return { paid: t("promotions.basis.afterDiscounts"), goal: t("promotions.basis.goal") };
 }
 
 /**

@@ -138,7 +138,7 @@ export function bundleOfferCodesFor(
 }
 
 /**
- * One pill for a bag line in a bundle, in the shopper's language (QA-122): "Part of a bundle · 15% off"
+ * One pill for a bag line in a bundle, in the shopper's language (QA-122): "Bundle · 15% off"
  * or, while a group is still missing, "Bundle · add 1 Hair mist". It was two pills of the server's
  * English team text ("Bundle item" / "Add 1 more"), the second stretched across the row.
  */

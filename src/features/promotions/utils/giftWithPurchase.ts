@@ -68,9 +68,20 @@ export function awaitingGiftChoice(award: PromotionGiftAward): boolean {
   return choice && award.giftItems.length === 0 && award.choices.length > 0;
 }
 
+/**
+ * The bag has a free gift still to choose. Its offer's goal is then met, so the bag's offer goals leave it
+ * out and only the gift prompt asks for it (`compactProgressView`'s `giftToChoose`).
+ */
+export function hasGiftToChoose(snapshot: unknown): boolean {
+  return readGiftAwards(snapshot).some(awaitingGiftChoice);
+}
+
 export function isCustomerChoice(award: PromotionGiftAward): boolean {
   return awaitingGiftChoice(award);
 }
+
+/** On the bag page's address: open the gift choices (checkout's "Change gift"). */
+export const CHANGE_GIFT_HASH = "#change-gift";
 
 export function canChangeGift(award: PromotionGiftAward): boolean {
   return (

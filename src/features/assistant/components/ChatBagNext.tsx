@@ -3,6 +3,7 @@
 import type { AccentClass } from "./accentClass";
 import { useApplicablePromotions } from "@/features/promotions/hooks/useApplicablePromotions";
 import { compactProgressView } from "@/features/promotions/utils/progressView";
+import { hasGiftToChoose } from "@/features/promotions/utils/giftWithPurchase";
 
 /**
  * Under "Added to your bag": what the bag is now one step from ("Add 1 more to get 20% off"), or what
@@ -12,7 +13,8 @@ import { compactProgressView } from "@/features/promotions/utils/progressView";
  */
 export function ChatBagNext({ accent }: { accent: AccentClass }) {
   const { data } = useApplicablePromotions();
-  const view = compactProgressView(data?.progress);
+  // A gift still to choose is asked for by the chat bag's gift section, never as this line as well.
+  const view = compactProgressView(data?.progress, { giftToChoose: hasGiftToChoose(data?.promotions) });
   if (view.kind === "none") return null;
   const sentence = view.kind === "saved" ? view.headline : (view.headline ?? view.note);
   if (!sentence) return null;

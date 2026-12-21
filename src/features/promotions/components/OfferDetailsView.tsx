@@ -1,5 +1,6 @@
 "use client";
 
+import { offerButtonLabel } from "../types/offerDestination";
 import { LocaleLink } from "@/lib/i18n/LocaleLink";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import { useShopHasOwnText, useShopLocale } from "@/lib/i18n/ShopLocaleProvider";
@@ -42,9 +43,11 @@ export function OfferDetailsView({
   const howToQualify = (offer.details.howToQualify || offer.qualificationSummary).trim();
   // Said once: a "what you get" that only repeats the steps is left out.
   const showWhatYouGet = whatYouGet && !steps.some((step) => whatYouGet.includes(step));
-  const shop = offer.destination.path
-    ? { href: offer.destination.path, label: offer.details.ctaLabel || t("promo.choosePieces") }
-    : { href: "/products", label: t("nav.shopAll") };
+  const label = offerButtonLabel(offer.destination, offer.details.ctaLabel, t);
+  const shop =
+    label && offer.destination.path
+      ? { href: offer.destination.path, label }
+      : { href: "/products", label: t("nav.shopAll") };
 
   return (
     <article className={`flex max-w-[720px] flex-col gap-5 text-[var(--brand-ink)] ${className ?? ""}`}>

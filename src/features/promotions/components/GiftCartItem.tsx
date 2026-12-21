@@ -27,6 +27,7 @@ import {
   colinePrice,
   colineTop,
 } from "@/styles/checkoutChrome";
+import { SizedImage } from "@/components/ui/SizedImage";
 
 function isSourceSku(value: string): boolean {
   return value.includes(":") || value.length > 48;
@@ -59,6 +60,8 @@ export function GiftCartItem({
   product,
   currency,
   variant = "checkout",
+  onChange = null,
+  changeHref = null,
 }: {
   line: PromotionGiftLine;
   product?: GiftCatalogHit | null;
@@ -66,6 +69,10 @@ export function GiftCartItem({
   currency: string | null;
   /** Checkout summary uses the bag-drawer row; cart page uses full `cline`; the bag drawer a compact row. */
   variant?: "checkout" | "cart" | "drawer";
+  /** Opens the gift choices; null when the shopper has no choice. */
+  onChange?: (() => void) | null;
+  /** Checkout: where the gift is changed (the bag, with its choices open); null when there is no choice. */
+  changeHref?: string | null;
 }) {
   const t = useShopCopy();
   const title = giftCardTitle(line, product, t);
@@ -89,14 +96,32 @@ export function GiftCartItem({
   // bag line like the others on each surface (that surface's own row), with the same parts everywhere:
   // the struck value and "Free", the "Free gift" pill and the quantity.
   const meta = (
-    <p className="m-0 col-span-2 flex items-center gap-2 text-caption text-[rgb(33_33_33/0.55)]">
+    <p className="m-0 flex items-center gap-2 text-caption text-[rgb(33_33_33/0.55)]">
       <span className={drawerLineTag}>{t("checkout.confirmation.freeGift")}</span>
       <span>{t("checkout.confirmation.qty", { qty: line.quantity })}</span>
     </p>
   );
+  // In the gift's own row, where the other lines have "Remove" (owner, 2026-12-17). One wrapping row: in
+  // a narrow bag (the chat's) the link goes under the quantity, never over it.
+  const changeClass =
+    "relative ms-auto cursor-pointer border-0 bg-transparent p-0 text-caption whitespace-nowrap text-[rgb(33_33_33/0.55)] underline after:absolute after:inset-x-0 after:-inset-y-2.5 after:content-[''] hover:text-[var(--ink)]";
+  const details = (
+    <div className="col-span-2 flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1">
+      {meta}
+      {onChange ? (
+        <button type="button" className={changeClass} onClick={onChange}>
+          {t("promotions.gift.change")}
+        </button>
+      ) : changeHref ? (
+        <LocaleLink href={changeHref} className={changeClass}>
+          {t("promotions.gift.change")}
+        </LocaleLink>
+      ) : null}
+    </div>
+  );
   const image = imageUrl ? (
-    // eslint-disable-next-line @next/next/no-img-element
-    <img
+    <SizedImage
+      width={120}
       src={imageUrl}
       alt=""
       onError={(e) => {
@@ -114,7 +139,7 @@ export function GiftCartItem({
             <p className={drawerLineName}>{name}</p>
             <GiftPrice list={list} currency={money} className={drawerLinePrice} />
           </div>
-          {meta}
+          {details}
         </div>
       </article>
     );
@@ -129,7 +154,7 @@ export function GiftCartItem({
             <h3 className={colineName}>{name}</h3>
             <GiftPrice list={list} currency={money} className={colinePrice} />
           </div>
-          {meta}
+          {details}
         </div>
       </article>
     );
@@ -143,7 +168,7 @@ export function GiftCartItem({
           <h3 className={cartRowName}>{name}</h3>
           <GiftPrice list={list} currency={money} className={cartRowPrice} />
         </div>
-        {meta}
+        {details}
       </div>
     </article>
   );

@@ -140,7 +140,8 @@ const noBrandHost = () => false;
 const TOAST_MS = 4000;
 /** Errors stay a little longer: they ask the shopper to do something. */
 const ERROR_TOAST_MS = 6000;
-const toastMs = (tone: ToastTone) => (tone === "error" ? ERROR_TOAST_MS : TOAST_MS);
+/** One with a button too: time to reach "View bag", then it leaves (owner, 2026-12-17: it stayed for good). */
+const toastMs = (tone: ToastTone, action?: ToastAction) => (tone === "error" || action ? ERROR_TOAST_MS : TOAST_MS);
 
 /** A live region only when the toast is the one place that says it. */
 export function toastRole(state: { tone: ToastTone; announce: boolean }): "alert" | "status" | undefined {
@@ -199,16 +200,15 @@ export function Toaster() {
   }, [show]);
 
   const api = useMemo(() => ({ toast: show }), [show]);
-  // Held while the shopper points at or tabs into it; a toast with an action waits to be closed
-  // (UAE-G899: it left after 4-6 s whatever the shopper was doing).
+  // Held while the shopper points at or tabs into it (UAE-G899: it left whatever the shopper was
+  // doing); its action is never the only way there (the bag is in the header).
   const [held, setHeld] = useState(false);
-  const stays = Boolean(state.action);
 
   useEffect(() => {
-    if (!state.open || held || stays) return;
-    const id = window.setTimeout(() => setState((prev) => ({ ...prev, open: false })), toastMs(state.tone));
+    if (!state.open || held) return;
+    const id = window.setTimeout(() => setState((prev) => ({ ...prev, open: false })), toastMs(state.tone, state.action));
     return () => window.clearTimeout(id);
-  }, [state.open, state.message, state.tone, held, stays]);
+  }, [state.open, state.message, state.tone, state.action, held]);
 
   // The brand's colours: its ink for news and success, its danger and warning colours (UAE-G899:
   // a fixed green that was not the brand's).
@@ -249,11 +249,13 @@ export function Toaster() {
             ) : null}
             <button
               type="button"
-              className="cursor-pointer border-0 bg-transparent p-0 text-white/80"
+              className="relative mt-0.5 cursor-pointer border-0 bg-transparent p-0 text-white/80 after:absolute after:-inset-3 after:content-[''] hover:text-white"
               aria-label={copy("ui.toast.dismiss")}
               onClick={() => setState((prev) => ({ ...prev, open: false }))}
             >
-              ×
+              <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">
+                <path d="M5 5l10 10M15 5L5 15" />
+              </svg>
             </button>
           </div>
         </div>

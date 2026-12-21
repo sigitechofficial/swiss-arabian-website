@@ -16,6 +16,11 @@ import { trackOverlayInHistory } from "@/lib/layout/overlayHistory";
  *
  * It fills the screen and is transparent: the caller draws its own backdrop and panel inside it,
  * so each sheet, drawer and modal keeps its look. Rendered only while `open`.
+ *
+ * It always takes clicks itself (`pointer-events-auto`). The top layer shows it above the page,
+ * but it still inherits CSS from where it is mounted: opened from a product card's button slot
+ * (`cardAddSlot`, `pointer-events-none` so only the button reacts), the back-in-stock modal took
+ * no clicks at all, so its email field and close button were dead (owner, 2026-12-21).
  */
 export function ModalDialog({
   open,
@@ -35,8 +40,12 @@ export function ModalDialog({
   /** Id of the visible title that names the dialog. */
   labelledBy?: string;
   describedBy?: string;
-  /** What gets focus when it opens; default: the first control inside. */
-  initialFocus?: RefObject<HTMLElement | null>;
+  /**
+   * What gets focus when it opens; default: the first control inside. `"dialog"`: the dialog itself,
+   * for one that can open on its own: focusing its close button drew a ring round it (owner,
+   * 2026-12-17). It is still announced by its name, and the first Tab reaches the close button.
+   */
+  initialFocus?: RefObject<HTMLElement | null> | "dialog";
   /** False: Escape does not close it (a step the shopper must finish or cancel with a button). */
   dismissible?: boolean;
   className?: string;
@@ -46,7 +55,7 @@ export function ModalDialog({
   const requestClose = useEffectEvent(() => {
     if (dismissible) onClose();
   });
-  const focusTarget = useEffectEvent(() => initialFocus?.current ?? null);
+  const focusTarget = useEffectEvent((dialog: HTMLElement) => (initialFocus === "dialog" ? dialog : (initialFocus?.current ?? null)));
   // A dialog that can be dismissed is closed by Back too (read when it opens).
   const trackBack = useEffectEvent(() => (dismissible ? trackOverlayInHistory(() => requestClose()) : null));
 
@@ -58,7 +67,7 @@ export function ModalDialog({
     const unlock = lockPageForOverlay();
     const releaseHistory = trackBack();
     const target =
-      focusTarget() ??
+      focusTarget(dialog) ??
       dialog.querySelector<HTMLElement>(
         'button:not([disabled]), a[href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), iframe, [tabindex]:not([tabindex="-1"])',
       ) ??
@@ -88,7 +97,7 @@ export function ModalDialog({
       aria-labelledby={labelledBy}
       aria-describedby={describedBy}
       tabIndex={-1}
-      className={`fixed inset-0 m-0 h-dvh max-h-none w-screen max-w-none overflow-hidden border-0 bg-transparent p-0 text-inherit outline-none backdrop:bg-transparent ${className}`}
+      className={`pointer-events-auto fixed inset-0 m-0 h-dvh max-h-none w-screen max-w-none overflow-hidden border-0 bg-transparent p-0 text-inherit outline-none backdrop:bg-transparent ${className}`}
     >
       {children}
     </dialog>

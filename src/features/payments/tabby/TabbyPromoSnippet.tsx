@@ -26,6 +26,10 @@ declare global {
 }
 
 const LOAD_TIMEOUT_MS = 8000;
+/** No answer by now: the slot collapses. */
+const EMPTY_AFTER_MS = 4000;
+/** Until now a late answer still opens it again. */
+const GIVE_UP_AFTER_MS = 20000;
 
 /** Loads Tabby's `tabby-promo.js` once per Tabby host. */
 function loadTabbyPromo(scriptBase: string): Promise<void> {
@@ -140,23 +144,21 @@ export function TabbyPromoSnippet({
           publicKey,
           merchantCode,
         });
-        // Drew something a shopper can see: filled. Nothing within a few seconds: empty.
-        const drew = () => tabbyDrewContent(host);
-        const observer = new MutationObserver(() => {
-          if (drew()) {
+        // Drew something a shopper can see: filled. Nothing within a few seconds: empty, and the slot
+        // opens again if a slow answer still comes. Asked on a timer because a MutationObserver does
+        // not see changes inside Tabby's shadow root.
+        const started = Date.now();
+        const timer = window.setInterval(() => {
+          const waited = Date.now() - started;
+          if (tabbyDrewContent(host)) {
             setAnswer("filled");
-            observer.disconnect();
+            window.clearInterval(timer);
+            return;
           }
-        });
-        observer.observe(host, { childList: true, subtree: true });
-        const timer = window.setTimeout(() => {
-          observer.disconnect();
-          setAnswer(drew() ? "filled" : "empty");
-        }, 4000);
-        cleanups.push(() => {
-          observer.disconnect();
-          window.clearTimeout(timer);
-        });
+          if (waited >= EMPTY_AFTER_MS) setAnswer("empty");
+          if (waited >= GIVE_UP_AFTER_MS) window.clearInterval(timer);
+        }, 250);
+        cleanups.push(() => window.clearInterval(timer));
       })
       .catch(() => {
         if (!cancelled) setFailed(true);
@@ -180,14 +182,29 @@ export function TabbyPromoSnippet({
   );
 }
 
+/** What a shopper can read in `root`, inside open shadow roots too; never style or script source. */
+function readableText(root: Node): string {
+  let text = "";
+  for (const node of root.childNodes) {
+    if (node.nodeType === Node.TEXT_NODE) text += node.textContent ?? "";
+    if (!(node instanceof Element) || node.tagName === "STYLE" || node.tagName === "SCRIPT") continue;
+    text += readableText(node);
+    if (node.shadowRoot) text += readableText(node.shadowRoot);
+  }
+  return text.trim();
+}
+
 /**
  * Whether Tabby's widget drew something a shopper can see: text, or a picture / frame with a size.
+ * Tabby draws inside a shadow root (Dec 2026), which `textContent` and `querySelectorAll` do not
+ * reach: the slot was taken for empty and hidden seconds after the message showed. In there only
+ * text counts, because its loading state already shows the Tabby logo.
  * Not "any element with height": for an amount outside Tabby's range it leaves an empty portal span
  * that still takes ~107px (Sapil bag, Azure QA-98: a 135px gap between "Includes VAT" and Checkout),
  * which the height test took for content, so the slot never collapsed.
  */
 export function tabbyDrewContent(host: HTMLElement): boolean {
-  if ((host.textContent ?? "").trim()) return true;
+  if (readableText(host)) return true;
   return [...host.querySelectorAll("img, svg, iframe, canvas, video, object")].some((node) => {
     const element = node as HTMLElement;
     const box = element.getBoundingClientRect();

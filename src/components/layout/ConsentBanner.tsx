@@ -107,7 +107,7 @@ export function ConsentBanner() {
       aria-labelledby={titleId}
       data-consent-banner
       // Above the on-site banner (z-210) and popup backdrop (z-220): this choice comes first.
-      // Phones: one line of words and one row of buttons, at most about 120px tall, so the page keeps
+      // Phones: one line of words, one row of buttons and Manage choices, kept low so the page keeps
       // its first screen (UAE-G833); the full explanation is read out and shown under Manage choices.
       className="fixed inset-x-0 bottom-0 z-[230] max-h-[85dvh] overflow-y-auto border-t border-black/10 bg-brand-surface px-4 pt-4 pb-[max(1rem,env(safe-area-inset-bottom))] text-sm text-brand-ink shadow-[0_-4px_16px_rgba(0,0,0,0.08)] max-sm:px-3 max-sm:pt-2.5 max-sm:pb-[max(0.625rem,env(safe-area-inset-bottom))] max-sm:text-label"
     >
@@ -128,45 +128,33 @@ export function ConsentBanner() {
                 </LocaleLink>
               </>
             ) : null}
-            {managing ? null : (
-              <>
-                {" "}
-                {/* Phones: on the words' line, so the two choices share one row (UAE-G833). */}
-                <button
-                  type="button"
-                  onClick={openChoices}
-                  className="inline-flex min-h-11 max-w-full cursor-pointer items-center px-1 text-start align-middle font-medium underline underline-offset-4 sm:hidden"
-                >
-                  {copy("consentManage")}
-                </button>
-              </>
-            )}
           </p>
           {managing ? null : (
-            // Phone: Reject all and Accept all side by side at equal width (Manage choices is on the
-            // words' line above), one above the other when large text needs it (UAE-G873); wider
-            // screens: all three in a row.
-            <div className="shrink-0 gap-2 [display:grid] [grid-template-columns:repeat(auto-fit,minmax(min(100%,9rem),1fr))] [width:100%] sm:items-center sm:[display:flex] sm:[width:auto]">
+            // Reject all and Accept all side by side at equal width, one above the other when large text
+            // needs it (UAE-G873); Manage choices under them at every width (owner, 2026-12-17).
+            <div className="shrink-0 [width:100%] sm:[width:auto]">
+              <div className="gap-2 [display:grid] [grid-template-columns:repeat(auto-fit,minmax(min(100%,9rem),1fr))] sm:[grid-template-columns:repeat(2,minmax(max-content,1fr))]">
+                <button
+                  type="button"
+                  onClick={() => save({ analytics: false, marketing: false })}
+                  className={secondary}
+                >
+                  {copy("consentDecline")}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => save({ analytics: used.analytics, marketing: used.marketing })}
+                  className={primary}
+                >
+                  {copy("consentAccept")}
+                </button>
+              </div>
               <button
                 type="button"
                 onClick={openChoices}
-                className={`${buttonBase} underline underline-offset-4 max-sm:hidden`}
+                className="mx-auto min-h-11 cursor-pointer px-3 text-center font-medium underline underline-offset-4 [display:block]"
               >
                 {copy("consentManage")}
-              </button>
-              <button
-                type="button"
-                onClick={() => save({ analytics: false, marketing: false })}
-                className={secondary}
-              >
-                {copy("consentDecline")}
-              </button>
-              <button
-                type="button"
-                onClick={() => save({ analytics: used.analytics, marketing: used.marketing })}
-                className={primary}
-              >
-                {copy("consentAccept")}
               </button>
             </div>
           )}

@@ -8,7 +8,9 @@ import { useUiStore } from "@/stores/useUiStore";
 import { useGiftChoiceStore } from "../giftChoiceStore";
 import { readGiftAwards } from "../types/promotions";
 import {
+  CHANGE_GIFT_HASH,
   awaitingGiftChoice,
+  canChangeGift,
   giftAwardCode,
   nextGiftReveal,
   readGiftRevealSeen,
@@ -20,10 +22,16 @@ function cartSurface(pathname: string, cartOpen: boolean): boolean {
   return cartOpen || pathname === "/cart" || pathname.startsWith("/cart/");
 }
 
-/** Opens the free-gift choice; `Modal` is the brand's dialog (default: Swiss Arabian's). */
+/**
+ * Opens the free-gift choice; `Modal` is the brand's dialog (default: Swiss Arabian's).
+ * `revealOverBag: false`: the choice does not open by itself with the side bag, whose gift line offers
+ * it (owner, 2026-12-17: the two opened together, the gifts behind the bag). The bag page still
+ * reveals it once.
+ */
 export function GiftChoiceHost({
   Modal = GiftChoiceModal,
-}: { Modal?: ComponentType<GiftChoiceModalProps> } = {}) {
+  revealOverBag = true,
+}: { Modal?: ComponentType<GiftChoiceModalProps>; revealOverBag?: boolean } = {}) {
   const pathname = stripLocalePrefix(usePathname() ?? "/");
   const cartOpen = useUiStore((s) => s.cartOpen);
   const promotions = useCartStore((s) => s.promotions);
@@ -31,9 +39,11 @@ export function GiftChoiceHost({
   const celebrate = useGiftChoiceStore((s) => s.celebrate);
   const flashing = useGiftChoiceStore((s) => s.flashing);
   const seenRef = useRef<Set<string> | null>(null);
+  const changeHandled = useRef(false);
 
   const awards = readGiftAwards(promotions);
   const surface = cartSurface(pathname, cartOpen);
+  const revealSurface = cartSurface(pathname, cartOpen && revealOverBag) && (revealOverBag || !cartOpen);
   const award = awards.find((item) => giftAwardCode(item) === openCode) ?? null;
   const signature = awards
     .map(
@@ -54,7 +64,7 @@ export function GiftChoiceHost({
       awaitingCodes,
       awardedCodes,
       seen,
-      surfaceVisible: surface,
+      surfaceVisible: revealSurface,
       alreadyOpen: Boolean(useGiftChoiceStore.getState().openCode),
     });
     writeGiftRevealSeen(seen);
@@ -63,6 +73,17 @@ export function GiftChoiceHost({
       typeof window.matchMedia === "function" &&
       window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     useGiftChoiceStore.getState().open(next.openCode, { celebrate: !reduce });
+  }, [signature, revealSurface]);
+
+  // Checkout's "Change gift" leads here: the choices open once the bag knows its gifts, one time only.
+  useEffect(() => {
+    if (!surface || changeHandled.current || window.location.hash !== CHANGE_GIFT_HASH) return;
+    const changeable = readGiftAwards(useCartStore.getState().promotions).find((item) => canChangeGift(item) || awaitingGiftChoice(item));
+    if (!changeable) return;
+    changeHandled.current = true;
+    // A null state: the router takes the new address too (with its own state kept it puts the marker back).
+    window.history.replaceState(null, "", window.location.pathname + window.location.search);
+    useGiftChoiceStore.getState().open(giftAwardCode(changeable));
   }, [signature, surface]);
 
   useEffect(() => {

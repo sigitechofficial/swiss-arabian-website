@@ -6,7 +6,7 @@ import { PageLoading } from "@/components/ui/PageLoading";
 import { useApiQuery } from "@/lib/api/queryHooks";
 import { LocaleLink } from "@/lib/i18n/LocaleLink";
 import { intlLocale } from "@/lib/i18n/locales";
-import type { Translator } from "@/lib/i18n/messages";
+import type { MessageKey, Translator } from "@/lib/i18n/messages";
 import { useShopLocale } from "@/lib/i18n/ShopLocaleProvider";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import { AccountPageShell } from "@/features/account/components/AccountPageShell";
@@ -19,14 +19,23 @@ import { SubscriptionErrorNotice, SubscriptionMarketUnavailable } from "./Subscr
 import { SubscriptionTestClockBanner } from "./SubscriptionTestClockBanner";
 import { SubscriberBenefitsPanel } from "./SubscriberBenefitsPanel";
 import { audienceLabel, modeLabel, statusLabel, subscriptionPriceLines } from "../utils/subscriptionRules";
-import type { SubscriptionSummary } from "../types/subscription.types";
+import type { SubscriptionStatus, SubscriptionSummary } from "../types/subscription.types";
 import { MediaImage } from "@/components/ui/MediaImage";
 import { useMarketTimeZone } from "@/lib/storefront/MarketTimeZoneProvider";
 import { formatMarketDate } from "@/lib/format/marketDate";
 import { formatMoney } from "@/lib/format/money";
 import { subscriptionStatusTone } from "../utils/subscriptionStatusTone";
+import { tileGround } from "@/styles/productCard";
 
-type ListFilter = "all" | "active" | "pending";
+type ListFilter = "all" | SubscriptionStatus;
+
+/** One tab per status after "All", so the tabs' numbers always add up to it. */
+const STATUS_TABS: ReadonlyArray<{ status: SubscriptionStatus; label: MessageKey; empty: MessageKey }> = [
+  { status: "ACTIVE", label: "subs.status.active", empty: "subs.emptyActive" },
+  { status: "PENDING_ACTIVATION", label: "subs.filterPending", empty: "subs.emptyPending" },
+  { status: "PAUSED", label: "subs.status.paused", empty: "subs.emptyPaused" },
+  { status: "CANCELLED", label: "subs.status.cancelled", empty: "subs.emptyCancelled" },
+];
 
 export function AgreementPrice({ item }: { item: Pick<SubscriptionSummary, "amount" | "currencyCode" | "shippingMode" | "shippingAmount" | "monthlyTotal"> }) {
   const t = useShopCopy();
@@ -92,7 +101,10 @@ export function AccountSubscriptionsPageView() {
   const items = list.data?.items ?? [];
   const active = items.filter((item) => item.status === "ACTIVE");
   const pending = items.filter((item) => item.status === "PENDING_ACTIVATION");
-  const visible = filter === "active" ? active : filter === "pending" ? pending : items;
+  const visible = filter === "all" ? items : items.filter((item) => item.status === filter);
+  // An empty tab speaks of that tab only: "no subscriptions" is true only when there are none at all.
+  const openTab = STATUS_TABS.find((tab) => tab.status === filter);
+  const emptyText = items.length > 0 && openTab ? t(openTab.empty) : t("subs.empty");
   const monthly = useMemo(() => {
     const totals = active
       .map((item) => subscriptionPriceLines(item, t))
@@ -139,12 +151,19 @@ export function AccountSubscriptionsPageView() {
             </section>
             <div role="tablist" aria-label={t("subs.filter")} className="flex flex-wrap gap-2">
               <FilterTab label={t("payments.filter.all")} count={items.length} on={filter === "all"} onPick={() => setFilter("all")} />
-              <FilterTab label={t("subs.status.active")} count={active.length} on={filter === "active"} onPick={() => setFilter("active")} />
-              <FilterTab label={t("subs.filterPending")} count={pending.length} on={filter === "pending"} onPick={() => setFilter("pending")} />
+              {STATUS_TABS.map((tab) => (
+                <FilterTab
+                  key={tab.status}
+                  label={t(tab.label)}
+                  count={items.filter((item) => item.status === tab.status).length}
+                  on={filter === tab.status}
+                  onPick={() => setFilter(tab.status)}
+                />
+              ))}
             </div>
             {visible.length === 0 ? (
               <p>
-                {t("subs.empty")}
+                {emptyText}
                 {signupsOpen ? (
                   <>
                     {" "}
@@ -160,7 +179,7 @@ export function AccountSubscriptionsPageView() {
                   const closed = item.status === "CANCELLED";
                   return (
                     <li key={item.id} className="flex flex-col overflow-hidden rounded-[20px] border border-[#E6DCCB] bg-white">
-                      <div className={`relative flex h-[170px] items-center justify-center overflow-hidden ${item.imageUrl ? "border-b border-[#EFE6D8] bg-white" : pendingCard ? "bg-[#F3EEE6]" : "bg-[#F1E6D6]"}`}>
+                      <div className={`relative flex h-[170px] items-center justify-center overflow-hidden ${item.imageUrl ? `${tileGround} border-b border-[#EFE6D8] bg-white` : pendingCard ? "bg-[#F3EEE6]" : "bg-[#F1E6D6]"}`}>
                         {item.imageUrl ? (
                           <MediaImage src={item.imageUrl} alt="" width={360} height={360} className="h-full w-full object-contain p-6" />
                         ) : (
@@ -183,7 +202,7 @@ export function AccountSubscriptionsPageView() {
                         </div>
                         {closed ? null : (
                         <dl className="m-0 flex flex-col gap-2 rounded-xl bg-[#F8F4EC] p-3.5 text-sm">
-                          <div className="flex justify-between gap-3"><dt className="text-[#6E5A50]">{t("subs.planPrice")}</dt><dd className="m-0 font-medium">{item.currencyCode} {item.amount}</dd></div>
+                          <div className="flex justify-between gap-3"><dt className="text-[#6E5A50]">{t("subs.planPrice")}</dt><dd className="m-0 font-medium">{formatMoney(item.amount, item.currencyCode)}</dd></div>
                           <div className="flex justify-between gap-3"><dt className="text-[#6E5A50]">{t("orders.shipping")}</dt><dd className={`m-0 font-medium ${item.shippingMode === "EXTRA_FIXED" ? "text-[#2B1D17]" : "text-[#1F5B30]"}`}>{item.shippingMode === "EXTRA_FIXED" ? formatMoney(item.shippingAmount ?? "", item.currencyCode) : t("subs.included")}</dd></div>
                         </dl>
                         )}

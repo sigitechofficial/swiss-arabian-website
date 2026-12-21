@@ -38,7 +38,7 @@ export function paymentMethodSummary(
 ): string | null {
   if (!card) return null;
   const last4 = maskedCardLast4(card.last4);
-  const brand = cardSchemeName(card.brand) ?? t("subs.card.card");
+  const brand = cardSchemeName(card.brand, card.brandName) ?? t("subs.card.card");
   return [brand, last4, ...paymentMethodStateParts(card, t)].filter(Boolean).join(" · ");
 }
 

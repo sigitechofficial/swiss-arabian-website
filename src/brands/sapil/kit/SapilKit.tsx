@@ -101,7 +101,7 @@ export function SapilKit({ only }: { only?: string }) {
 
         <Label only={only}>Breadcrumbs</Label>
         <Kit id="crumbs" only={only}>
-          <Breadcrumbs items={[{ label: "Home", href: "#home" }, { label: "Blogs" }]} />
+          <Breadcrumbs label="Breadcrumb" items={[{ label: "Home", href: "#home" }, { label: "Blogs" }]} />
         </Kit>
 
         <Label only={only}>Section head + icon buttons</Label>
@@ -161,6 +161,9 @@ export function SapilKit({ only }: { only?: string }) {
             family="Fruity · Strawberry · Pineapple"
             onAdd={() => setAdded(true)}
             added={added}
+            quickLabel="Shop Now"
+            viewLabel={`View ${BERRY.name}`}
+            addLabel={`Add ${BERRY.name} to bag`}
           />
         </Kit>
 
@@ -198,7 +201,7 @@ export function SapilKit({ only }: { only?: string }) {
             ))}
             <div className="flex gap-[24px] items-center mt-[18px]">
               <Price value="AED 63" was="AED 90" />
-              <Stars rating={4} />
+              <Stars rating={4} label="4 out of 5 stars" />
               <QuantityStepper value={qty} onChange={setQty} labels={{ group: "Quantity, Berry Crush", decrease: "Decrease Berry Crush", increase: "Increase Berry Crush" }} />
               <QuantityStepper variant="big" value={qty} onChange={setQty} labels={{ group: "Quantity, Berry Crush", decrease: "Decrease Berry Crush", increase: "Increase Berry Crush" }} />
             </div>
@@ -208,6 +211,7 @@ export function SapilKit({ only }: { only?: string }) {
         <Label only={only}>Checkout steps</Label>
         <Kit id="steps" only={only}>
           <Steps
+            label="Checkout progress"
             steps={[
               { label: "Bag", hint: "1 item · AED 63", state: "done", onSelect: () => setDrawer(true), selectLabel: "Bag, done. Open your bag" },
               { label: "Delivery", hint: "Address and speed", state: "current" },
@@ -320,7 +324,7 @@ export function SapilKit({ only }: { only?: string }) {
             count={{ value: qty, label: `Your bag, ${qty} items` }}
             closeLabel="Close bag"
             ship={
-              <FreeDeliveryCard percent={(63 * qty * 100) / 100} unlocked={63 * qty >= 100} title={63 * qty >= 100 ? "Free delivery unlocked" : `Add AED ${100 - 63 * qty} for free delivery`} detail="On orders over AED 100" />
+              <FreeDeliveryCard percent={(63 * qty * 100) / 100} unlocked={63 * qty >= 100} title={63 * qty >= 100 ? "Free delivery unlocked" : `Add AED ${100 - 63 * qty} for free delivery`} detail="On orders over AED 100" badge={63 * qty >= 100 ? "Free" : undefined} progressLabel="Progress to free delivery" />
             }
             footer={
               <>
@@ -352,7 +356,7 @@ export function SapilKit({ only }: { only?: string }) {
               }}
             />
           </Drawer>
-          <Dialog open={dialog} onClose={() => setDialog(false)} label="Details">
+          <Dialog open={dialog} onClose={() => setDialog(false)} label="Details" closeLabel="Close">
             <div className="p-[44px_40px]">
               <h2 className="text-[40px]">Berry Crush</h2>
               <p className="text-sapil-ink-2 mt-[10px]">Wild berries with a sugar-dusted edge.</p>

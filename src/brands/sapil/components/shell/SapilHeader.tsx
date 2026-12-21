@@ -8,6 +8,7 @@ import { IconButton, Wrap, cx, tintValue } from "../../ui";
 import { SapilLink } from "../shared/SapilLink";
 import { AccountIcon, BagIcon, ChevronDownIcon, MenuIcon, SearchIcon } from "../shared/icons";
 import { isCurrentHref, pastelAt, type MenuItem, type MenuLink } from "./shellData";
+import { SizedImage } from "@/components/ui/SizedImage";
 
 export type SapilLogo = { src: string; alt: string; width: number; height: number };
 
@@ -39,8 +40,8 @@ function MegaTile({ option, index }: { option: MenuLink; index: number }) {
       className="flex flex-col items-center bg-[var(--c)] rounded-[18px] pt-[12px] px-[8px] pb-[14px] text-center [transition:transform_.3s_var(--sapil-ease)] hover:[transform:translateY(-3px)]"
     >
       {option.image ? (
-        // eslint-disable-next-line @next/next/no-img-element -- collection pictures from the menu API, any host
-        <img
+        <SizedImage
+          width={120}
           src={option.image}
           alt=""
           loading="lazy"

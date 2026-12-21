@@ -29,10 +29,28 @@ describe("order aftercare", () => {
       ...cancelled,
       requiresRefund: true,
       refund: { refundId: "rf-1", status: "COMPLETED", resultState: "SUCCEEDED", amount: "100.00", currency: "AED" },
-    }).text;
+    }, undefined, { paidOnline: true }).text;
     expect(text).toMatch(/we've sent your refund/i);
     expect(text).toMatch(/100.00 AED/);
     expect(text).toMatch(/5–10 business days/);
+  });
+
+  it("BUG-008: a cash on delivery (or unknown) payment gets no card statement wording", () => {
+    const done = {
+      ...cancelled,
+      requiresRefund: true,
+      refund: { refundId: "rf-1", status: "COMPLETED", resultState: "SUCCEEDED", amount: "100.00", currency: "AED" },
+    };
+    expect(cancelOutcome(done, undefined, { paidOnline: false }).text).toBe(
+      "Your order has been cancelled and we've sent your refund of 100.00 AED.",
+    );
+    expect(cancelOutcome(done).text).not.toMatch(/card/i);
+    expect(cancelOutcome({ ...done, refund: { ...done.refund, amount: null } }, undefined, { paidOnline: false }).text).toBe(
+      "Your order has been cancelled and we've sent your refund.",
+    );
+    expect(cancelOutcome({ ...done, refund: { ...done.refund, amount: null } }, undefined, { paidOnline: true }).text).toMatch(
+      /card refunds/i,
+    );
   });
 
   it("separates a refund being checked from one our team sends, never as an error", () => {
@@ -150,6 +168,14 @@ describe("cancel some items", () => {
       "AED",
     ).text;
     expect(text).toMatch(/sent your refund of 80\.00 AED/i);
+  });
+
+  it("BUG-008: card timing only for an order paid online", () => {
+    const result = { ...partial, refund: { refundId: "rf-1", status: "PARTIALLY_REFUNDED", resultState: "SUCCEEDED" } };
+    expect(cancelItemsOutcome(result, "AED", undefined, { paidOnline: true }).text).toMatch(/card refunds/i);
+    expect(cancelItemsOutcome(result, "AED", undefined, { paidOnline: false }).text).toBe(
+      "The selected items have been cancelled and we've sent your refund of 80.00 AED.",
+    );
   });
 
   it("says why nothing comes back when the kept items lost their offer", () => {

@@ -80,6 +80,10 @@ export function isOptimizableImageSrc(
 ): boolean {
   const value = src.trim();
   if (!value) return false;
+  // Already an optimiser URL (a tile whose picture was resized to check it loads, then drawn by
+  // SizedImage): resizing it again asks the optimiser for its own output, which it refuses (400),
+  // and the picture is blank (the menu's best sellers on Azure, 21 Dec). Shown as it is.
+  if (/^\/_next\/image(\?|$)/.test(value)) return false;
   if (value.startsWith("/") && !value.startsWith("//")) {
     return !/\.svg($|\?)/i.test(value);
   }

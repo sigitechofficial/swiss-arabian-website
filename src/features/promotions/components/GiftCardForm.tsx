@@ -3,7 +3,9 @@
 import { useMarketCurrency } from "@/features/markets/hooks/useMarketCurrency";
 import { useState, type FormEvent } from "react";
 import { formatMoney } from "@/lib/format/money";
+import { firstOwnText } from "@/lib/i18n/messages";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
+import { useShopHasOwnText } from "@/lib/i18n/ShopLocaleProvider";
 import { useCartStore } from "@/stores/useCartStore";
 import type { CheckoutSessionResponse } from "@/features/checkout/types/checkout";
 import { useGiftCardMutations } from "../hooks/useGiftCardMutations";
@@ -31,10 +33,7 @@ export function GiftCardForm({
   extraGiftCards,
   checkoutSessionId,
   onCheckoutSession,
-  foldable = false,
 }: {
-  /** One line until opened (desktop checkout summary, QA-73). */
-  foldable?: boolean;
   snapshot?: PromotionSnapshotV1 | null;
   extraGiftCards?: unknown;
   checkoutSessionId?: string | null;
@@ -61,6 +60,9 @@ export function GiftCardForm({
   });
 
   const t = useShopCopy();
+  const hasOwn = useShopHasOwnText();
+  // "Redeem a gift card" where this language has it; until it is translated, the plain "Gift card".
+  const openLabel = t(firstOwnText(hasOwn, ["promotions.giftCard.redeem", "promotions.giftCard.label"] as const));
   const [code, setCode] = useState("");
   const [fieldError, setFieldError] = useState<string | null>(null);
   const [balanceNote, setBalanceNote] = useState<string | null>(null);
@@ -93,11 +95,7 @@ export function GiftCardForm({
 
   async function onCheck() {
     const next = code.trim();
-    if (!next) {
-      setBalanceNote(null);
-      setFieldError(t("promotions.giftCard.enterFirst"));
-      return;
-    }
+    if (!next) return;
     setFieldError(null);
     try {
       const result = await balance.mutateAsync(next);
@@ -118,7 +116,7 @@ export function GiftCardForm({
   }
 
   return (
-    <CouponFold label={t("promotions.giftCard.label")} foldable={foldable} open={cards.length > 0}>
+    <CouponFold label={openLabel} asLink open={cards.length > 0}>
       {cards.map((card, index) => {
         const amount = Number(card.amount);
         return (
@@ -128,7 +126,7 @@ export function GiftCardForm({
           >
             <div>
               <p className={couponAppliedName}>
-                {card.maskedCode || t("promotions.giftCard.label")}
+                {card.maskedCode ? <bdi>{card.maskedCode}</bdi> : t("promotions.giftCard.label")}
               </p>
               <p className={couponAppliedCode}>{t("promotions.giftCard.appliedAsPayment")}</p>
             </div>
@@ -172,14 +170,13 @@ export function GiftCardForm({
           <BusyLabel busy={Boolean(apply.isPending)} status={t("loyalty.redeem.applying")}>{t("loyalty.redeem.apply")}</BusyLabel>
         </button>
       </form>
-      <button
-        type="button"
-        className={couponCheck}
-        onClick={() => void onCheck()}
-        disabled={busy}
-      >
-        {balance.isPending ? t("checkout.confirmation.checking") : t("promotions.giftCard.checkBalance")}
-      </button>
+      {/* What is left on the card, without using it. Only with a code to check (owner, 2026-12-17: alone
+          under an empty field it said nothing, and answered a tap with an error). */}
+      {code.trim() ? (
+        <button type="button" className={couponCheck} onClick={() => void onCheck()} disabled={busy}>
+          {balance.isPending ? t("checkout.confirmation.checking") : t("promotions.giftCard.checkBalance")}
+        </button>
+      ) : null}
       {balanceNote ? <p className={couponHint}>{balanceNote}</p> : null}
       {fieldError ? (
         <p className={couponError} role="alert">

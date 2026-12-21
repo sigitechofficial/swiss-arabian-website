@@ -39,6 +39,23 @@ export const trendCard = `group relative isolate [--tile-ground:var(--tile-trend
 const mediaFrame =
   "relative isolate mb-4 aspect-[4/5] max-[767px]:aspect-[5/7] overflow-hidden rounded-[4px] bg-white bg-[image:var(--tile-product,none)] shadow-[0_6px_20px_rgba(60,40,25,0.06)]";
 
+/**
+ * The cards' tile for a small product picture outside a card grid (the menus, search's "New in"): the
+ * same gradient, never a plain white square (owner, 2026-12-17). Give it its own aspect ratio.
+ */
+export const productTile =
+  "relative isolate block overflow-hidden rounded-[4px] bg-white bg-[image:var(--tile-product,none)] [&_img]:size-full [&_img]:object-contain [&_img]:mix-blend-multiply";
+
+/**
+ * The cards' gradient for any other box that holds a product picture (bag and checkout lines, order
+ * lines, subscription months, alerts…): every product picture on the site sits on the same tile
+ * (owner, 2026-12-21: "everywhere on the swiss web we have gradient behind products"). Add it to the
+ * box's own classes; its background colour stays the fallback for a brand without --tile-product, and
+ * the photo is multiplied onto the tile only where the brand sets --tile-blend (the photos are on white).
+ */
+export const tileGround =
+  "isolate bg-[image:var(--tile-product,none)] [&_img]:[mix-blend-mode:var(--tile-blend,normal)]";
+
 export const cardMedia = `${mediaFrame} p-0`;
 
 export const cardMediaInset = `${mediaFrame} p-[20%]`;
@@ -79,6 +96,11 @@ export const cardAddSlot = "pointer-events-none absolute top-0 left-0 aspect-[4/
 // Touch screens and phone-width windows: the button is always shown, in its hover colours (copper).
 export const cardAddButton =
   "group/add pointer-events-none absolute bottom-[0.6rem] left-1/2 z-[5] inline-flex max-w-[calc(100%-1.75rem)] translate-x-[-50%] translate-y-2 cursor-pointer items-center justify-center gap-[0.4rem] rounded-full border border-[rgba(42,35,28,0.08)] bg-[#fffaf3] px-[1.2rem] py-[0.7rem] text-caption! font-semibold! tracking-[0.055em] whitespace-nowrap text-[#2a231c]! opacity-0 shadow-[0_10px_28px_rgba(42,28,16,0.14),0_1px_2px_rgba(42,28,16,0.05)] transition-[opacity,transform,background-color,color,border-color,box-shadow] duration-[var(--dur,0.4s)] ease-[var(--ease,ease)] group-hover:pointer-events-auto group-hover:translate-y-0 group-hover:opacity-100 group-focus-within:pointer-events-auto group-focus-within:translate-y-0 group-focus-within:opacity-100 hover:border-copper! hover:bg-copper! hover:text-white! focus-visible:border-copper! focus-visible:bg-copper! focus-visible:text-white! aria-pressed:border-copper! aria-pressed:bg-copper! aria-pressed:text-white! min-h-11 [&_svg]:size-4 [&_svg]:shrink-0 [@media(hover:none)]:pointer-events-auto [@media(hover:none)]:bottom-3 [@media(hover:none)]:translate-y-0 [@media(hover:none)]:px-[1.05rem] [@media(hover:none)]:py-[0.72rem] [@media(hover:none)]:opacity-100 [@media(hover:none)]:border-copper! [@media(hover:none)]:bg-copper! [@media(hover:none)]:text-white! max-[767px]:pointer-events-auto max-[767px]:bottom-3 max-[767px]:translate-y-0 max-[767px]:px-[1.05rem] max-[767px]:py-[0.72rem] max-[767px]:opacity-100 max-[767px]:border-copper! max-[767px]:bg-copper! max-[767px]:text-white!";
+
+// The bag line holds its limit: the same button, quiet and off ("Limit 9 per order"; phones "Max 9").
+// Tied to :disabled so it outranks the hover and touch/phone copper of cardAddButton at every size.
+export const cardAddButtonFull =
+  "disabled:cursor-not-allowed disabled:border-[var(--line)]! disabled:bg-[var(--cream-2)]! disabled:text-[var(--ink-2)]! disabled:hover:border-[var(--line)]! disabled:hover:bg-[var(--cream-2)]! disabled:hover:text-[var(--ink-2)]!";
 
 export const cardAddPlus = "group-aria-pressed/add:hidden";
 
@@ -130,20 +152,26 @@ export const cardStockChip =
  * The offer under a card's price ("Buy 3, 15% off"): a filled copper pill with a small tag mark
  * (QA-103, the owner approved the pill after comparing a reference grid: the offer must be seen at a
  * glance). White on copper, 6.9:1. Wraps inside the pill on narrow cards, never cut.
+ * Medium weight (owner, 2026-12-17): bold, it shouted over the product's name.
  */
 export const cardOfferLine =
-  "mt-1.5 mb-0 inline-flex w-fit max-w-full items-start gap-[0.35em] rounded-full bg-copper px-2.5 py-1 text-caption leading-[1.3] font-semibold text-white [&>svg]:mt-[0.18em] [&>svg]:size-[0.9em] [&>svg]:shrink-0";
+  "mt-1.5 mb-0 inline-flex w-fit max-w-full items-start gap-[0.35em] rounded-full bg-copper px-2.5 py-1 text-caption leading-[1.3] font-medium text-white [&>svg]:mt-[0.18em] [&>svg]:size-[0.9em] [&>svg]:shrink-0";
 
 /** "Only 3 left" (UAE-G103): the offer tag's shape, in the copper of urgency, never a timer. */
 export const cardFewLeft =
   "m-0 max-w-full text-caption [&>span]:inline-block [&>span]:rounded-full [&>span]:bg-[#fffdf8] [&>span]:px-[0.75em] [&>span]:py-[0.4em] [&>span]:leading-[1.25] [&>span]:font-semibold [&>span]:text-copper [&>span]:ring-1 [&>span]:ring-copper/40 max-[767px]:text-micro max-[767px]:[&>span]:px-[0.6em] max-[767px]:[&>span]:py-[0.3em]";
 
-/** The scent's main notes above the name: small copper capitals, as in the design. */
+/**
+ * The scent's main notes above the name: small copper capitals, as in the design. On a phone two
+ * notes ("ORIENTAL FLORAL · WOODY") often take two lines, so there every card keeps two lines for
+ * them and the names and prices of one row stay level (owner, 2026-12-21).
+ */
 export const cardScent =
-  "m-0 min-h-[1lh] text-caption leading-normal tracking-[0.08em] text-copper uppercase";
+  "m-0 min-h-[1lh] text-caption leading-normal tracking-[0.08em] text-copper uppercase max-[767px]:min-h-[2lh] max-[767px]:line-clamp-2";
 
+/** Always two lines tall, so the prices of one row sit level whether a name takes one line or two. */
 export const cardName =
-  "my-1 font-[family-name:var(--font-display)] text-body-lg text-[var(--ink,#241f1b)]";
+  "my-1 min-h-[2lh] font-[family-name:var(--font-display)] text-body-lg leading-[1.35] text-[var(--ink,#241f1b)] line-clamp-2";
 
 export const cardNameDense =
   "my-1 min-h-[2lh] font-[family-name:var(--font-display)] text-body-sm leading-[1.35] text-[var(--ink,#241f1b)] line-clamp-2";

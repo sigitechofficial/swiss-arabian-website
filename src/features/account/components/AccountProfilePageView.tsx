@@ -1,5 +1,6 @@
 "use client";
 
+import { ChevronRight } from "lucide-react";
 import { LocaleLink } from "@/lib/i18n/LocaleLink";
 import { useState, type ReactNode } from "react";
 import { useForm } from "react-hook-form";
@@ -14,6 +15,7 @@ import {
   accountBtnGhost,
   accountBtnPrimary,
   accountInputClass,
+  accountLinkBtn,
 } from "../constants/accountForm";
 import { accountContainer } from "../constants/accountLayout";
 import { useUpdateCustomerMe } from "../hooks/useUpdateCustomerMe";
@@ -23,6 +25,7 @@ import {
 } from "../schemas/phoneBook.schema";
 import { AccountConsentsSection } from "./AccountConsentsSection";
 import { AccountDateOfBirthRow } from "./AccountDateOfBirthRow";
+import { AccountDeleteSection } from "./AccountDeleteSection";
 import { AccountStockAlertsSection } from "./AccountStockAlertsSection";
 import { AccountPageShell } from "./AccountPageShell";
 import { AccountPhonesSection } from "./AccountPhonesSection";
@@ -218,11 +221,9 @@ function ProfileContent() {
             <p className="mt-1 text-label text-sa-secondary">
               {t("account.reviewsText")}
             </p>
-            <LocaleLink
-              href="/account/reviews"
-              className={`${tapArea} mt-2 inline-block text-caption font-semibold text-terra hover:underline`}
-            >
+            <LocaleLink href="/account/reviews" className={`${accountLinkBtn} mt-3`}>
               {t("account.manageReviews")}
+              <ChevronRight size={16} className="rtl:rotate-180" aria-hidden="true" />
             </LocaleLink>
           </div>
         </div>
@@ -257,20 +258,16 @@ function ProfileContent() {
       </section>
 
       <PrefBlock title={t("account.shippingAddresses")}>
-        <LocaleLink
-          href="/account/addresses"
-          className={`${tapArea} text-label font-semibold text-terra hover:underline`}
-        >
+        <LocaleLink href="/account/addresses" className={accountLinkBtn}>
           {t("account.manageAddresses")}
+          <ChevronRight size={16} className="rtl:rotate-180" aria-hidden="true" />
         </LocaleLink>
       </PrefBlock>
 
       <PrefBlock title={t("account.paymentMethods")}>
-        <LocaleLink
-          href="/account/payments"
-          className={`${tapArea} text-label font-semibold text-terra hover:underline`}
-        >
+        <LocaleLink href="/account/payments" className={accountLinkBtn}>
           {t("account.viewPayments")}
+          <ChevronRight size={16} className="rtl:rotate-180" aria-hidden="true" />
         </LocaleLink>
       </PrefBlock>
 
@@ -282,20 +279,7 @@ function ProfileContent() {
         <AccountStockAlertsSection />
       </PrefBlock>
 
-      <section className={`${accountContainer} py-7`}>
-        <div className={MEASURE}>
-          <button
-            type="button"
-            onClick={() => soon(t, t("account.deletion"))}
-            className={`${tapArea} text-caption text-sa-secondary hover:text-terra hover:underline`}
-          >
-            {t("account.delete")}
-          </button>
-          <p className="mt-1 text-caption text-sa-secondary">
-            {t("account.deleteText")}
-          </p>
-        </div>
-      </section>
+      <AccountDeleteSection />
     </>
   );
 }

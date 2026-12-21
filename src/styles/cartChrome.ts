@@ -1,3 +1,4 @@
+import { tileGround } from "./productCard";
 import { surfaceCard } from "./shopChrome";
 import { tapArea } from "@/styles/tapArea";
 
@@ -64,6 +65,7 @@ export const drawerLine =
   "grid min-w-0 grid-cols-[76px_minmax(0,1fr)] items-start gap-3.5 overflow-hidden border-b border-[rgb(33_33_33/0.06)] px-[22px] py-4";
 
 export const drawerLineImg =
+  `${tileGround} ` +
   "grid size-[76px] place-items-center overflow-hidden rounded-[12px] bg-white [&_img]:block [&_img]:size-full [&_img]:object-contain";
 
 /**
@@ -118,11 +120,19 @@ export const cartRecsSwiper =
   "flex gap-2.5 overflow-x-auto scroll-px-[22px] px-[22px] pt-0 pb-2 [scrollbar-width:none] snap-x snap-mandatory [&::-webkit-scrollbar]:hidden";
 
 export const cartRec =
-  "relative grid min-h-[108px] w-[min(78%,280px)] shrink-0 snap-start grid-cols-[92px_1fr] items-stretch gap-2.5 border border-[rgb(33_33_33/0.06)] bg-[var(--cream,#faf6ee)] p-2.5 [&_img]:size-[92px] [&_img]:self-center [&_img]:rounded-none [&_img]:bg-white [&_img]:object-contain";
+  "relative grid min-h-[108px] w-[min(78%,280px)] shrink-0 snap-start grid-cols-[92px_1fr] items-stretch gap-2.5 border border-[rgb(33_33_33/0.06)] bg-[var(--cream,#faf6ee)] p-2.5";
+
+/** The picture of a suggestion in the bag (cartRec): the product tile. */
+export const cartRecMedia =
+  `${tileGround} grid size-[92px] shrink-0 self-center place-items-center overflow-hidden bg-white [&_img]:size-full [&_img]:object-contain`;
 
 /** Empty-bag suggestions. White so they read against the cream drawer. */
 export const emptyBagCard =
-  "relative grid h-[104px] w-[248px] shrink-0 snap-start grid-cols-[72px_minmax(0,1fr)] items-center gap-2.5 overflow-hidden rounded-xl border border-[rgb(28_25_23/0.1)] bg-white p-2.5 text-start shadow-[0_1px_2px_rgb(28_25_23/0.04)] [&_img]:size-[72px] [&_img]:shrink-0 [&_img]:self-center [&_img]:rounded-lg [&_img]:bg-[#f3ebe0] [&_img]:object-contain";
+  "relative grid h-[104px] w-[248px] shrink-0 snap-start grid-cols-[72px_minmax(0,1fr)] items-center gap-2.5 overflow-hidden rounded-xl border border-[rgb(28_25_23/0.1)] bg-white p-2.5 text-start shadow-[0_1px_2px_rgb(28_25_23/0.04)]";
+
+/** The picture of a suggestion on the empty bag (emptyBagCard): the product tile. */
+export const emptyBagMedia =
+  `${tileGround} grid size-[72px] shrink-0 self-center place-items-center overflow-hidden rounded-lg bg-[#f3ebe0] [&_img]:size-full [&_img]:object-contain`;
 
 /** No-image stand-in sized to the card's 72px image column. */
 export const emptyBagPh = "block size-[72px] self-center rounded-lg bg-[#f3ebe0]";
@@ -146,8 +156,14 @@ export const cartRecPrice = "mt-1 mb-0 text-caption font-normal text-[var(--ink,
 export const cartRecSize =
   "mt-auto pt-2 text-caption tracking-[0.08em] text-[rgb(33_33_33/0.55)] uppercase";
 
-export const cartRecAdd =
-  "absolute inset-e-2 bottom-2 grid size-11 cursor-pointer place-items-center border border-[var(--ink,#241f1b)] bg-transparent p-0 text-[var(--ink,#241f1b)]! hover:bg-[var(--ink,#241f1b)]! hover:text-white! aria-pressed:border-[var(--copper,#8c4435)] aria-pressed:bg-[var(--copper,#8c4435)]! aria-pressed:text-white!";
+/**
+ * The round "+" that adds a suggested product, the same on every row of the bag and checkout (owner,
+ * 2026-12-17: one was an outline, the other copper). 32px with a 44px touch area.
+ */
+export const roundAdd =
+  "relative grid size-8 shrink-0 cursor-pointer place-items-center rounded-full border-0! bg-copper! p-0! text-white! after:absolute after:-inset-1.5 after:rounded-full after:content-[''] hover:bg-copper-deep! disabled:cursor-not-allowed disabled:opacity-50 aria-busy:cursor-wait aria-busy:opacity-100 [&_svg]:size-4";
+
+export const cartRecAdd = `${roundAdd} absolute! inset-e-3 bottom-3`;
 
 export const drawerFoot =
   "shrink-0 border-t border-[rgb(33_33_33/0.08)] bg-[var(--cream,#faf6ee)] px-[22px] pt-3 pb-[max(16px,env(safe-area-inset-bottom))]";
@@ -172,20 +188,18 @@ export const cartPageHead = "mt-3 mb-6 flex flex-wrap items-baseline gap-x-3 gap
 export const cartPageCount = "text-label text-[var(--ink-2,#5b5148)]";
 
 export const cartLayout =
-  "grid grid-cols-[minmax(0,1fr)_minmax(300px,360px)] min-[861px]:grid-rows-[auto_1fr] items-start gap-[clamp(20px,3vw,32px)] pb-[clamp(2.5rem,5vw,4rem)] max-[860px]:grid-cols-1 [body[data-gift-reveal]_&]:animate-cart-whoop-flash motion-reduce:[body[data-gift-reveal]_&]:animate-none";
+  "grid grid-cols-[minmax(0,1fr)_minmax(300px,360px)] items-start gap-[clamp(20px,3vw,32px)] pb-[clamp(2.5rem,5vw,4rem)] max-[860px]:grid-cols-1 [body[data-gift-reveal]_&]:animate-cart-whoop-flash motion-reduce:[body[data-gift-reveal]_&]:animate-none";
 
 /** min-w-0 so the sideways product rails scroll instead of widening the page. */
 export const cartItemsCol = "relative flex min-w-0 flex-col gap-6 min-[861px]:col-start-1 min-[861px]:row-start-1";
 
-/** The bag page's summary place: right column, beside both the bag and the suggestions (C52). */
-export const cartSummaryPlace = "min-[861px]:col-start-2 min-[861px]:row-span-2 min-[861px]:row-start-1";
+/** The bag page's summary place: right column, beside the bag. */
+export const cartSummaryPlace = "min-[861px]:col-start-2 min-[861px]:row-start-1";
 
 /** Suggestions (Bestsellers, quick-add offers): under the bag on desktop, after the summary on phones (C52). */
 export const cartExtrasCol =
   "flex min-w-0 flex-col gap-6 empty:hidden max-[860px]:order-last min-[861px]:col-start-1 min-[861px]:row-start-2";
 
-/** Suggestions (Bestsellers, quick adds): under the bag lines on wide screens, after the summary on phones. */
-export const cartRails = "flex min-w-0 flex-col gap-6 empty:hidden min-[861px]:col-start-1 min-[861px]:row-start-2";
 
 /** Bag lines in one card — same row rhythm as the drawer and checkout summary. */
 export const cartLinesCard =
@@ -195,6 +209,7 @@ export const cartRow =
   "grid min-w-0 grid-cols-[88px_minmax(0,1fr)] items-start gap-4 border-b border-[rgb(33_33_33/0.06)] px-[22px] py-5 max-[767px]:grid-cols-[72px_minmax(0,1fr)] max-[767px]:gap-3.5";
 
 export const cartRowMedia =
+  `${tileGround} ` +
   "block aspect-square overflow-hidden rounded-[12px] bg-[var(--cream-2,#f3ebda)] [&_img]:block [&_img]:size-full [&_img]:object-contain";
 
 /**
@@ -315,6 +330,13 @@ export const couponLabel =
   "m-0 mb-2 font-sans text-caption font-semibold tracking-[0.08em] text-[var(--ink)] uppercase";
 
 /**
+ * "+ Redeem a gift card": the line that opens its field (a full touch target). Open, it is the field's
+ * heading, as "Promo code" is, with no symbol (owner, 2026-12-17).
+ */
+export const couponOpenLink =
+  "flex min-h-11 w-fit cursor-pointer list-none items-center gap-2 font-sans text-body-sm font-semibold text-copper [&::-webkit-details-marker]:hidden group-open/fold:mb-2 group-open/fold:min-h-0 group-open/fold:text-caption group-open/fold:tracking-[0.08em] group-open/fold:text-[var(--ink)] group-open/fold:uppercase";
+
+/**
  * Promo code, gift card and points: the site's one text field (field-box / field-text, QA-51), as
  * the delivery fields use it (user, 2026-12-15: the code fields had their own 0.5px grey edge).
  */
@@ -354,8 +376,11 @@ export const promoGifts = "mt-1 mb-2 flex flex-col gap-3";
 
 export const promoGiftsAwarded = "flex flex-col";
 
-/** Bag drawer: gifts sit in the line gutter instead of the full cart-page card. */
-export const promoGiftsDrawer = "flex flex-col gap-2 px-[22px] py-3";
+/** Bag drawer and the chat's bag: a gift is a bag line and has its own gutter, like the lines above it. */
+export const promoGiftsDrawer = "flex flex-col";
+
+/** A gift notice or "choose your gift" among the bag's lines: in the lines' gutter. */
+export const promoGiftsGutter = "mx-[22px] my-3";
 
 export const giftDrawerLine =
   "grid min-w-0 grid-cols-[56px_minmax(0,1fr)] items-center gap-3 rounded-[12px] border border-[rgb(33_33_33/0.08)] bg-white p-2.5";
@@ -367,42 +392,50 @@ export const giftDrawerBody = "flex min-w-0 flex-col gap-1.5";
 
 export const giftDrawerMeta = "flex items-center gap-2 text-caption text-[rgb(33_33_33/0.55)]";
 
-export const promoGiftsTitle = "m-0 mb-[0.35rem] text-label font-semibold text-[var(--ink)]";
-
-export const promoGiftsPrompt =
-  "flex items-center justify-between gap-3 rounded-[var(--radius-lg,4px)] border border-[rgba(201,162,39,0.45)] bg-[#fffdf8] px-4 py-[0.85rem]";
-
-export const promoGiftsChoose =
-  "cursor-pointer rounded-full border-0 bg-[#8c4435]! px-[0.9rem] py-[0.45rem] font-sans! text-caption! font-[650]! text-white!";
-
-export const promoGiftsChange =
-  "mt-[0.35rem] cursor-pointer self-start border-0 bg-transparent px-0 py-[0.2rem] text-caption font-[650] text-[#8c4435] [font:inherit]!";
-
-
-
-/** The gift choice's content inside the shared content modal (its panel is ContentModal's). */
-export const giftChoiceBody =
-  "px-[22px] pt-7 pb-5 [&_h2]:m-0 [&_h2]:text-display-sm [&_h2]:leading-[1.1]";
-
 export const giftChoiceReveal =
   "animate-gift-choice-rise motion-reduce:animate-none";
 
-export const giftChoiceKicker =
-  "m-0 mb-1.5 text-caption font-bold tracking-[0.16em] text-[#8c4435] uppercase";
-
-export const giftChoiceLede = "mt-2 mb-4 text-body-sm text-[rgba(33,33,33,0.72)]";
-
-/** The gifts side by side: one card each, image on top, Select at the bottom. More than fit scroll sideways. */
+/**
+ * The gifts as a grid of the collection pages' cards (owner, 2026-12-17): the same tile, name and
+ * button on the photo, two across on phones; more rows scroll with the sheet.
+ */
 export const giftChoiceList =
-  "m-0 grid list-none auto-cols-[minmax(160px,1fr)] grid-flow-col gap-3 overflow-x-auto overscroll-x-contain p-0 pb-1.5 [scrollbar-width:thin] snap-x snap-mandatory max-[599px]:auto-cols-[68%] [&_button]:mt-auto [&_button]:w-full [&_button]:cursor-pointer [&_button]:rounded-full [&_button]:border-0 [&_button]:bg-[#8c4435]! [&_button]:px-[0.85rem] [&_button]:py-2.5 [&_button]:text-label [&_button]:font-[650]! [&_button]:text-white! [&_button]:[font:inherit]! [&_button:disabled]:cursor-not-allowed [&_button:disabled]:opacity-55 [&_img]:aspect-square [&_img]:w-full [&_img]:max-w-[128px] [&_img]:rounded-[12px] [&_img]:object-contain [&_li]:flex [&_li]:animate-gift-choice-card [&_li]:snap-start [&_li]:flex-col [&_li]:items-center [&_li]:gap-3 [&_li]:rounded-[14px] [&_li]:border [&_li]:border-[rgba(33,33,33,0.08)] [&_li]:bg-white [&_li]:p-3.5 [&_li]:text-center motion-reduce:[&_li]:animate-none";
+  "m-0 grid list-none grid-cols-[repeat(auto-fill,minmax(200px,1fr))] gap-x-5 gap-y-6 p-0 max-[599px]:grid-cols-2 max-[599px]:gap-x-3 [&_li]:relative [&_li]:min-w-0 [&_li]:animate-gift-choice-card motion-reduce:[&_li]:animate-none";
 
-export const giftChoicePh = "block aspect-square w-full max-w-[128px] rounded-[12px] bg-[rgba(33,33,33,0.04)]";
+/**
+ * The gift's tile: taller than a card grid's (owner, 2026-12-21: "the height of cards is very
+ * small"); four across on a wide sheet, two on phones with the collection pages' tall tile.
+ */
+export const giftChoiceMedia =
+  "aspect-[3/4]! cursor-pointer transition-shadow duration-300 max-[599px]:aspect-[5/7]! [@media(hover:hover)]:group-hover/gift:shadow-[0_14px_34px_rgba(60,40,25,0.16)] [&_img]:transition-transform [&_img]:duration-500 [@media(hover:hover)]:group-hover/gift:[&_img]:scale-[1.06] motion-reduce:[&_img]:transition-none";
 
+/** The gift's name: copper on hover, as the collection cards' names. */
 export const giftChoiceName =
-  "flex flex-col items-center gap-1 text-body-sm leading-[1.3] font-[650] [&_small]:text-caption [&_small]:font-medium [&_small]:text-[rgba(33,33,33,0.55)]";
+  "transition-colors duration-200 [@media(hover:hover)]:group-hover/gift:text-copper";
 
+/** The gift the bag has now: the accent edge on its tile. */
+export const giftChoiceChosen = "ring-2 ring-copper";
+
+/** The gift just chosen: its tile pops with a gold glow while the poppers fire (2026-12-21). */
+export const giftChoiceAdded = "animate-gift-chosen-pop motion-reduce:animate-none";
+
+/**
+ * While the chosen gift has its moment the others step back. Their contents fade, not the cards:
+ * the cards' entrance animation holds their opacity.
+ */
+export const giftChoiceAddedList =
+  "[&_li:not([data-added])>*]:opacity-35 [&_li:not([data-added])>*]:transition-opacity [&_li:not([data-added])>*]:duration-300";
+
+/** The poppers' layer over the whole dialog (the scroll area is not its frame: the panel is). */
+export const giftChoiceConfetti = confettiLayer;
+
+/** On the photo, always shown: choosing is what this sheet is for. */
+export const giftChoiceSelect =
+  "absolute inset-x-3 bottom-3 z-[2] mx-auto inline-flex min-h-11 w-fit cursor-pointer items-center justify-center gap-1.5 rounded-full border-0 bg-copper! px-5 py-2.5 text-caption! font-semibold! tracking-[0.055em] whitespace-nowrap text-white! shadow-[0_10px_28px_rgba(42,28,16,0.14)] hover:bg-copper-deep! disabled:cursor-not-allowed disabled:opacity-55 [&_svg]:size-4 [&_svg]:shrink-0";
+
+/** "Not now": the sheet's footer button, an outline pill (full width on phones, as "Apply filters"). */
 export const giftChoiceLater =
-  "mx-auto mt-4 block cursor-pointer border-0 bg-transparent text-label text-[rgba(33,33,33,0.66)] underline [font:inherit]!";
+  "mx-auto flex min-h-12 w-full max-w-[320px] cursor-pointer items-center justify-center rounded-full border border-solid border-current bg-transparent px-6 text-label! font-semibold! tracking-[0.08em] text-[var(--ink,#1a1512)] uppercase hover:bg-[rgba(33,33,33,0.05)] max-[599px]:max-w-none";
 
 export const promoMarks =
   "m-0 mb-2.5 flex list-none gap-2 overflow-x-auto p-0";

@@ -32,6 +32,8 @@ import { atLineLimit, lineLimitNote } from "../utils/lineLimit";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import { useAddToCart } from "../hooks/useAddToCart";
 import { useBag } from "../hooks/useBag";
+import { AddIcon } from "@/components/ui/AddIcon";
+import { BagGoalsLoading } from "@/features/promotions/components/BagGoalsLoading";
 import { BundleLinePill } from "@/features/promotions/components/BundleLinePill";
 import {
   CONFETTI_COLORS,
@@ -43,6 +45,7 @@ import {
 } from "./BundleCelebration";
 import {
   cartRec,
+  cartRecMedia,
   cartRecAdd,
   cartRecCopy,
   cartRecName,
@@ -86,6 +89,7 @@ import {
 import { listedOfferSaving } from "@/features/promotions/utils/appliedOffers";
 import { AppliedCampaigns } from "@/features/promotions/components/AppliedCampaigns";
 import { LineOfferTags } from "@/features/promotions/components/LineOfferTags";
+import { SizedImage } from "@/components/ui/SizedImage";
 
 export function CartSideSheet() {
   const copy = useShopCopy();
@@ -94,8 +98,7 @@ export function CartSideSheet() {
   const {
     lines,
     orderedLines,
-    bundleLabel,
-    bundlePill,
+    completedBundlePill,
     linesInPageLanguage,
     itemCount,
     syncing,
@@ -256,17 +259,19 @@ export function CartSideSheet() {
           </button>
         </header>
         <CartPaymentConfirmingNotice compact />
-        {/* Free delivery and offer progress first, under the title (QA-60, the owner: as on the
-            live store, the shopper sees it before the items). */}
-        {lines.length > 0 ? (
-          // QA-114: the frame shows only around something. With every offer and free delivery
-          // reached the rail draws nothing, and the bordered padding stood alone under the title.
-          <div className="border-b border-[var(--line)] px-5 py-3 empty:hidden max-[767px]:px-4">
-            <PromotionProgressRail surface="drawer" inset={false} />
-          </div>
-        ) : null}
-
         <div className={drawerBody}>
+          {/* Free delivery and offer progress first, under the title (QA-60, the owner: as on the
+              live store, the shopper sees it before the items).
+              It scrolls with them: pinned, its goals left the lines a strip on a short phone (2026-12-17). */}
+          {lines.length > 0 ? (
+            // QA-114: the frame shows only around something. With every offer and free delivery
+            // reached the rail draws nothing, and the bordered padding stood alone under the title.
+            <div className="border-b border-[var(--line)] px-5 py-3 empty:hidden max-[767px]:px-4">
+              <BagGoalsLoading>
+                <PromotionProgressRail surface="drawer" inset={false} />
+              </BagGoalsLoading>
+            </div>
+          ) : null}
           {/* QA-118: the products that complete the offer sit right under the progress steps that ask
               for them (above the lines), as before QA-60 moved the steps to the top; below every line
               they were out of sight. A pick adds its line below, so the picks stay where they are. */}
@@ -301,7 +306,6 @@ export function CartSideSheet() {
                 ? // QA-115: the kept lines are in the other language until this language's answer lands.
                   lines.map((line) => <SkeletonBagLine key={line.variantId} />)
                 : orderedLines.map((line) => {
-                  const bundle = bundleLabel(line);
                   return (
                     <article
                       className={drawerLine}
@@ -309,8 +313,7 @@ export function CartSideSheet() {
                     >
                       <div className={drawerLineImg}>
                         {line.imageUrl ? (
-                          // eslint-disable-next-line @next/next/no-img-element
-                          <img src={line.imageUrl} alt="" />
+                          <SizedImage width={76} src={line.imageUrl} alt="" />
                         ) : null}
                       </div>
                       <div className={drawerLineBody}>
@@ -331,7 +334,7 @@ export function CartSideSheet() {
                         ) : null}
                         <LineOfferTags snapshot={promotions} line={line} currency={currency} className="col-span-2 mt-1" />
                         {/* QA-122: one pill in the page language, sized to its words. */}
-                        {bundle ? <BundleLinePill pill={bundlePill(line)} className="col-span-2 mt-1" /> : null}
+                        <BundleLinePill pill={completedBundlePill(line)} className="col-span-2 mt-1" />
                         <div className={drawerLineActions}>
                           <div className={drawerLineQty}>
                             <button
@@ -377,7 +380,7 @@ export function CartSideSheet() {
                   );
                 })}
             {lines.length > 0 ? (
-              <GiftWithPurchase currency={currency} surface="drawer" />
+              <GiftWithPurchase currency={currency} surface="drawer" chooser={false} />
             ) : null}
           </div>
 
@@ -396,8 +399,9 @@ export function CartSideSheet() {
                       data-rec-index={recIndex}
                     >
                       {product.imageUrl ? (
-                        // eslint-disable-next-line @next/next/no-img-element
-                        <img src={product.imageUrl} alt="" />
+                        <span className={cartRecMedia}>
+                          <SizedImage width={92} src={product.imageUrl} alt="" />
+                        </span>
                       ) : (
                         <span className={cartRecPh} aria-hidden="true" />
                       )}
@@ -436,7 +440,7 @@ export function CartSideSheet() {
                         {pressed ? (
                           <span aria-hidden="true">✓</span>
                         ) : (
-                          <Plus size={14} strokeWidth={1.6} />
+                          <AddIcon />
                         )}
                       </button>
                     </article>

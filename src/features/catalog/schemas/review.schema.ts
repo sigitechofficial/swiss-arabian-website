@@ -1,17 +1,10 @@
 import { z } from "zod";
 
-/** Validation messages in the page's language (`reviews.*` copy). */
+/** Validation messages in the page's language (`reviews.*` copy): always passed, never an English default. */
 export type WriteReviewMessages = { rating: string; body: string; name: string; honest: string };
 
-const ENGLISH: WriteReviewMessages = {
-  rating: "Choose a rating first.",
-  body: "Write at least a few words (10 characters).",
-  name: "Enter your name.",
-  honest: "Please confirm this is your own experience.",
-};
-
 /** The write-a-review form, every brand. */
-export function writeReviewSchema(messages: WriteReviewMessages = ENGLISH) {
+export function writeReviewSchema(messages: WriteReviewMessages) {
   return z.object({
     rating: z.number().min(1, messages.rating).max(5),
     title: z.string().trim().max(120).optional().or(z.literal("")),

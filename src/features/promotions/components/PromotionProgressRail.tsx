@@ -1,5 +1,7 @@
 "use client";
 
+import type { ReactNode } from "react";
+
 import { GoalBasisNote } from "./GoalBasisNote";
 import { useGiftAwards } from "../hooks/useGiftAwards";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
@@ -8,7 +10,8 @@ import { useShopHasOwnText } from "@/lib/i18n/ShopLocaleProvider";
 import { useApplicablePromotions } from "../hooks/useApplicablePromotions";
 import type { ProgressMark, ProgressRailLine } from "../types/promotions";
 import { usePromotionProgressTracking } from "../hooks/usePromotionProgressTracking";
-import { compactProgressView, rewardFill } from "../utils/progressView";
+import { compactProgressView, goalPrimary, railTrack, rewardFill } from "../utils/progressView";
+import { GiftGoal } from "./GiftGoal";
 import { PromotionUnlockNote } from "./PromotionUnlockNote";
 import { useMarketCurrency } from "@/features/markets/hooks/useMarketCurrency";
 import { formatMoney } from "@/lib/format/money";
@@ -53,10 +56,29 @@ export function PromotionProgressRail({
   const offerByCode = new Map(
     mapDiscoveryOffers(discovery.data?.offers ?? [], t).map((offer) => [offer.id.toUpperCase(), offer]),
   );
-  const giftNames = useGiftAwards(data?.promotions ?? null, data?.promotions.context.currencyCode ?? null)
-    .views.flatMap((view) => (view.kind === "awarded" ? view.gifts.map((gift) => gift.title) : []));
+  const giftViews = useGiftAwards(data?.promotions ?? null, data?.promotions.context.currencyCode ?? null).views;
+  const giftNames = giftViews.flatMap((view) => (view.kind === "awarded" ? view.gifts.map((gift) => gift.title) : []));
+  // The gift the shopper still has to choose (the offer's "Customer chooses" setting). The chooser
+  // belongs to the bag: checkout only says what the gift is. Swapping a chosen gift is the gift row's
+  // "Change gift", next to it like Remove on other lines (owner 2026-12-17), never this line as well.
+  // Every surface asks in this one row, checkout included: the gift chooser is mounted there too
+  // (CheckoutShell), and the row turns into "Free gift unlocked" in the same place once chosen.
+  const choose = giftViews.find((view) => view.kind === "choose")?.open;
+  // A gift waits to be chosen: its offer's goal is met, and the bag's gift line (checkout: the gift
+  // section) asks for it, so the offer is never shown as a goal as well.
+  const giftToChoose = giftViews.some((view) => view.kind === "choose");
 
-  if (!progress) return <PromotionUnlockNote surface={surface} />;
+  // The bag asks for a gift still to choose in one place only: this line. The gift section under the
+  // items and the gift offer's own goal leave it out (owner 2026-12-19: three prompts for one gift).
+  const compact = surface === "drawer" || surface === "cart" || surface === "checkout";
+  const choosePrompt =
+    compact && choose ? (
+      <div className={`${railInset(surface, inset)} [:not(:empty)+&]:mt-3`} data-gift-goal="">
+        <GiftGoal names={[]} choose={choose} t={t} hasOwn={hasOwn} />
+      </div>
+    ) : null;
+
+  if (!progress) return <PromotionUnlockNoteAlone surface={surface} inset={inset} gift={choosePrompt} />;
   if (
     !progress.primary &&
     !progress.unlockedSummary &&
@@ -66,7 +88,7 @@ export function PromotionProgressRail({
   ) {
     // An empty rail (the server always sends one now) still shows the bag's notes,
     // e.g. "Buy 3 wasn't applied: Buy 1 Get 1 Free saves you more".
-    return <PromotionUnlockNote surface={surface} />;
+    return <PromotionUnlockNoteAlone surface={surface} inset={inset} gift={choosePrompt} />;
   }
 
   const meter =
@@ -90,19 +112,27 @@ export function PromotionProgressRail({
   // banner or bundle steps plus one note. Free gifts are listed as their own line
   // on all three, so the GWP unlock sentence and offer-conflict notes would only add noise.
   if (surface === "drawer" || surface === "cart" || surface === "checkout") {
-    const insetClass = !inset
-      ? "pb-0"
-      : surface === "drawer"
-        ? "px-[22px] pt-3"
-        : surface === "cart"
-          ? "px-[22px] pt-5 pb-1"
-          : "mb-4";
-    const view = compactProgressView(progress);
+    const insetClass = railInset(surface, inset);
+    const view = compactProgressView(progress, { giftToChoose });
     // Free delivery is its own goal, drawn above the offers on every compact surface; an offer line
     // never hides it (owner 2026-12-13: "that free delivery banner line not showing"; Sapil draws both).
-    const delivery = <PromotionUnlockNote surface={surface} barOnly />;
+    const deliveryLine = <PromotionUnlockNote surface={surface} barOnly />;
+    // The gift earned, or still to choose ("Not now" keeps it here), drawn like the delivery line and
+    // right under it, so a bundle's steps stay with its products (QA-128; owner, 2026-12-17).
+    const giftUnlocked = view.kind === "rail" && view.giftUnlocked && giftNames.length > 0;
+    const delivery =
+      giftUnlocked || choose ? (
+        <>
+          {deliveryLine}
+          <div className={`${inset ? insetClass : ""} [:not(:empty)+&]:mt-3`} data-gift-goal="">
+            <GiftGoal names={giftNames} choose={choose ?? null} t={t} hasOwn={hasOwn} />
+          </div>
+        </>
+      ) : (
+        deliveryLine
+      );
     // No "wasn't applied" notes here (QA-82): the rail shows progress only.
-    if (view.kind === "none") return delivery;
+    if (view.kind === "none") return inset ? <div className={`${insetClass} empty:hidden`}>{delivery}</div> : delivery;
     if (view.kind === "saved") {
       const headline = view.headline;
       return (
@@ -136,29 +166,27 @@ export function PromotionProgressRail({
       );
     }
     const note = view.note;
+    const primaryGoal = goalPrimary(progress, { giftToChoose });
     const rewardMarks = progress.marks.some((mark) => mark.rewardType);
     // The other money goals, each its own way to save (the quantity nudge is the note; conflicts stay out).
     const offerOf = (code: string) => offerByCode.get(code.toUpperCase());
     const moreGoals = progress.secondary.filter(
-      (line) => line.campaignCode && line.mechanic !== "CONFLICT" && line.mechanic !== "QUANTITY",
+      (line) =>
+        line.campaignCode && line.mechanic !== "CONFLICT" && line.mechanic !== "QUANTITY" && !(choose && line.mechanic === "GWP"),
     );
     return (
       <>
       {delivery}
       <div className={`${insetClass} [:not(:empty)+&]:mt-3`} aria-live="polite">
-        {progress.primary ? (
-          rewardMarks ? (
-            <>
-              <RewardHeadline message={progress.primary.message} />
-              <GoalBasisNote line={progress.primary} />
-            </>
-          ) : (
-            <GoalLine
-              line={progress.primary}
-              offer={offerOf(progress.primary.campaignCode)}
-              meter={progress.marks.length === 0 && meter != null && !methodGap ? meter : null}
-            />
-          )
+        {primaryGoal ? (
+          // A spend ladder too has its icon and kind (owner, 2026-12-17: without them its steps read as
+          // part of the delivery line above).
+          <GoalLine
+            line={primaryGoal}
+            offer={offerOf(primaryGoal.campaignCode)}
+            meter={progress.marks.length === 0 && meter != null && !methodGap ? meter : null}
+            ladder={rewardMarks}
+          />
         ) : null}
         {progress.marks.length > 0 &&
         progress.marks.some((mark) => mark.rewardType) ? (
@@ -214,13 +242,6 @@ export function PromotionProgressRail({
         {moreGoals.length > 0 ? <MoreGoals lines={moreGoals} offerOf={offerOf} /> : null}
         {note ? (
           <p className="m-0 mt-2 text-caption text-[#6f6152]">{note}</p>
-        ) : null}
-        {view.giftUnlocked && giftNames.length > 0 ? (
-          // QA-128 (owner: "I got a free gift but the UI or wording didn't reflect it").
-          <p className={`m-0 flex items-center gap-1.5 font-sans text-label font-medium text-copper ${progress.primary || note ? "mt-2" : ""}`}>
-            <RewardMarkIcon type="FREE_GIFT" done={false} />
-            <GiftUnlockedLine t={t} hasOwn={hasOwn} names={giftNames} />
-          </p>
         ) : null}
       </div>
       </>
@@ -285,6 +306,34 @@ export function PromotionProgressRail({
   );
 }
 
+/** No goal in progress: the delivery line and the bag's notes, in the same look and padding as with goals. */
+function PromotionUnlockNoteAlone({
+  surface,
+  inset,
+  gift = null,
+}: {
+  surface: string;
+  inset: boolean;
+  /** The gift still to choose: the bag's one prompt for it, even with no offer progress. */
+  gift?: ReactNode;
+}) {
+  const line = (
+    <>
+      <PromotionUnlockNote surface={surface} />
+      {gift}
+    </>
+  );
+  // No wrapper where the parent pads: it hides itself when there is nothing inside (QA-114).
+  return inset ? <div className={`${railInset(surface, inset)} empty:hidden`}>{line}</div> : line;
+}
+
+/** The rail's own padding where its parent has none. */
+function railInset(surface: string, inset: boolean): string {
+  if (!inset) return "pb-0";
+  if (surface === "drawer") return "px-[22px] pt-3";
+  return surface === "cart" ? "px-[22px] pt-5 pb-1" : "mb-4";
+}
+
 /** A money amount ("⁦⃃10.00⁩", "AED 10") or a percentage inside a server sentence, set in bold. */
 const AMOUNT_PART = /(\u2066[^\u2069]+\u2069|\b[A-Z]{3}\s[\d,]+(?:\.\d+)?|\d+(?:[.,]\d+)?\s*%)/;
 
@@ -314,25 +363,32 @@ function GoalLine({
   offer,
   meter,
   compact = false,
+  ladder = false,
 }: {
   line: ProgressRailLine;
   /** The offer this goal belongs to (kind, icon, name), as the offers sheet shows it. */
   offer?: PdpOffer;
   meter: number | null;
   compact?: boolean;
+  /** A spend ladder (its steps are drawn under the line): keeps its kind when its offer is not known. */
+  ladder?: boolean;
 }) {
+  const t = useShopCopy();
+  const hasOwn = useShopHasOwnText();
+  const icon = offer?.icon ?? (ladder ? "tiers" : null);
+  const tag = offer?.tag ?? (ladder ? t(firstOwnText(hasOwn, ["promo.tag.tiers", "promo.tag.tag"] as const)) : null);
   const setCartOpen = useUiStore((s) => s.setCartOpen);
   // O4: where the offer's own setting sends the shopper (the server's destination); an older server
   // without it: the offers sheet's own link for the same offer. Never a made-up `/offers/<code>`.
   const target = line.destination ? line.destination.path : offer?.action && "href" in offer.action ? offer.action.href : null;
   const body = (
     <>
-      {offer ? (
+      {icon ? (
         <span
-          className={`grid shrink-0 place-items-center rounded-full ${iconWell[offer.icon]} ${compact ? "size-8 [&_svg]:size-3.5" : "size-10"}`}
+          className={`grid shrink-0 place-items-center rounded-full ${iconWell[icon]} ${compact ? "size-8 [&_svg]:size-3.5" : "size-10"}`}
           aria-hidden="true"
         >
-          <OfferGlyph icon={offer.icon} />
+          <OfferGlyph icon={icon} />
         </span>
       ) : (
         <span
@@ -343,20 +399,20 @@ function GoalLine({
         </span>
       )}
       <span className="flex min-w-0 flex-1 flex-col">
-        {offer ? (
+        {tag ? (
           // What it is, then what to do: kind and name as on the offers sheet, the server's next
           // step under the bar ("Add ⃃10 more to unlock Free Gift").
           <>
             <span className="block font-sans text-caption leading-tight font-bold tracking-[0.12em] text-copper uppercase">
-              {offer.tag}
+              {tag}
             </span>
-            <span className={`mt-0.5 block font-sans leading-snug font-semibold text-[var(--ink)] ${compact ? "text-label" : "text-body-sm"}`}>
+            {offer ? <span className={`mt-0.5 block font-sans leading-snug font-semibold text-[var(--ink)] ${compact ? "text-label" : "text-body-sm"}`}>
               {offer.title}
-            </span>
+            </span> : null}
           </>
         ) : null}
         <span
-          className={`block font-sans leading-snug ${offer ? "text-[var(--ink-2)]" : "text-[var(--ink)]"} ${compact || offer ? "text-caption" : "text-label"} ${offer && meter == null ? "mt-0.5" : ""} ${offer && meter != null ? "order-last mt-1" : ""}`}
+          className={`block font-sans leading-snug ${offer ? "text-[var(--ink-2)]" : "text-[var(--ink)]"} ${compact || offer ? "text-caption" : "text-label"} ${tag && meter == null ? "mt-0.5" : ""} ${offer && meter != null ? "order-last mt-1" : ""}`}
         >
           <Emphasised message={line.message} />
           <GoalBasisNote line={line} />
@@ -381,13 +437,14 @@ function GoalLine({
       {target ? (
         <ChevronRight
           size={compact ? 14 : 16}
-          className="shrink-0 text-copper transition-transform group-hover/goal:translate-x-0.5 rtl:-scale-x-100 rtl:group-hover/goal:-translate-x-0.5"
+          className="shrink-0 self-center text-copper transition-transform group-hover/goal:translate-x-0.5 rtl:-scale-x-100 rtl:group-hover/goal:-translate-x-0.5"
           aria-hidden="true"
         />
       ) : null}
     </>
   );
-  const row = `group/goal -mx-2 flex items-center gap-3 rounded-[10px] px-2 ${compact ? "py-1.5" : "py-2"}`;
+  // The icon stands at the top, level with the kind, as on the delivery and gift lines (owner, 2026-12-17).
+  const row = `group/goal -mx-2 flex items-start gap-3 rounded-[10px] px-2 ${compact ? "py-1.5" : "py-2"}`;
   if (!target) return <div className={row}>{body}</div>;
   return (
     <LocaleLink
@@ -425,23 +482,6 @@ function MoreGoals({
   );
 }
 
-function RewardHeadline({ message }: { message: string }) {
-  const parts = message.split(/(\b[A-Z]{3}\s[\d,]+(?:\.\d+)?)/);
-  return (
-    <p className="m-0 font-sans text-body-sm leading-snug text-[#2c241c]">
-      {parts.map((part, index) =>
-        /^[A-Z]{3}\s[\d,]+/.test(part) ? (
-          <strong key={index} className="font-semibold">
-            {part}
-          </strong>
-        ) : (
-          <span key={index}>{part}</span>
-        ),
-      )}
-    </p>
-  );
-}
-
 function RewardRange({
   marks,
   tone,
@@ -459,15 +499,18 @@ function RewardRange({
       : mark.detail;
   };
   const idle = tone === "cream" ? "bg-[var(--cream,#faf6ee)]" : "bg-white";
+  // The track runs between the first and last circle centres; the fill is a share of it (R-L31).
+  const track = railTrack(marks.length);
   return (
     <div className="relative mt-3.5 font-sans">
       <span
-        className="absolute top-3 inset-x-0 h-0.5 -translate-y-1/2 rounded-full bg-[#eadfd2]"
+        className="absolute top-[13px] h-0.5 -translate-y-1/2 rounded-full bg-[#eadfd2]"
+        style={{ insetInlineStart: `${track.edge}%`, insetInlineEnd: `${track.edge}%` }}
         aria-hidden="true"
       />
       <span
-        className="absolute top-3 inset-s-0 h-0.5 -translate-y-1/2 rounded-full bg-[#8c4435] transition-[width] duration-500 ease-out"
-        style={{ width: `${fill}%` }}
+        className="absolute top-[13px] h-0.5 -translate-y-1/2 rounded-full bg-[#8c4435] transition-[width] duration-500 ease-out"
+        style={{ insetInlineStart: `${track.edge}%`, width: `${(track.span * fill) / 100}%` }}
         aria-hidden="true"
       />
       <ol className="relative m-0 flex list-none p-0">
@@ -513,7 +556,7 @@ function RewardMarkIcon({ type, done }: { type?: string; done: boolean }) {
   const stroke = done ? "#fff" : "currentColor";
   if (type === "FREE_GIFT") {
     return (
-      <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true">
+      <svg className="shrink-0" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true">
         <rect
           x="1.5"
           y="5"
@@ -535,7 +578,7 @@ function RewardMarkIcon({ type, done }: { type?: string; done: boolean }) {
   }
   if (type === "FREE_SHIPPING") {
     return (
-      <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true">
+      <svg className="shrink-0" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true">
         <path
           d="M1 7.5V4.5h6.2v3M7.2 5.2h2.1L11 7.2v1.8H1"
           fill="none"
@@ -552,7 +595,7 @@ function RewardMarkIcon({ type, done }: { type?: string; done: boolean }) {
   }
   if (type === "FIXED_AMOUNT") {
     return (
-      <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true">
+      <svg className="shrink-0" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true">
         <path
           d="M2 7.2 7.2 2l2.6 2.6L4.6 9.8 2 7.2z"
           fill="none"
@@ -566,30 +609,4 @@ function RewardMarkIcon({ type, done }: { type?: string; done: boolean }) {
   return null;
 }
 
-/**
- * "Free gift unlocked: {name}" where the page's language has that sentence; otherwise its own plain
- * sentence, whole, with the gift's name on its own line, never an Arabic name inside English (B15-2).
- */
-export function GiftUnlockedLine({
-  t,
-  hasOwn,
-  names,
-}: {
-  t: ReturnType<typeof useShopCopy>;
-  hasOwn: ReturnType<typeof useShopHasOwnText>;
-  names: string[];
-}) {
-  const name = names.join(", ");
-  const key = firstOwnText(hasOwn, ["promotions.gift.unlockedNamed", "promotions.gift.waiting"] as const);
-  if (key === "promotions.gift.unlockedNamed") {
-    return <span className="min-w-0">{t(key, { name })}</span>;
-  }
-  return (
-    <span className="min-w-0">
-      {t(key)}
-      <span className="block font-normal text-[var(--ink-2)]" data-gift-name="">
-        {name}
-      </span>
-    </span>
-  );
-}
+export { GiftUnlockedLine } from "./GiftGoal";

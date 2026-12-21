@@ -21,7 +21,7 @@ import { useShopCopy } from "@/lib/i18n/useShopCopy";
 export const RENEWAL_CHARGE_PENDING_WARNING: MessageKey = "subs.manage.renewalPending";
 
 /** Where "contact us" points when the market keeps an action for its team (same as the account help card). */
-export const SUBSCRIPTION_CONTACT_HREF = "/faq#contact";
+export const SUBSCRIPTION_CONTACT_HREF = "/contact";
 
 const CANCEL_REASON_LABEL: Record<SubscriptionCancelReason, MessageKey> = {
   TOO_EXPENSIVE: "subs.manage.cancelReason.TOO_EXPENSIVE",

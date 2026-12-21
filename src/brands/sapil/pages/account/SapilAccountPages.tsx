@@ -40,6 +40,7 @@ import { useCurrentUser } from "@/hooks/useCurrentUser";
 import { Button, Checkbox, Chip, Field, FieldGrid, SelectField, Stars } from "../../ui";
 import { buttonClass } from "../../ui/Button";
 import { cx } from "../../ui/shared";
+import { useReviewsCopy } from "@/features/catalog/i18n/reviewsCopy";
 import { useSapilCopy, type SapilTranslator } from "../../i18n/SapilCopy";
 import type { SapilCopyKey } from "../../i18n/catalog";
 import { SapilLink, SapilSkeleton, richText, useSapilDate, useSapilMoney } from "../../components/commerce/shared";
@@ -951,6 +952,7 @@ function reviewStatusLabel(t: SapilTranslator, status: string): string {
 
 export function SapilAccountReviewsPage() {
   const t = useSapilCopy();
+  const reviewsCopy = useReviewsCopy();
   const date = useSapilDate();
   const [status, setStatus] = useState<string | null>(null);
   const feed = useMyReviewsFeed(status);
@@ -988,7 +990,7 @@ export function SapilAccountReviewsPage() {
                       <b className="font-[600]">{review.product?.name}</b>
                     )}
                     <div className="flex items-center gap-[10px] mt-[4px]">
-                      <Stars rating={review.rating} size={16} />
+                      <Stars rating={review.rating} label={reviewsCopy.rated(review.rating)} size={16} />
                       <small className="text-[13px] text-sapil-muted">{date(review.createdAt)}</small>
                     </div>
                   </div>

@@ -192,7 +192,9 @@ export function OnsiteBarView({
         aria-label={t("promo.close")}
         className="absolute end-0 top-1/2 flex size-11 -translate-y-1/2 cursor-pointer items-center justify-center text-lg leading-none"
       >
-        ×
+        <svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" aria-hidden="true">
+          <path d="M5 5l10 10M15 5L5 15" />
+        </svg>
       </button>
     </div>
   );
@@ -215,7 +217,7 @@ type Props = {
 };
 
 /**
- * Renders a popup or slide-in the backend chose. A popup is a dialog (focus moves to Close, Escape
+ * Renders a popup or slide-in the backend chose. A popup is a dialog (focus moves into it, Escape
  * and a click outside dismiss it); bars are drawn by OnsiteBarView. No rule logic lives here.
  */
 export function OnsiteMessageView(props: Props) {
@@ -243,7 +245,7 @@ function PlainMessage({ message, onDismiss, onCta }: Props) {
   if (!isPopup) return <OnsiteBarView message={message} onDismiss={onDismiss} onCta={onCta} placement="bottom" />;
 
   return (
-    // The site's one content modal (owner 2026-12-12): focus on Close, Escape and Back dismiss.
+    // The site's one content modal (owner 2026-12-12): focus moves into it, Escape and Back dismiss.
     // Above the fixed site header (z-200) so the backdrop covers the whole page.
     <ContentModal onClose={onDismiss} title={message.title} size="sm" closeLabel={t("promo.close")} zIndexClass="z-[220]">
       <div data-onsite-message="POPUP" className="text-center">
@@ -257,7 +259,7 @@ function PlainMessage({ message, onDismiss, onCta }: Props) {
 /** A campaign popup in the site's one modal dialog: the design draws its own backdrop and panel. */
 function CampaignModal({ label, onClose, children }: { label: string; onClose: () => void; children: ReactNode }) {
   return (
-    <ModalDialog open onClose={onClose} label={label} className="z-[220]">
+    <ModalDialog open onClose={onClose} label={label} initialFocus="dialog" className="z-[220]">
       {children}
     </ModalDialog>
   );

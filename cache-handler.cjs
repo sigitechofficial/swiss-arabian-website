@@ -11,8 +11,14 @@
  *
  * - entries:      <prefix>e:<key>    JSON, 30-day TTL (re-rendered when evicted)
  * - tag state:    <prefix>tags       hash tag → {stale, expired} (ms), as Next records it
- * - <prefix>:     web:<BRAND>:<BUILD_ID>:  one brand never reads another's entries;
+ * - <prefix>:     web:<BRAND>:<RELEASE>:   one brand never reads another's entries;
  *                                          a new release starts with a clean cache.
+ *
+ * <RELEASE> is the build's deployment id (next.config `deploymentId`, the commit), else its
+ * BUILD_ID. With a deployment id Next.js writes the SAME BUILD_ID for every build
+ * ("build-TfctsWXpff2fKS"), so keying by BUILD_ID let a new release serve the pages the last one
+ * stored, whose scripts no longer exist: each page crashed on its first visit after a release
+ * (ChunkLoadError, Azure dev 18 Dec 2026).
  *
  * Next.js checks tag state in an in-process manifest. Before an entry is
  * returned, the tag state of its tags is read from Redis and copied into that
@@ -151,15 +157,28 @@ function redisStore(env) {
   };
 }
 
-function readBuildId(serverDistDir) {
+/**
+ * What tells this release's entries apart from every other release's: the deployment id the build
+ * was made with (kept in required-server-files.json), else the BUILD_ID, else "dev" (next dev).
+ */
+function readReleaseId(serverDistDir) {
+  if (!serverDistDir) return "dev";
+  const distDir = path.join(serverDistDir, "..");
   try {
-    if (serverDistDir) {
-      return fs.readFileSync(path.join(serverDistDir, "..", "BUILD_ID"), "utf8").trim();
-    }
+    const files = JSON.parse(fs.readFileSync(path.join(distDir, "required-server-files.json"), "utf8"));
+    const deploymentId = files && files.config && typeof files.config.deploymentId === "string"
+      ? files.config.deploymentId.trim()
+      : "";
+    if (deploymentId) return `dpl-${deploymentId}`;
+  } catch {
+    // No manifest (next dev, older builds): the BUILD_ID below.
+  }
+  try {
+    return fs.readFileSync(path.join(distDir, "BUILD_ID"), "utf8").trim() || "dev";
   } catch {
     // next dev has no BUILD_ID: one prefix for the dev server.
+    return "dev";
   }
-  return "dev";
 }
 
 function loadTagsManifest() {
@@ -177,7 +196,7 @@ function createCacheHandler({ store, manifest, env = process.env, now = () => Da
 
   return class SharedCacheHandler {
     constructor(ctx = {}) {
-      this.prefix = `web:${brand}:${readBuildId(ctx.serverDistDir)}:`;
+      this.prefix = `web:${brand}:${readReleaseId(ctx.serverDistDir)}:`;
       this.revalidatedTags = ctx.revalidatedTags || [];
       this.store = typeof store === "function" ? store() : store;
       this.manifest = typeof manifest === "function" ? manifest() : manifest;
@@ -277,3 +296,4 @@ module.exports.memoryStore = memoryStore;
 module.exports.encode = encode;
 module.exports.decode = decode;
 module.exports.loadTagsManifest = loadTagsManifest;
+module.exports.readReleaseId = readReleaseId;

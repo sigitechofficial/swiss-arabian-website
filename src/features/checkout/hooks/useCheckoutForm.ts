@@ -16,7 +16,7 @@ import { useQuery } from "@tanstack/react-query";
 import { listCustomerAddresses } from "@/features/account/api/customerAccount.service";
 import { addItemOptimistic } from "@/features/cart/api/optimisticCart";
 import { type CatalogProduct } from "@/features/catalog/constants/catalogProducts";
-import { railSourceOf, useBagAddOns } from "@/features/merchandising";
+import { railSourceOf, useBagAddOnsState } from "@/features/merchandising";
 import {
   amountPayableFrom,
   payableRoundingFrom,
@@ -140,7 +140,7 @@ export function useCheckoutForm() {
   // platform releases it and the bag comes back first.
   const resumingPayment = useResumeHeldBag();
   // The market's "Don't miss this" rail for this bag: pinned, bought together, add-ons (QA-70).
-  const dontMissRail = useBagAddOns();
+  const { products: dontMissRail, loading: missThisLoading } = useBagAddOnsState();
   const { catalogContext } = useMarket();
   // The market's country (the checkout session's when the market is not loaded yet); empty while
   // neither is known — the session then keeps its own market's country (never a default one).
@@ -589,6 +589,18 @@ export function useCheckoutForm() {
    * checks (the wallet brings its card). Resolves with the order to pay, or null when none was
    * placed (the checkout shows why).
    */
+  /** For Apple Pay / Google Pay: whether every field is filled (silent), and the Pay button's checks. */
+  const walletFieldsCheck = {
+    isComplete: (): boolean => {
+      const form = formRef.current ?? document.getElementById(CHECKOUT_FORM_ID);
+      return form instanceof HTMLFormElement && formFieldProblems(form).length === 0;
+    },
+    check: (): boolean => {
+      const form = formRef.current ?? document.getElementById(CHECKOUT_FORM_ID);
+      return form instanceof HTMLFormElement && checkFormFields(form);
+    },
+  };
+
   async function placeOrderForWallet(): Promise<string | null> {
     const form = formRef.current ?? document.getElementById(CHECKOUT_FORM_ID);
     if (!(form instanceof HTMLFormElement) || !checkFormFields(form)) return null;
@@ -627,6 +639,7 @@ export function useCheckoutForm() {
     checkout,
     /** Places the order for Apple Pay / Google Pay (Stripe) confirmed before it existed. */
     placeOrderForWallet,
+    walletFieldsCheck,
     /** Fields to fix, by form name (shown under each field and in the summary). */
     fieldErrors,
     fieldLabels,
@@ -674,6 +687,7 @@ export function useCheckoutForm() {
     /** The order total is being brought up to date after a bag change (summary busy, Pay waits). */
     updating: checkout.updating,
     missThis,
+    missThisLoading,
     canAddToOrder,
     addFromCheckout,
     currency,

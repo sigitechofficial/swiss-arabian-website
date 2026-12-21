@@ -74,10 +74,15 @@ describe("SapilShopView as an offer's product list (O5)", () => {
     expect(document.querySelector('meta[name="robots"]')?.getAttribute("content")).toBe("noindex, follow");
   });
 
-  it("an offer that has ended says so, with the way back to every fragrance", async () => {
-    listing.value = { ...base, offer: null, offerEnded: true };
+  it("an offer that is not offered here says so, with the way back to every fragrance", async () => {
+    listing.value = {
+      ...base,
+      offer: null,
+      offerEnded: true,
+      offerUnavailable: { reason: "NOT_IN_MARKET", publicTitle: "Summer edit", endsAt: null, path: null },
+    };
     await show();
-    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("This offer isn’t here.");
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Summer edit isn't available in your market.");
     expect(screen.getByRole("link", { name: "Shop all fragrances" }).getAttribute("href")).toMatch(/\/products$/);
   });
 });

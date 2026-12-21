@@ -2,9 +2,6 @@ import type { AfterSalesOption, AfterSalesOptions } from "../types/afterSales";
 import { englishTranslator, type MessageKey, type Translator } from "@/lib/i18n/messages";
 import type { AfterSalesShipping } from "./eligibility";
 
-export const NOT_SHIPPED_MESSAGE =
-  "Return and exchange requests are available after this order ships.";
-
 type Kind = "return" | "exchange" | "both";
 
 /**

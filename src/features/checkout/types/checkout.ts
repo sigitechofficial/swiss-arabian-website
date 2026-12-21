@@ -77,6 +77,8 @@ export interface SelectedDeliveryMethod {
   partnerCode: string | null;
   methodCode: string | null;
   estimatedFee: string | null;
+  /** The method's own fee before free delivery; null or absent (older server): not known. */
+  listFee?: string | null;
 }
 
 export interface CheckoutValidationIssue {
@@ -217,6 +219,11 @@ export interface PaymentMethodOption {
    * `utils/acceptedCards`.
    */
   acceptedCardBrands?: string[];
+  /**
+   * UAE-G1230: the same cards with their names from the backend's card catalogue. Missing from a
+   * backend deployed before it: `utils/acceptedCards` then shows each code's tidy label.
+   */
+  acceptedCards?: { code: string; name: string }[];
   metadata?: Record<string, unknown> | null;
 }
 
@@ -348,12 +355,17 @@ export interface OrderResponse {
   selectedPaymentMethod:
     | (OrderMethodSummary & {
         providerCode: string | null;
-        /** The card that paid (scheme code, last four digits), when known. */
-        card?: { brand: string | null; last4: string | null } | null;
+        /**
+         * The card that paid (scheme code, its name from the card catalogue (UAE-G1230; missing
+         * from an older backend), last four digits), when known.
+         */
+        card?: { brand: string | null; brandName?: string | null; last4: string | null } | null;
         /** D201: how the order was paid, worded for shoppers; never the gateway. */
         paidWith?: PaidWithSummary | null;
         /** D218: the cards the method takes in the order's market (scheme codes), for the card page. */
         acceptedCardBrands?: string[];
+        /** UAE-G1230: the same cards with their names (missing from an older backend). */
+        acceptedCards?: { code: string; name: string }[];
       })
     | null;
   selectedDeliveryMethod: OrderMethodSummary & { partnerCode: string | null } | null;

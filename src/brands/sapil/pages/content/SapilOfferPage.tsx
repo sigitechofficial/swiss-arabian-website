@@ -1,5 +1,6 @@
 "use client";
 
+import { PendingPrice } from "@/features/catalog/components/MarkdownPrice";
 import { useRef } from "react";
 import { useFailureToast } from "@/components/ui/Toaster";
 import { formatPriceText } from "@/lib/format/money";
@@ -305,8 +306,9 @@ export function SapilOfferPage({ code }: { code: string }) {
                         name={product.title}
                         href={product.slug ? `/products/${product.slug}` : `#offer-group-${group.id}`}
                         image={product.image ? resolveCatalogImageUrl(product.image) : ""}
-                        imageAlt=""
                         tile="sand"
+                        quickLabel={t("product.shopNow")}
+                        viewLabel={t("product.viewProduct", { name: product.title })}
                         price={<OfferPiecePrice product={product} currency={currency} />}
                         badge={product.inStock ? undefined : t("offers.soldOut")}
                         LinkComponent={SapilLink}
@@ -422,8 +424,8 @@ function OfferPiecePrice({ product, currency }: { product: OfferShopProduct; cur
   if ("text" in price) return price.text ? <span dir="ltr">{price.text}</span> : null;
   return (
     <span dir="ltr" data-offer-piece-price>
-      {money(price.now, price.currency)}
-      {price.was != null ? (
+      {price.pending ? <PendingPrice text={money(price.now, price.currency)} /> : money(price.now, price.currency)}
+      {price.was != null && !price.pending ? (
         <s className="text-sapil-muted font-[400] text-[.875em] ms-[6px]">
           <span className="sr-only">{t("product.was")} </span>
           {money(price.was, price.currency)}

@@ -1,3 +1,4 @@
+import { formatMoney } from "@/lib/format/money";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { loadSapilMessages } from "../../i18n/load";
@@ -74,10 +75,16 @@ describe("Sapil inline payment", () => {
     expect(alerts).toContain("Your card was declined. Please try another card.");
     expect(alerts.some((a) => a?.startsWith("The card form didn’t load"))).toBe(true);
     expect(document.body.textContent).not.toMatch(/SWISS ARABIAN SENTENCE|Save this card/);
-    // D201: the payment provider is never named to shoppers.
-    expect(screen.getByText(/Card details go straight to the payment provider/)).toBeTruthy();
+    expect(screen.queryByText(/Card details go straight to the payment provider/)).toBeNull();
     expect(document.body.textContent).not.toMatch(/Paymob/);
     expect(document.getElementById("paymob-elements-inline")).not.toBeNull();
+  });
+
+  it("Paymob card on its way: no second secure line (the payment step says it), never the provider's name (D201)", async () => {
+    await renderIn("en", <SapilInlinePayment session={paymob} />);
+    // Owner, 2026-12-19: the step's "All transactions are secure and encrypted." is enough.
+    expect(screen.queryByText(/Card details go straight to the payment provider/)).toBeNull();
+    expect(document.body.textContent).not.toMatch(/Paymob/);
   });
 
   it("Paymob card in Arabic", async () => {
@@ -86,7 +93,7 @@ describe("Sapil inline payment", () => {
     expect(screen.getByRole("alert").textContent).toBe(
       "أُلغي التحقق من البطاقة. يمكنك المحاولة مرة أخرى بالبطاقة نفسها.",
     );
-    expect(screen.getByText(/تذهب بيانات البطاقة مباشرة/)).toBeTruthy();
+    expect(screen.queryByText(/تذهب بيانات البطاقة مباشرة/)).toBeNull();
     expect(document.body.textContent).not.toMatch(/Paymob/);
   });
 
@@ -129,12 +136,12 @@ describe("Sapil inline payment", () => {
 describe("SapilTabbyCard", () => {
   it("shows Tabby's standard wording when the market has no snippet settings", async () => {
     await renderIn("en", <SapilTabbyCard config={null} total={200} currency="AED" lang="en" />);
-    expect(document.body.textContent).toContain("4 payments of AED 50.75/mo or up to 12 months.");
+    expect(document.body.textContent).toContain(`4 payments of ${formatMoney(50.75, "AED")}/mo or up to 12 months.`);
   });
 
   it("keeps Tabby's Arabic wording, right to left", async () => {
     await renderIn("ar", <SapilTabbyCard config={null} total={200} currency="AED" lang="ar" />);
-    const line = screen.getByText(/4 دفعات بقيمة 50.75 AED/);
+    const line = screen.getByText((text) => text.includes(`4 دفعات بقيمة ${formatMoney(50.75, "AED")}`));
     expect(line.closest("[dir]")?.getAttribute("dir")).toBe("rtl");
   });
 });

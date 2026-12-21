@@ -1,3 +1,4 @@
+import { inEnglish } from "@/test/inEnglish";
 import { describe, expect, it } from "vitest";
 import {
   isLoyaltyRedemptionHidden,
@@ -147,11 +148,11 @@ describe("reservation activity", () => {
         { id: "r3", type: "POINTS_REDEEMED", points: -200 },
       ],
     });
-    expect(hidden.map((row) => row.label)).toEqual(["Points redeemed"]);
+    expect(hidden.map((row) => inEnglish(row.label))).toEqual(["Points redeemed"]);
 
     const shown = readLoyaltyTransactions({
       items: [{ id: "r1", type: "POINTS_RESERVED", points: -200, customerVisible: true }],
     });
-    expect(shown[0]?.label).toBe("Points reserved");
+    expect(inEnglish(shown[0]?.label)).toBe("Points reserved");
   });
 });

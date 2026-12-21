@@ -1,5 +1,6 @@
 "use client";
 
+import { PendingPrice } from "@/features/catalog/components/MarkdownPrice";
 import { ContentText } from "@/lib/i18n/ContentLanguage";
 import { useMemo } from "react";
 import { MediaImage } from "@/components/ui/MediaImage";
@@ -190,7 +191,7 @@ function ShelfBottle({ product: p, index: i }: { product: ProductSummary; index:
   return (
     <SapilLink
       href={`/products/${p.slug}`}
-      aria-label={t("home.shelfItem", { name: p.title, price: price(shown.now, shown.currency) })}
+      aria-label={shown.pending ? p.title : t("home.shelfItem", { name: p.title, price: price(shown.now, shown.currency) })}
       className={cx(
         "group/sb relative z-[1] flex-[1_1_0] min-w-0 block",
         SHELF_HEIGHTS[i],
@@ -214,7 +215,7 @@ function ShelfBottle({ product: p, index: i }: { product: ProductSummary; index:
           <bdi dir="ltr">
             {currencySignPrefix(shown.currency)}
             {/* The amount as money is written, never rounded (AUD-01: ⃃52.60 read "53"). */}
-            {parts(shown.now, shown.currency).amount}
+            {shown.pending ? <PendingPrice text={parts(shown.now, shown.currency).amount} /> : parts(shown.now, shown.currency).amount}
           </bdi>
         </b>
       </span>

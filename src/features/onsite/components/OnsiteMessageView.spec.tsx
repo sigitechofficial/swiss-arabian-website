@@ -26,9 +26,10 @@ describe("OnsiteMessageView popup", () => {
     expect((container.firstElementChild as HTMLElement).className).toContain("z-[220]");
   });
 
-  it("moves focus to the close button", () => {
+  // Into the dialog itself, not onto the cross, which then opened with a ring round it (owner 2026-12-17).
+  it("moves focus into the popup", () => {
     render(<OnsiteMessageView message={popup} onDismiss={vi.fn()} onCta={vi.fn()} />);
-    expect(screen.getByRole("button", { name: "Close" })).toHaveFocus();
+    expect(screen.getByRole("dialog")).toHaveFocus();
   });
 
   it("dismisses with the close button, Escape and a click outside", async () => {

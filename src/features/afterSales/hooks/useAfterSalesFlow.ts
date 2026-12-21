@@ -1,7 +1,9 @@
 "use client";
 
 import { ApiClientError } from "@/lib/api/apiError";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { addCustomerPhotos, addGuestPhotos } from "../api/afterSales.service";
+import { MAX_REQUEST_PHOTOS, reasonTakesPhotos } from "../utils/afterSalesPhotos";
 import { readTrackingProof } from "@/features/tracking/utils/trackingProof";
 import { useHydrated } from "@/hooks/useHydrated";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
@@ -13,11 +15,13 @@ import {
   exchangeRequestDto,
   flowSteps,
   isPickable,
+  itemsStepIsSettled,
   pickedLines,
   returnEstimateBody,
   returnRequestDto,
   stepComplete,
   visibleLines,
+  withOnlyLinePicked,
   withOnlyOptionsPicked,
   type FlowDraft,
   type FlowStep,
@@ -90,20 +94,25 @@ export function useAfterSalesFlow({
     const saved = readSavedFlow(orderRef);
     return saved && (!initialKind || saved.draft.kind === initialKind) ? saved : null;
   });
-  const [draft, setDraft] = useState<FlowDraft>(restored?.draft ?? { ...EMPTY_DRAFT, kind: initialKind });
+  const [storedDraft, setDraft] = useState<FlowDraft>(restored?.draft ?? { ...EMPTY_DRAFT, kind: initialKind });
   const [savedStep, setStepIndex] = useState(restored?.stepIndex ?? (initialKind ? 1 : 0));
   const [result, setResult] = useState<AfterSalesFlowResult | null>(null);
   const [submitError, setSubmitError] = useState<string | null>(null);
+  // Decision 1: chosen photos stay in this page (files are not kept across a reload).
+  const [photos, setPhotos] = useState<File[]>([]);
+  const [photoState, setPhotoState] = useState<"none" | "sending" | "sent" | "failed">("none");
   // The id the request was last sent with (survives a reload with the draft): UAE-G379.
   const [sent, setSent] = useState<SentRequestKey | undefined>(restored?.sent);
   useEffect(() => {
-    if (result || !draft.kind) return;
-    saveFlow(orderRef, { draft, stepIndex: savedStep, sent });
-  }, [draft, orderRef, result, savedStep, sent]);
+    if (result || !storedDraft.kind) return;
+    saveFlow(orderRef, { draft: storedDraft, stepIndex: savedStep, sent });
+  }, [storedDraft, orderRef, result, savedStep, sent]);
 
-  const eligibility = useAfterSalesEligibility(target, draft.kind);
-  const exchangeOptions = useExchangeOptions(target, locale, draft.kind === "exchange");
+  const eligibility = useAfterSalesEligibility(target, storedDraft.kind);
+  const exchangeOptions = useExchangeOptions(target, locale, storedDraft.kind === "exchange");
   const lines = useMemo(() => visibleLines(eligibility.data?.lines ?? []), [eligibility.data]);
+  // The only item on the order is picked for the shopper.
+  const draft = useMemo(() => withOnlyLinePicked(storedDraft, lines), [storedDraft, lines]);
   const replacementOptions = exchangeOptions.data?.lines;
 
   const steps = flowSteps(draft.kind);
@@ -191,8 +200,10 @@ export function useAfterSalesFlow({
   const next = useCallback(() => {
     if (!stepComplete(step, draft, lines, replacementOptions)) return;
     const following = steps[stepIndex + 1];
-    if (following === "replacement") setDraft((current) => withOnlyOptionsPicked(current, lines, replacementOptions));
-    setStepIndex(Math.min(stepIndex + 1, steps.length - 1));
+    if (following === "replacement") setDraft((current) => withOnlyOptionsPicked(withOnlyLinePicked(current, lines), lines, replacementOptions));
+    // One item, one unit: nothing to choose, so on to the reason (going back still shows it).
+    const skip = step === "choose" && itemsStepIsSettled(lines) ? 2 : 1;
+    setStepIndex(Math.min(stepIndex + skip, steps.length - 1));
   }, [draft, lines, replacementOptions, step, stepIndex, steps]);
 
   const back = useCallback(() => setStepIndex(Math.max(0, stepIndex - 1)), [stepIndex]);
@@ -257,6 +268,30 @@ export function useAfterSalesFlow({
     }
   }, [draft, giftsToAdd.length, lines, mutations, orderRef, replacementOptions, savedStep, sent, submitting, t, target]);
 
+  const takesPhotos = reasonTakesPhotos(draft.reasonCode);
+  const withPhotos = useMemo(() => (takesPhotos ? photos : []), [takesPhotos, photos]);
+  // Decision 1: once the request exists, its photos go up; a failure leaves the request as sent.
+  const sendPhotos = useCallback(async () => {
+    if (!result || withPhotos.length === 0) return;
+    setPhotoState("sending");
+    try {
+      if (target.mode === "customer") {
+        await addCustomerPhotos(result.kind, result.requestId, withPhotos);
+      } else {
+        await addGuestPhotos(result.kind, target.orderNumber, result.requestId, target.proof, withPhotos);
+      }
+      setPhotoState("sent");
+    } catch {
+      setPhotoState("failed");
+    }
+  }, [result, target, withPhotos]);
+  const sentFor = useRef<string | null>(null);
+  useEffect(() => {
+    if (!result || withPhotos.length === 0 || sentFor.current === result.requestId) return;
+    sentFor.current = result.requestId;
+    void sendPhotos();
+  }, [result, sendPhotos, withPhotos.length]);
+
   return {
     /** Return / exchange, whether each is offered and until when. */
     choices,
@@ -290,6 +325,14 @@ export function useAfterSalesFlow({
     setReplacement: (orderLineId: string, sku: string) =>
       setDraft((current) => ({ ...current, replacements: { ...current.replacements, [orderLineId]: sku } })),
     setNote: (note: string) => update({ note }),
+    /** Decision 1: photos are offered for a damaged, faulty or wrong item. */
+    photosOffered: reasonTakesPhotos(draft.reasonCode),
+    photos: withPhotos,
+    addPhotos: (files: File[]) => setPhotos((current) => [...current, ...files].slice(0, MAX_REQUEST_PHOTOS)),
+    removePhoto: (index: number) => setPhotos((current) => current.filter((_, i) => i !== index)),
+    /** After sending: the photos going up, done, or failed (with `retryPhotos`). */
+    photoState,
+    retryPhotos: sendPhotos,
     /** Order lines with what can still be picked. */
     lines,
     linesLoading: eligibility.isLoading,
@@ -308,6 +351,8 @@ export function useAfterSalesFlow({
       (draft.kind === "return" ? returnEstimate.error : exchangeEstimate.error)
         ? afterSalesErrorMessage(draft.kind === "return" ? returnEstimate.error : exchangeEstimate.error, t)
         : null,
+    /** Asks for the estimate again after it failed (the panel's Try again). */
+    retryEstimate: () => void (draft.kind === "return" ? returnEstimate : exchangeEstimate).refetch(),
     submit,
     submitting,
     submitError,

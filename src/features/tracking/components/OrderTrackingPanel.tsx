@@ -115,6 +115,14 @@ function DeliveryEstimate({ summary }: { summary: OrderTrackingSummary }) {
   if (summary.customerState.progressStep === 4) {
     return <p className={orderFactValue}>{t("orders.tracking.delivered")}</p>;
   }
+  // Handed to the courier with no date (V28): "once your order ships" would contradict Shipped.
+  if (summary.customerState.progressStep === 3) {
+    return (
+      <p className={orderFactNote}>
+        {summary.customerState.active ? t("track.dateFromCourier") : t("track.deliveryNotConfirmed")}
+      </p>
+    );
+  }
   return <p className={orderFactNote}>{t("track.dateLater")}</p>;
 }
 
@@ -153,25 +161,33 @@ export function OrderTrackingPanel({
                     ? summary.deliveredAt
                       ? t("track.deliveredOn")
                       : t("orders.delivery")
-                    : t("track.estimated")}
+                    : summary.customerState.active
+                      ? t("track.estimated")
+                      : t("orders.delivery")}
                 </p>
                 <DeliveryEstimate summary={summary} />
               </div>
-              <div className={orderFact}>
-                <p className={orderFactLabel}>{t("track.latest")}</p>
-                {summary.latestTrackingStatus ? (
-                  <>
-                    <p className={orderFactValue}>{shipmentStatusLabel(summary.latestTrackingStatus, t)}</p>
-                    {summary.latestTrackingEventTime ? (
-                      <p className={orderFactNote}>
-                        {formatOrderDate(summary.latestTrackingEventTime, { time: true, locale, timeZone })}
-                      </p>
-                    ) : null}
-                  </>
-                ) : (
-                  <p className={orderFactNote}>{t("track.noUpdates")}</p>
-                )}
-              </div>
+              {/* A delivered order the courier sent nothing about has nothing to add after "Delivered on" (J-UX1). */}
+              {summary.latestTrackingStatus || summary.customerState.progressStep !== 4 ? (
+                <div className={orderFact}>
+                  <p className={orderFactLabel}>{t("track.latest")}</p>
+                  {summary.latestTrackingStatus ? (
+                    <>
+                      <p className={orderFactValue}>{shipmentStatusLabel(summary.latestTrackingStatus, t)}</p>
+                      {summary.latestTrackingEventTime ? (
+                        <p className={orderFactNote}>
+                          {formatOrderDate(summary.latestTrackingEventTime, { time: true, locale, timeZone })}
+                        </p>
+                      ) : null}
+                    </>
+                  ) : (
+                    <p className={orderFactNote}>
+                      {/* After handing over, the next word is the courier's, not the warehouse's (V28). */}
+                      {(summary.customerState.progressStep ?? 0) >= 3 ? t("track.noCourierUpdates") : t("track.noUpdates")}
+                    </p>
+                  )}
+                </div>
+              ) : null}
             </div>
           </>
         ) : (

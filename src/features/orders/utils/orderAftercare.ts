@@ -16,6 +16,15 @@ export type CancelFeedback = {
   text: string;
 };
 
+/**
+ * What the shopper paid with, as far as the page knows. BUG-008: the card statement wait
+ * ("Card refunds can take 5–10 business days") is only said for an order paid online; a cash on
+ * delivery order, or one the page can't tell (guest tracking), gets the plain "we've sent it".
+ */
+export type CancelPaymentContext = {
+  paidOnline?: boolean;
+};
+
 function asRecord(value: unknown): Record<string, unknown> | null {
   if (value && typeof value === "object" && !Array.isArray(value)) return value as Record<string, unknown>;
   return null;
@@ -100,6 +109,7 @@ export function cancelItemsOutcome(
   result: CancelOrderResponse,
   currency: string | null,
   t: Translator = englishTranslator,
+  payment: CancelPaymentContext = {},
 ): CancelFeedback {
   const drop = Number(result.refundAmount ?? 0);
   if (!result.requiresRefund) {
@@ -114,7 +124,12 @@ export function cancelItemsOutcome(
   const amount = `${result.refundAmount}${currency ? ` ${currency}` : ""}`;
   const refund = refundFromCancel(result);
   if (refundMoneyBack(refund)) {
-    return { tone: "success", text: t("orders.cancel.itemsRefundDone", { amount }) };
+    return {
+      tone: "success",
+      text: payment.paidOnline
+        ? t("orders.cancel.itemsRefundDone", { amount })
+        : t("orders.cancel.itemsRefundDoneNoCard", { amount }),
+    };
   }
   if (heldForApproval(result)) {
     return { tone: "info", text: t("orders.cancel.itemsRefundReview", { amount }) };
@@ -126,7 +141,11 @@ export function cancelItemsOutcome(
 }
 
 /** Customer copy. A cancelled payment status alone is not a completed refund. */
-export function cancelOutcome(result: CancelOrderResponse, t: Translator = englishTranslator): CancelFeedback {
+export function cancelOutcome(
+  result: CancelOrderResponse,
+  t: Translator = englishTranslator,
+  payment: CancelPaymentContext = {},
+): CancelFeedback {
   if (!result.orderCancelled && result.cancellationAccepted) {
     return { tone: "info", text: t("orders.cancel.requested") };
   }
@@ -138,9 +157,19 @@ export function cancelOutcome(result: CancelOrderResponse, t: Translator = engli
   }
   const refund = refundFromCancel(result);
   if (refund && refundMoneyBack(refund)) {
-    if (!refund.amount) return { tone: "success", text: t("orders.cancel.refundDone") };
+    if (!refund.amount) {
+      return {
+        tone: "success",
+        text: payment.paidOnline ? t("orders.cancel.refundDone") : t("orders.cancel.refundDoneNoCard"),
+      };
+    }
     const amount = `${refund.amount}${refund.currency ? ` ${refund.currency}` : ""}`;
-    return { tone: "success", text: t("orders.cancel.refundDoneAmount", { amount }) };
+    return {
+      tone: "success",
+      text: payment.paidOnline
+        ? t("orders.cancel.refundDoneAmount", { amount })
+        : t("orders.cancel.refundDoneAmountNoCard", { amount }),
+    };
   }
   if (heldForApproval(result)) {
     return { tone: "info", text: t("orders.cancel.refundReview") };

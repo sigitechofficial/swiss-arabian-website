@@ -1,6 +1,8 @@
 "use client";
 
+import { WalletFieldsGate } from "@/features/checkout/components/WalletFieldsGate";
 import { PaymentFormLoading, PaymentLoadingSpinner } from "./PaymentFormLoading";
+import type { StripeFormRounds } from "../hooks/useStripeFormRounds";
 import { useFailureToast } from "@/components/ui/Toaster";
 import {
   ExpressCheckoutElement,
@@ -69,6 +71,8 @@ export function StripeCardPaymentForm({
   phone,
   country,
   onNeedOrder,
+  rounds,
+  secureNote = true,
   cancelHref = "/checkout/payment/cancel",
 }: {
   orderId: string;
@@ -77,6 +81,13 @@ export function StripeCardPaymentForm({
   phone?: string | null;
   country?: string | null;
   onNeedOrder?: () => void;
+  /** Try again / automatic retries of this form (useStripeFormRounds). */
+  rounds?: StripeFormRounds;
+  /**
+   * The "card details are encrypted…" line under the form. Off inside checkout's payment step,
+   * which already says payments are secure (owner, 2026-12-19); on for the page of its own.
+   */
+  secureNote?: boolean;
   cancelHref?: string;
 }) {
   const t = useShopCopy();
@@ -87,6 +98,7 @@ export function StripeCardPaymentForm({
     phone,
     country,
     onNeedOrder,
+    rounds,
   });
   const { checkoutState, ready, loadFailed, phase } = pay;
   const errorMsg = pay.error ? stripePayErrorText(pay.error, t) : null;
@@ -133,6 +145,14 @@ export function StripeCardPaymentForm({
                   ),
                 }}
               />
+              {pay.retry ? (
+                <>
+                  {" "}
+                  <button type="button" className="text-label underline underline-offset-4" onClick={pay.retry}>
+                    {t("tryAgain")}
+                  </button>
+                </>
+              ) : null}
             </p>
           ) : null}
 
@@ -185,10 +205,12 @@ export function StripeCardPaymentForm({
           </button>
         </>
       )}
-      <p className={stripePayTrust}>
-        <LockIcon />
-        <span>{t("payments.secureNote")}</span>
-      </p>
+      {secureNote ? (
+        <p className={stripePayTrust}>
+          <LockIcon />
+          <span>{t("payments.secureNote")}</span>
+        </p>
+      ) : null}
     </div>
   );
 }
@@ -237,13 +259,15 @@ export function StripeWalletPaymentForm({
           label={t("checkout.pay.loadingWallet", { wallet: apple ? "Apple Pay" : "Google Pay" })}
         />
       ) : null}
-      <ExpressCheckoutElement
-        options={options}
-        onReady={onReady}
-        onConfirm={(event) => {
-          void pay(event);
-        }}
-      />
+      <WalletFieldsGate label={t("checkout.stripe.fillFirst", { wallet: apple ? "Apple Pay" : "Google Pay" })}>
+        <ExpressCheckoutElement
+          options={options}
+          onReady={onReady}
+          onConfirm={(event) => {
+            void pay(event);
+          }}
+        />
+      </WalletFieldsGate>
       {walletReady === null ? null : walletReady === false ? (
         <p className={checkoutError} role="status" data-wallet-unavailable>
           {apple

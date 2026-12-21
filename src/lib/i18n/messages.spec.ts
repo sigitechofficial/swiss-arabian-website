@@ -11,6 +11,12 @@ import {
   messageFilesFor,
   withoutBidiIsolates,
 } from "./messages";
+import pendingList from "./translations-pending.json";
+
+/** Texts still waiting for their translation, per language (the owner's content list). */
+const PENDING = Object.fromEntries(
+  Object.entries(pendingList).filter(([key]) => key !== "$comment"),
+) as Record<string, { site?: string[] }>;
 
 /** Every language file next to English (`src/messages/<locale>.json`). */
 const MESSAGE_DIR = path.resolve(__dirname, "../../messages");
@@ -80,8 +86,15 @@ describe("loading and formatting", () => {
   it("loads a locale's file over English", async () => {
     const messages = await loadMessages("ar");
     expect(messages.home).toBe("الرئيسية");
-    // Missing in ar.json: English wording.
-    expect(messages["promo.toGo"]).toBe("{amount} to go");
+    // A text still waiting for its translation (the owner's list) reads the English wording.
+    const english = await loadMessages("en");
+    const waiting = Object.entries(PENDING).flatMap(([locale, files]) =>
+      (files.site ?? []).map((key) => ({ locale, key })),
+    );
+    // The lists may be empty once every text is translated (2026-12-20): then nothing waits.
+    for (const { locale, key } of waiting) {
+      expect((await loadMessages(locale))[key], `${locale}: ${key}`).toEqual(english[key]);
+    }
   });
 
   it("unknown locales read the default language", async () => {

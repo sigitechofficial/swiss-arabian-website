@@ -1,13 +1,17 @@
-import { render, renderHook, screen, waitFor } from "@testing-library/react";
+import { formatMoney } from "@/lib/format/money";
+import { act, render, renderHook, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-vi.mock("../utils/paymobPixel", () => ({
+vi.mock("../utils/paymobPixel", async (original) => ({
+  ...(await original<typeof import("../utils/paymobPixel")>()),
   loadPaymobPixel: () => ({ promise: Promise.reject(new Error("blocked")), cancel: () => undefined }),
+  resetPaymobPixel: () => undefined,
 }));
 
 import { TabbyCheckoutCard } from "../components/checkout/TabbyCheckoutCard";
 import { useInlinePaymobCard } from "./useInlinePaymobCard";
 import { useTabbyCheckoutCard } from "./useTabbyCheckoutCard";
+import { CARD_FORM_AUTO_RETRY_MS } from "../utils/cardFormIssue";
 
 afterEach(() => vi.restoreAllMocks());
 
@@ -23,19 +27,38 @@ describe("useInlinePaymobCard", () => {
     window.removeEventListener("payFromOutside", seen);
   });
 
-  it("reports a card form that could not load", async () => {
-    document.body.innerHTML = '<div id="pm"></div>';
-    const { result } = renderHook(() =>
-      useInlinePaymobCard({ orderId: "o-1", clientSecret: "cs", publicKey: "pk", elementId: "pm", customStyle: {} }),
-    );
-    await waitFor(() => expect(result.current.failed).toBe(true));
+  it("reports a card form that could not load, after loading it again by itself (1 s, 4 s)", async () => {
+    vi.useFakeTimers();
+    try {
+      document.body.innerHTML = '<div id="pm"></div>';
+      const { result } = renderHook(() =>
+        useInlinePaymobCard({ orderId: "o-1", clientSecret: "cs", publicKey: "pk", elementId: "pm", customStyle: {} }),
+      );
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(CARD_FORM_AUTO_RETRY_MS[0] - 1);
+      });
+      expect(result.current.failed).toBe(false);
+      // Each retry's wait starts when the failure before it is on the page: step until the message.
+      let waited = CARD_FORM_AUTO_RETRY_MS[0] - 1;
+      while (!result.current.failed && waited < 10_000) {
+        await act(async () => {
+          await vi.advanceTimersByTimeAsync(250);
+        });
+        waited += 250;
+      }
+      expect(waited).toBeGreaterThanOrEqual(CARD_FORM_AUTO_RETRY_MS[0] + CARD_FORM_AUTO_RETRY_MS[1]);
+      expect(result.current.failed).toBe(true);
+      expect(result.current.issue).toEqual({ reason: "script_failed", kind: "failed" });
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });
 
 describe("useTabbyCheckoutCard", () => {
   it("falls back to Tabby's standard wording without snippet settings", () => {
     const { result } = renderHook(() => useTabbyCheckoutCard({ config: null, total: 400, currency: "AED", lang: "en" }));
-    expect(result.current.fallback).toBe("4 payments of AED 101.50/mo or up to 12 months.");
+    expect(result.current.fallback).toBe(`4 payments of ${formatMoney(101.5, "AED")}/mo or up to 12 months.`);
   });
 
   it("shows Tabby's sentence, not the snippet, where the space is narrower than 320px", async () => {
@@ -52,7 +75,7 @@ describe("useTabbyCheckoutCard", () => {
     try {
       const config = { snippetScriptBase: "https://checkout.tabby.ai", publicKey: "pk", merchantCode: "m", currency: "AED" };
       render(<TabbyCheckoutCard config={config as never} total={400} currency="AED" lang="en" />);
-      await waitFor(() => expect(screen.getByText("4 payments of AED 101.50/mo or up to 12 months.")).toBeTruthy());
+      await waitFor(() => expect(screen.getByText(`4 payments of ${formatMoney(101.5, "AED")}/mo or up to 12 months.`)).toBeTruthy());
     } finally {
       globalThis.ResizeObserver = RO;
     }
@@ -60,6 +83,6 @@ describe("useTabbyCheckoutCard", () => {
 
   it("Swiss Arabian's card still prints that sentence", () => {
     render(<TabbyCheckoutCard config={null} total={400} currency="AED" lang="ar" />);
-    expect(screen.getByText("4 دفعات بقيمة 101.50 AED شهريًا أو حتى 12 شهرًا.").tagName).toBe("P");
+    expect(screen.getByText(`4 دفعات بقيمة ${formatMoney(101.5, "AED")} شهريًا أو حتى 12 شهرًا.`).tagName).toBe("P");
   });
 });

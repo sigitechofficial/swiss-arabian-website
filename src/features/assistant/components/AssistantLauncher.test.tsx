@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
+import { ABOVE_BOTTOM_BAR, FLOATING_SPACE } from "@/lib/layout/bottomBar";
 import { AssistantLauncherButton } from "./AssistantLauncher";
 
 const button = (props: Partial<Parameters<typeof AssistantLauncherButton>[0]> = {}) =>
@@ -29,6 +30,25 @@ describe("chat launcher (UAE-G715)", () => {
     unmount();
     button({ variant: "pill" });
     expect(screen.getByText("Ask our AI Advisor")).not.toHaveClass("max-w-0");
+  });
+
+  it("reserves its room at the end of the page while it shows, and gives it back when it goes (J-UX5)", () => {
+    const root = document.documentElement;
+    const { unmount } = button();
+    expect(root.style.getPropertyValue("--sa-floating-space")).toBe("80px");
+    unmount();
+    expect(root.style.getPropertyValue("--sa-floating-space")).toBe("");
+  });
+
+  it("the reserved room is the button's on top of any bar or card below it, as the button itself sits", () => {
+    expect(FLOATING_SPACE).toBe(ABOVE_BOTTOM_BAR("var(--sa-floating-space, 0px)"));
+    expect(FLOATING_SPACE).toContain("var(--sa-bottom-card, 0px)");
+  });
+
+  it("both brands' footers keep that room at the page's end, not a card of its own (J-UX5)", () => {
+    for (const file of ["src/components/layout/SiteFooter.tsx", "src/brands/sapil/components/shell/SapilFooter.tsx"]) {
+      expect(readFileSync(join(process.cwd(), file), "utf8")).toMatch(/<FloatingButtonSpace \/>\s*<\/footer>/);
+    }
   });
 
   it("the page's stylesheet hides it while an overlay is open", () => {

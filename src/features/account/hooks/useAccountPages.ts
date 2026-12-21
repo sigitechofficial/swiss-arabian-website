@@ -20,6 +20,7 @@ import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import { customerAccountKeys } from "../api/customerAccount.keys";
 import { listCustomerAddresses } from "../api/customerAccount.service";
 import { listOrders } from "../api/customerOrders.service";
+import { formError } from "@/lib/i18n/formErrors";
 
 const noopSubscribe = () => () => {};
 
@@ -75,16 +76,16 @@ export function useAccountDashboard(options: { onLogoutError?: (error: unknown) 
 
 export const changePasswordSchema = z
   .object({
-    currentPassword: z.string().min(1, "Enter your current password"),
-    newPassword: z.string().min(8, "Password must be at least 8 characters"),
-    confirmPassword: z.string().min(1, "Confirm your new password"),
+    currentPassword: z.string().min(1, formError("formError.currentPassword")),
+    newPassword: z.string().min(8, formError("formError.passwordMin8")),
+    confirmPassword: z.string().min(1, formError("formError.confirmNewPassword")),
   })
   .refine((values) => values.newPassword === values.confirmPassword, {
-    message: "Passwords do not match",
+    message: formError("formError.passwordsMismatch"),
     path: ["confirmPassword"],
   })
   .refine((values) => values.newPassword !== values.currentPassword, {
-    message: "Choose a password you haven’t used here before",
+    message: formError("formError.passwordReused"),
     path: ["newPassword"],
   });
 

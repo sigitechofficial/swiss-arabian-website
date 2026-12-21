@@ -38,6 +38,7 @@ import {
   type ResolvedBlock,
   type ResolvedDesign,
 } from "./onsiteDesign";
+import { SizedImage } from "@/components/ui/SizedImage";
 
 export type OnsiteDesignEditing = {
   selectedId: string | null;
@@ -715,8 +716,10 @@ function BlockView({
     case "image": {
       if (!block.src) return editing ? <ImagePlaceholder height={block.height} radius={block.radius} /> : null;
       const image = (
-        // eslint-disable-next-line @next/next/no-img-element -- admin-provided URL, shown as is
-        <img
+        // Admin-provided URL: optimised where the host allows it, else shown as sent (UAE-G1173).
+        <SizedImage
+          width={640}
+          sizes="(max-width: 767px) 100vw, 640px"
           src={block.src}
           alt={block.alt}
           style={{
@@ -1041,8 +1044,10 @@ export function OnsiteDesignView({
         <ImagePlaceholder height={split ? "auto" : mediaHeight} width={split ? `${media.size}%` : undefined} />
       ) : null
     ) : media && media.position !== "background" ? (
-      // eslint-disable-next-line @next/next/no-img-element -- admin-provided URL, shown as is
-      <img
+      // Admin-provided URL: optimised where the host allows it, else shown as sent (UAE-G1173).
+      <SizedImage
+        width={640}
+        sizes="(max-width: 767px) 100vw, 640px"
         src={media.src}
         alt=""
         style={{
@@ -1080,11 +1085,15 @@ export function OnsiteDesignView({
         cursor: "pointer",
         background: "transparent",
         color: palette.custom ? layout.closeColor : "currentColor",
-        fontSize: 22,
-        lineHeight: 1,
+        display: "grid",
+        placeItems: "center",
+        padding: 0,
       }}
     >
-      ×
+      {/* Drawn, not the "×" letter: a wide shop font squashed it (owner, 2026-12-17). */}
+      <svg viewBox="0 0 20 20" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" aria-hidden="true">
+        <path d="M5 5l10 10M15 5L5 15" />
+      </svg>
     </button>
   ) : null;
 

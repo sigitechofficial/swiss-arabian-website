@@ -798,6 +798,57 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/storefront/blog/authors/{slug}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** An author's profile (404 when they have no live post here) */
+        get: operations["StorefrontBlogController_author"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/storefront/blog/feed": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The newest live posts in one language (Atom feed) */
+        get: operations["StorefrontBlogController_feed"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/storefront/blog/journal": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The Journal page's hero and text in the visitor's language */
+        get: operations["StorefrontBlogController_journal"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/storefront/blog/posts": {
         parameters: {
             query?: never;
@@ -805,7 +856,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Published Journal posts for the market and language (no sign-in) */
+        /** Live Journal posts for the market and language (no sign-in); section, tag or author narrow it */
         get: operations["StorefrontBlogController_list"];
         put?: never;
         post?: never;
@@ -822,8 +873,25 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** One published post */
+        /** One live post (or, with a signed preview link, a draft or scheduled one) */
         get: operations["StorefrontBlogController_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/storefront/blog/sections/{handle}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** A section page's heading and text (404 when it has no live post here) */
+        get: operations["StorefrontBlogController_section"];
         put?: never;
         post?: never;
         delete?: never;
@@ -839,8 +907,25 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Published post addresses for the sitemap */
+        /** Live post addresses in one language, with their other language versions (sitemap) */
         get: operations["StorefrontBlogController_slugs"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/storefront/blog/tags": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Tags of the live posts, most used first */
+        get: operations["StorefrontBlogController_tags"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1514,6 +1599,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/storefront/checkout/{checkoutSessionId}/card-form-events": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Report a card form failure, automatic retry or recovery
+         * @description From the checkout page: the card form (Paymob Pixel, Stripe) could not be shown, was retried, or came after a failure. Written to the server log as card_form_event for this checkout; no card or personal data, nothing stored.
+         */
+        post: operations["StorefrontCheckoutController_reportCardFormEvent"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/storefront/checkout/{checkoutSessionId}/delivery-method": {
         parameters: {
             query?: never;
@@ -1597,7 +1702,10 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Open the card form for the selected payment method */
+        /**
+         * Open the card form for the selected payment method
+         * @description ready:false comes with a reason (no_provider_selected, wallet_method, zero_total, no_account, provider_error), also logged as inline_form_not_ready.
+         */
         post: operations["StorefrontCheckoutController_openInlineForm"];
         delete?: never;
         options?: never;
@@ -1776,6 +1884,30 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/storefront/customer/account-deletion": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Can I delete my account now?
+         * @description My Account -> Delete account. `canDelete` false while anything of the shopper is still open, with the open kinds and how many: orders, returns, refunds, exchanges, cancellations, subscriptions, employeeLink. The account page words each kind.
+         */
+        get: operations["StorefrontCustomerAccountController_accountDeletionCheck"];
+        put?: never;
+        /**
+         * Delete my account (irreversible)
+         * @description The shop's anonymisation (UAE-G672) on the shopper's own request: name, email, phones, addresses, saved cards, sign-in methods and sessions are cleared or removed; orders, money, loyalty and sales history stay with the anonymous id. Body `{ confirm: true }`. 409 ACCOUNT_DELETION_BLOCKED with `blockers` while anything is open. Audited as the customer's own action.
+         */
+        post: operations["StorefrontCustomerAccountController_deleteMyAccount"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/storefront/customer/addresses": {
         parameters: {
             query?: never;
@@ -1923,6 +2055,26 @@ export interface paths {
         get: operations["StorefrontCustomerReturnsExchangesController_getExchange"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/storefront/customer/exchanges/{exchangeRequestId}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Cancel an own exchange request
+         * @description JWT-only with ownership check. Only while `canCancel` is true on the request; later → 409 AFTER_SALES_CANNOT_CANCEL. Sending it again returns the cancelled request.
+         */
+        post: operations["StorefrontCustomerReturnsExchangesController_cancelExchange"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2499,6 +2651,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/storefront/customer/returns/{returnRequestId}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Cancel an own return request
+         * @description JWT-only with ownership check. Only while `canCancel` is true on the request; later → 409 AFTER_SALES_CANNOT_CANCEL. Sending it again returns the cancelled request.
+         */
+        post: operations["StorefrontCustomerReturnsExchangesController_cancelReturn"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/storefront/customer/reviews": {
         parameters: {
             query?: never;
@@ -2986,6 +3158,26 @@ export interface paths {
         get: operations["StorefrontGuestExchangesController_getExchange"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/storefront/exchanges/order/{orderNumber}/{exchangeRequestId}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Guest: cancel an exchange request
+         * @description Proof in body, as for creating one. Only while `canCancel` is true on the request; later → 409 AFTER_SALES_CANNOT_CANCEL.
+         */
+        post: operations["StorefrontGuestExchangesController_cancelExchange"];
         delete?: never;
         options?: never;
         head?: never;
@@ -3717,6 +3909,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/storefront/order-tracking/{orderNumber}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Guest: cancel the order inside its cancellation window
+         * @description Proof in body, as for tracking. Whole order only. Allowed while cancellationWindow.canCancel is true on the summary: the market lets everyone cancel online (Who can cancel online), the window is open and nothing has shipped. Otherwise refused with a code (CANCEL_SIGN_IN_REQUIRED, CANCEL_STAFF_ONLY, WINDOW_CLOSED, …).
+         */
+        post: operations["StorefrontOrderTrackingController_cancelOrder"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/storefront/order-tracking/{orderNumber}/shipments": {
         parameters: {
             query?: never;
@@ -4071,7 +4283,7 @@ export interface paths {
         };
         /**
          * An offer's products, as the shop's product listing (O5)
-         * @description For an offer without its own page that names its products: the product listing (same filters, sort, paging and cards as GET /storefront/catalog/products) over exactly the products the offer applies to in this market, by checkout's own target rule, with `offer` (its public title and short message in the shopper's language) for the page header. 404 when the shopper is not offered it, it has its own page, or it names no product here.
+         * @description For an offer whose shop button is its product list: the product listing (same filters, sort, paging and cards as GET /storefront/catalog/products) over exactly the products the offer applies to in this market, by checkout's own target rule, with `offer` (its public title and short message in the shopper's language) for the page header. When they cannot be listed: no products, `offer` null and `unavailable` saying why (ended, not offered here, shopped elsewhere, not found).
          */
         get: operations["StorefrontPromotionsController_offerProducts"];
         put?: never;
@@ -4220,6 +4432,26 @@ export interface paths {
         get: operations["StorefrontGuestReturnsController_orderPolicy"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/storefront/returns/order/{orderNumber}/{returnRequestId}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Guest: cancel a return request
+         * @description Proof in body, as for creating one. Only while `canCancel` is true on the request; later → 409 AFTER_SALES_CANNOT_CANCEL.
+         */
+        post: operations["StorefrontGuestReturnsController_cancelReturn"];
         delete?: never;
         options?: never;
         head?: never;
@@ -5072,7 +5304,7 @@ export interface paths {
         put?: never;
         /**
          * Public contact / support form
-         * @description Public route — no JWT required. Creates a support ticket with guest/contact metadata only. Does not create a Customer record. Optional orderNumber is stored as a contact hint only (not linked as orderId without proof). Prefer POST /order/:orderNumber/contact with a tracking token to link an order. No email/WhatsApp/SMS/AI is sent.
+         * @description Public route — no JWT required. Creates a support ticket with guest/contact metadata only. Does not create a Customer record. Optional orderNumber is stored as a contact hint only (not linked as orderId without proof). Prefer POST /order/:orderNumber/contact with a tracking token to link an order. An email or a phone number is required so we can reply; the market defaults to the storefront host (an unknown zoneCode is 404 MARKET_NOT_FOUND). The same message from the same sender within 10 minutes returns the existing ticket. A "we received your request" email is sent when an email is given.
          */
         post: operations["StorefrontSupportController_submitContact"];
         delete?: never;
@@ -5538,6 +5770,34 @@ export interface components {
             /** @example URD1 */
             zoneCode: string;
         };
+        CardFormEventDto: {
+            /** @description Automatic retries used so far (0 = first try). */
+            attempt: number;
+            /** @description Milliseconds since the card form started loading. */
+            elapsedMs: number;
+            /** @description The provider's card frame shown, ms from the form starting to load. */
+            frameMs?: number;
+            /** @enum {string} */
+            outcome: "failed" | "retrying" | "recovered" | "loaded";
+            /** @description The provider's card frame shown, ms from the shopper picking the method (the whole wait). */
+            pickedMs?: number;
+            /** @enum {string} */
+            provider: "paymob" | "stripe" | "telr" | "tabby" | "tamara" | "amwal";
+            /** @enum {string} */
+            reason: "no_provider_selected" | "wallet_method" | "zero_total" | "no_account" | "provider_error" | "method_unavailable" | "timeout" | "network" | "server" | "refused" | "script_failed" | "mount_failed" | "frame_timeout" | "ok";
+            /** @description Provider script, ms from the form starting to load. */
+            scriptMs?: number;
+            /** @description Our payment session (inline-form call), ms. */
+            sessionMs?: number;
+            /**
+             * @description Preparing the session, the provider script, mounting it, the provider answer, or its card frame.
+             * @enum {string}
+             */
+            stage: "session" | "script" | "mount" | "provider" | "frame" | "redirect";
+        };
+        CardFormEventResponseDto: {
+            recorded: boolean;
+        };
         ChangePasswordDto: {
             currentPassword: string;
             newPassword: string;
@@ -5645,6 +5905,13 @@ export interface components {
             /** @enum {string} */
             usage?: "PRIMARY" | "SHIPPING" | "BILLING" | "WHATSAPP" | "OTHER";
         };
+        DeleteMyAccountDto: {
+            /**
+             * @description Must be true: the shopper confirmed in the account page.
+             * @enum {boolean}
+             */
+            confirm: true;
+        };
         EarlyAccessItemDto: {
             /** Format: date-time */
             earlyAccessFrom: string;
@@ -5740,6 +6007,48 @@ export interface components {
             estimatedMinDays: number | null;
             methodCode: string;
             methodType: string | null;
+        };
+        GuestOrderCancelDto: {
+            cartId?: string;
+            /** @description The email address or phone number given at checkout (UAE-G716): what a guest knows. Matched against the checkout contact of the order; a wrong one answers like an unknown order. */
+            contact?: string;
+            countryCode?: string;
+            currencyCode?: string;
+            /** @description Deprecated when Authorization Bearer is sent — JWT customerId is authoritative */
+            customerId?: string;
+            /** @description Guest cart token (maps to anonymousId) */
+            guestToken?: string;
+            /** @description Same key on a retry returns the first answer. */
+            idempotencyKey?: string;
+            languageCode?: string;
+            /** @description The signed value of the "view your order" link in the order emails (UAE-G716). Opens only the order it was signed for. */
+            link?: string;
+            /** @description Preferred: one-time orderAccessToken from guest order creation (hashed on order.metadata.guestAccess). */
+            orderAccessToken?: string;
+            reason?: string;
+            salesChannelCode?: string;
+            salesChannelId?: string;
+            shopDomain?: string;
+            /** @description Alias of orderAccessToken from guest order creation. Preferred over legacy guestToken. */
+            trackingToken?: string;
+            zoneCode?: string;
+            zoneId?: string;
+        };
+        GuestOrderCancelRefundDto: {
+            blockedCode: string | null;
+            blockedReason: string | null;
+            refundId: string | null;
+            /** @description How far the refund got (started, blocked, not needed, …). */
+            resultState: string;
+            status: string | null;
+        };
+        GuestOrderCancelResponseDto: {
+            cancellationAccepted: boolean;
+            orderCancelled: boolean;
+            orderId: string;
+            refund?: components["schemas"]["GuestOrderCancelRefundDto"] | null;
+            requiresManualReview: boolean;
+            requiresRefund: boolean;
         };
         GuestOrderTrackingSummaryDto: {
             cancellationWindow: components["schemas"]["StorefrontCancellationWindowDto"] | null;
@@ -5847,6 +6156,28 @@ export interface components {
             returnUrl?: string;
             /** @description Zone payment method UUID selected during checkout. Required when multiple payment methods are available. */
             zonePaymentMethodId?: string;
+        };
+        InlineFormResponseDto: {
+            /** @description Integration account the session was opened with; sent back with the order. */
+            accountId?: string | null;
+            /** @description The open session took the new total (same client secret): the card form keeps what was typed. */
+            amountUpdated?: boolean;
+            clientSecret?: string;
+            correlationId?: string;
+            /** @enum {string} */
+            provider?: "paymob" | "stripe";
+            providerReference?: string | null;
+            /** @description Paymob's public key. */
+            publicKey?: string;
+            /** @description Stripe's publishable key. */
+            publishableKey?: string;
+            /** @description A card form can be shown with the fields below. */
+            ready: boolean;
+            /**
+             * @description Set when ready is false: why no card form could be opened (no card-form provider chosen, Paymob wallet method, zero total, no payment account in this market, provider error).
+             * @enum {string}
+             */
+            reason?: "no_provider_selected" | "wallet_method" | "zero_total" | "no_account" | "provider_error" | "method_unavailable";
         };
         LinkProviderDto: {
             /** @description Provider ID token (JWT) */
@@ -5988,6 +6319,8 @@ export interface components {
         };
         OpenInlineFormDto: {
             returnUrl?: string;
+            /** @description The payment method the shopper picked (zone payment method id), sent while its save may still be running: the card form is prepared for it after the same checks as the save. Without it, the method saved on the checkout. A method that cannot be chosen gives ready:false, reason method_unavailable. */
+            zonePaymentMethodId?: string;
         };
         OpenLinkBodyDto: Record<string, never>;
         PauseSubscriptionDto: {
@@ -6267,6 +6600,29 @@ export interface components {
             /** @example swissarabian.api.useinsider.com */
             scriptHost: string;
         };
+        SitePaymentBadgeGroupsDto: {
+            /**
+             * @example [
+             *       "VISA",
+             *       "MASTERCARD",
+             *       "AMEX"
+             *     ]
+             */
+            cards: string[];
+            cashOnDelivery: boolean;
+            /**
+             * @example [
+             *       "TABBY"
+             *     ]
+             */
+            payLater: string[];
+            /**
+             * @example [
+             *       "APPLE_PAY"
+             *     ]
+             */
+            wallets: string[];
+        };
         SitePaymentPromosDto: {
             tabby?: components["schemas"]["SiteTabbyPromoDto"] | null;
             tamara?: components["schemas"]["SiteTamaraPromoDto"] | null;
@@ -6338,9 +6694,61 @@ export interface components {
             /** @example URD1 */
             zoneCode: string;
         };
+        StorefrontAcceptedCardDto: {
+            /** @description Scheme code (VISA, MASTERCARD, AMEX, …). */
+            code: string;
+            /** @description As the scheme writes it ("American Express"). */
+            name: string;
+        };
+        StorefrontAccountDeletedDto: {
+            /**
+             * Format: date-time
+             * @description When the account was anonymised (ISO 8601, UTC).
+             */
+            anonymizedAt: string;
+            /** @enum {boolean} */
+            deleted: true;
+        };
+        StorefrontAccountDeletionBlockerDto: {
+            /** @description How many of this kind are open. */
+            count: number;
+            /** @description The kind of open record. The account page words each kind. */
+            kind: components["schemas"]["StorefrontAccountDeletionBlockerKind"];
+        };
+        /**
+         * @description The kind of open record. The account page words each kind.
+         * @enum {string}
+         */
+        StorefrontAccountDeletionBlockerKind: "orders" | "returns" | "refunds" | "exchanges" | "cancellations" | "subscriptions" | "employeeLink";
+        StorefrontAccountDeletionCheckDto: {
+            /** @description What is still open, by kind; empty when canDelete is true. */
+            blockers: components["schemas"]["StorefrontAccountDeletionBlockerDto"][];
+            /** @description True when nothing of the shopper is open (blockers is empty). */
+            canDelete: boolean;
+        };
         StorefrontAcquisitionDto: Record<string, never>;
         StorefrontAddWishlistItemDto: {
             productId: string;
+        };
+        StorefrontAfterSalesOrderSummaryDto: {
+            /** @description The number to show the shopper: the Shopify order name for imported orders, else orderNumber. */
+            displayNumber: string | null;
+            fulfillmentStatus: string;
+            orderId: string;
+            orderNumber: string | null;
+            status: string;
+        };
+        StorefrontAppliedOfferDto: {
+            /** @description What it took off (merchandise or delivery); "0.00" for a gift. */
+            amount: string;
+            code: string;
+            /** @description The name in the answer's language. */
+            label: string;
+            /** @description The name in every language (`{ en, ar, … }`). */
+            labels: {
+                [key: string]: string;
+            };
+            level: string;
         };
         StorefrontBagAddOnsViewDto: {
             /** @description The most an add-on may cost for this bag; null = no add-ons */
@@ -6351,6 +6759,81 @@ export interface components {
             context: components["schemas"]["BagAddOnsContextDto"];
             pinned: components["schemas"]["BagAddOnsPinnedDto"];
             products: components["schemas"]["BagAddOnCardDto"][];
+        };
+        StorefrontBlogAuthorInfoDto: {
+            avatar: string;
+            avatarAlt: string;
+            bio: string;
+            links: string[];
+            name: string;
+            posts: number;
+            role: string;
+            slug: string;
+        };
+        StorefrontBlogCardAuthorDto: {
+            avatar: string;
+            avatarAlt: string;
+            name: string;
+            role: string;
+            slug: string;
+        };
+        StorefrontBlogCardDto: {
+            author: components["schemas"]["StorefrontBlogCardAuthorDto"] | null;
+            /** @description Section title (kept for older website builds) */
+            category: string;
+            excerpt: string;
+            /** @description Shown in another language than the visitor's (no translation yet) */
+            fallback: boolean;
+            image: string;
+            imageAlt: string;
+            language: string;
+            /** Format: date-time */
+            publishedAt: string | null;
+            readingMinutes: number;
+            section: components["schemas"]["StorefrontBlogCardSectionDto"] | null;
+            slug: string;
+            tags: string[];
+            title: string;
+            /**
+             * Format: date-time
+             * @description When the readable content last changed
+             */
+            updatedAt: string;
+        };
+        StorefrontBlogCardSectionDto: {
+            handle: string;
+            title: string;
+        };
+        StorefrontBlogFeedDto: {
+            items: components["schemas"]["StorefrontBlogCardDto"][];
+            language: string | null;
+        };
+        StorefrontBlogJournalDto: {
+            /** @description Empty when not written in the visitor's language */
+            eyebrow: string;
+            heroImage: string;
+            heroImageAlt: string;
+            seoDescription: string;
+            seoTitle: string;
+            subtitle: string;
+            title: string;
+        };
+        StorefrontBlogSectionInfoDto: {
+            description: string;
+            handle: string;
+            heroImage: string;
+            heroImageAlt: string;
+            /** @description Languages the section has a title in */
+            languages: string[];
+            /** @description Live posts of the section here */
+            posts: number;
+            seoDescription: string;
+            seoTitle: string;
+            title: string;
+        };
+        StorefrontBlogTagDto: {
+            posts: number;
+            tag: string;
         };
         StorefrontBundleComponentProductDto: {
             image: string | null;
@@ -6388,7 +6871,7 @@ export interface components {
             valueStatus: "SAVING" | "NO_SAVING" | "UNKNOWN";
         };
         /** @enum {string} */
-        StorefrontCancellationBlockedCode: "ALREADY_CANCELLED" | "NOT_ELIGIBLE" | "SHIPMENT_EXISTS" | "SUBSCRIPTION_BOX" | "CUSTOMER_CANCEL_DISABLED" | "FULFILLMENT_STARTED" | "WINDOW_NOT_STARTED" | "WINDOW_CLOSED";
+        StorefrontCancellationBlockedCode: "ALREADY_CANCELLED" | "NOT_ELIGIBLE" | "SHIPMENT_EXISTS" | "SUBSCRIPTION_BOX" | "CUSTOMER_CANCEL_DISABLED" | "CANCEL_STAFF_ONLY" | "CANCEL_SIGN_IN_REQUIRED" | "FULFILLMENT_STARTED" | "WINDOW_NOT_STARTED" | "WINDOW_CLOSED";
         StorefrontCancellationWindowDto: {
             blockedCode: components["schemas"]["StorefrontCancellationBlockedCode"] | null;
             /** @description The customer may cancel online now (policy + window). */
@@ -6517,6 +7000,69 @@ export interface components {
             subject: string;
             zoneCode?: string;
         };
+        StorefrontCustomerOrderDetailDto: {
+            cancellationWindow: components["schemas"]["StorefrontCancellationWindowDto"] | null;
+            order: components["schemas"]["StorefrontCustomerOrderDto"];
+            /** @description The order's refunds, newest first. */
+            refunds: components["schemas"]["StorefrontCustomerRefundDto"][];
+            /** @description D51: the subscription this order is a box of (null for shop orders). */
+            subscription: components["schemas"]["StorefrontOrderSubscriptionDto"] | null;
+        };
+        StorefrontCustomerOrderDto: {
+            addresses: components["schemas"]["StorefrontOrderAddressDto"][];
+            /** @description The offers the order got, named as when it was placed. */
+            appliedOffers: components["schemas"]["StorefrontAppliedOfferDto"][];
+            cartId: string | null;
+            checkoutSessionId: string | null;
+            created: boolean;
+            /** Format: date-time */
+            createdAt: string;
+            currency: string;
+            customer: components["schemas"]["StorefrontOrderCustomerDto"];
+            /** @description Where the order is for its customer, its parcels included (UAE-G460). */
+            customerState: components["schemas"]["StorefrontCustomerOrderStateDto"];
+            /**
+             * Format: date-time
+             * @description "Delivered on": the order's own delivery fact; null until delivered (J8).
+             */
+            deliveredAt: string | null;
+            /** @description The number to show: the Shopify order name for imported orders, else orderNumber. */
+            displayNumber: string | null;
+            /**
+             * @deprecated
+             * @description Old fulfilment status; use customerState.
+             */
+            fulfillmentStatus: string;
+            guestTracking?: components["schemas"]["StorefrontOrderGuestTrackingDto"] | null;
+            lines: components["schemas"]["StorefrontOrderLineDto"][];
+            metadata?: {
+                [key: string]: unknown;
+            } | null;
+            orderId: string;
+            orderNumber: string | null;
+            paymentStatus: string;
+            /** @description The order's offers per line in the bag's promotion snapshot shape (lineAllocations keyed by orderLineId), frozen when it was placed. The bag's own snapshot type describes it. */
+            promotions: {
+                [key: string]: unknown;
+            };
+            /** @description Whether the order confirmation is emailed (D140). Absent when not asked. */
+            receiptEmail?: {
+                willSend?: boolean;
+            };
+            selectedDeliveryMethod: components["schemas"]["StorefrontOrderDeliveryMethodDto"] | null;
+            selectedPaymentMethod: components["schemas"]["StorefrontOrderPaymentMethodDto"] | null;
+            shipments: components["schemas"]["StorefrontOrderShipmentDto"][];
+            /** @description Present only when the stored snapshot proves a verified employee purchase. */
+            staffPurchase?: components["schemas"]["StorefrontStaffPurchaseDto"] | null;
+            /**
+             * @deprecated
+             * @description Old order status; use customerState.
+             */
+            status: string;
+            taxDisplay: components["schemas"]["StorefrontTaxDisplayDto"];
+            timeline: components["schemas"]["StorefrontOrderTimelineDto"][];
+            totals: components["schemas"]["StorefrontOrderTotalsDto"];
+        };
         StorefrontCustomerOrderStateDto: {
             /** @description Still under way (the orders list "active" group). */
             active: boolean;
@@ -6555,6 +7101,67 @@ export interface components {
             subscription: components["schemas"]["StorefrontOrderSubscriptionDto"] | null;
             total: string;
         };
+        StorefrontCustomerRefundDto: {
+            /** Format: date-time */
+            completedAt: string | null;
+            currency: string;
+            parts: components["schemas"]["StorefrontCustomerRefundPartDto"][];
+            refundId: string;
+            refundNumber: string;
+            refundedAmount: string;
+            requestedAmount: string;
+            /** Format: date-time */
+            requestedAt: string;
+            state: components["schemas"]["StorefrontRefundState"];
+        };
+        StorefrontCustomerRefundPartDto: {
+            amount: string;
+            cardLast4: string | null;
+            currency: string;
+            giftCardMaskedCode: string | null;
+            /** @description Label in the order's language. */
+            label: string;
+            /** @description D201: how the original payment was made; never a gateway. */
+            paidWith: string | null;
+            points: string | null;
+            state: components["schemas"]["StorefrontRefundPartState"];
+            type: components["schemas"]["StorefrontRefundPartType"];
+        };
+        StorefrontExchangeDetailDto: {
+            additionalPaymentRequired: boolean;
+            /** @description The customer can still cancel it themselves. */
+            canCancel: boolean;
+            createdAt: string;
+            customerNote: string | null;
+            customerPayableAmount: string;
+            declinedReason: string | null;
+            displayNumber: string | null;
+            exchangeNumber: string;
+            exchangeRequestId: string;
+            exchangeType: string;
+            itemCount: number;
+            items: components["schemas"]["StorefrontExchangeItemDto"][];
+            latestStatusMessage: string;
+            lines: components["schemas"]["StorefrontRequestLineDto"][];
+            /** @description Full money block, with the pay link when payable. */
+            money: components["schemas"]["StorefrontExchangeMoneyDetailDto"];
+            order: components["schemas"]["StorefrontAfterSalesOrderSummaryDto"];
+            orderId: string;
+            orderNumber: string | null;
+            originalReceived: boolean;
+            reasonCode: string;
+            reasonText: string | null;
+            refundDifferenceRequired: boolean;
+            refundId: string | null;
+            refundableDifferenceAmount: string;
+            replacementOrderId: string | null;
+            replacementOrderNumber: string | null;
+            status: string;
+            trackingNumber: string | null;
+            /** @description Units asked for across the lines. */
+            unitCount: number;
+            updatedAt: string;
+        };
         StorefrontExchangeDifferencePaymentDto: {
             /** @description Cancel URL. Same rule as returnUrl. */
             cancelUrl?: string;
@@ -6570,6 +7177,100 @@ export interface components {
             items: components["schemas"]["StorefrontCreateExchangeItemDto"][];
             /** @enum {string} */
             reasonCode?: "WRONG_ITEM" | "WRONG_VARIANT" | "DAMAGED_ITEM" | "DEFECTIVE_ITEM" | "CUSTOMER_PREFERENCE" | "ADMIN_DECISION" | "OTHER";
+        };
+        StorefrontExchangeItemDto: {
+            itemId: string;
+            orderLineId: string | null;
+            originalProductName: string | null;
+            originalSku: string;
+            originalVariantName: string | null;
+            reasonCode: string;
+            reasonText: string | null;
+            replacementIntent: components["schemas"]["StorefrontExchangeReplacementIntentDto"] | null;
+            replacementSku: string;
+            replacementVariantName: string | null;
+            requestedQty: number;
+        };
+        StorefrontExchangeMoneyDetailDto: {
+            /** @enum {string} */
+            action: "NONE" | "PAY_DIFFERENCE" | "AWAITING_PAYMENT" | "PAYMENT_COMPLETE" | "PAY_ON_DELIVERY" | "REFUND_PENDING" | "REFUND_COMPLETE" | "CONTACT_SUPPORT";
+            additionalPaymentRequired: boolean;
+            currencyCode: string;
+            customerPayUrl: string | null;
+            customerPayableAmount: string;
+            /** @description What happens next, in words. */
+            note?: string | null;
+            /** @description Part of the money above that is an offer the kept items no longer earn (+ paid, - credited back). */
+            offerAdjustmentAmount: string;
+            payment: components["schemas"]["StorefrontExchangePaymentDto"] | null;
+            refund: components["schemas"]["StorefrontExchangeRefundDto"] | null;
+            refundDifferenceRequired: boolean;
+            refundableDifferenceAmount: string;
+            replacementOrderId: string | null;
+            replacementOrderNumber: string | null;
+        };
+        StorefrontExchangeMoneySummaryDto: {
+            /** @enum {string} */
+            action: "NONE" | "PAY_DIFFERENCE" | "AWAITING_PAYMENT" | "PAYMENT_COMPLETE" | "PAY_ON_DELIVERY" | "REFUND_PENDING" | "REFUND_COMPLETE" | "CONTACT_SUPPORT";
+            additionalPaymentRequired: boolean;
+            currencyCode: string;
+            customerPayableAmount: string;
+            /** @description What happens next, in words. */
+            note?: string | null;
+            /** @description Part of the money above that is an offer the kept items no longer earn (+ paid, - credited back). */
+            offerAdjustmentAmount: string;
+            refundDifferenceRequired: boolean;
+            refundableDifferenceAmount: string;
+        };
+        StorefrontExchangePaymentDto: {
+            amount: string;
+            id: string;
+            settled: boolean;
+            status: string;
+        };
+        StorefrontExchangeRefundDto: {
+            id: string;
+            refundNumber: string | null;
+            settled: boolean;
+            status: string;
+        };
+        StorefrontExchangeReplacementIntentDto: {
+            replacementAttributeText: string | null;
+            replacementColor: string | null;
+            replacementSize: string | null;
+            replacementVariantId: string | null;
+        };
+        StorefrontExchangeSummaryDto: {
+            additionalPaymentRequired: boolean;
+            /** @description The customer can still cancel it themselves. */
+            canCancel: boolean;
+            createdAt: string;
+            customerNote: string | null;
+            customerPayableAmount: string;
+            declinedReason: string | null;
+            displayNumber: string | null;
+            exchangeNumber: string;
+            exchangeRequestId: string;
+            exchangeType: string;
+            itemCount: number;
+            latestStatusMessage: string;
+            lines: components["schemas"]["StorefrontRequestLineDto"][];
+            money: components["schemas"]["StorefrontExchangeMoneySummaryDto"];
+            orderId: string;
+            orderNumber: string | null;
+            originalReceived: boolean;
+            reasonCode: string;
+            reasonText: string | null;
+            refundDifferenceRequired: boolean;
+            refundId: string | null;
+            refundableDifferenceAmount: string;
+            replacementOrderId: string | null;
+            replacementOrderNumber: string | null;
+            status: string;
+            trackingNumber: string | null;
+            /** @description Units asked for across the lines. */
+            unitCount: number;
+            updatedAt: string;
         };
         StorefrontFacetAllCountsDto: {
             concentration: number;
@@ -6926,6 +7627,7 @@ export interface components {
             priceEditTiers: number[];
             /** @example URD1 */
             primaryLegalEntityCode?: Record<string, never> | null;
+            returnWindows: components["schemas"]["StorefrontMarketReturnWindowsDto"];
             /**
              * @description PLATFORM sales channel — use on all storefront catalog/cart/checkout calls
              * @example platform_uae
@@ -6995,6 +7697,109 @@ export interface components {
              */
             siteMarketCode?: Record<string, never> | null;
         };
+        StorefrontMarketReturnWindowsDto: {
+            /**
+             * @description Days to exchange an item. Null when the market takes no exchanges: a sentence naming {exchangeWindowDays} is left out.
+             * @example 14
+             */
+            exchangeWindowDays: number | null;
+            /**
+             * @description Days to return an item, from the market's after-sales policy (Admin → After-sales). Null when the market takes no returns: a sentence naming {returnWindowDays} is left out.
+             * @example 14
+             */
+            returnWindowDays: number | null;
+        };
+        StorefrontMetafieldDisplayDto: {
+            alt?: string | null;
+            /** @description reference: the record's handle in this market */
+            handle?: string;
+            height?: number | null;
+            /** @description list: the items */
+            items?: components["schemas"]["StorefrontMetafieldDisplayDto"][];
+            /** @enum {string} */
+            kind: "text" | "number" | "boolean" | "date" | "url" | "file" | "reference" | "list";
+            mimeType?: string | null;
+            /** @enum {string} */
+            ownerType?: "PRODUCT" | "COLLECTION";
+            /** @description text: the text (a choice: its label in the language) */
+            text?: string;
+            /** @description reference: the record's name */
+            title?: string;
+            /** @description number: the weight unit (g, kg, oz, lb) or null */
+            unit?: string | null;
+            /** @description url / file: the address */
+            url?: string;
+            /** @description number: the number; boolean: true/false; date: ISO date or date-time */
+            value?: number | boolean | string;
+            width?: number | null;
+            /** @description date: a date and time (else a date only) */
+            withTime?: boolean;
+        };
+        StorefrontMetafieldDto: {
+            display: components["schemas"]["StorefrontMetafieldDisplayDto"];
+            group: string | null;
+            isList: boolean;
+            key: string;
+            /** @description The field's name in the shopper's language */
+            label: string;
+            /** @enum {string} */
+            type: "SINGLE_LINE_TEXT" | "MULTI_LINE_TEXT" | "CHOICE" | "INTEGER" | "DECIMAL" | "BOOLEAN" | "DATE" | "DATE_TIME" | "URL" | "FILE" | "WEIGHT" | "PRODUCT_REFERENCE" | "COLLECTION_REFERENCE";
+        };
+        StorefrontMySubscriptionDto: {
+            /** @example 199.00 */
+            amount: string;
+            audience: components["schemas"]["StorefrontSubscriptionAudience"] | null;
+            billingEnabled: boolean;
+            /**
+             * Format: date-time
+             * @description When the agreement was cancelled or expired.
+             */
+            cancelledAt: string | null;
+            currencyCode: string;
+            /** @description The customer address the boxes go to. */
+            customerAddressId: string | null;
+            discount: components["schemas"]["StorefrontSubscriptionDiscountDto"] | null;
+            id: string;
+            imageUrl: string | null;
+            intervalCount: number;
+            intervalUnit: string;
+            /** @example 199.00 */
+            monthlyTotal: string;
+            /**
+             * Format: date-time
+             * @description The billing day; while paused it keeps the day only. Show nextChargeAt.
+             */
+            nextBillingAt: string | null;
+            /**
+             * Format: date-time
+             * @description What screens show as the next charge (after a pause ends; null for an open-ended pause).
+             */
+            nextChargeAt: string | null;
+            planCode: string;
+            planId: string;
+            /** @description The plan's name in the page's language, else English. */
+            planName: string | null;
+            planStatus: string;
+            planVersionId: string;
+            /** Format: date-time */
+            registeredAt: string;
+            selectionMode: components["schemas"]["StorefrontSubscriptionSelectionMode"];
+            /** @example 199.00 */
+            shippingAmount: string;
+            shippingMode: string;
+            status: components["schemas"]["StorefrontSubscriptionStatus"];
+            versionNumber: number;
+        };
+        StorefrontMySubscriptionsDto: {
+            /**
+             * Format: date-time
+             * @description "Now" for this customer (their clock): "next charge in N days" is measured from it.
+             */
+            clockNow: string;
+            items: components["schemas"]["StorefrontMySubscriptionDto"][];
+            /** @description QA test clocks: the customer's clock (null on real time). */
+            testClock: components["schemas"]["StorefrontSubscriptionTestClockDto"] | null;
+        };
         StorefrontNamedFileDto: {
             name: string;
             url: string;
@@ -7003,14 +7808,25 @@ export interface components {
             ar: components["schemas"]["StorefrontNamedFileDto"] | null;
             en: components["schemas"]["StorefrontNamedFileDto"] | null;
         };
+        StorefrontOfferListUnavailableDto: {
+            /** Format: date-time */
+            endsAt: string | null;
+            /** @description ELSEWHERE: where the offer is shopped instead */
+            path: string | null;
+            /** @description The offer's name in the shopper's language, when it is known */
+            publicTitle: string | null;
+            /** @enum {string} */
+            reason: "ENDED" | "NOT_IN_MARKET" | "ELSEWHERE" | "NOT_FOUND";
+        };
         StorefrontOfferProductListingDto: {
             context: components["schemas"]["StorefrontCatalogContextSummaryDto"];
             facets: components["schemas"]["StorefrontCatalogFacetsDto"] | null;
             filters: components["schemas"]["StorefrontListingFiltersDto"] | null;
-            offer: components["schemas"]["StorefrontListingOfferDto"];
+            offer: components["schemas"]["StorefrontListingOfferDto"] | null;
             pagination: components["schemas"]["StorefrontListingPaginationDto"];
             products: components["schemas"]["StorefrontProductCardDto"][];
             sort: components["schemas"]["StorefrontListingSortDto"] | null;
+            unavailable: components["schemas"]["StorefrontOfferListUnavailableDto"] | null;
             warnings: string[];
         };
         StorefrontOmnichannelRefreshResponseDto: {
@@ -7023,6 +7839,26 @@ export interface components {
         };
         /** @enum {string} */
         StorefrontOrderAction: "PAY" | "TRACK" | "VIEW";
+        StorefrontOrderAddressDto: {
+            address1: string | null;
+            addressType: string;
+            city: string | null;
+            countryCode: string | null;
+            fullName: string | null;
+            postalCode: string | null;
+        };
+        StorefrontOrderCardDto: {
+            brand: string | null;
+            /** @description UAE-G1230: the scheme's name from the card catalogue. */
+            brandName: string | null;
+            last4: string | null;
+        };
+        StorefrontOrderCustomerDto: {
+            customerId: string | null;
+            email: string | null;
+            fullName: string | null;
+            isGuest: boolean;
+        };
         StorefrontOrderCutoffDto: {
             /**
              * @description 24-hour, the market clock
@@ -7034,10 +7870,75 @@ export interface components {
             /** @description ISO weekdays (1 = Monday); empty = every day */
             weekdays: number[];
         };
+        StorefrontOrderDeliveryMethodDto: {
+            displayName: string | null;
+            displayNames: {
+                [key: string]: string;
+            };
+            methodCode: string | null;
+            partnerCode: string | null;
+        };
+        StorefrontOrderGuestTrackingDto: {
+            message: string;
+            orderAccessToken: string | null;
+            orderNumber: string | null;
+            previouslyIssued: boolean;
+            trackingToken: string | null;
+        };
+        StorefrontOrderLineDto: {
+            /** @description Units cancelled before shipping (a cancelled line holds only those). */
+            cancelled: boolean;
+            currencyCode: string;
+            giftOfferLabel: string | null;
+            imageUrl: string | null;
+            /** @description A free gift (gift with purchase): discounted in full. */
+            isGift: boolean;
+            lineNumber: number;
+            lineTotal: string;
+            orderLineId: string;
+            productId: string | null;
+            /** @description In the answer's language when the product has a name in it, else as stored. */
+            productName: string | null;
+            quantity: string;
+            sku: string;
+            unitPrice: string;
+            variantId: string | null;
+            variantName: string | null;
+        };
+        StorefrontOrderPaymentMethodDto: {
+            /** @description D218: the cards this method takes in the order's market (VISA, MASTERCARD, …). */
+            acceptedCardBrands: string[];
+            /** @description UAE-G1230: the same cards with their names, in the same order. */
+            acceptedCards: components["schemas"]["StorefrontAcceptedCardDto"][];
+            card: components["schemas"]["StorefrontOrderCardDto"] | null;
+            /** @description Shopper-facing name in the order's language. Show this, never providerCode. */
+            displayName: string | null;
+            displayNames: {
+                [key: string]: string;
+            };
+            methodCode: string | null;
+            paidWith: components["schemas"]["StorefrontPaidWithDto"] | null;
+            providerCode: string | null;
+        };
         StorefrontOrderShipmentBriefDto: {
             status: string;
             trackingNumber: string | null;
             trackingUrl: string | null;
+        };
+        StorefrontOrderShipmentDto: {
+            /** Format: date-time */
+            deliveredAt: string | null;
+            events: components["schemas"]["StorefrontOrderShipmentEventDto"][];
+            shipmentId: string;
+            status: string;
+            trackingNumber: string | null;
+            trackingUrl: string | null;
+        };
+        StorefrontOrderShipmentEventDto: {
+            description: string | null;
+            /** Format: date-time */
+            occurredAt: string;
+            status: string;
         };
         /** @enum {string} */
         StorefrontOrderStopped: "CANCELLED" | "REFUND_PENDING" | "REFUNDED" | "REVIEW" | "FAILED" | "OTHER";
@@ -7051,12 +7952,57 @@ export interface components {
             subscriptionId: string;
             timeZone: string | null;
         };
+        StorefrontOrderTimelineDto: {
+            eventType: string;
+            /** Format: date-time */
+            occurredAt: string;
+            title: string | null;
+        };
+        StorefrontOrderTotalsDto: {
+            amountPayable?: string;
+            commerceTotal?: string;
+            discount: string;
+            giftCardApplied?: string;
+            loyaltyApplied?: string;
+            /** @description amountPayable minus the exact amount left to pay (≤ 0): the payable rounding. */
+            payableRounding?: string;
+            shipping: string;
+            subtotal: string;
+            tax: string;
+            taxIncluded?: boolean;
+            total: string;
+        };
+        StorefrontPaginatedExchangesDto: {
+            items: components["schemas"]["StorefrontExchangeSummaryDto"][];
+            limit: number;
+            offset: number;
+            total: number;
+        };
         StorefrontPaginatedOrdersDto: {
             items: components["schemas"]["StorefrontCustomerOrderSummaryDto"][];
             limit: number;
             offset: number;
             total: number;
         };
+        StorefrontPaginatedReturnsDto: {
+            items: components["schemas"]["StorefrontReturnSummaryDto"][];
+            limit: number;
+            offset: number;
+            total: number;
+        };
+        StorefrontPaidWithDto: {
+            brand: string | null;
+            kind: components["schemas"]["StorefrontPaidWithKind"];
+            /** @description In the answer's language. */
+            label: string;
+            /** @description In every language (`{ en, ar, … }`). */
+            labels: {
+                [key: string]: string;
+            };
+            last4: string | null;
+        };
+        /** @enum {string} */
+        StorefrontPaidWithKind: "CARD" | "APPLE_PAY" | "GOOGLE_PAY" | "SAMSUNG_PAY" | "STRIPE_LINK" | "TABBY" | "TAMARA" | "CASH_ON_DELIVERY" | "TEST" | "OTHER";
         StorefrontPdpReviewItemDto: {
             body?: Record<string, never> | null;
             createdAt: string;
@@ -7193,6 +8139,8 @@ export interface components {
             fragranceFamilyCodes: string[];
             /** @description Kept out of search and the sitemap (noindex,follow) */
             hiddenFromSearch?: boolean;
+            /** @description Website-visible metafields, typed, in the shopper's language, in the brand's order (UAE-G1145) */
+            metafields?: components["schemas"]["StorefrontMetafieldDto"][];
             /** @description In the request's language */
             name: string;
             offerBanners?: components["schemas"]["StorefrontOfferBannersDto"];
@@ -7301,10 +8249,106 @@ export interface components {
         StorefrontRecordRecentlyViewedDto: {
             productId: string;
         };
+        /** @enum {string} */
+        StorefrontRefundPartState: "pending" | "done";
+        /** @enum {string} */
+        StorefrontRefundPartType: "card" | "gift_card" | "points" | "cash_on_delivery" | "original_order";
+        /** @enum {string} */
+        StorefrontRefundState: "processing" | "waiting_for_review" | "manual_payout" | "completed" | "not_approved" | "cancelled";
+        StorefrontRequestLineDto: {
+            /** @description In the shopper's language; the SKU only when the item has no name. */
+            name: string;
+            quantity: number;
+            /** @description Exchanges: what is sent instead. */
+            replacement: components["schemas"]["StorefrontRequestLineReplacementDto"] | null;
+            variantName: string | null;
+        };
+        StorefrontRequestLineReplacementDto: {
+            name: string;
+            sameItem: boolean;
+            variantName: string | null;
+        };
+        StorefrontReturnDetailDto: {
+            approvedAt: string | null;
+            approvedRefundAmount: string | null;
+            /** @description The customer can still cancel it themselves. */
+            canCancel: boolean;
+            createdAt: string;
+            customerNote: string | null;
+            /** @description Why the request was refused, as the email says it. */
+            declinedReason: string | null;
+            displayNumber: string | null;
+            inspectedAt: string | null;
+            itemCount: number;
+            items: components["schemas"]["StorefrontReturnItemDto"][];
+            latestStatusMessage: string;
+            lines: components["schemas"]["StorefrontRequestLineDto"][];
+            order: components["schemas"]["StorefrontAfterSalesOrderSummaryDto"];
+            orderId: string;
+            orderNumber: string | null;
+            reasonCode: string;
+            reasonText: string | null;
+            receivedAt: string | null;
+            refund: components["schemas"]["StorefrontReturnRefundDto"] | null;
+            refundId: string | null;
+            requestedResolution: string;
+            returnNumber: string;
+            returnRequestId: string;
+            status: string;
+            trackingNumber: string | null;
+            /** @description Units asked for across the lines. */
+            unitCount: number;
+            updatedAt: string;
+        };
         StorefrontReturnEstimateRequestDto: {
             items: components["schemas"]["StorefrontCreateReturnItemDto"][];
             /** @enum {string} */
             reasonCode?: "DAMAGED_ITEM" | "WRONG_ITEM" | "DEFECTIVE_ITEM" | "SIZE_OR_VARIANT_ISSUE" | "NOT_AS_DESCRIBED" | "CUSTOMER_CHANGED_MIND" | "LATE_DELIVERY" | "DUPLICATE_ORDER" | "ALLERGY_OR_SAFETY_CONCERN" | "OTHER";
+        };
+        StorefrontReturnItemDto: {
+            itemId: string;
+            orderLineId: string | null;
+            productName: string | null;
+            reasonCode: string;
+            reasonText: string | null;
+            requestedQty: number;
+            sku: string;
+            variantName: string | null;
+        };
+        StorefrontReturnRefundDto: {
+            amount: string;
+            completed: boolean;
+            currencyCode: string;
+        };
+        StorefrontReturnSummaryDto: {
+            approvedAt: string | null;
+            approvedRefundAmount: string | null;
+            /** @description The customer can still cancel it themselves. */
+            canCancel: boolean;
+            createdAt: string;
+            customerNote: string | null;
+            /** @description Why the request was refused, as the email says it. */
+            declinedReason: string | null;
+            displayNumber: string | null;
+            inspectedAt: string | null;
+            itemCount: number;
+            latestStatusMessage: string;
+            lines: components["schemas"]["StorefrontRequestLineDto"][];
+            orderId: string;
+            orderNumber: string | null;
+            reasonCode: string;
+            reasonText: string | null;
+            receivedAt: string | null;
+            refund: components["schemas"]["StorefrontReturnRefundDto"] | null;
+            refundId: string | null;
+            requestedResolution: string;
+            returnNumber: string;
+            returnRequestId: string;
+            status: string;
+            trackingNumber: string | null;
+            /** @description Units asked for across the lines. */
+            unitCount: number;
+            updatedAt: string;
         };
         StorefrontReviewDisplayDto: {
             /** @description Only this market's reviews are shown */
@@ -7337,6 +8381,8 @@ export interface components {
             variantId: string;
             variantName: string | null;
         };
+        /** @enum {string} */
+        StorefrontSavedPaymentStatus: "ACTIVE" | "PENDING_SETUP" | "EXPIRED" | "REVOKED" | "FAILED_VERIFICATION";
         StorefrontSeoCustomFieldDto: {
             /** @example short_text */
             fieldType?: string;
@@ -7501,6 +8547,29 @@ export interface components {
              * @example true
              */
             onsiteMessages: boolean;
+            paymentBadgeGroups: components["schemas"]["SitePaymentBadgeGroupsDto"];
+            /**
+             * @description UAE-G1230: each badge's name for its picture's alt text, from the platform's catalogues (cash has none)
+             * @example {
+             *       "AMEX": "American Express",
+             *       "APPLE_PAY": "Apple Pay",
+             *       "VISA": "Visa"
+             *     }
+             */
+            paymentBadgeNames: {
+                [key: string]: string;
+            };
+            /**
+             * @description What the market's checkout accepts, for payment badges
+             * @example [
+             *       "VISA",
+             *       "MASTERCARD",
+             *       "APPLE_PAY",
+             *       "TABBY",
+             *       "CASH"
+             *     ]
+             */
+            paymentBadges: string[];
             paymentPromos: components["schemas"]["SitePaymentPromosDto"];
             signIn: components["schemas"]["SiteSignInDto"];
         };
@@ -7643,10 +8712,337 @@ export interface components {
             subscriber: components["schemas"]["SubscriberStatusViewDto"];
             zoneCode: string;
         };
+        StorefrontSubscriptionActionsDto: {
+            /** @description F56: the month waits on the bank's check; the page offers "Confirm with your bank". */
+            canAuthenticatePayment: boolean;
+            canCancel: boolean;
+            canChangeAddress: boolean;
+            canChangeMode: boolean;
+            canContinueCheckout: boolean;
+            canEditQueue: boolean;
+            canPause: boolean;
+            canReplacePaymentMethod: boolean;
+            canResume: boolean;
+            canRetryPayment: boolean;
+            canSkip: boolean;
+            selfService: components["schemas"]["StorefrontSubscriptionSelfServiceDto"];
+        };
+        StorefrontSubscriptionAgreementDto: {
+            actions: components["schemas"]["StorefrontSubscriptionActionsDto"];
+            /** @example 199.00 */
+            amount: string;
+            audience: components["schemas"]["StorefrontSubscriptionAudience"] | null;
+            billable: boolean;
+            billingCycles: components["schemas"]["StorefrontSubscriptionCycleDto"][];
+            billingEnabled: boolean;
+            /**
+             * Format: date-time
+             * @description When the agreement was cancelled or expired.
+             */
+            cancelledAt: string | null;
+            /**
+             * Format: date-time
+             * @description "Now" for this agreement (its clock): every date rule on the page is measured from it.
+             */
+            clockNow: string;
+            consent: components["schemas"]["StorefrontSubscriptionConsentDto"] | null;
+            currencyCode: string;
+            /** @description The customer address the boxes go to. */
+            customerAddressId: string | null;
+            discount: components["schemas"]["StorefrontSubscriptionDiscountDto"] | null;
+            id: string;
+            imageUrl: string | null;
+            intervalCount: number;
+            intervalUnit: string;
+            /** @example 199.00 */
+            monthlyTotal: string;
+            /**
+             * Format: date-time
+             * @description The billing day; while paused it keeps the day only. Show nextChargeAt.
+             */
+            nextBillingAt: string | null;
+            nextCharge: components["schemas"]["StorefrontSubscriptionNextChargeDto"];
+            /**
+             * Format: date-time
+             * @description What screens show as the next charge (after a pause ends; null for an open-ended pause).
+             */
+            nextChargeAt: string | null;
+            pauseReason: string | null;
+            /** Format: date-time */
+            pauseUntil: string | null;
+            /** Format: date-time */
+            pausedAt: string | null;
+            paymentMethod: components["schemas"]["StorefrontSubscriptionPaymentMethodDto"] | null;
+            paymentRecovery: components["schemas"]["StorefrontSubscriptionPaymentRecoveryDto"];
+            planCode: string;
+            planId: string;
+            /** @description The plan's name in the page's language, else English. */
+            planName: string | null;
+            planStatus: string;
+            planVersionId: string;
+            planYear: components["schemas"]["StorefrontSubscriptionPlanYearDto"];
+            provisionalPreview: components["schemas"]["StorefrontSubscriptionProvisionalPreviewDto"] | null;
+            queue: components["schemas"]["StorefrontSubscriptionQueueItemDto"][];
+            /** Format: date-time */
+            registeredAt: string;
+            renewal: components["schemas"]["StorefrontSubscriptionRenewalDto"];
+            /** @description A renewal charge is with the bank: the card cannot change. */
+            renewalChargePending: boolean;
+            /** Format: date-time */
+            resumedAt: string | null;
+            selectionMode: components["schemas"]["StorefrontSubscriptionSelectionMode"];
+            /** @example 199.00 */
+            shippingAmount: string;
+            shippingMode: string;
+            status: components["schemas"]["StorefrontSubscriptionStatus"];
+            surpriseSchedule: components["schemas"]["StorefrontSubscriptionSurpriseScheduleDto"] | null;
+            testClock: components["schemas"]["StorefrontSubscriptionTestClockDto"] | null;
+            upcomingMonths: components["schemas"]["StorefrontSubscriptionUpcomingMonthDto"][];
+            versionNumber: number;
+        };
+        /** @enum {string} */
+        StorefrontSubscriptionAudience: "MEN" | "WOMEN" | "UNISEX";
+        /** @enum {string} */
+        StorefrontSubscriptionChargeMode: "OFF_SESSION" | "CUSTOMER_PRESENT";
+        StorefrontSubscriptionCheckoutDto: {
+            /** @description UAE-G1230: the cards the market's card method of this provider takes, with their names. */
+            acceptedCards: components["schemas"]["StorefrontAcceptedCardDto"][];
+            /** @example 199.00 */
+            amount: string;
+            billingEnabled: boolean;
+            canRetryPayment: boolean;
+            /** @description What the first payment charges. */
+            chargeAmount: string | null;
+            chargeMode: components["schemas"]["StorefrontSubscriptionChargeMode"] | null;
+            clientSecret: string | null;
+            currencyCode: string;
+            customerPaymentStep: components["schemas"]["StorefrontSubscriptionPaymentStep"];
+            /** @description The first box's order for its customer, the shared rule (V23); null until it exists. */
+            customerState: components["schemas"]["StorefrontCustomerOrderStateDto"] | null;
+            cycleReference: string | null;
+            /** @description Discount code taken off the first box's plan price; null until the month is claimed. */
+            discountAmount: string | null;
+            /**
+             * @deprecated
+             * @description Old fulfilment status; read customerState.
+             */
+            fulfillmentStatus: string | null;
+            /** @example 199.00 */
+            monthlyTotal: string;
+            orderId: string | null;
+            orderNumber: string | null;
+            /** @description NONE: no order yet; PENDING: the first box order waits for payment; CONFIRMED: paid. */
+            orderState: components["schemas"]["StorefrontSubscriptionCheckoutOrderState"];
+            /**
+             * @deprecated
+             * @description Old order status; read customerState.
+             */
+            orderStatus: string | null;
+            paymentState: components["schemas"]["StorefrontSubscriptionPaymentState"];
+            pricesIncludeVat: boolean | null;
+            providerCode: string;
+            publishableKey: string | null;
+            /** @description The provider's own page (REDIRECT only). */
+            redirectUrl: string | null;
+            /** @example 199.00 */
+            shippingAmount: string;
+            status: components["schemas"]["StorefrontSubscriptionStatus"];
+            subscriptionId: string;
+            /** @description VAT of the first month (null until the month is claimed). */
+            taxAmount: string | null;
+            testMode: boolean;
+        };
+        /**
+         * @description NONE: no order yet; PENDING: the first box order waits for payment; CONFIRMED: paid.
+         * @enum {string}
+         */
+        StorefrontSubscriptionCheckoutOrderState: "NONE" | "PENDING" | "CONFIRMED";
+        StorefrontSubscriptionConsentDto: {
+            /** Format: date-time */
+            acceptedAt: string;
+            consentTextVersion: string;
+            disclosureVersionId: string | null;
+            registrationConsentVersionId: string | null;
+        };
         StorefrontSubscriptionContextDto: {
             /** @example URD1 */
             zoneCode: string;
         };
+        StorefrontSubscriptionCycleDto: {
+            currencyCode: string;
+            /** @description The box order's state for its customer, the shared rule (V23); null before the month has an order. */
+            customerState: components["schemas"]["StorefrontCustomerOrderStateDto"] | null;
+            cycleNumber: number;
+            /** @example 199.00 */
+            discountAmount: string;
+            /** Format: date-time */
+            dueAt: string | null;
+            /**
+             * @deprecated
+             * @description Old fulfilment status; use customerState.
+             */
+            fulfillmentStatus: string | null;
+            gift: components["schemas"]["StorefrontSubscriptionGiftDto"] | null;
+            giftSkipReason: string | null;
+            imageUrl: string | null;
+            /** @description What the month held, also a fragrance from the wider pool. */
+            name: string | null;
+            orderId: string | null;
+            orderNumber: string | null;
+            /**
+             * @deprecated
+             * @description Old order status; use customerState.
+             */
+            orderStatus: string | null;
+            /** Format: date-time */
+            periodEnd: string;
+            /** Format: date-time */
+            periodStart: string;
+            /** @example 199.00 */
+            planAmount: string;
+            pricesIncludeVat: boolean | null;
+            shipmentStatus: string | null;
+            /** @example 199.00 */
+            shippingAmount: string;
+            sku: string | null;
+            status: string;
+            /** @example 199.00 */
+            taxAmount: string;
+            /** @example 199.00 */
+            totalAmount: string;
+            trackingNumber: string | null;
+            trackingUrl: string | null;
+            variantId: string | null;
+        };
+        StorefrontSubscriptionDiscountDto: {
+            boxCount: number;
+            /** @description Discounted boxes still to come. */
+            boxesLeft: number;
+            code: string;
+            discountType: string;
+            /** @example 199.00 */
+            discountValue: string;
+            maxDiscountAmount: string | null;
+        };
+        /** @enum {string} */
+        StorefrontSubscriptionFailureReason: "CARD_EXPIRED" | "CARD_DECLINED" | "INSUFFICIENT_FUNDS" | "CARD_UNAVAILABLE" | "OTHER";
+        StorefrontSubscriptionFragranceDto: {
+            imageUrl: string | null;
+            name: string | null;
+            productId: string;
+            sku: string;
+            variantId: string;
+        };
+        StorefrontSubscriptionGiftDto: {
+            name: string;
+            reason: string | null;
+            sku: string;
+        };
+        StorefrontSubscriptionMoveDateRuleDto: {
+            allowed: boolean;
+            maxDays: number;
+            minDays: number;
+        };
+        StorefrontSubscriptionNextChargeDto: {
+            /** @example 199.00 */
+            amount: string;
+            boxNumber: number;
+            /** @example 199.00 */
+            discountAmount: string;
+        };
+        StorefrontSubscriptionPauseOptionDto: {
+            months: number;
+            /** Format: date-time */
+            until: string;
+        };
+        StorefrontSubscriptionPauseRuleDto: {
+            allowed: boolean;
+            maxMonths: number;
+            options: components["schemas"]["StorefrontSubscriptionPauseOptionDto"][];
+        };
+        StorefrontSubscriptionPaymentMethodDto: {
+            brand: string | null;
+            /** @description UAE-G1230: the scheme's name from the card catalogue. */
+            brandName: string | null;
+            expired: boolean;
+            expiryMonth: number | null;
+            expiryYear: number | null;
+            /** @description The saved method worded in every language (`{ en, ar, … }`). */
+            labels: {
+                [key: string]: string;
+            };
+            last4: string | null;
+            status: components["schemas"]["StorefrontSavedPaymentStatus"];
+            wallet: components["schemas"]["StorefrontPaidWithKind"] | null;
+        };
+        StorefrontSubscriptionPaymentRecoveryDto: {
+            customerActionRequired: boolean;
+            cycleNumber: number | null;
+            failureReason: components["schemas"]["StorefrontSubscriptionFailureReason"] | null;
+            /** Format: date-time */
+            nextAutomaticRetryAt: string | null;
+            retriesRemaining: number | null;
+            retryEligible: boolean;
+            status: components["schemas"]["StorefrontSubscriptionRecoveryStatus"];
+        };
+        /** @enum {string} */
+        StorefrontSubscriptionPaymentState: "NOT_STARTED" | "PROCESSING" | "REQUIRES_CUSTOMER_ACTION" | "FAILED" | "RECONCILIATION_REQUIRED" | "SUCCESS";
+        /** @enum {string} */
+        StorefrontSubscriptionPaymentStep: "CARD_FORM" | "REDIRECT" | "NONE";
+        StorefrontSubscriptionPlanYearDto: {
+            firstCycle: number;
+            lastCycle: number;
+            /** @description Year 2 = months 13–24. */
+            number: number;
+        };
+        /** @enum {string} */
+        StorefrontSubscriptionPreviewSource: "SCHEDULE" | "PROVISIONAL_POOL";
+        StorefrontSubscriptionPreviewVariantDto: {
+            /** Format: date-time */
+            addedAt?: string | null;
+            audience?: string | null;
+            audienceSource?: string;
+            catalogAudience?: string | null;
+            catalogAudienceStatus?: string;
+            families?: {
+                code?: string;
+                name?: string;
+            }[];
+            imageUrl: string | null;
+            name: string | null;
+            productId: string;
+            sku: string;
+            variantId: string;
+        };
+        StorefrontSubscriptionProvisionalPreviewDto: {
+            allocated: boolean;
+            /** @description The Surprise month (SCHEDULE only). */
+            cycleNumber?: number;
+            provisional: boolean;
+            source: components["schemas"]["StorefrontSubscriptionPreviewSource"];
+            variant: components["schemas"]["StorefrontSubscriptionPreviewVariantDto"] | null;
+        };
+        StorefrontSubscriptionQueueItemDto: {
+            imageUrl: string | null;
+            name: string | null;
+            position: number;
+            productId: string;
+            quantity: number;
+            sku: string;
+            variantId: string;
+        };
+        /** @enum {string} */
+        StorefrontSubscriptionRecoveryStatus: "NONE" | "PROCESSING" | "ACTION_REQUIRED" | "FAILED" | "RECONCILIATION_REQUIRED" | "RETRY_SCHEDULED" | "ORDER_RECOVERY";
+        StorefrontSubscriptionRenewalDto: {
+            heldReason: components["schemas"]["StorefrontSubscriptionRenewalHeldReason"] | null;
+            /** Format: date-time */
+            nextAttemptAt: string | null;
+            state: components["schemas"]["StorefrontSubscriptionRenewalState"];
+        };
+        /** @enum {string} */
+        StorefrontSubscriptionRenewalHeldReason: "CARD_UNUSABLE" | "PRICE_SNAPSHOT_INVALID" | "NO_ELIGIBLE_FRAGRANCE" | "PAYMENT_ACTION_REQUIRED" | "RETRIES_EXHAUSTED" | "PAYMENT_PROVIDER_UNAVAILABLE" | "NO_SAVED_CARD";
+        /** @enum {string} */
+        StorefrontSubscriptionRenewalState: "NONE" | "SCHEDULED" | "RETRYING" | "HELD";
         StorefrontSubscriptionReturnDto: {
             /**
              * @description Website page the gateway sends the shopper back to (REDIRECT gateways only). Same market website only.
@@ -7655,6 +9051,55 @@ export interface components {
             returnUrl?: string;
             /** @example URD1 */
             zoneCode: string;
+        };
+        /** @enum {string} */
+        StorefrontSubscriptionSelectionMode: "QUEUE" | "SURPRISE";
+        StorefrontSubscriptionSelfServiceDto: {
+            moveDate: components["schemas"]["StorefrontSubscriptionMoveDateRuleDto"];
+            pause: components["schemas"]["StorefrontSubscriptionPauseRuleDto"];
+            skip: components["schemas"]["StorefrontSubscriptionSkipRuleDto"];
+        };
+        StorefrontSubscriptionSkipMonthDto: {
+            /** Format: date-time */
+            chargeAt: string;
+            cycleNumber: number;
+        };
+        StorefrontSubscriptionSkipRuleDto: {
+            allowed: boolean;
+            months: components["schemas"]["StorefrontSubscriptionSkipMonthDto"][];
+        };
+        /** @enum {string} */
+        StorefrontSubscriptionStatus: "PENDING_ACTIVATION" | "ACTIVE" | "PAUSED" | "CANCELLED";
+        StorefrontSubscriptionSurpriseMonthDto: {
+            imageUrl: string | null;
+            name: string | null;
+            position: number;
+            productId: string;
+            sku: string;
+            variantId: string;
+        };
+        StorefrontSubscriptionSurpriseScheduleDto: {
+            allocated: boolean;
+            audience: components["schemas"]["StorefrontSubscriptionAudience"] | null;
+            months: components["schemas"]["StorefrontSubscriptionSurpriseMonthDto"][];
+            pinned: boolean;
+            provisional: boolean;
+            repeatsAfterMonth12: boolean;
+            scheduleVersionId: string;
+            versionNumber: number;
+        };
+        StorefrontSubscriptionTestClockDto: {
+            /** Format: date-time */
+            at: string;
+            id: string;
+            name: string;
+        };
+        StorefrontSubscriptionUpcomingMonthDto: {
+            cycleNumber: number | null;
+            /** Format: date-time */
+            date: string;
+            fragrance: components["schemas"]["StorefrontSubscriptionFragranceDto"] | null;
+            status: string;
         };
         StorefrontSupportContactDto: {
             /** @enum {string} */
@@ -9250,6 +10695,119 @@ export interface operations {
             };
         };
     };
+    StorefrontBlogController_author: {
+        parameters: {
+            query?: {
+                zoneCode?: string;
+                zoneId?: string;
+                languageCode?: string;
+                page?: number;
+                limit?: number;
+                /** @description Section handle */
+                section?: string;
+                tag?: string;
+                /** @description Author address */
+                author?: string;
+                /** @description Preview: the post id the link was made for */
+                previewId?: string;
+                previewExp?: number;
+                previewToken?: string;
+            };
+            header: {
+                "x-storefront-host": string;
+                "x-storefront-client-id": string;
+            };
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StorefrontBlogAuthorInfoDto"];
+                };
+            };
+        };
+    };
+    StorefrontBlogController_feed: {
+        parameters: {
+            query?: {
+                zoneCode?: string;
+                zoneId?: string;
+                languageCode?: string;
+                page?: number;
+                limit?: number;
+                /** @description Section handle */
+                section?: string;
+                tag?: string;
+                /** @description Author address */
+                author?: string;
+                /** @description Preview: the post id the link was made for */
+                previewId?: string;
+                previewExp?: number;
+                previewToken?: string;
+            };
+            header: {
+                "x-storefront-host": string;
+                "x-storefront-client-id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StorefrontBlogFeedDto"];
+                };
+            };
+        };
+    };
+    StorefrontBlogController_journal: {
+        parameters: {
+            query?: {
+                zoneCode?: string;
+                zoneId?: string;
+                languageCode?: string;
+                page?: number;
+                limit?: number;
+                /** @description Section handle */
+                section?: string;
+                tag?: string;
+                /** @description Author address */
+                author?: string;
+                /** @description Preview: the post id the link was made for */
+                previewId?: string;
+                previewExp?: number;
+                previewToken?: string;
+            };
+            header: {
+                "x-storefront-host": string;
+                "x-storefront-client-id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StorefrontBlogJournalDto"];
+                };
+            };
+        };
+    };
     StorefrontBlogController_list: {
         parameters: {
             query?: {
@@ -9258,7 +10816,15 @@ export interface operations {
                 languageCode?: string;
                 page?: number;
                 limit?: number;
-                category?: string;
+                /** @description Section handle */
+                section?: string;
+                tag?: string;
+                /** @description Author address */
+                author?: string;
+                /** @description Preview: the post id the link was made for */
+                previewId?: string;
+                previewExp?: number;
+                previewToken?: string;
             };
             header: {
                 "x-storefront-host": string;
@@ -9285,7 +10851,15 @@ export interface operations {
                 languageCode?: string;
                 page?: number;
                 limit?: number;
-                category?: string;
+                /** @description Section handle */
+                section?: string;
+                tag?: string;
+                /** @description Author address */
+                author?: string;
+                /** @description Preview: the post id the link was made for */
+                previewId?: string;
+                previewExp?: number;
+                previewToken?: string;
             };
             header: {
                 "x-storefront-host": string;
@@ -9306,6 +10880,45 @@ export interface operations {
             };
         };
     };
+    StorefrontBlogController_section: {
+        parameters: {
+            query?: {
+                zoneCode?: string;
+                zoneId?: string;
+                languageCode?: string;
+                page?: number;
+                limit?: number;
+                /** @description Section handle */
+                section?: string;
+                tag?: string;
+                /** @description Author address */
+                author?: string;
+                /** @description Preview: the post id the link was made for */
+                previewId?: string;
+                previewExp?: number;
+                previewToken?: string;
+            };
+            header: {
+                "x-storefront-host": string;
+                "x-storefront-client-id": string;
+            };
+            path: {
+                handle: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StorefrontBlogSectionInfoDto"];
+                };
+            };
+        };
+    };
     StorefrontBlogController_slugs: {
         parameters: {
             query?: {
@@ -9314,7 +10927,15 @@ export interface operations {
                 languageCode?: string;
                 page?: number;
                 limit?: number;
-                category?: string;
+                /** @description Section handle */
+                section?: string;
+                tag?: string;
+                /** @description Author address */
+                author?: string;
+                /** @description Preview: the post id the link was made for */
+                previewId?: string;
+                previewExp?: number;
+                previewToken?: string;
             };
             header: {
                 "x-storefront-host": string;
@@ -9330,6 +10951,43 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    StorefrontBlogController_tags: {
+        parameters: {
+            query?: {
+                zoneCode?: string;
+                zoneId?: string;
+                languageCode?: string;
+                page?: number;
+                limit?: number;
+                /** @description Section handle */
+                section?: string;
+                tag?: string;
+                /** @description Author address */
+                author?: string;
+                /** @description Preview: the post id the link was made for */
+                previewId?: string;
+                previewExp?: number;
+                previewToken?: string;
+            };
+            header: {
+                "x-storefront-host": string;
+                "x-storefront-client-id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StorefrontBlogTagDto"][];
+                };
             };
         };
     };
@@ -10970,6 +12628,50 @@ export interface operations {
             };
         };
     };
+    StorefrontCheckoutController_reportCardFormEvent: {
+        parameters: {
+            query?: {
+                zoneId?: string;
+                zoneCode?: string;
+                salesChannelId?: string;
+                salesChannelCode?: string;
+                countryCode?: string;
+                languageCode?: string;
+                currencyCode?: string;
+                shopDomain?: string;
+                /** @description Deprecated when Authorization Bearer is sent — JWT customerId is authoritative */
+                customerId?: string;
+                /** @description Guest cart token (maps to anonymousId) */
+                guestToken?: string;
+                cartId?: string;
+            };
+            header?: {
+                /** @description W1. Browser origin host when FE origin ≠ API Host. Must match an active StorefrontDomain. Unknown host does not fall back to Swiss Arabian. */
+                "x-storefront-host"?: string;
+                /** @description Mobile (and optional W2 web) storefront client id. Must match an active StorefrontAppClient. */
+                "x-storefront-client-id"?: string;
+            };
+            path: {
+                checkoutSessionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CardFormEventDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CardFormEventResponseDto"];
+                };
+            };
+        };
+    };
     StorefrontCheckoutController_selectDeliveryMethod: {
         parameters: {
             query?: {
@@ -11165,11 +12867,13 @@ export interface operations {
             };
         };
         responses: {
-            201: {
+            200: {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["InlineFormResponseDto"];
+                };
             };
         };
     };
@@ -11512,6 +13216,48 @@ export interface operations {
             };
         };
     };
+    StorefrontCustomerAccountController_accountDeletionCheck: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StorefrontAccountDeletionCheckDto"];
+                };
+            };
+        };
+    };
+    StorefrontCustomerAccountController_deleteMyAccount: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DeleteMyAccountDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StorefrontAccountDeletedDto"];
+                };
+            };
+        };
+    };
     StorefrontCustomerAccountController_listAddresses: {
         parameters: {
             query?: never;
@@ -11775,6 +13521,14 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StorefrontPaginatedExchangesDto"];
+                };
+            };
             /** @description Missing or invalid authentication */
             401: {
                 headers: {
@@ -11818,6 +13572,56 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StorefrontExchangeDetailDto"];
+                };
+            };
+            /** @description Missing or invalid authentication */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description RBAC denial, STEP_UP_REQUIRED, MFA_SETUP_REQUIRED, or zone scope violation */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Auth rate limit exceeded */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    StorefrontCustomerReturnsExchangesController_cancelExchange: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                exchangeRequestId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StorefrontExchangeDetailDto"];
+                };
+            };
             /** @description Missing or invalid authentication */
             401: {
                 headers: {
@@ -11856,6 +13660,14 @@ export interface operations {
             };
         };
         responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StorefrontExchangeDetailDto"];
+                };
+            };
             /** @description Missing or invalid authentication */
             401: {
                 headers: {
@@ -12100,7 +13912,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["StorefrontCustomerOrderDetailDto"];
+                };
             };
         };
     };
@@ -12381,6 +14195,14 @@ export interface operations {
             };
         };
         responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StorefrontReturnDetailDto"];
+                };
+            };
             /** @description Missing or invalid authentication */
             401: {
                 headers: {
@@ -12997,6 +14819,14 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StorefrontPaginatedReturnsDto"];
+                };
+            };
             /** @description Missing or invalid authentication */
             401: {
                 headers: {
@@ -13040,6 +14870,56 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StorefrontReturnDetailDto"];
+                };
+            };
+            /** @description Missing or invalid authentication */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description RBAC denial, STEP_UP_REQUIRED, MFA_SETUP_REQUIRED, or zone scope violation */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Auth rate limit exceeded */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    StorefrontCustomerReturnsExchangesController_cancelReturn: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                returnRequestId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StorefrontReturnDetailDto"];
+                };
+            };
             /** @description Missing or invalid authentication */
             401: {
                 headers: {
@@ -13859,7 +15739,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["StorefrontPaginatedExchangesDto"];
+                };
             };
         };
     };
@@ -13882,7 +15764,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["StorefrontExchangeDetailDto"];
+                };
             };
         };
     };
@@ -14034,6 +15918,32 @@ export interface operations {
             };
         };
     };
+    StorefrontGuestExchangesController_cancelExchange: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orderNumber: string;
+                exchangeRequestId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StorefrontGuestOrderProofDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StorefrontExchangeDetailDto"];
+                };
+            };
+        };
+    };
     StorefrontGuestExchangesController_requestDifferencePayment: {
         parameters: {
             query?: never;
@@ -14054,7 +15964,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["StorefrontExchangeDetailDto"];
+                };
             };
         };
     };
@@ -15380,6 +17292,31 @@ export interface operations {
             };
         };
     };
+    StorefrontOrderTrackingController_cancelOrder: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orderNumber: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GuestOrderCancelDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GuestOrderCancelResponseDto"];
+                };
+            };
+        };
+    };
     StorefrontOrderTrackingController_getShipments: {
         parameters: {
             query?: {
@@ -16236,7 +18173,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["StorefrontPaginatedReturnsDto"];
+                };
             };
         };
     };
@@ -16264,7 +18203,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["StorefrontReturnDetailDto"];
+                };
             };
         };
     };
@@ -16431,6 +18372,37 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    StorefrontGuestReturnsController_cancelReturn: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description W1. Browser origin host when FE origin ≠ API Host. Must match an active StorefrontDomain. Unknown host does not fall back to Swiss Arabian. */
+                "x-storefront-host"?: string;
+                /** @description Mobile (and optional W2 web) storefront client id. Must match an active StorefrontAppClient. */
+                "x-storefront-client-id"?: string;
+            };
+            path: {
+                orderNumber: string;
+                returnRequestId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StorefrontGuestOrderProofDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StorefrontReturnDetailDto"];
+                };
             };
         };
     };
@@ -17164,7 +19136,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["StorefrontMySubscriptionsDto"];
+                };
             };
         };
     };
@@ -17190,7 +19164,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["StorefrontSubscriptionAgreementDto"];
+                };
             };
         };
     };
@@ -17298,7 +19274,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["StorefrontSubscriptionCheckoutDto"];
+                };
             };
         };
     };

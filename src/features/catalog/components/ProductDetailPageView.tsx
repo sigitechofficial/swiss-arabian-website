@@ -53,6 +53,7 @@ export function ProductDetailPageView({
     slug,
     zoneCode,
     metafields,
+    moreDetails,
     livePyramid,
     pdpReviews,
     reviewSummary,
@@ -205,6 +206,7 @@ export function ProductDetailPageView({
         showNotes={livePyramid.length > 0}
         shippingCopy={liveShippingCopy ?? ""}
         resetKey={slug}
+        moreDetails={moreDetails}
       />
 
       <PdpReviews

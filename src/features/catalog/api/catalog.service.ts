@@ -2,6 +2,7 @@ import { readFragranceFamilyCodes } from "../utils/fragranceFamilyCodes";
 import type { ProductSeoPackage } from "@/lib/seo/productSeo";
 import type { SeoFaqContent } from "@/features/seo-faq/seoFaq";
 import type { CollectionSeoContent } from "@/features/seo-footer/collectionSeoTextView";
+import type { StorefrontMetafield } from "../types/storefrontMetafields";
 import { apiGet, shopperGet } from "@/lib/api/apiClient";
 import { productBadgeFromApi } from "../constants/productBadges";
 import { ApiClientError } from "@/lib/api/apiError";
@@ -22,6 +23,7 @@ import {
   type StorefrontCatalogFacets,
 } from "../types/catalogFacets";
 import { pickPdpMetafields } from "../utils/pdpMetafields";
+import { readStorefrontMetafields } from "../utils/storefrontMetafields";
 import { pickPrVideo } from "../utils/pdpPrVideo";
 import { parsePdpReviews } from "../utils/pdpReviews";
 import { parseProductSets } from "../utils/pdpBundles";
@@ -54,6 +56,8 @@ export type ProductListResult = {
   offer?: OfferListHeader | null;
   /** O5: the offer is over, not offered here, or names no product here (the API's 404). */
   offerEnded?: boolean;
+  /** O5: why the offer's products cannot be listed (the page explains it); null when they can. */
+  offerUnavailable?: OfferUnavailable | null;
 };
 
 /** O5: what the product list of an offer says about the offer (the server's words, page language). */
@@ -230,9 +234,12 @@ export type ApiProductDetailData = {
     /** The card's family codes (the PLP fragranceFamily filter's codes). */
     fragranceFamilyCodes?: string[] | null;
     pdpMetafields?: Record<string, unknown> | null;
+    /** Typed website-visible fields (plan 11.3); older backends leave it out. */
+    metafields?: unknown;
     prVideo?: { url?: string | null; name?: string | null } | null;
   };
   pdpMetafields?: Record<string, unknown> | null;
+  metafields?: unknown;
   prVideo?: { url?: string | null; name?: string | null } | null;
   variants?: ApiProductDetailVariant[] | null;
   media?: ApiProductImage[] | null;
@@ -482,6 +489,7 @@ export function mapProductDetail(raw: ApiProductDetailData): ProductDetail | nul
     pdpMetafields: pickPdpMetafields(
       raw.pdpMetafields ?? product.pdpMetafields,
     ),
+    metafields: readStorefrontMetafields(raw.metafields ?? product.metafields),
     prVideo: pickPrVideo(raw),
     shippingPromise: parseShippingPromise(raw.shippingPromise),
     reviews: parsePdpReviews(raw.reviews),
@@ -684,16 +692,24 @@ export async function fetchOfferProducts(
   const qs = new URLSearchParams(contextQs(zoneCode, market));
   applyCatalogListingParams(qs, { ...options, page, limit });
   try {
-    const data = await shopperGet<ApiProductListData & { offer?: OfferListHeader | null }>(
-      `/storefront/promotions/offers/${encodeURIComponent(code)}/products?${qs}`,
-    );
-    return { ...mapProductList(data, page, limit), offer: data.offer ?? null, offerEnded: false };
+    const data = await shopperGet<
+      ApiProductListData & { offer?: OfferListHeader | null; unavailable?: unknown }
+    >(`/storefront/promotions/offers/${encodeURIComponent(code)}/products?${qs}`);
+    const unavailable = readOfferUnavailable(data.unavailable);
+    return {
+      ...mapProductList(data, page, limit),
+      offer: unavailable ? null : (data.offer ?? null),
+      offerEnded: unavailable != null,
+      offerUnavailable: unavailable,
+    };
   } catch (error) {
+    // An older server answered 404 for every offer it could not list.
     if (error instanceof ApiClientError && error.status === 404) {
       return {
         ...mapProductList({} as ApiProductListData, page, limit),
         offer: null,
         offerEnded: true,
+        offerUnavailable: { reason: "NOT_FOUND", publicTitle: null, endsAt: null, path: null },
       };
     }
     throw error;
@@ -892,10 +908,13 @@ export type CatalogCollection = {
   /** Questions and answers on the collection page (FAQ section + schema); null when none. */
   faq?: SeoFaqContent | null;
   customMetafields?: Record<string, unknown> | null;
+  /** Typed website-visible fields (`metafields`, UAE-G1145); empty from older backends. */
+  metafields?: StorefrontMetafield[];
 };
 
-type ApiCollectionDetailData = CatalogCollection & {
-  item?: CatalogCollection | null;
+type ApiCollectionDetailData = Omit<CatalogCollection, "metafields"> & {
+  item?: (Omit<CatalogCollection, "metafields"> & { metafields?: unknown }) | null;
+  metafields?: unknown;
 };
 
 function mapCollectionDetail(
@@ -928,6 +947,7 @@ function mapCollectionDetail(
     seoContent: item.seoContent ?? raw?.seoContent ?? null,
     faq: item.faq ?? raw?.faq ?? null,
     customMetafields: item.customMetafields ?? raw?.customMetafields ?? null,
+    metafields: readStorefrontMetafields(item.metafields ?? raw?.metafields),
   };
 }
 
@@ -1098,4 +1118,32 @@ export async function fetchCollectionProducts(
     { skipAuth: true },
   );
   return mapProductList(data, page, limit);
+}
+
+/**
+ * Why an offer's products cannot be listed (O5): it ENDED (on `endsAt`), is NOT_IN_MARKET, is
+ * shopped ELSEWHERE (`path`: a bundle's build page or a collection), or there is NOT_FOUND such offer.
+ */
+export type OfferUnavailable = {
+  reason: "ENDED" | "NOT_IN_MARKET" | "ELSEWHERE" | "NOT_FOUND";
+  publicTitle: string | null;
+  endsAt: string | null;
+  path: string | null;
+};
+
+const OFFER_UNAVAILABLE_REASONS = new Set(["ENDED", "NOT_IN_MARKET", "ELSEWHERE", "NOT_FOUND"]);
+
+function readOfferUnavailable(raw: unknown): OfferUnavailable | null {
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) return null;
+  const row = raw as Record<string, unknown>;
+  const reason = typeof row.reason === "string" && OFFER_UNAVAILABLE_REASONS.has(row.reason) ? row.reason : "NOT_FOUND";
+  const text = (value: unknown) => (typeof value === "string" && value.trim() ? value.trim() : null);
+  const path = text(row.path);
+  return {
+    reason: reason as OfferUnavailable["reason"],
+    publicTitle: text(row.publicTitle),
+    endsAt: text(row.endsAt),
+    // Only an address on this site.
+    path: path && path.startsWith("/") && !path.startsWith("//") ? path : null,
+  };
 }

@@ -180,7 +180,7 @@ export function OmnichannelRewardsCard({
           {omni.actionRequired}
         </p>
         <LocaleLink
-          href="/faq#contact"
+          href="/contact"
           className={`${tapArea} mt-4 inline-flex text-caption font-semibold text-terra hover:underline`}
         >
           {omni.contact}

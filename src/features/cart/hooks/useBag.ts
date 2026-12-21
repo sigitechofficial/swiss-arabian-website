@@ -2,18 +2,16 @@
 
 import { useCallback } from "react";
 import { useSelectedCatalogMarket } from "@/features/markets/hooks/useSelectedCatalogMarket";
-import { amountPayableFrom, bundleLinesFirst, setBundleLineLabel } from "@/features/promotions";
+import { amountPayableFrom, bundleLinesFirst, visibleGiftCards } from "@/features/promotions";
 import { setBundleLinePill } from "@/features/promotions/utils/setBundlePresentation";
 import { useShopLocale } from "@/lib/i18n/ShopLocaleProvider";
 import { useApplicablePromotions } from "@/features/promotions/hooks/useApplicablePromotions";
 import { useCartStore, type CartLine } from "@/stores/useCartStore";
-import { removeItemOptimistic, setQuantityOptimistic } from "../api/optimisticCart";
+import { setQuantityOptimistic } from "../api/optimisticCart";
+import { isRemoteLine, useRemoveBagLine } from "./useRemoveBagLine";
 import { cartCurrency } from "../utils/cartCurrency";
 
-/** Whether a line is backed by the server cart (edits sync to the API). */
-export function isRemoteLine(line: Pick<CartLine, "remote" | "cartItemId">): boolean {
-  return Boolean(line.remote || line.cartItemId);
-}
+export { isRemoteLine } from "./useRemoveBagLine";
 
 /**
  * The bag as the drawer shows it: lines (bundle sets first), counts, the
@@ -30,7 +28,7 @@ export function useBag() {
   const promotions = useCartStore((s) => s.promotions);
   const cartId = useCartStore((s) => s.cartId);
   const updateLocalQuantity = useCartStore((s) => s.updateQuantity);
-  const removeLocalLine = useCartStore((s) => s.removeLine);
+  const loyaltyAppliedPoints = useCartStore((s) => s.loyaltyRedemption?.appliedPoints);
   const offers = useApplicablePromotions().data?.offers ?? [];
 
   // No server quote for these lines yet (a sync in flight, a reload, or a sync that failed): the
@@ -47,11 +45,24 @@ export function useBag() {
   const checkoutBlocked =
     syncing || validation?.isValid === false || lines.some((line) => line.isSellable === false);
   const allUnavailable = lines.length > 0 && lines.every((line) => line.isSellable === false);
-  const amountDue = quotePending
+  const payable = quotePending
     ? null
     : amountPayableFrom(promotions, [
         totals?.amountPayable != null ? String(totals.amountPayable) : null,
       ]);
+  /**
+   * The drawer's button shows what the order costs (owner, 2026-12-21). A gift card or points
+   * applied at checkout pay part of it, and stay on the bag on every page: the amount left to pay
+   * then read "Checkout · 0.00" beside priced products, with nothing in the drawer saying why.
+   * Those payments are shown at checkout; the drawer shows the order's total, as checkout's
+   * "Total" row does. With no such payment it shows the amount payable, rounded as it is paid.
+   */
+  const paidByTender =
+    visibleGiftCards(promotions).length > 0 || (loyaltyAppliedPoints ?? 0) > 0;
+  const amountDue =
+    payable != null && paidByTender && totals?.total != null && Number.isFinite(totals.total)
+      ? totals.total
+      : payable;
 
   const setLineQuantity = useCallback(
     (line: CartLine, quantity: number) => {
@@ -61,16 +72,9 @@ export function useBag() {
     [updateLocalQuantity],
   );
 
-  const removeLine = useCallback(
-    (line: CartLine) => {
-      if (isRemoteLine(line)) removeItemOptimistic(line.variantId);
-      else removeLocalLine(line.variantId);
-    },
-    [removeLocalLine],
-  );
+  const removeLine = useRemoveBagLine();
 
   const orderedLines = lines.length ? bundleLinesFirst(lines, promotions) : [];
-  const bundleLabel = (line: CartLine) => setBundleLineLabel(promotions, line, offers);
   const locale = useShopLocale();
   const linesLanguage = useCartStore((state) => state.linesLanguage);
   /**
@@ -82,12 +86,18 @@ export function useBag() {
     !linesLanguage || linesLanguage === locale.trim().toLowerCase().split("-")[0];
   /** QA-122: the line's one bundle pill, in the page language. */
   const bundlePill = (line: CartLine) => setBundleLinePill(promotions, line, offers, locale);
+  /**
+   * The pill only once the line's bundle is complete (owner, 2026-12-17). What is still missing is
+   * said once, by the bag's bundle goal above the lines: on the line it repeated it, and could name
+   * another group than the goal did. As checkout does.
+   */
+  const completedBundlePill = (line: CartLine) => setBundleLinePill(promotions, line, null, locale);
 
   return {
     cartId,
     lines,
     orderedLines,
-    bundleLabel,
+    completedBundlePill,
     bundlePill,
     linesInPageLanguage,
     totals,
@@ -100,6 +110,7 @@ export function useBag() {
     currency,
     checkoutBlocked,
     allUnavailable,
+    /** What the bag's button and total show: the amount payable, or the order's total when a gift card or points pay part of it. */
     amountDue,
     setLineQuantity,
     removeLine,

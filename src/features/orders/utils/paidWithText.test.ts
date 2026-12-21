@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { createTranslator, englishTranslator } from "@/lib/i18n/messages";
 import ar from "@/messages/ar.json";
-import { orderPaidWithText } from "./paidWithText";
+import { orderPaidWithText, orderPaymentText } from "./paidWithText";
 import { paymentMethodNote } from "@/features/checkout/utils/methodLabels";
 
 const t = englishTranslator;
@@ -81,8 +81,41 @@ describe("orderPaidWithText (D201)", () => {
       expect(note).not.toBe("");
     }
     // D218: the market's own cards, in the admin's order.
-    expect(paymentMethodNote(option("paymob", "card", ["MADA", "VISA"]), t)).toBe("mada, Visa");
+    // UAE-G1230: named by the backend's card catalogue, as each scheme writes itself ("mada").
+    expect(
+      paymentMethodNote(
+        {
+          ...option("paymob", "card", ["MADA", "VISA"]),
+          acceptedCards: [
+            { code: "MADA", name: "mada" },
+            { code: "VISA", name: "Visa" },
+          ],
+        } as Parameters<typeof paymentMethodNote>[0],
+        t,
+      ),
+    ).toBe("mada, Visa");
+    // An older backend sends codes only: the code's tidy label, never a name kept here.
+    expect(paymentMethodNote(option("paymob", "card", ["MADA", "VISA"]), t)).toBe("Mada, Visa");
     // A card method listing no cards names none (never a guessed list).
     expect(paymentMethodNote(option("stripe", "stripe_card", []), t)).toBe("");
+  });
+});
+
+// QA 18 Dec: a gift card paid everything, yet the order page said "Payment: Test payment".
+describe("orderPaymentText", () => {
+  const storedValue = { providerCode: "platform_stored_value", methodCode: "stored_value", displayName: null };
+  it("names the gift card and / or points that paid an order in full", () => {
+    const paid = (giftCardApplied: string, loyaltyApplied: string) =>
+      orderPaymentText({ selectedPaymentMethod: storedValue as never, totals: { giftCardApplied, loyaltyApplied } }, t, "en");
+    expect(paid("126.00", "0")).toBe("Paid by gift card");
+    expect(paid("0", "40.00")).toBe("Paid with reward points");
+    expect(paid("86.00", "40.00")).toBe("Paid by gift card and reward points");
+  });
+
+  it("any other order is named by its payment method", () => {
+    const method = { providerCode: "smoke_payment", methodCode: "test_pay", displayName: "Test payment" };
+    expect(orderPaymentText({ selectedPaymentMethod: method as never, totals: { giftCardApplied: "50.00" } }, t, "en")).toBe(
+      orderPaidWithText(method as never, t, "en"),
+    );
   });
 });

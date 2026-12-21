@@ -1,3 +1,4 @@
+import { tileGround } from "./productCard";
 import { tapAreaOverlay } from "@/styles/tapArea";
 
 /** Tailwind stand-ins for the product detail page. */
@@ -28,10 +29,11 @@ export const pdpProduct =
  * The main image box is square, as the catalogue's product images are (bottle shots and the
  * lifestyle / banner images alike), filling its column (see pdpProduct), so it never grows
  * taller than --bottle-h allows. A box of another shape cropped every photo (the sides on phones,
- * the top and bottom on tablets and laptops).
+ * the top and bottom on tablets and laptops). No border at any width (owner, 2026-12-17).
  */
 export const pdpFrame =
-  "relative z-[1] aspect-square w-full overflow-hidden rounded-[4px] border-[0.5px] border-[var(--line,#d9ccb4)] max-[767px]:rounded-none max-[767px]:border-0";
+  `${tileGround} ` +
+  "relative z-[1] aspect-square w-full overflow-hidden rounded-[4px] max-[767px]:rounded-none";
 
 export const pdpStockChip =
   "pointer-events-none absolute top-3 start-3 z-[3] rounded-full bg-[#716960] px-3 py-1.5 text-caption font-semibold tracking-[0.12em] text-white uppercase";
@@ -72,6 +74,7 @@ export const thumbs =
   "flex min-h-0 w-full flex-1 flex-col flex-nowrap items-center gap-[0.45rem] overflow-x-hidden overflow-y-auto [scrollbar-width:none] [-ms-overflow-style:none] [mask-image:linear-gradient(to_bottom,#000_0%,#000_calc(100%-52px),transparent_100%)] [&::-webkit-scrollbar]:hidden";
 
 export const thumb =
+  `${tileGround} ` +
   "block size-[52px] flex-none cursor-pointer overflow-hidden rounded-[6px] border border-[rgb(36_31_27/0.14)] bg-[#f4ead8] p-0 text-[#2a201a]! transition-[border-color,box-shadow] duration-200 ease-linear focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-copper";
 
 export const thumbActive = "border-copper shadow-[0_0_0_1px_var(--copper)]";
@@ -108,6 +111,16 @@ export const pdpPromise =
   "flex items-start gap-[0.625rem] py-[0.45rem] [@media_(min-width:1024px)_and_(max-height:700px)]:py-1 text-label text-[#6f6152] [&_strong]:text-[#2a201a] [&_svg]:size-5 [&_svg]:shrink-0 [&_svg]:text-copper";
 
 export const pdpStatus = "m-0 min-h-5 text-label text-copper";
+
+/** Above the buy bar: what the picker means ("Quantity to add") and what the bag holds already
+ * ("In your bag: 5 · View bag"), so the picker's 1 never reads as the bag's count (2.6, 2026-12-18). */
+export const pdpQtyHead =
+  "mb-2 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 text-label text-[var(--ink-2)]";
+
+export const pdpQtyHeadLabel = "font-medium text-[var(--ink)]";
+
+export const pdpViewBag =
+  "cursor-pointer border-0 bg-transparent p-0 text-label text-copper underline underline-offset-[3px] hover:text-copper-deep";
 
 export const buySlot = "max-[767px]:block";
 
@@ -201,6 +214,35 @@ export const specs =
 
 export const specsRow =
   "flex items-baseline justify-between gap-4 border-t border-[var(--line,#d9ccb4)] py-[0.875rem] first:border-t-0";
+
+/**
+ * "More details" (UAE-G1145): the Details tab's rows (`specs`), for fields the admin adds. A value
+ * may be long (an address, a paragraph): it wraps under its own name instead of pushing it away.
+ */
+export const moreDetailsList = specs;
+
+export const moreDetailsRow =
+  "flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 border-t border-[var(--line)] py-[0.875rem] first:border-t-0";
+
+export const moreDetailsTerm = "max-w-full";
+
+export const moreDetailsValue =
+  "min-w-0 max-w-full whitespace-pre-line [overflow-wrap:anywhere] max-[767px]:basis-full max-[767px]:text-start!";
+
+export const moreDetailsLink =
+  "text-copper underline underline-offset-[3px] hover:text-copper-deep focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-copper";
+
+export const moreDetailsImages = "m-0 flex list-none flex-wrap justify-end gap-3 p-0 max-[767px]:justify-start";
+
+export const moreDetailsImage = "block h-auto max-w-[10rem] rounded-[6px] border border-[var(--line)] bg-cream object-contain";
+
+export const moreDetailsItems = "m-0 flex list-none flex-wrap justify-end gap-x-4 gap-y-1 p-0 max-[767px]:justify-start";
+
+/** The block on a collection page, under the collection's description: a short band of its own. */
+export const moreDetailsBlock = "max-w-[48rem] pt-2 pb-8";
+
+export const moreDetailsHeading =
+  "m-0 mb-2 text-caption font-semibold tracking-[var(--tracking-wide,0.18em)] text-copper uppercase";
 
 export const pdpCode = "mt-8 text-caption text-[var(--ink-2,#5b5148)]";
 
@@ -311,40 +353,11 @@ export const videoExpand = `${videoBtn} bottom-1.5 start-1.5`;
 /* ── Pay-in-4 boxes (Tabby, Tamara) and their dialog ───────────────────────── */
 
 /** One card: the offer and its four-step schedule on top, a button per provider underneath. */
-export const pdpPay =
-  "overflow-hidden rounded-[14px] border border-[var(--line,#d9ccb4)] bg-white";
+/** One provider's line above the buy row, the same box as Tabby's own snippet. */
+export const pdpPayLine =
+  "flex min-h-14 w-full cursor-pointer items-center gap-4 rounded-[8px] border border-[var(--line,#d9ccb4)] bg-white px-4 py-3 text-start text-label leading-[1.4] text-[#2a201a] transition-colors duration-200 hover:border-[var(--copper,#8c4435)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--copper,#8c4435)]";
 
-export const pdpPayHead =
-  "flex flex-col gap-4 px-[18px] pt-4 pb-[18px] max-[380px]:px-3.5";
-
-export const pdpPayTop = "flex items-start justify-between gap-3";
-
-export const pdpPayEyebrow =
-  "m-0 text-caption leading-none font-semibold tracking-[0.18em] text-[var(--copper,#8c4435)] uppercase";
-
-export const pdpPayOffer =
-  "m-0 mt-2 text-body-sm leading-[1.3] text-[#6f6152] [&_strong]:text-title-sm [&_strong]:font-semibold [&_strong]:text-[#2a201a]";
-
-export const pdpPayBadge =
-  "shrink-0 rounded-full bg-[rgb(140_68_53/0.09)] px-2.5 py-[5px] text-caption leading-none font-semibold tracking-[0.04em] whitespace-nowrap text-[var(--copper-deep,#6d3428)]";
-
-/** Four steps on a hairline: the ring fills a quarter at a time, today's step is in ink. */
-export const pdpPayTrack = "m-0 grid list-none grid-cols-4 p-0";
-
-export const pdpPayTrackStep =
-  "relative flex flex-col items-start gap-2 text-caption leading-none whitespace-nowrap text-[#6f6152] after:absolute after:start-[26px] after:end-1.5 after:top-[10px] after:h-px after:bg-[var(--line,#d9ccb4)] last:after:hidden data-[now=true]:font-semibold data-[now=true]:text-[#2a201a] max-[380px]:text-caption";
-
-export const pdpPayTrackRing = "size-5 rounded-full";
-
-export const pdpPayFoot =
-  "grid grid-cols-2 border-t border-[var(--line,#d9ccb4)] bg-[#fbf7f0] max-[380px]:grid-cols-1";
-
-/** One provider: its mark, then the way into its dialog. */
-export const pdpPayBtn =
-  "group/pay flex cursor-pointer items-center justify-between gap-2 border-0 bg-transparent px-[18px] py-3 transition-colors duration-200 hover:bg-[rgb(140_68_53/0.07)] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[var(--copper,#8c4435)] max-[380px]:px-3.5 [&+&]:border-s [&+&]:border-[var(--line,#d9ccb4)] max-[380px]:[&+&]:border-s-0 max-[380px]:[&+&]:border-t";
-
-export const pdpPayBtnMore =
-  "inline-flex items-center gap-0.5 text-caption leading-none font-medium whitespace-nowrap text-[var(--copper,#8c4435)] underline-offset-[3px] group-hover/pay:text-[var(--copper-deep,#6d3428)] group-hover/pay:underline [&_svg]:transition-transform [&_svg]:duration-200 group-hover/pay:[&_svg]:translate-x-0.5 rtl:[&_svg]:rotate-180";
+export const pdpPayLineMore = "whitespace-nowrap underline underline-offset-[3px]";
 
 const pdpPayMark =
   "inline-flex h-7 shrink-0 items-center justify-center rounded-md px-2.5 text-body-sm leading-none font-extrabold tracking-[-0.02em] lowercase select-none";
@@ -422,7 +435,7 @@ export const setPiece =
   "grid grid-cols-[4.5rem_minmax(0,1fr)] items-center gap-4 rounded-[10px] border border-[var(--line,#d9ccb4)] p-3";
 
 export const setPieceThumb =
-  "relative block size-[4.5rem] overflow-hidden rounded-[8px] bg-[var(--cream,#faf6ee)] [&_img]:size-full [&_img]:object-cover";
+  `${tileGround} relative block size-[4.5rem] overflow-hidden rounded-[8px] bg-[var(--cream,#faf6ee)] [&_img]:size-full [&_img]:object-contain`;
 
 export const setPieceName =
   "font-[family-name:var(--font-display)] text-title-sm leading-[1.3] text-[var(--ink,#241f1b)] underline-offset-2 hover:underline";

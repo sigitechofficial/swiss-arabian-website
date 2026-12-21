@@ -4,7 +4,7 @@ import type { ReactNode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ApiClientError } from "@/lib/api/apiError";
 import { endSession } from "@/lib/auth/endSession";
-import { accountTabNav, primaryNav } from "@/lib/navigation/storeNavigation";
+import { accountTabNav } from "@/lib/navigation/storeNavigation";
 import { queryClient as sessionQueryClient } from "@/lib/api/queryClient";
 import { useAuthStore } from "@/stores/useAuthStore";
 import { useUiStore } from "@/stores/useUiStore";
@@ -109,7 +109,6 @@ describe("employee benefits account", () => {
   it("keeps Rewards and Gift Cards available, and hides Employee Benefits until the backend confirms a link", async () => {
     expect(accountTabNav.some((item) => item.href === "/account/rewards")).toBe(true);
     expect(accountTabNav.some((item) => item.href === "/account/employee-benefits")).toBe(true);
-    expect(primaryNav.some((item) => item.href === "/gift-cards")).toBe(true);
     render(
       <QueryClientProvider client={createClient()}>
         <AccountTabNav />

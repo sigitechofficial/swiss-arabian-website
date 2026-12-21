@@ -2,6 +2,7 @@ import { unstable_cache } from "next/cache";
 import { z } from "zod";
 import { env } from "@/lib/config/env";
 import {
+  NO_PAYMENT_BADGE_GROUPS,
   SITE_INTEGRATIONS_OFF,
   siteIntegrationsTag,
   type SiteIntegrations,
@@ -17,6 +18,8 @@ const FETCH_TIMEOUT_MS = 3_000;
 
 const id = (pattern: RegExp) => z.string().trim().regex(pattern);
 const optionalText = z.string().trim().min(1).max(200).nullable();
+/** The order amounts a payment method accepts. Missing or malformed: no limit, the method itself stays. */
+const amountLimit = z.string().trim().regex(/^\d+(\.\d+)?$/).nullable().catch(null);
 
 /** The backend answer, checked: a malformed value is dropped, never rendered into a tag. */
 const responseSchema = z.object({
@@ -38,6 +41,8 @@ const responseSchema = z.object({
       .object({
         merchantCode: optionalText,
         publicKey: id(/^pk_[A-Za-z0-9_-]+$/).nullable(),
+        minAmount: amountLimit,
+        maxAmount: amountLimit,
       })
       .nullable(),
     tamara: z
@@ -45,8 +50,22 @@ const responseSchema = z.object({
         merchantCode: optionalText,
         // Optional in the answer: without it the website shows plain wording, not Tamara's widget.
         publicKey: optionalText.optional().transform((value) => value ?? null),
+        minAmount: amountLimit,
+        maxAmount: amountLimit,
       })
       .nullable(),
+  }),
+  paymentBadges: z.array(id(/^[A-Z0-9_]{2,30}$/)).max(30),
+  // UAE-G1230: each badge's name (alt text) from the backend's catalogues; missing from an older
+  // backend (the badge then shows its code's tidy label).
+  paymentBadgeNames: z.record(z.string().regex(/^[A-Z0-9_]{2,30}$/), z.string().trim().min(1).max(60)),
+  // UAE-G1230: the same badges by kind, for pages that name each kind in words (missing from an
+  // older backend: those pages then show nothing rather than a guessed list).
+  paymentBadgeGroups: z.object({
+    cards: z.array(id(/^[A-Z0-9_]{2,30}$/)).max(30),
+    wallets: z.array(id(/^[A-Z0-9_]{2,30}$/)).max(30),
+    payLater: z.array(id(/^[A-Z0-9_]{2,30}$/)).max(30),
+    cashOnDelivery: z.boolean(),
   }),
   googleMaps: z
     .object({
@@ -91,6 +110,9 @@ export function parseSiteIntegrations(raw: unknown): SiteIntegrations {
       tabby: pick(promoShape.tabby, promos.tabby, null),
       tamara: pick(promoShape.tamara, promos.tamara, null),
     },
+    paymentBadges: pick(shape.paymentBadges, data.paymentBadges, []),
+    paymentBadgeNames: pick(shape.paymentBadgeNames, data.paymentBadgeNames, {}),
+    paymentBadgeGroups: pick(shape.paymentBadgeGroups, data.paymentBadgeGroups, NO_PAYMENT_BADGE_GROUPS),
     googleMaps: pick(shape.googleMaps, data.googleMaps, null),
     signIn: {
       google: pick(signInShape.google, signIn.google, null),
@@ -141,7 +163,9 @@ export async function loadSiteIntegrations(
   try {
     return await unstable_cache(
       () => fetchSiteIntegrations(host, market),
-      ["site-integrations", host, market ?? ""],
+      // "v3": the answer gained paymentBadgeNames (UAE-G1230; "v2": paymentBadges); a kept answer
+      // without it is never read as the new shape.
+      ["site-integrations", "v3", host, market ?? ""],
       {
         revalidate: SITE_INTEGRATIONS_REVALIDATE_SECONDS,
         tags: [siteIntegrationsTag(host)],

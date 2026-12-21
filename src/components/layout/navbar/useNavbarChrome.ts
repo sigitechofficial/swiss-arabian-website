@@ -54,7 +54,9 @@ export function useNavbarChrome() {
     const RESTORE_AT = 0;
     const TOPBAR_HIDE_AFTER = 48;
     const DIR_DELTA = 8;
-    let condensed = false;
+    // As the header stands now: on a new page it can still be in its scrolled, shorter form. Assumed
+    // full, it was never restored, and the page kept a 20px strip under it (owner, 2026-12-17).
+    let condensed = header.dataset.scrolled === "true";
     let topbarHidden = false;
     let lastY = window.scrollY;
     let overHero = header.getAttribute("data-home") === "true";

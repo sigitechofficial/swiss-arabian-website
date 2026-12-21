@@ -86,7 +86,7 @@ export function PdpBuyBox({
   // the instalments and the points preview all read it, so none names a price the bag won't charge.
   const displayPrice = useProductDisplayPrice(product);
   const earnPreview = useProductEarnPreview({
-    unitPrice: displayPrice?.now ?? null,
+    unitPrice: displayPrice && !displayPrice.pending ? displayPrice.now : null,
     quantity: cartLine?.quantity ?? quantity,
   });
 
@@ -139,6 +139,13 @@ export function PdpBuyBox({
         </p>
       ) : null}
 
+      <PdpOtherBottles productId={product.id} zoneCode={zoneCode} />
+      {/* Instalments split what the bag will charge, not the list price. Pay-later lines sit right
+          above the buy row, the delivery promises right under it (owner 2026-12-17). */}
+      {displayPrice && !displayPrice.pending && displayPrice.now > 0 ? (
+        <PdpInstalments price={displayPrice.now} currency={displayPrice.currency} />
+      ) : null}
+      <PdpBuyBar product={product} cartLine={cartLine} onQuantityChange={setQuantity} />
       {(buyable && daysLine) || thresholdLine || cutoffLine || returnLine ? (
         <ul className={pdpPromises} role="list">
           {cutoffLine ? (
@@ -180,10 +187,7 @@ export function PdpBuyBox({
           ) : null}
         </ul>
       ) : null}
-
-      <PdpOtherBottles productId={product.id} zoneCode={zoneCode} />
-      <PdpBuyBar product={product} cartLine={cartLine} onQuantityChange={setQuantity} />
-      {/* No offers on a product that can't be bought right now (gap 32). Right under the buy row, so
+      {/* No offers on a product that can't be bought right now (gap 32). Under the buy row, so
           "Add to bag" shows as soon as the page opens (owner 2026-12-16; QA-78 had them above it). */}
       {buyable ? (
         <OffersForYou
@@ -193,10 +197,6 @@ export function PdpBuyBox({
           onOpenChange={setOffersOpen}
           openerRef={offerOpenerRef}
         />
-      ) : null}
-      {/* Instalments split what the bag will charge, not the list price. */}
-      {displayPrice && displayPrice.now > 0 ? (
-        <PdpInstalments price={displayPrice.now} currency={displayPrice.currency} />
       ) : null}
       <EarnPreviewNote preview={earnPreview.preview} />
       <SaInStoreAvailability sku={product.sku} zoneCode={zoneCode} />

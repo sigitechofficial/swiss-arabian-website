@@ -244,7 +244,7 @@ function OffersDialog({
             className="pointer-events-none absolute inset-x-4 bottom-0 border-b border-dashed border-current opacity-80"
           />
         </header>
-        <ul className="m-0 min-h-0 flex-1 list-none overflow-y-auto p-0">
+        <ul className="sa-quiet-scroll m-0 min-h-0 flex-1 list-none overflow-y-auto p-0">
           {offers.map((offer, index) => (
             <OfferRow
               key={offer.id}

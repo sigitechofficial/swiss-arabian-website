@@ -5,7 +5,7 @@ import { formatMoney } from "@/lib/format/money";
 import type { BundleLinePill as Pill } from "../utils/setBundlePresentation";
 
 /**
- * A bag line's one bundle pill (QA-122), sized to its words: "Part of a bundle · 15% off", or while a
+ * A bag line's one bundle pill (QA-122), sized to its words: "Bundle · 15% off", or while a
  * group is still missing, "Bundle · add 1 Hair mist" (the group's name in the page language). Replaces
  * two pills of the server's English team text, the second stretched across the row.
  */

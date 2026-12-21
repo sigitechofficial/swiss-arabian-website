@@ -1,6 +1,7 @@
 "use client";
 
 import { createContext, useContext, type ReactNode } from "react";
+import { useShopLocale } from "@/lib/i18n/ShopLocaleProvider";
 import { storefrontLogo, type StorefrontLogo } from "./brand";
 
 /**
@@ -28,6 +29,7 @@ export function useStorefrontHost(): string | null {
   return useContext(StorefrontHostContext);
 }
 
+/** The brand's logo, described in the page's language. */
 export function useStorefrontLogo(): StorefrontLogo {
-  return storefrontLogo(useStorefrontHost());
+  return storefrontLogo(useStorefrontHost(), useShopLocale());
 }

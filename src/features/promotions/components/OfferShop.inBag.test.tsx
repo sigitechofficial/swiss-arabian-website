@@ -3,6 +3,12 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 // O1: the offer page starts from the bag (Swiss Arabian).
 const openBag = vi.hoisted(() => vi.fn());
+const takeOne = vi.hoisted(() => vi.fn());
+vi.mock("@/features/cart/hooks/useRemoveBagLine", () => ({ useTakeOneFromBag: () => takeOne }));
+vi.mock("@/stores/useCartStore", () => ({
+  useCartStore: (pick: (state: { lines: unknown[] }) => unknown) =>
+    pick({ lines: [{ variantId: "M1", productId: "m1", quantity: 2, slug: "", title: "Mini One", unitPrice: 50, currency: "AED", remote: true }] }),
+}));
 const product = {
   productId: "m2",
   variantId: null,
@@ -130,6 +136,14 @@ describe("O1: the offer page starts from the bag (Swiss Arabian)", () => {
       screen.getByRole("button", { name: /Mini One, In your bag/ }),
     );
     expect(openBag).toHaveBeenCalledTimes(1);
+  });
+
+  it("takes a piece already in the bag out from its tile (one unit)", () => {
+    render(<OfferShop code="MINIS" />);
+    fireEvent.click(screen.getByRole("button", { name: "Remove one Mini One" }));
+    expect(takeOne).toHaveBeenCalledWith(expect.objectContaining({ variantId: "M1" }));
+    // A bag piece with no line in the bag (here GONE) has no remove button.
+    expect(screen.queryByRole("button", { name: "Remove one Gone Mini" })).toBeNull();
   });
 
   it("says when a bag piece is out of stock, without counting it", () => {

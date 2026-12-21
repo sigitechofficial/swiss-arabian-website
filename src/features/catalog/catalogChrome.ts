@@ -67,8 +67,9 @@ export const filtersTitle = "m-0 font-[family-name:var(--font-display)] text-tit
 export const filtersClose =
   "hidden size-9 cursor-pointer items-center justify-center rounded-full border border-[var(--line,rgba(36,31,27,0.16))] bg-white p-0 text-[var(--ink,#241f1b)]! [&_svg]:block [&_svg]:size-4 max-[860px]:relative max-[860px]:z-[2] max-[860px]:inline-flex! max-[860px]:size-10 max-[860px]:border-[rgba(36,31,27,0.18)] max-[860px]:shadow-[0_1px_2px_rgba(10,6,3,0.06)] max-[860px]:[&_svg]:size-[18px]";
 
+/** In the phone sheet its sides add to the sheet's own 12px: 20px, the header's and footer's edge. */
 export const filtersBody =
-  "min-w-0 max-[860px]:min-h-0 max-[860px]:flex-1 max-[860px]:overflow-x-hidden max-[860px]:overflow-y-auto max-[860px]:overscroll-contain max-[860px]:px-5 max-[860px]:pt-4 max-[860px]:pb-5";
+  "min-w-0 max-[860px]:min-h-0 max-[860px]:flex-1 max-[860px]:overflow-x-hidden max-[860px]:overflow-y-auto max-[860px]:overscroll-contain max-[860px]:px-2 max-[860px]:pt-4 max-[860px]:pb-5";
 
 export const filtersGroup = "mt-[var(--sp-4)] first:mt-0";
 
@@ -92,7 +93,8 @@ export const priceRange = "mt-[0.2rem]";
 
 export const priceValues = "mb-2 flex justify-between gap-2 text-caption text-[var(--ink-2,#6b5f53)] [&_strong]:font-semibold [&_strong]:text-[var(--ink)]";
 
-export const priceSlider = "relative h-7";
+/** The whole bar takes a press (a handle jumps there); `touch-pan-y` keeps a sideways finger on the bar, not the page. */
+export const priceSlider = "relative h-7 cursor-pointer touch-pan-y";
 
 export const priceTrack =
   "pointer-events-none absolute inset-x-0 top-1/2 h-1 -translate-y-1/2 rounded-full bg-[var(--line)]";
@@ -111,7 +113,7 @@ export const toolbar =
   "flex flex-nowrap items-center justify-between gap-[var(--sp-3)] pb-[var(--sp-4)] max-[860px]:sticky max-[860px]:top-[var(--listing-sticky-top,0px)] max-[860px]:z-20 max-[860px]:-mx-[var(--chrome-edge,1rem)] max-[860px]:mb-3 max-[860px]:gap-2 max-[860px]:border-b max-[860px]:border-[var(--line)] max-[860px]:bg-[var(--cream)] max-[860px]:px-[var(--chrome-edge,1rem)] max-[860px]:py-2";
 
 export const filtersButton =
-  "hidden cursor-pointer items-center gap-[0.4rem] rounded-full border border-[var(--line)] bg-white px-4 text-label font-semibold tracking-[0.04em] text-[var(--ink)]! max-[860px]:inline-flex max-[860px]:min-h-9 max-[860px]:px-[0.85rem] max-[860px]:text-caption";
+  "hidden cursor-pointer items-center gap-[0.4rem] rounded-full border border-[var(--brand-line)] bg-white px-4 text-label font-semibold tracking-[0.04em] text-[var(--ink)]! max-[860px]:inline-flex max-[860px]:min-h-9 max-[860px]:px-[0.85rem] max-[860px]:text-caption";
 
 export const catalogCount =
   "m-0 min-w-0 flex-1 truncate text-body-sm text-[var(--ink-2,#6b5f53)] max-[860px]:text-center max-[860px]:text-caption max-[359px]:whitespace-normal max-[359px]:leading-tight";

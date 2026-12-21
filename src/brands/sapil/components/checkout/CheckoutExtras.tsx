@@ -1,5 +1,6 @@
 "use client";
 
+import { PendingPrice } from "@/features/catalog/components/MarkdownPrice";
 import { useState, type FormEvent } from "react";
 import type { CatalogProduct } from "@/features/catalog/constants/catalogProducts";
 import type { CheckoutSessionResponse } from "@/features/checkout/types/checkout";
@@ -18,6 +19,7 @@ import { RAIL_HEAD_DESKTOP_ONLY, RailControls, useRail } from "../home/useRail";
 import { railSourceOf } from "@/features/merchandising/hooks/useBagAddOns";
 import { useProductDisplayPrice } from "@/features/promotions/hooks/useProductDisplayPrice";
 import { useRecommendationTracking } from "@/lib/analytics/useRecommendationTracking";
+import { SizedImage } from "@/components/ui/SizedImage";
 
 /* ——— "Don't miss this": add-ons above the form (Swiss `MissThisSwiper`) ——— */
 
@@ -47,6 +49,13 @@ function MissThisPrice({
 }) {
   const price = useProductDisplayPrice(product);
   if (!price) return null;
+  if (price.pending) {
+    return (
+      <span className="block text-[13px] text-sapil-ink-2 tabular-nums">
+        <PendingPrice text={money(price.now, price.currency)} />
+      </span>
+    );
+  }
   return (
     <span className="block text-[13px] text-sapil-ink-2 tabular-nums" data-display-price={price.source}>
       {money(price.now, price.currency)}
@@ -109,8 +118,7 @@ function MissThisRail({ products, canAdd, onAdd }: MissThisProps) {
             >
               <span className="w-[56px] h-[56px] shrink-0 rounded-[12px] bg-sapil-tile grid place-items-center overflow-hidden">
                 {product.imageUrl ? (
-                  // eslint-disable-next-line @next/next/no-img-element -- catalogue images come from the API as-is
-                  <img src={product.imageUrl} alt="" className="h-[86%] object-contain" />
+                  <SizedImage width={56} src={product.imageUrl} alt="" className="h-[86%] object-contain" />
                 ) : null}
               </span>
               <span className="min-w-0 flex-1">

@@ -18,7 +18,10 @@ export function useApplicablePromotions() {
     () => fetchApplicablePromotions(cartId!),
     {
       enabled: Boolean(cartId),
-      staleTime: 15_000,
+      // One answer per bag quote (`computedAt` is in the key): asked again for the same quote, it
+      // could carry a free-delivery amount changed since, and the bar would disagree with the
+      // delivery the bag charges. A new reading of the bag brings a new answer.
+      staleTime: computedAt ? Infinity : 15_000,
       // Qty edits change `computedAt`, which changes the query key. Keep the
       // last offers so the shipping bar does not unmount while the next quote loads.
       // Do not keep a prior customer's or Market's quote after identity changes.

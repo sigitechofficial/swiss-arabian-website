@@ -35,10 +35,15 @@ RUN npm run check:brand && npm run build
 FROM node:22-bookworm-slim AS runner
 WORKDIR /app
 
+# The brand again at runtime: cache-handler.cjs is loaded by the server, not compiled, and keys
+# every shared cache entry by it (web:<BRAND>:<RELEASE>:). Without it both brands' servers
+# wrote under SWISS_ARABIAN and were kept apart only by their random build ids.
+ARG NEXT_PUBLIC_STOREFRONT_BRAND_CODE
 ENV NODE_ENV=production \
     PORT=3000 \
     HOSTNAME=0.0.0.0 \
-    NEXT_TELEMETRY_DISABLED=1
+    NEXT_TELEMETRY_DISABLED=1 \
+    NEXT_PUBLIC_STOREFRONT_BRAND_CODE=$NEXT_PUBLIC_STOREFRONT_BRAND_CODE
 
 RUN addgroup --system --gid 1001 nodejs \
   && adduser --system --uid 1001 nextjs

@@ -17,6 +17,7 @@ import { useCartStore } from "@/stores/useCartStore";
 import { getActiveCart } from "../api/cart.service";
 import { applyServerCart } from "../api/applyServerCart";
 import { markQuoteFailedIfUnpriced, runQueuedCart } from "../api/optimisticCart";
+import { BAG_CHECK_FRESH_MS } from "../constants/bagFreshness";
 import { PRICE_CHANGED } from "../constants/validationMessages";
 import { cartCurrency } from "../utils/cartCurrency";
 import { quotedCartTotal } from "../utils/insiderCartItem";
@@ -29,9 +30,6 @@ import { useCartMutations } from "./useCartMutations";
  * Persisted cart state is browser-only, so the first render reports an empty
  * bag (matching the server) until the store has rehydrated.
  */
-/** A bag the server answered within this long is taken as checked when the bag page opens. */
-export const BAG_CHECK_FRESH_MS = 15_000;
-
 export function useBagPage() {
   const bag = useBag();
   const totals = useCartStore((s) => s.totals);
@@ -176,7 +174,7 @@ export function useBagPage() {
     totals,
     lines,
     orderedLines: mounted ? bag.orderedLines : [],
-    bundleLabel: bag.bundleLabel,
+    completedBundlePill: bag.completedBundlePill,
     bundlePill: bag.bundlePill,
     setLineQuantity: bag.setLineQuantity,
     removeLine: bag.removeLine,
@@ -203,6 +201,8 @@ export function useBagPage() {
     shipping,
     /** `shipping` is the standard delivery estimate (in the total): "Standard delivery". */
     shippingEstimated,
+    /** The standard delivery's own fee, before free delivery; null when not known. */
+    deliveryListFee: shippingEstimated ? (totals?.shippingListFee ?? null) : null,
     giftCards,
     total,
     amountPayable,

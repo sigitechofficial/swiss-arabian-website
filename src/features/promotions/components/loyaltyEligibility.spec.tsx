@@ -9,7 +9,6 @@ import { useCartStore } from "@/stores/useCartStore";
 import { useUiStore } from "@/stores/useUiStore";
 import { AppliedCampaigns } from "./AppliedCampaigns";
 import { MoneySummary } from "./MoneySummary";
-import { OfferLanding } from "./OfferLanding";
 import type { PromotionDiscovery } from "../types/discovery";
 import type { PromotionSnapshotV1 } from "../types/promotions";
 import { aed } from "@/test/money";
@@ -103,100 +102,6 @@ afterEach(() => {
 });
 
 describe("FE-L6 promotion surfaces", () => {
-  it("shows a Gold campaign on the offer landing when discovery returned it", () => {
-    discoveryState.data = {
-      brandCode: null,
-      marketCode: "UAE",
-      currencyCode: "AED",
-      locale: "en",
-      entryLabel: null,
-      offers: [
-        {
-          campaignId: "1",
-          campaignCode: "GOLD10",
-          mechanic: "PERCENTAGE",
-          publicTitle: "Gold member saving",
-          badge: "Gold 10%",
-          shortMessage: "A Gold Rewards saving.",
-          benefitSummary: "10% off",
-          qualificationSummary: "For Gold Rewards.",
-          activationType: "AUTOMATIC",
-          presentationState: "AVAILABLE",
-          shopOfferAvailable: false,
-          shopOfferPath: null,
-          destination: { kind: "none", path: null },
-          detailsAvailable: true,
-          marketCode: "UAE",
-          currencyCode: "AED",
-          endsAt: null,
-          groups: [],
-          lines: [],
-          details: {
-            whatYouGet: "10% off qualifying items.",
-            howToQualify: "Available on this bag.",
-            restrictions: [],
-            ctaLabel: null,
-          },
-        },
-      ],
-      primaryOffer: null,
-      secondaryOffers: [],
-      unlockedBenefits: [],
-      nextBestAction: null,
-      tiles: [],
-      timeZone: null,
-      chrome: {
-        viewDetails: "View details",
-        close: "Close",
-        viewAll: "View all benefits",
-        whatYouGet: "What you get",
-        howToQualify: "How to qualify",
-        restrictions: "Important restrictions",
-        loading: "Loading.",
-        unavailable: "This is not available in your market.",
-      },
-      productBadges: [],
-    };
-    render(<OfferLanding code="GOLD10" />);
-    expect(
-      screen.getByRole("heading", { name: "Gold member saving" }),
-    ).toBeInTheDocument();
-    expect(screen.queryByText(/requiredTier/)).not.toBeInTheDocument();
-  });
-
-  it("does not invent a Gold landing when discovery omitted the campaign", () => {
-    discoveryState.data = {
-      brandCode: null,
-      marketCode: "UAE",
-      currencyCode: "AED",
-      locale: "en",
-      entryLabel: null,
-      offers: [],
-      primaryOffer: null,
-      secondaryOffers: [],
-      unlockedBenefits: [],
-      nextBestAction: null,
-      tiles: [],
-      timeZone: null,
-      chrome: {
-        viewDetails: "View details",
-        close: "Close",
-        viewAll: "View all benefits",
-        whatYouGet: "What you get",
-        howToQualify: "How to qualify",
-        restrictions: "Important restrictions",
-        loading: "Loading.",
-        unavailable: "This is not available in your market.",
-      },
-      productBadges: [],
-    };
-    render(<OfferLanding code="GOLD10" />);
-    expect(
-      screen.getByText("This is not available in your market."),
-    ).toBeInTheDocument();
-    expect(screen.queryByText("Gold member saving")).not.toBeInTheDocument();
-  });
-
   it("renders a Gold cart saving from the server quote", () => {
     const snapshot = quote({
       applied: [

@@ -68,7 +68,7 @@ function setup(
 }
 
 /** The chat's messages (the live region repeats the last answer for screen readers). */
-const chatList = () => within(document.querySelector<HTMLElement>(".sa-assistant-scroll")!);
+const chatList = () => within(document.querySelector<HTMLElement>(".sa-quiet-scroll")!);
 
 const openChat = (user: ReturnType<typeof userEvent.setup>) =>
   user.click(screen.getByRole("button", { name: /chat with our shopping assistant/i }));
@@ -131,7 +131,7 @@ describe("the chat for screen readers and keyboards (UAE-G249)", () => {
   it("the message list is not live; one live region gets each finished answer once", async () => {
     const { user } = setup({ send: async () => answer("Here you are.") });
     await openChat(user);
-    const list = document.querySelector(".sa-assistant-scroll");
+    const list = document.querySelector(".sa-quiet-scroll");
     expect(list?.getAttribute("aria-live")).toBeNull();
     await user.type(await screen.findByLabelText("Your message"), "oud{enter}");
     const live = document.querySelector("[data-assistant-live]");
@@ -169,6 +169,62 @@ describe("the chat for screen readers and keyboards (UAE-G249)", () => {
       expect(dialog.contains(screen.getByLabelText("page search"))).toBe(false);
     } finally {
       window.matchMedia = before;
+    }
+  });
+
+  /** A phone-sized screen for one test; the page does not really navigate in the test. */
+  const onPhone = async (run: () => Promise<void>) => {
+    const before = window.matchMedia;
+    window.matchMedia = ((query: string) => ({
+      matches: query.includes("max-width"),
+      media: query,
+      addEventListener: () => undefined,
+      removeEventListener: () => undefined,
+    })) as unknown as typeof window.matchMedia;
+    const stay = (event: Event) => event.preventDefault();
+    document.addEventListener("click", stay);
+    try {
+      await run();
+    } finally {
+      document.removeEventListener("click", stay);
+      window.matchMedia = before;
+    }
+  };
+
+  it("on a phone, opening a page from the chat (a product link) closes the chat", async () => {
+    await onPhone(async () => {
+      const { user } = setup();
+      await openChat(user);
+      await user.type(await screen.findByLabelText("Your message"), "oud{enter}");
+      const link = await chatList().findByRole("link", { name: /view|oud malaki/i });
+      await user.click(link);
+      await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+    });
+  });
+
+  it("on a phone, a click inside the chat that is not a link leaves the chat open", async () => {
+    await onPhone(async () => {
+      const { user } = setup();
+      await openChat(user);
+      await user.type(await screen.findByLabelText("Your message"), "oud{enter}");
+      await chatList().findByText("Here you are.");
+      await user.click(chatList().getByText("Here you are."));
+      expect(screen.getByRole("dialog")).toBeInTheDocument();
+    });
+  });
+
+  it("on a computer, opening a page from the chat keeps the chat open beside it", async () => {
+    const stay = (event: Event) => event.preventDefault();
+    document.addEventListener("click", stay);
+    try {
+      const { user } = setup();
+      await openChat(user);
+      await user.type(await screen.findByLabelText("Your message"), "oud{enter}");
+      const link = await chatList().findByRole("link", { name: /view|oud malaki/i });
+      await user.click(link);
+      expect(screen.getByRole("dialog")).toBeInTheDocument();
+    } finally {
+      document.removeEventListener("click", stay);
     }
   });
 });

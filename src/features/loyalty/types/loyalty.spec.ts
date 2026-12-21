@@ -1,3 +1,4 @@
+import { inEnglish } from "@/test/inEnglish";
 import { describe, expect, it } from "vitest";
 import { readLoyaltyTransactions, readLoyaltyWallet } from "./loyalty";
 import { aed } from "@/test/money";
@@ -72,7 +73,7 @@ describe("loyalty wallet reader", () => {
     });
     expect(wallet.availability).toBe("DISABLED");
     expect(wallet.hasServerWallet).toBe(true);
-    expect(wallet.unavailableMessage).toBe(
+    expect(inEnglish(wallet.unavailableMessage)).toBe(
       "Rewards are currently unavailable for new earning or redemption in this market.",
     );
   });
@@ -87,8 +88,8 @@ describe("loyalty wallet reader", () => {
     const hidden = readLoyaltyWallet({
       wallet: { availablePoints: -20, debtLabel: "RECONCILIATION_ADJUSTMENT" },
     });
-    expect(shown.debtLabel).toBe("A previous reward adjustment is still open.");
-    expect(hidden.debtLabel).toBeNull();
+    expect(inEnglish(shown.debtLabel)).toBe("A previous reward adjustment is still open.");
+    expect(inEnglish(hidden.debtLabel)).toBeNull();
   });
 });
 
@@ -113,7 +114,7 @@ describe("birthday bonus (UAE-G659)", () => {
     const rows = readLoyaltyTransactions({
       items: [{ id: "b", type: "POINTS_BIRTHDAY_BONUS", state: "AVAILABLE", points: 200, direction: "IN" }],
     });
-    expect(rows[0]?.label).toBe("Birthday bonus");
+    expect(inEnglish(rows[0]?.label)).toBe("Birthday bonus");
   });
 });
 
@@ -177,7 +178,7 @@ describe("live backend contract", () => {
       reason: "LOYALTY_NOT_AVAILABLE",
     });
     expect(wallet.availability).toBe("DISABLED");
-    expect(wallet.unavailableMessage).toBe("Swiss Arabian Rewards is not currently available.");
+    expect(inEnglish(wallet.unavailableMessage)).toBe("Swiss Arabian Rewards is not currently available.");
     expect(wallet.availableValue).toBeNull();
   });
 
@@ -188,7 +189,7 @@ describe("live backend contract", () => {
       reason: "LOYALTY_NOT_AVAILABLE_IN_THIS_MARKET",
     });
     expect(wallet.availability).toBe("DISABLED");
-    expect(wallet.unavailableMessage).toBe(
+    expect(inEnglish(wallet.unavailableMessage)).toBe(
       "Swiss Arabian Rewards is not currently available in this market.",
     );
   });
@@ -200,7 +201,7 @@ describe("live backend contract", () => {
     });
     expect(wallet.debtPoints).toBe(40);
     expect(wallet.availablePoints).toBe(0);
-    expect(wallet.debtLabel).toBe(
+    expect(inEnglish(wallet.debtLabel)).toBe(
       "Future reward points will first be applied to this adjustment before becoming available.",
     );
   });
@@ -228,12 +229,12 @@ describe("live backend contract", () => {
     expect(rows).toHaveLength(1);
     expect(rows[0]).toMatchObject({
       id: "33ef73dc-3d42-4462-93e3-d340b616846a",
-      label: "Points adjustment",
+      label: { key: "loyalty.text.pointsAdjustment" },
       points: 5420,
       occurredAt: "2026-10-05T11:42:03.652Z",
     });
-    expect(rows[0]?.label).not.toBe("POINTS_ADJUSTMENT");
-    expect(rows[0]?.label).not.toBe("MANUAL_CREDIT");
+    expect(inEnglish(rows[0]?.label)).not.toBe("POINTS_ADJUSTMENT");
+    expect(inEnglish(rows[0]?.label)).not.toBe("MANUAL_CREDIT");
     expect(rows[0]?.detail).toBeNull();
   });
 
@@ -322,8 +323,8 @@ describe("live backend contract", () => {
     });
     expect(rows).toHaveLength(keys.length);
     for (const row of rows) {
-      expect(row.label).not.toMatch(/^[A-Z0-9_]+$/);
-      expect(row.label).not.toBe("Reward activity");
+      expect(inEnglish(row.label)).not.toMatch(/^[A-Z0-9_]+$/);
+      expect(inEnglish(row.label)).not.toBe("Reward activity");
     }
   });
 });
@@ -346,8 +347,8 @@ describe("loyalty transaction reader", () => {
         { id: "tx-2", type: "MANUAL_CREDIT", pointsDelta: 20 },
       ],
     });
-    expect(rows[0]).toMatchObject({ label: "Order earned", detail: "Order 10842", points: 150 });
-    expect(rows[1]?.label).toBe("Manual points credit");
-    expect(rows[1]?.label).not.toBe("MANUAL_CREDIT");
+    expect(rows[0]).toMatchObject({ label: { text: "Order earned" }, detail: "Order 10842", points: 150 });
+    expect(inEnglish(rows[1]?.label)).toBe("Manual points credit");
+    expect(inEnglish(rows[1]?.label)).not.toBe("MANUAL_CREDIT");
   });
 });

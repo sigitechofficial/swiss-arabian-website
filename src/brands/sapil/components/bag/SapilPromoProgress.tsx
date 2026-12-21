@@ -2,9 +2,10 @@
 
 import { GoalBasisNote } from "@/features/promotions/components/GoalBasisNote";
 import { useApplicablePromotions } from "@/features/promotions/hooks/useApplicablePromotions";
+import { hasGiftToChoose } from "@/features/promotions/utils/giftWithPurchase";
 import { usePromotionProgressTracking } from "@/features/promotions/hooks/usePromotionProgressTracking";
 import type { ProgressMark } from "@/features/promotions/types/promotions";
-import { compactProgressView, rewardFill } from "@/features/promotions/utils/progressView";
+import { compactProgressView, goalPrimary, railTrack, rewardFill } from "@/features/promotions/utils/progressView";
 import { cx } from "../../ui";
 import { useMarketCurrency } from "@/features/markets/hooks/useMarketCurrency";
 import { useSapilMoney } from "../commerce/shared";
@@ -19,7 +20,9 @@ export function SapilPromoProgress({ surface, className }: { surface: "drawer" |
   const { data } = useApplicablePromotions();
   const progress = data?.progress;
   usePromotionProgressTracking(progress, data?.promotions.context.zoneCode ?? null, surface);
-  const view = compactProgressView(progress);
+  // A gift still to choose is asked for by the bag's gift row; its offer is not a goal here as well.
+  const giftToChoose = hasGiftToChoose(data?.promotions);
+  const view = compactProgressView(progress, { giftToChoose });
   if (view.kind === "none") return null;
 
   if (view.kind === "saved") {
@@ -50,7 +53,7 @@ export function SapilPromoProgress({ surface, className }: { surface: "drawer" |
       {view.headline ? (
         <p className="text-[14px] font-[600] leading-[1.35] text-sapil-ink">
           {view.headline}
-          <GoalBasisNote line={progress?.primary} />
+          <GoalBasisNote line={goalPrimary(progress, { giftToChoose })} />
         </p>
       ) : null}
       {view.marks.length ? (
@@ -88,13 +91,19 @@ function Steps({ marks, rewards }: { marks: ProgressMark[]; rewards: boolean }) 
   const fill = rewards ? Math.max(0, Math.min(100, rewardFill(marks))) : null;
   const doneUpTo = marks.reduce((last, mark, index) => (mark.state === "complete" || mark.state === "current" ? index : last), -1);
   const plainFill = marks.length > 1 ? (Math.max(0, doneUpTo) / (marks.length - 1)) * 100 : 0;
+  const track = railTrack(marks.length);
   return (
     <div className="relative mt-[12px]">
-      <span aria-hidden="true" className="absolute top-[13px] inset-x-[12%] h-[2px] rounded-full bg-[rgba(255,255,255,.8)]" />
+      {/* Between the first and last circle centres, the same rule as Swiss Arabian's (R-L32). */}
       <span
         aria-hidden="true"
-        style={{ width: `${(fill ?? plainFill) * 0.76}%` }}
-        className="absolute top-[13px] start-[12%] h-[2px] rounded-full bg-sapil-accent [transition:width_.5s_var(--sapil-ease)]"
+        style={{ insetInlineStart: `${track.edge}%`, insetInlineEnd: `${track.edge}%` }}
+        className="absolute top-[13px] h-[2px] rounded-full bg-[rgba(255,255,255,.8)]"
+      />
+      <span
+        aria-hidden="true"
+        style={{ insetInlineStart: `${track.edge}%`, width: `${(track.span * (fill ?? plainFill)) / 100}%` }}
+        className="absolute top-[13px] h-[2px] rounded-full bg-sapil-accent [transition:width_.5s_var(--sapil-ease)]"
       />
       <ol className="relative flex list-none p-0 m-0">
         {marks.map((mark, index) => {

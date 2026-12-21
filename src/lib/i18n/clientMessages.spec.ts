@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import en from "@/messages/en.json";
 import { createTranslator, hasOwnText, loadClientMessages, loadMessages } from "./messages";
+import pendingList from "./translations-pending.json";
 
 describe("wording sent to the browser (UAE-G841)", () => {
   it("sends nothing for English: the browser has English in its bundle", async () => {
@@ -33,6 +34,11 @@ describe("hasOwnText with the browser's messages (user, 2026-12-15)", () => {
   it("another language has its own text only where it was translated", async () => {
     const sent = await loadClientMessages("ar");
     expect(hasOwnText("ar", sent, "promotions.qualify.freeShippingUnlocked")).toBe(true);
-    expect(hasOwnText("ar", sent, "promotions.qualify.freeMethodUnlocked")).toBe(false);
+    // A text still waiting for its translation (the owner's list) has no text of its own.
+    // The list may be empty once every text is translated (French site, 2026-12-20): then there is
+    // nothing waiting to check.
+    const waiting = pendingList.fr.site;
+    const french = await loadClientMessages("fr");
+    for (const key of waiting) expect(hasOwnText("fr", french, key), key).toBe(false);
   });
 });

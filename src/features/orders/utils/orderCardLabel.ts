@@ -6,10 +6,10 @@ import { cardSchemeName, maskedCardDigits } from "@/lib/format/cardScheme";
  * the order has no card details. `cardWord` names an unknown scheme ("Card").
  */
 export function orderCardLabel(
-  card: { brand: string | null; last4: string | null } | null | undefined,
+  card: { brand: string | null; brandName?: string | null; last4: string | null } | null | undefined,
   cardWord: string,
 ): string | null {
   const digits = maskedCardDigits(card?.last4);
   if (!card || !digits) return null;
-  return `${cardSchemeName(card.brand) ?? cardWord} ${digits}`;
+  return `${cardSchemeName(card.brand, card.brandName) ?? cardWord} ${digits}`;
 }

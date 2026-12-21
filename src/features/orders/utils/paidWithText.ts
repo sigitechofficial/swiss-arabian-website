@@ -62,3 +62,28 @@ export function orderPaidWithText(
   if ([...CARD_GATEWAYS].some((gateway) => codes.includes(gateway))) return t("subs.card.card");
   return titleCase(method.methodCode ?? method.providerCode ?? "") || "—";
 }
+
+/** The provider code of an order that gift cards and / or points paid in full (backend's settlement row). */
+const STORED_VALUE_PROVIDER = "platform_stored_value";
+
+/**
+ * How an order was paid, for its order page: an order that gift cards and / or reward points paid
+ * in full says so (QA 18 Dec: it read "Payment: Test payment", the method picked at checkout, which
+ * took nothing); any other order is named by its payment method.
+ */
+export function orderPaymentText(
+  order: {
+    selectedPaymentMethod?: OrderPaymentSummary | null;
+    totals?: { giftCardApplied?: string | null; loyaltyApplied?: string | null } | null;
+  },
+  t: Translator,
+  language: string | null,
+): string {
+  if (order.selectedPaymentMethod?.providerCode === STORED_VALUE_PROVIDER) {
+    const giftCard = Number(order.totals?.giftCardApplied ?? 0) > 0;
+    const points = Number(order.totals?.loyaltyApplied ?? 0) > 0;
+    if (giftCard && points) return t("checkout.confirmation.paidGiftCardAndPoints");
+    return points ? t("checkout.confirmation.paidPoints") : t("checkout.confirmation.paidGiftCard");
+  }
+  return orderPaidWithText(order.selectedPaymentMethod, t, language);
+}

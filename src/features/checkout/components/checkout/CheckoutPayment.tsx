@@ -4,9 +4,8 @@ import {
   PaymentFormLoading,
   PaymentLoadingSpinner,
   PaymentOptionsLoading,
-  type PaymentFormLoadingKind,
 } from "../PaymentFormLoading";
-import { useCallback, useEffect, useState } from "react";
+import { useState } from "react";
 
 import { CheckoutNoOptions } from "./CheckoutNoOptions";
 import { useFailureToast } from "@/components/ui/Toaster";
@@ -30,8 +29,10 @@ import { TabbyCheckoutCard } from "./TabbyCheckoutCard";
 import type { TabbyPrescore } from "../../hooks/useTabbyPrescore";
 import type { TabbyLang } from "../../utils/tabby";
 import { usePaymentOptions } from "../../hooks/usePaymentOptions";
+import { usePaymentFormWait } from "../../hooks/usePaymentFormWait";
+import type { CardFormIssue } from "../../utils/cardFormIssue";
 import type { PayMark } from "../../utils/paymentOptions";
-import { cardBrandName } from "../../utils/acceptedCards";
+import { PaymentBadge } from "@/components/payments/PaymentBadge";
 import { TabbyLogo } from "@/components/payments/TabbyLogo";
 import { TamaraCheckoutCard } from "./TamaraCheckoutCard";
 import type { TamaraPrecheck } from "../../hooks/useTamaraPrecheck";
@@ -62,6 +63,8 @@ type CheckoutPaymentProps = {
   inlinePayment?: InlinePaymentSession | null;
   /** The card form could not be opened: show that and a way to try again (QA-2). */
   inlineFormFailed?: boolean;
+  /** Why it could not be opened (the words shown); null = no reason known. */
+  inlineFormIssue?: CardFormIssue | null;
   onRetryInlineForm?: () => void;
   onPayNow?: () => void;
   shopperEmail?: string;
@@ -91,6 +94,7 @@ export function CheckoutPayment({
   currency,
   inlinePayment = null,
   inlineFormFailed = false,
+  inlineFormIssue = null,
   onRetryInlineForm,
   onPayNow = () => undefined,
   shopperEmail,
@@ -103,7 +107,6 @@ export function CheckoutPayment({
   const t = useShopCopy();
   // U115: a failed action is also a toast (the line on the page stays).
   useFailureToast(errorMsg, { inline: true });
-  const formWait = usePaymentFormWait();
   const { covered, groups, activeKey, activeRow, selectedOpensHere, formReady, hideSubmit, pick, payNow } =
     usePaymentOptions({
       methods,
@@ -117,6 +120,11 @@ export function CheckoutPayment({
       tabbyLang,
       tamaraPrecheck,
     });
+  // The chosen option's form, timed while it has not come (one shared rule, both brands).
+  const [waitRound, setWaitRound] = useState(0);
+  const formOverLimit = usePaymentFormWait(
+    activeRow?.surface && !(formReady(activeRow) && inlinePayment) ? `${activeRow.key}|${waitRound}` : null,
+  );
   // Widget key: the method's own (backend `metadata.tamara.publicKey`), else the address's promo key.
   const tamaraSiteKey = useSiteIntegrations().paymentPromos.tamara?.publicKey ?? "";
 
@@ -190,16 +198,22 @@ export function CheckoutPayment({
                                   phone={shopperPhone}
                                   country={countryCode}
                                 />
-                              ) : (inlineFormFailed && !inlinePayment) || formWait.overLimit(row.key) ? (
+                              ) : (inlineFormFailed && !inlinePayment) || formOverLimit ? (
                                 <div className="flex flex-col items-start gap-2" role="alert">
-                                  <p className={payMockNote}>{t("checkout.pay.cardFormFailed")}</p>
+                                  <p className={payMockNote}>
+                                    {t(
+                                      inlineFormIssue?.kind === "unavailable"
+                                        ? "checkout.pay.cardUnavailable"
+                                        : "checkout.pay.cardFormFailed",
+                                    )}
+                                  </p>
                                   <button
                                     type="button"
                                     className="text-label underline underline-offset-4"
                                     // Ask for the form again, and send the choice again: the wait
                                     // can be for the server to take the chosen method (QA-55).
                                     onClick={() => {
-                                      formWait.restart();
+                                      setWaitRound((value) => value + 1);
                                       onRetryInlineForm?.();
                                       if (row.zoneId) void onSelect(row.zoneId);
                                     }}
@@ -208,11 +222,9 @@ export function CheckoutPayment({
                                   </button>
                                 </div>
                               ) : (
-                                <FormWaitNote
-                                  wait={formWait}
-                                  rowKey={row.key}
+                                <PaymentFormLoading
                                   kind={row.surface}
-                                  text={
+                                  label={
                                     row.surface === "apple_pay" || row.surface === "google_pay"
                                       ? t("checkout.pay.loadingWallet", { wallet: row.title })
                                       : t("checkout.pay.loadingCardForm")
@@ -373,90 +385,18 @@ export function WalletMark({ kind }: { kind: "apple" | "google" }) {
 /**
  * The method's cards as chips, from tablets (D218: the market's own list, set in the admin). On
  * phones the option's own line already names them ("Visa, Mastercard, Amex"), and chips beside the
- * radio squeezed "Credit or debit card" onto two lines (QA-40 follow-up). Visa, Mastercard and Amex
- * have their marks; other schemes show their name in the same chip.
+ * radio squeezed "Credit or debit card" onto two lines (QA-40 follow-up). The badges
+ * are the footer's (PaymentBadge).
  */
 function BrandMarks({ marks }: { marks: PayMark[] }) {
   if (!marks.length) return null;
   return (
     <span className="flex max-w-[50%] shrink-0 flex-wrap items-center justify-end gap-1 max-[767px]:hidden" aria-hidden="true">
       {marks.map((code) => (
-        <BrandMark key={code} code={code} />
+        <PaymentBadge key={code} code={code} decorative className="h-5" />
       ))}
     </span>
   );
 }
 
-function BrandMark({ code }: { code: string }) {
-  if (code === "VISA") {
-    return (
-      <span className="grid h-5 min-w-8 place-items-center rounded-[3px] border border-[#1a1f71] bg-white px-1 text-caption font-bold tracking-wide text-[#1a1f71]">VISA</span>
-    );
-  }
-  if (code === "MASTERCARD") {
-    return (
-      <span className="grid h-5 w-7 place-items-center rounded-[3px] border border-[#e4e0d8] bg-white">
-        <svg width="16" height="10" viewBox="0 0 16 10">
-          <circle cx="6" cy="5" r="4" fill="#eb001b" />
-          <circle cx="10" cy="5" r="4" fill="#f79e1b" />
-          <path d="M8 2.2a4 4 0 0 1 0 5.6 4 4 0 0 1 0-5.6z" fill="#ff5f00" />
-        </svg>
-      </span>
-    );
-  }
-  if (code === "AMEX") {
-    return (
-      <span className="grid h-5 min-w-8 place-items-center rounded-[3px] border border-[#2e77bc] bg-white px-1 text-caption font-bold tracking-wide text-[#2e77bc]">AMEX</span>
-    );
-  }
-  return (
-    <span className="grid h-5 min-w-8 place-items-center rounded-[3px] border border-[var(--line)] bg-white px-1 text-caption font-semibold text-[var(--ink-2)]" dir="ltr">
-      {cardBrandName(code)}
-    </span>
-  );
-}
-
-/** How long a chosen way to pay may take to show its form before the shopper is offered a retry. */
-export const PAYMENT_FORM_WAIT_LIMIT_MS = 12000;
-
-/**
- * Times the wait for a chosen option's card or wallet form. A form that never came (the server not
- * taking the choice, a provider that never answered) showed "Loading…" for good (QA-55).
- */
-function usePaymentFormWait() {
-  const [late, setLate] = useState<string | null>(null);
-  const [round, setRound] = useState(0);
-  const markLate = useCallback((rowKey: string, at: number) => setLate(`${rowKey}|${at}`), []);
-  const restart = useCallback(() => {
-    setLate(null);
-    setRound((value) => value + 1);
-  }, []);
-  return {
-    overLimit: (rowKey: string) => late === `${rowKey}|${round}`,
-    restart,
-    markLate,
-    round,
-  };
-}
-
-/** The "Loading…" line while a form is on its way; past the limit the panel offers a retry. */
-function FormWaitNote({
-  wait,
-  rowKey,
-  kind,
-  text,
-}: {
-  wait: ReturnType<typeof usePaymentFormWait>;
-  rowKey: string;
-  /** What is coming: the card form, or the wallet's button (C120: its shape shows meanwhile). */
-  kind: PaymentFormLoadingKind;
-  text: string;
-}) {
-  const { markLate, round } = wait;
-  useEffect(() => {
-    const timer = window.setTimeout(() => markLate(rowKey, round), PAYMENT_FORM_WAIT_LIMIT_MS);
-    return () => window.clearTimeout(timer);
-  }, [markLate, rowKey, round]);
-  return <PaymentFormLoading kind={kind} label={text} />;
-}
 

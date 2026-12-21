@@ -1,6 +1,14 @@
 "use client";
 
-import { useId, useRef, type ReactNode, type Ref, type TouchEvent } from "react";
+import {
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  type ReactNode,
+  type Ref,
+  type TouchEvent,
+} from "react";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import { ModalDialog } from "./ModalDialog";
 
@@ -42,6 +50,7 @@ export function BottomSheet({
   const t = useShopCopy();
   const titleId = useId();
   const startY = useRef<number | null>(null);
+  const entered = useSheetEntered(open);
   // A bare sheet focuses its own panel when it opens; a titled one hands the panel to `panelRef`.
   const ownPanel = useRef<HTMLDivElement | null>(null);
   // A downward swipe closes the sheet: on the grab handle, or on a bare sheet's close row.
@@ -70,7 +79,7 @@ export function BottomSheet({
       className="z-[1300]"
     >
       <div
-        className="absolute inset-0 bg-[var(--brand-overlay-scrim)] transition-opacity duration-200 starting:opacity-0 motion-reduce:transition-none"
+        className={`absolute inset-0 bg-[var(--brand-overlay-scrim)] transition-opacity duration-300 motion-reduce:transition-none ${entered ? "opacity-100" : "opacity-0"}`}
         aria-hidden="true"
         onClick={onClose}
       />
@@ -80,33 +89,52 @@ export function BottomSheet({
         // Its own ink on its own surface (the brand's: cream on Swiss Arabian, paper on Sapil): the
         // sheet opens inside whatever control asked for it (the copper top bar's light text made the
         // "Ship to" sheet's title faint), so it inherits no colour.
-        className="absolute inset-x-0 bottom-0 flex max-h-[min(85vh,640px)] outline-none flex-col overflow-hidden rounded-t-[var(--brand-panel-radius)] border border-b-0 border-[var(--brand-line)] bg-[var(--brand-surface)] text-brand-ink shadow-[var(--brand-shadow-overlay)] transition-transform duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] starting:translate-y-full motion-reduce:transition-none"
+        className={`absolute inset-x-0 bottom-0 flex max-h-[min(85vh,640px)] outline-none flex-col overflow-hidden rounded-t-[var(--brand-panel-radius)] border border-b-0 border-[var(--brand-line)] bg-[var(--brand-surface)] text-brand-ink shadow-[var(--brand-shadow-overlay)] transition-transform duration-[420ms] ease-[cubic-bezier(0.32,0.72,0,1)] will-change-transform motion-reduce:transition-none ${entered ? "translate-y-0" : "translate-y-full"}`}
       >
         {bare ? (
           // Its own row above the content, so the close never sits on the content's heading. No
           // grab handle: the close is the one visible way out (a swipe down on this row still
           // closes). A light × on a 44px touch target, not a bordered disc.
-          <div className="flex shrink-0 justify-end px-2 pt-2" {...swipe} data-sheet-close-row>
+          <div
+            className="flex shrink-0 justify-end px-2 pt-2"
+            {...swipe}
+            data-sheet-close-row
+          >
             <button
               type="button"
               className="inline-flex size-11 cursor-pointer items-center justify-center rounded-full border-0 bg-transparent p-0 text-[var(--brand-ink)] transition-colors hover:bg-[color-mix(in_srgb,var(--brand-ink)_8%,transparent)] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[var(--brand-accent)]"
               aria-label={t("ui.sheet.close")}
               onClick={onClose}
             >
-              <svg viewBox="0 0 20 20" className="size-4" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
+              <svg
+                viewBox="0 0 20 20"
+                className="size-4"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.6"
+                aria-hidden="true"
+              >
                 <path d="M5 5l10 10M15 5L5 15" />
               </svg>
             </button>
           </div>
         ) : (
           /* Grab handle: a downward swipe on it closes the sheet. */
-          <div className="flex shrink-0 justify-center pt-2 pb-1" aria-hidden="true" {...swipe}>
+          <div
+            className="flex shrink-0 justify-center pt-2 pb-1"
+            aria-hidden="true"
+            {...swipe}
+          >
             <span className="h-1.5 w-10 rounded-full bg-[color-mix(in_srgb,var(--brand-ink)_22%,transparent)]" />
           </div>
         )}
         {bare ? null : (
           <div className="flex shrink-0 items-center justify-between gap-3 border-b border-[var(--brand-line)] px-5 pt-1 pb-[0.85rem]">
-            <p id={titleId} dir="auto" className="m-0 font-[family-name:var(--brand-font-heading,var(--font-display))] text-title-sm font-medium">
+            <p
+              id={titleId}
+              dir="auto"
+              className="m-0 font-[family-name:var(--brand-font-heading,var(--font-display))] text-title-sm font-medium"
+            >
               {title}
             </p>
             <button
@@ -115,7 +143,14 @@ export function BottomSheet({
               aria-label={t("ui.sheet.close")}
               onClick={onClose}
             >
-              <svg viewBox="0 0 20 20" className="size-[18px]" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+              <svg
+                viewBox="0 0 20 20"
+                className="size-[18px]"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.8"
+                aria-hidden="true"
+              >
                 <path d="M5 5l10 10M15 5L5 15" />
               </svg>
             </button>
@@ -130,4 +165,27 @@ export function BottomSheet({
       </div>
     </ModalDialog>
   );
+}
+
+/**
+ * True once an open sheet has been painted where it starts (below the screen): only then does it
+ * slide up. Started as it mounted, the slide ran while the page was still busy opening it (focus,
+ * scroll lock, its content), so the first frame drawn was already halfway up and the next one at
+ * the top: a jump, not a slide (owner, 2026-12-21: "why bottom sheets have jerky movement?").
+ */
+export function useSheetEntered(open: boolean): boolean {
+  const [entered, setEntered] = useState(false);
+  useEffect(() => {
+    if (!open) return;
+    let second = 0;
+    const first = requestAnimationFrame(() => {
+      second = requestAnimationFrame(() => setEntered(true));
+    });
+    return () => {
+      cancelAnimationFrame(first);
+      cancelAnimationFrame(second);
+      setEntered(false);
+    };
+  }, [open]);
+  return entered;
 }

@@ -1,4 +1,4 @@
-import Image from "next/image";
+import { MediaImage } from "@/components/ui/MediaImage";
 import { LocaleLink } from "@/lib/i18n/LocaleLink";
 import { routeTranslator } from "@/lib/i18n/routeLocale";
 
@@ -7,6 +7,7 @@ type RelatedItem = {
   title: string;
   excerpt: string;
   image: string;
+  imageAlt?: string;
 };
 
 /** Figma related grid — You may also like (server component). */
@@ -29,15 +30,14 @@ export async function BlogRelatedArticles({ items }: { items: RelatedItem[] }) {
             href={`/blog/${item.slug}`}
             className="group flex flex-col"
           >
-            <div className="relative aspect-[381/253] w-full overflow-hidden">
-              <Image
+            <div className="relative aspect-[381/253] w-full overflow-hidden bg-sa-surface">
+              {item.image ? <MediaImage
                 src={item.image}
                 alt=""
                 fill
-                quality={90}
-                className="object-cover transition-transform duration-500 group-hover:scale-[1.02]"
+                className="object-contain transition-transform duration-500 group-hover:scale-[1.02]"
                 sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 381px"
-              />
+              /> : null}
             </div>
             <h3 className="mt-4 font-sans text-body-lg font-semibold leading-[1.35] text-sa-primary transition-opacity group-hover:opacity-80 sm:text-title-sm">
               {item.title}

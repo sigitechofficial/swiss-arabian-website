@@ -92,6 +92,46 @@ describe("useBag", () => {
     expect(result.current.amountDue).toBe(140);
     expect(result.current.subtotal).toBe(150);
   });
+
+  it("shows the order's total, not 0.00, when a gift card pays the order (2026-12-21)", () => {
+    useCartStore.setState({
+      totals: {
+        subtotal: 460,
+        total: 460,
+        discount: 0,
+        shipping: 0,
+        tax: 0,
+        amountPayable: 0,
+        currency: "AED",
+        itemCount: 3,
+        totalQty: 3,
+      },
+      promotions: {
+        giftCards: [{ maskedCode: "••••JZNR", appliedAmount: "460.00", currency: "AED" }],
+      } as never,
+    });
+    const { result } = renderHook(() => useBag(), { wrapper });
+    expect(result.current.amountDue).toBe(460);
+  });
+
+  it("shows the order's total when points pay part of it", () => {
+    useCartStore.setState({
+      totals: {
+        subtotal: 300,
+        total: 300,
+        discount: 0,
+        shipping: 0,
+        tax: 0,
+        amountPayable: 250,
+        currency: "AED",
+        itemCount: 1,
+        totalQty: 1,
+      },
+      loyaltyRedemption: { appliedPoints: 500 } as never,
+    });
+    const { result } = renderHook(() => useBag(), { wrapper });
+    expect(result.current.amountDue).toBe(300);
+  });
 });
 
 describe("bundleTags", () => {

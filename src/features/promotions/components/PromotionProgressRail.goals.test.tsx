@@ -15,6 +15,8 @@ const api = vi.hoisted(() => ({ data: null as unknown }));
 vi.mock("../hooks/useApplicablePromotions", () => ({
   useApplicablePromotions: () => ({ data: api.data }),
 }));
+const gifts = vi.hoisted(() => ({ views: [] as unknown[] }));
+vi.mock("../hooks/useGiftAwards", () => ({ useGiftAwards: () => ({ awards: [], catalog: new Map(), views: gifts.views }) }));
 const discovery = vi.hoisted(() => ({ data: null as unknown }));
 vi.mock("../hooks/usePromotionDiscovery", () => ({
   usePromotionDiscovery: () => ({ data: discovery.data }),
@@ -69,6 +71,137 @@ afterEach(() => {
   cleanup();
   api.data = null;
   discovery.data = null;
+  gifts.views = [];
+});
+
+describe("free delivery with no offer in progress (owner 2026-12-17: the look changed)", () => {
+  it.each(["drawer", "cart", "checkout"] as const)("%s: keeps the Delivery line, never the old boxed bar", (surface) => {
+    api.data = readApplicablePromotions({ offers: [], freeDelivery: inProgress, progress: null });
+    const { container } = show(surface);
+    expect(screen.getByText("Delivery")).toBeInTheDocument();
+    expect(screen.getByRole("progressbar")).toBeInTheDocument();
+    expect(container.innerHTML).not.toContain("border-[var(--line)] bg-white");
+  });
+
+  it("draws nothing at all when there is nothing to say, so the bag's card hides", () => {
+    api.data = readApplicablePromotions({ offers: [], freeDelivery: null, progress: null });
+    expect(show("cart").container.innerHTML).toBe("");
+  });
+});
+
+describe("the free gift line (owner 2026-12-17: drawn like Delivery; the shopper can choose)", () => {
+  const withGift = () =>
+    readApplicablePromotions({
+      offers: [],
+      freeDelivery: null,
+      progress: {
+        primary: null,
+        primaryProgress: null,
+        unlockedSummary: null,
+        unlocked: [{ campaignCode: "GWP", mechanic: "GWP", message: "Free gift unlocked" }],
+        secondary: [],
+        marks: [],
+      },
+    });
+  const awarded = (change: (() => void) | null) => ({ kind: "awarded", key: "g", gifts: [{ title: "Mini Oud" }], change });
+
+  it("names the gift under its kind, with nothing to press when the gift is added automatically", () => {
+    api.data = withGift();
+    gifts.views = [awarded(null)];
+    show("cart");
+    expect(screen.getByText("Gift")).toBeInTheDocument();
+    expect(screen.getByText("Free gift unlocked: Mini Oud")).toBeInTheDocument();
+    expect(screen.queryByRole("button")).toBeNull();
+  });
+
+  it("opens the gift choices when the shopper has to choose", () => {
+    const open = vi.fn();
+    api.data = withGift();
+    gifts.views = [{ kind: "choose", key: "g", open }];
+    show("drawer");
+    expect(screen.getByText("A free gift is waiting")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Choose your free gift" }));
+    expect(open).toHaveBeenCalledTimes(1);
+  });
+
+  // UAE-G1179 (owner 2026-12-19): "Change gift" showed here and on the gift's row; the row keeps it.
+  it.each(["drawer", "cart"] as const)("%s: a chosen gift is named here and changed from its own row only", (surface) => {
+    api.data = withGift();
+    gifts.views = [awarded(vi.fn())];
+    show(surface);
+    expect(screen.getByText("Free gift unlocked: Mini Oud")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Change gift" })).toBeNull();
+    expect(screen.queryByRole("button")).toBeNull();
+  });
+
+  it("keeps an unchosen gift on the bag when nothing else is in progress", () => {
+    api.data = readApplicablePromotions({
+      offers: [],
+      freeDelivery: null,
+      progress: { primary: null, primaryProgress: null, unlockedSummary: null, unlocked: [], secondary: [{ campaignCode: "GWP", mechanic: "GWP", message: "Choose your gift" }], marks: [] },
+    });
+    gifts.views = [{ kind: "choose", key: "g", open: vi.fn() }];
+    show("cart");
+    expect(screen.getByRole("button", { name: "Choose your free gift" })).toBeInTheDocument();
+    expect(screen.queryByText(/more way/)).toBeNull();
+  });
+
+  // Owner 2026-12-19 (SA dev bag): one gift to choose showed three prompts — this line, the gift
+  // offer's own goal ("Free gift · Choose your free gift.") and the box under the items.
+  // Checkout too (owner 2026-12-20: checkout still drew the old box for a gift to choose).
+  it.each(["drawer", "cart", "checkout"] as const)("%s: a gift to choose is asked for once, never again as its offer's goal", (surface) => {
+    api.data = readApplicablePromotions({
+      offers: [],
+      freeDelivery: inProgress,
+      progress: {
+        primary: { campaignCode: "GWP_CHOICE", mechanic: "GWP", message: "Choose your free gift." },
+        primaryProgress: null,
+        unlockedSummary: null,
+        unlocked: [],
+        secondary: [],
+        marks: [],
+      },
+    });
+    gifts.views = [{ kind: "choose", key: "g", open: vi.fn() }];
+    show(surface);
+    expect(screen.getAllByText(/choose your free gift/i)).toHaveLength(1);
+    expect(screen.getAllByRole("button", { name: "Choose your free gift" })).toHaveLength(1);
+    expect(screen.getAllByText("Gift")).toHaveLength(1);
+    expect(screen.getByText("Delivery")).toBeInTheDocument();
+  });
+
+  it("asks for a gift to choose even when no offer is in progress", () => {
+    api.data = readApplicablePromotions({ offers: [], freeDelivery: inProgress, progress: null });
+    gifts.views = [{ kind: "choose", key: "g", open: vi.fn() }];
+    show("drawer");
+    expect(screen.getByRole("button", { name: "Choose your free gift" })).toBeInTheDocument();
+    expect(screen.getByText("Delivery")).toBeInTheDocument();
+  });
+
+  it("keeps the gift offer's goal while the gift is still to be earned", () => {
+    api.data = readApplicablePromotions({
+      offers: [],
+      freeDelivery: null,
+      progress: {
+        primary: { campaignCode: "GWP_250", mechanic: "GWP", message: "Add \u2066\u20c310.00\u2069 more to unlock Free Gift" },
+        primaryProgress: 96,
+        unlockedSummary: null,
+        unlocked: [],
+        secondary: [],
+        marks: [],
+      },
+    });
+    show("drawer");
+    expect(screen.getByText(/more to unlock Free Gift/)).toBeInTheDocument();
+  });
+
+  it("only names the gift at checkout: choosing stays on the bag", () => {
+    api.data = withGift();
+    gifts.views = [awarded(vi.fn())];
+    show("checkout");
+    expect(screen.getByText("Free gift unlocked: Mini Oud")).toBeInTheDocument();
+    expect(screen.queryByRole("button")).toBeNull();
+  });
 });
 
 describe("bag goals (owner 2026-12-13: free delivery line missing, offer line lifeless)", () => {
@@ -127,6 +260,20 @@ describe("bag goals (owner 2026-12-13: free delivery line missing, offer line li
     api.data = data;
     const { container } = show("drawer");
     expect(container.querySelector("a[data-goal=GWP_250]")?.getAttribute("href")).toBe("/~URD1/products?offer=HOME%2050");
+  });
+
+  it("a spend ladder has its own kind above its steps, never a bare sentence under delivery (owner 2026-12-17)", () => {
+    const data = bag(inProgress) as { progress: { primary: Record<string, unknown>; marks: unknown[] } };
+    data.progress.primary = { ...data.progress.primary, campaignCode: "LADDER", rewardType: "PERCENTAGE", message: "Spend \u2066\u20c3175.50\u2069 more to unlock 5% off" };
+    data.progress.marks = [
+      { label: "5% off", detail: "200", state: "current", rewardType: "PERCENTAGE", threshold: "200" },
+      { label: "10% off", detail: "400", state: "next", rewardType: "PERCENTAGE", threshold: "400" },
+    ];
+    api.data = data;
+    show("cart");
+    expect(screen.getByText("Spend & save")).toBeInTheDocument();
+    expect(screen.getByText("\u2066\u20c3175.50\u2069").tagName).toBe("STRONG");
+    expect(screen.getByLabelText(/^5% off/)).toHaveAttribute("aria-current", "step");
   });
 
   it("no free-delivery goal in the market: only the offer goals", () => {

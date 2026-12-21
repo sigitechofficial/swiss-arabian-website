@@ -1,11 +1,5 @@
 import type { StoreSchema } from "@/lib/api/storeApi";
-import type { PaidWithSummary } from "@/features/orders/utils/paidWithText";
-import type { OrderAppliedOffer } from "@/features/promotions/components/OrderAppliedOffers";
-import type { PromotionSnapshotV1 } from "@/features/promotions/types/promotions";
-import type { CustomerOrderState } from "@/features/orders/utils/orderStatus";
-import type { OrderSubscriptionLink } from "@/features/orders/utils/subscriptionBox";
 import { apiGet, apiPost } from "@/lib/api/apiClient";
-import type { StorefrontTaxDisplay } from "@/features/cart/types/cart";
 import { resolveStorefrontContext } from "@/lib/storefront/context";
 import type { OrderTrackingTimeline } from "@/features/tracking/api/orderTracking.service";
 
@@ -21,165 +15,32 @@ export type OrderSummaryApi = StoreSchema<"StorefrontCustomerOrderSummaryDto">;
 export type PaginatedOrdersResponse = StoreSchema<"StorefrontPaginatedOrdersDto">;
 
 /** Shipment event as embedded in the account order detail (newest first). */
-export interface ShipmentDetailEvent {
-  status: string;
-  description: string | null;
-  occurredAt: string;
-}
+/*
+ * The order page answer (`/storefront/customer/orders/{orderId}`) is read from the backend's
+ * published types (second verification J7), never kept by hand.
+ */
+export type ShipmentDetailEvent = StoreSchema<"StorefrontOrderShipmentEventDto">;
 
-export interface ShipmentDetail {
-  shipmentId: string;
-  status: string;
-  trackingNumber: string | null;
-  trackingUrl: string | null;
-  deliveredAt: string | null;
-  events: ShipmentDetailEvent[];
-}
+export type ShipmentDetail = StoreSchema<"StorefrontOrderShipmentDto">;
 
 /** Why online cancel is unavailable (the order's after-sales policy or the clock). */
-export type CancellationBlockedCode =
-  | "ALREADY_CANCELLED"
-  | "NOT_ELIGIBLE"
-  | "SHIPMENT_EXISTS"
-  | "CUSTOMER_CANCEL_DISABLED"
-  | "FULFILLMENT_STARTED"
-  | "WINDOW_NOT_STARTED"
-  | "WINDOW_CLOSED";
+export type CancellationBlockedCode = StoreSchema<"StorefrontCancellationBlockedCode">;
 
-export interface CancellationWindow {
-  isInsideWindow: boolean;
-  /** The customer may cancel online now. */
-  canCancel: boolean;
-  /** …and may cancel some items only. Older backends omit it. */
-  canCancelItems?: boolean;
-  remainingSeconds: number | null;
-  endsAt: string | null;
-  /** Older backends omit these. */
-  blockedCode?: CancellationBlockedCode | null;
-  reason?: string | null;
-}
+export type CancellationWindow = StoreSchema<"StorefrontCancellationWindowDto">;
 
 /** Customer state of one refund (backend maps its internal statuses). */
-export type CustomerRefundState =
-  | "processing"
-  | "waiting_for_review"
-  /** Our team sends it by hand; the customer has nothing to do. Older backends never send it. */
-  | "manual_payout"
-  | "completed"
-  | "not_approved"
-  | "cancelled";
+export type CustomerRefundState = StoreSchema<"StorefrontRefundState">;
 
-/** `card` is the original online payment; label it by `cardLast4` when present. */
-/** `original_order`: exchange credit, refunded to how the original order was paid. */
-export type CustomerRefundPartType =
-  | "card"
-  | "gift_card"
-  | "points"
-  | "cash_on_delivery"
-  | "original_order";
-export type CustomerRefundPartState = "pending" | "done";
+/** `card` is the original online payment; `original_order`: exchange credit, back to how the original order was paid. */
+export type CustomerRefundPartType = StoreSchema<"StorefrontRefundPartType">;
+export type CustomerRefundPartState = StoreSchema<"StorefrontRefundPartState">;
 
 /** One tender leg of a refund: where that share of the money goes back. */
-export interface CustomerRefundPartApi {
-  type: CustomerRefundPartType;
-  /** Backend label in the order's language. The page builds its own from the fields. */
-  label: string;
-  amount: string;
-  currency: string;
-  points: string | null;
-  cardLast4: string | null;
-  giftCardMaskedCode: string | null;
-  state: CustomerRefundPartState;
-}
+export type CustomerRefundPartApi = StoreSchema<"StorefrontCustomerRefundPartDto">;
 
-export interface CustomerRefundApi {
-  refundId: string;
-  refundNumber: string;
-  state: CustomerRefundState;
-  requestedAmount: string;
-  refundedAmount: string;
-  currency: string;
-  requestedAt: string;
-  completedAt: string | null;
-  parts: CustomerRefundPartApi[];
-}
+export type CustomerRefundApi = StoreSchema<"StorefrontCustomerRefundDto">;
 
-export interface CustomerOrderDetailResponse {
-  order: {
-    orderId: string;
-    orderNumber: string | null;
-    /** The number to show: the Shopify number for orders from the old store, else orderNumber (UAE-G191). */
-    displayNumber?: string | null;
-    /**
-     * Deprecated old status fields: no screen reads them (P8-V7); passed through only because the
-     * generated tracking summary still lists them. They go with the API fields in P8 stage 4.
-     */
-    status: string;
-    paymentStatus: OrderPaymentStatus;
-    fulfillmentStatus: string;
-    /** Where the order is for its customer, its parcels included, as the server decides it (UAE-G460). */
-    customerState: CustomerOrderState;
-    currency: string;
-    createdAt: string;
-    customer: { customerId: string | null; email: string | null; fullName: string | null; isGuest: boolean };
-    lines: {
-      orderLineId: string;
-      lineNumber: number;
-      sku: string;
-      productName: string | null;
-      variantName: string | null;
-      quantity: string;
-      unitPrice: string;
-      lineTotal: string;
-      currencyCode: string;
-      imageUrl?: string | null;
-      /** A free gift (gift with purchase). Older backends omit it. */
-      isGift?: boolean;
-      giftOfferLabel?: string | null;
-      /** Units the customer cancelled before shipping. Older backends omit it. */
-      cancelled?: boolean;
-    }[];
-    addresses: {
-      addressType: string;
-      fullName: string | null;
-      address1: string | null;
-      city: string | null;
-      countryCode: string | null;
-      postalCode: string | null;
-    }[];
-    totals: { subtotal: string; discount: string; shipping: string; tax: string; total: string };
-    /** The tax the order was priced with: label in every language, inclusive or added (UAE-G451). */
-    taxDisplay: StorefrontTaxDisplay;
-    /** The offers the order got, named as when it was placed (QA-97). Older backends omit it. */
-    appliedOffers?: OrderAppliedOffer[];
-    /**
-     * The order's offers per line in the bag's shape (lines keyed by orderLineId), frozen when it
-     * was placed: an order line shows the bag's offer tags, bundle pill and offer price.
-     * Older backends omit it.
-     */
-    promotions?: PromotionSnapshotV1 | null;
-    /** Legacy location of refund records; current backends send top-level `refunds`. */
-    refunds?: unknown;
-    selectedPaymentMethod: {
-      providerCode: string | null;
-      methodCode: string | null;
-      displayName?: string | null;
-      displayNames?: Readonly<Record<string, string>> | null;
-      /** The card that paid (scheme code, last four digits), when known. */
-      card?: { brand: string | null; last4: string | null } | null;
-      /** D201: how the order was paid, worded for shoppers; never the gateway. */
-      paidWith?: PaidWithSummary | null;
-    } | null;
-    selectedDeliveryMethod: { partnerCode: string | null; methodCode: string | null } | null;
-    timeline: { eventType: string; title: string | null; occurredAt: string }[];
-    shipments: ShipmentDetail[];
-  };
-  cancellationWindow: CancellationWindow | null;
-  /** D51: the subscription this order is a box of (absent or null for shop orders). */
-  subscription?: OrderSubscriptionLink | null;
-  /** The order's refunds, newest first. Older backends omit this. */
-  refunds?: CustomerRefundApi[];
-}
+export type CustomerOrderDetailResponse = StoreSchema<"StorefrontCustomerOrderDetailDto">;
 
 export interface CancelOrderResponse {
   orderId: string;
@@ -305,21 +166,20 @@ export async function cancelOrderItems(
 ): Promise<CancelOrderResponse> {
   return apiPost<CancelOrderResponse>(
     `/storefront/customer/orders/${orderId}/cancel?${withMarket(new URLSearchParams()).toString()}`,
-    { reason: "Customer cancelled some items", items, idempotencyKey },
+    // No reason text: the backend records its own staff reason (never shopper-language English).
+    { items, idempotencyKey },
   );
 }
 
 /**
  * POST /storefront/customer/orders/:orderId/cancel
- * JWT required. Only call when cancellationWindow.canCancel === true.
+ * JWT required. Only call when cancellationWindow.canCancel === true. The backend records the
+ * staff reason itself, so the website sends none.
  */
-export async function cancelOrder(
-  orderId: string,
-  reason = "Customer request",
-): Promise<CancelOrderResponse> {
+export async function cancelOrder(orderId: string): Promise<CancelOrderResponse> {
   return apiPost<CancelOrderResponse>(
     `/storefront/customer/orders/${orderId}/cancel?${withMarket(new URLSearchParams()).toString()}`,
-    { reason, idempotencyKey: `cancel-${orderId}` },
+    { idempotencyKey: `cancel-${orderId}` },
   );
 }
 

@@ -1,7 +1,8 @@
 "use client";
 
-import { useSavingsTotal } from "@/features/promotions/hooks/useGiftAwards";
-import { offersCoverDiscount } from "@/features/promotions/utils/moneySummaryRows";
+import { useGiftAwards, useSavingsTotal } from "@/features/promotions/hooks/useGiftAwards";
+import { GiftGoal } from "@/features/promotions/components/GiftGoal";
+import { deliverySaving, offersCoverDiscount } from "@/features/promotions/utils/moneySummaryRows";
 import { useRef } from "react";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import { useStickyFit } from "@/hooks/useStickyFit";
@@ -25,9 +26,10 @@ import {
 } from "@/features/promotions";
 import { showsDistinctSize } from "@/features/cart/utils/showsDistinctSize";
 import { useCartStore, type CartLine } from "@/stores/useCartStore";
+import { BagGoalsLoading } from "@/features/promotions/components/BagGoalsLoading";
 import { BundleLinePill } from "@/features/promotions/components/BundleLinePill";
 import { setBundleLinePill } from "@/features/promotions/utils/setBundlePresentation";
-import { useShopLocale } from "@/lib/i18n/ShopLocaleProvider";
+import { useShopHasOwnText, useShopLocale } from "@/lib/i18n/ShopLocaleProvider";
 import {
   checkoutLines,
   checkoutLinesFrame,
@@ -51,6 +53,7 @@ import { BusyRows } from "@/components/ui/BusyContent";
 import { ScrollMoreList } from "@/components/ui/ScrollMoreList";
 import { listedDeliveryOfferSaving, listedOfferSaving } from "@/features/promotions/utils/appliedOffers";
 import { LineOfferTags, linesSaving } from "@/features/promotions/components/LineOfferTags";
+import { SizedImage } from "@/components/ui/SizedImage";
 
 type CheckoutSummaryProps = {
   open: boolean;
@@ -99,6 +102,10 @@ export function CheckoutSummary({
   earnPreview,
 }: CheckoutSummaryProps) {
   const t = useShopCopy();
+  const hasOwn = useShopHasOwnText();
+  // A gift still to choose, asked for where the summary is folded on phones too (2026-12-20: the gift
+  // row sat inside the folded part, so a phone shopper could pay without ever seeing it).
+  const giftToChoose = useGiftAwards(promoSnapshot ?? null, currency).views.find((view) => view.kind === "choose");
   const locale = useShopLocale();
   const cartPromotions = useCartStore((state) => state.promotions);
   const cartLoyalty = useCartStore((state) => state.loyaltyRedemption);
@@ -113,7 +120,15 @@ export function CheckoutSummary({
   const summaryRef = useRef<HTMLElement | null>(null);
   const stickyTop = useStickyFit(summaryRef);
   // Total savings: the line offers plus each free gift's value (owner: "Count the gift").
-  const savingsTotal = useSavingsTotal(promoSnapshot, currency ?? null, linesSaving(promoSnapshot));
+  // and what free delivery saves on the chosen method.
+  const listFee = Number(session?.selectedDeliveryMethod?.listFee ?? "");
+  const deliveryListFee = Number.isFinite(listFee) && listFee > 0 ? listFee : null;
+  const savingsTotal = useSavingsTotal(
+    promoSnapshot,
+    currency ?? null,
+    linesSaving(promoSnapshot),
+    deliverySaving(deliveryListFee, shippingFee, shipDiscount),
+  );
 
   return (
     <aside
@@ -144,8 +159,8 @@ export function CheckoutSummary({
             <article className={coline} key={line.cartItemId ?? line.variantId}>
               <div className={colineMedia}>
                 {thumb ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img
+                  <SizedImage
+                    width={76}
                     src={thumb}
                     alt=""
                     onError={(event) => {
@@ -174,10 +189,15 @@ export function CheckoutSummary({
             </article>
           );
         })}
-        <GiftWithPurchase snapshot={promoSnapshot} currency={currency} selectable={false} />
+        {/* A gift still to choose is asked for in the offer rail below, as in the bag (one prompt, one design). */}
+        <GiftWithPurchase snapshot={promoSnapshot} currency={currency} selectable={false} chooser={false} />
       </div>
       </ScrollMoreList>
-      {subtotal != null && subtotal > 0 ? <PromotionProgressRail surface="checkout" /> : null}
+      {subtotal != null && subtotal > 0 ? (
+        <BagGoalsLoading>
+          <PromotionProgressRail surface="checkout" />
+        </BagGoalsLoading>
+      ) : null}
       {leftOutCount > 0 ? (
         <p className={`${checkoutNote} ${checkoutSummaryNote}`}>
           {t("checkout.summary.leftOut", { count: leftOutCount })}
@@ -194,6 +214,11 @@ export function CheckoutSummary({
       </div>
       {/* Open from the start (owner, 2026-12-11), and never folded with the summary on phones; with
           the totals folded, the last field drops its divider (nothing follows it). */}
+      {!open && giftToChoose ? (
+        <div className="hidden px-[22px] pt-4 pb-1 max-[860px]:block" data-gift-goal="" data-summary-gift="">
+          <GiftGoal names={[]} choose={giftToChoose.open} t={t} hasOwn={hasOwn} />
+        </div>
+      ) : null}
       <div className={open ? undefined : checkoutSummaryCodesClosed}>
       <CouponForm />
       <LoyaltyCheckoutReservation quoteOverride={loyaltyQuote} />
@@ -233,6 +258,7 @@ export function CheckoutSummary({
         discount={discount}
         shipping={shippingFee}
         shippingDiscount={shipDiscount}
+        deliveryListFee={deliveryListFee}
         tax={tax}
         taxLabel={session?.context?.taxDisplay?.taxLabel}
         taxLabels={session?.context?.taxDisplay?.taxLabels}

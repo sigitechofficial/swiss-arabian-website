@@ -245,3 +245,38 @@ describe("market website languages follow each market (any language)", () => {
     expect(marketSites(list)[0]!.languages).toEqual(["en", "fr"]);
   });
 });
+
+describe("Journal articles across market websites (G1149)", () => {
+  it("names every market that publishes the article, in the languages it is written in there", async () => {
+    const answers: Record<string, unknown> = {
+      "ksa.swissarabian.com": [{ slug: "oud-guide", alternates: [{ language: "en", slug: "oud-guide" }] }],
+      "swissarabian.com": [{ slug: "other-article", alternates: [{ language: "en", slug: "other-article" }] }],
+    };
+    vi.stubGlobal(
+      "fetch",
+      vi.fn((_url: string, init: { headers: Record<string, string> }) =>
+        Promise.resolve({ ok: true, json: () => Promise.resolve(answers[init.headers["x-storefront-host"]]) }),
+      ),
+    );
+    const { blogArticleHreflang } = await import("./marketAlternates");
+    const map = await blogArticleHreflang({
+      slug: "oud-guide",
+      ownZoneCode: "URD1",
+      defaultZoneCode: "URD1",
+      sites: [UAE, KSA, KWT],
+      ownLanguages: ["en", "ar"],
+    });
+    vi.unstubAllGlobals();
+    // Own market in both languages, Saudi Arabia in English only, Kuwait not at all.
+    expect(Object.keys(map ?? {}).sort()).toEqual(["ar-AE", "en-AE", "en-SA", "x-default"]);
+    expect(map?.["en-SA"]).toBe("https://ksa.swissarabian.com/blog/oud-guide");
+    expect(map?.["en-AE"]).toBe("/blog/oud-guide");
+  });
+
+  it("an article is checked against each market's own articles", () => {
+    expect(pathExistsIn("/blog/oud-guide", new Set(["/blog/oud-guide"]))).toBe(true);
+    expect(pathExistsIn("/blog/oud-guide", new Set())).toBe(false);
+    // The feed and the list pages are not articles.
+    expect(pathExistsIn("/blog/feed", new Set(["/blog/feed"]))).toBe(false);
+  });
+});

@@ -27,7 +27,12 @@ export interface ConsentChoices {
   marketing: boolean;
 }
 
-interface StoredConsent extends ConsentChoices {
+/**
+ * The stored record. A category is stored only once the shopper was asked about it: a category the
+ * banner did not show has no answer (absent), never a "no" (records written before 2026-12-20 may
+ * still hold `false` for one; `asked` tells them apart).
+ */
+interface StoredConsent extends Partial<ConsentChoices> {
   version: number;
   decidedAt: string;
   /** The categories the banner offered when the shopper chose (missing in records saved before it). */
@@ -51,6 +56,7 @@ const CATEGORY_STORAGE: Record<ConsentCategory, { local: string[]; session: stri
 let cachedRaw: string | null | undefined;
 let cachedValue: ConsentChoices | null = null;
 let cachedAsked: readonly ConsentCategory[] = [];
+let cachedEffective: { key: string; value: ConsentChoices | null } | null = null;
 
 function readRaw(): string | null {
   if (typeof window === "undefined") return null;
@@ -61,7 +67,11 @@ function readRaw(): string | null {
   }
 }
 
-/** The stored choices, or null when the shopper has not chosen (or chose under older categories). */
+/**
+ * The stored choices, or null when the shopper has not chosen (or chose under older categories).
+ * A category the shopper was never asked about reads `false` here (nothing of it may run on this
+ * record alone); `getConsentDecision` tells an unanswered category from a refusal.
+ */
 export function getConsent(): ConsentChoices | null {
   const raw = readRaw();
   // Same object while the stored value is unchanged, so React's external store stays stable.
@@ -96,6 +106,17 @@ function readAsked(parsed: Partial<StoredConsent>, choices: ConsentChoices): Con
     return CONSENT_CATEGORIES.filter((category) => parsed.asked!.includes(category));
   }
   return CONSENT_CATEGORIES.filter((category) => choices[category]);
+}
+
+/**
+ * The shopper's own answer for one category: true / false when they were asked about it, null when
+ * they have not chosen at all or were never shown it (switched on after they chose). A category they
+ * were never shown is undecided, not refused: what may run then follows the market's rule.
+ */
+export function getConsentDecision(category: ConsentCategory): boolean | null {
+  const choices = getConsent();
+  if (!choices || !cachedAsked.includes(category)) return null;
+  return choices[category];
 }
 
 /** The categories the stored answer covers (empty when the shopper has not chosen). */
@@ -140,9 +161,22 @@ export function isMarketConsentRequired(): boolean {
   return marketConsentRequired;
 }
 
-/** What may run now: the stored choice, else what the market allows without one (null = ask first). */
+/**
+ * What may run now: the shopper's answer per category, else what the market allows without one
+ * (null = nothing chosen and the market asks first). A category the stored answer does not cover
+ * follows the market's rule, as with no answer at all: off where consent is required, on where not.
+ */
 export function getEffectiveConsent(): ConsentChoices | null {
-  return getConsent() ?? (marketConsentRequired ? null : ALLOWED_BY_MARKET);
+  const choices = getConsent();
+  if (!choices) return marketConsentRequired ? null : ALLOWED_BY_MARKET;
+  const value: ConsentChoices = {
+    analytics: getConsentDecision("analytics") ?? !marketConsentRequired,
+    marketing: getConsentDecision("marketing") ?? !marketConsentRequired,
+  };
+  // Same object while nothing changed, so React's external store stays stable.
+  const key = `${cachedRaw}|${marketConsentRequired}|${value.analytics}|${value.marketing}`;
+  if (cachedEffective?.key !== key) cachedEffective = { key, value };
+  return cachedEffective.value;
 }
 
 export function hasConsent(category: ConsentCategory): boolean {
@@ -165,23 +199,36 @@ function removeStorage(category: ConsentCategory): void {
 }
 
 /**
- * Saves the choices and tells the page. Refused categories have their stored identifiers removed.
- * `asked` is what the shopper was shown when choosing; it is added to what earlier answers covered.
+ * Saves the shopper's answer and tells the page. `asked` is what the shopper was shown when
+ * choosing (default: every category); only those take the new answer (a category switched on
+ * counts as shown).
+ * A category not shown keeps its earlier answer, or stays unanswered: it is never stored as a "no"
+ * the shopper did not give. Refused categories have their stored identifiers removed.
  * Returns true when a category that was on is now off: scripts already loaded for it (Insider,
  * Google tags) cannot be unloaded, so the caller reloads the page.
  */
-export function setConsent(choices: ConsentChoices, asked: readonly ConsentCategory[] = []): boolean {
+export function setConsent(
+  choices: Partial<ConsentChoices>,
+  asked: readonly ConsentCategory[] = CONSENT_CATEGORIES,
+): boolean {
   if (typeof window === "undefined") return false;
-  const before = getConsent();
-  const covered = new Set<ConsentCategory>([...getAskedCategories(), ...asked]);
+  const before = getEffectiveConsent();
+  const shown = new Set<ConsentCategory>(asked);
   // A category switched on by the shopper was, by definition, offered to them.
-  for (const category of CONSENT_CATEGORIES) if (choices[category]) covered.add(category);
+  for (const category of CONSENT_CATEGORIES) if (choices[category] === true) shown.add(category);
+  const answer: Partial<ConsentChoices> = {};
+  const covered: ConsentCategory[] = [];
+  for (const category of CONSENT_CATEGORIES) {
+    const decision = shown.has(category) ? choices[category] === true : getConsentDecision(category);
+    if (decision === null) continue;
+    answer[category] = decision;
+    covered.push(category);
+  }
   const stored: StoredConsent = {
-    analytics: choices.analytics,
-    marketing: choices.marketing,
+    ...answer,
     version: CONSENT_VERSION,
     decidedAt: new Date().toISOString(),
-    asked: CONSENT_CATEGORIES.filter((category) => covered.has(category)),
+    asked: covered,
   };
   try {
     window.localStorage.setItem(CONSENT_STORAGE_KEY, JSON.stringify(stored));
@@ -189,15 +236,16 @@ export function setConsent(choices: ConsentChoices, asked: readonly ConsentCateg
   } catch {
     // storage blocked: the choice holds for this page only
     cachedRaw = JSON.stringify(stored);
-    cachedValue = { analytics: choices.analytics, marketing: choices.marketing };
-    cachedAsked = stored.asked ?? [];
+    cachedValue = { analytics: answer.analytics === true, marketing: answer.marketing === true };
+    cachedAsked = covered;
   }
-  if (!choices.analytics) removeStorage("analytics");
-  if (!choices.marketing) removeStorage("marketing");
-  window.dispatchEvent(new CustomEvent(CHANGE_EVENT, { detail: { ...choices } }));
-  return Boolean(
-    (before?.analytics && !choices.analytics) || (before?.marketing && !choices.marketing),
-  );
+  // Identifiers go only with a refusal given now (an unanswered category keeps the tab's ids).
+  for (const category of CONSENT_CATEGORIES) {
+    if (shown.has(category) && answer[category] === false) removeStorage(category);
+  }
+  const after = getEffectiveConsent();
+  window.dispatchEvent(new CustomEvent(CHANGE_EVENT, { detail: { ...after } }));
+  return Boolean((before?.analytics && !after?.analytics) || (before?.marketing && !after?.marketing));
 }
 
 /** For useSyncExternalStore: fires on a choice in this tab or another tab. */
@@ -273,5 +321,6 @@ export function resetConsentCacheForTests(): void {
   cachedRaw = undefined;
   cachedValue = null;
   cachedAsked = [];
+  cachedEffective = null;
   marketConsentRequired = true;
 }

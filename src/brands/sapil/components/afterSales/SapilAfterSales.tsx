@@ -9,7 +9,7 @@ import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import { Button, cx } from "../../ui";
 import { useSapilDate } from "../commerce/shared";
 import { SapilLink } from "../shared/SapilLink";
-import { SapilExchangeCard, SapilGuestExchangeCard, SapilGuestReturnCard, SapilReturnCard } from "./SapilAfterSalesCards";
+import { SapilExchangeCard, SapilReturnCard } from "./SapilAfterSalesCards";
 const GROUP = "text-[12px] font-[700] tracking-[.14em] uppercase text-sapil-muted";
 
 /**
@@ -130,16 +130,12 @@ export function SapilAfterSalesRequests({ state, source }: { state: OrderAfterSa
       {hasRequests ? (
         <div className="grid gap-[10px]">
           <p className={GROUP}>{t("afterSales.flow.entry.requests")}</p>
-          {state.returnItems.map((item) =>
-            guest ? <SapilGuestReturnCard key={item.returnRequestId} item={item} /> : <SapilReturnCard key={item.returnRequestId} item={item} showOrder={false} />,
-          )}
-          {state.exchangeItems.map((item) =>
-            guest ? (
-              <SapilGuestExchangeCard key={item.exchangeRequestId} item={item} guest={guest} />
-            ) : (
-              <SapilExchangeCard key={item.exchangeRequestId} item={item} showOrder={false} />
-            ),
-          )}
+          {state.returnItems.map((item) => (
+            <SapilReturnCard key={item.returnRequestId} item={item} showOrder={false} guest={guest ?? undefined} />
+          ))}
+          {state.exchangeItems.map((item) => (
+            <SapilExchangeCard key={item.exchangeRequestId} item={item} showOrder={false} guest={guest ?? undefined} />
+          ))}
         </div>
       ) : null}
       {state.eligible ? <SapilReturnTerms source={source} /> : null}

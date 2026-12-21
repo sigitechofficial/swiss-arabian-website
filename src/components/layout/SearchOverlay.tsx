@@ -7,15 +7,17 @@ import { LocaleLink } from "@/lib/i18n/LocaleLink";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import { m, type Variants } from "framer-motion";
 import { useHeaderSearch } from "@/features/search/hooks/useHeaderSearch";
-import { visuallyHidden } from "@/styles/siteChrome";
+import { roundCloseButton, visuallyHidden } from "@/styles/siteChrome";
 import { MediaImage } from "@/components/ui/MediaImage";
+import { RoundCloseIcon } from "@/components/ui/RoundCloseIcon";
 import { ForwardArrow } from "@/components/ui/ForwardArrow";
 import { SEARCH_IDLE_SHORTCUTS } from "@/features/search/constants";
 import { readRecentSearches } from "@/features/search/utils/recentSearches";
 import { useNewLaunchesPreview } from "@/features/search/hooks/useNewLaunchesPreview";
 import { ShopperPrice } from "@/features/catalog/components/ShopperPrice";
-import { optimizedImageUrl } from "@/lib/images/optimizedImageUrl";
+import { productTile } from "@/styles/productCard";
 import type { ProductSummary } from "@/features/catalog/types/product";
+import { SizedImage } from "@/components/ui/SizedImage";
 
 // Same eased, no-slam entrance language as the mega menu (`SiteHeader`'s
 // `megaPanelVariants`) — scrim fades while the dock scales/drops in from a
@@ -189,14 +191,11 @@ export function SearchOverlay() {
               ) : null}
               <button
                 type="button"
-                className="hidden size-11 shrink-0 cursor-pointer items-center justify-center border-0 bg-transparent p-0 text-[var(--ink)] max-[640px]:flex [&_svg]:size-7"
+                className={`${roundCloseButton} hidden! max-[640px]:flex!`}
                 aria-label={t("search.overlay.close")}
                 onClick={() => setOpen(false)}
               >
-                <svg viewBox="0 0 28 28" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden="true">
-                  <circle cx="14" cy="14" r="12.5" />
-                  <path d="M10 10l8 8M18 10l-8 8" />
-                </svg>
+                <RoundCloseIcon />
               </button>
               <button type="submit" className="flex size-[42px] shrink-0 cursor-pointer items-center justify-center rounded-full border-0 bg-[var(--copper)] text-[var(--white)] hover:bg-[var(--copper-deep)] max-[640px]:hidden [&_svg]:size-3.5" aria-label={t("nav.search")}>
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
@@ -365,8 +364,9 @@ function SearchIdle({
               <li key={product.id}>
                 <LocaleLink href={`/products/${product.slug}`} onClick={onLeave} className="flex flex-col gap-1.5 text-caption text-[var(--ink)] no-underline">
                   {product.imageUrl ? (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img src={optimizedImageUrl(product.imageUrl, 120)} alt="" width={120} height={150} className="aspect-[4/5] w-full object-contain" />
+                    <span className={`${productTile} aspect-[4/5]`}>
+                      <SizedImage width={120} src={product.imageUrl} alt="" height={150} />
+                    </span>
                   ) : null}
                   <span className="line-clamp-2">{product.title}</span>
                   {product.price != null ? (

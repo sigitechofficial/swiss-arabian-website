@@ -12,6 +12,7 @@ import { stripeCheckoutElementsOptions } from "../../utils/stripeCheckoutAppeara
 import { submitCheckoutForm, useInlinePaymobCard } from "../../hooks/useInlinePaymobCard";
 import { StripeCardPaymentForm, StripeWalletPaymentForm } from "../StripeCardPaymentForm";
 import { usePaymobThreeDsModal } from "../PaymobThreeDsModal";
+import { useStripeFormRounds } from "../../hooks/useStripeFormRounds";
 
 /** Swiss Arabian's look for the Paymob Pixel card fields. */
 const PAYMOB_INLINE_STYLE = {
@@ -67,12 +68,14 @@ export function InlineMethodPayment({
       }),
     [session.clientSecret, email, phone, name, country],
   );
+  const stripeRounds = useStripeFormRounds(session.provider === "stripe" ? session.publishableKey : null);
 
   if (session.provider === "stripe" && session.publishableKey) {
     return (
       <>
       <ReopenedNote session={session} />
-      <CheckoutElementsProvider stripe={getStripe(session.publishableKey)} options={stripeOptions}>
+      {/* A new round (Try again, automatic retry) mounts a fresh provider with a freshly loaded Stripe.js. */}
+      <CheckoutElementsProvider key={stripeRounds.key} stripe={getStripe(session.publishableKey)} options={stripeOptions}>
         {surface === "apple_pay" || surface === "google_pay" ? (
           <StripeWalletPaymentForm
             orderId={session.orderId}
@@ -90,6 +93,9 @@ export function InlineMethodPayment({
             phone={phone}
             country={country}
             onNeedOrder={submitCheckoutForm}
+            rounds={stripeRounds}
+            // The payment step already says payments are secure and encrypted (owner, 2026-12-19).
+            secureNote={false}
           />
         )}
       </CheckoutElementsProvider>
@@ -134,6 +140,8 @@ function PaymobDrop({ session }: { session: InlinePaymentSession }) {
     publicKey: session.publicKey,
     elementId: hostId,
     customStyle: PAYMOB_INLINE_STYLE,
+    amountUpdatedAt: session.amountUpdatedAt,
+    sessionMs: session.sessionMs,
   });
 
   return (
@@ -151,26 +159,11 @@ function PaymobDrop({ session }: { session: InlinePaymentSession }) {
       {/* Paymob's script and card frame take a moment: the fields' shape shows at once (C104). */}
       {!ready && !failed ? <PaymentFormLoading kind="card" label={t("checkout.pay.loadingCardForm")} /> : null}
       <div id={hostId} className={ready ? undefined : "h-0 overflow-hidden"} />
-      <CardSecureNote />
       {threeDs.overlay}
     </div>
   );
 }
 
-
-/**
- * Where the card details go, without naming the gateway: shoppers see how they pay, never who
- * processes it (D201). No "Save this card" box: it was not connected to anything (no saved cards
- * exist, and Paymob's own option is off), so it promised what never happened (QA-40).
- */
-function CardSecureNote() {
-  const t = useShopCopy();
-  return (
-    <p className="m-0 text-caption leading-snug text-[var(--ink-2,#5b5148)]">
-      {t("payments.secureNote")}
-    </p>
-  );
-}
 
 export function InlineWalletMarks({ apple, google }: { apple: boolean; google: boolean }) {
   if (!apple && !google) return null;

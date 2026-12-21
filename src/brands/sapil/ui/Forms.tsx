@@ -144,6 +144,9 @@ export function Field({ label, optional, error, help, wide, className, prefix, i
         CONTROL,
         error ? "border-sapil-sale" : "border-sapil-line-2",
         prefix ? "rounded-e-[14px] rounded-s-none" : "rounded-[14px]",
+        // iPhone Safari draws its own date control, which ignores the field's width and height
+        // (squeezed, date centred): its drawing off, full width, the date at the start (owner, 2026-12-21).
+        type === "date" && "block w-full min-w-0 appearance-none [-webkit-appearance:none] text-start [&::-webkit-date-and-time-value]:min-h-[1.5em] [&::-webkit-date-and-time-value]:text-start",
         inputClassName,
       )}
     />
@@ -328,6 +331,13 @@ function RadioCardItem({
   checked: boolean;
   onSelect: () => void;
 }) {
+  // UAE-G1230: the choice is named by its title alone; its description and fee are read as its
+  // description (as on Swiss Arabian). The label wraps them all, which made them part of the name.
+  const uid = useId();
+  const titleId = `${uid}-title`;
+  const describedBy = [o.description ? `${uid}-desc` : null, o.fee !== undefined ? `${uid}-fee` : null]
+    .filter(Boolean)
+    .join(" ");
   return (
     <>
       <label
@@ -343,13 +353,23 @@ function RadioCardItem({
           checked={checked}
           disabled={o.disabled}
           onChange={onSelect}
+          aria-labelledby={titleId}
+          aria-describedby={describedBy || undefined}
           className="w-[20px] h-[20px] accent-sapil-accent flex-none"
         />
         <span className="flex-1 min-w-0">
-          <b className="block text-[15px] font-[600]">{o.title}</b>
-          {o.description && <small className="block text-[13px] text-sapil-ink-2 mt-[2px]">{o.description}</small>}
+          <b id={titleId} className="block text-[15px] font-[600]">{o.title}</b>
+          {o.description && (
+            <small id={`${uid}-desc`} className="block text-[13px] text-sapil-ink-2 mt-[2px]">
+              {o.description}
+            </small>
+          )}
         </span>
-        {o.fee !== undefined && <span className="font-[600] tabular-nums">{o.fee}</span>}
+        {o.fee !== undefined && (
+          <span id={`${uid}-fee`} className="font-[600] tabular-nums">
+            {o.fee}
+          </span>
+        )}
         {o.logos && (
           <span className="flex gap-[6px]" aria-hidden="true">
             {o.logos}

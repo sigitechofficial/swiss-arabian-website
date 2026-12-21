@@ -38,6 +38,8 @@ export type AppliedOfferRow = {
   status: string | null;
   /** A delivery offer: what it takes off is the delivery discount, not part of the goods' discount. */
   delivery: boolean;
+  /** A free gift: nothing is taken off the total; its value is struck out beside "Free". */
+  gift?: boolean;
 };
 
 /** The applied offers to list (coupons have their own line; checkout lists gifts as lines). */
@@ -69,8 +71,9 @@ export function appliedOfferRows(
           kind: "status" as const,
           amount: 0,
           tierPercent: null,
-          status: t("promotions.applied.freeGift"),
+          status: t("checkout.confirmation.freeGift"),
           delivery: false,
+          gift: true,
         };
       }
       const quoted = view.amount != null && view.amount > 0;

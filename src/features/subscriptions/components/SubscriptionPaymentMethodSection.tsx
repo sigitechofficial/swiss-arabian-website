@@ -266,7 +266,7 @@ export function SubscriptionPaymentMethodSection({
   // D201: named as every page names it ("Apple Pay · Visa •••• 4242") when the backend says so.
   const cardName =
     nameInLanguage(paymentMethod?.labels ?? null, locale, null) ||
-    `${cardSchemeName(paymentMethod?.brand) ?? t("subs.card.card")}${last4 ? ` · ${last4}` : ""}`;
+    `${cardSchemeName(paymentMethod?.brand, paymentMethod?.brandName) ?? t("subs.card.card")}${last4 ? ` · ${last4}` : ""}`;
   // Expiry and state, without the card's name (U103: the embedded block names it in its title).
   const cardDetail = paymentMethod ? paymentMethodStateParts(paymentMethod, t).join(" · ") : "";
   const cardSummary = paymentMethod ? (

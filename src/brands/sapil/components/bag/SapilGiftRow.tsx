@@ -5,6 +5,7 @@ import { cx } from "../../ui/shared";
 import { useSapilCopy } from "../../i18n/SapilCopy";
 import { SapilLink } from "../commerce/shared";
 import type { SapilBagGiftData } from "./SapilBagDrawerView";
+import { SizedImage } from "@/components/ui/SizedImage";
 
 /**
  * A free gift as a line of the surface it sits in (owner, 2026-12-11: "why is the free gift block
@@ -24,9 +25,11 @@ export function SapilGiftRow({ gift, size = "bag" }: { gift: SapilBagGiftData; s
   }
   if (gift.kind === "choose") {
     return (
-      <div className="flex items-center justify-between gap-[12px] my-[12px] py-[12px] px-[14px] rounded-[14px] bg-sapil-p-mint">
-        <b className="text-[14px] font-[600]">{t("bag.giftWaiting")}</b>
-        <button type="button" onClick={gift.onChoose} className={cx(buttonClass("add"), "!h-[36px]")}>
+      // Wraps instead of squeezing: on a narrow summary the button drops under the line, its text on one
+      // line (2026-12-20, Sapil checkout at 375: "Choose your free gift" broke out of the 36px button).
+      <div className="flex flex-wrap items-center justify-between gap-[12px] my-[12px] py-[12px] px-[14px] rounded-[14px] bg-sapil-p-mint">
+        <b className="min-w-0 text-[14px] font-[600]">{t("bag.giftWaiting")}</b>
+        <button type="button" onClick={gift.onChoose} className={cx(buttonClass("add"), "!h-[36px] shrink-0 whitespace-nowrap")}>
           {t("bag.giftChoose")}
         </button>
       </div>
@@ -46,8 +49,7 @@ export function SapilGiftRow({ gift, size = "bag" }: { gift: SapilBagGiftData; s
         >
           <span className={cx("aspect-square bg-sapil-p-mint grid place-items-center", size === "bag" ? "rounded-sapil-sm" : "rounded-[14px]")}>
             {item.imageSrc ? (
-              // eslint-disable-next-line @next/next/no-img-element -- gift thumbnails come from the catalog search
-              <img src={item.imageSrc} alt="" className="h-[84%] object-contain" />
+              <SizedImage width={80} src={item.imageSrc} alt="" className="h-[84%] object-contain" />
             ) : null}
           </span>
           <span className="min-w-0">

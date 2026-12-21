@@ -27,6 +27,7 @@ import {
   drawerLineRemove,
   drawerLineTop,
 } from "@/styles/cartChrome";
+import { SizedImage } from "@/components/ui/SizedImage";
 
 /**
  * The shopper's bag inside the chat, line for line as the bag shows it (user, 2026-12-15): the
@@ -38,7 +39,7 @@ import {
 export function ChatBag({ accent }: { accent: AccentClass }) {
   const copy = useAssistantCopy();
   const t = useShopCopy();
-  const { orderedLines, bundlePill, promotions, setLineQuantity, removeLine, amountDue, currency, checkoutBlocked, syncing } =
+  const { orderedLines, completedBundlePill, promotions, setLineQuantity, removeLine, amountDue, currency, checkoutBlocked, syncing } =
     useBag();
 
   if (orderedLines.length === 0) {
@@ -52,8 +53,8 @@ export function ChatBag({ accent }: { accent: AccentClass }) {
   return (
     <div data-assistant-bag className="overflow-hidden rounded-xl border border-black/10 bg-white text-xs">
       {/* The drawer's line in a narrower card (about 300px on a phone): less inset and a 60px photo,
-          so the name, prices and bundle pill keep their room. */}
-      <div className="[&>article]:grid-cols-[60px_minmax(0,1fr)] [&>article]:gap-3 [&>article]:px-3 [&>article]:py-3 [&>article:last-of-type]:border-b-0 [&>article>div:first-child]:size-[60px]">
+          so the name, prices and bundle pill keep their room. The free gift too (it sits a level deeper). */}
+      <div className="[&_article]:grid-cols-[60px_minmax(0,1fr)] [&_article]:gap-3 [&_article]:px-3 [&_article]:py-3 [&>article:last-child]:border-b-0 [&>div:last-child_article:last-child]:border-b-0 [&_article>div:first-child]:size-[60px]">
         {orderedLines.map((line) => {
           const image = resolveCatalogImageUrl(line.imageUrl ?? null);
           const href = line.slug ? `/products/${line.slug}` : null;
@@ -62,8 +63,7 @@ export function ChatBag({ accent }: { accent: AccentClass }) {
             <article key={line.cartItemId ?? line.variantId} className={drawerLine} data-assistant-bag-line>
               <div className={drawerLineImg}>
                 {image ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img src={image} alt="" />
+                  <SizedImage width={76} src={image} alt="" />
                 ) : null}
               </div>
               <div className={drawerLineBody}>
@@ -89,7 +89,7 @@ export function ChatBag({ accent }: { accent: AccentClass }) {
                   </p>
                 ) : null}
                 <LineOfferTags snapshot={promotions} line={line} currency={currency} className="col-span-2 mt-1" />
-                <BundleLinePill pill={bundlePill(line)} className="col-span-2 mt-1" />
+                <BundleLinePill pill={completedBundlePill(line)} className="col-span-2 mt-1" />
                 <div className={drawerLineActions}>
                   <div className={drawerLineQty}>
                     <button
