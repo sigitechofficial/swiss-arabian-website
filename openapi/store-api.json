@@ -1093,6 +1093,21 @@
         ],
         "type": "object"
       },
+      "DeleteMyAccountDto": {
+        "properties": {
+          "confirm": {
+            "description": "Must be true: the shopper confirmed in the account page.",
+            "enum": [
+              true
+            ],
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "confirm"
+        ],
+        "type": "object"
+      },
       "EarlyAccessItemDto": {
         "properties": {
           "earlyAccessFrom": {
@@ -6293,6 +6308,9 @@
             "nullable": true,
             "type": "object"
           },
+          "returnWindows": {
+            "$ref": "#/components/schemas/StorefrontMarketReturnWindowsDto"
+          },
           "salesChannelCode": {
             "description": "PLATFORM sales channel — use on all storefront catalog/cart/checkout calls",
             "example": "platform_uae",
@@ -6348,7 +6366,8 @@
           "timeZone",
           "priceEditTiers",
           "maxQuantityPerLine",
-          "delivery"
+          "delivery",
+          "returnWindows"
         ],
         "type": "object"
       },
@@ -6435,6 +6454,27 @@
         "required": [
           "markets",
           "mainAddressVisitors"
+        ],
+        "type": "object"
+      },
+      "StorefrontMarketReturnWindowsDto": {
+        "properties": {
+          "exchangeWindowDays": {
+            "description": "Days to exchange an item. Null when the market takes no exchanges: a sentence naming {exchangeWindowDays} is left out.",
+            "example": 14,
+            "nullable": true,
+            "type": "number"
+          },
+          "returnWindowDays": {
+            "description": "Days to return an item, from the market's after-sales policy (Admin → After-sales). Null when the market takes no returns: a sentence naming {returnWindowDays} is left out.",
+            "example": 14,
+            "nullable": true,
+            "type": "number"
+          }
+        },
+        "required": [
+          "returnWindowDays",
+          "exchangeWindowDays"
         ],
         "type": "object"
       },
@@ -23121,6 +23161,62 @@
         "summary": "Get published global CMS region (announcement-bar / footer)",
         "tags": [
           "Storefront Content"
+        ]
+      }
+    },
+    "/storefront/customer/account-deletion": {
+      "get": {
+        "description": "My Account -> Delete account. `canDelete` false while anything of the shopper is still open, with the open kinds and how many: orders, returns, refunds, exchanges, cancellations, subscriptions, employeeLink. The account page words each kind.",
+        "operationId": "StorefrontCustomerAccountController_accountDeletionCheck",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "customer-bearer": []
+          },
+          {
+            "customer-bearer": []
+          }
+        ],
+        "summary": "Can I delete my account now?",
+        "tags": [
+          "Storefront — Customer"
+        ]
+      },
+      "post": {
+        "description": "The shop's anonymisation (UAE-G672) on the shopper's own request: name, email, phones, addresses, saved cards, sign-in methods and sessions are cleared or removed; orders, money, loyalty and sales history stay with the anonymous id. Body `{ confirm: true }`. 409 ACCOUNT_DELETION_BLOCKED with `blockers` while anything is open. Audited as the customer's own action.",
+        "operationId": "StorefrontCustomerAccountController_deleteMyAccount",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DeleteMyAccountDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "customer-bearer": []
+          },
+          {
+            "customer-bearer": []
+          }
+        ],
+        "summary": "Delete my account (irreversible)",
+        "tags": [
+          "Storefront — Customer"
         ]
       }
     },

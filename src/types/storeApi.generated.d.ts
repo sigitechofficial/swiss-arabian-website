@@ -1884,6 +1884,30 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/storefront/customer/account-deletion": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Can I delete my account now?
+         * @description My Account -> Delete account. `canDelete` false while anything of the shopper is still open, with the open kinds and how many: orders, returns, refunds, exchanges, cancellations, subscriptions, employeeLink. The account page words each kind.
+         */
+        get: operations["StorefrontCustomerAccountController_accountDeletionCheck"];
+        put?: never;
+        /**
+         * Delete my account (irreversible)
+         * @description The shop's anonymisation (UAE-G672) on the shopper's own request: name, email, phones, addresses, saved cards, sign-in methods and sessions are cleared or removed; orders, money, loyalty and sales history stay with the anonymous id. Body `{ confirm: true }`. 409 ACCOUNT_DELETION_BLOCKED with `blockers` while anything is open. Audited as the customer's own action.
+         */
+        post: operations["StorefrontCustomerAccountController_deleteMyAccount"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/storefront/customer/addresses": {
         parameters: {
             query?: never;
@@ -5881,6 +5905,13 @@ export interface components {
             /** @enum {string} */
             usage?: "PRIMARY" | "SHIPPING" | "BILLING" | "WHATSAPP" | "OTHER";
         };
+        DeleteMyAccountDto: {
+            /**
+             * @description Must be true: the shopper confirmed in the account page.
+             * @enum {boolean}
+             */
+            confirm: true;
+        };
         EarlyAccessItemDto: {
             /** Format: date-time */
             earlyAccessFrom: string;
@@ -7541,6 +7572,7 @@ export interface components {
             priceEditTiers: number[];
             /** @example URD1 */
             primaryLegalEntityCode?: Record<string, never> | null;
+            returnWindows: components["schemas"]["StorefrontMarketReturnWindowsDto"];
             /**
              * @description PLATFORM sales channel — use on all storefront catalog/cart/checkout calls
              * @example platform_uae
@@ -7609,6 +7641,18 @@ export interface components {
              * @example KSA
              */
             siteMarketCode?: Record<string, never> | null;
+        };
+        StorefrontMarketReturnWindowsDto: {
+            /**
+             * @description Days to exchange an item. Null when the market takes no exchanges: a sentence naming {exchangeWindowDays} is left out.
+             * @example 14
+             */
+            exchangeWindowDays: number | null;
+            /**
+             * @description Days to return an item, from the market's after-sales policy (Admin → After-sales). Null when the market takes no returns: a sentence naming {returnWindowDays} is left out.
+             * @example 14
+             */
+            returnWindowDays: number | null;
         };
         StorefrontMetafieldDisplayDto: {
             alt?: string | null;
@@ -13088,6 +13132,44 @@ export interface operations {
             cookie?: never;
         };
         requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    StorefrontCustomerAccountController_accountDeletionCheck: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    StorefrontCustomerAccountController_deleteMyAccount: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DeleteMyAccountDto"];
+            };
+        };
         responses: {
             200: {
                 headers: {
