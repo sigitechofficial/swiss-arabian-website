@@ -63,7 +63,7 @@ export type PriceProps = {
   was?: ReactNode;
   /** screen-reader word before the was-price (default "was"; pass the page's language) */
   wasLabel?: string;
-  /** "card": 16px/500 block as in product cards; "plain": v9 `.price` (600) */
+  /** "card": the product card's price, 20px/600 (17px on phones) over a small 14px was-price; "plain": v9 `.price` (600) */
   variant?: "plain" | "card";
   className?: string;
 };
@@ -75,7 +75,8 @@ export function Price({ value, was, wasLabel = "was", variant = "plain", classNa
       className={cx(
         "tabular-nums",
         variant === "card"
-          ? "block text-[16px] font-[500] text-sapil-ink max-749:text-[14px]"
+          ? // The price paid reads first, bigger than the struck one (owner 2026-12-18; was 16px/500 over 14px).
+            "block text-[20px] leading-[1.2] font-[600] text-sapil-ink max-749:text-[17px]"
           : "font-[600]",
         className,
       )}
@@ -84,7 +85,7 @@ export function Price({ value, was, wasLabel = "was", variant = "plain", classNa
       {was && (
         <>
           {" "}
-          <s className="text-sapil-muted font-[400] text-[.875em] ms-[6px]">
+          <s className={cx("text-sapil-muted font-[400] ms-[6px]", variant === "card" ? "text-[14px] max-749:text-[13px]" : "text-[.875em]")}>
             <span className="sr-only">{wasLabel} </span>
             {was}
           </s>
