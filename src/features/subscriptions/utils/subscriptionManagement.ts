@@ -3,13 +3,9 @@ import { ApiClientError } from "@/lib/api/apiError";
 import type { MessageKey, Translator } from "@/lib/i18n/messages";
 import { pageTranslator } from "@/lib/i18n/pageTranslator";
 import type { SubscriptionDetail, SubscriptionPaymentMethod } from "../types/subscription.types";
-import { cardSchemeName, maskedCardDigits } from "@/lib/format/cardScheme";
+import { cardSchemeName, isolatedCardDigits, isolatedName } from "@/lib/format/cardScheme";
 
 export { cardSchemeName };
-
-export function maskedCardLast4(last4: string | null | undefined): string | null {
-  return maskedCardDigits(last4);
-}
 
 const CARD_STATUS: Record<string, MessageKey> = {
   ACTIVE: "subs.card.status.active",
@@ -37,8 +33,9 @@ export function paymentMethodSummary(
   t: Translator = pageTranslator(),
 ): string | null {
   if (!card) return null;
-  const last4 = maskedCardLast4(card.last4);
-  const brand = cardSchemeName(card.brand, card.brandName) ?? t("subs.card.card");
+  const last4 = isolatedCardDigits(card.last4);
+  const brand = isolatedName(cardSchemeName(card.brand, card.brandName) ?? t("subs.card.card"));
+  // Each part isolated, so the order holds on Arabic pages (UAE-G1303).
   return [brand, last4, ...paymentMethodStateParts(card, t)].filter(Boolean).join(" · ");
 }
 
