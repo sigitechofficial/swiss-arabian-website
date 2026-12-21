@@ -11,7 +11,8 @@
       "newsletterConfirmDoneNext",
       "newsletterConfirmShopNew",
       "newsletterConfirmProblemTitle",
-      "newsletterConfirmResend"
+      "newsletterConfirmResend",
+      "cart.lineLimitShort"
     ],
     "sapil:account": [],
     "sapil:bag": [],
@@ -33,7 +34,8 @@
       "newsletterConfirmDoneNext",
       "newsletterConfirmShopNew",
       "newsletterConfirmProblemTitle",
-      "newsletterConfirmResend"
+      "newsletterConfirmResend",
+      "cart.lineLimitShort"
     ],
     "sapil:account": [
       "home",

@@ -4,7 +4,7 @@ import {
   getUserFacingErrorMessage,
   insufficientStockMessage,
 } from "@/lib/api/userFacingErrors";
-import { atLineLimit, fullLineMessage, lineLimitNote } from "./lineLimit";
+import { atLineLimit, fullLineMessage, lineFullNote, lineLimitNote, lineRoom } from "./lineLimit";
 
 describe("bag line limit", () => {
   it("stops + once the line holds as many as it can", () => {
@@ -112,3 +112,31 @@ describe("the market's per-line limit refused (UAE-G461)", () => {
     expect(getUserFacingErrorMessage(error)).toBe("You have reached the most of this item one order can hold.");
   });
 });
+
+describe("lineRoom: stop Add before the bag refuses (owner, 2026-12-21)", () => {
+  it("uses the market limit until the bag has answered", () => {
+    expect(lineRoom({ quantity: 8 }, 9)).toMatchObject({ limit: 9, full: false, limitedBy: "LINE_LIMIT" });
+    expect(lineRoom({ quantity: 9 }, 9)).toMatchObject({ limit: 9, full: true });
+    expect(lineRoom(undefined, 9)).toMatchObject({ inBag: 0, full: false });
+  });
+
+  it("prefers the line's own limit from the bag (stock may be lower)", () => {
+    expect(lineRoom({ quantity: 4, maxQuantity: 4, limitedBy: "STOCK" }, 9)).toMatchObject({
+      limit: 4,
+      limitedBy: "STOCK",
+      full: true,
+    });
+  });
+
+  it("has no limit when neither the bag nor the market sets one", () => {
+    expect(lineRoom({ quantity: 50 }, null)).toMatchObject({ limit: null, full: false });
+  });
+
+  it("words a full line by its limit", () => {
+    const t = (key: string, vars?: Record<string, unknown>) => `${key}:${String(vars?.count)}`;
+    expect(lineFullNote({ limit: 9, limitedBy: "LINE_LIMIT", full: true }, t as never)).toBe("cart.lineLimitNote:9");
+    expect(lineFullNote({ limit: 4, limitedBy: "STOCK", full: true }, t as never)).toBe("cart.stockLimitNote:4");
+    expect(lineFullNote({ limit: 9, limitedBy: "LINE_LIMIT", full: false }, t as never)).toBeNull();
+  });
+});
+

@@ -2018,6 +2018,10 @@
     "one": "Limit {count} per order",
     "other": "Limit {count} per order"
   },
+  "cart.lineLimitShort": {
+    "one": "Max {count}",
+    "other": "Max {count}"
+  },
   "cart.stockLimitNote": {
     "one": "Only {count} available",
     "other": "Only {count} available"

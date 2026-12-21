@@ -34,3 +34,31 @@ export function lineLimitNote(
     ? t("cart.lineLimitNote", { count: line.maxQuantity })
     : t("cart.stockLimitNote", { count: line.maxQuantity });
 }
+
+/**
+ * How much room a product's bag line has, before anything is sent (owner, 2026-12-21: a shopper
+ * kept tapping Add past the limit and only the server's refusal stopped them). The limit is the
+ * line's own once the bag has answered (stock or the market's limit, `limitedBy` says which), else
+ * the market's per-line limit (Markets → max quantity per line). Null limit: none, the server
+ * still refuses more than is in stock.
+ */
+export function lineRoom(
+  line: (Pick<CartLine, "quantity"> & Partial<LineLimit>) | undefined,
+  marketMaxPerLine: number | null | undefined,
+): { limit: number | null; limitedBy: CartLine["limitedBy"]; inBag: number; full: boolean } {
+  const inBag = line?.quantity ?? 0;
+  const limit = line?.maxQuantity ?? marketMaxPerLine ?? null;
+  const limitedBy = line?.maxQuantity != null ? line.limitedBy : "LINE_LIMIT";
+  return { limit, limitedBy, inBag, full: limit != null && inBag >= limit };
+}
+
+/** The words for a full line ("Limit 9 per order" / "Only 4 available"), or null when it has room. */
+export function lineFullNote(
+  room: { limit: number | null; limitedBy: CartLine["limitedBy"]; full: boolean },
+  t: Translator = pageTranslator(),
+): string | null {
+  if (!room.full || room.limit == null) return null;
+  return room.limitedBy === "LINE_LIMIT"
+    ? t("cart.lineLimitNote", { count: room.limit })
+    : t("cart.stockLimitNote", { count: room.limit });
+}

@@ -2,7 +2,7 @@
 
 import { useCallback, useState } from "react";
 import { useAddToCart } from "@/features/cart";
-import { atLineLimit } from "@/features/cart/utils/lineLimit";
+import { lineRoom } from "@/features/cart/utils/lineLimit";
 import { useMarketMerchSettings } from "@/features/markets/hooks/useMarketMerchSettings";
 import { useResetOnChange } from "@/hooks/useResetOnChange";
 import type { CartLine } from "@/stores/useCartStore";
@@ -35,7 +35,8 @@ export function useProductPurchase(product: ProductSummary, cartLine: CartLine |
    * market's limit) once it is in the bag, else the market's per-line limit. Null: no limit (the
    * cart still refuses more than is in stock).
    */
-  const lineMax = cartLine?.maxQuantity ?? maxQuantityPerLine;
+  const room = lineRoom(cartLine, maxQuantityPerLine);
+  const lineMax = room.limit;
   /** The most this page can still add: the line's room left (at least 1 to show; `add` says when it is full). */
   const maxQuantity = lineMax == null ? null : Math.max(1, lineMax - inBag);
   const capped = useCallback(
@@ -63,8 +64,8 @@ export function useProductPurchase(product: ProductSummary, cartLine: CartLine |
   );
 
   const add = useCallback((): AddResult => {
-    if (cartLine?.maxQuantity != null && atLineLimit(cartLine)) {
-      return { status: "full", maxQuantity: cartLine.maxQuantity, limitedBy: cartLine.limitedBy };
+    if (room.full && room.limit != null) {
+      return { status: "full", maxQuantity: room.limit, limitedBy: room.limitedBy };
     }
     const units = displayQty;
     void addToCart({
@@ -80,7 +81,7 @@ export function useProductPurchase(product: ProductSummary, cartLine: CartLine |
     // The next tap starts again from 1.
     setQuantity(1);
     return { status: "added", quantity: units };
-  }, [addToCart, cartLine, displayQty, product]);
+  }, [addToCart, displayQty, product, room.full, room.limit, room.limitedBy]);
 
   return {
     needsAlert,
@@ -89,7 +90,9 @@ export function useProductPurchase(product: ProductSummary, cartLine: CartLine |
     inBag,
     canDecrease: displayQty > 1,
     maxQuantity,
-    canIncrease: maxQuantity == null || displayQty < maxQuantity,
+    canIncrease: !room.full && (maxQuantity == null || displayQty < maxQuantity),
+    /** The bag line holds its limit: Add to bag is off and says why (`lineFullNote`). */
+    room,
     decrease,
     increase,
     setDisplayQuantity,
