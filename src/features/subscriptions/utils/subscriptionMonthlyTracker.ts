@@ -64,6 +64,13 @@ export type SubscriptionMonthRow = {
   orderId: string | null;
   /** Finding 7: its order was cancelled, so it sent nothing and takes no Pick my own list place. */
   boxCancelled?: boolean;
+  /**
+   * Finding 8: a box still to come while a pause has no end (staff pause, payment retries used
+   * up). It has no date until the plan is resumed, so it is named by its box number.
+   */
+  afterResume?: boolean;
+  /** The box's number in the plan (set on an after-resume box, which has no month name). */
+  boxNumber?: number | null;
   delivery: TrackerDeliveryStatus;
   trackHref: string | null;
   shipmentStatus: string | null;
@@ -378,7 +385,7 @@ export function buildMonthsFromUpcoming(input: {
   // A skip recorded for a billing day the backend now lists (e.g. one a pause covers) is shown
   // once, from the upcoming list.
   const DAY_MS = 24 * 60 * 60 * 1000;
-  const listedDays = input.upcoming.map((row) => new Date(row.date).getTime());
+  const listedDays = input.upcoming.flatMap((row) => (row.date ? [new Date(row.date).getTime()] : []));
   const listed = (cycle: { status: string; periodStart?: string | null }) =>
     cycle.status.toUpperCase() === "SKIPPED" &&
     !!cycle.periodStart &&
@@ -413,15 +420,19 @@ export function buildMonthsFromUpcoming(input: {
     });
   const coming = input.upcoming.map((row) => {
     const item = row.fragrance ? catalogueItem(input.queue, input.surpriseSchedule, row.fragrance) : null;
+    // Finding 8: a box after an open-ended pause has no date yet: it still counts as a month to come.
+    const afterResume = row.status === "AFTER_RESUME" || !row.date;
     return {
-      label: monthNameOf(row.date, locale, tz),
+      label: row.date ? monthNameOf(row.date, locale, tz) : "",
+      afterResume,
+      boxNumber: row.cycleNumber,
       fragrance: row.fragrance ? item?.name || row.fragrance.name || row.fragrance.sku : null,
       // The gift is chosen when the box is charged: nothing is promised for a coming month.
       gift: null,
       // The backend sends each coming box's own photo (the planner may take it from the pool).
       imageUrl: row.fragrance?.imageUrl?.trim() || item?.imageUrl || null,
       billingDate: row.status === "UPCOMING" ? row.date : null,
-      payment: (row.status === "UPCOMING" ? "UPCOMING" : row.status) as TrackerPaymentStatus,
+      payment: (row.status === "UPCOMING" || afterResume ? "UPCOMING" : row.status) as TrackerPaymentStatus,
       orderNumber: null,
       orderId: null,
       delivery: "NOT_CREATED" as TrackerDeliveryStatus,
@@ -473,5 +484,17 @@ export function monthsFromAgreement(
     cycles: detail.billingCycles,
     locale,
     timeZone,
+  });
+}
+
+/**
+ * Finding 8: a box after an open-ended pause has no month name (no date until resumed): it is
+ * named by its box number in the plan year ("Box 6").
+ */
+export function withBoxLabels(rows: SubscriptionMonthRow[], t: Translator): SubscriptionMonthRow[] {
+  return rows.map((row) => {
+    if (row.label) return row;
+    const number = row.boxNumber ?? row.month;
+    return { ...row, label: t("subs.tracker.boxNumber", { number: ((number - 1) % 12) + 1 }) };
   });
 }

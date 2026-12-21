@@ -8645,8 +8645,9 @@ export interface components {
         StorefrontSubscriptionUpcomingMonthDto: {
             cycleNumber: number | null;
             /** Format: date-time */
-            date: string;
+            date: string | null;
             fragrance: components["schemas"]["StorefrontSubscriptionFragranceDto"] | null;
+            /** @description UPCOMING (charged on its date), SKIPPED, PAUSED (a billing day the pause covers), or AFTER_RESUME (finding 8: a box still to come while a pause has no end; no date until resumed). */
             status: string;
         };
         StorefrontSupportContactDto: {

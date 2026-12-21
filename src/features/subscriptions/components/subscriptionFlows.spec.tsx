@@ -363,6 +363,35 @@ describe("account subscriptions", () => {
     expect(screen.getAllByText(/^Sent in /)).toHaveLength(1);
   });
 
+  it("finding 8: a pause with no end still shows the whole 12-month plan", async () => {
+    // Payment retries used up: paused with no end date. December paid, January failed.
+    getMySubscription.mockResolvedValue(
+      agreement({
+        selectionMode: "SURPRISE",
+        status: "PAUSED",
+        nextChargeAt: null,
+        actions: noActions(),
+        billingCycles: [
+          aCycle({ cycleNumber: 1, status: "PAID", variantId: "a", orderId: "o-1" }),
+          aCycle({ cycleNumber: 2, status: "FAILED", variantId: "b" }),
+        ],
+        upcomingMonths: Array.from({ length: 10 }, (_, index) => ({
+          status: "AFTER_RESUME",
+          cycleNumber: index + 3,
+          date: null,
+          fragrance: null,
+        })),
+      }),
+    );
+    renderWith(<AccountSubscriptionDetailPageView id="sub-1" />);
+    // Before the fix: "1 of 2 months" and only December and January.
+    expect(await screen.findByText("1 of 12 months")).toBeInTheDocument();
+    expect(screen.getByText("Box 3")).toBeInTheDocument();
+    expect(screen.getByText("Box 12")).toBeInTheDocument();
+    expect(screen.getAllByText("Date set when resumed")).toHaveLength(10);
+    expect(screen.getByText("Paused. Your next box gets its date when the subscription is resumed.")).toBeInTheDocument();
+  });
+
   it("explains SUB_CYCLE_LOCKED and reloads the queue", async () => {
     getMySubscription.mockResolvedValue(agreement({ actions: { ...noActions(), canEditQueue: true } }));
     getSubscriptionQueue.mockResolvedValue({

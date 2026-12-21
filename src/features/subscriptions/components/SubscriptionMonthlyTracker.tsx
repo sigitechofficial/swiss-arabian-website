@@ -12,6 +12,7 @@ import {
   monthsFromAgreement,
   TRACKER_DELIVERY_LABEL,
   TRACKER_PAYMENT_LABEL,
+  withBoxLabels,
   type SubscriptionCycleSnapshot,
   type SubscriptionMonthRow,
 } from "../utils/subscriptionMonthlyTracker";
@@ -23,7 +24,8 @@ const MUTED_CHIP = "bg-[#F3EEE6] text-[#6E5A50]";
 
 function monthStatusChip(row: SubscriptionMonthRow, t: Translator): { label: string; className: string } {
   if (row.payment === "SKIPPED") return { label: t("subs.text.skipped"), className: MUTED_CHIP };
-  if (row.payment === "PAUSED") return { label: t("subs.text.pausedMonth"), className: MUTED_CHIP };
+  // Finding 8: a box after an open-ended pause waits for the resume, like a paused month.
+  if (row.payment === "PAUSED" || row.afterResume) return { label: t("subs.text.pausedMonth"), className: MUTED_CHIP };
   const stage = boxStage(row);
   if (stage) return { label: t(boxStageLabelKey(row, stage)), className: stage === "DELIVERED" ? "bg-[#E3F1E6] text-[#1F5B30]" : stage === "OFF_PATH" ? MUTED_CHIP : "bg-[#F6E7D4] text-[#7A4B0B]" };
   if (row.payment !== "UPCOMING") return { label: t(TRACKER_PAYMENT_LABEL[row.payment]), className: "bg-[#F6E7D4] text-[#7A4B0B]" };
@@ -55,13 +57,16 @@ export function SubscriptionMonthlyTracker({
   const t = useShopCopy();
   const locale = useShopLocale();
   const timeZone = useMarketTimeZone();
-  const months = monthsFromAgreement(
-    {
-      ...detail,
-      billingCycles: cycles ?? detail.billingCycles,
-    },
-    locale,
-    timeZone,
+  const months = withBoxLabels(
+    monthsFromAgreement(
+      {
+        ...detail,
+        billingCycles: cycles ?? detail.billingCycles,
+      },
+      locale,
+      timeZone,
+    ),
+    t,
   );
   // U137: one line for where the year stands (each month's chip says the rest); paid months are
   // counted in the plan-progress tile, so they aren't repeated here.
@@ -126,7 +131,7 @@ export function SubscriptionMonthlyTracker({
               <div className="flex flex-col gap-1 px-0.5">
                 <strong className="text-body font-bold text-[#2B1D17]">{row.label}</strong>
                 <span className={`w-fit rounded-full px-2.5 py-0.5 text-caption font-semibold ${chip.className}`}>{chip.label}</span>
-                <span className="text-xs text-[#6E5A50]">{row.billingDate ? formatOrderDate(row.billingDate, { timeZone, locale }) : ""}</span>
+                <span className="text-xs text-[#6E5A50]">{row.billingDate ? formatOrderDate(row.billingDate, { timeZone, locale }) : row.afterResume ? t("subs.tracker.dateOnResume") : ""}</span>
                 <span className={`flex min-w-0 items-baseline gap-1 text-label ${chosen ? "font-semibold text-[#2B1D17]" : "text-[#6E5A50]"}`}>
                   <span dir="auto" className={idle ? "min-w-0" : "min-w-0 truncate"} title={row.fragrance ?? undefined}>
                     {row.fragrance ?? (idle ? t("subs.tracker.nothingSent") : t("subs.tracker.notPlanned"))}

@@ -10640,6 +10640,7 @@
           },
           "date": {
             "format": "date-time",
+            "nullable": true,
             "type": "string"
           },
           "fragrance": {
@@ -10652,6 +10653,7 @@
             "type": "object"
           },
           "status": {
+            "description": "UPCOMING (charged on its date), SKIPPED, PAUSED (a billing day the pause covers), or AFTER_RESUME (finding 8: a box still to come while a pause has no end; no date until resumed).",
             "type": "string"
           }
         },

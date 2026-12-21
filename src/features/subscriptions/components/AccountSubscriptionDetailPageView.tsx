@@ -19,7 +19,7 @@ import { customerAccountKeys } from "@/features/account/api/customerAccount.keys
 import { AccountPageShell } from "@/features/account/components/AccountPageShell";
 import { accountContainer } from "@/features/account/constants/accountLayout";
 import { accountPrimaryCta, orderNotice, orderNoticeTone } from "@/styles/accountChrome";
-import { boxStillComing, boxStage, boxStageLabelKey, monthNameOf, monthsFromAgreement, TRACKER_DELIVERY_LABEL, TRACKER_PAYMENT_LABEL, type SubscriptionMonthRow } from "../utils/subscriptionMonthlyTracker";
+import { boxStillComing, boxStage, boxStageLabelKey, monthNameOf, monthsFromAgreement, TRACKER_DELIVERY_LABEL, TRACKER_PAYMENT_LABEL, withBoxLabels, type SubscriptionMonthRow } from "../utils/subscriptionMonthlyTracker";
 import { FragranceChoiceSheet } from "./FragranceChoiceSheet";
 import { FragrancePicksSheet } from "./FragrancePicksSheet";
 import { SubscriptionMonthlyTracker } from "./SubscriptionMonthlyTracker";
@@ -187,7 +187,8 @@ function SubscriptionDetailPage({ id, zoneCode, brandCode }: { id: string; zoneC
     }
   }
 
-  const months = detail.data ? monthsFromAgreement(detail.data, locale, timeZone) : [];
+  // Finding 8: boxes after an open-ended pause have no month name yet: "Box 6".
+  const months = detail.data ? withBoxLabels(monthsFromAgreement(detail.data, locale, timeZone), t) : [];
   // U132: the months a new Pick my own list fills, from the next box to the end of the year, and
   // the fragrances months that can't change already used (their month's name).
   const lockedCycles = (detail.data?.billingCycles ?? []).filter((cycle) => cycle.status !== "PENDING");
@@ -323,7 +324,10 @@ function SubscriptionDetailPage({ id, zoneCode, brandCode }: { id: string; zoneC
                             : t("subs.note.chargeAmount", { amount: nextAmountLabel })
                       : detail.data.status === "PENDING_ACTIVATION"
                         ? t("subs.detail.noPayment")
-                        : t("subs.detail.nextSaved")
+                        : detail.data.status === "PAUSED"
+                          ? // Finding 8: a pause with no end has no next date until it is resumed.
+                            t("subs.detail.pausedNoDateHint")
+                          : t("subs.detail.nextSaved")
                   }
                 />
               )}
