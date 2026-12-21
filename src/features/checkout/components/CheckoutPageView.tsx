@@ -39,7 +39,7 @@ import { OrderChangedModal } from "./OrderChangedModal";
 import { CheckoutShippingMethod } from "./checkout/CheckoutShippingMethod";
 import { CheckoutSummary } from "./checkout/CheckoutSummary";
 import { useCheckoutForm } from "../hooks/useCheckoutForm";
-import { CHECKOUT_FORM_ID, WalletOrderPlacementProvider } from "../context/WalletOrderPlacement";
+import { CHECKOUT_FORM_ID, WalletFieldsCheckProvider, WalletOrderPlacementProvider } from "../context/WalletOrderPlacement";
 import { ForwardArrow } from "@/components/ui/ForwardArrow";
 import { BusyAmount } from "@/components/ui/BusyContent";
 import { checkoutCtaLabel } from "../utils/checkoutCtaLabel";
@@ -109,6 +109,7 @@ export function CheckoutPageView() {
     applyPlaceToBilling,
     handleSubmit,
     placeOrderForWallet,
+    walletFieldsCheck,
     fieldErrors,
     fieldLabels,
     addressChoices,
@@ -134,6 +135,7 @@ export function CheckoutPageView() {
   return (
     // Apple Pay / Google Pay (Stripe) inside the payment step ask the checkout for their order.
     <WalletOrderPlacementProvider value={placeOrderForWallet}>
+    <WalletFieldsCheckProvider value={walletFieldsCheck}>
     <div>
       <section
         className={collectionHeadFlush}
@@ -406,6 +408,7 @@ export function CheckoutPageView() {
         />
       ) : null}
     </div>
+    </WalletFieldsCheckProvider>
     </WalletOrderPlacementProvider>
   );
 }
