@@ -1,7 +1,14 @@
 "use client";
 
 import { useEffect } from "react";
-import { onCLS, onFCP, onINP, onLCP, onTTFB } from "web-vitals/attribution";
+import {
+  onCLS,
+  onFCP,
+  onINP,
+  onLCP,
+  onTTFB,
+  type MetricWithAttribution,
+} from "web-vitals/attribution";
 import { trackWebVital, type WebVitalMetric } from "@/lib/analytics/siteEvents";
 import { stripLocalePrefix } from "@/lib/i18n/localePath";
 
@@ -16,31 +23,25 @@ if (typeof window !== "undefined") {
   });
 }
 
-/** What web-vitals' attribution build reports: the metric and the element behind it. */
-type AttributedMetric = {
-  id: string;
-  name: string;
-  value: number;
-  rating?: string;
-  navigationType?: string;
-  attribution?: { target?: string; interactionTarget?: string; largestShiftTarget?: string };
-};
-
 /**
  * The element behind a vital, as web-vitals names it (a short CSS selector, never the element's
  * text): the largest paint's element (LCP), the element interacted with (INP), the element that
  * moved most (CLS). FCP and TTFB name none.
  */
-export function webVitalTarget(metric: AttributedMetric): string | undefined {
-  const a = metric.attribution;
-  if (!a) return undefined;
-  if (metric.name === "LCP") return a.target;
-  if (metric.name === "INP") return a.interactionTarget;
-  if (metric.name === "CLS") return a.largestShiftTarget;
-  return undefined;
+export function webVitalTarget(metric: MetricWithAttribution): string | undefined {
+  switch (metric.name) {
+    case "LCP":
+      return metric.attribution.target;
+    case "INP":
+      return metric.attribution.interactionTarget;
+    case "CLS":
+      return metric.attribution.largestShiftTarget;
+    default:
+      return undefined;
+  }
 }
 
-function report(metric: AttributedMetric): void {
+function report(metric: MetricWithAttribution): void {
   if (typeof window === "undefined") return;
   loadPath ??= stripLocalePrefix(window.location.pathname || "/");
   const path = metric.navigationType === "back-forward-cache" ? (restorePath ?? loadPath) : loadPath;
