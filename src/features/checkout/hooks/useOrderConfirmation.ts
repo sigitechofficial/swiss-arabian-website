@@ -125,16 +125,17 @@ export function useOrderConfirmation(orderId: string) {
   const state: OrderPaymentState = payOffline && rawState === "pending" ? "success" : rawState;
 
   // UAE-G1235: the bag icon counted the ordered items on this page. Only two of the ways here
-  // emptied the bag on the way; the server knows the bag after an order for all of them. Asked once
-  // the order is known and again when its payment settles (the cart closes when it is paid).
+  // emptied the bag on the way; the server knows the bag after an order for all of them. Asked as
+  // soon as the order is known (a bag still held for it is its lines, whether or not its payment is
+  // still being confirmed) and again when its payment settles (the cart closes when it is paid).
   const bagTakenFor = useRef<string | null>(null);
   useEffect(() => {
-    if (!order || polling) return;
+    if (!order) return;
     const key = `${orderId}:${state}`;
     if (bagTakenFor.current === key) return;
     bagTakenFor.current = key;
     void takeBagFromServer(orderId);
-  }, [order, orderId, polling, state]);
+  }, [order, orderId, state]);
 
   return {
     orderQuery,
