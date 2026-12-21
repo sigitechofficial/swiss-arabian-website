@@ -24,6 +24,21 @@ import { promoForProduct, type ProductPromo, type PromotionDiscovery } from "../
  */
 const DISCOVERY_MAX_PRODUCTS = 48;
 const STALE_MS = 30_000;
+/**
+ * The longest a price waits for this shopper's discount answer (UAE-G1279). The amount stays hidden
+ * while it is pending; with no limit, an answer that never comes (a stalled network, an overloaded
+ * server) hid the price for good. After this, the price settles as it does when the request fails:
+ * the list price. The next screen asks again.
+ */
+export const PROMO_ANSWER_TIMEOUT_MS = 8_000;
+
+/** The discount answer did not come within PROMO_ANSWER_TIMEOUT_MS. */
+export class PromoAnswerTimeout extends Error {
+  constructor() {
+    super(`No discount answer within ${PROMO_ANSWER_TIMEOUT_MS} ms`);
+    this.name = "PromoAnswerTimeout";
+  }
+}
 
 type Waiter = { resolve: (promo: ProductPromo | null) => void; reject: (error: unknown) => void };
 type ShopperContext = { zoneCode: string | null; customerId: string | null; locale: string; contextKey: string };
@@ -103,8 +118,20 @@ export function loadProductPromoPrice(client: QueryClient, context: ShopperConte
       // the screen has asked by then.
       setTimeout(() => flush(context.contextKey), 0);
     }
+    // The wait is limited here, so it holds for both ways an answer comes: a list's request on this
+    // screen, or this batch's own.
+    const timer = setTimeout(() => reject(new PromoAnswerTimeout()), PROMO_ANSWER_TIMEOUT_MS);
     const waiters = batch.waiters.get(productId) ?? [];
-    waiters.push({ resolve, reject });
+    waiters.push({
+      resolve: (promo) => {
+        clearTimeout(timer);
+        resolve(promo);
+      },
+      reject: (error) => {
+        clearTimeout(timer);
+        reject(error);
+      },
+    });
     batch.waiters.set(productId, waiters);
   });
 }
@@ -143,6 +170,9 @@ function promoQuery(client: QueryClient, context: ShopperContext, productId: str
     // another market's offer price (the price shows as pending meanwhile, `promoPending`).
     enabled: id.length > 0 && context.zoneCode != null,
     staleTime: STALE_MS,
+    // A failed or late answer settles on the list price at once: a retry would keep the price hidden
+    // for its back-off (1 + 2 + 4 s by default) on top of the wait.
+    retry: false,
   };
 }
 
