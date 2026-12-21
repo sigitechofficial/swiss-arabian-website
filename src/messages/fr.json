@@ -1,5 +1,4 @@
 {
-  "$comment": "DRAFT machine translation (French, fr-FR) for testing only. Every message here must be reviewed by a professional translator before go-live. Tabby/Tamara wording also needs the provider's approval.",
   "home": "Accueil",
   "page": "Page",
   "language": "Langue",
@@ -78,7 +77,7 @@
   "pages.review.title": "Donnez votre avis sur votre commande",
   "notFound.title": "Page introuvable",
   "notFound.message": "La page que vous recherchez n’existe pas.",
-  "notFound.marketMessage": "Ce contenu n’est pas disponible en {market}. Il n’est peut-être pas vendu dans ce pays, ou l’adresse est peut-être erronée.",
+  "notFound.marketMessage": "Ce contenu n’est pas disponible sur ce marché ({market}). Il n’est peut-être pas vendu dans ce pays, ou l’adresse est peut-être erronée.",
   "notFound.browseCollections": "Voir les collections",
   "notFound.backHome": "Retour à l’accueil",
   "product.topNotes": "Notes de tête",
@@ -106,6 +105,7 @@
   "share.newTab": "(s’ouvre dans un nouvel onglet)",
   "catalog.productCount": {
     "one": "{count} produit",
+    "many": "{count} de produits",
     "other": "{count} produits"
   },
   "promo.tag.bundle": "Lot",
@@ -116,8 +116,8 @@
   "promo.tag.gift": "Cadeau",
   "promo.tag.bank": "Banque",
   "promo.tag.clock": "Paiement différé",
-  "promo.shopOffer": "Voir l'offre",
-  "promo.choosePieces": "Choisissez vos pièces",
+  "promo.shopOffer": "Voir l’offre",
+  "promo.choosePieces": "Choisissez vos articles",
   "promo.toGo": "Plus que {amount}",
   "promo.toGoProductNotCounted": "Encore {amount}. Ce produit ne compte pas pour cette offre.",
   "promo.spendGoalMet": "Montant atteint. Vérifiez les autres conditions de l’offre.",
@@ -125,26 +125,31 @@
   "promo.unlocked": "Offre débloquée",
   "promo.plusTwoMore": {
     "one": "Et aussi {first}, {second} et {count} autre.",
+    "many": "Et aussi {first}, {second} et {count} autres.",
     "other": "Et aussi {first}, {second} et {count} autres."
   },
   "promo.plusTwo": "Et aussi {first} et {second}.",
   "promo.plusOneMore": {
     "one": "Et aussi {first} et {count} autre.",
+    "many": "Et aussi {first} et {count} autres.",
     "other": "Et aussi {first} et {count} autres."
   },
   "promo.plusOne": "Et aussi {first}.",
   "promo.plusMore": {
     "one": "Et {count} autre.",
+    "many": "Et {count} autres.",
     "other": "Et {count} autres."
   },
   "promo.offerCount": {
     "one": "{count} offre",
+    "many": "{count} d’offres",
     "other": "{count} offres"
   },
   "promo.upTo": "Jusqu’à",
   "promo.off": "de remise",
   "promo.offerWord": {
     "one": "Offre",
+    "many": "Offres",
     "other": "Offres"
   },
   "promo.upToPercentOff": "Jusqu’à {percent} % de remise",
@@ -155,6 +160,7 @@
   "promo.copyFailed": "Impossible de copier le code",
   "promo.waysToSave": {
     "one": "{count} façon d’économiser",
+    "many": "{count} de façons d’économiser",
     "other": "{count} façons d’économiser"
   },
   "promo.onProduct": "sur {title}",
@@ -162,6 +168,7 @@
   "promo.benefitsTitle": "Offres pour vous",
   "promo.benefitsCount": {
     "one": "{count} offre",
+    "many": "{count} d’offres",
     "other": "{count} offres"
   },
   "promo.viewAllBenefits": "Voir les {count} avantages",
@@ -199,13 +206,15 @@
   "reviews.overall": "Note globale",
   "reviews.count": {
     "one": "{count} avis",
+    "many": "{count} d’avis",
     "other": "{count} avis"
   },
   "reviews.inMarket": " sur ce marché",
-  "reviews.fromVerified": "dont {count} d’acheteurs vérifiés",
+  "reviews.fromVerified": "dont {count} par des acheteurs vérifiés",
   "reviews.barLabel": "{stars} : {reviews}",
   "reviews.stars": {
     "one": "{count} étoile",
+    "many": "{count} d’étoiles",
     "other": "{count} étoiles"
   },
   "reviews.verifiedNote": "« Acheteur vérifié » signifie que l’avis est lié à une commande. ",
@@ -225,11 +234,12 @@
   "reviews.morePhotos": "+{count}",
   "reviews.openPhotos": {
     "one": "Voir {count} photo",
+    "many": "Voir {count} de photos",
     "other": "Voir {count} photos"
   },
   "reviews.noMatch": "Aucun avis ne correspond.",
   "reviews.loading": "Chargement…",
-  "reviews.showing": "{shown} sur {count} affichés",
+  "reviews.showing": "Affichage : {shown} sur {count}",
   "reviews.viewMore": "Voir plus d’avis",
   "reviews.customer": "Client",
   "reviews.verifiedBuyer": "Acheteur vérifié",
@@ -319,6 +329,7 @@
   "account.orderLabel": "Commande",
   "account.itemCount": {
     "one": "{count} article",
+    "many": "{count} d’articles",
     "other": "{count} articles"
   },
   "account.viewOrder": "Voir la commande",
@@ -360,7 +371,7 @@
   "account.help.contactText": "Écrivez à notre équipe sur WhatsApp ou envoyez-nous un e-mail.",
   "orders.status.DRAFT": "Brouillon",
   "orders.status.PAYMENT_PENDING": "En attente de paiement",
-  "orders.status.PAYMENT_AUTHORIZED": "Autorisé",
+  "orders.status.PAYMENT_AUTHORIZED": "Autorisée",
   "orders.status.PAID": "Payée",
   "orders.status.CANCELLATION_WINDOW": "En cours de traitement",
   "orders.status.READY_FOR_FULFILLMENT": "Confirmée",
@@ -430,7 +441,7 @@
   "orders.headline.preparing": "Nous préparons votre commande.",
   "orders.fulfilment.ship": "Livraison",
   "orders.refund.review": "Nous vérifions ce remboursement avant de l’envoyer. Vous n’avez rien à faire ; nous vous enverrons un e-mail dès qu’il aura été effectué.",
-  "orders.refund.state.manualPayout": "Envoi par notre équipe",
+  "orders.refund.state.manualPayout": "En cours d’envoi par notre équipe",
   "orders.refund.manualPayout": "Notre équipe vous enverra ce remboursement. Vous n’avez rien à faire ; nous vous enverrons un e-mail dès qu’il aura été effectué.",
   "orders.refund.manualPayoutCod": "Notre équipe vous contactera pour organiser ce remboursement par virement bancaire ou en espèces. D’ici là, vous n’avez rien à faire.",
   "orders.refund.failed": "Ce remboursement n’a pas pu être effectué.",
@@ -482,18 +493,18 @@
   "orders.cancel.chooseItems": "Choisissez ce que vous souhaitez annuler",
   "orders.cancel.chooseHint": "Vous êtes remboursé(e) du prix des articles annulés. Si ce que vous conservez ne remplit plus les conditions d’une offre, d’un cadeau offert ou de la livraison gratuite, cela est pris en compte comme pour un retour.",
   "orders.cancel.giftHint": "Les cadeaux offerts ne peuvent pas être annulés seuls. Ils sont retirés automatiquement si votre commande ne remplit plus les conditions.",
-  "orders.cancel.fewer": "Annuler un {name} de moins",
-  "orders.cancel.more": "Annuler un {name} de plus",
+  "orders.cancel.fewer": "Annuler une unité de moins de {name}",
+  "orders.cancel.more": "Annuler une unité de plus de {name}",
   "orders.cancel.ofQty": "sur {count}",
   "orders.cancel.preview.loading": "Calcul de votre remboursement…",
   "orders.cancel.preview.refund": "Vous serez remboursé(e) de {amount}",
   "orders.cancel.preview.noRefund": "Aucun remboursement : les articles que vous conservez ne remplissent plus les conditions de leur offre, le prix des articles annulés couvre donc la différence.",
   "orders.cancel.preview.items": "Articles annulés {amount}",
-  "orders.cancel.preview.offer": "Offre plus applicable −{amount}",
-  "orders.cancel.preview.delivery": "Livraison plus gratuite −{amount}",
+  "orders.cancel.preview.offer": "Offre qui ne s’applique plus −{amount}",
+  "orders.cancel.preview.delivery": "Livraison qui n’est plus gratuite −{amount}",
   "orders.cancel.preview.newTotal": "Nouveau total de la commande {amount}",
   "orders.cancel.preview.cod": "Vous paierez {amount} à la livraison au lieu de {before}.",
-  "orders.cancel.preview.gifts": "Également retirés (cadeau offert plus acquis) : {names}",
+  "orders.cancel.preview.gifts": "Également retirés (cadeau offert qui n’est plus obtenu) : {names}",
   "orders.cancel.preview.whole": "Cela représente tous les articles : la commande entière sera donc annulée et intégralement remboursée.",
   "orders.cancel.preview.failed": "Nous n’avons pas pu calculer le remboursement. Veuillez réessayer.",
   "orders.cancel.confirmItems": "Annuler les articles sélectionnés",
@@ -715,7 +726,7 @@
   "address.edit": "Modifier l’adresse",
   "address.addNew": "Ajouter une nouvelle adresse",
   "address.address": "Adresse",
-  "address.streetPlaceholder": "Commencez à saisir votre adresse",
+  "address.streetPlaceholder": "Rue et bâtiment",
   "address.address2": "Appartement, bâtiment, etc. (facultatif)",
   "address.country": "Pays",
   "address.part.area": "Quartier",
@@ -845,6 +856,7 @@
   "payments.historyText": "Chaque paiement et remboursement de commande.",
   "wishlist.count": {
     "one": "{count} parfum enregistré",
+    "many": "{count} de parfums enregistrés",
     "other": "{count} parfums enregistrés"
   },
   "wishlist.emptyLede": "Enregistrez des parfums depuis la boutique pour les retrouver ici plus tard.",
@@ -865,6 +877,7 @@
   "wishlist.saved": "Ajouté à la liste d’envies",
   "wishlist.removed": {
     "one": "{count} article enregistré supprimé",
+    "many": "{count} d’articles enregistrés supprimés",
     "other": "{count} articles enregistrés supprimés"
   },
   "wishlist.isEmpty": "La liste d’envies est vide",
@@ -877,6 +890,7 @@
   "reviewForm.starsOutOf": "{count} étoiles sur 5",
   "reviewForm.stars": {
     "one": "{count} étoile",
+    "many": "{count} d’étoiles",
     "other": "{count} étoiles"
   },
   "reviewForm.title": "Titre",
@@ -955,7 +969,7 @@
   "afterSales.status.paymentDue": "Paiement complémentaire dû",
   "afterSales.status.inProgress": "En cours",
   "afterSales.status.shipmentArranged": "Enlèvement du retour organisé",
-  "afterSales.status.inTransit": "En route vers nos entrepôts",
+  "afterSales.status.inTransit": "Sur le chemin du retour",
   "afterSales.status.inspecting": "En cours de contrôle",
   "afterSales.status.exchangePending": "Échange en cours",
   "afterSales.notAvailable": "Les demandes de retour et d’échange ne sont pas disponibles pour cette commande.",
@@ -1013,9 +1027,9 @@
   "returnEstimate.restockingFee": "Frais de remise en stock ({percent} %)",
   "returnEstimate.waived": "Offerts",
   "returnEstimate.freeGift": "Cadeau offert conservé",
-  "returnEstimate.offerAdjustment": "Offre plus acquise",
+  "returnEstimate.offerAdjustment": "Offre qui n’est plus obtenue",
   "returnEstimate.offerCredit": "Montant de l’offre restitué",
-  "returnEstimate.deliveryCharge": "Livraison plus gratuite",
+  "returnEstimate.deliveryCharge": "Livraison qui n’est plus gratuite",
   "returnEstimate.deliveryCredit": "Frais de livraison restitués",
   "returnEstimate.spentPoints": "Points déjà utilisés ({points})",
   "returnEstimate.total": "Remboursement estimé",
@@ -1029,10 +1043,12 @@
   "returnsPolicy.loadFailed": "Les conditions de retour n’ont pas pu être chargées. Veuillez réessayer plus tard.",
   "returnsPolicy.RETURN_WINDOW.DELIVERED": {
     "one": "Vous pouvez demander un retour dans un délai de {count} jour après la livraison.",
+    "many": "Vous pouvez demander un retour dans un délai de {count} de jours après la livraison.",
     "other": "Vous pouvez demander un retour dans un délai de {count} jours après la livraison."
   },
   "returnsPolicy.RETURN_WINDOW.SHIPPED": {
     "one": "Vous pouvez demander un retour dès l’expédition de votre commande, et jusqu’à {count} jour après la livraison.",
+    "many": "Vous pouvez demander un retour dès l’expédition de votre commande, et jusqu’à {count} de jours après la livraison.",
     "other": "Vous pouvez demander un retour dès l’expédition de votre commande, et jusqu’à {count} jours après la livraison."
   },
   "returnsPolicy.RETURN_WINDOW.DISABLED": "Les retours en ligne ne sont pas disponibles. Veuillez contacter notre service client, qui se fera un plaisir de vous aider.",
@@ -1061,6 +1077,7 @@
   "returnsPolicy.FREE_GIFT.MUST_RETURN_WHEN_NOT_MET": "Si les articles que vous conservez ne remplissent plus les conditions de l’offre d’un cadeau offert, le cadeau doit être retourné avec eux.",
   "returnsPolicy.EXCHANGES.AVAILABLE": {
     "one": "Vous pouvez demander un échange dans un délai de {count} jour après la livraison.",
+    "many": "Vous pouvez demander un échange dans un délai de {count} de jours après la livraison.",
     "other": "Vous pouvez demander un échange dans un délai de {count} jours après la livraison."
   },
   "returnsPolicy.EXCHANGE_PRICE.LIST_PRICE": "L’échange contre le même article se fait à l’identique. Pour une autre taille ou un autre type du même produit, vous gardez la remise obtenue : vous payez le prix du jour moins cette remise, et récupérez ce que vous aviez payé pour l’ancien article. Un cadeau offert ne peut être échangé que contre le même article.",
@@ -1068,9 +1085,9 @@
   "returnsPolicy.EXCHANGES.DISABLED": "Les échanges en ligne ne sont pas disponibles. Veuillez contacter notre service client, qui se fera un plaisir de vous aider.",
   "returnsPolicy.REFUND_TIMING.ON_INSPECTION": "Votre remboursement est effectué dès que les articles retournés nous parviennent et passent le contrôle.",
   "returnsPolicy.REFUND_TIMING.STAFF_REQUEST": "Votre remboursement est effectué après réception des articles retournés, leur contrôle et la confirmation de notre équipe.",
-  "returnsPolicy.REFUND_DESTINATION.STORED_VALUE_FIRST": "Les remboursements sont effectués selon vos moyens de paiement : d’abord la carte cadeau, puis les points de fidélité, puis votre carte ou votre portefeuille électronique.",
-  "returnsPolicy.REFUND_DESTINATION.CARD_FIRST": "Les remboursements sont effectués selon vos moyens de paiement : d’abord votre carte ou votre portefeuille électronique, puis la carte cadeau, puis les points de fidélité.",
-  "returnsPolicy.REFUND_DESTINATION.PROPORTIONAL": "Les remboursements sont effectués selon vos moyens de paiement, répartis au prorata du montant payé par chacun.",
+  "returnsPolicy.REFUND_DESTINATION.STORED_VALUE_FIRST": "Les remboursements sont reversés sur les moyens de paiement utilisés : d’abord la carte cadeau, puis les points de fidélité, puis votre carte ou votre portefeuille électronique.",
+  "returnsPolicy.REFUND_DESTINATION.CARD_FIRST": "Les remboursements sont reversés sur les moyens de paiement utilisés : d’abord votre carte ou votre portefeuille électronique, puis la carte cadeau, puis les points de fidélité.",
+  "returnsPolicy.REFUND_DESTINATION.PROPORTIONAL": "Les remboursements sont reversés sur les moyens de paiement utilisés, au prorata du montant payé par chacun.",
   "returnsPolicy.EARNED_POINTS.NEGATIVE_BALANCE": "Les points gagnés sur les articles retournés sont repris. Si vous les avez déjà utilisés, votre solde de points peut devenir négatif.",
   "returnsPolicy.EARNED_POINTS.DEDUCT_FROM_REFUND": "Les points gagnés sur les articles retournés sont repris. Si vous les avez déjà utilisés, leur valeur est déduite de votre remboursement.",
   "returnsPolicy.REDEEMED_POINTS.ORIGINAL_EXPIRY": "Les points utilisés pour payer sont recrédités sur votre compte avec leur date d’expiration d’origine.",
@@ -1083,7 +1100,7 @@
   "returnsPolicy.ESTIMATE_FREE_GIFT.DEDUCTED_NOT_MET": "Les articles que vous conservez ne donnent plus droit au cadeau offert : sa valeur ({money}) est donc déduite, sauf si vous le retournez également.",
   "returnsPolicy.ESTIMATE_OFFER.ADJUSTED": "Les articles que vous conservez ne remplissent plus les conditions de l’offre avec laquelle vous les avez achetés : {money} de cette offre est donc retenu sur votre remboursement (vous payez leur prix plein).",
   "returnsPolicy.ESTIMATE_OFFER.RESTORED": "Un retour précédent avait retenu une partie d’une offre sur votre remboursement. Avec le retour de ces articles, l’offre ne s’applique plus à ce que vous conservez : {money} vous est donc restitué.",
-  "returnsPolicy.ESTIMATE_DELIVERY.CHARGED": "Votre livraison était gratuite grâce à votre commande. Ce que vous conservez ne remplit plus les conditions : les frais de livraison ({money}) sont donc retenus sur votre remboursement.",
+  "returnsPolicy.ESTIMATE_DELIVERY.CHARGED": "Votre livraison était gratuite grâce au contenu de votre commande. Ce que vous conservez ne remplit plus les conditions : les frais de livraison ({money}) sont donc retenus sur votre remboursement.",
   "returnsPolicy.ESTIMATE_DELIVERY.RESTORED": "Un retour précédent avait retenu les frais de livraison sur votre remboursement. Avec le retour de tous les articles, {money} vous est restitué.",
   "returnsPolicy.ESTIMATE_SPENT_POINTS.DEDUCTED": "Vous avez déjà utilisé {points} points gagnés sur cette commande : leur valeur ({money}) est donc déduite.",
   "returnsPolicy.ESTIMATE_DELIVERY.REFUNDED": "Vos frais de livraison sont remboursés, car tous les articles payants sont retournés.",
@@ -1095,10 +1112,12 @@
   "returnsPolicy.ESTIMATE_DELIVERY.NOT_REFUNDED": "Les frais de livraison ne sont pas remboursés.",
   "returnsPolicy.CANCELLATION.WINDOW": {
     "one": "Vous pouvez annuler en ligne dans un délai de {count} minute après votre commande pour un remboursement intégral, livraison comprise. Les codes promo, cartes cadeaux ou points utilisés vous sont restitués.",
+    "many": "Vous pouvez annuler en ligne dans un délai de {count} de minutes après votre commande pour un remboursement intégral, livraison comprise. Les codes promo, cartes cadeaux ou points utilisés vous sont restitués.",
     "other": "Vous pouvez annuler en ligne dans un délai de {count} minutes après votre commande pour un remboursement intégral, livraison comprise. Les codes promo, cartes cadeaux ou points utilisés vous sont restitués."
   },
   "returnsPolicy.CANCELLATION.WINDOW_SIGNED_IN": {
     "one": "Connecté(e) à votre compte, vous pouvez annuler en ligne dans un délai de {count} minute après votre commande pour un remboursement intégral, livraison comprise. Les codes promo, cartes cadeaux ou points utilisés vous sont restitués.",
+    "many": "Connecté(e) à votre compte, vous pouvez annuler en ligne dans un délai de {count} de minutes après votre commande pour un remboursement intégral, livraison comprise. Les codes promo, cartes cadeaux ou points utilisés vous sont restitués.",
     "other": "Connecté(e) à votre compte, vous pouvez annuler en ligne dans un délai de {count} minutes après votre commande pour un remboursement intégral, livraison comprise. Les codes promo, cartes cadeaux ou points utilisés vous sont restitués."
   },
   "returnsPolicy.CANCELLATION.CONTACT": "Pour annuler une commande avant son expédition, veuillez contacter notre service client. Les codes promo, cartes cadeaux ou points utilisés vous sont restitués.",
@@ -1121,11 +1140,11 @@
   "returnsPolicy.RTO.FULL_REFUND": "Si un colis nous revient sans avoir été livré, vous êtes intégralement remboursé(e).",
   "returnsPolicy.RTO_FREE_DELIVERY.KEPT": "Si votre commande bénéficiait de la livraison gratuite, les frais de livraison offerts sont également déduits dans ces cas.",
   "returnsPolicy.termsPage.title": "Conditions de retour",
-  "returnsPolicy.termsPage.intro": "Voici les conditions de retour, d’échange et d’annulation en vigueur aujourd’hui pour {market}. Votre commande conserve les conditions applicables au moment où vous l’avez passée ; vous pouvez les consulter sur la page de votre commande.",
+  "returnsPolicy.termsPage.intro": "Voici les conditions de retour, d’échange et d’annulation en vigueur aujourd’hui sur ce marché ({market}). Votre commande conserve les conditions applicables au moment où vous l’avez passée ; vous pouvez les consulter sur la page de votre commande.",
   "returnsPolicy.termsPage.description": "Nos conditions de retour, d’échange et d’annulation : délais, frais, remboursements, offres et livraison.",
   "returnsPolicy.termsPage.loadFailed": "Nous n’avons pas pu charger les conditions de retour. Veuillez réessayer ou contacter notre service client.",
   "returnsPolicy.termsLink": "conditions de retour",
-  "returnsPolicy.bagNote": "Les offres, cadeaux offerts et la livraison gratuite suivent nos {terms} lorsque vous retournez des articles.",
+  "returnsPolicy.bagNote": "Retourner des articles peut modifier les offres, les cadeaux offerts et la livraison gratuite de votre commande : consultez nos {terms}.",
   "formError.selectItem": "Sélectionnez au moins un article",
   "formError.qtyTooMany": "La quantité dépasse celle commandée",
   "formError.replacementSku": "Le SKU de remplacement est obligatoire",
@@ -1134,7 +1153,7 @@
   "exchangeMoney.receivedTitle": "Paiement complémentaire reçu",
   "exchangeMoney.receivedBody": "Merci — nous avons bien reçu la différence pour votre échange.",
   "exchangeMoney.onDeliveryTitle": "Paiement à la livraison",
-  "exchangeMoney.onDeliveryBody": "Vous payez la différence en espèces à la livraison de votre article de remplacement. Rien à faire pour l'instant.",
+  "exchangeMoney.onDeliveryBody": "Vous payez la différence en espèces à la livraison de votre article de remplacement. Rien à faire pour l’instant.",
   "exchangeMoney.refundTitle": "Remboursement en cours :",
   "exchangeMoney.refundBody": "Un remboursement de la différence de prix est en cours de traitement. Vous n’avez rien à payer.",
   "exchangeMoney.refundedTitle": "Différence remboursée :",
@@ -1189,7 +1208,7 @@
   "loyalty.omni.lastKnownHint": "Dernier solde boutique connu. Aucun solde plus récent n’a été confirmé.",
   "loyalty.omni.lastKnownHeading": "Derniers points actifs connus",
   "loyalty.omni.balanceUnavailable": "Le solde de points en boutique n’est pas encore disponible.",
-  "loyalty.omni.stale": "Le solde peut être retardé",
+  "loyalty.omni.stale": "Le solde peut ne pas être à jour",
   "loyalty.omni.lastSynced": "Dernière synchronisation",
   "loyalty.omni.notEnrolled": "Aucune adhésion au programme de fidélité en boutique n’est encore liée",
   "loyalty.omni.unavailable": "Les récompenses en boutique sont temporairement indisponibles.",
@@ -1197,7 +1216,7 @@
   "loyalty.omni.contact": "Nous contacter",
   "loyalty.omni.activityHeading": "Activité en boutique",
   "loyalty.omni.activityEmpty": "Aucune activité de récompenses en boutique pour le moment.",
-  "loyalty.omni.activityStale": "L’activité en boutique peut être retardée.",
+  "loyalty.omni.activityStale": "L’activité en boutique peut ne pas être à jour.",
   "loyalty.omni.activityLoading": "Chargement de l’activité en boutique…",
   "loyalty.omni.activityError": "Nous n’avons pas pu charger l’activité en boutique pour le moment.",
   "loyalty.omni.loadMore": "Charger plus d’activité en boutique",
@@ -1231,6 +1250,7 @@
   "loyalty.loading": "Chargement de vos récompenses…",
   "loyalty.window": {
     "one": "{count} dernier jour",
+    "many": "{count} derniers jours",
     "other": "{count} derniers jours"
   },
   "loyalty.awayFrom": "Plus que {amount} avant {tier}",
@@ -1289,7 +1309,7 @@
   "employee.copy.employeeName": "Nom du salarié",
   "employee.copy.designation": "Fonction",
   "employee.copy.legalEntity": "Entité juridique",
-  "employee.copy.notSpendable": "Ces chiffres proviennent de D365. Les achats faits sur le site n'y figurent qu'une fois enregistrés par D365.",
+  "employee.copy.notSpendable": "Ces chiffres proviennent de D365. Les achats faits sur le site n’y figurent qu’une fois enregistrés par D365.",
   "employee.copy.support": "Si vous pensez qu’il s’agit d’une erreur, contactez les RH ou le support boutique via la procédure prévue.",
   "employee.copy.rewardsSeparate": "Récompenses clients",
   "employee.copy.waitingMarket": "En attente du marché actuel…",
@@ -1352,7 +1372,7 @@
   "subs.earlyAccess.notOpen.text": "L’accès anticipé est réservé aux abonnés actifs pendant la période de lancement. Une fois la nouveauté en vente pour tous, vous la trouverez sur sa page produit.",
   "subs.earlyAccess.notOpen.product": "Voir la page produit",
   "subs.earlyAccess.notOpen.account": "Mon abonnement",
-  "subs.status.cancelled": "Annulé",
+  "subs.status.cancelled": "Résilié",
   "subs.accepted.unavailable": "Le tarif accepté n’est pas disponible.",
   "subs.accepted.subscription": "Abonnement accepté {amount}",
   "subs.accepted.shipping": "Livraison acceptée {amount}",
@@ -1360,7 +1380,7 @@
   "subs.includedLower": "incluse",
   "subs.included": "Incluse",
   "subs.note.pending": "Pas encore commencé — aucun paiement n’a été prélevé.",
-  "subs.note.paused": "En pause. Les renouvellements restent suspendus jusqu’à leur reprise.",
+  "subs.note.paused": "En pause. Les renouvellements restent suspendus jusqu’à ce que vous les repreniez.",
   "subs.note.cancelledOn": "Résilié le {date}. Aucun autre paiement ne sera prélevé.",
   "subs.note.next": "Prochaine facturation le {date}",
   "subs.note.chargeAmount": "{amount} sera débité à cette date",
@@ -1377,6 +1397,7 @@
   "subs.ov.active": "ACTIFS",
   "subs.ov.activeCount": {
     "one": "{count} abonnement",
+    "many": "{count} d’abonnements",
     "other": "{count} abonnements"
   },
   "subs.ov.activeHint": "Un parfum livré chaque mois",
@@ -1401,7 +1422,7 @@
   "subs.thisPlan": "Cette formule",
   "subs.viewAgreement": "Gérer l’abonnement",
   "subs.another": "Démarrer un autre abonnement",
-  "subs.anotherText": "Recevez un nouveau parfum chaque mois, pour vous ou à offrir.",
+  "subs.anotherText": "Recevez un autre parfum chaque mois.",
   "auth.notice.codeSent": "Si un compte existe pour cet e-mail, un code vous a été envoyé.",
   "auth.notice.codeResent": "Code envoyé — consultez vos e-mails.",
   "auth.notice.signedIn": "Connecté(e).",
@@ -1428,7 +1449,7 @@
   "auth.slide4.kicker": "Bienvenue",
   "auth.slide4.heading": "Un compte. Toutes les fragrances.",
   "auth.slide4.body": "Suivez vos commandes, retrouvez ce que vous aimez et reprenez là où vous vous étiez arrêté(e) — où que vous fassiez vos achats.",
-  "auth.badge.since": "Créé à Dubaï depuis 1974",
+  "auth.badge.since": "Fabriqué à Dubaï depuis 1974",
   "auth.badge.genuine": "Authentique et scellé",
   "auth.badge.samples": "Échantillons offerts",
   "auth.login.codeHeading": "Saisissez votre code",
@@ -1440,7 +1461,7 @@
     "many": "Nous avons ajouté à votre panier {count} articles ajoutés avant votre connexion.",
     "other": "Nous avons ajouté à votre panier {count} articles ajoutés avant votre connexion."
   },
-  "auth.login.subtitle": "Connectez-vous à votre compte pour acheter et payer.",
+  "auth.login.subtitle": "Connectez-vous pour payer plus rapidement et retrouver vos commandes et vos récompenses.",
   "auth.emailOrPhone": "E-mail ou téléphone",
   "auth.identifierPlaceholder": "vous@exemple.com ou +{dial}…",
   "auth.passwordPlaceholder": "Votre mot de passe",
@@ -1637,7 +1658,7 @@
   "subs.choice.saving": "Enregistrement…",
   "subs.choice.savedQueue": "Enregistré. Nous vous enverrons vos parfums dans l’ordre choisi.",
   "subs.choice.savedSurprise": "Enregistré. Nos parfumeurs choisiront vos parfums.",
-  "subs.detail.confirmCancel": "Confirmer l’annulation",
+  "subs.detail.confirmCancel": "Confirmer la résiliation",
   "subs.step.paid": "Payé",
   "subs.detail.noFragrance": "Aucun parfum enregistré pour le moment",
   "subs.detail.viewOrder": "Voir les détails de la commande",
@@ -1655,6 +1676,7 @@
   "nav.cart": "Panier",
   "nav.cartCount": {
     "one": "Panier, {count} article",
+    "many": "Panier, {count} d’articles",
     "other": "Panier, {count} articles"
   },
   "nav.search": "Rechercher",
@@ -1688,6 +1710,7 @@
   "stores.filters": "Filtrer les boutiques",
   "stores.count": {
     "one": "{count} boutique",
+    "many": "{count} de boutiques",
     "other": "{count} boutiques"
   },
   "stores.noMatch": "Aucune boutique ne correspond. Essayez une autre ville ou un autre centre commercial.",
@@ -1738,6 +1761,7 @@
   "stores.googleRating": "{rating} sur Google",
   "stores.reviews": {
     "one": "{count} avis",
+    "many": "{count} d’avis",
     "other": "{count} avis"
   },
   "stores.readReviews": "Lire les avis sur Google",
@@ -1789,7 +1813,7 @@
   "unsubscribeManage": "Gérer vos préférences",
   "unsubscribeBack": "Retour à la boutique",
   "market.countryPrompt.title": "Vous achetez depuis {country} ?",
-  "market.countryPrompt.body": "Vous êtes sur la boutique {current}. Changez de boutique pour voir les prix, la livraison et les moyens de paiement pour {country}.",
+  "market.countryPrompt.body": "Vous êtes sur notre boutique {current}. Achetez sur notre boutique {country} pour profiter des prix et de la livraison locaux.",
   "market.countryPrompt.bagKept": "Votre panier {current} sera conservé pour votre retour.",
   "market.countryPrompt.switch": "Passer à {market}",
   "market.countryPrompt.stay": "Rester sur {market}",
@@ -1895,8 +1919,8 @@
   "afterSales.flow.items.intro": "Cochez chaque article et choisissez la quantité.",
   "afterSales.flow.items.bought": "Acheté : {count}",
   "afterSales.flow.items.ofAvailable": "sur {count} pouvant être renvoyés",
-  "afterSales.flow.items.fewer": "Un {name} de moins",
-  "afterSales.flow.items.more": "Un {name} de plus",
+  "afterSales.flow.items.fewer": "Une unité de moins de {name}",
+  "afterSales.flow.items.more": "Une unité de plus de {name}",
   "afterSales.flow.items.none": "Aucun article de cette commande ne peut être retourné ou échangé pour le moment.",
   "afterSales.flow.blocked.taken": "Déjà inclus dans un retour ou un échange",
   "afterSales.flow.blocked.notReturnable": "Cet article ne peut pas être retourné",
@@ -1909,7 +1933,7 @@
   "afterSales.flow.replacement.same": "Même article",
   "afterSales.flow.replacement.samePrice": "Même prix",
   "afterSales.flow.replacement.pay": "+ {amount} l’unité",
-  "afterSales.flow.replacement.back": "{amount} remboursé l’unité",
+  "afterSales.flow.replacement.back": "{amount} remboursé par unité",
   "afterSales.flow.replacement.noPrice": "Prix non disponible",
   "afterSales.flow.replacement.outOfStock": "Rupture de stock",
   "afterSales.flow.replacement.giftOnly": "Un cadeau offert ne peut être échangé que contre le même article.",
@@ -1925,7 +1949,7 @@
   "afterSales.flow.summary.updating": "Mise à jour…",
   "afterSales.flow.summary.estimate": "Une estimation : le montant final est confirmé dès que nous avons reçu et contrôlé les articles.",
   "afterSales.flow.exchange.delivery": "Livraison de l’article de remplacement",
-  "afterSales.flow.exchange.offer": "Offre plus appliquée",
+  "afterSales.flow.exchange.offer": "Offre qui ne s’applique plus",
   "afterSales.flow.exchange.youPay": "Vous payez",
   "afterSales.flow.exchange.youGetBack": "Vous récupérez",
   "afterSales.flow.exchange.even": "Rien à payer",
@@ -1960,7 +1984,7 @@
   "afterSales.cancel.yes": "Oui, l’annuler",
   "afterSales.cancel.keep": "La conserver",
   "afterSales.flow.reason.perRequest": "Ce motif vaut pour tous les articles choisis. S’ils ont des motifs différents, envoyez une demande pour chacun.",
-  "returnsPolicy.REFUND_DESTINATION.CASH_ON_DELIVERY": "Vous avez payé à la livraison : notre équipe vous rembourse donc par virement bancaire ou en espèces. La carte cadeau ou les points utilisés y sont recrédités.",
+  "returnsPolicy.REFUND_DESTINATION.CASH_ON_DELIVERY": "Vous avez payé à la livraison : notre équipe vous rembourse donc par virement bancaire ou en espèces. La carte cadeau ou les points utilisés vous sont recrédités.",
   "returnEstimate.noDeliveryFee": "Aucuns frais",
   "afterSales.block.offline.return": "Les retours en ligne ne sont pas disponibles pour cette commande. Veuillez contacter notre service client, qui se fera un plaisir de vous aider.",
   "afterSales.block.offline.exchange": "Les échanges en ligne ne sont pas disponibles pour cette commande. Veuillez contacter notre service client, qui se fera un plaisir de vous aider.",
@@ -1988,14 +2012,17 @@
   "error.stock.outOfStock": "Désolé, cet article est en rupture de stock.",
   "error.stock.allInBag": {
     "one": "Vous avez déjà le dernier exemplaire dans votre panier.",
+    "many": "Vous avez déjà les {count} d’exemplaires dans votre panier.",
     "other": "Vous avez déjà les {count} exemplaires dans votre panier."
   },
   "error.stock.only": {
     "one": "Seulement {count} disponible.",
+    "many": "Seulement {count} disponibles.",
     "other": "Seulement {count} disponibles."
   },
   "error.stock.onlyWithBag": {
     "one": "Seulement {count} disponible. Vous en avez {inBag} dans votre panier.",
+    "many": "Seulement {count} disponibles. Vous en avez {inBag} dans votre panier.",
     "other": "Seulement {count} disponibles. Vous en avez {inBag} dans votre panier."
   },
   "error.lineLimit": {
@@ -2010,6 +2037,7 @@
   },
   "cart.stockLimitNote": {
     "one": "Seulement {count} disponible",
+    "many": "Seulement {count} disponibles",
     "other": "Seulement {count} disponibles"
   },
   "error.coupon.spendMore": "Dépensez encore {amount} pour utiliser ce code.",
@@ -2040,7 +2068,7 @@
   "checkout.err.noShipping": "Aucune option de livraison n’est disponible pour cette commande pour le moment.",
   "checkout.err.chooseShipping": "Choisissez un mode de livraison pour continuer.",
   "checkout.err.choosePayment": "Choisissez un moyen de paiement pour continuer.",
-  "checkout.err.staffPreview": "La remise salarié ne peut pas encore être réglée. Ce devis est un aperçu : la commande n’a donc pas été passée.",
+  "checkout.err.staffPreview": "Le paiement avec la remise salarié n’est pas encore possible. Ce devis est un aperçu : la commande n’a donc pas été passée.",
   "checkout.err.cardAgain": "Veuillez saisir à nouveau les informations de votre carte, puis touchez Payer maintenant.",
   "checkout.err.paymentStart": "Le paiement n’a pas pu être lancé. Votre commande est enregistrée — essayez à nouveau de payer.",
   "checkout.err.cardStart": "Le paiement par carte n’a pas pu être lancé. Votre commande est enregistrée — essayez à nouveau de payer.",
@@ -2055,6 +2083,7 @@
   "subs.schedule.unavailable": "Aucun programme Surprise publié n’est disponible pour ce public. L’inscription Surprise reste fermée jusqu’à sa publication.",
   "subs.audienceRemoved": {
     "one": "{count} sélection a été retirée car elle n’est pas disponible pour ce public.",
+    "many": "{count} de sélections ont été retirées car elles ne sont pas disponibles pour ce public.",
     "other": "{count} sélections ont été retirées car elles ne sont pas disponibles pour ce public."
   },
   "subs.price.perMonth": "{amount} / mois",
@@ -2087,6 +2116,7 @@
   "subs.club.continueCheckout": "Finaliser la commande",
   "subs.club.continueWith": {
     "one": "Continuer avec {count} sélection",
+    "many": "Continuer avec {count} de sélections",
     "other": "Continuer avec {count} sélections"
   },
   "subs.club.eyebrow": "{program} · Abonnement mensuel",
@@ -2096,7 +2126,7 @@
   "subs.club.seePlans": "Voir les formules",
   "subs.club.howItWorks": "Comment ça marche",
   "subs.club.whyEyebrow": "Pourquoi s’abonner",
-  "subs.club.whyTitle": "Portez quelque chose de nouveau, pas toujours la même chose",
+  "subs.club.whyTitle": "Portez du nouveau, pas toujours le même parfum",
   "subs.club.why1Title": "Nouveau mois, nouvelle signature",
   "subs.club.why1Body": "Essayez une fragrance différente chaque mois et trouvez celles qui vous correspondent vraiment avant d’acheter un flacon entier.",
   "subs.club.why2Title": "Léger pour votre budget",
@@ -2128,7 +2158,7 @@
   "subs.club.monthlyPlan": "Formule mensuelle",
   "subs.club.featureAtomizer": "Un atomiseur rechargeable de 10 ml chaque mois",
   "subs.club.featureCourier": "Le livreur vous appelle avant la livraison",
-  "subs.club.featureFlexible": "Sautez un mois, mettez en pause ou annulez à tout moment",
+  "subs.club.featureFlexible": "Sautez un mois, mettez en pause ou résiliez à tout moment",
   "subs.club.selfPauseSkip": "Mettez en pause ou sautez un mois depuis votre compte, résiliez à tout moment",
   "subs.club.selfPause": "Mettez en pause depuis votre compte, résiliez à tout moment",
   "subs.club.selfSkip": "Sautez un mois depuis votre compte, résiliez à tout moment",
@@ -2143,6 +2173,7 @@
   "subs.club.searchPlaceholder": "Rechercher par nom",
   "subs.club.fragranceCount": {
     "one": "{count} parfum dans cette formule",
+    "many": "{count} de parfums dans cette formule",
     "other": "{count} parfums dans cette formule"
   },
   "subs.club.fragrancesForPlan": "Parfums de cette formule",
@@ -2153,12 +2184,13 @@
   "subs.club.monthN": "Mois {month}",
   "subs.club.queueFull": "File complète",
   "subs.club.addToQueue": "Ajouter à la file",
-  "subs.club.chosenOf": "{chosen} parfums choisis sur {limit}",
+  "subs.club.chosenOf": "Parfums choisis : {chosen} sur {limit}",
   "subs.club.ofLimit": "sur {limit}",
   "subs.club.yourQueue": "Votre file",
   "subs.club.allPlanned": "Les {limit} mois sont planifiés",
   "subs.club.monthsLeft": {
     "one": "{count} mois restant à remplir",
+    "many": "{count} de mois restants à remplir",
     "other": "{count} mois restants à remplir"
   },
   "subs.club.monthsInQueue": "Mois de votre file",
@@ -2208,7 +2240,7 @@
   "subs.card.status.expired": "Expirée",
   "subs.card.expired": "Expirée ({expiry})",
   "subs.card.card": "Carte",
-  "subs.card.expires": "Expire le {expiry}",
+  "subs.card.expires": "Expire : {expiry}",
   "subs.card.updateFailed": "La carte n’a pas pu être mise à jour. Vérifiez votre connexion et réessayez.",
   "subs.card.formLoading": "Chargement du formulaire de carte sécurisé…",
   "subs.card.saving": "Enregistrement de la carte…",
@@ -2268,7 +2300,7 @@
   "subs.tracker.noReference": "La référence de commande n’est pas encore disponible",
   "subs.tracker.title": "Votre formule de 12 mois",
   "subs.tracker.titleYear": "Votre formule, année {year}",
-  "subs.tracker.recorded": "{recorded} enregistrés · {open} encore ouverts",
+  "subs.tracker.recorded": "Enregistrés : {recorded} · encore ouverts : {open}",
   "subs.tracker.nothingSent": "Rien n’est débité ni envoyé",
   "subs.tracker.freeGift": "Cadeau offert : {name}",
   "subs.tracker.stockNote": "Si un parfum est en rupture de stock au moment de préparer votre box, le suivant part à sa place et celui-ci attend son retour en stock.",
@@ -2286,7 +2318,7 @@
   "subs.manage.confirmResume": "Confirmer la reprise",
   "subs.manage.stayPaused": "Rester en pause",
   "subs.manage.skipConfirmText": "Rien n’est débité ni envoyé pour le mois sauté. Son parfum n’est pas perdu : il part dans votre prochaine box.",
-  "subs.manage.confirmSkip": "Confirmer le saut",
+  "subs.manage.confirmSkip": "Confirmer et sauter ce mois",
   "subs.manage.keepNextMonth": "Conserver le mois prochain",
   "subs.manage.cancelConfirmText": "Résilier votre abonnement ? Plus aucun paiement ne sera prélevé. Les box déjà payées vous parviendront. Cette action est définitive : pour revenir, vous devrez souscrire un nouvel abonnement.",
   "subs.manage.cancelConfirmDated": "Résilier votre abonnement ? Le paiement du {date} ne sera pas prélevé, ni aucun des suivants. Les box déjà payées vous parviendront. Cette action est définitive : pour revenir, vous devrez souscrire un nouvel abonnement.",
@@ -2296,8 +2328,8 @@
   "subs.manage.pauseName": "Mettre l’abonnement en pause",
   "subs.manage.resume": "Reprendre l’abonnement",
   "subs.manage.resumeName": "Reprendre l’abonnement",
-  "subs.manage.cancel": "Annuler l’abonnement",
-  "subs.manage.cancelName": "Annuler l’abonnement",
+  "subs.manage.cancel": "Résilier l’abonnement",
+  "subs.manage.cancelName": "Résilier l’abonnement",
   "subs.testClock.banner": "Horloge de test « {name} » : sur cette horloge, il est {date}. Les dates de cette page suivent l’horloge de test, pas aujourd’hui.",
   "subs.manage.resumesOn": "La pause se termine le {date}. Votre prochaine box est ensuite débitée à votre prochaine date de facturation.",
   "subs.manage.pauseHowLong": "Pour combien de temps ?",
@@ -2434,8 +2466,8 @@
   "checkout.state.pendingTitle": "Nous confirmons votre paiement",
   "checkout.state.pendingBody": "Vous recevrez un e-mail sous peu. Inutile de payer à nouveau.",
   "checkout.state.chooseAnother": "Choisir un autre moyen de paiement",
-  "checkout.state.backToCheckout": "Retour à la commande",
-  "checkout.state.opening": "Ouverture de la commande…",
+  "checkout.state.backToCheckout": "Revenir au paiement",
+  "checkout.state.opening": "Ouverture de la page de paiement…",
   "checkout.state.keptError": "Nous n’avons pas pu rouvrir votre panier, car un paiement pour cette commande est toujours en cours de traitement. Veuillez vérifier le statut de votre commande dans quelques minutes.",
   "checkout.state.orderStatus": "Vérifier le statut de la commande",
   "checkout.state.returnHome": "Retour à l’accueil",
@@ -2469,14 +2501,14 @@
   "checkout.telr.authorisedTitle": "Paiement envoyé — confirmation en cours auprès de la {em}.",
   "checkout.telr.authorisedEm": "banque",
   "checkout.telr.authorisedBody": "Ne fermez pas cette page. Nous la mettrons à jour dès que la banque aura confirmé.",
-  "checkout.telr.cancelledBody": "Votre commande n’est pas payée. Vous pouvez revenir à la commande et réessayer.",
+  "checkout.telr.cancelledBody": "Votre commande n’est pas payée. Vous pouvez revenir au paiement et réessayer.",
   "checkout.telr.unknownTitle": "Nous confirmons votre {em}.",
   "checkout.telr.unknownEm": "paiement",
   "checkout.telr.unknownBody": "Ne fermez pas cette page. Le statut final provient de nos systèmes — et non de ce lien de retour.",
   "checkout.telr.submitted": "Paiement envoyé — confirmation en cours auprès de la banque.",
-  "checkout.telr.stillConfirming": "Nous sommes toujours en train de {em} le statut de votre paiement…",
+  "checkout.telr.stillConfirming": "Statut de votre paiement : {em}…",
   "checkout.telr.receivedConfirming": "Paiement reçu, {em}…",
-  "checkout.telr.confirmingEm": "confirmer",
+  "checkout.telr.confirmingEm": "confirmation en cours",
   "checkout.telr.unconfirmedFailureBody": "Cela prend généralement quelques minutes. Vérifiez le statut de votre commande sous peu avant de réessayer.",
   "checkout.telr.receivedBody": "Cela prend généralement quelques minutes. Nous vous enverrons un e-mail dès qu’il sera confirmé — inutile de payer à nouveau.",
   "checkout.telr.cancelledRetryBody": "Votre commande n’est pas payée. Vous pouvez réessayer quand vous le souhaitez.",
@@ -2528,12 +2560,13 @@
   "checkout.method.hostedCardNote": "Page de paiement par carte sécurisée",
   "checkout.method.tamaraNote": "Payez en 4 fois, sans intérêts",
   "checkout.method.amwalNote": "Carte ou paiement en plusieurs fois à 0 % avec votre banque",
-  "checkout.method.redirectNote": "Finalisé sur la page sécurisée du prestataire",
+  "checkout.method.redirectNote": "À finaliser sur la page sécurisée du prestataire",
   "checkout.method.paymobWalletNote": "Vous paierez avec Apple Pay ou Google Pay sur une page de paiement sécurisée",
   "checkout.delivery.etaRange": "Livraison sous {min} à {max} jours ouvrés",
   "format.dayRange": "{min}–{max}",
   "checkout.delivery.etaDays": {
     "one": "Livraison sous {count} jour ouvré",
+    "many": "Livraison sous {count} de jours ouvrés",
     "other": "Livraison sous {count} jours ouvrés"
   },
   "checkout.delivery.standard": "Livraison standard",
@@ -2598,9 +2631,10 @@
   "checkout.noOptions.otherCountry": "Vous pouvez aussi choisir un autre pays de livraison ci-dessus.",
   "checkout.summary.leftOut": {
     "one": "{count} article de votre panier ne peut pas être commandé en ligne et ne sera pas inclus.",
+    "many": "{count} d’articles de votre panier ne peuvent pas être commandés en ligne et ne seront pas inclus.",
     "other": "{count} articles de votre panier ne peuvent pas être commandés en ligne et ne seront pas inclus."
   },
-  "checkout.summary.staffBlocked": "La remise salarié ne peut pas encore être réglée. Ce devis est un aperçu : la commande ne peut donc pas être passée au montant remisé.",
+  "checkout.summary.staffBlocked": "Le paiement avec la remise salarié n’est pas encore possible. Ce devis est un aperçu : la commande ne peut donc pas être passée au montant remisé.",
   "checkout.pay.withWallet": "Payer avec {wallet}",
   "checkout.pay.secure": "Toutes les transactions sont sécurisées et chiffrées.",
   "checkout.pay.covered": "Aucun paiement nécessaire — vos récompenses couvrent cette commande.",
@@ -2645,6 +2679,7 @@
   "loyalty.redeemReason.CART_NOT_QUALIFIED": "Les points de fidélité ne peuvent pas encore être utilisés sur ce panier.",
   "loyalty.redeem.points": {
     "one": "{points} point",
+    "many": "{points} de points",
     "other": "{points} points"
   },
   "loyalty.redeem.available": "{points} disponibles",
@@ -2653,6 +2688,7 @@
   "loyalty.redeem.adjusted": "Vos points de fidélité ont été ajustés suite à la modification de votre panier.",
   "loyalty.redeem.applied": {
     "one": "{points} point appliqué",
+    "many": "{points} de points appliqués",
     "other": "{points} points appliqués"
   },
   "loyalty.redeem.reserved": "Réservés sur ce panier",
@@ -2666,17 +2702,20 @@
   "loyalty.redeem.useMax": "Utiliser le maximum",
   "loyalty.drawer.using": {
     "one": "{points} point utilisé",
+    "many": "{points} de points utilisés",
     "other": "{points} points utilisés"
   },
   "loyalty.drawer.change": "Modifier dans le panier",
   "loyalty.drawer.use": "Utiliser des points",
   "loyalty.earn.inline": {
     "one": "Gagnez environ {points} point de fidélité",
+    "many": "Gagnez environ {points} de points de fidélité",
     "other": "Gagnez environ {points} points de fidélité"
   },
   "loyalty.earn.title": "Récompenses",
   "loyalty.earn.block": {
     "one": "Vous gagnerez environ {points} point",
+    "many": "Vous gagnerez environ {points} de points",
     "other": "Vous gagnerez environ {points} points"
   },
   "loyalty.earn.basis": "Sur la base de {amount} d’articles éligibles",
@@ -2740,6 +2779,7 @@
   "cart.page.title": "Votre panier",
   "cart.page.items": {
     "one": "{count} article",
+    "many": "{count} d’articles",
     "other": "{count} articles"
   },
   "cart.page.updatingOffers": "Mise à jour des offres…",
@@ -2826,6 +2866,7 @@
   "search.find": "Trouver un parfum",
   "search.tooShort": {
     "one": "Saisissez au moins {count} caractère.",
+    "many": "Saisissez au moins {count} de caractères.",
     "other": "Saisissez au moins {count} caractères."
   },
   "search.unreachable": "Nous n’avons pas pu accéder au catalogue.",
@@ -2834,7 +2875,7 @@
   "search.hint": "Recherchez par nom, note ou SKU.",
   "search.clear": "Effacer",
   "search.searchingCatalog": "Recherche dans le catalogue…",
-  "search.showing": "{shown} sur {total} affichés",
+  "search.showing": "Affichage : {shown} sur {total}",
   "search.sort": "Trier",
   "search.loadFailed": "La recherche n’a pas pu être chargée.",
   "search.loadFailedBody": "Vérifiez votre connexion, puis réessayez.",
@@ -2855,8 +2896,8 @@
   "landing.bundles.secondary": "Découvrir les coffrets cadeaux",
   "landing.bundles.panelTitle": "Acheter ce lot",
   "landing.bundles.panelCta": "Acheter ce lot",
-  "landing.bundles.dismiss": "Fermer le panneau Acheter ce lot",
-  "landing.bundles.show": "Afficher le panneau Acheter ce lot",
+  "landing.bundles.dismiss": "Masquer les produits du lot",
+  "landing.bundles.show": "Afficher les produits du lot",
   "pdp.composition.tab.story": "Histoire",
   "pdp.composition.tab.notes": "Notes",
   "pdp.notes.level.Top": "Tête",
@@ -2881,7 +2922,7 @@
   "pdp.set.savingPercent": "Vous économisez {saving} ({percent} %)",
   "pdp.composition.eyebrow": "La composition",
   "pdp.composition.title": "Comment il est {em}",
-  "pdp.composition.titleEm": "construit.",
+  "pdp.composition.titleEm": "composé.",
   "pdp.composition.tabs": "Détails de la composition",
   "pdp.composition.family": "Famille",
   "pdp.composition.perfumer": "Parfumeur",
@@ -2984,6 +3025,7 @@
   "pdp.pay.inPrefix": "Dans",
   "pdp.pay.months": {
     "one": "{count} mois",
+    "many": "{count} de mois",
     "other": "{count} mois"
   },
   "pdp.pay.title": "Payez en 4 fois, sans intérêts",
@@ -2993,7 +3035,7 @@
   "pdp.pay.step2": "Choisissez {provider} comme moyen de paiement.",
   "pdp.pay.step3": "Saisissez vos informations auprès de {provider} et réglez la première échéance.",
   "pdp.pay.step4": "Les trois autres sont prélevées automatiquement, une par mois.",
-  "pdp.pay.soon": "{provider} arrive bientôt dans notre paiement.",
+  "pdp.pay.soon": "{provider} sera bientôt proposé au paiement.",
   "pdp.pay.note": "{provider} décide de l’acceptation et fixe les conditions de paiement. L’échéancier ci-dessus concerne cet article au prix du jour ; le total de votre panier peut différer.",
   "pdp.pay.gotIt": "J’ai compris",
   "pdp.pay.learnMore": "En savoir plus",
@@ -3028,6 +3070,7 @@
   "blog.all.title": "Tous les articles",
   "blog.all.count": {
     "one": "{count} article",
+    "many": "{count} d’articles",
     "other": "{count} articles"
   },
   "blog.all.soon": "D’autres articles arrivent bientôt.",
@@ -3181,8 +3224,8 @@
   "employee.copy.acceptSuccess": "Votre compte salarié est maintenant relié.",
   "employee.copy.acceptAlready": "Cette invitation a déjà été acceptée. Votre compte salarié est relié.",
   "employee.invite.notActive": "Cette invitation a expiré ou a déjà été utilisée.",
-  "employee.invite.alreadyLinked": "Ce compte client est déjà associé à un employé.",
-  "employee.invite.notEligible": "Les avantages employés ne sont pas disponibles pour cette invitation pour le moment.",
+  "employee.invite.alreadyLinked": "Ce compte client est déjà associé à un salarié.",
+  "employee.invite.notEligible": "Les avantages salariés ne sont pas disponibles pour cette invitation pour le moment.",
   "employee.invite.cannotAccept": "Cette invitation ne peut pas être acceptée avec ce compte.",
   "employee.invite.failed": "Cette invitation ne peut pas être acceptée pour le moment.",
   "stockAlertStopTitle": "Arrêter cette alerte de retour en stock",
@@ -3198,7 +3241,7 @@
   "stockAlertsStopped": "Alerte arrêtée.",
   "stockAlertsError": "Nous n’avons pas pu modifier cette alerte. Réessayez.",
   "assistant.open": "Discuter avec notre assistant shopping",
-  "assistant.title": "Assistant shopping",
+  "assistant.title": "Concierge parfum",
   "assistant.titleBrand": "Conseiller IA {brand}",
   "assistant.launcherLabel": "Demandez à notre conseiller IA",
   "assistant.unread": "Nouveaux messages : {count}",
@@ -3260,7 +3303,7 @@
   "assistant.bag.remove": "Retirer {name}",
   "assistant.bag.removeShort": "Retirer",
   "assistant.bag.total": "Total",
-  "assistant.guestNote": "Cette discussion n’est pas enregistrée. Connectez-vous pour garder votre historique.",
+  "assistant.guestNote": "Connectez-vous pour conserver l’historique de vos discussions dans votre compte.",
   "assistant.added": "C’est fait. Je l’ai ajouté à votre panier.",
   "assistant.addedNamed": "{name} a été ajouté à votre panier.",
   "assistant.outOfStock": "En rupture de stock",
@@ -3375,7 +3418,7 @@
   "assistant.exchangeFlow.refusal.noOrder": "Aucune de vos commandes récentes ne peut être échangée ici pour le moment. Votre page commande indique ce qui est possible.",
   "auth.notice.signupCodesSent": "Nous avons envoyé un code à votre e-mail et un autre à votre mobile.",
   "auth.notice.accountFound": "Nous avons trouvé votre compte. Saisissez les codes envoyés pour terminer.",
-  "auth.notice.signedUp": "Votre compte est prêt. Vous êtes connecté.",
+  "auth.notice.signedUp": "Votre compte est prêt. Vous êtes connecté(e).",
   "auth.register.marketingConsent": "Envoyez-moi les offres et nouveautés par e-mail.",
   "auth.register.smsConsent": "Envoyez-moi les offres par SMS.",
   "auth.register.offersConsent": "Je souhaite recevoir des offres par e-mail et SMS.",
@@ -3404,7 +3447,7 @@
   "formError.claimCodeShort": "Saisissez le code d’activation complet",
   "formError.claimCodeLong": "Saisissez le code d’activation qui vous a été remis",
   "account.phoneVerified": "Vérifié",
-  "account.phoneNotVerified": "Non vérifié — saisissez un code pour l'utiliser à la connexion",
+  "account.phoneNotVerified": "Non vérifié — saisissez un code pour l’utiliser à la connexion",
   "account.verifyPhone": "Vérifier",
   "account.verifyPhoneCode": "Code envoyé à ce numéro",
   "account.verifyPhoneConfirm": "Confirmer",
@@ -3416,7 +3459,7 @@
   "subs.market.unavailableTitle": "Nous n’avons pas pu confirmer le marché de ce site",
   "subs.market.unavailableText": "Les abonnements ont besoin du marché servi par ce site. Rechargez la page ou réessayez dans un instant.",
   "subs.unavailable.title": "{program} n’est pas disponible sur ce marché",
-  "subs.unavailable.text": "Aucun nouvel abonnement n’est proposé ici pour le moment. Si vous êtes déjà abonné, vous pouvez toujours gérer votre abonnement depuis votre compte.",
+  "subs.unavailable.text": "Aucun nouvel abonnement n’est proposé ici pour le moment. Si vous êtes déjà abonné(e), vous pouvez toujours gérer votre abonnement depuis votre compte.",
   "subs.unavailable.home": "Continuer mes achats",
   "subs.retryLoad": "Réessayer",
   "subs.gate.loading": "Chargement des abonnements…",
@@ -3484,7 +3527,7 @@
   "landing.featureCards.label": "Pourquoi nous choisir",
   "pdp.quantity": "Quantité",
   "pdp.sameFamily": "D’autres parfums de la même famille",
-  "account.signedOut": "Vous êtes déconnecté.",
+  "account.signedOut": "Vous êtes déconnecté(e).",
   "orders.notFoundTitle": "Commande introuvable",
   "orders.viewDetailsNamed": "Voir les détails de la commande {number}",
   "orders.completePaymentNamed": "Finaliser le paiement de la commande {number}",
@@ -3529,7 +3572,7 @@
   "nav.shopAll": "Tout voir",
   "nav.accountSignedIn": "Votre compte (connecté)",
   "market.switchConfirm.title": "Passer à {market} ?",
-  "market.switchConfirm.body": "Chaque pays a son propre panier, ses prix et sa livraison. Votre panier {current} est conservé pour votre retour.",
+  "market.switchConfirm.body": "Les prix, la devise et les options de livraison vont changer. Votre panier {current} sera conservé pour votre retour.",
   "market.switchConfirm.switch": "Passer à {market}",
   "market.switchConfirm.cancel": "Annuler",
   "market.switchConfirm.bagKept": {
@@ -3615,11 +3658,12 @@
   "blog.pagination.label": "Pages du journal",
   "cms.banner.label": "Promotion",
   "blog.pagination.page": "Page {page}",
-  "pagination.previous": "Préc.",
+  "pagination.previous": "Précédent",
   "blog.hero.eyebrow": "{brand} · Journal",
   "blog.byline": "Par {author}",
   "blog.readingTime": {
     "one": "{count} min de lecture",
+    "many": "{count} min de lecture",
     "other": "{count} min de lecture"
   },
   "blog.readArticleNamed": "Lire l’article : {title}",
