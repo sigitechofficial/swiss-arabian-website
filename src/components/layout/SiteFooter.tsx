@@ -1,6 +1,7 @@
 "use client";
 
 import { NEWSLETTER_FAILURE_COPY, useNewsletterSignup } from "@/features/newsletter/hooks/useNewsletterSignup";
+import { NewsletterResult } from "@/features/newsletter/components/NewsletterResult";
 import { LocaleLink } from "@/lib/i18n/LocaleLink";
 import { CookieSettingsLink } from "@/components/layout/CookieSettingsLink";
 import { FloatingButtonSpace } from "@/components/layout/FloatingButtonSpace";
@@ -95,6 +96,12 @@ function FooterNewsletter() {
       ? NEWSLETTER_FAILURE_COPY[signup.failure]
       : null;
   return (
+    <>
+    <NewsletterResult
+      outcome={signup.outcome}
+      email={signup.email}
+      failureText={signup.failure ? copy(NEWSLETTER_FAILURE_COPY[signup.failure]) : null}
+    />
     <form className={footerNewsletter} onSubmit={signup.onSubmit} noValidate aria-busy={signup.busy || undefined}>
       <p className={footerNewsletterTitle}>{cms.newsletterHeading?.trim() || copy("newsletter")}</p>
       {signup.outcome ? (
@@ -135,6 +142,7 @@ function FooterNewsletter() {
         </>
       )}
     </form>
+    </>
   );
 }
 

@@ -55,6 +55,8 @@ export type ProductCardProps = {
   addText?: ReactNode;
   /** word shown on that pill while `added` ("Added") */
   addedText?: ReactNode;
+  /** The bag already holds the most one order can have ("Max 9 in bag"): the pill is off and says so. */
+  fullText?: ReactNode;
   /** a status pill in the badge spot (e.g. "Out of stock"); wins over the −% badge */
   badge?: ReactNode;
   /** small round controls at the tile's top end corner (wishlist, quick view) */
@@ -98,6 +100,7 @@ export function ProductCard({
   addLabel,
   addText,
   addedText,
+  fullText,
   badge,
   actions,
   footer,
@@ -152,12 +155,15 @@ export function ProductCard({
           <button
             type="button"
             onClick={onAdd}
+            disabled={Boolean(fullText)}
             aria-label={addLabel}
             className={
               addText
                 ? cx(
                     "absolute end-[12px] bottom-[12px] z-[4] h-[36px] min-w-[64px] px-[16px] rounded-full hidden max-749:inline-flex items-center justify-center text-[13px] font-[600] text-sapil-white shadow-[0_6px_14px_-8px_rgba(20,40,80,.55)] [transition:background_.2s,transform_.18s] active:[transform:scale(.95)]",
-                    "border border-sapil-accent bg-sapil-accent hover:bg-sapil-white hover:text-sapil-accent",
+                    fullText
+                      ? "cursor-not-allowed border border-sapil-line-2 !bg-sapil-white !text-sapil-ink-2 !shadow-none active:[transform:none]"
+                      : "border border-sapil-accent bg-sapil-accent hover:bg-sapil-white hover:text-sapil-accent",
                   )
                 : cx(
                     "absolute end-[14px] bottom-[14px] z-[4] w-[48px] h-[48px] rounded-full hidden max-749:grid place-items-center [transition:background_.2s,color_.2s] [&_svg]:w-[20px] [&_svg]:h-[20px]",
@@ -165,7 +171,7 @@ export function ProductCard({
                   )
             }
           >
-            {addText ? (added && addedText ? addedText : addText) : added ? <CheckIcon /> : <PlusIcon />}
+            {fullText && addText ? fullText : addText ? (added && addedText ? addedText : addText) : added ? <CheckIcon /> : <PlusIcon />}
           </button>
         )}
       </div>

@@ -11,14 +11,25 @@
       "newsletterConfirmDoneNext",
       "newsletterConfirmShopNew",
       "newsletterConfirmProblemTitle",
-      "newsletterConfirmResend"
+      "newsletterConfirmResend",
+      "cart.lineLimitInBag",
+      "checkout.stripe.fillFirst",
+      "newsletter.resultConfirmTitle",
+      "newsletter.resultConfirmBody",
+      "newsletter.resultDoneTitle",
+      "newsletter.resultDoneBody",
+      "newsletter.resultOk"
     ],
     "sapil:account": [],
     "sapil:bag": [],
     "sapil:catalog": [],
-    "sapil:checkout": [],
+    "sapil:checkout": [
+      "walletFillFirst"
+    ],
     "sapil:offers": [],
-    "sapil:product": [],
+    "sapil:product": [
+      "lineLimitInBag"
+    ],
     "sapil:shell": [],
     "sapil:home": []
   },
@@ -33,7 +44,14 @@
       "newsletterConfirmDoneNext",
       "newsletterConfirmShopNew",
       "newsletterConfirmProblemTitle",
-      "newsletterConfirmResend"
+      "newsletterConfirmResend",
+      "cart.lineLimitInBag",
+      "checkout.stripe.fillFirst",
+      "newsletter.resultConfirmTitle",
+      "newsletter.resultConfirmBody",
+      "newsletter.resultDoneTitle",
+      "newsletter.resultDoneBody",
+      "newsletter.resultOk"
     ],
     "sapil:account": [
       "home",
@@ -978,7 +996,8 @@
       "giftCardErr_REDEMPTION_EXPIRED",
       "earnPoints",
       "waitingForCardForm",
-      "cardFormDidNotLoad"
+      "cardFormDidNotLoad",
+      "walletFillFirst"
     ],
     "sapil:common": [
       "skipToContent",
@@ -1271,7 +1290,8 @@
       "companionsSummary",
       "companionsAdd",
       "companionsAdded",
-      "companionsView"
+      "companionsView",
+      "lineLimitInBag"
     ],
     "sapil:review": [
       "eyebrow",

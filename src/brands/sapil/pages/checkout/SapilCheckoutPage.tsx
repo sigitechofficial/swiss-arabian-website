@@ -80,7 +80,7 @@ import {
   useSapilMoneyParts,
 } from "../../components/commerce/shared";
 import { useLastKnown } from "@/components/ui/BusyContent";
-import { CHECKOUT_FORM_ID, WalletOrderPlacementProvider } from "@/features/checkout/context/WalletOrderPlacement";
+import { CHECKOUT_FORM_ID, WalletFieldsCheckProvider, WalletOrderPlacementProvider } from "@/features/checkout/context/WalletOrderPlacement";
 
 const EMAIL = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
 
@@ -247,6 +247,21 @@ export function SapilCheckoutPage() {
   }
 
   /** Apple Pay / Google Pay (Stripe) confirmed before the order exists: this page's checks, then the order. */
+  /** For Apple Pay / Google Pay: Sapil's own checks and the shared ones, silent or marking. */
+  const walletFieldsCheck = {
+    isComplete: (): boolean => {
+      const requiredRegion = f.regionSet ? regionKey : null;
+      const ship = validateAddress(f.email, f.shipping, t, requiredRegion, f.countryCode);
+      const bill = f.billingSame
+        ? {}
+        : validateAddress(f.email, { ...f.billing, phone: f.shipping.phone }, t, requiredRegion, f.countryCode, false);
+      const questions = validateQuestions(f.questions, f.answers, t);
+      const none = (found: object) => Object.values(found).every((value) => !value);
+      return none(ship) && none(bill) && none(questions) && f.walletFieldsCheck.isComplete();
+    },
+    check: (): boolean => checkFields() && f.walletFieldsCheck.check(),
+  };
+
   async function placeOrderForWallet(): Promise<string | null> {
     if (!checkFields()) return null;
     return f.placeOrderForWallet();
@@ -503,6 +518,7 @@ export function SapilCheckoutPage() {
   return (
     // Apple Pay / Google Pay (Stripe) inside the payment step ask the checkout for their order.
     <WalletOrderPlacementProvider value={placeOrderForWallet}>
+    <WalletFieldsCheckProvider value={walletFieldsCheck}>
       <CheckoutTop />
       <Wrap className="grid grid-cols-[minmax(0,1.4fr)_minmax(280px,440px)] gap-[clamp(28px,4vw,48px)] items-start pb-[88px] max-900:flex max-900:flex-col max-900:items-stretch max-900:gap-[16px] max-900:pb-[56px]">
         <SummaryToggle open={f.summaryOpen} onToggle={() => f.setSummaryOpen((open) => !open)} total={payableText} />
@@ -735,6 +751,7 @@ export function SapilCheckoutPage() {
           }}
         />
       ) : null}
+    </WalletFieldsCheckProvider>
     </WalletOrderPlacementProvider>
   );
 }
