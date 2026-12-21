@@ -3027,6 +3027,49 @@
         ],
         "type": "object"
       },
+      "SitePaymentBadgeGroupsDto": {
+        "properties": {
+          "cards": {
+            "example": [
+              "VISA",
+              "MASTERCARD",
+              "AMEX"
+            ],
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "cashOnDelivery": {
+            "type": "boolean"
+          },
+          "payLater": {
+            "example": [
+              "TABBY"
+            ],
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "wallets": {
+            "example": [
+              "APPLE_PAY"
+            ],
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "cards",
+          "wallets",
+          "payLater",
+          "cashOnDelivery"
+        ],
+        "type": "object"
+      },
       "SitePaymentPromosDto": {
         "properties": {
           "tabby": {
@@ -3184,6 +3227,23 @@
           "recurringUseAccepted",
           "consentTextVersion",
           "consentTextHash"
+        ],
+        "type": "object"
+      },
+      "StorefrontAcceptedCardDto": {
+        "properties": {
+          "code": {
+            "description": "Scheme code (VISA, MASTERCARD, AMEX, …).",
+            "type": "string"
+          },
+          "name": {
+            "description": "As the scheme writes it (\"American Express\").",
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "name"
         ],
         "type": "object"
       },
@@ -6383,6 +6443,9 @@
             "nullable": true,
             "type": "object"
           },
+          "returnWindows": {
+            "$ref": "#/components/schemas/StorefrontMarketReturnWindowsDto"
+          },
           "salesChannelCode": {
             "description": "PLATFORM sales channel — use on all storefront catalog/cart/checkout calls",
             "example": "platform_uae",
@@ -6438,7 +6501,8 @@
           "timeZone",
           "priceEditTiers",
           "maxQuantityPerLine",
-          "delivery"
+          "delivery",
+          "returnWindows"
         ],
         "type": "object"
       },
@@ -6525,6 +6589,27 @@
         "required": [
           "markets",
           "mainAddressVisitors"
+        ],
+        "type": "object"
+      },
+      "StorefrontMarketReturnWindowsDto": {
+        "properties": {
+          "exchangeWindowDays": {
+            "description": "Days to exchange an item. Null when the market takes no exchanges: a sentence naming {exchangeWindowDays} is left out.",
+            "example": 14,
+            "nullable": true,
+            "type": "number"
+          },
+          "returnWindowDays": {
+            "description": "Days to return an item, from the market's after-sales policy (Admin → After-sales). Null when the market takes no returns: a sentence naming {returnWindowDays} is left out.",
+            "example": 14,
+            "nullable": true,
+            "type": "number"
+          }
+        },
+        "required": [
+          "returnWindowDays",
+          "exchangeWindowDays"
         ],
         "type": "object"
       },
@@ -7075,6 +7160,11 @@
             "nullable": true,
             "type": "string"
           },
+          "brandName": {
+            "description": "UAE-G1230: the scheme's name from the card catalogue.",
+            "nullable": true,
+            "type": "string"
+          },
           "last4": {
             "nullable": true,
             "type": "string"
@@ -7082,6 +7172,7 @@
         },
         "required": [
           "brand",
+          "brandName",
           "last4"
         ],
         "type": "object"
@@ -7282,6 +7373,13 @@
             },
             "type": "array"
           },
+          "acceptedCards": {
+            "description": "UAE-G1230: the same cards with their names, in the same order.",
+            "items": {
+              "$ref": "#/components/schemas/StorefrontAcceptedCardDto"
+            },
+            "type": "array"
+          },
           "card": {
             "allOf": [
               {
@@ -7327,7 +7425,8 @@
           "displayNames",
           "card",
           "paidWith",
-          "acceptedCardBrands"
+          "acceptedCardBrands",
+          "acceptedCards"
         ],
         "type": "object"
       },
@@ -9616,6 +9715,21 @@
             "example": true,
             "type": "boolean"
           },
+          "paymentBadgeGroups": {
+            "$ref": "#/components/schemas/SitePaymentBadgeGroupsDto"
+          },
+          "paymentBadgeNames": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "UAE-G1230: each badge's name for its picture's alt text, from the platform's catalogues (cash has none)",
+            "example": {
+              "AMEX": "American Express",
+              "APPLE_PAY": "Apple Pay",
+              "VISA": "Visa"
+            },
+            "type": "object"
+          },
           "paymentBadges": {
             "description": "What the market's checkout accepts, for payment badges",
             "example": [
@@ -9642,6 +9756,8 @@
           "brandCode",
           "paymentPromos",
           "paymentBadges",
+          "paymentBadgeNames",
+          "paymentBadgeGroups",
           "signIn",
           "accountVerification",
           "onsiteMessages",
@@ -10385,6 +10501,13 @@
       },
       "StorefrontSubscriptionCheckoutDto": {
         "properties": {
+          "acceptedCards": {
+            "description": "UAE-G1230: the cards the market's card method of this provider takes, with their names.",
+            "items": {
+              "$ref": "#/components/schemas/StorefrontAcceptedCardDto"
+            },
+            "type": "array"
+          },
           "amount": {
             "example": "199.00",
             "type": "string"
@@ -10537,6 +10660,7 @@
           "clientSecret",
           "redirectUrl",
           "providerCode",
+          "acceptedCards",
           "customerPaymentStep",
           "testMode",
           "paymentState",
@@ -10925,6 +11049,11 @@
             "nullable": true,
             "type": "string"
           },
+          "brandName": {
+            "description": "UAE-G1230: the scheme's name from the card catalogue.",
+            "nullable": true,
+            "type": "string"
+          },
           "expired": {
             "type": "boolean"
           },
@@ -10971,7 +11100,8 @@
           "status",
           "expired",
           "wallet",
-          "labels"
+          "labels",
+          "brandName"
         ],
         "type": "object"
       },

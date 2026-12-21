@@ -6600,6 +6600,29 @@ export interface components {
             /** @example swissarabian.api.useinsider.com */
             scriptHost: string;
         };
+        SitePaymentBadgeGroupsDto: {
+            /**
+             * @example [
+             *       "VISA",
+             *       "MASTERCARD",
+             *       "AMEX"
+             *     ]
+             */
+            cards: string[];
+            cashOnDelivery: boolean;
+            /**
+             * @example [
+             *       "TABBY"
+             *     ]
+             */
+            payLater: string[];
+            /**
+             * @example [
+             *       "APPLE_PAY"
+             *     ]
+             */
+            wallets: string[];
+        };
         SitePaymentPromosDto: {
             tabby?: components["schemas"]["SiteTabbyPromoDto"] | null;
             tamara?: components["schemas"]["SiteTamaraPromoDto"] | null;
@@ -6670,6 +6693,12 @@ export interface components {
             returnUrl?: string;
             /** @example URD1 */
             zoneCode: string;
+        };
+        StorefrontAcceptedCardDto: {
+            /** @description Scheme code (VISA, MASTERCARD, AMEX, …). */
+            code: string;
+            /** @description As the scheme writes it ("American Express"). */
+            name: string;
         };
         StorefrontAccountDeletedDto: {
             /**
@@ -7598,6 +7627,7 @@ export interface components {
             priceEditTiers: number[];
             /** @example URD1 */
             primaryLegalEntityCode?: Record<string, never> | null;
+            returnWindows: components["schemas"]["StorefrontMarketReturnWindowsDto"];
             /**
              * @description PLATFORM sales channel — use on all storefront catalog/cart/checkout calls
              * @example platform_uae
@@ -7666,6 +7696,18 @@ export interface components {
              * @example KSA
              */
             siteMarketCode?: Record<string, never> | null;
+        };
+        StorefrontMarketReturnWindowsDto: {
+            /**
+             * @description Days to exchange an item. Null when the market takes no exchanges: a sentence naming {exchangeWindowDays} is left out.
+             * @example 14
+             */
+            exchangeWindowDays: number | null;
+            /**
+             * @description Days to return an item, from the market's after-sales policy (Admin → After-sales). Null when the market takes no returns: a sentence naming {returnWindowDays} is left out.
+             * @example 14
+             */
+            returnWindowDays: number | null;
         };
         StorefrontMetafieldDisplayDto: {
             alt?: string | null;
@@ -7807,6 +7849,8 @@ export interface components {
         };
         StorefrontOrderCardDto: {
             brand: string | null;
+            /** @description UAE-G1230: the scheme's name from the card catalogue. */
+            brandName: string | null;
             last4: string | null;
         };
         StorefrontOrderCustomerDto: {
@@ -7864,6 +7908,8 @@ export interface components {
         StorefrontOrderPaymentMethodDto: {
             /** @description D218: the cards this method takes in the order's market (VISA, MASTERCARD, …). */
             acceptedCardBrands: string[];
+            /** @description UAE-G1230: the same cards with their names, in the same order. */
+            acceptedCards: components["schemas"]["StorefrontAcceptedCardDto"][];
             card: components["schemas"]["StorefrontOrderCardDto"] | null;
             /** @description Shopper-facing name in the order's language. Show this, never providerCode. */
             displayName: string | null;
@@ -8501,6 +8547,18 @@ export interface components {
              * @example true
              */
             onsiteMessages: boolean;
+            paymentBadgeGroups: components["schemas"]["SitePaymentBadgeGroupsDto"];
+            /**
+             * @description UAE-G1230: each badge's name for its picture's alt text, from the platform's catalogues (cash has none)
+             * @example {
+             *       "AMEX": "American Express",
+             *       "APPLE_PAY": "Apple Pay",
+             *       "VISA": "Visa"
+             *     }
+             */
+            paymentBadgeNames: {
+                [key: string]: string;
+            };
             /**
              * @description What the market's checkout accepts, for payment badges
              * @example [
@@ -8747,6 +8805,8 @@ export interface components {
         /** @enum {string} */
         StorefrontSubscriptionChargeMode: "OFF_SESSION" | "CUSTOMER_PRESENT";
         StorefrontSubscriptionCheckoutDto: {
+            /** @description UAE-G1230: the cards the market's card method of this provider takes, with their names. */
+            acceptedCards: components["schemas"]["StorefrontAcceptedCardDto"][];
             /** @example 199.00 */
             amount: string;
             billingEnabled: boolean;
@@ -8902,6 +8962,8 @@ export interface components {
         };
         StorefrontSubscriptionPaymentMethodDto: {
             brand: string | null;
+            /** @description UAE-G1230: the scheme's name from the card catalogue. */
+            brandName: string | null;
             expired: boolean;
             expiryMonth: number | null;
             expiryYear: number | null;
