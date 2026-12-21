@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { trackCheckoutStarted } from "@/lib/analytics/siteEvents";
 import { useQueryClient } from "@tanstack/react-query";
 import {
@@ -129,6 +129,7 @@ import {
   stripeServerUpdate,
 } from "../utils/inlineCardState";
 import { describeOrderChanges, type OrderChanges } from "../utils/orderChanges";
+import { deliveryPricingKey, withSelectedDeliveryFee } from "../utils/deliveryPricing";
 import { storeTrackingProof } from "@/features/tracking/utils/trackingProof";
 
 /** Placement refused because the order changed while checking out (QA-048). */
@@ -238,6 +239,63 @@ async function rebuildSession(
   }
   clearCheckoutSessionId();
   return createCheckoutFromCart({ cartId });
+}
+
+/** The same session read back (BUG-015); null when it is gone or no longer this cart's. */
+async function rereadSession(
+  checkoutSessionId: string,
+  cartId: string,
+): Promise<CheckoutSessionResponse | null> {
+  const session = await getCheckoutSession(checkoutSessionId).catch(() => null);
+  if (
+    !session ||
+    session.cartId !== cartId ||
+    TERMINAL_SESSION_STATUSES.has(session.status)
+  )
+    return null;
+  return session;
+}
+
+const QUOTED_MONEY_KEYS = [
+  "subtotal",
+  "discount",
+  "shipping",
+  "total",
+  "amountPayable",
+] as const;
+
+/**
+ * BUG-015: the money the server re-quoted at placement (PRICING_CHANGED's `context.current`:
+ * subtotal, discount, shipping, total, amount to pay) is what the "Your order has changed" step
+ * compares against; the session's own figures fill in anything it does not say.
+ */
+function quotedMoney(
+  error: ApiClientError,
+): Partial<Record<(typeof QUOTED_MONEY_KEYS)[number], string>> | null {
+  if (error.code !== "PRICING_CHANGED") return null;
+  const current = error.context?.current;
+  if (!current || typeof current !== "object") return null;
+  const said = current as Record<string, unknown>;
+  const money: Partial<Record<(typeof QUOTED_MONEY_KEYS)[number], string>> = {};
+  for (const key of QUOTED_MONEY_KEYS) {
+    const value = said[key];
+    if (
+      typeof value === "string" &&
+      value.trim() !== "" &&
+      Number.isFinite(Number(value))
+    )
+      money[key] = value;
+  }
+  return Object.keys(money).length > 0 ? money : null;
+}
+
+function withQuotedMoney(
+  quote: CheckoutSessionResponse,
+  error: ApiClientError,
+): CheckoutSessionResponse {
+  const money = quotedMoney(error);
+  if (!money) return quote;
+  return { ...quote, totalsEstimate: { ...quote.totalsEstimate, ...money } };
 }
 
 async function resolveSession(
@@ -406,6 +464,8 @@ export function useCheckout({
     session: Promise<CheckoutSessionResponse>;
   } | null>(null);
   const methodsSessionRef = useRef<string | null>(null);
+  /** BUG-009: the methods key + session pricing the delivery list was last read for. */
+  const deliveryPricedRef = useRef<string | null>(null);
   /** The bag signature the current session was built from. */
   const sessionSigRef = useRef<string | null>(null);
   /** Shopper's choices, re-applied when a session is rebuilt. */
@@ -695,6 +755,33 @@ export function useCheckout({
     destination,
     copy,
   ]);
+
+  // BUG-009: the bag crossed the free-delivery threshold (or a coupon took it away) on the same
+  // session: the delivery list is read again so its prices match the summary. The shopper's choice
+  // stays; the first read above sets the starting point, so the first load asks once.
+  const deliveryPricing = deliveryPricingKey(session);
+  const updatingNow = cartSyncing || refreshing;
+  useEffect(() => {
+    if (!sessionId || !methodsKey || deliveryPricing === null) return;
+    if (status !== "ready" || updatingNow) return;
+    if (methodsSessionRef.current !== methodsKey) return;
+    const key = `${methodsKey}#${deliveryPricing}`;
+    const previous = deliveryPricedRef.current;
+    deliveryPricedRef.current = key;
+    if (previous === null || !previous.startsWith(`${methodsKey}#`) || previous === key) return;
+    void listDeliveryMethods(sessionId)
+      .then((delivery) => {
+        // A later change (or another session) has its own read.
+        if (deliveryPricedRef.current === key) setDeliveryMethods(delivery);
+      })
+      .catch(() => {
+        // The list keeps its last prices; the chosen method shows the session's fee below.
+      });
+  }, [sessionId, methodsKey, deliveryPricing, status, updatingNow]);
+  const pricedDeliveryMethods = useMemo(
+    () => withSelectedDeliveryFee(deliveryMethods, session?.selectedDeliveryMethod),
+    [deliveryMethods, session?.selectedDeliveryMethod],
+  );
 
   useEffect(() => {
     const selected = paymentMethods.find(
@@ -1320,10 +1407,24 @@ export function useCheckout({
           // changed before anything is placed or charged (QA-048).
           let cart: Awaited<ReturnType<typeof getActiveCart>> | null = null;
           let next: CheckoutSessionResponse | null = null;
+          // PRICING_CHANGED: the server kept its new quote on this same session (its delivery
+          // method and address too): read it back instead of rebuilding, even when the bag
+          // can't be read below.
+          const reread =
+            e.code === "PRICING_CHANGED"
+              ? rereadSession(active.checkoutSessionId, cartId)
+              : Promise.resolve(null);
           try {
             cart = await getActiveCart(cartId);
             setCartFromApi(cart);
-            next = await rebuildSession(
+            // BUG-015: the session is for this bag from now on. Set at once, so the bag-changed
+            // effect above does not rebuild the session as well (two rebuilds raced, and the
+            // modal compared against a new session with no delivery method yet).
+            sessionSigRef.current = commerceSignature(
+              useCartStore.getState().lines,
+            );
+            next = await reread;
+            next ??= await rebuildSession(
               cartId,
               active,
               useCartStore.getState().lines,
@@ -1335,13 +1436,26 @@ export function useCheckout({
           } catch {
             // No orderable item left: `next` stays null.
           }
+          if (!next) {
+            // The bag could not be read: the session the server re-quoted is still used, so
+            // the next Pay sends the total the shopper agreed to.
+            const kept = await reread;
+            if (kept) {
+              next = kept;
+              adopt(kept);
+            }
+          }
           const names = new Map(
             [...(cart?.items ?? []), ...(cart?.unavailableItems ?? [])].map(
               (item) => [item.sku, item.productName ?? item.sku] as const,
             ),
           );
           setOrderChanges(
-            describeOrderChanges(session, next, (sku) => names.get(sku) ?? sku),
+            describeOrderChanges(
+              session,
+              next ? withQuotedMoney(next, e) : null,
+              (sku) => names.get(sku) ?? sku,
+            ),
           );
           lastSubmitRef.current = values;
         }
@@ -1414,7 +1528,7 @@ export function useCheckout({
      * changed or removed, then the session refreshed): the summary says so and Pay waits.
      */
     updating,
-    deliveryMethods,
+    deliveryMethods: pricedDeliveryMethods,
     paymentMethods,
     selectedDeliveryId,
     selectedPaymentId,
