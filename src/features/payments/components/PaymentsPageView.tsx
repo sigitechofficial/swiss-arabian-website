@@ -16,6 +16,8 @@ import { useMarketTimeZone } from "@/lib/storefront/MarketTimeZoneProvider";
 import { brandFeatureEnabled } from "@/lib/brand/features";
 import { SavedCardsSection } from "@/features/subscriptions/components/SavedCardsSection";
 import { orderDisplayNumber } from "@/features/orders/utils/orderDisplayNumber";
+import { useSiteIntegrations } from "@/lib/site/SiteIntegrationsProvider";
+import { acceptedPaymentItems } from "../utils/acceptedPayments";
 
 
 const FILTERS: { value: PaymentFilter; label: MessageKey }[] = [
@@ -172,6 +174,8 @@ function PaymentHistory() {
  */
 export function PaymentsPageView() {
   const t = useShopCopy();
+  const { paymentBadgeGroups, paymentBadgeNames } = useSiteIntegrations();
+  const accepted = acceptedPaymentItems(paymentBadgeGroups, paymentBadgeNames, t);
   return (
     <AccountPageShell>
       <AccountPageTitle title={t("account.tab.payments")} subtitle={t("payments.subtitle")} />
@@ -199,30 +203,28 @@ export function PaymentsPageView() {
             </span>
           </div>
 
-          <div className="flex flex-col rounded-lg border border-sa-border bg-surface p-6 lg:col-span-2">
-            <p className="text-caption font-semibold uppercase tracking-[0.1em] text-sa-muted">{t("payments.accepted")}</p>
-            <ul className="mt-4 grid gap-3 sm:grid-cols-3">
-              {(
-                [
-                  { title: "payments.cards", body: "payments.cardsText" },
-                  { title: "payments.cod", body: "payments.codText" },
-                  { title: "payments.tabby", body: "payments.tabbyText" },
-                ] as const
-              ).map((m) => (
-                <li key={m.title} className="rounded-md bg-section-soft px-4 py-3">
-                  <p className="text-label font-semibold text-sa-primary">{t(m.title)}</p>
-                  <p className="mt-1 text-caption leading-relaxed text-sa-secondary">{t(m.body)}</p>
-                </li>
-              ))}
-            </ul>
-            <p className="mt-4 flex items-start gap-2 text-caption leading-relaxed text-sa-secondary">
-              <svg width="14" height="14" viewBox="0 0 16 16" fill="none" className="mt-[3px] shrink-0 text-[#2f7d4a]" aria-hidden="true">
-                <rect x="3" y="7" width="10" height="7" rx="1.5" stroke="currentColor" strokeWidth="1.3" />
-                <path d="M5.5 7V5a2.5 2.5 0 015 0v2" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" />
-              </svg>
-              {t("payments.secureNote")}
-            </p>
-          </div>
+          {/* UAE-G1230: what this market's checkout offers (its own payment setup, the same badges as
+              the footer and checkout); nothing set up: no block, never a default list. */}
+          {accepted.length ? (
+            <div className="flex flex-col rounded-lg border border-sa-border bg-surface p-6 lg:col-span-2">
+              <p className="text-caption font-semibold uppercase tracking-[0.1em] text-sa-muted">{t("payments.accepted")}</p>
+              <ul className="mt-4 grid gap-3 sm:grid-cols-3">
+                {accepted.map((m) => (
+                  <li key={m.key} className="rounded-md bg-section-soft px-4 py-3">
+                    <p className="text-label font-semibold text-sa-primary">{m.title}</p>
+                    <p className="mt-1 text-caption leading-relaxed text-sa-secondary">{m.body}</p>
+                  </li>
+                ))}
+              </ul>
+              <p className="mt-4 flex items-start gap-2 text-caption leading-relaxed text-sa-secondary">
+                <svg width="14" height="14" viewBox="0 0 16 16" fill="none" className="mt-[3px] shrink-0 text-[#2f7d4a]" aria-hidden="true">
+                  <rect x="3" y="7" width="10" height="7" rx="1.5" stroke="currentColor" strokeWidth="1.3" />
+                  <path d="M5.5 7V5a2.5 2.5 0 015 0v2" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" />
+                </svg>
+                {t("payments.secureNote")}
+              </p>
+            </div>
+          ) : null}
         </div>
       </section>
 

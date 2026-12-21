@@ -153,7 +153,7 @@ export function SiteFooter() {
   const { footerItems, isLoading } = useNavigation(marketId || undefined);
   const columns = footerColumns(footerItems);
   const cms = useFooterContent();
-  const { paymentBadges } = useSiteIntegrations();
+  const { paymentBadges, paymentBadgeNames } = useSiteIntegrations();
   // The brand's profiles from SEO Management → Brand identity (UAE-G456).
   const socialLinks = useBrandSocialLinks();
   // The market's customer-care channels (UAE-G832): WhatsApp, call, email, and the contact page.
@@ -260,7 +260,7 @@ export function SiteFooter() {
             <ul className={footerPayments} aria-label={copy("footer.payments")}>
               {paymentBadges.map((code) => (
                 <li key={code}>
-                  <PaymentBadge code={code} cashLabel={copy("payments.cod")} />
+                  <PaymentBadge code={code} name={paymentBadgeNames[code]} cashLabel={copy("payments.cod")} />
                 </li>
               ))}
             </ul>

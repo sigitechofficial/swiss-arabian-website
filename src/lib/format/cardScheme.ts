@@ -1,24 +1,18 @@
-/**
- * The card scheme's own name for a provider brand code ("visa" → "Visa"). Scheme names are proper
- * names, shown as the scheme writes them in every language; an unknown code is shown as stored.
- */
-const CARD_SCHEMES: Record<string, string> = {
-  visa: "Visa",
-  mastercard: "Mastercard",
-  amex: "American Express",
-  american_express: "American Express",
-  discover: "Discover",
-  diners: "Diners Club",
-  jcb: "JCB",
-  unionpay: "UnionPay",
-  cartes_bancaires: "Cartes Bancaires",
-  mada: "mada",
-};
+import { tidyCardLabel } from "@/features/checkout/utils/acceptedCards";
 
-export function cardSchemeName(brand: string | null | undefined): string | null {
+/**
+ * A card scheme's name: the one the backend's card catalogue sent (`brandName`, "American
+ * Express"), else the code's tidy label ("amex" → "Amex") from a backend deployed before UAE-G1230.
+ * No name table is kept here. Null without a code.
+ */
+export function cardSchemeName(
+  brand: string | null | undefined,
+  name?: string | null,
+): string | null {
+  const given = name?.trim();
+  if (given) return given;
   const code = brand?.trim();
-  if (!code) return null;
-  return CARD_SCHEMES[code.toLowerCase()] ?? code;
+  return code ? tidyCardLabel(code) : null;
 }
 
 /** "•••• 4242" from the last four digits; null unless there are exactly four. */

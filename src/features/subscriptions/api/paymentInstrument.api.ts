@@ -6,6 +6,8 @@ export type PaymentInstrumentSummary = {
   status: string;
   providerCode: string;
   cardBrand: string | null;
+  /** UAE-G1230: the scheme's name from the backend's card catalogue (missing from an older backend). */
+  cardBrandName?: string | null;
   last4: string | null;
   expiryMonth: number | null;
   expiryYear: number | null;

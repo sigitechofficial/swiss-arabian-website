@@ -24,6 +24,8 @@ const full = {
   insiderTag: { accountId: "10015366", scriptHost: "swissarabianuatnew.api.useinsider.com" },
   paymentPromos: { tabby: { merchantCode: "SAUAE", publicKey: "pk_test_abc", minAmount: "10.00", maxAmount: "5000" }, tamara: null },
   paymentBadges: ["VISA", "APPLE_PAY", "CASH"],
+  paymentBadgeNames: { VISA: "Visa", APPLE_PAY: "Apple Pay" },
+  paymentBadgeGroups: { cards: ["VISA"], wallets: ["APPLE_PAY"], payLater: [], cashOnDelivery: true },
   googleMaps: { browserKey: "AIzaSyTestKeyForSpecs-123", mapId: null },
   signIn: { google: { clientId: "123-abc.apps.googleusercontent.com" }, apple: null },
   accountVerification: true,
@@ -37,6 +39,14 @@ describe("parseSiteIntegrations (backend answer → what the page may load)", ()
     const { host: _h, brandCode: _b, ...expected } = full;
     expect(parseSiteIntegrations({ success: true, data: full })).toEqual(expected);
     expect(parseSiteIntegrations(full)).toEqual(expected);
+  });
+
+  it("UAE-G1230: an older backend without badge names or kinds: none (pages then show no guessed list)", () => {
+    const { paymentBadgeNames: _n, paymentBadgeGroups: _g, ...older } = full;
+    const parsed = parseSiteIntegrations(older);
+    expect(parsed.paymentBadgeNames).toEqual({});
+    expect(parsed.paymentBadgeGroups).toEqual({ cards: [], wallets: [], payLater: [], cashOnDelivery: false });
+    expect(parsed.paymentBadges).toEqual(full.paymentBadges);
   });
 
   it("an older backend without the consent rule means consent required (fail-safe)", () => {
@@ -127,7 +137,7 @@ describe("loadSiteIntegrations", () => {
     const [url] = fetchMock.mock.calls[0] as [string, RequestInit];
     expect(url).toMatch(/\/storefront\/site\/integrations\?market=KSA$/);
     const call = cacheCalls[cacheCalls.length - 1];
-    expect(call.keys).toEqual(["site-integrations", "v2", "swissarabian.com", "KSA"]);
+    expect(call.keys).toEqual(["site-integrations", "v3", "swissarabian.com", "KSA"]);
     expect(call.options.tags).toEqual([siteIntegrationsTag("swissarabian.com")]);
   });
 
