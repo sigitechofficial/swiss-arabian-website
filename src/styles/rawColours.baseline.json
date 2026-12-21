@@ -38,7 +38,7 @@
   "features/catalog/components/ProductCatalogView.tsx": 1,
   "features/catalog/components/ProductDetailPageView.tsx": 1,
   "features/catalog/constants/productDetailContent.ts": 15,
-  "features/checkout/components/checkout/CheckoutPayment.tsx": 10,
+  "features/checkout/components/checkout/CheckoutPayment.tsx": 9,
   "features/checkout/components/checkout/InlineMethodPayment.tsx": 17,
   "features/checkout/components/CheckoutPageView.tsx": 2,
   "features/checkout/components/PaymobPaymentFormView.tsx": 10,

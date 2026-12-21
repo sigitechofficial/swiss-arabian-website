@@ -2825,6 +2825,7 @@
   "checkout.stripe.error.failed": "فشل الدفع. يرجى تجربة بطاقة أخرى أو التواصل مع البنك.",
   "checkout.stripe.appleHint": "ستؤكد الدفع باستخدام Face ID أو Touch ID أو رمز مرور جهازك.",
   "checkout.haveAccount": "لديك حساب؟",
+  "checkout.contact": "بيانات التواصل",
   "checkout.signIn": "تسجيل الدخول",
   "checkout.stripe.googleHint": "ستختار إحدى البطاقات المحفوظة في حسابك على Google.",
   "checkout.stripe.appleUnavailable": "Apple Pay غير متاح على هذا الجهاز أو المتصفح. اختر البطاقة أو طريقة دفع أخرى.",

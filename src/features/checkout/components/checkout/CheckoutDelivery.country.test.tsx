@@ -10,8 +10,6 @@ vi.mock("@/lib/i18n/ShopLocaleProvider", async (original) => ({
 }));
 
 const base = {
-  email: "",
-  onEmail: vi.fn(),
   shipping: {} as never,
   bind: () => ({ value: "", onChange: vi.fn() }),
   onRegion: vi.fn(),
