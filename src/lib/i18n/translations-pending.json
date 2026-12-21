@@ -12,7 +12,7 @@
       "newsletterConfirmShopNew",
       "newsletterConfirmProblemTitle",
       "newsletterConfirmResend",
-      "cart.lineLimitShort"
+      "cart.lineLimitInBag"
     ],
     "sapil:account": [],
     "sapil:bag": [],
@@ -35,7 +35,7 @@
       "newsletterConfirmShopNew",
       "newsletterConfirmProblemTitle",
       "newsletterConfirmResend",
-      "cart.lineLimitShort"
+      "cart.lineLimitInBag"
     ],
     "sapil:account": [
       "home",

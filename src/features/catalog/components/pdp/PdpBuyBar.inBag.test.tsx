@@ -78,7 +78,7 @@ describe("product page: quantity to add and what the bag holds", () => {
   it("turns Add to bag off and says why once the bag holds the per-order limit (owner, 2026-12-21)", () => {
     purchase.full = true;
     render(<PdpBuyBar product={product} cartLine={undefined} />);
-    const add = screen.getByRole("button", { name: /Limit 9 per order/i });
+    const add = screen.getByRole("button", { name: /Max 9 in bag/i });
     expect(add).toBeDisabled();
     expect(screen.queryByText("Add to bag")).toBeNull();
   });

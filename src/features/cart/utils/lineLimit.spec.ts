@@ -134,7 +134,7 @@ describe("lineRoom: stop Add before the bag refuses (owner, 2026-12-21)", () => 
 
   it("words a full line by its limit", () => {
     const t = (key: string, vars?: Record<string, unknown>) => `${key}:${String(vars?.count)}`;
-    expect(lineFullNote({ limit: 9, limitedBy: "LINE_LIMIT", full: true }, t as never)).toBe("cart.lineLimitNote:9");
+    expect(lineFullNote({ limit: 9, limitedBy: "LINE_LIMIT", full: true }, t as never)).toBe("cart.lineLimitInBag:9");
     expect(lineFullNote({ limit: 4, limitedBy: "STOCK", full: true }, t as never)).toBe("cart.stockLimitNote:4");
     expect(lineFullNote({ limit: 9, limitedBy: "LINE_LIMIT", full: false }, t as never)).toBeNull();
   });

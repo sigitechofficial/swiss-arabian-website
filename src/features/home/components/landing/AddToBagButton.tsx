@@ -84,13 +84,8 @@ export function AddToBagButton({
         </>
       )}
       {fullNote ? (
-        <>
-          <span className={cardAddLabelLong}>{fullNote}</span>
-          {/* Phones: "Max 9", so it fits the short button like "Add". */}
-          <span className={cardAddLabelShort} aria-hidden="true">
-            {copy("cart.lineLimitShort", { count: room.limit ?? 0 })}
-          </span>
-        </>
+        // One short wording on every screen size ("Max 9 in bag", owner 2026-12-21).
+        <span>{fullNote}</span>
       ) : (
         <>
           {/* Phones: "Add", so the button covers less of the photo (the name says the rest). */}

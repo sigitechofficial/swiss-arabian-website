@@ -52,13 +52,16 @@ export function lineRoom(
   return { limit, limitedBy, inBag, full: limit != null && inBag >= limit };
 }
 
-/** The words for a full line ("Limit 9 per order" / "Only 4 available"), or null when it has room. */
+/**
+ * The words on a full line's Add button ("Max 9 in bag", owner 2026-12-21, on every screen size;
+ * "Only 4 available" when stock is the limit), or null when it has room.
+ */
 export function lineFullNote(
   room: { limit: number | null; limitedBy: CartLine["limitedBy"]; full: boolean },
   t: Translator = pageTranslator(),
 ): string | null {
   if (!room.full || room.limit == null) return null;
   return room.limitedBy === "LINE_LIMIT"
-    ? t("cart.lineLimitNote", { count: room.limit })
+    ? t("cart.lineLimitInBag", { count: room.limit })
     : t("cart.stockLimitNote", { count: room.limit });
 }

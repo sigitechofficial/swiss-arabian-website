@@ -46,7 +46,7 @@ describe("product card Add: stops at the per-order limit", () => {
   it("is off and says the limit once the line holds it, and sends nothing", () => {
     bagWith(9);
     render(<AddToBagButton product={product} />);
-    const button = screen.getByRole("button", { name: /Limit 9 per order: SHAGHAF OUD/i });
+    const button = screen.getByRole("button", { name: /Max 9 in bag: SHAGHAF OUD/i });
     expect(button).toBeDisabled();
     fireEvent.click(button);
     expect(addToCart).not.toHaveBeenCalled();
