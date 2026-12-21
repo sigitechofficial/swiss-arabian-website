@@ -15,6 +15,7 @@ import { formatOrderDate } from "@/features/orders/utils/orderStatus";
 import { useMarketTimeZone } from "@/lib/storefront/MarketTimeZoneProvider";
 import { brandFeatureEnabled } from "@/lib/brand/features";
 import { SavedCardsSection } from "@/features/subscriptions/components/SavedCardsSection";
+import { useSavedCards } from "@/features/subscriptions/hooks/useSavedCards";
 import { orderDisplayNumber } from "@/features/orders/utils/orderDisplayNumber";
 import { useSiteIntegrations } from "@/lib/site/SiteIntegrationsProvider";
 import { acceptedPaymentItems } from "../utils/acceptedPayments";
@@ -176,6 +177,9 @@ export function PaymentsPageView() {
   const t = useShopCopy();
   const { paymentBadgeGroups, paymentBadgeNames } = useSiteIntegrations();
   const accepted = acceptedPaymentItems(paymentBadgeGroups, paymentBadgeNames, t);
+  // UAE-G1264: "No saved cards" only when the shopper has none (the list above reads the same answer).
+  const saved = useSavedCards();
+  const showNoCards = saved.status === "none";
   return (
     <AccountPageShell>
       <AccountPageTitle title={t("account.tab.payments")} subtitle={t("payments.subtitle")} />
@@ -185,28 +189,35 @@ export function PaymentsPageView() {
         <p className="mt-1 text-label text-sa-secondary">{t("payments.methodsText")}</p>
         {/* Cards saved for subscriptions (only builds that carry the subscription storefront). */}
         {brandFeatureEnabled("subscriptions") ? <SavedCardsSection /> : null}
+        {saved.status === "some" ? (
+          <p className="mt-3 text-caption leading-relaxed text-sa-secondary">{t("payments.savedCards.checkoutNote")}</p>
+        ) : null}
 
         <div className="mt-5 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-          <div className="flex flex-col rounded-lg border border-dashed border-sa-border bg-surface p-6">
-            <span className="flex size-11 items-center justify-center rounded-full bg-section-soft text-terra" aria-hidden="true">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
-                <rect x="2.5" y="5" width="19" height="14" rx="2" />
-                <path d="M2.5 9.5h19M6 15h4" />
-              </svg>
-            </span>
-            <p className="mt-4 text-body-sm font-semibold text-sa-primary">{t("payments.noCards")}</p>
-            <p className="mt-1 flex-1 text-caption leading-relaxed text-sa-secondary">
-              {t("payments.noCardsText")}
-            </p>
-            <span className="mt-4 inline-flex w-fit cursor-not-allowed items-center rounded-md border border-sa-border px-3.5 py-2 text-caption font-semibold text-sa-muted">
-              {t("payments.addCardSoon")}
-            </span>
-          </div>
+          {showNoCards ? (
+            <div className="flex flex-col rounded-lg border border-dashed border-sa-border bg-surface p-6">
+              <span className="flex size-11 items-center justify-center rounded-full bg-section-soft text-terra" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
+                  <rect x="2.5" y="5" width="19" height="14" rx="2" />
+                  <path d="M2.5 9.5h19M6 15h4" />
+                </svg>
+              </span>
+              <p className="mt-4 text-body-sm font-semibold text-sa-primary">{t("payments.noCards")}</p>
+              <p className="mt-1 flex-1 text-caption leading-relaxed text-sa-secondary">
+                {t("payments.noCardsText")}
+              </p>
+              <span className="mt-4 inline-flex w-fit cursor-not-allowed items-center rounded-md border border-sa-border px-3.5 py-2 text-caption font-semibold text-sa-muted">
+                {t("payments.addCardSoon")}
+              </span>
+            </div>
+          ) : null}
 
           {/* UAE-G1230: what this market's checkout offers (its own payment setup, the same badges as
               the footer and checkout); nothing set up: no block, never a default list. */}
           {accepted.length ? (
-            <div className="flex flex-col rounded-lg border border-sa-border bg-surface p-6 lg:col-span-2">
+            <div
+              className={`flex flex-col rounded-lg border border-sa-border bg-surface p-6 ${showNoCards ? "lg:col-span-2" : "md:col-span-2 lg:col-span-3"}`}
+            >
               <p className="text-caption font-semibold uppercase tracking-[0.1em] text-sa-muted">{t("payments.accepted")}</p>
               <ul className="mt-4 grid gap-3 sm:grid-cols-3">
                 {accepted.map((m) => (

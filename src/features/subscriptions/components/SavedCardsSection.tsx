@@ -6,13 +6,12 @@ import { useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 
 import { PageLoading } from "@/components/ui/PageLoading";
-import { useApiQuery } from "@/lib/api/queryHooks";
 import { LocaleLink } from "@/lib/i18n/LocaleLink";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
 
-import { listPaymentInstruments, removePaymentInstrument, type PaymentInstrumentSummary } from "../api/paymentInstrument.api";
+import { removePaymentInstrument, type PaymentInstrumentSummary } from "../api/paymentInstrument.api";
 import { subscriptionKeys } from "../api/subscription.keys";
-import { useSubscriptionMarket } from "../hooks/useSubscriptionContext";
+import { useSavedCards } from "../hooks/useSavedCards";
 import { instrumentInUse } from "../utils/subscriptionErrors";
 import { cardSchemeName, maskedCardLast4 } from "../utils/subscriptionManagement";
 import { SubscriptionErrorNotice } from "./SubscriptionStates";
@@ -30,15 +29,20 @@ type RemovalFailure =
  * subscription to change its card first.
  */
 export function SavedCardsSection() {
-  const market = useSubscriptionMarket();
-  if (market.status !== "ready") return null;
-  return <SavedCards zoneCode={market.market.zoneCode} />;
+  const t = useShopCopy();
+  // UAE-G1264: the same answer the Payments page reads for its "No saved cards" panel.
+  const saved = useSavedCards();
+  if (saved.status === "loading") return <PageLoading shape="list" label={t("payments.savedCards.loading")} />;
+  if (saved.status === "failed") {
+    return <SubscriptionErrorNotice error={saved.error} fallback={t("payments.savedCards.loadFailed")} onRetry={saved.retry} />;
+  }
+  if (saved.status === "none") return null;
+  return <SavedCards zoneCode={saved.zoneCode} rows={saved.cards} />;
 }
 
-function SavedCards({ zoneCode }: { zoneCode: string }) {
+function SavedCards({ zoneCode, rows }: { zoneCode: string; rows: PaymentInstrumentSummary[] }) {
   const t = useShopCopy();
   const queryClient = useQueryClient();
-  const cards = useApiQuery(subscriptionKeys.instruments(zoneCode), () => listPaymentInstruments(zoneCode));
   const [removing, setRemoving] = useState<string | null>(null);
   const [failure, setFailure] = useState<RemovalFailure | null>(null);
 
@@ -67,19 +71,6 @@ function SavedCards({ zoneCode }: { zoneCode: string }) {
       setRemoving(null);
     }
   }
-
-  if (cards.isPending) return <PageLoading shape="list" label={t("payments.savedCards.loading")} />;
-  if (cards.isError) {
-    return (
-      <SubscriptionErrorNotice
-        error={cards.error}
-        fallback={t("payments.savedCards.loadFailed")}
-        onRetry={() => void cards.refetch()}
-      />
-    );
-  }
-  const rows = cards.data.filter((card) => card.status !== "REVOKED");
-  if (rows.length === 0) return null;
 
   return (
     <section aria-labelledby="saved-cards" className="mt-5 flex flex-col gap-3">
