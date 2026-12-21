@@ -92,7 +92,8 @@ export const priceRange = "mt-[0.2rem]";
 
 export const priceValues = "mb-2 flex justify-between gap-2 text-caption text-[var(--ink-2,#6b5f53)] [&_strong]:font-semibold [&_strong]:text-[var(--ink)]";
 
-export const priceSlider = "relative h-7";
+/** The whole bar takes a press (a handle jumps there); `touch-pan-y` keeps a sideways finger on the bar, not the page. */
+export const priceSlider = "relative h-7 cursor-pointer touch-pan-y";
 
 export const priceTrack =
   "pointer-events-none absolute inset-x-0 top-1/2 h-1 -translate-y-1/2 rounded-full bg-[var(--line)]";

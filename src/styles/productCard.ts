@@ -146,9 +146,13 @@ export const cardOfferLine =
 export const cardFewLeft =
   "m-0 max-w-full text-caption [&>span]:inline-block [&>span]:rounded-full [&>span]:bg-[#fffdf8] [&>span]:px-[0.75em] [&>span]:py-[0.4em] [&>span]:leading-[1.25] [&>span]:font-semibold [&>span]:text-copper [&>span]:ring-1 [&>span]:ring-copper/40 max-[767px]:text-micro max-[767px]:[&>span]:px-[0.6em] max-[767px]:[&>span]:py-[0.3em]";
 
-/** The scent's main notes above the name: small copper capitals, as in the design. */
+/**
+ * The scent's main notes above the name: small copper capitals, as in the design. On a phone two
+ * notes ("ORIENTAL FLORAL · WOODY") often take two lines, so there every card keeps two lines for
+ * them and the names and prices of one row stay level (owner, 2026-12-21).
+ */
 export const cardScent =
-  "m-0 min-h-[1lh] text-caption leading-normal tracking-[0.08em] text-copper uppercase";
+  "m-0 min-h-[1lh] text-caption leading-normal tracking-[0.08em] text-copper uppercase max-[767px]:min-h-[2lh] max-[767px]:line-clamp-2";
 
 /** Always two lines tall, so the prices of one row sit level whether a name takes one line or two. */
 export const cardName =
