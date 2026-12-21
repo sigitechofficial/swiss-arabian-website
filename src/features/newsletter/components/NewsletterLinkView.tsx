@@ -1,6 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
+import { MediaImage } from "@/components/ui/MediaImage";
 import { LocaleLink } from "@/lib/i18n/LocaleLink";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import {
@@ -62,8 +63,7 @@ export function NewsletterLinkView({ kind }: { kind: NewsletterLinkKind }) {
     <main className={nlMain}>
       <div className={nlCard}>
         <div className={nlMedia} aria-hidden="true">
-          {/* eslint-disable-next-line @next/next/no-img-element -- a fixed house photo, decorative */}
-          <img className={nlMediaImage} src={PHOTO} alt="" width={720} height={720} />
+          <MediaImage className={nlMediaImage} src={PHOTO} alt="" fill sizes="(min-width: 768px) 520px, 100vw" />
           <span className={nlMediaShade} />
         </div>
         <section className={nlCopy} aria-live="polite">
