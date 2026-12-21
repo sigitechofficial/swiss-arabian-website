@@ -11,6 +11,7 @@ import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import type { StorefrontStockAlertView } from "../api/customerAccount.service";
 import { accountLinkBtn } from "../constants/accountForm";
 import { useStockAlerts } from "../hooks/useStockAlerts";
+import { tileGround } from "@/styles/productCard";
 
 /** "Stop alert": the outlined button of the account page, compact beside a product. */
 const stopBtn =
@@ -77,7 +78,7 @@ function StockAlertRow({
     : new Intl.DateTimeFormat(intlLocale(locale), { day: "numeric", month: "short", year: "numeric" }).format(asked);
   const href = item.slug ? `/products/${item.slug}` : null;
   const picture = (
-    <span className="relative block size-16 shrink-0 overflow-hidden rounded-md bg-section-soft">
+    <span className={`${tileGround} relative block size-16 shrink-0 overflow-hidden rounded-md bg-section-soft`}>
       {item.imageUrl ? (
         <MediaImage src={item.imageUrl} alt="" fill sizes="64px" className="object-contain" />
       ) : null}

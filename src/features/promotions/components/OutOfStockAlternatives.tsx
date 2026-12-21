@@ -16,6 +16,7 @@ import { trackPromotion } from "../utils/promotionAnalytics";
 import { pdpOos, pdpOosMessage } from "@/styles/pdpChrome";
 import {
   cartRec,
+  cartRecMedia,
   cartRecAdd,
   cartRecCopy,
   cartRecName,
@@ -53,7 +54,9 @@ export function OutOfStockAlternatives({ productId }: { productId: string }) {
             {state.products.map((product) => (
               <article className={cartRec} key={product.sku} role="listitem">
                 {product.image ? (
-                  <SizedImage width={92} src={product.image} alt="" />
+                  <span className={cartRecMedia}>
+                    <SizedImage width={92} src={product.image} alt="" />
+                  </span>
                 ) : (
                   <span className={cartRecPh} aria-hidden="true" />
                 )}

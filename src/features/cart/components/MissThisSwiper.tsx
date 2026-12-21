@@ -48,7 +48,9 @@ export function CheckoutAddonRow({
       data-rec-index={recIndex}
     >
       {product.imageUrl ? (
-        <SizedImage width={44} className={checkoutAddonMedia} src={product.imageUrl} alt="" />
+        <span className={checkoutAddonMedia}>
+          <SizedImage width={44} src={product.imageUrl} alt="" />
+        </span>
       ) : (
         <span
           className={checkoutAddonMedia}

@@ -16,6 +16,7 @@ import { useMarketTimeZone } from "@/lib/storefront/MarketTimeZoneProvider";
 import { formatMarketDate } from "@/lib/format/marketDate";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import { SizedImage } from "@/components/ui/SizedImage";
+import { tileGround } from "@/styles/productCard";
 
 
 /**
@@ -131,7 +132,9 @@ function ProductReviewCard({
     <article className="rounded-lg border border-[#e6dccb] bg-[#fffdf8] p-5">
       <div className="flex items-center gap-4">
         {image ? (
-          <SizedImage width={80} src={image} alt="" className="size-20 flex-none bg-white object-cover" />
+          <span className={`${tileGround} grid size-20 flex-none place-items-center overflow-hidden bg-white`}>
+            <SizedImage width={80} src={image} alt="" className="size-full object-contain" />
+          </span>
         ) : null}
         <div className="min-w-0">
           {product.slug ? (

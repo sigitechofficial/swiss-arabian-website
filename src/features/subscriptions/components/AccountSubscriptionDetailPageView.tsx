@@ -66,6 +66,7 @@ import { MediaImage } from "@/components/ui/MediaImage";
 import { useMarketTimeZone } from "@/lib/storefront/MarketTimeZoneProvider";
 import { formatMarketDate } from "@/lib/format/marketDate";
 import { formatMoney } from "@/lib/format/money";
+import { tileGround } from "@/styles/productCard";
 
 type Props = { id: string };
 
@@ -571,7 +572,7 @@ function MonthHero({ month }: { month: SubscriptionMonthRow }) {
   return (
     <section className="flex flex-wrap gap-6 rounded-[20px] border border-[#E6DCCB] bg-white p-6">
       {/* The product photo sits on white (its own background), framed by a hairline, not a beige panel. */}
-      <div className="relative flex h-60 w-[220px] max-[599px]:w-full items-center justify-center overflow-hidden rounded-2xl border border-[#EFE6D8] bg-white">
+      <div className={`${tileGround} relative flex h-60 w-[220px] max-[599px]:w-full items-center justify-center overflow-hidden rounded-2xl border border-[#EFE6D8] bg-white`}>
         <span className="absolute top-3 start-3 rounded-full border border-[#E6DCCB] bg-white px-2.5 py-1 text-caption font-semibold tracking-[0.04em] text-[#2B1D17]">{month.label}</span>
         {month.imageUrl ? <MediaImage src={month.imageUrl} alt="" width={480} height={480} className="h-full w-full object-contain p-6" /> : <BottleMark large />}
       </div>

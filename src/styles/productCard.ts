@@ -46,6 +46,16 @@ const mediaFrame =
 export const productTile =
   "relative isolate block overflow-hidden rounded-[4px] bg-white bg-[image:var(--tile-product,none)] [&_img]:size-full [&_img]:object-contain [&_img]:mix-blend-multiply";
 
+/**
+ * The cards' gradient for any other box that holds a product picture (bag and checkout lines, order
+ * lines, subscription months, alerts…): every product picture on the site sits on the same tile
+ * (owner, 2026-12-21: "everywhere on the swiss web we have gradient behind products"). Add it to the
+ * box's own classes; its background colour stays the fallback for a brand without --tile-product, and
+ * the photo is multiplied onto the tile only where the brand sets --tile-blend (the photos are on white).
+ */
+export const tileGround =
+  "isolate bg-[image:var(--tile-product,none)] [&_img]:[mix-blend-mode:var(--tile-blend,normal)]";
+
 export const cardMedia = `${mediaFrame} p-0`;
 
 export const cardMediaInset = `${mediaFrame} p-[20%]`;

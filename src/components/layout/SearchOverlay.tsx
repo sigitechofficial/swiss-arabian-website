@@ -7,7 +7,7 @@ import { LocaleLink } from "@/lib/i18n/LocaleLink";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import { m, type Variants } from "framer-motion";
 import { useHeaderSearch } from "@/features/search/hooks/useHeaderSearch";
-import { visuallyHidden } from "@/styles/siteChrome";
+import { roundCloseButton, visuallyHidden } from "@/styles/siteChrome";
 import { MediaImage } from "@/components/ui/MediaImage";
 import { RoundCloseIcon } from "@/components/ui/RoundCloseIcon";
 import { ForwardArrow } from "@/components/ui/ForwardArrow";
@@ -191,7 +191,7 @@ export function SearchOverlay() {
               ) : null}
               <button
                 type="button"
-                className="hidden size-11 shrink-0 cursor-pointer items-center justify-center border-0 bg-transparent p-0 text-[var(--ink)] max-[640px]:flex [&_svg]:size-7"
+                className={`${roundCloseButton} hidden! max-[640px]:flex!`}
                 aria-label={t("search.overlay.close")}
                 onClick={() => setOpen(false)}
               >
