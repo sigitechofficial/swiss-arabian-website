@@ -34,6 +34,7 @@ import {
   type SubscriptionSignupContext,
 } from "./SubscriptionStates";
 import { SizedImage } from "@/components/ui/SizedImage";
+import { tileGround } from "@/styles/productCard";
 
 /** The list to pick fragrances from: also the address (`#favourite-12`) sign-in returns to with none picked. */
 const PICKER_ID = "favourite-12";
@@ -646,7 +647,7 @@ function SubscriptionsPage({
                   const full = shownQueue.length >= QUEUE_LIMIT && !queued;
                   return (
                     <article key={item.variantId} className="flex h-full min-w-0 flex-col overflow-hidden rounded-[20px] border border-[var(--line,#d9ccb4)] bg-white">
-                      <div className="relative h-48 shrink-0 overflow-hidden bg-[var(--cream-2,#f3ebda)]">
+                      <div className={`${tileGround} relative h-48 shrink-0 overflow-hidden bg-[var(--cream-2,#f3ebda)]`}>
                         {item.imageUrl ? (
                           <SizedImage width={320} src={item.imageUrl} alt="" className="absolute inset-4 h-[calc(100%-2rem)] w-[calc(100%-2rem)] object-contain" />
                         ) : (

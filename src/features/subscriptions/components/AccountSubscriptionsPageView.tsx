@@ -25,6 +25,7 @@ import { useMarketTimeZone } from "@/lib/storefront/MarketTimeZoneProvider";
 import { formatMarketDate } from "@/lib/format/marketDate";
 import { formatMoney } from "@/lib/format/money";
 import { subscriptionStatusTone } from "../utils/subscriptionStatusTone";
+import { tileGround } from "@/styles/productCard";
 
 type ListFilter = "all" | SubscriptionStatus;
 
@@ -178,7 +179,7 @@ export function AccountSubscriptionsPageView() {
                   const closed = item.status === "CANCELLED";
                   return (
                     <li key={item.id} className="flex flex-col overflow-hidden rounded-[20px] border border-[#E6DCCB] bg-white">
-                      <div className={`relative flex h-[170px] items-center justify-center overflow-hidden ${item.imageUrl ? "border-b border-[#EFE6D8] bg-white" : pendingCard ? "bg-[#F3EEE6]" : "bg-[#F1E6D6]"}`}>
+                      <div className={`relative flex h-[170px] items-center justify-center overflow-hidden ${item.imageUrl ? `${tileGround} border-b border-[#EFE6D8] bg-white` : pendingCard ? "bg-[#F3EEE6]" : "bg-[#F1E6D6]"}`}>
                         {item.imageUrl ? (
                           <MediaImage src={item.imageUrl} alt="" width={360} height={360} className="h-full w-full object-contain p-6" />
                         ) : (

@@ -45,6 +45,7 @@ import {
 } from "./BundleCelebration";
 import {
   cartRec,
+  cartRecMedia,
   cartRecAdd,
   cartRecCopy,
   cartRecName,
@@ -398,7 +399,9 @@ export function CartSideSheet() {
                       data-rec-index={recIndex}
                     >
                       {product.imageUrl ? (
-                        <SizedImage width={92} src={product.imageUrl} alt="" />
+                        <span className={cartRecMedia}>
+                          <SizedImage width={92} src={product.imageUrl} alt="" />
+                        </span>
                       ) : (
                         <span className={cartRecPh} aria-hidden="true" />
                       )}

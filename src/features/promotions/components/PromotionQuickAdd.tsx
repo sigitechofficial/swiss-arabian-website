@@ -15,6 +15,7 @@ import {
   roundAdd,
 } from "@/styles/cartChrome";
 import { SizedImage } from "@/components/ui/SizedImage";
+import { tileGround } from "@/styles/productCard";
 
 export function PromotionQuickAdd({
   surface = "cart",
@@ -58,7 +59,7 @@ export function PromotionQuickAdd({
             key={product.sku}
             role="listitem"
           >
-            <span className="grid size-16 shrink-0 place-items-center overflow-hidden rounded-lg bg-[#f3ebe0]">
+            <span className={`${tileGround} grid size-16 shrink-0 place-items-center overflow-hidden rounded-lg bg-[#f3ebe0]`}>
               {product.image ? (
                 <SizedImage
                   width={64}

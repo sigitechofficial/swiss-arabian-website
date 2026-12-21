@@ -18,6 +18,7 @@ import {
 } from "../utils/subscriptionMonthlyTracker";
 import { MediaImage } from "@/components/ui/MediaImage";
 import { useMarketTimeZone } from "@/lib/storefront/MarketTimeZoneProvider";
+import { tileGround } from "@/styles/productCard";
 
 /** A month that is not going ahead (skipped or paused). */
 const MUTED_CHIP = "bg-[#F3EEE6] text-[#6E5A50]";
@@ -115,7 +116,7 @@ export function SubscriptionMonthlyTracker({
               key={row.month}
               className={`flex min-w-0 flex-col gap-2.5 rounded-[14px] bg-white p-2.5 ${border}`}
             >
-              <div className={`flex aspect-square items-center justify-center overflow-hidden rounded-[10px] ${chosen ? "bg-white" : "border-2 border-dashed border-[#D9CBB6] bg-[#FBF8F2] text-label font-semibold text-[#6E5A50]"}`}>
+              <div className={`flex aspect-square items-center justify-center overflow-hidden rounded-[10px] ${chosen ? `${tileGround} bg-white` : "border-2 border-dashed border-[#D9CBB6] bg-[#FBF8F2] text-label font-semibold text-[#6E5A50]"}`}>
                 {chosen ? (
                   row.imageUrl ? <MediaImage src={row.imageUrl} alt="" width={200} height={200} className="h-full w-full object-contain p-2" /> : <FragranceMark />
                 ) : idle ? (

@@ -50,18 +50,17 @@ export function confettiShapeClass(shape: ConfettiPiece["shape"]): string {
 }
 
 /**
- * Two party poppers at the ends of the "You saved" bundle banner, each firing
- * confetti inward, plus a light fall from the top of the layer.
+ * Two party poppers at the ends of the "You saved" bundle banner (or of `anchor`, such as the free
+ * gift just chosen), each firing confetti inward, plus a light fall from the top of the layer.
  */
 export function partyPopperBurst(
   root: HTMLElement | null,
   layer: HTMLElement | null,
+  anchor?: Element | null,
 ): PopperBurst {
   const lr = layer?.getBoundingClientRect();
   const width = lr?.width || 420;
-  const banner = root
-    ?.querySelector("[data-bundle-saved]")
-    ?.getBoundingClientRect();
+  const banner = (anchor ?? root?.querySelector("[data-bundle-saved]"))?.getBoundingClientRect();
   const y = banner && lr ? banner.top - lr.top + banner.height / 2 : 130;
   const left = banner && lr ? banner.left - lr.left + 20 : 40;
   const right = banner && lr ? banner.right - lr.left - 20 : width - 40;

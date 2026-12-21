@@ -19,9 +19,12 @@ export function CheckoutShell({ children }: { children: ReactNode }) {
     // The store header is in the page's flow here (not fixed): it scrolls away like the top of a page,
     // so the order summary keeps the whole screen height for its sticky column. Pinned, it took 185px
     // and the summary's totals spilled below its card (owner screenshots, 2026-12-11).
+    // Relative, not static: in the flow all the same, but its stacking order still applies. Static,
+    // its blur made it a layer at the page's own level, and the order summary and the "Don't miss
+    // this" cards drew over its open menu (owner screenshot, 2026-12-21).
     <div className="flex min-h-dvh flex-col bg-[var(--cream)] font-sans text-[var(--ink)] [--site-header-h:0px]">
       <SkipLink className={skipLink} />
-      <div className="hidden lg:block [&_[data-navbar]]:static!">
+      <div className="hidden lg:block [&_[data-navbar]]:relative!">
         <SiteHeader key="site-header" variant="minimal" />
       </div>
       <div className="lg:hidden">
@@ -31,7 +34,9 @@ export function CheckoutShell({ children }: { children: ReactNode }) {
         {children}
       </main>
       <CheckoutFooter />
-      <GiftChoiceHost />
+      {/* As on the rest of the site: the choice never opens by itself over the side bag (owner,
+          2026-12-17); here it did, and the gifts and the bag showed at once (2026-12-21). */}
+      <GiftChoiceHost revealOverBag={false} />
       {/* The store header's bag and search open here too (desktop). */}
       <LazyOverlays />
     </div>
