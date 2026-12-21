@@ -7,7 +7,9 @@
  *   - src/messages/<locale>.json against en.json;
  *   - each brand's own storefront texts,
  *     src/brands/<brand>/i18n/messages/<locale>/<area>.json against en/<area>.json;
- *   - src/lib/i18n/translation-approvals.json names only texts that exist.
+ *   - src/lib/i18n/translation-approvals.json names only texts that exist;
+ *   - no message file, English included, holds a key twice in one object (UAE-G1266:
+ *     JSON keeps only the last, so a doubled block or a second text for a key went unseen).
  * Errors (exit code 1): a key English has that a language leaves out, unless
  * src/lib/i18n/translations-pending.json lists it for that language (the owner's content
  * list: no silent English on a non-English page); a pending key that is translated now or
@@ -28,6 +30,7 @@ import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { describeDuplicateKeys, duplicateJsonKeys } from "./lib/json-duplicate-keys.mjs";
 
 const PLURAL_FORMS = ["zero", "one", "two", "few", "many", "other"];
 const LOCALE_FILE = /^[a-z]{2,3}(-[a-z0-9]{2,8})*\.json$/;
@@ -288,6 +291,29 @@ export function applyPending(result, pendingKeys, file) {
   return { ...result, errors, missing: [], pending: result.missing.filter((key) => pending.has(key)) };
 }
 
+/** Every message file (shared and per brand, every language, English included), relative to `root`. */
+export function messageFiles(root) {
+  const shared = path.join("src", "messages");
+  const out = existsSync(path.join(root, shared))
+    ? readdirSync(path.join(root, shared)).filter((name) => LOCALE_FILE.test(name)).sort().map((name) => path.join(shared, name))
+    : [];
+  for (const { dir } of brandMessageFolders(root)) {
+    for (const locale of readdirSync(dir).filter((name) => statSync(path.join(dir, name)).isDirectory()).sort()) {
+      for (const name of readdirSync(path.join(dir, locale)).filter((file) => file.endsWith(".json")).sort()) {
+        out.push(path.relative(root, path.join(dir, locale, name)));
+      }
+    }
+  }
+  return out;
+}
+
+/** UAE-G1266: a key held twice in one object of any message file. */
+export function checkDuplicateKeys(root) {
+  return messageFiles(root).flatMap((file) =>
+    describeDuplicateKeys(file.split(path.sep).join("/"), duplicateJsonKeys(readFileSync(path.join(root, file), "utf8"))),
+  );
+}
+
 /** Every check for the website at `root`. */
 export function checkWebsite(root) {
   const pending = readPending(root);
@@ -315,7 +341,7 @@ export function checkWebsite(root) {
       if (!listed.has(`${locale}|${file}`)) pendingErrors.push(`translations-pending.json: ${locale} › ${file} names no message file`);
     }
   }
-  return { messages, brands, approvals: checkApprovals(root), pendingErrors };
+  return { messages, brands, approvals: checkApprovals(root), pendingErrors, duplicates: checkDuplicateKeys(root) };
 }
 
 function print(label, result) {
@@ -341,6 +367,9 @@ function main() {
   failed ||= result.approvals.length > 0;
   for (const error of result.pendingErrors) console.log(`  error   ${error}`);
   failed ||= result.pendingErrors.length > 0;
+  console.log(`duplicate keys: ${result.duplicates.length}`);
+  for (const error of result.duplicates) console.log(`  error   ${error}`);
+  failed ||= result.duplicates.length > 0;
   const baseAt = args.indexOf("--base");
   if (baseAt >= 0 && args[baseAt + 1]) {
     const renamed = checkRenames(root, args[baseAt + 1]);
