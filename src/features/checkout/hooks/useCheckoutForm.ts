@@ -589,6 +589,18 @@ export function useCheckoutForm() {
    * checks (the wallet brings its card). Resolves with the order to pay, or null when none was
    * placed (the checkout shows why).
    */
+  /** For Apple Pay / Google Pay: whether every field is filled (silent), and the Pay button's checks. */
+  const walletFieldsCheck = {
+    isComplete: (): boolean => {
+      const form = formRef.current ?? document.getElementById(CHECKOUT_FORM_ID);
+      return form instanceof HTMLFormElement && formFieldProblems(form).length === 0;
+    },
+    check: (): boolean => {
+      const form = formRef.current ?? document.getElementById(CHECKOUT_FORM_ID);
+      return form instanceof HTMLFormElement && checkFormFields(form);
+    },
+  };
+
   async function placeOrderForWallet(): Promise<string | null> {
     const form = formRef.current ?? document.getElementById(CHECKOUT_FORM_ID);
     if (!(form instanceof HTMLFormElement) || !checkFormFields(form)) return null;
@@ -627,6 +639,7 @@ export function useCheckoutForm() {
     checkout,
     /** Places the order for Apple Pay / Google Pay (Stripe) confirmed before it existed. */
     placeOrderForWallet,
+    walletFieldsCheck,
     /** Fields to fix, by form name (shown under each field and in the summary). */
     fieldErrors,
     fieldLabels,

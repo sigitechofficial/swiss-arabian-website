@@ -1,5 +1,6 @@
 "use client";
 
+import { cartLineForProduct } from "@/features/cart/utils/lineLimit";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useReturnsPolicy } from "@/features/afterSales/hooks/useAfterSales";
 import { returnPromise } from "@/features/afterSales/utils/returnPromise";
@@ -12,9 +13,8 @@ import { useMarket } from "@/providers/MarketProvider";
 import { MERCH_RAIL_SLUGS, useMerchRail } from "@/features/merchandising";
 import { useBrowsedCollection } from "@/features/merchandising/utils/browsedCollection";
 import { rememberViewedProduct } from "@/features/promotions/utils/emptyBagMemory";
-import { useCartStore, type CartLine } from "@/stores/useCartStore";
+import { useCartStore } from "@/stores/useCartStore";
 import { catalogKeys, fetchCollectionProducts, fetchProductBySlug } from "../api/catalog.service";
-import type { CatalogProduct } from "../constants/catalogProducts";
 import type { ProductDetail } from "../types/product";
 import { toCatalogProduct } from "../utils/toCatalogProduct";
 import { pyramidFromMetafields } from "../utils/pdpMetafields";
@@ -23,15 +23,8 @@ import { returnPromiseLine, shippingDaysLine, shippingTabCopy, shippingThreshold
 import { useMarketDocument } from "./useMarketDocument";
 import { useProductSource } from "./productSource";
 
-export function cartLineForProduct(
-  lines: CartLine[],
-  product: Pick<CatalogProduct, "variantId" | "sku" | "slug">,
-): CartLine | undefined {
-  const keys = [product.variantId, product.sku, product.slug].filter((key): key is string =>
-    Boolean(key?.trim()),
-  );
-  return lines.find((line) => keys.includes(line.variantId) || line.slug === product.slug);
-}
+/** The bag line of a product (lives with the cart's line limit; kept here for existing imports). */
+export { cartLineForProduct };
 
 /** The catalog's "no description yet" text is not a description. */
 const DESCRIPTION_PLACEHOLDER_PREFIX = "Product details will appear";

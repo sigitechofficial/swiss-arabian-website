@@ -6,7 +6,7 @@ import { PdpBuyBar } from "./PdpBuyBar";
 
 vi.mock("@/features/promotions/hooks/useProductDisplayPrice", () => import("@/test/displayPriceMock"));
 
-const purchase = vi.hoisted(() => ({ inBag: 0 }));
+const purchase = vi.hoisted(() => ({ inBag: 0, full: false }));
 vi.mock("../../hooks/useProductPurchase", () => ({
   useProductPurchase: () => ({
     needsAlert: false,
@@ -16,6 +16,9 @@ vi.mock("../../hooks/useProductPurchase", () => ({
     canDecrease: false,
     canIncrease: true,
     maxQuantity: null,
+    room: purchase.full
+      ? { limit: 9, limitedBy: "LINE_LIMIT", inBag: 9, full: true }
+      : { limit: null, limitedBy: "LINE_LIMIT", inBag: purchase.inBag, full: false },
     decrease: vi.fn(),
     increase: vi.fn(),
     setDisplayQuantity: vi.fn(),
@@ -52,6 +55,7 @@ describe("product page: quantity to add and what the bag holds", () => {
   afterEach(() => {
     cleanup();
     purchase.inBag = 0;
+    purchase.full = false;
     useUiStore.getState().setCartOpen(false);
   });
 
@@ -69,5 +73,13 @@ describe("product page: quantity to add and what the bag holds", () => {
     expect(document.querySelector("[data-in-bag]")?.textContent).toContain("In your bag: 5");
     fireEvent.click(screen.getByRole("button", { name: "View bag" }));
     expect(useUiStore.getState().cartOpen).toBe(true);
+  });
+
+  it("turns Add to bag off and says why once the bag holds the per-order limit (owner, 2026-12-21)", () => {
+    purchase.full = true;
+    render(<PdpBuyBar product={product} cartLine={undefined} />);
+    const add = screen.getByRole("button", { name: /Max 9 in bag/i });
+    expect(add).toBeDisabled();
+    expect(screen.queryByText("Add to bag")).toBeNull();
   });
 });

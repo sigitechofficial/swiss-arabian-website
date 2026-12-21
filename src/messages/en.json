@@ -648,6 +648,7 @@
   "account.dateOfBirth": "Date of birth",
   "account.dateOfBirthAsk": "Not added yet. Add it to get your birthday treat.",
   "account.dateOfBirthAdd": "Add",
+  "account.dateOfBirthFormat": "dd/mm/yyyy",
   "account.dateOfBirthOnce": "You can add it once. To correct it later, contact customer care.",
   "account.dateOfBirthLocked": "To correct it, contact customer care.",
   "account.dateOfBirthError.required": "Choose your date of birth.",
@@ -671,6 +672,52 @@
   "account.deletion": "Account deletion",
   "account.delete": "Delete account",
   "account.deleteText": "Permanently remove your Swiss Arabian account and data.",
+  "account.deleteChecking": "Checking your account…",
+  "account.deleteTitle": "Delete your account?",
+  "account.deleteIntro": "This can’t be undone. When you delete your account:",
+  "account.deleteWhatProfile": "Your name, email, phone numbers and date of birth are removed.",
+  "account.deleteWhatSaved": "Your saved addresses and saved cards are removed.",
+  "account.deleteWhatPoints": "Your reward points can no longer be used.",
+  "account.deleteWhatEmails": "You stop getting our offers by email and text message.",
+  "account.deleteWhatSignOut": "You are signed out on every device.",
+  "account.deleteWhatOrders": "Your past orders are kept without your name, for our tax records.",
+  "account.deleteTypeLabel": "Type {word} to confirm",
+  "account.deleteWord": "DELETE",
+  "account.deleteConfirm": "Delete my account",
+  "account.deleting": "Deleting your account",
+  "account.deleteDone": "Your account has been deleted.",
+  "account.deleteFailed": "We couldn’t delete your account. Please try again.",
+  "account.deleteClose": "Close",
+  "account.deleteBlockedTitle": "You can’t delete your account yet",
+  "account.deleteBlockedIntro": "Some things are still in progress. Once they’re finished, you can delete your account.",
+  "account.deleteBlockedView": "View",
+  "account.deleteBlockedHelp": "Need help? Contact customer care and we’ll take it from there.",
+  "account.deleteBlocked.orders": {
+    "one": "{count} order still in progress",
+    "other": "{count} orders still in progress"
+  },
+  "account.deleteBlocked.returns": {
+    "one": "{count} return in progress",
+    "other": "{count} returns in progress"
+  },
+  "account.deleteBlocked.refunds": {
+    "one": "{count} refund in progress",
+    "other": "{count} refunds in progress"
+  },
+  "account.deleteBlocked.exchanges": {
+    "one": "{count} exchange in progress",
+    "other": "{count} exchanges in progress"
+  },
+  "account.deleteBlocked.cancellations": {
+    "one": "{count} cancellation request in progress",
+    "other": "{count} cancellation requests in progress"
+  },
+  "account.deleteBlocked.subscriptions": {
+    "one": "{count} active subscription",
+    "other": "{count} active subscriptions"
+  },
+  "account.deleteBlocked.employeeLink": "Your account is linked to a staff account. Contact customer care to delete it.",
+  "account.deleteBlocked.other": "Something on your account is still in progress.",
   "account.phones": "Phones",
   "account.phonesNote": "Primary phone is used on your profile.",
   "account.phonesNoteNumber": "Primary phone is used on your profile ({phone}).",
@@ -2023,6 +2070,10 @@
     "one": "Limit {count} per order",
     "other": "Limit {count} per order"
   },
+  "cart.lineLimitInBag": {
+    "one": "Max {count} in bag",
+    "other": "Max {count} in bag"
+  },
   "cart.stockLimitNote": {
     "one": "Only {count} available",
     "other": "Only {count} available"
@@ -2635,6 +2686,7 @@
   "checkout.stripe.error.cardIncomplete": "Enter your card details above to pay.",
   "checkout.stripe.error.failed": "Payment failed. Please try another card or contact your bank.",
   "checkout.stripe.appleHint": "You’ll confirm the payment with Face ID, Touch ID, or your device passcode.",
+  "checkout.stripe.fillFirst": "Fill in your details above to pay with {wallet}.",
   "checkout.haveAccount": "Have an account?",
   "checkout.signIn": "Sign in",
   "checkout.stripe.googleHint": "You’ll pick one of the cards saved in your Google account.",
@@ -3093,6 +3145,11 @@
   "newsletter.unavailable": "We couldn't send the confirmation email just now. Please try again later.",
   "newsletter.tooMany": "Too many tries. Please wait a few minutes and try again.",
   "newsletter.sending": "Signing up…",
+  "newsletter.resultConfirmTitle": "Check your inbox",
+  "newsletter.resultConfirmBody": "We’ve sent a link to {email}. Open it to confirm your sign-up.",
+  "newsletter.resultDoneTitle": "You’re on the list",
+  "newsletter.resultDoneBody": "News and offers will go to {email}.",
+  "newsletter.resultOk": "Got it",
   "newsletterConfirmTitle": "Confirm your newsletter sign-up",
   "newsletterConfirmBody": "Press the button to start receiving our news and offers by email.",
   "newsletterConfirmAction": "Confirm my sign-up",
@@ -3209,6 +3266,9 @@
   "stockAlertsStop": "Stop alert",
   "stockAlertsStopped": "Alert stopped.",
   "stockAlertsError": "We could not update this alert. Try again.",
+  "stockAlertsSince": "Asked on {date}",
+  "stockAlertsBrowse": "Browse the shop",
+  "stockAlertsStopNamed": "Stop alert for {name}",
   "assistant.open": "Chat with our shopping assistant",
   "assistant.title": "Fragrance Concierge",
   "assistant.titleBrand": "{brand} AI Advisor",

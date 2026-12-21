@@ -71,7 +71,14 @@ export function StickyBuyBar({
           <b className="block font-[600] truncate">{name}</b>
           <span className="tabular-nums">{price}</span>
         </span>
-        <Button variant="bag" onClick={onAdd}>{t("product.addToBag")}</Button>
+        {/* The bag already holds the most one order can have: off, and says so (owner, 2026-12-21). */}
+        <Button variant="bag" onClick={onAdd} disabled={purchase.room.full}>
+          {purchase.room.full && purchase.room.limit != null
+            ? purchase.room.limitedBy === "LINE_LIMIT"
+              ? t("product.lineLimitInBag", { count: purchase.room.limit })
+              : t("bag.stockLimit", { count: purchase.room.limit })
+            : t("product.addToBag")}
+        </Button>
       </Wrap>
     </div>
   );

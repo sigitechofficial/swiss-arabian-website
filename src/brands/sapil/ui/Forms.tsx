@@ -144,6 +144,9 @@ export function Field({ label, optional, error, help, wide, className, prefix, i
         CONTROL,
         error ? "border-sapil-sale" : "border-sapil-line-2",
         prefix ? "rounded-e-[14px] rounded-s-none" : "rounded-[14px]",
+        // iPhone Safari draws its own date control, which ignores the field's width and height
+        // (squeezed, date centred): its drawing off, full width, the date at the start (owner, 2026-12-21).
+        type === "date" && "block w-full min-w-0 appearance-none [-webkit-appearance:none] text-start [&::-webkit-date-and-time-value]:min-h-[1.5em] [&::-webkit-date-and-time-value]:text-start",
         inputClassName,
       )}
     />

@@ -229,13 +229,21 @@ export function PdpBuyBox({
             <button
               type="button"
               onClick={add}
+              // The bag already holds the most one order can have: off, and says so (owner, 2026-12-21).
+              disabled={purchase.room.full}
               className={cx(
                 buttonClass("bag"),
-                "flex-[1_1_200px] !h-[58px] !text-[17px] !rounded-[18px] gap-[10px] [&_svg]:w-[20px] [&_svg]:h-[20px] [&_svg]:shrink-0 max-900:!text-[15px]",
+                "flex-[1_1_200px] !h-[58px] !text-[17px] !rounded-[18px] gap-[10px] [&_svg]:w-[20px] [&_svg]:h-[20px] [&_svg]:shrink-0 max-900:!text-[15px] disabled:cursor-not-allowed disabled:opacity-55",
               )}
             >
               <BagIcon />
-              <span className="whitespace-nowrap">{t("product.addToBag")}</span>
+              <span className="whitespace-nowrap">
+                {purchase.room.full && purchase.room.limit != null
+                  ? purchase.room.limitedBy === "LINE_LIMIT"
+                    ? t("product.lineLimitInBag", { count: purchase.room.limit })
+                    : t("bag.stockLimit", { count: purchase.room.limit })
+                  : t("product.addToBag")}
+              </span>
             </button>
           </>
         )}

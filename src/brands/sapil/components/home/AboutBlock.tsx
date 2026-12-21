@@ -1,10 +1,10 @@
 "use client";
 
 import { ContentText } from "@/lib/i18n/ContentLanguage";
-import { useId } from "react";
+import { useId, useState } from "react";
 import { MediaImage } from "@/components/ui/MediaImage";
-import { toast } from "@/components/ui/Toaster";
-import { NEWSLETTER_FAILURE_COPY, useNewsletterSignup } from "@/features/newsletter/hooks/useNewsletterSignup";
+import { NEWSLETTER_FAILURE_COPY, useNewsletterSignup, type NewsletterOutcome } from "@/features/newsletter/hooks/useNewsletterSignup";
+import { NewsletterResult } from "@/features/newsletter/components/NewsletterResult";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import { useSapilCopy } from "../../i18n/SapilCopy";
 import { Button, Eyebrow, Wrap } from "../../ui";
@@ -61,16 +61,13 @@ export function HomeNewsletter({ newsletter }: { newsletter: Newsletter }) {
   const shop = useShopCopy();
   const id = useId();
   const consent = shop("newsletter.consent");
+  const [result, setResult] = useState<{ outcome: NewsletterOutcome; email: string; round: number } | null>(null);
   const signup = useNewsletterSignup({
     source: "home",
     consentText: consent,
-    onSuccess: (outcome) => {
-      toast(
-        outcome === "CONFIRMATION_SENT"
-          ? shop("newsletter.checkInbox")
-          : (newsletter.successMessage ?? t("home.newsletterThanks")),
-        "success",
-      );
+    // The result popup says what happened (owner, 2026-12-21), the form is ready again.
+    onSuccess: (outcome, email) => {
+      setResult((previous) => ({ outcome, email, round: (previous?.round ?? 0) + 1 }));
       signup.reset();
     },
   });
@@ -87,6 +84,12 @@ export function HomeNewsletter({ newsletter }: { newsletter: Newsletter }) {
           <ContentText>{newsletter.heading}</ContentText>
         </p>
         {newsletter.description ? <p className="text-sapil-ink-2 text-[17px] mb-[24px]">{newsletter.description}</p> : null}
+        <NewsletterResult
+          key={result?.round ?? 0}
+          outcome={result?.outcome ?? null}
+          email={result?.email ?? ""}
+          failureText={signup.failure ? shop(NEWSLETTER_FAILURE_COPY[signup.failure]) : null}
+        />
         <form noValidate onSubmit={signup.onSubmit} aria-busy={signup.busy || undefined} className="flex gap-[8px] max-w-[420px] mx-auto">
           <label className="sr-only" htmlFor={`${id}-email`}>
             {t("home.newsletterEmail")}

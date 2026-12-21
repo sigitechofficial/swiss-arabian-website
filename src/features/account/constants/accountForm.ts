@@ -8,5 +8,12 @@ export const accountSelectTrigger =
 export const accountBtnPrimary =
   "inline-flex h-11 items-center justify-center rounded-md bg-terra px-5 text-label font-semibold text-white hover:opacity-90 disabled:opacity-50";
 
+/**
+ * A link to another account page ("Manage addresses", "View payments"): an outlined button with an
+ * arrow, so it reads as something to press, not as a line of text (owner, 2026-12-21).
+ */
+export const accountLinkBtn =
+  "inline-flex min-h-11 items-center gap-2 rounded-md border border-sa-border bg-white px-4 text-label font-semibold text-sa-primary transition-colors hover:border-terra hover:text-terra focus-visible:border-terra dark:bg-page [&>svg]:shrink-0 [&>svg]:text-terra";
+
 export const accountBtnGhost =
   "inline-flex h-11 items-center justify-center rounded-md border border-sa-border px-4 text-label font-semibold text-sa-primary hover:border-terra disabled:opacity-50";

@@ -1,6 +1,7 @@
 "use client";
 
 import { useId, useRef, type ReactNode } from "react";
+import { BusyLabel } from "./BusyContent";
 import { ModalDialog } from "./ModalDialog";
 import { ON_BOTTOM_BARS } from "@/lib/layout/bottomBar";
 import { useBottomCard } from "@/lib/layout/useBottomCard";
@@ -8,6 +9,13 @@ import { useBottomCard } from "@/lib/layout/useBottomCard";
 export type DecisionAction = {
   label: string;
   onClick: () => void;
+  /** Not pressable yet (e.g. until a confirmation word is typed). */
+  disabled?: boolean;
+  /** Working: the button says `busyStatus` to screen readers and shows a spinner. */
+  busy?: boolean;
+  busyStatus?: string;
+  /** An irreversible answer (delete the account): red instead of the brand accent. */
+  tone?: "danger";
 };
 
 /**
@@ -41,7 +49,8 @@ export function DecisionDialog({
   intro?: ReactNode;
   /** What the shopper decides about (a list of changes, totals …). */
   children?: ReactNode;
-  primary: DecisionAction;
+  /** Left out when there is nothing to do but close (e.g. "you can't delete your account yet"). */
+  primary?: DecisionAction;
   secondary?: DecisionAction;
   /** The safe answer: Escape, Back, the backdrop. */
   onDismiss: () => void;
@@ -84,7 +93,7 @@ export function DecisionDialog({
           {children ? <div className="mt-4">{children}</div> : null}
         </div>
         <div className="flex flex-col gap-3 border-t border-[var(--brand-line)] px-6 pt-4 pb-[max(16px,env(safe-area-inset-bottom))] min-[600px]:flex-row-reverse min-[600px]:flex-wrap min-[600px]:pb-6">
-          <DecisionButton kind="primary" action={primary} />
+          {primary ? <DecisionButton kind="primary" action={primary} /> : null}
           {secondary ? <DecisionButton kind="secondary" action={secondary} /> : null}
         </div>
       </section>
@@ -96,12 +105,23 @@ function DecisionButton({ kind, action }: { kind: "primary" | "secondary"; actio
   const base =
     "inline-flex min-h-12 flex-1 min-[600px]:flex-auto min-[600px]:whitespace-nowrap cursor-pointer items-center justify-center rounded-[var(--brand-button-radius)] px-5 text-body font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand-accent)]";
   const look =
-    kind === "primary"
-      ? "border-0 bg-[var(--brand-accent)] text-[var(--brand-on-accent)] hover:brightness-110"
-      : "border border-[var(--brand-line)] bg-transparent text-[var(--brand-ink)] hover:border-[var(--brand-ink)]";
+    kind === "primary" && action.tone === "danger"
+      ? "border-0 bg-red-700 text-white hover:bg-red-800"
+      : kind === "primary"
+        ? "border-0 bg-[var(--brand-accent)] text-[var(--brand-on-accent)] hover:brightness-110"
+        : "border border-[var(--brand-line)] bg-transparent text-[var(--brand-ink)] hover:border-[var(--brand-ink)]";
   return (
-    <button type="button" dir="auto" className={`${base} ${look}`} onClick={action.onClick}>
-      {action.label}
+    <button
+      type="button"
+      dir="auto"
+      className={`${base} ${look} disabled:cursor-not-allowed disabled:opacity-45`}
+      onClick={action.onClick}
+      disabled={action.disabled || action.busy}
+      aria-busy={action.busy || undefined}
+    >
+      <BusyLabel busy={Boolean(action.busy)} status={action.busyStatus ?? action.label}>
+        {action.label}
+      </BusyLabel>
     </button>
   );
 }
