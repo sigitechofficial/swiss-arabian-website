@@ -145,6 +145,9 @@ export function OrderMoneyRows({
               </div>
             );
           case "amountDue":
+            // Gift cards or points paid everything: no payment method took anything, so it is not
+            // listed (QA 18 Dec: "Credit / Debit Card AED 0.00" under "Paid by gift card").
+            if (row.amount <= 0) return null;
             return (
               <div key="amountDue" className={totalClassName}>
                 <dt>{paymentLabel}</dt>
