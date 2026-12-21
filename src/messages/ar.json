@@ -3398,6 +3398,7 @@
   "promotions.basis.afterDiscounts": "(بعد الخصومات)",
   "promotions.basis.goal": "(على أسعار المنتجات بعد الخصومات)",
   "promotions.qualify.freeShippingUnlocked": "حصلت على الشحن المجاني",
+  "promotions.qualify.freeShippingFrom": "الشحن مجاني ابتداءً من {amount}",
   "promotions.qualify.spendFreeMethod": "أنفق {amount} إضافية لتحصل على {method} مجانًا",
   "promotions.qualify.freeMethodUnlocked": "حصلت على {method} مجانًا",
   "promotions.conflict.fallback": "لا يمكن جمع عرض آخر مع العرض المطبّق على حقيبتك.",
