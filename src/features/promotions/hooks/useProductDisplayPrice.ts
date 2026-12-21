@@ -7,7 +7,8 @@ import { useShopLocale } from "@/lib/i18n/ShopLocaleProvider";
 import { useAuthStore } from "@/stores/useAuthStore";
 import { useUiStore } from "@/stores/useUiStore";
 import { promotionKeys } from "../api/promotions.keys";
-import { fetchPromotionDiscovery } from "../api/discovery.service";
+import { fetchPromotionDiscovery, PROMO_ANSWER_TIMEOUT_MS, PromoAnswerTimeout } from "../api/discovery.service";
+import { trackPromoAnswerTimeout } from "@/lib/analytics/siteEvents";
 import { promoForProduct, type ProductPromo, type PromotionDiscovery } from "../types/discovery";
 
 /**
@@ -24,25 +25,16 @@ import { promoForProduct, type ProductPromo, type PromotionDiscovery } from "../
  */
 const DISCOVERY_MAX_PRODUCTS = 48;
 const STALE_MS = 30_000;
-/**
- * The longest a price waits for this shopper's discount answer (UAE-G1279). The amount stays hidden
- * while it is pending; with no limit, an answer that never comes (a stalled network, an overloaded
- * server) hid the price for good. After this, the price settles as it does when the request fails:
- * the list price. The next screen asks again.
- */
-export const PROMO_ANSWER_TIMEOUT_MS = 8_000;
-
-/** The discount answer did not come within PROMO_ANSWER_TIMEOUT_MS. */
-export class PromoAnswerTimeout extends Error {
-  constructor() {
-    super(`No discount answer within ${PROMO_ANSWER_TIMEOUT_MS} ms`);
-    this.name = "PromoAnswerTimeout";
-  }
-}
 
 type Waiter = { resolve: (promo: ProductPromo | null) => void; reject: (error: unknown) => void };
 type ShopperContext = { zoneCode: string | null; customerId: string | null; locale: string; contextKey: string };
-type Batch = { client: QueryClient; context: ShopperContext; waiters: Map<string, Waiter[]> };
+type Batch = {
+  client: QueryClient;
+  context: ShopperContext;
+  waiters: Map<string, Waiter[]>;
+  /** Its wait limit has already been reported (one storefront event per batch, never per price). */
+  timedOut?: boolean;
+};
 
 const batches = new Map<string, Batch>();
 
@@ -120,7 +112,15 @@ export function loadProductPromoPrice(client: QueryClient, context: ShopperConte
     }
     // The wait is limited here, so it holds for both ways an answer comes: a list's request on this
     // screen, or this batch's own.
-    const timer = setTimeout(() => reject(new PromoAnswerTimeout()), PROMO_ANSWER_TIMEOUT_MS);
+    const owner = batch;
+    const timer = setTimeout(() => {
+      if (!owner.timedOut) {
+        owner.timedOut = true;
+        // How often a shopper meets the limit in real use (api_latency_threshold_breached).
+        trackPromoAnswerTimeout(owner.waiters.size, PROMO_ANSWER_TIMEOUT_MS);
+      }
+      reject(new PromoAnswerTimeout());
+    }, PROMO_ANSWER_TIMEOUT_MS);
     const waiters = batch.waiters.get(productId) ?? [];
     waiters.push({
       resolve: (promo) => {

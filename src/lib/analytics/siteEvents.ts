@@ -303,3 +303,17 @@ export function trackSearchResultClicked(searchId: string, product: RecommendedP
     { dedupeKey: `${searchId}:${product.id ?? product.slug ?? position}` },
   );
 }
+
+/**
+ * A price gave up waiting for the shopper's discount answer and showed the list price (UAE-G1279):
+ * the Master Event Catalog's `api_latency_threshold_breached`, one per batch of prices, so the team
+ * sees how often the limit is met in real use.
+ */
+export function trackPromoAnswerTimeout(waitingProducts: number, thresholdMs: number): void {
+  track("api_latency_threshold_breached", {
+    endpoint: "storefront.promotions.discovery",
+    thresholdMs,
+    outcome: "list_price_shown",
+    waitingProducts,
+  });
+}

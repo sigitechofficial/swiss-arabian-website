@@ -18,6 +18,7 @@ import {
   trackSearchResultClicked,
   trackSearchResultsViewed,
   trackWebVital,
+  trackPromoAnswerTimeout,
 } from "./siteEvents";
 import {
   queuedEventsForTests,
@@ -115,6 +116,19 @@ describe("pageTypeForPath (Shopify web performance page types)", () => {
       const full = path === "/" ? prefix || "/" : `${prefix}${path}`;
       expect(pageTypeForPath(stripLocalePrefix(full))).toBe(type);
     }
+  });
+});
+
+describe("trackPromoAnswerTimeout (UAE-G1279)", () => {
+  it("sends the catalog's api_latency_threshold_breached with the endpoint, limit and outcome", () => {
+    trackPromoAnswerTimeout(5, 8000);
+    const [event] = queuedEventsForTests().filter((e) => e.eventName === "api_latency_threshold_breached");
+    expect(event.properties).toMatchObject({
+      endpoint: "storefront.promotions.discovery",
+      thresholdMs: 8000,
+      outcome: "list_price_shown",
+      waitingProducts: 5,
+    });
   });
 });
 
