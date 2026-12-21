@@ -17,6 +17,7 @@ import {
   resetTestMarket,
   testSubscriptionSettings,
 } from "../testing/subscriptionMarket";
+import { aCycle } from "../testing/subscriptionAnswers";
 
 const listMySubscriptions = vi.hoisted(() => vi.fn());
 /** QA test clock the list answer carries (null = real time, as in production). */
@@ -334,6 +335,32 @@ describe("account subscriptions", () => {
     fireEvent.click(switchButton);
     // The list goes with the switch, in the order chosen.
     await waitFor(() => expect(changeSelectionMode).toHaveBeenCalledWith("sub-1", "UAE", "QUEUE", ["b", "a"]));
+  });
+
+  it("finding 7: a box whose order was cancelled is not shown as sent, so its fragrance can be picked again", async () => {
+    getMySubscription.mockResolvedValue(
+      agreement({
+        selectionMode: "SURPRISE",
+        queue: [],
+        actions: { ...noActions(), canChangeMode: true },
+        billingCycles: [
+          // Month 1 paid for Alpha, but staff cancelled its order; month 2 sent Beta.
+          aCycle({ cycleNumber: 1, status: "PAID", variantId: "a", orderId: "o-1", boxCancelled: true }),
+          aCycle({ cycleNumber: 2, status: "PAID", variantId: "b", orderId: "o-2" }),
+        ],
+      }),
+    );
+    listPlanProducts.mockResolvedValue([
+      { variantId: "a", productId: "p", sku: "A", name: "Alpha" },
+      { variantId: "b", productId: "p", sku: "B", name: "Beta" },
+    ]);
+    renderWith(<AccountSubscriptionDetailPageView id="sub-1" />);
+    fireEvent.click(await screen.findByRole("button", { name: "Change how fragrances are chosen" }));
+    fireEvent.click(screen.getByRole("radio", { name: /^Pick my own/ }));
+    // Alpha never reached the customer: it can be added. Beta was sent: it says when.
+    expect(await screen.findByRole("button", { name: "Add Alpha" })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Add Beta" })).not.toBeInTheDocument();
+    expect(screen.getAllByText(/^Sent in /)).toHaveLength(1);
   });
 
   it("explains SUB_CYCLE_LOCKED and reloads the queue", async () => {

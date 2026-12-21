@@ -42,6 +42,8 @@ export type SubscriptionCycleSnapshot = {
   gift?: { sku: string; name: string } | null;
   orderId?: string | null;
   orderNumber?: string | null;
+  /** Finding 7: a paid box whose order was cancelled (it sent nothing; the server's rule). */
+  boxCancelled?: boolean | null;
   /** Where the box's order is for its customer (server's shared rule, verification V23). */
   customerState?: CustomerOrderState | null;
   shipmentStatus?: string | null;
@@ -60,6 +62,8 @@ export type SubscriptionMonthRow = {
   payment: TrackerPaymentStatus;
   orderNumber: string | null;
   orderId: string | null;
+  /** Finding 7: its order was cancelled, so it sent nothing and takes no Pick my own list place. */
+  boxCancelled?: boolean;
   delivery: TrackerDeliveryStatus;
   trackHref: string | null;
   shipmentStatus: string | null;
@@ -318,6 +322,7 @@ export function buildSubscriptionMonths(input: {
       payment,
       orderNumber,
       orderId,
+      boxCancelled: cycle?.boxCancelled === true,
       delivery: deliveryFromCycle(cycle),
       trackHref: skipped || !orderId ? null : subscriptionOrderTrackHref({ orderId }),
       shipmentStatus: skipped ? null : cycle?.shipmentStatus?.trim() || null,
@@ -398,6 +403,7 @@ export function buildMonthsFromUpcoming(input: {
         payment,
         orderNumber: skipped ? null : cycle.orderNumber?.trim() || null,
         orderId,
+        boxCancelled: cycle.boxCancelled === true,
         delivery: deliveryFromCycle(cycle),
         trackHref: skipped || !orderId ? null : subscriptionOrderTrackHref({ orderId }),
         shipmentStatus: skipped ? null : cycle.shipmentStatus?.trim() || null,

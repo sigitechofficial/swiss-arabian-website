@@ -8417,6 +8417,8 @@ export interface components {
             zoneCode: string;
         };
         StorefrontSubscriptionCycleDto: {
+            /** @description A paid box whose order was cancelled (finding 7): its fragrance is not counted as sent and it takes no place in the Pick my own list. */
+            boxCancelled: boolean;
             currencyCode: string;
             /** @description The box order's state for its customer, the shared rule (V23); null before the month has an order. */
             customerState: components["schemas"]["StorefrontCustomerOrderStateDto"] | null;

@@ -110,6 +110,7 @@ export function aCycle(
     giftSkipReason: null,
     orderId: null,
     orderNumber: null,
+    boxCancelled: false,
     customerState: null,
     orderStatus: null,
     fulfillmentStatus: null,

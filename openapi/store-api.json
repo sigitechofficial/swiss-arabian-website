@@ -9772,6 +9772,10 @@
       },
       "StorefrontSubscriptionCycleDto": {
         "properties": {
+          "boxCancelled": {
+            "description": "A paid box whose order was cancelled (finding 7): its fragrance is not counted as sent and it takes no place in the Pick my own list.",
+            "type": "boolean"
+          },
           "currencyCode": {
             "type": "string"
           },
@@ -9912,6 +9916,7 @@
           "giftSkipReason",
           "orderId",
           "orderNumber",
+          "boxCancelled",
           "customerState",
           "orderStatus",
           "fulfillmentStatus",
