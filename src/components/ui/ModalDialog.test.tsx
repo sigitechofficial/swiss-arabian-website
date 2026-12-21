@@ -29,6 +29,18 @@ function Harness({ dismissible = true, onClose = vi.fn() }: { dismissible?: bool
 }
 
 describe("ModalDialog (UAE-G373)", () => {
+  it("takes clicks even when opened inside an area that ignores them (a product card's button slot)", () => {
+    render(
+      <div className="pointer-events-none">
+        <Harness />
+      </div>,
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Open" }));
+    const dialog = screen.getByRole("dialog", { name: "Gift" });
+    // pointer-events is inherited, also into the top layer: the dialog must set it back itself.
+    expect(dialog).toHaveClass("pointer-events-auto");
+  });
+
   it("opens as a modal <dialog>, focuses the chosen control and locks page scroll", () => {
     render(<Harness />);
     fireEvent.click(screen.getByRole("button", { name: "Open" }));
