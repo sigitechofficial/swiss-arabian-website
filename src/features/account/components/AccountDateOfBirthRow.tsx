@@ -1,5 +1,6 @@
 "use client";
 
+import { CalendarDays } from "lucide-react";
 import { useEffect, useState } from "react";
 import { fetchCustomerMe } from "@/features/auth/api/auth.service";
 import { applyCustomerProfile } from "@/features/auth/lib/applyAuthSession";
@@ -110,17 +111,39 @@ export function AccountDateOfBirthRow() {
         {t("account.dateOfBirth")}
       </label>
       <p className="mt-1 text-caption text-sa-secondary">{t("account.dateOfBirthOnce")}</p>
-      <input
-        id="account-date-of-birth"
-        type="date"
-        autoComplete="bday"
-        className={`${accountInputClass} mt-3 max-w-[280px]`}
-        value={value}
-        max={latestDateOfBirth()}
-        aria-invalid={error ? true : undefined}
-        aria-describedby={error ? "account-date-of-birth-error" : undefined}
-        onChange={(event) => setValue(event.target.value)}
-      />
+      {/*
+        Phones (owner, 2026-12-21): an empty date box there shows no format and no calendar, unlike a
+        computer's, so touch screens get the format hint and a calendar icon of their own; the tap
+        still opens the phone's date picker.
+      */}
+      <div className="relative mt-3 max-w-[280px]">
+        <input
+          id="account-date-of-birth"
+          type="date"
+          autoComplete="bday"
+          className={`${accountInputClass} pointer-coarse:appearance-none pointer-coarse:pe-11 pointer-coarse:[&::-webkit-calendar-picker-indicator]:opacity-0 [&::-webkit-date-and-time-value]:text-start ${
+            value ? "" : "pointer-coarse:text-transparent"
+          }`}
+          value={value}
+          max={latestDateOfBirth()}
+          aria-invalid={error ? true : undefined}
+          aria-describedby={error ? "account-date-of-birth-error" : undefined}
+          onChange={(event) => setValue(event.target.value)}
+        />
+        {value ? null : (
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-y-0 start-3.5 hidden items-center text-body-sm text-sa-muted pointer-coarse:flex"
+          >
+            {t("account.dateOfBirthFormat")}
+          </span>
+        )}
+        <CalendarDays
+          size={18}
+          aria-hidden="true"
+          className="pointer-events-none absolute end-3.5 top-1/2 hidden -translate-y-1/2 text-sa-secondary pointer-coarse:block"
+        />
+      </div>
       {error ? (
         <p id="account-date-of-birth-error" className="mt-1 text-caption text-red-600">
           {error}

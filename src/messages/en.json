@@ -643,6 +643,7 @@
   "account.dateOfBirth": "Date of birth",
   "account.dateOfBirthAsk": "Not added yet. Add it to get your birthday treat.",
   "account.dateOfBirthAdd": "Add",
+  "account.dateOfBirthFormat": "dd/mm/yyyy",
   "account.dateOfBirthOnce": "You can add it once. To correct it later, contact customer care.",
   "account.dateOfBirthLocked": "To correct it, contact customer care.",
   "account.dateOfBirthError.required": "Choose your date of birth.",
