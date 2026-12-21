@@ -14,7 +14,8 @@ import { useStripePromise, useStripeSessionOptions } from "@/features/checkout/h
 import { usePaymobThreeDsModal } from "@/features/checkout/components/PaymobThreeDsModal";
 import { showsDistinctSize } from "@/features/cart/utils/showsDistinctSize";
 import { useSapilCopy, type SapilTranslator } from "../../i18n/SapilCopy";
-import { sapilCardsLine } from "../../components/checkout/cardBrands";
+import { acceptedCardsLine } from "@/features/checkout/utils/acceptedCards";
+import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import { Button, Eyebrow, Serif } from "../../ui";
 import type { SapilLinkProps } from "../../ui/shared";
 import { OrderSummary, type SummaryLine, type SummaryTotalRow } from "../../components/checkout/CheckoutParts";
@@ -189,6 +190,7 @@ function ExpiredSession() {
 
 function SapilStripeForm({ orderId, order }: { orderId: string; order: OrderResponse | undefined }) {
   const t = useSapilCopy();
+  const shop = useShopCopy();
   const shipping = order?.addresses?.find((a) => a.addressType === "SHIPPING");
   const pay = useStripeCardPayment({
     orderId,
@@ -206,7 +208,7 @@ function SapilStripeForm({ orderId, order }: { orderId: string; order: OrderResp
   return (
     <CardPaymentLayout
       order={order}
-      brands={sapilCardsLine(order?.selectedPaymentMethod, t)}
+      brands={acceptedCardsLine(order?.selectedPaymentMethod, shop("checkout.pay.cardSeparator"))}
       secured={t("checkout.paymentNote")}
       summary={<PaidOrderSummary order={order} payable={payable} />}
     >
@@ -287,6 +289,7 @@ export function SapilStripePaymentForm() {
 
 export function SapilPaymobPaymentForm() {
   const t = useSapilCopy();
+  const shop = useShopCopy();
   const money = useSapilMoney();
   const session = useCardPaymentSession("paymob");
   const threeDs = usePaymobThreeDsModal(session.orderId, { Modal: SapilThreeDsModal });
@@ -315,7 +318,7 @@ export function SapilPaymobPaymentForm() {
       <>
         <CardPaymentLayout
           order={order}
-          brands={sapilCardsLine(order?.selectedPaymentMethod, t)}
+          brands={acceptedCardsLine(order?.selectedPaymentMethod, shop("checkout.pay.cardSeparator"))}
           secured={t("checkout.paymentNote")}
           summary={<PaidOrderSummary order={order} />}
         >

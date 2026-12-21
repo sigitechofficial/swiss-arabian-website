@@ -95,7 +95,7 @@ function SavedCards({ zoneCode }: { zoneCode: string }) {
             <li key={card.id} className="flex flex-col gap-2 rounded-lg border border-sa-border bg-surface p-4">
               <div className="flex items-center justify-between gap-3">
                 <span className="text-body-sm font-semibold text-sa-primary">
-                  {cardSchemeName(card.cardBrand) ?? t("subs.card.card")}
+                  {cardSchemeName(card.cardBrand, card.cardBrandName) ?? t("subs.card.card")}
                   {last4 ? <bdi className="ms-2">{last4}</bdi> : null}
                 </span>
                 <button

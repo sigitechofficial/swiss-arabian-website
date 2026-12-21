@@ -92,11 +92,9 @@ const ALLOWED: Record<string, string[]> = {
   // The catalog's placeholder text, matched to hide it (not shown).
   "features/catalog/hooks/useProductDetailPage.ts": ["Product details will appear"],
   // Social network names.
-  // Card scheme, wallet and provider names: the marks, the same in every language.
-  "components/payments/PaymentBadge.tsx": ["Visa", "Mastercard", "American Express", "Jaywan", "Apple Pay", "Google Pay", "Tabby", "Tamara"],
+  // Wallet and provider marks, the same in every language. Card scheme names are never written in
+  // website code: they come from the backend's card catalogue (UAE-G1230).
   "components/payments/TabbyLogo.tsx": ["Tabby"],
-  "features/checkout/utils/acceptedCards.ts": ["Visa", "Mastercard", "Amex", "Jaywan", "Maestro", "Discover", "Diners Club"],
-  "lib/format/cardScheme.ts": ["Visa", "Mastercard", "American Express", "Discover", "Diners Club", "Cartes Bancaires"],
   "features/catalog/utils/instalments.ts": ["Tamara", "Tabby"],
   "features/cart/components/CartTamaraPromo.tsx": ["Tamara"],
   "brands/sapil/components/checkout/SapilInlinePayment.tsx": ["tabby"],
