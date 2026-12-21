@@ -9,6 +9,7 @@ import {
   useAfterSalesFlowTarget,
   type AfterSalesFlow,
 } from "@/features/afterSales/hooks/useAfterSalesFlow";
+import { AfterSalesPhotoNotice, AfterSalesPhotoPicker } from "@/features/afterSales/components/flow/AfterSalesPhotoPicker";
 import type { AfterSalesKind, ExchangeOption } from "@/features/afterSales/types/afterSales";
 import { flowBlockedKey, flowStepKey, unitDifferenceText } from "@/features/afterSales/utils/afterSalesFlowCopy";
 import { distinctVariantName, lineOptions, reasonCodesFor } from "@/features/afterSales/utils/afterSalesFlow";
@@ -125,6 +126,9 @@ function FlowScreen({ target, initialKind }: { target: ReturnOrderTarget; initia
           <p className="text-sapil-ink-2 max-w-[62ch]">
             {afterSalesSentCopy(flow.result.kind, flow.result.status, t).next}
           </p>
+          {flow.photoState !== "none" ? (
+            <AfterSalesPhotoNotice state={flow.photoState} count={flow.photos.length} onRetry={() => void flow.retryPhotos()} />
+          ) : null}
           <div className="flex flex-wrap gap-[10px] mt-[24px]">
             <Button href={back} LinkComponent={SapilLink}>
               {t("afterSales.flow.done.order")}
@@ -387,6 +391,9 @@ function ReasonStep({ flow }: { flow: AfterSalesFlow }) {
         value={flow.draft.reasonText}
         onChange={(event) => flow.setReasonText(event.target.value)}
       />
+      {flow.photosOffered ? (
+        <AfterSalesPhotoPicker photos={flow.photos} onAdd={flow.addPhotos} onRemove={flow.removePhoto} />
+      ) : null}
     </>
   );
 }
@@ -486,6 +493,9 @@ function ReviewStep({ flow }: { flow: AfterSalesFlow }) {
             : null}
           {flow.draft.reasonText.trim() ? (
             <small className="block text-[13px] text-sapil-muted [overflow-wrap:anywhere]">{flow.draft.reasonText.trim()}</small>
+          ) : null}
+          {flow.photos.length > 0 ? (
+            <small className="block text-[13px] text-sapil-muted">{t("afterSales.photos.count", { count: flow.photos.length })}</small>
           ) : null}
         </ReviewRow>
       </dl>
