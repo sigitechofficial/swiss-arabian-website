@@ -1,5 +1,6 @@
 "use client";
 
+import { NewsletterResult } from "@/features/newsletter/components/NewsletterResult";
 import { homeTone } from "@/styles/landingChrome";
 import { contentOr } from "@/lib/i18n/ContentLanguage";
 import { NEWSLETTER_FAILURE_COPY, useNewsletterSignup } from "@/features/newsletter/hooks/useNewsletterSignup";
@@ -44,6 +45,11 @@ export function NewsletterSection({
       className={`${homeTone} py-20 text-center dark:bg-section-soft`}
       aria-label={t("newsletter.label")}
     >
+      <NewsletterResult
+        outcome={outcome}
+        email={email}
+        failureText={failure ? t(NEWSLETTER_FAILURE_COPY[failure]) : null}
+      />
       <div className="mx-auto max-w-xl px-4 sm:px-6">
         {eyebrow ? (
           <p className="text-caption font-semibold uppercase tracking-[0.3em] text-gold-text">
