@@ -6,6 +6,7 @@ import { useSearchParams } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
 import { orderProgressStep } from "@/features/orders/utils/orderStatus";
 import { trackPromotion } from "@/features/promotions/utils/promotionAnalytics";
+import { takeBagFromServer } from "@/features/cart/api/applyServerCart";
 import { getOrder, pollUntilPaymentSettles } from "../api/orders.service";
 import type { OrderAddressSummary, OrderResponse } from "../types/checkout";
 
@@ -122,6 +123,18 @@ export function useOrderConfirmation(orderId: string) {
   const rawState = orderPaymentState(settle.data?.status ?? order?.paymentStatus);
   // A cash-on-delivery order is confirmed on placement; payment comes later.
   const state: OrderPaymentState = payOffline && rawState === "pending" ? "success" : rawState;
+
+  // UAE-G1235: the bag icon counted the ordered items on this page. Only two of the ways here
+  // emptied the bag on the way; the server knows the bag after an order for all of them. Asked once
+  // the order is known and again when its payment settles (the cart closes when it is paid).
+  const bagTakenFor = useRef<string | null>(null);
+  useEffect(() => {
+    if (!order || polling) return;
+    const key = `${orderId}:${state}`;
+    if (bagTakenFor.current === key) return;
+    bagTakenFor.current = key;
+    void takeBagFromServer();
+  }, [order, orderId, polling, state]);
 
   return {
     orderQuery,
