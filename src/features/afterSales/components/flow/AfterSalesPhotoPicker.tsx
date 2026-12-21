@@ -5,7 +5,10 @@ import { useEffect, useId, useMemo, useState } from "react";
 import { SizedImage } from "@/components/ui/SizedImage";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import { orderNotice, orderNoticeTone } from "@/styles/accountChrome";
-import { MAX_REQUEST_PHOTOS, checkPhotoFile, type PhotoProblem } from "../../utils/afterSalesPhotos";
+import { MAX_PHOTO_BYTES, MAX_REQUEST_PHOTOS, checkPhotoFile, type PhotoProblem } from "../../utils/afterSalesPhotos";
+
+/** The limits the texts name come from the same constants the checks use (never typed into the texts). */
+const LIMITS = { maxPhotos: MAX_REQUEST_PHOTOS, maxMegabytes: MAX_PHOTO_BYTES / (1024 * 1024) };
 
 /**
  * Decision 1 (21 Dec 2026): optional photos when the item arrived damaged, faulty or wrong.
@@ -52,7 +55,7 @@ export function AfterSalesPhotoPicker({
         <span className="font-normal text-[var(--brand-muted)]">{t("afterSales.optional")}</span>
       </p>
       <p id={hintId} className="m-0 mt-1 text-label leading-[1.5] text-[var(--brand-muted)]">
-        {t("afterSales.photos.hint")}
+        {t("afterSales.photos.hint", LIMITS)}
       </p>
       {photos.length > 0 ? (
         <ul className="m-0 mt-3 flex list-none flex-wrap gap-2.5 p-0" aria-label={t("afterSales.photos.chosen")}>
@@ -107,7 +110,7 @@ export function AfterSalesPhotoPicker({
       )}
       {problem ? (
         <p role="alert" className="m-0 mt-2 text-label text-red-700">
-          {t(`afterSales.photos.problem.${problem}`)}
+          {t(`afterSales.photos.problem.${problem}`, LIMITS)}
         </p>
       ) : null}
     </div>
