@@ -5,6 +5,7 @@ import type { Translator } from "@/lib/i18n/messages";
 import { LocaleLink } from "@/lib/i18n/LocaleLink";
 import type { SupportContact } from "../api/supportContact.service";
 import { SupportContactLinks } from "./SupportContactLinks";
+import { contactSections } from "../utils/contactSections";
 import { surfaceCard } from "@/styles/shopChrome";
 import {
   pageHeroBadge,
@@ -54,7 +55,9 @@ export function ContactPageView({
   /** The market's contact page text, or nothing. */
   bodyHtml?: string | null;
 }) {
-  const body = sanitizePageHtml(bodyHtml, { demoteH1: true });
+  const clean = sanitizePageHtml(bodyHtml, { demoteH1: true });
+  // Text saved flat by the admin editor gets the same sections and blocks as wrapped text.
+  const body = clean ? contactSections(clean) : clean;
   return (
     <CheckoutStateShell current={t("contact")}>
       <div className="mx-auto flex w-full max-w-3xl flex-col gap-5 pt-2 pb-16 sm:pt-4">
