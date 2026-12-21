@@ -14,6 +14,7 @@ import {
   cartRecsTitle,
   emptyBagAdd,
   emptyBagCard,
+  emptyBagMedia,
   emptyBagCardFit,
   emptyBagName,
   emptyBagPh,
@@ -48,7 +49,9 @@ export function EmptyBagRecovery({
                 role="listitem"
               >
                 {product.image ? (
-                  <SizedImage width={92} src={product.image} alt="" />
+                  <span className={emptyBagMedia}>
+                    <SizedImage width={92} src={product.image} alt="" />
+                  </span>
                 ) : (
                   <span className={emptyBagPh} aria-hidden="true" />
                 )}

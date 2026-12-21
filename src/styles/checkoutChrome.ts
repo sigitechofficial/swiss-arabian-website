@@ -1,3 +1,4 @@
+import { tileGround } from "./productCard";
 import { surfaceCard } from "./shopChrome";
 /** Tailwind classes for checkout, confirmation, tracking, and form fields. */
 
@@ -146,6 +147,7 @@ export const coline =
   "grid min-w-0 grid-cols-[76px_minmax(0,1fr)] items-start gap-3.5 border-b border-[rgb(33_33_33/0.06)] py-4 last:border-b-0";
 
 export const colineMedia =
+  `${tileGround} ` +
   "relative grid size-[76px] place-items-center overflow-visible rounded-[12px] bg-[var(--cream-2,#f3ebda)] [&_img]:block [&_img]:size-full [&_img]:rounded-[12px] [&_img]:object-contain [&_b]:absolute [&_b]:-top-1.5 [&_b]:-inset-e-1.5 [&_b]:z-[1] [&_b]:grid [&_b]:h-[18px] [&_b]:min-w-[18px] [&_b]:place-items-center [&_b]:rounded-full [&_b]:bg-copper [&_b]:px-1 [&_b]:text-caption [&_b]:font-medium [&_b]:text-white [&_b]:shadow-[0_0_0_1.5px_#fff]";
 
 export const colineBody = "flex min-w-0 flex-col gap-1.5";
@@ -179,7 +181,7 @@ export const checkoutAddon =
   "grid grid-cols-[44px_1fr_auto] items-center gap-2.5 py-1.5";
 
 export const checkoutAddonMedia =
-  "size-11 rounded-lg bg-[var(--cream-2,#f3ebda)] object-contain";
+  `${tileGround} grid size-11 shrink-0 place-items-center overflow-hidden rounded-lg bg-[var(--cream-2,#f3ebda)] [&_img]:size-full [&_img]:object-contain`;
 
 export const checkoutAddonName =
   "m-0 text-caption font-medium tracking-normal text-[var(--ink,#241f1b)]";
@@ -311,6 +313,7 @@ export const ocLine =
   "grid grid-cols-[56px_minmax(0,1fr)_auto] items-center gap-3.5 border-t border-[#efe5d6] py-3.5 first:border-t-0 first:pt-0 last:pb-0";
 
 export const ocLineMedia =
+  `${tileGround} ` +
   "grid size-14 place-items-center overflow-hidden rounded-[var(--radius-lg,4px)] bg-[var(--cream-2,#f3ece0)] font-[family-name:var(--font-display)] text-title-sm text-copper [&_img]:size-full [&_img]:object-contain";
 
 export const ocLineBody = "flex min-w-0 flex-col gap-[3px]";

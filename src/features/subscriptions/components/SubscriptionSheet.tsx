@@ -6,6 +6,7 @@ import { SideSheet } from "@/components/ui/SideSheet";
 import { SHEET_QUERY, useMediaQuery } from "@/components/ui/select/useMediaQuery";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import { SizedImage } from "@/components/ui/SizedImage";
+import { tileGround } from "@/styles/productCard";
 
 /**
  * A subscription task in a sheet: from the bottom on phones, from the side on larger screens,
@@ -56,7 +57,7 @@ export function SubscriptionSheet({
 /** A fragrance's photo in a small square (blank when it has none). */
 export function FragranceThumb({ imageUrl, size = "md" }: { imageUrl?: string | null; size?: "sm" | "md" }) {
   return (
-    <span className={`grid shrink-0 place-items-center overflow-hidden rounded-[10px] bg-[#F3EBDA] ${size === "sm" ? "size-11" : "size-14"}`}>
+    <span className={`${tileGround} grid shrink-0 place-items-center overflow-hidden rounded-[10px] bg-[#F3EBDA] ${size === "sm" ? "size-11" : "size-14"}`}>
       {imageUrl ? (
         <SizedImage width={56} src={imageUrl} alt="" className="size-full object-contain p-1" />
       ) : null}

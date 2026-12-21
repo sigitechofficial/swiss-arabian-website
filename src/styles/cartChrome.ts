@@ -1,3 +1,4 @@
+import { tileGround } from "./productCard";
 import { surfaceCard } from "./shopChrome";
 import { tapArea } from "@/styles/tapArea";
 
@@ -64,6 +65,7 @@ export const drawerLine =
   "grid min-w-0 grid-cols-[76px_minmax(0,1fr)] items-start gap-3.5 overflow-hidden border-b border-[rgb(33_33_33/0.06)] px-[22px] py-4";
 
 export const drawerLineImg =
+  `${tileGround} ` +
   "grid size-[76px] place-items-center overflow-hidden rounded-[12px] bg-white [&_img]:block [&_img]:size-full [&_img]:object-contain";
 
 /**
@@ -118,11 +120,19 @@ export const cartRecsSwiper =
   "flex gap-2.5 overflow-x-auto scroll-px-[22px] px-[22px] pt-0 pb-2 [scrollbar-width:none] snap-x snap-mandatory [&::-webkit-scrollbar]:hidden";
 
 export const cartRec =
-  "relative grid min-h-[108px] w-[min(78%,280px)] shrink-0 snap-start grid-cols-[92px_1fr] items-stretch gap-2.5 border border-[rgb(33_33_33/0.06)] bg-[var(--cream,#faf6ee)] p-2.5 [&_img]:size-[92px] [&_img]:self-center [&_img]:rounded-none [&_img]:bg-white [&_img]:object-contain";
+  "relative grid min-h-[108px] w-[min(78%,280px)] shrink-0 snap-start grid-cols-[92px_1fr] items-stretch gap-2.5 border border-[rgb(33_33_33/0.06)] bg-[var(--cream,#faf6ee)] p-2.5";
+
+/** The picture of a suggestion in the bag (cartRec): the product tile. */
+export const cartRecMedia =
+  `${tileGround} grid size-[92px] shrink-0 self-center place-items-center overflow-hidden bg-white [&_img]:size-full [&_img]:object-contain`;
 
 /** Empty-bag suggestions. White so they read against the cream drawer. */
 export const emptyBagCard =
-  "relative grid h-[104px] w-[248px] shrink-0 snap-start grid-cols-[72px_minmax(0,1fr)] items-center gap-2.5 overflow-hidden rounded-xl border border-[rgb(28_25_23/0.1)] bg-white p-2.5 text-start shadow-[0_1px_2px_rgb(28_25_23/0.04)] [&_img]:size-[72px] [&_img]:shrink-0 [&_img]:self-center [&_img]:rounded-lg [&_img]:bg-[#f3ebe0] [&_img]:object-contain";
+  "relative grid h-[104px] w-[248px] shrink-0 snap-start grid-cols-[72px_minmax(0,1fr)] items-center gap-2.5 overflow-hidden rounded-xl border border-[rgb(28_25_23/0.1)] bg-white p-2.5 text-start shadow-[0_1px_2px_rgb(28_25_23/0.04)]";
+
+/** The picture of a suggestion on the empty bag (emptyBagCard): the product tile. */
+export const emptyBagMedia =
+  `${tileGround} grid size-[72px] shrink-0 self-center place-items-center overflow-hidden rounded-lg bg-[#f3ebe0] [&_img]:size-full [&_img]:object-contain`;
 
 /** No-image stand-in sized to the card's 72px image column. */
 export const emptyBagPh = "block size-[72px] self-center rounded-lg bg-[#f3ebe0]";
@@ -199,6 +209,7 @@ export const cartRow =
   "grid min-w-0 grid-cols-[88px_minmax(0,1fr)] items-start gap-4 border-b border-[rgb(33_33_33/0.06)] px-[22px] py-5 max-[767px]:grid-cols-[72px_minmax(0,1fr)] max-[767px]:gap-3.5";
 
 export const cartRowMedia =
+  `${tileGround} ` +
   "block aspect-square overflow-hidden rounded-[12px] bg-[var(--cream-2,#f3ebda)] [&_img]:block [&_img]:size-full [&_img]:object-contain";
 
 /**
