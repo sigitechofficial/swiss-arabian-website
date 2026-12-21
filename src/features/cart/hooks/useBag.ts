@@ -2,7 +2,7 @@
 
 import { useCallback } from "react";
 import { useSelectedCatalogMarket } from "@/features/markets/hooks/useSelectedCatalogMarket";
-import { amountPayableFrom, bundleLinesFirst } from "@/features/promotions";
+import { amountPayableFrom, bundleLinesFirst, visibleGiftCards } from "@/features/promotions";
 import { setBundleLinePill } from "@/features/promotions/utils/setBundlePresentation";
 import { useShopLocale } from "@/lib/i18n/ShopLocaleProvider";
 import { useApplicablePromotions } from "@/features/promotions/hooks/useApplicablePromotions";
@@ -28,6 +28,7 @@ export function useBag() {
   const promotions = useCartStore((s) => s.promotions);
   const cartId = useCartStore((s) => s.cartId);
   const updateLocalQuantity = useCartStore((s) => s.updateQuantity);
+  const loyaltyAppliedPoints = useCartStore((s) => s.loyaltyRedemption?.appliedPoints);
   const offers = useApplicablePromotions().data?.offers ?? [];
 
   // No server quote for these lines yet (a sync in flight, a reload, or a sync that failed): the
@@ -44,11 +45,24 @@ export function useBag() {
   const checkoutBlocked =
     syncing || validation?.isValid === false || lines.some((line) => line.isSellable === false);
   const allUnavailable = lines.length > 0 && lines.every((line) => line.isSellable === false);
-  const amountDue = quotePending
+  const payable = quotePending
     ? null
     : amountPayableFrom(promotions, [
         totals?.amountPayable != null ? String(totals.amountPayable) : null,
       ]);
+  /**
+   * The drawer's button shows what the order costs (owner, 2026-12-21). A gift card or points
+   * applied at checkout pay part of it, and stay on the bag on every page: the amount left to pay
+   * then read "Checkout · 0.00" beside priced products, with nothing in the drawer saying why.
+   * Those payments are shown at checkout; the drawer shows the order's total, as checkout's
+   * "Total" row does. With no such payment it shows the amount payable, rounded as it is paid.
+   */
+  const paidByTender =
+    visibleGiftCards(promotions).length > 0 || (loyaltyAppliedPoints ?? 0) > 0;
+  const amountDue =
+    payable != null && paidByTender && totals?.total != null && Number.isFinite(totals.total)
+      ? totals.total
+      : payable;
 
   const setLineQuantity = useCallback(
     (line: CartLine, quantity: number) => {
@@ -96,6 +110,7 @@ export function useBag() {
     currency,
     checkoutBlocked,
     allUnavailable,
+    /** What the bag's button and total show: the amount payable, or the order's total when a gift card or points pay part of it. */
     amountDue,
     setLineQuantity,
     removeLine,

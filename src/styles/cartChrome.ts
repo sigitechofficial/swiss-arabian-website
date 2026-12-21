@@ -392,36 +392,50 @@ export const giftDrawerBody = "flex min-w-0 flex-col gap-1.5";
 
 export const giftDrawerMeta = "flex items-center gap-2 text-caption text-[rgb(33_33_33/0.55)]";
 
-
-
-/** The gift choice's content inside the shared content modal (its panel is ContentModal's). */
-export const giftChoiceBody =
-  "px-[22px] pt-7 pb-5 [&_h2]:m-0 [&_h2]:text-display-sm [&_h2]:leading-[1.1]";
-
 export const giftChoiceReveal =
   "animate-gift-choice-rise motion-reduce:animate-none";
-
-export const giftChoiceKicker =
-  "m-0 mb-1.5 text-caption font-bold tracking-[0.16em] text-[#8c4435] uppercase";
-
-export const giftChoiceLede = "mt-2 mb-4 text-body-sm text-[rgba(33,33,33,0.72)]";
 
 /**
  * The gifts as a grid of the collection pages' cards (owner, 2026-12-17): the same tile, name and
  * button on the photo, two across on phones; more rows scroll with the sheet.
  */
 export const giftChoiceList =
-  "m-0 grid list-none grid-cols-[repeat(auto-fit,minmax(160px,1fr))] gap-x-4 gap-y-5 p-0 max-[599px]:grid-cols-2 max-[599px]:gap-x-3 [&_li]:relative [&_li]:min-w-0 [&_li]:animate-gift-choice-card motion-reduce:[&_li]:animate-none";
+  "m-0 grid list-none grid-cols-[repeat(auto-fill,minmax(200px,1fr))] gap-x-5 gap-y-6 p-0 max-[599px]:grid-cols-2 max-[599px]:gap-x-3 [&_li]:relative [&_li]:min-w-0 [&_li]:animate-gift-choice-card motion-reduce:[&_li]:animate-none";
+
+/**
+ * The gift's tile: taller than a card grid's (owner, 2026-12-21: "the height of cards is very
+ * small"); four across on a wide sheet, two on phones with the collection pages' tall tile.
+ */
+export const giftChoiceMedia =
+  "aspect-[3/4]! cursor-pointer transition-shadow duration-300 max-[599px]:aspect-[5/7]! [@media(hover:hover)]:group-hover/gift:shadow-[0_14px_34px_rgba(60,40,25,0.16)] [&_img]:transition-transform [&_img]:duration-500 [@media(hover:hover)]:group-hover/gift:[&_img]:scale-[1.06] motion-reduce:[&_img]:transition-none";
+
+/** The gift's name: copper on hover, as the collection cards' names. */
+export const giftChoiceName =
+  "transition-colors duration-200 [@media(hover:hover)]:group-hover/gift:text-copper";
 
 /** The gift the bag has now: the accent edge on its tile. */
 export const giftChoiceChosen = "ring-2 ring-copper";
+
+/** The gift just chosen: its tile pops with a gold glow while the poppers fire (2026-12-21). */
+export const giftChoiceAdded = "animate-gift-chosen-pop motion-reduce:animate-none";
+
+/**
+ * While the chosen gift has its moment the others step back. Their contents fade, not the cards:
+ * the cards' entrance animation holds their opacity.
+ */
+export const giftChoiceAddedList =
+  "[&_li:not([data-added])>*]:opacity-35 [&_li:not([data-added])>*]:transition-opacity [&_li:not([data-added])>*]:duration-300";
+
+/** The poppers' layer over the whole dialog (the scroll area is not its frame: the panel is). */
+export const giftChoiceConfetti = confettiLayer;
 
 /** On the photo, always shown: choosing is what this sheet is for. */
 export const giftChoiceSelect =
   "absolute inset-x-3 bottom-3 z-[2] mx-auto inline-flex min-h-11 w-fit cursor-pointer items-center justify-center gap-1.5 rounded-full border-0 bg-copper! px-5 py-2.5 text-caption! font-semibold! tracking-[0.055em] whitespace-nowrap text-white! shadow-[0_10px_28px_rgba(42,28,16,0.14)] hover:bg-copper-deep! disabled:cursor-not-allowed disabled:opacity-55 [&_svg]:size-4 [&_svg]:shrink-0";
 
+/** "Not now": the sheet's footer button, an outline pill (full width on phones, as "Apply filters"). */
 export const giftChoiceLater =
-  "mx-auto mt-4 block cursor-pointer border-0 bg-transparent text-label text-[rgba(33,33,33,0.66)] underline [font:inherit]!";
+  "mx-auto flex min-h-12 w-full max-w-[320px] cursor-pointer items-center justify-center rounded-full border border-solid border-[var(--ink,#1a1512)] bg-transparent px-6 text-label! font-semibold! tracking-[0.08em] text-[var(--ink,#1a1512)] uppercase hover:bg-[rgba(33,33,33,0.05)] max-[599px]:max-w-none";
 
 export const promoMarks =
   "m-0 mb-2.5 flex list-none gap-2 overflow-x-auto p-0";
