@@ -4,17 +4,28 @@ import type { ReactNode } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { emptyDiscovery, type PromotionDiscovery } from "../types/discovery";
 import { primeProductPromoPrices, useProductDisplayPrice } from "./useProductDisplayPrice";
+import { PROMO_ANSWER_TIMEOUT_MS } from "../api/discovery.service";
 import { usePromotionDiscovery } from "./usePromotionDiscovery";
 
 const api = vi.hoisted(() => ({
   calls: [] as string[][],
   promo: {} as Record<string, number>,
   fail: false,
+  hang: false,
+  /** Answer after this many ms (a slow server), else at once. */
+  delayMs: 0,
+  timeouts: [] as Array<[number, number]>,
+}));
+vi.mock("@/lib/analytics/siteEvents", () => ({
+  trackPromoAnswerTimeout: (products: number, thresholdMs: number) => api.timeouts.push([products, thresholdMs]),
 }));
 
-vi.mock("../api/discovery.service", () => ({
+vi.mock("../api/discovery.service", async (importActual) => ({
+  ...(await importActual<typeof import("../api/discovery.service")>()),
   fetchPromotionDiscovery: async (ids: string[]) => {
     api.calls.push(ids);
+    if (api.hang) return new Promise<never>(() => undefined);
+    if (api.delayMs) await new Promise((resolve) => setTimeout(resolve, api.delayMs));
     if (api.fail) throw new Error("offline");
     return {
       ...emptyDiscovery(),
@@ -48,6 +59,9 @@ describe("useProductDisplayPrice: each price asks for itself, one request per sc
     api.calls = [];
     api.promo = {};
     api.fail = false;
+    api.hang = false;
+    api.delayMs = 0;
+    api.timeouts = [];
     market.zoneCode = "URD1";
     market.resolution = "confirmed";
     client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
@@ -132,6 +146,74 @@ describe("useProductDisplayPrice: each price asks for itself, one request per sc
     expect(api.calls).toEqual([]);
     expect(screen.getByTestId("a").textContent).toBe("pending");
     market.zoneCode = "URD1";
+  });
+
+  it("shows the list price when the answer never comes, after the wait limit, not a placeholder for good (UAE-G1279)", async () => {
+    api.hang = true;
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    try {
+      // The app's own query defaults (retries on), not the test client's: the hook must not retry.
+      const appClient = new QueryClient();
+      const Wrapper = wrap(appClient);
+      render(
+        <Wrapper>
+          <Price id="slow" />
+        </Wrapper>,
+      );
+      await waitFor(() => expect(api.calls).toEqual([["slow"]]));
+      expect(screen.getByTestId("slow").textContent).toBe("pending");
+      await vi.advanceTimersByTimeAsync(PROMO_ANSWER_TIMEOUT_MS - 100);
+      expect(screen.getByTestId("slow").textContent).toBe("pending");
+      await vi.advanceTimersByTimeAsync(200);
+      await waitFor(() => expect(screen.getByTestId("slow").textContent).toBe("180"));
+      // No retry: one request; one storefront event for the batch.
+      expect(api.calls).toEqual([["slow"]]);
+      expect(api.timeouts).toEqual([[1, PROMO_ANSWER_TIMEOUT_MS]]);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("a slow answer: pending until the limit, then the list price; a page of prices sends one event and no retry storm", async () => {
+    api.delayMs = PROMO_ANSWER_TIMEOUT_MS + 5_000;
+    api.promo = { p1: 150 };
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    try {
+      const Wrapper = wrap(new QueryClient());
+      render(
+        <Wrapper>
+          {["p1", "p2", "p3", "p4", "p5"].map((id) => (
+            <Price key={id} id={id} />
+          ))}
+        </Wrapper>,
+      );
+      await waitFor(() => expect(api.calls.length).toBe(1));
+      expect(screen.getByTestId("p1").textContent).toBe("pending");
+      await vi.advanceTimersByTimeAsync(PROMO_ANSWER_TIMEOUT_MS + 100);
+      await waitFor(() => expect(screen.getByTestId("p1").textContent).toBe("180"));
+      expect(screen.getByTestId("p5").textContent).toBe("180");
+      // The late answer changes nothing on this screen, and nothing is asked again.
+      await vi.advanceTimersByTimeAsync(30_000);
+      expect(screen.getByTestId("p1").textContent).toBe("180");
+      expect(api.calls).toEqual([["p1", "p2", "p3", "p4", "p5"]]);
+      expect(api.timeouts).toEqual([[5, PROMO_ANSWER_TIMEOUT_MS]]);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("a failed answer shows the list price at once, not after retries", async () => {
+    api.fail = true;
+    const Wrapper = wrap(new QueryClient());
+    render(
+      <Wrapper>
+        <Price id="f" />
+      </Wrapper>,
+    );
+    // Well inside the default retry back-off (1 + 2 + 4 s).
+    await waitFor(() => expect(screen.getByTestId("f").textContent).toBe("180"), { timeout: 900 });
+    expect(api.calls).toEqual([["f"]]);
+    expect(api.timeouts).toEqual([]);
   });
 
   it("is pending while waiting, and shows the list price when the request fails (the bag still prices it)", async () => {
