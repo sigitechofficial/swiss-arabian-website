@@ -2528,6 +2528,7 @@
   "checkout.confirmation.qty": "Qty {qty}",
   "checkout.confirmation.paidGiftCard": "Paid by gift card",
   "checkout.confirmation.paidPoints": "Paid with reward points",
+  "checkout.confirmation.paidGiftCardAndPoints": "Paid by gift card and reward points",
   "checkout.confirmation.deliveryPayment": "Delivery & payment",
   "checkout.confirmation.billTo": "Bill to",
   "checkout.confirmation.sameAsShipping": "Same as shipping address",
