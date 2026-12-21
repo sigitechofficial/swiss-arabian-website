@@ -18,9 +18,7 @@ export function trackingSummaryFromDetail(
     orderId: order.orderId,
     orderNumber: order.orderNumber ?? "",
     displayNumber: order.displayNumber ?? null,
-    status: order.status,
     paymentStatus: order.paymentStatus,
-    fulfillmentStatus: order.fulfillmentStatus,
     // The server's state for the order and its parcels (UAE-G460).
     customerState: order.customerState,
     createdAt: order.createdAt,

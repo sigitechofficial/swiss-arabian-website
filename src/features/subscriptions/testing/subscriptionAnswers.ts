@@ -111,8 +111,6 @@ export function aCycle(
     orderId: null,
     orderNumber: null,
     customerState: null,
-    orderStatus: null,
-    fulfillmentStatus: null,
     shipmentStatus: null,
     trackingNumber: null,
     trackingUrl: null,
@@ -241,8 +239,6 @@ export function aCheckout(
     orderId: null,
     orderNumber: null,
     customerState: null,
-    orderStatus: null,
-    fulfillmentStatus: null,
     orderState: "NONE",
     ...overrides,
   };

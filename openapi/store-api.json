@@ -1639,11 +1639,6 @@
             "nullable": true,
             "type": "string"
           },
-          "fulfillmentStatus": {
-            "deprecated": true,
-            "description": "Old fulfilment status; use customerState.",
-            "type": "string"
-          },
           "isGuestOrder": {
             "type": "boolean"
           },
@@ -1674,11 +1669,6 @@
             },
             "type": "array"
           },
-          "status": {
-            "deprecated": true,
-            "description": "Old order status; use customerState.",
-            "type": "string"
-          },
           "timeline": {
             "items": {
               "$ref": "#/components/schemas/GuestTimelineEntryDto"
@@ -1693,9 +1683,7 @@
           "orderId",
           "orderNumber",
           "displayNumber",
-          "status",
           "paymentStatus",
-          "fulfillmentStatus",
           "customerState",
           "createdAt",
           "currency",
@@ -3343,26 +3331,18 @@
             "nullable": true,
             "type": "string"
           },
-          "fulfillmentStatus": {
-            "type": "string"
-          },
           "orderId": {
             "type": "string"
           },
           "orderNumber": {
             "nullable": true,
             "type": "string"
-          },
-          "status": {
-            "type": "string"
           }
         },
         "required": [
           "orderId",
           "orderNumber",
-          "displayNumber",
-          "status",
-          "fulfillmentStatus"
+          "displayNumber"
         ],
         "type": "object"
       },
@@ -4461,11 +4441,6 @@
             "nullable": true,
             "type": "string"
           },
-          "fulfillmentStatus": {
-            "deprecated": true,
-            "description": "Old fulfilment status; use customerState.",
-            "type": "string"
-          },
           "guestTracking": {
             "allOf": [
               {
@@ -4544,11 +4519,6 @@
             "nullable": true,
             "type": "object"
           },
-          "status": {
-            "deprecated": true,
-            "description": "Old order status; use customerState.",
-            "type": "string"
-          },
           "taxDisplay": {
             "$ref": "#/components/schemas/StorefrontTaxDisplayDto"
           },
@@ -4566,9 +4536,7 @@
           "orderId",
           "orderNumber",
           "displayNumber",
-          "status",
           "paymentStatus",
-          "fulfillmentStatus",
           "customerState",
           "checkoutSessionId",
           "cartId",
@@ -4654,11 +4622,6 @@
             "nullable": true,
             "type": "string"
           },
-          "fulfillmentStatus": {
-            "deprecated": true,
-            "description": "Old fulfilment status; use customerState.",
-            "type": "string"
-          },
           "itemCount": {
             "type": "number"
           },
@@ -4681,11 +4644,6 @@
             "nullable": true,
             "type": "object"
           },
-          "status": {
-            "deprecated": true,
-            "description": "Old order status; use customerState.",
-            "type": "string"
-          },
           "subscription": {
             "allOf": [
               {
@@ -4704,9 +4662,7 @@
           "orderNumber",
           "displayNumber",
           "createdAt",
-          "status",
           "paymentStatus",
-          "fulfillmentStatus",
           "customerState",
           "total",
           "currency",
@@ -10563,12 +10519,6 @@
             "nullable": true,
             "type": "string"
           },
-          "fulfillmentStatus": {
-            "deprecated": true,
-            "description": "Old fulfilment status; read customerState.",
-            "nullable": true,
-            "type": "string"
-          },
           "monthlyTotal": {
             "example": "199.00",
             "type": "string"
@@ -10588,12 +10538,6 @@
               }
             ],
             "description": "NONE: no order yet; PENDING: the first box order waits for payment; CONFIRMED: paid."
-          },
-          "orderStatus": {
-            "deprecated": true,
-            "description": "Old order status; read customerState.",
-            "nullable": true,
-            "type": "string"
           },
           "paymentState": {
             "allOf": [
@@ -10667,8 +10611,6 @@
           "orderId",
           "orderNumber",
           "customerState",
-          "orderStatus",
-          "fulfillmentStatus",
           "orderState"
         ],
         "type": "object"
@@ -10747,12 +10689,6 @@
             "nullable": true,
             "type": "string"
           },
-          "fulfillmentStatus": {
-            "deprecated": true,
-            "description": "Old fulfilment status; use customerState.",
-            "nullable": true,
-            "type": "string"
-          },
           "gift": {
             "allOf": [
               {
@@ -10780,12 +10716,6 @@
             "type": "string"
           },
           "orderNumber": {
-            "nullable": true,
-            "type": "string"
-          },
-          "orderStatus": {
-            "deprecated": true,
-            "description": "Old order status; use customerState.",
             "nullable": true,
             "type": "string"
           },
@@ -10863,8 +10793,6 @@
           "orderId",
           "orderNumber",
           "customerState",
-          "orderStatus",
-          "fulfillmentStatus",
           "shipmentStatus",
           "trackingNumber",
           "trackingUrl"
@@ -24326,23 +24254,7 @@
           },
           {
             "in": "query",
-            "name": "status",
-            "required": false,
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "in": "query",
             "name": "paymentStatus",
-            "required": false,
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "in": "query",
-            "name": "fulfillmentStatus",
             "required": false,
             "schema": {
               "type": "string"
