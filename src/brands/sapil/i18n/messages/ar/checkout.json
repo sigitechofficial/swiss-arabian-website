@@ -291,7 +291,7 @@
   "giftCardErr_GIFT_CARD_NOT_FOUND": "بطاقة الهدية هذه غير صالحة.",
   "giftCardErr_GIFT_CARD_INACTIVE": "بطاقة الهدية هذه غير متاحة حالياً.",
   "giftCardErr_GIFT_CARD_EXPIRED": "انتهت صلاحية بطاقة الهدية هذه.",
-  "giftCardErr_GIFT_CARD_ALREADY_APPLIED": "بطاقة الهدية هذه مطبّقة على طلبك بالفعل.",
+  "giftCardErr_GIFT_CARD_ALREADY_APPLIED": "طلبك يحتوي على بطاقة هدايا بالفعل. أزِلها لاستخدام بطاقة أخرى.",
   "giftCardErr_GIFT_CARD_INSUFFICIENT_BALANCE": "رصيد بطاقة الهدية هذه غير كافٍ.",
   "giftCardErr_GIFT_CARD_NOT_APPLICABLE": "لا تنطبق بطاقة الهدية هذه على حقيبتك.",
   "giftCardErr_GIFT_CARD_REQUIRES_LOGIN": "سجّل الدخول لاستخدام بطاقة الهدية هذه.",

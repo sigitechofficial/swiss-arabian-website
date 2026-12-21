@@ -72,6 +72,26 @@ describe("order refunds", () => {
     expect(refundStateDisplay("cancelled")).toMatchObject({ label: "Cancelled", tone: "muted" });
   });
 
+  it("BUG-008: a completed refund only mentions card timing when part of it goes back to a card", () => {
+    const card = refundStateDisplay("completed", undefined, [{ type: "card" }, { type: "gift_card" }]).note;
+    expect(card).toMatch(/card refunds can take 5–10 business days/i);
+
+    const cod = refundStateDisplay("completed", undefined, [{ type: "cash_on_delivery" }]).note;
+    expect(cod).toBe("We've sent this refund by bank transfer or cash, as arranged with our team.");
+    expect(cod).not.toMatch(/card/i);
+
+    for (const parts of [[], [{ type: "gift_card" as const }], [{ type: "points" as const }]]) {
+      expect(refundStateDisplay("completed", undefined, parts).note).toBe("We've sent this refund.");
+    }
+  });
+
+  it("BUG-008: the cash on delivery refund note reads in Arabic without the card wording", () => {
+    const t = createTranslator("ar", ar as never);
+    const note = refundStateDisplay("completed", t, [{ type: "cash_on_delivery" }]).note;
+    expect(note).toContain("بتحويل بنكي أو نقدًا");
+    expect(note).not.toContain("البطاقة");
+  });
+
   it("words parts in Arabic", () => {
     const t = createTranslator("ar", ar as never);
     const [refund] = readCustomerRefunds([split]);

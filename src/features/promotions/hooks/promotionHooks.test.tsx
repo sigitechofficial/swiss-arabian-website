@@ -90,6 +90,16 @@ describe("useProductCompanions", () => {
     expect(api.addCartItems).toHaveBeenCalledWith([{ sku: "CUR", quantity: 1 }, { sku: "B1", quantity: 1 }], "cart-1");
   });
 
+  // Sapil (owner 2026-12-18): the whole saving bundle starts ticked, not the product alone.
+  it("with preselect bundle, ticks the product and every in-stock bottle of the first group", async () => {
+    api.fetchProductCompanions.mockResolvedValue(companions);
+    api.previewProductCompanions.mockResolvedValue({ beforeSavings: "100", promotionSaving: "10", yourTotal: "90", message: null, readyToAdd: true });
+    const { result } = renderHook(() => useProductCompanions({ productId: "p-bundle", marketCode: "AE", preselect: "bundle" }), { wrapper });
+    await waitFor(() => expect(result.current.selected).toEqual(["CUR", "B1"]));
+    act(() => result.current.toggle("B1"));
+    expect(result.current.selected).toEqual(["CUR"]);
+  });
+
   it("asks for the collection the shopper is browsing, so it matches the page (UAE-G183)", async () => {
     sessionStorage.setItem("sa-browsed-collection", JSON.stringify({ slug: "womens-collection", name: "Women's Collection" }));
     try {

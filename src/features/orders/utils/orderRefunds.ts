@@ -148,12 +148,19 @@ export function refundStateDisplay(
   parts: readonly Pick<CustomerRefundPart, "type">[] = [],
 ): { label: string; note: string; tone: AccountStatusTone } {
   const copy = STATE_COPY[state];
+  const cashOnDelivery = parts.some((part) => part.type === "cash_on_delivery");
+  let note = copy.note;
   // Cash on delivery paid by hand: our team gets in touch to arrange it.
-  const note =
-    state === "manual_payout" && parts.some((part) => part.type === "cash_on_delivery")
-      ? "orders.refund.manualPayoutCod"
-      : copy.note;
+  if (state === "manual_payout" && cashOnDelivery) note = "orders.refund.manualPayoutCod";
+  // BUG-008: the card statement wait is only said when part of the refund goes back to a card.
+  if (state === "completed") note = completedRefundNote(parts, cashOnDelivery);
   return { label: t(copy.label), note: t(note), tone: copy.tone };
+}
+
+function completedRefundNote(parts: readonly Pick<CustomerRefundPart, "type">[], cashOnDelivery: boolean): MessageKey {
+  if (parts.some((part) => part.type === "card")) return "orders.refund.completed";
+  if (cashOnDelivery) return "orders.refund.completedCod";
+  return "orders.refund.completedNoCard";
 }
 
 /** "AED 96.00 to your card ending 4242", "500 points", ... */

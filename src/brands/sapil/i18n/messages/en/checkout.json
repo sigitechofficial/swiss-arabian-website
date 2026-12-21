@@ -298,7 +298,7 @@
   "giftCardErr_GIFT_CARD_NOT_FOUND": "That gift card isn’t valid.",
   "giftCardErr_GIFT_CARD_INACTIVE": "That gift card isn’t available right now.",
   "giftCardErr_GIFT_CARD_EXPIRED": "That gift card has expired.",
-  "giftCardErr_GIFT_CARD_ALREADY_APPLIED": "This gift card is already on your order.",
+  "giftCardErr_GIFT_CARD_ALREADY_APPLIED": "Your order already has a gift card. Remove it to use a different one.",
   "giftCardErr_GIFT_CARD_INSUFFICIENT_BALANCE": "This gift card doesn’t have enough balance.",
   "giftCardErr_GIFT_CARD_NOT_APPLICABLE": "This gift card doesn’t apply to your bag.",
   "giftCardErr_GIFT_CARD_REQUIRES_LOGIN": "Sign in to use this gift card.",

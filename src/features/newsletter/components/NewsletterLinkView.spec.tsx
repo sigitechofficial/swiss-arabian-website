@@ -76,6 +76,30 @@ describe("NewsletterLinkView", () => {
     );
   });
 
+  it("welcomes the shopper to The List and points to the new launches (owner 2026-12-21)", async () => {
+    apiPost.mockResolvedValue({ ok: true });
+    render(<NewsletterLinkView kind="confirm" />);
+    expect(screen.getByText("First word on new launches")).toBeTruthy();
+    await userEvent.setup().click(screen.getByRole("button", { name: "Confirm my sign-up" }));
+    expect(await screen.findByRole("heading", { name: "Welcome to The List" })).toBeTruthy();
+    expect(screen.getByRole("link", { name: /Shop new launches/ }).getAttribute("href")).toMatch(/\/collections\/new-launches$/);
+  });
+
+  it("a confirm link that does not work asks for the address and sends a new one", async () => {
+    apiPost.mockResolvedValueOnce({ ok: false }).mockResolvedValueOnce({ outcome: "CONFIRMATION_SENT" });
+    render(<NewsletterLinkView kind="confirm" />);
+    const user = userEvent.setup();
+    await user.click(screen.getByRole("button", { name: "Confirm my sign-up" }));
+    await user.type(await screen.findByRole("textbox", { name: "Email address" }), "shopper@example.com");
+    await user.click(screen.getByRole("button", { name: "Send me a new link" }));
+    expect(apiPost).toHaveBeenLastCalledWith(
+      "/storefront/newsletter/subscribe",
+      expect.objectContaining({ email: "shopper@example.com", source: "confirm-page" }),
+      expect.anything(),
+    );
+    expect((await screen.findByRole("status")).textContent).toMatch(/sent you an email/);
+  });
+
   it("a link without a token is not valid", () => {
     search = "";
     render(<NewsletterLinkView kind="unsubscribe" />);
