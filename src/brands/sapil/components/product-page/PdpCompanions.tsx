@@ -19,7 +19,7 @@ const RAIL_SIZES = "(max-width: 900px) 50vw, (max-width: 1100px) 33vw, 340px";
 /**
  * "Often bought together" on the product page, from the same companion offers
  * as Swiss Arabian (shared `useProductCompanions`): pick the bottles of the
- * first group (this one pre-selected), see the bundle price, add them all to
+ * first group (all pre-selected, owner 2026-12-18), see the bundle price, add them all to
  * the bag. Further groups are v9 card rails. Nothing when there are none.
  */
 export function PdpCompanions({
@@ -36,7 +36,8 @@ export function PdpCompanions({
 }) {
   const t = useSapilCopy();
   const shopCopy = useShopCopy();
-  const c = useProductCompanions({ productId, marketCode, omitGroupIds });
+  // The whole bundle starts ticked, so the saving shows at once (owner 2026-12-18).
+  const c = useProductCompanions({ productId, marketCode, omitGroupIds, preselect: "bundle" });
   if (c.pending || c.empty || !c.data) return null;
   const { data } = c;
   const copy = companionCopy(data.copy, shopCopy);
@@ -92,7 +93,12 @@ export function PdpCompanions({
                           ) : null}
                         </span>
                         <span className="mt-[10px] flex-1 px-[4px] text-[15px] leading-[1.25] font-[500]">{product.title}</span>
-                        {product.price ? <span className="px-[4px] text-[14px] font-[600] text-sapil-accent tabular-nums">{product.price}</span> : null}
+                        {/* Sapil's money style ("⃃105", never "⃃105.00"), from the amount; the server's text if none. */}
+                        {product.amount != null || product.price ? (
+                          <span className="px-[4px] text-[14px] font-[600] text-sapil-accent tabular-nums">
+                            {product.amount != null && Number.isFinite(Number(product.amount)) ? money(Number(product.amount)) : product.price}
+                          </span>
+                        ) : null}
                       </label>
                       {product.slug ? (
                         <SapilLocaleLink href={`/products/${product.slug}`} className="mt-[6px] w-fit px-[4px] text-[13px] text-sapil-muted underline underline-offset-[3px] hover:text-sapil-accent">

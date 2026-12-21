@@ -69,6 +69,7 @@ export function useProductCompanions({
   marketCode,
   omitGroupIds = [],
   omitCollectionSlugs = [],
+  preselect = "current",
 }: {
   productId: string;
   marketCode?: string | null;
@@ -79,6 +80,12 @@ export function useProductCompanions({
    * a group of the same collection is left out, so one collection is never offered twice.
    */
   omitCollectionSlugs?: string[];
+  /**
+   * What starts ticked in the bundle: only this product ("current", Swiss Arabian), or this product
+   * and every in-stock bottle of the first group ("bundle", Sapil: the owner, 2026-12-18, wants the
+   * saving bundle ready to add, not one product).
+   */
+  preselect?: "current" | "bundle";
 }) {
   const t = useShopCopy();
   const browsed = useBrowsedCollectionSlug();
@@ -99,9 +106,21 @@ export function useProductCompanions({
   const [busy, setBusy] = useState(false);
   const [preview, setPreview] = useState<Preview | null>(null);
 
-  // Pre-select the current product once per product, when its data arrives.
+  const shownCollections = new Set(omitCollectionSlugs.map((slug) => `/collections/${encodeURIComponent(slug)}`));
+  const groups = (data?.groups ?? []).filter(
+    (group) => !omitGroupIds.includes(group.id) && !(group.seeAllPath && shownCollections.has(group.seeAllPath)),
+  );
+
+  // Pre-select once per product, when its data arrives: the product itself, and with "bundle" every
+  // in-stock bottle of the first group the page shows. Later changes are the shopper's own.
   if (data && seededFor !== productId) {
-    setSelected(data.current?.inStock ? [data.current.sku] : []);
+    const seed = data.current?.inStock ? [data.current.sku] : [];
+    if (preselect === "bundle") {
+      for (const product of groups[0]?.products ?? []) {
+        if (product.inStock && !seed.includes(product.sku)) seed.push(product.sku);
+      }
+    }
+    setSelected(seed);
     setSeededFor(productId);
   }
 
@@ -153,10 +172,6 @@ export function useProductCompanions({
     };
   }, [productId, selectionKey, t]);
 
-  const shownCollections = new Set(omitCollectionSlugs.map((slug) => `/collections/${encodeURIComponent(slug)}`));
-  const groups = (data?.groups ?? []).filter(
-    (group) => !omitGroupIds.includes(group.id) && !(group.seeAllPath && shownCollections.has(group.seeAllPath)),
-  );
   const fresh = preview?.key === selectionKey ? preview : null;
 
   function toggle(sku: string) {
