@@ -3516,6 +3516,7 @@
   "payments.savedCards.removeFailed": "Nous n’avons pas pu supprimer cette carte.",
   "payments.savedCards.inUse": "Cette carte paie un abonnement. Changez d’abord la carte de l’abonnement, puis supprimez-la ici.",
   "payments.savedCards.openSubscription": "Ouvrir l’abonnement",
+  "payments.savedCards.checkoutNote": "Ces cartes règlent vos abonnements. Au paiement, vous saisissez votre carte à chaque fois.",
   "landing.hero.previousSlide": "Diapositive précédente",
   "landing.hero.slides": "Diapositives",
   "landing.hero.goToSlide": "Afficher la diapositive {number} sur {total}",

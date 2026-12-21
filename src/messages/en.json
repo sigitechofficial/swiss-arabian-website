@@ -3468,6 +3468,7 @@
   "payments.savedCards.removeFailed": "We couldn’t remove this card.",
   "payments.savedCards.inUse": "This card pays for a subscription. Change the card on the subscription first, then remove it here.",
   "payments.savedCards.openSubscription": "Open the subscription",
+  "payments.savedCards.checkoutNote": "These cards pay your subscriptions. At checkout you enter your card each time.",
   "landing.hero.previousSlide": "Previous slide",
   "landing.hero.slides": "Slides",
   "landing.hero.goToSlide": "Show slide {number} of {total}",

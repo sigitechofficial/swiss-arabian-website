@@ -3690,6 +3690,7 @@
   "payments.savedCards.removeFailed": "تعذّرت إزالة هذه البطاقة.",
   "payments.savedCards.inUse": "تُستخدم هذه البطاقة لدفع اشتراك. غيّر البطاقة في الاشتراك أولًا، ثم أزلها من هنا.",
   "payments.savedCards.openSubscription": "فتح الاشتراك",
+  "payments.savedCards.checkoutNote": "تُستخدم هذه البطاقات لدفع اشتراكاتك. عند إتمام الشراء تُدخل بيانات بطاقتك في كل مرة.",
   "landing.hero.previousSlide": "الشريحة السابقة",
   "landing.hero.slides": "الشرائح",
   "landing.hero.goToSlide": "عرض الشريحة {number} من {total}",
