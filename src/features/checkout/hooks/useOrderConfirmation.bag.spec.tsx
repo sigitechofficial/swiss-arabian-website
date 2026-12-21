@@ -69,6 +69,21 @@ describe("the order confirmation takes the bag from the server", () => {
     await waitFor(() => expect(useCartStore.getState().itemCount()).toBe(0));
   });
 
+  it("does not count a bag the server still holds for this order (payment or cash on delivery not recorded yet)", async () => {
+    api.getActiveCart.mockResolvedValue({
+      ...emptyBag,
+      cartId: "cart-held",
+      status: "AWAITING_PAYMENT",
+      items: [{ sku: "SKU-1", variantId: "var-1", quantity: "1", unitPriceEstimate: "230.00" }],
+      itemCount: 1,
+      totalQuantity: "1",
+      pendingPayment: { orderId: "ord-1", orderNumber: "UAE-1001", currencyCode: "AED", totalAmount: "230.00", paymentDueAt: null },
+    });
+    renderHook(() => useOrderConfirmation("ord-1"), { wrapper });
+    await waitFor(() => expect(api.getActiveCart).toHaveBeenCalled());
+    await waitFor(() => expect(useCartStore.getState().itemCount()).toBe(0));
+  });
+
   it("keeps the bag as it was when the server cannot be asked", async () => {
     api.getActiveCart.mockRejectedValue(new Error("offline"));
     renderHook(() => useOrderConfirmation("ord-1"), { wrapper });

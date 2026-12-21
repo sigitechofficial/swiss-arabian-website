@@ -17,16 +17,22 @@ export function applyServerCart(cart: ApiCart): boolean {
 }
 
 /**
- * The bag after an order (UAE-G1235): what the server now holds for this shopper. A paid order's
- * cart is closed, so the server answers with a new empty bag; an order still waiting for its
- * payment holds the bag (read-only) until it is paid or released. The confirmation page asks once
- * the order is known, whichever way the shopper paid (card form on the page, wallet, a provider's
- * page, cash on delivery), so the bag icon never still counts what was just ordered. Nothing changes
- * when the server cannot be asked.
+ * The bag after an order (UAE-G1235): what the server now holds for this shopper. A placed
+ * order's cart is closed, so the server answers with a new empty bag. A bag still held for this
+ * very order (its payment, or a cash-on-delivery authorisation, not recorded yet) is that order's
+ * lines, not the shopper's bag: the bag shows empty, and the server keeps the hold (checkout reads
+ * it again, `useResumeHeldBag`). The confirmation page asks once the order is known, whichever way
+ * the shopper paid, so the bag icon never counts what was just ordered. Nothing changes when the
+ * server cannot be asked.
  */
-export async function takeBagFromServer(): Promise<boolean> {
+export async function takeBagFromServer(orderId: string): Promise<boolean> {
   try {
-    return applyServerCart(await getActiveCart());
+    const cart = await getActiveCart();
+    if (cart.pendingPayment?.orderId === orderId) {
+      if (isCurrentMarketCart(cart)) useCartStore.getState().clear();
+      return true;
+    }
+    return applyServerCart(cart);
   } catch {
     return false;
   }

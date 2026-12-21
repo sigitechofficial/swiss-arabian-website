@@ -133,7 +133,7 @@ export function useOrderConfirmation(orderId: string) {
     const key = `${orderId}:${state}`;
     if (bagTakenFor.current === key) return;
     bagTakenFor.current = key;
-    void takeBagFromServer();
+    void takeBagFromServer(orderId);
   }, [order, orderId, polling, state]);
 
   return {
