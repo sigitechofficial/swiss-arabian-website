@@ -1,5 +1,6 @@
 "use client";
 
+import { WalletFieldsGate } from "@/features/checkout/components/WalletFieldsGate";
 import { PaymentFormLoading, PaymentLoadingSpinner } from "./PaymentFormLoading";
 import type { StripeFormRounds } from "../hooks/useStripeFormRounds";
 import { useFailureToast } from "@/components/ui/Toaster";
@@ -258,13 +259,15 @@ export function StripeWalletPaymentForm({
           label={t("checkout.pay.loadingWallet", { wallet: apple ? "Apple Pay" : "Google Pay" })}
         />
       ) : null}
-      <ExpressCheckoutElement
-        options={options}
-        onReady={onReady}
-        onConfirm={(event) => {
-          void pay(event);
-        }}
-      />
+      <WalletFieldsGate label={t("checkout.stripe.fillFirst", { wallet: apple ? "Apple Pay" : "Google Pay" })}>
+        <ExpressCheckoutElement
+          options={options}
+          onReady={onReady}
+          onConfirm={(event) => {
+            void pay(event);
+          }}
+        />
+      </WalletFieldsGate>
       {walletReady === null ? null : walletReady === false ? (
         <p className={checkoutError} role="status" data-wallet-unavailable>
           {apple

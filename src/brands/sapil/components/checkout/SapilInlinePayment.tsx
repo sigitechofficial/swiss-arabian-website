@@ -1,5 +1,6 @@
 "use client";
 
+import { WalletFieldsGate } from "@/features/checkout/components/WalletFieldsGate";
 import { SAPIL_PAYMENT_LOADING } from "./sapilPaymentLoading";
 import { PaymentFormLoading, PaymentLoadingSpinner } from "@/features/checkout/components/PaymentFormLoading";
 import { useFailureToast } from "@/components/ui/Toaster";
@@ -170,13 +171,15 @@ function SapilStripeInlineWallet({
           label={t("checkout.walletLoading", { wallet: apple ? "Apple Pay" : "Google Pay" })}
         />
       ) : null}
-      <ExpressCheckoutElement
-        options={options}
-        onReady={onReady}
-        onConfirm={(event) => {
-          void pay(event);
-        }}
-      />
+      <WalletFieldsGate label={t("checkout.walletFillFirst", { wallet: apple ? "Apple Pay" : "Google Pay" })}>
+        <ExpressCheckoutElement
+          options={options}
+          onReady={onReady}
+          onConfirm={(event) => {
+            void pay(event);
+          }}
+        />
+      </WalletFieldsGate>
       {walletReady === null ? null : walletReady === false ? (
         <p className="text-[13px] text-sapil-ink-2" role="status" data-wallet-unavailable>
           {t(apple ? "checkout.walletAppleUnavailable" : "checkout.walletGoogleUnavailable")}

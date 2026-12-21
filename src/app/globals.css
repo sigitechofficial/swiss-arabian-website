@@ -805,6 +805,22 @@ html[data-overlay-open] [data-assistant-launcher] {
   &:has([aria-invalid="true"]) {
     border-color: var(--sa-action-danger);
   }
+  /* Date fields (checkout "Your birthday"): iPhone Safari draws its own date control, which
+     ignores the field's width and height, so it showed squeezed and shorter than the fields
+     around it, with the date centred (owner, 2026-12-21). Its own drawing off, full width,
+     full height, and the date at the start like every other field. */
+  &[type="date"] {
+    -webkit-appearance: none;
+    appearance: none;
+    display: block;
+    width: 100%;
+    min-width: 0;
+    text-align: start;
+  }
+  &[type="date"]::-webkit-date-and-time-value {
+    min-height: 1.5em;
+    text-align: start;
+  }
 }
 
 @utility field-text {
