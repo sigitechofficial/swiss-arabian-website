@@ -168,8 +168,8 @@ export function pageTypeForLoad(path: string): string {
   return notFoundPaths.has(path) ? "404" : pageTypeForPath(path);
 }
 
-/** The Core Web Vitals Shopify reports on. */
-export const REPORTED_WEB_VITALS = new Set(["LCP", "INP", "CLS"]);
+/** The web performance metrics Shopify reports on: the Core Web Vitals and FCP / TTFB. */
+export const REPORTED_WEB_VITALS = new Set(["LCP", "INP", "CLS", "FCP", "TTFB"]);
 
 export type WebVitalMetric = {
   id: string;
@@ -177,7 +177,21 @@ export type WebVitalMetric = {
   value: number;
   rating?: string;
   navigationType?: string;
+  /** The element behind LCP, INP or CLS: web-vitals' short CSS selector, never the element's text. */
+  target?: string;
 };
+
+/** The longest target selector sent (web-vitals' own selectors stop at 100 characters). */
+const TARGET_MAX_LENGTH = 100;
+// Tag, #id, .class, ">" and Tailwind's class characters; no spaces, quotes or "@" (never text).
+const TARGET_SELECTOR = /^[A-Za-z0-9#.>_:\-[\]()%/!,=+*]+$/;
+
+/** A target selector as sent: cut to 100 characters, dropped when it is not a plain selector. */
+export function webVitalTargetSelector(target: string | undefined): string | undefined {
+  const selector = target?.trim().slice(0, TARGET_MAX_LENGTH);
+  if (!selector || !TARGET_SELECTOR.test(selector) || /\d{7,}/.test(selector)) return undefined;
+  return selector;
+}
 
 // Next can report a metric more than once, even under a new id (development re-mounts, a callback
 // registered again). Each metric is measured once per page load, so its first report is recorded.
@@ -199,8 +213,9 @@ function pageLoadIndex(metric: WebVitalMetric): number {
 }
 
 /**
- * One Core Web Vital of a page load (Largest Contentful Paint, Interaction to Next Paint,
- * Cumulative Layout Shift). `path` is the page that load showed (without a language prefix).
+ * One web performance metric of a page load (Largest Contentful Paint, Interaction to Next Paint,
+ * Cumulative Layout Shift, First Contentful Paint, Time to First Byte). `path` is the page that load
+ * showed (without a language prefix).
  */
 export function trackWebVital(metric: WebVitalMetric, path: string): void {
   if (!REPORTED_WEB_VITALS.has(metric.name) || !Number.isFinite(metric.value)) return;
@@ -215,6 +230,7 @@ export function trackWebVital(metric: WebVitalMetric, path: string): void {
       value,
       rating: metric.rating,
       navigationType: metric.navigationType,
+      target: webVitalTargetSelector(metric.target),
       pageType: pageTypeForLoad(path),
       pagePath: path,
     },
