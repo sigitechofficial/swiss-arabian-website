@@ -146,6 +146,14 @@ export const brandConfigSchema = z.object({
     defaultDescription: localizedText,
   }),
   /**
+   * UAE-G1265: the brand's own story on the built-in homepage (shown only when the content service
+   * cannot be reached): brand voice, not shared shop wording, so it lives with the brand. A brand
+   * without one shows no story there.
+   */
+  houseStory: z
+    .object({ eyebrow: localizedText, heading: localizedText, body: localizedText, imageAlt: localizedText })
+    .optional(),
+  /**
    * Brand-level switches (whole sections of the site). A section that is off
    * answers "not found" and is never linked: `src/lib/brand/features.ts` maps
    * each switch to its routes.

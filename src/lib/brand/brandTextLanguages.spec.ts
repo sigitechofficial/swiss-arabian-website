@@ -18,6 +18,14 @@ describe("brand configuration texts", () => {
       siteName: brand.siteName,
       logoAlt: brand.logo.alt,
       defaultDescription: brand.seo.defaultDescription,
+      ...(brand.houseStory
+        ? {
+            "houseStory.eyebrow": brand.houseStory.eyebrow,
+            "houseStory.heading": brand.houseStory.heading,
+            "houseStory.body": brand.houseStory.body,
+            "houseStory.imageAlt": brand.houseStory.imageAlt,
+          }
+        : {}),
     };
     const missing = Object.entries(texts).flatMap(([field, text]) =>
       languages.filter((language) => !text[language]).map((language) => `${field}.${language}`),

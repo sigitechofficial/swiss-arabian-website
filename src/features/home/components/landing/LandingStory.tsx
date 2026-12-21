@@ -5,6 +5,9 @@ import { useId } from "react";
 import type { ReactNode } from "react";
 import { LocaleLink } from "@/lib/i18n/LocaleLink";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
+import { useShopLocale } from "@/lib/i18n/ShopLocaleProvider";
+import { getBrandConfig, localized, type LocalizedText } from "@/lib/brand";
+import { useStorefrontHost } from "@/lib/storefront/StorefrontHostProvider";
 import {
   story,
   storyBg,
@@ -82,15 +85,22 @@ export function LandingStory({
   );
 }
 
-/** The built-in homepage's story (used only when the content service cannot be reached). */
+/**
+ * The built-in homepage's story (used only when the content service cannot be reached): the
+ * brand's own story from its configuration (UAE-G1265), none for a brand without one.
+ */
 export function LandingStoryHouse() {
-  const t = useShopCopy();
+  const locale = useShopLocale();
+  const brand = getBrandConfig(useStorefrontHost());
+  const story = brand.houseStory;
+  if (!story) return null;
+  const text = (value: LocalizedText) => localized(value, locale, brand.defaultLocale);
   return (
     <LandingStory
-      eyebrow={t("landing.story.eyebrow")}
-      heading={t("landing.story.heading")}
-      body={t("landing.story.body")}
-      imageAlt={t("landing.story.imageAlt")}
+      eyebrow={text(story.eyebrow)}
+      heading={text(story.heading)}
+      body={text(story.body)}
+      imageAlt={text(story.imageAlt)}
       ctaHref="/our-story"
     />
   );
