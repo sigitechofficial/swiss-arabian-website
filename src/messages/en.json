@@ -667,6 +667,52 @@
   "account.deletion": "Account deletion",
   "account.delete": "Delete account",
   "account.deleteText": "Permanently remove your Swiss Arabian account and data.",
+  "account.deleteChecking": "Checking your account…",
+  "account.deleteTitle": "Delete your account?",
+  "account.deleteIntro": "This can’t be undone. When you delete your account:",
+  "account.deleteWhatProfile": "Your name, email, phone numbers and date of birth are removed.",
+  "account.deleteWhatSaved": "Your saved addresses and saved cards are removed.",
+  "account.deleteWhatPoints": "Your reward points can no longer be used.",
+  "account.deleteWhatEmails": "You stop getting our offers by email and text message.",
+  "account.deleteWhatSignOut": "You are signed out on every device.",
+  "account.deleteWhatOrders": "Your past orders are kept without your name, for our tax records.",
+  "account.deleteTypeLabel": "Type {word} to confirm",
+  "account.deleteWord": "DELETE",
+  "account.deleteConfirm": "Delete my account",
+  "account.deleting": "Deleting your account",
+  "account.deleteDone": "Your account has been deleted.",
+  "account.deleteFailed": "We couldn’t delete your account. Please try again.",
+  "account.deleteClose": "Close",
+  "account.deleteBlockedTitle": "You can’t delete your account yet",
+  "account.deleteBlockedIntro": "Some things are still in progress. Once they’re finished, you can delete your account.",
+  "account.deleteBlockedView": "View",
+  "account.deleteBlockedHelp": "Need help? Contact customer care and we’ll take it from there.",
+  "account.deleteBlocked.orders": {
+    "one": "{count} order still in progress",
+    "other": "{count} orders still in progress"
+  },
+  "account.deleteBlocked.returns": {
+    "one": "{count} return in progress",
+    "other": "{count} returns in progress"
+  },
+  "account.deleteBlocked.refunds": {
+    "one": "{count} refund in progress",
+    "other": "{count} refunds in progress"
+  },
+  "account.deleteBlocked.exchanges": {
+    "one": "{count} exchange in progress",
+    "other": "{count} exchanges in progress"
+  },
+  "account.deleteBlocked.cancellations": {
+    "one": "{count} cancellation request in progress",
+    "other": "{count} cancellation requests in progress"
+  },
+  "account.deleteBlocked.subscriptions": {
+    "one": "{count} active subscription",
+    "other": "{count} active subscriptions"
+  },
+  "account.deleteBlocked.employeeLink": "Your account is linked to a staff account. Contact customer care to delete it.",
+  "account.deleteBlocked.other": "Something on your account is still in progress.",
   "account.phones": "Phones",
   "account.phonesNote": "Primary phone is used on your profile.",
   "account.phonesNoteNumber": "Primary phone is used on your profile ({phone}).",
@@ -3205,6 +3251,9 @@
   "stockAlertsStop": "Stop alert",
   "stockAlertsStopped": "Alert stopped.",
   "stockAlertsError": "We could not update this alert. Try again.",
+  "stockAlertsSince": "Asked on {date}",
+  "stockAlertsBrowse": "Browse the shop",
+  "stockAlertsStopNamed": "Stop alert for {name}",
   "assistant.open": "Chat with our shopping assistant",
   "assistant.title": "Fragrance Concierge",
   "assistant.titleBrand": "{brand} AI Advisor",

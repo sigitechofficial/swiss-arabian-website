@@ -25,6 +25,7 @@ import {
 } from "../schemas/phoneBook.schema";
 import { AccountConsentsSection } from "./AccountConsentsSection";
 import { AccountDateOfBirthRow } from "./AccountDateOfBirthRow";
+import { AccountDeleteSection } from "./AccountDeleteSection";
 import { AccountStockAlertsSection } from "./AccountStockAlertsSection";
 import { AccountPageShell } from "./AccountPageShell";
 import { AccountPhonesSection } from "./AccountPhonesSection";
@@ -278,20 +279,7 @@ function ProfileContent() {
         <AccountStockAlertsSection />
       </PrefBlock>
 
-      <section className={`${accountContainer} py-7`}>
-        <div className={MEASURE}>
-          <button
-            type="button"
-            onClick={() => soon(t, t("account.deletion"))}
-            className={`${tapArea} text-caption text-sa-secondary hover:text-terra hover:underline`}
-          >
-            {t("account.delete")}
-          </button>
-          <p className="mt-1 text-caption text-sa-secondary">
-            {t("account.deleteText")}
-          </p>
-        </div>
-      </section>
+      <AccountDeleteSection />
     </>
   );
 }
