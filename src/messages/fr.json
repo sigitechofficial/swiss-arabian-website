@@ -998,6 +998,28 @@
   "afterSales.moreDetail": "Plus de détails",
   "afterSales.teamNote": "Message pour notre équipe",
   "afterSales.optional": "(facultatif)",
+  "afterSales.photos.title": "Photos",
+  "afterSales.photos.hint": "Une photo du dommage ou de l’article reçu nous aide à décider plus vite. Jusqu’à 5 photos, JPEG, PNG ou WebP, 8 Mo chacune.",
+  "afterSales.photos.add": "Ajouter des photos",
+  "afterSales.photos.addMore": "Ajouter d’autres photos",
+  "afterSales.photos.chosen": "Photos choisies",
+  "afterSales.photos.photoN": "Photo {photoNumber}",
+  "afterSales.photos.remove": "Retirer la photo {photoNumber}",
+  "afterSales.photos.full": "Vous avez ajouté le nombre maximal de photos pour cette demande.",
+  "afterSales.photos.problem.tooMany": "Vous pouvez ajouter jusqu’à 5 photos.",
+  "afterSales.photos.problem.tooLarge": "Chaque photo peut faire au plus 8 Mo.",
+  "afterSales.photos.problem.notAnImage": "Choisissez des photos au format JPEG, PNG ou WebP.",
+  "afterSales.photos.count": {
+    "one": "{count} photo",
+    "other": "{count} photos"
+  },
+  "afterSales.photos.sending": "Ajout de vos photos…",
+  "afterSales.photos.sent": {
+    "one": "Votre photo a été ajoutée à la demande.",
+    "other": "Vos {count} photos ont été ajoutées à la demande."
+  },
+  "afterSales.photos.failed": "Votre demande a été envoyée, mais nous n’avons pas pu ajouter vos photos.",
+  "afterSales.photos.retry": "Réessayer d’ajouter les photos",
   "afterSales.submitReturn": "Envoyer la demande de retour",
   "afterSales.requestAnExchange": "Demander un échange",
   "afterSales.exchangeNote": "Cette demande enregistre ce que vous souhaitez à la place. Elle ne passe pas de nouvelle commande et n’expédie pas d’article de remplacement.",

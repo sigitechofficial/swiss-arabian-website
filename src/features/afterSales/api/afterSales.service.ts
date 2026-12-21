@@ -334,3 +334,39 @@ export async function cancelAfterSalesRequest(request: {
     { skipAuth: true },
   );
 }
+
+/** Decision 1: what the backend answers after photos are added. */
+export type AfterSalesPhotosResult = { photos: Array<{ id: string; createdAt: string }>; maxPhotos: number };
+
+function photoForm(files: File[]): FormData {
+  const form = new FormData();
+  for (const file of files) form.append("photos", file, file.name);
+  return form;
+}
+
+/** Photos for a signed-in customer's own return or exchange (damaged, faulty or wrong item). */
+export async function addCustomerPhotos(
+  kind: "return" | "exchange",
+  requestId: string,
+  files: File[],
+): Promise<AfterSalesPhotosResult> {
+  return apiPost<AfterSalesPhotosResult>(
+    `/storefront/customer/${kind === "return" ? "returns" : "exchanges"}/${encodeURIComponent(requestId)}/photos`,
+    photoForm(files),
+  );
+}
+
+/** Same for a guest order: the proof goes as query parameters (the body is the photos). */
+export async function addGuestPhotos(
+  kind: "return" | "exchange",
+  orderNumber: string,
+  requestId: string,
+  proof: TrackingProof,
+  files: File[],
+): Promise<AfterSalesPhotosResult> {
+  return apiPost<AfterSalesPhotosResult>(
+    `/storefront/${kind === "return" ? "returns" : "exchanges"}/order/${encodeURIComponent(orderNumber)}/${encodeURIComponent(requestId)}/photos?${guestQuery(proof)}`,
+    photoForm(files),
+    { skipAuth: true },
+  );
+}
