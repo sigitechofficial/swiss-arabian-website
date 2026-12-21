@@ -6719,7 +6719,7 @@ export interface components {
          * @description The kind of open record. The account page words each kind.
          * @enum {string}
          */
-        StorefrontAccountDeletionBlockerKind: "orders" | "returns" | "refunds" | "exchanges" | "cancellations" | "subscriptions" | "employeeLink";
+        StorefrontAccountDeletionBlockerKind: "returns" | "refunds" | "exchanges" | "cancellations" | "subscriptions" | "employeeLink";
         StorefrontAccountDeletionCheckDto: {
             /** @description What is still open, by kind; empty when canDelete is true. */
             blockers: components["schemas"]["StorefrontAccountDeletionBlockerDto"][];

@@ -3292,7 +3292,6 @@
       "StorefrontAccountDeletionBlockerKind": {
         "description": "The kind of open record. The account page words each kind.",
         "enum": [
-          "orders",
           "returns",
           "refunds",
           "exchanges",
