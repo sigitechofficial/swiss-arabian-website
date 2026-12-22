@@ -11,6 +11,7 @@ const priceUp: OrderChanges = {
   delivery: null,
   offersEnded: [],
   offersAdded: [],
+  giftCardsRemoved: [],
   total: { from: 100, to: 150 },
   amountPayable: null,
   currency: "AED",
@@ -55,6 +56,21 @@ describe("OrderChangedModal says exactly what changed (owner 2026-12-12)", () =>
     // The primary button pays the new total, named.
     expect(screen.getByRole("button", { name: /^Pay .*991\.95/ })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Review my order" })).toBeInTheDocument();
+  });
+
+  it("names the gift card that can no longer be used (BUG-019)", () => {
+    render(
+      <OrderChangedModal
+        changes={{ ...priceUp, repriced: [], total: { from: 126, to: 126 }, giftCardsRemoved: ["••••1234"] }}
+        onConfirm={vi.fn()}
+        onReview={vi.fn()}
+        onBackToBag={vi.fn()}
+      />,
+    );
+    // Without the marks that keep the code left to right in an Arabic sentence.
+    const rows = screen.getAllByRole("listitem").map((row) => row.textContent?.replace(/[\u2066-\u2069]/g, ""));
+    expect(rows).toEqual(["Gift card ••••1234 can no longer be used and was removed from your order."]);
+    expect(screen.getByRole("button", { name: /^Pay .*126/ })).toBeInTheDocument();
   });
 
   it("offers only Back to bag when nothing can be ordered", () => {

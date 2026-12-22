@@ -1853,6 +1853,7 @@
   "checkout.orderChanged.repriced": "{name} : le prix est passé de {from} à {to}.",
   "checkout.orderChanged.offerEnded": "L’offre « {offer} » ne s’applique plus.",
   "checkout.orderChanged.offerAdded": "L’offre « {offer} » s’applique désormais.",
+  "checkout.orderChanged.giftCardRemoved": "La carte cadeau {code} ne peut plus être utilisée et a été retirée de votre commande.",
   "checkout.orderChanged.total": "Total de la commande",
   "checkout.orderChanged.amountPayable": "À payer maintenant",
   "checkout.orderChanged.nothingOrderable": "Aucun des articles de votre panier ne peut être commandé pour le moment.",
