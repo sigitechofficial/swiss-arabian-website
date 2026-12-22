@@ -25,8 +25,7 @@
   --ink: #241f1b;
   --ink-2: #5b5148;
   --line: #d9ccb4;
-  /* Text fields (field-box: every field, checkout included): their idle edge, 3.45:1 on white (WCAG
-     1.4.11), and an invalid one's (QA-51; owner 2026-12-22: grey or black, not the beige). */
+  /* Text fields (styles/formField.ts, checkout's fld): their outline and an invalid one's (QA-51). */
   --field-line: #8a8a8a;
   --field-invalid: #b42318;
   --gold: #b98a4b;
@@ -83,8 +82,6 @@ html.dark {
   --sa-text-gold: #cda766;
   --sa-border-default: #453a30;
   --sa-border-input: #4f4237;
-  /* A field's idle edge on the dark field surface: 3.55:1 on --sa-bg-surface (WCAG 1.4.11). */
-  --field-line: #8a7e72;
   --sa-border-strong: #4a433c;
   --sa-border-focus: var(--sa-action-primary);
   --sa-action-primary: #a76651;
