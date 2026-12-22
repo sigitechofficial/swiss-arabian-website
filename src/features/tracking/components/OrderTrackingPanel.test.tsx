@@ -8,9 +8,7 @@ const delivered: OrderTrackingSummary = {
   orderId: "o-1",
   orderNumber: "SA-1",
   displayNumber: null,
-  status: "DELIVERED",
   paymentStatus: "PAID",
-  fulfillmentStatus: "FULFILLED",
   customerState: { progressStep: 4, stopped: null, active: false, payable: false, primaryAction: "VIEW" },
   createdAt: "2026-11-13T07:50:00Z",
   currency: "AED",
@@ -103,7 +101,6 @@ describe("OrderTrackingPanel (Swiss Arabian)", () => {
       <OrderTrackingPanel
         summary={{
           ...delivered,
-          status: "PARTIALLY_SHIPPED",
           customerState: { progressStep: 3, stopped: null, active: true, payable: false, primaryAction: "TRACK" },
         }}
         timeline={null}
@@ -117,7 +114,6 @@ describe("OrderTrackingPanel (Swiss Arabian)", () => {
       <OrderTrackingPanel
         summary={{
           ...delivered,
-          status: "PROCESSING",
           customerState: { progressStep: 2, stopped: null, active: true, payable: false, primaryAction: "TRACK" },
         }}
         timeline={null}
@@ -134,7 +130,7 @@ describe("OrderTrackingPanel (Swiss Arabian)", () => {
 
   it("uses calm wording for an order under review", () => {
     const { container } = render(
-      <OrderTrackingPanel summary={{ ...delivered, status: "MANUAL_REVIEW", customerState: { progressStep: null, stopped: "REVIEW", active: false, payable: false, primaryAction: "VIEW" }, shipments: [] }} timeline={null} />,
+      <OrderTrackingPanel summary={{ ...delivered, customerState: { progressStep: null, stopped: "REVIEW", active: false, payable: false, primaryAction: "VIEW" }, shipments: [] }} timeline={null} />,
     );
     expect(container.textContent).toContain("We’re checking a detail on your order. We’ll update you soon.");
   });

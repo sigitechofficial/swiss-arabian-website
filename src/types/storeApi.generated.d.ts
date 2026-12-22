@@ -6159,11 +6159,6 @@ export interface components {
             displayNumber: string | null;
             /** Format: date-time */
             estimatedDeliveryAt: string | null;
-            /**
-             * @deprecated
-             * @description Old fulfilment status; use customerState.
-             */
-            fulfillmentStatus: string;
             isGuestOrder: boolean;
             itemCount: number;
             /** Format: date-time */
@@ -6173,11 +6168,6 @@ export interface components {
             orderNumber: string;
             paymentStatus: string;
             shipments: components["schemas"]["GuestShipmentSummaryDto"][];
-            /**
-             * @deprecated
-             * @description Old order status; use customerState.
-             */
-            status: string;
             timeline: components["schemas"]["GuestTimelineEntryDto"][];
             total: string;
         };
@@ -6827,10 +6817,8 @@ export interface components {
         StorefrontAfterSalesOrderSummaryDto: {
             /** @description The number to show the shopper: the Shopify order name for imported orders, else orderNumber. */
             displayNumber: string | null;
-            fulfillmentStatus: string;
             orderId: string;
             orderNumber: string | null;
-            status: string;
         };
         StorefrontAppliedOfferDto: {
             /** @description What it took off (merchandise or delivery); "0.00" for a gift. */
@@ -7122,11 +7110,6 @@ export interface components {
             deliveredAt: string | null;
             /** @description The number to show: the Shopify order name for imported orders, else orderNumber. */
             displayNumber: string | null;
-            /**
-             * @deprecated
-             * @description Old fulfilment status; use customerState.
-             */
-            fulfillmentStatus: string;
             guestTracking?: components["schemas"]["StorefrontOrderGuestTrackingDto"] | null;
             lines: components["schemas"]["StorefrontOrderLineDto"][];
             metadata?: {
@@ -7148,11 +7131,6 @@ export interface components {
             shipments: components["schemas"]["StorefrontOrderShipmentDto"][];
             /** @description Present only when the stored snapshot proves a verified employee purchase. */
             staffPurchase?: components["schemas"]["StorefrontStaffPurchaseDto"] | null;
-            /**
-             * @deprecated
-             * @description Old order status; use customerState.
-             */
-            status: string;
             taxDisplay: components["schemas"]["StorefrontTaxDisplayDto"];
             timeline: components["schemas"]["StorefrontOrderTimelineDto"][];
             totals: components["schemas"]["StorefrontOrderTotalsDto"];
@@ -7177,11 +7155,6 @@ export interface components {
             customerState: components["schemas"]["StorefrontCustomerOrderStateDto"];
             /** @description The number to show the shopper: the Shopify order name for imported orders, else orderNumber. */
             displayNumber: string | null;
-            /**
-             * @deprecated
-             * @description Old fulfilment status; use customerState.
-             */
-            fulfillmentStatus: string;
             itemCount: number;
             orderId: string;
             orderNumber: string | null;
@@ -7191,11 +7164,6 @@ export interface components {
             /** @description The order's first products (at most 4), in the order they were added, so the list shows what was bought. */
             previewItems: components["schemas"]["StorefrontOrderPreviewItemDto"][];
             shipment: components["schemas"]["StorefrontOrderShipmentBriefDto"] | null;
-            /**
-             * @deprecated
-             * @description Old order status; use customerState.
-             */
-            status: string;
             subscription: components["schemas"]["StorefrontOrderSubscriptionDto"] | null;
             total: string;
         };
@@ -8928,22 +8896,12 @@ export interface components {
             cycleReference: string | null;
             /** @description Discount code taken off the first box's plan price; null until the month is claimed. */
             discountAmount: string | null;
-            /**
-             * @deprecated
-             * @description Old fulfilment status; read customerState.
-             */
-            fulfillmentStatus: string | null;
             /** @example 199.00 */
             monthlyTotal: string;
             orderId: string | null;
             orderNumber: string | null;
             /** @description NONE: no order yet; PENDING: the first box order waits for payment; CONFIRMED: paid. */
             orderState: components["schemas"]["StorefrontSubscriptionCheckoutOrderState"];
-            /**
-             * @deprecated
-             * @description Old order status; read customerState.
-             */
-            orderStatus: string | null;
             paymentState: components["schemas"]["StorefrontSubscriptionPaymentState"];
             pricesIncludeVat: boolean | null;
             providerCode: string;
@@ -8983,11 +8941,6 @@ export interface components {
             discountAmount: string;
             /** Format: date-time */
             dueAt: string | null;
-            /**
-             * @deprecated
-             * @description Old fulfilment status; use customerState.
-             */
-            fulfillmentStatus: string | null;
             gift: components["schemas"]["StorefrontSubscriptionGiftDto"] | null;
             giftSkipReason: string | null;
             imageUrl: string | null;
@@ -8995,11 +8948,6 @@ export interface components {
             name: string | null;
             orderId: string | null;
             orderNumber: string | null;
-            /**
-             * @deprecated
-             * @description Old order status; use customerState.
-             */
-            orderStatus: string | null;
             /** Format: date-time */
             periodEnd: string;
             /** Format: date-time */
@@ -14018,9 +13966,7 @@ export interface operations {
                 /** @description Guest cart token (maps to anonymousId) */
                 guestToken?: string;
                 cartId?: string;
-                status?: string;
                 paymentStatus?: string;
-                fulfillmentStatus?: string;
                 from?: string;
                 to?: string;
                 limit?: string;

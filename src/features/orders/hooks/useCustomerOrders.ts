@@ -265,7 +265,6 @@ export function useCustomerOrderDetail(orderId: string) {
     cancelling: cancelMutation.isPending,
     cancelResult,
     cancelFailure,
-    needsSupport: order?.status === "FAILED" || order?.status === "MANUAL_REVIEW",
     itemCount: order?.lines.reduce((sum, line) => sum + (Number.parseInt(line.quantity, 10) || 1), 0) ?? 0,
     /** Each refund with its state and the parts it goes back to. */
     customerRefunds,
